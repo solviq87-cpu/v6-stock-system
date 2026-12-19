@@ -310,12 +310,14 @@ function auditGapEvent(id) {
   return item;
 }
 
-export function auditM03({
-  poolBoardRows = null,
-  payloadByRoute = null,
-  role = null,
-} = {}) {
-  const rows = Array.isArray(poolBoardRows) && !payloadRejection(poolBoardRows) ? poolBoardRows : null;
+export function auditM03(input = {}) {
+  const { poolBoardRows = null, payloadByRoute = null, role = null } =
+    input && typeof input === 'object' ? input : {};
+  // batch95: null 入参此前抛错;样本行天文量逐池 find 放大扫描,
+  // 超上限降 null 如实 gap,不冒充已审计。
+  const rows = Array.isArray(poolBoardRows) &&
+    poolBoardRows.length <= 10000 && !payloadRejection(poolBoardRows)
+    ? poolBoardRows : null;
 
   void payloadByRoute;
   void role;

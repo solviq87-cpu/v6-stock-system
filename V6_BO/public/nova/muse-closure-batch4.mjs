@@ -73,7 +73,10 @@ const fieldStatus=(f,v)=>{
 };
 export function validateBoundCard(cardId,payload){
  try{
-  const fields=EVIDENCED_BINDINGS[cardId];
+  // batch95: cardId='constructor' 原型链取值此前误入契约分支。
+  const fields=typeof cardId==='string' &&
+    Object.prototype.hasOwnProperty.call(EVIDENCED_BINDINGS,cardId)
+    ? EVIDENCED_BINDINGS[cardId] : undefined;
   if(!fields) return {cardId,status:'no-contract',note:'无字段证据，不判定'};
   if(!payload||typeof payload!=='object'||Array.isArray(payload))
     return {cardId,status:'missing',present:0,total:fields.length,
@@ -96,12 +99,14 @@ export function validateBoundCard(cardId,payload){
 }
 // 真实接口隔离接线：新浪免费行情，超时/失败如实，字段标native，日期校验防旧冒充
 export function parseSinaQuote(text,expectedDate){
+  // batch95: 天文文本正则全扫放大;超上限整份不解析。
+  if(typeof text==='string'&&text.length>4_000_000)return {};
   // 第七轮清登记中风险：未传期望日期默认按上海当日判时效，
   // 旧日期行情标 stale 不再报 ok（历史解析须显式传 expectedDate）。
   if(expectedDate==null||expectedDate==='') expectedDate=todayShanghai();
   const out={};
-  const badExpected=expectedDate&&(!/^\d{4}-\d{2}-\d{2}$/.test(expectedDate)||
-    new Date(expectedDate+'T00:00:00Z').toISOString().slice(0,10)!==expectedDate);
+  const badExpected=typeof expectedDate!=='string'||expectedDate.length!==10||
+    !isStrictDateString(expectedDate);
   const seen=new Set();
   for(const m of String(text||'').matchAll(/hq_str_(\w+)="([^"]*)"/g)){
     if(seen.has(m[1])){out[m[1]]={status:'invalid',note:'同代码重复行'};continue;}
@@ -143,11 +148,15 @@ export function parseSinaQuote(text,expectedDate){
   }
   return out;
 }
-export async function fetchSinaQuotes(codes,{fetchImpl,timeoutMs=8000,expectedDate,maxBodyBytes}={}){
+export async function fetchSinaQuotes(codes,opts={}){
+  const {fetchImpl,timeoutMs=8000,expectedDate,maxBodyBytes}=
+    opts&&typeof opts==='object'?opts:{};
   if(typeof fetchImpl!=='function') return {status:'missing',note:'未注入fetch，不假执行'};
-  if(!Array.isArray(codes)||!codes.length||
-    codes.some(c=>!/^(sh|sz|bj)\d{6}$/.test(String(c))))
-    return {status:'rejected',note:'代码须sh/sz/bj+六位，拒绝拼接注入'};
+  // batch95: opts=null 此前抛错;重复/天文代码拼超长 URL 照发。
+  if(!Array.isArray(codes)||!codes.length||codes.length>2000||
+    new Set(codes).size!==codes.length||
+    codes.some(c=>typeof c!=='string'||!/^(sh|sz|bj)\d{6}$/.test(c)))
+    return {status:'rejected',note:'代码须sh/sz/bj+六位且不重复超量，拒绝拼接注入'};
   // 第八轮：总时限覆盖响应头+body 全程（旧实现 body 读取在超时竞速
   // 之外，慢滴 body 可无限挂起）；body 大小上限流式截断（旧实现
   // arrayBuffer 全量入内存无上限）。上限按代码数缩放并设硬顶，

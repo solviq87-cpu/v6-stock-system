@@ -502,7 +502,8 @@ const patternField = row =>
     .map(String)
     .join(" ");
 
-export function evidenceBoard(payloadByRoute = {}, role = 'view') {
+// 05: 缺省/空角色统一 unknown 默认拒绝，不冒充 view；显式 view/edit 不变。
+export function evidenceBoard(payloadByRoute = {}, role = 'unknown') {
   if (!payloadByRoute || typeof payloadByRoute !== 'object') payloadByRoute = {};
   const matchesRoute = "/api/v6/matches";
   const strategyRoute = "/api/research/strategy36";
@@ -534,8 +535,8 @@ export function evidenceBoard(payloadByRoute = {}, role = 'view') {
   const matchRows = matchesPayload && !matchesBad ? rowsFrom(matchesPayload) : [];
 
   const effRole = (role && typeof role === 'object') ? role.role : role;
-  const matchesAllowed = permissionFor(effRole ?? 'view', 'GET', matchesRoute).allow;
-  const strategyAllowed = permissionFor(effRole ?? 'view', 'GET', strategyRoute).allow;
+  const matchesAllowed = permissionFor(effRole ?? 'unknown', 'GET', matchesRoute).allow;
+  const strategyAllowed = permissionFor(effRole ?? 'unknown', 'GET', strategyRoute).allow;
   const patternHit = (row, name) => {
     if (rowRejection(row)) return false;
     const text = patternField(row);
@@ -587,13 +588,19 @@ export function evidenceBoard(payloadByRoute = {}, role = 'view') {
   const hasStrategy = hasOwn(payloadByRoute, strategyRoute);
   const strategyState = !strategyAllowed ? "forbidden"
     : hasStrategy ? classifyPayload(payloadByRoute[strategyRoute]) : "missing";
+  // 模块14: 十四条件状态只认 /api/analyze，不借 strategy36 路由。
+  const analyzeRoute = "/api/analyze";
+  const analyzeAllowed = permissionFor(effRole ?? 'unknown', 'GET', analyzeRoute).allow;
+  const conditionsState = !analyzeAllowed ? "forbidden"
+    : hasOwn(payloadByRoute, analyzeRoute)
+      ? classifyPayload(payloadByRoute[analyzeRoute]) : "missing";
 
   return {
     patterns,
     conditions: {
       total: 14,
-      state: strategyState,
-      label: strategyState === 'forbidden' ? '权限不足（仅编辑，未请求）' : stateLabel(strategyState),
+      state: conditionsState,
+      label: conditionsState === 'forbidden' ? '权限不足（仅编辑，未请求）' : stateLabel(conditionsState),
       note: "十四条件逐项契约待后台确认"
     },
     rules: {
@@ -627,13 +634,15 @@ export function listView(rows, opts = {}) {
   const filtered = filterRows(cleanSource, { query });
   const sorted = sortRows(filtered, sortKey, dir);
   // batch81: 页码越界此前返回空页且 page>pages,钳到末页
-  const safeSize0 = Number(size) > 0 ? Math.trunc(Number(size)) : 20;
+  // batch95: size 天文值此前整表 stripSensitive 返回,分页形同虚设。
+  const safeSize0 = Number(size) > 0
+    ? Math.min(500, Math.trunc(Number(size))) : 20;
   const maxPage = Math.max(1, Math.ceil(sorted.length / safeSize0));
   const effPage = Math.min(Math.max(1, Math.trunc(Number(page)) || 1), maxPage);
-  const result = paginate(sorted, effPage, size);
+  const result = paginate(sorted, effPage, safeSize0);
 
   if (Array.isArray(result)) {
-    const safeSize = Number(size) > 0 ? Math.trunc(Number(size)) : 20; // batch79
+    const safeSize = safeSize0; // batch79/95
     const safePage = effPage;
 
     return {

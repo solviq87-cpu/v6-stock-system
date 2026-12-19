@@ -48,7 +48,10 @@ const extract = (value, field) =>
  * receiver revision 不得因重放递增、backtest runId 不得漂移。
  */
 export function verifyIdemReadback(id, ack, back) {
-  const c = P3A_SIMPLE_CASES[id];
+  // batch95: id='constructor' 原型链取值此前读 .field 抛错。
+  const c = typeof id === 'string' &&
+    Object.prototype.hasOwnProperty.call(P3A_SIMPLE_CASES, id)
+    ? P3A_SIMPLE_CASES[id] : null;
   if (!c) return { ok: false, reason: '非 simple12' };
   if (!ack || ack.ok !== true || !back || back.ok !== true)
     return { ok: false, reason: 'ack/回读无正向 ok' };
@@ -60,7 +63,8 @@ export function verifyIdemReadback(id, ack, back) {
   if (JSON.stringify(extract(back, c.field)) !== JSON.stringify(c.expect))
     return { ok: false, reason: `回读字段 ${c.field} 与期望不一致` };
   if (c.route === '/api/fast-stock-moves/watch') {
-    const rows = (back.items ?? []).filter((x) => x?.code === c.body.code);
+    const rows = (Array.isArray(back.items) ? back.items : [])
+      .filter((x) => x?.code === c.body.code);
     if (rows.length !== 1 || rows[0].enabled !== true)
       return { ok: false, reason: 'watch 目标行须恰一行且 enabled' };
     return { ok: true, checked: 'watch 单行绑定，重放未重复添加' };
@@ -72,7 +76,8 @@ export function verifyIdemReadback(id, ack, back) {
     return { ok: true, checked: 'receiver revision 未因重放递增' };
   }
   if (c.route === '/api/holdings') {
-    const rows = (back.items ?? []).filter((x) => x?.id === ack.id);
+    const rows = (Array.isArray(back.items) ? back.items : [])
+      .filter((x) => x?.id === ack.id);
     if (rows.length !== 1 || rows[0].qty !== c.body.qty
         || rows[0].accountId !== c.body.accountId)
       return { ok: false, reason: 'holdings 目标行须恰一行且数量/账户绑定' };

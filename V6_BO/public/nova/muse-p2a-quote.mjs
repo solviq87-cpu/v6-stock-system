@@ -177,9 +177,13 @@ function aggregateByCode(rows) {
     });
 }
 
-export function consumeP2AQuote(payloadByRoute = {}, ctx = {}) {
+export function consumeP2AQuote(payloadByRoute = {}, ctxIn = {}) {
   const P = isObj(payloadByRoute) ? payloadByRoute : {};
-  const now = fin(ctx?.now) ? ctx.now : Date.now();
+  // batch95: ctx 非对象/now 天文未来值此前传进 adaptWire08
+  // 使年龄判定失真;ctx 降空、now 须合理时点。
+  const ctx = isObj(ctxIn) ? ctxIn : {};
+  const now = fin(ctx.now) && ctx.now > 0 &&
+    ctx.now <= Date.now() + 5 * 60000 ? ctx.now : Date.now();
   const payloadOf = {};
   for (const spec of SPECS) {
     try { payloadOf[spec.id] = P[spec.route]; }

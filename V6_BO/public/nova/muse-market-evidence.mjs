@@ -51,7 +51,9 @@ function pick(src, fields) {
 // 逐源类证据（MD01/02/03/06/17）：每源必需字段齐全才组装，
 // 值好坏交复核判定；任一源缺字段整项未判定并点名缺字段。
 function sourceEvidence(sources, fields) {
-  if (!Array.isArray(sources) || !sources.length)
+  // batch95: 天文 sources 逐源组装放大;超上限未判定。
+  if (!Array.isArray(sources) || !sources.length ||
+      sources.length > 256)
     return { reason: 'sources[] 缺失，未判定' };
   if (tainted(sources)) return { reason: 'sources 含模拟/拒绝载荷，未判定' };
   const rows = [];
@@ -138,7 +140,8 @@ export function buildMarketEvidence(inputs = {}) {
   // MD11 跨模块快照共享：须 ≥2 个消费者快照；主备双源一致是 MD07
   // 证据，不冒充快照共享。
   const snaps = inp.snapshots ?? inp.consumerSnapshots;
-  if (Array.isArray(snaps) && snaps.length >= 2 && !tainted(snaps)) {
+  if (Array.isArray(snaps) && snaps.length >= 2 &&
+      snaps.length <= 256 && !tainted(snaps)) {
     const rows = snaps.map(s => pick(s, ['code', 'day', 'quoteAt', 'price']));
     if (rows.every(Boolean)) put('MD11', { snapshots: rows }, 'snapshots');
     else skip('MD11', '消费者快照字段不全，未判定');
@@ -147,7 +150,8 @@ export function buildMarketEvidence(inputs = {}) {
   // MD12 同批去重：显式 rows 优先；否则主备双源同股两行即真实同批行，
   // 同键异价由复核判冲突。指数行不混入个股去重。
   const rowsIn = inp.rows ?? inp.quoteRows;
-  if (Array.isArray(rowsIn) && rowsIn.length && !tainted(rowsIn)) {
+  if (Array.isArray(rowsIn) && rowsIn.length &&
+      rowsIn.length <= 20000 && !tainted(rowsIn)) {
     const rows = rowsIn.map(r => pick(r, ['code', 'price']));
     if (rows.every(Boolean)) put('MD12', { rows }, 'rows');
     else skip('MD12', '同批行 code/price 不全，未判定');
@@ -171,14 +175,17 @@ export function buildMarketEvidence(inputs = {}) {
   const paging = isObj(inp.paging) ? inp.paging : inp;
   if (Array.isArray(paging.pages) && paging.expectedTotal !== undefined &&
       !tainted(paging.pages)) {
-    put('MD14', { pages: [...paging.pages],
+    if (paging.pages.length > 10000) skip('MD14', '分页清单超上限，未判定');
+    else put('MD14', { pages: [...paging.pages],
       expectedTotal: paging.expectedTotal }, 'paging');
   } else skip('MD14', '分页 pages/expectedTotal 缺失，未判定');
 
   // MD18 日线连续性：须日线日期 + 交易日历双输入；只有日线推不出缺口
   const bars = Array.isArray(inp.bars) ? inp.bars : null;
   const tradingDays = Array.isArray(inp.tradingDays) ? inp.tradingDays : null;
-  if (bars?.length && tradingDays?.length && !tainted(bars) &&
+  if (bars?.length && bars.length <= 5000 &&
+      tradingDays?.length && tradingDays.length <= 5000 &&
+      !tainted(bars) &&
       bars.every(b => isObj(b) && typeof b.date === 'string')) {
     put('MD18', { tradingDays: [...tradingDays],
       barDays: bars.map(b => b.date) }, 'bars+tradingDays');
@@ -190,7 +197,7 @@ export function buildMarketEvidence(inputs = {}) {
 
   // MD27 指标依赖反查：显式指标清单才组装
   if (Array.isArray(inp.indicators) && inp.indicators.length &&
-      !tainted(inp.indicators)) {
+      inp.indicators.length <= 1024 && !tainted(inp.indicators)) {
     const rows = inp.indicators.map(x =>
       pick(x, ['id', 'deps', 'interface', 'calc', 'impact']));
     if (rows.every(Boolean)) put('MD27', { indicators: rows }, 'indicators');
@@ -202,10 +209,14 @@ export function buildMarketEvidence(inputs = {}) {
   if (Object.is(isTradingDay, false)) {
     put('SYS01', { isTradingDay: false }, 'isTradingDay');
   } else if (isTradingDay === true &&
-      (inp.minutes !== undefined || now != null)) {
+      ((Number.isSafeInteger(inp.minutes) && inp.minutes >= 0 &&
+        inp.minutes < 1440) || now != null)) {
+    // batch95: minutes 字符串/天文值此前原样组装成阶段证据。
+    const minsOk = Number.isSafeInteger(inp.minutes) &&
+      inp.minutes >= 0 && inp.minutes < 1440;
     put('SYS01', { isTradingDay: true,
-      minutes: inp.minutes !== undefined ? inp.minutes : shanghaiMinutes(now) },
-      inp.minutes !== undefined ? 'minutes' : 'now(Asia/Shanghai)');
+      minutes: minsOk ? inp.minutes : shanghaiMinutes(now) },
+      minsOk ? 'minutes' : 'now(Asia/Shanghai)');
   } else {
     skip('SYS01', isTradingDay == null
       ? 'isTradingDay 缺失，未判定（不以工作日冒充交易日）'

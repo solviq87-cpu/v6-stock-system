@@ -14,7 +14,7 @@ import { classifyCard, executeTieredCard } from '../public/nova/muse-card-wiring
 import { verifyCardWithTier } from '../public/nova/muse-card-tier-verify.mjs';
 
 test('1 hub编号归一:小写FD/P2B/batch82不再未接线', () => {
-  assert.equal(dispatchIntegrated('fd003', { ts: '2026-12-19T10:00:00Z' }).state, 'ok');
+  assert.equal(dispatchIntegrated('fd003', { ts: new Date().toISOString() /* batch95: 写死日期跨日时炸,改相对时点 */ }).state, 'ok');
   assert.equal(dispatchIntegrated(' c13 ', { role: 'edit', action: 'logout',
     clearedProtectedState: true, staleResponseRestored: false }).route, 'p2b69-guard');
   assert.notEqual(dispatchIntegrated('md04', {}).state, 'undecided');
@@ -120,7 +120,7 @@ test('13 卡片小写编号归一', async () => {
 });
 
 test('14 直调API小写归一与原型链防护', () => {
-  assert.equal(extractField({ ts: '2026-12-19T10:00:00Z' }, 'fd003').state, 'ok');
+  assert.equal(extractField({ ts: new Date().toISOString() /* batch95: 写死日期跨日时炸,改相对时点 */ }, 'fd003').state, 'ok');
   assert.notEqual(auditMarketTimeliness('md04', {}).reasons?.[0],
     '本批未覆盖该编号，不冒充通过');
   assert.equal(auditMarketTimeliness('constructor', {}).state, 'missing');

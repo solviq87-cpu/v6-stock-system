@@ -145,7 +145,9 @@ export function aggregateKline(rows, period, expect = {}) {
     });
   }
 
-  return { rows: result, skipped };
+  const lastValidDay = parsedRows.length
+    ? periodKey(parsedRows.at(-1).date, 'day') : null;
+  return { rows: result, skipped, lastValidDay };
 
   function validSeries(values) {
     return (
@@ -291,7 +293,10 @@ export function boardShell(kind, payload, expect = {}) {
   };
 
   if (!Object.prototype.hasOwnProperty.call(labels, kind)) {
-    throw new RangeError(`Unsupported board kind: ${kind}`);
+    // batch95: 未知 kind 此前抛错崩前端;如实 error 空板不显正常。
+    return { kind: typeof kind === 'string' ? kind : null,
+      label: '未知板块', state: 'error', rows: [],
+      note: '未知板块类型，未判定' };
   }
 
   const root =
