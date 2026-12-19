@@ -91,7 +91,7 @@ export function runPipeline(input={},opts={}){
   const simulated=provenance==='simulated'||simulatedMarker({q:input?.quotes,e:[input?.patterns,input?.fourteen,input?.rules36],p:input?.pools,l:[input?.ledgerA,input?.ledgerB],r:input?.radar,b:input?.bars,pos:input?.positions,acct:input?.account,book:input?.book,trades:input?.trades,series:input?.series,primary:input?.primary,backup:input?.backup,order:input?.order,
     // batch26a H2：response/market/pool/sourcesMeta 模拟同样上限 candidate-simulated
     resp:input?.response,mkt:input?.market,pool:input?.pool,srcMeta:input?.sourcesMeta,
-    ntf:input?.notify,revEv:input?.reviewEvidence,revFeat:input?.reviewFeatures,sector:input?.sectorNative,fundamentals:input?.fundamentalsNative,technical:input?.technicalNative,oscillators:input?.oscillatorsNative,volatility:input?.volatilityNative,returns:input?.returnsNative,pricePosition:input?.pricePositionNative,volumeStructure:input?.volumeStructureNative,gapStructure:input?.gapStructureNative,candleStructure:input?.candleStructureNative,costStructure:input?.costStructureNative,trendStrength:input?.trendStrengthNative,moneyFlowIndex:input?.moneyFlowIndexNative,accumulation:input?.accumulationNative,patterns6:input?.patterns6Native,radarOffline:input?.radarOfflineNative,fourteenRecheck:input?.fourteenRecheckNative,paperEquity:input?.paperEquityNative});
+    ntf:input?.notify,revEv:input?.reviewEvidence,revFeat:input?.reviewFeatures,sector:input?.sectorNative,fundamentals:input?.fundamentalsNative,technical:input?.technicalNative,oscillators:input?.oscillatorsNative,volatility:input?.volatilityNative,returns:input?.returnsNative,pricePosition:input?.pricePositionNative,volumeStructure:input?.volumeStructureNative,gapStructure:input?.gapStructureNative,candleStructure:input?.candleStructureNative,costStructure:input?.costStructureNative,trendStrength:input?.trendStrengthNative,moneyFlowIndex:input?.moneyFlowIndexNative,accumulation:input?.accumulationNative,cciWilliams:input?.cciWilliamsNative,patterns6:input?.patterns6Native,radarOffline:input?.radarOfflineNative,fourteenRecheck:input?.fourteenRecheckNative,paperEquity:input?.paperEquityNative});
 
   // ---- 0 入口守卫：输入/权限/跨日/时段/回包身份 ----
   {
@@ -309,6 +309,11 @@ export function runPipeline(input={},opts={}){
         ?{date:ac.date,bars:ac.bars,obvNetRatio20Pct:ac.obvNetRatio20Pct??null,adNetRatio20Pct:ac.adNetRatio20Pct??null,obvNetRatio5Pct:ac.obvNetRatio5Pct??null,adNetRatio5Pct:ac.adNetRatio5Pct??null,zeroVolDays20:ac.zeroVolDays20??null,kind:'calculated',source:ac.source,adjust:ac.adjust??null,code:ac.code}:null;
       if(ac&&!accumulationNative)reasons.push('accumulation-native-mismatch:量能累积证据形状/日期/来源不符已隔离');
       if(accumulationNative)trace.push('daily-bars-accumulation:accumulationNative');
+      const cw=input.cciWilliamsNative;
+      const cciWilliamsNative=(cw&&cw.status==='ok'&&cw.kind==='calculated'&&cw.source==='daily-bars-cci-williams'&&cw.code===code&&cw.date===(input.targetDay??cw.date)&&Number.isInteger(cw.bars)&&cw.bars>=1&&(cw.cci14==null||(fin(cw.cci14)&&Math.abs(cw.cci14)<=10000))&&(cw.williamsR14==null||(fin(cw.williamsR14)&&cw.williamsR14>=-100&&cw.williamsR14<=0))&&(cw.cciChange5==null||(fin(cw.cciChange5)&&Math.abs(cw.cciChange5)<=20000))&&(cw.williamsChange5==null||(fin(cw.williamsChange5)&&cw.williamsChange5>=-100&&cw.williamsChange5<=100))&&(cw.bars>=14||(cw.cci14===null&&cw.williamsR14===null&&cw.cciChange5===null&&cw.williamsChange5===null))&&(cw.bars>=19||(cw.cciChange5===null&&cw.williamsChange5===null))&&(cw.cci14!==null||cw.cciChange5===null)&&(cw.williamsR14!==null||cw.williamsChange5===null)&&(cw.cciChange5===null||cw.cci14!==null)&&(cw.williamsChange5===null||cw.williamsR14!==null))
+        ?cw:null;
+      if(cw&&!cciWilliamsNative)reasons.push('cci-williams-native-mismatch:CCI/Williams证据形状/日期/来源不符已隔离');
+      if(cciWilliamsNative)trace.push('daily-bars-cci-williams:cciWilliamsNative');
       // batch51 十线收口: 六形态/雷达离线/十四复算/双账峰值证据
       // 接入。只认 calculated/recheck+本股+目标日形状,研究证据
       // 不升级裁决;雷达离线事件不进15秒雷达阶段冒充实时。
@@ -346,7 +351,7 @@ export function runPipeline(input={},opts={}){
       if(fused.kind==='estimated'&&(!simulated||fused.kindEstimated))reasons.push('quote-estimated:估算价不作原生信号依据');
       const hard=reasons.some(r=>r.startsWith('quote-missing')||r.startsWith('quote-stale')||r.includes('cross-stock'));
       stages.market=stage('market',hard?'blocked':(reasons.length?'degraded':'ok'),reasons,
-        {fused,newestAt,fresh,state,speed,fund,fundNative,sectorNative,indexNative,fundamentalsNative,technicalNative,oscillatorsNative,volatilityNative,returnsNative,pricePositionNative,volumeStructureNative,gapStructureNative,candleStructureNative,costStructureNative,trendStrengthNative,moneyFlowIndexNative,accumulationNative,patterns6Native,radarOfflineNative,fourteenRecheckNative,paperEquityNative,book,primaryPick,screened,droppedRejectedQuotes},trace);
+        {fused,newestAt,fresh,state,speed,fund,fundNative,sectorNative,indexNative,fundamentalsNative,technicalNative,oscillatorsNative,volatilityNative,returnsNative,pricePositionNative,volumeStructureNative,gapStructureNative,candleStructureNative,costStructureNative,trendStrengthNative,moneyFlowIndexNative,accumulationNative,cciWilliamsNative,patterns6Native,radarOfflineNative,fourteenRecheckNative,paperEquityNative,book,primaryPick,screened,droppedRejectedQuotes},trace);
     }
     traceAll.push(...stages.market.trace);
   }

@@ -8,7 +8,7 @@ import {payloadRejection, simulatedMarker} from './muse-wiring-state.mjs';
 export const DATA_TIERS = Object.freeze(['realtime', 'minute', 'daily', 'undated']);
 const FORCED = Object.freeze({
   fundFlow: 'daily', fundamentals: 'daily', technical: 'daily', oscillators: 'daily', bars: 'daily',
-  volatility: 'daily', returns: 'daily', pricePosition: 'daily', volumeStructure: 'daily', gapStructure: 'daily', candleStructure: 'daily', costStructure: 'daily', trendStrength: 'daily', moneyFlowIndex: 'daily', accumulation: 'daily',
+  volatility: 'daily', returns: 'daily', pricePosition: 'daily', volumeStructure: 'daily', gapStructure: 'daily', candleStructure: 'daily', costStructure: 'daily', trendStrength: 'daily', moneyFlowIndex: 'daily', accumulation: 'daily', cciWilliams: 'daily',
   patterns6: 'daily', fourteenRecheck: 'daily', paperEquity: 'daily',
   sector: 'undated', series: 'minute'
 });
