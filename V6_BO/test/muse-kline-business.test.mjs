@@ -192,3 +192,18 @@ test('伪造业务证据/异股/消费方形状不符拒绝挂载',()=>{
   assert.equal(attachToPools22(poolBoard({},'edit',
     {expectDay:'2026-12-18'}),b).status,'rejected');
 });
+
+test('EV13 / STR01 有效周期也不能伪造突破档位、重计或少计同族票',()=>{
+  const p=poolBoard({},'edit',{expectDay:'2026-12-18'});
+  const original=biz();
+  assert.notEqual(attachToPools22(p,original,'000001').status,'rejected');
+  for(const tamper of [
+    b=>b.summary.breakoutScales.pop(),
+    b=>b.summary.falseBreakoutScales.push(5),
+    b=>b.summary.stoodScales.push(15),
+    b=>b.structureVotes=0,
+  ]){
+    const b=structuredClone(original);tamper(b);
+    assert.equal(attachToPools22(p,b,'000001').status,'rejected');
+  }
+});

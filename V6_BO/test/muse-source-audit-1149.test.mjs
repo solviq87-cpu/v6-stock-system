@@ -227,3 +227,25 @@ test('任务14 周/月未完末根仅观察，真实月内快照不计入结构�
   assert.equal(parseSinaKline([{...row,day:'2026-12-31'}],key,7200,
     {now:'2026-12-31 15:00:00'}).incompleteLast,false);
 });
+
+import {cardEvidenceRows,backtestFromSignal} from '../public/nova/muse-multitimeframe-kline.mjs';
+test('EV13 缺压力、样本不满20根和缺档都必须显示未判定',()=>{
+  const rows=Array.from({length:12},(_,i)=>({day:date+' 10:'+String(5*i).padStart(2,'0'),
+    open:10+i/100,high:11+i/100,low:9+i/100,close:10+i/100,volume:100}));
+  const now=date+' 11:00:00';
+  const frame=parseSinaKline(rows,key,5,{now});
+  const ev=multiTimeframeEvidence({5:frame.bars},code,now);
+  const cards=cardEvidenceRows(ev);
+  assert.match(cards[0].value,/突破未判定/);
+  assert.match(cards[0].value,/假突破未判定/);
+  assert.equal(ev.trendAligned,'未判定');
+  assert.equal(cards.length,7);
+  assert.match(cards[6].value,/未判定/);
+  assert.equal(ev.structureVotes,0);
+});
+test('STR02 仅凭自报信号价的算术不能宣称已排除提示前涨幅',()=>{
+  const r=backtestFromSignal([{code,signalPrice:10,prices:{T1:11}}]);
+  assert.equal(r.rows[0].returns.T1,10);
+  assert.equal(r.eligibleForStatistics,false);
+  assert.notEqual(r.status,'ok');
+});

@@ -17,7 +17,7 @@
 // (防未来);同族 kline-structure 七档只计1票,挂到五个消费方
 // 新增票数恒0,不改形态/十四/36计数、不造入池、不造雷达事件、
 // 不升级裁决。正式阈值/签收归主工程,acceptance 不自签。
-import {SINA_SCALES,SINA_SCALE_LABEL,multiTimeframeEvidence}
+import {SINA_SCALES,SINA_SCALE_LABEL,multiTimeframeEvidence,evidenceFlag as yn,trendAlignment}
   from './muse-multitimeframe-kline.mjs';
 import {PATTERNS6} from './muse-wiring-batch1.mjs';
 import {payloadRejection,simulatedMarker} from './muse-wiring-state.mjs';
@@ -88,7 +88,6 @@ export function validateKlineBars(bars,code,scale,signalAt){
   return out;
 }
 
-const yn=v=>v===true?'是':v===false?'否':'未判定';
 const num=v=>fin(v)?String(v):'未判定';
 
 // 七档恒占行卡片: 缺失档显未判定+原因,null 布尔显未判定。
@@ -113,6 +112,15 @@ export function klineBusinessCardRows(biz){
           st.crossChecked===false?' 末根与报价未对齐':' 末根未与报价校验'}`+
         `${st.incompleteLast?' 末根未完成(不进判定)':''}`};
   });
+}
+
+function summarizeFrames(states){
+  const frames=states.filter(s=>s.state==='ok');
+  const where=k=>frames.filter(s=>s.metrics[k]===true).map(s=>s.scale);
+  return {breakoutScales:where('breakout'),stoodScales:where('stood'),
+    pullbackAcceptScales:where('pullbackAccept'),falseBreakoutScales:where('falseBreakout'),
+    rushFallScales:where('rushFallRisk'),trendUpScales:where('trendUp'),
+    trendAligned:trendAlignment(frames.map(s=>({status:s.state,metrics:s.metrics})))};
 }
 
 // 主入口: byScale 为 parseSinaKline/fetchMultiTimeframeKline 的
@@ -163,19 +171,11 @@ export function buildKlineBusiness({code,signalAt,byScale,perScale}={}){
       st.reason='结构计算样本不足';}
   }
   const okScales=perScaleState.filter(s=>s.state==='ok').map(s=>s.scale);
-  const where=k=>okScales.filter(s=>
-    perScaleState.find(x=>x.scale===s).metrics[k]===true);
   const biz={...base,status:okScales.length?'ok':'missing',code,signalAt,
     date:signalAt.slice(0,10),perScaleState,okScales,
     missingScales:SINA_SCALES.filter(s=>!okScales.includes(s)),
     // 压力/支撑/突破/回踩跨周期汇总: 只列档位不叠加票数
-    summary:{breakoutScales:where('breakout'),
-      stoodScales:where('stood'),
-      pullbackAcceptScales:where('pullbackAccept'),
-      falseBreakoutScales:where('falseBreakout'),
-      rushFallScales:where('rushFallRisk'),
-      trendUpScales:where('trendUp'),
-      trendAligned:`${where('trendUp').length}/${okScales.length}`},
+    summary:summarizeFrames(perScaleState),
     structureVotes:ev.structureVotes??0,
     voteNote:'同指标族跨周期只计1票,挂五消费方新增0票,不抬高成功率',
     consumers:Object.fromEntries(KLINE_BUSINESS_CONSUMERS.map(c=>
@@ -235,11 +235,11 @@ function businessOk(biz,consumerCode){
         return 'frame-metrics-domain-forged';
     }
   }
-  // batch91: 七档不得重复冒充、trendAligned 与档位一致、cardRows
-  // 须与按 perScaleState 重算一致(伪造卡行不挂载)。
+  // 复核每一组汇总的具体周期与票数，不能只检查档位是否合法。
+  const derived=summarizeFrames(biz.perScaleState);
   if(new Set(biz.perScaleState.map(s=>s.scale)).size!==SINA_SCALES.length||
-     biz.summary.trendAligned!==
-       `${biz.summary.trendUpScales.length}/${biz.okScales.length}`||
+     Object.entries(derived).some(([k,v])=>JSON.stringify(biz.summary[k])!==JSON.stringify(v))||
+     biz.structureVotes!==Number(derived.breakoutScales.length>0)||
      JSON.stringify(biz.cardRows)!==
        JSON.stringify(klineBusinessCardRows(biz)))
     return 'perScaleState-trend-or-cardRows-forged';
