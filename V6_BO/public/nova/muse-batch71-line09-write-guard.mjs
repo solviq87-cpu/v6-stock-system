@@ -96,8 +96,8 @@ export function classifyWriteOutcome(outcome, { posted = true } = {}) {
     return { kind: 'conflict', state, releaseKey: false, quarantine: true,
       allowSameKeyProbe: false, allowNewKey: false,
       reason: '同键载荷冲突，停手核对，禁止换键绕过去重' };
-  if (posted === false || outcome?.notApplied === true ||
-      (posted === false && PRE_POST_STATES.has(state)))
+  if (Object.is(posted, false) || outcome?.notApplied === true ||
+      (Object.is(posted, false) && PRE_POST_STATES.has(state)))
     return { kind: 'known-not-applied', state, releaseKey: true,
       quarantine: false, allowSameKeyProbe: false, allowNewKey: true };
   if (UNKNOWN_STATES.has(state) || (typeof state === 'string' &&
@@ -182,7 +182,7 @@ export function createWriteIntentGuard({ now = () => Date.now(),
       entries.set(e.scopeHash, { key: e.key, phase: 'quarantine',
         createdAt: e.createdAt, deadline: e.deadline,
         aligned: e.aligned === true,
-        probeAllowed: e.probeAllowed !== false });
+        probeAllowed: !Object.is(e.probeAllowed, false) });
       restored++;
     }
     prune();
@@ -206,7 +206,7 @@ export function createWriteIntentGuard({ now = () => Date.now(),
         return { ok: false, state: 'unknown-quarantine',
           idempotencyKey: hit.key, deadline: hit.deadline,
           reason: '上一写结果未知，禁止换键重写；只能同键探查终态' };
-      if (hit.probeAllowed === false)
+      if (Object.is(hit.probeAllowed, false))
         return { ok: false, state: 'unknown-quarantine',
           idempotencyKey: hit.key, deadline: hit.deadline,
           reason: '同键载荷冲突隔离中，停手人工核对，禁止探查/换键重提' };

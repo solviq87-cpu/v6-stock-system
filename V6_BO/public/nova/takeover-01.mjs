@@ -15,9 +15,9 @@ export function splitLatency({t0,t1,t2,t3}={}){
 export function qualityRates(rows=[]){ if(!Array.isArray(rows))return{judged:0,staleRate:null,conflictJudged:0,conflictRate:null};
   let judged=0,stale=0,conflict=0;
   for(const r of rows){if(!r||typeof r!=='object'||simulatedMarker(r)||payloadRejection({ok:r.ok,error:r.error,locked:r.locked,success:r.success,status:r.status}))continue;
-    if(r.stale===true||r.stale===false){judged++;if(r.stale)stale++;}
+    if(r.stale===true||Object.is(r.stale, false)){judged++;if(r.stale)stale++;}
     if(r.conflict===true)conflict++;}
-  const conflictJudged=rows.filter(r=>r&&!simulatedMarker(r)&&!payloadRejection({ok:r.ok,error:r.error,locked:r.locked,success:r.success,status:r.status})&&(r.conflict===true||r.conflict===false)).length;
+  const conflictJudged=rows.filter(r=>r&&!simulatedMarker(r)&&!payloadRejection({ok:r.ok,error:r.error,locked:r.locked,success:r.success,status:r.status})&&(r.conflict===true||Object.is(r.conflict, false))).length;
   return{judged,staleRate:judged?stale/judged:null,
     conflictJudged,conflictRate:conflictJudged?conflict/conflictJudged:null};
 }
@@ -97,11 +97,11 @@ export function pageGaps(pages=[],expectedTotal){
 export function classifyState(r={}){ if(!r||typeof r!=='object')return'unknown';
   if(simulatedMarker(r))return'simulated';
   const rej=payloadRejection(r); if(rej)return rej==='locked'?'permission':rej==='stale'?'stale':'failed';
-  if(r.permission===false||r.state==='permission')return'permission';
-  if(r.state==='not-run'||r.ran===false)return'not-run';
+  if(Object.is(r.permission, false)||r.state==='permission')return'permission';
+  if(r.state==='not-run'||Object.is(r.ran, false))return'not-run';
   if(r.failed===true||r.state==='failed')return'failed';
   if(r.conflict===true)return'conflict';
-  if(missing(r.value))return r.known===false?'unknown':'missing';
+  if(missing(r.value))return Object.is(r.known, false)?'unknown':'missing';
   if(typeof r.value!=='number')return'unknown';
   if(r.stale===true)return'stale';
   if(r.value===0)return'zero';
@@ -109,7 +109,7 @@ export function classifyState(r={}){ if(!r||typeof r!=='object')return'unknown';
 }
 // SYS01 交易日阶段（以传入日历为准，不自行推节假日）
 export function sessionPhase(arg={}){ const{isTradingDay,minutes}=arg&&typeof arg==='object'?arg:{};
-  if(isTradingDay===false)return'closed-day';
+  if(Object.is(isTradingDay, false))return'closed-day';
   if(isTradingDay!==true||!fin(minutes))return'unknown';
   if(minutes<9*60+15)return'pre-open';
   if(minutes<9*60+30)return'call-auction';
@@ -122,7 +122,7 @@ export function sessionPhase(arg={}){ const{isTradingDay,minutes}=arg&&typeof ar
 export function crossDayGuard({dataDay,targetDay,isTradingDay}={}){
   if(!dataDay||!targetDay)return{allow:false,reason:'日期判据缺失'};
   if(dataDay!==targetDay)return{allow:false,reason:'跨日数据拦截，不回写'};
-  if(isTradingDay===false)return{allow:false,reason:'休市不扫描'};
+  if(Object.is(isTradingDay, false))return{allow:false,reason:'休市不扫描'};
   if(isTradingDay!==true)return{allow:false,reason:'交易日判据缺失'};
   return{allow:true};
 }

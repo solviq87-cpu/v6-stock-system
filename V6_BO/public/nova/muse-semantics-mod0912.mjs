@@ -462,7 +462,7 @@ export const MOD0912_SPECS = {
     const m = missIf(p, ['proposalId', 'shadowOnly', 'autoApply', 'strategyVersionBefore', 'strategyVersionAfter']);
     if (m) return h.missing(s, m.missing);
     if (p.shadowOnly !== true) return h.rejected(s, '影子因子须 shadowOnly=true（实盘外隔离）');
-    if (p.autoApply !== false) return h.rejected(s, '学习进化禁止自动改策略，autoApply 须为 false');
+    if (!Object.is(p.autoApply, false)) return h.rejected(s, '学习进化禁止自动改策略，autoApply 须为 false');
     if (p.strategyVersionBefore !== p.strategyVersionAfter)
       return h.rejected(s, '策略版本已被影子/学习改变，违反不得自动改策略');
     return h.passed(s, { proposalId: p.proposalId, strategyVersion: p.strategyVersionAfter, autoApplied: false });
@@ -576,7 +576,7 @@ export const MOD0912_SPECS = {
       if (bad.length) return h.rejected(s, '每次试验须 paramsHash(sha256)+score');
       if (!hash64(p.frozenParamsHash) || !hash64(p.selectedParamsHash))
         return h.rejected(s, '冻结/选中参数摘要须为 sha256');
-      if (p.thresholdChangedAfterFreeze !== false)
+      if (!Object.is(p.thresholdChangedAfterFreeze, false))
         return h.rejected(s, '冻结后改阈值：为历史成绩调参，禁止');
       if (p.selectedParamsHash !== p.frozenParamsHash)
         return h.rejected(s, '选中参数与冻结版本不一致');
@@ -604,7 +604,7 @@ export const MOD0912_SPECS = {
     'partial', 'executed', (s, p, h) => {
       const m = missIf(p, ['recentReturns', 'alertState', 'autoPromote', 'autoModifyStrategy']);
       if (m) return h.missing(s, m.missing);
-      if (p.autoPromote !== false || p.autoModifyStrategy !== false)
+      if (!Object.is(p.autoPromote, false) || !Object.is(p.autoModifyStrategy, false))
         return h.rejected(s, '独立验证前禁止自动晋级/自动改策略');
       if (!Array.isArray(p.recentReturns) || !p.recentReturns.every(fin))
         return h.rejected(s, 'recentReturns 须为有限数数组');
@@ -872,7 +872,7 @@ export const MOD0912_SPECS = {
     if (p.injectedState !== 'stale') return h.rejected(s, `状态串项：本条 stale，入参 ${p.injectedState}`);
     if (!fin(p.ageMs) || !fin(p.ttlMs) || p.ttlMs <= 0) return h.rejected(s, 'ageMs/ttlMs 须为有限数且 ttl>0');
     if (p.ageMs <= p.ttlMs) return h.rejected(s, '数据年龄未超 TTL，不属过期态（注入无效）');
-    if (p.labeledRealtime !== false) return h.rejected(s, '过期数据冒充实时');
+    if (!Object.is(p.labeledRealtime, false)) return h.rejected(s, '过期数据冒充实时');
     const te = traceErr(p, 'stale', ['stale', 'isolated']);
     if (te) return h.rejected(s, te);
     return statePartial(h, s, { ageMs: p.ageMs, ttlMs: p.ttlMs, overdueMs: p.ageMs - p.ttlMs, stages: p.trace.length });
@@ -900,7 +900,7 @@ export const MOD0912_SPECS = {
     if (p.injectedState !== 'offline') return h.rejected(s, `状态串项：本条 offline，入参 ${p.injectedState}`);
     if (!fin(p.retryBackoffMs) || p.retryBackoffMs <= 0) return h.rejected(s, '断网须退避重试（backoff>0），禁忙重试撞源');
     if (p.queuePreserved !== true) return h.rejected(s, '断网期间队列/待发未保留');
-    if (p.freshClaimed !== false) return h.rejected(s, '断网期间冒充新鲜数据');
+    if (!Object.is(p.freshClaimed, false)) return h.rejected(s, '断网期间冒充新鲜数据');
     const te = traceErr(p, 'offline', ['offline', 'stale', 'isolated']);
     if (te) return h.rejected(s, te);
     return statePartial(h, s, { retryBackoffMs: p.retryBackoffMs, queuePreserved: true, stages: p.trace.length });
@@ -964,7 +964,7 @@ export const MOD0912_SPECS = {
     const m = missIf(p, ['entryKind', 'steps', 'productionTouched']);
     if (m) return h.missing(s, m.missing);
     if (p.entryKind !== 'isolated') return h.rejected(s, '入口须为隔离入口（entryKind=isolated），不得直达生产');
-    if (p.productionTouched !== false) return h.rejected(s, '隔离验证触碰生产');
+    if (!Object.is(p.productionTouched, false)) return h.rejected(s, '隔离验证触碰生产');
     if (!Array.isArray(p.steps) || p.steps.length < 3)
       return h.missing(s, ['steps[≥3]{name,passed}（首版关键路径）']);
     const bad = p.steps.filter(x => !x?.name || typeof x.passed !== 'boolean');

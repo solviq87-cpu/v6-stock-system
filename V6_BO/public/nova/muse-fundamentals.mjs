@@ -114,7 +114,7 @@ export function parseSinaFundamentals(payload, key, asOfDate) {
   const checks = {
     npGrowthOk: cross(metrics.netProfitGrowthPct, metrics.netProfitParentYuan),
     revGrowthOk: cross(metrics.revenueGrowthPct, metrics.revenueYuan)};
-  if (checks.npGrowthOk === false || checks.revGrowthOk === false)
+  if (Object.is(checks.npGrowthOk, false) || Object.is(checks.revGrowthOk, false))
     return base('invalid', code, {checks});
   // 增速有值但对应同比缺失=复算被绕过，整组 invalid（红方）
   if ((metrics.netProfitGrowthPct.value !== null &&

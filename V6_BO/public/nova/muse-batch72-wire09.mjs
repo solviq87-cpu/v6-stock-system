@@ -167,12 +167,12 @@ function rejectedBeginOutcome(begun, channel, probeAllowed) {
     // known-not-applied）：隔离中仍是 unknown 未决，本次未发。
     classification: { kind: quarantine ? 'unknown' : 'known-not-applied',
       state, releaseKey: false, quarantine,
-      allowSameKeyProbe: quarantine && probeAllowed !== false,
+      allowSameKeyProbe: quarantine && !Object.is(probeAllowed, false),
       allowNewKey: false },
     allowNewKey: false,
     // duplicate-in-flight 须等在途终态，不是可立即同键探查；
     // conflict 隔离（probeAllowed=false）禁止探查。
-    allowSameKeyProbe: quarantine && probeAllowed !== false,
+    allowSameKeyProbe: quarantine && !Object.is(probeAllowed, false),
     quarantine,
     deadline: begun?.deadline
   };

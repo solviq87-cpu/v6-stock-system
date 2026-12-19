@@ -86,7 +86,7 @@ function checkValue(spec, v, ctx) {
     return v === 'pending' || v === 'incomplete' ? null : '须为 pending/incomplete';
   }
   if (t === 'boolean') return typeof v === 'boolean' ? null : '须为 boolean';
-  if (t === 'false') return v === false ? null : '契约恒 false，出现非 false 即异常';
+  if (t === 'false') return Object.is(v, false) ? null : '契约恒 false，出现非 false 即异常';
   if (t === 'true') return v === true ? null : '契约恒 true，出现非 true 即异常';
   if (t === '1' || t === '20') return v === Number(t) ? null : '契约恒 ' + t;
   if (/^integer/.test(t)) return Number.isInteger(v) ? null : '须为整数';
@@ -137,7 +137,8 @@ const OBJECT_TYPES = new Set(['object', 'object | null', 'observation', 'observa
   'plan notice detail only', 'price condition, may be omitted', 'array<symbol> | null']);
 
 export function extractField(payload, specOrId, ctx = {}) {
-  const spec = typeof specOrId === 'string' ? BY_ID.get(specOrId) : specOrId;
+  const spec = typeof specOrId === 'string'
+    ? BY_ID.get(specOrId.trim().toUpperCase()) : specOrId; // batch84 编号归一
   if (!spec) return { id: String(specOrId), state: 'invalid', issues: ['未知编号'], success: false };
   const base = { id: spec.id, route: spec.route, path: spec.path, type: spec.type,
     permission: spec.permission, complexity: spec.complexity, success: false };
@@ -241,7 +242,7 @@ function crossCheck(payload, rows) {
   for (const nxt of ['nextCursor', 'nextEnd']) {
     const r = byTail.get(nxt);
     if (!r) continue;
-    if (hasMore === false && r.state === 'ok') flag(nxt, 'hasMore=false 时应为 null');
+    if (Object.is(hasMore, false) && r.state === 'ok') flag(nxt, 'hasMore=false 时应为 null');
     if (hasMore === true && (r.state === 'missing' || r.state === 'ok-null')) {
       r.state = 'invalid'; r.issues = [...r.issues, 'hasMore=true 时下一页游标缺失'];
     }

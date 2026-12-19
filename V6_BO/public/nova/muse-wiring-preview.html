@@ -142,7 +142,7 @@ async function queryKline(){
       meta3.textContent='K线回包'+kv0.state+'：'+(kv0.note||'身份/数据异常')+'，不绘制不展示旧图';
       drawKline([]);o3.innerHTML='<p class="miss">K线身份/数据异常如实显示，不串股不造图。</p>';return;
     }
-    const vb=validateBars(data?.rows||[],c);const agg=aggregateKline(vb.bars,per);
+    const vb=validateBars(data?.rows||[],c);const agg=aggregateKline(vb.bars,per,{code:c}); // 红队2 H1:聚合层传期望代码,行级异股整包拒绝
     meta3.textContent=`代码=${data?.code??c} · 周期=${per} · 日线根数=${data?.rows?.length??'—'} · 聚合后=${agg.rows.length} · 跳过无效行=${agg.skipped} · hasMore=${data?.hasMore??'—'} · 收件 ${receivedAt} · quoteAt=${data?.dataQuality?.quoteAt??'—（历史日线无实时时点）'}`;
     drawKline(agg.rows); const kv=kv0; o3.innerHTML=fieldTable('C06',{'/api/kline':data},receivedAt)+`<p>FD字段核对[${escapeHtml(String(kv.state))}] hasMore=${escapeHtml(String(kv.hasMore??'—'))} nextEnd=${escapeHtml(safeDisplay(kv.nextEnd))} learningEligible=${escapeHtml(String(kv.learningEligible??'—'))} amountMethod=${escapeHtml(safeDisplay(kv.amountMethod))}（${escapeHtml(kv.amountLabel)}）末行 volume=${escapeHtml(String(kv.rows?.at(-1)?.volume??'—'))} amount=${escapeHtml(String(kv.rows?.at(-1)?.amount??'—'))}</p>`;
     if(!recentCodes.includes(c)){recentCodes.unshift(c);recentCodes.splice(8);renderHist();}

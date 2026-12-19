@@ -28,13 +28,16 @@ export function createFlowArchive() {
     size: () => m.size,
   };
 }
-export function runMarketPoolStockFlow({
-  market = null, poolPayload = {}, role = 'view', code = null, day = null,
-  klineRows = [], klineCode = null, klinePeriod = 'day',
-  analyzePayload = null, analyzeCode = null,
-  strategy36Payload = null, strategy36Code = null, strategy36Date = null,
-  patternSpecs = null, at = Date.now(),
-} = {}) {
+export function runMarketPoolStockFlow(input) {
+  // batch84:null/非对象/数组入参归一为空对象,全步 undecided 不抛错
+  const src = input && typeof input === 'object' && !Array.isArray(input) ? input : {};
+  let {
+    market = null, poolPayload = {}, role = 'view', code = null, day = null,
+    klineRows = [], klineCode = null, klinePeriod = 'day',
+    analyzePayload = null, analyzeCode = null,
+    strategy36Payload = null, strategy36Code = null, strategy36Date = null,
+    patternSpecs = null, at = Date.now(),
+  } = src;
   const steps = [];
   const codeOk = /^\d{6}$/.test(code || '');
   // 1 市场
@@ -80,6 +83,9 @@ export function runMarketPoolStockFlow({
         ? { ...r, code } : r) : [];
   let patterns = null, patternReason = null;
   if (!identityOk || !bars.length) patternReason = 'K线缺失或串股，未判定';
+  // 红队 H7：交易日缺失/非法时新鲜度无从验证，此前 computePatterns6
+  // 不传期望日会把任意旧 K 线判 ok；整组未判定，不冒充当日依据。
+  else if (!dayOk(day)) patternReason = '交易日缺失或非法，K线新鲜度未验证，未判定';
   else if (klinePeriod && klinePeriod !== 'day')
     patternReason = `当前周期 ${klinePeriod} 非日线，六形态日线复算未判定`;
   else {
@@ -100,7 +106,7 @@ export function runMarketPoolStockFlow({
       : '未判定（无主工程形态阈值，仅结构指标）',
     patterns, evidence: patternEvidence, reason: patternReason });
   // 5 十四条件（独立复算，串股/串日/partial 不 ready）
-  const fourteen = (analyzePayload && !payloadRejection(analyzePayload)
+  const fourteen = (dayOk(day) && analyzePayload && !payloadRejection(analyzePayload)
       && (!analyzeCode || analyzeCode === code))
     ? recheckFourteen(analyzePayload, { code, date: dayOk(day) ? day : undefined })
     : null;
@@ -116,7 +122,7 @@ export function runMarketPoolStockFlow({
       : `十四条件复算 ${fourteen?.status ?? 'missing'}，未判定` });
   // 6 三十六规则（研究口径；未取数/串股/串日不 ready，
   //    评估数不足36如实报 partial 计数不冒充齐备）
-  const rules36 = (strategy36Payload && !payloadRejection(strategy36Payload) &&
+  const rules36 = (dayOk(day) && strategy36Payload && !payloadRejection(strategy36Payload) &&
       (!strategy36Code || strategy36Code === code))
     ? strategy36View(strategy36Payload,
         { code, date: strategy36Date || (dayOk(day) ? day : undefined) })

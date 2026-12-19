@@ -1,0 +1,85 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createFlowArchive } from '../public/nova/muse-flow-market-pool-stock.mjs';
+
+// 红队 H3/H4/H5 整改复跑:代际号防旧结果覆盖 + 401/换股/改输入清残留。
+// 候选页为内联 module 脚本,按本仓候选页测试惯例断言源码顺序不变量:
+// 复查必须位于 await 之后、写 DOM/归档之前,失效路径必须递增代际。
+const html = readFileSync(
+  new URL('../public/nova/muse-candidate.html', import.meta.url), 'utf8');
+const seg = (from, to) => {
+  const a = html.indexOf(from), b = html.indexOf(to, a);
+  assert.ok(a >= 0 && b > a, `${from} .. ${to}`);
+  return html.slice(a, b);
+};
+
+test('H4 flow: gen.flow + snapshot captured before await, stale check before put/render', () => {
+  const flow = seg("$('btnFlow').onclick", "$('btnCoreChain').onclick");
+  assert.match(html, /core: 0, flow: 0, identity: 0/);
+  const cap = flow.indexOf('const gFlow = ++gen.flow');
+  const snapDay = flow.indexOf('const s36Date =');
+  const inputAt = flow.indexOf('const inputAt = Date.now()');
+  const awaitAt = flow.indexOf('await apiGet');
+  assert.ok(cap >= 0 && snapDay > cap && inputAt > cap && awaitAt > snapDay,
+    '代际/36规则日期/归档时刻须在发请求前捕获');
+  // 36 规则日期用捕获值,不用完成时刻的全局 tradeDay 重标旧回包
+  assert.match(flow, /strategy36Date: s36 \? s36Date : null, at: inputAt/);
+  assert.doesNotMatch(flow, /strategy36Date: s36 \? tradeDay/);
+  const stale1 = flow.indexOf('if (staleFlow()) return;');
+  const put = flow.indexOf('flowArchive.put(r)');
+  assert.ok(stale1 > awaitAt && put > stale1, 'await 后复查且在归档前');
+  assert.match(flow, /gFlow !== gen\.flow \|\| gIdentity !== gen\.identity/);
+  // 归档拒绝:不渲染被拒结果,有 kept 显较新结果;输出带代码/交易日标签
+  assert.match(flow, /if \(put\.kept\) renderFlow\(put\.kept/);
+  assert.match(flow, /被拒结果不展示/);
+  assert.match(flow, /UI05 代码=' \+ esc\(res\.code\) \+ ' · 交易日=' \+ esc\(res\.day\)/);
+});
+
+test('H4 archive: old input finishing late is rejected, kept is the newer result', () => {
+  const arc = createFlowArchive();
+  assert.equal(arc.put({ code: '600000', day: '2026-12-19', at: 2000 }).accepted, true);
+  const late = arc.put({ code: '600000', day: '2026-12-19', at: 1000 });
+  assert.equal(late.accepted, false);
+  assert.equal(late.reason, 'stale-same-stock-day');
+  assert.equal(late.kept.at, 2000);
+});
+
+test('H3 core: stale rechecked after runCoreChain and in catch, label present', () => {
+  const core = seg("$('btnCoreChain').onclick", "$('btnStock').onclick");
+  assert.match(core, /const staleCore = \(\) => gCore !== gen\.core \|\| gIdentity !== gen\.identity/);
+  const run = core.indexOf('await runCoreChain');
+  const recheck = core.indexOf('if (staleCore()) return;', run);
+  const write = core.indexOf('out.textContent =', run);
+  assert.ok(run >= 0 && recheck > run && write > recheck,
+    '运行段结束后、写 DOM 前必须复查代际');
+  assert.match(core, /catch \(e\) \{ if \(!staleCore\(\)\)/);
+  assert.doesNotMatch(core, /核心链已取消/); // 旧结果不写取消文案覆盖新结果/清空态
+  assert.match(core, /'核心链 代码=' \+ code \+ ' · 交易日=' \+ day/);
+});
+
+test('H5 invalidation: clearAll/select/input/period/refresh clear derived zones', () => {
+  const inv = seg('function invalidateDerived()', 'function setStep');
+  assert.match(inv, /gen\.flow\+\+; gen\.core\+\+/);
+  assert.match(inv, /flowArchive = createFlowArchive\(\)/);
+  for (const id of ['outFlow', 'outCoreChain', 'out423', 'outCard'])
+    assert.ok(inv.includes(`'${id}'`), id);
+
+  const clear = seg('function clearAll(reason)', '// ---- 1 · 市场 ----');
+  assert.match(clear, /for \(const k of Object\.keys\(gen\)\) gen\[k\]\+\+/);
+  assert.match(clear, /invalidateDerived\(\)/);
+  for (const id of ['inCode', 'inSearch', 'in423Id', 'in423Payload', 'inCardId', 'inCardPayload'])
+    assert.ok(clear.includes(`'${id}'`), id);
+  assert.match(clear, /updateHash\(\)/);
+
+  assert.match(seg('async function selectStock', 'const period ='),
+    /invalidateDerived\(\)/);
+  assert.match(seg("$('inCode').addEventListener('input'", "$('selPeriod')"),
+    /invalidateDerived\(\); updateHash\(\)/);
+  assert.match(html, /\$\('selPeriod'\)\.onchange = \(\) => \{ if \(selectedCode\) selectStock\(selectedCode, 'period-change'\); else invalidateDerived\(\); \}/);
+  assert.match(seg('async function refreshAll()', "$('btnRefresh').onclick"),
+    /invalidateDerived\(\)/);
+  // 同步校验先清旧结果,抛错不残留
+  assert.match(html, /\$\('btn423'\)\.onclick = \(\) => \{\n  \$\('out423'\)\.innerHTML = '';/);
+  assert.match(html, /\$\('btnCard'\)\.onclick = \(\) => \{\n  \$\('outCard'\)\.innerHTML = '';/);
+});

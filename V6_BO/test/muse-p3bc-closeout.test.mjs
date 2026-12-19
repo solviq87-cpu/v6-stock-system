@@ -40,8 +40,7 @@ test('P3-B 原反例：未查完/非真机/空证据不再假通过', () => {
   unmet('UI02', { prototypeHash: H, previewHash: H, checksPassed: 0, checksTotal: 10 });
   ready('UI02', { prototypeHash: H, previewHash: H, checksPassed: 10, checksTotal: 10 });
   unmet('REPORT03', { cardsTotal: 40, cardsChecked: 0, unchecked: 40 });
-  ready('REPORT03', { cardsTotal: 40, cardsChecked: 40, unchecked: 0 },
-    { ...OPT, expectedCards: 40 });
+  ready('REPORT03', { cardsTotal: 40, cardsChecked: 40, unchecked: 0 }); // 分母取仓内40卡注册表
   unmet('REPORT03', { cardsTotal: 1, cardsChecked: 1, unchecked: 0 },
     { ...OPT, expectedCards: 40 }); // 分母自报缩小
   unmet('REPORT08', { desktopChecked: true, mobileChecked: true, realDevice: false });
@@ -88,15 +87,18 @@ test('P3-C 原反例：质量/有效性/时点/自报验收不再假通过', () 
     { kind: 'selected', count: 1 }, { kind: 'unselected-outperformer', count: 0 },
     { kind: 'excluded-good', count: 0 }, { kind: 'excluded-bad', count: 0 }] });
   unmet('80.p', { items: [{ runLogHash: H }] }); // 缺 id
-  unmet('REPORT01', { modules: [{ name: 'm', checked: true, issues: 0 }] }); // 分母自报
-  ready('REPORT01', { modules: [{ name: 'm', checked: true, issues: 0 }] },
-    { ...OPT, expectedModules: 1 });
+  unmet('REPORT01', { modules: [{ name: 'm', checked: true, issues: 0 }] }); // 1≠权威12模块
+  unmet('REPORT01', { modules: [{ name: 'm', checked: true, issues: 0 }] },
+    { ...OPT, expectedModules: 1 }); // 调用方自报分母不计
+  ready('REPORT01', { modules: Array.from({ length: 12 }, (_, i) =>
+    ({ name: String(i + 1).padStart(2, '0'), checked: true, issues: 0 })) });
   unmet('REPORT12', { issues: [{ id: 'i', rootCause: 'x', fix: 'y', verified: true }] });
   ready('REPORT12', { issues: [{ id: 'i', rootCause: 'x', fix: 'y', verified: true,
     evidenceRef: 'ev-1' }] });
   unmet('STATE01', { injectedState: 'normal',
     trace: [{ stage: 'a', state: 'normal' }, { stage: 'b', state: 'normal' }] });
-  ready('STATE01', { injectedState: 'normal',
+  // 规范阶段 trace 仍是自报、真实故障注入未验，不计送审
+  unmet('STATE01', { injectedState: 'normal',
     trace: [{ stage: 'quote', state: 'normal' }, { stage: 'signal', state: 'normal' }] });
   assert.equal(p3bcCheck('SITE05', { entryKind: 'isolated', productionTouched: false,
     steps: [{ name: 'a', passed: true }, { name: 'a', passed: true },
@@ -111,30 +113,28 @@ test('P3-C 原反例：质量/有效性/时点/自报验收不再假通过', () 
     nextWindow: '2026-12-20' }] });
 });
 
-test('assembleP3CEvidence：名册对账 fail-closed，齐备也只送审不自签', () => {
-  const items = P3C_IDS.map(id => ({ id, status: 'passed',
+test('assembleP3CEvidence：权威名册+逐项复核，自报 passed 不送审、不自签', () => {
+  // 原反例：21 份自报 status/evidenceRef、无 payload，不得送审
+  const fake = P3C_IDS.map(id => ({ id, status: 'passed',
     evidenceRef: `ev-${id}`, revision: 'abc1234' }));
-  const ok = assembleP3CEvidence({ expectedIds: P3C_IDS, items, revision: 'abc1234' });
-  assert.equal(ok.readyForMainReview, true);
-  assert.equal(ok.signoffAllowed, false);
-  assert.equal(ok.ok, false);
-  assert.equal(assembleP3CEvidence({ items }).readyForMainReview, false); // 无名册
-  const missing = assembleP3CEvidence({ expectedIds: P3C_IDS,
-    items: items.slice(1), revision: 'abc1234' });
+  const a = assembleP3CEvidence({ items: fake, revision: 'abc1234', options: OPT });
+  assert.equal(a.readyForMainReview, false);
+  assert.equal(a.signoffAllowed, false);
+  assert.equal(a.notReady.length, 21);
+  // 名册外编号 / 缺 revision / 子集冒充全名册
+  assert.equal(assembleP3CEvidence({ expectedIds: ['X1'], items: fake,
+    revision: 'abc1234' }).readyForMainReview, false);
+  assert.equal(assembleP3CEvidence({ items: fake }).readyForMainReview, false);
+  const subset = assembleP3CEvidence({ expectedIds: ['REPORT13'], revision: 'r1',
+    options: OPT, items: [{ id: 'REPORT13', evidenceRef: 'ev', revision: 'r1',
+      payload: { items: [{ id: 'x', status: 'blocked', plan: 'p',
+        nextWindow: '2026-12-20' }] } }] });
+  assert.equal(subset.assembledSubset, true);
+  assert.equal(subset.readyForMainReview, false); // 子集不算全名册送审
+  const missing = assembleP3CEvidence({ items: fake.slice(1),
+    revision: 'abc1234', options: OPT });
   assert.deepEqual(missing.missing, [P3C_IDS[0]]);
-  const dup = assembleP3CEvidence({ expectedIds: P3C_IDS,
-    items: [...items, items[0]], revision: 'abc1234' });
+  const dup = assembleP3CEvidence({ items: [...fake, fake[0]],
+    revision: 'abc1234', options: OPT });
   assert.deepEqual(dup.duplicates, [P3C_IDS[0]]);
-  const unknown = assembleP3CEvidence({ expectedIds: P3C_IDS,
-    items: [...items.slice(1), { id: 'ZZZ', status: 'passed', evidenceRef: 'e',
-      revision: 'abc1234' }], revision: 'abc1234' });
-  assert.ok(unknown.unknown.includes('ZZZ'));
-  const noEv = items.map(x => ({ ...x }));
-  delete noEv[0].evidenceRef;
-  assert.ok(assembleP3CEvidence({ expectedIds: P3C_IDS, items: noEv,
-    revision: 'abc1234' }).noEvidence.includes(P3C_IDS[0]));
-  const revBad = items.map(x => ({ ...x }));
-  revBad[0] = { ...revBad[0], revision: 'zzz9999' };
-  assert.ok(assembleP3CEvidence({ expectedIds: P3C_IDS, items: revBad,
-    revision: 'abc1234' }).revisionMismatch.includes(P3C_IDS[0]));
 });

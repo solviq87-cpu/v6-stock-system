@@ -36,7 +36,25 @@ export function readArrayField(payload, path) {
   return read(payload, 0);
 }
 
-export function aggregateKline(rows, period) {
+export function aggregateKline(rows, period, expect = {}) {
+  // 红队2 H1:聚合层须接收期望代码。顶层 code 对、行内全是异股时,
+  // 此前以首行代码为准聚合,异股 K 线被洗白成目标股证据。任一行
+  // code/symbol 非空且 != 期望代码即整包 identity_mismatch:
+  // 不聚合、不保留任何行(混排 [异,本,本] 同样整包拒绝,不挑行)。
+  const expectCode = typeof expect === 'string' ? expect
+    : (expect && typeof expect === 'object' ? expect.code : null);
+  if (expectCode != null && String(expectCode) !== '' && Array.isArray(rows)) {
+    const mismatched = [...new Set(rows.flatMap((row) =>
+      [row?.code, row?.symbol]
+        .filter((c) => c != null && String(c) !== '' &&
+          String(c) !== String(expectCode))
+        .map(String)))];
+    if (mismatched.length) {
+      return { rows: [], skipped: rows.length,
+        state: 'identity_mismatch', identityMismatch: true,
+        expectedCode: String(expectCode), mismatchedCodes: mismatched };
+    }
+  }
   if (!["day", "week", "month"].includes(period)) {
     // batch80: 未知周期此前抛错崩前端;如实空结果+全跳过,不冒充聚合
     return { rows: [], skipped: Array.isArray(rows) ? rows.length : 0 };

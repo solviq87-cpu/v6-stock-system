@@ -88,7 +88,7 @@ export const normalizeEnvelopeKey = (k) => normalizeConfusableText(k).trim().toL
 const FLAG_FALSEY = new Set(['false','0','no','n','off','none','null','undefined','','ok','success','succeeded','passed','pass','allowed','granted','unlocked','notlocked','fresh','notstale','notexpired','unblocked','notblocked','notdenied','notfailed','real','production','prod','actual','正常','未锁定','未过期','已通过','成功','真实','实盘','正式']);
 export function isTruthyFlag(v) {
   v = unboxPolicyPrimitive(v);
-  if (v == null || v === false || v === 0) return false;
+  if (v == null || Object.is(v, false) || v === 0) return false;
   if (typeof v === 'number') return Number.isFinite(v) && v !== 0;
   if (typeof v === 'string') {
     const t = normalizeConfusableText(v).trim().toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]/g, '');
@@ -103,7 +103,7 @@ export function isTruthyFlag(v) {
 }
 export function isExplicitFalseFlag(v) {
   v = unboxPolicyPrimitive(v);
-  if (v === false || v === 0) return true;
+  if (Object.is(v, false) || v === 0) return true;
   if (typeof v === 'number') return Number.isFinite(v) && v === 0;
   if (Array.isArray(v)) return v.length > 0 && v.every((x) => isExplicitFalseFlag(x));
   if (typeof v === 'string') {
@@ -252,7 +252,7 @@ const SIM_VALUE_NEGATIVE = new Set(['false','0','no','n','off','none','null',
   'actual','production','prod','正式','真实','实盘','未模拟','非模拟','否']);
 export function isSimulatedFlagValue(v) {
   v = unboxPolicyPrimitive(v);
-  if (v == null || v === false || v === 0) return false;
+  if (v == null || Object.is(v, false) || v === 0) return false;
   if (typeof v === 'boolean') return v;
   if (typeof v === 'number') return Number.isFinite(v) && v !== 0;
   if (typeof v === 'bigint') return v !== 0n;
@@ -659,7 +659,7 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
       if (envelopeLayer && v != null && typeof v === 'object' &&
           (Array.isArray(v) || Object.keys(v).length === 0))
         return 'rejected';
-      if (v === false || v === 0 || (typeof v === 'number' && v < 0)) return 'rejected';
+      if (Object.is(v, false) || v === 0 || (typeof v === 'number' && v < 0)) return 'rejected';
       if (typeof v === 'number' && v >= 400) return 'rejected';
       if (typeof v === 'string') {
         const raw = v.trim();
@@ -772,7 +772,7 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
       }
     }
     const err = view.error;
-    if (err !== false && err !== 0 && err != null &&
+    if (!Object.is(err, false) && err !== 0 && err != null &&
         !(typeof err === 'string' && ['none','null','0','false',''].includes(norm(err))) &&
         isMeaningfulValue(err)) return 'rejected';
     // 递归全部嵌套对象/数组（信封外嵌套拒绝同样不得报正常）
@@ -833,7 +833,7 @@ export function rowRejection(row) {
   if (isExplicitFalseFlag(view.ready) || isExplicitFalseFlag(view.available))
     return 'rejected';
   const err = view.error;
-  if (err !== false && err !== 0 && err != null &&
+  if (!Object.is(err, false) && err !== 0 && err != null &&
       !(typeof err === 'string' && ['none', 'null', '0', 'false', '']
         .includes(normText(err))) && isMeaningfulValue(err)) return 'rejected';
   const http = view.httpstatus ?? view.statuscode;

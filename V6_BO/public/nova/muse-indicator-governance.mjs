@@ -89,7 +89,7 @@ export function auditIndicatorGovernance(groups=INDICATOR_GROUPS){
       problems.push(`research 组不应挂任务编号冒充需求: ${g.id}`);
     if(g.tier==='strategy'&&!g.taskRefs?.length)
       problems.push(`strategy 组必须给出任务编号依据: ${g.id}`);
-    if(g.mayUpgradeVerdict!==false)
+    if(!Object.is(g.mayUpgradeVerdict, false))
       problems.push(`指标组不得升级裁决: ${g.id}`);
     if(g.tier==='research'&&g.noExpansion!==true)
       problems.push(`research 组必须冻结: ${g.id}`);

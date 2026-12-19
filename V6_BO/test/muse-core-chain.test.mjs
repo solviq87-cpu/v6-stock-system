@@ -32,7 +32,7 @@ test('derive: ready/empty池纳入,missing/simulated跳过,行日期来源标注
     {pool:'量化发现',state:'empty',tradeDate:'2026-12-19',rows:[]},
     {pool:'竞价引力',state:'missing',rows:null},
     {pool:'盘中动量',state:'simulated',rows:[{code:'600000',date:'2026-12-19'}]}],
-    klineRows:[{date:'2026-12-18',open:10,high:10.2,low:9.9,close:10.1,volume:100}],klineCode:'600000',klinePeriod:'day'});
+    klineRows:[{date:'2026-12-18',open:10,high:10.2,low:9.9,close:10.1,volume:100}],klineCode:'600000',klinePeriod:'day',tradeDay:'2026-12-18'});
   assert.deepEqual(Object.keys(d.pools),['系统精选','量化发现']);
   assert.equal(d.pools['系统精选'].rows[0].date,null);assert.equal(d.pools['系统精选'].rows[0].poolTradeDate,'2026-12-19');
   assert.equal(d.bars.length,1);assert.equal(d.bars[0].code,'600000');
@@ -47,7 +47,7 @@ test('derive: 异股K线整组丢弃,无可用池pools=null不计0',()=>{
 test('核心链: 接pools+bars后missingInputs不再含pools/bars,十四36仍缺失',async()=>{
   const d=deriveCoreInputs({code:'600000',poolsView:[
     {pool:'系统精选',state:'ready',tradeDate:'2026-12-19',rows:[{code:'600000',date:'2026-12-19'}]}],
-    klineRows:[{date:'2026-12-18',open:10,high:10.2,low:9.9,close:10.1,volume:100}],klineCode:'600000',klinePeriod:'day'});
+    klineRows:[{date:'2026-12-18',open:10,high:10.2,low:9.9,close:10.1,volume:100}],klineCode:'600000',klinePeriod:'day',tradeDay:'2026-12-18'});
   const r=await runCoreChain({...base,pools:d.pools,bars:d.bars,wired:d.wired,
     fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55'))});
   assert.ok(!r.missingInputs.includes('pools'));assert.ok(!r.missingInputs.includes('bars'));
@@ -763,4 +763,44 @@ test('batch51 核心链: peakEquity进pipeline回撤判定,stale暴露形态雷�
     fetchImpl:async()=>resp(line('sh600000','2026-12-18','15:00:00'))});
   assert.equal(stale.status,'stale');assert.equal(stale.candidate,false);
   assert.equal(stale.patterns6.status,'ok');assert.equal(stale.radarOffline.status,'ok');
+});
+
+// 红队 H6/H7：换股清 lastKline + 跨日新鲜度门
+import {readFileSync} from 'node:fs';
+test('H6 候选页换股同步清lastKline三件套且在首个await前',()=>{
+  const cand=readFileSync(new URL('../public/nova/muse-candidate.html',import.meta.url),'utf8');
+  const fn=cand.slice(cand.indexOf('async function selectStock'));
+  const clear=fn.indexOf('lastKlineRows = []; lastKlineCode = null; lastKlinePeriod = null;');
+  const firstAwait=fn.indexOf('await Promise.all');
+  assert.ok(clear>0&&firstAwait>clear,'清lastKline须在请求await前同步完成');
+  // 核心链派生须传期望交易日（新鲜state优先），供H7门判定
+  assert.match(cand,/tradeDay: freshState\?\.marketClock\?\.day \?\? tradeDay/);
+});
+test('H7 derive跨日/未来/无期望日/垃圾日期K线整组不接,同日才接',()=>{
+  const bar=d=>({date:d,open:10,high:10.2,low:9.9,close:10.1,volume:100});
+  const mk=(rows,extra)=>deriveCoreInputs({code:'600000',poolsView:[],
+    klineRows:rows,klineCode:'600000',klinePeriod:'day',...extra});
+  // 跨日旧根：末根12-18、期望交易日12-19
+  let d=mk([bar('2026-12-17'),bar('2026-12-18')],{tradeDay:'2026-12-19',today:'2026-12-19'});
+  assert.equal(d.bars,null);
+  assert.ok(d.skipped.includes('bars:stale-last-2026-12-18-expect-2026-12-19'));
+  // 只给today同样判跨日（旧调用口径不放行）
+  d=mk([bar('2026-12-18')],{today:'2026-12-19'});
+  assert.equal(d.bars,null);assert.ok(d.skipped.some(s=>s.startsWith('bars:stale-')));
+  // 未来根（含混排未来行）整组拒绝，不挑行
+  d=mk([bar('2026-12-19'),bar('2026-12-20')],{tradeDay:'2026-12-19'});
+  assert.equal(d.bars,null);
+  assert.ok(d.skipped.includes('bars:future-last-2026-12-20-expect-2026-12-19'));
+  // 无期望日：新鲜度未验证不接
+  d=mk([bar('2026-12-19')],{});
+  assert.equal(d.bars,null);
+  assert.ok(d.skipped.includes('bars:expect-day-missing-freshness-unverified'));
+  // 期望日垃圾 + 末根垃圾日期不抛错、不接
+  d=mk([bar('2026-13-45')],{tradeDay:'2026-13-45',today:'garbage'});
+  assert.equal(d.bars,null);
+  d=mk([bar('2026-02-30')],{tradeDay:'2026-12-19'});
+  assert.equal(d.bars,null);assert.ok(d.skipped.includes('bars:all-invalid'));
+  // 周末口径：tradeDay为上一交易日、today为周末，末根=tradeDay照常接
+  d=mk([bar('2026-12-18')],{tradeDay:'2026-12-18',today:'2026-12-20'});
+  assert.equal(d.bars.length,1);
 });

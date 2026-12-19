@@ -94,7 +94,7 @@ export function auditOfflineSample(cardId, payload, opts = {}) {
   // batch77: 空对象/与卡片契约字段零交集的样本此前计
   // sample-present;带期望 code/date 时串股/旧样本不计。
   const meaningful = Object.values(payload).some(v =>
-    v != null && v !== '' && v !== false &&
+    v != null && v !== '' && !Object.is(v, false) &&
     !(typeof v === 'object' && !Object.keys(v).length));
   if (!meaningful)
     return { ...base, sampleState: 'missing', sampleNote: '样本为空对象，不计证据' };

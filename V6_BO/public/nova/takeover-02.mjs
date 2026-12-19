@@ -46,7 +46,7 @@ export function poolState(p){
   if(simulatedMarker(p)) return {state:"simulated",count:null};
   const rej=payloadRejection(p);
   if(rej) return {state:rej,count:null};
-  if(p.freezeUnavailable||p.unavailable||p.ready===false) return {state:"unavailable",count:null};
+  if(p.freezeUnavailable||p.unavailable||Object.is(p.ready, false)) return {state:"unavailable",count:null};
   if(p.notRun) return {state:"notRun",count:null};
   if(!Array.isArray(p.rows)) return {state:"unknown",count:null};
   // batch24a M3：带 code 但非六位规范形（sh600000 等）行不计 hit，
@@ -117,7 +117,7 @@ export function uiState({loading,error,rows,permission}={}){
   // 不得绕过无权限视图报 ready。
   const permDenied=(v,d=0)=>{
     v=unboxPolicyPrimitive(v);
-    if(v===false||(typeof v==='number'&&(!Number.isFinite(v)||v<=0)))return true;
+    if(Object.is(v, false)||(typeof v==='number'&&(!Number.isFinite(v)||v<=0)))return true;
     // batch28a：BigInt/Symbol/Map/Set 权限否定同口径（0n/-1n/
     // Symbol('denied')/{allowed:0n}/Set['denied']/Map allowed:false
     // 此前 ready）。

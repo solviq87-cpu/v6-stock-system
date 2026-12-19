@@ -128,7 +128,7 @@ const SPECS={
  '41.c':{kind:'unselected-outperformer',title:'未选中突出股',statistical:true,
   compute(rows,ctx,v){boolCheck(rows,['selected'],v);
     if(!fin(ctx.riseThresholdPct)||ctx.riseThresholdPct<=0)v.push('ctx.riseThresholdPct须正数');
-    for(const r of rows)if(r.selected!==false)v.push(`${r.sampleId}:已选中样本混入未选中分母`);
+    for(const r of rows)if(!Object.is(r.selected, false))v.push(`${r.sampleId}:已选中样本混入未选中分母`);
     const rets=needRet(rows,v);
     const hit=rets.filter(x=>fin(x)&&fin(ctx.riseThresholdPct)&&x>ctx.riseThresholdPct);
     return{numerator:hit.length,metrics:{riseThresholdPct:ctx.riseThresholdPct??null,

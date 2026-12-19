@@ -41,10 +41,10 @@ export function diagView(p, opts = {}) {
     return { ok: false, state: 'stale', financialError, sections,
       note: '诊断日期与期望日不一致，不报正常' };
   }
-  if (p.allowed === false) {
+  if (Object.is(p.allowed, false)) {
     return { ok: false, state: 'permission', financialError, sections, note: '无访问权限' };
   }
-  if (payloadRejection(p) && !(financialError && p.ok === false && p.error == null && !p.locked && !p.stale)) {
+  if (payloadRejection(p) && !(financialError && Object.is(p.ok, false) && p.error == null && !p.locked && !p.stale)) {
     return {
       ok: false,
       state: financialError ? 'partial' : 'error',
@@ -108,7 +108,7 @@ export function poolGenericState(p, opts = {}) {
     return { state: rej10 === 'locked' ? 'locked' : rej10 === 'stale' ? 'stale' : 'error',
       label: rej10 === 'locked' ? '无权限（非空池）' : '查询业务失败（不计0）', count: null };
   }
-  if (p.allowed === false) return { state: 'locked', label: '无权限（非空池）', count: null };
+  if (Object.is(p.allowed, false)) return { state: 'locked', label: '无权限（非空池）', count: null };
   const pState = String(p.state ?? p.status ?? '').toLowerCase();
   if (['missing', 'unknown', 'not-run', 'not_run', 'unjudged', 'unavailable'].includes(pState)) {
     return { state: 'missing', label: '未运行/未判定（不计0）', count: null };
@@ -121,7 +121,7 @@ export function poolGenericState(p, opts = {}) {
     }
   }
   if (p.locked === true) return { state: 'locked', label: '已锁定（非空池）', count: null };
-  if (p.freezeUnavailable === true || p.unavailable === true || p.ready === false) {
+  if (p.freezeUnavailable === true || p.unavailable === true || Object.is(p.ready, false)) {
     return { state: 'missing', label: '缺档/未就绪（不计0）', count: null };
   }
   if (/simulat|mock|demo|模拟|演示/.test(pState))

@@ -199,7 +199,7 @@ export function createStore(storage,key='fayo-wiring-v1'){
 }
 // 业务拒绝判定：HTTP 成功但 ok/allowed/success=false 或 error 非空，一律失败不报成功
 export function businessRejection(res){
- if(res===false)return 'rejected';
+ if(Object.is(res, false))return 'rejected';
  if(!res||typeof res!=='object')return null;
  return payloadRejection(res) ? 'rejected' : null;
 }
@@ -427,7 +427,7 @@ const writeReadbackInFlight=new Set();
 // 数组全unknown=missing、部分unknown=partial；其余才算executed。输出脱敏。
 export const BINDING_COVERAGE_NOTE='329编号按原文标题语义映射到具体handler（路由类按路由+方法核权限），未逐条正式验收';
 function judgeOutput(out){
- if(out===false)return'rejected';
+ if(Object.is(out, false))return'rejected';
  if(out==null)return'missing';
  if(typeof out==='string'){
    const s=out.trim().toLowerCase();
@@ -445,7 +445,7 @@ function judgeOutput(out){
  }
  if(typeof out==='object'){
    if(businessRejection(out))return'rejected';
-   if(out.allow===false||out.allowed===false||out.valid===false||out.recoverable===false||out.pass===false||out.fillable===false||out.conflict===true||out.decision==='reject')return'rejected';
+   if(Object.is(out.allow, false)||Object.is(out.allowed, false)||Object.is(out.valid, false)||Object.is(out.recoverable, false)||Object.is(out.pass, false)||Object.is(out.fillable, false)||out.conflict===true||out.decision==='reject')return'rejected';
    if('value' in out&&out.value==null)return'missing';
    if(Array.isArray(out.accepted)&&!out.accepted.length&&out.total===0)return'missing';
    if(out.judged===0&&out.staleRate==null)return'missing';

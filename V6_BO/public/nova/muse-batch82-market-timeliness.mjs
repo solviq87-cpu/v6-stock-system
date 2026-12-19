@@ -294,7 +294,7 @@ const CHECKS = {
       return rej('SYS02', '日期参数域异常，不放行');
     if (p.dataDay !== p.targetDay) return rej('SYS02', '跨日数据拦截，不回写');
     if (p.isTradingDay !== true)
-      return rej('SYS02', p.isTradingDay === false ? '休市不扫描' : '交易日判据缺失');
+      return rej('SYS02', Object.is(p.isTradingDay, false) ? '休市不扫描' : '交易日判据缺失');
     return pass('SYS02', { allow: true });
   },
 };
@@ -302,7 +302,8 @@ const CHECKS = {
 export const BATCH82_IDS = Object.freeze(Object.keys(CHECKS));
 
 export function auditMarketTimeliness(id, payload = {}, opts = {}) {
-  const check = CHECKS[id];
+  if (typeof id === 'string') id = id.trim().toUpperCase(); // batch84 编号归一
+  const check = Object.hasOwn(CHECKS, id) ? CHECKS[id] : null;
   if (!check) return out(id ?? null, 'missing',
     ['本批未覆盖该编号，不冒充通过']);
   const p = isObj(payload) ? payload : {};

@@ -158,7 +158,7 @@ function finish(result, value, detailRows) {
       ...detailRows.flatMap((row) => row.notes || []),
     ])];
     result.present = detailRows.length > 0
-      && detailRows.some((row) => row.present !== false && row.state !== 'missing');
+      && detailRows.some((row) => !Object.is(row.present, false) && row.state !== 'missing');
     result.nullValue = detailRows.length > 0
       && detailRows.every((row) => row.state === 'ok-null');
   }

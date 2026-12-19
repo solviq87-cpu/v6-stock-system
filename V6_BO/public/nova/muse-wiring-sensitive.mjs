@@ -337,7 +337,7 @@ export const isSensitiveScalar = (value) =>
     /^(?:1[3-9]\d{9}|\d{17}[\dXx]|\d{16,19})$/.test(String(value)));
 
 export function maskSensitiveValue(value) {
-  if (value === null || value === undefined || value === '' || value === false ||
+  if (value === null || value === undefined || value === '' || Object.is(value, false) ||
       value === 0 || (Array.isArray(value) && !value.length) ||
       (value && typeof value === 'object' && !Object.keys(value).length) ||
       (typeof value === 'number' && !Number.isFinite(value)) ||

@@ -77,7 +77,7 @@ function routeCheck(id, route, pairs, spec, p, helpers) {
   if (p.sessionRole !== undefined && p.role !== undefined &&
       normalizeRole0(p.sessionRole) !== normalizeRole0(p.role))
     return rejected(id, level, `身份矛盾：会话角色 ${p.sessionRole} 与自报 role ${p.role} 不符`);
-  if (p.authenticated === false && p.role !== undefined)
+  if (Object.is(p.authenticated, false) && p.role !== undefined)
     return rejected(id, level, '身份矛盾：authenticated=false 却自报 role');
   if (p.role === undefined && p.audit !== true)
     return missing(id, level, ['role（或 audit=true 做权限矩阵审计）']);
@@ -485,7 +485,7 @@ const MOD06 = {
       return rejected(id, level, `集成端点串项：R11 须 /api/opportunity-radar，入参 ${p.endpoint}`);
     if (p.sampleId !== p.radarSampleId)
       return rejected(id, level, '样本标识与原雷达后台不一致');
-    if (p.duplicateLogic !== false)
+    if (!Object.is(p.duplicateLogic, false))
       return rejected(id, level, '存在重复实现逻辑，未真正集成原后台');
     return passed(id, level, { endpoint: p.endpoint, sampleId: p.sampleId, integrated: true },
       [], 'partial', '集成标识核对通过；原后台真实运行未验');

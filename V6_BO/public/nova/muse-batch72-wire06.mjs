@@ -105,7 +105,7 @@ function gapValues(gap) {
     if (key === 'readyForSemantics') continue;
     if (Array.isArray(value)) {
       for (const item of value) values.push(`${key}:${String(item)}`);
-    } else if (!nil(value) && value !== false && value !== '') {
+    } else if (!nil(value) && !Object.is(value, false) && value !== '') {
       values.push(`${key}:${String(value)}`);
     }
   }

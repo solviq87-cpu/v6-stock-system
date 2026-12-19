@@ -69,7 +69,7 @@ function routeCheck(H, p, route, pairs) {
   if (p.sessionRole !== undefined && p.role !== undefined &&
       normalizeRole(p.sessionRole) !== normalizeRole(p.role))
     return H.rejected(`身份矛盾：会话角色 ${p.sessionRole} 与自报 role ${p.role} 不符`);
-  if (p.authenticated === false && p.role !== undefined)
+  if (Object.is(p.authenticated, false) && p.role !== undefined)
     return H.rejected('身份矛盾：authenticated=false 却自报 role');
   if (p.role === undefined && p.audit !== true)
     return H.missing(['role（或 audit=true 做权限矩阵审计）']);
@@ -631,7 +631,7 @@ const CHECKS = {
     if (!dayOk(p.date)) return H.rejected('date 参数域异常');
     const weekday = new Date(p.date + 'T00:00:00Z').getUTCDay(); // 日历星期，6=周六
     if (weekday !== 6) return H.rejected(`${p.date} 非周六（星期${weekday}）：本条仅周六休市清除`);
-    if (p.isTradingDay !== false) return H.rejected('周六休市 isTradingDay 须 false');
+    if (!Object.is(p.isTradingDay, false)) return H.rejected('周六休市 isTradingDay 须 false');
     if (!Array.isArray(p.signals)) return H.rejected('signals 须数组');
     for (const s of p.signals) {
       if (!nonEmptyStr(s?.id) || !dayOk(s?.day)) return H.rejected('信号须 id+合法 day');

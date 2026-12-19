@@ -1,0 +1,148 @@
+// 40卡缺字段证据展示接线（2026-12-19，离线归档核验）
+// 缺口：候选页逐卡校验此前只报 missing 计数与分级摘要，不列缺哪些
+// 契约字段、note 字段缺哪些、哪些路由无契约字段，核验者无法逐项
+// 对照补契约/补回包；verifyAllCardsWithTier 也未接任何展示。
+// 本模块把 verifyCardWithTier 的 fieldStates/note 存在性与
+// auditCard 的路由证据缺口组装成展示模型：只输出路由名、字段名与
+// 状态，绝不回显载荷值（敏感字段只记名）；拒绝载荷经判定真源
+// payloadRejection 复核，拒绝字段单列、不计证据；离线核验封顶
+// partial，responseVerified 恒 false，不计真实签收。
+import { auditCard, auditAllCards } from './muse-card-evidence.mjs';
+import { verifyCardWithTier } from './muse-card-tier-verify.mjs';
+import { payloadRejection } from './muse-wiring-state.mjs'; // 判定真源
+
+const byState = (fields, states) =>
+  fields.filter(f => states.includes(f.state))
+    .map(f => ({ route: f.route, field: f.field, state: f.state }));
+
+export function evidenceDisplay(cardId, payloadByRoute = {}, ctx = {}) {
+  const audit = auditCard(cardId);
+  if (audit.status === 'unknown-card') {
+    return { cardId, name: null, tier: 'unknown', evidenceLevel: 'none',
+      verdict: 'unknown-card', level: 'partial', responseVerified: false,
+      routeCount: 0, contractFieldCount: 0, noteFieldCount: 0,
+      missingFields: [], invalidFields: [], rejectedFields: [],
+      noteFieldsPresent: [], noteFieldsAbsent: [],
+      routesWithoutFields: [], skippedRoutes: [],
+      payloadNotCountedRoutes: [], extraRoutes: [],
+      gaps: ['卡片不存在'] };
+  }
+  const payloads = payloadByRoute && typeof payloadByRoute === 'object'
+    && !Array.isArray(payloadByRoute) ? payloadByRoute : {};
+  const v = verifyCardWithTier(cardId, payloads, ctx);
+  const fields = Array.isArray(v.fieldStates) ? v.fieldStates : [];
+  // 判定真源复核：被拒绝路由的字段即使状态标 ok 也不计证据，
+  // 统一归入 rejectedFields 展示（防上游口径漂移冒充已见字段）。
+  const rejectedRoutes = new Set((v.routeOutcomes || [])
+    .filter(o => o.outcome === 'payload-rejected'
+      || payloadRejection(payloads[o.path]))
+    .map(o => o.path));
+  const counted = fields.filter(f => !rejectedRoutes.has(f.route));
+  return {
+    cardId, name: audit.name, tier: v.tier,
+    evidenceLevel: audit.evidenceLevel, verdict: v.verdict,
+    level: 'partial', responseVerified: false,
+    routeCount: audit.routeCount,
+    contractFieldCount: audit.contractFieldCount,
+    noteFieldCount: audit.noteFieldCount,
+    fieldSummary: v.fieldSummary ?? null,
+    missingFields: byState(counted, ['missing']),
+    invalidFields: byState(counted,
+      ['invalid', 'stale', 'future']),
+    rejectedFields: [
+      ...byState(fields.filter(f => rejectedRoutes.has(f.route)),
+        ['ok', 'ok-null', 'missing', 'invalid', 'rejected', 'stale', 'future']),
+      ...byState(counted, ['rejected']),
+    ].map(f => ({ ...f, state: 'rejected' })),
+    noteFieldsPresent: v.noteFieldsPresent || [],
+    noteFieldsAbsent: v.noteFieldsAbsent || [],
+    routesWithoutFields: audit.routesWithoutFields,
+    skippedRoutes: (v.routeOutcomes || [])
+      .filter(o => o.outcome.startsWith('skipped'))
+      .map(o => ({ path: o.path, outcome: o.outcome })),
+    payloadNotCountedRoutes: v.payloadNotCountedRoutes || [],
+    extraRoutes: v.extraRoutes || [],
+    semanticUnknown: audit.semanticUnknown,
+    gaps: audit.gaps,
+  };
+}
+
+const listText = (items, limit, render) => {
+  const shown = items.slice(0, limit).map(render).join('、');
+  const rest = items.length - Math.min(items.length, limit);
+  return rest > 0 ? `${shown}…等${items.length}项` : shown;
+};
+
+// 页面一行/多段展示文本：缺字段逐项列名（超限截断并报总数），
+// note 缺失、无契约路由、skipped 不计、无证据卡均显式可见。
+export function formatEvidenceDisplay(d, { limit = 12 } = {}) {
+  if (!d || d.verdict === 'unknown-card') return '未知卡，无证据可展示';
+  const parts = [];
+  if (d.tier === 'local') {
+    parts.push('本地卡无后台路由，无字段证据需求（不声称云端同步）');
+  } else if (d.evidenceLevel === 'none') {
+    parts.push(`无字段证据：${d.routeCount}条路由均无契约字段` +
+      `（${listText(d.routesWithoutFields, limit, r => r)}），待主工程补契约`);
+  } else {
+    if (d.missingFields.length) parts.push(
+      `缺契约字段${d.missingFields.length}项：` +
+      listText(d.missingFields, limit, f => `${f.route} ${f.field}`));
+    if (d.invalidFields.length) parts.push(
+      `字段异常${d.invalidFields.length}项：` +
+      listText(d.invalidFields, limit,
+        f => `${f.route} ${f.field}(${f.state})`));
+    if (d.rejectedFields.length) parts.push(
+      `拒绝载荷字段${d.rejectedFields.length}项不计证据：` +
+      listText(d.rejectedFields, limit, f => `${f.route} ${f.field}`));
+    if (!d.missingFields.length && !d.invalidFields.length
+        && !d.rejectedFields.length && d.contractFieldCount)
+      parts.push(`契约字段${d.contractFieldCount}项离线全见` +
+        '（仍非真实回包验收）');
+    if (d.noteFieldsAbsent.length) parts.push(
+      `note证据字段未见${d.noteFieldsAbsent.length}项：` +
+      listText(d.noteFieldsAbsent, limit, f => f) +
+      '（仅字段名证据，无类型/权限契约）');
+    if (d.routesWithoutFields.length && d.evidenceLevel !== 'none')
+      parts.push(`无契约字段路由${d.routesWithoutFields.length}条：` +
+        listText(d.routesWithoutFields, limit, r => r));
+  }
+  if (d.skippedRoutes.length) parts.push(
+    `skipped路由${d.skippedRoutes.length}条不计完成：` +
+    listText(d.skippedRoutes, limit, s => `${s.path}(${s.outcome})`));
+  if (d.extraRoutes.length) parts.push(
+    `卡外路由载荷忽略${d.extraRoutes.length}条：` +
+    listText(d.extraRoutes, limit, r => r));
+  parts.push('responseVerified=false（离线证据展示，不计真实签收）');
+  return parts.join('；');
+}
+
+// 40卡批量离线归档核验：逐卡展示模型 + 汇总，计数分开不混称。
+export function evidenceDisplayAll(payloadByCard = {}, ctx = {}) {
+  const all = auditAllCards();
+  const perCard = all.perCard.map(c =>
+    evidenceDisplay(c.cardId, payloadByCard?.[c.cardId] || {}, ctx));
+  const byVerdict = {};
+  for (const c of perCard) byVerdict[c.verdict] = (byVerdict[c.verdict] || 0) + 1;
+  const sum = key => perCard.reduce((n, c) => n + c[key].length, 0);
+  return {
+    cards: all.cards,
+    contractCards: all.contractCards, noteCards: all.noteCards,
+    noEvidenceCards: all.noEvidenceCards,
+    uniqueContractBindings: all.uniqueContractBindings,
+    perCardContractFieldSum: all.perCardContractFieldSum,
+    uniqueRoutes: all.uniqueRoutes,
+    routesWithContractFields: all.routesWithContractFields,
+    routesWithoutContractFields: all.routesWithoutContractFields,
+    byVerdict,
+    cardsWithMissingFields: perCard
+      .filter(c => c.missingFields.length).map(c => c.cardId),
+    missingFieldInstances: sum('missingFields'),
+    invalidFieldInstances: sum('invalidFields'),
+    rejectedFieldInstances: sum('rejectedFields'),
+    noteFieldsAbsentTotal: sum('noteFieldsAbsent'),
+    noteFieldsPresentTotal: sum('noteFieldsPresent'),
+    responseVerifiedCards: 0,
+    perCard,
+    note: '40卡逐卡离线证据展示归档：缺字段逐项列名，绑定/样本≠真实回包验收',
+  };
+}

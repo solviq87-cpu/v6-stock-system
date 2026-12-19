@@ -24,6 +24,7 @@ function skippedKind(reason = '') {
 }
 
 export function classifyCard(cardId) {
+  if (typeof cardId === 'string') cardId = cardId.trim().toUpperCase(); // batch84
   const audit = auditCard(cardId);
   const tier = tierOf(audit);
   if (tier === 'unknown') return { cardId, tier, audit, blockers: ['卡片不存在'] };
@@ -84,7 +85,7 @@ export function nearCompleteCards() {
       || a.cardId.localeCompare(b.cardId));
 }
 
-const meaningful = v => v != null && v !== '' && v !== false
+const meaningful = v => v != null && v !== '' && !Object.is(v, false)
   && !(typeof v === 'object' && !Object.keys(v).length);
 const readPath = (obj, path) => path.split('.')
   .reduce((a, k) => (a && typeof a === 'object' ? a[k.replace(/\[\]$/, '')] : undefined), obj);
@@ -92,6 +93,7 @@ const readPath = (obj, path) => path.split('.')
 // 补齐 executeCardQuery 的汇总缺口：逐路由 outcome、字段 present/total、
 // note 字段存在性（C04 等 note 卡在 viewModel 中 fields 为空、证据不可见）。
 export async function executeTieredCard(client, cardId, params = {}) {
+  if (typeof cardId === 'string') cardId = cardId.trim().toUpperCase(); // batch84
   const cls = classifyCard(cardId);
   if (cls.tier === 'unknown') throw new Error(`卡片不存在:${String(cardId)}`);
   if (cls.tier === 'local') {

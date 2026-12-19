@@ -118,7 +118,7 @@ export function classifyState({
     normalizedStatus === 'unauthorized' ||
     normalizedStatus === 'forbidden' ||
     error?.code === 'PERMISSION' ||
-    dataObj?.allowed === false
+    Object.is(dataObj?.allowed, false)
   ) {
     return 'permission';
   }
@@ -140,7 +140,7 @@ export function classifyState({
   if (typeof status === 'number' && status >= 400) return 'error';
 
   if (data === null || data === undefined || data === '') return 'missing';
-  if (data === false) return 'error';
+  if (Object.is(data, false)) return 'error';
   if (typeof data === 'string') {
     const t = normalizeStatus(data);
     if (WEAK_STATUS_STATE[t]) return WEAK_STATUS_STATE[t];
@@ -230,9 +230,9 @@ export function classifyState({
     if (Number.isFinite(dataObj.shown) && Number.isFinite(dataObj.count) &&
         dataObj.shown > dataObj.count) return 'partial';
     if (dataObj.locked === true) return 'permission';
-    if (dataObj.ready === false || dataObj.unavailable === true ||
-        dataObj.freezeUnavailable === true || dataObj.ran === false ||
-        dataObj.judged === false) return 'missing';
+    if (Object.is(dataObj.ready, false) || dataObj.unavailable === true ||
+        dataObj.freezeUnavailable === true || Object.is(dataObj.ran, false) ||
+        Object.is(dataObj.judged, false)) return 'missing';
     // 身份核对：期望代码/日期与回包不一致或缺失，不报正常
     if (expectCode != null && expectCode !== '') {
       const code = dataObj.code ?? dataObj.symbol ?? dataObj.result?.code ?? null;

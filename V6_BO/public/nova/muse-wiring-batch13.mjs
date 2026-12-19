@@ -100,7 +100,7 @@ export function fieldView(payload, specs, ctx = {}) {
     // batch70 整包矛盾/终态传播：count/items 矛盾相关行提升 invalid，
     // locked/freeze/boardFallback 等降级终态附机器字段，默认不报成功。
     const setBadFields = new Set((setCheck.issues||[]).flatMap(i=>i.fields||[]));
-    if (setCheck.valid===false && (setBadFields.has(spec.path) ||
+    if (Object.is(setCheck.valid, false) && (setBadFields.has(spec.path) ||
         ['count','items'].includes(tailKey) || setBadFields.size===0))
       v = { ...v, state:'invalid', valid:false,
         issues:[...(v.issues||[]), ...(setCheck.issues||[]).map(i=>i.message||i.detail||i.rule||String(i))] };
@@ -337,9 +337,9 @@ export function poolStateView(pool) {
     state = 'locked';
   } else if (source.freezeUnavailable === true) {
     state = 'freezeUnavailable';
-  } else if (source.ran === false) {
+  } else if (Object.is(source.ran, false)) {
     state = 'notRun';
-  } else if (source.judged === false) {
+  } else if (Object.is(source.judged, false)) {
     state = 'unjudged';
   } else if (source.ran !== true || source.judged !== true) {
     state = 'unknown';
@@ -445,7 +445,7 @@ export function diagView(payload) {
 
   return {
     ok: source.ok === true && !financialError,
-    state: source.allowed === false ? 'permission'
+    state: Object.is(source.allowed, false) ? 'permission'
       : failed ? (partial ? 'partial' : 'error')
       : source.ok === true ? (financialError ? 'partial' : 'ready')
       : 'missing',

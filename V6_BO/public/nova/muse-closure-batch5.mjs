@@ -40,14 +40,14 @@ function validateNoEvidenceCardInner(cardId, payload, { role } = {}) {
     return false;
   };
 
-  if (!('items' in payload) && payload.empty === false)
+  if (!('items' in payload) && Object.is(payload.empty, false))
     return { cardId, status: 'missing', note: '声称非空但无 items 证据，不显正常' };
   if (!('items' in payload) && payload.empty === undefined)
     return { cardId, status: 'missing', note: '无 items 且无 empty 声明，无证据不显正常' };
   if (Array.isArray(payload.items) && payload.empty === true &&
       payload.items.some(meaningfulItem))
     return { cardId, status: 'invalid', note: 'empty:true 与有内容 items 矛盾，不显正常' };
-  if (Array.isArray(payload.items) && payload.empty === false &&
+  if (Array.isArray(payload.items) && Object.is(payload.empty, false) &&
       !payload.items.some(meaningfulItem))
     return { cardId, status: 'invalid', note: 'empty:false 与 items 全空矛盾，不显正常' };
   if (Array.isArray(payload.items) && payload.items.length > 0 &&
@@ -224,8 +224,8 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
         if (step.id === 'market') {
           const rest = Object.entries(payload).filter(([k]) =>
             !['date','tradeDate','asOf','ok','status','success','empty','note','comment','remark'].includes(k));
-          if (!rest.some(([, v]) => isMeaningfulValue(v) && v !== 0 && v !== false &&
-              !(v && typeof v === 'object' && !Object.values(v).some(x => isMeaningfulValue(x) && x !== 0 && x !== false)))) {
+          if (!rest.some(([, v]) => isMeaningfulValue(v) && v !== 0 && !Object.is(v, false) &&
+              !(v && typeof v === 'object' && !Object.values(v).some(x => isMeaningfulValue(x) && x !== 0 && !Object.is(x, false))))) {
             steps.push({ id: step.id, status: 'missing' });
             return done('missing', { at: step.id,
               reason: '市场回包仅有日期无市场数据，不显正常' });

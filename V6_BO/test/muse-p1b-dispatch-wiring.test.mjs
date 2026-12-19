@@ -47,10 +47,14 @@ test('P1-B169 positive payload reaches handler, remainder stays unwired', () => 
   assert.equal(flow.state, 'code-complete');
   assert.equal(flow.wired, true);
   assert.equal(dispatchIntegrated('SYS37', {mode:'readonly'}).state, 'code-complete');
-  // 中等63/复杂50 样本不得被本批冒充接线完成
-  for (const id of ['09.a','FN095']) {
-    const r = dispatchIntegrated(id, {});
-    assert.equal(r.wired, false, id);
-    assert.equal(r.acceptance, 'not-formally-accepted', id);
-  }
+  // 中等63/复杂50 样本不得被本批冒充接线完成；中央集成4 后
+  // 09.a 已由 readback31 接线，但空载荷只 incomplete 不冒充完成。
+  const study = dispatchIntegrated('09.a', {});
+  assert.equal(study.wired, true);
+  assert.equal(study.route, 'p1b-recon-health-readback');
+  assert.equal(study.status, 'incomplete-denominator');
+  assert.equal(study.acceptance, 'not-formally-accepted');
+  const r = dispatchIntegrated('FN095', {});
+  assert.equal(r.wired, false, 'FN095');
+  assert.equal(r.acceptance, 'not-formally-accepted', 'FN095');
 });

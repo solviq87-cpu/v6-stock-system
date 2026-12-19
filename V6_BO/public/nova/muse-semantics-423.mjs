@@ -3629,7 +3629,7 @@ const CHECKS={
   generation:(s,p)=>Number.isSafeInteger(p.generation)&&p.displayedGeneration===p.generation?null:'显示的不是最后一次请求结果：旧请求覆盖',
   leadingZero:(s,p)=>{const r=rowsOf(p)||[];
     return r.every(x=>code6(isObj(x)?x.code:x))?null:'搜索结果代码丢失前导零或非六位';},
-  unknownNotZero:(s,p)=>(p.volumeKnown===false&&p.volume===0)||(p.fundFlowKnown===false&&p.fundFlow===0)?'未知量被填零冒充':null,
+  unknownNotZero:(s,p)=>(Object.is(p.volumeKnown, false)&&p.volume===0)||(Object.is(p.fundFlowKnown, false)&&p.fundFlow===0)?'未知量被填零冒充':null,
   barsDay:(s,p)=>Array.isArray(p.bars)&&p.bars.every(b=>isObj(b)&&dayOk(b.day)&&b.day<=p.day)?null:'K线日期晚于所选日期或无效',
   marksDay:(s,p)=>Array.isArray(p.marks)&&p.marks.every(m=>isObj(m)&&m.day===p.day)?null:'标记日期与所选日期不对齐',
   evidenceMatch:(s,p)=>p.evidenceCode===p.code&&p.evidenceDay===p.day&&p.evidenceScene===p.scene?null:'证据股/日/场景不匹配：串用',
@@ -3706,9 +3706,9 @@ const CHECKS={
   modeFirst:(s,p)=>p.mode&&(p.original||p.unavailableReason)?null:'未指定 mode 或原件/不可用原因缺失',
   closeNotTerminate:(s,p)=>p.pageClosed===true&&p.claimedTerminated===true?'关闭页面冒充终止后台任务':null,
   writeNeedsReadback:(s,p)=>p.persisted===true&&(p.writeConfirmed!==true||p.readbackOk!==true)?'持久化写入未经确认+回读':p.persisted!==true&&p.priorStateKept!==true?'写入失败未保留原状态':null,
-  capacityStates:(s,p)=>p.capacityOk===false&&!p.rejectReason?'资源不足未展示拒绝原因':
+  capacityStates:(s,p)=>Object.is(p.capacityOk, false)&&!p.rejectReason?'资源不足未展示拒绝原因':
     p.experimentReady===true&&p.productionReady===true&&p.capacityOk!==true?'实验可用冒充生产就绪':null,
-  assistantStates:(s,p)=>p.historyAvailable===false&&p.historyShownEmpty===true?'历史不可用显示为空历史':
+  assistantStates:(s,p)=>Object.is(p.historyAvailable, false)&&p.historyShownEmpty===true?'历史不可用显示为空历史':
     p.mode==='preview'&&p.deliveredClaimed===true?'只读预览冒充已送达':null,
   valuesMatch:(s,p)=>Array.isArray(p.chartValues)&&Array.isArray(p.rawValues)&&
     p.chartValues.length===p.rawValues.length&&p.chartValues.every((v,i)=>v===p.rawValues[i])?null:'图表值与原始记录逐值不符',
@@ -3736,7 +3736,7 @@ const CHECKS={
   antiCrossStock:(s,p)=>p.displayedCode===p.lastCode&&p.staleShown!==true&&Array.isArray(p.sequence)&&p.sequence.length>=3?null:'连切后显示旧股：串股',
   nativeDate:(s,p)=>p.inputType==='date'&&dayOk(p.value)&&p.displayedDay===p.value?null:'原生日期控件值与显示不一致',
   refreshHonest:(s,p)=>p.claimedRefreshed===true&&p.quoteAtAfter===p.quoteAtBefore?'行情时点未变冒充已刷新':null,
-  expandWorks:(s,p)=>p.expanded===true?(p.contentVisible===true&&p.expandedHeight>p.collapsedHeight?null:'展开后内容不可见'):(p.contentVisible===false?null:'收起后内容仍可见'),
+  expandWorks:(s,p)=>p.expanded===true?(p.contentVisible===true&&p.expandedHeight>p.collapsedHeight?null:'展开后内容不可见'):(Object.is(p.contentVisible, false)?null:'收起后内容仍可见'),
   // batch70 ACT16：failed=true 为本条真实失败场景（gate 极性豁免见 dispatch），
   // failed 非 true 不属失败重试；375 宽须有重试入口，重试成功须真重试过。
   retry375:(s,p)=>!fin(p.width)||p.width<=0||p.width>375?'width 须为 ≤375 的正数（375宽场景）':
@@ -3750,7 +3750,7 @@ const CHECKS={
     p.demoDataRemaining>0?'仍有模块使用演示数据':null,
   // batch70 UI04：缺项回填（missingFilled>0 或 true）拒绝，类型垃圾亦拒
   noFill:(s,p)=>p.missingFilled===true||(fin(p.missingFilled)&&p.missingFilled>0)?'缺项被回填冒充真实':
-    p.missingFilled!==false&&p.missingFilled!==0?'missingFilled 须为 0/false（缺项不回填）':null,
+    !Object.is(p.missingFilled, false)&&p.missingFilled!==0?'missingFilled 须为 0/false（缺项不回填）':null,
   wiringChain:(s,p)=>p.marketDay===p.poolDay&&p.poolDay===p.klineDay&&p.stockCode===p.klineCode&&code6(p.stockCode)?null:'市场→池→个股→K线链路日期/代码不一致',
   // batch70 UI09：configRejected=true 为本条拒绝场景（gate 极性豁免），须给原因
   rejectReasoned:(s,p)=>p.configRejected!==true?'configRejected 须为 true（未发生配置拒绝不属本条场景）':

@@ -83,7 +83,7 @@ export function auditC03Pool(raw, { expectDay = null } = {}) {
     if (Number.isInteger(page) && Number.isInteger(totalPages)) {
       if (page > totalPages) conflicts.push(`page${page}>totalPages${totalPages}`);
       if (hasMore === true && page >= totalPages) conflicts.push('hasMore=true 但已到末页');
-      if (hasMore === false && page < totalPages) conflicts.push('hasMore=false 但未到末页');
+      if (Object.is(hasMore, false) && page < totalPages) conflicts.push('hasMore=false 但未到末页');
     }
     if (hasMore === true && p.nextCursor == null && page == null)
       gaps.push('hasMore=true 但无 nextCursor/page，无法续页核验');
@@ -124,12 +124,12 @@ export function classifyEV08(raw) {
   const conflicts = [];
   if (rows && nonNegInt(p.rowCount) !== null && p.rowCount !== rows.length)
     conflicts.push(`rowCount=${p.rowCount}≠行数${rows.length}`);
-  if (p.ran === false && p.judged === true) conflicts.push('ran=false 但 judged=true');
-  if (p.ran === false && rowCount > 0) conflicts.push('ran=false 但有行');
+  if (Object.is(p.ran, false) && p.judged === true) conflicts.push('ran=false 但 judged=true');
+  if (Object.is(p.ran, false) && rowCount > 0) conflicts.push('ran=false 但有行');
   let poolState = 'unknown'; const gaps = [];
   if (conflicts.length) poolState = 'conflict';
-  else if (p.ran === false) poolState = 'not-run';
-  else if (p.ran === true && p.judged === false) poolState = 'unjudged';
+  else if (Object.is(p.ran, false)) poolState = 'not-run';
+  else if (p.ran === true && Object.is(p.judged, false)) poolState = 'unjudged';
   else if (p.ran === true && p.judged === true)
     poolState = rowCount === 0 ? 'zero-hit' : rowCount > 0 ? 'has-rows' : 'unknown';
   // ran/judged 缺失：empty/missing/forbidden/locked/stale/simulated/error

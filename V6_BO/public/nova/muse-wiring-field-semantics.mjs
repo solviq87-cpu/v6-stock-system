@@ -219,7 +219,7 @@ export function validateFieldValue(spec, value, ctx = {}) {
   if (Array.isArray(value) && String(spec?.path ?? '').includes('[]') && !String(spec?.path ?? '').endsWith('[]'))
     return validateFieldValues(spec, value, ctx);
   // 恒定契约值
-  if (t === 'false' && value !== false) issues.push(`契约恒 false，实际 ${typeof value}`);
+  if (t === 'false' && !Object.is(value, false)) issues.push(`契约恒 false，实际 ${typeof value}`);
   if (t === 'true' && value !== true) issues.push(`契约恒 true，实际 ${typeof value}`);
   if (t === '1' && value !== 1) issues.push('契约恒 1（快照结构版本），结构已变更');
   if (t === '20' && value !== 20) issues.push('契约恒 20（关注上限）');

@@ -78,8 +78,8 @@ export function reviewView(p={},opts={}){
   const w={notDue:[],unvaluable:[],zeroChange:[],observed:[]};
   for(const win of Array.isArray(row.windows)?row.windows:[]){
    if(!isObj(win))w.unvaluable.push(win);
-   else if(win.status==='notDue'||win.due===false)w.notDue.push(win);
-   else if(win.status==='unvaluable'||win.valuable===false||missing(win.change)||
+   else if(win.status==='notDue'||Object.is(win.due, false))w.notDue.push(win);
+   else if(win.status==='unvaluable'||Object.is(win.valuable, false)||missing(win.change)||
      typeof win.change!=='number'||!Number.isFinite(win.change)||win.change<=-100||win.change>10000)w.unvaluable.push(win);
    else if(win.change===0)w.zeroChange.push(win);else w.observed.push(win);}
   rows.push({code:row.code,freezeHash:show(row.freezeHash),price:show(row.price),windows:w});}
@@ -88,7 +88,7 @@ export function reviewView(p={},opts={}){
 export function learningView(p={}){
  if(badPayload(p))return{state:'error',status:'—',disabled:[],missingFactor:[],outOfSample:[],success:false};
  const rows=(Array.isArray(p.rows)?p.rows:[]).filter(isObj);
- const disabled=rows.filter(r=>r.enabled===false);
+ const disabled=rows.filter(r=>Object.is(r.enabled, false));
  const missingFactor=rows.filter(r=>Array.isArray(r.missingFactors)&&r.missingFactors.length>0);
  const outOfSample=rows.filter(r=>r.outOfSample===true);
  const present=!missing(p.status)||rows.length>0;

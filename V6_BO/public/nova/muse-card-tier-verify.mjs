@@ -18,7 +18,7 @@ export const TIER_LABELS = Object.freeze({
   unknown: '未知',
 });
 
-const meaningful = v => v != null && v !== '' && v !== false
+const meaningful = v => v != null && v !== '' && !Object.is(v, false)
   && !(typeof v === 'object' && !Object.keys(v).length);
 const readPath = (obj, path) => path.split('.')
   .reduce((a, k) => (a && typeof a === 'object'
@@ -32,6 +32,7 @@ function skippedKind(reason = '') {
 }
 
 export function verifyCardWithTier(cardId, payloadByRoute = {}, ctx = {}) {
+  if (typeof cardId === 'string') cardId = cardId.trim().toUpperCase(); // batch84
   const cls = classifyCard(cardId);
   if (cls.tier === 'unknown') {
     return { cardId, tier: 'unknown', verdict: 'unknown-card',

@@ -44,14 +44,14 @@ export function parseSinaFundFlow(text, { code, expectedDate, expectedClose, exp
     return base('invalid', code, { date: expectedDate });
   // 无 code 字段防串股：收盘价须与行情价一致（分级容差 0.011）
   const closeOk = Number.isFinite(expectedClose) ? Math.abs(close - expectedClose) <= 0.011 : null;
-  if (closeOk === false) return base('invalid', code, { date: expectedDate, checks: { closeOk, amountOk: null } });
+  if (Object.is(closeOk, false)) return base('invalid', code, { date: expectedDate, checks: { closeOk, amountOk: null } });
   // 成交额复算：net/ratio 反推 vs 腾讯成交额，2% 内 true；无证据 null
   let amountOk = null;
   if (ratio !== 0 && Number.isFinite(expectedAmountYuan) && expectedAmountYuan > 0)
     amountOk = Math.abs(net / ratio - expectedAmountYuan) / expectedAmountYuan <= 0.02;
   // 红方成立：成交额复算不一致不得仍报 ok（同价串股靠此拦截）；
   // 无成交额证据时 amountOk=null 如实未复算，不冒充已核。
-  if (amountOk === false) return base('invalid', code, { date: expectedDate, checks: { closeOk, amountOk } });
+  if (Object.is(amountOk, false)) return base('invalid', code, { date: expectedDate, checks: { closeOk, amountOk } });
   // r1(大单)为派生计算值 net-r0,单独标注不冒充原生字段。
   // raw 保留原始字符串字段供主工程复核口径/单位。
   const raw = { opendate: row.opendate, trade: row.trade, changeratio: row.changeratio ?? null,

@@ -27,9 +27,9 @@ export function parseHorizonDays(raw) {
 // pending / unvaluable / observed；零变化是 observed 的子标记，不并入未到期。
 function windowState(win) {
   if (!isObj(win)) return 'unvaluable';
-  if (win.status === 'notDue' || win.status === 'pending' || win.due === false)
+  if (win.status === 'notDue' || win.status === 'pending' || Object.is(win.due, false))
     return 'pending';
-  if (win.status === 'unvaluable' || win.valuable === false ||
+  if (win.status === 'unvaluable' || Object.is(win.valuable, false) ||
       finiteNum(win.change) === null)
     return 'unvaluable';
   return 'observed';
@@ -182,7 +182,7 @@ export function extractC21(learnPayload, extraPayloads = {}) {
     if (!isObj(r)) continue;
     for (const f of Array.isArray(r.missingFactors) ? r.missingFactors : [])
       if (nonEmptyStr(f)) missingSet.add(f.trim());
-    if (r.enabled === false) {
+    if (Object.is(r.enabled, false)) {
       disabled++;
       const label = rowLabel(r);
       if (label) base.disabledFeatures.push(label);

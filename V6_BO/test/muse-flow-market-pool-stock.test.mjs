@@ -54,3 +54,21 @@ test('UI05 反例:缺36/十四partial/周线/串股任一即未判定',()=>{
  inp=fullInput();inp.strategy36Payload.result.evaluations=inp.strategy36Payload.result.evaluations.slice(0,10);
  r=runMarketPoolStockFlow(inp);
  assert.equal(step(r,'rules36').state,'undecided');assert.match(step(r,'rules36').reason,/10\/36/);});
+test('H7 UI05交易日缺失/跨日旧K线新鲜度门:形态十四36均未判定',()=>{
+ // 交易日缺失：此前形态无期望日判ok、十四/36可ready，现整组未判定
+ let inp=fullInput();inp.day=null;inp.strategy36Date=null;
+ let r=runMarketPoolStockFlow(inp);
+ assert.equal(step(r,'patterns').state,'undecided');
+ assert.match(step(r,'patterns').reason,/新鲜度未验证/);
+ assert.equal(step(r,'fourteen').state,'undecided');
+ assert.equal(step(r,'rules36').state,'undecided');
+ assert.equal(step(r,'kline-basis').state,'undecided');
+ assert.equal(r.state,'undecided');assert.equal(r.day,null);
+ // 跨日旧K线：末根为DAY前一日、期望日DAY，形态stale未判定
+ inp=fullInput();
+ inp.klineRows=inp.klineRows.slice(0,-1);
+ r=runMarketPoolStockFlow(inp);
+ assert.equal(step(r,'patterns').status,'stale');
+ assert.equal(step(r,'patterns').state,'undecided');
+ assert.equal(step(r,'kline-basis').state,'undecided');
+ assert.equal(r.state,'undecided');});

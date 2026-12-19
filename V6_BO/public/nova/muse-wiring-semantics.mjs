@@ -84,7 +84,7 @@ function identityConflict(p) {
   if (p.sessionRole !== undefined && p.role !== undefined &&
       normalizeRole(p.sessionRole) !== normalizeRole(p.role))
     return `身份矛盾：会话角色 ${p.sessionRole} 与自报 role ${p.role} 不符`;
-  if (p.authenticated === false && p.role !== undefined)
+  if (Object.is(p.authenticated, false) && p.role !== undefined)
     return '身份矛盾：authenticated=false 却自报 role';
   return null;
 }

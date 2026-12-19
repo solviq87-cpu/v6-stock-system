@@ -50,7 +50,7 @@ const HANDLERS={
   SYS39(p){ // 影子因子不得自动改策略
     if(!p||typeof p!=='object')return unk('SYS39',['proposal']);
     const miss=[];
-    if(p.autoApply!==false)miss.push('autoApply-must-false');
+    if(!Object.is(p.autoApply, false))miss.push('autoApply-must-false');
     if(p.approved!==true&&p.strategyVersionAfter!==p.strategyVersionBefore)
       miss.push('unapproved-version-change');
     if(!str(p.strategyVersionBefore))miss.push('strategyVersionBefore');

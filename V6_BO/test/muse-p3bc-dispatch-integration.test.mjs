@@ -66,13 +66,16 @@ test('原反例经 hub 复跑：假通过面仍标未达标/拒绝', () => {
 });
 
 test('opts 透传：权威分母/时点经 hub 生效，缺失不自报通过', () => {
-  // REPORT01 无 expectedModules → 分母自报未达标；给权威分母才可送审
+  // REPORT01 分母取仓内权威名册12模块：1个模块/自报分母皆未达标，12个才可送审
   const noOpt = via('REPORT01', { modules: [{ name: 'm', checked: true, issues: 0 }] });
   assert.equal(noOpt.computed.unmet, true, noOpt.reason);
-  const withOpt = via('REPORT01', { modules: [{ name: 'm', checked: true, issues: 0 }] },
+  const selfOpt = via('REPORT01', { modules: [{ name: 'm', checked: true, issues: 0 }] },
     { ...OPT, expectedModules: 1 });
-  assert.equal(withOpt.closeoutReady, true, withOpt.reason);
-  assert.equal(withOpt.state, 'partial'); // 封顶，不签收
+  assert.equal(selfOpt.closeoutReady, false, selfOpt.reason);
+  const full = via('REPORT01', { modules: Array.from({ length: 12 }, (_, i) =>
+    ({ name: String(i + 1).padStart(2, '0'), checked: true, issues: 0 })) });
+  assert.equal(full.closeoutReady, true, full.reason);
+  assert.equal(full.state, 'partial'); // 封顶，不签收
   // REPORT13 窗口过期判定用 opts.today，而非墙钟
   const overdue = via('REPORT13', { items: [{ id: 'x', status: 'blocked', plan: 'p', nextWindow: '2026-12-01' }] });
   assert.equal(overdue.computed.unmet, true, overdue.reason);

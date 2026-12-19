@@ -82,7 +82,7 @@ export function turnoverEvidenceView(payload, expect = {}) {
       return {
         ruleId: x.ruleId, field: x.field ?? null, value: x.value ?? null,
         threshold: x.threshold ?? null, unit: x.unit ?? null,
-        pass: x.pass === true ? true : x.pass === false ? false : null,
+        pass: x.pass === true ? true : Object.is(x.pass, false) ? false : null,
         source: ev?.source ?? null, at: ev?.observedAt ?? ev?.availableAt ?? null,
         reason: typeof x.reason === 'string' ? x.reason : x.missing ? '证据缺失' : null,
         invalidation: x.invalidation ?? null,

@@ -542,6 +542,19 @@ export function ruleEvidenceView(payload, expect = {}) {
 
 export function fourteenEvidenceView(payload, expect = {}) {
   const view = fourteenView(payload, expect);
+  // 红队2 H2:state 非 ready/partial(如 identity_mismatch 异股、
+  // error/simulated/missing)时不透传判定行、不计可判数。此前异股
+  // 十四条件仍整表展示且清单计 14/14 可判,误导人工验收。
+  if (view?.state !== 'ready' && view?.state !== 'partial') {
+    return {
+      tradeDate: null,
+      quoteRecordId: null,
+      state: valueOrNull(view?.state),
+      judged: 0,
+      total: 0,
+      rows: []
+    };
+  }
   const sourceRows = Array.isArray(view?.rows)
     ? view.rows
     : Array.isArray(view?.items)
@@ -623,6 +636,26 @@ export function klineFieldView(payload, expect = {}) {
       amountMethod: method,
       amountLabel,
       note: '代码身份不一致'
+    };
+  }
+
+  // 红队2 H1:行级串股与顶层同口径。顶层 code 对但任一行
+  // code/symbol 非空且异股,即整包 identity_mismatch、rows 清空,
+  // 不得绘图/留存/进形态与核心链证据链。
+  const rowExpectCode = isPresent(expect.code) ? expect.code : code;
+  if (isPresent(rowExpectCode) && Array.isArray(payload?.rows) &&
+      payload.rows.some((row) => [row?.code, row?.symbol].some((c) =>
+        c != null && String(c) !== '' && String(c) !== String(rowExpectCode)))) {
+    return {
+      state: 'identity_mismatch',
+      code,
+      rows: [],
+      hasMore: common.hasMore,
+      nextEnd: common.nextEnd,
+      learningEligible: common.learningEligible,
+      amountMethod: method,
+      amountLabel,
+      note: 'K线行级代码身份不一致'
     };
   }
 

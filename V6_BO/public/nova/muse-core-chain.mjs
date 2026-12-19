@@ -98,7 +98,7 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
   analyzePayload, analyzeCode, matchesPayload,
   strategy36Payload, strategy36Code, strategy36Date,
   paperPayload, ledgerPayload, statePayload,
-  pushLogPayload, pickReviewPayload, holdingsPayload, learnPayload, role, today } = {}) {
+  pushLogPayload, pickReviewPayload, holdingsPayload, learnPayload, role, today, tradeDay } = {}) {
   const pools = {};
   const wired = [];
   const skipped = [];
@@ -135,9 +135,24 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
   else if (klinePeriod !== 'day') skipped.push(`bars:period-${klinePeriod ?? 'unknown'}-not-daily`);
   else if (!Array.isArray(klineRows) || !klineRows.length) skipped.push('bars:none');
   else {
-    const valid = klineRows.filter(r => r && /^\d{4}-\d{2}-\d{2}$/.test(r.date ?? '') &&
+    // 红队 H7 跨日新鲜度门：期望日 = tradeDay（市场时钟交易日，
+    // 周末为上一交易日不误杀）优先，缺失退 today（上海日）；
+    // 两者皆无/非法则新鲜度未验证，整组不接。末根（最大日期）
+    // 须恰等于期望日：跨日旧根、未来根、垃圾日期（如 2026-13-45）
+    // 一律整组拒绝，不挑行、不以旧 K 线冒充当日证据。
+    const strictDay = d => typeof d === 'string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)) &&
+      new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d;
+    const expectDay = strictDay(tradeDay) ? tradeDay
+      : strictDay(today) ? today : null;
+    const valid = klineRows.filter(r => r && strictDay(r.date) &&
       ['open', 'high', 'low', 'close'].every(k => Number.isFinite(r[k]) && r[k] > 0));
-    if (valid.length) {
+    const lastDay = valid.length
+      ? valid.map(r => r.date).sort().at(-1) : null;
+    if (!expectDay) skipped.push('bars:expect-day-missing-freshness-unverified');
+    else if (valid.length && lastDay !== expectDay)
+      skipped.push(`bars:${lastDay > expectDay ? 'future' : 'stale'}-last-${lastDay}-expect-${expectDay}`);
+    else if (valid.length) {
       bars = valid.map(r => ({
         code, date: r.date, open: r.open, high: r.high, low: r.low,
         close: r.close, volume: Number.isFinite(r.volume) ? r.volume : null
@@ -198,7 +213,7 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
       rules36 = view.evaluations.map(e => {
         const checks = Array.isArray(e.checks) ? e.checks : [];
         const passCount = checks.filter(c => c.pass === true).length;
-        const determinable = checks.length > 0 && checks.every(c => c.pass === true || c.pass === false);
+        const determinable = checks.length > 0 && checks.every(c => c.pass === true || Object.is(c.pass, false));
         // 仅 not_matched 且复算确有未过项可判 miss；research_candidate
         // 全过也只是研究候选，value=null 判 unknown，不冒充正式 hit。
         const miss = e.status === 'not_matched' && determinable && passCount < checks.length && idCount.get(String(e.id ?? e.name ?? '')) === 1;
@@ -904,7 +919,7 @@ export async function runCoreChain({
       expectedDate: raw.date, expectedClose: raw.price,
       expectedAmountYuan: metrics?.amountWan != null ? metrics.amountWan * 10000 : null });
     if (fundFlow.status === 'ok' && fundFlow.code === code)
-      wired = [...(wired || []), `fundFlow:主力净${fundFlow.netAmountYuan}元/占比${(fundFlow.netRatio*100).toFixed(2)}%/超大单净${fundFlow.r0NetYuan}元/大单净(派生)${fundFlow.r1NetYuan}元/${fundFlow.date}日级无时刻(新浪厂商计算=超大+大${fundFlow.checks.amountOk === false ? ',成交额复算不一致' : ''})`];
+      wired = [...(wired || []), `fundFlow:主力净${fundFlow.netAmountYuan}元/占比${(fundFlow.netRatio*100).toFixed(2)}%/超大单净${fundFlow.r0NetYuan}元/大单净(派生)${fundFlow.r1NetYuan}元/${fundFlow.date}日级无时刻(新浪厂商计算=超大+大${Object.is(fundFlow.checks.amountOk, false) ? ',成交额复算不一致' : ''})`];
     else missingInputs.push('fundFlow');
   } else missingInputs.push('fundFlow');
   // 第二十六轮：板块异动接新浪行业原生（此前零真实来源）。回包无

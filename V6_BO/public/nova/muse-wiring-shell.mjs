@@ -295,7 +295,7 @@ export const POOL_DEFS = [
 ];
 const unavailable = payload =>
   payload?.freezeUnavailable === true || payload?.locked === true ||
-  payload?.ready === false || payload?.unavailable === true ||
+  Object.is(payload?.ready, false) || payload?.unavailable === true ||
   !!payloadRejection(payload) || simulatedMarker(payload);
 // 第八轮视图层：模拟载荷单独标 simulated（行清空、count=null 不计 0），
 // 不混作 missing/empty/ready 透传。

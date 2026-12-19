@@ -50,16 +50,16 @@ const deepMeaningful=(v,seen=new WeakSet())=>{
     seen.delete(v);
     return r;
   }
-  if(v===0||v===false) return false;
+  if(v===0||Object.is(v, false)) return false;
   return isMeaningfulValue(v);
 };
 const fieldStatus=(f,v)=>{
   const leaf=f.split('.').pop();
-  if(v===false&&!ALLOW_FALSE.has(leaf)) return 'missing';
+  if(Object.is(v, false)&&!ALLOW_FALSE.has(leaf)) return 'missing';
   if(v===0&&!['offset','skipped'].includes(leaf)) return 'missing';
   // 字段值是业务嵌套（outcome:{result:'pending'}）：弱状态不按信封层误杀，强拒绝仍 invalid
   if(v&&typeof v==='object'&&payloadRejection(v,1,new WeakSet(),false,'field')) return 'invalid';
-  if(v===false&&ALLOW_FALSE.has(leaf)) return 'present';
+  if(Object.is(v, false)&&ALLOW_FALSE.has(leaf)) return 'present';
   if(!deepMeaningful(v)) return 'missing';
   // 剥离敏感后为空（如 preferences 只有 password）不算 present
   if(v&&typeof v==='object'&&!deepMeaningful(stripSensitive(v))) return 'missing';

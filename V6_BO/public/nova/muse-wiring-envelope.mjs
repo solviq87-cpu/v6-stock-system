@@ -135,7 +135,7 @@ export function validateEnvelope(payload, { kind = 'any', structuralOnly = false
       return { ok: false, state: 'invalid', reason: `信封字段 ${k} 不是严格日期` };
     if (isFutureGenTime(nk, v))
       return { ok: false, state: 'invalid', reason: `信封字段 ${k} 时点在未来` };
-    if (nk === 'error' && v != null && typeof v !== 'string' && !isPlain(v) && v !== false && v !== 0)
+    if (nk === 'error' && v != null && typeof v !== 'string' && !isPlain(v) && !Object.is(v, false) && v !== 0)
       return { ok: false, state: 'invalid', reason: '信封字段 error 类型非法' };
   }
   const seenNorm = new Map();
