@@ -146,3 +146,12 @@ test('红队高3：999999 undetermined、串名/重复 invalid，roster内 ok', 
   assert.equal(extractField({ items: [{ code: '600000' }, { code: '600000' }] }, 'FD159', ctx).state, 'invalid');
   assert.equal(extractField({ items: [{ code: '600000', name: '浦发银行' }] }, 'FD159', ctx).state, 'ok');
 });
+
+test('FD134 rejects a simulated market clock before extracting a valid-looking trading day',()=>{
+ const ctx={tradeDay:'2026-12-19',now:NOW,role:'view'};
+ for(const patch of [{simulated:true},{status:'mock'},{state:'simulation'},{source:'fixture'},{real:false}]){
+  const r=extractField({...patch,marketClock:{day:ctx.tradeDay}},'FD134',ctx);
+  assert.equal(r.state,'rejected',JSON.stringify(patch));
+  assert.equal(r.value,null);
+ }
+});

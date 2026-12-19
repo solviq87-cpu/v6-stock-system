@@ -6,7 +6,7 @@
 // 如实记缺失/未判定并给出缺口归属。adapter-mapped 载荷标注来源，
 // 不冒充后端回包；responseVerified 恒 false，正式签收新增 0。
 import { auditAllCards, auditCard } from './muse-card-evidence.mjs';
-import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker, observationSimulated } from './muse-wiring-state.mjs';
 import { evidenceDisplay } from './muse-card-evidence-display.mjs';
 import { verifyCardWithTier } from './muse-card-tier-verify.mjs';
 import { validateCardPayload } from './muse-closure-batch3.mjs';
@@ -223,12 +223,29 @@ export function verifyRealCardsB(supply, ctx = {}) {
   if (supply && typeof supply === 'object') {
     const fields = Object.getOwnPropertyDescriptors(supply);
     const routes = fields.payloadByRoute?.value;
+    const proof = fields.provenance;
     for (const key of ['payloadByRoute','provenance','supplyMap','quotes','dailyBars','gaps'])
       delete fields[key];
     const env = Object.create(Object.getPrototypeOf(supply),fields);
     if (!payloadRejection(env) && !simulatedMarker(env) &&
         !simulatedMarker({source:env.status,kind:env.state,isReplay:env.replay}) &&
-        routes && typeof routes === 'object' && !Array.isArray(routes)) payloadByRoute = routes;
+        routes && typeof routes === 'object' && !Array.isArray(routes)) {
+      // Preserve independent routes. Never read an accessor just to learn
+      // whether an archived observation claims to be a replay.
+      const origins = proof?.value;
+      if (!proof || (origins && typeof origins === 'object' && !Array.isArray(origins))) {
+        for (const path of Object.keys(routes)) {
+          if (!path.startsWith('/api/')) continue;
+          const entry = Object.getOwnPropertyDescriptor(routes, path);
+          const source = origins && Object.getOwnPropertyDescriptor(origins, path);
+          if (!entry || !('value' in entry)) continue;
+          if (source && (!source.value || typeof source.value !== 'object' ||
+              Array.isArray(source.value) || observationSimulated(path, source.value) ||
+              payloadRejection(source.value))) continue;
+          payloadByRoute[path] = entry.value;
+        }
+      }
+    }
   }
   const all = auditAllCards();
   const perCard = all.perCard.map(a => {

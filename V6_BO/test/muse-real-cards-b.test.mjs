@@ -203,3 +203,19 @@ test('real-cards-b: archive provenance must not include rejected routes or top-l
   assert.ok(!card.evidence.sources.some(id=>id.startsWith('/api/state=')));
  }
 });
+
+test('red team: rejected provenance or a mock status removes only the affected archive route',()=>{
+ for(const route of ['/api/analyze','/api/search','/api/state','/api/kline']){
+  for(const where of ['payload','source','getter']){
+   const s=supply();
+   if(where==='source')s.provenance[route].source='mock';
+   if(where==='payload')s.payloadByRoute[route].status='mock';
+   if(where==='getter')Object.defineProperty(s.provenance,route,{get(){throw Error('do not read');}});
+   const r=verifyRealCardsB(s,{now:Date.parse(s.fetchedAt)});
+   assert.deepEqual(r.fedRoutes,Object.keys(s.payloadByRoute).filter(k=>k!==route).sort());
+   assert.ok(r.valued<38);
+   assert.equal(r.signoffDelta,0);
+   for(const c of r.perCard)assert.ok(!c.evidence.sources.some(id=>id.startsWith(route+'=')));
+  }
+ }
+});

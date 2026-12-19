@@ -1,4 +1,4 @@
-import { isRejectedOk } from './muse-wiring-state.mjs'; // 判定真源(信封层;嵌套字段是数据)
+import { isRejectedOk, observationSimulated } from './muse-wiring-state.mjs'; // 判定真源(信封层;嵌套字段是数据)
 // P2-A FD-GET 158 条分类与字段消费/提取补充（2026-12-19，#1149 独占文件）。
 // 真源：docs/validation/fayo-parallel-b-1229-partial-20261219.md 附录 P2-A 编号；
 // route/path 取 batch13/14/15/16 字段表与标题，type/permission 取 registry
@@ -262,6 +262,8 @@ export function extractField(payload, specOrId, ctx = {}) {
   if (!spec) return { id: String(specOrId), state: 'invalid', issues: ['未知编号'], success: false };
   const base = { id: spec.id, route: spec.route, path: spec.path, type: spec.type,
     permission: spec.permission, complexity: spec.complexity, success: false };
+  if (observationSimulated(spec.route, payload))
+    return { ...base, state: 'rejected', value: null, issues: ['模拟或回放数据不能证明真实字段'] };
   if (spec.path !== 'ok' && isRejectedOk(payload))
     return { ...base, state: 'rejected', value: null,
       issues: ['回包被判定真源拒绝，字段不消费'] };

@@ -342,14 +342,14 @@ function simBoolHit(nk, v) {
 export function observationSimulated(route, payload) {
   const scope = route === '/api/kline' ? 'chart' : route === '/api/state' ? 'market' : null;
   if (simulatedMarker(payload, 0, new WeakSet(), scope)) return true;
-  if (!scope || !payload || typeof payload !== 'object') return false;
+  if (!payload || typeof payload !== 'object') return false;
   // An explicit replay flag in the producer or its rows vetoes observation,
   // even when a different field on the envelope names a real vendor.
-  const rows = scope === 'chart' ? payload.rows : payload.dashboard?.indices;
+  const rows = scope === 'chart' ? payload.rows : scope === 'market' ? payload.dashboard?.indices : null;
   const flagged = item => item && typeof item === 'object' &&
     ['status','state','priceType','quoteMode','quoteSource','dataMode','provenance'].some(key =>
       provenanceSimulated(item[key], 0, false));
-  return !!(flagged(payload) || flagged(scope === 'chart' ? payload.dataQuality : payload.dashboard)
+  return !!(flagged(payload) || (scope && flagged(scope === 'chart' ? payload.dataQuality : payload.dashboard))
     || (Array.isArray(rows) && rows.some(flagged)));
 }
 export function simulatedMarker(p, depth = 0, seen = new WeakSet(), scope = null) {
