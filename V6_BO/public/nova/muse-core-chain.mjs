@@ -24,6 +24,7 @@ import {computeGapStructure} from './muse-gap-structure.mjs';
 import {computeCandleStructure} from './muse-candle-structure.mjs';
 import {computeCostStructure} from './muse-cost-structure.mjs';
 import {computeTrendStrength} from './muse-trend-strength.mjs';
+import {computeMoneyFlowIndex} from './muse-money-flow-index.mjs';
 import {classifyDataTiers} from './muse-data-tiers.mjs';
 import {computePatterns6, patterns6Evidence} from './muse-patterns6.mjs';
 import {computeRadarOffline} from './muse-radar-offline.mjs';
@@ -402,7 +403,7 @@ export function coreChainSummary(r) {
 }
 
 // batch44：已解析证据统一时效分层进卡片/策略证据链。
-function buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,volatility,returns,pricePosition,volumeStructure,gapStructure,candleStructure,costStructure,trendStrength,bars,patterns6,radarOffline,fourteenRecheck,paperEquity},now,targetDay){
+function buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,volatility,returns,pricePosition,volumeStructure,gapStructure,candleStructure,costStructure,trendStrength,moneyFlowIndex,bars,patterns6,radarOffline,fourteenRecheck,paperEquity},now,targetDay){
   const ev=[];
   if(raw?.date&&raw?.time)ev.push({id:'quote',granularity:'realtime',source:raw.source??'sina-free',kind:'native',date:raw.date,at:Date.parse(`${raw.date}T${raw.time}+08:00`)});
   if(book)ev.push({id:'book',granularity:'realtime',source:'tencent',kind:'native',date:book.date??raw?.date,at:book.at??null});
@@ -421,6 +422,7 @@ function buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,tech
   if(candleStructure?.status==='ok')ev.push({id:'candleStructure',source:candleStructure.source,kind:candleStructure.kind,date:candleStructure.date});
   if(costStructure?.status==='ok')ev.push({id:'costStructure',source:costStructure.source,kind:costStructure.kind,date:costStructure.date});
   if(trendStrength?.status==='ok')ev.push({id:'trendStrength',source:trendStrength.source,kind:trendStrength.kind,date:trendStrength.date});
+  if(moneyFlowIndex?.status==='ok')ev.push({id:'moneyFlowIndex',source:moneyFlowIndex.source,kind:moneyFlowIndex.kind,date:moneyFlowIndex.date});
   if(Array.isArray(bars)&&bars.length)ev.push({id:'bars',source:'tencent-daily',kind:'native',date:bars[bars.length-1]?.date});
   if(patterns6?.status==='ok')ev.push({id:'patterns6',source:patterns6.source,kind:patterns6.kind,date:patterns6.date});
   if(radarOffline?.status==='ok')ev.push({id:'radarOffline',granularity:radarOffline.minutePoints?'minute':'daily',source:radarOffline.source,kind:radarOffline.kind,date:radarOffline.date});
@@ -616,6 +618,11 @@ export async function runCoreChain({
     if (staleTrendStrength?.status === 'ok')
       wired = [...(wired || []), `trendStrength:ADX14 ${staleTrendStrength.adx14?.toFixed(1) ?? '样本不足'}/+DI${staleTrendStrength.plusDi14?.toFixed(1) ?? '缺失'}/-DI${staleTrendStrength.minusDi14?.toFixed(1) ?? '缺失'}(日线自行计算未复权,ADX只表强度不表方向,stale不进信号)`];
     else missingInputs.push('trendStrength');
+    const staleMoneyFlowIndex = bars && raw?.date
+      ? computeMoneyFlowIndex(bars, code, raw.date) : null;
+    if (staleMoneyFlowIndex?.status === 'ok')
+      wired = [...(wired || []), `moneyFlowIndex:MFI14 ${staleMoneyFlowIndex.mfi14?.toFixed(1) ?? '零量/全平缺失'}/正流${staleMoneyFlowIndex.posFlowDays14 ?? '样本不足'}日负流${staleMoneyFlowIndex.negFlowDays14 ?? '缺失'}日(日线自行计算未复权,非主力净流入,stale不进信号)`];
+    else missingInputs.push('moneyFlowIndex');
     // batch51: 六形态/雷达离线随 stale 暴露研究证据,裁决仍 blocked
     const stalePatterns6 = bars && raw?.date
       ? computePatterns6(bars, code, raw.date) : null;
@@ -654,12 +661,13 @@ export async function runCoreChain({
       candleStructure: staleCandleStructure,
       costStructure: staleCostStructure,
       trendStrength: staleTrendStrength,
+      moneyFlowIndex: staleMoneyFlowIndex,
       patterns6: stalePatterns6,
       radarOffline: staleRadarOffline,
       fourteenRecheck: fourteenRecheck ?? null,
       paperEquity: paperEquity ?? null,
       peakEquity: peakEquity ?? (paperEquity?.status === 'ok' ? paperEquity.peakEquity : null),
-      dataTiers: buildDataTiers({raw,book:staleBackup?.book,series,fundFlow:staleFund,sector:staleSector,index:staleIndex,fundamentals:staleFundamentals,technical:staleTechnical,oscillators:staleOscillators,volatility:staleVolatility,returns:staleReturns,pricePosition:stalePricePosition,volumeStructure:staleVolumeStructure,gapStructure:staleGapStructure,candleStructure:staleCandleStructure,costStructure:staleCostStructure,trendStrength:staleTrendStrength,bars,patterns6:stalePatterns6,radarOffline:staleRadarOffline,fourteenRecheck,paperEquity},now,raw?.date??targetDay),
+      dataTiers: buildDataTiers({raw,book:staleBackup?.book,series,fundFlow:staleFund,sector:staleSector,index:staleIndex,fundamentals:staleFundamentals,technical:staleTechnical,oscillators:staleOscillators,volatility:staleVolatility,returns:staleReturns,pricePosition:stalePricePosition,volumeStructure:staleVolumeStructure,gapStructure:staleGapStructure,candleStructure:staleCandleStructure,costStructure:staleCostStructure,trendStrength:staleTrendStrength,moneyFlowIndex:staleMoneyFlowIndex,bars,patterns6:stalePatterns6,radarOffline:staleRadarOffline,fourteenRecheck,paperEquity},now,raw?.date??targetDay),
       crossCheck: staleCross,
       quote: raw,
       missingInputs,
@@ -773,6 +781,10 @@ export async function runCoreChain({
   if (trendStrength?.status === 'ok')
     wired = [...(wired || []), `trendStrength:ADX14 ${trendStrength.adx14?.toFixed(1) ?? '样本不足'}/+DI${trendStrength.plusDi14?.toFixed(1) ?? '缺失'}/-DI${trendStrength.minusDi14?.toFixed(1) ?? '缺失'}/DX${trendStrength.dx14?.toFixed(1) ?? '缺失'}/ADX5日变化${trendStrength.adxChange5?.toFixed(1) ?? '样本不足'}(日线自行计算未复权,ADX只表强度不表方向)`];
   else missingInputs.push('trendStrength');
+  const moneyFlowIndex = bars ? computeMoneyFlowIndex(bars, code, raw.date) : null;
+  if (moneyFlowIndex?.status === 'ok')
+    wired = [...(wired || []), `moneyFlowIndex:MFI14 ${moneyFlowIndex.mfi14?.toFixed(1) ?? '零量/全平缺失'}/资金流比${moneyFlowIndex.moneyFlowRatio14?.toFixed(2) ?? '负流为零或缺失'}/正流${moneyFlowIndex.posFlowDays14 ?? '样本不足'}日负流${moneyFlowIndex.negFlowDays14 ?? '缺失'}日/MFI5日变化${moneyFlowIndex.mfiChange5?.toFixed(1) ?? '样本不足'}(日线自行计算未复权,非主力净流入)`];
+  else missingInputs.push('moneyFlowIndex');
   // batch51: 六形态日线结构指标接证据链。无主工程 spec 一律
   // value=null 判 unknown,不自创命中;与 matches 命中原因按 id
   // 合并补齐六形态,不重复不覆盖命中原因。
@@ -868,6 +880,7 @@ export async function runCoreChain({
     candleStructureNative: candleStructure?.status === 'ok' ? candleStructure : null,
     costStructureNative: costStructure?.status === 'ok' ? costStructure : null,
     trendStrengthNative: trendStrength?.status === 'ok' ? trendStrength : null,
+    moneyFlowIndexNative: moneyFlowIndex?.status === 'ok' ? moneyFlowIndex : null,
     patterns6Native: patterns6?.status === 'ok' ? patterns6 : null,
     radarOfflineNative: radarOffline?.status === 'ok' ? radarOffline : null,
     fourteenRecheckNative: fourteenRecheck ?? null,
@@ -908,12 +921,13 @@ export async function runCoreChain({
     candleStructure,
     costStructure,
     trendStrength,
+    moneyFlowIndex,
     patterns6,
     radarOffline,
     fourteenRecheck: fourteenRecheck ?? null,
     paperEquity: paperEquity ?? null,
     peakEquity: effPeakEquity,
-    dataTiers: buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,volatility,returns,pricePosition,volumeStructure,gapStructure,candleStructure,costStructure,trendStrength,bars,patterns6,radarOffline,fourteenRecheck,paperEquity},now,targetDay),
+    dataTiers: buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,volatility,returns,pricePosition,volumeStructure,gapStructure,candleStructure,costStructure,trendStrength,moneyFlowIndex,bars,patterns6,radarOffline,fourteenRecheck,paperEquity},now,targetDay),
     series: series ?? null,
     crossCheck,
     singleSource: !crossCheck.verified,
