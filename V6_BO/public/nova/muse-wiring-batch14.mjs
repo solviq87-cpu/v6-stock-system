@@ -7,59 +7,91 @@ export const MODULE09_FIELDS=[{"id": "FD152", "cards": "C23、C37", "method": "G
 import {safeText,getPath,fieldView} from './muse-wiring-batch13.mjs';
 import { payloadRejection } from './muse-wiring-state.mjs';
 import {stripSensitive} from './muse-wiring-sensitive.mjs';
-const badPayload=p=>!!payloadRejection(p);
+const badPayload=p=>!p||typeof p!=='object'||Array.isArray(p)||!!payloadRejection(p);
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const code6=v=>typeof v==='string'&&/^\d{6}$/.test(v);
+const simFlag=r=>isObj(r)&&(r.simulated===true||r.isSimulated===true||r.demo===true||(typeof r.source==='string'&&/mock|simulat|demo|fixture/i.test(r.source)));
+const pctOk=v=>v===undefined||v===null||(typeof v==='number'&&Number.isFinite(v)&&v>=-35&&v<=35);
+const validDay=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
+const shDay=ms=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms));
+const badGenAt=(v,now)=>v!==undefined&&v!==null&&(!Number.isFinite(Date.parse(v))||Date.parse(v)>now+300000);
 export {safeText,getPath,fieldView};
 const missing=v=>v===undefined||v===null||(typeof v==='number'&&Number.isNaN(v));
 const show=v=>missing(v)?'—':safeText(v);
 export function actionGuard(role,method){const m=String(method||'').toUpperCase();const known=['GET','POST'].includes(m);const allowed=known&&((role==='edit')||(role==='view'&&m==='GET'));return{allowed,auto:false,reason:allowed?null:'默认拒绝：未知方法/角色或查看角色写操作'};}
 export function radarView(p={},opts={}){
- if(badPayload(p))return{state:'error',batches:[],rows:[],count:null};
+ if(badPayload(p))return{state:'error',batches:[],rows:[],count:null,rejected:0};
+ opts=isObj(opts)?opts:{};
  const now=opts.now?Date.parse(opts.now):Date.now();
- const batches=(Array.isArray(p.batches)?p.batches:[]).map(b=>{
-  const at=Date.parse(b?.at??b?.asOf??b?.createdAt);const exp=Date.parse(b?.expiresAt??b?.staleAt);
+ if(!Number.isFinite(now)||badGenAt(p.generatedAt??p.updatedAt,now))return{state:'error',batches:[],rows:[],count:null,rejected:0};
+ const batches=(Array.isArray(p.batches)?p.batches:[]).filter(isObj).map(b=>{
+  const at=Date.parse(b.at??b.asOf??b.createdAt);const exp=Date.parse(b.expiresAt??b.staleAt);
   const freshness=!Number.isFinite(at)?'unknown':at>now?'future':!Number.isFinite(exp)?'unknown':exp<now?'stale':'fresh';
-  return{...b,freshness,live:freshness==='fresh'};});
- const seen=new Set();const rows=[];
+  return{...stripSensitive(b),freshness,live:freshness==='fresh'};});
+ const seen=new Map();const rows=[];let rejected=0;
  for(const r of Array.isArray(p.rows)?p.rows:[]){
-  if(!r||missing(r.code))continue;
-  const k=r.code+'\0'+(r.condition??'');if(seen.has(k))continue;seen.add(k);
+  if(!isObj(r)||!code6(r.code)||simFlag(r)||!pctOk(r.pct)||!pctOk(r.changePct)||
+     (r.value!==undefined&&r.value!==null&&(typeof r.value!=='number'||!Number.isFinite(r.value)))){rejected++;continue;}
+  const k=r.code+' '+(r.condition??'');
+  if(seen.has(k)){if(seen.get(k)!==r.value)rejected++;continue;}
+  seen.set(k,r.value);
   rows.push({...stripSensitive(r),codeText:show(r.code),conditionText:show(r.condition),valueText:show(r.value)});}
- return{state:Array.isArray(p.rows)?(rows.length?'ready':'empty'):'missing',batches,rows,count:Array.isArray(p.rows)?rows.length:null};}
+ const staleOnly=batches.length>0&&!batches.some(b=>b.live);
+ const state=!Array.isArray(p.rows)?'missing':rejected&&!rows.length?'error':rejected||staleOnly?'partial':rows.length?'ready':'empty';
+ return{state,batches,rows,count:Array.isArray(p.rows)?rows.length:null,rejected};}
 export function receiverView(getP={},postP=null){
- if(badPayload(getP))return{state:'error',status:'—',revision:'—',focus:'—',minimumPriority:'—',conflict:false,conflicts:[]};
- const g=getPath(getP,'result.receiver')||{};const p=postP?getPath(postP,'result.receiver')||{}:null;
+ if(badPayload(getP))return{state:'error',status:'—',revision:'—',focus:'—',minimumPriority:'—',conflict:false,conflicts:[],invalid:[]};
+ const g=getPath(getP,'result.receiver')||{};const p=postP&&isObj(postP)?getPath(postP,'result.receiver')||{}:null;
  const fields=[['status','status'],['revision','revision'],['focus','focus'],['minimumPriority','preferences.minimumPriority']];
- const conflicts=[];const view={};
+ const conflicts=[];const invalid=[];const view={};
+ const domain={revision:v=>Number.isSafeInteger(v)&&v>=0,minimumPriority:v=>Number.isSafeInteger(v)&&v>=0&&v<=100};
  for(const[name,path]of fields){const gv=getPath(g,path);const pv=p?getPath(p,path):undefined;
   if(p&&!missing(gv)&&!missing(pv)&&gv!==pv)conflicts.push(name);
-  view[name]=show(gv);}
- return{state:getPath(getP,'result.receiver')?'ready':'missing',...view,conflict:conflicts.length>0,conflicts};}
+  if(!missing(gv)&&domain[name]&&!domain[name](gv)){invalid.push(name);view[name]='—';}
+  else view[name]=show(gv);}
+ const present=!!getPath(getP,'result.receiver');
+ return{state:!present?'missing':invalid.length?'partial':'ready',...view,conflict:conflicts.length>0,conflicts,invalid};}
 export function capitalPolicyView(p={}){
  if(badPayload(p))return{state:'error',mode:'—',researchOnly:'—',canNotify:'—',canTrade:'—',estimateNote:'估计值不冒充成交记录'};
  const r=getPath(p,'result')||{};const researchOnly=r.researchOnly===true;
+ const simMode=typeof r.mode==='string'&&/mock|simulat|demo|fixture/i.test(r.mode);
+ const blocked=researchOnly?'否（研究限定）':simMode?'否（模拟/演示）':null;
  return{state:getPath(p,'result')?'ready':'missing',mode:show(r.mode),researchOnly:show(r.researchOnly),
-  canNotify:researchOnly?'否（研究限定）':show(r.canNotify),
-  canTrade:researchOnly?'否（研究限定）':show(r.canTrade),
+  canNotify:blocked??show(r.canNotify),
+  canTrade:blocked??show(r.canTrade),
   estimateNote:'估计值不冒充成交记录'};}
 export function reviewView(p={},opts={}){
- if(badPayload(p))return{state:'error',day:'—',status:'—',asOf:'—',dayMismatch:false,rows:[],count:null};
- const r=getPath(p,'result')||p;const dayMismatch=!!opts.day&&!!r.day&&r.day!==opts.day;
- const seen=new Set();const rows=[];
- if(!dayMismatch)for(const row of Array.isArray(r.rows)?r.rows:[]){
-  if(!row||missing(row.code)||seen.has(row.code))continue;seen.add(row.code);
+ if(badPayload(p))return{state:'error',day:'—',status:'—',asOf:'—',dayMismatch:false,rows:[],count:null,rejected:0};
+ opts=isObj(opts)?opts:{};
+ const now=opts.now?Date.parse(opts.now):Date.now();
+ const r=getPath(p,'result')||p;
+ if(!isObj(r)||badGenAt(r.asOf,now)||badGenAt(p.generatedAt??p.updatedAt,now))
+  return{state:'error',day:show(r?.day),status:show(r?.status),asOf:show(r?.asOf),dayMismatch:false,rows:[],count:0,rejected:0};
+ const dayBad=r.day!==undefined&&r.day!==null&&(!validDay(r.day)||r.day>shDay(now));
+ const dayMismatch=!!opts.day&&!!r.day&&r.day!==opts.day;
+ const seen=new Map();const rows=[];let rejected=0;
+ if(!dayMismatch&&!dayBad)for(const row of Array.isArray(r.rows)?r.rows:[]){
+  if(!isObj(row)||!code6(row.code)||simFlag(row)||
+     (row.price!==undefined&&row.price!==null&&(typeof row.price!=='number'||!Number.isFinite(row.price)||row.price<=0))){rejected++;continue;}
+  if(seen.has(row.code)){if(seen.get(row.code)!==row.price)rejected++;continue;}
+  seen.set(row.code,row.price);
   const w={notDue:[],unvaluable:[],zeroChange:[],observed:[]};
   for(const win of Array.isArray(row.windows)?row.windows:[]){
-   if(win?.status==='notDue'||win?.due===false)w.notDue.push(win);
-   else if(win?.status==='unvaluable'||win?.valuable===false||missing(win?.change))w.unvaluable.push(win);
-   else if(Number(win.change)===0)w.zeroChange.push(win);else w.observed.push(win);}
+   if(!isObj(win))w.unvaluable.push(win);
+   else if(win.status==='notDue'||win.due===false)w.notDue.push(win);
+   else if(win.status==='unvaluable'||win.valuable===false||missing(win.change)||
+     typeof win.change!=='number'||!Number.isFinite(win.change)||win.change<=-100||win.change>10000)w.unvaluable.push(win);
+   else if(win.change===0)w.zeroChange.push(win);else w.observed.push(win);}
   rows.push({code:row.code,freezeHash:show(row.freezeHash),price:show(row.price),windows:w});}
- return{state:dayMismatch?'dayMismatch':!r.day?'missing':Array.isArray(r.rows)?'ready':'missing',day:show(r.day),status:show(r.status),asOf:show(r.asOf),dayMismatch,rows,count:dayMismatch?0:rows.length};}
+ const state=dayMismatch?'dayMismatch':dayBad?'error':!r.day?'missing':Array.isArray(r.rows)?(rejected&&!rows.length?'error':'ready'):'missing';
+ return{state,day:show(r.day),status:show(r.status),asOf:show(r.asOf),dayMismatch,rows,count:dayMismatch||dayBad?0:rows.length,rejected};}
 export function learningView(p={}){
  if(badPayload(p))return{state:'error',status:'—',disabled:[],missingFactor:[],outOfSample:[],success:false};
- const rows=Array.isArray(p.rows)?p.rows:[];
- const disabled=rows.filter(r=>r?.enabled===false);
- const missingFactor=rows.filter(r=>Array.isArray(r?.missingFactors)&&r.missingFactors.length>0);
- const outOfSample=rows.filter(r=>r?.outOfSample===true);
+ const rows=(Array.isArray(p.rows)?p.rows:[]).filter(isObj);
+ const disabled=rows.filter(r=>r.enabled===false);
+ const missingFactor=rows.filter(r=>Array.isArray(r.missingFactors)&&r.missingFactors.length>0);
+ const outOfSample=rows.filter(r=>r.outOfSample===true);
  const present=!missing(p.status)||rows.length>0;
- return{state:present?'ready':'missing',status:show(p.status),disabled,missingFactor,outOfSample,
-  success:present&&p.success===true&&missingFactor.length===0};}
+ const sim=simFlag(p)||badGenAt(p.generatedAt??p.updatedAt,Date.now());
+ return{state:sim?'error':present?'ready':'missing',status:show(p.status),disabled,missingFactor,outOfSample,
+  success:!sim&&present&&p.success===true&&missingFactor.length===0};}

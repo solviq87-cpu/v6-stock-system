@@ -132,7 +132,7 @@ footer{color:#9db4d8;font-size:12px;margin:16px 0}
   <section id="secCoreChain">
     <h2>5 · 核心链（真实行情→融合→流水线裁决）</h2>
     <p class="meta">用上方个股代码取新浪免费行情（单源，如实标注）组装流水线；证据/池/双账等业务输入未接通前逐项列缺失，不造数、不下信号。浏览器直连新浪可能被跨域拦截，失败如实显示。</p>
-    <button id="btnCoreChain" type="button">运行核心链</button>
+    <button id="btnFlow" type="button">运行市场→池→选股→K线流程</button> <button id="btnCoreChain" type="button">运行核心链</button><div id="outFlow" aria-live="polite"></div>
     <div id="outCoreChain" aria-live="polite"></div>
   </section>
 
@@ -187,6 +187,8 @@ import { validateBoundCard, batch4Coverage, parseSinaQuote } from './muse-closur
 import { redactText, stripSensitive } from './muse-wiring-sensitive.mjs';
 import { payloadRejection } from './muse-wiring-state.mjs';
 import { runCoreChain, deriveCoreInputs } from './muse-core-chain.mjs';
+import { runMarketPoolStockFlow, createFlowArchive } from './muse-flow-market-pool-stock.mjs';
+const flowArchive=createFlowArchive();
 
 const $ = (id) => document.getElementById(id);
 const fmt = (v) => (v === null || v === undefined || v === '' ||
@@ -630,6 +632,7 @@ document.querySelectorAll('[data-go]').forEach((b) => {
 $('btnSearch').onclick = doSearch;
 $('inSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); });
 
+$('btnFlow').onclick=()=>{const code=selectedCode||$('inCode').value.trim();const r=runMarketPoolStockFlow({market:statePayload,poolPayload:statePayload?{'/api/state':statePayload}:{},role:sessionRole??'view',code,day:tradeDay,klineRows:lastKlineRows,klineCode:lastKlineCode,analyzePayload:lastAnalyzePayload});const put=flowArchive.put(r);$('outFlow').innerHTML='<p class="meta">UI05 '+esc(r.state)+' · '+esc(r.judgement)+' · 归档 '+(put.accepted?'已存':'旧结果未覆盖')+'</p>'+r.steps.map(x=>'<p>'+esc(x.step)+'：'+esc(x.state)+(x.reason?' · '+esc(x.reason):'')+'</p>').join('');};
 $('btnCoreChain').onclick = async () => {
   const code = ($('inCode').value.trim() || selectedCode || '');
   const out = $('outCoreChain');

@@ -9,7 +9,13 @@ export const MODULE07_FIELDS=[{"id": "FD101", "cards": "C07、C08、C09", "metho
 import {safeText,getPath,fieldView} from './muse-wiring-batch13.mjs';
 import { payloadRejection } from './muse-wiring-state.mjs';
 import {redactText,stripSensitive} from './muse-wiring-sensitive.mjs';
-const badPayload=p=>!!payloadRejection(p);
+const badPayload=p=>!p||typeof p!=='object'||Array.isArray(p)||!!payloadRejection(p);
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const code6=v=>typeof v==='string'&&/^\d{6}$/.test(v);
+const numOk=(v,lo,hi)=>typeof v==='number'&&Number.isFinite(v)&&v>=lo&&v<=hi;
+const showNum=(v,lo,hi)=>missing(v)?'—':numOk(v,lo,hi)?show(v):'—';
+const validDay=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
+const shDay=ms=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms));
 export {safeText,getPath,fieldView};
 const missing=v=>v===undefined||v===null||(typeof v==='number'&&Number.isNaN(v));
 const show=v=>missing(v)?'—':safeText(v);
@@ -18,18 +24,42 @@ export function actionGuard(role,method){const m=String(method||'').toUpperCase(
 export function maskSensitive(v){return missing(v)||(typeof v==='string'&&v.trim()==='')?'—':'已绑定';}
 export function isExpiredIdle(h){if(missing(h)||h===''||!Number.isFinite(Number(h)))return null;return Number(h)<=0;}
 export function holdingsView(p={},opts={}){
- if(badPayload(p))return{state:'error',mismatch:false,rows:[],count:null,valuationStatus:'—',capital:'—',positionPct:'—',market:'—',profit:'—',maxPosPct:'—',stopPct:'—',reducePct:'—',takePct:'—',brokerVerified:'—',canTrade:'否（未核验）'};
+ if(badPayload(p))return{state:'error',mismatch:false,rows:[],count:null,rejected:0,valuationStatus:'—',capital:'—',positionPct:'—',market:'—',profit:'—',maxPosPct:'—',stopPct:'—',reducePct:'—',takePct:'—',brokerVerified:'—',canTrade:'否（未核验）'};
+ opts=isObj(opts)?opts:{};
  const mismatch=(opts.account&&(!p.account||p.account!==opts.account))||(opts.day&&(!p.day||p.day!==opts.day));
- const s=p.summary||{};const cfg=p.cfg||{};
+ const s=isObj(p.summary)?p.summary:{};const cfg=isObj(p.cfg)?p.cfg:{};
  const valued=p.valuationStatus==='ok'||p.valuationStatus==='valued';
- const seen=new Set();const rows=[];
+ const seen=new Map();const rows=[];let rejected=0;
  if(!mismatch)for(const r of Array.isArray(p.items)?p.items:[]){
-  if(!r||missing(r.code)||seen.has(r.code))continue;seen.add(r.code);
-  rows.push({code:r.code,codeText:show(r.code),qtyText:show(r.qty??r.quantity),priceText:valued?show(r.price):'—',profitText:valued?show(r.profit):'—'});}
- return{state:mismatch?'identity_mismatch':Array.isArray(p.items)?'ready':'missing',mismatch:!!mismatch,rows,count:mismatch?0:rows.length,valuationStatus:show(p.valuationStatus),
-  capital:show(s.capital),positionPct:show(s.positionPct),market:valued?show(s.market):'—',profit:valued?show(s.profit):'—',
-  maxPosPct:show(cfg.maxPosPct),stopPct:show(cfg.stopPct),reducePct:show(cfg.reducePct),takePct:show(cfg.takePct),
+  const qty=r?.qty??r?.quantity;
+  if(!isObj(r)||!code6(r.code)||(qty!==undefined&&qty!==null&&!(Number.isSafeInteger(qty)&&qty>=0))||
+     (r.price!==undefined&&r.price!==null&&!numOk(r.price,0,1e9))||r.price===0){rejected++;continue;}
+  if(seen.has(r.code)){if(seen.get(r.code)!==qty)rejected++;continue;}
+  seen.set(r.code,qty);
+  rows.push({code:r.code,codeText:show(r.code),qtyText:show(qty),priceText:valued?show(r.price):'—',profitText:valued?showNum(r.profit,-1e12,1e12):'—'});}
+ const invalid=[];
+ for(const[k,v,lo,hi]of[['capital',s.capital,0,1e15],['positionPct',s.positionPct,0,100],['market',s.market,0,1e15],
+   ['maxPosPct',cfg.maxPosPct,0,100],['stopPct',cfg.stopPct,0,100],['reducePct',cfg.reducePct,0,100],['takePct',cfg.takePct,0,1000]])
+  if(!missing(v)&&!numOk(v,lo,hi))invalid.push(k);
+ const state=mismatch?'identity_mismatch':!Array.isArray(p.items)?'missing':rejected&&!rows.length?'error':'ready';
+ return{state,mismatch:!!mismatch,rows,count:mismatch?0:rows.length,rejected,invalid,valuationStatus:show(p.valuationStatus),
+  capital:showNum(s.capital,0,1e15),positionPct:showNum(s.positionPct,0,100),market:valued?showNum(s.market,0,1e15):'—',profit:valued?showNum(s.profit,-1e12,1e12):'—',
+  maxPosPct:showNum(cfg.maxPosPct,0,100),stopPct:showNum(cfg.stopPct,0,100),reducePct:showNum(cfg.reducePct,0,100),takePct:showNum(cfg.takePct,0,1000),
   brokerVerified:show(p.brokerVerified),canTrade:p.brokerVerified===true?show(p.canTrade):'否（未核验）'};}
+// FN091 风险研究中心视图（此前仅语义表、无视图函数）：只认规格四字段，
+// 无证据不得报确定等级，未来/非法日与负/小数证据数不放行，不冒充已接真实回包。
+export function riskCenterView(p={},opts={}){
+ if(badPayload(p))return{state:'error',day:'—',riskLevel:'unknown',evidenceCount:null,acceptance:'not-formally-accepted'};
+ opts=isObj(opts)?opts:{};
+ const now=opts.now?Date.parse(opts.now):Date.now();
+ const r=isObj(p.result)?p.result:p;
+ const routeOk=r.route===undefined||r.route==='/api/research/risk-center';
+ const dayOk=validDay(r.day)&&r.day<=shDay(now);
+ const evOk=Number.isSafeInteger(r.evidenceCount)&&r.evidenceCount>=0;
+ const levelOk=['low','medium','high','unknown'].includes(r.riskLevel);
+ if(!routeOk||!dayOk||!evOk||!levelOk||(r.evidenceCount===0&&r.riskLevel!=='unknown'))
+  return{state:'error',day:show(r.day),riskLevel:'unknown',evidenceCount:evOk?r.evidenceCount:null,acceptance:'not-formally-accepted'};
+ return{state:'ready',day:r.day,riskLevel:r.riskLevel,evidenceCount:r.evidenceCount,acceptance:'not-formally-accepted'};}
 export function lockView(p={}){
  if(badPayload(p))return{state:'error',role:'—',hasPassword:'—',hasViewPassword:'—',hasBoundPhone:'—',boundPhone:'—',masked:'—',ownershipVerified:'—',appVer:'—',versionKnown:false};
  // 敏感值绝不输出原值
@@ -55,6 +85,7 @@ export function configView(getP={},postP=null){
   view[name]=show(gv);}
  return{state:missing(getP.revision)?'missing':'ready',...view,conflict:conflicts.length>0,conflicts};}
 export function uiStateView(s={},opts={}){
+ if(!isObj(s))s={};if(!isObj(opts))opts={};
  const genOk=opts.generation===undefined||s.generation===opts.generation;
  const width=Number(opts.width);
  return{generationOk:genOk,rows:genOk?(Array.isArray(s.rows)?s.rows:[]):[],

@@ -407,6 +407,30 @@ export function paperView(paperPayload, ledgerPayload, opts = {}) {
     }
     if (fin(acct.equity)!=null&&fin(acct.cash ?? a.cash)!=null&&fin(acct.marketValue)!=null&&Math.abs((a.cash+acct.marketValue)-acct.equity)>=0.01) conflicts.push('equitySum');
     if (a.checkedAt!=null&&a.checkedAt>Date.now()+300000) conflicts.push('checkedAtFuture');
+    // batch82 域冲突：两边一致也不能洗白未来日/负金额/坏持仓代码/重复成交
+    const shToday=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    if (typeof a.day==='string'&&a.day>shToday) conflicts.push('dayFuture');
+    if (a.checkedAt!=null&&a.checkedAt<Date.UTC(2020,0,1)) conflicts.push('checkedAtAncient');
+    for (const f of ['availableCash','reservedCash','cash']) if (a[f]!=null&&a[f]<0) conflicts.push(f+'Negative');
+    for (const src of [acct,led]) for (const f of ['equity','marketValue','initial']) {
+      const v=fin(src[f]??src.accounting?.[f]??(f==='initial'?src.accounting?.initialCash:null));
+      if (v!=null&&v<0) conflicts.push(f+'Negative');
+    }
+    if (fin(acct.totalPct)!=null&&(acct.totalPct<=-100||acct.totalPct>10000)) conflicts.push('totalPctDomain');
+    for (const rows of [a.positions,b.positions]) if (Array.isArray(rows)) {
+      if (rows.some(r=>!/^\d{6}$/.test(String(r?.code??r?.symbol??'')))) conflicts.push('positionsCode');
+      const seenP=new Set();
+      for (const r of rows) { const k=JSON.stringify([r?.code??r?.symbol,r?.shares??r?.quantity,r?.cost??null,r?.available??r?.sellable??null]);
+        if (seenP.has(k)) conflicts.push('positionsDup'); seenP.add(k); }
+    }
+    if ((tradesA&&!tradesB)||(!tradesA&&tradesB)) missing.push('trades');
+    for (const rows of [tradesA,tradesB]) if (Array.isArray(rows)) {
+      const seenT=new Set();
+      for (const r of rows) {
+        if (r?.code!=null&&!/^\d{6}$/.test(String(r.code))) conflicts.push('tradesCode');
+        if (r?.id!=null) { if (seenT.has(String(r.id))) conflicts.push('tradesDup'); seenT.add(String(r.id)); }
+      }
+    }
     const uniq = xs => [...new Set(xs)];
     if (conflicts.length) {
       return { ...base, state: 'conflict', conflicts: uniq(conflicts), missing: uniq(missing),
@@ -423,6 +447,7 @@ export function paperView(paperPayload, ledgerPayload, opts = {}) {
       cashEvidenceStatus: a.status, cash: a.cash,
       availableCash: a.availableCash, reservedCash: a.reservedCash,
       equity: fin(acct.equity), marketValue: fin(acct.marketValue),
+      initial: fin(acct.initial ?? acct.accounting?.initial ?? acct.accounting?.initialCash),
       totalPnl: fin(acct.totalPnl), totalPct: fin(acct.totalPct),
       positions: stripSensitive(positions), positionsCount: positions.length,
       trades: stripSensitive(Array.isArray(acct.trades) ? acct.trades : []),
