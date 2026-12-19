@@ -91,7 +91,7 @@ export function runPipeline(input={},opts={}){
   const simulated=provenance==='simulated'||simulatedMarker({q:input?.quotes,e:[input?.patterns,input?.fourteen,input?.rules36],p:input?.pools,l:[input?.ledgerA,input?.ledgerB],r:input?.radar,b:input?.bars,pos:input?.positions,acct:input?.account,book:input?.book,trades:input?.trades,series:input?.series,primary:input?.primary,backup:input?.backup,order:input?.order,
     // batch26a H2：response/market/pool/sourcesMeta 模拟同样上限 candidate-simulated
     resp:input?.response,mkt:input?.market,pool:input?.pool,srcMeta:input?.sourcesMeta,
-    ntf:input?.notify,revEv:input?.reviewEvidence,revFeat:input?.reviewFeatures,sector:input?.sectorNative,fundamentals:input?.fundamentalsNative,technical:input?.technicalNative,oscillators:input?.oscillatorsNative,volatility:input?.volatilityNative});
+    ntf:input?.notify,revEv:input?.reviewEvidence,revFeat:input?.reviewFeatures,sector:input?.sectorNative,fundamentals:input?.fundamentalsNative,technical:input?.technicalNative,oscillators:input?.oscillatorsNative,volatility:input?.volatilityNative,returns:input?.returnsNative});
 
   // ---- 0 入口守卫：输入/权限/跨日/时段/回包身份 ----
   {
@@ -229,6 +229,14 @@ export function runPipeline(input={},opts={}){
         ?{date:vo.date,bars:vo.bars,atr14:vo.atr14??null,atrPct:vo.atrPct??null,bollMid:vo.bollMid??null,bollUpper:vo.bollUpper??null,bollLower:vo.bollLower??null,bollPctB:vo.bollPctB??null,bollBandwidthPct:vo.bollBandwidthPct??null,high20:vo.high20??null,low20:vo.low20??null,distHigh20Pct:vo.distHigh20Pct??null,distLow20Pct:vo.distLow20Pct??null,high60:vo.high60??null,low60:vo.low60??null,distHigh60Pct:vo.distHigh60Pct??null,distLow60Pct:vo.distLow60Pct??null,kind:'calculated',source:vo.source,adjust:vo.adjust??null,code:vo.code}:null;
       if(vo&&!volatilityNative)reasons.push('volatility-native-mismatch:波动指标证据形状/日期/来源不符已隔离');
       if(volatilityNative)trace.push('daily-bars-volatility:volatilityNative');
+      // batch47: 收益/回撤自行计算证据,只认 calculated+本股+末根日,
+      // 自洽校验(回撤<=0,current>=max,上涨占比0-100,收益>-100),
+      // 不升级裁决。
+      const rt=input.returnsNative;
+      const returnsNative=(rt&&rt.status==='ok'&&rt.kind==='calculated'&&rt.source==='daily-bars-returns'&&rt.code===code&&rt.date===(input.targetDay??rt.date)&&fin(rt.bars)&&rt.bars>=1&&['ret5Pct','ret10Pct','ret20Pct','ret60Pct'].every(k=>rt[k]==null||(fin(rt[k])&&rt[k]>-100&&rt[k]<=1e4))&&['maxDrawdown60Pct','currentDrawdown60Pct'].every(k=>rt[k]==null||(fin(rt[k])&&rt[k]>-100&&rt[k]<=0))&&(rt.upDayRatio20Pct==null||(fin(rt.upDayRatio20Pct)&&rt.upDayRatio20Pct>=0&&rt.upDayRatio20Pct<=100&&Math.abs(rt.upDayRatio20Pct/5-Math.round(rt.upDayRatio20Pct/5))<1e-9))&&(rt.maxDrawdown60Pct==null||rt.currentDrawdown60Pct==null||rt.currentDrawdown60Pct>=rt.maxDrawdown60Pct-1e-9)&&((rt.maxDrawdown60Pct==null)===(rt.currentDrawdown60Pct==null)))
+        ?{date:rt.date,bars:rt.bars,ret5Pct:rt.ret5Pct??null,ret10Pct:rt.ret10Pct??null,ret20Pct:rt.ret20Pct??null,ret60Pct:rt.ret60Pct??null,maxDrawdown60Pct:rt.maxDrawdown60Pct??null,currentDrawdown60Pct:rt.currentDrawdown60Pct??null,upDayRatio20Pct:rt.upDayRatio20Pct??null,kind:'calculated',source:rt.source,adjust:rt.adjust??null,code:rt.code}:null;
+      if(rt&&!returnsNative)reasons.push('returns-native-mismatch:收益回撤证据形状/日期/来源不符已隔离');
+      if(returnsNative)trace.push('daily-bars-returns:returnsNative');
       trace.push('takeover-03:mainFundFlow');
       const book=input.book?orderBook(input.book,now):null;
       if(book)trace.push('takeover-03:orderBook');
@@ -242,7 +250,7 @@ export function runPipeline(input={},opts={}){
       if(fused.kind==='estimated'&&(!simulated||fused.kindEstimated))reasons.push('quote-estimated:估算价不作原生信号依据');
       const hard=reasons.some(r=>r.startsWith('quote-missing')||r.startsWith('quote-stale')||r.includes('cross-stock'));
       stages.market=stage('market',hard?'blocked':(reasons.length?'degraded':'ok'),reasons,
-        {fused,newestAt,fresh,state,speed,fund,fundNative,sectorNative,indexNative,fundamentalsNative,technicalNative,oscillatorsNative,volatilityNative,book,primaryPick,screened,droppedRejectedQuotes},trace);
+        {fused,newestAt,fresh,state,speed,fund,fundNative,sectorNative,indexNative,fundamentalsNative,technicalNative,oscillatorsNative,volatilityNative,returnsNative,book,primaryPick,screened,droppedRejectedQuotes},trace);
     }
     traceAll.push(...stages.market.trace);
   }
