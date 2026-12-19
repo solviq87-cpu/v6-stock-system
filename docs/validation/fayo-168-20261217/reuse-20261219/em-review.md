@@ -33,11 +33,11 @@ test('redteam: old delayed success while new probe outstanding then real fail', 
   vm.runInContext("const oldEM=fetchKlineEM, hold={};fetchKlineEM=async (...args)=>{const k=await oldEM(...args);return new Promise(resolve=>hold[args[0]]=valid=>resolve(valid?k:null))}",h.context);
   const a=h.api.fetchKline("000001",1);await h.advance(10);
   openEmCircuit(h);await h.advance(300000); const b=h.api.fetchKline("000002",1), c=h.api.fetchKline("000003",1);await h.advance(10);
-  vm.runInContext("hold['000001'](true)",h.context);await h.advance(10);assert.equal((await a).src,'em');
+  vm.runInContext("(hold['000001'])(true)",h.context);await h.advance(10);assert.equal((await a).src,'em');
   assert.equal(h.api.backoffStats().emKlineProbing,true);
   const d=h.api.fetchKline("000004",1);await h.advance(1500);
   assert.equal(emStarts(h).length,2);
-  vm.runInContext("hold['000002'](false)",h.context);await h.advance(2000);
+  vm.runInContext("(hold['000002'])(false)",h.context);await h.advance(2000);
   assert.equal(h.api.backoffStats().emKlineDownLeft,298000);
   assert.deepEqual((await Promise.all([b,c,d])).map(k=>k.src),['tx','tx','tx']);
   assert.equal(h.api.inflightSize(),0);
@@ -48,7 +48,7 @@ test('redteam: late failed completion after genuine successful recovery', async(
   const a=h.api.fetchKline("000001",1);await h.advance(10);
   openEmCircuit(h);await h.advance(300000);const b=h.api.fetchKline("000002",1);await h.advance(500);
   assert.equal((await b).src,'em');assert.equal(h.api.emKlineDown(),false);
-  vm.runInContext("hold['000001']()",h.context);await h.advance(10);
+  vm.runInContext("(hold['000001'])()",h.context);await h.advance(10);
   assert.equal((await a).src,'tx');assert.equal(vm.runInContext("_emKlineFail",h.context),0);
   assert.equal(h.api.inflightSize(),0);
 });
