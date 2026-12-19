@@ -185,7 +185,7 @@ import { dualViewportSimulation, validateNoEvidenceCard, createCandidateChain } 
 import { validateBoundCard, batch4Coverage, parseSinaQuote } from './muse-closure-batch4.mjs';
 import { redactText, stripSensitive } from './muse-wiring-sensitive.mjs';
 import { payloadRejection } from './muse-wiring-state.mjs';
-import { runCoreChain } from './muse-core-chain.mjs';
+import { runCoreChain, deriveCoreInputs } from './muse-core-chain.mjs';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (v) => (v === null || v === undefined || v === '' ||
@@ -214,6 +214,8 @@ let poolsView = [];
 let selectedPool = null;
 let selectedCode = null;
 let lastKlineRows = [];
+let lastKlineCode = null;
+let lastKlinePeriod = null;
 const gen = { market: 0, pools: 0, stock: 0, kline: 0 };
 const searchSess = createSearchSession();
 
@@ -288,7 +290,7 @@ async function apiGet(route) {
 
 function clearAll(reason) {
   sessionRole = null; tradeDay = null; statePayload = null; matchesPayload = null;
-  poolsView = []; selectedPool = null; selectedCode = null; lastKlineRows = [];
+  poolsView = []; selectedPool = null; selectedCode = null; lastKlineRows = []; lastKlineCode = null; lastKlinePeriod = null;
   for (const k of Object.keys(gen)) gen[k]++;
   searchSess.invalidate();
   setIdentity();
@@ -513,19 +515,19 @@ async function selectStock(code, source) {
   let klineNote = '';
   if (!kRes.ok) {
     $('metaKline').innerHTML = '<span class="err">K线查询失败：' + escapeHtml(errText(kRes.e)) + '</span>';
-    drawKline([]);
+    drawKline([]); lastKlineRows = []; lastKlineCode = null; lastKlinePeriod = null;
     setStep(4, '', 'K线查询失败');
   } else {
     const kv = klineFieldView(kRes.d, { code });
     if (kv.state === 'identity_mismatch' || kv.state === 'error' || kv.state === 'missing') {
       $('metaKline').textContent = `K线回包 ${kv.state}：${kv.note || '身份/数据异常'}，不绘制不展示旧图。`;
       drawKline([]);
-      lastKlineRows = [];
+      lastKlineRows = []; lastKlineCode = null; lastKlinePeriod = null;
       setStep(4, '', 'K线' + kv.state);
       klineNote = kv.state;
     } else {
       const agg = aggregateKline(kRes.d.rows || [], period);
-      lastKlineRows = agg.rows;
+      lastKlineRows = agg.rows; lastKlineCode = code; lastKlinePeriod = period;
       drawKline(agg.rows);
       $('metaKline').textContent =
         `代码=${fmt(kRes.d.code)} · 周期=${period} · 日线 ${fmt(kRes.d.rows?.length)} 根 · 聚合 ${agg.rows.length} 根 · ` +
@@ -634,9 +636,11 @@ $('btnCoreChain').onclick = async () => {
   const hh = Number(parts.find(p => p.type === 'hour')?.value || 0);
   const mm = Number(parts.find(p => p.type === 'minute')?.value || 0);
   try {
+    const derived = deriveCoreInputs({ code, poolsView, klineRows: lastKlineRows, klineCode: lastKlineCode, klinePeriod: lastKlinePeriod });
     const r = await runCoreChain({ code, market: /^[69]/.test(code) ? 'sh' : 'sz',
       fetchImpl: (u, o) => fetch(u, o), now, role: sessionRole ?? 'view',
-      targetDay: day, isTradingDay: ![0, 6].includes(new Date(now).getDay()), minutes: hh * 60 + mm });
+      targetDay: day, isTradingDay: ![0, 6].includes(new Date(now).getDay()), minutes: hh * 60 + mm,
+      pools: derived.pools, bars: derived.bars, wired: derived.wired });
     out.textContent = r.summary;
   } catch (e) { out.textContent = '核心链失败：' + errText(e); }
 };
@@ -649,7 +653,7 @@ $('inCode').addEventListener('input', () => {
     $('metaStock').textContent = '输入已变化，旧股结果失效，请重新查询。';
     $('outStock').innerHTML = ''; $('outBasis').innerHTML = '';
     $('metaKline').textContent = '输入已变化，旧图表已清空。';
-    drawKline([]); lastKlineRows = [];
+    drawKline([]); lastKlineRows = []; lastKlineCode = null; lastKlinePeriod = null;
     setStep(3, '', '未选择'); setStep(4, '', '未查询');
   }
 });

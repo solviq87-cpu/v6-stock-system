@@ -33,7 +33,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 // batch22 P6：同 store 多 executor 重入同键死锁检测（模块级共享）
 const reentry = new AsyncLocalStorage();
 import { permissionFor } from '../public/nova/muse-wiring-permissions.mjs';
-import { planWrite, writeVerification } from '../public/nova/muse-wiring-write.mjs';
+import { planWrite, writeVerification, expandedTooLarge } from '../public/nova/muse-wiring-write.mjs';
 import { businessRejection, strictReadbackMatch } from '../public/nova/muse-wiring-runtime.mjs';
 import { redactText, stripSensitive } from '../public/nova/muse-wiring-sensitive.mjs';
 import { validateEnvelope } from '../public/nova/muse-wiring-envelope.mjs';
@@ -52,32 +52,65 @@ const MAX_APPLY_RESULT_NODES = 5_000;
 const MAX_APPLY_RESULT_CHARS = 1024 * 1024;
 const MAX_APPLY_RESULT_DEPTH = 64;
 function payloadTooLarge(root) {
-  let nodes = 0, chars = 0;
-  const seen = new WeakSet();
-  const stack = [[root, 0]];
-  try {
-    while (stack.length) {
-      const [v, depth] = stack.pop();
-      if (depth > MAX_APPLY_RESULT_DEPTH) return true;
-      if (typeof v === 'string') {
-        chars += v.length;
-        if (chars > MAX_APPLY_RESULT_CHARS) return true;
-        continue;
-      }
-      if (!v || typeof v !== 'object') continue;
-      if (seen.has(v)) continue;
-      seen.add(v);
-      if (++nodes > MAX_APPLY_RESULT_NODES) return true;
-      for (const [k, val] of Object.entries(v)) {
-        chars += k.length;
-        if (chars > MAX_APPLY_RESULT_CHARS) return true;
-        stack.push([val, depth + 1]);
-      }
-    }
-  } catch { return true; }
-  return false;
+  // batch28b：展开计数（共享引用重复计）——旧 WeakSet 去重让 DAG
+  // apply 结果/回读绕过上限后在 strip/信封展开爆炸（深度 12 实测 4s）。
+  return expandedTooLarge(root, { maxNodes: MAX_APPLY_RESULT_NODES,
+    maxChars: MAX_APPLY_RESULT_CHARS, maxDepth: MAX_APPLY_RESULT_DEPTH });
 }
-
+// 第十七轮：正文单次快照克隆——展开计数与克隆同一遍，每属性只读
+// 一次。旧口径 expandedTooLarge 预扫描先读嵌套 getter、深克隆再读，
+// getter 翻转让校验对象与 apply 对象分叉（batch24b 回归实测失败）。
+function snapshotJsonBody(root, { maxNodes, maxChars, maxDepth }) {
+  const OMIT = Symbol('omit');
+  const ancestors = new Set();
+  let nodes = 0, chars = 0;
+  const tooLarge = () => { throw new RangeError('body-too-large'); };
+  const addNode = (d) => { if (d > maxDepth || ++nodes > maxNodes) tooLarge(); };
+  const addChars = (n) => { chars += n; if (chars > maxChars) tooLarge(); };
+  function visit(value, depth) {
+    if (value === undefined || typeof value === 'function' ||
+        typeof value === 'symbol') return OMIT;
+    if (typeof value === 'bigint' ||
+        (typeof value === 'number' && !Number.isFinite(value)))
+      throw new TypeError('body-non-finite');
+    if (value === null || typeof value === 'number' ||
+        typeof value === 'boolean') { addNode(depth); return value; }
+    if (typeof value === 'string') {
+      addNode(depth); addChars(value.length); return value;
+    }
+    if (value instanceof Map || value instanceof Set)
+      throw new TypeError('body-not-serializable');
+    if (value instanceof Date) {
+      addNode(depth); const iso = value.toISOString();
+      addChars(iso.length); return iso;
+    }
+    if (ancestors.has(value)) throw new TypeError('body-circular');
+    addNode(depth); ancestors.add(value);
+    try {
+      if (Array.isArray(value)) {
+        if (value.length > maxNodes) tooLarge();
+        const clone = new Array(value.length);
+        for (let i = 0; i < value.length; i++) {
+          const copied = visit(value[i], depth + 1);
+          clone[i] = copied === OMIT ? null : copied;
+        }
+        return clone;
+      }
+      const clone = {};
+      for (const key of Object.keys(value)) {
+        const copied = visit(value[key], depth + 1);
+        if (copied !== OMIT) {
+          addChars(key.length);
+          Object.defineProperty(clone, key, { value: copied,
+            enumerable: true, writable: true, configurable: true });
+        }
+      }
+      return clone;
+    } finally { ancestors.delete(value); }
+  }
+  const result = visit(root, 0);
+  return result === OMIT ? undefined : result;
+}
 const sha256Hex = (s) => createHash('sha256').update(String(s)).digest('hex');
 
 /** 稳定序列化（键排序递归），用于载荷摘要；同载荷不同键序摘要一致。 */
@@ -178,6 +211,7 @@ export function createWriteExecutor({
     .digest('hex');
   const clone = (v) => { try { return JSON.parse(JSON.stringify(v)); } catch { return v; } };
   const memFallback = new Map(); // store.set 失败时内存兜底，防重放重执行
+  let lastClaimPruneAt = 0; // batch28b claim tombstone 节流回收
   // batch23b M3：store 无 entries/size 时按本进程自有记录到期表计数，
   // 过期即回收（旧 storedCount 只增不减致永久 capacity）。同 store
   // 对象多 executor 共享；不同门面同后端无 entries 时不可见，残余登记。
@@ -313,8 +347,12 @@ export function createWriteExecutor({
       try { [k, rec] = pair; } catch { continue; }
       // 只删规整且已过期记录；损坏记录（expiresAt 非有限/形状或 MAC 不符）
       // 保留并在命中时 503 store-corrupt，绝不删后重执行（防毒化绕过幂等）。
-      if (validateRecord(rec, typeof k === 'string' ? k : null) &&
-          t >= rec.expiresAt) {
+      // batch28b：先便宜判过期，未过期不做 validateRecord 的
+      // outcome stringify+HMAC——旧口径每 execute 全表验 MAC，
+      // 1500 条单写 105ms、填满二次方（实测填 1500 条 36s）。
+      let exp; try { exp = rec?.expiresAt; } catch { continue; }
+      if (Number.isFinite(exp) && t >= exp &&
+          validateRecord(rec, typeof k === 'string' ? k : null)) {
         try { const r = store.delete(k); if (isThenable(r)) r.catch?.(() => {}); }
         catch { /* 单条删除失败不穿透，记录留待下轮/容量口径 */ }
       }
@@ -336,8 +374,11 @@ export function createWriteExecutor({
     // batch26b：route 单次字符串快照——String 对象/毒化 toString 曾让
     // permission/plan 按 '/api/holdings' 放行、而 route=== 字符串判定
     // （账户归属/receiver-read/paper）全部落空，apply 照常落库。
-    try { route = typeof route === 'string' ? route : String(route ?? ''); }
-    catch { route = ''; }
+    // batch28b：数组/toString 对象路由不强转（实测 ['/api/paper']
+    // 曾 verified，绕 permissionFor 严格口径）；String 对象保留
+    // batch26b 快照口径走归属守卫。
+    route = typeof route === 'string' ? route
+      : route instanceof String ? String(route) : '';
     let actorHash = null;
     try { actorHash = session?.sub ? sha256Hex(session.sub).slice(0, 12) : null; }
     catch { actorHash = null; }
@@ -434,17 +475,16 @@ export function createWriteExecutor({
       return deny(400, 'invalid', 'body-must-be-object');
     }
     const { idempotencyKey: _ignored, ...cleanBody } = rawBody;
-    // batch24b：先深克隆再校验，嵌套 getter 翻转不让 plan 校验对象
-    // 与摘要/apply 对象分叉；BigInt/非有限数如实 invalid 不抛穿。
+    // 第十七轮：展开计数与深克隆单遍完成（snapshotJsonBody），
+    // DAG 不爆炸且嵌套 getter 只读一次，校验/摘要/apply 同一份。
     let clonedBody;
     try {
-      clonedBody = JSON.parse(JSON.stringify(cleanBody, (k, v) => {
-        if (typeof v === 'bigint' ||
-            (typeof v === 'number' && !Number.isFinite(v)))
-          throw new TypeError('body-non-finite');
-        return v;
-      }));
-    } catch { return deny(400, 'invalid', 'body-not-serializable'); }
+      clonedBody = snapshotJsonBody(cleanBody,
+        { maxNodes: 20000, maxChars: 256 * 1024, maxDepth: 64 });
+    } catch (e) {
+      return deny(400, 'invalid',
+        e instanceof RangeError ? 'body-too-large' : 'body-not-serializable');
+    }
     const plan = planWrite({ route, role: session.role, body: clonedBody });
     if (!plan.ok) return deny(400, 'invalid', redactText(plan.reason));
     // 深拷贝冻结口径：调用方/apply 事后篡改 body 不得影响摘要与回读核对基准。
@@ -454,6 +494,16 @@ export function createWriteExecutor({
     const digest = payloadDigest(route, frozenBody);
     if (!prune())
       return deny(503, 'store-unavailable', 'idempotency-store-unavailable');
+    // batch28b：claim tombstone 按幂等 TTL 为 retention 节流回收
+    // （记录过期后同键本就允许重执行，fencing 代次随之重置口径
+    // 一致）；回收失败不影响本次写，靠下轮节流重试。
+    if (claimStore && typeof claimStore.prune === 'function' &&
+        now() - lastClaimPruneAt >= 60_000) {
+      lastClaimPruneAt = now();
+      Promise.resolve()
+        .then(() => claimStore.prune({ retentionMs: ttlMs }))
+        .catch(() => {});
+    }
     // batch24b：executing 重入在 accountAuthority/prior 之前拦截——
     // 旧顺序内层先触发 authority，authority 再重入可递归放大且
     // 产生归属核定副作用；同 scope 的 ALS 上下文只来自外层 apply，
@@ -608,18 +658,21 @@ export function createWriteExecutor({
     {
       let alive;
       if (typeof store.entries === 'function') {
+        // batch28b：单遍便宜计数不物化全表数组（prune 已便宜化，
+        // 此处只读 expiresAt/reserved，不验 MAC 不 stringify）
         try {
-          alive = [...store.entries()].filter((p) => {
-            if (!Array.isArray(p)) return true;
-            try { if (reserved.has(p[0])) return false; } catch { return true; }
-            let rec;
-            try { rec = p[1]; } catch { return true; }
-            if (!rec || typeof rec !== 'object') return true;
+          alive = 0;
+          for (const pair of store.entries()) {
+            if (!Array.isArray(pair)) { alive++; continue; }
+            let k, rec;
+            try { [k, rec] = pair; } catch { alive++; continue; }
+            if (reserved.has(k)) continue;
+            if (!rec || typeof rec !== 'object') { alive++; continue; }
             try {
-              if (!Number.isFinite(rec.expiresAt)) return true;
-              return now() < rec.expiresAt;
-            } catch { return true; }
-          }).length;
+              if (!Number.isFinite(rec.expiresAt) || now() < rec.expiresAt)
+                alive++;
+            } catch { alive++; }
+          }
         } catch { return deny(503, 'store-unavailable', 'idempotency-store-unavailable'); }
       } else if (typeof store.size === 'function') {
         try { alive = store.size(); } catch {

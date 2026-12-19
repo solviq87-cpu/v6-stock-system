@@ -23,3 +23,41 @@ test('核心链: 串股回包missing不进信号',async()=>{
   const r=await runCoreChain({...base,fetchImpl:async()=>resp(line('sz000001','2026-12-19','09:59:55'))});
   assert.equal(r.status,'missing');assert.equal(r.candidate,false);
 });
+
+// 第十七轮增量：真实回包组装（池+K线），不造十四/36
+import {deriveCoreInputs} from '../public/nova/muse-core-chain.mjs';
+test('derive: ready/empty池纳入,missing/simulated跳过,行日期来源标注',()=>{
+  const d=deriveCoreInputs({code:'600000',poolsView:[
+    {pool:'系统精选',state:'ready',tradeDate:'2026-12-19',rows:[{code:'600000'}]},
+    {pool:'量化发现',state:'empty',tradeDate:'2026-12-19',rows:[]},
+    {pool:'竞价引力',state:'missing',rows:null},
+    {pool:'盘中动量',state:'simulated',rows:[{code:'600000',date:'2026-12-19'}]}],
+    klineRows:[{date:'2026-12-18',open:10,high:10.2,low:9.9,close:10.1,volume:100}],klineCode:'600000',klinePeriod:'day'});
+  assert.deepEqual(Object.keys(d.pools),['系统精选','量化发现']);
+  assert.equal(d.pools['系统精选'].rows[0].date,null);assert.equal(d.pools['系统精选'].rows[0].poolTradeDate,'2026-12-19');
+  assert.equal(d.bars.length,1);assert.equal(d.bars[0].code,'600000');
+  assert.ok(d.wired.some(w=>w.startsWith('pools:2池')));assert.ok(d.wired.some(w=>w.startsWith('bars:1根')));
+});
+test('derive: 异股K线整组丢弃,无可用池pools=null不计0',()=>{
+  const d=deriveCoreInputs({code:'600000',poolsView:[{pool:'系统精选',state:'missing',rows:null}],
+    klineRows:[{date:'2026-12-18',open:10,high:10.2,low:9.9,close:10.1}],klineCode:'000001'});
+  assert.equal(d.pools,null);assert.equal(d.bars,null);
+  assert.ok(d.skipped.includes('bars:code-mismatch-or-unqueried'));
+});
+test('核心链: 接pools+bars后missingInputs不再含pools/bars,十四36仍缺失',async()=>{
+  const d=deriveCoreInputs({code:'600000',poolsView:[
+    {pool:'系统精选',state:'ready',tradeDate:'2026-12-19',rows:[{code:'600000',date:'2026-12-19'}]}],
+    klineRows:[{date:'2026-12-18',open:10,high:10.2,low:9.9,close:10.1,volume:100}],klineCode:'600000',klinePeriod:'day'});
+  const r=await runCoreChain({...base,pools:d.pools,bars:d.bars,wired:d.wired,
+    fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55'))});
+  assert.ok(!r.missingInputs.includes('pools'));assert.ok(!r.missingInputs.includes('bars'));
+  assert.ok(r.missingInputs.includes('fourteen'));assert.ok(r.missingInputs.includes('rules36'));
+  assert.notEqual(r.status,'candidate');assert.match(r.summary,/已接:pools:1池/);
+  assert.equal(r.stages.pool.detail.inPool,true);
+});
+
+test('derive: 周线不冒充日线bars',()=>{
+  const d=deriveCoreInputs({code:'600000',poolsView:[],
+    klineRows:[{date:'2026-12-14',open:10,high:10.2,low:9.9,close:10.1}],klineCode:'600000',klinePeriod:'week'});
+  assert.equal(d.bars,null);assert.ok(d.skipped.includes('bars:period-week-not-daily'));
+});
