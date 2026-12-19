@@ -128,9 +128,17 @@ export class MarketScheduler extends BatchFailoverScheduler {
       c && expected.includes(c)));
     const missing = expected.filter(c => !received.has(c));
     const coverage = expected.length ? received.size / expected.length : 0;
-    const staleRows = rows.filter(r =>
+    // batch91: 过期计数只按期望代码去重(末行为准),重复行/外来行
+    // 不得稀释或夸大全过期判定;负/非数延迟不冒充快响应。
+    const byCode = new Map();
+    for (const r of rows) { const c = canon(r?.code);
+      if (c && expected.includes(c)) byCode.set(c, r); }
+    const staleRows = [...byCode.values()].filter(r =>
       !freshness(r?.quoteAt ?? r?.at, now).fresh).length;
-    const slow = Number.isFinite(latencyMs) && latencyMs > this.slowMs;
+    const latencyInvalid = latencyMs != null &&
+      !(Number.isFinite(latencyMs) && latencyMs >= 0);
+    const slow = latencyInvalid ||
+      (Number.isFinite(latencyMs) && latencyMs > this.slowMs);
     if (task.kind === 'full' && task.cycleId != null && missing.length)
       this.missingByCycle.set(task.cycleId,
         [...(this.missingByCycle.get(task.cycleId) ?? []), ...missing]);
@@ -154,7 +162,7 @@ export class MarketScheduler extends BatchFailoverScheduler {
     const r = this.reportResult(taskId, { ok: true }, now);
     // 全行时点过期（源回缓存旧价）：数据可展示但不可决策，计降级；
     // 连续达阈值切备源找新鲜源，单次不误切（非交易时段由调用方停调度）。
-    const allStale = received.size > 0 && staleRows >= rows.length;
+    const allStale = received.size > 0 && staleRows >= received.size;
     const degraded = slow || allStale;
     if (degraded) this.degradedStreak[source]++;
     else this.degradedStreak[source] = 0;
@@ -183,12 +191,18 @@ export class MarketScheduler extends BatchFailoverScheduler {
     const got = new Set();
     const rows = received instanceof Map ? [...received.values()]
       : Array.isArray(received) ? received : [];
-    for (const r of rows) { const c = canon(r?.code); if (c) got.add(c); }
+    // batch91: 判定真源拒绝/锁定的行不计覆盖(拒绝回包不洗成到齐);
+    // 名册为空覆盖率未判定(null),不报 100%。
+    let rejectedRows = 0;
+    for (const r of rows) { const c = canon(r?.code); if (!c) continue;
+      if (r && typeof r === 'object' && payloadRejection(r)) {
+        rejectedRows++; continue; }
+      got.add(c); }
     const missing = exp.filter(c => !got.has(c));
     const cycle = this.cycleStatus(now);
     return { expected: exp.length, received: exp.length - missing.length,
-      missing, coveragePct: exp.length
-        ? Math.round((exp.length - missing.length) / exp.length * 1000) / 10 : 100,
+      missing, rejectedRows, coveragePct: exp.length
+        ? Math.round((exp.length - missing.length) / exp.length * 1000) / 10 : null,
       complete: missing.length === 0 && exp.length > 0,
       shardsComplete: cycle.complete === true, overdue: cycle.overdue === true,
       deadlineAt: cycle.deadlineAt ?? null };
@@ -213,7 +227,19 @@ export function decisionGate(row, now, maxAgeMs = DECISION_FRESH_MS) {
     canSignal: false, ageMs: null, reason: `rejected:${rejection}`,
     code: canon(row?.code),
     note: '回包被判定真源拒绝/锁定,此刻未判定,不产出信号也不作否定结论' };
-  const f = freshness(row?.quoteAt ?? row?.at, now, maxAgeMs);
+  // batch91: 无代码/价格域外(字段存在时须正有限)的新鲜行不产信号;
+  // maxAgeMs 钳制在决策窗内,调用方放大不得把旧价洗成新鲜。
+  const code = canon(row?.code);
+  const priceBad = row && typeof row === 'object' && 'price' in row &&
+    !(typeof row.price === 'number' && Number.isFinite(row.price) &&
+      row.price > 0);
+  if (!code || priceBad) return { state: 'undetermined',
+    verdict: '未判定', canSignal: false, ageMs: null,
+    reason: !code ? 'code-missing-or-invalid' : 'price-domain-invalid',
+    code, note: '代码或价格不可信,此刻未判定,不产出信号也不作否定结论' };
+  const effMaxAge = Number.isFinite(maxAgeMs) && maxAgeMs >= 0
+    ? Math.min(maxAgeMs, DECISION_FRESH_MS) : DECISION_FRESH_MS;
+  const f = freshness(row?.quoteAt ?? row?.at, now, effMaxAge);
   if (f.fresh) return { state: 'eligible', verdict: null, canSignal: true,
     ageMs: f.ageMs, reason: 'ok', code: canon(row?.code) };
   return { state: 'undetermined', verdict: '未判定', canSignal: false,
@@ -228,7 +254,8 @@ export function gateAndRequeue(scheduler, rows, now) {
     const g = decisionGate(row, now);
     (g.canSignal ? eligible : undetermined).push({ row, gate: g });
   }
-  const codes = undetermined.map(u => u.gate.code).filter(Boolean);
+  const codes = [...new Set(undetermined.map(u => u.gate.code)
+    .filter(Boolean))]; // batch91: 同股多行只排一次复核
   const requeue = codes.length && scheduler
     ? scheduler.enqueueFocus(codes, now) : null;
   return { eligible, undetermined, requeuedCodes: codes, requeue };
@@ -248,7 +275,8 @@ export class KlineCache {
   plan(codes, { focus = new Set(), now = '' } = {}) {
     const { valid, invalid } = normalizeCodes(codes);
     const canonCodes = [...new Set(valid.map(canon).filter(Boolean))];
-    const focusCanon = new Set([...focus].map(canon).filter(Boolean));
+    const focusCanon = new Set([...(focus instanceof Set ||
+      Array.isArray(focus) ? focus : [])].map(canon).filter(Boolean));
     // planKlineFetch 以原码为键：用六位码统一建 adapter
     const adapter = new Map();
     for (const [k, v] of this.map)
@@ -277,7 +305,8 @@ export class KlineCache {
 
   // 增量合并：同 time 的 forming 根可更新；已闭合根数值冲突不覆盖、
   // 标 needsFullRefetch（疑复权/源修订，须全量重拉对账）；串股/串档拒绝。
-  merge(code, scale, incoming, { fetchedAt = null, now = '' } = {}) {
+  merge(code, scale, incoming, { fetchedAt = null, now = '',
+    fullRefetch = false } = {}) {
     const c = canon(code);
     if (!c || !SINA_SCALES.includes(scale) || !Array.isArray(incoming))
       return { status: 'invalid', accepted: 0, conflicts: [] };
@@ -285,10 +314,27 @@ export class KlineCache {
     const byTime = new Map((cur?.bars ?? []).map(b => [b.time, b]));
     let accepted = 0, updatedForming = 0;
     const conflicts = [];
+    // batch91: bar 时点须为真实日期/时刻,OHLC 域与量域逐项验,
+    // 畸形根不入缓存(此前 time='zzz'/负开盘/高低倒挂照常 accepted)。
+    const barTimeOk = t => typeof t === 'string' &&
+      (/^\d{4}-\d{2}-\d{2}$/.test(t) ||
+       /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/.test(t)) &&
+      Number.isFinite(Date.parse(t.replace(' ', 'T') +
+        (t.length === 10 ? 'T00:00:00' : ''))) &&
+      new Date(Date.parse(t.slice(0, 10) + 'T00:00:00Z'))
+        .toISOString().slice(0, 10) === t.slice(0, 10) &&
+      (t.length === 10 || (+t.slice(11, 13) <= 23 &&
+        +t.slice(14, 16) <= 59));
+    const ohlcOk = b => ['open', 'high', 'low', 'close'].every(k =>
+        Number.isFinite(b[k]) && b[k] > 0) &&
+      b.high >= Math.max(b.open, b.close) &&
+      b.low <= Math.min(b.open, b.close) &&
+      (b.volumeShares == null || (Number.isFinite(b.volumeShares) &&
+        b.volumeShares >= 0)) &&
+      (b.barState == null || ['closed', 'forming'].includes(b.barState));
     for (const bar of incoming) {
       if (!bar || canon(bar.code) !== c || bar.scale !== scale ||
-          typeof bar.time !== 'string' ||
-          !Number.isFinite(bar.close) || bar.close <= 0) {
+          !barTimeOk(bar.time) || !ohlcOk(bar)) {
         conflicts.push({ time: bar?.time ?? null, reason: 'invalid-or-cross' });
         continue;
       }
@@ -310,7 +356,11 @@ export class KlineCache {
       fetchedDate: typeof now === 'string' && now ? now.slice(0, 10) : null,
       date: last ? last.time.slice(0, 10) : null,
       barEnd: last?.barEnd ?? null,
-      needsFullRefetch: conflicts.some(x => x.reason === 'closed-bar-conflict') };
+      // batch91: 冲突标记不被后续干净增量静默清掉,须显式
+      // fullRefetch 全量对账且本轮无新冲突才解除。
+      needsFullRefetch: conflicts.some(
+        x => x.reason === 'closed-bar-conflict') ||
+        (cur?.needsFullRefetch === true && fullRefetch !== true) };
     this.map.set(this.#key(c, scale), entry);
     return { status: entry.needsFullRefetch ? 'conflict' : 'ok',
       accepted, updatedForming, conflicts, totalBars: bars.length,

@@ -29,6 +29,13 @@ export function parseSmartbox(text){
     const f=s.split('~');
     if(f.length<5||!['GP-A','ZS'].includes(f[4]))continue;
     const symbol=f[0]+f[1];if(!SYM.test(symbol)||seen.has(symbol))continue;
+    // batch91: 市场前缀与代码段矛盾(sz600000/sh000001 冒充股票)剔除
+    const segOk=f[4]==='ZS'
+      ? (f[0]==='sh'&&f[1].startsWith('000'))||
+        (f[0]==='sz'&&f[1].startsWith('399'))
+      : f[0]==='sh'?/^[659]/.test(f[1])
+      : f[0]==='sz'?/^[013]/.test(f[1]):/^[489]/.test(f[1]);
+    if(!segOk)continue;
     seen.add(symbol);
     out.push({symbol,code:f[1],name:f[2]||null,pinyin:f[3]||null,
       kind:f[4]==='ZS'?'指数':'股票',
@@ -47,10 +54,14 @@ export async function searchStocks(q,{fetchImpl}={}){
 // 单请求供数: 个股+三指数;五档补 volumeHands;指数涨跌自算标注calculated。
 export function workbenchSupplyFromText(text,symbol,{fetchedAt=null}={}){
   if(!SYM.test(symbol??''))return{status:'invalid',quote:null,indices:[]};
-  const rows=parseQuoteText(text),by=new Map(rows.map(r=>[r.symbol,r]));
+  const rows=parseQuoteText(text),by=new Map();
+  // batch91: 同 symbol 重复行冲突不静默取末行
+  for(const r of rows){const prev=by.get(r.symbol);
+    if(prev&&prev.price!==r.price)by.set(r.symbol,{...r,missing:['duplicate-conflict']});
+    else if(!prev)by.set(r.symbol,r);}
   const q=by.get(symbol);
   if(q&&payloadRejection(q))return{status:'rejected',quote:null,indices:[],fetchedAt,reason:'quote-envelope-rejected'};
-  if(!q||q.missing?.length||!fin(q.price))
+  if(!q||q.missing?.length||!fin(q.price)||q.price<=0)
     return{status:'missing',quote:null,indices:[],fetchedAt,
       reason:q?.suspendedOrDelisted?'suspended-or-no-trade':'quote-missing'};
   const lvl=a=>(a??[]).map(x=>({...x,
@@ -60,7 +71,7 @@ export function workbenchSupplyFromText(text,symbol,{fetchedAt=null}={}){
     pct:fin(q.prevClose)&&q.prevClose>0?(q.price-q.prevClose)/q.prevClose*100:null,
     kind:'native',source:'sina-quote',asOf:q.date&&q.time?`${q.date} ${q.time}`:null};
   const indices=WORKBENCH_META.indices.map(c=>{const g=by.get(c);
-    if(!g||!fin(g.price)||!fin(g.prevClose)||g.prevClose<=0)return null;
+    if(!g||!fin(g.price)||g.price<=0||!fin(g.prevClose)||g.prevClose<=0)return null;
     return{symbol:c,name:g.name,price:g.price,change:g.price-g.prevClose,
       pct:(g.price-g.prevClose)/g.prevClose*100,kind:'calculated',
       source:'sina-quote',asOf:g.date&&g.time?`${g.date} ${g.time}`:null};
@@ -92,35 +103,65 @@ export function createRefreshGuard(){
   let gen=0,lastAsOf=null;
   return{next(){return++gen;},
     accept(g,asOf){if(g!==gen)return{accepted:false,reason:'stale-generation'};
-      if(asOf&&asOf===lastAsOf)return{accepted:false,reason:'same-timestamp-not-refresh'};
-      if(asOf)lastAsOf=asOf;return{accepted:true};}};
+      // batch91: 无时点不算刷新成功;时点倒退(旧价迟到)不接受
+      if(!asOf||typeof asOf!=='string')
+        return{accepted:false,reason:'no-timestamp-not-refresh'};
+      if(lastAsOf&&asOf<=lastAsOf)
+        return{accepted:false,reason:asOf===lastAsOf
+          ?'same-timestamp-not-refresh':'older-timestamp-not-refresh'};
+      lastAsOf=asOf;return{accepted:true};}};
 }
 // 异动识别(工作台口径,阈值可设): 输入真实报价序列/日K基线,缺数据未判定;
 // 未确认同股同类型不重复;异动≠策略信号,只进观察。
 export function detectWorkbenchAnomalies({quote,history=[],dailyBars=[],
   thresholds={pct:3,shortPct:1.5,volumeMultiple:2},unacked=new Set()}={}){
-  if(!quote||!fin(quote.price))return{status:'missing',events:[]};
+  // batch91: 报价域/阈值域/输入形状先验,负阈值不得必触发异动
+  if(!quote||!fin(quote.price)||quote.price<=0||!SYM.test(quote.symbol??''))
+    return{status:'missing',events:[]};
+  if(!Array.isArray(history)||!Array.isArray(dailyBars)||
+     !(unacked instanceof Set))return{status:'invalid',events:[]};
+  const thr={pct:3,shortPct:1.5,volumeMultiple:2,...(thresholds??{})};
+  if(!['pct','shortPct','volumeMultiple'].every(k=>fin(thr[k])&&thr[k]>0))
+    return{status:'invalid',events:[]};
+  thresholds=thr;
   // 判定真源:拒绝/锁定信封的报价不产异动事件。
   if(payloadRejection(quote))return{status:'rejected',events:[]};
   const ev=[],push=(type,value)=>{const key=`${quote.symbol}:${type}`;
     if(!unacked.has(key))ev.push({key,symbol:quote.symbol,type,value,
       asOf:quote.asOf??null,kind:'calculated',signal:false});};
   if(fin(quote.pct)&&Math.abs(quote.pct)>=thresholds.pct)push('pct-move',quote.pct);
-  const old=history.filter(h=>fin(h.price)).at(-1);
-  if(old&&old.price>0){const sp=(quote.price/old.price-1)*100;
+  // batch91: short-3m 须同股且时距在 3 分钟窗内(有 at/asOf 时核验),
+  // 异股/远古历史不冒充 3 分钟异动
+  const qAt=fin(quote.at)?quote.at
+    :typeof quote.asOf==='string'?Date.parse(quote.asOf.replace(' ','T')+'+08:00'):NaN;
+  const old=history.filter(h=>h&&fin(h.price)&&h.price>0&&
+    (h.symbol==null||h.symbol===quote.symbol)).at(-1);
+  const oldAt=old?(fin(old.at)?old.at
+    :typeof old.asOf==='string'?Date.parse(old.asOf.replace(' ','T')+'+08:00'):NaN):NaN;
+  if(old&&Number.isFinite(qAt)&&Number.isFinite(oldAt)&&
+     qAt-oldAt>0&&qAt-oldAt<=180000){
+    const sp=(quote.price/old.price-1)*100;
     if(Math.abs(sp)>=thresholds.shortPct)push('short-3m',sp);}
-  const vols=history.map(h=>h.volumeShares).filter(fin);
-  if(fin(quote.volumeShares)&&vols.length>=3){
+  const vols=history.filter(h=>h&&(h.symbol==null||
+    h.symbol===quote.symbol)).map(h=>h.volumeShares)
+    .filter(v=>fin(v)&&v>=0);
+  if(fin(quote.volumeShares)&&quote.volumeShares>=0&&vols.length>=3){
     const avg=vols.reduce((a,b)=>a+b,0)/vols.length;
     if(avg>0&&quote.volumeShares/avg>=thresholds.volumeMultiple)
       push('volume-surge',quote.volumeShares/avg);}
-  const closes=dailyBars.slice(-20);
+  const closes=dailyBars.filter(b=>b&&fin(b.high)&&fin(b.low)&&
+    b.high>0&&b.low>0&&b.high>=b.low&&
+    (b.code==null||b.code===quote.symbol.slice(2))).slice(-20);
   if(closes.length>=5){
-    const hi=Math.max(...closes.map(b=>b.high).filter(fin));
-    const lo=Math.min(...closes.map(b=>b.low).filter(fin));
+    const hi=Math.max(...closes.map(b=>b.high));
+    const lo=Math.min(...closes.map(b=>b.low));
     if(fin(hi)&&quote.price>hi)push('break-20d-high',quote.price);
     if(fin(lo)&&quote.price<lo)push('break-20d-low',quote.price);}
   return{status:'ok',events:ev};
 }
-export const movingAverage=(bars,n)=>bars.length<n?null:
-  bars.slice(-n).reduce((a,b)=>a+b.close,0)/n;
+export const movingAverage=(bars,n)=>{
+  if(!Array.isArray(bars)||!Number.isSafeInteger(n)||n<1||bars.length<n)
+    return null;
+  const win=bars.slice(-n);
+  if(win.some(b=>!b||!fin(b.close)||b.close<=0))return null;
+  return win.reduce((a,b)=>a+b.close,0)/n;};

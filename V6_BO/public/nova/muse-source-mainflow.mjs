@@ -85,9 +85,12 @@ return {status, verdict: status === 'ok' || status === 'partial'? 'usable': 'und
 usable: status === 'ok' || status === 'partial',
 code: rec?.code?? null, source: rec?.source?? null,
 market: null, legacyBse: false,
-caliber: MAIN_FLOW_SOURCES[rec?.source]?.caliber?? null,
-coverage: MAIN_FLOW_SOURCES[rec?.source]?.coverage?? null,
-sourceLabel: MAIN_FLOW_SOURCES[rec?.source]?.label?? null,
+caliber: Object.hasOwn(MAIN_FLOW_SOURCES, rec?.source ?? '')
+? MAIN_FLOW_SOURCES[rec.source].caliber : null,
+coverage: Object.hasOwn(MAIN_FLOW_SOURCES, rec?.source ?? '')
+? MAIN_FLOW_SOURCES[rec.source].coverage : null,
+sourceLabel: Object.hasOwn(MAIN_FLOW_SOURCES, rec?.source ?? '')
+? MAIN_FLOW_SOURCES[rec.source].label : null,
 granularity: rec?.granularity?? null, date: rec?.date?? null,
 time: rec?.time?? null, semantics: null,
 kind: 'vendor-calculated',
@@ -108,7 +111,8 @@ if (typeof rec!== 'object' || Array.isArray(rec) ||
 payloadRejection(rec) || simulatedMarker(rec))
 return envelope('invalid', rec, {issues: ['payload-rejected']});
 const issues = [];
-if (!MAIN_FLOW_SOURCES[rec.source]) issues.push('unknown-source');
+if (!Object.hasOwn(MAIN_FLOW_SOURCES, rec.source ?? ''))
+issues.push('unknown-source'); // batch91: constructor 等原型链键不冒充源
 if (!/^\d{6}$/.test(rec.code?? '')) issues.push('bad-code');
 if (!MAIN_FLOW_GRANULARITIES.includes(rec.granularity)) issues.push('bad-granularity');
 if (!dateOk(rec.date)) issues.push('bad-date');
@@ -121,8 +125,9 @@ if ((rec.granularity === 'minute' || rec.granularity === 'realtime') &&
 issues.push('intraday-time-invalid');
 const semantics = rec.semantics?? DEFAULT_SEMANTICS[rec.granularity];
 if (!['daily-total', 'cumulative', 'incremental', 'snapshot'].includes(semantics) ||
-(rec.granularity === 'daily' && semantics!== 'daily-total'))
-issues.push('bad-semantics');
+(rec.granularity === 'daily' && semantics!== 'daily-total') ||
+(rec.granularity !== 'daily' && semantics === 'daily-total'))
+issues.push('bad-semantics'); // batch91: 分钟/实时不得自称日级合计
 // 市场双证：显式 market 与代码段冲突 invalid；未知段不猜，
 // 后续未判定（无法排除北交所/指数/基金，不得混算）。
 let market = null, legacyBse = false, marketUnknown = false;
@@ -135,7 +140,8 @@ else issues.push('market-code-conflict');
 }
 // 口径外档位拒绝：腾讯 zljlr 无四档（hsfundtab 四档是另一口径，
 // 不得塞入）、新浪只有 r0（r1/r2 不得冒充大/中单）。
-const allowedTiers = MAIN_FLOW_SOURCES[rec.source]?.tiers;
+const allowedTiers = Object.hasOwn(MAIN_FLOW_SOURCES, rec.source ?? '')
+? MAIN_FLOW_SOURCES[rec.source].tiers : undefined;
 if (allowedTiers && rec.tiers && typeof rec.tiers === 'object')
 for (const k of TIER_KEYS)
 if (rec.tiers[k]!= null &&!allowedTiers.includes(k))
@@ -155,7 +161,11 @@ if (t == null) continue;
 if (typeof t!== 'object') { issues.push(`tier-${k}-malformed`); continue;}
 let net = null, kind = 'vendor-calculated';
 if (fin(t.net)) net = t.net * scale;
-else if (fin(t.in) && fin(t.out)) { net = (t.in - t.out) * scale; kind = 'derived-in-minus-out';}
+else if (fin(t.in) && fin(t.out) && t.in >= 0 && t.out >= 0 &&
+Math.abs(t.in * scale) <= MAX_ABS_YUAN &&
+Math.abs(t.out * scale) <= MAX_ABS_YUAN) {
+net = (t.in - t.out) * scale; kind = 'derived-in-minus-out';}
+// batch91: 负流入/负流出派生净额为造数,不采信
 else if (t.net!== undefined || t.in!== undefined || t.out!== undefined)
 issues.push(`tier-${k}-non-numeric`);
 let ratio = null;
@@ -466,9 +476,10 @@ excluded.invalidOrMissing.push(r.code); continue;
 if (r.market === 'bj' &&!r.usable) { excluded.bse.push(r.code); continue;}
 if (!r.market) { excluded.marketUnknown.push(r.code); continue;}
 if (!r.usable) { excluded.conflict.push(r.code); continue;}
-const key = `${r.caliber}|${r.granularity}|${r.date}|${r.time?? ''}`;
+const key = `${r.caliber}|${r.granularity}|${r.semantics}|${r.date}|${r.time?? ''}`; // batch91: 累计/增量/快照不混加
 if (!groups.has(key)) groups.set(key, {caliber: r.caliber,
-source: r.source, granularity: r.granularity, date: r.date,
+source: r.source, granularity: r.granularity, semantics: r.semantics,
+date: r.date,
 time: r.time, byCode: new Map(), duplicates: []});
 const g = groups.get(key);
 if (g.byCode.has(r.code)) g.duplicates.push(r.code);
@@ -492,7 +503,8 @@ byMarket[r.market].count++;
 byMarket[r.market].mainNetYuan += r.main.netYuan;
 }
 return {caliber: g.caliber, source: g.source,
-granularity: g.granularity, date: g.date, time: g.time,
+granularity: g.granularity, semantics: g.semantics,
+date: g.date, time: g.time,
 count: rows.length, includedCodes,
 totalMainNetYuan: rows.reduce((s, r) => s + r.main.netYuan, 0),
 byMarket, duplicates: g.duplicates,

@@ -109,6 +109,11 @@ export const unsuppliedReason = route =>
 // dailyPayload: 腾讯 fqkline JSON 对象（焦点股）。
 export function buildRealSupplyB({ sinaText, tencentTexts = {},
   dailyPayload, fetchedAt = null, tradeDay = REAL_CARDS_B_TRADE_DAY } = {}) {
+  if (!tencentTexts || typeof tencentTexts !== 'object' ||
+      Array.isArray(tencentTexts)) tencentTexts = {};
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tradeDay ?? '') ||
+      new Date(Date.parse(tradeDay + 'T00:00:00Z')).toISOString()
+        .slice(0, 10) !== tradeDay) tradeDay = REAL_CARDS_B_TRADE_DAY;
   const sina = parseSinaQuote(sinaText || '', tradeDay);
   const names = parseSinaNames(sinaText || '');
   const tencent = {};
@@ -129,16 +134,25 @@ export function buildRealSupplyB({ sinaText, tencentTexts = {},
       gaps.push(`${key} 无 ${tradeDay} 真实报价（sina=${s?.status ?? 'missing'} tencent=${t?.status ?? 'missing'}），不供数`);
       return null;
     }
+    const cross = s?.status === 'ok' && t
+      ? crossCheckQuotes(s, t) : { state: 'single-source', verified: false };
+    // batch91: 双源价差冲突时不供数(不挑赢家冒充已核)
+    if (cross.state === 'conflict' || cross.verified === false &&
+        cross.state !== 'single-source' && s?.status === 'ok' && t?.status === 'ok') {
+      gaps.push(`${key} 双源交叉冲突,不供数`);
+      return null;
+    }
     return { ...primary, key, code: key.slice(2),
       name: primary.name ?? names[key] ?? null, pct: pctOf(primary),
-      cross: s?.status === 'ok' && t
-        ? crossCheckQuotes(s, t) : { state: 'single-source', verified: false } };
+      cross };
   };
   const indices = REAL_CARDS_B_KEYS.indices.map(quoteOf).filter(Boolean);
   const stocks = [...REAL_CARDS_B_KEYS.stocks, ...REAL_CARDS_B_KEYS.etf]
     .map(quoteOf).filter(Boolean);
   const focus = stocks.find(q => q.key === REAL_CARDS_B_KEYS.focus) || null;
-  const bars = daily.status === 'ok' ? daily.bars : [];
+  // batch91: 日K末根非交易日(陈旧/未来)不喂 analyze/kline
+  const bars = daily.status === 'ok' &&
+    daily.bars?.at(-1)?.date === tradeDay ? daily.bars : [];
   if (!bars.length) gaps.push(`焦点股日K无 ${tradeDay} 末根（status=${daily.status}），analyze 均线/kline 不供`);
   const ma = n => bars.length >= n
     ? Math.round(bars.slice(-n).reduce((a, b) => a + b.close, 0) / n * 10000) / 10000
@@ -164,7 +178,8 @@ export function buildRealSupplyB({ sinaText, tencentTexts = {},
     items: stocks.map(q => ({ code: q.code, name: q.name,
       price: q.price, pct: q.pct })),
   }, 'sina-free（样本范围=本次取数代码）',
-  Math.max(...stocks.map(atOf).filter(Number.isFinite)));
+  (() => { const ats = stocks.map(atOf).filter(Number.isFinite);
+    return ats.length ? Math.max(...ats) : null; })());
   if (focus && bars.length) {
     feed('/api/analyze', { code: focus.code, name: focus.name,
       price: focus.price, pct: focus.pct, asOf: bars.at(-1).date,
@@ -202,10 +217,13 @@ export function verifyRealCardsB(supply, ctx = {}) {
     : supply?.payloadByRoute || {};
   const all = auditAllCards();
   const perCard = all.perCard.map(a => {
+    // batch91: ctx 不得覆盖 role/tradeDay(只读核验不冒充编辑身份)
+    const { role: _r, tradeDay: _t, ...safeCtx } =
+      ctx && typeof ctx === 'object' ? ctx : {};
     const v = verifyCardWithTier(a.cardId, payloadByRoute,
-      { role: 'view', tradeDay: supply?.tradeDay, ...ctx });
+      { ...safeCtx, role: 'view', tradeDay: supply?.tradeDay });
     const d = evidenceDisplay(a.cardId, payloadByRoute,
-      { role: 'view', tradeDay: supply?.tradeDay, ...ctx });
+      { ...safeCtx, role: 'view', tradeDay: supply?.tradeDay });
     const fields = v.fieldStates || [];
     const valued = fields.filter(f => f.state === 'ok');
     const missing = fields.filter(f => f.state === 'missing');
@@ -230,8 +248,9 @@ export function verifyRealCardsB(supply, ctx = {}) {
         skipped: d.skippedRoutes },
       evidence: fedRoutes.length ? {
         tradeDay: supply.tradeDay,
-        sources: fedRoutes.map(r => `${r}=${supply.provenance[r].source}`),
-        quoteAt: fedRoutes.map(r => supply.provenance[r].quoteAt),
+        sources: fedRoutes.map(r =>
+          `${r}=${supply.provenance?.[r]?.source ?? 'provenance-missing'}`),
+        quoteAt: fedRoutes.map(r => supply.provenance?.[r]?.quoteAt ?? null),
       } : { tradeDay: supply?.tradeDay ?? null, sources: [], quoteAt: [] },
       reached: valued.length > 0,
       fullyValued: fields.length > 0 && valued.length === fields.length,

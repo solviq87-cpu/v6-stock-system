@@ -15,7 +15,11 @@ export const TRADE_DAY = '2026-12-18';
 const CST = 8 * 3600000;
 export const cstMs = (day, hms = '15:00:00') =>
   Date.parse(`${day}T${hms}Z`) - CST;
-const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : null; };
+// batch91: 空串/null 不得 Number() 强转成 0 冒充真实零值
+const num = (v) => { if (v == null || (typeof v === 'string' &&
+  !v.trim())) return null;
+  const n = Number(v); return Number.isFinite(n) ? n : null; };
+const SYM_OK = /^(sh|sz|bj)\d{6}$/;
 const HEADERS = { Referer: 'https://finance.sina.com.cn/',
   'User-Agent': 'Mozilla/5.0' };
 
@@ -31,6 +35,7 @@ const fetchJson = async (url) => JSON.parse(await fetchText(url));
 // 新浪报价行：名称,今开,昨收,现价,高,低,买一,卖一,量(股),额(元),
 // 买五档(量,价)×5,卖五档(量,价)×5,日期,时间,...
 export function parseSinaQuoteLine(symbol, body) {
+  if (!SYM_OK.test(symbol ?? '')) return null;
   const p = String(body ?? '').split(',');
   if (p.length < 32 || !p[0]) return null;
   const book = (start) => Array.from({ length: 5 }, (_, i) => ({
@@ -56,6 +61,8 @@ export function parseTencentQuotes(text) {
   for (const m of String(text).matchAll(/v_(\w+)="([^"]*)"/g)) {
     const p = m[2].split('~');
     if (p.length < 38) continue;
+    // batch91: 行内代码与 symbol 矛盾为串股,整行剔除
+    if (!SYM_OK.test(m[1]) || p[2] !== m[1].slice(2)) continue;
     out.push({ symbol: m[1], code: p[2], name: p[1],
       price: num(p[3]), prevClose: num(p[4]), open: num(p[5]),
       volumeLots: num(p[6]), high: num(p[33]), low: num(p[34]),
@@ -66,10 +73,13 @@ export function parseTencentQuotes(text) {
 
 // 契约 observation：key/name/priceType/at/tradeDay/单位齐备。
 export function quoteObservation(q, source = 'sina-free') {
+  if (!q || typeof q !== 'object') return null;
+  const pos = v => typeof v === 'number' && Number.isFinite(v) && v > 0;
   return { key: q.code, code: q.code, name: q.name,
     priceType: 'close', price: q.price, open: q.open,
     high: q.high, low: q.low, prevClose: q.prevClose,
-    changePct: q.prevClose
+    // batch91: 价格/昨收域外不算涨跌幅(此前 price=null 算出 -100%)
+    changePct: pos(q.price) && pos(q.prevClose)
       ? +(((q.price - q.prevClose) / q.prevClose) * 100).toFixed(4)
       : null,
     volume: q.volume, volumeUnit: 'shares',
@@ -84,7 +94,8 @@ const candidateRow = (q) => ({ code: q.code, name: q.name,
   amount: q.amount, amountUnit: 'CNY', tradeDay: q.date,
   currentCardObservation: { quote: quoteObservation(q) } });
 // 涨停/炸板/跌停池行（东财 push2ex）：p 为价格×1000。
-const poolRow = (r) => ({ code: r.c, name: r.n, price: r.p / 1000,
+const poolRow = (r) => ({ code: r.c, name: r.n,
+  price: num(r.p) != null && num(r.p) > 0 ? r.p / 1000 : null,
   changePct: r.zdp, amount: r.amount, amountUnit: 'CNY',
   turnoverRate: r.hs, sector: r.hybk, tradeDay: TRADE_DAY,
   ...(r.lbc !== undefined ? { limitUpDays: r.lbc } : {}),
@@ -97,8 +108,14 @@ const sealMs = (fbt) => {
 };
 
 export function buildRouteTable(s) {
+  if (!s || typeof s !== 'object') s = {};
+  for (const k of ['quotes', 'indexSymbols', 'ztPool', 'zbPool', 'dayK'])
+    if (!Array.isArray(s[k])) s = { ...s, [k]: [] };
   // 判定真源：信封被拒绝/锁定的报价行不进路由表冒充真实供数。
-  const live = s.quotes.filter((q) => !payloadRejection(q));
+  // batch91: 同 symbol 重复报价只留首行,不重复计入池/榜单
+  const seenSym = new Set();
+  const live = s.quotes.filter((q) => q && !payloadRejection(q) &&
+    !seenSym.has(q.symbol) && seenSym.add(q.symbol));
   const stocks = live.filter((q) => !s.indexSymbols.includes(q.symbol));
   const indices = live.filter((q) => s.indexSymbols.includes(q.symbol));
   const zt = s.ztPool.map(poolRow);
@@ -112,8 +129,12 @@ export function buildRouteTable(s) {
     date: r.day, open: num(r.open), high: num(r.high),
     low: num(r.low), close: num(r.close), volume: num(r.volume),
     volumeUnit: 'shares',
-    amount: r.day === TRADE_DAY && dayQuote ? dayQuote.amount : null,
-    amountUnit: 'CNY', amountMethod: 'reported' }));
+    // batch91: 成交额只挂同日报价,异日报价额不冒充当日 reported
+    amount: r.day === TRADE_DAY && dayQuote?.date === TRADE_DAY
+      ? dayQuote.amount : null,
+    amountUnit: 'CNY',
+    amountMethod: r.day === TRADE_DAY && dayQuote?.date === TRADE_DAY
+      ? 'reported' : null }));
   return {
     '/api/state': { ...src,
       dashboard: { indices: indices.map((q) => quoteObservation(q)),
@@ -132,7 +153,8 @@ export function buildRouteTable(s) {
     '/api/intraday-strong': { ...src,
       items: [...stocks].sort((a, b) =>
         quoteObservation(b).changePct - quoteObservation(a).changePct)
-        .slice(0, 8).map(candidateRow), count: 8 },
+        .slice(0, 8).map(candidateRow),
+      count: Math.min(8, stocks.length) },
     '/api/shortline': { ...src, candidates: zt },
     // totalSignals 为真实行数派生；totalScanned/totalStocks 是后端
     // 全市场扫描真值，池数据无从得知，不臆造（FD173 如实 undetermined）。

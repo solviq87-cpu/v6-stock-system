@@ -28,6 +28,11 @@ const fin=v=>typeof v==='number'&&Number.isFinite(v);
 const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const SIGNAL_AT=/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 const BAR_END=/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
+// batch91: 形态对不等于真实日历时刻(2026-02-30 99:99:99 此前整档 ok)。
+const validStamp=v=>typeof v==='string'&&BAR_END.test(v)&&
+  new Date(Date.parse(v.slice(0,10)+'T00:00:00Z'))
+    .toISOString().slice(0,10)===v.slice(0,10)&&
+  +v.slice(11,13)<=23&&+v.slice(14,16)<=59&&+v.slice(17,19)<=59;
 
 // 逐根严格校验一档 bars;返回可用(已完成且不晚于 signalAt)子集。
 // 任一根形状/来源/单位造假 -> 整档 invalid(不挑可用项洗白);
@@ -49,7 +54,7 @@ export function validateKlineBars(bars,code,scale,signalAt){
     const bad=!isObj(b)||b.code!==code||b.scale!==scale||
       b.source!=='sina-kline'||b.kind!=='native'||
       b.adjust!=='sina-unverified'||
-      !BAR_END.test(b.barEnd??'')||b.barEnd<=prevEnd||
+      !validStamp(b.barEnd)||b.barEnd<=prevEnd||
       !['closed','forming'].includes(b.barState)||
       !['open','high','low','close','volumeShares','volumeHands']
         .every(k=>fin(b[k]))||
@@ -120,7 +125,7 @@ export function buildKlineBusiness({code,signalAt,byScale,perScale}={}){
     canCreateRadarEvent:false,auxiliaryOnly:true,
     acceptance:'not-formally-accepted'};
   if(typeof code!=='string'||!/^\d{6}$/.test(code)||
-     typeof signalAt!=='string'||!SIGNAL_AT.test(signalAt)||
+     !validStamp(signalAt)||
      !isObj(byScale))
     return{...base,status:'invalid',code:code??null,signalAt:signalAt??null,
       perScaleState:[],okScales:[],issues:['code-signalAt-or-byScale-invalid']};
@@ -183,7 +188,7 @@ export function buildKlineBusiness({code,signalAt,byScale,perScale}={}){
 // 挂载前业务证据自洽校验: 伪造票数/可升级/异股/未来 asOf 整组拒。
 function businessOk(biz,consumerCode){
   if(!isObj(biz)||biz.status!=='ok'||!/^\d{6}$/.test(biz.code??'')||
-     !SIGNAL_AT.test(biz.signalAt??'')||
+     !validStamp(biz.signalAt)||
      biz.adjust!=='sina-unverified'||
      biz.voteGroup!=='kline-structure'||
      ![0,1].includes(biz.structureVotes)||
@@ -213,7 +218,7 @@ function businessOk(biz,consumerCode){
     if(!isObj(st)||!SINA_SCALES.includes(st.scale))
       return 'perScaleState-forged';
     if(st.state==='ok'){
-      if(!isObj(st.metrics)||typeof st.asOf!=='string'||
+      if(!isObj(st.metrics)||!validStamp(st.asOf)||
          st.asOf>biz.signalAt)
         return 'frame-asOf-after-signalAt-or-metrics-missing';
       const m=st.metrics;
@@ -230,6 +235,14 @@ function businessOk(biz,consumerCode){
         return 'frame-metrics-domain-forged';
     }
   }
+  // batch91: 七档不得重复冒充、trendAligned 与档位一致、cardRows
+  // 须与按 perScaleState 重算一致(伪造卡行不挂载)。
+  if(new Set(biz.perScaleState.map(s=>s.scale)).size!==SINA_SCALES.length||
+     biz.summary.trendAligned!==
+       `${biz.summary.trendUpScales.length}/${biz.okScales.length}`||
+     JSON.stringify(biz.cardRows)!==
+       JSON.stringify(klineBusinessCardRows(biz)))
+    return 'perScaleState-trend-or-cardRows-forged';
   const okFromState=biz.perScaleState.filter(s=>s.state==='ok')
     .map(s=>s.scale);
   if(JSON.stringify(okFromState)!==JSON.stringify(biz.okScales))
@@ -267,7 +280,9 @@ export function attachToPatterns6(result,biz){
 // 十四: 须为 recheckFourteen 同形(total=14);不改 hit/miss/unknown。
 export function attachToFourteen(recheck,biz){
   if(!isObj(recheck)||recheck.total!==14||
-     !['hit','miss','unknown'].every(k=>Number.isInteger(recheck[k])))
+     !['hit','miss','unknown'].every(k=>Number.isInteger(recheck[k])&&
+       recheck[k]>=0&&recheck[k]<=14)||
+     recheck.hit+recheck.miss+recheck.unknown!==14)
     return rejected(recheck,'fourteen-shape-invalid');
   const bad=businessOk(biz,recheck.code);
   if(bad)return rejected(recheck,bad);
@@ -280,8 +295,11 @@ export function attachToRules36(rules36,biz,code){
   const rows=Array.isArray(rules36)?rules36
     :isObj(rules36)&&Array.isArray(rules36.evaluations)
       ?rules36.evaluations:null;
+  const targetCode=code??rows?.[0]?.code??null;
   if(!rows||rows.length===0||rows.length>36||
-     rows.some(r=>!isObj(r)||(code!=null&&r.code!=null&&r.code!==code)))
+     rows.some(r=>!isObj(r)||r.code!==targetCode)||
+     new Set(rows.map(r=>r.id).filter(x=>x!=null)).size!==
+       rows.filter(r=>r.id!=null).length)
     return rejected(rules36,'rules36-shape-invalid');
   const bad=businessOk(biz,code??rows[0].code??null);
   if(bad)return rejected(rules36,bad);
@@ -289,9 +307,15 @@ export function attachToRules36(rules36,biz,code){
   return attached(wrapped,biz,{evaluationsUnchanged:rows.length});
 }
 // 22池: poolBoard 数组形,恰22池 id 唯一;只挂辅助,入池/计数不变。
+const POOL22_IDS=new Set(['ranked','quant','auction','intraday',
+  'relay-first','relay-second','relay-next','movement','conditions',
+  'focused','matches','trend','ztpre','scan','steady','smallyang',
+  'pre','buzhang','limits','wash','preseal','shortline']);
 export function attachToPools22(poolBoard,biz,code){
+  // batch91: 任意 22 个伪造 id/负计数此前照常 attached。
   if(!Array.isArray(poolBoard)||poolBoard.length!==22||
-     poolBoard.some(p=>!isObj(p)||typeof p.id!=='string')||
+     poolBoard.some(p=>!isObj(p)||!POOL22_IDS.has(p.id)||
+       !(p.count==null||(Number.isInteger(p.count)&&p.count>=0)))||
      new Set(poolBoard.map(p=>p.id)).size!==22)
     return rejected(poolBoard,'pools22-shape-invalid');
   const bad=businessOk(biz,code);
@@ -306,7 +330,10 @@ export function attachToPools22(poolBoard,biz,code){
 }
 // Radar: computeRadarOffline 同形(events 数组);不造事件、不改新鲜数。
 export function attachToRadar(radar,biz){
-  if(!isObj(radar)||!Array.isArray(radar.events))
+  if(!isObj(radar)||!Array.isArray(radar.events)||
+     radar.events.length>1000||
+     radar.events.some(e=>!isObj(e)||
+       (e.code!=null&&e.code!==radar.code)))
     return rejected(radar,'radar-shape-invalid');
   const bad=businessOk(biz,radar.code);
   if(bad)return rejected(radar,bad);

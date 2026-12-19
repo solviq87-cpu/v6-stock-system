@@ -80,10 +80,16 @@ export function separateNativeCalculated(evidence) {
       out.undetermined.push({id: e?.id ?? null, reason: 'evidence-rejected'});
       continue;
     }
-    const item = {id: str(e.id), value: fin(e.value) ? e.value : null,
-      source: str(e.source), at: fin(e.at) ? e.at : null,
+    // batch91: at 须为真实过去时点、value 域内、windowMs 须正数;
+    // 此前 at=-5/未来天文/value=1e30/windowMs=-5 照常 native/calculated。
+    const item = {id: str(e.id),
+      value: fin(e.value) && Math.abs(e.value) <= 1e15 ? e.value : null,
+      source: str(e.source),
+      at: fin(e.at) && e.at > 0 && e.at <= Date.now() + 300000
+        ? e.at : null,
       formula: str(e.formula), window: str(e.window) ??
-        (fin(e.windowMs) ? `${e.windowMs}ms` : null)};
+        (fin(e.windowMs) && e.windowMs > 0 && e.windowMs <= 86400000
+          ? `${e.windowMs}ms` : null)};
     if (e.kind === 'missing' || (e.value == null && e.kind == null)) {
       out.missing.push({...item, reason: str(e.reason) ?? 'value-missing'});
     } else if (e.kind === 'native') {
@@ -96,7 +102,7 @@ export function separateNativeCalculated(evidence) {
         out.calculated.push(item);
       else out.undetermined.push({...item,
         reason: 'calculated-claim-without-formula-window-or-value'});
-    } else if (e.kind === 'estimated') {
+    } else if (e.kind === 'estimated' && item.value !== null) {
       out.estimated.push({...item,
         reason: 'estimated-never-promoted-to-native-or-calculated'});
     } else {
@@ -116,10 +122,14 @@ export function assessSealEvidence(input = {}) {
   const {code, book, limitUp, limitUpSource, sealedAmount, sealSource,
     previousSeal} = input ?? {};
   const now = fin(input?.now) ? input.now : Date.now();
+  // batch91: 新鲜窗/价差容忍钳制在盘口语义内,放大参数不得把
+  // 昨日盘口/远离涨停价洗成已核验封单。
   const freshMs = fin(input?.sealFreshMs) && input.sealFreshMs > 0
-    ? input.sealFreshMs : SELFCALC_SIGNAL_DEFAULTS.sealFreshMs;
+    ? Math.min(input.sealFreshMs, 60000)
+    : SELFCALC_SIGNAL_DEFAULTS.sealFreshMs;
   const tick = fin(input?.tickTolerance) && input.tickTolerance >= 0
-    ? input.tickTolerance : SELFCALC_SIGNAL_DEFAULTS.tickTolerance;
+    ? Math.min(input.tickTolerance, 0.05)
+    : SELFCALC_SIGNAL_DEFAULTS.tickTolerance;
   const base = {code: str(code), status: 'undetermined', determined: false,
     verified: false, sealHands: null, sealAmountYuan: null,
     bestBid: null, bestAsk: null, limitUp: fin(limitUp) ? limitUp : null,
@@ -145,9 +155,12 @@ export function assessSealEvidence(input = {}) {
   if (ageMs < -2000) return {...undet('book-from-future'), at: book.at, ageMs};
   if (ageMs > freshMs) return {...undet('book-stale'), at: book.at, ageMs,
     status: 'undetermined'};
-  if (!fin(limitUp) || limitUp <= 0 || !str(limitUpSource))
+  if (!fin(limitUp) || limitUp <= 0 || limitUp > 100000 ||
+      !str(limitUpSource))
     return {...undet('limit-up-native-value-or-source-missing'),
       at: book.at, ageMs};
+  if (!str(book.source))
+    return {...undet('book-source-missing'), at: book.at, ageMs};
   const volUnit = str(book.volUnit) ?? str(input?.bookVolUnit) ??
     (book.source === 'tencent-free' ? 'hands' : null);
   if (volUnit !== 'hands')
@@ -158,6 +171,10 @@ export function assessSealEvidence(input = {}) {
       !book.bids.length || !book.bids.every(lvlOk) ||
       !book.asks.every(lvlOk))
     return {...undet('book-levels-invalid'), at: book.at, ageMs};
+  // batch91: 同价重复档位为拼包/重复回包,封单量不得重复累加。
+  const dupLevel = arr => new Set(arr.map(x => x.price)).size !== arr.length;
+  if (dupLevel(book.bids) || dupLevel(book.asks))
+    return {...undet('book-duplicate-price-level'), at: book.at, ageMs};
   const bids = book.bids.filter(x => x.vol > 0)
     .sort((a, b) => b.price - a.price);
   const asks = book.asks.filter(x => x.vol > 0)
@@ -218,14 +235,21 @@ export function assessSealEvidence(input = {}) {
 export function evaluateBreakoutHoldPullback(points, opts = {}) {
   const D = SELFCALC_SIGNAL_DEFAULTS;
   const num = (v, dflt) => (fin(v) && v >= 0 ? v : dflt);
+  // batch91: 研究口径可覆盖但不得归零/天文化掏空结构定义
+  // (holdMs=0/回踩带1000%/有效期1e15 此前直接产提示)。
+  const clamp = (v, dflt, lo, hi) => fin(v) && v >= 0
+    ? Math.min(hi, Math.max(lo, v)) : dflt;
   const cfg = {
-    breakoutBufferPct: num(opts.breakoutBufferPct, D.breakoutBufferPct),
-    holdMs: num(opts.holdMs, D.holdMs),
+    breakoutBufferPct: clamp(opts.breakoutBufferPct,
+      D.breakoutBufferPct, 0, 5),
+    holdMs: clamp(opts.holdMs, D.holdMs, 1000, 3600000),
     holdMinPoints: Number.isSafeInteger(opts.holdMinPoints) &&
-      opts.holdMinPoints >= 1 ? opts.holdMinPoints : D.holdMinPoints,
-    pullbackBandPct: num(opts.pullbackBandPct, D.pullbackBandPct),
-    invalidatePct: num(opts.invalidatePct, D.invalidatePct),
-    promptValidMs: num(opts.promptValidMs, D.promptValidMs),
+      opts.holdMinPoints >= 2 ? Math.min(opts.holdMinPoints, 1000)
+      : D.holdMinPoints,
+    pullbackBandPct: clamp(opts.pullbackBandPct, D.pullbackBandPct, 0, 5),
+    invalidatePct: clamp(opts.invalidatePct, D.invalidatePct, 0, 5),
+    promptValidMs: clamp(opts.promptValidMs, D.promptValidMs, 1000,
+      4 * 3600000),
   };
   const now = fin(opts.now) ? opts.now : Date.now();
   const norm = normalizeSpeedSeries(points, opts);

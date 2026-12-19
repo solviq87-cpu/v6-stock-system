@@ -115,11 +115,15 @@ const FRESH_MS = Object.freeze({
   'daily-postclose': null, crosscheck: null,
 });
 export function classifyFreshness(asOfMs, nowMs, scenario = 'decision-15s') {
-  if (!Number.isFinite(asOfMs)) return { ageMs: null, freshness: 'no-timestamp' };
-  if (!Number.isFinite(nowMs)) return { ageMs: null, freshness: 'undetermined' };
+  // batch91: asOf<=0 为无时点哨兵不算陈旧实测;未知场景不静默套 15 秒
+  if (!Number.isFinite(asOfMs) || asOfMs <= 0)
+    return { ageMs: null, freshness: 'no-timestamp' };
+  if (!Number.isFinite(nowMs) || nowMs <= 0 ||
+      !Object.hasOwn(FRESH_MS, scenario))
+    return { ageMs: null, freshness: 'undetermined' };
   const ageMs = nowMs - asOfMs;
   if (ageMs < -2_000) return { ageMs, freshness: 'future' };
-  const limit = Object.hasOwn(FRESH_MS, scenario) ? FRESH_MS[scenario] : 15_000;
+  const limit = FRESH_MS[scenario];
   if (limit == null) return { ageMs, freshness: 'daily-or-crosscheck' };
   return { ageMs, freshness: ageMs <= limit ? 'fresh' : 'stale' };
 }
@@ -131,10 +135,14 @@ const keyOf = (code, market) => {
 };
 const tencentAt = q => {
   const m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/.exec(q?.quoteTime ?? '');
-  return m ? { date: `${m[1]}-${m[2]}-${m[3]}`,
-    time: `${m[4]}:${m[5]}:${m[6]}`,
-    at: Date.parse(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}+08:00`) }
-    : { date: null, time: null, at: null };
+  if (!m) return { date: null, time: null, at: null };
+  const date = `${m[1]}-${m[2]}-${m[3]}`;
+  // batch91: 20260230999999 类伪时点不供数
+  if (new Date(Date.parse(date + 'T00:00:00Z')).toISOString()
+        .slice(0, 10) !== date || +m[4] > 23 || +m[5] > 59 || +m[6] > 59)
+    return { date: null, time: null, at: null };
+  return { date, time: `${m[4]}:${m[5]}:${m[6]}`,
+    at: Date.parse(`${date}T${m[4]}:${m[5]}:${m[6]}+08:00`) };
 };
 
 export function createMarketSupply({
@@ -164,6 +172,10 @@ export function createMarketSupply({
       const rejection = payloadRejection(env);
       if (rejection) { h.fail++; h.consecutiveFailures++;
         h.lastError = `envelope-rejected:${rejection}`; return null; }
+      // batch91: 空行回包不计成功/健康(东财全程 0 行教训)
+      if (typeof r === 'object' && Array.isArray(r.rows) &&
+          r.rows.length === 0) { h.fail++; h.consecutiveFailures++;
+        h.lastError = 'empty-rows'; return null; }
       h.ok++; h.consecutiveFailures = 0; h.lastOkAt = now(); h.lastError = null;
       return r;
     } catch (e) {
@@ -214,13 +226,19 @@ export function createMarketSupply({
   }
   // 全市场批量：腾讯主分片 + 新浪同批校验，只报覆盖/缺失/价差，不合并造值。
   async function quoteBatch(codes, { crosscheck = true } = {}) {
-    const keys = [...new Set((codes ?? []).map(c => keyOf(c)).filter(Boolean))];
+    const keys = [...new Set((Array.isArray(codes) ? codes : [])
+      .map(c => keyOf(c)).filter(Boolean))];
     if (!keys.length) return { status: 'missing', requested: 0, rows: [],
       missing: [], note: 'no-valid-codes' };
     const t0 = now();
     const t = await track('tencent', () => fetchQuotesBatch(keys,
       { fetchImpl, ...(sleep ? { sleep } : {}) }));
-    const rows = [...t.quotes.values()].filter(q => !q.stale && q.price > 0)
+    if (!t || !(t.quotes instanceof Map))
+      return { status: 'missing', requested: keys.length, rows: [],
+        missing: keys.map(k => k.slice(2)), note: 'primary-empty-or-rejected' };
+    const wanted = new Set(keys.map(k => k.slice(2)));
+    const rows = [...t.quotes.values()]
+      .filter(q => !q.stale && q.price > 0 && wanted.has(q.digits))
       .map(q => ({ code: q.digits, price: q.price, ...tencentAt(q),
         source: 'tencent', kind: 'native' }));
     let sina = null;
@@ -242,10 +260,14 @@ export function createMarketSupply({
         sina = { sampled: sample.length, agree, conflict };
       }
     }
-    return { status: rows.length ? 'ok' : 'missing', requested: keys.length,
-      received: rows.length, missing: t.missing, stale: t.stale,
+    const uniqRows = [...new Map(rows.map(r => [r.code, r])).values()];
+    return { status: uniqRows.length ? 'ok' : 'missing',
+      requested: keys.length,
+      received: uniqRows.length,
+      missing: [...wanted].filter(c => !uniqRows.some(r => r.code === c)),
+      stale: t.stale,
       emptyShards: t.emptyShards, requests: t.requests,
-      latencyMs: now() - t0, sinaCrosscheck: sina, rows,
+      latencyMs: now() - t0, sinaCrosscheck: sina, rows: uniqRows,
       note: '腾讯批量为主、新浪抽样校验；缺失如实列名不填零' };
   }
 
@@ -253,7 +275,15 @@ export function createMarketSupply({
     let secid; try { secid = codeToSecid(code); } catch { return null; }
     return track('eastmoney', async () => {
       const r = await em.minuteFundFlow(secid);
-      const last = r.rows?.filter(x => x.mainNetYuan != null).at(-1);
+      // batch91: 按时点取末行(不信数组顺序),伪日期/时刻行剔除
+      const valid = (Array.isArray(r.rows) ? r.rows : [])
+        .filter(x => x && Number.isFinite(x.mainNetYuan) &&
+          /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(x.time ?? '') &&
+          new Date(Date.parse(x.time.slice(0, 10) + 'T00:00:00Z'))
+            .toISOString().slice(0, 10) === x.time.slice(0, 10) &&
+          +x.time.slice(11, 13) <= 23 && +x.time.slice(14, 16) <= 59)
+        .sort((a, b) => a.time < b.time ? -1 : 1);
+      const last = valid.at(-1);
       const m = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})$/.exec(last?.time ?? '');
       if (!last || !m || r.code !== code) return null;
       return envelope('eastmoney', 'mainForce', { source: 'eastmoney', code,
@@ -319,9 +349,12 @@ export function createMarketSupply({
   }
 
   function ashareQuota() {
-    const d = new Date(now());
-    const dayKey = d.toISOString().slice(0, 10);
-    const minuteKey = Math.floor(now() / 60_000);
+    const t = now();
+    if (!Number.isFinite(t) || t <= 0)
+      return { usable: false, reason: 'now-invalid' };
+    // batch91: 额度日界按上海日(UTC 日界在 08:00 CST 误重置)
+    const dayKey = new Date(t + 8 * 3600000).toISOString().slice(0, 10);
+    const minuteKey = Math.floor(t / 60_000);
     if (ashare.dayKey !== dayKey) { ashare.dayKey = dayKey; ashare.usedToday = 0; }
     if (ashare.minuteKey !== minuteKey) {
       ashare.minuteKey = minuteKey; ashare.usedThisMinute = 0; }

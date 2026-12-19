@@ -32,7 +32,9 @@ const SNAPSHOT_DAY = TRADE_DAY.replaceAll('-', '');
 // 额（其余行 amount=null 不估算），search/analyze 直接并入。
 export function mergeRouteTable(aTable, bSupply, { fetchedAtMs,
   focusAmount = null } = {}) {
-  const table = structuredClone(aTable);
+  const table = structuredClone(
+    aTable && typeof aTable === 'object' && !Array.isArray(aTable)
+      ? aTable : {});
   // 判定真源：B 路信封/路由载荷被拒绝则不合并，防拒绝回包洗成供数。
   const bEnv = {}; if (bSupply && typeof bSupply === 'object')
     for (const k of ['ok', 'success', 'error', 'locked', 'denied',
@@ -55,11 +57,17 @@ export function mergeRouteTable(aTable, bSupply, { fetchedAtMs,
   }
   if (b['/api/search']) table['/api/search'] = b['/api/search'];
   if (b['/api/analyze']) table['/api/analyze'] = b['/api/analyze'];
-  if (b['/api/kline']) {
-    const rows = b['/api/kline'].rows.map((r) => ({ ...r,
+  if (b['/api/kline'] && Array.isArray(b['/api/kline'].rows)) {
+    const rows = b['/api/kline'].rows
+      .filter(r => r && typeof r === 'object').map((r) => ({ ...r,
       code: b['/api/kline'].code, volumeUnit: 'shares',
-      amount: r.date === TRADE_DAY ? focusAmount : null,
-      amountUnit: 'CNY', amountMethod: 'reported' }));
+      amount: r.date === TRADE_DAY &&
+        Number.isFinite(focusAmount) && focusAmount >= 0
+        ? focusAmount : null,
+      amountUnit: 'CNY',
+      amountMethod: r.date === TRADE_DAY &&
+        Number.isFinite(focusAmount) && focusAmount >= 0
+        ? 'reported' : null }));
     table['/api/kline'] = { ...table['/api/kline'],
       code: b['/api/kline'].code, rows, n: rows.length,
       dataQuality: b['/api/kline'].dataQuality };
@@ -76,7 +84,7 @@ export function mergeRouteTable(aTable, bSupply, { fetchedAtMs,
 
 // 卡层载荷：剔除样本冒充池三路由（成员资格非真源），其余全喂。
 export function cardPayload(table) {
-  const out = { ...table };
+  const out = { ...(table && typeof table === 'object' ? table : {}) };
   for (const r of SAMPLE_POOL_ROUTES) delete out[r];
   return out;
 }
@@ -84,13 +92,17 @@ export function cardPayload(table) {
 export function summarize326(rows) {
   const byVerdict = {};
   const byRouteVerdict = {};
+  // batch91: 重复 id 只计一次,ok 须严格 true(真值字符串不冒充)
+  const seen = new Set();
+  rows = (Array.isArray(rows) ? rows : []).filter(r => r &&
+    typeof r.id === 'string' && !seen.has(r.id) && seen.add(r.id));
   for (const r of rows) {
     byVerdict[r.verdict] = (byVerdict[r.verdict] ?? 0) + 1;
     const k = `${r.ownerRoute}|${r.verdict}`;
     byRouteVerdict[k] = (byRouteVerdict[k] ?? 0) + 1;
   }
   return { total: rows.length, byVerdict, byRouteVerdict,
-    ok: rows.filter((r) => r.ok && !payloadRejection(r))
+    ok: rows.filter((r) => r.ok === true && !payloadRejection(r))
       .map((r) => r.id),
     consumed: rows.filter((r) => r.verdict === 'consumed')
       .map((r) => r.id),
