@@ -169,8 +169,8 @@ export function validateWhitelistEntries(entries) {
 }
 
 /** 定版白名单真值：无效/（默认）不完整构造期抛错，不带病上线。 */
-export function createWhitelistTruth({ entries, version,
-  requireComplete = true } = {}) {
+export function createWhitelistTruth(rawOpts = {}) {
+  const { entries, version, requireComplete = true } = rawOpts ?? {};
   if (typeof version !== 'string' || !version ||
       version.length > 64 || /[\s\x00-\x1f\x7f]/.test(version))
     throw new Error('server-permission: version 须为 1..64 无空白字符串（定版表版本标识）');
@@ -238,10 +238,15 @@ const normBinding = b => ({
   route: b.route ?? null, method: b.method ?? null,
 });
 
-export function createStepUpLedger({ store, recordSecret,
+export function createStepUpLedger(rawOpts = {}) {
+  let { store, recordSecret,
   allowNonAtomicStore = false,
   now = () => Date.now(), maxEntries = 10000,
-  defaultTtlMs = 5 * 60 * 1000, maxTtlMs = 15 * 60 * 1000 } = {}) {
+  defaultTtlMs = 5 * 60 * 1000, maxTtlMs = 15 * 60 * 1000 } = rawOpts ?? {};
+  // batch93：ttl/容量配置域上限（与 preauth 同口径 1 小时/百万），
+  // 此前 maxTtlMs=1e15 使 step-up 票据近乎永不过期。
+  if (typeof now !== 'function')
+    throw new Error('server-permission: now 必须为函数');
   const storeInjected = store != null;
   if (!storeInjected) store = createMemoryStepUpStore();
   if (!store || typeof store.get !== 'function' ||
@@ -255,11 +260,13 @@ export function createStepUpLedger({ store, recordSecret,
   if (storeInjected && typeof store.compareAndSet !== 'function' &&
       allowNonAtomicStore !== true)
     throw new Error('server-permission: 注入 stepUp store 须实现同步原子 compareAndSet(key,expectedMac,record)，或显式 allowNonAtomicStore:true（单写者串行化自担）');
-  if (!Number.isSafeInteger(maxEntries) || maxEntries < 1)
-    throw new Error('server-permission: maxEntries 须正整数');
+  if (!Number.isSafeInteger(maxEntries) || maxEntries < 1 ||
+      maxEntries > 1000000)
+    throw new Error('server-permission: maxEntries 须 1..1000000 整数');
   if (!Number.isFinite(defaultTtlMs) || defaultTtlMs <= 0 ||
-      !Number.isFinite(maxTtlMs) || maxTtlMs < defaultTtlMs)
-    throw new Error('server-permission: ttl 配置无效');
+      !Number.isFinite(maxTtlMs) || maxTtlMs < defaultTtlMs ||
+      maxTtlMs > 60 * 60 * 1000)
+    throw new Error('server-permission: ttl 配置无效（maxTtlMs 上限 1 小时）');
   let secretBuf = null;
   if (recordSecret != null) {
     secretBuf = typeof recordSecret === 'string'
@@ -329,7 +336,8 @@ export function createStepUpLedger({ store, recordSecret,
     return removed;
   }
 
-  function issue(binding, { ttlMs } = {}) {
+  function issue(binding, rawOpts = {}) {
+    const { ttlMs } = rawOpts ?? {};
     if (bindingError(binding)) return { ok: false, reason: 'invalid-binding' };
     const ttl = ttlMs ?? defaultTtlMs;
     if (!Number.isFinite(ttl) || ttl <= 0 || ttl > maxTtlMs)
@@ -358,7 +366,8 @@ export function createStepUpLedger({ store, recordSecret,
       purpose: rec.purpose, id: rec.id };
   }
 
-  function consume({ ticket, ...binding } = {}) {
+  function consume(rawArgs = {}) {
+    const { ticket, ...binding } = rawArgs ?? {};
     if (typeof ticket !== 'string' || !TICKET_RE.test(ticket))
       return { ok: false, reason: 'step-up-denied' };
     if (bindingError(binding)) return { ok: false, reason: 'step-up-denied' };
@@ -406,8 +415,8 @@ export function createStepUpLedger({ store, recordSecret,
 }
 
 // ---- 后端权限门面：身份真源 + 定版白名单 + step-up 账本 ----
-export function createBackendPermission({ auth, whitelist,
-  stepUpLedger } = {}) {
+export function createBackendPermission(rawOpts = {}) {
+  const { auth, whitelist, stepUpLedger } = rawOpts ?? {};
   if (!auth || typeof auth.authenticate !== 'function')
     throw new Error('server-permission: 必须注入 createServerAuth 实例（身份真源）');
   let truth = null;
@@ -488,7 +497,8 @@ export function createBackendPermission({ auth, whitelist,
       purpose: spec.stepUpPurpose ?? `confirm:${id}` };
   }
 
-  function authorize({ headers, id, route, method, stepUpTicket } = {}) {
+  function authorize(rawArgs = {}) {
+    const { headers, id, route, method, stepUpTicket } = rawArgs ?? {};
     const pre = precheck({ headers, id, route, method });
     if (pre.deny) return pre.deny;
     const base = { id, route: pre.route, method: pre.method,
@@ -521,7 +531,8 @@ export function createBackendPermission({ auth, whitelist,
   }
 
   /** 可信服务端调用：OTP/确认校验通过后签 step-up 票据（单次）。 */
-  function issueStepUp({ headers, id, route, method, ttlMs } = {}) {
+  function issueStepUp(rawArgs = {}) {
+    const { headers, id, route, method, ttlMs } = rawArgs ?? {};
     const pre = precheck({ headers, id, route, method });
     if (pre.deny) return { ok: false, ...pre.deny };
     if (!pre.stepUpRequired)
@@ -564,7 +575,8 @@ export function createBackendPermission({ auth, whitelist,
 // 真实会话真源/定版 roles/持久化 store/真实 handler 另行验收。
 const PREAUTH7_IDS = Object.freeze(
   ['FN068', 'FN069', 'FN070', 'FN071', 'FN073', 'FN074', 'FN075']);
-export function backendAcceptanceReport({ permission, preauth } = {}) {
+export function backendAcceptanceReport(rawOpts = {}) {
+  const { permission, preauth } = rawOpts ?? {};
   const gaps = [];
   let contract51 = { configured: false, ids: BACKEND_PERMISSION_IDS.length,
     expectedEntries: P2B51_EXPECTED_ENTRY_COUNT,

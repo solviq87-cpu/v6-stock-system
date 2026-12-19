@@ -175,7 +175,8 @@ function sharedState(store) {
   return s;
 }
 
-export function createWriteExecutor({
+export function createWriteExecutor(rawOpts = {}) {
+  let {
   store = null,
   sessionAuthority: factoryAuthority = null,
   logger = null,
@@ -189,7 +190,16 @@ export function createWriteExecutor({
   accountAuthorityTimeoutMs = null,
   requireAccountOwnership = true, // 第七轮 H6：默认强制归属核定，漏配不放行跨账户写；显式 false 才降级（集成须知情）
   recordSecret = null,
-} = {}) {
+  } = rawOpts ?? {};
+  // batch93：注入 store 须实现 get/set/delete——此前 {}/
+  // 字符串 store 照单全收且 durability 误报 'store'，
+  // 假持久化冒充落盘；maxEntries 天文值使容量门失效。
+  if (store != null && (typeof store !== 'object' && typeof store !== 'function' ||
+      typeof store.get !== 'function' || typeof store.set !== 'function' ||
+      typeof store.delete !== 'function'))
+    throw new Error('write-executor: store 须实现 get/set/delete（假 store 不冒充持久化）');
+  if (typeof now !== 'function')
+    throw new Error('write-executor: now 必须为函数');
   // batch70：无 store = 显式内存模式（单进程，终态标注 memory-only）；
   // 有 store 则意图/终态必须 set+验读确认，失败不得靠影子报 verified。
   const memoryOnly = store == null ||
@@ -208,7 +218,7 @@ export function createWriteExecutor({
   applyTimeoutMs = Math.min(applyTimeoutMs, 2147483647);
   claimWaitMs = Math.min(claimWaitMs, 2147483647);
   accountAuthorityTimeoutMs = Math.min(accountAuthorityTimeoutMs, 2147483647);
-  maxEntries = Math.floor(maxEntries);
+  maxEntries = Math.min(Math.floor(maxEntries), 1000000);
   let recordSecretBuf = null;
   if (recordSecret != null) {
     recordSecretBuf = typeof recordSecret === 'string'
@@ -385,7 +395,8 @@ export function createWriteExecutor({
    * - verify(readbackValue, applyResult): 可选自定义核对，返回 true 才算核对通过。
    * 返回 { ok, state, status, replayed?, result?, readback?, reason? }，全部脱敏。
    */
-  async function execute({ session, sessionAuthority, route, body, idempotencyKey, apply, readback, verify } = {}) {
+  async function execute(rawArgs = {}) {
+    let { session, sessionAuthority, route, body, idempotencyKey, apply, readback, verify } = rawArgs ?? {};
     // batch26b：route 单次字符串快照——String 对象/毒化 toString 曾让
     // permission/plan 按 '/api/holdings' 放行、而 route=== 字符串判定
     // （账户归属/receiver-read/paper）全部落空，apply 照常落库。

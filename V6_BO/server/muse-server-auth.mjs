@@ -49,7 +49,8 @@ export function createMemorySessionStore() {
   };
 }
 
-export function createServerAuth({
+export function createServerAuth(rawOpts = {}) {
+  const {
   secret,
   sessionStore = createMemorySessionStore(),
   now = () => Date.now(),
@@ -57,11 +58,18 @@ export function createServerAuth({
   clockSkewMs = DEFAULT_CLOCK_SKEW_MS,
   maxIssuedSessionsPerSid = 256,
   maxIssuedSids = 10000,
-} = {}) {
-  if (!Number.isSafeInteger(maxIssuedSessionsPerSid) || maxIssuedSessionsPerSid < 1)
-    throw new Error('server-auth: maxIssuedSessionsPerSid 必须为正整数');
-  if (!Number.isSafeInteger(maxIssuedSids) || maxIssuedSids < 1)
-    throw new Error('server-auth: maxIssuedSids 必须为正整数');
+  } = rawOpts ?? {};
+  // batch93：配置域上限——maxTtlMs 此前可配 1e15 使会话
+  // 近乎永不过期（实测 31688 年），12 小时为硬上限不可放大；
+  // now 非函数此前构造期放行、签发期才以 store 篡改误报。
+  if (typeof now !== 'function')
+    throw new Error('server-auth: now 必须为函数');
+  if (!Number.isSafeInteger(maxIssuedSessionsPerSid) ||
+      maxIssuedSessionsPerSid < 1 || maxIssuedSessionsPerSid > 100000)
+    throw new Error('server-auth: maxIssuedSessionsPerSid 必须为 1..100000 整数');
+  if (!Number.isSafeInteger(maxIssuedSids) ||
+      maxIssuedSids < 1 || maxIssuedSids > 1000000)
+    throw new Error('server-auth: maxIssuedSids 必须为 1..1000000 整数');
   const secretBuf = typeof secret === 'string' ? Buffer.from(secret, 'utf8')
     : Buffer.isBuffer(secret) ? Buffer.from(secret) : null;
   if (!secretBuf || secretBuf.length < MIN_SECRET_BYTES || secretBuf.every((b) => b === 0) ||
@@ -72,7 +80,9 @@ export function createServerAuth({
       typeof sessionStore.set !== 'function' || typeof sessionStore.delete !== 'function') {
     throw new Error('server-auth: sessionStore 必须实现 get/set/delete');
   }
-  if (!Number.isFinite(maxTtlMs) || maxTtlMs <= 0) throw new Error('server-auth: maxTtlMs 必须为正数');
+  if (!Number.isFinite(maxTtlMs) || maxTtlMs <= 0 ||
+      maxTtlMs > DEFAULT_MAX_TTL_MS)
+    throw new Error(`server-auth: maxTtlMs 必须在 (0, ${DEFAULT_MAX_TTL_MS}] 内（12 小时硬上限）`);
   if (!Number.isFinite(clockSkewMs) || clockSkewMs < 0 || clockSkewMs > 10 * 60 * 1000)
     throw new Error('server-auth: clockSkewMs 必须为 0..600000 有限数');
 
@@ -138,7 +148,8 @@ export function createServerAuth({
 
   /** 登录成功后由服务端调用：建会话（角色只存服务端）并签发 token。
    *  role 只接受 edit/view，其余抛错——未知角色不建会话。 */
-  function createSession({ sub, role, ttlMs, accountIds } = {}) {
+  function createSession(rawArgs = {}) {
+    const { sub, role, ttlMs, accountIds } = rawArgs ?? {};
     if (!validId(sub)) throw new Error('server-auth: sub 必须为 1..128 字符无空白字符串');
     const r = normalizeRole(role);
     if (r === 'unknown') throw new Error('server-auth: role 只接受 edit/view');

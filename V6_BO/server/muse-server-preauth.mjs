@@ -117,13 +117,16 @@ function snapshot(obj) {
   return copy;
 }
 
-export function createPreauthGate({ handlers = {}, store, recordSecret,
+export function createPreauthGate(rawOpts = {}) {
+  let { handlers = {}, store, recordSecret,
   allowNonAtomicStore = false, now = () => Date.now(), logger,
   windowMs = 10 * 60 * 1000, perClientLimit = 5, globalLimit = 30,
   forgotPerClientLimit = 3, forgotGlobalLimit = 10,
   ticketTtlMs = 10 * 60 * 1000, maxTicketTtlMs = 15 * 60 * 1000,
   maxTicketAttempts = 5, maxEntries = 10000, auditCapacity = 1000,
-} = {}) {
+  } = rawOpts ?? {};
+  if (typeof now !== 'function')
+    throw new Error('server-preauth: now 必须为函数');
   // ---- 配置校验（构造期 fail-closed）----
   const handlerSnap = snapshot(handlers);
   if (!handlerSnap)
@@ -325,7 +328,8 @@ export function createPreauthGate({ handlers = {}, store, recordSecret,
   }
 
   /** 可信服务端调用：通道派发/已认证发起后签 FN074/FN075 票据。 */
-  function issueTicket({ id, purpose, subject, clientKey, ttlMs } = {}) {
+  function issueTicket(rawArgs = {}) {
+    const { id, purpose, subject, clientKey, ttlMs } = rawArgs ?? {};
     const spec = PREAUTH_SPEC_BY_ID[id];
     if (!spec || !spec.ticketRequired ||
         !spec.purposes.includes(purpose) || !validId(subject) ||
@@ -406,7 +410,8 @@ export function createPreauthGate({ handlers = {}, store, recordSecret,
    * 预认证尝试。clientKey 由框架层可信供给（出口 IP/设备指纹），
    * 不得取自请求 body/自报头。返回通用机器码，不回显敏感值。
    */
-  async function attempt({ id, route, method, clientKey, body } = {}) {
+  async function attempt(rawArgs = {}) {
+    const { id, route, method, clientKey, body } = rawArgs ?? {};
     if (id === 'RT095')
       return deny(403, 'rt095-pending-ruling',
         { id, pending: 'rt095-ruling' });

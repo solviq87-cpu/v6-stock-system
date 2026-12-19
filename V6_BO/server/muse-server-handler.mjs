@@ -36,13 +36,23 @@ function resultTooLarge(root) {
   return expandedTooLarge(root, { maxNodes: MAX_GET_RESULT_NODES,
     maxChars: MAX_GET_RESULT_CHARS, maxDepth: MAX_GET_RESULT_DEPTH });
 }
-export function createServerHandler({
+export function createServerHandler(rawOpts = {}) {
+  const {
   auth,
   writeExecutor,
   readHandlers = {},
   writeHandlers = {},
   logger = null,
-} = {}) {
+  } = rawOpts ?? {};
+  // batch93：handlers 非普通对象此前照单全收、请求期才
+  // 501 掩盖集成配错；logger 非函数同理构造期明确拒绝。
+  for (const [name, table] of [['readHandlers', readHandlers],
+      ['writeHandlers', writeHandlers]])
+    if (!table || typeof table !== 'object' || Array.isArray(table))
+      throw new Error(`server-handler: ${name} 须为普通对象`);
+  if (logger !== null && logger !== undefined &&
+      typeof logger !== 'function')
+    throw new Error('server-handler: logger 须为函数');
   if (!auth || typeof auth.authenticateAndAuthorize !== 'function') {
     throw new Error('server-handler: 必须注入 createServerAuth 实例');
   }

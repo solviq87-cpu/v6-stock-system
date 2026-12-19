@@ -20,8 +20,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const MAX_TTL_MS = 7 * 24 * 3600_000;
 const MIN_TTL_MS = 1_000; // 下限：低于 executor 续租地板/互斥开销会被误偷
 const CLOCK_SKEW_MS = 60_000;
-export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000,
-  now = () => Date.now(), mutexStaleMs = MUTEX_STALE_MS, mutexWaitMs = MUTEX_WAIT_MS } = {}) {
+export function createAtomicClaimStore(rawOpts = {}) {
+  const { dir, ttlMs = 30_000, graceMs = 5_000,
+  now = () => Date.now(), mutexStaleMs = MUTEX_STALE_MS,
+  mutexWaitMs = MUTEX_WAIT_MS } = rawOpts ?? {};
+  if (typeof now !== 'function')
+    throw new Error('atomic-claim: now 必须为函数');
   if (!dir || typeof dir !== 'string') throw new Error('atomic-claim: dir 必填');
   if (!Number.isFinite(ttlMs) || ttlMs < MIN_TTL_MS || ttlMs > MAX_TTL_MS)
     throw new Error(`atomic-claim: ttlMs 必须在 [${MIN_TTL_MS}, ${MAX_TTL_MS}] 内`);
@@ -312,9 +316,11 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000,
   // 本就允许重执行，fencing 代次重置与该口径一致；retention 内
   // 墓碑保留，旧 fencingToken 不复现。单次删除上限防回收本身
   // 成为 IO 洪泛；mtime 先行便宜过滤，不逐文件读内容。
-  async function prune({ retentionMs = MAX_TTL_MS, limit = 256 } = {}) {
-    if (!Number.isFinite(retentionMs) || retentionMs < 0)
-      throw new Error('atomic-claim: retentionMs 必须为非负有限数');
+  async function prune(rawArgs = {}) {
+    const { retentionMs = MAX_TTL_MS, limit = 256 } = rawArgs ?? {};
+    if (!Number.isFinite(retentionMs) || retentionMs < 0 ||
+        retentionMs > MAX_TTL_MS)
+      throw new Error(`atomic-claim: retentionMs 必须在 [0, ${MAX_TTL_MS}] 内`);
     if (!Number.isSafeInteger(limit) || limit < 1) limit = 256;
     const cutoff = now() - retentionMs;
     let names;

@@ -43,8 +43,12 @@ export const LEDGER_RECON_READBACK_ROUTE =
 // （{requireThresholdConfig,configVersion,values,byId}，生效阈值
 // 覆盖导出 ctx 自报，缺失/越域 fail-closed，正式值不自定）。
 // loadRows/loadLedger 至少注入其一，类型/结构错构造期抛错。
-export function createReconReadHandlers({ loadRows, loadLedger,
-  ledgerOpts = {}, manifestOpts, thresholdOpts } = {}) {
+export function createReconReadHandlers(rawOpts = {}) {
+  const { loadRows, loadLedger,
+  ledgerOpts = {}, manifestOpts, thresholdOpts } = rawOpts ?? {};
+  if (!ledgerOpts || typeof ledgerOpts !== 'object' ||
+      Array.isArray(ledgerOpts))
+    throw new Error('server-recon: ledgerOpts 须为对象');
   if (loadRows == null && loadLedger == null)
     throw new Error('server-recon: 必须至少注入 loadRows 或 loadLedger 真实导出函数');
   if (manifestOpts !== undefined &&
