@@ -15,6 +15,7 @@ import {fetchSinaIndexes} from './muse-index-quote.mjs';
 import {fetchTencentDailyBars} from './muse-daily-bars.mjs';
 import {fetchSinaFundamentals} from './muse-fundamentals.mjs';
 import {computeTechnical} from './muse-technical.mjs';
+import {classifyDataTiers} from './muse-data-tiers.mjs';
 
 const INPUTS = [
   'patterns', 'fourteen', 'rules36', 'pools', 'bars', 'ledgerA', 'ledgerB',
@@ -362,9 +363,23 @@ export function coreChainSummary(r) {
   const stages = r.stages
     ? Object.entries(r.stages).map(([k, v]) => `${k}=${v?.status ?? 'missing'}`).join(',')
     : `quote=${r.stage === 'quote' ? r.status : 'missing'}`;
-  return `${quote} 来源:${r.crossCheck?.verified ? 'sina+tencent双源一致' : 'sina-free单源'} 已接:${(r.wired || []).join(';') || '无'} 阶段:${stages} 裁决:${r.verdict?.status ?? r.status ?? 'missing'} 缺失项:${(r.missingInputs || []).join(',')}`;
+  return `${quote} 来源:${r.crossCheck?.verified ? 'sina+tencent双源一致' : 'sina-free单源'} 已接:${(r.wired || []).join(';') || '无'} 阶段:${stages} 裁决:${r.verdict?.status ?? r.status ?? 'missing'} 缺失项:${(r.missingInputs || []).join(',')} 时效分层:${r.dataTiers?.summary ?? '未分层'}(盘中可用:${(r.dataTiers?.intradayReady||[]).join(',')||'无'})`;
 }
 
+// batch44：已解析证据统一时效分层进卡片/策略证据链。
+function buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,bars},now,targetDay){
+  const ev=[];
+  if(raw?.date&&raw?.time)ev.push({id:'quote',granularity:'realtime',source:raw.source??'sina-free',kind:'native',date:raw.date,at:Date.parse(`${raw.date}T${raw.time}+08:00`)});
+  if(book)ev.push({id:'book',granularity:'realtime',source:'tencent',kind:'native',date:book.date??raw?.date,at:book.at??null});
+  if(Array.isArray(series)&&series.length)ev.push({id:'series',source:'tencent-minute',kind:'native',date:targetDay,at:series[series.length-1]?.at??null});
+  if(fundFlow?.status==='ok')ev.push({id:'fundFlow',source:fundFlow.source,kind:fundFlow.kind,date:fundFlow.date});
+  if(sector?.status==='ok')ev.push({id:'sector',source:sector.source,kind:sector.kind,date:null});
+  if(index?.status==='ok')ev.push({id:'index',granularity:'realtime',source:index.source,kind:index.kind,date:index.date,at:index.indexes?.[0]?.time?Date.parse(`${index.date}T${index.indexes[0].time}+08:00`):null});
+  if(fundamentals?.status==='ok')ev.push({id:'fundamentals',source:fundamentals.source,kind:fundamentals.kind,date:fundamentals.publishDate});
+  if(technical?.status==='ok')ev.push({id:'technical',source:technical.source,kind:technical.kind,date:technical.date});
+  if(Array.isArray(bars)&&bars.length)ev.push({id:'bars',source:'tencent-daily',kind:'native',date:bars[bars.length-1]?.date});
+  return classifyDataTiers(ev,now,targetDay);
+}
 export async function runCoreChain({
   code,
   market = 'sh',
@@ -521,6 +536,7 @@ export async function runCoreChain({
       dailyBars,
       fundamentals: staleFundamentals,
       technical: staleTechnical,
+      dataTiers: buildDataTiers({raw,book:staleBackup?.book,series,fundFlow:staleFund,sector:staleSector,index:staleIndex,fundamentals:staleFundamentals,technical:staleTechnical,bars},now,raw?.date??targetDay),
       crossCheck: staleCross,
       quote: raw,
       missingInputs,
@@ -682,6 +698,7 @@ export async function runCoreChain({
     dailyBars,
     fundamentals,
     technical,
+    dataTiers: buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,bars},now,targetDay),
     series: series ?? null,
     crossCheck,
     singleSource: !crossCheck.verified,

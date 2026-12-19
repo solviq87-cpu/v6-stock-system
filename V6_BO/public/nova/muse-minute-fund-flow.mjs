@@ -1,0 +1,63 @@
+// 盘中分钟主力资金候选解析器（batch44，隔离未启用）。
+// 东财 push2 fflow kline klt=1 为公开网页接口，授权/额度无官方
+// 承诺，且本环境此前 push2 连接失败；因此只提供纯解析与注入式
+// 取数，默认不接核心链、不进信号。待授权确认+自然交易时段实测
+// 延迟/覆盖后，由主工程决定是否启用。层级 minute，厂商计算
+// （按单大小分档），与新浪 MoneyFlow 日级严格分离。
+import {payloadRejection, simulatedMarker} from './muse-wiring-state.mjs';
+
+const base = (status, code) => ({status, code, kind: 'vendor-calculated',
+  source: 'eastmoney-fflow-minute-candidate', granularity: 'minute',
+  authorized: false, date: null, points: [], latest: null});
+
+export function parseMinuteFundFlow(payload, code, expectedDate) {
+  if (typeof code !== 'string' || !/^\d{6}$/.test(code) ||
+      typeof expectedDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(expectedDate))
+    return base('invalid', code ?? null);
+  const data = payload?.data;
+  if (!data || typeof data !== 'object' || payloadRejection(payload) ||
+      simulatedMarker(payload) || String(data.code ?? '') !== code)
+    return base('invalid', code);
+  const lines = data.klines;
+  if (!Array.isArray(lines) || !lines.length || lines.length > 300)
+    return base(lines?.length ? 'invalid' : 'missing', code);
+  const points = [];
+  let prev = '';
+  for (const line of lines) {
+    if (typeof line !== 'string') return base('invalid', code);
+    const p = line.split(',');
+    if (p.length < 6) return base('invalid', code);
+    const m = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})$/.exec(p[0].trim());
+    const nums = p.slice(1, 6).map(Number);
+    if (!m || m[1] !== expectedDate || p[0] <= prev ||
+        nums.some(v => !Number.isFinite(v) || Math.abs(v) > 1e13))
+      return base('invalid', code);
+    prev = p[0];
+    // 字段序：主力,小单,中单,大单,超大单（元）；五档净额应近似相抵
+    const [main, small, medium, large, xlarge] = nums;
+    points.push({date: m[1], time: m[2],
+      at: Date.parse(`${m[1]}T${m[2]}:00+08:00`),
+      mainNetYuan: main, smallNetYuan: small, mediumNetYuan: medium,
+      largeNetYuan: large, xlargeNetYuan: xlarge,
+      balanceResidualYuan: main + small + medium});
+  }
+  const latest = points[points.length - 1];
+  // 主力应约等于大单+超大单；偏差过大视为字段错位整组 invalid
+  if (Math.abs(latest.mainNetYuan - latest.largeNetYuan - latest.xlargeNetYuan) >
+      Math.max(10000, Math.abs(latest.mainNetYuan) * 0.02))
+    return base('invalid', code);
+  return {...base('ok', code), date: expectedDate, points, latest};
+}
+
+export async function fetchMinuteFundFlowCandidate(key, {fetchImpl, expectedDate} = {}) {
+  const m = /^(sh|sz|bj)(\d{6})$/.exec(String(key ?? ''));
+  if (!m || typeof fetchImpl !== 'function') return base('invalid', m?.[2] ?? null);
+  const secid = `${m[1] === 'sh' ? 1 : 0}.${m[2]}`;
+  const url = 'https://push2.eastmoney.com/api/qt/stock/fflow/kline/get' +
+    `?secid=${secid}&klt=1&fields1=f1,f2,f3,f7&fields2=f51,f52,f53,f54,f55,f56,f57`;
+  try {
+    const res = await fetchImpl(url);
+    const payload = typeof res?.json === 'function' ? await res.json() : res;
+    return parseMinuteFundFlow(payload, m[2], expectedDate);
+  } catch { return base('missing', m[2]); }
+}
