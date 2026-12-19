@@ -389,7 +389,7 @@ export function analyzeView(payload, expect = {}) {
   const bad = !!payloadRejection(payload);
   const envBad = payload != null &&
     (!isObject(payload) || Array.isArray(payload) ||
-     !validateEnvelope(payload, { structuralOnly: true }).ok);
+     !validateEnvelope(payload, { kind: 'analyze', structuralOnly: true }).ok);
   const value = isObject(payload) && !bad && !sim && !envBad ? payload : {};
   const identityBad = !sim && !bad && !envBad && expect.code != null &&
     (value.code == null || String(value.code) !== String(expect.code));

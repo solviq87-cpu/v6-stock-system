@@ -1,0 +1,69 @@
+'use strict';
+const path=require('node:path');
+const {readBoundedJson}=require('./bounded-evidence-json');
+const {dailySecurityIdentity,dailyKlineMetadataValid,dailyProviderRowsValid,
+  dailyKlineResearchEvidenceValid}=require('./kline-source-continuity');
+const {quantHistoryConditions}=require('./quant-history-conditions');
+const {latestQuote}=require('./stock-measurements');
+const {localReviewContext}=require('./local-close-breadth');
+const {isJunkName}=require('../../analysis');
+
+function reviewSecurity(q,k,day,now) {
+  if (!q || !/^\d{6}$/.test(q.code) || typeof q.name!=='string' || q.name.length>64 ||
+      q.tradeDate!==day || q.canTrade!==false || q.canNotify!==false ||
+      q.quoteSource!=='tencent' || q.volumeUnit!=='lots' || q.priceBasis!=='unadjusted' ||
+      q.quoteAt<Date.parse(day+'T15:00:00+08:00') || latestQuote([q],q.code,now)!==q ||
+      isJunkName(q.name) || !Number.isFinite(q.floatCap) || q.floatCap<40e8 ||
+      !Number.isFinite(q.pct) || !Number.isFinite(q.volume) || q.volume<=0) return null;
+  const bars=k?.rows;
+  if (!Array.isArray(bars) || bars.length<21 || bars.length>1000 ||
+      k.src!=='tx'||k.adjust!=='qfq'||k.volumeUnit!=='lots'||
+      dailySecurityIdentity(k,q.code)!=='matched' ||
+      !dailyKlineMetadataValid(k,{expectedBasis:'qfq'}) || !dailyProviderRowsValid(bars,now) ||
+      !dailyKlineResearchEvidenceValid(k,{observedAt:k.receivedAt,now}) ||
+      bars.some(b=>b.turnover!=null&&(!Number.isFinite(b.turnover)||b.turnover<0))) return null;
+  const last=bars.at(-1);
+  if(last.date!==day || last.close!==q.price || last.volume!==q.volume ||
+     last.suspended===true || last.tradable===false) return null;
+  const turnover=Number.isFinite(q.turnover)&&q.turnover>=0?q.turnover:null;
+  const c=quantHistoryConditions(bars,q.pct,turnover);
+  const rule=(id,match,reason)=>({id,state:match==null?'unknown':match?'hit':'miss',reason});
+  const turnoverRule=(id,match,reason)=>c.turnoverRatio==null?
+    rule(id,null,'缺当日或前五日换手率，无法计算换手率倍数'):rule(id,match,reason);
+  return {code:q.code,name:q.name,price:q.price,pct:q.pct,turnover,turnoverRatio:c.turnoverRatio,
+    quoteAt:q.quoteAt,receivedAt:q.receivedAt,historyAt:k.receivedAt,historyThrough:last.date,
+    historySource:'tx',historyBasis:'qfq',barCount:bars.length,
+    ma5:c.ma5,ma10:c.ma10,ma20:c.ma20,high20:c.high20,volume:q.volume,
+    volume5:c.volume5,previousVolume:bars.at(-2).volume,volumeUnit:'lots',
+    rules:[
+      rule(1,null,'缺全市场两日换手前百排名'),
+      rule(2,c.shrink,'涨幅为正、量低于前日、收盘不低于五日均线的99.5%'),
+      turnoverRule(3,c.moderate,'涨幅(3.1%,7%)、换手率倍数[0.7,1.92]、换手(4.5%,10%)'),
+      turnoverRule(4,c.expansion,'换手率倍数>1.4、换手(5%,10%]、涨幅(3%,5%]'),
+      rule(5,null,'缺同日板块热度与同板块涨停数'),
+      rule(6,c.volume5==null?null:c.breakout,'五日、十日、二十日均线多头，收盘达到前二十日最高价，量超过前五日有量均值1.3倍')
+    ]};
+}
+
+// Only a separately labelled close review. No synthetic intraday snapshot,
+// cursor, market-regime score, publication, trading or notification authority.
+function localCloseReview(state,directory,quotes,cache) {
+  const context=localReviewContext(state,directory);
+  if(!context || !Array.isArray(quotes) || quotes.length>20 ||
+      new Set(quotes.map(q=>q?.code)).size!==quotes.length) return null;
+  const {breadth,breadthScore,qualifiedObserved}=context;
+  const rows=[],now=Date.now();
+  for(const q of quotes) {
+    if(!/^\d{6}$/.test(q?.code)||!context.agrees(q))continue;
+    try {
+      const history=readBoundedJson(path.join(cache,q.code+'.json'),
+        {maxBytes:2*1024*1024,localOnly:true,rejectPublic:true});
+      const row=reviewSecurity(q,history,breadth.day,now);
+      if(row)rows.push(row);
+    } catch { /* Unreadable bars cannot certify a zero hit. */ }
+  }
+  return {...breadth,kind:'local-close-review',breadthScore,qualifiedObserved,
+    knownAt:Math.max(breadth.knownAt,...rows.flatMap(r=>[r.historyAt,r.receivedAt])),
+    decisionUsable:false,completeForScope:false,reviewed:rows.length,rows};
+}
+module.exports={localCloseReview,reviewSecurity};

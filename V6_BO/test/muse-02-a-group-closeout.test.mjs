@@ -12,16 +12,20 @@ import { createLiveEntryMount } from '../public/nova/muse-live-entry.mjs';
 const sample = JSON.parse(readFileSync(new URL(
   '../../docs/validation/batch71-line08-sample-20261219.json',
   import.meta.url), 'utf8'));
-const AT = Date.parse('2026-12-18T16:00:00+08:00');
+// 归档实际采集于次日休市期，不能以收盘当天已取得该包作验证。
+const AT = Date.parse(sample.meta.fetchedAt.split(' ')[0]);
 const indices = sample.indices_FD138.map((i) => ({
   key: i.key, code: i.key.slice(2), name: i.name, priceType: 'close',
   price: i.price, open: i.open, high: i.high, low: i.low,
   prevClose: i.prevClose,
   changePct: +(((i.price - i.prevClose) / i.prevClose) * 100).toFixed(4),
   volume: i.sinaVolume_f8_shares ?? i.sinaVolume_f8,
-  volumeUnit: 'shares', amount: i.amountYuan, amountUnit: 'CNY',
-  at: '2026-12-18T15:43:57+08:00', tradeDay: '2026-12-18',
-  date: '2026-12-18', source: 'sina/tencent-free recorded 2026-12-18',
+  // 同批新浪 f8 上证以手计，深证和创业板以股计。沿用原始单位，
+  // 由正式适配器执行归一，不能把上证手数当股数。
+  volumeUnit: i.sinaVolume_f8_shares != null ? 'shares' : 'hands',
+  amount: i.amountYuan, amountUnit: 'CNY',
+  at: Date.parse(i.date + 'T' + i.sinaTime + '+08:00'), receivedAt: AT,
+  tradeDay: i.date, date: i.date, source: 'sina/tencent-free recorded 2026-12-18',
 }));
 const k = sample.kline_600000_FD024_FD025;
 const rows = k.tencentDaily.map((r, ix) => ({
@@ -93,4 +97,27 @@ test('REPORT03 显式自报计数仍按载荷判定，拒绝信封不走本地�
     { manualText: JSON.stringify({ ok: false, error: 'denied' }) });
   assert.notEqual(rejected.countingVerdict, 'partial');
   assert.equal(rejected.ok, false);
+});
+
+import {validateEnvelope} from '../public/nova/muse-wiring-envelope.mjs';
+import {adaptWire08} from '../public/nova/muse-batch72-wire08.mjs';
+
+test('FD138 归档逐行复核新浪原时刻与沪深股数，不接受错日、秒值或倒挂回执', () => {
+  const check = row => validateEnvelope({dashboard:{indices:[row]}});
+  const [sh, sz] = indices;
+  assert.equal(check(sh).ok, true);
+  assert.equal(check(sz).ok, true);
+  assert.equal(sz.at,Date.parse('2026-12-18T15:00:03+08:00'));
+  assert.equal(sh.at,Date.parse('2026-12-18T15:43:57+08:00'));
+  for (const patch of [{at:sh.at/1000}, {date:'2026-12-17'}, {tradeDay:'2026-12-17'},
+      {receivedAt:sh.at-1}, {receivedAt:undefined}, {priceType:'latest'}, {at:'invalid'}]) {
+    assert.equal(check({...sh,...patch}).ok, false,JSON.stringify(patch));
+  }
+  assert.equal(validateEnvelope({at:sh.at}).ok,false);
+  assert.equal(validateEnvelope({items:[sh]}).ok,false);
+  assert.equal(validateEnvelope({indices:[sh]}).ok,false);
+  const result=adaptWire08({indices},{now:AT,tradeDay:sh.date});
+  const fd138=result.find(row=>row.id==='FD138');
+  assert.deepEqual(fd138.evidence.rows.map(row=>row.volume.normalized),
+    [42300935000,52137751434,14750071103]);
 });

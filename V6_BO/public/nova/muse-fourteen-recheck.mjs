@@ -8,8 +8,8 @@
 // 不改策略阈值（op/threshold 仍由主工程回包传入）、不升级裁决。
 // API sol 核对清单：恰好14条无缺号、必填字段类型、op 白名单、
 // val/threshold 有限可比、时区与边界统一。
-import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
-import { fourteenView } from './muse-wiring-batch10.mjs';
+import { payloadRejection, simulatedMarker, nativeFourteenReview } from './muse-wiring-state.mjs';
+import { fourteenView, nativeComparison, lateReviewClock } from './muse-wiring-batch10.mjs';
 
 const OPS = {
   '>=': (a, b) => a >= b, '>': (a, b) => a > b,
@@ -72,6 +72,7 @@ export function recheckFourteen(payload, expect = {}) {
     structural.push('tradeDate-mismatch');
   if (r.status !== 'available') structural.push(`status-${r.status ?? 'missing'}`);
 
+  const native = nativeFourteenReview(r);
   const raw = Array.isArray(r.items) ? r.items : [];
   if (raw.length !== 14) structural.push(`count-${raw.length}-not-14`);
   const seenI = new Set(), seenName = new Set();
@@ -81,7 +82,7 @@ export function recheckFourteen(payload, expect = {}) {
       structural.push(`item-${idx + 1}-not-object`);
       return { i: null, name: null, recomputed: 'unknown', conflict: false, issues: ['not-object'] };
     }
-    if (simulatedMarker(x) || payloadRejection(x)) itemIssues.push('simulated-or-rejected');
+    if (simulatedMarker(x) || (!native && payloadRejection(x))) itemIssues.push('simulated-or-rejected');
     const i = x.i;
     if (!Number.isInteger(i) || i < 1 || i > 14) structural.push(`i-invalid-${String(i)}`);
     else if (seenI.has(i)) structural.push(`i-duplicate-${i}`);
@@ -96,6 +97,11 @@ export function recheckFourteen(payload, expect = {}) {
     // 单项复算：类型不符不强转（字符串数值判 unknown，不猜）
     let recomputed = 'unknown';
     if (x.unknown === true || x.status === 'unknown') itemIssues.push('declared-unknown');
+    else if (native) {
+      const check=nativeComparison(x,r);
+      if (!check) itemIssues.push('invalid-comparisons');
+      else recomputed=check.pass?'hit':'miss';
+    }
     else if (!fin(x.val) || !fin(x.threshold)) itemIssues.push('val-or-threshold-not-finite-number');
     // batch88: op='constructor' 取继承函数判 hit、'__proto__' 直接
     // 抛错;只认自有 op。ok 非布尔('false' 字符串)此前被忽略仍 hit。
@@ -119,7 +125,7 @@ export function recheckFourteen(payload, expect = {}) {
       // 04形态策略: 时点不可解析/无时区与无时点同口径降 unknown,
       // 此前只留痕仍判 hit/miss,未知新旧的证据冒充可判。
       if (!day) { itemIssues.push('at-unparseable-or-no-timezone'); recomputed = 'unknown'; }
-      else if (day > r.tradeDate) { itemIssues.push('at-after-tradeDate-lookahead'); recomputed = 'unknown'; }
+      else if (day > r.tradeDate && !(native && lateReviewClock(x,r))) { itemIssues.push('at-after-tradeDate-lookahead'); recomputed = 'unknown'; }
       else if (day < r.tradeDate) { itemIssues.push('at-before-tradeDate-stale'); recomputed = 'unknown'; }
     }
     if (itemIssues.includes('simulated-or-rejected')) recomputed = 'unknown';

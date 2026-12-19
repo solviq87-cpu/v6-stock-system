@@ -125,18 +125,23 @@ const get = (obj, path) => path.split('.').reduce(
   (o, k) => (o && typeof o === 'object' ? o[k] : undefined), obj);
 
 function typeOk(type, v) {
+  // batch96: 2026-02-30 不存在日、天文未来 timestamp、负计数、
+  // 巨型字符串/数组/对象此前均判 valued。
   if (v === null) return type.includes('null');
   switch (type.replace('|null', '')) {
-    case 'array': return Array.isArray(v);
-    case 'object': return typeof v === 'object' && !Array.isArray(v);
+    case 'array': return Array.isArray(v) && v.length <= 10000;
+    case 'object': return typeof v === 'object' && !Array.isArray(v) &&
+      Object.keys(v).length <= 256;
     case 'boolean': return typeof v === 'boolean';
-    case 'integer': return Number.isSafeInteger(v);
-    case 'number': return Number.isFinite(v);
-    case 'timestamp': return Number.isFinite(v) && v > 0;
-    case 'date': return typeof v === 'string'
-      && /^\d{4}-\d{2}-\d{2}$/.test(v);
+    case 'integer': return Number.isSafeInteger(v) && v >= 0 && v <= 1e9;
+    case 'number': return Number.isFinite(v) && Math.abs(v) <= 1e15;
+    case 'timestamp': return Number.isFinite(v) && v > 0 && v <= 4102444800000;
+    case 'date': return typeof v === 'string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(v) &&
+      new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
     case 'symbol': return typeof v === 'string' && /^\d{6}$/.test(v);
-    default: return typeof v === 'string' && v.length > 0;
+    default: return typeof v === 'string' && v.length > 0 &&
+      v.length <= 512;
   }
 }
 
@@ -191,16 +196,21 @@ export function validateAllCard18(payloadByRoute = {}) {
 // C19 公告 publishedAt/knownAt（巨潮真实公告行，riskLevel 后端
 // 判定不自产）；C26 广度 up/down（真实扫描计数，范围由调用方
 // 标注）。其余字段 backend/explicit-write 不供、不伪造。
-export function supplyCard18Public({ storage = null,
-  announcement = null, breadth = null } = {}) {
+export function supplyCard18Public(input = {}) {
+  // batch96: input=null 解构抛错;公告时点负/天文未来、广度
+  // 天文计数此前照单供数。
+  const { storage = null, announcement = null, breadth = null } =
+    input && typeof input === 'object' ? input : {};
   const out = {};
   let theme = null;
   try { theme = storage?.getItem?.('fayo.muse.theme') ?? null; }
   catch { theme = null; }
   out.local = { theme: theme === 'light' || theme === 'dark'
     ? theme : 'dark', syncClaim: false };
-  if (announcement && Number.isFinite(announcement.publishedAt)
-    && Number.isFinite(announcement.knownAt)
+  const tsOk = v => Number.isFinite(v) && v > 0 &&
+    v <= 4102444800000;
+  if (announcement && tsOk(announcement.publishedAt)
+    && tsOk(announcement.knownAt)
     && announcement.publishedAt <= announcement.knownAt) {
     out['/api/stock-news-risk'] = {
       publishedAt: announcement.publishedAt,
@@ -208,7 +218,8 @@ export function supplyCard18Public({ storage = null,
   }
   if (breadth && Number.isSafeInteger(breadth.upCount)
     && Number.isSafeInteger(breadth.downCount)
-    && breadth.upCount >= 0 && breadth.downCount >= 0) {
+    && breadth.upCount >= 0 && breadth.downCount >= 0 &&
+    breadth.upCount <= 10000 && breadth.downCount <= 10000) {
     out['/api/research/eastmoney-breadth'] = {
       upCount: breadth.upCount, downCount: breadth.downCount };
   }
@@ -217,11 +228,16 @@ export function supplyCard18Public({ storage = null,
 
 // 页面证据一行：契约字段已见/缺失逐项（来源标注），不回显值。
 export function formatCard18Evidence(v) {
-  if (!v || v.status === 'not-in-scope') return '';
-  const parts = [`18卡契约 ${v.cardId} 已见 ${v.valued}/${v.total}`];
-  if (v.missing.length) parts.push(`缺 ${v.missing.join('、')}`);
-  if (v.invalid.length) parts.push(`异常 ${v.invalid.join('、')}`);
-  if (v.undecided.length) parts.push(`未判定 ${v.undecided.join('、')}`);
+  // batch96: 畸形 v 缺数组字段解构抛错崩页面证据行。
+  if (!v || typeof v !== 'object' || v.status === 'not-in-scope' ||
+      !Number.isSafeInteger(v.valued) || !Number.isSafeInteger(v.total))
+    return '';
+  const arr = x => Array.isArray(x)
+    ? x.filter(s => typeof s === 'string').slice(0, 64) : [];
+  const parts = [`18卡契约 ${String(v.cardId).slice(0, 16)} 已见 ${v.valued}/${v.total}`];
+  if (arr(v.missing).length) parts.push(`缺 ${arr(v.missing).join('、')}`);
+  if (arr(v.invalid).length) parts.push(`异常 ${arr(v.invalid).join('、')}`);
+  if (arr(v.undecided).length) parts.push(`未判定 ${arr(v.undecided).join('、')}`);
   parts.push('契约已补、真实回包未验');
   return parts.join('；');
 }
@@ -238,22 +254,28 @@ export function formatCard18Evidence(v) {
 // ③paperHidden：后端配置真值，公开源无，不伪造；登录回包
 //   到达即闭。结论：C06 离线组装差后端1项+历史额外部1项，
 //   quoteAt 契约内闭合；不自报转完整。
-export function closeC06Gaps({ kline = null, analyze = null,
-  sourceQuoteAt = null } = {}) {
-  const rows = Array.isArray(kline?.rows) ? kline.rows : [];
+export function closeC06Gaps(input = {}) {
+  // batch96: input=null 解构抛错;负成交额计 valued、天文未来
+  // sourceQuoteAt 原样呈现。
+  const { kline = null, analyze = null, sourceQuoteAt = null } =
+    input && typeof input === 'object' ? input : {};
+  const rows = Array.isArray(kline?.rows) && kline.rows.length <= 10000
+    ? kline.rows : [];
   const amountValued = rows.filter((r) =>
-    Number.isFinite(r?.amount)).length;
+    Number.isFinite(r?.amount) && r.amount >= 0 && r.amount <= 1e15).length;
   return { cardId: 'C06',
     quoteAt: { state: 'contract-null-satisfied',
       contractType: 'null',
-      sourceQuoteAt: Number.isFinite(sourceQuoteAt)
+      sourceQuoteAt: Number.isFinite(sourceQuoteAt) &&
+        sourceQuoteAt > 0 && sourceQuoteAt <= 4102444800000
         ? sourceQuoteAt : null },
     amount: { state: amountValued ? 'partial-reported'
         : 'undecided',
       valuedRows: amountValued, totalRows: rows.length,
       lastStep: '历史成交额后端/授权源（免费日K无额，不估算冒充）' },
     paperHidden: { state: typeof analyze?.paperHidden === 'string'
-        && analyze.paperHidden ? 'valued' : 'missing-backend',
+        && analyze.paperHidden && analyze.paperHidden.length <= 64
+        ? 'valued' : 'missing-backend',
       lastStep: '登录 /api/analyze 真实回包' },
     trulyComplete: false, responseVerified: false };
 }

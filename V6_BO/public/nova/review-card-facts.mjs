@@ -1,0 +1,119 @@
+import {payloadRejection,simulatedMarker,isStrictDateString} from './muse-wiring-state.mjs';
+
+// Scoped diagnostics never supply a rejected route to the contract checker.
+// Only explicit native fields are shown. Unknown records and secret values
+// are never copied into the UI or exported evidence.
+const count=n=>Number.isSafeInteger(n)&&n>=0;
+function result(raw,path){
+ const payload=raw[path];
+ if(payload?.ok!==true||!payload.result)return null;
+ const {result,...envelope}=payload;
+ return payloadRejection(envelope)||simulatedMarker(envelope)||result.canTrade===true||
+  result.locked||result.error||result.denied||Object.is(result.ok,false)||result.simulated?null:result;
+}
+export function reviewCardFacts(id,table,raw,{code,date}){
+ const facts=[];
+ if(id==='C02'){
+  const b=table['/api/state']?.localCloseBreadth;
+  if(b?.day===date&&b.kind==='local-close-breadth'&&b.canTrade===false&&b.canNotify===false&&
+     [b.adv,b.dec,b.flat,b.observed,b.total].every(count)&&b.observed>0&&b.observed<=b.total&&
+     b.adv+b.dec+b.flat===b.observed)
+   facts.push(date+' 腾讯收盘与新浪名册 · 有量 '+b.observed+'/'+b.total+' · 涨 '+b.adv+' 跌 '+b.dec+' 平 '+b.flat+' · 不作实时信号');
+ }
+ if(id==='C05'){
+  const items=table['/api/search']?.items;
+  const found=Array.isArray(items)?items.filter(r=>r?.code===code):[];
+  if(found.length===1&&Number.isFinite(found[0].price)&&found[0].price>0)
+   facts.push('搜索代码与回包一致 · '+code+' · 报价 '+found[0].price+' 元，请核对原时点');
+ }
+ if(id==='C11'||id==='C39'){
+  const history=table['/api/investment-assistant/history'];
+  if(history?.ok===true&&history.readOnly===true&&history.canTrade===false&&Array.isArray(history.rows)&&count(history.capturedTransitions)){
+   facts.push('已归档状态变化 '+history.capturedTransitions+' 条，本页 '+history.rows.length+' 条。'+
+    (history.wholeHistoryComplete===true?'':'归档起点之前的历史未知。')+'不能据此认定收件。');
+  }
+ }
+ if(id==='C17'){
+  const index=table['/api/reference-indexes'];
+  if(index?.historicalOnly===true&&index.closeDay===date&&index.canTrade===false&&index.canNotify===false){
+   for(const row of Object.values(index.items))
+    facts.push(row.name+' · 收盘 '+row.price+' · 涨跌 '+row.changePct+'% · 原时点 '+
+      new Date(row.quoteAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})+' · 腾讯单源，仅供复盘');
+  }
+ }
+ if(id==='C19'){
+  const news=table['/api/research/news-evidence']?.result;
+  if(news?.readonly===true&&count(news.total)&&Array.isArray(news.rows)&&news.rows.length<=news.total)
+   facts.push('新闻档案 '+news.total+' 条 · 本页 '+news.rows.length+' 条，未检出不代表没有风险。');
+ }
+ if(id==='C03'||id==='C20'){
+  const path=id==='C03'?'/api/v6/matches':'/api/strategy/dashboard';
+  const review=raw[path]?.closeReview;
+  if(review?.kind==='local-close-review'&&review.day===date&&review.canTrade===false&&review.canNotify===false&&
+    review.fullMarketVerified===false&&review.decisionUsable===false&&review.completeForScope===false&&
+    [review.adv,review.dec,review.flat,review.total,review.observed].every(count)&&
+    review.adv+review.dec+review.flat===review.observed&&review.observed>0&&review.observed<=review.total&&
+    Array.isArray(review.rows)&&review.rows.length===review.reviewed&&review.reviewed<=review.observed&&
+    count(review.knownAt)&&review.knownAt<=Date.now()&&!payloadRejection(review)&&!simulatedMarker(review)){
+   facts.push(date+' 收盘样本 '+review.observed+'/'+review.total+' · 已复核日线 '+review.reviewed+
+    ' 只，仅展示历史计算，正式扫描和策略评分仍待核实。');
+   const selected=review.rows.filter(r=>r.code===code);
+   if(selected.length===1){
+    const row=selected[0];
+    if([row.price,row.ma5,row.ma10,row.ma20].every(v=>Number.isFinite(v)&&v>0))
+     facts.push(code+' · 收盘 '+row.price+' 元 · 五日、十日、二十日均线 '+
+       [row.ma5,row.ma10,row.ma20].map(n=>n.toFixed(3)).join(' / '));
+    if(Array.isArray(row.rules)&&row.rules.length===6&&new Set(row.rules.map(r=>r.id)).size===6){
+     const counts=['hit','miss','unknown'].map(state=>row.rules.filter(r=>r.state===state).length);
+     if(counts.reduce((a,b)=>a+b,0)===6)
+      facts.push('六项历史条件 · 符合 '+counts[0]+' 项 · 不符合 '+counts[1]+' 项 · 缺证据 '+counts[2]+' 项');
+    }
+   }
+  }
+ }
+ if(id==='C21'||id==='C32'){
+  const agent=table['/api/research/agent-status']?.agent;
+  if(agent?.researchOnly===true&&agent.status==='unconfigured')facts.push('私有研究服务未配置。');
+  const runtime=result(raw,'/api/research/learning-runtime');
+  if(runtime?.mode==='v6-learning-runtime-preflight'&&runtime.readOnly===true&&runtime.model?.status==='disabled')
+   facts.push('运行检查显示模型已停用，未验证推理。');
+ }
+ if(id==='C22'){
+  const r=table['/api/backtest/result'];
+  if(r?.empty===true&&r.pending===false&&!r.error)facts.push('没有已保存的回测报告，收益和胜率未知。');
+ }
+ if(id==='C23'){
+  const l=table['/api/learn-status'];
+  if(l?.ok===true&&[l.samples,l.hits,l.pending].every(count)&&l.hits<=l.samples)
+   facts.push('样本 '+l.samples+' · 待结算 '+l.pending+' · '+(l.samples?'命中 '+l.hits:'没有可复算的命中率'));
+ }
+ if(id==='C24'||id==='C40'){
+  const t=table['/api/research/evidence-workbench']?.result;
+  if(t?.researchOnly===true&&t.accountMutated===false&&Array.isArray(t.templates))
+   facts.push('可用研究模板 '+t.templates.length+' 个，读取未写入账户。');
+ }
+ if(id==='C26'){
+  const r=result(raw,'/api/research/stock-observations');
+  const bars=r?.stock?.bars;
+  if(r?.status==='captured'&&r.researchOnly===true&&r.canTrade===false&&r.stock?.symbol===code&&
+     r.history?.tradeDate===date&&r.history.archiveReadOnly===true&&r.history.provider==='tencent'&&
+     Array.isArray(bars)&&bars.length&&bars.at(-1).date===date&&!payloadRejection(bars)&&!simulatedMarker(bars)&&
+     bars.every((b,i)=>b.provider==='tencent'&&b.priceBasis==='unadjusted'&&Number.isFinite(b.close)&&b.close>0&&
+       isStrictDateString(b.date)&&(!i||b.date>bars[i-1].date)&&count(b.knownAt)&&b.knownAt<=Date.now()))
+   facts.push('腾讯未复权日线 · '+code+' · '+bars.length+' 根 · '+date+' 收盘 '+bars.at(-1).close+' 元 · 只读归档，不证明形态命中。');
+  const sectors=result(raw,'/api/research/public-sectors');
+  if(sectors?.status==='not-observed'&&sectors.selectionRequired===true)facts.push('未选择板块，无对应观察记录。');
+ }
+ if(id==='C30'&&table['/api/research/adaptive-latest']?.status==='unconfigured')facts.push('自适应实验未配置，无验证结果。');
+ if(id==='C33'){
+  const r=result(raw,'/api/system/readiness'),rows=r?.components;
+  if(r?.readOnly===true&&Array.isArray(rows)&&rows.length&&rows.every(row=>typeof row?.id==='string')&&new Set(rows.map(row=>row.id)).size===rows.length)
+   facts.push('组件 '+rows.length+' 项 · 未核实 '+rows.filter(row=>row.status==='unverified').length+
+    ' 项 · 未配置 '+rows.filter(row=>row.status==='unconfigured').length+' 项，不能推断系统全部就绪。');
+ }
+ if(id==='C35'){
+  const data=table['/api/release/requests'];
+  if(data?.ok===true&&Array.isArray(data.requests)&&data.requests.length===data.count)facts.push('发布收件箱 '+data.count+' 条，未执行发布。');
+ }
+ return facts;
+}

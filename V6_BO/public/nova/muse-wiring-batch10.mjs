@@ -1,7 +1,7 @@
 // 第十批专用读数 + 423条首轮审查整改（C10/C12/C29/EV02/EV03/FD006/UI07）。
 // 纯函数：不发请求、不造数据，缺失如实（null/unknown），unknown 优先于 ok。
 import { safeDisplay, classifyRequestError } from './muse-wiring-batch12.mjs';
-import { payloadRejection, simulatedMarker, rowRejection, hasRevokedRow } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker, rowRejection, hasRevokedRow, nativeFourteenReview } from './muse-wiring-state.mjs';
 import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -141,6 +141,47 @@ export function poolGenericState(p, opts = {}) {
 
 // C06/EV02：fourteenReview 逐项证据（观察值/阈值/单位/时点/来源/原因/失效条件），
 // unknown 优先于 ok；标注收盘复算。缺字段 null 显 —，不猜。
+// Native comparisons are ORs of ANDs. Preserve the unrounded operands in
+// the explanation and project the number of matching branches to the scalar
+// evidence pipeline. A missing alternative is not a confirmed miss.
+const compare14={'>=':(a,b)=>a>=b,'>':(a,b)=>a>b,'<=':(a,b)=>a<=b,'<':(a,b)=>a<b,'==':(a,b)=>a===b};
+const shapes14=[null,['2'],['1'],['322'],['2'],['11'],['4'],['1'],['4'],['3'],['1','2'],['1'],['1'],['2'],['2']];
+export function lateReviewClock(x,r){
+  return r.delayedReceipt===true && Number.isSafeInteger(r.evaluatedAt) &&
+    x.at===r.availableAt && r.availableAt===Math.max(r.receivedAt,r.historyReceivedAt) &&
+    x.at<=r.evaluatedAt && r.evaluatedAt<=Date.now() &&
+    [r.receivedAt,r.historyReceivedAt].every(t=>Number.isSafeInteger(t)&&t<8e15&&t>0&&
+      new Date(t+28800000).toISOString().slice(0,10)>r.tradeDate) &&
+    Number.isSafeInteger(r.quoteAt) && r.quoteAt>0 && r.quoteAt<r.receivedAt &&
+    new Date(r.quoteAt+28800000).toISOString().slice(0,10)===r.tradeDate &&
+    r.quoteAt>=Date.parse(r.tradeDate+'T15:00:00+08:00');
+}
+export function nativeComparison(x,r) {
+  if (x.unknown || typeof x.source!=='string' || !x.source.trim() || !Number.isSafeInteger(x.at) || x.at>r.evaluatedAt ||
+      x.at<1 || x.at>8e15 || !Number.isSafeInteger(r.evaluatedAt) ||
+      (r.delayedReceipt===true?!lateReviewClock(x,r):new Date(x.at+28800000).toISOString().slice(0,10)!==r.tradeDate) ||
+      !Array.isArray(x.branches)||x.branches.length>3||
+      !shapes14[x.i]?.includes(x.branches.map(b=>Array.isArray(b)&&b.length<=4?b.length:'?').join(''))) return null;
+  const results=[], descriptions=[];
+  for (const branch of x.branches) {
+    const values=[], notes=[];
+    for (const c of branch) {
+      if (!c || !Number.isFinite(c.threshold) || typeof c.op!=='string' || !own(compare14,c.op) ||
+          typeof c.field!=='string' || typeof c.unit!=='string' || rowRejection(c)) return null;
+      if (!Number.isFinite(c.val) && c.val!==null) return null;
+      values.push(c.val===null?null:compare14[c.op](c.val,c.threshold));
+      notes.push(c.field+' '+(c.val??'未知')+' '+c.op+' '+c.threshold+' '+c.unit);
+    }
+    results.push(values.includes(false)?false:values.includes(null)?null:true);
+    descriptions.push(notes.join(' 且 '));
+  }
+  if (!results.includes(true) && results.includes(null)) return null;
+  const scalar=x.branches.length===1 && x.branches[0].length===1;
+  const {val,op,threshold,unit}=scalar?x.branches[0][0]:{val:results.filter(Boolean).length,op:'>=',threshold:1,unit:'个满足分支'};
+  return {val,op,threshold,unit,
+    reason:(r.delayedReceipt?'事后取得，仅复盘。':'')+descriptions.join(' 或 '), pass:results.includes(true) };
+}
+
 export function fourteenView(p, expect = {}) {
   // batch23 H5：模拟/吊销十四条件不 ready、清判定项
   if (isObj(p) && simulatedMarker(p))
@@ -157,12 +198,19 @@ export function fourteenView(p, expect = {}) {
   if (!isObj(r)) {
     return { state: 'missing', status: null, items: [], judged: 0, total: 0, note: 'fourteenReview 缺失，如实显示' };
   }
+  const native = nativeFourteenReview(r);
   const items = (Array.isArray(r.items) ? r.items : []).map((x, idx) => {
     if (!isObj(x)) return { i: idx + 1, name: null, val: null, note: null, unknown: true, label: '未判定',
       threshold: null, unit: null, source: null, at: null, reason: '条目格式未知', invalidation: null };
-    const OPS={'>=':(a,b)=>a>=b,'>':(a,b)=>a>b,'<=':(a,b)=>a<=b,'<':(a,b)=>a<b,'==':(a,b)=>a===b};
-    const recomputed=(Number.isFinite(x.val)&&Number.isFinite(x.threshold)&&OPS[x.op])?OPS[x.op](x.val,x.threshold):null;
-    const unknown = x.unknown === true || x.status === 'unknown' || recomputed===null || !!rowRejection(x);
+    const check=native?nativeComparison(x,r):null;
+    const recomputed=native?(check?.pass??null):
+      (Number.isFinite(x.val)&&Number.isFinite(x.threshold)&&own(compare14,x.op))?compare14[x.op](x.val,x.threshold):null;
+    const row=native?{...x}:x;
+    if(native)delete row.ok;
+    const rejected=rowRejection(row);
+    const unknown = x.unknown === true || x.status === 'unknown' || recomputed===null || !!rejected ||
+      (native && x.ok!==recomputed);
+    if(native)x={...x,...check,at:x.at??null};
     const ev = isObj(x.evidence) ? x.evidence : {};
     return {
       i: x.i ?? idx + 1,
@@ -176,7 +224,7 @@ export function fourteenView(p, expect = {}) {
       op: x.op ?? null,
       unit: x.unit ?? ev.unit ?? null,
       source: x.source ?? ev.source ?? null,
-      at: x.at ?? x.observedAt ?? ev.observedAt ?? ev.availableAt ?? r.evaluatedAt ?? null,
+      at: native ? x.at : x.at ?? x.observedAt ?? ev.observedAt ?? ev.availableAt ?? r.evaluatedAt ?? null,
       reason: typeof x.reason === 'string' ? x.reason
         : typeof x.missing === 'string' ? x.missing
         : unknown ? (x.note ?? '证据不足，未判定') : null,
@@ -210,6 +258,17 @@ export function fourteenView(p, expect = {}) {
 
 // C29/EV03：strategy36 目录与逐条判定分列。research_candidate=研究候选（非正式入池），
 // 与 not_matched（未命中）、insufficient_data（证据不足未判定）、disabled（停用）分开计数。
+function compare36(c){
+  if (!c || c.missing || typeof c.op!=='string')return null;
+  const a=c.value,b=c.threshold;
+  if(c.op==='eq'&&typeof a==='boolean'&&typeof b==='boolean')return a===b;
+  if(!Number.isFinite(a))return null;
+  if(c.op==='between')return Array.isArray(b)&&b.length===2&&Number.isFinite(b[0])&&
+    Number.isFinite(b[1])&&b[0]<=b[1]?a>=b[0]&&a<=b[1]:null;
+  const aliases={gte:'>=',gt:'>',lte:'<=',lt:'<',eq:'=='};
+  const op=own(aliases,c.op)?aliases[c.op]:c.op;
+  return Number.isFinite(b)&&own(compare14,op)?compare14[op](a,b):null;
+}
 export function strategy36View(p, expect = {}) {
   if (!isObj(p)) return { state: 'missing', catalog: [], catalogCount: 0, evaluations: [], counts: null, note: '无数据' };
   // batch23 H5：模拟/吊销 36 规则不 ready、清目录与判定
@@ -241,7 +300,7 @@ export function strategy36View(p, expect = {}) {
       field: c?.field ?? null, op: c?.op ?? null, threshold: c?.threshold ?? null,
       unit: c?.unit ?? null, value: c?.value ?? null,
       // 05路:op='constructor'取继承函数假过,只认自有op
-      pass: (()=>{const OPS={'>=':(a,b)=>a>=b,'>':(a,b)=>a>b,'<=':(a,b)=>a<=b,'<':(a,b)=>a<b,'==':(a,b)=>a===b};return (Number.isFinite(c?.value)&&Number.isFinite(c?.threshold)&&Object.hasOwn(OPS,c?.op))?OPS[c.op](c.value,c.threshold):null;})(),
+      pass: compare36(c),
       evidence: c?.evidence ?? null, missing: c?.missing ?? null,
       reason: typeof c?.reason === 'string' ? c.reason
         : typeof c?.missing === 'string' ? c.missing
@@ -348,7 +407,17 @@ function paperSide(acct) {
   };
 }
 export function paperView(paperPayload, ledgerPayload, opts = {}) {
+  // /api/paper enabled controls automatic tracking, not permission to read
+  // the account. Only omit this exact field on a bound original snapshot.
   const paper = isObj(paperPayload) ? paperPayload.paper : null;
+  let checkedPaper = paperPayload;
+  for (const id of ['pool', 'pre']) {
+    const account = paper?.[id];
+    if (account?.enabled !== false || account.accountId !== id ||
+        account.accounting?.cashEvidence?.accountId !== id || !isObj(account.executionPolicy)) continue;
+    const {enabled, ...readable} = account;
+    checkedPaper = {...checkedPaper, paper:{...checkedPaper.paper, [id]:readable}};
+  }
   const ledger = isObj(ledgerPayload) ? ledgerPayload.paper : null;
   return ['pool', 'pre'].map(key => {
     const acct = isObj(paper) ? paper[key] : null;
@@ -366,8 +435,8 @@ export function paperView(paperPayload, ledgerPayload, opts = {}) {
         : '账本缺失，未对账';
       return { ...base, state: 'partial', missing: ['ledger'], note: why + '；金额与持仓不合并展示' };
     }
-    if (payloadRejection(paperPayload) || payloadRejection(ledgerPayload) ||
-        payloadRejection(acct) || payloadRejection(led)) {
+    if (payloadRejection(checkedPaper) || payloadRejection(ledgerPayload) ||
+        payloadRejection(checkedPaper.paper[key]) || payloadRejection(led)) {
       return { ...base, state: 'error', note: '模拟盘回包业务失败，不对账不合并展示' };
     }
     const a = paperSide(acct), b = paperSide(led);

@@ -45,3 +45,38 @@ test('authenticated original history endpoint pages past 100, protects private m
   assert.equal(unavailable.status,503);assert.equal(unavailable.body.code,'ASSISTANT_HISTORY_QUERY_UNAVAILABLE');
   assert.equal(unavailable.body.rows,undefined);assert.equal(fs.readFileSync(govFile,'utf8'),'{}');
 });
+
+test('a new primary persists its first checkpoint before history reads, without fabricating prior deliveries',async t=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'assistant-first-http-'));
+  fs.writeFileSync(path.join(directory,'config.json'),JSON.stringify({pushRole:'primary'}));
+  const app=await createFixture({count:0,privateSettingsDir:directory});
+  t.after(async()=>{await app.close();fs.rmSync(directory,{recursive:true,force:true});});
+  const file=path.join(app.tmp,'pushgov.json'),before=fs.readFileSync(file,'utf8');
+  const history=JSON.parse(before).assistantHistory;
+  assert.equal(history.coverage.priorHistory,'unknown');
+  assert.equal(history.coverage.fromAt,history.coverage.throughAt);
+  const r=await app.request('/api/investment-assistant/history');
+  assert.equal(r.status,200);
+  assert.equal(r.body.ok,true);
+  assert.equal(r.body.wholeHistoryComplete,false);
+  assert.deepEqual(r.body.rows,[]);
+  assert.equal(fs.readFileSync(file,'utf8'),before);
+  fs.unlinkSync(file);
+  const unavailable=await app.request('/api/investment-assistant/history');
+  assert.equal(unavailable.status,503);
+  assert.equal(unavailable.body.rows,undefined);
+  assert.equal(fs.existsSync(file),false);
+});
+
+test('a replica cannot create assistant coverage from a missing primary archive',async t=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'assistant-replica-http-'));
+  fs.writeFileSync(path.join(directory,'config.json'),JSON.stringify({pushRole:'replica'}));
+  const app=await createFixture({count:0,privateSettingsDir:directory});
+  t.after(async()=>{await app.close();fs.rmSync(directory,{recursive:true,force:true});});
+  const file=path.join(app.tmp,'pushgov.json');
+  assert.equal(fs.existsSync(file),false);
+  const r=await app.request('/api/investment-assistant/history');
+  assert.equal(r.status,503);
+  assert.equal(r.body.rows,undefined);
+  assert.equal(fs.existsSync(file),false);
+});

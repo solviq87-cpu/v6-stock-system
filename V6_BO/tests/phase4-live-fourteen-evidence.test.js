@@ -209,7 +209,7 @@ test('fourteen input adapter rejects duplicate, future, reversed, invalid and ex
  assert.equal(gate.usableKline(rows,meta(),date,now),true);
 });
 
-test('post-close analysis binds its exact daily receipt and cannot feed a scan or backdate a later calculation',()=>{
+test('post-close analysis binds its exact daily receipt and cannot feed a scan or backdate a later calculation',async()=>{
  const bars=rows.map(x=>({...x,open:10,high:10,low:10,pct:0,volume:100,turnover:1}));
  bars.at(-1).close=11;bars.at(-1).high=11;
  const receivedAt=at('15:25:00'),quoteAt=at('15:15:00');
@@ -268,6 +268,26 @@ test('post-close analysis binds its exact daily receipt and cannot feed a scan o
   assert.equal(previousInputs(nextQuote,{...board,...patch}).archivedInputs,undefined);
  const boardReview=(changes={},other={})=>review({},{},{rows:[{...board,...changes}],meta,...other});
  const full=boardReview();
+ const {fourteenView}=await import('../public/nova/muse-wiring-batch10.mjs');
+ const {recheckFourteen}=await import('../public/nova/muse-fourteen-recheck.mjs');
+ const {payloadRejection}=await import('../public/nova/muse-wiring-state.mjs');
+ for (const review of [r,full,boardReview({limitUpCount:4,streak:4})]) {
+  const payload=JSON.parse(JSON.stringify({code,fourteenReview:review}));
+  assert.equal(payloadRejection(payload),null);
+  const view=fourteenView(payload,{code}),check=recheckFourteen(payload,{code});
+  assert.equal(view.state,'partial');assert.equal(view.judged,review.known,JSON.stringify(view.items));
+  assert.equal(check.judged,review.known,JSON.stringify(check));
+  assert.equal(check.hit,review.hits);
+  for (const x of review.items)assert.equal(view.items[x.i-1].label,x.unknown?'未判定':x.ok?'满足':'未满足');
+  for(const patch of [{denied:true},{error:'failure'},{revoked:true},{OK:false}]) {
+    const bad=structuredClone(payload);Object.assign(bad.fourteenReview.items[0],patch);
+    assert.ok(payloadRejection(bad));
+  }
+  assert.ok(payloadRejection({...payload,ok:false}));
+  payload.fourteenReview.items[1].branches[0][0].val=100;
+  assert.equal(fourteenView(payload,{code}).items[1].unknown,true);
+  assert.equal(recheckFourteen(payload,{code}).items[1].recomputed,'unknown');
+ }
  assert.equal(full.board.retained,true);assert.equal(full.items[8].ok,false);assert.equal(full.items[8].unknown,undefined);
  assert.equal(full.items[10].ok,true);assert.equal(full.board.breakCount,0);
  for(const [patch,other] of [[{price:12}],[{code:'600001'}],[{sourceTradeDate:'2026-11-25'}],[{mock:true}],
@@ -521,4 +541,32 @@ test('market close blocks wrong clocks, unbound publication, identities, session
   assert.equal(check({},{...history,...h},bar,{},now+86400000*(h.receivedAt===now+86400000)),null);
  for(const changed of [{periodComplete:false},{adjustedPreviousClose:10},{volume:4,volumeShares:400},
   {code:'000586'},{date:'2026-11-25'}])assert.equal(check({},history,{...bar,...changed}),null);
+});
+
+test('later retrieval retains true availability and never certifies the original batch',async()=>{
+ const {bar,history,row}=settledPair(),late=now+86400000;
+ const h={...history,receivedAt:late},q={...row,receivedAt:late-1,canTrade:false,canNotify:false};
+ const read=(change={},data=h)=>gate.delayedCloseMeasures(code,data,bar,[{...q,...change}],late,()=>true);
+ const m=read();
+ assert.equal(m.availableAt,late);assert.equal(m.delayedReceipt,true);
+ assert.equal(m.publishedAt,undefined);assert.equal(m.snapshotVersion,undefined);
+ assert.equal(gate.marketCloseMeasures(code,h,bar,{rows:[q],at:late,snapshotVersion:'a'.repeat(64)},late,()=>true),null);
+ for(const bad of [{price:9.8},{tradeDate:'2026-11-25'},{receivedAt:late+1},{canTrade:true},{canNotify:true},{mock:true},{retracted:true},{volume:500}]){
+  assert.equal(read(bad),null,JSON.stringify(bad));
+ }
+ const {evaluateClose,closeQuery}=require('../src/strategy/research36-close');
+ const {strategy36View}=await import('../public/nova/muse-wiring-batch10.mjs');
+ const query=closeQuery(new URLSearchParams({date,symbol:code}));
+ const focus={focusBar:bar,closeMeasures:m};
+ const result=evaluateClose(query,focus,late);
+ assert.equal(result.evaluations.length,36);assert.equal(result.canTrain,false);
+ const view=strategy36View({ok:true,result},{code,date});
+ assert.equal(view.state,'ready');
+ assert.deepEqual(view.evaluations.find(e=>e.id==='turnover').checks.map(c=>c.pass),[false,true,true]);
+ assert.equal(evaluateClose({...query,basis:'szse-turnover'},focus,late),null);
+ assert.equal(evaluateClose(query,focus,late-1),null);
+ for(const text of ['date=2026-02-30&symbol=600000','symbol=600000','symbol=600000&date=2026-11-26&basis=szse-turnover',
+  'symbol=600000&date=2026-11-26&symbol=600001','symbol=000001&date=2026-11-26&basis=unknown']){
+  assert.equal(closeQuery(new URLSearchParams(text)),null);
+ }
 });

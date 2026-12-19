@@ -1,0 +1,109 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readCardEvidence} from '../public/nova/card-audit.mjs';
+import {projectStateRead} from '../public/nova/market-read-scope.mjs';
+const state=(patch={})=>({sessionRole:'edit',authenticated:true,snapshotSchemaVersion:1,
+ marketClock:{day:'2026-12-20',openDay:false,trading:false},
+ dashboard:{indices:[],mood:{ok:false}},taskState:{stale:true},...patch});
+const options=api=>({api,role:'edit',code:'000001',signal:new AbortController().signal});
+test('clock survives independent feed failures without passing rejected feed values',()=>{
+ const raw=state();
+ const p=projectStateRead(raw);
+ assert.deepEqual(p.state.dashboard.indices,[]);
+ assert.deepEqual(p.excluded.map(x=>x.key),['dashboard.mood','taskState']);
+ assert.equal(p.state.taskState,undefined);
+ assert.equal(raw.taskState.stale,true);
+ assert.equal(projectStateRead(state({dashboard:{ok:false,indices:[1]}})).state.dashboard,undefined);
+});
+test('40 cards share approved GETs and an observed close, no credentials returned',async()=>{
+ const urls=[];
+ const result=await readCardEvidence(options(async(url,opts)=>{
+  assert.equal(opts.method,'GET');
+  urls.push(url);
+  if(url==='/api/state')return state();
+  if(url.startsWith('/api/kline?'))return {code:'000001',asOf:'2026-12-18',rows:[{date:'2026-12-18'}]};
+  if(url==='/api/lock/pending-list')return {ok:true,list:[],recent:[],
+   stats:{allowed:0,pending:0,denied:1,superseded:0}};
+  if(url.startsWith('/api/diag'))throw Object.assign(Error('PRIVATE'),{status:403});
+  return {ok:true,token:'PRIVATE'};
+ }));
+ assert.equal(result.cards.length,40);
+ assert.equal(result.cards.find(c=>c.cardId==='C15').routes.find(r=>r.path==='/api/lock/pending-list').reason,'已读取');
+ assert.equal(result.date,'2026-12-18');
+ const clock=result.cards[0].fields.find(f=>f.field==="marketClock.day");
+ assert.equal(clock.state,"ok");
+ assert.ok(urls.includes('/api/research/strategy36?date=2026-12-18&symbol=000001'));
+ assert.ok(urls.includes('/api/auction-review?code=000001&date=2026-12-18'));
+ assert.equal(urls.length,new Set(urls).size+1);
+ assert.doesNotMatch(JSON.stringify(result),/PRIVATE/);
+ assert.match(JSON.stringify(result),/HTTP 403/);
+});
+test('reject unverified identity, locked state and changed role',async()=>{
+ for(const patch of [{authenticated:false},{locked:true},{sessionRole:'view'}]){
+  await assert.rejects(readCardEvidence(options(async()=>state(patch))));
+ }
+ let n=0;
+ await assert.rejects(readCardEvidence(options(async url=>url==='/api/state'?state(++n===2?{sessionRole:'view'}:{}):{})));
+});
+test('401 cancels siblings and prevents readout',async()=>{
+ const seen=[];
+ await assert.rejects(readCardEvidence(options(async(url,{signal})=>{
+  if(url==='/api/state')return state();
+  if(url.startsWith('/api/kline?'))return {};
+  seen.push(signal);
+  throw Object.assign(Error(),{status:401});
+ })));
+ assert.ok(seen.length>0&&seen.length<=3&&seen.every(signal=>signal.aborted));
+});
+
+import {verifiedCloseRules} from '../public/nova/close-strategy-panel.mjs';
+test('36 rule inspection requires original stock, date, distinct IDs and check sources',()=>{
+ const date='2026-12-18',code='000001';
+ const strategies=Array.from({length:36},(_,n)=>({id:'rule'+n}));
+ const evaluations=strategies.map(({id})=>({id,status:'insufficient_data',checks:[]}));
+ const data={ok:true,catalog:{strategies},result:{code,tradeDate:date,evaluations}};
+ assert.equal(verifiedCloseRules(data,code,date).counts.insufficient,36);
+ assert.equal(verifiedCloseRules(data,'600000',date),null);
+ assert.equal(verifiedCloseRules(data,code,'2026-12-17'),null);
+ const first=evaluations[0];
+ first.id=evaluations[1].id;
+ assert.equal(verifiedCloseRules(data,code,date),null);
+ first.id=strategies[0].id;
+ first.checks.push({value:1,op:'gt',threshold:0,unit:'ratio',evidence:{code}});
+ assert.equal(verifiedCloseRules(data,code,date),null);
+ first.checks[0].evidence={code,source:'test',evidenceId:'1',unit:'ratio',observedAt:100,availableAt:110};
+ assert.equal(verifiedCloseRules(data,code,date),null);
+ first.checks[0].evidence.source="tencent";
+ assert.ok(verifiedCloseRules(data,code,date));
+ first.checks[0].evidence.availableAt=90;
+ assert.equal(verifiedCloseRules(data,code,date),null);
+});
+
+import {reviewCardFacts} from '../public/nova/review-card-facts.mjs';
+test('archive facts keep empty samples distinct from a measured zero',()=>{
+ const ctx={code:'000001',date:'2026-12-18'};
+ const learning={'/api/learn-status':{ok:true,samples:0,hits:0,pending:2}};
+ assert.match(reviewCardFacts('C23',learning,{},ctx)[0],/没有可复算/);
+ learning['/api/learn-status'].hits=1;
+ assert.deepEqual(reviewCardFacts('C23',learning,{},ctx),[]);
+ const history={ok:true,readOnly:true,canTrade:false,capturedTransitions:0,rows:[],wholeHistoryComplete:false};
+ assert.match(reviewCardFacts('C39',{'/api/investment-assistant/history':history},{},ctx)[0],/之前的历史未知/);
+ const market={kind:'local-close-breadth',day:ctx.date,adv:3,dec:1,flat:1,observed:5,total:6,canNotify:false,canTrade:false};
+ const verify=()=>reviewCardFacts('C02',{'/api/state':{localCloseBreadth:market}},{},ctx);
+ assert.match(verify()[0],/5\/6/);
+ market.flat++;
+ assert.deepEqual(verify(),[]);
+});
+test('research diagnostics do not accept wrong stock or denied envelope',()=>{
+ const ctx={code:'000001',date:'2026-12-18'};
+ const response={ok:true,result:{status:'captured',researchOnly:true,canTrade:false,
+  history:{tradeDate:ctx.date,archiveReadOnly:true,provider:'tencent'},
+  stock:{symbol:ctx.code,bars:[{date:ctx.date,provider:'tencent',priceBasis:'unadjusted',knownAt:Date.now(),close:10}]}}};
+ const verify=()=>reviewCardFacts('C26',{}, {'/api/research/stock-observations':response}, ctx);
+ assert.match(verify()[0],/1 根/);
+ response.result.stock.symbol='600000';
+ assert.deepEqual(verify(),[]);
+ response.result.stock.symbol=ctx.code;
+ response.locked=true;
+ assert.deepEqual(verify(),[]);
+});

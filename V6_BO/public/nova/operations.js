@@ -1,3 +1,4 @@
+import {accountReadbackRoute,writeAccount} from './account-write.mjs';
 import {createStateRefreshQueue} from './client.js';
 import {privateChallenge,createLocalRenderQueue} from './ui.js';
 import {accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout,accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel} from './account-readout.mjs';
@@ -88,7 +89,13 @@ function review(ctx,host,title,description,run) {
   const confirm=action('确认执行',async()=>{confirm.disabled=true;cancel.disabled=true;try{const response=await run();if(ctx.signal?.aborted)return;box.remove();ctx.notify(response?.msg||response?.note||'操作已完成',response?.tone||'success');}catch(error){if(ctx.signal?.aborted)return;confirm.disabled=false;cancel.disabled=false;box.append(notice(error.message));}},'danger');
   box.append(el('div',{class:'fy-toolbar'},cancel,confirm));host.prepend(box);box.focus();return box;
 }
-async function mutation(ctx,path,body,reload) { const data=await request(ctx,path,{method:'POST',body}); if(reload&&!ctx.signal?.aborted)await reload(); return data; }
+async function mutation(ctx,path,body,reload) {
+  const data = accountReadbackRoute(path,body?.action)
+    ? await writeAccount(ctx,path,body,request)
+    : await request(ctx,path,{method:'POST',body});
+  if(reload&&!ctx.signal?.aborted)await reload();
+  return data;
+}
 function form(title, description, fields, submitLabel, submit) {
   const node=el('form',{class:'fy-form'},el('h3',{},title),description&&el('p',{class:'fy-muted'},description),el('div',{class:'fy-form-grid'},fields));
   const result=notice('');result.hidden=true;
@@ -1548,7 +1555,7 @@ function overview(ctx) {
 }
 function diagnostics(ctx){
  if(!editor(ctx))return privateView();
- const fields=[['taskState','后台任务'],['staleState','更新时效'],['poolBasis','候选口径'],['needRule','条件门槛'],['empSkip','模型跳过原因'],['ztPreRules','形态规则'],['trendScanProg','扫描进度'],['ztPreBasis','形态来源'],['trendScanBasis','扫描来源'],['steadyUpBasis','稳态来源']];
+ const fields=[['taskState','后台任务'],['staleState','更新时效'],['poolBasis','候选口径'],['needRule','条件门槛'],['empSkip','模型跳过原因'],['skipStat','跳过台账'],['ztPreProg','形态扫描进度'],['ztPreRules','形态规则'],['trendScanProg','扫描进度'],['ztPreBasis','形态来源'],['trendScanBasis','扫描来源'],['steadyUpBasis','稳态来源']];
  function record(value,depth=0,path=null,expanded=new Set()){
   if(value==null)return el('span',{class:'fy-muted'},'尚无记录');
   if(typeof value!=='object')return el('span',{},String(value));
@@ -1620,7 +1627,7 @@ function diagnostics(ctx){
   const opened=new Set([...details.querySelectorAll('details[open][data-readiness-detail]')].map(n=>n.dataset.readinessDetail));
   const readiness=readinessPanel(),transport=transportPanel();
   for(const n of readiness.querySelectorAll('details[data-readiness-detail]'))n.open=opened.has(n.dataset.readinessDetail);
-  const nextNodes=[...[readiness,transport].filter(Boolean),...fields.map(([key,title])=>panel(title,'共享状态中的实际运行记录',record(ctx.state?.[key],0,[key],expanded)))];
+  const nextNodes=[...[readiness,transport].filter(Boolean),...fields.map(([key,title])=>panel(title,key==='empSkip'?'样本存活按实际进档数统计。按规则排除的样本不参与标定，不是数据丢失。':'共享状态中的实际运行记录',record(ctx.state?.[key],0,[key],expanded)))];
   const unchanged=details.childNodes.length===nextNodes.length&&nextNodes.every((node,i)=>details.childNodes[i].isEqualNode?.(node));
   if(!unchanged){
    const nextMapping=readiness.querySelector('[data-readiness-detail="v3-requirements"]');

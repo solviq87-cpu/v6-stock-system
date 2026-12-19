@@ -70,3 +70,47 @@ test('reference index transport failures expose no private URL or provider text'
  assert.equal(r.body.ok,false);assert.doesNotMatch(r.raw,/sensitive-diagnostic-url/);
  assert.equal(r.body.missing.length,4);assert.match(r.headers['cache-control'],/no-store/);
 });
+
+test('closed-session index evidence preserves original timers and rejects partial, conflicting or unsafe observations',async t=>{
+ const {projectReferenceIndexes}=await import('../public/nova/reference-index-read.mjs');
+ const {payloadRejection}=await import('../public/nova/muse-wiring-state.mjs');
+ const anchor='let _quantPicksCache = { ts: 0, data: null, busy: false };';
+ const times=['20261218161427','20261218161406','20261218161421','20261218161409'];
+ const values=[['sh000001','3619.74','3616.04'],['sz399001','10722.55','10813.23'],
+   ['sz399006','2338.39','2366.47'],['sh000688','1343.90','1340.12']];
+ const bytes=values.map(([code,price,previous],i)=>{
+   const fields=Array(40).fill('0');
+   fields[2]=code.slice(2);fields[3]=price;fields[4]=previous;fields[30]=times[i];
+   return 'v_'+code+'="'+fields.join('~')+'";';
+ }).join('');
+ const day='2026-12-18',receivedAt=Date.parse('2026-12-19T11:00:00+08:00');
+ const inject="em.requestQuoteBytes=async(url,opts)=>{if(!opts?.withReceipt)throw Error('receipt-required');return {bytes:Buffer.from("+
+   JSON.stringify(bytes)+"),receivedAt:"+receivedAt+"}};\n";
+ const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'index-receipt-'));
+ const clockFile=path.join(dir,'clock');
+ fs.writeFileSync(clockFile,String(receivedAt+18000));
+ const fixture=await createFixture({count:0,clockFile,serverSource:server.replace(anchor,inject+anchor)});
+ t.after(async()=>{await fixture.close();fs.rmSync(dir,{recursive:true,force:true});});
+ const {body}=await fixture.request('/api/reference-indexes');
+ assert.equal(body.closeDay,day);
+ assert.equal(body.items.sh.receivedAt,receivedAt);
+ assert.equal(payloadRejection(body),'stale');
+ const read=p=>projectReferenceIndexes(p,day,receivedAt+18000);
+ const review=read(body);
+ assert.equal(review.historicalOnly,true);
+ assert.equal(review.canTrade,false);
+ assert.equal(review.canNotify,false);
+ assert.equal(review.verifiedLive,false);
+ assert.equal(review.items.sh.originalTiming.statusAtReceipt,'stale');
+ assert.equal(review.items.sh.quoteAt,Date.parse(day+'T16:14:27+08:00'));
+ assert.equal(body.items.sh.quoteStatus,'stale');
+ assert.ok(!payloadRejection(review),payloadRejection(review));
+ for(const patch of [{missing:['cyb']},{status:'denied'},{mock:true},{closeDay:null},{canTrade:true}]){
+   const raw={...body,...patch};assert.equal(read(raw),raw);
+ }
+ for(const patch of [{code:'sz000001'},{tradeDate:'2026-12-17'},{changePct:0},{price:0},
+    {sourceConflict:true},{canNotify:true},{verifiedLive:true},{quoteAt:receivedAt+1},
+    {quoteAgeMs:5},{retracted:true},{status:'mock'},{freshness:'fresh'}]){
+   const raw=structuredClone(body);Object.assign(raw.items.sh,patch);assert.equal(read(raw),raw);
+ }
+});

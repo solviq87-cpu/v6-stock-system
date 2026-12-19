@@ -220,3 +220,11 @@ const p2bEntry = createP2bServerEntry({
   宿主 id 注册语义、step-up proof 真源（OTP 通道）、真实
   accountResolver 账户核定、持久化 session/step-up/preauth
   store；隔离入口通过不等于生产权限生效/签收。
+
+### #1149 原服务双读
+
+原服务 server.js 直接复用两项裁决器。两条 GET 均要求 Authorization 请求头中的编辑会话，响应不缓存。匿名请求沿用原入口的锁屏响应，观看身份返回 403，证据不足或冲突返回 422。
+
+- `/api/paper/ledger-recon-readback?account=pool` 支持 pool（默认）和 pre，分别将同一个模拟账户的页面快照与原始订单账本作两轮比对。持仓估值缺少当日原始报价证据时金额停显。结果只证明模拟账户内部一致。
+- `/api/research/recon-health-readback?id=STR05` 接受既有 31 个研究编号。服务端环境变量 `V6_RECON_HEALTH_DIR` 指向不公开的绝对目录。每个规范编号对应 `<ID>.json`，内容为 `buildSampleExport(rows,meta,extra).export`，meta 包含 datasetId（规范编号）、source、exportRevision、asOf（毫秒时点）。本入口只复算没有排除行的原始样本集，严禁通过删行制造完整分母。时点不得晚于导出。独立文件 `thresholds.json` 使用 `{configVersion,byId}`，按 `THRESHOLD_REQUIREMENTS` 提供每编号经确认的配置。导出或配置缺失时不回退自报阈值。浏览器不可提交样本、配置或文件路径。
+- 临时账户与合成样本回归命令为 `node --test tests/recon-readback-http.test.js`。测试不代表已取得实际研究全集或通过正式验收。

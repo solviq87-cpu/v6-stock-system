@@ -1,0 +1,190 @@
+import {radarCardCheck} from './radar-card-check.mjs';
+import {h,button} from './ui.js';
+import {registry} from './muse-wiring-registry.mjs';
+import {planCardQuery} from './muse-wiring-cards.mjs';
+import {verifyCardWithTier} from './muse-card-tier-verify.mjs';
+import {payloadRejection,isStrictDateString} from './muse-wiring-state.mjs';
+
+import {preferencesCardCheck} from './preferences-card-check.mjs';
+import {paperCardCheck} from './paper-card-check.mjs';
+import {closeCardCheck} from './close-card-check.mjs';
+import {reviewCardFacts} from './review-card-facts.mjs';
+import {projectReferenceIndexes} from './reference-index-read.mjs';
+import {projectStateRead} from './market-read-scope.mjs';
+
+
+const dated=new Set(['/api/auction-review','/api/signals/evidence','/api/decision-sector-context',
+ '/api/research/strategy36','/api/review-detail','/api/kline-marks','/api/paper/execution-score',
+ '/api/paper/execution-report','/api/close-review-evidence']);
+function routeUrl({path,url},code,date){
+ const query=new URLSearchParams(url.split('?')[1]||'');
+ if(path==='/api/research/evidence-workbench')return path+'?mode=templates';
+ if(date&&['/api/decision-center/pick-review','/api/opportunity-radar/receiver'].includes(path))query.set('day',date);
+ if(dated.has(path)&&date)query.set('date',date);
+ if(['/api/research/strategy36','/api/research/news-evidence'].includes(path))query.set('symbol',code);
+ if(path==='/api/research/stock-observations')query.set('provider','tencent');
+ return path+(query.size?'?'+query:'');
+}
+function validDay(value,limit){
+ return typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&isStrictDateString(value)&&value<=limit?value:null;
+}
+
+// Counts in pending-list describe historical decisions. They never grant
+// access. Preserve envelope and row rejections, including unexpected keys.
+function pendingCounts(data){
+ const {stats,list,recent}=data??{};
+ const keys=['pending','allowed','denied','superseded'];
+ if(data?.ok!==true||!Array.isArray(list)||!Array.isArray(recent)||!stats||
+    Object.keys(stats).length!==keys.length||stats.pending!==list.length||
+    !keys.every(k=>Object.hasOwn(stats,k)&&Number.isSafeInteger(stats[k])&&stats[k]>=0))return data;
+ return {...data,stats:keys.map(key=>({category:key,count:stats[key]}))};
+}
+
+// One authenticated read per URL, no payload cache across runs or durable copies.
+export async function readCardEvidence({api,role,code,signal,progress=()=>{}}){
+ if(!['edit','view'].includes(role)||!/^\d{6}$/.test(code))throw new Error('请登录并输入六位证券代码');
+ const params={code,keyword:code};
+ const plans=registry.cards.map(card=>planCardQuery(card.id,params,role));
+ const pending=new Map(plans.flatMap(plan=>plan.requests.map(r=>[r.url,r])));
+ const results=new Map(),failures=new Map(),diagnostics=new Map();
+ const batch=new AbortController();
+ const active=AbortSignal.any([signal,batch.signal]);
+ const read=url=>api(url,{method:'GET',signal:active,timeoutMs:20000});
+ const snapshot=async()=>{
+  active.throwIfAborted();
+  const state=await read('/api/state');
+  if(state?.sessionRole!==role||state.authenticated!==true||state.snapshotSchemaVersion!==1||!state.marketClock?.day)throw new Error('无法确认身份或市场日期，请刷新后重试');
+  const projected=projectStateRead(state);
+  if(payloadRejection(projected.state))throw new Error('状态证据无效');
+  return projected;
+ };
+ const {state,excluded}=await snapshot(),day=state.marketClock.day;
+ // An empty snapshot date is legal on a fresh instance but proves no observation.
+ if(state.snapshotDay==='')delete state.snapshotDay;
+ let date=validDay(state.snapshotDay,day) || validDay(state.localCloseBreadth?.day,day) || (state.marketClock.openDay===true?day:null);
+ pending.delete('/api/state');
+ results.set('/api/state',state);
+ const total=pending.size;
+ const requests=[...pending.values()];
+ const queue=requests.filter(r=>r.path==='/api/kline');
+ let done=0;
+ async function worker(){
+  while(queue.length){
+   active.throwIfAborted();
+   const request=queue.shift(),{path}=request;
+   if(!date&&dated.has(path)){
+    failures.set(path,'缺少可验证的交易日');
+    progress(++done,total);
+    continue;
+   }
+   const url=routeUrl(request,code,date);
+   try{
+    const raw=await read(url);
+    const value=path==='/api/lock/pending-list'?pendingCounts(raw):
+     path==='/api/reference-indexes'?projectReferenceIndexes(raw,date):raw;
+    if(raw?.ok===true)diagnostics.set(path,raw);
+    active.throwIfAborted();
+    if(path==='/api/kline'&&value?.code!==code){
+     failures.set(path,'证券代码不匹配');
+     progress(++done,total);
+     continue;
+    }
+    const rejection=payloadRejection(value);
+    if(value==null||rejection)failures.set(path,'回包未通过 · '+(rejection||'缺失'));
+    else results.set(path,value);
+   }catch(error){
+    active.throwIfAborted();
+    if(error.status===401||error.name==='AbortError'){batch.abort();throw error;}
+    if(error.status===200&&['/api/strategy/dashboard','/api/v6/matches'].includes(path)&&
+       error.body?.closeReview?.kind==='local-close-review')diagnostics.set(path,error.body);
+    failures.set(path,error.status===200?'业务条件未满足':error.status?'HTTP '+Number(error.status):'请求失败或超时');
+   }
+   active.throwIfAborted();
+   progress(++done,total);
+  }
+ }
+ await worker();
+ const bars=results.get('/api/kline');
+ if(bars?.code===code&&Array.isArray(bars.rows)&&bars.rows.at(-1)?.date===bars.asOf)
+  date??=validDay(bars.asOf,day);
+ // Research routes share a single backend worker. Do not compete for its lock.
+ const shared=r=>/^\/api\/(research\/|investment-assistant|decision-center)/.test(r.path);
+ queue.push(...requests.filter(r=>r.path!=='/api/kline'&&!shared(r)));
+ await Promise.all(Array.from({length:3},worker));
+ queue.push(...requests.filter(shared));
+ await worker();
+ const final=(await snapshot()).state;
+ if(final.marketClock.day!==day||(final.snapshotDay||null)!==(state.snapshotDay||null)||final.localCloseBreadth?.day!==state.localCloseBreadth?.day)throw new Error('市场日期已变更，请重新核验');
+ active.throwIfAborted();
+ const cards=plans.map(({requests,skipped,cardId})=>{
+  const table={},raw={},routes=[...skipped];
+  for(const {path} of requests){
+   const value=results.get(path);
+   if(diagnostics.has(path))raw[path]=diagnostics.get(path);
+   if(value!=null)table[path]=value;
+   const omitted=path==='/api/reference-indexes'&&value?.historicalOnly?' · 原时点收盘参考，不可交易':path==='/api/state'&&excluded.length?' · 未采信 '+excluded.map(x=>x.key+'('+x.reason+')').join('、'):'';
+   routes.push({path,reason:failures.get(path)??(table[path]?'已读取'+omitted:'回包未通过')});
+  }
+  const context={role,...params,tradeDay:date,now:Date.now()};
+  const check=verifyCardWithTier(cardId,table,context);
+  // Compare the China calendar clock with the session day. A Sunday is
+  // never used as the observation date for Friday's retained evidence.
+  if(date!==day&&check.fieldStates?.some(f=>f.route==='/api/state'&&f.field==='marketClock.day')){
+   const clock=verifyCardWithTier(cardId,table,{...context,tradeDay:day});
+   check.fieldStates=check.fieldStates.map(f=>f.route==='/api/state'&&f.field==='marketClock.day'
+    ?clock.fieldStates.find(x=>x.route===f.route&&x.field===f.field)??f:f);
+  }
+  let facts;
+  try{
+   facts=reviewCardFacts(cardId,table,raw,{code,date});
+   if(cardId==='C37'||cardId==='C38')facts.push(...radarCardCheck(cardId,raw,{code,date}));
+   if(cardId==='C06'||cardId==='C29')facts.push(...closeCardCheck(cardId,table,{code,date}));
+   if(cardId==='C36')facts.push(...preferencesCardCheck());
+   if((cardId==='C10'||cardId==='C27')&&role==='edit')facts.push(...paperCardCheck(results));
+  }catch{
+   facts=['本卡证据结构无法核对，未展示结论。'];
+  }
+  return {cardId,name:check.name,routes,facts,fields:check.fieldStates??[],issues:check.issueCount??0,
+   absent:check.noteFieldsAbsent,present:check.noteFieldsPresent};
+ });
+ return {day,date,code,cards};
+}
+
+export function cardAuditPanel(ctx){
+ const input=h('input',{'aria-label':'核验证券代码',inputmode:'numeric',maxlength:6,value:ctx.stock||'',placeholder:'六位证券代码'});
+ const status=h('p',{role:'status'}),list=h('div',{class:'fy-stack'});
+ let run,day=ctx.state?.marketClock?.day;
+ const reset=()=>{run?.abort();run=null;start.disabled=false;list.replaceChildren();status.textContent='';};
+ const start=button('核验 40 张卡片',async()=>{
+  reset();
+  const current=run=new AbortController();
+  start.disabled=true;
+  status.textContent='正在核对服务端身份与市场日期…';
+  try{
+   const report=await readCardEvidence({api:ctx.api,role:ctx.role,code:input.value.trim(),signal:current.signal,
+    progress:(n,total)=>{status.textContent='正在读取 '+n+' / '+total;}});
+   if(run!==current)return;
+   day=report.day;
+   status.textContent=report.code+' · 系统日期 '+day+' · 查询交易日 '+(report.date||'待核')+' · 以下为字段核验结果，数据时点以各卡来源为准。';
+   for(const card of report.cards){
+    const ok=card.fields.filter(f=>f.state==='ok').length;
+    const summary=card.fields.length?'字段符合 '+ok+'/'+card.fields.length:card.cardId==='C36'?'本机偏好':card.facts.length?'查看专项核验':'无逐字段契约';
+    list.append(h('details',{class:'fy-details',dataset:{cardAudit:card.cardId}},
+     h('summary',{},card.cardId+' '+card.name+' · '+summary+(card.issues?' · 问题 '+card.issues:'')),
+     card.facts.map(line=>h('p',{},line)),
+     card.routes.map(r=>h('p',{},r.path+' · '+r.reason)),
+     card.fields.map(f=>h('p',{},f.route+' · '+f.field+' · '+f.state)),
+     card.present?.length?h('p',{},'已见字段 '+card.present.join('、')):null,
+     card.absent?.length?h('p',{},'未见字段 '+card.absent.join('、')):null));
+   }
+  }catch(error){
+   if(run===current)status.textContent=/^\d{6}$/.test(input.value.trim())?'核验中止，请检查会话和市场日期后重试':'请输入六位证券代码';
+  }finally{current.abort();if(run===current)start.disabled=false;}
+ });
+ input.addEventListener('input',reset);
+ ctx.signal.addEventListener('abort',reset,{once:true});
+ ctx.onStockSelection(({code})=>{reset();input.value=code;});
+ ctx.onState(next=>{if(next?.marketClock?.day!==day){reset();day=next?.marketClock?.day;}});
+ return h('section',{class:'fy-panel',style:'overflow-wrap:anywhere'},h('h2',{},'业务卡片数据核验'),
+  h('p',{},'仅读取当前身份可见的数据。写操作与正式验收单独核对。'),input,start,status,list);
+}

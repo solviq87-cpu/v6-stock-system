@@ -28,8 +28,14 @@ const ownLim = (limits, source) =>
   limits && typeof limits === 'object' && Object.hasOwn(limits, source)
     ? limits[source] : null;
 const limOk = lim => lim && typeof lim === 'object' &&
+  // batch96: batchSize/minInterval 天文值、label 非字符串此前
+  // 单分片塞全市场或标注回显对象。
   Number.isSafeInteger(lim.batchSize) && lim.batchSize > 0 &&
-  Number.isFinite(lim.minIntervalMs) && lim.minIntervalMs >= 0;
+  lim.batchSize <= 1000 &&
+  Number.isFinite(lim.minIntervalMs) && lim.minIntervalMs >= 0 &&
+  lim.minIntervalMs <= 60000 &&
+  (lim.label === undefined || (typeof lim.label === 'string' &&
+    lim.label.length <= 64));
 const canonCode = c => {
   const m = typeof c === 'string' ? CODE_RE.exec(c.trim()) : null;
   return m ? m[2] : null;
@@ -37,20 +43,28 @@ const canonCode = c => {
 
 // 代码归一化：去空白、小写市场前缀、去重保序；畸形代码单独收集不静默丢弃。
 export function normalizeCodes(codes) {
+  // batch96: 天文量代码表整表扫描+invalid 巨型字符串回显。
   // batch85:非数组入参(字符串会被逐字拆、数字抛错)一律按无效收集;
   // 裸码与带前缀同股去重(600000 与 sh600000 此前双份入队重复打源)。
   if (!Array.isArray(codes))
-    return { valid: [], invalid: codes == null ? [] : [String(codes)] };
+    return { valid: [], invalid: codes == null ? []
+      : [String(codes).slice(0, 64)] };
   const seen = new Set(), valid = [], invalid = [];
-  for (const raw of codes) {
+  let overflow = 0;
+  for (const raw of codes.slice(0, 20000)) {
     const s = typeof raw === 'string' ? raw.trim()
       : (typeof raw === 'number' && Number.isSafeInteger(raw) ? String(raw) : '');
     const m = CODE_RE.exec(s);
-    if (!m) { if (s) invalid.push(s); else if (raw != null && raw !== '') invalid.push(String(raw)); continue; }
+    if (!m) {
+      if (invalid.length < 1000 && (s || (raw != null && raw !== '')))
+        invalid.push((s || String(raw)).slice(0, 64));
+      continue;
+    }
     const code = (m[1] ? m[1].toLowerCase() : '') + m[2];
     if (!seen.has(m[2])) { seen.add(m[2]); valid.push(code); }
   }
-  return { valid, invalid };
+  overflow = Math.max(0, codes.length - 20000);
+  return { valid, invalid, ...(overflow ? { overflow } : {}) };
 }
 
 // 按源批量上限分片（腾讯/新浪均 200）。未知源抛错，不猜上限。
@@ -68,11 +82,17 @@ export function chunkCodes(codes, source, limits = SOURCE_LIMITS) {
 // 全市场一轮规划：分片在周期内均匀排开（避免集中打源），
 // 若均匀间隔小于该源限频间隔则如实标 feasible=false 并给出所需周期，
 // 不靠超频硬塞进 10 分钟。
-export function planFullMarket(codes, { source = 'tencent', startAt = 0,
-  cycleMs = FULL_MARKET_CYCLE_MS, limits = SOURCE_LIMITS } = {}) {
+export function planFullMarket(codes, opts = {}) {
+  // batch96: opts=null 解构抛错;startAt 负/天文、cycleMs 天文
+  // 产出假计划。
+  const { source = 'tencent', startAt = 0,
+    cycleMs = FULL_MARKET_CYCLE_MS, limits = SOURCE_LIMITS } =
+    opts && typeof opts === 'object' ? opts : {};
   // batch85:startAt/cycleMs 畸形此前产出字符串 scheduledAt 且
   // feasible=true,或 NaN 截止;规划参数域非法直接抛错不产假计划。
-  if (!Number.isFinite(startAt) || !Number.isFinite(cycleMs) || cycleMs <= 0)
+  if (!Number.isFinite(startAt) || startAt < 0 ||
+      startAt > 4102444800000 || !Number.isFinite(cycleMs) ||
+      cycleMs <= 0 || cycleMs > 86400000)
     throw new Error('invalid-plan-params');
   const { shards, invalid, total } = chunkCodes(codes, source, limits);
   const lim = ownLim(limits, source);
@@ -119,17 +139,23 @@ export const isFreshForDecision = (quoteAt, now, maxAgeMs) =>
 
 // 给一条行情结果打来源标注：source/role/label/是否备源/新鲜度，
 // 备源数据明确标 isBackup=true，调用方不得去掉标注冒充主源。
-export function annotateResult(row, { source, role, fetchedAt, now,
-  limits = SOURCE_LIMITS } = {}) {
+export function annotateResult(row, opts = {}) {
+  // batch96: opts=null 解构抛错;source/role 对象、fetchedAt
+  // 天文值原样标注回显。
+  const { source, role, fetchedAt, now, limits = SOURCE_LIMITS } =
+    opts && typeof opts === 'object' ? opts : {};
   const lim = ownLim(limits, source);
   const at = now ?? fetchedAt;
-  const f = freshness(row?.quoteAt ?? row?.at, at);
+  const safeRow = row && typeof row === 'object' && !Array.isArray(row)
+    ? row : {};
+  const f = freshness(safeRow.quoteAt ?? safeRow.at, at);
   return {
-    ...row,
-    source, sourceLabel: lim ? lim.label : String(source ?? 'unknown'),
-    sourceRole: role ?? null,
+    ...safeRow,
+    source: typeof source === 'string' ? source.slice(0, 64) : null,
+    sourceLabel: lim?.label ?? 'unknown',
+    sourceRole: typeof role === 'string' ? role.slice(0, 32) : null,
     isBackup: typeof role === 'string' && role.toLowerCase() === 'backup',
-    fetchedAt: fetchedAt ?? null,
+    fetchedAt: Number.isFinite(fetchedAt) ? fetchedAt : null,
     ageMs: f.ageMs, freshForDecision: f.fresh, freshnessReason: f.reason
   };
 }
@@ -169,11 +195,14 @@ export function mergeQuotes(existing, incoming) {
   if (!Array.isArray(incoming))
     return { merged, accepted, rejectedOld,
       rejectedInvalid: incoming == null ? 0 : 1 };
-  for (const row of incoming) {
+  // batch96: 天文量 incoming 整表合并;天文未来 quoteAt 毒化
+  // 该股永不被新价替换、天文价格照单接受。
+  for (const row of incoming.slice(0, 20000)) {
     const code = canonCode(row?.code);
     const quoteAt = row?.quoteAt ?? row?.at;
-    if (!code || !Number.isFinite(quoteAt) ||
-        !Number.isFinite(row?.price) || row.price <= 0 ||
+    if (!code || !Number.isFinite(quoteAt) || quoteAt < 0 ||
+        quoteAt > 4102444800000 ||
+        !Number.isFinite(row?.price) || row.price <= 0 || row.price > 1e6 ||
         payloadRejection(row) || simulatedMarker(row)) { rejectedInvalid++; continue; }
     const key = keyOf.get(code) ?? row.code.trim();
     if (newerThan(row, merged.get(key))) { merged.set(key, row); keyOf.set(code, key); accepted++; }
@@ -183,11 +212,17 @@ export function mergeQuotes(existing, incoming) {
 }
 
 // 令牌桶限频（纯函数式）：tryAcquire 不修改入参，返回新状态与等待时长。
-export function createRateLimiter({ capacity = 1, refillMs = 1000 } = {}) {
+export function createRateLimiter(opts = {}) {
+  // batch96: opts=null 解构抛错;capacity 天文/refill 近零使
+  // 限频形同虚设。
+  const { capacity = 1, refillMs = 1000 } =
+    opts && typeof opts === 'object' ? opts : {};
   // batch85:capacity/refillMs 畸形此前令牌变 NaN/负数,限频形同虚设
   // 或永久拒绝;归一到安全域并如实保留归一后值。
-  const cap = Number.isFinite(capacity) && capacity > 0 ? capacity : 1;
-  const refill = Number.isFinite(refillMs) && refillMs > 0 ? refillMs : 1000;
+  const cap = Number.isFinite(capacity) && capacity > 0
+    ? Math.min(capacity, 100000) : 1;
+  const refill = Number.isFinite(refillMs) && refillMs > 0
+    ? Math.min(Math.max(refillMs, 1), 3600000) : 1000;
   return { capacity: cap, refillMs: refill, tokens: cap, updatedAt: null };
 }
 export function tryAcquire(limiter, now, cost = 1) {
@@ -196,14 +231,16 @@ export function tryAcquire(limiter, now, cost = 1) {
   const base = limiter && typeof limiter === 'object'
     ? limiter : createRateLimiter();
   const cap = Number.isFinite(base.capacity) && base.capacity > 0
-    ? base.capacity : 1;
+    ? Math.min(base.capacity, 100000) : 1;
   const refill = Number.isFinite(base.refillMs) && base.refillMs > 0
-    ? base.refillMs : 1000;
+    ? Math.min(Math.max(base.refillMs, 1), 3600000) : 1000;
   const clean = { capacity: cap, refillMs: refill,
     tokens: Number.isFinite(base.tokens)
       ? Math.min(cap, Math.max(0, base.tokens)) : cap,
     updatedAt: Number.isFinite(base.updatedAt) ? base.updatedAt : null };
-  if (!Number.isFinite(now) || !Number.isFinite(cost) || cost <= 0)
+  // batch96: cost 超容量永不可满足,retryAfter 此前溢出 Infinity。
+  if (!Number.isFinite(now) || !Number.isFinite(cost) || cost <= 0 ||
+      cost > cap)
     return { allowed: false, retryAfterMs: null, limiter: clean };
   const elapsed = clean.updatedAt == null ? 0
     : Math.max(0, now - clean.updatedAt);
@@ -217,8 +254,11 @@ export function tryAcquire(limiter, now, cost = 1) {
 }
 
 // 指数退避：base * 2^(连续失败-1)，封顶 max；源站给了 Retry-After 则取较大者。
-export function backoffMs(consecutiveFailures, { baseMs = 1000, maxMs = 60000,
-  retryAfterMs = null } = {}) {
+export function backoffMs(consecutiveFailures, opts = {}) {
+  // batch96: opts=null 解构抛错;Retry-After 天文值使退避近乎
+  // 永不到期,钳 1 小时。
+  const { baseMs = 1000, maxMs = 60000, retryAfterMs = null } =
+    opts && typeof opts === 'object' ? opts : {};
   // batch85:失败数/base/max 畸形此前退避为 NaN/负数,熔断退避失效。
   const fails = Number.isFinite(consecutiveFailures)
     ? Math.max(0, Math.floor(consecutiveFailures)) : 0;
@@ -226,7 +266,7 @@ export function backoffMs(consecutiveFailures, { baseMs = 1000, maxMs = 60000,
   const cap = Number.isFinite(maxMs) && maxMs > 0 ? Math.max(maxMs, base) : 60000;
   const exp = Math.min(cap, base * 2 ** Math.max(0, fails - 1));
   return Number.isFinite(retryAfterMs) && retryAfterMs > 0
-    ? Math.max(exp, retryAfterMs) : exp;
+    ? Math.max(exp, Math.min(retryAfterMs, 3600000)) : exp;
 }
 
 const newHealth = () => ({
@@ -238,10 +278,14 @@ const newHealth = () => ({
 
 // 调度器：队列 + 双源健康 + 熔断/退避 + 主备选择。全部时间注入，无副作用外发。
 export class BatchFailoverScheduler {
-  constructor({ primary = 'tencent', backup = 'sina', limits = SOURCE_LIMITS,
-    fullCycleMs = FULL_MARKET_CYCLE_MS, focusIntervalMs = 7000,
-    breakerThreshold = 3, breakerCooldownMs = 30000,
-    backoffBaseMs = 1000, backoffMaxMs = 60000, maxAttempts = 3 } = {}) {
+  constructor(input = {}) {
+    // batch96: input=null 解构抛错;阈值/冷却/重试天文值使熔断
+    // 永不触发或队列无限重试。
+    const { primary = 'tencent', backup = 'sina', limits = SOURCE_LIMITS,
+      fullCycleMs = FULL_MARKET_CYCLE_MS, focusIntervalMs = 7000,
+      breakerThreshold = 3, breakerCooldownMs = 30000,
+      backoffBaseMs = 1000, backoffMaxMs = 60000, maxAttempts = 3 } =
+      input && typeof input === 'object' ? input : {};
     // batch85:原型链源名(__proto__/constructor)此前被当已知源;
     // 阈值/冷却/重试参数畸形此前熔断永不触发或立即半开探活。
     if (!limOk(ownLim(limits, primary)) || !limOk(ownLim(limits, backup)) ||
@@ -252,11 +296,12 @@ export class BatchFailoverScheduler {
     this.primary = primary; this.backup = backup; this.limits = limits;
     this.fullCycleMs = posMs(fullCycleMs, FULL_MARKET_CYCLE_MS);
     this.focus = clampFocusInterval(focusIntervalMs);
-    this.breakerThreshold = posInt(breakerThreshold, 3);
-    this.breakerCooldownMs = posMs(breakerCooldownMs, 30000);
-    this.backoffBaseMs = posMs(backoffBaseMs, 1000);
-    this.backoffMaxMs = Math.max(posMs(backoffMaxMs, 60000), this.backoffBaseMs);
-    this.maxAttempts = posInt(maxAttempts, 3);
+    this.breakerThreshold = Math.min(posInt(breakerThreshold, 3), 100);
+    this.breakerCooldownMs = Math.min(posMs(breakerCooldownMs, 30000), 3600000);
+    this.backoffBaseMs = Math.min(posMs(backoffBaseMs, 1000), 60000);
+    this.backoffMaxMs = Math.min(3600000,
+      Math.max(posMs(backoffMaxMs, 60000), this.backoffBaseMs));
+    this.maxAttempts = Math.min(posInt(maxAttempts, 3), 10);
     this.health = { [primary]: newHealth(), [backup]: newHealth() };
     this.lastDispatchAt = { [primary]: null, [backup]: null };
     this.queue = []; this.dispatched = new Map(); this.deadLetter = [];
@@ -318,9 +363,12 @@ export class BatchFailoverScheduler {
 
   // 入队重点股：立即到期、派发时插队到全市场分片之前；
   // 两次重点派发间隔受 5–10 秒钳制，未到间隔的请求排到 nextFocusAt（限频不丢弃）。
-  enqueueFocus(codes, now, { intervalMs } = {}) {
+  enqueueFocus(codes, now, opts = {}) {
+    // batch96: opts=null 解构抛错;重点股天文量入队撑爆队列。
+    const { intervalMs } = opts && typeof opts === 'object' ? opts : {};
     if (!Number.isFinite(now)) throw new Error('invalid-now');
     const { valid, invalid } = normalizeCodes(codes);
+    if (valid.length > 2000) throw new Error('focus-too-large');
     const focus = intervalMs != null ? clampFocusInterval(intervalMs) : this.focus;
     // batch85:无有效代码的入队此前仍占用重点股限频槽,真重点股被延后。
     if (!valid.length) return { taskIds: [], invalid, scheduledAt: now,
@@ -383,7 +431,11 @@ export class BatchFailoverScheduler {
   // 重入队——退避是源级闸门（该源退避期内 pickSource 自动切备源派发），
   // 不是让任务干等主源；双源都不可用时任务留队，nextTask 报 retryAt。
   // 超限进 deadLetter 如实暴露，不无限重试。
-  reportResult(taskId, { ok, kind = null, retryAfterMs = null } = {}, now) {
+  reportResult(taskId, result = {}, now) {
+    // batch96: result=null 解构抛错;kind 对象原样进健康状态。
+    const { ok, kind: kindIn = null, retryAfterMs = null } =
+      result && typeof result === 'object' ? result : {};
+    const kind = typeof kindIn === 'string' ? kindIn.slice(0, 64) : null;
     const task = this.dispatched.get(taskId);
     if (!task) return { status: 'unknown-task', taskId };
     if (!Number.isFinite(now)) return { status: 'invalid-now', taskId };
@@ -425,7 +477,10 @@ export class BatchFailoverScheduler {
 
   // 全市场本轮覆盖进度：完成分片/总分片、是否超 10 分钟截止仍未齐。
   cycleStatus(now) {
+    // batch96: now=NaN 此前 overdue=false 假正常。
     if (!this.cycle) return { status: 'no-cycle' };
+    if (!Number.isFinite(now)) return { status: 'invalid-now',
+      cycleId: this.cycle.id, complete: false, overdue: null };
     const done = this.cycle.doneShards.size, total = this.cycle.totalShards;
     return { cycleId: this.cycle.id, doneShards: done, totalShards: total,
       coveragePct: total ? Math.round(done / total * 1000) / 10 : 100,

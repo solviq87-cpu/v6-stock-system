@@ -1,0 +1,25 @@
+'use strict';
+
+// The live scan and retrospective view share the same four single-security
+// rules. Neither a source-wide turnover rank nor a sector list can be derived
+// from a security's own daily bars (conditions 1 and 5).
+function quantHistoryConditions(rows, pct, turnover) {
+  const last=rows.at(-1), prev=rows.at(-2);
+  const average=n=>rows.length>=n?rows.slice(-n).reduce((a,r)=>a+r.close,0)/n:null;
+  const ma5=Number.isFinite(last.ma5)&&last.ma5>0?last.ma5:average(5);
+  const ma10=average(10),ma20=average(20);
+  const recent=rows.slice(-6,-1);
+  const rates=recent.filter(r=>r.turnover>0).map(r=>+r.turnover);
+  const turnoverRatio=rates.length&&turnover!=null?
+    +(turnover/(rates.reduce((a,b)=>a+b,0)/rates.length)).toFixed(2):null;
+  const high20=rows.length>=21?Math.max(...rows.slice(-21,-1).map(r=>r.high)):null;
+  const volumes=recent.filter(r=>r.volume>0);
+  const volume5=volumes.length?volumes.reduce((a,r)=>a+r.volume,0)/volumes.length:null;
+  const bull=ma5!=null&&ma10!=null&&ma20!=null&&ma5>ma10&&ma10>ma20;
+  return {ma5,ma10,ma20,high20,volume5,turnoverRatio,
+    shrink:pct>0&&!!prev&&last.volume<prev.volume&&ma5!=null&&last.close>=ma5*0.995,
+    moderate:pct>3.1&&pct<7&&turnoverRatio!=null&&turnoverRatio>=0.7&&turnoverRatio<=1.92&&turnover>4.5&&turnover<10,
+    expansion:turnoverRatio!=null&&turnoverRatio>1.4&&turnover>5&&turnover<=10&&pct>3&&pct<=5,
+    breakout:bull&&high20>0&&last.close>=high20&&volume5>0&&last.volume>volume5*1.3};
+}
+module.exports={quantHistoryConditions};

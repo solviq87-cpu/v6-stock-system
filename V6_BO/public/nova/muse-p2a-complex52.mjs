@@ -23,7 +23,7 @@ import { p2aSpecsForCard, p2aSnapshotIssue, p2aRosterIssue,
 import { payloadRejection, simulatedMarker, observationSimulated } from './muse-wiring-state.mjs';
 import { holdingsView, lockView, devicesView, configView } from './muse-wiring-batch15.mjs';
 import { pushLogView } from './muse-wiring-batch16.mjs';
-import { readP2aField, P2A7_IDS } from './muse-backend-producers.mjs';
+import { readP2aField, P2A7_IDS, P2A7_CONTRACTS } from './muse-backend-producers.mjs';
 
 export const P2A_COMPLEX52_IDS = P2A_REMAINING_COMPLEX_IDS;
 const SPECS = P2A_FDGET158.filter(s => s.complexity === 'complex');
@@ -483,6 +483,8 @@ function objectRow(spec, payload, ctx) {
     FD261: p => p?.investmentAssistant, FD262: p => p?.cfgSet, FD263: p => p?.cfgRange,
     FD017: p => p?.result }[spec.id];
   const v = get(payload);
+  if (P2A7_IDS.includes(spec.id) && v !== undefined)
+    return p2a7Row(spec, payload, ctx, { keys: isObj(v) ? keyNames(v) : [] });
   if (v === undefined) return missing(spec, spec.id === 'FD017'
     ? 'result 仅单条计划通知详情有值，列表回包缺失不冒充回执' : undefined);
   if (v === null) {
@@ -569,7 +571,7 @@ function objectRow(spec, payload, ctx) {
     return checked.length ? consumed(spec, { ...ev, rangeChecked: checked })
       : needsBackend(spec, ev, 'cfgSet/cfgRange 内键与范围形状无样本，待后端真回包');
   }
-  if (P2A7_IDS.includes(spec.id)) return p2a7Row(spec, payload, ctx, ev);
+
   return needsBackend(spec, ev);
 }
 
@@ -599,7 +601,9 @@ function p2a7Row(spec, payload, ctx, ev) {
         + '日期绑定未判定，不 consumed（fail-closed）']);
   const v = r.value || {};
   const safe = { ...ev, contract: 'muse-isolated-v1',
-    countsAsReal: false, dated: r.dated, tradeDay: r.tradeDay,
+    countsAsReal: false, truthStatus: 'isolated-contract-unconfirmed',
+    dated: r.dated === true, tradeDay: r.tradeDay ?? null,
+    missingFields: r.graded?.missingFields ?? [],
     unknownKeys: r.unknownKeys || [] };
   if (spec.id === 'FD004') Object.assign(safe,
     { failures: v.failures ?? null, coolingDown: v.coolingDown ?? null });
@@ -635,8 +639,8 @@ function p2a7Row(spec, payload, ctx, ev) {
         ...(r.unknownKeys?.length
           ? [`含契约外键 ${r.unknownKeys.join(',')}，已忽略并登记`]
           : [])]);
-    case 'ok-null': return row(spec, 'ok-null', safe, [r.note]);
-    case 'needs-backend': return needsBackend(spec, safe, r.note);
+    case 'ok-null': return row(spec, 'ok-null', safe, [r.note, '生产真值待确认']);
+    case 'needs-backend': return needsBackend(spec, safe, '缺少内键依据，待后端真回包样本');
     case 'stale': return staleRow(spec, safe, r.problems);
     case 'undetermined': return undetermined(spec, safe, r.problems);
     case 'missing': return missing(spec, r.note);
@@ -1043,3 +1047,13 @@ export function summarizeComplex52(result) {
     remaining: r.remainingIds, success: false,
     acceptance: 'not-formally-accepted', level: 'partial' };
 }
+
+// Derive the drift register from the same contract used by p2a7Row.
+export const P2A7_INNERKEY_CONFLICTS = Object.freeze(P2A7_IDS.map(id => {
+  const { route, path, fields } = P2A7_CONTRACTS[id];
+  return Object.freeze({ id, route, path,
+    contractKeys: Object.freeze(fields.map(field => field.name)),
+    countsAsReal: false, truthStatus: 'isolated-contract-unconfirmed',
+    conflict: '历史回包的内键与当前字段不同，unknownKeys 不映射到同名指标',
+    disposition: '缺少真实字段依据时整组移 E3，保留原始路径供复核' });
+}));

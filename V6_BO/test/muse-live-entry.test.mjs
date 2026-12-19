@@ -38,7 +38,9 @@ test('唯一真源定版：owner 唯一计数，影子补充不计数不升级',
     { manualText: '{"role":"edit","executed":true}' });
   assert.equal(rt002.owner, 'integrated');
   assert.equal(rt002.dualRunRecommended, false);
-  assert.equal(rt002.supplementary.length, 0);
+  // 326 D 组要求保留影子拒绝证据，仍必须零计数。
+  assert.equal(rt002.supplementary.filter(row => row.counts !== false).length, 0);
+  assert.equal(rt002.supplementary.length, 1);
   assert.equal(rt002.countingVerdict, 'rejected');
   // hub-only 编号不被门禁挡（15.A 归一、别名归一）
   assert.equal(m.dispatchLive('15.A', { manualText: '{}' }).canonicalId,

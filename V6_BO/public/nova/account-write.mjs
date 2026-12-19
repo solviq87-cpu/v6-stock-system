@@ -1,0 +1,163 @@
+import {payloadRejection} from './muse-wiring-state.mjs';
+
+// Check transport and business status separately from the private rows.
+// A locked position and historical trade outcomes are not session flags.
+function rejected(data, toggle = false) {
+  if (!data || typeof data !== 'object') return true;
+  const {items, paper, ...envelope} = data;
+  // The paper toggle receipt reports the new account state. An explicit
+  // false is expected when pausing. matchesPaper verifies both copies.
+  if (toggle && typeof envelope.enabled === 'boolean') delete envelope.enabled;
+  return Boolean(payloadRejection(envelope));
+}
+
+// Native routes accept nested holdings and pool/pre accounts. Check the
+// authoritative GET independently of the mutation receipt and UI refresh.
+const holdings = '/api/holdings';
+const paper = '/api/paper';
+const declared = holdings + '?view=declared';
+const pending = new WeakMap();
+
+function editable(ctx) {
+  if (ctx.signal?.aborted || ctx.role !== 'edit' || ctx.readOnlyPreview) throw Error('编辑会话已失效，请重新核对账户');
+}
+
+function completeBook(data) {
+  if (data?.ok !== true || rejected(data) || data.hidden || data.partial || !Array.isArray(data.items) ||
+      data.summary?.count !== data.items.length ||
+      !data.items.every(row => typeof row?.code === 'string' && /^\d{6}$/.test(row.code))) return false;
+  return new Set(data.items.map(row => row.code)).size === data.items.length;
+}
+
+function matchesDeclaration(body, before, data) {
+  if (!completeBook(data)) return false;
+  const {items, summary, cfg} = data;
+  const {action, code, item, data: patch} = body;
+  const row = items.find(value => value.code === (item?.code ?? code));
+  switch (action) {
+    case 'remove': return !row;
+    case 'removeMany': return body.codes.every(id => !items.some(value => value.code === id));
+    case 'clear': return items.length === 0;
+    case 'capital': return summary.capital === body.capital;
+    case 'cfg': return Object.entries(body.cfg).every(([key, value]) =>
+      key === 'capital' ? summary.capital === value :
+        cfg?.[key] === (['stopPct','reducePct'].includes(key) ? -1 : 1) * Math.abs(value));
+    case 'lock': return row?.locked === true && row.shares === item.shares;
+    case 'mute': return row?.muted === body.muted;
+    case 'setlocked': return row?.locked === body.locked;
+    case 'update':
+    case 'add': {
+      const entry = action === 'add' ? item : patch;
+      const prev = before?.items.find(value => value.code === entry.code);
+      const shares = entry.shares + (prev?.shares ?? 0);
+      const cost = prev ? (prev.cost * prev.shares + entry.cost * entry.shares) / shares : entry.cost;
+      const tags = [...new Set([...(prev?.tags ?? []), ...entry.tags]
+        .map(tag => tag.trim().slice(0, 6)).filter(Boolean))].slice(0, 6);
+      const name = action === 'add' ? entry.name.trim() : entry.name.slice(0, 20);
+      return row?.shares === shares && (!name || name === row.code || row.name === name) && row.cost === Number(cost.toFixed(4)) &&
+        row.locked === (entry.locked || Boolean(prev?.locked)) &&
+        row.muted === (entry.mute || Boolean(prev?.muted)) &&
+        row.note === (entry.note || prev?.note || '').slice(0, 60) &&
+        JSON.stringify(row.tags) === JSON.stringify(tags);
+    }
+    default: return false;
+  }
+}
+
+function matchesPaper(body, receipt, data) {
+  const account = data?.paper?.[body.account];
+  if (data?.ok !== true || rejected(data) || data.hidden || data.partial || !account || data.paper.hidden) return false;
+  if (body.action === 'toggle') return typeof body.expectedEnabled === 'boolean' &&
+    receipt.enabled === !body.expectedEnabled && account.enabled === receipt.enabled;
+  if (body.action !== 'reset' && account.initial !== body.amount) return false;
+  if (body.action === 'setInitialKeep') return true;
+  return Number.isFinite(account.initial) && account.cash === account.initial &&
+    account.realized === 0 && Array.isArray(account.positions) && !account.positions.length &&
+    account.tradesTotal === 0 && Array.isArray(account.trades) && !account.trades.length;
+}
+
+export function accountReadbackRoute(path, action) {
+  if (path === holdings && ['add','update','mute','setlocked','lock','remove','removeMany',
+    'clear','capital','cfg'].includes(action)) return declared;
+  if (path === paper && ['toggle','setInitial','setInitialKeep','reset'].includes(action)) return paper;
+  return null;
+}
+
+export async function writeAccount(ctx, path, input, request) {
+  editable(ctx);
+  const body = structuredClone(input);
+  const readPath = accountReadbackRoute(path, body.action);
+  if (!readPath || (path === paper && !['pool','pre'].includes(body.account))) throw Error('不支持此账户操作');
+  const owner = ctx.signal || ctx;
+  const busy = pending.get(owner) || new Set();
+  if (busy.has(path)) throw Error('正在核对账户变更，请勿重复操作');
+  pending.set(owner, busy);
+  busy.add(path);
+  try {
+    // Existing holdings accumulate at a weighted cost, not a replacement.
+    const before = body.action === 'add' ? await request(ctx, readPath) : null;
+    if (body.action === 'add' && !completeBook(before)) throw Error('无法核对原持仓，未提交加仓');
+    editable(ctx);
+    let receipt;
+    try {
+      receipt = await ctx.api(path, {method:'POST', body, signal:ctx.signal});
+    } catch (error) {
+      if ((error?.body && rejected(error.body)) || [401,403].includes(error?.status)) throw error;
+      throw Error('提交结果未知，请重新读取账户核对，勿重复提交');
+    }
+    editable(ctx);
+    if (receipt && rejected(receipt, path === paper && body.action === 'toggle')) throw Error(receipt.error || receipt.message || '账户变更未完成');
+    if (receipt?.ok !== true) throw Error('变更回执缺失，请重新读取账户核对，勿重复提交');
+    let data;
+    try { data = await request(ctx, readPath); }
+    catch { throw Error('已收到变更回执，但回读失败，请重新读取账户核对，勿重复提交'); }
+    editable(ctx);
+    if (!(path === holdings ? matchesDeclaration(body, before, data) : matchesPaper(body, receipt, data)))
+      throw Error('账户回读与提交不符，请重新读取账户核对，勿重复提交');
+    return {...receipt, msg:(receipt.msg || '账户已更新') + '，已回读核对'};
+  } finally {
+    busy.delete(path);
+  }
+}
+
+const watch = '/api/fast-stock-moves/watch';
+
+function matchesWatch(data, body) {
+  if (data?.ok !== true || data.partial || data.hidden || !Array.isArray(data.items) ||
+      !Number.isSafeInteger(data.limit) || data.limit < data.items.length || data.limit <= 0 ||
+      !data.items.every(row => /^\d{6}$/.test(row?.code) && typeof row.code === 'string') ||
+      new Set(data.items.map(row => row.code)).size !== data.items.length) return false;
+  const row = data.items.find(stock => stock.code === body.code);
+  if (!body.enabled) return !row;
+  if (!row) return false;
+  if (body.condition === undefined) return true;
+  if (body.condition === null) return row.condition == null;
+  return ['price','direction','approachDistance','expiresAt'].every(key =>
+    row.condition?.[key] === body.condition[key]);
+}
+
+// Both the stock detail and the radar edit the same watch list.
+export async function writeWatch(ctx, input, signal = ctx.signal) {
+  const body = structuredClone(input);
+  const check = () => {
+    editable(ctx);
+    if (signal?.aborted) throw Error('已切换股票，请重新核对自选监控');
+  };
+  check();
+  const owner = ctx.signal || ctx;
+  const busy = pending.get(owner) || new Set();
+  if (busy.has(watch)) throw Error('正在核对自选监控，请勿重复操作');
+  pending.set(owner, busy);
+  busy.add(watch);
+  try {
+    const receipt = await ctx.api(watch, {method:'POST', body, signal});
+    check();
+    if (!matchesWatch(receipt, body)) throw Error(receipt?.error || '自选变更回执不符，请刷新核对');
+    const data = await ctx.api(watch, {method:'GET', signal});
+    check();
+    if (!matchesWatch(data, body)) throw Error('自选回读与提交不符，请刷新核对');
+    return data;
+  } finally {
+    busy.delete(watch);
+  }
+}

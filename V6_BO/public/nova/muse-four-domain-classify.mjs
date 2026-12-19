@@ -1,3 +1,4 @@
+import {payloadRejection} from './muse-wiring-state.mjs';
 // 四域分类门（22池/十四条件/六形态/36规则，2026-12-19）。
 // 背景（最新代码核对，batch81 后）：
 // - 22池 poolBoard（muse-wiring-shell）逐池状态已分 ready/empty/
@@ -194,7 +195,12 @@ function classifyRules36(v) {
 }
 
 export function classifyFourDomains(input = {}) {
-  const src = isObj(input) ? input : {};
+  // Domain states describe independent results. A rejected wrapper,
+  // however, must never count its nested results as complete.
+  const {poolBoard,fourteenRecheck,patterns6,patterns6Evidence,strategy36View,...envelope} =
+    isObj(input) ? input : {};
+  const rejected = payloadRejection(envelope);
+  const src = rejected ? {} : {poolBoard,fourteenRecheck,patterns6,patterns6Evidence,strategy36View};
   const domains = [
     classifyPools(src.poolBoard),
     classifyFourteen(src.fourteenRecheck),
@@ -202,7 +208,7 @@ export function classifyFourDomains(input = {}) {
     classifyRules36(src.strategy36View),
   ];
   const completeCount = domains.filter(d => d.status === 'complete').length;
-  const status = completeCount === 4 ? 'complete'
+  const status = rejected ? 'blocked' : completeCount === 4 ? 'complete'
     : domains.every(d => d.status === 'missing') ? 'missing'
     : domains.some(d => d.status === 'blocked') && completeCount === 0 &&
         domains.every(d => d.status === 'blocked' || d.status === 'missing') ? 'blocked'

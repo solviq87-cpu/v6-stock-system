@@ -29,8 +29,10 @@ test('入口传参：verify/evidence/cardGap 未知角色 unknown 且带 now/tra
   assert.doesNotMatch(liveHtml,
     /(verifyCardWithTier|evidenceDisplay|cardGapCentral|evidenceBoard)\([^;]*sessionRole \?\? 'view'/);
   // 09 二级目录改动未被本批覆盖：清单与三处消费仍在位。
-  assert.match(liveHtml, /const SECONDARY_DIRS = \[/);
-  assert.ok((liveHtml.match(/SECONDARY_DIRS/g) || []).length >= 4);
+  assert.match(liveHtml, /mountCenterShell\(/);
+  const shell = readFileSync(new URL("../public/nova/muse-center-shell.mjs", import.meta.url), "utf8");
+  assert.match(shell, /const SECONDARY_DIRS\s*=\s*\[/);
+  assert.ok((shell.match(/SECONDARY_DIRS/g) || []).length >= 4);
 });
 
 test('行为：unknown skipped 不少报，串日字段带 tradeDay 判 stale', () => {

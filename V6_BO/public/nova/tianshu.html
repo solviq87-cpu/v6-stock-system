@@ -2202,7 +2202,7 @@ window.TIANSHU_CLUES = [
         if (json && (json.locked === true || json.needPassword === true))
           return envelope(null, "error", { code: "LOCKED",
             message: what + " 已锁定：需先解锁，锁定状态不作成功渲染" }, json.sourceAt);
-        if (json && json.ok === false && !allowOkFalse)
+        if (json && Object.hasOwn(json,"ok") && json.ok !== true && !allowOkFalse)
           return envelope(json, "error", { code: json.code ||
               (json.hidden===true||json.readOnly===true?"READ_ONLY":"REJECTED"),
             message: json.error || json.message || (what + " 被后端拒绝，未渲染") },
@@ -2238,7 +2238,7 @@ window.TIANSHU_CLUES = [
         if (json.locked === true || json.needPassword === true)
           return envelope(json, "error", { code: "LOCKED",
             message: what + " 已锁定：需先解锁，未保存" });
-        if (json.ok === false)
+        if (json.ok !== true || json.hidden === true || json.status === "error" || json.success === false)
           return envelope(json, "error", { code: json.code || "REJECTED",
             message: json.error || (what + " 被后端拒绝"), purpose: json.purpose || null });
         return envelope(json, "ok");
@@ -3275,9 +3275,16 @@ window.TIANSHU_CLUES = [
             detects.push({name:name,obj:obj||"",result:result||"unk",
               why:why||"后端未提供详情",act:act||"查看诊断详情"});
           }
+          function checkStatus(x){
+            if(!x || typeof x!=="object")return "unk";
+            if((Object.hasOwn(x,"ok") && x.ok!==true) || x.healthy===false ||
+               ["blocked","bad","error","failed"].includes(x.status))return "bad";
+            if(x.status==="warn" || x.degraded===true)return "warn";
+            return x.ok===true || x.healthy===true || ["ready","ok"].includes(x.status) ? "ok" : "unk";
+          }
           arr(d.checks||d.items).forEach(function(x){
             add(x.name||x.id||"检测项",x.obj||x.scope,
-              x.ok===true?"ok":x.ok===false?"bad":(x.status==="warn"?"warn":"unk"),
+              checkStatus(x),
               x.why||x.note||x.error,x.act);
           });
           if(!detects.length){
@@ -3287,9 +3294,7 @@ window.TIANSHU_CLUES = [
             sections.forEach(function(s){
               var v=d[s[0]];
               if(v==null)return;
-              var bad=v&&(v.ok===false||v.healthy===false||v.status==="bad"||v.status==="error");
-              var warn=v&&(v.status==="warn"||v.degraded===true);
-              add(s[1],"/api/diag · "+s[0],bad?"bad":warn?"warn":"ok",
+              add(s[1],"/api/diag · "+s[0],checkStatus(v),
                 summarizeRaw(v,4).map(function(x){return x[0]+"="+x[1]}).join("；"));
             });
           }
@@ -3297,13 +3302,12 @@ window.TIANSHU_CLUES = [
             var res=ready.result||ready;
             arr(res.checks||res.items||res.gates).forEach(function(x){
               add(x.name||x.id||"就绪检查","/api/system/readiness",
-                x.ok===true||x.status==="ready"||x.status==="ok"?"ok":
-                x.ok===false||x.status==="blocked"?"bad":"warn",
+                checkStatus(x),
                 x.why||x.note||x.reason||x.status);
             });
             if(!arr(res.checks||res.items||res.gates).length)
               add("系统就绪与版本","/api/system/readiness",
-                res.ready===true||res.ok===true?"ok":res.ready===false?"warn":"unk",
+                checkStatus(res)==="bad"?"bad":res.ready===false?"warn":res.ready===true?"ok":checkStatus(res),
                 summarizeRaw(res,5).map(function(x){return x[0]+"="+x[1]}).join("；"));
           }
           if(r[2].status!=="error")add("研究能力","/api/research/capabilities","ok",
@@ -3312,7 +3316,7 @@ window.TIANSHU_CLUES = [
             summarizeRaw(r[3].data,4).map(function(x){return x[0]+"="+x[1]}).join("；"));
           if(r[4].status!=="error")add("学习运行时","/api/research/learning-runtime","ok",
             summarizeRaw(r[4].data,4).map(function(x){return x[0]+"="+x[1]}).join("；"));
-          if(!detects.length)add("系统自检","/api/diag",d.ok===false?"bad":"unk",
+          if(!detects.length)add("系统自检","/api/diag",checkStatus(d)==="bad"?"bad":"unk",
             "诊断接口已连通但无可展开检测项，不冒充通过");
           return envelope({detects:detects,raw:d,readiness:ready,
             partialErrors:r.filter(function(e){return e.status==="error"})
@@ -3600,7 +3604,7 @@ window.TIANSHU_CLUES = [
       },
       phone: function(){
         if (CFG.mode === "live") return liveGet(CFG.endpoints.lockPhone,"auth.phone()",function(d){
-          if(!d||d.ok===false)return null;
+          if(!d||typeof d.bound!=="boolean")return null;
           return { bound:!!d.bound, masked:d.masked||null };
         });
         return mockEnv({ bound:true, masked:"138****0000（演示）" });

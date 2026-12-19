@@ -1,0 +1,124 @@
+import {payloadRejection,simulatedMarker,isStrictDateString} from './muse-wiring-state.mjs';
+import {frozenReviewCounts,firstReviewWindowState} from './daily-pick-review.mjs';
+
+const paths={C37:'/api/decision-center/pick-review',C38:'/api/opportunity-radar/receiver'};
+const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&isStrictDateString(x);
+const symbol=x=>typeof x==='string'&&/^\d{6}$/.test(x);
+const hash=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
+const stamp=x=>Number.isSafeInteger(x)&&x>0&&x<=Date.now();
+const chinaDay=x=>new Date(x+28800000).toISOString().slice(0,10);
+const record=x=>x!=null&&typeof x==='object'&&!Array.isArray(x);
+const rejected=x=>payloadRejection(x)||simulatedMarker(x);
+
+// Other independent reports may contain a locked account, an incomplete
+// study or a failed scan. They are never used as evidence for these two
+// checks. Keep unknown envelope flags and reject them centrally.
+const annexes={
+ C37:['rows','counts','producerReview','accountReview','reviewHistory','strategyEvaluation',
+  'reviewReadWindow','producerStrategyEvaluation','caseIndex','controlCaseProjection',
+  'diagnosticsHistory','hypothesisDrafts','caseFeatureEvidence','strategyDegradationEvidence',
+  'fourTypeSampleStudy','recentStrategyCaseEvidence','frozenSignalResearch',
+  'fourTypeHypothesisFormation','multiHorizonClassification','researchNextActions','diagnostics'],
+ C38:['items','receiver','system','scanProgress','scanReceipt','categories','statusEvidenceMissing']
+};
+function header(id,result){
+ const copy={...result};
+ for(const key of annexes[id])delete copy[key];
+ // These status values have route-specific meanings, checked below.
+ delete copy.status;
+ return copy;
+}
+
+function receiver(data,code){
+ const r=data.receiver,p=r?.preferences;
+ if(data.schemaVersion!==1||data.scope!=='original-journal-observed-candidates'||data.canTrade!==false||
+    !['observed','valid-empty','not-yet-observed','data-unavailable','scanning','partial'].includes(data.status)||
+    !record(r)||r.status!=='available'||rejected(r)||!Number.isSafeInteger(r.revision)||r.revision<0||
+    !record(p)||![1,2,3].includes(p.minimumPriority)||
+    !['popup','sound','desktop'].every(key=>typeof p[key]==='boolean')||
+    !Array.isArray(r.focus)||r.focus.length>100||!r.focus.every(symbol)||new Set(r.focus).size!==r.focus.length)
+  return ['雷达接收设置缺失或版本、提醒阈值、关注范围无法核对。'];
+ const lines=['接收设置版本 '+r.revision+'，最低提醒优先级 '+p.minimumPriority+'，关注 '+r.focus.length+' 只。'];
+ if(symbol(code))lines.push(r.focus.includes(code)?'当前证券在关注范围内。':'当前证券未列入关注范围。');
+ if(data.status!=='observed'&&data.status!=='valid-empty'){
+  lines.push('雷达扫描尚无完整观察证据，不能据此判断市场零命中。');
+  return lines;
+ }
+ const rows=data.items;
+ if(!Array.isArray(rows)||data.total!==rows.length||(data.status==='observed')!==(rows.length>0)||
+    !rows.length||!rows.every(x=>record(x)&&symbol(x.code)&&typeof x.unread==='boolean'&&
+      x.focused===r.focus.includes(x.code)&&!rejected(x))||
+    new Set(rows.map(x=>x.code)).size!==rows.length||
+    rows.filter(x=>x.unread).length!==data.system?.unreadCount)
+  lines.push('未读数量缺少逐条核对依据，暂不展示。');
+ else lines.push('当前雷达记录 '+rows.length+' 条，其中未读 '+data.system.unreadCount+' 条。');
+ return lines;
+}
+
+const horizons=[1,3,5,10,20];
+function observed(row,w,asOf){
+ const o=w.ohlc;
+ return day(w.target)&&w.target>chinaDay(row.at)&&record(o)&&
+  [o.open,o.high,o.low,o.close].every(x=>Number.isFinite(x)&&x>0)&&
+  o.high>=Math.max(o.open,o.close)&&o.low<=Math.min(o.open,o.close)&&
+  row.priceBasis==='unadjusted'&&w.source===row.source&&stamp(w.receivedAt)&&w.receivedAt<=asOf&&
+  w.receivedAt>=Date.parse(w.target+'T15:10:00+08:00')&&hash(w.archiveHash)&&hash(w.observationHash)&&
+  !rejected(w)&&Number.isFinite(w.changePct)&&Math.abs(w.changePct-(o.close/row.price-1)*100)<=1e-8;
+}
+function review(data,code){
+ const invalid=['冻结名单与逐股身份、价格、回验窗口或汇总数量不一致，暂不采信。'];
+ if(!Array.isArray(data.rows))return invalid;
+ if(data.status==='no-freeze'){
+  if(data.rows.length||data.counts!==null||data.freezeCount||data.lastFreezeHash)return invalid;
+  return [data.day+' 未留存决策中心冻结名单，入选数量和后续表现未知。'];
+ }
+ if(!Number.isSafeInteger(data.freezeCount)||data.freezeCount<1||!hash(data.lastFreezeHash)||
+    data.fullSessionCertified!==false||!record(data.counts)||rejected(data.counts))return invalid;
+ const counts=frozenReviewCounts(data);
+ if(!counts)return invalid;
+ const seen=new Set(),picked=new Set();
+ const totals={observed:0,unknown:0,pending:0,up:0,down:0,flat:0};
+ for(const row of data.rows){
+  if(!record(row)||!symbol(row.code)||!hash(row.freezeHash)||!stamp(row.at)||
+    chinaDay(row.at)!==data.day||row.at>data.asOf||
+    !['selected','blocked','near','contrast'].includes(row.role)||
+    seen.has(row.role+row.code)||!Array.isArray(row.windows)||row.windows.length!==horizons.length||
+    !horizons.every((n,i)=>row.windows[i]?.days===n))return invalid;
+  seen.add(row.role+row.code);
+  if(row.role!=='selected')continue;
+  if(!Number.isFinite(row.price)||row.price<=0||typeof row.source!=='string'||!row.source.trim()||
+    !stamp(row.quoteAt)||!stamp(row.receivedAt)||row.receivedAt<row.quoteAt||row.receivedAt>row.at||
+    row.at-row.quoteAt>15000||!hash(row.decisionId)||simulatedMarker(row))return invalid;
+  picked.add(row.code);
+  const state=firstReviewWindowState(row),first=row.windows[0];
+  if(state==='observed'){
+   if(!observed(row,first,data.asOf))return invalid;
+   totals[first.changePct>0?'up':first.changePct<0?'down':'flat']++;
+  }
+  if(state==='pending'&&(!day(first.target)||first.target<=data.day||
+    Date.parse(first.target+'T15:10:00+08:00')<=data.asOf))return invalid;
+  totals[state]++;
+ }
+ if(picked.size!==data.counts.selected||Object.keys(totals).some(k=>totals[k]!==counts[k]))return invalid;
+ if(counts.selected===null)return ['当日扫描覆盖不全，冻结名单的入选总数未知。'];
+ const lines=[data.day+' 原冻结入选 '+counts.selected+' 只，下一交易日已回验 '+counts.observed+
+  ' 只，待收盘 '+counts.pending+' 只，未知 '+counts.unknown+' 只。'];
+ if(counts.observed)lines.push('相对冻结参考价上涨 '+counts.up+' 只，下跌 '+counts.down+' 只，持平 '+counts.flat+' 只。');
+ if(symbol(code))lines.push(picked.has(code)?'当前证券在原冻结入选名单内。':'当前证券不在原冻结入选名单内。');
+ return lines;
+}
+
+export function radarCardCheck(cardId,table,{code,date}={}){
+ if(!Object.hasOwn(paths,cardId))return [];
+ const label=cardId==='C37'?'选股复盘':'雷达接收';
+ const fail=[label+'回包缺失、被拒绝或证据不足，暂无法核对。'];
+ try{
+  const response=table?.[paths[cardId]];
+  if(!record(response)||response.ok!==true)return fail;
+  const {result,...envelope}=response;
+  if(rejected(envelope)||!record(result)||rejected(header(cardId,result)))return fail;
+  if(!day(date)||result.day!==date||!stamp(result.asOf)||chinaDay(result.asOf)<date)
+   return [label+'日期或查询时点与当前核验范围不一致，未采信。'];
+  return cardId==='C37'?review(result,code):receiver(result,code);
+ }catch{return fail;}
+}

@@ -341,19 +341,57 @@ async function toggleFavorite(){
   if(!signal.aborted){notify(error.message,'error');favoritesRevision=null;}
  }finally{control.disabled=false;}
 }
+// #1146 frozen navigation. Resolve destinations from the authenticated app,
+// never from the prototype's sample account or simulated data.
+const CENTERS=[
+ ['市场分析',[['market','◈','市场分析中心']]],
+ ['智能选股',[['picks','◎','智能选股中心'],['radar','◉','Radar 实时雷达中心']]],
+ ['智能决策',[['home','⌂','全局指挥中心'],['stock','◍','个股深度分析中心']]],
+ ['成绩与复盘',[['evolution','↺','复盘与绩效中心']]],
+ ['数字孪生',[['ops','⬡','数字孪生与系统健康中心']]],
+ ['量化研究',[['strategy','◆','六大策略中心']]],
+ ['风险管理',[['portfolio','⬢','持仓与风险管理中心']]],
+ ['系统运行',[['notice','✉','消息与飞书通知中心'],['settings','⚙','系统设置与管理中心']]]
+];
+function centerRoutes(){
+ const rows=new Map(visibleProductRows(role).map(row=>[row[0],row]));
+ for(const [id,route] of [['radar','intraday'],['settings','preferences']]){
+  const dest=Object.values(WORKSPACE_ROUTES).flat().find(([, ,sub,access])=>sub===route&&(!access||access===role));
+  if(dest)rows.set(id,[id,...dest]);
+ }
+ return rows;
+}
 function productNav(){
- const nav=h('nav',{class:'fy-product-nav','aria-label':'投资决策工作区'});
+ const nav=h('nav',{class:'fy-product-nav','aria-label':'全系统导航'});
+ const rows=centerRoutes(),primary=new Set();
+ for(const [group,items] of CENTERS){
+  const links=[];
+  for(const [id,glyph,name] of items){
+   if(!rows.has(id))continue;
+   const [,,view,sub]=rows.get(id);
+   primary.add(id);
+   links.push(h('a',{href:'#/'+view+'/'+sub,'data-product':id},
+    h('span',{'aria-hidden':'true'},glyph),h('span',{},name)));
+  }
+  if(links.length)nav.append(h('details',{open:true},h('summary',{},group),links));
+ }
+ const extra=h('details',{},h('summary',{},'其他工作区'));
  for(const [group,items] of PRODUCT_GROUPS){
-  const permitted=items.filter(item=>!item[5]||item[5]===role);
+  const permitted=items.filter(([id])=>rows.has(id)&&!primary.has(id));
   if(!permitted.length)continue;
-  nav.append(h('div',{class:'fy-product-group'},group),...permitted.map(([id,name,view,sub,glyph])=>
+  extra.append(h('div',{class:'fy-product-group'},group),...permitted.map(([id,name,view,sub,glyph])=>
    h('a',{href:'#/'+view+'/'+sub,'data-product':id},icon(glyph),h('span',{},name))));
+ }
+ nav.append(extra);
+ // The single-file review artifact has no sibling HTML files.
+ if(!document.querySelector('meta[name="fayo-artifact-scope"]')){
+  nav.append(h('a',{href:'/nova/muse-live.html'},'卡片与证据目录'));
  }
  return nav;
 }
 function createFrame() {
  quoteTrail.clear();
- const brand=h('a',{class:'fy-brand',href:'#/pulse/overview','aria-label':'绯曜 FAYO 首页'},h('img',{src:brandMark,width:'40',height:'40',alt:''}),h('span',{},h('strong',{},'绯曜 FAYO'),h('small',{},'投资研究空间')));
+ const brand=h('a',{class:'fy-brand',href:'#/pulse/overview','aria-label':'绯曜 FAYO 首页'},h('img',{src:brandMark,width:'40',height:'40',alt:''}),h('span',{},h('strong',{},'绯曜 FAYO'),h('small',{},'天枢智策')));
  const nav=h('nav',{class:'fy-nav','aria-label':'主要工作空间'}),dock=h('nav',{class:'fy-dock','aria-label':'手机主要工作空间'});
  for(const[view,label,key]of MAIN){
   nav.append(h('button',{type:'button','data-fy-route':view,onClick:()=>navigate(view)},icon(key),h('span',{},label)));
@@ -372,7 +410,14 @@ function createFrame() {
  const notifier=createRadarNotifier(notify);subscribeReadListener(listeners,()=>{const radar=state?.opportunityRadar,n=radar?.system?.unreadCount;badge.hidden=!(n>0);badge.textContent=n>99?'99+':String(n??'');notifier.update(radar);},sessionController?.signal);sessionController?.signal.addEventListener('abort',()=>notifier.stop(),{once:true});inbox.setAttribute('aria-label','资讯与通知');
  const identity=button(icon('user'),openIdentity,'quiet');identity.setAttribute('aria-label','账户与授权');identity.setAttribute('title',role==='edit'?'管理者':'观察者');
  const actions=h('div',{class:'fy-actions'},search,refreshButton,inbox,identity);
- const header=h('header',{class:'fy-header'},brand,referenceTop,nav,actions);
+ const centerSheet=h('dialog',{class:'fy-center-sheet','aria-label':'全部中心'},
+  h('button',{type:'button',onClick:()=>centerSheet.close()},'关闭'),productNav());
+ centerSheet.addEventListener('click',event=>{if(event.target.closest('a'))centerSheet.close();});
+ const toggle=h('button',{type:'button',class:'fy-center-toggle','aria-label':'收起或展开导航',onClick:()=>{
+  if(getComputedStyle(dock).display!=='none')centerSheet.showModal();
+  else frame.classList.toggle('fy-centers-hidden');
+ }},'☰');
+ const header=h('header',{class:'fy-header'},toggle,brand,referenceTop,nav,actions);
  const sidebar=h('aside',{class:'fy-product-sidebar'},h('a',{class:'fy-product-brand',href:'#/pulse/overview','aria-label':'绯曜首页'},h('i',{'aria-hidden':'true'}),h('b',{},'FAYO'),h('span',{},'绯曜')),productNav(),h('div',{class:'fy-product-version'},'终端版本',h('code',{},authInfo?.appVer||'待核验')));
  productBar=h('div',{class:'fy-product-title'});
  favoriteButton=role==='edit'?button('收藏工作区',toggleFavorite,'quiet'):null;
@@ -394,8 +439,12 @@ function createFrame() {
  themeSelect.value=theme.mode;
  const workspaceTitle=h('div',{class:'fy-workspace-heading'},productBar,h('div',{class:'fy-workspace-actions'},readingControls,themeSelect,favoriteButton));
  // The compact dock uses the same role-filtered destinations as the desktop.
- const quick=visibleProductRows(role).filter(([id])=>['home','market','picks',role==='edit'?'portfolio':'notice'].includes(id));
- dock.replaceChildren(...quick.map(([id,label,view,sub,glyph])=>h('button',{type:'button','data-product':id,onClick:()=>navigate(view,sub)},icon(glyph),h('span',{},({home:'首页',market:'行情',picks:'选股',portfolio:'资产',notice:'资讯'})[id]))),h('button',{type:'button',onClick:openSearch},icon('settings'),h('span',{},'全部')));
+ const destinations=centerRoutes();
+ dock.replaceChildren(...[['home','⌂','指挥'],['market','◈','市场'],['picks','◎','选股'],['radar','◉','雷达']]
+  .filter(([id])=>destinations.has(id)).map(([id,glyph,label])=>{
+   const [,,view,sub]=destinations.get(id);
+   return h('button',{type:'button','data-product':id,onClick:()=>navigate(view,sub)},h('b',{'aria-hidden':'true'},glyph),h('span',{},label));
+  }),h('button',{type:'button',onClick:()=>centerSheet.showModal()},h('b',{'aria-hidden':'true'},'☰'),h('span',{},'更多')));
  const businessNav=h('nav',{class:'fy-business-nav','aria-label':'V6 原业务功能导航'},BUSINESS_NAV.map(([label,view,sub])=>
   h('button',{type:'button','data-business-view':view,'data-business-sub':sub,onClick:()=>navigate(view,sub)},
    icon(({pulse:'pulse',opportunities:'spark',lab:'lab',inbox:'bell',assets:'assets',settings:'settings'})[view]),h('span',{},label))));
@@ -407,6 +456,7 @@ function createFrame() {
  const meta=h('div',{class:deploymentGuide?'fy-connection-bar fy-has-deployment-guide':'fy-connection-bar'},
   h('span',{class:'fy-connection-caption'},'你的投资研究空间'),deploymentGuide,connection);
   frame=h('div',{class:'fayo-app fy-reference-shell fy-product-shell'},h('a',{class:'fy-skip',href:'#fayo-content'},'跳转到主要内容'),sidebar,header,businessNav,meta,snapshot,workspaceTitle,workspaceNav,main,dock);
+ frame.append(centerSheet);
  frame.dataset.design='research';
  root.replaceChildren(frame);
  frame.dataset.readingMode='plain';reading=createReadingMode(root,{signal:sessionController.signal});
@@ -440,7 +490,8 @@ async function renderRoute() {
  main.dataset.fyCurrentRoute=route.view+'/'+(sub||'overview');
  paintFavorite();
  for(const link of frame.querySelectorAll('[data-product]')){
-  if(link.dataset.product===productId)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+  const selected=route.view==='opportunities'&&sub==='intraday'?'radar':route.view==='settings'&&sub!=='diagnostics'?'settings':productId;
+  if(link.dataset.product===selected)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
  }
  frame.querySelectorAll('.fy-nav [data-fy-route]').forEach(node=>{const active=node.dataset.fyRoute===route.view&&(!node.dataset.fySub||node.dataset.fySub===route.sub);node.dataset.current=String(active);if(active)node.setAttribute('aria-current','page');else node.removeAttribute('aria-current');});
  frame.querySelectorAll('[data-business-view]').forEach(node=>{
@@ -496,6 +547,10 @@ async function renderRoute() {
    const view=route.view==='lab'?await module.renderResearch(route,ctx):await module.renderOperations(route,ctx);
    if(controller.signal.aborted)return;
    main.replaceChildren(view);
+   if(route.view==='settings'&&sub==='diagnostics'&&ctx.canEdit){
+    const {cardAuditPanel}=await import('./card-audit.mjs');
+    if(!controller.signal.aborted)view.prepend(cardAuditPanel(ctx));
+   }
    if(route.view==='lab'){const extra=await import('./research-extensions.js');if(!controller.signal.aborted)extra.appendResearchExtensions(view,route,ctx);}
   }
  }catch(error){if(controller.signal.aborted)return;main.replaceChildren(empty('该工作空间暂时未能打开',error.message),button('重新打开',renderRoute));notify(error.message,'error');}

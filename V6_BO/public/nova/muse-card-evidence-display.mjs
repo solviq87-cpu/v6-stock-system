@@ -96,7 +96,7 @@ export function formatEvidenceDisplay(d, { limit = 12 } = {}) {
       d.verdict === 'unknown-card') return '未知卡，无证据可展示';
   // batch88: 手造展示对象字段非数组此前直接抛错;归一为空列,
   // 不把畸形字段当证据列名。
-  d = {...d, missingFields: asList(d.missingFields),
+  d = {...d, payloadNotCountedRoutes: asList(d.payloadNotCountedRoutes), missingFields: asList(d.missingFields),
     emptyFields: asList(d.emptyFields),
     undeterminedFields: asList(d.undeterminedFields),
     invalidFields: asList(d.invalidFields),
@@ -128,13 +128,17 @@ export function formatEvidenceDisplay(d, { limit = 12 } = {}) {
     if (d.undeterminedFields.length) parts.push(
       `候选字段未判定${d.undeterminedFields.length}项（核对交易日、股票身份、计数和扫描范围） ` +
       listText(d.undeterminedFields, limit, f => `${f.route} ${f.field}`));
-    if (!d.missingFields.length && !d.invalidFields.length && !d.undeterminedFields.length
+    const fs = d.fieldSummary;
+    const validSummary = fs && Number.isSafeInteger(fs.total) && fs.total >= 0 &&
+      Number.isSafeInteger(fs.ok) && fs.ok >= 0 && fs.ok <= fs.total &&
+      fs.total === d.contractFieldCount;
+    if (validSummary && !d.skippedRoutes.length && !d.missingFields.length && !d.invalidFields.length && !d.undeterminedFields.length
         && !d.rejectedFields.length && d.contractFieldCount && d.fieldSummary?.ok === d.contractFieldCount)
       parts.push(`契约字段${d.contractFieldCount}项离线全见` +
         '（仍非真实回包验收）');
     // 中央集成路6 G6：ok/total 对照（此前部分见时只有缺失计数）。
-    const fs = d.fieldSummary;
-    if (fs && Number.isFinite(fs.total) && fs.total > 0)
+    if (fs && !validSummary) parts.push('汇总口径异常，未判定');
+    if (validSummary && fs.total > 0)
       parts.push(`契约字段已见 ${fs.ok ?? 0}/${fs.total}（离线口径）`);
     if (d.noteFieldsAbsent.length) parts.push(
       `note证据字段未见${d.noteFieldsAbsent.length}项：` +
@@ -145,12 +149,12 @@ export function formatEvidenceDisplay(d, { limit = 12 } = {}) {
         listText(d.routesWithoutFields, limit, r => r));
   }
   // 中央集成路6 G6：语义未知/贴载荷不计/敏感字段此前模型有、文本不显。
-  if (d.semanticUnknown) parts.push(
+  if (Number.isSafeInteger(d.semanticUnknown) && d.semanticUnknown > 0) parts.push(
     `字段含义未收录${d.semanticUnknown}项（按原值展示不作判定，待前端语义字典）`);
   if (d.payloadNotCountedRoutes?.length) parts.push(
     `skipped路由贴载荷不计完成${d.payloadNotCountedRoutes.length}条：` +
     listText(d.payloadNotCountedRoutes, limit, r => r));
-  if (d.sensitiveFieldCount) parts.push(
+  if (Number.isSafeInteger(d.sensitiveFieldCount) && d.sensitiveFieldCount > 0) parts.push(
     `含敏感字段${d.sensitiveFieldCount}项（只记名不记值）`);
   if (d.skippedRoutes.length) parts.push(
     `skipped路由${d.skippedRoutes.length}条不计完成：` +

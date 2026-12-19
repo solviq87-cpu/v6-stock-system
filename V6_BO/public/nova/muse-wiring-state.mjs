@@ -427,6 +427,18 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet(), scope = null
     return false;
   } finally { seen.delete(p); }
 }
+// Only the versioned native close-review contract uses ok as a rule
+// result. The enclosing API, aliases and every other rejection stay guarded.
+const nativeItems = Symbol('native-fourteen-items');
+export function nativeFourteenReview(r) {
+  return r?.comparisonVersion === 1 && r.evaluatorVersion === 'v6-fourteen-native-2' &&
+    r.status === 'available' && r.retrospective === true && r.canTrade === false &&
+    r.canNotify === false && r.canTrain === false && /^\d{6}$/.test(r.code) &&
+    typeof r.quoteRecordId === 'string' && /^[a-f0-9]{64}$/.test(r.quoteRecordId) &&
+    Array.isArray(r.items) && r.items.length === 14 &&
+    r.items.every((x,i) => x?.i === i+1 && typeof x.ok === 'boolean' &&
+      Array.isArray(x.branches) && (x.unknown === true ? !x.ok && !x.branches.length : x.branches.length > 0));
+}
 export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = false, parentKey = '') {
   if (depth === 0 && p && typeof p === 'object' && hasAccessorProperty(p))
     return 'error';
@@ -532,7 +544,7 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
     // deactivated/invalidated 含复合键（accountRevoked 等）。
     // disabled/deleted/offline/invalid 等实体状态走下方信封佐证层，
     // 单实体详情（设备已禁用等）不误杀为信封拒绝。
-    if (!inRow) {
+    if (!inRow || parentKey === nativeItems) {
       for (const [k, v] of Object.entries(view)) {
         if (!isTruthyFlag(v)) continue;
         if (/(revoked|banned|deactivated|invalidated|blacklisted|quarantined|terminated)/.test(k) &&
@@ -547,6 +559,9 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
     // authDenied 等任意组合，truthy 即成立（falsey 值由 isTruthyFlag 守卫）
     for (const [k, v] of Object.entries(view)) {
       if (!isTruthyFlag(v)) continue;
+      // A retained market snapshot is displayable. Account/session freezes
+      // and every independent denial in the same envelope still apply.
+      if (k === 'marketfrozen' && v === true) continue;
       if (/locked|frozen|suspended/.test(k) && !/unlocked/.test(k)) return 'locked';
       if (/stale|expired/.test(k) && !/notstale|notexpired/.test(k)) {
         if (typeof v === 'string' && isStrictDateString(v.trim()) &&
@@ -697,6 +712,7 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
     // （healthStatus/permissionState/authState/tokenState 等）与
     // status/state/result 同口径，强拒绝值不因键名换装绕过；
     // 弱状态仍仅信封层、业务行仍豁免（inRow 不进此层）。
+    const nativeReview = parentKey === 'fourteenreview' && nativeFourteenReview(p);
     const statusLikeKeys = inRow ? [] : Object.keys(view).filter((k) =>
       ['status','state','result','verdict','decision','disposition','health',
        'availability','access','permission','outcome','conclusion'].includes(k) ||
@@ -705,6 +721,12 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
       k.endsWith('result') || k.endsWith('verdict') || k.endsWith('decision'));
     for (const key of statusLikeKeys) {
       const v = view[key];
+      // A missing volume denominator on the historical quote is not a
+      // failed /api/analyze response. Keep the absent metric unavailable.
+      if (parentKey==='volumestats' && key==='status' && v==='unavailable' &&
+          p.unit==='shares' && p.observedRatio===null && p.liveVolumeRatio===null &&
+          typeof p.reason==='string' && Number.isSafeInteger(p.quoteAt)) continue;
+      if (nativeReview && key === 'verdict' && ['fail','pass','unknown'].includes(p.verdict)) continue;
       // 嵌套 status{}/state{} 空对象或数组冒充状态：信封层拒绝
       if (envelopeLayer && v != null && typeof v === 'object' &&
           (Array.isArray(v) || Object.keys(v).length === 0))
@@ -726,6 +748,8 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
             !(/^(none)$/i.test(raw) &&
               ['status','state','result','outcome','conclusion'].includes(key)))
           return 'rejected';
+        // FD102 describes an unfinished valuation, not the request status.
+        if (key === 'valuationstatus' && /^(pending|incomplete)$/i.test(raw)) continue;
         // batch27a：*Status/*State 后缀键的 missing/invalid/unknown 是
         // 业务字段歧义词（valuationStatus:'missing' 缺价口径），仅
         // 信封类前缀（session/auth/token/permission/health/service 等）
@@ -742,6 +766,7 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
         if (envelopeLayer && /限流中|熔断中|降级中|待审核|已暂停|数据延迟|审核中|暂停中/.test(raw)) return 'rejected';
         const st = norm(String(v).replace(/([a-z0-9])([A-Z])/g, '$1-$2'))
           .replace(/[_\s]+/g, '-').replace(/[!。.:：]+$/, '');
+        if (key === 'status' && st === 'market-frozen') continue;
         if (/(^|-)locked(-|$)|account-locked/.test(st)) return 'locked';
         if (/(^|-)(stale|expired|timeout|timed-out|outdated|out-of-date)(-|$)/.test(st)) return 'stale';
         if (/(^|-)(frozen|suspended|locked|disabled)(-|$)/.test(st)) return 'locked';
@@ -770,7 +795,9 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
       (typeof v === 'string' && ['true','1','yes','ok','success','succeeded','成功'].includes(norm(v)));
     if ('success' in view && view.success !== undefined && !strictTrue(view.success))
       return 'rejected';
-    if ('ok' in view && view.ok !== undefined && !strictTrue(view.ok))
+    if ('ok' in view && view.ok !== undefined && !strictTrue(view.ok) &&
+        !(parentKey === nativeItems && inRow && p.ok === false &&
+          probeKeys.filter(k=>normKey(typeof k==='symbol'?k.description:k)==='ok').length === 1))
       return 'rejected';
     const num = (v) => typeof v === 'number' && Number.isFinite(v) ? v
       : (typeof v === 'string' && /^\s*-?\d+(\.\d+)?/.test(v)
@@ -830,7 +857,7 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
       let inner; try { inner = p[k]; } catch { return 'error'; }
       if (inner && typeof inner === 'object') {
         const r = payloadRejection(inner, depth + 1, seen, false,
-          typeof k === 'symbol' ? '' : normKey(k));
+          nativeReview && k === 'items' ? nativeItems : typeof k === 'symbol' ? '' : normKey(k));
         if (r) return r;
       }
     }
@@ -864,6 +891,7 @@ export function rowRejection(row) {
     if (typeof v === 'string') {
       const st = normText(v).replace(/([a-z0-9])([A-Z])/g, '$1-$2')
         .replace(/[_\s]+/g, '-');
+      if (k === 'status' && st === 'market-frozen') continue;
       if (strongStatus.test(st)) return 'rejected';
       if (/已注销|已作废|已失效|离线|未登录|访问受限|失败|无权限|拒绝|错误|异常|不可用|维护中|封禁|被冻结|系统繁忙|过于频繁/.test(v))
         return 'rejected';
@@ -871,6 +899,7 @@ export function rowRejection(row) {
     if (typeof v === 'number' && v >= 400) return 'rejected';
   }
   for (const [k, v] of Object.entries(view)) {
+    if (k === 'marketfrozen' && v === true) continue;
     if (isTruthyFlag(v) &&
         /(revoked|banned|deactivated|invalidated|blacklisted|quarantined|terminated|denied|forbidden|unauthorized|blocked|rejected|failed|locked|frozen|suspended)/.test(k) &&
         !/(notrevoked|notdenied|notblocked|notrejected|unlocked|notblacklisted|notquarantined|notterminated)/.test(k))

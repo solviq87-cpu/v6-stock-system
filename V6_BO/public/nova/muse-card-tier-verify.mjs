@@ -11,7 +11,8 @@ import { classifyCard, classifyAllCards } from './muse-card-wiring-tiers.mjs';
 import { auditCard } from './muse-card-evidence.mjs';
 import { validateCardPayload } from './muse-closure-batch3.mjs';
 import { planCardQuery } from './muse-wiring-cards.mjs';
-import { payloadRejection } from './muse-wiring-state.mjs'; // 判定真源
+import { wire08Rows } from './muse-p2a-complex52.mjs';
+import { payloadRejection, simulatedMarker, observationSimulated } from './muse-wiring-state.mjs'; // 判定真源
 
 export const TIER_LABELS = Object.freeze({
   simple: '简单', medium: '中等', complex: '复杂', local: '本地',
@@ -70,7 +71,7 @@ export function verifyCardWithTier(cardId, payloadByRoute = {}, ctxInput = {}) {
   const routeOutcomes = audit.routes.map(path => {
     const skipped = skippedByPath.get(path);
     const hasPayload = payloads[path] != null;
-    const rejected = hasPayload && payloadRejection(payloads[path]);
+    const rejected = hasPayload && !skipped && (payloadRejection(payloads[path]) || observationSimulated(path, payloads[path]));
     return {
       path,
       outcome: skipped ? skippedKind(skipped.reason)
@@ -85,13 +86,34 @@ export function verifyCardWithTier(cardId, payloadByRoute = {}, ctxInput = {}) {
     .filter(o => o.outcome.startsWith('skipped')
       && payloads[o.path] != null).map(o => o.path);
 
-  const validated = validateCardPayload(cardId, payloads, ctx);
+  const validated = validateCardPayload(cardId, payloads, ctx, skippedByPath);
   const fieldSummary = validated.summary;
-  const payloadValues = audit.routes
-    .map(r => payloads[r])
+  // Only deepen readable observations which already passed the shape check.
+  const marketFields = new Map();
+  for (const f of validated.fields) {
+    if (f.state !== 'ok' || !routeOutcomes.some(r => r.path === f.route && r.payloadCounted)) continue;
+    const id = f.route === '/api/state' && f.path === 'dashboard.indices[]' ? 'FD138'
+      : f.route === '/api/kline' && f.path === 'rows[].volume' ? 'FD024'
+      : f.route === '/api/kline' && f.path === 'rows[].amount' ? 'FD025' : null;
+    if (!id) continue;
+    if (!marketFields.has(f.route))
+      marketFields.set(f.route, wire08Rows({[f.route]:payloads[f.route]},ctx));
+    const state = marketFields.get(f.route).get(id)?.state;
+    if (state === 'consumed') continue;
+    f.state = state || 'undetermined';
+    fieldSummary.ok--;
+    fieldSummary[f.state] = (fieldSummary[f.state] ?? 0) + 1;
+  }
+  const payloadValues = routeOutcomes.filter(r => r.payloadCounted)
+    .map(r => payloads[r.path])
     .filter(p => p && typeof p === 'object' && !payloadRejection(p));
+  // The authentication receipt can document the presence of sensitive
+  // fields for editors. Never count this POST as a readable contract.
+  const authReceipt = role === 'edit' && cardId === 'C14' && payloads['/api/lock/verify-code'];
+  const authNames = authReceipt && !payloadRejection(authReceipt) && !simulatedMarker(authReceipt)
+    ? Object.keys(authReceipt).filter(k => ['ticket','otpToken'].includes(k) && meaningful(authReceipt[k])) : [];
   const noteFieldsPresent = audit.noteFields
-    .filter(f => payloadValues.some(p => meaningful(readPath(p, f))));
+    .filter(f => authNames.includes(f) || payloadValues.some(p => meaningful(readPath(p, f))));
   const noteFieldsAbsent = audit.noteFields
     .filter(f => !noteFieldsPresent.includes(f));
 
@@ -101,6 +123,7 @@ export function verifyCardWithTier(cardId, payloadByRoute = {}, ctxInput = {}) {
   let verdict;
   if (rejectedRoutes.length) verdict = 'rejected';
   else if (cls.tier === 'complex') verdict = 'blocked-no-contract';
+  else if (fieldSummary.invalid) verdict = 'invalid';
   else if (['rejected', 'invalid', 'missing'].includes(validated.state))
     verdict = validated.state;
   else if (cls.tier === 'simple' && !hasSkipped

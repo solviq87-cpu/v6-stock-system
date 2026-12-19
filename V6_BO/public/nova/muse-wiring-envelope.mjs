@@ -4,7 +4,7 @@
 // 统一入口校验：形态不对 = invalid，业务拒绝 = rejected，缺失 = missing，
 // 三者都不报正常。业务字段本身不在此校验（归 semantics 逐项语义）。
 import { payloadRejection, simulatedMarker, isStrictDateString, isTruthyFlag, isExplicitFalseFlag,
-  normalizeEnvelopeKey, hasRevokedRow, hasAccessorProperty } from './muse-wiring-state.mjs';
+  normalizeEnvelopeKey, hasRevokedRow, hasAccessorProperty, nativeFourteenReview } from './muse-wiring-state.mjs';
 import { stripValidatedCollisions } from './muse-envelope-collision-table.mjs';
 
 const isPlain = (v) => !!v && typeof v === 'object' && !Array.isArray(v) &&
@@ -44,6 +44,42 @@ const isFutureGenTime = (nk, v) => {
   const t = Date.parse(v.includes('T') || v.includes(' ') ? v : v + 'T00:00:00+08:00');
   return Number.isFinite(t) && t > Date.now() + 5 * 60000;
 };
+// Archived FD138 close rows carry a vendor timestamp in epoch ms.
+// Validate it against the Shanghai trading date and receipt. Keep strict
+// date strings everywhere else, including the outer envelope.
+function archivedIndexTime(row, at) {
+  if (row.priceType !== 'close' || typeof row.key !== 'string' ||
+      !/^(sh|sz)\d{6}$/.test(row.key) || !Number.isSafeInteger(at) ||
+      at < 1e12 || at >= 1e13 || !Number.isSafeInteger(row.receivedAt) ||
+      row.receivedAt < at || row.receivedAt > Date.now() + 300000) return false;
+  const day = new Date(at + 8 * 3600000).toISOString().slice(0, 10);
+  return row.date === day && row.tradeDay === day &&
+    (row.tradeDate === undefined || row.tradeDate === day);
+}
+// /api/analyze has two field-specific wire formats. Validate the exact
+// node, original market date and receipt before accepting either format.
+function analysisDate(payload,node,parentKey,key,value,seen) {
+  const {code,asOf,brief,algo,fourteenReview:r}=payload;
+  if(payload.ok!==true || typeof code!=='string' || !/^\d{6}$/.test(code) ||
+     typeof asOf!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(asOf) || !isStrictDateString(asOf))return false;
+  if(key==='date' && typeof value==='string' && /^\d{8}$/.test(value)){
+    const date=value.slice(0,4)+'-'+value.slice(4,6)+'-'+value.slice(6);
+    if(!isStrictDateString(date))return false;
+    if(node===brief && parentKey==='brief')return date===asOf;
+    return date<=asOf && ['buy','t','lock'].includes(parentKey) && Array.isArray(algo?.[parentKey]) &&
+      seen.has(algo[parentKey]) && algo[parentKey].includes(node);
+  }
+  if(key!=='at'||parentKey!=='items'||!nativeFourteenReview(r)||r.code!==code||
+     !seen.has(r.items)||!r.items.includes(node)||r.tradeDate!==asOf||
+     !Number.isSafeInteger(value)||value<1e12||value>=1e13||
+     !Number.isSafeInteger(r.evaluatedAt)||value>r.evaluatedAt||r.evaluatedAt>Date.now()+300000)return false;
+  if(r.delayedReceipt===true)return value===r.availableAt&&value===Math.max(r.receivedAt,r.historyReceivedAt)&&
+    [r.receivedAt,r.historyReceivedAt].every(t=>Number.isSafeInteger(t)&&t>=Date.parse(asOf+'T00:00:00+08:00')+86400000)&&
+    Number.isSafeInteger(r.quoteAt)&&r.quoteAt<value&&r.quoteAt>=Date.parse(asOf+'T15:00:00+08:00')&&
+    new Date(r.quoteAt+28800000).toISOString().slice(0,10)===asOf;
+  return value===([1,2].includes(node.i)?r.receivedAt:[5,9,11].includes(node.i)?r.board?.receivedAt:r.historyReceivedAt)&&
+    new Date(value+28800000).toISOString().slice(0,10)===asOf;
+}
 const WRAPPER_KEYS = ['data', 'result', 'meta'];
 
 function wrapperNodes(payload, depth = 0, out = []) {
@@ -175,6 +211,7 @@ export function validateEnvelope(payload, { kind = 'any', structuralOnly = false
       'response','content','body','envelope','wrapper','output','reply',
       'document','root','outcome']);
     let bad = null;
+    const indexRows = payload.dashboard?.indices ?? payload['/api/state']?.dashboard?.indices;
     const walkEnv = (node, parentKey, inRow, ancestors, seen) => {
       if (bad || !node || typeof node !== 'object' || seen.has(node)) return;
       seen.add(node);
@@ -197,6 +234,9 @@ export function validateEnvelope(payload, { kind = 'any', structuralOnly = false
             bad = `信封字段 ${k} 必须是数组`; return;
           }
           if (DATE_KEYS.includes(nk) && v != null &&
+              !(kind==='analyze' && analysisDate(payload,node,parentKey,k,v,seen)) &&
+              !(inRow && parentKey === 'indices' && k === 'at' &&
+                Array.isArray(indexRows) && seen.has(indexRows) && archivedIndexTime(node, v)) &&
               (typeof v !== 'string' || (v !== '' && !isStrictDateString(v)))) {
             bad = `信封字段 ${k} 不是严格日期`; return;
           }

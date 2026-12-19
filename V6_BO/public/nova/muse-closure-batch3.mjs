@@ -10,6 +10,8 @@
 // 5) RT095 口径如实：期望 V 与现行 EDIT_ONLY 冲突，安全优先不放开，
 //    状态恒报 conflict-pending-main，待主工程裁决。
 import { CARD_REGISTRY, FIELD_BINDINGS } from './muse-wiring-registry.mjs';
+import { checkCandidateField } from './muse-p2a-complex52.mjs';
+import { observationSimulated } from './muse-wiring-state.mjs';
 import { planCardQuery } from './muse-wiring-cards.mjs';
 import { permissionFor, normalizeRole } from './muse-wiring-permissions.mjs';
 import { validateFieldValue, validateFieldSet } from './muse-wiring-field-semantics.mjs';
@@ -60,21 +62,34 @@ export function fdCardCoverage() {
 
 /** 逐卡回包校验：payloadByRoute={route:payload}。缺回包=missing 不假成功，
  *  业务拒绝=rejected，字段异常=invalid，全部通过也只到 partial（真实性未验）。 */
-export function validateCardPayload(cardId, payloadByRoute = {}, ctx = {}) {
+export function validateCardPayload(cardId, payloadByRoute = {}, ctx = {}, skippedRoutes = null) {
   const card = cardById.get(cardId);
   if (!card) return { cardId, state: 'unknown-card', fields: [], issues: ['卡片不存在'] };
   const specs = fdSpecsForCard(cardId);
   const fields = []; const issues = []; let missingRoutes = 0;
   for (const route of card.routes || []) {
-    const payload = payloadByRoute?.[route];
     const routeSpecs = specs.filter(s => s.route === route);
+    if (skippedRoutes?.has(route)) {
+      // A skipped route does not count as a missing request. Keep the
+      // contract denominator even when no payload has been supplied.
+      const supplied = payloadByRoute?.[route];
+      for (const s of routeSpecs) {
+        const diagnostic = supplied != null && !s.path.includes('[]')
+          ? validateFieldValue(s, getPath(supplied, s.path), ctx).state : null;
+        const state = supplied == null ? 'missing'
+          : ['stale','future'].includes(diagnostic) ? diagnostic : 'skipped';
+        fields.push({ ...s, state, valid: false, issues: [] });
+      }
+      continue;
+    }
+    const payload = payloadByRoute?.[route];
     if (payload === undefined || payload === null) {
       missingRoutes++;
       for (const s of routeSpecs) fields.push({ ...s, state: 'missing', issues: ['无回包'] });
       issues.push(`${route} 无回包（${routeSpecs.length} 字段 missing）`);
       continue;
     }
-    if (businessRejection(payload)) {
+    if (businessRejection(payload) || observationSimulated(route, payload)) {
       for (const s of routeSpecs) fields.push({ ...s, state: 'rejected', issues: ['业务拒绝/ok=false'] });
       issues.push(`${route} 业务拒绝，不显正常`);
       continue;
@@ -82,6 +97,13 @@ export function validateCardPayload(cardId, payloadByRoute = {}, ctx = {}) {
     const setCheck = validateFieldSet(payload, routeSpecs, ctx);
     for (const i of setCheck.issues) issues.push(`${route} ${i.rule}: ${i.detail}`);
     for (const s of routeSpecs) {
+      const candidate = checkCandidateField(route, s.path, payload, ctx);
+      if (candidate) {
+        const state = candidate.state === 'consumed' ? 'ok'
+          : candidate.state === 'blocked' ? 'rejected' : candidate.state;
+        fields.push({ ...s, state, valid: state === 'ok' || state === 'ok-empty', issues: candidate.issues });
+        continue;
+      }
       if (s.path.includes('[]')) {
         const vals = getPathValues(payload, s.path);
         if (!vals.length) { fields.push({ ...s, state: 'missing', valid: false, issues: ['数组为空/缺失'] }); continue; }

@@ -1,3 +1,4 @@
+import {writeWatch} from './account-write.mjs';
 import {SCAN_STAGE_LABELS as stages} from './producer-review-contract.mjs';
 import {historicalCandleChart as chart} from './historical-candle-chart.mjs';
 import {mainlineReadout} from './mainline-readout.mjs';
@@ -339,7 +340,15 @@ function sessionDistribution(state,day,live=true){
  const now=Date.now(),today=state.marketClock?.day||new Date(now+28800000).toISOString().slice(0,10);
  if(live&&(liveMarket(state)||!state.closeSession&&state.marketClock?.day))
   return currentDistribution(state.marketDistribution,today,now);
- return closeDistribution(state.marketRecovery,day,now);
+ const native=closeDistribution(state.marketRecovery,day,now);
+ if(native||liveMarket(state))return native;
+ const local=state.localCloseBreadth;
+ return local?.kind==='local-close-breadth'&&local.day===day&&day===closeSessionDay(state)&&
+  local.canTrade===false&&local.canNotify===false&&local.fullMarketVerified===false&&
+  [local.adv,local.dec,local.flat,local.observed,local.total].every(n=>Number.isSafeInteger(n)&&n>=0)&&
+  local.adv+local.dec+local.flat===local.observed&&local.observed>0&&local.observed<=local.total&&
+  local.quoteAt>=Date.parse(day+'T15:00:00+08:00')&&local.quoteAt<Date.parse(day+'T15:00:00+08:00')+9*3600000&&
+  local.knownAt>=local.quoteAt&&local.knownAt<=now?local:null;
 }
 export function distributionPanel(state,requestedDay){
  const day=requestedDay||closeSessionDay(state)||state.marketRecovery?.referenceDay;
@@ -352,9 +361,9 @@ export function distributionPanel(state,requestedDay){
    sample?h('div',{},h('h4',{},'盘中行情样本（非全市场）'),h('p',{},sample.day+' · 快照 '+dateTime(sample.at)+' · '+sample.source+' · 已采集 '+format(sample.count,0)+' 只 · 源端统计时点待核验'),
     h('div',{class:'fy-count-strip'},[['上涨',sample.adv],['下跌',sample.dec]].map(([label,n])=>h('div',{},h('span',{},label),h('strong',{},format(n,0)))))):null);
  }
- const intraday=r.kind==='market-distribution-intraday';
+ const intraday=r.kind==='market-distribution-intraday',local=r.kind==='local-close-breadth';
 
- return h('section',{class:'fy-distribution','aria-label':intraday?'全市场盘中分布':'全市场收盘分布'},h('h3',{},r.scope+(intraday?' · 盘中':' · 收盘')),
+ return h('section',{class:'fy-distribution','aria-label':local?'历史收盘样本':intraday?'全市场盘中分布':'全市场收盘分布'},h('h3',{},r.scope+(intraday?' · 盘中':' · 收盘')),
   h('p',{class:'fy-muted'},r.day+' · 源端 '+dateTime(r.quoteAt)+' · '+r.source+' · 采集 '+dateTime(r.knownAt)+' · 取得有效行情 '+format(r.observed,0)+' / '+format(r.total,0)+' 只'+(intraday?' · 盘中统计（15分钟内）':' · 历史收盘参考')),
   h('div',{class:'fy-count-strip'},[['上涨',r.adv],['下跌',r.dec],['平盘',r.flat],['涨停',r.upLimit],['跌停',r.downLimit]].map(([label,n])=>
    h('div',{},h('span',{},label),h('strong',{},format(n,0))))),
@@ -363,6 +372,7 @@ export function distributionPanel(state,requestedDay){
     .filter(([key])=>Number.isSafeInteger(r.buckets[key])).map(([key,label])=>h('div',{class:'fy-dbk-fact'},h('small',{},label),h('strong',{},r.buckets[key]+' 只'))))):null,
   h('details',{class:'fy-details'},h('summary',{},'统计来源与口径'),
    h('p',{},r.source+' · '+dateTime(r.quoteAt)+' · '+(r.total-r.observed)+' 只未计入涨跌分布。涨停计入上涨，跌停计入下跌。'),
+   local?h('p',{},'本地历史日档 · 仅供复盘 · 涨跌停标记缺失。',Number.isFinite(r.amountYuan)?'样本成交额 '+format(r.amountYuan/1e8,2)+' 亿元':'样本成交额未齐'):
    safeLink('https://www.dabanke.com/index-'+r.day.replaceAll('-','')+'.html',intraday?'逐项核对盘中分布':'逐项核对收盘分布')));
 }
 // Read-only index labels are not execution-price admission decisions.
@@ -471,7 +481,7 @@ export function marketOverviewParts(state,{homeDay}={}){
  const up=fromLive?native.upN:wide?.adv,down=fromLive?native.downN:wide?.dec;
  const breadthSentence=Number.isInteger(up)&&Number.isInteger(down)?'上涨 '+up+' 家 / 下跌 '+down+' 家，'+(up>down?'上涨家数占优，不代表账户盈利。':down>up?'下跌家数占优，需关注风险。':'涨跌家数持平。'):'市场分布回执缺少同口径涨跌家数，名册快照另列。';
  const environment=h('article',{},h('h3',{},'市场环境判断'),h('strong',{},judgment||'市场宽度观察'),h('p',{},breadthSentence),
-   external?.amount?h('small',{},external.amount.label+' '+external.amount.text+' · '+external.day+' · '+external.amount.status+' · 打板客 · 源端 '+dateTime(external.amount.quoteAt)+' · 取得 '+dateTime(external.knownAt)):h('small',{class:'fy-muted'},'本期成交额待核验；历史收盘参考另列。'),
+   external?.amount?h('small',{},external.amount.label+' '+external.amount.text+' · '+external.day+' · '+external.amount.status+' · 打板客 · 源端 '+dateTime(external.amount.quoteAt)+' · 取得 '+dateTime(external.knownAt)):wide?.kind==='local-close-breadth'&&Number.isFinite(wide.amountYuan)?h('small',{},wide.day+' · '+wide.source+' · 样本成交额 '+format(wide.amountYuan/1e8,2)+' 亿元'):h('small',{class:'fy-muted'},'本期成交额待核验；历史收盘参考另列。'),
    h('small',{},fromLive?'同批行情 '+native.scope.sample+' 只':env?day+' 收盘 · 中证全指 5 / 10 / 20 日均线':wide?wide.day:''));
  const reviewDay=reviewDate(state.review?.date);
  const hasBreaks=!!reviewDay&&reviewDay<=(target||currentDay)&&summary.observed.opened>0;
@@ -479,7 +489,7 @@ export function marketOverviewParts(state,{homeDay}={}){
  const risk=h('article',{class:'fy-overview-risk'},h('h3',{},'风险提示'),
    Number.isInteger(riskCount)?h('p',{},retained?riskDay+' 归档候选中高风险 ':'先核对高风险候选 ',h('b',{},riskCount+' 只')):null,
    Array.isArray(state.abMove?.items)?h('p',{},'复查异动预警 ',h('b',{},new Set(state.abMove.items.filter(r=>r.code).map(r=>r.code)).size+' 只')):null,
-   wide?h('p',{},'统计范围跌停 ',h('b',{},wide.downLimit+' 家'),h('small',{},wide.scope+' · '+wide.day+' · '+(wide.kind==='market-distribution-intraday'?'盘中统计':'收盘参考')+' · '+dateTime(wide.quoteAt)+' · '+wide.source)):null,
+   Number.isSafeInteger(wide?.downLimit)?h('p',{},'统计范围跌停 ',h('b',{},wide.downLimit+' 家'),h('small',{},wide.scope+' · '+wide.day+' · '+(wide.kind==='market-distribution-intraday'?'盘中统计':'收盘参考')+' · '+dateTime(wide.quoteAt)+' · '+wide.source)):null,
    closes.length>1?h('p',{title:shSeries.day+' · '+shSeries.source},'上证近 '+closes.length+' 日最大回撤 ',h('b',{},format(drawdown,1)+'%')):null,
    hasBreaks?h('p',{},'复盘样本开板回封 ',h('b',{},reviewCount(summary,'opened',summary.opened.length,' 只').text),h('small',{class:'fy-muted'},reviewDay+' · '+(reviewDay===(target||currentDay)?'同日复盘记录':'历史复盘（非本期）')+' · 非全市场炸板率')):null,
    !hasRisk?h('small',{},'本期尚无可核实的市场风险记录。'):null);
@@ -879,8 +889,7 @@ function fastWatchPanel(ctx){
   if(code!==undefined&&!/^\d{6}$/.test(code)){status.textContent='请输入六位股票代码';return;}
   busy=true;
   try{
-   const options=code===undefined?{signal:ctx.signal}:{method:'POST',body:{code,enabled},signal:ctx.signal};
-   const result=await ctx.api('/api/fast-stock-moves/watch',options);
+   const result=code===undefined ? await ctx.api('/api/fast-stock-moves/watch',{signal:ctx.signal}) : await writeWatch(ctx,{code,enabled});
    if(ctx.signal.aborted)return;
    if(!Number.isInteger(result.limit)||!Array.isArray(result.items))throw Error('当前服务尚未提供自选监控');
    status.textContent=result.items.length+' / '+result.limit+' 只';
@@ -2002,7 +2011,7 @@ export function createStockDrawer(ctx) {
    const watch=ctx.canEdit&&!row?.historicalClose&&button('加入自选监控',async()=>{
     watch.disabled=true;
     try{
-     const result=await ctx.api('/api/fast-stock-moves/watch',{method:'POST',body:{code:watchCode,enabled:true},signal});
+     const result=await writeWatch(ctx,{code:watchCode,enabled:true},signal);
      if(!signal.aborted){if(!Array.isArray(result.items)||!result.items.some(item=>item.code===watchCode))throw Error('当前服务尚未提供自选监控');ctx.notify('已加入自选监控');}
     }catch(error){if(!signal.aborted)ctx.notify(error.message,'error');}
     finally{watch.disabled=false;}

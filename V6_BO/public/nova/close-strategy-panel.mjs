@@ -1,0 +1,57 @@
+import {strategy36View} from './muse-wiring-batch10.mjs';
+import {payloadRejection,isStrictDateString} from './muse-wiring-state.mjs';
+import {h,button} from './ui.js';
+
+function display(v){
+ if(Array.isArray(v))return v.map(display).join('、');
+ if(typeof v==='string'||typeof v==='number'&&Number.isFinite(v))return String(v);
+ if(typeof v==='boolean')return v?'是':'否';
+ return '待核';
+}
+function time(v){
+ return Number.isSafeInteger(v)&&v>0&&v<=Date.now()
+  ?new Date(v).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'待核';
+}
+export function verifiedCloseRules(data,code,date){
+ if(!/^\d{6}$/.test(code)||!isStrictDateString(date)||payloadRejection(data))return null;
+ const view=strategy36View(data,{code,date});
+ if(view.state!=='ready'||view.evaluations.length!==36||view.catalogCount!==36)return null;
+ const ids=new Set(view.catalog.map(s=>s.id));
+ if(ids.size!==36||view.evaluations.some(e=>!e.id||!ids.delete(e.id)))return null;
+ for(const e of view.evaluations){
+  for(const c of e.checks){
+   const ev=c.evidence;
+   if(ev?.code!=null&&ev.code!==code)return null;
+   if(c.value!=null&&(!ev?.source||!ev.evidenceId||ev.unit!==c.unit||
+    time(ev.observedAt)==='待核'||time(ev.availableAt)==='待核'||ev.observedAt>ev.availableAt))return null;
+  }
+ }
+ return view;
+}
+export function appendCloseStrategies(host,{code,date,read,current}){
+ const output=h('div',{'aria-live':'polite'});
+ const load=button('复核 '+date+' 的 36 条规则',async()=>{
+  if(!current()||load.disabled)return;
+  load.disabled=true;
+  output.textContent='正在核对收盘档案…';
+  try{
+   const data=await read('/api/research/strategy36?'+new URLSearchParams({symbol:code,date}));
+   if(!current())return;
+   const view=verifiedCloseRules(data,code,date);
+   if(!view){output.textContent='证券、日期、规则或证据不一致，未采用本次结果。';return;}
+   const n=view.counts;
+   output.replaceChildren(h('p',{},code+' · '+date+' 收盘复核 · 证据不足 '+n.insufficient+' · 未命中 '+n.notMatched+
+    ' · 研究候选 '+n.researchCandidate+' · 仅供复盘，不用于交易'),
+    ...view.evaluations.map(e=>h('details',{'data-rule':e.id},
+     h('summary',{},e.name+' · '+e.label),
+     e.checks.map(c=>h('p',{},c.field+' · 观察 '+display(c.value)+' '+display(c.unit)+' · 阈值 '+display(c.op)+' '+display(c.threshold)+
+       ' · '+(c.pass===true?'符合':c.pass===false?'不符合':'未判定')+' · '+(c.reason||'')+
+       ' · 来源 '+display(c.evidence?.source)+' · 行情 '+time(c.evidence?.observedAt)+' · 可知 '+time(c.evidence?.availableAt)+
+       ' · 失效条件 '+display(c.invalidation))),
+     !e.checks.length?h('p',{},'缺少逐项证据'):null)));
+  }catch(error){
+   if(current())output.textContent=error.status===422?'缺少同日定稿日线或量价凭据。':'读取失败，请重新核对登录和数据状态。';
+  }finally{load.disabled=false;}
+ });
+ host.append(load,output);
+}

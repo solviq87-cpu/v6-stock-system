@@ -109,19 +109,32 @@ export function parseTencentMinute(payload, key, expectedDate) {
   return parsed;
 }
 
-export async function fetchTencentMinute(key, {fetchImpl, expectedDate, timeoutMs} = {}) {
+export async function fetchTencentMinute(key, opts = {}) {
+  // batch96: opts=null 解构抛错;期望日非法先发请求、对象期望日
+  // 原样回显;text 正文无体积上限直接 JSON.parse。
+  const {fetchImpl, expectedDate, timeoutMs} =
+    opts && typeof opts === 'object' ? opts : {};
   const keyMatch = typeof key === 'string' ? KEY_RE.exec(key) : null;
   const code = keyMatch?.[1] ?? null;
   if (!keyMatch) return result('invalid', code, null);
-  if (typeof fetchImpl !== 'function') return result('missing', code, expectedDate ?? null);
+  const expOk = expectedDate === undefined ||
+    (typeof expectedDate === 'string' &&
+      validDate(expectedDate.replaceAll('-', '')) &&
+      (/^\d{8}$/.test(expectedDate) || /^\d{4}-\d{2}-\d{2}$/.test(expectedDate)));
+  if (!expOk) return result('invalid', code, null);
+  if (typeof fetchImpl !== 'function')
+    return result('missing', code, expectedDate ?? null);
   try {
     const payload = await withSourceDeadline(async signal => {
       const response = await fetchImpl(
         `https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=${encodeURIComponent(key)}`,
         {signal});
       if (!response || (typeof response.ok === 'boolean' && !response.ok)) return null;
-      return typeof response.json === 'function' ? response.json()
-        : typeof response.text === 'function' ? JSON.parse(await response.text()) : null;
+      if (typeof response.json === 'function') return response.json();
+      if (typeof response.text !== 'function') return null;
+      const text = await response.text();
+      return typeof text === 'string' && text.length <= 1048576
+        ? JSON.parse(text) : null;
     }, timeoutMs);
     if (payload === null) return result('invalid', code, null);
     return parseTencentMinute(payload, key, expectedDate);

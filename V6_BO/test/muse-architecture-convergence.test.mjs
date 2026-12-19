@@ -33,12 +33,18 @@ test('权限归一真源角色：自报 owner/admin 不提权', () => {
   assert.equal(rolePermission('view', 'write').allowed, false);
 });
 
-test('全仓无弱 ok 判定（ok!==false / ok===false 自写判定）', () => {
-  for (const f of readdirSync(nova)) {
+// Separate native pages have their own transport and rejection handling.
+// Every page is checked for positive acceptance by negative comparison.
+// The central validator itself interprets explicit negative flags.
+const modules = readdirSync(nova, {recursive:true});
+test('全仓禁止 ok!==false 放行，统一契约消费者禁止自写 ok===false 判定', () => {
+  for (const f of modules) {
     if (!/\.(mjs|html)$/.test(f)) continue;
     const s = readFileSync(new URL(f, nova), 'utf8');
     for (const line of s.split('\n')) {
-      if (/ok\s*!==\s*false|ok\s*===\s*false/.test(line) && !line.includes('payloadRejection'))
+      const selfReject = f !== 'muse-wiring-state.mjs'
+        && /\bok\s*===\s*false/.test(line);
+      if (/\bok\s*!==\s*false/.test(line) || selfReject)
         assert.fail(`${f} 仍有弱 ok 判定: ${line.trim()}`);
     }
   }
@@ -55,11 +61,43 @@ test('判定真源覆盖：业务模块必须 import state 或经 runtime busine
     'muse-semantics-mod060302.mjs', 'muse-semantics-mod0912.mjs',
     'muse-wiring-semantics.mjs', 'muse-wiring-write.mjs', 'muse-wiring-cards.mjs',
   ]);
-  for (const f of readdirSync(nova)) {
+  const read = f => readFileSync(new URL(f, nova), 'utf8');
+  // Native workspaces inject the same session-scoped API. Verify each
+  // link rather than requiring transport code in a presentation module.
+  const app = read('app.js'), client = read('client.js');
+  assert.match(app, /const client=createClient\(/);
+  assert.match(app, /const api=\(path,options=\{\}\)=>\{[\s\S]*?return client\.api\(path,options\)/);
+  assert.match(app, /signal,api,workspaceNavigation:true/);
+  assert.match(client, /if\(!response\.ok\|\|data\?\.ok===false\)[^\n]*throw new ApiError/);
+  assert.match(client, /if\(response\.status===401[^\n]*\{[\s\S]*?invalidate\(\);onUnauthorized\(\);throw new ApiError/);
+  for (const f of modules) {
     if (!f.endsWith('.mjs') || exempt.has(f)) continue;
-    const s = readFileSync(new URL(f, nova), 'utf8');
-    assert.ok(s.includes('muse-wiring-state') || s.includes('businessRejection'),
-      `${f} 未接判定真源`);
+    const s = read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    if (/muse-wiring-state|businessRejection/.test(s)) continue;
+    // A module cannot combine the approved wrapper with another transport.
+    assert.doesNotMatch(s, /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|apiGet|apiPost)\b/, f);
+    let remaining = s.replace(/\bctx\.api\s*\(/g, 'checked(');
+    if (f === 'workbench-sync.mjs') {
+      assert.match(read('research-workbench.mjs'), /createWorkbenchSync\(\{api:ctx\.api,/);
+      remaining = remaining.replace(/\bapi\s*\(/g, 'checked(');
+    }
+    if (f === 'investment-assistant-view.mjs') {
+      assert.match(read('operations.js'), /renderInvestmentAssistant\(ctx,\{[^}]+\brequest\b/);
+      assert.match(read('operations.js'), /function request\(ctx,path,options\).*?await ctx\.api\(path,/);
+      remaining = remaining.replace(/\brequest\(ctx,/g, 'checked(');
+    }
+    assert.doesNotMatch(remaining, /\b(?:api|request)\s*\(/, f);
+    if (!remaining.includes('checked(')) {
+      assert.doesNotMatch(s, /['"`][^'"\n`]*\/api\//, f + ' 非展示模块须接判定真源');
+    }
+    if (f === 'muse-dispatch-cache-d.mjs') {
+      assert.match(s, /from '\.\/muse-integration-hub\.mjs'/);
+      assert.match(s, /=> dispatchIntegrated\(id,/);
+      assert.match(read('muse-integration-hub.mjs'), /isRejectedOk\(/);
+      continue;
+    }
+    // New Muse consumers may not fall back to an unguarded native path.
+    assert.doesNotMatch(f, /^(?:muse-|takeover-|account-write\.)/, f + ' 未接判定真源');
   }
 });
 
@@ -67,7 +105,7 @@ test('判定真源死 import 门禁：import 后零引用不算接真源', () =>
   // 三模块（p2a52/p3a-idem/p3a77）此前 import payloadRejection
   // 后零调用靠字符串过门禁；现要求每个真源导入名在 import 语句
   // 与注释之外至少一处引用（调用或转发），死 import 即 fail。
-  for (const f of readdirSync(nova)) {
+  for (const f of modules) {
     if (!f.endsWith('.mjs') || f === 'muse-wiring-state.mjs') continue;
     const s = readFileSync(new URL(f, nova), 'utf8');
     for (const m of s.matchAll(
@@ -221,4 +259,20 @@ test('ack 碰撞接线：形态匹配只报 pending、不误杀不放行，额�
     conditions: [{ name: 'a', ok: false, error: 'boom' }] }).state, 'error');
   assert.equal(dispatchP1a('FN100', { ok: true, runtimeReady: true,
     conditions: [{ name: 'a', ok: true, met: false }] }).state, 'error');
+});
+
+test('天枢真实写回执缺少明确成功、被锁定、拒绝或状态冲突时不报保存', async () => {
+  const {runInNewContext} = await import('node:vm');
+  const page = readFileSync(new URL('tianshu.html',nova),'utf8');
+  const source = page.slice(page.indexOf('  function livePost('),page.indexOf('  function mockEnv('));
+  assert.match(source,/function livePost/);
+  for (const response of [null,{}, {ok:'true'},{ok:false},{ok:true,locked:true},
+      {ok:true,hidden:true},{ok:true,status:'error'},{ok:true,success:false},{ok:true}]) {
+    const livePost = runInNewContext(source+'\nlivePost', {
+      window:{}, pendingReads:new Map(),sessionRequest:async()=>response,
+      envelope:(_data,status)=>status,
+    });
+    assert.equal(await livePost('/api/holdings',{},'测试'),
+      response?.ok && Object.keys(response).length === 1 && response.ok === true ? 'ok' : 'error');
+  }
 });

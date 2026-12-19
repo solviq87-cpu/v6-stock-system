@@ -1,0 +1,61 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {localCloseReview,reviewSecurity}=require('../src/core/local-close-review');
+const {auditClose}=require('../src/core/local-close-breadth');
+const {quantHistoryConditions}=require('../src/core/quant-history-conditions');
+const day='2025-03-03',at=Date.parse(day+'T15:15:00+08:00');
+const q={quoteSource:'tencent',tradeDate:day,priceBasis:'unadjusted',volumeUnit:'lots',
+  amountUnit:'CNY',canTrade:false,canNotify:false,code:'600000',name:'测试银行',price:104,
+  preClose:100,turnover:6,pct:4,volume:150,quoteAt:at,receivedAt:at+100,floatCap:42e8};
+const dates=[];
+for(let t=Date.parse(day);dates.length<21;t-=86400000){
+  if(![0,6].includes(new Date(t).getUTCDay()))dates.unshift(new Date(t).toISOString().slice(0,10));
+}
+const rows=dates.map((date,i)=>{
+  const price=i===20?104:81+i;
+  return {date,open:price,close:price,low:price,high:price,volume:i===20?150:100,turnover:4};
+});
+const k={rows,receivedAt:at+100,src:'tx',adjust:'qfq',volumeUnit:'lots',code:q.code};
+
+test('formal shrink, turnover and breakout rules retain strict bounds and prior windows',()=>{
+  const a=quantHistoryConditions(rows,4,6);
+  assert.deepEqual([a.shrink,a.moderate,a.expansion,a.breakout],[false,true,true,true]);
+  assert.equal(a.volume5,100);
+  assert.equal(a.high20,100);
+  assert.equal(quantHistoryConditions(rows,3.1,6).moderate,false);
+  assert.equal(quantHistoryConditions(rows,5.01,6).expansion,false);
+  const withVol=v=>quantHistoryConditions([...rows.slice(0,-1),{...rows.at(-1),volume:v}],4,6);
+  assert.equal(withVol(130).breakout,false);
+  assert.equal(withVol(99).shrink,true);
+});
+
+test('missing turnover history is unknown and conflicting or withdrawn inputs cannot be reviewed',()=>{
+  const result=reviewSecurity(q,{...k,rows:rows.map(r=>({...r,turnover:null}))},day,at+200);
+  assert.deepEqual(result.rules.map(r=>r.state),['unknown','miss','unknown','unknown','unknown','hit']);
+  for(const edit of [{code:'600001'},{price:102},{volume:149},{simulated:true},{canTrade:true}])
+    assert.equal(reviewSecurity({...q,...edit},k,day,at+200),null);
+  for(const edit of [{adjust:'hfq'},{receivedAt:at+202},{receivedAt:at-600000},{revoked:true},{src:'unknown'}])
+    assert.equal(reviewSecurity(q,{...k,...edit},day,at+200),null);
+});
+
+test('read-only route evidence keeps sample, market and execution scopes distinct',t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'pool-close-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const entries=Array.from({length:4000},(_,i)=>({code:String(600000+i)}));
+  const roster={source:'sina-hs_a',entries,coverage:{expectedTotal:entries.length},rosterComplete:true,fetchedAt:at+10};
+  const report={...auditClose(roster,entries.map(e=>({...q,...e})),day),roster};
+  fs.writeFileSync(path.join(dir,day+'.json'),JSON.stringify(report));
+  fs.writeFileSync(path.join(dir,q.code+'.json'),JSON.stringify(k));
+  const state={marketClock:{trading:false},closeSession:{day,archiveOnlyRead:true}};
+  const read=(quotes=[q])=>localCloseReview(state,dir,quotes,dir);
+  const r=read();
+  assert.deepEqual([r.observed,r.reviewed,r.fullMarketVerified,r.completeForScope,r.canTrade,r.canNotify],[4000,1,false,false,false,false]);
+  assert.equal(r.rows[0].rules.length,6);
+  assert.equal(r.stocks,undefined);
+  assert.equal(read([{...q,pct:3.99}]).reviewed,0);
+  assert.equal(read([q,q]),null);
+  state.marketClock.trading=true;
+  assert.equal(read(),null);
+});

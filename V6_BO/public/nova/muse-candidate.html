@@ -61,14 +61,43 @@ footer{color:#9db4d8;font-size:12px;margin:16px 0}
   canvas{height:220px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
 }
+#shell{display:flex;max-width:1560px;margin:auto;align-items:flex-start}
+#main{min-width:0;flex:1}
+#sideNav{position:sticky;top:64px;flex:0 0 238px;padding:16px;max-height:calc(100dvh - 64px);overflow:auto}
+#sideNav button{display:block;width:100%;text-align:left;margin-block:4px;border:1px solid transparent;background:transparent;color:inherit}
+#sideNav button:hover{border-color:#2a4472;color:#2fe0ff}
+#sideNav summary{padding:10px 6px;cursor:pointer;color:#a5b4fc}
+#sideNav.collapsed,#bottomNav,.overlay{display:none}
+.centerHead{position:sticky;top:0;background:#030816;z-index:20;padding:6px 14px;border-bottom:1px solid #2a4472;display:flex;gap:8px;align-items:center}
+.centerHead b{color:#2fe0ff;letter-spacing:.18em}
+#btnGlobalSearch{margin-left:auto}
+.overlay.show{display:block;position:fixed;inset:0;overflow:auto;z-index:50;padding:5vh 6vw;background:#030816f5}
+#mask.show{display:flex;align-items:end;justify-content:center}
+#sheet a{display:inline-block;padding:12px;color:inherit}
+#sheet{width:100%;max-width:680px;max-height:84dvh;overflow:auto}
+#toast{position:fixed;bottom:66px;right:10px;z-index:51;color:#2fe0ff;background:#030816;pointer-events:none}
+#fullChart{width:100%;height:62dvh}
+#searchResults button,#sheet button,#outCardDir button{margin:4px}
+body.light,body.light :is(.centerHead,section,.overlay,button,input,select,textarea,summary,.meta,.sub){background:#eaf1fb;color:#0a1c36}
+body.light section{background:white}
+section,[id^=REVIEW],[id^=R0]{scroll-margin-top:80px}
+@media(max-width:820px){
+ #sideNav,.bottombar{display:none}
+ #bottomNav:not([hidden]){display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset:auto 0 0;z-index:21;background:#0a1329;padding-bottom:env(safe-area-inset-bottom)}
+ #bottomNav button{padding:4px;font-size:14px}
+ .centerHead{padding:4px;gap:4px;font-size:14px}
+ .centerHead button{padding-inline:6px}
+}
 </style>
 </head>
 <body>
-<main>
+<header class="centerHead"><button id="navToggle" aria-label="展开或收起导航">☰</button><strong>◈ 绯曜 <b>FAYO</b></strong>
+<button id="btnGlobalSearch">搜索</button><button id="btnTheme">深浅色</button></header>
+<div id="shell"><nav id="sideNav"></nav><main id="main">
   <header class="top">
     <div>
       <h1>绯曜 FAYO · 候选正式入口</h1>
-      <p class="sub">市场 → 股票池 → 个股 → K线与判断依据 · 候选版（未签收，正式签收归主工程）</p>
+      <p class="sub">市场 → 股票池 → 个股 → K线与判断依据 · 候选版（未签收）</p>
     </div>
     <button id="btnRefresh" class="primary" type="button">刷新全部</button>
   </header>
@@ -123,21 +152,44 @@ footer{color:#9db4d8;font-size:12px;margin:16px 0}
       <select id="selPeriod">
         <option value="day">日线</option>
         <option value="week">周线</option>
-        <option value="month">月线</option>
+        <option value="month">月线</option><option value="year">年线</option>
       </select>
       <span class="meta" id="metaKline">未查询。无数据不绘假图；串股/身份不一致不绘制。</span>
     </div>
-    <canvas id="chart" width="1000" height="280" aria-label="K线图"></canvas>
+    <button id="btnKFull">K线全屏</button><span id="maLegend"></span><canvas id="chart" width="1000" height="280" aria-label="K线图"></canvas>
     <div id="outBasis"></div>
   </section>
 
   <section id="secCoreChain">
+    <details><summary>模拟盘隔离回放（假设账，非真实账户）</summary>
+    <label for="inPaperReplay">回放数据（JSON，含日线、初始现金与指令）</label>
+    <textarea id="inPaperReplay" maxlength="1000000"></textarea>
+    <button type="button" id="btnPaperReplay">逐笔回放</button>
+    <div id="outPaperReplay" aria-live="polite"></div></details>
     <h2>5 · 核心链（真实行情→融合→流水线裁决）</h2>
     <p class="meta">用上方个股代码经多源并行桥（分字段分场景路由，quote 腾讯+新浪双源并行分发合并、冲突桥门禁 blocked 不升级裁决，未接字段如实 missing）调用核心链（新浪主+腾讯备交叉、多周期七档辅助证据同族只计1票）；证据/池/双账等业务输入未接通前逐项列缺失，不造数、不下信号。浏览器直连新浪可能被跨域拦截，失败如实显示。</p>
     <button id="btnFlow" type="button">运行市场→池→选股→K线流程</button> <button id="btnCoreChain" type="button">运行核心链</button><div id="outFlow" aria-live="polite"></div>
+    <p class="meta">优先核验腾讯名册，由新浪 hs_a 补科创板688/北交所bj920。零鉴权不等于授权。失败回退页面名册（非权威），不冒充沪深北全市场。自选无真源路由，未判定不造名单。手动触发不冒充异动插队。</p>
+    <button id="btnScanFull" type="button">触发全市场扫描轮（非权威名册）</button>
+    <button id="btnScanFocus" type="button">触发重点扫描轮（持仓/模拟/选中股）</button>
+    <div id="outScan" aria-live="polite"></div>
     <div id="outCoreChain" aria-live="polite"></div>
   </section>
 
+  <section>
+    <h2>116 逐项登记</h2>
+    <button id="btnP1aAudit" type="button">核对已取证据</button>
+    <button id="btnP1aPublicSupply" type="button">公开14逐号证据闭环</button>
+
+    <pre id="outP1aAudit" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:24rem;overflow:auto"></pre>
+  </section>
+  <section id="secFeishu">
+    <h2>飞书五类通知 · 本机队列</h2>
+    <p class="meta">飞书通知恒 not_sent:真实通道待本人服务端配置</p>
+    <details><summary>查看关联编号</summary>R21/REPORT04/EV07/FLOW07/FLOW08/C25/SYS14/SYS23</details>
+    <button id="btnFeishuRefresh" type="button">刷新本机记录</button>
+    <pre id="outFeishu" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:24rem;overflow:auto"></pre>
+  </section>
   <section id="sec423">
     <h2>逐项校验（三派发唯一真源定版）</h2>
     <p class="meta">编号归属与计数只认三派发唯一真源（integrated&gt;batch72&gt;dispatch423，owner 唯一计数判定，影子成员如实列示不重复计数；仅真源标记者补跑影子作补充证据，补充拒绝降级、补充通过不升级）。载荷留空依次用宿主注入真实回包（window.__FAYO_LIVE_ENTRY__.injectRealPayloads，正式入口隔离注入面）、页面已取回包；手动粘贴 JSON 覆盖且标注非真实回包。注入回包与判定交易日不一致标 stale 降级；刷新/401/身份或交易日变化即清注入，旧身份回包不串判定。缺参显缺失、串项拒绝，通过不升级签收（真实回包逐卡/真机未验）。P3-A69（已接19：锁干跑4+查询只读15；内部50：股票池响应35+敏感配置15）经 hub 注入两隔离环异步展示隔离状态（中央接线后入口展示 69/69，内部50 writeState 恒 pending-backend-contract 只认 p3a58 路由防双判定）：全内存 mock、不执行真实写/真实 POST，同步派发被拒（非 edit 会话/串项/载荷被拒）或隔离环异常/代际失效时显未判定，不冒充写成功。P1-B backend10 已登记 integrated 唯一 owner，宿主供给隔离单实例+可信身份时真执行隔离后台、无供给只贴契约明示缺供数；batch72-only20 唯一 owner=batch72 不双判定。P2-A 项派发带页面交易日与 roster（页面已取回包 code-name 汇总，非权威全名册）：交易日未取到时 latest 报价新鲜度未判定不 consumed，roster 未提供时 code-name 绑定未核、consumed 入口层降级未判定；改编号/载荷即清旧结果。</p>
@@ -166,7 +218,16 @@ footer{color:#9db4d8;font-size:12px;margin:16px 0}
     口径说明：前端权限守卫只决定「发不发请求」，不构成权限；真实身份与角色以服务端会话为准（见 server/ 隔离服务端模块，待主工程集成）。
     本页只读，不触发任何写路由、不发通知、不操作账户。命中/条件/形态均为研究依据展示，不冒充正式信号；缺失显 —，估算口径如实标注。
   </footer>
-</main>
+<section id="secDirectory"><h2>40卡目录</h2><input type="search" aria-label="筛选卡片" id="cardFilter"><div id="outCardDir"></div></section>
+<section id="secRadar"><h2>Radar24</h2><p id="metaRadar"></p><div id="outRadar24"></div></section>
+<section id="secReview"><h2>复盘13</h2><p id="metaReview"></p>
+<button id="btnReviewPerf">核对五期限绩效</button><pre id="outReviewPerf"></pre>
+<button id="btnReviewClosure">核对复盘证据</button><pre id="outReviewClosure"></pre><div id="outReview13"></div></section>
+</main></div>
+<div id="mobileAction"><nav id="bottomNav" hidden><button data-page="command">指挥</button><button data-page="market">市场</button><button data-page="pick">选股</button><button data-page="radar">雷达</button><button data-page="more">更多</button></nav></div>
+<div class="overlay" id="searchOverlay"><button id="searchClose">关闭</button><input id="searchInput" aria-label="搜索股票和功能"><div id="searchResults"></div></div>
+<div class="overlay" id="mask"><section id="sheet"></section></div>
+<div class="overlay" id="kFull"></div><div role="status" id="toast"></div>
 
 <nav class="bottombar" aria-label="快捷导航">
   <button type="button" data-go="secMarket">市场</button>
@@ -183,11 +244,20 @@ import { poolBoard, evidenceBoard } from './muse-wiring-shell.mjs';
 import { aggregateKline, hitReasons } from './muse-wiring-stock.mjs';
 import { klineFieldView, fourteenEvidenceView } from './muse-wiring-module04.mjs';
 import { permissionFor } from './muse-wiring-permissions.mjs';
+import { autoEnqueueSignals, feishu14Evidence } from './muse-feishu14-closure.mjs';
+import { deriveP1aLiveSupply } from './muse-p1a-live-supply.mjs';
+import { auditP1aRealPayloads } from './muse-p1a-closeout.mjs';
+import { fetchP1aPublicSupply, adjudicateP1a116Closure, P1A_PUBLIC14_IDS } from './muse-p1a-public-supply.mjs';
 import { createLiveEntryMount } from './muse-live-entry.mjs';
 import { simulateContract, rt095Status } from './muse-closure-batch3.mjs';
 import { dualViewportSimulation, validateNoEvidenceCard, createCandidateChain } from './muse-closure-batch5.mjs';
-import { validateBoundCard, batch4Coverage, parseSinaQuote, fetchSinaQuotes } from './muse-closure-batch4.mjs';
-import { fetchTencentQuote } from './muse-quote-backup.mjs';
+import { validateBoundCard, batch4Coverage, parseSinaQuote } from './muse-closure-batch4.mjs';
+import { createMarketSupply } from './muse-source-supply.mjs';
+import { createScanCoreBridge } from './muse-scan-core-bridge.mjs';
+import { createRefreshGuard } from './muse-workbench-market.mjs';
+import { MarketScheduler } from './muse-market-scheduling.mjs';
+import { deriveFocusRoster } from './muse-focus-roster.mjs';
+import { normalizeStockCode } from './muse-code-normalize.mjs';
 import { runRoutedCoreChain } from './muse-source-core-bridge.mjs'; // 多源并行桥真进候选核心链调用
 import { redactText, stripSensitive } from './muse-wiring-sensitive.mjs';
 import { payloadRejection, observationSimulated } from './muse-wiring-state.mjs';
@@ -205,11 +275,12 @@ const fmt = (v) => (v === null || v === undefined || v === '' ||
 const esc = (v) => escapeHtml(fmt(v));
 
 // ---- 连接层：优先主工程 client.js（同源鉴权），缺失时同源 fetch；standalone 失败如实 ----
+import { projectStateRead } from './market-read-scope.mjs';
 let clientApi = null;
 let standalone = false;
 try {
   const mod = await import('./client.js');
-  if (typeof mod.createClient === 'function') {
+  if (location.origin && location.origin !== 'null' && typeof mod.createClient === 'function') {
     const client = mod.createClient({ onUnauthorized: () => clearAll('401') });
     if (typeof client?.api === 'function') clientApi = (route, opts) => client.api(route, opts);
   }
@@ -218,6 +289,13 @@ if (!clientApi) standalone = true;
 $('pillMode').textContent = standalone ? '连接：独立打开（同源接口尝试）' : '连接：主工程 client';
 $('pillMode').className = 'pill' + (standalone ? ' warn' : ' ok');
 
+import { MaterializedCache } from './muse-storage-snapshot.mjs';
+import { KlineCache } from './muse-market-scheduling.mjs';
+const coreSharedCache = new MaterializedCache({maxEntries: 8192});
+const coreKlineCache = new KlineCache({ planCache: coreSharedCache });
+window.__FAYO_CACHE_STATUS__ = () => ({ entries: coreSharedCache.size,
+  sharedPlan: coreKlineCache.planCache === coreSharedCache });
+let sessionAuthenticated = null, authPayloadAll = {};
 let sessionRole = null;      // 只来自 /api/state 回包的 sessionRole（服务端会话），本页不自报
 let tradeDay = null;
 let statePayload = null;
@@ -232,12 +310,18 @@ let fetchedDayBars = null;
 let lastKlinePeriod = null;
 let lastAnalyzePayload = null;
 let lastAnalyzeCode = null;
-const gen = { market: 0, pools: 0, stock: 0, kline: 0, core: 0, flow: 0, identity: 0, check423: 0, card: 0 };
+const gen = { p1a: 0, market: 0, pools: 0, stock: 0, kline: 0, core: 0, flow: 0, identity: 0, check423: 0, card: 0 };
 const p3a69Guard = createP3a69DisplayGuard();
 const p3a69LocalBackend = createP3a69LocalBackend(); // 任务G:隔离账号本地后端单实例(内存,零真实POST),ctx角色只认服务端sessionRole // P3-A69 异步展示代际守卫：刷新/身份/输入变化即失效在途结果
 // H3/H4/H5: 派生区(流程/核心链/校验)统一失效——递增代际使在途旧结果
 // 写回前被拦下(慢旧/双击/ABA/401后复活),并清区+归档,不留无标签残留。
+let lastPickReview = null;
+const reviewVersion={outReviewClosure:0,outReviewPerf:0};
 function invalidateDerived() {
+  lastPickReview = null;reviewVersion.outReviewClosure++;reviewVersion.outReviewPerf++;
+  $('outReviewPerf').textContent='';$('outReviewClosure').textContent='';
+  delete window.__FAYO_REVIEW_SUPPLY__;
+  invalidateP1a();
   fetchedDayBars = null;
   gen.flow++; gen.core++; gen.check423++; gen.card++; // check423/card: 异步校验结果同失效
   p3a69Guard.invalidate(); // 同身份刷新也失效 P3-A69 在途隔离展示
@@ -289,6 +373,7 @@ const searchSess = createSearchSession();
 // 已被清，此处不另存副本、不借旧回包冒充本次。
 function fetchedPayloadByRoute() {
   const out = {};
+  for (const [route, data] of Object.entries(authPayloadAll)) out[route] = data;
   if (statePayload) out['/api/state'] = statePayload;
   for (const [route, d] of Object.entries(poolPayloadAll || {}))
     if (d && typeof d === 'object') out[route] = d;
@@ -398,6 +483,33 @@ function entryP2a52Text(v, ctx) {
 // role/ctx 只认本页服务端会话与可信交易日，注入方不能自报提权；
 // 注入新回包即清旧校验结果防串包，401/身份变化/刷新清注入（见各处）。
 const liveEntry = createLiveEntryMount({
+  ledger26Storage: (() => {
+    const key = '__fayo_ledger26_probe__';
+    try {
+      const storage = window.localStorage;
+      if (storage.getItem(key) != null) return null;
+      storage.setItem(key, '1');
+      storage.removeItem(key);
+      return storage;
+    } catch { return null; }
+  })(),
+  executionSupply: (id, meta) => meta?.sourceKind === 'fetched' && !meta.stale
+    ? deriveP1aLiveSupply(fetchedPayloadByRoute(), checkCtx()) : {},
+  getInternal22: () => {
+    const host = window.__FAYO_INTERNAL22__;
+    const day = trustedTradeDay();
+    return sessionRole === 'edit' && day && host?.tradeDay === day ? host : null;
+  },
+  feishuNotifyStorage: (() => {
+    try {
+      const key = '__fayo_feishu_notify_probe__' + Date.now();
+      localStorage.setItem(key, '1');
+      const ok = localStorage.getItem(key) === '1';
+      localStorage.removeItem(key);
+      return ok ? localStorage : null;
+    } catch { return null; }
+  })(),
+  getSessionAuthenticated: () => sessionAuthenticated,
   getSessionRole: () => sessionRole ?? 'unknown',
   getCtx: () => checkCtx(),
   // backend10 真执行供数：mount 持有单实例（config 无策略/
@@ -419,6 +531,144 @@ const liveEntry = createLiveEntryMount({
   },
 });
 window.__FAYO_LIVE_ENTRY__ = liveEntry;
+$('inPaperReplay').addEventListener('input', () => {
+  $('outPaperReplay').innerHTML = '输入已变更，旧结果已清空';
+});
+$('btnPaperReplay').onclick = () => {
+  const out = $('outPaperReplay');
+  out.innerHTML = '假设账，非真实账户 · 未判定，零回放';
+  const text = $('inPaperReplay').value;
+  if (text.length > 1000000) return;
+  let input;
+  try { input = JSON.parse(text); } catch { return; }
+  if (!input || Array.isArray(input) || typeof input !== 'object') return;
+  const report = liveEntry.paperReplay(input);
+  const rows = report.entries.map(row => '<p>' +
+    esc(row.fillDay) + ' · ' + (row.side === 'buy' ? '买入' : '卖出') +
+    ' ' + esc(row.qty) + ' 股 · 成交价 ' + esc(row.fillPrice) +
+    ' · 费用 ' + esc(row.fee) + ' · 现金后(假设账) ' + esc(row.cashAfter) +
+    ' · 成交价=次根开盘:' + (row.checks?.fillEqualsNextOpen ? '是' : '否') + '</p>');
+  const end = report.finalProjection;
+  out.innerHTML = '<p>' + esc(report.sourceLabel) + ' · verdict=' + esc(report.verdict) +
+    ' · ' + esc(report.reason || '') + ' · bars 来源申报=' + esc(report.barsSource || '未提供') +
+    '</p>' + (rows.join('') || '无成交投影条目') +
+    (end ? '<p>期末投影（假设账，非真实账户，未落账） · 现金 ' + esc(end.cash) +
+      ' · 持仓 ' + esc(end.holdings) + ' · 可卖 ' + esc(end.sellable) + '</p>' : '') +
+    '<p>countsAsReal=' + esc(report.countsAsReal) + '、persisted=' + esc(report.persisted) +
+    '、realAccount=' + esc(report.realAccount) + '</p>';
+};
+let p1aPublicSupply = null;
+function invalidateP1a() {
+  gen.p1a++; p1aPublicSupply = null;
+  delete window.__FAYO_P1A_AUDIT__;
+  delete window.__FAYO_INTERNAL22_STATUS__;
+  $('outP1aAudit').textContent = '';
+  $('btnP1aPublicSupply').disabled = false;
+}
+function runP1aAudit() {
+  const ctx = checkCtx();
+  const routeTable = fetchedPayloadByRoute();
+  const fetched = deriveP1aLiveSupply(routeTable, ctx);
+  const internal = liveEntry.supplyInternal22();
+  const internal22Supplied = internal.ok && internal.sourceKind === 'fetched'
+    ? liveEntry.internal22Supply() : null;
+  window.__FAYO_INTERNAL22_STATUS__ = liveEntry.internal22Summary();
+  const publicRows = p1aPublicSupply?.tradeDay === ctx.tradeDay
+    ? p1aPublicSupply.supplyById : {};
+  // 宿主直供只能作候选证据，不能借用页面请求的 fetched 身份。
+  const hostRows = internal22Supplied?.supplyById ?? {};
+  const mergedSupplyById = {...publicRows, ...fetched.supplyById};
+  const audit = auditP1aRealPayloads({
+    routeTable, poolDenominators:fetched.poolDenominators,
+    payloadById:mergedSupplyById, sourceKind:ctx.tradeDay && statePayload ? 'fetched' : 'empty'
+  }, {...ctx, role:sessionRole ?? 'unknown'});
+  const closure = adjudicateP1a116Closure(audit, mergedSupplyById);
+  window.__FAYO_P1A_AUDIT__ = {total:audit.total, byState:audit.byState,
+    completeIds: closure.completeIds, verdicts:closure.verdicts, formallyAcceptedNew:0};
+  const count = P1A_PUBLIC14_IDS.filter(id => publicRows?.[id]).length;
+  $('outP1aAudit').textContent = [
+    ctx.tradeDay || '无可信交易日', closure.line,
+    '公开证据 ' + count + '/14，内部候选 ' + Object.keys(hostRows).length + '/22',
+    ...closure.verdicts.map(v => v.id + (Object.hasOwn(hostRows, v.id) ? '（有内部候选，未作真实核验）' : '') + ' · ' + v.state + ' · ' + v.verdict + ' ' + (v.lacking ?? ''))
+  ].join('\n');
+}
+async function runP1aPublicSupply() {
+  invalidateP1a();
+  const day = trustedTradeDay(), code = selectedCode, epoch = gen.p1a;
+  const out = $('outP1aAudit');
+  if (!day || !sessionRole) { out.textContent = '无可信交易日或有效会话'; return; }
+  if (!/^\d{6}$/.test(code ?? '')) { out.textContent = '请先选择个股'; return; }
+  $('btnP1aPublicSupply').disabled = true;
+  out.textContent = '正在获取公开证据…';
+  try {
+    const supplied = await fetchP1aPublicSupply({tradeDay:day, code});
+    if (epoch !== gen.p1a || code !== selectedCode || day !== trustedTradeDay()) return;
+    p1aPublicSupply = {tradeDay:day, supplyById:supplied.supplyById};
+    runP1aAudit();
+  } catch {
+    if (epoch === gen.p1a) out.textContent = '公开证据获取失败，请稍后重试。';
+  } finally {
+    if (epoch === gen.p1a) $('btnP1aPublicSupply').disabled = false;
+  }
+}
+$('btnP1aAudit').onclick = runP1aAudit;
+$('btnP1aPublicSupply').onclick = runP1aPublicSupply;
+window.__FAYO_FEISHU_NOTIFY_STATUS__ = () => liveEntry.feishuNotifySummary();
+
+
+const feishuSection = ['飞书五类','secFeishu'];
+let lastFeishuAuto = null;
+function renderFeishu() {
+  const out = $('outFeishu');
+  out.textContent = '';
+  if (sessionRole !== 'edit' || sessionAuthenticated !== true) {
+    lastFeishuAuto = null;
+    out.textContent = '需已认证编辑会话查看本机队列。';
+    return;
+  }
+  try {
+    const chain = liveEntry.feishuNotifySupply();
+    const entries = chain?.list();
+    if (!Array.isArray(entries)) {
+      out.textContent = '本机队列不可用，未发送。'; return;
+    }
+    const {signalEvidence, missingIds, alarms} = feishu14Evidence({
+      auto:lastFeishuAuto, entries, status:chain.status(), channel:chain.channelStatus()
+    });
+    const lines = ['信号证据组装 ' + signalEvidence.withEvidence + '/' + signalEvidence.total,
+      '待核对 ' + (missingIds.join('、') || '无'), ...alarms];
+    for (const row of signalEvidence.rows) {
+      lines.push([row.signalId, row.code, row.cardType, row.state, row.delivery.state].join(' · '));
+      if (row.evidenceMissing) lines.push('证据缺失未判定');
+      for (const e of row.evidence) {
+        lines.push([e.label, e.value ?? '—', e.source, e.asOf].join(' · '));
+      }
+    }
+    out.textContent = redactText(lines.join('\n'));
+  } catch { out.textContent = '队列读取失败，未发送。'; }
+}
+function feishuAutoEnqueue(signals) {
+  const day = trustedTradeDay();
+  if (!day || sessionRole !== 'edit' || sessionAuthenticated !== true || !Array.isArray(signals))
+    return autoEnqueueSignals(null, []);
+  lastFeishuAuto = autoEnqueueSignals(liveEntry.feishuNotifySupply(),
+    signals.filter(s => s?.day === day));
+  renderFeishu();
+  return lastFeishuAuto;
+}
+function drainBusinessSignals(r) {
+  try {
+    if (Array.isArray(r?.notifySignals) && sessionRole === 'edit' && sessionAuthenticated === true)
+      feishuAutoEnqueue(r.notifySignals);
+    else renderFeishu();
+  } catch {
+    lastFeishuAuto = null;
+    $('outFeishu').textContent = '信号处理失败，请刷新本机记录。未发送。';
+  }
+}
+window.__FAYO_FEISHU_AUTO_ENQUEUE__ = feishuAutoEnqueue;
+$('btnFeishuRefresh').onclick = renderFeishu;
+$(feishuSection[1]).dataset.title = feishuSection[0];
 
 function setStep(n, cls, text) {
   const el = $('step' + n);
@@ -445,7 +695,10 @@ function errText(e) {
 // 统一只读请求：权限守卫（未知角色仅以 view 最小口径探 /api/state 等查看路由，
 // 编辑路由不发请求）+ 超时 + 401 清空 + 业务拒绝判定。服务端仍做真实身份校验。
 async function apiGet(route) {
-  const guardRole = sessionRole ?? 'view';
+  const requestIdentity = gen.identity;
+  const probePath = route.split('?')[0];
+  if (!sessionRole && !(probePath === '/api/state')) throw new Error('unknown-role-probe-only');
+  const guardRole = sessionRole || 'view';
   const perm = permissionFor(guardRole, 'GET', route);
   if (!perm.allow) {
     const e = new Error('permission-denied:' + perm.reason);
@@ -461,7 +714,7 @@ async function apiGet(route) {
           () => rej(Object.assign(new Error('timeout'), { code: 'TIMEOUT' })), 10000)),
       ]);
     } catch (e) {
-      if (e?.status === 401) clearAll('401');
+      if (e?.status === 401 && requestIdentity === gen.identity) clearAll('401');
       throw e;
     }
   } else {
@@ -473,7 +726,7 @@ async function apiGet(route) {
         headers: { accept: 'application/json' }, signal: ctrl.signal,
       });
       if (res.status === 401) {
-        clearAll('401');
+        if (requestIdentity === gen.identity) clearAll('401');
         throw Object.assign(new Error('unauthorized'), { status: 401 });
       }
       let parsed = null;
@@ -483,6 +736,7 @@ async function apiGet(route) {
       data = parsed;
     } finally { clearTimeout(timer); }
   }
+  if (probePath === '/api/state') data = projectStateRead(data).state;
   if (businessRejected(data)) {
     throw new Error(redactText(data?.error?.message ?? data?.error ?? data?.reason ?? '业务拒绝'));
   }
@@ -490,6 +744,13 @@ async function apiGet(route) {
 }
 
 function clearAll(reason) {
+  centerShell.reset();
+  $('inPaperReplay').value = ''; $('outPaperReplay').innerHTML = '';
+  resetScan();
+  sessionAuthenticated = null;
+  renderFeishu();
+  authPayloadAll = {}; // 身份变化立即清理设备信息
+  delete window.__FAYO_INTERNAL22__;
   liveEntry.clearRealPayloads('identity-clear:' + reason);
   sessionRole = null; tradeDay = null; statePayload = null; matchesPayload = null; loadedDayShanghai = null;
   poolsView = []; poolPayloadAll = {}; selectedPool = null; selectedCode = null; lastKlineRows = []; lastKlineCode = null; lastKlinePeriod = null; lastAnalyzePayload = null; lastAnalyzeCode = null;
@@ -516,22 +777,30 @@ function clearAll(reason) {
 // ---- 1 · 市场 ----
 async function loadMarket() {
   const g = ++gen.market;
+  sessionAuthenticated = null;
+  authPayloadAll = {};
+  renderFeishu();
   setStep(1, 'current', '查询中…');
   $('metaMarket').textContent = '查询 /api/state 中…';
   try {
     const data = await apiGet('/api/state');
     if (g !== gen.market) return false;
     statePayload = data;
+    if (sessionRole && (data?.sessionRole!==sessionRole || data?.marketClock?.day!==tradeDay)) centerShell.reset();
+    centerShell.market(data);
+    sessionAuthenticated = typeof data?.authenticated === 'boolean' ? data.authenticated : null;
     const prevRole = sessionRole, prevDay = tradeDay;
     sessionRole = (data?.sessionRole === 'edit' || data?.sessionRole === 'view')
       ? data.sessionRole : null;
     tradeDay = data?.marketClock?.day ?? null;
     loadedDayShanghai = todayShanghai();
     if (sessionRole !== prevRole || tradeDay !== prevDay) {
-      gen.identity++; invalidateDerived(); // 身份/交易日变化:旧派生结果失效
+      gen.identity++; resetScan(); invalidateDerived(); // 身份/交易日变化:旧派生结果失效
+      delete window.__FAYO_INTERNAL22__;
       liveEntry.clearRealPayloads('identity-or-day-changed');
     }
     setIdentity();
+    drainBusinessSignals(data);
     const m = marketOverview(data, null);
     const state = classifyState({ data, status: data?.marketClock?.trading === false ? 'closed' : null });
     $('metaMarket').textContent =
@@ -550,12 +819,23 @@ async function loadMarket() {
           '</table></div>'
         : '<p class="miss">指数缺失，如实显示不造数。</p>') +
       `<p>市场情绪：${escapeHtml(mood)}</p>`;
+    const b = data.localCloseBreadth;
+    if (b?.kind === 'local-close-breadth' && b.canTrade === false && b.canNotify === false &&
+        Number.isSafeInteger(b.observed) && b.observed > 0 && b.observed <= b.total &&
+        [b.adv,b.dec,b.flat,b.total].every(n => Number.isSafeInteger(n) && n >= 0) &&
+        b.adv + b.dec + b.flat === b.observed) {
+      $('outMarket').innerHTML += '<p>收盘分布 · ' + esc(b.day) + ' · ' + esc(b.source) +
+        ' · 有量样本 ' + b.observed + '/' + b.total + ' · 上涨 ' + b.adv + ' · 下跌 ' +
+        b.dec + ' · 平盘 ' + b.flat + ' · 仅供历史复核</p>';
+    }
     setStep(1, 'done', '已查询 · ' + fmt(tradeDay));
     return true;
   } catch (e) {
     if (g !== gen.market) return false;
+    centerShell.reset();
     statePayload = null; sessionRole = null; tradeDay = null;
-    gen.identity++; invalidateDerived(); setIdentity();
+    renderFeishu();
+    gen.identity++; resetScan(); invalidateDerived(); setIdentity();
     $('outMarket').innerHTML = '';
     $('metaMarket').innerHTML = '<span class="err">市场查询失败：' + escapeHtml(errText(e)) + '</span>' +
       (standalone ? '（独立打开模式无后端时属预期，接入正式入口后重试）' : '');
@@ -567,6 +847,19 @@ async function loadMarket() {
 // ---- 2 · 股票池 ----
 const POOL_ROUTES_VIEW = ['/api/quant-picks', '/api/auction-resonance', '/api/intraday-strong', '/api/v6/matches'];
 const POOL_ROUTES_EDIT = ['/api/wash-trend', '/api/preseal', '/api/shortline'];
+async function loadAuthRoutes() {
+  if (sessionRole !== 'edit') return;
+  const identity = gen.identity, market = gen.market;
+  for (const path of ['/api/lock/pending-status', '/api/devices']) {
+    // pending-status requires the original pending browser's request ID.
+    if (path === '/api/lock/pending-status') continue;
+    try {
+      const data = await apiGet(path);
+      if (identity !== gen.identity || market !== gen.market || sessionRole !== 'edit') return;
+      authPayloadAll[path] = stripSensitive(data);
+    } catch (error) { if (error?.status === 401) return; }
+  }
+}
 async function loadPools() {
   const g = ++gen.pools;
   setStep(2, 'current', '查询中…');
@@ -642,8 +935,8 @@ function renderPoolRows() {
 }
 
 // ---- 3 · 个股 + 4 · K线依据 ----
-function drawKline(rows) {
-  const canvas = $('chart');
+function drawKline(rows,canvas=$('chart')) {
+  if (!rows.length && canvas === $('chart')) centerShell.chart(null,[]);
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const w = canvas.clientWidth || 1000;
   const h = canvas.clientHeight || 280;
@@ -672,6 +965,15 @@ function drawKline(rows) {
     ctx.strokeRect(x - bw * 0.3, y(Math.max(r.open, r.close)), Math.max(1, bw * 0.6),
       Math.max(1, Math.abs(y(r.open) - y(r.close))));
   });
+  for (const [n,color] of [[5,'#2fe0ff'],[10,'#ffc857'],[20,'#a78bfa'],[60,'#fff']]) {
+    let sum=0;
+    ctx.beginPath(); ctx.strokeStyle=color;
+    valid.forEach((bar,i)=>{
+      sum+=bar.close-(i>=n?valid[i-n].close:0);
+      if(i>=n-1)ctx[i===n-1?'moveTo':'lineTo']((i+.5)*bw,y(sum/n));
+    });
+    ctx.stroke();
+  }
   ctx.fillStyle = '#eef5ff';
   ctx.fillText(`${valid[0].date} ~ ${valid[valid.length - 1].date} · ${valid.length} 根 · 高 ${hi} 低 ${lo}`, 10, 16);
 }
@@ -701,7 +1003,7 @@ async function selectStock(code, source) {
   $('outStock').innerHTML = ''; $('outBasis').innerHTML = '';
   $('metaKline').textContent = 'K线查询中…';
   drawKline([]);
-  const period = $('selPeriod').value;
+  const period = $('selPeriod').value || 'day';
   const stale = () => gStock !== gen.stock || gKline !== gen.kline || selectedCode !== code;
 
   // 个股分析（十四条件同源回包）与 K 线并行，互不遮蔽
@@ -750,7 +1052,8 @@ async function selectStock(code, source) {
   } else {
     const kv = klineFieldView(kRes.d, { code, date: day10(tradeDay) ?? undefined });
     // 红队2 H1:聚合层传期望代码复核行级身份(与 klineFieldView 双拦)
-    const agg = aggregateKline(kRes.d.rows || [], period, { code });
+    const agg = period === 'year' ? centerShell.aggregatePeriod(kRes.d.rows || [], period, code)
+      : aggregateKline(kRes.d.rows || [], period, { code });
     if (kv.state === 'identity_mismatch' || kv.state === 'error' || kv.state === 'missing') {
       $('metaKline').textContent = `K线回包 ${kv.state}：${kv.note || '身份/数据异常'}，不绘制不展示旧图。`;
       drawKline([]);
@@ -772,6 +1075,7 @@ async function selectStock(code, source) {
         fetchedDayBars = kRes.d;
       klineLastDay = (kRes.d.rows || []).map((r) => day10(r?.date)).filter(Boolean).sort().at(-1) ?? null;
       klineFresh = freshness(klineLastDay);
+      centerShell.chart(code,kRes.d.rows || []);
       drawKline(agg.rows);
       $('metaKline').textContent =
         `代码=${fmt(kRes.d.code)} · 周期=${period} · 日线 ${fmt(kRes.d.rows?.length)} 根 · 聚合 ${agg.rows.length} 根 · ` +
@@ -788,7 +1092,7 @@ async function selectStock(code, source) {
     ? day10(matchesPayload.tradeDate ?? matchesPayload.day ?? matchesPayload.date) : null;
   const matchesFresh = freshness(matchesDay);
   const hits = matchesPayload ? hitReasons(matchesPayload, { code }) : null;
-  const ev = evidenceBoard(matchesPayload ? { '/api/v6/matches': matchesPayload } : {}, sessionRole ?? 'view');
+  const ev = evidenceBoard(matchesPayload ? { '/api/v6/matches': matchesPayload } : {}, sessionRole ?? 'unknown');
   const basis = [];
   basis.push('<h3>判断依据（研究展示，非正式信号）代码=' + esc(code) +
     ' · 交易日=' + esc(tradeDay) + ' · matches日期=' + esc(matchesDay) +
@@ -845,6 +1149,17 @@ async function selectStock(code, source) {
     `${escapeHtml(k)}=<span class="${/缺失|失败|不计可判|identity_mismatch|stale|unknown|降级/.test(v) ? 'miss' : 'ok-text'}">${escapeHtml(v)}</span>`).join(' · ') +
     '。任一缺失或 stale/日期未知时结论降级为「依据不完整」，不冒充正式信号。</p>');
   $('outBasis').innerHTML = basis.join('');
+  if (sessionRole === 'edit' && fetchedDayBars && klineLastDay && klineLastDay === analyzeDay &&
+      aRes.d?.code === code && klineLastDay <= tradeDay && typeof $('outBasis').append === 'function') {
+    const current = () => !stale() && requestedIdentity === gen.identity &&
+      requestedMarket === gen.market && sessionRole === 'edit';
+    try {
+      const { appendCloseStrategies } = await import('./close-strategy-panel.mjs');
+      if (current()) appendCloseStrategies($('outBasis'), { code, date: klineLastDay, read: apiGet, current });
+    } catch {
+      if (current()) $('outBasis').append('收盘规则组件未载入，请刷新。');
+    }
+  }
 }
 
 // ---- 搜索 ----
@@ -917,7 +1232,7 @@ $('btnFlow').onclick = async () => {
   }
   if (staleFlow()) return; // 静默放弃:新区/清空状态归最后一次意图,不写取消文案覆盖
   const r = runMarketPoolStockFlow({ market: snap.market,
-    poolPayload: snap.poolPayload, role: roleSnap ?? 'view', code, day: daySnap,
+    poolPayload: snap.poolPayload, role: roleSnap ?? 'unknown', code, day: daySnap,
     klineRows: snap.klineRows, klineCode: snap.klineCode, klinePeriod: snap.klinePeriod,
     analyzePayload: snap.analyzePayload, analyzeCode: snap.analyzeCode,
     strategy36Payload: s36, strategy36Code: s36 ? code : null,
@@ -948,10 +1263,79 @@ $('btnFlow').onclick = async () => {
   }
   renderFlow(r, '已存');
 };
+let coreMarketSupply, coreMarketScheduler, coreScanBridge;
+let scanGeneration = 0;
+let workbenchKey, workbenchRefreshGuard;
+function workbenchGuard(code, day) {
+  const key = [scanGeneration, code, day].join('/');
+  if (workbenchKey !== key) {
+    workbenchKey = key;
+    workbenchRefreshGuard = createRefreshGuard();
+  }
+  return workbenchRefreshGuard;
+}
+import { wikidata260MappingInput } from './muse-industry-wikidata260-data.mjs';
+function resetScan() {
+  const generation = ++scanGeneration;
+  const fetchPublic = (url, opts) => {
+    if (generation !== scanGeneration) throw new Error('扫描身份已失效');
+    return fetch(url, { ...opts, credentials: 'omit' });
+  };
+  coreMarketSupply = createMarketSupply({ fetchImpl: fetchPublic,
+    materializedCache: coreSharedCache });
+  coreMarketScheduler = new MarketScheduler();
+  coreScanBridge = createScanCoreBridge({ supply: coreMarketSupply,
+    scheduler: coreMarketScheduler, scanCache: coreSharedCache,
+    fetchImpl: fetchPublic, targetDayFn: () => tradeDay || todayShanghai(),
+    onShard: () => { if (generation === scanGeneration) renderScanStatus(); } });
+  if (window.__FAYO_SCREEN_PROFILE__) coreScanBridge.setScreenProfile(window.__FAYO_SCREEN_PROFILE__);
+  const supplied = window.__FAYO_INDUSTRY_MAPPING__ != null;
+  const mapping = supplied ? coreScanBridge.setIndustryMapping(window.__FAYO_INDUSTRY_MAPPING__)
+    : coreScanBridge.setIndustryMapping(wikidata260MappingInput());
+  window.__FAYO_INDUSTRY_MAPPING_STATUS__ = Object.freeze({
+    source: supplied ? 'host' : 'wikidata260-cc0-default',
+    mapped: mapping.mappedCount ?? 0,
+    coverage: !mapping.ok ? 'undetermined' : supplied ? 'host-supplied'
+      : 'partial-255-of-5582-uncovered-undetermined'
+  });
+  $('outScan').textContent = '扫描状态已随身份失效清空';
+}
+function renderScanStatus(message = '') {
+  const snap = coreScanBridge.snapshot();
+  if (snap.watchPool?.state === 'candidates') {
+    message += ' 观察池候选（非买入信号，signal=false） ' +
+      snap.watchPool.candidates.map(row => row.code).slice(0, 50).join('、') +
+      ' · 行业 ' + (snap.watchPool.industryAudit?.state ?? '未判定(行业字段缺失)');
+  }
+  $('outScan').textContent = message + ' ' + coreScanBridge.wiredLine({
+    code: selectedCode, now: Date.now() });
+}
+async function followScan(result, bridge = coreScanBridge) {
+  if (!result.started) return renderScanStatus('未启动：' + result.reason);
+  renderScanStatus('扫描中');
+  await bridge.rosterInFlight;
+  await Promise.all([bridge.inFlight, bridge.focusInFlight]);
+  if (bridge === coreScanBridge) renderScanStatus();
+}
+$('btnScanFocus').onclick = async () => {
+  if (!sessionRole) return;
+  const generation = scanGeneration, stock = gen.stock;
+  const grab = route => sessionRole === 'edit' ? apiGet(route).catch(() => null) : null;
+  const [holdingsPayload, paperPayload, ledgerPayload] = await Promise.all([
+    grab('/api/holdings'), grab('/api/paper'), grab('/api/paper/ledger')]);
+  if (generation !== scanGeneration || stock !== gen.stock) return;
+  const roster = deriveFocusRoster({ holdingsPayload, paperPayload, ledgerPayload,
+    selectedCode, role: sessionRole });
+  return followScan(coreScanBridge.startFocusRound(roster.codes, { rosterLabel: roster.label }));
+};
+resetScan();
+$('outScan').textContent = '未启动扫描';
 $('btnCoreChain').onclick = async () => {
   const code = ($('inCode').value.trim() || selectedCode || '');
   const out = $('outCoreChain');
   if (!/^\d{6}$/.test(code)) { out.textContent = '请先在个股区输入 6 位代码。'; return; }
+  const codeNorm = normalizeStockCode(code);
+  if (codeNorm.status !== 'ok') { out.textContent = '市场未判定'; return; }
   const gCore = ++gen.core;
   const gIdentity = gen.identity;
   // H3: 取数后与运行后写 DOM 前都要复查(代际+身份代际+代码);旧结果静默
@@ -1008,32 +1392,23 @@ $('btnCoreChain').onclick = async () => {
       pickReviewPayload, learnPayload, receiverPayload, capitalPayload,
       riskCenterPayload });
     const patch = four.patch;
-    // 中央共享接线：多源并行桥真进候选核心链调用。quote 字段
-    // 腾讯+新浪双源并行分发合并（独立家族同时点一致才 verified，
-    // 冲突桥门禁 blocked 不升级核心裁决）；其余字段无真实取数器
-    // 如实 missing 登记，pending 源不分发不冒充接通。桥内调用
-    // runCoreChain（多周期七档 klineFetchImpl 同路进核心链）。
-    const market = /^[69]/.test(code) ? 'sh' : 'sz';
-    const quoteKey = market + code;
-    const quoteRecord = (q) => q?.status === 'ok' && q.code === code
-      ? { code, price: q.price, date: q.date, time: q.time,
-          at: Number.isFinite(q.at) ? q.at
-            : Date.parse(q.date + 'T' + q.time + '+08:00'),
-          source: q.source ?? 'free-quote', kind: 'native' } : null;
+    const market = codeNorm.market;
+    const quoteKey = codeNorm.key;
+    if (sessionRole) followScan(coreScanBridge.startAuthoritativeRound(
+      { fallbackCodes: Object.keys(rosterFromFetched().roster ?? {}) }));
     const routed = await runRoutedCoreChain({ code, market,
       scenario: 'focus-5-10s', symbolCount: 1, now, targetDay: day,
       timeoutMs: 8000,
-      fetchersByField: { quote: {
-        tencent: async () => quoteRecord(await fetchTencentQuote(
-          quoteKey, { fetchImpl: (u, o) => fetch(u, o),
-            expectedDate: day })),
-        sina: async () => quoteRecord((await fetchSinaQuotes(
-          [quoteKey], { fetchImpl: (u, o) => fetch(u, o),
-            expectedDate: day }))?.quotes?.[quoteKey]),
-      } },
-      coreArgs: { fetchImpl: (u, o) => fetch(u, o),
-      role: sessionRole ?? 'view',
-      isTradingDay: ![0, 6].includes(new Date(now).getDay()), minutes: hh * 60 + mm,
+      healthySourceIds: coreMarketSupply.dispatchableSourceIds(),
+      fetchersByField: coreMarketSupply.fetchersByField({ code, market, codes: [quoteKey], targetDay: day }),
+      coreArgs: { fetchImpl: (u, o) => fetch(u, o), decisionClock: () => Date.now(),
+      poolsView, marketScheduler: coreMarketScheduler, klineCache: coreKlineCache,
+      workbenchFetchImpl: (u, o) => fetch(u, { ...o, credentials: 'omit' }),
+      workbenchRefreshGuard: workbenchGuard(code, day),
+      role: sessionRole ?? 'unknown',
+      isTradingDay: freshState?.marketClock?.day === day &&
+        typeof freshState.marketClock.openDay === 'boolean' ? freshState.marketClock.openDay : null,
+      minutes: hh * 60 + mm,
       pools: derived.pools, bars: derived.bars, fourteen: derived.fourteen, patterns: derived.patterns,
       rules36: derived.rules36, ledgerA: patch.ledgerA, ledgerB: patch.ledgerB,
       positions: patch.positions, account: patch.account, radar: patch.radar,
@@ -1047,17 +1422,19 @@ $('btnCoreChain').onclick = async () => {
       barsFetchImpl: (u, o) => fetch(u, o),
       fundamentalsFetchImpl: (u, o) => fetch(u, o),
       klineFetchImpl: (u, o) => fetch(u, o),
-      wired: [...derived.wired,
+      wired: [...derived.wired, coreScanBridge.wiredLine({ code, now }),
         ...four.wired.map((w) => `fourDomain:${w}`),
         `fourDomain:四域闸门${four.status}(radar=${four.domains.radar.status}/review=${four.domains.review.status}/paper=${four.domains.paper.status}/risk=${four.domains.risk.status}${four.rejectedPayloads.length ? ',拒绝回包隔离:' + four.rejectedPayloads.join(',') : ''},complete仅证据链完整不冒充签收)`] } });
     const r = routed.core;
     // P1-A116 closeout 接核心链：REVIEW01 用本次已取 /api/state 提取，
     // 缺失/串日如实标；116 接线≠签收，剩余条数随核心链结果一并显示。
     if (staleCore()) return; // 运行段(最慢)结束后复查,慢旧不得覆盖新结果
+    drainBusinessSignals(r);
     const p1a = p1aCoreChain(freshState ?? statePayload, { day });
     out.textContent = '核心链 代码=' + code + ' · 目标日=' + day +
       ' · 交易日=' + fmt(freshState?.marketClock?.day ?? tradeDay) +
-      ' · 取数时刻=' + new Date(now).toISOString() + '\n' + r.summary + '\n四域闸门 ' + four.status +
+      ' · 取数时刻=' + new Date(now).toISOString() + '\n' + r.summary + '\n工作台刷新：' +
+      (r.strategyEvidence?.workbench?.refresh?.accepted ? '时点已更新' : r.strategyEvidence?.workbench?.refresh?.reason ?? '未判定') + '\n四域闸门 ' + four.status +
       '：Radar=' + four.domains.radar.status +
       ' 复盘=' + four.domains.review.status +
       ' 模拟=' + four.domains.paper.status +
@@ -1069,6 +1446,11 @@ $('btnCoreChain').onclick = async () => {
       ' · 多周期卡证据行 ' + (r.multiTimeframeCardRows?.length ?? 0) +
       ' 行（辅助不计票）\n' + p1a.line;
   } catch (e) { if (!staleCore()) out.textContent = '核心链 代码=' + code + ' · 目标日=' + day + ' 失败：' + errText(e); }
+};
+$('btnScanFull').onclick = () => {
+  if (!sessionRole) return;
+  return followScan(coreScanBridge.startAuthoritativeRound(
+    { fallbackCodes: Object.keys(rosterFromFetched().roster ?? {}) }));
 };
 $('btnStock').onclick = () => selectStock($('inCode').value.trim(), 'manual');
 $('inCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btnStock').click(); });
@@ -1112,7 +1494,7 @@ async function refreshAll() {
   $('btnRefresh').disabled = true;
   try {
     const ok = await loadMarket();
-    if (ok) await loadPools();
+    if (ok) { await loadPools(); await loadAuthRoutes(); }
     else {
       // 市场失败时清空旧池，不用旧池数据冒充本次结果
       poolsView = []; poolPayloadAll = {}; matchesPayload = null;
@@ -1120,7 +1502,8 @@ async function refreshAll() {
       $('metaPools').textContent = '市场未取到，股票池未派生（旧池已清空，不冒充）。';
       setStep(2, '', '未查询');
     }
-    if (selectedCode) await selectStock(selectedCode, 'refresh');
+    if (ok && sessionRole && selectedCode) await selectStock(selectedCode, 'refresh');
+    if (ok && sessionRole) runP1aAudit(); // 12再下一波：刷新后登记已取证据
   } finally {
     $('btnRefresh').disabled = false;
   }
@@ -1321,11 +1704,13 @@ $('btnCard').onclick = async () => {
   try {
     if (gCard !== gen.card || gIdentityCard !== gen.identity) return;
     const ctxCard = checkCtx();
+    const verifyCtx = { role: sessionRole ?? 'unknown',
+      now: ctxCard.now, tradeDay: ctxCard.tradeDay };
     const tierText = '；' + esc(summarizeTierVerify(
-      verifyCardWithTier(id, payload, { ...ctxCard, role: sessionRole ?? 'view' })));
+      verifyCardWithTier(id, payload, verifyCtx)));
     // 缺字段证据展示：逐项列缺契约字段/note未见/无契约路由，只记名不记值
     const evidenceText = '；证据缺口：' + esc(formatEvidenceDisplay(
-      evidenceDisplay(id, payload, { ...ctxCard, role: sessionRole ?? 'view' })));
+      evidenceDisplay(id, payload, verifyCtx)));
     // 中央集成3 + D2/D5/D6：P2-A52落卡带tradeDay/roster，本卡与
     // 全域分列、consumed逐条列名；缺回包如实未判定，不填零不借旧价。
     const p2a52Text = '；' + esc(entryP2a52Text(
@@ -1334,8 +1719,7 @@ $('btnCard').onclick = async () => {
       ctxCard));
     // card-gap 合并出口本卡行（gap verdict/归属/下一步），与
     // 40卡总览证据区同一模型，不另算一套。
-    const gapRow = cardGapCentral(payload,
-      { ...ctxCard, role: sessionRole ?? 'view' }).perCard
+    const gapRow = cardGapCentral(payload, verifyCtx).perCard
       .find((c) => c.cardId === id);
     const gapText = gapRow ? '；card-gap ' + esc(gapRow.gapVerdict) +
       '（' + esc(gapRow.gapVerdictLabel) + '）归属 ' +
@@ -1385,7 +1769,9 @@ $('btnCardAll').onclick = async () => {
     const feed = p2a52CardsFeedView({ resolved: resolved.live },
       { now: ctxAll.now, tradeDay: ctxAll.tradeDay, roster: ctxAll.roster, requestCode: ctxAll.requestCode });
     const gap = cardGapCentral(resolved.payload,
-      { ...ctxAll, role: sessionRole ?? 'view' });
+      { role: sessionRole ?? 'unknown',
+        now: ctxAll.now, tradeDay: ctxAll.tradeDay });
+    const hubSummary = liveEntry.card40Summary(gap);
     const gapById = new Map(gap.perCard.map((c) => [c.cardId, c]));
     const rows = feed.perCard.map((v) => {
       const g = gapById.get(v.cardId);
@@ -1414,6 +1800,7 @@ $('btnCardAll').onclick = async () => {
       (feed.feed.totalStocksSource
         ? '（' + esc(feed.feed.totalStocksSource) + '）' : '') +
       '；回包来源：' + esc(resolved.source) + '；' +
+      '40卡hub汇总 verdict=' + esc(hubSummary.verdict) + '（summarizeHubShapes复核，不自报全绿）；' +
       esc(ctxNote(ctxAll)) + '；' + esc(gap.text) +
       '；success=false/responseVerified=false，不计签收）</p>' +
       '<div class="twrap"><table><tr><th>卡号</th><th>名称</th><th>本卡结论</th>' +
@@ -1443,6 +1830,37 @@ for (const inputId of ['inCardId', 'inCardPayload'])
       '<p class="meta">输入已变化，旧逐卡结果已清空，请重新校验。</p>';
   });
 
+import { mountCenterShell } from './muse-center-shell.mjs';
+import { fetchAndAssembleReviewClosure, formatReviewClosure } from './muse-review-closure-09.mjs';
+import { reviewHorizonPerformance, formatReviewHorizonPerformance } from './muse-review-horizon-performance.mjs';
+const centerShell=mountCenterShell({$,esc,apiGet,selectStock,drawKline});
+window.__FAYO_UI_SHELL__=centerShell;
+async function checkReview(closure){
+  const key=closure?'outReviewClosure':'outReviewPerf',out=$(key),version=++reviewVersion[key];
+  if(!sessionRole||!day10(tradeDay)){out.textContent='缺少身份或交易日';return;}
+  if(!closure&&sessionRole!=='edit'){out.textContent='只读身份不可查询账户绩效';return;}
+  out.textContent='正在核对…';
+  try {
+    if(closure){
+      const result=await fetchAndAssembleReviewClosure({tradeDay,code:selectedCode||undefined,
+        today:todayShanghai(),pickReviewPayload:lastPickReview});
+      if(version!==reviewVersion[key])return;
+      window.__FAYO_REVIEW_SUPPLY__={tradeDay,suppliedIds:result.suppliedIds};
+      out.textContent=formatReviewClosure(result).join('\n');
+    }else{
+      const value=await apiGet('/api/decision-center/pick-review?day='+encodeURIComponent(tradeDay));
+      if(version!==reviewVersion[key])return;
+      lastPickReview = value;
+      reviewVersion.outReviewClosure++;$('outReviewClosure').textContent='';
+      delete window.__FAYO_REVIEW_SUPPLY__;
+      const perf=reviewHorizonPerformance(lastPickReview,{day:tradeDay,today:todayShanghai()});
+      out.textContent=formatReviewHorizonPerformance(perf).join('\n');
+    }
+  }catch(e){if(version===reviewVersion[key])out.textContent=errText(e);}
+}
+$('btnReviewPerf').onclick=()=>checkReview(false);
+$('btnReviewClosure').onclick=()=>checkReview(true);
+
 // 初始：解析 hash（pool 须在 22 池白名单内，code 须 6 位数字，否则忽略）
 (async () => {
   const dv = dualViewportSimulation(document.documentElement.outerHTML);
@@ -1471,11 +1889,10 @@ for (const inputId of ['inCardId', 'inCardPayload'])
   const hashPool = hash.get('pool');
   const hashCode = hash.get('code');
   if (hashPool && POOLS22.includes(hashPool)) selectedPool = hashPool;
-  await refreshAll();
   if (hashCode && /^\d{6}$/.test(hashCode)) {
-    $('inCode').value = hashCode;
-    await selectStock(hashCode, 'hash');
+    selectedCode=hashCode;$('inCode').value=hashCode;
   }
+  await refreshAll();
 })();
 </script>
 </body>

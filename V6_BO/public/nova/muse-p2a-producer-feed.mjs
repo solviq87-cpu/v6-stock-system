@@ -410,7 +410,8 @@ export function produceP2A52Payloads(sources = {}, rawCtx = {}) {
   if (isObj(arch.holdings) && Array.isArray(arch.holdings.items)) {
     const h = arch.holdings;
     const items = h.items.map(r => {
-      const row = presentRow('holding', r, ['qtyShares', 'shares']);
+      const row = presentRow('holding', r, ['quantity', 'qtyShares', 'shares']);
+      if (isObj(row) && !('qty' in row) && fin(row.quantity)) row.qty = row.quantity;
       // 行价缺失时用行情 observation 补价（真实行情字段），无则留缺
       if (isObj(row) && !fin(row.price) && obsByCode.get(row.code)?.price)
         row.price = obsByCode.get(row.code).price;
@@ -515,7 +516,11 @@ export function produceP2A52Payloads(sources = {}, rawCtx = {}) {
       if (!('role' in f)) miss('FD048', 'backend.lockStatus.role');
       if (!('hasPassword' in f)) miss('FD049', 'backend.lockStatus.hasPassword');
       if (!('hasViewPassword' in f)) miss('FD050', 'backend.lockStatus.hasViewPassword');
-      if (!('hasBoundPhone' in f)) miss(['FD051', 'FD052'], 'backend.lockStatus.hasBoundPhone');
+      if (typeof f.hasBoundPhone !== 'boolean' &&
+          (f.hasBoundPhone !== undefined || (!r.value.boundPhone && f.boundPhone !== null)))
+        miss(['FD051', 'FD052'], 'backend.lockStatus.hasBoundPhone 或有效掩码');
+      if (r.missing.some(m => m.startsWith('hasBoundPhone=')))
+        miss(['FD051','FD052'], '绑定状态与掩码冲突');
       if (!('appVer' in f)) miss('FD053', 'backend.lockStatus.appVer');
       for (const m of r.missing) {
         if (m === 'role') miss('FD048', 'lockStatus.role 真值');
@@ -535,7 +540,13 @@ export function produceP2A52Payloads(sources = {}, rawCtx = {}) {
       `lockPhone ${r.missing.join('/')}`);
     else {
       put('/api/lock/phone', r.value);
-      if (!('bound' in back.lockPhone)) miss(['FD077', 'FD078'], 'backend.lockPhone.bound');
+      if (typeof back.lockPhone.bound !== 'boolean' &&
+          (back.lockPhone.bound !== undefined || (!r.value.masked && back.lockPhone.masked !== null)))
+        miss(['FD077','FD078'], 'backend.lockPhone.bound 或有效掩码');
+      if (r.missing.some(m => m.startsWith('bound=')))
+        miss(['FD077','FD078'], '绑定状态与掩码冲突');
+      if (r.missing.some(m => m.startsWith('ownershipVerified')))
+        miss('FD079', '不接受所有权自证');
       for (const m of r.missing)
         if (m === 'masked') miss('FD078', 'lockPhone 掩码/内部明文');
       note(['FD077', 'FD078', 'FD079'], 'backend.lockPhone 标志投影');
@@ -543,18 +554,21 @@ export function produceP2A52Payloads(sources = {}, rawCtx = {}) {
   } else miss(['FD077', 'FD078', 'FD079'], 'backend.lockPhone 标志');
 
   // ---- lock/devices：FD080-084 ----
-  if (Array.isArray(back.devices)) {
-    const r = lockDevices(back.devices, back.viewIdleHours, now);
-    if (!r.value) miss(['FD080', 'FD081', 'FD082', 'FD083', 'FD084'],
+  const devices = Array.isArray(back.devices) ? back.devices : back.devices?.items;
+  const idleHours = back.viewIdleHours === undefined ? back.devices?.viewIdleHours : back.viewIdleHours;
+  if (Array.isArray(devices) && !payloadRejection(back.devices) && !simulatedMarker(back.devices)
+      && (back.devices.viewIdleHours === undefined || back.devices.viewIdleHours === idleHours)) {
+    const r = lockDevices(devices, idleHours, now);
+    if (!r.value || r.missing.length) miss(['FD080', 'FD081', 'FD082', 'FD083', 'FD084'],
       `devices ${r.missing.join('/')}`);
     else {
       put('/api/lock/devices', r.value);
-      back.devices.forEach((d, i) => {
+      devices.forEach((d, i) => {
         if (!isObj(d) || !d.id) miss('FD080', `backend.devices[${i}].id`);
         if (!isObj(d) || !d.role) miss('FD081', `backend.devices[${i}].role`);
         if (!isObj(d) || !fin(d.ts)) miss(['FD082', 'FD083'], `backend.devices[${i}].ts`);
       });
-      if (!fin(back.viewIdleHours)) miss(['FD083', 'FD084'], 'backend.viewIdleHours');
+      if (!fin(idleHours)) miss(['FD083', 'FD084'], 'backend.viewIdleHours');
       note(['FD080', 'FD081', 'FD082', 'FD083', 'FD084'],
         'backend.devices + idleLeftHours 派生');
     }
@@ -693,4 +707,92 @@ export function feedP2A52FromProducers(sources = {}, rawCtx = {}) {
     acceptance: 'not-formally-accepted',
     note: '可转完整候选=供数+深消费+形状判定三齐；转完整仍待'
       + '真实回包核验与中央裁决，本入口不自证真实、不签收' };
+}
+
+// Recorded market observations are evidence of values, never of account
+// state, scanner membership, market coverage, or a successful server call.
+export const B4_MARKET_EVIDENCE = Object.freeze({
+  FD024:'strong', FD025:'strong', FD116:'strong', FD138:'strong',
+  FD141:'strong', FD160:'strong', FD243:'strong',
+  FD140:'sample-pool', FD178:'sample-pool', FD182:'sample-pool',
+  FD196:'sample-pool', FD200:'sample-pool', FD225:'sample-pool',
+  FD229:'sample-pool', FD161:'weak-omitted-condition',
+  FD173:'undetermined-coverage',
+});
+export const B4_MARKET_IDS = Object.freeze(Object.keys(B4_MARKET_EVIDENCE));
+export const B4_BACKEND_IDS = Object.freeze(P2A_B4_IDS.filter(id => !B4_MARKET_IDS.includes(id)));
+export const B4_BACKEND_MISSING = Object.freeze(Object.fromEntries(
+  P2A_FDGET158.filter(r => B4_BACKEND_IDS.includes(r.id))
+    .map(r => [r.id, '历史行情无法提供后端字段 ' + r.route + ' ' + r.path])));
+
+export function marketSourcesFromHistory(history) {
+  if (!isObj(history) || payloadRejection(history) || simulatedMarker(history)) return {};
+  const {tradeDay, fetchedAt, klineCode} = history;
+  const now = Date.parse(fetchedAt);
+  if (!Number.isFinite(now) || !/^\d{4}-\d\d-\d\d$/.test(tradeDay)) return {};
+  const quote = {}, archive = {}, roster = isObj(history.roster) ? {...history.roster} : {};
+  const rows = x => Array.isArray(x) ? x.filter(isObj) : [];
+  const stocks = rows(history.stocks);
+  const indices = rows(history.indices);
+  if (indices.length) quote.indices = indices.map(({symbol, name, price, prevClose, date}) =>
+    ({key:symbol, name, price, prevClose, date}));
+  if (stocks.length) {
+    quote.observations = stocks.map(q => ({
+      code:q.code, price:q.price, priceType:q.time >= '15:00:00' ? 'close' : 'latest', source:'sina',
+      tradeDay:q.date, at:Date.parse(q.date+'T'+q.time+'+08:00'),
+      volume:q.volume, volumeUnit:'shares', amount:q.amount, amountUnit:'CNY',
+    }));
+    for (const q of stocks) if (!Object.hasOwn(roster,q.code)) roster[q.code] = q.name;
+    const samples = stocks.map(({code,name,price,prevClose}) => ({
+      code,name,price,source:'sina',changePct:fin(price) && fin(prevClose) && prevClose > 0
+        ? (price / prevClose - 1) * 100 : null,
+    }));
+    archive.dashboardRows = samples;
+    const current = samples.filter((_,i) => stocks[i].date === tradeDay);
+    if (current.length) archive.pools = {quantPicks:current, auctionResonance:current, intradayStrong:current};
+  }
+  const events = [];
+  for (const [type, pool] of [['limit-up',history.ztPool],['broken-limit',history.zbPool]]) {
+    for (const r of rows(pool)) {
+      const hhmmss = String(r.fbt).padStart(6,'0');
+      events.push({code:r.c, name:r.n, type,
+        at:Date.parse(tradeDay+'T'+hhmmss.slice(0,2)+':'+hhmmss.slice(2,4)+':'+hhmmss.slice(4)+'+08:00'),
+        price:fin(r.p) ? r.p / 1000 : null, changePct:r.zdp, source:'eastmoney'});
+    }
+  }
+  if (events.length) {
+    archive.radarItems = events;
+    archive.watchItems = events.map(({code,name}) => ({code,name}));
+    archive.shortlineCandidates = events;
+    archive.pools = {...archive.pools,washTrend:events};
+    archive.matches = {items:events,totalSignals:events.length};
+  }
+  const daily = rows(history.dayK);
+  if (daily.length) {
+    const q = stocks.find(s => s.code === klineCode && s.date === tradeDay);
+    const number = v => fin(v) ? v : typeof v === 'string' && /^\d+(\.\d+)?$/.test(v) ? Number(v) : null;
+    const bars = daily.map(({day,open,high,low,close,volume}) => ({
+      code:klineCode, date:day, open:number(open), high:number(high), low:number(low), close:number(close),
+      volume:number(volume), volumeUnit:'shares', amountUnit:'CNY',
+      amount:day === tradeDay && fin(q?.amount) && q.price === number(close) ? q.amount : null,
+    }));
+    quote.kline = {code:klineCode,rows:bars,amountMethod:bars.at(-1).amount == null ? null : 'reported'};
+  }
+  return {tradeDay,now,roster,quote,archive,provenance:'adapter-mapped'};
+}
+
+export function feedB4MarketHistory(history) {
+  const fed = feedP2A52FromProducers(marketSourcesFromHistory(history));
+  const rows = fed.rows.filter(r => P2A_B4_IDS.includes(r.id)).map(r => ({
+    ...r, evidence:B4_MARKET_EVIDENCE[r.id], missingReason:B4_BACKEND_MISSING[r.id] ?? r.missingInputs.join('/'),
+  }));
+  const ids = predicate => rows.filter(predicate).map(r => r.id);
+  const consumed = ids(r => r.supplied && r.deepState === 'consumed');
+  const category = evidence => consumed.filter(id => B4_MARKET_EVIDENCE[id] === evidence);
+  return {total:rows.length,rows,consumed,payloadByRoute:fed.payloadByRoute,
+    strong:category('strong'),samplePool:category('sample-pool'),weak:category('weak-omitted-condition'),
+    convertibleCandidates:ids(r => r.convertibleCandidate),
+    missing:ids(r => r.deepState === 'missing'),undetermined:ids(r => r.deepState === 'undetermined'),
+    other:ids(r => !['consumed','missing','undetermined'].includes(r.deepState)),
+    success:false,countsAsReal:false,responseVerified:false};
 }
