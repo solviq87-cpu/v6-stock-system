@@ -181,18 +181,24 @@ export function scheduleDue(lastAt,now,kind){
   return {due:now-lastAt>=interval,ageMs:now-lastAt,intervalMs:interval};
 }
 export const decisionFresh=(at,now=Date.now())=>fin(at)&&at<=now&&now-at<=FRESH.decisionMs;
-// 雷达事件去重+时效分级
+// 雷达事件去重+时效分级 (batch69 雷达21: 时钟/规范化/冲突隔离/标量透传)
 export function radarEvents(events=[],now=Date.now()){
-  if(!Array.isArray(events))return[];
+  if(!Array.isArray(events)||!fin(now)||now<=0)return[];
+  const scalar=v=>v==null||typeof v==='string'||fin(v)?v:null;
   const seen=new Map();
-  for(const e of events){if(!e||typeof e.code!=='string'||!/^\d{6}$/.test(e.code)||typeof e.type!=='string'||!e.type.trim()||!fin(e.at)||payloadRejection(e)||simulatedMarker(e)||rowRejection(e))continue;
-    const k=`${e.code}|${e.type}`;const prev=seen.get(k);
+  for(const e of events){
+    let row; try{ row=e; if(!row||typeof row.code!=='string'||!/^\d{6}$/.test(row.code)||typeof row.type!=='string'||!row.type.trim()||!fin(row.at)||row.at<=0||payloadRejection(row)||simulatedMarker(row)||rowRejection(row))continue; }catch{ continue; }
+    const type=row.type.trim().toLowerCase();
+    const k=`${row.code}|${type}|${scalar(row.ruleVersion)??''}|${scalar(row.window)??''}`;
+    const prev=seen.get(k);
     const rank=x=>x.at>now?0:1;
-    if(!prev||rank(e)>rank(prev)||(rank(e)===rank(prev)&&e.at>prev.at))seen.set(k,e);}
-  return [...seen.values()].map(e=>stripSensitive({code:e.code,
-      type:typeof e.type==='string'?redactText(e.type):e.type,at:e.at,
-      ruleVersion:e.ruleVersion??null,window:e.window??null,
-      severity:e.severity??null,
-      freshness:e.at>now?'future':now-e.at<=FRESH.decisionMs?'fresh':now-e.at<=300000?'recent':'stale'}))
-    .sort((a,b)=>b.at-a.at);
+    if(!prev||rank(row)>rank(prev)||(rank(row)===rank(prev)&&row.at>prev.at))seen.set(k,{...row,type,conflict:prev&&prev.at===row.at&&String(prev.severity??'')!==String(row.severity??'')?true:(prev?.conflict||false)});
+    else if(prev&&prev.at===row.at&&String(prev.severity??'')!==String(row.severity??''))prev.conflict=true;
+  }
+  const fr=e=>e.at>now?'future':now-e.at<=FRESH.decisionMs?'fresh':now-e.at<=300000?'recent':'stale';
+  const rankF={fresh:0,recent:1,stale:2,future:3};
+  return [...seen.values()].map(e=>stripSensitive({code:e.code,type:redactText(e.type),at:e.at,
+      ruleVersion:scalar(e.ruleVersion),window:scalar(e.window),severity:scalar(e.severity),
+      ...(e.conflict?{conflict:true}:{}),freshness:fr(e)}))
+    .sort((a,b)=>rankF[a.freshness]-rankF[b.freshness]||b.at-a.at);
 }

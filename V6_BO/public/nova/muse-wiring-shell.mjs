@@ -385,8 +385,12 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
           !Array.isArray(payload?.candidates) && !Array.isArray(payload)) {
         return poolResult(def, "missing", "缺档（无行数据，不计0）", null, { tradeDate });
       }
+      // batch69 P2-A: 路由池元字段透传(标量), boardFallback明示兜底非原生命中
+      const meta={}; for(const k of ['reportedCount','boardFallback','note','marketFrozen','freezeUnavailable','snapshotRetained','snapshotDay','generatedAt','sealedN','preN','preRate','totalScanned','totalStocks','totalSignals','hasMore','nextCursor','snapshotId','completeForScope','liveCertified'])
+        if(payload?.[k]!=null && typeof payload[k]!=='object') meta[k]=payload[k];
+      if(typeof payload?.count==='number') meta.reportedCount=payload.count;
       return poolResult(def, rows.length ? "ready" : "empty",
-        rows.length ? "正常" : "真实空池", rows, { tradeDate });
+        rows.length ? (meta.boardFallback===true?"正常（板块兜底，非原生命中）":"正常") : "真实空池", rows, { tradeDate, meta });
     }
     if (!state) return stateSim ? simResult(def)
       : poolResult(def, "missing", "未取 /api/state", null);

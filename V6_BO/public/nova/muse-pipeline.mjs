@@ -511,7 +511,8 @@ export function runPipeline(input={},opts={}){
       const freshEvents=graded.filter(e=>e.freshness==='fresh');
       if(foreign)reasons.push(`radar-cross-stock-dropped:${foreign}`);
       if(graded.some(e=>e.freshness==='future'))reasons.push('radar-future-event:未来事件不作信号');
-      if(graded.length&&!freshEvents.length)reasons.push('radar-stale:无15秒内新鲜事件');
+      if(!graded.length)reasons.push('radar-missing:无本股雷达事件不判ok');
+      else if(!freshEvents.length)reasons.push('radar-stale:无15秒内新鲜事件');
       stages.radar=stage('radar',reasons.length?'degraded':'ok',reasons,
         {events:graded,freshCount:freshEvents.length,movesCount:moves.length,foreignDropped:foreign},trace);
     }

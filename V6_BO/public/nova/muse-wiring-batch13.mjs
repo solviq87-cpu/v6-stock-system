@@ -92,7 +92,15 @@ export function fieldView(payload, specs, ctx = {}) {
     const sensitive = isSensitiveKey(tailKey) &&
       !(typeof value === 'boolean' && /^(has|is)[A-Z_]/.test(String(tailKey)));
     // 语义校验：类型/值域/单位/时效；异常不展示原值冒充正常
-    const v = validateFieldValue(spec, value, ctx);
+    // batch69 P2-A: rows[].volume 等数组标量逐值校验, 不整体送数值分支误判
+    const isArrScalar = Array.isArray(value) && String(spec.path??'').includes('[]') && !String(spec.path??'').endsWith('[]');
+    const v = isArrScalar
+      ? (()=>{ const vs=value.map(x=>validateFieldValue(spec,x,ctx));
+          const bad=vs.find(x=>x.state==='invalid');
+          return bad?{...bad,issues:[`数组标量含异常值:${bad.issues[0]}`]}
+            : value.length===0?{...validateFieldValue(spec,undefined,ctx),state:'missing',valid:false,issues:['空数组无行值']}
+            : {...vs[0],state:vs.some(x=>x.state==='stale')?'stale':'ok',valid:true,issues:[]}; })()
+      : validateFieldValue(spec, value, ctx);
     let text = sensitive ? maskSensitiveValue(value)
       : v.state === 'invalid' ? `⚠异常（${v.issues[0]}）`
       : present && value === '' ? '（空字符串）' : safeText(value);
@@ -234,19 +242,19 @@ export const MODULE03_FIELDS = [
 ];
 
 export const MODULE01_FIELDS = [
-  { id: 'FD003', method: 'GET', route: '/api/diag', path: 'ts', label: 'FD003 ts' },
-  { id: 'FD006', method: 'GET', route: '/api/diag', path: 'financial', label: 'FD006 financial' },
-  { id: 'FD007', method: 'GET', route: '/api/diag', path: 'notificationArchive.receiverDeliveryCertified', label: 'FD007 notificationArchive.receiverDeliveryCertified' },
+  { id: 'ts', method: 'GET', route: '/api/diag', path: 'ts', label: 'FD003 ts' },
+  { id: 'financial', method: 'GET', route: '/api/diag', path: 'financial', label: 'FD006 financial' },
+  { id: 'receiverDeliveryCertified', method: 'GET', route: '/api/diag', path: 'notificationArchive.receiverDeliveryCertified', label: 'FD007 notificationArchive.receiverDeliveryCertified' },
   { id: 'FD132', method: 'GET', route: '/api/state', path: 'snapshotSchemaVersion', label: 'FD132 snapshotSchemaVersion' },
   { id: 'FD133', method: 'GET', route: '/api/state', path: 'sessionRole', label: 'FD133 sessionRole' },
   { id: 'FD134', method: 'GET', route: '/api/state', path: 'marketClock.day', label: 'FD134 marketClock.day' },
   { id: 'FD135', method: 'GET', route: '/api/state', path: 'marketClock.trading', label: 'FD135 marketClock.trading' },
   { id: 'FD136', method: 'GET', route: '/api/state', path: 'snapshotDay', label: 'FD136 snapshotDay' },
   { id: 'FD137', method: 'GET', route: '/api/state', path: 'dashboard.observedAt', label: 'FD137 dashboard.observedAt' },
-  { id: 'FD001', method: 'GET', route: '/api/diag', path: 'ok', label: 'FD001 ok' },
-  { id: 'FD002', method: 'GET', route: '/api/diag', path: 'at', label: 'FD002 at' },
-  { id: 'FD004', method: 'GET', route: '/api/diag', path: 'backoff', label: 'FD004 backoff' },
-  { id: 'FD005', method: 'GET', route: '/api/diag', path: 'dayGuard', label: 'FD005 dayGuard' },
+  { id: 'ok', method: 'GET', route: '/api/diag', path: 'ok', label: 'FD001 ok' },
+  { id: 'at', method: 'GET', route: '/api/diag', path: 'at', label: 'FD002 at' },
+  { id: 'backoff', method: 'GET', route: '/api/diag', path: 'backoff', label: 'FD004 backoff' },
+  { id: 'dayGuard', method: 'GET', route: '/api/diag', path: 'dayGuard', label: 'FD005 dayGuard' },
   { id: 'FD138', method: 'GET', route: '/api/state', path: 'dashboard.indices[]', label: 'FD138 dashboard.indices[]' },
   { id: 'FD139', method: 'GET', route: '/api/state', path: 'dashboard.mood.upRatio', label: 'FD139 dashboard.mood.upRatio' },
   { id: 'FD140', method: 'GET', route: '/api/state', path: 'dashboard.rows[]', label: 'FD140 dashboard.rows[]' },
@@ -406,13 +414,14 @@ export function matchesView(payload) {
 }
 
 const DIAG_FIELDS = [
-  { id: 'ts', path: 'ts', label: '时间戳' },
-  { id: 'at', path: 'at', label: '发生时间' },
-  { id: 'backoff', path: 'backoff', label: '退避状态' },
-  { id: 'dayGuard', path: 'dayGuard', label: '交易日守卫' },
-  { id: 'financial', path: 'financial', label: '财务数据' },
+  { id: 'ok', method:'GET', route:'/api/diag', path: 'ok', label: 'FD001 ok' },
+  { id: 'ts', method:'GET', route:'/api/diag', path: 'ts', label: '时间戳' },
+  { id: 'at', method:'GET', route:'/api/diag', path: 'at', label: '发生时间' },
+  { id: 'backoff', method:'GET', route:'/api/diag', path: 'backoff', label: '退避状态' },
+  { id: 'dayGuard', method:'GET', route:'/api/diag', path: 'dayGuard', label: '交易日守卫' },
+  { id: 'financial', method:'GET', route:'/api/diag', path: 'financial', label: '财务数据' },
   {
-    id: 'receiverDeliveryCertified',
+    id: 'receiverDeliveryCertified', method:'GET', route:'/api/diag',
     path: 'notificationArchive.receiverDeliveryCertified',
     label: '接收交付认证'
   }
@@ -439,41 +448,41 @@ export function diagView(payload) {
     financialError: partial || financialError ? safeText(financialError) : null,
     rows: fieldView(source, DIAG_FIELDS),
     sections: {
-      timing: fieldView(source, DIAG_FIELDS.slice(0, 4)),
-      financial: fieldView(source, [DIAG_FIELDS[4]]),
-      delivery: fieldView(source, [DIAG_FIELDS[5]])
+      timing: fieldView(source, DIAG_FIELDS.slice(0, 5)),
+      financial: fieldView(source, [DIAG_FIELDS[5]]),
+      delivery: fieldView(source, [DIAG_FIELDS[6]])
     }
   };
 }
 
 const STATE_FIELDS = [
-  { id: 'snapshotSchemaVersion', path: 'snapshotSchemaVersion', label: '快照结构版本' },
-  { id: 'sessionRole', path: 'sessionRole', label: '会话角色' },
-  { id: 'snapshotDay', path: 'snapshotDay', label: '快照日期' },
-  { id: 'marketClockDay', path: 'marketClock.day', label: '市场时钟日期' },
-  { id: 'marketClockTrading', path: 'marketClock.trading', label: '是否交易中' },
-  { id: 'dashboardObservedAt', path: 'dashboard.observedAt', label: '看板观察时间' },
-  { id: 'indices', path: 'dashboard.indices[]', label: '指数' },
-  { id: 'moodUpRatio', path: 'dashboard.mood.upRatio', label: '上涨占比' },
-  { id: 'rows', path: 'dashboard.rows[]', label: '数据行' },
-  { id: 'opportunityRadarItems', path: 'opportunityRadar.items[]', label: '机会雷达' },
-  { id: 'marginNote', path: 'external.items.margin.note', label: '两融说明' },
-  { id: 'marginRzBalance', path: 'external.items.margin.rzBalance', label: '融资余额' },
-  { id: 'marginRqBalance', path: 'external.items.margin.rqBalance', label: '融券余额' },
-  { id: 'marginTotalBalance', path: 'external.items.margin.totalBalance', label: '两融余额' },
-  { id: 'marginDate', path: 'external.items.margin.date', label: '两融日期' },
-  { id: 'marginPartial', path: 'external.items.margin.partial', label: '两融是否部分数据' },
-  { id: 'marginSourceQuoteAt', path: 'external.items.margin.sourceQuoteAt', label: '两融源报价时间' },
-  { id: 'closeSession', path: 'closeSession', label: '收盘会话' },
-  { id: 'closeSessionCards', path: 'closeSession.cards', label: '收盘卡片' },
-  { id: 'configRevisionHint', path: 'configRevisionHint', label: '配置修订提示' }
+  { id: 'snapshotSchemaVersion', method:'GET', route:'/api/state', path: 'snapshotSchemaVersion', label: '快照结构版本' },
+  { id: 'sessionRole', method:'GET', route:'/api/state', path: 'sessionRole', label: '会话角色' },
+  { id: 'snapshotDay', method:'GET', route:'/api/state', path: 'snapshotDay', label: '快照日期' },
+  { id: 'marketClockDay', method:'GET', route:'/api/state', path: 'marketClock.day', label: '市场时钟日期' },
+  { id: 'marketClockTrading', method:'GET', route:'/api/state', path: 'marketClock.trading', label: '是否交易中' },
+  { id: 'dashboardObservedAt', method:'GET', route:'/api/state', path: 'dashboard.observedAt', label: '看板观察时间' },
+  { id: 'indices', method:'GET', route:'/api/state', path: 'dashboard.indices[]', label: '指数' },
+  { id: 'moodUpRatio', method:'GET', route:'/api/state', path: 'dashboard.mood.upRatio', label: '上涨占比' },
+  { id: 'rows', method:'GET', route:'/api/state', path: 'dashboard.rows[]', label: '数据行' },
+  { id: 'opportunityRadarItems', method:'GET', route:'/api/state', path: 'opportunityRadar.items[]', label: '机会雷达' },
+  { id: 'marginNote', method:'GET', route:'/api/state', path: 'external.items.margin.note', label: '两融说明' },
+  { id: 'marginRzBalance', method:'GET', route:'/api/state', path: 'external.items.margin.rzBalance', label: '融资余额' },
+  { id: 'marginRqBalance', method:'GET', route:'/api/state', path: 'external.items.margin.rqBalance', label: '融券余额' },
+  { id: 'marginTotalBalance', method:'GET', route:'/api/state', path: 'external.items.margin.totalBalance', label: '两融余额' },
+  { id: 'marginDate', method:'GET', route:'/api/state', path: 'external.items.margin.date', label: '两融日期' },
+  { id: 'marginPartial', method:'GET', route:'/api/state', path: 'external.items.margin.partial', label: '两融是否部分数据' },
+  { id: 'marginSourceQuoteAt', method:'GET', route:'/api/state', path: 'external.items.margin.sourceQuoteAt', label: '两融源报价时间' },
+  { id: 'closeSession', method:'GET', route:'/api/state', path: 'closeSession', label: '收盘会话' },
+  { id: 'closeSessionCards', method:'GET', route:'/api/state', path: 'closeSession.cards', label: '收盘卡片' },
+  { id: 'configRevisionHint', method:'GET', route:'/api/state', path: 'configRevisionHint', label: '配置修订提示' }
 ];
 
 function dateKey(value) {
   if (value === undefined || value === null || value === '') return null;
 
   if (typeof value === 'string') {
-    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})/) || value.match(/^(\d{4})(\d{2})(\d{2})$/);
     if (match) {
       const key = `${match[1]}-${match[2]}-${match[3]}`;
       const date = new Date(`${key}T00:00:00Z`);

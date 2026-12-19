@@ -198,7 +198,7 @@ bboard.onclick=async()=>{const gboard=beginSec('bboard');oboard.innerHTML='';met
    if(EDITB.has(route)&&roleB!=='edit'){const b=boardShell(kind,null);b.route=route;b.state='permission';b.note='编辑路由：查看/未知角色不发请求';out.push(b);continue;}
    if(!permissionFor(roleB??'view','GET',route).allow){const b=boardShell(kind,null);b.route=route;b.state='permission';b.note='权限拒绝，不发请求';out.push(b);continue;}
    try{const d=await api(route,{role:roleB??'view'});if(!curSec('bboard',gboard))return;const b=boardShell(kind,d);b.route=route;
-     if(kind==='radar'&&b.rows.length)b.rows=radarEvents(b.rows.map(r=>({...r,code:r.code||r.symbol,type:r.type||r.kind||'radar',at:r.at||r.ts||Date.now()})),Date.now());
+     if(kind==='radar'&&b.rows.length)b.rows=radarEvents(b.rows.filter(r=>(r.at||r.ts)&&(r.type||r.kind)).map(r=>({...r,code:r.code||r.symbol,type:r.type||r.kind,at:r.at||r.ts})),Date.now());
      if(route==='/api/holdings'&&Array.isArray(d?.positions))b.note='集中度核验='+JSON.stringify(concentration(d.positions.map(p=>({code:p.code,qty:p.shares??p.quantity,price:p.price})),d.equity??d.netAssets));
      if(route==='/api/paper'&&d?.paper)b.note='双账核验='+JSON.stringify(reconcileLedgers(d.paper.pool||{},d.paper.pre||{}));
      if(route==='/api/backtest/result')b.note='runId='+(d?.runId??'—')+' pending='+(d?.pendingRunId??'—')+' failed='+(d?.failedRunId??'—')+'（仅读结果，未触发回测）';

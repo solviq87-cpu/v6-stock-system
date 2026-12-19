@@ -1,7 +1,7 @@
 import {fetchSinaQuotes} from './muse-closure-batch4.mjs';
 import {fuseQuotes} from './takeover-03.mjs';
 import {runPipeline} from './muse-pipeline.mjs';
-import {payloadRejection} from './muse-wiring-state.mjs';
+import {payloadRejection,simulatedMarker,rowRejection} from './muse-wiring-state.mjs';
 import {fourteenView, strategy36View, paperView} from './muse-wiring-batch10.mjs';
 import {hitReasons} from './muse-wiring-stock.mjs';
 import {pushLogView} from './muse-wiring-batch16.mjs';
@@ -250,13 +250,17 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
   const radarItems = statePayload?.opportunityRadar?.items;
   if (!Array.isArray(radarItems)) skipped.push('radar:state-opportunityRadar-unqueried');
   else {
-    const own = radarItems
-      .filter(e => e && String(e.code ?? e.symbol ?? '') === code &&
-        typeof (e.type ?? e.kind) === 'string' && (e.type ?? e.kind).trim())
+    // batch69 H1: 模拟/拒绝行不得洗白; 身份字段标量保留
+    const scalar=v=>v==null||typeof v==='string'||(typeof v==='number'&&Number.isFinite(v))?v:null;
+    const own = (payloadRejection(statePayload)||simulatedMarker(statePayload)?[]:radarItems)
+      .filter(e => e && typeof (e.code ?? e.symbol) === 'string' && (e.code ?? e.symbol) === code &&
+        typeof (e.type ?? e.kind) === 'string' && (e.type ?? e.kind).trim() &&
+        !simulatedMarker(e) && !payloadRejection(e) && !rowRejection(e))
       .map(e => ({
         code, type: (e.type ?? e.kind).trim(),
         at: epochMs(e.at ?? e.time ?? e.ts),
-        ruleVersion: e.ruleVersion ?? null, window: e.window ?? null
+        ruleVersion: scalar(e.ruleVersion), window: scalar(e.window),
+        severity: scalar(e.severity), source: scalar(e.source), id: scalar(e.id)
       }))
       .filter(e => e.at != null);
     if (own.length) {

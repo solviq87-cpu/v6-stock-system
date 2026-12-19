@@ -37,7 +37,7 @@ test('matches dedupe hit id/text',()=>{
 });
 test('diag partial vs overall, receiver path',()=>{
   const p=diagView({ok:false,financial:{error:'x'},notificationArchive:{receiverDeliveryCertified:true}});
-  assert.equal(p.partial,true);assert.equal(p.rows.find(r=>r.id==='receiverDeliveryCertified').text,'true');
+  assert.equal(p.partial,true);assert.match(p.rows.find(r=>r.id==='receiverDeliveryCertified').text,/异常/); // batch69 FD007恒false契约生效
   const o=diagView({ok:false,error:'boom'});assert.equal(o.partial,false);assert.equal(o.overallError,'boom');
 });
 test('state paths dashboard/external and stale',()=>{

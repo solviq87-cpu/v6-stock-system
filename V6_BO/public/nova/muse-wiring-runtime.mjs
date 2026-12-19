@@ -387,7 +387,7 @@ export function dispatchBinding(id,payload,args){
  }
  // 高风险模块(01/04/07/11)逐条语义handler优先：参数域/计算复核/状态判定，串项拒绝
  const sem=semanticHandlerFor(b);
- if(sem&&!Array.isArray(args)){
+ if(sem){ // batch69: args不得绕过逐项语义直达通用handler
   const empty=!payload||typeof payload!=='object'||Array.isArray(payload)||Object.keys(payload).length===0;
   const out=sem(empty?{}:payload);
   return{ok:!empty&&out.ok,state:empty?'missing':out.state,...b,semanticLevel:out.level,semanticKind:out.kind,

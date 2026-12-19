@@ -326,6 +326,21 @@ export function validateFieldSet(payload = {}, specs = [], ctx = {}) {
   const pending = get('stats.pending'), list = get('list');
   if (fin(pending) && Array.isArray(list) && pending !== list.length)
     issues.push({ rule: 'pending=list.length', detail: `pending=${pending} 行数=${list.length}` });
+  // batch69 P2-A 跨字段: 冻结/保留/预封一致性
+  if (get('snapshotRetained') === true && get('snapshotDay') == null && get('day') == null)
+    issues.push({ rule: 'snapshotRetained=>snapshotDay', detail: '保留快照须有快照日' });
+  if (get('freezeUnavailable') === true && rows && rows.length === 0 && ctx.claimEmpty === true)
+    issues.push({ rule: 'freezeUnavailable-not-empty', detail: '冻结不可用不得判真实空池' });
+  if (pre == null && rate != null)
+    issues.push({ rule: 'preRate-null-when-preN-missing', detail: 'preN缺失时preRate应为null' });
+  const dayV=get('day'), snapV=get('snapshotDay');
+  if (dayV != null && snapV != null && String(dayV).replace(/-/g,'').slice(0,8) !== String(snapV).replace(/-/g,'').slice(0,8))
+    issues.push({ rule: 'day=snapshotDay', detail: `${dayV}≠${snapV}` });
+  if (rows && rows.length) {
+    const codes=rows.map(r=>r?.code).filter(c=>typeof c==='string');
+    if (codes.length !== new Set(codes).size)
+      issues.push({ rule: 'row-code-unique', detail: '行code重复' });
+  }
   if (get('marketFrozen') === true && ctx.claimLive === true)
     issues.push({ rule: 'frozen-not-live', detail: '冻结快照不得声称实时' });
   return { ok: issues.length === 0, issues };
