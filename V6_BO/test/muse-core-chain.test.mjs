@@ -61,3 +61,44 @@ test('derive: 周线不冒充日线bars',()=>{
     klineRows:[{date:'2026-12-14',open:10,high:10.2,low:9.9,close:10.1}],klineCode:'600000',klinePeriod:'week'});
   assert.equal(d.bars,null);assert.ok(d.skipped.includes('bars:period-week-not-daily'));
 });
+
+// 第十八轮增量：十四条件/形态接真实回包形状（夹具构造，不冒充真实回包验收）
+const analyzeFixture=(code='600000',at='2026-12-19T09:50:00+08:00')=>({code,fourteenReview:{code,tradeDate:'2026-12-19',status:'available',
+  items:Array.from({length:14},(_,k)=>({i:k+1,name:'条件'+(k+1),val:2,threshold:1,op:'>=',source:'analyze-evidence',at}))}});
+test('derive: 十四条件真实形状转证据,异股analyze整组丢弃',()=>{
+  const d=deriveCoreInputs({code:'600000',analyzePayload:analyzeFixture(),analyzeCode:'600000'});
+  assert.equal(d.fourteen.length,14);assert.equal(d.fourteen[0].value,2);
+  assert.ok(d.wired.some(w=>w.startsWith('fourteen:14/14')));
+  const bad=deriveCoreInputs({code:'600000',analyzePayload:analyzeFixture('000001'),analyzeCode:'000001'});
+  assert.equal(bad.fourteen,null);
+  const sim=deriveCoreInputs({code:'600000',analyzePayload:{...analyzeFixture(),simulated:true},analyzeCode:'600000'});
+  assert.equal(sim.fourteen,null);
+});
+test('derive: 形态命中接通但无时点数值不冒充hit,无命中不造miss',()=>{
+  const d=deriveCoreInputs({code:'600000',matchesPayload:{rows:[{code:'600000',pattern:'箱体突破',reason:'放量突破箱体上沿'}]}});
+  assert.equal(d.patterns.length,1);assert.equal(d.patterns[0].value,undefined);
+  assert.ok(d.wired.some(w=>w.includes('未判')));
+  const none=deriveCoreInputs({code:'600000',matchesPayload:{rows:[]}});
+  assert.equal(none.patterns,null);assert.ok(none.skipped.includes('patterns:no-hit-record-not-miss'));
+});
+test('核心链: 接fourteen后missingInputs无fourteen,evidence十四hit形态unknown',async()=>{
+  const d=deriveCoreInputs({code:'600000',analyzePayload:analyzeFixture(),analyzeCode:'600000',
+    matchesPayload:{rows:[{code:'600000',pattern:'箱体突破',reason:'放量突破'}]}});
+  const r=await runCoreChain({...base,fourteen:d.fourteen,patterns:d.patterns,wired:d.wired,
+    fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55'))});
+  assert.ok(!r.missingInputs.includes('fourteen'));assert.ok(!r.missingInputs.includes('patterns'));
+  assert.ok(r.missingInputs.includes('rules36'));
+  assert.equal(r.stages.evidence.detail.fourteen.combined,'hit');
+  assert.equal(r.stages.evidence.detail.patterns.combined,'unknown');
+  assert.notEqual(r.status,'candidate');
+});
+test('derive增量红方: pattern空白变体去重,日期only时点不判',()=>{
+  const d=deriveCoreInputs({code:'600000',matchesPayload:{rows:[
+    {code:'600000',pattern:'箱体突破',reason:'a'},{code:'600000',pattern:' 箱体突破 ',reason:'b'},
+    {code:'600000',pattern:'  ',reason:'c'}]}});
+  assert.equal(d.patterns.length,1);
+  const items=Array.from({length:14},(_,k)=>({i:k+1,val:2,threshold:1,op:'>=',source:'ev',at:'2026-12-19'}));
+  const f=deriveCoreInputs({code:'600000',analyzeCode:'600000',
+    analyzePayload:{code:'600000',fourteenReview:{code:'600000',tradeDate:'2026-12-19',status:'available',items}}});
+  assert.equal(f.fourteen[0].time,null);
+});

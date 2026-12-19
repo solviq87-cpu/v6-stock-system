@@ -216,6 +216,8 @@ let selectedCode = null;
 let lastKlineRows = [];
 let lastKlineCode = null;
 let lastKlinePeriod = null;
+let lastAnalyzePayload = null;
+let lastAnalyzeCode = null;
 const gen = { market: 0, pools: 0, stock: 0, kline: 0 };
 const searchSess = createSearchSession();
 
@@ -290,7 +292,7 @@ async function apiGet(route) {
 
 function clearAll(reason) {
   sessionRole = null; tradeDay = null; statePayload = null; matchesPayload = null;
-  poolsView = []; selectedPool = null; selectedCode = null; lastKlineRows = []; lastKlineCode = null; lastKlinePeriod = null;
+  poolsView = []; selectedPool = null; selectedCode = null; lastKlineRows = []; lastKlineCode = null; lastKlinePeriod = null; lastAnalyzePayload = null; lastAnalyzeCode = null;
   for (const k of Object.keys(gen)) gen[k]++;
   searchSess.invalidate();
   setIdentity();
@@ -471,6 +473,7 @@ async function selectStock(code, source) {
   const gKline = ++gen.kline;
   setStep(3, 'current', code + ' 查询中…');
   setStep(4, 'current', '查询中…');
+  lastAnalyzePayload = null; lastAnalyzeCode = null;
   $('metaStock').textContent = `查询 ${code}（来源 ${source || '手动'}）…旧股结果已清空。`;
   $('outStock').innerHTML = ''; $('outBasis').innerHTML = '';
   $('metaKline').textContent = 'K线查询中…';
@@ -494,10 +497,11 @@ async function selectStock(code, source) {
   } else {
     const av = analyzeView(aRes.d, { code });
     fourteen = fourteenEvidenceView(aRes.d, { code });
+    lastAnalyzePayload = aRes.d; lastAnalyzeCode = code;
     if (av.state === 'identity_mismatch') {
       $('metaStock').innerHTML = '<span class="err">个股回包代码身份不一致，不展示（防串股）。</span>';
       setStep(3, '', code + ' 身份不一致');
-      fourteen = null;
+      fourteen = null; lastAnalyzePayload = null; lastAnalyzeCode = null;
     } else {
       $('metaStock').textContent = `个股 ${code} · 状态=${av.state} · 时点=${fmt(av.asOf)}`;
       $('outStock').innerHTML = '<div class="kv">' +
@@ -636,11 +640,11 @@ $('btnCoreChain').onclick = async () => {
   const hh = Number(parts.find(p => p.type === 'hour')?.value || 0);
   const mm = Number(parts.find(p => p.type === 'minute')?.value || 0);
   try {
-    const derived = deriveCoreInputs({ code, poolsView, klineRows: lastKlineRows, klineCode: lastKlineCode, klinePeriod: lastKlinePeriod });
+    const derived = deriveCoreInputs({ code, poolsView, klineRows: lastKlineRows, klineCode: lastKlineCode, klinePeriod: lastKlinePeriod, analyzePayload: lastAnalyzePayload, analyzeCode: lastAnalyzeCode, matchesPayload });
     const r = await runCoreChain({ code, market: /^[69]/.test(code) ? 'sh' : 'sz',
       fetchImpl: (u, o) => fetch(u, o), now, role: sessionRole ?? 'view',
       targetDay: day, isTradingDay: ![0, 6].includes(new Date(now).getDay()), minutes: hh * 60 + mm,
-      pools: derived.pools, bars: derived.bars, wired: derived.wired });
+      pools: derived.pools, bars: derived.bars, fourteen: derived.fourteen, patterns: derived.patterns, wired: derived.wired });
     out.textContent = r.summary;
   } catch (e) { out.textContent = '核心链失败：' + errText(e); }
 };
@@ -653,7 +657,7 @@ $('inCode').addEventListener('input', () => {
     $('metaStock').textContent = '输入已变化，旧股结果失效，请重新查询。';
     $('outStock').innerHTML = ''; $('outBasis').innerHTML = '';
     $('metaKline').textContent = '输入已变化，旧图表已清空。';
-    drawKline([]); lastKlineRows = []; lastKlineCode = null; lastKlinePeriod = null;
+    drawKline([]); lastKlineRows = []; lastKlineCode = null; lastKlinePeriod = null; lastAnalyzePayload = null; lastAnalyzeCode = null;
     setStep(3, '', '未选择'); setStep(4, '', '未查询');
   }
 });

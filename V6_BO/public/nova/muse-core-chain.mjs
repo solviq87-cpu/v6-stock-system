@@ -2,6 +2,8 @@ import {fetchSinaQuotes} from './muse-closure-batch4.mjs';
 import {fuseQuotes} from './takeover-03.mjs';
 import {runPipeline} from './muse-pipeline.mjs';
 import {payloadRejection} from './muse-wiring-state.mjs';
+import {fourteenView} from './muse-wiring-batch10.mjs';
+import {hitReasons} from './muse-wiring-stock.mjs';
 
 const INPUTS = [
   'patterns', 'fourteen', 'rules36', 'pools', 'bars', 'ledgerA', 'ledgerB',
@@ -12,8 +14,11 @@ const INPUTS = [
 // 第十七轮：只用候选页已取的真实回包组装核心链输入，不造数。
 // poolsView 来自 poolBoard（/api/state + 池路由真实回包派生），仅
 // ready/empty 池纳入；klineRows 来自 /api/kline，代码不一致整组丢弃。
-// patterns/fourteen/rules36 的 op 契约未确认，不在此臆造 hit，仍缺失。
-export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klinePeriod } = {}) {
+// 第十八轮：十四条件接 /api/analyze 真实回包（fourteenView 已复算
+// val/op/threshold，unknown 不造 value）；形态接 /api/v6/matches 命中
+// 原因，但无时点/数值，pipeline 判 unknown 不冒充 hit。rules36 仍缺失。
+export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klinePeriod,
+  analyzePayload, analyzeCode, matchesPayload } = {}) {
   const pools = {};
   const wired = [];
   const skipped = [];
@@ -61,7 +66,38 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
       if (valid.length < klineRows.length) skipped.push(`bars-invalid:${klineRows.length - valid.length}根`);
     } else skipped.push('bars:all-invalid');
   }
-  return { pools: poolCount ? pools : null, bars, wired, skipped };
+  let fourteen = null;
+  if (analyzeCode !== code || !analyzePayload) skipped.push('fourteen:analyze-unqueried-or-code-mismatch');
+  else {
+    const view = fourteenView(analyzePayload, { code });
+    if ((view.state === 'ready' || view.state === 'partial') && view.items.length) {
+      fourteen = view.items.map(({ i, val, unknown, threshold, op, source, at, reason }) => ({
+        code, id: `fourteen-${i}`,
+        // pipeline noLookahead 只认数值时点，字符串时点会被误判未来
+        time: Number.isFinite(at) ? at : (typeof at === 'string' && at.includes('T') && Number.isFinite(Date.parse(at)) ? Date.parse(at) : null),
+        value: unknown ? null : val,
+        threshold, op, source, basis: reason || source
+      }));
+      wired.push(`fourteen:${view.judged}/${view.total}可判(/api/analyze,${view.state})`);
+    } else skipped.push(`fourteen:state-${view.state}`);
+  }
+
+  let patterns = null;
+  const hits = matchesPayload ? hitReasons(matchesPayload, { code }) : [];
+  const seenPattern = new Set();
+  const patternItems = [];
+  for (const h of hits) {
+    const name = typeof h.pattern === 'string' ? h.pattern.trim() : null;
+    if (!name || seenPattern.has(name)) continue;
+    seenPattern.add(name);
+    patternItems.push({ code, id: `pattern-${name}`, basis: h.reason ?? null });
+  }
+  if (patternItems.length) {
+    patterns = patternItems;
+    wired.push(`patterns:${patternItems.length}命中原因(/api/v6/matches,无时点数值未判)`);
+  } else skipped.push(matchesPayload ? 'patterns:no-hit-record-not-miss' : 'patterns:matches-unqueried');
+
+  return { pools: poolCount ? pools : null, bars, fourteen, patterns, wired, skipped };
 }
 
 export function coreChainSummary(r) {
