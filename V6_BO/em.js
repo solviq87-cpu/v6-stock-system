@@ -434,8 +434,12 @@ async function fetchAllStocksEM() {
     const receipt=(rows,outcome)=>stream?.scope&&stream.onBatch?
       stream.onBatch(rows,{provider:'eastmoney',startedAt,receivedAt,page:i+1,attemptEndedAt:receivedAt,outcome,
         sourceRows:Array.isArray(j?.data?.diff)?j.data.diff.length:null}):undefined;
+    if (j && (invalidSpotPayload(j)||invalidSpotPayload(j.data))) {
+      if(++consecutiveFailures>=4)stopped=true;
+      return receipt([],'invalid');
+    }
     if (Array.isArray(j?.data?.diff) && j.data.diff.length) {
-      const batch=j.data.diff.filter(row=>validCode(row?.f12)&&eastmoneyQuoteMarketMatches(row))
+      const batch=j.data.diff.filter(row=>validCode(row?.f12)&&eastmoneyQuoteMarketMatches(row)&&!invalidSpotPayload(row))
         .map(row=>normalizeStock(row,{receivedAt}));
       const reported=Number(j.data.total);
       if(Number.isSafeInteger(reported)&&reported>0)total=Math.max(total,reported);
@@ -657,6 +661,18 @@ function eastmoneyQuoteMarketId(code) {
 function eastmoneyQuoteMarketMatches(row) {
   const expected=eastmoneyQuoteMarketId(row.f12);
   return row.f13==null||row.f13===expected||row.f13===String(expected);
+}
+// Check the Eastmoney wire contract while provider metadata is still present.
+// Missing provenance never grants permission. An explicit failure vetoes this
+// envelope only, or this instrument only when the flag belongs to a diff row.
+function invalidSpotPayload(value) {
+  if(!value)return false;
+  if(value.ok===false||value.success===false||value.rc!=null&&value.rc!==0&&value.rc!=='0')return true;
+  if(['canTrade','canNotify'].some(k=>value[k]!==undefined&&value[k]!==true)||
+     ['status','state'].some(k=>typeof value[k]==='string'&&/^(?:error|failed|rejected|unavailable|invalid)$/i.test(value[k].trim())))return true;
+  const wire=value.source!=null&&value.source!==value.fundsSource&&value.quoteSource==null
+    ? {...value,quoteSource:value.source} : value;
+  return !require('./src/core/quote-observation-view').quoteSourceIsLiveObservation(wire);
 }
 function normalizeStock(d, receipt) {
   // Array.map passes an index here; only an explicit receipt object supplies the shared time.
@@ -1681,7 +1697,9 @@ async function _fetchKlineCore(code, days = 95) {
       if (source === 'em') _emKlineBad(generation);
     } catch (error) {
       if (error && error.code === 'MARKET_RESTRICTED') restriction ||= error;
-      else if (source === 'em') _emKlineBad(generation);
+      // A full or expired local queue says nothing about EM. Preserve the
+      // wire failure if only a subsequent retry was refused before dispatch.
+      else if (source === 'em' && (error?.rejectedBeforeStart !== true || error.earlierDispatch === true)) _emKlineBad(generation);
     } finally {
       // A calendar gap or a governor refusal leaves recovery inconclusive.
       // Release the slot for the next demand without resetting either gate.
@@ -1879,7 +1897,7 @@ async function fetchBatchSnapshot(codes) {
   const rejected=fastMonitor?arguments[1]?.rejected:null;
   const quality=fastMonitor?{eastmoney:new Map(),tencent:new Map()}:null;
   const timingRows=fastMonitor?new Map():null;
-  const timingBasis=fastMonitor?require('./src/core/quote-observation-view').quoteSourceIsLiveObservation:null;
+  const {nonMarketQuote,quoteSourceIsLiveObservation:timingBasis}=require('./src/core/quote-observation-view');
   // A second provider repeating an already disputed instant is not a repair.
   // Keep this clock local to the acquisition, including the read-only fallback.
   const disputedAt=new Map(),observationsOnly=new Map();
@@ -1941,7 +1959,7 @@ async function fetchBatchSnapshot(codes) {
   const noteEndpoint=(row,provider)=>{
     if(!endpoints||provider==='research'||row.quoteSource!==provider||
        !['recent-unverified','stale'].includes(row.quoteFreshness)||
-       ['synthetic','simulated','mock','fixture','testSample'].some(k=>row[k]===true))return;
+       nonMarketQuote(row))return;
     const {code,quoteAt}=row,key=provider+'|'+code+'|'+quoteAt;
     const prior=endpoints.get(key);
     if(prior===null)return;
@@ -1973,7 +1991,7 @@ async function fetchBatchSnapshot(codes) {
       if (current.quoteFreshness !== 'recent-unverified') {if(provider!=='research')reject(current,false,provider);continue;}
       // A wrong source label cannot establish recovery of the primary route.
       const blocked = provider !== 'research' && current.quoteSource !== provider ||
-        ['synthetic','simulated','mock','fixture','testSample'].some(k => row[k] === true) || conflictOf(row);
+        nonMarketQuote(row) || conflictOf(row);
       if (provider === 'research') Object.assign(current,{canTrade:false,canNotify:false,verifiedLive:false,canTrain:false});
       const prior = observations.get(row.code);
       if (!prior || current.quoteAt > prior.row.quoteAt) observations.set(row.code, {row:current,blocked,original:row});
@@ -2298,6 +2316,7 @@ async function fetchBatchSnapshotEM(codes) {
     try { j = await get(u); } catch (e) {
       if (e?.code === 'MARKET_RESTRICTED'||e?.rejectedBeforeStart===true) throw e;
     }
+    if (j && (invalidSpotPayload(j)||invalidSpotPayload(j.data))) throw new Error('Eastmoney quote rejected');
     if (!j || !j.data || !j.data.diff){
       try { j = await curlGet(u, 8000); }
       catch(e){
@@ -2307,9 +2326,10 @@ async function fetchBatchSnapshotEM(codes) {
     }
     if (!j || !j.data || !j.data.diff) throw new Error('snapshot EM+curl 双通道均无数据');
     if (!Array.isArray(j.data.diff)) throw new Error('Eastmoney batch quote shape unavailable');
+    if (invalidSpotPayload(j)||invalidSpotPayload(j.data)) throw new Error('Eastmoney quote rejected');
     return {data:j.data.diff, receivedAt:Date.now()};
   });
-  return data.filter(d => typeof d?.f12==='string'&&/^\d{6}$/.test(d.f12)&&requested.has(d.f12)&&eastmoneyQuoteMarketMatches(d))
+  return data.filter(d => typeof d?.f12==='string'&&/^\d{6}$/.test(d.f12)&&requested.has(d.f12)&&eastmoneyQuoteMarketMatches(d)&&!invalidSpotPayload(d))
     .map(d=>normalizeStock(d,{receivedAt}));
 }
 

@@ -31,6 +31,8 @@ test('a fresh receipt cannot promote replay, stale or disputed evidence through 
  assert.equal(watchConditionAlert(item,valid,{now:now+1}),null);
  assert.equal(baseQuoteEligibility(valid,now+1).screeningEligible,true);
  for(const patch of [
+  {replay:true},{isSimulated:true},{demo:true},{testSample:true},{real:false},{replay:'false'},
+  {status:'mock'},{state:'REPLAY'},{isSimulated:0},{testSample:1},{real:'true'},
   {quoteMode:'replay'},{mode:'REPLAY'},{mode:'cached'},{quoteMode:'cache-only'},
   {quoteSource:'eastmoney-replay'},{quoteProvider:'eastmoney-cached'},{quoteStatus:'replayed'},
   {quoteSource:'eastmoney-cache'},{quoteProvider:'eastmoney-cache'},{quoteStatus:'cache-only'},{isStale:true},

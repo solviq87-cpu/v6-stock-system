@@ -350,6 +350,49 @@ test('late pre-trip failures cannot extend the daily EM cooldown', async () => {
   assert.equal(h.api.backoffStats().emKlineDownLeft,294000); // opened at t+2s
 });
 
+for (const [reason, pressure, wait] of [['full',101,1],['expired',30,30001]]) {
+  test(`daily EM half-open stays inconclusive when its local queue is ${reason} before dispatch`, async () => {
+    const h = fixture({respond:url => historyResponse(url)});
+    openEmCircuit(h);
+    await h.advance(300000);
+    // Occupy this supplier's real governor with unrelated local work.
+    const target = 'https://push2.eastmoney.com/other';
+    const busy = Promise.allSettled(Array.from({length:pressure}, () => h.governor.run(target, async () => {})));
+    const reads = ['000001','000002'].map(code => h.api.fetchKline(code,1));
+    await h.advance(wait);
+    assert.equal(h.governor.measure(target).queueRejected,1);
+    assert.equal(emStarts(h).length,0);
+    assert.equal(h.api.backoffStats().emKlineDownLeft,0);
+    assert.equal(h.api.backoffStats().emKlineProbing,false);
+    await h.advance(32000);
+    await busy;
+    assert.deepEqual((await Promise.all(reads)).map(row => [row.src,row.code]),[['tx','000001'],['tx','000002']]);
+    const next = h.api.fetchKline('000003',1);
+    assert.equal(h.api.backoffStats().emKlineProbing,true);
+    await h.advance(1000);
+    assert.equal((await next).src,'em');
+    assert.equal(emStarts(h).length,1);
+    assert.equal(h.api.inflightSize(),0);
+  });
+}
+
+test('daily EM half-open counts a real transport failure even when a local queue then rejects the retry', async () => {
+  const h = fixture({respond:url => url.includes('eastmoney.com') ? {error:Error('socket hang up')} : historyResponse(url)});
+  openEmCircuit(h);
+  await h.advance(300000);
+  const read = h.api.fetchKline('000001',1);
+  await h.advance(1);
+  const target = 'https://push2.eastmoney.com/other';
+  const busy = Promise.allSettled(Array.from({length:100}, () => h.governor.run(target, async () => {})));
+  await h.advance(300);
+  assert.equal((await read).src,'tx');
+  assert.equal(emStarts(h).length,1);
+  assert.equal(h.governor.measure(target).queueRejected,1);
+  assert.equal(h.api.backoffStats().emKlineDownLeft,299999);
+  await h.advance(30000);
+  await busy;
+});
+
 test('daily adapters retain only verified provider stock identities and preserve code-less legacy bars',async()=>{
  const klines=['2026-11-11,10,10,11,9,100,100000,2,0,0,1','2026-11-12,10,10.2,11,9,110,112200,2,2,0.2,1.1'];
  const read=async({em,tx,ths},code='000001')=>{
@@ -911,4 +954,18 @@ test('Eastmoney market pages isolate a contradictory market before field supplem
  const rows=await job;
  assert.deepEqual(Array.from(rows,r=>[r.code,r.eastmoneyMarketId,r.fiveMinuteChangePct]),[['000001',0,0]]);
  assert.deepEqual(events.map(r=>r.fiveMinuteChangePct),[0]);
+});
+
+test('paged EM scan rejects unsuccessful or simulated envelopes before normalization and keeps independent rows',async()=>{
+ for(const level of ['root','data','row']){
+  const packet={rc:0,data:{total:2,diff:['000001','000002'].map(f12=>({f12,f2:10,f124:epoch/1000}))}};
+  Object.assign(level==='row'?packet.data.diff[0]:level==='data'?packet.data:packet,level==='root'?{ok:false}:{simulated:true});
+  const h=fixture({respond:()=>({body:JSON.stringify(packet)})}),events=[];
+  const job=h.api.fetchAllStocksEM({probeFirst:true,scope:new Set(['000001','000002']),
+    onBatch:(rows,meta)=>events.push([Array.from(rows,row=>row.code),meta.outcome])});
+  await h.advance(30000);
+  const rows=await job;
+  assert.deepEqual(Array.from(rows,row=>row.code),level==='row'?['000002']:[]);
+  assert.deepEqual(events[0],level==='row'?[['000002'],'returned']:[[],'invalid']);
+ }
 });

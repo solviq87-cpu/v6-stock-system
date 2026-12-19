@@ -61,11 +61,20 @@ function quoteModesAllowUse(row){
   typeof mode==='string'&&!explicitlyOfflineLabel(mode)&&!/simulat|research|cost|carried|histor|import|fixture|mock|test|synthetic/i.test(mode))&&
   ['priceBasis','adjustment','adjust','priceAdjustment'].every(key=>!Object.hasOwn(row||{},key)||row[key]==='unadjusted');
 }
-const observationFlags=['simulated','readOnlyBackup','imported','fixture','mock','synthetic','retracted','withdrawn','revoked','invalidated','superseded','expired'];
+const nonMarketFlags=['simulated','isSimulated','fixture','mock','synthetic','testSample','replay','demo','isMock','isReplay'];
+// A provider may attach provenance to the envelope, an individual tick or a
+// normalized row. Reject explicit contradictions before projection drops them.
+function nonMarketQuote(row){
+ return nonMarketFlags.some(k=>row?.[k]!==undefined&&row[k]!==false)||
+   row?.real!==undefined&&row.real!==true||
+   typeof row?.env==='string'&&/^(?:test|mock|simulated|demo|replay)$/i.test(row.env.trim())||
+   [row?.status,row?.state].some(v=>typeof v==='string'&&/^(?:simulation|simulated|synthetic|mock|fixture|demo|paper|backtest|test[-_ ]?sample|replay(?:ed)?)$/i.test(v.trim()));
+}
+const observationFlags=[...nonMarketFlags,'readOnlyBackup','imported','retracted','withdrawn','revoked','invalidated','superseded','expired'];
 // A fresh wrapper or a new receipt cannot turn a replay into a live observation.
 // Keep an original wire quote read from a cache distinct from a declared cache mode.
 const negativeQuoteDeclaration=(row,{ignoreConflict=false,retainStale=false,expiredInstant=false}={})=>
- row?.stale!==undefined&&row.stale!==false||row?.isStale!==undefined&&row.isStale!==false||
+ nonMarketQuote(row)||row?.stale!==undefined&&row.stale!==false||row?.isStale!==undefined&&row.isStale!==false||
  [row?.quoteMode,row?.mode].some(mode=>typeof mode==='string'&&/(?:^|[-_:/.\s])(?:cached?|replay(?:ed)?)(?:$|[-_:/.\s])/i.test(mode))||
  ['evidenceStatus','quoteStatus','quoteFreshness','freshness','quoteMissingReason'].some(k=>{
   if(typeof row?.[k]!=='string')return false;
@@ -584,4 +593,4 @@ function supplementQuoteFields(row,other,now,purpose='instant'){
  }
  return result;
 }
-module.exports={closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
