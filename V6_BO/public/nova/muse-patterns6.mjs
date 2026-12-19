@@ -38,6 +38,11 @@ export function computePatterns6(bars,code,expectedDate){
       return base('invalid',code);
     if(prev!==null&&Math.abs(b.close/bars[i-1].close-1)>0.5)
       return base('invalid',code);
+    // batch78: 开盘相对前收跳变>50%(收盘拉回)与日内高低比>2
+    // (涨跌停带宽上限约1.86)为物理不可能/字段错位,此前报 ok
+    if(prev!==null&&(Math.abs(b.open/bars[i-1].close-1)>0.5||
+       b.high/b.low>2))
+      return base('invalid',code);
     prev=b.date;
   }
   const n=bars.length,last=bars[n-1],close=last.close;
@@ -140,8 +145,14 @@ const METRICS=Object.freeze({
   '强势趋势':['ma20Slope5Pct','ret20Pct','efficiency20',
     'closeVsMa60Pct']});
 export function patterns6Evidence(result,specs={}){
+  // batch78: 伪造/重复/缺位形态行、null 行、非六位代码此前产出
+  // 重复证据或直接抛错;须与 computePatterns6 输出同形(六形态
+  // 齐全且顺序一致)才转证据。
   if(!result||result.status!=='ok'||!Array.isArray(result.patterns)||
-     result.code==null||!dateOk(result.date))
+     typeof result.code!=='string'||!/^\d{6}$/.test(result.code)||
+     !dateOk(result.date)||result.patterns.length!==PATTERNS6.length||
+     result.patterns.some((p,i)=>!p||typeof p!=='object'||
+       Array.isArray(p)||p.name!==PATTERNS6[i]))
     return [];
   const time=Date.parse(`${result.date}T15:00:00+08:00`);
   return result.patterns.map(p=>{

@@ -71,7 +71,9 @@ export function classifyRole(row) {
         // batch23 M5：前龙头/准龙头（前缀）与龙头候选（后缀）不是当前角色
         if (!/(非|不是|不属于|未达|未成|没有|距离|还差|曾经|曾是|以前|过去|有望|冲击|挑战|转|向|疑似|前|准|拟|潜在|not\s*|non-?)$/.test(before.trimEnd()) &&
             !/(非|不是|不属于|未达|未成|没有|距离|曾经|曾是|以前|过去|有望|冲击|挑战|疑似)/.test(before) &&
-            !/^(候选|储备|预备)/.test(after))
+            !/^(候选|储备|预备)/.test(after) &&
+            // batch78: 龙头已退潮/退潮后不是当前龙头
+            !/^[（(]?\s*(已)?(退潮|熄火|失效|结束)/.test(after))
           hits.push({ role, idx });
         idx = text.indexOf(role, idx + role.length);
       }
@@ -266,8 +268,27 @@ export function marketOverview(statePayload, digestPayload) {
     ? dashboard.indices
     : Array.isArray(digest.indices) ? digest.indices : [];
   // batch22 H7：错误行过滤、旧/未来日期不 ok
-  const goodIndices = indices.filter((r) =>
-    !simulatedMarker(r) && !rowRejection(r));
+  // batch78: 指数行负价/涨跌幅 999%/同指数重复此前整板 ok;
+  // 字段存在才校验(只有名称的行保留),重复只留首行并标 partial。
+  const seenIndex = new Set();
+  const goodIndices = indices.filter((r) => {
+    if (simulatedMarker(r) || rowRejection(r)) return false;
+    if (!r || typeof r !== 'object') return false;
+    const price = r.price ?? r.value ?? r.close;
+    if (price != null &&
+        (typeof price !== 'number' || !Number.isFinite(price) || price <= 0))
+      return false;
+    const pct = r.pct ?? r.changePct;
+    if (pct != null &&
+        (typeof pct !== 'number' || !Number.isFinite(pct) || Math.abs(pct) > 35))
+      return false;
+    const key = r.code ?? r.name;
+    if (key != null) {
+      if (seenIndex.has(String(key))) return false;
+      seenIndex.add(String(key));
+    }
+    return true;
+  });
   const dayOf = (v) => {
     const t = String(v ?? '').trim();
     if (/^\d{8}$/.test(t)) return `${t.slice(0,4)}-${t.slice(4,6)}-${t.slice(6,8)}`;
@@ -306,6 +327,7 @@ export function marketOverview(statePayload, digestPayload) {
 }
 
 export function analyzeView(payload, expect = {}) {
+  if (!expect || typeof expect !== 'object') expect = {}; // batch78: null 不抛错
   const sim = simulatedMarker(payload);
   const bad = !!payloadRejection(payload);
   const envBad = payload != null &&
@@ -330,8 +352,15 @@ export function analyzeView(payload, expect = {}) {
   const dateFuture = !dateBad && asOfDay != null && asOfDay > String(refDay).slice(0, 10);
   const dateStale = !dateBad && asOfDay != null &&
     (Date.parse(String(refDay).slice(0, 10)) - Date.parse(asOfDay)) > 30 * 86400000;
+  // batch78: ma 负值/字符串/与现价差数量级此前 ok 暴露;
+  // 已知均线字段存在须为正有限且与现价同数量级(5 倍内)。
+  const maBad = value.ma != null && (!isObject(value.ma) || Array.isArray(value.ma) ||
+    ['ma5', 'ma10', 'ma20', 'ma60'].some((k) => value.ma[k] != null &&
+      (typeof value.ma[k] !== 'number' || !Number.isFinite(value.ma[k]) ||
+       value.ma[k] <= 0 || (!priceBad &&
+         (value.ma[k] > value.price * 5 || value.ma[k] < value.price / 5)))));
   const invalid = !sim && !bad && !envBad && !identityBad && !missing &&
-    (codeBad || priceBad || pctBad || dateBad || dateFuture);
+    (codeBad || priceBad || pctBad || dateBad || dateFuture || maBad);
   const stale = !sim && !bad && !envBad && !identityBad && !missing &&
     !invalid && dateStale;
   const clear = sim || bad || envBad || identityBad || missing || invalid || stale;

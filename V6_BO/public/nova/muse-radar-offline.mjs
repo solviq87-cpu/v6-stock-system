@@ -37,6 +37,8 @@ function validBars(bars, code) {
         payloadRejection(b) || simulatedMarker(b)) return false;
     if (prev !== null && Math.abs(b.close / bars[i - 1].close - 1) > 0.5)
       return false;
+    if (prev !== null && (Math.abs(b.open / bars[i - 1].close - 1) > 0.5 ||
+        b.high / b.low > 2)) return false; // batch78: 同日线物理校验
     prev = b.date;
   }
   return true;
@@ -44,7 +46,7 @@ function validBars(bars, code) {
 function validSeries(series, code, now) {
   if (!Array.isArray(series) || series.length > 600 ||
       payloadRejection(series) || simulatedMarker(series)) return false;
-  let prevAt = null, prevVol = null, day = null;
+  let prevAt = null, prevVol = null, day = null, prevPrice = null;
   for (const p of series) {
     if (!p || typeof p !== 'object' || Array.isArray(p) || p.code !== code ||
         typeof p.price !== 'number' || !Number.isFinite(p.price) ||
@@ -60,6 +62,16 @@ function validSeries(series, code, now) {
     if (typeof p.vol === 'number') prevVol = p.vol;
     const d = shDate(p.at);
     if (day === null) day = d; else if (d !== day) return false; // 跨日清窗
+    // batch78: 凌晨/午休/夜盘分钟点此前产出涨速事件(与分时
+    // 解析同口径 09:30-11:30/13:00-15:00);2 分钟内价格翻倍级
+    // 跳变(>50%)为字段错位,不作涨速证据。
+    const mins = new Date(p.at + 8 * 3600000).getUTCHours() * 60 +
+      new Date(p.at + 8 * 3600000).getUTCMinutes();
+    if (!((mins >= 570 && mins <= 690) || (mins >= 780 && mins <= 900)))
+      return false;
+    if (prevAt !== null && p.at - prevAt <= 120000 &&
+        Math.abs(p.price / prevPrice - 1) > 0.5) return false;
+    prevPrice = p.price;
     prevAt = p.at;
   }
   return true;

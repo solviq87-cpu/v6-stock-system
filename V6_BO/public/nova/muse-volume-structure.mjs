@@ -35,6 +35,11 @@ export function computeVolumeStructure(bars,code,expectedDate){
       return base('invalid',code);
     if(prev!==null&&Math.abs(b.close/bars[i-1].close-1)>0.5)
       return base('invalid',code);
+    // batch78: 开盘相对前收跳变>50%(收盘拉回)与日内高低比>2
+    // (涨跌停带宽上限约1.86)为物理不可能/字段错位,此前报 ok
+    if(prev!==null&&(Math.abs(b.open/bars[i-1].close-1)>0.5||
+       b.high/b.low>2))
+      return base('invalid',code);
     prev=b.date;
   }
   const last=bars[bars.length-1],n=bars.length;

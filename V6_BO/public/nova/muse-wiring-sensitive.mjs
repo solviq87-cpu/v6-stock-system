@@ -45,6 +45,10 @@ const SENSITIVE_PARTS = new Set([
   // batch26a：云服务角色/服务账号密钥键（精确全名，不泛化 *key）
   'servicerolekey', 'supabasekey', 'gcpserviceaccount', 'anonkey',
   'publishablekey',
+  // batch78: 地址/资金账号/登录标识/证件号缩写键此前漏检
+  'homeaddr', 'bankacct', 'fundaccount', 'securitiesaccount',
+  'stockaccount', 'loginid', 'loginname', 'idno', 'certno',
+  'certnumber', 'docnumber', 'residenceaddress',
 ]);
 
 const ZH_SENSITIVE = /账号|账户号码|联系方式|联系电话|联系人|微信|支付宝|短信码|密保|密匙|校验码|通行码|出生日期|出生年月|户名|开户行|密码|口令|验证码|密钥|秘钥|令牌|身份证|证件号码|证件号|银行卡|社保|护照|手机号|手机号码|手机|电话号码|电话|邮箱|电子邮件|住址|地址|真实姓名|姓名|实名|私钥|公钥|凭据|凭证|会话|授权码|动态码|安全码|支付密码|交易密码|车牌|QQ|家庭电话|社保卡|驾驶证|纳税人/;

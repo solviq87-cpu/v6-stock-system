@@ -36,6 +36,9 @@ export function computeTechnical(bars, code, expectedDate) {
     if (prev !== null) {
       const pc = bars[i - 1].close;
       if (Math.abs(b.close / pc - 1) > 0.5) return base('invalid', code);
+      // batch78: 开盘跳变>50%/日内高低比>2 物理不可能,此前报 ok
+      if (Math.abs(b.open / pc - 1) > 0.5 || b.high / b.low > 2)
+        return base('invalid', code);
     }
     prev = b.date;
   }

@@ -73,10 +73,16 @@ export function auditIndicatorGovernance(groups=INDICATOR_GROUPS){
       problems:['台账输入被判定真源拒绝'],ok:false,rule:''};
   const byTier={strategy:[],business:[],research:[]};
   const problems=[];
-  const seen=new Set();
+  if(groups.length===0)problems.push('台账为空:无指标组不算治理自洽'); // batch78
+  const seen=new Set(),seenModule=new Set();
   for(const g of groups){
-    if(!g||typeof g.id!=='string'||seen.has(g.id))problems.push(`重复或缺失 id: ${g?.id}`);
+    if(!g||typeof g.id!=='string'||!g.id.trim()||seen.has(g.id))problems.push(`重复或缺失 id: ${g?.id}`);
     seen.add(g?.id);
+    // batch78: 同一模块挂两个 id 此前审计 ok,属重复开发洗白
+    if(typeof g?.module==='string'&&g.module){
+      if(seenModule.has(g.module))problems.push(`module 重复: ${g.module}`);
+      seenModule.add(g.module);
+    }
     if(!byTier[g?.tier]){problems.push(`未知 tier: ${g?.id}`);continue;}
     byTier[g.tier].push(g.id);
     if(g.tier==='research'&&g.taskRefs?.length)
@@ -89,7 +95,9 @@ export function auditIndicatorGovernance(groups=INDICATOR_GROUPS){
       problems.push(`research 组必须冻结: ${g.id}`);
     // 红方(batch67):防改档位/伪造编号洗白——编号须为已知台账
     // 格式且组内不重复;business 挂编号须同样过格式校验。
-    const refs=g.taskRefs??[];
+    const refs=Array.isArray(g.taskRefs)?g.taskRefs:[];
+    if(g.taskRefs!=null&&!Array.isArray(g.taskRefs))
+      problems.push(`taskRefs 非数组: ${g.id}`); // batch78: 此前直接抛错
     if(new Set(refs).size!==refs.length)
       problems.push(`taskRefs 重复: ${g.id}`);
     for(const r of refs)
@@ -104,10 +112,17 @@ export function auditIndicatorGovernance(groups=INDICATOR_GROUPS){
 // 新增指标准入:无任务编号依据或与已有组重叠的,一律拒绝新增,
 // 防止无目的扩充。主工程正式策略明确要求时以 taskRefs 申报。
 export function admitNewIndicator(candidate,groups=INDICATOR_GROUPS){
-  if(!candidate||typeof candidate.id!=='string'||!candidate.id)
+  if(!candidate||typeof candidate.id!=='string'||!candidate.id.trim())
     return {admitted:false,reason:'缺 id'};
+  if(!Array.isArray(groups))
+    return {admitted:false,reason:'台账输入非法,拒绝准入'}; // batch78: 此前抛错
+  if(candidate.tier==='research')
+    return {admitted:false,reason:'research 冻结,不再新增研究指标组'};
   if(groups.some(g=>g.id===candidate.id))
     return {admitted:false,reason:'与已有指标组重复,复用已有模块'};
+  if(typeof candidate.module==='string'&&candidate.module&&
+     groups.some(g=>g.module===candidate.module))
+    return {admitted:false,reason:'与已有指标组同模块,复用已有模块'};
   if(!Array.isArray(candidate.taskRefs)||candidate.taskRefs.length===0)
     return {admitted:false,reason:'无 1229 任务编号/正式策略依据,禁止无目的扩充'};
   if(new Set(candidate.taskRefs).size!==candidate.taskRefs.length||

@@ -18,7 +18,13 @@ export function readArrayField(payload, path) {
     if (index >= tokens.length) return value;
 
     const { key, array } = tokens[index];
-    const next = value == null ? undefined : value[key];
+    // batch78: constructor/__proto__/prototype 路径此前返回原型
+    // 对象/函数,字段读取只认自有数据属性。
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype')
+      return undefined;
+    const next = value == null ||
+      !Object.prototype.hasOwnProperty.call(value, key)
+      ? undefined : value[key];
 
     if (!array) return read(next, index + 1);
     if (!Array.isArray(next)) return undefined;
@@ -41,15 +47,23 @@ export function aggregateKline(rows, period) {
 
   const parsedRows = [];
   let skipped = 0;
+  let aggCode = null; // batch78: 混股行此前聚合成一根周/月K
 
   rows.forEach((row, index) => {
     if (row && typeof row === 'object' && (simulatedMarker(row) || rowRejection(row))) { skipped++; return; }
     const date = parseDate(row?.date);
     const ohlc=[row?.open,row?.high,row?.low,row?.close];
-    if (!date || !ohlc.every(v=>Number.isFinite(v)&&v>0) || row.high<Math.max(row.open,row.close) || row.low>Math.min(row.open,row.close) || (row.volume!=null&&(!Number.isFinite(row.volume)||row.volume<0))) {
+    const rowCode = row?.code ?? row?.symbol ?? null;
+    if (!date || !ohlc.every(v=>Number.isFinite(v)&&v>0) || row.high<Math.max(row.open,row.close) || row.low>Math.min(row.open,row.close) || (row.volume!=null&&(!Number.isFinite(row.volume)||row.volume<0)) ||
+        // batch78: 负/非有限成交额、零额有量此前原样聚合暴露
+        (row.amount!=null&&(!Number.isFinite(row.amount)||row.amount<0)) ||
+        (row.amount===0&&Number.isFinite(row.volume)&&row.volume>0) ||
+        (rowCode!=null&&!/^\d{6}$/.test(String(rowCode))) ||
+        (rowCode!=null&&aggCode!=null&&String(rowCode)!==aggCode)) {
       skipped++;
       return;
     }
+    if (rowCode!=null&&aggCode==null) aggCode = String(rowCode);
     if (parsedRows.some(p=>p.date.getTime()===date.getTime())) { skipped++; return; }
     parsedRows.push({ row, date, index });
   });
@@ -206,7 +220,7 @@ export function hitReasons(payload, expect = {}) {
         (expect?.code == null || String(rowCode) === String(expect.code))) {
       result.push({
         code: value.code ?? value.symbol,
-        pattern: typeof pattern === 'string' ? redactText(pattern) : pattern,
+        pattern: typeof pattern === 'string' ? redactText(pattern) : stripSensitive(pattern), // batch78: 对象形态 pattern 此前原样泄漏敏感键
         reason: hasReason && typeof value.reason === 'string'
           ? redactText(value.reason) : hasReason ? stripSensitive(value.reason) : undefined,
         // batch23 M5：conditions 内异股/error/模拟行过滤不保留
@@ -243,6 +257,7 @@ export function hitReasons(payload, expect = {}) {
 }
 
 export function boardShell(kind, payload, expect = {}) {
+  if (!expect || typeof expect !== 'object') expect = {}; // batch78: null 不抛错
   const labels = {
     radar: "雷达",
     review: "复盘",
@@ -296,13 +311,23 @@ export function boardShell(kind, payload, expect = {}) {
 
   const rawRowCount = rows.length;
   rows = rows.filter((r) => !simulatedMarker(r) && !rowRejection(r));
+  // batch78: 根 code/日期对上但行全是异股/旧日此前仍 ready;
+  // 行自带 code/日期与期望不符即整板不放行。
+  const rowIdentityBad = expect.code != null && rows.some((r) => {
+    const c = r?.code ?? r?.symbol;
+    return c != null && String(c) !== String(expect.code);
+  });
+  const rowDayBad = expect.date != null && rows.some((r) => {
+    const d = r?.tradeDate ?? r?.day ?? r?.date;
+    return d != null && String(d).slice(0, 10) !== String(expect.date).slice(0, 10);
+  });
   const allRowsBad = explicitRows && rawRowCount > 0 && rows.length === 0;
   let state;
   if (sim) state = 'simulated';
   else if (allRowsBad) state = 'error';
   else if (bad) state = 'error';
-  else if (identityBad) state = 'identity_mismatch';
-  else if (dayBad) state = 'stale';
+  else if (identityBad || rowIdentityBad) state = 'identity_mismatch';
+  else if (dayBad || rowDayBad) state = 'stale';
   else if (!explicitRows) state = 'missing';
   else if (rows.length === 0) state = 'empty';
   else {

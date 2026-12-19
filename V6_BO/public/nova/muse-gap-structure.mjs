@@ -36,6 +36,8 @@ export function computeGapStructure(bars,code,expectedDate){
       return base('invalid',code);
     if(prev!==null&&Math.abs(b.open/bars[i-1].close-1)>0.5)
       return base('invalid',code);
+    if(prev!==null&&b.high/b.low>2) // batch78: 日内高低比物理不可能
+      return base('invalid',code);
     prev=b.date;
   }
   const last=bars[bars.length-1],n=bars.length;

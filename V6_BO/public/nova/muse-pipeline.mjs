@@ -78,6 +78,9 @@ function evidenceGroup(items,expected,code,now,label){
 }
 
 export function runPipeline(input={},opts={}){
+  // batch78: null/数组/标量输入此前抛错,应如实 blocked 不崩链
+  if(!input||typeof input!=='object'||Array.isArray(input))input={};
+  if(!opts||typeof opts!=='object'||Array.isArray(opts))opts={};
   // 硬门不可配置关闭：opts 只能收紧时效，不能放宽 require*
   const policy={...VERDICT_POLICY,
     decisionFreshMs:Math.min(VERDICT_POLICY.decisionFreshMs,

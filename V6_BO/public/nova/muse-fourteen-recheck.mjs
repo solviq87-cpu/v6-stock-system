@@ -47,7 +47,7 @@ const base = (status, code) => ({
 
 // payload 为 /api/analyze 回包形状；expect {code, date?}
 export function recheckFourteen(payload, expect = {}) {
-  const code = expect.code;
+  const code = expect && typeof expect === 'object' ? expect.code : undefined; // batch78: expect=null 不抛错
   if (typeof code !== 'string' || !/^\d{6}$/.test(code))
     return { ...base('invalid', code), issues: ['expect-code-invalid'] };
   if (!isObj(payload)) return { ...base('missing', code), issues: ['payload-missing'] };
@@ -64,6 +64,8 @@ export function recheckFourteen(payload, expect = {}) {
   if (payloadCode == null) structural.push('code-missing');
   else if (String(payloadCode) !== code) structural.push('code-mismatch');
   if (!dateOk(r.tradeDate)) structural.push('tradeDate-invalid');
+  else if (expect.date && !dateOk(String(expect.date).slice(0, 10)))
+    structural.push('expect-date-invalid'); // batch78: 期望日垃圾不冒充 mismatch
   else if (expect.date && String(expect.date).slice(0, 10) !== r.tradeDate)
     structural.push('tradeDate-mismatch');
   if (r.status !== 'available') structural.push(`status-${r.status ?? 'missing'}`);
@@ -103,7 +105,10 @@ export function recheckFourteen(payload, expect = {}) {
     }
     // 时点：晚于 tradeDate 为未来证据（lookahead），早于为陈旧证据
     const at = x.at ?? x.observedAt ?? (isObj(x.evidence) ? x.evidence.observedAt : null) ?? null;
-    if (at != null && dateOk(r.tradeDate)) {
+    // batch78: 无时点证据此前直接判 hit/miss;无 at 不知新旧,
+    // 降 unknown(结构不阻断,核心链仍按 view 接通并如实报复算)。
+    if (at == null) { itemIssues.push('at-missing'); recomputed = 'unknown'; }
+    else if (dateOk(r.tradeDate)) {
       const day = shanghaiDay(at);
       if (!day) itemIssues.push('at-unparseable-or-no-timezone');
       else if (day > r.tradeDate) { itemIssues.push('at-after-tradeDate-lookahead'); recomputed = 'unknown'; }
