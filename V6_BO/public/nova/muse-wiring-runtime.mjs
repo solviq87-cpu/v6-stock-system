@@ -15,6 +15,14 @@ export const C329_BINDINGS=[{"id": "04.a", "module": "01", "file": "takeover-01"
 const errStatus=e=>{const s=e?.status??e?.response?.status;return Number.isInteger(s)?s:null;};
 const isNetworkError=e=>e instanceof TypeError||['NETWORK','ECONNRESET','ECONNREFUSED','ENOTFOUND','EAI_AGAIN','FETCH_FAILED'].includes(String(e?.code??'').toUpperCase());
 export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetries=2,backoffMs=200,sleep}={}){
+ // batch25b：超时钳制防 setTimeout 溢出(>2^31-1 变 1ms 误超时)；
+ // maxRetries/backoffMs 有限校验，Infinity 重试死循环不放行。
+ if(!Number.isFinite(timeoutMs)||timeoutMs<=0)timeoutMs=8000;
+ timeoutMs=Math.min(timeoutMs,2147483647);
+ if(!Number.isSafeInteger(maxRetries)||maxRetries<0)maxRetries=2;
+ maxRetries=Math.min(maxRetries,10);
+ if(!Number.isFinite(backoffMs)||backoffMs<0)backoffMs=200;
+ backoffMs=Math.min(backoffMs,60000);
  let gen=0;const inflight=new Map();const waiters=new Set();let unauthorizedGen=-1;
  const wake=()=>{for(const w of [...waiters])w();waiters.clear();};
  const invalidate=()=>{gen++;inflight.clear();wake();return gen;};
@@ -103,7 +111,12 @@ export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetr
     let timer=null;
     try{
      if(snap.signal?.aborted)throw Object.assign(new Error('aborted'),{code:'ABORTED'});
-     const onCallerAbort=()=>{try{controller?.abort();}catch{}};
+     // batch25b：调用方 abort 竞速拒绝，client 忽略 signal 也不等满超时/不报成功
+     let rejectAbort=null;
+     const abortP=snap.signal?new Promise((_,rej)=>{rejectAbort=rej;}):null;
+     abortP?.catch(()=>{});
+     const onCallerAbort=()=>{try{controller?.abort();}catch{}
+       rejectAbort?.(Object.assign(new Error('aborted'),{code:'ABORTED'}));};
      snap.signal?.addEventListener?.('abort',onCallerAbort,{once:true});
      const call=Promise.resolve().then(()=>client.api(route,{...freshOpts(),method,signal:controller?.signal}))
        .finally(()=>snap.signal?.removeEventListener?.('abort',onCallerAbort));
@@ -111,7 +124,7 @@ export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetr
        try{controller?.abort();}catch{}
        rej(Object.assign(new Error('timeout'),{code:'TIMEOUT'}));
      },timeoutMs);});
-     const v=await Promise.race([call,timeout]);
+     const v=await Promise.race(abortP?[call,timeout,abortP]:[call,timeout]);
      if(myGen!==gen)throw staleError();
      return v;
     }catch(e){
@@ -154,6 +167,11 @@ export function businessRejection(res){
 }
 // 默认严格回读核对：写入的每个标量字段须在回读结构中同键同值出现；无标量时须回读为非空对象且业务未拒绝
 export function strictReadbackMatch(body,back){
+ // batch25b：回读毒化值(BigInt/循环/getter)只判不匹配，绝不抛穿
+ // (apply 已落库后抛错致无终态/丢幂等键)。
+ try{return strictReadbackMatchInner(body,back);}catch{return false;}
+}
+function strictReadbackMatchInner(body,back){
  if(back==null||typeof back!=='object'||businessRejection(back))return false;
  // batch21 M8：按路径核对——写入标量须在同路径（或权威集合行同字段）
  // 出现，嵌套 prefs.enabled 不被无关节点 enabled 拼凑。
@@ -180,7 +198,9 @@ export function strictReadbackMatch(body,back){
      if(isHistoryKey(k))continue;
      walk(val,[...path,k],depth+1);}};
  walk(back,[],0);
- const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const eq=(a,b)=>{if(Object.is(a,b))return true;
+   if(typeof a!==typeof b)return false; // NaN 不与 null 同串误判
+   try{return JSON.stringify(a)===JSON.stringify(b);}catch{return false;}};
  // 单节点全标量（原口径）且路径后缀一致：节点路径+标量相对路径须能
  // 对齐——顶层标量在任意权威节点同键，嵌套标量须父路径后缀匹配。
  return nodes.some(({node,path})=>scalars.every(({path:sp,key,val})=>{
@@ -198,6 +218,7 @@ export function strictReadbackMatch(body,back){
 // 写回读闭环：确认→幂等POST→业务拒绝判定→回读严格核对，不一致不报成功
 export async function writeReadback(layer,{route,readRoute,body,role,confirm,verify,session,sessionAuthority,allowUntrusted,timeoutMs=30000}={}){
  if(!Number.isFinite(timeoutMs)||timeoutMs<=0)timeoutMs=30000;
+ timeoutMs=Math.min(timeoutMs,2147483647); // batch25b 防 setTimeout 溢出
  const timed=async(fn,label)=>{const ctrl=new AbortController();let timer=null;
   try{return await Promise.race([Promise.resolve().then(()=>fn(ctrl.signal)),
    new Promise((_,rej)=>{timer=setTimeout(()=>{ctrl.abort();rej(new Error(label+'-timeout'));},timeoutMs);timer?.unref?.();})]);}

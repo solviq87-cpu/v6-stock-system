@@ -111,8 +111,11 @@ export function createServerAuth({
         sid: record.sid, sub: record.sub, role: record.role,
         createdAt: record.createdAt, expiresAt: record.expiresAt,
         revoked: isTruthyFlag(record.revoked),
+        // batch25b：先查长度再展开，稀疏大数组不先展开致 DoS
         accountIds: accountIds == null ? null
-          : Array.isArray(accountIds) ? [...accountIds] : 'invalid',
+          : Array.isArray(accountIds)
+            ? (accountIds.length > 1000 ? 'invalid' : [...accountIds])
+            : 'invalid',
         mac: record.mac,
       };
     } catch { return null; }
@@ -282,7 +285,9 @@ export function createServerAuth({
     if (snap.sub !== sub || snap.sid !== sid) return invalid;
     if (t >= snap.expiresAt) return { ok: false, reason: 'token-expired' };
     if (snap.expiresAt > exp + clockSkewMs) return invalid;
-    if (typeof acct === 'string') {
+    // batch25b：acct 必带且为 64 位十六进制，缺失不跳过账户绑定
+    if (typeof acct !== 'string' || !/^[0-9a-f]{64}$/.test(acct)) return invalid;
+    {
       const recordHash = accountsHash(snap.accountIds);
       const a = Buffer.from(acct, 'utf8'), b = Buffer.from(recordHash, 'utf8');
       if (a.length !== b.length || !timingSafeEqual(a, b)) return invalid;
@@ -296,7 +301,9 @@ export function createServerAuth({
   /** 从请求头取 Bearer token 并验证。只认 Authorization: Bearer <token>，
    *  x-role / x-user 等自报头一律忽略。 */
   function authenticate(headers = {}) {
-    const raw = headers.authorization ?? headers.Authorization;
+    let raw;
+    try { raw = headers?.authorization ?? headers?.Authorization; }
+    catch { return { ok: false, reason: 'invalid-token' }; } // batch25b 毒化 getter fail-closed
     if (typeof raw !== 'string') return { ok: false, reason: 'missing-token' };
     const m = /^Bearer ([A-Za-z0-9._-]+)$/.exec(raw.trim());
     if (!m) return { ok: false, reason: 'invalid-token' };
@@ -332,7 +339,7 @@ export function createServerAuth({
     const recordRole = snap.role, recordAccounts = snap.accountIds;
     if (normalizeRole(sessRole) !== normalizeRole(recordRole)) return denyAuth;
     const normAccounts = (a) => a == null ? null
-      : Array.isArray(a) ? [...new Set(a)].sort() : 'invalid';
+      : Array.isArray(a) && a.length <= 1000 ? [...new Set(a)].sort() : 'invalid';
     if (JSON.stringify(normAccounts(sessAccounts)) !==
         JSON.stringify(normAccounts(recordAccounts))) return denyAuth;
     // 权威快照复核（淘汰/吊销/降级后 gate 拒绝，authorize 同步拒绝）
@@ -414,6 +421,8 @@ export function createServerAuth({
     let removed = 0;
     let entries;
     try { entries = sessionStore.entries(); } catch { return 0; }
+    if (!entries || typeof entries[Symbol.iterator] !== 'function') return 0;
+    try {
     for (const [sid, record] of entries) {
       let exp; try { exp = record?.expiresAt; } catch { exp = undefined; }
       if (!record || !Number.isFinite(exp) || t >= exp) {
@@ -422,6 +431,7 @@ export function createServerAuth({
         revokeIssued(sid);
       }
     }
+    } catch { /* batch25b：迭代器中途抛错降级返回已清理数，不抛穿 */ }
     for (const [sid, at] of revokedSids)
       if (t - at > maxTtlMs + clockSkewMs) revokedSids.delete(sid);
     // 顺带清理已回收的 WeakRef 登记，issuedSessions 不随调用次数增长

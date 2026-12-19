@@ -10,12 +10,12 @@ export const BATCH2_IDS = {
 };
 import {payloadRejection,simulatedMarker,isNegativeBasisText,rowRejection,todayShanghai} from './muse-wiring-state.mjs';
 const fin=v=>typeof v==="number"&&Number.isFinite(v);
-const code6=c=>/^\d{6}$/.test(String(c??""));
+const code6=c=>typeof c==="string"&&/^\d{6}$/.test(c); // batch25a 数字代码不判规范形
 // 02 异动去重+时效
 export function dedupeMoves(rows=[],now=Date.now()){
   if(!Array.isArray(rows))return[];
   const seen=new Map();
-  for(const r of rows){ if(!code6(r?.code)||!r?.type||simulatedMarker(r)||rowRejection(r)) continue;
+  for(const r of rows){ if(!code6(r?.code)||typeof r?.type!=="string"||!r.type.trim()||simulatedMarker(r)||rowRejection(r)) continue;
     const k=`${r.code}|${r.type}|${r.ruleVersion??""}|${r.window??""}`;
     const prev=seen.get(k);
     const ts=typeof r.at==="number"?r.at:Date.parse(r.at);
@@ -26,6 +26,7 @@ export function dedupeMoves(rows=[],now=Date.now()){
   return [...seen.values()].map(({_ts,...r})=>r);
 }
 export function moveFreshness(at,now,limitMs=60000){
+  if(!Number.isFinite(limitMs)||limitMs<0) return "unknown";
   const a=Date.parse(at),n=Date.parse(now);
   if(!Number.isFinite(a)||!Number.isFinite(n)) return "unknown";
   if(a>n) return "future";
@@ -100,6 +101,9 @@ export function uiState({loading,error,rows,permission}={}){
   if(loading) return "loading";
   if(error) return "error";
   if(!Array.isArray(rows)) return "missing";
+  // batch25a：null/标量/稀疏行不是业务行，不判 ready
+  for(let i=0;i<rows.length;i++)
+    if(!rows[i]||typeof rows[i]!=="object"||Array.isArray(rows[i])) return "error";
   if(rows.some(r=>simulatedMarker(r))) return "simulated";
   const good=rows.filter(r=>!rowRejection(r));
   if(rows.length&&!good.length) return "error";

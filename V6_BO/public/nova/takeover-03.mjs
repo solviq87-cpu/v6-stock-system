@@ -24,7 +24,7 @@ export function screenSources(sources=[]){
   const accepted=[],rejected=[],seenIds=new Set();
   for(const s of sources){
     const reasons=[];
-    if(!s||!s.id)reasons.push('no-id'); else if(seenIds.has(normalizeSourceId(s.id)))reasons.push('duplicate-id'); else seenIds.add(normalizeSourceId(s.id));
+    if(!s||typeof s.id!=='string'||!s.id.trim())reasons.push('no-id'); else if(seenIds.has(normalizeSourceId(s.id)))reasons.push('duplicate-id'); else seenIds.add(normalizeSourceId(s.id));
     if(s&&s.latencyMs!=null&&(!fin(s.latencyMs)||s.latencyMs<0))reasons.push('latency-invalid');
     if(s&&Array.isArray(s.fields)&&(new Set(s.fields).size!==s.fields.length||s.fields.some(f=>!f||typeof f!=='string')))reasons.push('fields-invalid');
     // batch23 M4：evidence 须为有意义非否定字符串（evidence:123 不接受）
@@ -53,7 +53,8 @@ export function fuseQuotes(inputs=[],now=Date.now(),tolPct=0.5,expectedCode){
   const bySource=new Map();
   // batch23 H2：模拟源参与融合一律降级 estimated/low，不 calculated/high
   // 不原生（batch22 kind simulated→estimated 口径保留值供联调标注）。
-  for(const i of inputs){if(!payloadRejection(i)&&fin(i.price)&&i.price>0&&fin(i.at)&&i.at<=now&&now-i.at<=FRESH.decisionMs&&i.source){const sid=normalizeSourceId(i.source);const prev=bySource.get(sid);if(!prev||i.at>prev.at)bySource.set(sid,i);}}
+  const srcOk=s=>typeof s==='string'&&s.replace(/[\s\u200b-\u200f\ufeff]/g,'')!=='';
+  for(const i of inputs){if(!payloadRejection(i)&&fin(i.price)&&i.price>0&&fin(i.at)&&i.at<=now&&now-i.at<=FRESH.decisionMs&&srcOk(i.source)){const sid=normalizeSourceId(i.source);const prev=bySource.get(sid);if(!prev||i.at>prev.at)bySource.set(sid,i);}}
   const fresh=[...bySource.values()];
   if(!fresh.length)return {...miss('no-fresh-source'),stale:inputs.length};
   if(fresh.some(i=>fin(i.prevClose)&&i.prevClose>0&&Math.abs(i.price/i.prevClose-1)>0.21))return miss('price-out-of-band');
@@ -81,6 +82,9 @@ export function failoverState(state={},success,now=Date.now()){
   // batch24a M3：success 严格布尔——'false'/1 等真值字符串不得当
   // 成功重置熔断；fails 非有限数归零重计不产 NaN 状态。
   if(!Number.isFinite(s.fails)||s.fails<0)s.fails=0;
+  if(!fin(now))return {...s,mode:'open',reason:'now-invalid'};
+  if(s.openUntil!=null&&(!fin(s.openUntil)||s.openUntil<0))
+    return {...s,mode:'open',reason:'state-invalid'};
   if(typeof success!=='boolean')return {...s,mode:s.openUntil&&now<s.openUntil?'open':'half-open',reason:'success-invalid'};
   if(success&&!(s.openUntil&&now<s.openUntil))return {fails:0,openUntil:0,mode:'closed'};
   if(success)return {...s,mode:'open',reason:'cooldown-not-elapsed'};
@@ -88,9 +92,9 @@ export function failoverState(state={},success,now=Date.now()){
   if(s.fails>=3)s.openUntil=now+Math.min(60000,5000*2**(s.fails-3));
   return {...s,mode:now<s.openUntil?'open':'half-open'};
 }
-export const canCall=(s={},now=Date.now())=>!(s.openUntil&&now<s.openUntil);
+export const canCall=(s={},now=Date.now())=>fin(now)&&!(s.openUntil!=null&&(!fin(s.openUntil)||now<s.openUntil));
 // 限频令牌桶
-export function rateLimit(bucket={},now=Date.now(),cap=10,refillPerSec=2){ if(!bucket||typeof bucket!=='object'||!fin(now)||!fin(cap)||cap<=0||!fin(refillPerSec)||refillPerSec<=0)return{allowed:false,tokens:null,retryMs:null,reason:'input-invalid'};
+export function rateLimit(bucket={},now=Date.now(),cap=10,refillPerSec=2){ if(!bucket||typeof bucket!=='object'||Array.isArray(bucket)||!fin(now)||!fin(cap)||cap<=0||!fin(refillPerSec)||refillPerSec<=0||(bucket.tokens!=null&&(!fin(bucket.tokens)||bucket.tokens<0))||(bucket.at!=null&&!fin(bucket.at)))return{allowed:false,tokens:null,retryMs:null,reason:'input-invalid'};
   const tokens=Math.min(cap,(bucket.tokens??cap)+Math.max(0,now-(bucket.at??now))/1000*refillPerSec);
   return tokens>=1?{allowed:true,tokens:tokens-1,at:now}:{allowed:false,tokens,at:now,retryMs:Math.ceil((1-tokens)/refillPerSec*1000)};
 }
@@ -130,14 +134,17 @@ export function mainFundFlow(trades=[],threshold=null){
     if(t.side==='buy')net+=t.amount;else if(t.side==='sell')net-=t.amount;else dirKnown=false;}
   if(!seen)return miss('no-large-trades');
   if(!dirKnown)return {...miss('direction-unknown'),largeCount:seen,threshold};
-  if(trades.some(x=>x&&fin(x.amount)&&x.amount>=threshold&&!/^\d{6}$/.test(x.code??'')))return miss('code-missing');
+  if(trades.some(x=>x&&fin(x.amount)&&x.amount>=threshold&&(typeof x.code!=='string'||!/^\d{6}$/.test(x.code))))return miss('code-missing');
   return wrap(net,partial?'estimated':'calculated',{largeCount:seen,threshold,partial});
 }
 // 盘口委比/价差：同刻档位，缺档缺失
 export function orderBook(book={},now=Date.now()){
   if(!book||typeof book!=='object'||simulatedMarker(book)||payloadRejection(book)||!Array.isArray(book.bids)||!Array.isArray(book.asks)||!/^\d{6}$/.test(book.code??'')||!fin(book.at)||book.at>now||now-book.at>15000)return miss('book-invalid-or-stale');
-  const bids=(book.bids||[]).filter(x=>x&&fin(x.price)&&x.price>0&&fin(x.vol)&&x.vol>=0).sort((a,b)=>b.price-a.price);
-  const asks=(book.asks||[]).filter(x=>x&&fin(x.price)&&x.price>0&&fin(x.vol)&&x.vol>=0).sort((a,b)=>a.price-b.price);
+  // batch25a：畸形档位不静默过滤冒充完整盘口；零量档不作最优价
+  const lvlOk=x=>x&&typeof x==='object'&&fin(x.price)&&x.price>0&&fin(x.vol)&&x.vol>=0;
+  if(!book.bids.every(lvlOk)||!book.asks.every(lvlOk))return miss('book-level-invalid');
+  const bids=book.bids.filter(x=>x.vol>0).sort((a,b)=>b.price-a.price);
+  const asks=book.asks.filter(x=>x.vol>0).sort((a,b)=>a.price-b.price);
   if(!bids.length||!asks.length)return miss('book-incomplete');
   bids.sort((a,b)=>b.price-a.price);asks.sort((a,b)=>a.price-b.price);
   if(asks[0].price<bids[0].price)return miss('book-crossed');
@@ -150,7 +157,14 @@ export function orderBook(book={},now=Date.now()){
 export function sectorMove(members=[],minCoverage=0.7){
   if(!Array.isArray(members)||!fin(minCoverage)||minCoverage<=0||minCoverage>1)return miss('input-invalid');
   // batch24a M3：|pct|>100 板块均涨幅不可能，异常成员不计 valid
-  const all=members.length,valid=members.filter(m=>m&&fin(m.pct)&&Math.abs(m.pct)<=100&&m.suspended!==true&&!simulatedMarker(m)&&!rowRejection(m));
+  // batch25a：同 code 重复成员只计一次，带 code 非规范形不计 valid
+  const seenCodes=new Set();const deduped=[];
+  for(const m of members){
+    if(m&&m.code!=null){ if(typeof m.code!=='string'||!/^\d{6}$/.test(m.code)) {deduped.push(null);continue;}
+      if(seenCodes.has(m.code))continue; seenCodes.add(m.code); }
+    deduped.push(m);
+  }
+  const all=deduped.length,valid=deduped.filter(m=>m&&fin(m.pct)&&Math.abs(m.pct)<=100&&m.suspended!==true&&!simulatedMarker(m)&&!rowRejection(m));
   if(!all||!valid.length||valid.length/all<minCoverage)return {...miss('coverage-low'),coverage:all?valid.length/all:0};
   const avg=valid.reduce((s,m)=>s+m.pct,0)/valid.length;
   const breadth=valid.filter(m=>m.pct>0).length/valid.length*100;
@@ -161,7 +175,9 @@ export const turnover=(volShares,floatShares)=>fin(volShares)&&volShares>=0&&fin
 // 调度时效判定
 export function scheduleDue(lastAt,now,kind){
   const interval=kind==='full'?FRESH.fullMarketMs:kind==='focus'?FRESH.focusMaxMs:FRESH.decisionMs;
+  if(!fin(now))return {due:true,reason:'now-invalid',intervalMs:interval};
   if(!fin(lastAt))return {due:true,reason:'never'};
+  if(lastAt>now)return {due:true,reason:'clock-skew',ageMs:now-lastAt,intervalMs:interval};
   return {due:now-lastAt>=interval,ageMs:now-lastAt,intervalMs:interval};
 }
 export const decisionFresh=(at,now=Date.now())=>fin(at)&&at<=now&&now-at<=FRESH.decisionMs;
@@ -169,7 +185,7 @@ export const decisionFresh=(at,now=Date.now())=>fin(at)&&at<=now&&now-at<=FRESH.
 export function radarEvents(events=[],now=Date.now()){
   if(!Array.isArray(events))return[];
   const seen=new Map();
-  for(const e of events){if(!e||!e.code||!e.type||!fin(e.at)||payloadRejection(e)||simulatedMarker(e)||rowRejection(e))continue;
+  for(const e of events){if(!e||typeof e.code!=='string'||!/^\d{6}$/.test(e.code)||typeof e.type!=='string'||!e.type.trim()||!fin(e.at)||payloadRejection(e)||simulatedMarker(e)||rowRejection(e))continue;
     const k=`${e.code}|${e.type}`;const prev=seen.get(k);
     const rank=x=>x.at>now?0:1;
     if(!prev||rank(e)>rank(prev)||(rank(e)===rank(prev)&&e.at>prev.at))seen.set(k,e);}

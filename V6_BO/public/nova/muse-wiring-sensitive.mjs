@@ -37,6 +37,11 @@ const SENSITIVE_PARTS = new Set([
   'databaseurl', 'connectionstring', 'connstr', 'redisurl', 'mongouri',
   'amqpurl', 'psk', 'presharedkey', 'certpem', 'cakey', 'knownhosts',
   'authorizedkeys', 'gcpkey', 'azurekey', 'wifikey', 'serviceaccountkey',
+  // batch25a：凭据文件/无线与磁盘密钥/产品与消费者密钥键
+  'keytab', 'kubeconfig', 'netrc', 'pgpass', 'htpasswd', 'keychain',
+  'serialnumber', 'wpakey', 'wepkey', 'bitlockerkey', 'decryptkey',
+  'encryptkey', 'cipherkey', 'cryptokey', 'consumerkey', 'productkey',
+  'registrationkey', 'lukskey', 'mackey',
 ]);
 
 const ZH_SENSITIVE = /账号|账户号码|联系方式|联系电话|联系人|微信|支付宝|短信码|密保|密匙|校验码|通行码|出生日期|出生年月|户名|开户行|密码|口令|验证码|密钥|秘钥|令牌|身份证|证件号码|证件号|银行卡|社保|护照|手机号|手机号码|手机|电话号码|电话|邮箱|电子邮件|住址|地址|真实姓名|姓名|实名|私钥|公钥|凭据|凭证|会话|授权码|动态码|安全码|支付密码|交易密码|车牌|QQ|家庭电话|社保卡|驾驶证|纳税人/;
@@ -79,7 +84,7 @@ export function isSensitiveKey(key) {
   if (/(database|redis|mongo|mongodb|amqp|mysql|postgres|postgresql|jdbc|dsn|connection)(url|uri|string|str)$/.test(joined) ||
       joined.endsWith('connectionstring') || joined === 'connectionstring')
     return true;
-  if (/(gcp|azure|wifi|cloud|serviceaccount|preshared|ca|cert|tls|ssl)key$/.test(joined) ||
+  if (/(gcp|azure|wifi|cloud|serviceaccount|preshared|ca|cert|tls|ssl|wpa2?|wep|bitlocker|filevault|luks|decrypt|encrypt|cipher|crypto|consumer|product|registration|mac|bluetooth)key$/.test(joined) ||
       /(cert|key|ca)pem$/.test(joined)) return true;
   if (/(gpg|pgp|tls|ssl|cert|certificate|wallet|encryption|decryption|signing|vault|activation|rsa|aes|hmac|seed|mnemonic|credential|session|auth|device|host|client|server|user|account|recovery|backup)key/.test(joined)) return true;
   if (/key(material|store|pair|file|data|blob|bytes|pem|der)/.test(joined)) return true;
@@ -178,7 +183,7 @@ export function redactText(value) {
   s = s.replace(/\b(cookie\s*[:=]\s*)[^\r\n]+/gi, '$1•••');
   s = s.replace(/\bBasic\s+[A-Za-z0-9+/=]{4,}/gi, 'Basic •••');
   s = s.replace(/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi, 'Bearer •••');
-  s = s.replace(/\b(?:sk-[A-Za-z0-9_-]{8,}|sk_(?:live|test)_[A-Za-z0-9]{8,}|rk_(?:live|test)_[A-Za-z0-9]{8,}|whsec_[A-Za-z0-9]{8,}|glpat-[A-Za-z0-9_-]{8,}|ghp_[A-Za-z0-9]{8,}|gho_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{8,}|AIza[A-Za-z0-9_-]{8,})\b/g, '•••');
+  s = s.replace(/\b(?:sk-[A-Za-z0-9_-]{8,}|sk_(?:live|test)_[A-Za-z0-9]{8,}|rk_(?:live|test)_[A-Za-z0-9]{8,}|whsec_[A-Za-z0-9]{8,}|glpat-[A-Za-z0-9_-]{8,}|ghp_[A-Za-z0-9]{8,}|gho_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,}|(?:AKIA|ASIA|ABIA|ACCA)[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{8,}|AIza[A-Za-z0-9_-]{8,})\b/g, '•••');
   s = s.replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\b/g, '•••');
   // 带空格/引号口令：password 后整段到行尾或分隔符
   // password/secret/passphrase/recovery phrase 冒号后多词整段到行尾
@@ -190,7 +195,7 @@ export function redactText(value) {
   );
   s = s.replace(/\b(recovery|backup|security|login|confirmation|authenticator|verification|one[\s_-]?time)[\s_-]?code\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi, '$1 code$2•••');
   // 第九轮 H5：*Key/key 材料类文本标签
-  s = s.replace(/\b((?:gpg|pgp|tls|ssl|cert|certificate|wallet|encryption|decryption|signing|master|ssh|license|activation|vault|kms|data|wrapped|wrapping|envelope|root|api|access|private|public|secret|session|auth|client|server|host|device|account|user|recovery|backup)[\s_.-]?key|key[\s_-]?(?:material|store|pair|file|blob)|encryption[\s_-]?material|dek|kek)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi, '$1$2•••');
+  s = s.replace(/\b((?:gpg|pgp|tls|ssl|cert|certificate|wallet|encryption|decryption|signing|master|ssh|license|activation|vault|kms|data|wrapped|wrapping|envelope|root|api|access|private|public|secret|session|auth|client|server|host|device|account|user|recovery|backup|wpa2?|wep|bitlocker|filevault|luks|decrypt|encrypt|cipher|crypto|consumer|product|registration|mac|bluetooth)[\s_.-]?key|key[\s_-]?(?:material|store|pair|file|blob)|encryption[\s_-]?material|dek|kek)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi, '$1$2•••');
   // 空格分隔 *Key 标签无冒号：api Key abc / kms Key abc
   s = s.replace(/\b((?:api|kms|data|wrapped|gpg|tls|cert|wallet|encryption|master|ssh|access|private|secret)[\s_.-]key)(\s+)\S+/gi, '$1$2•••');
   s = s.replace(/\b(dek|kek)(\s+)\S+/gi, '$1$2•••');
@@ -208,6 +213,7 @@ export function redactText(value) {
   // verification code 空格/连字符形态 + pass= + ssn/passport/openid/real name/home address
   s = s.replace(/\b(verification[\s_-]?code|verify[\s_-]?code|sms[\s_-]?code|one[\s_-]?time[\s_-]?code|pass|ssn|passport(?:[\s_-]?(?:no|number))?|openid|unionid|real[\s_-]?name|home[\s_-]?address|social[\s_-]?security(?:[\s_-]?number)?)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s;；&]+)/gi, '$1$2•••');
   s = s.replace(/\b(verification code|verify code|sms code|one time code)(\s+)\S+/gi, '$1$2•••');
+  s = s.replace(/\b(keytab|kubeconfig|netrc|pgpass|htpasswd|keychain)(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi, '$1$2•••');
   // 自然语言形态：password is X / token is X / 验证码是123456（整值抹除，防半脱敏）
   s = s.replace(/\b(password|passwd|pwd|secret|token|otp|api[_-]?key)\s+(?:is|was)\s+\S+/gi, '$1 is •••');
   s = s.replace(/\b(refresh[\s_-]?token|signing[\s_-]?key|private[\s_-]?key|client[\s_-]?secret|access[\s_-]?token|api[\s_-]?key|passcode)\s+(?:is\s+)?\S+/gi, '$1 •••');
@@ -215,8 +221,8 @@ export function redactText(value) {
   // batch24a M4：code/verification is 123456 自然语言验证码
   s = s.replace(/\b(code|verification|otp|pin)\s+(?:is|was)\s+\d{4,8}\b/gi, '$1 is •••');
   s = s.replace(/\b(password|passwd|pwd|secret|token)%3[dD][^\s&]+/gi, '$1=•••');
-  s = s.replace(/[A-Za-z0-9._%+-]{1,64}\s*(?:\[at\]|\(at\)|\{at\})\s*[A-Za-z0-9.-]+\.[A-Za-z]{2,24}/gi, '•••邮箱•••');
-  s = s.replace(/(https?:\/\/[^\s/]+\/(?:sharecode|share|webhook|hooks?|token|auth|session|password-reset|reset-password|reset|verify|magic-link|invite|activate|confirm|confirmation|sso|oauth|callback|login)\/)[^\s/?#]+/gi, '$1•••');
+  s = s.replace(/[A-Za-z0-9._%+-]{1,64}\s*(?:\[at\]|\(at\)|\{at\})\s*[A-Za-z0-9-]+(?:\s*(?:\[dot\]|\(dot\)|\{dot\}|\.)\s*[A-Za-z]{2,24})+/gi, '•••邮箱•••');
+  s = s.replace(/(https?:\/\/[^\s/]+\/(?:sharecode|share|webhook|hooks?|token|auth|session|password-reset|reset-password|reset|verify|magic-link|invite|activate|confirm|confirmation|sso|oauth|callback|login)\/)(?:[^\s/?#]+)(?:\/[^\s/?#]+)*/gi, '$1•••');
   // sso/confirm URL 查询与路径尾段
   s = s.replace(/(https?:\/\/[^\s]*\/(?:sso|confirm|confirmation|oauth)(?:\/[^\s/?#]+)*[?&](?:code|token|state|ticket|assertion|saml)[^=\s]*=)[^&\s]+/gi, '$1•••');
   s = s.replace(/(^|[^A-Za-z0-9])((?:\/[^\s/]+)*\/(?:hooks?|webhook)\/)[^\s/?#]+/gi, '$1$2•••');

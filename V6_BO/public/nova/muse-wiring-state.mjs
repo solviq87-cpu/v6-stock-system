@@ -48,7 +48,7 @@ export const isRejectedOk = (p) => {
 };
 // 判断依据的否定语：出现即不算依据
 export const isNegativeBasisText = (t) =>
-  /未判定|待判定|无证据|没有证据|没有依据|无依据|依据不足|证据不足|证据不充分|缺乏证据|缺乏依据|待确认|未确认|无法核实|无法验证|尚待确认|证据缺失|依据缺失|缺失|未知|暂无|暂缺|待核实|待验证|未验证|未通过|不成立|已失效|无信号|未满足|无数据|没有数据|无法判断|无法确认|不确定|依据不充分|证据尚不充分|样本不足|数据不足|尚无结论|结论待定|未核实|尚未核实|未经验证|没有通过|依据薄弱|证据欠缺|依据欠缺|尚未证实|未证实|有待观察|无法得出结论|不能确认|缺少依据|缺少证据|依据未明|证据未明|暂不能判断|不能判断|结论不明确|结论未明|尚不能确认|inconclusive|not enough evidence|awaiting verification|tbd|insufficient[-\s]evidence|insufficient[-\s]data|no[-\s]evidence|no[-\s]conclusive[-\s]evidence|evidence[-\s]is[-\s]weak|weak[-\s]evidence|insufficient[-\s]basis|no[-\s]basis|unconfirmed|pending[-\s]confirmation|no data|not verified|pending|unverified|missing|unknown|none|null|undefined|n\/a|^\s*(无|-{1,2})\s*$/i
+  /未判定|待判定|待观察|尚待观察|仍需观察|初步证据|初步判定|无证据|没有证据|没有依据|无依据|依据不足|证据不足|证据不充分|缺乏证据|缺乏依据|待确认|未确认|无法核实|无法验证|尚待确认|证据缺失|依据缺失|缺失|未知|暂无|暂缺|待核实|待验证|未验证|未通过|不成立|已失效|无信号|未满足|无数据|没有数据|无法判断|无法确认|不确定|依据不充分|证据尚不充分|样本不足|数据不足|尚无结论|结论待定|未核实|尚未核实|未经验证|没有通过|依据薄弱|证据欠缺|依据欠缺|尚未证实|未证实|有待观察|无法得出结论|不能确认|缺少依据|缺少证据|依据未明|证据未明|暂不能判断|不能判断|结论不明确|结论未明|尚不能确认|inconclusive|not enough evidence|awaiting verification|awaiting confirmation|not yet verified|yet to be verified|tentative|preliminary|provisional|tbd|insufficient[-\s]evidence|insufficient[-\s]data|no[-\s]evidence|no[-\s]conclusive[-\s]evidence|evidence[-\s]is[-\s]weak|weak[-\s]evidence|insufficient[-\s]basis|no[-\s]basis|unconfirmed|pending[-\s]confirmation|no data|not verified|pending|unverified|missing|unknown|none|null|undefined|n\/a|^\s*(无|-{1,2})\s*$/i
     .test(normalizeConfusableText(t));
 // 严格日期：YYYY-MM-DD，可带 T/空格 HH:MM[:SS]，拒绝垃圾后缀与非法日历日
 export function isStrictDateString(v) {
@@ -85,7 +85,7 @@ export const normalizeConfusableText = (v) => String(v)
 export const normalizeEnvelopeKey = (k) => normalizeConfusableText(k).trim().toLowerCase().replace(/[^a-z0-9]/g, '');
 // 负向标志真值单一真源：标志存在且非明确否定值即视为成立（locked:2/-1/'blocked!' 不漏）；
 // 明确否定词表按标志语义给出（unlocked/fresh/allowed/passed 等不误伤）。
-const FLAG_FALSEY = new Set(['false','0','no','n','off','none','null','undefined','','ok','success','succeeded','passed','pass','allowed','granted','unlocked','notlocked','fresh','notstale','notexpired','valid','unblocked','notblocked','notdenied','notfailed','enabled','available','real','live','production','prod','actual','正常','未锁定','未过期','已通过','成功','真实','实盘','正式']);
+const FLAG_FALSEY = new Set(['false','0','no','n','off','none','null','undefined','','ok','success','succeeded','passed','pass','allowed','granted','unlocked','notlocked','fresh','notstale','notexpired','unblocked','notblocked','notdenied','notfailed','real','production','prod','actual','正常','未锁定','未过期','已通过','成功','真实','实盘','正式']);
 export function isTruthyFlag(v) {
   v = unboxPolicyPrimitive(v);
   if (v == null || v === false || v === 0) return false;
@@ -111,7 +111,14 @@ export function isExplicitFalseFlag(v) {
     if (/^-?0+(\.0+)?$/.test(raw)) return true;
     const t = raw.replace(/[^a-z0-9\u4e00-\u9fff]/g, '');
     return ['false','0','no','n','off','none','notapplied','unchanged','notchanged',
-      '未生效','未应用','尚未生效','尚未应用','未改变','无变化','没有生效'].includes(t);
+      'disabled','inactive','invalid','unverified','unauthorized','unauthorised',
+      'unauthenticated','offline','unhealthy','stale','expired','denied','forbidden',
+      'blocked','rejected','revoked','notready','unavailable','notavailable',
+      'disallowed','notallowed','failed','failure','error','locked','frozen',
+      'suspended','deleted','deactivated','banned','incomplete','partial',
+      '未生效','未应用','尚未生效','尚未应用','未改变','无变化','没有生效',
+      '已禁用','禁用','已停用','失效','已失效','过期','已过期','离线','未验证',
+      '未授权','不可用','未就绪','已锁定','已冻结','异常','失败'].includes(t);
   }
   return false;
 }
@@ -137,7 +144,10 @@ const SIM_STRONG_ONLY_TOKENS = new Set(['generated','invented','fictitious',
   'approximate','aigenerated',
   // batch23 M1：外推/合成/预测/投影/种子/AI 来源不作真实来源（仅强来源键）
   'extrapolated','extrapolation','synthesized','synthesised','synthetic',
-  'forecast','forecasted','predicted','prediction','projection','seed','ai']);
+  'forecast','forecasted','predicted','prediction','projection','seed','ai',
+  // batch25a：缓存/归档/快照/人工/派生/LLM/影子/延迟来源不作真实来源
+  'cache','archived','archive','snapshot','manual','derived','llm','gpt',
+  'shadow','preview','delayed','offline','imported','backfilled']);
 // 裸 paper/virtual 仅强来源键（sourceType/dataNature/accountType 等）判模拟；
 // kind:'paper' 是双账账本种类（模拟盘账 vs 申报账）业务字段，不误杀。
 const SIM_BARE_TOKENS = new Set(['paper', 'virtual', '虚拟']);
@@ -147,6 +157,7 @@ function provenanceSimulated(v, depth = 0, bare = false) {
   if (typeof v === 'string') {
     const t = normText(v);
     if (/simulat|mock|模拟|演示|fixture|仿真|纸面|回测|重演|回放|虚拟盘|虚拟交易|虚拟账户|虚拟持仓/.test(t)) return true;
+    if (bare && /缓存|历史|预测|估算|推算|合成|快照|归档|延迟|离线|人工录入|影子/.test(t)) return true;
     // paper-trading-account 等复合值：kind 弱来源键亦判（裸 paper 除外）
     const joined = t.replace(/[^a-z0-9]/g, '');
     if (/^(paper|virtual)(trading|trade|account|mode|data|portfolio)/.test(joined) ||
@@ -190,7 +201,8 @@ const SIM_BOOL_KEYS = new Set(['simulated','issimulated','simulation','issimulat
   'demoaccount','mockaccount','ismockaccount','fakeaccount','isfakeaccount',
   // batch24a M2：裸 test 布尔标志同口径（test:true 不得作真实回包；
   // paper 裸标志是模拟盘开关业务字段不入表，paperTrading 口径保留）
-  'test']);
+  'test','devmode','shadowmode','previewmode','qamode','stagingmode',
+  'uatmode','localmode','offlinemode','canarymode']);
 const SIM_STRONG_PROVENANCE_KEYS = new Set(['provenance','source','origin',
   'dataprovenance','datasource','sourcetype','datasourcetype','sourcekind',
   'originkind','originnature','origintype','datanature','provenancetype',
@@ -204,7 +216,7 @@ const SIM_STRONG_PROVENANCE_KEYS = new Set(['provenance','source','origin',
 const SIM_WEAK_PROVENANCE_KEYS = new Set(['kind']);
 const SIM_ENV_VALUES = new Set(['dev','local','development','localhost',
   'staging','test','testing','sandbox','demo','mock','simulated','开发','本地','测试','演示',
-  'uat','qa','preprod','preview','beta','alpha']);
+  'uat','qa','preprod','preview','beta','alpha','shadow','canary','gray','grey','pre','sit']);
 const envSimulated = (nk, v) => ['environment','env','runtimeenv','runtimeenvironment','deployenv','deploymentenv','mode','channel','dataset'].includes(nk) &&
   typeof (v = unboxPolicyPrimitive(v)) === 'string' && normText(v).split(/[^a-z0-9\u4e00-\u9fff]+/)
     .some((t) => SIM_ENV_VALUES.has(t));
@@ -214,10 +226,10 @@ const envSimulated = (nk, v) => ['environment','env','runtimeenv','runtimeenviro
 const SIM_BOOL_CORES = new Set(['sim','simulated','simulation','mock','demo',
   'dryrun','sandbox','fixture','seed','seeded','stub','dummy','placeholder',
   'fake','faked','fabricated','fictional','pretend','synthetic',
-  'papertrading','virtual','testdata','backtest','replay']);
+  'papertrading','virtual','testdata','backtest','replay','mocking','simulating']);
 function isSimBoolKey(nk) {
   if (SIM_BOOL_KEYS.has(nk)) return true;
-  let core = nk.replace(/^(is|has)/, '');
+  let core = nk.replace(/^(is|has|use|using|enable|with|force|allow)/, '');
   for (let i = 0; i < 4; i++) {
     if (SIM_BOOL_CORES.has(core) || SIM_BOOL_CORES.has(core.replace(/ed$/, '')))
       return true;
@@ -254,8 +266,16 @@ export function isSimulatedFlagValue(v) {
  // 任意层出现 accessor 即 fail-closed（模拟判定 true/拒绝 error）。
 export function hasAccessorProperty(p, depth = 0, seen = new WeakSet()) {
   if (!p || typeof p !== 'object' || depth > 12 || seen.has(p)) return depth > 12;
-  if (p instanceof Date || p instanceof Map || p instanceof Set ||
-      ArrayBuffer.isView(p)) return false;
+  if (p instanceof Date || ArrayBuffer.isView(p)) return false;
+  if (p instanceof Map || p instanceof Set) {
+    if (seen.has(p)) return false;
+    seen.add(p);
+    try {
+      const items = p instanceof Map ? [...p.entries()].flat() : [...p];
+      return items.some((x) => x && typeof x === 'object' &&
+        hasAccessorProperty(x, depth + 1, seen));
+    } catch { return true; } finally { seen.delete(p); }
+  }
   seen.add(p);
   try {
     let node = p;
@@ -328,6 +348,30 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
 export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = false, parentKey = '') {
   if (depth === 0 && p && typeof p === 'object' && hasAccessorProperty(p))
     return 'error';
+  // batch25a：Map/Set 载荷同口径（Map{ok:false}/Set{denied:true} 不绕过）
+  if (p instanceof Map) {
+    if (depth > 12) return 'error';
+    const obj = {};
+    for (const [k, v] of p) {
+      if (typeof k !== 'string' && typeof k !== 'symbol') {
+        const r = (v && typeof v === 'object')
+          ? payloadRejection(v, depth + 1, seen, false, parentKey) : null;
+        if (r) return r;
+        continue;
+      }
+      obj[k] = v;
+    }
+    return payloadRejection(obj, depth + 1, seen, inRow, parentKey);
+  }
+  if (p instanceof Set) {
+    if (depth > 12) return 'error';
+    for (const el of p) {
+      const r = (el && typeof el === 'object')
+        ? payloadRejection(el, depth + 1, seen, true, parentKey) : null;
+      if (r) return r;
+    }
+    return null;
+  }
   if (Array.isArray(p)) {
     if (seen.has(p)) return null;
     if (depth > 12) return 'error'; // 深嵌拒绝不可见：fail-closed，不再返回 null 放行
@@ -670,6 +714,11 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
 // 安全投影真源（batch22）：业务行强拒绝判定——行 status 弱状态
 // （pending/queued 等业务待处理）不误杀，强拒绝/吊销/错误行不透传。
 export function rowRejection(row) {
+  if (row instanceof Map) {
+    const obj = {};
+    for (const [k, v] of row) if (typeof k === 'string') obj[k] = v;
+    row = obj;
+  }
   if (!row || typeof row !== 'object' || Array.isArray(row)) return null;
   let view;
   try {
@@ -722,6 +771,17 @@ export function hasRevokedRow(p, depth = 0, seen = new WeakSet()) {
   if (!p || typeof p !== 'object' || depth > 12 || seen.has(p)) return false;
   seen.add(p);
   try {
+    if (p instanceof Map || p instanceof Set) {
+      const items = p instanceof Map ? [...p.values()] : [...p];
+      // Map 键位吊销标志同口径
+      if (p instanceof Map) for (const [k, v] of p)
+        if (typeof k === 'string' && isTruthyFlag(v) &&
+            /(revoked|banned|deactivated|invalidated)/.test(normKey(k)) &&
+            !/(notrevoked|unbanned)/.test(normKey(k))) return true;
+      return items.some((x) => x && typeof x === 'object' &&
+        (hasRevokedRow(x, depth + 1, seen) ||
+         hasRevokedRow([x], depth + 1, seen)));
+    }
     if (Array.isArray(p)) {
       for (const el of p) {
         if (el && typeof el === 'object' && !Array.isArray(el)) {

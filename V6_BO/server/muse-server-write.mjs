@@ -49,24 +49,26 @@ const sha256Hex = (s) => createHash('sha256').update(String(s)).digest('hex');
 
 /** 稳定序列化（键排序递归），用于载荷摘要；同载荷不同键序摘要一致。 */
 export function canonicalJson(value, seen = new WeakSet()) {
-  if (typeof value === 'bigint') return JSON.stringify(String(value) + 'n');
-  if (value === undefined) return '"__undef"';
+  // batch25b：非 JSON 类型用 JSON 语法外裸标签，与同形字符串不碰撞；
+  // JSON 安全值输出不变（既有幂等记录 digest/MAC 不失效）。
+  if (typeof value === 'bigint') return '~i' + String(value);
+  if (value === undefined) return '~u';
   if (typeof value === 'number' && !Number.isFinite(value))
-    return JSON.stringify('__num:' + String(value)); // NaN/Infinity 不与 null 碰撞
-  if (typeof value === 'number' && Object.is(value, -0)) return '"__num:-0"';
+    return '~n' + String(value); // NaN/Infinity 不与 null 碰撞
+  if (typeof value === 'number' && Object.is(value, -0)) return '~n-0';
   if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'null';
   if (seen.has(value)) return '"[circular]"';
   seen.add(value);
   try {
     if (Array.isArray(value)) return `[${value.map((v) => canonicalJson(v, seen)).join(',')}]`;
-    if (value instanceof Date) return JSON.stringify('__date:' + value.getTime());
+    if (value instanceof Date) return '~d' + value.getTime();
     if (value instanceof Map) {
       const parts = [...value.entries()].map(([k, v]) =>
         `[${canonicalJson(k, seen)},${canonicalJson(v, seen)}]`).sort();
-      return `{"__map":[${parts.join(',')}]}`;
+      return `~m[${parts.join(',')}]`;
     }
     if (value instanceof Set)
-      return `{"__set":[${[...value].map((v) => canonicalJson(v, seen)).sort().join(',')}]}`;
+      return `~s[${[...value].map((v) => canonicalJson(v, seen)).sort().join(',')}]`;
     const keys = Object.keys(value).sort();
     return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(value[k], seen)}`).join(',')}}`;
   } finally { seen.delete(value); }
@@ -123,6 +125,10 @@ export function createWriteExecutor({
     claimWaitMs = applyTimeoutMs + 10000;
   if (!Number.isFinite(accountAuthorityTimeoutMs) || accountAuthorityTimeoutMs <= 0)
     accountAuthorityTimeoutMs = Math.min(applyTimeoutMs, 3000);
+  // batch25b：超时钳制防 setTimeout 溢出(>2^31-1 变 1ms 误超时)
+  applyTimeoutMs = Math.min(applyTimeoutMs, 2147483647);
+  claimWaitMs = Math.min(claimWaitMs, 2147483647);
+  accountAuthorityTimeoutMs = Math.min(accountAuthorityTimeoutMs, 2147483647);
   maxEntries = Math.floor(maxEntries);
   let recordSecretBuf = null;
   if (recordSecret != null) {
@@ -260,6 +266,7 @@ export function createWriteExecutor({
     try { entries = store.entries(); } catch { return false; }
     if (isThenable(entries) || !entries || typeof entries[Symbol.iterator] !== 'function')
       return false;
+    try {
     for (const pair of entries) {
       if (!Array.isArray(pair)) continue;
       let k, rec;
@@ -272,6 +279,7 @@ export function createWriteExecutor({
         catch { /* 单条删除失败不穿透，记录留待下轮/容量口径 */ }
       }
     }
+    } catch { return false; } // batch25b：迭代器中途抛错如实 503，不抛穿 execute
     // 未过期记录不淘汰：淘汰=同键重放重复落库。满额时新写拒绝（见 execute）。
     return true;
   }
@@ -793,10 +801,13 @@ export function createWriteExecutor({
           return finish(outcome);
         }
       }
-      const post = writeVerification(route, frozenBody, back, result);
-      const strictOk = strictReadbackMatch(frozenBody, back);
-      let verified;
+      // batch25b：回读核对异常收敛为终态 readback-mismatch，
+      // 不抛穿致只有 intent 无终态。
+      let post = { ok: false, reason: 'readback-verification-error' };
+      let verified = false;
       try {
+        post = writeVerification(route, frozenBody, back, result);
+        const strictOk = strictReadbackMatch(frozenBody, back);
         verified = post.ok && (typeof verify === 'function'
           ? verify(clone(back), clone(result)) === true
           : (strictOk || post.sufficient === true));

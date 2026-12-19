@@ -199,8 +199,11 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000,
       // 未过期耗尽占位上面已按 held 返回，不偷。
       const exhausted = Number.isSafeInteger(m?.gen) &&
         m.gen >= Number.MAX_SAFE_INTEGER;
-      const epoch = (Number.isSafeInteger(m?.epoch) && m.epoch >= 0 ? m.epoch : 0) +
-        (exhausted ? 1 : 0);
+      const epochBase = Number.isSafeInteger(m?.epoch) && m.epoch >= 0 ? m.epoch : 0;
+      // batch25b：gen+epoch 双耗尽无法推进 fencing，拒绝回收不复位碰撞
+      if (exhausted && epochBase >= Number.MAX_SAFE_INTEGER)
+        return { ok: false, reason: 'held-unknown' };
+      const epoch = epochBase + (exhausted ? 1 : 0);
       const gen = exhausted ? 1
         : (Number.isSafeInteger(m?.gen) && m.gen >= 0 ? m.gen : 0) + 1;
       await unlink(file).catch(() => {});
@@ -237,6 +240,9 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000,
             cur.meta.gen >= Number.MAX_SAFE_INTEGER;
           const nextEpoch = (Number.isSafeInteger(cur.meta.epoch) ? cur.meta.epoch : epoch) +
             (exhausted ? 1 : 0);
+          // batch25b：双耗尽不续租复位 fencing
+          if (!Number.isSafeInteger(nextEpoch))
+            return { ok: false, reason: 'fencing-exhausted' };
           const nextGen = exhausted ? 1
             : (Number.isSafeInteger(cur.meta.gen) ? cur.meta.gen : gen) + 1;
           // renew 同步推进 at：否则 expiresAt-at 超过 ttl+容差会被他人判损坏偷键
@@ -264,7 +270,9 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000,
           if (cur.meta.released === true) return true;
           // batch21 中风险：fencing gen 不复用——释放留墓碑保留 gen，
           // 下一持有人 gen+1，旧 fencingToken 永不重现。
-          const tomb = { ...cur.meta, released: true, releasedAt: now() };
+          // batch25b：旧记录 epoch 缺失按兼容口径补 0，墓碑不毒化该键
+          const tomb = { ...cur.meta, released: true, releasedAt: now(),
+            ...(cur.meta.epoch === undefined ? { epoch: 0 } : {}) };
           const tmp = `${file}.tmp-${token}-release`;
           const fh = await open(tmp, 'wx', 0o600).catch(async (e) => {
             if (e?.code === 'EEXIST') { await unlink(tmp).catch(() => {}); return open(tmp, 'wx', 0o600); }

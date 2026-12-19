@@ -172,8 +172,26 @@ export function createServerHandler({
       return fail(403, 'ownership-revoked-mid-write',
         { reason: 'account-ownership-changed-mid-write', state: 'unknown',
           note: '写期间账户归属被移除，结果未知，禁止换键重写' });
-    const { status, ...rest } = outcome;
-    return { status: status ?? (outcome.ok ? 200 : 400), body: stripSensitive(rest) };
+    // batch25b：executor outcome 形状/状态码校验 + JSON 安全克隆
+    // (BigInt 转字符串同 GET 口径)；畸形 outcome 时 apply 可能已落库，
+    // 如实 state:unknown 禁止换键重写，不裸 500/不透传字符串 status。
+    let outcomeStatus; let outcomeBody;
+    try {
+      if (!outcome || typeof outcome !== 'object' || Array.isArray(outcome))
+        throw new Error('invalid-outcome');
+      const { status, ...rest } = outcome;
+      outcomeStatus = status ?? (outcome.ok ? 200 : 400);
+      if (!Number.isSafeInteger(outcomeStatus) ||
+          outcomeStatus < 100 || outcomeStatus > 599)
+        throw new Error('invalid-outcome-status');
+      outcomeBody = JSON.parse(JSON.stringify(stripSensitive(rest),
+        (k, v) => typeof v === 'bigint' ? String(v) : v));
+    } catch {
+      return fail(502, 'invalid-executor-outcome',
+        { state: 'unknown',
+          note: '写入执行器返回畸形结果，落库状态未知，禁止换键重写' });
+    }
+    return { status: outcomeStatus, body: outcomeBody };
   }
 
   return { handle };

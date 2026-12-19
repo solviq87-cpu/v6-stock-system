@@ -572,7 +572,7 @@ function authoritative(back) {
     : entities;
   return { collections, entities, rows, hasCollection: collections.length > 0 };
 }
-const numEq = (a, b) => a != null && b != null && Number.isFinite(Number(a)) && Number(a) === Number(b);
+const numEq = (a, b) => a != null && b != null && typeof a !== 'boolean' && typeof b !== 'boolean' && typeof a !== 'bigint' && typeof b !== 'bigint' && Number.isFinite(Number(a)) && Number(a) === Number(b);
 const strEq = (a, b) => a != null && b != null && String(a) === String(b);
 
 export function writePostcondition(route, body = {}, back, opts = {}) {
@@ -658,6 +658,7 @@ export function writePostcondition(route, body = {}, back, opts = {}) {
       return pass('持仓存在且字段一致', checkedAny);
     }
     case '/api/fast-stock-moves/watch': {
+      if (typeof body.enabled !== 'boolean') return fail('关注开关写入非布尔，无从核对');
       const rows = auth.rows.filter((n) => strEq(n.code ?? n.symbol, body.code) &&
         typeof n.enabled === 'boolean');
       if (!rows.length || rows.some((n) => n.enabled !== (body.enabled === true)))
@@ -871,6 +872,12 @@ export function executorSessionGate({ role, session, authority, allowUntrusted =
 // 前端幂等键保留：同意图重试复用同一键；成功终态后释放，失败/未知保留 30 分钟。
 const IDEM_RETENTION_MS = 30 * 60 * 1000;
 const retainedKeys = new Map();
+const _fnIds = new WeakMap(); const _symIds = new Map(); let _idSeq = 0;
+const _identityId = (v) => {
+  const store = typeof v === 'function' ? _fnIds : _symIds;
+  if (!store.has(v)) store.set(v, ++_idSeq);
+  return store.get(v);
+};
 export function idempotencyScope(actor, route, body) {
   // canonical 编码类型域隔离（batch21 M4）：每类值带类型标签，
   // {__num:'-0'} 普通对象与 -0、"1"与1、[1]与{0:1}、Map/Set/Date/
@@ -882,8 +889,8 @@ export function idempotencyScope(actor, route, body) {
     if (typeof v === 'string') return ['str', v];
     if (typeof v === 'boolean') return ['bool', v];
     if (typeof v === 'bigint') return ['bigint', String(v)];
-    if (typeof v === 'function') return ['fn', String(v)];
-    if (typeof v === 'symbol') return ['sym', String(v.description ?? '')];
+    if (typeof v === 'function') return ['fn', _identityId(v)];
+    if (typeof v === 'symbol') return ['sym', _identityId(v)];
     if (v instanceof Date) return ['date', Number.isFinite(v.getTime()) ? v.toISOString() : 'invalid'];
     if (v instanceof RegExp) return ['regexp', String(v)];
     if (v instanceof Error) return ['error', v.name, v.message];

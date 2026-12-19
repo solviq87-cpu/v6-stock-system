@@ -307,6 +307,12 @@ function validateWriteBody(body, depth = 0) {
 // 3. receiver preferences 顶层 enabled 与 prefs.enabled 一并核对：回读中
 //    任一 enabled 与写入矛盾或全部缺失均不 verified。
 const isPlainObj = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
+// batch25b：安全相等(BigInt/循环不抛)，回读核对异常一律判不通过
+const safeEq = (a, b) => {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== typeof b) return false;
+  try { return JSON.stringify(a) === JSON.stringify(b); } catch { return false; }
+};
 // 第八轮：overlay 行证明只认权威集合/实体（与 envelope.authoritative
 // 同口径：顶层数组、集合键、data/result 包装、paper/account/entity/
 // item/receiver 实体）。history/audit/ops 等历史行、任意深层嵌套行
@@ -364,6 +370,12 @@ const STATE_GROUP = (s) => {
 };
 export function writeVerification(route, body = {}, back, ack) {
   const fail = (reason, extra = {}) => ({ ok: false, reason, ...extra });
+  // batch25b：body 非普通对象/回读毒化 getter 只判不通过不抛穿
+  if (!isPlainObj(body)) return fail('写入正文非普通对象，不 verified');
+  try { return writeVerificationInner(route, body, back, ack, fail); }
+  catch { return fail('回读核对异常（毒化回读/ack），不 verified'); }
+}
+function writeVerificationInner(route, body, back, ack, fail) {
   if (route === '/api/opportunity-radar/receiver' && body?.action === 'read')
     return fail('receiver read 是只读动作，不是写 verified', { notAWrite: true });
   // batch21 A-H2：ack 节点矛盾 fail-closed——任一节点异 id/异账户/异状态
@@ -469,7 +481,7 @@ export function writeVerification(route, body = {}, back, ack) {
       const ackPrefs = n.prefs ?? n.preferences;
       if (isPlainObj(bodyPrefs) && isPlainObj(ackPrefs)) {
         for (const [k, v] of Object.entries(bodyPrefs)) {
-          if (k in ackPrefs && JSON.stringify(ackPrefs[k]) !== JSON.stringify(v))
+          if (k in ackPrefs && !safeEq(ackPrefs[k], v))
             return fail('ack 实体 prefs 与写入矛盾，不 verified');
         }
       }
@@ -587,12 +599,12 @@ export function writeVerification(route, body = {}, back, ack) {
     const prefsMatch = (n) => {
       const rp = prefsOf(n);
       return isPlainObj(rp) && Object.entries(prefs)
-        .every(([k, v]) => JSON.stringify(rp[k]) === JSON.stringify(v));
+        .every(([k, v]) => safeEq(rp[k], v));
     };
     const prefsContradict = (n) => {
       const rp = prefsOf(n);
       return isPlainObj(rp) && Object.entries(prefs)
-        .some(([k, v]) => k in rp && JSON.stringify(rp[k]) !== JSON.stringify(v));
+        .some(([k, v]) => k in rp && !safeEq(rp[k], v));
     };
     const entities = candidates.filter((n) =>
       prefsOf(n) != null || typeof n.enabled === 'boolean' ||
@@ -655,6 +667,7 @@ export async function executeWrite({
   timeoutMs = 30000
 } = {}) {
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) timeoutMs = 30000;
+  timeoutMs = Math.min(timeoutMs, 2147483647); // batch25b 防 setTimeout 溢出
   if (writeEnabled !== true) {
     return {
       ok: false,
@@ -719,10 +732,12 @@ export async function executeWrite({
   const flightKey=(gate.sub||role)+'|'+plan.route+'|'+JSON.stringify(canon(verifyBody));
   if(inFlight.has(flightKey))return{ok:false,state:'duplicate-in-flight',reason:'相同写操作在途，拒绝重复提交'};
   inFlight.add(flightKey);
+  let idempotencyKey = null;
+  let posted = false;
   try {
     if (typeof client?.api !== "function") throw new TypeError("client.api必须为函数");
     const idemScope = idempotencyScope(gate.sub || role, plan.route, verifyBody);
-    const idempotencyKey = retainIdempotencyKey(idemScope, callerIdem);
+    idempotencyKey = retainIdempotencyKey(idemScope, callerIdem);
     // 前端超时（第五轮）：POST 迟到落库不可取消，超时按结果未知处理、
     // 保留幂等键，重试同键由服务端幂等去重，禁止换键重写。
     const callApi = async (route2, opts, label) => {
@@ -739,6 +754,7 @@ export async function executeWrite({
       } finally { if (timer) clearTimeout(timer); }
     };
     let result;
+    posted = true;
     try {
       result = await callApi(plan.route, { method: "POST", role,
         body: { ...JSON.parse(JSON.stringify(verifyBody)), idempotencyKey },
@@ -826,10 +842,13 @@ export async function executeWrite({
       result: stripSensitive(result), readback: stripSensitive(back),
       note: '前端登记核对通过不等于服务端授权，服务端仍须验 token/会话' };
   } catch (err) {
+    // batch25b：POST 已发后的意外异常结果未知，保留幂等键禁止换键重写
     return {
       ok: false,
-      state: "error",
-      reason: redactText((err && err.message) || err)
+      state: posted ? "error-unknown" : "error",
+      reason: redactText((err && err.message) || err),
+      ...(idempotencyKey ? { idempotencyKey } : {}),
+      ...(posted ? { note: '写请求已发出后异常，结果未知；保留幂等键，同键重试查终态，禁止换键重写' } : {})
     };
   } finally { inFlight.delete(flightKey); }
 }
