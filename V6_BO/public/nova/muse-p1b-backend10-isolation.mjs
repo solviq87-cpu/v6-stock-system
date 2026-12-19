@@ -34,7 +34,8 @@
 // 主工程签收仍属外部/验收层。未知编号/路由一律 out-of-scope。
 // 中央集成判定真源：拒绝信封（ok=false/success=false/error）
 // 零执行/不报正常，业务字段不误杀。
-import { payloadRejection } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker }
+  from './muse-wiring-state.mjs';
 import { stripSensitive, isSensitiveKey } from './muse-wiring-sensitive.mjs';
 import { radarEvents } from './takeover-03.mjs';
 
@@ -161,6 +162,7 @@ export function createP1bBackend10(config = {}) {
   const radarOrigin = new Map();    // eventId -> event（原机会雷达）
   const queue = new Map();          // code -> job（R03）
   let rosterCount = 0, queueDay = null, heartbeatAt = null;
+  let rosterKey = null; // 当日名册指纹，防中途换分母
   const evidence = new Map();       // id -> {owner,visibility,sharedWith,data}
   const radarHandlers = new Map();  // endpoint -> handler（R11 单注册）
   if (isObj(config.radarBackend) && str(config.radarBackend.endpoint) &&
@@ -215,9 +217,11 @@ export function createP1bBackend10(config = {}) {
         const m = need(p, ['code', 'day', 'price', 'quoteAt']);
         if (m.length) return miss(id, m);
         if (!code6(p.code) || !dayOk(p.day) || !fin(p.price) ||
+            p.price <= 0 ||
             (p.pct !== undefined && p.pct !== null && !fin(p.pct)) ||
-            !fin(p.quoteAt))
-          return bad(id, 'code/day/price/pct/quoteAt 参数域异常');
+            !fin(p.quoteAt) || p.quoteAt <= 0 ||
+            p.quoteAt > now() + 300_000)
+          return bad(id, 'code/day/price(>0)/pct/quoteAt(非未来) 参数域异常');
         const key = `${p.code}|${p.day}`;
         const prev = marketCenter.get(key);
         if (prev && prev.quoteAt > p.quoteAt)
@@ -261,8 +265,9 @@ export function createP1bBackend10(config = {}) {
         if (m.length) return miss(id, m);
         const e = p.event;
         if (!isObj(e) || !str(e.id) || !code6(e.code) || !str(e.type) ||
-            !fin(e.at))
-          return bad(id, 'event 须 id+code(六位)+type+at');
+            !fin(e.at) || e.at <= 0 || e.at > now() + 300_000 ||
+            payloadRejection(e) || simulatedMarker(e))
+          return bad(id, 'event 须 id+code(六位)+type+at(非未来/非模拟/非拒绝信封)');
         const prev = radarOrigin.get(e.id);
         if (prev && canon(prev) !== canon(e))
           return bad(id, '同事件 id 内容冲突，隔离不覆盖', { eventId: e.id });
@@ -311,12 +316,18 @@ export function createP1bBackend10(config = {}) {
         if (queueDay !== null && queueDay !== p.day &&
             [...queue.values()].some(j => j.status === 'running'))
           return bad(id, '上一交易日队列仍在运行，禁止跨日混队');
-        if (queueDay !== p.day) { queue.clear(); }
-        queueDay = p.day; rosterCount = p.roster.length;
+        // 先全量校验再改状态：被拒入队不得清队/换分母（原反例）。
         const roster = new Set(p.roster);
         const outside = p.codes.filter(c => !roster.has(c));
         if (outside.length)
           return bad(id, `入队代码不在当日名册：${outside.join('、')}`);
+        const key = fpOf([...roster].sort());
+        if (queueDay === p.day && rosterKey !== null &&
+            rosterKey !== key && queue.size)
+          return bad(id, '同日名册变更且队列已有任务，禁止中途换进度分母');
+        if (queueDay !== p.day) { queue.clear(); }
+        queueDay = p.day; rosterCount = p.roster.length;
+        rosterKey = key;
         let added = 0, duplicates = 0;
         for (const c of p.codes) {
           if (queue.has(c)) { duplicates++; continue; }
@@ -374,6 +385,8 @@ export function createP1bBackend10(config = {}) {
       if (p.action === 'put') {
         const m = need(p, ['evidenceId', 'visibility', 'data']);
         if (m.length) return miss(id, m);
+        if (!str(p.evidenceId))
+          return bad(id, 'evidenceId 须非空字符串');
         if (!['private', 'public'].includes(p.visibility) ||
             !isObj(p.data))
           return bad(id, 'visibility 须 private/public 且 data 为对象');
@@ -395,6 +408,8 @@ export function createP1bBackend10(config = {}) {
       if (p.action === 'read') {
         const m = need(p, ['evidenceId']);
         if (m.length) return miss(id, m);
+        if (!str(p.evidenceId))
+          return bad(id, 'evidenceId 须非空字符串');
         const e = evidence.get(p.evidenceId);
         if (!e) return bad(id, '证据不存在');
         const allowed = e.owner === ctx.accountId ||
@@ -457,8 +472,9 @@ export function createP1bBackend10(config = {}) {
       let resp;
       try { resp = handler(clone(p.request)); }
       catch { return bad(id, '原雷达后台 handler 执行抛错'); }
-      if (!isObj(resp) || !str(resp.sampleId))
-        return bad(id, '原后台回包缺 sampleId，集成未证实');
+      if (!isObj(resp) || payloadRejection(resp) ||
+          simulatedMarker(resp) || !str(resp.sampleId))
+        return bad(id, '原后台回包为拒绝信封或缺 sampleId，集成未证实');
       if (p.claimedSampleId !== undefined &&
           p.claimedSampleId !== resp.sampleId)
         return bad(id, '声称样本标识与原后台回读不一致',
@@ -526,6 +542,18 @@ export function createP1bBackend10(config = {}) {
             !Number.isSafeInteger(p.hitCount) || p.hitCount < 0 ||
             p.hitCount > 6 || !fin(p.outcomePct))
           return bad(id, 'code/day/hitCount(0–6)/outcomePct 参数域异常');
+        const dup = outcomeRows.find(r => r.code === p.code &&
+          r.day === p.day);
+        if (dup) {
+          if (dup.hitCount === p.hitCount &&
+              dup.outcomePct === p.outcomePct) {
+            trace(id, 'ingest-outcome', 'duplicate');
+            return ok(id, { ledgerRows: outcomeRows.length,
+              duplicate: true });
+          }
+          return bad(id, '同股同日结果账本冲突，隔离不覆盖',
+            { code: p.code, day: p.day });
+        }
         outcomeRows.push({ code: p.code, day: p.day,
           hitCount: p.hitCount, outcomePct: p.outcomePct });
         trace(id, 'ingest-outcome', 'ok');
@@ -539,6 +567,14 @@ export function createP1bBackend10(config = {}) {
           (p.day !== undefined && p.day !== run.day))
         return bad(id, '串股/串日：与 R13 run 样本不一致',
           { runCode: run.code, runDay: run.day });
+      if (run.hitCount < 2 &&
+          run.hitCount + (run.unknownCount ?? 0) >= 2) {
+        trace(id, 'resonance', 'partial');
+        return { ok: false, id, state: 'partial', ...BASE,
+          reason: 'R13 有 unknown 策略，共振与否未定，不报共振也不报不共振',
+          computed: { runId: run.runId, hitCount: run.hitCount,
+            unknownCount: run.unknownCount, resonance: null } };
+      }
       const resonance = run.hitCount >= 2;
       if (p.claimedResonance !== undefined &&
           p.claimedResonance !== resonance)
@@ -685,8 +721,14 @@ export function createP1bBackend10(config = {}) {
         const hasOrigin = Boolean(str(x.originImpl));
         const hasCallPath = Boolean(str(x.callPath));
         const tests = isObj(x.tests) ? x.tests : null;
+        const testsConsistent = tests &&
+          [tests.passed, tests.skipped].every(v => v === undefined ||
+            (Number.isSafeInteger(v) && v >= 0)) &&
+          (tests.passed === undefined ||
+            tests.passed + (tests.failed ?? 0) +
+              (tests.skipped ?? 0) === tests.total);
         const testsOk = tests && Number.isSafeInteger(tests.total) &&
-          tests.total > 0 && tests.failed === 0;
+          tests.total > 0 && tests.failed === 0 && testsConsistent;
         const testsFailed = tests &&
           Number.isSafeInteger(tests.failed) && tests.failed > 0;
         let verdict;
@@ -760,4 +802,241 @@ export function createP1bBackend10(config = {}) {
     summary: () => ({ ids: [...P1B_BACKEND10_IDS],
       routes: { ...P1B_BACKEND10_ROUTES },
       auditEntries: audit.length, ...BASE }) };
+}
+
+// ── 执行供数翻译层（2026-12-19 326 路11/C2b，本模块 owner 面）──
+// 中央 hub 现行 backend10RouteSupply 只覆盖 R01/R02/R03/R13/R19
+// 形状且 R16/R23/SYS50 无供数翻译；本层在 owner 模块内补齐
+// 10/10 逐条翻译供中央攒批采用（本批不改中央文件）：已证路由
+// 形状才 seed/执行，路由表无形状的条目只认宿主结构化供数
+// （opts.outcomeRows/modules/request/claimed*，与 config 注入的
+// handler/evaluator/日历/套件同级），缺供数逐条 missing/拒绝，
+// 不拿快照冒充原后台/策略/账本/模块证据。手动粘贴路由表
+// （supplySource='manual'）不 seed/不入队，防自贴自证；路由回包
+// 为拒绝信封/模拟标记时整路零供数并登记 rejectedRoutes。
+// 结果恒 isolated/countsAsReal=false/签收新增 0，执行 ok 只证
+// 隔离供数链，不转完整。
+export const P1B_BACKEND10_SUPPLY_CONTRACT = Object.freeze({
+  R01: '池 items[].currentCardObservation.quote seed 原中心后回读',
+  R02: '/api/state opportunityRadar.items（须 id+code+type+at）seed 后复用读',
+  R03: 'opts.roster + /api/v6/matches.items 入队（edit）后状态复算',
+  R10: '路由表不供私密证据，只读公开投影；恒须 account ctx',
+  R11: 'opts.endpoint/request 真调用原 handler 回读；无 request 只核注册',
+  R13: '/api/kline rows + opts.targetCode/targetDay 作 input.bars',
+  R16: 'opts.runId（同实例 R13）+ opts.outcomeRows 账本逐行 ingest 后复算',
+  R19: '/api/state marketClock.day（或 opts.tradeDay）作信号日排期',
+  R23: 'config 注入回归套件真执行；opts.claimed* 与复算对账',
+  SYS50: 'opts.modules 逐模块证据清单，verdict 规则导出',
+});
+
+export function dispatchBackend10Supply(instance, id, table, ctx,
+    opts = {}) {
+  const u = typeof id === 'string' ? id.trim().toUpperCase() : id;
+  const o = isObj(opts) ? opts : {};
+  if (!P1B_BACKEND10_IDS.includes(u))
+    return { ok: false, id: u ?? null, state: 'out-of-scope', ...BASE,
+      executed: false, reason: '不在 backend10 范围内', computed: null };
+  if (!instance || typeof instance.dispatch !== 'function')
+    return { ok: false, id: u, state: 'rejected', ...BASE,
+      executed: false, reason: '宿主未供给 backend10 单实例，零执行',
+      computed: null };
+  if (!isObj(table) ||
+      !Object.keys(table).every(k => k.startsWith('/api/')))
+    return { ok: false, id: u, state: 'rejected', ...BASE,
+      executed: false,
+      reason: '供数须 /api/ 路由表（宿主已取回包），非路由表零执行',
+      computed: null };
+  const canSeed = o.supplySource !== 'manual';
+  const supply = { source: 'route-table',
+    supplySource: o.supplySource ?? 'host',
+    routes: Object.keys(table).sort(), rejectedRoutes: [],
+    seeded: 0, skipped: 0, skippedReasons: {} };
+  const skip = why => { supply.skipped++;
+    supply.skippedReasons[why] = (supply.skippedReasons[why] ?? 0) + 1; };
+  // 拒绝信封/模拟标记整路零供数（不 seed、不执行其形状）。
+  const body = {};
+  for (const [route, v] of Object.entries(table)) {
+    if (isObj(v) && (payloadRejection(v) || simulatedMarker(v)))
+      supply.rejectedRoutes.push(route);
+    else body[route] = v;
+  }
+  const state = isObj(body['/api/state']) ? body['/api/state'] : {};
+  const c = isObj(ctx) ? ctx : {};
+  const seedCtx = str(c.accountId) ? { accountId: c.accountId, role: 'edit' }
+    : { sessionRole: 'edit', role: 'edit' };
+  const role = c.role ?? c.sessionRole;
+  let payload = {};
+  try {
+    if (u === 'R01') {
+      const seeded = [];
+      for (const [route, b] of Object.entries(body)) {
+        const items = isObj(b) && Array.isArray(b.items) ? b.items : [];
+        for (const it of items) {
+          if (!isObj(it) || !isObj(it.currentCardObservation)) continue;
+          const q = it.currentCardObservation.quote;
+          if (!code6(it.code) || !isObj(q) || !fin(q.price) ||
+              q.price <= 0 || !fin(q.at) || !dayOk(q.tradeDay)) {
+            skip('quote-observation 形状不全'); continue; }
+          if (!canSeed) { skip('manual 不 seed'); continue; }
+          const r = instance.dispatch('R01', { action: 'seed-origin',
+            code: it.code, day: q.tradeDay, price: q.price,
+            pct: fin(q.pct) ? q.pct
+              : fin(q.changePct) ? q.changePct : null,
+            quoteAt: q.at }, seedCtx, P1B_BACKEND10_ROUTES.R01);
+          if (r.ok) { supply.seeded++;
+            seeded.push({ code: it.code, day: q.tradeDay, route }); }
+          else skip('seed 被原中心拒绝（旧报价/域异常）');
+        }
+      }
+      supply.seededFrom = [...new Set(seeded.map(x => x.route))].sort();
+      const target = seeded.find(x => x.code === o.targetCode &&
+          (!o.targetDay || x.day === o.targetDay)) ??
+        seeded.sort((a, b) => a.code.localeCompare(b.code))[0];
+      supply.target = target ? { code: target.code, day: target.day,
+        basis: o.targetCode ? 'host-target' : 'first-seeded-sample' }
+        : null;
+      if (!target) supply.note = canSeed
+        ? '路由表无可用 quote observation 行' : '手动粘贴不 seed，防自贴自证';
+      payload = target ? { code: target.code, day: target.day } : {};
+    } else if (u === 'R02') {
+      const items = Array.isArray(state.opportunityRadar?.items)
+        ? state.opportunityRadar.items : null;
+      supply.radarItems = items ? items.length : null;
+      for (const e of items ?? []) {
+        const at = fin(e?.at) ? e.at
+          : typeof e?.at === 'string' ? Date.parse(e.at) : NaN;
+        const eid = str(e?.id) ? e.id.trim()
+          : fin(e?.id) ? String(e.id) : null;
+        if (!eid || !code6(e?.code) || !str(e?.type) || !fin(at)) {
+          skip('事件缺 id/code/type/at'); continue; }
+        if (!canSeed) { skip('manual 不 seed'); continue; }
+        const r = instance.dispatch('R02', { action: 'seed-origin',
+          event: { id: eid, code: e.code, type: e.type.trim(), at } },
+          seedCtx, P1B_BACKEND10_ROUTES.R02);
+        if (r.ok) supply.seeded++;
+        else skip('seed 被原雷达拒绝（冲突/未来/模拟）');
+      }
+      if (!items) supply.note = '/api/state 无 opportunityRadar.items，未供数';
+      else if (!items.length)
+        supply.note = 'opportunityRadar.items 为空，零事件与未供数不可区分';
+      else if (!canSeed) supply.note = '手动粘贴不 seed，防自贴自证';
+    } else if (u === 'R03') {
+      const day = dayOk(o.tradeDay) ? o.tradeDay
+        : dayOk(state.marketClock?.day) ? state.marketClock.day : null;
+      const roster = Array.isArray(o.roster) ? o.roster.filter(code6)
+        : isObj(o.roster) ? Object.keys(o.roster).filter(code6) : [];
+      const matches = isObj(body['/api/v6/matches'])
+        ? body['/api/v6/matches'] : null;
+      supply.day = day; supply.rosterSize = roster.length;
+      supply.rosterSource = 'host-ctx（页面已取回包汇总，非权威全名册）';
+      supply.matches = matches ? {
+        totalStocks: matches.totalStocks ?? null,
+        totalScanned: matches.totalScanned ?? null,
+        note: 'totalScanned 不冒充逐股完成，进度只按队列状态复算' }
+        : null;
+      if (day && roster.length && role === 'edit' && canSeed) {
+        const rosterSet = new Set(roster);
+        const codes = [...new Set((Array.isArray(matches?.items)
+          ? matches.items : []).map(i => i?.code)
+          .filter(x => rosterSet.has(x)))];
+        const r = instance.dispatch('R03',
+          { action: 'enqueue', day, roster, codes }, c,
+          P1B_BACKEND10_ROUTES.R03);
+        supply.enqueue = r.ok ? { added: r.computed.added,
+          duplicates: r.computed.duplicates, codes: codes.length }
+          : { rejected: r.reason };
+        if (r.ok) supply.seeded = r.computed.added;
+      } else supply.note = !day || !roster.length
+        ? '缺 tradeDay/roster 供数，只读队列状态'
+        : role !== 'edit' ? 'view 角色不入队，只读队列状态'
+        : '手动粘贴不入队，只读队列状态';
+    } else if (u === 'R10') {
+      payload = { action: 'public-list' };
+      supply.note = '路由表不供私密证据，只读公开投影；account ctx 缺失如实拒绝';
+    } else if (u === 'R11') {
+      const endpoint = str(o.endpoint) ? o.endpoint
+        : '/api/opportunity-radar/receiver';
+      if (isObj(o.request)) {
+        payload = { endpoint, request: o.request,
+          ...(str(o.claimedSampleId)
+            ? { claimedSampleId: o.claimedSampleId } : {}) };
+        supply.note = '宿主 request 真调用原 handler 回读，快照不冒充 handler';
+      } else {
+        payload = { action: 'register', endpoint };
+        supply.note = '无宿主 request，只核原后台 handler 单注册';
+      }
+    } else if (u === 'R13') {
+      const kline = isObj(body['/api/kline']) ? body['/api/kline'] : null;
+      const rows = Array.isArray(kline?.rows) ? kline.rows : null;
+      supply.klineRows = rows ? rows.length : null;
+      if (rows && code6(o.targetCode) && dayOk(o.targetDay)) {
+        if (kline.code !== undefined && kline.code !== o.targetCode) {
+          supply.note = 'kline 代码与 targetCode 串股，整组拒绝供数';
+          skip('kline 串股');
+        } else if (!rows.length || rows.some(r => !isObj(r))) {
+          supply.note = 'kline rows 为空或行形状异常，未供数';
+          skip('kline rows 异常');
+        } else payload = { code: o.targetCode, day: o.targetDay,
+          input: { bars: rows } };
+      } else supply.note =
+        '须 /api/kline rows + 宿主 targetCode/targetDay，缺一未供数';
+    } else if (u === 'R16') {
+      const rows = Array.isArray(o.outcomeRows) ? o.outcomeRows : [];
+      supply.outcomeRows = rows.length;
+      supply.ingested = 0; supply.ingestDuplicates = 0;
+      for (const row of rows) {
+        if (!isObj(row)) { skip('账本行非对象'); continue; }
+        const r = instance.dispatch('R16',
+          { action: 'ingest-outcome', code: row.code, day: row.day,
+            hitCount: row.hitCount, outcomePct: row.outcomePct }, c,
+          P1B_BACKEND10_ROUTES.R16);
+        if (r.ok && r.computed.duplicate) supply.ingestDuplicates++;
+        else if (r.ok) { supply.ingested++; supply.seeded++; }
+        else skip('账本行被拒（域异常/冲突/角色）');
+      }
+      if (str(o.runId)) payload = { runId: o.runId,
+        ...(code6(o.targetCode) ? { code: o.targetCode } : {}),
+        ...(dayOk(o.targetDay) ? { day: o.targetDay } : {}) };
+      else supply.note = '须同实例先跑 R13 得 runId（opts.runId），路由表无此供数';
+    } else if (u === 'R19') {
+      const day = dayOk(state.marketClock?.day) ? state.marketClock.day
+        : dayOk(o.tradeDay) ? o.tradeDay : null;
+      supply.signalDay = day;
+      if (day) payload = { action: 'schedule', signalDay: day };
+      else supply.note = '无 marketClock.day/tradeDay 信号日供数';
+    } else if (u === 'R23') {
+      payload = { ...(fin(o.claimedTotal)
+          ? { claimedTotal: o.claimedTotal } : {}),
+        ...(fin(o.claimedPassed)
+          ? { claimedPassed: o.claimedPassed } : {}),
+        ...(typeof o.claimedAllPassed === 'boolean'
+          ? { claimedAllPassed: o.claimedAllPassed } : {}) };
+      supply.note = '回归套件由 config 注入真执行，路由表不供套件结果';
+    } else if (u === 'SYS50') {
+      if (Array.isArray(o.modules) && o.modules.length)
+        payload = { modules: o.modules };
+      else supply.note = '须宿主 opts.modules 逐模块证据清单，路由表无此形状';
+    }
+    const r = instance.dispatch(u, payload, c, P1B_BACKEND10_ROUTES[u]);
+    // 空供数不报执行正常（handler 状态查询契约不变，降级只在
+    // 供数计数层）：R02 空注册表、R03 从未入队、R10 空证据库
+    // 的 ok 都是「无数据」而非「已证实」，逐条降 missing。
+    const emptySupply = r.ok && (
+      (u === 'R02' && r.computed.originCount === 0) ||
+      (u === 'R03' && r.computed.day === null) ||
+      (u === 'R10' && !r.computed.public.length &&
+        !r.computed.sealedCount));
+    if (emptySupply)
+      return { ...r, ok: false, state: 'missing', executed: true,
+        supply, countsAsReal: false, formallyAcceptedNew: 0,
+        reason: '无供数证据（空注册表/空队列/空证据库），' +
+          '不报执行正常，如实缺失' };
+    return { ...r, executed: true, supply,
+      countsAsReal: false, formallyAcceptedNew: 0 };
+  } catch {
+    return { ok: false, id: u, state: 'rejected', ...BASE,
+      executed: false, supply,
+      reason: '供数翻译执行异常，fail-closed 不回显异常信息',
+      computed: null };
+  }
 }

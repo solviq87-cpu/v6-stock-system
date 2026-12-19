@@ -16,9 +16,11 @@
 // 样本/真实回包/正式入口/主工程签收仍属外部/验收层。
 // 中央集成判定真源：拒绝信封（ok=false/success=false/error）
 // 零执行/不报正常，业务字段不误杀。
-import { payloadRejection } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker }
+  from './muse-wiring-state.mjs';
 import { ingestP1b82Samples, p1b82Contract }
   from './muse-p1b82-isolation.mjs';
+import { verifySampleManifest } from './muse-p1b-manifest.mjs';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -78,27 +80,53 @@ const RULES = {
   '21.b': { needs: ['adaptedMinPct'], derive: (r, t) =>
     inPct(r.outcomePct) && str(r.segment)
       ? r.outcomePct >= t.adaptedMinPct : null },
-  // 量价 regime 分类：标签合法（管线层已查）且量比/收益符号与标签
-  // 不自相矛盾——真反转须量比达门槛且收益为正，风险释放须收益为负，
-  // 弱反弹须收益为正；趋势修复只验域（口径归主工程，不发明）。
+  // 量价 regime 分类：与 semantics-mod060302 同口径复算标签一致性
+  // （缩量反弹量比<1、放量类量比≥1；aboveTrend/priorDownDays 原始
+  // 字段不在本行契约内，真反转/趋势修复只验量价面，不冒充全口径）。
+  // 旧版 trend-repair 恒 true（量比 0、收益 -99 也算 classified）
+  // 为假正常，2026-12-19 wave10 收紧并留回归。
   '22.b': { needs: ['reversalVolumeRatio'], derive: (r, t) => {
     if (!fin(r.volumeRatio) || r.volumeRatio < 0 || !inPct(r.returnPct))
       return null;
     switch (r.regimeLabel) {
       case 'true-reversal':
         return r.volumeRatio >= t.reversalVolumeRatio && r.returnPct > 0;
-      case 'risk-release': return r.returnPct < 0;
-      case 'weak-rebound': return r.returnPct > 0;
-      case 'trend-repair': return true;
+      case 'risk-release':
+        return r.returnPct < 0 && r.volumeRatio >= 1;
+      case 'weak-rebound':
+        return r.returnPct > 0 && r.volumeRatio < 1;
+      case 'trend-repair':
+        return r.returnPct > 0 && r.volumeRatio >= 1;
       default: return null; } } },
-  // 市场 regime 分类：breadth 与极端标签不矛盾（bull 须广度达门槛、
-  // bear 须广度不高于门槛），其余标签只验广度域 [0,100]。
+  // 市场 regime 分类：breadth 与标签不矛盾。bull/bear 用可信广度
+  // 门槛；range 须广度落在 bear–bull 之间；weak-repair 广度<50、
+  // strong-accel 广度≥70、ebb 广度≥50（semantics 同口径广度面，
+  // indexPct20d 若在行内另验符号）；liquidity-contraction 广度
+  // 不足以复算，须行内 liquidityChangePct<0，缺字段整批拒绝
+  // （旧版其余标签恒 true 为假正常，wave10 收紧）。other 为残差
+  // 类，classified 定义性成立，单列不升级。
   '25.a': { needs: ['bullBreadthPct', 'bearBreadthPct'], derive: (r, t) => {
     if (!fin(r.breadthPct) || r.breadthPct < 0 || r.breadthPct > 100)
       return null;
-    if (r.regimeLabel === 'bull') return r.breadthPct >= t.bullBreadthPct;
-    if (r.regimeLabel === 'bear') return r.breadthPct <= t.bearBreadthPct;
-    return true; } },
+    const idx = r.indexPct20d;
+    if (idx !== undefined && !inPct(idx)) return null;
+    switch (r.regimeLabel) {
+      case 'bull': return r.breadthPct >= t.bullBreadthPct;
+      case 'bear': return r.breadthPct <= t.bearBreadthPct;
+      case 'range':
+        return r.breadthPct > t.bearBreadthPct
+          && r.breadthPct < t.bullBreadthPct;
+      case 'weak-repair':
+        return r.breadthPct < 50 && (idx === undefined || idx > 0);
+      case 'strong-accel':
+        return r.breadthPct >= 70 && (idx === undefined || idx > 0);
+      case 'ebb':
+        return r.breadthPct >= 50 && (idx === undefined || idx < 0);
+      case 'liquidity-contraction':
+        return fin(r.liquidityChangePct)
+          ? r.liquidityChangePct < 0 : null;
+      case 'other': return true;
+      default: return null; } } },
   // 盘中冲高回落：高点达门槛且收盘自高点回落达门槛。
   '17.a': { needs: ['breakoutPct', 'fadePct'], derive: (r, t) =>
     inPct(r.intradayHighPct) && inPct(r.closePct)
@@ -145,8 +173,16 @@ const RULES = {
   // 日线连续：有日线且与上一交易日间隔不超可信日历上限
   // （长假间隔由调用方口径注入，本层不发明交易日历）。
   MD18: { needs: ['maxCalendarGapDays'], derive: (r, t) => {
-    const prev = Date.parse(`${r.prevTradeDate}T00:00:00Z`);
-    const cur = Date.parse(`${r.tradeDate}T00:00:00Z`);
+    // 严格日期：2026-02-30 等非法日历日不得被 Date.parse 滚动
+    // 成 03-02 冒充真实交易日，往返不一致整批拒绝。
+    const strict = s => {
+      if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s))
+        return NaN;
+      const ms = Date.parse(`${s}T00:00:00Z`);
+      return fin(ms) && new Date(ms).toISOString().slice(0, 10) === s
+        ? ms : NaN; };
+    const prev = strict(r.prevTradeDate);
+    const cur = strict(r.tradeDate);
     if (!fin(prev) || !fin(cur) || typeof r.hasDailyBar !== 'boolean')
       return null;
     const gap = (cur - prev) / 86400000;
@@ -186,6 +222,79 @@ function includedRows(rows) {
   return out;
 }
 
+// 可信阈值域：幅度类门槛为负会让命中平凡成立（假正常），域外
+// 按未注入处理（insufficient，不派生）。下限类（存活/衰减/验证/
+// 适配）可为负，不在此限。
+const THRESHOLD_DOMAIN = {
+  degradationDropPct: v => v >= 0, auctionStrongPct: v => v >= 0,
+  openFadePct: v => v >= 0, weakWithinMin: v => v >= 0,
+  minSwitches: v => Number.isInteger(v) && v >= 0,
+  minMigrationPct: v => v >= 0, divergencePct: v => v >= 0,
+  reversalVolumeRatio: v => v > 0,
+  bullBreadthPct: v => v >= 0 && v <= 100,
+  bearBreadthPct: v => v >= 0 && v <= 100,
+  breakoutPct: v => v >= 0, fadePct: v => v >= 0,
+  minFillRatePct: v => v >= 0 && v <= 100,
+  minSampleRows: v => Number.isInteger(v) && v >= 0,
+  maxCalendarGapDays: v => v >= 1,
+  minDaysRecommended: v => v >= 0,
+  minLimitDownDays: v => Number.isInteger(v) && v >= 0,
+  maxTurnoverPct: v => v >= 0 };
+
+// ---- 合法样本源核实（wave10，C2a 后半整组口径）----
+// 核实成立须同时：①载荷非拒绝信封/非模拟标记；②datasetId/source
+// 由调用方可信注入钉住且与载荷一致（自报身份不算核实，旧版
+// expected 可缺省即放行）；③manifest 在场且三指纹/分母/分层复算
+// verified，manifest 身份与钉住身份一致（串数据集/串来源/串窗口
+// 拒绝）。manifest verified 只证行集与清单自洽，不证签发方真伪
+// （归导出方/主工程），故结论只到 candidate，永不转完整。
+// 任一不成立 → state unverified/rejected，整组登记外部（E4 候选，
+// 待中央重算 326），不以给定行比率冒充全集研究结论。
+export function assessResearch38bSampleSource(payload = {}, trusted = {}) {
+  const out = { ...BASE, state: 'unverified', reasons: [],
+    manifestState: null, manifestDenominator: null,
+    identityPinned: false,
+    externalDisposition: 'register-external-E4-pending-central-recalc',
+    note: '样本源未核实：整组登记外部候选，不计转完整' };
+  if (!isObj(payload) || payloadRejection(payload)
+    || simulatedMarker(payload)) {
+    out.state = 'rejected';
+    out.reasons.push('payload-rejected-or-simulated'); return out; }
+  const pinDataset = str(trusted.expectedDatasetId);
+  const pinSource = str(trusted.expectedSource);
+  if (!pinDataset) out.reasons.push('expectedDatasetId-not-trusted-injected');
+  else if (payload.datasetId !== pinDataset)
+    out.reasons.push('dataset-identity-mismatch');
+  if (!pinSource) out.reasons.push('expectedSource-not-trusted-injected');
+  else if (payload.source !== pinSource)
+    out.reasons.push('source-identity-mismatch');
+  out.identityPinned = Boolean(pinDataset && pinSource
+    && payload.datasetId === pinDataset
+    && payload.source === pinSource);
+  if (payload.manifest === undefined || payload.manifest === null) {
+    out.manifestState = 'missing';
+    out.reasons.push('manifest-missing-denominator-unverified');
+    return out; }
+  const v = verifySampleManifest({ rows: payload.rows,
+    manifest: payload.manifest,
+    expected: { datasetId: pinDataset ?? payload.datasetId,
+      source: pinSource ?? payload.source,
+      window: trusted.expectedWindow ?? payload.window } });
+  out.manifestState = v.state;
+  if (v.state !== 'verified') {
+    out.reasons.push(`manifest-not-verified:${v.state}:${v.reason ?? ''}`);
+    if (v.state === 'rejected' || v.state === 'mismatch')
+      out.state = 'rejected';
+    return out; }
+  out.manifestDenominator = v.denominator;
+  if (out.reasons.length) return out; // 清单自洽但身份未钉住仍未核实
+  out.state = 'verified';
+  out.externalDisposition = 'none-candidate-only';
+  out.note = 'manifest 三指纹/分母复算一致且身份可信钉住；'
+    + '签发方真伪/正式入口/签收仍外部，只到候选';
+  return out;
+}
+
 // recalcResearch38b(id, payload, trusted)：payload 同管线层
 // {rows,datasetId,source,window}；trusted 另含 thresholds{} 与
 // MD17 的 allowedLicenses。返回派生 numerator/ratePct（达标才给
@@ -201,9 +310,25 @@ export function recalcResearch38b(id, payload = {}, trusted = {}) {
     if (k in payload) out.strippedSelfReported.push(k);
   const rule = RULES[id];
   const t = isObj(trusted.thresholds) ? trusted.thresholds : {};
-  const missingKeys = rule.needs.filter(k => !fin(t[k]));
+  const missingKeys = rule.needs.filter(k => !fin(t[k])
+    || (THRESHOLD_DOMAIN[k] && !THRESHOLD_DOMAIN[k](t[k])));
+  if (fin(t.bullBreadthPct) && fin(t.bearBreadthPct)
+    && t.bullBreadthPct <= t.bearBreadthPct
+    && rule.needs.includes('bullBreadthPct'))
+    missingKeys.push('bullBreadthPct<=bearBreadthPct');
   if (id === 'MD17' && !Array.isArray(trusted.allowedLicenses))
     missingKeys.push('allowedLicenses');
+  // 样本源核实随结果单列：未核实不冒充全集结论；manifest 在场
+  // 却复算不符=行集被改/串样本，整批拒绝（不因未要求核实放行）。
+  const sourceCheck = assessResearch38bSampleSource(payload, trusted);
+  out.sourceVerification = sourceCheck.state;
+  out.sourceReasons = sourceCheck.reasons;
+  out.manifestState = sourceCheck.manifestState;
+  if (isObj(payload) && payload.manifest != null
+    && sourceCheck.manifestState !== 'verified') {
+    out.errors.push(...sourceCheck.reasons
+      .filter(r => r.startsWith('manifest-not-verified')));
+    return out; }
 
   if (payloadRejection(payload)) {
     out.errors.push('envelope-rejected-by-truth-source'); return out; }
@@ -240,12 +365,25 @@ export function recalcResearch38b(id, payload = {}, trusted = {}) {
   out.numerator = derived; out.mismatchCount = mismatches;
   if (mismatches > 0) {
     out.errors.push('claimed-hit-differs-from-recalc'); return out; }
+  if (sourceCheck.manifestDenominator != null
+    && sourceCheck.manifestDenominator !== pipe.denominator) {
+    out.state = 'rejected';
+    out.errors.push('manifest-denominator-vs-pipeline-mismatch');
+    return out; }
   if (pipe.state === 'insufficient-samples') {
     out.state = 'insufficient-samples';
     out.errors.push(...pipe.errors); return out; }
+  if (trusted.requireVerifiedSource === true
+    && sourceCheck.state !== 'verified') {
+    // 要求核实源而未核实：派生计数单列，比率停显，整组外部登记。
+    out.state = 'insufficient-samples';
+    out.errors.push(`sample-source-not-verified:${sourceCheck.reasons.join('/')}`);
+    return out; }
   out.state = 'computed';
   out.ratePct = derived / pipe.denominator * 100;
-  out.conclusionScope = pipe.conclusionScope;
+  out.conclusionScope = sourceCheck.state === 'verified'
+    ? `${pipe.conclusionScope}+manifest-verified-identity-pinned`
+    : pipe.conclusionScope;
   out.meanOutcomePct = pipe.meanOutcomePct;
   // 增量型条目附派生增量均值（给定行口径，不升级研究结论）。
   const delta = { STR05: r => r.resonancePct - r.singlePct,
@@ -272,12 +410,24 @@ export function auditRadarSamples(payload = {}, trusted = {}) {
     strippedSelfReported: [] };
   if (isObj(payload)) for (const k of ['minSamples', 'universeSize'])
     if (k in payload) out.strippedSelfReported.push(k);
+  // 样本源核实同研究行口径：manifest 在场不符整批拒绝；
+  // requireVerifiedSource 时未核实不给覆盖结论（整组外部登记）。
+  const sourceCheck = assessResearch38bSampleSource(payload, trusted);
+  out.sourceVerification = sourceCheck.state;
+  out.sourceReasons = sourceCheck.reasons;
+  out.manifestState = sourceCheck.manifestState;
+  if (isObj(payload) && payload.manifest != null
+    && sourceCheck.manifestState !== 'verified') {
+    out.errors.push(...sourceCheck.reasons
+      .filter(r => r.startsWith('manifest-not-verified')));
+    return out; }
   const rows = isObj(payload) ? payload.rows : null;
   if (!Array.isArray(rows) || !rows.length) {
     out.errors.push('rows-empty'); return out; }
   if (rows.length > MAX_RADAR_ROWS) {
     out.errors.push('rows-too-many-must-shard'); return out; }
-  const seen = new Map(); let duplicates = 0;
+  const seen = new Map(); const seenSampleIds = new Map();
+  let duplicates = 0;
   const tierCounts = Object.fromEntries(TIERS.map(x => [x, 0]));
   const typeCounts = {}; const codes = new Set(); const kept = [];
   rows.forEach((r, i) => {
@@ -285,7 +435,13 @@ export function auditRadarSamples(payload = {}, trusted = {}) {
     if (!isObj(r)) return bad('not-object');
     if (!str(r.sampleId)) return bad('sampleId-missing');
     if (!code6(r.code)) return bad('code-invalid');
-    if (!str(r.tradeDate)) return bad('tradeDate-missing');
+    // tradeDate 须真实日历日（2026-02-30 不滚动冒充，MD18 同口径）
+    const tradeMs = str(r.tradeDate)
+      && /^\d{4}-\d{2}-\d{2}$/.test(r.tradeDate)
+      ? Date.parse(`${r.tradeDate}T00:00:00Z`) : NaN;
+    if (!fin(tradeMs)
+      || new Date(tradeMs).toISOString().slice(0, 10) !== r.tradeDate)
+      return bad('tradeDate-invalid');
     if (!RADAR_EVENT_TYPES.includes(r.eventType))
       return bad('event-type-unknown');
     if (!TIERS.includes(r.tier) || r.tier === 'missing')
@@ -304,7 +460,15 @@ export function auditRadarSamples(payload = {}, trusted = {}) {
     if (r.featureAt > r.eventAt || r.eventAt > r.decisionAt
       || r.outcomeAt <= r.decisionAt) return bad('lookahead');
     const key = `${r.code}|${r.tradeDate}|${r.eventType}`;
-    const fp = JSON.stringify([r.eventAt, r.tier, r.source]);
+    // 指纹含全部时点：同事件不同决策/结果时点是冲突重复，
+    // 不得静默去重缩小样本或吞掉不同结果。
+    const fp = JSON.stringify([r.featureAt, r.eventAt, r.decisionAt,
+      r.outcomeAt, r.tier, r.source]);
+    // 同 sampleId 指向不同事件=串样本，整批拒绝（不回显 sampleId）
+    if (seenSampleIds.has(r.sampleId)
+      && seenSampleIds.get(r.sampleId) !== key)
+      return bad('sample-id-event-conflict');
+    seenSampleIds.set(r.sampleId, key);
     if (seen.has(key)) {
       if (seen.get(key) !== fp) return bad('duplicate-event-conflict');
       duplicates++; return; }
@@ -322,6 +486,12 @@ export function auditRadarSamples(payload = {}, trusted = {}) {
     out.errors.push('minSamples-not-trusted-injected'); return out; }
   if (kept.length < min) { out.state = 'insufficient-samples';
     return out; }
+  if (trusted.requireVerifiedSource === true
+    && sourceCheck.state !== 'verified') {
+    out.state = 'insufficient-samples';
+    out.errors.push(
+      `sample-source-not-verified:${sourceCheck.reasons.join('/')}`);
+    return out; }
   out.state = 'computed';
   // 覆盖率只对可信 universeSize 算；无可信全集不编覆盖率。
   if (fin(trusted.universeSize) && trusted.universeSize >= codes.size
@@ -331,4 +501,98 @@ export function auditRadarSamples(payload = {}, trusted = {}) {
   out.conclusionScope = tierCounts.estimated > 0
     ? 'given-rows-including-estimated' : 'given-rows-only';
   return out;
+}
+
+// ---- 统一派发入口（供中央 hub/live-entry 单链调用）----
+// 此前本层只有测试调用、无生产调用者。dispatchResearch38b 按编号
+// 路由：19 条全走逐行复算；雷达 7 条另须事件样本审计（payload.
+// radarRows）双过才 computed，缺雷达行如实 insufficient 不冒充。
+// 仍 isolated/countsAsReal=false，真实全集样本与中央裁决另计。
+export function dispatchResearch38b(id, payload = {}, trusted = {}) {
+  const recalc = recalcResearch38b(id, payload, trusted);
+  if (recalc.state === 'out-of-scope' || recalc.state === 'rejected')
+    return { ...recalc, radar: null };
+  if (!P1B_RADAR_SAMPLE_IDS.includes(id))
+    return { ...recalc, radar: null };
+  const radarRows = isObj(payload) ? payload.radarRows : null;
+  if (!Array.isArray(radarRows) || !radarRows.length)
+    return { ...recalc, state: 'insufficient-samples', ratePct: null,
+      radar: null,
+      errors: [...recalc.errors, 'radar-rows-not-supplied'] };
+  const radar = auditRadarSamples({ rows: radarRows,
+    datasetId: payload.datasetId, source: payload.source,
+    window: payload.window, manifest: payload.radarManifest }, trusted);
+  if (radar.state !== 'computed')
+    return { ...recalc, state: radar.state === 'rejected'
+        ? 'rejected' : 'insufficient-samples',
+      ratePct: null, radar,
+      errors: [...recalc.errors, ...radar.errors] };
+  return { ...recalc, radar };
+}
+
+// ---- C2a 后半整组 ingest + 外部登记（wave10 交付口径）----
+// ingestResearch38bGroup({payloads, radarPayload}, trusted)：
+// payloads 为编号→样本载荷（缺编号如实 missing 不跳过，未知编号
+// 单列）；radarPayload 为雷达事件样本载荷（7 条子集共用审计）。
+// 处置规则（敏感降档，台账 §5）：任一编号样本源核实失败/载荷
+// 缺失/雷达源未核实 → 整组 register-external（E4 候选，19 条
+// 全列、雷达 7 条为其子集不重复计数），待中央重算 326；给定行
+// 复算 computed 只作候选证据单列，永不抵扣外部登记。全源核实
+// 且全 computed 也只到 candidate-pending-central（正式入口/
+// 真实回包/主工程签收未齐），transferComplete 恒 0。
+export function ingestResearch38bGroup(input = {}, trusted = {}) {
+  const payloads = isObj(input.payloads) ? input.payloads : {};
+  const perId = {}; const sourceFailures = []; const missingIds = [];
+  let candidateComputed = 0;
+  for (const id of P1B_RESEARCH38B_IDS) {
+    const payload = payloads[id];
+    if (!isObj(payload)) {
+      missingIds.push(id);
+      perId[id] = { id, state: 'missing-payload',
+        sourceVerification: 'unverified' };
+      continue; }
+    const r = dispatchResearch38b(id, payload, trusted);
+    perId[id] = { id, state: r.state,
+      denominator: r.denominator, numerator: r.numerator,
+      ratePct: r.ratePct, mismatchCount: r.mismatchCount,
+      sourceVerification: r.sourceVerification,
+      sourceReasons: r.sourceReasons,
+      radarState: r.radar?.state ?? null, errors: r.errors };
+    if (r.state === 'computed') candidateComputed++;
+    if (r.sourceVerification !== 'verified')
+      sourceFailures.push(id);
+  }
+  const unknownIds = Object.keys(payloads)
+    .filter(id => !P1B_RESEARCH38B_IDS.includes(id));
+  let radar = null;
+  if (isObj(input.radarPayload)) {
+    const a = auditRadarSamples(input.radarPayload, trusted);
+    radar = { state: a.state, eventCount: a.eventCount,
+      distinctCodes: a.distinctCodes, coveragePct: a.coveragePct,
+      sourceVerification: a.sourceVerification,
+      sourceReasons: a.sourceReasons, errors: a.errors };
+    if (a.sourceVerification !== 'verified')
+      sourceFailures.push('radar-samples');
+  } else sourceFailures.push('radar-samples-missing');
+  const external = missingIds.length > 0 || sourceFailures.length > 0;
+  const allComputed = candidateComputed === P1B_RESEARCH38B_IDS.length
+    && radar?.state === 'computed';
+  return { ...BASE,
+    group: 'C2a-research38b-radar',
+    ids: [...P1B_RESEARCH38B_IDS],
+    radarIds: [...P1B_RADAR_SAMPLE_IDS],
+    disposition: external ? 'register-external'
+      : allComputed ? 'candidate-pending-central'
+      : 'candidate-incomplete',
+    externalClass: external ? 'E4-external-data-pending-central-recalc'
+      : null,
+    externalIds: external ? [...P1B_RESEARCH38B_IDS] : [],
+    missingIds, sourceFailureIds: [...new Set(sourceFailures)],
+    unknownIds, perId, radar,
+    candidateComputed, candidateTotal: P1B_RESEARCH38B_IDS.length,
+    transferComplete: 0,
+    note: external
+      ? '合法样本源核实失败/载荷缺失：整组登记外部候选，'
+        + '给定行复算不抵扣，待中央重算 326 与主工程裁决'
+      : '全源核实仅到候选：正式入口/真实回包/签收仍外部' };
 }

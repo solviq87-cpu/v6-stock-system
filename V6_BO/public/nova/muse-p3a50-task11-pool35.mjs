@@ -43,6 +43,11 @@ import { p3aRoleGate, checkP3aClaims } from './muse-p3a-role-gate.mjs';
 import { isValidIdempotencyKey } from './muse-wiring-envelope.mjs';
 
 export const P3A50_POOL35_IDS = Object.freeze([...POOL35_IDS]);
+// 四池逐编号名册（route+field 绑定真源，供入口展示防串池/串字段；
+// 语义仍待裁决，名册存在不等于池成员资格或 POST 定性已定）。
+export const P3A50_POOL35_CASES = Object.freeze(Object.fromEntries(
+  POOL35_IDS.map((id) => [id, Object.freeze(
+    { route: POOL_CASES[id].route, field: POOL_CASES[id].field })])));
 export const P3A50_INTERNAL50_IDS = Object.freeze(
   [...POOL35_IDS, ...P3A58_SENSITIVE15_IDS]);
 
@@ -420,6 +425,50 @@ export function runPool35Task11(id, opts) {
     applyCount: stats.applyCount, replayed: replay.replayed === true,
     fieldValue: bind.fieldValue ?? null,
     readbackBinding: bind, stats };
+}
+
+/**
+ * C5a 本地执行+回读逐编号登记（326 波16，池语义裁决前）：
+ * 每条真跑守卫仓 post→同键重放→原键回读→严格绑定复核，
+ * 只出白名单标量证据行（无 fieldValue/stats/note/幂等键）。
+ * 本地执行只验写链逻辑+回读+隔离，不验池成员资格/生产四池
+ * 语义/盘中更新；semanticsStatus 恒 pending-adjudication，
+ * transferable 恒 false、转完整增量恒 0，裁决前不转。
+ */
+export function runPool35LocalExecutionReadback(opts) {
+  const gate = checkP3aClaims({ opts, id: null, requireRole: true });
+  if (!gate.ok) return Object.freeze({ ok: false, state: 'rejected',
+    role: gate.role, reason: gate.reason, total: 0, rows: [],
+    byRoute: {}, semanticsStatus: 'pending-adjudication',
+    transferable: false, proof: 'isolated', countsAsReal: false,
+    realPost: false, writeState: 'pending-backend-contract',
+    acceptance: 'not-formally-accepted', signoffDelta: 0 });
+  const rows = POOL35_IDS.map((id) => {
+    const r = runPool35Task11(id, { role: 'edit' });
+    return Object.freeze({ id, poolRoute: P3A50_POOL35_CASES[id].route,
+      field: P3A50_POOL35_CASES[id].field, state: r.state,
+      ok: r.ok === true, applyCount: r.applyCount ?? null,
+      replayed: r.replayed === true,
+      readbackOk: r.readbackBinding?.ok === true,
+      proof: 'isolated', countsAsReal: false, realPost: false,
+      writeState: 'pending-backend-contract' });
+  });
+  const byRoute = {};
+  for (const row of rows) {
+    const b = byRoute[row.poolRoute] ??= { total: 0, localOk: 0 };
+    b.total++; if (row.ok) b.localOk++;
+  }
+  return Object.freeze({ ok: rows.every((r) => r.ok),
+    state: 'local-execution-readback', total: rows.length,
+    localOkCount: rows.filter((r) => r.ok).length,
+    byRoute: Object.freeze(byRoute), rows: Object.freeze(rows),
+    semanticsStatus: 'pending-adjudication', transferable: false,
+    blockers: Object.freeze(['pool-semantics-vs-production',
+      'pool-membership-backend-truth', 'real-post-not-authorized',
+      'intraday-pool-update-unverified']),
+    proof: 'isolated', countsAsReal: false, realPost: false,
+    writeState: 'pending-backend-contract',
+    acceptance: 'not-formally-accepted', signoffDelta: 0 });
 }
 
 // pool35 全 35 守卫闭环 + 内部 50 编号对账（sensitive15 只对账

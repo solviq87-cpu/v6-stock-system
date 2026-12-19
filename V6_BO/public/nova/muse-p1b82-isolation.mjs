@@ -340,19 +340,47 @@ export function p1b82Contract(id) {
 
 const IMPORT_IDS = new Set(['FN103', 'FN104', 'FN111', 'FN116', 'FN117',
   'FN090', 'FN115', 'FN097']);
+// 真实日历日期（YYYY-MM-DD 且月日存在），非任意字符串比较。
+const dateOk = v => {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v))
+    return false;
+  const d = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(d.getTime())
+    && d.toISOString().slice(0, 10) === v;
+};
+// handler16 逐条行校验（326 波次 12 路 C2c）：导入/对照类不再
+// 「任意对象行」通用放行，空行/缺身份字段如实拒绝。FN097 属
+// 权威面不在此表，保持原通用口径不越界改动。
+const ROW_RULES = {
+  FN103: r => code6(r.code),                       // 历史扫描逐股
+  FN104: r => code6(r.code) && fin(r.equity),      // 历史账本逐股权益
+  FN111: r => !!str(r.regime) && dateOk(r.from),   // 市场环境区间
+  FN116: r => code6(r.code) && dateOk(r.tradeDate), // 原生逐日
+  FN117: r => code6(r.code),                       // 表格导入逐股
+  FN090: r => code6(r.code) && !!str(r.rule),      // 36 规则采集评估
+  FN115: r => !!str(r.system) && fin(r.score),     // 四体系对照
+};
 function validateResearch(id, p) {
   // 返回 {error} 或 {result}；逐 handler 最小真实校验，不做通用放行。
   if (IMPORT_IDS.has(id)) {
     if (!Array.isArray(p.rows) || !p.rows.length)
       return { error: 'rows-required' };
     if (p.rows.some(r => !isObj(r))) return { error: 'rows-not-objects' };
+    const rule = ROW_RULES[id];
+    if (rule && p.rows.some(r => !rule(r)))
+      return { error: `rows-invalid:${id}` };
+    // 对照须至少两个不同体系，单体系不构成对照。
+    if (id === 'FN115'
+      && new Set(p.rows.map(r => r.system.trim())).size < 2)
+      return { error: 'comparison-systems-required' };
     return { result: { rowCount: p.rows.length,
       rowsFingerprint: fpOf(p.rows.map(r => fpOf(r)).sort()) } };
   }
   switch (id) {
     case 'FN095': case 'FN096': case 'FN099':
-      if (!str(p.datasetId) || !str(p.window?.from) || !str(p.window?.to)
-        || p.window.from > p.window.to) return { error: 'window-required' };
+      if (!str(p.datasetId) || !dateOk(p.window?.from)
+        || !dateOk(p.window?.to) || p.window.from > p.window.to)
+        return { error: 'window-required' };
       return { result: { datasetId: p.datasetId, window: p.window } };
     case 'FN106': case 'FN109': { // 内存/磁盘回测账本：权益勾稽
       if (!fin(p.cash) || !fin(p.marketValue) || !fin(p.equity))
@@ -362,8 +390,9 @@ function validateResearch(id, p) {
       return { result: { equity: p.equity,
         storage: id === 'FN106' ? 'memory-isolated' : 'disk-isolated' } };
     }
-    case 'FN113': { // 市场与候选交集：逐代码复算
-      if (!Array.isArray(p.marketCodes) || !Array.isArray(p.candidateCodes)
+    case 'FN113': { // 市场与候选交集：逐代码复算，空集不算执行
+      if (!Array.isArray(p.marketCodes) || !p.marketCodes.length
+        || !Array.isArray(p.candidateCodes) || !p.candidateCodes.length
         || ![...p.marketCodes, ...p.candidateCodes].every(code6))
         return { error: 'codes-required' };
       const m = new Set(p.marketCodes);
@@ -372,16 +401,21 @@ function validateResearch(id, p) {
         candidateCount: new Set(p.candidateCodes).size } };
     }
     case 'FN110':
-      if (!str(p.from) || !str(p.to) || p.from > p.to)
+      if (!dateOk(p.from) || !dateOk(p.to) || p.from > p.to)
         return { error: 'range-required' };
       return { result: { from: p.from, to: p.to, refreshed: 'isolated-only' } };
     case 'FN114': { // 研究主链阶段顺序不可倒退/跳步自报完成
       const stages = ['market', 'scan', 'judgement', 'pool', 'evidence'];
-      if (!Array.isArray(p.stages)
+      if (!Array.isArray(p.stages) || !p.stages.length
         || p.stages.some((s, i) => s !== stages[i]))
         return { error: 'stage-order-invalid' };
+      // 字段名 stagesComplete 而非 complete：result.complete=false
+      // 会被中央信封真源 payloadRejection 判为不完整信封拒绝，
+      // 导致委托已执行却不入执行日志、重启重放序号不一致而
+      // 日志 corrupt（326 波次 12 路实测）。业务语义不变。
       return { result: { stages: [...p.stages],
-        complete: p.stages.length === stages.length } };
+        stageCount: p.stages.length,
+        stagesComplete: p.stages.length === stages.length } };
     }
     case 'FN107': { // 保存 K 线缓存：OHLC 物理域逐根校验
       if (!code6(p.code) || !Array.isArray(p.bars) || !p.bars.length)
@@ -389,7 +423,9 @@ function validateResearch(id, p) {
       for (const b of p.bars)
         if (!isObj(b) || ![b.open, b.high, b.low, b.close].every(fin)
           || b.high < Math.max(b.open, b.close)
-          || b.low > Math.min(b.open, b.close) || b.low <= 0)
+          || b.low > Math.min(b.open, b.close) || b.low <= 0
+          || (b.volume !== undefined
+            && (!fin(b.volume) || b.volume < 0)))
           return { error: 'bar-invalid' };
       return { result: { code: p.code, barCount: p.bars.length,
         savedTo: 'isolated-cache' } };

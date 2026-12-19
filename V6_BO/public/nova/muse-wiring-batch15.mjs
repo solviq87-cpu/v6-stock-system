@@ -28,21 +28,33 @@ export function holdingsView(p={},opts={}){
  opts=isObj(opts)?opts:{};
  const mismatch=(opts.account&&(!p.account||p.account!==opts.account))||(opts.day&&(!p.day||p.day!==opts.day));
  const s=isObj(p.summary)?p.summary:{};const cfg=isObj(p.cfg)?p.cfg:{};
- const valued=p.valuationStatus==='ok'||p.valuationStatus==='valued';
- const seen=new Map();const rows=[];let rejected=0;
+ // 06闭环:FD102规格 valuationStatus=pending|incomplete 可省略;
+ // 省略且 summary.market 为有效数=估值已完成,不得隐藏 FD105 市值/
+ // 行价(供数层派生 market 时不写该字段);pending/incomplete/
+ // missing 等显式未完成仍隐藏,不冒充已估值。
+ const valued=p.valuationStatus==='ok'||p.valuationStatus==='valued'||
+  ((p.valuationStatus===undefined||p.valuationStatus===null)&&numOk(s.market,0,1e15));
+ const seen=new Map();const rows=[];const conflictCodes=[];let rejected=0;
  if(!mismatch)for(const r of Array.isArray(p.items)?p.items:[]){
   const qty=r?.qty??r?.quantity;
   if(!isObj(r)||!code6(r.code)||(qty!==undefined&&qty!==null&&!(Number.isSafeInteger(qty)&&qty>=0))||
      (r.price!==undefined&&r.price!==null&&!numOk(r.price,0,1e9))||r.price===0){rejected++;continue;}
-  if(seen.has(r.code)){if(seen.get(r.code)!==qty)rejected++;continue;}
-  seen.set(r.code,qty);
+  if(seen.has(r.code)){
+   const prev=seen.get(r.code);
+   // 06闭环:同股重复行 qty/price 冲突整码隔离(此前首行胜出仍入
+   // 重点名单,冲突持仓冒充确定持有);同值重复只去重。
+   if(prev.qty!==qty||(prev.price!=null&&r.price!=null&&prev.price!==r.price)){
+    rejected++;if(!conflictCodes.includes(r.code))conflictCodes.push(r.code);
+    const i=rows.findIndex(x=>x.code===r.code);if(i>=0)rows.splice(i,1);}
+   continue;}
+  seen.set(r.code,{qty,price:r.price??null});
   rows.push({code:r.code,codeText:show(r.code),qtyText:show(qty),priceText:valued?show(r.price):'—',profitText:valued?showNum(r.profit,-1e12,1e12):'—'});}
  const invalid=[];
  for(const[k,v,lo,hi]of[['capital',s.capital,0,1e15],['positionPct',s.positionPct,0,100],['market',s.market,0,1e15],
    ['maxPosPct',cfg.maxPosPct,0,100],['stopPct',cfg.stopPct,0,100],['reducePct',cfg.reducePct,0,100],['takePct',cfg.takePct,0,1000]])
   if(!missing(v)&&!numOk(v,lo,hi))invalid.push(k);
  const state=mismatch?'identity_mismatch':!Array.isArray(p.items)?'missing':rejected&&!rows.length?'error':'ready';
- return{state,mismatch:!!mismatch,rows,count:mismatch?0:rows.length,rejected,invalid,valuationStatus:show(p.valuationStatus),
+ return{state,mismatch:!!mismatch,rows,count:mismatch?0:rows.length,rejected,conflictCodes,invalid,valuationStatus:show(p.valuationStatus),
   capital:showNum(s.capital,0,1e15),positionPct:showNum(s.positionPct,0,100),market:valued?showNum(s.market,0,1e15):'—',profit:valued?showNum(s.profit,-1e12,1e12):'—',
   maxPosPct:showNum(cfg.maxPosPct,0,100),stopPct:showNum(cfg.stopPct,0,100),reducePct:showNum(cfg.reducePct,0,100),takePct:showNum(cfg.takePct,0,1000),
   brokerVerified:show(p.brokerVerified),canTrade:p.brokerVerified===true?show(p.canTrade):'否（未核验）'};}

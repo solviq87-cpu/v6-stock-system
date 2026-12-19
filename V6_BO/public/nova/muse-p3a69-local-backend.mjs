@@ -17,6 +17,12 @@
 // proof:'isolated'、countsAsReal:false、realPost:false、
 // acceptance:'not-formally-accepted'、signoffDelta:0。本地闭环
 // 可转完整仅指隔离层执行完整，真实后端契约/正式签收仍待主工程。
+// wave07 B5 19 逐条复核补：query15 正文必填/类型严格校验
+// （此前 FN093 factorIds 非数组抛 TypeError、缺 code/modelId
+// 仍 ok 造值）、隔离种子未知代码/模型 not-found、pending 空
+// 时行字段 missing，均零落库可同键重试；FD064/065 allow:false
+// 不再 approved:true，已处理反结论 conflict；pending-list
+// 独立回读现取当前状态而非执行时快照冒充现值。
 import { P3A77_GROUPS, QUERY_CASES, POOL_CASES, SENSITIVE_ROUTES,
   extractPath } from './muse-p3a-write-closeout.mjs';
 import { verifyLockReadback, payloadFingerprint }
@@ -208,10 +214,13 @@ export function createP3a69LocalBackend(opts = {}) {
           || Object.keys(body).some((k) => !['req', 'allow'].includes(k)))
         return fail(id, 'invalid', '正文须 {req,allow}，未知字段拒绝');
       const prior = st.approved.get(body.req);
-      if (prior && prior.allow === body.allow)
+      if (prior && prior.allow !== body.allow)
+        return fail(id, 'conflict',
+          '该 req 本账号已处理且结论不同，拒绝改判零落库');
+      if (prior)
         return { ack: { ok: true, caseId: id, req: body.req,
-          allow: body.allow, approved: true, name: prior.name },
-          applied: false };
+          allow: body.allow, approved: body.allow,
+          name: prior.name }, applied: false };
       const idx = st.pending.findIndex((x) => x.req === body.req);
       if (idx < 0) return fail(id, 'not-found',
         '待审批 req 不存在于本账号，零落库');
@@ -219,7 +228,7 @@ export function createP3a69LocalBackend(opts = {}) {
       st.approved.set(body.req, { allow: body.allow, name: item.name });
       st.recent.unshift({ req: body.req });
       return { ack: { ok: true, caseId: id, req: body.req,
-        allow: body.allow, approved: true, name: item.name },
+        allow: body.allow, approved: body.allow, name: item.name },
         applied: true };
     }
     if (id === 'FD085') {
@@ -250,35 +259,64 @@ export function createP3a69LocalBackend(opts = {}) {
     ? { ok: true, list: copy(st.pending), recent: copy(st.recent) }
     : { ok: true, items: copy(st.devices) };
   // ---- query15：对本地状态执行查询/计算并登记执行记录 ----
+  // 正文必填/类型严格校验（wave07）：缺字段/错类型/未知种子
+  // 一律 fail-closed 零登记，不抛错、不造值冒充 ok。
+  const pendingResp = (st) => ({ ok: true, list: copy(st.pending),
+    stats: { pending: st.pending.length },
+    recent: copy(st.recent) });
   function execQuery(id, body, st) {
     const c = QUERY_CASES[id];
     const allowed = Object.keys(c.body);
-    if (Object.keys(body).some((k) => !allowed.includes(k)))
-      return fail(id, 'invalid', '查询正文未知字段拒绝');
+    if (Object.keys(body).some((k) => !allowed.includes(k))
+        || allowed.some((k) => !(k in body)))
+      return fail(id, 'invalid', '查询正文须与契约字段全等，缺失/未知拒绝');
     let resp;
-    if (c.route === '/api/lock/pending-list')
-      resp = { ok: true, list: copy(st.pending),
-        stats: { pending: st.pending.length },
-        recent: copy(st.recent) };
-    else if (id === 'FN086')
-      resp = { ok: true, code: body.code,
-        publicContext: { sector: body.code === '600000'
-          ? '银行' : '未知板块' } };
-    else if (id === 'FN087')
-      resp = { ok: true, code: body.code,
-        linkedIntelligence: body.code === '600000'
-          ? [{ code: '601398' }] : [] };
-    else if (['FD093', 'FD094', 'FD095'].includes(id))
+    if (c.route === '/api/lock/pending-list') {
+      if (['FD059', 'FD060', 'FD061'].includes(id)
+          && !st.pending.length)
+        return fail(id, 'missing',
+          '本账号待审批为空，行字段缺失如实报，不填假行');
+      resp = pendingResp(st);
+    } else if (id === 'FN086' || id === 'FN087') {
+      if (typeof body.code !== 'string'
+          || !/^\d{6}$/.test(body.code))
+        return fail(id, 'invalid', 'code 须为 6 位数字字符串');
+      if (body.code !== '600000')
+        return fail(id, 'not-found',
+          '隔离种子无此代码上下文，缺失如实报不造板块/联动');
+      resp = id === 'FN086'
+        ? { ok: true, code: body.code,
+            publicContext: { sector: '银行' } }
+        : { ok: true, code: body.code,
+            linkedIntelligence: [{ code: '601398' }] };
+    } else if (['FD093', 'FD094', 'FD095'].includes(id))
       resp = { ok: true, result: { templates: [{ id: 't1' }] } };
-    else if (id === 'FN093')
+    else if (id === 'FN093') {
+      const dayOk = typeof body.day === 'string'
+        && /^\d{4}-\d{2}-\d{2}$/.test(body.day)
+        && !Number.isNaN(Date.parse(`${body.day}T00:00:00Z`))
+        && new Date(`${body.day}T00:00:00Z`).toISOString()
+          .slice(0, 10) === body.day;
+      if (!Array.isArray(body.factorIds) || !body.factorIds.length
+          || body.factorIds.length > 64
+          || body.factorIds.some((f) => typeof f !== 'string'
+            || !f.trim())
+          || new Set(body.factorIds).size !== body.factorIds.length
+          || !dayOk)
+        return fail(id, 'invalid',
+          'factorIds 须非空唯一字符串数组、day 须真实日期');
       resp = { ok: true, day: body.day,
-        factors: (body.factorIds ?? []).map((f) => ({ id: f,
-          value: 0.5 })) };
-    else if (id === 'FN108')
+        factors: body.factorIds.map((f) => ({ id: f, value: 0.5 })) };
+    } else if (id === 'FN108')
       resp = { ok: true, scannedFiles: 8, totalFiles: 10 };
-    else if (id === 'FN101')
+    else if (id === 'FN101') {
+      if (typeof body.modelId !== 'string' || !body.modelId.trim())
+        return fail(id, 'invalid', 'modelId 须为非空字符串');
+      if (body.modelId !== 'm1')
+        return fail(id, 'not-found',
+          '隔离种子无此模型，probe 结果缺失如实报不造 probeOk');
       resp = { ok: true, modelId: body.modelId, probeOk: true };
-    else resp = { ok: true, scannedEntries: 3, totalEntries: 5 };
+    } else resp = { ok: true, scannedEntries: 3, totalEntries: 5 };
     st.queryLog.set(id, { body: copy(body), resp: copy(resp),
       execSeq: ++st.execSeq });
     return { ack: resp, applied: true };
@@ -465,6 +503,9 @@ export function createP3a69LocalBackend(opts = {}) {
     // 回读现取本地状态再核，不只回放执行时快照。
     let back = last.readback;
     if (LOCK_IDS.includes(u)) back = lockReadback(u, st);
+    else if (QUERY_IDS.includes(u)
+        && QUERY_CASES[u].route === '/api/lock/pending-list')
+      back = pendingResp(st); // 现取当前待审批，不回放旧快照冒充现值
     else if (QUERY_IDS.includes(u))
       back = copy(st.queryLog.get(u)?.resp ?? null);
     else if (POOL_IDS.includes(u))

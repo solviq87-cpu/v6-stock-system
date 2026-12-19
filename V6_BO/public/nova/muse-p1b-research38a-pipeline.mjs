@@ -787,3 +787,138 @@ export function runResearch38a(id, payload = {}, trusted = {}) {
   if (r.errors.length && r.state === 'computed') r.state = 'rejected';
   return r;
 }
+
+// ---- 样本全集 ingest + 复算执行回读（wave09，2026-12-19）----
+// 单条 runResearch38a 只验一条；本层验「前半 19 条样本全集」：
+//  1) 齐全性：19 条逐编号登记，缺条目判 missing-sample-source
+//     （分母/比率停显，不拿其余条目凑全集），后半/外部编号进
+//     extraIds 不执行不冒充覆盖；数组形态重复条目同载荷去重
+//     计数、异载荷整集拒绝（同编号两份样本不知哪份是真）。
+//  2) 样本真源钉住：载荷自报 datasetId/source 不算真源；须可信
+//     注入 expectedDatasetId+expectedSource（common 或 perId）
+//     且与载荷一致才算 sourcePinned。未钉住照常复算供候选
+//     核对，但全集判 incomplete-full-set 并逐条标
+//     sample-truth-source-not-pinned——缺真源如实，不冒充已
+//     接真实样本导出。钉住但不一致由单条层整批拒绝。
+//  3) 执行回读：每条在同一输入上执行两次，结果指纹（状态/
+//     分母/分子/比率/指标/错误/不完整）与输入指纹绑定成
+//     receipt；两次不一致或执行改动输入即 readback 不匹配。
+//     verifyResearch38aReadback 供落盘回执事后复跑比对，篡改
+//     分子/比率/指纹必 mismatch。回读只证确定性与未篡改，
+//     不证样本为真、不计真实、不签收。
+const receiptOf = (id, inputFp, r) => fpOf({ id, inputFp,
+  state: r.state, denominator: r.denominator,
+  numerator: r.numerator, ratePct: r.ratePct, metrics: r.metrics,
+  errors: r.errors, incomplete: r.incomplete });
+const rowCountOf = p => Array.isArray(p?.decisions)
+  ? p.decisions.length
+  : Array.isArray(p?.rows) ? p.rows.length
+  : Array.isArray(p?.strategies) ? p.strategies.length : null;
+
+export function verifyResearch38aReadback(id, payload, trusted,
+  receipt) {
+  const base = { id: id ?? null, ...BASE, matched: false,
+    state: 'mismatch', mismatches: [] };
+  if (!P1B_RESEARCH38A_IDS.includes(id)) {
+    base.state = 'out-of-scope';
+    base.mismatches.push('not-in-p1b-research38a-front19');
+    return base;
+  }
+  if (!isObj(receipt)) { base.mismatches.push('receipt-missing');
+    return base; }
+  const inputFp = fpOf(payload ?? null);
+  const r = runResearch38a(id, payload, trusted);
+  const expect = { id, state: r.state, denominator: r.denominator,
+    numerator: r.numerator, ratePct: r.ratePct,
+    receiptFingerprint: receiptOf(id, inputFp, r) };
+  for (const k of Object.keys(expect))
+    if (receipt[k] !== expect[k]) base.mismatches.push(k);
+  base.matched = base.mismatches.length === 0;
+  base.state = base.matched ? 'readback-matched' : 'mismatch';
+  base.recomputedState = r.state;
+  return base;
+}
+
+// bundle={entries:{id:payload}|[{id,payload}]}
+// trusted={common:{...},perId:{id:{...}}}（perId 覆盖 common）
+export function ingestResearch38aFullSet(bundle = {}, trusted = {}) {
+  const out = { ...BASE, state: 'incomplete-full-set',
+    expectedCount: P1B_RESEARCH38A_IDS.length, presentCount: 0,
+    computedCount: 0, sourcePinnedCount: 0, readbackMatchedCount: 0,
+    duplicateEntries: 0, missingIds: [], extraIds: [],
+    ingestedRows: 0, results: [], errors: [] };
+  const common = isObj(trusted?.common) ? trusted.common : {};
+  const perId = isObj(trusted?.perId) ? trusted.perId : {};
+  const entries = new Map();
+  const raw = bundle?.entries;
+  const pairs = Array.isArray(raw)
+    ? raw.map(e => [e?.id, e?.payload])
+    : isObj(raw) ? Object.entries(raw) : null;
+  if (!pairs) { out.errors.push('entries-missing-or-invalid');
+    out.missingIds = [...P1B_RESEARCH38A_IDS];
+    out.results = P1B_RESEARCH38A_IDS.map(id => ({ id,
+      present: false, state: 'missing-sample-source',
+      denominator: null, numerator: null, ratePct: null,
+      sourcePinned: false, readbackMatched: false,
+      errors: ['sample-entry-missing'] }));
+    return out; }
+  for (const [id, payload] of pairs) {
+    if (!P1B_RESEARCH38A_IDS.includes(id)) {
+      if (!out.extraIds.includes(id ?? null))
+        out.extraIds.push(id ?? null);
+      continue; }
+    if (entries.has(id)) {
+      if (fpOf(entries.get(id)) !== fpOf(payload))
+        out.errors.push(`duplicate-entry-conflict:${id}`);
+      else out.duplicateEntries++;
+      continue; }
+    entries.set(id, payload);
+  }
+  for (const id of P1B_RESEARCH38A_IDS) {
+    if (!entries.has(id)) {
+      out.missingIds.push(id);
+      out.results.push({ id, present: false,
+        state: 'missing-sample-source', denominator: null,
+        numerator: null, ratePct: null, sourcePinned: false,
+        readbackMatched: false, errors: ['sample-entry-missing'] });
+      continue; }
+    const payload = entries.get(id);
+    const t = { ...common, ...(isObj(perId[id]) ? perId[id] : {}) };
+    const pinned = str(t.expectedDatasetId) !== null
+      && str(t.expectedSource) !== null
+      && payload?.datasetId === t.expectedDatasetId
+      && payload?.source === t.expectedSource;
+    const inputFpBefore = fpOf(payload ?? null);
+    const r1 = runResearch38a(id, payload, t);
+    const inputFpAfter = fpOf(payload ?? null);
+    const r2 = runResearch38a(id, payload, t);
+    const receiptFingerprint = receiptOf(id, inputFpBefore, r1);
+    const readbackMatched = inputFpBefore === inputFpAfter
+      && receiptFingerprint === receiptOf(id, inputFpAfter, r2);
+    const rows = rowCountOf(payload);
+    out.presentCount++;
+    if (rows !== null) out.ingestedRows += rows;
+    if (r1.state === 'computed'
+      || r1.state === 'computed-claimed-verified')
+      out.computedCount++;
+    if (pinned) out.sourcePinnedCount++;
+    if (readbackMatched) out.readbackMatchedCount++;
+    out.results.push({ id, present: true, state: r1.state,
+      denominator: r1.denominator, numerator: r1.numerator,
+      ratePct: r1.ratePct, metrics: r1.metrics,
+      conclusionScope: r1.conclusionScope,
+      ingestedRows: rows, sourcePinned: pinned,
+      readbackMatched, receiptFingerprint,
+      errors: [...r1.errors,
+        ...(pinned ? [] : ['sample-truth-source-not-pinned']),
+        ...(readbackMatched ? [] : ['readback-mismatch'])],
+      incomplete: r1.incomplete });
+  }
+  if (out.errors.length) out.state = 'rejected';
+  else if (!out.missingIds.length && !out.extraIds.length
+    && out.computedCount === out.expectedCount
+    && out.sourcePinnedCount === out.expectedCount
+    && out.readbackMatchedCount === out.expectedCount)
+    out.state = 'full-set-computed';
+  return out;
+}

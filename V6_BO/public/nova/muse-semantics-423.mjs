@@ -3614,11 +3614,12 @@ const CHECKS={
     return r.every(x=>!isObj(x)||x.day===undefined||x.day===p.day)?null:'行日期与所选交易日不一致：串日';},
   rowsCode:(s,p)=>{const r=rowsOf(p)||[];
     return r.every(x=>!isObj(x)||x.code===undefined||x.code===p.code)?null:'行代码与所选股票不一致：串股';},
-  denom:(s,p)=>{const d=p.denominator??p.sampleSize;
+  // R18 分母即 signalCount 全集（提取器同口径），非 denominator 字段
+  denom:(s,p)=>{const d=p.denominator??p.sampleSize??p.signalCount;
     if(!Number.isSafeInteger(d)||d<=0)return '分母/样本量须为正整数';
     const n=p.numerator??p.winCount??p.hitCount;
     return Number.isSafeInteger(n)&&n>=0&&n<=d?null:'分子须在 0–分母之间';},
-  rateRecalc:(s,p)=>{const d=p.denominator??p.sampleSize,n=p.winCount??p.hitCount??p.numerator;
+  rateRecalc:(s,p)=>{const d=p.denominator??p.sampleSize??p.signalCount,n=p.winCount??p.hitCount??p.numerator;
     const claimed=p.claimedWinRate??p.claimedHitRate;
     if(!fin(claimed))return '声称率值须为数值';
     return Math.abs(claimed-n/d*100)<=0.11?null:`声称率 ${claimed} 与复算 ${n}/${d} 不符`;},

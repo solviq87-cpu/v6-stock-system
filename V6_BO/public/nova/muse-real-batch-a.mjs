@@ -7,7 +7,6 @@
 // 标注 adapter-mapped，不冒充后端回包；缺失不填零（K线成交额
 // 仅末行真实 reported，其余 null 不估算）；池成员资格未经后端
 // 候选真源核验，consumed≠转完整，签收新增 0。不合并、不部署。
-import { readFileSync } from 'node:fs';
 import { createLiveEntryMount } from './muse-live-entry.mjs';
 import { payloadRejection } from './muse-wiring-state.mjs';
 
@@ -226,7 +225,7 @@ export function parseLedgerIds(md) {
   return [...new Set(ids)];
 }
 
-export async function runBatchA({ ledgerPath } = {}) {
+export async function runBatchA({ ledgerText } = {}) {
   const supply = await fetchSupply();
   const table = buildRouteTable(supply);
   const roster = {};
@@ -242,9 +241,11 @@ export async function runBatchA({ ledgerPath } = {}) {
   const injected = mount.injectRealPayloads(table, {
     source: 'sina/tencent/eastmoney-free adapter-mapped',
     tradeDay: TRADE_DAY, at: cstMs(TRADE_DAY, '16:00:00') });
-  const md = readFileSync(ledgerPath ??
-    new URL('../../../docs/validation/' +
-      'fayo-326-central-ledger-20261219.md', import.meta.url), 'utf8');
+  // 中央集成:本模块经 hub 传递依赖进浏览器,不得静态/动态引用
+  // Node 内置模块;台账文本由 Node 侧调用方读入传入,缺失如实抛错。
+  if (typeof ledgerText !== 'string' || !ledgerText)
+    throw new Error('runBatchA 须由调用方传入 ledgerText(326中央台账文本)');
+  const md = ledgerText;
   const ids = parseLedgerIds(md);
   const t0 = Date.now();
   const rows = ids.map((id) => {
@@ -274,8 +275,12 @@ export async function runBatchA({ ledgerPath } = {}) {
     okRows: rows.filter((r) => r.ok) };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const out = await runBatchA();
+if (typeof process !== 'undefined' && process.argv?.[1]
+    && import.meta.url === `file://${process.argv[1]}`) {
+  const fs = process.getBuiltinModule?.('fs');
+  const ledgerText = fs?.readFileSync(new URL('../../../docs/validation/' +
+    'fayo-326-central-ledger-20261219.md', import.meta.url), 'utf8');
+  const out = await runBatchA({ ledgerText });
   const s = out.supply;
   console.log(JSON.stringify({
     injected: out.injected,

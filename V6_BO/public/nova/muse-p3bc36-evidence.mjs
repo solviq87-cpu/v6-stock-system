@@ -85,6 +85,79 @@ export const P3BC36_REVIEW_CANDIDATE_IDS = Object.freeze(
 export const P3BC36_EXTERNAL_BLOCKED_IDS = Object.freeze(
   P3BC_REMAINING36_IDS.filter(id => P3BC36_EVIDENCE_SPEC[id].externalBlocker));
 
+// ---- 326 波01（A18+B3=21）逐编号判定 ----
+// A18=提请中央复核候选组、B3=权威输入余3（REPORT04/11 权威分母、
+// SITE05 隔离入口注册表），与中央台账分组一致。判定口径：
+//   缺证据项/缺 payload/缺证据原件校验/缺权威分母或注册表 → missing
+//   （如实缺失，不填零、不借自报分母）；结构矛盾 → rejected；
+//   证据原件+overlay 全过 → candidate（只到候选，complete 恒
+//   false、countsAsReal 恒 false，合成/归档齐备也不自报转完整，
+//   转完整须中央/主工程裁决）；其余未达标 → unmet。
+export const P3BC21_A18_IDS = Object.freeze([
+  'ACT01', 'ACT02', 'ACT03', 'ACT06', 'ACT07', 'ACT08', 'ACT09',
+  'ACT10', 'ACT12', 'ACT13', 'UI07', 'REPORT01', 'REPORT02',
+  'REPORT03', 'REPORT07', 'REPORT12', '80.i', 'OUT01',
+]);
+export const P3BC21_B3_IDS = Object.freeze(
+  ['REPORT04', 'REPORT11', 'SITE05']);
+const AUTHORITY_MISSING_RE =
+  /artifactResolver|证据原件缺失|缺 evidenceRef|缺 payload/;
+function authorityInputMissing(id, options) {
+  if (id === 'REPORT04')
+    return !(options?.denominators?.indicators ?? options?.indicatorRoster);
+  if (id === 'REPORT11')
+    return !(options?.denominators?.features ?? options?.featureRoster);
+  if (id === 'SITE05') return !options?.isolatedEntries;
+  return false;
+}
+function buildP3bc21Verdicts({ checks = [], duplicates = [],
+  hashReuse = [], refReuse = [], options = {}, failReason = null } = {}) {
+  const byId = new Map(checks.map(c => [c.id, c]));
+  const poisoned = new Set([...duplicates, ...hashReuse, ...refReuse]);
+  const rows = [...P3BC21_A18_IDS, ...P3BC21_B3_IDS].map(id => {
+    const group = P3BC21_B3_IDS.includes(id) ? 'B3' : 'A18';
+    const c = byId.get(id);
+    const base = { id, group, complete: false, countsAsReal: false,
+      candidate: false, authorityMissing: authorityInputMissing(id, options) };
+    if (!c) return { ...base, state: 'missing', verdict: 'missing',
+      reason: failReason || '缺证据原件（未逐编号产出），如实 missing' };
+    if (c.state === 'rejected') return { ...base, state: 'rejected',
+      verdict: 'rejected', reason: c.reason,
+      evidenceIssues: c.evidenceIssues };
+    const missingEvidence = c.evidenceIssues?.some(x =>
+      AUTHORITY_MISSING_RE.test(x));
+    if (base.authorityMissing || missingEvidence)
+      return { ...base, state: 'missing', verdict: 'missing',
+        reason: c.reason, evidenceIssues: c.evidenceIssues };
+    if (c.ready && !poisoned.has(id))
+      return { ...base, state: 'partial', verdict: 'candidate',
+        candidate: true,
+        reason: '证据原件+overlay 判定齐备，只到可交中央复核候选，'
+          + '不自报转完整', evidenceIssues: [] };
+    return { ...base, state: 'partial', verdict: 'unmet',
+      reason: poisoned.has(id)
+        ? `重复/串证污染本条，不计候选：${c.reason}` : c.reason,
+      evidenceIssues: c.evidenceIssues };
+  });
+  const count = v => rows.filter(r => r.verdict === v).length;
+  const groupCount = (g, v) => rows.filter(r =>
+    r.group === g && r.verdict === v).length;
+  return {
+    rows,
+    counts: { total21: 21, a18: 18, b3: 3,
+      candidate: count('candidate'), missing: count('missing'),
+      rejected: count('rejected'), unmet: count('unmet'),
+      a18Candidate: groupCount('A18', 'candidate'),
+      b3Candidate: groupCount('B3', 'candidate'),
+      b3Missing: groupCount('B3', 'missing'),
+      // 候选≠转完整：21 条在 326 台账仍全部剩余，待中央裁决。
+      complete: 0, remaining21: 21 },
+    candidateOnly: true, countsAsReal: false,
+    signoffAllowed: false, formalSignoffDelta: 0,
+    acceptance: 'not-formally-accepted',
+  };
+}
+
 // 原反例登记（源自 p3bc-remaining36 核查记录）：复跑须逐条覆盖、同 revision。
 export const P3BC36_COUNTEREXAMPLES = Object.freeze({
   ACT01: '空查询/重复行自报搜索可用',
@@ -197,9 +270,12 @@ export function validateP3bc36Evidence(item,
  */
 export function assembleP3bc36Evidence({ items, revision, options = {} } = {}) {
   const gate = { signoffAllowed: false, formalSignoffDelta: 0,
+    candidateOnly: true, completeCount: 0, countsAsReal: false,
     acceptance: 'not-formally-accepted' };
   const fail = (reason, extra = {}) => ({ ok: false, readyForMainReview: false,
-    mediumSubsetReady: false, ...gate, reason, ...extra });
+    mediumSubsetReady: false, ...gate, reason,
+    p3bc21: buildP3bc21Verdicts({ options, failReason: reason }),
+    ...extra });
   if (typeof revision !== 'string' || !revision.trim())
     return fail('revision 必填（证据包须绑定受测版本，fail-closed）');
   if (!Array.isArray(items)) return fail('items 须为数组');
@@ -235,6 +311,12 @@ export function assembleP3bc36Evidence({ items, revision, options = {} } = {}) {
       const ready = evidenceIssues.length === 0 && r.closeoutReady === true;
       return { id: x.id, tier: spec.tier, externalBlocker: spec.externalBlocker,
         state: r.state, closeoutReady: r.closeoutReady === true,
+        authorityMissing: r.computed?.authorityMissing === true,
+        // ready 只到候选：逐项 complete/countsAsReal 恒 false，
+        // 防消费者把 closeoutReady/ready 读成转完整。
+        candidateReady: ready && !duplicates.includes(x.id) &&
+          !hashReuse.includes(x.id) && !refReuse.includes(x.id),
+        complete: false, countsAsReal: false,
         provenance: x.provenance ?? null, evidenceIssues, ready,
         reason: evidenceIssues.length ? evidenceIssues.join('；') : r.reason };
     });
@@ -263,6 +345,10 @@ export function assembleP3bc36Evidence({ items, revision, options = {} } = {}) {
     mediumSubsetReady, ...gate, revision, counts,
     readyIds, notReady, missing, duplicates, unknown, hashReuse, refReuse,
     blockedExternal, checks,
+    // 326 波01：A18+B3 逐编号判定随组装包带出（hub/producer
+    // 现有 bundle 通道自动携带，中央无需改中央文件即可读）。
+    p3bc21: buildP3bc21Verdicts(
+      { checks, duplicates, hashReuse, refReuse, options }),
     bundleFingerprint: fingerprint(stable({ revision,
       items: items.map(x => ({ id: x?.id, revision: x?.revision,
         provenance: x?.provenance, capturedAt: x?.capturedAt,
@@ -305,6 +391,21 @@ export function verifyP3bc36CounterexampleReplay({ results, revision } = {}) {
       : `原反例复跑未齐：缺 ${missing.length}、未过/串版 ${failed.length}、未知 ${unknown.length}、重复 ${duplicates.length}` };
 }
 
+/**
+ * 326 波01 专用入口：证据原件逐编号（A18+B3=21）→ overlay 判定。
+ * 复用 assembleP3bc36Evidence 单真源（来源/原件哈希/串证/逐项
+ * p3bcCheck 不放松），只回 21 逐编号判定+计数；齐备只到候选。
+ */
+export function evaluateP3bc21Evidence({ items, revision, options = {} } = {}) {
+  const bundle = assembleP3bc36Evidence({ items, revision, options });
+  return { ...bundle.p3bc21, revision: revision ?? null,
+    mediumSubsetReady: bundle.mediumSubsetReady === true,
+    duplicates: bundle.duplicates ?? [], unknown: bundle.unknown ?? [],
+    hashReuse: bundle.hashReuse ?? [], refReuse: bundle.refReuse ?? [],
+    bundleFingerprint: bundle.bundleFingerprint ?? null,
+    reason: bundle.reason };
+}
+
 /** 36 条剩余口径汇总（供中央 390 台账引用，分开统计不混签收）。 */
 export function p3bc36Summary(bundle) {
   return {
@@ -314,6 +415,9 @@ export function p3bc36Summary(bundle) {
     counterexamplesRegistered: Object.keys(P3BC36_COUNTEREXAMPLES).length,
     mediumSubsetReady: bundle?.mediumSubsetReady === true,
     readyForReview: bundle?.counts?.readyForReview ?? 0,
+    p3bc21Candidate: bundle?.p3bc21?.counts?.candidate ?? 0,
+    p3bc21Missing: bundle?.p3bc21?.counts?.missing ?? 21,
+    candidateOnly: true, completeCount: 0, countsAsReal: false,
     signoffAllowed: false, formalSignoffDelta: 0,
     acceptance: 'not-formally-accepted',
   };

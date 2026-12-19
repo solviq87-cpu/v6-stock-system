@@ -20,7 +20,8 @@
 // 19/69，50 条待中央改共享 candidate 接入本适配后才算入口覆盖。
 import { P3A19_LOCK_IDS, P3A19_QUERY_IDS }
   from './muse-p3a19-write-contract.mjs';
-import { P3A50_POOL35_IDS, P3A50_INTERNAL50_IDS }
+import { P3A50_POOL35_IDS, P3A50_INTERNAL50_IDS,
+  P3A50_POOL35_CASES }
   from './muse-p3a50-task11-pool35.mjs';
 import { P3A58_SENSITIVE15_IDS }
   from './muse-p3a58-sensitive-isolated.mjs';
@@ -200,9 +201,29 @@ export function p3a69DisplayModel(id, result) {
     if (callCount === null) return undecided(meta.id, meta.group,
       meta.tier, 'count-invalid');
   }
-  const field = (typeof r.field === 'string'
-    && /^[A-Za-z][\w.]{0,40}$/.test(r.field)
-    && !SENSITIVE_FIELD.test(r.field)) ? r.field : null;
+  // pool 面绑定（波16）：pool35 的 ok 只认 response-ok 终态、
+  // 名册 field 逐编号一致、applyCount>=1（真跑过本地守卫仓）；
+  // 串档状态/串字段/零 apply 的自称 ok 一律未判定。名册 field
+  // 含 items[].currentCardObservation.quote，白名单精确匹配
+  // 优先于通用正则（此前 3 条 quote 字段被误杀为 null）。
+  const poolCase = meta.tier === 'poolResponse'
+    ? P3A50_POOL35_CASES[meta.id] : null;
+  if (poolCase && r.ok) {
+    if (r.state !== 'response-ok')
+      return undecided(meta.id, meta.group, meta.tier,
+        'pool-state-mismatch');
+    if (r.field !== poolCase.field)
+      return undecided(meta.id, meta.group, meta.tier,
+        'pool-field-mismatch');
+    if (applyCount === null || applyCount < 1)
+      return undecided(meta.id, meta.group, meta.tier,
+        'pool-apply-missing');
+  }
+  const field = (poolCase && r.field === poolCase.field)
+    ? r.field
+    : (typeof r.field === 'string'
+      && /^[A-Za-z][\w.]{0,40}$/.test(r.field)
+      && !SENSITIVE_FIELD.test(r.field)) ? r.field : null;
   const writeState = meta.group === 'internal50'
     ? 'pending-backend-contract' : 'isolated-only';
   const label = meta.group === 'internal50' ? 'P3-A内部50' : 'P3-A19';

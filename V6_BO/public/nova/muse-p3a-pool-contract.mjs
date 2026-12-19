@@ -74,8 +74,14 @@ export function makePoolSnapshot(route, tradeDay, overrides = {}) {
 }
 
 // 路由感知校验：wash 缺 quote 豁免（G6 不对称登记），其余同既有校验。
+// 模块16补盲区：非空 items 但 ran/judged 非 true（未跑/未判定却带
+// 旧行）此前仍 response-ok，属假成功；一律 invalid 不落仓。
 export function validatePoolForRoute(route, payload, tradeDay) {
   const v = validatePoolPayload(payload, tradeDay);
+  if (Array.isArray(payload?.items) && payload.items.length
+      && (payload.ran !== true || payload.judged !== true))
+    return { state: 'invalid',
+      issues: [...v.issues, 'ran-judged:not-both-true-with-items'] };
   if (route !== '/api/wash-trend') return v;
   const issues = v.issues.filter((i) => !/\.quote:missing$/.test(i));
   if (v.state !== 'invalid' || issues.length === v.issues.length)
@@ -93,7 +99,8 @@ export function validatePoolForRoute(route, payload, tradeDay) {
 }
 
 const BIND_FIELDS = ['snapshotDay', 'count', 'boardFallback', 'note',
-  'marketFrozen', 'freezeUnavailable', 'snapshotRetained'];
+  'marketFrozen', 'freezeUnavailable', 'snapshotRetained',
+  'ran', 'judged'];
 /**
  * ack↔回读绑定独立复核：不只信 ack 自报。back 为 null 判
  * readback-missing（不冒充空池/零命中）；绑定不一致逐项列 mismatches。

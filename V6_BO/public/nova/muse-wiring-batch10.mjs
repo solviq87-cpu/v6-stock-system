@@ -240,7 +240,8 @@ export function strategy36View(p, expect = {}) {
     checks: Array.isArray(e?.checks) ? e.checks.map(c => ({
       field: c?.field ?? null, op: c?.op ?? null, threshold: c?.threshold ?? null,
       unit: c?.unit ?? null, value: c?.value ?? null,
-      pass: (()=>{const OPS={'>=':(a,b)=>a>=b,'>':(a,b)=>a>b,'<=':(a,b)=>a<=b,'<':(a,b)=>a<b,'==':(a,b)=>a===b};return (Number.isFinite(c?.value)&&Number.isFinite(c?.threshold)&&OPS[c?.op])?OPS[c.op](c.value,c.threshold):null;})(),
+      // 05路:op='constructor'取继承函数假过,只认自有op
+      pass: (()=>{const OPS={'>=':(a,b)=>a>=b,'>':(a,b)=>a>b,'<=':(a,b)=>a<=b,'<':(a,b)=>a<b,'==':(a,b)=>a===b};return (Number.isFinite(c?.value)&&Number.isFinite(c?.threshold)&&Object.hasOwn(OPS,c?.op))?OPS[c.op](c.value,c.threshold):null;})(),
       evidence: c?.evidence ?? null, missing: c?.missing ?? null,
       reason: typeof c?.reason === 'string' ? c.reason
         : typeof c?.missing === 'string' ? c.missing
@@ -257,16 +258,33 @@ export function strategy36View(p, expect = {}) {
     notMatched: evaluations.filter(e => e.status === 'not_matched').length,
     insufficient: evaluations.filter(e => e.status === 'insufficient_data').length,
     disabled: evaluations.filter(e => e.status === 'disabled').length,
+    matched: evaluations.filter(e => e.status === 'matched').length,
     total: evaluations.length,
   };
+  // 05路:缺code/非法日历日不得ready;期望身份时缺失即不匹配
+  const dateOk36 = s => { const d = String(s ?? '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+    const t = new Date(d + 'T00:00:00Z');
+    return Number.isFinite(t.getTime()) && t.toISOString().slice(0, 10) === d; };
   const identityBad =
-    (expect.code && r?.code != null && String(r.code) !== String(expect.code)) ||
-    (expect.date && r?.tradeDate != null && String(r.tradeDate).slice(0, 10) !== String(expect.date).slice(0, 10));
+    (expect.code && String(r?.code ?? '') !== String(expect.code)) ||
+    (expect.date && (!dateOk36(expect.date) ||
+      String(r?.tradeDate ?? '').slice(0, 10) !== String(expect.date).slice(0, 10)));
+  const identityIncomplete = !/^\d{6}$/.test(String(r?.code ?? '')) || !dateOk36(r?.tradeDate);
+  // 状态与checks复算冲突:候选/命中却有未过项,或未命中却全过
+  for (const e of evaluations) {
+    const ps = e.checks.map(c => c.pass);
+    e.conflict = ps.length > 0 && ps.every(x => x === true || x === false) &&
+      ((['research_candidate', 'matched'].includes(e.status) && ps.some(x => x === false)) ||
+       (e.status === 'not_matched' && ps.every(x => x === true)));
+    if (e.conflict) e.label = '未判定（状态与证据冲突）';
+  }
+  const anyConflict = evaluations.some(e => e.conflict);
   const unknownStatus = evaluations.some(e =>
     !['research_candidate', 'not_matched', 'insufficient_data', 'disabled', 'matched'].includes(e.status));
   return {
     state: identityBad ? 'identity_mismatch'
-      : evaluations.length ? (unknownStatus || !r?.tradeDate ? 'partial' : 'ready')
+      : evaluations.length ? (unknownStatus || identityIncomplete || anyConflict ? 'partial' : 'ready')
       : catalog.length ? 'not_run' : 'missing',
     catalogCount: catalog.length,
     catalog: catalog.map(s => ({ id: s?.id ?? null, name: s?.name ?? null })),

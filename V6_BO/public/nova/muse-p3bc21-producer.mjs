@@ -30,6 +30,11 @@ import {
   P3BC36_EVIDENCE_SPEC, assembleP3bc36Evidence,
 } from './muse-p3bc36-evidence.mjs';
 import { P3BC21_IDS, sha256Hex } from './muse-p3bc21-authority.mjs';
+import {
+  P3BC15_STATE_IDS, P3BC15_INTERNAL_IDS, STATE_STAGES,
+  runStateInjection, verifyStatePayload,
+  createUi05Session, runUi05Isolated,
+} from './muse-p3bc15-isolated.mjs';
 
 export const P3BC21_PRODUCER_IDS = P3BC21_IDS;
 export const P3BC21_LOCAL_COMPUTED_IDS = Object.freeze(['REPORT01', 'REPORT03']);
@@ -428,6 +433,271 @@ export function p3bc21ProducerStatus(result) {
     archiveRequiredIds: [...P3BC21_ARCHIVE_REQUIRED_IDS],
     counts: r.counts, readyIds: r.readyIds, missingIds: r.missingIds,
     mediumSubsetReady: r.mediumSubsetReady === true,
+    signoffAllowed: false, formalSignoffDelta: 0,
+    acceptance: 'not-formally-accepted' };
+}
+
+// ---- C6 STATE7+UI05 供数（326 第 18 路，2026-12-19）----
+// 此前生产者只覆盖 A18+B3 21 条，C6 八项只有隔离注入/会话
+// 运行（p3bc15）与证据规格（p3bc36 externalBlocker），无供数
+// 入口：生产注入记录无处注入、UI05 无全流程离线复跑登记。
+// 本段补供数层，口径不变：
+//   STATE：无生产归档时本地隔离注入复跑（trace 由运行产生、
+//     独立复核器 verifyStatePayload 复验、p3bcCheck 交叉封顶
+//     unmet），productionTruth 如实 'missing'——隔离 ok 不冒充
+//     生产注入真值；有归档时只收 provenance=fault-injection 的
+//     原始 trace，逐项复验（假零/平均冲突/冒充实时/下游自愈/
+//     恢复复发全拒），自报/fixture 永不送审。生产者不认证
+//     provenance 真伪，归档合格也只到候选，外部阻断不解除。
+//   UI05：离线复跑走入口会话 select+runFlow 全流程（市场→
+//     22池→选股→六形态/十四/36→K线依据），注入载荷缺哪步
+//     哪步 undecided 如实登记，不填假 ready；会话残留四场景
+//     （正常/改输入清旧/迟到丢弃/串日丢弃）一并复跑。正式
+//     入口真实回包/真机复跑归档（formal-entry-replay/
+//     real-device）合格只到候选，离线复跑 countsAsReal=false。
+// STATE07（权限受限）不在 C6 八项内，明确拒绝防串项。
+export const C6_STATE_UI05_IDS = P3BC15_INTERNAL_IDS;
+export const C6_STATE_IDS = P3BC15_STATE_IDS;
+const UI05_FLOW_STEPS = Object.freeze(['market', 'pools', 'select',
+  'patterns', 'fourteen', 'rules36', 'kline-basis']);
+const dayOkC6 = d => typeof d === 'string'
+  && /^\d{4}-\d{2}-\d{2}$/.test(d)
+  && new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d;
+
+function c6ArchiveGate(id, rec, { revision, now }) {
+  const issues = [];
+  if (!isObj(rec) || rec.id !== id)
+    return ['归档记录与编号不符（串项归档不采信）'];
+  if (isRejectedOk(rec)) issues.push('归档记录信封被判定真源拒绝');
+  const spec = P3BC36_EVIDENCE_SPEC[id];
+  if (rec.provenance === 'self-reported' || rec.provenance === 'fixture')
+    issues.push(`归档 provenance=${rec.provenance} 为自报/fixture，永不送审`);
+  else if (!spec.provenance.includes(rec.provenance))
+    issues.push(`归档 provenance=${rec.provenance} 不满足规格（须 ${spec.provenance.join('/')}）`);
+  if (!fin(rec.capturedAt) || rec.capturedAt <= 0)
+    issues.push('归档 capturedAt 缺失，证据时点未证明');
+  else if (rec.capturedAt > now + 300000)
+    issues.push('归档 capturedAt 在未来');
+  if (rec.revision != null && revision != null
+      && rec.revision !== revision)
+    issues.push(`归档 revision=${rec.revision} 与受测版本 ${revision} 串版`);
+  if (!isObj(rec.data) && !isObj(rec.payload))
+    issues.push('归档记录缺 data 原始记录（只有结论/status 不构成供数）');
+  return issues;
+}
+function c6Candidate(id, rec, payload, { revision }) {
+  const raw = isObj(rec.data) ? rec.data : rec.payload;
+  const evidenceRef = `c6-archive:${revision ?? 'unversioned'}:${id}`;
+  const content = stable({ id, revision: revision ?? null,
+    provenance: rec.provenance, capturedAt: rec.capturedAt,
+    source: 'archive-claimed', raw, payload });
+  return { id, state: 'archive-candidate', source: 'archive-claimed',
+    productionTruth: 'archive-claimed-unverified',
+    provenanceClaimed: rec.provenance, provenanceAuthenticated: false,
+    readyForReview: true, externalBlocker:
+      P3BC36_EVIDENCE_SPEC[id].externalBlocker,
+    externalBlockerLifted: false, countsAsReal: false,
+    evidenceRef, evidenceHash: sha256Hex(content), payload,
+    artifact: { content, id, revision: revision ?? null,
+      provenance: rec.provenance, capturedAt: rec.capturedAt },
+    issues: [],
+    note: '归档原件复验合格只到候选；provenance 真伪与外部阻断'
+      + '解除由中央/主工程核验原件裁决，生产者不自签' };
+}
+const c6Invalid = (id, issues, source = 'archive-claimed') =>
+  ({ id, state: 'invalid', source, productionTruth: 'missing',
+    readyForReview: false,
+    externalBlocker: P3BC36_EVIDENCE_SPEC[id]?.externalBlocker ?? null,
+    externalBlockerLifted: false, countsAsReal: false,
+    evidenceRef: null, evidenceHash: null, payload: null,
+    artifact: null, issues });
+
+function produceStateC6(id, { archiveRecord, revision, now }) {
+  if (archiveRecord != null) {
+    const issues = c6ArchiveGate(id, archiveRecord, { revision, now });
+    if (issues.length) return c6Invalid(id, issues);
+    const data = isObj(archiveRecord.data)
+      ? archiveRecord.data : archiveRecord.payload;
+    const payload = isObj(data.payload) ? data.payload : data;
+    const verify = verifyStatePayload(id, payload);
+    if (!verify.ok) return c6Invalid(id,
+      verify.issues.map(s => `归档 trace 独立复验不过：${s}`));
+    return c6Candidate(id, archiveRecord, {
+      injectedState: payload.injectedState,
+      stages: payload.trace.map(x => x.stage),
+      stageStates: payload.trace.map(x => x.state),
+      stageCount: payload.trace.length,
+      downstreamStates: [...new Set(
+        payload.trace.slice(1).map(x => x.state))],
+    }, { revision });
+  }
+  const run = runStateInjection(id, { nowMs: now });
+  const verify = verifyStatePayload(id, run.payload);
+  return { id, state: run.ok && verify.ok
+      ? 'isolated-ok' : 'isolated-failed',
+    source: 'isolated-injection', productionTruth: 'missing',
+    readyForReview: false,
+    externalBlocker: P3BC36_EVIDENCE_SPEC[id].externalBlocker,
+    externalBlockerLifted: false, countsAsReal: false,
+    evidenceRef: null, evidenceHash: null,
+    payload: run.payload, trace: run.trace,
+    verify, crossCheck: run.crossCheck, artifact: null,
+    issues: verify.ok ? [] : verify.issues,
+    note: '本地隔离注入复跑；生产注入真值缺失如实，'
+      + '隔离 ok 不计生产注入/转完整/签收' };
+}
+
+function produceUi05C6({ archiveRecord, revision, now, ui05Input }) {
+  const id = 'UI05';
+  if (archiveRecord != null) {
+    const issues = c6ArchiveGate(id, archiveRecord, { revision, now });
+    if (issues.length) return c6Invalid(id, issues);
+    const data = isObj(archiveRecord.data)
+      ? archiveRecord.data : archiveRecord.payload;
+    const steps = arr(data.steps);
+    const bad = [];
+    if (!/^\d{6}$/.test(data.code ?? '')) bad.push('归档 code 非 6 位股票代码');
+    if (!dayOkC6(data.day)) bad.push('归档 day 非有效交易日');
+    if (!steps) bad.push('归档缺 steps 全流程原始记录');
+    else {
+      const names = steps.map(s => s?.step);
+      if (JSON.stringify(names) !== JSON.stringify([...UI05_FLOW_STEPS]))
+        bad.push('归档 steps 未覆盖市场→池→选股→依据规范链（缺段/重复/乱序）');
+      const undecided = steps.filter(s => s?.state !== 'ready')
+        .map(s => s?.step ?? '?');
+      if (undecided.length)
+        bad.push(`归档全流程未齐备，undecided 步：${undecided.join('/')}`);
+      if (steps.some(s => (s?.code != null && s.code !== data.code)
+          || (s?.day != null && s.day !== data.day)))
+        bad.push('归档步内 code/day 与全链绑定不一致（串股/串日）');
+    }
+    if (bad.length) return c6Invalid(id, bad);
+    return c6Candidate(id, archiveRecord, {
+      code: data.code, day: data.day,
+      steps: steps.map(s => ({ step: s.step, state: s.state })),
+      readySteps: steps.length, totalSteps: UI05_FLOW_STEPS.length,
+    }, { revision });
+  }
+  const input = isObj(ui05Input) ? ui05Input : {};
+  const code = /^\d{6}$/.test(input.code ?? '') ? input.code : '600000';
+  const day = dayOkC6(input.day) ? input.day : dayStr(now);
+  const session = createUi05Session();
+  const sel = session.select(code, day);
+  const flow = session.runFlow(sel.generation,
+    { ...input, code, day });
+  const scenarios = ['ok', 'change-clears', 'late-response', 'cross-day']
+    .map(s => { const r = runUi05Isolated(s);
+      return { scenario: s, ok: r.ok, state: r.state }; });
+  const steps = (flow.result?.steps ?? []).map(s =>
+    ({ step: s.step, state: s.state, reason: s.reason ?? null }));
+  const complete = flow.accepted && flow.result?.state === 'ready';
+  return { id, state: complete ? 'offline-ready' : 'offline-undecided',
+    source: 'offline-replay', productionTruth: 'missing',
+    readyForReview: false,
+    externalBlocker: P3BC36_EVIDENCE_SPEC[id].externalBlocker,
+    externalBlockerLifted: false, countsAsReal: false,
+    evidenceRef: null, evidenceHash: null,
+    payload: { code, day, steps,
+      readySteps: steps.filter(s => s.state === 'ready').length,
+      totalSteps: UI05_FLOW_STEPS.length,
+      summary: flow.result?.summary ?? null },
+    session: { accepted: flow.accepted, scenarios,
+      scenariosOk: scenarios.every(s => s.ok),
+      snapshot: session.snapshot() },
+    artifact: null,
+    issues: complete ? []
+      : steps.filter(s => s.state !== 'ready')
+          .map(s => `${s.step} undecided：${s.reason ?? '依据缺失'}`),
+    note: '离线复跑（注入载荷缺哪步哪步 undecided）；正式入口'
+      + '真实回包/真机双端未验，不计真实/转完整/签收' };
+}
+
+/**
+ * C6 单项供数：STATE 无归档=隔离注入复跑+生产真值 missing，
+ * UI05 无归档=全流程离线复跑；有归档=原件复验到候选为止。
+ * 非 C6 编号（含 STATE07）invalid，不串项。
+ */
+export function produceC6Item(id, opts = {}) {
+  const o = isObj(opts) ? opts : {};
+  const now = fin(o.nowMs) ? o.nowMs : Date.now();
+  if (!C6_STATE_UI05_IDS.includes(id))
+    return { id, state: 'invalid', source: null,
+      productionTruth: 'missing', readyForReview: false,
+      externalBlocker: null, externalBlockerLifted: false,
+      countsAsReal: false, evidenceRef: null, evidenceHash: null,
+      payload: null, artifact: null,
+      issues: [`非 C6 编号：${id}（C6=STATE01-06/08+UI05，STATE07 不在内）`] };
+  return id === 'UI05'
+    ? produceUi05C6({ archiveRecord: o.archiveRecord,
+        revision: o.revision, now, ui05Input: o.ui05Input })
+    : produceStateC6(id, { archiveRecord: o.archiveRecord,
+        revision: o.revision, now });
+}
+
+/**
+ * C6 八项聚合：archive 注入生产/正式入口归档，ui05Input 注入
+ * 离线复跑载荷。计数分开：localJudgable 本地可判定 /
+ * archiveCandidate 归档候选 / productionTruthMissing 生产真值
+ * 仍缺 / invalid 归档无效；转完整恒 0、签收新增恒 0。
+ */
+export function produceC6StateUi05Evidence(input = {}) {
+  const { archive, revision, ui05Input } = isObj(input) ? input : {};
+  const nowMs = fin(input?.nowMs) ? input.nowMs : Date.now();
+  const map = new Map(), archiveIssues = [];
+  const rowsIn = Array.isArray(archive) ? archive
+    : isObj(archive) ? Object.entries(archive).map(([id, r]) =>
+        isObj(r) ? { id, ...r } : r)
+    : archive == null ? [] : null;
+  if (!rowsIn) archiveIssues.push('archive 须为数组或 id->记录对象');
+  for (const r of rowsIn ?? []) {
+    if (!isObj(r) || !C6_STATE_UI05_IDS.includes(r.id)) {
+      archiveIssues.push(`归档记录编号无效：${r?.id ?? '?'}`); continue;
+    }
+    if (map.has(r.id)) {
+      archiveIssues.push(`归档记录重复：${r.id}`); continue;
+    }
+    map.set(r.id, r);
+  }
+  const rows = C6_STATE_UI05_IDS.map(id => produceC6Item(id,
+    { archiveRecord: map.get(id), revision, nowMs, ui05Input }));
+  const by = s => rows.filter(r => r.state === s).map(r => r.id);
+  const candidateIds = by('archive-candidate');
+  const invalidIds = by('invalid');
+  const localIds = rows.filter(r =>
+    r.source === 'isolated-injection' || r.source === 'offline-replay')
+    .map(r => r.id);
+  return {
+    ok: false, // 生产者不自签；候选看 candidateIds
+    total8: 8, revision: revision ?? null, rows, archiveIssues,
+    counts: { total8: 8, localJudgable: localIds.length,
+      isolatedOk: by('isolated-ok').length,
+      offlineReady: by('offline-ready').length,
+      offlineUndecided: by('offline-undecided').length,
+      archiveCandidate: candidateIds.length,
+      invalid: invalidIds.length,
+      productionTruthMissing:
+        rows.filter(r => r.productionTruth === 'missing').length,
+      converted: 0 },
+    candidateIds, invalidIds, localIds,
+    readyForMainReview: false, signoffAllowed: false,
+    formalSignoffDelta: 0, acceptance: 'not-formally-accepted',
+    reason: `C6 本地可判定 ${localIds.length}/8（STATE 隔离注入`
+      + `${by('isolated-ok').length}/7、UI05 离线`
+      + `${by('offline-ready').length ? '齐备' : 'undecided'}），`
+      + `归档候选 ${candidateIds.length}、归档无效 ${invalidIds.length}、`
+      + `生产真值仍缺 ${rows.filter(r =>
+          r.productionTruth === 'missing').length}/8；`
+      + '转完整 0/8，不签收，正式签收新增 0',
+  };
+}
+
+/** C6 供数状态汇总（供中央台账；不改分布、不自报转完整）。 */
+export function c6ProducerStatus(result) {
+  const r = isObj(result) && Array.isArray(result.rows)
+    ? result : produceC6StateUi05Evidence({});
+  return { total8: 8, ids: [...C6_STATE_UI05_IDS],
+    stateIds: [...C6_STATE_IDS], counts: r.counts,
+    candidateIds: r.candidateIds, invalidIds: r.invalidIds,
     signoffAllowed: false, formalSignoffDelta: 0,
     acceptance: 'not-formally-accepted' };
 }

@@ -147,7 +147,7 @@ export function normalizeSpeedSeries(points, opts = {}) {
 // 时点新鲜度：报价点 15 秒决策新鲜；分钟点容忍到 75 秒（当前分钟
 // 未走完），但分钟新鲜不等于 15 秒确认新鲜，分别标注。
 export function assessPointFreshness(latestAt, now, opts = {}) {
-  const decisionMs = fin(opts.decisionFreshMs) ? opts.decisionFreshMs
+  const decisionMs = fin(opts.decisionFreshMs) ? Math.min(opts.decisionFreshMs, SPEED_ANOMALY_DEFAULTS.decisionFreshMs)
     : SPEED_ANOMALY_DEFAULTS.decisionFreshMs;
   const minuteMs = fin(opts.minuteFreshMs) ? opts.minuteFreshMs
     : SPEED_ANOMALY_DEFAULTS.minuteFreshMs;
@@ -163,7 +163,7 @@ export function assessPointFreshness(latestAt, now, opts = {}) {
     : ageMs <= 300000 ? 'recent' : 'stale';
   return {tier, ageMs, decisionFreshMs: decisionMs, minuteFreshMs: minuteMs,
     usableForDiscovery: tier === 'decision-fresh' || tier === 'minute-fresh',
-    usableForConfirmation: tier === 'decision-fresh'};
+    usableForConfirmation: tier === 'decision-fresh' && ageMs >= 0 && opts.granularity === 'quote'};
 }
 
 // 与最新点同交易日、同交易时段、未停牌的价格点段（跨午休/跨日不拼）。
@@ -331,7 +331,8 @@ export function evaluateSpeedAnomaly(points, opts = {}) {
   const breakout = detectShortBreakout(points, opts);
   const thresholds = thresholdsOf(opts);
   const confirmWindowMs = fin(opts.confirmWindowMs) && opts.confirmWindowMs > 0
-    ? opts.confirmWindowMs : SPEED_ANOMALY_DEFAULTS.confirmWindowMs;
+    ? opts.confirmWindowMs
+    : SPEED_ANOMALY_DEFAULTS.confirmWindowMs;
   const signals = [];
   const speedThreshold = {'1m': thresholds.speed1mPct, '3m': thresholds.speed3mPct,
     '5m': thresholds.speed5mPct};
@@ -416,17 +417,23 @@ export function confirmSpeedAnomaly(discovery, points, opts = {}) {
     return out('pending', 'no-new-point');
   if (latest.suspended)
     return out('rejected', 'suspended-at-confirmation', {confirmedAt: latest.at});
-  const confirmByAt = discovery.confirmation?.confirmByAt ??
-    discovery.discoveredAt + SPEED_ANOMALY_DEFAULTS.confirmWindowMs;
+  const limit = discovery.discoveredAt + SPEED_ANOMALY_DEFAULTS.confirmWindowMs;
+  const declared = discovery.confirmation?.confirmByAt ?? limit;
+  if (!fin(declared)) return out('invalid', 'confirm-window-invalid');
+  // 发现后的等待窗口独立于本条报价的最大年龄。
+  const confirmByAt = declared;
   if (latest.at > confirmByAt)
     return out('expired', 'confirm-window-elapsed', {confirmedAt: latest.at});
   if (latest.tradeDay !== discovery.tradeDay || latest.session !== discovery.session)
     return out('rejected', 'cross-day-or-session', {confirmedAt: latest.at});
-  const pointGranularity = latest.granularity ?? opts.granularity ?? norm.granularity;
-  if (pointGranularity !== 'quote')
+  // 序列间隔、期望代码和同秒其他点不能为确认点补身份、类型或来源。
+  const original = points.filter(p => p.at === latest.at);
+  if (original.length !== 1 || original[0].code !== discovery.code || !latest.source)
+    return out('invalid', 'confirmation-identity-missing-or-ambiguous');
+  if (latest.granularity !== 'quote')
     return out('pending', 'minute-point-cannot-confirm-15s',
       {confirmedAt: latest.at});
-  const freshness = assessPointFreshness(latest.at, now, opts);
+  const freshness = assessPointFreshness(latest.at, now, {...opts, granularity: latest.granularity});
   if (!freshness.usableForConfirmation)
     return out(freshness.tier === 'future' ? 'invalid' : 'stale',
       `confirmation-${freshness.tier}`, {confirmedAt: latest.at, freshness});

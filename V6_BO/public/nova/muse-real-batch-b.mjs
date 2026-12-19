@@ -12,7 +12,6 @@
 // 仅证字段形状 consumed，不计池资格）；东财涨停/炸板池为真实
 // 外部池数据，卡层计 valued 但单列 realPoolValued，不冒充后端
 // 候选真源。consumed/valued ≠ 转完整；ok 与签收如实报。
-import { readFileSync } from 'node:fs';
 import { createLiveEntryMount } from './muse-live-entry.mjs';
 import { TRADE_DAY, cstMs, fetchSupply, buildRouteTable,
   parseLedgerIds } from './muse-real-batch-a.mjs';
@@ -25,7 +24,9 @@ export const SAMPLE_POOL_ROUTES = Object.freeze([
 export const REAL_POOL_ROUTES = Object.freeze([
   '/api/shortline', '/api/wash-trend', '/api/v6/matches',
   '/api/fast-stock-moves/watch']);
-const SNAPSHOT_DAY = TRADE_DAY.replaceAll('-', '');
+// 惰性求值：batch-a→live-entry→internal22→public-supply→batch-c
+// →本模块存在循环导入，顶层读 TRADE_DAY 会 TDZ 崩溃。
+const snapshotDay = () => TRADE_DAY.replaceAll('-', '');
 
 // 合并 A/B 路由表（纯函数）：B 的 state 时钟字段并入 A 的 state，
 // B 的 kline 60 根腾讯日K 为行集、末行成交额补新浪报价 reported
@@ -74,7 +75,7 @@ export function mergeRouteTable(aTable, bSupply, { fetchedAtMs,
   }
   for (const route of [...SAMPLE_POOL_ROUTES, ...REAL_POOL_ROUTES,
     '/api/shortline'])
-    if (table[route]) table[route].snapshotDay = SNAPSHOT_DAY;
+    if (table[route]) table[route].snapshotDay = snapshotDay();
   if (table['/api/shortline'] && Number.isFinite(fetchedAtMs))
     table['/api/shortline'].generatedAt = fetchedAtMs;
   if (table['/api/fast-stock-moves/watch'])
@@ -110,7 +111,7 @@ export function summarize326(rows) {
       .map((r) => r.id) };
 }
 
-export async function runBatchB() {
+export async function runBatchB({ ledgerText } = {}) {
   const fetchedAt = new Date().toISOString();
   // 串行取数：并行时免费源连接争抢触发 15s 超时（实测）
   const supply = await fetchSupply();
@@ -130,8 +131,9 @@ export async function runBatchB() {
   const injected = mount.injectRealPayloads(table, {
     source: 'sina/tencent/eastmoney-free adapter-mapped (batch-b)',
     tradeDay: TRADE_DAY, at: cstMs(TRADE_DAY, '16:00:00') });
-  const md = readFileSync(new URL('../../../docs/validation/' +
-    'fayo-326-central-ledger-20261219.md', import.meta.url), 'utf8');
+  if (typeof ledgerText !== 'string' || !ledgerText)
+    throw new Error('runBatchB 须由调用方传入 ledgerText(326中央台账文本)');
+  const md = ledgerText;
   const ids = parseLedgerIds(md);
   const t0 = Date.now();
   const rows = ids.map((id) => {
@@ -195,8 +197,12 @@ export async function runBatchB() {
     cardRoutesFed: Object.keys(payload).sort() };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const out = await runBatchB();
+if (typeof process !== 'undefined' && process.argv?.[1]
+    && import.meta.url === `file://${process.argv[1]}`) {
+  const ledgerText = process.getBuiltinModule?.('fs')?.readFileSync(
+    new URL('../../../docs/validation/' +
+    'fayo-326-central-ledger-20261219.md', import.meta.url), 'utf8');
+  const out = await runBatchB({ ledgerText });
   console.log(JSON.stringify({
     fetchedAt: out.fetchedAt, injected: out.injected,
     supplyFacts: out.supplyFacts, cross: out.cross,

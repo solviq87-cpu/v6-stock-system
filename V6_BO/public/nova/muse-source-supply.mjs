@@ -25,6 +25,8 @@ import { guardEasyTickQuota, normalizeEasyTickQuote, EASYTICK_QUOTA }
   from './muse-source-easytick-guard.mjs';
 import { guardLianbanRow, wave6Source } from './muse-source-wave6.mjs';
 import { payloadRejection } from './muse-wiring-state.mjs';
+import { buildSupplySnapshot } from './muse-distill13-supply-scan.mjs';
+import { MaterializedCache } from './muse-storage-snapshot.mjs';
 
 // 六源总表：授权/额度/时点/稳定性以 2026-12-19 既有核查+当日探针为准，
 // 详见 docs/validation/fayo-market-integration-supply-20261219.md。
@@ -122,7 +124,7 @@ export function classifyFreshness(asOfMs, nowMs, scenario = 'decision-15s') {
       !Object.hasOwn(FRESH_MS, scenario))
     return { ageMs: null, freshness: 'undetermined' };
   const ageMs = nowMs - asOfMs;
-  if (ageMs < -2_000) return { ageMs, freshness: 'future' };
+  if (ageMs < 0) return { ageMs, freshness: 'future' };
   const limit = FRESH_MS[scenario];
   if (limit == null) return { ageMs, freshness: 'daily-or-crosscheck' };
   return { ageMs, freshness: ageMs <= limit ? 'fresh' : 'stale' };
@@ -148,10 +150,29 @@ const tencentAt = q => {
 export function createMarketSupply({
   fetchImpl = globalThis.fetch, now = () => Date.now(),
   sleep, eastmoneyClient = null, easytickCalls = [],
+  materializedCache = null,
 } = {}) {
+  // 16下一波供数缓存：仅日级数据走物化缓存（版本=目标日/上海日，
+  // 失效键含版本，串日永不命中）；盘中实时报价绝不缓存冒充新鲜。
+  const dailyCache = materializedCache instanceof MaterializedCache
+    ? materializedCache : new MaterializedCache({maxEntries: 8192});
+  const shanghaiDay = () => new Date(now() + 8 * 3600000)
+    .toISOString().slice(0, 10);
+  async function cachedDaily(dataset, version, params, maxAgeMs, producer) {
+    const hit = dailyCache.get(dataset, version, params,
+      {nowMs: now(), maxAgeMs});
+    if (hit.status === 'ok')
+      return {...structuredClone(hit.value), cached: true,
+        cacheAgeMs: hit.ageMs};
+    const value = await producer();
+    if (value && typeof value === 'object')
+      dailyCache.put(dataset, version, params, value, now(),
+        {trusted: true}); // 信封已过 track 判定真源
+    return value;
+  }
   const health = new Map(SUPPLY_SOURCES.map(s => [s.id, {
     attempts: 0, ok: 0, fail: 0, consecutiveFailures: 0,
-    lastLatencyMs: null, lastOkAt: null, lastError: null }]));
+    lastLatencyMs: null, lastOkAt: null, lastError: null, lastFailAt: null }]));
   const em = eastmoneyClient
     ?? createEastMoneyClient({ fetchImpl, now, ...(sleep ? { sleep } : {}) });
   const ashare = { dayKey: null, usedToday: 0, minuteKey: null, usedThisMinute: 0 };
@@ -164,26 +185,43 @@ export function createMarketSupply({
       const r = await fn();
       h.lastLatencyMs = now() - t0;
       if (r == null) { h.fail++; h.consecutiveFailures++;
-        h.lastError = 'empty-or-missing'; return null; }
+        h.lastError = 'empty-or-missing'; h.lastFailAt = now(); return null; }
       // 判定真源：回包信封被拒绝/锁定不计成功、不报健康。
       const env = {}; if (typeof r === 'object')
         for (const k of ['ok', 'success', 'error', 'locked', 'denied',
           'status']) if (k in r) env[k] = r[k];
       const rejection = payloadRejection(env);
       if (rejection) { h.fail++; h.consecutiveFailures++;
-        h.lastError = `envelope-rejected:${rejection}`; return null; }
+        h.lastError = `envelope-rejected:${rejection}`; h.lastFailAt = now(); return null; }
       // batch91: 空行回包不计成功/健康(东财全程 0 行教训)
       if (typeof r === 'object' && Array.isArray(r.rows) &&
           r.rows.length === 0) { h.fail++; h.consecutiveFailures++;
-        h.lastError = 'empty-rows'; return null; }
+        h.lastError = 'empty-rows'; h.lastFailAt = now(); return null; }
+      // 02供数切换:空报价集不计健康(腾讯全空Map曾洗成healthy,
+      // 熔断永不触发、切换永不发生)
+      // 06接线:Map 须排除对象形判定(Object.keys(Map)恒空,批量成功
+      // 曾被计失败、三批后误熔断腾讯)
+      if (typeof r === 'object' && ((r.quotes instanceof Map &&
+          r.quotes.size === 0) || (r.quotes && typeof r.quotes === 'object' &&
+          !(r.quotes instanceof Map) && !Array.isArray(r.quotes) &&
+          Object.keys(r.quotes).length === 0))) {
+        h.fail++; h.consecutiveFailures++;
+        h.lastError = 'empty-quotes'; h.lastFailAt = now(); return r; }
       h.ok++; h.consecutiveFailures = 0; h.lastOkAt = now(); h.lastError = null;
       return r;
     } catch (e) {
       h.fail++; h.consecutiveFailures++; h.lastLatencyMs = now() - t0;
-      h.lastError = String(e?.code ?? e?.message ?? e);
+      h.lastError = String(e?.code ?? e?.message ?? e); h.lastFailAt = now();
       throw e;
     }
   }
+  // 02供数切换:连续失败>=3熔断30秒,期间分发直接跳过坏源切备源
+  // (不打源、不计尝试);冷却后放行一次探活,成功清零/失败续熔断。
+  // 未探针源不熔断(首探必须真打),东财自带熔断与此叠加不冲突。
+  const CIRCUIT_FAILS = 3, CIRCUIT_COOLDOWN_MS = 30_000;
+  const circuitOpen = id => { const h = health.get(id);
+    return !!h && h.consecutiveFailures >= CIRCUIT_FAILS &&
+      h.lastFailAt != null && now() - h.lastFailAt < CIRCUIT_COOLDOWN_MS; };
   const envelope = (id, field, rec, extra = {}) => {
     const fetchedAt = now();
     const asOf = fin(rec?.at) ? rec.at : null;
@@ -225,24 +263,82 @@ export function createMarketSupply({
     });
   }
   // 全市场批量：腾讯主分片 + 新浪同批校验，只报覆盖/缺失/价差，不合并造值。
-  async function quoteBatch(codes, { crosscheck = true } = {}) {
+  async function quoteBatch(codes, { crosscheck = true, failover = true,
+    targetDay = null, primarySource = 'tencent' } = {}) {
     const keys = [...new Set((Array.isArray(codes) ? codes : [])
       .map(c => keyOf(c)).filter(Boolean))];
     if (!keys.length) return { status: 'missing', requested: 0, rows: [],
       missing: [], note: 'no-valid-codes' };
     const t0 = now();
-    const t = await track('tencent', () => fetchQuotesBatch(keys,
-      { fetchImpl, ...(sleep ? { sleep } : {}) }));
-    if (!t || !(t.quotes instanceof Map))
-      return { status: 'missing', requested: keys.length, rows: [],
-        missing: keys.map(k => k.slice(2)), note: 'primary-empty-or-rejected' };
+    // 02供数切换:主源抛错/空回/部分缺失不再整批missing,缺哪批补哪批
+    // (新浪500/片补缺,行标source=sina+failover,不冒充腾讯行);
+    // 双源全挂如实missing列名不填零。补缺行须同目标日,串日不收。
+    let primaryError = null;
+    // 06接线:调度器已选备源(sina)时不回头重打腾讯,新浪整批供数
+    const sinaPrimary = primarySource === 'sina';
+    const t = sinaPrimary || circuitOpen('tencent') ? null
+      : await track('tencent', () => fetchQuotesBatch(keys,
+          { fetchImpl, ...(sleep ? { sleep } : {}) }))
+        .catch(e => { primaryError = String(e?.message ?? e); return null; });
+    if (!sinaPrimary && circuitOpen('tencent') && !t)
+      primaryError = 'circuit-open';
     const wanted = new Set(keys.map(k => k.slice(2)));
-    const rows = [...t.quotes.values()]
+    // 13号真实快照注入:批量行保留腾讯原生筛选字段(此前只留
+    // code/price,漏斗因子 pe/量比/换手/涨跌幅全缺只能未判定);
+    // 缺失字段如实 null 不填零,proxy 仍标 proxy 不冒充主力。
+    const rows = t?.quotes instanceof Map ? [...t.quotes.values()]
       .filter(q => !q.stale && q.price > 0 && wanted.has(q.digits))
-      .map(q => ({ code: q.digits, price: q.price, ...tencentAt(q),
-        source: 'tencent', kind: 'native' }));
-    let sina = null;
-    if (crosscheck) {
+      .map(q => ({ code: q.digits, name: q.name ?? null,
+        price: q.price, prevClose: q.prevClose ?? null,
+        open: q.open ?? null, high: q.high ?? null, low: q.low ?? null,
+        change: q.change ?? null, changePct: q.changePct ?? null,
+        volumeLots: q.volumeLots ?? null,
+        amountWan: q.amountWan ?? null,
+        turnoverPct: q.turnoverPct ?? null, pe: q.pe ?? null,
+        pb: q.pb ?? null, amplitudePct: q.amplitudePct ?? null,
+        circMcapYi: q.circMcapYi ?? null,
+        totalMcapYi: q.totalMcapYi ?? null,
+        volumeRatio: q.volumeRatio ?? null,
+        limitUp: q.limitUp ?? null, limitDown: q.limitDown ?? null,
+        avgPrice: q.avgPrice ?? null, proxy: q.proxy ?? null,
+        ...tencentAt(q), source: 'tencent', kind: 'native' })) : [];
+    const have = new Set(rows.map(r => r.code));
+    const missingKeys = keys.filter(k => !have.has(k.slice(2)));
+    let sina = null, failoverInfo = null;
+    if (failover && missingKeys.length && !circuitOpen('sina')) {
+      const expectDay = targetDay ?? rows[0]?.date ?? null;
+      let filled = 0;
+      for (let i = 0; i < missingKeys.length; i += 500) {
+        const chunk = missingKeys.slice(i, i + 500);
+        const r = await track('sina', async () => {
+          const x = await fetchSinaQuotes(chunk,
+            { fetchImpl, expectedDate: expectDay ?? undefined });
+          return x?.status === 'ok' ? x : null;
+        }).catch(() => null);
+        if (!r) continue;
+        for (const q of Object.values(r.quotes ?? {})) {
+          if (q.status !== 'ok' || !(q.price > 0) || have.has(q.code) ||
+              !wanted.has(q.code)) continue;
+          if (expectDay && q.date !== expectDay) continue;
+          const at = Date.parse(`${q.date}T${q.time}+08:00`);
+          if (!Number.isFinite(at)) continue;
+          rows.push({ code: q.code, name: q.name ?? null,
+            price: q.price, prevClose: q.prevClose ?? null,
+            open: q.open ?? null, high: q.high ?? null,
+            low: q.low ?? null, volume: q.volume ?? null,
+            amount: q.amount ?? null, date: q.date,
+            time: q.time, at, source: 'sina', kind: 'native',
+            failover: true });
+          have.add(q.code); filled++;
+        }
+      }
+      failoverInfo = { source: 'sina', attempted: missingKeys.length,
+        filled, primaryError,
+        reason: sinaPrimary ? 'scheduler-backup-sina'
+          : primaryError ? 'primary-failed'
+          : rows.length - filled === 0 ? 'primary-empty'
+          : 'primary-partial-missing' };
+    } else if (crosscheck && rows.length && !circuitOpen('sina')) {
       const sample = keys.slice(0, 500);
       const r = await track('sina', async () => {
         const x = await fetchSinaQuotes(sample,
@@ -261,14 +357,23 @@ export function createMarketSupply({
       }
     }
     const uniqRows = [...new Map(rows.map(r => [r.code, r])).values()];
-    return { status: uniqRows.length ? 'ok' : 'missing',
-      requested: keys.length,
-      received: uniqRows.length,
-      missing: [...wanted].filter(c => !uniqRows.some(r => r.code === c)),
-      stale: t.stale,
-      emptyShards: t.emptyShards, requests: t.requests,
+    const missing = [...wanted].filter(c => !have.has(c));
+    // 13号蒸馏接入:批量回包收成统一版本戳快照(全市场10分钟档
+    // 逐行validateSnapshot,陈旧/未来/缺价行列undetermined不填零),
+    // 下游扫描只认snapshot.version,不再各拿行集自算口径。
+    const snapshot = buildSupplySnapshot(
+      { rows: uniqRows, requested: keys.length },
+      { scenario: 'full-market-10m', nowMs: now(), includeRows: false });
+    return { snapshot, status: uniqRows.length ? 'ok' : 'missing',
+      requested: keys.length, received: uniqRows.length, missing,
+      coverageRatio: keys.length ? uniqRows.length / keys.length : null,
+      stale: t?.stale ?? null, emptyShards: t?.emptyShards ?? null,
+      requests: t?.requests ?? 0, primaryError,
+      failover: failoverInfo,
       latencyMs: now() - t0, sinaCrosscheck: sina, rows: uniqRows,
-      note: '腾讯批量为主、新浪抽样校验；缺失如实列名不填零' };
+      note: failoverInfo
+        ? '腾讯主源缺失已切新浪补缺(行标failover);仍缺如实列名不填零'
+        : '腾讯批量为主、新浪抽样校验；缺失如实列名不填零' };
   }
 
   async function mainForceEastmoney({ code } = {}) {
@@ -300,7 +405,7 @@ export function createMarketSupply({
   }
   async function mainForceSinaDaily({ code, market, targetDay } = {}) {
     const key = keyOf(code, market); if (!key || !targetDay) return null;
-    return track('sina', async () => {
+    const produce = () => track('sina', async () => {
       const r = await fetchSinaFundFlow(key,
         { fetchImpl, code, expectedDate: targetDay });
       if (r.status !== 'ok') return null;
@@ -312,6 +417,11 @@ export function createMarketSupply({
         at: null, kind: 'vendor-calculated',
         note: '新浪日级主力，仅盘后/日级场景，禁止冒充分钟主力' });
     });
+    // 仅历史目标日缓存（当日日级累计盘中仍变，不缓存冒充定版）
+    return targetDay < shanghaiDay()
+      ? cachedDaily('sina-mainflow-daily', targetDay,
+          {code, market: market ?? null}, 7 * 24 * 3600000, produce)
+      : produce();
   }
   const emCall = (field, fn, shape) => async (ctx = {}) =>
     track('eastmoney', async () => {
@@ -362,6 +472,9 @@ export function createMarketSupply({
   }
   async function dailyAshare({ code, market } = {}) {
     const key = keyOf(code, market); if (!key) return null;
+    // 日级序列 5 分钟物化缓存：命中不取数、不烧额度，age 如实标注
+    return cachedDaily('ashare-daily', shanghaiDay(),
+      {code, market: market ?? null}, 5 * 60000, async () => {
     if (!ashareQuota().usable) return null;
     ashare.usedToday++; ashare.usedThisMinute++;
     return track('ashareapi-cloud-plugin', async () => {
@@ -372,6 +485,7 @@ export function createMarketSupply({
           granularity: 'daily', latest: r.latest, rows: r.rows,
           upstream: r.upstream, source: 'ashareapi-cloud-plugin',
           kind: 'native', note: '日级序列无时刻，禁止冒充盘中报价' });
+    });
     });
   }
   async function breadthAshare() {
@@ -421,20 +535,56 @@ export function createMarketSupply({
   // 核心桥注入面：键=路由 sourceId。桥按场景/就绪/同上游决定分发，
   // 本层只保证被分发时真取数或如实 null/抛不可用（桥隔离单源）。
   function fetchersByField(ctx = {}) {
-    const c = { ...ctx };
+    // 326模块12: 桥分发时传入的 ctx(code/market/targetDay/scenario)
+    // 为准,不得被建表时旧 ctx 覆盖串股/串日;同一轮 quote/orderBook5/
+    // focus 共用同一报价回包(同源只取一次),避免重复请求与三处时点
+    // 不一致。memo 只活在本 fetchersByField 实例内,不跨轮借旧价。
+    const memo = new Map();
+    const quoteOnce = (source, bridgeCtx = {}) => {
+      if (circuitOpen(source)) return Promise.resolve(null);
+      const c = { ...ctx, ...bridgeCtx };
+      const key = [source, c.code, c.market, c.targetDay, c.scenario].join('|');
+      if (!memo.has(key))
+        memo.set(key, source === 'tencent' ? quoteTencent(c) : quoteSina(c));
+      return memo.get(key);
+    };
+    const withCtx = (fn, sourceId) => (bridgeCtx = {}) =>
+      sourceId && circuitOpen(sourceId) ? Promise.resolve(null)
+        : fn({ ...ctx, ...bridgeCtx });
     return {
-      quote: { tencent: () => quoteTencent(c), sina: () => quoteSina(c),
-        'easytick-nokey': async () => ctx.easytickRow
-          ? ingestEasyTick(ctx.easytickRow, ctx.easytickKind) : null },
-      orderBook5: { tencent: () => quoteTencent(c), sina: () => quoteSina(c) },
-      mainForce: { eastmoney: () => mainForceEastmoney(c),
-        sina: () => mainForceSinaDaily(c) },
-      stockAnomaly: { eastmoney: () => stockAnomalyEastmoney(c) },
-      boardAnomaly: { eastmoney: () => boardAnomalyEastmoney(c) },
-      sector: { eastmoney: () => sectorEastmoney(c), sina: () => sectorSina() },
-      daily: { 'ashareapi-cloud-plugin': () => dailyAshare(c),
-        'lianban-ccby': async () => ctx.lianbanRow
-          ? ingestLianban(ctx.lianbanRow) : null },
+      quote: { tencent: c => quoteOnce('tencent', c),
+        sina: c => quoteOnce('sina', c),
+        'easytick-nokey': async (c = {}) => (c.easytickRow ?? ctx.easytickRow)
+          ? ingestEasyTick(c.easytickRow ?? ctx.easytickRow,
+              c.easytickKind ?? ctx.easytickKind) : null },
+      orderBook5: { tencent: c => quoteOnce('tencent', c),
+        sina: c => quoteOnce('sina', c) },
+      // focus=重点股5-10秒新鲜报价,复用同轮报价回包,不另造字段
+      focus: { tencent: c => quoteOnce('tencent', c),
+        sina: c => quoteOnce('sina', c) },
+      // 06接线:batch 字段真取数器(此前 quoteBatch 无生产调用者)。
+      // 腾讯主+新浪补缺/校验在 quoteBatch 内完成,行标 source/failover
+      // 不冒充;桥证据 okSources 只记 tencent 入口,实际构成看记录
+      // rows[].source 与 failover/sinaCrosscheck。codes 由桥 ctx 或
+      // 建表 ctx 传(全市场名册),缺省单股。
+      batch: { tencent: (bridgeCtx = {}) => {
+        const c = { ...ctx, ...bridgeCtx };
+        const codes = Array.isArray(c.codes) && c.codes.length ? c.codes
+          : c.code ? [`${c.market ?? ''}${c.code}`] : [];
+        const key = ['batch', codes.join(','), c.targetDay].join('|');
+        if (!memo.has(key)) memo.set(key,
+          quoteBatch(codes, { targetDay: c.targetDay ?? null }));
+        return memo.get(key);
+      } },
+      mainForce: { eastmoney: withCtx(mainForceEastmoney, 'eastmoney'),
+        sina: withCtx(mainForceSinaDaily, 'sina') },
+      stockAnomaly: { eastmoney: withCtx(stockAnomalyEastmoney, 'eastmoney') },
+      boardAnomaly: { eastmoney: withCtx(boardAnomalyEastmoney, 'eastmoney') },
+      sector: { eastmoney: withCtx(sectorEastmoney, 'eastmoney'),
+        sina: () => circuitOpen('sina') ? Promise.resolve(null) : sectorSina() },
+      daily: { 'ashareapi-cloud-plugin': withCtx(dailyAshare),
+        'lianban-ccby': async (c = {}) => (c.lianbanRow ?? ctx.lianbanRow)
+          ? ingestLianban(c.lianbanRow ?? ctx.lianbanRow) : null },
     };
   }
 
@@ -445,14 +595,27 @@ export function createMarketSupply({
         : h.consecutiveFailures >= 3 ? 'down' : 'degraded' }]));
   }
   // 只报实测健康（尝试过且最近一次成功），未探针源不自报健康。
+  // 可分发源:未熔断者(含未探针,首探放行);供路由healthySourceIds
+  // 入参,坏源被路由跳过而非每轮重打。healthySourceIds仍只报实测健康。
+  function dispatchableSourceIds() {
+    return SUPPLY_SOURCES.map(x => x.id).filter(id => !circuitOpen(id)).sort();
+  }
   function healthySourceIds() {
     return Object.entries(healthSnapshot())
       .filter(([, h]) => h.state === 'healthy').map(([id]) => id).sort();
   }
-  return { quoteTencent, quoteSina, quoteBatch, mainForceEastmoney,
+  // 06接线:ScanExecutor fetchBatch 适配——调度器选源与供数熔断
+  // 同口径:选 sina 走新浪整批,选 tencent 走主+补缺;返回 {rows}
+  // 供执行器逐码对账,缺码如实不在 rows 不填零。
+  const scanFetchBatch = async ({ source, codes, targetDay = null } = {}) =>
+    quoteBatch(codes, { targetDay,
+      primarySource: source === 'sina' ? 'sina' : 'tencent' });
+  return { quoteTencent, quoteSina, quoteBatch, scanFetchBatch,
+    mainForceEastmoney,
     mainForceSinaDaily, stockAnomalyEastmoney, boardAnomalyEastmoney,
     sectorEastmoney, sectorSina, dailyAshare, breadthAshare,
     ingestEasyTick, ingestLianban, fetchersByField,
-    healthSnapshot, healthySourceIds,
-    ashareQuota, sources: SUPPLY_SOURCES, fieldMatrix: SUPPLY_FIELD_MATRIX };
+    healthSnapshot, healthySourceIds, dispatchableSourceIds, circuitOpen,
+    ashareQuota, materializedCacheSize: () => dailyCache.size,
+    sources: SUPPLY_SOURCES, fieldMatrix: SUPPLY_FIELD_MATRIX };
 }

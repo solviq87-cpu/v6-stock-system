@@ -21,11 +21,12 @@
 //    价差超限即标 conflict、verified=false、桥门禁 blocked，
 //    不升级核心链裁决；主源失败切独立备源须标 failover 单源。
 import {routeField, ROUTER_FIELDS} from './muse-source-field-router.mjs';
-import {evaluateSpeedAnomaly, normalizeSpeedSeries}
+import {evaluateSpeedAnomaly, normalizeSpeedSeries, shanghaiTradeDay, sessionOf}
   from './muse-source-speed-anomaly.mjs';
 import {normalizeMainFlowBatch} from './muse-source-mainflow.mjs';
 import {runCoreChain} from './muse-core-chain.mjs';
-import {payloadRejection, simulatedMarker} from './muse-wiring-state.mjs';
+import {withSourceDeadline} from './muse-source-deadline.mjs';
+import {isStrictDateString, payloadRejection, simulatedMarker} from './muse-wiring-state.mjs';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const INTRADAY = new Set(['full-market-10m', 'focus-5-10s', 'decision-15s']);
@@ -64,7 +65,10 @@ export function planParallelDispatch({scenario = 'focus-5-10s',
       if (!cand.readyNow) {
         skipped.push({sourceId: cand.sourceId, reason: 'pending-not-wired',
           readiness: cand.readiness});
-      } else if (healthy && !healthy.has(cand.sourceId)) {
+      } else if (healthy && entry.mode !== 'local-compute' &&
+          !healthy.has(cand.sourceId)) {
+        // 本地自算非取数源,不受供数健康清单过滤(06接线:
+        // dispatchableSourceIds 只含供数源,误杀自算引擎)
         skipped.push({sourceId: cand.sourceId, reason: 'unhealthy-not-dispatched'});
       } else if (seenFamily.has(cand.upstreamFamily)) {
         skipped.push({sourceId: cand.sourceId,
@@ -85,15 +89,27 @@ export function planParallelDispatch({scenario = 'focus-5-10s',
     notDispatched, warnings};
 }
 
-const recordAt = r => fin(r?.at) ? r.at
-  : (r?.date && r?.time ? Date.parse(`${r.date}T${r.time}+08:00`) : null);
+// 保留原报价时点，不能以接收时间替代原时点，也不能用 at 掩盖串日。
+function recordAt(r) {
+  if (!r) return null;
+  const hasClock = r.date != null && r.time != null;
+  const local = hasClock ? `${r.date}T${r.time}` : null;
+  if (hasClock && (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(local) ||
+      !isStrictDateString(local))) return null;
+  const stamped = hasClock ? Date.parse(local + '+08:00') : null;
+  const at = r.at ?? r.quoteAt ?? stamped;
+  if (!fin(at) || at <= 0 || at > 8.64e15 - 28800000 ||
+      (r.quoteAt != null && r.quoteAt !== at) ||
+      (hasClock && Math.floor(at / 1000) * 1000 !== stamped)) return null;
+  if (r.date != null && new Date(at + 28800000).toISOString().slice(0,10) !== r.date)
+    return null;
+  return at;
+}
 
 // 单字段并行分发：全部取数器先同时启动再等结果（Promise.allSettled），
 // 抛错/超时/畸形/串股只隔离该源。无取数器如实 missing，不造数。
 export async function dispatchFieldParallel(field, dispatchList,
   fetchers = {}, ctx = {}) {
-  const timeoutMs = fin(ctx.timeoutMs) && ctx.timeoutMs > 0
-    ? ctx.timeoutMs : null;
   const runOne = async cand => {
     const base = {field, sourceId: cand.sourceId, label: cand.label,
       kind: cand.kind, calculated: cand.calculated === true,
@@ -101,7 +117,7 @@ export async function dispatchFieldParallel(field, dispatchList,
       windowCalibrated: cand.windowCalibrated ?? null,
       backupType: cand.backupType,
       countsAsIndependentBackup: cand.countsAsIndependentBackup === true,
-      upstreamFamily: cand.upstreamFamily, mode: cand.mode ?? 'fetch',
+      independence: cand.independence, upstreamFamily: cand.upstreamFamily, mode: cand.mode ?? 'fetch',
       definition: cand.definition ?? null, unit: cand.unit ?? null,
       granularity: cand.granularity ?? null,
       status: 'missing', record: null, reason: null};
@@ -111,15 +127,9 @@ export async function dispatchFieldParallel(field, dispatchList,
     const fetcher = fetchers?.[cand.sourceId];
     if (typeof fetcher !== 'function')
       return {...base, reason: 'no-fetcher-wired'};
-    let timer = null;
     try {
-      const call = Promise.resolve().then(() => fetcher(ctx));
-      const record = timeoutMs
-        ? await Promise.race([call, new Promise((_, reject) => {
-            timer = setTimeout(() => reject(new Error('fetch-timeout')),
-              timeoutMs);
-          })])
-        : await call;
+      const record = await withSourceDeadline(
+        signal => fetcher({...ctx, signal}), ctx.timeoutMs, ctx.signal);
       if (record == null) return {...base, reason: 'empty-record'};
       if (typeof record !== 'object' || Array.isArray(record) ||
           payloadRejection(record) || simulatedMarker(record))
@@ -137,8 +147,6 @@ export async function dispatchFieldParallel(field, dispatchList,
       const msg = String(err?.message ?? err);
       return {...base, status: msg === 'fetch-timeout' ? 'timeout' : 'error',
         reason: msg};
-    } finally {
-      if (timer) clearTimeout(timer);
     }
   };
   // map 同步启动全部 runOne，首个 await 前各取数器均已排队执行
@@ -151,21 +159,34 @@ export function mergeQuoteResults(results, {code, now,
   maxAgeMs = null} = {}) {
   const ok = [], rejected = [];
   for (const r of results ?? []) {
+    if (!r || typeof r !== 'object') {
+      rejected.push({sourceId: null, status:'rejected', reason:'invalid-source-result'});
+      continue;
+    }
     if (r.status !== 'ok') { rejected.push({sourceId: r.sourceId,
       status: r.status, reason: r.reason}); continue; }
     const price = r.record?.price, at = recordAt(r.record);
-    if (!fin(price) || price <= 0) { rejected.push({sourceId: r.sourceId,
+    if (!fin(price) || price <= 0 || price > 1e6) { rejected.push({sourceId: r.sourceId,
       status: 'rejected', reason: 'price-invalid'}); continue; }
-    if (code && r.record.code != null &&
-        String(r.record.code) !== String(code)) {
+    if (payloadRejection(r.record) || simulatedMarker(r.record)) {
+      rejected.push({sourceId: r.sourceId, status: 'rejected',
+        reason: 'payload-rejected'}); continue;
+    }
+    if (typeof r.record.code !== 'string' || !/^\d{6}$/.test(r.record.code) ||
+        (code != null && r.record.code !== code)) {
       rejected.push({sourceId: r.sourceId, status: 'rejected',
         reason: 'cross-stock'}); continue;
     }
-    if (fin(now) && fin(at) && at - now > 2000) {
+    if (!Number.isSafeInteger(at) || !Number.isSafeInteger(now) ||
+        (maxAgeMs != null && (!fin(maxAgeMs) || maxAgeMs < 0))) {
+      rejected.push({sourceId: r.sourceId, status: 'rejected',
+        reason: 'quote-clock-invalid'}); continue;
+    }
+    if (at - now > 2000) {
       rejected.push({sourceId: r.sourceId, status: 'rejected',
         reason: 'future-quote'}); continue;
     }
-    if (fin(now) && maxAgeMs != null && (!fin(at) || now - at > maxAgeMs)) {
+    if (maxAgeMs != null && now - at > maxAgeMs) {
       rejected.push({sourceId: r.sourceId, status: 'stale',
         reason: 'quote-stale-for-scenario'}); continue;
     }
@@ -178,6 +199,12 @@ export function mergeQuoteResults(results, {code, now,
   const chosen = ok[0];
   const agreeing = [], conflicts = [];
   for (const other of ok.slice(1)) {
+    if (other.record.code !== chosen.record.code) continue;
+    const independent = [chosen.upstreamFamily, other.upstreamFamily,
+      chosen.sourceId, other.sourceId].every(v => typeof v === 'string' && v.trim()) &&
+      chosen.independence !== 'unproven' && other.independence !== 'unproven' &&
+      other.countsAsIndependentBackup !== false &&
+      other.upstreamFamily !== chosen.upstreamFamily && other.sourceId !== chosen.sourceId;
     const sameMoment = fin(chosen.at) && fin(other.at) &&
       Math.abs(chosen.at - other.at) <= QUOTE_AGREE_WINDOW_MS;
     const divPct = Math.abs(other.price / chosen.price - 1) * 100;
@@ -185,8 +212,8 @@ export function mergeQuoteResults(results, {code, now,
     if (divPct > QUOTE_DIVERGENCE_PCT)
       conflicts.push({sourceId: other.sourceId, price: other.price,
         divergencePct: divPct, at: other.at,
-        independent: other.upstreamFamily !== chosen.upstreamFamily});
-    else if (other.upstreamFamily !== chosen.upstreamFamily)
+        independent});
+    else if (independent)
       agreeing.push(other.sourceId);
   }
   const primaryId = (results ?? [])[0]?.sourceId ?? null;
@@ -203,7 +230,9 @@ export function mergeQuoteResults(results, {code, now,
     label: conflicts.length
       ? `多源报价冲突（${conflicts.map(c => c.sourceId).join('/')}与${chosen.sourceId}同时点价差>${QUOTE_DIVERGENCE_PCT}%），未验证不挑赢家掩盖`
       : failover
-        ? `主源${primaryId}不可用，故障切换${chosen.sourceId}单源（不冒充双源验证）`
+        ? agreeing.length
+          ? `主源${primaryId}不可用，切换${chosen.sourceId}，与${agreeing.join('/')}独立源同时点一致`
+          : `主源${primaryId}不可用，故障切换${chosen.sourceId}单源（不冒充双源验证）`
         : agreeing.length
           ? `${chosen.sourceId}主源+${agreeing.join('/')}独立源同时点一致`
           : `${chosen.sourceId}单源（无独立源同时点印证）`};
@@ -214,7 +243,7 @@ const PROXY_KEYS = ['outerDiscNet', 'outerDisc', 'weiCha', 'entrustDiff',
 
 // 主力门禁合并：路由候选外/proxy/粒度错位一律拒绝或保留登记，
 // 通过者经 mainflow 分组归一（跨粒度不合并、跨厂商不造合并值）。
-export function gateMainForceResults(results, {scenario, code, date} = {}) {
+export function gateMainForceResults(results, {scenario, code, date, now} = {}) {
   const accepted = [], rejected = [], retainedNotForScenario = [];
   const expectedSources = [];
   for (const r of results ?? []) {
@@ -228,6 +257,7 @@ export function gateMainForceResults(results, {scenario, code, date} = {}) {
     const alias = MAIN_FLOW_ALIAS[r.sourceId] ?? r.sourceId;
     const reject = reason => rejected.push({sourceId: r.sourceId,
       status: 'rejected', reason});
+    if (!rec || typeof rec !== 'object') { reject('empty-record'); continue; }
     if (r.kind === 'proxy' || rec.kind === 'proxy' || rec.proxy === true ||
         (!rec.tiers && rec.mainNet == null &&
          PROXY_KEYS.some(k => rec[k] != null))) {
@@ -247,6 +277,19 @@ export function gateMainForceResults(results, {scenario, code, date} = {}) {
       retainedNotForScenario.push({sourceId: r.sourceId,
         reason: 'intraday-main-force-retained-not-daily', granularity: gran});
       continue;
+    }
+    if (rec.unit !== r.unit || typeof r.granularity !== 'string' ||
+        !r.granularity.split('+').includes(gran)) {
+      reject('main-force-unit-or-granularity-mismatch'); continue;
+    }
+    if (rec.authorized === false) { reject('main-force-unauthorized'); continue; }
+    if (date != null && rec.date !== date) { reject('main-force-cross-day'); continue; }
+    // 资金按自身粒度检查，不以报价的秒级复核窗口限制分钟或日级资金。
+    const minuteAt = typeof rec.time === 'string'
+      ? Date.parse(`${rec.date}T${rec.time}:00+08:00`) : null;
+    if ((rec.at != null && (!fin(rec.at) || shanghaiTradeDay(rec.at) !== rec.date)) ||
+        (fin(now) && ((fin(rec.at) && rec.at > now) || (fin(minuteAt) && minuteAt > now)))) {
+      reject('main-force-clock-invalid'); continue;
     }
     expectedSources.push(alias);
     accepted.push({...rec, source: alias,
@@ -315,7 +358,7 @@ export async function runRoutedCoreChain({code, market = 'sh',
     ? mergeQuoteResults(dispatched.quote, {code, now, maxAgeMs}) : null;
   const mainForce = dispatched.mainForce
     ? gateMainForceResults(dispatched.mainForce,
-        {scenario, code, date: targetDay}) : null;
+        {scenario, code, date: targetDay, now}) : null;
   const speedAnomaly = buildSpeedAnomalyEvidence(seriesPoints,
     {code, now, thresholds, vendorResults: dispatched.riseSpeed ?? []});
   // 全字段证据记账：此前只消费 quote/mainForce/riseSpeed，
@@ -417,16 +460,30 @@ export async function runRoutedCoreChain({code, market = 'sh',
     missing.push('routed-quote-conflict-with-core');
   }
   const gateBlocked = quote?.status === 'conflict' || !!coreQuoteConflict;
+  // 仅单条即时报价执行15秒复核。资金沿用原始粒度及独立判定。
+  const quoteAt = quote?.chosen?.at;
+  let end = now;
+  if (scenario === 'decision-15s' && coreArgs.decisionClock !== undefined) {
+    try { end = coreArgs.decisionClock(); } catch { end = null; }
+  }
+  const session = sessionOf(end);
+  const fresh = at => Number.isSafeInteger(end) && end >= now &&
+    Number.isSafeInteger(at) && at <= end && end - at <= QUOTE_AGREE_WINDOW_MS &&
+    shanghaiTradeDay(at) === targetDay && sessionOf(at) === session;
+  const usableForDecision = scenario === 'decision-15s' && symbolCount === 1 &&
+    coreArgs.isTradingDay === true && ['morning','afternoon'].includes(session) &&
+    !gateBlocked && core?.verdict?.status !== 'blocked' && quote?.status === 'ok' &&
+    core?.quote?.code === code && fresh(coreAt) && fresh(quoteAt) &&
+    mainForce?.verdict === 'usable';
   return {status: gateBlocked ? 'blocked' : 'not-blocked',
     gate: gateBlocked ? 'blocked' : 'not-blocked',
-    usableForDecision: !gateBlocked && quote?.status === 'ok' &&
-      mainForce?.verdict === 'usable',
+    usableForDecision,
     scenario, code, plan, dispatched, fieldEvidence, quote, mainForce,
     speedAnomaly,
     coreQuoteConflict, core, wired, missing,
     acceptance: 'not-formally-accepted',
     summary: `多源并行[${scenario}] 报价=${quote?.status ?? '未分发'}` +
-      `(${quote?.chosenSourceId ?? '无'}${quote?.failover ? ',failover单源' : ''}` +
+      `(${quote?.chosenSourceId ?? '无'}${quote?.failover ? ',failover' : ''}` +
       `${quote?.verified ? ',独立源一致' : ',未双源验证'})` +
       ` 涨速异动=自算calculated/${speedAnomaly.status}(未确认)` +
       ` 主力=${mainForce?.verdict ?? '未分发'}(厂商分档,proxy不冒充)` +

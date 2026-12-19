@@ -19,6 +19,7 @@ import {C329_BINDINGS,dispatchBinding,permissionFor} from './muse-wiring-runtime
 import {registry} from './muse-wiring-registry.mjs';
 import {payloadRejection,simulatedMarker,isNegativeBasisText} from './muse-wiring-state.mjs'; // 判定真源（死 import 已清）
 import {stripSensitive} from './muse-wiring-sensitive.mjs';
+import {adaptCoreChainHealth} from './muse-batch72-wire04.mjs';
 
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
 const code6=c=>/^\d{6}$/.test(String(c??''));
@@ -55,10 +56,12 @@ function evidenceGroup(items,expected,code,now,label){
   const foreign=list.filter(i=>i?.code!=null&&i.code!==code);
   // 证据完整性：须带目标 code、id 唯一、时点在决策前 1 天内；缺失/重复/陈旧一律 unknown
   const seenIds=new Set();
+  let identityConflict=false;
   const own=list.filter(i=>{
     if(i?.code!==code)return false;
-    if(i.id==null||seenIds.has(i.id))return false;
-    seenIds.add(i.id);
+    const id=typeof i.id==='string'?i.id.trim():Number.isSafeInteger(i.id)?String(i.id):'';
+    if(!id||seenIds.has(id)){identityConflict=true;return false;}
+    seenIds.add(id);
     const t=typeof i.time==='number'?i.time:Date.parse(i.time??'');
     if(!Number.isFinite(t)||t>now||now-t>24*3600_000)return false;
     if(simulatedMarker(i))return false; // 模拟证据不计真实证据（上限 candidate-simulated 由顶层 simulated 判定）
@@ -72,7 +75,7 @@ function evidenceGroup(items,expected,code,now,label){
   const look=noLookahead(own.filter(i=>i?.time!=null).map(i=>({name:i.id,time:i.time})),now);
   const counts={hit:0,miss:0,unknown:0};
   for(const j of judged)counts[j.status]=(counts[j.status]||0)+1;
-  return {label,expected,provided:list.length,excess,foreignDropped:foreign.length,
+  return {label,expected,provided:list.length,excess,identityConflict,foreignDropped:foreign.length,
     counts,combined:(look.ok&&!excess)?combineEvidence(judged):'unknown',
     lookaheadOk:look.ok,items:judged};
 }
@@ -87,19 +90,21 @@ export function runPipeline(input={},opts={}){
       fin(opts?.decisionFreshMs)&&opts.decisionFreshMs>0?opts.decisionFreshMs:VERDICT_POLICY.decisionFreshMs)};
   const traceAll=[];
   const stages={};
-  const now=input?.now, code=input?.code;
+  const now=fin(input.now)&&Number.isFinite(new Date(input.now).getTime())?input.now:null;
+  const code=input.code;
   const provenance=input?.provenance; // 'real' | 'simulated'，缺失即阻断（防模拟冒充真实）
   // H6 模拟扫描覆盖 book/trades/series/primary/backup/order（任一模拟
   // 输入上限 candidate-simulated，不因 provenance 自报 real 放行）
   const simulated=provenance==='simulated'||simulatedMarker({q:input?.quotes,e:[input?.patterns,input?.fourteen,input?.rules36],p:input?.pools,l:[input?.ledgerA,input?.ledgerB],r:input?.radar,b:input?.bars,pos:input?.positions,acct:input?.account,book:input?.book,trades:input?.trades,series:input?.series,primary:input?.primary,backup:input?.backup,order:input?.order,
     // batch26a H2：response/market/pool/sourcesMeta 模拟同样上限 candidate-simulated
     resp:input?.response,mkt:input?.market,pool:input?.pool,srcMeta:input?.sourcesMeta,
-    ntf:input?.notify,revEv:input?.reviewEvidence,revFeat:input?.reviewFeatures,sector:input?.sectorNative,fundamentals:input?.fundamentalsNative,technical:input?.technicalNative,oscillators:input?.oscillatorsNative,volatility:input?.volatilityNative,returns:input?.returnsNative,pricePosition:input?.pricePositionNative,volumeStructure:input?.volumeStructureNative,gapStructure:input?.gapStructureNative,candleStructure:input?.candleStructureNative,costStructure:input?.costStructureNative,trendStrength:input?.trendStrengthNative,moneyFlowIndex:input?.moneyFlowIndexNative,accumulation:input?.accumulationNative,cciWilliams:input?.cciWilliamsNative,ichimoku:input?.ichimokuNative,parabolicSar:input?.parabolicSarNative,aroon:input?.aroonNative,vortex:input?.vortexNative,chaikin:input?.chaikinNative,ultimateOscillator:input?.ultimateOscillatorNative,keltner:input?.keltnerNative,patterns6:input?.patterns6Native,radarOffline:input?.radarOfflineNative,fourteenRecheck:input?.fourteenRecheckNative,paperEquity:input?.paperEquityNative,mtf:input?.multiTimeframeNative});
+    ntf:input?.notify,revEv:input?.reviewEvidence,revFeat:input?.reviewFeatures,sector:input?.sectorNative,fundamentals:input?.fundamentalsNative,technical:input?.technicalNative,oscillators:input?.oscillatorsNative,volatility:input?.volatilityNative,returns:input?.returnsNative,pricePosition:input?.pricePositionNative,volumeStructure:input?.volumeStructureNative,gapStructure:input?.gapStructureNative,candleStructure:input?.candleStructureNative,costStructure:input?.costStructureNative,trendStrength:input?.trendStrengthNative,moneyFlowIndex:input?.moneyFlowIndexNative,accumulation:input?.accumulationNative,cciWilliams:input?.cciWilliamsNative,ichimoku:input?.ichimokuNative,parabolicSar:input?.parabolicSarNative,aroon:input?.aroonNative,vortex:input?.vortexNative,chaikin:input?.chaikinNative,ultimateOscillator:input?.ultimateOscillatorNative,keltner:input?.keltnerNative,patterns6:input?.patterns6Native,radarOffline:input?.radarOfflineNative,fourteenRecheck:input?.fourteenRecheckNative,paperEquity:input?.paperEquityNative,mtf:input?.multiTimeframeNative,strategyEvidence:input?.strategyEvidence});
 
   // ---- 0 入口守卫：输入/权限/跨日/时段/回包身份 ----
   {
     const reasons=[];const trace=[];
     const vi=validateInput({code,date:input?.targetDay});trace.push('takeover-06:validateInput');
+    if(!code6(code)||!Array.isArray(input.quotes))reasons.push('code-or-quotes-invalid');
     if(!vi.ok)reasons.push('input-invalid:'+vi.errors.join(','));
     if(!fin(now))reasons.push('now-missing:决策时点未注入');
     if(provenance!=='real'&&provenance!=='simulated')reasons.push('provenance-missing:数据来源未标注（real/simulated），防模拟冒充真实');
@@ -151,11 +156,14 @@ export function runPipeline(input={},opts={}){
       }
       const sourceAllowed=q=>acceptedSourceIds===null||
         acceptedSourceIds.has(normalizeSourceId(q?.source??q?.sourceId??''));
-      const usableQuotes=(input.quotes||[]).filter(sourceAllowed);
+      // 收紧单条报价门限时，在融合前过滤，不能用被拒报价刷新时钟。
+      const usableQuotes=input.quotes.filter(q=>sourceAllowed(q)&&
+        (policy.decisionFreshMs===FRESH.decisionMs||now-q?.at<=policy.decisionFreshMs));
       const droppedRejectedQuotes=(input.quotes||[]).length-usableQuotes.length;
       fused=fuseQuotes(usableQuotes,now,fin(input.tolPct)&&input.tolPct>0?Math.min(input.tolPct,0.5):0.5,code); // M6 tolPct 上限 0.5
       trace.push('takeover-03:fuseQuotes');
-      const ats=usableQuotes.filter(q=>q?.code===code&&fin(q.at)).map(q=>q.at);
+      const ats=usableQuotes.filter(q=>q?.code===code&&fin(q.at)&&q.at<=now&&
+        !payloadRejection(q)&&fin(q.price)&&q.price>0&&fused.sources?.includes(q.source)).map(q=>q.at);
       newestAt=ats.length?Math.max(...ats):null;
       const fresh=newestAt!=null&&decisionFresh(newestAt,now);
       trace.push('takeover-03:decisionFresh');
@@ -528,10 +536,57 @@ export function runPipeline(input={},opts={}){
         if(g.counts.unknown)reasons.push(`${g.label}-unknown:${g.counts.unknown}项判据缺失`);
         if(g.excess)reasons.push(`${g.label}-excess:${g.excess}项超期望条数，证据集不可信`);
       }
-      ev={patterns,fourteen,rules36,multiTimeframeAuxiliary:multiTimeframeNative,bars:{valid:vb.bars.length,foreignDropped:foreignBars,ok:vb.ok}};
+      // remaining7 任务C 策略证据进决策：调度15秒门未判定/串股/
+      // 伪造票数或可升级裁决一律 evidence unknown（incomplete，
+      // 不产信号）；K线挂载只认新增0票；自算突破站稳回踩提示与
+      // 失效、工作台异动进证据详情与裁决说明，研究口径不改
+      // 十四/36/形态正式计数、不单独升级或否决 candidate。
+      const se=input.strategyEvidence;
+      let strategyEvidence=null,strategyBlocked=false;
+      if(se!=null){
+        const attach=se.attachments&&typeof se.attachments==='object'
+          ?Object.values(se.attachments):[];
+        const forged=se.code!==code||se.votesAdded!==0
+          ||se.canUpgradeVerdict!==false
+          ||attach.some(a=>!a||a.votesAdded!==0
+            ||a.membershipChanged===true||a.eventsCreated>0
+            ||a.verdictChanged===true)
+          ||(se.klineBusiness&&se.klineBusiness.code!==code)
+          ||(se.workbench?.anomalies||[]).some(e=>e?.signal!==false);
+        if(forged){strategyBlocked=true;
+          reasons.push('strategy-evidence-forged:策略证据串股/伪造票数/异动冒充信号已隔离');}
+        else if(se.gate?.canSignal!==true){strategyBlocked=true;
+          reasons.push(`strategy-gate-undetermined:调度15秒门未判定(${se.gate?.reason??'missing'})不进信号,已排重点复核`);}
+        else{
+          strategyEvidence={code:se.code,gate:se.gate,
+            scheduling:se.scheduling??null,workbench:se.workbench??null,
+            klineBusiness:se.klineBusiness?{status:se.klineBusiness.status,
+              okScales:se.klineBusiness.okScales,
+              missingScales:se.klineBusiness.missingScales,
+              summary:se.klineBusiness.summary,
+              structureVotes:se.klineBusiness.structureVotes,
+              cardRows:se.klineBusiness.cardRows}:null,
+            attachments:Object.fromEntries(Object.entries(
+              se.attachments||{}).map(([k,a])=>[k,
+              {status:a.status,reason:a.reason??null,votesAdded:0}])),
+            selfCalc:se.selfCalc??null,votesAdded:0,
+            canUpgradeVerdict:false};
+          trace.push('muse-market-scheduling:decisionGate',
+            'muse-kline-business:attach5consumers',
+            'muse-workbench-market:detectWorkbenchAnomalies',
+            'muse-selfcalc:evaluateSelfCalcSignal');
+          if(se.selfCalc?.structure?.promptEligible)
+            reasons.push('breakout-hold-pullback-prompt:突破站稳回踩研究提示成立(非下单,不改正式计数)');
+          if(se.selfCalc?.overall==='evidence-invalidated')
+            reasons.push('breakout-hold-pullback-invalidated:结构证据已失效,提示撤销(不否决正式十四/36判定)');
+          if(se.workbench?.anomalies?.length)
+            reasons.push(`workbench-anomaly:${se.workbench.anomalies.map(e=>e.type).join(',')}(异动只观察已排调度复核,非信号)`);
+        }
+      }
+      ev={patterns,fourteen,rules36,multiTimeframeAuxiliary:multiTimeframeNative,strategyEvidence,bars:{valid:vb.bars.length,foreignDropped:foreignBars,ok:vb.ok}};
       const miss=(policy.requireFourteenHit&&fourteen.combined==='miss')||
                  (policy.requireRules36Hit&&rules36.combined==='miss');
-      const unknown=barsStale||(barsIn.length>0&&!vb.ok)||fourteen.combined==='unknown'||rules36.combined==='unknown'||
+      const unknown=patterns.excess>0||patterns.identityConflict||barsStale||strategyBlocked||(barsIn.length>0&&!vb.ok)||fourteen.combined==='unknown'||rules36.combined==='unknown'||
         (policy.requirePatternHit&&patterns.counts.hit===0&&patterns.counts.unknown>0);
       stages.evidence=stage('evidence',miss?'miss':(unknown?'unknown':'ok'),reasons,ev,trace);
     }
@@ -546,13 +601,14 @@ export function runPipeline(input={},opts={}){
     }else{
       const eventsIn=Array.isArray(input.radar)?input.radar:[];
       const foreign=eventsIn.filter(e=>e?.code&&e.code!==code).length;
-      const own=eventsIn.filter(e=>e?.code===code);
+      const own=eventsIn.filter(e=>e?.code===code&&fin(e.at)&&Number.isFinite(new Date(e.at).getTime()));
       const deduped=radarEvents(own,now);trace.push('takeover-03:radarEvents');
       const moves=dedupeMoves(own.map(e=>({code:e.code,type:e.type,at:e.at,ruleVersion:e.ruleVersion,window:e.window})));
       trace.push('takeover-02:dedupeMoves');
       const graded=deduped.map(e=>({...e,freshnessChecked:moveFreshness(new Date(e.at).toISOString(),new Date(now).toISOString(),FRESH.decisionMs)}));
       trace.push('takeover-02:moveFreshness');
-      const freshEvents=graded.filter(e=>e.freshness==='fresh');
+      const freshEvents=graded.filter(e=>e.freshness==='fresh'&&!e.conflict);
+      if(graded.some(e=>e.conflict))reasons.push('radar-conflict:同刻事件冲突，未判定');
       if(foreign)reasons.push(`radar-cross-stock-dropped:${foreign}`);
       if(graded.some(e=>e.freshness==='future'))reasons.push('radar-future-event:未来事件不作信号');
       if(!graded.length)reasons.push('radar-missing:无本股雷达事件不判ok');
@@ -641,7 +697,27 @@ export function runPipeline(input={},opts={}){
         frozenQty:targetPosRaw.frozenQty??ledgerTarget?.frozenQty,
         lockedQty:targetPosRaw.lockedQty??ledgerTarget?.lockedQty}:targetPosRaw;
       if(targetPos){sellable=sellableQty(targetPos,input.targetDay);trace.push('takeover-04:sellableQty');}
+      // 不用输入持仓覆盖双账的可卖上界。同股分笔先汇总，未知不补零。
+      if(sellable!=null){
+        for(const ledger of [input.ledgerA,input.ledgerB]){
+          if(!Array.isArray(ledger?.positions))continue;
+          const rows=ledger.positions.filter(p=>(p?.code??p?.symbol)===code);
+          const limits=rows.map(p=>p.available??p.availableQty??p.sellable);
+          if(limits.length&&limits.every(Number.isSafeInteger))
+            sellable=Math.min(sellable,limits.reduce((sum,q)=>sum+q,0));
+        }
+      }
       if(input.order){
+        const o=input.order;
+        if((o.day!=null&&o.day!==input.targetDay)||
+           (o.revision!=null&&o.revision!==input.ledgerA?.revision)||
+           (o.fingerprint!=null&&o.fingerprint!==input.ledgerA?.fingerprint))
+          reasons.push('order-ledger-mismatch:订单与双账日期或版本不符');
+        if(o.sellableQty!=null){
+          if(!Number.isSafeInteger(o.sellableQty)||o.sellableQty<0)
+            reasons.push('order-sellable-invalid');
+          else if(sellable!=null)sellable=Math.min(sellable,o.sellableQty);
+        }
         // batch26a：订单本体拒绝标志（blacklisted/quarantined 等）阻断
         if(payloadRejection(input.order))reasons.push('order-rejected:订单回包拒绝/黑名单，不判可交易');
         if(input.order.code!==code)
@@ -650,23 +726,35 @@ export function runPipeline(input={},opts={}){
             !acctIds.includes(String(input.order.accountId)))
           reasons.push('order-account-cross:订单账户与账户不一致');
         // M6 现金：买入金额不得超可用现金
-        const buyAmount=fin(input.order.amount)?input.order.amount
-          :(fin(input.order.qty)&&fin(price??input.order.price)
-            ?input.order.qty*(price??input.order.price):null);
+        const orderQty=qtyNum(o.qty);
+        const limit=o.price??o.limitPrice;
+        const cents=v=>fin(v)&&Number.isSafeInteger(Math.round(v*100))&&
+          Math.abs(v*100-Math.round(v*100))<1e-6?Math.round(v*100):null;
+        const limitCents=cents(limit);
+        if(limit!=null&&(!(limitCents>0)||limit>input.limitUp||limit<input.limitDown||
+           (o.limitPrice!=null&&o.limitPrice!==limit)||
+           (o.side==='buy'?price>limit:price<limit)))
+          reasons.push('order-limit-invalid:限价不符或当前价格不可成交');
+        const expected=Number.isSafeInteger(orderQty)&&limitCents!=null?orderQty*limitCents:null;
+        const amountCents=o.amount==null?expected:cents(o.amount);
+        if(!Number.isSafeInteger(amountCents)||amountCents<=0||
+            (expected!=null&&expected!==amountCents))
+          reasons.push('order-amount-invalid:缺少金额依据或与限价数量不符');
+        const buyAmount=amountCents/100;
+        cost=tradeCost(buyAmount,o.side,input.rates??{});
+        trace.push('takeover-04:tradeCost');
+        if(!fin(cost.value))reasons.push('order-cost-invalid:费用无法核实');
         const availCash=fin(rec?.availableCash)?rec.availableCash
           :fin(input.account?.availableCash)?input.account.availableCash:null;
         if(input.order.side==='buy'&&buyAmount!=null&&availCash!=null&&
-            buyAmount>availCash)
+            buyAmount+cost.value>availCash+1e-8)
           reasons.push('insufficient-cash:买入金额超可用现金');
         if(input.order.side==='buy'&&buyAmount!=null&&availCash==null)
           reasons.push('cash-unknown:可用现金未知，不判可买');
         fill=limitFill(input.order.side,price??input.order.price,input.limitUp,input.limitDown,input.volume);
         trace.push('takeover-04:limitFill');
         if(!fill.fillable)reasons.push('order-not-fillable:'+fill.reason);
-        if(fin(input.order.amount)){cost=tradeCost(input.order.amount,input.order.side,input.rates||{});
-          trace.push('takeover-04:tradeCost');}
-        const orderQty=qtyNum(input.order.qty);
-        if(input.order.qty!=null&&(!Number.isSafeInteger(orderQty)||orderQty<=0))
+        if(!Number.isSafeInteger(orderQty)||orderQty<=0)
           reasons.push('order-qty-invalid:订单数量非正整数，T+1无从核对');
         else if(input.order.side==='sell'&&sellable!=null&&orderQty>sellable)
           reasons.push(`t1-sellable-exceeded:可卖${sellable}<拟卖${orderQty}`);
@@ -681,7 +769,7 @@ export function runPipeline(input={},opts={}){
       const pnl=targetPos&&price!=null?positionPnL({qty:targetPos.qty??targetPos.shares,price,cost:targetPos.cost}):null;
       if(pnl)trace.push('takeover-04:positionPnL');
       const hard=reasons.some(r=>r.startsWith('ledger-')&&policy.requireLedgerBalanced)||
-        reasons.some(r=>r.startsWith('cannot-trade')||r.startsWith('order-not-fillable')||
+        reasons.some(r=>r.startsWith('cannot-trade')||r.startsWith('order-')||
           r.startsWith('t1-')||r.startsWith('drawdown-stop')||
           r.startsWith('account-cross')||r.startsWith('account-missing')||
           r.startsWith('account-unbound')||r.startsWith('order-qty-invalid')||
@@ -700,7 +788,15 @@ export function runPipeline(input={},opts={}){
     const trace=[];const reasons=[];
     if(input.notify&&typeof input.notify.state==='string'){
       // 第二十轮：真实回执状态原样判定，受理不等于实收，不伪造迁移。
-      const st=input.notify.state;
+      const receipt=input.notify;
+      let st=receipt.state;
+      if(st==='confirmed'&&(receipt.code!==code||!Number.isSafeInteger(receipt.at)||
+          receipt.at<=0||receipt.at>now||receipt.conflict||payloadRejection(receipt)||
+          simulatedMarker(receipt)||!receipt.source||!receipt.channel||
+          new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai'}).format(receipt.at)!==input.targetDay)){
+        st='unknown';
+        reasons.push('receipt-unbound:实收缺少同股当日无冲突回执');
+      }
       if(st==='rejected')reasons.push('receipt-rejected:回执明确拒绝');
       else if(st==='accepted')reasons.push('receipt-accepted-not-confirmed:网关受理不等于实收');
       else if(st!=='confirmed')reasons.push('receipt-'+st+':回执未决不记成功');
@@ -730,17 +826,38 @@ export function runPipeline(input={},opts={}){
     const rets=Array.isArray(input.reviewReturns)?input.reviewReturns:[];
     const hr=hitRate(rets,input.hitThresholdPct??0);trace.push('takeover-05:hitRate');
     const po=payoff(rets);trace.push('takeover-05:payoff');
-    const health=strategyHealth(rets);trace.push('takeover-05:strategyHealth');
+    // 12复盘学习：健康结论必须经逐样本溯源复算。裸 reviewReturns
+    // 或与 reviewSamples 不一致的收益只保留描述统计，health 恒 unknown，
+    // 不得把无来源/串样本收益升级为 healthy（复用 wire04 既有判定）。
+    const healthEvidence=adaptCoreChainHealth({reviewReturns:rets,
+      reviewSamples:input.reviewSamples,reviewReturnsMeta:input.reviewReturnsMeta});
+    const health={...strategyHealth(rets),health:healthEvidence.health,
+      provenanceStatus:healthEvidence.status,
+      provenanceReasons:healthEvidence.reasons??[],
+      acceptance:'not-formally-accepted'};
+    trace.push('takeover-05:strategyHealth','wire04:adaptCoreChainHealth');
     const evd=reviewEvidence(input.reviewEvidence||{});trace.push('takeover-05:reviewEvidence');
-    const learn=learningState(input.learningState||'pending',input.reviewEvidence||{});
+    const look=noLookahead(input.reviewFeatures??[],now);
+    // T+n 至少需要 n 个自然日。该下界只否决不可能成熟的窗口，
+    // 不替代主工程的交易日历、首次提示时刻及样本冻结证据。
+    if(evd.complete){
+      const row=input.reviewEvidence;
+      const days=Number(String(row.window).trim().replace(/^T\+/i,''));
+      const elapsed=Date.parse(input.targetDay)-Date.parse(String(row.signalDate).slice(0,10));
+      if(row.code!==code)evd.missing.push('review-cross-stock');
+      if(!fin(elapsed)||elapsed<days*86400000)evd.missing.push('window-not-mature');
+      if(!look.ok||guardBlocked)evd.missing.push('decision-or-feature-time-invalid');
+      if(evd.missing.length)evd.complete=evd.learnable=false;
+    }
+    const learn=learningState(input.learningState||'pending',evd.learnable?input.reviewEvidence:{});
     trace.push('takeover-05:learningState');
-    const look=noLookahead((input.reviewFeatures||[]).map(f=>({name:f?.name,time:f?.time})),now);
     trace.push('takeover-05:noLookahead');
     if(!look.ok)reasons.push('review-lookahead:'+(look.violations||[look.reason||'unknown']).join(','));
     if(!evd.complete)reasons.push('review-evidence-incomplete:'+evd.missing.join(','));
     if(hr.kind==='missing')reasons.push('review-no-valid-samples');
+    else if(health.health==='unknown')reasons.push('review-health-provenance:'+health.provenanceStatus);
     stages.review=stage('review',!look.ok?'blocked':(reasons.length?'unknown':'ok'),reasons,
-      {windows,hitRate:hr,payoff:po,health,evidence:evd,learning:learn},trace);
+      {windows,hitRate:hr,payoff:po,health,healthEvidence,evidence:evd,learning:learn},trace);
     traceAll.push(...stages.review.trace);
   }
 
@@ -788,6 +905,7 @@ export function runPipeline(input={},opts={}){
     verdict={status:simulated?'candidate-simulated':'candidate',
       explain:`十四${ev.fourteen.counts.hit}/14、36规则${ev.rules36.counts.hit}/36、形态命中${ev.patterns.counts.hit}/6，`+
         `融合价${price}(${fused.kind}/${fused.confidence})，双账平衡，池内=${inPool}`+
+        (ev.strategyEvidence?`，策略证据调度门${ev.strategyEvidence.gate?.state}/K线挂载${Object.values(ev.strategyEvidence.attachments).filter(a=>a.status==='attached').length}/5新增0票/自算${ev.strategyEvidence.selfCalc?.overall}结构${ev.strategyEvidence.selfCalc?.structure?.state}`:'')+
         (simulated?'；模拟回包仅联调，不得作真实信号/下单依据':'')};
   }
   return stripSensitive({code:code??null,provenance:provenance??null,simulated,now:now??null,

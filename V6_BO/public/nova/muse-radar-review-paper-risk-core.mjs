@@ -22,6 +22,7 @@ const PATCH_FIELDS = [
   'reviewEvidence',
   'reviewReturns',
   'reviewSamples',
+  'reviewReturnsMeta',
   'learning',
   'account',
   'positions',
@@ -148,6 +149,7 @@ function quarantineReview(patch) {
   patch.reviewEvidence = null;
   patch.reviewReturns = null;
   patch.reviewSamples = null;
+  patch.reviewReturnsMeta = null;
 }
 
 function quarantinePaper(patch) {
@@ -410,6 +412,39 @@ function processReview({
           quarantineReview(patch);
           addIssue(domain, 'review-provenance-mismatch');
           reviewQuarantined = true;
+        }
+      }
+
+      // 12复盘学习：逐样本溯源必须与本次 pick-review 回包逐条对应，
+      // 异源/异日/无对应行窗口的样本整组隔离，不让外来收益进健康判定。
+      if (!reviewQuarantined && patch.reviewSamples != null) {
+        const rows = Array.isArray(view.rows) ? view.rows : [];
+        const samplesOk = Array.isArray(patch.reviewSamples) &&
+          patch.reviewSamples.length > 0 &&
+          patch.reviewSamples.every(sample =>
+            isObject(sample) &&
+            sample.signalDate === view.day &&
+            sample.source === '/api/decision-center/pick-review' &&
+            rows.some(row =>
+              isObject(row) &&
+              row.code === sample.code &&
+              row.freezeHash === sample.freezeHash &&
+              [...(row.windows?.observed ?? []), ...(row.windows?.zeroChange ?? [])]
+                .some(win => {
+                  const raw = win?.days ?? win?.window ?? win?.horizon;
+                  const days = Number.isSafeInteger(raw) ? raw
+                    : (typeof raw === 'string' && /^T\+(\d+)$/i.test(raw.trim())
+                      ? Number(raw.trim().slice(2)) : null);
+                  return days === sample.horizonDays && win.change === sample.returnPct;
+                })
+            )
+          );
+        if (!samplesOk) {
+          patch.reviewReturns = null;
+          patch.reviewSamples = null;
+          patch.reviewReturnsMeta = null;
+          addIssue(domain, 'review-samples-provenance-mismatch');
+          skipped.push('review:samples-provenance-mismatch');
         }
       }
     }
