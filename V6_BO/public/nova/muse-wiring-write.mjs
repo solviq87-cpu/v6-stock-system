@@ -53,6 +53,10 @@ const missing = (object, key) =>
   object[key] === "";
 
 export function planWrite({ route, role, body } = {}) {
+  // batch26b：route 单次字符串快照，String 对象/toString 翻转不让
+  // 规格判定与后续 route=== 守卫（receiver-read/paper 归属）分叉。
+  try { route = typeof route === 'string' ? route : String(route ?? ''); }
+  catch { route = ''; }
   const method = "POST";
   const normalizedBody = body == null ? {} : body;
   const result = {
@@ -369,6 +373,8 @@ const STATE_GROUP = (s) => {
   return null;
 };
 export function writeVerification(route, body = {}, back, ack) {
+  try { route = typeof route === 'string' ? route : String(route ?? ''); }
+  catch { route = ''; }
   const fail = (reason, extra = {}) => ({ ok: false, reason, ...extra });
   // batch25b：body 非普通对象/回读毒化 getter 只判不通过不抛穿
   if (!isPlainObj(body)) return fail('写入正文非普通对象，不 verified');
@@ -727,6 +733,17 @@ export async function executeWrite({
   // batch21 A-H3：核对目标深克隆冻结，POST 中途改写嵌套字段不偷换基准
   const deepFreeze=(v)=>{if(v&&typeof v==='object'){for(const x of Object.values(v))deepFreeze(x);Object.freeze(v);}return v;};
   const verifyBody=deepFreeze(JSON.parse(JSON.stringify(plan.body)));
+  // batch26b：回读路由在 POST 前预检——旧口径先落库才发现回读路由
+  // 无权限/不存在，写已生效却无法核对。readRoute 同样字符串快照。
+  let backRoute = null;
+  if (requireReadback === true) {
+    try { backRoute = readRoute != null && readRoute !== ''
+      ? String(readRoute) : WRITE_READBACK_ROUTES[plan.route]; }
+    catch { backRoute = null; }
+    if (!backRoute || !permissionFor(role, 'GET', backRoute).allow)
+      return { ok: false, state: 'readback-failed',
+        reason: '回读路由无权限或不存在，POST 前拒绝，不产生无核对写' };
+  }
   const canon=(v)=>Array.isArray(v)?v.map(canon):v&&typeof v==='object'
     ?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v;
   const flightKey=(gate.sub||role)+'|'+plan.route+'|'+JSON.stringify(canon(verifyBody));
@@ -769,33 +786,26 @@ export async function executeWrite({
         note: timedOut ? '写请求超时，结果未知（可能迟到落库）；保留幂等键，同键重试查终态，禁止换键重写' : undefined };
     }
 
+    // batch26b：POST 后全部返回带 idempotencyKey，调用方同键重试查
+    // 终态，不因拿不到键而换键重写（与 writeReadback 同口径）。
     // 正向 ack：无确认对象（undefined/标量）不得报成功
     if (!result || typeof result !== 'object' || Array.isArray(result)) {
-      return { ok: false, state: "rejected", reason: '写无正向确认，不报成功' };
+      return { ok: false, state: "rejected", idempotencyKey, reason: '写无正向确认，不报成功' };
     }
     const ackEnv = validateEnvelope(result, { kind: 'ack' });
     if (!ackEnv.ok) {
       return { ok: false, state: ackEnv.state === 'rejected' ? 'rejected' : 'invalid-ack',
-        result: stripSensitive(result), reason: ackEnv.reason };
+        idempotencyKey, result: stripSensitive(result), reason: ackEnv.reason };
     }
     // 业务拒绝（ok:false/allowed:false/error）不得报成功
     if (businessRejection(result)) {
-      return { ok: false, state: "rejected", result: stripSensitive(result),
+      return { ok: false, state: "rejected", idempotencyKey, result: stripSensitive(result),
         reason: redactText(result?.error?.message ?? result?.error ?? result?.reason ?? '业务拒绝') };
     }
     if (!regate()) return revokedMidWrite(idempotencyKey, result);
     if (requireReadback !== true) {
-      return { ok: false, state: "done-unverified", trusted: false, result: stripSensitive(result),
+      return { ok: false, state: "done-unverified", trusted: false, idempotencyKey, result: stripSensitive(result),
         note: '未回读核对，不作成功签收' };
-    }
-    const backRoute = readRoute || WRITE_READBACK_ROUTES[plan.route];
-    if (backRoute && !permissionFor(role, 'GET', backRoute).allow) {
-      return { ok: false, state: "readback-failed", result: stripSensitive(result),
-        reason: '回读路由无权限，不报成功' };
-    }
-    if (!backRoute) {
-      return { ok: false, state: "readback-failed", result: stripSensitive(result),
-        reason: '无回读路由，无法核对，不报成功' };
     }
     let back;
     try {
@@ -807,7 +817,7 @@ export async function executeWrite({
     }
     if (businessRejection(back) ||
         !validateEnvelope(Array.isArray(back) ? { items: back } : back).ok) {
-      return { ok: false, state: "readback-failed", result: stripSensitive(result),
+      return { ok: false, state: "readback-failed", idempotencyKey, result: stripSensitive(result),
         readback: stripSensitive(back), reason: '回读信封不通过/业务拒绝' };
     }
     let verified;
@@ -820,11 +830,11 @@ export async function executeWrite({
         : (strictOk || post.sufficient === true));
     } catch { verified = false; }
     if (!post.ok) {
-      return { ok: false, state: 'postcondition-failed', result: stripSensitive(result),
+      return { ok: false, state: 'postcondition-failed', idempotencyKey, result: stripSensitive(result),
         readback: stripSensitive(back), reason: post.reason };
     }
     if (!verified) {
-      return { ok: false, state: "readback-mismatch", result: stripSensitive(result),
+      return { ok: false, state: "readback-mismatch", idempotencyKey, result: stripSensitive(result),
         readback: stripSensitive(back), reason: '回读与写入不一致，不报成功' };
     }
     // 前端信任口径（第五轮）：浏览器内自建 authority 与集成方权威代码层
@@ -832,14 +842,14 @@ export async function executeWrite({
     // allowUntrusted 路径即便回读一致也不报 done（身份未验证，服务端
     // 才是授权真源），降级 done-unverified 且不释放幂等键。
     if (!gate.registered) {
-      return { ok: false, state: "done-unverified", trusted: false,
+      return { ok: false, state: "done-unverified", trusted: false, idempotencyKey,
         result: stripSensitive(result), readback: stripSensitive(back),
         note: '身份未经服务端会话验证（allowUntrusted），回读一致也不作成功签收' };
     }
     if (!regate()) return revokedMidWrite(idempotencyKey, result, back);
     settleIdempotencyKey(idemScope, true);
     return { ok: true, state: "done", trusted: false, authorityRegistered: true,
-      result: stripSensitive(result), readback: stripSensitive(back),
+      idempotencyKey, result: stripSensitive(result), readback: stripSensitive(back),
       note: '前端登记核对通过不等于服务端授权，服务端仍须验 token/会话' };
   } catch (err) {
     // batch25b：POST 已发后的意外异常结果未知，保留幂等键禁止换键重写

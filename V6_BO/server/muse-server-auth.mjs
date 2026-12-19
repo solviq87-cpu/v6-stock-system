@@ -177,28 +177,47 @@ export function createServerAuth({
   }
 
   const sessionAuthority = createSessionTrustAuthority();
-  // 已签发会话表有界/弱引用（第六轮）：sid -> WeakRef<session>[]，会话对象
-  // 本身不被强引用保留（verifyToken 高频调用不泄漏）；每 sid 与 sid 总数
-  // 均有上限，超限淘汰最旧登记（被淘汰会话 authorize fail-closed，
-  // verifyToken 可重新签发）。吊销时遍历存活 WeakRef 注销权威快照。
+  // 已签发会话表弱引用：sid -> Set<WeakRef<session>>，会话对象本身不被
+  // 强引用保留；吊销时遍历存活 WeakRef 注销权威快照。
+  // batch26b：isIssued 改 WeakMap O(1) 查询——旧实现每次 verify/authorize
+  // 全量 filter 该 sid 全部 WeakRef，高频请求二次方耗时（实测 20k 次
+  // verify 43s、每 1000 次 authenticateAndAuthorize 耗时线性增长），
+  // 持合法 token 即可拖垮进程。死引用只在集合超阈值时摊销压缩。
   const issuedSessions = new Map();
-  const liveRefs = (sid) => {
-    const refs = issuedSessions.get(sid);
-    if (!refs) return [];
-    const live = refs.filter((r) => r.deref());
-    if (live.length) issuedSessions.set(sid, live);
-    else issuedSessions.delete(sid);
-    return live;
+  const issuedBySession = new WeakMap(); // session -> sid（签发时钉死）
+  let lastSidSweep = 0;
+  // entry: { refs:Set<WeakRef>, compactedAt:number }——压缩按倍增
+  // 摊销：集合涨到上次压缩后规模 2 倍才再全扫，避免超阈值后每
+  // 请求 O(n)（死引用未被 GC 时集合只涨不缩）。
+  const compactRefs = (sid, { revokeExpired = false, keep = null } = {}) => {
+    const entry = issuedSessions.get(sid);
+    if (!entry) return 0;
+    const { refs } = entry;
+    const t = now();
+    for (const ref of [...refs]) {
+      const sess = ref.deref();
+      if (!sess) { refs.delete(ref); continue; }
+      if (revokeExpired && sess !== keep) {
+        let exp; try { exp = sess.expiresAt; } catch { exp = NaN; }
+        if (!Number.isFinite(exp) || t >= exp) {
+          sessionAuthority.revoke(sess);
+          refs.delete(ref);
+        }
+      }
+    }
+    entry.compactedAt = refs.size;
+    if (refs.size === 0) issuedSessions.delete(sid);
+    return refs.size;
   };
   const revokeIssued = (sid) => {
-    for (const ref of issuedSessions.get(sid) ?? []) {
+    for (const ref of issuedSessions.get(sid)?.refs ?? []) {
       const sess = ref.deref();
       if (sess) sessionAuthority.revoke(sess);
     }
     issuedSessions.delete(sid);
   };
-  const isIssued = (session) =>
-    liveRefs(session.sid).some((r) => r.deref() === session);
+  const isIssued = (session, sid) =>
+    issuedBySession.get(session) === sid;
   // 毒化记录/会话 getter 抛错一律 fail-closed 不 throw（batch21 中风险）
   const safeGet = (obj, key) => { try { return obj?.[key]; } catch { return undefined; } };
   const recordSane = (record, sid, sub) => {
@@ -217,33 +236,26 @@ export function createServerAuth({
     };
     if (revoked) return session; // 已吊销不登记权威，gate 必然拒绝
     sessionAuthority.register(session);
-    let refs = liveRefs(record.sid);
-    refs.push(new WeakRef(session));
-    // batch23b M5：淘汰不误杀存活/在途会话——只回收已过期快照，
-    // 存活会话超上限保留登记（软上限；WeakRef 不强引用，死引用
-    // 由 liveRefs/pruneExpired 清理）。旧口径超限吊销最旧存活
-    // 会话致在途请求被误杀；revoke/setRole 仍覆盖全部存活登记。
-    if (refs.length > maxIssuedSessionsPerSid) {
-      const t = now();
-      refs = refs.filter((ref) => {
-        const sess = ref.deref();
-        if (!sess) return false;
-        let exp; try { exp = sess.expiresAt; } catch { exp = NaN; }
-        if (sess !== session && (!Number.isFinite(exp) || t >= exp)) {
-          sessionAuthority.revoke(sess);
-          return false;
-        }
-        return true;
-      });
+    issuedBySession.set(session, record.sid);
+    let entry = issuedSessions.get(record.sid);
+    if (!entry) {
+      entry = { refs: new Set(), compactedAt: 0 };
+      issuedSessions.set(record.sid, entry);
     }
-    issuedSessions.delete(record.sid); // 刷新 FIFO 顺序
-    issuedSessions.set(record.sid, refs);
-    if (issuedSessions.size > maxIssuedSids) {
-      // 只回收无存活登记的 sid；全存活时软超限不误杀
+    entry.refs.add(new WeakRef(session));
+    // batch23b M5：淘汰不误杀存活/在途会话——只回收已过期快照，
+    // 存活会话超上限保留登记（软上限）。batch26b：压缩倍增摊销，
+    // 不再每请求 O(n)。
+    if (entry.refs.size > Math.max(1024, maxIssuedSessionsPerSid * 8,
+        entry.compactedAt * 2))
+      compactRefs(record.sid, { revokeExpired: true, keep: session });
+    if (issuedSessions.size > maxIssuedSids &&
+        (lastSidSweep === 0 || issuedSessions.size - lastSidSweep >= 1024)) {
+      // 只回收无存活登记的 sid；全存活时软超限不误杀（摊销扫描）
+      lastSidSweep = issuedSessions.size;
       for (const sid of [...issuedSessions.keys()]) {
         if (issuedSessions.size <= maxIssuedSids) break;
-        if (sid !== record.sid && liveRefs(sid).length === 0)
-          issuedSessions.delete(sid);
+        if (sid !== record.sid) compactRefs(sid);
       }
     }
     return session;
@@ -302,8 +314,15 @@ export function createServerAuth({
    *  x-role / x-user 等自报头一律忽略。 */
   function authenticate(headers = {}) {
     let raw;
-    try { raw = headers?.authorization ?? headers?.Authorization; }
-    catch { return { ok: false, reason: 'invalid-token' }; } // batch25b 毒化 getter fail-closed
+    try {
+      const lower = headers?.authorization;
+      const upper = headers?.Authorization;
+      // batch26b：大小写重复 Authorization 值冲突一律拒绝，不让
+      // 代理/适配层与本层各取一份身份（同值重复无害放行）。
+      if (lower != null && upper != null && lower !== upper)
+        return { ok: false, reason: 'invalid-token' };
+      raw = lower ?? upper;
+    } catch { return { ok: false, reason: 'invalid-token' }; } // batch25b 毒化 getter fail-closed
     if (typeof raw !== 'string') return { ok: false, reason: 'missing-token' };
     const m = /^Bearer ([A-Za-z0-9._-]+)$/.exec(raw.trim());
     if (!m) return { ok: false, reason: 'invalid-token' };
@@ -323,7 +342,7 @@ export function createServerAuth({
       sessAccounts = session?.accountIds;
     } catch { return denyAuth; }
     if (!session || typeof sid !== 'string' || revokedSids.has(sid) ||
-        !isIssued(session)) {
+        !isIssued(session, sid)) {
       return denyAuth;
     }
     // batch21 B-H1：authorize 与 executor gate 口径一致——会话快照已
@@ -435,7 +454,7 @@ export function createServerAuth({
     for (const [sid, at] of revokedSids)
       if (t - at > maxTtlMs + clockSkewMs) revokedSids.delete(sid);
     // 顺带清理已回收的 WeakRef 登记，issuedSessions 不随调用次数增长
-    for (const sid of [...issuedSessions.keys()]) liveRefs(sid);
+    for (const sid of [...issuedSessions.keys()]) compactRefs(sid);
     return removed;
   }
 

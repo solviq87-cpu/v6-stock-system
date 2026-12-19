@@ -54,7 +54,13 @@ export function judgeEvidence(items=[]){
   if(!Array.isArray(items))return[];
   return items.map(it=>{
     if(it&&typeof it==='object'&&(payloadRejection(it)||simulatedMarker(it))) return {id:it?.id??null,status:"unknown",value:null,reason:"payload-rejected-or-simulated"};
-    if(it&&typeof it==='object'&&[it.basis,it.evidence,it.source].some(v=>typeof v==='string'&&isNegativeBasisText(v)))
+    // batch26a：basis/evidence/source 对象形否定依据（{note:'无证据'}）
+    // 与字符串形同口径 unknown，不因包装形态判 hit
+    const negBasis=(v,d=0)=>d>4?true:typeof v==='string'?isNegativeBasisText(v)
+      :Array.isArray(v)?v.some(x=>negBasis(x,d+1))
+      :v&&typeof v==='object'?['note','reason','text','description','verdict','detail']
+        .some(k=>negBasis(v[k],d+1)):false;
+    if(it&&typeof it==='object'&&[it.basis,it.evidence,it.source].some(v=>negBasis(v)))
       return {id:it?.id??null,status:"unknown",value:null,reason:"basis-negative"};
     if(!fin(it?.value)||!fin(it?.threshold)) return {id:it?.id??null,status:"unknown",value:null};
     const OPS={">=":(a,b)=>a>=b,">":(a,b)=>a>b,"<=":(a,b)=>a<=b,"<":(a,b)=>a<b,"==":(a,b)=>a===b}; if(!Object.hasOwn(OPS,it.op))return{id:it.id??null,status:"unknown",value:null,reason:"op-unknown"}; const ok=OPS[it.op](it.value,it.threshold);
@@ -96,14 +102,24 @@ export function receiptTransition(cur,next){
 }
 // 10 UI状态
 export function uiState({loading,error,rows,permission}={}){
-  if(permission===false) return "noPermission";
+  // batch26a：permission 明确否定值域（false/0/'false'/'0'）同口径，
+  // 字符串/数字形不得绕过无权限视图报 ready
+  if(permission===false||permission===0||
+     (typeof permission==='string'&&['false','0','no','denied'].includes(permission.trim().toLowerCase())))
+    return "noPermission";
   if(error&&typeof error==='object'&&payloadRejection(error)) return "error";
   if(loading) return "loading";
   if(error) return "error";
   if(!Array.isArray(rows)) return "missing";
   // batch25a：null/标量/稀疏行不是业务行，不判 ready
-  for(let i=0;i<rows.length;i++)
-    if(!rows[i]||typeof rows[i]!=="object"||Array.isArray(rows[i])) return "error";
+  for(let i=0;i<rows.length;i++){
+    const r=rows[i];
+    // batch26a：Map/Set/Date 等非普通对象行不是业务行，不判 ready
+    if(!r||typeof r!=="object"||Array.isArray(r)||r instanceof Map||
+       r instanceof Set||r instanceof Date) return "error";
+    const proto=Object.getPrototypeOf(r);
+    if(proto!==Object.prototype&&proto!==null) return "error";
+  }
   if(rows.some(r=>simulatedMarker(r))) return "simulated";
   const good=rows.filter(r=>!rowRejection(r));
   if(rows.length&&!good.length) return "error";

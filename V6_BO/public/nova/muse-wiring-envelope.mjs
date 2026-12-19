@@ -77,6 +77,14 @@ const normStatus = (v) => String(v).trim().toLowerCase()
 export function validateEnvelope(payload, { kind = 'any', structuralOnly = false } = {}) {
   if (payload == null) return { ok: false, state: 'missing', reason: '回包缺失' };
   if (!isPlain(payload)) return { ok: false, state: 'invalid', reason: '回包信封必须是普通对象' };
+  // batch26a：原型污染键（__proto__/constructor.prototype）信封不可信，
+  // 下游合并/投影不得把 validated 等信任字段写进原型链
+  for (const k of Object.keys(payload)) {
+    const nk = normKey(k);
+    if (nk === 'proto' || (nk === 'constructor' && isPlain(payload[k]) &&
+        Object.keys(payload[k]).some((x) => normKey(x) === 'prototype')))
+      return { ok: false, state: 'invalid', reason: '回包含原型污染键，判定不可信' };
+  }
   // batch24a H3：访问器属性校验后翻转（TOCTOU），structuralOnly 亦拒绝
   if (hasAccessorProperty(payload))
     return { ok: false, state: 'invalid', reason: '回包含访问器属性，判定不可信' };
@@ -440,6 +448,10 @@ export function semanticsEntryGate(id, payload) {
   if (payload == null) return { ok: true, empty: true };
   if (Array.isArray(payload)) {
     if (!payload.length) return { ok: true, empty: true };
+    // batch26a H1：数组载荷模拟判定与对象形同口径（此前只查拒绝/身份，
+    // [{simulated:true}] 直达 handler 判真实通过）
+    if (simulatedMarker(payload))
+      return { ok: false, state: 'rejected', reason: '模拟载荷不判真实通过' };
     if (payloadRejection(payload))
       return { ok: false, state: 'rejected', reason: '数组载荷含信封拒绝，不进 handler' };
     for (const el of payload) {
@@ -811,7 +823,9 @@ export function createSessionTrustAuthority() {
       // 登记后增删账户视为篡改；缺失=null（未声明归属，集成义务另行核对）。
       let accountIds = null;
       if (session.accountIds != null) {
+        // batch26b：先查长度再展开/遍历，稀疏大数组不致 DoS（与 auth 同口径）
         if (!Array.isArray(session.accountIds) ||
+            session.accountIds.length > 1000 ||
             session.accountIds.some((a) => typeof a !== 'string' || !a || a.trim() !== a))
           throw new Error('session-authority: accountIds 必须是无空白字符串数组');
         accountIds = Object.freeze([...new Set(session.accountIds)]);
@@ -833,8 +847,11 @@ export function createSessionTrustAuthority() {
       if (session.role !== snap.role || session.sub !== snap.sub ||
           ((session.sid ?? null) !== snap.sid))
         return { ok: false, reason: '会话登记后被篡改，拒绝执行' };
+      // batch26b：登记后 accountIds 被换成稀疏大数组时先查长度，
+      // 不展开致 DoS（auth snapshotRecord 已同口径，gate 曾漏）。
       const curAccounts = session.accountIds == null ? null
-        : Array.isArray(session.accountIds) ? [...new Set(session.accountIds)] : 'invalid';
+        : Array.isArray(session.accountIds) && session.accountIds.length <= 1000
+          ? [...new Set(session.accountIds)] : 'invalid';
       if (JSON.stringify(curAccounts) !== JSON.stringify(snap.accountIds))
         return { ok: false, reason: '会话账户归属登记后被篡改，拒绝执行' };
       if (isTruthyFlag(session.revoked)) return { ok: false, reason: '会话已吊销' };

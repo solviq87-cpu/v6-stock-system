@@ -284,7 +284,8 @@ test('写入:回读不一致/无回读/业务拒绝/apply抛错均不报成功�
       readback: async () => ({ positions: [{ code: '000001', qty: 1 }] }),
     },
     {
-      name: 'no-readback', state: 'readback-failed',
+      // batch26b：无 readback 在 apply 前拒绝（不落库），非终态不回放
+      name: 'no-readback', state: 'not-registered', preApply: true,
       apply: async (b) => ({ ok: true, ...b }), readback: undefined,
     },
     {
@@ -316,9 +317,14 @@ test('写入:回读不一致/无回读/业务拒绝/apply抛错均不报成功�
     assert.equal(out.ok, false, s.name);
     assert.equal(out.state, s.state, s.name);
     const replay = await f.writeExecutor.execute(args);
-    assert.equal(replay.replayed, true, s.name);
-    assert.equal(replay.state, s.state, s.name);
-    assert.equal(applied, 1, s.name + ' 重放不得重执行');
+    if (s.preApply) {
+      assert.equal(replay.state, s.state, s.name);
+      assert.equal(applied, 0, s.name + ' apply 前拒绝不得落库');
+    } else {
+      assert.equal(replay.replayed, true, s.name);
+      assert.equal(replay.state, s.state, s.name);
+      assert.equal(applied, 1, s.name + ' 重放不得重执行');
+    }
     assert.equal(JSON.stringify(out).includes('sk-abcdefgh'), false, s.name + ' 错误信息须脱敏');
   }
 });

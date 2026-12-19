@@ -50,6 +50,21 @@ export function createServerHandler({
       headers = headers && typeof headers === 'object' && !Array.isArray(headers)
         ? { ...headers } : {};
     } catch { return fail(400, 'bad-headers'); }
+    // batch26b：敏感头大小写重复且值冲突一律拒绝——旧口径只取小写
+    // 一份，代理/适配层取另一份时身份/幂等键口径分叉（去重失效）。
+    for (const name of ['authorization', 'x-idempotency-key', 'x-role']) {
+      const vals = Object.entries(headers)
+        .filter(([k]) => k.toLowerCase() === name)
+        .map(([, v]) => v).filter((v) => v != null);
+      if (vals.length > 1 && vals.some((v) => v !== vals[0]))
+        return fail(400, 'duplicate-header-conflict');
+    }
+    // batch26b：auth 抛错收敛 503，不裸 500（写后复核另带 state unknown）
+    const safeGate = (args) => {
+      try { return auth.authenticateAndAuthorize(args); }
+      catch { return { ok: false, status: 503,
+        reason: 'session-store-unavailable', session: null }; }
+    };
     const m = String(method ?? '');
     // 原始路径先查点段/编码分隔符：URL 解析器会归一化 /api/./x，
     // 归一化后再查等于放行，须在原始串上拒绝。
@@ -76,7 +91,7 @@ export function createServerHandler({
     }
     if (m !== 'GET' && m !== 'POST') return fail(405, 'method-not-allowed');
 
-    const gate = auth.authenticateAndAuthorize({
+    const gate = safeGate({
       headers, method: m, route: path,
       claimedRole: headers['x-role'] ?? headers['X-Role'] ?? query.role,
     });
@@ -89,11 +104,16 @@ export function createServerHandler({
     const session = gate.session;
 
     if (m === 'GET') {
-      const handler = readHandlers[path];
+      let handler;
+      try { handler = readHandlers[path]; } catch { handler = null; }
       if (typeof handler !== 'function') return fail(501, 'handler-not-registered', { route: path });
       let result;
       try {
-        result = await handler({ session, query, route: path });
+        // batch26b：handler 只拿会话副本，改写不污染写后/读后复核基准
+        result = await handler({ session: { ...session,
+          accountIds: Array.isArray(session.accountIds)
+            ? [...session.accountIds] : session.accountIds },
+          query, route: path });
       } catch (err) {
         log('request.error', { method: m, route: path });
         return fail(500, 'internal-error', { reason: redactText((err && err.message) || err) });
@@ -102,7 +122,7 @@ export function createServerHandler({
         return fail(502, 'invalid-result');
       // GET 中途吊销/降级复核（batch21 中风险）：handler 执行期间会话
       // 被吊销/降级/换主体，结果不透传。
-      const recheck = auth.authenticateAndAuthorize({
+      const recheck = safeGate({
         headers, method: m, route: path });
       // batch22 P4：读期间账户归属被移除/变更同样不透传
       const acctSet = (a) => a == null ? null
@@ -128,8 +148,17 @@ export function createServerHandler({
     }
 
     // POST 写入
-    const spec = writeHandlers[path];
-    if (!spec || typeof spec.apply !== 'function') {
+    // batch26b：spec 字段单次捕获——getter 翻转曾让 typeof 检查与
+    // 实际执行的 apply 不是同一个函数；readback 缺失预检不落库。
+    let specApply, specReadback, specVerify;
+    try {
+      const spec = writeHandlers[path];
+      specApply = spec?.apply; specReadback = spec?.readback;
+      specVerify = spec?.verify;
+    } catch { return fail(501, 'handler-not-registered', { route: path }); }
+    // readback 缺失由 executor 在 apply 前拒绝（batch26b）；handler
+    // 不假设 executor 实现，只要求 apply 已注册。
+    if (typeof specApply !== 'function') {
       return fail(501, 'handler-not-registered', { route: path });
     }
     if (body != null && (typeof body !== 'object' || Array.isArray(body))) {
@@ -149,13 +178,22 @@ export function createServerHandler({
         headerKey !== body.idempotencyKey)
       return fail(400, 'idempotency-key-mismatch');
     const idempotencyKey = headerKey ?? body?.idempotencyKey;
-    const outcome = await writeExecutor.execute({
-      session, sessionAuthority: auth.sessionAuthority, route: path, body: body ?? {}, idempotencyKey,
-      apply: spec.apply, readback: spec.readback, verify: spec.verify,
-    });
+    let outcome;
+    try {
+      outcome = await writeExecutor.execute({
+        session, sessionAuthority: auth.sessionAuthority, route: path, body: body ?? {}, idempotencyKey,
+        apply: specApply, readback: specReadback, verify: specVerify,
+      });
+    } catch {
+      // batch26b：executor 抛错时 apply 可能已落库，如实 state unknown
+      // 禁止换键重写，不裸 500 诱导客户端换键重试。
+      return fail(502, 'executor-error',
+        { state: 'unknown',
+          note: '写入执行器异常，落库状态未知，禁止换键重写' });
+    }
     // 写后复核：会话吊销/降级之外，账户归属中途被移除同样不报成功
     // （apply 可能已落库，state unknown，禁止换键重写）。
-    const recheck = auth.authenticateAndAuthorize({ headers, method: m, route: path });
+    const recheck = safeGate({ headers, method: m, route: path });
     if (!recheck.ok)
       return fail(recheck.status === 503 ? 503 : 403,
         recheck.status === 503 ? 'session-store-unavailable' : 'session-revoked-mid-write',

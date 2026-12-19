@@ -42,6 +42,9 @@ const SENSITIVE_PARTS = new Set([
   'serialnumber', 'wpakey', 'wepkey', 'bitlockerkey', 'decryptkey',
   'encryptkey', 'cipherkey', 'cryptokey', 'consumerkey', 'productkey',
   'registrationkey', 'lukskey', 'mackey',
+  // batch26a：云服务角色/服务账号密钥键（精确全名，不泛化 *key）
+  'servicerolekey', 'supabasekey', 'gcpserviceaccount', 'anonkey',
+  'publishablekey',
 ]);
 
 const ZH_SENSITIVE = /账号|账户号码|联系方式|联系电话|联系人|微信|支付宝|短信码|密保|密匙|校验码|通行码|出生日期|出生年月|户名|开户行|密码|口令|验证码|密钥|秘钥|令牌|身份证|证件号码|证件号|银行卡|社保|护照|手机号|手机号码|手机|电话号码|电话|邮箱|电子邮件|住址|地址|真实姓名|姓名|实名|私钥|公钥|凭据|凭证|会话|授权码|动态码|安全码|支付密码|交易密码|车牌|QQ|家庭电话|社保卡|驾驶证|纳税人/;
@@ -214,6 +217,15 @@ export function redactText(value) {
   s = s.replace(/\b(verification[\s_-]?code|verify[\s_-]?code|sms[\s_-]?code|one[\s_-]?time[\s_-]?code|pass|ssn|passport(?:[\s_-]?(?:no|number))?|openid|unionid|real[\s_-]?name|home[\s_-]?address|social[\s_-]?security(?:[\s_-]?number)?)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s;；&]+)/gi, '$1$2•••');
   s = s.replace(/\b(verification code|verify code|sms code|one time code)(\s+)\S+/gi, '$1$2•••');
   s = s.replace(/\b(keytab|kubeconfig|netrc|pgpass|htpasswd|keychain)(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi, '$1$2•••');
+  // batch26a：助记词/种子词整段（seed words:/mnemonic phrase: 后多词到行尾）
+  s = s.replace(/\b(seed\s+words?|mnemonic\s+phrase|seed\s+phrase|recovery\s+phrase)(\s*[:=]\s*)[^\r\n;；]+/gi, '$1$2•••');
+  // batch26a：CLI 凭据形态（sshpass/mysql/curl -u/docker login/aws configure）
+  s = s.replace(/\bsshpass\s+-p\s*(?:"[^"]*"|'[^']*'|\S+)/gi, 'sshpass -p •••');
+  s = s.replace(/\b(mysql|mysqldump|mariadb)\b([^\r\n;]*?)\s-p\s*(?:"[^"]*"|'[^']*'|\S+)/gi, '$1$2 -p•••');
+  s = s.replace(/\bcurl\b([^\r\n;]*?)\s(?:-u|--user)(?:\s+|=)([^:\s"']+):(?:"[^"]*"|'[^']*'|\S+)/gi, 'curl$1 -u $2:•••');
+  s = s.replace(/\bdocker\s+login\b([^\r\n;]*?)\s(?:-p|--password)(?:\s+|=)(?:"[^"]*"|'[^']*'|\S+)/gi, 'docker login$1 -p •••');
+  s = s.replace(/\b(aws\s+configure\s+set\s+(?:aws_secret_access_key|aws_session_token))\s+(?:"[^"]*"|'[^']*'|\S+)/gi, '$1 •••');
+  s = s.replace(/\bhtpasswd\s+-b\s+(\S+)\s+(\S+)\s+(?:"[^"]*"|'[^']*'|\S+)/gi, 'htpasswd -b $1 $2 •••');
   // 自然语言形态：password is X / token is X / 验证码是123456（整值抹除，防半脱敏）
   s = s.replace(/\b(password|passwd|pwd|secret|token|otp|api[_-]?key)\s+(?:is|was)\s+\S+/gi, '$1 is •••');
   s = s.replace(/\b(refresh[\s_-]?token|signing[\s_-]?key|private[\s_-]?key|client[\s_-]?secret|access[\s_-]?token|api[\s_-]?key|passcode)\s+(?:is\s+)?\S+/gi, '$1 •••');

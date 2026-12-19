@@ -32,6 +32,9 @@ export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetr
    const timer=setTimeout(finish,ms);waiters.add(finish);
  });
  async function api(route,opts={}){
+  // batch26b：route 单次字符串快照——toString 翻转曾让 view 权限按
+  // /api/state 放行、client 实际请求 /api/holdings（edit-only）。
+  try{route=typeof route==='string'?route:String(route??'');}catch{route='';}
   // batch24b：opts 单次快照（getter 翻转只读一次）+ 深克隆隔离，
   // 调用方在 client 微任务前改写 body/headers 不得让去重键与实发
   // 内容分叉串户；克隆失败不去重（实发仍用浅快照）。
@@ -118,7 +121,12 @@ export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetr
      const onCallerAbort=()=>{try{controller?.abort();}catch{}
        rejectAbort?.(Object.assign(new Error('aborted'),{code:'ABORTED'}));};
      snap.signal?.addEventListener?.('abort',onCallerAbort,{once:true});
-     const call=Promise.resolve().then(()=>client.api(route,{...freshOpts(),method,signal:controller?.signal}))
+     // batch26b：派发微任务前复核 abort——调用方在派发前取消时
+     // 绝不调用 client（旧口径 POST 仍发出，仅结果被 abort 竞速丢弃）。
+     const call=Promise.resolve().then(()=>{
+       if(snap.signal?.aborted)throw Object.assign(new Error('aborted'),{code:'ABORTED'});
+       if(controller?.signal?.aborted)throw Object.assign(new Error('timeout'),{code:'TIMEOUT'});
+       return client.api(route,{...freshOpts(),method,signal:controller?.signal});})
        .finally(()=>snap.signal?.removeEventListener?.('abort',onCallerAbort));
      const timeout=new Promise((_,rej)=>{timer=setTimeout(()=>{
        try{controller?.abort();}catch{}
@@ -217,6 +225,9 @@ function strictReadbackMatchInner(body,back){
 }
 // 写回读闭环：确认→幂等POST→业务拒绝判定→回读严格核对，不一致不报成功
 export async function writeReadback(layer,{route,readRoute,body,role,confirm,verify,session,sessionAuthority,allowUntrusted,timeoutMs=30000}={}){
+ // batch26b：route/readRoute 字符串快照，String 对象不绕 receiver-read 守卫
+ try{route=typeof route==='string'?route:String(route??'');}catch{route='';}
+ try{readRoute=readRoute==null?readRoute:String(readRoute);}catch{readRoute='';}
  if(!Number.isFinite(timeoutMs)||timeoutMs<=0)timeoutMs=30000;
  timeoutMs=Math.min(timeoutMs,2147483647); // batch25b 防 setTimeout 溢出
  const timed=async(fn,label)=>{const ctrl=new AbortController();let timer=null;

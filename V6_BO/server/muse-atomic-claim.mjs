@@ -149,6 +149,10 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000,
   }
 
   async function claim(key) {
+    // batch26b：键必须为非空字符串——String(key) 强转曾让 null/'null'、
+    // 123/'123' 碰撞同一占位，跨主体误占/误拒。
+    if (typeof key !== 'string' || key.length === 0 || key.length > 512)
+      throw new Error('atomic-claim: key 必须为 1..512 字符字符串');
     await mkdir(dir, { recursive: true });
     const file = fileFor(dir, key);
     return withMutex(file, async () => {
@@ -206,7 +210,12 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000,
       const epoch = epochBase + (exhausted ? 1 : 0);
       const gen = exhausted ? 1
         : (Number.isSafeInteger(m?.gen) && m.gen >= 0 ? m.gen : 0) + 1;
-      await unlink(file).catch(() => {});
+      // batch26b：占位被植成目录时 unlink 必然失败、publish 永远
+      // EEXIST，该键永久 held-unknown。互斥临界区内递归清理目录占位
+      // （路径为 dir 内哈希名；符号链接 rm 只删链接本身）。
+      await unlink(file).catch(async () => {
+        await rm(file, { recursive: true, force: true }).catch(() => {});
+      });
       const meta = { token, pid: process.pid, at: t, gen, epoch, ttlMs,
         expiresAt: t + ttlMs };
       if (await publish(file, meta)) return held(file, token, meta);

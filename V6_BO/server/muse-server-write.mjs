@@ -157,7 +157,14 @@ export function createWriteExecutor({
   // 同样中止并按结果未知处理。
   const withTimeout = (fn, label, externalSignal = null) => {
     const ctrl = new AbortController();
-    const promise = Promise.resolve().then(() => fn(ctrl.signal));
+    // batch26b：占键已丢失/已中止时绝不调用 fn——旧实现微任务无条件
+    // 调用，abort 先到仍执行 apply 副作用。
+    const promise = Promise.resolve().then(() => {
+      if (externalSignal?.aborted || ctrl.signal.aborted)
+        throw Object.assign(new Error(label + '-aborted-claim-lost'),
+          { code: 'claim-lost' });
+      return fn(ctrl.signal);
+    });
     promise.catch(() => {}); // 超时胜出后迟到拒绝不产生 unhandledRejection
     let timer = null;
     let onExternal = null;
@@ -288,11 +295,16 @@ export function createWriteExecutor({
    * execute({ session, route, body, idempotencyKey, apply, readback, verify })
    * - session: 服务端会话（来自 muse-server-auth），角色真源。
    * - apply(body, { session, route, idempotencyKey }): 主工程真实落库函数。
-   * - readback({ session, route }): 写后回读；缺省则无法核对 -> 不报成功。
+   * - readback({ session, route }): 写后回读；缺失在 apply 前拒绝（batch26b）。
    * - verify(readbackValue, applyResult): 可选自定义核对，返回 true 才算核对通过。
    * 返回 { ok, state, status, replayed?, result?, readback?, reason? }，全部脱敏。
    */
   async function execute({ session, sessionAuthority, route, body, idempotencyKey, apply, readback, verify } = {}) {
+    // batch26b：route 单次字符串快照——String 对象/毒化 toString 曾让
+    // permission/plan 按 '/api/holdings' 放行、而 route=== 字符串判定
+    // （账户归属/receiver-read/paper）全部落空，apply 照常落库。
+    try { route = typeof route === 'string' ? route : String(route ?? ''); }
+    catch { route = ''; }
     let actorHash = null;
     try { actorHash = session?.sub ? sha256Hex(session.sub).slice(0, 12) : null; }
     catch { actorHash = null; }
@@ -370,6 +382,18 @@ export function createWriteExecutor({
       return deny(400, 'invalid', 'idempotency-key-required');
     }
     if (typeof apply !== 'function') return deny(501, 'not-registered', 'apply-not-registered');
+    // batch26b：readback 缺失在 apply 前拒绝——旧口径先落库再报
+    // readback-failed，无回读核对的写不应产生副作用。verify 形态
+    // 非法同样预检，不静默降级严格核对掩盖集成错误。
+    if (typeof readback !== 'function')
+      return deny(501, 'not-registered', 'readback-not-registered');
+    if (verify != null && typeof verify !== 'function')
+      return deny(400, 'invalid', 'verify-must-be-function');
+    // batch26b：回调（accountAuthority/apply/readback）只拿会话副本，
+    // apply 改写 session.sub/accountIds 不得污染后续归属复核/回读身份。
+    const sessionForCallback = () => ({ ...session,
+      accountIds: Array.isArray(session.accountIds)
+        ? [...session.accountIds] : session.accountIds });
 
     // idempotencyKey 不进写规格正文（planWrite 多余字段口径）；body 内同名字段剥离后校验。
     const rawBody = body == null ? {} : body;
@@ -469,7 +493,7 @@ export function createWriteExecutor({
       try {
         const verdict = await Promise.race([
           Promise.resolve().then(() => accountAuthority({
-            sub: session.sub, session, route, body: clone(frozenBody),
+            sub: session.sub, session: sessionForCallback(), route, body: clone(frozenBody),
             signal: ctrl.signal, deadlineAt: now() + accountAuthorityTimeoutMs })),
           new Promise((_, rej) => {
             timer = setTimeout(() => {
@@ -716,7 +740,7 @@ export function createWriteExecutor({
       try {
         result = await withTimeout((signal) => apply(
           JSON.parse(JSON.stringify(frozenBody)),
-          { session, route, idempotencyKey, signal,
+          { session: sessionForCallback(), route, idempotencyKey, signal,
             fencingToken: claimState.claim?.fencingToken ??
               claimState.claim?.gen ?? null,
             deadlineAt: now() + applyTimeoutMs }),
@@ -755,7 +779,8 @@ export function createWriteExecutor({
       }
       let back;
       try {
-        back = await withTimeout((signal) => readback({ session, route, signal }),
+        back = await withTimeout((signal) => readback(
+          { session: sessionForCallback(), route, signal }),
           'readback', claimState.abort?.signal ?? null);
       } catch (err) {
         outcome = {
@@ -808,8 +833,14 @@ export function createWriteExecutor({
       try {
         post = writeVerification(route, frozenBody, back, result);
         const strictOk = strictReadbackMatch(frozenBody, back);
+        // batch26b：verify 只拿隔离副本——JSON 克隆失败（BigInt/循环）
+        // 时 clone() 回退原引用，verify 改写曾污染 outcome 回读。
+        const verifyClone = (v) => {
+          try { return JSON.parse(JSON.stringify(v)); }
+          catch { return stripSensitive(v); }
+        };
         verified = post.ok && (typeof verify === 'function'
-          ? verify(clone(back), clone(result)) === true
+          ? verify(verifyClone(back), verifyClone(result)) === true
           : (strictOk || post.sufficient === true));
       } catch { verified = false; }
       outcome = verified

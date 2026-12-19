@@ -85,7 +85,10 @@ export function runPipeline(input={},opts={}){
   const provenance=input?.provenance; // 'real' | 'simulated'，缺失即阻断（防模拟冒充真实）
   // H6 模拟扫描覆盖 book/trades/series/primary/backup/order（任一模拟
   // 输入上限 candidate-simulated，不因 provenance 自报 real 放行）
-  const simulated=provenance==='simulated'||simulatedMarker({q:input?.quotes,e:[input?.patterns,input?.fourteen,input?.rules36],p:input?.pools,l:[input?.ledgerA,input?.ledgerB],r:input?.radar,b:input?.bars,pos:input?.positions,acct:input?.account,book:input?.book,trades:input?.trades,series:input?.series,primary:input?.primary,backup:input?.backup,order:input?.order});
+  const simulated=provenance==='simulated'||simulatedMarker({q:input?.quotes,e:[input?.patterns,input?.fourteen,input?.rules36],p:input?.pools,l:[input?.ledgerA,input?.ledgerB],r:input?.radar,b:input?.bars,pos:input?.positions,acct:input?.account,book:input?.book,trades:input?.trades,series:input?.series,primary:input?.primary,backup:input?.backup,order:input?.order,
+    // batch26a H2：response/market/pool/sourcesMeta 模拟同样上限 candidate-simulated
+    resp:input?.response,mkt:input?.market,pool:input?.pool,srcMeta:input?.sourcesMeta,
+    ntf:input?.notify,revEv:input?.reviewEvidence,revFeat:input?.reviewFeatures});
 
   // ---- 0 入口守卫：输入/权限/跨日/时段/回包身份 ----
   {
@@ -367,6 +370,8 @@ export function runPipeline(input={},opts={}){
         lockedQty:targetPosRaw.lockedQty??ledgerTarget?.lockedQty}:targetPosRaw;
       if(targetPos){sellable=sellableQty(targetPos,input.targetDay);trace.push('takeover-04:sellableQty');}
       if(input.order){
+        // batch26a：订单本体拒绝标志（blacklisted/quarantined 等）阻断
+        if(payloadRejection(input.order))reasons.push('order-rejected:订单回包拒绝/黑名单，不判可交易');
         if(input.order.code!==code)
           reasons.push('order-code-mismatch:order.code 须等于目标代码');
         if(input.order.accountId!=null&&acctIds.length&&
@@ -408,7 +413,7 @@ export function runPipeline(input={},opts={}){
           r.startsWith('t1-')||r.startsWith('drawdown-stop')||
           r.startsWith('account-cross')||r.startsWith('account-missing')||
           r.startsWith('account-unbound')||r.startsWith('order-qty-invalid')||
-          r.startsWith('order-code-mismatch')||r.startsWith('order-account-cross')||
+          r.startsWith('order-code-mismatch')||r.startsWith('order-account-cross')||r.startsWith('order-rejected')||
           r.startsWith('positions-ledger-mismatch')||r.startsWith('insufficient-cash')||
           r.startsWith('cash-unknown')||r.startsWith('concentration-'));
       stages.paper=stage('paper',hard?'blocked':(reasons.length?'unknown':'ok'),reasons,
