@@ -13,8 +13,8 @@
 import { payloadRejection } from './muse-wiring-state.mjs';
 import { planWrite, executeWrite, WRITE_READBACK_ROUTES }
   from './muse-wiring-write.mjs';
-import { createSessionTrustAuthority, isValidIdempotencyKey }
-  from './muse-wiring-envelope.mjs';
+import { createSessionTrustAuthority, isValidIdempotencyKey,
+  idempotencyScope } from './muse-wiring-envelope.mjs';
 import { P3A77_GROUPS, p3a77Tier, QUERY_CASES, POOL_CASES,
   SENSITIVE_ROUTES, runQueryIsolated, validatePoolPayload, extractPath }
   from './muse-p3a-write-closeout.mjs';
@@ -25,51 +25,115 @@ const base = (id) => ({ id, tier: p3a77Tier(id),
 let seq = 0;
 const uniq = (p) => `${p}-${++seq}`;
 
-// 载荷指纹：键序无关，幂等键本身不入指纹（同键异载荷判定口径）。
-const canon = (v) => Array.isArray(v) ? v.map(canon)
-  : v && typeof v === 'object'
-    ? Object.fromEntries(Object.keys(v).sort()
-        .filter((k) => k !== 'idempotencyKey').map((k) => [k, canon(v[k])]))
-    : v;
-export const payloadFingerprint = (route, body) =>
-  JSON.stringify([route, canon(body ?? {})]);
+// 载荷指纹（红队 P3-A H6）：复用 envelope 类型标签 canon
+// （idempotencyScope），NaN/Infinity/null/undefined/缺失/-0/0、
+// Date/Map/Set 与普通对象互不碰撞；仅顶层 idempotencyKey 不入
+// 指纹（同键异载荷判定口径），嵌套同名字段是业务载荷、照常入
+// 指纹。节点/深度超预算时 idempotencyScope 抛受控错误，调用方
+// （仓 post）须转 invalid 终态 fail-closed，不得崩溃或截断碰撞。
+export const payloadFingerprint = (route, body) => {
+  let b = body ?? {};
+  if (b && typeof b === 'object' && !Array.isArray(b)
+      && !(b instanceof Date) && !(b instanceof Map)
+      && !(b instanceof Set) && !(b instanceof RegExp)
+      && !(b instanceof Error)) {
+    const snap = {};
+    for (const k of Reflect.ownKeys(b))
+      if (k !== 'idempotencyKey') snap[k] = b[k];
+    b = snap;
+  }
+  return idempotencyScope(null, route ?? null, b);
+};
+
+// 子模块场景白名单（红队 P3-A H4）：与 hub P3A_SCENARIOS 同口径，
+// 直调未知/跨档/大小写变体场景一律 unsupported-scenario 零调用，
+// 不留 hub 白名单之外的旁路假 ok。
+export const LOCK_SCENARIOS = Object.freeze(['ok', 'replay',
+  'unknown-retry', 'readback-retry', 'conflict', 'duplicate',
+  'mismatch', 'view', 'disabled', 'bad-key']);
+export const POOL_SCENARIOS = Object.freeze(['ok', 'conflict',
+  'stale', 'missing-readback']);
+const unsupported = (id, scenario, extra = {}) => ({ ...base(id),
+  scenario, ok: false, state: 'unsupported-scenario', ...extra,
+  reason: `不支持场景 ${String(scenario)}，零调用` });
 
 /**
  * 隔离幂等仓：模拟服务端去重契约（非真实后端）。
- * apply(route, body) -> { ack, readback }，首次同键才执行；
- * 同键同载荷重放原 ack（replayed:true）不重复 apply；
- * 同键异载荷返回 conflict 终态。GET 按回读路由返回已落状态，
- * 无落状态返回 null（调用方须判 readback 缺失，不冒充空集合）。
+ * 作用域（红队 P3-A H5）：仓键含 actor+route+key，actor 必填
+ * （缺失/非法 invalid 零 apply，不设共享匿名桶）；同 actor 同键
+ * 跨路由仍 conflict（不串池重放），异 actor 同键同载荷各自
+ * apply、互不拿对方 ack。回读按 actor+key 绑定存取且须与落库
+ * readRoute 对齐：get(readRoute, key, actor)，无绑定/串路由
+ * 返回 null，不按路由串读他人回读。
+ * apply(route, body) -> { ack, readback, readRoute }，首次同键
+ * 才执行；同键同载荷重放原 ack（replayed:true）不重复 apply；
+ * 同键异载荷 conflict。指纹/快照异常（超预算、不可克隆等）
+ * 转 invalid 终态 fail-closed（H6），不抛错、不消耗键。
  */
 export function createIsolatedIdempotentStore(apply) {
-  const byKey = new Map();       // key -> { fingerprint, ack }
-  const readbackByRoute = new Map();
+  const byKey = new Map(); // actor\0route\0key -> {fingerprint,ack,readRoute,readback}
+  const routeByActorKey = new Map(); // actor\0key -> route（跨路由冲突判定）
   const stats = { applyCount: 0, postCount: 0, getCount: 0, replayCount: 0 };
+  const clone = (v) => structuredClone(v);
   return {
     stats,
-    post(route, body, key) {
+    post(route, body, key, actor) {
       stats.postCount++;
       if (!isValidIdempotencyKey(key))
         return { ok: false, state: 'invalid', reason: '幂等键缺失/格式非法' };
-      const fp = payloadFingerprint(route, body);
-      const hit = byKey.get(key);
+      if (typeof actor !== 'string' || !actor.trim())
+        return { ok: false, state: 'invalid',
+          reason: 'actor 作用域缺失/非法，fail-closed 不入共享桶' };
+      if (typeof route !== 'string' || !route)
+        return { ok: false, state: 'invalid', reason: 'route 缺失/非法' };
+      let snapshot, fp;
+      try {
+        snapshot = clone(body ?? {});
+        fp = payloadFingerprint(route, snapshot);
+      } catch {
+        return { ok: false, state: 'invalid',
+          reason: '载荷不可快照/指纹超预算，fail-closed 未落库' };
+      }
+      const actorKey = `${actor}\0${key}`;
+      const seenRoute = routeByActorKey.get(actorKey);
+      if (seenRoute !== undefined && seenRoute !== route)
+        return { ok: false, state: 'conflict',
+          reason: '同 actor 同幂等键跨路由冲突，禁止串路由重放' };
+      const hit = byKey.get(`${actorKey}\0${route}`);
       if (hit) {
         if (hit.fingerprint !== fp)
           return { ok: false, state: 'conflict',
             reason: '同幂等键载荷冲突，停手核对，禁止换键绕过去重' };
         stats.replayCount++;
-        return { ...copy(hit.ack), replayed: true };
+        return { ...clone(hit.ack), replayed: true };
       }
-      const { ack, readback, readRoute } = apply(route, copy(body));
+      let ack, readback, readRoute;
+      try {
+        ({ ack, readback, readRoute } = apply(route, clone(snapshot)));
+        ack = clone(ack);
+        readback = readback ? clone(readback) : readback;
+      } catch {
+        return { ok: false, state: 'invalid',
+          reason: 'ack/回读不可快照，fail-closed 不记键不冒充落库' };
+      }
       stats.applyCount++;
-      byKey.set(key, { fingerprint: fp, ack: copy(ack) });
-      if (readRoute && readback) readbackByRoute.set(readRoute, copy(readback));
-      return copy(ack);
+      byKey.set(`${actorKey}\0${route}`,
+        { fingerprint: fp, ack: clone(ack), readRoute, readback });
+      routeByActorKey.set(actorKey, route);
+      return ack;
     },
-    get(route) {
+    get(route, key, actor) {
       stats.getCount++;
-      const back = readbackByRoute.get(route);
-      return back ? copy(back) : null;
+      if (typeof actor !== 'string' || !actor.trim()
+          || !isValidIdempotencyKey(key)) return null;
+      // 按 actor+key 找落库记录，再核回读路由对齐；异 actor/
+      // 异键/异路由一律 null，不串读。
+      const seenRoute = routeByActorKey.get(`${actor}\0${key}`);
+      if (seenRoute === undefined) return null;
+      const hit = byKey.get(`${actor}\0${key}\0${seenRoute}`);
+      if (!hit || !hit.readRoute || hit.readRoute !== route
+          || !hit.readback) return null;
+      return clone(hit.readback);
     },
   };
 }
@@ -79,20 +143,20 @@ function lockCase(id, tag) {
   const req = `r-${tag}`, dev = `d-${tag}`, old = `d-old-${tag}`;
   const cases = {
     FD064: { route: '/api/lock/pending-approve', body: { req, allow: true },
-      ack: { ok: true, req, allow: true, name: 'dev-a' },
+      ack: { ok: true, caseId: id, req, allow: true, name: 'dev-a' },
       readback: { ok: true, list: [], recent: [{ req: 'r0' }] },
       altBody: { req, allow: false } },
     FD065: { route: '/api/lock/pending-approve', body: { req, allow: true },
-      ack: { ok: true, req, allow: true, name: 'dev-a' },
+      ack: { ok: true, caseId: id, req, allow: true, name: 'dev-a' },
       readback: { ok: true, list: [], recent: [{ req: 'r0' }] },
       altBody: { req, allow: false } },
     FD085: { route: '/api/lock/devices', body: { action: 'prune' },
-      ack: { ok: true, prunedIds: [old], prunedCount: 1,
+      ack: { ok: true, caseId: id, prunedIds: [old], prunedCount: 1,
         remainingCount: 1, removed: true },
       readback: { ok: true, items: [{ id: dev }] },
       altBody: null }, // prune 正文固定，异载荷冲突走仓直测
     FD086: { route: '/api/lock/revoke', body: { id: dev },
-      ack: { ok: true, id: dev, removed: true },
+      ack: { ok: true, caseId: id, id: dev, removed: true },
       readback: { ok: true, items: [{ id: `d-keep-${tag}` }] },
       altBody: { id: `d-other-${tag}` } },
   };
@@ -104,6 +168,8 @@ function lockCase(id, tag) {
 export function verifyLockReadback(id, body, ack, back) {
   if (!ack || ack.ok !== true || !back || back.ok !== true)
     return { ok: false, reason: 'ack/回读无正向 ok' };
+  if (ack.caseId !== id)
+    return { ok: false, reason: 'ack 未绑定本条编号（串项 ack 不验）' };
   if (id === 'FD064' || id === 'FD065') {
     if (ack.req !== body.req || ack.allow !== body.allow)
       return { ok: false, reason: 'ack 未绑定 req/allow' };
@@ -140,6 +206,9 @@ export function verifyLockReadback(id, body, ack, back) {
  * 返回含 calls 明细（route/method/键一致性）、applyCount、回读绑定。
  */
 export async function runLockWriteLoop(id, scenario = 'ok') {
+  if (!LOCK_SCENARIOS.includes(scenario))
+    return unsupported(id, scenario,
+      { calls: [], applyCount: 0, replayCount: 0 });
   const tag = uniq(id.toLowerCase());
   const c = lockCase(id, tag);
   if (!c) return { ...base(id), ok: false, state: 'not-lock', calls: [] };
@@ -147,6 +216,7 @@ export async function runLockWriteLoop(id, scenario = 'ok') {
   const store = createIsolatedIdempotentStore(() => ({
     ack: c.ack, readback: c.readback, readRoute }));
   const calls = [];
+  let lastKey = null; // 回读按最近 POST 的 actor+key 绑定取仓（H5）
   let postFault = scenario === 'unknown-retry' ? 'after-apply' : null;
   let getFault = scenario === 'readback-retry';
   const client = { api: async (route, opts = {}) => {
@@ -158,7 +228,8 @@ export async function runLockWriteLoop(id, scenario = 'ok') {
     if (method === 'POST') {
       if (scenario === 'duplicate')
         await new Promise((r) => setTimeout(r, 20));
-      const ack = store.post(route, opts.body, opts.body?.idempotencyKey);
+      lastKey = opts.body?.idempotencyKey ?? null;
+      const ack = store.post(route, opts.body, lastKey, 'u1');
       if (postFault === 'after-apply') { // 已落库后断链：结果未知
         postFault = null;
         throw new Error('ECONNRESET');
@@ -169,7 +240,7 @@ export async function runLockWriteLoop(id, scenario = 'ok') {
     if (scenario === 'mismatch')
       return { ok: true, list: [{ req: c.body.req }],
         items: [{ id: c.body.id ?? c.ack.prunedIds?.[0] }] };
-    return store.get(route) ?? { ok: false, error: 'no-readback' };
+    return store.get(route, lastKey, 'u1') ?? { ok: false, error: 'no-readback' };
   } };
   const authority = createSessionTrustAuthority();
   const session = authority.register({ sub: 'u1', role: 'edit', sid: 's1',
@@ -205,8 +276,9 @@ export async function runLockWriteLoop(id, scenario = 'ok') {
   }
   if (scenario === 'conflict') {
     if (!c.altBody) { // prune 正文固定：仓层同键异载荷直测
-      store.post(c.route, c.body, explicitKey);
-      const r = store.post(c.route, { action: 'prune', extra: 1 }, explicitKey);
+      store.post(c.route, c.body, explicitKey, 'u1');
+      const r = store.post(c.route, { action: 'prune', extra: 1 },
+        explicitKey, 'u1');
       return { ...base(id), scenario, state: r.state,
         ok: r.state === 'conflict' && store.stats.applyCount === 1,
         ...evidence() };
@@ -278,6 +350,9 @@ export async function runQueryRepeatLoop(id) {
 // ---- pool35 隔离契约仓：同键重放/冲突/回读校验（非真实契约）----
 export function runPoolContractLoop(id, scenario = 'ok',
     tradeDay = '20261219') {
+  if (!POOL_SCENARIOS.includes(scenario))
+    return unsupported(id, scenario, { calls: 0, applyCount: 0,
+      replayCount: 0, writeState: 'pending-backend-contract' });
   const c = POOL_CASES[id];
   if (!c) return { ...base(id), ok: false, state: 'not-pool', calls: 0 };
   const snapshot = { ok: true, count: 1, boardFallback: false, note: '',
@@ -290,19 +365,19 @@ export function runPoolContractLoop(id, scenario = 'ok',
     ack: snapshot, readback: snapshot, readRoute: c.route }));
   const key = `p3a77-pool-${id.toLowerCase()}-${uniq('k')}`;
   const body = { tradeDay };
-  const first = store.post(c.route, body, key);
+  const first = store.post(c.route, body, key, 'u1');
   let state, ok;
   if (scenario === 'conflict') {
-    const r = store.post(c.route, { tradeDay: '20261218' }, key);
+    const r = store.post(c.route, { tradeDay: '20261218' }, key, 'u1');
     state = r.state;
     ok = r.state === 'conflict' && store.stats.applyCount === 1;
   } else if (scenario === 'missing-readback') {
-    const back = store.get('/api/never-written');
+    const back = store.get('/api/never-written', key, 'u1');
     state = back === null ? 'readback-missing' : 'unexpected';
     ok = back === null; // 无回读不冒充零命中/空池
   } else {
-    const replay = store.post(c.route, body, key);
-    const back = store.get(c.route);
+    const replay = store.post(c.route, body, key, 'u1');
+    const back = store.get(c.route, key, 'u1');
     const v = validatePoolPayload(back, tradeDay);
     const present = extractPath(back, c.field) !== undefined
       || c.field === 'items';
@@ -321,6 +396,10 @@ export function runPoolContractLoop(id, scenario = 'ok',
 
 // ---- sensitive23 带键重试仍 fail-closed ----
 export async function runSensitiveRetryLoop(id, attempts = 3) {
+  if (!Number.isInteger(attempts) || attempts < 1 || attempts > 10)
+    return { ...base(id), scenario: 'retry-gate', attempts,
+      ok: false, state: 'unsupported-scenario', calls: 0, states: [],
+      reason: 'attempts 须为 1..10 正整数，未知零调用不真空通过' };
   const route = SENSITIVE_ROUTES[id];
   if (!route) return { ...base(id), ok: false, state: 'not-sensitive', calls: 0 };
   let calls = 0;

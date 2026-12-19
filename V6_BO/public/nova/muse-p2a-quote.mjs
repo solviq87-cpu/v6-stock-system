@@ -1,4 +1,6 @@
 // P2-A52 子集 quote 字段消费（2026-12-19，#1149 独占新建文件，未推送未合并未部署不签收）
+// 红队P2-A高1-3整改：零行ok-empty、旧快照stale、roster核存在与名称、
+// 无可信tradeDay undetermined、零可用报价gate不开。
 // 范围：复杂52 中三条 quote 字段 FD182/FD200/FD229
 // （items[].currentCardObservation.quote，observation | null）。
 // 此前 muse-p2a-complex52 经 wire08 消费这三条时 evidence 只保留
@@ -13,14 +15,17 @@
 // 真实回包/盘中/正式入口/签收未验。
 import { adaptWire08 } from './muse-batch72-wire08.mjs';
 import { P2A_FDGET158 } from './muse-p2a-fdget158.mjs';
-import { p2aSpecsForCard } from './muse-p2a-card-candidate.mjs';
+import { p2aSpecsForCard, p2aSnapshotIssue, p2aRosterIssue,
+  p2aCountIssue, p2aNormDay, p2aTradeDay, p2aRefDay, p2aCstDay }
+  from './muse-p2a-card-candidate.mjs';
 import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
 
 export const P2A_QUOTE_IDS = Object.freeze(['FD182', 'FD200', 'FD229']);
 // 双源价差容忍沿用 wire08 crossCheckDualSource 口径（0.005 元）
 export const P2A_QUOTE_PRICE_TOLERANCE = 0.005;
 const SPECS = P2A_QUOTE_IDS.map(id => P2A_FDGET158.find(s => s.id === id));
-const UNDETERMINED = new Set(['missing', 'blocked']);
+const UNDETERMINED = new Set(['missing', 'blocked', 'ok-empty',
+  'undetermined']);
 const OK = new Set(['consumed', 'ok-null']);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -61,7 +66,7 @@ function quoteEvidence(detail, now) {
   };
 }
 
-function fieldRow(spec, payload, wireRow, now, cards) {
+function fieldRow(spec, payload, wireRow, now, cards, ctx) {
   const base = { id: spec.id, route: spec.route, path: spec.path,
     type: spec.type, permission: spec.permission, cards,
     success: false, responseVerified: false };
@@ -75,6 +80,15 @@ function fieldRow(spec, payload, wireRow, now, cards) {
   } catch {
     return { ...base, state: 'invalid', quotes: [], counts: null,
       issues: ['回包守卫检查异常'] };
+  }
+  // 红队高1：零行单列 ok-empty，不 consumed、不开 gate；count 谎报
+  // 大数（无分页证据）invalid。
+  const items = Array.isArray(payload?.items) ? payload.items : null;
+  if (items && items.length === 0) {
+    const ci = p2aCountIssue(payload.count, 0, payload);
+    return { ...base, state: ci ? 'invalid' : 'ok-empty', quotes: [],
+      counts: null,
+      issues: [ci || '零行（ok-empty）：零报价证据，gate 不开'] };
   }
   if (!wireRow)
     return { ...base, state: 'missing', quotes: [], counts: null,
@@ -94,8 +108,45 @@ function fieldRow(spec, payload, wireRow, now, cards) {
     if (state === 'consumed' || state === 'ok-null') state = 'invalid';
     for (const q of quotes) if (dups.has(q.code)) q.usable = false;
   }
+  // 红队高2/3 叠加守卫：旧快照 stale、count 对账、roster 存在/名称、
+  // 无可信 tradeDay 新鲜度未判定、latest at 与 tradeDay 不自洽 stale。
+  const buckets = { invalid: [], stale: [], undetermined: [] };
+  const pushHit = (hit) => { if (hit) buckets[hit.state].push(hit.issue); };
+  pushHit(p2aSnapshotIssue(payload, ctx));
+  const ci = items ? p2aCountIssue(payload.count, items.length, payload)
+    : null;
+  if (ci) buckets.invalid.push(ci);
+  if (!p2aTradeDay(ctx) && items?.length)
+    buckets.undetermined.push(
+      'ctx 无可信 tradeDay，quote 新鲜度未判定，不 consumed');
+  const badCodes = new Set();
+  for (const it of items || []) {
+    if (!isObj(it) || typeof it.code !== 'string') continue;
+    const hit = p2aRosterIssue(it.code, it.name, ctx);
+    if (hit) { pushHit(hit); badCodes.add(it.code); }
+    const q = it.currentCardObservation?.quote;
+    if (isObj(q)) {
+      const qDay = p2aNormDay(q.tradeDay);
+      if (qDay && qDay > p2aRefDay(ctx))
+        buckets.invalid.push(`quote.tradeDay ${qDay} 晚于交易日`);
+      if (q.priceType === 'latest' && fin(q.at) && qDay
+        && p2aCstDay(q.at) !== qDay)
+        buckets.stale.push(
+          'latest quote.at 日期与 tradeDay 不一致（旧价拨新时点不自洽），记 stale');
+    }
+  }
+  for (const q of quotes) if (badCodes.has(q.code)) q.usable = false;
+  issues.push(...buckets.invalid, ...buckets.stale,
+    ...buckets.undetermined);
+  if (state === 'consumed' || state === 'ok-null') {
+    if (buckets.invalid.length) state = 'invalid';
+    else if (buckets.stale.length) state = 'stale';
+    else if (buckets.undetermined.length) state = 'undetermined';
+  } else if (state === 'stale' && buckets.invalid.length) {
+    state = 'invalid';
+  }
   if (state !== 'consumed')
-    for (const q of quotes) if (q.state !== 'consumed') q.usable = false;
+    for (const q of quotes) q.usable = false;
   return { ...base, state, quotes, counts: wireRow.counts || null,
     unit: wireRow.unit || null, issues, notes: wireRow.notes || [] };
 }
@@ -146,7 +197,7 @@ export function consumeP2AQuote(payloadByRoute = {}, ctx = {}) {
   const rows = SPECS.map(spec => {
     try {
       return fieldRow(spec, payloadOf[spec.id], wireById.get(spec.id),
-        now, cards[spec.id] || []);
+        now, cards[spec.id] || [], ctx);
     } catch {
       return { id: spec.id, route: spec.route, path: spec.path,
         type: spec.type, permission: spec.permission,
@@ -163,10 +214,13 @@ export function consumeP2AQuote(payloadByRoute = {}, ctx = {}) {
     .map(r => r.id);
   const invalidIds = rows.filter(r => r.state === 'invalid'
     || r.state === 'stale').map(r => r.id);
-  const verdict = invalidIds.length || divergentCodes.length ? 'invalid'
+  const usableQuotes = rows.flatMap(r => r.quotes).filter(q => q.usable);
+  // 零可用报价不开 gate：全 ok-null/零行不报 consumed-offline
+  let verdict = invalidIds.length || divergentCodes.length ? 'invalid'
     : undeterminedIds.length ? 'undetermined'
     : rows.every(r => OK.has(r.state)) ? 'consumed-offline' : 'undetermined';
-  const usableQuotes = rows.flatMap(r => r.quotes).filter(q => q.usable);
+  if (verdict === 'consumed-offline' && usableQuotes.length === 0)
+    verdict = 'undetermined';
   const ages = usableQuotes.map(q => q.ageMs).filter(fin);
   return {
     total: rows.length, fieldIds: [...P2A_QUOTE_IDS], rows, byState,
@@ -177,10 +231,13 @@ export function consumeP2AQuote(payloadByRoute = {}, ctx = {}) {
     // 新鲜度只汇总可用 latest 报价；无可用 latest 时 null，不报 0 冒充新鲜
     maxAgeMs: ages.length ? Math.max(...ages) : null,
     verdict,
-    gate: { usable: verdict === 'consumed-offline',
+    gate: { usable: verdict === 'consumed-offline'
+        && usableQuotes.length > 0,
       reasons: [
+        ...(usableQuotes.length === 0
+          ? ['可用报价为零（零行/全 null/证据未齐），gate 不开'] : []),
         ...(undeterminedIds.length
-          ? [`quote 字段未判定(缺回包/阻断): ${undeterminedIds.join(',')}`] : []),
+          ? [`quote 字段未判定(缺回包/阻断/零行/证据未齐): ${undeterminedIds.join(',')}`] : []),
         ...(invalidIds.length ? [`quote 字段无效/过期: ${invalidIds.join(',')}`] : []),
         ...(divergentCodes.length
           ? [`三池同代码价差超 ${P2A_QUOTE_PRICE_TOLERANCE} 元: ${divergentCodes.join(',')}`] : []),

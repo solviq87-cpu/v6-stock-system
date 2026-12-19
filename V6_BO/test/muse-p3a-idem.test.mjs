@@ -116,3 +116,14 @@ test('P3AIDEM-7 全12聚合隔离证据', async () => {
     && r.unknownRetrySameKey),
     JSON.stringify(out.filter((r) => !r.ok)));
 });
+
+// 红队 P3-A H4 永久回归：直调未知场景零调用零 apply 不假 done。
+test('P3AIDEM-8 H4 直调未知场景unsupported零调用', async () => {
+  for (const bogus of ['bogus', 'OK', ' ok', 'stale', ['ok'], null, 0]) {
+    const r = await runP3aIdem('FD163', bogus);
+    assert.equal(r.state, 'unsupported-scenario', String(bogus));
+    assert.equal(r.ok, false, String(bogus));
+    assert.equal(r.calls.length, 0, String(bogus));
+    assert.equal(r.applyCount, 0, String(bogus));
+  }
+});

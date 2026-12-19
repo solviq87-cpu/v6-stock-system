@@ -10,6 +10,11 @@
 // 口径 fail-closed：未知编号/未知角色/非规范形/访问器载荷/委托结果
 // 异常一律 rejected；合法最高 partial、ok 恒 false、acceptance 恒
 // not-formally-accepted，后端权限未验不冒充 executed，不计签收。
+// (5) 布尔判定全仓 Object.is 一致性：本契约不写 ok 与布尔字面量
+//      的自写等价弱判定、不用真值判定；authenticated 与委托 ok 均以
+//      Object.is(值, true/false) 严格核，0/''/'true'/1/{} 等弱值不放行；
+//      委托 computed 深层夹带自报 ok/executed/allow 等结论同样拒绝，
+//      不透传（顶层 ok 核对堵不住 computed 嵌套自报）。
 // RT095（期望 V 与 EDIT_ONLY 冲突）不在本契约内，待主工程裁决。
 import { SPECS_423 } from './muse-semantics-423.mjs';
 import { routePermissionGuard, p2bContract } from './muse-p2b-permission-guard.mjs';
@@ -55,6 +60,28 @@ const out = (id, state, reason, computed = null) => ({
 });
 const rejected = (id, reason, computed = null) => out(id, 'rejected', reason, computed);
 
+// 委托 computed 自报结论深扫：ok/executed/allow/allowed/success/
+// countsAsReal/realPost/responseVerified 出现且非 Object.is(值,false)
+// （含 1/'true'/{} 等弱真值），或嵌套 state=executed，一律视为自报
+// 结论透传，fail-closed。循环引用用 seen 截断，深度有界。
+const SELF_REPORT_KEYS = new Set(['ok', 'executed', 'allow', 'allowed',
+  'success', 'countsAsReal', 'realPost', 'responseVerified']);
+export function computedSelfReportKey(computed) {
+  const seen = new Set();
+  const stack = [[computed, 0]];
+  while (stack.length) {
+    const [v, depth] = stack.pop();
+    if (!v || typeof v !== 'object' || depth > 8 || seen.has(v)) continue;
+    seen.add(v);
+    for (const [k, x] of Object.entries(v)) {
+      if (SELF_REPORT_KEYS.has(k) && !Object.is(x, false)) return k;
+      if (k === 'state' && x === 'executed') return k;
+      if (x && typeof x === 'object') stack.push([x, depth + 1]);
+    }
+  }
+  return null;
+}
+
 // 载荷须为普通对象且无访问器/符号键：先查描述符再读值，getter 不触发。
 function plainPayloadErr(p) {
   if (!p || typeof p !== 'object' || Array.isArray(p)) return '载荷须为普通对象';
@@ -97,7 +124,7 @@ export function p2bRouteContract(id, payload) {
     if (missingFields.length)
       return out(id, 'missing', `必需入参缺失：${missingFields.join('、')}（不推定 method/身份）`,
         { missingFields });
-    if (payload.authenticated !== true)
+    if (!Object.is(payload.authenticated, true))
       return rejected(id, 'authenticated 须显式布尔 true，未认证/字符串/数值不放行');
     if (!['edit', 'view'].includes(payload.role) || payload.sessionRole !== payload.role)
       return rejected(id, 'role 须规范形 edit/view 且 sessionRole 与之一致，身份来源串项拒绝');
@@ -118,6 +145,9 @@ export function p2bRouteContract(id, payload) {
               (c.method !== undefined && c.method !== payload.method) ||
               (c.role !== undefined && c.role !== payload.role)))
       return rejected(id, '委托判定与入参 route/method/role 不一致，串项拒绝');
+    const selfReport = computedSelfReportKey(c);
+    if (selfReport)
+      return rejected(id, `委托 computed 夹带自报结论（${selfReport}），fail-closed 不透传`);
     return out(id, r.state, typeof r.reason === 'string' ? r.reason : '路由权限契约判定', c);
   } catch {
     return rejected(typeof id === 'string' ? id : null, '契约判定异常，fail-closed 不放行');

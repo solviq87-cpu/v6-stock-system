@@ -6,8 +6,10 @@ import { P2A_CANDIDATE_ROUTES, p2aSpecsForCard, consumeCardP2A,
   verifyAllCardsOffline } from '../public/nova/muse-p2a-card-candidate.mjs';
 
 const NOW = Date.UTC(2026, 11, 19, 10, 0, 0);
-const pool = () => ({ items: [{ code: '600000',
-    currentCardObservation: { quote: { price: 10 } } }],
+const pool = () => ({ items: [{ code: '600000', name: '浦发银行',
+    currentCardObservation: { quote: { code: '600000', price: 10,
+      priceType: 'latest', at: NOW - 5000, source: 'tencent',
+      tradeDay: '2026-12-19' } } }],
   count: 1, boardFallback: false, note: 'x', marketFrozen: false,
   freezeUnavailable: false, snapshotRetained: false, snapshotDay: null });
 const PAYLOADS = {
@@ -18,20 +20,20 @@ const PAYLOADS = {
     marketClock: { day: '2026-12-19', trading: false },
     snapshotDay: '20261219',
     dashboard: { observedAt: NOW, indices: [{}], mood: { upRatio: 55 },
-      rows: [{}] },
+      rows: [{ code: '600000', name: '浦发银行', price: 10 }] },
     opportunityRadar: { items: [{}] },
     external: { items: { margin: { note: 'x', rzBalance: 100,
       rqBalance: 5, totalBalance: 105, date: '2026-12-18',
       partial: false, sourceQuoteAt: null } } },
     closeSession: { cards: {} }, configRevisionHint: 3 },
   '/api/fast-stock-moves/watch': { limit: 20,
-    items: [{ code: '600000', name: 'x', condition: {} }] },
-  '/api/shortline': { candidates: [{}], generatedAt: NOW, timing: {},
+    items: [{ code: '600000', name: '浦发银行', condition: { price: 10.5 } }] },
+  '/api/shortline': { candidates: [{ code: '600000', name: '浦发银行', score: 88 }], generatedAt: NOW, timing: {},
     cycle: {}, marketFrozen: false, freezeUnavailable: false,
     snapshotRetained: false, snapshotDay: null },
   '/api/v6/matches': { snapshotId: 's1', totalScanned: 5582,
     totalStocks: 5582, totalSignals: 1, hasMore: false, nextCursor: null,
-    items: [{ hit: [{ id: 'h1', text: 'x' }] }],
+    items: [{ code: '600000', hit: [{ id: 'h1', text: 'x' }] }],
     completeForScope: true, liveCertified: false },
   '/api/quant-picks': pool(), '/api/auction-resonance': pool(),
   '/api/intraday-strong': pool(), '/api/wash-trend': pool(),
@@ -160,4 +162,29 @@ test('executeCardWithP2A：经卡片执行器取数后消费，异常不吞', as
   assert.ok(r.p2a.summary.total > 0);
   assert.equal(r.p2a.success, false);
   await assert.rejects(() => executeCardWithP2A(null, 'C12', {}));
+});
+
+test('红队高1-3：候选 gate 零行/count/旧快照/roster/裸行任一即不开', () => {
+  const ctx = { now: NOW, tradeDay: '2026-12-19',
+    roster: { '600000': '浦发银行', '000001': '平安银行' } };
+  assert.equal(consumeCandidateP2A(PAYLOADS, ctx).gate.metaUsable, true);
+  const zero = consumeCandidateP2A({ ...PAYLOADS,
+    '/api/quant-picks': { ...pool(), items: [], count: 0 } }, ctx);
+  assert.equal(zero.gate.metaUsable, false);
+  assert.ok(zero.gate.reasons.some(r => r.includes('零行')));
+  const lie = consumeCandidateP2A({ ...PAYLOADS,
+    '/api/quant-picks': { ...pool(), count: 999 } }, ctx);
+  assert.equal(lie.gate.metaUsable, false);
+  const snap = consumeCandidateP2A({ ...PAYLOADS,
+    '/api/quant-picks': { ...pool(), snapshotRetained: true,
+      snapshotDay: '20261218' } }, ctx);
+  assert.equal(snap.gate.metaUsable, false);
+  const unknown = consumeCandidateP2A({ ...PAYLOADS,
+    '/api/quant-picks': { ...pool(),
+      items: [{ code: '999999', price: 10 }] } }, ctx);
+  assert.equal(unknown.gate.metaUsable, false);
+  const bare = consumeCandidateP2A({ ...PAYLOADS,
+    '/api/quant-picks': { ...pool(), items: [{ code: '600000' }] } }, ctx);
+  assert.equal(bare.gate.metaUsable, false);
+  assert.ok(bare.gate.reasons.some(r => r.includes('裸 code')));
 });

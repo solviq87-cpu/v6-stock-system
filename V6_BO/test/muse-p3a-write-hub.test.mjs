@@ -32,7 +32,7 @@ test('P3AHUB-1 计数对账:89=12+4+15+35+23 与 classify 三档零重叠', () =
 
 test('P3AHUB-2 同步派发89全贴标不执行:ok:false/隔离/不计真实', () => {
   for (const id of P3A_WRITE_IDS) {
-    const r = dispatchIntegrated(id, {});
+    const r = dispatchIntegrated(id, { role: 'edit' });
     assert.equal(r.wired, true, id);
     assert.equal(r.route, 'p3a-write-isolated', id);
     assert.equal(r.state, 'classified', id);
@@ -58,22 +58,22 @@ test('P3AHUB-2 同步派发89全贴标不执行:ok:false/隔离/不计真实', (
 });
 
 test('P3AHUB-3 异步隔离派发:五档原反例经 hub 复跑', async () => {
-  const simple = await dispatchP3aWriteIsolated('fd163', 'replay');
+  const simple = await dispatchP3aWriteIsolated('fd163', 'replay', { role: 'edit' });
   assert.equal(simple.ok, true);
   assert.equal(simple.state, 'done');
   assert.equal(simple.applyCount, 1);
   assert.equal(simple.replayed, true);
-  const lock = await dispatchP3aWriteIsolated('FD086', 'unknown-retry');
+  const lock = await dispatchP3aWriteIsolated('FD086', 'unknown-retry', { role: 'edit' });
   assert.equal(lock.ok, true);
   assert.equal(lock.sameKey, true);
   assert.equal(lock.applyCount, 1);
-  const query = await dispatchP3aWriteIsolated('FN055');
+  const query = await dispatchP3aWriteIsolated('FN055', 'ok', { role: 'edit' });
   assert.equal(query.state, 'isolated-query-ok');
   assert.notEqual(query.state, 'done');
-  const pool = await dispatchP3aWriteIsolated('FD187', 'conflict');
+  const pool = await dispatchP3aWriteIsolated('FD187', 'conflict', { role: 'edit' });
   assert.equal(pool.state, 'conflict');
   assert.equal(pool.writeState, 'pending-backend-contract');
-  const sensitive = await dispatchP3aWriteIsolated('FD264');
+  const sensitive = await dispatchP3aWriteIsolated('FD264', 'ok', { role: 'edit' });
   assert.equal(sensitive.state, 'pending-backend-contract');
   assert.equal(sensitive.calls, 0);
   for (const r of [simple, lock, query, pool, sensitive]) {
@@ -83,17 +83,17 @@ test('P3AHUB-3 异步隔离派发:五档原反例经 hub 复跑', async () => {
     assert.equal(r.acceptance, 'not-formally-accepted');
   }
   // 不支持场景/未知编号零调用不假通过
-  const bad = await dispatchP3aWriteIsolated('FN055', 'conflict');
+  const bad = await dispatchP3aWriteIsolated('FN055', 'conflict', { role: 'edit' });
   assert.equal(bad.state, 'unsupported-scenario');
   assert.equal(bad.ok, false);
-  const unknown = await dispatchP3aWriteIsolated('FD999');
+  const unknown = await dispatchP3aWriteIsolated('FD999', 'ok', { role: 'edit' });
   assert.equal(unknown.state, 'undecided');
   assert.equal(unknown.wired, false);
 });
 
 test('P3AHUB-4 汇总层89:done16/query15/待契约58 分开报不混签收',
   async () => {
-    const s = await runP3aWriteSummary();
+    const s = await runP3aWriteSummary({ role: 'edit' });
     assert.equal(s.total, 89);
     assert.equal(s.unique, 89);
     assert.equal(s.okCount, 89, JSON.stringify(
@@ -114,4 +114,142 @@ test('P3AHUB-4 汇总层89:done16/query15/待契约58 分开报不混签收',
     assert.equal(s.signoffDelta, 0);
     assert.ok(s.results.every((r) => r.countsAsReal === false
       && r.proof === 'isolated'));
+  });
+
+// 红队 P3-A H1/H3 + P2-A §4 原反例永久回归（2026-12-19）：
+// view/缺失角色零 done、同步守卫拒数组/嵌套/getter/强转、
+// P2-A 载荷 id 不一致拒绝、含 /api/ 键歧义显式拒绝。
+test('P3AHUB-5 H1 异步入口 role fail-closed:view/缺失/强转零 done',
+  async () => {
+    // 原反例：第三参 {role:'view'} 曾被静默忽略拿到 done/ok
+    const v = await dispatchP3aWriteIsolated('FD163', 'ok',
+      { role: 'view' });
+    assert.equal(v.state, 'rejected');
+    assert.equal(v.ok, false);
+    assert.equal(v.applyCount, 0);
+    // 89 条全档 view 零 done/零 ok
+    for (const id of P3A_WRITE_IDS) {
+      const r = await dispatchP3aWriteIsolated(id, 'ok',
+        { role: 'view' });
+      assert.equal(r.state, 'rejected', id);
+      assert.equal(r.ok, false, id);
+      assert.notEqual(r.state, 'done', id);
+    }
+    // 缺失/null/未知/大小写/强转/getter role 一律拒绝
+    for (const opts of [undefined, {}, { role: null },
+      { role: 'unknown' }, { role: 'EDIT' }, { role: ['edit'] },
+      { role: { toString: () => 'edit' } },
+      { session: { role: 'view' } },
+      { role: 'edit', session: { role: 'view' } }]) {
+      const r = await dispatchP3aWriteIsolated('FD163', 'ok', opts);
+      assert.equal(r.state, 'rejected', JSON.stringify(opts));
+      assert.equal(r.ok, false);
+    }
+    let reads = 0;
+    const flip = {};
+    Object.defineProperty(flip, 'role',
+      { get: () => (++reads === 1 ? 'edit' : 'view') });
+    assert.equal((await dispatchP3aWriteIsolated('FD163', 'ok', flip))
+      .state, 'rejected');
+    assert.equal(reads, 0, 'getter 不得被触发');
+    // 汇总入口同门：view/缺失零 done
+    for (const opts of [{ role: 'view' }, undefined]) {
+      const s = await runP3aWriteSummary(opts);
+      assert.equal(s.state, 'rejected');
+      assert.equal(s.doneCount, 0);
+      assert.equal(s.okCount, 0);
+      assert.deepEqual(s.results, []);
+    }
+    // edit 正常跑且标自报证据，不冒充会话验证
+    const ok = await dispatchP3aWriteIsolated('FD163', 'ok',
+      { session: { role: 'edit' } });
+    assert.equal(ok.state, 'done');
+    assert.equal(ok.evidenceIssuer, 'self-asserted');
+  });
+
+test('P3AHUB-6 H3 同步串项守卫:数组/嵌套/getter/强转/缺失全拒', () => {
+  const cases = [
+    [{ id: 'FD999', role: 'view' }], // 数组载荷
+    { result: { id: 'FD999' }, session: { role: 'view' },
+      role: 'edit' }, // 嵌套串项+非 edit
+    { id: ['FD163'], role: 'edit' }, // id 数组强转
+    { id: { toString: () => 'FD163' }, role: 'edit' }, // id 对象强转
+    { id: 'FD163', role: ['edit'] }, // role 强转
+    { role: null },
+    { id: null, role: 'edit' },
+    { session: { role: 'view' }, role: 'edit' }, // 冲突声明取严
+  ];
+  for (const p of cases)
+    assert.equal(dispatchIntegrated('FD163', p).state, 'rejected',
+      JSON.stringify(p));
+  // opts 角色不忽略
+  assert.equal(dispatchIntegrated('FD163', {}, { role: 'view' }).state,
+    'rejected');
+  assert.equal(dispatchIntegrated('FD163', {}, { role: 'edit' }).state,
+    'classified');
+  assert.equal(dispatchIntegrated('FD163', { opts: { role: 'view' },
+    role: 'edit' }).state, 'rejected');
+  // getter 翻转：守卫不触发 getter，访问器声明直接拒
+  let idReads = 0;
+  const g1 = { role: 'edit' };
+  Object.defineProperty(g1, 'id',
+    { get: () => (++idReads === 1 ? 'FD999' : 'FD163') });
+  assert.equal(dispatchIntegrated('FD163', g1).state, 'rejected');
+  assert.equal(idReads, 0);
+  let roleReads = 0;
+  const g2 = { id: 'FD163' };
+  Object.defineProperty(g2, 'role',
+    { get: () => (++roleReads === 1 ? 'view' : 'edit') });
+  assert.equal(dispatchIntegrated('FD163', g2).state, 'rejected');
+  assert.equal(roleReads, 0);
+  // role 完全缺失：仅贴标且显式 unknown，不冒充 edit（异步入口拒）
+  const noRole = dispatchIntegrated('FD163', {});
+  assert.equal(noRole.state, 'classified');
+  assert.equal(noRole.role, 'unknown');
+  assert.equal(noRole.ok, false);
+  // 合法 edit + 一致 id 仍 classified（不误杀）
+  assert.equal(dispatchIntegrated('FD163',
+    { id: 'fd163', session: { role: 'edit' } }).state, 'classified');
+});
+
+test('P3AHUB-7 P2-A §4:载荷 id 不一致拒绝 + /api/ 键歧义显式拒绝',
+  () => {
+    const OPT = { now: Date.parse('2026-12-19T10:00:00Z'),
+      tradeDay: '2026-12-19' };
+    // 原反例：FD178 载荷 id=FD999 曾 consumed
+    const cross = dispatchIntegrated('FD178',
+      { id: 'FD999', items: [{ code: '600000' }], count: 1 }, OPT);
+    assert.equal(cross.state, 'rejected');
+    assert.equal(cross.ok, false);
+    assert.equal(cross.success, false);
+    // id 强转/getter 同拒；一致 id 不误杀
+    assert.equal(dispatchIntegrated('FD178',
+      { id: ['FD178'], items: [{ code: '600000' }], count: 1 },
+      OPT).state, 'rejected');
+    let reads = 0;
+    const g = { items: [{ code: '600000' }], count: 1 };
+    Object.defineProperty(g, 'id', { get: () => (++reads, 'FD178') });
+    assert.equal(dispatchIntegrated('FD178', g, OPT).state, 'rejected');
+    assert.equal(reads, 0);
+    assert.notEqual(dispatchIntegrated('FD178',
+      { id: 'FD178', items: [{ code: '600000' }], count: 1 },
+      OPT).state, 'rejected', '一致 id 不得被守卫误拒');
+    // 简单档 FD 同口径
+    assert.equal(dispatchIntegrated('FD001',
+      { id: 'FD999', ok: true }, OPT).state, 'rejected');
+    // 原反例：单载荷混 /api/ 表与自身 items 曾静默取表忽略自身
+    const amb = dispatchIntegrated('FD178', {
+      '/api/quant-picks': { items: [{ code: '600000' }], count: 1 },
+      items: [{ code: '000001' }], count: 1 }, OPT);
+    assert.equal(amb.state, 'rejected');
+    assert.match(amb.reason, /歧义/);
+    assert.equal(amb.codes, undefined, '歧义不得静默取任一侧');
+    // 纯全量表与显式 opts.payloadByRoute 不误杀
+    assert.notEqual(dispatchIntegrated('FD178', {
+      '/api/quant-picks': { items: [{ code: '600000' }], count: 1 } },
+      OPT).state, 'rejected', '纯全量表不得被守卫误拒');
+    assert.notEqual(dispatchIntegrated('FD178', {}, { ...OPT,
+      payloadByRoute: { '/api/quant-picks':
+        { items: [{ code: '600000' }], count: 1 } } }).state,
+      'rejected', '显式 payloadByRoute 不得被守卫误拒');
   });

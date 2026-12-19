@@ -118,3 +118,43 @@ test('全表垃圾载荷扫：79 条无一 ok/executed，恒 not-formally-accept
     }
   }
 });
+
+test('弱 ok 原反例复跑：弱真/弱假自报 ok 与弱 authenticated 全拒，ok 恒 Object.is false', () => {
+  // 原反例：ok=0/''/null/'false' 等弱假、1/'true'/{} 等弱真夹带，
+  // 不得以「ok 非 false 即通过」或真值判定放行（白名单 + Object.is 双堵）
+  for (const v of [0, '', null, 'false', 1, 'true', {}, [], true, false]) {
+    const r = c('RT052', base({ ok: v }));
+    assert.equal(r.state, 'rejected', `ok=${JSON.stringify(v)}`);
+    assert.ok(Object.is(r.ok, false), `ok=${JSON.stringify(v)}`);
+  }
+  for (const v of [1, 'true', {}, [], 'yes'])
+    assert.equal(c('RT052', base({ authenticated: v })).state, 'rejected', String(v));
+  assert.ok(Object.is(c('RT052', base()).ok, false));
+});
+
+test('Object.is 一致性：源码无弱 ok 判定（===false/!==true/!x.ok 真值）', async () => {
+  const { readFileSync } = await import('node:fs');
+  const s = readFileSync(new URL('../public/nova/muse-p2b-route.mjs', import.meta.url), 'utf8');
+  const code = s.split('\n').filter(l => !l.trimStart().startsWith('//')).join('\n');
+  assert.ok(!/\bok\s*(===|!==)\s*(false|true)/.test(code), '仍有 ok===/!== 布尔弱判定');
+  assert.ok(!/!\s*[\w$]+(?:\?*\.\w+)*\.ok\b/.test(code), '仍有 !x.ok 真值判定');
+  assert.ok(!/\.ok\s*(==|!=)(?!=)/.test(code), '仍有 ok 宽松等价判定');
+  assert.ok(code.includes('Object.is(r.ok, false)'), '委托 ok 须 Object.is 核');
+  assert.ok(code.includes('Object.is(payload.authenticated, true)'), 'authenticated 须 Object.is 核');
+});
+
+test('委托 computed 自报结论深扫：嵌套弱 ok/executed 命中，恒 false 不误杀', () => {
+  const f = m.computedSelfReportKey;
+  for (const bad of [{ ok: true }, { ok: 1 }, { ok: 'true' }, { nested: { executed: true } },
+    { rows: [{ allow: 1 }] }, { state: 'executed' }, { countsAsReal: 'yes' },
+    { deep: { deeper: [{ success: {} }] } }])
+    assert.ok(f(bad), JSON.stringify(bad));
+  for (const good of [null, {}, { ok: false }, { executed: false, allow: false },
+    { route: '/api/state', letter: 'V' }, { state: 'partial' }])
+    assert.equal(f(good), null, JSON.stringify(good));
+  const cyc = { route: '/api/state' }; cyc.self = cyc;
+  assert.equal(f(cyc), null);
+  // 公开行为：79 条 computed 不夹带自报结论键
+  for (const id of m.P2B_ROUTE_IDS)
+    assert.equal(f(c(id, base()).computed), null, id);
+});

@@ -42,7 +42,8 @@ export function aggregateKline(rows, period, expect = {}) {
   // code/symbol 非空且 != 期望代码即整包 identity_mismatch:
   // 不聚合、不保留任何行(混排 [异,本,本] 同样整包拒绝,不挑行)。
   const expectCode = typeof expect === 'string' ? expect
-    : (expect && typeof expect === 'object' ? expect.code : null);
+    : (expect && typeof expect === 'object'
+      ? (expect.code ?? expect.symbol) : null);
   if (expectCode != null && String(expectCode) !== '' && Array.isArray(rows)) {
     const mismatched = [...new Set(rows.flatMap((row) =>
       [row?.code, row?.symbol]

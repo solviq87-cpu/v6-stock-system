@@ -1,4 +1,6 @@
 // P2-A 158字段消费接卡片/候选（2026-12-19，#1149独占文件，未合并未部署不签收）
+// 红队P2-A高1-3整改：共享守卫（roster/快照/count/裸行/时点）在此
+// 定义，候选meta gate零行/旧池/不存在股/裸行不开。
 // API sol骨架、Muse审查修正：候选路由缺失不得判metaUsable；阻断说明中文化。
 // 逐卡：21卡有P2A字段、19卡无；unique158与逐卡合计274分开统计。success恒false。
 import { P2A_FDGET158, consumeRoute } from './muse-p2a-fdget158.mjs';
@@ -28,11 +30,133 @@ const META_FIELD_NAMES = Object.freeze([
 const EMPTY_STATE_COUNTS = Object.freeze({
   ok: 0,
   'ok-null': 0,
+  'ok-empty': 0,
   missing: 0,
   invalid: 0,
+  stale: 0,
+  undetermined: 0,
   'needs-backend': 0,
   blocked: 0
 });
+
+// ---- 红队 P2-A 高1-3 共享守卫（complex52/quote/p2a52 复用同一口径）----
+// 零行不 consumed、count 对账、旧日期/snapshotRetained stale、
+// roster 已提供时核存在与名称、裸 code 行降级。roster 未提供时不臆造
+// 存在性结论；roster 已提供但未覆盖记 undetermined（不进证据、gate 不开），
+// 名称与 roster 绑定矛盾记 invalid。
+const finNum = (v) => typeof v === 'number' && Number.isFinite(v);
+const isPlainObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+export const p2aCode6 = (v) => typeof v === 'string' && /^\d{6}$/.test(v);
+export function p2aNormDay(v) {
+  if (typeof v !== 'string') return null;
+  const m = /^(\d{4})-?(\d{2})-?(\d{2})$/.exec(v.trim());
+  if (!m) return null;
+  const day = `${m[1]}-${m[2]}-${m[3]}`;
+  const t = Date.parse(day + 'T00:00:00Z');
+  return !Number.isNaN(t)
+    && new Date(t).toISOString().slice(0, 10) === day ? day : null;
+}
+export const p2aTradeDay = (ctx) => p2aNormDay(ctx?.tradeDay ?? ctx?.day);
+export const p2aNow = (ctx) => (finNum(ctx?.now) ? ctx.now : Date.now());
+// 交易日按上海时区零点划界（epoch 时点与交易日比较的统一口径）
+export const p2aDayStartMs = (day) => Date.parse(day + 'T00:00:00+08:00');
+export const p2aCstDay = (ms) =>
+  new Date(ms + 8 * 3600000).toISOString().slice(0, 10);
+export const p2aRefDay = (ctx) => p2aTradeDay(ctx) || p2aCstDay(p2aNow(ctx));
+
+// snapshotRetained 旧快照与 marketFrozen 同口径阻断：保留快照日旧于
+// 参考交易日记 stale；保留却无合法 snapshotDay 无法证新鲜，同样 stale；
+// 显式 snapshotDay 旧于参考日（即便 retained 未标）亦 stale，不借旧池冒充当日。
+export function p2aSnapshotIssue(payload, ctx) {
+  if (!isPlainObj(payload)) return null;
+  const retained = payload.snapshotRetained === true;
+  const day = p2aNormDay(payload.snapshotDay);
+  if (retained && !day) {
+    return { state: 'stale',
+      issue: 'snapshotRetained=true 但 snapshotDay 缺失/非法，旧快照保留未判定' };
+  }
+  if (!day) return null;
+  const ref = p2aRefDay(ctx);
+  if (day < ref) {
+    return { state: 'stale',
+      issue: `snapshotDay ${day} 旧于交易日 ${ref}（旧快照保留），记 stale` };
+  }
+  if (day > ref) {
+    return { state: 'invalid',
+      issue: `snapshotDay ${day} 晚于交易日 ${ref}，未来快照不消费` };
+  }
+  return null;
+}
+
+// roster 存在/名称核：未提供 roster 返回 null（不臆造）；已提供未覆盖
+// undetermined；名称与绑定矛盾 invalid。
+export function p2aRosterIssue(code, name, ctx) {
+  if (!isPlainObj(ctx?.roster) || !p2aCode6(code)) return null;
+  if (!Object.hasOwn(ctx.roster, code)) {
+    return { state: 'undetermined',
+      issue: `roster 未覆盖代码 ${code}，存在性未核，不进候选证据` };
+  }
+  if (name !== undefined && name !== null && name !== '') {
+    if (typeof name !== 'string' || name !== ctx.roster[code]) {
+      return { state: 'invalid',
+        issue: `代码 ${code} 名称与 roster 绑定不一致（疑似串股）` };
+    }
+  }
+  return null;
+}
+
+// count 对账：count 须为非负整数；小于行数 invalid；大于行数仅在分页
+// 证据（hasMore=true 或 nextCursor 非空）下成立，否则谎报大数 invalid。
+export function p2aCountIssue(count, rowLen, payload, label = 'count') {
+  if (count === undefined || count === null) return null;
+  if (!Number.isSafeInteger(count) || count < 0) {
+    return `${label} 须为非负整数`;
+  }
+  if (count < rowLen) return `${label}=${count} 小于实际行数 ${rowLen}`;
+  if (count > rowLen) {
+    const paged = payload?.hasMore === true
+      || (typeof payload?.nextCursor === 'string' && payload.nextCursor);
+    if (!paged) {
+      return `${label}=${count} 大于实际行数 ${rowLen} 且无分页证据（hasMore/nextCursor），计数不对账`;
+    }
+  }
+  return null;
+}
+
+// 裸 code 行：除 code/name 与自报状态键外无业务子键（价格/信号/命中等），
+// 只有身份没有候选证据，降级 undetermined，不与业务子键齐备同记 consumed。
+const SELF_REPORT_KEYS = new Set(['code', 'name', 'state',
+  'success', 'responseVerified', 'ok', 'verdict', 'gate', 'acceptance',
+  'evidence', 'consumedIds', 'level']);
+export function p2aBareCandidateRow(row) {
+  if (!isPlainObj(row)) return true;
+  return Object.keys(row).every((k) => SELF_REPORT_KEYS.has(k));
+}
+
+// 载荷级时点绑定：generatedAt/observedAt/asOf 等 epoch 旧于交易日零点
+// 记 stale，未来记 invalid；无时点字段不臆造（返回 null）。
+export function p2aPayloadTimeIssue(payload, ctx, keys) {
+  if (!isPlainObj(payload)) return null;
+  const now = p2aNow(ctx);
+  const ref = p2aRefDay(ctx);
+  for (const key of keys || ['generatedAt', 'observedAt', 'asOf']) {
+    const v = payload[key];
+    if (v === undefined || v === null) continue;
+    const t = finNum(v) ? v
+      : typeof v === 'string' ? Date.parse(v) : NaN;
+    if (!Number.isFinite(t) || t <= 0) {
+      return { state: 'invalid', issue: `${key} 非合法时点` };
+    }
+    if (t > now + 60000) {
+      return { state: 'invalid', issue: `${key} 在未来` };
+    }
+    if (t < p2aDayStartMs(ref)) {
+      return { state: 'stale',
+        issue: `${key} 旧于交易日 ${ref}，旧载荷记 stale` };
+    }
+  }
+  return null;
+}
 
 function cards() {
   return Array.isArray(registry?.cards) ? registry.cards : [];
@@ -253,6 +377,9 @@ function uniqueIds(rows, state) {
 function makeCardBlockers(rows, routeResults) {
   const blockers = [];
   const invalidIds = uniqueIds(rows, 'invalid');
+  const staleIds = uniqueIds(rows, 'stale');
+  const undeterminedIds = [
+    ...uniqueIds(rows, 'undetermined'), ...uniqueIds(rows, 'ok-empty')];
   const missingIds = uniqueIds(rows, 'missing');
   const backendIds = uniqueIds(rows, 'needs-backend');
   const blockedRoutes = routeResults
@@ -261,6 +388,14 @@ function makeCardBlockers(rows, routeResults) {
 
   if (invalidIds.length) {
     blockers.push(`invalid编号: ${invalidIds.join(', ')}`);
+  }
+
+  if (staleIds.length) {
+    blockers.push(`stale编号: ${staleIds.join(', ')}`);
+  }
+
+  if (undeterminedIds.length) {
+    blockers.push(`undetermined/ok-empty编号: ${undeterminedIds.join(', ')}`);
   }
 
   if (missingIds.length) {
@@ -424,6 +559,104 @@ export function consumeCandidateP2A(payloadByRoute = {}, ctx = {}) {
     }
   }
 
+  // 红队高1-3：候选 gate 证据守卫。零行、count 不对账、旧快照/旧时点、
+  // roster 未覆盖/串名、裸 code 行任一出现，meta gate 不开（不因 meta
+  // 字段齐备把零候选/旧池/不存在股报成证据可用）。
+  const CANDIDATE_ROW_GET = {
+    '/api/shortline': (p) => p?.candidates,
+    '/api/v6/matches': (p) => p?.items,
+    '/api/quant-picks': (p) => p?.items,
+    '/api/auction-resonance': (p) => p?.items,
+    '/api/preseal': (p) => p?.items,
+    '/api/intraday-strong': (p) => p?.items,
+    '/api/wash-trend': (p) => p?.items,
+    '/api/fast-stock-moves/watch': (p) => p?.items
+  };
+  let candidateCodeCount = 0;
+  for (const routeResult of routes) {
+    if (routeResult.payloadState !== 'consumed') continue;
+    const payload = payloadByRoute?.[routeResult.route];
+    if (!isPlainObj(payload)) continue;
+    const snap = p2aSnapshotIssue(payload, ctx);
+    if (snap) {
+      metaUsable = false;
+      addReason(reasons, `候选路由 ${routeResult.route} ${snap.issue}`);
+    }
+    const timeIssue = p2aPayloadTimeIssue(payload, ctx);
+    if (timeIssue) {
+      metaUsable = false;
+      addReason(reasons, `候选路由 ${routeResult.route} ${timeIssue.issue}`);
+    }
+    if (routeResult.route === '/api/preseal') {
+      const day = p2aNormDay(payload.day);
+      if (day && day !== p2aRefDay(ctx)) {
+        metaUsable = false;
+        addReason(reasons,
+          `候选路由 /api/preseal day ${day} 与交易日 ${p2aRefDay(ctx)} 不一致，旧日候选记 stale`);
+      }
+    }
+    const candRows = CANDIDATE_ROW_GET[routeResult.route]?.(payload);
+    if (!Array.isArray(candRows)) {
+      metaUsable = false;
+      addReason(reasons, `候选路由 ${routeResult.route} 候选行数组缺失，gate 不开`);
+      continue;
+    }
+    if (candRows.length === 0) {
+      metaUsable = false;
+      addReason(reasons,
+        `候选路由 ${routeResult.route} 零行（ok-empty），零候选证据 gate 不开`);
+      continue;
+    }
+    const countLabel = routeResult.route === '/api/v6/matches'
+      ? 'totalSignals' : 'count';
+    const countIssue = p2aCountIssue(
+      payload[countLabel], candRows.length, payload, countLabel);
+    if (countIssue) {
+      metaUsable = false;
+      addReason(reasons, `候选路由 ${routeResult.route} ${countIssue}`);
+    }
+    for (const r of candRows) {
+      if (!isPlainObj(r) || !p2aCode6(r.code)) {
+        metaUsable = false;
+        addReason(reasons,
+          `候选路由 ${routeResult.route} 候选行 code 非六位，身份不可核`);
+        continue;
+      }
+      candidateCodeCount += 1;
+      const rosterIssue = p2aRosterIssue(r.code, r.name, ctx);
+      if (rosterIssue) {
+        metaUsable = false;
+        addReason(reasons, `候选路由 ${routeResult.route} ${rosterIssue.issue}`);
+      }
+      // watch 行 code+name 即关注条目本身（condition 可省略），不算裸行
+      if (routeResult.route !== '/api/fast-stock-moves/watch'
+        && p2aBareCandidateRow(r)) {
+        metaUsable = false;
+        addReason(reasons,
+          `候选路由 ${routeResult.route} 代码 ${r.code} 为裸 code 行（无业务子键），证据未齐 gate 不开`);
+      }
+      const quote = r.currentCardObservation?.quote;
+      if (isPlainObj(quote)) {
+        const qDay = p2aNormDay(quote.tradeDay);
+        if (qDay && qDay !== p2aRefDay(ctx)) {
+          metaUsable = false;
+          addReason(reasons,
+            `候选路由 ${routeResult.route} 代码 ${r.code} quote.tradeDay ${qDay} 与交易日不一致，旧池记 stale`);
+        }
+        if (finNum(quote.at) && quote.priceType === 'latest'
+          && quote.at < p2aDayStartMs(p2aRefDay(ctx))) {
+          metaUsable = false;
+          addReason(reasons,
+            `候选路由 ${routeResult.route} 代码 ${r.code} quote.at 旧于交易日，旧价不冒充当日`);
+        }
+      }
+    }
+  }
+  if (candidateCodeCount === 0) {
+    metaUsable = false;
+    addReason(reasons, '候选代码为零，零候选证据 gate 不开');
+  }
+
   const backendRows = rows.filter(
     (row) => row?.complexity === 'complex' && row?.state === 'needs-backend'
   );
@@ -449,6 +682,7 @@ export function consumeCandidateP2A(payloadByRoute = {}, ctx = {}) {
     gate: {
       usable: metaUsable,
       metaUsable,
+      candidateCodeCount,
       reasons
     },
     responseVerified: false,

@@ -140,3 +140,49 @@ test('空回包全未判定；拒绝/模拟包 blocked；close 日级绑定不�
   // 异常入参不抛错、不冒充通过
   assert.equal(consumeP2AQuote(null, null).verdict, 'undetermined');
 });
+
+test('红队高1-3：零行/旧快照/roster/无 tradeDay/count 谎报均降级封 gate', () => {
+  const rosterCtx = { ...CTX,
+    roster: { '600000': '浦发银行', '000001': '平安银行' } };
+  const zero = consumeP2AQuote({
+    '/api/quant-picks': pool([]), '/api/auction-resonance': pool([]),
+    '/api/intraday-strong': pool([]) }, CTX);
+  assert.deepEqual(zero.byState, { 'ok-empty': 3 });
+  assert.equal(zero.gate.usable, false);
+  assert.notEqual(zero.verdict, 'consumed-offline');
+  const snap = ALL();
+  snap['/api/quant-picks'] = { ...snap['/api/quant-picks'],
+    snapshotRetained: true, snapshotDay: '20261218' };
+  const rs = consumeP2AQuote(snap, CTX);
+  assert.equal(rs.rows.find(x => x.id === 'FD182').state, 'stale');
+  assert.equal(rs.gate.usable, false);
+  // roster 未覆盖/串名不进可用报价
+  const unknown = ALL();
+  unknown['/api/quant-picks'] = pool([item('999999', quote('999999'))]);
+  const ru = consumeP2AQuote(unknown, rosterCtx);
+  assert.notEqual(ru.rows.find(x => x.id === 'FD182').state, 'consumed');
+  assert.ok(!ru.byCode.some(c => c.code === '999999'));
+  const crossName = ALL();
+  crossName['/api/quant-picks'].items[0].name = '平安银行';
+  assert.equal(consumeP2AQuote(crossName, rosterCtx)
+    .rows.find(x => x.id === 'FD182').state, 'invalid');
+  // 无可信 tradeDay 新鲜度未判定
+  const noDay = consumeP2AQuote(ALL(), { now: NOW });
+  assert.ok(noDay.rows.every(x => x.state === 'undetermined'));
+  assert.equal(noDay.gate.usable, false);
+  assert.equal(noDay.usableQuoteCount, 0);
+  // 旧价拨新 at + 旧 tradeDay 自洽伪造不 consumed
+  const forged = ALL();
+  for (const route of Object.keys(forged))
+    for (const it of forged[route].items)
+      it.currentCardObservation.quote.tradeDay = '2026-12-18';
+  const rf = consumeP2AQuote(forged,
+    { now: NOW, tradeDay: '2026-12-18' });
+  assert.ok(rf.rows.every(x => x.state !== 'consumed'));
+  assert.equal(rf.gate.usable, false);
+  // count 谎报大数 invalid
+  const lie = ALL();
+  lie['/api/quant-picks'] = { ...lie['/api/quant-picks'], count: 999 };
+  assert.equal(consumeP2AQuote(lie, CTX)
+    .rows.find(x => x.id === 'FD182').state, 'invalid');
+});

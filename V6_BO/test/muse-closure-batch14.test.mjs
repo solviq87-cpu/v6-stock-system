@@ -240,7 +240,7 @@ test('红B高：前端重试复用幂等键', async () => {
       keys.push(o.body.idempotencyKey);
       attempt++;
       if (attempt === 1) throw new Error('network down');
-      return { ok: true };
+      return { ok: true, code: '600001', accountId: 'acc-1' };
     }
     return { items: [{ code: '600001', qty: 10, accountId: 'acc-1' }] };
   } };

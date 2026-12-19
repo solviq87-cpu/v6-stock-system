@@ -103,6 +103,59 @@ test('H2 本股十四 ready 照常展示 14/14;partial 保留行', () => {
   assert.equal(partial.rows.length, 3);
 });
 
+test('H2 残留绕过:顶层异/review.symbol异/条目行级异/无期望不一致均不展示不计可判', () => {
+  const mk = (top, review) => ({ ...top, fourteenReview:
+    { status: 'available', tradeDate: '2026-12-19',
+      items: fourteenItems(), ...review } });
+  const cases = [
+    // 顶层异股、review 本股(fourteenView 此前只认 review.code)
+    [mk({ code: '000001' }, { code: '600000' }), { code: '600000' }],
+    [mk({ symbol: '000001' }, { code: '600000' }), { code: '600000' }],
+    // review 只有 symbol 且异股
+    [mk({ code: '600000' }, { symbol: '000001' }), { code: '600000' }],
+    // 条目行级异股(与 H1 行级同口径)
+    [mk({ code: '600000' }, { code: '600000',
+      items: fourteenItems().map((x) => ({ ...x, code: '000001' })) }),
+      { code: '600000' }],
+    [mk({ code: '600000' }, { code: '600000',
+      items: fourteenItems().map((x) => ({ ...x,
+        evidence: { symbol: '000001' } })) }), { code: '600000' }],
+    // 无期望代码时顶层与 review 互不一致
+    [mk({ code: '600000' }, { code: '000001' }), {}],
+    // 期望以 symbol 传、review 异股
+    [mk({ code: '600000' }, { code: '000001' }), { symbol: '600000' }],
+  ];
+  for (const [ana, expect] of cases) {
+    const f = fourteenEvidenceView(ana, expect);
+    assert.equal(f.state, 'identity_mismatch');
+    assert.deepEqual(f.rows, []);
+    assert.equal(f.judged, 0);
+    assert.equal(f.total, 0);
+  }
+  // 本股 symbol 口径不误杀;全缺失维持 partial 原口径
+  assert.equal(fourteenEvidenceView(
+    mk({ symbol: '600000' }, { symbol: '600000' }),
+    { symbol: '600000' }).state, 'ready');
+  assert.equal(fourteenEvidenceView(mk({}, {}), {}).state, 'ready');
+});
+
+test('H1 残留绕过:顶层 symbol 异股、expect.symbol 口径整包拒绝', () => {
+  const okRow = row('2026-12-18', '600000');
+  const meta = { hasMore: false, dataQuality:
+    { amountMethod: 'reported', learningEligible: true } };
+  assert.equal(klineFieldView({ code: '600000', symbol: '000001',
+    rows: [okRow], ...meta }, { code: '600000' }).state,
+    'identity_mismatch');
+  assert.equal(klineFieldView({ code: '600000', symbol: '000001',
+    rows: [okRow], ...meta }, {}).state, 'identity_mismatch');
+  assert.equal(klineFieldView({ symbol: '600000', rows: [okRow],
+    ...meta }, { symbol: '600000' }).state, 'ready');
+  assert.equal(aggregateKline([row('2026-12-18', '000001')], 'day',
+    { symbol: '600000' }).state, 'identity_mismatch');
+  assert.deepEqual(aggregateKline([row('2026-12-18', '000001')], 'day',
+    { symbol: '600000' }).rows, []);
+});
+
 test('H1/H2 候选页接线:聚合传期望代码、十四非可判不渲染不计可判', () => {
   const cand = readFileSync(new URL(
     '../public/nova/muse-candidate.html', import.meta.url), 'utf8');

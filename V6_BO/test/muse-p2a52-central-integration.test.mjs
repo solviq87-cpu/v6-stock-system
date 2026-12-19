@@ -25,7 +25,7 @@ const PAYLOADS = {
     dashboard: { observedAt: NOW,
       indices: [{ key: 'sh000001', name: '上证指数', price: 3400,
         prevClose: 3380, date: '2026-12-19' }],
-      mood: { upRatio: 55 }, rows: [{ code: '600000' }] },
+      mood: { upRatio: 55 }, rows: [{ code: '600000', name: '浦发银行', price: 10 }] },
     opportunityRadar: { items: [{ type: 'surge', at: NOW - 1000,
       severity: 2, code: '600000' }] },
     closeSession: { tradeDate: '2026-12-19', cards: { C01: {}, C03: {} } },
@@ -33,7 +33,7 @@ const PAYLOADS = {
   '/api/fast-stock-moves/watch': { limit: 20, items: [
     { code: '600000', name: '浦发银行', condition: { price: 10.5 } },
     { code: '000001', name: '平安银行' }] },
-  '/api/shortline': { candidates: [{ code: '600000' }], generatedAt: NOW,
+  '/api/shortline': { candidates: [{ code: '600000', name: '浦发银行', score: 88 }], generatedAt: NOW,
     timing: { generatedAt: NOW }, cycle: { round: 1 },
     marketFrozen: false, snapshotRetained: false, snapshotDay: null },
   '/api/v6/matches': { snapshotId: 's1', totalScanned: 5582,
@@ -175,4 +175,35 @@ test('候选页逐卡与423区实际调用（非仅import）', () => {
   // 定义1处 + 无证据分支 + 常规分支各拼接1处
   assert.equal((html.match(/p2a52Text/g) || []).length, 3);
   assert.match(html, /integrated\.route\?\.startsWith\('p2a'\)/);
+});
+
+test('红队高1-3 hub原反例复跑：空表/旧快照/999999 不 consumed 不开 gate', () => {
+  const zeroTable = {
+    '/api/state': { dashboard: { observedAt: NOW, rows: [] },
+      opportunityRadar: { items: [] } },
+    '/api/shortline': { candidates: [], generatedAt: NOW },
+    '/api/v6/matches': { items: [], totalSignals: 0 },
+    '/api/quant-picks': { items: [], count: 0 },
+    '/api/auction-resonance': { items: [], count: 0 },
+    '/api/intraday-strong': { items: [], count: 0 },
+    '/api/wash-trend': { items: [], count: 0 },
+    '/api/fast-stock-moves/watch': { items: [] },
+    '/api/opportunity-radar/receiver':
+      { result: { receiver: { focus: [] } } },
+  };
+  const empty = dispatchIntegrated('FD178', zeroTable, OPT);
+  assert.equal(empty.state, 'ok-empty');
+  assert.notEqual(empty.candidateVerdict, 'consumed-offline');
+  assert.equal(empty.candidateCount, 0);
+  const view = p2a52CardView('C01', zeroTable, OPT);
+  assert.equal(view.candidates.gateUsable, false);
+  assert.equal(view.candidates.candidateCount, 0);
+  const snap = dispatchIntegrated('FD182',
+    { ...pool(), snapshotRetained: true, snapshotDay: '20261218' }, OPT);
+  assert.equal(snap.state, 'stale');
+  assert.equal(snap.gate.usable, false);
+  const unknown = dispatchIntegrated('FD178',
+    { items: [{ code: '999999' }], count: 1 }, OPT);
+  assert.notEqual(unknown.state, 'consumed');
+  assert.notEqual(unknown.candidateVerdict, 'consumed-offline');
 });

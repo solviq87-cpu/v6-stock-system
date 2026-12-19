@@ -23,7 +23,7 @@ const PAYLOADS = {
     dashboard: { observedAt: NOW,
       indices: [{ key: 'sh000001', name: '上证指数', price: 3400,
         prevClose: 3380, date: '2026-12-19' }],
-      mood: { upRatio: 55 }, rows: [{ code: '600000' }] },
+      mood: { upRatio: 55 }, rows: [{ code: '600000', name: '浦发银行', price: 10 }] },
     opportunityRadar: { items: [{ type: 'surge', at: NOW - 1000,
       severity: 2, code: '600000' }] },
     closeSession: { tradeDate: '2026-12-19', cards: { C01: {}, C03: {} } },
@@ -31,7 +31,7 @@ const PAYLOADS = {
   '/api/fast-stock-moves/watch': { limit: 20, items: [
     { code: '600000', name: '浦发银行', condition: { price: 10.5 } },
     { code: '000001', name: '平安银行' }] },
-  '/api/shortline': { candidates: [{ code: '600000' }], generatedAt: NOW,
+  '/api/shortline': { candidates: [{ code: '600000', name: '浦发银行', score: 88 }], generatedAt: NOW,
     timing: { generatedAt: NOW }, cycle: { round: 1 },
     marketFrozen: false, snapshotRetained: false, snapshotDay: null },
   '/api/v6/matches': { snapshotId: 's1', totalScanned: 5582,
@@ -138,4 +138,49 @@ test('空回包全未判定；invalid行codes不进候选证据', () => {
   assert.equal(s.remaining.length, 7);
   assert.equal(s.candidateVerdict, 'consumed-offline');
   assert.equal(s.success, false);
+});
+
+test('红队高1/3：空表与 999999 裸行候选 gate 不开、verdict 不升级', () => {
+  const zero = {
+    '/api/state': { dashboard: { observedAt: NOW, rows: [] },
+      opportunityRadar: { items: [] } },
+    '/api/shortline': { candidates: [], generatedAt: NOW },
+    '/api/v6/matches': { items: [], totalSignals: 0 },
+    '/api/quant-picks': { items: [], count: 0 },
+    '/api/auction-resonance': { items: [], count: 0 },
+    '/api/intraday-strong': { items: [], count: 0 },
+    '/api/wash-trend': { items: [], count: 0 },
+    '/api/fast-stock-moves/watch': { items: [] },
+    '/api/opportunity-radar/receiver':
+      { result: { receiver: { focus: [] } } },
+  };
+  const empty = consumeP2A52Candidates(zero, CTX);
+  assert.equal(empty.candidateCount, 0);
+  assert.equal(empty.gate.usable, false);
+  assert.notEqual(empty.verdict, 'consumed-offline');
+  const bare999 = {
+    '/api/state': { dashboard: { observedAt: NOW,
+        rows: [{ code: '999999' }] },
+      opportunityRadar: { items: [{ type: 'surge', at: 1000,
+        code: '999999' }] } },
+    '/api/shortline': { candidates: [{ code: '999999' }],
+      generatedAt: NOW },
+    '/api/v6/matches': { items: [{ code: '999999' }], totalSignals: 1 },
+    '/api/quant-picks': { items: [{ code: '999999' }], count: 1 },
+    '/api/auction-resonance': { items: [{ code: '999999' }], count: 1 },
+    '/api/intraday-strong': { items: [{ code: '999999' }], count: 1 },
+    '/api/wash-trend': { items: [{ code: '999999' }], count: 1 },
+    '/api/fast-stock-moves/watch': { items: [{ code: '999999' }] },
+    '/api/opportunity-radar/receiver':
+      { result: { receiver: { focus: ['999999'] } } },
+  };
+  const c = consumeP2A52Candidates(bare999, CTX);
+  assert.equal(c.candidateCount, 0);
+  assert.equal(c.gate.usable, false);
+  assert.notEqual(c.verdict, 'consumed-offline');
+  // count 谎报同样封 gate
+  const lie = consumeP2A52Candidates({ ...PAYLOADS,
+    '/api/quant-picks': { ...pool(), count: 999 } }, CTX);
+  assert.equal(lie.gate.usable, false);
+  assert.ok(lie.invalidIds.includes('FD178'));
 });

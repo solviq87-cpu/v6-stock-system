@@ -150,7 +150,7 @@ test('红方16 前端信任自铸：trusted 恒 false/未验证不报 done', asy
   const authority = createSessionTrustAuthority();
   const sess = authority.register({ sub: 'victim', role: 'edit', sid: 's1',
     expiresAt: Date.now() + 1e6 });
-  const client = { api: async (r, o) => o.method === 'POST' ? { ok: true }
+  const client = { api: async (r, o) => o.method === 'POST' ? { ok: true, accountId: 'paper-a' }
     : { paper: { accountId: 'paper-a', state: 'running' } } };
   const r = await executeWrite({ client, route: '/api/paper', role: 'edit',
     body: { action: 'start', accountId: 'paper-a' }, confirmed: true,

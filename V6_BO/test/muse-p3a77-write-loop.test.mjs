@@ -14,17 +14,17 @@ test('P3A77L-1 幂等仓:同键重放不重复apply/异载荷冲突/指纹键序
     return { ack: { ok: true, n: applied },
       readback: { ok: true, n: applied }, readRoute: '/r' };
   });
-  const a = store.post('/w', { x: 1, y: 2 }, 'key-00000001');
-  const b = store.post('/w', { y: 2, x: 1 }, 'key-00000001');
+  const a = store.post('/w', { x: 1, y: 2 }, 'key-00000001', 'u1');
+  const b = store.post('/w', { y: 2, x: 1 }, 'key-00000001', 'u1');
   assert.equal(a.n, 1);
   assert.equal(b.n, 1);
   assert.equal(b.replayed, true);
   assert.equal(store.stats.applyCount, 1);
-  const c = store.post('/w', { x: 9 }, 'key-00000001');
+  const c = store.post('/w', { x: 9 }, 'key-00000001', 'u1');
   assert.equal(c.state, 'conflict');
   assert.equal(store.stats.applyCount, 1);
-  assert.equal(store.post('/w', {}, 'bad key').state, 'invalid');
-  assert.equal(store.get('/never'), null);
+  assert.equal(store.post('/w', {}, 'bad key', 'u1').state, 'invalid');
+  assert.equal(store.get('/never', 'key-00000001', 'u1'), null);
   assert.equal(payloadFingerprint('/w', { a: 1, idempotencyKey: 'k1' }),
     payloadFingerprint('/w', { a: 1, idempotencyKey: 'k2' }));
   assert.notEqual(payloadFingerprint('/w', { a: '1' }),
@@ -141,4 +141,118 @@ test('P3A77L-9 全77聚合隔离证据', async () => {
   assert.ok(out.every((r) => r.ok && r.proof === 'isolated'
     && r.countsAsReal === false),
     JSON.stringify(out.filter((r) => !r.ok)));
+});
+
+// 红队 P3-A H4/H5/H6 永久回归（原反例复跑，零真实 POST）。
+test('P3A77L-10 H4 直调未知场景零调用不假ok', async () => {
+  for (const bogus of ['bogus', 'OK', ' ok', 'missing-readback',
+      ['ok'], null, 0]) {
+    const r = await runLockWriteLoop('FD086', bogus);
+    assert.equal(r.state, 'unsupported-scenario', String(bogus));
+    assert.equal(r.ok, false, String(bogus));
+    assert.equal(r.calls.length, 0, String(bogus));
+    assert.equal(r.applyCount, 0, String(bogus));
+  }
+  for (const bogus of ['bogus', 'replay', 'OK', null]) {
+    const r = runPoolContractLoop('FD187', bogus);
+    assert.equal(r.state, 'unsupported-scenario', String(bogus));
+    assert.equal(r.ok, false, String(bogus));
+    assert.equal(r.applyCount, 0, String(bogus));
+    assert.equal(r.replayCount, 0, String(bogus));
+  }
+  for (const bad of [0, -1, NaN, Infinity, 2.5, '3', null, 11]) {
+    const r = await runSensitiveRetryLoop('FD264', bad);
+    assert.equal(r.state, 'unsupported-scenario', String(bad));
+    assert.equal(r.ok, false, String(bad) + ' 不得真空通过');
+    assert.equal(r.calls, 0, String(bad));
+    assert.deepEqual(r.states, [], String(bad));
+  }
+});
+
+test('P3A77L-11 H5 仓actor作用域+回读按key绑定不串项', () => {
+  let n = 0;
+  const store = createIsolatedIdempotentStore((route, body) => {
+    n++;
+    return { ack: { ok: true, n, who: body.who },
+      readback: { ok: true, n, who: body.who }, readRoute: '/back' };
+  });
+  const a = store.post('/w', { who: 'A' }, 'key-00000001', 'actorA');
+  // 异 actor 同键同载荷：各自 apply，不拿 A 的 ack 重放
+  const b = store.post('/w', { who: 'A' }, 'key-00000001', 'actorB');
+  assert.equal(a.n, 1); assert.equal(b.n, 2);
+  assert.notEqual(b.replayed, true);
+  // B 同回读路由再落一笔后，A 重放 ack 与 A 回读仍同源
+  store.post('/w', { who: 'B' }, 'key-00000002', 'actorB');
+  const replayA = store.post('/w', { who: 'A' }, 'key-00000001', 'actorA');
+  assert.equal(replayA.n, 1); assert.equal(replayA.replayed, true);
+  assert.equal(store.get('/back', 'key-00000001', 'actorA').n, 1);
+  assert.equal(store.get('/back', 'key-00000002', 'actorB').who, 'B');
+  // 串 actor/串键/串路由/无绑定回读一律 null
+  assert.equal(store.get('/back', 'key-00000001', 'actorC'), null);
+  assert.equal(store.get('/back', 'key-99999999', 'actorA'), null);
+  assert.equal(store.get('/other', 'key-00000001', 'actorA'), null);
+  assert.equal(store.get('/back'), null);
+  // 同 actor 同键跨路由仍 conflict；actor 缺失 invalid 零 apply
+  assert.equal(store.post('/w2', { who: 'A' }, 'key-00000001', 'actorA')
+    .state, 'conflict');
+  const before = store.stats.applyCount;
+  assert.equal(store.post('/w', { who: 'X' }, 'key-00000003').state,
+    'invalid');
+  assert.equal(store.post('/w', { who: 'X' }, 'key-00000003', '  ').state,
+    'invalid');
+  assert.equal(store.stats.applyCount, before);
+  // FD064 ack 不得验 FD065（ack 绑定编号）
+  const ack64 = { ok: true, caseId: 'FD064', req: 'r1', allow: true };
+  const back = { ok: true, list: [] };
+  assert.equal(verifyLockReadback('FD064', { req: 'r1', allow: true },
+    ack64, back).ok, true);
+  assert.equal(verifyLockReadback('FD065', { req: 'r1', allow: true },
+    ack64, back).ok, false);
+});
+
+test('P3A77L-12 H6 指纹类型canon防碰撞+异常fail-closed', () => {
+  const pairs = [
+    [{ qty: NaN }, { qty: null }], [{ qty: Infinity }, { qty: null }],
+    [{ qty: -Infinity }, { qty: Infinity }],
+    [{ qty: undefined }, {}], [{ qty: -0 }, { qty: 0 }],
+    [{ a: { idempotencyKey: 'x' } }, { a: { idempotencyKey: 'y' } }],
+    [{ d: new Date(0) }, { d: {} }],
+    [{ d: new Date(0) }, { d: new Date(1) }],
+    [{ m: new Map([['a', 1]]) }, { m: {} }],
+    [{ qty: 1n }, { qty: 1 }], [{ qty: '1' }, { qty: 1 }],
+  ];
+  for (const [x, y] of pairs)
+    assert.notEqual(payloadFingerprint('/w', x),
+      payloadFingerprint('/w', y), JSON.stringify(Object.keys(x)));
+  // 顶层幂等键仍不入指纹、键序无关
+  assert.equal(payloadFingerprint('/w', { a: 1, idempotencyKey: 'k1' }),
+    payloadFingerprint('/w', { idempotencyKey: 'k2', a: 1 }));
+  // 同键异载荷（原碰撞对）仓层 conflict 不判重放
+  const store = createIsolatedIdempotentStore(() => ({
+    ack: { ok: true }, readback: { ok: true }, readRoute: '/back' }));
+  assert.equal(store.post('/w', { qty: NaN }, 'key-00000001', 'u1').ok, true);
+  assert.equal(store.post('/w', { qty: null }, 'key-00000001', 'u1').state,
+    'conflict');
+  assert.equal(store.post('/w', { qty: NaN }, 'key-00000001', 'u1')
+    .replayed, true);
+  assert.equal(store.stats.applyCount, 1);
+  // BigInt/循环：原抛 TypeError/RangeError，现指纹可区分、不崩溃；
+  // 同键异载荷 conflict，同载荷重放不重复 apply
+  const cyc = {}; cyc.self = cyc;
+  assert.equal(store.post('/w', { qty: 1n }, 'key-00000011', 'u1').ok, true);
+  assert.equal(store.post('/w', { qty: 1 }, 'key-00000011', 'u1').state,
+    'conflict');
+  assert.equal(store.post('/w', cyc, 'key-00000012', 'u1').ok, true);
+  assert.equal(store.post('/w', {}, 'key-00000012', 'u1').state, 'conflict');
+  // 超深（指纹预算）/不可克隆：异常转 invalid，不消耗键、不 apply
+  let deep = {}; let cur = deep;
+  for (let i = 0; i < 200; i++) { cur.next = {}; cur = cur.next; }
+  for (const [i, body] of [[3, deep], [4, { f: () => 1 }]]) {
+    const key = `key-0000001${i}`;
+    const r = store.post('/w', body, key, 'u1');
+    assert.equal(r.state, 'invalid', 'case ' + i);
+    assert.equal(r.ok, false, 'case ' + i);
+    assert.equal(store.post('/w', { qty: 1 }, key, 'u1').ok, true,
+      'case ' + i + ' 键未被消耗');
+  }
 });

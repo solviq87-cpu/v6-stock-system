@@ -199,7 +199,7 @@ export async function summarizeAdjudication64(
     (id) => adjudicate64Entry(id, payloadByRoute, ctx));
   const isolated = [];
   for (const id of P3A19_IDS) {
-    const r = await dispatchP3aWriteIsolated(id, 'ok');
+    const r = await dispatchP3aWriteIsolated(id, 'ok', { role: 'edit' });
     isolated.push({ id, tier: p3a77Tier(id), state: r?.state ?? null,
       // 隔离证据只认严格 ok=true + 隔离标记齐全，弱 ok 不计数。
       evidenceOk: Object.is(r?.ok, true)

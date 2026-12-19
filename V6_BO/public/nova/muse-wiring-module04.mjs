@@ -541,7 +541,31 @@ export function ruleEvidenceView(payload, expect = {}) {
 }
 
 export function fourteenEvidenceView(payload, expect = {}) {
-  const view = fourteenView(payload, expect);
+  if (!expect || typeof expect !== 'object') expect = {};
+  const expectCode = expect.code ?? expect.symbol ?? null;
+  // 红队2 H2 残留绕过:fourteenView 只认 fourteenReview.code ??
+  // payload.code,顶层异股/review 本股、review.symbol 异股、条目
+  // 行级异股、无期望时顶层与 review 不一致此前仍 ready 14/14。
+  // 顶层/review/条目(含 evidence)任一 code/symbol 非空且与期望
+  // (无期望时与彼此)不一致,即整包 identity_mismatch 不展示不计可判;
+  // 全缺失维持原 missing/partial 口径,不误杀。
+  const review = payload && typeof payload === 'object'
+    ? payload.fourteenReview : null;
+  const identities = [payload?.code, payload?.symbol,
+    review?.code, review?.symbol,
+    ...(Array.isArray(review?.items) ? review.items.flatMap((item) =>
+      [item?.code, item?.symbol, item?.evidence?.code,
+        item?.evidence?.symbol]) : [])]
+    .filter((c) => c != null && String(c) !== '').map(String);
+  const identityBad = isPresent(expectCode) && String(expectCode) !== ''
+    ? identities.some((c) => c !== String(expectCode))
+    : new Set(identities).size > 1;
+  if (identityBad) {
+    return { tradeDate: null, quoteRecordId: null,
+      state: 'identity_mismatch', judged: 0, total: 0, rows: [] };
+  }
+  const view = fourteenView(payload,
+    isPresent(expectCode) ? { ...expect, code: expectCode } : expect);
   // 红队2 H2:state 非 ready/partial(如 identity_mismatch 异股、
   // error/simulated/missing)时不透传判定行、不计可判数。此前异股
   // 十四条件仍整表展示且清单计 14/14 可判,误导人工验收。
@@ -593,7 +617,9 @@ export function fourteenEvidenceView(payload, expect = {}) {
 }
 
 export function klineFieldView(payload, expect = {}) {
-  const code = valueOrNull(payload?.code);
+  if (!expect || typeof expect !== 'object') expect = {};
+  const expectCode = expect.code ?? expect.symbol ?? null;
+  const code = valueOrNull(payload?.code ?? payload?.symbol);
   if (!!payloadRejection(payload)) {
     return { state: 'error', code, rows: null, hasMore: null, nextEnd: null,
       learningEligible: null, amountMethod: null, amountLabel: '成交额口径未知',
@@ -622,9 +648,15 @@ export function klineFieldView(payload, expect = {}) {
     note: amountLabel
   };
 
+  // 顶层 code/symbol 任一非空且异股(或期望存在但身份全缺失)
+  // 即 identity_mismatch;无期望时顶层 code 与 symbol 互斥同样拒绝。
+  const topIdentities = [payload?.code, payload?.symbol]
+    .filter((c) => c != null && String(c) !== '').map(String);
   if (
-    isPresent(expect.code) &&
-    (code === null || expect.code !== code)
+    (isPresent(expectCode) && String(expectCode) !== '' &&
+      (topIdentities.length === 0 ||
+        topIdentities.some((c) => c !== String(expectCode)))) ||
+    new Set(topIdentities).size > 1
   ) {
     return {
       state: 'identity_mismatch',
@@ -642,7 +674,8 @@ export function klineFieldView(payload, expect = {}) {
   // 红队2 H1:行级串股与顶层同口径。顶层 code 对但任一行
   // code/symbol 非空且异股,即整包 identity_mismatch、rows 清空,
   // 不得绘图/留存/进形态与核心链证据链。
-  const rowExpectCode = isPresent(expect.code) ? expect.code : code;
+  const rowExpectCode = isPresent(expectCode) && String(expectCode) !== ''
+    ? expectCode : code;
   if (isPresent(rowExpectCode) && Array.isArray(payload?.rows) &&
       payload.rows.some((row) => [row?.code, row?.symbol].some((c) =>
         c != null && String(c) !== '' && String(c) !== String(rowExpectCode)))) {

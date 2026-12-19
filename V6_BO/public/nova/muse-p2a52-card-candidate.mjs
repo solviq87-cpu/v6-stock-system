@@ -1,4 +1,6 @@
 // P2-A52 复杂字段 -> 卡片/候选消费接线（2026-12-19，#1149 独占新建文件，未推送未合并未部署不签收）
+// 红队P2-A高1-3整改：ok-empty/undetermined列未判定，零候选与无日期
+// 佐证候选gate不开。
 // 背景：muse-p2a-complex52 已把 52 条复杂字段离线深消费（consumed/needs-backend/
 // missing/ok-null/invalid/blocked/stale）并给出每条落卡清单，但卡片视图
 // (consumeCardP2A) 与候选视图 (consumeCandidateP2A) 仍走 fdget158 旧行，
@@ -17,7 +19,10 @@ export const P2A52_CANDIDATE_IDS = Object.freeze([
   'FD140', 'FD116', 'FD173', 'FD178', 'FD196', 'FD225', 'FD243',
   'FD141', 'FD161', 'FD126',
 ]);
-const UNDETERMINED = new Set(['needs-backend', 'missing', 'blocked']);
+// 红队高1-3：ok-empty（零行）/undetermined（裸行、roster 未覆盖、
+// 无交易日）与缺失同列未判定，不进 consumed、不开 gate。
+const UNDETERMINED = new Set(['needs-backend', 'missing', 'blocked',
+  'ok-empty', 'undetermined']);
 const OK = new Set(['consumed', 'ok-null']);
 
 function verdictOf(rows) {
@@ -84,26 +89,49 @@ export function consumeP2A52Candidates(payloadByRoute = {}, ctx = {}) {
     if (r.state !== 'consumed' || !Array.isArray(r.evidence?.codes)) continue;
     for (const code of r.evidence.codes) {
       if (!byCode.has(code)) byCode.set(code, { code, sources: [] });
-      byCode.get(code).sources.push({ id: r.id, route: r.route });
+      byCode.get(code).sources.push({ id: r.id, route: r.route,
+        dated: r.evidence.dated === true });
     }
   }
   const undeterminedIds = idsIn(rows, UNDETERMINED);
   const invalidIds = idsIn(rows, new Set(['invalid', 'stale']));
-  const verdict = verdictOf(rows);
+  // 零候选不开 gate：即便字段全 consumed，候选代码为零也只记未判定，
+  // 不把「零个候选」报成候选证据齐备可用。
+  let verdict = verdictOf(rows);
+  if (verdict === 'consumed-offline' && byCode.size === 0)
+    verdict = 'undetermined';
+  // 无日期佐证不开 gate：matches/watch/focus 等无日期契约字段单独
+  // 不能证明新鲜，每代码须至少一处带日期已消费来源（旧池已 stale
+  // 时更不能靠无日期字段洗成当日候选）。
+  // watch/focus 仅关注名单，单独出现不要求日期佐证；出现在候选整行/
+  // 雷达字段的代码必须有带日期来源。
+  const undatedCodes = [...byCode.values()]
+    .filter(c => c.sources.some(s => !['FD161', 'FD126'].includes(s.id))
+      && !c.sources.some(s => s.dated)).map(c => c.code);
+  if (verdict === 'consumed-offline' && undatedCodes.length)
+    verdict = 'undetermined';
   const candidates = [...byCode.values()]
     .sort((a, b) => a.code.localeCompare(b.code))
-    .map(c => ({ ...c, sourceCount: c.sources.length, score: null,
+    .map(c => ({ ...c, sourceCount: c.sources.length,
+      datedSourceCount: c.sources.filter(s => s.dated).length,
+      score: null,
       // 任一候选字段未判定/无效时，逐代码结论同样未判定，不因多源出现升级
-      verdict: verdict === 'consumed-offline' ? 'evidence-complete-offline'
-        : 'undetermined' }));
+      verdict: verdict === 'consumed-offline'
+        && (c.sources.some(s => s.dated)
+          || c.sources.every(s => ['FD161', 'FD126'].includes(s.id)))
+        ? 'evidence-complete-offline' : 'undetermined' }));
   return {
     fieldIds: [...P2A52_CANDIDATE_IDS], byState: tally(rows), verdict,
     consumedIds: idsIn(rows, OK), undeterminedIds, invalidIds,
-    candidates, candidateCount: candidates.length,
-    gate: { usable: verdict === 'consumed-offline',
+    candidates, candidateCount: candidates.length, undatedCodes,
+    gate: { usable: verdict === 'consumed-offline' && candidates.length > 0,
       reasons: [
+        ...(candidates.length === 0
+          ? ['候选代码为零（零行/证据未齐），零候选证据 gate 不开'] : []),
+        ...(undatedCodes.length
+          ? [`候选代码无带日期来源佐证: ${undatedCodes.join(',')}，新鲜度未判定 gate 不开`] : []),
         ...(undeterminedIds.length
-          ? [`候选复杂字段未判定(缺后端样本/缺失/阻断): ${undeterminedIds.join(',')}`] : []),
+          ? [`候选复杂字段未判定(缺后端样本/缺失/阻断/零行/证据未齐): ${undeterminedIds.join(',')}`] : []),
         ...(invalidIds.length ? [`候选复杂字段无效/过期: ${invalidIds.join(',')}`] : []),
       ] },
     rows: rows.map(slim),

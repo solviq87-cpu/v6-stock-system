@@ -850,6 +850,182 @@ export function isWriteTimeoutError(err) {
     return /(^|[-_\s])timeout$/i.test(String(err?.message || err).trim());
   } catch { return false; }
 }
+
+// 红队 P3-A H2：未知终态强制拦截（不再只靠 note 提示禁止换键）。
+// POST 已发出且终态未知（error-unknown / in-progress / pending 类 /
+// invalid-ack / 会话中途吊销）时登记 pending-unknown，维度为
+// actor+route+目标标识（单例路由 prune/backtest/receiver 即
+// actor+route；无关目标不误杀）。登记解除前，同目标重试只允许
+// 「原幂等键 + 原载荷」（省略键沿用原键查终态）；换显式新键或
+// 改载荷在 POST 前拒绝、零调用，apply 不增。done / rejected /
+// conflict 为已知终态，解除登记。readback-failed/mismatch 是
+// ack 已确认、回读未核对的已知态，不登记（保留键仍防同载荷换键
+// 之外的重放由服务端幂等兜底）。登记与保留键同为 30 分钟时效。
+const pendingUnknown = new Map(); // slot -> Map(key -> entry)
+const PENDING_UNKNOWN_TTL_MS = 30 * 60 * 1000;
+function writeTargetSlots(actor, route, body) {
+  const b = body || {};
+  const slot = (target) => `${actor}|${route}|${target}`;
+  switch (route) {
+    case '/api/fast-stock-moves/watch': return [slot(`code:${b.code}`)];
+    case '/api/lock/pending-approve': return [slot(`req:${b.req}`)];
+    case '/api/lock/revoke': return [slot(`id:${b.id}`)];
+    case '/api/lock/devices': return [slot(`action:${b.action}`)];
+    case '/api/holdings': {
+      const slots = [];
+      if (b.id != null) slots.push(slot(`id:${b.id}`));
+      if (b.code != null) slots.push(slot(`code:${b.code}|${b.accountId ?? ''}`));
+      return slots.length ? slots : [slot('singleton')];
+    }
+    case '/api/risk-workbench/alerts': {
+      const slots = [];
+      if (b.id != null) slots.push(slot(`id:${b.id}`));
+      if (b.code != null) slots.push(slot(`code:${b.code}`));
+      return slots.length ? slots : [slot('singleton')];
+    }
+    case '/api/opportunity-radar/receiver': return [slot(`action:${b.action}`)];
+    case '/api/paper': return [slot(`account:${b.accountId}`)];
+    default: return [slot('singleton')];
+  }
+}
+function prunePendingUnknown(now) {
+  for (const [slotKey, entries] of pendingUnknown) {
+    for (const [key, entry] of entries)
+      if (now - entry.at > PENDING_UNKNOWN_TTL_MS) entries.delete(key);
+    if (!entries.size) pendingUnknown.delete(slotKey);
+  }
+}
+// 返回 { matched }（原键原载荷，允许同键重试）或 { blockedBy }
+// （同目标已有未知终态且本次换键/改载荷，POST 前拒绝）。
+function checkPendingUnknown(actor, route, body, scope, callerKey) {
+  prunePendingUnknown(Date.now());
+  const entries = [];
+  for (const slotKey of writeTargetSlots(actor, route, body)) {
+    const byKey = pendingUnknown.get(slotKey);
+    if (byKey) entries.push(...byKey.values());
+  }
+  const matched = entries.find((e) => e.scope === scope &&
+    (callerKey == null || callerKey === e.key));
+  if (matched) return { matched };
+  return entries.length ? { blockedBy: entries[0] } : {};
+}
+function registerPendingUnknown(actor, route, body, scope, key) {
+  prunePendingUnknown(Date.now());
+  const slots = writeTargetSlots(actor, route, body);
+  const entry = { key, scope, at: Date.now(), slots };
+  for (const slotKey of slots) {
+    if (!pendingUnknown.has(slotKey)) pendingUnknown.set(slotKey, new Map());
+    pendingUnknown.get(slotKey).set(key, entry);
+  }
+  return entry;
+}
+function clearPendingUnknown(entry) {
+  if (!entry) return;
+  for (const slotKey of entry.slots) {
+    const byKey = pendingUnknown.get(slotKey);
+    if (byKey?.get(entry.key) === entry) byKey.delete(entry.key);
+    if (byKey && !byKey.size) pendingUnknown.delete(slotKey);
+  }
+}
+
+// 红队 P3-A M3：pending 类是「可能已受理」，归 error-unknown 并
+// 带同键提示、登记 pending-unknown，不压 rejected 诱导改参/换键。
+// readback-* 只透传已知枚举，自造终态词 fail-closed error-unknown。
+const PENDING_ACK_STATES = new Set(['pending', 'queued', 'queue',
+  'waiting', 'wait', 'processing', 'accepted', 'accepted-pending',
+  'submitted', '处理中', '等待中', '排队中', '待处理', '已受理',
+  '受理中', '待确认', '进行中']);
+const KNOWN_READBACK_STATES = new Set(['readback-failed',
+  'readback-mismatch', 'readback-missing']);
+const normAckState = (v) => typeof v === 'string'
+  ? v.trim().toLowerCase().replace(/[_\s]+/g, '-') : '';
+
+// 红队 P3-A M2：ack 绑定——裸 {ok:true} 不证明是本次写的确认。
+// 须 ok 布尔真值（'true'/1 不算），且回显本次幂等键或目标标识
+// （code/req/id/accountId/runId/prunedIds/prefs，新建类 ack 的
+// 新 id 经回读再绑定实体）；ack 携带异键即串 ack 拒绝。
+function ackBinding(route, body, ack, key) {
+  const nodes = [];
+  const seen = new Set();
+  const collect = (node, depth) => {
+    if (!isPlainObj(node) || depth > 4 || seen.has(node)) return;
+    seen.add(node); nodes.push(node);
+    for (const k of ['data', 'result', 'entity', 'item', 'paper',
+        'account', 'receiver', 'body']) collect(node[k], depth + 1);
+  };
+  collect(ack, 0);
+  const okVals = nodes.filter((n) => 'ok' in n).map((n) => n.ok);
+  if (okVals.some((v) => typeof v !== 'boolean'))
+    return { ok: false, reason: 'ack ok 须布尔值，字符串/数字真值不作写确认' };
+  if (!okVals.some((v) => v === true))
+    return { ok: false, reason: 'ack 无 ok:true 布尔确认，不报成功' };
+  const all = [...new Set([...nodes, ...collectRows(ack)])];
+  const keyVals = all.flatMap((n) => [n.idempotencyKey, n.idempotency_key])
+    .filter((v) => v != null);
+  if (keyVals.some((v) => String(v) !== String(key)))
+    return { ok: false, reason: 'ack 回显幂等键与本次不一致（串 ack），不报成功' };
+  if (keyVals.length) return { ok: true, boundBy: 'idempotencyKey' };
+  const eq = (node, fields, target) => target != null &&
+    fields.some((f) => node[f] != null && String(node[f]) === String(target));
+  const b = body || {};
+  let bound = false;
+  switch (route) {
+    case '/api/fast-stock-moves/watch':
+      bound = all.some((n) => eq(n, ['code'], b.code) &&
+        (n.enabled == null || n.enabled === b.enabled));
+      break;
+    case '/api/lock/pending-approve':
+      bound = all.some((n) => eq(n, ['req', 'id', 'requestId'], b.req) &&
+        (typeof n.allow !== 'boolean' || n.allow === b.allow));
+      break;
+    case '/api/lock/revoke':
+      bound = all.some((n) => eq(n, ['id', 'deviceId'], b.id));
+      break;
+    case '/api/lock/devices':
+      bound = all.some((n) => ['prunedIds', 'pruned', 'removedIds', 'removed']
+        .some((f) => Array.isArray(n[f])));
+      break;
+    case '/api/holdings':
+      bound = all.some((n) =>
+        (b.id != null && eq(n, ['id', 'holdingId'], b.id)) ||
+        (eq(n, ['code'], b.code) &&
+          (n.accountId == null || b.accountId == null ||
+            String(n.accountId) === String(b.accountId))) ||
+        (b.action === 'add' && b.id == null &&
+          (typeof n.id === 'string' && n.id !== '' ||
+            typeof n.holdingId === 'string' && n.holdingId !== '')));
+      break;
+    case '/api/risk-workbench/alerts':
+      bound = all.some((n) =>
+        (b.id != null && eq(n, ['id', 'alertId'], b.id)) ||
+        (b.id == null && eq(n, ['code'], b.code)) ||
+        (b.action === 'create' && b.id == null &&
+          (typeof n.id === 'string' && n.id !== '' ||
+            typeof n.alertId === 'string' && n.alertId !== '')));
+      break;
+    case '/api/opportunity-radar/receiver': {
+      const prefs = b.prefs ?? b.preferences ?? {};
+      bound = all.some((n) => {
+        const rp = n.prefs ?? n.preferences;
+        return isPlainObj(rp) && Object.entries(prefs).length > 0 &&
+          Object.entries(prefs).every(([k, v]) => k in rp && safeEq(rp[k], v));
+      });
+      break;
+    }
+    case '/api/paper':
+      bound = all.some((n) => eq(n, ['accountId'], b.accountId));
+      break;
+    case '/api/backtest':
+      bound = all.some((n) =>
+        (typeof n.runId === 'string' && n.runId !== '') ||
+        (typeof n.jobId === 'string' && n.jobId !== ''));
+      break;
+    default:
+      bound = false;
+  }
+  return bound ? { ok: true, boundBy: 'target' }
+    : { ok: false, reason: 'ack 未回显幂等键或目标标识，裸 ok 不证明本次写，不报成功' };
+}
 export async function executeWrite({
   client,
   route,
@@ -950,10 +1126,35 @@ export async function executeWrite({
   inFlight.add(flightKey);
   let idempotencyKey = null;
   let posted = false;
+  let pendingCtx = null;
   try {
+    const actor = gate.sub || role;
+    const idemScope = idempotencyScope(actor, plan.route, verifyBody);
+    // 红队 P3-A H2：同目标已有未知终态时，换键/改载荷 POST 前
+    // 强制拦截（零调用、不覆盖原保留键）；原键原载荷（含省略键
+    // 沿用原键）才放行同键查终态。
+    const pending = checkPendingUnknown(actor, plan.route, verifyBody,
+      idemScope, callerIdem);
+    if (pending.blockedBy) {
+      return { ok: false, state: 'error-unknown',
+        pendingUnknown: true, blockedByPendingUnknown: true,
+        idempotencyKey: pending.blockedBy.key,
+        reason: '同目标上一写终态未知（pending-unknown），换键/改载荷重试已拦截，未发请求',
+        note: '结果未知（可能已落库）；只能用原幂等键+原载荷同键重试查终态，禁止换键或改载荷重写' };
+    }
     if (typeof client?.api !== "function") throw new TypeError("client.api必须为函数");
-    const idemScope = idempotencyScope(gate.sub || role, plan.route, verifyBody);
-    idempotencyKey = retainIdempotencyKey(idemScope, callerIdem);
+    idempotencyKey = retainIdempotencyKey(idemScope,
+      callerIdem ?? pending.matched?.key ?? null);
+    pendingCtx = { actor, route: plan.route, body: verifyBody,
+      scope: idemScope, key: idempotencyKey };
+    let pendingEntry = pending.matched || null;
+    const markPendingUnknown = () => {
+      pendingEntry = registerPendingUnknown(actor, plan.route, verifyBody,
+        idemScope, idempotencyKey);
+    };
+    const settlePendingUnknown = () => {
+      clearPendingUnknown(pendingEntry); pendingEntry = null;
+    };
     // 前端超时（第五轮）：POST 迟到落库不可取消，超时按结果未知处理、
     // 保留幂等键，重试同键由服务端幂等去重，禁止换键重写。
     const callApi = async (route2, opts, label) => {
@@ -981,6 +1182,7 @@ export async function executeWrite({
       // batch70 L10-01：POST 已发出后一切传输异常（超时/断链
       // ECONNRESET/stale-generation/abort 等）默认 error-unknown——
       // 无法证明未落库时不报普通 error 诱导换键重写；同键重试查终态。
+      markPendingUnknown();
       return { ok: false, state: 'error-unknown',
         reason: redactText((err && err.message) || err), idempotencyKey,
         note: UNKNOWN_WRITE_NOTE };
@@ -991,20 +1193,52 @@ export async function executeWrite({
     // 正向 ack：无确认对象（undefined/标量）不得报成功；POST 已发出，
     // 落库可能性未排除，附禁止换键提示（batch70）。
     if (!result || typeof result !== 'object' || Array.isArray(result)) {
+      markPendingUnknown();
       return { ok: false, state: "invalid-ack", idempotencyKey,
         reason: '写无正向确认，不报成功', note: UNKNOWN_WRITE_NOTE };
     }
     // batch28b：ack 展开量预扫描先于信封/脱敏，DAG ack 不挂死前端
     if (expandedTooLarge(result,
         { maxNodes: 5000, maxChars: 1024 * 1024, maxDepth: 64 })) {
+      markPendingUnknown();
       return { ok: false, state: 'invalid-ack', idempotencyKey,
         reason: '写确认展开量超上限，不报成功', note: UNKNOWN_WRITE_NOTE };
     }
+    // 红队 P3-A M3：pending 类归 error-unknown 带同键提示并登记
+    // pending-unknown，不压 rejected；自造 readback-* 终态词不
+    // 透传，fail-closed error-unknown（已知枚举仍走下方透传）。
+    const ackState = [normAckState(result.state),
+      normAckState(result.status)].find((s) =>
+        PENDING_ACK_STATES.has(s) ||
+        PENDING_ACK_STATES.has(s.replace(/-/g, ''))) ||
+      normAckState(result.state);
+    if (PENDING_ACK_STATES.has(ackState) ||
+        PENDING_ACK_STATES.has(ackState.replace(/-/g, ''))) {
+      markPendingUnknown();
+      return { ok: false, state: 'error-unknown', idempotencyKey,
+        result: stripSensitive(result),
+        reason: `服务端写仍在处理/待确认（${ackState}），可能已受理，按结果未知处理`,
+        note: '结果未知（可能已受理/落库）；保留幂等键，同键重试查终态，禁止换键或改载荷重写' };
+    }
+    if (ackState.startsWith('readback-') &&
+        !KNOWN_READBACK_STATES.has(ackState)) {
+      markPendingUnknown();
+      return { ok: false, state: 'error-unknown', idempotencyKey,
+        result: stripSensitive(result),
+        reason: `服务端写终态 ${ackState} 不在已知 readback 枚举，fail-closed 按结果未知处理`,
+        note: UNKNOWN_WRITE_NOTE };
+    }
     // batch70 L10-04：服务端终态透传——error-unknown/in-progress/
-    // conflict/readback-* 不压 rejected，未知 state fail-closed
-    // error-unknown；均保留幂等键同键查终态，禁止换键。
+    // conflict/已知 readback-* 不压 rejected，未知 state fail-closed
+    // error-unknown；均保留幂等键同键查终态，禁止换键。未知类
+    // 登记 pending-unknown 强制拦截换键/改载荷（H2）；conflict
+    // 是已知终态，解除登记；readback-failed/mismatch/missing 是
+    // ack 已确认的已知态，不登记。
     const serverState = classifyServerWriteState(result);
     if (serverState) {
+      if (serverState.state === 'conflict') settlePendingUnknown();
+      else if (!KNOWN_READBACK_STATES.has(serverState.state))
+        markPendingUnknown();
       return { ok: false, state: serverState.state, idempotencyKey,
         result: stripSensitive(result),
         reason: serverState.unknownState
@@ -1019,17 +1253,31 @@ export async function executeWrite({
     }
     const ackEnv = validateEnvelope(result, { kind: 'ack' });
     if (!ackEnv.ok) {
+      // rejected 是已知终态解除登记；invalid-ack 结果未知登记拦截
+      if (ackEnv.state === 'rejected') settlePendingUnknown();
+      else markPendingUnknown();
       return { ok: false, state: ackEnv.state === 'rejected' ? 'rejected' : 'invalid-ack',
         idempotencyKey, result: stripSensitive(result), reason: ackEnv.reason,
         ...(ackEnv.state === 'rejected' ? {} : { note: UNKNOWN_WRITE_NOTE }) };
     }
-    // 业务拒绝（ok:false/allowed:false/error）不得报成功
+    // 业务拒绝（ok:false/allowed:false/error）不得报成功；已知
+    // 终态，解除 pending-unknown 登记。
     if (businessRejection(result)) {
+      settlePendingUnknown();
       return { ok: false, state: "rejected", idempotencyKey, result: stripSensitive(result),
         reason: redactText(result?.error?.message ?? result?.error ?? result?.reason ?? '业务拒绝') };
     }
-    if (!regate()) return revokedMidWrite(idempotencyKey, result);
+    if (!regate()) { markPendingUnknown(); return revokedMidWrite(idempotencyKey, result); }
+    // 红队 P3-A M2：ack 绑定是 done 门（见回读核对后）；无回读
+    // 路径同样须绑定，裸 ok 不报 done-unverified 冒充已确认。
+    const binding = ackBinding(plan.route, verifyBody, result, idempotencyKey);
     if (requireReadback !== true) {
+      if (!binding.ok) {
+        markPendingUnknown();
+        return { ok: false, state: 'invalid-ack', idempotencyKey,
+          result: stripSensitive(result), reason: binding.reason,
+          note: UNKNOWN_WRITE_NOTE };
+      }
       return { ok: false, state: "done-unverified", trusted: false, idempotencyKey, result: stripSensitive(result),
         note: '未回读核对，不作成功签收' };
     }
@@ -1069,6 +1317,16 @@ export async function executeWrite({
       return { ok: false, state: "readback-mismatch", idempotencyKey, result: stripSensitive(result),
         readback: stripSensitive(back), reason: '回读与写入不一致，不报成功' };
     }
+    // 红队 P3-A M2：回读匹配不替代 ack 身份——ack 须 ok 布尔
+    // 真值且回显幂等键/目标标识，裸 ok/串 ack 即便回读匹配也
+    // 不报 done；结果未知登记 pending-unknown，只能原键原载荷
+    // 重试查终态。
+    if (!binding.ok) {
+      markPendingUnknown();
+      return { ok: false, state: 'invalid-ack', idempotencyKey,
+        result: stripSensitive(result), readback: stripSensitive(back),
+        reason: binding.reason, note: UNKNOWN_WRITE_NOTE };
+    }
     // 前端信任口径（第五轮）：浏览器内自建 authority 与集成方权威代码层
     // 不可区分，gate 通过只证明本地登记一致，永不标 trusted；无会话
     // allowUntrusted 路径即便回读一致也不报 done（身份未验证，服务端
@@ -1078,13 +1336,18 @@ export async function executeWrite({
         result: stripSensitive(result), readback: stripSensitive(back),
         note: '身份未经服务端会话验证（allowUntrusted），回读一致也不作成功签收' };
     }
-    if (!regate()) return revokedMidWrite(idempotencyKey, result, back);
+    if (!regate()) { markPendingUnknown(); return revokedMidWrite(idempotencyKey, result, back); }
+    settlePendingUnknown();
     settleIdempotencyKey(idemScope, true);
     return { ok: true, state: "done", trusted: false, authorityRegistered: true,
       idempotencyKey, result: stripSensitive(result), readback: stripSensitive(back),
       note: '前端登记核对通过不等于服务端授权，服务端仍须验 token/会话' };
   } catch (err) {
-    // batch25b：POST 已发后的意外异常结果未知，保留幂等键禁止换键重写
+    // batch25b：POST 已发后的意外异常结果未知，保留幂等键禁止换键重写；
+    // 登记 pending-unknown 强制拦截换键/改载荷（H2）。
+    if (posted && pendingCtx)
+      registerPendingUnknown(pendingCtx.actor, pendingCtx.route,
+        pendingCtx.body, pendingCtx.scope, pendingCtx.key);
     return {
       ok: false,
       state: posted ? "error-unknown" : "error",

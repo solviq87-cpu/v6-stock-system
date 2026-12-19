@@ -138,6 +138,6 @@ test('candidate page actually calls p1a core chain + hub', () => {
   const html = readFileSync(new URL(
     '../public/nova/muse-candidate.html', import.meta.url), 'utf8');
   assert.match(html, /p1aCoreChain\(freshState \?\? statePayload/);
-  assert.match(html, /dispatchIntegrated\(id,payload\)/);
+  assert.match(html, /dispatchIntegrated\(id,payload,\{now:Date\.now\(\),tradeDay\}\)/);
   assert.match(html, /P1-A分档/);
 });

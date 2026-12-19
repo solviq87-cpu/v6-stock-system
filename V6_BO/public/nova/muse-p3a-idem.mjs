@@ -16,6 +16,12 @@ import { createIsolatedIdempotentStore } from './muse-p3a77-write-loop.mjs';
 
 export const P3A_IDEM_IDS = [...P3A_GROUPS.simple];
 
+// 子模块场景白名单（红队 P3-A H4）：与 hub P3A_SCENARIOS.simple
+// 同口径，直调未知场景 unsupported-scenario 零调用零 apply。
+export const P3A_IDEM_SCENARIOS = Object.freeze(['ok', 'replay',
+  'unknown-retry', 'readback-retry', 'conflict', 'duplicate',
+  'mismatch', 'missing-readback', 'view', 'disabled', 'bad-key']);
+
 const copy = (v) => JSON.parse(JSON.stringify(v));
 const base = (id) => ({ id, tier: 'simple', proof: 'isolated',
   countsAsReal: false });
@@ -78,6 +84,10 @@ export function verifyIdemReadback(id, ack, back) {
  * 非 simple12 直接 not-simple 零调用（不借本子集扩围到 lock/敏感档）。
  */
 export async function runP3aIdem(id, scenario = 'ok') {
+  if (!P3A_IDEM_SCENARIOS.includes(scenario))
+    return { ...base(id), scenario, ok: false,
+      state: 'unsupported-scenario', calls: [], applyCount: 0,
+      replayCount: 0, reason: `不支持场景 ${String(scenario)}，零调用` };
   const c = P3A_SIMPLE_CASES[id];
   if (!c || !P3A_IDEM_IDS.includes(id))
     return { ...base(id), tier: null, ok: false, state: 'not-simple',
@@ -86,6 +96,7 @@ export async function runP3aIdem(id, scenario = 'ok') {
   const store = createIsolatedIdempotentStore(() => ({
     ack: copy(c.ack), readback: copy(c.readback), readRoute }));
   const calls = [];
+  let lastKey = null; // 回读按最近 POST 的 actor+key 绑定取仓（H5）
   let postFault = scenario === 'unknown-retry';
   let getFault = scenario === 'readback-retry';
   const client = { api: async (route, opts = {}) => {
@@ -97,7 +108,8 @@ export async function runP3aIdem(id, scenario = 'ok') {
     if (method === 'POST') {
       if (scenario === 'duplicate')
         await new Promise((r) => setTimeout(r, 20));
-      const ack = store.post(route, opts.body, opts.body?.idempotencyKey);
+      lastKey = opts.body?.idempotencyKey ?? null;
+      const ack = store.post(route, opts.body, lastKey, 'u1');
       if (postFault) { postFault = false; throw new Error('ECONNRESET'); }
       return ack; // 已落库后断链：结果未知，须同键重试查终态
     }
@@ -105,7 +117,7 @@ export async function runP3aIdem(id, scenario = 'ok') {
     if (scenario === 'mismatch') return copy(c.mismatchReadback);
     if (scenario === 'missing-readback')
       return { ok: false, error: 'no-readback' };
-    return store.get(route) ?? { ok: false, error: 'no-readback' };
+    return store.get(route, lastKey, 'u1') ?? { ok: false, error: 'no-readback' };
   } };
   const authority = createSessionTrustAuthority();
   const session = authority.register({ sub: 'u1', role: 'edit', sid: 's1',
@@ -143,8 +155,8 @@ export async function runP3aIdem(id, scenario = 'ok') {
   if (scenario === 'conflict') {
     const alt = ALT_BODY[c.route];
     if (!alt) { // backtest 空正文固定：仓层同键异载荷直测
-      store.post(c.route, c.body, explicitKey);
-      const r = store.post(c.route, { extra: 1 }, explicitKey);
+      store.post(c.route, c.body, explicitKey, 'u1');
+      const r = store.post(c.route, { extra: 1 }, explicitKey, 'u1');
       return { ...base(id), scenario, state: r.state,
         ok: r.state === 'conflict' && store.stats.applyCount === 1,
         ...evidence() };

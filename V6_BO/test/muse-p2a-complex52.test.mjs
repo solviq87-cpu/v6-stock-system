@@ -21,7 +21,7 @@ const PAYLOADS = {
     dashboard: { observedAt: NOW,
       indices: [{ key: 'sh000001', name: '上证指数', price: 3400,
         prevClose: 3380, date: '2026-12-19' }],
-      mood: { upRatio: 55 }, rows: [{ code: '600000' }] },
+      mood: { upRatio: 55 }, rows: [{ code: '600000', name: '浦发银行', price: 10 }] },
     opportunityRadar: { items: [{ type: 'surge', at: NOW - 1000,
       severity: 2, code: '600000' }] },
     closeSession: { tradeDate: '2026-12-19', cards: { C01: {}, C03: {} } },
@@ -29,7 +29,7 @@ const PAYLOADS = {
   '/api/fast-stock-moves/watch': { limit: 20, items: [
     { code: '600000', name: '浦发银行', condition: { price: 10.5 } },
     { code: '000001', name: '平安银行' }] },
-  '/api/shortline': { candidates: [{ code: '600000' }], generatedAt: NOW,
+  '/api/shortline': { candidates: [{ code: '600000', name: '浦发银行', score: 88 }], generatedAt: NOW,
     timing: { generatedAt: NOW }, cycle: { round: 1 },
     marketFrozen: false, snapshotRetained: false, snapshotDay: null },
   '/api/v6/matches': { snapshotId: 's1', totalScanned: 5582,
@@ -156,4 +156,134 @@ test('反例：权限不一致/未脱敏、配置超范围、windows/focus重复
     items: [{ code: '600000', qty: 1000, price: null }],
     summary: { market: 10000 } } }, CTX);
   assert.equal(byId(hold).get('FD105').state, 'invalid');
+});
+
+test('红队高1：零行 ok-empty 不 consumed，count 谎报大数 invalid（分页除外）', () => {
+  const zero = {
+    '/api/state': { dashboard: { rows: [] },
+      opportunityRadar: { items: [] },
+      closeSession: { tradeDate: '2026-12-19', cards: {} } },
+    '/api/shortline': { candidates: [] },
+    '/api/v6/matches': { items: [], totalSignals: 0 },
+    '/api/quant-picks': { items: [], count: 0 },
+    '/api/auction-resonance': { items: [], count: 0 },
+    '/api/intraday-strong': { items: [], count: 0 },
+    '/api/wash-trend': { items: [], count: 0 },
+    '/api/fast-stock-moves/watch': { items: [] },
+    '/api/holdings': { items: [] },
+    '/api/push-log': { log: [], count: 0, shown: 0, sentToday: 0 },
+    '/api/opportunity-radar/receiver': { result: { receiver: { focus: [] } } },
+    '/api/decision-center/pick-review':
+      { result: { day: '2026-12-19', rows: [] } },
+    '/api/diag': { at: NOW, financial: {} },
+    '/api/lock/devices': { items: [], viewIdleHours: 24 },
+  };
+  const m = byId(consumeComplex52(zero, CTX));
+  for (const id of ['FD140', 'FD141', 'FD116', 'FD173', 'FD178', 'FD196',
+    'FD225', 'FD243', 'FD161', 'FD101', 'FD013', 'FD126', 'FD158',
+    'FD150', 'FD149', 'FD080', 'FD081', 'FD082', 'FD083', 'FD006'])
+    assert.equal(m.get(id).state, 'ok-empty', id);
+  assert.equal(byId(consumeComplex52(
+    { '/api/quant-picks': { items: [], count: 5 } }, CTX))
+    .get('FD178').state, 'invalid');
+  assert.equal(byId(consumeComplex52(
+    { '/api/v6/matches': { items: [], totalSignals: 5 } }, CTX))
+    .get('FD173').state, 'invalid');
+  assert.equal(byId(consumeComplex52({ '/api/quant-picks': {
+    items: [{ code: '600000', name: '浦发银行', price: 10 }],
+    count: 999 } }, CTX)).get('FD178').state, 'invalid');
+  // 分页证据在场时 count>行数合法
+  assert.equal(byId(consumeComplex52({ '/api/v6/matches': {
+    items: [{ code: '600000', hit: [{ id: 'h', text: 'x' }] }],
+    totalSignals: 5, hasMore: true, nextCursor: 'c' } }, CTX))
+    .get('FD173').state, 'consumed');
+});
+
+test('红队高2：旧日期/snapshotRetained stale，未来日期 invalid', () => {
+  const oldPool = { items: [{ code: '600000', name: '浦发银行',
+      currentCardObservation: { quote: { code: '600000', price: 10,
+        priceType: 'latest', at: NOW - 86400000, source: 't',
+        tradeDay: '2026-12-18' } } }],
+    count: 1, snapshotRetained: false, snapshotDay: null };
+  const m1 = byId(consumeComplex52({ '/api/quant-picks': oldPool }, CTX));
+  assert.equal(m1.get('FD178').state, 'stale'); // 候选行随旧池降级
+  assert.equal(m1.get('FD182').state, 'stale');
+  const snap = { ...pool(), snapshotRetained: true,
+    snapshotDay: '20261218' };
+  const m2 = byId(consumeComplex52({ '/api/quant-picks': snap }, CTX));
+  assert.equal(m2.get('FD178').state, 'stale');
+  assert.equal(m2.get('FD182').state, 'stale');
+  assert.equal(byId(consumeComplex52({ '/api/state': {
+    opportunityRadar: { items: [{ type: 'surge',
+      at: Date.parse('2020-01-02'), code: '600000' }] } } }, CTX))
+    .get('FD141').state, 'stale');
+  assert.ok(['stale', 'invalid'].includes(byId(consumeComplex52({
+    '/api/push-log': { log: [{ id: 'l', ts: Date.parse('2020-01-02'),
+      channel: 'feishu', status: 'delivered', code: '600000' }],
+      count: 1, shown: 1, sentToday: 99 } }, CTX)).get('FD013').state));
+  assert.equal(byId(consumeComplex52({ '/api/state': {
+    closeSession: { tradeDate: '2020-01-02', cards: { C01: {} } } } }, CTX))
+    .get('FD149').state, 'stale');
+  assert.equal(byId(consumeComplex52({ '/api/state': {
+    closeSession: { tradeDate: '2099-01-01', cards: { C01: {} } } } }, CTX))
+    .get('FD149').state, 'invalid');
+  assert.equal(byId(consumeComplex52({ '/api/lock/devices': {
+    items: [{ id: 'd', role: 'view', ts: Date.parse('2020-01-02'),
+      idleLeftHours: 1 }] } }, CTX)).get('FD082').state, 'stale');
+  assert.equal(byId(consumeComplex52({ '/api/shortline': {
+    candidates: [{ code: '600000', name: '浦发银行', score: 88 }],
+    generatedAt: NOW - 86400000 } }, CTX)).get('FD116').state, 'stale');
+});
+
+test('红队高3：roster 核存在与名称，裸 code 行降级 undetermined', () => {
+  const cases = [
+    ['FD101', { '/api/holdings':
+      { items: [{ code: '999999', qty: 100, price: 10 }] } }],
+    ['FD126', { '/api/opportunity-radar/receiver':
+      { result: { receiver: { focus: ['999999'] } } } }],
+    ['FD141', { '/api/state': { opportunityRadar:
+      { items: [{ type: 'surge', at: NOW - 1000, code: '999999' }] } } }],
+    ['FD157', { '/api/decision-center/pick-review': { result:
+      { day: '2026-12-19', rows: [{ code: '999999', price: 10,
+        priceType: 'frozen-close' }] } } }],
+    ['FD013', { '/api/push-log': { log: [{ id: 'l', ts: NOW,
+      channel: 'feishu', status: 'accepted', code: '999999' }],
+      count: 1, shown: 1, sentToday: 1 } }],
+    ['FD160', { '/api/fast-stock-moves/watch':
+      { items: [{ code: '999999', name: '不存在' }] } }],
+  ];
+  for (const [id, p] of cases)
+    assert.notEqual(byId(consumeComplex52(p, CTX)).get(id).state,
+      'consumed', id);
+  // K 线混入两只股票 invalid
+  const krow = (code) => ({ code, date: '2026-12-19', volume: 100,
+    volumeUnit: 'hands', amount: 1000, amountUnit: 'CNY' });
+  assert.equal(byId(consumeComplex52(
+    { '/api/kline': { rows: [krow('600000'), krow('000001')] } }, CTX))
+    .get('FD024').state, 'invalid');
+  // 名称串股 invalid（候选行与 FD160 同口径）
+  assert.equal(byId(consumeComplex52({ '/api/quant-picks': {
+    items: [{ code: '600000', name: '平安银行', price: 10 }],
+    count: 1 } }, CTX)).get('FD178').state, 'invalid');
+  const bare = { code: '600000', state: 'consumed', success: true,
+    responseVerified: true };
+  const bareCases = [
+    ['FD178', { '/api/quant-picks': { items: [bare], count: 1 } }],
+    ['FD116', { '/api/shortline':
+      { candidates: [bare], generatedAt: NOW } }],
+    ['FD140', { '/api/state':
+      { dashboard: { observedAt: NOW, rows: [bare] } } }],
+    ['FD173', { '/api/v6/matches':
+      { items: [bare], totalSignals: 1 } }],
+    ['FD101', { '/api/holdings': { items: [bare] } }],
+    ['FD161', { '/api/fast-stock-moves/watch': { items: [bare] } }],
+    ['FD158', { '/api/decision-center/pick-review': { result:
+      { day: '2026-12-19', rows: [{ code: '600000',
+        windows: [{ days: 1, state: 'consumed' }] }] } } }],
+  ];
+  for (const [id, p] of bareCases) {
+    const r = byId(consumeComplex52(p, CTX)).get(id);
+    assert.notEqual(r.state, 'consumed', id);
+    assert.equal(r.success, false, id);
+  }
 });
