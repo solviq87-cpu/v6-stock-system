@@ -225,6 +225,20 @@ export function extractRows(payload) {
       : typeof v === 'string' ? Date.parse(v) : NaN;
     if (!Number.isFinite(t) || t <= 0 || t > Date.now() + 5 * 60000) return [];
   }
+  // batch82: 回包 tradeDate/date 在未来、asOf 未来/垃圾此前透传行
+  for (const k of ['tradeDate', 'date']) {
+    const v = payload[k];
+    if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) &&
+        v.slice(0, 10) >
+          new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10))
+      return [];
+  }
+  if (payload.asOf != null && payload.asOf !== '') {
+    const v = payload.asOf;
+    const t = typeof v === 'number' ? v
+      : typeof v === 'string' ? Date.parse(v) : NaN;
+    if (!Number.isFinite(t) || t <= 0 || t > Date.now() + 5 * 60000) return [];
+  }
 
   const preferredKeys = [
     'rows',

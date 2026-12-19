@@ -259,7 +259,10 @@ export function validateFieldValue(spec, value, ctx = {}) {
   } else if (t.includes('percentage points') || tail === 'preRate' || tail === 'upRatio' || tail === 'pct' || tail.endsWith('Pct')) {
     if (!fin(value)) issues.push('百分比应为有限数');
     else if (['pct', 'changePct', 'pctChange'].includes(tail) && Math.abs(value) > 35) issues.push('单日涨跌幅超出 ±35% 合理域'); // batch79/80: pct/changePct=999 此前 ok
-    else if ((tail === 'preRate' || tail === 'upRatio' || tail === 'positionPct') && (value < 0 || value > 100))
+    else if ((tail === 'preRate' || tail === 'upRatio' || tail === 'positionPct' ||
+        // batch82: 胜率/命中率类百分比此前 150/-1 仍 ok
+        ['winRatePct', 'hitRatePct', 'successRatePct'].includes(tail)) &&
+        (value < 0 || value > 100))
       issues.push('占比应在 0–100');
     else if (value < -100 || value > 1000) issues.push('百分比超出合理值域');
   } else if (t.includes('CNY') || ['capital', 'market', 'profit', 'rzBalance', 'rqBalance', 'totalBalance', 'amount'].includes(tail)) {
@@ -333,14 +336,34 @@ export function validateFieldValue(spec, value, ctx = {}) {
     if (!fin(value) || value < 0 || value > 100) issues.push('振幅应在 0–100');
   } else if (tail === 'volumeRatio') {
     if (!fin(value) || value < 0) issues.push('量比应为非负有限数');
+  } else if (['winRate', 'hitRate', 'successRate', 'rsi', 'rsi6', 'rsi12',
+      'rsi14', 'rsi24'].includes(tail)) {
+    // batch82: 胜率/命中率/RSI 此前 150/-1 仍 ok(均为 0–100 口径,
+    // winRate 既有 0.8 与 62.5 两种写法均在域内不误杀)
+    if (!fin(value) || value < 0 || value > 100)
+      issues.push(`${tail} 应在 0–100`);
+  } else if (tail === 'page' || tail === 'pageSize' || tail === 'total' ||
+      tail === 'year' || tail === 'quarter') {
+    // batch82: page=0/-1、pageSize=0、total=-1、year=2999、quarter=5 此前 ok
+    const range = { page: [1, 100000], pageSize: [1, 1000],
+      total: [0, Number.MAX_SAFE_INTEGER], year: [1900, 2100],
+      quarter: [1, 4] }[tail];
+    if (!Number.isSafeInteger(value) || value < range[0] || value > range[1])
+      issues.push(`${tail} 超出合法范围 ${range[0]}–${range[1]}`);
   } else if (tail === 'weekday') {
     if (!Number.isSafeInteger(value) || value < 0 || value > 7)
       issues.push('weekday 应为 0–7 整数');
   } else if (['url', 'href', 'link'].includes(tail)) {
     // batch81: javascript:/data: 链接此前 ok,渲染成 href 即脚本注入
-    if (typeof value !== 'string' ||
+    // batch82: 协议相对 //host、无主机 http://、含空格主机此前 ok,
+    // 渲染成 href 可跳外站/坏链;相对路径与 http(s)://host 不误杀
+    if (typeof value !== 'string' || value.trim() === '' ||
+        /\s/.test(value.trim()) ||
         /^(javascript|data|vbscript):/i.test(
-          value.replace(/[\s\u0000-\u0020]+/g, '')))
+          value.replace(/[\s\u0000-\u0020]+/g, '')) ||
+        value.trim().startsWith('//') ||
+        (/^https?:/i.test(value.trim()) &&
+          !/^https?:\/\/[^\s/]+/i.test(value.trim())))
       issues.push('链接应为 http/https 或相对路径字符串');
   } else if (t.includes(' | ')) {
     const opts = t.split('|').map(s => s.trim()).filter(s => s !== 'null');

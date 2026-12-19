@@ -14,7 +14,12 @@ export function pushLogView(p={},opts={}){
  if(opts.role!=='edit')return{allowed:false,state:'permission',rows:[],count:'—',reason:'推送记录为编辑路由（GET E）：角色非edit或未知不请求、不展示'};
  // batch81: 推送日志生成时点在未来/垃圾此前 ready
  const stampBad=['generatedAt','updatedAt'].some(k=>{const v=p?.[k];if(v==null||v==='')return false;const t=typeof v==='number'?v:typeof v==='string'?Date.parse(v):NaN;return !Number.isFinite(t)||t<=0||t>Date.now()+5*60000;});
- if(stampBad||!!payloadRejection(p))return{allowed:true,state:'error',rows:[],tally:{accepted:0,rejected:0,timeout:0,unknown:0,confirmed:0},count:'—',shown:'—',sentToday:'—',result:'—',rowCount:null,rawCount:null,dedupRemoved:null,countMismatch:false};
+ // batch82: count/shown/sentToday 负/小数、日志行 ts 在未来/代码非六位此前 ready
+ const countBad=['count','shown','sentToday'].some(k=>p?.[k]!=null&&(!Number.isSafeInteger(p[k])||p[k]<0));
+ const rowBad=Array.isArray(p?.log)&&p.log.some(r=>r&&typeof r==='object'&&(
+  (r.code!=null&&!/^\d{6}$/.test(String(r.code)))||
+  ((r.ts??r.time)!=null&&(r.ts??r.time)!==''&&(()=>{const v=r.ts??r.time;const t=typeof v==='number'?v:typeof v==='string'?Date.parse(v):NaN;return !Number.isFinite(t)||t<=0||t>Date.now()+5*60000;})())));
+ if(stampBad||countBad||rowBad||!!payloadRejection(p))return{allowed:true,state:'error',rows:[],tally:{accepted:0,rejected:0,timeout:0,unknown:0,confirmed:0},count:'—',shown:'—',sentToday:'—',result:'—',rowCount:null,rawCount:null,dedupRemoved:null,countMismatch:false};
  const seen=new Set();const rows=[];const tally={accepted:0,rejected:0,timeout:0,unknown:0,confirmed:0};
  for(const r of Array.isArray(p.log)?p.log:[]){
   if(!r||typeof r!=='object')continue;
@@ -29,7 +34,12 @@ export function pushLogView(p={},opts={}){
 export function reportView(items=[]){
  const states=['done-view','pending-verify','pending-backend','not-developed'];
  const counts={};for(const s of states)counts[s]=0;counts.unknown=0;const byModule={};
- const list=Array.isArray(items)?items:[];
+ // batch82: 同 id 重复此前双计 total/done,首行去重(无 id 行保留)
+ const seenId=new Set();
+ const list=(Array.isArray(items)?items:[]).filter(it=>{
+  if(!it||typeof it!=='object'||it.id==null)return true;
+  if(seenId.has(String(it.id)))return false;
+  seenId.add(String(it.id));return true;});
  for(const it of list){
   const state=it&&states.includes(it.state)?it.state:'unknown';
   counts[state]++;

@@ -214,6 +214,19 @@ export function classifyState({
         dataObj.tradeDate.slice(0, 10) >
           new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10))
       return 'error';
+    // batch82: shown 负/小数、tradeDate 垃圾、date 在未来此前 ok
+    if (dataObj.shown != null &&
+        (!Number.isSafeInteger(dataObj.shown) || dataObj.shown < 0))
+      return 'error';
+    if (dataObj.tradeDate != null && dataObj.tradeDate !== '' &&
+        !(typeof dataObj.tradeDate === 'string' &&
+          /^\d{4}-\d{2}-\d{2}/.test(dataObj.tradeDate)))
+      return 'error';
+    if (typeof dataObj.date === 'string' &&
+        /^\d{4}-\d{2}-\d{2}/.test(dataObj.date) &&
+        dataObj.date.slice(0, 10) >
+          new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10))
+      return 'error';
     if (Number.isFinite(dataObj.shown) && Number.isFinite(dataObj.count) &&
         dataObj.shown > dataObj.count) return 'partial';
     if (dataObj.locked === true) return 'permission';
@@ -273,7 +286,11 @@ export function formatField(value, { unit = '', digits, key = null } = {}) {
     options.maximumFractionDigits = safeDigits;
   }
 
-  return `${new Intl.NumberFormat('zh-CN', options).format(value)}${unit || ''}`;
+  // batch82: -0/-0.001 此前显 -0.00,负零冒充跌幅;归一为 0
+  const shown = Object.is(value, -0) ||
+    (Number.isInteger(digits) && digits >= 0 &&
+     Math.abs(value) < 0.5 * 10 ** -Math.min(digits, 20)) ? 0 : value;
+  return `${new Intl.NumberFormat('zh-CN', options).format(shown)}${unit || ''}`;
 }
 
 /** 按关键词过滤行。 */
@@ -298,7 +315,9 @@ export function filterRows(rows, { query = '', fields } = {}) {
       let text;
       if (typeof value === 'object') {
         try {
-          text = JSON.stringify(value);
+          // batch82: 嵌套敏感值此前可被搜索命中(存在性泄漏),
+          // 搜索文本先脱敏再匹配
+          text = JSON.stringify(stripSensitive(value));
         } catch {
           text = String(value);
         }

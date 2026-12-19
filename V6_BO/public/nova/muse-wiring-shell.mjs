@@ -327,11 +327,14 @@ function poolResult(def, state, label, rows, extra = {}) {
           return false;
       }
       // batch80: 池行 pct=999/量额为负此前 ready
+      // batch82: pct/volume/amount 为字符串等非数值此前 ready 透传
       const pct = r.pct ?? r.changePct;
-      if (typeof pct === 'number' && (!Number.isFinite(pct) || Math.abs(pct) > 35))
+      if (pct != null && (typeof pct !== 'number' ||
+          !Number.isFinite(pct) || Math.abs(pct) > 35))
         return false;
       for (const k of ['volume', 'amount'])
-        if (typeof r[k] === 'number' && (!Number.isFinite(r[k]) || r[k] < 0))
+        if (r[k] != null && (typeof r[k] !== 'number' ||
+            !Number.isFinite(r[k]) || r[k] < 0))
           return false;
       return true;
     });
@@ -519,7 +522,15 @@ export function evidenceBoard(payloadByRoute = {}, role = 'view') {
     }
     return false;
   })();
-  const matchesBad = unavailable(matchesPayload) || matchesStampBad;
+  // batch82: 形态回包 tradeDate/day 在未来此前 ok 计命中
+  const matchesDayBad = (() => {
+    if (!matchesPayload || typeof matchesPayload !== 'object') return false;
+    const td = matchesPayload.tradeDate ?? matchesPayload.day;
+    return typeof td === 'string' && /^\d{4}-\d{2}-\d{2}/.test(td) &&
+      td.slice(0, 10) > todayShanghai();
+  })();
+  const matchesBad = unavailable(matchesPayload) || matchesStampBad ||
+    matchesDayBad;
   const matchRows = matchesPayload && !matchesBad ? rowsFrom(matchesPayload) : [];
 
   const effRole = (role && typeof role === 'object') ? role.role : role;

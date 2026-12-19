@@ -435,9 +435,28 @@ export function analyzeView(payload, expect = {}) {
   const priceOutOfRange = !priceBad &&
     ((typeof value.high === 'number' && value.price > value.high + 0.01) ||
      (typeof value.low === 'number' && value.price < value.low - 0.01));
+  // batch82: 开/收越出 [low,high]、涨停价低于现价/跌停价高于现价此前 ok
+  const ohlcRangeBad = ['open', 'close'].some((k) =>
+      typeof value[k] === 'number' &&
+      ((typeof value.high === 'number' && value[k] > value.high + 0.01) ||
+       (typeof value.low === 'number' && value[k] < value.low - 0.01))) ||
+    (!priceBad && typeof value.limitUp === 'number' &&
+      value.limitUp < value.price - 0.01) ||
+    (!priceBad && typeof value.limitDown === 'number' &&
+      value.limitDown > value.price + 0.01);
+  // batch82: 零量有额、额/量均价在股/手双单位下均出高低外此前 ok
+  const amountBad = (value.volume === 0 &&
+      typeof value.amount === 'number' && value.amount > 0) ||
+    (typeof value.volume === 'number' && value.volume > 0 &&
+     typeof value.amount === 'number' && value.amount > 0 &&
+     typeof value.high === 'number' && typeof value.low === 'number' &&
+     ![value.amount / value.volume, value.amount / (value.volume * 100)]
+       .some((avg) => avg >= value.low * 0.98 && avg <= value.high * 1.02));
+  // batch82: name 为对象此前显 [object Object] 且 ok
+  const nameBad = value.name != null && typeof value.name !== 'string';
   const invalid = !sim && !bad && !envBad && !identityBad && !missing &&
     (codeBad || priceBad || pctBad || dateBad || dateFuture || maBad || ohlcBad ||
-     pctMismatch || priceOutOfRange);
+     pctMismatch || priceOutOfRange || ohlcRangeBad || amountBad || nameBad);
   const stale = !sim && !bad && !envBad && !identityBad && !missing &&
     !invalid && dateStale;
   const clear = sim || bad || envBad || identityBad || missing || invalid || stale;
@@ -495,7 +514,8 @@ export function createSearchSession() {
           !payloadRejection(item)) { selectedContext = null; return null; }
       selectedContext = {
         code,
-        name: value.name == null ? null : redactText(String(value.name)),
+        // batch82: name 非字符串不建 [object Object] 上下文名
+        name: typeof value.name === 'string' ? redactText(value.name) : null,
         keyword: activeKeyword,
         sourceCard: sourceCard ?? null,
         generation
