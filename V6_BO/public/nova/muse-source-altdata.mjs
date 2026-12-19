@@ -37,11 +37,16 @@ const MARKET_FIELDS = ['price', 'lastPrice', 'changePct', 'pctChange', 'speed', 
   'mainFlow', 'mainNetInflow', 'volume', 'amount', 'bid', 'ask', 'turnover'];
 const ts = v => (typeof v === 'number' && Number.isFinite(v)) ? v
   : (typeof v === 'string' && v.trim() ? Date.parse(v) : NaN);
-export function guardAltEvidence(row, { decisionTs = Date.now() } = {}) {
+export function guardAltEvidence(row, opts = {}) {
+  // batch96: opts=null 解构抛错;source='constructor' 原型链
+  // 取到继承函数冒充已 vet 源 usable=true。
+  const { decisionTs = Date.now() } =
+    opts && typeof opts === 'object' ? opts : {};
   const und = note => ({ status: 'undetermined', usable: false, kind: ALTDATA_KIND, note, row: null });
   if (!row || typeof row !== 'object' || Array.isArray(row)) return und('alt-row-not-object');
   if (payloadRejection(row)) return und('alt-payload-rejected');
-  const src = ALT_SOURCES[row.source ?? ''];
+  const src = typeof row.source === 'string' &&
+    Object.hasOwn(ALT_SOURCES, row.source) ? ALT_SOURCES[row.source] : null;
   if (!src) return und('alt-source-unknown-or-unvetted');
   for (const f of MARKET_FIELDS)
     if (row[f] != null) return { status: 'invalid', usable: false, kind: ALTDATA_KIND,
@@ -49,13 +54,19 @@ export function guardAltEvidence(row, { decisionTs = Date.now() } = {}) {
   if (row.claimsSignal === true || row.triggersSignal === true)
     return { status: 'invalid', usable: false, kind: ALTDATA_KIND,
       note: 'altdata-alone-must-not-trigger-signal', row: null };
-  if (!row.entity || typeof row.entity !== 'string') return und('entity-missing');
+  if (!row.entity || typeof row.entity !== 'string' ||
+      row.entity.length > 128) return und('entity-missing');
+  if (row.value != null && !(typeof row.value === 'number' &&
+      Number.isFinite(row.value))) return und('value-not-finite-number');
   if (!['rank', 'index-score', 'count-actual', 'count-estimate', 'event', 'physical-observation'].includes(row.valueKind))
     return und('value-kind-missing-or-unknown');
   if (row.valueKind === 'count-estimate' && !row.methodology) return und('estimate-methodology-missing');
   if (row.valueKind === 'index-score' && row.presentedAsCount === true)
     return { status: 'invalid', usable: false, kind: ALTDATA_KIND, note: 'index-score-is-not-a-count', row: null };
   const observedTs = ts(row.observedTs), availableTs = ts(row.availableTs), decision = ts(decisionTs);
+  const tsInRange = v => v > 0 && v <= 4102444800000;
+  if ([observedTs, availableTs, decision].some(v =>
+      Number.isFinite(v) && !tsInRange(v))) return und('ts-out-of-range');
   if (!Number.isFinite(observedTs)) return und('observed-ts-missing');
   if (!Number.isFinite(availableTs)) return und('available-ts-missing');
   if (availableTs < observedTs) return und('available-before-observed');
@@ -66,54 +77,118 @@ export function guardAltEvidence(row, { decisionTs = Date.now() } = {}) {
     evidenceOnly: true, marketData: false, row };
 }
 // 热榜人工导入归一: 只留排名/代码/名称/热度分/排名变化, 剥离价格涨跌.
-export function normalizeHotRank(rows, source, { observedTs, availableTs } = {}) {
+export function normalizeHotRank(rows, source, opts = {}) {
+  // batch96: opts=null 解构抛错;天文量行/排名、对象 name、
+  // 重复代码此前整表 ok 回显。
+  const { observedTs, availableTs } =
+    opts && typeof opts === 'object' ? opts : {};
   if (!['xueqiu-hot', 'ths-hot', 'em-popularity'].includes(source))
     return { status: 'invalid', note: 'not-a-hot-rank-source', rows: [] };
-  if (!Array.isArray(rows)) return { status: 'invalid', note: 'rows-not-array', rows: [] };
+  if (!Array.isArray(rows) || rows.length > 1000)
+    return { status: 'invalid', note: 'rows-not-array-or-oversize', rows: [] };
   if (payloadRejection(rows)) return { status: 'invalid', note: 'payload-rejected', rows: [] };
-  const out = [];
+  const out = [], seenCode = new Set();
+  let dropped = 0;
   for (const r of rows) {
-    const code = String(r?.code ?? r?.symbol ?? '').replace(/^(SH|SZ|BJ)/i, '');
+    const rawCode = r?.code ?? r?.symbol;
+    const code = typeof rawCode === 'string'
+      ? rawCode.replace(/^(SH|SZ|BJ)/i, '') : '';
     const rank = Number(r?.rank ?? r?.order);
-    if (!/^\d{6}$/.test(code) || !Number.isInteger(rank) || rank < 1) continue;
-    out.push({ source, entity: code, name: r.name ?? null, valueKind: 'rank',
-      rank, heatScore: Number.isFinite(Number(r.heat ?? r.rate)) ? Number(r.heat ?? r.rate) : null,
-      rankChange: Number.isFinite(Number(r.rankChange ?? r.hot_rank_chg)) ? Number(r.rankChange ?? r.hot_rank_chg) : null,
+    if (!/^\d{6}$/.test(code) || !Number.isInteger(rank) ||
+        rank < 1 || rank > 1000 || seenCode.has(code)) { dropped++; continue; }
+    seenCode.add(code);
+    const bounded = v => { const n = Number(v);
+      return v != null && v !== '' && Number.isFinite(n) &&
+        Math.abs(n) <= 1e12 ? n : null; };
+    out.push({ source, entity: code,
+      name: typeof r.name === 'string' && r.name.length <= 64 ? r.name : null,
+      valueKind: 'rank', rank,
+      heatScore: bounded(r.heat ?? r.rate),
+      rankChange: bounded(r.rankChange ?? r.hot_rank_chg),
       observedTs, availableTs, kind: ALTDATA_KIND, marketData: false });
   }
   out.sort((a, b) => a.rank - b.rank);
   return { status: 'ok', source, kind: ALTDATA_KIND, marketData: false,
+    dropped,
     note: 'attention-rank-only-verify-quote-on-market-source', rows: out };
 }
-export function buildGdeltUrl(query, { maxRecords = 50 } = {}) {
-  if (!query || typeof query !== 'string') throw new Error('gdelt-query-required');
+export function buildGdeltUrl(query, opts = {}) {
+  // batch96: opts=null 抛错、maxRecords=NaN 拼 maxrecords=NaN、
+  // 巨型 query 拼超长 URL。
+  const { maxRecords = 50 } = opts && typeof opts === 'object' ? opts : {};
+  if (!query || typeof query !== 'string' || query.length > 500)
+    throw new Error('gdelt-query-required');
+  const n = Number.isInteger(maxRecords)
+    ? Math.min(Math.max(maxRecords, 1), 250) : 50;
   const p = new URLSearchParams({ query, mode: 'artlist', format: 'json',
-    maxrecords: String(Math.min(Math.max(maxRecords, 1), 250)), sort: 'datedesc' });
+    maxrecords: String(n), sort: 'datedesc' });
   return `https://api.gdeltproject.org/api/v2/doc/doc?${p}`;
 }
-export function buildOpenMeteoUrl({ latitude, longitude, hourly = 'temperature_2m,precipitation' } = {}) {
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) throw new Error('lat-lon-required');
+export function buildOpenMeteoUrl(input = {}) {
+  // batch96: input=null 抛错;lat/lon 越界、hourly 对象此前拼 URL。
+  const { latitude, longitude, hourly = 'temperature_2m,precipitation' } =
+    input && typeof input === 'object' ? input : {};
+  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+      !Number.isFinite(longitude) || longitude < -180 || longitude > 180 ||
+      typeof hourly !== 'string' || !/^[a-z0-9_,]+$/i.test(hourly) ||
+      hourly.length > 200) throw new Error('lat-lon-required');
   const p = new URLSearchParams({ latitude: String(latitude), longitude: String(longitude),
     hourly, timezone: 'Asia/Shanghai' });
   return `https://api.open-meteo.com/v1/forecast?${p}`;
 }
-export function buildCopernicusStacSearch({ bbox, datetime, collections = ['sentinel-2-l2a'], limit = 10 } = {}) {
-  if (!Array.isArray(bbox) || bbox.length !== 4 || bbox.some(v => !Number.isFinite(v)))
+export function buildCopernicusStacSearch(input = {}) {
+  // batch96: input=null 抛错;bbox 越界/倒置、collections 畸形、
+  // limit=NaN 此前照单组装请求体。
+  const { bbox, datetime, collections = ['sentinel-2-l2a'], limit = 10 } =
+    input && typeof input === 'object' ? input : {};
+  if (!Array.isArray(bbox) || bbox.length !== 4 ||
+      bbox.some(v => !Number.isFinite(v)) ||
+      bbox[0] < -180 || bbox[2] > 180 || bbox[1] < -90 || bbox[3] > 90 ||
+      bbox[0] >= bbox[2] || bbox[1] >= bbox[3] ||
+      !Array.isArray(collections) || !collections.length ||
+      collections.length > 10 ||
+      collections.some(c => typeof c !== 'string' || c.length > 64) ||
+      (datetime != null && (typeof datetime !== 'string' ||
+        datetime.length > 64)))
     throw new Error('bbox-4-numbers-required');
   return { url: 'https://catalogue.dataspace.copernicus.eu/stac/search',
-    body: { collections, bbox, datetime: datetime ?? null, limit: Math.min(Math.max(limit, 1), 100) } };
+    body: { collections, bbox, datetime: datetime ?? null,
+      limit: Number.isInteger(limit)
+        ? Math.min(Math.max(limit, 1), 100) : 10 } };
 }
 // AISStream 订阅载荷: Key 由调用方本人申请后传入, 本模块不保存不打印.
-export function buildAisSubscription({ apiKey, boundingBoxes, mmsi = [] } = {}) {
-  if (!apiKey) throw new Error('aisstream-owner-key-required');
-  if (!Array.isArray(boundingBoxes) || !boundingBoxes.length) throw new Error('bounding-boxes-required');
-  if (mmsi.length > 200) throw new Error('aisstream-mmsi-filter-max-200');
+export function buildAisSubscription(input = {}) {
+  // batch96: input=null 抛错;mmsi 非数组读 length 抛错、
+  // boundingBoxes 天文量/畸形坐标照单组装。
+  const { apiKey, boundingBoxes, mmsi = [] } =
+    input && typeof input === 'object' ? input : {};
+  if (!apiKey || typeof apiKey !== 'string' || apiKey.length > 256)
+    throw new Error('aisstream-owner-key-required');
+  if (!Array.isArray(boundingBoxes) || !boundingBoxes.length ||
+      boundingBoxes.length > 10 ||
+      boundingBoxes.some(b => !Array.isArray(b) || b.length !== 2 ||
+        b.some(p => !Array.isArray(p) || p.length !== 2 ||
+          p.some(v => !Number.isFinite(v) || Math.abs(v) > 180))))
+    throw new Error('bounding-boxes-required');
+  if (!Array.isArray(mmsi) || mmsi.length > 200 ||
+      mmsi.some(v => !/^\d{9}$/.test(String(v))))
+    throw new Error('aisstream-mmsi-filter-max-200');
   return { APIKey: apiKey, BoundingBoxes: boundingBoxes,
     FiltersShipMMSI: mmsi.map(String), FilterMessageTypes: ['PositionReport', 'ShipStaticData'] };
 }
-export function createQuotaGuard({ minIntervalMs = 5000, dailyCap = 1000 } = {}) {
+export function createQuotaGuard(opts = {}) {
+  // batch96: opts=null 抛错;负间隔/零日上限、now=NaN
+  // toISOString 抛错,限频形同虚设或崩调用方。
+  const input = opts && typeof opts === 'object' ? opts : {};
+  const minIntervalMs = Number.isFinite(input.minIntervalMs) &&
+    input.minIntervalMs >= 0
+    ? Math.min(input.minIntervalMs, 3600000) : 5000;
+  const dailyCap = Number.isSafeInteger(input.dailyCap) &&
+    input.dailyCap > 0 ? Math.min(input.dailyCap, 100000) : 1000;
   let last = -Infinity, day = '', count = 0;
   return { tryAcquire(now = Date.now()) {
+    if (!Number.isFinite(now) || now <= 0 ||
+        now > 4102444800000) return { ok: false, note: 'invalid-now' };
     const d = new Date(now).toISOString().slice(0, 10);
     if (d !== day) { day = d; count = 0; }
     if (now - last < minIntervalMs) return { ok: false, note: 'min-interval' };
@@ -123,12 +198,31 @@ export function createQuotaGuard({ minIntervalMs = 5000, dailyCap = 1000 } = {})
 }
 const ALLOWED_HOSTS = new Set(['api.gdeltproject.org', 'api.open-meteo.com',
   'catalogue.dataspace.copernicus.eu', 'api.github.com']);
-export async function fetchAltOfficial(url, { fetchImpl = globalThis.fetch, quota } = {}) {
-  const host = new URL(url).hostname;
-  if (!ALLOWED_HOSTS.has(host)) throw new Error(`alt-host-not-allowlisted:${host}`);
-  if (quota && !quota.tryAcquire().ok) return { status: 'undetermined', note: 'quota-guard', data: null };
-  const res = await fetchImpl(url, { headers: { accept: 'application/json' } });
-  if (!res.ok) return { status: 'undetermined', note: `http-${res.status}`, data: null };
+export async function fetchAltOfficial(url, opts = {}) {
+  // batch96: opts=null 抛错;http 明文/带凭据 URL、畸形 quota/
+  // fetchImpl、res=null 此前抛错或降级请求。
+  const { fetchImpl = globalThis.fetch, quota } =
+    opts && typeof opts === 'object' ? opts : {};
+  let parsed;
+  try { parsed = new URL(url); } catch {
+    throw new Error('alt-url-invalid');
+  }
+  if (parsed.protocol !== 'https:' || parsed.username || parsed.password ||
+      !ALLOWED_HOSTS.has(parsed.hostname))
+    throw new Error(`alt-host-not-allowlisted:${parsed.hostname}`);
+  if (typeof fetchImpl !== 'function')
+    return { status: 'undetermined', note: 'fetch-impl-missing', data: null };
+  if (quota) {
+    let acquired = false;
+    try { acquired = quota.tryAcquire?.().ok === true; } catch { acquired = false; }
+    if (!acquired)
+      return { status: 'undetermined', note: 'quota-guard', data: null };
+  }
+  const res = await fetchImpl(url, { headers: { accept: 'application/json' },
+    signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout
+      ? AbortSignal.timeout(15000) : undefined });
+  if (!res || res.ok !== true)
+    return { status: 'undetermined', note: `http-${res?.status ?? 'none'}`, data: null };
   const data = await res.json();
   if (payloadRejection(data)) return { status: 'undetermined', note: 'payload-rejected', data: null };
   return { status: 'ok', kind: ALTDATA_KIND, marketData: false, data };

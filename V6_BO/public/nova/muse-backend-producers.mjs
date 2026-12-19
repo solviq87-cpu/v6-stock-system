@@ -47,28 +47,42 @@ export function partitionCounts(parts, total) { // EV10/C37 分母守恒
       : {}) }, fin(total) && sum !== total ? ['conservation'] : []);
 }
 export function factorTotal(factors) { // R17 因子加权和，权重须齐
-  if (!Array.isArray(factors) || !factors.length) return out(null, ['factors']);
+  // batch96: 天文量因子/负权重/乘积溢出 Infinity 此前 produced。
+  if (!Array.isArray(factors) || !factors.length || factors.length > 1000)
+    return out(null, ['factors']);
   const missing = [];
   let total = 0, wSum = 0;
   factors.forEach((f, i) => {
-    if (!isObj(f) || !fin(f.score)) missing.push(`factors[${i}].score`);
-    else if (fin(f.weight)) { total += f.score * f.weight; wSum += f.weight; }
+    if (!isObj(f) || !fin(f.score) || Math.abs(f.score) > 1e9)
+      missing.push(`factors[${i}].score`);
+    else if (fin(f.weight) && f.weight >= 0 && f.weight <= 1e6)
+      { total += f.score * f.weight; wSum += f.weight; }
+    else if (f.weight != null) missing.push(`factors[${i}].weight`);
     else total += f.score;
   });
   if (missing.length) return out(null, missing);
+  if (!Number.isFinite(total) || !Number.isFinite(wSum))
+    return out(null, ['factors-overflow']);
   const weighted = factors.some(f => fin(f.weight));
-  if (weighted && !factors.every(f => fin(f.weight)))
+  if (weighted && !factors.every(f => fin(f.weight) && f.weight >= 0))
     return out(null, ['factors[].weight（加权须全带权重）']);
   return out({ totalScore: total, weighted,
     ...(weighted ? { weightSum: wSum } : {}) });
 }
 export function rankRows(rows, key) { // R20 排行：缺键行不参与、不填零
-  if (!Array.isArray(rows) || !str(key)) return out(null, ['rows/key']);
+  // batch96: 整行展开把 token 等敏感字段原样带出;天文量行放大。
+  if (!Array.isArray(rows) || rows.length > 10000 || !str(key) ||
+      SECRET_KEY.test(key)) return out(null, ['rows/key']);
   const ranked = [], unranked = [];
   for (const r of rows) (isObj(r) && fin(r[key]) ? ranked : unranked).push(r);
   ranked.sort((a, b) => b[key] - a[key]);
+  const clean = r => Object.fromEntries(Object.entries(r)
+    .filter(([k, v]) => !SECRET_KEY.test(k) &&
+      (v === null || typeof v === 'boolean' || Number.isFinite(v) ||
+       (typeof v === 'string' && v.length <= 512)))
+    .slice(0, 64));
   return out({ rankedBy: key,
-    rows: ranked.map((r, i) => ({ ...r, rank: i + 1 })),
+    rows: ranked.map((r, i) => ({ ...clean(r), rank: i + 1 })),
     unrankedCount: unranked.length });
 }
 export function dedupCodes(codes) { // REVIEW12/FD126 去重保序
@@ -156,13 +170,15 @@ export function nextTradingDay(auctionDay, tradingDays) { // C04 日历须外部
     next ? [] : ['nextTradingDay（日历未覆盖）']);
 }
 export function logSummary(lines, startedAt) { // R14
+  // batch96: Math.max(...ats) 天文量日志爆栈抛错。
   if (!Array.isArray(lines)) return out(null, ['logLines']);
-  const ats = lines.map(l => isObj(l) && fin(l.at) ? l.at : null)
-    .filter(v => v !== null);
-  return out({ logLines: lines.length,
-    lastLineAt: ats.length ? Math.max(...ats) : null,
+  let last = null, withAt = 0;
+  for (const l of lines) if (isObj(l) && fin(l.at)) {
+    withAt++; if (last === null || l.at > last) last = l.at;
+  }
+  return out({ logLines: lines.length, lastLineAt: last,
     startedAt: fin(startedAt) ? startedAt : null },
-    ats.length === lines.length ? [] : ['logLines[].at']);
+    withAt === lines.length ? [] : ['logLines[].at']);
 }
 
 // ---------- 行/对象白名单归一（后端供原始值） ----------
@@ -179,14 +195,21 @@ const ROW_KEYS = {
   template: ['id', 'name', 'mode', 'version'],
 };
 export function normalizeRow(kind, row) {
-  const keys = ROW_KEYS[kind];
-  if (!keys) return out(null, [`unknown-kind:${kind}`]);
+  // batch96: kind='constructor' 原型链取到继承函数迭代抛错。
+  const keys = typeof kind === 'string' && Object.hasOwn(ROW_KEYS, kind)
+    ? ROW_KEYS[kind] : null;
+  if (!keys) return out(null, ['unknown-kind']);
   if (!isObj(row)) return out(null, ['row']);
   const value = {}, missing = [];
   for (const k of keys) {
     let v = row[k] ?? null;
     if (k === 'code') v = code6(v);
     if (typeof v === 'number' && !Number.isFinite(v)) v = null;
+    // batch96: 对象/巨型字符串字段此前原样回显。
+    if (v !== null && typeof v !== 'number' && typeof v !== 'boolean' &&
+        !(typeof v === 'string' && v.length <= 512)) {
+      v = null; missing.push(k);
+    }
     if (v === null && ['code'].includes(k)) missing.push(k);
     value[k] = v;
   }
@@ -195,11 +218,36 @@ export function normalizeRow(kind, row) {
   return out(value, missing, stripped.length ? { strippedSecrets: stripped } : {});
 }
 export function normalizeObject(label, obj, requiredKeys) {
-  if (!isObj(obj)) return out(null, [label]);
+  // batch96: requiredKeys 非数组(字符串逐字拆)/天文量、__proto__
+  // 键污染、嵌套对象含敏感键原样回显,此前均照单全收或抛错。
+  const safeLabel = typeof label === 'string' && label.length <= 64
+    ? label : 'object';
+  if (!isObj(obj)) return out(null, [safeLabel]);
+  if (!Array.isArray(requiredKeys) || requiredKeys.length > 256)
+    return out(null, ['requiredKeys']);
+  const sanitize = (v, depth) => {
+    if (v === null || typeof v === 'boolean' || Number.isFinite(v)) return v;
+    if (typeof v === 'string') return v.length <= 512 ? v : null;
+    if (depth >= 3) return null;
+    if (Array.isArray(v)) return v.length <= 100
+      ? v.map(x => sanitize(x, depth + 1)) : null;
+    if (isObj(v)) {
+      const entries = Object.entries(v)
+        .filter(([k]) => !SECRET_KEY.test(k) &&
+          !['__proto__', 'constructor', 'prototype'].includes(k));
+      return entries.length <= 64 ? Object.fromEntries(
+        entries.map(([k, x]) => [k, sanitize(x, depth + 1)])) : null;
+    }
+    return null;
+  };
   const value = {}, missing = [];
   for (const k of requiredKeys) {
+    if (typeof k !== 'string' || !k || k.length > 64 ||
+        ['__proto__', 'constructor', 'prototype'].includes(k)) {
+      missing.push('requiredKey-invalid'); continue;
+    }
     if (SECRET_KEY.test(k)) { missing.push(`${k}（敏感键禁止生产）`); continue; }
-    value[k] = obj[k] ?? null;
+    value[k] = sanitize(obj[k] ?? null, 0);
     if (value[k] === null) missing.push(k);
   }
   return out(value, missing);

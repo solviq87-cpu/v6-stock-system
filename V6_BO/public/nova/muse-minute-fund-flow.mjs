@@ -6,7 +6,8 @@
 // （按单大小分档），与新浪 MoneyFlow 日级严格分离。
 import {payloadRejection, simulatedMarker} from './muse-wiring-state.mjs';
 
-const base = (status, code) => ({status, code, kind: 'vendor-calculated',
+const base = (status, code) => ({status,
+  code: typeof code === 'string' ? code.slice(0, 16) : null, kind: 'vendor-calculated', // batch96:对象code不回显
   source: 'eastmoney-fflow-minute-candidate', granularity: 'minute',
   authorized: false, date: null, points: [], latest: null});
 
@@ -41,7 +42,7 @@ export function parseMinuteFundFlow(payload, code, expectedDate) {
         (p.length === 7 && !(NUM.test(p[6].trim()) &&
           Math.abs(Number(p[6])) <= 100)))
       return base('invalid', code);
-    const m = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})$/.exec(p[0].trim());
+    const m = /^(\d{4}-\d{2}-\d{2}) (\d{2}:[0-5]\d)$/.exec(p[0]);
     if (!p.slice(1, 6).every(v => NUM.test(v.trim())))
       return base('invalid', code);
     const nums = p.slice(1, 6).map(Number);
@@ -72,14 +73,21 @@ export function parseMinuteFundFlow(payload, code, expectedDate) {
   return {...base('ok', code), date: expectedDate, points, latest};
 }
 
-export async function fetchMinuteFundFlowCandidate(key, {fetchImpl, expectedDate} = {}) {
-  const m = /^(sh|sz|bj)(\d{6})$/.exec(String(key ?? ''));
-  if (!m || typeof fetchImpl !== 'function') return base('invalid', m?.[2] ?? null);
+export async function fetchMinuteFundFlowCandidate(key, opts = {}) {
+  // batch96: opts=null 解构抛错;期望日非法先发请求;fetch 无
+  // 超时信号可永久挂起。
+  const {fetchImpl, expectedDate} =
+    opts && typeof opts === 'object' ? opts : {};
+  const m = /^(sh|sz|bj)(\d{6})$/.exec(typeof key === 'string' ? key : '');
+  if (!m || typeof fetchImpl !== 'function' || !dateOk(expectedDate))
+    return base('invalid', m?.[2] ?? null);
   const secid = `${m[1] === 'sh' ? 1 : 0}.${m[2]}`;
   const url = 'https://push2.eastmoney.com/api/qt/stock/fflow/kline/get' +
     `?secid=${secid}&klt=1&fields1=f1,f2,f3,f7&fields2=f51,f52,f53,f54,f55,f56,f57`;
   try {
-    const res = await fetchImpl(url);
+    const res = await fetchImpl(url, { method: 'GET',
+      signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout
+        ? AbortSignal.timeout(8000) : undefined });
     const payload = typeof res?.json === 'function' ? await res.json() : res;
     return parseMinuteFundFlow(payload, m[2], expectedDate);
   } catch { return base('missing', m[2]); }

@@ -24,7 +24,9 @@ export function classifyDataTiers(evidence, now, targetDay) {
   const seen = new Set();
   const items = [];
   for (const e of list.slice(0, 64)) {
-    const id = typeof e?.id === 'string' && e.id ? e.id : null;
+    // batch96: 巨型 id/source/kind 对象此前原样回显放大输出。
+    const id = typeof e?.id === 'string' && e.id && e.id.length <= 64
+      ? e.id : null;
     const reasons = [];
     if (!id || seen.has(id)) reasons.push('id-missing-or-duplicate');
     if (id) seen.add(id);
@@ -41,7 +43,7 @@ export function classifyDataTiers(evidence, now, targetDay) {
     if (targetDay != null && !dateOk(targetDay))
       reasons.push('target-day-invalid');
     if (forced && e?.granularity && e.granularity !== forced)
-      reasons.push(`granularity-spoof:${id}自报${e.granularity}强制${forced}`);
+      reasons.push(`granularity-spoof:${id}自报${String(e.granularity).slice(0, 32)}强制${forced}`);
     const at = typeof e?.at === 'number' && Number.isFinite(e.at) ? e.at : null;
     const ageMs = at != null && Number.isFinite(now) ? now - at : null;
     if (tier === 'realtime' && (at == null || ageMs == null)) { tier = 'undated'; reasons.push('realtime-without-timestamp'); }
@@ -69,8 +71,10 @@ export function classifyDataTiers(evidence, now, targetDay) {
     if (tier === 'daily') reasons.push('daily-research-only:not-intraday');
     if (tier === 'minute') reasons.push('minute-level:not-15s-realtime');
     if (tier === 'undated') reasons.push('undated:not-dated-signal');
-    items.push({id, tier, source: e?.source ?? null, kind: e?.kind ?? null,
-      date: e?.date ?? null, at, ageMs, canUseForIntradaySignal,
+    const strOrNull = v => typeof v === 'string' && v.length <= 64 ? v : null;
+    items.push({id, tier, source: strOrNull(e?.source),
+      kind: strOrNull(e?.kind),
+      date: strOrNull(e?.date), at, ageMs, canUseForIntradaySignal,
       canUseForResearch: valid && tier !== 'undated', reasons});
   }
   if (list.length > 64) items.push({id: null, tier: 'undated', source: null,

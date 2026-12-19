@@ -56,7 +56,10 @@ const base = (status, note) => ({
   basis: null, legacy: false, segmentVerified: false, note,
 });
 
-export function normalizeStockCode(input, { market: hint } = {}) {
+export function normalizeStockCode(input, opts = {}) {
+  // batch96: opts=null 解构抛错;hint='constructor' 原型链取到
+  // 继承函数冒充市场生成假 key。opts 降空、别名只认自有键。
+  const hint = opts && typeof opts === 'object' ? opts.market : undefined;
   if (typeof input !== 'string')
     return base('invalid', '代码须为字符串，数字型会丢前导零不强转');
   const raw = input.trim();
@@ -77,9 +80,10 @@ export function normalizeStockCode(input, { market: hint } = {}) {
   }
 
   if (hint != null) {
-    const hinted = typeof hint === 'string'
-      ? MARKET_ALIAS[hint.trim().toLowerCase()] ?? null : null;
-    if (!hinted) return base('invalid', `market 入参非法：${String(hint)}（须 sh/sz/bj）`);
+    const hintKey = typeof hint === 'string' ? hint.trim().toLowerCase() : '';
+    const hinted = Object.hasOwn(MARKET_ALIAS, hintKey)
+      ? MARKET_ALIAS[hintKey] : null;
+    if (!hinted) return base('invalid', 'market 入参非法（须 sh/sz/bj）');
     if (explicit && explicit !== hinted)
       return { ...base('invalid', `显式市场 ${explicit} 与 market 入参 ${hinted} 冲突，不偏信`),
         code };

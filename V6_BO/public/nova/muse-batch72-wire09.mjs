@@ -257,14 +257,11 @@ export function normalizeExecutorOutcome(
   };
 }
 
-export function createGuardedWriteExecutor({
-  executor = null,
-  guard = null,
-  channel = 'frontend',
-  now,
-  storage,
-  generateKey
-} = {}) {
+export function createGuardedWriteExecutor(input = {}) {
+  // batch96: input=null 解构抛错;写守卫工厂须降空走 disabled。
+  const { executor = null, guard = null, channel = 'frontend',
+    now, storage, generateKey } =
+    input && typeof input === 'object' ? input : {};
   const activeGuard = guard ?? createWriteIntentGuard({
     now,
     storage,

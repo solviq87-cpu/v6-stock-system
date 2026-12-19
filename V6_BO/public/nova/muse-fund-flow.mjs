@@ -7,7 +7,8 @@
 import {payloadRejection} from './muse-wiring-state.mjs';
 const NUM = /^-?\d+(?:\.\d+)?$/;
 const num = v => (typeof v === 'string' && NUM.test(v) && Number.isFinite(Number(v))) ? Number(v) : null;
-const base = (status, code, extra = {}) => ({ status, code: code ?? null, date: null,
+const base = (status, code, extra = {}) => ({ status,
+  code: typeof code === 'string' ? code.slice(0, 16) : null, date: null, // batch96:对象code不回显
   close: null, netAmountYuan: null, netRatio: null, r0NetYuan: null, r0Ratio: null,
   kind: 'vendor-calculated', source: 'sina-moneyflow',
   definition: '主力净流入=超大单净流入+大单净流入(新浪厂商按成交单大小分档计算,非交易所原生/非账户身份)',
@@ -17,7 +18,10 @@ const dateOk = s => typeof s === 'string' &&
   /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s) &&
   new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
 
-export function parseSinaFundFlow(text, { code, expectedDate, expectedClose, expectedAmountYuan } = {}) {
+export function parseSinaFundFlow(text, opts = {}) {
+  // batch96: opts=null 解构抛错。
+  const { code, expectedDate, expectedClose, expectedAmountYuan } =
+    opts && typeof opts === 'object' ? opts : {};
   if (!/^\d{6}$/.test(code ?? '')) return base('invalid', code);
   // batch77: 非法日历日期(2026-02-30)此前行与期望同错即报 ok。
   if (expectedDate !== undefined && !dateOk(expectedDate))
@@ -81,18 +85,28 @@ export function parseSinaFundFlow(text, { code, expectedDate, expectedClose, exp
   if (Object.is(amountOk, false)) return base('invalid', code, { date: expectedDate, checks: { closeOk, amountOk } });
   // r1(大单)为派生计算值 net-r0,单独标注不冒充原生字段。
   // raw 保留原始字符串字段供主工程复核口径/单位。
-  const raw = { opendate: row.opendate, trade: row.trade, changeratio: row.changeratio ?? null,
-    turnover: row.turnover ?? null, netamount: row.netamount, ratioamount: row.ratioamount,
-    r0_net: row.r0_net, r0_ratio: row.r0_ratio, r0x_ratio: row.r0x_ratio ?? null,
-    cnt_r0x_ratio: row.cnt_r0x_ratio ?? null, cate_ra: row.cate_ra ?? null, cate_na: row.cate_na ?? null };
+  // batch96: raw 附加字段对象/巨型字符串此前原样进证据回显。
+  const rawStr = v => typeof v === 'string' && v.length <= 64 ? v
+    : Number.isFinite(v) ? v : null;
+  const raw = { opendate: row.opendate, trade: row.trade, changeratio: rawStr(row.changeratio),
+    turnover: rawStr(row.turnover), netamount: row.netamount, ratioamount: row.ratioamount,
+    r0_net: row.r0_net, r0_ratio: row.r0_ratio, r0x_ratio: rawStr(row.r0x_ratio),
+    cnt_r0x_ratio: rawStr(row.cnt_r0x_ratio), cate_ra: rawStr(row.cate_ra), cate_na: rawStr(row.cate_na) };
   return base('ok', code, { date: expectedDate, close, netAmountYuan: net, netRatio: ratio,
     r0NetYuan: r0Net, r0Ratio, r1NetYuan: net - r0Net, r1Kind: 'calculated', raw,
     checks: { closeOk, amountOk } });
 }
 
-export async function fetchSinaFundFlow(key, { fetchImpl, ...opts } = {}) {
-  const code = opts.code ?? (typeof key === 'string' ? key.slice(2) : null);
+export async function fetchSinaFundFlow(key, input = {}) {
+  // batch96: opts=null 解构抛错;opts.code 与 key 代码不一致此前
+  // 按 key 取数却以另一代码报 ok(串股)。
+  const { fetchImpl, ...opts } =
+    input && typeof input === 'object' ? input : {};
+  const keyCode = typeof key === 'string' ? key.slice(2) : null;
+  const code = opts.code ?? keyCode;
   if (!/^(sh|sz|bj)\d{6}$/.test(key ?? '')) return base('invalid', code);
+  if (opts.code != null && opts.code !== keyCode)
+    return base('invalid', code);
   if (typeof fetchImpl !== 'function') return base('missing', code);
   try {
     const r = await fetchImpl(

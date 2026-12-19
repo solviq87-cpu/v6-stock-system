@@ -56,7 +56,10 @@ export function createBatchDispatcherD(dispatchFn) {
     throw new TypeError('createBatchDispatcherD 须注入派发函数');
   return Object.freeze({
     dispatchBatch(ids) {
-      const list = Array.isArray(ids) ? ids : [];
+      // batch96: ids 天文量整批派发+结果放大;单批钳 2000
+      // (1229 全量内),超量如实登记 overflow 不静默冒充全批。
+      const all = Array.isArray(ids) ? ids : [];
+      const list = all.slice(0, 2000);
       const startedAt = performance.now();
       const cache = new Map();
       const counter = { errors: 0 };
@@ -64,17 +67,23 @@ export function createBatchDispatcherD(dispatchFn) {
         cachedRun(dispatchFn, cache, id, counter));
       return {
         results,
-        stats: batchStats(list.length,
+        stats: { ...batchStats(list.length,
           cache.size + list.filter((x) => typeof x !== 'string').length,
           startedAt, counter.errors),
+          overflow: all.length - list.length },
         acceptance: ACCEPTANCE,
         signoffDelta: 0,
       };
     },
-    async dispatchBatchAsync(ids, { chunkSize = 32, yieldFn } = {}) {
-      const list = Array.isArray(ids) ? ids : [];
+    async dispatchBatchAsync(ids, batchOpts = {}) {
+      // batch96: batchOpts=null 解构抛错;chunkSize 天文值使
+      // 分片让出失效长阻塞主线程,钳 512。
+      const { chunkSize = 32, yieldFn } =
+        batchOpts && typeof batchOpts === 'object' ? batchOpts : {};
+      const all = Array.isArray(ids) ? ids : [];
+      const list = all.slice(0, 2000);
       const size = Number.isInteger(chunkSize) && chunkSize > 0
-        ? chunkSize : 32;
+        ? Math.min(chunkSize, 512) : 32;
       const doYield = typeof yieldFn === 'function'
         ? yieldFn
         : () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -92,9 +101,10 @@ export function createBatchDispatcherD(dispatchFn) {
       }
       return {
         results,
-        stats: batchStats(list.length,
+        stats: { ...batchStats(list.length,
           cache.size + list.filter((x) => typeof x !== 'string').length,
           startedAt, counter.errors, yieldFailures),
+          overflow: all.length - list.length },
         acceptance: ACCEPTANCE,
         signoffDelta: 0,
       };
@@ -106,13 +116,15 @@ export function createBatchDispatcherD(dispatchFn) {
 // 给可信时钟（hub 聚合缓存以此为前提，无 now 时如实不缓存聚合，
 // 判定口径不变、只是慢）。
 export function dispatchBatchD(ids, payload = {}, opts = {}) {
-  return createBatchDispatcherD(
-    (id) => dispatchIntegrated(id, payload, opts)).dispatchBatch(ids);
+  return createBatchDispatcherD((id) => dispatchIntegrated(id,
+    payload && typeof payload === 'object' ? payload : {},
+    opts && typeof opts === 'object' ? opts : {})).dispatchBatch(ids);
 }
 
 export function dispatchBatchDAsync(ids, payload = {}, opts = {},
   batchOpts = {}) {
-  return createBatchDispatcherD(
-    (id) => dispatchIntegrated(id, payload, opts))
+  return createBatchDispatcherD((id) => dispatchIntegrated(id,
+    payload && typeof payload === 'object' ? payload : {},
+    opts && typeof opts === 'object' ? opts : {}))
     .dispatchBatchAsync(ids, batchOpts);
 }

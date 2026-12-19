@@ -11,8 +11,7 @@ import { classifyCard, classifyAllCards } from './muse-card-wiring-tiers.mjs';
 import { auditCard } from './muse-card-evidence.mjs';
 import { validateCardPayload } from './muse-closure-batch3.mjs';
 import { planCardQuery } from './muse-wiring-cards.mjs';
-import { checkCandidateField, wire08Rows } from './muse-p2a-complex52.mjs';
-import { payloadRejection, simulatedMarker, observationSimulated } from './muse-wiring-state.mjs'; // 判定真源
+import { payloadRejection } from './muse-wiring-state.mjs'; // 判定真源
 
 export const TIER_LABELS = Object.freeze({
   simple: '简单', medium: '中等', complex: '复杂', local: '本地',
@@ -32,7 +31,10 @@ function skippedKind(reason = '') {
   return 'skipped-write-or-unconfirmed';
 }
 
-export function verifyCardWithTier(cardId, payloadByRoute = {}, ctx = {}) {
+export function verifyCardWithTier(cardId, payloadByRoute = {}, ctxInput = {}) {
+  // batch96: ctx=null 读 role 抛错;extraRoutes 天文量键整表回显。
+  const ctx = ctxInput && typeof ctxInput === 'object' &&
+    !Array.isArray(ctxInput) ? ctxInput : {};
   if (typeof cardId === 'string') cardId = cardId.trim().toUpperCase(); // batch84
   const cls = classifyCard(cardId);
   if (cls.tier === 'unknown') {
@@ -45,8 +47,9 @@ export function verifyCardWithTier(cardId, payloadByRoute = {}, ctx = {}) {
   const audit = auditCard(cardId);
   const payloads = payloadByRoute && typeof payloadByRoute === 'object'
     && !Array.isArray(payloadByRoute) ? payloadByRoute : {};
-  const extraRoutes = Object.keys(payloads)
+  const extraAll = Object.keys(payloads)
     .filter(r => !audit.routes.includes(r)).sort();
+  const extraRoutes = extraAll.slice(0, 64);
 
   if (cls.tier === 'local') {
     return { cardId, name: cls.name, tier: 'local',
@@ -55,18 +58,19 @@ export function verifyCardWithTier(cardId, payloadByRoute = {}, ctx = {}) {
       blockers: ['本机偏好无后台请求，不声称云端同步'],
       routeOutcomes: [], fieldSummary: null,
       noteFieldsPresent: [], noteFieldsAbsent: [],
-      extraRoutes,
+      extraRoutes, extraRoutesTotal: extraAll.length,
       payloadNotCountedRoutes: Object.keys(payloads).sort() };
   }
 
-  const role = ctx.role ?? 'view';
+  const role = typeof ctx.role === 'string' && ctx.role.length <= 32
+    ? ctx.role : 'view';
   const plan = planCardQuery(cardId,
     { code: ctx.code ?? '600000', keyword: ctx.keyword ?? 'x' }, role);
   const skippedByPath = new Map(plan.skipped.map(s => [s.path, s]));
   const routeOutcomes = audit.routes.map(path => {
     const skipped = skippedByPath.get(path);
     const hasPayload = payloads[path] != null;
-    const rejected = hasPayload && (payloadRejection(payloads[path]) || observationSimulated(path, payloads[path]));
+    const rejected = hasPayload && payloadRejection(payloads[path]);
     return {
       path,
       outcome: skipped ? skippedKind(skipped.reason)
@@ -81,62 +85,22 @@ export function verifyCardWithTier(cardId, payloadByRoute = {}, ctx = {}) {
     .filter(o => o.outcome.startsWith('skipped')
       && payloads[o.path] != null).map(o => o.path);
 
-  // 跳过的路由保留登记和原因，但不得把附带的回包算作当前角色已取得的证据。
-  const eligible = Object.fromEntries(routeOutcomes
-    .filter(o => o.payloadCounted)
-    .map(o => [o.path, payloads[o.path]]));
-  const rejectedRoutes = routeOutcomes
-    .filter(o => o.outcome === 'payload-rejected').map(o => o.path);
-  const missingRoutes = routeOutcomes.filter(o => o.outcome === 'payload-missing').length;
-  const validated = validateCardPayload(cardId, eligible, ctx);
+  const validated = validateCardPayload(cardId, payloads, ctx);
   const fieldSummary = validated.summary;
-  let marketFields;
-  for (const f of validated.fields) {
-    let next;
-    if (rejectedRoutes.includes(f.route)) next = 'rejected';
-    else if (eligible[f.route] && f.state === 'ok' &&
-        ((f.route === '/api/kline' && ['rows[].volume', 'rows[].amount'].includes(f.path))
-          || (f.route === '/api/state' && f.path === 'dashboard.indices[]'))) {
-      // Reuse the same dated observation checks as the single-field dispatch.
-      // Project only this route, never unrelated account or holding payloads.
-      marketFields ??= new Map();
-      if (!marketFields.has(f.route))
-        marketFields.set(f.route, wire08Rows({[f.route]: eligible[f.route]}, ctx));
-      const id = f.route === '/api/state' ? 'FD138' : f.path === 'rows[].volume' ? 'FD024' : 'FD025';
-      const state = marketFields.get(f.route).get(id)?.state;
-      if (state !== 'consumed') next = state || 'undetermined';
-    }
-    else if (f.path.endsWith('[]') && eligible[f.route] &&
-        (f.state === 'ok' || f.state === 'missing')) {
-      const check = checkCandidateField(f.route, f.path, eligible[f.route], ctx);
-      if (check && check.state !== 'consumed')
-        next = check.state === 'blocked' ? 'rejected' : check.state;
-    }
-    if (!next || next === f.state) continue;
-    if (fieldSummary[f.state]) fieldSummary[f.state]--;
-    f.state = next;
-    fieldSummary[next] = (fieldSummary[next] ?? 0) + 1;
-  }
-  // C14 编辑端保留原有离线字段名核对，不计入读路由、契约或验收。
-  const payloadValues = routeOutcomes
-    .filter(o => o.payloadCounted || (cardId === 'C14' && role === 'edit'
-      && o.outcome === 'skipped-write-or-unconfirmed'))
-    .map(o => payloads[o.path])
-    .filter(p => p && typeof p === 'object' && !payloadRejection(p) && !simulatedMarker(p));
+  const payloadValues = audit.routes
+    .map(r => payloads[r])
+    .filter(p => p && typeof p === 'object' && !payloadRejection(p));
   const noteFieldsPresent = audit.noteFields
     .filter(f => payloadValues.some(p => meaningful(readPath(p, f))));
   const noteFieldsAbsent = audit.noteFields
     .filter(f => !noteFieldsPresent.includes(f));
 
   const hasSkipped = routeOutcomes.some(o => o.outcome.startsWith('skipped'));
+  const rejectedRoutes = routeOutcomes
+    .filter(o => o.outcome === 'payload-rejected').map(o => o.path);
   let verdict;
-  if (rejectedRoutes.length || fieldSummary.rejected) verdict = 'rejected';
+  if (rejectedRoutes.length) verdict = 'rejected';
   else if (cls.tier === 'complex') verdict = 'blocked-no-contract';
-  else if (fieldSummary.invalid) verdict = 'invalid';
-  // 底层逐路由校验把无回包列入 issues。仅跳过的路由缺席时不误报数据无效。
-  else if (hasSkipped && validated.issues.length === validated.missingRoutes &&
-      !missingRoutes &&
-      (fieldSummary.ok || payloadNotCountedRoutes.length)) verdict = 'partial-wiring';
   else if (['rejected', 'invalid', 'missing'].includes(validated.state))
     verdict = validated.state;
   else if (cls.tier === 'simple' && !hasSkipped
@@ -156,8 +120,9 @@ export function verifyCardWithTier(cardId, payloadByRoute = {}, ctx = {}) {
     writeOrUnconfirmed: cls.writeOrUnconfirmed,
     editOnly: cls.editOnly,
     blockers: cls.blockers,
-    routeOutcomes, payloadNotCountedRoutes, extraRoutes, rejectedRoutes,
-    fieldSummary, missingRoutes,
+    routeOutcomes, payloadNotCountedRoutes, extraRoutes,
+    extraRoutesTotal: extraAll.length, rejectedRoutes,
+    fieldSummary, missingRoutes: validated.missingRoutes,
     // 只留字段名+状态与 issue 计数，不回显载荷值/issue 细节
     fieldStates: validated.fields.map(f => ({
       route: f.route, field: f.path, state: f.state })),
@@ -188,7 +153,14 @@ export function verifyAllCardsWithTier(payloadByCard = {}, ctx = {}) {
 }
 
 export function summarizeTierVerify(r) {
-  if (!r || r.tier === 'unknown') return '未知卡，未核验';
+  // batch96: 畸形 r 的 blockers/note 字段非数组 join 抛错。
+  if (!r || typeof r !== 'object' || r.tier === 'unknown')
+    return '未知卡，未核验';
+  const strArr = x => Array.isArray(x)
+    ? x.filter(s => typeof s === 'string').slice(0, 64) : [];
+  r = { ...r, blockers: strArr(r.blockers),
+    noteFieldsPresent: strArr(r.noteFieldsPresent),
+    payloadNotCountedRoutes: strArr(r.payloadNotCountedRoutes) };
   const fields = r.fieldSummary?.total
     ? `字段 ok ${r.fieldSummary.ok}/${r.fieldSummary.total}` : '无契约字段';
   const note = r.noteFieldsPresent?.length

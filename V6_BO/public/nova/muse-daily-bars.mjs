@@ -69,7 +69,7 @@ export function parseTencentDailyBars(payload, key, expectedDate) {
       return base('invalid', code);
     const bar = {code, date, open, high, low, close, volume,
       source: 'tencent-daily', kind: 'native',
-      ...(row.length === 7 ? {dividendNote: row[6]} : {})};
+      ...(row.length === 7 ? {dividendNote: {...row[6]}} : {})}; // batch96:克隆防外部篡改已验bar
     if (payloadRejection(bar)) return base('invalid', code);
     bars.push(bar);
     prev = date;
@@ -83,10 +83,15 @@ export function parseTencentDailyBars(payload, key, expectedDate) {
   return base(status, code, {bars, date});
 }
 
-export async function fetchTencentDailyBars(key, {fetchImpl, expectedDate, count = 120} = {}) {
+export async function fetchTencentDailyBars(key, opts = {}) {
+  // batch96: opts=null 解构抛错;期望日非法此前先发请求后判 invalid。
+  const {fetchImpl, expectedDate, count = 120} =
+    opts && typeof opts === 'object' ? opts : {};
   const m = typeof key === 'string' ? KEY_RE.exec(key) : null;
   const code = m?.[1] ?? null;
   if (!m) return base('invalid', code);
+  if (expectedDate !== undefined && !dateOk(expectedDate))
+    return base('invalid', code);
   if (typeof fetchImpl !== 'function') return base('missing', code);
   const n = Number.isInteger(count) && count > 0 && count <= 320 ? count : 120;
   try {

@@ -5,6 +5,7 @@
 // 格式（2026-12-19 隔离实测 sh600000）：data.sh600000.data.date=
 // "20261218"，data.data=["0930 10.50 3022 3173100.00",...]（时刻 价格
 // 累计量手 累计额），qt.sh600000[2]=代码。
+import {withSourceDeadline} from './muse-source-deadline.mjs';
 import {payloadRejection} from './muse-wiring-state.mjs';
 
 const KEY_RE = /^(?:sh|sz|bj)(\d{6})$/;
@@ -51,9 +52,10 @@ export function parseTencentMinute(payload, key, expectedDate) {
       !Array.isArray(minute.data) || !minute.data.length ||
       !Array.isArray(quote) || quote.length < 3 || quote[2] !== code)
     return result('invalid', code, minute?.date ?? null);
-  if (minute.data.length > 242) return result('invalid', code, minute.date);
+  if (minute.data.length > 242 + 25) return result('invalid', code, minute.date);
   const dp = validDate(minute.date);
   const points = [];
+  let afterHoursCount = 0;
   let prevAt = -Infinity, prevVol = -1, prevAmount = -1;
   let minPrice = Infinity, maxPrice = -Infinity;
   for (const line of minute.data) {
@@ -66,7 +68,13 @@ export function parseTencentMinute(payload, key, expectedDate) {
     const hhmm = hour * 100 + min;
     const inSession = (hhmm >= 930 && hhmm <= 1130) ||
       (hhmm >= 1300 && hhmm <= 1500);
-    if (!inSession || !Number.isFinite(price) || price <= 0 || price > 1e6 ||
+    // G05 盘后固定价格撮合 15:05–15:30。腾讯按分钟末尾标时，
+    // 15:06–15:30 的附加行不能回填普通收盘、参与涨速或增加盘中点数。
+    // 只接受已有 15:00 收盘锚、价格相同且量额连续的附加段。
+    const afterHours = !key.startsWith('bj') && hhmm >= 1506 && hhmm <= 1530 &&
+      points.at(-1)?.at === Date.UTC(dp.year, dp.month - 1, dp.day, 7) &&
+      price === points.at(-1).price;
+    if ((!inSession && !afterHours) || min > 59 || !Number.isFinite(price) || price <= 0 || price > 1e6 ||
         !Number.isSafeInteger(vol) || vol < 0 || vol > 1e12 ||
         !Number.isFinite(amount) || amount < 0 || amount > 1e14)
       return result('invalid', code, minute.date);
@@ -88,28 +96,46 @@ export function parseTencentMinute(payload, key, expectedDate) {
     if (!Number.isFinite(at) || at <= prevAt || vol < prevVol || amount < prevAmount)
       return result('invalid', code, minute.date);
     prevAt = at; prevVol = vol; prevAmount = amount;
-    points.push({code, price, at, vol});
+    if (afterHours) afterHoursCount++;
+    else points.push({code, price, at, vol});
   }
   const date = `${minute.date.slice(0, 4)}-${minute.date.slice(4, 6)}-${minute.date.slice(6, 8)}`;
   // batch86: stale 不再暴露 points,防下游忽略 status 直接误用
   // 旧日/未来日分时(同日线 future-bar 不暴露口径)。
   if (expected !== undefined && minute.date !== expected)
     return result('stale', code, date, []);
-  return result('ok', code, date, points);
+  const parsed = result('ok', code, date, points);
+  if (afterHoursCount) parsed.afterHoursCount = afterHoursCount;
+  return parsed;
 }
 
-export async function fetchTencentMinute(key, {fetchImpl, expectedDate} = {}) {
+export async function fetchTencentMinute(key, opts = {}) {
+  // batch96: opts=null 解构抛错;期望日非法先发请求、对象期望日
+  // 原样回显;text 正文无体积上限直接 JSON.parse。
+  const {fetchImpl, expectedDate, timeoutMs} =
+    opts && typeof opts === 'object' ? opts : {};
   const keyMatch = typeof key === 'string' ? KEY_RE.exec(key) : null;
   const code = keyMatch?.[1] ?? null;
   if (!keyMatch) return result('invalid', code, null);
-  if (typeof fetchImpl !== 'function') return result('missing', code, expectedDate ?? null);
+  const expOk = expectedDate === undefined ||
+    (typeof expectedDate === 'string' &&
+      validDate(expectedDate.replaceAll('-', '')) &&
+      (/^\d{8}$/.test(expectedDate) || /^\d{4}-\d{2}-\d{2}$/.test(expectedDate)));
+  if (!expOk) return result('invalid', code, null);
+  if (typeof fetchImpl !== 'function')
+    return result('missing', code, expectedDate ?? null);
   try {
-    const response = await fetchImpl(
-      `https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=${encodeURIComponent(key)}`);
-    if (!response || (typeof response.ok === 'boolean' && !response.ok))
-      return result('invalid', code, null);
-    const payload = typeof response.json === 'function' ? await response.json()
-      : typeof response.text === 'function' ? JSON.parse(await response.text()) : null;
+    const payload = await withSourceDeadline(async signal => {
+      const response = await fetchImpl(
+        `https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=${encodeURIComponent(key)}`,
+        {signal});
+      if (!response || (typeof response.ok === 'boolean' && !response.ok)) return null;
+      if (typeof response.json === 'function') return response.json();
+      if (typeof response.text !== 'function') return null;
+      const text = await response.text();
+      return typeof text === 'string' && text.length <= 1048576
+        ? JSON.parse(text) : null;
+    }, timeoutMs);
     if (payload === null) return result('invalid', code, null);
     return parseTencentMinute(payload, key, expectedDate);
   } catch {
