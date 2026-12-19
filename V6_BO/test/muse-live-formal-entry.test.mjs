@@ -76,7 +76,7 @@ test('正式入口注入喂数：423/单卡/40卡总览同源，stale/拒绝/手
       documentElement: { outerHTML: liveHtml },
       visibilityState: 'visible', addEventListener() {} };
     globalThis.window = { devicePixelRatio: 1, addEventListener() {} };
-    globalThis.location = { hash: '',
+    globalThis.location = { origin: 'https://fayo.test', hash: '',
       pathname: '/nova/muse-live.html', search: '' };
     globalThis.history = { replaceState() {} };
     const stateOk = { sessionRole: 'view',
@@ -84,7 +84,7 @@ test('正式入口注入喂数：423/单卡/40卡总览同源，stale/拒绝/手
       dashboard: { indices: [], mood: {},
         rows: [{ code: '600000', name: '浦发银行', price: 10 }] },
       opportunityRadar: { items: [] } };
-    globalThis.fetch = async (route) => route === '/api/state'
+    globalThis.fetch = async (route) => new URL(route, location.origin).href === location.origin + '/api/state'
       ? { status: 200, ok: true, json: async () => stateOk }
       : { status: 500, ok: false, json: async () => ({ error: 'x' }) };
     const script = scriptOf(liveHtml)

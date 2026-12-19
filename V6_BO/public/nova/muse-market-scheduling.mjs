@@ -20,7 +20,7 @@ import {
   FULL_MARKET_CYCLE_MS, DECISION_FRESH_MS
 } from './muse-source-batch-failover.mjs';
 import { planKlineFetch, SINA_SCALES } from './muse-multitimeframe-kline.mjs';
-import { payloadRejection } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
 
 export { FULL_MARKET_CYCLE_MS, DECISION_FRESH_MS };
 const PRIORITY = { anomaly: 0, focus: 1, full: 2 };
@@ -29,15 +29,29 @@ const canon = c => {
   return m ? m[1] : null;
 };
 
+// 分片回执和轮次对账共用同一套有效行判断。覆盖与信号资格分开。
+const invalidPrice = row => row && typeof row === 'object' && 'price' in row &&
+  !(Number.isFinite(row.price) && row.price > 0);
+const accepted = row => !payloadRejection(row) && !simulatedMarker(row) && !invalidPrice(row);
+function quoteFreshness(row, now, maxAgeMs) {
+  if (row.quoteAt != null && row.at != null && row.quoteAt !== row.at)
+    return {fresh:false,ageMs:null,reason:'conflicting-timestamps'};
+  const at = row.quoteAt ?? row.at;
+  if (Number.isFinite(at) && Number.isFinite(now) && at > now)
+    return {fresh:false,ageMs:now-at,reason:'future-timestamp'};
+  return freshness(at, now, maxAgeMs);
+}
+
 export class MarketScheduler extends BatchFailoverScheduler {
   constructor({ degradedThreshold = 2, minCoverageRatio = 0.5,
-    slowMs = DECISION_FRESH_MS, maxConsecutivePriority = 10, ...rest } = {}) {
+    slowMs, maxConsecutivePriority = 10, ...rest } = {}) {
     super(rest);
     const posInt = (v, d) => Number.isSafeInteger(v) && v > 0 ? v : d;
     this.degradedThreshold = posInt(degradedThreshold, 2);
     this.minCoverageRatio = Number.isFinite(minCoverageRatio) &&
       minCoverageRatio > 0 && minCoverageRatio <= 1 ? minCoverageRatio : 0.5;
     this.slowMs = Number.isFinite(slowMs) && slowMs > 0 ? slowMs : DECISION_FRESH_MS;
+    this.fullSlowMs = Number.isFinite(slowMs) && slowMs > 0 ? slowMs : this.fullCycleMs;
     this.maxConsecutivePriority = posInt(maxConsecutivePriority, 10);
     this.degradedStreak = { [this.primary]: 0, [this.backup]: 0 };
     this.consecutivePriority = 0;
@@ -124,21 +138,23 @@ export class MarketScheduler extends BatchFailoverScheduler {
       return r;
     }
     const expected = task.codes.map(canon).filter(Boolean);
-    const received = new Set(rows.map(r => canon(r?.code)).filter(c =>
-      c && expected.includes(c)));
+    // 按期望代码去重，保留该股末条有效记录。全市按轮次、重点按刷新周期计。
+    const byCode = new Map();
+    for (const r of rows) {
+      const c = canon(r?.code);
+      if (c && expected.includes(c) && accepted(r)) byCode.set(c, r);
+    }
+    const received = new Set(byCode.keys());
     const missing = expected.filter(c => !received.has(c));
     const coverage = expected.length ? received.size / expected.length : 0;
-    // batch91: 过期计数只按期望代码去重(末行为准),重复行/外来行
-    // 不得稀释或夸大全过期判定;负/非数延迟不冒充快响应。
-    const byCode = new Map();
-    for (const r of rows) { const c = canon(r?.code);
-      if (c && expected.includes(c)) byCode.set(c, r); }
+    const full = task.kind === 'full';
+    const maxAge = full ? this.fullCycleMs : this.focus.intervalMs;
     const staleRows = [...byCode.values()].filter(r =>
-      !freshness(r?.quoteAt ?? r?.at, now).fresh).length;
+      !quoteFreshness(r, now, maxAge).fresh).length;
     const latencyInvalid = latencyMs != null &&
       !(Number.isFinite(latencyMs) && latencyMs >= 0);
     const slow = latencyInvalid ||
-      (Number.isFinite(latencyMs) && latencyMs > this.slowMs);
+      (Number.isFinite(latencyMs) && latencyMs > (full ? this.fullSlowMs : this.slowMs));
     if (task.kind === 'full' && task.cycleId != null && missing.length)
       this.missingByCycle.set(task.cycleId,
         [...(this.missingByCycle.get(task.cycleId) ?? []), ...missing]);
@@ -195,7 +211,7 @@ export class MarketScheduler extends BatchFailoverScheduler {
     // 名册为空覆盖率未判定(null),不报 100%。
     let rejectedRows = 0;
     for (const r of rows) { const c = canon(r?.code); if (!c) continue;
-      if (r && typeof r === 'object' && payloadRejection(r)) {
+      if (!accepted(r)) {
         rejectedRows++; continue; }
       got.add(c); }
     const missing = exp.filter(c => !got.has(c));
@@ -230,16 +246,16 @@ export function decisionGate(row, now, maxAgeMs = DECISION_FRESH_MS) {
   // batch91: 无代码/价格域外(字段存在时须正有限)的新鲜行不产信号;
   // maxAgeMs 钳制在决策窗内,调用方放大不得把旧价洗成新鲜。
   const code = canon(row?.code);
-  const priceBad = row && typeof row === 'object' && 'price' in row &&
-    !(typeof row.price === 'number' && Number.isFinite(row.price) &&
-      row.price > 0);
+  if (simulatedMarker(row)) return { state: 'undetermined', verdict: '未判定',
+    canSignal: false, ageMs: null, reason: 'simulated', code };
+  const priceBad = invalidPrice(row);
   if (!code || priceBad) return { state: 'undetermined',
     verdict: '未判定', canSignal: false, ageMs: null,
     reason: !code ? 'code-missing-or-invalid' : 'price-domain-invalid',
     code, note: '代码或价格不可信,此刻未判定,不产出信号也不作否定结论' };
   const effMaxAge = Number.isFinite(maxAgeMs) && maxAgeMs >= 0
     ? Math.min(maxAgeMs, DECISION_FRESH_MS) : DECISION_FRESH_MS;
-  const f = freshness(row?.quoteAt ?? row?.at, now, effMaxAge);
+  const f = quoteFreshness(row, now, effMaxAge);
   if (f.fresh) return { state: 'eligible', verdict: null, canSignal: true,
     ageMs: f.ageMs, reason: 'ok', code: canon(row?.code) };
   return { state: 'undetermined', verdict: '未判定', canSignal: false,

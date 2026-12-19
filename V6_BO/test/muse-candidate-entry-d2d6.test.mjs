@@ -58,11 +58,14 @@ async function loadPage(routes) {
     documentElement: { outerHTML: html },
     visibilityState: 'visible', addEventListener() {} };
   globalThis.window = { devicePixelRatio: 1, addEventListener() {} };
-  globalThis.location = { hash: '', pathname: '/nova/muse-candidate.html',
+  globalThis.location = { origin: 'https://fayo.test', hash: '', pathname: '/nova/muse-candidate.html',
     search: '' };
   globalThis.history = { replaceState() {} };
   const fetchCalls = [];
   globalThis.fetch = async (route) => {
+    const url = new URL(route, location.origin);
+    assert.equal(url.origin, location.origin);
+    route = url.pathname + url.search;
     fetchCalls.push(route);
     const body = routes[route];
     if (body === undefined) return { status: 500, ok: false,

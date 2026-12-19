@@ -164,7 +164,7 @@ test('候选页挂载：注入接口暴露、留空走注入、刷新清注入�
       documentElement: { outerHTML: html },
       visibilityState: 'visible', addEventListener() {} };
     globalThis.window = { devicePixelRatio: 1, addEventListener() {} };
-    globalThis.location = { hash: '',
+    globalThis.location = { origin: 'https://fayo.test', hash: '',
       pathname: '/nova/muse-candidate.html', search: '' };
     globalThis.history = { replaceState() {} };
     const stateOk = { sessionRole: 'view',
@@ -172,7 +172,7 @@ test('候选页挂载：注入接口暴露、留空走注入、刷新清注入�
       dashboard: { indices: [], mood: {},
         rows: [{ code: '600000', name: '浦发银行', price: 10 }] },
       opportunityRadar: { items: [] } };
-    globalThis.fetch = async (route) => route === '/api/state'
+    globalThis.fetch = async (route) => new URL(route, location.origin).href === location.origin + '/api/state'
       ? { status: 200, ok: true, json: async () => stateOk }
       : { status: 500, ok: false, json: async () => ({ error: 'x' }) };
     const script = /<script type="module">([\s\S]*?)<\/script>/

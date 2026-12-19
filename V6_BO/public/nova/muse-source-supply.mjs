@@ -122,7 +122,7 @@ export function classifyFreshness(asOfMs, nowMs, scenario = 'decision-15s') {
       !Object.hasOwn(FRESH_MS, scenario))
     return { ageMs: null, freshness: 'undetermined' };
   const ageMs = nowMs - asOfMs;
-  if (ageMs < -2_000) return { ageMs, freshness: 'future' };
+  if (ageMs < 0) return { ageMs, freshness: 'future' };
   const limit = FRESH_MS[scenario];
   if (limit == null) return { ageMs, freshness: 'daily-or-crosscheck' };
   return { ageMs, freshness: ageMs <= limit ? 'fresh' : 'stale' };
