@@ -103,7 +103,7 @@ export function analyzeTimeframe(bars,scale){
     last.low<=resistance.price*1.01&&last.close>=resistance.price:null;
   const falseBreak=resistance?last.high>resistance.price&&
     last.close<=resistance.price:null;
-  const rushFall=upperShadow!==null&&upperShadow>=0.5&&closePos<=0.4;
+  const rushFall=upperShadow===null?null:upperShadow>=0.5&&closePos<=0.4;
   return{scale,status:'ok',kind:'calculated',voteGroup:'kline-structure',
     asOf:last.barEnd,metrics:{close:last.close,resistance,support,
     distToResistancePct:resistance?r2((last.close/resistance.price-1)*100):null,
@@ -114,6 +114,11 @@ export function analyzeTimeframe(bars,scale){
     upperShadowRatio:r2(upperShadow),closePosition:r2(closePos),
     trendUp:done.length>=20?last.close>
       done.slice(-20).reduce((s,b)=>s+b.close,0)/20:null}};
+}
+export const evidenceFlag=v=>v===true?'是':v===false?'否':'未判定';
+export function trendAlignment(frames){
+  const known=frames.filter(f=>f.status==='ok'&&typeof f.metrics?.trendUp==='boolean');
+  return known.length?`${known.filter(f=>f.metrics.trendUp).length}/${known.length}`:'未判定';
 }
 // 多周期交叉: 只用signalAt前已完成K线;同族1票
 export function multiTimeframeEvidence(byScale,code,signalAt){
@@ -137,12 +142,11 @@ export function multiTimeframeEvidence(byScale,code,signalAt){
       seen.add(a.voteGroup);votes++;}
   }
   const okScales=SINA_SCALES.filter(s=>frames[s].status==='ok');
-  const aligned=okScales.filter(s=>frames[s].metrics.trendUp).length;
   const scalesWhere=k=>okScales.filter(s=>frames[s].metrics[k]===true);
   return{status:okScales.length?'ok':'missing',code,signalAt,
     date:signalAt.slice(0,10),kind:'calculated',
     source:'sina-kline-multitimeframe',adjust:'sina-unverified',
-    frames,okScales,trendAligned:`${aligned}/${okScales.length}`,
+    frames,okScales,trendAligned:trendAlignment(Object.values(frames)),
     breakoutScales:scalesWhere('breakout'),
     falseBreakoutScales:scalesWhere('falseBreakout'),
     rushFallScales:scalesWhere('rushFallRisk'),
@@ -156,7 +160,7 @@ export function multiTimeframeEvidence(byScale,code,signalAt){
       pools22:'auxiliary',radar:'auxiliary',card:'evidence'},
     acceptance:'not-formally-accepted'};
 }
-// 回测: 收益从信号确认时刻价起算,信号前涨幅不计
+// 仅复算传入价格的变动。当前入参不包含可核实的首次提示凭据和逐窗原时点。
 export function backtestFromSignal(samples){
   if(!Array.isArray(samples))return{status:'invalid'};
   const rows=samples.filter(s=>s&&fin(s.signalPrice)&&s.signalPrice>0&&
@@ -165,8 +169,8 @@ export function backtestFromSignal(samples){
     for(const[h,p]of Object.entries(s.prices))
       out.returns[h]=fin(p)&&p>0?r2((p/s.signalPrice-1)*100):null;
     return out;});
-  return{status:rows.length?'ok':'missing',rows,
-    note:'基准价=信号确认时刻价,提示前涨幅不计入'};
+  return{status:rows.length?'unverified':'missing',rows,eligibleForStatistics:false,
+    note:'仅为传入价格的算术变化，首次确认与提示时点未核实，不计入策略收益或成功率'};
 }
 // 缓存/增量计划: 全市场只日K低频,重点股分钟K优先,命中缓存不重拉
 export function planKlineFetch(codes,{focus=new Set(),cache=new Map(),now=''}={}){
@@ -232,11 +236,14 @@ export async function fetchMultiTimeframeKline(symbol,
     kind:'native',source:'sina-kline',adjust:'sina-unverified'};
 }
 export function cardEvidenceRows(ev){
-  if(ev?.status!=='ok')return[{label:'多周期K线',value:'未判定'}];
-  return ev.okScales.map(s=>{const m=ev.frames[s].metrics;
+  return SINA_SCALES.map(s=>{
+    const frame=ev?.frames?.[s];
+    if(ev?.status!=='ok'||frame?.status!=='ok'||!frame.metrics)
+      return{label:`${SINA_SCALE_LABEL[s]}结构`,value:'未判定',asOf:null};
+    const m=frame.metrics;
     return{label:`${SINA_SCALE_LABEL[s]??s}结构`,
       value:`压力${m.resistance?.price??'未判定'} 支撑${m.support?.price??'未判定'} `+
-      `突破${m.breakout?'是':'否'} 量比${m.volumeRatio20??'未判定'} `+
-      `假突破${m.falseBreakout?'是':'否'} 冲高回落风险${m.rushFallRisk?'是':'否'}`,
+      `突破${evidenceFlag(m.breakout)} 量比${m.volumeRatio20??'未判定'} `+
+      `假突破${evidenceFlag(m.falseBreakout)} 冲高回落风险${evidenceFlag(m.rushFallRisk)}`,
       asOf:ev.frames[s].asOf};});
 }
