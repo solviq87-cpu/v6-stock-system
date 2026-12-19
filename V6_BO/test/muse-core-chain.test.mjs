@@ -342,3 +342,30 @@ test('核心链: 盘口进pipeline且wired标注,无盘口missing如实',async()
     backupFetchImpl:async()=>resp(tencentLine())});
   assert.equal(r2.book,null);assert.ok(r2.missingInputs.includes('book'));
 });
+
+// 第二十三轮增量：腾讯分时 series（夹具构造，真实回包隔离实测见凭据）
+import {parseTencentMinute} from '../public/nova/muse-minute-series.mjs';
+const minutePayload=(date='20261219',rows=['0959 10.00 1000 1000000.00','1000 10.10 2000 2010000.00'],qtCode='600000')=>
+  ({code:0,data:{sh600000:{data:{date,data:rows},qt:{sh600000:['1','PF',qtCode,'10.10']}}}});
+const jsonResp=obj=>({ok:true,status:200,json:async()=>obj});
+test('分时: 解析点位时刻上海时区,串股/畸形/旧日期整组如实',()=>{
+  const r=parseTencentMinute(minutePayload(),'sh600000','2026-12-19');
+  assert.equal(r.status,'ok');assert.equal(r.points.length,2);
+  assert.equal(r.points[1].at,Date.parse('2026-12-19T10:00:00+08:00'));
+  assert.equal(parseTencentMinute(minutePayload('20261219',undefined,'000001'),'sh600000','2026-12-19').status,'invalid');
+  assert.equal(parseTencentMinute(minutePayload('20261219',['0959 10.00 1000 1','1000 bad 2000 2']),'sh600000','2026-12-19').status,'invalid');
+  assert.equal(parseTencentMinute(minutePayload('20261218'),'sh600000','2026-12-19').status,'stale');
+  assert.equal(parseTencentMinute(minutePayload('20261219',['1000 10.10 2000 2','0959 10.00 1000 1']),'sh600000','2026-12-19').status,'invalid');
+  assert.equal(parseTencentMinute(minutePayload(),'sh600000','2026-1219').status,'invalid'); // 红方:畸形分隔不归一
+  assert.equal(parseTencentMinute(minutePayload('00991219'),'sh600000','00991219').status,'invalid'); // 红方:低年份域外
+});
+test('核心链: 分时接series涨速真判定,快照末点追加不造未来',async()=>{
+  const r=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55')),
+    seriesFetchImpl:async()=>jsonResp(minutePayload('20261219',['0958 10.00 1000 1000000.00','0959 10.05 2000 2005000.00']))});
+  assert.ok(!r.missingInputs.includes('series'));assert.match(r.summary,/分时2点/);
+  assert.equal(r.series.length,3); // 2分钟点+快照末点09:59:55
+  assert.ok(r.stages.market.detail.speed.value!=null); // calcSpeed真判定
+  const r2=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55')),
+    seriesFetchImpl:async()=>jsonResp(minutePayload('20261218'))});
+  assert.ok(r2.missingInputs.includes('series'));assert.equal(r2.series,null);
+});

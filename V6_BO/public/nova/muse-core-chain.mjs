@@ -8,6 +8,7 @@ import {pushLogView} from './muse-wiring-batch16.mjs';
 import {reviewView, learningView} from './muse-wiring-batch14.mjs';
 import {fetchTencentQuote, crossCheckQuotes} from './muse-quote-backup.mjs';
 import {holdingsView} from './muse-wiring-batch15.mjs';
+import {fetchTencentMinute} from './muse-minute-series.mjs';
 
 const INPUTS = [
   'patterns', 'fourteen', 'rules36', 'pools', 'bars', 'ledgerA', 'ledgerB',
@@ -386,7 +387,8 @@ export async function runCoreChain({
   declaredAccount,
   learning,
   riskLimits,
-  backupFetchImpl
+  backupFetchImpl,
+  seriesFetchImpl
 }) {
   const values = {
     patterns, fourteen, rules36, pools, bars, ledgerA, ledgerB, positions,
@@ -412,6 +414,19 @@ export async function runCoreChain({
       failover = true;
     }
   }
+  // 第二十三轮：腾讯分时接 series（涨速 calcSpeed 此前零真实输入）。
+  // 调用方已给 series 不覆盖；未注入 seriesFetchImpl 不假执行。
+  let minute = null;
+  if (series == null && seriesFetchImpl) {
+    minute = await fetchTencentMinute(key, {fetchImpl: seriesFetchImpl,
+      expectedDate: raw?.status === 'stale' ? raw.date : targetDay});
+    if (minute.status === 'ok' && minute.code === code && minute.points.length) {
+      series = minute.points;
+      wired = [...(wired || []), `series:分时${minute.points.length}点(腾讯1分钟)`];
+      const i = missingInputs.indexOf('series');
+      if (i >= 0) missingInputs.splice(i, 1);
+    }
+  }
   if (!raw || raw.status !== 'ok') {
     // stale 主源也取备份交叉核价（同旧日期一致只证明双源同价，
     // 不把 stale 升级为信号）；备份失败如实单源。
@@ -430,6 +445,7 @@ export async function runCoreChain({
       singleSource: !staleCross?.verified,
       backup: staleBackup,
       book: staleBackup?.book ?? null,
+      series: series ?? null,
       crossCheck: staleCross,
       quote: raw,
       missingInputs,
@@ -468,6 +484,10 @@ export async function runCoreChain({
   if (backupRaw?.status === 'ok') quotes.push({
     code, price: backupRaw.price, prevClose: backupRaw.prevClose,
     at: backupRaw.at, source: 'tencent', kind: 'native' });
+  // 快照价作分时末点（同股原生点），使涨速窗口有真实末点；
+  // 快照时刻不晚于末个分钟点则不追加，不造未来点。
+  if (Array.isArray(series) && series.length && at > series[series.length - 1].at)
+    series = [...series, {code, price: raw.price, at, vol: null}];
   const fused = fuseQuotes(quotes, now);
   const pipeline = runPipeline({
     provenance: 'real',
@@ -524,6 +544,7 @@ export async function runCoreChain({
     fused,
     backup: backupRaw,
     book,
+    series: series ?? null,
     crossCheck,
     singleSource: !crossCheck.verified,
     quoteAgeMs: age,

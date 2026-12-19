@@ -1,0 +1,95 @@
+// 第二十三轮：腾讯免费分时（1 分钟点）接核心链 series，涨速 calcSpeed
+// 此前零真实输入。只解析/取数不下单；串股、旧日期、畸形行整组如实
+// 标状态，不静默过滤冒充完整分时。骨架由 API gpt-5.6-sol 产出后按
+// 判定真源口径修正（payloadRejection、expectedDate 两种格式归一）。
+// 格式（2026-12-19 隔离实测 sh600000）：data.sh600000.data.date=
+// "20261218"，data.data=["0930 10.50 3022 3173100.00",...]（时刻 价格
+// 累计量手 累计额），qt.sh600000[2]=代码。
+import {payloadRejection} from './muse-wiring-state.mjs';
+
+const KEY_RE = /^(?:sh|sz|bj)(\d{6})$/;
+const DATE_RE = /^(\d{4})(\d{2})(\d{2})$/;
+const LINE_RE =
+  /^(\d{2})(\d{2}) ((?:0|[1-9]\d*)(?:\.\d+)?) ((?:0|[1-9]\d*)) ((?:0|[1-9]\d*)(?:\.\d+)?)$/;
+
+function validDate(value) {
+  const match = DATE_RE.exec(value ?? '');
+  if (!match) return null;
+  const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+  if (year < 2000 || year > 2099) return null; // 业务年份域,避 Date.UTC 0-99 特例
+  const probe = new Date(0);
+  probe.setUTCHours(0, 0, 0, 0);
+  probe.setUTCFullYear(year, month - 1, day);
+  if (probe.getUTCFullYear() !== year || probe.getUTCMonth() !== month - 1 ||
+      probe.getUTCDate() !== day) return null;
+  return {year, month, day};
+}
+const result = (status, code, date, points = []) => ({status, code, date, points});
+
+export function parseTencentMinute(payload, key, expectedDate) {
+  const keyMatch = typeof key === 'string' ? KEY_RE.exec(key) : null;
+  const code = keyMatch?.[1] ?? null;
+  if (!keyMatch) return result('invalid', code, null);
+  const expected = typeof expectedDate === 'string' && /^\d{8}$/.test(expectedDate) ? expectedDate
+    : typeof expectedDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(expectedDate)
+      ? expectedDate.replaceAll('-', '') : expectedDate;
+  if (expected !== undefined && (typeof expected !== 'string' || !validDate(expected)))
+    return result('invalid', code, null);
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload) ||
+      payloadRejection(payload) ||
+      !payload.data || typeof payload.data !== 'object' || Array.isArray(payload.data))
+    return result('invalid', code, null);
+  if (!Object.hasOwn(payload.data, key)) return result('missing', code, null);
+  const group = payload.data[key];
+  if (!group || typeof group !== 'object' || Array.isArray(group) ||
+      !group.data || typeof group.data !== 'object' || Array.isArray(group.data) ||
+      !group.qt || typeof group.qt !== 'object' || Array.isArray(group.qt))
+    return result('invalid', code, null);
+  const minute = group.data;
+  const quote = group.qt[key];
+  if (typeof minute.date !== 'string' || !validDate(minute.date) ||
+      !Array.isArray(minute.data) || !minute.data.length ||
+      !Array.isArray(quote) || quote.length < 3 || quote[2] !== code)
+    return result('invalid', code, minute?.date ?? null);
+  const dp = validDate(minute.date);
+  const points = [];
+  let prevAt = -Infinity, prevVol = -1, prevAmount = -1;
+  for (const line of minute.data) {
+    const match = typeof line === 'string' ? LINE_RE.exec(line) : null;
+    if (!match) return result('invalid', code, minute.date);
+    const hour = Number(match[1]), min = Number(match[2]);
+    const price = Number(match[3]), vol = Number(match[4]), amount = Number(match[5]);
+    if (hour > 23 || min > 59 || !Number.isFinite(price) || price <= 0 ||
+        !Number.isSafeInteger(vol) || vol < 0 ||
+        !Number.isFinite(amount) || amount < 0)
+      return result('invalid', code, minute.date);
+    const at = Date.UTC(dp.year, dp.month - 1, dp.day, hour - 8, min, 0, 0);
+    if (!Number.isFinite(at) || at <= prevAt || vol < prevVol || amount < prevAmount)
+      return result('invalid', code, minute.date);
+    prevAt = at; prevVol = vol; prevAmount = amount;
+    points.push({code, price, at, vol});
+  }
+  const date = `${minute.date.slice(0, 4)}-${minute.date.slice(4, 6)}-${minute.date.slice(6, 8)}`;
+  if (expected !== undefined && minute.date !== expected)
+    return result('stale', code, date, points);
+  return result('ok', code, date, points);
+}
+
+export async function fetchTencentMinute(key, {fetchImpl, expectedDate} = {}) {
+  const keyMatch = typeof key === 'string' ? KEY_RE.exec(key) : null;
+  const code = keyMatch?.[1] ?? null;
+  if (!keyMatch) return result('invalid', code, null);
+  if (typeof fetchImpl !== 'function') return result('missing', code, expectedDate ?? null);
+  try {
+    const response = await fetchImpl(
+      `https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=${encodeURIComponent(key)}`);
+    if (!response || (typeof response.ok === 'boolean' && !response.ok))
+      return result('invalid', code, null);
+    const payload = typeof response.json === 'function' ? await response.json()
+      : typeof response.text === 'function' ? JSON.parse(await response.text()) : null;
+    if (payload === null) return result('invalid', code, null);
+    return parseTencentMinute(payload, key, expectedDate);
+  } catch {
+    return result('invalid', code, null);
+  }
+}

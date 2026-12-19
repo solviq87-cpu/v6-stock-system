@@ -677,6 +677,7 @@ $('btnCoreChain').onclick = async () => {
       notify: derived.notify, reviewEvidence: derived.reviewEvidence,
       declaredAccount: derived.declaredAccount, learning: derived.learning,
       riskLimits: derived.riskLimits, backupFetchImpl: (u, o) => fetch(u, o),
+      seriesFetchImpl: (u, o) => fetch(u, o),
       wired: derived.wired });
     out.textContent = r.summary;
   } catch (e) { out.textContent = '核心链失败：' + errText(e); }
