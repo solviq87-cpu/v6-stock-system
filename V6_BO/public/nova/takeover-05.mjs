@@ -10,11 +10,15 @@ export function windowReturn(prices=[],t,n,costPct=0){
   if(t<0||t+n>=prices.length||!fin(costPct)||costPct<0||costPct>10)return miss('window-incomplete-or-cost-invalid');
   const buy=prices[t],sell=prices[t+n];
   if(!fin(buy)||buy<=0||!fin(sell)||sell<=0)return miss('price-missing');
-  return {value:(sell/buy-1)*100-(fin(costPct)?costPct:0),kind:'calculated',buy,sell,n};
+  const v=(sell/buy-1)*100-costPct;
+  if(!fin(v))return miss('return-overflow');
+  return {value:v,kind:'calculated',buy,sell,n};
 }
 // 多窗口复盘 T+1/3/5/10/20
-export const reviewWindows=(prices,t,windows=[1,3,5,10,20],costPct=0)=>
-  Object.fromEntries(windows.map(n=>[`T+${n}`,windowReturn(prices,t,n,costPct)]));
+export const reviewWindows=(prices,t,windows=[1,3,5,10,20],costPct=0)=>{
+  if(!Array.isArray(windows)||windows.some(n=>!Number.isSafeInteger(n)||n<=0)||
+     new Set(windows).size!==windows.length)return miss('windows-invalid');
+  return Object.fromEntries(windows.map(n=>[`T+${n}`,windowReturn(prices,t,n,costPct)]));};
 // 命中率：收益>阈值(费+滑点)才命中，无效样本不计分母
 export function hitRate(returns=[],thresholdPct=0){
   if(!Array.isArray(returns)||!fin(thresholdPct))return miss('input-invalid');
@@ -58,19 +62,23 @@ export function timeSplit(samples=[],ratios=[0.6,0.2,0.2],purge=20){
 // 学习权重更新：学习率限幅+权重上下限+样本量门槛，防过拟合/单样本大改
 export function updateWeight(current,gradient,opts={}){
   const {lr=0.01,maxStep=0.05,min=0,max=1,minSamples=20,samples=0}=opts&&typeof opts==='object'?opts:{};
-  if(![lr,maxStep,min,max].every(fin)||lr<0||maxStep<0||min>max||!fin(samples))return miss('input-invalid');
+  if(![lr,maxStep,min,max].every(fin)||lr<0||maxStep<0||min>max||
+     !Number.isSafeInteger(samples)||samples<0||
+     !Number.isSafeInteger(minSamples)||minSamples<0)return miss('input-invalid');
   if(!fin(current)||!fin(gradient))return miss('input-missing');
   if(samples<minSamples)return {value:current,kind:'unchanged',reason:'samples-insufficient'};
-  const step=Math.max(-maxStep,Math.min(maxStep,lr*gradient));
-  return {value:Math.max(min,Math.min(max,current+step)),kind:'calculated',step};
+  const rawStep=Math.max(-maxStep,Math.min(maxStep,lr*gradient));
+  const value=Math.max(min,Math.min(max,current+rawStep));
+  return {value,kind:'calculated',step:value-current};
 }
 // 权重归一化：负权重/缺失不参与，全缺失返回missing
 export function normalizeWeights(weights={}){
   if(!weights||typeof weights!=='object')return miss('input-invalid');
   const entries=Object.entries(weights).filter(([,v])=>fin(v)&&v>0);
   if(!entries.length)return miss('no-valid-weights');
-  const sum=entries.reduce((s,[,v])=>s+v,0);
-  return {value:Object.fromEntries(entries.map(([k,v])=>[k,v/sum])),kind:'calculated',excluded:Object.keys(weights).length-entries.length};
+  const maxW=Math.max(...entries.map(([,v])=>v));
+  const scaledSum=entries.reduce((s,[,v])=>s+v/maxW,0);
+  return {value:Object.fromEntries(entries.map(([k,v])=>[k,(v/maxW)/scaledSum])),kind:'calculated',excluded:Object.keys(weights).length-entries.length};
 }
 // 复盘证据完整性：信号日/代码/窗口/收益/数据源齐全才可入学习样本
 export function reviewEvidence(ev={}){
@@ -81,14 +89,19 @@ export function reviewEvidence(ev={}){
   const missing=need.filter(k=>ev[k]==null||ev[k]==='');
   if(!/^\d{6}$/.test(ev.code??''))missing.push('code-format');
   // batch23 M4：signalDate 垃圾/window bogus 不 complete
-  if(ev.signalDate!=null&&!isStrictDateString(String(ev.signalDate).slice(0,10)))
+  if(ev.signalDate!=null&&!isStrictDateString(String(ev.signalDate)))
     missing.push('signalDate-format');
-  const windowOk=(Number.isSafeInteger(ev.window)&&ev.window>0)||
-    (typeof ev.window==='string'&&/^T\+\d+$/i.test(ev.window.trim()));
+  const winNum=Number.isSafeInteger(ev.window)?ev.window:
+    (typeof ev.window==='string'&&/^T\+(\d+)$/i.test(ev.window.trim())?Number(ev.window.trim().slice(2)):null);
+  const windowOk=winNum!=null&&winNum>=1&&winNum<=250;
   if(ev.window!=null&&ev.window!==''&&!windowOk)missing.push('window-format');
   if(ev.source!=null&&(typeof ev.source!=='string'||!ev.source.trim()))
     missing.push('source-format');
-  return {complete:!missing.length,missing,learnable:!missing.length&&fin(ev.returnPct)};
+  if(ev.returnPct!=null&&(!fin(ev.returnPct)||ev.returnPct<-100||ev.returnPct>10000))
+    missing.push('returnPct-domain');
+  if(typeof ev.code!=='string')missing.push('code-format');
+  const complete=!missing.length;
+  return {complete,missing:[...new Set(missing)],learnable:complete};
 }
 // 学习状态机：待复盘→已复盘→已学习，证据不全不进学习
 export function learningState(state='pending',ev){
@@ -109,11 +122,27 @@ export function rollingHitRate(returns=[],window=20,thresholdPct=0){
 }
 // 策略失效判定：样本外期望<=0且样本达门槛才判失效，样本不足不判
 export function strategyHealth(returns=[],minSamples=30){
-  if(!Array.isArray(returns))return{health:'unknown',reason:'input-invalid',total:0};
+  if(!Array.isArray(returns))return{health:'unknown',reason:'input-invalid',total:0,invalid:0};
   minSamples=Math.max(30,Number.isSafeInteger(minSamples)?minSamples:30);
-  const valid=returns.filter(fin);
-  if(valid.length<minSamples)return {health:'unknown',reason:'samples-insufficient',total:valid.length};
-  const exp=valid.reduce((s,x)=>s+x,0)/valid.length;
-  const wins=valid.filter(r=>r>0).length; const sorted=[...valid].sort((a,b)=>a-b); const median=sorted[Math.floor(sorted.length/2)];
-  return {health:exp>0&&wins/valid.length>=0.4?'healthy':'degraded',expectancy:exp,median,winRate:wins/valid.length*100,total:valid.length};
+  let valid;
+  try{valid=returns.filter(fin);}catch{return{health:'unknown',reason:'input-unreadable',total:0,invalid:returns.length};}
+  const invalid=returns.length-valid.length;
+  if(valid.length<minSamples)return {health:'unknown',reason:'samples-insufficient',total:valid.length,invalid};
+  // 安全均值：先缩放防溢出；收益域外（<-100% 多头不可能）不判健康
+  if(valid.some(r=>r<-100||r>10000))
+    return {health:'unknown',reason:'return-domain-invalid',total:valid.length,invalid};
+  const mean=a=>{const m=Math.max(...a.map(Math.abs),1);return a.reduce((s,x)=>s+x/m,0)/a.length*m;};
+  const exp=mean(valid);
+  const wins=valid.filter(r=>r>0).length;
+  const sorted=[...valid].sort((a,b)=>a-b);
+  const mid=Math.floor(sorted.length/2);
+  const median=sorted.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2;
+  const recent=valid.slice(-Math.min(10,valid.length));
+  let peak=0,cum=0,maxDrawdownPct=0;
+  for(const r of valid){cum+=r;peak=Math.max(peak,cum);maxDrawdownPct=Math.min(maxDrawdownPct,cum-peak);}
+  return {health:exp>0&&wins/valid.length>=0.4?'healthy':'degraded',
+    expectancy:exp,median,winRate:wins/valid.length*100,total:valid.length,invalid,
+    invalidRatio:returns.length?invalid/returns.length*100:0,
+    recentExpectancy:mean(recent),maxDrawdownPct,
+    note:'healthy口径:期望>0且胜率>=40%(既有口径未改);invalid/recent/drawdown为证据字段'};
 }

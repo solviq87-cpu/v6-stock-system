@@ -6,80 +6,138 @@ export const miss=r=>({value:null,kind:'missing',reason:r});
 
 // 双账对账：同账户/同日/revision/fingerprint一致才对账，冲突停显金额
 export function reconcileLedgers(a,b){
-  if(!a||!b||typeof a!=='object'||typeof b!=='object')
+  if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)||Array.isArray(b))
     return {ok:false,reason:'ledger-missing',missing:['ledger'],conflicts:[]};
-  if(payloadRejection(a)||payloadRejection(b))
+  // 合法冻结量是账本业务字段，不是信封锁定拒绝；仅在拒绝判定副本中剔除，
+  // 其余拒绝/模拟信号照常。frozen 布尔 true 仍保留判定（锁定态不冒充数量）。
+  const stripFrozen=o=>{const c={...o};delete c.frozenCash;
+    if(Array.isArray(c.positions))c.positions=c.positions.map(r=>{
+      if(!r||typeof r!=='object')return r;const x={...r};
+      if(typeof x.frozen==='number')delete x.frozen;delete x.frozenQty;return x;});
+    return c;};
+  if(payloadRejection(stripFrozen(a))||payloadRejection(stripFrozen(b)))
     return {ok:false,reason:'ledger-rejected',missing:[],conflicts:['payload-rejected']};
-  // batch23 M4：双账任一模拟不判 balanced（kind:'paper' 账本种类不误杀，
-  // simulatedMarker 已区分）
   if(simulatedMarker(a)||simulatedMarker(b))
     return {ok:false,reason:'ledger-simulated',missing:[],conflicts:['simulated']};
-  const pick=(o,...keys)=>{for(const k of keys)if(o[k]!=null)return o[k];return null;};
+  const missing=[],conflicts=[];
+  const alias=(o,keys,label)=>{
+    const vals=keys.filter(k=>o[k]!=null).map(k=>o[k]);
+    if(vals.length>1&&vals.some(v=>String(v)!==String(vals[0])))conflicts.push(label+'Alias');
+    return vals.length?vals[0]:null;};
   const norm=o=>({
-    account:pick(o,'account','accountId'),
-    date:pick(o,'date','day','tradeDate'),
+    account:alias(o,['account','accountId'],'account'),
+    date:alias(o,['date','day','tradeDate'],'date'),
     revision:o.revision??null,
     fingerprint:o.fingerprint??null,
     status:o.status??null,
-    cash:pick(o,'cash'),
-    availableCash:pick(o,'availableCash'),
-    reservedCash:pick(o,'reservedCash'),
-    equity:pick(o,'equity'),
-    marketValue:pick(o,'marketValue'),
-    positions:Array.isArray(o.positions)?o.positions:null,
-  });
+    cash:o.cash??null,availableCash:o.availableCash??null,
+    reservedCash:o.reservedCash??null,equity:o.equity??null,
+    marketValue:o.marketValue??null,
+    frozenCash:o.frozenCash??null,
+    currency:o.currency??null,unit:o.unit??null,kind:o.kind??null,
+    positions:Array.isArray(o.positions)?o.positions:null});
   const x=norm(a),y=norm(b);
-  const missing=[],conflicts=[];
-  for(const k of ['account','date','revision','fingerprint','cash','availableCash','reservedCash','positions']){
+  for(const k of ['account','date','revision','fingerprint','status','cash','availableCash','reservedCash','equity','marketValue','positions'])
     if(x[k]==null||y[k]==null)missing.push(k);
+  const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&
+    !Number.isNaN(Date.parse(d+'T00:00:00Z'))&&
+    new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+  for(const z of [x,y]){
+    if(z.account!=null&&(typeof z.account!=='string'||!z.account.trim()))conflicts.push('account');
+    if(z.date!=null&&!validDay(z.date))conflicts.push('date');
+    if(z.revision!=null&&!(Number.isSafeInteger(z.revision)&&z.revision>=1))conflicts.push('revision');
+    if(z.fingerprint!=null&&!/^[a-f0-9]{64}$/i.test(String(z.fingerprint)))conflicts.push('fingerprint');
+    if(z.status!=null&&z.status!=='reconciled')conflicts.push('status');
   }
-  const validDay=d=>/^\d{4}-\d{2}-\d{2}$/.test(String(d))&&!Number.isNaN(Date.parse(String(d)+'T00:00:00Z'))&&new Date(String(d)+'T00:00:00Z').toISOString().slice(0,10)===String(d);
-  if(x.date!=null&&!validDay(x.date))conflicts.push('date');
-  if(y.date!=null&&!validDay(y.date))conflicts.push('date');
-  if(x.revision!=null&&!(Number.isSafeInteger(x.revision)&&x.revision>=1))conflicts.push('revision');
-  if(y.revision!=null&&!(Number.isSafeInteger(y.revision)&&y.revision>=1))conflicts.push('revision');
-  if(x.fingerprint!=null&&!/^[a-f0-9]{64}$/i.test(String(x.fingerprint)))conflicts.push('fingerprint');
-  if(y.fingerprint!=null&&!/^[a-f0-9]{64}$/i.test(String(y.fingerprint)))conflicts.push('fingerprint');
-  for(const k of ['account','date','revision','fingerprint']){
+  for(const k of ['account','date','revision','currency','unit','kind']){
     if(x[k]!=null&&y[k]!=null&&String(x[k])!==String(y[k]))conflicts.push(k);
   }
-  if((x.status!=null&&x.status!=='reconciled')||(y.status!=null&&y.status!=='reconciled'))
-    conflicts.push('status');
+  if(x.fingerprint!=null&&y.fingerprint!=null&&
+     String(x.fingerprint).toLowerCase()!==String(y.fingerprint).toLowerCase())
+    conflicts.push('fingerprint');
+  // 金额按分量化比较：恰差一分必冲突，亚分金额不冒充账本金额。
+  const cents=v=>fin(v)?Math.round(v*100):null;
+  const moneyOk=v=>fin(v)&&Math.abs(v*100-Math.round(v*100))<1e-6;
   const diffs={};
-  for(const k of ['cash','availableCash','reservedCash','equity','marketValue']){
-    if(x[k]==null||y[k]==null){
-      if(k==='equity'||k==='marketValue')missing.push(k);
-      continue;
-    }
-    if(!fin(x[k])||!fin(y[k])){conflicts.push(k);continue;}
-    diffs[k]=x[k]-y[k];
-    if(Math.abs(diffs[k])>=0.01)conflicts.push(k);
+  for(const k of ['cash','availableCash','reservedCash','equity','marketValue','frozenCash']){
+    if(x[k]==null&&y[k]==null)continue;
+    if(x[k]==null||y[k]==null){if(k==='frozenCash')missing.push(k);continue;}
+    if(!moneyOk(x[k])||!moneyOk(y[k])){conflicts.push(k);continue;}
+    diffs[k]=(cents(x[k])-cents(y[k]))/100;
+    if(cents(x[k])!==cents(y[k]))conflicts.push(k);
+    if(x[k]<0||y[k]<0)conflicts.push(k+'Negative');
   }
-  if(fin(x.cash)&&fin(x.availableCash)&&fin(x.reservedCash)&&
-     Math.abs(x.availableCash+x.reservedCash-x.cash)>=0.01)conflicts.push('cashSum');
-  if(fin(y.cash)&&fin(y.availableCash)&&fin(y.reservedCash)&&
-     Math.abs(y.availableCash+y.reservedCash-y.cash)>=0.01)conflicts.push('cashSum');
+  for(const z of [x,y]){
+    if(moneyOk(z.cash)&&moneyOk(z.availableCash)&&moneyOk(z.reservedCash)&&
+       cents(z.availableCash)+cents(z.reservedCash)!==cents(z.cash))conflicts.push('cashSum');
+    if(moneyOk(z.equity)&&moneyOk(z.cash)&&moneyOk(z.marketValue)&&
+       cents(z.cash)+cents(z.marketValue)!==cents(z.equity))conflicts.push('equitySum');
+  }
+  let positionsCount=0;
   if(x.positions&&y.positions){
-    const agg=rows=>{const m=new Map();for(const r of rows){const c=r?.code??r?.symbol;const q=r?.shares??r?.quantity;const cur=m.get(c)||{q:0,cost:r?.cost??null,avail:r?.available??null,frozen:r?.frozen??null};cur.q+=q;if(cur.cost==null)cur.cost=r?.cost??null;m.set(c,cur);}return[...m].sort().map(([c,v])=>`${c}:${v.q}:${v.cost}:${v.avail}:${v.frozen}`).join('|');};
-    const normP=agg;
-    if([...x.positions,...y.positions].some(r=>r?.cost==null))missing.push('positionsCost');
-    const badQty=rows=>rows.some(r=>!(Number.isSafeInteger(r?.shares??r?.quantity)&&(r?.shares??r?.quantity)>=0));
-    if(badQty(x.positions)||badQty(y.positions))conflicts.push('positionsQty');
-    else if(normP(x.positions)!==normP(y.positions))conflicts.push('positions');
+    const agg=rows=>{
+      const m=new Map();
+      for(const r of rows){
+        if(!r||typeof r!=='object'){conflicts.push('positionsRow');continue;}
+        const code=r.code??r.symbol;
+        if(typeof code!=='string'||!/^\d{6}$/.test(code)){conflicts.push('positionsCode');continue;}
+        if(r.code!=null&&r.symbol!=null&&String(r.code)!==String(r.symbol))conflicts.push('positionsCodeAlias');
+        const qty=r.shares??r.quantity;
+        if(r.shares!=null&&r.quantity!=null&&r.shares!==r.quantity)conflicts.push('positionsQtyAlias');
+        if(!Number.isSafeInteger(qty)||qty<0){conflicts.push('positionsQty');continue;}
+        const avail=r.available??r.availableQty??null;
+        if(r.available!=null&&r.availableQty!=null&&r.available!==r.availableQty)conflicts.push('positionsAvailAlias');
+        const frozen=typeof r.frozen==='number'?r.frozen:(r.frozenQty??null);
+        if(typeof r.frozen==='number'&&r.frozenQty!=null&&r.frozen!==r.frozenQty)conflicts.push('positionsFrozenAlias');
+        if(avail!=null&&(!Number.isSafeInteger(avail)||avail<0||avail>qty))conflicts.push('positionsAvailable');
+        if(frozen!=null&&(!Number.isSafeInteger(frozen)||frozen<0||frozen>qty))conflicts.push('positionsFrozen');
+        if(r.cost==null)missing.push('positionsCost');
+        else if(!fin(r.cost)||r.cost<0)conflicts.push('positionsCost');
+        const price=r.price??null,mv=r.marketValue??null;
+        if(price!=null&&(!fin(price)||price<0))conflicts.push('positionsPrice');
+        if(mv!=null&&!moneyOk(mv))conflicts.push('positionsMarketValue');
+        const cur=m.get(code)||{qty:0,costAmount:0,avail:0,availKnown:true,
+          frozen:0,frozenKnown:true,mv:0,mvKnown:true};
+        cur.qty+=qty;
+        if(fin(r.cost))cur.costAmount+=qty*r.cost;
+        if(avail==null)cur.availKnown=false;else cur.avail+=avail;
+        if(frozen==null)cur.frozenKnown=false;else cur.frozen+=frozen;
+        const rowMv=mv!=null?mv:(price!=null?qty*price:null);
+        if(rowMv==null)cur.mvKnown=false;else cur.mv+=rowMv;
+        m.set(code,cur);
+      }
+      // 零持仓行与无行等价
+      for(const [c,v] of m)if(v.qty===0&&v.costAmount===0)m.delete(c);
+      return m;};
+    const mx=agg(x.positions),my=agg(y.positions);
+    positionsCount=mx.size;
+    const codes=new Set([...mx.keys(),...my.keys()]);
+    for(const c of codes){
+      const u=mx.get(c),v=my.get(c);
+      if(!u||!v){conflicts.push('positions');continue;}
+      if(u.qty!==v.qty||Math.abs(u.costAmount-v.costAmount)>=0.005||
+         u.availKnown!==v.availKnown||(u.availKnown&&u.avail!==v.avail)||
+         u.frozenKnown!==v.frozenKnown||(u.frozenKnown&&u.frozen!==v.frozen)||
+         u.mvKnown!==v.mvKnown||(u.mvKnown&&Math.abs(u.mv-v.mv)>=0.005))
+        conflicts.push('positions');
+    }
+    // 持仓市值合计与账本 marketValue 交叉核对（有逐行市值证据时）
+    for(const [m,z] of [[mx,x],[my,y]]){
+      const rows=[...m.values()];
+      if(rows.length&&rows.every(r=>r.mvKnown)&&moneyOk(z.marketValue)&&
+         Math.abs(rows.reduce((s,r)=>s+r.mv,0)-z.marketValue)>=0.005)
+        conflicts.push('positionsMarketValueSum');
+      if(!rows.length&&moneyOk(z.marketValue)&&cents(z.marketValue)!==0)
+        conflicts.push('positionsMarketValueSum');
+    }
   }
   const uniq=v=>[...new Set(v)];
-  if(missing.length||conflicts.length){
+  if(missing.length||conflicts.length)
     return {ok:false,reason:conflicts.length?'conflict':'missing-fields',
       missing:uniq(missing),conflicts:uniq(conflicts),diffs};
-  }
-  if(fin(x.equity)&&fin(x.cash)&&fin(x.marketValue)&&Math.abs(x.cash+x.marketValue-x.equity)>=0.01)conflicts.push('equitySum');
-  if(fin(y.equity)&&fin(y.cash)&&fin(y.marketValue)&&Math.abs(y.cash+y.marketValue-y.equity)>=0.01)conflicts.push('equitySum');
-  if([x.cash,y.cash,x.availableCash,y.availableCash].some(v=>fin(v)&&v<0))conflicts.push('negativeCash');
-  if(a.frozenCash!=null||b.frozenCash!=null){if(a.frozenCash!==b.frozenCash)conflicts.push('frozenCash');}
-  if(missing.length||conflicts.length)return{ok:false,reason:conflicts.length?'conflict':'missing-fields',missing:[...new Set(missing)],conflicts:[...new Set(conflicts)],diffs};
   return {ok:true,cash:x.cash,availableCash:x.availableCash,reservedCash:x.reservedCash,
     equity:x.equity,marketValue:x.marketValue,diff:diffs.cash??0,diffs,
-    positionsCount:x.positions.length,reason:'balanced'};
+    positionsCount,reason:'balanced'};
 }
 // 持仓市值盈亏：缺价不显零
 export function positionPnL(pos={}){

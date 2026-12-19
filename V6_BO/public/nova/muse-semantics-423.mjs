@@ -2073,7 +2073,7 @@ export const SPECS_423 = [
   "kind": "semantic",
   "required": [
    "missingItems",
-   "error",
+   "errorText",
    "cause",
    "impact",
    "recheckCondition"
@@ -3671,7 +3671,7 @@ const CHECKS={
   accountRows:(s,p)=>(p.ledgerRows||[]).every(x=>x.accountId===p.accountId)&&(p.rejectedRows||[]).every(x=>x.accountId===p.accountId)?null:'账本/拒单行串账',
   unknownIfNoEvidence:(s,p)=>p.evidenceCount===0&&p.riskLevel!=='unknown'?'无风险证据不得报确定风险等级':null,
   noCloudClaim:(s,p)=>p.cloudSyncClaimed===true?'本机偏好冒充云端同步':null,
-  allPresent:(s,p)=>Array.isArray(p.missingItems)&&p.error&&p.cause&&p.impact&&p.recheckCondition?null:'缺项呈现五要素不全',
+  allPresent:(s,p)=>Array.isArray(p.missingItems)&&p.missingItems.length>0&&typeof p.errorText==='string'&&p.errorText.trim()&&!['none','null','0','false'].includes(p.errorText.trim().toLowerCase())&&p.cause&&p.impact&&p.recheckCondition?null:'缺项呈现五要素不全',
   receiptStates:(s,p)=>{const rows=rowsOf(p)||p.receipts||[];
     return rows.every(x=>['accepted','rejected','timeout','unknown','confirmed'].includes(x.state))?null:'回执状态不在五态枚举内';},
   listsDistinct:(s,p)=>{const a=new Set(p.missingFactors||[]);

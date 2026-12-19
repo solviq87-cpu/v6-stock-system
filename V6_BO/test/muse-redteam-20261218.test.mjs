@@ -7,7 +7,7 @@ const NOW=1797600000000;
 test('红队:分发适配器使双参handler可达且空载荷不假成功',()=>{
  assert.equal(dispatchBinding('C13',{role:'edit',action:'read'}).state,'executed');assert.equal(dispatchBinding('C13',{role:'edit',action:'read'}).semanticLevel,'partial'); // 判定跑完但层级partial，不等于正式验收
  assert.equal(dispatchBinding('C13',{}).ok,false);
- assert.equal(dispatchBinding('FN022',{role:'edit',action:'holdings.add',code:'600000',qty:100,cost:10,a:{account:'A',date:'2026-12-18',revision:1,fingerprint:'a'.repeat(64),status:'reconciled',cash:100,availableCash:80,reservedCash:20,equity:1000,marketValue:900,positions:[]},b:{account:'A',date:'2026-12-18',revision:1,fingerprint:'a'.repeat(64),status:'reconciled',cash:100,availableCash:80,reservedCash:20,equity:1000,marketValue:900,positions:[]}}).state,'executed');
+ assert.equal(dispatchBinding('FN022',{role:'edit',action:'holdings.add',code:'600000',qty:100,cost:10,a:{account:'A',date:'2026-12-18',revision:1,fingerprint:'a'.repeat(64),status:'reconciled',cash:100,availableCash:80,reservedCash:20,equity:1000,marketValue:900,positions:[{code:'600000',shares:100,cost:9,available:100}]},b:{account:'A',date:'2026-12-18',revision:1,fingerprint:'a'.repeat(64),status:'reconciled',cash:100,availableCash:80,reservedCash:20,equity:1000,marketValue:900,positions:[{code:'600000',shares:100,cost:9,available:100}]}}).state,'executed');
 });
 test('红队:行情串股/估算冒充/未来缓存不报原生',()=>{
  assert.equal(fuseQuotes([{code:'600000',price:10,at:NOW,source:'a'},{code:'000001',price:10.01,at:NOW,source:'b'}],NOW).kind,'missing');

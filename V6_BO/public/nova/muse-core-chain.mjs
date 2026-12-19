@@ -294,11 +294,48 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
     }
   }
 
-  let reviewEvidence = null, review = null;
+  let reviewEvidence = null, review = null, reviewReturns = null, reviewReturnsMeta = null;
   if (role !== 'edit') skipped.push('review:pick-review-edit-role-required');
   else if (!pickReviewPayload) skipped.push('review:pick-review-unqueried');
   else {
     const view = reviewView(pickReviewPayload);
+    // batch68 P1-B: strategyHealth 此前 reviewReturns 零生产恒空转。
+    // 从同一 pick-review 全行按固定期限组装样本:同期限才可比,取样本最多
+    // 期限(并列取最长),须 freezeHash 关联、代码六位、change 有限,
+    // 按 code+freezeHash 去重;不足30如实由 strategyHealth 判 unknown。
+    if (view.state === 'ready' && /^\d{4}-\d{2}-\d{2}$/.test(view.day) &&
+        !(/^\d{4}-\d{2}-\d{2}$/.test(today ?? '') && view.day > today)) {
+      const byDays = new Map();
+      for (const r of view.rows) {
+        if (!/^\d{6}$/.test(String(r.code ?? '')) ||
+            !r.freezeHash || r.freezeHash === '—') continue;
+        for (const w of [...r.windows.observed, ...r.windows.zeroChange]) {
+          const raw = w?.days ?? w?.window ?? w?.horizon;
+          const days = Number.isSafeInteger(raw) ? raw
+            : (typeof raw === 'string' && /^T\+(\d+)$/i.test(raw.trim())
+              ? Number(raw.trim().slice(2)) : null);
+          if (!(days > 0) || !Number.isFinite(w?.change)) continue;
+          if (!byDays.has(days)) byDays.set(days, new Map());
+          const key = r.code + '|' + r.freezeHash;
+          const m = byDays.get(days);
+          if (m.has(key) && m.get(key) !== w.change) m.set(key, null);
+          else m.set(key, w.change);
+        }
+      }
+      let best = null;
+      for (const [days, m] of byDays) {
+        const vals = [...m.values()].filter(v => v != null);
+        if (!best || vals.length > best.vals.length ||
+            (vals.length === best.vals.length && days > best.days))
+          best = { days, vals };
+      }
+      if (best && best.vals.length) {
+        reviewReturns = best.vals;
+        reviewReturnsMeta = { horizonDays: best.days, samples: best.vals.length,
+          signalDate: view.day, source: '/api/decision-center/pick-review' };
+        wired.push(`reviewReturns:T+${best.days}固定期限样本${best.vals.length}条(pick-review全行去重,健康判定须>=30)`);
+      } else skipped.push('reviewReturns:no-fixed-horizon-samples');
+    }
     const row = view.state === 'ready' ? view.rows.find(r => r.code === code) : null;
     if (!row) skipped.push(`review:pick-review-state-${view.state}-or-no-own-row`);
     else if (!row.freezeHash || row.freezeHash.trim() === '' || row.freezeHash.trim() === '—') skipped.push('review:no-freezeHash-not-linked');
@@ -397,7 +434,7 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
   return { pools: poolCount ? pools : null, bars, fourteen, fourteenRecheck, patterns,
     rules36, ledgerA, ledgerB, positions, account, paperEquity,
     peakEquity: paperEquity?.status === 'ok' ? paperEquity.peakEquity : null, radar, notify,
-    reviewEvidence, review, declaredAccount, learning, riskLimits, wired, skipped };
+    reviewEvidence, review, reviewReturns, reviewReturnsMeta, declaredAccount, learning, riskLimits, wired, skipped };
 }
 
 export function coreChainSummary(r) {
@@ -472,6 +509,7 @@ export async function runCoreChain({
   series,
   notify,
   reviewPrices,
+  reviewReturns,
   reviewEvidence,
   declaredAccount,
   learning,
@@ -969,6 +1007,7 @@ export async function runCoreChain({
     order,
     notify,
     reviewPrices,
+    reviewReturns,
     reviewEvidence,
     declaredAccount,
     learningState: learning?.learningState ?? 'pending',

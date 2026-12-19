@@ -113,7 +113,7 @@ test('模拟07:资金守恒/回撤复核/账本隔离', () => {
   assert.equal(dd.state, 'executed');
   assert.ok(Math.abs(dd.output.maxDrawdownPct - -25) < 1e-9);
   assert.equal(dispatchBinding('STR03', { nav: [100, 120, 90], claimedMaxDrawdownPct: -10 }).state, 'rejected');
-  assert.equal(dispatchBinding('C27', { ledgers: [{ kind: 'paper' }, { kind: 'declared' }] }).state, 'executed');
+  assert.equal(dispatchBinding('C27', { ledgers: [{ kind: 'paper', account:'A', date:'2026-12-18', revision:1, fingerprint:'a'.repeat(64) }, { kind: 'declared', account:'A', date:'2026-12-18', revision:1, fingerprint:'a'.repeat(64) }] }).state, 'executed');
   assert.equal(dispatchBinding('C27', { ledgers: [{ kind: 'paper' }, { kind: 'paper' }] }).state, 'rejected');
   assert.equal(dispatchBinding('C09', { muted: true, evidenceComplete: false, claimSafe: true }).state, 'rejected');
 });

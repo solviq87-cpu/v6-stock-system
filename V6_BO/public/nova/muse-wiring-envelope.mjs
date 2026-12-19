@@ -377,7 +377,7 @@ const BUSINESS_COLLECTION_KEYS = new Set([...NESTED_COLLECTION_KEYS]
   .filter((k) => !['items', 'data', 'detail'].includes(k)));
 const STRONG_BUSINESS_ROW_STATUS = /(^|-)(error|errors|failed|failure|fail|rejected|denied|unauthorized|unauthenticated|forbidden|blocked|invalid|exception|unavailable|offline|down|fatal|crashed|revoked|banned|deactivated|invalidated)(-|$|:)/;
 function nestedArrayRejection(id, v, depth = 0, seen = new WeakSet(),
-  inCollection = false, businessCollection = false) {
+  inCollection = false, businessCollection = false, explicitBusiness = false) {
   if (!v || typeof v !== 'object' || depth > 12 || seen.has(v)) return null;
   seen.add(v);
   try {
@@ -399,7 +399,7 @@ function nestedArrayRejection(id, v, depth = 0, seen = new WeakSet(),
           for (const k of Object.keys(el)) {
             const nk = normKey(k);
             if (IDENTITY_KEYS.has(nk) && el[k] != null &&
-                (nk !== 'id' || envelopeShaped) &&
+                (nk !== 'id' || (envelopeShaped && !explicitBusiness)) &&
                 (typeof el[k] !== 'string' || el[k] !== String(id)))
               return `嵌套数组身份 ${k}=${el[k]} 与任务 ${id} 不一致，串项拒绝`;
           }
@@ -438,7 +438,7 @@ function nestedArrayRejection(id, v, depth = 0, seen = new WeakSet(),
           }
         }
         const r = nestedArrayRejection(id, el, depth + 1, seen, true,
-          businessCollection);
+          businessCollection, explicitBusiness);
         if (r) return r;
       }
       return null;
@@ -447,7 +447,8 @@ function nestedArrayRejection(id, v, depth = 0, seen = new WeakSet(),
       const nk = normKey(k);
       const r = nestedArrayRejection(id, val, depth + 1, seen,
         inCollection || NESTED_COLLECTION_KEYS.has(nk),
-        businessCollection || BUSINESS_COLLECTION_KEYS.has(nk));
+        businessCollection || BUSINESS_COLLECTION_KEYS.has(nk),
+        BUSINESS_COLLECTION_KEYS.has(nk));
       if (r) return r;
     }
     return null;

@@ -472,9 +472,18 @@ const CUSTOM = {
   C27: V('partial', (s, p) => {
     if (!Array.isArray(p.ledgers) || p.ledgers.length < 2) return missing(s, ['ledgers[≥2]']);
     const kinds = p.ledgers.map(x => x?.kind);
+    const ALLOWED = ['paper', 'declared', 'broker', 'research'];
+    if (kinds.some(k => !ALLOWED.includes(k))) return rejected(s, '账本类别不在白名单 paper/declared/broker/research');
     if (new Set(kinds).size !== kinds.length) return rejected(s, '账本类别重复，疑似拼接');
     if (p.ledgers.some(x => x?.crossWrite === true)) return rejected(s, '账本间互写禁止');
-    return passed(s, { kinds });
+    // 同账户/同日/同 revision/同指纹才可比;缺失不冒充已核
+    for (const k of ['account', 'date', 'revision', 'fingerprint']) {
+      const vals = p.ledgers.map(x => x?.[k] ?? x?.[k + 'Id']);
+      if (vals.some(v => v == null || v === '')) return missing(s, [`ledgers[].${k}`]);
+      if (new Set(vals.map(String)).size !== 1) return rejected(s, `账本 ${k} 不一致,不可比对`);
+    }
+    if (!hash64(String(p.ledgers[0].fingerprint))) return rejected(s, '账本指纹格式异常');
+    return passed(s, { kinds, accountBound: true });
   }),
   C28: V('partial', (s, p) => {
     if (!p.previewId || !Array.isArray(p.evidence)) return missing(s, ['previewId', 'evidence[]']);
@@ -488,9 +497,14 @@ const CUSTOM = {
     const need = ['cash', 'marketValue', 'equity', 'positionPct', 'maxPositionPct'];
     const miss = need.filter(k => !fin(p[k]));
     if (miss.length) return missing(s, miss);
-    if (Math.abs(p.cash + p.marketValue - p.equity) >= 0.01)
+    if ([p.cash, p.marketValue, p.equity].some(v => v < 0))
+      return rejected(s, '资金字段负数');
+    if (Math.abs(p.cash + p.marketValue - p.equity) >= 0.005)
       return rejected(s, `资金不守恒：cash+mv=${p.cash + p.marketValue}≠equity=${p.equity}`);
-    if (p.positionPct > p.maxPositionPct) return rejected(s, '仓位超上限');
+    const recomputed = p.equity > 0 ? p.marketValue / p.equity * 100 : null;
+    if (recomputed == null || Math.abs(recomputed - p.positionPct) > 0.11)
+      return rejected(s, `仓位自报 ${p.positionPct}%≠复算 ${recomputed == null ? '不可算' : recomputed.toFixed(2) + '%'}`);
+    if (recomputed > p.maxPositionPct) return rejected(s, '仓位超上限');
     if (p.t1Violated === true) return rejected(s, 'T+1 约束被违反');
     return passed(s, { conserved: true, positionPct: p.positionPct });
   }),
