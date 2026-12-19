@@ -14,6 +14,7 @@ import {fetchSinaIndustryBoards} from './muse-sector-board.mjs';
 import {fetchSinaIndexes} from './muse-index-quote.mjs';
 import {fetchTencentDailyBars} from './muse-daily-bars.mjs';
 import {fetchSinaFundamentals} from './muse-fundamentals.mjs';
+import {computeTechnical} from './muse-technical.mjs';
 
 const INPUTS = [
   'patterns', 'fourteen', 'rules36', 'pools', 'bars', 'ledgerA', 'ledgerB',
@@ -497,6 +498,13 @@ export async function runCoreChain({
         wired = [...(wired || []), `fundamentals:${staleFundamentals.periodEnd}报告EPS${staleFundamentals.metrics.epsBasicYuan.value}元/ROE${staleFundamentals.metrics.roeWeightedPct.value}%/归母净利同比${staleFundamentals.metrics.netProfitParentYuan.yoy==null?'缺失':(staleFundamentals.metrics.netProfitParentYuan.yoy*100).toFixed(2)+'%'}(新浪厂商计算,${staleFundamentals.publishDate}发布${staleFundamentals.audit ?? ''},stale不进信号)`];
       else missingInputs.push('fundamentals');
     } else missingInputs.push('fundamentals');
+    // 第三十轮：技术指标随 stale 暴露供核对（bars 末根=行情日才算，
+    // 自行计算口径，裁决仍 blocked）
+    const staleTechnical = bars && raw?.date
+      ? computeTechnical(bars, code, raw.date) : null;
+    if (staleTechnical?.status === 'ok')
+      wired = [...(wired || []), `technical:MA20${staleTechnical.ma20?.toFixed(2) ?? '样本不足'}/偏离${staleTechnical.deviation20Pct?.toFixed(2) ?? '缺失'}%/量比5${staleTechnical.volRatio5?.toFixed(2) ?? '缺失'}/连涨${staleTechnical.upStreak ?? '缺失'}日(日线自行计算未复权,stale不进信号)`];
+    else missingInputs.push('technical');
     const status = raw?.status || 'missing';
     const result = {
       status,
@@ -512,6 +520,7 @@ export async function runCoreChain({
       index: staleIndex,
       dailyBars,
       fundamentals: staleFundamentals,
+      technical: staleTechnical,
       crossCheck: staleCross,
       quote: raw,
       missingInputs,
@@ -583,6 +592,12 @@ export async function runCoreChain({
       wired = [...(wired || []), `fundamentals:${fundamentals.periodEnd}报告EPS${fundamentals.metrics.epsBasicYuan.value}元/ROE${fundamentals.metrics.roeWeightedPct.value}%/营收同比${fundamentals.metrics.revenueYuan.yoy==null?'缺失':(fundamentals.metrics.revenueYuan.yoy*100).toFixed(2)+'%'}/归母净利同比${fundamentals.metrics.netProfitParentYuan.yoy==null?'缺失':(fundamentals.metrics.netProfitParentYuan.yoy*100).toFixed(2)+'%'}(新浪厂商计算,${fundamentals.publishDate}发布${fundamentals.audit ?? ''})`];
     else missingInputs.push('fundamentals');
   } else missingInputs.push('fundamentals');
+  // 第三十轮：日线技术指标自行计算（MA/偏离/量比/连涨，kind=
+  // calculated 与原生区分，样本不足 null 不填零，不升级裁决）
+  const technical = bars ? computeTechnical(bars, code, raw.date) : null;
+  if (technical?.status === 'ok')
+    wired = [...(wired || []), `technical:MA5${technical.ma5?.toFixed(2) ?? '样本不足'}/MA20${technical.ma20?.toFixed(2) ?? '样本不足'}/偏离${technical.deviation20Pct?.toFixed(2) ?? '缺失'}%/量比5${technical.volRatio5?.toFixed(2) ?? '缺失'}/连涨${technical.upStreak ?? '缺失'}日(日线自行计算未复权)`];
+  else missingInputs.push('technical');
   const at = Date.parse(`${raw.date}T${raw.time}+08:00`);
   const quotes = [{
     code,
@@ -639,7 +654,8 @@ export async function runCoreChain({
     fundFlowNative: fundFlow?.status === 'ok' ? fundFlow : null,
     sectorNative: sector?.status === 'ok' ? sector : null,
     indexNative: index?.status === 'ok' ? index : null,
-    fundamentalsNative: fundamentals?.status === 'ok' ? fundamentals : null
+    fundamentalsNative: fundamentals?.status === 'ok' ? fundamentals : null,
+    technicalNative: technical?.status === 'ok' ? technical : null
   });
   const age = now - at;
   const result = {
@@ -665,6 +681,7 @@ export async function runCoreChain({
     index,
     dailyBars,
     fundamentals,
+    technical,
     series: series ?? null,
     crossCheck,
     singleSource: !crossCheck.verified,

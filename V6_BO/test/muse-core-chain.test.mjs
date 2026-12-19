@@ -636,3 +636,60 @@ test('fundamentals: 无注入missing不假执行,核心链接入wired且pipeline
   const r3=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55'))});
   assert.ok(r3.missingInputs.includes('fundamentals'));
 });
+
+// 第三十轮：日线技术指标自行计算（此前 MA/偏离/量比零计算）
+import {computeTechnical} from '../public/nova/muse-technical.mjs';
+const techBars=(n=25,code='600000')=>Array.from({length:n},(_,i)=>({code,
+  date:`2026-11-${String(i+1).padStart(2,'0')}`,open:10+i*0.01,high:10.1+i*0.01,
+  low:9.9+i*0.01,close:10+i*0.01,volume:1000+i*10}));
+test('technical: MA/偏离/量比(前5均量)/连涨计算+样本不足null+stale',()=>{
+  const r=computeTechnical(techBars(),'600000','2026-11-25');
+  assert.equal(r.status,'ok');assert.equal(r.kind,'calculated');
+  assert.ok(Math.abs(r.ma5-10.22)<1e-9);assert.ok(Math.abs(r.ma20-10.145)<1e-9);
+  assert.equal(r.ma60,null); // 样本不足不填零
+  assert.ok(Math.abs(r.volRatio5-1240/1210)<1e-9);
+  assert.equal(r.upStreak,24);
+  assert.equal(computeTechnical(techBars(),'600000','2026-11-26').status,'stale');
+  assert.equal(computeTechnical([],'600000','2026-11-25').status,'missing');
+  const few=computeTechnical(techBars(3),'600000','2026-11-03');
+  assert.equal(few.ma5,null);assert.equal(few.volRatio5,null);
+});
+test('technical: 异股/未来/跳变/模拟/畸形整组invalid',()=>{
+  const mix=techBars();mix[3]={...mix[3],code:'000001'};
+  assert.equal(computeTechnical(mix,'600000','2026-11-25').status,'invalid');
+  assert.equal(computeTechnical(techBars(),'600000','2026-11-24').status,'invalid');
+  const jump=techBars();jump[24]={...jump[24],open:20,high:20.1,low:19.9,close:20};
+  assert.equal(computeTechnical(jump,'600000','2026-11-25').status,'invalid');
+  const sim=techBars();sim[0]={...sim[0],simulated:true};
+  assert.equal(computeTechnical(sim,'600000','2026-11-25').status,'invalid');
+  const bad=techBars();bad[0]={...bad[0],close:'10'};
+  assert.equal(computeTechnical(bad,'600000','2026-11-25').status,'invalid');
+});
+test('technical: 核心链接入wired且pipeline证据,stale暴露不进信号',async()=>{
+  const bars=techBars(25).map((b,i)=>({...b,date:i<24?`2026-11-${String(i+2).padStart(2,'0')}`:'2026-12-19',close:i===24?10.10:b.close,open:i===24?10.05:b.open,high:i===24?10.20:b.high,low:i===24?10.00:b.low}));
+  const r=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55')),bars});
+  assert.equal(r.technical.status,'ok');
+  assert.ok(r.wired.some(w=>w.startsWith('technical:MA5')));
+  assert.ok(!r.missingInputs.includes('technical'));
+  assert.equal(r.stages.market.detail.technicalNative.kind,'calculated');
+  assert.notEqual(r.status,'candidate'); // 技术证据不升级裁决
+  const bars2=bars.map(b=>({...b,date:b.date==='2026-12-19'?'2026-12-18':b.date}));
+  const r2=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-18','15:00:00')),bars:bars2});
+  assert.equal(r2.status,'stale');assert.equal(r2.technical.status,'ok');
+  assert.ok(r2.wired.some(w=>w.includes('stale不进信号')));
+  const r3=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55'))});
+  assert.ok(r3.missingInputs.includes('technical'));
+});
+test('technical: pipeline伪造指标(负MA/高低倒挂/连涨超样本)隔离',async()=>{
+  const {runPipeline}=await import('../public/nova/muse-pipeline.mjs');
+  const mk=tc=>runPipeline({provenance:'real',now:Date.parse('2026-12-19T10:00:00+08:00'),
+    code:'600000',role:'view',dataDay:'2026-12-19',targetDay:'2026-12-19',isTradingDay:true,minutes:600,
+    quotes:[{code:'600000',price:10.1,at:Date.parse('2026-12-19T09:59:55+08:00'),source:'sina',kind:'native'}],
+    technicalNative:tc});
+  const good={status:'ok',kind:'calculated',source:'daily-bars-calculated',code:'600000',
+    date:'2026-12-19',bars:25,ma5:10.2,ma10:null,ma20:10.1,ma60:null,
+    deviation20Pct:0,high20:10.5,low20:9.9,volRatio5:1,upStreak:2};
+  assert.equal(mk(good).stages.market.detail.technicalNative.ma5,10.2);
+  for(const bad of[{...good,ma5:-1},{...good,high20:9,low20:10},{...good,upStreak:99},{...good,volRatio5:-1}])
+    assert.equal(mk(bad).stages.market.detail.technicalNative,null);
+});
