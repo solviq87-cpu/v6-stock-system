@@ -110,10 +110,17 @@ function buildPaperExecutionChecklist({day, now = Date.now(), plans = [], book =
     if (plan.intendedDate !== day && (!context.entry || context.entry.tradeDate > day)) continue;
     if (context.closedAt && aShareCalendarDate(context.closedAt) < day) continue;
     const records = (byPlan.get(plan.id) || []).sort((a,b) => a.observedAt-b.observedAt || a.quoteAt-b.quoteAt);
+    // planLedgerContext stops before a reversed fill. Observations above
+    // are sorted too, so a sale at the cutoff counts exactly once per lot.
+    let sellIndex = 0, sold = 0;
     for (const record of records) {
       observer.validateObservation(record, {now, day, plan});
       const entry = context.entry && executionTimeOf(context.entry) <= record.observedAt ? context.entry : null;
-      const remaining = entry ? entry.quantity - context.sells.filter(s => executionTimeOf(s) <= record.observedAt).reduce((n,s) => n+s.quantity,0) : 0;
+      while (entry && sellIndex < context.sells.length &&
+             executionTimeOf(context.sells[sellIndex]) <= record.observedAt) {
+        sold += context.sells[sellIndex++].quantity;
+      }
+      const remaining = entry ? entry.quantity - sold : 0;
       if (record.entryEventId !== (entry?.eventId || null) || record.remainingQuantity !== remaining)
         throw Error('执行清单观察与原买入批次或部分卖出数量不一致');
     }

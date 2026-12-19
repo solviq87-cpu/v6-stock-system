@@ -512,3 +512,16 @@ test('L31 duplicate archived fill identity across order journals cannot be credi
  assert.equal(x.project(changed,exitDay).counts.datedFills,1);
  x.assertUnchanged();
 });
+
+test('checklist applies partial fills once including the exact observation millisecond',()=>{
+ const b=book(true),at=stamp(exitDay,'10:00:00');
+ const before=observed(b,exitDay,at,9.3);
+ sell(b,at+5000,100);
+ const exact=observed(b,exitDay,at+5000,9.3);
+ const after=observed(b,exitDay,at+10000,9.3);
+ assert.deepEqual([...before,...exact,...after].map(r=>r.remainingQuantity),[200,100,100]);
+ const input={day:exitDay,now:at+10000,plans:[plan()],book:b,observations:[...after,...before,...exact]};
+ const original=structuredClone(input);
+ assert.equal(buildPaperExecutionChecklist(input).items[0].remainingQuantity,100);
+ assert.deepEqual(input,original);
+});
