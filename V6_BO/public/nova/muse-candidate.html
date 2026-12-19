@@ -650,7 +650,7 @@ $('btnCoreChain').onclick = async () => {
     const s36Date = /^\d{4}-\d{2}-\d{2}$/.test(tradeDay ?? '') ? tradeDay : null;
     const grabState = async () => { try { return await apiGet('/api/state'); } catch { return null; } };
     const [strategy36Payload, paperPayload, ledgerPayload, freshState,
-      pushLogPayload, pickReviewPayload, holdingsPayload] = await Promise.all([
+      pushLogPayload, pickReviewPayload, holdingsPayload, learnPayload] = await Promise.all([
       s36Date ? grab(`/api/research/strategy36?symbol=${code}&date=${s36Date}`) : null,
       grab('/api/paper'),
       grab('/api/paper/ledger'),
@@ -659,6 +659,7 @@ $('btnCoreChain').onclick = async () => {
       grab('/api/push-log'),
       grab('/api/decision-center/pick-review'),
       grab('/api/holdings'),
+      grab('/api/learn-status'),
     ]);
     if (gCore !== gen.core || ($('inCode').value.trim() || selectedCode || '') !== code) {
       out.textContent = '输入已变化，核心链已取消（防串股）。'; return;
@@ -666,7 +667,7 @@ $('btnCoreChain').onclick = async () => {
     const derived = deriveCoreInputs({ code, poolsView, klineRows: lastKlineRows, klineCode: lastKlineCode, klinePeriod: lastKlinePeriod, analyzePayload: lastAnalyzePayload, analyzeCode: lastAnalyzeCode, matchesPayload,
       strategy36Payload, strategy36Code: strategy36Payload ? code : null, strategy36Date: s36Date,
       paperPayload, ledgerPayload, statePayload: freshState ?? statePayload,
-      pushLogPayload, pickReviewPayload, holdingsPayload, role: sessionRole, today: day });
+      pushLogPayload, pickReviewPayload, holdingsPayload, learnPayload, role: sessionRole, today: day });
     const r = await runCoreChain({ code, market: /^[69]/.test(code) ? 'sh' : 'sz',
       fetchImpl: (u, o) => fetch(u, o), now, role: sessionRole ?? 'view',
       targetDay: day, isTradingDay: ![0, 6].includes(new Date(now).getDay()), minutes: hh * 60 + mm,
@@ -674,7 +675,8 @@ $('btnCoreChain').onclick = async () => {
       rules36: derived.rules36, ledgerA: derived.ledgerA, ledgerB: derived.ledgerB,
       positions: derived.positions, account: derived.account, radar: derived.radar,
       notify: derived.notify, reviewEvidence: derived.reviewEvidence,
-      declaredAccount: derived.declaredAccount,
+      declaredAccount: derived.declaredAccount, learning: derived.learning,
+      riskLimits: derived.riskLimits, backupFetchImpl: (u, o) => fetch(u, o),
       wired: derived.wired });
     out.textContent = r.summary;
   } catch (e) { out.textContent = '核心链失败：' + errText(e); }

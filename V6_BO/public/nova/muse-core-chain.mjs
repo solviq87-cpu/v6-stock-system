@@ -5,13 +5,14 @@ import {payloadRejection} from './muse-wiring-state.mjs';
 import {fourteenView, strategy36View, paperView} from './muse-wiring-batch10.mjs';
 import {hitReasons} from './muse-wiring-stock.mjs';
 import {pushLogView} from './muse-wiring-batch16.mjs';
-import {reviewView} from './muse-wiring-batch14.mjs';
+import {reviewView, learningView} from './muse-wiring-batch14.mjs';
+import {fetchTencentQuote, crossCheckQuotes} from './muse-quote-backup.mjs';
 import {holdingsView} from './muse-wiring-batch15.mjs';
 
 const INPUTS = [
   'patterns', 'fourteen', 'rules36', 'pools', 'bars', 'ledgerA', 'ledgerB',
   'positions', 'account', 'declaredAccount', 'order', 'radar', 'series', 'notify',
-  'reviewEvidence', 'role', 'minutes'
+  'reviewEvidence', 'learning', 'riskLimits', 'role', 'minutes'
 ];
 
 // 第十七轮：只用候选页已取的真实回包组装核心链输入，不造数。
@@ -60,7 +61,7 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
   analyzePayload, analyzeCode, matchesPayload,
   strategy36Payload, strategy36Code, strategy36Date,
   paperPayload, ledgerPayload, statePayload,
-  pushLogPayload, pickReviewPayload, holdingsPayload, role, today } = {}) {
+  pushLogPayload, pickReviewPayload, holdingsPayload, learnPayload, role, today } = {}) {
   const pools = {};
   const wired = [];
   const skipped = [];
@@ -301,9 +302,49 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
     }
   }
 
+  // 第二十一轮：自动学习接 /api/learn-status（GET E，learningView 复用）。
+  // success 只映射 reviewed（学习运行成功≠已学会），绝不冒充 learned；
+  // 有禁用/缺因子如实降级 pending。
+  let learning = null;
+  if (role !== 'edit') skipped.push('learning:learn-status-edit-role-required');
+  else if (!learnPayload) skipped.push('learning:learn-status-unqueried');
+  else {
+    const view = learningView(learnPayload);
+    const sim = typeof learnPayload.source === 'string' && /mock|simulat|demo|fixture/i.test(learnPayload.source);
+    if (view.state !== 'ready') skipped.push(`learning:learn-status-state-${view.state}`);
+    else if (sim) skipped.push('learning:simulated-source');
+    else {
+      learning = { source: '/api/learn-status', status: view.status,
+        success: view.success, disabled: view.disabled.length,
+        missingFactor: view.missingFactor.length, outOfSample: view.outOfSample.length,
+        learningState: view.success ? 'reviewed' : 'pending' };
+      wired.push(`learning:${view.success ? '学习运行成功(reviewed,不冒充learned)' : '未成功(pending)'}禁用${learning.disabled}/缺因子${learning.missingFactor}/样本外${learning.outOfSample}(/api/learn-status)`);
+    }
+  }
+
+  // 第二十一轮：风控阈值接 /api/holdings cfg（C09 证据字段 maxPosPct/stopPct）。
+  // 只认数值型且 0<值<=100，字符串百分比不猜；drawdown 仍需 peakEquity
+  // （无证据来源不造），阈值接通但回撤判定如实待峰值输入。
+  let riskLimits = null;
+  const cfg = holdingsPayload && typeof holdingsPayload.cfg === 'object' ? holdingsPayload.cfg : null;
+  const pct = v => (typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 100) ? v : null;
+  if (role !== 'edit') skipped.push('riskLimits:holdings-edit-role-required');
+  else if (!cfg) skipped.push('riskLimits:holdings-cfg-unqueried');
+  else {
+    const maxConcentrationPct = pct(cfg.maxPosPct);
+    const drawdownThresholdPct = pct(cfg.stopPct);
+    if (maxConcentrationPct == null && drawdownThresholdPct == null)
+      skipped.push('riskLimits:cfg-values-not-numeric');
+    else {
+      riskLimits = { source: '/api/holdings cfg', maxConcentrationPct, drawdownThresholdPct,
+        reducePct: pct(cfg.reducePct), takePct: pct(cfg.takePct) };
+      wired.push(`riskLimits:单票上限${maxConcentrationPct ?? '缺失'}%/止损${drawdownThresholdPct ?? '缺失'}%(/api/holdings cfg,回撤判定待peakEquity)`);
+    }
+  }
+
   return { pools: poolCount ? pools : null, bars, fourteen, patterns,
     rules36, ledgerA, ledgerB, positions, account, radar, notify,
-    reviewEvidence, review, declaredAccount, wired, skipped };
+    reviewEvidence, review, declaredAccount, learning, riskLimits, wired, skipped };
 }
 
 export function coreChainSummary(r) {
@@ -314,7 +355,7 @@ export function coreChainSummary(r) {
   const stages = r.stages
     ? Object.entries(r.stages).map(([k, v]) => `${k}=${v?.status ?? 'missing'}`).join(',')
     : `quote=${r.stage === 'quote' ? r.status : 'missing'}`;
-  return `${quote} 来源:sina-free单源 已接:${(r.wired || []).join(';') || '无'} 阶段:${stages} 裁决:${r.verdict?.status ?? r.status ?? 'missing'} 缺失项:${(r.missingInputs || []).join(',')}`;
+  return `${quote} 来源:${r.crossCheck?.verified ? 'sina+tencent双源一致' : 'sina-free单源'} 已接:${(r.wired || []).join(';') || '无'} 阶段:${stages} 裁决:${r.verdict?.status ?? r.status ?? 'missing'} 缺失项:${(r.missingInputs || []).join(',')}`;
 }
 
 export async function runCoreChain({
@@ -342,14 +383,16 @@ export async function runCoreChain({
   notify,
   reviewPrices,
   reviewEvidence,
-  declaredAccount
+  declaredAccount,
+  learning,
+  riskLimits,
+  backupFetchImpl
 }) {
   const values = {
     patterns, fourteen, rules36, pools, bars, ledgerA, ledgerB, positions,
-    account, declaredAccount, order, radar, series, notify, reviewEvidence, role, minutes
+    account, declaredAccount, order, radar, series, notify, reviewEvidence, learning, riskLimits, role, minutes
   };
   const missingInputs = INPUTS.filter(k => values[k] == null);
-  missingInputs.push('single-source-no-backup');
 
   const key = market + code;
   const fetched = await fetchSinaQuotes([key], {
@@ -357,15 +400,36 @@ export async function runCoreChain({
     expectedDate: targetDay
   });
   const raw0 = fetched?.quotes?.[key] ?? null;
-  const raw = raw0?.status === 'ok' && payloadRejection(raw0) ? null : raw0;
+  let raw = raw0?.status === 'ok' && payloadRejection(raw0) ? null : raw0;
+  let prefetchedBackup = null, failover = false;
 
+  // 主源缺失/旧日期而备份源当日 ok：故障切换用备份价进链，
+  // 如实标 failover 单源，不冒充双源验证。
+  if ((!raw || raw.status !== 'ok') && backupFetchImpl) {
+    prefetchedBackup = await fetchTencentQuote(key, { fetchImpl: backupFetchImpl, expectedDate: targetDay });
+    if (prefetchedBackup?.status === 'ok') {
+      raw = { ...prefetchedBackup, status: 'ok', failoverFrom: raw?.status ?? 'missing' };
+      failover = true;
+    }
+  }
   if (!raw || raw.status !== 'ok') {
+    // stale 主源也取备份交叉核价（同旧日期一致只证明双源同价，
+    // 不把 stale 升级为信号）；备份失败如实单源。
+    let staleBackup = null, staleCross = null;
+    if (raw?.status === 'stale' && backupFetchImpl) {
+      staleBackup = prefetchedBackup?.date === raw.date ? { ...prefetchedBackup, status: 'ok' }
+        : await fetchTencentQuote(key, { fetchImpl: backupFetchImpl, expectedDate: raw.date });
+      staleCross = crossCheckQuotes({ ...raw, status: 'ok' }, staleBackup);
+    }
+    if (!staleCross?.verified) missingInputs.push('single-source-no-backup');
     const status = raw?.status || 'missing';
     const result = {
       status,
       stage: 'quote',
       candidate: false,
-      singleSource: true,
+      singleSource: !staleCross?.verified,
+      backup: staleBackup,
+      crossCheck: staleCross,
       quote: raw,
       missingInputs,
       wired: wired || [],
@@ -378,15 +442,25 @@ export async function runCoreChain({
     return result;
   }
 
+  // 第二十一轮：腾讯第二源交叉验证（注入 backupFetchImpl 才取，不假执行）
+  const backupRaw = failover ? null : backupFetchImpl
+    ? await fetchTencentQuote(key, { fetchImpl: backupFetchImpl, expectedDate: targetDay })
+    : null;
+  const crossCheck = failover ? { state: 'backup-only-failover', verified: false, from: raw.failoverFrom }
+    : crossCheckQuotes(raw, backupRaw);
+  if (!crossCheck.verified) missingInputs.push('single-source-no-backup');
   const at = Date.parse(`${raw.date}T${raw.time}+08:00`);
   const quotes = [{
     code,
     price: raw.price,
     prevClose: raw.prevClose,
     at,
-    source: 'sina',
+    source: failover ? 'tencent' : 'sina',
     kind: 'native'
   }];
+  if (backupRaw?.status === 'ok') quotes.push({
+    code, price: backupRaw.price, prevClose: backupRaw.prevClose,
+    at: backupRaw.at, source: 'tencent', kind: 'native' });
   const fused = fuseQuotes(quotes, now);
   const pipeline = runPipeline({
     provenance: 'real',
@@ -403,7 +477,7 @@ export async function runCoreChain({
       price: raw.price,
       quoteAt: at
     },
-    backup: null,
+    backup: backupRaw?.status === 'ok' ? { code, price: backupRaw.price, quoteAt: backupRaw.at, source: 'tencent' } : null,
     series,
     pools,
     bars,
@@ -419,7 +493,10 @@ export async function runCoreChain({
     notify,
     reviewPrices,
     reviewEvidence,
-    declaredAccount
+    declaredAccount,
+    learningState: learning?.learningState ?? 'pending',
+    maxConcentrationPct: riskLimits?.maxConcentrationPct ?? undefined,
+    drawdownThresholdPct: riskLimits?.drawdownThresholdPct ?? undefined
   });
   const age = now - at;
   const result = {
@@ -433,11 +510,13 @@ export async function runCoreChain({
       at,
       date: raw.date,
       time: raw.time,
-      source: 'sina-free',
+      source: failover ? 'tencent-free-failover' : 'sina-free',
       kind: 'native'
     },
     fused,
-    singleSource: true,
+    backup: backupRaw,
+    crossCheck,
+    singleSource: !crossCheck.verified,
     quoteAgeMs: age,
     fresh: age >= 0 && age <= 15000,
     wired: wired || [],

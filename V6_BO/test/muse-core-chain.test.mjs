@@ -271,3 +271,49 @@ test('derive增量红方: 旧回执/秒级ts/同刻冲突/空白hash/窗口矛�
     brokerVerified:true,canTrade:true,source:'mock'}});
   assert.equal(mock.declaredAccount,null);
 });
+
+// 第二十一轮增量：自动学习/风控阈值/腾讯第二源（夹具构造，不冒充真实回包验收）
+import {parseTencentQuote,crossCheckQuotes} from '../public/nova/muse-quote-backup.mjs';
+const tencentLine=(key='sh600000',code='600000',price='10.10',ts='20261219095955')=>{
+  const p=Array(35).fill('0');p[0]='1';p[1]='PF';p[2]=code;p[3]=price;p[4]='9.90';p[5]='10.00';p[30]=ts;p[33]='10.20';p[34]='9.80';
+  return `v_${key}="${p.join('~')}";`;};
+test('derive: 学习成功只到reviewed不冒充learned,缺因子pending,查看角色不接',()=>{
+  const ok=deriveCoreInputs({code:'600000',role:'edit',learnPayload:{status:'ok',success:true,rows:[{enabled:true}]}});
+  assert.equal(ok.learning.learningState,'reviewed');assert.equal(ok.learning.success,true);
+  const bad=deriveCoreInputs({code:'600000',role:'edit',learnPayload:{status:'ok',success:true,rows:[{missingFactors:['x']}]}});
+  assert.equal(bad.learning.learningState,'pending');assert.equal(bad.learning.missingFactor,1);
+  const view=deriveCoreInputs({code:'600000',role:'view',learnPayload:{status:'ok',success:true,rows:[]}});
+  assert.equal(view.learning,null);assert.ok(view.skipped.includes('learning:learn-status-edit-role-required'));
+});
+test('derive: 风控阈值只认数值0-100,字符串百分比不猜',()=>{
+  const d=deriveCoreInputs({code:'600000',role:'edit',holdingsPayload:{items:[],cfg:{maxPosPct:30,stopPct:8,reducePct:'15'}}});
+  assert.equal(d.riskLimits.maxConcentrationPct,30);assert.equal(d.riskLimits.drawdownThresholdPct,8);
+  assert.equal(d.riskLimits.reducePct,null);
+  const s=deriveCoreInputs({code:'600000',role:'edit',holdingsPayload:{items:[],cfg:{maxPosPct:'30',stopPct:150}}});
+  assert.equal(s.riskLimits,null);assert.ok(s.skipped.includes('riskLimits:cfg-values-not-numeric'));
+});
+test('腾讯第二源: 解析/串股/旧日期/价差冲突如实',()=>{
+  const q=parseTencentQuote(tencentLine(),'sh600000','2026-12-19');
+  assert.equal(q.status,'ok');assert.equal(q.price,10.1);assert.equal(q.date,'2026-12-19');
+  assert.equal(parseTencentQuote(tencentLine('sz000001','000001'),'sh600000','2026-12-19').status,'missing');
+  assert.equal(parseTencentQuote(tencentLine('sh600000','600000','10.10','20261218161449'),'sh600000','2026-12-19').status,'stale');
+  assert.equal(crossCheckQuotes({status:'ok',price:10.1,date:'2026-12-19'},q).verified,true);
+  const conflict=parseTencentQuote(tencentLine('sh600000','600000','10.20'),'sh600000','2026-12-19'); // 价差约1%且在高低内
+  assert.equal(crossCheckQuotes({status:'ok',price:10.1,date:'2026-12-19'},conflict).state,'price-conflict');
+});
+test('核心链: 双源一致singleSource=false且missing无single-source,备份失败如实单源',async()=>{
+  const r=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55')),
+    backupFetchImpl:async()=>resp(tencentLine())});
+  assert.equal(r.crossCheck.verified,true);assert.equal(r.singleSource,false);
+  assert.ok(!r.missingInputs.includes('single-source-no-backup'));assert.match(r.summary,/双源一致/);
+  const r2=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55')),
+    backupFetchImpl:async()=>{throw new Error('down');}});
+  assert.equal(r2.singleSource,true);assert.ok(r2.missingInputs.includes('single-source-no-backup'));
+});
+test('核心链红方: 主源stale备份当日ok故障切换,标failover单源不冒充双源',async()=>{
+  const r=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-18','15:00:00')),
+    backupFetchImpl:async()=>resp(tencentLine())});
+  assert.equal(r.quote.source,'tencent-free-failover');assert.equal(r.crossCheck.state,'backup-only-failover');
+  assert.equal(r.singleSource,true);assert.ok(r.missingInputs.includes('single-source-no-backup'));
+  assert.notEqual(r.status,'candidate');
+});
