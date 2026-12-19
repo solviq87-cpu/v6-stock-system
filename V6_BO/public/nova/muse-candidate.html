@@ -218,7 +218,7 @@ let lastKlineCode = null;
 let lastKlinePeriod = null;
 let lastAnalyzePayload = null;
 let lastAnalyzeCode = null;
-const gen = { market: 0, pools: 0, stock: 0, kline: 0 };
+const gen = { market: 0, pools: 0, stock: 0, kline: 0, core: 0 };
 const searchSess = createSearchSession();
 
 function setStep(n, cls, text) {
@@ -633,6 +633,7 @@ $('btnCoreChain').onclick = async () => {
   const code = ($('inCode').value.trim() || selectedCode || '');
   const out = $('outCoreChain');
   if (!/^\d{6}$/.test(code)) { out.textContent = '请先在个股区输入 6 位代码。'; return; }
+  const gCore = ++gen.core;
   out.textContent = '核心链运行中…';
   const now = Date.now();
   const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date(now));
@@ -640,11 +641,33 @@ $('btnCoreChain').onclick = async () => {
   const hh = Number(parts.find(p => p.type === 'hour')?.value || 0);
   const mm = Number(parts.find(p => p.type === 'minute')?.value || 0);
   try {
-    const derived = deriveCoreInputs({ code, poolsView, klineRows: lastKlineRows, klineCode: lastKlineCode, klinePeriod: lastKlinePeriod, analyzePayload: lastAnalyzePayload, analyzeCode: lastAnalyzeCode, matchesPayload });
+    // 第十九轮：rules36/双账点击时新鲜取数（编辑路由，查看角色不发请求，
+    // apiGet 权限守卫兜底）；单路失败如实缺失不遮蔽其余。雷达用已取 state。
+    const grab = async (route) => {
+      if (sessionRole !== 'edit') return null;
+      try { return await apiGet(route); } catch { return null; }
+    };
+    const s36Date = /^\d{4}-\d{2}-\d{2}$/.test(tradeDay ?? '') ? tradeDay : null;
+    const grabState = async () => { try { return await apiGet('/api/state'); } catch { return null; } };
+    const [strategy36Payload, paperPayload, ledgerPayload, freshState] = await Promise.all([
+      s36Date ? grab(`/api/research/strategy36?symbol=${code}&date=${s36Date}`) : null,
+      grab('/api/paper'),
+      grab('/api/paper/ledger'),
+      grabState(),
+    ]);
+    if (gCore !== gen.core || ($('inCode').value.trim() || selectedCode || '') !== code) {
+      out.textContent = '输入已变化，核心链已取消（防串股）。'; return;
+    }
+    const derived = deriveCoreInputs({ code, poolsView, klineRows: lastKlineRows, klineCode: lastKlineCode, klinePeriod: lastKlinePeriod, analyzePayload: lastAnalyzePayload, analyzeCode: lastAnalyzeCode, matchesPayload,
+      strategy36Payload, strategy36Code: strategy36Payload ? code : null, strategy36Date: s36Date,
+      paperPayload, ledgerPayload, statePayload: freshState ?? statePayload });
     const r = await runCoreChain({ code, market: /^[69]/.test(code) ? 'sh' : 'sz',
       fetchImpl: (u, o) => fetch(u, o), now, role: sessionRole ?? 'view',
       targetDay: day, isTradingDay: ![0, 6].includes(new Date(now).getDay()), minutes: hh * 60 + mm,
-      pools: derived.pools, bars: derived.bars, fourteen: derived.fourteen, patterns: derived.patterns, wired: derived.wired });
+      pools: derived.pools, bars: derived.bars, fourteen: derived.fourteen, patterns: derived.patterns,
+      rules36: derived.rules36, ledgerA: derived.ledgerA, ledgerB: derived.ledgerB,
+      positions: derived.positions, account: derived.account, radar: derived.radar,
+      wired: derived.wired });
     out.textContent = r.summary;
   } catch (e) { out.textContent = '核心链失败：' + errText(e); }
 };

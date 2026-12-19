@@ -2,7 +2,7 @@ import {fetchSinaQuotes} from './muse-closure-batch4.mjs';
 import {fuseQuotes} from './takeover-03.mjs';
 import {runPipeline} from './muse-pipeline.mjs';
 import {payloadRejection} from './muse-wiring-state.mjs';
-import {fourteenView} from './muse-wiring-batch10.mjs';
+import {fourteenView, strategy36View, paperView} from './muse-wiring-batch10.mjs';
 import {hitReasons} from './muse-wiring-stock.mjs';
 
 const INPUTS = [
@@ -16,9 +16,40 @@ const INPUTS = [
 // ready/empty 池纳入；klineRows 来自 /api/kline，代码不一致整组丢弃。
 // 第十八轮：十四条件接 /api/analyze 真实回包（fourteenView 已复算
 // val/op/threshold，unknown 不造 value）；形态接 /api/v6/matches 命中
-// 原因，但无时点/数值，pipeline 判 unknown 不冒充 hit。rules36 仍缺失。
+// 原因，但无时点/数值，pipeline 判 unknown 不冒充 hit。
+// 第十九轮：rules36 接 /api/research/strategy36（research_candidate
+// 是研究候选非正式命中，绝不转 hit；仅 not_matched 且 checks 复算
+// 一致可判 miss，其余 unknown）；双账接 /api/paper + /api/paper/ledger
+// （paperView ready 才纳入，两侧独立提取不互补，account 不造 verified）；
+// 雷达接已取 /api/state 的 opportunityRadar.items（仅本股带时点事件，
+// 无本股事件不冒充 radar ok）。
+// 数值时点只认毫秒 epoch(>=1e12),秒级不猜单位判缺失
+const epochMs = v => (Number.isFinite(v) && v >= 1e12) ? v
+  : (typeof v === 'string' && v.includes('T') && Number.isFinite(Date.parse(v)) ? Date.parse(v) : null);
+const finOrNull = v => Number.isFinite(v) ? v : null;
+function ledgerSide(acct) {
+  if (!acct || typeof acct !== 'object') return null;
+  const acc = acct.accounting && typeof acct.accounting === 'object' ? acct.accounting : {};
+  const ce = acc.cashEvidence && typeof acc.cashEvidence === 'object' ? acc.cashEvidence : {};
+  return {
+    accountId: acct.accountId ?? ce.accountId ?? acc.accountId ?? null,
+    date: ce.day ?? acc.day ?? null,
+    revision: ce.revision ?? acc.revision ?? null,
+    fingerprint: ce.fingerprint ?? acc.fingerprint ?? null,
+    status: ce.status ?? acc.status ?? null,
+    cash: finOrNull(acc.cash ?? acct.cash),
+    availableCash: finOrNull(acc.availableCash),
+    reservedCash: finOrNull(acc.reservedCash),
+    equity: finOrNull(acct.equity ?? acc.equity),
+    marketValue: finOrNull(acct.marketValue ?? acc.marketValue),
+    positions: Array.isArray(acc.positions) ? acc.positions
+      : Array.isArray(acct.positions) ? acct.positions : null
+  };
+}
 export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klinePeriod,
-  analyzePayload, analyzeCode, matchesPayload } = {}) {
+  analyzePayload, analyzeCode, matchesPayload,
+  strategy36Payload, strategy36Code, strategy36Date,
+  paperPayload, ledgerPayload, statePayload } = {}) {
   const pools = {};
   const wired = [];
   const skipped = [];
@@ -97,7 +128,81 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
     wired.push(`patterns:${patternItems.length}命中原因(/api/v6/matches,无时点数值未判)`);
   } else skipped.push(matchesPayload ? 'patterns:no-hit-record-not-miss' : 'patterns:matches-unqueried');
 
-  return { pools: poolCount ? pools : null, bars, fourteen, patterns, wired, skipped };
+  let rules36 = null;
+  if (strategy36Code !== code || !strategy36Payload) skipped.push('rules36:strategy36-unqueried-or-code-mismatch');
+  else {
+    const view = strategy36View(strategy36Payload, { code, date: strategy36Date });
+    if ((view.state === 'ready' || view.state === 'partial') && view.evaluations.length) {
+      const time = epochMs(view.asOf);
+      const idCount = new Map();
+      for (const e of view.evaluations) idCount.set(String(e.id ?? e.name ?? ''), (idCount.get(String(e.id ?? e.name ?? '')) || 0) + 1);
+      rules36 = view.evaluations.map(e => {
+        const checks = Array.isArray(e.checks) ? e.checks : [];
+        const passCount = checks.filter(c => c.pass === true).length;
+        const determinable = checks.length > 0 && checks.every(c => c.pass === true || c.pass === false);
+        // 仅 not_matched 且复算确有未过项可判 miss；research_candidate
+        // 全过也只是研究候选，value=null 判 unknown，不冒充正式 hit。
+        const miss = e.status === 'not_matched' && determinable && passCount < checks.length && idCount.get(String(e.id ?? e.name ?? '')) === 1;
+        return {
+          code, id: `rule36-${e.id ?? e.name ?? 'unnamed'}`,
+          time, value: miss ? passCount : null,
+          threshold: checks.length || null, op: '==',
+          basis: `strategy36:${e.id ?? ''}:${e.status ?? 'unknown'}`,
+          source: '/api/research/strategy36'
+        };
+      });
+      wired.push(`rules36:${view.counts.researchCandidate}研究候选/${view.counts.notMatched}未命中/${view.counts.insufficient}未判定/${view.counts.disabled}停用(/api/research/strategy36,研究口径不判正式hit)`);
+    } else skipped.push(`rules36:state-${view.state}`);
+  }
+
+  let ledgerA = null, ledgerB = null, positions = null, account = null;
+  if (!paperPayload || !ledgerPayload) skipped.push('ledger:paper-unqueried-or-view-role');
+  else {
+    const views = paperView(paperPayload, ledgerPayload);
+    // 双账户都 ready 时取账日最新者,不让旧 pool 遮蔽新 pre
+    const ready = views.filter(v => v.state === 'ready')
+      .sort((a, b) => String(b.day ?? '').localeCompare(String(a.day ?? '')))[0];
+    if (!ready) skipped.push(`ledger:not-ready(${views.map(v => `${v.key}:${v.state}`).join(',')})`);
+    else {
+      ledgerA = ledgerSide(paperPayload.paper?.[ready.key]);
+      ledgerB = ledgerSide(ledgerPayload.paper?.[ready.key]);
+      if (!ledgerA || !ledgerB || String(ledgerA.accountId) !== String(ready.accountId) ||
+          String(ledgerB.accountId) !== String(ready.accountId)) {
+        ledgerA = ledgerB = null;
+        skipped.push('ledger:side-extract-mismatch');
+      } else if ((ready.positions || []).some(p => p?.accountId != null && String(p.accountId) !== String(ready.accountId))) {
+        ledgerA = ledgerB = null;
+        skipped.push('ledger:position-account-cross');
+      } else {
+        positions = (ready.positions || []).map(p => ({ ...p, accountId: ready.accountId }));
+        // 不造 verified：canTrade 由 pipeline 如实判 unverified。
+        account = { accountId: ready.accountId, availableCash: ready.availableCash };
+        wired.push(`ledger:${ready.key}双账对账一致(/api/paper+/api/paper/ledger,持仓${positions.length}行)`);
+      }
+    }
+  }
+
+  let radar = null;
+  const radarItems = statePayload?.opportunityRadar?.items;
+  if (!Array.isArray(radarItems)) skipped.push('radar:state-opportunityRadar-unqueried');
+  else {
+    const own = radarItems
+      .filter(e => e && String(e.code ?? e.symbol ?? '') === code &&
+        typeof (e.type ?? e.kind) === 'string' && (e.type ?? e.kind).trim())
+      .map(e => ({
+        code, type: (e.type ?? e.kind).trim(),
+        at: epochMs(e.at ?? e.time ?? e.ts),
+        ruleVersion: e.ruleVersion ?? null, window: e.window ?? null
+      }))
+      .filter(e => e.at != null);
+    if (own.length) {
+      radar = own;
+      wired.push(`radar:${own.length}本股事件(/api/state opportunityRadar)`);
+    } else skipped.push('radar:no-own-timed-event-not-ok');
+  }
+
+  return { pools: poolCount ? pools : null, bars, fourteen, patterns,
+    rules36, ledgerA, ledgerB, positions, account, radar, wired, skipped };
 }
 
 export function coreChainSummary(r) {
