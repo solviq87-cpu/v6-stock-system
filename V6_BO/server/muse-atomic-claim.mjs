@@ -6,7 +6,7 @@
 // expiresAt 并推进 fencing 代次 gen，回收者 gen+1，下游可用
 // fencingToken 拒绝旧持有人。占位文件 0600、元数据大小上限、
 // expiresAt 远期伪造按损坏处理（宽限后回收）。
-import { open, readFile, rename, unlink, mkdir, link, stat, rmdir, rm, utimes, writeFile } from 'node:fs/promises';
+import { open, readFile, rename, unlink, mkdir, link, stat, rmdir, rm, utimes, writeFile, readdir } from 'node:fs/promises';
 import { createHash, randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 
@@ -303,5 +303,66 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000,
     };
   }
 
-  return { claim };
+  // batch28b：tombstone/孤儿 tmp 回收——旧口径每键释放留墓碑文件
+  // 永不清理，多键写致文件/inode 无界增长（实测 50 键留 50 文件，
+  // 无 prune API）。只删 released 且 releasedAt 早于 retention 的
+  // 墓碑：互斥临界区内重读核 token/gen/releasedAt 后删，与
+  // claim/renew/release 同一原子域，不删活跃占位。retention 应
+  // 不小于幂等记录 TTL（executor 以 ttlMs 传入）：记录过期后同键
+  // 本就允许重执行，fencing 代次重置与该口径一致；retention 内
+  // 墓碑保留，旧 fencingToken 不复现。单次删除上限防回收本身
+  // 成为 IO 洪泛；mtime 先行便宜过滤，不逐文件读内容。
+  async function prune({ retentionMs = MAX_TTL_MS, limit = 256 } = {}) {
+    if (!Number.isFinite(retentionMs) || retentionMs < 0)
+      throw new Error('atomic-claim: retentionMs 必须为非负有限数');
+    if (!Number.isSafeInteger(limit) || limit < 1) limit = 256;
+    const cutoff = now() - retentionMs;
+    let names;
+    try { names = await readdir(dir); }
+    catch (e) {
+      if (e?.code === 'ENOENT') return { deleted: 0, tmpDeleted: 0 };
+      throw e;
+    }
+    let deleted = 0, tmpDeleted = 0;
+    for (const name of names) {
+      const file = join(dir, name);
+      if (name.includes('.claim.tmp-')) {
+        // publish 孤儿 tmp（崩溃残留）：发布在互斥内瞬时完成，
+        // mtime 超 1 小时必为孤儿，删之不影响活跃发布。
+        try {
+          const st = await stat(file);
+          if (st.isFile() && Date.now() - st.mtimeMs > 3600_000) {
+            await unlink(file); tmpDeleted++;
+          }
+        } catch { /* 已被清理/竞态，跳过 */ }
+        continue;
+      }
+      if (!name.endsWith('.claim') || deleted >= limit) continue;
+      let first;
+      try {
+        const st = await stat(file);
+        if (!st.isFile() || st.mtimeMs >= cutoff) continue;
+        first = await readMeta(file);
+      } catch { continue; }
+      const m = first?.meta;
+      if (!m || m.released !== true ||
+          !Number.isFinite(m.releasedAt) || m.releasedAt >= cutoff)
+        continue;
+      try {
+        const removed = await withMutex(file, async () => {
+          const cur = (await readMeta(file))?.meta;
+          if (!cur || cur.released !== true ||
+              cur.token !== m.token || cur.gen !== m.gen ||
+              cur.releasedAt !== m.releasedAt ||
+              cur.releasedAt >= cutoff) return false;
+          await unlink(file);
+          return true;
+        });
+        if (removed) deleted++;
+      } catch { /* 互斥超时/竞态跳过，下轮再回收 */ }
+    }
+    return { deleted, tmpDeleted };
+  }
+
+  return { claim, prune };
 }

@@ -206,7 +206,9 @@ export function validateEnvelope(payload, { kind = 'any', structuralOnly = false
               if (num !== null && (num < 0 || num > 100)) {
                 bad = `信封字段 ${k} 越界（>100）`; return;
               }
-              if (num === null && typeof v !== 'object') {
+              // batch28a：coverage:{pct:50}/[50] 对象包装低覆盖不放行，
+              // 完整性只认标量数值/百分比串，对象形一律类型非法。
+              if (num === null) {
                 bad = `信封字段 ${k} 类型非法`; return;
               }
             }
@@ -257,7 +259,13 @@ export function validateEnvelope(payload, { kind = 'any', structuralOnly = false
   if (!structuralOnly) {
     for (const node of allNodes(payload)) {
       const nv = nodeView(node);
-      if ('ack' in nv && isExplicitFalseFlag(nv.ack) &&
+      // batch28a：ack:0n/Symbol/{}/[] 非标量确认不放行（ack 只认
+      // 明确标量真值/否定词表，对象包装不可信）。
+      if ('ack' in nv && nv.ack != null &&
+          (isExplicitFalseFlag(nv.ack) ||
+           (typeof nv.ack === 'bigint' && nv.ack <= 0n) ||
+           typeof nv.ack === 'symbol' || typeof nv.ack === 'function' ||
+           (typeof nv.ack === 'object')) &&
           (kind === 'ack' || 'data' in nv || 'result' in nv ||
            'ok' in nv || 'success' in nv))
         return { ok: false, state: 'invalid', reason: 'ack 明确未确认，不报成功' };
@@ -466,7 +474,14 @@ function probeAllKeys(obj) {
 export function semanticsEntryGate(id, payload) {
   if (payload == null) return { ok: true, empty: true };
   if (Array.isArray(payload)) {
-    if (!payload.length) return { ok: true, empty: true };
+    // batch28a：空数组命名属性（denied/ok=false/simulated/error）与
+    // 非空同口径，先查拒绝/模拟再判 empty，不因 length=0 绕过。
+    if (!payload.length) {
+      if (simulatedMarker(payload) || payloadRejection(payload))
+        return { ok: false, state: 'rejected',
+          reason: '空数组载荷命名属性含信封拒绝/模拟，不进 handler' };
+      return { ok: true, empty: true };
+    }
     // batch26a H1：数组载荷模拟判定与对象形同口径（此前只查拒绝/身份，
     // [{simulated:true}] 直达 handler 判真实通过）
     if (simulatedMarker(payload))
@@ -605,6 +620,18 @@ function authoritative(back) {
 }
 const numEq = (a, b) => a != null && b != null && typeof a !== 'boolean' && typeof b !== 'boolean' && typeof a !== 'bigint' && typeof b !== 'bigint' && Number.isFinite(Number(a)) && Number(a) === Number(b);
 const strEq = (a, b) => a != null && b != null && String(a) === String(b);
+// batch28a：缺席判定 id 规范形——行 id:1 与 body id:'01' 是同一标识的
+// 数字形态，仍在集合即未删除，不因字符串形态差异报已移除（虚假成功）。
+// 仅缺席/存在匹配用 idEqCanon，字段一致性仍用 strEq 严格口径。
+const idCanon = (v) => {
+  if (typeof v === 'bigint') return 'n:' + v;
+  if (typeof v === 'number' && Number.isSafeInteger(v)) return 'n:' + BigInt(v);
+  if (typeof v === 'string' && /^[+-]?\d+$/.test(v.trim()))
+    try { return 'n:' + BigInt(v.trim()); } catch { /* fallthrough */ }
+  return 's:' + String(v);
+};
+const idEqCanon = (a, b) => a != null && b != null && idCanon(a) === idCanon(b);
+const safeJson = (v) => { try { return JSON.stringify(v); } catch { return undefined; } };
 
 export function writePostcondition(route, body = {}, back, opts = {}) {
   const fail = (reason) => ({ ok: false, reason });
@@ -643,7 +670,7 @@ export function writePostcondition(route, body = {}, back, opts = {}) {
       if (body.action === 'remove') {
         if (body.code == null && body.id == null) return fail('remove 缺 code/id，无从核对');
         const remaining = auth.rows.filter((n) =>
-          (body.id != null ? idEq(n) : codeEq(n)) &&
+          (body.id != null ? idEqCanon(n.id ?? n.holdingId, body.id) : codeEq(n)) &&
           (body.accountId == null || n.accountId == null || strEq(n.accountId, body.accountId)));
         return remaining.length === 0 ? absenceOk('持仓已移除')
           : fail('权威集合仍含该持仓，删除未生效');
@@ -724,8 +751,15 @@ export function writePostcondition(route, body = {}, back, opts = {}) {
       if (prefs != null) {
         const match = auth.rows.some((n) => {
           const rp = n.prefs ?? n.preferences;
-          return isPlain(rp) && Object.entries(prefs).every(([k, v]) =>
-            JSON.stringify(rp[k]) === JSON.stringify(v));
+          // batch28a：prefs 循环/BigInt/Symbol 不抛错崩溃，safeJson
+          // undefined 即不可核对 fail-closed（Symbol 两侧均 undefined
+          // 不得判一致，须原始值严格相等才算）。
+          return isPlain(rp) && Object.entries(prefs).every(([k, v]) => {
+            const a = safeJson(rp[k]); const b = safeJson(v);
+            return a !== undefined && b !== undefined ? a === b : rp[k] === v &&
+              typeof v !== 'object' && typeof v !== 'symbol' &&
+              typeof v !== 'bigint' && typeof v !== 'function';
+          });
         });
         if (!match) return fail('权威回读接收偏好与写入不一致或缺失');
         checked = true;
@@ -743,7 +777,7 @@ export function writePostcondition(route, body = {}, back, opts = {}) {
     case '/api/risk-workbench/alerts': {
       if (['ack', 'acknowledge', 'dismiss', 'resolve'].includes(body.action)) {
         if (body.id == null || body.id === '') return fail('提醒 ack 缺 id，无从核对');
-        const rows = auth.rows.filter((n) => strEq(n.id ?? n.alertId, body.id));
+        const rows = auth.rows.filter((n) => idEqCanon(n.id ?? n.alertId, body.id));
         const done = ['acked', 'acknowledged', 'dismissed', 'resolved', 'closed'];
         if (rows.length)
           return rows.every((n) => done.includes(String(n.state ?? n.status ?? '').toLowerCase()))
@@ -786,7 +820,7 @@ export function writePostcondition(route, body = {}, back, opts = {}) {
     }
     case '/api/lock/revoke': {
       if (body.id == null || body.id === '') return fail('撤销缺 id，无从核对');
-      const rows = auth.rows.filter((n) => strEq(n.id ?? n.deviceId, body.id));
+      const rows = auth.rows.filter((n) => idEqCanon(n.id ?? n.deviceId, body.id));
       return rows.length === 0 ? absenceOk('设备已撤销') : fail('权威集合仍含该设备，撤销未生效');
     }
     case '/api/lock/devices': {
@@ -797,7 +831,7 @@ export function writePostcondition(route, body = {}, back, opts = {}) {
     }
     case '/api/lock/pending-approve': {
       if (body.req == null || body.req === '') return fail('待审批缺 req，无从核对');
-      const rows = auth.rows.filter((n) => strEq(n.req ?? n.id ?? n.requestId, body.req));
+      const rows = auth.rows.filter((n) => idEqCanon(n.req ?? n.id ?? n.requestId, body.req));
       return rows.length === 0 ? absenceOk('待审批已处理') : fail('权威集合仍含待审批请求');
     }
     case '/api/backtest': {
@@ -918,7 +952,13 @@ export function idempotencyScope(actor, route, body) {
   // canonical 编码类型域隔离（batch21 M4）：每类值带类型标签，
   // {__num:'-0'} 普通对象与 -0、"1"与1、[1]与{0:1}、Map/Set/Date/
   // RegExp/Error/undefined/null 互不碰撞；同意图（键序不同）仍同键。
-  const canon = (v, seen = new WeakMap()) => {
+  // batch28a：共享 DAG/深嵌防 DoS——节点预算+深度上限，超限抛受控
+  // 错误 fail-closed（不产出可碰撞的截断键、不栈溢出崩溃）；
+  // 数组命名属性/Symbol 键/非枚举键纳入 canon，不同意图不同键。
+  let budget = 20000;
+  const canon = (v, seen = new WeakMap(), depth = 0) => {
+    if (--budget < 0 || depth > 64)
+      throw new Error('idempotency-scope: 载荷过大/过深，fail-closed');
     if (v === null) return ['null'];
     if (v === undefined) return ['undef'];
     if (typeof v === 'number') return ['num', Object.is(v, -0) ? '-0' : String(v)];
@@ -933,18 +973,30 @@ export function idempotencyScope(actor, route, body) {
     if (seen.has(v)) return ['cycle'];
     seen.set(v, true);
     try {
-      if (Array.isArray(v)) return ['arr', v.map((x) => canon(x, seen))];
+      if (Array.isArray(v)) {
+        const named = Reflect.ownKeys(v)
+          .filter((k) => k !== 'length' &&
+            !(typeof k === 'string' && /^(0|[1-9]\d*)$/.test(k) && +k < v.length))
+          .map((k) => [typeof k === 'symbol' ? ['symkey', _identityId(k)] : ['key', k],
+            canon(v[k], seen, depth + 1)]);
+        return ['arr', v.map((x) => canon(x, seen, depth + 1)), named];
+      }
       if (v instanceof Map) {
-        const entries = [...v.entries()].map(([k, val]) => [canon(k, seen), canon(val, seen)]);
+        const entries = [...v.entries()].map(([k, val]) =>
+          [canon(k, seen, depth + 1), canon(val, seen, depth + 1)]);
         entries.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
         return ['map', entries];
       }
       if (v instanceof Set) {
-        const items = [...v].map((x) => canon(x, seen));
+        const items = [...v].map((x) => canon(x, seen, depth + 1));
         items.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
         return ['set', items];
       }
-      return ['obj', Object.keys(v).sort().map((k) => [k, canon(v[k], seen)])];
+      const keys = Reflect.ownKeys(v).sort((a, b) =>
+        String(a.description ?? a).localeCompare(String(b.description ?? b)));
+      return ['obj', keys.map((k) => [
+        typeof k === 'symbol' ? ['symkey', _identityId(k)] : ['key', k],
+        canon(v[k], seen, depth + 1)])];
     } finally { seen.delete(v); }
   };
   return JSON.stringify([canon(actor ?? null), canon(route ?? null), canon(body ?? {})]);

@@ -22,7 +22,8 @@ import {stripSensitive} from './muse-wiring-sensitive.mjs';
 
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
 const code6=c=>/^\d{6}$/.test(String(c??''));
-export const PIPELINE_STAGES=['guard','market','pool','evidence','radar','paper','notify','review','acceptance'];
+// batch28a：导出阶段表冻结，外部 push 不得污染 verdict 判定（状态污染）。
+export const PIPELINE_STAGES=Object.freeze(['guard','market','pool','evidence','radar','paper','notify','review','acceptance']);
 // 判定口径（编排默认，待主工程确认）：candidate 须十四+36全hit、无unknown、
 // 形态至少1 hit、行情新鲜、双账平衡、目标在池内。任一硬守卫失败=blocked；
 // 证据judged miss=rejected；覆盖/判据缺失=incomplete。模拟数据上限 candidate-simulated。

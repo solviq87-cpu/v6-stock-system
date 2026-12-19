@@ -14,6 +14,7 @@
 import { businessRejection } from '../public/nova/muse-wiring-runtime.mjs';
 import { redactText, stripSensitive } from '../public/nova/muse-wiring-sensitive.mjs';
 import { validateEnvelope } from '../public/nova/muse-wiring-envelope.mjs';
+import { expandedTooLarge, snapshotExpanded } from '../public/nova/muse-wiring-write.mjs';
 
 const MAX_BODY_BYTES = 256 * 1024;
 // batch27b（登记项落地）：GET 结果大小/深度/节点上限——旧口径无上限，
@@ -24,32 +25,11 @@ const MAX_GET_RESULT_CHARS = 8 * 1024 * 1024;
 const MAX_GET_RESULT_NODES = 10_000;
 const MAX_GET_RESULT_DEPTH = 64;
 function resultTooLarge(root) {
-  let nodes = 0, chars = 0;
-  const seen = new WeakSet();
-  const stack = [[root, 0]];
-  try {
-    while (stack.length) {
-      const [v, depth] = stack.pop();
-      if (depth > MAX_GET_RESULT_DEPTH) return true;
-      if (typeof v === 'string') {
-        chars += v.length;
-        if (chars > MAX_GET_RESULT_CHARS) return true;
-        continue;
-      }
-      if (!v || typeof v !== 'object') continue;
-      if (seen.has(v)) continue;
-      seen.add(v);
-      if (++nodes > MAX_GET_RESULT_NODES) return true;
-      for (const [k, val] of Object.entries(v)) {
-        chars += k.length;
-        if (chars > MAX_GET_RESULT_CHARS) return true;
-        stack.push([val, depth + 1]);
-      }
-    }
-  } catch { return true; } // 毒化 getter 预扫描抛错按超限/不可信拒绝
-  return false;
+  // batch28b：展开计数——共享引用 DAG 旧 WeakSet 去重只算一份，
+  // stripSensitive/JSON 展开爆炸（深度 12 实测 5s）；按访问次数计。
+  return expandedTooLarge(root, { maxNodes: MAX_GET_RESULT_NODES,
+    maxChars: MAX_GET_RESULT_CHARS, maxDepth: MAX_GET_RESULT_DEPTH });
 }
-
 export function createServerHandler({
   auth,
   writeExecutor,
@@ -77,38 +57,47 @@ export function createServerHandler({
     catch { return fail(500, 'internal-error'); }
   }
   async function handleInner({ method, url, headers = {}, body } = {}) {
-    // batch24b：headers 单次快照，getter 翻转/调用方中途改写不让
-    // 初检与写后复核读到两份身份；毒化 getter 如实 400 不抛穿。
+    // batch28b：method/url 只认原始字符串——数组/toString 对象经
+    // String() 强转曾绕过 permissionFor 严格口径（实测均 200）；
+    // url 长度上限防超大 query 解析放大。
+    if (typeof method !== 'string') return fail(405, 'method-not-allowed');
+    if (typeof url !== 'string') return fail(404, 'unknown-route');
+    if (url.length > 8192) return fail(414, 'uri-too-long');
+    const m = method;
+    // batch28b：headers 单遍扫描只提取所需三头并限条数——旧口径
+    // spread+多次 Object.entries 全扫描，30k 头单请求 227ms；
+    // 大小写重复冲突拒绝口径不变（batch26b/27b），无关头不读值
+    // （毒化 getter 不触发），后续 gate 只拿单头快照不再全扫。
+    const picked = {};
     try {
-      headers = headers && typeof headers === 'object' && !Array.isArray(headers)
-        ? { ...headers } : {};
+      if (headers && typeof headers === 'object' && !Array.isArray(headers)) {
+        let count = 0;
+        for (const k in headers) {
+          if (!Object.prototype.hasOwnProperty.call(headers, k)) continue;
+          if (++count > 512) return fail(400, 'too-many-headers');
+          const name = k.toLowerCase();
+          if (name !== 'authorization' && name !== 'x-idempotency-key' &&
+              name !== 'x-role') continue;
+          const v = headers[k];
+          if (v == null) continue;
+          if (name in picked && picked[name] !== v)
+            return fail(400, 'duplicate-header-conflict');
+          picked[name] = v;
+        }
+      }
     } catch { return fail(400, 'bad-headers'); }
-    // batch26b：敏感头大小写重复且值冲突一律拒绝——旧口径只取小写
-    // 一份，代理/适配层取另一份时身份/幂等键口径分叉（去重失效）。
-    for (const name of ['authorization', 'x-idempotency-key', 'x-role']) {
-      const vals = Object.entries(headers)
-        .filter(([k]) => k.toLowerCase() === name)
-        .map(([, v]) => v).filter((v) => v != null);
-      if (vals.length > 1 && vals.some((v) => v !== vals[0]))
-        return fail(400, 'duplicate-header-conflict');
-    }
+    const gateHeaders = 'authorization' in picked
+      ? { authorization: picked.authorization } : {};
+    const headerValue = (name) => picked[name];
     // batch26b：auth 抛错收敛 503，不裸 500（写后复核另带 state unknown）
     const safeGate = (args) => {
       try { return auth.authenticateAndAuthorize(args); }
       catch { return { ok: false, status: 503,
         reason: 'session-store-unavailable', session: null }; }
     };
-    const m = String(method ?? '');
-    // batch27b：头名大小写不敏感取值——X-IDEMPOTENCY-KEY 等变体旧
-    // 口径被忽略，头/体幂等键不一致也查不出，去重口径与代理分叉。
-    const headerValue = (name) => {
-      for (const [k, v] of Object.entries(headers))
-        if (k.toLowerCase() === name && v != null) return v;
-      return undefined;
-    };
     // 原始路径先查点段/编码分隔符：URL 解析器会归一化 /api/./x，
     // 归一化后再查等于放行，须在原始串上拒绝。
-    const rawUrl = String(url ?? '');
+    const rawUrl = url;
     // batch27b：WHATWG URL 解析器会剥除字面 tab/换行并修剪首尾空格，
     // '/api/sta\tte' 归一化成 '/api/state' 放行，与上游路由/日志口径
     // 分叉；原始串含控制字符/空格一律拒绝（合法请求须百分号编码）。
@@ -123,7 +112,7 @@ export function createServerHandler({
     let path;
     let query = {};
     try {
-      const u = new URL(String(url ?? ''), 'http://internal.invalid');
+      const u = new URL(url, 'http://internal.invalid');
       path = u.pathname;
       query = Object.fromEntries(u.searchParams.entries());
     } catch {
@@ -137,7 +126,7 @@ export function createServerHandler({
     if (m !== 'GET' && m !== 'POST') return fail(405, 'method-not-allowed');
 
     const gate = safeGate({
-      headers, method: m, route: path,
+      headers: gateHeaders, method: m, route: path,
       claimedRole: headerValue('x-role') ?? query.role,
     });
     if (!gate.ok) {
@@ -168,7 +157,7 @@ export function createServerHandler({
       // GET 中途吊销/降级复核（batch21 中风险）：handler 执行期间会话
       // 被吊销/降级/换主体，结果不透传。
       const recheck = safeGate({
-        headers, method: m, route: path });
+        headers: gateHeaders, method: m, route: path });
       // batch22 P4：读期间账户归属被移除/变更同样不透传
       const acctSet = (a) => a == null ? null
         : Array.isArray(a) ? [...a].sort().join('\n') : 'invalid';
@@ -214,11 +203,18 @@ export function createServerHandler({
     }
     // batch24b：正文以测长串解析快照，getter 翻转/apply 期间调用方
     // 改写 accountId 不得让执行与写后归属复核读到两份正文。
+    // batch28b：正文单遍快照（展开计数+克隆，getter 只读一次，
+    // 执行与写后归属复核同一份；DAG 正文不爆炸）
+    const snapBody = snapshotExpanded(body ?? {},
+      { maxNodes: 20000, maxChars: MAX_BODY_BYTES, maxDepth: 64 });
+    if (!snapBody.ok)
+      return snapBody.tooLarge ? fail(413, 'body-too-large')
+        : fail(400, 'bad-body');
+    body = snapBody.value;
     let bodyJson;
-    try { bodyJson = JSON.stringify(body ?? {}); } catch { return fail(400, 'bad-body'); }
+    try { bodyJson = JSON.stringify(body); } catch { return fail(400, 'bad-body'); }
     if (Buffer.byteLength(bodyJson, 'utf8') > MAX_BODY_BYTES)
       return fail(413, 'body-too-large');
-    try { body = JSON.parse(bodyJson); } catch { return fail(400, 'bad-body'); }
 
     const headerKey = headerValue('x-idempotency-key');
     // 头/体幂等键不一致拒绝（防代理/客户端口径分叉导致去重失效）
@@ -241,7 +237,7 @@ export function createServerHandler({
     }
     // 写后复核：会话吊销/降级之外，账户归属中途被移除同样不报成功
     // （apply 可能已落库，state unknown，禁止换键重写）。
-    const recheck = safeGate({ headers, method: m, route: path });
+    const recheck = safeGate({ headers: gateHeaders, method: m, route: path });
     if (!recheck.ok)
       return fail(recheck.status === 503 ? 503 : 403,
         recheck.status === 503 ? 'session-store-unavailable' : 'session-revoked-mid-write',
@@ -270,6 +266,10 @@ export function createServerHandler({
       if (!Number.isSafeInteger(outcomeStatus) ||
           outcomeStatus < 100 || outcomeStatus > 599)
         throw new Error('invalid-outcome-status');
+      // batch28b：outcome 展开量预扫描先于脱敏，DAG outcome 不透传
+      if (expandedTooLarge(rest, { maxNodes: MAX_GET_RESULT_NODES,
+          maxChars: 1024 * 1024, maxDepth: MAX_GET_RESULT_DEPTH }))
+        throw new Error('outcome-too-large');
       outcomeBody = JSON.parse(JSON.stringify(stripSensitive(rest),
         (k, v) => typeof v === 'bigint' ? String(v) : v));
     } catch {

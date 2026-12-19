@@ -1,13 +1,15 @@
 // 接管C类第二批隔离模块（02/03/04/05/08/10，共55编号）
 // 纯函数、无副作用、不发通知不写池；缺失三态 unknown，不显零不造数。
-export const BATCH2_IDS = {
+// batch28a：导出常量深冻结，外部 push 不得污染编号台账（状态污染）。
+export const BATCH2_IDS = Object.freeze({
   m02:["15.a","15.b","18.a","RT016"],
   m03:["RT003","RT019","RT049","RT105","MD29","MD30","SYS08","SYS37","SYS42","EV04","FLOW01","FLOW03"],
   m04:["17.a","27.a","28.a","31.a","31.b","32.j","FN090","FN115","RT088","SYS05","SYS06","STR01","STR05","EV01","FLOW02"],
   m05:["RT072","RT077","MD19","MD20","MD21","MD23","MD24","MD33","FLOW04","FLOW05"],
   m08:["C07","C25","RT094","RT103","SYS14","SYS23","SYS24","FLOW07","FLOW08"],
   m10:["UI06","UI12","UI13","ACT14","ACT15"],
-};
+});
+for (const v of Object.values(BATCH2_IDS)) Object.freeze(v);
 import {payloadRejection,simulatedMarker,isNegativeBasisText,rowRejection,todayShanghai,unboxPolicyPrimitive} from './muse-wiring-state.mjs';
 const fin=v=>typeof v==="number"&&Number.isFinite(v);
 const code6=c=>typeof c==="string"&&/^\d{6}$/.test(c); // batch25a 数字代码不判规范形
@@ -16,6 +18,12 @@ export function dedupeMoves(rows=[],now=Date.now()){
   if(!Array.isArray(rows))return[];
   const seen=new Map();
   for(const r of rows){ if(!code6(r?.code)||typeof r?.type!=="string"||!r.type.trim()||simulatedMarker(r)||rowRejection(r)) continue;
+    // batch28a：ruleVersion/window 对象形不得 String() 碰撞合并不同
+    // 版本（[object Object]），非标量版本行不可靠去重直接剔除；
+    // at 只认 number/可解析字符串，BigInt/布尔/对象不保留。
+    const verOk=v=>v==null||typeof v==="string"||typeof v==="number";
+    if(!verOk(r.ruleVersion)||!verOk(r.window))continue;
+    if(typeof r.at!=="number"&&typeof r.at!=="string")continue;
     const k=`${r.code}|${r.type}|${r.ruleVersion??""}|${r.window??""}`;
     const prev=seen.get(k);
     const ts=typeof r.at==="number"?r.at:Date.parse(r.at);
@@ -110,6 +118,15 @@ export function uiState({loading,error,rows,permission}={}){
   const permDenied=(v,d=0)=>{
     v=unboxPolicyPrimitive(v);
     if(v===false||(typeof v==='number'&&(!Number.isFinite(v)||v<=0)))return true;
+    // batch28a：BigInt/Symbol/Map/Set 权限否定同口径（0n/-1n/
+    // Symbol('denied')/{allowed:0n}/Set['denied']/Map allowed:false
+    // 此前 ready）。
+    if(typeof v==='bigint')return v<=0n;
+    if(typeof v==='symbol')return permDenied(String(v.description??''),d+1);
+    if(v instanceof Set)return d<3&&[...v].some(x=>permDenied(x,d+1));
+    if(v instanceof Map)return d<3&&[...v.entries()].some(([k,x])=>
+      (typeof k==='string'&&['allowed','granted','canread','hasaccess','permission']
+        .includes(k.toLowerCase())&&permDenied(x,d+1))||permDenied(k,d+1));
     if(typeof v==='string')return ['false','0','no','denied','not-allowed','notallowed',
       'unauthorized','unauthorised','forbidden','revoked','no-permission','nopermission',
       '无权限','未授权'].includes(v.trim().toLowerCase());

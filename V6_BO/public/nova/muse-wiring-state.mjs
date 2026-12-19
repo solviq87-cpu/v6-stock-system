@@ -298,6 +298,10 @@ export function hasAccessorProperty(p, depth = 0, seen = new WeakSet()) {
     return false;
   } catch { return true; } finally { seen.delete(p); }
 }
+// batch28a：显式非真实标志（isReal/real/isProduction/actual/genuine/
+// authentic 明确 false）与 simulated:true 同口径，不作真实数据。
+const SIM_REAL_KEYS = new Set(['isreal','real','isactual','actual',
+  'isgenuine','genuine','isauthentic','authentic','isproduction','production']);
 export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
   if (depth === 0 && p && typeof p === 'object' && hasAccessorProperty(p))
     return true;
@@ -314,6 +318,7 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
         if (/^(0|[1-9]\d*)$/.test(k)) continue;
         const nk = normKey(k); let v; try { v = p[k]; } catch { return true; }
         if (isSimBoolKey(nk) && isSimulatedFlagValue(v)) return true;
+        if (SIM_REAL_KEYS.has(nk) && isExplicitFalseFlag(v)) return true;
         if (SIM_STRONG_PROVENANCE_KEYS.has(nk) && provenanceSimulated(v, depth, true)) return true;
         if (v && typeof v === 'object' && simulatedMarker(v, depth + 1, seen)) return true;
       }
@@ -324,6 +329,7 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
       for (const [k, v] of p) {
         const nk = typeof k === 'string' ? normKey(k) : '';
         if (isSimBoolKey(nk) && isSimulatedFlagValue(v)) return true;
+        if (SIM_REAL_KEYS.has(nk) && isExplicitFalseFlag(v)) return true;
         if (envSimulated(nk, v)) return true;
         if (SIM_STRONG_PROVENANCE_KEYS.has(nk) && provenanceSimulated(v, depth, true)) return true;
         if (SIM_WEAK_PROVENANCE_KEYS.has(nk) && provenanceSimulated(v, depth, false)) return true;
@@ -353,6 +359,7 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
       let v; try { v = p[k]; } catch { return true; }
       const nk = normKey(typeof k === 'symbol' ? (k.description ?? '') : k);
       if (isSimBoolKey(nk) && isSimulatedFlagValue(v)) return true;
+      if (SIM_REAL_KEYS.has(nk) && isExplicitFalseFlag(v)) return true;
       if (envSimulated(nk, v)) return true;
       if (SIM_STRONG_PROVENANCE_KEYS.has(nk) && provenanceSimulated(v, depth, true)) return true;
       if (SIM_WEAK_PROVENANCE_KEYS.has(nk) && provenanceSimulated(v, depth, false)) return true;
@@ -633,8 +640,10 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
     // 弱状态仍仅信封层、业务行仍豁免（inRow 不进此层）。
     const statusLikeKeys = inRow ? [] : Object.keys(view).filter((k) =>
       ['status','state','result','verdict','decision','disposition','health',
-       'availability','access','permission'].includes(k) ||
-      k.endsWith('status') || k.endsWith('state'));
+       'availability','access','permission','outcome','conclusion'].includes(k) ||
+      k.endsWith('status') || k.endsWith('state') ||
+      // batch28a：authResult/finalVerdict/reviewDecision 强拒绝值同口径
+      k.endsWith('result') || k.endsWith('verdict') || k.endsWith('decision'));
     for (const key of statusLikeKeys) {
       const v = view[key];
       // 嵌套 status{}/state{} 空对象或数组冒充状态：信封层拒绝
@@ -645,12 +654,26 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
       if (typeof v === 'number' && v >= 400) return 'rejected';
       if (typeof v === 'string') {
         const raw = v.trim();
+        // batch28a：状态类键字符串 falsey（status:'0'/'-1'、result/state:
+        // 'false'/'no'/'none'、verdict/decision:'no'、access/permission/
+        // health/availability/disposition:'none'）与布尔 false 同口径拒绝；
+        // 后缀业务键（valuationStatus 等）不在此层，不误杀缺价口径。
+        if (['status','state','result','verdict','decision','disposition',
+            'health','availability','access','permission','outcome',
+            'conclusion'].includes(key) &&
+            /^(false|no|none|0|-1)$/i.test(raw) &&
+            // status/state/result 的 'none' 可能是无信号业务值，仅
+            // false/no/0/-1 强拒绝；none 只对权限/健康/可用类拒绝
+            !(/^(none)$/i.test(raw) &&
+              ['status','state','result','outcome','conclusion'].includes(key)))
+          return 'rejected';
         // batch27a：*Status/*State 后缀键的 missing/invalid/unknown 是
         // 业务字段歧义词（valuationStatus:'missing' 缺价口径），仅
         // 信封类前缀（session/auth/token/permission/health/service 等）
         // 才按拒绝判；denied/revoked/expired 等强词任意后缀键均拒绝。
         if (!['status','state','result','verdict','decision','disposition',
-            'health','availability','access','permission'].includes(key) &&
+            'health','availability','access','permission','outcome',
+            'conclusion'].includes(key) &&
             /^(missing|invalid|unknown)$/i.test(raw) &&
             !/^(session|auth|token|permission|access|health|service|system|connection|data|feed|account|login|user|device|network|server|api|gateway|channel|source|sync)/.test(key))
           continue;
@@ -775,8 +798,9 @@ export function rowRejection(row) {
   const strongStatus = /(^|-)(error|errors|failed|failure|fail|rejected|denied|locked|frozen|suspended|disabled|unauthorized|unauthenticated|forbidden|blocked|invalid|exception|unavailable|offline|down|revoked|banned|deactivated|invalidated|deleted|gone|conflict|maintenance|not-available|not-allowed|disallowed|fatal|crashed|bad-request|bad-gateway|rate-limit|rate-limited|unprocessable-entity|quarantined|blacklisted|terminated|circuit-open|overloaded|outage|critical|service-down|system-down)(-|$|:)/;
   for (const k of Object.keys(view).filter((x) =>
       ['status','state','result','verdict','decision','disposition','health',
-       'availability','access','permission'].includes(x) ||
-      x.endsWith('status') || x.endsWith('state'))) {
+       'availability','access','permission','outcome','conclusion'].includes(x) ||
+      x.endsWith('status') || x.endsWith('state') ||
+      x.endsWith('result') || x.endsWith('verdict') || x.endsWith('decision'))) {
     const v = view[k];
     if (typeof v === 'string') {
       const st = normText(v).replace(/([a-z0-9])([A-Z])/g, '$1-$2')

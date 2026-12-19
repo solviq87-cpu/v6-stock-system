@@ -145,6 +145,17 @@ export function redactText(value) {
     return /^[A-Za-z][A-Za-z0-9_-]*$/.test(d) ? d : tok;
   });
   s = s.replace(/\b(password|passwd|pwd|passphrase|token|secret|credential|api[_-]?key)%253[ad]/gi, '$1:');
+  // batch28a：多层百分号编码凭据形态（Bearer%20X、Authorization%253A
+  // Bearer X、password%2525253DX）——有限层解码标签/分隔符后按明文
+  // 口径脱敏，不整段解码正文（防误伤合法 % 编码文本）。
+  for (let i = 0; i < 4; i++) {
+    const next = s
+      .replace(/\b(Bearer|Basic)(?:%20|%2520|%252520|\+)([A-Za-z0-9._~+/=-]{4,})/gi, '$1 •••')
+      .replace(/\b(authorization|password|passwd|pwd|passphrase|token|secret|credential|api[_-]?key)(?:%3[ad]|%253[ad]|%25253[ad]|%2525253[ad]|&#37;3[ad]|&#x25;3[ad])\s*/gi, '$1:')
+      .replace(/\b(authorization\s*:\s*)(?:Bearer|Basic)(?:%20|\s+)[^\s,;]+/gi, '$1•••');
+    if (next === s) break;
+    s = next;
+  }
   s = s.replace(/\bpassw0rd\b/gi, 'password').replace(/\bp@ssw0rd\b/gi, 'password')
     .replace(/\bpa55word\b/gi, 'password').replace(/\bt0ken\b/gi, 'token')
     .replace(/\bs3cret\b/gi, 'secret').replace(/\bsecr3t\b/gi, 'secret');
@@ -363,16 +374,26 @@ function isSecretValueKey(key) {
 
 // 结构剥离：敏感键整键删除（持久化/视图模型用），递归处理数组与嵌套对象，防循环。
 export function stripSensitive(value, seen = new WeakSet(), depth = 0) {
+  // batch28a：共享 DAG 指数展开 DoS（d14 实测 11.8s）——完成态 memo
+  // 按对象缓存净化结果，共享子图只展开一次；祖先环仍走 seen 返回
+  // {}/[]。memo 仅本顶层调用内有效，不跨调用缓存（防状态污染）。
+  if (depth === 0 && value && typeof value === 'object')
+    return stripSensitiveInner(value, seen, depth, new WeakMap());
+  return stripSensitiveInner(value, seen, depth, null);
+}
+function stripSensitiveInner(value, seen = new WeakSet(), depth = 0, memo = null) {
   if (typeof value === 'string') return redactText(value);
   if (typeof value === 'function' || typeof value === 'symbol') return undefined;
   if (typeof value === 'bigint' || typeof value === 'number')
     return isSensitiveScalar(value) ? '•••' : value;
   if (depth > 100) return '•••过深•••';
   if (Array.isArray(value)) {
+    if (memo?.has(value)) return memo.get(value);
     if (seen.has(value)) return [];
     seen.add(value);
-    const out = value.map((v) => stripSensitive(v, seen, depth + 1));
+    const out = value.map((v) => stripSensitiveInner(v, seen, depth + 1, memo));
     seen.delete(value);
+    memo?.set(value, out);
     return out;
   }
   if (value && typeof value === 'object') {
@@ -382,12 +403,13 @@ export function stripSensitive(value, seen = new WeakSet(), depth = 0) {
       return [...value.entries()].map(([k, v]) => {
         const ks = String(k);
         // 秘密值形态键只掩键、值递归剥离；敏感键名掩键+值
-        return [isSecretLikeKey(k) ? '•••' : stripSensitive(ks, seen, depth + 1),
+        return [isSecretLikeKey(k) ? '•••' : stripSensitiveInner(ks, seen, depth + 1, memo),
           isSensitiveKey(k) && !isSecretValueKey(k) ? '•••'
-            : stripSensitive(v, seen, depth + 1)];
+            : stripSensitiveInner(v, seen, depth + 1, memo)];
       });
     if (value instanceof Set)
-      return [...value].map((v) => stripSensitive(v, seen, depth + 1));
+      return [...value].map((v) => stripSensitiveInner(v, seen, depth + 1, memo));
+    if (memo?.has(value)) return memo.get(value);
     if (seen.has(value)) return {};
     seen.add(value);
     const out = {};
@@ -404,9 +426,10 @@ export function stripSensitive(value, seen = new WeakSet(), depth = 0) {
       // 与 Map 同口径；值仍递归剥离。
       const outKey = isSecretLikeKey(k) ? '•••' : k;
       let v; try { v = value[k]; } catch { out[outKey] = '•••'; continue; }
-      out[outKey] = stripSensitive(v, seen, depth + 1);
+      out[outKey] = stripSensitiveInner(v, seen, depth + 1, memo);
     }
     seen.delete(value);
+    memo?.set(value, out);
     return out;
   }
   return value;

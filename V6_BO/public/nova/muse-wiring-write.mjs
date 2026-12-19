@@ -52,11 +52,145 @@ const missing = (object, key) =>
   object[key] === null ||
   object[key] === "";
 
+// batch28b：展开计数大小预扫描（sol 片段落地）——共享引用 DAG
+// {a:prev,b:prev} 旧 WeakSet 去重计数只算一份，随后 stripSensitive/
+// JSON.stringify 按展开量爆炸（实测深度 12 已 1–5s，深度 21 分钟级）。
+// 本扫描按访问次数重复计对象节点/键名/字符串字符，环靠节点上限
+// 截断，栈大小受节点上限约束；数组长度/宽对象键数先行判超限，
+// 毒化 getter 抛错按超限 fail-closed。叶子标量不计节点（与既有
+// 节点口径一致），但数组长度上限约束标量集合规模。
+export function expandedTooLarge(root,
+  { maxNodes = 5000, maxChars = 1024 * 1024, maxDepth = 64 } = {}) {
+  const stack = [[root, 0]];
+  let nodes = 0, chars = 0;
+  try {
+    while (stack.length) {
+      const [value, depth] = stack.pop();
+      if (depth > maxDepth) return true;
+      if (typeof value === 'string') {
+        chars += value.length;
+        if (chars > maxChars) return true;
+        continue;
+      }
+      if (!value || typeof value !== 'object') continue;
+      if (++nodes > maxNodes) return true;
+      if (Array.isArray(value) && value.length > maxNodes) return true;
+      const keys = Object.keys(value);
+      if (keys.length > maxNodes) return true;
+      for (let i = keys.length - 1; i >= 0; i--) {
+        const key = keys[i];
+        chars += key.length;
+        if (chars > maxChars) return true;
+        const child = value[key];
+        if (nodes + stack.length + 1 > maxNodes &&
+            child && typeof child === 'object') return true;
+        stack.push([child, depth + 1]);
+      }
+    }
+  } catch { return true; }
+  return false;
+}
+
+// batch28b：正文单遍快照（sol 片段落地）——展开计数与 JSON 语义
+// 深克隆同一遍完成，每个 getter 只读一次（预扫描+克隆两遍曾让
+// 翻转 getter 在校验与 apply 读到两份值，batch24b 回归）。
+// 共享引用重复计数、环/BigInt/非有限数拒绝，超限与不可序列化
+// 分开报告；undefined/函数/Symbol 对象中省略、数组中转 null，
+// toJSON 按 JSON.stringify 语义调用一次，__proto__ 键安全定义。
+export function snapshotExpanded(value,
+  { maxNodes = 20000, maxChars = 256 * 1024, maxDepth = 64 } = {}) {
+  const FAIL = Symbol('fail'), TOO_LARGE = Symbol('too-large'),
+    OMIT = Symbol('omit');
+  let nodes = 0, chars = 0;
+  const active = new WeakSet();
+  const takeNode = (depth) => {
+    if (depth > maxDepth || ++nodes > maxNodes) throw TOO_LARGE;
+  };
+  const clone = (input, depth, key, arrayElement = false) => {
+    if (typeof input === 'bigint') throw FAIL;
+    let x = input;
+    let cachedToJSON, hasCachedToJSON = false;
+    if (x !== null && (typeof x === 'object' || typeof x === 'function')) {
+      cachedToJSON = x.toJSON;
+      hasCachedToJSON = true;
+      if (typeof cachedToJSON === 'function') {
+        x = cachedToJSON.call(x, key);
+        hasCachedToJSON = false;
+        if (typeof x === 'bigint') throw FAIL;
+      }
+    }
+    if (x === null) { takeNode(depth); return null; }
+    switch (typeof x) {
+      case 'string':
+        takeNode(depth);
+        chars += x.length;
+        if (chars > maxChars) throw TOO_LARGE;
+        return x;
+      case 'boolean': takeNode(depth); return x;
+      case 'number':
+        takeNode(depth);
+        if (!Number.isFinite(x)) throw FAIL;
+        return Object.is(x, -0) ? 0 : x;
+      case 'bigint': throw FAIL;
+      case 'undefined': case 'function': case 'symbol':
+        if (arrayElement) { takeNode(depth); return null; }
+        return OMIT;
+    }
+    if (x instanceof Number || x instanceof String ||
+        x instanceof Boolean) {
+      const v = x.valueOf();
+      if (typeof v === 'number' && !Number.isFinite(v)) throw FAIL;
+      takeNode(depth);
+      if (typeof v === 'string') {
+        chars += v.length;
+        if (chars > maxChars) throw TOO_LARGE;
+      }
+      return v;
+    }
+    if (x instanceof BigInt) throw FAIL;
+    takeNode(depth);
+    if (active.has(x)) throw FAIL;
+    active.add(x);
+    try {
+      if (Array.isArray(x)) {
+        if (x.length > maxNodes) throw TOO_LARGE;
+        const out = new Array(x.length);
+        for (let i = 0; i < x.length; i++)
+          out[i] = clone(x[String(i)], depth + 1, String(i), true);
+        return out;
+      }
+      const keys = Object.keys(x);
+      if (keys.length > maxNodes) throw TOO_LARGE;
+      const out = {};
+      for (const property of keys) {
+        chars += property.length;
+        if (chars > maxChars) throw TOO_LARGE;
+        const propertyValue = hasCachedToJSON && property === 'toJSON'
+          ? cachedToJSON : x[property];
+        const cloned = clone(propertyValue, depth + 1, property, false);
+        if (cloned !== OMIT)
+          Object.defineProperty(out, property, { value: cloned,
+            enumerable: true, writable: true, configurable: true });
+      }
+      return out;
+    } finally { active.delete(x); }
+  };
+  try {
+    const result = clone(value, 0, '', false);
+    return result === OMIT ? { ok: false, tooLarge: false }
+      : { ok: true, value: result };
+  } catch (e) {
+    return { ok: false, tooLarge: e === TOO_LARGE };
+  }
+}
+
 export function planWrite({ route, role, body } = {}) {
   // batch26b：route 单次字符串快照，String 对象/toString 翻转不让
   // 规格判定与后续 route=== 守卫（receiver-read/paper 归属）分叉。
-  try { route = typeof route === 'string' ? route : String(route ?? ''); }
-  catch { route = ''; }
+  // batch28b：数组/toString 对象不强转放行（permissionFor 严格口径
+  // 不被上层 String() 绕过）；String 对象保留 batch26b 快照口径。
+  route = typeof route === 'string' ? route
+    : route instanceof String ? String(route) : '';
   const method = "POST";
   // batch27b：正文浅快照单次读取——getter 翻转曾让 action 在规格/
   // per-action/字段白名单各读到不同值（实测读 13 次），plan.body
@@ -399,8 +533,8 @@ const STATE_GROUP = (s) => {
   return null;
 };
 export function writeVerification(route, body = {}, back, ack) {
-  try { route = typeof route === 'string' ? route : String(route ?? ''); }
-  catch { route = ''; }
+  route = typeof route === 'string' ? route
+    : route instanceof String ? String(route) : '';
   const fail = (reason, extra = {}) => ({ ok: false, reason, ...extra });
   // batch25b：body 非普通对象/回读毒化 getter 只判不通过不抛穿
   if (!isPlainObj(body)) return fail('写入正文非普通对象，不 verified');
@@ -729,16 +863,16 @@ export async function executeWrite({
     return { ok: false, state: "needs-confirm" };
   }
 
+  // batch28b：正文单遍快照（展开计数+克隆，getter 只读一次）
   let frozenBody;
-  try {
-    const raw = JSON.stringify(body ?? null, (k, v) => {
-      if (typeof v === 'bigint' || (typeof v === 'number' && !Number.isFinite(v)))
-        throw new TypeError('正文含非有限数值/BigInt');
-      return v;
-    });
-    frozenBody = body == null ? body : JSON.parse(raw);
-  } catch (err) {
-    return { ok: false, state: 'invalid', reason: redactText(err?.message || err) };
+  if (body == null) frozenBody = body;
+  else {
+    const snap = snapshotExpanded(body,
+      { maxNodes: 20000, maxChars: 256 * 1024, maxDepth: 64 });
+    if (!snap.ok)
+      return { ok: false, state: 'invalid',
+        reason: snap.tooLarge ? '正文展开量超上限' : '正文不可序列化' };
+    frozenBody = snap.value;
   }
   const callerIdem = typeof frozenBody?.idempotencyKey === 'string' && frozenBody.idempotencyKey
     ? frozenBody.idempotencyKey : null;
@@ -780,9 +914,9 @@ export async function executeWrite({
   // 无权限/不存在，写已生效却无法核对。readRoute 同样字符串快照。
   let backRoute = null;
   if (requireReadback === true) {
-    try { backRoute = readRoute != null && readRoute !== ''
-      ? String(readRoute) : WRITE_READBACK_ROUTES[plan.route]; }
-    catch { backRoute = null; }
+    backRoute = readRoute != null && readRoute !== ''
+      ? (typeof readRoute === 'string' ? readRoute : null)
+      : WRITE_READBACK_ROUTES[plan.route];
     if (!backRoute || !permissionFor(role, 'GET', backRoute).allow)
       return { ok: false, state: 'readback-failed',
         reason: '回读路由无权限或不存在，POST 前拒绝，不产生无核对写' };
@@ -835,6 +969,12 @@ export async function executeWrite({
     if (!result || typeof result !== 'object' || Array.isArray(result)) {
       return { ok: false, state: "rejected", idempotencyKey, reason: '写无正向确认，不报成功' };
     }
+    // batch28b：ack 展开量预扫描先于信封/脱敏，DAG ack 不挂死前端
+    if (expandedTooLarge(result,
+        { maxNodes: 5000, maxChars: 1024 * 1024, maxDepth: 64 })) {
+      return { ok: false, state: 'invalid-ack', idempotencyKey,
+        reason: '写确认展开量超上限，不报成功' };
+    }
     const ackEnv = validateEnvelope(result, { kind: 'ack' });
     if (!ackEnv.ok) {
       return { ok: false, state: ackEnv.state === 'rejected' ? 'rejected' : 'invalid-ack',
@@ -857,6 +997,12 @@ export async function executeWrite({
       return { ok: false, state: "readback-failed", result: stripSensitive(result),
         reason: redactText((err && err.message) || err), idempotencyKey,
         note: 'apply 已执行但回读失败/超时，结果未知；保留幂等键，同键重试查终态，禁止换键重写' };
+    }
+    if (expandedTooLarge(back,
+        { maxNodes: 5000, maxChars: 1024 * 1024, maxDepth: 64 })) {
+      return { ok: false, state: "readback-failed", idempotencyKey,
+        result: stripSensitive(result),
+        reason: '回读展开量超上限，未核对不报成功' };
     }
     if (businessRejection(back) ||
         !validateEnvelope(Array.isArray(back) ? { items: back } : back).ok) {

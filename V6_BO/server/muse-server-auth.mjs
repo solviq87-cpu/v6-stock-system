@@ -320,9 +320,18 @@ export function createServerAuth({
       // 被本层忽略而代理/适配层认账时身份口径分叉；任一拼写重复且
       // 值冲突一律拒绝（batch26b 口径扩展到全部大小写变体）。
       const vals = [];
-      if (headers && typeof headers === 'object')
-        for (const [k, v] of Object.entries(headers))
-          if (k.toLowerCase() === 'authorization' && v != null) vals.push(v);
+      // batch28b：单遍枚举限条数、只读 authorization 值——旧口径
+      // Object.entries 物化全表，无关头 getter 全触发，超大头放大。
+      if (headers && typeof headers === 'object') {
+        let count = 0;
+        for (const k in headers) {
+          if (!Object.prototype.hasOwnProperty.call(headers, k)) continue;
+          if (++count > 512) return { ok: false, reason: 'invalid-token' };
+          if (k.toLowerCase() !== 'authorization') continue;
+          const v = headers[k];
+          if (v != null) vals.push(v);
+        }
+      }
       if (vals.some((v) => v !== vals[0]))
         return { ok: false, reason: 'invalid-token' };
       raw = vals[0];
