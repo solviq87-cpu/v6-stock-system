@@ -40,7 +40,8 @@
 //  K线（背景已知，未复测）：money.finance.sina.com.cn .../CN_MarketData.getKLineData
 //    scale=5/30/60/240，字段 day/open/high/low/close/volume(股)。
 
-import { payloadRejection } from './muse-wiring-state.mjs';
+import { quoteKeyForCode } from './muse-code-normalize.mjs';
+import { isStrictDateString, payloadRejection } from './muse-wiring-state.mjs';
 export const SINA_META = Object.freeze({
   source: 'sina',
   refererRequired: 'https://finance.sina.com.cn/',
@@ -71,6 +72,8 @@ export function toSinaSymbol(code) {
   const m = /^(\d{6})\.(sh|sz|bj)$/i.exec(s);
   if (m) return m[2].toLowerCase() + m[1];
   if (/^\d{6}$/.test(s)) {
+    const key = quoteKeyForCode(s);
+    if (key) return key;
     if (/^[69]/.test(s)) return 'sh' + s;
     if (/^[03]/.test(s)) return 'sz' + s;
     if (/^[48]/.test(s)) return 'bj' + s;
@@ -117,6 +120,10 @@ export function parseQuoteText(text) {
     if (!m) continue;
     const symbol = m[1]; const f = m[2].split(',');
     if (m[2] === '' || f.length < 32) { out.push({ symbol, name: null, price: null, missing: ['payload'] }); continue; }
+    if (f[30].length !== 10 || f[31].length !== 8 || !isStrictDateString(`${f[30]}T${f[31]}`)) {
+      out.push({symbol, name: f[0] || null, price: null, missing: ['timestamp']});
+      continue;
+    }
     const level = (i) => ({ volumeShares: num(f[i]), price: posOrNull(f[i + 1]) });
     const suspended = num(f[1]) === 0 && num(f[3]) !== null && num(f[4]) === 0 && num(f[5]) === 0;
     out.push({

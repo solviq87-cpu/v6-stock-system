@@ -43,7 +43,8 @@
 //
 // - 板块排行/成分股、概念板块代码表、s_pk 字段语义、qt 限频阈值、盘中实时性（本次为周六收盘快照）。
 
-import { payloadRejection } from './muse-wiring-state.mjs';
+import { withSourceDeadline, sourceResponseOk } from './muse-source-deadline.mjs';
+import { isStrictDateString, payloadRejection } from './muse-wiring-state.mjs';
 export const CAPABILITIES = Object.freeze({
 batchQuoteUtf8: 'verified', plateQuoteByPtCode: 'verified',
 plateRank: 'unverified', plateConstituents: 'unverified', conceptPlateCodes: 'unverified',
@@ -56,7 +57,14 @@ sPkSemantics: 'unverified', surgeRankNative: 'absent-derived-only',
 anomalyNative: 'absent-derived-only', rateLimitThreshold: 'unverified',
 });
 
-const num = (s) => { const v = Number(s); return s === '' || s == null || Number.isNaN(v)? null: v;};
+const num = (s) => {
+  if (typeof s === 'number') return Number.isFinite(s) ? s : null;
+  if (typeof s !== 'string' || !/^-?\d+(?:\.\d+)?$/.test(s.trim())) return null;
+  const v = Number(s);
+  return Number.isFinite(v) ? v : null;
+};
+const validStamp = s => typeof s === 'string' && /^\d{14}$/.test(s) &&
+  isStrictDateString(s.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/, '$1-$2-$3T$4:$5:$6'));
 
 // 代码归一：显式前缀透传；裸 6 位按号段推断，旧北交所号段打 legacy 标记。
 export function normalizeCode(input) {
@@ -73,12 +81,20 @@ return null;
 
 // 解析 q= 文本（utf8 或 GBK 解码后均可）。返回 Map<code, quote>；缺席代码不在 Map 中。
 export function parseQuotesText(text) {
-const out = new Map();
-for (const line of String(text).split(';\n')) {
-const m = line.match(/v_([a-z0-9_]+)="([^"]*)"/i);
-if (!m ||!m[2]) continue;
+const out = new Map(), seen = new Set();
+for (const line of String(text).split(/[;\r\n]+/)) {
+const m = line.trim().match(/^v_([a-z0-9_]+)="([^"]*)"$/i);
+if (!m) continue;
+if (seen.has(m[1])) { out.delete(m[1]); continue; }
+seen.add(m[1]);
+if (!m[2]) continue;
 const f = m[2].split('~');
-if (f.length < 35) { out.set(m[1], { code: m[1], raw: f, kind: 'short'}); continue;} // 如 s_/s_pk 简版
+if (f.length < 35) {
+  if (m[1].startsWith('s_')) out.set(m[1], { code: m[1], raw: f, kind: 'short'});
+  continue;
+}
+if (!/^(?:(?:sh|sz|bj)\d{6}|pt\d{6,8})$/.test(m[1]) ||
+    m[1].slice(2) !== f[2] || !validStamp(f[30]) || !(num(f[3]) > 0)) continue;
 const q = {
 code: m[1], kind: m[1].startsWith('pt')? 'plate': 'stock',
 name: f[1], digits: f[2], price: num(f[3]), prevClose: num(f[4]), open: num(f[5]),
@@ -96,7 +112,8 @@ raw: f,
 q.stale = (q.volumeLots === 0 && /090000$/.test(q.quoteTime || '')) ||
 (q.volumeLots === 0 && q.price === q.prevClose && q.limitUp === -1);
 // 主力替代（proxy，非主力净流入）
-const tot = (q.outerLots || 0) + (q.innerLots || 0);
+const tot = q.outerLots != null && q.innerLots != null && q.outerLots >= 0 && q.innerLots >= 0
+  ? q.outerLots + q.innerLots : null;
 q.proxy = {
 activeBuyRatio: tot > 0? q.outerLots / tot: null,
 entrustDiffLots: q.entrustDiffLots, volumeRatio: q.volumeRatio,
@@ -108,33 +125,53 @@ return out;
 }
 
 export function chunk(codes, size = 200) {
+if (!Number.isSafeInteger(size) || size <= 0) throw new RangeError('invalid-shard-size');
 const r = []; for (let i = 0; i < codes.length; i += size) r.push(codes.slice(i, i + size)); return r;
 }
 
 // 全市场批量：分片 200、并发 2、片间隔 300ms；空响应熔断（疑似限频）不重试轰炸。
 export async function fetchQuotesBatch(codes, {
-shardSize = 200, concurrency = 2, intervalMs = 300,
+shardSize = 200, concurrency = 2, intervalMs = 300, timeoutMs = 8000,
 fetchImpl = fetch, host = 'https://web.sqt.gtimg.cn/utf8/q=',
 sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
 } = {}) {
 const wanted = [...new Set(codes.map((c) => normalizeCode(c)?.code).filter(Boolean))];
 const shards = chunk(wanted, shardSize);
-const quotes = new Map(); let emptyShards = 0; let idx = 0;
+if (!Number.isSafeInteger(concurrency) || concurrency <= 0) throw new RangeError('invalid-concurrency');
+const quotes = new Map();
+let emptyShards = 0, failedShards = 0, idx = 0;
 async function worker() {
-while (idx < shards.length) {
-const shard = shards[idx++];
-const res = await fetchImpl(host + shard.join(','), { headers: { Referer: 'https://gu.qq.com/'}});
-const text = await res.text();
-const parsed = parseQuotesText(text);
-if (parsed.size === 0) { emptyShards++; /* 疑似限频/通道异常：记录并继续下一片，不原地重试 */}
-for (const [k, v] of parsed) quotes.set(k, v);
-if (intervalMs) await sleep(intervalMs);
+  while (idx < shards.length) {
+    const shard = shards[idx++];
+    try {
+      const text = await withSourceDeadline(async signal => {
+        const res = await fetchImpl(host + shard.join(','), {
+          signal, headers: { Referer: 'https://gu.qq.com/'}
+        });
+        // 支持只有 text() 的离线读取器。HTTP 响应必须是成功状态。
+        if (!res || typeof res.text !== 'function' ||
+            (('ok' in res || 'status' in res) && !sourceResponseOk(res)))
+          throw new Error('invalid-response');
+        return res.text();
+      }, timeoutMs);
+      const parsed = parseQuotesText(text);
+      let found = 0;
+      for (const k of shard) {
+        if (!parsed.has(k)) continue;
+        quotes.set(k, parsed.get(k));
+        found++;
+      }
+      if (!found) emptyShards++;
+    } catch {
+      failedShards++;
+    }
+    if (intervalMs) await sleep(intervalMs);
+  }
 }
-}
-await Promise.all(Array.from({ length: Math.min(concurrency, shards.length || 1)}, worker));
+await Promise.all(Array.from({ length: Math.min(concurrency, shards.length)}, worker));
 const missing = wanted.filter((c) =>!quotes.has(c)); // 无效/退市/ff_ 类整行缺席
 const stale = [...quotes.values()].filter((q) => q.stale).map((q) => q.code);
-return { quotes, missing, stale, emptyShards, requests: shards.length, shardSize};
+return { quotes, missing, stale, emptyShards, failedShards, requests: shards.length, shardSize};
 }
 
 // mkline 分钟K：沪深 verified；北交所返空数组（调用方须判空降级到分时）。无成交额字段。

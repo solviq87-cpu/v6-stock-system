@@ -50,13 +50,29 @@ export function projectPushLogReadout(row={}) {
 }
 
 
+// Inspect only the response envelope. A failed delivery inside log is valid history.
+// Older readers project just {log}. Preserve that contract when no status is provided.
+function validHistoryResponse(data){
+ if(!data || typeof data!=='object' || Array.isArray(data) ||
+    !Object.hasOwn(data,'log') || !Array.isArray(data.log))return false;
+ for(const key of ['ok','success'])if(key in data && data[key]!==true)return false;
+ if(data.error || data.locked || data.denied || data.rejected)return false;
+ for(const key of ['status','httpStatus']){
+  if(!(key in data))continue;
+  const status=data[key];
+  if(status!=='ok' && status!=='success' &&
+     !(Number.isInteger(status) && status>=200 && status<300))return false;
+ }
+ return true;
+}
+
  // Keep the diagnostic sample independent from the server-filtered sent list.
  // Each response has its own availability; invalid/missing arrays are not empty history.
 export async function readPushHistorySlices(read,onlySent=false){
  const fetchSlice=async suffix=>{
   try{
    const data=await read('/api/push-log?n=200'+suffix);
-   return data?.ok!==false&&Array.isArray(data?.log)?data:null;
+   return validHistoryResponse(data)?data:null;
   }catch{return null;}
  };
  const overview=fetchSlice('');
@@ -308,7 +324,7 @@ export function createPushHistoryReader({read,active=()=>true,onChange=()=>{}}){
  let current={status:'loading',data:null},generation=0,flight=null;
  const publish=(status,data=null)=>{current={status,data};onChange();return data;};
  const checked=data=>{
-  if(!Array.isArray(data?.log)||data.ok===false)throw Error('流水接口未返回有效记录集合');
+  if(!validHistoryResponse(data))throw Error('流水接口未返回有效记录集合');
   return data;
  };
  function full(force=false){

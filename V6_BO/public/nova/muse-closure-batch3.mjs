@@ -222,7 +222,6 @@ export function createIsolatedWriteLoop({ apply, readback,
               rej(Object.assign(new Error('isolated-write-timeout'),
                 { code: 'timeout' }));
             }, timeout);
-            timer?.unref?.();
           })]);
         } catch (e) {
           outcome = { ok: false, state: 'unknown',

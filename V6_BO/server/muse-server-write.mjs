@@ -235,6 +235,15 @@ export function createWriteExecutor({
   // 第五轮：超时错误携带 latePromise，迟到落库后更新幂等记录（见 trackLate），
   // 重放能看到「已迟到完成/失败」而非永远只有 timeout；外部信号（占键丢失）
   // 同样中止并按结果未知处理。
+  // 正在等待的写请求必须能到达终态，不能在最后一个 I/O 完成后随
+  // 事件循环提前退出。仅后台续租和迟到清理允许 unref。
+  const releaseWithin = async (fn, ms) => {
+    let timer;
+    try {
+      await Promise.race([Promise.resolve().then(fn),
+        new Promise(resolve => { timer = setTimeout(resolve, ms); })]);
+    } finally { clearTimeout(timer); }
+  };
   const withTimeout = (fn, label, externalSignal = null) => {
     const ctrl = new AbortController();
     // batch26b：占键已丢失/已中止时绝不调用 fn——旧实现微任务无条件
@@ -254,7 +263,6 @@ export function createWriteExecutor({
         rej(Object.assign(new Error(label + '-timeout'),
           { code: 'timeout', latePromise: promise }));
       }, applyTimeoutMs);
-      timer?.unref?.();
     })];
     if (externalSignal) {
       racers.push(new Promise((_, rej) => {
@@ -598,7 +606,6 @@ export function createWriteExecutor({
               ctrl.abort();
               rej(new Error('account-authority-timeout'));
             }, accountAuthorityTimeoutMs);
-            timer?.unref?.();
           }),
         ]);
         return verdict === true || verdict?.ok === true;
@@ -737,7 +744,6 @@ export function createWriteExecutor({
                     timedOut = true;
                     rej(new Error('claim-timeout'));
                   }, Math.max(1, deadline - Date.now()));
-                  timer?.unref?.();
                 }),
               ]);
             } finally { if (timer) clearTimeout(timer); }
@@ -778,11 +784,7 @@ export function createWriteExecutor({
             if (!shapeOk) {
               claimState.released = true;
               try {
-                await Promise.race([
-                  Promise.resolve().then(() =>
-                    claimState.releaseFn?.call(claim)),
-                  new Promise((r) => { const t = setTimeout(r, 500); t?.unref?.(); }),
-                ]);
+                await releaseWithin(() => claimState.releaseFn?.call(claim), 500);
               } catch { /* TTL 回收 */ }
               return deny(503, 'claim-unavailable',
                 'atomic-claim-shape-invalid');
@@ -793,10 +795,7 @@ export function createWriteExecutor({
               claimState.released = true;
               // batch22 P6：release 挂死不挂请求，超时靠 TTL 回收
               try {
-                await Promise.race([
-                  Promise.resolve().then(() => claimState.releaseFn?.call(claim)),
-                  new Promise((r) => { const t = setTimeout(r, 500); t?.unref?.(); }),
-                ]);
+                await releaseWithin(() => claimState.releaseFn?.call(claim), 500);
               } catch { /* TTL 回收 */ }
               // batch23b H3：等待后复核再回放（意图残留同口径）
               const { _intent, ...settledRest } = settled;
@@ -806,10 +805,7 @@ export function createWriteExecutor({
             if (!recheckSession()) {
               claimState.released = true;
               try {
-                await Promise.race([
-                  Promise.resolve().then(() => claimState.releaseFn?.call(claim)),
-                  new Promise((r) => { const t = setTimeout(r, 500); t?.unref?.(); }),
-                ]);
+                await releaseWithin(() => claimState.releaseFn?.call(claim), 500);
               } catch { /* TTL 回收 */ }
               return deny(401, 'unauthenticated', 'unauthenticated');
             }
@@ -899,7 +895,7 @@ export function createWriteExecutor({
       } catch (err) {
         outcome = {
           ok: false, state: 'error-unknown', status: 500,
-          reason: redactText(String((err && err.message) || err).slice(0, 8192)),
+          reason: err?.latePromise ? 'apply-timeout' : 'apply-failed',
           lateSettlement: err?.latePromise ? 'pending' : undefined,
           note: 'apply 抛错/超时，结果未知；已记录终态，重放不重执行，须先核对是否已落库再决定重试（禁止直接换键重写）',
         };
@@ -953,7 +949,7 @@ export function createWriteExecutor({
         outcome = {
           ok: false, state: 'readback-failed', status: 502,
           result: stripSensitive(result),
-          reason: redactText(String((err && err.message) || err).slice(0, 8192)),
+          reason: 'readback-failed',
           note: READBACK_NOTE,
         };
         return finish(outcome);
@@ -1182,10 +1178,7 @@ export function createWriteExecutor({
       claimState.released = true;
       if (claimState.renewTimer) clearTimeout(claimState.renewTimer);
       try {
-        await Promise.race([
-          Promise.resolve().then(() => claimState.releaseFn?.call(claimState.claim)),
-          new Promise((r) => { const t = setTimeout(r, 2000); t?.unref?.(); }),
-        ]);
+        await releaseWithin(() => claimState.releaseFn?.call(claimState.claim), 2000);
       } catch { /* 释放失败靠占键 TTL 过期回收 */ }
     };
     try {

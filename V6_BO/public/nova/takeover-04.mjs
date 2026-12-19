@@ -57,7 +57,7 @@ export function reconcileLedgers(a,b){
     conflicts.push('fingerprint');
   // 金额按分量化比较：恰差一分必冲突，亚分金额不冒充账本金额。
   const cents=v=>fin(v)?Math.round(v*100):null;
-  const moneyOk=v=>fin(v)&&Math.abs(v*100-Math.round(v*100))<1e-6;
+  const moneyOk=v=>fin(v)&&Number.isSafeInteger(cents(v))&&Math.abs(v*100-Math.round(v*100))<1e-6;
   const diffs={};
   for(const k of ['cash','availableCash','reservedCash','equity','marketValue','frozenCash']){
     if(x[k]==null&&y[k]==null)continue;
@@ -82,11 +82,12 @@ export function reconcileLedgers(a,b){
         const code=r.code??r.symbol;
         if(typeof code!=='string'||!/^\d{6}$/.test(code)){conflicts.push('positionsCode');continue;}
         if(r.code!=null&&r.symbol!=null&&String(r.code)!==String(r.symbol))conflicts.push('positionsCodeAlias');
+        if(r.accountId!=null&&r.accountId!==x.account)conflicts.push('positionsAccount');
         const qty=r.shares??r.quantity;
         if(r.shares!=null&&r.quantity!=null&&r.shares!==r.quantity)conflicts.push('positionsQtyAlias');
         if(!Number.isSafeInteger(qty)||qty<0){conflicts.push('positionsQty');continue;}
-        const avail=r.available??r.availableQty??null;
-        if(r.available!=null&&r.availableQty!=null&&r.available!==r.availableQty)conflicts.push('positionsAvailAlias');
+        const avail=r.available??r.availableQty??r.sellable??null;
+        if([r.available,r.availableQty,r.sellable].some(v=>v!=null&&v!==avail))conflicts.push('positionsAvailAlias');
         const frozen=typeof r.frozen==='number'?r.frozen:(r.frozenQty??null);
         if(typeof r.frozen==='number'&&r.frozenQty!=null&&r.frozen!==r.frozenQty)conflicts.push('positionsFrozenAlias');
         if(avail!=null&&(!Number.isSafeInteger(avail)||avail<0||avail>qty))conflicts.push('positionsAvailable');
@@ -211,6 +212,7 @@ export function sellableQty(pos={},today){
     sellable=Math.max(0,sellable-frozenQty);
   }
   const explicit=pos.sellable??pos.availableQty??pos.available;
+  if([pos.sellable,pos.availableQty,pos.available].some(v=>v!=null&&v!==explicit))return null;
   if(explicit!=null){
     if(!Number.isSafeInteger(explicit)||explicit<0)return null;
     sellable=Math.min(sellable,explicit);

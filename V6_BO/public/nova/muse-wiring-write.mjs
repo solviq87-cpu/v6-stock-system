@@ -1177,7 +1177,6 @@ export async function executeWrite({
           Promise.resolve().then(() => client.api(route2, { ...opts, signal: ctrl.signal })),
           new Promise((_, rej) => {
             timer = setTimeout(() => { ctrl.abort(); rej(new Error(label + '-timeout')); }, timeoutMs);
-            timer?.unref?.();
           }),
         ]);
       } finally { if (timer) clearTimeout(timer); }

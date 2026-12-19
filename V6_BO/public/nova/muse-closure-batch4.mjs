@@ -100,8 +100,8 @@ export function parseSinaQuote(text,expectedDate){
   // 旧日期行情标 stale 不再报 ok（历史解析须显式传 expectedDate）。
   if(expectedDate==null||expectedDate==='') expectedDate=todayShanghai();
   const out={};
-  const badExpected=expectedDate&&(!/^\d{4}-\d{2}-\d{2}$/.test(expectedDate)||
-    new Date(expectedDate+'T00:00:00Z').toISOString().slice(0,10)!==expectedDate);
+  const badExpected=typeof expectedDate!=='string'||expectedDate.length!==10||
+    !isStrictDateString(expectedDate);
   const seen=new Set();
   for(const m of String(text||'').matchAll(/hq_str_(\w+)="([^"]*)"/g)){
     if(seen.has(m[1])){out[m[1]]={status:'invalid',note:'同代码重复行'};continue;}

@@ -111,9 +111,8 @@ if (typeof rec!== 'object' || Array.isArray(rec) ||
 payloadRejection(rec) || simulatedMarker(rec))
 return envelope('invalid', rec, {issues: ['payload-rejected']});
 const issues = [];
-if (!Object.hasOwn(MAIN_FLOW_SOURCES, rec.source ?? ''))
-issues.push('unknown-source'); // batch91: constructor 等原型链键不冒充源
-if (!/^\d{6}$/.test(rec.code?? '')) issues.push('bad-code');
+if (typeof rec.source !== 'string' || !Object.hasOwn(MAIN_FLOW_SOURCES, rec.source)) issues.push('unknown-source');
+if (typeof rec.code !== 'string' || !/^\d{6}$/.test(rec.code)) issues.push('bad-code');
 if (!MAIN_FLOW_GRANULARITIES.includes(rec.granularity)) issues.push('bad-granularity');
 if (!dateOk(rec.date)) issues.push('bad-date');
 if (rec.unit!== 'yuan' && rec.unit!== 'wan-yuan') issues.push('unit-undeclared');
@@ -121,7 +120,7 @@ if (rec.unit!== 'yuan' && rec.unit!== 'wan-yuan') issues.push('unit-undeclared')
 // 都是粒度冒充，整条 invalid，不静默降级。
 if (rec.granularity === 'daily' && rec.time!= null) issues.push('daily-with-time');
 if ((rec.granularity === 'minute' || rec.granularity === 'realtime') &&
-!(typeof rec.time === 'string' && /^\d{2}:\d{2}$/.test(rec.time) && inSession(rec.time)))
+!(typeof rec.time === 'string' && /^\d{2}:[0-5]\d$/.test(rec.time) && inSession(rec.time)))
 issues.push('intraday-time-invalid');
 const semantics = rec.semantics?? DEFAULT_SEMANTICS[rec.granularity];
 if (!['daily-total', 'cumulative', 'incremental', 'snapshot'].includes(semantics) ||
@@ -403,7 +402,7 @@ g.missingSources = expectedSources.filter(s =>!present.has(s));
 // 同源重复记录（同粒度同刻两条）本身即冲突，不静默取一
 const seen = new Map();
 for (const r of g.records) {
-const key = `${r.source}|${r.date}|${r.time?? ''}`;
+const key = `${r.code}|${r.source}|${r.date}|${r.time?? ''}`;
 if (seen.has(key)) g.conflicts.push({type: 'duplicate-source', source: r.source});
 seen.set(key, r);
 }
@@ -411,7 +410,7 @@ seen.set(key, r);
 const usable = g.records.filter(r => r.usable);
 const byMoment = new Map();
 for (const r of usable) {
-const key = `${r.date}|${r.time?? ''}`;
+const key = `${r.code}|${r.semantics}|${r.date}|${r.time?? ''}`;
 byMoment.set(key, [...(byMoment.get(key)?? []), r]);
 }
 let compared = 0, directionOnly = false;
@@ -441,8 +440,10 @@ note: '同口径区间共识,不造合并值'};
 g.agreement = g.conflicts.length? 'conflict'
 : directionOnly? 'agree-direction-only'
 : compared? 'agree': (usable.length? 'single-source-unverified': 'none');
-if (g.conflicts.length)
+if (g.conflicts.length) {
+g.mainRangeYuan = null;
 for (const r of g.records) { r.verdict = 'undecided'; r.usable = false;}
+}
 }
 const anyUsable = Object.values(groups).some(g => g.records.some(r => r.usable));
 const anyConflict = Object.values(groups).some(g => g.conflicts.length);

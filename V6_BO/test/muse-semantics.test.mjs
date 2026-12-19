@@ -231,3 +231,41 @@ test('1229全量语义分布:423+329+D24+453', () => {
   assert.equal(a.dist.full + a.dist.partial, 752);
   assert.ok(a.items.every(i => i.reason));
 });
+
+test('旧调用只保留未核汇总，不制造逐项签收编号', () => {
+  const audit = audit1229({ fourStateItems: FOUR_STATE_ITEMS, bindings329: C329_BINDINGS });
+  assert.equal(audit.total, 1229);
+  assert.equal(audit.unresolvedSignedCount, 453);
+  assert.equal(audit.identifiedCount, 776);
+  assert.equal(audit.items.length, 776);
+  assert.equal(audit.identityStatus, 'unverified-no-original-rows');
+  assert.ok(audit.items.every(row => !row.id.startsWith('SIGNED-')));
+});
+
+test('逐原编号及验收对象对账并拒绝缺号、重号、错号与分组冲突', () => {
+  const row = (id, status) => ({
+    编号: id, 独立验收对象: '隔离测试判据 ' + id, 核对状态: status
+  });
+  const signedRow = row('01.a', '正式验收');
+  const unsignedRows = D24_ITEMS.map(d => row(d.id, '等待外部'));
+  const originalRows = [...unsignedRows, signedRow];
+  const run = (rows, extra = {}) => audit1229({ originalRows: rows, signedCount: 1, ...extra });
+  const audit = run(originalRows);
+  assert.equal(audit.identityStatus, 'matched-supplied-rows');
+  assert.equal(audit.unresolvedSignedCount, 0);
+  assert.equal(audit.identifiedCount, originalRows.length);
+  assert.deepEqual(new Set(audit.items.map(r => r.id)), new Set(originalRows.map(r => r.编号)));
+  const first = audit.items.find(it => it.id === signedRow.编号);
+  assert.equal(first.criterion, signedRow.独立验收对象);
+  assert.equal(first.sourceStatus, '正式验收');
+  assert.equal(first.level, 'missing'); // 本次没有逐项重验
+  assert.throws(() => run([signedRow, ...originalRows]), /重复/);
+  assert.throws(() => run(originalRows.slice(1)), /原表以外/);
+  assert.throws(() => run([row('FD999', '处理中'), ...originalRows.slice(1)]), /未列入/);
+  assert.throws(() => run([row(unsignedRows[0].编号, '正式验收'), ...originalRows.slice(1)]), /冲突/);
+  assert.throws(() => run(unsignedRows), /已签数/);
+  assert.throws(() => run([...unsignedRows, row('FD9999','正式验收')]), /不在原表/);
+  assert.throws(() => run([...unsignedRows, { ...signedRow, 独立验收对象: '' }]), /验收对象/);
+  assert.throws(() => run(originalRows, { fourStateItems: [{ id: D24_ITEMS[0].id }] }), /重复/);
+  assert.throws(() => run(originalRows, { signedCount: -1 }), /非负/);
+});

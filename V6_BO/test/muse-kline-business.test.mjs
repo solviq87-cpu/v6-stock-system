@@ -8,11 +8,17 @@ import{recheckFourteen}from'../public/nova/muse-fourteen-recheck.mjs';
 import{poolBoard}from'../public/nova/muse-wiring-shell.mjs';
 
 // 离线夹具(非真实回包): 七档同形价格路径,末段突破后回踩承接。
-// 周/月档日期间距为夹具简化,真实末根口径待盘中回包核对。
+// 周线使用连续周五，月线取月末工作日。仅模拟已收盘路径，不对节假日作推断。
 const SIGNAL='2026-12-19 15:00:00';
 function rows(scale,{rising=false}={}){
   return Array.from({length:30},(_,i)=>{
-    const day=`2026-11-${String(i+1).padStart(2,'0')}`;
+    let day=`2026-11-${String(i+1).padStart(2,'0')}`;
+    if(scale===1200)day=new Date(Date.UTC(2026,11,18-7*(29-i))).toISOString().slice(0,10);
+    if(scale===7200){
+      const end=new Date(Date.UTC(2026,11-(29-i),0));
+      while([0,6].includes(end.getUTCDay()))end.setUTCDate(end.getUTCDate()-1);
+      day=end.toISOString().slice(0,10);
+    }
     let o=10,h=10.2,l=9.8,c=10.1,v=1000000;
     if(rising){o=10+i*0.1;h=o+0.2;l=o-0.2;c=o+0.1;}
     else if(i===27){o=10.1;h=10.6;l=10;c=10.5;v=2000000;}

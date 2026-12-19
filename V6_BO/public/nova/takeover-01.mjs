@@ -134,7 +134,7 @@ export function sessionPhase(arg={}){ const{isTradingDay,minutes}=arg&&typeof ar
 export function crossDayGuard(arg={}){
   const{dataDay,targetDay,isTradingDay}=arg&&typeof arg==='object'?arg:{};
   const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&
-    new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+    Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
   // batch89: 2026-02-30 两边相等此前 allow;非法日期不放行
   if(!validDay(dataDay)||!validDay(targetDay))return{allow:false,reason:'日期判据缺失或非法'};
   if(dataDay!==targetDay)return{allow:false,reason:'跨日数据拦截，不回写'};
