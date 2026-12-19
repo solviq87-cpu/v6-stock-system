@@ -209,12 +209,11 @@ export function createRegistry(input = {}) {
     return freeze([...new Map(source.map(card => [String(card.id), card])).values()]);
   };
 
-  const searchCards = ({
-    keyword = "",
-    priority,
-    route,
-    status
-  } = {}) => {
+  const searchCards = (input = {}) => {
+    // batch80: 传字符串关键词此前被忽略返回全部 40 卡,null 此前抛错
+    const { keyword = "", priority, route, status } =
+      typeof input === 'string' ? { keyword: input }
+      : input && typeof input === 'object' ? input : {};
     const term = String(keyword).trim().toLowerCase();
     const priorities = Array.isArray(priority) ? priority : [priority];
     const statuses = Array.isArray(status) ? status : [status];

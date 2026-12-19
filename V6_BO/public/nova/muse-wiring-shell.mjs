@@ -1,5 +1,5 @@
 import { registry } from "./muse-wiring-registry.mjs";
-import { payloadRejection, simulatedMarker, rowRejection, todayShanghai } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker, rowRejection, todayShanghai, isStrictDateString } from './muse-wiring-state.mjs';
 import {
   POOLS22,
   PATTERNS6,
@@ -320,10 +320,19 @@ function poolResult(def, state, label, rows, extra = {}) {
       }
       const rd = r.date ?? r.tradeDate ?? r.day;
       if (rd != null && rd !== '') {
-        const d = String(rd).replaceAll('-', '').slice(0, 8);
-        if (!/^\d{8}$/.test(d) || d > todayShanghai().replaceAll('-', ''))
+        const d = String(rd).slice(0, 10).replaceAll('-', '');
+        // batch80: 非法日历日(2026-02-30)此前 ready
+        if (!/^\d{8}$/.test(d) || d > todayShanghai().replaceAll('-', '') ||
+            !isStrictDateString(`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`))
           return false;
       }
+      // batch80: 池行 pct=999/量额为负此前 ready
+      const pct = r.pct ?? r.changePct;
+      if (typeof pct === 'number' && (!Number.isFinite(pct) || Math.abs(pct) > 35))
+        return false;
+      for (const k of ['volume', 'amount'])
+        if (typeof r[k] === 'number' && (!Number.isFinite(r[k]) || r[k] < 0))
+          return false;
       return true;
     });
     if (rows.length && !good.length)
@@ -507,15 +516,25 @@ export function evidenceBoard(payloadByRoute = {}, role = 'view') {
   };
   const patterns = collectionValues(PATTERNS6).map(patternItem => {
     const name = itemName(patternItem);
+    // batch80: 同股同形态同日重复/pct=999/非法日历日此前 ok 计命中
+    const seenEv = new Set();
     const rows = matchesAllowed
       ? stripSensitive(matchRows.filter(row => patternHit(row, name) &&
           !simulatedMarker(row) &&
           // batch79: 代码非六位/日期在未来的形态行此前 ok 计命中
           (row.code == null || /^\d{6}$/.test(String(row.code))) &&
+          !(typeof (row.pct ?? row.changePct) === 'number' &&
+            (!Number.isFinite(row.pct ?? row.changePct) ||
+             Math.abs(row.pct ?? row.changePct) > 35)) &&
           (() => { const rd = row.date ?? row.tradeDate ?? row.day;
             if (rd == null || rd === '') return true;
-            const d = String(rd).replaceAll('-', '').slice(0, 8);
-            return /^\d{8}$/.test(d) && d <= todayShanghai().replaceAll('-', ''); })())) : [];
+            const d = String(rd).slice(0, 10).replaceAll('-', '');
+            return /^\d{8}$/.test(d) && d <= todayShanghai().replaceAll('-', '') &&
+              isStrictDateString(`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`); })() &&
+          (() => { if (row.code == null) return true;
+            const key = `${row.code}|${String(row.date ?? row.tradeDate ?? row.day ?? '').slice(0, 10)}`;
+            if (seenEv.has(key)) return false;
+            seenEv.add(key); return true; })())) : [];
     const state = !matchesAllowed ? "forbidden" : matchesSim ? "simulated" : matchesBad ? "error" : rows.length ? classifyPayload(rows) : "missing";
 
     return {

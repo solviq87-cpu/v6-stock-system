@@ -53,9 +53,12 @@ const SENSITIVE_PARTS = new Set([
   'salary', 'income', 'annualsalary', 'monthlyincome', 'accountbalance',
   'bankbalance', 'cashbalance', 'totalassets', 'networth', 'creditlimit',
   'loanamount', 'macaddr', 'devicemac', 'providentfund', 'creditcard',
+  // batch80: 定位/生物识别/车辆标识键此前漏检
+  'vin', 'location', 'preciselocation', 'currentlocation', 'biometric',
+  'biometrics', 'faceid', 'faceprint', 'voiceprint', 'retina', 'iris',
 ]);
 
-const ZH_SENSITIVE = /工资|年收入|月收入|账户余额|存款余额|净资产|信用卡|公积金|资产总额|账号|账户号码|联系方式|联系电话|联系人|微信|支付宝|短信码|密保|密匙|校验码|通行码|出生日期|出生年月|户名|开户行|密码|口令|验证码|密钥|秘钥|令牌|身份证|证件号码|证件号|银行卡|社保|护照|手机号|手机号码|手机|电话号码|电话|邮箱|电子邮件|住址|地址|真实姓名|姓名|实名|私钥|公钥|凭据|凭证|会话|授权码|动态码|安全码|支付密码|交易密码|车牌|QQ|家庭电话|社保卡|驾驶证|纳税人/;
+const ZH_SENSITIVE = /工资|年收入|月收入|账户余额|存款余额|净资产|信用卡|公积金|资产总额|账号|账户号码|联系方式|联系电话|联系人|微信|支付宝|短信码|密保|密匙|校验码|通行码|出生日期|出生年月|户名|开户行|密码|口令|验证码|密钥|秘钥|令牌|身份证|证件号码|证件号|银行卡|社保|护照|手机号|手机号码|手机|电话号码|电话|邮箱|电子邮件|住址|地址|真实姓名|姓名|实名|私钥|公钥|凭据|凭证|会话|授权码|动态码|安全码|支付密码|交易密码|车牌|QQ|家庭电话|社保卡|驾驶证|纳税人|定位|经纬度|精确位置|人脸|虹膜|声纹|生物识别/;
 export function isSensitiveKey(key) {
   if (key == null) return false;
   if (ZH_SENSITIVE.test(String(key))) return true;

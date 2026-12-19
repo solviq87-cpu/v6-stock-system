@@ -125,9 +125,22 @@ export function boardFromRoutes(defs, payloadByRoute, role = 'view') {
       state = 'missing';
     }
 
+    // batch80: 载荷生成/更新时点在未来或垃圾此前整板 ok 透传行
+    const stampBad = isObject(payload) && !Array.isArray(payload) &&
+      ['generatedAt', 'updatedAt'].some((k) => {
+        const v = payload[k];
+        if (v == null || v === '') return false;
+        const t = typeof v === 'number' ? v
+          : typeof v === 'string' ? Date.parse(v) : NaN;
+        return !Number.isFinite(t) || t <= 0 || t > Date.now() + 5 * 60000;
+      });
+    if (stampBad && ['ok', 'empty', 'partial', 'closed'].includes(state))
+      state = 'error';
     // batch79: 行代码非六位/行日期在未来此前整板 ok 透传
+    // batch80: 行 pct=999/量额为负/非法日历日/同股同日重复此前 ok
     const rawRows = ['ok', 'empty', 'partial', 'closed'].includes(state)
       ? safeExtractRows(payload) : [];
+    const seenRow = new Set();
     const goodRows = rawRows.filter((r) => {
       if (simulatedMarker(r) || rowRejection(r)) return false;
       if (!r || typeof r !== 'object') return false;
@@ -135,9 +148,22 @@ export function boardFromRoutes(defs, payloadByRoute, role = 'view') {
           !/^BK\d{4}$/i.test(String(r.code))) return false;
       const rd = r.date ?? r.tradeDate ?? r.day;
       if (rd != null && rd !== '') {
-        const d = String(rd).replaceAll('-', '').slice(0, 8);
-        if (!/^\d{8}$/.test(d) || d > todayShanghai().replaceAll('-', ''))
+        const ds = String(rd).slice(0, 10);
+        const d = ds.replaceAll('-', '');
+        if (!/^\d{8}$/.test(d) || d > todayShanghai().replaceAll('-', '') ||
+            !isStrictDateString(`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`))
           return false;
+      }
+      const pct = r.pct ?? r.changePct;
+      if (typeof pct === 'number' && (!Number.isFinite(pct) || Math.abs(pct) > 35))
+        return false;
+      for (const k of ['volume', 'amount'])
+        if (typeof r[k] === 'number' && (!Number.isFinite(r[k]) || r[k] < 0))
+          return false;
+      if (r.code != null && rd != null && rd !== '') {
+        const key = `${r.code}|${String(rd).slice(0, 10)}`;
+        if (seenRow.has(key)) return false;
+        seenRow.add(key);
       }
       return true;
     });
@@ -298,6 +324,16 @@ export function marketOverview(statePayload, digestPayload) {
     if (pct != null &&
         (typeof pct !== 'number' || !Number.isFinite(pct) || Math.abs(pct) > 35))
       return false;
+    // batch80: 指数行代码垃圾/行日期在未来或非法日历此前整板 ok
+    if (r.code != null && !/^\d{6}$/.test(String(r.code)) &&
+        !/^BK\d{4}$/i.test(String(r.code))) return false;
+    const rd = r.date ?? r.tradeDate ?? r.day;
+    if (rd != null && rd !== '') {
+      const d = String(rd).slice(0, 10).replaceAll('-', '');
+      if (!/^\d{8}$/.test(d) || d > todayShanghai().replaceAll('-', '') ||
+          !isStrictDateString(`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`))
+        return false;
+    }
     const key = r.code ?? r.name;
     if (key != null) {
       if (seenIndex.has(String(key))) return false;
@@ -340,8 +376,9 @@ export function marketOverview(statePayload, digestPayload) {
     mood: clearAll ? null : stripSensitive(dashboard.mood ?? digest.mood ?? null),
     tradeDate: clearAll ? null : currentQuote.tradeDate ?? null,
     snapshotDay: clearAll ? null : state.snapshotDay ?? digest.snapshotDay ?? null,
-    sessionRole: clearAll ? null :
-      state.sessionRole ?? dashboard.sessionRole ?? digest.sessionRole ?? null
+    // batch80: sessionRole 为对象时此前原样泄漏敏感键,统一脱敏
+    sessionRole: clearAll ? null : stripSensitive(
+      state.sessionRole ?? dashboard.sessionRole ?? digest.sessionRole ?? null)
   };
 }
 
@@ -379,8 +416,19 @@ export function analyzeView(payload, expect = {}) {
       (typeof value.ma[k] !== 'number' || !Number.isFinite(value.ma[k]) ||
        value.ma[k] <= 0 || (!priceBad &&
          (value.ma[k] > value.price * 5 || value.ma[k] < value.price / 5)))));
+  // batch80: 量额为负/高低倒挂/开收前收非正/涨跌停倒挂此前 ok
+  const numBad = (v, pos) => v != null &&
+    (typeof v !== 'number' || !Number.isFinite(v) || (pos ? v <= 0 : v < 0));
+  const ohlcBad = numBad(value.volume, false) || numBad(value.amount, false) ||
+    numBad(value.open, true) || numBad(value.close, true) ||
+    numBad(value.prevClose, true) || numBad(value.high, true) ||
+    numBad(value.low, true) ||
+    (typeof value.high === 'number' && typeof value.low === 'number' &&
+     value.high < value.low) ||
+    (typeof value.limitUp === 'number' && typeof value.limitDown === 'number' &&
+     value.limitUp < value.limitDown);
   const invalid = !sim && !bad && !envBad && !identityBad && !missing &&
-    (codeBad || priceBad || pctBad || dateBad || dateFuture || maBad);
+    (codeBad || priceBad || pctBad || dateBad || dateFuture || maBad || ohlcBad);
   const stale = !sim && !bad && !envBad && !identityBad && !missing &&
     !invalid && dateStale;
   const clear = sim || bad || envBad || identityBad || missing || invalid || stale;
@@ -401,6 +449,7 @@ export function createSearchSession() {
   let generation = 0;
   let activeKeyword = null;
   let selectedContext = null;
+  let active = true; // batch80: 已 invalidate 后 select 此前仍复活上下文(初始 select 为既有契约)
 
   const normalizeKeyword = (keyword) =>
     keyword == null ? '' : String(keyword);
@@ -408,6 +457,7 @@ export function createSearchSession() {
   return {
     begin(keyword) {
       generation += 1;
+      active = true;
       activeKeyword = normalizeKeyword(keyword);
       selectedContext = null;
       return generation;
@@ -421,6 +471,7 @@ export function createSearchSession() {
     },
 
     select(item, sourceCard) {
+      if (!active) { selectedContext = null; return null; }
       const value = isObject(item) && !simulatedMarker(item) && !payloadRejection(item) ? item : {};
       const rawCode = value.code;
       const code =
@@ -446,6 +497,7 @@ export function createSearchSession() {
 
     invalidate() {
       generation += 1;
+      active = false;
       activeKeyword = null;
       selectedContext = null;
     }

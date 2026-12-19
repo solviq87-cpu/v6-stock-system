@@ -1,4 +1,4 @@
-import {isSensitiveKey,redactText,maskSensitiveValue} from './muse-wiring-sensitive.mjs';
+import {isSensitiveKey,redactText,maskSensitiveValue,stripSensitive} from './muse-wiring-sensitive.mjs';
 import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
 export const POOLS22 = Object.freeze([
   '系统精选',
@@ -189,6 +189,15 @@ export function classifyState({
     if (['missing', 'unknown', 'not-run', 'not_run', 'notrun', 'unjudged', 'unavailable', 'locked'].includes(ds)) {
       return ds === 'locked' ? 'permission' : 'missing';
     }
+    // batch80: 生成/更新时点在未来或垃圾此前 classifyState 报 ok
+    for (const k of ['generatedAt', 'updatedAt']) {
+      const v = dataObj[k];
+      if (v == null || v === '') continue;
+      const t = typeof v === 'number' ? v
+        : typeof v === 'string' ? Date.parse(v) : NaN;
+      if (!Number.isFinite(t) || t <= 0 || t > Date.now() + 5 * 60000)
+        return 'error';
+    }
     if (dataObj.locked === true) return 'permission';
     if (dataObj.ready === false || dataObj.unavailable === true ||
         dataObj.freezeUnavailable === true || dataObj.ran === false ||
@@ -240,8 +249,10 @@ export function formatField(value, { unit = '', digits, key = null } = {}) {
   };
 
   if (Number.isInteger(digits) && digits >= 0) {
-    options.minimumFractionDigits = digits;
-    options.maximumFractionDigits = digits;
+    // batch80: digits=999 此前 Intl 抛 RangeError 崩渲染
+    const safeDigits = Math.min(digits, 20);
+    options.minimumFractionDigits = safeDigits;
+    options.maximumFractionDigits = safeDigits;
   }
 
   return `${new Intl.NumberFormat('zh-CN', options).format(value)}${unit || ''}`;
@@ -252,14 +263,15 @@ export function filterRows(rows, { query = '', fields } = {}) {
   if (!Array.isArray(rows)) return [];
 
   const keyword = String(query ?? '').trim().toLocaleLowerCase('zh-CN');
-  if (!keyword) return rows.slice();
+  // batch80: 搜索此前可按敏感字段值命中并原样返回敏感键
+  if (!keyword) return stripSensitive(rows.slice());
 
-  return rows.filter((row) => {
+  return stripSensitive(rows.filter((row) => {
     if (!row || typeof row !== 'object') return false;
 
-    const keys = Array.isArray(fields) && fields.length
+    const keys = (Array.isArray(fields) && fields.length
       ? fields
-      : Object.keys(row);
+      : Object.keys(row)).filter((k) => !isSensitiveKey(k));
 
     return keys.some((key) => {
       const value = row[key];
@@ -278,7 +290,7 @@ export function filterRows(rows, { query = '', fields } = {}) {
 
       return text.toLocaleLowerCase('zh-CN').includes(keyword);
     });
-  });
+  }));
 }
 
 function isMissingSortValue(value) {
@@ -475,8 +487,8 @@ export function createLinkage() {
     let count = 0;
 
     for (const handler of [...handlers]) {
-      handler(payload);
-      count += 1;
+      // batch80: 单个监听器抛错此前中断其余监听器(联动全灭)
+      try { handler(payload); count += 1; } catch { /* 隔离坏监听器 */ }
     }
 
     return count;

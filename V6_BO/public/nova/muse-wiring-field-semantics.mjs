@@ -258,7 +258,7 @@ export function validateFieldValue(spec, value, ctx = {}) {
     if (!fin(value) || value <= 0) issues.push('价格应为正数，缺价应为 null');
   } else if (t.includes('percentage points') || tail === 'preRate' || tail === 'upRatio' || tail === 'pct' || tail.endsWith('Pct')) {
     if (!fin(value)) issues.push('百分比应为有限数');
-    else if (tail === 'pct' && Math.abs(value) > 35) issues.push('单日涨跌幅超出 ±35% 合理域'); // batch79: pct=999 此前 ok
+    else if (['pct', 'changePct', 'pctChange'].includes(tail) && Math.abs(value) > 35) issues.push('单日涨跌幅超出 ±35% 合理域'); // batch79/80: pct/changePct=999 此前 ok
     else if ((tail === 'preRate' || tail === 'upRatio' || tail === 'positionPct') && (value < 0 || value > 100))
       issues.push('占比应在 0–100');
     else if (value < -100 || value > 1000) issues.push('百分比超出合理值域');
@@ -292,6 +292,33 @@ export function validateFieldValue(spec, value, ctx = {}) {
   } else if (t.includes('number') || t === 'number') {
     if (!fin(value)) issues.push('应为有限数');
     else if ((tail === 'volume' || tail === 'amount') && value < 0) issues.push('量/额不得为负');
+  } else if (['marketCap', 'floatMarketCap', 'totalMarketCap', 'shares',
+      'floatShares', 'totalShares'].includes(tail)) {
+    // batch80: 市值/股本负数此前 ok
+    if (!fin(value) || value < 0) issues.push('市值/股本应为非负有限数');
+  } else if (tail === 'rank') {
+    if (!Number.isSafeInteger(value) || value < 1) issues.push('排名应为正整数');
+  } else if (tail === 'month' || tail === 'hour' ||
+      tail === 'minute' || tail === 'second') {
+    const max = tail === 'month' ? 12 : tail === 'hour' ? 23 : 59;
+    const min = tail === 'month' ? 1 : 0;
+    if (!Number.isSafeInteger(value) || value < min || value > max)
+      issues.push(`${tail} 超出合法范围 ${min}–${max}`);
+  } else if (tail === 'time') {
+    // batch80: time=99:99 此前 ok
+    if (typeof value !== 'string' ||
+        !/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(value.trim()))
+      issues.push('应为合法 HH:MM[:SS] 时刻');
+  } else if (['updatedAt', 'createdAt'].includes(tail)) {
+    // batch80: 更新/创建时间在未来或垃圾此前 ok(5 分钟时钟偏差容忍)
+    const tms = fin(value) ? value
+      : typeof value === 'string' ? Date.parse(value) : NaN;
+    if (!Number.isFinite(tms) || tms <= 0) issues.push('应为可解析时点');
+    else if (tms > Date.now() + 5 * 60000) issues.push('时点在未来');
+  } else if (tail === 'timestamp') {
+    const tms = fin(value) ? (value < 1e11 ? value * 1000 : value) : NaN;
+    if (!Number.isFinite(tms) || tms <= 0) issues.push('应为 epoch 时点正数');
+    else if (tms > Date.now() + 5 * 60000) issues.push('时点在未来');
   } else if (t.includes(' | ')) {
     const opts = t.split('|').map(s => s.trim()).filter(s => s !== 'null');
     if (opts.length && opts.every(o => /^[a-z][a-z-]*$/.test(o)) && !opts.includes(String(value)))

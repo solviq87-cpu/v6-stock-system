@@ -38,7 +38,8 @@ export function readArrayField(payload, path) {
 
 export function aggregateKline(rows, period) {
   if (!["day", "week", "month"].includes(period)) {
-    throw new RangeError(`Unsupported period: ${period}`);
+    // batch80: 未知周期此前抛错崩前端;如实空结果+全跳过,不冒充聚合
+    return { rows: [], skipped: Array.isArray(rows) ? rows.length : 0 };
   }
 
   if (!Array.isArray(rows)) {
@@ -54,7 +55,7 @@ export function aggregateKline(rows, period) {
     const date = parseDate(row?.date);
     const ohlc=[row?.open,row?.high,row?.low,row?.close];
     const rowCode = row?.code ?? row?.symbol ?? null;
-    if (!date || !ohlc.every(v=>Number.isFinite(v)&&v>0) || row.high<Math.max(row.open,row.close) || row.low>Math.min(row.open,row.close) || (row.volume!=null&&(!Number.isFinite(row.volume)||row.volume<0)) ||
+    if (!date || !ohlc.every(v=>Number.isFinite(v)&&v>0) || row.high<Math.max(row.open,row.close) || row.low>Math.min(row.open,row.close) || (row.volume!=null&&(!Number.isInteger(row.volume)||row.volume<0)) || // batch80: 小数成交量此前原样聚合
         // batch78: 负/非有限成交额、零额有量此前原样聚合暴露
         (row.amount!=null&&(!Number.isFinite(row.amount)||row.amount<0)) ||
         (row.amount===0&&Number.isFinite(row.volume)&&row.volume>0) ||
