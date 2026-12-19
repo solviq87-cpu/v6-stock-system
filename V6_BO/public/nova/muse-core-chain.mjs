@@ -31,6 +31,7 @@ import {computeIchimoku} from './muse-ichimoku.mjs';
 import {computeParabolicSar} from './muse-parabolic-sar.mjs';
 import {computeAroon} from './muse-aroon.mjs';
 import {computeVortex} from './muse-vortex.mjs';
+import {computeChaikin} from './muse-chaikin.mjs';
 import {classifyDataTiers} from './muse-data-tiers.mjs';
 import {computePatterns6, patterns6Evidence} from './muse-patterns6.mjs';
 import {computeRadarOffline} from './muse-radar-offline.mjs';
@@ -409,7 +410,7 @@ export function coreChainSummary(r) {
 }
 
 // batch44：已解析证据统一时效分层进卡片/策略证据链。
-function buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,volatility,returns,pricePosition,volumeStructure,gapStructure,candleStructure,costStructure,trendStrength,moneyFlowIndex,accumulation,cciWilliams,ichimoku,parabolicSar,aroon,vortex,bars,patterns6,radarOffline,fourteenRecheck,paperEquity},now,targetDay){
+function buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,volatility,returns,pricePosition,volumeStructure,gapStructure,candleStructure,costStructure,trendStrength,moneyFlowIndex,accumulation,cciWilliams,ichimoku,parabolicSar,aroon,vortex,chaikin,bars,patterns6,radarOffline,fourteenRecheck,paperEquity},now,targetDay){
   const ev=[];
   if(raw?.date&&raw?.time)ev.push({id:'quote',granularity:'realtime',source:raw.source??'sina-free',kind:'native',date:raw.date,at:Date.parse(`${raw.date}T${raw.time}+08:00`)});
   if(book)ev.push({id:'book',granularity:'realtime',source:'tencent',kind:'native',date:book.date??raw?.date,at:book.at??null});
@@ -435,6 +436,7 @@ function buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,tech
   if(parabolicSar?.status==='ok')ev.push({id:'parabolicSar',source:parabolicSar.source,kind:parabolicSar.kind,date:parabolicSar.date});
   if(aroon?.status==='ok')ev.push({id:'aroon',source:aroon.source,kind:aroon.kind,date:aroon.date});
   if(vortex?.status==='ok')ev.push({id:'vortex',source:vortex.source,kind:vortex.kind,date:vortex.date});
+  if(chaikin?.status==='ok')ev.push({id:'chaikin',source:chaikin.source,kind:chaikin.kind,date:chaikin.date});
   if(Array.isArray(bars)&&bars.length)ev.push({id:'bars',source:'tencent-daily',kind:'native',date:bars[bars.length-1]?.date});
   if(patterns6?.status==='ok')ev.push({id:'patterns6',source:patterns6.source,kind:patterns6.kind,date:patterns6.date});
   if(radarOffline?.status==='ok')ev.push({id:'radarOffline',granularity:radarOffline.minutePoints?'minute':'daily',source:radarOffline.source,kind:radarOffline.kind,date:radarOffline.date});
@@ -665,6 +667,11 @@ export async function runCoreChain({
     if (staleVortex?.status === 'ok')
       wired = [...(wired || []), `vortex:VI+${staleVortex.viPlus14?.toFixed(3) ?? '样本不足/恒定价'}/VI-${staleVortex.viMinus14?.toFixed(3) ?? '缺失'}/差${staleVortex.viSpread14?.toFixed(3) ?? '缺失'}(日线自行计算未复权,stale不进信号)`];
     else missingInputs.push('vortex');
+    const staleChaikin = bars && raw?.date
+      ? computeChaikin(bars, code, raw.date) : null;
+    if (staleChaikin?.status === 'ok')
+      wired = [...(wired || []), `chaikin:CO${staleChaikin.chaikin?.toFixed(0) ?? '样本不足'}/末MFM${staleChaikin.lastMfm?.toFixed(3) ?? '缺失'}(日线自行计算未复权,量单位随源手,非盘中主力资金,stale不进信号)`];
+    else missingInputs.push('chaikin');
     // batch51: 六形态/雷达离线随 stale 暴露研究证据,裁决仍 blocked
     const stalePatterns6 = bars && raw?.date
       ? computePatterns6(bars, code, raw.date) : null;
@@ -710,12 +717,13 @@ export async function runCoreChain({
       parabolicSar: staleParabolicSar,
       aroon: staleAroon,
       vortex: staleVortex,
+      chaikin: staleChaikin,
       patterns6: stalePatterns6,
       radarOffline: staleRadarOffline,
       fourteenRecheck: fourteenRecheck ?? null,
       paperEquity: paperEquity ?? null,
       peakEquity: peakEquity ?? (paperEquity?.status === 'ok' ? paperEquity.peakEquity : null),
-      dataTiers: buildDataTiers({raw,book:staleBackup?.book,series,fundFlow:staleFund,sector:staleSector,index:staleIndex,fundamentals:staleFundamentals,technical:staleTechnical,oscillators:staleOscillators,volatility:staleVolatility,returns:staleReturns,pricePosition:stalePricePosition,volumeStructure:staleVolumeStructure,gapStructure:staleGapStructure,candleStructure:staleCandleStructure,costStructure:staleCostStructure,trendStrength:staleTrendStrength,moneyFlowIndex:staleMoneyFlowIndex,accumulation:staleAccumulation,cciWilliams:staleCciWilliams,ichimoku:staleIchimoku,parabolicSar:staleParabolicSar,aroon:staleAroon,vortex:staleVortex,bars,patterns6:stalePatterns6,radarOffline:staleRadarOffline,fourteenRecheck,paperEquity},now,raw?.date??targetDay),
+      dataTiers: buildDataTiers({raw,book:staleBackup?.book,series,fundFlow:staleFund,sector:staleSector,index:staleIndex,fundamentals:staleFundamentals,technical:staleTechnical,oscillators:staleOscillators,volatility:staleVolatility,returns:staleReturns,pricePosition:stalePricePosition,volumeStructure:staleVolumeStructure,gapStructure:staleGapStructure,candleStructure:staleCandleStructure,costStructure:staleCostStructure,trendStrength:staleTrendStrength,moneyFlowIndex:staleMoneyFlowIndex,accumulation:staleAccumulation,cciWilliams:staleCciWilliams,ichimoku:staleIchimoku,parabolicSar:staleParabolicSar,aroon:staleAroon,vortex:staleVortex,chaikin:staleChaikin,bars,patterns6:stalePatterns6,radarOffline:staleRadarOffline,fourteenRecheck,paperEquity},now,raw?.date??targetDay),
       crossCheck: staleCross,
       quote: raw,
       missingInputs,
@@ -857,6 +865,10 @@ export async function runCoreChain({
   if (vortex?.status === 'ok')
     wired = [...(wired || []), `vortex:VI+${vortex.viPlus14?.toFixed(3) ?? '样本不足/恒定价'}/VI-${vortex.viMinus14?.toFixed(3) ?? '缺失'}/差${vortex.viSpread14?.toFixed(3) ?? '缺失'}(日线自行计算未复权)`];
   else missingInputs.push('vortex');
+  const chaikin = bars ? computeChaikin(bars, code, raw.date) : null;
+  if (chaikin?.status === 'ok')
+    wired = [...(wired || []), `chaikin:CO${chaikin.chaikin?.toFixed(0) ?? '样本不足'}/ADL${chaikin.adl?.toFixed(0) ?? '缺失'}/末MFM${chaikin.lastMfm?.toFixed(3) ?? '缺失'}(日线自行计算未复权,量单位随源手,非盘中主力资金)`];
+  else missingInputs.push('chaikin');
   // batch51: 六形态日线结构指标接证据链。无主工程 spec 一律
   // value=null 判 unknown,不自创命中;与 matches 命中原因按 id
   // 合并补齐六形态,不重复不覆盖命中原因。
@@ -959,6 +971,7 @@ export async function runCoreChain({
     parabolicSarNative: parabolicSar?.status === 'ok' ? parabolicSar : null,
     aroonNative: aroon?.status === 'ok' ? aroon : null,
     vortexNative: vortex?.status === 'ok' ? vortex : null,
+    chaikinNative: chaikin?.status === 'ok' ? chaikin : null,
     patterns6Native: patterns6?.status === 'ok' ? patterns6 : null,
     radarOfflineNative: radarOffline?.status === 'ok' ? radarOffline : null,
     fourteenRecheckNative: fourteenRecheck ?? null,
@@ -1006,12 +1019,13 @@ export async function runCoreChain({
     parabolicSar,
     aroon,
     vortex,
+    chaikin,
     patterns6,
     radarOffline,
     fourteenRecheck: fourteenRecheck ?? null,
     paperEquity: paperEquity ?? null,
     peakEquity: effPeakEquity,
-    dataTiers: buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,volatility,returns,pricePosition,volumeStructure,gapStructure,candleStructure,costStructure,trendStrength,moneyFlowIndex,accumulation,cciWilliams,ichimoku,parabolicSar,aroon,vortex,bars,patterns6,radarOffline,fourteenRecheck,paperEquity},now,targetDay),
+    dataTiers: buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,volatility,returns,pricePosition,volumeStructure,gapStructure,candleStructure,costStructure,trendStrength,moneyFlowIndex,accumulation,cciWilliams,ichimoku,parabolicSar,aroon,vortex,chaikin,bars,patterns6,radarOffline,fourteenRecheck,paperEquity},now,targetDay),
     series: series ?? null,
     crossCheck,
     singleSource: !crossCheck.verified,
