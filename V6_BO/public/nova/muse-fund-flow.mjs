@@ -13,16 +13,25 @@ const base = (status, code, extra = {}) => ({ status, code: code ?? null, date: 
   definition: '主力净流入=超大单净流入+大单净流入(新浪厂商按成交单大小分档计算,非交易所原生/非账户身份)',
   timePrecision: 'date', fetchedAt: null, raw: null, r1NetYuan: null, checks: { closeOk: null, amountOk: null }, ...extra });
 
+const dateOk = s => typeof s === 'string' &&
+  /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s) &&
+  new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
+
 export function parseSinaFundFlow(text, { code, expectedDate, expectedClose, expectedAmountYuan } = {}) {
   if (!/^\d{6}$/.test(code ?? '')) return base('invalid', code);
+  // batch77: 非法日历日期(2026-02-30)此前行与期望同错即报 ok。
+  if (expectedDate !== undefined && !dateOk(expectedDate))
+    return base('invalid', code);
   if (typeof text !== 'string' || !text.trim()) return base('missing', code);
+  if (text.length > 262144) return base('invalid', code);
   let rows;
   try { rows = JSON.parse(text); } catch { return base('invalid', code); }
   if (!Array.isArray(rows) || !rows.length) return base('missing', code);
+  if (rows.length > 100) return base('invalid', code);
   if (rows.some(r => payloadRejection(r))) return base('invalid', code);
   // 日期须严格格式、唯一、降序；畸形整组 invalid 不静默挑行
   const dates = rows.map(r => r?.opendate);
-  if (dates.some(d => typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d)) ||
+  if (dates.some(d => !dateOk(d)) ||
       new Set(dates).size !== dates.length ||
       dates.some((d, i) => i > 0 && d >= dates[i - 1])) return base('invalid', code);
   const row = rows.find(r => r.opendate === expectedDate);

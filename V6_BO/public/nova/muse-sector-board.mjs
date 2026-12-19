@@ -14,6 +14,7 @@ const base = (status, extra = {}) => ({ status, boardCount: 0, up: 0, down: 0, f
 
 export function parseSinaIndustryBoards(text) {
   if (typeof text !== 'string' || !text.trim()) return base('missing');
+  if (text.length > 1048576) return base('invalid'); // batch77 解析层体积上限
   const m = text.match(/=\s*(\{[\s\S]*\})\s*;?\s*$/);
   if (!m) return base('invalid');
   let raw;
@@ -24,6 +25,7 @@ export function parseSinaIndustryBoards(text) {
   if (entries.length < 10) return base('missing');
   if (entries.length > 200) return base('invalid'); // 红方:超大回包上限
   const boards = [];
+  const seenNames = new Set();
   for (const [outerKey, value] of entries) {
     if (typeof value !== 'string') return base('invalid');
     const f = value.split(',');
@@ -36,9 +38,16 @@ export function parseSinaIndustryBoards(text) {
     const [avgPrice, avgChange, changePct, volume, amountYuan,
       leaderChangePct, leaderPrice, leaderChange] =
       [avgT, avgChT, pctT, volT, amtT, leaderPctT, leaderPriceT, leaderChT].map(num);
+    // batch77: 板块均涨幅/领涨涨幅超出A股单日合理域(±35%含
+    // 北交所30%+舍入)、量额零值矛盾、板块重名=拼包整组 invalid;
+    // 此前复算自洽的 +500% 板块可报 ok 进异动证据。
+    if (seenNames.has(name)) return base('invalid');
+    seenNames.add(name);
     if ([avgPrice, avgChange, changePct, volume, amountYuan,
       leaderChangePct, leaderPrice, leaderChange].some(v => v === null) ||
       avgPrice <= 0 || leaderPrice <= 0 || volume < 0 || amountYuan < 0 ||
+      (volume > 0) !== (amountYuan > 0) ||
+      Math.abs(changePct) > 35 || Math.abs(leaderChangePct) > 35 ||
       volume > 1e15 || amountYuan > 1e15 || Number(countT) > 10000 ||
       avgPrice - avgChange <= 0 || leaderPrice - leaderChange <= 0)
       return base('invalid');

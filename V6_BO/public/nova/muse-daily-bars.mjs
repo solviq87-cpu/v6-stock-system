@@ -65,6 +65,10 @@ export function parseTencentDailyBars(payload, key, expectedDate) {
     prev = date;
   }
   const date = bars[bars.length - 1].date;
+  // batch77: 末根晚于期望日=未来 bar 投毒,整组 invalid 且不
+  // 暴露 bars;此前标 stale 仍返回未来日线供下游误用。
+  if (expectedDate !== undefined && date > expectedDate)
+    return base('invalid', code);
   const status = expectedDate === undefined || date === expectedDate ? 'ok' : 'stale';
   return base(status, code, {bars, date});
 }

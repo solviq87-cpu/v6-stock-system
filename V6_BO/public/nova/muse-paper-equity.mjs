@@ -31,7 +31,8 @@ function validateRows(rows, today) {
         !dateOk(r.date) || r.date > today ||
         (prev !== null && r.date <= prev) ||
         typeof r.equity !== 'number' || !Number.isFinite(r.equity) ||
-        r.equity <= 0 || r.equity > 1e12 ||
+        // batch77: 亚分净值四舍五入为 0 后回撤 NaN 仍报 ok。
+        Math.round(r.equity * 100) <= 0 || r.equity > 1e12 ||
         payloadRejection(r) || simulatedMarker(r)) return 'invalid';
     prev = r.date;
   }
@@ -42,6 +43,12 @@ export function derivePaperPeakEquity(sideA, sideB, today) {
   const idA = sideA?.accountId ?? sideA?.account ?? null;
   const idB = sideB?.accountId ?? sideB?.account ?? null;
   if (!dateOk(today)) return base('invalid', idA);
+  // batch77: 账户标识须字符串/数值;对象标识 String() 同为
+  // [object Object] 此前可绕过串户核对。
+  const idOk = v => (typeof v === 'string' && v.length > 0) ||
+    (typeof v === 'number' && Number.isFinite(v));
+  if ((idA != null && !idOk(idA)) || (idB != null && !idOk(idB)))
+    return base('invalid', null);
   if (idA == null || idB == null) return base('missing', idA ?? idB);
   if (String(idA) !== String(idB)) return base('conflict', null);
   if (payloadRejection(sideA) || payloadRejection(sideB) ||
@@ -77,11 +84,16 @@ export function derivePaperPeakEquity(sideA, sideB, today) {
          Math.round(side.equity * 100) !== currentCents))
       return base('conflict', idA);
   }
-  const out = {...base('ok', idA), points: rowsA.length,
+  // batch77: 末点距 today 超 14 天标 stale(周末/长假容忍内),
+  // 陈旧净值不以 current 名义进回撤判定;指标仍如实暴露。
+  const ageDays = (Date.parse(today) - Date.parse(last.date)) / 86400000;
+  const out = {...base(ageDays > 14 ? 'stale' : 'ok', idA),
+    points: rowsA.length, ageDays,
     peakEquity: peakCents / 100, peakDate,
     currentEquity: currentCents / 100, currentDate: last.date,
     drawdownPct: (currentCents / peakCents - 1) * 100,
     maxDrawdownPct: maxDdPct};
-  if (payloadRejection(out)) return base('invalid', idA);
+  // status=stale 为合法状态而非载荷拒绝,判定真源会误杀,先放行再查。
+  if (payloadRejection({...out, status: 'ok'})) return base('invalid', idA);
   return out;
 }

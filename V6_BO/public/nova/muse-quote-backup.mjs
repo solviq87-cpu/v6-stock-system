@@ -15,7 +15,14 @@ export function parseTencentQuote(text, expectedKey, expectedDate) {
   const p = m[1].split('~');
   if (p.length < 35) return { status: 'missing', note: 'fields-insufficient' };
   if (p[2] !== expectedKey.slice(2)) return { status: 'invalid', note: 'code-mismatch' };
-  const num = i => { const v = Number(p[i]); return Number.isFinite(v) ? v : null; };
+  // batch77: 严格十进制,空串/十六进制/科学计数不强转
+  // (Number('')=0、Number('0xa')=10 此前可冒充真实价)。
+  const num = i => {
+    const raw = typeof p[i] === 'string' ? p[i].trim() : '';
+    if (!/^-?\d+(?:\.\d+)?$/.test(raw)) return null;
+    const v = Number(raw);
+    return Number.isFinite(v) ? v : null;
+  };
   const price = num(3), prevClose = num(4), open = num(5), high = num(33), low = num(34);
   const ts = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/.exec(p[30] ?? '');
   if (!ts) return { status: 'invalid', note: 'timestamp-format' };
@@ -71,11 +78,19 @@ export function parseTencentQuote(text, expectedKey, expectedDate) {
   const inconsistent = !(price > 0) || !(prevClose > 0) || !(open > 0) ||
     (high != null && low != null && high < low) ||
     (price > 0 && high > 0 && low > 0 && (price > high || price < low)) ||
+    // batch77: 今开须落在当日高低内,此前开盘价在区间外仍报 ok。
+    (open > 0 && high > 0 && low > 0 && (open > high || open < low)) ||
     at > Date.now() + 5 * 60000;
   if (inconsistent) return { status: 'invalid', note: 'fields-inconsistent', date, time };
-  if (expectedDate && isDate(expectedDate) && date !== expectedDate)
-    return { status: 'stale', kind: 'native', price, prevClose, open, high, low, date, time, at, book, metrics, source: 'tencent-free' };
-  return { status: 'ok', kind: 'native', price, prevClose, open, high, low, date, time, at, book, metrics, source: 'tencent-free' };
+  // batch77: 非法期望日整组 invalid,不再忽略后报 ok;顶层带
+  // code 供主备交叉核对防串股。
+  if (expectedDate !== undefined && expectedDate !== null &&
+      !isDate(expectedDate))
+    return { status: 'invalid', note: 'expected-date-invalid', date, time };
+  const code = expectedKey.slice(2);
+  if (expectedDate && date !== expectedDate)
+    return { status: 'stale', kind: 'native', code, price, prevClose, open, high, low, date, time, at, book, metrics, source: 'tencent-free' };
+  return { status: 'ok', kind: 'native', code, price, prevClose, open, high, low, date, time, at, book, metrics, source: 'tencent-free' };
 }
 
 export async function fetchTencentQuote(key, { fetchImpl, timeoutMs = 8000, expectedDate } = {}) {
@@ -110,6 +125,16 @@ export function crossCheckQuotes(primary, backup) {
   if (!backup) return { state: 'backup-missing', verified: false };
   if (backup.status === 'stale') return { state: 'backup-stale', verified: false, backupDate: backup.date ?? null };
   if (backup.status !== 'ok') return { state: `backup-${backup.status}`, verified: false };
+  // batch77: 双源代码不一致不得 verified——同价同日异股此前
+  // 可冒充双源一致。任一侧带 code 时另一侧缺失同样不核。
+  const pCode = primary.code ?? null;
+  const bCode = backup.code ?? backup.book?.code ?? null;
+  if ((pCode == null) !== (bCode == null) ||
+      (pCode != null && String(pCode) !== String(bCode)))
+    return { state: 'code-mismatch', verified: false };
+  if (!(primary.price > 0) || !(backup.price > 0) ||
+      !isDate(primary.date) || !isDate(backup.date))
+    return { state: 'price-or-date-invalid', verified: false };
   if (backup.date !== primary.date) return { state: 'date-mismatch', verified: false };
   const devPct = Math.abs(backup.price / primary.price - 1) * 100;
   return devPct <= 0.5

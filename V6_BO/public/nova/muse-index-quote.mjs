@@ -17,6 +17,10 @@ const dateOk = s => /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s) &&
 const timeOk = s => /^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(s);
 
 export function parseSinaIndexes(text, expectedDate) {
+  // batch77: 非法期望日此前被当 stale 放行,现整组 invalid。
+  if (expectedDate !== undefined && expectedDate !== null &&
+      (typeof expectedDate !== 'string' || !dateOk(expectedDate)))
+    return base('invalid');
   if (typeof text !== 'string' || !text.trim()) return base('missing');
   if (text.length > 65536) return base('invalid');
   const found = {};
@@ -34,6 +38,8 @@ export function parseSinaIndexes(text, expectedDate) {
     if ([open, prevClose, price, high, low, volume, amount].some(v => v === null) ||
         open <= 0 || prevClose <= 0 || price <= 0 || high <= 0 || low <= 0 ||
         volume < 0 || amount < 0 || low > high ||
+        (volume > 0) !== (amount > 0) ||
+        price / prevClose < 0.8 || price / prevClose > 1.25 ||
         open < low || open > high || price < low || price > high)
       return base('invalid');
     // 中间 20 个盘口占位字段须为数值（指数无盘口应为 0），畸形整组 invalid
@@ -52,6 +58,11 @@ export function parseSinaIndexes(text, expectedDate) {
   if (indexes.length !== 3) return base('invalid');
   const dates = new Set(indexes.map(i => i.date));
   if (dates.size !== 1) return base('invalid', {indexes});
+  // batch77: 三指数同日但时刻相差数小时=拼包,不得报 ok。
+  const secs = indexes.map(i => i.time.split(':')
+    .reduce((a, v) => a * 60 + Number(v), 0));
+  if (Math.max(...secs) - Math.min(...secs) > 120)
+    return base('invalid', {indexes});
   const date = indexes[0].date;
   if (expectedDate && date !== expectedDate) return base('stale', {indexes, date});
   return base('ok', {indexes, date});

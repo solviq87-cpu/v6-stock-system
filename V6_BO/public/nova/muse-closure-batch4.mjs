@@ -108,12 +108,24 @@ export function parseSinaQuote(text,expectedDate){
     seen.add(m[1]);
     const p=m[2].split(',');
     if(p.length<32||!p[30]){out[m[1]]={status:'missing'};continue;}
-    const num=i=>{const v=Number(p[i]);return Number.isFinite(v)?v:null;};
-    const inconsistent=(num(4)!=null&&num(5)!=null&&num(4)<num(5))||
+    // batch77: 代码键须 sh/sz/bj+六位;数值字段严格十进制,
+    // 十六进制/科学计数/空串强转不冒充真实行情。
+    const keyOk=/^(sh|sz|bj)\d{6}$/.test(m[1]);
+    const strictBad=[1,2,3,4,5,6,7,8,9,...Array.from({length:20},(_,k)=>k+10)]
+      .some(i=>p[i]!==''&&p[i]!=null&&!/^-?\d+(?:\.\d+)?$/.test(String(p[i]).trim()));
+    const num=i=>{const raw=String(p[i]??'').trim();
+      if(!/^-?\d+(?:\.\d+)?$/.test(raw))return null;
+      const v=Number(raw);return Number.isFinite(v)?v:null;};
+    const inconsistent=!keyOk||strictBad||
+      // 均价=额/量须落在当日高低附近,量额与价格区间矛盾=错位拼包
+      (num(3)>0&&num(8)>0&&num(9)>0&&num(4)>0&&num(5)>0&&
+        (num(9)/num(8)<num(5)*0.9||num(9)/num(8)>num(4)*1.1))||
+      (num(4)!=null&&num(5)!=null&&num(4)<num(5))||
       [1,2,4,5,8,9].some(i=>num(i)!=null&&num(i)<0)||
       (num(3)>0&&(!(num(1)>0)||!(num(2)>0)||!(num(4)>0)||!(num(5)>0)||!(num(8)>0)||!(num(9)>0)||num(3)>num(4)||num(3)<num(5)||num(1)>num(4)||num(1)<num(5)))||
       !/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(p[31]||'')||!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(p[30]||'')||new Date(p[30]+'T00:00:00Z').toISOString().slice(0,10)!==p[30];
     out[m[1]]={status:inconsistent||badExpected?'invalid':!(num(3)>0)?'halted-or-missing':(Date.parse(p[30]+'T'+p[31]+'+08:00')>Date.now()+5*60000)?'invalid':expectedDate&&p[30]!==expectedDate?'stale':'ok',kind:'native',
+      code:keyOk?m[1].slice(2):null,
       open:num(1),prevClose:num(2),price:num(3),high:num(4),low:num(5),
       volume:num(8),amount:num(9),date:p[30],time:p[31]};
   }

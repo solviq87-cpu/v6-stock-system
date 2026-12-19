@@ -51,17 +51,33 @@ export function parseTencentMinute(payload, key, expectedDate) {
       !Array.isArray(minute.data) || !minute.data.length ||
       !Array.isArray(quote) || quote.length < 3 || quote[2] !== code)
     return result('invalid', code, minute?.date ?? null);
+  if (minute.data.length > 242) return result('invalid', code, minute.date);
   const dp = validDate(minute.date);
   const points = [];
   let prevAt = -Infinity, prevVol = -1, prevAmount = -1;
+  let minPrice = Infinity, maxPrice = -Infinity;
   for (const line of minute.data) {
     const match = typeof line === 'string' ? LINE_RE.exec(line) : null;
     if (!match) return result('invalid', code, minute.date);
     const hour = Number(match[1]), min = Number(match[2]);
     const price = Number(match[3]), vol = Number(match[4]), amount = Number(match[5]);
-    if (hour > 23 || min > 59 || !Number.isFinite(price) || price <= 0 ||
+    // batch77: 分时点须在交易时段(09:30-11:30/13:00-15:00),
+    // 凌晨/夜盘时刻此前报 ok 并进涨速计算。
+    const hhmm = hour * 100 + min;
+    const inSession = (hhmm >= 930 && hhmm <= 1130) ||
+      (hhmm >= 1300 && hhmm <= 1500);
+    if (!inSession || !Number.isFinite(price) || price <= 0 ||
         !Number.isSafeInteger(vol) || vol < 0 ||
         !Number.isFinite(amount) || amount < 0)
+      return result('invalid', code, minute.date);
+    minPrice = Math.min(minPrice, price);
+    maxPrice = Math.max(maxPrice, price);
+    // 累计量(手)/累计额须自洽:均价=额/(量*100) 应落在已见
+    // 分钟价区间附近;量增额平/额为零=字段错位整组 invalid。
+    if (vol === 0 ? amount !== 0
+        : !(amount > 0) ||
+          amount / (vol * 100) < minPrice * 0.85 ||
+          amount / (vol * 100) > maxPrice * 1.15)
       return result('invalid', code, minute.date);
     const at = Date.UTC(dp.year, dp.month - 1, dp.day, hour - 8, min, 0, 0);
     if (!Number.isFinite(at) || at <= prevAt || vol < prevVol || amount < prevAmount)

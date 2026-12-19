@@ -299,9 +299,9 @@ test('腾讯第二源: 解析/串股/旧日期/价差冲突如实',()=>{
   assert.equal(q.status,'ok');assert.equal(q.price,10.1);assert.equal(q.date,'2026-12-19');
   assert.equal(parseTencentQuote(tencentLine('sz000001','000001'),'sh600000','2026-12-19').status,'missing');
   assert.equal(parseTencentQuote(tencentLine('sh600000','600000','10.10','20261218161449'),'sh600000','2026-12-19').status,'stale');
-  assert.equal(crossCheckQuotes({status:'ok',price:10.1,date:'2026-12-19'},q).verified,true);
+  assert.equal(crossCheckQuotes({status:'ok',code:'600000',price:10.1,date:'2026-12-19'},q).verified,true);
   const conflict=parseTencentQuote(tencentLine('sh600000','600000','10.20'),'sh600000','2026-12-19'); // 价差约1%且在高低内
-  assert.equal(crossCheckQuotes({status:'ok',price:10.1,date:'2026-12-19'},conflict).state,'price-conflict');
+  assert.equal(crossCheckQuotes({status:'ok',code:'600000',price:10.1,date:'2026-12-19'},conflict).state,'price-conflict');
 });
 test('核心链: 双源一致singleSource=false且missing无single-source,备份失败如实单源',async()=>{
   const r=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55')),

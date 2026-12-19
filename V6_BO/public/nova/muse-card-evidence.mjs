@@ -84,13 +84,35 @@ export function auditAllCards() {
 }
 
 // 离线样本核对入口：拒绝信封不进入证据计数，防止把失败回包当样本通过。
-export function auditOfflineSample(cardId, payload) {
+export function auditOfflineSample(cardId, payload, opts = {}) {
   const base = auditCard(cardId);
   if (base.status === 'unknown-card') return base;
   if (!payload || typeof payload !== 'object' || Array.isArray(payload))
     return { ...base, sampleState: 'missing', sampleNote: '无离线样本' };
   if (payloadRejection(payload))
     return { ...base, sampleState: 'rejected', sampleNote: '样本为拒绝信封，不计证据' };
+  // batch77: 空对象/与卡片契约字段零交集的样本此前计
+  // sample-present;带期望 code/date 时串股/旧样本不计。
+  const meaningful = Object.values(payload).some(v =>
+    v != null && v !== '' && v !== false &&
+    !(typeof v === 'object' && !Object.keys(v).length));
+  if (!meaningful)
+    return { ...base, sampleState: 'missing', sampleNote: '样本为空对象，不计证据' };
+  if (opts.code != null && payload.code != null &&
+      String(payload.code) !== String(opts.code))
+    return { ...base, sampleState: 'rejected', sampleNote: '样本代码与期望不一致(串股)，不计证据' };
+  const sampleDay = payload.date ?? payload.tradeDate ?? payload.snapshotDay;
+  if (opts.date != null && sampleDay != null &&
+      String(sampleDay).slice(0, 10) !== String(opts.date).slice(0, 10))
+    return { ...base, sampleState: 'rejected', sampleNote: '样本日期与期望不一致(旧样本)，不计证据' };
+  const contract = registry.fieldsForCard(cardId);
+  const knownFields = new Set([
+    ...contract.map(b => b.field), ...noteFieldsFor(cardId)]);
+  if (knownFields.size &&
+      ![...knownFields].some(f => f.split('.')
+        .reduce((a, k) => a?.[k], payload) != null))
+    return { ...base, sampleState: 'unmatched',
+      sampleNote: '样本与该卡契约/证据字段零交集，不计证据' };
   return { ...base, sampleState: 'sample-present',
     sampleNote: '离线样本存在仍不等于真实回包验收，responseVerified 保持 false' };
 }

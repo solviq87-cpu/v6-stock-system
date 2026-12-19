@@ -248,7 +248,14 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
           const members = payload.members ?? payload.items ?? [];
           const memberOk = (m) => {
             if (typeof m === 'string') return m === String(code);
-            if (!m || typeof m !== 'object' || payloadRejection(m)) return false;
+            if (!m || typeof m !== 'object' || payloadRejection(m) ||
+                simulatedMarker(m)) return false;
+            // batch77: 成员行自带旧日期不得冒充当日池成员
+            // (池回包顶层日期为当日时此前仍放行)。
+            const mDay = m.date ?? m.tradeDate ?? m.day ?? null;
+            if (mDay != null && (!isStrictDateString(mDay) ||
+                (expectedDate &&
+                  String(mDay).slice(0, 10) !== expectedDate))) return false;
             const cf = [m.code, m.symbol].filter((v) => v != null);
             const pf = [m.poolId, m.pool].filter((v) => v != null);
             if (pf.some((v) => String(v) !== String(poolId))) return false; // 成员串池

@@ -10,9 +10,18 @@ const base = (status, code) => ({status, code, kind: 'vendor-calculated',
   source: 'eastmoney-fflow-minute-candidate', granularity: 'minute',
   authorized: false, date: null, points: [], latest: null});
 
+const dateOk = s => typeof s === 'string' &&
+  /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s) &&
+  new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
+const NUM = /^-?\d+(?:\.\d+)?$/;
+// batch77: 分钟资金时刻须在交易时段内(09:30-11:30/13:00-15:00),
+// 99:99/午休/夜盘时刻与空串数值此前被 Number() 强转后报 ok。
+const inSession = t => (t >= '09:30' && t <= '11:30') ||
+  (t >= '13:00' && t <= '15:00');
+
 export function parseMinuteFundFlow(payload, code, expectedDate) {
   if (typeof code !== 'string' || !/^\d{6}$/.test(code) ||
-      typeof expectedDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(expectedDate))
+      !dateOk(expectedDate))
     return base('invalid', code ?? null);
   const data = payload?.data;
   if (!data || typeof data !== 'object' || payloadRejection(payload) ||
@@ -28,8 +37,10 @@ export function parseMinuteFundFlow(payload, code, expectedDate) {
     const p = line.split(',');
     if (p.length < 6) return base('invalid', code);
     const m = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})$/.exec(p[0].trim());
+    if (!p.slice(1, 6).every(v => NUM.test(v.trim())))
+      return base('invalid', code);
     const nums = p.slice(1, 6).map(Number);
-    if (!m || m[1] !== expectedDate || p[0] <= prev ||
+    if (!m || m[1] !== expectedDate || !inSession(m[2]) || p[0] <= prev ||
         nums.some(v => !Number.isFinite(v) || Math.abs(v) > 1e13))
       return base('invalid', code);
     prev = p[0];
@@ -42,10 +53,17 @@ export function parseMinuteFundFlow(payload, code, expectedDate) {
       balanceResidualYuan: main + small + medium});
   }
   const latest = points[points.length - 1];
-  // 主力应约等于大单+超大单；偏差过大视为字段错位整组 invalid
-  if (Math.abs(latest.mainNetYuan - latest.largeNetYuan - latest.xlargeNetYuan) >
-      Math.max(10000, Math.abs(latest.mainNetYuan) * 0.02))
-    return base('invalid', code);
+  // batch77: 逐点核对而非只核末点——中段字段错位此前可藏在
+  // 末点正常之后。主力≈大单+超大单,五档净额合计≈0。
+  for (const pt of points) {
+    const tol = Math.max(10000, Math.abs(pt.mainNetYuan) * 0.02);
+    if (!Number.isFinite(pt.at) ||
+        Math.abs(pt.mainNetYuan - pt.largeNetYuan - pt.xlargeNetYuan) > tol ||
+        Math.abs(pt.balanceResidualYuan) >
+          Math.max(10000, (Math.abs(pt.mainNetYuan) +
+            Math.abs(pt.smallNetYuan) + Math.abs(pt.mediumNetYuan)) * 0.02))
+      return base('invalid', code);
+  }
   return {...base('ok', code), date: expectedDate, points, latest};
 }
 

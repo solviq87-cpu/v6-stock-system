@@ -64,7 +64,7 @@ export function parseSinaFundamentals(payload, key, asOfDate) {
   const rep = list[rawPeriod];
   const publishDate = dateOf(rep?.publish_date, true);
   if (!rep || typeof rep !== 'object' || Array.isArray(rep) ||
-      !publishDate || publishDate < periodEnd ||
+      !publishDate || publishDate <= periodEnd ||
       (asOf && publishDate > asOf) || rep.rCurrency !== 'CNY' ||
       !Array.isArray(rep.data) || rep.data.length === 0 || rep.data.length > 500 ||
       typeof rep.is_audit !== 'string' || !rep.is_audit ||
@@ -81,8 +81,9 @@ export function parseSinaFundamentals(payload, key, asOfDate) {
     if (v !== null && !(typeof v === 'string' && NUM.test(v) &&
         Number.isFinite(Number(v)))) return base('invalid', code);
     const t = item.item_tongbi;
+    // batch77: 同比比率超出 ±10000% 合理域=字段错位,不进证据。
     if (!(t === null || t === undefined || t === '' ||
-        (typeof t === 'number' && Number.isFinite(t))))
+        (typeof t === 'number' && Number.isFinite(t) && Math.abs(t) <= 100)))
       return base('invalid', code);
     const value = v === null ? null : Number(v);
     const yoy = typeof t === 'number' ? t : null;
@@ -95,7 +96,9 @@ export function parseSinaFundamentals(payload, key, asOfDate) {
   }
   if (['epsBasicYuan', 'roeWeightedPct', 'revenueYuan', 'netProfitParentYuan']
       .some(n => metrics[n].value === null)) return base('invalid', code);
-  if (Math.abs(metrics.epsBasicYuan.value) > 1e4 ||
+  // batch77: 营业收入非正=字段错位/拼包,整组 invalid 不报 ok。
+  if (!(metrics.revenueYuan.value > 0) ||
+      Math.abs(metrics.epsBasicYuan.value) > 1e4 ||
       Math.abs(metrics.roeWeightedPct.value) > 1e3 ||
       (metrics.debtRatioPct.value !== null &&
         (metrics.debtRatioPct.value < 0 || metrics.debtRatioPct.value > 1e3)) ||

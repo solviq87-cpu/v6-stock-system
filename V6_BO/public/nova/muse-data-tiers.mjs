@@ -15,6 +15,10 @@ const FORCED = Object.freeze({
 const dateOk = s => typeof s === 'string' && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s) &&
   new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
 
+// batch77: 只有已知实时来源可自报 realtime;未知 id 自报
+// realtime 此前可直接进盘中信号白名单。
+const REALTIME_IDS = new Set(['quote', 'book', 'index']);
+
 export function classifyDataTiers(evidence, now, targetDay) {
   const list = Array.isArray(evidence) ? evidence : [];
   const seen = new Set();
@@ -27,6 +31,12 @@ export function classifyDataTiers(evidence, now, targetDay) {
     if (!e || typeof e !== 'object' || Array.isArray(e) ||
         payloadRejection(e) || simulatedMarker(e)) reasons.push('evidence-rejected-or-simulated');
     let tier = FORCED[id] ?? (DATA_TIERS.includes(e?.granularity) ? e.granularity : 'undated');
+    if (!FORCED[id] && tier === 'realtime' && !REALTIME_IDS.has(id)) {
+      tier = 'undated';
+      reasons.push('realtime-unknown-source-downgraded');
+    }
+    if (targetDay != null && !dateOk(targetDay))
+      reasons.push('target-day-invalid');
     if (FORCED[id] && e?.granularity && e.granularity !== FORCED[id])
       reasons.push(`granularity-spoof:${id}自报${e.granularity}强制${FORCED[id]}`);
     const at = typeof e?.at === 'number' && Number.isFinite(e.at) ? e.at : null;
@@ -37,6 +47,12 @@ export function classifyDataTiers(evidence, now, targetDay) {
       reasons.push('date-invalid');
     if (tier === 'daily' && targetDay && e?.date && e.date !== targetDay)
       reasons.push('daily-date-mismatch');
+    // batch77: 日级无日期/分钟级日期与目标日不符,不得进研究
+    // 白名单冒充当日证据(此前仅日级错日被拦)。
+    if (tier === 'daily' && e?.date == null)
+      reasons.push('daily-date-missing');
+    if (tier === 'minute' && targetDay && e?.date !== targetDay)
+      reasons.push('minute-date-mismatch');
     const valid = reasons.every(r => r.startsWith('granularity-spoof'));
     const canUseForIntradaySignal = valid && tier === 'realtime' &&
       ageMs != null && ageMs >= 0 && ageMs <= 15000;
