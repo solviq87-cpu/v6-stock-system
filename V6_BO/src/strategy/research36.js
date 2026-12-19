@@ -2,6 +2,7 @@
 const crypto=require('node:crypto');
 const catalog=require('../../strategies/research36.json');
 const {barsToIndicators}=require('./historical-indicators');
+const {negativeQuoteDeclaration,declaredDelayedQuote}=require('../core/quote-observation-view');
 const {orderedWindowRoles,compareResearchFamilies,nativeReversalSignal,NATIVE_REVERSAL}=require('./research36-family-comparison');
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const clock=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
@@ -37,19 +38,23 @@ function accepts(value,r){
 // disappear in a preferred status alias or in an optional knowledge clock.
 function declaredProofProblem(p,code,asOf){
  const bad=['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','superseded','invalidated','conflict','sourceConflict','stale','expired'];
- const unavailable=v=>typeof v==='string'&&/^(?:unknown|unavailable|partial|partial-evidence|retracted|withdrawn|revoked|superseded|invalid|invalidated|conflict|stale|expired|simulated|simulation|synthetic|mock|fixture)$/i.test(v.trim());
- if(typeof p.quoteFreshness==='string'&&/^(stale|expired)$/i.test(p.quoteFreshness.trim()))return '原始行情已过期，不能作为有效规则证据';
+ const unavailable=v=>typeof v==='string'&&/^(?:unknown|unavailable|missing|partial|partial-evidence|retracted|withdrawn|revoked|superseded|invalid|invalidated|conflict|stale|expired|simulated|simulation|synthetic|mock|fixture|cached?|replay(?:ed)?|delayed)$/i.test(v.trim());
+ // Preserve dated research archives. Only explicit negative declarations
+ // apply here, never the 15-second live-quote window.
+ if(negativeQuoteDeclaration(p)||declaredDelayedQuote(p))return '行情声明为缺失、冲突、延迟、失效或非原始';
  if(bad.some(k=>p[k]===true||p[k]===1||typeof p[k]==='string'&&/^(true|1|是)$/i.test(p[k].trim()))||unavailable(p.status)||unavailable(p.evidenceStatus)||unavailable(p.mode)||
     unavailable(p.feedStatus)||unavailable(p.quoteStatus)||unavailable(p.quoteFreshness)||unavailable(p.quoteMode)||unavailable(p.quality?.status)||p.quality?.usable===false||p.quality?.fresh===false||
     ['retractedAt','withdrawnAt','revokedAt','supersededAt','invalidatedAt','expiredAt'].some(k=>p[k]!=null))return '证据声明冲突、撤回、失效或非真实';
  if([p.symbol,p.securityCode,p.stockCode].some(id=>id!=null&&id!==code))return '证据标的不一致';
- if(p.quoteAt!=null&&(!clock(p.quoteAt)||p.quoteAt!==p.observedAt))return '报价时点与原始证据不一致';
+ if(p.quoteAt!=null&&(!clock(p.quoteAt)||p.quoteAt!==p.observedAt||
+   p.sourceTimestamp!=null&&p.sourceTimestamp!==p.quoteAt))return '报价时点与原始证据不一致';
  if(p.receivedAt!=null&&p.receivedAt>p.availableAt)return '本地接收晚于声明可用时点';
  if(typeof p.source==='string'&&/^(?:unknown|unavailable|missing|pending|n\/a|未知|待核验)$/i.test(p.source.trim()))return '缺少有效来源';
  if(Object.hasOwn(p,'observedThrough')){
   const d=p.observedThrough;
   if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d))||
-     new Date(d).toISOString().slice(0,10)!==d||Date.parse(d+'T00:00:00+08:00')>Math.min(asOf,p.recordedAt??asOf))
+     new Date(d).toISOString().slice(0,10)!==d||
+     Date.parse(d+'T00:00:00+08:00')>Math.min(asOf,p.recordedAt??asOf,p.observedAt??asOf))
     return '观察截止日无效或晚于原证据';
  }
  if(p.revisedAt!=null&&(!clock(p.revisedAt)||p.revisedAt<p.observedAt||p.revisedAt>p.availableAt||
@@ -57,7 +62,7 @@ function declaredProofProblem(p,code,asOf){
  if(p.expiresAt!=null&&(!clock(p.expiresAt)||p.expiresAt<=asOf))return '证据超过有效期限';
  for(const k of ['sourceTimestamp','knownAt','firstKnownAt','priceKnownAt','receivedAt','retrievedAt']){
   if(p[k]==null)continue;
-  if((k==='priceKnownAt'||k==='firstKnownAt')&&p.availableAt!=null&&p[k]>p.availableAt)
+  if((k==='priceKnownAt'||k==='firstKnownAt'||k==='knownAt')&&p.availableAt!=null&&p[k]>p.availableAt)
    return '首次可知时点晚于声明可得时点';
   if(!clock(p[k])||p[k]>asOf||p[k]>p.recordedAt||k!=='sourceTimestamp'&&p[k]<p.observedAt||k==='sourceTimestamp'&&p[k]>p.observedAt)return '附加证据时点无效或冲突';
  }
@@ -66,10 +71,29 @@ function declaredProofProblem(p,code,asOf){
 function proofProblem(p,r,code,asOf){
  if(!plain(p))return '缺少字段证据';
  if(p.code!==code)return '证据标的不一致';
+ if(Object.hasOwn(p,'field')&&p.field!==r.field)return '证据字段与规则不一致';
+ if((Object.hasOwn(p,'partial')&&p.partial!==false)||
+    ['final','isFinal','complete','closed','isClosed'].some(k=>Object.hasOwn(p,k)&&p[k]!==true))return '证据不完整或尚未定稿';
  if(typeof p.source!=='string'||!p.source.trim()||typeof p.evidenceId!=='string'||!p.evidenceId.trim())return '缺少来源或证据引用';
  if(p.simulated===true||p.retracted===true)return '模拟或已撤销证据';
  if(![p.observedAt,p.availableAt,p.recordedAt].every(clock))return '缺少原始、可得或记录时点';
  if(p.observedAt>p.availableAt||p.availableAt>p.recordedAt||p.recordedAt>asOf)return '未来或不一致时点';
+ // Direct imports have no enclosing backtest day. Bind explicit dates to
+ // the original observation, allowing a later review of an older snapshot.
+ for(const key of ['date','tradeDate','signalDate','observedThrough']){
+  if(!Object.hasOwn(p,key))continue;
+  const d=p[key],utc=typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)?Date.parse(d):NaN;
+  if(!finite(utc)||new Date(utc).toISOString().slice(0,10)!==d)return '证据日期无效';
+  const start=utc-8*3600000,end=start+86400000;
+  if(key==='signalDate'){
+   if(start>asOf||p.recordedAt>=end)return '信号日期晚于研究时点或早于证据入档';
+  }else if(start>p.observedAt||key==='tradeDate'&&(p.observedAt>=end||Object.hasOwn(p,'date')&&p.date!==d)){
+   return '证据日期无效或与观察时点不一致';
+  }else if(end<=asOf-r.maxAgeMs){
+   // Even the last possible instant on this day is outside the rule window.
+   return '原证据日期超过研究时效';
+  }
+ }
  const declared=declaredProofProblem(p,code,asOf);if(declared)return declared;
  if(asOf-p.observedAt>r.maxAgeMs)return '证据超过研究时效';
  if(p.unit!==r.unit)return '单位不一致';

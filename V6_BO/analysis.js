@@ -1359,28 +1359,30 @@ function volPricePattern(rows) {
   return { kind, why, vr: +vr.toFixed(2), upShadow: +upShadow.toFixed(2), body: +body.toFixed(2), cgUp };
 }
 
-function ema(arr, n) {
-  const k = 2 / (n + 1);
-  const out = [];
-  let prev = arr[0];
-  out.push(prev);
-  for (let i = 1; i < arr.length; i++) { prev = arr[i] * k + prev * (1 - k); out.push(prev); }
-  return out;
-}
 // 日线 MACD（默认12/26/9）：gold=本次金叉；aboveWater=DIF与DEA均在零轴上方
 function calcMACD(rows, fast = 12, slow = 26, sig = 9) {
   if (!rows || rows.length < slow + sig) return null;
-  const closes = rows.map(r => r.close);
-  const ef = ema(closes, fast), es = ema(closes, slow);
-  const dif = ef.map((v, i) => v - es[i]);
-  const dea = ema(dif, sig);
-  const n = dif.length - 1;
-  if (n < 1) return null;
+  // Only the final pair is consumed. Preserve the original seed, operation
+  // order and unrounded crossing test without five full-length arrays.
+  if (rows.length < 2) return null;
+  const kf = 2 / (fast + 1), ks = 2 / (slow + 1), kd = 2 / (sig + 1);
+  let ef = rows[0]?.close, es = ef, dif = 0, dea = 0, prevDif, prevDea;
+  if (!Number.isFinite(ef) || ef <= 0) return null;
+  for (let i = 1; i < rows.length; i++) {
+    const close = rows[i]?.close;
+    if (!Number.isFinite(close) || close <= 0) return null;
+    prevDif = dif;
+    prevDea = dea;
+    ef = close * kf + ef * (1 - kf);
+    es = close * ks + es * (1 - ks);
+    dif = ef - es;
+    dea = dif * kd + dea * (1 - kd);
+  }
   return {
-    dif: +dif[n].toFixed(3), dea: +dea[n].toFixed(3),
-    prevDif: +dif[n - 1].toFixed(3), prevDea: +dea[n - 1].toFixed(3),
-    gold: dif[n] > dea[n] && dif[n - 1] <= dea[n - 1], // 金叉：DIF上穿DEA
-    aboveWater: dif[n] > 0 && dea[n] > 0               // 水上：零轴上方运行
+    dif: +dif.toFixed(3), dea: +dea.toFixed(3),
+    prevDif: +prevDif.toFixed(3), prevDea: +prevDea.toFixed(3),
+    gold: dif > dea && prevDif <= prevDea,
+    aboveWater: dif > 0 && dea > 0
   };
 }
 // 日K合成周K（7自然日一bucket），判断周线 MA5上穿MA10 金叉

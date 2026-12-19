@@ -22,6 +22,38 @@ test('research36 route bounds payload, rejects future clocks and unsupported ope
  const r=call('POST',JSON.stringify({stock:{code:'600000'},asOf:Date.now()}));assert.equal(r.response.status,200);assert.equal(r.response.value.result.matched,0);assert.equal(r.response.value.result.canNotify,false);
 });
 
+test('direct research input cannot relabel an incomplete, mismatched or future field as a hit',()=>{
+ const code='600000',day='2024-02-29',at=Date.parse(day+'T00:01:00+08:00');
+ const proof=(value,unit)=>({code,value,unit,source:'test',evidenceId:'test-only',observedAt:at,availableAt:at,recordedAt:at});
+ const evaluate=extra=>{
+  const features={dailyReturnPct:proof(2,'percent'),volumeRatio:{...proof(2,'ratio'),...extra}};
+  const {response}=call('POST',JSON.stringify({stock:{code,features},asOf:at+86400000}));
+  assert.equal(response.status,200);
+  const {result}=response.value;
+  assert.equal(result.canNotify,false);
+  assert.equal(result.canTrade,false);
+  return result.evaluations.find(s=>s.id==='price_volume');
+ };
+ assert.equal(evaluate({}).status,'research_candidate');
+ assert.equal(evaluate({field:'volumeRatio',date:day,tradeDate:day,signalDate:day,partial:false,final:true}).status,'research_candidate');
+ assert.equal(evaluate({status:'historical',quoteAt:at,sourceTimestamp:at,knownAt:at,isFinal:true}).status,'research_candidate');
+ assert.equal(evaluate({sourceTimestamp:at-86400000,knownAt:at}).status,'research_candidate');
+ assert.equal(evaluate({date:'2024-02-27',observedThrough:'2024-02-27'}).status,'research_candidate');
+ for(const patch of [{field:'rsi14'},{field:null},{tradeDate:'2024-03-01'},{signalDate:'2024-03-02'},{signalDate:'2024-02-28'},
+  {date:'2024-02-26'},{observedThrough:'2024-02-26'},{observedThrough:'2024-03-01',recordedAt:at+86400000},
+  {quoteMissingReason:'stale',canTrade:false,canNotify:false,baseAnalysisAllowed:true},
+  {date:'2024-02-30'},{tradeDate:null},{date:day,tradeDate:'2024-02-28'},{partial:true},{partial:'true'},
+  {quoteFreshness:'missing'},{isFinal:false},{quoteMode:'delayed'},{mode:'cached'},{status:'replay'},
+  {knownAt:at+1,recordedAt:at+10},{quoteAt:at,sourceTimestamp:at-10*86400000},
+  {final:false},{complete:false},{closed:false},{isClosed:false}]){
+  const row=evaluate(patch);
+  assert.equal(row.status,'insufficient_data',JSON.stringify(patch));
+  assert.equal(row.score,null);
+  assert.deepEqual(row.missing.map(m=>[m.field,m.value,m.pass]),[['volumeRatio',null,null]]);
+  assert.equal(row.support[0].field,'dailyReturnPct');
+ }
+});
+
 const observeBlock=source.slice(source.indexOf("  if(p==='/api/research/strategy36/observe'){"),source.indexOf("  if(p==='/api/research/strategy36'){"));
 async function observeCall(method,body,editor=true,query=''){
  let response=null;const jobs=[],headers={},realRequire=createRequire(server);

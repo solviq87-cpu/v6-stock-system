@@ -19,10 +19,11 @@ function explicitQuoteConflict(row){
    row?.volumeUnitConflict===true||((row?.sharesPerLot!=null||row?.volumeShares!=null)&&quoteMeasureFields(row).volumeUnitConflict===true)||
    row?.code!=null&&row?.symbol!=null&&row.code!==row.symbol||
    ['vendorQuoteAt','quoteTimestamp'].some(key=>row?.[key]!=null&&row[key]!==row.quoteAt)||
-   row?.sourceConflict===true||row?.quoteSourceConflict===true||row?.conflict===true||row?.evidenceStatus==='conflict'||row?.quoteStatus==='conflict';
+   row?.sourceConflict===true||row?.quoteSourceConflict===true||row?.conflict===true||row?.evidenceStatus==='conflict'||row?.quoteStatus==='conflict'||
+   row?.quoteMissingReason==='conflicting-quote-evidence';
 }
 // A delayed feed remains delayed even if its wrapper declares a recent clock.
-const declaredDelayedQuote=row=>row?.delayed===true||row?.isDelayed===true||['quoteMode','mode','evidenceStatus','quoteStatus','quoteFreshness','freshness','quoteSource','quoteProvider'].some(key=>
+const declaredDelayedQuote=row=>row?.delayed===true||row?.isDelayed===true||['quoteMode','mode','evidenceStatus','quoteStatus','quoteFreshness','freshness','quoteSource','quoteProvider','quoteMissingReason'].some(key=>
  typeof row?.[key]==='string'&&/(?:^|[-_:/\.\s])(?:delay|delayed)(?:$|[-_:/\.\s])/i.test(row[key].trim()));
 // Describe this exact row; borrowing another price's timestamp would invent provenance.
 function quoteObservationView(row,now=Date.now()){
@@ -45,7 +46,7 @@ function quoteObservationView(row,now=Date.now()){
  const withdrawn=negativeQuoteDeclaration(row)||['retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>row?.[k]!=null&&row[k]!==false);
  // Fresh timestamps alone do not make an explicitly non-market price a fresh market observation.
  // Share the existing use-basis gate, without granting permissions or hiding dated historical marks.
- const unsupportedFreshBasis=quoteStatus==='recent-unverified'&&!sourceObservationBasis(row);
+ const unsupportedFreshBasis=quoteStatus==='recent-unverified'&&(delayed||withdrawn||!originalQuoteBasis(row));
  if(conflicting||withdrawn||unsupportedFreshBasis)quoteStatus='unknown';
  const missingReason=conflicting?'conflicting-quote-evidence':withdrawn||unsupportedFreshBasis&&!delayed?'observation-only-source':price===null?'invalid-price':!quoteSource?'missing-source':quoteAt===null?'missing-original-time':quoteAt>now?'future-original-time':invalidReceipt||receivedAt!==null&&(receivedAt>now||quoteAt>receivedAt)?'invalid-reception-time':delayed?'declared-delayed-quote':crossDateRecent?'different-trade-date':quoteStatus==='stale'?'stale-original-time':receivedAt===null?'missing-received-time':null;
  return {quoteAt,quoteSource:quoteSource||null,source:quoteSource||null,receivedAt,tradeDate,mode,
@@ -54,14 +55,30 @@ function quoteObservationView(row,now=Date.now()){
 // Explicit observation/simulation sources cannot enter automatic execution.
 // This predicate alone does not certify timing or grant use permissions.
 // A preferred display alias must not erase an explicit negative mode.
-const explicitlyOfflineLabel=value=>typeof value==='string'&&/(?:^|[-_:/.\s])(?:demo|paper|backtest)(?:$|[-_:/.\s])/i.test(value);
+const explicitlyOfflineLabel=value=>typeof value==='string'&&/(?:^|[-_:/.\s])(?:demo|paper|backtest|replay(?:ed)?|cached|cache-only)(?:$|[-_:/.\s])/i.test(value);
 function quoteModesAllowUse(row){
  return [row?.quoteMode,row?.mode].every(mode=>mode==null||
   typeof mode==='string'&&!explicitlyOfflineLabel(mode)&&!/simulat|research|cost|carried|histor|import|fixture|mock|test|synthetic/i.test(mode))&&
   ['priceBasis','adjustment','adjust','priceAdjustment'].every(key=>!Object.hasOwn(row||{},key)||row[key]==='unadjusted');
 }
 const observationFlags=['simulated','readOnlyBackup','imported','fixture','mock','synthetic','retracted','withdrawn','revoked','invalidated','superseded','expired'];
-const negativeQuoteDeclaration=(row,{ignoreConflict=false,retainStale=false}={})=>['evidenceStatus','quoteStatus','quoteFreshness','freshness'].some(k=>typeof row?.[k]==='string'&&!(retainStale&&row[k].trim()==='stale')&&!(ignoreConflict&&/^(?:conflict|conflicting)$/i.test(row[k].trim()))&&/^(?:retracted|withdrawn|revoked|invalidated|superseded|expired|conflict|conflicting|simulation|simulated|synthetic|mock|fixture|demo|paper|backtest|stale|historical|future|unknown|not-realtime)$/i.test(row[k].trim()))||
+// A fresh wrapper or a new receipt cannot turn a replay into a live observation.
+// Keep an original wire quote read from a cache distinct from a declared cache mode.
+const negativeQuoteDeclaration=(row,{ignoreConflict=false,retainStale=false,expiredInstant=false}={})=>
+ row?.stale!==undefined&&row.stale!==false||row?.isStale!==undefined&&row.isStale!==false||
+ [row?.quoteMode,row?.mode].some(mode=>typeof mode==='string'&&/(?:^|[-_:/.\s])(?:cached?|replay(?:ed)?)(?:$|[-_:/.\s])/i.test(mode))||
+ ['evidenceStatus','quoteStatus','quoteFreshness','freshness','quoteMissingReason'].some(k=>{
+  if(typeof row?.[k]!=='string')return false;
+  const status=row[k].trim();
+  if(expiredInstant&&(k==='quoteFreshness'&&status==='stale'||
+    k==='quoteMissingReason'&&(status==='stale'||status==='stale-original-time')))return false;
+  if(retainStale&&(status==='stale'||status==='stale-original-time'))return false;
+  if(/^(?:conflict|conflicting|conflicting-quote-evidence)$/i.test(status))return !ignoreConflict;
+  // The listing supplement is a dated observation with both uses disabled.
+  if(k==='quoteMissingReason'&&status==='research-only')return row.canTrade!==false||row.canNotify!==false;
+  if(k==='quoteMissingReason'&&/^(?:source-(?:time|date)-unavailable|observation-only-source|invalid-(?:price|reception-time)|missing-(?:source|original-time|received-time))$/i.test(status))return true;
+  return /^(?:retracted|withdrawn|revoked|invalid|invalidated|superseded|expired|simulation|simulated|synthetic|mock|fixture|demo|paper|backtest|stale|stale-original-time|historical|future|unknown|not-realtime|unavailable|missing|cache-only|cached?|replay(?:ed)?)$/i.test(status);
+ })||
  ['retractedAt','withdrawnAt','revokedAt','supersededAt','invalidatedAt','expiredAt',
   'quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteSupersededAt','quoteInvalidatedAt','quoteExpiredAt'].some(k=>row?.[k]!=null);
 const commonUseFlags=[...observationFlags,'canTrade','tradable','suspended','halt'];
@@ -73,25 +90,31 @@ function quoteSourceIsOffline(row){
  // The generic source may describe an independent funds stream. Only a
  // recognised quote-provider alias, not that funds source, can veto a price.
  if(providerFamily(row?.source)&&row.source!==row.fundsSource)sources.push(row.source);
- return sources.some(source=>typeof source==='string'&&(explicitlyOfflineLabel(source)||/simulat|readOnlyBackup/i.test(source)||/(?:^|[-_:/\.\s])(?:import(?:ed)?|fixture|mock|test|synthetic)(?:$|[-_:/\.\s])/i.test(source)));
+ return sources.some(source=>typeof source==='string'&&(explicitlyOfflineLabel(source)||/simulat|readOnlyBackup/i.test(source)||
+   /^(?:[a-z\d]+[-_:/.\s])?cache(?:$|[-_:/.\s])/i.test(source.trim())||
+   /(?:^|[-_:/\.\s])(?:import(?:ed)?|fixture|mock|test|synthetic)(?:$|[-_:/\.\s])/i.test(source)));
 }
-function sourceObservationBasis(row,options){
- return quoteModesAllowUse(row)&&!declaredDelayedQuote(row)&&!negativeQuoteDeclaration(row,options)&&!invalidBooleanFlags(row,observationFlags)&&
+function originalQuoteBasis(row){
+ return quoteModesAllowUse(row)&&!invalidBooleanFlags(row,observationFlags)&&
    !quoteSourceIsOffline(row)&&
    !observationFlags.some(flag=>row?.[flag]===true);
+}
+function sourceObservationBasis(row,options){
+ return !declaredDelayedQuote(row)&&!negativeQuoteDeclaration(row,options)&&originalQuoteBasis(row);
 }
 // Retention only. A dated stale observation can describe the original tick
 // but is never eligible for a live overlay, notification or trade.
 function retainableQuote(row){
  return !explicitQuoteConflict(row)&&sourceObservationBasis(row,{retainStale:true});
 }
+const permitsUse=row=>row?.canTrade!==false&&row?.tradable!==false&&row?.suspended!==true&&row?.halt!==true;
 function quoteSourceAllowsUse(row){
- return !invalidBooleanFlags(row,['canTrade','tradable','suspended','halt'])&&row?.canTrade!==false&&quoteSourceIsLiveObservation(row)&&row?.tradable!==false&&row?.suspended!==true&&row?.halt!==true;
+ return !invalidBooleanFlags(row,['canTrade','tradable','suspended','halt'])&&permitsUse(row)&&quoteSourceIsLiveObservation(row);
 }
 // Diagnostic denominator only: a genuine-looking attempt can have a conflicting
 // quote. Never use this predicate to admit a price, trade or notification.
 function quoteSourceIsLiveAttempt(row){
- return !invalidBooleanFlags(row,['canTrade','tradable','suspended','halt'])&&row?.canTrade!==false&&sourceObservationBasis(row,{ignoreConflict:true})&&row?.tradable!==false&&row?.suspended!==true&&row?.halt!==true;
+ return !invalidBooleanFlags(row,['canTrade','tradable','suspended','halt'])&&permitsUse(row)&&sourceObservationBasis(row,{ignoreConflict:true});
 }
 // A publication may carry a stale *instant* projection. For base market
 // analysis only, re-read its original clocks and declarations. Neither
@@ -108,14 +131,14 @@ function baseQuoteEligibility(row,now=Date.now()){
  const reject=missingReason=>({...result,missingReason});
  if(!validObservationTime(now)||!quoteAt||!receivedAt||quoteAt>receivedAt||receivedAt>now)return reject('invalid-original-clock');
  if(!Number.isFinite(row.price)||row.price<=0||!quoteSource)return reject('invalid-price-or-source');
- if(explicitQuoteConflict(row)||row.quoteMissingReason==='conflicting-quote-evidence'||
+ if(explicitQuoteConflict(row)||
     row.tradeDate!=null&&row.tradeDate!==tradeDate)return reject('conflicting-quote-evidence');
  if(tradeDate!==aShareCalendarDate(now))return reject('different-trade-date');
  // Only the old instant TTL marker can be superseded. Explicit revocations,
  // delayed feeds, corrections, simulated inputs and conflicts remain vetoes.
  const timedOut=row.quoteFreshness==='stale'&&ageMs>QUOTE_NOTIFY_MAX_AGE_MS&&
     (row.quoteMissingReason==='stale'||row.baseAnalysisAllowed===true);
- if(!sourceObservationBasis(timedOut?{...row,quoteFreshness:undefined}:row)||
+ if(!sourceObservationBasis(row,{expiredInstant:timedOut})||
     invalidBooleanFlags(row,[...observationFlags,'baseAnalysisAllowed'])||
     row.quoteStatus==='invalid'||row.baseAnalysisAllowed===false)return reject('observation-only-source');
  const {chinaMarketWindowHint}=require('./market-snapshot-quote-time');
@@ -146,7 +169,7 @@ function closePublicationWindow(row,publishedAt){
   // with a permitted base observation. Any other veto remains binding.
   if(row.baseAnalysisAllowed!==true||row.quoteFreshness!=='stale'||row.quoteMissingReason!=='stale'||
      row.canTrade!==false||row.canNotify!==false||row.quoteMode!=='public-live-unverified'||
-     !quoteSourceIsLiveObservation({...row,quoteFreshness:undefined}))return null;
+     !quoteSourceIsLiveObservation({...row,quoteFreshness:undefined,quoteMissingReason:undefined}))return null;
  }else if(!quoteSourceAllowsUse(row)||row.quoteMissingReason!=null||
    quoteUseEligibility(row,publishedAt).quoteStatus!=='recent-unverified')return null;
  return {scope:'close-publication',publishedAt,ageMs,maxAgeMs:BASE_QUOTE_MAX_AGE_MS,
@@ -161,9 +184,9 @@ function quoteUseEligibility(row,now=Date.now()){
  const view=quoteObservationView(row,now);
  const sameDay=view.quoteAt!==null&&view.tradeDate===aShareCalendarDate(now);
  const invalidUse=invalidBooleanFlags(row,commonUseFlags),invalidNotify=invalidBooleanFlags(row,['canNotify']);
+ // A recent view already checked the source, declarations and basis on this exact row.
  const eligible=view.quoteStatus==='recent-unverified'&&view.missingReason===null&&
-   view.receivedAt!==null&&sameDay&&
-   quoteSourceAllowsUse(row);
+   view.receivedAt!==null&&sameDay&&!invalidUse&&permitsUse(row);
  const missingReason=view.missingReason||(view.quoteAt!==null&&!sameDay?'different-trade-date':
    invalidUse?'invalid-quote-use-flags':!eligible?'observation-only-source':invalidNotify?'invalid-notification-use-flag':row?.canTrade===false||row?.canNotify===false?'use-disabled-by-source':null);
  view.missingReason=missingReason;

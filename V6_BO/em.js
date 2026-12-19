@@ -1238,18 +1238,27 @@ async function _fetchStockBoardsCore(code) {
 //    而腾讯直连只要 ~143ms —— 全市场补齐 1480 只因此慢到几个小时都跑不完。
 //    连续失败到阈值就在这段时间内**直接走腾讯**，不再白等。
 let _emKlineFail = 0, _emKlineDownUntil = 0;
+// The transport governor sees HTTP 200 even for an empty or malformed
+// series. Let one real history read test recovery before queueing the rest.
+let _emKlineGeneration = 0, _emKlineProbe = null;
 const EM_KLINE_FAIL_MAX = 3, EM_KLINE_DOWN_MS = 5 * 60 * 1000;
 function emKlineDown() { return Date.now() < _emKlineDownUntil; }
-function _emKlineOk() { _emKlineFail = 0; }
-function _emKlineBad() {
+function _emKlineOk(generation) {
+  if (generation !== _emKlineGeneration) return;
+  _emKlineFail = 0;
+  _emKlineDownUntil = 0;
+}
+function _emKlineBad(generation = _emKlineGeneration) {
+  if (generation !== _emKlineGeneration) return;
   _emKlineFail++;
-  if (_emKlineFail >= EM_KLINE_FAIL_MAX) {
+  if (_emKlineProbe || _emKlineFail >= EM_KLINE_FAIL_MAX) {
     // 只在「由通转断」这一刻打日志：否则全市场拉一圈要打几十行，把真正的报错淹了
     // （2026-10-01 实测：一轮 714 只刷了 29 行同样的告警）
     const wasDown = emKlineDown();
+    _emKlineGeneration++;
     _emKlineDownUntil = Date.now() + EM_KLINE_DOWN_MS;
     _emKlineFail = 0;
-    if (!wasDown) console.warn(`[em] 东财K线连续失败${EM_KLINE_FAIL_MAX}次 → ${EM_KLINE_DOWN_MS / 60000}分钟内直连腾讯`);
+    if (!wasDown) console.warn(`[em] 东财K线${_emKlineProbe ? '恢复探测失败' : '连续失败'+EM_KLINE_FAIL_MAX+'次'} → ${EM_KLINE_DOWN_MS / 60000}分钟内直连腾讯`);
   }
 }
 
@@ -1552,6 +1561,7 @@ function backoffStats() {
     emRateCooldownLeft: marketRequests.state(EM).cooldownLeftMs,
     marketRequests: ['https://push2.eastmoney.com', 'https://qt.gtimg.cn', 'https://vip.stock.finance.sina.com.cn', 'https://d.10jqka.com.cn'].map(u => ({...marketRequests.state(u),...(typeof marketRequests.measure==='function'?{measurement:marketRequests.measure(u)}:{})})),
     emKlineDown: emKlineDown(),
+    emKlineProbing: _emKlineProbe !== null,
     emKlineDownLeft: Math.max(0, _emKlineDownUntil - Date.now()),
     klineUnavailableCount: _klineAllFail.n,
     klineUnavailableLastLoggedAt: _klineAllFail.lastAt || null,
@@ -1633,10 +1643,21 @@ async function _fetchKlineCore(code, days = 95) {
   // A supplier restriction belongs to its governor family. It must not skip
   // independent, already configured sources; each physical call still goes
   // through that source's governor (including persisted cooldowns).
-  const sources = emKlineDown() ? [['tx', fetchKlineTx], ['ths', fetchKlineThs]]
-    : [['em', fetchKlineEM], ['tx', fetchKlineTx], ['ths', fetchKlineThs]];
+  const sources = [['em', fetchKlineEM], ['tx', fetchKlineTx], ['ths', fetchKlineThs]];
   let restriction = null, partial = null;
   for (const [source, fetch] of sources) {
+    let finishProbe;
+    if (source === 'em' && _emKlineDownUntil) {
+      if (emKlineDown()) continue;
+      if (_emKlineProbe) {
+        // Share only the admission decision, never another symbol's prices.
+        restriction = await _emKlineProbe;
+        if (_emKlineDownUntil) continue;
+      } else {
+        _emKlineProbe = new Promise(resolve => { finishProbe = resolve; });
+      }
+    }
+    const generation = _emKlineGeneration;
     try {
       // Guard once per physical result inside dedup, before deciding whether
       // another provider is needed. A removed close cannot count as coverage.
@@ -1645,7 +1666,11 @@ async function _fetchKlineCore(code, days = 95) {
         const coverage = providerCoverage(k, days);
         if (!coverage) continue;
         k.coverage = coverage;
-        if (source === 'em') _emKlineOk(); else k.fallback = true;
+        if (source === 'em') {
+          // Legacy code-less bars remain chartable, but cannot authenticate
+          // recovery of this security or reset the failure count.
+          if (k.code === code || k.indexCode === code) _emKlineOk(generation);
+        } else k.fallback = true;
         // An IPO may have fewer rows. Prefer fuller coverage on the same
         // date and retain the price history even if no source has more.
         if (partial && coverage.last < partial.coverage.last) continue;
@@ -1653,10 +1678,17 @@ async function _fetchKlineCore(code, days = 95) {
         if (!partial || coverage.last > partial.coverage.last || k.rows.length > partial.rows.length) partial = k;
         continue;
       }
-      if (source === 'em') _emKlineBad();
+      if (source === 'em') _emKlineBad(generation);
     } catch (error) {
       if (error && error.code === 'MARKET_RESTRICTED') restriction ||= error;
-      else if (source === 'em') _emKlineBad();
+      else if (source === 'em') _emKlineBad(generation);
+    } finally {
+      // A calendar gap or a governor refusal leaves recovery inconclusive.
+      // Release the slot for the next demand without resetting either gate.
+      if (finishProbe) {
+        _emKlineProbe = null;
+        finishProbe(restriction);
+      }
     }
   }
   if (partial) return partial;

@@ -7687,7 +7687,9 @@ async function tick() {
       return { ok: true, no: fr.repeatSent };
     };
     for (const a of alerts) {
-      if (!reviewRecommendation(a, 'intraday-recommendation', now).canRecommend) continue;
+      // Earlier rows may have blocked on evidence I/O. Re-age this exact observation.
+      const reviewedAt = Date.now();
+      if (reviewedAt < now || !reviewRecommendation(a, 'intraday-recommendation', reviewedAt).canRecommend) continue;
       // 大单流入命中计数（无论后续是否被节流，命中条件即记一次，给「重复」判定用）
       if (a.type === '大单快速流入') {
         const fr = S.fastinRepeat.get(a.code) || { d:'', n:0, lastTs:0, lastRepeatTs:0 };
@@ -7766,10 +7768,10 @@ async function tick() {
       enqueueIntraday(fired,firedReservations);   // 原占位随同一事件进入合并器；确定未发送才退回。
       // 实时触达面板（尤其"后排涨停概率"这类秒级机会）
       const {signalStreamPayload}=require('./src/core/intraday-discoveries');
-      const publicEvent=signalStreamPayload(fired,'public',now);
-      const privateEvent=signalStreamPayload(fired,'editor',now);
       try{observeOpportunityRadar(now,watchQuotes);}catch{console.warn?.('[opportunity-radar] 状态待核验');}
+      const publicEvent=signalStreamPayload(fired,'public',Date.now());
       if(publicEvent.items.length)sseSend('signal',publicEvent);
+      const privateEvent=signalStreamPayload(fired,'editor',Date.now());
       if(privateEvent.items.length)sseSendEdit('signal',privateEvent);
     }
     // 模拟盘实时巡检：全量持仓喂最新价（修复②：以前只喂候选池前100的tick价，
@@ -20055,11 +20057,12 @@ function classifyNews(raw, nameOf) { return classifyNewsRows(raw,nameOf,false); 
 function classifyNewsRows(raw, nameOf, neutralOnly) {
   const out = [];
   for (const n of raw) {
-    if (!n || typeof n.title !== 'string' || (n.summary != null && typeof n.summary !== 'string')) continue;
+    if (!n || (typeof n.code !== 'string' && !Number.isSafeInteger(n.code)) ||
+        typeof n.title !== 'string' || (n.summary != null && typeof n.summary !== 'string')) continue;
     const title = n.title, body = n.summary || '', summary = body.slice(0,90);
     const assessment = require('./src/core/news-sentiment').assessNews(title,body);
     if ((assessment.type === 'neutral') !== neutralOnly) continue;
-    const codes = [...new Set((Array.isArray(n.stockList)?n.stockList:[]).map(sl=>/^([013])\.(\d{6})$/.exec(String(sl))?.[2]).filter(Boolean))];
+    const codes = [...new Set((Array.isArray(n.stockList)?n.stockList:[]).map(sl=>typeof sl==='string' && /^[013]\.(\d{6})$/.exec(sl)?.[1]).filter(Boolean))];
     if (neutralOnly && !codes.length) continue;
     const text = title + '\n' + body;
     const sectors = [...new Set((S.sectors||[]).filter(s=>explicitNewsSectorMatch(text,s.name)).map(s=>s.name))].slice(0,2);
@@ -20068,14 +20071,22 @@ function classifyNewsRows(raw, nameOf, neutralOnly) {
   }
   return out;
 }
-function classifyNeutral(raw, nameOf) { return classifyNewsRows(raw,nameOf,true); }
-function mergeArchive(list, items, keepAll) { // 按 id 去重合并 → （keepAll 时不过滤近3日）→ 时间倒序 → 上限400/假期缓冲上限
+function classifyNeutral(raw, nameOf, classified = []) {
+  // Intake already recorded rejected rows. A malformed peer must not
+  // interrupt the projection of independently bound events in the same page.
+  const seen = new Set(classified.map(item => item.id));
+  return classifyNewsRows(raw.filter(row => row && !seen.has(row.code)), nameOf, true);
+}
+function mergeArchive(list, items, keepAll) {
   // These lists are current projections. The append-only journal retains every
   // original and revision; a prior category cannot survive a changed version.
   const current=new Map(list.map(x=>[String(x.id),x]));
   for(const it of items)if(newsEvidenceAllowsItem(it))current.set(String(it.id),it);
   const arr=[...current.values()].filter(x=>newsEvidenceAllowsItem(x)&&(keepAll||within3Days(x.t)));
-  return arr.sort((a, b) => (a.t < b.t ? 1 : -1)).slice(0, keepAll ? HOLIDAY_BUF_CAP : NEWS_ARCHIVE_CAP);
+  // The provider may mix milliseconds, ISO and China wall-clock strings.
+  // publishedAt was normalized and checked against the journal above.
+  return arr.sort((a, b) => (b.publishedAt ?? 0) - (a.publishedAt ?? 0))
+    .slice(0, keepAll ? HOLIDAY_BUF_CAP : NEWS_ARCHIVE_CAP);
 }
 async function fetchNewsPage(column, sortEnd, size, context={}) {
   const u = `https://np-weblist.eastmoney.com/comm/web/getFastNewsList?client=web&biz=web_724&fastColumn=${column}&sortEnd=${encodeURIComponent(sortEnd || '')}&pageSize=${size}&req_trace=${Date.now()}${column}${Math.floor(Math.random() * 999)}`;
@@ -20113,7 +20124,7 @@ async function seedNews() {
     captureNewsEvidence(raw);
     const nameOf = new Map(S.stocks.map(s => [s.code, s.name]));
     const items = classifyNews(raw, nameOf);
-    const neutral = classifyNeutral(raw.filter(n => !items.some(x => x.id === n.code)), nameOf);
+    const neutral = classifyNeutral(raw, nameOf, items);
     S.news.badAll = mergeArchive(S.news.badAll, items.filter(x => x.type === 'bad'));
     S.news.goodAll = mergeArchive(S.news.goodAll, items.filter(x => x.type === 'good'));
     S.news.neutralAll = mergeArchive(S.news.neutralAll, neutral);
@@ -20145,7 +20156,7 @@ async function refreshNews() {
     if (!raw.length) { saveNews(); return; }
     const nameOf = new Map(S.stocks.map(s => [s.code, s.name]));
     const items = classifyNews(raw, nameOf);
-    const neutral = classifyNeutral(raw.filter(n => !items.some(x => x.id === n.code)), nameOf);
+    const neutral = classifyNeutral(raw, nameOf, items);
     S.news.badAll = mergeArchive(S.news.badAll, items.filter(x => x.type === 'bad'));
     S.news.goodAll = mergeArchive(S.news.goodAll, items.filter(x => x.type === 'good'));
     S.news.neutralAll = mergeArchive(S.news.neutralAll, neutral);
@@ -20222,7 +20233,8 @@ function buildNewsDigest(dates, label, topN, src, options = {}) {
   const badAll = (src && src.bad) || S.news.badAll;
   const goodAll = (src && src.good) || S.news.goodAll;
   const neutralAll = (src && src.neutral) || S.news.neutralAll;
-  const inDays = list => list.filter(x => newsEvidenceAllowsItem(x) && dates.includes((x.t || '').slice(0, 10)));
+  const inDays = list => list.filter(x => newsEvidenceAllowsItem(x) && Number.isSafeInteger(x.publishedAt) &&
+    dates.includes(require('./src/core/news-china-clock').newsChinaClock(x.publishedAt).isoDay));
   const bad = inDays(badAll), good = inDays(goodAll), neutral = inDays(neutralAll);
   const freq = (list, key) => { const m = {}; for (const it of list) for (const s of (it[key] || [])) m[s] = (m[s] || 0) + 1; return Object.entries(m).sort((a, b) => b[1] - a[1]); };
   const arcLabel = (src && src.arcLabel) || `近3日归档: 利空${S.news.badAll.length}/利好${S.news.goodAll.length}/中性${S.news.neutralAll.length}`;
@@ -26108,7 +26120,8 @@ function handle(req, res, u, body) {
       //    （pushedToday 按标题正则判"今天发过没"，补发昨天的内容不该挡住今天的那份）。
       const todayISO = fmtD(d);
       const _hasToday = [...S.news.badAll, ...S.news.goodAll, ...S.news.neutralAll]
-        .some(x => (x.t || '').slice(0, 10) === todayISO);
+        .some(x => newsEvidenceAllowsItem(x) && Number.isSafeInteger(x.publishedAt) &&
+          require('./src/core/news-china-clock').newsChinaClock(x.publishedAt).isoDay === todayISO);
       dates = _hasToday ? [todayISO] : [fmtD(new Date(Date.now() - 86400000))];
       if (!_hasToday) digestFallback = true;
     }

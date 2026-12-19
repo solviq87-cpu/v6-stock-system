@@ -221,7 +221,10 @@ function evaluateCloseInputs(row,receipt,asOf,id,date,context,capital){
  const original={observedAt:row.quoteAt,availableAt:row.receivedAt,recordedAt:receipt.publishedAt,...row};
  // For the verified close-only path the instant TTL is retained separately
  // in the output. All other negative declarations still reach usableRow.
- if(receipt.publication.instantAtPublication==='stale')delete original.quoteFreshness;
+ if(receipt.publication.instantAtPublication==='stale'){
+  delete original.quoteFreshness;
+  if(original.quoteMissingReason==='stale')delete original.quoteMissingReason;
+ }
  if(!usableRow(original,row.code,receipt.publishedAt)||declaredProofProblem(proof,row.code,asOf))return null;
  const features={dailyReturnPct:{...proof,unit:'percent',value:(row.price/row.preClose-1)*100}};
  if(row.high>row.low)features.closeLocation={...proof,unit:'ratio',value:(row.price-row.low)/(row.high-row.low)};
