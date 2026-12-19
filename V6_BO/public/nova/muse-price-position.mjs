@@ -34,8 +34,11 @@ export function computePricePosition(bars,code,expectedDate){
       return base('invalid',code);
     // batch78: 开盘相对前收跳变>50%(收盘拉回)与日内高低比>2
     // (涨跌停带宽上限约1.86)为物理不可能/字段错位,此前报 ok
-    if(prev!==null&&(Math.abs(b.open/bars[i-1].close-1)>0.5||
-       b.high/b.low>2))
+    // batch88: 首根高低比>2 此前因 prev=null 漏检报 ok;振幅物理
+    // 校验与有无前收无关。
+    if(b.high/b.low>2)
+      return base('invalid',code);
+    if(prev!==null&&Math.abs(b.open/bars[i-1].close-1)>0.5)
       return base('invalid',code);
     // batch79: amount 负/零量有额/均价股手双单位均出高低外此前 ok
     if(b.amount!=null&&(!(typeof b.amount==='number'&&Number.isFinite(b.amount))||

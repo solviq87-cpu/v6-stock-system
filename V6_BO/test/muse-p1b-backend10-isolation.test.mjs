@@ -6,8 +6,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { P1B_BACKEND10_IDS, P1B_BACKEND10_ROUTES,
+  P1B_BACKEND10_OWNER_NULL_GAP,
   p1bBackend10Contract, createP1bBackend10 }
   from '../public/nova/muse-p1b-backend10-isolation.mjs';
+import { dispatchTruthFor }
+  from '../public/nova/muse-dispatch-truth.mjs';
+import { dispatchIntegrated }
+  from '../public/nova/muse-integration-hub.mjs';
 import { C329_BINDINGS } from '../public/nova/muse-wiring-runtime.mjs';
 import { P1B82_IDS } from '../public/nova/muse-p1b82-isolation.mjs';
 
@@ -361,4 +366,82 @@ test('审计留痕与三计数：动作可查、签收新增恒 0', () => {
   assert.equal(s.formallyAcceptedNew, 0);
   assert.equal(s.countsAsReal, false);
   assert.equal(s.acceptance, 'not-formally-accepted');
+});
+
+// 中央集成路2：P1-B92 内部 + 9 已接 = 101 逐编号实测分布（漂移
+// 断言：中央接线改变分布时须同步更新本断言与缺口登记）。
+// owner: integrated71 / batch72-only20 / null10(恰 backend10)；
+// hub wired71 / undecided30(batch72-only20 + null10)。
+// wired71 深度不一：recon-health-readback30 真判定(空载荷
+// incomplete-denominator)、p1b82 后端38 仅 classified 贴标不执行、
+// 12.a p1b82 研究 ingest、MD17/MD18 batch82 时效(route 字段缺失)。
+const P1B_92_PLUS_9 = [
+  // 研究复算 38
+  '09.a', '09.o', '09.p', '09.r', '41.c', '41.d', '42.b', '44.a',
+  '45.a', '45.b', '48.c', '48.e', '49.b', '49.e', '49.g', '51.a',
+  '51.b', '51.c', '51.d', '53.e', '16.a', '16.b', '20.a', '21.a',
+  '21.b', '22.b', '25.a', '17.a', '27.a', '28.a', '31.a', '31.b',
+  '32.j', 'STR05', 'MD17', 'MD18', '14.b', '12.a',
+  // 后台集成 10
+  'R01', 'R02', 'R03', 'R10', 'R11', 'R13', 'R16', 'R19', 'R23',
+  'SYS50',
+  // research handler 16
+  'FN095', 'FN096', 'FN099', 'FN103', 'FN104', 'FN106', 'FN109',
+  'FN111', 'FN113', 'FN116', 'FN117', 'FN090', 'FN115', 'FN110',
+  'FN114', 'FN107',
+  // 账本/路由 28
+  'FN022', 'FN023', 'FN024', 'FN025', 'FN026', 'FN027', 'FN028',
+  'FN029', 'FN030', 'FN031', 'FN032', 'FN035', 'FN036', 'FN037',
+  'FN038', 'FN039', 'FN040', 'FN042', 'FN043', 'FN044', 'FN045',
+  'FN046', 'FN097', 'RT041', 'RT042', 'RT011', 'RT065', 'RT071',
+  // 已接 9
+  '11.a', '11.b', '13.a', '30.d', '30.f', '30.g', '40.a', 'STR04',
+  'STR09',
+];
+test('P1-B92+9 接线分布与 owner=null 缺口登记一致', () => {
+  assert.equal(P1B_92_PLUS_9.length, 101);
+  assert.equal(new Set(P1B_92_PLUS_9).size, 101);
+  const rows = P1B_92_PLUS_9.map(id => {
+    const truth = dispatchTruthFor(id);
+    const hub = dispatchIntegrated(id, {});
+    return { id, owner: truth.owner, ownerRoute: truth.ownerRoute,
+      wired: hub.wired, route: hub.route ?? null,
+      state: hub.state ?? hub.status ?? null };
+  });
+  const idsWhere = fn => rows.filter(fn).map(r => r.id);
+  assert.equal(idsWhere(r => r.owner === 'integrated').length, 71);
+  assert.deepEqual(idsWhere(r => r.owner === 'batch72'), [
+    '16.a', '16.b', '20.a', '21.a', '21.b', '22.b', '25.a', '17.a',
+    '27.a', '28.a', '31.a', '31.b', '32.j', '14.b', 'FN090', 'FN115',
+    'FN110', 'FN038', 'FN043', 'FN046']);
+  assert.deepEqual(idsWhere(r => r.owner === null),
+    [...P1B_BACKEND10_IDS]);
+  assert.equal(idsWhere(r => r.wired).length, 71);
+  assert.equal(idsWhere(r => !r.wired).length, 30);
+  assert.ok(rows.filter(r => !r.wired)
+    .every(r => r.state === 'undecided'));
+  // wired 深度分层，贴标不冒充执行
+  assert.equal(idsWhere(r =>
+    r.route === 'p1b-recon-health-readback').length, 30);
+  assert.equal(idsWhere(r =>
+    r.state === 'classified-isolated-contract').length, 38);
+  assert.deepEqual(idsWhere(r => r.id === '12.a' && r.wired), ['12.a']);
+  assert.deepEqual(idsWhere(r =>
+    ['MD17', 'MD18'].includes(r.id) && r.wired && r.route === null),
+    ['MD17', 'MD18']);
+  // 缺口登记与实测一致
+  const gap = P1B_BACKEND10_OWNER_NULL_GAP;
+  assert.deepEqual([...gap.ids], [...P1B_BACKEND10_IDS]);
+  assert.equal(gap.owner, null);
+  assert.equal(gap.countsAsReal, false);
+  assert.equal(gap.signoffDelta, 0);
+  assert.equal(gap.acceptance, 'not-formally-accepted');
+  assert.deepEqual(gap.entries.map(e => e.id), [...P1B_BACKEND10_IDS]);
+  for (const e of gap.entries) {
+    assert.equal(e.route, P1B_BACKEND10_ROUTES[e.id]);
+    assert.equal(e.owner, null);
+    assert.equal(e.hubWired, false);
+    assert.equal(e.countsAsReal, false);
+  }
+  assert.ok(gap.requiredCentralWiring.length >= 3);
 });

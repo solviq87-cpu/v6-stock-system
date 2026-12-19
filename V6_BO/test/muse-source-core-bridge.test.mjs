@@ -230,3 +230,111 @@ test('接核心链:路由报价与核心链冲突桥门禁blocked,不升级裁�
   assert.equal(r.usableForDecision, false);
   assert.ok(r.missing.includes('routed-quote-conflict-with-core'));
 });
+
+test('全字段证据记账:orderBook5/sector等不丢弃,未分发如实missing', async () => {
+  const r = await runRoutedCoreChain({code: '600000',
+    scenario: 'focus-5-10s', symbolCount: 1, now: NOW,
+    targetDay: '2026-12-19', seriesPoints: series,
+    fetchersByField: {
+      quote: {tencent: async () => quoteRec(10.10),
+        sina: async () => quoteRec(10.10)},
+      orderBook5: {tencent: async () => ({code: '600000',
+        date: '2026-12-19', bid1: 10.09, ask1: 10.10})},
+      stockAnomaly: {eastmoney: async () => { throw new Error('push2ex-down'); }},
+    },
+    coreArgs: {role: 'view', isTradingDay: true, minutes: 600,
+      fetchImpl: async () => resp(sinaLine('10.10')),
+      backupFetchImpl: async () => resp(tencentLine('10.10'))}});
+  assert.deepEqual(r.fieldEvidence.orderBook5.okSources, ['tencent']);
+  assert.ok(r.wired.some(x => x.startsWith('routedField:orderBook5=tencent')));
+  // stockAnomaly:东财抛错、自算本地计算在场 -> wired 带失败登记
+  assert.ok(r.fieldEvidence.stockAnomaly.failed
+    .some(x => x.sourceId === 'eastmoney' && x.status === 'error'));
+  assert.ok(r.fieldEvidence.stockAnomaly.localComputeSources
+    .includes('self-calc-engine'));
+  // focus 无取数器注入 -> not-dispatched,不冒充接通
+  assert.equal(r.fieldEvidence.focus.dispatched, false);
+  assert.ok(r.missing.includes('routedField:focus:not-dispatched'));
+});
+
+test('串日记录拒绝:自带日期与目标交易日不一致不计ok', async () => {
+  const plan = planParallelDispatch({scenario: 'sector-watch',
+    fields: ['quote', 'sector']});
+  assert.deepEqual(plan.dispatch.quote.map(x => x.sourceId),
+    ['tencent', 'sina'], 'sector-watch 报价不再零分发');
+  const rs = await dispatchFieldParallel('quote', plan.dispatch.quote, {
+    tencent: async () => ({code: '600000', price: 10.41,
+      date: '2026-12-18', at: NOW - 5000}),
+    sina: async () => ({code: '600000', price: 10.41,
+      date: '2026-12-19', at: NOW - 5000}),
+  }, {code: '600000', now: NOW, targetDay: '2026-12-19'});
+  assert.equal(rs.find(x => x.sourceId === 'tencent').reason, 'cross-day');
+  assert.equal(rs.find(x => x.sourceId === 'sina').status, 'ok');
+});
+
+// 真实归档同股同日验证:数值取自 docs/validation/
+// batch71-line08-sample-20261219.json(2026-12-19 17:06 取数,
+// 交易日 2026-12-18 收盘样本,新浪+腾讯双源)。本地无 22 池/
+// 十四/36 真实回包归档,故池/选股步必须 undecided,不造数补齐。
+test('真实归档:市场→池→选股→K线同股同日,缺池归档如实未判定', async () => {
+  const {runMarketPoolStockFlow, createFlowArchive} =
+    await import('../public/nova/muse-flow-market-pool-stock.mjs');
+  const DAY = '2026-12-18', CODE = '600000';
+  const indices = [ // 归档 indices_FD138
+    {code: 'sh000001', name: '上证指数', price: 3619.74, date: DAY},
+    {code: 'sz399001', name: '深证成指', price: 10722.548, date: DAY},
+    {code: 'sz399006', name: '创业板指', price: 2338.389, date: DAY}];
+  const quote = {code: CODE, name: '浦发银行', price: 10.41, open: 10.5,
+    high: 10.57, low: 10.36, prevClose: 10.51, date: DAY,
+    sinaVolumeShares: 49476486, tencentVolumeHands: 494765,
+    amountYuan: 516867852};
+  const daily = [ // 归档 kline_600000 腾讯日线 [date,open,close,high,low,手]
+    ['2026-12-16', 10.31, 10.4, 10.43, 10.24, 441482],
+    ['2026-12-17', 10.35, 10.51, 10.59, 10.3, 585117],
+    ['2026-12-18', 10.5, 10.41, 10.57, 10.36, 494765]]
+    .map(([date, open, close, high, low, hands]) =>
+      ({date, open, close, high, low, volume: hands * 100}));
+  // 同股同日一致性:报价=末根日K收盘,量手x100≈股(差14股为手取整)
+  assert.equal(daily.at(-1).date, DAY);
+  assert.equal(daily.at(-1).close, quote.price);
+  assert.equal(daily.at(-1).open, quote.open);
+  assert.ok(Math.abs(quote.tencentVolumeHands * 100 -
+    quote.sinaVolumeShares) <= 100);
+  const r = runMarketPoolStockFlow({
+    market: {date: DAY, indices}, poolPayload: {}, role: 'view',
+    code: CODE, day: DAY, klineRows: daily, klineCode: CODE,
+    klinePeriod: 'day', at: Date.parse('2026-12-19T17:06:00+08:00')});
+  const step = n => r.steps.find(s => s.step === n);
+  assert.equal(step('market').state, 'ready');
+  assert.equal(step('market').evidence, 3);
+  assert.equal(step('pools').state, 'undecided'); // 无池归档不冒充
+  assert.equal(step('pools').total, 22);
+  assert.equal(step('select').state, 'undecided');
+  assert.equal(r.state, 'undecided');
+  assert.equal(r.acceptance, 'not-formally-accepted');
+  // 串日市场(指数日期≠目标日)整步未判定
+  const crossDay = runMarketPoolStockFlow({
+    market: {date: '2026-12-17', indices}, poolPayload: {},
+    code: CODE, day: DAY, klineRows: daily, klineCode: CODE});
+  assert.equal(crossDay.steps[0].state, 'undecided');
+  // 归档同股同日:旧 at 不覆盖新结果
+  const arc = createFlowArchive();
+  assert.equal(arc.put(r).accepted, true);
+  assert.equal(arc.put({...r, at: r.at - 1000}).accepted, false);
+  assert.equal(arc.get(CODE, DAY).at, r.at);
+  // 桥侧同归档报价双源合并:新浪/腾讯同价同时点 verified
+  const at = Date.parse('2026-12-18T15:34:58+08:00');
+  const plan = planParallelDispatch({scenario: 'crosscheck',
+    fields: ['quote']});
+  const merged = mergeQuoteResults(await dispatchFieldParallel(
+    'quote', plan.dispatch.quote, {
+      tencent: async () => ({code: CODE, price: quote.price,
+        date: DAY, at}),
+      sina: async () => ({code: CODE, price: quote.price,
+        date: DAY, at}),
+    }, {code: CODE, now: at + 5000, targetDay: DAY}),
+    {code: CODE, now: at + 5000});
+  assert.equal(merged.status, 'ok');
+  assert.equal(merged.verified, true);
+  assert.equal(merged.chosen.price, 10.41);
+});

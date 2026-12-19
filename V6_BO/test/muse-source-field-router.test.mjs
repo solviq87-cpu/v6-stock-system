@@ -197,3 +197,10 @@ test('未知字段/场景抛错,不猜', () => {
   assert.throws(() => routeField('nope'), /unknown-field/);
   assert.throws(() => routeField('quote', {scenario: 'nope'}), /unknown-scenario/);
 });
+
+test('sector-watch报价有可分发源:腾讯主+新浪独立备,不再零分发', () => {
+  const q = routeField('quote', {scenario: 'sector-watch'});
+  assert.equal(q.status, 'ok');
+  assert.equal(q.primary.sourceId, 'tencent');
+  assert.ok(q.independentBackups.some(x => x.sourceId === 'sina'));
+});

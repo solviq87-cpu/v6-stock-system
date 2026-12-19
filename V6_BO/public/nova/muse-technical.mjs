@@ -33,11 +33,13 @@ export function computeTechnical(bars, code, expectedDate) {
         b.low > Math.min(b.open, b.close) || b.high < Math.max(b.open, b.close) ||
         payloadRejection(b) || simulatedMarker(b))
       return base('invalid', code);
+    // batch88: 首根高低比>2 此前因 prev=null 漏检报 ok。
+    if (b.high / b.low > 2) return base('invalid', code);
     if (prev !== null) {
       const pc = bars[i - 1].close;
       if (Math.abs(b.close / pc - 1) > 0.5) return base('invalid', code);
       // batch78: 开盘跳变>50%/日内高低比>2 物理不可能,此前报 ok
-      if (Math.abs(b.open / pc - 1) > 0.5 || b.high / b.low > 2)
+      if (Math.abs(b.open / pc - 1) > 0.5)
         return base('invalid', code);
     }
     // batch79: amount 负/零量有额/均价股手双单位均出高低外此前 ok

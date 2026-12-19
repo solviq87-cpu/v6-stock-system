@@ -90,6 +90,37 @@ export const p1bBackend10Contract = id =>
   P1B_BACKEND10_IDS.includes(id)
     ? { id, route: P1B_BACKEND10_ROUTES[id], ...BASE } : null;
 
+// 中央集成路2 owner=null 缺口登记（2026-12-19 实测，P1-B92+9 核查）：
+// 本 10 条是 101 条中仅有的 owner=null——三派发真源未登记、hub
+// dispatchIntegrated 全 undecided/wired:false、入口 dispatchLive
+// fail-closed 未判定、server 无生产 import/注册（隔离路由仅本模块
+// 工厂实例可达）。登记在此供中央接线消费；本批不改共享
+// candidate/hub/dispatch-truth，不冒充已接。中央接线后须同步更新
+// 本登记与专项测试的漂移断言，不得只改一处造成假缺口/假接通。
+export const P1B_BACKEND10_OWNER_NULL_GAP = Object.freeze({
+  ids: P1B_BACKEND10_IDS,
+  owner: null,
+  dispatchTruth: 'unregistered',
+  hub: 'undecided/wired:false',
+  liveEntry: 'fail-closed undecided (owner null)',
+  serverInjection: 'none (no production import/registration)',
+  isolatedModule: 'muse-p1b-backend10-isolation',
+  factory: 'createP1bBackend10',
+  entries: Object.freeze(P1B_BACKEND10_IDS.map(id => Object.freeze({
+    id, route: P1B_BACKEND10_ROUTES[id], owner: null,
+    hubWired: false, countsAsReal: false }))),
+  requiredCentralWiring: Object.freeze([
+    'dispatch-truth 登记唯一 owner/branch（与 hub 分支同批，防两处真源漂移）',
+    'hub 命名/异步分支或 server 路由注册单实例，同步派发不硬塞有状态写链',
+    '可信注入只认宿主：ctx.accountId/role 取服务端会话，config ' +
+      '(tradingDays/strategies/radarBackend/suites) 由宿主注入不认载荷自报',
+    'owner 登记后再经 live-entry/候选页展示，登记前维持 fail-closed',
+  ]),
+  countsAsReal: false,
+  acceptance: 'not-formally-accepted',
+  signoffDelta: 0,
+});
+
 const ok = (id, computed, extra = {}) => ({ ok: true, id,
   state: 'isolated-ok', ...BASE, computed: stripSensitive(clone(computed)),
   ...extra });

@@ -10,6 +10,8 @@
 // audit 原始 gaps 的「待主工程补契约」对本地卡不适用，本层纠正
 // 为本机口径，不声称云端同步/跨端一致。
 import { auditCard, auditAllCards } from './muse-card-evidence.mjs';
+import { evidenceDisplayAll, formatEvidenceDisplay }
+  from './muse-card-evidence-display.mjs';
 
 export const GAP_VERDICTS = Object.freeze({
   'contract-full-routes': '契约覆盖全部路由，仅差真实回包',
@@ -186,3 +188,87 @@ export function cardGapSummary() {
 import { payloadRejection } from './muse-wiring-state.mjs';
 // 判定真源自检：拒绝信封不报正常（架构门禁）
 export const envelopeRejection = (payload) => payloadRejection(payload);
+
+// ---- 中央集成路6：40卡 gap 孤儿收口单一出口 ----
+// 此前 judgeAllCardGaps/gapDispatchQueue/evidenceDisplayAll/
+// verifyAllCardsWithTier 均无非测试消费者，候选页手写循环复刻
+// 汇总且看不到 gap verdict/owner/nextAction。本出口把 gap 判定 +
+// evidence 展示 + tier 分级逐卡合并为一份可直接渲染/派单的模型，
+// 供中央接 candidate 总览或 hub（本路不改共享 candidate/hub，
+// 接线前仍如实登记为待中央消费，不冒充入口已接通）。
+// payloadByCard: {C01:{route:payload}} 逐卡载荷（非同载荷喂全卡，
+// 防 extra/skipped 噪声）；ctx 透传 role/now/tradeDay 给证据层。
+export function cardGapEvidenceSummary(payloadByCard = {}, ctx = {}) {
+  const gaps = judgeAllCardGaps();
+  const display = evidenceDisplayAll(
+    payloadByCard && typeof payloadByCard === 'object'
+      && !Array.isArray(payloadByCard) ? payloadByCard : {}, ctx);
+  const dispById = new Map(display.perCard.map(c => [c.cardId, c]));
+  const perCard = gaps.perCard.map(g => {
+    const d = dispById.get(g.cardId);
+    return { cardId: g.cardId, name: g.name, priority: g.priority,
+      gapVerdict: g.verdict, gapVerdictLabel: g.verdictLabel,
+      severity: g.severity, primaryOwner: g.primaryOwner,
+      nextAction: g.nextAction, evidenceLevel: g.evidenceLevel,
+      tier: d?.tier ?? 'unknown',
+      evidenceVerdict: d?.verdict ?? 'unknown-card',
+      missingFieldCount: d?.missingFields.length ?? 0,
+      invalidFieldCount: d?.invalidFields.length ?? 0,
+      rejectedFieldCount: d?.rejectedFields.length ?? 0,
+      noteAbsentCount: d?.noteFieldsAbsent.length ?? 0,
+      routesWithoutFields: g.routesWithoutFields,
+      semanticUnknown: g.semanticUnknown,
+      sensitiveFieldCount: d?.sensitiveFieldCount ?? 0,
+      skippedRouteCount: d?.skippedRoutes.length ?? 0,
+      extraRouteCount: d?.extraRoutes.length ?? 0,
+      payloadNotCountedCount: d?.payloadNotCountedRoutes.length ?? 0,
+      fieldSummary: d?.fieldSummary ?? null,
+      displayText: d ? formatEvidenceDisplay(d, { limit: 4 }) : '',
+      responseVerified: false };
+  });
+  const byTier = countBy(perCard, 'tier');
+  const reconciliationOk = gaps.reconciliation.equalsCards
+    && perCard.length === 40 && display.cards === 40
+    && perCard.every(c => dispById.has(c.cardId));
+  return {
+    cards: perCard.length, perCard,
+    byGapVerdict: gaps.byVerdict, bySeverity: gaps.bySeverity,
+    byTier, byEvidenceVerdict: display.byVerdict,
+    ownerQueue: gaps.ownerQueue,
+    dispatchQueue: gapDispatchQueue(),
+    totals: { ...gaps.totals,
+      missingFieldInstances: display.missingFieldInstances,
+      invalidFieldInstances: display.invalidFieldInstances,
+      rejectedFieldInstances: display.rejectedFieldInstances,
+      noteFieldsAbsentTotal: display.noteFieldsAbsentTotal,
+      skippedRouteInstances: display.skippedRouteInstances,
+      extraRouteInstances: display.extraRouteInstances,
+      payloadNotCountedInstances: display.payloadNotCountedInstances,
+      semanticUnknownInstances: display.semanticUnknownInstances,
+      semanticUnknownUniqueFields: display.semanticUnknownUniqueFields,
+      cardsWithSemanticUnknown: display.cardsWithSemanticUnknown },
+    reconciliation: { ...gaps.reconciliation, displayCards: display.cards,
+      mergedCards: perCard.length, ok: reconciliationOk },
+    responseVerifiedCards: 0, formallyAcceptedNew: 0,
+    wiredToEntry: false,
+    note: 'gap+evidence+tier 合并模型供中央接 candidate/hub；'
+      + '接线前不冒充入口已展示，真实回包 0/40、签收新增 0',
+  };
+}
+
+// 总览表头一行文本：verdict/owner/tier 分布 + 漏计四项，页面可直用。
+export function formatCardGapSummary(summary) {
+  if (!summary || summary.cards !== 40)
+    return '40卡 gap 汇总不可用（对账未过，不展示假汇总）';
+  const dist = obj => Object.entries(obj ?? {})
+    .map(([k, v]) => `${k} ${Array.isArray(v) ? v.length : v}`).join('、');
+  const t = summary.totals;
+  return `40卡 gap：${dist(summary.byGapVerdict)}；`
+    + `归属 ${dist(summary.ownerQueue)}；tier ${dist(summary.byTier)}；`
+    + `缺契约字段实例 ${t.missingFieldInstances}、note未见 ${t.noteFieldsAbsentTotal}、`
+    + `skipped ${t.skippedRouteInstances}、extra ${t.extraRouteInstances}、`
+    + `贴载荷不计 ${t.payloadNotCountedInstances}、`
+    + `语义未知实例 ${t.semanticUnknownInstances}`
+    + `（唯一字段 ${t.semanticUnknownUniqueFields}）；`
+    + 'responseVerified=0/40（离线判定，不计真实签收）';
+}

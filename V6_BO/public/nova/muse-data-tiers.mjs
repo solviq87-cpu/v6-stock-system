@@ -30,21 +30,29 @@ export function classifyDataTiers(evidence, now, targetDay) {
     if (id) seen.add(id);
     if (!e || typeof e !== 'object' || Array.isArray(e) ||
         payloadRejection(e) || simulatedMarker(e)) reasons.push('evidence-rejected-or-simulated');
-    let tier = FORCED[id] ?? (DATA_TIERS.includes(e?.granularity) ? e.granularity : 'undated');
-    if (!FORCED[id] && tier === 'realtime' && !REALTIME_IDS.has(id)) {
+    // batch88: id='constructor' 等原型链键此前取到继承函数作 tier,
+    // counts 污染且 canUseForResearch=true;只认自有属性。
+    const forced = id && Object.hasOwn(FORCED, id) ? FORCED[id] : undefined;
+    let tier = forced ?? (DATA_TIERS.includes(e?.granularity) ? e.granularity : 'undated');
+    if (!forced && tier === 'realtime' && !REALTIME_IDS.has(id)) {
       tier = 'undated';
       reasons.push('realtime-unknown-source-downgraded');
     }
     if (targetDay != null && !dateOk(targetDay))
       reasons.push('target-day-invalid');
-    if (FORCED[id] && e?.granularity && e.granularity !== FORCED[id])
-      reasons.push(`granularity-spoof:${id}自报${e.granularity}强制${FORCED[id]}`);
+    if (forced && e?.granularity && e.granularity !== forced)
+      reasons.push(`granularity-spoof:${id}自报${e.granularity}强制${forced}`);
     const at = typeof e?.at === 'number' && Number.isFinite(e.at) ? e.at : null;
     const ageMs = at != null && Number.isFinite(now) ? now - at : null;
     if (tier === 'realtime' && (at == null || ageMs == null)) { tier = 'undated'; reasons.push('realtime-without-timestamp'); }
     if (ageMs != null && ageMs < 0) reasons.push('timestamp-in-future');
-    if ((tier === 'daily' || tier === 'minute') && e?.date != null && !dateOk(e.date))
+    if (e?.date != null && !dateOk(e.date))
       reasons.push('date-invalid');
+    // batch88: 实时证据 date 与目标日不符(旧日回包 at 新鲜)此前
+    // 仍进盘中信号白名单;异日实时不算当日实时。
+    if (tier === 'realtime' && targetDay && dateOk(targetDay) &&
+        e?.date != null && e.date !== targetDay)
+      reasons.push('realtime-date-mismatch');
     if (tier === 'daily' && targetDay && e?.date && e.date !== targetDay)
       reasons.push('daily-date-mismatch');
     // batch77: 日级无日期/分钟级日期与目标日不符,不得进研究

@@ -26,6 +26,8 @@
 import {
   p2bGuard, p2bContract, P2B_CLASSIFICATION, P2B_GUARD_IDS,
   P2B_CONTRACT_IDS, P2B_BLOCKED_IDS, P2B_CONTRACT_COUNTS,
+  P2B51_TRUTH_SPECS, P2B51_TRUTH_SPEC_BY_ID,
+  P2B_PREAUTH_IDS, P2B_PREAUTH_ACTIONS,
 } from './muse-p2b-permission-guard.mjs';
 import { unboxPolicyPrimitive, normalizeConfusableText }
   from './muse-wiring-state.mjs';
@@ -280,4 +282,206 @@ export function createP2b69Dispatcher() {
 const defaultDispatcher = createP2b69Dispatcher();
 export function dispatchP2b69(id, payload, opts) {
   return defaultDispatcher.dispatch(id, payload, opts);
+}
+
+// ---- 入口载荷适配：51 已接 + 7 内部预认证（中央集成路4，2026-12-19）----
+// 核查结论（wave20-05 G1/G2 复跑仍在）：入口默认路径把 /api/ 路由表
+// 整表喂逐条契约恒 missing；手动逐条载荷的 authenticated/sessionRole
+// 靠自报、缺失亦 partial。本层补唯一入口组装口径，供中央在共享
+// candidate/hub 接一处调用（本批不改共享文件）：
+//  (1) route/method/action 只取真源表（P2B51_TRUTH_SPECS /
+//      P2B_PREAUTH_ACTIONS），不收载荷自填，串项键剥离并登记；
+//  (2) 身份三字段（role/sessionRole/authenticated）只认宿主会话
+//      入参 session，覆盖/剥离载荷自报；宿主会话缺失、未认证、
+//      角色未知/矛盾一律不组装（missing/rejected），不 partial；
+//  (3) /api/ 路由表载荷识别后不整表透传，只登记 strippedKeys，
+//      业务字段缺失如实 missing，不拿回包表冒充逐条入参；
+//  (4) 证据类 6 条（SYS11/25/26/27、REPORT09、STATE07）的
+//      role/route/method 是证据字段而非宿主身份，不注入不覆盖；
+//  (5) 预认证 7 条只组装后端窄入口形状（authenticated:false、
+//      不注入 role），前端派发仍 fail-closed 阻断，后端承接归
+//      muse-server-preauth；RT095/T 字母/A 类不组装、不放开。
+// 组装 ready 最高仍 partial（后端权限/真实回包未验），不计签收。
+const ENTRY_BUSINESS_FIELDS = {
+  RT077: ['code', 'source', 'observedAt'],
+  RT103: ['channelId', 'channelKind', 'confirm', 'idempotencyKey'],
+  C14: ['steps'],
+  C34: ['path'],
+  C35: ['requests'],
+  FN051: ['path'],
+  FN052: ['confirm'],
+  FN054: ['confirm'],
+  FN056: ['req', 'decision', 'confirm'],
+  FN057: ['deviceId', 'confirm'],
+  FN058: ['targetRole'],
+  FN059: ['purpose', 'ticket'],
+  FN060: ['purpose', 'targetRole', 'ticket'],
+  FN061: ['masked'],
+  FN062: ['revision', 'cfg'],
+  FN064: ['path', 'hash'],
+  SYS11: ['backgroundRunning', 'lastScanAt'],
+  SYS25: ['editSession', 'viewSession'],
+  SYS26: ['deviceA', 'deviceB', 'decision'],
+  SYS27: ['deviceId', 'actorRole'],
+  REPORT09: ['checks'],
+  STATE07: ['injectedState', 'role', 'route', 'method', 'denied',
+    'leakedFields', 'trace'],
+  FN068: ['purpose'],
+  FN069: ['purpose', 'deviceId'],
+  FN070: ['purpose', 'confirm'],
+  FN071: ['purpose'],
+  FN073: ['purpose', 'masked'],
+  FN074: ['purpose', 'ticket'],
+  FN075: ['purpose', 'ticket'],
+};
+export const P2B_ENTRY_SPECS = Object.freeze([
+  ...P2B51_TRUTH_SPECS.map(s => Object.freeze({
+    id: s.id, group: 'contract51', kind: s.kind,
+    identity: s.kind === 'evidence' ? 'evidence' : 'host-session',
+    route: s.pairs[0]?.route ?? null,
+    methods: Object.freeze(s.pairs.map(p => p.method)),
+    action: s.action ?? null,
+    businessFields: Object.freeze([...(ENTRY_BUSINESS_FIELDS[s.id] ?? [])]),
+    stepUpRequired: s.stepUpRequired, stepUpPurpose: s.stepUpPurpose,
+  })),
+  ...P2B_PREAUTH_IDS.map(id => Object.freeze({
+    id, group: 'preauth7', kind: 'preauth', identity: 'preauth',
+    route: P2B_PREAUTH_ACTIONS[id].route,
+    methods: Object.freeze([P2B_PREAUTH_ACTIONS[id].method]),
+    action: P2B_PREAUTH_ACTIONS[id].action,
+    businessFields: Object.freeze([...ENTRY_BUSINESS_FIELDS[id]]),
+    stepUpRequired: false, stepUpPurpose: null,
+  })),
+]);
+export const P2B_ENTRY_SPEC_BY_ID = Object.freeze(
+  Object.fromEntries(P2B_ENTRY_SPECS.map(s => [s.id, s])));
+export const P2B_ENTRY_COUNTS = Object.freeze({
+  contract51: P2B51_TRUTH_SPECS.length,
+  preauth7: P2B_PREAUTH_IDS.length,
+  total: P2B_ENTRY_SPECS.length,
+  hostSession: P2B_ENTRY_SPECS.filter(s => s.identity === 'host-session').length,
+  evidence: P2B_ENTRY_SPECS.filter(s => s.identity === 'evidence').length,
+  acceptance: 'not-formally-accepted',
+});
+const ENTRY_STRIP_KEYS = new Set(['role', 'sessionRole', 'authenticated',
+  'executed', 'state', 'route', 'method', 'action', 'now']);
+
+/**
+ * 组装逐条入口载荷。session 为宿主服务端会话（{role,authenticated,
+ * sessionRole?}），fields 为业务字段（可为 /api/ 路由表，此时整表
+ * 不透传）。返回 assembled/state/payload/missingFields/strippedKeys；
+ * state=ready 才可派发，missing/rejected 不得冒充已判定。
+ */
+export function buildP2bEntryPayload(id, { session, fields, method } = {}) {
+  const normId = typeof id === 'string' ? id.trim().toUpperCase() : id;
+  const base = { assembled: false, id: normId ?? null, payload: null,
+    missingFields: [], strippedKeys: [],
+    acceptance: 'not-formally-accepted' };
+  if (normId === 'RT095')
+    return { ...base, state: 'rejected',
+      reason: 'RT095 期望 V 与 EDIT_ONLY 冲突待主工程裁决，入口不组装不放开',
+      pending: 'rt095-ruling' };
+  const spec = typeof normId === 'string'
+    ? P2B_ENTRY_SPEC_BY_ID[normId] : undefined;
+  if (!spec)
+    return { ...base, state: 'rejected',
+      reason: '编号不在 51 已接+7 内部入口表内（T 字母/A 类/未知不组装）',
+      pending: P2B_BLOCKED_IDS.includes(normId) ? 'blocked' : 'unknown-id' };
+  // fields 单次快照：只取自有可枚举数据属性，访问器拒绝不触发。
+  let snap = {};
+  if (fields !== undefined) {
+    if (!isObj(fields))
+      return { ...base, state: 'rejected', reason: 'fields 须为普通对象' };
+    try {
+      for (const [k, d] of Object.entries(
+        Object.getOwnPropertyDescriptors(fields))) {
+        if (!d.enumerable) continue;
+        if (!('value' in d))
+          return { ...base, state: 'rejected',
+            reason: 'fields 含访问器属性，拒绝（不触发 getter）' };
+        Object.defineProperty(snap, k, { value: d.value,
+          enumerable: true, writable: true, configurable: true });
+      }
+    } catch {
+      return { ...base, state: 'rejected', reason: 'fields 快照失败' };
+    }
+  }
+  const strippedKeys = [];
+  const payload = {};
+  for (const [k, v] of Object.entries(snap)) {
+    if (k.startsWith('/api/')) { strippedKeys.push(k); continue; }
+    if (spec.identity !== 'evidence' && ENTRY_STRIP_KEYS.has(k)) {
+      strippedKeys.push(k); continue;
+    }
+    if (spec.identity === 'evidence' &&
+        ['executed', 'authenticated', 'sessionRole', 'now'].includes(k)) {
+      strippedKeys.push(k); continue;
+    }
+    payload[k] = v;
+  }
+  if (spec.route) payload.route = spec.route;
+  if (spec.methods.length) {
+    const m = method === undefined ? spec.methods[0] : method;
+    if (!spec.methods.includes(m))
+      return { ...base, state: 'rejected', strippedKeys,
+        reason: `method ${String(m)} 不在本条真源 ${spec.methods.join('/')}` };
+    payload.method = m;
+  } else if (method !== undefined) {
+    return { ...base, state: 'rejected', strippedKeys,
+      reason: '本条无路由 method 入参，不接受自填 method' };
+  }
+  if (spec.action) payload.action = spec.action;
+  let identitySource = spec.identity;
+  if (spec.identity === 'host-session') {
+    const s = isObj(session) ? session : {};
+    if (s.role === undefined || s.authenticated === undefined)
+      return { ...base, state: 'missing', strippedKeys,
+        missingFields: ['session.role', 'session.authenticated']
+          .filter((_, i) => [s.role, s.authenticated][i] === undefined),
+        reason: '宿主会话身份缺失，入口不以载荷自报身份组装' };
+    if (!Object.is(s.authenticated, true) ||
+        !['edit', 'view'].includes(s.role) ||
+        (s.sessionRole !== undefined && s.sessionRole !== s.role))
+      return { ...base, state: 'rejected', strippedKeys,
+        reason: '宿主会话未认证/角色未知/会话角色矛盾，fail-closed 不组装' };
+    payload.role = s.role;
+    payload.sessionRole = s.role;
+    payload.authenticated = true;
+    identitySource = 'host-session';
+  } else if (spec.identity === 'preauth') {
+    payload.authenticated = false;
+    identitySource = 'preauth-none';
+  }
+  const missingFields = spec.businessFields
+    .filter(k => payload[k] === undefined);
+  return { assembled: true, id: normId,
+    state: missingFields.length ? 'missing' : 'ready',
+    payload, missingFields, strippedKeys, identitySource,
+    group: spec.group, kind: spec.kind,
+    reason: missingFields.length
+      ? `业务字段缺失：${missingFields.join('、')}（不以路由表/自报字段冒充）`
+      : '入口载荷已按真源+宿主会话组装；后端权限未验，最高 partial',
+    acceptance: 'not-formally-accepted' };
+}
+
+/**
+ * 入口派发：先组装（身份/路由真源），ready 才经 dispatchP2b69 判定；
+ * 预认证 7 组装后仍被前端阻断（后端承接另走 server-preauth）。
+ * opts.now 为可信时钟（同 dispatchP2b69 口径），opts.method 选真源方法。
+ */
+export function dispatchP2bEntry(id, entry = {}, opts = {}) {
+  const built = buildP2bEntryPayload(id, {
+    session: entry?.session, fields: entry?.fields,
+    method: opts?.method,
+  });
+  if (!built.assembled || built.state !== 'ready')
+    return { ok: false, state: built.state, level: 'partial',
+      id: built.id, reason: built.reason, wired: true,
+      route: 'p2b-entry', entry: built,
+      acceptance: 'not-formally-accepted' };
+  const r = dispatchP2b69(built.id, built.payload,
+    opts?.now === undefined ? undefined : { now: opts.now });
+  return { ...r, entry: { assembled: true, state: built.state,
+    identitySource: built.identitySource, strippedKeys: built.strippedKeys,
+    group: built.group, kind: built.kind } };
 }

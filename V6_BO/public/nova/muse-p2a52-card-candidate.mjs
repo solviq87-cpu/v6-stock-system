@@ -12,6 +12,7 @@
 import { payloadRejection } from './muse-wiring-state.mjs';
 import { consumeComplex52 } from './muse-p2a-complex52.mjs';
 import { auditP2ACardCoverage } from './muse-p2a-card-candidate.mjs';
+import { P2A_FDGET158 } from './muse-p2a-fdget158.mjs';
 
 // 候选消费相关的复杂字段：候选整行七条 + 雷达信号 + 关注条件 + focus。
 // 持仓 FD101 属持仓卡消费、不进候选证据，避免把持仓冒充候选。
@@ -162,4 +163,139 @@ export function summarizeP2A52(payloadByRoute = {}, ctx = {}) {
     candidateUndetermined: cand.undeterminedIds,
     success: false, responseVerified: false,
     acceptance: 'not-formally-accepted', level: 'partial' };
+}
+
+// ---- 中央集成路3 逐卡喂数适配（45已接+内部7=复杂52）----
+// 核查结论（2026-12-19）：423单项经 liveEntry.dispatchLive 读
+// 手动>注入>已取，注入回包可达 hub 派发；但候选页逐卡
+// resolveCardPayload 只读手动>已取（fetched 仅 state+池+matches
+// 子集），注入整表到不了逐卡，且逐卡 ctx 不带 totalStocks
+// （FD119 coveragePct 恒 null、sampleSize 上限未核）。共享
+// candidate/hub 不在本路改动范围，本适配层供中央一行接线：
+//   const r = liveEntry.resolvePayload({manualText, fetchedByRoute});
+//   feedP2A52Card(cardId, {resolved: r}, checkCtx())
+// 或直传 {manual, injected, fetched} 三张路由表。整表优先不
+// 混表（防跨日/跨身份拼凑）；注入 stale 封顶 undetermined；
+// totalStocks 缺失时自同表 matches 派生并标来源（ctx 优先、
+// 冲突登记不覆盖）；roster 不自派生（防同包自证绑定），只报
+// 是否提供。fed 只表路由已喂，不等于 consumed/签收。
+const COMPLEX_SPECS = P2A_FDGET158.filter(s => s.complexity === 'complex');
+export const P2A52_COMPLEX_IDS = Object.freeze(COMPLEX_SPECS.map(s => s.id));
+export const P2A52_FEED_ROUTES = Object.freeze(
+  [...new Set(COMPLEX_SPECS.map(s => s.route))].sort());
+const isTable = v => !!v && typeof v === 'object' && !Array.isArray(v);
+function cleanTable(table) {
+  if (!isTable(table)) return null;
+  const out = {}, invalidRoutes = [], ignoredKeys = [];
+  let entries;
+  try { entries = Object.entries(table); } catch { return null; }
+  for (const [route, body] of entries) {
+    if (!route.startsWith('/api/')) { ignoredKeys.push(route); continue; }
+    if (!isTable(body)) { invalidRoutes.push(route); continue; }
+    out[route] = body;
+  }
+  return { table: out, invalidRoutes, ignoredKeys };
+}
+// 来源解析：resolved（liveEntry.resolvePayload 结果）优先，其次
+// manual>injected>fetched 整表；manual 在场但形态非法直接报错
+// 不静默落回注入/已取（同 live-entry 定版）。空表视为未提供。
+export function resolveP2A52Feed(sources = {}) {
+  const s = isTable(sources) ? sources : {};
+  let picked = null;
+  if (isTable(s.resolved)) {
+    if (s.resolved.error) return { error: String(s.resolved.error),
+      sourceKind: 'manual', stale: false,
+      acceptance: 'not-formally-accepted' };
+    picked = { kind: s.resolved.sourceKind || 'resolved',
+      table: s.resolved.payload, stale: s.resolved.stale === true };
+  } else if (s.manual !== undefined && s.manual !== null
+      && !(isTable(s.manual) && !Object.keys(s.manual).length)) {
+    if (!isTable(s.manual)) return { error: '手动回包须为路由表对象，未喂数',
+      sourceKind: 'manual', stale: false,
+      acceptance: 'not-formally-accepted' };
+    picked = { kind: 'manual', table: s.manual, stale: false };
+  } else if (isTable(s.injected) && Object.keys(s.injected).length) {
+    picked = { kind: 'injected', table: s.injected,
+      stale: s.injectedStale === true };
+  } else if (isTable(s.fetched) && Object.keys(s.fetched).length) {
+    picked = { kind: 'fetched', table: s.fetched, stale: false };
+  }
+  const cleaned = picked ? cleanTable(picked.table) : null;
+  const table = cleaned?.table || {};
+  const routes = Object.keys(table).sort();
+  const fedIds = COMPLEX_SPECS.filter(x => table[x.route]).map(x => x.id);
+  return {
+    sourceKind: cleaned && routes.length ? picked.kind : 'empty',
+    stale: picked?.stale === true && routes.length > 0,
+    payloadByRoute: table, routes,
+    missingRoutes: P2A52_FEED_ROUTES.filter(r => !table[r]),
+    invalidRoutes: cleaned?.invalidRoutes || [],
+    ignoredKeys: cleaned?.ignoredKeys || [],
+    fedIds, unfedIds: P2A52_COMPLEX_IDS.filter(id => !fedIds.includes(id)),
+    success: false, responseVerified: false,
+    acceptance: 'not-formally-accepted',
+  };
+}
+function feedCtx(table, ctx) {
+  const c = isTable(ctx) ? ctx : {};
+  const matches = table['/api/v6/matches'];
+  const fromMatches = isTable(matches) && !payloadRejection(matches)
+    && Number.isSafeInteger(matches.totalStocks) && matches.totalStocks > 0
+    && !(Number.isSafeInteger(matches.totalScanned)
+      && matches.totalScanned > matches.totalStocks)
+    ? matches.totalStocks : null;
+  const ctxTotal = Number.isSafeInteger(c.totalStocks) && c.totalStocks > 0
+    ? c.totalStocks : null;
+  return {
+    ctx: { ...c, totalStocks: ctxTotal ?? fromMatches ?? undefined },
+    totalStocks: ctxTotal ?? fromMatches,
+    totalStocksSource: ctxTotal ? 'ctx' : fromMatches ? 'matches-payload' : null,
+    totalStocksConflict: !!(ctxTotal && fromMatches && ctxTotal !== fromMatches),
+    rosterProvided: isTable(c.roster) && Object.keys(c.roster).length > 0,
+  };
+}
+const capStale = (verdict, stale) =>
+  stale && verdict === 'consumed-offline' ? 'undetermined' : verdict;
+// 全40卡喂数：一次解析+一次消费，逐卡结论与喂数清单同源。
+export function feedP2A52Cards(sources = {}, ctx = {}) {
+  const feed = resolveP2A52Feed(sources);
+  if (feed.error) return { ...feed, perCard: [], verdicts: {} };
+  const fc = feedCtx(feed.payloadByRoute, ctx);
+  const cards = consumeP2A52Cards(feed.payloadByRoute, fc.ctx);
+  const cand = consumeP2A52Candidates(feed.payloadByRoute, fc.ctx);
+  const perCard = cards.perCard.map(c => ({ ...c,
+    verdict: capStale(c.verdict, feed.stale),
+    ...(feed.stale ? { feedBlockers: ['注入回包 stale，逐卡封顶未判定'] } : {}) }));
+  const verdicts = {};
+  for (const c of perCard) verdicts[c.verdict] = (verdicts[c.verdict] || 0) + 1;
+  const { payloadByRoute, ...feedMeta } = feed;
+  return { ...feedMeta, ...fc, ctx: undefined,
+    total: cards.total, byState: cards.byState,
+    consumedIds: cards.consumedIds, remainingIds: cards.remainingIds,
+    rejectedRoutes: cards.rejectedRoutes, cards: cards.cards,
+    verdicts, perCard,
+    candidateVerdict: capStale(cand.verdict, feed.stale),
+    candidateCount: cand.candidateCount,
+    candidateGateUsable: !feed.stale && cand.gate.usable,
+    success: false, responseVerified: false,
+    acceptance: 'not-formally-accepted' };
+}
+// 单卡喂数（候选页逐卡入口同形）：本卡行证据+全域候选分列。
+export function feedP2A52Card(cardId, sources = {}, ctx = {}) {
+  const feed = resolveP2A52Feed(sources);
+  if (feed.error) return { ...feed, cardId, verdict: 'undetermined', rows: [] };
+  const fc = feedCtx(feed.payloadByRoute, ctx);
+  const card = consumeP2A52Card(cardId, feed.payloadByRoute, fc.ctx);
+  const cand = consumeP2A52Candidates(feed.payloadByRoute, fc.ctx);
+  const { payloadByRoute, ...feedMeta } = feed;
+  return { ...feedMeta, ...fc, ctx: undefined, ...card,
+    verdict: capStale(card.verdict, feed.stale),
+    ...(feed.stale ? { feedBlockers: ['注入回包 stale，逐卡封顶未判定'] } : {}),
+    candidates: { scope: 'global', fieldIds: cand.fieldIds,
+      verdict: capStale(cand.verdict, feed.stale),
+      candidateCount: cand.candidateCount,
+      undeterminedIds: cand.undeterminedIds, invalidIds: cand.invalidIds,
+      gateUsable: !feed.stale && cand.gate.usable },
+    success: false, responseVerified: false,
+    acceptance: 'not-formally-accepted' };
 }

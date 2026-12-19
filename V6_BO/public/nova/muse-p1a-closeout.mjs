@@ -14,6 +14,25 @@ import { redactText } from './muse-wiring-sensitive.mjs';
 import { P1A_MEDIUM21_IDS, P1A43_IDS, P1A43_COMPLEX22_IDS,
   P1A43_EXTRACTORS } from './muse-p1a43-extract.mjs';
 export { P1A_MEDIUM21_IDS, P1A43_IDS, P1A43_COMPLEX22_IDS };
+// 中央集成路1（2026-12-19）：181 中 P1-A17 的两孤儿模块接回
+// dispatchP1a 唯一派发真源（hub dispatchIntegrated / 候选
+// dispatchLive / p1aCoreChain 均经此），不再零消费方：
+// 账本7（C03/EV09/EV10/C04/R14/R15/R18）经 opts.p1aLedger7
+// 注入实例回读（不持单例，同 hub p1b82 口径）；内部闭环10
+// （C22/C31/C37/C39/REVIEW09/11/13/R20/REVIEW12/C26）每派发
+// 附 closure 判定，步序冲突降级不 ready。隔离/离线证据
+// countsAsReal 恒 false，不计签收。
+// 注意：本文件不得静态导入 muse-p1a-ledger7——其经 backend-
+// producers→contract→gaps 回导入本文件成环（ledger7 为入口时
+// TDZ 实测）。账本只用注入实例方法（鸭子类型），编号清单在此
+// 定义并由集成测试与 ledger7 导出逐条对账防漂移。
+import { INTERNAL_CLOSURE_IDS, closeItem }
+  from './muse-p1a-internal-closure.mjs';
+export const P1A_LEDGER7_IDS = Object.freeze(
+  ['C03', 'EV09', 'EV10', 'C04', 'R14', 'R15', 'R18']);
+export { INTERNAL_CLOSURE_IDS };
+export const P1A17_IDS = Object.freeze(
+  [...P1A_LEDGER7_IDS, ...INTERNAL_CLOSURE_IDS]);
 
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const str = v => (typeof v === 'string' && v.trim() ? v.trim() : null);
@@ -892,31 +911,202 @@ export function p1aTierFor(id) {
   return null;
 }
 
+// 声明路由注册表：由提取器自报 route 派生（单一真源，不另抄
+// 清单防漂移）；C03 为七池路由数组，route=null 表示无登记路由、
+// 宿主无从按路由取数（只能直供载荷/账本/闭环证据），如实登记。
+export const P1A_SOURCE_ROUTES = Object.freeze(Object.fromEntries(
+  Object.entries(P1A_EXTRACTORS).map(([id, fn]) => {
+    const route = fn({}, {}).route ?? null;
+    return [id, typeof route === 'string' && route.includes(' ')
+      ? Object.freeze(route.split(' ')) : route];
+  })));
+export function p1aSourceRouteFor(id) {
+  const key = typeof id === 'string' ? id.trim().toUpperCase() : '';
+  if (!p1aTierFor(key)) return undefined; // 未知编号与无路由区分
+  return P1A_SOURCE_ROUTES[key] ?? null;
+}
+
+// ctx 口径归一（wave20-02 G2）：入口/live-entry 给 now/tradeDay，
+// 提取器读 nowAt/day；在此统一映射，调用方不再双口径。day 与
+// tradeDay（或 nowAt 与 now）同时给出且不一致 = ctx 自相矛盾，
+// 标 conflict 不取其一冒充可信锚点。
+function normalizeP1aOpts(opts) {
+  const o = isObj(opts) ? opts : {};
+  const conflicts = [];
+  const days = [...new Set([day10(o.day), day10(o.tradeDay)]
+    .filter(Boolean))];
+  if (days.length > 1)
+    conflicts.push(`opts.day与tradeDay不一致:${days.join('/')}`);
+  const nows = [...new Set([timeMs(o.nowAt), timeMs(o.now)]
+    .filter(Boolean))];
+  if (nows.length > 1) conflicts.push('opts.nowAt与now不一致');
+  return { conflicts, opts: { ...o,
+    ...(days.length ? { day: days[0] } : {}),
+    ...(nows.length ? { nowAt: nows[0] } : {}) } };
+}
+
+// 路由表解包（wave20-02 G1/G3）：注入/已取回包是 {路由:回包} 表，
+// 按本条声明路由取回包再提取；取不到如实 missing 并列明缺哪条
+// 路由，绝不拿别的路由回包冒充（串路由）。单体载荷原样兼容；
+// C03 本就吃七池路由表，整表直喂。无声明路由条目遇路由表 =
+// 无从解包，missing 明示，不把整表当单体喂提取器假判。
+function unwrapRouteTable(key, payload) {
+  const sourceRoute = p1aSourceRouteFor(key);
+  const routeKeys = isObj(payload)
+    ? Object.keys(payload).filter(k => k.startsWith('/api/')) : [];
+  if (!routeKeys.length)
+    return { payload: isObj(payload) ? payload : {},
+      sourceRoute, payloadSource: isObj(payload)
+        && Object.keys(payload).length ? 'direct' : 'none',
+      hasDirect: isObj(payload) && Object.keys(payload).length > 0,
+      missing: [] };
+  if (Array.isArray(sourceRoute)) {
+    // C03 七池表：任一池路由在表、或 /api/state 带收盘档案卡
+    // (poolBoard 同真源) 才算直供；只有无关路由的表不堵账本回读。
+    const hasDirect = sourceRoute.some(r => r in payload)
+      || isObj(payload['/api/state']?.closeSession?.cards);
+    return { payload: hasDirect ? payload : {}, sourceRoute,
+      payloadSource: 'route-table', hasDirect,
+      missing: hasDirect ? [] : [`route:${sourceRoute.join('|')}`] };
+  }
+  if (typeof sourceRoute === 'string') {
+    if (isObj(payload[sourceRoute]))
+      return { payload: payload[sourceRoute], sourceRoute,
+        payloadSource: 'route-table', hasDirect: true, missing: [] };
+    return { payload: {}, sourceRoute, payloadSource: 'route-table',
+      hasDirect: false, missing: [`route:${sourceRoute}`] };
+  }
+  return { payload: {}, sourceRoute: null,
+    payloadSource: 'route-table', hasDirect: false,
+    missing: ['sourceRoute:未登记路由,路由表无从解包'] };
+}
+
+// 账本7回读：键只认 opts/载荷明示身份（day/code/poolId/runId/
+// strategyId），缺键/无落账如实 undetermined，不猜键不填零。
+function readLedger7(key, ledger, payload, opts) {
+  const day = opts.day ?? day10(payload.day ?? payload.auctionDay);
+  const calls = {
+    C03: () => ledger.readC03(day),
+    EV09: () => ledger.readEV09(opts.poolId ?? payload.poolId, day),
+    EV10: () => ledger.readEV10(day),
+    C04: () => ledger.readC04(opts.code ?? payload.code,
+      day10(payload.auctionDay) ?? day),
+    R14: () => ledger.readR14(opts.runId ?? payload.runId),
+    R15: () => ledger.readR15(opts.strategyId ?? payload.strategyId,
+      opts),
+    R18: () => ledger.readR18(day),
+  };
+  try { return calls[key](); } catch {
+    return { id: key, state: 'undetermined', payload: null,
+      missing: ['p1aLedger7回读异常'], conflicts: [],
+      isolated: true, countsAsReal: false, formallyAcceptedNew: 0 };
+  }
+}
+const ledgerEvidence = (read) => read ? {
+  state: read.state, missing: read.missing ?? [],
+  conflicts: read.conflicts ?? [], revision: read.revision ?? null,
+  isolated: true, countsAsReal: false, formallyAcceptedNew: 0,
+} : { state: 'not-supplied', isolated: true, countsAsReal: false,
+  formallyAcceptedNew: 0,
+  missing: ['p1aLedger7实例未注入(opts.p1aLedger7)'] };
+
 export function dispatchP1a(id, payload = {}, opts = {}) {
   const key = typeof id === 'string' ? id.trim().toUpperCase() : '';
   const tier = p1aTierFor(key);
   if (!tier) return null;
   const acceptance = 'not-formally-accepted';
   const extract = P1A_EXTRACTORS[key];
-  if (extract) {
-    const r = extract(isObj(payload) ? payload : {}, opts);
-    return { ...r, wired: true, tier, extractor: true, acceptance,
-      route: 'p1a-dispatch',
-      ...(P1A43_IDS.includes(key)
-        ? { p1a43: P1A43_COMPLEX22_IDS.includes(key)
-            ? 'complex22-new' : 'medium21-prior' } : {}),
-      remaining: r.externalRemaining
-        ?? '正式入口真实回包逐卡核对' };
+  if (!extract) {
+    const state = tier === 'simple' ? 'awaiting-real-payload'
+      : tier === 'medium' ? 'extraction-unimplemented'
+      : 'blocked-backend-or-external';
+    const remaining = tier === 'simple'
+      ? '正式入口挂载取数+真实回包逐卡核对'
+      : tier === 'medium' ? '补字段提取/对齐后接真实回包'
+      : '后端契约/数据源/长样本/真机/写链（前端补不了）';
+    return { id: key, wired: true, tier, extractor: false, state,
+      route: 'p1a-dispatch', sourceRoute: null,
+      payloadSource: isObj(payload) && Object.keys(payload).length
+        ? 'direct' : 'none',
+      missing: ['realPayload'], conflicts: [], acceptance, remaining };
   }
-  const state = tier === 'simple' ? 'awaiting-real-payload'
-    : tier === 'medium' ? 'extraction-unimplemented'
-    : 'blocked-backend-or-external';
-  const remaining = tier === 'simple' ? '正式入口挂载取数+真实回包逐卡核对'
-    : tier === 'medium' ? '补字段提取/对齐后接真实回包'
-    : '后端契约/数据源/长样本/真机/写链（前端补不了）';
-  return { id: key, wired: true, tier, extractor: false, state,
-    route: 'p1a-dispatch',
-    missing: ['realPayload'], conflicts: [], acceptance, remaining };
+  const norm = normalizeP1aOpts(opts);
+  const nopts = norm.opts;
+  const un = unwrapRouteTable(key, payload);
+  let direct = un.payload;
+  let payloadSource = un.payloadSource;
+  const extraMissing = [...un.missing];
+  const extraConflicts = [...norm.conflicts];
+  let ledger = null;
+  let ledgerRead = null;
+  if (P1A_LEDGER7_IDS.includes(key)) {
+    const inst = isObj(nopts.p1aLedger7) ? nopts.p1aLedger7 : null;
+    if (inst) {
+      ledgerRead = readLedger7(key, inst, direct, nopts);
+      ledger = ledgerEvidence(ledgerRead);
+      const hasDirect = un.hasDirect;
+      if (!hasDirect && ledgerRead.state === 'produced'
+          && isObj(ledgerRead.payload)) {
+        // 无直供载荷时隔离账本回读供提取；ready 只表提取完整，
+        // countsAsReal=false 随结果明示，不冒充真实回包。
+        direct = ledgerRead.payload;
+        payloadSource = 'p1a-ledger7-isolated';
+        extraMissing.length = 0;
+      } else if (!hasDirect) {
+        extraMissing.push(...(ledgerRead.missing ?? []));
+      } else if (ledgerRead.state === 'produced'
+          && isObj(ledgerRead.payload)
+          && payloadSource !== 'route-table') {
+        // 直供与账本双证据：提取结果不一致标冲突，不取其一。
+        // 路由表形态（如 C03 七池表）与账本 pools 形状不同，
+        // 不做逐字段硬比，避免形状差误判冲突。
+        const strip = (r) => JSON.stringify(Object.fromEntries(
+          Object.entries(r).filter(([k]) => !['route', 'state',
+            'missing', 'conflicts', 'externalRemaining'].includes(k))));
+        const a = extract(direct, nopts);
+        const b = extract(ledgerRead.payload, nopts);
+        if (a.state === 'ready' && b.state === 'ready'
+            && strip(a) !== strip(b))
+          extraConflicts.push('直供载荷与账本7回读提取不一致');
+      }
+    } else ledger = ledgerEvidence(null);
+  }
+  const r = extract(direct, nopts);
+  const missing = [...new Set([...(r.missing ?? []), ...extraMissing])];
+  const conflicts = [...new Set([...(r.conflicts ?? []),
+    ...extraConflicts])];
+  let state = r.state;
+  if (state === 'ready' && conflicts.length) state = 'conflict';
+  else if (state === 'ready' && missing.length) state = 'missing';
+  let remaining = r.externalRemaining ?? '正式入口真实回包逐卡核对';
+  let closure = null;
+  if (INTERNAL_CLOSURE_IDS.includes(key)) {
+    const steps = nopts.steps ?? nopts.stepsById?.[key]
+      ?? (Array.isArray(direct.steps) ? direct.steps : undefined);
+    closure = closeItem(key, { payload: direct, steps, opts: nopts });
+    if (closure.closure === 'conflict') {
+      // 步序/跨项矛盾证据不得被提取 ready 掩盖（取严降级）。
+      for (const c of closure.conflicts)
+        if (!conflicts.includes(c)) conflicts.push(c);
+      if (state === 'ready') state = 'conflict';
+    } else if (closure.closure === 'open') {
+      remaining += `；内部闭环open,生命周期步未齐:`
+        + closure.missingSteps.join('/');
+    } else if (closure.closure === 'closed') {
+      remaining += '；内部闭环closed(离线证据链,非签收)';
+    }
+  }
+  if (payloadSource === 'p1a-ledger7-isolated')
+    remaining += '；载荷源=隔离账本7回读(countsAsReal=false)';
+  return { ...r, state, missing, conflicts, wired: true, tier,
+    extractor: true, acceptance, route: 'p1a-dispatch',
+    sourceRoute: un.sourceRoute, payloadSource,
+    ...(ledger ? { ledger } : {}),
+    ...(closure ? { closure } : {}),
+    ...(P1A43_IDS.includes(key)
+      ? { p1a43: P1A43_COMPLEX22_IDS.includes(key)
+          ? 'complex22-new' : 'medium21-prior' } : {}),
+    remaining };
 }
 
 // 剩余条数（机器可核）：接线 116 ≠ 签收；真实回包 116 全未验。
@@ -994,12 +1184,51 @@ export function p1a43CoreChain(input = {}, opts = {}) {
 
 // 核心链消费点：REVIEW01 用核心链已取的 /api/state 真实载荷提取，
 // 缺失/串日如实 conflict/missing，不填零；附剩余条数供候选页展示。
+// 中央集成路1：同入口实派 181 中 P1-A17（账本7+闭环10），载荷
+// 依次取 opts.payloadById[id] / opts.payloadByRoute 路由表 /
+// opts.p1aLedger7 隔离账本回读，步序取 opts.stepsById；候选页
+// 现有调用 p1aCoreChain(state,{day}) 不改即在 line 显示 17 条
+// 实派状态（无载荷如实 missing/unjudged，不批量假判）。
 export function p1aCoreChain(statePayload, opts = {}) {
+  const o = isObj(opts) ? opts : {};
   const review01 = dispatchP1a('REVIEW01',
-    isObj(statePayload) ? statePayload : {}, opts);
+    isObj(o.payloadByRoute) && '/api/state' in o.payloadByRoute
+      ? o.payloadByRoute
+      : isObj(statePayload) ? statePayload : {}, o);
   const rem = p1aRemaining();
-  return { review01, remaining: rem,
+  const items = P1A17_IDS.map((id) => dispatchP1a(id,
+    isObj(o.payloadById) && id in o.payloadById
+      ? o.payloadById[id]
+      : isObj(o.payloadByRoute) ? o.payloadByRoute : {}, o));
+  const count = (list, pred) => list.filter(pred).length;
+  const internal17 = {
+    total: items.length, items,
+    byState: Object.fromEntries(['ready', 'missing', 'conflict',
+      'error', 'blocked'].map(s =>
+      [s, count(items, i => i.state === s)])),
+    closure: Object.fromEntries(['closed', 'open', 'conflict',
+      'unjudged'].map(s => [s, count(items,
+      i => i.closure?.closure === s)])),
+    ledger: Object.fromEntries(['produced', 'undetermined',
+      'not-supplied'].map(s => [s, count(items,
+      i => i.ledger?.state === s)])),
+    wiredLines: items.map(i => `p1a17:${i.id}=${i.state}`
+      + (i.closure ? `/closure:${i.closure.closure}` : '')
+      + (i.ledger ? `/ledger:${i.ledger.state}` : '')
+      + (i.missing?.length
+        ? `(缺${i.missing.slice(0, 3).join('/')})` : '')),
+    realPayloadVerified: 0, formallyAcceptedNew: 0,
+  };
+  const b = internal17.byState;
+  return { review01, internal17, remaining: rem,
     line: `P1-A 116 接线：REVIEW01=${review01.state}`
+      + `；P1-A17(181内)实派17 ready ${b.ready}/missing ${b.missing}`
+      + `/conflict ${b.conflict}，闭环closed `
+      + `${internal17.closure.closed}/open ${internal17.closure.open}`
+      + `/unjudged ${internal17.closure.unjudged}，账本produced `
+      + `${internal17.ledger.produced}/undetermined `
+      + `${internal17.ledger.undetermined}/未注入 `
+      + `${internal17.ledger['not-supplied']}`
       + `；代码完整等集成 ${rem.codeCompleteAwaitingIntegration}`
       + `（含本批提取 ${rem.extractorWired}），剩余提取未补 `
       + `${rem.extractionRemaining}、复杂22提取已接 `

@@ -15,7 +15,11 @@ import { isRejectedOk } from './muse-wiring-state.mjs'; // 判定真源(信封�
 import {
   p3bcCheck, P3BC_CLASSIFICATION, P3BC_REMAINING36_IDS,
 } from './muse-p3bc-closeout.mjs';
-import { verifyEvidenceArtifact } from './muse-p3bc21-authority.mjs';
+import { verifyEvidenceArtifact, P3BC21_IDS }
+  from './muse-p3bc21-authority.mjs';
+import { P3BC15_INTERNAL_IDS, P3BC15_EXTERNAL_IDS,
+  runStateInjection, runUi05Isolated }
+  from './muse-p3bc15-isolated.mjs';
 
 // 来源证明种类。self-reported/fixture 仅作登记，永不满足规格。
 export const P3BC36_PROVENANCE_KINDS = Object.freeze([
@@ -312,5 +316,139 @@ export function p3bc36Summary(bundle) {
     readyForReview: bundle?.counts?.readyForReview ?? 0,
     signoffAllowed: false, formalSignoffDelta: 0,
     acceptance: 'not-formally-accepted',
+  };
+}
+
+// ---- 中央集成路6：21 已接 + 8 内部证据组装（29）----
+// 36 规格层把 STATE7+UI05（内部 8）与外部 7 同列 externalBlocked15，
+// 页面/中央无法区分「隔离可自解」与「真外部」。本组装层按 369
+// 重分拆开：21 已接走外部证据项校验（来源/原件/p3bcCheck，同 36
+// 口径不放松）；8 内部不收自报项，由隔离运行当场产生证据
+// （STATE 注入 trace + 独立复核、UI05 四场景会话收口），恒
+// proof=isolated/countsAsReal=false；外部 7 恒 pending 单列。
+// 29 齐备只表示可交中央接线复核，不解除外部 7、不签收、
+// 不冒充生产注入/真机/真实回包。调用方把内部8/外部7 当证据项
+// 提交（自报冒充）一律记 misplaced 并封死 29 就绪。
+export const P3BC29_WIRED21_IDS = P3BC21_IDS;
+export const P3BC29_INTERNAL8_IDS = P3BC15_INTERNAL_IDS;
+export const P3BC29_EXTERNAL7_IDS = P3BC15_EXTERNAL_IDS;
+export const P3BC29_IDS = Object.freeze(
+  [...P3BC29_WIRED21_IDS, ...P3BC29_INTERNAL8_IDS]);
+
+function runInternal8(nowMs) {
+  const results = [];
+  for (const id of P3BC29_INTERNAL8_IDS) {
+    try {
+      if (id === 'UI05') {
+        const scenarios = ['ok', 'change-clears', 'late-response',
+          'cross-day'].map(s => runUi05Isolated(s));
+        results.push({ id, ok: scenarios.every(r => r.ok),
+          proof: 'isolated', countsAsReal: false,
+          state: scenarios.every(r => r.ok)
+            ? 'isolated-session-ok' : 'isolated-session-failed',
+          scenarios: scenarios.map(r => ({ scenario: r.scenario,
+            ok: r.ok, state: r.state })) });
+      } else {
+        const r = runStateInjection(id, { nowMs });
+        results.push({ id, ok: r.ok === true
+            && r.crossCheck?.unmet === true
+            && r.crossCheck?.closeoutReady === false,
+          proof: 'isolated', countsAsReal: false,
+          state: r.state, injectionVerified: r.injectionVerified,
+          verifyIssues: r.verify?.issues ?? ['复核缺失'],
+          crossCheck: r.crossCheck,
+          payload: r.payload });
+      }
+    } catch (e) {
+      results.push({ id, ok: false, proof: 'isolated',
+        countsAsReal: false, state: 'isolated-run-error',
+        verifyIssues: [String(e?.message ?? e)] });
+    }
+  }
+  return results;
+}
+
+export function assembleP3bc29Evidence({ items, revision,
+  options = {} } = {}) {
+  const gate = { signoffAllowed: false, formalSignoffDelta: 0,
+    acceptance: 'not-formally-accepted', countsAsReal: false };
+  const fail = (reason, extra = {}) => ({ ok: false,
+    ready29ForCentralReview: false, wired21Ready: false,
+    internal8IsolatedReady: false, readyForMainReview: false,
+    ...gate, reason, ...extra });
+  if (typeof revision !== 'string' || !revision.trim())
+    return fail('revision 必填（29 证据包须绑定受测版本，fail-closed）');
+  if (!Array.isArray(items)) return fail('items 须为数组（21 已接证据项）');
+  const nowMs = fin(options.nowMs) ? options.nowMs : Date.now();
+  const wired = new Set(P3BC29_WIRED21_IDS);
+  const internal = new Set(P3BC29_INTERNAL8_IDS);
+  const external = new Set(P3BC29_EXTERNAL7_IDS);
+  const misplacedInternal = items.filter(x => internal.has(x?.id))
+    .map(x => x.id);
+  const misplacedExternal = items.filter(x => external.has(x?.id))
+    .map(x => x.id);
+  const wiredItems = items.filter(x => wired.has(x?.id));
+  const unknownItems = items.filter(x => !wired.has(x?.id)
+    && !internal.has(x?.id) && !external.has(x?.id))
+    .map(x => x?.id ?? null);
+  // 21 已接：复用 36 组装真源（来源/原件/串证/逐项复核不放松）。
+  const bundle36 = assembleP3bc36Evidence(
+    { items: wiredItems, revision, options });
+  const internalResults = runInternal8(nowMs);
+  const internalOkIds = internalResults.filter(r => r.ok)
+    .map(r => r.id);
+  const internalFailedIds = internalResults.filter(r => !r.ok)
+    .map(r => r.id);
+  const wired21Ready = bundle36.mediumSubsetReady === true;
+  const internal8IsolatedReady = internalOkIds.length === 8;
+  const clean = !misplacedInternal.length && !misplacedExternal.length
+    && !unknownItems.length;
+  const ready29 = clean && wired21Ready && internal8IsolatedReady;
+  return {
+    ok: false, // 本层永不 ok 自签；就绪看 ready29ForCentralReview
+    ready29ForCentralReview: ready29,
+    wired21Ready, internal8IsolatedReady,
+    readyForMainReview: false, // 外部7 未解除 + 真实证据另计，恒 false
+    ...gate, revision,
+    counts: { total36: 36, wired21: 21, internal8: 8, external7: 7,
+      assembled29: 29,
+      wiredReady: bundle36.counts?.readyForReview ?? 0,
+      wiredMissing: P3BC29_WIRED21_IDS
+        .filter(id => !wiredItems.some(x => x.id === id)).length,
+      wiredNotReady: bundle36.notReady?.length ?? 0,
+      internalIsolatedOk: internalOkIds.length,
+      externalPending: 7,
+      misplaced: misplacedInternal.length + misplacedExternal.length,
+      unknownItems: unknownItems.length },
+    wired21: { ids: [...P3BC29_WIRED21_IDS],
+      readyIds: bundle36.readyIds ?? [],
+      notReady: bundle36.notReady ?? [],
+      missing: P3BC29_WIRED21_IDS
+        .filter(id => !wiredItems.some(x => x.id === id)),
+      duplicates: bundle36.duplicates ?? [],
+      hashReuse: bundle36.hashReuse ?? [],
+      refReuse: bundle36.refReuse ?? [],
+      checks: bundle36.checks ?? [] },
+    internal8: { ids: [...P3BC29_INTERNAL8_IDS],
+      isolatedOkIds: internalOkIds, failedIds: internalFailedIds,
+      results: internalResults,
+      note: '隔离运行产生证据（STATE 注入+UI05 会话），'
+        + '不计生产注入/正式入口/真机' },
+    external7: { ids: [...P3BC29_EXTERNAL7_IDS],
+      pendingIds: [...P3BC29_EXTERNAL7_IDS],
+      note: '真机/长周期/权威签收外部阻断，自报项不解除' },
+    misplacedInternal, misplacedExternal, unknownItems,
+    bundleFingerprint: fingerprint(stable({ revision,
+      wired: bundle36.bundleFingerprint,
+      internal: internalResults.map(r => ({ id: r.id, ok: r.ok,
+        state: r.state, payload: r.payload ?? null,
+        scenarios: r.scenarios ?? null })) })),
+    reason: ready29
+      ? '21 已接证据齐备 + 8 内部隔离证据组装完成，可交中央接线'
+        + '复核；外部7 仍 pending，不签收、不计真实回包'
+      : `29 未齐：21 已接就绪 ${bundle36.counts?.readyForReview ?? 0}/21，`
+        + `8 内部隔离 ok ${internalOkIds.length}/8，`
+        + `错位自报 ${misplacedInternal.length + misplacedExternal.length}，`
+        + `未知 ${unknownItems.length}，外部7 pending，不送审签收`,
   };
 }

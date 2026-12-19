@@ -44,6 +44,19 @@ export function computeCciWilliams(bars,code,expectedDate){
       return base('invalid',code);
     if(prev!==null&&Math.abs(b.close/bars[i-1].close-1)>0.5)
       return base('invalid',code);
+    // batch88: 本组指标此前缺 batch78/79 物理校验:开盘跳变>50%/
+    // 高低比>2(含首根)/amount 均价出高低外均报 ok,与核心日线
+    // 模块同口径整组 invalid。
+    if(b.high/b.low>2)
+      return base('invalid',code);
+    if(prev!==null&&Math.abs(b.open/bars[i-1].close-1)>0.5)
+      return base('invalid',code);
+    if(b.amount!=null&&(!(typeof b.amount==='number'&&Number.isFinite(b.amount))||
+       b.amount<0||(b.amount>0&&b.volume===0)||
+       (b.amount>0&&b.volume>0&&
+        !((b.amount/b.volume>=b.low*0.99&&b.amount/b.volume<=b.high*1.01)||
+          (b.amount/b.volume/100>=b.low*0.99&&b.amount/b.volume/100<=b.high*1.01)))))
+      return base('invalid',code);
     prev=b.date;
   }
   const last=bars[bars.length-1],n=bars.length;

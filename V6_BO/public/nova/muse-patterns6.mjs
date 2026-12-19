@@ -40,8 +40,11 @@ export function computePatterns6(bars,code,expectedDate){
       return base('invalid',code);
     // batch78: 开盘相对前收跳变>50%(收盘拉回)与日内高低比>2
     // (涨跌停带宽上限约1.86)为物理不可能/字段错位,此前报 ok
-    if(prev!==null&&(Math.abs(b.open/bars[i-1].close-1)>0.5||
-       b.high/b.low>2))
+    // batch88: 首根高低比>2 此前因 prev=null 漏检报 ok;振幅物理
+    // 校验与有无前收无关。
+    if(b.high/b.low>2)
+      return base('invalid',code);
+    if(prev!==null&&Math.abs(b.open/bars[i-1].close-1)>0.5)
       return base('invalid',code);
     // batch79: amount 负/零量有额/均价股手双单位均出高低外此前 ok
     if(b.amount!=null&&(!(typeof b.amount==='number'&&Number.isFinite(b.amount))||
@@ -155,9 +158,37 @@ export function patterns6Evidence(result,specs={}){
   // batch78: 伪造/重复/缺位形态行、null 行、非六位代码此前产出
   // 重复证据或直接抛错;须与 computePatterns6 输出同形(六形态
   // 齐全且顺序一致)才转证据。
+  // batch88: 手造 {status:'ok'} + 域外指标(效率99/离散负/量比负)
+  // 此前转证据;须与 computePatterns6 产物同形(kind/source/adjust/
+  // bars)且指标在物理域内,任一域外整组不转(不挑可用项洗白)。
+  const DOMAIN={legUpPct:[-100,1e5],retraceRatio:[-10,10],
+    reattackPct:[-100,1e5],overPeakPct:[-100,1e5],volVsPeak:[0,1e6],
+    volVsAvg20:[0,1e6],spreadPct:[0,1e5],spreadChange5Pct:[-1e5,1e5],
+    closeVsMa20Pct:[-100,1e5],boxHeightPct:[0,1e5],
+    breakoutPct:[-100,1e5],boxPosPct:[-1e4,1e4],neckPct:[-1e4,1e4],
+    headPct:[-1e4,1e4],mouthPct:[-1e4,1e4],closeVsMa10Pct:[-100,1e5],
+    closeVsMa20Pct2:null,efficiency20:[0,2],
+    ma20Slope5Pct:[-100,1e5],ret20Pct:[-100,1e5],
+    closeVsMa60Pct:[-100,1e5],peakDaysAgo:[0,400],
+    troughDaysAgo:[0,400],leftPeak:[0,1e6],ma5:[0,1e6],ma10:[0,1e6],
+    ma20:[0,1e6],ma60:[0,1e6],boxHigh:[0,1e6],boxLow:[0,1e6]};
+  const metricsBad=result&&Array.isArray(result.patterns)&&
+    result.patterns.some(p=>p&&p.metrics!=null&&
+      (typeof p.metrics!=='object'||Array.isArray(p.metrics)||
+       Object.entries(p.metrics).some(([k,v])=>{
+         if(k==='leftPeakDate')return !dateOk(v);
+         if(v===null||typeof v==='boolean')return v!==null&&k!=='aligned';
+         if(k==='aligned')return typeof v!=='boolean';
+         const d=DOMAIN[k];
+         return !d||!fin(v)||v<d[0]||v>d[1];
+       })));
   if(!result||result.status!=='ok'||!Array.isArray(result.patterns)||
+     result.kind!=='calculated'||result.source!=='daily-bars-patterns6'||
+     result.adjust!=='none'||
+     !Number.isSafeInteger(result.bars)||result.bars<1||result.bars>400||
      typeof result.code!=='string'||!/^\d{6}$/.test(result.code)||
      !dateOk(result.date)||result.patterns.length!==PATTERNS6.length||
+     metricsBad||
      result.patterns.some((p,i)=>!p||typeof p!=='object'||
        Array.isArray(p)||p.name!==PATTERNS6[i]))
     return [];

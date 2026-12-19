@@ -554,3 +554,83 @@ export function createBackendPermission({ auth, whitelist,
 
   return Object.freeze({ authorize, issueStepUp, describe });
 }
+
+// ---- 后端承接核查：51 已接 + 7 内部（中央集成路4，2026-12-19）----
+// 核查结论（wave20-05 G4 复跑）：本模块与 muse-server-preauth 均
+// 零生产消费者，handler 权限步仍只认前端 permissionFor。本函数给
+// 中央/主工程一份机器可读承接清单：只核结构配置（定版白名单、
+// step-up 账本模式、预认证 handler 覆盖、RT095 阻断），不以
+// describe 自报冒充生产生效；structureReady=true 仍不等于签收，
+// 真实会话真源/定版 roles/持久化 store/真实 handler 另行验收。
+const PREAUTH7_IDS = Object.freeze(
+  ['FN068', 'FN069', 'FN070', 'FN071', 'FN073', 'FN074', 'FN075']);
+export function backendAcceptanceReport({ permission, preauth } = {}) {
+  const gaps = [];
+  let contract51 = { configured: false, ids: BACKEND_PERMISSION_IDS.length,
+    expectedEntries: P2B51_EXPECTED_ENTRY_COUNT,
+    whitelistFinalized: false, whitelistVersion: null,
+    whitelistFingerprint: null, stepUpLedgerMode: 'not-configured',
+    stepUpIds: P2B51_TRUTH_SPECS.filter(s => s.stepUpRequired)
+      .map(s => s.id) };
+  if (!permission || typeof permission.describe !== 'function') {
+    gaps.push('backend-permission-not-configured');
+  } else {
+    let d = null;
+    try { d = permission.describe(); } catch { d = null; }
+    if (!d || d.ids !== BACKEND_PERMISSION_IDS.length ||
+        d.expectedEntries !== P2B51_EXPECTED_ENTRY_COUNT ||
+        d.rt095 !== 'blocked-pending-ruling') {
+      gaps.push('backend-permission-describe-mismatch');
+    } else {
+      contract51 = { ...contract51, configured: true,
+        whitelistFinalized: d.whitelist?.finalized === true,
+        whitelistVersion: d.whitelist?.version ?? null,
+        whitelistFingerprint: d.whitelist?.fingerprint ?? null,
+        whitelistEntryCount: d.whitelistEntryCount ?? 0,
+        stepUpLedgerMode: d.stepUpLedgerMode ?? 'unknown' };
+      if (!contract51.whitelistFinalized)
+        gaps.push('whitelist-not-finalized');
+      if (contract51.stepUpLedgerMode === 'memory-isolated')
+        gaps.push('stepup-ledger-memory-isolated');
+      if (contract51.stepUpLedgerMode === 'not-configured')
+        gaps.push('stepup-ledger-not-configured');
+    }
+  }
+  let preauth7 = { configured: false, ids: [...PREAUTH7_IDS],
+    handlersConfigured: [], handlersMissing: [...PREAUTH7_IDS],
+    mode: 'not-configured' };
+  if (!preauth || typeof preauth.describe !== 'function') {
+    gaps.push('preauth-gate-not-configured');
+  } else {
+    let d = null;
+    try { d = preauth.describe(); } catch { d = null; }
+    if (!d || JSON.stringify(d.ids) !== JSON.stringify(PREAUTH7_IDS) ||
+        d.rt095 !== 'blocked-pending-ruling') {
+      gaps.push('preauth-describe-mismatch');
+    } else {
+      const configured = Array.isArray(d.handlersConfigured)
+        ? d.handlersConfigured : [];
+      const missing = PREAUTH7_IDS.filter(id => !configured.includes(id));
+      preauth7 = { configured: true, ids: [...PREAUTH7_IDS],
+        handlersConfigured: configured.filter(id =>
+          PREAUTH7_IDS.includes(id)),
+        handlersMissing: missing, mode: d.mode ?? 'unknown' };
+      if (missing.length)
+        gaps.push('preauth-handlers-missing:' + missing.join(','));
+      if (preauth7.mode === 'memory-isolated')
+        gaps.push('preauth-store-memory-isolated');
+    }
+  }
+  // 定版骨架自核：63 条全拒绝且不含 RT095/阻断 18（结构证据，
+  // 不依赖注入方自报）。
+  const template = whitelistTemplate();
+  const templateClean = template.length === P2B51_EXPECTED_ENTRY_COUNT &&
+    template.every(e => !P2B_BLOCKED_IDS.includes(e.id) &&
+      e.id !== 'RT095' && e.roles.length === 0);
+  if (!templateClean) gaps.push('whitelist-template-polluted');
+  return { structureReady: gaps.length === 0, gaps,
+    contract51, preauth7, templateClean,
+    rt095: 'blocked-pending-ruling',
+    blockedIds: [...P2B_BLOCKED_IDS],
+    signoffDelta: 0, acceptance: ACCEPTANCE };
+}

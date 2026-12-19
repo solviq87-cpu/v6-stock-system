@@ -1,6 +1,8 @@
 // 行情多源并行桥（source 层，2026-12-19）：把分字段分场景路由
-// （muse-source-field-router）真正接进核心链（muse-core-chain），
-// 此前 source 模块零调用者、核心链写死新浪主+腾讯备串行故障切换。
+// （muse-source-field-router）接进核心链（muse-core-chain）的
+// 模块层实现。接线实况（中央集成7核查）：hub 仅 re-export 本桥，
+// 候选页/正式入口零生产调用点、fetchersByField 无真实注入方，
+// 核心链页面路径仍写死新浪主+腾讯备——模块完成≠页面接通。
 // 本层只做调度与门禁，不取数、不联网、不保存 Key：取数器由调用方
 // 按 {field:{sourceId:async ctx=>record}} 注入（适配器解析后记录）。
 // 红线：
@@ -125,6 +127,11 @@ export async function dispatchFieldParallel(field, dispatchList,
       if (ctx.code && record.code != null &&
           String(record.code) !== String(ctx.code))
         return {...base, status: 'rejected', reason: 'cross-stock'};
+      // 串日：记录自带日期与目标交易日不一致即拒绝（无日期记录
+      // 如新浪行业榜不因此拒绝，其无时点降级由字段层标注）。
+      if (ctx.targetDay && record.date != null &&
+          String(record.date).slice(0, 10) !== String(ctx.targetDay).slice(0, 10))
+        return {...base, status: 'rejected', reason: 'cross-day'};
       return {...base, status: 'ok', record};
     } catch (err) {
       const msg = String(err?.message ?? err);
@@ -311,6 +318,27 @@ export async function runRoutedCoreChain({code, market = 'sh',
         {scenario, code, date: targetDay}) : null;
   const speedAnomaly = buildSpeedAnomalyEvidence(seriesPoints,
     {code, now, thresholds, vendorResults: dispatched.riseSpeed ?? []});
+  // 全字段证据记账：此前只消费 quote/mainForce/riseSpeed，
+  // orderBook5/sector/batch/focus/daily/异动等分发成功也被丢弃
+  // 无痕。现逐字段登记 ok/本地计算/失败源，接通后不白取。
+  const fieldEvidence = {};
+  for (const f of plan.fields) {
+    const rs = dispatched[f] ?? null;
+    fieldEvidence[f] = rs == null
+      ? {dispatched: false,
+         plannedSources: plan.dispatch[f].map(c => c.sourceId),
+         okSources: [], localComputeSources: [], failed: []}
+      : {dispatched: true,
+         plannedSources: plan.dispatch[f].map(c => c.sourceId),
+         okSources: rs.filter(r => r.status === 'ok')
+           .map(r => r.sourceId),
+         localComputeSources: rs.filter(r => r.status === 'local-compute')
+           .map(r => r.sourceId),
+         failed: rs.filter(r => r.status !== 'ok' &&
+             r.status !== 'local-compute')
+           .map(r => ({sourceId: r.sourceId, status: r.status,
+             reason: r.reason}))};
+  }
 
   // series 进核心链：须归一通过且本股，点补 code 供 pipeline 过滤
   let series = coreArgs.series ?? null, seriesWired = null;
@@ -355,6 +383,22 @@ export async function runRoutedCoreChain({code, market = 'sh',
     if (mainForce.verdict !== 'usable')
       missing.push(`routedMainForce:${mainForce.status}`);
   } else missing.push('routedMainForce:not-dispatched');
+  // 非专用字段（quote/mainForce/riseSpeed 已有专用 wired/missing）
+  // 逐字段进 wired/missing：有 ok/本地计算源才算接通证据，
+  // 未分发（无取数器）或全失败如实 missing，不冒充已接通。
+  for (const f of plan.fields) {
+    if (['quote', 'mainForce', 'riseSpeed'].includes(f)) continue;
+    const ev = fieldEvidence[f];
+    const got = [...ev.okSources, ...ev.localComputeSources];
+    if (got.length)
+      wired.push(`routedField:${f}=${got.join('/')}ok` +
+        (ev.failed.length
+          ? `(失败${ev.failed.map(x => `${x.sourceId}:${x.status}`).join('/')})`
+          : ''));
+    else missing.push(ev.dispatched
+      ? `routedField:${f}:all-failed`
+      : `routedField:${f}:not-dispatched`);
+  }
   if (seriesWired) wired.push(seriesWired);
 
   const core = await runCoreChainImpl({...coreArgs, code, market, now,
@@ -377,7 +421,8 @@ export async function runRoutedCoreChain({code, market = 'sh',
     gate: gateBlocked ? 'blocked' : 'not-blocked',
     usableForDecision: !gateBlocked && quote?.status === 'ok' &&
       mainForce?.verdict === 'usable',
-    scenario, code, plan, dispatched, quote, mainForce, speedAnomaly,
+    scenario, code, plan, dispatched, fieldEvidence, quote, mainForce,
+    speedAnomaly,
     coreQuoteConflict, core, wired, missing,
     acceptance: 'not-formally-accepted',
     summary: `多源并行[${scenario}] 报价=${quote?.status ?? '未分发'}` +

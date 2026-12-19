@@ -86,6 +86,10 @@ export function normalizeStockCode(input, { market: hint } = {}) {
     if (!explicit) { explicit = hinted; basis = 'market-hint'; }
   }
 
+  // batch88: 880 为上证板块指数段,显式 sh 此前 ok 生成个股 key;
+  // 与 399 同口径拒绝冒充个股。
+  if (code.startsWith('880') && explicit)
+    return { ...base('invalid', '880 为指数代码段，非个股，不归一为股票 key'), code };
   // 399 为深证指数段，非个股代码，显式 sz 也不放行冒充个股。
   if (code.startsWith('399'))
     return { ...base('invalid', '399 为指数代码段，非个股，不归一为股票 key'), code };

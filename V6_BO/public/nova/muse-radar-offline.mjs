@@ -37,8 +37,9 @@ function validBars(bars, code) {
         payloadRejection(b) || simulatedMarker(b)) return false;
     if (prev !== null && Math.abs(b.close / bars[i - 1].close - 1) > 0.5)
       return false;
-    if (prev !== null && (Math.abs(b.open / bars[i - 1].close - 1) > 0.5 ||
-        b.high / b.low > 2)) return false; // batch78: 同日线物理校验
+    if (b.high / b.low > 2) return false; // batch88: 首根亦检
+    if (prev !== null && Math.abs(b.open / bars[i - 1].close - 1) > 0.5)
+      return false; // batch78: 同日线物理校验
     // batch79: amount 负/零量有额/均价股手双单位均出高低外此前 ok
     if(b.amount!=null&&(!(typeof b.amount==='number'&&Number.isFinite(b.amount))||
        b.amount<0||(b.amount>0&&b.volume===0)||
@@ -76,7 +77,9 @@ function validSeries(series, code, now) {
       new Date(p.at + 8 * 3600000).getUTCMinutes();
     if (!((mins >= 570 && mins <= 690) || (mins >= 780 && mins <= 900)))
       return false;
-    if (prevAt !== null && p.at - prevAt <= 120000 &&
+    // batch88: 间隔>2分钟的价格翻倍此前产出涨速/反弹事件;同日
+    // 涨跌停带宽内相邻点跳变>50% 物理不可能,与间隔无关整组拒。
+    if (prevAt !== null &&
         Math.abs(p.price / prevPrice - 1) > 0.5) return false;
     prevPrice = p.price;
     prevAt = p.at;
@@ -158,7 +161,10 @@ export function computeRadarOffline({code, series, bars, expectedDate,
         {intradayLow: lo, price: last.price});
     // 量能放大: 近5分钟累计量增量/分钟 vs 此前20分钟均值/分钟
     const volPts = series.filter(p => typeof p.vol === 'number');
-    if (volPts.length >= 10) {
+    // batch88: 量能末点远早于价格末点(旧量)此前以当前时点报
+    // volume-burst;量末点须在末点 2 分钟内才判。
+    if (volPts.length >= 10 &&
+        last.at - volPts[volPts.length - 1].at <= 120000) {
       const tEnd = volPts[volPts.length - 1];
       const atOrBefore = ms => [...volPts].reverse()
         .find(p => p.at <= tEnd.at - ms);

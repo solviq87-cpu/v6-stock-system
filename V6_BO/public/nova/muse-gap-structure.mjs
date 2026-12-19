@@ -36,7 +36,7 @@ export function computeGapStructure(bars,code,expectedDate){
       return base('invalid',code);
     if(prev!==null&&Math.abs(b.open/bars[i-1].close-1)>0.5)
       return base('invalid',code);
-    if(prev!==null&&b.high/b.low>2) // batch78: 日内高低比物理不可能
+    if(b.high/b.low>2) // batch88: 首根亦检日内高低比
       return base('invalid',code);
     // batch79: amount 负/零量有额/均价股手双单位均出高低外此前 ok
     if(b.amount!=null&&(!(typeof b.amount==='number'&&Number.isFinite(b.amount))||

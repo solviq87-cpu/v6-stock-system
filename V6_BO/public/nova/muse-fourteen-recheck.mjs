@@ -95,11 +95,15 @@ export function recheckFourteen(payload, expect = {}) {
     let recomputed = 'unknown';
     if (x.unknown === true || x.status === 'unknown') itemIssues.push('declared-unknown');
     else if (!fin(x.val) || !fin(x.threshold)) itemIssues.push('val-or-threshold-not-finite-number');
-    else if (!OPS[x.op]) itemIssues.push(`op-unsupported-${String(x.op)}`);
+    // batch88: op='constructor' 取继承函数判 hit、'__proto__' 直接
+    // 抛错;只认自有 op。ok 非布尔('false' 字符串)此前被忽略仍 hit。
+    else if (!Object.hasOwn(OPS, x.op)) itemIssues.push(`op-unsupported-${String(x.op)}`);
     else recomputed = OPS[x.op](x.val, x.threshold) ? 'hit' : 'miss';
     // ok 自报与复算冲突：不采信任一，降 unknown 并留痕
     let conflict = false;
-    if (recomputed !== 'unknown' && typeof x.ok === 'boolean' &&
+    if (x.ok !== undefined && typeof x.ok !== 'boolean') {
+      recomputed = 'unknown'; itemIssues.push('ok-not-boolean');
+    } else if (recomputed !== 'unknown' && typeof x.ok === 'boolean' &&
       x.ok !== (recomputed === 'hit')) {
       conflict = true; recomputed = 'unknown'; itemIssues.push('ok-conflict-recomputed');
     }

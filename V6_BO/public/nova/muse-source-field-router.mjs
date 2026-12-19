@@ -1,4 +1,7 @@
-// 行情分字段分场景多源互补路由（任务A，2026-12-19）。隔离模块，未接正式入口。
+// 行情分字段分场景多源互补路由（任务A，2026-12-19）。接线实况
+// （2026-12-19 中央集成7核查）：hub 仅 import+re-export 本模块与
+// core-bridge，候选页/正式入口无生产调用点，core-chain/pipeline
+// 不直接引用本模块——登记/转出口不等于已接通取数，不得计签收。
 // 依据：docs/validation/fayo-market-source-wave2/3/4-20261219.md、
 // fayo-market-source-matrix-20261219.md 及 muse-source-* 适配器头注口径。
 // 本模块不取数、不联网、不保存 Key，只做注册表与路由判定：
@@ -60,7 +63,8 @@ export const FIELD_SOURCE_REGISTRY = Object.freeze([
     readiness: 'ready', adapter: 'muse-source-tencent-extra.mjs',
     evidence: 'wave2实测:800代码/请求,推荐200/片;北交所报价分时正常,分钟K空',
     capabilities: {
-      quote: c('primary', 'native', [FM, FO, DE, XC], {rank: 1, batchMax: 200}),
+      // SW:板块盯盘须领涨/指数报价,同批量报价通道(pt板块代码同通道)
+      quote: c('primary', 'native', [FM, FO, DE, SW, XC], {rank: 1, batchMax: 200}),
       orderBook5: c('primary', 'native', [FO, DE, XC], {rank: 1, note: '量=手'}),
       riseSpeed: c('primary', 'calculated', [FM, FO, DE], {rank: 1,
         window: '1/3/5分钟自算', note: '快照/分时差分,经muse-source-speed-anomaly'}),
@@ -79,7 +83,7 @@ export const FIELD_SOURCE_REGISTRY = Object.freeze([
     readiness: 'ready', adapter: 'muse-source-sina-extra.mjs',
     evidence: 'wave2实测:hq批量600只全量,自设500/片;榜单100/页;分钟主力证伪',
     capabilities: {
-      quote: c('primary', 'native', [FM, FO, DE, XC], {rank: 2, batchMax: 500}),
+      quote: c('primary', 'native', [FM, FO, DE, SW, XC], {rank: 2, batchMax: 500}),
       orderBook5: c('primary', 'native', [FO, DE, XC], {rank: 2, note: '量=股'}),
       riseSpeed: c('supplement', 'calculated', [FO, DE], {rank: 2,
         window: '双快照差分自算', note: '无源涨速字段;sort=speed静默回退假榜单已设防'}),

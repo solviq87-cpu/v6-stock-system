@@ -1,5 +1,6 @@
 // 并行线D：40卡逐卡证据离线审计（2026-12-19 周六）
-// 统一三处口径：注册表268契约字段(23卡) + note证据29字段(11卡) + 无证据6卡。
+// 统一口径（实跑）：268唯一契约绑定(22卡) + note字段31(12卡) + 无证据6卡
+// （C20/C21/C26/C34/C35 有路由无证据 + C36 本地无路由，gap 层拆 5+1）。
 // 字段绑定只证明映射存在，不证明真实回包验收；responseVerified 恒 false，
 // 须正式入口登录后逐卡真实回包核对才可升级。API sol 骨架、Muse 审查实测。
 import { registry, FIELD_BINDINGS } from './muse-wiring-registry.mjs';
@@ -28,12 +29,16 @@ export function auditCard(cardId) {
   const routesWithoutFields = routes.filter(r => !routesWithFields.includes(r));
   const evidenceLevel = contract.length ? 'contract' : noteFields.length ? 'note' : 'none';
   const gaps = [];
-  if (evidenceLevel === 'none') gaps.push('无字段证据，待主工程补契约');
+  // 本地卡（无路由，如 C36）不归主工程补契约（中央集成路6 与
+  // gap/display 同口径，源头纠正防模型消费者误读归属）。
+  if (evidenceLevel === 'none' && routes.length === 0)
+    gaps.push('本地卡无后台路由，不归主工程补契约，不声称云端同步');
+  else if (evidenceLevel === 'none') gaps.push('无字段证据，待主工程补契约');
   if (evidenceLevel === 'note') gaps.push('仅 note 字段名证据，无字段契约（类型/权限/时效未定）');
   if (routesWithoutFields.length) gaps.push(`${routesWithoutFields.length} 条路由无契约字段: ${routesWithoutFields.join(',')}`);
   const unknownMeaning = semantics.filter(s => s.meaningSource !== 'dictionary').length;
   if (unknownMeaning) gaps.push(`${unknownMeaning} 个字段含义未收录，按原值展示不作判定`);
-  gaps.push('真实回包逐卡未验（须正式入口登录）');
+  if (routes.length) gaps.push('真实回包逐卡未验（须正式入口登录）');
   return {
     cardId, name: card.name, priority: card.priority,
     routes, routeCount: routes.length,

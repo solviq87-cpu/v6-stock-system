@@ -16,6 +16,9 @@ const byState = (fields, states) =>
     .map(f => ({ route: f.route, field: f.field, state: f.state }));
 
 export function evidenceDisplay(cardId, payloadByRoute = {}, ctx = {}) {
+  // 中央集成路6：卡号归一与 judge/classify/verify 同口径（trim/大写），
+  // 此前 'c01'/' C01 ' 在 display 层误报 unknown-card。
+  cardId = typeof cardId === 'string' ? cardId.trim().toUpperCase() : cardId;
   const audit = auditCard(cardId);
   if (audit.status === 'unknown-card') {
     return { cardId, name: null, tier: 'unknown', evidenceLevel: 'none',
@@ -25,7 +28,8 @@ export function evidenceDisplay(cardId, payloadByRoute = {}, ctx = {}) {
       noteFieldsPresent: [], noteFieldsAbsent: [],
       routesWithoutFields: [], skippedRoutes: [],
       payloadNotCountedRoutes: [], extraRoutes: [],
-      gaps: ['卡片不存在'] };
+      semanticUnknown: 0, sensitiveFieldCount: 0,
+      fieldSummary: null, gaps: ['卡片不存在'] };
   }
   const payloads = payloadByRoute && typeof payloadByRoute === 'object'
     && !Array.isArray(payloadByRoute) ? payloadByRoute : {};
@@ -63,20 +67,40 @@ export function evidenceDisplay(cardId, payloadByRoute = {}, ctx = {}) {
     payloadNotCountedRoutes: v.payloadNotCountedRoutes || [],
     extraRoutes: v.extraRoutes || [],
     semanticUnknown: audit.semanticUnknown,
-    gaps: audit.gaps,
+    sensitiveFieldCount: audit.sensitiveFieldCount ?? 0,
+    // 本地卡（C36）gaps 纠正：audit 原文「待主工程补契约」对无路由
+    // 本地卡不适用，与 gap 层 owner-confirm 口径对齐，模型消费者
+    // 不再读到错误归属。
+    gaps: audit.routeCount === 0
+      ? ['本地卡无后台路由，不归主工程补契约',
+        '不声称云端同步/跨端一致（本机确认）']
+      : audit.gaps,
   };
 }
 
 const listText = (items, limit, render) => {
-  const shown = items.slice(0, limit).map(render).join('、');
-  const rest = items.length - Math.min(items.length, limit);
+  // batch88: limit 负/NaN/小数此前截断口径错乱(报等N项却不列名)。
+  const lim = Number.isSafeInteger(limit) && limit >= 0 ? limit : 12;
+  const shown = items.slice(0, lim).map(render).join('、');
+  const rest = items.length - Math.min(items.length, lim);
   return rest > 0 ? `${shown}…等${items.length}项` : shown;
 };
+const asList = v => Array.isArray(v) ? v : [];
 
 // 页面一行/多段展示文本：缺字段逐项列名（超限截断并报总数），
 // note 缺失、无契约路由、skipped 不计、无证据卡均显式可见。
 export function formatEvidenceDisplay(d, { limit = 12 } = {}) {
-  if (!d || d.verdict === 'unknown-card') return '未知卡，无证据可展示';
+  if (!d || typeof d !== 'object' || Array.isArray(d) ||
+      d.verdict === 'unknown-card') return '未知卡，无证据可展示';
+  // batch88: 手造展示对象字段非数组此前直接抛错;归一为空列,
+  // 不把畸形字段当证据列名。
+  d = {...d, missingFields: asList(d.missingFields),
+    invalidFields: asList(d.invalidFields),
+    rejectedFields: asList(d.rejectedFields),
+    noteFieldsAbsent: asList(d.noteFieldsAbsent),
+    routesWithoutFields: asList(d.routesWithoutFields),
+    skippedRoutes: asList(d.skippedRoutes),
+    extraRoutes: asList(d.extraRoutes)};
   const parts = [];
   if (d.tier === 'local') {
     parts.push('本地卡无后台路由，无字段证据需求（不声称云端同步）');
@@ -98,6 +122,10 @@ export function formatEvidenceDisplay(d, { limit = 12 } = {}) {
         && !d.rejectedFields.length && d.contractFieldCount)
       parts.push(`契约字段${d.contractFieldCount}项离线全见` +
         '（仍非真实回包验收）');
+    // 中央集成路6 G6：ok/total 对照（此前部分见时只有缺失计数）。
+    const fs = d.fieldSummary;
+    if (fs && Number.isFinite(fs.total) && fs.total > 0)
+      parts.push(`契约字段已见 ${fs.ok ?? 0}/${fs.total}（离线口径）`);
     if (d.noteFieldsAbsent.length) parts.push(
       `note证据字段未见${d.noteFieldsAbsent.length}项：` +
       listText(d.noteFieldsAbsent, limit, f => f) +
@@ -106,6 +134,14 @@ export function formatEvidenceDisplay(d, { limit = 12 } = {}) {
       parts.push(`无契约字段路由${d.routesWithoutFields.length}条：` +
         listText(d.routesWithoutFields, limit, r => r));
   }
+  // 中央集成路6 G6：语义未知/贴载荷不计/敏感字段此前模型有、文本不显。
+  if (d.semanticUnknown) parts.push(
+    `字段含义未收录${d.semanticUnknown}项（按原值展示不作判定，待前端语义字典）`);
+  if (d.payloadNotCountedRoutes?.length) parts.push(
+    `skipped路由贴载荷不计完成${d.payloadNotCountedRoutes.length}条：` +
+    listText(d.payloadNotCountedRoutes, limit, r => r));
+  if (d.sensitiveFieldCount) parts.push(
+    `含敏感字段${d.sensitiveFieldCount}项（只记名不记值）`);
   if (d.skippedRoutes.length) parts.push(
     `skipped路由${d.skippedRoutes.length}条不计完成：` +
     listText(d.skippedRoutes, limit, s => `${s.path}(${s.outcome})`));
@@ -141,6 +177,18 @@ export function evidenceDisplayAll(payloadByCard = {}, ctx = {}) {
     rejectedFieldInstances: sum('rejectedFields'),
     noteFieldsAbsentTotal: sum('noteFieldsAbsent'),
     noteFieldsPresentTotal: sum('noteFieldsPresent'),
+    // 中央集成路6 G4：批量汇总补计此前漏计四项，中央接总览时
+    // 直接引用本真源，不再手写循环复刻（口径漂移根源）。
+    skippedRouteInstances: sum('skippedRoutes'),
+    extraRouteInstances: sum('extraRoutes'),
+    payloadNotCountedInstances: sum('payloadNotCountedRoutes'),
+    semanticUnknownInstances: perCard
+      .reduce((n, c) => n + (c.semanticUnknown ?? 0), 0),
+    sensitiveFieldInstances: perCard
+      .reduce((n, c) => n + (c.sensitiveFieldCount ?? 0), 0),
+    semanticUnknownUniqueFields: all.semanticUnknownFields.length,
+    cardsWithSemanticUnknown: perCard
+      .filter(c => c.semanticUnknown).map(c => c.cardId),
     responseVerifiedCards: 0,
     perCard,
     note: '40卡逐卡离线证据展示归档：缺字段逐项列名，绑定/样本≠真实回包验收',

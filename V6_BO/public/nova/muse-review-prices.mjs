@@ -64,10 +64,12 @@ export function buildReviewPrices(bars, code, signalDate, asOfDate,
       return base('invalid', code, signalDate, asOfDate, 'bar-invalid');
     // 与 muse-returns 同口径:相邻收盘/开盘跳变>50% 或日内高低比>2
     // 为物理不可能/字段错位,整组 invalid 防中段投毒污染期限价。
+    // batch88: 首根高低比>2 此前因 prev=null 漏检。
+    if (b.high / b.low > 2)
+      return base('invalid', code, signalDate, asOfDate, 'bar-jump-invalid');
     if (prev !== null &&
         (Math.abs(b.close / bars[i - 1].close - 1) > 0.5 ||
-         Math.abs(b.open / bars[i - 1].close - 1) > 0.5 ||
-         b.high / b.low > 2))
+         Math.abs(b.open / bars[i - 1].close - 1) > 0.5))
       return base('invalid', code, signalDate, asOfDate, 'bar-jump-invalid');
     prev = b.date;
   }

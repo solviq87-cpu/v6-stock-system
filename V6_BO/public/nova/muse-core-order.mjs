@@ -50,14 +50,20 @@ function sellableEvidence(paperPayload, ledgerPayload, key, code) {
 
 export function derivePaperOrder({code, intent, paperPayload, ledgerPayload,
   accountKey, targetDay} = {}) {
-  if (!/^\d{6}$/.test(String(code ?? '')))
+  // batch88: 数字型 code 强转丢前导零口径与全仓不一致,须字符串。
+  if (typeof code !== 'string' || !/^\d{6}$/.test(code))
     return base('invalid', ['code-not-6digit']);
   if (!dateOk(targetDay)) return base('invalid', ['targetDay-missing-or-invalid']);
   if (!intent || typeof intent !== 'object' || Array.isArray(intent))
     return base('missing', ['intent-missing:无显式拟单意图,不拿历史成交冒充订单']);
   // 隔离门: 真实交易/券商意图拒绝; 模拟标记的意图不是证据。
-  if (intent.mode === 'real' || intent.mode === 'live' ||
-      intent.realTrading === true || intent.brokerVerified === true ||
+  // batch88: mode='REAL'/'Live' 大小写变体、realTrading=1/'true'
+  // 此前绕过隔离门;mode 归一小写,真实标记非 false 即拒绝。
+  const modeNorm = typeof intent.mode === 'string'
+    ? intent.mode.trim().toLowerCase() : intent.mode;
+  if (modeNorm === 'real' || modeNorm === 'live' ||
+      (intent.realTrading != null && intent.realTrading !== false) ||
+      (intent.brokerVerified != null && intent.brokerVerified !== false) ||
       intent.broker != null)
     return base('invalid', ['real-trading-intent-refused:仅模拟盘证据组装']);
   if (payloadRejection(intent) || simulatedMarker(intent))
@@ -67,12 +73,22 @@ export function derivePaperOrder({code, intent, paperPayload, ledgerPayload,
     return base('invalid', ['side-must-be-buy-or-sell']);
   if (intent.code != null && String(intent.code) !== String(code))
     return base('conflict', ['intent-code-cross-stock']);
-  const qty = intent.qty ?? intent.shares ?? intent.quantity;
+  // batch88: qty/shares/quantity、price/limitPrice 双字段冲突此前
+  // 静默取一;别名给出时须一致,不一致整单 conflict 不猜。
+  const qtyAliases = [intent.qty, intent.shares, intent.quantity]
+    .filter(v => v != null);
+  if (new Set(qtyAliases).size > 1)
+    return base('conflict', ['intent-qty-alias-conflict']);
+  const qty = qtyAliases[0];
   if (!Number.isSafeInteger(qty) || qty <= 0)
     return base('invalid', ['qty-not-positive-integer']);
   if (side === 'buy' && qty % 100 !== 0)
     return base('invalid', ['buy-qty-not-100-lot:A股买入须整手']);
-  const price = intent.price ?? intent.limitPrice;
+  const priceAliases = [intent.price, intent.limitPrice]
+    .filter(v => v != null);
+  if (new Set(priceAliases).size > 1)
+    return base('conflict', ['intent-price-alias-conflict']);
+  const price = priceAliases[0];
   // 限价须分位精确(0.01 tick), 亚分价不四舍五入造价。
   if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0 ||
       Math.abs(price * 100 - Math.round(price * 100)) > 1e-6)
