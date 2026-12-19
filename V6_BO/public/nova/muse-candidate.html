@@ -129,6 +129,13 @@ footer{color:#9db4d8;font-size:12px;margin:16px 0}
     <div id="outBasis"></div>
   </section>
 
+  <section id="secCoreChain">
+    <h2>5 · 核心链（真实行情→融合→流水线裁决）</h2>
+    <p class="meta">用上方个股代码取新浪免费行情（单源，如实标注）组装流水线；证据/池/双账等业务输入未接通前逐项列缺失，不造数、不下信号。浏览器直连新浪可能被跨域拦截，失败如实显示。</p>
+    <button id="btnCoreChain" type="button">运行核心链</button>
+    <div id="outCoreChain" aria-live="polite"></div>
+  </section>
+
   <section id="sec423">
     <h2>423 逐项语义校验（generic148 + missing40）</h2>
     <p class="meta">188 条逐项规格已挂载：输入编号与 JSON 载荷做专属复核；缺参显缺失、串项拒绝，通过仅为 partial（真实回包/真机未验）。</p>
@@ -178,6 +185,7 @@ import { dualViewportSimulation, validateNoEvidenceCard, createCandidateChain } 
 import { validateBoundCard, batch4Coverage, parseSinaQuote } from './muse-closure-batch4.mjs';
 import { redactText, stripSensitive } from './muse-wiring-sensitive.mjs';
 import { payloadRejection } from './muse-wiring-state.mjs';
+import { runCoreChain } from './muse-core-chain.mjs';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (v) => (v === null || v === undefined || v === '' ||
@@ -614,6 +622,24 @@ document.querySelectorAll('[data-go]').forEach((b) => {
   .forEach(([s, sec]) => { $(s).onclick = () => $(sec).scrollIntoView({ behavior: 'smooth' }); });
 $('btnSearch').onclick = doSearch;
 $('inSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); });
+
+$('btnCoreChain').onclick = async () => {
+  const code = ($('inCode').value.trim() || selectedCode || '');
+  const out = $('outCoreChain');
+  if (!/^\d{6}$/.test(code)) { out.textContent = '请先在个股区输入 6 位代码。'; return; }
+  out.textContent = '核心链运行中…';
+  const now = Date.now();
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date(now));
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(now));
+  const hh = Number(parts.find(p => p.type === 'hour')?.value || 0);
+  const mm = Number(parts.find(p => p.type === 'minute')?.value || 0);
+  try {
+    const r = await runCoreChain({ code, market: /^[69]/.test(code) ? 'sh' : 'sz',
+      fetchImpl: (u, o) => fetch(u, o), now, role: sessionRole ?? 'view',
+      targetDay: day, isTradingDay: ![0, 6].includes(new Date(now).getDay()), minutes: hh * 60 + mm });
+    out.textContent = r.summary;
+  } catch (e) { out.textContent = '核心链失败：' + errText(e); }
+};
 $('btnStock').onclick = () => selectStock($('inCode').value.trim(), 'manual');
 $('inCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btnStock').click(); });
 $('inCode').addEventListener('input', () => {
