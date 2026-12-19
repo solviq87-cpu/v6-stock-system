@@ -338,13 +338,13 @@ function allRowsReviewReturns(input, wired, skipped) {
 
   if (!c23 || c23.simulated || c23.state !== 'ready') {
     skipped.push(`reviewReturns:${c23?.simulated ? 'simulated' : 'dayMismatch-or-error'}`);
-    return { reviewReturns: null, reviewReturnsMeta: null };
+    return { reviewReturns: null, reviewReturnsMeta: null, reviewSamples: null };
   }
   if (!validDay(input.today)
     || !validDay(c23.originDay)
     || c23.originDay > input.today) {
     skipped.push('reviewReturns:today-missing-or-future');
-    return { reviewReturns: null, reviewReturnsMeta: null };
+    return { reviewReturns: null, reviewReturnsMeta: null, reviewSamples: null };
   }
 
   // 同一 code|freezeHash、同一期限出现异值时，该键该期限整体剔除。
@@ -355,24 +355,27 @@ function allRowsReviewReturns(input, wired, skipped) {
     for (const window of list(row.windows)) {
       const days = Number(window?.days);
       if (!byHorizon.has(days) || window?.state !== 'observed' || !finite(window.change)) continue;
-      const values = byHorizon.get(days).get(key) ?? new Set();
-      values.add(window.change);
-      byHorizon.get(days).set(key, values);
+      const entry = byHorizon.get(days).get(key) ??
+        { values: new Set(), sample: { code: row.code, freezeHash: row.freezeHash,
+          horizonDays: days, returnPct: window.change, signalDate: c23.originDay,
+          source: REVIEW_ROUTE } };
+      entry.values.add(window.change);
+      byHorizon.get(days).set(key, entry);
     }
   }
 
   const candidates = [];
   for (const [days, keyed] of byHorizon) {
     const samples = [];
-    for (const values of keyed.values()) {
-      if (values.size === 1) samples.push([...values][0]);
+    for (const entry of keyed.values()) {
+      if (entry.values.size === 1) samples.push(entry.sample);
     }
     if (samples.length) candidates.push({ days, samples });
   }
   candidates.sort((a, b) => b.samples.length - a.samples.length || b.days - a.days);
   if (!candidates.length) {
     skipped.push('reviewReturns:no-samples');
-    return { reviewReturns: null, reviewReturnsMeta: null };
+    return { reviewReturns: null, reviewReturnsMeta: null, reviewSamples: null };
   }
 
   const chosen = candidates[0];
@@ -380,7 +383,8 @@ function allRowsReviewReturns(input, wired, skipped) {
     `reviewReturns:T+${chosen.days}样本${chosen.samples.length}已接入；健康判定须>=30，当前不冒充通过`
   );
   return {
-    reviewReturns: chosen.samples,
+    reviewSamples: chosen.samples,
+    reviewReturns: chosen.samples.map(v => v.returnPct),
     reviewReturnsMeta: {
       horizonDays: chosen.days,
       samples: chosen.samples.length,
@@ -468,7 +472,7 @@ export function wireBatch71Line06(input = {}) {
   const wired = [];
   const skipped = [];
   const { reviewEvidence, review } = reviewChain(extract, args, wired, skipped);
-  const { reviewReturns, reviewReturnsMeta } = allRowsReviewReturns(args, wired, skipped);
+  const { reviewReturns, reviewReturnsMeta, reviewSamples } = allRowsReviewReturns(args, wired, skipped);
   const learning = learningChain(extract, args, wired, skipped);
 
   return {
@@ -479,6 +483,7 @@ export function wireBatch71Line06(input = {}) {
       review,
       reviewReturns,
       reviewReturnsMeta,
+      reviewSamples,
       learning,
       wired: unique(wired),
       skipped: unique(skipped)
@@ -521,6 +526,9 @@ export function applyWire06ToCoreInputs(coreInputs = {}, wire) {
       } else if (!nil(output.reviewReturnsMeta) && !nil(chain.reviewReturnsMeta)) {
         output.skipped.push('wire06:reviewReturnsMeta-already-present-not-overwritten');
       }
+      // batch74: 溯源样本与收益同源同批填充,不与既有收益拼凑。
+      if (nil(output.reviewSamples) && !nil(chain.reviewSamples))
+        output.reviewSamples = chain.reviewSamples;
     }
   } else if (!nil(chain.reviewReturns)) {
     output.skipped.push('wire06:reviewReturns-already-present-not-overwritten');
@@ -536,7 +544,7 @@ export function summarizeWire06(wire) {
   const segments = list(wire?.evidenceSegments);
   const state = id => segments.find(segment => segment?.id === id)?.state ?? 'missing';
   const chain = wire?.coreChain ?? {};
-  const connected = ['reviewEvidence', 'review', 'reviewReturns', 'learning']
+  const connected = ['reviewEvidence', 'review', 'reviewReturns', 'reviewSamples', 'learning']
     .filter(key => !nil(chain[key]));
   const missingCount = segments.reduce(
     (sum, segment) => sum + list(segment?.fields).filter(item => item?.state === 'missing').length,

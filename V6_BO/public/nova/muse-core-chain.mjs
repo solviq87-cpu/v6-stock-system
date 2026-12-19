@@ -298,7 +298,7 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
     }
   }
 
-  let reviewEvidence = null, review = null, reviewReturns = null, reviewReturnsMeta = null;
+  let reviewEvidence = null, review = null, reviewReturns = null, reviewReturnsMeta = null, reviewSamples = null;
   if (role !== 'edit') skipped.push('review:pick-review-edit-role-required');
   else if (!pickReviewPayload) skipped.push('review:pick-review-unqueried');
   else {
@@ -322,8 +322,12 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
           if (!byDays.has(days)) byDays.set(days, new Map());
           const key = r.code + '|' + r.freezeHash;
           const m = byDays.get(days);
-          if (m.has(key) && m.get(key) !== w.change) m.set(key, null);
-          else m.set(key, w.change);
+          // batch74: 逐样本溯源,裸收益数组不得冒充健康复算输入(wire04)。
+          const sample = { code: String(r.code), freezeHash: r.freezeHash,
+            horizonDays: days, returnPct: w.change, signalDate: view.day,
+            source: '/api/decision-center/pick-review' };
+          if (m.has(key) && m.get(key)?.returnPct !== w.change) m.set(key, null);
+          else m.set(key, sample);
         }
       }
       let best = null;
@@ -334,7 +338,8 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
           best = { days, vals };
       }
       if (best && best.vals.length) {
-        reviewReturns = best.vals;
+        reviewSamples = best.vals;
+        reviewReturns = best.vals.map(v => v.returnPct);
         reviewReturnsMeta = { horizonDays: best.days, samples: best.vals.length,
           signalDate: view.day, source: '/api/decision-center/pick-review' };
         wired.push(`reviewReturns:T+${best.days}固定期限样本${best.vals.length}条(pick-review全行去重,健康判定须>=30)`);
@@ -438,7 +443,7 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
   return { pools: poolCount ? pools : null, bars, fourteen, fourteenRecheck, patterns,
     rules36, ledgerA, ledgerB, positions, account, paperEquity,
     peakEquity: paperEquity?.status === 'ok' ? paperEquity.peakEquity : null, radar, notify,
-    reviewEvidence, review, reviewReturns, reviewReturnsMeta, declaredAccount, learning, riskLimits, wired, skipped };
+    reviewEvidence, review, reviewReturns, reviewReturnsMeta, reviewSamples, declaredAccount, learning, riskLimits, wired, skipped };
 }
 
 export function coreChainSummary(r) {
