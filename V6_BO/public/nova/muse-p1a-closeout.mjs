@@ -297,3 +297,67 @@ export function p1aClassificationSummary() {
   const all = Object.values(P1A_CLASSIFICATION).flat();
   return { ...counts, total: all.length, unique: new Set(all).size };
 }
+
+// 集成接线（2026-12-19）：116 条统一派发入口，供集成 hub / 候选页 /
+// 核心链消费。本批 10 条走真实提取函数；其余 63 条 simple 已有视图/
+// 核心链代码、此处只报「等真实回包」不冒充 ready；medium 21 条提取
+// 未补、complex 22 条卡后端契约/数据源/外部，如实分列不升级。
+const P1A_EXTRACTORS = Object.freeze({
+  FN072: extractFN072, FN048: extractFN048, FN049: extractFN049,
+  FN053: extractFN053, FN091: extractFN091, C33: extractC33,
+  FN067: extractFN067, REVIEW01: extractREVIEW01, EV14: extractEV14,
+  C36: extractC36,
+});
+
+export function p1aTierFor(id) {
+  const key = typeof id === 'string' ? id.trim().toUpperCase() : '';
+  for (const [tier, ids] of Object.entries(P1A_CLASSIFICATION))
+    if (ids.includes(key)) return tier;
+  return null;
+}
+
+export function dispatchP1a(id, payload = {}, opts = {}) {
+  const key = typeof id === 'string' ? id.trim().toUpperCase() : '';
+  const tier = p1aTierFor(key);
+  if (!tier) return null;
+  const acceptance = 'not-formally-accepted';
+  const extract = P1A_EXTRACTORS[key];
+  if (extract) {
+    const r = extract(isObj(payload) ? payload : {}, opts);
+    return { ...r, wired: true, tier, extractor: true, acceptance,
+      remaining: '正式入口真实回包逐卡核对' };
+  }
+  const state = tier === 'simple' ? 'awaiting-real-payload'
+    : tier === 'medium' ? 'extraction-unimplemented'
+    : 'blocked-backend-or-external';
+  const remaining = tier === 'simple' ? '正式入口挂载取数+真实回包逐卡核对'
+    : tier === 'medium' ? '补字段提取/对齐后接真实回包'
+    : '后端契约/数据源/长样本/真机/写链（前端补不了）';
+  return { id: key, wired: true, tier, extractor: false, state,
+    missing: ['realPayload'], conflicts: [], acceptance, remaining };
+}
+
+// 剩余条数（机器可核）：接线 116 ≠ 签收；真实回包 116 全未验。
+export function p1aRemaining() {
+  const s = p1aClassificationSummary();
+  return { total: s.total, wired: s.total,
+    extractorWired: P1A_CLOSEOUT_IDS.length,
+    codeCompleteAwaitingIntegration: s.simple,
+    extractionRemaining: s.medium, blockedBackendOrExternal: s.complex,
+    realPayloadUnverified: s.total, formallyAcceptedNew: 0 };
+}
+
+// 核心链消费点：REVIEW01 用核心链已取的 /api/state 真实载荷提取，
+// 缺失/串日如实 conflict/missing，不填零；附剩余条数供候选页展示。
+export function p1aCoreChain(statePayload, opts = {}) {
+  const review01 = dispatchP1a('REVIEW01',
+    isObj(statePayload) ? statePayload : {}, opts);
+  const rem = p1aRemaining();
+  return { review01, remaining: rem,
+    line: `P1-A 116 接线：REVIEW01=${review01.state}`
+      + `；代码完整等集成 ${rem.codeCompleteAwaitingIntegration}`
+      + `（含本批提取 ${rem.extractorWired}），剩余提取未补 `
+      + `${rem.extractionRemaining}、后端/外部阻断 `
+      + `${rem.blockedBackendOrExternal}，真实回包未验 `
+      + `${rem.realPayloadUnverified}，正式签收新增 0。` };
+}

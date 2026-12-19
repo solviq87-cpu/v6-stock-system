@@ -5,6 +5,7 @@
 // API sol 骨架、Muse 审查实测（null 不算字段存在，与离线样本口径一致）。
 import { auditCard, auditAllCards } from './muse-card-evidence.mjs';
 import { planCardQuery, executeCardQuery, pendingRoutes } from './muse-wiring-cards.mjs';
+import { payloadRejection } from './muse-wiring-state.mjs'; // 判定真源
 
 const PROBE = Object.freeze({ code: '600000', keyword: 'x' }); // 仅计划探针，不发请求
 
@@ -110,21 +111,25 @@ export async function executeTieredCard(client, cardId, params = {}) {
     const present = fields.filter(f => !f.missing).length;
     fieldPresent += present; fieldTotal += fields.length;
     const skipped = skippedByPath.get(path);
+    const rejected = !skipped && payloadRejection(r.payloadByRoute?.[path]);
     return {
       path,
-      outcome: skipped ? skippedKind(skipped.reason) : 'requested',
-      state: skipped ? null : (r.routeStates[path]?.state ?? null),
+      outcome: skipped ? skippedKind(skipped.reason)
+        : rejected ? 'payload-rejected' : 'requested',
+      state: skipped ? null : rejected ? 'rejected'
+        : (r.routeStates[path]?.state ?? null),
       fieldPresent: present, fieldTotal: fields.length,
       hasContractFields: audit.routesWithFields.includes(path),
     };
   });
   const payloads = Object.values(r.payloadByRoute || {})
-    .filter(p => p && typeof p === 'object');
+    .filter(p => p && typeof p === 'object' && !payloadRejection(p));
   const noteFieldsPresent = audit.noteFields
     .filter(f => payloads.some(p => meaningful(readPath(p, f))));
   const noteFieldsAbsent = audit.noteFields
     .filter(f => !noteFieldsPresent.includes(f));
   const allRequested = routeOutcomes.every(o => o.outcome === 'requested');
+  const rejectedRoutes = routeOutcomes.filter(o => o.outcome === 'payload-rejected').map(o => o.path);
   const allStatesOk = routeOutcomes
     .every(o => ['ok', 'ready'].includes(o.state));
   const wiringState = cls.tier === 'complex' ? 'blocked-no-contract'
@@ -137,7 +142,7 @@ export async function executeTieredCard(client, cardId, params = {}) {
     requests: r.plan.requests.length,
     routeOutcomes, fieldPresent, fieldTotal,
     fieldRatio: fieldTotal ? fieldPresent / fieldTotal : null,
-    noteFieldsPresent, noteFieldsAbsent,
+    noteFieldsPresent, noteFieldsAbsent, rejectedRoutes,
     blockers: cls.blockers, responseVerified: false,
     plan: r.plan, routeStates: r.routeStates, viewModel: r.viewModel,
   };

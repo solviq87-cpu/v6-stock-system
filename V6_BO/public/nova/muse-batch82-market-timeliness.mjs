@@ -4,7 +4,7 @@
 // SYS01/02 经原反例实测仍有假正常（见测试：原 dispatchBinding 判 executed）。
 // 本模块只做严格复核判定，不接生产、不发请求、不冒充正式签收；
 // 主工程集成时应以本复核为门禁，pass 仍只是离线判定通过。
-import { simulatedMarker } from './muse-wiring-state.mjs';
+import { simulatedMarker, isRejectedOk } from './muse-wiring-state.mjs'; // 判定真源
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
 const nonBlank = v => typeof v === 'string' && v.trim() !== '' &&
@@ -309,6 +309,7 @@ export function auditMarketTimeliness(id, payload = {}, opts = {}) {
   // 判定真源:模拟载荷不进入复核 pass(payloadRejection 对含
   // staleRate 等指标名的复核入参过宽,故只接模拟判定)
   if (simulatedMarker(payload)) return rej(id, '模拟载荷不复核通过');
+  if (isRejectedOk(payload)) return rej(id, '回包 ok 非真值，判定真源拒绝');
   const now = fin(opts.now) ? opts.now : Date.now();
   const today = dayOk(opts.today) ? opts.today : shanghaiDay(now);
   try { return check(p, { now, today }); }

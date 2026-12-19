@@ -11,6 +11,7 @@
 //     复核」，acceptance 恒 not-formally-accepted，永不自签。
 // 正式入口集成、真机、权威名册/签名、长稳与正式签收仍归主工程/外部。
 import { dispatch423 } from './muse-semantics-423.mjs';
+import { payloadRejection } from './muse-wiring-state.mjs'; // 判定真源
 import { mod0912Check } from './muse-semantics-mod0912.mjs';
 
 export const P3B_IDS = Object.freeze([
@@ -251,6 +252,10 @@ export function p3bcCheck(id, payload, options = {}) {
   if (!cls) return { id, ok: false, state: 'rejected', reason: `非 P3-B/C 编号：${id}`,
     acceptance: 'not-formally-accepted', closeoutReady: false };
   const p = isObj(payload) ? payload : {};
+  if (payloadRejection(payload))
+    return { id, bucket: cls.bucket, tier: cls.tier, remaining: cls.remaining,
+      ok: false, state: 'rejected', reason: '载荷被判定真源拒绝，不复核通过',
+      acceptance: 'not-formally-accepted', closeoutReady: false };
   const opt = { nowMs: fin(options.nowMs) ? options.nowMs : Date.now(), ...options };
   const base = cls.bucket === 'P3-B' ? dispatch423(id, p) : mod0912Check(id, p);
   const out = { id, bucket: cls.bucket, tier: cls.tier, remaining: cls.remaining,
@@ -289,6 +294,8 @@ export function assembleP3CEvidence({ expectedIds, items, revision } = {}) {
       expectedIds.some(x => typeof x !== 'string' || !x.trim()) || !uniq(expectedIds))
     return fail('expectedIds 须为非空去重编号名册（权威名册缺失，fail-closed）');
   if (!Array.isArray(items)) return fail('items 须为数组');
+  if (items.some(x => payloadRejection(x)))
+    return fail('证据项含被判定真源拒绝的载荷，不送审');
   const ids = items.map(x => x?.id);
   const dup = ids.filter((x, i) => ids.indexOf(x) !== i);
   const missing = expectedIds.filter(x => !ids.includes(x));

@@ -149,7 +149,7 @@ footer{color:#9db4d8;font-size:12px;margin:16px 0}
 
   <section id="secClosure">
     <h2>FD 逐卡契约校验（第三批闭环）</h2>
-    <p class="meta">40 卡逐卡字段绑定如实分列（23 卡有绑定、17 卡为 0 不虚构）；输入卡号与回包 JSON（按路由）校验，模拟回包恒标注、不计真实验收。RT095 权限冲突待主工程裁决，不放开。</p>
+    <p class="meta">40 卡逐卡核验已接 card tiers 分级（简单5/中等17/复杂17/本地1；契约22卡、note12卡、无证据6卡，268 唯一契约绑定/105 路由）；输入卡号与回包 JSON（按路由）校验，复杂卡恒 blocked-no-contract、skipped 路由载荷不计完成，模拟回包恒标注、不计真实验收。RT095 权限冲突待主工程裁决，不放开。</p>
     <div class="row">
       <input id="inCardId" placeholder="卡号，如 C01 / C03 / C06" aria-label="卡号">
       <input id="inCardPayload" placeholder='回包JSON，如 {"/api/diag":{"ok":true}}' aria-label="回包">
@@ -188,6 +188,8 @@ import { redactText, stripSensitive } from './muse-wiring-sensitive.mjs';
 import { payloadRejection } from './muse-wiring-state.mjs';
 import { runCoreChain, deriveCoreInputs } from './muse-core-chain.mjs';
 import { runMarketPoolStockFlow, createFlowArchive } from './muse-flow-market-pool-stock.mjs';
+import { dispatchIntegrated, p1aCoreChain } from './muse-integration-hub.mjs';
+import { verifyCardWithTier, summarizeTierVerify } from './muse-card-tier-verify.mjs';
 const flowArchive=createFlowArchive();
 
 const $ = (id) => document.getElementById(id);
@@ -214,6 +216,7 @@ let tradeDay = null;
 let statePayload = null;
 let matchesPayload = null;
 let poolsView = [];
+let poolPayloadAll = {}; // UI05 全量池回包（state+路由池），与 poolsView 同生同清
 let selectedPool = null;
 let selectedCode = null;
 let lastKlineRows = [];
@@ -295,7 +298,7 @@ async function apiGet(route) {
 
 function clearAll(reason) {
   sessionRole = null; tradeDay = null; statePayload = null; matchesPayload = null;
-  poolsView = []; selectedPool = null; selectedCode = null; lastKlineRows = []; lastKlineCode = null; lastKlinePeriod = null; lastAnalyzePayload = null; lastAnalyzeCode = null;
+  poolsView = []; poolPayloadAll = {}; selectedPool = null; selectedCode = null; lastKlineRows = []; lastKlineCode = null; lastKlinePeriod = null; lastAnalyzePayload = null; lastAnalyzeCode = null;
   for (const k of Object.keys(gen)) gen[k]++;
   searchSess.invalidate();
   setIdentity();
@@ -379,6 +382,7 @@ async function loadPools() {
     }
   }
   if (g !== gen.pools) return;
+  poolPayloadAll = payload;
   poolsView = poolBoard(payload, sessionRole);
   const ready = poolsView.filter((p) => p.state === 'ready').length;
   const empty = poolsView.filter((p) => p.state === 'empty').length;
@@ -632,7 +636,40 @@ document.querySelectorAll('[data-go]').forEach((b) => {
 $('btnSearch').onclick = doSearch;
 $('inSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); });
 
-$('btnFlow').onclick=()=>{const code=selectedCode||$('inCode').value.trim();const r=runMarketPoolStockFlow({market:statePayload,poolPayload:statePayload?{'/api/state':statePayload}:{},role:sessionRole??'view',code,day:tradeDay,klineRows:lastKlineRows,klineCode:lastKlineCode,analyzePayload:lastAnalyzePayload});const put=flowArchive.put(r);$('outFlow').innerHTML='<p class="meta">UI05 '+esc(r.state)+' · '+esc(r.judgement)+' · 归档 '+(put.accepted?'已存':'旧结果未覆盖')+'</p>'+r.steps.map(x=>'<p>'+esc(x.step)+'：'+esc(x.state)+(x.reason?' · '+esc(x.reason):'')+'</p>').join('');};
+$('btnFlow').onclick = async () => {
+  const code = selectedCode || $('inCode').value.trim();
+  const out = $('outFlow');
+  if (!/^\d{6}$/.test(code)) { out.innerHTML = '<p class="meta">UI05 未判定：请先选股或输入 6 位代码。</p>'; return; }
+  out.innerHTML = '<p class="meta">UI05 运行中（22池全量回包 + 六形态日线复算 + 十四复算 + 36规则新鲜取数）…</p>';
+  // 36规则为编辑路由：查看/未知角色不发请求，如实未判定（与核心链同口径）
+  let s36 = null;
+  if (sessionRole === 'edit' && /^\d{4}-\d{2}-\d{2}$/.test(tradeDay ?? '')) {
+    try { s36 = await apiGet(`/api/research/strategy36?symbol=${code}&date=${tradeDay}`); }
+    catch { s36 = null; }
+  }
+  if ((selectedCode || $('inCode').value.trim()) !== code) {
+    out.innerHTML = '<p class="meta">UI05 已取消：代码已变化（防串股）。</p>'; return;
+  }
+  const r = runMarketPoolStockFlow({ market: statePayload,
+    poolPayload: poolPayloadAll, role: sessionRole ?? 'view', code, day: tradeDay,
+    klineRows: lastKlineRows, klineCode: lastKlineCode, klinePeriod: lastKlinePeriod || 'day',
+    analyzePayload: lastAnalyzePayload, analyzeCode: lastAnalyzeCode,
+    strategy36Payload: s36, strategy36Code: s36 ? code : null,
+    strategy36Date: s36 ? tradeDay : null });
+  const put = flowArchive.put(r);
+  const pools = r.steps.find((x) => x.step === 'pools');
+  out.innerHTML = '<p class="meta">UI05 ' + esc(r.state) + ' · ' + esc(r.judgement) +
+    ' · 归档 ' + (put.accepted ? '已存' : '旧结果未覆盖') +
+    ' · 验收 not-formally-accepted</p>' +
+    '<p>汇总：22池 ' + esc(r.summary.pools) + ' · 命中池 ' + esc(r.summary.hits) +
+    ' · 六形态 ' + esc(r.summary.patterns) + ' · 十四 ' + esc(r.summary.fourteen) +
+    ' · 36规则 ' + esc(r.summary.rules36) + '</p>' +
+    r.steps.map((x) => '<p>' + esc(x.step) + '：' + esc(x.state) +
+      (x.judgement ? ' · ' + esc(x.judgement) : '') +
+      (x.reason ? ' · ' + esc(x.reason) : '') + '</p>').join('') +
+    (pools ? '<p class="meta">22池明细：' + pools.detail.map((d) =>
+      esc(d.pool) + '=' + esc(d.state) + '(' + fmt(d.count) + ')').join(' · ') + '</p>' : '');
+};
 $('btnCoreChain').onclick = async () => {
   const code = ($('inCode').value.trim() || selectedCode || '');
   const out = $('outCoreChain');
@@ -688,7 +725,10 @@ $('btnCoreChain').onclick = async () => {
       barsFetchImpl: (u, o) => fetch(u, o),
       fundamentalsFetchImpl: (u, o) => fetch(u, o),
       wired: derived.wired });
-    out.textContent = r.summary;
+    // P1-A116 closeout 接核心链：REVIEW01 用本次已取 /api/state 提取，
+    // 缺失/串日如实标；116 接线≠签收，剩余条数随核心链结果一并显示。
+    const p1a = p1aCoreChain(freshState ?? statePayload, { day });
+    out.textContent = r.summary + '\n' + p1a.line;
   } catch (e) { out.textContent = '核心链失败：' + errText(e); }
 };
 $('btnStock').onclick = () => selectStock($('inCode').value.trim(), 'manual');
@@ -718,7 +758,7 @@ async function refreshAll() {
     if (ok) await loadPools();
     else {
       // 市场失败时清空旧池，不用旧池数据冒充本次结果
-      poolsView = []; matchesPayload = null;
+      poolsView = []; poolPayloadAll = {}; matchesPayload = null;
       $('outPools').innerHTML = ''; $('outPoolRows').innerHTML = '';
       $('metaPools').textContent = '市场未取到，股票池未派生（旧池已清空，不冒充）。';
       setStep(2, '', '未查询');
@@ -739,11 +779,19 @@ $('btn423').onclick = () => {
     payload = { ...payload, role: sessionRole ?? 'unknown' };
   const in423 = SEMANTICS_423_IDS.includes(id);
   const hubRoute = batch72RouteFor(id);
-  if (!in423 && !hubRoute) {
-    $('out423').innerHTML = '<p class="meta">编号不在 188 条逐项语义表或 batch72 中央派发内。</p>';
+  // P1-B169 handler56 只在集成hub、不在423表（0条）且仅8条有batch72路由：
+  // 先问集成hub再设门禁，否则48条在派发前被挡；15.A/18.A 由hub归一。
+  const integrated=dispatchIntegrated(id,payload);
+  if (!in423 && !hubRoute && !integrated.wired) {
+    $('out423').innerHTML = '<p class="meta">编号不在 188 条逐项语义表、batch72 中央派发或集成hub内。</p>';
     return;
   }
-  let html = in423 ? render423(id, payload) : '';
+  // P2-B134：守卫/阻断权威判定，禁止 render423 假通过 partial 与守卫拒绝并列
+  let html = in423 && !integrated.authoritative ? render423(id, payload) : '';
+  if(integrated.wired) html+='<p class="meta">集成hub '+esc(integrated.id??id)+' 状态 '+esc(integrated.state)+(integrated.tier?' · P1-A分档 '+esc(integrated.tier)+' · 剩余 '+esc(integrated.remaining??''):'')+(integrated.p2bClass?' · P2-B '+esc(integrated.p2bClass)+'：'+esc(integrated.reason??''):'')+'，验收 not-formally-accepted。</p>';
+  // P3-BC49 overlay：未达标/可送审原因必须可见，不能只剩基础层 partial
+  if(integrated.route==='p3bc-overlay49'&&(integrated.computed?.unmet||integrated.closeoutReady))
+    html+='<p class="meta">P3-BC overlay '+(integrated.closeoutReady?'可交主工程复核（未正式验收）':'未达标（不计通过）')+'：'+esc(integrated.reason)+'</p>';
   if (hubRoute) {
     // batch76: hub 已接候选页正式校验路径；只展示状态/路由/验收，
     // 不回显载荷或证据细节，hub 封顶 partial 不升级正式签收。
@@ -761,10 +809,12 @@ $('btnCard').onclick = () => {
   let payload = {};
   try { payload = JSON.parse($('inCardPayload').value || '{}'); }
   catch { $('outCard').innerHTML = '<p class="meta">回包不是合法 JSON，未校验。</p>'; return; }
+  const tierText = '；' + esc(summarizeTierVerify(
+    verifyCardWithTier(id, payload, { role: sessionRole ?? 'view' })));
   const noEv = validateNoEvidenceCard(id, payload, { role: sessionRole ?? 'unknown' });
   if (noEv.status !== 'not-in-scope') {
     $('outCard').innerHTML = '<p class="meta">' + esc(id) + ' 状态 ' + esc(noEv.status) +
-      '（无字段契约，仅状态判定，待主工程补契约）</p>'; return;
+      '（无字段契约，仅状态判定，待主工程补契约）' + tierText + '</p>'; return;
   }
   const bound = validateBoundCard(id, payload);
   const boundText = bound.status === 'no-contract' ? ''
@@ -776,7 +826,7 @@ $('btnCard').onclick = () => {
   $('outCard').innerHTML = '<p class="meta">' + esc(id) + ' 状态 ' + esc(r.state) +
     '（模拟契约核，不计真实验收）字段 ' + esc(r.summary?.total ?? 0) +
     '，missing ' + esc(r.summary?.missing ?? 0) + '，invalid ' + esc(r.summary?.invalid ?? 0) + boundText +
-    '；RT095 ' + esc(rt.state) + '（待主工程裁决）</p>';
+    '；RT095 ' + esc(rt.state) + '（待主工程裁决）' + tierText + '</p>';
 };
 
 // 初始：解析 hash（pool 须在 22 池白名单内，code 须 6 位数字，否则忽略）

@@ -1,3 +1,4 @@
+import { payloadRejection } from './muse-wiring-state.mjs'; // 判定真源
 // P2-A FD-GET 158 条分类与字段消费/提取补充（2026-12-19，#1149 独占文件）。
 // 真源：docs/validation/fayo-parallel-b-1229-partial-20261219.md 附录 P2-A 编号；
 // route/path 取 batch13/14/15/16 字段表与标题，type/permission 取 registry
@@ -140,6 +141,9 @@ export function extractField(payload, specOrId, ctx = {}) {
   if (!spec) return { id: String(specOrId), state: 'invalid', issues: ['未知编号'], success: false };
   const base = { id: spec.id, route: spec.route, path: spec.path, type: spec.type,
     permission: spec.permission, complexity: spec.complexity, success: false };
+  if (payloadRejection(payload))
+    return { ...base, state: 'rejected', value: null,
+      issues: ['回包被判定真源拒绝，字段不消费'] };
   let got;
   try { got = extract(payload, spec.path); }
   catch { return { ...base, state: 'invalid', value: null, issues: ['字段读取异常（getter）'] }; }
@@ -153,8 +157,17 @@ export function extractField(payload, specOrId, ctx = {}) {
     // 只判存在/形状：整行数组空=真实0行；对象须为普通对象；标量走类型校验。
     let issue = null;
     if (got.spread) {
-      if (got.value.some(v => v !== null && typeof v !== 'object' && spec.type !== 'string'
-        && !/number|price|symbol/.test(spec.type))) issue = '行形状与契约不符';
+      // 2026-12-19逐卡核验修正：复杂类数组标量(FD080/081/082设备id/role/ts、
+      // FD160 name)逐值走类型校验，不再因标量非对象误判invalid；
+      // 对象类整行仍须为对象/null。
+      if (OBJECT_TYPES.has(spec.type)) {
+        if (got.value.some(v => v !== null && typeof v !== 'object')) {
+          issue = '行形状与契约不符';
+        }
+      } else {
+        const bad = got.value.map(v => checkValue(spec, v, ctx)).find(Boolean);
+        if (bad) issue = bad;
+      }
     } else if (OBJECT_TYPES.has(spec.type)) {
       if (got.value !== null && !isObj(got.value) && !Array.isArray(got.value)) issue = '须为对象';
       if (spec.type === 'array<symbol> | null' && got.value !== null

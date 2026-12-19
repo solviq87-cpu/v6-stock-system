@@ -14,6 +14,7 @@
 import { SPECS_423 } from './muse-semantics-423.mjs';
 import { permissionFor, normalizeRole } from './muse-wiring-permissions.mjs';
 import { stripSensitive } from './muse-wiring-sensitive.mjs';
+import { payloadRejection } from './muse-wiring-state.mjs'; // 判定真源
 
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -73,6 +74,8 @@ for (const [id, [route, methods]] of Object.entries(MOD0912_ROUTES))
   ROUTE_SPECS.set(id, { route, methods, letter: 'E' });
 
 export function routePermissionGuard(id, payload) {
+  if (payloadRejection(payload))
+    return rejected(id, '载荷被判定真源拒绝，权限守卫不放行');
   const spec = ROUTE_SPECS.get(id);
   if (!spec) return rejected(id, '编号不在 P2-B 路由权限守卫表内（RT095 冲突待主工程裁决，不在此放开）');
   const p = isObj(payload) ? payload : {};
@@ -110,6 +113,8 @@ export function routePermissionGuard(id, payload) {
 
 // ---- (3) C13：退出/失效清受保护状态，证据齐全才 partial ----
 export function c13Guard(payload) {
+  if (payloadRejection(payload))
+    return rejected('C13', '载荷被判定真源拒绝，权限守卫不放行');
   const p = isObj(payload) ? payload : {};
   if (p.role === undefined) return missing('C13', ['role']);
   if (normalizeRole(p.role) === 'unknown') return rejected('C13', '未知角色默认拒绝');
@@ -164,6 +169,8 @@ const SYS_RULES = {
     : !(Number.isSafeInteger(p.pathsChecked) && p.pathsChecked > 0) ? 'pathsChecked 须正整数' : null,
 };
 export function sysValueGuard(id, payload) {
+  if (payloadRejection(payload))
+    return rejected(id, '载荷被判定真源拒绝，权限守卫不放行');
   const rule = SYS_RULES[id];
   if (!rule) return rejected(id, '编号不在 SYS 值域守卫表内');
   const p = isObj(payload) ? payload : {};
@@ -175,6 +182,8 @@ export function sysValueGuard(id, payload) {
 // ---- (4b) FD 敏感字段：edit 才可判，view/未知拒绝，原值不回显 ----
 const FD_FIELDS = { FD057: 'token', FD066: 'ticket', FD071: 'otpToken', FD072: 'resetToken', FD087: 'code' };
 export function fdSensitiveGuard(id, payload) {
+  if (payloadRejection(payload))
+    return rejected(id, '载荷被判定真源拒绝，权限守卫不放行');
   const field = FD_FIELDS[id];
   if (!field) return rejected(id, '编号不在 FD 敏感字段守卫表内');
   const p = isObj(payload) ? payload : {};
@@ -188,6 +197,8 @@ export function fdSensitiveGuard(id, payload) {
 }
 
 export function p2bGuard(id, payload) {
+  if (payloadRejection(payload))
+    return rejected(id, '载荷被判定真源拒绝，权限守卫不放行');
   if (ROUTE_SPECS.has(id)) return routePermissionGuard(id, payload);
   if (id === 'C13') return c13Guard(payload);
   if (SYS_RULES[id]) return sysValueGuard(id, payload);

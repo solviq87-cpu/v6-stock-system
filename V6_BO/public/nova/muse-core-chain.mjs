@@ -39,6 +39,7 @@ import {computePatterns6, patterns6Evidence} from './muse-patterns6.mjs';
 import {computeRadarOffline} from './muse-radar-offline.mjs';
 import {derivePaperPeakEquity} from './muse-paper-equity.mjs';
 import {recheckFourteen} from './muse-fourteen-recheck.mjs';
+import {auditMarketTimeliness,BATCH82_IDS} from './muse-batch82-market-timeliness.mjs';
 
 const INPUTS = [
   'patterns', 'fourteen', 'rules36', 'pools', 'bars', 'ledgerA', 'ledgerB',
@@ -455,7 +456,7 @@ export function coreChainSummary(r) {
   const stages = r.stages
     ? Object.entries(r.stages).map(([k, v]) => `${k}=${v?.status ?? 'missing'}`).join(',')
     : `quote=${r.stage === 'quote' ? r.status : 'missing'}`;
-  return `${quote} 来源:${r.crossCheck?.verified ? 'sina+tencent双源一致' : 'sina-free单源'} 已接:${(r.wired || []).join(';') || '无'} 阶段:${stages} 裁决:${r.verdict?.status ?? r.status ?? 'missing'} 缺失项:${(r.missingInputs || []).join(',')} 时效分层:${r.dataTiers?.summary ?? '未分层'}(盘中可用:${(r.dataTiers?.intradayReady||[]).join(',')||'无'})`;
+  return `${quote} 来源:${r.crossCheck?.verified ? 'sina+tencent双源一致' : 'sina-free单源'} 已接:${(r.wired || []).join(';') || '无'} 阶段:${stages} 裁决:${r.verdict?.status ?? r.status ?? 'missing'} 缺失项:${(r.missingInputs || []).join(',')} 时效分层:${r.dataTiers?.summary ?? '未分层'}(盘中可用:${(r.dataTiers?.intradayReady||[]).join(',')||'无'}) 行情时效batch82:${r.marketTimeliness ? `pass${r.marketTimeliness.counts.pass}/拒${r.marketTimeliness.counts.rejected}/未全${r.marketTimeliness.counts.incomplete}/缺${r.marketTimeliness.counts.missing}` : '未复核'}`;
 }
 
 // batch44：已解析证据统一时效分层进卡片/策略证据链。
@@ -495,6 +496,73 @@ function buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,tech
   if(paperEquity?.status==='ok')ev.push({id:'paperEquity',source:paperEquity.source,kind:paperEquity.kind,date:paperEquity.currentDate});
   return classifyDataTiers(ev,now,targetDay);
 }
+// batch82 行情时效接核心链：MD07/SYS01/SYS02 用本链实值复核
+// （主备报价/交易阶段/行情日对目标日），调用方自报不得覆盖；
+// 其余 13 编号（源授权/覆盖/熔断/耗时/排序/限频/快照/去重/全市场
+// 覆盖/缺页/文档/日线连续/指标依赖）核心链无证据入参，须调用方经
+// marketEvidence 传入真实证据才复核，缺失如实 missing 不造数。
+// 任一 rejected 为硬门禁（证据在场但不合格不静默放行）；
+// missing/incomplete 只登记缺失，不升级也不冒充签收。
+const BATCH82_AUTO_IDS = ['MD07', 'SYS01', 'SYS02'];
+export function auditCoreMarketTimeliness({ code, raw, backup, now,
+  targetDay, isTradingDay, minutes, marketEvidence } = {}) {
+  const opts = { now, today: targetDay };
+  const atOf = q => Number.isFinite(q?.at) ? q.at
+    : (q?.date && q?.time ? Date.parse(`${q.date}T${q.time}+08:00`) : null);
+  const primaryAt = atOf(raw);
+  // 备份非 ok（stale/invalid/missing）不作主备复核证据，防旧价洗白。
+  const backupOk = backup && (backup.status == null || backup.status === 'ok')
+    ? backup : null;
+  const backupAt = atOf(backupOk);
+  const auto = {
+    SYS01: auditMarketTimeliness('SYS01', { isTradingDay, minutes }, opts),
+    SYS02: raw?.date
+      ? auditMarketTimeliness('SYS02',
+          { dataDay: raw.date, targetDay, isTradingDay }, opts)
+      : { id: 'SYS02', state: 'missing', ok: false,
+          reasons: ['行情日期缺失，未判定'], computed: null,
+          acceptance: 'not-formally-accepted' },
+    MD07: (raw && backupOk && Number.isFinite(primaryAt) &&
+        Number.isFinite(backupAt))
+      ? auditMarketTimeliness('MD07', {
+          primary: { code, quoteAt: primaryAt, price: raw.price },
+          backup: { code: backupOk.code ?? code, quoteAt: backupAt,
+            price: backupOk.price } }, opts)
+      : { id: 'MD07', state: 'missing', ok: false,
+          reasons: ['主备双源报价不齐，未判定（单源不冒充主备复核）'],
+          computed: null, acceptance: 'not-formally-accepted' }
+  };
+  const evidence = marketEvidence && typeof marketEvidence === 'object' &&
+    !Array.isArray(marketEvidence) ? marketEvidence : {};
+  const ignoredAutoIds = BATCH82_AUTO_IDS.filter(id => id in evidence);
+  const results = BATCH82_IDS.map(id => auto[id] ??
+    (evidence[id] != null
+      ? auditMarketTimeliness(id, evidence[id], opts)
+      : { id, state: 'missing', ok: false,
+          reasons: ['核心链无此证据入参，未判定'], computed: null,
+          acceptance: 'not-formally-accepted' }));
+  const counts = { pass: 0, rejected: 0, incomplete: 0, missing: 0 };
+  for (const r of results) counts[r.state] = (counts[r.state] ?? 0) + 1;
+  const rejectedIds = results.filter(r => r.state === 'rejected')
+    .map(r => r.id);
+  const undecidedIds = results
+    .filter(r => r.state === 'missing' || r.state === 'incomplete')
+    .map(r => r.id);
+  return { source: 'batch82-market-timeliness', results, counts,
+    rejectedIds, undecidedIds, ignoredAutoIds,
+    gate: rejectedIds.length ? 'blocked' : 'not-blocked',
+    acceptance: 'not-formally-accepted' };
+}
+function wireMarketTimeliness(mt, wired, missingInputs) {
+  wired = [...(wired || []),
+    `marketTimeliness:batch82复核pass${mt.counts.pass}/拒${mt.counts.rejected}/未全${mt.counts.incomplete}/缺${mt.counts.missing}(MD07/SYS01/SYS02核心链实值,其余须marketEvidence真实证据,不冒充签收)`];
+  if (mt.undecidedIds.length)
+    missingInputs.push(`marketTimeliness:${mt.undecidedIds.join(',')}`);
+  if (mt.rejectedIds.length)
+    missingInputs.push(`marketTimeliness-rejected:${mt.rejectedIds.join(',')}`);
+  return wired;
+}
+
 export async function runCoreChain({
   code,
   market = 'sh',
@@ -533,7 +601,8 @@ export async function runCoreChain({
   sectorFetchImpl,
   indexFetchImpl,
   barsFetchImpl,
-  fundamentalsFetchImpl
+  fundamentalsFetchImpl,
+  marketEvidence
 }) {
   const values = {
     patterns, fourteen, rules36, pools, bars, ledgerA, ledgerB, positions,
@@ -747,6 +816,12 @@ export async function runCoreChain({
     if (staleRadarOffline?.status === 'ok')
       wired = [...(wired || []), `radarOffline:离线研究事件${staleRadarOffline.events.length}条(${staleRadarOffline.events.map(e => e.type).join(',') || '无事件不冒充雷达正常'},分钟/日级不冒充实时,stale不进信号)`];
     else missingInputs.push('radarOffline');
+    // batch82: stale/missing 路径同样复核（SYS02 跨日拒绝如实登记，
+    // 裁决本已 blocked，不因复核 pass 升级 stale 行情）。
+    const marketTimeliness = auditCoreMarketTimeliness({ code, raw,
+      backup: staleBackup ?? prefetchedBackup, now, targetDay,
+      isTradingDay, minutes, marketEvidence });
+    wired = wireMarketTimeliness(marketTimeliness, wired, missingInputs);
     const status = raw?.status || 'missing';
     const result = {
       status,
@@ -789,6 +864,7 @@ export async function runCoreChain({
       peakEquity: peakEquity ?? (paperEquity?.status === 'ok' ? paperEquity.peakEquity : null),
       dataTiers: buildDataTiers({raw,book:staleBackup?.book,series,fundFlow:staleFund,sector:staleSector,index:staleIndex,fundamentals:staleFundamentals,technical:staleTechnical,oscillators:staleOscillators,volatility:staleVolatility,returns:staleReturns,pricePosition:stalePricePosition,volumeStructure:staleVolumeStructure,gapStructure:staleGapStructure,candleStructure:staleCandleStructure,costStructure:staleCostStructure,trendStrength:staleTrendStrength,moneyFlowIndex:staleMoneyFlowIndex,accumulation:staleAccumulation,cciWilliams:staleCciWilliams,ichimoku:staleIchimoku,parabolicSar:staleParabolicSar,aroon:staleAroon,vortex:staleVortex,chaikin:staleChaikin,ultimateOscillator:staleUltimateOscillator,keltner:staleKeltner,bars,patterns6:stalePatterns6,radarOffline:staleRadarOffline,fourteenRecheck,paperEquity},now,raw?.date??targetDay),
       crossCheck: staleCross,
+      marketTimeliness,
       quote: raw,
       missingInputs,
       wired: wired || [],
@@ -1054,9 +1130,23 @@ export async function runCoreChain({
     peakEquity: effPeakEquity ?? undefined
   });
   const age = now - at;
+  // batch82 硬门禁：任一时效复核 rejected（主备同时点冲突/交易阶段
+  // 参数域/跨日/调用方证据不合格）裁决降 blocked，不静默取一进信号；
+  // pipeline 阶段原样保留供核对，missing/incomplete 不在此升级。
+  const marketTimeliness = auditCoreMarketTimeliness({ code, raw,
+    backup: failover ? null : backupRaw, now, targetDay, isTradingDay,
+    minutes, marketEvidence });
+  wired = wireMarketTimeliness(marketTimeliness, wired, missingInputs);
+  const verdict = marketTimeliness.gate === 'blocked'
+    ? { status: 'blocked',
+        explain: `行情时效batch82复核拒绝 ${marketTimeliness.results
+          .filter(r => r.state === 'rejected')
+          .map(r => `${r.id}:${r.reasons.join('/')}`).join('; ')}，不进信号（原pipeline裁决 ${pipeline.verdict.status}）` }
+    : pipeline.verdict;
   const result = {
-    status: pipeline.verdict.status,
-    verdict: pipeline.verdict,
+    status: verdict.status,
+    verdict,
+    marketTimeliness,
     stages: pipeline.stages,
     quote: {
       code,

@@ -1,5 +1,6 @@
 import { planWrite, executeWrite } from './muse-wiring-write.mjs';
 import { createSessionTrustAuthority } from './muse-wiring-envelope.mjs';
+import { payloadRejection } from './muse-wiring-state.mjs'; // 判定真源
 
 const range = (start, end) =>
   Array.from({ length: end - start + 1 }, (_, i) => `FD${String(start + i).padStart(3, '0')}`);
@@ -176,6 +177,9 @@ const extract = (value, field) =>
 
 const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+// 写 ack/回读被判定真源拒绝时不算 dry-run 通过
+export const p3aPayloadGate = payload => !payloadRejection(payload);
+
 export async function runP3aDryRun(id, scenario = 'ok') {
   const classification = classifyP3a(id);
 
@@ -232,7 +236,8 @@ export async function runP3aDryRun(id, scenario = 'ok') {
   }
 
   const fieldValue = extract(selectedReadback, testCase.field);
-  const ok = state === 'done' && equal(fieldValue, testCase.expect);
+  const ok = state === 'done' && equal(fieldValue, testCase.expect)
+    && p3aPayloadGate(selectedReadback) && p3aPayloadGate(testCase.ack);
 
   return {
     id,
