@@ -2,6 +2,7 @@
 // 渲染前校验类型、值域、单位与时效；类型异常不展示原值冒充正常，缺失显—不填零。
 // 类型真源：registry FIELD_BINDINGS（268 条契约，235 条 FD 全部命中）；未命中时按路径推断并标注 inferred。
 // 口径：本层只校验前端可判的语义（类型/值域/跨字段复核/时效），后端数值真伪未验，层级最高 partial。
+import { isSixRulePage, sixRulePageIssue } from './muse-p2a-fdget158.mjs';
 import { FIELD_BINDINGS } from './muse-wiring-registry.mjs';
 import { isSensitiveKey, maskSensitiveValue, redactText } from './muse-wiring-sensitive.mjs';
 // ARCH-H1 整改：终态判定接判定真源，不再豁免自判 success——
@@ -18,9 +19,9 @@ const MEANING = {
   count: ['本池/本次返回的条目数', '条', '应等于同包 items/candidates 行数（分页时为本页行数），前端跨字段复核'],
   shown: ['本次实际展示条数', '条', '应 ≤ count 且等于展示行数，前端复核'],
   sentToday: ['今日已发送条数', '条', '后端按自然日统计，前端不重算'],
-  totalScanned: ['本轮实际扫描股票数', '只', '应 ≤ totalStocks，前端复核'],
-  totalStocks: ['本轮扫描范围股票总数（分母）', '只', '后端名册口径，前端不重算'],
-  totalSignals: ['本轮命中信号总数', '条', '应 ≥ 本页 items 行数，前端复核'],
+  totalScanned: ['本轮实际扫描股票数', '只', '六条件页可大于命中股数，按真实扫描回执复核'],
+  totalStocks: ['六条件页命中股票总数', '只', '仅此快照的命中股数，不代表名册总数'],
+  totalSignals: ['本轮命中信号总数', '条', '六条件页逐股 hit 条数之和，分页只核本页下界'],
   sealedN: ['已封板家数', '只', '后端统计，前端不重算'],
   preN: ['预封/曾封家数', '只', '后端统计，前端不重算'],
   preRate: ['预封成功率', '%', 'sealedN/preN×100，前端可复核（分母为 0 时应为 null）'],
@@ -157,6 +158,27 @@ function freshnessFor(spec, tail) {
   return { basis: 'generatedAt', maxAgeMs: 600000, note: '无生成时点时时效未知，不默认新鲜' };
 }
 
+// Exact contracts only. A same-named property on a different route cannot
+// inherit these units, timing rules or the meaning of a gateway receipt.
+const SOURCE_FIELDS = new Map([
+  // stock-measurements.chartSeries, kline-read-pagination.paginateKlineRows
+  ...['open','close','high','low'].map((key,i) => ['GET /api/kline rows[].' + key,
+    ['K 线' + ['开盘价','收盘价','最高价','最低价'][i], '元/股',
+     '沿用返回周期与复权口径，不作为即时报价']]),
+  ['GET /api/kline n', ['本页 K 线条数','条','按实际返回行数核对，非请求上限或历史总数']],
+  // quote-observation-view.klineObservation
+  ['GET /api/kline dataQuality.priceBasis', ['历史价格口径','标识','前复权和未复权不可混算，未核实不推断']],
+  ['GET /api/kline dataQuality.quoteAt', ['历史日线的实时报价时间占位','null','必须为空，日线接收时间不能作为实时报价时点']],
+  // server.js GET /api/analyze and POST /api/test-push
+  ...[5,10,20].map(n => ['GET /api/analyze ma.ma' + n,
+    [n + ' 日均线','元/股','取同一行情口径的收盘均线，核对 asOf 与历史来源，空值不补零']]),
+  ['GET /api/analyze paperHidden', ['模拟盘成交层不可见说明','文本','权限提示不代表空仓或无成交']],
+  ['POST /api/test-push gatewayStatus', ['通道网关受理状态','枚举','受理不等于用户实收，未知时先核对，不自动重推']],
+  ['POST /api/test-push channel', ['通道自检名称','文本','仅标明本次自检通道，不能证明送达']],
+  ['POST /api/test-push mask', ['自检目标的脱敏摘要','脱敏文本','仅使用后端脱敏摘要，禁止拼接原始目标']],
+  ['POST /api/test-push tip', ['自检结果说明','文本','结合网关回执解释失败或未知，不能替代送达证明']],
+]);
+
 export function fieldSemantic(spec = {}) {
   spec = spec && typeof spec === 'object' ? spec : {}; // batch79: null spec 不抛错
   const method = String(spec.method || 'GET').toUpperCase();
@@ -164,7 +186,7 @@ export function fieldSemantic(spec = {}) {
   const path = spec.path || spec.field || '';
   const reg = REG.get(`${method} ${route} ${path}`);
   const tail = tailKey(path);
-  const m = MEANING[tail];
+  const m = SOURCE_FIELDS.get(`${method} ${route} ${path}`) ?? MEANING[tail];
   const sensitive = ['token','ticket','otpToken','resetToken','password','secret','apiKey'].includes(tail) ||
     (isSensitiveKey(tail) && !/^(has|is)[A-Z_]/.test(tail) && !['sessionRole','closeSession','boundPhone','masked','role'].includes(tail));
   return {
@@ -520,7 +542,11 @@ export function validateFieldSet(payload = {}, specs = [], ctx = {}) {
   if (fin(shown) && fin(count) && shown > count)
     issues.push({ rule: 'shown<=count', detail: `shown=${shown} count=${count}`, fields: ['shown', 'count'] });
   const ts = get('totalScanned'), tst = get('totalStocks'), tsg = get('totalSignals');
-  if (fin(ts) && fin(tst) && ts > tst) issues.push({ rule: 'totalScanned<=totalStocks', detail: `${ts}>${tst}`, fields: ['totalScanned', 'totalStocks'] });
+  if (isSixRulePage(payload)) {
+    const problem = sixRulePageIssue(payload);
+    if (problem?.state === 'invalid')
+      issues.push({ rule: 'six-rule-page', detail: problem.issue, fields: [problem.field] });
+  } else if (fin(ts) && fin(tst) && ts > tst) issues.push({ rule: 'totalScanned<=totalStocks', detail: `${ts}>${tst}`, fields: ['totalScanned', 'totalStocks'] });
   if (fin(tsg) && rows && tsg < rows.length) issues.push({ rule: 'totalSignals>=items.length', detail: `${tsg}<${rows.length}`, fields: ['totalSignals', 'items'] });
   const sealed = get('sealedN'), pre = get('preN'), rate = get('preRate');
   if (fin(sealed) && fin(pre) && pre > 0 && fin(rate) && Math.abs(rate - sealed / pre * 100) > 0.11)

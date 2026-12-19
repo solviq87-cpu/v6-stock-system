@@ -190,7 +190,7 @@ import { validateBoundCard, batch4Coverage, parseSinaQuote, fetchSinaQuotes } fr
 import { fetchTencentQuote } from './muse-quote-backup.mjs';
 import { runRoutedCoreChain } from './muse-source-core-bridge.mjs'; // 多源并行桥真进候选核心链调用
 import { redactText, stripSensitive } from './muse-wiring-sensitive.mjs';
-import { payloadRejection } from './muse-wiring-state.mjs';
+import { payloadRejection, observationSimulated } from './muse-wiring-state.mjs';
 import { deriveCoreInputs } from './muse-core-chain.mjs'; // 核心链经多源桥 runRoutedCoreChain 调用
 import { linkFourDomainCore } from './muse-radar-review-paper-risk-core.mjs';
 import { runMarketPoolStockFlow, createFlowArchive } from './muse-flow-market-pool-stock.mjs';
@@ -228,6 +228,7 @@ let selectedPool = null;
 let selectedCode = null;
 let lastKlineRows = [];
 let lastKlineCode = null;
+let fetchedDayBars = null;
 let lastKlinePeriod = null;
 let lastAnalyzePayload = null;
 let lastAnalyzeCode = null;
@@ -237,6 +238,7 @@ const p3a69LocalBackend = createP3a69LocalBackend(); // 任务G:隔离账号本�
 // H3/H4/H5: 派生区(流程/核心链/校验)统一失效——递增代际使在途旧结果
 // 写回前被拦下(慢旧/双击/ABA/401后复活),并清区+归档,不留无标签残留。
 function invalidateDerived() {
+  fetchedDayBars = null;
   gen.flow++; gen.core++; gen.check423++; gen.card++; // check423/card: 异步校验结果同失效
   p3a69Guard.invalidate(); // 同身份刷新也失效 P3-A69 在途隔离展示
   flowArchive = createFlowArchive();
@@ -291,6 +293,9 @@ function fetchedPayloadByRoute() {
   for (const [route, d] of Object.entries(poolPayloadAll || {}))
     if (d && typeof d === 'object') out[route] = d;
   if (matchesPayload) out['/api/v6/matches'] = matchesPayload;
+  if (fetchedDayBars && lastKlineCode === selectedCode && fetchedDayBars.code === selectedCode
+      && selectedCode === $('inCode').value.trim() && sessionRole && trustedTradeDay())
+    out['/api/kline'] = fetchedDayBars;
   return out;
 }
 // roster（代码-名称名册）：权威全名册接口未接通前，只从页面已取
@@ -320,7 +325,7 @@ function rosterFromFetched() {
 }
 function checkCtx() {
   const r = rosterFromFetched();
-  return { now: Date.now(), tradeDay: trustedTradeDay(), roster: r.roster,
+  return { now: Date.now(), tradeDay: trustedTradeDay(), roster: r.roster, requestCode: selectedCode,
     rosterSize: r.size, rosterConflicts: r.conflicts,
     fetchedDay: loadedDayShanghai,
     fetchedCrossDay: !!loadedDayShanghai
@@ -689,6 +694,7 @@ async function selectStock(code, source) {
   updateHash();
   const gStock = ++gen.stock;
   const gKline = ++gen.kline;
+  const requestedIdentity = gen.identity, requestedMarket = gen.market;
   setStep(3, 'current', code + ' 查询中…');
   setStep(4, 'current', '查询中…');
   $('metaStock').textContent = `查询 ${code}（来源 ${source || '手动'}）…旧股结果已清空。`;
@@ -760,6 +766,10 @@ async function selectStock(code, source) {
       klineNote = 'identity_mismatch';
     } else {
       lastKlineRows = agg.rows; lastKlineCode = code; lastKlinePeriod = period;
+      // Reuse only the actual day response, never a weekly/monthly aggregate or a previous stock.
+      if (requestedIdentity === gen.identity && requestedMarket === gen.market
+          && trustedTradeDay() && kRes.d.code === code && !observationSimulated('/api/kline', kRes.d))
+        fetchedDayBars = kRes.d;
       klineLastDay = (kRes.d.rows || []).map((r) => day10(r?.date)).filter(Boolean).sort().at(-1) ?? null;
       klineFresh = freshness(klineLastDay);
       drawKline(agg.rows);
@@ -1312,20 +1322,20 @@ $('btnCard').onclick = async () => {
     if (gCard !== gen.card || gIdentityCard !== gen.identity) return;
     const ctxCard = checkCtx();
     const tierText = '；' + esc(summarizeTierVerify(
-      verifyCardWithTier(id, payload, { role: sessionRole ?? 'view' })));
+      verifyCardWithTier(id, payload, { ...ctxCard, role: sessionRole ?? 'view' })));
     // 缺字段证据展示：逐项列缺契约字段/note未见/无契约路由，只记名不记值
     const evidenceText = '；证据缺口：' + esc(formatEvidenceDisplay(
-      evidenceDisplay(id, payload, { role: sessionRole ?? 'view' })));
+      evidenceDisplay(id, payload, { ...ctxCard, role: sessionRole ?? 'view' })));
     // 中央集成3 + D2/D5/D6：P2-A52落卡带tradeDay/roster，本卡与
     // 全域分列、consumed逐条列名；缺回包如实未判定，不填零不借旧价。
     const p2a52Text = '；' + esc(entryP2a52Text(
       p2a52CardFeedView(id, { resolved: resolved.live },
-        { now: ctxCard.now, tradeDay: ctxCard.tradeDay, roster: ctxCard.roster }),
+        { now: ctxCard.now, tradeDay: ctxCard.tradeDay, roster: ctxCard.roster, requestCode: ctxCard.requestCode }),
       ctxCard));
     // card-gap 合并出口本卡行（gap verdict/归属/下一步），与
     // 40卡总览证据区同一模型，不另算一套。
     const gapRow = cardGapCentral(payload,
-      { role: sessionRole ?? 'view' }).perCard
+      { ...ctxCard, role: sessionRole ?? 'view' }).perCard
       .find((c) => c.cardId === id);
     const gapText = gapRow ? '；card-gap ' + esc(gapRow.gapVerdict) +
       '（' + esc(gapRow.gapVerdictLabel) + '）归属 ' +
@@ -1373,9 +1383,9 @@ $('btnCardAll').onclick = async () => {
   try {
     if (staleAll()) return;
     const feed = p2a52CardsFeedView({ resolved: resolved.live },
-      { now: ctxAll.now, tradeDay: ctxAll.tradeDay, roster: ctxAll.roster });
+      { now: ctxAll.now, tradeDay: ctxAll.tradeDay, roster: ctxAll.roster, requestCode: ctxAll.requestCode });
     const gap = cardGapCentral(resolved.payload,
-      { role: sessionRole ?? 'view' });
+      { ...ctxAll, role: sessionRole ?? 'view' });
     const gapById = new Map(gap.perCard.map((c) => [c.cardId, c]));
     const rows = feed.perCard.map((v) => {
       const g = gapById.get(v.cardId);

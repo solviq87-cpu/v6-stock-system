@@ -198,6 +198,7 @@ export function createIsolatedWriteLoop({ apply, readback,
         const work = (async () => {
           const applied = await apply(route, clone(frozenBody),
             { signal: ctrl.signal, idempotencyKey });
+          ctrl.signal.throwIfAborted(); // A late acknowledgement must not start a read after timeout.
           const ackEnv = validateEnvelope(applied, { kind: 'ack' });
           if (!applied || typeof applied !== 'object' || businessRejection(applied) || !ackEnv.ok) {
             return { ok: false, state: 'rejected', reason: 'ack 无正向证据/业务拒绝，不报成功' };
@@ -222,7 +223,7 @@ export function createIsolatedWriteLoop({ apply, readback,
               rej(Object.assign(new Error('isolated-write-timeout'),
                 { code: 'timeout' }));
             }, timeout);
-            timer?.unref?.();
+            // A waiting caller needs a terminal result even when apply never settles.
           })]);
         } catch (e) {
           outcome = { ok: false, state: 'unknown',

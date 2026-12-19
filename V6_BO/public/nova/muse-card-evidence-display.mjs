@@ -24,7 +24,7 @@ export function evidenceDisplay(cardId, payloadByRoute = {}, ctx = {}) {
     return { cardId, name: null, tier: 'unknown', evidenceLevel: 'none',
       verdict: 'unknown-card', level: 'partial', responseVerified: false,
       routeCount: 0, contractFieldCount: 0, noteFieldCount: 0,
-      missingFields: [], invalidFields: [], rejectedFields: [],
+      missingFields: [], invalidFields: [], rejectedFields: [], undeterminedFields: [], emptyFields: [],
       noteFieldsPresent: [], noteFieldsAbsent: [],
       routesWithoutFields: [], skippedRoutes: [],
       payloadNotCountedRoutes: [], extraRoutes: [],
@@ -51,6 +51,8 @@ export function evidenceDisplay(cardId, payloadByRoute = {}, ctx = {}) {
     noteFieldCount: audit.noteFieldCount,
     fieldSummary: v.fieldSummary ?? null,
     missingFields: byState(counted, ['missing']),
+    emptyFields: byState(counted, ['ok-empty']),
+    undeterminedFields: byState(counted, ['undetermined']),
     invalidFields: byState(counted,
       ['invalid', 'stale', 'future']),
     rejectedFields: [
@@ -95,6 +97,8 @@ export function formatEvidenceDisplay(d, { limit = 12 } = {}) {
   // batch88: 手造展示对象字段非数组此前直接抛错;归一为空列,
   // 不把畸形字段当证据列名。
   d = {...d, missingFields: asList(d.missingFields),
+    emptyFields: asList(d.emptyFields),
+    undeterminedFields: asList(d.undeterminedFields),
     invalidFields: asList(d.invalidFields),
     rejectedFields: asList(d.rejectedFields),
     noteFieldsAbsent: asList(d.noteFieldsAbsent),
@@ -118,8 +122,14 @@ export function formatEvidenceDisplay(d, { limit = 12 } = {}) {
     if (d.rejectedFields.length) parts.push(
       `拒绝载荷字段${d.rejectedFields.length}项不计证据：` +
       listText(d.rejectedFields, limit, f => `${f.route} ${f.field}`));
-    if (!d.missingFields.length && !d.invalidFields.length
-        && !d.rejectedFields.length && d.contractFieldCount)
+    if (d.emptyFields.length) parts.push(
+      `返回空数组${d.emptyFields.length}项（不推断全市场零命中） ` +
+      listText(d.emptyFields, limit, f => `${f.route} ${f.field}`));
+    if (d.undeterminedFields.length) parts.push(
+      `候选字段未判定${d.undeterminedFields.length}项（核对交易日、股票身份、计数和扫描范围） ` +
+      listText(d.undeterminedFields, limit, f => `${f.route} ${f.field}`));
+    if (!d.missingFields.length && !d.invalidFields.length && !d.undeterminedFields.length
+        && !d.rejectedFields.length && d.contractFieldCount && d.fieldSummary?.ok === d.contractFieldCount)
       parts.push(`契约字段${d.contractFieldCount}项离线全见` +
         '（仍非真实回包验收）');
     // 中央集成路6 G6：ok/total 对照（此前部分见时只有缺失计数）。
@@ -173,6 +183,8 @@ export function evidenceDisplayAll(payloadByCard = {}, ctx = {}) {
     cardsWithMissingFields: perCard
       .filter(c => c.missingFields.length).map(c => c.cardId),
     missingFieldInstances: sum('missingFields'),
+    emptyFieldInstances: sum('emptyFields'),
+    undeterminedFieldInstances: sum('undeterminedFields'),
     invalidFieldInstances: sum('invalidFields'),
     rejectedFieldInstances: sum('rejectedFields'),
     noteFieldsAbsentTotal: sum('noteFieldsAbsent'),

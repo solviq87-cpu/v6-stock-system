@@ -94,3 +94,17 @@ test('evidence-display: 候选页逐卡校验已接证据缺口展示', () => {
   // 普通分支与无证据卡早返回分支都追加 evidenceText
   assert.equal(html.split('+ evidenceText').length - 1, 2);
 });
+
+test('跳过的只读字段和分母待核的池行不展示为离线全见', () => {
+  const r = evidenceDisplay('C18', { '/api/research/deep/capital-policy': {
+    result: { mode: 'm', researchOnly: true, canNotify: false, canTrade: false }
+  } }, { role: 'view' });
+  assert.ok(!formatEvidenceDisplay(r).includes('离线全见'));
+  const p = { '/api/v6/matches': { items: [
+    { code: '600000', name: '浦发银行', price: 10, pct: 0 } ] } };
+  const c = evidenceDisplay('C03', p, { role: 'view' });
+  assert.ok(formatEvidenceDisplay(c).includes('未判定'));
+  assert.ok(formatEvidenceDisplay(c).includes('/api/v6/matches items[]'));
+  assert.ok(!formatEvidenceDisplay(c).includes('浦发银行'));
+  assert.equal(evidenceDisplayAll({ C03: p }).undeterminedFieldInstances, 1);
+});

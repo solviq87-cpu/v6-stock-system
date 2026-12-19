@@ -3,7 +3,7 @@
 // 定义，候选meta gate零行/旧池/不存在股/裸行不开。
 // API sol骨架、Muse审查修正：候选路由缺失不得判metaUsable；阻断说明中文化。
 // 逐卡：21卡有P2A字段、19卡无；unique158与逐卡合计274分开统计。success恒false。
-import { P2A_FDGET158, consumeRoute } from './muse-p2a-fdget158.mjs';
+import { P2A_FDGET158, consumeRoute, isSixRulePage, sixRulePageIssue } from './muse-p2a-fdget158.mjs';
 import { registry } from './muse-wiring-registry.mjs';
 import { executeCardQuery } from './muse-wiring-cards.mjs';
 import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
@@ -173,6 +173,7 @@ export function p2aCountIssue(count, rowLen, payload, label = 'count') {
 // scanned<stocks、signals>scanned 等矛盾记 invalid。
 export function p2aCoverageIssue(payload, rowLen) {
   if (!isPlainObj(payload)) return null;
+  if (isSixRulePage(payload)) return sixRulePageIssue(payload);
   const scanned = payload.totalScanned, stocks = payload.totalStocks;
   const signals = payload.totalSignals, complete = payload.completeForScope;
   for (const [k, v] of [['totalScanned', scanned], ['totalStocks', stocks],
@@ -703,7 +704,8 @@ export function consumeCandidateP2A(payloadByRoute = {}, ctx = {}) {
     }
     const countLabel = routeResult.route === '/api/v6/matches'
       ? 'totalSignals' : 'count';
-    const countIssue = p2aCountIssue(
+    const countIssue = routeResult.route === '/api/v6/matches' && isSixRulePage(payload)
+      ? null : p2aCountIssue(
       payload[countLabel], candRows.length, payload, countLabel);
     if (countIssue) {
       metaUsable = false;

@@ -21,8 +21,8 @@ import { normalizeRow, normalizeObject, priceCondition, focusList,
   PRODUCER_REGISTRY, P2A7_IDS } from './muse-backend-producers.mjs';
 import { consumeComplex52, P2A_COMPLEX52_IDS }
   from './muse-p2a-complex52.mjs';
-import { extractField, P2A_FDGET158 } from './muse-p2a-fdget158.mjs';
-import { payloadRejection } from './muse-wiring-state.mjs';
+import { extractField, P2A_FDGET158, isSixRulePage } from './muse-p2a-fdget158.mjs';
+import { payloadRejection, simulatedMarker, observationSimulated } from './muse-wiring-state.mjs';
 
 // B4 45（深消费已成立、缺供数）逐组 + C3 7（内键真值）一组。
 export const P2A52_GROUPS = Object.freeze([
@@ -65,7 +65,7 @@ function presentRow(kind, raw, keep = []) {
 // sources 形状（字段名复用 backend-producers/source/core-chain）：
 // { provenance, tradeDay, now, roster, totalStocks,
 //   quote: { indices[], observations{code:observation}|observation[],
-//     observedAt, kline{rows,amountMethod,hasMore,nextEnd},
+//     observedAt, kline{code,rows,dataQuality,hasMore,nextEnd} 或旧归档 {rows,amountMethod},
 //     breadth{upCount,limitUpCount,limitDownCount,sampleSize,stage,
 //       observedAt,source} },
 //   archive: { dashboardRows[], radarItems[], closeSession,
@@ -196,13 +196,32 @@ export function produceP2A52Payloads(sources = {}, rawCtx = {}) {
     const dashboard = {};
     if (fin(quote.observedAt)) dashboard.observedAt = quote.observedAt;
     if (upRatio !== null) dashboard.mood = { upRatio };
-    if (Array.isArray(quote.indices)) {
-      dashboard.indices = quote.indices.map(r => stripSecrets(r));
-      quote.indices.forEach((r, i) => {
-        for (const k of ['key', 'name', 'price', 'prevClose', 'date'])
-          if (!isObj(r) || !(k in r)) miss('FD138', `quote.indices[${i}].${k}`);
-      });
-      note('FD138', 'quote.indices 指数行情');
+    if (Array.isArray(quote.indices) && quote.indices.length) {
+      // 检查原始指数信封，避免投影后丢失拒绝或模拟标志。独立供数的
+      // K 线、股票与宽度不参与指数判定。
+      const fields = Object.getOwnPropertyDescriptors(quote);
+      for (const key of ['kline', 'observations', 'breadth']) delete fields[key];
+      const envelope = Object.create(Object.getPrototypeOf(quote), fields);
+      if (payloadRejection(envelope) || observationSimulated('/api/state', { dashboard: envelope })
+          || ['verifiedLive','canTrade','canNotify'].some(k => k in envelope && envelope[k] !== false)) {
+        miss('FD138', 'quote.indices 为拒绝或模拟包，未供数');
+      } else {
+        dashboard.indices = quote.indices.map(r => stripSecrets(r));
+        // stocksAt 对应的 observedAt 与指数批次独立，严禁代填。
+        if ('indexObservedAt' in quote) dashboard.indexObservedAt = quote.indexObservedAt;
+        let needsClock = false;
+        for (const [i, r] of quote.indices.entries()) {
+          const native = typeof r?.code === 'string' && /^[01]\.\d{6}$/.test(r.code);
+          if (native) needsClock = true;
+          const required = native
+            ? ['code', 'name', 'price', 'pct', 'tradeDate', 'quoteAt', 'receivedAt', 'quoteSource', 'quoteStatus']
+            : ['key', 'name', 'price', 'prevClose', 'date'];
+          for (const k of required)
+            if (!isObj(r) || r[k] == null) miss('FD138', `quote.indices[${i}].${k}`);
+        }
+        if (needsClock && !Number.isSafeInteger(quote.indexObservedAt)) miss('FD138', 'quote.indexObservedAt');
+        note('FD138', 'quote.indices 指数行情');
+      }
     } else miss('FD138', 'quote.indices');
     if (Array.isArray(arch.dashboardRows)) {
       dashboard.rows = candidateRows(arch.dashboardRows);
@@ -277,10 +296,15 @@ export function produceP2A52Payloads(sources = {}, rawCtx = {}) {
   }
 
   // ---- matches：FD173 ----
-  if (isObj(arch.matches) && Array.isArray(arch.matches.items)) {
+  // 先核原始归档信封，再投影白名单。拒绝和模拟标记不得在投影中丢失。
+  if (isObj(arch.matches) && (payloadRejection(arch.matches) || simulatedMarker(arch.matches))) {
+    miss('FD173', 'archive.matches 为拒绝或模拟包，未供数');
+  } else if (isObj(arch.matches) && Array.isArray(arch.matches.items)) {
     const m = arch.matches;
-    const out = { items: candidateRows(m.items, ['hit']) };
-    for (const k of ['snapshotId', 'totalScanned', 'totalStocks',
+    const out = { items: candidateRows(m.items, ['hit', 'quoteSource', 'quoteAt', 'receivedAt',
+      'tradeDate', 'tradeDay', 'simulated', 'mock', 'fixture']) };
+    for (const k of ['source', 'scope', 'offset', 'limit', 'asOf', 'snapshotDay', 'scanCoverage',
+      'snapshotId', 'totalScanned', 'totalStocks',
       'totalSignals', 'hasMore', 'nextCursor', 'completeForScope',
       'liveCertified'])
       if (k in m) out[k] = m[k];
@@ -304,14 +328,31 @@ export function produceP2A52Payloads(sources = {}, rawCtx = {}) {
   }
 
   // ---- kline：FD024/FD025 ----
-  if (isObj(quote.kline) && Array.isArray(quote.kline.rows)) {
-    const rows = quote.kline.rows.map((r, i) => {
+  const kline = quote.kline;
+  if (isObj(kline) && (payloadRejection(kline) || observationSimulated('/api/kline', kline))) {
+    miss(['FD024', 'FD025'], 'quote.kline 为拒绝或模拟包，未供数');
+  } else if (isObj(kline) && 'dataQuality' in kline && (!isObj(kline.dataQuality) ||
+      ['amountMethod', 'learningEligible'].some(key => key in kline && key in kline.dataQuality
+        && kline[key] !== kline.dataQuality[key]))) {
+    miss(['FD024', 'FD025'], 'quote.kline.dataQuality 畸形或与顶层矛盾');
+  } else if (isObj(kline) && Array.isArray(kline.rows)) {
+    // 生产者在信封绑定 code，在 dataQuality 声明来源及日线定稿情况。
+    // 保留原始冲突、撤回和接收时间，交给直读路径同一个 wire08Rows 校验。
+    const vetoes = ['receivedAt', 'freshness', 'retracted', 'withdrawn', 'sourceConflict',
+      'quoteSourceConflict', 'invalidated', 'amountUnitConflict', 'volumeUnitConflict',
+      'identityConflict', 'revoked'];
+    const select = (o, keys) => Object.fromEntries(keys.filter(k => k in o).map(k => [k, o[k]]));
+    const access = ['verifiedLive', 'canTrade', 'canNotify'];
+    const dataQuality = select(kline.dataQuality ?? {}, [...vetoes, ...access,
+      'securityIdentity', 'source', 'tradeDate', 'mode', 'frequency', 'priceBasis', 'dailyBarFinalityUsable', 'dailyFinality',
+      'missingReason', 'volumeUnit', 'amountUnit', 'amountMethod', 'learningEligible']);
+    for (const key of ['amountMethod', 'learningEligible'])
+      if (key in kline) dataQuality[key] = kline[key];
+    const rows = kline.rows.map((r, i) => {
       if (!isObj(r)) return r;
       const va = klineVolumeAmount(r);
-      const row = { ...stripSecrets(r),
-        volume: va.value.volume, amount: va.value.amount };
-      if (va.value.volumeUnit) row.volumeUnit = va.value.volumeUnit;
-      if (va.value.amountUnit) row.amountUnit = va.value.amountUnit;
+      // 负量、非数不能先转成契约允许的 null。
+      const row = { ...stripSecrets(r), ...select(r, access) };
       if (!('volume' in r)) miss('FD024', `quote.kline.rows[${i}].volume`);
       else if (r.volume !== null && !va.value.volumeUnit)
         miss('FD024', `quote.kline.rows[${i}].volumeUnit（单位不猜）`);
@@ -320,16 +361,11 @@ export function produceP2A52Payloads(sources = {}, rawCtx = {}) {
         miss('FD025', `quote.kline.rows[${i}].amountUnit（单位不猜）`);
       return row;
     });
-    if (!quote.kline.amountMethod)
+    if (!dataQuality.amountMethod)
       miss('FD025', 'quote.kline.amountMethod（reported/估算须明示）');
     note(['FD024', 'FD025'], 'quote.kline.rows 量额+单位');
-    put('/api/kline', { rows,
-      ...(fin(quote.kline.hasMore) || typeof quote.kline.hasMore === 'boolean'
-        ? { hasMore: quote.kline.hasMore } : {}),
-      ...('nextEnd' in quote.kline ? { nextEnd: quote.kline.nextEnd } : {}),
-      dataQuality: { amountMethod: quote.kline.amountMethod ?? null,
-        ...(typeof quote.kline.learningEligible === 'boolean'
-          ? { learningEligible: quote.kline.learningEligible } : {}) } });
+    put('/api/kline', { rows, dataQuality,
+      ...select(kline, [...vetoes, ...access, 'code', 'symbol', 'period', 'priceBasis', 'hasMore', 'nextEnd']) });
   } else miss(['FD024', 'FD025'], 'quote.kline{rows,amountMethod}');
 
   // ---- evidence：C3 FD091 + FD092 ----
@@ -584,7 +620,7 @@ export function feedP2A52FromProducers(sources = {}, rawCtx = {}) {
     tradeDay: ctx.tradeDay ?? s.tradeDay,
     roster: ctx.roster ?? s.roster,
     totalStocks: ctx.totalStocks ?? s.totalStocks
-      ?? (fin(matches?.totalStocks) ? matches.totalStocks : undefined),
+      ?? (!isSixRulePage(matches) && fin(matches?.totalStocks) ? matches.totalStocks : undefined),
     ...(ctx.requestCode || ctx.code
       ? { requestCode: ctx.requestCode ?? ctx.code } : {}),
   };

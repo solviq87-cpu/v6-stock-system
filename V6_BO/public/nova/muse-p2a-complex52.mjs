@@ -13,14 +13,14 @@
 //   对象类           -> 仅键名/计数证据（financial.error、closeSession.tradeDate/
 //                       cards 键、capital-policy 安全三件为已有依据，其余待后端样本）
 // consumed 只表示离线子键消费成立；真实回包未验，success/responseVerified 恒 false。
-import { P2A_FDGET158, P2A_REMAINING_COMPLEX_IDS } from './muse-p2a-fdget158.mjs';
+import { P2A_FDGET158, P2A_REMAINING_COMPLEX_IDS, isSixRulePage } from './muse-p2a-fdget158.mjs';
 import { adaptWire08, WIRE08_IDS } from './muse-batch72-wire08.mjs';
 import { p2aSpecsForCard, p2aSnapshotIssue, p2aRosterIssue,
   p2aCountIssue, p2aCoverageIssue, p2aBareCandidateRow,
   p2aPayloadTimeIssue, p2aNormDay, p2aTradeDay, p2aTradeDayIssue,
   p2aRefDay, p2aDayStartMs, p2aCstDay, p2aNow }
   from './muse-p2a-card-candidate.mjs';
-import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker, observationSimulated } from './muse-wiring-state.mjs';
 import { holdingsView, lockView, devicesView, configView } from './muse-wiring-batch15.mjs';
 import { pushLogView } from './muse-wiring-batch16.mjs';
 import { readP2aField, P2A7_IDS } from './muse-backend-producers.mjs';
@@ -118,12 +118,13 @@ function trustedDayIssue(buckets, ctx) {
 }
 
 // ---- wire08 九条：payloadByRoute -> adaptWire08 入参映射（复用，不重实现单位归一）
-function wire08Rows(P, ctx) {
+export function wire08Rows(P, ctx) {
   const state = P['/api/state'] || {}, watch = P['/api/fast-stock-moves/watch'] || {};
   const kline = P['/api/kline'] || {}, holdings = P['/api/holdings'] || {};
   const review = P['/api/decision-center/pick-review'] || {};
   const input = {
     indices: state.dashboard?.indices,
+    indexObservedAt: state.dashboard?.indexObservedAt,
     watchItems: watch.items,
     klineRows: kline.rows,
     klineAmountMethod: kline.dataQuality?.amountMethod,
@@ -150,8 +151,9 @@ function wire08Rows(P, ctx) {
     };
     if (r.id === 'FD138') {
       pushIssue(buckets, p2aSnapshotIssue(state, ctx));
-      pushIssue(buckets, p2aPayloadTimeIssue(state.dashboard, ctx,
-        ['observedAt']));
+      if ([state, state.dashboard].some(x => x && ['canTrade','canNotify','verifiedLive']
+          .some(key => x[key] != null && x[key] !== false)))
+        pushIssue(buckets, { state:'invalid', issue:'指数观察不可声明实盘授权' });
       const mcDay = p2aNormDay(state.marketClock?.day);
       if (mcDay && mcDay !== p2aRefDay(ctx))
         pushIssue(buckets, { state: mcDay < p2aRefDay(ctx) ? 'stale' : 'invalid',
@@ -162,21 +164,66 @@ function wire08Rows(P, ctx) {
     } else if (r.id === 'FD024' || r.id === 'FD025') {
       const rows = Array.isArray(kline.rows) ? kline.rows : [];
       rosterRows(rows);
-      const codes = [...new Set(rows.filter(x => isObj(x) && code6(x.code))
-        .map(x => x.code))];
+      // The server normally binds identity on the envelope, not on every bar.
+      const ids = [kline, ...rows].flatMap(x => [x?.code, x?.symbol]).filter(v => v != null);
       const req = ctx?.requestCode ?? ctx?.code;
-      if (code6(req) && codes.some(c => c !== req))
-        pushIssue(buckets, { state: 'invalid',
-          issue: `K 线行混入非请求代码 ${codes.filter(c => c !== req).join(',')}（请求 ${req}），串股不消费` });
-      else if (codes.length > 1)
-        pushIssue(buckets, { state: 'invalid',
-          issue: `K 线行混入多只股票 ${codes.join(',')}，无请求代码绑定不消费` });
-      const dates = rows.map(x => p2aNormDay(x?.date)).filter(Boolean);
+      const quality = kline.dataQuality;
+      const identity = quality?.securityIdentity;
+      const now = p2aNow(ctx);
+      const vetoes = ['retracted','withdrawn','sourceConflict','quoteSourceConflict','invalidated',
+        'amountUnitConflict','volumeUnitConflict','identityConflict','revoked','canTrade','canNotify','verifiedLive'];
+      if ([kline, quality, ...rows].some(x => x && (vetoes.some(k => x[k] != null && x[k] !== false)
+          || x.freshness === 'future' || (x.receivedAt != null &&
+           (!Number.isSafeInteger(x.receivedAt) || x.receivedAt <= 0 || x.receivedAt > now)))))
+        pushIssue(buckets, { state: 'invalid', issue: 'K 线证据已撤回、存在冲突或接收时间无效' });
+      if (rows.some(x => ['amountUnit','amountMethod','volumeUnit'].some(k =>
+          x?.[k] != null && quality?.[k] != null && x[k] !== quality[k])))
+        pushIssue(buckets, { state: 'invalid', issue: 'K 线行与来源单位或统计方法矛盾' });
+      if (quality != null && !isObj(quality))
+        pushIssue(buckets, { state: 'invalid', issue: 'K 线质量声明格式异常' });
+      if (rows.some(x => (x?.periodComplete != null && x.periodComplete !== true) ||
+           (x?.period != null && x.period !== 'day')))
+        pushIssue(buckets, { state: 'undetermined', issue: '日线尚未收齐或周期不匹配' });
+      if (['mode','frequency','dailyBarFinalityUsable','dailyFinality','cacheLayer'].some(key => quality?.[key] != null)
+          || rows.some(x => x?.periodComplete != null)) {
+        const lastDay = p2aNormDay(rows.at(-1)?.date);
+        if (quality?.mode !== 'historical-bars' || quality.frequency !== '1d' ||
+            typeof quality.source !== 'string' || !quality.source.trim() ||
+            !quality.receivedAt || !quality.tradeDate ||
+            quality.freshness !== 'dated-bars' || quality.missingReason ||
+            !['after-close-time-gate-not-certified','prior-market-date'].includes(quality.dailyFinality) ||
+            quality.dailyBarFinalityUsable !== true || identity !== 'matched')
+          pushIssue(buckets, { state: 'undetermined', issue: '历史日线未定稿或元数据不足' });
+        // Same cutoff as assessDailyBarFinality, in Asia/Shanghai. A new read
+        // cannot upgrade an intraday receipt into a final daily bar.
+        if ((quality?.tradeDate && quality.tradeDate !== lastDay) ||
+            (kline.priceBasis != null && quality?.priceBasis !== kline.priceBasis) ||
+            (quality?.receivedAt && lastDay && quality.receivedAt < p2aDayStartMs(lastDay) + (15 * 60 + 10) * 60000)
+            || (kline.period != null && kline.period !== 'day'))
+          pushIssue(buckets, { state: 'invalid', issue: '日线证据日期或周期矛盾' });
+      }
+      if (ids.some(id => !code6(id) || id !== ids[0] || (req != null && id !== req))
+          || ['mismatch', 'mismatched', 'conflict'].includes(identity))
+        pushIssue(buckets, { state: 'invalid', issue: 'K 线身份与请求或行代码不一致' });
+      else if ((identity != null && identity !== 'matched') ||
+          (!ids.length || (kline.code == null && kline.symbol == null &&
+           rows.some(x => x?.code == null && x?.symbol == null))))
+        pushIssue(buckets, { state: 'undetermined', issue: '缺少可核对的 K 线证券身份' });
+      const dates = rows.map(x => p2aNormDay(x?.date));
       const ref = p2aRefDay(ctx);
+      if (dates.some((d, i) => (!d && rows[i]?.date != null) || (i && d && d <= dates[i - 1])))
+        pushIssue(buckets, { state: 'invalid', issue: 'K 线日期无效、重复或倒序' });
+      if (dates.some(d => !d) || !p2aTradeDay(ctx))
+        pushIssue(buckets, { state: 'undetermined', issue: 'K 线日期或参考交易日缺失' });
+      if (rows.some(x => r.id === 'FD024'
+        ? x?.volumeStatus != null && x.volumeStatus !== 'reported'
+        : (x?.amountStatus != null && x.amountStatus !== 'reported') ||
+          (x?.amountMethod ?? kline.dataQuality?.amountMethod) === 'close-times-volume-estimate'))
+        pushIssue(buckets, { state: 'undetermined', issue: '缺少实报量额，估算值不计原始证据' });
       if (dates.some(d => d > ref))
         pushIssue(buckets, { state: 'invalid', issue: 'K 线行 date 晚于交易日' });
       else if (p2aTradeDay(ctx) && dates.length
-        && dates.every(d => d < ref))
+        && dates.every(d => d && d < ref))
         pushIssue(buckets, { state: 'stale',
           issue: `K 线最新行 date ${dates.sort().at(-1)} 旧于交易日 ${ref}，记 stale` });
     } else if (r.id === 'FD105') {
@@ -239,13 +286,28 @@ function wire08Rows(P, ctx) {
 const CANDIDATE_ROWS = { FD140: p => p?.dashboard?.rows, FD116: p => p?.candidates,
   FD173: p => p?.items, FD178: p => p?.items, FD196: p => p?.items,
   FD225: p => p?.items, FD243: p => p?.items };
+const candidateSpecs = SPECS.filter(s => Object.hasOwn(CANDIDATE_ROWS, s.id));
+
+// 单卡与整批走同一组检查。单卡只复核匹配的候选数组，不重复跑 52 项或读取其它卡。
+export function checkCandidateField(route, path, payload, ctx = {}) {
+  const spec = candidateSpecs.find(s => s.route === route && s.path === path);
+  if (!spec) return null;
+  if (payload == null) return missing(spec);
+  try {
+    if (payloadRejection(payload) || simulatedMarker(payload))
+      return row(spec, 'blocked', {}, [`路由 ${spec.route} 为拒绝/模拟包，字段不消费`]);
+    return candidateRow(spec, payload, ctx);
+  } catch { return invalid(spec, ['候选数组校验异常']); }
+}
+
 function candidateRow(spec, payload, ctx) {
   const rows = CANDIDATE_ROWS[spec.id](payload);
   if (!Array.isArray(rows)) return missing(spec, '候选行数组缺失');
-  const count = spec.id === 'FD173' ? payload.totalSignals : payload.count;
+  const six = spec.id === 'FD173' && isSixRulePage(payload);
+  const count = six ? payload.totalStocks : spec.id === 'FD173' ? payload.totalSignals : payload.count;
   const countLabel = spec.id === 'FD173' ? 'totalSignals' : 'count';
   if (rows.length === 0) {
-    const ci = p2aCountIssue(count, 0, payload, countLabel);
+    const ci = six ? null : p2aCountIssue(count, 0, payload, countLabel);
     const cov = spec.id === 'FD173' ? p2aCoverageIssue(payload, 0) : null;
     const ev0 = { rowCount: 0, codes: [], dated: false,
       count: fin(count) ? count : null,
@@ -255,7 +317,15 @@ function candidateRow(spec, payload, ctx) {
         completeForScope: payload.completeForScope ?? null } } : {}) };
     if (ci) return invalid(spec, [ci], ev0);
     if (cov?.state === 'invalid') return invalid(spec, [cov.issue], ev0);
-    return okEmpty(spec, ev0);
+    const issues = {};
+    pushIssue(issues, p2aSnapshotIssue(payload, ctx));
+    pushIssue(issues, p2aPayloadTimeIssue(payload, ctx));
+    dateContract(issues, payload, ctx, '载荷 ');
+    if (six) {
+      pushIssue(issues, cov);
+      trustedDayIssue(issues, ctx);
+    }
+    return Object.keys(issues).length ? graded(spec, ev0, issues) : okEmpty(spec, ev0);
   }
   const buckets = {}, codes = [], seen = new Set(), bareCodes = [];
   const ref = p2aRefDay(ctx);
@@ -269,7 +339,7 @@ function candidateRow(spec, payload, ctx) {
       pushIssue(buckets, { state: mcDay < ref ? 'stale' : 'invalid',
         issue: `marketClock.day ${mcDay} 与交易日 ${ref} 不一致，旧池记 stale` });
   }
-  const ci = p2aCountIssue(count, rows.length, payload, countLabel);
+  const ci = six ? null : p2aCountIssue(count, rows.length, payload, countLabel);
   if (ci) pushIssue(buckets, { state: 'invalid', issue: ci });
   // count 契约在场者（FD173 totalSignals/池 count）缺失记未判定；
   // FD140/FD116 契约无 count，不臆造必填。
@@ -302,9 +372,12 @@ function candidateRow(spec, payload, ctx) {
       pushIssue(buckets, { state: 'undetermined',
         issue: `代码 ${r.code} 为裸 code 行（无名称外业务子键），证据未齐降级` });
     }
-    if (spec.id === 'FD173' && r.hit !== undefined) {
-      if (!Array.isArray(r.hit) || r.hit.some(h => !isObj(h)
-        || typeof h.id !== 'string' || typeof h.text !== 'string'))
+    if (spec.id === 'FD173') {
+      if (r.hit == null || (Array.isArray(r.hit) && !r.hit.length))
+        pushIssue(buckets, { state: 'undetermined', issue: '缺少逐股命中依据' });
+      else if (!Array.isArray(r.hit) || r.hit.some(h => !isObj(h)
+        || typeof h.id !== 'string' || typeof h.text !== 'string'
+        || (!h.id.trim() && !h.text.trim())))
         pushIssue(buckets, { state: 'invalid',
           issue: `第${i + 1}行 hit[] 须为 {id,text} 证据行` });
     }
@@ -339,7 +412,7 @@ function candidateRow(spec, payload, ctx) {
   // dated: 本字段是否有可核时点证据（载荷时点/marketClock/行 quote/
   // 行日期）。matches 等无日期契约字段 dated=false，候选聚合须有带
   // 日期来源佐证才开 gate，旧载荷不能靠无日期字段洗新鲜。
-  const dated = payloadDated
+  const dated = payloadDated || (six && p2aNormDay(payload.snapshotDay) === ref)
     || fin(payload.dashboard?.observedAt)
     || p2aNormDay(payload.marketClock?.day) === ref
     || rows.some(r => isObj(r)
@@ -350,7 +423,8 @@ function candidateRow(spec, payload, ctx) {
       totalScanned: fin(payload.totalScanned) ? payload.totalScanned : null,
       totalStocks: fin(payload.totalStocks) ? payload.totalStocks : null,
       completeForScope: payload.completeForScope ?? null,
-      coveragePct: fin(payload.totalScanned) && fin(payload.totalStocks)
+      totalSignals: fin(payload.totalSignals) ? payload.totalSignals : null,
+      coveragePct: !six && fin(payload.totalScanned) && fin(payload.totalStocks)
         && payload.totalStocks > 0
         ? Math.round(payload.totalScanned / payload.totalStocks * 10000) / 100
         : null } } : {}) };
@@ -926,13 +1000,15 @@ export function consumeComplex52(payloadByRoute = {}, ctx = {}) {
     try { payload = P[spec.route]; } catch {
       return invalid(spec, ['回包读取异常（getter）']); }
     if (payload == null) return missing(spec, `路由 ${spec.route} 无回包，记 missing 不填零`);
+    if (CANDIDATE_ROWS[spec.id])
+      return checkCandidateField(spec.route, spec.path, payload, ctx);
     try {
-      if (payloadRejection(payload) || simulatedMarker(payload))
+      const observation = ['FD138','FD024','FD025'].includes(spec.id);
+      if (payloadRejection(payload) || (observation ? observationSimulated(spec.route, payload) : simulatedMarker(payload)))
         return row(spec, 'blocked', {}, [`路由 ${spec.route} 为拒绝/模拟包，字段不消费`]);
     } catch { return invalid(spec, ['回包守卫检查异常']); }
     try {
       if (WIRE08_IDS.includes(spec.id)) return wire.get(spec.id) || missing(spec);
-      if (CANDIDATE_ROWS[spec.id]) return candidateRow(spec, payload, ctx);
       if (spec.id === 'FD141') return signalRow(spec, payload, ctx);
       if (OBJECT_IDS.has(spec.id)) return objectRow(spec, payload, ctx);
       return miscRow(spec, payload, ctx) || scalarRow(spec, payload, ctx)

@@ -245,6 +245,8 @@ export function createWriteExecutor(rawOpts = {}) {
   // 第五轮：超时错误携带 latePromise，迟到落库后更新幂等记录（见 trackLate），
   // 重放能看到「已迟到完成/失败」而非永远只有 timeout；外部信号（占键丢失）
   // 同样中止并按结果未知处理。
+  // 执行、账户核验和占键截止计时器为前台请求保活，由各自 finally 清理。
+  // 仅等待 Promise 无法阻止 Node 在剩余句柄均为后台任务时提前退出。
   const withTimeout = (fn, label, externalSignal = null) => {
     const ctrl = new AbortController();
     // batch26b：占键已丢失/已中止时绝不调用 fn——旧实现微任务无条件
@@ -264,7 +266,6 @@ export function createWriteExecutor(rawOpts = {}) {
         rej(Object.assign(new Error(label + '-timeout'),
           { code: 'timeout', latePromise: promise }));
       }, applyTimeoutMs);
-      timer?.unref?.();
     })];
     if (externalSignal) {
       racers.push(new Promise((_, rej) => {
@@ -609,7 +610,6 @@ export function createWriteExecutor(rawOpts = {}) {
               ctrl.abort();
               rej(new Error('account-authority-timeout'));
             }, accountAuthorityTimeoutMs);
-            timer?.unref?.();
           }),
         ]);
         return verdict === true || verdict?.ok === true;
@@ -748,7 +748,6 @@ export function createWriteExecutor(rawOpts = {}) {
                     timedOut = true;
                     rej(new Error('claim-timeout'));
                   }, Math.max(1, deadline - Date.now()));
-                  timer?.unref?.();
                 }),
               ]);
             } finally { if (timer) clearTimeout(timer); }

@@ -76,7 +76,7 @@ test('正式入口注入喂数：423/单卡/40卡总览同源，stale/拒绝/手
       documentElement: { outerHTML: liveHtml },
       visibilityState: 'visible', addEventListener() {} };
     globalThis.window = { devicePixelRatio: 1, addEventListener() {} };
-    globalThis.location = { hash: '',
+    globalThis.location = { origin: 'https://fayo.test', hash: '',
       pathname: '/nova/muse-live.html', search: '' };
     globalThis.history = { replaceState() {} };
     const stateOk = { sessionRole: 'view',
@@ -84,9 +84,17 @@ test('正式入口注入喂数：423/单卡/40卡总览同源，stale/拒绝/手
       dashboard: { indices: [], mood: {},
         rows: [{ code: '600000', name: '浦发银行', price: 10 }] },
       opportunityRadar: { items: [] } };
-    globalThis.fetch = async (route) => route === '/api/state'
-      ? { status: 200, ok: true, json: async () => stateOk }
-      : { status: 500, ok: false, json: async () => ({ error: 'x' }) };
+    // 主工程 client.js 传 URL，独立页传相对路径。仅同源 /api/state 命中。
+    const fetchCalls = [];
+    globalThis.fetch = async (route) => {
+      const url = new URL(route, location.origin);
+      assert.equal(url.origin, location.origin);
+      const key = url.pathname + url.search;
+      fetchCalls.push(key);
+      return key === '/api/state'
+        ? { status: 200, ok: true, json: async () => stateOk }
+        : { status: 500, ok: false, json: async () => ({ error: 'x' }) };
+    };
     const script = scriptOf(liveHtml)
       .replaceAll("from './", `from '${pathToFileURL(novaDir).href}/`)
       .replaceAll("import('./", `import('${pathToFileURL(novaDir).href}/`);
@@ -95,9 +103,11 @@ test('正式入口注入喂数：423/单卡/40卡总览同源，stale/拒绝/手
     writeFileSync(file, script);
     await import(pathToFileURL(file).href);
     for (let i = 0; i < 200; i++) {
-      if (/22 池|市场未取到/.test(el('metaPools').textContent)) break;
+      if (/^22 池：|^市场未取到/.test(el('metaPools').textContent)) break;
       await new Promise((r) => setTimeout(r, 10));
     }
+    assert.ok(fetchCalls.includes('/api/state'));
+    assert.match(el('metaPools').textContent, /^22 池：/);
     // 主链在正式入口真跑：市场已取（view 会话）+ 22 池派生
     assert.match(el('pillRole').textContent, /查看（服务端会话）/);
     assert.match(el('metaPools').textContent, /22 池/);

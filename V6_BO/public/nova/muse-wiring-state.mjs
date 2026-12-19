@@ -337,7 +337,22 @@ function simBoolHit(nk, v) {
     return typeof v === 'string' && provenanceSimulated(v, 0, false);
   return isSimBoolKey(nk) && isSimulatedFlagValue(v);
 }
-export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
+// Only the dated chart and index evidence readers understand these producer
+// labels. Keep generic/live consumers strict, including nested look-alikes.
+export function observationSimulated(route, payload) {
+  const scope = route === '/api/kline' ? 'chart' : route === '/api/state' ? 'market' : null;
+  if (simulatedMarker(payload, 0, new WeakSet(), scope)) return true;
+  if (!scope || !payload || typeof payload !== 'object') return false;
+  // An explicit replay flag in the producer or its rows vetoes observation,
+  // even when a different field on the envelope names a real vendor.
+  const rows = scope === 'chart' ? payload.rows : payload.dashboard?.indices;
+  const flagged = item => item && typeof item === 'object' &&
+    ['status','state','priceType','quoteMode','quoteSource','dataMode','provenance'].some(key =>
+      provenanceSimulated(item[key], 0, false));
+  return !!(flagged(payload) || flagged(scope === 'chart' ? payload.dataQuality : payload.dashboard)
+    || (Array.isArray(rows) && rows.some(flagged)));
+}
+export function simulatedMarker(p, depth = 0, seen = new WeakSet(), scope = null) {
   if (depth === 0 && p && typeof p === 'object' && hasAccessorProperty(p))
     return true;
   if (!p || typeof p !== 'object') return false;
@@ -393,12 +408,21 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
     for (const k of probeKeys) {
       let v; try { v = p[k]; } catch { return true; }
       const nk = normKey(typeof k === 'symbol' ? (k.description ?? '') : k);
+      if (scope === 'quality' && k === 'mode' && v === 'historical-bars'
+          && p.frequency === '1d' && p.verifiedLive === false
+          && p.canTrade === false && p.canNotify === false) continue;
+      if (k === 'source' && p.verifiedLive === false &&
+          ((scope === 'dashboard' && v === '现有行情快照 · 未完成供应商认证') ||
+           (scope === 'risk' && v === '现有后端快照，未认证' && p.canTrade === false))) continue;
       if (simBoolHit(nk, v)) return true;
       if (SIM_REAL_KEYS.has(nk) && isExplicitFalseFlag(v)) return true;
       if (envSimulated(nk, v)) return true;
       if (SIM_STRONG_PROVENANCE_KEYS.has(nk) && provenanceSimulated(v, depth, true)) return true;
       if (SIM_WEAK_PROVENANCE_KEYS.has(nk) && provenanceSimulated(v, depth, false)) return true;
-      if (v && typeof v === 'object' && simulatedMarker(v, depth + 1, seen)) return true;
+      const child = scope === 'chart' && k === 'dataQuality' ? 'quality'
+        : scope === 'market' && k === 'dashboard' ? 'dashboard'
+        : scope === 'dashboard' && k === 'riskEvidence' ? 'risk' : null;
+      if (v && typeof v === 'object' && simulatedMarker(v, depth + 1, seen, child)) return true;
     }
     return false;
   } finally { seen.delete(p); }

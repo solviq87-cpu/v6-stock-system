@@ -232,3 +232,53 @@ test('判定真源：sources 信封拒绝/锁定整批不供数', () => {
     assert.equal(Object.keys(r.missingInputs).length, 52);
   }
 });
+
+test('C06 重放保留实际日线信封、证券身份及质量字段，拒绝和冲突不得转为证据', async () => {
+  const { chartSeries } = await import('../src/core/stock-measurements.js');
+  const { klineObservation } = await import('../src/core/quote-observation-view.js');
+  const { paginateKlineRows } = await import('../src/core/kline-read-pagination.js');
+  const code = '600000', date = '2026-12-18', now = Date.parse(date + 'T16:00:00+08:00');
+  const session = d => ![0, 6].includes(new Date(d).getUTCDay());
+  const history = { code, adjust: 'qfq', frequency: '1d', receivedAt: now - 100, src: 'em',
+    volumeUnit: 'lots', sharesPerLot: 100, amountUnit: 'CNY', amountMethod: 'reported',
+    rows: [{ date, open: 10, high: 11, low: 9.5, close: 10, volume: 800, turnover: 1, amount: 800000 }] };
+  const { rows, ...metrics } = chartSeries(history, { period: 'day', code, session, now });
+  const k = clone({ ok: true, code, ...paginateKlineRows(rows, { n: null, end: '' }),
+    ...metrics, currentQuote: null, dataQuality: klineObservation(history, history.rows,
+      { now, expectedCode: code, session }) });
+  const replay = kline => feedP2A52FromProducers({ quote: { kline } },
+    { now, tradeDay: date, requestCode: code });
+  const fields = r => r.rows.filter(f => ['FD024', 'FD025'].includes(f.id));
+  const valid = replay(k);
+  assert.deepEqual(fields(valid).map(f => f.deepState), ['consumed', 'consumed']);
+  assert.ok(fields(valid).every(f => f.convertibleCandidate && !f.responseVerified));
+  const out = valid.payloadByRoute['/api/kline'];
+  assert.equal(out.code, code);
+  assert.equal(out.dataQuality.mode, 'historical-bars');
+  assert.equal(out.dataQuality.verifiedLive, false);
+  assert.equal(out.rows[0].volumeShares, 80000);
+  assert.equal(out.rows[0].amountYuan, 800000);
+  for (const patch of [{ ok: false }, { simulated: true }, { nested: { mock: true } },
+    { dataQuality: { ...k.dataQuality, denied: true } }, { amountMethod: 'close-times-volume-estimate' }]) {
+    const r = replay({ ...k, ...patch });
+    assert.ok(fields(r).every(f => !f.supplied && !f.convertibleCandidate));
+    assert.equal(r.payloadByRoute['/api/kline'], undefined);
+  }
+  for (const patch of [{ code: '000001' }, { period: 'month' }, { receivedAt: now + 1 },
+    { sourceConflict: true }, { revoked: true }, { dataQuality: { ...k.dataQuality, withdrawn: true } },
+    { dataQuality: { ...k.dataQuality, dailyBarFinalityUsable: false } },
+    { rows: [{ ...k.rows[0], volume: -1, amount: -1 }] }])
+    assert.ok(fields(replay({ ...k, ...patch })).every(f => !f.convertibleCandidate), JSON.stringify(patch));
+});
+
+test('C03 归档的拒绝、模拟与嵌套模拟标记在白名单投影前阻断', () => {
+  const m = SOURCES.archive.matches;
+  for (const patch of [{ ok: false }, { simulated: true },
+    { items: [{ ...m.items[0], details: { mock: true } }] }]) {
+    const r = feedP2A52FromProducers({ archive: { matches: { ...m, ...patch } } }, CTX);
+    const item = r.rows.find(f => f.id === 'FD173');
+    assert.equal(item.supplied, false);
+    assert.equal(item.convertibleCandidate, false);
+    assert.equal(r.payloadByRoute['/api/v6/matches'], undefined);
+  }
+});

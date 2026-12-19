@@ -1,4 +1,4 @@
-import { payloadRejection } from './muse-wiring-state.mjs';
+import { payloadRejection, rowRejection, simulatedMarker } from './muse-wiring-state.mjs';
 // public/nova/muse-batch72-wire08.mjs
 import { fieldSemantic } from './muse-wiring-field-semantics.mjs';
 
@@ -210,7 +210,7 @@ function normalizeAmount(value, unit) {
 }
 
 function volumeUnitLabel(rows) {
-  const units = new Set(rows.map((row) => row.rawUnit).filter(Boolean));
+  const units = new Set(rows.map((row) => row.rawUnit === 'lots' ? 'hands' : row.rawUnit).filter(Boolean));
   if (units.size === 1 && units.has('hands')) return '股（原始手×100）';
   if (units.size === 1 && units.has('shares')) return '股';
   if (units.has('hands')) return '股（含原始手×100）';
@@ -232,32 +232,96 @@ function adaptFD138(input, ctx) {
     return finish(result, undefined);
   }
 
-  const rows = input.indices.map((raw, index) => {
+  // /api/state uses qualified index codes and a reported percentage.
+  // The archived source rows use exchange keys and an observed prior close.
+  // A bare 000001 cannot identify the Shanghai index on its own.
+  const identities = new Map([
+    ['1.000001', ['sh000001', '上证', '上证指数', '上证综指']],
+    ['0.399001', ['sz399001', '深成', '深证成指']],
+    ['0.399006', ['sz399006', '创业板', '创业板指']],
+    ['1.000688', ['sh000688', '科创50', '科创板50']],
+  ]);
+  const validTime = t => Number.isSafeInteger(t) && t > 0 && t <= 8e15 && t <= ctx.now;
+  const clockDay = t => new Date(t + 28800000).toISOString().slice(0, 10);
+  const rows = Array.from(input.indices, (raw, index) => {
+    const native = identities.get(raw?.code);
+    const key = native ? native[0] : raw?.key;
+    const date = native ? raw.tradeDate : raw?.date;
     const row = detailBase({
       index,
-      key: raw?.key,
-      code: raw?.key,
+      key,
+      code: native ? raw.code : key,
       raw,
       price: raw?.price,
       prevClose: raw?.prevClose,
-      date: raw?.date,
+      date,
     });
-
-    if (!isNonEmptyString(raw?.key)) setState(row, 'invalid', 'key须为非空字符串');
-    if (!isNonEmptyString(raw?.name)) setState(row, 'invalid', 'name须为非空字符串');
+    if (!isPlainObject(raw)) return setState(row, 'invalid', '指数观察行无效');
+    const identity = native || [...identities.values()].find(v => v[0] === key);
+    if (!identity || !identity.slice(1).includes(raw.name)
+        || (raw.key !== undefined && raw.key !== key)
+        || (raw.symbol !== undefined && raw.symbol !== key && raw.symbol !== raw.code)
+        || (!native && raw.code !== undefined && raw.code !== key && raw.code !== key.slice(2)))
+      setState(row, 'invalid', '指数代码、市场和名称不一致');
+    if (!isDay(date) || [raw.date, raw.tradeDate, raw.tradeDay].some(d => d !== undefined && d !== date))
+      setState(row, 'invalid', '指数交易日缺失或冲突');
+    if (rowRejection(raw) || simulatedMarker(raw) ||
+        ['conflict','sourceConflict','quoteSourceConflict','retracted','withdrawn','delayed',
+          'canTrade','canNotify','verifiedLive'].some(k => raw[k] !== undefined && raw[k] !== false))
+      setState(row, 'invalid', '指数证据存在冲突、失效或权限异常');
+    if ([raw.stale,raw.isStale].some(v => v !== undefined && v !== false))
+      setState(row, 'stale', '声明已过期的指数不可作即时观察');
+    for (const status of [raw.quoteStatus,raw.quoteFreshness,raw.freshness,raw.evidenceStatus]) {
+      if (status === 'stale') setState(row, 'stale', '原始指数观察已过期');
+      else if (status !== undefined && status !== 'recent-unverified')
+        setState(row, 'invalid', '指数观察状态无效');
+    }
+    const at = native ? raw.quoteAt : raw.at;
+    if (native || raw.priceType === 'latest' || at !== undefined || raw.quoteAt !== undefined || raw.receivedAt !== undefined) {
+      if (!validTime(at) || clockDay(at) !== date ||
+          [raw.quoteAt,raw.at,raw.vendorQuoteAt,raw.quoteTimestamp].some(t => t !== undefined && t !== at) ||
+          ((native || raw.receivedAt !== undefined) && (!validTime(raw.receivedAt) || raw.receivedAt < at)))
+        setState(row, 'invalid', '指数原始时点、接收时点或交易日不一致');
+      else if ((native || raw.priceType === 'latest') && ctx.now - at > Math.min(15000,ctx.maxQuoteAgeMs))
+        setState(row, 'stale', '指数观察超过即时窗口');
+    }
+    if (native) {
+      // idxRt.at is publication time. The session overlay may instead use
+      // the latest receipt. Neither is the A-share scan's stocksAt clock.
+      if (input.indexObservedAt == null) setState(row, 'missing', '缺少指数观察批次时点');
+      else if (!validTime(input.indexObservedAt) || !validTime(raw.receivedAt) || input.indexObservedAt < raw.receivedAt)
+        setState(row, 'invalid', '指数批次时点早于接收或晚于当前时间');
+      if (raw.quoteStatus === undefined) setState(row, 'missing', '缺少指数观察状态');
+      if (raw.quoteAgeMs !== undefined && (!Number.isSafeInteger(raw.quoteAgeMs) || !validTime(at) || !validTime(raw.receivedAt) ||
+          raw.quoteAgeMs < raw.receivedAt - at || raw.quoteAgeMs > ctx.now - at))
+        setState(row, 'invalid', '指数原始报价年龄与接收时点不一致');
+      if ([raw.missingReason,raw.quoteMissingReason].some(reason => reason != null &&
+          !(raw.quoteStatus === 'stale' && ['stale','stale-original-time','different-trade-date'].includes(reason))))
+        setState(row, 'invalid', '指数原始观察声明不可用');
+      if (!['sina-index','tencent-index'].includes(raw.quoteSource) ||
+          [raw.source,raw.quoteProvider].some(v => v !== undefined && v !== raw.quoteSource) ||
+          [raw.mode,raw.quoteMode].some(v => v !== undefined && v !== 'index-observation'))
+        setState(row, 'invalid', '指数来源或模式无效');
+      if (!isDay(ctx.tradeDay)) setState(row, 'missing', '缺少可信交易日');
+      if (raw.pct == null) setState(row, 'missing', '原始指数涨跌幅缺失');
+      else if (!isFiniteNumber(raw.pct) || (raw.changePct !== undefined && raw.changePct !== raw.pct))
+        setState(row, 'invalid', '指数涨跌幅无效或冲突');
+      else row.changePctReported = raw.pct;
+      row.notes.push('指数涨跌幅取原观察值，不反推昨收');
+    }
     if (!isFiniteNumber(raw?.price) || raw.price <= 0) setState(row, 'invalid', 'price须大于0');
-    if (!isFiniteNumber(raw?.prevClose) || raw.prevClose <= 0) {
+    if ((!native || raw.prevClose !== undefined) && (!isFiniteNumber(raw.prevClose) || raw.prevClose <= 0)) {
       setState(row, 'invalid', 'prevClose须大于0');
     }
-    if (!isDay(raw?.date)) setState(row, 'invalid', 'date须为合法YYYY-MM-DD');
 
     if (isFiniteNumber(raw?.price) && raw.price > 0
       && isFiniteNumber(raw?.prevClose) && raw.prevClose > 0) {
       row.changePctCalc = (raw.price / raw.prevClose - 1) * 100;
-      if (raw.changePct === undefined) {
+      const changePct = native ? raw.pct : raw.changePct;
+      if (changePct === undefined) {
         row.notes.push('changePct由price/prevClose计算，calculated');
-      } else if (!isFiniteNumber(raw.changePct)
-        || Math.abs(raw.changePct - row.changePctCalc) > 0.11) {
+      } else if (!isFiniteNumber(changePct)
+        || Math.abs(changePct - row.changePctCalc) > 0.11) {
         setState(row, 'invalid', 'changePct与price/prevClose不一致');
       }
     }
@@ -294,8 +358,8 @@ function adaptFD138(input, ctx) {
       }
     }
 
-    if (ctx.tradeDay && isDay(raw?.date) && raw.date !== ctx.tradeDay) {
-      setState(row, 'stale', `date与tradeDay不一致：${raw.date}`);
+    if (ctx.tradeDay && isDay(date) && date !== ctx.tradeDay) {
+      setState(row, date > ctx.tradeDay ? 'invalid' : 'stale', `date与tradeDay不一致：${date}`);
     }
     return row;
   });
@@ -384,10 +448,22 @@ function adaptFD024(input) {
     } else if (!isFiniteNumber(raw.volume) || raw.volume < 0) {
       setState(row, 'invalid', 'volume须为非负有限数');
     } else {
-      const normalized = normalizeVolume(raw.volume, unit);
+      const normalized = normalizeVolume(raw.volume, unit === 'lots' ? 'hands' : unit);
       row.normalized = normalized.normalized;
       if (!normalized.ok) setState(row, 'missing', normalized.issue);
     }
+    // chartSeries preserves fractional lots and the exact source share count.
+    // Rounding whole lots would change the observation on STAR and THS bars.
+    const shares = Math.round(row.normalized);
+    if (raw?.volumeUnitConflict === true || ['conflict', 'invalid'].includes(raw?.volumeStatus)
+        || (['lots', 'hands'].includes(unit) && raw?.sharesPerLot != null && raw.sharesPerLot !== 100)
+        || (row.normalized != null && (!Number.isSafeInteger(shares)
+          || Math.abs(shares - row.normalized) > Math.abs(row.normalized) * Number.EPSILON
+          || (raw.volumeShares != null && raw.volumeShares !== shares)
+          || (raw.reportedVolumeShares != null && raw.reportedVolumeShares !== shares)))) {
+      row.normalized = null;
+      setState(row, 'invalid', '成交量与原始股数、每手单位或行状态冲突');
+    } else if (row.normalized != null) row.normalized = shares;
     return row;
   });
   result.unit = volumeUnitLabel(rows);
@@ -435,6 +511,14 @@ function adaptFD025(input) {
       row.notes.push('估算额，不得进原生统计');
     } else if (raw?.amount === 0) {
       row.notes.push('reported零额待核');
+    }
+    if (['conflict', 'invalid'].includes(raw?.amountStatus)
+        || (row.normalized != null && raw?.amountYuan != null
+          && (method !== 'reported' || raw.amountYuan !== row.normalized))
+        || (raw?.amountStatus === 'reported' && method === 'close-times-volume-estimate')
+        || (raw?.amountStatus === 'estimate' && method === 'reported')) {
+      row.normalized = null;
+      setState(row, 'invalid', '成交额与来源口径或行状态冲突');
     }
     return row;
   });

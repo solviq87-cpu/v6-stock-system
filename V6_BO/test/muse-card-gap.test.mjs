@@ -62,13 +62,13 @@ test('缺口结构化归属:契约归主工程,语义归前端,回包归登录',
   assert.equal(all.ownerQueue['main-engine-contract'].length, 34);
   assert.equal(all.ownerQueue['login-real-response'].length, 5);
   assert.deepEqual(all.ownerQueue['owner-confirm'], ['C36']);
-  // C06 语义未收录单列,不掩盖其路由缺口与回包未验
+  // C06 补齐词典,不掩盖其路由缺口与回包未验
   const c06 = judgeCardGap('C06');
   assert.equal(c06.verdict, 'contract-partial-routes');
-  assert.ok(c06.semanticUnknown > 0);
+  assert.equal(c06.semanticUnknown, 0);
   assert.deepEqual(c06.gaps.map(g => g.kind),
-    ['routes-without-fields', 'semantic-unknown', 'response-unverified']);
-  assert.equal(c06.gaps[1].owner, 'frontend-semantics');
+    ['routes-without-fields', 'response-unverified']);
+  assert.equal(c06.responseVerified, false);
   // C26 无证据且路由最多(9条),阻断级
   const c26 = judgeCardGap('C26');
   assert.equal(c26.verdict, 'no-evidence');

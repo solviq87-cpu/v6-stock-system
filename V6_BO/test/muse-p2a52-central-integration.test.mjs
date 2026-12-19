@@ -173,7 +173,7 @@ test('候选页逐卡与423区实际调用（非仅import）', () => {
   assert.match(html,
     /import \{ p1aCoreChain, p2a52CardFeedView, p2a52CardsFeedView, formatP2a52CardView,/);
   assert.match(html, /liveEntry\.dispatchLive\(rawId/);
-  assert.match(html, /p2a52CardFeedView\(id, \{ resolved: resolved\.live \},\s*\{ now: ctxCard\.now, tradeDay: ctxCard\.tradeDay, roster: ctxCard\.roster \}\)/);
+  assert.match(html, /p2a52CardFeedView\(id, \{ resolved: resolved\.live \},\s*\{ now: ctxCard\.now, tradeDay: ctxCard\.tradeDay, roster: ctxCard\.roster, requestCode: ctxCard\.requestCode \}\)/);
   // 定义1处 + 无证据分支 + 常规分支各拼接1处
   assert.equal((html.match(/p2a52Text/g) || []).length, 3);
   assert.match(html, /integrated\.route\?\.startsWith\('p2a'\)/);

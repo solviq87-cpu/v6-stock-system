@@ -6,9 +6,10 @@
 // 如实记缺失/未判定并给出缺口归属。adapter-mapped 载荷标注来源，
 // 不冒充后端回包；responseVerified 恒 false，正式签收新增 0。
 import { auditAllCards, auditCard } from './muse-card-evidence.mjs';
-import { payloadRejection } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
 import { evidenceDisplay } from './muse-card-evidence-display.mjs';
 import { verifyCardWithTier } from './muse-card-tier-verify.mjs';
+import { validateCardPayload } from './muse-closure-batch3.mjs';
 import { parseSinaQuote } from './muse-closure-batch4.mjs';
 import { parseTencentQuote, crossCheckQuotes }
   from './muse-quote-backup.mjs';
@@ -49,7 +50,7 @@ export const REAL_CARDS_B_SUPPLY_MAP = Object.freeze({
     'marketClock.trading': '取数日为周六且报价为 12-18 收盘（calendar 事实）',
     snapshotDay: '报价交易日 YYYYMMDD（native）',
     'dashboard.observedAt': '指数报价时点最大值（native）',
-    'dashboard.indices[]': '三指数新浪/腾讯双源报价（native）',
+    'dashboard.indices[]': '指数市场键、名称、昨收、价格和原时点，涨跌幅由价格及昨收计算，来源逐行标注',
   }),
   '/api/search': Object.freeze({
     'items[]': '已取真实报价样本（范围仅本次取数代码，非全市场搜索）',
@@ -161,6 +162,7 @@ export function buildRealSupplyB({ sinaText, tencentTexts = {},
     -Infinity);
   const payloadByRoute = {};
   const provenance = {};
+  const priceSources = rows => [...new Set(rows.map(q => q.source))].join('+');
   const feed = (route, payload, source, at) => {
     payloadByRoute[route] = payload;
     provenance[route] = { source, tradeDay, quoteAt: at ?? null,
@@ -170,26 +172,31 @@ export function buildRealSupplyB({ sinaText, tencentTexts = {},
     marketClock: { day: tradeDay, trading: false },
     snapshotDay: tradeDay.replaceAll('-', ''),
     dashboard: { observedAt: Number.isFinite(observedAt) ? observedAt : null,
-      indices: indices.map(q => ({ code: q.code, name: q.name,
-        price: q.price, pct: q.pct, date: q.date, time: q.time,
-        source: q.source })) },
-  }, 'sina-free+tencent-free', Number.isFinite(observedAt) ? observedAt : null);
+      indices: indices.map(q => ({ key: q.key, code: q.code, name: q.name,
+        price: q.price, prevClose: q.prevClose, pct: q.pct, changePct: q.pct,
+        date: q.date, time: q.time, at: atOf(q),
+        source: q.source, nameSource: q.name ? 'sina-free' : null,
+        crossVerified: q.cross.verified === true })) },
+  }, priceSources(indices), Number.isFinite(observedAt) ? observedAt : null);
   if (stocks.length) feed('/api/search', {
     items: stocks.map(q => ({ code: q.code, name: q.name,
       price: q.price, pct: q.pct })),
-  }, 'sina-free（样本范围=本次取数代码）',
+  }, priceSources(stocks) + '（样本范围=本次取数代码）',
   (() => { const ats = stocks.map(atOf).filter(Number.isFinite);
     return ats.length ? Math.max(...ats) : null; })());
   if (focus && bars.length) {
     feed('/api/analyze', { code: focus.code, name: focus.name,
       price: focus.price, pct: focus.pct, asOf: bars.at(-1).date,
       ma: { ma5: ma(5), ma10: ma(10), ma20: ma(20) } },
-    'sina-free+tencent-daily', atOf(focus));
+    focus.source + '+tencent-daily', atOf(focus));
     feed('/api/kline', { code: focus.code, n: bars.length,
       rows: bars.map(b => ({ date: b.date, open: b.open, close: b.close,
-        high: b.high, low: b.low, volume: b.volume * 100 })),
+        high: b.high, low: b.low, volume: b.volume * 100, volumeUnit: 'shares' })),
       dataQuality: { priceBasis: 'unadjusted' } },
     'tencent-daily（量手转股）', atOf(focus));
+    // 日线只带交易日期。原 quoteAt 只对应关联个股的报价，不能作日线接收时间。
+    provenance['/api/kline'].quoteAtSource = focus.source;
+    provenance['/api/kline'].quoteAtScope = 'focus-quote';
   }
   return { tradeDay, fetchedAt, payloadByRoute, provenance,
     supplyMap: REAL_CARDS_B_SUPPLY_MAP, gaps,
@@ -210,31 +217,45 @@ export function buildRealSupplyB({ sinaText, tencentTexts = {},
 // 由真实数据有值；fullyValued=契约指标全有值（仍非签收）。
 export function verifyRealCardsB(supply, ctx = {}) {
   // 判定真源：supply 信封被拒绝/锁定则不喂任何路由，不报有值。
-  const env = {}; if (supply && typeof supply === 'object')
-    for (const k of ['ok', 'success', 'error', 'locked', 'denied',
-      'status']) if (k in supply) env[k] = supply[k];
-  const payloadByRoute = payloadRejection(env) ? {}
-    : supply?.payloadByRoute || {};
+  // Keep every envelope flag, including non-enumerable rejection markers.
+  // A bad route is handled separately and must not hide independent routes.
+  let payloadByRoute = {};
+  if (supply && typeof supply === 'object') {
+    const fields = Object.getOwnPropertyDescriptors(supply);
+    const routes = fields.payloadByRoute?.value;
+    for (const key of ['payloadByRoute','provenance','supplyMap','quotes','dailyBars','gaps'])
+      delete fields[key];
+    const env = Object.create(Object.getPrototypeOf(supply),fields);
+    if (!payloadRejection(env) && !simulatedMarker(env) &&
+        !simulatedMarker({source:env.status,kind:env.state,isReplay:env.replay}) &&
+        routes && typeof routes === 'object' && !Array.isArray(routes)) payloadByRoute = routes;
+  }
   const all = auditAllCards();
   const perCard = all.perCard.map(a => {
     // batch91: ctx 不得覆盖 role/tradeDay(只读核验不冒充编辑身份)
     const { role: _r, tradeDay: _t, ...safeCtx } =
       ctx && typeof ctx === 'object' ? ctx : {};
-    const v = verifyCardWithTier(a.cardId, payloadByRoute,
-      { ...safeCtx, role: 'view', tradeDay: supply?.tradeDay });
-    const d = evidenceDisplay(a.cardId, payloadByRoute,
-      { ...safeCtx, role: 'view', tradeDay: supply?.tradeDay });
+    const view = { ...safeCtx, role: 'view', tradeDay: supply?.tradeDay };
+    const v = verifyCardWithTier(a.cardId, payloadByRoute, view);
+    const d = evidenceDisplay(a.cardId, payloadByRoute, view);
+    // 仅用于追踪历史绑定覆盖。沿用当前身份、拒绝及模拟数据过滤，
+    // 绝不将基础字段校验结果写回逐证据判定或整卡结果。
+    const counted = v.routeOutcomes.filter(r => r.payloadCounted);
+    const rawFields = counted.length ? validateCardPayload(a.cardId,
+      Object.fromEntries(counted.map(r => [r.path, payloadByRoute[r.path]])), { ...view, now: null })
+      .fields.filter(f => f.state === 'ok').map(f => f.route + ' ' + f.path) : [];
     const fields = v.fieldStates || [];
     const valued = fields.filter(f => f.state === 'ok');
     const missing = fields.filter(f => f.state === 'missing');
     const undecided = fields.filter(f =>
       !['ok', 'missing'].includes(f.state));
-    const fedRoutes = a.routes.filter(r => payloadByRoute[r]);
+    const fedRoutes = counted.map(r => r.path);
     return {
       cardId: a.cardId, name: a.name, tier: v.tier,
       evidenceLevel: a.evidenceLevel, verdict: v.verdict,
       indicators: {
         total: fields.length, valued: valued.length,
+        rawValued: rawFields.length, rawValuedFields: rawFields,
         missing: missing.length, undecided: undecided.length,
         valuedFields: valued.map(f => `${f.route} ${f.field}`),
         missingFields: missing.map(f => `${f.route} ${f.field}`),
@@ -243,7 +264,7 @@ export function verifyRealCardsB(supply, ctx = {}) {
       },
       note: { present: d.noteFieldsPresent, absent: d.noteFieldsAbsent },
       routes: { total: a.routeCount, fed: fedRoutes,
-        unfed: a.routes.filter(r => !payloadByRoute[r]),
+        unfed: a.routes.filter(r => !fedRoutes.includes(r)),
         withoutContractFields: a.routesWithoutFields,
         skipped: d.skippedRoutes },
       evidence: fedRoutes.length ? {
@@ -254,7 +275,7 @@ export function verifyRealCardsB(supply, ctx = {}) {
       } : { tradeDay: supply?.tradeDay ?? null, sources: [], quoteAt: [] },
       reached: valued.length > 0,
       fullyValued: fields.length > 0 && valued.length === fields.length,
-      gapReasons: [...new Set(a.routes.filter(r => !payloadByRoute[r])
+      gapReasons: [...new Set(a.routes.filter(r => !fedRoutes.includes(r))
         .map(unsuppliedReason))],
       responseVerified: false,
     };
@@ -266,8 +287,17 @@ export function verifyRealCardsB(supply, ctx = {}) {
     tradeDay: supply?.tradeDay ?? null, cards: perCard.length,
     contractCards: all.contractCards, noteCards: all.noteCards,
     noEvidenceCards: all.noEvidenceCards,
+    // The registry also includes POST. This read pass only inspects GET bindings.
     uniqueContractBindings: all.uniqueContractBindings,
+    uniqueReadBindings: new Set(perCard.flatMap(c => [...c.indicators.valuedFields,
+      ...c.indicators.missingFields, ...c.indicators.undecidedFields.map(s => s.replace(/\([^()]+\)$/, ''))])).size,
+    verificationScope: Number.isFinite(ctx?.now) ? 'dated-offline-review' : 'historical-coverage-only',
+    checkedAt: Number.isFinite(ctx?.now) ? ctx.now : null,
+    canNotify: false, canTrade: false,
     perCardIndicatorSum: sum('total'), valued: sum('valued'),
+    rawValued: sum('rawValued'),
+    uniqueRawValuedBindings: new Set(perCard.flatMap(c =>
+      c.indicators.rawValuedFields)).size,
     // 唯一有值绑定与逐卡合计分开（/api/state 5 字段被 4 卡共享）
     uniqueValuedBindings: new Set(perCard.flatMap(c =>
       c.indicators.valuedFields)).size,
@@ -278,9 +308,9 @@ export function verifyRealCardsB(supply, ctx = {}) {
     noteAbsent: perCard.reduce((n, c) => n + c.note.absent.length, 0),
     reachedCards: perCard.filter(c => c.reached).map(c => c.cardId),
     fullyValuedCards: perCard.filter(c => c.fullyValued).map(c => c.cardId),
-    byVerdict, fedRoutes: Object.keys(payloadByRoute).sort(),
+    byVerdict, fedRoutes: [...new Set(perCard.flatMap(c => c.routes.fed))].sort(),
     responseVerifiedCards: 0, signoffDelta: 0, perCard,
-    note: '真实历史行情喂数逐卡核验：有值=契约字段经真实数据判定 ok；'
+    note: 'rawValued 仅表示契约字段有值，valued 为通过分层证据校验的字段数。'
       + '缺失/未判定如实，adapter-mapped 不计真实回包签收',
   };
 }

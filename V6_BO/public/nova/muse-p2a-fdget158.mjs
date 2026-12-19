@@ -204,6 +204,7 @@ function bindingIssue(spec, payload, value, ctx) {
     if (d > ref) return { state: 'invalid', issue: `snapshotDay ${d} 晚于交易日 ${ref}` };
     return null;
   }
+  if (spec.id === 'FD170' && isSixRulePage(payload)) return sixRulePageIssue(payload);
   const rowKey = COUNT_ROWS[spec.id];
   if (rowKey) {
     if (!Number.isSafeInteger(value) || value < 0)
@@ -310,6 +311,11 @@ export function extractField(payload, specOrId, ctx = {}) {
     if (got.value.length === 0) {
       return { ...base, state: 'missing', value: null, issues: ['数组为空，无行值可消费（非真实零行结论）'] };
     }
+    // project() 对旧版字符串命中投影为 {id:'',text}。保留命中说明，
+    // 缺少的属性仍按缺失核对，不能将文本当作 ID。
+    if (['FD174', 'FD175'].includes(spec.id) && isSixRulePage(payload) &&
+        got.value.includes('') && !sixRulePageIssue(payload))
+      return { ...base, state: 'missing', value: null, issues: ['该页部分命中缺少此属性'] };
     const issues = [];
     got.value.forEach((v, i) => {
       const e = checkValue(spec, v, ctx);
@@ -331,6 +337,64 @@ export function extractField(payload, specOrId, ctx = {}) {
     if (hit) return { ...base, state: hit.state, value: show(got.value), issues: [hit.issue] };
   }
   return { ...base, state: got.value === null ? 'ok-null' : 'ok', value: show(got.value), issues: [] };
+}
+
+// src/core/v6-matches-snapshot.js 的生产者按股票分页，每只可命中多条。
+// 旧离线样本把 totalStocks 当股票范围，两种分母不能互换。
+export const isSixRulePage = p =>
+  p?.scope === 'quant-picks-six-rules' || p?.source === 'quant-picks-scan';
+
+export function sixRulePageIssue(p) {
+  const invalid = (field, issue) => ({ field, issue, state: 'invalid' });
+  const missing = (field, issue) => ({ field, issue, state: 'undetermined' });
+  if (p.scope !== 'quant-picks-six-rules' || p.source !== 'quant-picks-scan'
+      || p.liveCertified !== false)
+    return invalid('liveCertified', '六条件来源、范围或实时标记不符');
+  const { totalScanned, totalStocks, totalSignals, offset, limit, items, hasMore, nextCursor } = p;
+  for (const k of ['totalScanned', 'totalStocks', 'totalSignals', 'offset', 'limit']) {
+    if (p[k] == null) return missing(k, '缺少 ' + k);
+    if (!Number.isSafeInteger(p[k]) || p[k] < 0) return invalid(k, k + ' 须为非负整数');
+  }
+  if (totalStocks > 8000 || totalStocks > totalScanned || (p.scanCoverage && p.scanCoverage.evaluated !== totalScanned))
+    return invalid('totalScanned', '命中股票超过已扫描股票或与扫描回执不符');
+  if (!Array.isArray(items) || limit < 1 || limit > 100 || offset > totalStocks ||
+      (offset > 0 && offset === totalStocks) ||
+      items.length !== Math.min(limit, totalStocks - offset) ||
+      hasMore !== (offset + items.length < totalStocks) ||
+      (hasMore ? typeof nextCursor !== 'string' || !nextCursor.trim() : nextCursor !== null))
+    return invalid('hasMore', '本页偏移、行数或翻页凭证与命中股数不符');
+  let hits = 0;
+  for (const item of items) {
+    if (!Array.isArray(item?.hit) || !item.hit.length) return missing('totalSignals', '缺少逐股命中依据');
+    if (item.hit.length > 64 || item.hit.some(h =>
+      typeof h?.id !== 'string' || typeof h?.text !== 'string' || (!h.id.trim() && !h.text.trim())))
+      return invalid('totalSignals', 'hit 条数或命中内容不合法');
+    hits += item.hit.length;
+  }
+  // 未见页面不能冒充已经核完。全页按全部 hit 条数复算，分页仅核边界。
+  if (totalSignals < hits + totalStocks - items.length ||
+      totalSignals > hits + 64 * (totalStocks - items.length))
+    return invalid('totalSignals', '总信号数与逐股 hit 条数不符');
+  if (typeof p.completeForScope !== 'boolean' || (p.scanCoverage &&
+      p.scanCoverage.completeForScope !== p.completeForScope))
+    return invalid('completeForScope', '扫描范围与回执不符');
+  if (typeof p.snapshotId !== 'string' || !/^[a-f0-9]{24}$/.test(p.snapshotId))
+    return invalid('snapshotId', '快照编号与原生产者格式不符');
+  if (hasMore && nextCursor !== btoa(p.snapshotId + ':' + (offset + items.length)).replace(/=+$/, ''))
+    return invalid('nextCursor', '游标与本快照或分页位置不符');
+  if (!p.snapshotDay || !p.scanCoverage || !p.asOf)
+    return missing('completeForScope', '缺少归属日、扫描回执或快照时间');
+  // 对齐原生产者 frozenScanDay。页面只验归档一致性，不产生实时许可。
+  const day = normDay(p.snapshotDay), at = p.scanCoverage.stockSnapshotAt;
+  const sameDay = n => Number.isSafeInteger(n) && n > 0 && n < 8e15 && cstDay(n) === day;
+  if (!day || !sameDay(at) || !sameDay(p.asOf) || at > p.asOf ||
+      items.some(r => !sameDay(r.quoteAt) || !sameDay(r.receivedAt) ||
+        r.quoteAt > r.receivedAt || r.receivedAt > at ||
+        typeof r.quoteSource !== 'string' || !r.quoteSource.trim()))
+    return invalid('completeForScope', '原始报价、接收、快照时点或来源冲突');
+  if (!p.completeForScope)
+    return missing('completeForScope', '扫描范围未齐');
+  return null;
 }
 
 // 跨字段复核（medium 接近完成项）：只在同包两端都存在且为数值时判定，不猜口径。
@@ -364,14 +428,19 @@ function crossCheck(payload, rows) {
   if (cap !== null && cap > 0 && mkt !== null && pos !== null
     && Math.abs(pos - mkt / cap * 100) > 0.11) flag('positionPct', 'positionPct 与 market/capital 复算不符');
   const scanned = num('totalScanned'), stocks = num('totalStocks'), signals = num('totalSignals');
-  if (scanned !== null && stocks !== null && scanned > stocks) flag('totalScanned', 'totalScanned 大于 totalStocks');
-  if (scanned !== null && signals !== null && signals > scanned) flag('totalSignals', 'totalSignals 大于 totalScanned，coverage 不对账');
-  if (scanned !== null && itemsLen !== null && itemsLen > scanned) flag('totalScanned', '本页行数大于 totalScanned，coverage 不对账');
-  if (byTail.get('completeForScope')?.value === true
-    && scanned !== null && stocks !== null && scanned < stocks)
-    flag('completeForScope', 'completeForScope=true 但 totalScanned 小于 totalStocks，coverage 矛盾');
-  if (signals !== null && itemsLen !== null && signals < itemsLen) flag('totalSignals', 'totalSignals 小于本页行数');
-  if (signals !== null && itemsLen !== null && signals > itemsLen && !paged(payload)) flag('totalSignals', 'totalSignals 大于本页行数且无分页证据，计数不对账');
+  if (isSixRulePage(payload)) {
+    const issue = sixRulePageIssue(payload);
+    if (issue?.state === 'invalid') flag(issue.field, issue.issue);
+  } else {
+    if (scanned !== null && stocks !== null && scanned > stocks) flag('totalScanned', 'totalScanned 大于 totalStocks');
+    if (scanned !== null && signals !== null && signals > scanned) flag('totalSignals', 'totalSignals 大于 totalScanned，coverage 不对账');
+    if (scanned !== null && itemsLen !== null && itemsLen > scanned) flag('totalScanned', '本页行数大于 totalScanned，coverage 不对账');
+    if (byTail.get('completeForScope')?.value === true
+      && scanned !== null && stocks !== null && scanned < stocks)
+      flag('completeForScope', 'completeForScope=true 但 totalScanned 小于 totalStocks，coverage 矛盾');
+    if (signals !== null && itemsLen !== null && signals < itemsLen) flag('totalSignals', 'totalSignals 小于本页行数');
+    if (signals !== null && itemsLen !== null && signals > itemsLen && !paged(payload)) flag('totalSignals', 'totalSignals 大于本页行数且无分页证据，计数不对账');
+  }
   const hasMore = byTail.get('hasMore')?.value;
   for (const nxt of ['nextCursor', 'nextEnd']) {
     const r = byTail.get(nxt);

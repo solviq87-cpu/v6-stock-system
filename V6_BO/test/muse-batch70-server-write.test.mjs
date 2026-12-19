@@ -327,3 +327,18 @@ test('L10-09 隔离闭环 records TTL 过期回收 + 上限淘汰最旧', async 
   assert.equal(r.state, 'verified-isolated');
   assert.equal(applied, 4); // 过期后同键重新执行（隔离口径）
 });
+
+test('A late acknowledgement after an isolated timeout does not start readback or a second write', async () => {
+  let resolveApply, applied = 0, reads = 0;
+  const loop = createIsolatedWriteLoop({timeoutMs: 10,
+    apply: () => { applied++; return new Promise(resolve => { resolveApply = resolve; }); },
+    readback: async () => { reads++; return {items:[]}; },
+  });
+  const req = {...watch,idempotencyKey:'iso-late-key-0001'};
+  assert.equal((await loop.execute(req)).state,'unknown');
+  resolveApply({ok:true,applied:true,...watch.body});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal((await loop.execute(req)).state,'unknown');
+  assert.equal(applied,1);
+  assert.equal(reads,0);
+});

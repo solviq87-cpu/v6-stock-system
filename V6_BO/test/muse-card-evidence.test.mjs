@@ -20,8 +20,8 @@ test('card-evidence: 40卡三层证据口径统一,绑定不冒充回包验收',
 
 test('card-evidence: 语义映射口径正确,未知字段如实列', () => {
   const a = auditAllCards();
-  assert.equal(a.semanticKnown, 253);
-  assert.equal(a.semanticUnknownFields.length, 15);
+  assert.equal(a.semanticKnown, 268);
+  assert.equal(a.semanticUnknownFields.length, 0);
   assert.equal(a.sensitiveFieldCount, 5);
   const c01 = auditCard('C01');
   assert.equal(c01.evidenceLevel, 'contract');
@@ -41,4 +41,20 @@ test('card-evidence: C14 note证据补绑,无证据卡与拒绝样本不计证�
   const s = auditOfflineSample('C01', { snapshotDay: '2026-12-18' });
   assert.equal(s.sampleState, 'sample-present');
   assert.equal(s.responseVerified, false);
+});
+
+test('field dictionary is route-specific and never promotes a daily bar or gateway acknowledgement',async()=>{
+ const {fieldSemantic,validateFieldValue}=await import('../public/nova/muse-wiring-field-semantics.mjs');
+ const kline = path=>({route:'/api/kline',path,method:'GET'});
+ for(const key of ['open','high','low','close']){
+  const spec=kline('rows[].'+key);
+  assert.equal(fieldSemantic(spec).unit,'元/股');
+  assert.equal(fieldSemantic({...spec,route:'/api/other'}).meaningSource,'inferred');
+ }
+ for(const n of [5,10,20]) assert.equal(fieldSemantic({route:'/api/analyze',path:'ma.ma'+n}).meaning,n+' 日均线');
+ assert.equal(validateFieldValue(kline('dataQuality.quoteAt'),null).state,'ok-null');
+ assert.equal(validateFieldValue(kline('dataQuality.quoteAt'),Date.now()).state,'invalid');
+ assert.match(fieldSemantic({method:'POST', route:'/api/test-push',path:'gatewayStatus'}).calc,/不等于用户实收/);
+ assert.equal(fieldSemantic({method:'GET', route:'/api/test-push',path:'gatewayStatus'}).meaningSource,'inferred');
+ assert.equal(auditAllCards().responseVerifiedCards,0);
 });

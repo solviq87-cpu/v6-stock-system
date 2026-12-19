@@ -12,7 +12,7 @@
 import { payloadRejection } from './muse-wiring-state.mjs';
 import { consumeComplex52 } from './muse-p2a-complex52.mjs';
 import { auditP2ACardCoverage } from './muse-p2a-card-candidate.mjs';
-import { P2A_FDGET158 } from './muse-p2a-fdget158.mjs';
+import { P2A_FDGET158, isSixRulePage } from './muse-p2a-fdget158.mjs';
 
 // 候选消费相关的复杂字段：候选整行七条 + 雷达信号 + 关注条件 + focus。
 // 持仓 FD101 属持仓卡消费、不进候选证据，避免把持仓冒充候选。
@@ -239,7 +239,7 @@ export function resolveP2A52Feed(sources = {}) {
 function feedCtx(table, ctx) {
   const c = isTable(ctx) ? ctx : {};
   const matches = table['/api/v6/matches'];
-  const fromMatches = isTable(matches) && !payloadRejection(matches)
+  const fromMatches = isTable(matches) && !isSixRulePage(matches) && !payloadRejection(matches)
     && Number.isSafeInteger(matches.totalStocks) && matches.totalStocks > 0
     && !(Number.isSafeInteger(matches.totalScanned)
       && matches.totalScanned > matches.totalStocks)

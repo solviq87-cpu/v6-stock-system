@@ -164,7 +164,7 @@ test('候选页挂载：注入接口暴露、留空走注入、刷新清注入�
       documentElement: { outerHTML: html },
       visibilityState: 'visible', addEventListener() {} };
     globalThis.window = { devicePixelRatio: 1, addEventListener() {} };
-    globalThis.location = { hash: '',
+    globalThis.location = { origin: 'https://fayo.test', hash: '',
       pathname: '/nova/muse-candidate.html', search: '' };
     globalThis.history = { replaceState() {} };
     const stateOk = { sessionRole: 'view',
@@ -172,9 +172,17 @@ test('候选页挂载：注入接口暴露、留空走注入、刷新清注入�
       dashboard: { indices: [], mood: {},
         rows: [{ code: '600000', name: '浦发银行', price: 10 }] },
       opportunityRadar: { items: [] } };
-    globalThis.fetch = async (route) => route === '/api/state'
-      ? { status: 200, ok: true, json: async () => stateOk }
-      : { status: 500, ok: false, json: async () => ({ error: 'x' }) };
+    // 主工程 client.js 传 URL，独立页传相对路径。仅同源 /api/state 命中。
+    const fetchCalls = [];
+    globalThis.fetch = async (route) => {
+      const url = new URL(route, location.origin);
+      assert.equal(url.origin, location.origin);
+      const key = url.pathname + url.search;
+      fetchCalls.push(key);
+      return key === '/api/state'
+        ? { status: 200, ok: true, json: async () => stateOk }
+        : { status: 500, ok: false, json: async () => ({ error: 'x' }) };
+    };
     const script = /<script type="module">([\s\S]*?)<\/script>/
       .exec(html)[1]
       .replaceAll("from './", `from '${pathToFileURL(novaDir).href}/`)
@@ -184,9 +192,11 @@ test('候选页挂载：注入接口暴露、留空走注入、刷新清注入�
     writeFileSync(file, script);
     await import(pathToFileURL(file).href);
     for (let i = 0; i < 200; i++) {
-      if (/22 池|市场未取到/.test(el('metaPools').textContent)) break;
+      if (/^22 池：|^市场未取到/.test(el('metaPools').textContent)) break;
       await new Promise((r) => setTimeout(r, 10));
     }
+    assert.ok(fetchCalls.includes('/api/state'));
+    assert.match(el('metaPools').textContent, /^22 池：/);
     const live = globalThis.window.__FAYO_LIVE_ENTRY__;
     assert.ok(live, '注入接口须暴露');
     assert.equal(live.verifyDispatchTruth().ok, true);

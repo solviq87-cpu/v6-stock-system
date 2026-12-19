@@ -58,13 +58,16 @@ async function loadPage(routes) {
     documentElement: { outerHTML: html },
     visibilityState: 'visible', addEventListener() {} };
   globalThis.window = { devicePixelRatio: 1, addEventListener() {} };
-  globalThis.location = { hash: '', pathname: '/nova/muse-candidate.html',
+  globalThis.location = { origin: 'https://fayo.test', hash: '', pathname: '/nova/muse-candidate.html',
     search: '' };
   globalThis.history = { replaceState() {} };
   const fetchCalls = [];
   globalThis.fetch = async (route) => {
-    fetchCalls.push(route);
-    const body = routes[route];
+    const url = new URL(route, location.origin);
+    assert.equal(url.origin, location.origin);
+    const key = url.pathname + url.search;
+    fetchCalls.push(key);
+    const body = routes[key];
     if (body === undefined) return { status: 500, ok: false,
       json: async () => ({ error: 'stub-500' }) };
     return { status: 200, ok: true, json: async () => body };
@@ -243,4 +246,27 @@ test('P2-A45 D2-D6收口：严格日期、非对象载荷、gate/undated可见�
   assert.match(html, /P2-A45 日期契约/);
   assert.match(html, /loadedDayShanghai === todayShanghai\(\)/);
   assert.match(html, /busy423/);
+});
+
+test('C06 selected stock reuses fetched day bars without making a second request or crossing identities',async()=>{
+  const routes={'/api/state':stateOk,...poolRoutes(10,TODAY),
+    '/api/kline?code=600000':{ok:true,code:'600000',rows:[{date:TODAY,open:10,close:10,
+      high:11,low:9,volume:494764.86,volumeUnit:'lots',volumeShares:49476486,volumeStatus:'reported',
+      amount:516867852,amountYuan:516867852,amountMethod:'reported',amountStatus:'reported',amountUnit:'CNY'}]}};
+  const {el,fetchCalls}=await loadPage(routes);
+  el('inCode').value='600000'; el('selPeriod').value='day';
+  await el('btnStock').click();
+  const count=fetchCalls.length;
+  el('inCardId').value='C06';
+  await el('btnCard').click();
+  assert.ok(fetchCalls.includes('/api/kline?code=600000'));
+  assert.match(el('outCard').innerHTML,/consumed 2:FD024,FD025/,el('metaKline').textContent);
+  assert.equal(fetchCalls.length,count);
+  el('inCode').value='000001'; el('inCode').dispatch('input');
+  await el('btnCard').click();
+  assert.match(el('outCard').innerHTML,/consumed 0\/未判定 2:FD024,FD025/);
+  routes['/api/kline?code=000001']=routes['/api/kline?code=600000'];
+  await el('btnStock').click();
+  await el('btnCard').click();
+  assert.match(el('outCard').innerHTML,/consumed 0\/未判定 2:FD024,FD025/);
 });

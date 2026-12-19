@@ -162,9 +162,9 @@ test('40卡 gap+evidence+tier 合并出口：对账/分布/归属全列', () => 
   assert.equal(s.totals.missingFieldInstances, 297);
   assert.equal(s.totals.noteFieldsAbsentTotal, 31);
   assert.equal(s.totals.skippedRouteInstances, 96);
-  assert.equal(s.totals.semanticUnknownInstances, 11);
-  assert.equal(s.totals.semanticUnknownUniqueFields, 15);
-  assert.deepEqual(s.totals.cardsWithSemanticUnknown, ['C06']);
+  assert.equal(s.totals.semanticUnknownInstances, 0);
+  assert.equal(s.totals.semanticUnknownUniqueFields, 0);
+  assert.deepEqual(s.totals.cardsWithSemanticUnknown, []);
   assert.equal(s.responseVerifiedCards, 0);
   assert.equal(s.formallyAcceptedNew, 0);
   assert.equal(s.wiredToEntry, false); // 待中央接 candidate/hub
@@ -194,12 +194,12 @@ test('display 整改：卡号归一/C36归属/语义未知/敏感/ok-total', () 
   assert.ok(!c36.gaps.join('').includes('待主工程补契约'));
   assert.ok(!auditCard('C36').gaps.join('').includes('待主工程补契约'));
   const c06 = evidenceDisplay('C06', {}, { role: 'view' });
-  assert.equal(c06.semanticUnknown, 11);
-  assert.ok(formatEvidenceDisplay(c06).includes('字段含义未收录11项'));
+  assert.equal(c06.semanticUnknown, 0);
+  assert.ok(!formatEvidenceDisplay(c06).includes('字段含义未收录'));
   assert.ok(formatEvidenceDisplay(c06).includes('契约字段已见'));
   const all = evidenceDisplayAll({}, { role: 'view' });
   assert.equal(all.skippedRouteInstances, 96);
-  assert.equal(all.semanticUnknownUniqueFields, 15);
+  assert.equal(all.semanticUnknownUniqueFields, 0);
   // 贴载荷不计：skipped 路由带载荷须列名（view 角色找一卡实测）
   const c03 = evidenceDisplay('C03',
     { '/api/wash-trend': { ok: true, rows: [] } }, { role: 'view' });
