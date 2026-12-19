@@ -9,7 +9,9 @@ const NUM = /^-?\d+(?:\.\d+)?$/;
 const num = v => (typeof v === 'string' && NUM.test(v) && Number.isFinite(Number(v))) ? Number(v) : null;
 const base = (status, code, extra = {}) => ({ status, code: code ?? null, date: null,
   close: null, netAmountYuan: null, netRatio: null, r0NetYuan: null, r0Ratio: null,
-  kind: 'native', source: 'sina-moneyflow', checks: { closeOk: null, amountOk: null }, ...extra });
+  kind: 'vendor-calculated', source: 'sina-moneyflow',
+  definition: '主力净流入=超大单净流入+大单净流入(新浪厂商按成交单大小分档计算,非交易所原生/非账户身份)',
+  timePrecision: 'date', fetchedAt: null, raw: null, r1NetYuan: null, checks: { closeOk: null, amountOk: null }, ...extra });
 
 export function parseSinaFundFlow(text, { code, expectedDate, expectedClose, expectedAmountYuan } = {}) {
   if (!/^\d{6}$/.test(code ?? '')) return base('invalid', code);
@@ -41,8 +43,15 @@ export function parseSinaFundFlow(text, { code, expectedDate, expectedClose, exp
   // 红方成立：成交额复算不一致不得仍报 ok（同价串股靠此拦截）；
   // 无成交额证据时 amountOk=null 如实未复算，不冒充已核。
   if (amountOk === false) return base('invalid', code, { date: expectedDate, checks: { closeOk, amountOk } });
+  // r1(大单)为派生计算值 net-r0,单独标注不冒充原生字段。
+  // raw 保留原始字符串字段供主工程复核口径/单位。
+  const raw = { opendate: row.opendate, trade: row.trade, changeratio: row.changeratio ?? null,
+    turnover: row.turnover ?? null, netamount: row.netamount, ratioamount: row.ratioamount,
+    r0_net: row.r0_net, r0_ratio: row.r0_ratio, r0x_ratio: row.r0x_ratio ?? null,
+    cnt_r0x_ratio: row.cnt_r0x_ratio ?? null, cate_ra: row.cate_ra ?? null, cate_na: row.cate_na ?? null };
   return base('ok', code, { date: expectedDate, close, netAmountYuan: net, netRatio: ratio,
-    r0NetYuan: r0Net, r0Ratio, checks: { closeOk, amountOk } });
+    r0NetYuan: r0Net, r0Ratio, r1NetYuan: net - r0Net, r1Kind: 'calculated', raw,
+    checks: { closeOk, amountOk } });
 }
 
 export async function fetchSinaFundFlow(key, { fetchImpl, ...opts } = {}) {
@@ -51,9 +60,9 @@ export async function fetchSinaFundFlow(key, { fetchImpl, ...opts } = {}) {
   if (typeof fetchImpl !== 'function') return base('missing', code);
   try {
     const r = await fetchImpl(
-      `https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssl_qsfx_zjlrqs?daima=${key}`,
+      `https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssl_qsfx_zjlrqs?page=1&num=2&sort=opendate&asc=0&daima=${key}`,
       { method: 'GET', signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined });
     if (!r || r.ok !== true || typeof r.text !== 'function') return base('missing', code);
-    return parseSinaFundFlow(await r.text(), { ...opts, code });
+    const out = parseSinaFundFlow(await r.text(), { ...opts, code }); out.fetchedAt = Date.now(); return out;
   } catch { return base('missing', code); }
 }
