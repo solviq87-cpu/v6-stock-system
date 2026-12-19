@@ -18,13 +18,35 @@ import { dispatchIntegrated } from './muse-integration-hub.mjs';
 
 const ACCEPTANCE = 'not-formally-accepted';
 
-function batchStats(total, unique, startedAt) {
+function batchStats(total, unique, startedAt, errors = 0,
+  yieldFailures = 0) {
   return {
     total,
     unique,
     cacheHits: total - unique,
+    errors,
+    yieldFailures,
     elapsedMs: Math.max(0, Math.round(performance.now() - startedAt)),
   };
+}
+
+// batch92:缓存键只认字符串编号本身。非字符串 id（1/null/{}
+// 等）此前经 String(id) 与 '1'/'null'/'[object Object]' 撞键，
+// 共享到别的编号的派发结果（串号）。非字符串逐项独立派发，
+// 不入缓存。单项派发抛错只降该项未判定，不拖垮整批结果。
+function runOne(dispatchFn, id, counter) {
+  try { return dispatchFn(id); } catch (e) {
+    counter.errors++;
+    return { id, ok: false, state: 'undecided', wired: false,
+      reason: '批量派发单项异常，未判定（不拖垮整批）',
+      error: String(e?.message ?? e).slice(0, 200),
+      acceptance: ACCEPTANCE, signoffDelta: 0 };
+  }
+}
+function cachedRun(dispatchFn, cache, id, counter) {
+  if (typeof id !== 'string') return runOne(dispatchFn, id, counter);
+  if (!cache.has(id)) cache.set(id, runOne(dispatchFn, id, counter));
+  return cache.get(id);
 }
 
 // 通用批量派发：dispatchFn(id) -> result。正式入口可传
@@ -37,14 +59,14 @@ export function createBatchDispatcherD(dispatchFn) {
       const list = Array.isArray(ids) ? ids : [];
       const startedAt = performance.now();
       const cache = new Map();
-      const results = list.map((id) => {
-        const key = typeof id === 'string' ? id : String(id);
-        if (!cache.has(key)) cache.set(key, dispatchFn(id));
-        return cache.get(key);
-      });
+      const counter = { errors: 0 };
+      const results = list.map((id) =>
+        cachedRun(dispatchFn, cache, id, counter));
       return {
         results,
-        stats: batchStats(list.length, cache.size, startedAt),
+        stats: batchStats(list.length,
+          cache.size + list.filter((x) => typeof x !== 'string').length,
+          startedAt, counter.errors),
         acceptance: ACCEPTANCE,
         signoffDelta: 0,
       };
@@ -58,17 +80,21 @@ export function createBatchDispatcherD(dispatchFn) {
         : () => new Promise((resolve) => setTimeout(resolve, 0));
       const startedAt = performance.now();
       const cache = new Map();
+      const counter = { errors: 0 };
+      let yieldFailures = 0;
       const results = new Array(list.length);
       for (let i = 0; i < list.length; i++) {
-        const id = list[i];
-        const key = typeof id === 'string' ? id : String(id);
-        if (!cache.has(key)) cache.set(key, dispatchFn(id));
-        results[i] = cache.get(key);
-        if ((i + 1) % size === 0 && i + 1 < list.length) await doYield();
+        results[i] = cachedRun(dispatchFn, cache, list[i], counter);
+        if ((i + 1) % size === 0 && i + 1 < list.length) {
+          // batch92:宿主 yieldFn 抛错不丢已派发结果，继续整批。
+          try { await doYield(); } catch { yieldFailures++; }
+        }
       }
       return {
         results,
-        stats: batchStats(list.length, cache.size, startedAt),
+        stats: batchStats(list.length,
+          cache.size + list.filter((x) => typeof x !== 'string').length,
+          startedAt, counter.errors, yieldFailures),
         acceptance: ACCEPTANCE,
         signoffDelta: 0,
       };

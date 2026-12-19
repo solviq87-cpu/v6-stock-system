@@ -834,7 +834,13 @@ export function createReconSupplyStore() {
 // 候选条件（开发侧）：供数 produced/ok + 分母指纹 verified +
 // 闭环 closed（C1）/双读一致（B1）；仍须真实回包/正式入口/中央
 // 裁决/全量回归，故只标 candidate-pending-external，不转分布。
-export function ledger26Report({ c1 = {}, b1 = {} } = {}) {
+export function ledger26Report(input = {}) {
+  // batch92:null 入参/c1/b1 此前解构与读编号抛错，降为空供数
+  // 如实 not-supplied。
+  const isObj26 = (v) => v && typeof v === 'object'
+    && !Array.isArray(v);
+  const c1 = isObj26(input?.c1) ? input.c1 : {};
+  const b1 = isObj26(input?.b1) ? input.b1 : {};
   const items = [];
   for (const id of P1A17_IDS) {
     const r = c1[id] ?? null;

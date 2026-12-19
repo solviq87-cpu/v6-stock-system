@@ -103,10 +103,12 @@ const SUPPLEMENTARY_REJECT = new Set(
   ['rejected', 'invalid', 'missing', 'stale', 'undetermined',
     'undecided', 'error', 'conflict', 'identity_mismatch']);
 
-export function createLiveEntryMount({
-  getSessionRole, getCtx, onPayloadsChanged,
-  backend10, backend10Config, getBackend10Ctx,
-} = {}) {
+export function createLiveEntryMount(opts = {}) {
+  // batch92:null/非对象 opts 此前解构抛错，挂载面应降为空配置
+  // （无会话角色/无 ctx 时 dispatchLive 本就 fail-closed）。
+  const { getSessionRole, getCtx, onPayloadsChanged,
+    backend10, backend10Config, getBackend10Ctx } =
+    isPlainObject(opts) ? opts : {};
   // 注入态与宿主身份同生同清：宿主须在 401/身份或交易日变化/
   // 刷新时调 clearRealPayloads，旧身份回包不得串到新会话判定。
   let injected = null; // {table, source, tradeDay, injectedAt}

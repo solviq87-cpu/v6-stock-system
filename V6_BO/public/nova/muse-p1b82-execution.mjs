@@ -119,16 +119,22 @@ export function createP1b82MemoryStorage() {
     removeItem: k => { m.delete(k); } };
 }
 
-export function createP1b82Execution(opts = {}) {
+export function createP1b82Execution(rawOpts = {}) {
+  // batch92:null/非对象 opts 此前读 .storage 抛错，降为空配置
+  // （内存适配器明示 memory-only，不冒充持久化）。
+  const opts = isObj(rawOpts) ? rawOpts : {};
   const storage = opts.storage ?? null;
   const injected = storage && typeof storage.getItem === 'function'
     && typeof storage.setItem === 'function';
   if (storage && !injected)
     throw new Error('p1b82-storage-adapter-invalid');
   const store = injected ? storage : createP1b82MemoryStorage();
-  const storageKey = str(opts.storageKey) ?? 'fayo-p1b82-execution-v1';
+  // batch92:storageKey 超长/maxEntries 天文此前照单全收，日志
+  // 内存与落盘体积无界；钳制在本地日志语义内。
+  const storageKey = (str(opts.storageKey)?.slice(0, 128))
+    ?? 'fayo-p1b82-execution-v1';
   const maxEntries = Number.isSafeInteger(opts.maxEntries)
-    && opts.maxEntries > 0 ? opts.maxEntries : 5000;
+    && opts.maxEntries > 0 ? Math.min(opts.maxEntries, 50000) : 5000;
   const persistence = injected ? 'injected-storage' : 'memory-only';
 
   const research16 = createResearch16Isolated();

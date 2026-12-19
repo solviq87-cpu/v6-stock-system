@@ -97,11 +97,15 @@ function snapshotPlain(obj) {
   return copy;
 }
 
-export function createP2bServerEntry({
-  auth, backendPermission, whitelist, stepUpLedger,
-  preauth = null, handlers = {}, accountResolver = null,
-  stepUpProofVerifier = null,
-} = {}) {
+export function createP2bServerEntry(rawOpts = {}) {
+  // batch92:null opts 此前解构抛 TypeError，统一走下方 auth
+  // 必注入的明确 fail-closed 错误，不掩盖缺 session 真源。
+  const opts92 = rawOpts && typeof rawOpts === 'object'
+    && !Array.isArray(rawOpts) ? rawOpts : {};
+  const { auth, whitelist, stepUpLedger,
+    preauth = null, handlers = {}, accountResolver = null,
+    stepUpProofVerifier = null } = opts92;
+  let { backendPermission } = opts92;
   if (!auth || typeof auth.authenticate !== 'function' ||
       typeof auth.createSession !== 'function' ||
       typeof auth.revokeSession !== 'function')

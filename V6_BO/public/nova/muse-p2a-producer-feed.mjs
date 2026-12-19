@@ -85,7 +85,9 @@ function presentRow(kind, raw, keep = []) {
 //     lockStatus{role,hasPassword,...}, lockPhone{bound,...},
 //     devices[], viewIdleHours, config{revision,cfgSet,cfgRange,
 //       investmentAssistant}, role } }
-export function produceP2A52Payloads(sources = {}, ctx = {}) {
+export function produceP2A52Payloads(sources = {}, rawCtx = {}) {
+  // batch92:ctx=null 此前读 .now 抛错，降为空 ctx 如实缺失。
+  const ctx = isObj(rawCtx) ? rawCtx : {};
   const s = isObj(sources) ? sources : {};
   // 判定真源：sources 信封被拒绝/锁定则整批不供数，不拿拒绝
   // 回包里的字段拼 payload 冒充 supplied。
@@ -572,7 +574,8 @@ export function produceP2A52Payloads(sources = {}, ctx = {}) {
 // 形状判定双读 -> 逐组可转完整候选报告。convertibleCandidate
 // = 组内每条 supplied 且深消费 consumed/ok-null 且 fdget158
 // 形状不 invalid/missing；仍待真实回包核验+中央裁决才转完整。
-export function feedP2A52FromProducers(sources = {}, ctx = {}) {
+export function feedP2A52FromProducers(sources = {}, rawCtx = {}) {
+  const ctx = isObj(rawCtx) ? rawCtx : {};
   const produced = produceP2A52Payloads(sources, ctx);
   const s = isObj(sources) ? sources : {};
   const matches = produced.payloadByRoute['/api/v6/matches'];

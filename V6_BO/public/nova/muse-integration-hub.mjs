@@ -442,7 +442,9 @@ export function p2a52CardsFeedView(sources={},ctx={}){
 // 4) card-gap 合并出口接 candidate 证据区：单路由表按每卡路由
 // 过滤后喂合并出口（防同表喂全卡的 extra 噪声），gap verdict/
 // owner/nextAction 与 evidence/tier 同一份模型，页面不再手写复刻。
-export function cardGapCentral(payloadByRoute={},ctx={}){
+export function cardGapCentral(payloadByRoute={},rawCtx={}){
+ // batch92:ctx=null 此前深处读 .role 抛错，降为空 ctx 未判定。
+ const ctx=rawCtx&&typeof rawCtx==='object'&&!Array.isArray(rawCtx)?rawCtx:{};
  const table=payloadByRoute&&typeof payloadByRoute==='object'
   &&!Array.isArray(payloadByRoute)?payloadByRoute:{};
  const payloadByCard={};
@@ -483,7 +485,9 @@ export const P1B_BACKEND10_WIRING=Object.freeze({
  acceptance:'not-formally-accepted',signoffDelta:0});
 export {P1B_BACKEND10_IDS,P1B_BACKEND10_ROUTES};
 export function createP1bBackend10HubBackend(config={}){
- return createP1bBackend10(config);}
+ // batch92:config=null 此前深处读 .now 抛错，降为空配置。
+ return createP1bBackend10(config&&typeof config==='object'
+  &&!Array.isArray(config)?config:{});}
 const b10Obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const b10RouteTable=p=>b10Obj(p)&&Object.keys(p).length>0
  &&Object.keys(p).every(k=>k.startsWith('/api/'));

@@ -24,7 +24,7 @@
 
 // 中央集成判定真源：源探针回包拒绝信封（ok=false/status=error
 // 等）不计 healthy，防拒绝回包被路由当可用源分发。
-import { payloadRejection } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
 
 export const ROUTER_FIELDS = Object.freeze({
   quote: {label: '报价', note: '最新价/涨跌幅/量额/时点'},
@@ -425,7 +425,9 @@ const READY = new Set(['ready', 'ready-with-risk', 'daily-ready']);
 const CALC_FIELDS = new Set(['riseSpeed', 'stockAnomaly', 'boardAnomaly']);
 
 export function isUsableCapability(cap) {
-  return !!cap && USABLE_ROLES.has(cap.role) && cap.scenarios.length > 0;
+  // batch92:畸形 cap 缺 scenarios 数组此前抛错，判不可用。
+  return !!cap && USABLE_ROLES.has(cap.role)
+    && Array.isArray(cap.scenarios) && cap.scenarios.length > 0;
 }
 
 // 主力门禁：口径明确才接受。proxy/锁定/口径未公开一律拒绝并给原因。
@@ -442,12 +444,20 @@ export function mainForceGate(cap) {
 }
 
 // 源保留判定：任一字段任一场景可用即保留（含仅重点股/仅日级/仅校验）。
-export function evaluateSourceRetention(source) {
-  const usableFields = Object.entries(source.capabilities ?? {})
+export function evaluateSourceRetention(rawSource) {
+  // batch92:null/非对象源此前读 .capabilities 抛错，降为无可用
+  // 字段不保留。
+  const source = rawSource && typeof rawSource === 'object'
+    && !Array.isArray(rawSource) ? rawSource : {};
+  const usableFields = Object.entries(
+    source.capabilities && typeof source.capabilities === 'object'
+      ? source.capabilities : {})
     .filter(([f, cap]) => isUsableCapability(cap) &&
       (f !== 'mainForce' || mainForceGate(cap).accepted))
     .map(([f]) => f);
-  const allScen = usableFields.flatMap(f => source.capabilities[f].scenarios);
+  const allScen = usableFields.flatMap(f =>
+    Array.isArray(source.capabilities[f].scenarios)
+      ? source.capabilities[f].scenarios : []);
   const focusOnly = allScen.includes(FO) &&
     allScen.every(s => s === FO || s === XC);
   const dailyOnly = allScen.includes(DA) &&
@@ -501,9 +511,19 @@ function annotateCandidate(source, field, cap, primaryFamily) {
 
 // 分字段分场景路由。options: {scenario, symbolCount, healthySourceIds,
 // registry(测试注入), includePending=true}
-export function routeField(field, options = {}) {
-  const {scenario = FM, symbolCount = null, healthySourceIds = null,
-    registry = FIELD_SOURCE_REGISTRY, includePending = true} = options;
+export function routeField(field, rawOptions = {}) {
+  // batch92:options=null 此前解构抛错；registry 非数组抛错；
+  // healthySourceIds 传字符串此前被 Set 拆成字符集静默全不健康。
+  // 非法形态一律降默认/空健康集，如实走 pending 口径。
+  const options = rawOptions && typeof rawOptions === 'object'
+    && !Array.isArray(rawOptions) ? rawOptions : {};
+  const {scenario = FM, symbolCount = null,
+    includePending = true} = options;
+  const healthySourceIds = Array.isArray(options.healthySourceIds)
+    ? options.healthySourceIds.filter((x) => typeof x === 'string')
+    : null;
+  const registry = Array.isArray(options.registry)
+    ? options.registry : FIELD_SOURCE_REGISTRY;
   if (!ROUTER_FIELDS[field]) throw new Error(`unknown-field:${field}`);
   if (!ROUTER_SCENARIOS[scenario]) throw new Error(`unknown-scenario:${scenario}`);
   const candidates = [], retainedNotForScenario = [], rejected = [];
@@ -629,8 +649,16 @@ export function buildFieldScenarioMatrix(options = {}) {
 }
 
 // 注册表自检：防口径/标注/淘汰规则被后续编辑破坏。
-export function validateRegistry(registry = FIELD_SOURCE_REGISTRY) {
+export function validateRegistry(rawRegistry = FIELD_SOURCE_REGISTRY) {
+  // batch92:registry 非数组此前迭代/.map 抛错，报 invalid 不抛。
+  if (!Array.isArray(rawRegistry))
+    return {ok: false, issues: ['registry-not-array'],
+      sourceCount: 0, retained: []};
+  const registry = rawRegistry.filter((s) => s
+    && typeof s === 'object' && !Array.isArray(s));
   const issues = [], ids = new Set();
+  if (registry.length !== rawRegistry.length)
+    issues.push('registry-entry-not-object');
   for (const s of registry) {
     if (ids.has(s.id)) issues.push(`duplicate-source:${s.id}`);
     ids.add(s.id);
@@ -648,9 +676,10 @@ export function validateRegistry(registry = FIELD_SOURCE_REGISTRY) {
       if (field === 'mainForce' && isUsableCapability(cap) &&
           !mainForceGate(cap).accepted)
         issues.push(`main-force-usable-but-caliber-not-explicit:${s.id}`);
-      if (cap.role === 'focus-only' && cap.scenarios.includes(FM))
+      if (cap.role === 'focus-only' && Array.isArray(cap.scenarios)
+          && cap.scenarios.includes(FM))
         issues.push(`focus-only-in-full-market:${s.id}:${field}`);
-      if (cap.role === 'daily-only' &&
+      if (cap.role === 'daily-only' && Array.isArray(cap.scenarios) &&
           cap.scenarios.some(x => [FM, FO, DE].includes(x)))
         issues.push(`daily-only-in-intraday:${s.id}:${field}`);
     }
@@ -670,8 +699,14 @@ export function validateRegistry(registry = FIELD_SOURCE_REGISTRY) {
 export function healthySourceIdsFromProbes(probes) {
   if (!probes || typeof probes !== 'object' || Array.isArray(probes))
     return Object.freeze([]);
+  // batch92:空回包体/ok 字符串/simulated 回包/未知源 id 此前
+  // 全部计 healthy，东财空行式假健康。只认注册表内源 +
+  // ok 严格 true + 判定真源无拒绝 + 非模拟。
+  const known = new Set(FIELD_SOURCE_REGISTRY.map((s) => s.id));
   return Object.freeze(Object.entries(probes)
-    .filter(([, body]) => body && typeof body === 'object'
-      && !Array.isArray(body) && !payloadRejection(body))
+    .filter(([id, body]) => known.has(id) && body
+      && typeof body === 'object' && !Array.isArray(body)
+      && body.ok === true && !payloadRejection(body)
+      && !simulatedMarker(body))
     .map(([id]) => id).sort());
 }

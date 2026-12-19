@@ -367,7 +367,11 @@ export function produceP3bc21Item(id, { archiveRecord, revision,
  * resolver 优先。counts 分开：produced 可判定 / ready 可交
  * 复核候选 / missing 缺归档 / notReady 已供数未达标。
  */
-export function produceP3bc21Evidence({ archive, revision, options = {} } = {}) {
+export function produceP3bc21Evidence(input = {}) {
+  // batch92:null 入参/options 此前解构与读 .nowMs 抛错，降为空
+  // 归档如实 missing，不抛错也不冒充产出。
+  const { archive, revision } = isObj(input) ? input : {};
+  const options = isObj(input?.options) ? input.options : {};
   const nowMs = fin(options.nowMs) ? options.nowMs : Date.now();
   const { map, issues: archiveIssues } = normalizeArchive(archive);
   const produced = P3BC21_IDS.map(id => produceP3bc21Item(id,
