@@ -14708,7 +14708,7 @@ const readBudgetedIfind=require('./src/core/ifind-stock-quote').createBudgetedIf
 const readStockCrossCheck=createQuoteCrossCheck({isOpenDay:at=>marketDisplaySession(at).openDay,
   readIfind:(code,opts)=>isReplica()?{id:'ifind',status:'unconfigured',reason:'replica-disabled',requestAttempted:false}:readBudgetedIfind(code,opts)});
 const checkStockQuote=async (code,automatic=null)=>{
-  const result=await readStockCrossCheck(code);
+  const result=await readStockCrossCheck(code,{freshOnly:!automatic||!!automatic.selection?.trigger});
   const completedAt=Date.now();
   const scope=automatic?decisionQuoteCheckScope(completedAt):null;
   const current=!automatic||scope.enabled&&scope.authority===automatic.authority;
@@ -26810,8 +26810,11 @@ function handle(req, res, u, body) {
     if(!requireEditor(res,req.__tok,req))return;
     res.setHeader('Cache-Control','no-store');
     const code=u.searchParams.get('code');
-    if(req.method!=='POST'||!supportsQuoteCheck(code))return json(res,{ok:false,error:'需要通过 POST 提供沪深A股六位代码'});
-    return checkStockQuote(code).then(result=>json(res,{ok:true,...result}));
+    if(req.method!=='POST'||u.searchParams.getAll('code').length!==1||!supportsQuoteCheck(code))return json(res,{ok:false,error:'需要通过 POST 提供沪深A股六位代码'});
+    return checkStockQuote(code).then(result=>{
+      if(!requireEditor(res,req.__tok,req))return;
+      return json(res,{ok:true,...result});
+    });
   }
   // 全市场「连续小阳线拉升」主动扫描（2026-09-30 用户要求：「你自己也都多看看有没有那种连续小阳线拉升的」）
   // 不只看趋势池里的票 —— 全A扫一遍，把"每天一点点往上抬"的票挑出来，顺带标市值与波动体检。
