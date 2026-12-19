@@ -684,6 +684,14 @@ export async function executeWrite({
   const gate = executorSessionGate({ role, session, authority: sessionAuthority, allowUntrusted });
   if (!gate.ok) return { ok: false, state: 'unauthorized', reason: gate.reason };
   role = gate.role;
+  // batch24b：POST 后/settle 前复核会话，写期间吊销/降级不报 done
+  const regate = () => session == null ? true :
+    executorSessionGate({ role, session, authority: sessionAuthority }).ok;
+  const revokedMidWrite = (idempotencyKey, result, back) => ({
+    ok: false, state: 'error-unknown', reason: 'session-revoked-mid-write',
+    idempotencyKey, result: stripSensitive(result),
+    readback: back === undefined ? undefined : stripSensitive(back),
+    note: 'apply 已执行但会话中途吊销/降级，结果未知；保留幂等键同键重试，禁止换键重写' });
   const plan = planWrite({ route, role, body: frozenBody });
 
   if (!plan.ok) {
@@ -759,6 +767,7 @@ export async function executeWrite({
       return { ok: false, state: "rejected", result: stripSensitive(result),
         reason: redactText(result?.error?.message ?? result?.error ?? result?.reason ?? '业务拒绝') };
     }
+    if (!regate()) return revokedMidWrite(idempotencyKey, result);
     if (requireReadback !== true) {
       return { ok: false, state: "done-unverified", trusted: false, result: stripSensitive(result),
         note: '未回读核对，不作成功签收' };
@@ -811,6 +820,7 @@ export async function executeWrite({
         result: stripSensitive(result), readback: stripSensitive(back),
         note: '身份未经服务端会话验证（allowUntrusted），回读一致也不作成功签收' };
     }
+    if (!regate()) return revokedMidWrite(idempotencyKey, result, back);
     settleIdempotencyKey(idemScope, true);
     return { ok: true, state: "done", trusted: false, authorityRegistered: true,
       result: stripSensitive(result), readback: stripSensitive(back),

@@ -44,7 +44,12 @@ export function createServerHandler({
     catch { return fail(500, 'internal-error'); }
   }
   async function handleInner({ method, url, headers = {}, body } = {}) {
-    headers = headers && typeof headers === 'object' ? headers : {};
+    // batch24b：headers 单次快照，getter 翻转/调用方中途改写不让
+    // 初检与写后复核读到两份身份；毒化 getter 如实 400 不抛穿。
+    try {
+      headers = headers && typeof headers === 'object' && !Array.isArray(headers)
+        ? { ...headers } : {};
+    } catch { return fail(400, 'bad-headers'); }
     const m = String(method ?? '');
     // 原始路径先查点段/编码分隔符：URL 解析器会归一化 /api/./x，
     // 归一化后再查等于放行，须在原始串上拒绝。
@@ -130,9 +135,13 @@ export function createServerHandler({
     if (body != null && (typeof body !== 'object' || Array.isArray(body))) {
       return fail(400, 'body-must-be-object');
     }
-    let bodyBytes = 0;
-    try { bodyBytes = Buffer.byteLength(JSON.stringify(body ?? {}), 'utf8'); } catch { return fail(400, 'bad-body'); }
-    if (bodyBytes > MAX_BODY_BYTES) return fail(413, 'body-too-large');
+    // batch24b：正文以测长串解析快照，getter 翻转/apply 期间调用方
+    // 改写 accountId 不得让执行与写后归属复核读到两份正文。
+    let bodyJson;
+    try { bodyJson = JSON.stringify(body ?? {}); } catch { return fail(400, 'bad-body'); }
+    if (Buffer.byteLength(bodyJson, 'utf8') > MAX_BODY_BYTES)
+      return fail(413, 'body-too-large');
+    try { body = JSON.parse(bodyJson); } catch { return fail(400, 'bad-body'); }
 
     const headerKey = headers['x-idempotency-key'] ?? headers['X-Idempotency-Key'];
     // 头/体幂等键不一致拒绝（防代理/客户端口径分叉导致去重失效）

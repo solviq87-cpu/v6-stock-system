@@ -24,23 +24,50 @@ export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetr
    const timer=setTimeout(finish,ms);waiters.add(finish);
  });
  async function api(route,opts={}){
-  const method=String(opts.method||'GET').toUpperCase();
-  const perm=permissionFor(opts.role,method,route);
+  // batch24b：opts 单次快照（getter 翻转只读一次）+ 深克隆隔离，
+  // 调用方在 client 微任务前改写 body/headers 不得让去重键与实发
+  // 内容分叉串户；克隆失败不去重（实发仍用浅快照）。
+  const snap=(opts&&typeof opts==='object')?{...opts}:{};
+  const cloneHeaders=h=>{if(h==null)return h;
+   try{
+    if(typeof h.forEach==='function'&&typeof h.get==='function'&&typeof Headers==='function')return new Headers(h);
+    if(h instanceof Map)return new Map(h);
+    if(Array.isArray(h))return h.map(pr=>Array.isArray(pr)?[...pr]:pr);
+    if(typeof h==='object')return {...h};
+   }catch{/* 落回原引用且不去重 */}
+   return h;};
+  let pristine=null,cloneOk=true;
+  try{const{signal:_s,headers:_h,...rest}=snap;
+   pristine={...structuredClone(rest),headers:cloneHeaders(snap.headers)};
+   if(snap.headers!=null&&pristine.headers===snap.headers&&
+      typeof snap.headers==='object')cloneOk=false;
+  }catch{cloneOk=false;pristine={...snap};}
+  const freshOpts=()=>{try{const{headers,...rest}=pristine;
+    return{...structuredClone(rest),headers:cloneHeaders(headers)};}
+   catch{return{...pristine};}};
+  const method=String(snap.method||'GET').toUpperCase();
+  const perm=permissionFor(snap.role,method,route);
   if(!perm.allow){const e=new Error('permission-denied:'+perm.reason);e.code='PERMISSION';e.reason=perm.reason;throw e;}
   if(!client||typeof client.api!=='function')throw new TypeError('client.api必须为函数');
-  const myGen=opts.generation??gen;
+  const myGen=snap.generation??gen;
   if(myGen!==gen){const e=new Error('stale-generation');e.code='STALE';throw e;}
   // H2 去重键：Headers 实例/数组对/Map 头同口径归一（Object.entries 对
   // Headers 为空曾致不同 Authorization 串户）；opts.accountId 等身份字段
   // 入键；body 规范编码区分 Map/Set/Date/-0；头形态不可归一则不去重。
-  const headerKey=(()=>{const h=opts.headers;if(h==null)return '';
+  // batch24b：头值只认 string——数组/数字/null 经 String() 强转曾与
+  // 逗号串/数字串同键串户，非 string 一律不去重。
+  const headerKey=(()=>{const h=pristine.headers;if(h==null)return '';
+   const pair=(k,v)=>(typeof k==='string'&&typeof v==='string')
+    ?[k.toLowerCase(),v]:null;
    try{
-    if(typeof h.forEach==='function'&&typeof h.get==='function'){const a=[];h.forEach((v,k)=>a.push([String(k).toLowerCase(),String(v)]));return JSON.stringify(a.sort());}
-    if(h instanceof Map)return JSON.stringify([...h.entries()].map(([k,v])=>[String(k).toLowerCase(),String(v)]).sort());
-    if(Array.isArray(h))return JSON.stringify(h.map(pr=>[String(pr?.[0]).toLowerCase(),String(pr?.[1])]).sort());
-    if(typeof h==='object'&&(Object.getPrototypeOf(h)===Object.prototype||Object.getPrototypeOf(h)===null))
-     return JSON.stringify(Object.entries(h).map(([k,v])=>[String(k).toLowerCase(),String(v)]).sort());
-    return null;
+    let pairs=null;
+    if(typeof h.forEach==='function'&&typeof h.get==='function'){pairs=[];h.forEach((v,k)=>pairs.push(pair(k,v)));}
+    else if(h instanceof Map)pairs=[...h.entries()].map(([k,v])=>pair(k,v));
+    else if(Array.isArray(h))pairs=h.map(pr=>Array.isArray(pr)?pair(pr[0],pr[1]):null);
+    else if(typeof h==='object'&&(Object.getPrototypeOf(h)===Object.prototype||Object.getPrototypeOf(h)===null))
+     pairs=Object.entries(h).map(([k,v])=>pair(k,v));
+    if(!pairs||pairs.some(p=>p===null))return null;
+    return JSON.stringify(pairs.sort());
    }catch{return null;}})();
   // batch21 A-H1：去重键覆盖全部透传 opts（token/account/session.token/
   // baseUrl/user/auth 等），含不可规范化值（函数/类实例）则不去重。
@@ -57,15 +84,15 @@ export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetr
     const proto=Object.getPrototypeOf(v);
     if(proto!==Object.prototype&&proto!==null)return false;
     return Object.values(v).every(check);};
-   const {signal:_sig,headers:_hdr,...rest}=opts;
+   const {signal:_sig,headers:_hdr,...rest}=pristine;
    if(!check(rest))return null;
    return idempotencyScope('opts','',rest);
   }catch{return null;}})();
-  const key=(headerKey===null||optsKey===null)?null:JSON.stringify([method,route,myGen,
+  const key=(!cloneOk||headerKey===null||optsKey===null)?null:JSON.stringify([method,route,myGen,
    optsKey,headerKey]);
   const cloneValue=v=>{try{return structuredClone(v);}
    catch{try{return JSON.parse(JSON.stringify(v));}catch{return v;}}};
-  if(method==='GET'&&!opts.signal&&key!==null&&inflight.has(key))
+  if(method==='GET'&&!snap.signal&&key!==null&&inflight.has(key))
    return inflight.get(key).then(cloneValue);
   const staleError=()=>Object.assign(new Error('stale-generation'),{code:'STALE'});
   const run=(async()=>{let last;
@@ -75,11 +102,11 @@ export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetr
     const controller=typeof AbortController==='function'?new AbortController():null;
     let timer=null;
     try{
-     if(opts.signal?.aborted)throw Object.assign(new Error('aborted'),{code:'ABORTED'});
+     if(snap.signal?.aborted)throw Object.assign(new Error('aborted'),{code:'ABORTED'});
      const onCallerAbort=()=>{try{controller?.abort();}catch{}};
-     opts.signal?.addEventListener?.('abort',onCallerAbort,{once:true});
-     const call=Promise.resolve().then(()=>client.api(route,{...opts,method,signal:controller?.signal}))
-       .finally(()=>opts.signal?.removeEventListener?.('abort',onCallerAbort));
+     snap.signal?.addEventListener?.('abort',onCallerAbort,{once:true});
+     const call=Promise.resolve().then(()=>client.api(route,{...freshOpts(),method,signal:controller?.signal}))
+       .finally(()=>snap.signal?.removeEventListener?.('abort',onCallerAbort));
      const timeout=new Promise((_,rej)=>{timer=setTimeout(()=>{
        try{controller?.abort();}catch{}
        rej(Object.assign(new Error('timeout'),{code:'TIMEOUT'}));
@@ -102,7 +129,7 @@ export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetr
      if(myGen!==gen)throw staleError();
     }finally{if(timer!==null)clearTimeout(timer);}
    }throw last;})();
-  if(method==='GET'&&!opts.signal&&key!==null){inflight.set(key,run);
+  if(method==='GET'&&!snap.signal&&key!==null){inflight.set(key,run);
     run.then(()=>{if(inflight.get(key)===run)inflight.delete(key);},
              ()=>{if(inflight.get(key)===run)inflight.delete(key);});
     return run.then(cloneValue);}
@@ -180,6 +207,18 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  if(!gate.ok)return{ok:false,state:'unauthorized',reason:gate.reason};
  role=gate.role;
  if(!body||typeof body!=='object'||Array.isArray(body))return{ok:false,state:'invalid',reason:'body必须是对象'};
+ // batch24b：先深克隆再校验（嵌套 getter 翻转不让 plan 与实发分叉）
+ try{body=JSON.parse(JSON.stringify(body,(k,v)=>{
+   if(typeof v==='bigint'||(typeof v==='number'&&!Number.isFinite(v)))
+    throw new TypeError('正文含非有限数值/BigInt');return v;}));}
+ catch{return{ok:false,state:'invalid',reason:'body不可序列化'};}
+ // batch24b：POST 后/settle 前复核会话，写期间吊销/降级不报 verified
+ const regate=()=>session==null?true:
+  executorSessionGate({role,session,authority:sessionAuthority}).ok;
+ const revokedMidWrite=(idem,res,back)=>({ok:false,state:'error-unknown',
+  reason:'session-revoked-mid-write',idempotencyKey:idem,
+  result:stripSensitive(res),readback:back===undefined?undefined:stripSensitive(back),
+  note:'apply 已执行但会话中途吊销/降级，结果未知；保留幂等键同键重试，禁止换键重写'});
  // H4：与 executeWrite 同口径 planWrite 规格门（未知写路由/夹带敏感字段/
  // paper 无 accountId 一律拒绝，不靠 layer 契约）；/local/ 本地偏好除外。
  let writeVerificationFn=null;let defaultReadRoute=route;
@@ -195,12 +234,13 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
    return{ok:false,state:'read-not-write',reason:'receiver read 是只读动作，不走写闭环'};
   if(route==='/api/paper'&&plan.body.accountId==null)
    return{ok:false,state:'invalid',reason:'paper 动作缺少 accountId，归属无从核定'};
-  body=plan.body;
+  body=typeof body.idempotencyKey==='string'&&body.idempotencyKey
+   ?{...plan.body,idempotencyKey:body.idempotencyKey}:plan.body;
  }
  // batch21 A-H3/M5：深克隆冻结核对基准 + readRoute 权限门 + 在途去重
- try{body=JSON.parse(JSON.stringify(body));}catch{return{ok:false,state:'invalid',reason:'body不可序列化'};}
  const deepFreeze=v=>{if(v&&typeof v==='object'){for(const x of Object.values(v))deepFreeze(x);Object.freeze(v);}return v;};
- const verifyBody=deepFreeze(JSON.parse(JSON.stringify(body)));
+ const verifyBody=deepFreeze(Object.fromEntries(Object.entries(
+  JSON.parse(JSON.stringify(body))).filter(([k])=>k!=='idempotencyKey')));
  const effReadRoute=readRoute||defaultReadRoute;
  if(!String(effReadRoute).startsWith('/local/')&&!permissionFor(role,'GET',effReadRoute).allow)
   return{ok:false,state:'readback-failed',reason:'回读路由无权限，不报成功'};
@@ -221,6 +261,7 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  const ackEnv=validateEnvelope(res,{kind:'ack'});
  if(!ackEnv.ok)return{ok:false,state:ackEnv.state==='rejected'?'rejected':'invalid-ack',reason:ackEnv.reason,idempotencyKey:idem,result:stripSensitive(res)};
  if(businessRejection(res))return{ok:false,state:'rejected',idempotencyKey:idem,result:stripSensitive(res)};
+ if(!regate())return revokedMidWrite(idem,res);
  let back;
  try{back=await timed((signal)=>layer.api(effReadRoute,{role,signal}),'readback');}
  catch(e){return{ok:false,state:'readback-failed',reason:redactText(e?.message||e),idempotencyKey:idem,result:stripSensitive(res),note:'apply 已执行但回读失败/超时，结果未知；保留幂等键同键重试，禁止换键重写'};}
@@ -241,6 +282,7 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  if(ok&&!gate.registered&&!localOnly)return{ok:false,state:'done-unverified',trusted:false,
    idempotencyKey:idem,result:stripSensitive(res),readback:stripSensitive(back),
    note:'身份未经服务端会话验证，回读一致也不作成功签收'};
+ if(ok&&!regate())return revokedMidWrite(idem,res,back);
  if(ok)settleIdempotencyKey(idemScope,true);
  return{ok,state:ok?'verified':'readback-mismatch',trusted:false,localOnly,
    authorityRegistered:gate.registered===true,idempotencyKey:idem,

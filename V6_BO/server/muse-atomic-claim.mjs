@@ -80,8 +80,15 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000,
           const st = await stat(lockDir);
           stale = Date.now() - st.mtimeMs > mutexStaleMs ||
             st.mtimeMs > Date.now() + CLOCK_SKEW_MS;
-        } catch { continue; }
+        } catch {
+          // batch24b：陈旧/stat 失败分支同样受 deadline 约束，
+          // lockdir 被反复重植时不无界自旋绕过 mutexWaitMs。
+          if (Date.now() > deadline) throw new Error('atomic-claim: mutex timeout');
+          await sleep(1);
+          continue;
+        }
         if (stale) {
+          if (Date.now() > deadline) throw new Error('atomic-claim: mutex timeout');
           const grave = `${lockDir}.grave-${randomBytes(8).toString('hex')}`;
           try {
             await rename(lockDir, grave);
@@ -166,6 +173,16 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000,
         m.expiresAt <= m.at + metaTtl + CLOCK_SKEW_MS &&
         m.expiresAt <= t + MAX_TTL_MS + CLOCK_SKEW_MS;
       const released = m?.released === true;
+      // batch24b：gen/epoch 非法（类型/负数/小数）held-unknown 不回收，
+      // 旧口径过期后 gen 复位 1 与旧持有人 fencingToken 碰撞；
+      // epoch 缺失为旧记录兼容按 0，gen 缺失的规整 meta 同样不回收。
+      const genSane = Number.isSafeInteger(m?.gen) && m.gen >= 1;
+      const epochSane = m?.epoch === undefined ||
+        (Number.isSafeInteger(m.epoch) && m.epoch >= 0);
+      if (m && typeof m === 'object' &&
+          (('gen' in m && !genSane) || ('epoch' in m && !epochSane) ||
+           (sane && !genSane)))
+        return { ok: false, reason: 'held-unknown' };
       // batch22 P12：损坏墓碑（released 但 meta 不完整/gen 非法）
       // held-unknown 不回收，fencing gen 不复用；需集成清理占位文件
       if (released && !(sane && Number.isSafeInteger(m.gen) && m.gen >= 1 &&
@@ -209,6 +226,11 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000,
         return withMutex(file, async () => {
           const cur = await readMeta(file);
           if (cur?.meta?.token !== token || cur.meta.released === true)
+            return { ok: false, reason: 'not-holder' };
+          // batch24b：gen/epoch 被篡改非法时不续租（防 fencing 复位）
+          if (!(Number.isSafeInteger(cur.meta.gen) && cur.meta.gen >= 1) ||
+              !(cur.meta.epoch === undefined ||
+                (Number.isSafeInteger(cur.meta.epoch) && cur.meta.epoch >= 0)))
             return { ok: false, reason: 'not-holder' };
           if (!(cur.meta.expiresAt > now())) return { ok: false, reason: 'expired' }; // 过期不复活
           const exhausted = Number.isSafeInteger(cur.meta.gen) &&

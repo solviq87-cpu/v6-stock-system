@@ -8,17 +8,20 @@ export const BATCH2_IDS = {
   m08:["C07","C25","RT094","RT103","SYS14","SYS23","SYS24","FLOW07","FLOW08"],
   m10:["UI06","UI12","UI13","ACT14","ACT15"],
 };
-import {payloadRejection,simulatedMarker,isNegativeBasisText,rowRejection} from './muse-wiring-state.mjs';
+import {payloadRejection,simulatedMarker,isNegativeBasisText,rowRejection,todayShanghai} from './muse-wiring-state.mjs';
 const fin=v=>typeof v==="number"&&Number.isFinite(v);
 const code6=c=>/^\d{6}$/.test(String(c??""));
 // 02 异动去重+时效
-export function dedupeMoves(rows=[]){
+export function dedupeMoves(rows=[],now=Date.now()){
   if(!Array.isArray(rows))return[];
   const seen=new Map();
   for(const r of rows){ if(!code6(r?.code)||!r?.type||simulatedMarker(r)||rowRejection(r)) continue;
     const k=`${r.code}|${r.type}|${r.ruleVersion??""}|${r.window??""}`;
     const prev=seen.get(k);
-    const ts=typeof r.at==="number"?r.at:Date.parse(r.at); if(!Number.isFinite(ts))continue; if(!prev||ts>prev._ts)seen.set(k,{...r,_ts:ts});
+    const ts=typeof r.at==="number"?r.at:Date.parse(r.at);
+    // batch24a M3：未来异动不胜出/不保留（与 radarEvents 未来降级同口径）
+    if(!Number.isFinite(ts)||(Number.isFinite(now)&&ts>now))continue;
+    if(!prev||ts>prev._ts)seen.set(k,{...r,_ts:ts});
   }
   return [...seen.values()].map(({_ts,...r})=>r);
 }
@@ -37,7 +40,10 @@ export function poolState(p){
   if(p.freezeUnavailable||p.unavailable||p.ready===false) return {state:"unavailable",count:null};
   if(p.notRun) return {state:"notRun",count:null};
   if(!Array.isArray(p.rows)) return {state:"unknown",count:null};
-  const good=p.rows.filter(r=>r&&typeof r==='object'&&!simulatedMarker(r)&&!rowRejection(r));
+  // batch24a M3：带 code 但非六位规范形（sh600000 等）行不计 hit，
+  // 防 hit/count 与 codes[] 自相矛盾；无 code 业务行口径不变。
+  const good=p.rows.filter(r=>r&&typeof r==='object'&&!simulatedMarker(r)&&!rowRejection(r)&&
+    (r.code==null||code6(r.code)));
   if(p.rows.length&&!good.length) return {state:"rejected",count:null};
   return {state:good.length?"hit":"zeroHit",count:good.length,
     codes:[...new Set(good.map(r=>r?.code).filter(code6))]};
@@ -68,7 +74,8 @@ export function validateBars(bars=[],code){
   const out=[];const dates=new Set();
   for(const b of bars){
     if(b?.code!==code||simulatedMarker(b)||rowRejection(b)||payloadRejection(b)) continue; // 防串股/无code/拒绝行
-    if(!b?.date||dates.has(b.date)||!/^\d{4}-\d{2}-\d{2}$/.test(b.date)||Number.isNaN(Date.parse(b.date+'T00:00:00Z'))||new Date(b.date+'T00:00:00Z').toISOString().slice(0,10)!==b.date) continue;
+    // batch24a M3：未来日期 K 线不作真实行情（上海今日为界）
+    if(!b?.date||dates.has(b.date)||!/^\d{4}-\d{2}-\d{2}$/.test(b.date)||b.date>todayShanghai()||Number.isNaN(Date.parse(b.date+'T00:00:00Z'))||new Date(b.date+'T00:00:00Z').toISOString().slice(0,10)!==b.date) continue;
     if(![b.open,b.high,b.low,b.close].every(v=>fin(v)&&v>0)) continue; if(b.volume!=null&&(!fin(b.volume)||b.volume<0)) continue;
     if(b.high<Math.max(b.open,b.close)||b.low>Math.min(b.open,b.close)) continue;
     dates.add(b.date);

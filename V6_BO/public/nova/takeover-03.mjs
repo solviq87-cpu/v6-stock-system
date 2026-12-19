@@ -46,7 +46,8 @@ export function screenSources(sources=[]){
 // 多源融合：时效内中位数，偏差超阈降置信/缺失，不平均掩盖异常
 export function fuseQuotes(inputs=[],now=Date.now(),tolPct=0.5,expectedCode){
   if(!Array.isArray(inputs)||!fin(now)||!fin(tolPct)||tolPct<0||tolPct>10)return miss('input-invalid');
-  if(inputs.some(i=>!i||!/^\d{6}$/.test(i.code??'')))return miss('code-missing');
+  // batch24a M3：数字型代码不判 native（前导零股无法表达、类型串股）
+  if(inputs.some(i=>!i||typeof i.code!=='string'||!/^\d{6}$/.test(i.code)))return miss('code-missing');
   const codes=new Set(inputs.map(i=>i.code));
   if(codes.size>1||(expectedCode&&!codes.has(expectedCode)))return {...miss('cross-stock'),codes:[...codes]};
   const bySource=new Map();
@@ -75,10 +76,14 @@ export function fuseQuotes(inputs=[],now=Date.now(),tolPct=0.5,expectedCode){
     estimatedSources:fresh.filter(i=>simulatedMarker(i)||(kindOf(i)!=='native'&&kindOf(i)!=='calculated')).map(i=>i.source)};
 }
 // 故障切换+熔断半开
-export function failoverState(state={},ok,now=Date.now()){
+export function failoverState(state={},success,now=Date.now()){
   const s={fails:0,openUntil:0,...state};
-  if(ok&&!(s.openUntil&&now<s.openUntil))return {fails:0,openUntil:0,mode:'closed'};
-  if(ok)return {...s,mode:'open',reason:'cooldown-not-elapsed'};
+  // batch24a M3：success 严格布尔——'false'/1 等真值字符串不得当
+  // 成功重置熔断；fails 非有限数归零重计不产 NaN 状态。
+  if(!Number.isFinite(s.fails)||s.fails<0)s.fails=0;
+  if(typeof success!=='boolean')return {...s,mode:s.openUntil&&now<s.openUntil?'open':'half-open',reason:'success-invalid'};
+  if(success&&!(s.openUntil&&now<s.openUntil))return {fails:0,openUntil:0,mode:'closed'};
+  if(success)return {...s,mode:'open',reason:'cooldown-not-elapsed'};
   s.fails+=1;
   if(s.fails>=3)s.openUntil=now+Math.min(60000,5000*2**(s.fails-3));
   return {...s,mode:now<s.openUntil?'open':'half-open'};
@@ -105,7 +110,12 @@ export function calcSpeed(series=[],windowMs=60000,now=Date.now()){
   if(!Array.isArray(series)||!fin(now)||!fin(windowMs)||windowMs<=0)return miss('input-invalid');
   const pts=series.filter(p=>p&&!payloadRejection(p)&&!simulatedMarker(p)&&fin(p.price)&&p.price>0&&fin(p.at)&&p.at<=now&&now-p.at<=windowMs).sort((a,b)=>a.at-b.at);
   if(pts.length<2)return miss('insufficient-series');
-  if(new Set(pts.map(p=>p.code).filter(c=>c!=null)).size>1)return miss('cross-stock');
+  // batch24a M3：代码有无混杂即串股不可证（缺代码点可能属他股）；
+  // 全无代码是调用方单股上下文旧契约不误杀，全有代码须同股。
+  const coded=pts.filter(p=>p.code!=null);
+  if(coded.length&&coded.length!==pts.length)return miss('cross-stock');
+  if(coded.some(p=>typeof p.code!=='string'||!/^\d{6}$/.test(p.code))||
+     new Set(coded.map(p=>p.code)).size>1)return miss('cross-stock');
   if(now-pts[pts.length-1].at>FRESH.decisionMs)return miss('latest-stale');
   const a=pts[0],b=pts[pts.length-1];
   if(b.at-a.at<1000)return miss('window-too-short');
@@ -139,7 +149,8 @@ export function orderBook(book={},now=Date.now()){
 // 板块异动：覆盖率阈值，停牌不按零涨幅
 export function sectorMove(members=[],minCoverage=0.7){
   if(!Array.isArray(members)||!fin(minCoverage)||minCoverage<=0||minCoverage>1)return miss('input-invalid');
-  const all=members.length,valid=members.filter(m=>m&&fin(m.pct)&&m.suspended!==true&&!simulatedMarker(m)&&!rowRejection(m));
+  // batch24a M3：|pct|>100 板块均涨幅不可能，异常成员不计 valid
+  const all=members.length,valid=members.filter(m=>m&&fin(m.pct)&&Math.abs(m.pct)<=100&&m.suspended!==true&&!simulatedMarker(m)&&!rowRejection(m));
   if(!all||!valid.length||valid.length/all<minCoverage)return {...miss('coverage-low'),coverage:all?valid.length/all:0};
   const avg=valid.reduce((s,m)=>s+m.pct,0)/valid.length;
   const breadth=valid.filter(m=>m.pct>0).length/valid.length*100;

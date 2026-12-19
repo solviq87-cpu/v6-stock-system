@@ -59,8 +59,11 @@ export function isStrictDateString(v) {
       (m[4] !== undefined && +m[4] > 59))) return false;
   if (m[5] !== undefined && (+m[6] > 14 || +m[7] > 59 ||
       (+m[6] === 14 && +m[7] !== 0))) return false;
-  return new Date(s.slice(0, 10) + 'T00:00:00Z').toISOString().slice(0, 10) ===
-    s.slice(0, 10);
+  // batch24a H1：月份13/日00 等非法日历日 Date 为 Invalid，
+  // toISOString 抛 RangeError 使信封校验崩溃——先验 NaN 再比较。
+  const d = new Date(s.slice(0, 10) + 'T00:00:00Z');
+  return Number.isFinite(d.getTime()) &&
+    d.toISOString().slice(0, 10) === s.slice(0, 10);
 }
 
 // 拒绝语义单一真源：后端用 ok/error/locked/stale/status/success/denied/
@@ -184,7 +187,10 @@ const SIM_BOOL_KEYS = new Set(['simulated','issimulated','simulation','issimulat
   'placeholderdata','example','isexample','exampledata','seeded','isseeded',
   'seededdata','stub','isstub','stubbed','stubdata','fakedata','isfakedata',
   'syntheticdata','issyntheticdata','sampledata','issampledata','isdemoaccount',
-  'demoaccount','mockaccount','ismockaccount','fakeaccount','isfakeaccount']);
+  'demoaccount','mockaccount','ismockaccount','fakeaccount','isfakeaccount',
+  // batch24a M2：裸 test 布尔标志同口径（test:true 不得作真实回包；
+  // paper 裸标志是模拟盘开关业务字段不入表，paperTrading 口径保留）
+  'test']);
 const SIM_STRONG_PROVENANCE_KEYS = new Set(['provenance','source','origin',
   'dataprovenance','datasource','sourcetype','datasourcetype','sourcekind',
   'originkind','originnature','origintype','datanature','provenancetype',
@@ -243,7 +249,33 @@ export function isSimulatedFlagValue(v) {
   if (typeof v === 'object') return isMeaningfulValue(v);
   return false;
 }
+// batch24a H3 访问器属性真源：getter 校验时/消费时翻转（TOCTOU）
+ // 使 ok/error/simulated 判定不可信。JSON 载荷只有数据属性；
+ // 任意层出现 accessor 即 fail-closed（模拟判定 true/拒绝 error）。
+export function hasAccessorProperty(p, depth = 0, seen = new WeakSet()) {
+  if (!p || typeof p !== 'object' || depth > 12 || seen.has(p)) return depth > 12;
+  if (p instanceof Date || p instanceof Map || p instanceof Set ||
+      ArrayBuffer.isView(p)) return false;
+  seen.add(p);
+  try {
+    let node = p;
+    while (node && node !== Object.prototype) {
+      for (const k of [...Object.getOwnPropertyNames(node),
+          ...Object.getOwnPropertySymbols(node)]) {
+        const d = Object.getOwnPropertyDescriptor(node, k);
+        if (d && (d.get || d.set)) return true;
+      }
+      node = Object.getPrototypeOf(node);
+    }
+    for (const v of Object.values(p))
+      if (v && typeof v === 'object' && hasAccessorProperty(v, depth + 1, seen))
+        return true;
+    return false;
+  } catch { return true; } finally { seen.delete(p); }
+}
 export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
+  if (depth === 0 && p && typeof p === 'object' && hasAccessorProperty(p))
+    return true;
   if (!p || typeof p !== 'object') return false;
   if (depth > 12) return true;
   if (seen.has(p)) return false;
@@ -294,6 +326,8 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
   } finally { seen.delete(p); }
 }
 export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = false, parentKey = '') {
+  if (depth === 0 && p && typeof p === 'object' && hasAccessorProperty(p))
+    return 'error';
   if (Array.isArray(p)) {
     if (seen.has(p)) return null;
     if (depth > 12) return 'error'; // 深嵌拒绝不可见：fail-closed，不再返回 null 放行
@@ -514,6 +548,12 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
         }
         if (isExplicitFalseFlag(view.fresh) || isExplicitFalseFlag(view.isfresh))
           return 'stale';
+        // batch24a M2：信封佐证层 delayed/cached/historical 真值
+        // 是旧数据冒充实时（与 freshness:'delayed' 同口径）；无佐证
+        // 单实体/业务行同名字段不误杀。
+        if (['delayed','isdelayed','cached','iscached','historical',
+            'ishistorical','lagging','islagging'].some((k) => truthy(view[k])))
+          return 'stale';
       }
     }
     for (const key of inRow ? [] : ['status', 'state', 'result']) {
@@ -587,7 +627,7 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
     const compositeBadCode = (s) => {
       const toks = normText(s).split(/[^a-z0-9]+/).filter(Boolean);
       const joined = toks.join('-');
-      if (/(^|-)(locked|failed|failure|expired|denied|forbidden|unauthorized|unauthenticated|invalid|revoked|banned|disabled|deleted|conflict|unavailable|maintenance|offline|degraded|error|exception|timeout|refused|blocked|rejected|not-available|not-allowed|insufficient-permission|permission-denied|access-denied|rate-limited|rate-limit|quota-exceeded|bad-request|bad-gateway|unprocessable-entity)(-|$)/.test(joined))
+      if (/(^|-)(locked|failed|failure|expired|denied|forbidden|unauthorized|unauthenticated|invalid|revoked|banned|disabled|deleted|conflict|unavailable|maintenance|offline|degraded|error|err|errno|exception|timeout|refused|blocked|rejected|not-available|not-allowed|insufficient-permission|permission-denied|access-denied|rate-limited|rate-limit|quota-exceeded|bad-request|bad-gateway|unprocessable-entity)(-|$)/.test(joined))
         return true;
       return false;
     };
@@ -602,7 +642,7 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
         const cs = norm(c);
         const csn = cs.replace(/_/g, '-');
         if (compositeBadCode(c) ||
-            /^(error|failed|failure|fail|denied|invalid|unauthorized|unauthorised|unauthenticated|not-authorized|no-permission|authentication-required|login-required|rate-limited|too-many-requests|quota-exceeded|degraded|offline|down|unhealthy|revoked|banned|declined|refused|aborted|crashed|fatal|errored|restricted|access-restricted|insufficient-balance|forbidden|rejected|timeout|timed-out|exception|permission-denied|access-denied|not-found|unavailable)$/.test(csn) ||
+            /^(error|err|errno|failed|failure|fail|denied|invalid|unauthorized|unauthorised|unauthenticated|not-authorized|no-permission|authentication-required|login-required|rate-limited|too-many-requests|quota-exceeded|degraded|offline|down|unhealthy|revoked|banned|declined|refused|aborted|crashed|fatal|errored|restricted|access-restricted|insufficient-balance|forbidden|rejected|timeout|timed-out|exception|permission-denied|access-denied|not-found|unavailable)$/.test(csn) ||
             (envelopeLayer &&
              /^(pending|queued|unknown|warning|partial|incomplete|throttled|busy|not-ready|delayed|unverified|halted|paused)$/.test(csn)) ||
             /^e(rr)?[_-]/.test(cs) || /^e(rr)?\d+$/.test(cs) ||

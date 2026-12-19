@@ -33,6 +33,10 @@ const SENSITIVE_PARTS = new Set([
   'licenseplate', 'platenumber', 'plate', 'driverlicense', 'gps',
   'geolocation', 'coordinates', 'coordinate', 'taxnumber', 'customerid',
   'memberid',
+  // batch24a H2：连接串/云与无线密钥/证书材料键
+  'databaseurl', 'connectionstring', 'connstr', 'redisurl', 'mongouri',
+  'amqpurl', 'psk', 'presharedkey', 'certpem', 'cakey', 'knownhosts',
+  'authorizedkeys', 'gcpkey', 'azurekey', 'wifikey', 'serviceaccountkey',
 ]);
 
 const ZH_SENSITIVE = /账号|账户号码|联系方式|联系电话|联系人|微信|支付宝|短信码|密保|密匙|校验码|通行码|出生日期|出生年月|户名|开户行|密码|口令|验证码|密钥|秘钥|令牌|身份证|证件号码|证件号|银行卡|社保|护照|手机号|手机号码|手机|电话号码|电话|邮箱|电子邮件|住址|地址|真实姓名|姓名|实名|私钥|公钥|凭据|凭证|会话|授权码|动态码|安全码|支付密码|交易密码|车牌|QQ|家庭电话|社保卡|驾驶证|纳税人/;
@@ -70,6 +74,13 @@ export function isSensitiveKey(key) {
   if (['dek','kek','kmskey','datakey','wrappedkey','wrappingkey','keyencryptionkey',
       'masterkey','rootkey','envelopekey'].includes(joined)) return true;
   if (/(kms|wrapped|wrapping|envelope|master|root)key/.test(joined)) return true;
+  // batch24a H2：连接串类复合键（databaseUrl/redisUrl/mongoUri/
+  // connectionString/任意 *ConnectionString）与云/无线 *Key
+  if (/(database|redis|mongo|mongodb|amqp|mysql|postgres|postgresql|jdbc|dsn|connection)(url|uri|string|str)$/.test(joined) ||
+      joined.endsWith('connectionstring') || joined === 'connectionstring')
+    return true;
+  if (/(gcp|azure|wifi|cloud|serviceaccount|preshared|ca|cert|tls|ssl)key$/.test(joined) ||
+      /(cert|key|ca)pem$/.test(joined)) return true;
   if (/(gpg|pgp|tls|ssl|cert|certificate|wallet|encryption|decryption|signing|vault|activation|rsa|aes|hmac|seed|mnemonic|credential|session|auth|device|host|client|server|user|account|recovery|backup)key/.test(joined)) return true;
   if (/key(material|store|pair|file|data|blob|bytes|pem|der)/.test(joined)) return true;
   if (parts.includes('material') &&
@@ -201,6 +212,8 @@ export function redactText(value) {
   s = s.replace(/\b(password|passwd|pwd|secret|token|otp|api[_-]?key)\s+(?:is|was)\s+\S+/gi, '$1 is •••');
   s = s.replace(/\b(refresh[\s_-]?token|signing[\s_-]?key|private[\s_-]?key|client[\s_-]?secret|access[\s_-]?token|api[\s_-]?key|passcode)\s+(?:is\s+)?\S+/gi, '$1 •••');
   s = s.replace(/(验证码\s*(?:是|为)\s*)\d{4,8}\b/g, '$1•••');
+  // batch24a M4：code/verification is 123456 自然语言验证码
+  s = s.replace(/\b(code|verification|otp|pin)\s+(?:is|was)\s+\d{4,8}\b/gi, '$1 is •••');
   s = s.replace(/\b(password|passwd|pwd|secret|token)%3[dD][^\s&]+/gi, '$1=•••');
   s = s.replace(/[A-Za-z0-9._%+-]{1,64}\s*(?:\[at\]|\(at\)|\{at\})\s*[A-Za-z0-9.-]+\.[A-Za-z]{2,24}/gi, '•••邮箱•••');
   s = s.replace(/(https?:\/\/[^\s/]+\/(?:sharecode|share|webhook|hooks?|token|auth|session|password-reset|reset-password|reset|verify|magic-link|invite|activate|confirm|confirmation|sso|oauth|callback|login)\/)[^\s/?#]+/gi, '$1•••');
@@ -212,6 +225,8 @@ export function redactText(value) {
   s = s.replace(/(?<!\d)(?:\d{4}\.){3}\d{4,7}(?!\d)/g, '•••卡号•••');
   // 空格分隔卡号/身份证（4-4-4-4 等分组）
   s = s.replace(/(?<!\d)(?:\d{4}[ ]){3}\d{4,7}(?!\d)/g, '•••卡号•••');
+  // batch24a M4：下划线/斜杠分组卡号同口径
+  s = s.replace(/(?<!\d)(?:\d{4}[_/]){3}\d{4,7}(?!\d)/g, '•••卡号•••');
   s = s.replace(/(?<!\d)(?:\d{4}-){3}\d{4,7}(?!\d)/g, '•••卡号•••');
   s = s.replace(/(?<!\d)\d{4}(?:-\d{4}){2}-\d{1,7}(?!\d)/g, '•••卡号•••');
   s = s.replace(/(?<!\d)\d{6}[ ]\d{8}[ ]\d{3}[\dXx](?!\d)/g, '•••身份证•••');
@@ -228,6 +243,9 @@ export function redactText(value) {
   s = s.replace(/([?&](?:sharecode|token|api[_-]?key|auth|session|cookie|otp|phone|webhook|key|sign|signature|code|csrf|secret|password|verification|passcode|mfa|sms|magic[_-]?link)=)[^&\s]+/gi, '$1•••');
   s = s.replace(/https?:\/\/[^\s]*\/(?:open-apis\/bot|webhook)[^\s]*/gi, '•••webhook•••');
   s = s.replace(/(https?:\/\/)[^@\s/:]+:[^@\s/]+@/gi, '$1•••@');
+  // batch24a H2：任意 scheme 连接串凭据（postgres/redis/mongo/
+  // amqp/ftp/mysql 等 scheme://user:pass@ 与 scheme://:pass@）
+  s = s.replace(/\b([a-z][a-z0-9+.-]{1,30}:\/\/)[^@\s/:]*:[^@\s/]+@/gi, '$1•••@');
   s = s.replace(/(https?:\/\/[^\s/]+\/(?:token|auth|session|hooks?)\/)[^\s/?#]+/gi, '$1•••');
   // JSON/复合键（有界量词防二次回溯）
   s = s.replace(

@@ -4,7 +4,7 @@
 // 统一入口校验：形态不对 = invalid，业务拒绝 = rejected，缺失 = missing，
 // 三者都不报正常。业务字段本身不在此校验（归 semantics 逐项语义）。
 import { payloadRejection, simulatedMarker, isStrictDateString, isTruthyFlag, isExplicitFalseFlag,
-  normalizeEnvelopeKey, hasRevokedRow } from './muse-wiring-state.mjs';
+  normalizeEnvelopeKey, hasRevokedRow, hasAccessorProperty } from './muse-wiring-state.mjs';
 
 const isPlain = (v) => !!v && typeof v === 'object' && !Array.isArray(v) &&
   (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null);
@@ -77,6 +77,9 @@ const normStatus = (v) => String(v).trim().toLowerCase()
 export function validateEnvelope(payload, { kind = 'any', structuralOnly = false } = {}) {
   if (payload == null) return { ok: false, state: 'missing', reason: '回包缺失' };
   if (!isPlain(payload)) return { ok: false, state: 'invalid', reason: '回包信封必须是普通对象' };
+  // batch24a H3：访问器属性校验后翻转（TOCTOU），structuralOnly 亦拒绝
+  if (hasAccessorProperty(payload))
+    return { ok: false, state: 'invalid', reason: '回包含访问器属性，判定不可信' };
   let keys;
   try { keys = Object.keys(payload); } catch { return { ok: false, state: 'invalid', reason: '回包不可读' }; }
   for (const k of keys) {

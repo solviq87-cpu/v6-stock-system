@@ -358,7 +358,7 @@ export function createServerAuth({
   function revokeSession(sid) {
     // 无论记录是否存在/毒化，先吊销全部已签发快照（batch21 B-H1）
     // batch22 P7：先落内存墓碑，store 写失败 verify 也不复活
-    if (typeof sid === 'string' && sid) revokedSids.set(sid, now());
+    if (validId(sid)) revokedSids.set(sid, now()); // batch24b：墓碑只记合法 sid，任意长串不撑内存（签发/验签同口径 validId）
     revokeIssued(sid);
     let record;
     try { record = sessionStore.get(sid); } catch { return false; }
@@ -377,7 +377,7 @@ export function createServerAuth({
     const r = normalizeRole(role);
     if (r === 'unknown') throw new Error('server-auth: role 只接受 edit/view');
     const tombstone = () => {
-      if (typeof sid === 'string' && sid) revokedSids.set(sid, now());
+      if (validId(sid)) revokedSids.set(sid, now()); // batch24b：墓碑只记合法 sid，任意长串不撑内存（签发/验签同口径 validId）
       revokeIssued(sid);
     };
     if (typeof sid === 'string' && revokedSids.has(sid)) return false;

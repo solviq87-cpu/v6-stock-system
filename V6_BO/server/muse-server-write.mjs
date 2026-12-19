@@ -293,13 +293,33 @@ export function createWriteExecutor({
       return { ok: false, state, status, reason };
     };
 
+    // batch24b：身份字段单次捕获，spread 毒化 getter 翻转 sid 曾把
+    // 他人 sid 注入 apply 上下文；后续只用捕获值+gate 真源组装。
     let sessionSane = false;
+    let cap = null;
     try {
-      sessionSane = !!session && typeof session.sub === 'string' && !!session.sub &&
-        typeof session.sid === 'string' && !!session.sid &&
-        ['edit', 'view'].includes(session.role) &&
-        Number.isFinite(session.expiresAt) && now() < session.expiresAt &&
-        !isTruthyFlag(session.revoked);
+      // 身份字段为 accessor（getter 翻转）一律拒绝：合法会话是数据属性，
+      // 计数型 getter 可对任意固定读序分别喂 gate 与捕获值。
+      if (session && typeof session === 'object') {
+        for (const k of ['sub', 'sid', 'role', 'expiresAt', 'revoked', 'accountIds']) {
+          let obj = session;
+          while (obj && obj !== Object.prototype) {
+            const d = Object.getOwnPropertyDescriptor(obj, k);
+            if (d) {
+              if (d.get || d.set) throw new Error('session-accessor');
+              break;
+            }
+            obj = Object.getPrototypeOf(obj);
+          }
+        }
+      }
+      cap = { sub: session?.sub, sid: session?.sid, role: session?.role,
+        expiresAt: session?.expiresAt, revoked: session?.revoked };
+      sessionSane = !!session && typeof cap.sub === 'string' && !!cap.sub &&
+        typeof cap.sid === 'string' && !!cap.sid &&
+        ['edit', 'view'].includes(cap.role) &&
+        Number.isFinite(cap.expiresAt) && now() < cap.expiresAt &&
+        !isTruthyFlag(cap.revoked);
     } catch { sessionSane = false; }
     if (!sessionSane) {
       return deny(401, 'unauthenticated', 'unauthenticated');
@@ -326,7 +346,14 @@ export function createWriteExecutor({
       const g = authority && typeof authority.gate === 'function'
         ? authority.gate({ session, now: now() }) : { ok: false };
       if (!g.ok) return deny(401, 'unauthenticated', 'unauthenticated');
-      session = { ...session, role: g.role, sub: g.sub,
+      const extra = {};
+      try {
+        for (const [k, v] of Object.entries(originalSession))
+          if (!['sub', 'sid', 'role', 'expiresAt', 'revoked', 'accountIds']
+            .includes(k)) extra[k] = v;
+      } catch { /* 毒化附加字段丢弃，身份字段以捕获/gate 为准 */ }
+      session = { ...extra, sid: cap.sid, expiresAt: cap.expiresAt,
+        revoked: cap.revoked, role: g.role, sub: g.sub,
         accountIds: 'accountIds' in g ? g.accountIds : null };
     }
     const perm = permissionFor(session.role, 'POST', route);
@@ -342,7 +369,18 @@ export function createWriteExecutor({
       return deny(400, 'invalid', 'body-must-be-object');
     }
     const { idempotencyKey: _ignored, ...cleanBody } = rawBody;
-    const plan = planWrite({ route, role: session.role, body: cleanBody });
+    // batch24b：先深克隆再校验，嵌套 getter 翻转不让 plan 校验对象
+    // 与摘要/apply 对象分叉；BigInt/非有限数如实 invalid 不抛穿。
+    let clonedBody;
+    try {
+      clonedBody = JSON.parse(JSON.stringify(cleanBody, (k, v) => {
+        if (typeof v === 'bigint' ||
+            (typeof v === 'number' && !Number.isFinite(v)))
+          throw new TypeError('body-non-finite');
+        return v;
+      }));
+    } catch { return deny(400, 'invalid', 'body-not-serializable'); }
+    const plan = planWrite({ route, role: session.role, body: clonedBody });
     if (!plan.ok) return deny(400, 'invalid', redactText(plan.reason));
     // 深拷贝冻结口径：调用方/apply 事后篡改 body 不得影响摘要与回读核对基准。
     const frozenBody = JSON.parse(JSON.stringify(plan.body));
@@ -351,6 +389,20 @@ export function createWriteExecutor({
     const digest = payloadDigest(route, frozenBody);
     if (!prune())
       return deny(503, 'store-unavailable', 'idempotency-store-unavailable');
+    // batch24b：executing 重入在 accountAuthority/prior 之前拦截——
+    // 旧顺序内层先触发 authority，authority 再重入可递归放大且
+    // 产生归属核定副作用；同 scope 的 ALS 上下文只来自外层 apply，
+    // 不构成未授权主体探测面。
+    {
+      const entry = reentry.getStore()?.get(scopeKey);
+      if (entry?.executing) {
+        if (entry.digest !== digest)
+          return { ok: false, state: 'conflict', status: 409, reason: 'idempotency-key-reused-with-different-payload' };
+        return { ok: false, state: 'error-unknown', status: 409,
+          reason: 'same-idempotency-key-reentrant-in-progress',
+          note: '同键写正在执行（重入），结果未知；禁止换键重写，同键重试查终态' };
+      }
+    }
 
     const readExisting = () => {
       const shadow = memFallback.get(scopeKey) ?? null;
