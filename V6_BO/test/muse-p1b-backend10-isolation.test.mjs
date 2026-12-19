@@ -370,9 +370,11 @@ test('审计留痕与三计数：动作可查、签收新增恒 0', () => {
 
 // 中央集成路2：P1-B92 内部 + 9 已接 = 101 逐编号实测分布（漂移
 // 断言：中央接线改变分布时须同步更新本断言与缺口登记）。
-// owner: integrated71 / batch72-only20 / null10(恰 backend10)；
-// hub wired71 / undecided30(batch72-only20 + null10)。
-// wired71 深度不一：recon-health-readback30 真判定(空载荷
+// 中央共享接线后 owner: integrated81(71+backend10) /
+// batch72-only20 / null0；hub wired81 / undecided20(batch72-only)。
+// 模块内登记已同步更新为 integrated owner（根因 A 批），
+// 与 dispatch-truth/hub 现行口径一致。
+// wired81 深度不一：recon-health-readback30 真判定(空载荷
 // incomplete-denominator)、p1b82 后端38 仅 classified 贴标不执行、
 // 12.a p1b82 研究 ingest、MD17/MD18 batch82 时效(route 字段缺失)。
 const P1B_92_PLUS_9 = [
@@ -398,7 +400,7 @@ const P1B_92_PLUS_9 = [
   '11.a', '11.b', '13.a', '30.d', '30.f', '30.g', '40.a', 'STR04',
   'STR09',
 ];
-test('P1-B92+9 接线分布与 owner=null 缺口登记一致', () => {
+test('P1-B92+9 接线分布：backend10已登记owner，batch72-only20不变', () => {
   assert.equal(P1B_92_PLUS_9.length, 101);
   assert.equal(new Set(P1B_92_PLUS_9).size, 101);
   const rows = P1B_92_PLUS_9.map(id => {
@@ -409,39 +411,77 @@ test('P1-B92+9 接线分布与 owner=null 缺口登记一致', () => {
       state: hub.state ?? hub.status ?? null };
   });
   const idsWhere = fn => rows.filter(fn).map(r => r.id);
-  assert.equal(idsWhere(r => r.owner === 'integrated').length, 71);
+  assert.equal(idsWhere(r => r.owner === 'integrated').length, 81);
   assert.deepEqual(idsWhere(r => r.owner === 'batch72'), [
     '16.a', '16.b', '20.a', '21.a', '21.b', '22.b', '25.a', '17.a',
     '27.a', '28.a', '31.a', '31.b', '32.j', '14.b', 'FN090', 'FN115',
     'FN110', 'FN038', 'FN043', 'FN046']);
-  assert.deepEqual(idsWhere(r => r.owner === null),
+  assert.deepEqual(idsWhere(r => r.owner === null), []);
+  assert.deepEqual(idsWhere(r =>
+    r.ownerRoute === 'p1b-backend10-isolation'),
     [...P1B_BACKEND10_IDS]);
-  assert.equal(idsWhere(r => r.wired).length, 71);
-  assert.equal(idsWhere(r => !r.wired).length, 30);
+  assert.equal(idsWhere(r => r.wired).length, 81);
+  assert.equal(idsWhere(r => !r.wired).length, 20);
   assert.ok(rows.filter(r => !r.wired)
     .every(r => r.state === 'undecided'));
   // wired 深度分层，贴标不冒充执行
   assert.equal(idsWhere(r =>
     r.route === 'p1b-recon-health-readback').length, 30);
   assert.equal(idsWhere(r =>
-    r.state === 'classified-isolated-contract').length, 38);
+    r.state === 'classified-isolated-contract').length, 48);
   assert.deepEqual(idsWhere(r => r.id === '12.a' && r.wired), ['12.a']);
   assert.deepEqual(idsWhere(r =>
     ['MD17', 'MD18'].includes(r.id) && r.wired && r.route === null),
     ['MD17', 'MD18']);
-  // 缺口登记与实测一致
+  // 中央接线登记与实测一致：owner=integrated、hub 已接。
   const gap = P1B_BACKEND10_OWNER_NULL_GAP;
   assert.deepEqual([...gap.ids], [...P1B_BACKEND10_IDS]);
-  assert.equal(gap.owner, null);
+  assert.equal(gap.owner, 'integrated');
   assert.equal(gap.countsAsReal, false);
   assert.equal(gap.signoffDelta, 0);
   assert.equal(gap.acceptance, 'not-formally-accepted');
   assert.deepEqual(gap.entries.map(e => e.id), [...P1B_BACKEND10_IDS]);
   for (const e of gap.entries) {
     assert.equal(e.route, P1B_BACKEND10_ROUTES[e.id]);
-    assert.equal(e.owner, null);
-    assert.equal(e.hubWired, false);
+    assert.equal(e.owner, 'integrated');
+    assert.equal(e.hubWired, true);
     assert.equal(e.countsAsReal, false);
   }
-  assert.ok(gap.requiredCentralWiring.length >= 3);
+  assert.ok(gap.remainingSupply.length >= 3);
+});
+
+test('身份层级：session-role 非私密可走、R10 恒须 account、pct 缺失不填零', () => {
+  const be = make();
+  const sessView = { sessionRole: 'view', role: 'view' };
+  const sessEdit = { sessionRole: 'edit', role: 'edit' };
+  // 无 pct seed（真实 quote observation 形状）→ pct=null 如实
+  const seed = be.dispatch('R01', { action: 'seed-origin',
+    code: '600000', day: '2026-12-18', price: 10.5, quoteAt: clock },
+    sessEdit);
+  assert.equal(seed.ok, true);
+  assert.equal(seed.computed.pct, null);
+  assert.equal(seed.identityTier, 'session-role');
+  const read = be.dispatch('R01',
+    { code: '600000', day: '2026-12-18' }, sessView);
+  assert.equal(read.ok, true);
+  assert.equal(read.identityTier, 'session-role');
+  // 原中心缺 pct 时声称 pct 无法核同份，拒绝
+  assert.equal(be.dispatch('R01', { code: '600000',
+    day: '2026-12-18',
+    radar: { code: '600000', price: 10.5, pct: 1.2, quoteAt: clock } },
+    sessEdit).ok, false);
+  // view session-role 写动作拒绝
+  assert.equal(be.dispatch('R03', { action: 'enqueue',
+    day: '2026-12-18', roster: ['600000'], codes: ['600000'] },
+    sessView).ok, false);
+  // R10 session-role 全拒（put/read/public-list），不合并账号证据
+  for (const p of [{ action: 'put', evidenceId: 'e9',
+      visibility: 'private', data: {} },
+    { action: 'read', evidenceId: 'e9' },
+    { action: 'public-list' }])
+    assert.equal(be.dispatch('R10', p, sessEdit).ok, false);
+  // role 与 sessionRole 不符拒绝（防宿主拼凑提权）
+  assert.equal(be.dispatch('R01',
+    { code: '600000', day: '2026-12-18' },
+    { sessionRole: 'view', role: 'edit' }).ok, false);
 });

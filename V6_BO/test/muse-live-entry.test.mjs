@@ -210,3 +210,121 @@ test('候选页挂载：注入接口暴露、留空走注入、刷新清注入�
     el('btn423').click();
     assert.doesNotMatch(el('out423').innerHTML, /宿主注入真实回包/);
   });
+
+// 根因 A 批：backend10 经 dispatchLive→dispatchByTruth→hub 真
+// 执行（合成回包/config 只证调用链，countsAsReal 恒 false）。
+test('backend10 全链：候选供数 R01/R02/R03 执行、缺供数如实、手动不 seed', () => {
+  const now = Date.now();
+  let role = 'edit';
+  const m = createLiveEntryMount({
+    getSessionRole: () => role,
+    getCtx: () => ({ now, tradeDay: '2026-12-18',
+      roster: { '600000': 'a', '600001': 'b' } }),
+    backend10Config: {},
+    getBackend10Ctx: () => ({ sessionRole: role, role }),
+  });
+  const fetched = {
+    '/api/state': { sessionRole: 'edit',
+      marketClock: { day: '2026-12-18' },
+      opportunityRadar: { items: [
+        { id: 'ev1', code: '600000', type: 'breakout', at: now },
+        { code: '600001', type: 'x', at: now }] } },
+    '/api/quant-picks': { items: [{ code: '600000',
+      currentCardObservation: { quote: { price: 10.5, at: now,
+        tradeDay: '2026-12-18', priceType: 'latest' } } }] },
+    '/api/v6/matches': { totalStocks: 5582, totalScanned: 100,
+      items: [{ code: '600000' }] },
+  };
+  for (const id of ['R01', 'R02', 'R03']) {
+    const r = m.dispatchLive(id, { fetchedByRoute: fetched });
+    assert.equal(r.owner, 'integrated', id);
+    assert.equal(r.ownerRoute, 'p1b-backend10-isolation', id);
+    assert.equal(r.countingVerdict, 'isolated-ok', id);
+    assert.equal(r.ok, false, `${id} 隔离执行不假绿`);
+    assert.equal(r.ownerResult.executed, true, id);
+    assert.equal(r.ownerResult.identityTier, 'session-role', id);
+    assert.equal(r.ownerResult.supply.seeded, 1, id);
+    assert.equal(r.ownerResult.countsAsReal, false, id);
+  }
+  // 无 config 供数：真执行到 handler 后如实 missing/rejected
+  const expect = { R10: 'rejected', R11: 'missing', R13: 'missing',
+    R16: 'missing', R19: 'missing', R23: 'missing', SYS50: 'missing' };
+  for (const [id, state] of Object.entries(expect)) {
+    const r = m.dispatchLive(id, { fetchedByRoute: fetched });
+    assert.equal(r.countingVerdict, state, id);
+    assert.equal(r.ok, false, id);
+  }
+  assert.equal(m.backend10Summary().supplied, true);
+  // 身份清除重置自建实例：手动粘贴不 seed（防自贴自证）
+  assert.equal(m.clearRealPayloads('test').backend10Reset, true);
+  const man = m.dispatchLive('R01',
+    { manualText: JSON.stringify(fetched) });
+  assert.equal(man.ownerResult.supply.seeded, 0);
+  assert.equal(man.countingVerdict, 'missing');
+  // view 会话：R01 供数 seed+读回可走，R03 不入队只读状态
+  role = 'view';
+  const v1 = m.dispatchLive('R01', { fetchedByRoute: fetched });
+  assert.equal(v1.countingVerdict, 'isolated-ok');
+  const v3 = m.dispatchLive('R03', { fetchedByRoute: fetched });
+  assert.match(v3.ownerResult.supply.note, /view/);
+  // 无 mount 供给：hub 只贴契约明示 supplyMissing，不冒充执行
+  const bare = mount('edit').dispatchLive('R01',
+    { fetchedByRoute: fetched });
+  assert.equal(bare.countingVerdict, 'classified-isolated-contract');
+  assert.equal(bare.ownerResult.executed, false);
+  assert.ok(bare.ownerResult.supplyMissing.length >= 2);
+});
+
+test('backend10 全供给链：config+account 时 10 条执行闭环（合成）', () => {
+  const now = Date.now();
+  const m = createLiveEntryMount({
+    getSessionRole: () => 'edit',
+    getCtx: () => ({ now, tradeDay: '2026-12-18',
+      roster: { '600000': 'a' } }),
+    backend10Config: {
+      tradingDays: ['2026-12-18', '2026-12-21'],
+      strategies: [1, 1, 0, 0, 1, 0].map((h, i) => ({
+        id: `s${i}`, evaluator: () => ({ hit: !!h, evidence: { i } }) })),
+      radarBackend: { endpoint: '/api/opportunity-radar/receiver',
+        handler: (q) => ({ sampleId: 'orig-1', echo: q }) },
+      suites: { core: () => ({ total: 3, passed: 3, failed: 0 }) },
+    },
+    getBackend10Ctx: () => ({ accountId: 'acct-1', role: 'edit' }),
+  });
+  const fetched = {
+    '/api/state': { marketClock: { day: '2026-12-18' },
+      opportunityRadar: { items: [
+        { id: 'ev1', code: '600000', type: 'breakout', at: now }] } },
+    '/api/quant-picks': { items: [{ code: '600000',
+      currentCardObservation: { quote: { price: 10.5, at: now,
+        tradeDay: '2026-12-18' } } }] },
+    '/api/v6/matches': { totalStocks: 1, totalScanned: 1,
+      items: [{ code: '600000' }] },
+  };
+  const run = (id, manual) => m.dispatchLive(id, manual
+    ? { manualText: JSON.stringify(manual) }
+    : { fetchedByRoute: fetched });
+  for (const id of ['R01', 'R02', 'R03', 'R19', 'R23'])
+    assert.equal(run(id).countingVerdict, 'isolated-ok', id);
+  assert.equal(run('R10', { action: 'put', evidenceId: 'e1',
+    visibility: 'private', data: { note: 'x' } })
+    .countingVerdict, 'isolated-ok');
+  assert.equal(run('R11', {
+    endpoint: '/api/opportunity-radar/receiver', request: { q: 1 } })
+    .ownerResult.computed.sampleId, 'orig-1');
+  const r13 = run('R13',
+    { code: '600000', day: '2026-12-18', input: {} });
+  assert.equal(r13.countingVerdict, 'isolated-ok');
+  run('R16', { action: 'ingest-outcome', code: '600001',
+    day: '2026-12-17', hitCount: 1, outcomePct: 1 });
+  run('R16', { action: 'ingest-outcome', code: '600002',
+    day: '2026-12-17', hitCount: 3, outcomePct: 4 });
+  const r16 = run('R16', { runId: r13.ownerResult.computed.runId });
+  assert.equal(r16.ownerResult.computed.resonance, true);
+  const sys = run('SYS50', { modules: Array.from({ length: 12 },
+    (_, i) => ({ module: String(i + 1).padStart(2, '0'),
+      history: 'h', originImpl: 'o', callPath: 'c',
+      tests: { total: 1, failed: 0 } })) });
+  assert.equal(sys.countingVerdict, 'isolated-ok');
+  assert.equal(sys.signoffDelta, 0);
+});

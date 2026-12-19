@@ -1,7 +1,22 @@
-// 主力资金跨源归一层（开发13/15）。只补归一缺口，不重复解析：
-// - muse-fund-flow.mjs 已解析新浪 MoneyFlow 日级（超大+主力，大单派生）；
-// - muse-minute-fund-flow.mjs 已解析东财分钟候选（五档，授权未定）。
-// 本层输入为各源（东财四档/富途/通达信/新浪日级），
+// 主力资金跨源归一层（开发13/15；2026-12-19 三源整合）。只补归一
+// 缺口，不重复解析：
+// - 东财四档：clist f62/f66/f72/f78/f84（元、占比%）与 fflow 日/分钟
+//   （元、占比%），经 fromEastmoney* 桥接；全市场 fs 只含沪深，
+//   北交所 secid 未核实（见下北交所守卫）；
+// - 腾讯 zljlr：getBoardRankList 当日累计主力合计（万元），只有
+//   合计一档、无四档，阈值仅第三方假设未证实，经
+//   fromTencentZljlrRow 桥接；北交所恒填 0 必须置空；
+// - 新浪 MoneyFlow 日级：muse-fund-flow.mjs 已解析（主力+r0，
+//   余项派生，见 sina 口径注）；北交所旧码仅 stale 证据、新码未验；
+// - muse-minute-fund-flow.mjs 已解析东财分钟候选（授权未定）。
+// 三源口径不同（caliber 字段区分）：跨口径只比方向，量级差登记
+// 为口径差不判冲突、不造合并值、不混加合计（aggregateMainFlow
+// 按口径分组，grandTotalYuan 恒 null）。北交所（920 现行/43/83/
+// 87/88 旧码）在三源均无已验证覆盖：默认未判定置空、原值只进
+// rawExcluded 审计，绝不以 0 或他源值混算；覆盖实测后调用方须
+// 显式 coverageVerified:true 才放行。市场由代码段/显式 market
+// 双证（muse-code-normalize），冲突 invalid、未知段未判定。
+// 本层输入为各源（东财四档/腾讯 zljlr/新浪日级/富途/通达信），
 // 输出统一四档结构。红线：
 // 1) 主力=超大+大 恒等式逐条复算，厂商主力与档位和冲突时未判定，
 // 不挑赢家、不平均、不改值；
@@ -29,16 +44,26 @@
 // ratio 为小数（0.05=5%），|ratio|>1 视为百分值误入，invalid。
 // 富途资金分布常给 in/out：net=in-out 派生并标注，不冒充厂商净额。
 import {payloadRejection, simulatedMarker} from './muse-wiring-state.mjs';
+import {normalizeStockCode} from './muse-code-normalize.mjs';
 
+// caliber 为口径标识：同 caliber 才可比量级/同组求和，跨 caliber
+// 只比方向。coverage 为已验证覆盖范围（北交所三源均未验证）。
 export const MAIN_FLOW_SOURCES = Object.freeze({
-eastmoney: {label: '东方财富', tiers: ['xlarge', 'large', 'medium', 'small'],
-note: '四档+主力，厂商按单大小分档（超大>=100万/大20-100万/中4-20万/小<4万，厂商口径）'},
-futu: {label: '富途', tiers: ['xlarge', 'large', 'medium', 'small'],
+eastmoney: {label: '东方财富', caliber: 'eastmoney-4tier',
+tiers: ['xlarge', 'large', 'medium', 'small'], coverage: 'sh-sz-only-verified',
+note: '四档+主力，厂商按单大小分档（超大>=100万/大20-100万/中4-20万/小<4万，厂商口径）；clist 全市场 fs 不含北交所、北交所 secid 未核实'},
+tencent: {label: '腾讯 zljlr', caliber: 'tencent-zljlr-total',
+tiers: [], coverage: 'sh-sz-only-verified',
+note: 'getBoardRankList 当日累计主力合计（万元），只有合计无四档；阈值（单笔>=20万元或>=6万股）仅第三方假设未证实；北交所恒填0必须置空；分页非同刻须逐行时刻'},
+sina: {label: '新浪 MoneyFlow', caliber: 'sina-moneyflow-daily',
+tiers: ['xlarge'], coverage: 'sh-sz-only-verified',
+note: '日级仅主力(netamount)+r0，余项=主力-r0 派生残差（仓内另有 netamount=r0+r1+r2 勾稽，余项是否纯大单未证实，不贴大单标签）；中/小单无此源；北交所旧码 stale、新码未验'},
+futu: {label: '富途', caliber: 'futu-4tier',
+tiers: ['xlarge', 'large', 'medium', 'small'], coverage: 'sh-sz-only-verified',
 note: '资金分布四档流入/流出，净额多为 in-out 派生，阈值与东财不同'},
-tdx: {label: '通达信', tiers: ['xlarge', 'large', 'medium', 'small'],
+tdx: {label: '通达信', caliber: 'tdx-4tier',
+tiers: ['xlarge', 'large', 'medium', 'small'], coverage: 'sh-sz-only-verified',
 note: '四档可用性随接口而定，缺档如实 missing，阈值为通达信口径'},
-sina: {label: '新浪 MoneyFlow', tiers: ['xlarge'],
-note: '日级仅超大(r0)+主力，大单=主力-超大派生，中/小单无此源'},
 });
 export const MAIN_FLOW_GRANULARITIES = Object.freeze(['daily', 'minute', 'realtime']);
 const TIER_KEYS = ['xlarge', 'large', 'medium', 'small'];
@@ -59,6 +84,9 @@ function envelope(status, rec, extra = {}) {
 return {status, verdict: status === 'ok' || status === 'partial'? 'usable': 'undecided',
 usable: status === 'ok' || status === 'partial',
 code: rec?.code?? null, source: rec?.source?? null,
+market: null, legacyBse: false,
+caliber: MAIN_FLOW_SOURCES[rec?.source]?.caliber?? null,
+coverage: MAIN_FLOW_SOURCES[rec?.source]?.coverage?? null,
 sourceLabel: MAIN_FLOW_SOURCES[rec?.source]?.label?? null,
 granularity: rec?.granularity?? null, date: rec?.date?? null,
 time: rec?.time?? null, semantics: null,
@@ -68,7 +96,8 @@ tiers: Object.fromEntries(TIER_KEYS.map(k => [k, emptyTier()])),
 main: {netYuan: null, ratio: null, kind: null, vendorNetYuan: null, derivedNetYuan: null},
 denominator: {turnoverYuan: null, source: null, impliedYuan: null},
 checks: {mainSumOk: null, balanceOk: null, ratioDenominatorOk: null, ratioSumOk: null},
-missingTiers: [...TIER_KEYS], issues: [], fetchedAt: rec?.fetchedAt?? null,...extra};
+missingTiers: [...TIER_KEYS], issues: [], fetchedAt: rec?.fetchedAt?? null,
+rawExcluded: null,...extra};
 }
 
 // 单条已解析记录归一。status: ok|partial|undecided|invalid|missing。
@@ -94,10 +123,31 @@ const semantics = rec.semantics?? DEFAULT_SEMANTICS[rec.granularity];
 if (!['daily-total', 'cumulative', 'incremental', 'snapshot'].includes(semantics) ||
 (rec.granularity === 'daily' && semantics!== 'daily-total'))
 issues.push('bad-semantics');
-if (issues.length) return envelope('invalid', rec, {issues, semantics: semantics?? null});
+// 市场双证：显式 market 与代码段冲突 invalid；未知段不猜，
+// 后续未判定（无法排除北交所/指数/基金，不得混算）。
+let market = null, legacyBse = false, marketUnknown = false;
+if (/^\d{6}$/.test(rec.code?? '')) {
+const nc = normalizeStockCode(rec.code,
+rec.market!= null? {market: rec.market}: {});
+if (nc.status === 'ok') { market = nc.market; legacyBse = nc.legacy;}
+else if (nc.status === 'unknown') marketUnknown = true;
+else issues.push('market-code-conflict');
+}
+// 口径外档位拒绝：腾讯 zljlr 无四档（hsfundtab 四档是另一口径，
+// 不得塞入）、新浪只有 r0（r1/r2 不得冒充大/中单）。
+const allowedTiers = MAIN_FLOW_SOURCES[rec.source]?.tiers;
+if (allowedTiers && rec.tiers && typeof rec.tiers === 'object')
+for (const k of TIER_KEYS)
+if (rec.tiers[k]!= null &&!allowedTiers.includes(k))
+issues.push(`tier-${k}-not-in-source-caliber`);
+if (issues.length) return envelope('invalid', rec,
+{issues, semantics: semantics?? null, market, legacyBse});
 
 const scale = rec.unit === 'wan-yuan'? 10000: 1;
-const out = envelope('ok', rec, {semantics});
+const out = envelope('ok', rec, {semantics, market, legacyBse});
+// 北交所守卫：三源覆盖均未验证（腾讯恒0/东财 fs 不含且 secid
+// 未核/新浪旧码 stale），默认整条未判定置空，见文末剥离逻辑。
+const bseUnverified = market === 'bj' && rec.coverageVerified!== true;
 const tiersIn = (rec.tiers && typeof rec.tiers === 'object')? rec.tiers: {};
 for (const k of TIER_KEYS) {
 const t = tiersIn[k];
@@ -134,15 +184,18 @@ if (vendorMain!== null && mainRatio!== null &&
 Math.sign(vendorMain)!== Math.sign(mainRatio)) issues.push('main-ratio-sign-mismatch');
 
 const xl = out.tiers.xlarge.netYuan, lg = out.tiers.large.netYuan;
-// 新浪型缺口：有主力+超大、无大单时大单派生（标注 derived，不冒充厂商档）
+// 新浪型缺口：有主力+r0、无大单时余项派生。新浪余项是否纯
+// 大单未证实（netamount=r0+r1+r2 勾稽并存），标残差不贴大单
+// 标签；其余源标 derived-main-minus-xlarge。均不冒充厂商档。
 if (lg === null && vendorMain!== null && xl!== null) {
 out.tiers.large = {netYuan: vendorMain - xl, ratio: null,
-kind: 'derived-main-minus-xlarge', missing: false};
+kind: rec.source === 'sina'? 'derived-main-minus-r0-residual'
+: 'derived-main-minus-xlarge', missing: false};
 }
 // 大单若由主力反推则 xl+lg 恒等循环,不可作复算证据;其余
 // (厂商净额、富途 in-out 派生)均可求和。
 const derivedMain = (xl!== null && out.tiers.large.netYuan!== null &&
-out.tiers.large.kind!== 'derived-main-minus-xlarge')
+!String(out.tiers.large.kind).startsWith('derived-main-minus-'))
 ? xl + out.tiers.large.netYuan: null;
 
 // 恒等式复算：厂商主力 vs 超大+大（两档均为厂商值时才可复算）
@@ -213,9 +266,25 @@ out.main.ratio = out.tiers.xlarge.ratio + out.tiers.large.ratio;
 }
 out.issues = issues;
 if (issues.some(i => i.includes('malformed') || i.includes('non-numeric') ||
-i.includes('out-of-range') || i.includes('absurd') || i === 'turnover-invalid'))
+i.includes('out-of-range') || i.includes('absurd') || i === 'turnover-invalid' ||
+i.includes('not-in-source-caliber')))
 out.status = 'invalid';
-else if (conflict || out.main.netYuan === null) {
+else if (bseUnverified || marketUnknown) {
+// 北交所/未知市场：原值剥离到 rawExcluded 审计，主力与档位
+// 一律置空 missing，未判定不进任何合计/排序（腾讯恒0同此）。
+out.status = 'undecided';
+issues.push(bseUnverified? 'bse-mainflow-coverage-unverified'
+: 'market-unknown-not-mixable');
+if (bseUnverified && rec.source === 'tencent' && vendorMain === 0)
+issues.push('bse-tencent-zljlr-constant-zero-excluded');
+out.rawExcluded = {mainNetYuan: vendorMain, derivedNetYuan: derivedMain,
+tiersNetYuan: Object.fromEntries(TIER_KEYS.map(k =>
+[k, out.tiers[k].netYuan]))};
+out.main = {netYuan: null, ratio: null, kind: null,
+vendorNetYuan: null, derivedNetYuan: null};
+for (const k of TIER_KEYS) out.tiers[k] = emptyTier();
+out.missingTiers = [...TIER_KEYS];
+} else if (conflict || out.main.netYuan === null) {
 out.status = 'undecided';
 if (out.main.netYuan === null &&!conflict) issues.push('main-undeterminable');
 } else if (out.missingTiers.length || out.checks.ratioDenominatorOk === null &&
@@ -244,6 +313,63 @@ mainNet: p.mainNetYuan,
 tiers: {xlarge: {net: p.xlargeNetYuan}, large: {net: p.largeNetYuan},
 medium: {net: p.mediumNetYuan}, small: {net: p.smallNetYuan}}};
 }
+// 东财 clist 行（parseClistRow 输出）：金额元、占比为 % 须 /100
+// 转小数。clist 为当日累计快照：默认 realtime/cumulative，调用方
+// 须给 date+time（行内无时点，缺失即归一 invalid，不冒充日级；
+// 收盘定版须显式 granularity:'daily' 且 time:null）。
+export function fromEastmoneyClistRow(row, {date, time = null,
+granularity = 'realtime', fetchedAt = null} = {}) {
+if (!row || typeof row!== 'object' ||!row.code) return null;
+const pct = v => fin(v)? v / 100: undefined;
+const tier = (net, p) => fin(net)? {net, ratio: pct(p)}: undefined;
+return {source: 'eastmoney', code: row.code, granularity, date,
+time: granularity === 'daily'? null: time, unit: 'yuan',
+semantics: granularity === 'daily'? 'daily-total': 'cumulative',
+turnoverYuan: fin(row.amountYuan) && row.amountYuan > 0?
+row.amountYuan: undefined,
+mainNet: fin(row.mainNetYuan)? row.mainNetYuan: undefined,
+mainRatio: pct(row.mainNetPct),
+tiers: {xlarge: tier(row.superLargeNetYuan, row.superLargeNetPct),
+large: tier(row.largeNetYuan, row.largeNetPct),
+medium: tier(row.mediumNetYuan, row.mediumNetPct),
+small: tier(row.smallNetYuan, row.smallNetPct)}, fetchedAt};
+}
+// 东财 fflow 行（parseFundFlow rows）：日行 time='YYYY-MM-DD'、
+// 分钟行 time='YYYY-MM-DD HH:MM'，金额元、占比 % 须 /100。
+// 粒度由行内时点形态决定，不由调用方改称。
+export function fromEastmoneyFundFlowRow(row, code, {fetchedAt = null} = {}) {
+if (!row || typeof row!== 'object' || typeof row.time!== 'string')
+return null;
+const m = /^(\d{4}-\d{2}-\d{2})(?: (\d{2}:\d{2}))?$/.exec(row.time);
+if (!m) return null;
+const pct = v => fin(v)? v / 100: undefined;
+const tier = (net, p) => fin(net)? {net, ratio: pct(p)}: undefined;
+return {source: 'eastmoney', code, granularity: m[2]? 'minute': 'daily',
+date: m[1], time: m[2]?? null, unit: 'yuan',
+semantics: m[2]? 'cumulative': 'daily-total',
+mainNet: fin(row.mainNetYuan)? row.mainNetYuan: undefined,
+mainRatio: pct(row.mainNetPct),
+tiers: {xlarge: tier(row.superLargeNetYuan, row.superLargeNetPct),
+large: tier(row.largeNetYuan, row.largeNetPct),
+medium: tier(row.mediumNetYuan, row.mediumNetPct),
+small: tier(row.smallNetYuan, row.smallNetPct)}, fetchedAt};
+}
+// 腾讯 zljlr 行：{code|dm, zljlr（万元）}，board_code='bjs' 为
+// 北交所。当日累计合计、无四档无占比；分页非同刻，须逐行给
+// date+time（缺时刻归一 invalid）。收盘定版须显式 daily。
+// 北交所恒 0 不在此改值，由归一层守卫置空未判定。
+export function fromTencentZljlrRow(row, {date, time = null,
+granularity = 'realtime', fetchedAt = null} = {}) {
+if (!row || typeof row!== 'object') return null;
+const code = row.code?? row.dm;
+if (!/^\d{6}$/.test(code?? '') ||!fin(row.zljlr)) return null;
+return {source: 'tencent', code,
+market: row.board_code === 'bjs'? 'bj': undefined,
+granularity, date, time: granularity === 'daily'? null: time,
+unit: 'wan-yuan',
+semantics: granularity === 'daily'? 'daily-total': 'cumulative',
+mainNet: row.zljlr, fetchedAt};
+}
 
 // 多源批次：按粒度严格分组；冲突只在同粒度同日（分钟/实时同刻）内判定；
 // 跨粒度永不合并、永不互相印证。expectedSources 缺席如实列 missing，
@@ -253,7 +379,7 @@ const list = Array.isArray(records)? records: [];
 const normalized = list.map(normalizeMainFlow);
 const groups = Object.fromEntries(MAIN_FLOW_GRANULARITIES.map(g =>
 [g, {granularity: g, records: [], agreement: null, mainRangeYuan: null,
-conflicts: [], missingSources: []}]));
+conflicts: [], caliberDifferences: [], missingSources: []}]));
 const rejected = [];
 for (const r of normalized) {
 if ((code && r.code!== code) || (date && r.date!== date) ||
@@ -278,22 +404,32 @@ for (const r of usable) {
 const key = `${r.date}|${r.time?? ''}`;
 byMoment.set(key, [...(byMoment.get(key)?? []), r]);
 }
-let compared = 0;
+let compared = 0, directionOnly = false;
 for (const sameMoment of byMoment.values()) {
 if (sameMoment.length < 2) continue;
 compared++;
 const mains = sameMoment.map(r => r.main.netYuan);
 const lo = Math.min(...mains), hi = Math.max(...mains);
+const sameCaliber = new Set(sameMoment.map(r => r.caliber)).size === 1;
+// 跨口径（东财四档/腾讯 zljlr/新浪日级阈值与档位构成不同）
+// 只比方向：符号相反仍冲突；量级差登记口径差，不判冲突、
+// 不给区间共识、不造合并值。同口径才比量级。
 if (Math.sign(lo)!== Math.sign(hi) && lo!== 0 && hi!== 0)
 g.conflicts.push({type: 'main-sign-conflict',
 sources: sameMoment.map(r => r.source), valuesYuan: mains});
-else if (!close(lo, hi, 0.2, 100000))
+else if (!sameCaliber) {
+directionOnly = true;
+g.caliberDifferences.push({sources: sameMoment.map(r => r.source),
+calibers: sameMoment.map(r => r.caliber), valuesYuan: mains,
+note: '跨口径仅方向一致,量级不可比不混算'});
+} else if (!close(lo, hi, 0.2, 100000))
 g.conflicts.push({type: 'main-magnitude-conflict',
 sources: sameMoment.map(r => r.source), valuesYuan: mains});
 else g.mainRangeYuan = {minYuan: lo, maxYuan: hi,
-note: '跨源阈值不同,仅区间共识,不造合并值'};
+note: '同口径区间共识,不造合并值'};
 }
 g.agreement = g.conflicts.length? 'conflict'
+: directionOnly? 'agree-direction-only'
 : compared? 'agree': (usable.length? 'single-source-unverified': 'none');
 if (g.conflicts.length)
 for (const r of g.records) { r.verdict = 'undecided'; r.usable = false;}
@@ -303,6 +439,74 @@ const anyConflict = Object.values(groups).some(g => g.conflicts.length);
 return {status: anyConflict? 'undecided': anyUsable? 'ok': 'missing',
 verdict: anyConflict ||!anyUsable? 'undecided': 'usable',
 code: code?? null, date: date?? null, groups, rejected,
-note: '日级/分钟/实时严格分离:跨粒度不合并、不互证;冲突与缺失未判定,不挑赢家'};
+note: '日级/分钟/实时严格分离:跨粒度不合并、不互证;跨口径只比方向;冲突与缺失未判定,不挑赢家'};
+}
+
+// 全市场/多股聚合：按口径分组求和，跨口径永不混加（东财四档
+// 合计、腾讯 zljlr 合计、新浪日级合计各算各的，grandTotalYuan
+// 恒 null）。北交所/未知市场/冲突/缺失一律排除并计数，覆盖
+// 不全时 total 标 partial-coverage，不得称全市场主力。同口径
+// 同股重复整组冲突、重复股全部排除不静默取一。expectedCodes
+// 给定时逐口径核覆盖（未给则 complete=null 未核，不冒充全量）。
+export function aggregateMainFlow(records, {granularity, date,
+expectedCodes} = {}) {
+const list = Array.isArray(records)? records: [];
+const normalized = list.map(normalizeMainFlow);
+const groups = new Map();
+const excluded = {bse: [], marketUnknown: [], conflict: [],
+invalidOrMissing: [], wrongGranularityOrDate: [], duplicate: []};
+for (const r of normalized) {
+if ((granularity && r.granularity!== granularity) ||
+(date && r.date!== date)) {
+excluded.wrongGranularityOrDate.push(r.code); continue;
+}
+if (r.status === 'invalid' || r.status === 'missing') {
+excluded.invalidOrMissing.push(r.code); continue;
+}
+if (r.market === 'bj' &&!r.usable) { excluded.bse.push(r.code); continue;}
+if (!r.market) { excluded.marketUnknown.push(r.code); continue;}
+if (!r.usable) { excluded.conflict.push(r.code); continue;}
+const key = `${r.caliber}|${r.granularity}|${r.date}|${r.time?? ''}`;
+if (!groups.has(key)) groups.set(key, {caliber: r.caliber,
+source: r.source, granularity: r.granularity, date: r.date,
+time: r.time, byCode: new Map(), duplicates: []});
+const g = groups.get(key);
+if (g.byCode.has(r.code)) g.duplicates.push(r.code);
+else g.byCode.set(r.code, r);
+}
+const expected = Array.isArray(expectedCodes)?
+[...new Set(expectedCodes.map(c =>
+typeof c === 'string'? c: c?.code).filter(Boolean))]: null;
+const outGroups = [...groups.values()].map(g => {
+for (const code of g.duplicates) {
+g.byCode.delete(code); excluded.duplicate.push(code);
+}
+const rows = [...g.byCode.values()];
+const includedCodes = rows.map(r => r.code);
+const missingCodes = expected?
+expected.filter(c =>!includedCodes.includes(c)): null;
+const byMarket = {};
+for (const r of rows) {
+byMarket[r.market]??= {count: 0, mainNetYuan: 0};
+byMarket[r.market].count++;
+byMarket[r.market].mainNetYuan += r.main.netYuan;
+}
+return {caliber: g.caliber, source: g.source,
+granularity: g.granularity, date: g.date, time: g.time,
+count: rows.length, includedCodes,
+totalMainNetYuan: rows.reduce((s, r) => s + r.main.netYuan, 0),
+byMarket, duplicates: g.duplicates,
+complete: expected? missingCodes.length === 0 &&
+!g.duplicates.length: null,
+missingCodes,
+coverageNote: expected && missingCodes.length?
+'partial-coverage:缺失/北交所未计入,不得称全市场主力'
+: expected? 'expected-codes-covered'
+: 'coverage-unverified:未给expectedCodes,不冒充全市场'};
+});
+return {status: outGroups.length? 'ok': 'missing',
+granularity: granularity?? null, date: date?? null,
+groups: outGroups, grandTotalYuan: null, excluded,
+note: '按口径分组不混算:跨口径无总和;北交所缺失排除计数不填零'};
 }
 export {TIER_LABEL as MAIN_FLOW_TIER_LABEL};

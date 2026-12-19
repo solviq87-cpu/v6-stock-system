@@ -111,6 +111,11 @@ export function parseSinaQuote(text,expectedDate){
     // batch77: 代码键须 sh/sz/bj+六位;数值字段严格十进制,
     // 十六进制/科学计数/空串强转不冒充真实行情。
     const keyOk=/^(sh|sz|bj)\d{6}$/.test(m[1]);
+    // 任务D真实注入缺陷：指数行（沪000/深399/北899号段）量额单位
+    // 与个股不同（深指量为股、额/量≈个股均价而非指数点位），
+    // 个股均价检查误判 invalid。指数改走点位千倍域量额守卫
+    // （同 muse-index-quote 口径），其余检查不放宽。
+    const isIndex=/^(sh000|sz399|bj899)\d{3}$/.test(m[1]);
     const strictBad=[1,2,3,4,5,6,7,8,9,...Array.from({length:20},(_,k)=>k+10)]
       .some(i=>p[i]!==''&&p[i]!=null&&!/^-?\d+(?:\.\d+)?$/.test(String(p[i]).trim()));
     const num=i=>{const raw=String(p[i]??'').trim();
@@ -118,14 +123,21 @@ export function parseSinaQuote(text,expectedDate){
       const v=Number(raw);return Number.isFinite(v)?v:null;};
     const inconsistent=!keyOk||strictBad||
       // 均价=额/量须落在当日高低附近,量额与价格区间矛盾=错位拼包
-      (num(3)>0&&num(8)>0&&num(9)>0&&num(4)>0&&num(5)>0&&
+      (!isIndex&&num(3)>0&&num(8)>0&&num(9)>0&&num(4)>0&&num(5)>0&&
         (num(9)/num(8)<num(5)*0.9||num(9)/num(8)>num(4)*1.1))||
+      (isIndex&&num(3)>0&&((num(8)>0)!==(num(9)>0)||
+        (num(8)>0&&num(9)>0&&(num(9)/num(8)<num(3)/10000||
+          num(9)/num(8)>num(3)*10000))))||
       (num(4)!=null&&num(5)!=null&&num(4)<num(5))||
       [1,2,4,5,8,9].some(i=>num(i)!=null&&num(i)<0)||
       (num(3)>0&&(!(num(1)>0)||!(num(2)>0)||!(num(4)>0)||!(num(5)>0)||!(num(8)>0)||!(num(9)>0)||num(3)>num(4)||num(3)<num(5)||num(1)>num(4)||num(1)<num(5)))||
       !/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(p[31]||'')||!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(p[30]||'')||new Date(p[30]+'T00:00:00Z').toISOString().slice(0,10)!==p[30];
     out[m[1]]={status:inconsistent||badExpected?'invalid':!(num(3)>0)?'halted-or-missing':(Date.parse(p[30]+'T'+p[31]+'+08:00')>Date.now()+5*60000)?'invalid':expectedDate&&p[30]!==expectedDate?'stale':'ok',kind:'native',
       code:keyOk?m[1].slice(2):null,
+      // 任务D：保留 p[0] 名称（此前丢弃，FD138/roster 只能外部补）；
+      // 空/占位 '0' 如实 null，不改既有 status 口径。
+      name:p[0]&&p[0].trim()&&p[0].trim()!=='0'?p[0].trim():null,
+      isIndex,
       open:num(1),prevClose:num(2),price:num(3),high:num(4),low:num(5),
       volume:num(8),amount:num(9),date:p[30],time:p[31]};
   }

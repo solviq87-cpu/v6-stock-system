@@ -31,6 +31,12 @@ import { dispatchBatch72 } from './muse-batch72-dispatch.mjs';
 // 拒绝路由逐条登记并降级展示，不因其余路由正常而掩盖。
 import { payloadRejection } from './muse-wiring-state.mjs';
 import { normalizeHubResult } from './muse-hub-shape.mjs';
+// 根因 A 批：backend10 真实调用链。mount 持有单实例（宿主给
+// backend10 实例或 backend10Config 由 mount 建一份，状态跨
+// dispatchLive 保留：扫描队列/证据/R13 run 供 R16），派发经
+// dispatchByTruth→hub 执行；无供给时 hub 只贴契约明示缺供数。
+import { createP1bBackend10HubBackend, P1B_BACKEND10_IDS }
+  from './muse-integration-hub.mjs';
 
 export const LIVE_ENTRY_ACCEPTANCE = DISPATCH_TRUTH_ACCEPTANCE;
 export const LIVE_ENTRY_MAX_ROUTES = 64;
@@ -99,10 +105,18 @@ const SUPPLEMENTARY_REJECT = new Set(
 
 export function createLiveEntryMount({
   getSessionRole, getCtx, onPayloadsChanged,
+  backend10, backend10Config, getBackend10Ctx,
 } = {}) {
   // 注入态与宿主身份同生同清：宿主须在 401/身份或交易日变化/
   // 刷新时调 clearRealPayloads，旧身份回包不得串到新会话判定。
   let injected = null; // {table, source, tradeDay, injectedAt}
+  // backend10 单实例：宿主实例优先；只给 config 时 mount 自建
+  // 一份并在 clearRealPayloads 时重建（旧身份队列/证据/run 不
+  // 串新会话）；宿主实例的内部状态 mount 无法清，如实标注。
+  const ownBackend10 = !backend10 && backend10Config !== undefined;
+  let backend10Instance = backend10
+    ?? (ownBackend10 ? createP1bBackend10HubBackend(backend10Config)
+      : null);
 
   const notify = (event) => {
     try { onPayloadsChanged?.(event); } catch { /* 宿主回调异常不影响判定 */ }
@@ -138,9 +152,34 @@ export function createLiveEntryMount({
   function clearRealPayloads(reason) {
     const had = injected !== null;
     injected = null;
+    // 身份清除同步重置 mount 自建 backend10（队列/证据/run 不
+    // 串新会话）；宿主实例不在 mount 所有权内，不冒充已清。
+    let backend10Reset = false;
+    if (ownBackend10) {
+      backend10Instance =
+        createP1bBackend10HubBackend(backend10Config);
+      backend10Reset = true;
+    }
     if (had) notify({ type: 'cleared', reason: String(reason ?? '') });
-    return Object.freeze({ cleared: had,
+    return Object.freeze({ cleared: had, backend10Reset,
+      backend10HostOwned: Boolean(backend10),
       acceptance: LIVE_ENTRY_ACCEPTANCE });
+  }
+
+  // backend10 供数/执行状态快照（只报计数与供给面，不回显证据值）。
+  function backend10Summary() {
+    if (!backend10Instance)
+      return Object.freeze({ supplied: false,
+        ids: Object.freeze([...P1B_BACKEND10_IDS]),
+        supplyMissing: Object.freeze(
+          ['backend10 实例或 backend10Config（mount 选项）']),
+        acceptance: LIVE_ENTRY_ACCEPTANCE, signoffDelta: 0 });
+    let summary = null;
+    try { summary = backend10Instance.summary?.() ?? null; }
+    catch { summary = null; }
+    return Object.freeze({ supplied: true,
+      hostOwned: Boolean(backend10), summary,
+      acceptance: LIVE_ENTRY_ACCEPTANCE, signoffDelta: 0 });
   }
 
   // 快照不回显回包值：只报路由名与来源时点，防敏感字段外泄。
@@ -262,6 +301,31 @@ export function createLiveEntryMount({
     try { ctx = getCtx?.() ?? {}; } catch { ctx = {}; }
     const opts = { now: ctx.now, tradeDay: ctx.tradeDay,
       roster: ctx.roster };
+    // backend10 真执行透传：单实例+可信身份只认宿主 provider/
+    // 会话 role/ctx.accountId，载荷自报不采；supplySource 区分
+    // 手动粘贴（hub 不 seed 防自证）与注入/已取真实回包。
+    if (backend10Instance
+        && P1B_BACKEND10_IDS.includes(truth.canonicalId)) {
+      let bctx = null;
+      try { bctx = getBackend10Ctx?.() ?? null; } catch { bctx = null; }
+      if (!bctx || typeof bctx !== 'object' || Array.isArray(bctx)) {
+        let role = 'unknown';
+        try { role = getSessionRole?.() ?? 'unknown'; } catch { /* fail-closed */ }
+        bctx = {
+          ...(typeof ctx.accountId === 'string' && ctx.accountId.trim()
+            ? { accountId: ctx.accountId, role } : {}),
+          ...(['edit', 'view'].includes(role)
+            ? { sessionRole: role, role } : {}),
+        };
+      }
+      opts.backend10 = backend10Instance;
+      opts.ctx = bctx;
+      opts.supplySource = resolved.sourceKind;
+      if (typeof ctx.targetCode === 'string')
+        opts.targetCode = ctx.targetCode;
+      if (typeof ctx.targetDay === 'string')
+        opts.targetDay = ctx.targetDay;
+    }
     const ownerRun = dispatchByTruth(truth.canonicalId, payload, opts);
     const ownerResult = ownerRun.result ?? null;
     const ownerVerdict = ownerResult ? stateOf(ownerResult)
@@ -335,7 +399,7 @@ export function createLiveEntryMount({
 
   return Object.freeze({
     injectRealPayloads, clearRealPayloads, realPayloadSnapshot,
-    resolvePayload, dispatchLive,
+    resolvePayload, dispatchLive, backend10Summary,
     // 真源自洽供宿主挂载前核对（只读，不签收）。
     dispatchTruthSummary: summarizeDispatchTruth,
     verifyDispatchTruth,

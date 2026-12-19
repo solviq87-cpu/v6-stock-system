@@ -104,10 +104,12 @@ test('40卡总览证据缺口：逐卡verdict/缺口列名/汇总与真源对账
     if (ev.routesWithoutFields.length) noFieldCards++;
   }
   assert.ok(missing > 0 && noteAbsent > 0);
-  assert.match(all, new RegExp('缺契约字段 ' + missingCards + ' 卡/' +
-    missing + ' 项'));
-  assert.match(all, new RegExp('note未见 ' + noteAbsent + ' 项'));
-  assert.match(all, new RegExp('含无契约字段路由 ' + noFieldCards + ' 卡'));
+  // 中央共享接线后表头为 card-gap 合并出口汇总（同一真源计数）
+  assert.ok(missingCards > 0 && noFieldCards > 0);
+  assert.match(all, new RegExp('缺契约字段实例 ' + missing + '、'));
+  assert.match(all, new RegExp('note未见 ' + noteAbsent + '、'));
+  assert.match(all, /40卡 gap：contract-full-routes 5/);
+  assert.match(all, /<th>card-gap判定\/归属\/下一步<\/th>/);
   // 逐卡缺口列名：C01 缺字段逐项（截断报总数）、C04 note未见、
   // C20 无证据、C36 本地卡；证据verdict 与 P2-A52 本卡结论分列
   const row = (id) => all.split('<tr>').find(r => r.startsWith('<td>' + id));
@@ -124,5 +126,5 @@ test('40卡总览证据缺口：逐卡verdict/缺口列名/汇总与真源对账
   // D4：改回包输入清总览旧结果
   el('inCardPayload').dispatch('input');
   assert.match(el('outCard').innerHTML, /旧逐卡结果已清空/);
-  assert.doesNotMatch(el('outCard').innerHTML, /证据缺口汇总/);
+  assert.doesNotMatch(el('outCard').innerHTML, /40卡 gap/);
 });

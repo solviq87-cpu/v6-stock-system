@@ -27,8 +27,10 @@ import { WIRE05_IDS } from './muse-batch72-wire05.mjs';
 import { WIRE07_IDS } from './muse-batch72-wire07.mjs';
 import { WIRE10_IDS } from './muse-batch72-wire10.mjs';
 import {
-  P2B_IDS, P3BC_IDS, P3A_WRITE_IDS, P1B82_HUB_IDS, dispatchIntegrated,
+  P2B_IDS, P3BC_IDS, P3A_WRITE_IDS, P1B82_HUB_IDS,
+  P1B_BACKEND10_IDS, dispatchIntegrated,
 } from './muse-integration-hub.mjs';
+import { P1B82_IDS } from './muse-p1b82-isolation.mjs';
 import { P1B_SIMPLE56_IDS } from './muse-p1b-handler-complete.mjs';
 import { P2A_FDGET158 } from './muse-p2a-fdget158.mjs';
 import { BATCH82_IDS } from './muse-batch82-market-timeliness.mjs';
@@ -52,6 +54,11 @@ export const INTEGRATED_BRANCH_IDS = Object.freeze({
   'p1a-dispatch': Object.freeze(
     Object.values(P1A_CLASSIFICATION).flat()),
   'p3a-write-isolated': Object.freeze([...P3A_WRITE_IDS]),
+  // 中央共享接线：P1-B backend10 此前三派发无 owner（101 条中
+  // 仅有 owner=null 的 10 条），现登记 integrated 唯一 owner，
+  // 与 hub 同批同分支名，防两处真源漂移；宿主供给单实例+可信
+  // ctx 时 hub 同步真执行隔离后台，无供给只贴契约明示缺供数。
+  'p1b-backend10-isolation': Object.freeze([...P1B_BACKEND10_IDS]),
   // 中央集成7：p1b82 仅认领此前三派发无 owner 编号（hub 判定
   // 顺序末位），batch72/423 已有判定者不翻 owner、不降级。
   'p1b82-isolation': Object.freeze([...P1B82_HUB_IDS]),
@@ -132,6 +139,18 @@ export const DISPATCH_TRUTH_ROWS = Object.freeze(uniq([
 export const DISPATCH_TRUTH_TABLE = Object.freeze(Object.assign(
   Object.create(null),
   Object.fromEntries(DISPATCH_TRUTH_ROWS.map((r) => [r.id, r]))));
+
+// 中央共享接线防双判定登记：P1-B82 名册 ∩ batch72 owner 的 20 条
+// （batch72-only20）唯一 owner=batch72，hub 不认领（dispatchIntegrated
+// 恒 undecided）、p1b82 命名派发只作补充证据不抢计数判定、
+// dualRunRecommended 恒 false 不补跑影子。名册全取真源派生不手抄；
+// verify 逐条核 owner/成员/影子，任一被 hub 新分支误认领即报 issue。
+export const BATCH72_ONLY_P1B20_IDS = Object.freeze(
+  DISPATCH_TRUTH_ROWS
+    .filter((r) => P1B82_IDS.includes(r.id) && r.owner === 'batch72')
+    .map((r) => r.id));
+export const P1B_BACKEND10_OWNER_IDS = Object.freeze(
+  [...P1B_BACKEND10_IDS]);
 
 // 大小写归一索引：三派发归一口径不一（423/batch72 多为精确匹配、
 // integrated trim+大小写归一），本表统一给出 canonical 编号供调用方
@@ -242,6 +261,8 @@ export function summarizeDispatchTruth() {
     overlaps: Object.freeze(overlaps),
     internalDuplicates: Object.freeze(internalDuplicates),
     precedence: DISPATCH_TRUTH_PRECEDENCE,
+    p1bBackend10Owner: P1B_BACKEND10_OWNER_IDS.length,
+    batch72OnlyP1b20: BATCH72_ONLY_P1B20_IDS.length,
     acceptance: DISPATCH_TRUTH_ACCEPTANCE,
     signoffDelta: 0,
     note: 'byOwner 三项之和 = union（去重计数）；memberships 之和含重叠，'
@@ -283,6 +304,28 @@ export function verifyDispatchTruth() {
   for (const d of DISPATCH_TRUTH_PRECEDENCE)
     for (const id of DISPATCH_MEMBERSHIP_IDS[d])
       if (!seen.has(id)) issues.push(`${d} 成员 ${id} 缺行`);
+  // 中央共享接线防双判定：backend10 恰一 integrated owner 且分支
+  // 唯一；batch72-only20 恰 20 条、owner=batch72、非 integrated/
+  // 423 成员、无影子不双跑（hub 误认领任一即在此暴露）。
+  if (P1B_BACKEND10_OWNER_IDS.length !== 10)
+    issues.push(`backend10 登记 ${P1B_BACKEND10_OWNER_IDS.length} ≠ 10`);
+  for (const id of P1B_BACKEND10_OWNER_IDS) {
+    const r = DISPATCH_TRUTH_TABLE[id];
+    if (!r || r.owner !== 'integrated'
+      || r.ownerRoute !== 'p1b-backend10-isolation'
+      || r.integratedBranches.length !== 1
+      || r.shadowed.length)
+      issues.push(`${id} backend10 owner/分支不唯一`);
+  }
+  if (BATCH72_ONLY_P1B20_IDS.length !== 20)
+    issues.push(`batch72-only 登记 ${BATCH72_ONLY_P1B20_IDS.length} ≠ 20`);
+  for (const id of BATCH72_ONLY_P1B20_IDS) {
+    const r = DISPATCH_TRUTH_TABLE[id];
+    if (!r || r.owner !== 'batch72' || r.members.integrated
+      || r.members.dispatch423 || r.shadowed.length
+      || r.dualRunRecommended)
+      issues.push(`${id} batch72-only20 双判定风险（owner/成员/影子）`);
+  }
   return Object.freeze({ ok: issues.length === 0,
     issues: Object.freeze(issues), summary: s,
     acceptance: DISPATCH_TRUTH_ACCEPTANCE });

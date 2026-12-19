@@ -90,36 +90,47 @@ export const p1bBackend10Contract = id =>
   P1B_BACKEND10_IDS.includes(id)
     ? { id, route: P1B_BACKEND10_ROUTES[id], ...BASE } : null;
 
-// 中央集成路2 owner=null 缺口登记（2026-12-19 实测，P1-B92+9 核查）：
-// 本 10 条是 101 条中仅有的 owner=null——三派发真源未登记、hub
-// dispatchIntegrated 全 undecided/wired:false、入口 dispatchLive
-// fail-closed 未判定、server 无生产 import/注册（隔离路由仅本模块
-// 工厂实例可达）。登记在此供中央接线消费；本批不改共享
-// candidate/hub/dispatch-truth，不冒充已接。中央接线后须同步更新
-// 本登记与专项测试的漂移断言，不得只改一处造成假缺口/假接通。
+// 中央接线登记（2026-12-19 根因 A 批更新，取代此前 owner=null
+// 缺口登记）：dispatch-truth 已登记 integrated 唯一 owner/分支
+// p1b-backend10-isolation；hub dispatchIntegrated 在宿主供给
+// opts.backend10 单实例+可信 ctx 时真执行本模块（路由表载荷
+// 经 hub 供数翻译 seed 后回读），无供给时只贴隔离契约并明示
+// supplyMissing，不冒充执行；live-entry mount 持有单实例并经
+// dispatchLive→dispatchByTruth 透传，候选页供 sessionRole 与
+// 已取回包路由表。仍缺（外部/主工程）：server 生产注册、真实
+// 后台 handler/策略 evaluator/交易日历/回归套件供数、/api/state
+// 暴露会话 accountId（R10 私密证据恒须真 accountId）、真实回包
+// 逐项核与正式签收。导出名保留旧名防消费方断裂，语义以本登记为准。
 export const P1B_BACKEND10_OWNER_NULL_GAP = Object.freeze({
   ids: P1B_BACKEND10_IDS,
-  owner: null,
-  dispatchTruth: 'unregistered',
-  hub: 'undecided/wired:false',
-  liveEntry: 'fail-closed undecided (owner null)',
+  owner: 'integrated',
+  ownerRoute: 'p1b-backend10-isolation',
+  dispatchTruth: 'registered (integrated, unique branch, no shadow)',
+  hub: 'execute-when-host-supplied (opts.backend10+ctx), ' +
+    'else classified-isolated-contract with supplyMissing',
+  liveEntry: 'mount holds single instance, dispatchLive passes ' +
+    'backend10+ctx through dispatchByTruth',
   serverInjection: 'none (no production import/registration)',
   isolatedModule: 'muse-p1b-backend10-isolation',
   factory: 'createP1bBackend10',
   entries: Object.freeze(P1B_BACKEND10_IDS.map(id => Object.freeze({
-    id, route: P1B_BACKEND10_ROUTES[id], owner: null,
-    hubWired: false, countsAsReal: false }))),
-  requiredCentralWiring: Object.freeze([
-    'dispatch-truth 登记唯一 owner/branch（与 hub 分支同批，防两处真源漂移）',
-    'hub 命名/异步分支或 server 路由注册单实例，同步派发不硬塞有状态写链',
-    '可信注入只认宿主：ctx.accountId/role 取服务端会话，config ' +
-      '(tradingDays/strategies/radarBackend/suites) 由宿主注入不认载荷自报',
-    'owner 登记后再经 live-entry/候选页展示，登记前维持 fail-closed',
+    id, route: P1B_BACKEND10_ROUTES[id], owner: 'integrated',
+    hubWired: true, countsAsReal: false }))),
+  remainingSupply: Object.freeze([
+    'R11 原雷达后台 handler、R13 六大策略 evaluator、R19 交易' +
+      '日历、R23 回归套件须宿主/主工程注入，候选页无此供数恒 missing',
+    'R10 须服务端会话 accountId（/api/state 现只给 sessionRole），' +
+      'session-role 身份层级不放行私密证据',
+    'R16 须同实例先跑 R13 得 runId 且结果账本有单/共振样本',
+    'SYS50 须逐模块历史/原实现/调用路径/测试证据清单供数',
+    '真实回包逐项核、自然盘中/触发、正式入口与主工程签收未验',
   ]),
   countsAsReal: false,
   acceptance: 'not-formally-accepted',
   signoffDelta: 0,
 });
+export const P1B_BACKEND10_CENTRAL_WIRING =
+  P1B_BACKEND10_OWNER_NULL_GAP;
 
 const ok = (id, computed, extra = {}) => ({ ok: true, id,
   state: 'isolated-ok', ...BASE, computed: stripSensitive(clone(computed)),
@@ -165,13 +176,28 @@ export function createP1bBackend10(config = {}) {
     audit.push({ seq: ++seq, id, action, result, at: now() });
 
   // 身份门：只认 ctx；载荷自报身份与 ctx 不符即拒（防自报冒充）。
+  // 两层级如实分列（结果 identityTier 标注）：account=服务端会话
+  // accountId+role；session-role=宿主只拿到服务端 sessionRole
+  // （候选页 /api/state 现状，无 accountId）——仅非私密条目可走，
+  // R10 私密证据恒须 account 层级，session-role 不合并多账号证据。
+  function identityTierOf(id, ctx) {
+    if (!isObj(ctx)) return null;
+    if (str(ctx.accountId) && ['edit', 'view'].includes(ctx.role))
+      return 'account';
+    if (id !== 'R10' && ['edit', 'view'].includes(ctx.sessionRole) &&
+        (ctx.role === undefined || ctx.role === ctx.sessionRole))
+      return 'session-role';
+    return null;
+  }
   function identityGate(id, p, ctx) {
-    if (!isObj(ctx) || !str(ctx.accountId))
-      return bad(id, '缺可信 ctx.accountId，隔离后台不认自报身份');
+    if (!identityTierOf(id, ctx))
+      return bad(id, id === 'R10'
+        ? 'R10 私密证据须可信 ctx.accountId+role，session-role 不放行'
+        : '缺可信 ctx（accountId+role 或宿主 sessionRole），不认自报身份');
     if (p.accountId !== undefined && p.accountId !== ctx.accountId)
       return bad(id, '载荷自报 accountId 与可信 ctx 不符');
-    if (p.role !== undefined && ctx.role !== undefined &&
-        p.role !== ctx.role)
+    const role = ctx.role ?? ctx.sessionRole;
+    if (p.role !== undefined && role !== undefined && p.role !== role)
       return bad(id, '载荷自报 role 与可信 ctx 不符');
     return null;
   }
@@ -184,17 +210,21 @@ export function createP1bBackend10(config = {}) {
     R01(p, ctx) {
       const id = 'R01';
       if (p.action === 'seed-origin') {
-        const m = need(p, ['code', 'day', 'price', 'pct', 'quoteAt']);
+        // pct 可缺（真实 quote observation 无 pct 字段）：缺失记
+        // null 如实暴露，不填零、不由 price 反推冒充原值。
+        const m = need(p, ['code', 'day', 'price', 'quoteAt']);
         if (m.length) return miss(id, m);
         if (!code6(p.code) || !dayOk(p.day) || !fin(p.price) ||
-            !fin(p.pct) || !fin(p.quoteAt))
+            (p.pct !== undefined && p.pct !== null && !fin(p.pct)) ||
+            !fin(p.quoteAt))
           return bad(id, 'code/day/price/pct/quoteAt 参数域异常');
         const key = `${p.code}|${p.day}`;
         const prev = marketCenter.get(key);
         if (prev && prev.quoteAt > p.quoteAt)
           return bad(id, '拒绝旧报价回写原行情中心', { key });
         const quote = { code: p.code, day: p.day, price: p.price,
-          pct: p.pct, quoteAt: p.quoteAt, originCenter: 'market-center' };
+          pct: fin(p.pct) ? p.pct : null, quoteAt: p.quoteAt,
+          originCenter: 'market-center' };
         marketCenter.set(key, quote);
         trace(id, 'seed-origin', 'ok');
         return ok(id, { ...quote, fingerprint: fpOf(quote) });
@@ -211,8 +241,10 @@ export function createP1bBackend10(config = {}) {
       if (isObj(p.radar)) {
         if ((p.radar.code !== undefined && p.radar.code !== p.code) ||
             p.radar.quoteAt !== quote.quoteAt ||
-            p.radar.price !== quote.price || p.radar.pct !== quote.pct)
-          return bad(id, '雷达值与原行情中心非同一份（串股/另取/旧值）',
+            p.radar.price !== quote.price ||
+            (p.radar.pct !== undefined && p.radar.pct !== quote.pct))
+          return bad(id, '雷达值与原行情中心非同一份（串股/另取/旧值/' +
+            '原中心缺 pct 无法核声称 pct）',
             { originFingerprint: fpOf(quote) });
       }
       trace(id, 'read-reuse', 'ok');
@@ -708,15 +740,18 @@ export function createP1bBackend10(config = {}) {
     if (gate) { trace(id, 'identity', 'denied'); return gate; }
     const WRITE_ACTIONS = ['seed-origin', 'enqueue', 'start', 'finish',
       'fail', 'put', 'ingest-outcome', 'schedule', 'tick'];
-    if (ctx.role === 'view' && WRITE_ACTIONS.includes(p.action)) {
+    const effRole = ctx.role ?? ctx.sessionRole;
+    if (effRole === 'view' && WRITE_ACTIONS.includes(p.action)) {
       trace(id, 'identity', 'denied');
-      return bad(id, '查看角色不可执行写/调度动作');
+      return { ...bad(id, '查看角色不可执行写/调度动作'),
+        identityTier: identityTierOf(id, ctx) };
     }
     const before = audit.length;
     const r = handlers[id](p, ctx);
     if (audit.length === before)
       trace(id, str(p.action) || 'dispatch', r.ok ? 'ok' : r.state);
-    return { ...r, route: P1B_BACKEND10_ROUTES[id] };
+    return { ...r, route: P1B_BACKEND10_ROUTES[id],
+      identityTier: identityTierOf(id, ctx) };
   }
 
   return { dispatch,

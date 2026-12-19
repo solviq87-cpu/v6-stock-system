@@ -47,10 +47,10 @@ test('H4 archive: old input finishing late is rejected, kept is the newer result
   assert.equal(late.kept.at, 2000);
 });
 
-test('H3 core: stale rechecked after runCoreChain and in catch, label present', () => {
+test('H3 core: stale rechecked after routed core chain and in catch, label present', () => {
   const core = seg("$('btnCoreChain').onclick", "$('btnStock').onclick");
   assert.match(core, /const staleCore = \(\) => gCore !== gen\.core \|\| gIdentity !== gen\.identity/);
-  const run = core.indexOf('await runCoreChain');
+  const run = core.indexOf('await runRoutedCoreChain');
   const recheck = core.indexOf('if (staleCore()) return;', run);
   const write = core.indexOf('out.textContent =', run);
   assert.ok(run >= 0 && recheck > run && write > recheck,

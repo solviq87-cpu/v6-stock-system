@@ -150,7 +150,7 @@ test('D2/D3/D4/D5/D6 状态成功：roster传入、已取回包、清旧结果�
   assert.match(el('outCard').innerHTML, /P2-A52本卡结论 invalid/);
   assert.match(el('outCard').innerHTML, /invalid源于quote价差分歧/);
   assert.match(el('outCard').innerHTML, /候选证据全域（非本卡结论/);
-  assert.match(el('outCard').innerHTML, /手动粘贴回包/);
+  assert.match(el('outCard').innerHTML, /手动粘贴载荷/);
 
   // D5：无复杂字段卡不重复展开全域清单
   el('inCardId').value = 'C04';
@@ -193,7 +193,7 @@ test('D2 状态失败：tradeDay为空fail-closed、roster未提供绑定未核�
   el('inCardId').value = 'C03';
   el('inCardPayload').value = '';
   await el('btnCard').click();
-  assert.match(el('outCard').innerHTML, /页面尚无已取回包/);
+  assert.match(el('outCard').innerHTML, /无注入\/已取回包/);
   assert.match(el('outCard').innerHTML, /roster未提供/);
   assert.doesNotMatch(el('outCard').innerHTML, /本卡结论 consumed-offline/);
 });
@@ -206,7 +206,7 @@ test('D3/D5 静态：多行载荷框、导航入口、文案同步P2-A52', () =>
   const sec = html.slice(html.indexOf('id="secClosure"'),
     html.indexOf('id="outCard"'));
   assert.match(sec, /P2-A52/);
-  assert.match(sec, /留空默认用页面已取回包/);
+  assert.match(sec, /留空依次用宿主注入真实回包、页面已取回包/);
   assert.doesNotMatch(sec, /复杂卡恒 blocked-no-contract、/);
 });
 

@@ -4,12 +4,22 @@
 // 等装箱值不得绕过标志/状态判定。用原生 valueOf 验品牌，不调用输入
 // 对象自有 valueOf/toString（恶意覆盖不执行）；普通对象原样返回。
 const _apply = Reflect.apply;
+// 任务D性能：同一载荷对象在 326 逐项派发中被深扫数百次，每次
+// 三连 try/catch 品牌验是头号热点。装箱内槽不可变、普通对象恒
+// 返回自身，故按对象身份 WeakMap 缓存结果语义精确不变（不缓存
+// 载荷内容，对象被改字段不影响解包结果；WeakMap 不留引用）。
+const _unboxCache = new WeakMap();
 export function unboxPolicyPrimitive(v) {
   if (!v || typeof v !== 'object') return v;
-  try { return _apply(Boolean.prototype.valueOf, v, []); } catch { /* 非 Boolean 装箱 */ }
-  try { return _apply(Number.prototype.valueOf, v, []); } catch { /* 非 Number 装箱 */ }
-  try { return _apply(String.prototype.valueOf, v, []); } catch { /* 非 String 装箱 */ }
-  return v;
+  if (_unboxCache.has(v)) return _unboxCache.get(v);
+  let r = v;
+  try { r = _apply(Boolean.prototype.valueOf, v, []); } catch {
+    try { r = _apply(Number.prototype.valueOf, v, []); } catch {
+      try { r = _apply(String.prototype.valueOf, v, []); } catch { r = v; }
+    }
+  }
+  _unboxCache.set(v, r);
+  return r;
 }
 export function isMeaningfulValue(v, seen = new WeakSet()) {
   if (v == null) return false;
@@ -76,12 +86,28 @@ const HOMO = { 'а':'a','е':'e','о':'o','р':'p','с':'c','у':'y','х':'x','�
 // Unicode 归一单一真源：NFKC（𝐨𝐤/ⓞⓚ/全角→ok）+ 去重音（ók/töken/pässword/
 // fàiled→ok/token/password/failed）+ 零宽剥离 + 同形字表。信封键/值、
 // 敏感键、脱敏文本同口径共用，禁止各模块自写一份。
-export const normalizeConfusableText = (v) => String(v)
-  .normalize('NFKC')
-  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  .replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\ufe00-\ufe0f\u00ad\u180e]/g, '')
-  .replace(/[ａ-ｚＡ-Ｚ０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
-  .split('').map((c) => HOMO[c] || HOMO[c.toLowerCase()] || c).join('');
+// 任务D性能：键名/状态值在逐项派发中重复归一数万次。纯函数
+// 有界缓存：仅短键形字符串（≤64 字、字母数字与 _-./ 空格，
+// 覆盖键名/状态/代码/日期），长文本与凭据形态不入缓存防留存；
+// 满 4096 条整表清空（批内命中率不受影响）。
+const _normCache = new Map();
+const _NORM_CACHEABLE = /^[\p{L}\p{N}_\-./ ]{1,64}$/u;
+export const normalizeConfusableText = (v) => {
+  const s = String(v);
+  const cacheable = _NORM_CACHEABLE.test(s);
+  if (cacheable && _normCache.has(s)) return _normCache.get(s);
+  const r = s
+    .normalize('NFKC')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\ufe00-\ufe0f\u00ad\u180e]/g, '')
+    .replace(/[ａ-ｚＡ-Ｚ０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+    .split('').map((c) => HOMO[c] || HOMO[c.toLowerCase()] || c).join('');
+  if (cacheable) {
+    if (_normCache.size >= 4096) _normCache.clear();
+    _normCache.set(s, r);
+  }
+  return r;
+};
 export const normalizeEnvelopeKey = (k) => normalizeConfusableText(k).trim().toLowerCase().replace(/[^a-z0-9]/g, '');
 // 负向标志真值单一真源：标志存在且非明确否定值即视为成立（locked:2/-1/'blocked!' 不漏）；
 // 明确否定词表按标志语义给出（unlocked/fresh/allowed/passed 等不误伤）。

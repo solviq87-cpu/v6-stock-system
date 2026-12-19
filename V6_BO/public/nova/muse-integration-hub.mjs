@@ -5,8 +5,18 @@ import {dispatchP2b69} from './muse-p2b69-contract-wiring.mjs';
 import {p3bcCheck,P3BC_CLASSIFICATION} from './muse-p3bc-closeout.mjs';
 import {assembleP3bc36Evidence,verifyP3bc36CounterexampleReplay,p3bc36Summary,P3BC36_EVIDENCE_SPEC,P3BC36_REVIEW_CANDIDATE_IDS,P3BC36_EXTERNAL_BLOCKED_IDS,P3BC36_COUNTEREXAMPLES} from './muse-p3bc36-evidence.mjs';
 import {assembleP3bcEvidence,p3bcEvidenceGaps,compareP3bcEvidenceBundles,p3bcEvidenceSummary,P3BC_EV_IDS,P3BC_EV_SPEC,P3BC_EV_SIMPLE13_IDS,P3BC_EV_REVIEW_CANDIDATE_IDS,P3BC_EV_EXTERNAL_BLOCKED_IDS} from './muse-p3bc-ev.mjs';
+import {produceP3bc21Evidence,produceP3bc21Item,p3bc21ProducerStatus,P3BC21_PRODUCER_IDS,P3BC21_LOCAL_COMPUTED_IDS,P3BC21_ARCHIVE_REQUIRED_IDS} from './muse-p3bc21-producer.mjs';
 import {extractField,P2A_FDGET158} from './muse-p2a-fdget158.mjs';
-import {consumeP2A52Card,consumeP2A52Cards,consumeP2A52Candidates,P2A52_CANDIDATE_IDS} from './muse-p2a52-card-candidate.mjs';
+import {consumeP2A52Card,consumeP2A52Cards,consumeP2A52Candidates,P2A52_CANDIDATE_IDS,feedP2A52Card,feedP2A52Cards,resolveP2A52Feed} from './muse-p2a52-card-candidate.mjs';
+// 中央共享接线（8路成果真接候选系统）：P1-B backend10 owner 登记、
+// P3-A69 入口展示派发注入、40卡 card-gap 合并出口。只挂共享
+// hub/candidate/dispatch-truth/core-chain，不新增独立模块；
+// 全部隔离/离线口径，零真实 POST、signoffDelta 0。
+import {P1B_BACKEND10_IDS,P1B_BACKEND10_ROUTES,p1bBackend10Contract,createP1bBackend10} from './muse-p1b-backend10-isolation.mjs';
+import {P3A69_IDS,P3A69_WIRED19_IDS,P3A69_INTERNAL50_IDS,p3a69Group,runP3a69EntryDisplay,createP3a69DisplayGuard} from './muse-p3a69-entry-display.mjs';
+import {createP3a69LocalBackend,P3A69_LOCAL_WIRING} from './muse-p3a69-local-backend.mjs'; // 任务G:P3-A69本地后端写执行+回读+隔离账号权限(零真实POST)
+import {cardGapEvidenceSummary,formatCardGapSummary} from './muse-card-gap.mjs';
+import {auditAllCards} from './muse-card-evidence.mjs';
 import {consumeP2AQuote,P2A_QUOTE_IDS} from './muse-p2a-quote.mjs';
 import {classifyP3a} from './muse-p3a-write-classify.mjs';
 import {checkP3aClaims,ownClaimValue} from './muse-p3a-role-gate.mjs';
@@ -31,9 +41,15 @@ import {verifyLedgerReconReadback,createLedgerReconReadbackHandler,RECON2_ROUTE}
 import {P3A58_IDS,P3A58_SENSITIVE15_IDS,P3A58_EXTERNAL8_IDS,P3A58_FIELD,runSensitive15Isolated,runP3a58ExternalGate,runP3a58Isolated,p3a58Reconcile} from './muse-p3a58-sensitive-isolated.mjs';
 import {P3BC15_IDS,P3BC15_STATE_IDS,P3BC15_INTERNAL_IDS,P3BC15_EXTERNAL_IDS,runStateInjection,runUi05Isolated,runP3bc15ExternalGate,runP3bc15Isolated,p3bc15Reconcile} from './muse-p3bc15-isolated.mjs';
 import {P1B82_IDS,P1B82_RESEARCH_IDS,P1B82_BACKEND_IDS,p1b82Contract,ingestP1b82Samples,createP1b82IsolatedBackend} from './muse-p1b82-isolation.mjs';
+// 任务F：p1b82 真实执行层（本地持久化/回读幂等，复用 handler/
+// 账本模块）；hub 不持单例，宿主经 opts.p1b82Execution 注入单
+// 实例+opts.p1b82Ctx 可信 ctx+opts.p1b82Req 请求元数据时同步
+// 派发真执行，未注入如实贴标不冒充已执行。countsAsReal 恒 false。
+import {createP1b82Execution,P1B82_HANDLER16_IDS,P1B82_LEDGER_ROUTE28_IDS,p1b82GroupOf} from './muse-p1b82-execution.mjs';
 import {PRODUCER_REGISTRY,producerCoverage,readP2aField,isolatedSample,p1aSample} from './muse-backend-producers.mjs';
 import {planParallelDispatch,dispatchFieldParallel,mergeQuoteResults,gateMainForceResults,buildSpeedAnomalyEvidence,runRoutedCoreChain} from './muse-source-core-bridge.mjs';
 import {healthySourceIdsFromProbes,ROUTER_FIELDS,ROUTER_SCENARIOS} from './muse-source-field-router.mjs';
+import {createMarketSupply,SUPPLY_SOURCES,SUPPLY_FIELD_MATRIX} from './muse-source-supply.mjs';
 import {P1A_CLASSIFICATION} from './muse-p1a-closeout.mjs';
 import {SEMANTICS_423_IDS} from './muse-semantics-423.mjs';
 import {WIRE01_IDS} from './muse-batch72-wire01.mjs';
@@ -52,7 +68,7 @@ const P1B82_CLAIMED_ELSEWHERE=new Set([...Object.keys(P2B_CLASSIFICATION),
  ...Object.keys(WIRE03_ROUTES).filter(id=>!Object.hasOwn(WIRE03_ALIASES,id)),
  ...WIRE05_IDS,...WIRE07_IDS]);
 export const P1B82_HUB_IDS=Object.freeze(P1B82_IDS.filter(id=>!P1B82_CLAIMED_ELSEWHERE.has(id)));
-export const INTEGRATION_WIRED=Object.freeze({p1a:p1aRemaining().wired,p1aCodeComplete:p1aRemaining().codeCompleteAwaitingIntegration,p1aExtractionRemaining:p1aRemaining().extractionRemaining,p1aBlocked:p1aRemaining().blockedBackendOrExternal,p1aExtractor:p1aRemaining().extractorWired,p1a43:43,p1aComplexExtractionWired:p1aRemaining().complexExtractionWired,p1aSourceOrExternalBlocked:p1aRemaining().sourceOrExternalBlocked,p1b:P1B_SIMPLE56_IDS.length,p2bGuard:P2B_GUARD_IDS.length,p2bContract:P2B_CONTRACT_IDS.length,p2bTotal:Object.keys(P2B_CLASSIFICATION).length,p2bMedium:P2B_COUNTS.medium,p2bComplex:P2B_COUNTS.complex,p2bBlockedRemaining:P2B_BLOCKED_IDS.length,p3bc:Object.keys(P3BC_CLASSIFICATION).length,p3bcEvidence49:P3BC_EV_IDS.length,p3bcEvidenceSimple13:P3BC_EV_SIMPLE13_IDS.length,p3bcEvidenceCandidates:P3BC_EV_REVIEW_CANDIDATE_IDS.length,p3bcEvidenceBlocked:P3BC_EV_EXTERNAL_BLOCKED_IDS.length,p3bc36:Object.keys(P3BC36_EVIDENCE_SPEC).length,p3bc36Candidates:P3BC36_REVIEW_CANDIDATE_IDS.length,p3bc36Blocked:P3BC36_EXTERNAL_BLOCKED_IDS.length,p2a:P2A_FDGET158.length,p2aComplex52:P2A_FDGET158.filter(s=>s.complexity==='complex').length,p2aCandidateFields:P2A52_CANDIDATE_IDS.length,p2aQuote:P2A_QUOTE_IDS.length,market:BATCH82_IDS.length,p1bReconHealth9:RECON_HEALTH9_IDS.length,p1bReconHealth:P1B_RECON_HEALTH_IDS.length,p1bLedgerReconReadback:1,p3aIdem:P3A_IDEM_IDS.length,p3a77:P3A77_IDS.length,p3aWrite:P3A_IDEM_IDS.length+P3A77_IDS.length,p3aLock:P3A77_GROUPS.lockDryRun.length,p3aQuery:P3A77_GROUPS.queryRead.length,p3aPool:P3A77_GROUPS.poolResponse.length,p3aSensitive:P3A77_GROUPS.sensitiveGate.length,p3a58:P3A58_IDS.length,p3a58Sensitive15:P3A58_SENSITIVE15_IDS.length,p3a58External8:P3A58_EXTERNAL8_IDS.length,p3bc15:P3BC15_IDS.length,p3bc15Internal:P3BC15_INTERNAL_IDS.length,p3bc15External:P3BC15_EXTERNAL_IDS.length,p1b82:P1B82_IDS.length,p1b82Research:P1B82_RESEARCH_IDS.length,p1b82Backend:P1B82_BACKEND_IDS.length,p1b82HubBranch:P1B82_HUB_IDS.length,backendProducers:Object.keys(PRODUCER_REGISTRY).length,sourceBridgeScenarios:Object.keys(ROUTER_SCENARIOS).length});
+export const INTEGRATION_WIRED=Object.freeze({p1a:p1aRemaining().wired,p1aCodeComplete:p1aRemaining().codeCompleteAwaitingIntegration,p1aExtractionRemaining:p1aRemaining().extractionRemaining,p1aBlocked:p1aRemaining().blockedBackendOrExternal,p1aExtractor:p1aRemaining().extractorWired,p1a43:43,p1aComplexExtractionWired:p1aRemaining().complexExtractionWired,p1aSourceOrExternalBlocked:p1aRemaining().sourceOrExternalBlocked,p1b:P1B_SIMPLE56_IDS.length,p2bGuard:P2B_GUARD_IDS.length,p2bContract:P2B_CONTRACT_IDS.length,p2bTotal:Object.keys(P2B_CLASSIFICATION).length,p2bMedium:P2B_COUNTS.medium,p2bComplex:P2B_COUNTS.complex,p2bBlockedRemaining:P2B_BLOCKED_IDS.length,p3bc:Object.keys(P3BC_CLASSIFICATION).length,p3bcEvidence49:P3BC_EV_IDS.length,p3bcEvidenceSimple13:P3BC_EV_SIMPLE13_IDS.length,p3bcEvidenceCandidates:P3BC_EV_REVIEW_CANDIDATE_IDS.length,p3bcEvidenceBlocked:P3BC_EV_EXTERNAL_BLOCKED_IDS.length,p3bc36:Object.keys(P3BC36_EVIDENCE_SPEC).length,p3bc36Candidates:P3BC36_REVIEW_CANDIDATE_IDS.length,p3bc36Blocked:P3BC36_EXTERNAL_BLOCKED_IDS.length,p2a:P2A_FDGET158.length,p2aComplex52:P2A_FDGET158.filter(s=>s.complexity==='complex').length,p2aCandidateFields:P2A52_CANDIDATE_IDS.length,p2aQuote:P2A_QUOTE_IDS.length,market:BATCH82_IDS.length,p1bReconHealth9:RECON_HEALTH9_IDS.length,p1bReconHealth:P1B_RECON_HEALTH_IDS.length,p1bLedgerReconReadback:1,p3aIdem:P3A_IDEM_IDS.length,p3a77:P3A77_IDS.length,p3aWrite:P3A_IDEM_IDS.length+P3A77_IDS.length,p3aLock:P3A77_GROUPS.lockDryRun.length,p3aQuery:P3A77_GROUPS.queryRead.length,p3aPool:P3A77_GROUPS.poolResponse.length,p3aSensitive:P3A77_GROUPS.sensitiveGate.length,p3a58:P3A58_IDS.length,p3a58Sensitive15:P3A58_SENSITIVE15_IDS.length,p3a58External8:P3A58_EXTERNAL8_IDS.length,p3bc15:P3BC15_IDS.length,p3bc15Internal:P3BC15_INTERNAL_IDS.length,p3bc15External:P3BC15_EXTERNAL_IDS.length,p1b82:P1B82_IDS.length,p1b82Research:P1B82_RESEARCH_IDS.length,p1b82Backend:P1B82_BACKEND_IDS.length,p1b82HubBranch:P1B82_HUB_IDS.length,backendProducers:Object.keys(PRODUCER_REGISTRY).length,sourceBridgeScenarios:Object.keys(ROUTER_SCENARIOS).length,p1bBackend10:P1B_BACKEND10_IDS.length,p3a69:P3A69_IDS.length,p3a69CandidateDisplay:P3A69_IDS.length,cardGapCards:40});
 export const P3BC_IDS=Object.freeze(Object.keys(P3BC_CLASSIFICATION));
 // 中央集成6：muse-p3bc36-evidence（剩余36证据包）+ muse-p3bc-ev
 // （全49证据包，36规格单真源复用）接中央汇总唯一入口。双视图同
@@ -62,6 +78,12 @@ export const P3BC_IDS=Object.freeze(Object.keys(P3BC_CLASSIFICATION));
 // subsetReady、外部阻断15（STATE7+复杂8）恒不解除、永不自签，
 // 正式签收新增0；接线不改变 390/1229 分布。
 export const P3BC_EVIDENCE_WIRING=Object.freeze({total49:P3BC_EV_IDS.length,simple13:P3BC_EV_SIMPLE13_IDS.length,remaining36:Object.keys(P3BC36_EVIDENCE_SPEC).length,reviewCandidates34:P3BC_EV_REVIEW_CANDIDATE_IDS.length,mediumCandidates21:P3BC36_REVIEW_CANDIDATE_IDS.length,externalBlocked15:P3BC_EV_EXTERNAL_BLOCKED_IDS.length,route:'p3bc-evidence-central',acceptance:'not-formally-accepted',signoffDelta:0});
+// 根因B：P3-BC21 证据生产者接 hub。空载荷时 REPORT01/03 由仓内
+// 注册表本地计算供数（诚实 unmet），其余19 须 opts.p3bc21Archive
+// 注入本地归档原始记录才供数；无归档如实 missing，不造数。
+// 中央汇总可传 archive/p3bc21Archive 先生产再组装（显式 items 优先）。
+export const P3BC21_PRODUCER_WIRING=Object.freeze({total21:P3BC21_PRODUCER_IDS.length,localComputed:P3BC21_LOCAL_COMPUTED_IDS.length,archiveRequired:P3BC21_ARCHIVE_REQUIRED_IDS.length,route:'p3bc21-producer',acceptance:'not-formally-accepted',signoffDelta:0});
+export {produceP3bc21Evidence,produceP3bc21Item,p3bc21ProducerStatus};
 export function p3bcEvidenceSpecFor(id){
  const raw=typeof id==='string'?id.trim():id;
  const hit=typeof raw==='string'?(Object.hasOwn(P3BC_EV_SPEC,raw)?raw:P3BC_EV_IDS.find(x=>x.toLowerCase()===raw.toLowerCase())):null;
@@ -70,10 +92,15 @@ export function p3bcEvidenceSpecFor(id){
  return{id:hit,bucket:spec.bucket,tier:spec.tier,remaining:spec.remaining,provenance:[...spec.provenance],needs:[...spec.needs],externalBlocker:spec.externalBlocker,inRemaining36:Object.hasOwn(P3BC36_EVIDENCE_SPEC,hit)};}
 export function summarizeP3bcEvidenceCentral(input={}){
  const src=input&&typeof input==='object'&&!Array.isArray(input)?input:{};
- const{items,revision,subsetIds,options={},counterexampleResults,prevBundle}=src;
- const bundle49=assembleP3bcEvidence({items,revision,subsetIds,options});
+ const{revision,subsetIds,options={},counterexampleResults,prevBundle}=src;
+ const archive=src.archive??src.p3bc21Archive??options.p3bc21Archive;
+ const produced21=archive===undefined?null:produceP3bc21Evidence({archive,revision,options});
+ const explicitIds=new Set(Array.isArray(src.items)?src.items.map(x=>x?.id):[]);
+ const items=produced21?[...(Array.isArray(src.items)?src.items:[]),...produced21.items.filter(x=>!explicitIds.has(x.id))]:src.items;
+ const centralOptions=produced21&&typeof options.artifactResolver!=='function'?{...options,artifactResolver:produced21.artifactResolver}:options;
+ const bundle49=assembleP3bcEvidence({items,revision,subsetIds,options:centralOptions});
  const items36=Array.isArray(items)?items.filter(x=>x&&typeof x.id==='string'&&Object.hasOwn(P3BC36_EVIDENCE_SPEC,x.id)):items;
- const bundle36=assembleP3bc36Evidence({items:items36,revision,options});
+ const bundle36=assembleP3bc36Evidence({items:items36,revision,options:centralOptions});
  const gaps=p3bcEvidenceGaps(bundle49);
  // 双视图 ready 对账：36 候选21 的 ready 集合须与 49 视图一致。
  const ready49=new Set(bundle49.checks.filter(c=>c.ready).map(c=>c.id));
@@ -96,7 +123,7 @@ export function summarizeP3bcEvidenceCentral(input={}){
   consistent,divergentIds,polluted,
   counts:{total49:P3BC_EV_IDS.length,simple13:P3BC_EV_SIMPLE13_IDS.length,remaining36:Object.keys(P3BC36_EVIDENCE_SPEC).length,reviewCandidates34:P3BC_EV_REVIEW_CANDIDATE_IDS.length,mediumCandidates21:P3BC36_REVIEW_CANDIDATE_IDS.length,externalBlocked15:P3BC_EV_EXTERNAL_BLOCKED_IDS.length,readyForReview:bundle49.counts?.readyForReview??0,readyMedium21:ready36.size,missing:bundle49.missing?.length??0,notReady:bundle49.notReady?.length??0},
   summary49:p3bcEvidenceSummary(bundle49),summary36:p3bc36Summary(bundle36),
-  gaps,bundle49,bundle36,counterexample,regression,
+  gaps,bundle49,bundle36,counterexample,regression,producer21:produced21?p3bc21ProducerStatus(produced21):null,
   signoffAllowed:false,formalSignoffDelta:0,acceptance:'not-formally-accepted',
   reason:!consistent?`双视图 ready 分歧（${divergentIds.join('、')}），中央汇总 fail-closed 不送审`
    :polluted?'证据包含未知/重复/串证/范围外条目，中央汇总不送审'
@@ -172,6 +199,45 @@ export async function runP3aWriteSummary(opts={}){
 // responseVerified恒false，真实回包/盘中/正式入口未验，签收新增0。
 export const P2A52_WIRING=Object.freeze({complex52:P2A_FDGET158.filter(s=>s.complexity==='complex').length,candidateFields:P2A52_CANDIDATE_IDS.length,quoteFields:P2A_QUOTE_IDS.length,acceptance:'not-formally-accepted',signoffDelta:0});
 const p2aCtx=opts=>({now:opts?.now,tradeDay:opts?.tradeDay??opts?.day,roster:opts?.roster,totalStocks:opts?.totalStocks});
+// 任务D性能：52 条复杂字段逐项派发此前每条全量重算
+// consumeP2A52Cards/Candidates/Quote 聚合（326 逐项 14–87 秒
+// 主因之一）。按内容指纹缓存聚合：仅纯 JSON 载荷（无访问器/
+// 函数/装箱/循环/非有限数，getter 翻转与载荷被改都会使指纹
+// 变化或直接不缓存）且 ctx.now 为有限数（无可信时钟不缓存，
+// 防新鲜度被冻结）时命中；结果只读消费，缓存有界 8 条整表清。
+const _p2aAggCache=new Map();
+function plainJsonFingerprint(v){
+ const seen=new Set(),stack=[v];let nodes=0;
+ while(stack.length){
+  const x=stack.pop();
+  if(x===null||typeof x==='string'||typeof x==='boolean')continue;
+  if(typeof x==='number'){if(!Number.isFinite(x))return null;continue;}
+  if(!x||typeof x!=='object')return null;
+  if(seen.has(x))return null;seen.add(x);
+  if(++nodes>200000)return null;
+  const proto=Object.getPrototypeOf(x);
+  if(!Array.isArray(x)&&proto!==Object.prototype&&proto!==null)return null;
+  for(const k of Object.keys(x)){
+   const d=Object.getOwnPropertyDescriptor(x,k);
+   if(!d||!('value' in d))return null;
+   stack.push(d.value);}}
+ try{const s=JSON.stringify(v);
+  return s&&s.length<=1048576?s:null;}catch{return null;}}
+function p2aAggregate(kind,byRoute,ctx,compute){
+ if(!ctx||typeof ctx.now!=='number'||!Number.isFinite(ctx.now))
+  return compute();
+ const fp=plainJsonFingerprint(byRoute);
+ const rosterFp=ctx.roster===undefined?'':plainJsonFingerprint(ctx.roster);
+ if(fp===null||rosterFp===null)return compute();
+ const sig=[ctx.tradeDay,ctx.day,ctx.totalStocks,ctx.code,ctx.requestCode];
+ if(sig.some(x=>x!==undefined&&typeof x!=='string'&&typeof x!=='number'))
+  return compute();
+ const key=kind+'|'+ctx.now+'|'+sig.join('|')+'|'+rosterFp+'|'+fp;
+ if(_p2aAggCache.has(key))return _p2aAggCache.get(key);
+ const r=compute();
+ if(_p2aAggCache.size>=8)_p2aAggCache.clear();
+ _p2aAggCache.set(key,r);
+ return r;}
 // FD派发入参约定：payload为单路由回包，或以/api/为键的payloadByRoute
 // 全量回包表（跨池quote一致性/候选多源须全量表，单路由时其余池
 // 如实missing→verdict未判定，不因本字段consumed升级）；opts.payloadByRoute优先。
@@ -214,13 +280,13 @@ function dispatchP2a52Field(spec,payload,opts){
  const byRoute=p2aByRoute(spec,payload,opts),ctx=p2aCtx(opts);
  const base={id:spec.id,wired:true,complexity:'complex',fieldRoute:spec.route,path:spec.path,level:'partial',success:false,responseVerified:false,acceptance:'not-formally-accepted'};
  if(P2A_QUOTE_IDS.includes(spec.id)){
-  const q=consumeP2AQuote(byRoute,ctx),row=q.rows.find(r=>r.id===spec.id);
+  const q=p2aAggregate('quote',byRoute,ctx,()=>consumeP2AQuote(byRoute,ctx)),row=q.rows.find(r=>r.id===spec.id);
   return{...base,state:row.state,route:'p2a-quote',cards:row.cards,
    quote:{total:row.quotes.length,usable:row.quotes.filter(x=>x.usable).length,
     usableCodes:row.quotes.filter(x=>x.usable).map(x=>x.code)},
    verdict:q.verdict,gate:q.gate,divergentCodes:q.divergentCodes,
    undeterminedIds:q.undeterminedIds,issues:row.issues};}
- const all=consumeP2A52Cards(byRoute,ctx);
+ const all=p2aAggregate('cards',byRoute,ctx,()=>consumeP2A52Cards(byRoute,ctx));
  const cards=all.perCard.filter(c=>c.rows.some(r=>r.id===spec.id)).map(c=>c.cardId);
  const row=all.perCard.flatMap(c=>c.rows).find(r=>r.id===spec.id);
  if(!row)return{...extractField(payload,spec.id),wired:true,id:spec.id};
@@ -229,7 +295,7 @@ function dispatchP2a52Field(spec,payload,opts){
   evidenceKeys:row.evidence&&typeof row.evidence==='object'?Object.keys(row.evidence).sort():[],
   ...(Array.isArray(row.evidence?.codes)?{codes:row.evidence.codes}:{}),
   issues:row.issues};
- if(out.candidateField){const cand=consumeP2A52Candidates(byRoute,ctx);
+ if(out.candidateField){const cand=p2aAggregate('candidates',byRoute,ctx,()=>consumeP2A52Candidates(byRoute,ctx));
   out.candidateVerdict=cand.verdict;out.candidateUndetermined=cand.undeterminedIds;
   out.candidateCount=cand.candidateCount;}
  return out;}
@@ -243,7 +309,7 @@ export function p2a52CardView(cardId,payloadByRoute={},ctx={}){
  if(card.verdict==='unknown-card')return{cardId:id,name:null,verdict:'unknown-card',
   complex:null,quote:null,candidates:null,success:false,responseVerified:false,
   acceptance:'not-formally-accepted'};
- const q=consumeP2AQuote(payloadByRoute,ctx);
+ const q=p2aAggregate('quote',payloadByRoute,ctx,()=>consumeP2AQuote(payloadByRoute,ctx));
  const quoteRows=q.rows.filter(r=>r.cards.includes(id));
  const quoteUnd=quoteRows.filter(r=>['missing','blocked','ok-empty','undetermined'].includes(r.state)).map(r=>r.id);
  const quoteInv=quoteRows.filter(r=>['invalid','stale'].includes(r.state)).map(r=>r.id);
@@ -251,7 +317,7 @@ export function p2a52CardView(cardId,payloadByRoute={},ctx={}){
  const quoteVerdict=!quoteRows.length?'no-quote-fields'
   :quoteInv.length||divergent.length?'invalid'
   :quoteUnd.length?'undetermined':'consumed-offline';
- const cand=consumeP2A52Candidates(payloadByRoute,ctx);
+ const cand=p2aAggregate('candidates',payloadByRoute,ctx,()=>consumeP2A52Candidates(payloadByRoute,ctx));
  const verdict=card.verdict==='invalid'||quoteVerdict==='invalid'?'invalid'
   :card.verdict==='undetermined'||quoteVerdict==='undetermined'?'undetermined'
   :card.verdict;
@@ -285,6 +351,338 @@ export function formatP2a52CardView(v){
   +(cand.undeterminedIds.length?` 未判定:${cand.undeterminedIds.join(',')}`:'')
   +'；success=false/responseVerified=false（离线消费，不计签收）';}
 
+// ---- 中央共享接线：8路成果真接候选系统 ----
+// 1) P2-A52 逐卡喂数：sources 可为 {resolved:liveEntry.resolvePayload
+// 结果} 或 {manual,injected,fetched} 三表，注入回包经此真达逐卡
+// （此前逐卡只读手动>已取，注入到不了）。feed verdict 已含 stale
+// 封顶与 totalStocks 派生；quote 子集同表消费，三路取严不升级。
+function quoteViewFor(cardId,q){
+ const quoteRows=q.rows.filter(r=>r.cards.includes(cardId));
+ const quoteUnd=quoteRows.filter(r=>['missing','blocked','ok-empty','undetermined'].includes(r.state)).map(r=>r.id);
+ const quoteInv=quoteRows.filter(r=>['invalid','stale'].includes(r.state)).map(r=>r.id);
+ const divergent=quoteRows.length?q.divergentCodes:[];
+ const verdict=!quoteRows.length?'no-quote-fields'
+  :quoteInv.length||divergent.length?'invalid'
+  :quoteUnd.length?'undetermined':'consumed-offline';
+ const ages=quoteRows.flatMap(r=>r.quotes).filter(x=>x.usable&&Number.isFinite(x.ageMs)).map(x=>x.ageMs);
+ return{fieldIds:quoteRows.map(r=>r.id),
+  rows:quoteRows.map(r=>({id:r.id,route:r.route,state:r.state,
+   total:r.quotes.length,usable:r.quotes.filter(x=>x.usable).length})),
+  verdict,undeterminedIds:quoteUnd,invalidIds:quoteInv,
+  divergentCodes:divergent,
+  usableQuoteCount:quoteRows.flatMap(r=>r.quotes).filter(x=>x.usable).length,
+  maxAgeMs:ages.length?Math.max(...ages):null};}
+const feedMetaOf=f=>({sourceKind:f.sourceKind,stale:f.stale===true,
+ routes:f.routes??[],missingRoutes:f.missingRoutes??[],
+ fedIds:f.fedIds??[],unfedIds:f.unfedIds??[],
+ totalStocks:f.totalStocks??null,
+ totalStocksSource:f.totalStocksSource??null,
+ totalStocksConflict:f.totalStocksConflict===true,
+ rosterProvided:f.rosterProvided===true,
+ rejectedRoutes:f.rejectedRoutes??[],
+ invalidRoutes:f.invalidRoutes??[],ignoredKeys:f.ignoredKeys??[]});
+const strictVerdict=(a,b,stale)=>{
+ const v=a==='invalid'||b==='invalid'?'invalid'
+  :a==='undetermined'||b==='undetermined'?'undetermined':a;
+ return stale&&v==='consumed-offline'?'undetermined':v;};
+export function p2a52CardFeedView(cardId,sources={},ctx={}){
+ const id=typeof cardId==='string'?cardId.trim().toUpperCase():cardId;
+ const feedRes=resolveP2A52Feed(sources);
+ if(feedRes.error)return{cardId:id,name:null,verdict:'undetermined',
+  complex:null,quote:null,candidates:null,feed:feedMetaOf(feedRes),
+  error:feedRes.error,success:false,responseVerified:false,
+  acceptance:'not-formally-accepted'};
+ const feed=feedP2A52Card(id,{resolved:{payload:feedRes.payloadByRoute,
+  sourceKind:feedRes.sourceKind,stale:feedRes.stale}},ctx);
+ if(feed.verdict==='unknown-card')return{cardId:id,name:null,
+  verdict:'unknown-card',complex:null,quote:null,candidates:null,
+  feed:feedMetaOf(feed),success:false,responseVerified:false,
+  acceptance:'not-formally-accepted'};
+ const quote=quoteViewFor(id,consumeP2AQuote(feedRes.payloadByRoute,ctx));
+ return{cardId:id,name:feed.name,
+  verdict:strictVerdict(feed.verdict,quote.verdict,feedRes.stale),
+  complex:{total:feed.complexTotal,byState:feed.byState,
+   verdict:feed.verdict,consumedIds:feed.consumedIds,
+   undeterminedIds:feed.undeterminedIds,invalidIds:feed.invalidIds},
+  quote,
+  candidates:{scope:'global',fieldIds:feed.candidates.fieldIds,
+   verdict:feed.candidates.verdict,
+   candidateCount:feed.candidates.candidateCount,
+   undeterminedIds:feed.candidates.undeterminedIds,
+   invalidIds:feed.candidates.invalidIds,
+   gateUsable:feed.candidates.gateUsable},
+  feed:feedMetaOf(feed),success:false,responseVerified:false,
+  acceptance:'not-formally-accepted'};}
+// 40卡总览喂数：一次解析+一次复杂52消费+一次quote，逐卡结论与
+// 喂数清单同源，不再逐卡重复全量消费拼凑。
+export function p2a52CardsFeedView(sources={},ctx={}){
+ const feedRes=resolveP2A52Feed(sources);
+ if(feedRes.error)return{cards:0,perCard:[],verdicts:{},
+  globalCandidates:null,feed:feedMetaOf(feedRes),error:feedRes.error,
+  success:false,responseVerified:false,
+  acceptance:'not-formally-accepted'};
+ const feed=feedP2A52Cards({resolved:{payload:feedRes.payloadByRoute,
+  sourceKind:feedRes.sourceKind,stale:feedRes.stale}},ctx);
+ const q=consumeP2AQuote(feedRes.payloadByRoute,ctx);
+ const perCard=feed.perCard.map(c=>{
+  const quote=quoteViewFor(c.cardId,q);
+  return{cardId:c.cardId,name:c.name,
+   verdict:strictVerdict(c.verdict,quote.verdict,feedRes.stale),
+   complex:{total:c.complexTotal,byState:c.byState,verdict:c.verdict,
+    consumedIds:c.consumedIds,undeterminedIds:c.undeterminedIds,
+    invalidIds:c.invalidIds},quote};});
+ const verdicts={};
+ for(const c of perCard)verdicts[c.verdict]=(verdicts[c.verdict]||0)+1;
+ return{cards:perCard.length,perCard,verdicts,
+  globalCandidates:{scope:'global',verdict:feed.candidateVerdict,
+   candidateCount:feed.candidateCount,
+   gateUsable:feed.candidateGateUsable},
+  feed:feedMetaOf(feed),success:false,responseVerified:false,
+  acceptance:'not-formally-accepted'};}
+// 4) card-gap 合并出口接 candidate 证据区：单路由表按每卡路由
+// 过滤后喂合并出口（防同表喂全卡的 extra 噪声），gap verdict/
+// owner/nextAction 与 evidence/tier 同一份模型，页面不再手写复刻。
+export function cardGapCentral(payloadByRoute={},ctx={}){
+ const table=payloadByRoute&&typeof payloadByRoute==='object'
+  &&!Array.isArray(payloadByRoute)?payloadByRoute:{};
+ const payloadByCard={};
+ for(const c of auditAllCards().perCard){
+  payloadByCard[c.cardId]={};
+  for(const route of c.routes??[])
+   if(Object.hasOwn(table,route))payloadByCard[c.cardId][route]=table[route];}
+ const s=cardGapEvidenceSummary(payloadByCard,ctx);
+ return{...s,wiredToEntry:true,route:'card-gap-evidence-central',
+  text:formatCardGapSummary(s),
+  note:'gap+evidence+tier 合并模型已接 candidate 40卡证据区；'
+   +'真实回包 0/40、签收新增 0，wiredToEntry 只表入口已展示',
+  acceptance:'not-formally-accepted',signoffDelta:0};}
+export {formatCardGapSummary};
+// 3) P1-B backend10 owner 登记+真实调用链（根因 A 批）：owner=
+// integrated（dispatch-truth 同批）。宿主供给 opts.backend10
+// 单实例+可信 ctx 时同步派发真执行（不再只贴契约）；无供给时
+// classified 并明示 supplyMissing。载荷为 /api/ 路由表（宿主
+// 注入/页面已取回包）时按已证形状供数翻译：R01 池 quote
+// observation seed 原中心后回读、R02 /api/state opportunityRadar
+// 事件 seed 后复用读、R03 roster+matches 入队（edit）后状态
+// 复算、R19 marketClock.day 作信号日、R13 /api/kline rows 作
+// input.bars；其余条目路由表无供数形状，如实 missing/拒绝，
+// 不拿快照冒充原后台 handler/策略/日历/套件。手动粘贴路由表
+// （opts.supplySource='manual'）不 seed，防自贴自证循环。
+// 身份两层级：account（accountId+role，R10 恒须）/session-role
+// （宿主服务端 sessionRole，非私密条目）；零真实 POST。
+export const P1B_BACKEND10_WIRING=Object.freeze({
+ total:P1B_BACKEND10_IDS.length,owner:'integrated',
+ ownerRoute:'p1b-backend10-isolation',
+ syncDispatch:'execute-when-host-supplied-else-classified',
+ isolatedEntry:'dispatchP1bBackend10Isolated',
+ supplyRoutes:Object.freeze(['R01:pool quote observation',
+  'R02:/api/state opportunityRadar.items',
+  'R03:opts.roster+/api/v6/matches','R13:/api/kline rows',
+  'R19:/api/state marketClock.day']),
+ proof:'isolated',countsAsReal:false,realPost:false,
+ acceptance:'not-formally-accepted',signoffDelta:0});
+export {P1B_BACKEND10_IDS,P1B_BACKEND10_ROUTES};
+export function createP1bBackend10HubBackend(config={}){
+ return createP1bBackend10(config);}
+const b10Obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const b10RouteTable=p=>b10Obj(p)&&Object.keys(p).length>0
+ &&Object.keys(p).every(k=>k.startsWith('/api/'));
+const b10Code6=v=>typeof v==='string'&&/^\d{6}$/.test(v);
+const b10Day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:null;
+const b10Fin=v=>typeof v==='number'&&Number.isFinite(v);
+// 路由表供数翻译：seed 经同一单实例 dispatch（供数 ctx 仅用于
+// R01/R02 seed-origin 把服务端回包灌入原中心/原雷达，读回仍用
+// 调用方 ctx 与身份层级判定）；返回 {payload,supply}。
+function backend10RouteSupply(u,table,o,instance,ctx){
+ const supply={source:'route-table',supplySource:o.supplySource??'host',
+  routes:Object.keys(table).sort(),seeded:0,skipped:0};
+ const canSeed=o.supplySource!=='manual';
+ // 供数 seed 身份=宿主供数面（回包已由服务端下发），非用户写权限提升；
+ // 仅 R01/R02 seed-origin 使用，读回仍按调用方 ctx 层级判定。
+ const seedCtx=ctx.accountId?{accountId:ctx.accountId,role:'edit'}
+  :{sessionRole:'edit',role:'edit'};
+ const state=b10Obj(table['/api/state'])?table['/api/state']:{};
+ if(u==='R01'){
+  const seeded=[];
+  for(const [route,body] of Object.entries(table)){
+   const items=b10Obj(body)&&Array.isArray(body.items)?body.items:[];
+   for(const it of items){
+    if(!b10Obj(it)||!b10Obj(it.currentCardObservation))continue;
+    const q=it.currentCardObservation.quote;
+    if(!b10Code6(it.code)||!b10Obj(q)||!b10Fin(q.price)
+      ||!b10Fin(q.at)||!b10Day(q.tradeDay)){supply.skipped++;continue;}
+    if(!canSeed){supply.skipped++;continue;}
+    const r=instance.dispatch('R01',{action:'seed-origin',code:it.code,
+     day:q.tradeDay,price:q.price,
+     pct:b10Fin(q.pct)?q.pct:b10Fin(q.changePct)?q.changePct:null,
+     quoteAt:q.at},seedCtx,P1B_BACKEND10_ROUTES.R01);
+    if(r.ok){supply.seeded++;seeded.push({code:it.code,day:q.tradeDay,route});}
+    else supply.skipped++;}}
+  supply.seededFrom=[...new Set(seeded.map(s=>s.route))].sort();
+  const target=seeded.find(s=>s.code===o.targetCode
+    &&(!o.targetDay||s.day===o.targetDay))
+   ??seeded.sort((a,b)=>a.code.localeCompare(b.code))[0];
+  supply.target=target?{code:target.code,day:target.day,
+   basis:o.targetCode?'host-target':'first-seeded-sample'}:null;
+  if(!canSeed)supply.note='手动粘贴路由表不 seed，防自贴自证';
+  else if(!target)supply.note='路由表无可用 quote observation 行';
+  return{payload:target?{code:target.code,day:target.day}:{},supply};}
+ if(u==='R02'){
+  const items=Array.isArray(state.opportunityRadar?.items)
+   ?state.opportunityRadar.items:null;
+  supply.radarItems=items?items.length:null;
+  for(const e of items??[]){
+   const at=b10Fin(e?.at)?e.at
+    :typeof e?.at==='string'?Date.parse(e.at):NaN;
+   const eid=typeof e?.id==='string'&&e.id.trim()?e.id.trim()
+    :b10Fin(e?.id)?String(e.id):null;
+   if(!eid||!b10Code6(e?.code)||typeof e?.type!=='string'
+     ||!e.type.trim()||!b10Fin(at)||!canSeed){supply.skipped++;continue;}
+   const r=instance.dispatch('R02',{action:'seed-origin',
+    event:{id:eid,code:e.code,type:e.type.trim(),at}},
+    seedCtx,P1B_BACKEND10_ROUTES.R02);
+   if(r.ok)supply.seeded++;else supply.skipped++;}
+  if(!items)supply.note='/api/state 无 opportunityRadar.items，未供数';
+  else if(!canSeed)supply.note='手动粘贴路由表不 seed，防自贴自证';
+  return{payload:{},supply};}
+ if(u==='R03'){
+  const day=b10Day(o.tradeDay)??b10Day(state.marketClock?.day);
+  const roster=Array.isArray(o.roster)?o.roster.filter(b10Code6)
+   :b10Obj(o.roster)?Object.keys(o.roster).filter(b10Code6):[];
+  const matches=b10Obj(table['/api/v6/matches'])
+   ?table['/api/v6/matches']:null;
+  supply.day=day;supply.rosterSize=roster.length;
+  supply.rosterSource='host-ctx（页面已取回包汇总，非权威全名册）';
+  supply.matches=matches?{totalStocks:matches.totalStocks??null,
+   totalScanned:matches.totalScanned??null,
+   itemCodes:Array.isArray(matches.items)
+    ?matches.items.filter(i=>b10Code6(i?.code)).length:null}:null;
+  const role=ctx.role??ctx.sessionRole;
+  if(day&&roster.length&&role==='edit'&&canSeed){
+   const rosterSet=new Set(roster);
+   const codes=[...new Set((Array.isArray(matches?.items)
+     ?matches.items:[]).map(i=>i?.code).filter(c=>rosterSet.has(c)))];
+   const r=instance.dispatch('R03',{action:'enqueue',day,
+    roster,codes},ctx,P1B_BACKEND10_ROUTES.R03);
+   supply.enqueue=r.ok?{added:r.computed.added,
+    duplicates:r.computed.duplicates,codes:codes.length}
+    :{rejected:r.reason};
+   if(r.ok)supply.seeded=r.computed.added;
+  }else supply.note=!day||!roster.length
+   ?'缺 tradeDay/roster 供数，只读队列状态'
+   :role!=='edit'?'view 角色不入队，只读队列状态'
+   :'手动粘贴不入队，只读队列状态';
+  return{payload:{},supply};}
+ if(u==='R13'){
+  const rows=Array.isArray(table['/api/kline']?.rows)
+   ?table['/api/kline'].rows:null;
+  supply.klineRows=rows?rows.length:null;
+  return{payload:rows&&b10Code6(o.targetCode)&&b10Day(o.targetDay)
+   ?{code:o.targetCode,day:o.targetDay,input:{bars:rows}}:{},supply};}
+ if(u==='R19'){
+  const day=b10Day(state.marketClock?.day)??b10Day(o.tradeDay);
+  supply.signalDay=day;
+  return{payload:day?{action:'schedule',signalDay:day}:{},supply};}
+ if(u==='R10')return{payload:{action:'public-list'},
+  supply:{...supply,note:'路由表不供私密证据，只读公开投影'}};
+ if(u==='R11')return{payload:{action:'register',
+   endpoint:'/api/opportunity-radar/receiver'},
+  supply:{...supply,note:'以已证 receiver 路由核原后台 handler 注册，快照不冒充 handler'}};
+ if(u==='R16')return{payload:{},
+  supply:{...supply,note:'须同实例先跑 R13 得 runId 并供结果账本，路由表无此供数'}};
+ supply.note='路由表无本条供数形状，须宿主 config/载荷供数';
+ return{payload:{},supply};}
+export function dispatchP1bBackend10Isolated(id,payload={},opts={}){
+ const u=typeof id==='string'?id.trim().toUpperCase():id;
+ const base={id:u,wired:true,route:'p1b-backend10-isolation',
+  entryRoute:P1B_BACKEND10_ROUTES[u]??null,proof:'isolated',
+  countsAsReal:false,realPost:false,
+  acceptance:'not-formally-accepted',signoffDelta:0};
+ if(!P1B_BACKEND10_IDS.includes(u))
+  return{...base,ok:false,state:'undecided',wired:false,
+   reason:'非 P1-B backend10，未判定'};
+ const o=b10Obj(opts)?opts:{};
+ const instance=ownClaimValue(o,'backend10').value;
+ const ctx=ownClaimValue(o,'ctx').value;
+ const accountTier=b10Obj(ctx)
+  &&typeof ctx.accountId==='string'&&ctx.accountId.trim()
+  &&['edit','view'].includes(ctx.role);
+ const sessionTier=b10Obj(ctx)&&u!=='R10'
+  &&['edit','view'].includes(ctx.sessionRole)
+  &&(ctx.role===undefined||ctx.role===ctx.sessionRole);
+ if(!instance||typeof instance.dispatch!=='function'
+   ||(!accountTier&&!sessionTier))
+  return{...base,ok:false,state:'rejected',executed:false,
+   reason:u==='R10'
+    ?'宿主须注入单实例与可信 ctx{accountId,role}（R10 私密证据不认 session-role/自报），零执行'
+    :'宿主须注入单实例 opts.backend10 与可信 ctx（accountId+role 或服务端 sessionRole），零执行不认载荷自报身份'};
+ try{
+  const raw=b10Obj(payload)?payload:{};
+  const {payload:body,supply}=b10RouteTable(raw)
+   ?backend10RouteSupply(u,raw,o,instance,ctx)
+   :{payload:raw,supply:{source:'host-payload',
+     supplySource:o.supplySource??'host'}};
+  const r=instance.dispatch(u,body,ctx,P1B_BACKEND10_ROUTES[u]);
+  return{...r,...base,id:u,state:r.state,executed:true,supply,
+   identityTier:r.identityTier??(accountTier?'account':'session-role'),
+   formallyAcceptedNew:0};
+ }catch{
+  return{...base,ok:false,state:'rejected',executed:false,
+   reason:'隔离后台执行异常，fail-closed 不回显异常信息'};}}
+// 2) P3-A69 入口展示：19+内部50 全经候选页异步展示，派发注入
+// 本 hub 两隔离环，唯一判定口径由展示适配守（sensitive15 只认
+// p3a58 路由）。模块内 candidateAsyncDisplay=19 为接线前快照，
+// 中央接线后以本登记与 candidate 实际调用为准（50 不再待接）。
+export const P3A69_WIRING=Object.freeze({total:P3A69_IDS.length,
+ wired19:P3A69_WIRED19_IDS.length,
+ internal50:P3A69_INTERNAL50_IDS.length,
+ candidateAsyncDisplay:P3A69_IDS.length,pendingCentralWiring:0,
+ proof:'isolated',countsAsReal:false,realPost:false,
+ acceptance:'not-formally-accepted',signoffDelta:0});
+export {P3A69_IDS,P3A69_WIRED19_IDS,P3A69_INTERNAL50_IDS,
+ p3a69Group,createP3a69DisplayGuard,createP3a69LocalBackend,
+ P3A69_LOCAL_WIRING};
+// 任务G 本地后端入口：宿主须注入隔离后端单实例 opts.backend 与
+// 可信 ctx{accountId,role}（同 backend10 口径），缺失/串项零执行；
+// 执行真改本地状态并回读核对，零真实 POST、不计签收。结果只出
+// 白名单标量（ack/readback 明细不进 hub 结果，防敏感回显）。
+export function dispatchP3a69LocalBackend(id,opts={}){
+ const u=typeof id==='string'?id.trim().toUpperCase():id;
+ const base={id:u,route:'p3a69-local-backend',proof:'isolated',
+  countsAsReal:false,realPost:false,
+  acceptance:'not-formally-accepted',signoffDelta:0};
+ if(!P3A69_IDS.includes(u))return{...base,ok:false,
+  state:'undecided',wired:false,reason:'非 P3-A69，未判定'};
+ const o=opts&&typeof opts==='object'&&!Array.isArray(opts)?opts:{};
+ const backend=ownClaimValue(o,'backend');
+ const ctx=ownClaimValue(o,'ctx');
+ const body=ownClaimValue(o,'body');
+ const key=ownClaimValue(o,'idempotencyKey');
+ if(backend.accessor||ctx.accessor||body.accessor||key.accessor
+  ||typeof backend.value?.execute!=='function'
+  ||!ctx.value||typeof ctx.value!=='object')
+  return{...base,ok:false,state:'rejected',wired:true,applyCount:0,
+   reason:'宿主须注入隔离后端 opts.backend 与可信 ctx{accountId,role}，零执行不认载荷自报身份'};
+ try{
+  const r=backend.value.execute(u,body.present?body.value:undefined,
+   ctx.value,key.present?{idempotencyKey:key.value}:{});
+  return{...base,ok:r.ok===true,state:r.state,wired:true,
+   tier:r.tier,field:r.field,fieldValue:r.fieldValue??null,
+   applyCount:r.applyCount??0,replayed:r.replayed===true,
+   writeState:r.writeState,permission:r.permission??null,
+   verification:r.verification??null,
+   ...(r.reason?{reason:r.reason}:{})};
+ }catch{
+  return{...base,ok:false,state:'rejected',wired:true,applyCount:0,
+   reason:'本地后端执行异常，fail-closed 不回显异常信息'};}}
+export async function dispatchP3a69EntryDisplay(id,opts={}){
+ const o=opts&&typeof opts==='object'&&!Array.isArray(opts)?opts:{};
+ const pass={dispatchWrite:dispatchP3aWriteIsolated,
+  dispatch58:dispatchP3a58Isolated};
+ for(const k of ['role','scenario','guard','token','isStale'])
+  if(Object.hasOwn(o,k))pass[k]=o[k];
+ return runP3a69EntryDisplay(id,pass);}
+
 // 中央集成7 描述符：子集/生产者证据挂 owner 结果（只读规格，
 // 不回显载荷、不改 owner state/计数）。未知编号返回 null。
 export function producerFor(id){
@@ -312,6 +710,16 @@ const attachCentral7=(r,id)=>{
   p3bc15=p3bc15For(id),p1b82=p1b82For(id);
  return{...r,...(producer?{producer}:{}),...(p3a58?{p3a58}:{}),
   ...(p3bc15?{p3bc15}:{}),...(p1b82?{p1b82}:{})};};
+// p1b82 执行注入校验：畸形注入 fail-closed 拒绝，不回落贴标假覆盖。
+function runP1b82Execution(id,payload,safeOpts){
+ const ex=safeOpts.p1b82Execution;
+ if(!ex||typeof ex.dispatch!=='function')
+  return{id,ok:false,state:'rejected',wired:true,route:'p1b82-execution',level:'partial',proof:'local-persisted-isolated',countsAsReal:false,realPost:false,acceptance:'not-formally-accepted',error:'p1b82-execution-instance-invalid',reason:'opts.p1b82Execution 须为 createP1b82HubExecution 实例，畸形注入零执行'};
+ const req=safeOpts.p1b82Req&&typeof safeOpts.p1b82Req==='object'&&!Array.isArray(safeOpts.p1b82Req)?safeOpts.p1b82Req:{};
+ const ctx=safeOpts.p1b82Ctx&&typeof safeOpts.p1b82Ctx==='object'&&!Array.isArray(safeOpts.p1b82Ctx)?safeOpts.p1b82Ctx:{};
+ const trusted=safeOpts.p1b82Trusted&&typeof safeOpts.p1b82Trusted==='object'&&!Array.isArray(safeOpts.p1b82Trusted)?safeOpts.p1b82Trusted:undefined;
+ const r=ex.dispatch(id,{...req,payload},{...ctx,...(trusted?{trusted}:{})});
+ return{...r,wired:true,route:'p1b82-execution',level:'partial'};}
 export function dispatchIntegrated(id,payload={},opts={}){
  // batch84:编号 trim 归一;P2B/FD/batch82 大写口径,15.a/80.i 等
  // 大小写敏感编号仍由各自 find 归一回 canonical,不一刀切大写。
@@ -340,7 +748,16 @@ export function dispatchIntegrated(id,payload={},opts={}){
   return r;}
  // P3-BC49 overlay：候选页大写化后 80.I/80.P 须归一回 80.i/80.p；opts 透传
  const p3bcId=typeof rawId==='string'?(Object.hasOwn(P3BC_CLASSIFICATION,rawId)?rawId:P3BC_IDS.find(x=>x.toLowerCase()===rawId.toLowerCase())):null;
- if(p3bcId)return attachCentral7({...p3bcCheck(p3bcId,payload,safeOpts),wired:true,route:'p3bc-overlay49',evidence:p3bcEvidenceSpecFor(p3bcId)},p3bcId);
+ if(p3bcId){
+  const emptyPayload=!payload||typeof payload!=='object'||Array.isArray(payload)||Object.keys(payload).every(k=>k==='role');
+  const archive=safeOpts.p3bc21Archive;
+  if(emptyPayload&&P3BC21_PRODUCER_IDS.includes(p3bcId)&&(archive!==undefined||P3BC21_LOCAL_COMPUTED_IDS.includes(p3bcId))){
+   const rec=Array.isArray(archive)?archive.find(x=>x?.id===p3bcId):archive&&typeof archive==='object'?archive[p3bcId]?{id:p3bcId,...archive[p3bcId]}:undefined:undefined;
+   const prod=produceP3bc21Item(p3bcId,{archiveRecord:rec,revision:safeOpts.revision,nowMs:safeOpts.nowMs,today:safeOpts.today});
+   const descriptor={state:prod.state,source:prod.source,provenance:prod.item?.provenance??null,evidenceRef:prod.item?.evidenceRef??null,issues:prod.issues,countsAsReal:false,acceptance:'not-formally-accepted',signoffDelta:0};
+   if(prod.state!=='produced')return attachCentral7({id:p3bcId,ok:false,state:'missing',wired:true,route:'p3bc-overlay49',closeoutReady:false,evidence:p3bcEvidenceSpecFor(p3bcId),producerEvidence:descriptor,acceptance:'not-formally-accepted',reason:prod.issues.join('；')||'缺本地归档原始记录，未供数'},p3bcId);
+   return attachCentral7({...p3bcCheck(p3bcId,prod.payload,safeOpts),wired:true,route:'p3bc-overlay49',evidence:p3bcEvidenceSpecFor(p3bcId),producerEvidence:descriptor},p3bcId);}
+  return attachCentral7({...p3bcCheck(p3bcId,payload,safeOpts),wired:true,route:'p3bc-overlay49',evidence:p3bcEvidenceSpecFor(p3bcId)},p3bcId);}
  const fdSpec=P2A_FDGET158.find(r=>r.id===upperId);
  if(fdSpec){const guardReason=p2aPayloadGuard(fdSpec,payload,safeOpts);
   if(guardReason)return{id:upperId,wired:true,complexity:fdSpec.complexity,
@@ -385,17 +802,33 @@ export function dispatchIntegrated(id,payload={},opts={}){
   const gate=checkP3aClaims({payload,opts,id:upperId,requireRole:false});
   if(!gate.ok)return attachCentral7({...tagged,state:'rejected',role:gate.role,reason:gate.reason},upperId);
   return attachCentral7({...tagged,state:'classified',role:gate.role,note:'同步派发仅分类贴标未执行写；隔离闭环/幂等证据经 dispatchP3aWriteIsolated'+(gate.role==='unknown'?'；role 缺失标 unknown，非 edit 不得据此运行隔离环':'')},upperId);}
+ // 中央共享接线 backend10 分支（根因 A 批）：owner=integrated
+ // 唯一（dispatch-truth 同批）。宿主供给 opts.backend10 单实例
+ // 时真执行（ctx/供数翻译见 dispatchP1bBackend10Isolated；
+ // view 读合法，不套 p3a 写链 edit-only 守卫）；无供给只贴
+ // 隔离契约并明示 supplyMissing。顶层串项 id 拒绝，身份/角色
+ // 一致性由隔离层 identityGate 判定。
+ const b10Id=typeof rawId==='string'?P1B_BACKEND10_IDS.find(x=>x.toLowerCase()===rawId.toLowerCase()):null;
+ if(b10Id){
+  const claimId=b10Obj(payload)?(payload.itemId??payload.id):undefined;
+  if(claimId!==undefined&&claimId!==b10Id)
+   return attachCentral7({id:b10Id,ok:false,state:'rejected',executed:false,wired:true,route:'p1b-backend10-isolation',entryRoute:P1B_BACKEND10_ROUTES[b10Id],level:'partial',proof:'isolated',countsAsReal:false,realPost:false,acceptance:'not-formally-accepted',reason:`编号串项：本条 ${b10Id}，载荷声明 ${claimId}`},b10Id);
+  if(ownClaimValue(safeOpts,'backend10').present)
+   return attachCentral7({...dispatchP1bBackend10Isolated(b10Id,payload,safeOpts),level:'partial'},b10Id);
+  return attachCentral7({id:b10Id,ok:false,state:'classified-isolated-contract',executed:false,wired:true,route:'p1b-backend10-isolation',entryRoute:P1B_BACKEND10_ROUTES[b10Id],level:'partial',contract:p1bBackend10Contract(b10Id),proof:'isolated',countsAsReal:false,realPost:false,acceptance:'not-formally-accepted',signoffDelta:0,supplyMissing:['opts.backend10 单实例（宿主持有，状态跨派发保留）','opts.ctx 可信身份（accountId+role 或 sessionRole；R10 恒须 accountId）'],reason:'owner 已登记 integrated/p1b-backend10-isolation；宿主未供给单实例+ctx，本次只贴隔离契约未执行，真实后台/正式入口/签收待主工程'},b10Id);}
  // 中央集成7 p1b82 新分支：仅三派发无 owner 编号（研究样本经
  // ingest 真判定，可信门槛只认 opts.p1b82Trusted 注入不认载荷
  // 自报；后端契约只贴标不执行，隔离执行经
  // createP1b82HubBackend 工厂新实例，hub 不持单例账本）。
  const p1b82Id=typeof rawId==='string'?P1B82_HUB_IDS.find(x=>x.toLowerCase()===rawId.toLowerCase()):null;
  if(p1b82Id){
+  if(safeOpts.p1b82Execution!==undefined)
+   return attachCentral7(runP1b82Execution(p1b82Id,payload,safeOpts),p1b82Id);
   if(P1B82_RESEARCH_IDS.includes(p1b82Id)){
    const trusted=safeOpts.p1b82Trusted&&typeof safeOpts.p1b82Trusted==='object'&&!Array.isArray(safeOpts.p1b82Trusted)?safeOpts.p1b82Trusted:{};
    return attachCentral7({...ingestP1b82Samples(p1b82Id,payload,trusted),wired:true,route:'p1b82-isolation',level:'partial'},p1b82Id);}
   const contract=p1b82Contract(p1b82Id);
-  return attachCentral7({id:p1b82Id,ok:false,state:'classified-isolated-contract',wired:true,route:'p1b82-isolation',level:'partial',contract,proof:'isolated',countsAsReal:false,realPost:false,acceptance:'not-formally-accepted',reason:'后端契约隔离规格已登记，同步派发不执行写；隔离执行经 createP1b82HubBackend，真实后端/签收待主工程'},p1b82Id);}
+  return attachCentral7({id:p1b82Id,ok:false,state:'classified-isolated-contract',wired:true,route:'p1b82-isolation',level:'partial',contract,proof:'isolated',countsAsReal:false,realPost:false,acceptance:'not-formally-accepted',reason:'后端契约隔离规格已登记；未注入执行实例时同步派发不执行写，宿主注入 opts.p1b82Execution（createP1b82HubExecution）+p1b82Ctx+p1b82Req 后同步真执行+本地持久化+回读，真实后端/签收待主工程'},p1b82Id);}
  return{id:rawId,state:'undecided',wired:false,reason:'未接线或编号未知，未判定',acceptance:'not-formally-accepted'};}
 // 中央集成4 recon2：双账首读+回读闭环无 1229 编号，不伪造编号进
 // dispatchIntegrated；hub 以命名入口暴露（同 runMarketPoolStockFlow
@@ -443,7 +876,8 @@ export function dispatchP3bc15Isolated(id,payload,opts={}){
 export function runP3bc15Summary(opts={}){
  return{...runP3bc15Isolated(opts),wired:true,route:'p3bc15-isolated'};}
 
-export const P1B82_WIRING=Object.freeze({total:P1B82_IDS.length,research38:P1B82_RESEARCH_IDS.length,backend44:P1B82_BACKEND_IDS.length,hubBranch:P1B82_HUB_IDS.length,route:'p1b82-isolation',proof:'isolated',countsAsReal:false,realPost:false,acceptance:'not-formally-accepted',signoffDelta:0});
+export const P1B82_WIRING=Object.freeze({total:P1B82_IDS.length,research38:P1B82_RESEARCH_IDS.length,handler16:P1B82_HANDLER16_IDS.length,ledgerRoute28:P1B82_LEDGER_ROUTE28_IDS.length,backend44:P1B82_BACKEND_IDS.length,hubBranch:P1B82_HUB_IDS.length,route:'p1b82-isolation',executionRoute:'p1b82-execution',execution:'host-injected-local-persisted',proof:'local-persisted-isolated',countsAsReal:false,realPost:false,acceptance:'not-formally-accepted',signoffDelta:0});
+export {P1B82_HANDLER16_IDS,P1B82_LEDGER_ROUTE28_IDS,p1b82GroupOf};
 export {P1B82_IDS,P1B82_RESEARCH_IDS,P1B82_BACKEND_IDS,p1b82Contract};
 // p1b82 全82 命名派发（补充证据，不抢 owner）：研究38 真判定、
 // 后端44 契约贴标；隔离执行须调用方自建工厂实例（账本隔离、
@@ -453,11 +887,16 @@ export function dispatchP1b82Isolated(id,payload={},opts={}){
  const hit=typeof raw==='string'?P1B82_IDS.find(x=>x.toLowerCase()===raw.toLowerCase()):null;
  if(!hit)return{id:raw,ok:false,state:'undecided',wired:false,route:'p1b82-isolation',proof:'isolated',countsAsReal:false,acceptance:'not-formally-accepted',reason:'非 P1-B82，未判定'};
  const safeOpts=opts&&typeof opts==='object'&&!Array.isArray(opts)?opts:{};
+ if(safeOpts.p1b82Execution!==undefined)
+  return attachCentral7(runP1b82Execution(hit,payload,safeOpts),hit);
  if(P1B82_RESEARCH_IDS.includes(hit)){
   const trusted=safeOpts.p1b82Trusted&&typeof safeOpts.p1b82Trusted==='object'&&!Array.isArray(safeOpts.p1b82Trusted)?safeOpts.p1b82Trusted:{};
   return attachCentral7({...ingestP1b82Samples(hit,payload,trusted),wired:true,route:'p1b82-isolation',level:'partial'},hit);}
- return attachCentral7({id:hit,ok:false,state:'classified-isolated-contract',wired:true,route:'p1b82-isolation',level:'partial',contract:p1b82Contract(hit),proof:'isolated',countsAsReal:false,realPost:false,acceptance:'not-formally-accepted',reason:'后端契约隔离规格已登记，命名派发不执行写；隔离执行经 createP1b82HubBackend'},hit);}
+ return attachCentral7({id:hit,ok:false,state:'classified-isolated-contract',wired:true,route:'p1b82-isolation',level:'partial',contract:p1b82Contract(hit),proof:'isolated',countsAsReal:false,realPost:false,acceptance:'not-formally-accepted',reason:'后端契约隔离规格已登记；未注入执行实例时命名派发不执行写，注入 opts.p1b82Execution+p1b82Ctx+p1b82Req 后同步真执行'},hit);}
 export function createP1b82HubBackend(){return createP1b82IsolatedBackend();}
+// 任务F 执行工厂：宿主注入 storage 适配器得跨重启持久化，未注入
+// 明示 memory-only；实例由宿主持有单例，hub 不持账本。
+export function createP1b82HubExecution(opts={}){return createP1b82Execution(opts);}
 
 export const PRODUCER_WIRING=Object.freeze({total:Object.keys(PRODUCER_REGISTRY).length,route:'backend-producers',countsAsReal:false,acceptance:'not-formally-accepted',signoffDelta:0});
 export {PRODUCER_REGISTRY,producerCoverage,readP2aField,isolatedSample,p1aSample};
@@ -465,7 +904,14 @@ export {PRODUCER_REGISTRY,producerCoverage,readP2aField,isolatedSample,p1aSample
 // 多源桥命名入口：分字段分场景并行计划/分发/报价合并/主力门/
 // 自算涨速证据/路由核心链。取数器由调用方注入，hub 不取数、
 // 不联网、不保存 Key；pending 源不分发不冒充接通。
-export const SOURCE_BRIDGE_WIRING=Object.freeze({scenarios:Object.keys(ROUTER_SCENARIOS).length,fields:Object.keys(ROUTER_FIELDS).length,route:'source-core-bridge',acceptance:'not-formally-accepted',signoffDelta:0});
+export const SOURCE_BRIDGE_WIRING=Object.freeze({scenarios:Object.keys(ROUTER_SCENARIOS).length,fields:Object.keys(ROUTER_FIELDS).length,route:'source-core-bridge',candidateRoutedCoreChain:true,candidateQuoteFetchers:Object.freeze(['tencent','sina']),multiTimeframeInCoreChain:true,acceptance:'not-formally-accepted',signoffDelta:0});
 export {planParallelDispatch,dispatchFieldParallel,mergeQuoteResults,
  gateMainForceResults,buildSpeedAnomalyEvidence,runRoutedCoreChain,
  healthySourceIdsFromProbes};
+// A股统一供数层：六源(腾讯/新浪/东财/ashareapi/EasyTick/连板网)
+// 复用已有适配器产出 fetchersByField；EasyTick/连板网只收行不抓取，
+// hub 本身不取数，宿主注入 fetch 后才真取数，未正式验收不计签收。
+export const MARKET_SUPPLY_WIRING=Object.freeze({sources:SUPPLY_SOURCES.map(s=>s.id),
+ fields:Object.keys(SUPPLY_FIELD_MATRIX),route:'source-supply',
+ acceptance:'not-formally-accepted',signoffDelta:0});
+export {createMarketSupply,SUPPLY_SOURCES,SUPPLY_FIELD_MATRIX};

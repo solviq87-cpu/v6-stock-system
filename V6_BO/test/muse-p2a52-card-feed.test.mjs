@@ -1,8 +1,8 @@
 // 中央集成路3 P2-A 逐卡喂数核查：45已接+内部7=复杂52，注入回包
 // 能否到逐卡（离线合成回包，非真实回包验收，不计签收）。
-// 结论：hub/423 经 liveEntry 读注入；候选页逐卡 resolveCardPayload
-// 只读手动>已取，注入到不了逐卡（共享 candidate 待中央接线，
-// 本路只改 P2-A 自有模块 muse-p2a52-card-candidate + 本测试）。
+// 结论：hub/423 经 liveEntry 读注入；候选页逐卡原只读手动>已取，
+// 中央共享接线后 resolveCardPayload 经 liveEntry.resolvePayload
+// 读注入并喂 p2a52CardFeedView（见 muse-central-shared-wiring）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -211,13 +211,13 @@ test('totalStocks：ctx优先冲突登记，拒绝包matches不派生', () => {
   assert.ok(r.rejectedRoutes.includes('/api/v6/matches'));
 });
 
-test('缺口登记：候选页逐卡尚不读注入（中央接线后更新本断言）', () => {
+test('中央接线后：候选页逐卡读注入经喂数适配（缺口已收口）', () => {
   const html = readFileSync(new URL(
     '../public/nova/muse-candidate.html', import.meta.url), 'utf8');
   const resolve = html.slice(html.indexOf('function resolveCardPayload()'),
     html.indexOf("$('btnCard').onclick"));
-  assert.ok(!/liveEntry|injected/.test(resolve),
-    'resolveCardPayload 已接注入：删除本登记并改测 feedP2A52Card 接线');
-  // 423 单项已读注入，与逐卡形成对照
+  assert.match(resolve, /liveEntry\.resolvePayload/);
+  assert.match(html, /p2a52CardFeedView\(id, \{ resolved: resolved\.live \}/);
+  assert.match(html, /p2a52CardsFeedView\(\{ resolved: resolved\.live \}/);
   assert.match(html, /liveEntry\.dispatchLive\(rawId/);
 });

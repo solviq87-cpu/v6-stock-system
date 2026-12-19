@@ -10,11 +10,11 @@ import { linkFourDomainCore } from '../public/nova/muse-radar-review-paper-risk-
 
 const cand = readFileSync(new URL('../public/nova/muse-candidate.html', import.meta.url), 'utf8');
 
-test('候选页导入并调用四域闸门，位于 derive 与 runCoreChain 之间', () => {
+test('候选页导入并调用四域闸门，位于 derive 与多源桥核心链调用之间', () => {
   assert.match(cand, /import \{ linkFourDomainCore \} from '\.\/muse-radar-review-paper-risk-core\.mjs'/);
   const iDerive = cand.indexOf('deriveCoreInputs({');
   const iGate = cand.indexOf('linkFourDomainCore({');
-  const iRun = cand.indexOf('runCoreChain({');
+  const iRun = cand.indexOf('runRoutedCoreChain({'); // 中央共享接线：桥内调用 runCoreChain
   assert.ok(iDerive > 0 && iGate > iDerive && iRun > iGate,
     `顺序 derive(${iDerive}) < gate(${iGate}) < run(${iRun})`);
 });

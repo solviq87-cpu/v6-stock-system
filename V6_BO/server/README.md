@@ -13,6 +13,7 @@
 | `muse-server-recon.mjs` | 中央集成4 回读裁决注入点：样本31条双读 + 双账回读注册为 edit-only 只读裁决路由；严格 manifest 分母指纹 + 阈值配置契约注入 |
 | `muse-server-permission.mjs` | P2-B51 后端权限真值契约/白名单定版接口/step-up 账本隔离实现（fail-closed，不放 RT095） |
 | `muse-server-preauth.mjs` | P2-B 内部 7 预认证窄入口承接面：限速/一次性用途绑定票据/注入 handler（fail-closed，不扩匿名面） |
+| `muse-server-p2b-entry.mjs` | P2-B58 统一承接入口：预认证 7 登录签服务端会话 + 契约 51 authorize/step-up/业务 handler + session 自查/登出（碰撞路由不猜 id） |
 
 权限白名单、敏感剥离、写规格均复用 `public/nova/` 既有单一真源
 （`muse-wiring-permissions.mjs` / `muse-wiring-sensitive.mjs` / `muse-wiring-write.mjs`），
@@ -118,6 +119,29 @@ const preauth = createPreauthGate({
 // FN074 验码成功（purpose=forgot）自动签 FN075 reset 票据；
 // bind-phone/change-password 验码票据由已认证流程派发后
 // preauth.issueTicket({ id: 'FN074', purpose, subject, clientKey }) 签发。
+import { createP2bServerEntry } from './muse-server-p2b-entry.mjs';
+// P2-B58 统一承接入口（任务D）：同一 auth 实例构造 backendPermission，
+// 预认证登录成功自动 createSession，51 走 authorize->业务 handler。
+const p2bEntry = createP2bServerEntry({
+  auth,
+  whitelist: { entries: finalizedEntries, version: '2026-12-19-v1' },
+  // stepUpLedger 同上注入持久化账本；缺省内存隔离
+  preauth,
+  handlers: { RT073: async ({ session, body }) => ({ /* 真实业务 */ }) },
+  accountResolver: async ({ subject, role }) => ({ accountIds: [] }),
+  // 隔离/真实账户清单由主工程核定；无 resolver 时账户为空清单
+  stepUpProofVerifier: async ({ id, session, proof }) => verifyOtp(proof),
+  // 未注入 verifier 时 issueStepUp 恒 501，不凭登录态直接签票
+});
+// 宿主路由注册表按业务语义定 id 后可信派发（禁止取客户端自报 id）：
+// await p2bEntry.dispatch('FN062', { headers, body, stepUpTicket });
+// 唯一映射路由可走 HTTP 形态；9 组碰撞路由（如 POST /api/config
+// = FN062+RT009）handleHttp 恒 501 ambiguous-route-mapping，
+// 不按路由猜 id（猜 RT009 会绕 FN062 的 step-up）、不烧票：
+// await p2bEntry.handleHttp({ method, url, headers, body, clientKey });
+// clientKey 由框架层可信供给（出口 IP/设备指纹），不取 body/自报头。
+// 登录成功回 { token, session }；sessionInfo(headers)/logout(headers)
+// 只认服务端会话。acceptanceReport() 列承接缺口，签收增量恒 0。
 // 登录成功后：const { token } = auth.createSession({ sub, role, accountIds }); // role/归属只存服务端
 // 每请求：const { status, body } = await handler.handle({ method, url, headers, body });
 ```
@@ -159,6 +183,14 @@ const preauth = createPreauthGate({
   两类票据互不可用。handler 是鉴权真源：口令/验证码恒定时间
   比较、setup 未配置核、trust 待批准核、真实短信派发均归主
   工程，本层不冒充已验；成功不签会话。
+- P2-B58 承接入口：dispatch 的 id 必须宿主可信供给，body/query/
+  header 自报 id/role 永不参与派发与授权；碰撞路由 handleHttp
+  恒 501 不 authorize 不烧 step-up 票；handler 未注册在
+  authorize 前 501（不烧票）；authorize 回包 sub/sid/role 与
+  本 auth 会话对账，假门面自报 allow 不进 handler；handler
+  期间吊销/降级/换账户结果不透传（POST 标 state unknown）；
+  业务拒绝体不透传、结果脱敏。预认证登录账户清单只认
+  accountResolver，串主体/畸形回包 503 不签会话。
 - 前端信任：浏览器内 session authority 可自建，gate 只证明登记未篡改，
   trusted 恒 false；服务端 token 验签+会话记录才是授权真源。
 - 回读核对不过不报成功（含无回读、回读失败、业务拒绝）。
@@ -183,3 +215,7 @@ const preauth = createPreauthGate({
 - 预认证 7 条真实 handler 接入（口令/授权码/验证码真源、短信
   通道、setup/trust 状态核）、共享限速/票据账本部署、真实
   登录/找回闭环验收；隔离实现不等于生产登录已通。
+- P2-B58 入口的正式挂载：51 条真实业务 handler、碰撞路由的
+  宿主 id 注册语义、step-up proof 真源（OTP 通道）、真实
+  accountResolver 账户核定、持久化 session/step-up/preauth
+  store；隔离入口通过不等于生产权限生效/签收。
