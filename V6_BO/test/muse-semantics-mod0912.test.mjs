@@ -69,7 +69,7 @@ const VALID = {
   FLOW10: { sampleId: 'S1', chain: chain('S1', ['review', 'evaluation']), reviewEvidence: { code: '600000', signalDate: '2026-12-01', window: 'T+5', returnPct: 3, source: 'hist' } },
   '80.i': { categories: [{ kind: 'selected', count: 40 }, { kind: 'unselected-outperformer', count: 10 }, { kind: 'excluded-good', count: 30 }, { kind: 'excluded-bad', count: 20 }], claimedTotal: 100 },
   '80.p': { items: [{ id: 'i1', runLogHash: H, reportOnly: false }, { id: 'i2', runLogHash: 'b'.repeat(64), reportOnly: false }] },
-  REPORT01: { modules: [{ name: 'market', checked: true, issues: 1 }, { name: 'strategy', checked: true, issues: 0 }], claimedCoveragePct: 100 },
+  REPORT01: { modules: [{ name: 'market', checked: true, issues: 0 }, { name: 'strategy', checked: true, issues: 0 }], claimedCoveragePct: 100 },
   REPORT02: { sources: [{ id: 'tencent', coveragePct: 99, staleRatePct: 1, conflictRatePct: 0.5 }, { id: 'sina', coveragePct: 98, staleRatePct: 2, conflictRatePct: 1 }], claimedWorstStalePct: 2 },
   REPORT05: { rosterCount: 5500, coveredCount: 5445, elapsedMs: 300000, claimedCoveragePct: 99 },
   REPORT06: { strategies: [{ id: 's1', samples: 100, hitRatePct: 55, expectancyPct: 1 }, { id: 's2', samples: 100, hitRatePct: 50, expectancyPct: 0.5 }], claimedExpectancyPct: 0.75 },
@@ -85,8 +85,8 @@ const VALID = {
   STATE04: { injectedState: 'conflict', sourceValues: [10, 12], displayedValue: null, trace: [{ stage: 'quote', state: 'conflict' }, { stage: 'signal', state: 'isolated' }] },
   STATE05: { injectedState: 'offline', retryBackoffMs: 5000, queuePreserved: true, freshClaimed: false, trace: [{ stage: 'quote', state: 'offline' }, { stage: 'signal', state: 'stale' }] },
   STATE06: { injectedState: 'interface-error', httpStatus: 503, fallbackLabeled: true, trace: [{ stage: 'quote', state: 'interface-error' }, { stage: 'signal', state: 'isolated' }] },
-  STATE07: { injectedState: 'permission-denied', role: 'view', route: '/api/learn-status', method: 'GET', denied: true, leakedFields: [] },
-  STATE08: { injectedState: 'recovery', beforeState: 'offline', afterState: 'normal', failureAt: NOW, recoveryAt: NOW + 60000, backlogBefore: 10, backlogAfter: 0 },
+  STATE07: { injectedState: 'permission-denied', role: 'view', route: '/api/learn-status', method: 'GET', denied: true, leakedFields: [], trace: [{ stage: 'route', state: 'permission-denied' }, { stage: 'display', state: 'isolated' }] },
+  STATE08: { injectedState: 'recovery', beforeState: 'offline', afterState: 'normal', failureAt: NOW, recoveryAt: NOW + 60000, backlogBefore: 10, backlogAfter: 0, trace: [{ stage: 'quote', state: 'offline' }, { stage: 'signal', state: 'normal' }] },
   SITE05: { entryKind: 'isolated', productionTouched: false, steps: [{ name: 'open', passed: true }, { name: 'scan', passed: true }, { name: 'review', passed: true }] },
   OUT01: { version: 'v6', packageHash: H, testedSteps: ['install', 'smoke'], rollbackPlan: 'restore-prev', testedRevision: 'abc1234', packageRevision: 'abc1234' },
   OUT02: { sources: [{ id: 'tencent', qualityScore: 90, coveragePct: 99, gap: null, plan: null }, { id: 'eastmoney', qualityScore: 60, coveragePct: 80, gap: 'rate-limit', plan: 'layered-collect' }], claimedAvgCoveragePct: 89.5 },
@@ -95,9 +95,9 @@ const VALID = {
   OUT06: { items: [{ id: 't1', codeDone: true, merged: true, ran: true, accepted: true }, { id: 't2', codeDone: true, merged: false, ran: true, accepted: false }], claimedAccepted: 1 },
   SYS50: { modules: Array.from({ length: 12 }, (_, i) => ({ module: String(i + 1).padStart(2, '0'), verdict: 'reuse', evidence: 'path+test' })) },
 };
+// batch70：STATE01–08 自报 trace 上限 partial（真实注入未验），移出 EXECUTED
 const EXECUTED = new Set(['SYS39', 'SYS40', 'STR02', 'STR04', 'STR07', 'STR08', 'STR09', 'STR10',
-  'STR11', 'STR13', 'FLOW09', 'FLOW10', 'STATE01', 'STATE02', 'STATE03', 'STATE04', 'STATE05',
-  'STATE06', 'STATE07', 'STATE08', 'OUT03']);
+  'STR11', 'STR13', 'FLOW09', 'FLOW10', 'OUT03']);
 
 // 每条一反例：违反该条自己的参数域/复核（不是通用缺参）
 const INVALID = {

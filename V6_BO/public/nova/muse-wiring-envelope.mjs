@@ -323,6 +323,18 @@ export function validateEnvelope(payload, { kind = 'any', structuralOnly = false
         const st = normStatus(v[sk]);
         if (PENDING_STATUS.has(st) || PENDING_STATUS.has(st.replace(/-/g, '')))
           return { ok: false, state: 'invalid', reason: '写确认仍在处理中，不报成功' };
+        // batch70：服务端写终态 verified（apply+服务端回读核对成功）
+        // 是合法 ack 终态，但仅当同节点 ok 严格 ===true；ok 缺失/1/'true'
+        // 的 verified 不作正向证据（防伪造终态词绕过 ok 判定）。
+        if (st === 'verified') {
+          if (ackPositiveNodes.has(node)) {
+            if (v.ok !== true)
+              return { ok: false, state: 'invalid',
+                reason: '写确认 state=verified 但 ok 非严格 true，不报成功' };
+            positive = true;
+          }
+          continue;
+        }
         if (TERMINAL_OK_STATUS.has(st)) {
           if (ackPositiveNodes.has(node)) positive = true;
           continue;
@@ -473,6 +485,18 @@ function probeAllKeys(obj) {
   return out;
 }
 export function semanticsEntryGate(id, payload) {
+  // batch70 窄豁免：仅对应编号顶层业务字段与信封/身份词表同名冲突，
+  // 剔除后其余字段照常全量过 gate；被豁免字段由各条 handler 严校验。
+  const GATE_EXEMPT = { SYS07:['recordId'], SYS35:['bindingId'], SYS26:['decision'],
+    STATE07:['denied','trace'], REPORT13:['items'], REPORT14:['testStats','evidence','version','commit'],
+    STATE03:['trace','injectedState'], STATE04:['trace','injectedState'],
+    STATE05:['trace','injectedState'], STATE06:['trace','injectedState'],
+    STATE08:['trace','injectedState'], STATE01:['trace','injectedState'],
+    STATE02:['trace','injectedState'] };
+  if (payload && typeof payload==='object' && !Array.isArray(payload) && GATE_EXEMPT[id]) {
+    payload = { ...payload };
+    for (const k of GATE_EXEMPT[id]) delete payload[k];
+  }
   if (payload == null) return { ok: true, empty: true };
   if (Array.isArray(payload)) {
     // batch28a：空数组命名属性（denied/ok=false/simulated/error）与
@@ -1002,10 +1026,53 @@ export function idempotencyScope(actor, route, body) {
   };
   return JSON.stringify([canon(actor ?? null), canon(route ?? null), canon(body ?? {})]);
 }
+// batch70：显式幂等键与服务端同一格式预检（8–128 字符，字母/数字/
+// 点/下划线/连字符）；格式非法在 POST 前拒绝，不发必然被服务端 400
+// 的请求、更不静默换成自动键掩盖调用方意图。
+export const IDEMPOTENCY_KEY_RE = /^[A-Za-z0-9._-]{8,128}$/;
+export const isValidIdempotencyKey = (v) =>
+  typeof v === 'string' && IDEMPOTENCY_KEY_RE.test(v);
+// batch70：未知终态统一提示——POST 已发出后结果未知时禁止换键重写，
+// 只能同键重试查终态（换键绕过服务端去重可重复落库）。
+export const UNKNOWN_WRITE_NOTE =
+  '结果未知（可能已落库）；保留幂等键，同键重试查终态，禁止换键重写';
+// batch70：服务端写终态分类单一真源（executeWrite/writeReadback 共用）。
+// error-unknown/in-progress/conflict/readback-* 透传原终态，不压成
+// rejected（压平会诱导改参/换键重提）；未知 state fail-closed 为
+// error-unknown。仅看顶层 state（服务端 outcome 形态）；业务实体
+// state（running/paused/acked 等）与成功终态返回 null 交 ack 信封判定。
+const SERVER_PASSTHROUGH_STATES = new Set(['error-unknown', 'in-progress',
+  'conflict', 'invalid-ack']);
+const SERVER_KNOWN_STATES = new Set([...TERMINAL_OK_STATUS, ...PENDING_STATUS,
+  'verified', 'running', 'started', 'on', 'stopped', 'off', 'paused',
+  'resumed', 'acked', 'acknowledged', 'dismissed', 'resolved', 'closed',
+  'open', 'active', 'idle', 'enabled', 'disabled', 'rejected', 'denied',
+  'failed', 'failure', 'error', 'invalid', 'unauthorized', 'forbidden',
+  'locked', 'stale', 'expired', 'capacity',
+  'read-not-write', 'needs-confirm', 'unconfirmed', 'disabled-write']);
+export function classifyServerWriteState(result) {
+  if (!result || typeof result !== 'object' || Array.isArray(result))
+    return null;
+  const raw = result.state;
+  if (typeof raw !== 'string' || !raw.trim()) return null;
+  const st = normStatus(raw);
+  if (SERVER_PASSTHROUGH_STATES.has(st) || st.startsWith('readback-'))
+    return { state: st, passthrough: true };
+  if (SERVER_KNOWN_STATES.has(st) || SERVER_KNOWN_STATES.has(st.replace(/-/g, '')))
+    return null;
+  // 未知 state：服务端可能已落库而终态词表不认识，fail-closed 未知，
+  // 不报成功、不压 rejected 诱导换键。
+  return { state: 'error-unknown', passthrough: false, unknownState: raw };
+}
 export function retainIdempotencyKey(scope, explicitKey) {
-  if (typeof explicitKey === 'string' && explicitKey) return explicitKey;
   const now = Date.now();
   for (const [k, v] of retainedKeys) if (now - v.at > IDEM_RETENTION_MS) retainedKeys.delete(k);
+  if (typeof explicitKey === 'string' && explicitKey) {
+    // batch70：显式键同样写入保留表——断链后重试省略键时沿用原显式
+    // 键查终态，不生成新键重复落库（旧口径显式键不保留）。
+    retainedKeys.set(scope, { key: explicitKey, at: now });
+    return explicitKey;
+  }
   const hit = retainedKeys.get(scope);
   if (hit) return hit.key;
   const key = 'w-' + now + '-' + Math.random().toString(36).slice(2, 12);

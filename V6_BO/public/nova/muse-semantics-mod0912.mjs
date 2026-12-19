@@ -169,6 +169,29 @@ function route(id, routePath, pairs) {
 }
 const E = method => ({ method, letter: 'E' });
 
+// batch70 STATE01–08：自报 trace 只证明结构自洽，不证明真实故障注入——
+// 正例上限 partial（标注 selfReported/injectionVerified=false），不得
+// executed 冒充真实注入。trace 须非空、≥2 个互不重复阶段、覆盖首阶段
+// （注入点）到末阶段且每阶段状态在本态允许集内；trace=[]/单阶段/阶段
+// 重复/首阶段未传播一律拒绝（旧 slice(1) 空真与首阶段不核已堵）。
+function traceErr(p, firstState, allowedStates) {
+  if (!Array.isArray(p.trace) || p.trace.length < 2)
+    return 'trace 须为 ≥2 阶段数组（空/单阶段不覆盖全链，fail-closed）';
+  const stages = p.trace.map(x => x?.stage);
+  if (stages.some(st => typeof st !== 'string' || !st.trim()))
+    return 'trace 每阶段须带非空 stage 标识';
+  if (!uniq(stages)) return 'trace 阶段重复，未覆盖全阶段（重复阶段冒充全链）';
+  if (p.trace[0].state !== firstState)
+    return `trace 首阶段（注入点）状态须为 ${firstState}，实际 ${p.trace[0].state}`;
+  const bad = p.trace.filter(x => !allowedStates.includes(x.state));
+  if (bad.length)
+    return `异常未向全阶段传播/隔离：${bad.map(x => `${x.stage}:${x.state}`).join('、')}`;
+  return null;
+}
+const statePartial = (h, s, computed) => h.result(s, 'partial',
+  '自报 trace 结构校验通过（真实故障注入未验，不冒充 executed/正式验收）',
+  { ...computed, selfReported: true, injectionVerified: false });
+
 export const MOD0912_SPECS = {
   // ================= 模块09 研究类（21 条）=================
   '09.a': study('09.a', '近期A股真实行情专项 · 纳入2026年12月以来已发生且有合法完整数据支持的阶段',
@@ -662,8 +685,13 @@ export const MOD0912_SPECS = {
     if (fin(p.claimedCoveragePct) && !near(p.claimedCoveragePct, coveragePct))
       return h.rejected(s, `声称体检覆盖 ${p.claimedCoveragePct}%≠复核 ${coveragePct.toFixed(2)}%`, { coveragePct });
     const issues = p.modules.reduce((a, x) => a + x.issues, 0);
+    // batch70：issues>0 未达标，不得 partial 冒充体检通过
+    if (issues > 0)
+      return h.rejected(s, `架构体检存在 ${issues} 个问题，未达标（不计通过）`,
+        { coveragePct, issues, unmet: true });
     if (checked < p.modules.length)
-      return h.result(s, 'partial', '架构体检未全覆盖，未查模块不得报无问题', { coveragePct, issues });
+      return h.result(s, 'partial', '架构体检未全覆盖，未查模块不得报无问题（未达标）',
+        { coveragePct, issues, unmet: true });
     return h.passed(s, { modules: p.modules.length, coveragePct, issues });
   }),
   REPORT02: A('REPORT02', '行情来源及真实数据质量', 'partial', 'partial', (s, p, h) => {
@@ -778,7 +806,11 @@ export const MOD0912_SPECS = {
   }),
   REPORT13: A('REPORT13', '未通过与未完成及解决方案', 'partial', 'partial', (s, p, h) => {
     if (!Array.isArray(p.items)) return h.missing(s, ['items[{id,status,plan,nextWindow}]']);
-    if (!p.items.length) return h.passed(s, { openItems: 0, note: '无未通过/未完成项（须与验收统计一致）' });
+    // batch70 fail-closed：空数组不得报 openItems=0 假通过——本层无权威
+    // 验收统计可对账，自报空清单不构成「无未完成项」证据。
+    if (!p.items.length)
+      return h.rejected(s, '未完成项清单为空且无权威验收统计对账，fail-closed 不报 openItems=0',
+        { openItems: null, failClosed: true });
     const bad = p.items.filter(x => !x?.id || !['failed', 'blocked', 'untested'].includes(x.status) ||
       !x.plan || !x.nextWindow);
     if (bad.length) return h.rejected(s, '每项须 id+status(failed/blocked/untested)+plan+nextWindow');
@@ -803,42 +835,49 @@ export const MOD0912_SPECS = {
     if (p.evidence.revision && !String(p.commit).startsWith(String(p.evidence.revision).slice(0, 7)) &&
         !String(p.evidence.revision).startsWith(String(p.commit).slice(0, 7)))
       return h.rejected(s, '证据 revision 与受测 commit 不一致（证据串版）');
+    // batch70：全失败/零通过未达标 rejected；有失败 partial 亦明示未达标
+    if (passed === 0)
+      return h.rejected(s, `测试零通过（passed=0/${total}，failed=${failed}），未达标（不计通过）`,
+        { total, passed, failed, skipped, unmet: true });
+    if (failed > 0)
+      return h.result(s, 'partial', `测试证据结构通过但存在 ${failed} 个失败，未达标（不计通过）`,
+        { version: p.version, commit: p.commit, total, passed, failed, skipped,
+          passRatePct: passed / total * 100, unmet: true });
     return h.passed(s, { version: p.version, commit: p.commit, total, passed, failed,
       passRatePct: passed / total * 100 });
   }),
-  // 全链路异常传播八态：每态注入点/下游期望/展示口径各不相同，trace 须带本态标识
-  STATE01: A('STATE01', '正常 · 全链路异常传播与恢复验证', 'partial', 'executed', (s, p, h) => {
+  // 全链路异常传播八态（batch70）：每态注入点/下游期望/展示口径各不相同，
+  // trace 须覆盖全阶段（含首阶段）且阶段不重复；自报上限 partial。
+  STATE01: A('STATE01', '正常 · 全链路异常传播与恢复验证', 'partial', 'partial', (s, p, h) => {
     if (p.injectedState === undefined) return h.missing(s, ['injectedState（须为 normal）', 'trace[{stage,state}]']);
     if (p.injectedState !== 'normal') return h.rejected(s, `状态串项：本条 normal，入参 ${p.injectedState}`);
-    if (!Array.isArray(p.trace) || p.trace.length < 2) return h.missing(s, ['trace[≥2]{stage,state}']);
-    const bad = p.trace.filter(x => x?.state !== 'normal');
-    if (bad.length) return h.rejected(s, `正常链路出现异常态：${bad.map(x => `${x.stage}:${x.state}`).join('、')}`);
-    return h.passed(s, { stages: p.trace.length, finalState: 'normal' });
+    const te = traceErr(p, 'normal', ['normal']);
+    if (te) return h.rejected(s, te);
+    return statePartial(h, s, { stages: p.trace.length, finalState: 'normal' });
   }),
-  STATE02: A('STATE02', '缺失 · 全链路异常传播与恢复验证', 'partial', 'executed', (s, p, h) => {
+  STATE02: A('STATE02', '缺失 · 全链路异常传播与恢复验证', 'partial', 'partial', (s, p, h) => {
     if (p.injectedState === undefined) return h.missing(s, ['injectedState（须为 missing）', 'trace', 'displayedValue']);
     if (p.injectedState !== 'missing') return h.rejected(s, `状态串项：本条 missing，入参 ${p.injectedState}`);
-    if (!Array.isArray(p.trace) || p.trace.length < 2) return h.missing(s, ['trace[≥2]{stage,state}']);
+    if (!('displayedValue' in p)) return h.missing(s, ['displayedValue（null/—，缺失不显假零）']);
     if (p.displayedValue === 0) return h.rejected(s, '缺失显假零（须显 —/null）');
-    if (p.displayedValue !== null && p.displayedValue !== undefined && p.displayedValue !== '—')
+    if (p.displayedValue !== null && p.displayedValue !== '—')
       return h.rejected(s, '缺失态展示值须为 null/—');
-    const downstream = p.trace.slice(1);
-    if (!downstream.every(x => ['missing', 'isolated'].includes(x.state)))
-      return h.rejected(s, '缺失未向下游传播/隔离，下游仍报正常');
-    return h.passed(s, { stages: p.trace.length, finalState: p.trace.at(-1).state, displayedValue: null });
+    const te = traceErr(p, 'missing', ['missing', 'isolated']);
+    if (te) return h.rejected(s, te);
+    return statePartial(h, s, { stages: p.trace.length, finalState: p.trace.at(-1).state, displayedValue: null });
   }),
-  STATE03: A('STATE03', '过期 · 全链路异常传播与恢复验证', 'partial', 'executed', (s, p, h) => {
+  STATE03: A('STATE03', '过期 · 全链路异常传播与恢复验证', 'partial', 'partial', (s, p, h) => {
     const m = missIf(p, ['injectedState', 'trace', 'ageMs', 'ttlMs', 'labeledRealtime']);
     if (m) return h.missing(s, m.missing);
     if (p.injectedState !== 'stale') return h.rejected(s, `状态串项：本条 stale，入参 ${p.injectedState}`);
     if (!fin(p.ageMs) || !fin(p.ttlMs) || p.ttlMs <= 0) return h.rejected(s, 'ageMs/ttlMs 须为有限数且 ttl>0');
     if (p.ageMs <= p.ttlMs) return h.rejected(s, '数据年龄未超 TTL，不属过期态（注入无效）');
     if (p.labeledRealtime !== false) return h.rejected(s, '过期数据冒充实时');
-    if (!Array.isArray(p.trace) || !p.trace.slice(1).every(x => ['stale', 'isolated'].includes(x.state)))
-      return h.rejected(s, '过期未向下游传播/隔离');
-    return h.passed(s, { ageMs: p.ageMs, ttlMs: p.ttlMs, overdueMs: p.ageMs - p.ttlMs });
+    const te = traceErr(p, 'stale', ['stale', 'isolated']);
+    if (te) return h.rejected(s, te);
+    return statePartial(h, s, { ageMs: p.ageMs, ttlMs: p.ttlMs, overdueMs: p.ageMs - p.ttlMs, stages: p.trace.length });
   }),
-  STATE04: A('STATE04', '冲突 · 全链路异常传播与恢复验证', 'partial', 'executed', (s, p, h) => {
+  STATE04: A('STATE04', '冲突 · 全链路异常传播与恢复验证', 'partial', 'partial', (s, p, h) => {
     const m = missIf(p, ['injectedState', 'trace', 'sourceValues']);
     if (m) return h.missing(s, m.missing);
     if (p.displayedValue === undefined) return h.missing(s, ['displayedValue（null/conflict 隔离标记）']);
@@ -851,22 +890,22 @@ export const MOD0912_SPECS = {
       return h.rejected(s, '冲突值被平均展示（须隔离，不平均）');
     if (p.displayedValue !== null && p.displayedValue !== 'conflict')
       return h.rejected(s, '冲突态展示须为 null/conflict 隔离标记');
-    if (!Array.isArray(p.trace) || !p.trace.slice(1).every(x => ['conflict', 'isolated'].includes(x.state)))
-      return h.rejected(s, '冲突未向下游传播/隔离');
-    return h.passed(s, { sourceValues: p.sourceValues, isolated: true });
+    const te = traceErr(p, 'conflict', ['conflict', 'isolated']);
+    if (te) return h.rejected(s, te);
+    return statePartial(h, s, { sourceValues: p.sourceValues, isolated: true, stages: p.trace.length });
   }),
-  STATE05: A('STATE05', '断网 · 全链路异常传播与恢复验证', 'partial', 'executed', (s, p, h) => {
+  STATE05: A('STATE05', '断网 · 全链路异常传播与恢复验证', 'partial', 'partial', (s, p, h) => {
     const m = missIf(p, ['injectedState', 'trace', 'retryBackoffMs', 'queuePreserved', 'freshClaimed']);
     if (m) return h.missing(s, m.missing);
     if (p.injectedState !== 'offline') return h.rejected(s, `状态串项：本条 offline，入参 ${p.injectedState}`);
     if (!fin(p.retryBackoffMs) || p.retryBackoffMs <= 0) return h.rejected(s, '断网须退避重试（backoff>0），禁忙重试撞源');
     if (p.queuePreserved !== true) return h.rejected(s, '断网期间队列/待发未保留');
     if (p.freshClaimed !== false) return h.rejected(s, '断网期间冒充新鲜数据');
-    if (!Array.isArray(p.trace) || !p.trace.slice(1).every(x => ['offline', 'stale', 'isolated'].includes(x.state)))
-      return h.rejected(s, '断网未向下游传播（下游仍报正常/实时）');
-    return h.passed(s, { retryBackoffMs: p.retryBackoffMs, queuePreserved: true });
+    const te = traceErr(p, 'offline', ['offline', 'stale', 'isolated']);
+    if (te) return h.rejected(s, te);
+    return statePartial(h, s, { retryBackoffMs: p.retryBackoffMs, queuePreserved: true, stages: p.trace.length });
   }),
-  STATE06: A('STATE06', '接口异常 · 全链路异常传播与恢复验证', 'partial', 'executed', (s, p, h) => {
+  STATE06: A('STATE06', '接口异常 · 全链路异常传播与恢复验证', 'partial', 'partial', (s, p, h) => {
     const m = missIf(p, ['injectedState', 'trace', 'httpStatus', 'fallbackLabeled']);
     if (m) return h.missing(s, m.missing);
     if (p.injectedState !== 'interface-error')
@@ -874,13 +913,12 @@ export const MOD0912_SPECS = {
     if (!intGE(p.httpStatus, 400) || p.httpStatus > 599)
       return h.rejected(s, '接口异常须 httpStatus 400–599（注入无效或口径错）');
     if (p.fallbackLabeled !== true) return h.rejected(s, '降级/备源数据须标注来源，不得冒充主源');
-    if (!Array.isArray(p.trace) || !p.trace.slice(1).every(x =>
-      ['interface-error', 'isolated', 'stale'].includes(x.state)))
-      return h.rejected(s, '接口异常未向下游传播/隔离');
-    return h.passed(s, { httpStatus: p.httpStatus, fallbackLabeled: true });
+    const te = traceErr(p, 'interface-error', ['interface-error', 'isolated', 'stale']);
+    if (te) return h.rejected(s, te);
+    return statePartial(h, s, { httpStatus: p.httpStatus, fallbackLabeled: true, stages: p.trace.length });
   }),
-  STATE07: A('STATE07', '权限受限 · 全链路异常传播与恢复验证', 'partial', 'executed', (s, p, h) => {
-    const m = missIf(p, ['injectedState', 'role', 'route', 'method', 'denied', 'leakedFields']);
+  STATE07: A('STATE07', '权限受限 · 全链路异常传播与恢复验证', 'partial', 'partial', (s, p, h) => {
+    const m = missIf(p, ['injectedState', 'role', 'route', 'method', 'denied', 'leakedFields', 'trace']);
     if (m) return h.missing(s, m.missing);
     if (p.injectedState !== 'permission-denied')
       return h.rejected(s, `状态串项：本条 permission-denied，入参 ${p.injectedState}`);
@@ -889,11 +927,13 @@ export const MOD0912_SPECS = {
     if (p.denied !== true) return h.rejected(s, '权限受限须明确拒绝（denied=true）');
     if (!Array.isArray(p.leakedFields) || p.leakedFields.length)
       return h.rejected(s, '拒绝响应泄漏受保护字段');
-    return h.passed(s, { role: normalizeRole(p.role), route: p.route, denied: true, leaked: 0 });
+    const te = traceErr(p, 'permission-denied', ['permission-denied', 'isolated']);
+    if (te) return h.rejected(s, te);
+    return statePartial(h, s, { role: normalizeRole(p.role), route: p.route, denied: true, leaked: 0, stages: p.trace.length });
   }),
-  STATE08: A('STATE08', '恢复 · 全链路异常传播与恢复验证', 'partial', 'executed', (s, p, h) => {
+  STATE08: A('STATE08', '恢复 · 全链路异常传播与恢复验证', 'partial', 'partial', (s, p, h) => {
     const m = missIf(p, ['injectedState', 'beforeState', 'afterState', 'failureAt', 'recoveryAt',
-      'backlogBefore', 'backlogAfter']);
+      'backlogBefore', 'backlogAfter', 'trace']);
     if (m) return h.missing(s, m.missing);
     if (p.injectedState !== 'recovery') return h.rejected(s, `状态串项：本条 recovery，入参 ${p.injectedState}`);
     if (p.beforeState === 'normal' || !p.beforeState) return h.rejected(s, '恢复前须为异常态');
@@ -902,8 +942,23 @@ export const MOD0912_SPECS = {
       return h.rejected(s, '恢复时点须晚于故障时点');
     if (!intGE(p.backlogBefore, 0) || !intGE(p.backlogAfter, 0)) return h.rejected(s, '积压计数须为非负整数');
     if (p.backlogAfter > p.backlogBefore) return h.rejected(s, '恢复后积压反增，未真正恢复');
-    return h.passed(s, { beforeState: p.beforeState, recoveryMs: p.recoveryAt - p.failureAt,
-      backlogCleared: p.backlogBefore - p.backlogAfter });
+    // trace 须覆盖故障→恢复全阶段：首阶段=beforeState、末阶段=normal、
+    // 阶段不重复、中间不得先报 normal 后又异常（恢复后复发未标注）
+    if (!Array.isArray(p.trace) || p.trace.length < 2)
+      return h.rejected(s, 'trace 须为 ≥2 阶段数组（空/单阶段不覆盖故障→恢复全链，fail-closed）');
+    const stages = p.trace.map(x => x?.stage);
+    if (stages.some(st => typeof st !== 'string' || !st.trim()))
+      return h.rejected(s, 'trace 每阶段须带非空 stage 标识');
+    if (!uniq(stages)) return h.rejected(s, 'trace 阶段重复，未覆盖全阶段');
+    if (p.trace[0].state !== p.beforeState)
+      return h.rejected(s, `trace 首阶段状态须为恢复前异常态 ${p.beforeState}，实际 ${p.trace[0].state}`);
+    if (p.trace.at(-1).state !== 'normal')
+      return h.rejected(s, 'trace 末阶段未回到 normal，恢复未覆盖全链');
+    const firstNormal = p.trace.findIndex(x => x.state === 'normal');
+    if (p.trace.slice(firstNormal).some(x => x.state !== 'normal'))
+      return h.rejected(s, 'trace 恢复为 normal 后又出现异常态（复发未标注）');
+    return statePartial(h, s, { beforeState: p.beforeState, recoveryMs: p.recoveryAt - p.failureAt,
+      backlogCleared: p.backlogBefore - p.backlogAfter, stages: p.trace.length });
   }),
   SITE05: A('SITE05', '交付可直达隔离入口并走通首版关键路径', 'partial', 'partial', (s, p, h) => {
     const m = missIf(p, ['entryKind', 'steps', 'productionTouched']);
@@ -974,9 +1029,16 @@ export const MOD0912_SPECS = {
         return h.rejected(s, `批次 ${b.id} 依赖未先行完成的批次：${forward.join('、')}（依赖倒置/环）`);
       seen.add(b.id);
     }
-    return h.passed(s, { batches: p.batches.length,
-      byResult: Object.fromEntries(['passed', 'failed', 'blocked', 'partial']
-        .map(r => [r, p.batches.filter(x => x.result === r).length])) });
+    const byResult = Object.fromEntries(['passed', 'failed', 'blocked', 'partial']
+      .map(r => [r, p.batches.filter(x => x.result === r).length]));
+    // batch70：任一批次 result=failed 未达标，不得 partial 冒充达标
+    if (byResult.failed > 0)
+      return h.rejected(s, `存在 ${byResult.failed} 个失败批次，未达标（不计通过）`,
+        { batches: p.batches.length, byResult, unmet: true });
+    if (byResult.blocked > 0 || byResult.partial > 0)
+      return h.result(s, 'partial', '批次记录结构通过但仍有 blocked/partial 批次，未达标（不计通过）',
+        { batches: p.batches.length, byResult, unmet: true });
+    return h.passed(s, { batches: p.batches.length, byResult });
   }),
   OUT06: A('OUT06', '逐任务区分代码、合并、实际运行与正式验收', 'partial', 'partial', (s, p, h) => {
     if (!Array.isArray(p.items) || !p.items.length)

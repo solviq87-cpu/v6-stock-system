@@ -79,9 +79,45 @@ function studyCheck(spec, p) {
     [{ name: 'rate-recompute', ok: true }, { name: 'no-lookahead', ok: true }]);
 }
 
+// batch70 身份矛盾：自报 role 与会话角色冲突、未认证却自报角色，一律拒绝。
+function identityConflict(p) {
+  if (p.sessionRole !== undefined && p.role !== undefined &&
+      normalizeRole(p.sessionRole) !== normalizeRole(p.role))
+    return `身份矛盾：会话角色 ${p.sessionRole} 与自报 role ${p.role} 不符`;
+  if (p.authenticated === false && p.role !== undefined)
+    return '身份矛盾：authenticated=false 却自报 role';
+  return null;
+}
+// batch70 受控源码路径：解码后白名单前缀（仓库相对受控路径），
+// 拒编码穿越、..、反斜杠、双斜杠、控制字符与白名单外绝对路径（如 /etc/passwd）。
+const SOURCE_PREFIXES = ['/V6_BO/', '/docs/'];
+function controlledSourcePath(v) {
+  if (typeof v !== 'string' || !v || v.includes('\\')) return null;
+  let d = v;
+  for (let i = 0; i < 3; i++) {
+    let next;
+    try { next = decodeURIComponent(d); } catch { return null; }
+    if (next === d) break;
+    d = next;
+  }
+  if (d.includes('\\') || d.includes('//') || /[\u0000-\u001f\u007f]/.test(d)) return null;
+  if (d.split('/').some(seg => seg === '..' || seg === '.')) return null;
+  if (!SOURCE_PREFIXES.some(pre => d.startsWith(pre) && d.length > pre.length)) return null;
+  return d;
+}
+
 // 路由权限类（RT）：按标题期望字母核前端守卫矩阵；查看者越权=泄漏拒绝，
 // 写路由未入前端白名单=预览禁写（partial 并标注），不冒充后端权限已验。
 function routeCheck(spec, p) {
+  // batch70 三份 routeCheck 收敛口径：route 串项拒绝、method 非字符串拒绝
+  // 且 trim 后大写（与 permissionFor 一致）、身份矛盾字段拒绝；
+  // 矩阵核对至多 partial（仅矩阵审计），不得产出 executed/ok=true。
+  if (p.route !== undefined && p.route !== spec.route)
+    return rejected(spec, `路由串项：本条 ${spec.route}，入参 ${p.route}`);
+  if (p.method !== undefined && typeof p.method !== 'string')
+    return rejected(spec, 'method 须为字符串（非字符串不强转）');
+  const idErr = identityConflict(p);
+  if (idErr) return rejected(spec, idErr);
   if (p.role === undefined && p.audit !== true)
     return missing(spec, ['role（或 audit=true 做权限矩阵审计）']);
   const matrix = spec.pairs.map(({ method, letter }) => ({
@@ -94,7 +130,7 @@ function routeCheck(spec, p) {
   if (leaks.length) return rejected(spec, `查看角色越权可达编辑路由：${spec.route}`, { matrix });
   if (matrix.some(m => m.unknown)) return rejected(spec, '未知角色可达：默认拒绝失效', { matrix });
   if (p.role !== undefined || p.method !== undefined) {
-    const method = String(p.method || spec.pairs[0].method).toUpperCase();
+    const method = (p.method === undefined ? spec.pairs[0].method : p.method.trim().toUpperCase());
     const pair = spec.pairs.find(x => x.method === method);
     if (!pair) return rejected(spec, `方法串项：${method} 不在该条 ${spec.pairs.map(x => x.method).join('/')}`, { matrix });
     const role = normalizeRole(p.role);
@@ -104,11 +140,12 @@ function routeCheck(spec, p) {
   }
   const frontendBlocked = matrix.filter(m => m.letter !== 'A' && !m.edit);
   const authExternal = matrix.some(m => m.letter === 'A');
-  if (frontendBlocked.length || authExternal)
-    return result(spec, 'partial',
-      frontendBlocked.length ? '后端期望权限已核，但该路由未入前端白名单（预览禁写/未接线），后端权限未验'
-        : '匿名/受信路由由登录流程承接，前端守卫默认拒绝，后端权限未验', { matrix });
-  return passed(spec, { matrix });
+  const stricter = matrix.filter(m => (m.letter === 'V' || m.letter === 'M') && !m.view);
+  return result(spec, 'partial',
+    frontendBlocked.length ? '仅矩阵审计：后端期望权限已核，但该路由未入前端白名单（预览禁写/未接线），后端权限未验'
+      : stricter.length ? '仅矩阵审计：前端守卫严于期望字母（查看角色不可达），后端权限未验'
+      : authExternal ? '仅矩阵审计：匿名/受信路由由登录流程承接，前端守卫默认拒绝，后端权限未验'
+      : '仅矩阵审计：期望权限与前端守卫一致；无真实请求/回包，后端权限未验', { matrix });
 }
 
 // 动作类（FN）：必须带本条 action 标识（串项拒绝），按动作参数域校验，
@@ -156,9 +193,11 @@ const ACTION_DOMAIN = {
   strategy36Observe: p => code6(p.code) && dayOk(p.date) ? null : '36规则观察须 code+date',
   ruleComparison: p => Array.isArray(p.systems) && p.systems.length >= 2 && !!p.sampleId
     ? null : '四体系对照须 systems≥2+同一 sampleId',
-  source: p => typeof p.path === 'string' && p.path.startsWith('/') && !p.path.includes('..')
-    ? null : 'source 须白名单内路径（禁 ..）',
-  sourceAll: p => p.confirm === true ? null : '完整源码须 confirm=true',
+  source: p => controlledSourcePath(p.path)
+    ? null : 'source 须解码后白名单前缀内受控路径（/V6_BO/、/docs/），拒穿越/编码/反斜杠',
+  sourceAll: p => p.confirm === true &&
+    (p.path === undefined || controlledSourcePath(p.path))
+    ? null : '完整源码须 confirm=true 且 path（如给出）在白名单前缀内',
   sourceSave: p => typeof p.path === 'string' && hash64(p.hash) ? null : 'sourceSave 须 path+sha256 hash',
   devicePrune: p => p.confirm === true ? null : '清理设备须 confirm=true',
   pendingApprove: p => !!p.req && ['allowed', 'denied'].includes(p.decision) && p.confirm === true
@@ -187,9 +226,18 @@ function actionCheck(spec, p) {
   if (action === undefined) return missing(spec, [`action（须为 ${spec.action}，无标识不分发）`]);
   if (action !== spec.action && action !== spec.action.split('.').pop())
     return rejected(spec, `动作串项：本条为 ${spec.action}，入参 ${action}`);
+  const idErr = identityConflict(p);
+  if (idErr) return rejected(spec, idErr);
+  if (p.method !== undefined &&
+      (typeof p.method !== 'string' || p.method.trim().toUpperCase() !== spec.method))
+    return rejected(spec, `方法串项：本条 ${spec.method}，入参 ${p.method}`);
+  if (p.route !== undefined && p.route !== spec.route)
+    return rejected(spec, `路由串项：本条 ${spec.route}，入参 ${p.route}`);
   const role = normalizeRole(p.role);
-  if (spec.method === 'POST' && role !== 'edit')
-    return rejected(spec, `写动作须 edit 角色，实际 ${p.role ?? '未标'}`);
+  // batch70 FN051/FN052 源码读 GET 同样须 edit（与 C34 口径一致）
+  const sensitiveRead = ['source', 'sourceAll'].includes(spec.action.split('.').pop());
+  if ((spec.method === 'POST' || sensitiveRead) && role !== 'edit')
+    return rejected(spec, `${sensitiveRead && spec.method !== 'POST' ? '受控源码读' : '写动作'}须 edit 角色，实际 ${p.role ?? '未标'}`);
   const domain = ACTION_DOMAIN[spec.action.split('.').pop()];
   const err = domain ? domain(p) : '该动作参数域未定义';
   if (err) return rejected(spec, err);
@@ -558,13 +606,17 @@ const CUSTOM = {
     return passed(s, { role, action: p.action ?? 'read' });
   }),
   C14: V('partial', (s, p) => {
+    // batch70：须 edit（normalizeRole 口径，owner 不提权）且 steps 非空
+    // 完整顺序才 partial；空 steps 不通过。判定未真实执行，不产 executed。
+    if (normalizeRole(p.role) !== 'edit') return rejected(s, '口令安全流程须 edit 角色');
     const steps = ['verify-current', 'otp', 'change'];
     if (!Array.isArray(p.steps)) return missing(s, ['steps[]']);
+    if (!p.steps.length) return rejected(s, '改密 steps 为空，不通过');
     if (JSON.stringify(p.steps) !== JSON.stringify(steps.slice(0, p.steps.length)))
       return rejected(s, '改密步骤乱序');
     if (p.claimedSuccess === true && p.steps.length < 3) return rejected(s, '未完成验证不得提示修改成功');
     if (p.purpose !== undefined && p.purpose !== 'change-password') return rejected(s, '验证码用途串用');
-    return passed(s, { stepsDone: p.steps.length });
+    return result(s, 'partial', '改密步骤顺序与角色校验通过；真实改密未执行/未回读', { stepsDone: p.steps.length });
   }),
   C15: V('partial', (s, p) => {
     if (!['approve', 'deny', 'revoke', 'prune'].includes(p.action)) return missing(s, ['action']);
@@ -586,16 +638,23 @@ const CUSTOM = {
   }),
   C34: V('partial', (s, p) => {
     if (normalizeRole(p.role) !== 'edit') return rejected(s, '受控源码仅 edit');
-    if (typeof p.path !== 'string' || p.path.includes('..') || !p.path.startsWith('/'))
-      return rejected(s, '源码路径须白名单内');
+    const path = controlledSourcePath(p.path);
+    if (!path)
+      return rejected(s, '源码路径须解码后白名单前缀内（/V6_BO/、/docs/），拒 /etc/passwd、编码穿越、..、反斜杠');
     if (p.savedAsExample === true) return rejected(s, '不得抓取受控源码作页面示例/附件');
-    return passed(s, { path: p.path });
+    return result(s, 'partial', '受控源码路径与角色校验通过；真实读取未执行', { path });
   }),
   C35: V('partial', (s, p) => {
+    // batch70：须 edit 且 requests 非空、每项为对象且含 command 字符串才 partial。
+    if (normalizeRole(p.role) !== 'edit') return rejected(s, '发布收件箱须 edit 角色');
     if (p.enqueued === true || p.commandTriggered === true)
       return rejected(s, '本阶段只对照流程，禁止入发布队列/触发命令');
     if (!Array.isArray(p.requests)) return missing(s, ['requests[]']);
-    return passed(s, { requests: p.requests.length, deployer: 'WorkBuddy-only' });
+    if (!p.requests.length ||
+        !p.requests.every(r => isObj(r) && typeof r.command === 'string' && r.command.trim()))
+      return rejected(s, 'requests 须非空且每项为含 command 字符串的对象');
+    return result(s, 'partial', '发布请求结构与角色校验通过；未入队/未触发命令',
+      { requests: p.requests.length, deployer: 'WorkBuddy-only' });
   }),
 };
 function chainCheck(spec, p, stages) {
@@ -626,6 +685,21 @@ function sys11Check(spec, p) {
   const need = SYS11[spec.id] || [];
   const miss = need.filter(k => p[k] === undefined || p[k] === null || p[k] === '');
   if (miss.length) return missing(spec, miss);
+  // batch70 值域：SYS07/SYS35 业务记录 ID 只验非空字符串（不再要求等于编号）；
+  // SYS11 后台未运行不通过；SYS25 edit/view 会话须不同且非 expired。
+  if (spec.id === 'SYS07' && !(typeof p.recordId === 'string' && p.recordId.trim()))
+    return rejected(spec, 'recordId 须为非空字符串');
+  if (spec.id === 'SYS35' && !(typeof p.bindingId === 'string' && p.bindingId.trim()))
+    return rejected(spec, 'bindingId 须为非空字符串');
+  if (spec.id === 'SYS11' && p.backgroundRunning !== true)
+    return rejected(spec, 'backgroundRunning=false：关两端后后台未运行，不通过');
+  if (spec.id === 'SYS25') {
+    const okSess = v => typeof v === 'string' && v.trim() && v.trim().toLowerCase() !== 'expired';
+    if (!okSess(p.editSession) || !okSess(p.viewSession))
+      return rejected(spec, 'edit/view 会话须为非空且非 expired');
+    if (p.editSession === p.viewSession)
+      return rejected(spec, 'edit/view 同一会话，角色隔离未证');
+  }
   switch (spec.id) {
     case 'SYS09': {
       if (!Number.isSafeInteger(p.attempts) || p.attempts < 1) return rejected(spec, 'attempts 须正整数');
@@ -717,8 +791,19 @@ export function semanticHandlerFor(binding) {
   const handler = (payload = {}) => {
     // batch21 B-H2：handler 内置 gate，不可绕过 dispatch 直调 handler
     // 喂信封拒绝/串项/模拟/矛盾载荷判通过。
+    // batch70 窄豁免：SYS07.recordId/SYS35.bindingId 是业务记录 ID（非任务
+    // 身份）、SYS26.decision='denied' 是合法拒绝证据——三字段先抽出由本条
+    // 校验器按值域核，其余字段仍全量过 gate，不放宽其他信封/串项检查。
+    let gatePayload = payload;
+    if (isObj(payload)) {
+      const exempt = { SYS07: 'recordId', SYS35: 'bindingId', SYS26: 'decision' }[spec.id];
+      if (exempt && exempt in payload) {
+        gatePayload = { ...payload };
+        delete gatePayload[exempt];
+      }
+    }
     if (payload && typeof payload === 'object') {
-      const gate = semanticsEntryGate(spec.id, payload);
+      const gate = semanticsEntryGate(spec.id, gatePayload);
       if (!gate.ok) return rejected(spec, `入口gate拒绝：${gate.reason}`);
     } else if (payload != null && payload !== undefined) {
       return rejected(spec, '载荷必须是普通对象');

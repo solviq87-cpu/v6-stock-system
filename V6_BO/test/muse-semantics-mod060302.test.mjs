@@ -368,7 +368,7 @@ test('计算复核抽核:R12覆盖率/MD30缓存分段/15.b延迟/R16增强', ()
   const r16 = MOD060302_SPECS.R16.check({ id: 'R16' }, structuredClone(CASES.R16[0]), {});
   assert.equal(r16.computed.enhancementPct, 15);
   // 路由:RT016 双白名单 edit 全通 executed；RT041 POST 未入白名单 partial 不冒充
-  assert.equal(MOD060302_SPECS.RT016.check({ id: 'RT016' }, { role: 'edit', method: 'POST' }, {}).state, 'executed');
+  assert.equal(MOD060302_SPECS.RT016.check({ id: 'RT016' }, { role: 'edit', method: 'POST' }, {}).state, 'partial'); // batch70:仅矩阵审计
   assert.equal(MOD060302_SPECS.RT041.check({ id: 'RT041' }, { role: 'edit', method: 'GET' }, {}).state, 'partial');
   assert.equal(MOD060302_SPECS.RT042.check({ id: 'RT042' }, { audit: true }, {}).state, 'partial'); // 前端严于 V
 });

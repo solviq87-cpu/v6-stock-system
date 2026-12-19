@@ -122,7 +122,7 @@ test('稳定11:权限矩阵/敏感字段/设备审批/备份', () => {
   // RT102 readiness 期望 E 但前端 view 可达 = 泄漏，必须被抓出
   assert.equal(dispatchBinding('RT102', { role: 'view', method: 'GET' }).state, 'rejected');
   // RT017 holdings GET E：edit 可达、view 拒绝
-  assert.equal(dispatchBinding('RT017', { role: 'edit', method: 'GET' }).state, 'executed'); // GET/POST矩阵与期望E全合
+  assert.equal(dispatchBinding('RT017', { role: 'edit', method: 'GET' }).state, 'partial'); // batch70:仅矩阵审计,不产executed
   assert.equal(dispatchBinding('RT017', { role: 'view', method: 'GET' }).state, 'rejected');
   assert.equal(dispatchBinding('RT017', { role: 'edit', method: 'DELETE' }).state, 'rejected');
   // 敏感字段不回显

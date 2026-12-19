@@ -269,11 +269,12 @@ test('红B高：memFallback 影子记录过期重放不重执行', async () => {
     idempotencyKey: 'key-shadow-1',
     apply: async () => { applied++; return { ok: true }; },
     readback: async () => ({ positions: [{ code: '600000', qty: 1, accountId: 'acc-1' }] }) };
-  assert.equal((await exec.execute(args)).ok, true);
-  nowMs += 60_000; // 影子记录过期
+  // batch70 L10-02：store 恒失败意图未落盘，禁止 apply 不报 verified
+  assert.equal((await exec.execute(args)).state, 'store-unavailable');
+  nowMs += 60_000;
   const replay = await exec.execute(args);
-  assert.equal(replay.replayed, true);
-  assert.equal(applied, 1);
+  assert.equal(replay.state, 'store-unavailable');
+  assert.equal(applied, 0);
 });
 
 test('红B高：权限 Set.prototype.delete 绕不过不可变门面', () => {

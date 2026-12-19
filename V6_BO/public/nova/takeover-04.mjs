@@ -242,11 +242,31 @@ export const canTradeView=a=>{
   return {canTrade:a?.verified===true&&!rej&&!notReady,
     reason:a?.verified!==true?'unverified':rej||(notReady?'not-ready':'ok')};
 };
-// 验收四态互斥统计
+// 验收四态互斥统计（batch70）：按编号去重——同编号重复只计 duplicates、
+// 不重复计状态（1229 份同一编号不得注水成 1229 通过）；缺/空/非字符串
+// id 计 missingId 且该项计 unknown、不计 passed；未知状态计 unknown。
+// total=去重后唯一编号数+missingId（恒等于四态+unknown 合计，供签收门
+// 合计核对），rawTotal 为原始条数，passRate 按去重后 total 计算。
+// 向后兼容字段 passed/failed/blocked/untested/total/unknown/passRate 不变。
 export function acceptanceStats(items=[]){
   if(!Array.isArray(items))items=[];
-  const s={passed:0,failed:0,blocked:0,untested:0,total:items.length,unknown:0};
-  for(const i of items){if(['passed','failed','blocked','untested'].includes(i?.status))s[i.status]++;else s.unknown++;}
+  const s={passed:0,failed:0,blocked:0,untested:0,total:0,unknown:0,
+    duplicates:0,duplicateIds:[],missingId:0,rawTotal:items.length,uniqueIdCount:0};
+  const seen=new Set();
+  for(const i of items){
+    const id=i&&typeof i==='object'&&typeof i.id==='string'?i.id.trim():'';
+    if(!id){s.missingId++;s.unknown++;continue;}
+    if(seen.has(id)){
+      s.duplicates++;
+      if(!s.duplicateIds.includes(id))s.duplicateIds.push(id);
+      continue;
+    }
+    seen.add(id);
+    if(['passed','failed','blocked','untested'].includes(i.status))s[i.status]++;
+    else s.unknown++;
+  }
+  s.uniqueIdCount=seen.size;
+  s.total=s.passed+s.failed+s.blocked+s.untested+s.unknown;
   return {...s,passRate:s.total?s.passed/s.total*100:null};
 }
 // 证据完整性：用例/日志/版本指纹齐全
@@ -259,25 +279,48 @@ export function evidenceComplete(ev={}){
   if(typeof ev.fingerprint!=='string'||!/^[a-f0-9]{64}$/i.test(ev.fingerprint))missing.push('fingerprint');
   return {complete:!missing.length,missing};
 }
-// 签收门禁：统计字段齐全且互斥合计=total、全通过、证据齐全才允许
+// 签收门禁（batch70 防自选 baseline 冒充）：baselineTotal 必须与
+// stats.total 严格相等（自选 21 冒充 1229、或 1229 冒充 21 均拒）；
+// 统计含 duplicates/missingId>0 拒；evidence.total/passed 必填且与
+// stats 一致（省略不再绕过）；fingerprint 须声明绑定字段
+// evidence.fingerprintOf 恰覆盖 caseId/revision/total/passed（本层为
+// 同步纯函数无法复算 sha256 摘要，声明格式校验是最低绑定要求，
+// 权威复算/签名仍归主工程独立验收器，不得据此冒充正式签收）。
 export function signoffGate(stats,ev,baselineTotal){
   if(!Number.isSafeInteger(baselineTotal)||baselineTotal<=0)return{allowed:false,reason:'baseline-required'};
-  if(stats&&Number.isSafeInteger(stats.total)&&stats.total<baselineTotal)return{allowed:false,reason:'coverage-shrink'};
   const fields=['total','passed','failed','blocked','untested','unknown'];
-  if(!stats||fields.some(k=>!Number.isSafeInteger(stats[k])||stats[k]<0))
+  if(!stats||typeof stats!=='object'||fields.some(k=>!Number.isSafeInteger(stats[k])||stats[k]<0))
     return {allowed:false,reason:'stats-incomplete'};
+  for(const k of ['duplicates','missingId'])
+    if(stats[k]!=null&&(!Number.isSafeInteger(stats[k])||stats[k]<0))
+      return {allowed:false,reason:'stats-incomplete'};
+  if(stats.total!==baselineTotal)
+    return {allowed:false,reason:'baseline-mismatch',total:stats.total,baselineTotal};
   if(stats.total<=0)return {allowed:false,reason:'not-all-passed'};
   const sum=stats.passed+stats.failed+stats.blocked+stats.untested+stats.unknown;
   if(sum!==stats.total)return {allowed:false,reason:'stats-mismatch',sum,total:stats.total};
+  if((stats.duplicates??0)>0)return {allowed:false,reason:'has-duplicates',duplicates:stats.duplicates};
+  if((stats.missingId??0)>0)return {allowed:false,reason:'has-missing-id',missingId:stats.missingId};
   if(stats.failed>0)return {allowed:false,reason:'has-failed'};
   if(stats.blocked>0)return {allowed:false,reason:'has-blocked'};
   if(stats.untested>0)return {allowed:false,reason:'has-untested'};
   if(stats.unknown>0)return {allowed:false,reason:'has-unknown'};
   if(stats.passed!==stats.total)return {allowed:false,reason:'not-all-passed'};
+  if(stats.passRate!=null&&(!fin(stats.passRate)||Math.abs(stats.passRate-stats.passed/stats.total*100)>0.11))
+    return {allowed:false,reason:'pass-rate-mismatch',passRate:stats.passRate};
   const ec=evidenceComplete(ev);
   if(!ec.complete)return {allowed:false,reason:'evidence-incomplete',missing:ec.missing};
-  if(ev.total!=null&&ev.total!==stats.total)return {allowed:false,reason:'evidence-total-mismatch'};
-  if(ev.passed!=null&&ev.passed!==stats.passed)return {allowed:false,reason:'evidence-passed-mismatch'};
+  if(!Number.isSafeInteger(ev.total))return {allowed:false,reason:'evidence-total-required'};
+  if(ev.total!==stats.total)return {allowed:false,reason:'evidence-total-mismatch'};
+  if(!Number.isSafeInteger(ev.passed))return {allowed:false,reason:'evidence-passed-required'};
+  if(ev.passed!==stats.passed)return {allowed:false,reason:'evidence-passed-mismatch'};
+  const bound=Array.isArray(ev.fingerprintOf)?ev.fingerprintOf.map(String)
+    :typeof ev.fingerprintOf==='string'?ev.fingerprintOf.split(/[+,]/).map(x=>x.trim()).filter(Boolean)
+    :[];
+  const need=['caseId','revision','total','passed'];
+  if(bound.length!==need.length||!need.every(k=>bound.includes(k)))
+    return {allowed:false,reason:'evidence-fingerprint-unbound',
+      fingerprintOf:ev.fingerprintOf??null,requiredFingerprintOf:need};
   return {allowed:true};
 }
 // 防重复签收幂等

@@ -5,7 +5,7 @@ import * as T4 from './takeover-04.mjs';import * as T5 from './takeover-05.mjs';
 import {permissionFor,normalizeRole,EDIT_ONLY_ROUTES,READ_ONLY_ROUTES,WRITE_ROUTES} from './muse-wiring-permissions.mjs';
 import {stripSensitive,redactText} from './muse-wiring-sensitive.mjs';
 import {semanticHandlerFor,semanticDistribution329,levelFor329,handlerCountsOf,audit1229,HIGH_RISK_MODULES} from './muse-wiring-semantics.mjs';
-import {validateEnvelope,semanticsEntryGate,executorSessionGate,createSessionTrustAuthority,idempotencyScope,retainIdempotencyKey,settleIdempotencyKey} from './muse-wiring-envelope.mjs';
+import {validateEnvelope,semanticsEntryGate,executorSessionGate,createSessionTrustAuthority,idempotencyScope,retainIdempotencyKey,settleIdempotencyKey,isValidIdempotencyKey,classifyServerWriteState,UNKNOWN_WRITE_NOTE} from './muse-wiring-envelope.mjs';
 export {validateEnvelope,semanticsEntryGate,executorSessionGate,createSessionTrustAuthority};
 export {semanticDistribution329,audit1229,HIGH_RISK_MODULES};
 export {permissionFor,normalizeRole,EDIT_ONLY_ROUTES,READ_ONLY_ROUTES,WRITE_ROUTES,stripSensitive};
@@ -35,9 +35,9 @@ export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetr
    if(typeof sleep==='function'){try{Promise.resolve(sleep(ms)).then(finish,finish);}catch{finish();}}
  });
  async function api(route,opts={}){
-  // batch26b：route 单次字符串快照——toString 翻转曾让 view 权限按
-  // /api/state 放行、client 实际请求 /api/holdings（edit-only）。
-  try{route=typeof route==='string'?route:String(route??'');}catch{route='';}
+  // batch70：route 只认原始字符串——数组/String 对象/toString 对象
+  // 不强转放行（与 permissionFor 同口径），非字符串直接拒绝不发。
+  if(typeof route!=='string'){const e=new Error('permission-denied:unknown-route');e.code='PERMISSION';e.reason='unknown-route';throw e;}
   // batch24b：opts 单次快照（getter 翻转只读一次）+ 深克隆隔离，
   // 调用方在 client 微任务前改写 body/headers 不得让去重键与实发
   // 内容分叉串户；克隆失败不去重（实发仍用浅快照）。
@@ -59,9 +59,36 @@ export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetr
   const freshOpts=()=>{try{const{headers,...rest}=pristine;
     return{...structuredClone(rest),headers:cloneHeaders(headers)};}
    catch{return{...pristine};}};
-  const method=String(snap.method||'GET').toUpperCase();
+  // batch70：method 只认原始字符串（undefined 缺省 GET），出口统一
+  // trim+大写——' get '/'post' 不原样上送 client 与 handler 405 分叉。
+  if(snap.method!==undefined&&typeof snap.method!=='string'){const e=new Error('permission-denied:unknown-method');e.code='PERMISSION';e.reason='unknown-method';throw e;}
+  const method=(snap.method===undefined?'GET':snap.method.trim().toUpperCase());
   const perm=permissionFor(snap.role,method,route);
   if(!perm.allow){const e=new Error('permission-denied:'+perm.reason);e.code='PERMISSION';e.reason=perm.reason;throw e;}
+  // batch70 L09-F3：runtime.api 不得绕过写闭环直发 POST 写路由——
+  // 至少要求 confirm===true 且合法幂等键（opts/body/头任一来源，
+  // 多来源须一致），否则拒绝不发；正式写应走 executeWrite/writeReadback
+  // 做规格门+回读核对，本守卫只堵无确认无键的裸发。
+  if(method==='POST'){
+   const writePath=route.split('?')[0].split('#')[0];
+   if(WRITE_ROUTES.includes(writePath)||writePath==='/local/pref'){
+    const headerKeyOf=(()=>{const h=pristine.headers;if(h==null)return undefined;
+     try{
+      if(typeof h.get==='function')return h.get('x-idempotency-key')??undefined;
+      if(h instanceof Map){for(const [k,v] of h)if(typeof k==='string'&&k.toLowerCase()==='x-idempotency-key')return v;return undefined;}
+      if(Array.isArray(h)){for(const pr of h)if(Array.isArray(pr)&&typeof pr[0]==='string'&&pr[0].toLowerCase()==='x-idempotency-key')return pr[1];return undefined;}
+      if(typeof h==='object')for(const k of Object.keys(h))if(k.toLowerCase()==='x-idempotency-key')return h[k];
+     }catch{return null;}
+     return undefined;})();
+    const candidates=[pristine.idempotencyKey,
+     (pristine.body&&typeof pristine.body==='object'&&!Array.isArray(pristine.body))?pristine.body.idempotencyKey:undefined,
+     headerKeyOf].filter(v=>v!==undefined&&v!==null&&v!=='');
+    const guardOk=snap.confirm===true&&candidates.length>0&&
+     candidates.every(v=>isValidIdempotencyKey(v))&&
+     new Set(candidates).size===1;
+    if(!guardOk){const e=new Error('write-guard:POST 写路由须 confirm===true 且合法幂等键（头/体一致），拒绝直发；请走 executeWrite/writeReadback');e.code='WRITE_GUARD';e.reason='write-guard';throw e;}
+   }
+  }
   if(!client||typeof client.api!=='function')throw new TypeError('client.api必须为函数');
   const myGen=snap.generation??gen;
   if(myGen!==gen){const e=new Error('stale-generation');e.code='STALE';throw e;}
@@ -243,9 +270,20 @@ function strictReadbackMatchInner(body,back){
 }
 // 写回读闭环：确认→幂等POST→业务拒绝判定→回读严格核对，不一致不报成功
 export async function writeReadback(layer,{route,readRoute,body,role,confirm,verify,session,sessionAuthority,allowUntrusted,timeoutMs=30000}={}){
- // batch26b：route/readRoute 字符串快照，String 对象不绕 receiver-read 守卫
- try{route=typeof route==='string'?route:String(route??'');}catch{route='';}
- try{readRoute=readRoute==null?readRoute:String(readRoute);}catch{readRoute='';}
+ // batch70 L10-06：route/readRoute 只认原始字符串，数组/String 对象/
+ // toString 对象不强转放行（旧口径数组路由可达服务端并执行）。
+ if(typeof route!=='string'||!route)
+  return{ok:false,state:'invalid',reason:'route 必须是原始字符串，拒绝强转路由'};
+ if(readRoute!=null&&typeof readRoute!=='string')
+  return{ok:false,state:'invalid',reason:'readRoute 必须是原始字符串，拒绝强转路由'};
+ // batch70：本地路由仅精确 /local/pref；/local/../api/*、编码穿越
+ // （%2e/%2f/反斜杠）、/local/其它前缀一律不走本地免检口径，
+ // 落入 planWrite 规格门被拒（不在写白名单），不发 POST。
+ const localRoute=route==='/local/pref';
+ if(!localRoute&&(route.startsWith('/local/')||route.startsWith('/local%')||
+     /%2e|%2f|%5c|\\/i.test(route)||route.split('/').includes('..')||
+     route.split('/').includes('.')))
+  return{ok:false,state:'invalid',reason:'本地/穿越路由拒绝：仅精确 /local/pref 为本地偏好，点段与编码穿越不发 POST'};
  if(!Number.isFinite(timeoutMs)||timeoutMs<=0)timeoutMs=30000;
  timeoutMs=Math.min(timeoutMs,2147483647); // batch25b 防 setTimeout 溢出
  const timed=async(fn,label)=>{const ctrl=new AbortController();let timer=null;
@@ -253,7 +291,7 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
    new Promise((_,rej)=>{timer=setTimeout(()=>{ctrl.abort();rej(new Error(label+'-timeout'));},timeoutMs);timer?.unref?.();})]);}
   finally{if(timer)clearTimeout(timer);}};
  if(confirm!==true)return{ok:false,state:'unconfirmed'};
- const gate=executorSessionGate({role,session,authority:sessionAuthority,allowUntrusted:allowUntrusted===true||String(route??'').startsWith('/local/')});
+ const gate=executorSessionGate({role,session,authority:sessionAuthority,allowUntrusted:allowUntrusted===true||localRoute});
  if(!gate.ok)return{ok:false,state:'unauthorized',reason:gate.reason};
  role=gate.role;
  if(!body||typeof body!=='object'||Array.isArray(body))return{ok:false,state:'invalid',reason:'body必须是对象'};
@@ -262,6 +300,11 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
    if(typeof v==='bigint'||(typeof v==='number'&&!Number.isFinite(v)))
     throw new TypeError('正文含非有限数值/BigInt');return v;}));}
  catch{return{ok:false,state:'invalid',reason:'body不可序列化'};}
+ // batch70：显式幂等键格式预检（与服务端同一正则），非法不发 POST、
+ // 不静默换自动键。
+ if(body.idempotencyKey!=null&&body.idempotencyKey!==''&&
+    !isValidIdempotencyKey(body.idempotencyKey))
+  return{ok:false,state:'invalid',reason:'显式幂等键格式非法（须 8–128 字符字母/数字/点/下划线/连字符），POST 前拒绝'};
  // batch24b：POST 后/settle 前复核会话，写期间吊销/降级不报 verified
  const regate=()=>session==null?true:
   executorSessionGate({role,session,authority:sessionAuthority}).ok;
@@ -270,10 +313,12 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
   result:stripSensitive(res),readback:back===undefined?undefined:stripSensitive(back),
   note:'apply 已执行但会话中途吊销/降级，结果未知；保留幂等键同键重试，禁止换键重写'});
  // H4：与 executeWrite 同口径 planWrite 规格门（未知写路由/夹带敏感字段/
- // paper 无 accountId 一律拒绝，不靠 layer 契约）；/local/ 本地偏好除外。
+ // paper 无 accountId 一律拒绝，不靠 layer 契约）；精确 /local/pref 除外。
+ // batch70：expandedTooLarge 亦从 write 模块取，本地路由同样预扫描。
+ const {planWrite,writeVerification,WRITE_READBACK_ROUTES,expandedTooLarge}=
+  await import('./muse-wiring-write.mjs');
  let writeVerificationFn=null;let defaultReadRoute=route;
- if(!String(route??'').startsWith('/local/')){
-  const {planWrite,writeVerification,WRITE_READBACK_ROUTES}=await import('./muse-wiring-write.mjs');
+ if(!localRoute){
    defaultReadRoute=WRITE_READBACK_ROUTES[route]||route;
   writeVerificationFn=writeVerification;
   const {idempotencyKey:_ik,...specBody}=body;
@@ -284,7 +329,7 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
    return{ok:false,state:'read-not-write',reason:'receiver read 是只读动作，不走写闭环'};
   if(route==='/api/paper'&&plan.body.accountId==null)
    return{ok:false,state:'invalid',reason:'paper 动作缺少 accountId，归属无从核定'};
-  body=typeof body.idempotencyKey==='string'&&body.idempotencyKey
+  body=isValidIdempotencyKey(body.idempotencyKey)
    ?{...plan.body,idempotencyKey:body.idempotencyKey}:plan.body;
  }
  // batch21 A-H3/M5：深克隆冻结核对基准 + readRoute 权限门 + 在途去重
@@ -292,8 +337,13 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  const verifyBody=deepFreeze(Object.fromEntries(Object.entries(
   JSON.parse(JSON.stringify(body))).filter(([k])=>k!=='idempotencyKey')));
  const effReadRoute=readRoute||defaultReadRoute;
- if(!String(effReadRoute).startsWith('/local/')&&!permissionFor(role,'GET',effReadRoute).allow)
-  return{ok:false,state:'readback-failed',reason:'回读路由无权限，不报成功'};
+ // batch70：回读路由本地豁免仅精确 /local/pref，穿越/编码形态拒绝。
+ if(effReadRoute!=='/local/pref'&&
+    (String(effReadRoute).startsWith('/local/')||
+     /%2e|%2f|%5c|\\/i.test(String(effReadRoute))||
+     String(effReadRoute).split('/').includes('..')||
+     !permissionFor(role,'GET',effReadRoute).allow))
+  return{ok:false,state:'readback-failed',reason:'回读路由无权限或形态非法，不报成功'};
  const flightKey=(gate.sub||role)+'|'+route+'|'+idempotencyScope('flight','',verifyBody);
  if(writeReadbackInFlight.has(flightKey))
   return{ok:false,state:'duplicate-in-flight',reason:'相同写操作在途，拒绝重复提交'};
@@ -301,34 +351,64 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  try{return await writeReadbackInner();}finally{writeReadbackInFlight.delete(flightKey);}
  async function writeReadbackInner(){
  const idemScope=idempotencyScope(gate.sub||role,route,Object.fromEntries(Object.entries(verifyBody).filter(([k])=>k!=='idempotencyKey')));
- const idem=retainIdempotencyKey(idemScope,typeof body.idempotencyKey==='string'?body.idempotencyKey:null);
+ const idem=retainIdempotencyKey(idemScope,isValidIdempotencyKey(body.idempotencyKey)?body.idempotencyKey:null);
  let res;
- try{res=await timed((signal)=>layer.api(route,{method:'POST',role,body:{...JSON.parse(JSON.stringify(verifyBody)),idempotencyKey:idem},signal}),'write');}
- catch(e){// batch23b M4：与 executeWrite 同口径（layer timeout/TIMEOUT/AbortError）
-  const to=e?.code==='TIMEOUT'||e?.code==='ETIMEDOUT'||e?.name==='TimeoutError'||e?.name==='AbortError'||/(^|[-_\s])timeout$/i.test(String(e?.message||e).trim());
-  return{ok:false,state:to?'error-unknown':'error',reason:redactText(e?.message||e),idempotencyKey:idem,
-   note:to?'写超时结果未知，保留幂等键同键重试，禁止换键重写':undefined};}
+ // batch70：POST 头/体同键 + confirm:true（与 executeWrite 对齐，
+ // runtime 请求层写守卫可核对；handler 头体不一致拒绝不误触发）。
+ try{res=await timed((signal)=>layer.api(route,{method:'POST',role,confirm:true,
+   headers:{'x-idempotency-key':idem},
+   body:{...JSON.parse(JSON.stringify(verifyBody)),idempotencyKey:idem},signal}),'write');}
+ catch(e){// batch70 L10-01：POST 已发出后一切传输异常（超时/断链/
+  // stale-generation/abort）默认 error-unknown+禁止换键，不报普通 error。
+  return{ok:false,state:'error-unknown',reason:redactText(e?.message||e),idempotencyKey:idem,
+   note:UNKNOWN_WRITE_NOTE};}
+ // batch70：ack 展开量预扫描先于信封/脱敏（与 executeWrite 同口径），
+ // DAG 回包不展开爆炸。
+ if(res&&typeof res==='object'&&expandedTooLarge(res,
+     {maxNodes:5000,maxChars:1024*1024,maxDepth:64}))
+  return{ok:false,state:'invalid-ack',reason:'写确认展开量超上限，不报成功',
+   idempotencyKey:idem,note:UNKNOWN_WRITE_NOTE};
+ // batch70 L10-04：服务端终态透传（error-unknown/in-progress/conflict/
+ // readback-*），未知 state fail-closed error-unknown，不压 rejected。
+ const serverState=classifyServerWriteState(res);
+ if(serverState)return{ok:false,state:serverState.state,idempotencyKey:idem,
+  result:stripSensitive(res),
+  reason:serverState.unknownState
+   ?'服务端写终态 '+serverState.unknownState+' 未知，fail-closed 按结果未知处理'
+   :redactText(res?.reason??res?.error?.message??res?.error??
+     ('服务端写终态 '+serverState.state)),
+  note:serverState.state==='in-progress'
+   ?'服务端写在途；保留幂等键同键等待/轮询查终态，禁止换键或新建提交'
+   :serverState.state==='conflict'
+    ?'同幂等键载荷冲突；停手核对载荷，禁止换键绕过去重重提'
+    :UNKNOWN_WRITE_NOTE};
  const ackEnv=validateEnvelope(res,{kind:'ack'});
- if(!ackEnv.ok)return{ok:false,state:ackEnv.state==='rejected'?'rejected':'invalid-ack',reason:ackEnv.reason,idempotencyKey:idem,result:stripSensitive(res)};
+ if(!ackEnv.ok)return{ok:false,state:ackEnv.state==='rejected'?'rejected':'invalid-ack',reason:ackEnv.reason,idempotencyKey:idem,result:stripSensitive(res),
+  ...(ackEnv.state==='rejected'?{}:{note:UNKNOWN_WRITE_NOTE})};
  if(businessRejection(res))return{ok:false,state:'rejected',idempotencyKey:idem,result:stripSensitive(res)};
  if(!regate())return revokedMidWrite(idem,res);
  let back;
- try{back=await timed((signal)=>layer.api(effReadRoute,{role,signal}),'readback');}
+ // batch70：回读显式 GET，不靠下层默认方法。
+ try{back=await timed((signal)=>layer.api(effReadRoute,{method:'GET',role,signal}),'readback');}
  catch(e){return{ok:false,state:'readback-failed',reason:redactText(e?.message||e),idempotencyKey:idem,result:stripSensitive(res),note:'apply 已执行但回读失败/超时，结果未知；保留幂等键同键重试，禁止换键重写'};}
+ // batch70：回读展开量预扫描先于业务判定/脱敏。
+ if(back&&typeof back==='object'&&expandedTooLarge(back,
+     {maxNodes:5000,maxChars:1024*1024,maxDepth:64}))
+  return{ok:false,state:'readback-failed',reason:'回读展开量超上限，未核对不报成功',
+   idempotencyKey:idem,result:stripSensitive(res),note:UNKNOWN_WRITE_NOTE};
  if(businessRejection(back))return{ok:false,state:'readback-failed',reason:'回读业务拒绝',idempotencyKey:idem,result:stripSensitive(res),readback:stripSensitive(back)};
  // H1 统一 overlay：writeReadback 与 executeWrite/服务端 executor 共用
  // writeVerification（ack 绑定/缺席证明/prune 清单/toggle 结果状态/
  // receiver read/backtest 绑定），不再直用基础层 writePostcondition
  // 绕过（paper toggle/prune/remove/ack/revoke/approve 曾假 verified）。
- // /local/ 本地偏好无写规格，仍以 strict/verify 核对。
- const localRoute=String(route??'').startsWith('/local/');
+ // 精确 /local/pref 本地偏好无写规格，仍以 strict/verify 核对。
  const post=localRoute?{ok:true,sufficient:false}
    :writeVerificationFn(route,verifyBody,back,res);
  if(!post.ok)return{ok:false,state:'postcondition-failed',reason:post.reason,idempotencyKey:idem,result:stripSensitive(res),readback:stripSensitive(back)};
  let ok;
  const strictOk=strictReadbackMatch(verifyBody,back);try{ok=typeof verify==='function'?verify(JSON.parse(JSON.stringify(back??null)),JSON.parse(JSON.stringify(res??null)))===true:(strictOk||post.sufficient===true);}
  catch{ok=false;}
- const localOnly=String(route??'').startsWith('/local/');
+ const localOnly=localRoute;
  if(ok&&!gate.registered&&!localOnly)return{ok:false,state:'done-unverified',trusted:false,
    idempotencyKey:idem,result:stripSensitive(res),readback:stripSensitive(back),
    note:'身份未经服务端会话验证，回读一致也不作成功签收'};
@@ -339,6 +419,7 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
    result:stripSensitive(res),readback:stripSensitive(back)};
  }
 }
+
 const writeReadbackInFlight=new Set();
 // 329编号绑定分发：12类通用判定覆盖329编号未逐条验收。
 // 判定口径：抛错=error；false/ok:false/allowed:false/success:false/error非空=rejected；

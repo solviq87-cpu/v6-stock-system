@@ -1,6 +1,7 @@
 import {isSensitiveKey,redactText,maskSensitiveValue,stripSensitive} from './muse-wiring-sensitive.mjs';
 import { payloadRejection } from './muse-wiring-state.mjs';
-import {validateFieldValue,validateFieldSet} from './muse-wiring-field-semantics.mjs';
+import {validateFieldValue,validateFieldValues,validateFieldSet} from './muse-wiring-field-semantics.mjs';
+import {permissionFor,normalizeRole} from './muse-wiring-permissions.mjs';
 export {fieldSemantic,validateFieldValue,validateFieldSet,semanticFieldView,fieldSemanticSummary} from './muse-wiring-field-semantics.mjs';
 function isMissing(value) {
   return value === undefined || value === null ||
@@ -94,13 +95,15 @@ export function fieldView(payload, specs, ctx = {}) {
     // 语义校验：类型/值域/单位/时效；异常不展示原值冒充正常
     // batch69 P2-A: rows[].volume 等数组标量逐值校验, 不整体送数值分支误判
     const isArrScalar = Array.isArray(value) && String(spec.path??'').includes('[]') && !String(spec.path??'').endsWith('[]');
-    const v = isArrScalar
-      ? (()=>{ const vs=value.map(x=>validateFieldValue(spec,x,ctx));
-          const bad=vs.find(x=>x.state==='invalid');
-          return bad?{...bad,issues:[`数组标量含异常值:${bad.issues[0]}`]}
-            : value.length===0?{...validateFieldValue(spec,undefined,ctx),state:'missing',valid:false,issues:['空数组无行值']}
-            : {...vs[0],state:vs.some(x=>x.state==='stale')?'stale':'ok',valid:true,issues:[]}; })()
+    let v = isArrScalar ? validateFieldValues(spec, value, ctx)
       : validateFieldValue(spec, value, ctx);
+    // batch70 整包矛盾/终态传播：count/items 矛盾相关行提升 invalid，
+    // locked/freeze/boardFallback 等降级终态附机器字段，默认不报成功。
+    const setBadFields = new Set((setCheck.issues||[]).flatMap(i=>i.fields||[]));
+    if (setCheck.valid===false && (setBadFields.has(spec.path) ||
+        ['count','items'].includes(tailKey) || setBadFields.size===0))
+      v = { ...v, state:'invalid', valid:false,
+        issues:[...(v.issues||[]), ...(setCheck.issues||[]).map(i=>i.message||i.detail||i.rule||String(i))] };
     let text = sensitive ? maskSensitiveValue(value)
       : v.state === 'invalid' ? `⚠异常（${v.issues[0]}）`
       : present && value === '' ? '（空字符串）' : safeText(value);
@@ -111,10 +114,14 @@ export function fieldView(payload, specs, ctx = {}) {
       id: spec.id,
       path: spec.path,
       label: spec.label,
-      present,
+      present: v.present !== undefined ? v.present : present,
+      nullValue: v.nullValue === true,
       // 不携带原 value：敏感字段只显脱敏标记，其余只给脱敏后文本
       text,
       state: v.state, valid: v.valid, issues: v.issues,
+      terminal: setCheck.terminal ?? null, terminalState: setCheck.terminal?.state ?? setCheck.terminalState ?? null,
+      success: setCheck.success === true && v.valid === true,
+      setOk: setCheck.ok === true, setValid: setCheck.valid === true,
       unit: v.meta.unit, meaning: v.meta.meaning, source: v.meta.source,
       calc: v.meta.calc, type: v.meta.type, freshness: v.meta.freshness,
       level: v.meta.level, setIssues: setCheck.issues,
@@ -664,22 +671,26 @@ export const RT_ROUTES = [
 ];
 
 function resolveRoute(route) {
-  if (route && typeof route === 'object') {
-    const requirement = route.requiredRole ?? route.role;
-    if (!['V', 'E', 'M'].includes(String(requirement).toUpperCase())) return null;
-
-    return {
-      ...route,
-      requiredRole: String(requirement).toUpperCase()
-    };
+  // batch70：只接受 id 查真源 RT_ROUTES；对象入参仅当与真源条目逐字段
+  // 完全一致时按其 id 解析（自定义对象自报 requiredRole='V'/未知路由一律拒绝，
+  // 不再有第二真源）。裸 path 字符串亦不接受。
+  if (typeof route === 'string') {
+    return RT_ROUTES.find(entry => entry.id === route) ?? null;
   }
-
-  return RT_ROUTES.find(entry => entry.id === route || entry.path === route) ?? null;
+  if (route && typeof route === 'object' && !Array.isArray(route)) {
+    const entry = RT_ROUTES.find(e => e.id === route.id);
+    if (entry && entry.path === route.path && entry.method === route.method &&
+        entry.requiredRole === route.requiredRole) return entry;
+  }
+  return null;
 }
 
 export function routeGuard(route, role, method) {
   const definition = resolveRoute(route);
-  const knownRole = normalizedRole(role);
+  // batch70：角色口径与 normalizeRole 一致（精确 edit/view，别名 e/m/v/
+  // EDIT/带空格一律 unknown）；判定复用 permissionFor 单一真源，
+  // M 类 view 可达、E 类 view 拒绝、RT095 不擅自放开（真源 edit-only）。
+  const knownRole = normalizeRole(role) === 'unknown' ? null : normalizeRole(role);
 
   if (!definition) {
     return { allowed: false, reason: 'unknownRoute' };
@@ -700,7 +711,7 @@ export function routeGuard(route, role, method) {
   if (
     normalizedMethods.length === 0 ||
     typeof method !== 'string' ||
-    !normalizedMethods.includes(method.toUpperCase())
+    !normalizedMethods.includes(method.trim().toUpperCase())
   ) {
     return {
       allowed: false,
@@ -710,7 +721,7 @@ export function routeGuard(route, role, method) {
   }
 
   const requiredRole = String(definition.requiredRole).toUpperCase();
-  const allowed = requiredRole === 'V' || knownRole === 'edit';
+  const allowed = permissionFor(knownRole, method, definition.path).allow;
 
   return {
     allowed,

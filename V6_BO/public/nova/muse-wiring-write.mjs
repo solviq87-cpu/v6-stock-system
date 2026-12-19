@@ -2,7 +2,9 @@ import { WRITE_ROUTES, permissionFor } from './muse-wiring-permissions.mjs';
 import { isSensitiveKey, redactText, stripSensitive } from './muse-wiring-sensitive.mjs';
 import { businessRejection, strictReadbackMatch } from './muse-wiring-runtime.mjs';
 import { validateEnvelope, writePostcondition, executorSessionGate,
-  idempotencyScope, retainIdempotencyKey, settleIdempotencyKey } from './muse-wiring-envelope.mjs';
+  idempotencyScope, retainIdempotencyKey, settleIdempotencyKey,
+  isValidIdempotencyKey, classifyServerWriteState,
+  UNKNOWN_WRITE_NOTE } from './muse-wiring-envelope.mjs';
 import { isStrictDateString } from './muse-wiring-state.mjs';
 export { WRITE_ROUTES };
 
@@ -606,9 +608,15 @@ function writeVerificationInner(route, body, back, ack, fail) {
     }
     // 状态按字段组比较：信封 status=done 与业务 state=running 不矛盾，
     // 同组异状态（state running vs stopped）即拒。
+    // batch70：服务端 outcome 顶层 state=verified 与 result 实体
+    // state=running 是信封终态+业务状态，不判矛盾（done/completed/
+    // success/applied 等信封终态词同口径排除出业务状态比较）。
+    const ENVELOPE_TERMINAL = new Set(['verified', 'done', 'completed',
+      'complete', 'success', 'succeeded', 'ok', 'applied', 'finished']);
     for (const group of [['state','nextState','resultingState'], ['status']]) {
       const states = [...new Set(nodes.flatMap((n) =>
-        group.map((f) => n[f]).filter((v) => typeof v === 'string' && v)
+        group.map((f) => n[f]).filter((v) => typeof v === 'string' && v &&
+            !ENVELOPE_TERMINAL.has(v.trim().toLowerCase()))
           .map((v) => STATE_GROUP(v) ?? v.toLowerCase())))];
       if (states.length > 1)
         return fail(`ack 节点状态矛盾（${states.join(' ≠ ')}），不 verified`);
@@ -741,8 +749,13 @@ function writeVerificationInner(route, body, back, ack, fail) {
     return { ok: true, checked: '设备已清理且回读缺席', sufficient: true };
   }
   if (route === '/api/paper' && body.action === 'toggle') {
-    const ackNode = ackNodes(ack).find((n) =>
-      STATE_GROUP(n.state ?? n.status ?? n.nextState ?? n.resultingState));
+    // batch70：服务端 outcome {state:'verified',result,readback} 的
+    // 结果状态可在 result 或服务端 readback 节点绑定。
+    const ackNode = [...ackNodes(ack),
+      ...(isPlainObj(ack?.readback) ? [ack.readback] : []),
+      ...(isPlainObj(ack?.readback?.paper) ? [ack.readback.paper] : [])]
+      .find((n) =>
+        STATE_GROUP(n.state ?? n.status ?? n.nextState ?? n.resultingState));
     if (!ackNode)
       return fail('paper toggle：ack 未绑定结果状态（state/nextState），echo+任意状态不证明翻转',
         { bindingRequired: true });
@@ -874,8 +887,14 @@ export async function executeWrite({
         reason: snap.tooLarge ? '正文展开量超上限' : '正文不可序列化' };
     frozenBody = snap.value;
   }
-  const callerIdem = typeof frozenBody?.idempotencyKey === 'string' && frozenBody.idempotencyKey
-    ? frozenBody.idempotencyKey : null;
+  // batch70：显式幂等键格式预检（与服务端同一正则）——非法键 POST 前
+  // 拒绝，不静默换自动键、不发必然 400 的请求。
+  const callerIdemRaw = frozenBody?.idempotencyKey;
+  if (callerIdemRaw != null && callerIdemRaw !== '' &&
+      !isValidIdempotencyKey(callerIdemRaw))
+    return { ok: false, state: 'invalid',
+      reason: '显式幂等键格式非法（须 8–128 字符字母/数字/点/下划线/连字符），POST 前拒绝' };
+  const callerIdem = isValidIdempotencyKey(callerIdemRaw) ? callerIdemRaw : null;
   if (frozenBody && typeof frozenBody === 'object') delete frozenBody.idempotencyKey;
   const gate = executorSessionGate({ role, session, authority: sessionAuthority, allowUntrusted });
   if (!gate.ok) return { ok: false, state: 'unauthorized', reason: gate.reason };
@@ -950,35 +969,56 @@ export async function executeWrite({
     let result;
     posted = true;
     try {
-      result = await callApi(plan.route, { method: "POST", role,
+      // batch70：confirm:true 随 POST 下传，client 若是 runtime 请求层，
+      // 其 POST 写守卫（confirm+合法幂等键）可核对，不被自家守卫误拦。
+      result = await callApi(plan.route, { method: "POST", role, confirm: true,
         body: { ...JSON.parse(JSON.stringify(verifyBody)), idempotencyKey },
         headers: { 'x-idempotency-key': idempotencyKey } }, 'write');
     } catch (err) {
-      // batch23b M4：统一超时分类——本层 write-timeout、请求层
-      // Error('timeout')/code TIMEOUT、fetch AbortError/TimeoutError
-      // 均结果未知，禁止换键重写（旧正则只认 write-timeout 误报 error）
-      const timedOut = isWriteTimeoutError(err);
-      return { ok: false, state: timedOut ? 'error-unknown' : 'error',
+      // batch70 L10-01：POST 已发出后一切传输异常（超时/断链
+      // ECONNRESET/stale-generation/abort 等）默认 error-unknown——
+      // 无法证明未落库时不报普通 error 诱导换键重写；同键重试查终态。
+      return { ok: false, state: 'error-unknown',
         reason: redactText((err && err.message) || err), idempotencyKey,
-        note: timedOut ? '写请求超时，结果未知（可能迟到落库）；保留幂等键，同键重试查终态，禁止换键重写' : undefined };
+        note: UNKNOWN_WRITE_NOTE };
     }
 
     // batch26b：POST 后全部返回带 idempotencyKey，调用方同键重试查
     // 终态，不因拿不到键而换键重写（与 writeReadback 同口径）。
-    // 正向 ack：无确认对象（undefined/标量）不得报成功
+    // 正向 ack：无确认对象（undefined/标量）不得报成功；POST 已发出，
+    // 落库可能性未排除，附禁止换键提示（batch70）。
     if (!result || typeof result !== 'object' || Array.isArray(result)) {
-      return { ok: false, state: "rejected", idempotencyKey, reason: '写无正向确认，不报成功' };
+      return { ok: false, state: "invalid-ack", idempotencyKey,
+        reason: '写无正向确认，不报成功', note: UNKNOWN_WRITE_NOTE };
     }
     // batch28b：ack 展开量预扫描先于信封/脱敏，DAG ack 不挂死前端
     if (expandedTooLarge(result,
         { maxNodes: 5000, maxChars: 1024 * 1024, maxDepth: 64 })) {
       return { ok: false, state: 'invalid-ack', idempotencyKey,
-        reason: '写确认展开量超上限，不报成功' };
+        reason: '写确认展开量超上限，不报成功', note: UNKNOWN_WRITE_NOTE };
+    }
+    // batch70 L10-04：服务端终态透传——error-unknown/in-progress/
+    // conflict/readback-* 不压 rejected，未知 state fail-closed
+    // error-unknown；均保留幂等键同键查终态，禁止换键。
+    const serverState = classifyServerWriteState(result);
+    if (serverState) {
+      return { ok: false, state: serverState.state, idempotencyKey,
+        result: stripSensitive(result),
+        reason: serverState.unknownState
+          ? `服务端写终态 ${serverState.unknownState} 未知，fail-closed 按结果未知处理`
+          : redactText(result?.reason ?? result?.error?.message ??
+              result?.error ?? `服务端写终态 ${serverState.state}`),
+        note: serverState.state === 'in-progress'
+          ? '服务端写在途；保留幂等键同键等待/轮询查终态，禁止换键或新建提交'
+          : serverState.state === 'conflict'
+            ? '同幂等键载荷冲突；停手核对载荷，禁止换键绕过去重重提'
+            : UNKNOWN_WRITE_NOTE };
     }
     const ackEnv = validateEnvelope(result, { kind: 'ack' });
     if (!ackEnv.ok) {
       return { ok: false, state: ackEnv.state === 'rejected' ? 'rejected' : 'invalid-ack',
-        idempotencyKey, result: stripSensitive(result), reason: ackEnv.reason };
+        idempotencyKey, result: stripSensitive(result), reason: ackEnv.reason,
+        ...(ackEnv.state === 'rejected' ? {} : { note: UNKNOWN_WRITE_NOTE }) };
     }
     // 业务拒绝（ok:false/allowed:false/error）不得报成功
     if (businessRejection(result)) {

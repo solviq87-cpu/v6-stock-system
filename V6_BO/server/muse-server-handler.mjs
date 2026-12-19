@@ -261,17 +261,40 @@ export function createServerHandler({
     try {
       if (!outcome || typeof outcome !== 'object' || Array.isArray(outcome))
         throw new Error('invalid-outcome');
+      // batch70 L10-07：outcome 一致性单次捕获校验——
+      // ok === (state==='verified' && status===200)，且 verified/
+      // 200 均不得与 ok:false 并存、非 ok 的 status 须 >=400、
+      // state 须在已知词表。矛盾按畸形 outcome 映射 unknown/502，
+      // 不透传 ok:true+500 之类假成功信号。
+      const outcomeOk = outcome.ok;
+      const outcomeState = outcome.state;
+      outcomeStatus = outcome.status;
+      const KNOWN_STATES = new Set(['verified', 'rejected', 'invalid-ack',
+        'readback-failed', 'readback-mismatch', 'error-unknown', 'unknown',
+        'unauthenticated', 'forbidden', 'invalid', 'not-registered',
+        'store-unavailable', 'store-corrupt', 'conflict', 'in-progress',
+        'capacity', 'claim-unavailable', 'ownership-unavailable']);
+      if (typeof outcomeOk !== 'boolean' ||
+          typeof outcomeState !== 'string' ||
+          !KNOWN_STATES.has(outcomeState) ||
+          !Number.isSafeInteger(outcomeStatus) ||
+          outcomeStatus < 100 || outcomeStatus > 599 ||
+          outcomeOk !== (outcomeState === 'verified' &&
+            outcomeStatus === 200) ||
+          (outcomeState === 'verified') !== outcomeOk ||
+          (outcomeStatus === 200) !== outcomeOk ||
+          (!outcomeOk && outcomeStatus < 400))
+        throw new Error('invalid-outcome-consistency');
       const { status, ...rest } = outcome;
-      outcomeStatus = status ?? (outcome.ok ? 200 : 400);
-      if (!Number.isSafeInteger(outcomeStatus) ||
-          outcomeStatus < 100 || outcomeStatus > 599)
-        throw new Error('invalid-outcome-status');
       // batch28b：outcome 展开量预扫描先于脱敏，DAG outcome 不透传
       if (expandedTooLarge(rest, { maxNodes: MAX_GET_RESULT_NODES,
           maxChars: 1024 * 1024, maxDepth: MAX_GET_RESULT_DEPTH }))
         throw new Error('outcome-too-large');
       outcomeBody = JSON.parse(JSON.stringify(stripSensitive(rest),
         (k, v) => typeof v === 'bigint' ? String(v) : v));
+      // getter 翻转防线：回包 ok/state 以校验时捕获值为准。
+      outcomeBody.ok = outcomeOk;
+      outcomeBody.state = outcomeState;
     } catch {
       return fail(502, 'invalid-executor-outcome',
         { state: 'unknown',

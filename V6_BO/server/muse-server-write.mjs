@@ -17,9 +17,13 @@
 //    覆盖同一 scopeKey。进程在 apply 后/终态前死亡，同键重试见意图
 //    未终态一律 error-unknown/409 不重执行；异 digest conflict。
 //    意图与终态同 TTL：过期后 prune 回收、允许同键重新执行（与终态
-//    过期口径一致，TTL 内防重放）；影子意图（store 写失败落
-//    memFallback）同进程不重执行，跨进程/崩溃保护依赖 store 真落盘，
-//    store 静默失败时如实残余（见凭据文档）。
+//    过期口径一致，TTL 内防重放）。batch70 L10-02：意图记录未确认
+//    落盘（set+验读任一失败）禁止 apply、返 503 store-unavailable，
+//    不落内存影子冒充已保护（apply 未执行，可同键重试）；终态落盘
+//    未确认时影子只防同进程重放、绝不报 verified（降 error-unknown）。
+//    无 store（或显式注入内存 store）为显式内存模式，终态标注
+//    durability:'memory-only'；有 store 且确认落盘标注 'store-confirmed'，
+//    影子标注 'memory-shadow'。
 // 8. 记录完整性（第六/七轮）：记录恒带 HMAC-SHA256 MAC（绑定
 //    scope/digest/时间/outcome），伪造规整 verified 记录无有效 MAC 一律
 //    503 store-corrupt。未注入 recordSecret 时按 store 对象共享进程内
@@ -145,15 +149,18 @@ export const payloadDigest = (route, body) => sha256Hex(canonicalJson({ route, b
 /** 内存幂等存储（隔离/测试用）。生产由主工程注入持久化实现，接口相同：
  *  get(scopeKey)->record|null, set(scopeKey,record), delete(scopeKey), entries() 可选。
  *  record 只含摘要与脱敏结果，不含正文原值中的敏感字段。 */
+const MEMORY_STORES = new WeakSet();
 export function createMemoryIdempotencyStore() {
   const map = new Map();
-  return {
+  const store = {
     get: (k) => map.get(k) ?? null,
     set: (k, v) => { map.set(k, v); },
     delete: (k) => { map.delete(k); },
     entries: () => [...map.entries()],
     size: () => map.size,
   };
+  MEMORY_STORES.add(store);
+  return store;
 }
 
 // 同 store 对象共享 inFlight 与容量预留（多 executor 实例并发不同键
@@ -169,7 +176,7 @@ function sharedState(store) {
 }
 
 export function createWriteExecutor({
-  store = createMemoryIdempotencyStore(),
+  store = null,
   sessionAuthority: factoryAuthority = null,
   logger = null,
   now = () => Date.now(),
@@ -183,6 +190,12 @@ export function createWriteExecutor({
   requireAccountOwnership = true, // 第七轮 H6：默认强制归属核定，漏配不放行跨账户写；显式 false 才降级（集成须知情）
   recordSecret = null,
 } = {}) {
+  // batch70：无 store = 显式内存模式（单进程，终态标注 memory-only）；
+  // 有 store 则意图/终态必须 set+验读确认，失败不得靠影子报 verified。
+  const memoryOnly = store == null ||
+    ((typeof store === 'object' || typeof store === 'function') &&
+      MEMORY_STORES.has(store));
+  if (store == null) store = createMemoryIdempotencyStore();
   if (!Number.isFinite(ttlMs) || ttlMs <= 0) ttlMs = DEFAULT_TTL_MS;
   if (ttlMs > MAX_TTL_MS) ttlMs = MAX_TTL_MS;
   if (!Number.isFinite(maxEntries) || maxEntries < 1) maxEntries = DEFAULT_MAX_ENTRIES;
@@ -366,7 +379,9 @@ export function createWriteExecutor({
    * execute({ session, route, body, idempotencyKey, apply, readback, verify })
    * - session: 服务端会话（来自 muse-server-auth），角色真源。
    * - apply(body, { session, route, idempotencyKey }): 主工程真实落库函数。
-   * - readback({ session, route }): 写后回读；缺失在 apply 前拒绝（batch26b）。
+   * - readback({ session, route, signal, body, ack, idempotencyKey,
+   *     fencingToken }): 写后回读（batch70 增补上下文，向后兼容）；
+   *     缺失在 apply 前拒绝（batch26b）。body/ack 为隔离副本。
    * - verify(readbackValue, applyResult): 可选自定义核对，返回 true 才算核对通过。
    * 返回 { ok, state, status, replayed?, result?, readback?, reason? }，全部脱敏。
    */
@@ -690,7 +705,8 @@ export function createWriteExecutor({
     }
 
     const claimState = { claim: null, abort: null, renewTimer: null,
-      late: null, rec: null, released: false };
+      late: null, rec: null, released: false,
+      fencingToken: null, releaseFn: null, renewFn: null };
     const reentryMap = new Map(reentry.getStore() ?? []);
     if (!reentrant) reentryMap.set(scopeKey, { digest, executing: false });
     const run = reentry.run(reentryMap, () => (async () => {
@@ -733,7 +749,44 @@ export function createWriteExecutor({
             return deny(503, 'claim-unavailable', 'atomic-claim-unavailable');
           }
           if (claim?.ok === true) {
+            // batch70 L10-03：claim 形状单次捕获校验——release/renew
+            // 须为函数、fencingToken 非空（字符串非空白或有限非零数，
+            // 兼容原子占键 gen 形）、expiresAt 未来有限数。不合格
+            // 503 fail-closed、不 apply（尽力 release 后靠 TTL 回收）。
+            let shapeOk = false;
+            try {
+              const releaseFn = claim.release;
+              const renewFn = claim.renew;
+              const fencingToken = claim.fencingToken;
+              const expiresAt = claim.expiresAt;
+              shapeOk = typeof releaseFn === 'function' &&
+                typeof renewFn === 'function' &&
+                ((typeof fencingToken === 'string' &&
+                    fencingToken.trim().length > 0) ||
+                  (typeof fencingToken === 'number' &&
+                    Number.isFinite(fencingToken) && fencingToken !== 0)) &&
+                Number.isFinite(expiresAt) && expiresAt > Date.now();
+              if (shapeOk) {
+                claimState.fencingToken = fencingToken;
+                claimState.releaseFn = releaseFn;
+                claimState.renewFn = renewFn;
+              } else if (typeof releaseFn === 'function') {
+                claimState.releaseFn = releaseFn;
+              }
+            } catch { shapeOk = false; }
             claimState.claim = claim;
+            if (!shapeOk) {
+              claimState.released = true;
+              try {
+                await Promise.race([
+                  Promise.resolve().then(() =>
+                    claimState.releaseFn?.call(claim)),
+                  new Promise((r) => { const t = setTimeout(r, 500); t?.unref?.(); }),
+                ]);
+              } catch { /* TTL 回收 */ }
+              return deny(503, 'claim-unavailable',
+                'atomic-claim-shape-invalid');
+            }
             // 双重检查：等待期间对方已落终态并释放占键时，回放不重执行
             const settled = existingOutcome();
             if (settled) {
@@ -741,7 +794,7 @@ export function createWriteExecutor({
               // batch22 P6：release 挂死不挂请求，超时靠 TTL 回收
               try {
                 await Promise.race([
-                  Promise.resolve().then(() => claim.release?.()),
+                  Promise.resolve().then(() => claimState.releaseFn?.call(claim)),
                   new Promise((r) => { const t = setTimeout(r, 500); t?.unref?.(); }),
                 ]);
               } catch { /* TTL 回收 */ }
@@ -754,7 +807,7 @@ export function createWriteExecutor({
               claimState.released = true;
               try {
                 await Promise.race([
-                  Promise.resolve().then(() => claim.release?.()),
+                  Promise.resolve().then(() => claimState.releaseFn?.call(claim)),
                   new Promise((r) => { const t = setTimeout(r, 500); t?.unref?.(); }),
                 ]);
               } catch { /* TTL 回收 */ }
@@ -778,8 +831,9 @@ export function createWriteExecutor({
         claimState.abort = new AbortController();
         const scheduleRenew = () => {
           const claim = claimState.claim;
-          if (!claim || typeof claim.renew !== 'function' || claimState.released) return;
-          const exp = claim.expiresAt;
+          if (!claim || typeof claimState.renewFn !== 'function' || claimState.released) return;
+          let exp;
+          try { exp = claim.expiresAt; } catch { claimState.abort?.abort(); return; }
           const delay = Number.isFinite(exp)
             ? Math.max(50, Math.min(10000, (exp - Date.now()) / 3)) : 10000;
           claimState.renewTimer = setTimeout(async () => {
@@ -791,7 +845,7 @@ export function createWriteExecutor({
                 ? claim.expiresAt : Date.now() + delay;
               let timer = null;
               const r = await Promise.race([
-                Promise.resolve().then(() => claim.renew()),
+                Promise.resolve().then(() => claimState.renewFn.call(claim)),
                 new Promise((_, rej) => {
                   timer = setTimeout(() => rej(new Error('renew-timeout')),
                     Math.max(50, expAt - Date.now()));
@@ -815,11 +869,23 @@ export function createWriteExecutor({
       // executing；崩溃后同键见意图 error-unknown 不重执行。
       {
         const t = now();
-        persist({ kind: 'intent', digest, id: randomBytes(12).toString('hex'),
-          createdAt: t, expiresAt: t + ttlMs,
-          outcome: { ok: false, state: 'error-unknown', status: 409,
-            reason: 'apply-intent-in-progress-outcome-unknown',
-            note: 'apply 意图已落库但终态未确认（可能崩溃/在途），结果未知；禁止换键重写，同键重试查终态并先核对是否已落库' } });
+        const intentConfirmed = persist(
+          { kind: 'intent', digest, id: randomBytes(12).toString('hex'),
+            createdAt: t, expiresAt: t + ttlMs,
+            outcome: { ok: false, state: 'error-unknown', status: 409,
+              durability: memoryOnly ? 'memory-only' : 'store-confirmed',
+              reason: 'apply-intent-in-progress-outcome-unknown',
+              note: 'apply 意图已落库但终态未确认（可能崩溃/在途），结果未知；禁止换键重写，同键重试查终态并先核对是否已落库' } },
+          { shadowOnFailure: false });
+        if (!intentConfirmed) {
+          // batch70 L10-02：意图未确认落盘禁止 apply。apply 未执行，
+          // 不留影子毒化该键；store 恢复后可同键重试（若 set 实际
+          // 已写入而验读失败，重试会见意图记录 error-unknown 不重执行）。
+          log('write.intent-store-unavailable', { route, actorHash });
+          return { ...deny(503, 'store-unavailable',
+              'idempotency-store-unavailable'),
+            note: '意图记录未确认落盘（set/验读失败），apply 未执行；store 恢复后同键重试' };
+        }
         const entry = reentryMap.get(scopeKey);
         if (entry) entry.executing = true;
       }
@@ -827,8 +893,7 @@ export function createWriteExecutor({
         result = await withTimeout((signal) => apply(
           JSON.parse(JSON.stringify(frozenBody)),
           { session: sessionForCallback(), route, idempotencyKey, signal,
-            fencingToken: claimState.claim?.fencingToken ??
-              claimState.claim?.gen ?? null,
+            fencingToken: claimState.fencingToken,
             deadlineAt: now() + applyTimeoutMs }),
           'apply', claimState.abort?.signal ?? null);
       } catch (err) {
@@ -874,7 +939,15 @@ export function createWriteExecutor({
       let back;
       try {
         back = await withTimeout((signal) => readback(
-          { session: sessionForCallback(), route, signal }),
+          { session: sessionForCallback(), route, signal,
+            // batch70 L10-10：增补核对上下文（隔离副本，改写不污染
+            // outcome/摘要基准），旧回调忽略新字段向后兼容。
+            body: JSON.parse(JSON.stringify(frozenBody)),
+            ack: (() => { try {
+              return JSON.parse(JSON.stringify(result));
+            } catch { return stripSensitive(result); } })(),
+            idempotencyKey,
+            fencingToken: claimState.fencingToken }),
           'readback', claimState.abort?.signal ?? null);
       } catch (err) {
         outcome = {
@@ -928,6 +1001,19 @@ export function createWriteExecutor({
           return finish(outcome);
         }
       }
+      // batch70 L10-05：账户复核等待窗口内会话吊销/过期或 claim
+      // 中止，复核后立即再检（finish 内还有统一最后一检兜底
+      // verify 回调等后续窗口）。
+      if (!recheckSession() || claimState.abort?.signal.aborted) {
+        outcome = {
+          ok: false, state: 'error-unknown', status: 403,
+          result: stripSensitive(result), readback: stripSensitive(back),
+          reason: claimState.abort?.signal.aborted
+            ? 'claim-lost-mid-write' : 'session-revoked-mid-write',
+          note: 'apply 已执行但写后复核窗口内会话吊销/过期或占键丢失，结果未知；已记录终态，禁止直接换键重写，须先核对是否已落库',
+        };
+        return finish(outcome);
+      }
       // batch25b：回读核对异常收敛为终态 readback-mismatch，
       // 不抛穿致只有 intent 无终态。
       let post = { ok: false, reason: 'readback-verification-error' };
@@ -955,7 +1041,10 @@ export function createWriteExecutor({
           };
       return finish(outcome);
 
-      function persist(rec) {
+      // 返回 true 仅当 set+验读均确认。shadowOnFailure=false（意图
+      // 记录）失败不留影子；终态失败留影子防同进程重放重执行，
+      // 但影子不得支撑 verified（见 finish）。
+      function persist(rec, { shadowOnFailure = true } = {}) {
         rec = { ...rec, mac: recordMac(scopeKey, rec) };
         claimState.rec = rec;
         try {
@@ -970,9 +1059,12 @@ export function createWriteExecutor({
             throw new Error('store-verify-failed');
           memFallback.delete(scopeKey);
           ownRecords.set(scopeKey, rec.expiresAt);
+          return true;
         } catch {
-          memFallback.set(scopeKey, rec);
+          if (shadowOnFailure) memFallback.set(scopeKey, rec);
+          else memFallback.delete(scopeKey);
           ownRecords.delete(scopeKey);
+          return false;
         }
       }
       // outcome 大小上限：超限截断 result/readback 明细（保留状态/原因/
@@ -996,17 +1088,51 @@ export function createWriteExecutor({
         if (bytesOf(capped) <= MAX_OUTCOME_BYTES) return capped;
         // 仍超限（其它大字符串字段）：收敛为最小终态形，保 ok/state/status
         return { ok: capped.ok, state: capped.state, status: capped.status,
+          ...(typeof capped.durability === 'string'
+            ? { durability: capped.durability } : {}),
           reason: typeof capped.reason === 'string'
             ? capped.reason.slice(0, 512) : 'outcome-truncated',
           truncated: true,
           note: 'outcome 超大小上限，明细已截断；禁止换键重写，同键重试查终态' };
       }
       function finish(o) {
+        // batch70 L10-03/05：finish 前统一最后一检——拟 verified 时
+        // claim 已中止/租约已过期、或会话吊销/过期（覆盖账户复核
+        // 后与 verify 回调窗口），一律降 error-unknown 不报成功。
+        if (o?.ok === true && o?.state === 'verified') {
+          let claimLost = !!claimState.abort?.signal.aborted;
+          if (!claimLost && claimState.claim) {
+            try {
+              const exp = claimState.claim.expiresAt;
+              if (!Number.isFinite(exp) || exp <= Date.now())
+                claimLost = true;
+            } catch { claimLost = true; }
+          }
+          if (claimLost || !recheckSession()) {
+            o = { ...o, ok: false, state: 'error-unknown',
+              status: claimLost ? 409 : 403,
+              reason: claimLost
+                ? 'claim-lost-mid-write' : 'session-revoked-mid-write',
+              note: 'apply 已执行但 finish 前复检失败（占键丢失/会话吊销或过期），结果未知；已记录终态，禁止直接换键重写，须先核对是否已落库' };
+          }
+        }
         const t = now();
-        const capped = capOutcome(o);
+        let capped = capOutcome({ ...o,
+          durability: memoryOnly ? 'memory-only' : 'store-confirmed' });
         const rec = { digest, id: randomBytes(12).toString('hex'),
           createdAt: t, expiresAt: t + ttlMs, outcome: capped };
-        persist(rec);
+        if (!persist(rec)) {
+          // batch70 L10-02：终态未确认落盘，内存影子不得 verified。
+          capped = capOutcome(capped.ok && capped.state === 'verified'
+            ? { ...capped, ok: false, state: 'error-unknown', status: 503,
+                durability: 'memory-shadow',
+                reason: 'terminal-record-not-confirmed',
+                note: 'apply 已执行但终态记录未确认落盘，结果未知；禁止换键重写，同键重试查终态并先核对是否已落库' }
+            : { ...capped, durability: 'memory-shadow' });
+          // 影子记录与返回同口径（重放不回 verified/旧标注）。
+          persist({ digest, id: randomBytes(12).toString('hex'),
+            createdAt: t, expiresAt: t + ttlMs, outcome: capped });
+        }
         log('write.done', { route, state: capped.state, actorHash, keyHash: sha256Hex(idempotencyKey).slice(0, 12) });
         return clone(capped);
       }
@@ -1040,7 +1166,10 @@ export function createWriteExecutor({
                 note: settlement === 'completed-unverified'
                   ? 'apply 已迟到完成但未经回读核对；禁止换键重写，须核对落库状态'
                   : 'apply 迟到失败；禁止直接换键重写，须核对是否部分落库' } };
-            persist(updated);
+            if (!persist(updated))
+              persist({ ...updated, id: randomBytes(12).toString('hex'),
+                outcome: { ...updated.outcome,
+                  durability: 'memory-shadow' } });
           }
           log('write.late-settled', { route, state: settlement, actorHash });
         }).catch(() => {});
@@ -1054,7 +1183,7 @@ export function createWriteExecutor({
       if (claimState.renewTimer) clearTimeout(claimState.renewTimer);
       try {
         await Promise.race([
-          Promise.resolve().then(() => claimState.claim?.release?.()),
+          Promise.resolve().then(() => claimState.releaseFn?.call(claimState.claim)),
           new Promise((r) => { const t = setTimeout(r, 2000); t?.unref?.(); }),
         ]);
       } catch { /* 释放失败靠占键 TTL 过期回收 */ }
@@ -1078,5 +1207,6 @@ export function createWriteExecutor({
   }
 
   return { execute, prune,
+    durability: memoryOnly ? 'memory-only' : 'store',
     recordMac: recordSecretInjected ? 'hmac-sha256' : 'hmac-sha256-ephemeral' };
 }

@@ -197,19 +197,18 @@ test('红方16 幂等存储故障面：毒化/损坏/entries/set 静默/异步/�
   m = mkExec(store);
   r = await m.ex.execute(paperArgs(m.session, apply));
   assert.equal(r.status, 503); assert.equal(applied, 0);
-  // prune delete 抛错不穿透
+  // prune delete 抛错不穿透；set 静默无-op 意图未确认落盘 batch70 禁止 apply
   store = { get: () => null, set: () => {}, delete: () => { throw new Error('del'); },
     entries: () => [['k', { expiresAt: 1 }]] };
   m = mkExec(store);
   r = await m.ex.execute(paperArgs(m.session, apply));
-  assert.equal(r.ok, true); assert.equal(applied, 1);
-  // set 静默无-op：写后验读落影子，重放不重执行
+  assert.equal(r.state, 'store-unavailable'); assert.equal(applied, 0);
+  // set 静默无-op：batch70 意图验读失败禁止 apply，不落影子冒充 verified
   store = { get: () => null, set: () => {}, delete: () => {}, entries: () => [] };
   m = mkExec(store);
-  await m.ex.execute(paperArgs(m.session, apply));
   const before = applied;
   r = await m.ex.execute(paperArgs(m.session, apply));
-  assert.equal(r.replayed, true); assert.equal(applied, before);
+  assert.equal(r.state, 'store-unavailable'); assert.equal(applied, before);
   // 异步 store（get 返回 Promise）fail-closed
   store = { get: async () => null, set: () => {}, delete: () => {} };
   m = mkExec(store);
@@ -218,9 +217,10 @@ test('红方16 幂等存储故障面：毒化/损坏/entries/set 静默/异步/�
   // 无 entries/size 容量计数生效
   store = { get: () => null, set: () => { throw new Error('disk'); }, delete: () => {} };
   m = mkExec(store, { maxEntries: 1 });
-  assert.equal((await m.ex.execute(paperArgs(m.session, apply))).ok, true);
+  // batch70 store 恒抛错：意图未落盘 503，不执行不占容量冒充成功
+  assert.equal((await m.ex.execute(paperArgs(m.session, apply))).state, 'store-unavailable');
   r = await m.ex.execute(paperArgs(m.session, apply, { idempotencyKey: 'key-87654321' }));
-  assert.equal(r.state, 'capacity');
+  assert.equal(r.state, 'store-unavailable'); assert.equal(applied, before);
   // canonical 区分 NaN/null/undefined/Map 与普通对象
   assert.notEqual(canonicalJson({ a: NaN }), canonicalJson({ a: null }));
   assert.notEqual(canonicalJson({ a: undefined }), canonicalJson({ a: null }));

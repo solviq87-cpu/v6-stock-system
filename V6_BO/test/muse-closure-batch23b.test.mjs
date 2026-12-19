@@ -96,7 +96,8 @@ test('H1 意图过期清理口径：TTL 内防重放，过期 prune 后同键可
   nowMs += 2000; // 意图过期
   const r = await mk().execute(a);
   assert.equal(applied, 2);
-  assert.equal(r.ok, true);
+  // batch70 终态未确认落盘降 error-unknown，不报 verified
+  assert.equal(r.ok, false); assert.equal(r.state, 'error-unknown');
 });
 
 // ---------- H2 重入 ----------

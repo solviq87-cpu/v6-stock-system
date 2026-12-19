@@ -193,15 +193,15 @@ test('26b-M4 请求层 route toString 翻转不越权、abort 派发前不调用
   const route = { toString: () => ++n === 1 ? '/api/state' : '/api/holdings' };
   const layer = createRequestLayer(
     { api: async (r) => ({ ok: true, served: String(r) }) });
-  const v = await layer.api(route, { role: 'view' });
-  assert.equal(v.served, '/api/state');
+  // batch70 route 只认原始字符串，toString 对象拒绝不发
+  await assert.rejects(layer.api(route, { role: 'view' }), /unknown-route/);
   let calls = 0;
   const ctrl = new AbortController();
   const layer2 = createRequestLayer(
     { api: async () => { calls++; return { ok: true }; } },
     { timeoutMs: 5000 });
   const p = layer2.api('/api/holdings',
-    { role: 'edit', method: 'POST', signal: ctrl.signal });
+    { role: 'edit', method: 'POST', confirm: true, idempotencyKey: 'key-12345678', signal: ctrl.signal });
   ctrl.abort();
   await assert.rejects(p, /aborted/);
   assert.equal(calls, 0);
@@ -257,7 +257,7 @@ test('26b-M7 writeReadback String route receiver-read 不发 POST', async () => 
     route: new String('/api/opportunity-radar/receiver'),
     body: { action: 'read' }, role: 'edit', confirm: true,
     session: s.session, sessionAuthority: auth.sessionAuthority });
-  assert.equal(r.state, 'read-not-write');
+  assert.equal(r.state, 'invalid'); // batch70 String 对象路由拒绝
   assert.equal(posts, 0);
 });
 

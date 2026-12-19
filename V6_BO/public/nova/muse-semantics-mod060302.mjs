@@ -67,8 +67,18 @@ const studyPass = (id, level, computed, checks) =>
 function routeCheck(id, route, pairs, spec, p, helpers) {
   const level = 'partial';
   const g = guard(id, level, spec, p); if (g) return g;
+  // batch70 三份 routeCheck 收敛：route 串项、method 非字符串拒绝且 trim
+  // 后大写、身份矛盾拒绝、矩阵核对至多 partial 标注仅矩阵审计。
   if (p.route !== undefined && p.route !== route)
     return rejected(id, level, `路由串项：本条 ${route}，入参 ${p.route}`);
+  if (p.method !== undefined && typeof p.method !== 'string')
+    return rejected(id, level, 'method 须为字符串（非字符串不强转）');
+  const normalizeRole0 = helpers?.normalizeRole || normDefault;
+  if (p.sessionRole !== undefined && p.role !== undefined &&
+      normalizeRole0(p.sessionRole) !== normalizeRole0(p.role))
+    return rejected(id, level, `身份矛盾：会话角色 ${p.sessionRole} 与自报 role ${p.role} 不符`);
+  if (p.authenticated === false && p.role !== undefined)
+    return rejected(id, level, '身份矛盾：authenticated=false 却自报 role');
   if (p.role === undefined && p.audit !== true)
     return missing(id, level, ['role（或 audit=true 做权限矩阵审计）']);
   const permissionFor = helpers?.permissionFor || permDefault;
@@ -83,7 +93,7 @@ function routeCheck(id, route, pairs, spec, p, helpers) {
   if (leaks.length) return rejected(id, level, `查看角色越权可达编辑路由：${route}`, { matrix });
   if (matrix.some(m => m.unknown)) return rejected(id, level, '未知角色可达：默认拒绝失效', { matrix });
   if (p.role !== undefined || p.method !== undefined) {
-    const method = String(p.method || pairs[0].method).toUpperCase();
+    const method = (p.method === undefined ? pairs[0].method : p.method.trim().toUpperCase());
     const pair = pairs.find(x => x.method === method);
     if (!pair)
       return rejected(id, level, `方法串项：${method} 不在该条 ${pairs.map(x => x.method).join('/')}`, { matrix });
@@ -94,12 +104,13 @@ function routeCheck(id, route, pairs, spec, p, helpers) {
   }
   const frontendBlocked = matrix.filter(m => m.letter !== 'A' && !m.edit);
   const stricter = matrix.filter(m => (m.letter === 'V' || m.letter === 'M') && !m.view);
-  if (frontendBlocked.length || stricter.length)
-    return result(id, level, 'partial',
-      frontendBlocked.length
-        ? '后端期望权限已核，但该路由未入前端白名单（预览禁写/未接线），后端权限未验'
-        : '前端守卫严于期望字母（查看角色不可达），后端权限未验', { matrix });
-  return passed(id, level, { matrix });
+  const authExternal = matrix.some(m => m.letter === 'A');
+  return result(id, level, 'partial',
+    frontendBlocked.length
+      ? '仅矩阵审计：后端期望权限已核，但该路由未入前端白名单（预览禁写/未接线），后端权限未验'
+      : stricter.length ? '仅矩阵审计：前端守卫严于期望字母（查看角色不可达），后端权限未验'
+      : authExternal ? '仅矩阵审计：匿名/受信路由由登录流程承接，前端守卫默认拒绝，后端权限未验'
+      : '仅矩阵审计：期望权限与前端守卫一致；无真实请求/回包，后端权限未验', { matrix });
 }
 const routeSpec = (id, route, pairs) => ({
   level: 'partial',

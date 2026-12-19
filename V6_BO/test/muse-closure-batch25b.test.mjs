@@ -150,7 +150,7 @@ test('handler POST 畸形 outcome：502 state unknown；BigInt outcome JSON 安�
     assert.equal(r.status, 502);
     assert.equal(r.body.state, 'unknown');
   }
-  const r = await mk(async () => ({ ok: true, status: 200, result: { qty: 100n } }))
+  const r = await mk(async () => ({ ok: true, state: 'verified', status: 200, result: { qty: 100n } }))
     .handle({ method: 'POST', url: '/api/holdings', headers, body: BODY });
   assert.equal(r.status, 200);
   assert.equal(r.body.result.qty, '100');

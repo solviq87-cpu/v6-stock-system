@@ -60,8 +60,17 @@ const missFields = (p, fields) => fields.filter(k => p[k] === undefined || p[k] 
 
 // 路由权限条（RT）：期望字母 E/T 仅 edit；前端守卫矩阵实测，写路由未入白名单=partial 不冒充后端已验。
 function routeCheck(H, p, route, pairs) {
+  // batch70 三份 routeCheck 收敛：route 串项、method 非字符串拒绝且 trim
+  // 后大写、身份矛盾拒绝、矩阵核对至多 partial 标注仅矩阵审计。
   if (p.route !== undefined && p.route !== route)
     return H.rejected(`路由串项：本条 ${route}，入参 ${p.route}`);
+  if (p.method !== undefined && typeof p.method !== 'string')
+    return H.rejected('method 须为字符串（非字符串不强转）');
+  if (p.sessionRole !== undefined && p.role !== undefined &&
+      normalizeRole(p.sessionRole) !== normalizeRole(p.role))
+    return H.rejected(`身份矛盾：会话角色 ${p.sessionRole} 与自报 role ${p.role} 不符`);
+  if (p.authenticated === false && p.role !== undefined)
+    return H.rejected('身份矛盾：authenticated=false 却自报 role');
   if (p.role === undefined && p.audit !== true)
     return H.missing(['role（或 audit=true 做权限矩阵审计）']);
   const matrix = pairs.map(({ method, letter }) => ({
@@ -74,17 +83,21 @@ function routeCheck(H, p, route, pairs) {
     return H.rejected(`查看角色越权可达编辑路由：${route}`, { matrix });
   if (matrix.some(m => m.unknown)) return H.rejected('未知角色可达：默认拒绝失效', { matrix });
   if (p.role !== undefined || p.method !== undefined) {
-    const method = String(p.method || pairs[0].method).toUpperCase();
+    const method = (p.method === undefined ? pairs[0].method : p.method.trim().toUpperCase());
     const pair = pairs.find(x => x.method === method);
     if (!pair) return H.rejected(`方法串项：${method} 不在该条 ${pairs.map(x => x.method).join('/')}`, { matrix });
-    if (normalizeRole(p.role) !== 'edit')
-      return H.rejected(`角色 ${p.role ?? '未标'} 无权 ${method} ${route}（期望 ${pair.letter}，仅 edit）`, { matrix });
+    const role = normalizeRole(p.role);
+    const expectAllow = ['V', 'M', 'A'].includes(pair.letter) ? role !== 'unknown' : role === 'edit';
+    if (!expectAllow)
+      return H.rejected(`角色 ${p.role ?? '未标'} 无权 ${method} ${route}（期望 ${pair.letter}）`, { matrix });
   }
-  const blocked = matrix.filter(m => !m.edit);
+  const blocked = matrix.filter(m => m.letter !== 'A' && !m.edit);
+  const stricter = matrix.filter(m => (m.letter === 'V' || m.letter === 'M') && !m.view);
   return H.pass({ route, matrix, frontendBlocked: blocked.map(m => m.method) },
     [{ name: 'permission-matrix', ok: true }],
-    blocked.length ? '期望权限与前端守卫已核（view/unknown 拒绝）；该路由未入前端白名单（预览禁写/未接线），后端权限未验'
-      : '期望权限与前端守卫一致；后端权限未验');
+    blocked.length ? '仅矩阵审计：期望权限与前端守卫已核（view/unknown 拒绝）；该路由未入前端白名单（预览禁写/未接线），后端权限未验'
+      : stricter.length ? '仅矩阵审计：前端守卫严于期望字母（查看角色不可达），后端权限未验'
+      : '仅矩阵审计：期望权限与前端守卫一致；无真实请求/回包，后端权限未验');
 }
 
 // FLOW 全链标识：阶段集合必须恰为本条两阶段（喂兄弟 FLOW 载荷=串项拒绝），

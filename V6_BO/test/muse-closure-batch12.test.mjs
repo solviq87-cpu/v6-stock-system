@@ -92,6 +92,7 @@ test('batch12 服务端伪造会话/配置/存储失败', async () => {
     body: { action: 'add', code: '600000', qty: 1, accountId: 'acc-1' }, idempotencyKey: 'store-key-123',
     apply: async () => { n++; return { ok: true }; },
     readback: async () => ({ holdings: [{ action: 'add', code: '600000', qty: 1, accountId: 'acc-1' }] }) });
-  await a(); await a();
-  assert.equal(n, 1);
+  const r1=await a(); const r2=await a();
+  // batch70 L10-02：意图未确认落盘禁止 apply（旧口径影子 verified 已推翻）
+  assert.equal(n, 0); assert.equal(r1.state,'store-unavailable'); assert.equal(r2.state,'store-unavailable');
 });

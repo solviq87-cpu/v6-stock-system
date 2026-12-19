@@ -189,16 +189,34 @@ const isDay10 = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) &&
   !Number.isNaN(Date.parse(v + 'T00:00:00Z')) &&
   new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
 
-// 单值校验：返回 {state: ok|missing|invalid|stale|future, issues[], ...meta}
+// 单值校验：返回 {state: ok|ok-null|missing|invalid|stale|future, valid, present, nullValue, issues[], meta}
+// batch70 三态：undefined=missing（present=false,nullValue=false）；契约允许的 null=ok-null
+// （valid=true 但 present=false,nullValue=true，与缺失可区分）；不允许的 null=missing+nullValue=true。
 export function validateFieldValue(spec, value, ctx = {}) {
+  ctx = ctx && typeof ctx === 'object' ? ctx : {};
   const meta = fieldSemantic(spec);
+  const t = String(meta.type ?? '').trim(), tail = meta.tail;
+  const typeTokens = t.split('|').map(v => v.trim()).filter(Boolean);
   const issues = [];
-  const done = state => ({ state, valid: state === 'ok', issues, meta });
-  if (value === undefined || value === null || (typeof value === 'number' && Number.isNaN(value))) {
-    if (meta.type === 'null') return done('ok'); // 契约恒 null（如 sourceQuoteAt）
-    return done('missing');
+  const done = (state, patch = {}) => ({
+    state, valid: state === 'ok' || state === 'ok-null',
+    present: patch.present ?? !['missing', 'ok-null'].includes(state),
+    nullValue: patch.nullValue ?? state === 'ok-null',
+    issues: patch.issues ?? issues, meta,
+    ...(patch.counts ? { counts: patch.counts } : {}),
+  });
+  if (value === undefined)
+    return done('missing', { present: false, nullValue: false, issues: ['字段值缺失'] });
+  if (value === null) {
+    if (t === 'null' || typeTokens.includes('null'))
+      return done('ok-null', { present: false, nullValue: true, issues: [] });
+    return done('missing', { present: false, nullValue: true, issues: ['字段值为 null，但类型契约不允许 null'] });
   }
-  const t = meta.type, tail = meta.tail;
+  if (typeof value === 'number' && Number.isNaN(value))
+    return done('invalid', { present: true, nullValue: false, issues: ['字段值为 NaN'] });
+  // 数组标量（rows[].volume / items[].…quote）整组传入时逐值聚合，missing 不吞成 ok
+  if (Array.isArray(value) && String(spec?.path ?? '').includes('[]') && !String(spec?.path ?? '').endsWith('[]'))
+    return validateFieldValues(spec, value, ctx);
   // 恒定契约值
   if (t === 'false' && value !== false) issues.push(`契约恒 false，实际 ${typeof value}`);
   if (t === 'true' && value !== true) issues.push(`契约恒 true，实际 ${typeof value}`);
@@ -209,7 +227,26 @@ export function validateFieldValue(spec, value, ctx = {}) {
   if (issues.length) return done('invalid');
   if (t === 'false' || t === 'true' || t === '1' || t === '20' || t === '5 minutes') return done('ok');
 
-  if (t.includes('boolean') || t.startsWith('boolean')) {
+  if (typeTokens.includes('observation')) {
+    // batch70 quote（FD182/191/200/209/229/238）：observation|null 必须是普通对象，
+    // 内价/时点/来源只认现有字段 price/at/source，至少一个存在且合理，出现者皆须合理，坏对象 invalid。
+    const proto = value && typeof value === 'object' ? Object.getPrototypeOf(value) : undefined;
+    const plain = typeof value === 'object' && !Array.isArray(value) &&
+      (proto === Object.prototype || proto === null);
+    if (!plain) issues.push('observation 必须为普通对象');
+    else {
+      const own = k => Object.prototype.hasOwnProperty.call(value, k) && value[k] !== undefined;
+      if (!own('price') && !own('at') && !own('source'))
+        issues.push('observation 至少需要 price、at、source 之一');
+      if (own('price') && !(fin(value.price) && value.price > 0))
+        issues.push('observation.price 必须为有限正数');
+      if (own('at') && !(fin(value.at) && value.at > 0) &&
+          !(typeof value.at === 'string' && value.at.trim() !== '' && Number.isFinite(Date.parse(value.at))))
+        issues.push('observation.at 必须为有限正数 epoch ms 或可解析 ISO 时间字符串');
+      if (own('source') && !(typeof value.source === 'string' && value.source.trim() !== ''))
+        issues.push('observation.source 必须为非空字符串');
+    }
+  } else if (t.includes('boolean') || t.startsWith('boolean')) {
     if (typeof value !== 'boolean') issues.push(`应为布尔，实际 ${typeof value}`);
   } else if (t.includes('integer') || tail === 'count' || tail === 'shown' || tail === 'sentToday') {
     if (!Number.isSafeInteger(value)) issues.push(`应为整数，实际 ${typeof value === 'number' ? value : typeof value}`);
@@ -255,14 +292,7 @@ export function validateFieldValue(spec, value, ctx = {}) {
     if (opts.length && opts.every(o => /^[a-z][a-z-]*$/.test(o)) && !opts.includes(String(value)))
       issues.push(`应为枚举 ${opts.join('/')}`);
   }
-  // 数组路径逐行：value 为行数组时逐项查尾名语义
-  if (!issues.length && Array.isArray(value) && spec.path?.includes('[]') && !spec.path.endsWith('[]')) {
-    for (const item of value) {
-      if (item === null || item === undefined) continue;
-      const sub = validateFieldValue({ ...spec, path: tail }, item, ctx);
-      if (sub.state === 'invalid') { issues.push(`行值异常：${sub.issues.join('；')}`); break; }
-    }
-  }
+  // 数组标量整组已在入口走 validateFieldValues 聚合（missing 不跳过、不吞成 ok）
   if (issues.length) return done('invalid');
   // 单位校验：调用方声明单位与字段单位不一致即异常（防股/手、元/万元混用）
   if (ctx.unit && meta.unit !== '—' && !meta.unit.includes(ctx.unit) && ctx.unit !== meta.unit) {
@@ -271,7 +301,9 @@ export function validateFieldValue(spec, value, ctx = {}) {
   }
   // 时效校验
   const now = fin(ctx.now) ? ctx.now : null;
+  // stamp 候选：时点字段本身 / quote 对象内 at / ctx 报价或生成时点；普通数值字段不当时点
   const stamp = fin(value) && ['generatedAt', 'observedAt', 'at', 'asOf'].includes(tail) ? value
+    : value && typeof value === 'object' && fin(value.at) ? value.at
     : fin(ctx.quoteAt) ? ctx.quoteAt : fin(ctx.generatedAt) ? ctx.generatedAt : null;
   if (now !== null && stamp !== null && meta.freshness.maxAgeMs) {
     if (stamp > now) { issues.push('时点在未来'); return done('future'); }
@@ -290,8 +322,79 @@ export function validateFieldValue(spec, value, ctx = {}) {
   return done('ok');
 }
 
+// 数组标量聚合（batch70）：逐值校验，优先级 invalid>missing>future>stale>全ok-null>ok；
+// 任一 missing 绝不吞成 ok，present=任一元素有值，全 null 时 present=false/nullValue=true。
+export function validateFieldValues(spec, values, ctx = {}) {
+  if (!Array.isArray(values)) return validateFieldValue(spec, values, ctx);
+  const meta = fieldSemantic(spec);
+  const counts = { total: values.length, ok: 0, okNull: 0, missing: 0, invalid: 0, stale: 0, future: 0 };
+  if (values.length === 0)
+    return { state: 'missing', valid: false, present: false, nullValue: false, issues: ['空数组无行值'], meta, counts };
+  const rows = values.map((value, index) => ({ index, result: validateFieldValue(spec, value, ctx) }));
+  for (const { result } of rows) {
+    if (result.state === 'ok') counts.ok += 1;
+    else if (result.state === 'ok-null') counts.okNull += 1;
+    else if (result.state === 'missing') counts.missing += 1;
+    else if (result.state === 'future') counts.future += 1;
+    else if (result.state === 'stale') counts.stale += 1;
+    else counts.invalid += 1;
+  }
+  const state = counts.invalid ? 'invalid' : counts.missing ? 'missing'
+    : counts.future ? 'future' : counts.stale ? 'stale'
+    : counts.okNull === counts.total ? 'ok-null' : 'ok';
+  const issues = [];
+  for (const { index, result } of rows) {
+    if (result.state === 'ok' || result.state === 'ok-null') continue;
+    if (result.issues?.length) for (const i of result.issues) issues.push(`第${index + 1}行：${i}`);
+    else issues.push(`第${index + 1}行：${result.state}`);
+  }
+  return {
+    state, valid: state === 'ok' || state === 'ok-null',
+    present: rows.some(({ result }) => result.present === true),
+    nullValue: values.every(v => v === null),
+    issues, meta, counts,
+  };
+}
+
+// 整包终态（batch70）：locked/freezeUnavailable/snapshotRetained旧日/boardFallback 明确终态、
+// 默认不报成功（success=false/degraded=true）。字段本身可 valid，但整包 ok/success 不通过。
+// snapshotRetained 已证明同日不阻断（reasons 记 retained-same-day）；无参考日无法证明同日按旧日降级。
+export function payloadTerminalState(payload, ctx = {}) {
+  ctx = ctx && typeof ctx === 'object' ? ctx : {};
+  const body = payload && typeof payload === 'object' ? payload : {};
+  const reasons = [];
+  const normDay = v => {
+    if (v === undefined || v === null || v === '') return undefined;
+    const raw = String(v).trim();
+    if (isDay8(raw)) return raw;
+    if (isDay10(raw)) return raw.replaceAll('-', '');
+    return undefined;
+  };
+  const locked = body.locked === true;
+  const freezeUnavailable = body.freezeUnavailable === true;
+  const boardFallback = body.boardFallback === true;
+  let retainedStale = false;
+  if (locked) reasons.push('locked');
+  if (freezeUnavailable) reasons.push('freeze-unavailable');
+  if (body.snapshotRetained === true) {
+    const snap = normDay(body.snapshotDay);
+    const ref = normDay(ctx.tradeDay ?? body.day ?? body.marketClock?.day);
+    if (!snap) { retainedStale = true; reasons.push('snapshot-retained-stale：snapshotDay 缺失或不可规范化'); }
+    else if (!ref) { retainedStale = true; reasons.push('snapshot-retained-stale：无参考日，无法证明与参考日同日'); }
+    else if (snap !== ref) { retainedStale = true; reasons.push(`snapshot-retained-stale：snapshotDay=${snap}，referenceDay=${ref}`); }
+    else reasons.push('retained-same-day');
+  }
+  if (boardFallback) reasons.push('board-fallback');
+  const state = locked ? 'locked' : freezeUnavailable ? 'freeze-unavailable'
+    : retainedStale ? 'snapshot-retained-stale' : boardFallback ? 'board-fallback' : 'ok';
+  const success = state === 'ok';
+  return { state, success, degraded: !success, reasons };
+}
+
 // 跨字段复核：count/items、totalScanned/totalStocks、preRate、totalBalance、positionPct、hasMore/cursor、pending/list
 export function validateFieldSet(payload = {}, specs = [], ctx = {}) {
+  ctx = ctx && typeof ctx === 'object' ? ctx : {};
+  payload = payload && typeof payload === 'object' ? payload : {};
   const byPath = new Map();
   const get = p => p.split('.').reduce((o, k) => (o == null ? undefined : o[k.replace(/\[\]$/, '')]), payload);
   for (const s of specs) byPath.set(s.path, get(s.path));
@@ -299,86 +402,117 @@ export function validateFieldSet(payload = {}, specs = [], ctx = {}) {
   const rowsOf = (...ps) => { for (const p of ps) { const v = get(p); if (Array.isArray(v)) return v; } return null; };
   const count = get('count'), rows = rowsOf('items', 'candidates', 'log');
   if (fin(count) && rows && count !== rows.length && !ctx.paged)
-    issues.push({ rule: 'count=items.length', detail: `count=${count} 行数=${rows.length}` });
+    issues.push({ rule: 'count=items.length', detail: `count=${count} 行数=${rows.length}`, fields: ['count', 'items', 'candidates', 'log'] });
   const shown = get('shown');
   if (fin(shown) && fin(count) && shown > count)
-    issues.push({ rule: 'shown<=count', detail: `shown=${shown} count=${count}` });
+    issues.push({ rule: 'shown<=count', detail: `shown=${shown} count=${count}`, fields: ['shown', 'count'] });
   const ts = get('totalScanned'), tst = get('totalStocks'), tsg = get('totalSignals');
-  if (fin(ts) && fin(tst) && ts > tst) issues.push({ rule: 'totalScanned<=totalStocks', detail: `${ts}>${tst}` });
-  if (fin(tsg) && rows && tsg < rows.length) issues.push({ rule: 'totalSignals>=items.length', detail: `${tsg}<${rows.length}` });
+  if (fin(ts) && fin(tst) && ts > tst) issues.push({ rule: 'totalScanned<=totalStocks', detail: `${ts}>${tst}`, fields: ['totalScanned', 'totalStocks'] });
+  if (fin(tsg) && rows && tsg < rows.length) issues.push({ rule: 'totalSignals>=items.length', detail: `${tsg}<${rows.length}`, fields: ['totalSignals', 'items'] });
   const sealed = get('sealedN'), pre = get('preN'), rate = get('preRate');
   if (fin(sealed) && fin(pre) && pre > 0 && fin(rate) && Math.abs(rate - sealed / pre * 100) > 0.11)
-    issues.push({ rule: 'preRate=sealedN/preN*100', detail: `preRate=${rate} 复核=${(sealed / pre * 100).toFixed(2)}` });
+    issues.push({ rule: 'preRate=sealedN/preN*100', detail: `preRate=${rate} 复核=${(sealed / pre * 100).toFixed(2)}`, fields: ['preRate', 'sealedN', 'preN'] });
   if (fin(pre) && pre === 0 && rate !== null && rate !== undefined)
-    issues.push({ rule: 'preRate-null-when-preN-0', detail: '分母为0时应为 null' });
+    issues.push({ rule: 'preRate-null-when-preN-0', detail: '分母为0时应为 null', fields: ['preRate', 'preN'] });
   const rz = get('external.items.margin.rzBalance'), rq = get('external.items.margin.rqBalance'),
     tot = get('external.items.margin.totalBalance');
   if (fin(rz) && fin(rq) && fin(tot) && Math.abs(tot - rz - rq) > 1)
-    issues.push({ rule: 'totalBalance=rz+rq', detail: `${tot}≠${rz}+${rq}` });
+    issues.push({ rule: 'totalBalance=rz+rq', detail: `${tot}≠${rz}+${rq}`, fields: ['totalBalance', 'rzBalance', 'rqBalance'] });
   const cap = get('summary.capital'), mkt = get('summary.market'), pp = get('summary.positionPct');
   if (fin(cap) && cap > 0 && fin(mkt) && fin(pp) && Math.abs(pp - mkt / cap * 100) > 0.11)
-    issues.push({ rule: 'positionPct=market/capital*100', detail: `positionPct=${pp} 复核=${(mkt / cap * 100).toFixed(2)}` });
+    issues.push({ rule: 'positionPct=market/capital*100', detail: `positionPct=${pp} 复核=${(mkt / cap * 100).toFixed(2)}`, fields: ['positionPct', 'market', 'capital'] });
   if (get('hasMore') === false && (get('nextCursor') != null || get('nextEnd') != null))
-    issues.push({ rule: 'hasMore-false=>cursor-null', detail: '无下一页时游标应为 null' });
+    issues.push({ rule: 'hasMore-false=>cursor-null', detail: '无下一页时游标应为 null', fields: ['hasMore', 'nextCursor', 'nextEnd'] });
   if (get('hasMore') === true && get('nextCursor') == null && get('nextEnd') == null &&
       specs.some(s => ['nextCursor', 'nextEnd'].includes(tailKey(s.path))))
-    issues.push({ rule: 'hasMore-true=>cursor-present', detail: '有下一页但游标缺失' });
+    issues.push({ rule: 'hasMore-true=>cursor-present', detail: '有下一页但游标缺失', fields: ['hasMore', 'nextCursor', 'nextEnd'] });
   const pending = get('stats.pending'), list = get('list');
   if (fin(pending) && Array.isArray(list) && pending !== list.length)
-    issues.push({ rule: 'pending=list.length', detail: `pending=${pending} 行数=${list.length}` });
+    issues.push({ rule: 'pending=list.length', detail: `pending=${pending} 行数=${list.length}`, fields: ['pending', 'list'] });
   // batch69 P2-A 跨字段: 冻结/保留/预封一致性
   if (get('snapshotRetained') === true && get('snapshotDay') == null && get('day') == null)
-    issues.push({ rule: 'snapshotRetained=>snapshotDay', detail: '保留快照须有快照日' });
+    issues.push({ rule: 'snapshotRetained=>snapshotDay', detail: '保留快照须有快照日', fields: ['snapshotRetained', 'snapshotDay'] });
   if (get('freezeUnavailable') === true && rows && rows.length === 0 && ctx.claimEmpty === true)
-    issues.push({ rule: 'freezeUnavailable-not-empty', detail: '冻结不可用不得判真实空池' });
+    issues.push({ rule: 'freezeUnavailable-not-empty', detail: '冻结不可用不得判真实空池', fields: ['freezeUnavailable', 'items', 'count'] });
+  if (get('locked') === true && rows && rows.length === 0 && ctx.claimEmpty === true)
+    issues.push({ rule: 'locked-not-empty', detail: '锁页不得判真实空池/零命中', fields: ['locked', 'items', 'count'] });
   if (pre == null && rate != null)
-    issues.push({ rule: 'preRate-null-when-preN-missing', detail: 'preN缺失时preRate应为null' });
+    issues.push({ rule: 'preRate-null-when-preN-missing', detail: 'preN缺失时preRate应为null', fields: ['preRate', 'preN'] });
   const dayV=get('day'), snapV=get('snapshotDay');
   if (dayV != null && snapV != null && String(dayV).replace(/-/g,'').slice(0,8) !== String(snapV).replace(/-/g,'').slice(0,8))
-    issues.push({ rule: 'day=snapshotDay', detail: `${dayV}≠${snapV}` });
+    issues.push({ rule: 'day=snapshotDay', detail: `${dayV}≠${snapV}`, fields: ['day', 'snapshotDay'] });
   if (rows && rows.length) {
     const codes=rows.map(r=>r?.code).filter(c=>typeof c==='string');
     if (codes.length !== new Set(codes).size)
-      issues.push({ rule: 'row-code-unique', detail: '行code重复' });
+      issues.push({ rule: 'row-code-unique', detail: '行code重复', fields: ['items', 'candidates', 'code'] });
   }
   if (get('marketFrozen') === true && ctx.claimLive === true)
-    issues.push({ rule: 'frozen-not-live', detail: '冻结快照不得声称实时' });
-  return { ok: issues.length === 0, issues };
+    issues.push({ rule: 'frozen-not-live', detail: '冻结快照不得声称实时', fields: ['marketFrozen'] });
+  // batch70 整包判定：valid=跨字段一致；success/ok 还须终态可报成功。
+  // count 矛盾等矛盾 => valid/ok/success 全 false；locked/降级终态 valid 可 true 但 ok/success false。
+  const valid = issues.length === 0;
+  const terminal = payloadTerminalState(payload, ctx);
+  const success = valid && terminal.success;
+  return { ok: success, valid, state: !valid ? 'invalid' : terminal.state, success, terminal, issues };
 }
 
-// 语义渲染：类型异常不展示原值；敏感只显脱敏；缺失显—；过期带标注。
+// 语义渲染：类型异常不展示原值；敏感只显脱敏；缺失显—、合契约 null 显—（null，合契约）；过期带标注。
+// batch70：数组标量逐值聚合（missing 不吞 ok/present）；跨字段矛盾提升相关字段 state=invalid/valid=false；
+// 每行附 terminal/terminalState/success/setOk/setValid，降级终态默认不报成功。
 export function semanticFieldView(payload, specs, ctx = {}, getPathFn) {
-  const get = getPathFn || ((obj, path) => {
-    let cur = obj;
-    for (const part of String(path).split('.')) {
+  ctx = ctx && typeof ctx === 'object' ? ctx : {};
+  const root = payload && typeof payload === 'object' ? payload : {};
+  const specList = Array.isArray(specs) ? specs : [];
+  const defaultGet = (obj, path) => {
+    const parts = String(path ?? '').split('.').filter(Boolean);
+    const walk = (cur, i) => {
+      if (i >= parts.length) return cur;
       if (cur == null) return undefined;
-      const spread = part.endsWith('[]'), key = spread ? part.slice(0, -2) : part;
-      cur = key ? cur[key] : cur;
-      if (spread) {
-        if (!Array.isArray(cur)) return undefined;
-        // 末段 [] 返回数组本身；中间 [] 由调用方 getPath 处理，此处简化为首行展开
-        cur = cur;
-      }
+      const spread = parts[i].endsWith('[]'), key = spread ? parts[i].slice(0, -2) : parts[i];
+      const next = key ? cur[key] : cur;
+      if (!spread) return walk(next, i + 1);
+      if (!Array.isArray(next)) return undefined;
+      if (i === parts.length - 1) return next; // 末段 [] 返回数组本身
+      return next.flatMap(item => {
+        const v = walk(item, i + 1);
+        return Array.isArray(v) ? v : [v];
+      });
+    };
+    return walk(obj, 0);
+  };
+  const get = typeof getPathFn === 'function' ? getPathFn : defaultGet;
+  const setCheck = validateFieldSet(root, specList, ctx);
+  const terminal = setCheck.terminal;
+  return specList.map(spec => {
+    const value = get(root, spec.path);
+    const isArrScalar = Array.isArray(value) && String(spec.path ?? '').includes('[]') &&
+      !String(spec.path ?? '').endsWith('[]');
+    const v = isArrScalar ? validateFieldValues(spec, value, ctx) : validateFieldValue(spec, value, ctx);
+    const tail = v.meta.tail;
+    const related = setCheck.issues.filter(i => Array.isArray(i.fields) && i.fields.includes(tail));
+    let state = v.state, valid = v.valid;
+    const rowIssues = [...v.issues];
+    if (related.length) { // 整包矛盾提升到字段：只看 state/valid 的消费者也不假成功
+      state = 'invalid'; valid = false;
+      for (const i of related) if (!rowIssues.includes(i.detail)) rowIssues.push(i.detail);
     }
-    return cur;
-  });
-  const setCheck = validateFieldSet(payload && typeof payload === 'object' ? payload : {}, specs || [], ctx);
-  return (Array.isArray(specs) ? specs : []).map(spec => {
-    const value = get(payload && typeof payload === 'object' ? payload : {}, spec.path);
-    const v = validateFieldValue(spec, value, ctx);
-    const present = value !== undefined && value !== null;
     let text;
-    if (v.meta.sensitive) text = present ? maskSensitiveValue(value) : '—';
-    else if (v.state === 'missing') text = '—';
-    else if (v.state === 'invalid') text = `⚠异常（${v.issues[0]}）`;
+    if (v.meta.sensitive) text = v.present ? maskSensitiveValue(value) : '—';
+    else if (state === 'missing') text = '—';
+    else if (state === 'ok-null') text = '—（null，合契约）';
+    else if (state === 'invalid') text = `⚠异常（${rowIssues[0]}）`;
     else if (Array.isArray(value)) text = value.length === 0 ? '0 行（真实空）' : `${value.length} 行`;
     else if (typeof value === 'object') text = '（对象，见详情）';
     else text = value === '' ? '（空字符串）' : redactText(String(value));
-    if (v.state === 'stale') text += '（已过期）';
-    if (v.state === 'future') text += '（时点异常）';
+    if (state === 'stale') text += '（已过期）';
+    if (state === 'future') text += '（时点异常）';
     return {
-      id: spec.id, path: spec.path, label: spec.label, present,
-      text, state: v.state, valid: v.valid, issues: v.issues,
+      id: spec.id, path: spec.path, label: spec.label,
+      present: v.present, nullValue: v.nullValue,
+      text, state, valid, issues: rowIssues,
+      success: valid && (state === 'ok' || state === 'ok-null') && setCheck.success === true,
+      terminal, terminalState: terminal.state, setOk: setCheck.ok, setValid: setCheck.valid,
+      ...(v.counts ? { counts: v.counts } : {}),
       unit: v.meta.unit, meaning: v.meta.meaning, source: v.meta.source,
       calc: v.meta.calc, type: v.meta.type, freshness: v.meta.freshness,
       level: v.meta.level, setIssues: setCheck.issues,

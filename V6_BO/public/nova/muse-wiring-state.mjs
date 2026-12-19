@@ -302,6 +302,15 @@ export function hasAccessorProperty(p, depth = 0, seen = new WeakSet()) {
 // authentic 明确 false）与 simulated:true 同口径，不作真实数据。
 const SIM_REAL_KEYS = new Set(['isreal','real','isactual','actual',
   'isgenuine','genuine','isauthentic','authentic','isproduction','production']);
+// batch70：服务端幂等重放标记 replayed:true 是真实终态回放（同键同载荷
+// 不重执行），不是模拟/回放数据，不命中模拟标记；仅精确键 replayed
+// 豁免，isReplay/replayMode/replay 等模拟口径仍拒。replayed 的字符串值
+// 若自述 simulated/replay 等模拟来源仍判模拟，不借豁免夹带。
+function simBoolHit(nk, v) {
+  if (nk === 'replayed')
+    return typeof v === 'string' && provenanceSimulated(v, 0, false);
+  return isSimBoolKey(nk) && isSimulatedFlagValue(v);
+}
 export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
   if (depth === 0 && p && typeof p === 'object' && hasAccessorProperty(p))
     return true;
@@ -317,7 +326,7 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
       for (const k of Object.keys(p)) {
         if (/^(0|[1-9]\d*)$/.test(k)) continue;
         const nk = normKey(k); let v; try { v = p[k]; } catch { return true; }
-        if (isSimBoolKey(nk) && isSimulatedFlagValue(v)) return true;
+        if (simBoolHit(nk, v)) return true;
         if (SIM_REAL_KEYS.has(nk) && isExplicitFalseFlag(v)) return true;
         if (SIM_STRONG_PROVENANCE_KEYS.has(nk) && provenanceSimulated(v, depth, true)) return true;
         if (v && typeof v === 'object' && simulatedMarker(v, depth + 1, seen)) return true;
@@ -328,7 +337,7 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
     if (p instanceof Map) {
       for (const [k, v] of p) {
         const nk = typeof k === 'string' ? normKey(k) : '';
-        if (isSimBoolKey(nk) && isSimulatedFlagValue(v)) return true;
+        if (simBoolHit(nk, v)) return true;
         if (SIM_REAL_KEYS.has(nk) && isExplicitFalseFlag(v)) return true;
         if (envSimulated(nk, v)) return true;
         if (SIM_STRONG_PROVENANCE_KEYS.has(nk) && provenanceSimulated(v, depth, true)) return true;
@@ -358,7 +367,7 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
     for (const k of probeKeys) {
       let v; try { v = p[k]; } catch { return true; }
       const nk = normKey(typeof k === 'symbol' ? (k.description ?? '') : k);
-      if (isSimBoolKey(nk) && isSimulatedFlagValue(v)) return true;
+      if (simBoolHit(nk, v)) return true;
       if (SIM_REAL_KEYS.has(nk) && isExplicitFalseFlag(v)) return true;
       if (envSimulated(nk, v)) return true;
       if (SIM_STRONG_PROVENANCE_KEYS.has(nk) && provenanceSimulated(v, depth, true)) return true;

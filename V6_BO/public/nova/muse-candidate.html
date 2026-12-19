@@ -730,6 +730,9 @@ $('btn423').onclick = () => {
   let payload = {};
   try { payload = JSON.parse($('in423Payload').value || '{}'); }
   catch { $('out423').innerHTML = '<p class="meta">载荷不是合法 JSON，未校验。</p>'; return; }
+  // batch70：role 以服务端会话为准，忽略载荷自报 role（view 自填 edit 不提权）
+  if (payload && typeof payload === 'object' && !Array.isArray(payload))
+    payload = { ...payload, role: sessionRole ?? 'unknown' };
   $('out423').innerHTML = SEMANTICS_423_IDS.includes(id)
     ? render423(id, payload)
     : '<p class="meta">编号不在 188 条逐项语义表内。</p>';

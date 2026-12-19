@@ -3126,6 +3126,7 @@ export const SPECS_423 = [
    "pageSize",
    "total",
    "items",
+   "count",
    "generation",
    "displayedGeneration",
    "returnedPage"
@@ -3180,6 +3181,7 @@ export const SPECS_423 = [
    "pageSize",
    "total",
    "items",
+   "count",
    "hasMore"
   ],
   "checks": [
@@ -3234,7 +3236,8 @@ export const SPECS_423 = [
    "mismatches"
   ],
   "checks": [
-   "denom2:pagesCompared<=pagesTotal"
+   "denom2:pagesCompared<=pagesTotal",
+   "pagesComplete"
   ]
  },
  {
@@ -3536,7 +3539,8 @@ export const SPECS_423 = [
    "evidenceMissing"
   ],
   "checks": [
-   "denom2:indicatorsChecked<=indicatorsTotal"
+   "denom2:indicatorsChecked<=indicatorsTotal",
+   "evidenceComplete423"
   ]
  },
  {
@@ -3677,7 +3681,26 @@ const CHECKS={
   listsDistinct:(s,p)=>{const a=new Set(p.missingFactors||[]);
     return (p.disabledFeatures||[]).every(x=>!a.has(x))?null:'缺失因子与未启用功能混列';},
   taskMatch:(s,p)=>p.resultTaskId===p.taskId?null:'回测结果归属与任务身份不一致',
-  cancelNotStopped:(s,p)=>p.claimedStopped===true&&(p.cancelQueried===true||p.cancelState==='queried')?'查询取消冒充已停止后台作业':null,
+  // batch70 UI08：claimedStopped=true 一律不通过（取消请求/查询冒充已停）；
+  // taskId 为任意非空字符串业务任务号（不与编号比对，gate 层已豁免身份），
+  // receiptId/taskId/cancelState 须非空字符串。
+  cancelNotStopped:(s,p)=>typeof p.receiptId!=='string'||!p.receiptId.trim()?'receiptId 须为非空字符串':
+    typeof p.taskId!=='string'||!p.taskId.trim()?'taskId 须为非空字符串':
+    typeof p.cancelState!=='string'||!p.cancelState.trim()?'cancelState 须为非空字符串':
+    typeof p.claimedStopped!=='boolean'?'claimedStopped 须为布尔':
+    p.claimedStopped===true?'声称任务已停止（claimedStopped=true）不通过：取消冒充已停，后台停止须独立回读证据':null,
+  // batch70 UI03：逐页比对须比完且零不一致，未比完/不一致>0 拒绝
+  pagesComplete:(s,p)=>!Number.isSafeInteger(p.pagesTotal)||p.pagesTotal<=0?'pagesTotal 须为正整数':
+    !Number.isSafeInteger(p.pagesCompared)||p.pagesCompared<0?'pagesCompared 须为非负整数':
+    !Number.isSafeInteger(p.mismatches)||p.mismatches<0?'mismatches 须为非负整数':
+    p.pagesCompared<p.pagesTotal?`逐页比对未比完：${p.pagesCompared}/${p.pagesTotal}`:
+    p.mismatches>0?`逐页比对存在 ${p.mismatches} 处不一致，未达标`:null,
+  // batch70 REPORT04：指标须查完且证据零缺失，证据缺失>0 拒绝
+  evidenceComplete423:(s,p)=>!Number.isSafeInteger(p.indicatorsTotal)||p.indicatorsTotal<=0?'indicatorsTotal 须为正整数':
+    !Number.isSafeInteger(p.indicatorsChecked)||p.indicatorsChecked<0?'indicatorsChecked 须为非负整数':
+    !Number.isSafeInteger(p.evidenceMissing)||p.evidenceMissing<0?'evidenceMissing 须为非负整数':
+    p.indicatorsChecked<p.indicatorsTotal?`指标未查完：${p.indicatorsChecked}/${p.indicatorsTotal}`:
+    p.evidenceMissing>0?`指标证据缺失 ${p.evidenceMissing} 项，未达标`:null,
   windows5:(s,p)=>Array.isArray(p.windows)&&[1,3,5,10,20].every(d=>p.windows.some(w=>w.days===d&&
     ['pending','unvaluable','observed'].includes(w.state)))?null:'五期限窗口不全或状态未分列',
   modeFirst:(s,p)=>p.mode&&(p.original||p.unavailableReason)?null:'未指定 mode 或原件/不可用原因缺失',
@@ -3714,15 +3737,31 @@ const CHECKS={
   nativeDate:(s,p)=>p.inputType==='date'&&dayOk(p.value)&&p.displayedDay===p.value?null:'原生日期控件值与显示不一致',
   refreshHonest:(s,p)=>p.claimedRefreshed===true&&p.quoteAtAfter===p.quoteAtBefore?'行情时点未变冒充已刷新':null,
   expandWorks:(s,p)=>p.expanded===true?(p.contentVisible===true&&p.expandedHeight>p.collapsedHeight?null:'展开后内容不可见'):(p.contentVisible===false?null:'收起后内容仍可见'),
-  retry375:(s,p)=>p.width<=375&&p.failed===true&&p.retryVisible!==true?'375宽失败无重试入口':
-    p.succeededAfterRetry===true&&!(p.retryCount>=1)?'未重试冒充重试成功':null,
+  // batch70 ACT16：failed=true 为本条真实失败场景（gate 极性豁免见 dispatch），
+  // failed 非 true 不属失败重试；375 宽须有重试入口，重试成功须真重试过。
+  retry375:(s,p)=>!fin(p.width)||p.width<=0||p.width>375?'width 须为 ≤375 的正数（375宽场景）':
+    p.failed!==true?'failed 须为 true（未发生失败不属失败重试场景）':
+    p.retryVisible!==true?'375宽失败无重试入口':
+    !Number.isSafeInteger(p.retryCount)||p.retryCount<0?'retryCount 须为非负整数':
+    typeof p.succeededAfterRetry!=='boolean'?'succeededAfterRetry 须为布尔':
+    p.succeededAfterRetry===true&&p.retryCount<1?'未重试冒充重试成功':null,
   hashMatch:(s,p)=>/^[a-f0-9]{64}$/i.test(p.prototypeHash||'')&&p.prototypeHash===p.previewHash?null:'原型与预览哈希不一致',
-  noDemo:(s,p)=>p.demoDataRemaining>0?'仍有模块使用演示数据':null,
-  noFill:(s,p)=>p.missingFilled===true?'缺项被回填冒充真实':null,
+  noDemo:(s,p)=>!Number.isSafeInteger(p.demoDataRemaining)||p.demoDataRemaining<0?'demoDataRemaining 须为非负整数':
+    p.demoDataRemaining>0?'仍有模块使用演示数据':null,
+  // batch70 UI04：缺项回填（missingFilled>0 或 true）拒绝，类型垃圾亦拒
+  noFill:(s,p)=>p.missingFilled===true||(fin(p.missingFilled)&&p.missingFilled>0)?'缺项被回填冒充真实':
+    p.missingFilled!==false&&p.missingFilled!==0?'missingFilled 须为 0/false（缺项不回填）':null,
   wiringChain:(s,p)=>p.marketDay===p.poolDay&&p.poolDay===p.klineDay&&p.stockCode===p.klineCode&&code6(p.stockCode)?null:'市场→池→个股→K线链路日期/代码不一致',
-  rejectReasoned:(s,p)=>p.configRejected===true&&!p.rejectReason?'配置拒绝未给原因':null,
-  templateStates:(s,p)=>p.readbackVersion!==p.version?'模板读回版本不一致':
-    p.deleted===true&&p.replayed===true&&p.replayRejected!==true?'删除后重放未拒绝':null,
+  // batch70 UI09：configRejected=true 为本条拒绝场景（gate 极性豁免），须给原因
+  rejectReasoned:(s,p)=>p.configRejected!==true?'configRejected 须为 true（未发生配置拒绝不属本条场景）':
+    typeof p.rejectReason!=='string'||!p.rejectReason.trim()?'配置拒绝未给原因':
+    !dayOk(p.archiveDay)?'archiveDay 须为合法日期':null,
+  // batch70 UI10：replayRejected=true 为本条删除重放拒绝场景（gate 极性豁免）
+  templateStates:(s,p)=>typeof p.version!=='string'||!p.version||typeof p.readbackVersion!=='string'||!p.readbackVersion?'version/readbackVersion 须为非空字符串':
+    p.readbackVersion!==p.version?'模板读回版本不一致':
+    ![p.deleted,p.replayed,p.replayRejected].every(v=>typeof v==='boolean')?'deleted/replayed/replayRejected 须为布尔':
+    p.replayRejected!==true?'replayRejected 须为 true（删除重放未拒绝不属本条达标场景）':
+    p.replayed===true&&p.deleted!==true?'未删除却称重放，状态矛盾':null,
   dualEnd:(s,p)=>p.desktopChecked===true&&p.mobileChecked===true?null:'双端验收未齐（真机另标）',
   noRegression:(s,p)=>p.featuresAfter>=p.featuresBefore&&(p.removed||[]).length===0?null:'原有功能减少：迁移回归',
 };
@@ -3753,9 +3792,24 @@ export function dispatch423(id,payload){
   const spec=SPECS_423.find(s=>s.id===id);
   if(!spec)return {ok:false,state:'rejected',level:'missing',id,reason:'编号不在 423 逐项语义表内',acceptance:'not-formally-accepted'};
   const p=isObj(payload)?payload:{};
-  // 入口 gate（单一真源）：信封拒绝/身份串项/模拟载荷/数组载荷不判通过
+  // 入口 gate（单一真源）：信封拒绝/身份串项/模拟载荷/数组载荷不判通过。
+  // batch70 极性豁免（仅 dispatch 层、仅对应编号的顶层必填业务字段）：
+  // ACT16 failed / UI09 configRejected / UI10 deleted·replayed·
+  // replayRejected 为本条真实场景字段（=true 才是正例），与 gate 信封/
+  // 业务拒绝词表同名冲突；UI08 taskId 为任意业务任务号、不是编号身份。
+  // 豁免方式为 gate 入参副本剔除这几键，其余字段（含嵌套同名键、模拟/
+  // 身份/信封拒绝）照常过 gate；被豁免字段本身由本条 checks 严格校验
+  // 类型与极性（见 retry375/rejectReasoned/templateStates/cancelNotStopped），
+  // 不因豁免而放行垃圾值。
   if(payload&&typeof payload==='object'){
-    const gate=semanticsEntryGate(id,payload);
+    const GATE_EXEMPT={ACT16:['failed'],UI09:['configRejected'],
+      UI10:['deleted','replayed','replayRejected'],UI08:['taskId']};
+    let gatePayload=payload;
+    if(isObj(payload)&&GATE_EXEMPT[id]){
+      gatePayload={...payload};
+      for(const k of GATE_EXEMPT[id])delete gatePayload[k];
+    }
+    const gate=semanticsEntryGate(id,gatePayload);
     if(!gate.ok)return res(spec,'rejected',`入口gate拒绝：${gate.reason}`);
   }
   const miss=spec.required.filter(k=>p[k]===undefined||p[k]===null||p[k]==='');
@@ -3765,6 +3819,9 @@ export function dispatch423(id,payload){
   // 必填字段类型域（第四轮）：垃圾类型不判 partial
   for(const k of spec.required){
     const v=p[k];
+    // batch70 ACT17：原生日期控件 value 为日期字符串，豁免数值类型域，
+    // 由 nativeDate 检查严格校验合法日期且与 displayedDay 一致。
+    if(spec.id==='ACT17'&&k==='value')continue;
     if(/^(score|rate|pct|price|amount|value)$/i.test(k)&&!fin(v))
       return res(spec,'rejected',`字段 ${k} 须为数值`);
     if(/^(calibrated|verified|enabled|confirmed)$/i.test(k)&&typeof v!=='boolean')

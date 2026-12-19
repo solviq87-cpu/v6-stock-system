@@ -97,7 +97,7 @@ test('P0-7 request layer: dedupe role/gen, invalidate discards late, retry rules
   assert.equal(c429, 1, '429 不重试');
   let cPost = 0;
   const l5 = createRequestLayer({ api: async () => { cPost++; throw Object.assign(new Error('x'), { status: 503 }); } }, { backoffMs: 1 });
-  await assert.rejects(l5.api('/api/holdings', { role: 'edit', method: 'POST', body: {} }));
+  await assert.rejects(l5.api('/api/holdings', { role: 'edit', method: 'POST', confirm: true, idempotencyKey: 'key-12345678', body: {} }));
   assert.equal(cPost, 1, 'POST 不重试');
   // 网络错误重试
   let cNet = 0;
@@ -249,7 +249,7 @@ test('P0-9 sellable T+1, signoff/regression/reconcile fields complete', () => {
   const ev = { caseId: 'case-1', log: 'log-evidence-123', revision: 'abc1234', fingerprint: 'a'.repeat(64) };
   assert.equal(signoffGate({ total: 10, passed: 10, failed: 0, blocked: 0, untested: 0 }, ev).allowed, false, '缺 unknown 字段不签收');
   assert.equal(signoffGate({ total: 10, passed: 9, failed: 0, blocked: 0, untested: 0, unknown: 0 }, ev).allowed, false, '合计不一致不签收');
-  assert.equal(signoffGate({ total: 10, passed: 10, failed: 0, blocked: 0, untested: 0, unknown: 0 }, ev, 10).allowed, true);
+  assert.equal(signoffGate({ total: 10, passed: 10, failed: 0, blocked: 0, untested: 0, unknown: 0 }, { ...ev, total: 10, passed: 10, fingerprintOf: ['caseId', 'revision', 'total', 'passed'] }, 10).allowed, true); // batch70: ev.total/passed 必填+fingerprintOf 绑定
   assert.equal(regressionVerdict({ passed: 10, failed: 0, total: 11 }, { passed: 10, failed: 0 }).pass, false);
   assert.equal(regressionVerdict({ passed: 10, failed: 0, cancelled: 1, total: 11 }, { passed: 10, failed: 0 }).pass, false);
   assert.equal(regressionVerdict({ passed: 5, failed: 0 }, { passed: 10, failed: 0 }).pass, false, '覆盖下降');

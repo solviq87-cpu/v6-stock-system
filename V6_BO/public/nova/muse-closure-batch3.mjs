@@ -117,67 +117,127 @@ export function simulateContract(cardId, mockByRoute = {}, ctx = {}) {
     note: '模拟回包仅验契约形状，不计真实回包验收、不计签收' };
 }
 
-/** 写闭环隔离执行器：确认→planWrite→幂等→apply(隔离注入)→回读严格核对。 */
-export function createIsolatedWriteLoop({ apply, readback } = {}) {
+/** 写闭环隔离执行器：确认→planWrite→幂等→apply(隔离注入)→回读严格核对。
+ * batch70 L10-09：可配置超时（timeoutMs，默认 10s，apply+readback
+ * 合计）、canonical digest（键序无关，含嵌套）、records TTL
+ * （recordTtlMs，默认 30 分钟）与上限（maxRecords，默认 1000，
+ * 超限淘汰最旧）、异常/超时统一 unknown+禁止换键、结果恒机器标注
+ * isolated:true / proof:'isolated' / countsAsReal:false。
+ * 别名 applyTimeoutMs/ttlMs/maxEntries 亦可。now 可注入便于测试。 */
+export function createIsolatedWriteLoop({ apply, readback,
+  timeoutMs, applyTimeoutMs, recordTtlMs, ttlMs, maxRecords, maxEntries,
+  now = () => Date.now() } = {}) {
   const records = new Map();
   const inFlight = new Map();
   const clone = (v) => { try { return JSON.parse(JSON.stringify(v)); } catch { return v; } };
-  const digest = (route, body) => JSON.stringify([route, body,
-    Object.keys(body || {}).sort()]);
+  const clampMs = (v, dflt) => Number.isFinite(v) && v > 0
+    ? Math.min(v, 2147483647) : dflt;
+  const timeout = clampMs(timeoutMs ?? applyTimeoutMs, 10000);
+  const recordTtl = clampMs(recordTtlMs ?? ttlMs, 30 * 60 * 1000);
+  const cap = Number.isFinite(maxRecords ?? maxEntries) &&
+      (maxRecords ?? maxEntries) >= 1
+    ? Math.floor(maxRecords ?? maxEntries) : 1000;
+  const nowMs = () => { try { const t = now(); return Number.isFinite(t) ? t : Date.now(); }
+    catch { return Date.now(); } };
+  // canonical 序列化：对象键递归排序，数组保序；与服务端
+  // canonicalJson 对 JSON 安全值同口径（plan.body 为 JSON 安全）。
+  const canonical = (v) => {
+    if (v === null || typeof v !== 'object') return JSON.stringify(v) ?? 'null';
+    if (Array.isArray(v)) return `[${v.map(canonical).join(',')}]`;
+    return `{${Object.keys(v).sort()
+      .map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}`;
+  };
+  const digest = (route, body) => canonical({ route, body });
+  const tag = (o) => ({ ...o, isolated: true, proof: 'isolated',
+    countsAsReal: false });
+  const prune = () => {
+    const t = nowMs();
+    for (const [k, rec] of records)
+      if (t >= rec.expiresAt) records.delete(k);
+  };
+  const remember = (scope, d, outcome) => {
+    prune();
+    records.delete(scope);
+    while (records.size >= cap)
+      records.delete(records.keys().next().value); // 淘汰最旧
+    records.set(scope, { digest: d, outcome: clone(outcome),
+      expiresAt: nowMs() + recordTtl });
+  };
   return {
     async execute({ route, role, body, confirmed, idempotencyKey, subject } = {}) {
-      if (confirmed !== true) return { ok: false, state: 'needs-confirm' };
+      if (confirmed !== true) return tag({ ok: false, state: 'needs-confirm' });
       if (typeof idempotencyKey !== 'string' || !/^[A-Za-z0-9._-]{8,128}$/.test(idempotencyKey))
-        return { ok: false, state: 'rejected', reason: '幂等键必填（8-128 字符）' };
+        return tag({ ok: false, state: 'rejected', reason: '幂等键必填（8-128 字符）' });
       const plan = planWrite({ route, role, body });
-      if (!plan.ok) return { ok: false, state: 'rejected', reason: plan.reason };
+      if (!plan.ok) return tag({ ok: false, state: 'rejected', reason: plan.reason });
       if (route === '/api/opportunity-radar/receiver' && plan.body.action === 'read')
-        return { ok: false, state: 'rejected', reason: 'receiver-read-not-a-write' };
+        return tag({ ok: false, state: 'rejected', reason: 'receiver-read-not-a-write' });
       if (route === '/api/paper' && plan.body.accountId == null)
-        return { ok: false, state: 'rejected', reason: 'paper 动作缺少 accountId' };
+        return tag({ ok: false, state: 'rejected', reason: 'paper 动作缺少 accountId' });
       const frozenBody = clone(plan.body);
       if (typeof subject !== 'string' || !subject)
-        return { ok: false, state: 'rejected', reason: '主体必填，匿名不执行/不重放' };
+        return tag({ ok: false, state: 'rejected', reason: '主体必填，匿名不执行/不重放' });
       const scope = `${subject}\n${route}\n${idempotencyKey}`;
       const d = digest(route, frozenBody);
+      prune();
       const prev = records.get(scope);
       if (prev) return prev.digest === d
-        ? { ...clone(prev.outcome), replayed: true }
-        : { ok: false, state: 'conflict', reason: '同幂等键异载荷，拒绝执行' };
+        ? tag({ ...clone(prev.outcome), replayed: true })
+        : tag({ ok: false, state: 'conflict', reason: '同幂等键异载荷，拒绝执行' });
       if (inFlight.has(scope)) {
         const pend = inFlight.get(scope);
-        if (pend.digest !== d) return { ok: false, state: 'conflict', reason: '同幂等键异载荷，拒绝执行' };
-        return { ...clone(await pend.promise), replayed: true };
+        if (pend.digest !== d) return tag({ ok: false, state: 'conflict', reason: '同幂等键异载荷，拒绝执行' });
+        return tag({ ...clone(await pend.promise), replayed: true });
       }
       if (typeof apply !== 'function' || typeof readback !== 'function')
-        return { ok: false, state: 'missing', reason: '隔离 apply/readback 未注入，不假执行' };
+        return tag({ ok: false, state: 'missing', reason: '隔离 apply/readback 未注入，不假执行' });
       const run = (async () => {
         let outcome;
-        try {
-          const applied = await apply(route, clone(frozenBody));
+        const ctrl = new AbortController();
+        let timer = null;
+        const work = (async () => {
+          const applied = await apply(route, clone(frozenBody),
+            { signal: ctrl.signal, idempotencyKey });
           const ackEnv = validateEnvelope(applied, { kind: 'ack' });
           if (!applied || typeof applied !== 'object' || businessRejection(applied) || !ackEnv.ok) {
-            outcome = { ok: false, state: 'rejected', reason: 'ack 无正向证据/业务拒绝，不报成功' };
-          } else {
-            const back = await readback(WRITE_READBACK_ROUTES[route] || route, clone(frozenBody));
-            // H1 隔离写闭环与 executeWrite 共用 writeVerification overlay
-            const post = writeVerification(route, frozenBody, back, applied);
-            outcome = businessRejection(back) || !post.ok ||
-              !(strictReadbackMatch(frozenBody, back) || post.sufficient === true)
-              ? { ok: false, state: 'readback-mismatch', reason: '回读不一致，不报成功' }
-              : { ok: true, state: 'verified-isolated', readback: stripSensitive(back),
-                  note: '隔离环境写回读闭环；真实后端写实调未验' };
+            return { ok: false, state: 'rejected', reason: 'ack 无正向证据/业务拒绝，不报成功' };
           }
+          const back = await readback(WRITE_READBACK_ROUTES[route] || route,
+            clone(frozenBody),
+            { signal: ctrl.signal, idempotencyKey, ack: clone(applied) });
+          // H1 隔离写闭环与 executeWrite 共用 writeVerification overlay
+          const post = writeVerification(route, frozenBody, back, applied);
+          return businessRejection(back) || !post.ok ||
+            !(strictReadbackMatch(frozenBody, back) || post.sufficient === true)
+            ? { ok: false, state: 'readback-mismatch', reason: '回读不一致，不报成功',
+                note: 'apply 已执行，禁止换键重写；同键重试查终态' }
+            : { ok: true, state: 'verified-isolated', readback: stripSensitive(back),
+                note: '隔离环境写回读闭环；真实后端写实调未验，不计签收' };
+        })();
+        work.catch(() => {}); // 超时后迟到拒绝不产生 unhandledRejection
+        try {
+          outcome = await Promise.race([work, new Promise((_, rej) => {
+            timer = setTimeout(() => {
+              ctrl.abort();
+              rej(Object.assign(new Error('isolated-write-timeout'),
+                { code: 'timeout' }));
+            }, timeout);
+            timer?.unref?.();
+          })]);
         } catch (e) {
-          outcome = { ok: false, state: 'unknown', reason: 'apply 异常结果未知，换键重试' };
-        }
-        records.set(scope, { digest: d, outcome: clone(outcome) });
+          outcome = { ok: false, state: 'unknown',
+            reason: e?.code === 'timeout'
+              ? 'isolated-write-timeout' : 'apply/readback 异常结果未知',
+            note: '结果未知，禁止换键重写；同键重试查终态，先核对是否已落库' };
+        } finally { if (timer) clearTimeout(timer); }
+        outcome = tag(outcome);
+        remember(scope, d, outcome);
         return clone(outcome);
       })();
       inFlight.set(scope, { digest: d, promise: run });
       try { return clone(await run); } finally { inFlight.delete(scope); }
     },
-    size: () => records.size,
+    size: () => { prune(); return records.size; },
   };
 }
 
