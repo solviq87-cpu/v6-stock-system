@@ -5,6 +5,7 @@
 // 三者都不报正常。业务字段本身不在此校验（归 semantics 逐项语义）。
 import { payloadRejection, simulatedMarker, isStrictDateString, isTruthyFlag, isExplicitFalseFlag,
   normalizeEnvelopeKey, hasRevokedRow, hasAccessorProperty } from './muse-wiring-state.mjs';
+import { stripValidatedCollisions } from './muse-envelope-collision-table.mjs';
 
 const isPlain = (v) => !!v && typeof v === 'object' && !Array.isArray(v) &&
   (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null);
@@ -485,6 +486,9 @@ function probeAllKeys(obj) {
   return out;
 }
 export function semanticsEntryGate(id, payload) {
+  // batch73 信封重名单一真源：编号+顶层精确字段+值域合法才剔除
+  // （FN080 failed 计数、EV10 invalidatedCount 等 21 编号），其余照常全量。
+  payload = stripValidatedCollisions(id, payload).payload;
   // batch70 窄豁免：仅对应编号顶层业务字段与信封/身份词表同名冲突，
   // 剔除后其余字段照常全量过 gate；被豁免字段由各条 handler 严校验。
   const GATE_EXEMPT = { SYS07:['recordId'], SYS35:['bindingId'], SYS26:['decision'],

@@ -3793,23 +3793,11 @@ export function dispatch423(id,payload){
   if(!spec)return {ok:false,state:'rejected',level:'missing',id,reason:'编号不在 423 逐项语义表内',acceptance:'not-formally-accepted'};
   const p=isObj(payload)?payload:{};
   // 入口 gate（单一真源）：信封拒绝/身份串项/模拟载荷/数组载荷不判通过。
-  // batch70 极性豁免（仅 dispatch 层、仅对应编号的顶层必填业务字段）：
-  // ACT16 failed / UI09 configRejected / UI10 deleted·replayed·
-  // replayRejected 为本条真实场景字段（=true 才是正例），与 gate 信封/
-  // 业务拒绝词表同名冲突；UI08 taskId 为任意业务任务号、不是编号身份。
-  // 豁免方式为 gate 入参副本剔除这几键，其余字段（含嵌套同名键、模拟/
-  // 身份/信封拒绝）照常过 gate；被豁免字段本身由本条 checks 严格校验
-  // 类型与极性（见 retry375/rejectReasoned/templateStates/cancelNotStopped），
-  // 不因豁免而放行垃圾值。
+  // batch73：信封重名豁免（ACT16 failed、FN080 failed 计数、EV10
+  // invalidatedCount 等）统一在 gate 内按编号+字段+值域校验后剔除，
+  // 不再 dispatch 层无条件剔除；被豁免字段由本条 checks 严校验。
   if(payload&&typeof payload==='object'){
-    const GATE_EXEMPT={ACT16:['failed'],UI09:['configRejected'],
-      UI10:['deleted','replayed','replayRejected'],UI08:['taskId']};
-    let gatePayload=payload;
-    if(isObj(payload)&&GATE_EXEMPT[id]){
-      gatePayload={...payload};
-      for(const k of GATE_EXEMPT[id])delete gatePayload[k];
-    }
-    const gate=semanticsEntryGate(id,gatePayload);
+    const gate=semanticsEntryGate(id,payload);
     if(!gate.ok)return res(spec,'rejected',`入口gate拒绝：${gate.reason}`);
   }
   const miss=spec.required.filter(k=>p[k]===undefined||p[k]===null||p[k]==='');

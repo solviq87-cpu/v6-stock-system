@@ -153,7 +153,7 @@ test('ACT16 failed=false 保留为 invalid 并交语义层裁决', () => {
   assert.equal(result.ok, false);
 });
 
-test('真实共享入口阻断被诚实标记，partial 不计通过', () => {
+test('batch73 共享入口已集成，FN080/SYS24 partial 不计通过', () => {
   const fn080 = dispatch423Wire10('FN080', {
     route: '/api/research/stock-observation-status',
     queued: 1,
@@ -162,10 +162,10 @@ test('真实共享入口阻断被诚实标记，partial 不计通过', () => {
     done: 5
   });
 
-  assert.equal(fn080.state, 'rejected');
+  assert.equal(fn080.state, 'partial');
   assert.equal(fn080.ok, false);
-  assert.equal(fn080.blockedBy, 'shared-entry-gate');
-  assert.equal(fn080.centralIntegration, 'pending');
+  assert.equal(fn080.blockedBy, undefined);
+  assert.equal(fn080.centralIntegration, 'not-required');
   assert.deepEqual(fn080.stripped, ['failed']);
 
   const act16 = dispatch423Wire10('ACT16', {
@@ -188,10 +188,10 @@ test('真实共享入口阻断被诚实标记，partial 不计通过', () => {
     failureReason: 'x'
   });
 
-  assert.equal(sys24.state, 'rejected');
-  assert.equal(sys24.ok, false);
-  assert.equal(sys24.blockedBy, 'shared-entry-gate');
-  assert.equal(sys24.centralIntegration, 'pending');
+  // SYS24 为 full 判定层：executed=判定程序跑完，acceptance 仍非正式签收
+  assert.equal(sys24.state, 'executed');
+  assert.equal(sys24.acceptance, 'not-formally-accepted');
+  assert.equal(sys24.blockedBy, undefined);
 });
 
 test('异常、非法结果、标量载荷和非法编号全部 fail-closed', () => {

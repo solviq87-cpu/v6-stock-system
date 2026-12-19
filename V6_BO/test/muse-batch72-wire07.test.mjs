@@ -222,13 +222,11 @@ test('EV10不借系统精选行数，显式计数可完整核算', () => {
   assert.equal(present.input.ev10, explicit);
   assert.equal(present.input.ev10.keptCount, 2);
 
-  // 审查发现：EV10 必填 invalidatedCount 被 dispatch423 入口 gate
-  // 信封词表误杀（batch71 已登记豁免待中央集成）。适配层不绕过
-  // dispatch423、不升级：gapItem 直核 complete，但最终 conflict 并标注。
+  // batch73：invalidatedCount 豁免已集成进共享 gate，EV10 不再误杀；
+  // 仍只 complete/partial 口径，不升级正式签收。
   const dispatched = dispatchWire07('EV10', explicit);
   assert.equal(dispatched.gapItem.verdict, 'complete');
-  assert.equal(dispatched.verdict, 'conflict');
-  assert.match(dispatched.gaps.join('\n'), /信封碰撞/);
+  assert.equal(dispatched.verdict, 'complete');
 
   // 离线整包同理逐项隔离：EV10 直核 complete，其余四项照常核验不连带。
   const offline = wire07Offline({ ev10: explicit });

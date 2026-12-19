@@ -11,12 +11,12 @@ import { semanticsEntryGate } from '../public/nova/muse-wiring-envelope.mjs';
 test('原反例：FN080 failed 计数 / FN094 status=failed / ACT16 failed=true 不再被 gate 误杀', () => {
   const fn080 = { route: '/api/research/stock-observation-status',
     queued: 1, running: 1, failed: 3, done: 5 };
-  assert.equal(semanticsEntryGate('FN080', fn080).ok, false); // 现状误杀证据
+  assert.equal(semanticsEntryGate('FN080', fn080).ok, true); // batch73 已集成
   assert.equal(gate71('FN080', fn080).ok, true);
   assert.equal(gate71('FN080', { ...fn080, failed: 0 }).ok, true);
   const fn094 = { route: '/api/research/adaptive-latest', runId: 'r1',
     finishedAt: '2026-12-19', status: 'failed' };
-  assert.equal(semanticsEntryGate('FN094', fn094).ok, false);
+  assert.equal(semanticsEntryGate('FN094', fn094).ok, true); // batch73 已集成
   for (const status of ['done', 'running', 'failed', 'none'])
     assert.equal(gate71('FN094', { ...fn094, status }).ok, true, status);
   assert.equal(gate71('ACT16', { width: 375, failed: true,
