@@ -56,11 +56,13 @@ test('MD04 总耗时一年旧判 executed，新复核拒绝；合法 pass', () =
   assert.equal(audit('MD04', { t0: 0, t1: 10, t2: 20, t3: 30 }).state, 'pass');
 });
 
-test('MD06 重复源/小数样本旧判 executed，新复核拒绝；合法 pass', () => {
+test('MD06 重复源/小数样本源头+新复核双拒绝；合法 pass', () => {
   const bad = { sources: [
     { id: 'a', successRate: 1, staleRate: 0, conflictRate: 0, samples: 30.5 },
     { id: 'a', successRate: 1, staleRate: 0, conflictRate: 0, samples: 30.5 }] };
-  oldExecuted('MD06', bad);
+  // batch89: rankSources 源头已修,旧判定不再 executed(原前提失效)
+  assert.notEqual(dispatchBinding('MD06', structuredClone(bad)).state,
+    'executed');
   assert.equal(audit('MD06', bad).state, 'rejected');
   assert.equal(audit('MD06', { sources: [{ id: 'a', successRate: 0.9,
     staleRate: 0.1, conflictRate: 0, samples: 100 }] }).state, 'pass');
@@ -125,12 +127,15 @@ test('MD13 过期/未来上轮满覆盖旧判 executed，新复核拒绝；合�
     coveredCount: 9 }).state, 'incomplete');
 });
 
-test('MD14 小数/负页码旧判 executed，新复核拒绝；合法 pass', () => {
+test('MD14 小数/负页码源头+新复核双拒绝；合法 pass', () => {
   const bad = { pages: [1.9, 2.1], expectedTotal: 2 };
-  oldExecuted('MD14', bad);
+  // batch89: pageGaps 源头已修,旧判定不再 executed(原前提失效)
+  assert.notEqual(dispatchBinding('MD14', structuredClone(bad)).state,
+    'executed');
   assert.equal(audit('MD14', bad).state, 'rejected');
   const neg = { pages: [0, -5, 1, 2], expectedTotal: 2 };
-  oldExecuted('MD14', neg);
+  assert.notEqual(dispatchBinding('MD14', structuredClone(neg)).state,
+    'executed');
   assert.equal(audit('MD14', neg).state, 'rejected');
   assert.equal(audit('MD14', { pages: [1, 2], expectedTotal: 2 }).state, 'pass');
   assert.equal(audit('MD14', { pages: [1], expectedTotal: 2 }).state, 'incomplete');

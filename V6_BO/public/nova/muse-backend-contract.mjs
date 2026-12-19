@@ -156,18 +156,25 @@ export function backendContractList() {
 }
 
 export function contractForId(id, list = backendContractList()) {
-  return list.contracts.find(c => c.ids.includes(id))
-    ?? list.awaitingEvidence.find(r => r.id === id) ?? null;
+  // batch89: 畸形 list 此前抛错,无契约返回 null 不猜
+  if (!list || !Array.isArray(list.contracts)
+    || !Array.isArray(list.awaitingEvidence)) return null;
+  return list.contracts.find(c => Array.isArray(c?.ids) && c.ids.includes(id))
+    ?? list.awaitingEvidence.find(r => r?.id === id) ?? null;
 }
 
 // 自检：缺口 id 全覆盖且不重不漏、无路由者不得臆造路由、
 // 字段规格不得缺项、敏感字段必须带 sensitive 条款。
 export function validateContractList(list = backendContractList()) {
+  // batch89: 畸形 list 此前抛错;结构不全直接报问题不报 ok
+  if (!list || !Array.isArray(list.contracts)
+    || !Array.isArray(list.awaitingEvidence))
+    return { ok: false, problems: ['契约清单结构不全'] };
   const problems = [];
   const inv = backendGapInventory();
   const expected = [...inv.p2aComplex52.map(r => r.id),
     ...inv.p1a.complex22];
-  const covered = list.contracts.flatMap(c => c.ids);
+  const covered = list.contracts.flatMap(c => Array.isArray(c?.ids) ? c.ids : []);
   for (const id of expected) {
     const n = covered.filter(x => x === id).length;
     if (n !== 1) problems.push(`${id} 覆盖 ${n} 次，应恰 1 次`);
@@ -183,6 +190,7 @@ export function validateContractList(list = backendContractList()) {
     if (c.kind === 'field-contract' && !c.route?.startsWith('/api/')) {
       problems.push(`${c.contractId} 字段契约缺合法路由`);
     }
+    if (!Array.isArray(c.fields)) { problems.push(`${c.contractId} fields 非数组`); continue; }
     for (const f of c.fields) {
       if (!f.path) problems.push(`${c.contractId}/${f.id} 缺字段路径`);
       if (c.kind === 'field-contract' && (!f.type || !f.permission)) {
@@ -204,6 +212,10 @@ const esc = v => String(v ?? '待定').replace(/\|/g, '\\|');
 
 // 交后端的人读清单（Markdown）；规格数据仍以 backendContractList 为准。
 export function renderContractMarkdown(list = backendContractList()) {
+  // batch89: 畸形 list 此前抛错;结构不全不渲染冒充清单
+  if (!list || !list.summary || !Array.isArray(list.clauses)
+    || !Array.isArray(list.contracts) || !Array.isArray(list.awaitingEvidence))
+    return '';
   const s = list.summary;
   const lines = [
     '# 后端缺口接口契约清单（生成器派生，未签收）',

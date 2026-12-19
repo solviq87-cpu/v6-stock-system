@@ -182,6 +182,11 @@ export function drawdown(peak,current,thresholdPct){
 }
 // T+1可卖：当日买入当日不可卖，昨日及更早买入今日可卖；负数/未来日期/无效输入返回 null 不猜。
 export function sellableQty(pos={},today){
+  if(!pos||typeof pos!=='object'||Array.isArray(pos))return null; // batch89: null 此前抛错
+  // batch89: qty/quantity、date/buyDate 别名冲突此前静默取一
+  if(pos.qty!=null&&pos.quantity!=null&&pos.qty!==pos.quantity)return null;
+  const dateVals=[pos.date,pos.buyDate,pos.todayBuyDate].filter(v=>v!=null);
+  if(new Set(dateVals).size>1)return null;
   const qty=pos.qty??pos.quantity;
   const buyDate=pos.date??pos.buyDate??pos.todayBuyDate;
   const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!Number.isNaN(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
@@ -224,7 +229,10 @@ export function limitFill(side,price,limitUp,limitDown,volume){
 // 交易费用滑点分项
 export function tradeCost(amount,side,rates={}){
   if(!fin(amount)||amount<=0)return miss('amount-missing');
-  for(const k of ['commission','minCommission','stamp','transfer','slippage'])if(rates[k]!=null&&(!fin(rates[k])||rates[k]<0))return miss('rate-invalid');
+  if(!rates||typeof rates!=='object'||Array.isArray(rates))return miss('rate-invalid'); // batch89: null 此前抛错
+  // batch89: 费率>10%(500%佣金)此前照算,费率域校验
+  for(const k of ['commission','stamp','transfer','slippage'])if(rates[k]!=null&&(!fin(rates[k])||rates[k]<0||rates[k]>0.1))return miss('rate-invalid');
+  if(rates.minCommission!=null&&(!fin(rates.minCommission)||rates.minCommission<0||rates.minCommission>10000))return miss('rate-invalid');
   if(!['buy','sell'].includes(side))return miss('side-invalid');
   const commission=Math.max(amount*(rates.commission??0.00025),rates.minCommission??5);
   const stamp=side==='sell'?amount*(rates.stamp??0.0005):0;

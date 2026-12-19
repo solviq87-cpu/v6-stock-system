@@ -15,27 +15,32 @@ const fin=v=>typeof v==="number"&&Number.isFinite(v);
 const code6=c=>typeof c==="string"&&/^\d{6}$/.test(c); // batch25a 数字代码不判规范形
 // 02 异动去重+时效
 export function dedupeMoves(rows=[],now=Date.now()){
-  if(!Array.isArray(rows))return[];
+  if(!Array.isArray(rows)||!Number.isFinite(now)||now<=0)return[]; // batch89: now 非法时未来异动此前保留
   const seen=new Map();
   for(const r of rows){ if(!code6(r?.code)||typeof r?.type!=="string"||!r.type.trim()||simulatedMarker(r)||rowRejection(r)) continue;
     // batch28a：ruleVersion/window 对象形不得 String() 碰撞合并不同
     // 版本（[object Object]），非标量版本行不可靠去重直接剔除；
     // at 只认 number/可解析字符串，BigInt/布尔/对象不保留。
-    const verOk=v=>v==null||typeof v==="string"||typeof v==="number";
+    const verOk=v=>v==null||typeof v==="string"||(typeof v==="number"&&Number.isFinite(v));
     if(!verOk(r.ruleVersion)||!verOk(r.window))continue;
     if(typeof r.at!=="number"&&typeof r.at!=="string")continue;
     const k=`${r.code}|${r.type}|${r.ruleVersion??""}|${r.window??""}`;
     const prev=seen.get(k);
     const ts=typeof r.at==="number"?r.at:Date.parse(r.at);
     // batch24a M3：未来异动不胜出/不保留（与 radarEvents 未来降级同口径）
-    if(!Number.isFinite(ts)||(Number.isFinite(now)&&ts>now))continue;
+    if(!Number.isFinite(ts)||ts<=0||ts>now)continue; // batch89: at=0/负时点不保留
     if(!prev||ts>prev._ts)seen.set(k,{...r,_ts:ts});
   }
   return [...seen.values()].map(({_ts,...r})=>r);
 }
 export function moveFreshness(at,now,limitMs=60000){
   if(!Number.isFinite(limitMs)||limitMs<0) return "unknown";
-  const a=Date.parse(at),n=Date.parse(now);
+  // batch89: 2026-02-30 被 Date.parse 滚动到 3 月此前判 fresh,严格日历校验
+  const strict=v=>{if(typeof v!=="string")return NaN;
+    const m=v.match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return Date.parse(v);
+    const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));
+    return d.toISOString().slice(0,10)===`${m[1]}-${m[2]}-${m[3]}`?Date.parse(v):NaN;};
+  const a=strict(at),n=strict(now);
   if(!Number.isFinite(a)||!Number.isFinite(n)) return "unknown";
   if(a>n) return "future";
   return n-a<=limitMs?"fresh":"stale";
@@ -54,8 +59,10 @@ export function poolState(p){
   const good=p.rows.filter(r=>r&&typeof r==='object'&&!simulatedMarker(r)&&!rowRejection(r)&&
     (r.code==null||code6(r.code)));
   if(p.rows.length&&!good.length) return {state:"rejected",count:null};
-  return {state:good.length?"hit":"zeroHit",count:good.length,
-    codes:[...new Set(good.map(r=>r?.code).filter(code6))]};
+  // batch89: 同 code 重复行此前 count=3 而 codes 仅 1,计数与代码集矛盾
+  const codes=[...new Set(good.map(r=>r?.code).filter(code6))];
+  const count=codes.length+good.filter(r=>r.code==null).length;
+  return {state:count?"hit":"zeroHit",count,codes};
 }
 // 04 三态证据判定
 export function judgeEvidence(items=[]){

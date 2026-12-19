@@ -18,7 +18,14 @@ export function rolePermission(role,action){
 }
 // 会话过期：绝对过期+空闲超时，时间由调用方传入
 export function sessionExpired(sess={},now){
+  if(!sess||typeof sess!=='object'||Array.isArray(sess))return {expired:true,reason:'session-invalid'}; // batch89: null 此前抛错
   if(!fin(now)||!fin(sess.issuedAt))return {expired:true,reason:'session-invalid'};
+  if(sess.idleTimeoutMs!=null&&(!fin(sess.idleTimeoutMs)||sess.idleTimeoutMs<=0))
+    return {expired:true,reason:'session-invalid'};
+  if(fin(sess.absoluteExpiry)&&sess.absoluteExpiry<=sess.issuedAt)
+    return {expired:true,reason:'session-invalid'};
+  if(fin(sess.lastActiveAt)&&(sess.lastActiveAt>now||sess.lastActiveAt<sess.issuedAt))
+    return {expired:true,reason:'session-invalid'}; // batch89: 未来活跃时点此前 active
   if(isTruthyFlag(sess.revoked))return {expired:true,reason:'session-revoked'};
   if(fin(sess.absoluteExpiry)&&now>=sess.absoluteExpiry)return {expired:true,reason:'absolute-expired'};
   if(sess.issuedAt>now)return{expired:true,reason:'issued-in-future'};
@@ -152,8 +159,8 @@ export function sanitizeLog(payload,depth=0){
 // 输入校验：代码六位/日期格式/数值有限，防注入与脏数据
 export function validateInput(arg={}){ const{code,date,amount}=arg&&typeof arg==='object'?arg:{};
   const errors=[];
-  if(code!=null&&!/^\d{6}$/.test(code))errors.push('code-format');
-  if(date!=null&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date+'T00:00:00Z'))||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date))errors.push('date-format');
-  if(amount!=null&&(!fin(amount)||amount<0))errors.push('amount-invalid');
+  if(code!=null&&(typeof code!=='string'||!/^\d{6}$/.test(code)))errors.push('code-format'); // batch89: 数字代码强转此前 ok
+  if(date!=null&&(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date+'T00:00:00Z'))||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date))errors.push('date-format');
+  if(amount!=null&&(!fin(amount)||amount<0||amount>1e15))errors.push('amount-invalid');
   return {ok:!errors.length,errors};
 }

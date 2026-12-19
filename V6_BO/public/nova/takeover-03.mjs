@@ -10,14 +10,15 @@ export const wrap=(value,kind,extra={})=>fin(value)?{value,kind,...extra}:miss('
 // 126数据源筛选：免费+授权明确+可达+字段覆盖才入选，授权不明排除
 // 源标识归一（batch21 A-H5）：别名同源不计独立源
 export function normalizeSourceId(id){
-  const t=String(id??'').trim().toLowerCase().replace(/[\s_-]+/g,'')
+  if(typeof id!=='string')return ''; // batch89: 非字符串不强转造 id
+  const t=id.trim().toLowerCase().replace(/[\s_-]+/g,'')
     .replace(/(财经网|财经|行情网|行情|网)$/,'');
   const ALIAS={tencent:'tencent','腾讯':'tencent','腾讯行情':'tencent',qq:'tencent',
     sina:'sina','新浪':'sina','新浪行情':'sina',
     eastmoney:'eastmoney','东方财富':'eastmoney','东财':'eastmoney',
     ths:'ths','同花顺':'ths',tdx:'tdx','通达信':'tdx',
     futu:'futu','富途':'futu',wind:'wind','万得':'wind'};
-  return ALIAS[t]??t;
+  return Object.hasOwn(ALIAS,t)?ALIAS[t]:t; // batch89: 'constructor' 此前取原型链函数
 }
 export function screenSources(sources=[]){
   if(!Array.isArray(sources))return{accepted:[],rejected:[],total:0};
@@ -120,6 +121,11 @@ export function calcSpeed(series=[],windowMs=60000,now=Date.now()){
   if(coded.length&&coded.length!==pts.length)return miss('cross-stock');
   if(coded.some(p=>typeof p.code!=='string'||!/^\d{6}$/.test(p.code))||
      new Set(coded.map(p=>p.code)).size>1)return miss('cross-stock');
+  // batch89: 相邻跳变>50%/同刻冲突此前产出涨速(与 radar 离线同口径)
+  for(let i=1;i<pts.length;i++){
+    if(pts[i].at===pts[i-1].at&&pts[i].price!==pts[i-1].price)return miss('same-time-conflict');
+    if(Math.abs(pts[i].price/pts[i-1].price-1)>0.5)return miss('price-jump-invalid');
+  }
   if(now-pts[pts.length-1].at>FRESH.decisionMs)return miss('latest-stale');
   const a=pts[0],b=pts[pts.length-1];
   if(b.at-a.at<1000)return miss('window-too-short');
@@ -141,7 +147,7 @@ export function mainFundFlow(trades=[],threshold=null){
 export function orderBook(book={},now=Date.now()){
   if(!book||typeof book!=='object'||simulatedMarker(book)||payloadRejection(book)||!Array.isArray(book.bids)||!Array.isArray(book.asks)||!/^\d{6}$/.test(book.code??'')||!fin(book.at)||book.at>now||now-book.at>15000)return miss('book-invalid-or-stale');
   // batch25a：畸形档位不静默过滤冒充完整盘口；零量档不作最优价
-  const lvlOk=x=>x&&typeof x==='object'&&fin(x.price)&&x.price>0&&fin(x.vol)&&x.vol>=0;
+  const lvlOk=x=>x&&typeof x==='object'&&fin(x.price)&&x.price>0&&Number.isSafeInteger(x.vol)&&x.vol>=0; // batch89: 小数档量不冒充盘口
   if(!book.bids.every(lvlOk)||!book.asks.every(lvlOk))return miss('book-level-invalid');
   const bids=book.bids.filter(x=>x.vol>0).sort((a,b)=>b.price-a.price);
   const asks=book.asks.filter(x=>x.vol>0).sort((a,b)=>a.price-b.price);
@@ -149,6 +155,8 @@ export function orderBook(book={},now=Date.now()){
   bids.sort((a,b)=>b.price-a.price);asks.sort((a,b)=>a.price-b.price);
   if(asks[0].price<bids[0].price)return miss('book-crossed');
   if(bids[0].price>=asks[0].price)return miss('book-crossed');
+  // batch89: 买卖价差超涨跌停带宽(>21%中价)非同一真实盘口
+  if((asks[0].price-bids[0].price)/((asks[0].price+bids[0].price)/2)>0.21)return miss('book-spread-invalid');
   const bv=bids.reduce((s,x)=>s+x.vol,0),av=asks.reduce((s,x)=>s+x.vol,0);
   if(bv+av===0)return miss('book-empty');
   return {value:(bv-av)/(bv+av)*100,kind:'calculated',spread:asks[0].price-bids[0].price,bidVol:bv,askVol:av};

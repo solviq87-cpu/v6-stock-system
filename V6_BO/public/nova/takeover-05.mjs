@@ -22,7 +22,7 @@ export const reviewWindows=(prices,t,windows=[1,3,5,10,20],costPct=0)=>{
 // 命中率：收益>阈值(费+滑点)才命中，无效样本不计分母
 export function hitRate(returns=[],thresholdPct=0){
   if(!Array.isArray(returns)||!fin(thresholdPct))return miss('input-invalid');
-  const valid=returns.filter(fin);
+  const valid=returns.filter(r=>fin(r)&&r>=-100&&r<=10000); // batch89: 域外收益不计命中
   if(!valid.length)return miss('no-valid-samples');
   const hits=valid.filter(r=>r>thresholdPct).length;
   return {value:hits/valid.length*100,kind:'calculated',hits,total:valid.length,invalid:returns.length-valid.length};
@@ -30,7 +30,7 @@ export function hitRate(returns=[],thresholdPct=0){
 // 盈亏比与期望
 export function payoff(returns=[]){
   if(!Array.isArray(returns))return miss('input-invalid');
-  const valid=returns.filter(fin);
+  const valid=returns.filter(r=>fin(r)&&r>=-100&&r<=10000); // batch89: 同 hitRate 域
   const wins=valid.filter(r=>r>0),losses=valid.filter(r=>r<0);
   if(!valid.length)return miss('no-valid-samples');
   const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
@@ -47,12 +47,13 @@ export function noLookahead(features=[],decisionTime){
 }
 // 样本按时间切分 train/valid/test，禁止随机打乱
 export function timeSplit(samples=[],ratios=[0.6,0.2,0.2],purge=20){
-  if(!Array.isArray(samples)||samples.length<3||!Array.isArray(ratios)||ratios.some(r=>!fin(r)||r<=0)||Math.abs(ratios.reduce((a,b)=>a+b,0)-1)>1e-9)return miss('input-invalid');
+  if(!Array.isArray(samples)||samples.length<3||!Array.isArray(ratios)||ratios.length!==3||ratios.some(r=>!fin(r)||r<=0)||Math.abs(ratios.reduce((a,b)=>a+b,0)-1)>1e-9)return miss('input-invalid'); // batch89: ratios 非三段不猜
   if(samples.some(s=>!fin(s?.time)))return miss('time-missing');
   const sorted=[...samples].sort((a,b)=>a.time-b.time);
   if(new Set(sorted.map(s=>s.time)).size<3)return miss('time-not-distinct');
   const n=sorted.length;let nTrain=Math.max(1,Math.floor(n*ratios[0])),nValid=Math.max(1,Math.floor(n*ratios[1]));
-  const gap=Number.isSafeInteger(purge)&&purge>=0?purge:20;
+  if(!Number.isSafeInteger(purge)||purge<0)return miss('purge-invalid'); // batch89: 非法 purge 此前静默回退 20
+  const gap=purge;
   if(nTrain+nValid+gap*2>=n)return miss('split-invalid-purge');
   const train=sorted.slice(0,nTrain),valid=sorted.slice(nTrain+gap,nTrain+gap+nValid),test=sorted.slice(nTrain+gap+nValid+gap);
   if(!train.length||!valid.length||!test.length)return miss('split-invalid');
@@ -128,6 +129,8 @@ export function strategyHealth(returns=[],minSamples=30){
   try{valid=returns.filter(fin);}catch{return{health:'unknown',reason:'input-unreadable',total:0,invalid:returns.length};}
   const invalid=returns.length-valid.length;
   if(valid.length<minSamples)return {health:'unknown',reason:'samples-insufficient',total:valid.length,invalid};
+  // batch89: 无效样本占多数此前仍 healthy,证据主体不可靠不判健康
+  if(invalid>valid.length)return {health:'unknown',reason:'invalid-majority',total:valid.length,invalid};
   // 安全均值：先缩放防溢出；收益域外（<-100% 多头不可能）不判健康
   if(valid.some(r=>r<-100||r>10000))
     return {health:'unknown',reason:'return-domain-invalid',total:valid.length,invalid};

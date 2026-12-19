@@ -24,12 +24,16 @@ export function qualityRates(rows=[]){ if(!Array.isArray(rows))return{judged:0,s
 // MD06 滚动质量优先级：分数仅由成功率/过期率/冲突率构成，留痕原因
 export function rankSources(sources=[]){
   if(!Array.isArray(sources))return[];
+  const seenIds=new Set();
   return sources.filter(s=>s&&typeof s==='object').map(s=>{
     const rate=v=>fin(v)&&v>=0&&v<=1?v:null;
     const ok=rate(s.successRate);
     const st=rate(s.staleRate), cf=rate(s.conflictRate);
-    const samples=fin(s.samples)&&s.samples>=30?s.samples:null;
-    const score=(ok===null||st===null||cf===null||samples===null||simulatedMarker(s)||payloadRejection(s))?null:ok*(1-st)*(1-cf);
+    // batch89: 缺 id/重复 id/小数样本此前照常打分排序,同源可重复占位
+    const idOk=typeof s.id==='string'&&!!s.id.trim()&&!seenIds.has(s.id);
+    if(typeof s.id==='string'&&s.id.trim())seenIds.add(s.id);
+    const samples=Number.isSafeInteger(s.samples)&&s.samples>=30?s.samples:null;
+    const score=(!idOk||ok===null||st===null||cf===null||samples===null||simulatedMarker(s)||payloadRejection(s))?null:ok*(1-st)*(1-cf);
     return stripSensitive({id:s.id??null,successRate:s.successRate??null,
       staleRate:s.staleRate??null,conflictRate:s.conflictRate??null,
       samples:s.samples??null,score,
@@ -80,7 +84,11 @@ export function dedupeBatch(rows=[],keyFn=r=>r?.code,valueFn=r=>r?.price){ if(!A
     const k=keyFn(r);if(missing(k))continue;
     if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);}
   const kept=[],isolated=[...rejectedRows];let dedupRemoved=0;
-  for(const[k,g]of groups){const vals=new Set(g.map(r=>String(valueFn(r))));
+  // batch89: String() 强转使 1/'1'/null/'null'/异对象同值去重,类型敏感判定
+  const valKey=v=>v===undefined?'undef':v===null?'null':typeof v==='number'&&Number.isFinite(v)?'n:'+v
+    :typeof v==='string'?'s:'+v:typeof v==='boolean'?'b:'+v:'non-scalar';
+  for(const[k,g]of groups){const vals=new Set(g.map(r=>valKey(valueFn(r))));
+    if(vals.has('non-scalar')){isolated.push({key:k,rows:g,reason:'值非标量不可靠去重隔离'});continue;}
     if(vals.size>1)isolated.push({key:k,rows:g,reason:'同键异值冲突隔离，不平均'});
     else{kept.push(g[0]);dedupRemoved+=g.length-1;}}
   return{kept,isolated,dedupRemoved};
@@ -88,8 +96,12 @@ export function dedupeBatch(rows=[],keyFn=r=>r?.code,valueFn=r=>r?.price){ if(!A
 // MD14 增量断档/缺页/去重
 export function pageGaps(pages=[],expectedTotal){
   if(!Array.isArray(pages))return{missingPages:null,reason:'pages-invalid'};
-  const seen=new Set(pages.filter(fin).map(p=>Math.floor(p)));
-  if(!fin(expectedTotal)||expectedTotal<0)return{missingPages:null,reason:'总页数判据缺失'};
+  // batch89: 小数页/小数总页此前 floor 后报 complete;天文总页循环失控
+  if(!Number.isSafeInteger(expectedTotal)||expectedTotal<0||expectedTotal>100000)
+    return{missingPages:null,reason:'总页数判据缺失或超域'};
+  if(pages.some(p=>!Number.isSafeInteger(p)||p<1||p>expectedTotal))
+    return{missingPages:null,reason:'pages-invalid'};
+  const seen=new Set(pages);
   const miss=[];for(let p=1;p<=expectedTotal;p++)if(!seen.has(p))miss.push(p);
   return{missingPages:miss,complete:miss.length===0,duplicatePages:pages.length-seen.size};
 }
@@ -110,7 +122,7 @@ export function classifyState(r={}){ if(!r||typeof r!=='object')return'unknown';
 // SYS01 交易日阶段（以传入日历为准，不自行推节假日）
 export function sessionPhase(arg={}){ const{isTradingDay,minutes}=arg&&typeof arg==='object'?arg:{};
   if(Object.is(isTradingDay, false))return'closed-day';
-  if(isTradingDay!==true||!fin(minutes))return'unknown';
+  if(isTradingDay!==true||!fin(minutes)||minutes<0||minutes>=1440)return'unknown'; // batch89: 域外分钟不猜阶段
   if(minutes<9*60+15)return'pre-open';
   if(minutes<9*60+30)return'call-auction';
   if(minutes<11*60+30)return'morning';
@@ -119,8 +131,12 @@ export function sessionPhase(arg={}){ const{isTradingDay,minutes}=arg&&typeof ar
   return'after-close';
 }
 // SYS02 跨日污染拦截：数据日与目标日不一致或休市扫描一律拦截
-export function crossDayGuard({dataDay,targetDay,isTradingDay}={}){
-  if(!dataDay||!targetDay)return{allow:false,reason:'日期判据缺失'};
+export function crossDayGuard(arg={}){
+  const{dataDay,targetDay,isTradingDay}=arg&&typeof arg==='object'?arg:{};
+  const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&
+    new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+  // batch89: 2026-02-30 两边相等此前 allow;非法日期不放行
+  if(!validDay(dataDay)||!validDay(targetDay))return{allow:false,reason:'日期判据缺失或非法'};
   if(dataDay!==targetDay)return{allow:false,reason:'跨日数据拦截，不回写'};
   if(Object.is(isTradingDay, false))return{allow:false,reason:'休市不扫描'};
   if(isTradingDay!==true)return{allow:false,reason:'交易日判据缺失'};
