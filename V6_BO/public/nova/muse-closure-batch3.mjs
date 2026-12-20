@@ -104,6 +104,22 @@ export function validateCardPayload(cardId, payloadByRoute = {}, ctx = {}, skipp
         fields.push({ ...s, state, valid: state === 'ok' || state === 'ok-empty', issues: candidate.issues });
         continue;
       }
+      // Only viewer grants expire on inactivity. No editor placeholder or
+      // empty list counts as evidence for a viewer's remaining hours.
+      if (route === '/api/lock/devices' && s.path === 'items[].idleLeftHours') {
+        const {items, idleAsOf: at, viewIdleHours: limit} = payload;
+        const rows = Array.isArray(items) ? Array.from(items) : [];
+        const views = rows.filter(r => r?.role === 'view');
+        const missing = !views.length || !at || limit == null || views.some(r => r.idleLeftHours == null);
+        const ok = !missing && Number.isSafeInteger(at) && at > 0 && at <= (ctx.now ?? Date.now()) &&
+          Number.isFinite(limit) && limit > 0 && rows.every(r => r?.role === 'edit'
+            ? r.idleLeftHours == null
+            : r?.role === 'view' && Number.isSafeInteger(r.ts) && r.ts > 0 && r.ts <= at &&
+              r.idleLeftHours === Math.max(0, Math.ceil((limit * 3600000 - (at - r.ts)) / 3600000)));
+        fields.push({...s, state: ok ? 'ok' : missing ? 'missing' : 'invalid', valid: ok,
+          issues: ok ? [] : [missing ? '缺少只读授权或计时时点' : '设备身份、期限或剩余小时与活动时间不符']});
+        continue;
+      }
       if (s.path.includes('[]')) {
         const vals = getPathValues(payload, s.path);
         if (!vals.length) { fields.push({ ...s, state: 'missing', valid: false, issues: ['数组为空/缺失'] }); continue; }

@@ -197,6 +197,22 @@ def build():
                 history['priceBasis'] == 'unadjusted' and history['bars'] >= 120 and
                 re.fullmatch('[a-f0-9]{64}', history['hash']) and sample['quoteRecordId'] and
                 sample['code'] in sample['chart'] and scan['day'] in sample['chart'], '收盘个股证据缺失')
+    device_file = 'fayo-1149-devices.json'
+    devices = json.loads(read(device_file))
+    device_fields, device_routes, changed = evidence(tasks, report, devices)
+    device_tasks = {'RT029','FN047','FN054','FD085'}
+    require(changed == {'RT029'} | {f'FD{i:03d}' for i in range(80,85)}
+            and (changed | device_tasks) <= tasks.keys()-signed
+            and device_routes['RT029']=='已读取'
+            and all(device_fields[k]=={'C15':'ok'} for k in changed-{'RT029'})
+            and devices['roles']==['edit','view'] and devices['denied']==['anonymous','viewer','invalid-action']
+            and devices['pruned']==[0,0] and devices['retained']==2
+            and devices['viewIdleHours']==devices['remaining']==24 and 0<=devices['elapsedMs']<3600000,
+            '授权列表、清理、权限拒绝或读回未核对')
+    for k in changed-{'RT029'}:
+        fields[k] = device_fields[k]
+    routes['RT029'] = device_routes['RT029']
+    proofs.update(dict.fromkeys(changed | device_tasks, device_file))
     # POST evidence stays separate from the GET card denominator.
     permission = {'RT032','RT033'} | {f'FD{i:03d}' for i in range(59,66)}
     require(permission <= tasks.keys() - signed and permission.isdisjoint(fields), '权限任务口径变化')
@@ -337,6 +353,8 @@ def build():
             status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
         elif k in book_tasks:
             status, reason = 0, 'C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据'
+        elif k in device_tasks:
+            status, reason = 0, 'C15 双会话授权与期限核对，拒绝越权，页面清理两次均为零且保留活跃授权；过期、重复及回滚为专项用例'
         elif k in observe_tasks:
             status, reason = 0, '战法实验台真实采集、保存、页面展示与权限拒绝，100个判据中44可判、56明确缺失'
         elif k in queue_tasks:

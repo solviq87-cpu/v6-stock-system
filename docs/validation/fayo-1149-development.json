@@ -11,19 +11,19 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 602,
-    "已完成开发、等待集成": 280,
+    "已完成开发及验证": 611,
+    "已完成开发、等待集成": 279,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 275,
+    "仍需实际开发": 267,
     "外部条件阻断": 64
   },
-  "candidateVerified": 149,
+  "candidateVerified": 158,
   "totals": {
-    "read": 55,
-    "outstandingRoutes": 13,
-    "exactFields": 230,
-    "outstandingFields": 67,
-    "distinctFieldGaps": 46
+    "read": 56,
+    "outstandingRoutes": 12,
+    "exactFields": 235,
+    "outstandingFields": 62,
+    "distinctFieldGaps": 41
   },
   "tasks": [
     {
@@ -3276,8 +3276,9 @@
     {
       "id": "FN047",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-devices.json",
+      "state": 1,
+      "basis": "C15 双会话授权与期限核对，拒绝越权，页面清理两次均为零且保留活跃授权；过期、重复及回滚为专项用例"
     },
     {
       "id": "FN048",
@@ -3318,8 +3319,9 @@
     {
       "id": "FN054",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-devices.json",
+      "state": 1,
+      "basis": "C15 双会话授权与期限核对，拒绝越权，页面清理两次均为零且保留活跃授权；过期、重复及回滚为专项用例"
     },
     {
       "id": "FN055",
@@ -4402,73 +4404,59 @@
     {
       "id": "FD080",
       "signed": false,
-      "proof": "fayo-1149-read-delta.json",
+      "proof": "fayo-1149-devices.json",
       "fields": {
-        "C15": "missing"
+        "C15": "ok"
       },
-      "state": 4,
-      "basis": "307 原号",
-      "checks": [
-        "C15 missing"
-      ]
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
     },
     {
       "id": "FD081",
       "signed": false,
-      "proof": "fayo-1149-read-delta.json",
+      "proof": "fayo-1149-devices.json",
       "fields": {
-        "C15": "missing"
+        "C15": "ok"
       },
-      "state": 4,
-      "basis": "307 原号",
-      "checks": [
-        "C15 missing"
-      ]
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
     },
     {
       "id": "FD082",
       "signed": false,
-      "proof": "fayo-1149-read-delta.json",
+      "proof": "fayo-1149-devices.json",
       "fields": {
-        "C15": "missing"
+        "C15": "ok"
       },
-      "state": 4,
-      "basis": "307 原号",
-      "checks": [
-        "C15 missing"
-      ]
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
     },
     {
       "id": "FD083",
       "signed": false,
-      "proof": "fayo-1149-read-delta.json",
+      "proof": "fayo-1149-devices.json",
       "fields": {
-        "C15": "missing"
+        "C15": "ok"
       },
-      "state": 4,
-      "basis": "307 原号",
-      "checks": [
-        "C15 missing"
-      ]
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
     },
     {
       "id": "FD084",
       "signed": false,
-      "proof": "fayo-1149-read-delta.json",
+      "proof": "fayo-1149-devices.json",
       "fields": {
-        "C15": "missing"
+        "C15": "ok"
       },
-      "state": 4,
-      "basis": "307 原号",
-      "checks": [
-        "C15 missing"
-      ]
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
     },
     {
       "id": "FD085",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-devices.json",
+      "state": 1,
+      "basis": "C15 双会话授权与期限核对，拒绝越权，页面清理两次均为零且保留活跃授权；过期、重复及回滚为专项用例"
     },
     {
       "id": "FD086",
@@ -6465,13 +6453,10 @@
     {
       "id": "RT029",
       "signed": false,
-      "proof": "fayo-1149-read-delta.json",
-      "read": "回包未通过",
-      "state": 4,
-      "basis": "307 原号",
-      "checks": [
-        "回包未通过"
-      ]
+      "proof": "fayo-1149-devices.json",
+      "read": "已读取",
+      "state": 1,
+      "basis": "C15 双会话授权与期限核对，拒绝越权，页面清理两次均为零且保留活跃授权；过期、重复及回滚为专项用例"
     },
     {
       "id": "RT030",

@@ -27773,20 +27773,19 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const items = [...pack(accessSecret && accessSecret.devices, 'edit'), ...pack(viewStore() && viewStore().devices, 'view')]
       .sort((a, b) => (b.ts || 0) - (a.ts || 0));
     // 剩余小时数与自动撤权统一使用连续自然时间（含周末和休市日）。
+    const idleAsOf = Date.now(), _idleMs = viewIdleMs();
     {
-      const _im = viewIdleMs();
       for (const it of items) {
         if (it.role !== 'view' || !it.ts) continue;
-        try { it.idleLeftHours = Math.max(0, Math.ceil((_im - (Date.now() - it.ts)) / 3600000)); } catch (e) { it.idleLeftHours = null; }
+        try { it.idleLeftHours = Math.max(0, Math.ceil((_idleMs - (idleAsOf - it.ts)) / 3600000)); } catch (e) { it.idleLeftHours = null; }
       }
     }
     // 同一个 IP（同一台电脑/同一个网络）归成一组：面板折叠显示，不再拉出几十行
-    const _idleMs = viewIdleMs();
     return json(res, { ok: true, items, groups: groupByIp(items), ips: new Set(items.map(x => x.ip || '未知')).size,
       // 只读设备的自动过期策略（面板据此提示"多久没登录会被清"，别让用户被突然登出还不知道为什么）
-      viewIdleHours: _idleMs / 3600000,
+      idleAsOf, viewIdleHours: _idleMs / 3600000,
       // 快到期统计与自动清理使用同一套自然时间规则。
-      viewIdleSoon: Object.values((viewStore() && viewStore().devices) || {}).filter(v => v && v.ts && (Date.now() - v.ts) > _idleMs * 0.75).length });
+      viewIdleSoon: Object.values((viewStore() && viewStore().devices) || {}).filter(v => v && v.ts && (idleAsOf - v.ts) > _idleMs * 0.75).length });
   }
   if (p === '/api/lock/revoke' && req.method === 'POST') {
     let id = '', tok = '';

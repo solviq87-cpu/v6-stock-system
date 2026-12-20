@@ -71,11 +71,73 @@ def check_scan(page, base, day, quotes):
     return dict(day=day, sample=len(quotes), components=scored)
 
 
-def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False, pools=False, financial=False, links=False, access_ui=False, workload=False, scratch=None, book=False, book_risk=False, observe=False):
+def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False, pools=False, financial=False, links=False, access_ui=False, workload=False, scratch=None, book=False, book_risk=False, observe=False, devices=False):
     page = browser.new_page(service_workers='block')
     page.set_default_timeout(60000)
     errors = []
     page.on('pageerror', lambda exc: errors.append(str(exc)))
+    if devices:
+        url=base+'/api/lock/devices'
+        visitor=browser.new_page(service_workers='block')
+        def identify(client):
+            client.goto(base+'/nova/client.js')
+            return client.evaluate("async()=> (await import('/nova/client.js')).deviceId()")
+        edit_id, view_id=identify(page),identify(visitor)
+        assert edit_id!=view_id
+        login=page.request.post(base+'/api/lock/unlock',data=dict(password=password,role='edit',fp=edit_id,name='编辑设备'))
+        token=login.json()['token']
+        headers={'Origin':base,'Authorization':'Bearer '+token}
+        viewer=secrets.token_hex(18)
+        assert page.request.post(base+'/api/lock/setup',headers=headers,
+                data=dict(role='view',password=viewer,currentPassword=password)).json()['ok']
+        pending=visitor.request.post(base+'/api/lock/unlock',data=dict(role='view',password=viewer,fp=view_id,name='只读设备')).json()
+        assert pending['pending']
+        assert page.request.post(base+'/api/lock/pending-approve',headers=headers,data=dict(req=pending['req'],allow=True)).json()['ok']
+        visitor_token=visitor.request.get(base+'/api/lock/pending-status?req='+pending['req']).json()['token']
+        page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
+        with page.expect_response(lambda r:r.url==url and r.request.method=='GET') as read:
+            page.goto(base+'/nova/index.html#/settings/devices')
+        data=read.value.json()
+        assert 'no-store' in read.value.headers['cache-control'] and data['ok']
+        items={r['role']:r for r in data['items']}
+        assert len(data['items'])==2 and items.keys()=={'edit','view'}
+        ids={r['id'] for r in items.values()}
+        assert len(ids)==2
+        limit=data['viewIdleHours']
+        assert limit>0
+        main=page.locator('.fy-main')
+        for role,r in items.items():
+            assert r['ts']>0 and r['ts']<=time.time()*1000 and r['id']
+            row=main.locator('tr').filter(has_text=r['id']).first
+            expect(row).to_contain_text('编辑' if role=='edit' else '只读')
+            expect(row).to_contain_text('不适用' if role=='edit' else f'约 {limit} 小时')
+        assert items['view']['ts']<=data['idleAsOf']<=time.time()*1000
+        assert items['view']['idleLeftHours']==limit and 'idleLeftHours' not in items['edit']
+        receipt=page.evaluate("""async ([path,code])=>{
+          const {createClient}=await import('/nova/client.js');
+          const {readCardEvidence}=await import('/nova/card-audit.mjs');
+          const {api}=createClient();
+          const {cards}=await readCardEvidence({api,code,role:'edit',onlyPaths:[path],signal:new AbortController().signal});
+          const c=cards.find(c=>c.cardId==='C15');
+          return {routes:{[path]:c.routes.find(r=>r.path===path).reason},
+            fields:c.fields.filter(f=>f.route===path).map(f=>[c.cardId,path,f.field,f.state])};
+        }""",[url[len(base):],quotes[0]["code"]])
+        for auth in ({'Origin':base},{'Origin':base,'Authorization':'Bearer '+visitor_token}):
+            for method in ['GET','POST']:
+                d=visitor.request.fetch(url,method=method,headers=auth,data=dict(action='prune',days=30) if method=='POST' else None).json()
+                assert d.get('ok') is not True and not {'items','groups','removed'}.intersection(d)
+        assert not page.request.post(url,headers=headers,data=dict(action='invalid')).json()['ok']
+        for _ in range(2):
+            main.get_by_role('button',name='清理30天未活跃授权').click()
+            with page.expect_response(lambda r:r.url==url and r.request.method=='POST') as write:
+                page.get_by_role('alertdialog').get_by_role('button',name='确认执行').click()
+            result=write.value.json()
+            assert result['ok'] and result['removed']==0
+            expect(page.get_by_text('本次清理 0 条设备授权',exact=True).last).to_be_visible()
+            assert {r['id'] for r in page.request.get(url,headers=headers).json()['items']}==ids
+        assert not errors,errors
+        return dict(**receipt,day=quotes[0]['tradeDate'],elapsedMs=data['idleAsOf']-items['view']['ts'],roles=sorted(items),viewIdleHours=limit,remaining=items['view']['idleLeftHours'],
+                    denied=['anonymous','viewer','invalid-action'],pruned=[0,0],retained=2)
     login = page.request.post(base + '/api/lock/unlock',
                               data=dict(password=password, role='edit', fp='FAYO_QA_CLOSE'))
     token = login.json()['token']
@@ -770,6 +832,7 @@ def main():
     modes.add_argument('--book-risk', action='store_true', help='Verify account boundaries and maintenance on a new disposable instance')
     modes.add_argument('--book', action='store_true', help='Check manual declarations in a new disposable instance')
     modes.add_argument('--workload', action='store_true', help='Reconcile original local queue and follow-up counts')
+    modes.add_argument('--devices', action='store_true', help='Check two independent device registrations and authorized cleanup')
     modes.add_argument('--access-ui', action='store_true', help='Verify C15 permissions and both decisions on the device page')
     modes.add_argument('--links', action='store_true', help='Check scan to analysis, candle and 36-rule links')
     modes.add_argument('--financial', action='store_true', help='Verify original disclosure fetch and both financial diagnostics')
@@ -805,7 +868,7 @@ def main():
                 raise TimeoutError('Temporary server did not start')
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=shutil.which('chromium'))
-                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools, args.financial, args.links, args.access_ui, args.workload, Path(temp), args.book, args.book_risk, args.observe)
+                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools, args.financial, args.links, args.access_ui, args.workload, Path(temp), args.book, args.book_risk, args.observe, args.devices)
                 browser.close()
             with args.report.open('x') as output:
                 json.dump(report, output, ensure_ascii=False, indent=2)
