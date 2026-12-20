@@ -458,7 +458,6 @@ function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityH
       facts:['本次原模块未返回该风险证据；原风险未解除',...list(saved.facts)],actionEvidence:null,
       resolutionBlockedReason:'等待同一原模块的新有效证据及相应恢复条件',canTrade:false});
   }
-  const retainedLevel=row=>row.status==='resolved'?0:Math.max(row.riskLevel||0,row.lastValidRisk?.riskLevel||0);
   const rows=[...grouped.values()].map(row=>{
     let next=typedRiskRow(row,now);
     const prior=list(alerts?.groups).find(group=>group.rootCauseId===row.rootCauseId);
@@ -477,16 +476,9 @@ function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityH
     return boundedSummary(next);
   }).sort((a,b)=>(a.status==='resolved')-(b.status==='resolved')||retainedLevel(b)-retainedLevel(a)||
     SEVERITY[a.severity]-SEVERITY[b.severity]||a.rootCauseId.localeCompare(b.rootCauseId));
-  const active=rows.filter(r=>r.status!=='resolved');
   return {schemaVersion:1,protocol:'fayo-risk-workbench-v1',version:VERSION,generatedAt:now,account,
     accountEpoch:equity?.accountEpoch||null,accountRevision:equity?.source?.accountRevision??null,
-    summary:{status:active.some(r=>r.evidenceStatus!=='available'||r.assessmentState==='unable-to-assess')?'incomplete-evidence':'observed',
-      actionable:active.filter(r=>['critical','warning'].includes(r.severity)).length,
-      unknown:active.filter(r=>r.severity==='unknown'||r.evidenceStatus!=='available'||r.assessmentState==='unable-to-assess').length,
-      highestRiskLevel:Math.max(0,...rows.map(retainedLevel))||null,
-      assessmentCounts:{detected:rows.filter(r=>r.assessmentState==='risk-detected').length,
-        notTriggered:rows.filter(r=>r.assessmentState==='not-triggered').length,unable:rows.filter(r=>r.assessmentState==='unable-to-assess').length},
-      categories:CATEGORIES.map(id=>({id,count:active.filter(r=>r.category===id).length}))},
+    summary:summarizeRiskRows(rows),
     risks:rows,equity,equityHistory,rules,actions,stress,alerts,
     recoveryReview:recoveryReview({equity,rules,actions,rows,now}),
     equityMissingMessages:list(equity?.missing).map(missingText),stressMissingMessages:list(stress?.missing).map(missingText),
@@ -496,11 +488,29 @@ function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityH
     scope:'派生风险证据；权限、资金、持仓、成交及交易资格继续由原账户服务裁决'};
 }
 
+const retainedLevel=row=>row.status==='resolved'?0:Math.max(row.riskLevel||0,row.lastValidRisk?.riskLevel||0);
+function summarizeRiskRows(rows){
+  const active=rows.filter(r=>r.status!=='resolved');
+  return {status:active.some(r=>r.evidenceStatus!=='available'||r.assessmentState==='unable-to-assess')?'incomplete-evidence':'observed',
+      actionable:active.filter(r=>['critical','warning'].includes(r.severity)).length,
+      unknown:active.filter(r=>r.severity==='unknown'||r.evidenceStatus!=='available'||r.assessmentState==='unable-to-assess').length,
+      highestRiskLevel:Math.max(0,...rows.map(retainedLevel))||null,
+      assessmentCounts:{detected:rows.filter(r=>r.assessmentState==='risk-detected').length,
+        notTriggered:rows.filter(r=>r.assessmentState==='not-triggered').length,unable:rows.filter(r=>r.assessmentState==='unable-to-assess').length},
+      categories:CATEGORIES.map(id=>({id,count:active.filter(r=>r.category===id).length}))};
+}
+
 function filterRiskWorkbench(report,code) {
   if(!code)return report;
   if(!/^\d{6}$/.test(code))throw Error('风险标的代码无效');
-  return {...report,selectedCode:code,risks:report.risks.filter(r=>r.rootCauseId.startsWith('news/holding/')?
-      list(r.references?.holdingSymbols).includes(code):!['security','manual-security'].includes(r.object.type)||r.object.id===code||r.object.id==='all'),
+  // Keep the full account totals distinct from the selected and shared rows.
+  const matches=r=>r.rootCauseId.startsWith('news/holding/')?
+    list(r.references?.holdingSymbols).includes(code):['security','manual-security'].includes(r.object.type)&&r.object.id===code;
+  const risks=report.risks.filter(r=>matches(r)||(!r.rootCauseId.startsWith('news/holding/')&&
+    (!['security','manual-security'].includes(r.object.type)||r.object.id==='all')));
+  const direct=risks.filter(matches);
+  return {...report,selectedCode:code,risks,summary:summarizeRiskRows(risks),accountSummary:report.summary,
+    securitySummary:{code,roots:direct.map(r=>r.rootCauseId),counts:direct.length?summarizeRiskRows(direct):null},
     actions:report.actions?{...report.actions,items:report.actions.items.filter(r=>r.code===code)}:null};
 }
 module.exports={buildRiskWorkbench,filterRiskWorkbench,riskForPlanAlert,planRootCause,riskRow,missingText,VERSION};

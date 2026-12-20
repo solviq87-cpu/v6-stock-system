@@ -78,6 +78,12 @@ function validHistoryResponse(data){
  if(!data || typeof data!=='object' || Array.isArray(data) ||
     !Object.hasOwn(data,'log') || !Array.isArray(data.log))return false;
  if(envelopeRejected(data,['log']))return false;
+ // Older archives may omit all counters. A partial or contradictory receipt
+ // cannot establish zero sends, a complete page or an empty history.
+ if(['count','shown','sentToday'].some(key=>Object.hasOwn(data,key))){
+  if(![data.count,data.shown,data.sentToday].every(n=>Number.isSafeInteger(n)&&n>=0)||
+     data.shown!==data.log.length||data.shown>data.count||data.sentToday>data.count)return false;
+ }
  for(const key of ['ok','success'])if(key in data && data[key]!==true)return false;
  for(const key of ['status','httpStatus']){
   if(!(key in data))continue;
@@ -372,4 +378,32 @@ export function createPushHistoryReader({read,active=()=>true,onChange=()=>{}}){
   return diagnostic;
  }
  return {snapshot:()=>current,list};
+}
+
+// The list and the plan review are separate original reads. A list row by
+// itself cannot establish either a trigger price or a current observation.
+export function checkedNoticeReview(reply,row){
+ const ref=row?.extra?.planNotice,r=reply?.result,old=r?.original;
+ const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+ if(reply?.ok!==true||!ref||![ref.deliveryId,ref.observationId,ref.alertId,ref.accountEpoch].every(hash)||
+    reply.deliveryId!==ref.deliveryId||!/^\d{6}$/.test(ref.code)||!['stop','entry','target'].includes(ref.kind)||
+    !Number.isSafeInteger(ref.quoteAt)||ref.quoteAt<=0||!Array.isArray(row.extra.signalRefs)||
+    !row.extra.signalRefs.some(s=>s?.code===ref.code&&s.ts===ref.quoteAt&&s.signalId===ref.alertId&&s.type==='plan-'+ref.kind)||
+    !Number.isSafeInteger(r?.checkedAt)||r.checkedAt<ref.quoteAt||r.canTrade!==false||r.accountMutated!==false||
+    typeof r.reason!=='string'||!r.reason.trim())throw Error('投递凭据或复核范围不符，未展示计划。');
+ if(old==null){
+  if(r.current!=null||!['busy','unknown','unavailable'].includes(r.status))throw Error('缺少原始触发证据');
+  return r;
+ }
+ if(!['code','kind','quoteAt','observationId','alertId'].every(k=>old[k]===ref[k])||
+    !Number.isFinite(old.price)||old.price<=0||!['unknown','historical','waiting','blocked','observed'].includes(r.status))
+  throw Error('计划与原始通知不一致');
+ const point=r.current;
+ if(point!=null&&(!Number.isFinite(point.price)||point.price<=0||!hash(point.observationId)||
+    !Number.isSafeInteger(point.quoteAt)||point.quoteAt<old.quoteAt||point.quoteAt>r.checkedAt||
+    point.validUntil!==point.quoteAt+15000||point.validUntil<r.checkedAt)||
+    ['waiting','observed','blocked'].includes(r.status)&&!point||
+    r.status==='observed'&&(point?.sameOriginalContext!==true||point.conditionObserved!==true||point.gate!==true))
+  throw Error('本次计划复核缺少同批次有效报价');
+ return r;
 }

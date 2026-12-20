@@ -66,3 +66,26 @@ for(const kind of ['late-history-receipt','late-metadata-receipt','wrong-history
  if(kind==='wrong-history-symbol')history.symbol='600099';
  const r=run(t,x);assert.equal(r.trainingRows,104);assert.equal(r.latest.length,4);assert.ok(r.latest.every(row=>row.symbol!=='600000'));assert.equal(r.autoTrade,false);
 });
+
+test('public factor amount declaration cannot relabel an estimate as reported turnover',()=>{
+ for(const where of ['stock','bar','metadata']){
+  const f=observation();
+  const row=where==='stock'?f.stock:where==='bar'?f.stock.bars[8]:f.stock.factorMetadata;
+  row.amountMethod='close-times-volume-estimate';
+  const r=featureObservation(f.stock,f.options);
+  assert.equal(r.status,'partial');
+  assert.equal(r.values.amihud_illiq20_rmb,null);
+  assert.equal(r.factors.filter(x=>x.status==='available').length,3);
+  assert.deepEqual(r.reasons,['ACTUAL_CNY_AMOUNT_REQUIRED']);
+ }
+});
+
+test('public factor jobs bind even missing-evidence responses to the submitted batch',()=>{
+ const {analyzePublicFactors:run}=require('../src/server/public-factor-job');
+ const payload={schemaVersion:1,stocks:[{symbol:'600001'}]};
+ const original=run(payload);
+ payload.stocks[0].bars=[];
+ assert.notEqual(run(payload).batchSha256,original.batchSha256);
+ payload.stocks[0].code='600002';
+ assert.throws(()=>run(payload),/标识冲突/);
+});

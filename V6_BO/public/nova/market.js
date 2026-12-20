@@ -2148,8 +2148,10 @@ export function createStockDrawer(ctx) {
  }
  function refreshQuoteLabel(){if(displayedObservation&&!meta.hidden)meta.textContent=quotePrefix+quoteLabel(displayedObservation);}
  const shortline=h('section',{class:'fy-drawer-shortline',hidden:true,'aria-live':'polite','aria-label':'短线校验'});
+ let newsExpiry;
  const sectorChip=h('div',{class:'fy-stock-role-summary',hidden:true});
  const close=()=>{
+  clearTimeout(newsExpiry);
   expiry.watch([]);
   shortline.replaceChildren();shortline.hidden=true;
   generation++;controller?.abort();stockRisk.clear();drawer.hidden=true;overlay.hidden=true;document.body.classList.remove('fy-drawer-open');
@@ -2220,6 +2222,7 @@ export function createStockDrawer(ctx) {
   leadershipKey=key;body.replaceChildren(panel);
  }
  function paint() {
+  clearTimeout(newsExpiry);
   const day=reviewDate(row?.poolDay||row?.tradeDate)||(Number.isSafeInteger(quoteAt(row))?new Date(quoteAt(row)+28800000).toISOString().slice(0,10):'');
   const roleInfo=row?.historicalClose?row.closeRole:sectorRoles(ctx.state,day,row?.sector||row?.industry).get(code);
   const roleKey=JSON.stringify([code,day,roleInfo]);
@@ -2332,19 +2335,21 @@ export function createStockDrawer(ctx) {
      h('small',{class:'fy-muted'},association+' · '+(good.has(item)?'利好线索':bad.has(item)?'利空线索':'公告')+' · '+dateTime(item.publishedAt??item.t)+' · '+(item.source||'来源未知')))));
    const news=button('读取推送避险状态',async()=>{
     news.disabled=true;
+    clearTimeout(newsExpiry);
+    output.replaceChildren(note(requested+' · 正在核对原快讯…'));
     try{
      const result=await ctx.api('/api/stock-news-risk?'+new URLSearchParams({code:requested}),{signal});
      if(signal.aborted||!output.isConnected)return;
      if(result.code!==requested)throw Error('返回股票与所选代码不一致');
-     const labels={blocked:'当前利空命中，股票推荐避险暂停',available:'配置的快讯源内未发现当前利空命中',unknown:'快讯覆盖或证据不足，股票推荐暂停'};
      const facts=newsRiskFacts(result,requested);
-     if(facts.length){
-      output.replaceChildren(...facts.map(text=>note(text)));
+     if(!facts.length){
+      output.replaceChildren(note(requested+' · 快讯覆盖或证据不足，股票推荐暂停'));
       return;
      }
-     output.replaceChildren(note(labels[result.status]||labels.unknown),
-      ...((Array.isArray(result.matches)?result.matches:[]).map(match=>h('p',{class:'fy-muted'},
-       (match.association==='direct-security'?'直接关联':'板块关联 '+(match.sectors||[]).join('、'))+' · '+dateTime(match.publishedAt)+' · '+(match.source||'来源未知')))));
+     output.replaceChildren(...facts.map(text=>note(text)));
+     newsExpiry=setTimeout(()=>{
+      if(!signal.aborted&&output.isConnected)output.replaceChildren(note(requested+' · 快讯已过期，请重新读取，当前风险待核验。'));
+     },Math.max(0,result.coverage.validUntil-Date.now()));
     }catch(error){if(!signal.aborted&&output.isConnected)output.replaceChildren(note(error.message));}
     finally{news.disabled=false;}
    });

@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 749,
-    "已完成开发、等待集成": 208,
+    "已完成开发及验证": 755,
+    "已完成开发、等待集成": 203,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 200,
+    "仍需实际开发": 199,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -27,15 +27,12 @@
         "C31",
         "C32",
         "FN019",
-        "FN092",
         "FN094",
         "FN102",
         "RT051",
         "RT058",
         "RT064",
         "RT074",
-        "RT080",
-        "RT083",
         "REVIEW01",
         "REVIEW10",
         "SYS39",
@@ -118,8 +115,7 @@
         "SYS41",
         "STR03",
         "STR06",
-        "EV05",
-        "FLOW06"
+        "EV05"
       ],
       "development": [
         "11.a",
@@ -416,7 +412,6 @@
         "C07",
         "C11",
         "C25",
-        "FN050",
         "SYS14",
         "SYS23",
         "SYS24",
@@ -424,7 +419,6 @@
         "FLOW08"
       ],
       "development": [
-        "FD013",
         "FD017",
         "RT103"
       ]
@@ -502,13 +496,13 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 296,
+  "candidateVerified": 302,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
-    "exactFields": 242,
-    "outstandingFields": 55,
-    "distinctFieldGaps": 39
+    "exactFields": 243,
+    "outstandingFields": 54,
+    "distinctFieldGaps": 38
   },
   "tasks": [
     {
@@ -3823,8 +3817,9 @@
     {
       "id": "FN050",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-log-scope.json",
+      "state": 1,
+      "basis": "原留档未外发流水双宽页面，全部分类与后台记录逐条核对，外发筛选为空，断线重读；无计划明细样本"
     },
     {
       "id": "FN051",
@@ -4105,12 +4100,14 @@
     {
       "id": "FN092",
       "signed": false,
-      "state": 2,
-      "basis": "滚动转出待集成"
+      "proof": "fayo-1149-agent-scope.json",
+      "state": 1,
+      "basis": "原策略与学习页双角色读取研究代理、缺输入与坏档恢复，未启动外部模型"
     },
     {
       "id": "FN093",
       "signed": false,
+      "reviewProof": "fayo-1149-factors-scope.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -4148,7 +4145,7 @@
     {
       "id": "FN099",
       "signed": false,
-      "reviewProof": "fayo-1149-cache-recovery.json",
+      "reviewProof": "fayo-1149-learn-cache.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -4396,14 +4393,12 @@
     {
       "id": "FD013",
       "signed": false,
+      "proof": "fayo-1149-log-scope.json",
       "fields": {
-        "C11": "missing"
+        "C11": "ok"
       },
-      "state": 4,
-      "basis": "307 原号",
-      "checks": [
-        "C11 missing"
-      ]
+      "state": 1,
+      "basis": "原留档未外发流水双宽页面，全部分类与后台记录逐条核对，外发筛选为空，断线重读；无计划明细样本"
     },
     {
       "id": "FD014",
@@ -4435,6 +4430,7 @@
     {
       "id": "FD017",
       "signed": false,
+      "reviewProof": "fayo-1149-log-scope.json",
       "fields": {
         "C11": "missing"
       },
@@ -5567,10 +5563,10 @@
       "signed": false,
       "proof": "fayo-1149-indices.json",
       "fields": {
-        "C01": "ok",
+        "C38": "ok",
         "C02": "ok",
         "C17": "ok",
-        "C38": "ok"
+        "C01": "ok"
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合"
@@ -7051,7 +7047,7 @@
     {
       "id": "RT024",
       "signed": false,
-      "reviewProof": "fayo-1149-cache-recovery.json",
+      "reviewProof": "fayo-1149-learn-cache.json",
       "read": "回包未通过",
       "state": 4,
       "basis": "集成复核缺口",
@@ -7470,8 +7466,9 @@
     {
       "id": "RT080",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-factors-scope.json",
+      "state": 1,
+      "basis": "因子计算权限、异常参数、旧范围拒绝与断线重读；未证明调整版本的八格保持未知"
     },
     {
       "id": "RT081",
@@ -7489,10 +7486,10 @@
     {
       "id": "RT083",
       "signed": false,
-      "proof": "fayo-1149-read-delta.json",
+      "proof": "fayo-1149-short-scope.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "临时短线复盘两宽度原记录、丢回包重读、拒绝和持久化，未推送"
     },
     {
       "id": "RT084",
@@ -9082,8 +9079,9 @@
     {
       "id": "FLOW06",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-stockrisk-scope.json",
+      "state": 1,
+      "basis": "600418 个股快讯逐条核对原档及暂停推荐，账户风险切股隔离，未以休市行情判断当前风险"
     },
     {
       "id": "FLOW07",

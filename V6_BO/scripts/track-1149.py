@@ -856,7 +856,7 @@ def build():
             and all(x['autoReplay']==0 and x['recoveredByGet'] and x['explicitRetryUnchanged'] if x['role']=='edit'
                     else x['posts']==0 and not x['privateActionAvailable'] for x in learn['browser']),
             '学习状态重读、拒绝边界或历史回放不符')
-    cache_file,saved_cache=receipt('cache-recovery')
+    disk_receipt_file,saved_cache=receipt('cache-recovery')
     check=saved_cache['widths']['1440']
     require(saved_cache['viewerAndAnonymousDenied'] and check==saved_cache['widths']['390']
             and [x['code'] for x in check['skipped']]==['600001'] and len(check['read'])==2
@@ -865,12 +865,57 @@ def build():
                     and 0<row['observedAt']<=row['cachedAt'] and len(row['hash'])==64 and row['code']==item['symbol']
                     and all(row[k]==item[k] for k in ('bars','from','to','observedAt','priceBasis','provider'))
                     for row,item in zip(check['saved'],check['read'])),'K线持久化或回读证据不匹配')
+    scope_file,scoped=receipt('stockrisk-scope')
+    observed=scoped['browser']
+    require(scoped['coldUnknown'] and scoped['pushCalls']==0 and scoped['archivedQuote']['code']=='600418'
+            and scoped['archivedQuote']['quoteFreshness']=='stale' and scoped['noCrossDayJoin']
+            and [(r['width'],r['role']) for r in observed]==[(1440,'edit'),(390,'edit'),(390,'view')]
+            and all(r['scopeRequests']==(['600276','600418'] if r['role']=='edit' else [])
+                    and r['code']=='600418' and r['canRecommend'] is False and r['matches']==observed[0]['matches']
+                    and len(r['matches'])==4 and all(m['association']=='direct-security'
+                    and m['publishedAt']<=m['knownAt']<=r['coverage'] and len(m['eventHash'])==64
+                    for m in r['matches']) for r in observed),'个股快讯或账户风险口径与原回执不符')
+    agent_file,agent=receipt('agent-scope')
+    require(agent['denied']==['anonymous','viewer'] and agent['emptyUnconfigured'] and agent['pushCalls']==0
+            and agent['state']['status']=='needs-data' and len(agent['factors'])==4 and len(agent['browser'])==8
+            and {(r['width'],r['role'],r['route']) for r in agent['browser']}==
+                {(w,r,k) for w in (1440,390) for r in ('edit','view') for k in ('strategies','learning')}
+            and all(r['recovered'] and r['invalidJournalRejected'] and len(r['digest'])==64
+                    if r['role']=='edit' else not r['requests'] for r in agent['browser']),'研究代理状态与恢复不符')
+    short_file,short=receipt('short-scope')
+    require(short['day']=='2026-12-18' and short['shClose']==3619.74 and short['deniedUnchanged']
+            and short['rejected']==[400,400,400,400,422,409] and short['excludedReadsAndWrites']==4
+            and all(row['start']==start and row['end']==start+2 and row['pushCalls']==0 and row['marketUnchanged']
+                    and row['annotationsAdded']==row['automaticBriefsAdded']==2 and row['modalBlocked'] and row['reloaded']
+                    and row['mutationCalls']==['review:note','GET','review:note']
+                    for key,start in [('1440',14),('390',16)] for row in [short['widths'][key]]),'短线批注异常恢复不符')
+    factor_file,factors=receipt('factors-scope')
+    require(factors['anonymousAndViewerDenied'] and factors['invalidRequestsRejected']==4
+            and [x['code'] for x in factors['sources']]==['002045','600519'] and set(factors['widths'])=={'1440','390'}
+            and all(x['previousReceiptRejected'] and x['noAutoRetry'] and x['restored'] and x['posts']==3
+                    and x['unknownFactors']==8 and not x['verifiedLive'] for x in factors['widths'].values()),
+            '因子重读范围或证据不足状态不符')
+    log_file,history_log=receipt('log-scope')
+    require(history_log['viewerAndAnonymousDenied'] and history_log['rejectedSelectors']==4 and
+            history_log['originalCount']>0 and history_log['sentToday']==0 and not history_log['planNotice']
+            and set(history_log['widths'])=={'1440','390'} and all(
+              row['visible']==row['shown']>0 and row['occurrences']>=history_log['originalOccurrences']>=history_log['originalCount']
+              and row['recovered'] and row['sentOnly']==0 and row['fields']['result']=='missing'
+              and all(row['fields'][k]=='ok' for k in ('log[]','count','shown','sentToday'))
+              for row in history_log['widths'].values()),'投递流水分组及回读证据不符')
+    require(fields['FD013']=={'C11':'missing'} and fields['FD017']=={'C11':'missing'},'通知字段原基线有变化')
+    fields['FD013']={'C11':'ok'}
     batch={}
     for ids,file,reason in [
+        (['FN050','FD013'],log_file,'原留档未外发流水双宽页面，全部分类与后台记录逐条核对，外发筛选为空，断线重读；无计划明细样本'),
+        (['FLOW06'],scope_file,'600418 个股快讯逐条核对原档及暂停推荐，账户风险切股隔离，未以休市行情判断当前风险'),
+        (['FN092'],agent_file,'原策略与学习页双角色读取研究代理、缺输入与坏档恢复，未启动外部模型'),
+        (['RT083'],short_file,'临时短线复盘两宽度原记录、丢回包重读、拒绝和持久化，未推送'),
+        (['RT080'],factor_file,'因子计算权限、异常参数、旧范围拒绝与断线重读；未证明调整版本的八格保持未知'),
         (['RT008'],close_file,'同源盘后两池 50 封板和 17 炸板、双角色日历及详情断线恢复，保留已授权公开读取边界'),
         (['RT011'],brief_file,'首页空账户双宽度断线后原入口重读，四种空状态，匿名及观看拒绝'),
         (['RT025'],learn_file,'历史两日回验，丢失回包后只读恢复、手动重试不改档，未产生真实成熟样本'),
-        (['FN107'],cache_file,'临时双宽编辑入口保存两股原腾讯前复权历史，逐股摘要和接收时点与磁盘回读一致；不作逐日当时已知证明'),
+        (['FN107'],disk_receipt_file,'临时双宽编辑入口保存两股原腾讯前复权历史，逐股摘要和接收时点与磁盘回读一致；不作逐日当时已知证明'),
         (['RT092'],preference_file,'双宽度临时账户一般信息静音、丢回包后自动回读、刷新和恢复，旧版本与跨账户拒绝，原规则未变且无通知'),
         (['RT003','RT019','RT049'],bound_file,'休市双角色读取与编辑重算边界，非法方法及参数拒绝后恢复，无归档不报零；盘中命中另计'),
         (['FN051','FN052','FN064','RT097','RT098'],bound_file,'临时编辑端两宽度原主题文件和完整汇总下载、空白字符保存及备份回读，拒绝无效及旧版，断线恢复另附'),
@@ -909,6 +954,8 @@ def build():
     partial['ACT13']=switch_file
     partial['POOL20']=action_file
     partial.update(dict.fromkeys(['R14','R15'],radar_access))
+    partial['FD017']=log_file
+    partial['FN093']=factor_file
     partial['C03']=aggregate_file
     partial.update(dict.fromkeys(['FN103','FN105','FN108','C22'],backtest_file))
     partial.update(dict.fromkeys(['C34','RT041','RT097','RT098'],recover_file))

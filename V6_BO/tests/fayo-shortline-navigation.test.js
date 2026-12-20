@@ -132,3 +132,45 @@ test('shortline tells the surrounding read adapter not to multiply its own busy 
  await session.refresh();
  assert.deepEqual(requests,[false,false]);
 });
+
+test('shortline review mutation never replays an uncertain note or replaces the original book with a foreign reply',async()=>{
+ const {createResearchSession}=await load();
+ const payload={kind:'annotation',date:'2026-12-18',text:'核对原记录'};
+ for(const mode of ['lost','different','denied','disconnected']){
+  const state={revision:17,book:{id:'main'},permissions:{canWrite:true,role:'edit'},notes:[]};
+  const calls=[],row={...payload,id:'original'};
+  const session=createResearchSession({canEdit:true,api:async(url,opt)=>{
+   calls.push(opt.method||'GET');
+   if(mode==='denied')throw Object.assign(Error('拒绝'),{status:403});
+   if(mode==='disconnected'||mode==='lost'&&opt.method==='POST')throw Error('连接中断');
+   return {ok:true,state:{...state,book:{id:opt.method==='POST'?'demo':'main'},revision:18,
+     notes:[{...row,id:opt.method==='POST'?'foreign':row.id}]},result:{...row,id:'foreign'}};
+  }},state);
+  await assert.rejects(session.save('review:note',payload),error=>mode==='denied'?error.status===403:
+    error.uncertainNote===true&&error.recovered===(mode!=='disconnected'));
+  assert.deepEqual(calls,mode==='denied'?['POST']:['POST','GET']);
+  assert.equal(state.book.id,'main');
+  assert.deepEqual(state.notes,mode==='denied'||mode==='disconnected'?[]:[row]);
+ }
+});
+
+test('a successful review note must return the requested text and a committed row from the same revision',async()=>{
+ const {createResearchSession}=await load();
+ const payload={kind:'annotation',date:'2026-12-18',text:' 收盘观察 '};
+ for(const change of ['valid','content','version','persisted']){
+  const state={revision:5,book:{id:'main'},permissions:{canWrite:true,role:'edit'},notes:[]},calls=[];
+  const session=createResearchSession({canEdit:true,api:async(url,opt)=>{
+   calls.push(opt.method||'GET');
+   if(opt.method!=='POST')return {ok:true,state:{...state}};
+   const row={...payload,id:'new-note',text:change==='content'?'错误观察':payload.text.trim()};
+   return {ok:true,state:{...state,revision:change==='version'?7:6,notes:change==='persisted'?[]:[row]},result:row};
+  }},state);
+  const result=session.save('review:note',payload);
+  if(change==='valid'){
+   assert.equal((await result).id,'new-note');assert.equal(state.revision,6);assert.deepEqual(calls,['POST']);
+  }else{
+   await assert.rejects(result,e=>e.uncertainNote&&e.recovered);
+   assert.equal(state.revision,5);assert.deepEqual(state.notes,[]);assert.deepEqual(calls,['POST','GET']);
+  }
+ }
+});

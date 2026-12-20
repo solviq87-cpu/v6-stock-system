@@ -223,3 +223,28 @@ test('malformed and unavailable diagnostic/list slices fail independently withou
  const missing=await readPushHistorySlices(async()=>({ok:true}),false);
  assert.equal(missing.overview,null);assert.equal(missing.list,null);
 });
+
+test('push receipt counters distinguish a filtered empty list from inconsistent evidence',async()=>{
+ const exact={ok:true,count:4,shown:0,sentToday:0,log:[]};
+ for(const values of [{shown:1},{count:-1},{count:0,sentToday:1},{shown:null},{sentToday:undefined}]){
+  const pair=await readPushHistorySlices(async path=>path.includes('only=sent')?exact:{...exact,...values},true);
+  assert.equal(pair.overview,null);
+  assert.equal(pair.list,exact);
+ }
+});
+
+test('scoped plan detail requires the original delivery, trigger and matching observation',async()=>{
+ const {checkedNoticeReview:check}=await import('../public/nova/push-log-readout.mjs');
+ const ref={code:'600418',kind:'entry',quoteAt:10000,deliveryId:'a'.repeat(64),alertId:'b'.repeat(64),
+   accountEpoch:'c'.repeat(64),observationId:'d'.repeat(64)};
+ const row={extra:{planNotice:ref,signalRefs:[{code:ref.code,type:'plan-entry',ts:ref.quoteAt,signalId:ref.alertId}]}};
+ const original={...ref,price:10};
+ const reply={ok:true,deliveryId:ref.deliveryId,result:{canTrade:false,accountMutated:false,checkedAt:20000,
+   status:'historical',reason:'historical review',current:null,original}};
+ assert.equal(check(reply,row),reply.result);
+ assert.throws(()=>check({...reply,deliveryId:ref.alertId},row));
+ assert.throws(()=>check(reply,{extra:{...row.extra,signalRefs:[]}}));
+ for(const patch of [{original:{...original,code:'600419'}},{status:'observed'},{canTrade:true},{accountMutated:true},
+    {status:'observed',current:{price:9,quoteAt:15000,observationId:ref.observationId,validUntil:30000,gate:true}}])
+   assert.throws(()=>check({...reply,result:{...reply.result,...patch}},row));
+});

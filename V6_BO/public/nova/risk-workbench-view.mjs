@@ -173,10 +173,19 @@ export function createRiskSummary(ctx,{title='需要处理的风险',code=null,a
       if(!next)throw Error(expiredMessage);
       dropReceipt();receipt=next;expiryTimer=setTimeout(()=>expire(next),remainingRiskViewMs(next,monotonicNow()));
       lastRead=Date.now();const risks=report.risks.filter(row=>row.status!=='resolved');
+      const detail=selected?report.securitySummary:null;
+      const totals=selected?report.accountSummary:report.summary;
+      const direct=selected?risks.filter(r=>detail.roots.includes(r.rootCauseId)):[];
+      const shared=selected?risks.filter(r=>!detail.roots.includes(r.rootCauseId)):risks;
       updateReadout(host,h('h2',{},title),note(report.account.label+' · '+dateTime(report.generatedAt)),
-        ...risks.slice(0,3).map(row=>riskCard(row,report,{compact:true,scope})),
+        selected?note(selected+' · '+(detail.counts?
+          '本股需处理 '+riskSummaryCount(detail.counts.actionable)+' 项 · 证据未知 '+riskSummaryCount(detail.counts.unknown)+' 项':
+          '暂无本股专属风险记录，风险仍待核验')):null,
+        ...direct.slice(0,3).map(row=>riskCard(row,report,{compact:true,scope})),
+        selected&&shared.length?note('共享风险与账户约束'):null,
+        ...shared.slice(0,3).map(row=>riskCard(row,report,{compact:true,scope})),
         !risks.length?note('本次未返回待处理事项；仅代表已核对的证据范围。'):null,
-        note('需处理 '+riskSummaryCount(report.summary.actionable)+' 项 · 证据未知 '+riskSummaryCount(report.summary.unknown)+' 项'),
+        note((selected?'全账户':'')+'需处理 '+riskSummaryCount(totals.actionable)+' 项 · 证据未知 '+riskSummaryCount(totals.unknown)+' 项'),
         button('打开风险中心',()=>ctx.navigate('assets','risk'),'quiet'));
     }catch(error){if(!edit(ctx))invalidate();else if(turn===epoch&&!active.signal.aborted&&connection.available()){
       dropReceipt();lastRead=0;updateReadout(host,h('h2',{},title),unknown(error.message));

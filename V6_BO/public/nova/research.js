@@ -115,10 +115,15 @@ function renderReport(result,ctx,includeRules=true){
     const values=observations.filter(scalar);
     if(values.length)el.append(metrics(values.map(o=>[o.name,val(o.value)+(typeof o.unit==='string'&&o.unit?' '+o.unit:'')])));
     const structured=observations.filter(row=>!scalar(row));
-    const factors=structured.flatMap(row=>arr(row.factors).map(f=>({symbol:row.symbol,asOf:row.asOf,f,reasons:arr(row.reasons)})));
+    const factors=structured.flatMap(row=>arr(row.factors).map(f=>({symbol:row.symbol,asOf:row.asOf,f,
+      reasons:arr(f.reasons).length?f.reasons:f.status==='available'?[]:arr(row.reasons)})));
+    const factorReasons={ADJUSTMENT_OR_VOLUME_UNIT_UNVERIFIED:'价格复权、成交量调整或单位未核实',
+      SOURCE_METADATA_REQUIRED:'缺少来源或数据版本',ADJUSTMENT_VINTAGE_UNAVAILABLE:'无法确认当时可用的调整版本',
+      ACTUAL_CNY_AMOUNT_REQUIRED:'需要人民币实报成交额，不能使用估算值',MISSING_OR_INVALID_AMOUNT:'缺少有效成交额',
+      INVALID_TRADING_CALENDAR:'缺少有效交易日历',MISSING_TRADING_SESSION:'缺少交易日日线'};
     if(factors.length)el.append(box('因子计算核对','按股票与日期核对。数值缺失时保留拒绝原因。',
       dataTable([['证券',x=>x.symbol],['日期',x=>x.asOf],['因子',x=>x.f.id],['值',x=>x.f.value??'未知'],
-        ['状态',x=>x.f.status],['原因',x=>x.reasons.includes('ADJUSTMENT_OR_VOLUME_UNIT_UNVERIFIED')?'价格复权、成交量调整或单位未核实':x.reasons.join('、')||x.f.reason||'未提供']],factors)));
+        ['状态',x=>x.f.status],['原因',x=>x.reasons.map(reason=>factorReasons[reason]||reason).join('、')||x.f.reason||'—']],factors)));
     if(structured.length)el.append(box('逐股因子观察','按原字段展示；缺失值保持未知，不补成零。',evidenceTree(structured)));
   }
   if(r.mode==='independent-research'&&r.systems?.fourteen?.coverage){
@@ -651,7 +656,33 @@ function strategies(ctx){
   // Explicit factor calculations, including imported evidence, remain available
   // on the original button and use the original bounded research endpoint.
   factor.action('读取当前因子依据',async()=>{const x=await readAutomatic(ctx);return {result:{...automaticSummary(x),note:'已读取原始观察；点击计算公开因子执行一次研究计算'}};},{archive:'factors'});
-  factor.action('计算公开因子',async()=>{if(factors.chosen())return request(ctx,'/api/research/public-factors',await factors.read());const x=await readAutomatic(ctx);const report=await request(ctx,'/api/research/public-factors',{schemaVersion:1,asOf:x.tradeDate,observedAt:x.asOf,tradingDates:x.tradeDates,stocks:[x.stock]});return {result:{...automaticSummary(x),adjustedFactors:report.result}};});root.append(factor.body);
+  factor.action('计算公开因子',async({signal,current})=>{
+    const imported=factors.chosen(),x=imported?null:await readAutomatic(ctx);
+    const payload=imported?await factors.read():{schemaVersion:1,asOf:x.tradeDate,observedAt:x.asOf,tradingDates:x.tradeDates,stocks:[x.stock]};
+    const {schemaVersion,asOf,observedAt,tradingDates,stocks}=payload;
+    const bytes=new TextEncoder().encode(JSON.stringify({schemaVersion,asOf,observedAt,tradingDates,stocks}));
+    if(bytes.length>2*1024*1024)throw Error('研究数据超过2MiB');
+    const digest=globalThis.crypto?.subtle?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
+      b=>b.toString(16).padStart(2,'0')).join(''):null;
+    if(!current())throw Error('输入已变化，请重新计算。');
+    const response=await request(ctx,'/api/research/public-factors',payload,signal);
+    const r=response.result;
+    if(!response.ok||r?.mode!=='public-factor-research-batch'||r.canTrade!==false||r.productionWeightsChanged!==false||
+       !/^[a-f0-9]{64}$/.test(r.batchSha256)||digest&&digest!==r.batchSha256||
+       !Array.isArray(stocks)||!Array.isArray(r.observations)||r.observations.length!==stocks.length||
+       !Array.isArray(r.catalog)||r.catalog.length!==4||new Set(r.catalog.map(entry=>entry.id)).size!==4||
+       r.observations.some((row,i)=>row.symbol!==(stocks[i].symbol||stocks[i].code)||row.asOf!==(asOf??null)||
+         row.observedAt!==(typeof observedAt==='string'?Date.parse(observedAt):observedAt??null)||
+         row.canTrade!==false||row.verifiedLive!==false||row.factors?.length!==r.catalog.length||
+         row.factors.some((f,j)=>f.id!==r.catalog[j].id||f.value!==row.values?.[f.id]||
+           !(f.status==='available'?Number.isFinite(f.value):f.status==='unavailable'&&f.value===null&&f.reasons?.length))))
+      throw Error('因子回执与本次证券、日期或输入不符，已停止展示。');
+    const original=x?automaticSummary(x):{};
+    return {result:{...original,...r,observations:[...arr(original.observations),...r.observations]}};
+  },{clearOnRead:true,query:true,freezeAuto:true,isIndependentInput:()=>factors.chosen(),
+    resultIssue:data=>data.result.observations.some(row=>row.factors&&row.status!=='available')?
+      '因子证据不完整，请核对逐项缺失原因。':null});
+  root.append(factor.body);
   root.append(adaptiveStudy(ctx));
   return root;
 }
@@ -947,13 +978,42 @@ function backtestBench(ctx,experimentsOnly){
   root.append(paper.body);return root;
 }
 function agentStatusOptions(ctx){
-  return {clearOnRead:true,render:data=>{
+  // Keep the legacy workbench's status vocabulary and expose the recorded
+  // research scope directly. An absent journal cannot certify a zero count.
+  const names={unconfigured:'尚未配置研究数据',planning:'正在制定研究计划',reflection:'已记录研究结果',idle:'等待新的数据或候选',
+ 'needs-data':'等待有来源的数据','preview-ready':'研究预检就绪',
+ 'blocked-invalid-agent-journal':'研究记忆校验未通过',unchanged:'数据与研究血缘未变化',
+ 'research-cycle-completed-not-certified':'研究流程已完成，尚未认证','failed-stop-and-audit-before-retry':'已暂停，需核查研究档案'};
+const actions={'run-capture-research-cycle':'封存今天的研究信号','run-observe-research-cycle':'观察已冻结信号的后续表现','provide-current-day-authorized-source':'等待今天收盘后带来源的数据','provide-causal-current-day-picks-and-factor-evidence':'补齐选股当时的因子证据','configure-private-research-agent':'配置研究数据与独立存储',
+ 'provide-sealed-prior-research-or-explicit-preregistration':'准备封存研究报告或事前候选',
+ 'await-preregistered-prefix-h5-maturity':'等待已冻结样本成熟','await-signals-frozen-after-preregistration':'等待候选登记之后的新信号',
+ 'await-independent-matured-h5-days':'等待新的独立验证日','await-global-trial-budget':'等待研究试验额度恢复',
+ 'await-next-source-or-research-lineage':'等待新数据或候选','audit-private-research-artifacts-before-retry':'核查研究档案后再继续'};
+  const phases={perception:'读取证据',planning:'研究计划',reflection:'研究反馈',idle:'等待更新',unconfigured:'未启动'};
+  const issue=a=>a.status==='unconfigured'?'尚未配置研究代理。':
+    !a.eventFingerprint?'未取得完整研究记录，请核对档案。':
+    ['needs-data','failed-stop-and-audit-before-retry'].includes(a.status)?actions[a.nextAction]:null;
+  // This is a read-only journal snapshot, independent of the selected stock
+  // and its archive subscription. Route/session abort still clears it.
+  return {clearOnRead:true,freezeAuto:true,isIndependentInput:()=>true,resultIssue:data=>issue(data.agent),render:data=>{
     const a=data.agent;
+    const digest=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
     if(data.ok!==true||a?.researchOnly!==true||a.canTrade!==false||a.productionWeightsChanged!==false||
-      typeof a.status!=='string'||!Number.isSafeInteger(a.captureDays)||a.captureDays<0)throw Error('研究代理状态回执无效。');
+      !Object.hasOwn(names,a.status)||!Object.hasOwn(phases,a.stage)||!Object.hasOwn(actions,a.nextAction)||
+      !Number.isSafeInteger(a.captureDays)||a.captureDays<0||
+      (a.eventFingerprint!==null&&(!digest(a.eventFingerprint)||!Number.isSafeInteger(a.checkTime)||a.checkTime<=0))||
+      (a.modelName!=null||a.modelDigest!=null)&&(!a.modelName||!digest(a.modelDigest))||
+      !Array.isArray(data.catalog)||!data.catalog.length||data.catalog.some(f=>!f?.id||!f.label||!f.formula||!Number.isSafeInteger(f.minBars)))
+      throw Error('研究代理状态回执无效。');
+    const confirmed=!!a.eventFingerprint;
     return append(n('div',undefined,'fy-stack'),
-      facts([['状态',a.status==='unconfigured'?'尚未配置':a.status],['步骤',a.stage],['原数据日期',a.sourceDay],
-        ['采集天数',a.captureDays],['状态检查',clock(a.checkTime)],['版本',a.version]]),renderReport(data,ctx));
+      facts([['状态',names[a.status]],['下一步',actions[a.nextAction]],['步骤',phases[a.stage]],
+        ['原数据日期',a.sourceDay??'未取得'],['采集天数',confirmed?a.captureDays:'待核验'],['状态检查',clock(a.checkTime)],
+        ['研究版本',a.version??'未记录'],['记录中的模型',a.modelName??'未记录'],['模型摘要',a.modelDigest??'未记录'],
+        ['研究记录摘要',a.eventFingerprint??'未确认']]),
+      n('p','仅供研究，未改变生产权重。记录中的模型与因子目录不能证明当前已启用或通过样本外验证。','fy-note'),
+      dataTable([['因子',f=>f.label],['最少日线',f=>f.minBars],['计算口径',f=>f.formula]],data.catalog),
+      renderReport(data,ctx));
   }};
 }
 function learningStatus(ctx){

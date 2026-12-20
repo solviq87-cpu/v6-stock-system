@@ -3,7 +3,7 @@ import {accountReadbackRoute,writeAccount} from './account-write.mjs';
 import {createStateRefreshQueue} from './client.js';
 import {privateChallenge,createLocalRenderQueue} from './ui.js';
 import {accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout,accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel,paperTrackingConfirmed} from './account-readout.mjs';
-import {projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft,createPushHistoryReader,summarizePushDisplay,createPushHistoryFilter} from './push-log-readout.mjs';
+import {checkedNoticeReview,projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft,createPushHistoryReader,summarizePushDisplay,createPushHistoryFilter} from './push-log-readout.mjs';
 import {projectReadinessDiagnostics,summarizeReadinessDisplay} from './readiness-diagnostics.mjs';
 import {createDisciplineWorkbench} from './evidence-workbench.mjs';
 import {projectDiscipline} from './research-review.mjs';
@@ -703,7 +703,7 @@ function planNoticeDetails(ctx,row) {
     body.replaceChildren(notice('正在读取原始触发和本次计划复核…'));
     const active=()=>attempt===version && details.open && details.isConnected && !ctx.signal?.aborted && editor(ctx);
     try {
-      const {result}=await request(ctx,'/api/push-log?planNotice='+encodeURIComponent(id));
+      const result=checkedNoticeReview(await request(ctx,'/api/push-log?planNotice='+encodeURIComponent(id)),row);
       if(!active())return;
       const old=result.original,point=result.current;
       const status=el('p',{},result.reason);
@@ -807,7 +807,9 @@ function pushLog(ctx) {
       const receiptGrid=el('div',{class:'fy-signal-delivery-grid','aria-label':'当前筛选流水状态数量'},[['accepted','网关受理'],['queued','排队'],['blocked','拦截'],['not-sent','未外发'],['failed','失败'],['unknown','未知'],['released','退回占位'],['internal','内部记录']].map(([key,label])=>el('div',{class:'fy-signal-delivery-count','data-receipt-category':key},el('small',{},label),el('strong',{},receiptSummary.counts[key]))));
       const timeline=rows.length?el('div',{class:'fy-push-history'},rows.slice(0,limit).map(({row,view,content})=>el('article',{class:'fy-push-record','data-delivery-category':view.category,'data-reading-group':content.group},
        el('div',{class:'fy-push-record-head'},el('h3',{},row.title||'通知记录'),el('span',{class:'fy-push-status'},view.label)),
-       el('small',{},'流水时间 '+date(view.recordedAt)+(row.channel?' · '+row.channel:'')),
+       el('small',{},(Number.isSafeInteger(row.n)&&row.n>1?'首次记录 ':'流水时间 ')+date(view.recordedAt)+(row.channel?' · '+row.channel:'')),
+       Number.isSafeInteger(row.n)&&row.n>1?el('small',{'data-push-occurrences':row.n},
+         '同日同状态与标题合计 '+row.n+' 次 · 最后记录 '+date(Number.isSafeInteger(row.lastTs)&&row.lastTs>=row.ts?row.lastTs:null)+' · 不代表发送次数'):null,
        el('small',{},PUSH_READING_GROUPS.find(([key])=>key===content.group)?.[1]||'后台运行记录'),
        content.codes.length?pushSecurityLinks(ctx,content.codes,active):null,
        el('div',{class:'fy-signal-push-outline','aria-label':'消息阅读摘要'},

@@ -11652,9 +11652,16 @@ function compactPushLog() {
       const keep = seen.get(key);
       if (!keep) { if (Number(r.n) !== 1) r.n = Number(r.n) || 1; seen.set(key, r); continue; }
       keep.n = (Number(keep.n) || 1) + (Number(r.n) || 1);
-      const rt = Number(r.ts) || 0, kt = Number(keep.ts) || 0;
-      if (rt >= kt) { keep.last = r.time; keep.lastTs = rt; }  // ⛔ ts 保持最早那次，只记 last（>= 防同毫秒丢 last）
-      if (r.note) keep.note = r.note;
+      // A previously compressed row can end later than another row whose
+      // first occurrence is newer. Preserve the latest same-day evidence.
+      const end = row => Number.isSafeInteger(row.lastTs) && row.lastTs >= row.ts &&
+        dayKeyOf(row.lastTs) === ds ? row.lastTs : Number(row.ts);
+      const rt=end(r);
+      if (rt >= end(keep)) {
+        keep.last = rt === r.lastTs ? r.last : r.time;
+        keep.lastTs = rt;
+        if (r.note) keep.note = r.note;
+      }
       PUSH_LOG.splice(i, 1);
     }
     // ── 第二步：容量裁剪先丢噪音，送达证据最后才丢 ──
@@ -26430,8 +26437,18 @@ function handle(req, res, u, body) {
   }
   // 推送流水查询：验证「定时推送到底发没发出去」（竞价/复盘/新闻/盘中快报都记在这里）
   if (p === '/api/push-log' && req.method === 'GET') {
+    res.setHeader('Cache-Control','private, no-store');
     let lTok = (u.searchParams && u.searchParams.get('token')) || '';
     if (!requireEditor(res, lTok, req)) return;
+    const params=u.searchParams;
+    if([...params.keys()].some(k=>!['token','n','only','planNotice'].includes(k)||params.getAll(k).length!==1)||
+       params.has('token')&&lTok!==req.__tok||
+       params.has('planNotice')&&(params.has('only')||params.has('n'))||
+       params.has('only')&&params.get('only').toLowerCase()!=='sent'||
+       params.has('n')&&!/^\d{1,9}$/.test(params.get('n'))){
+      res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'请核对投递列表范围或单条计划凭据'}));
+    }
     if (u.searchParams.has('planNotice')) {
       const id=u.searchParams.get('planNotice');
       const entry=/^[a-f0-9]{64}$/.test(id||'') && PUSH_LOG.find(row=>row?.extra?.planNotice?.deliveryId===id);
@@ -26440,7 +26457,7 @@ function handle(req, res, u, body) {
       const authorized=()=>isEditorReq(req,lTok||req.__tok);
       return centerEvidenceRuntime().reviewNotice(ref,authorized).then(result=>{
         if(!requireEditor(res,lTok,req))return;
-        return json(res,{ok:true,result});
+        return json(res,{ok:true,deliveryId:ref.deliveryId,result});
       }).catch(()=>{if(requireEditor(res,lTok,req))json(res,{ok:false,error:'计划复核暂不可用'});});
     }
     // gov = 节流器状态（与 /api/state 的 pushGov 同源同一份，见 pushGovStat）
@@ -28899,9 +28916,11 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     return job.runStockWorkbookJob(input).then(result=>reply(result.ok?200:422,result));
   }
   if (p === '/api/research/public-factors') {
+    res.setHeader('Cache-Control','no-store');
     if(!requireEditor(res,req.__tok,req))return;
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
     if(req.method!=='POST')return reply(405,{ok:false,error:'仅允许POST'});
+    if(u.searchParams.size)return reply(400,{ok:false,error:'请通过请求正文指定因子样本和计算范围'});
     if(Buffer.byteLength(body||'','utf8')>2*1024*1024)return reply(413,{ok:false,error:'研究数据超过2MiB'});
     let input;try{input=JSON.parse(body||'{}');}catch{return reply(400,{ok:false,error:'JSON格式错误'});}
     return require('./src/server/public-factor-job').runPublicFactorJob(input).then(result=>reply(result.ok?200:422,result));

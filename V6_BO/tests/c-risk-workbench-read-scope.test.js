@@ -6,7 +6,7 @@ function report(accountId='pool',selectedCode=null){
  const base={accountId,accountEpoch:epoch,accountRevision:2,authoritySnapshotFingerprint:fp,equityEvidenceId:eid,asOf:at};
  const flags={researchOnly:true,canTrade:false,canNotify:false,writesAccount:false,accountMutated:false,executionGuaranteed:false,maximumLossGuarantee:false};
  return {protocol:'fayo-risk-workbench-v1',account:{id:accountId},generatedAt:at,accountEpoch:epoch,accountRevision:2,risks:[],summary:{},
-  ...(selectedCode===null?{}:{selectedCode}),equity:{accountId,accountEpoch:epoch,observedAt:at,fingerprint:eid,source:{snapshotFingerprint:fp,accountRevision:2}},
+  ...(selectedCode===null?{}:{selectedCode,accountSummary:{},securitySummary:{code:selectedCode,roots:[],counts:null}}),equity:{accountId,accountEpoch:epoch,observedAt:at,fingerprint:eid,source:{snapshotFingerprint:fp,accountRevision:2}},
   stress:{...base,generatedAt:at,adversePaths:{...base,...flags,protocol:'fayo-adverse-path-research-v1',paths:[]},
    planOdds:{...base,...flags,protocol:'fayo-frozen-plan-odds-research-v1',rows:[]}}};
 }
@@ -17,6 +17,9 @@ test('C11.1 exact same-account security response accepted; wrong, absent or extr
  const a=await api,r=report('pool','600000');assert.equal(a.validateRiskRead(reply(r),'pool','600000'),r);
  for(const bad of [report('pool','600001'),report(),report('pre','600000')])assert.throws(()=>a.validateRiskRead(reply(bad),'pool','600000'),/风险回执/);
  assert.throws(()=>a.validateRiskRead(reply(r),'pool'),/风险回执/);
+ for(const patch of [{accountSummary:null},{securitySummary:null},{risks:[{rootCauseId:'quote/600001',object:{type:'security',id:'600001'}}]},
+   {risks:[{rootCauseId:'news/holding/wrong',object:{type:'news'},references:{holdingSymbols:['600001']}}]}])
+   assert.throws(()=>a.validateRiskRead(reply({...r,...patch}),'pool','600000'));
 });
 test('C11.1 malformed observation time or incomplete core report cannot be read as current',async()=>{
  const a=await api;for(const extra of [{generatedAt:null},{generatedAt:0},{generatedAt:1.5},{risks:null},{summary:null}])assert.throws(()=>a.validateRiskRead(reply({...report(),...extra}),'pool'),/风险回执/);
