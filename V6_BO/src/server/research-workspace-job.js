@@ -430,7 +430,12 @@ async function runWorkbenchRequest({roots,query,input},authorize){
  if(!['save-template','delete-template'].includes(input?.action))return receipt;
  // A replayed receipt can precede a later deletion. Never overwrite its tombstone.
  if(!authorize())throw Object.assign(Error('设备授权已变化'),{httpStatus:403});
- try{return {...receipt,templates:workbench.readTemplates(roots.root).templates};}
- catch{return {...receipt,templates:null,readbackUnavailable:true};}
+ let projection;
+ try{projection={templates:workbench.readTemplates(roots.root).templates};}
+ catch{projection={templates:null,readbackUnavailable:true};}
+ // The journal may have changed or taken time to recover. A permit issued
+ // before reading private settings is not authority to publish the result.
+ if(!authorize())throw Object.assign(Error('读取模板期间授权已变化'),{httpStatus:403});
+ return {...receipt,...projection};
 }
 module.exports={runWorkspaceJob,readWorkspaceReceipt,runWorkbenchRequest};

@@ -139,6 +139,33 @@ def validate_whole36_composition(audit, actual_conditions, approved, approved_wh
     assert audit['independentReview']['kind'] == 'independent-agent-source-scope-review'
 
 
+# These four files changed after the pinned audit chain. Verify the
+# candidate first, then feed the exact previous generation through every
+# existing check, including older historical bindings. Never read Git at run time.
+def previous_generation(path, raw, audit_sha):
+    if path not in {
+        'V6_BO/public/nova/published-research-view.mjs',
+        'V6_BO/src/core/complete-workbench.js',
+        'V6_BO/src/core/factor-shadow-evolution.js',
+        'V6_BO/src/core/learning-outcome-integrity.js',
+    }:
+        return raw
+    directory = HERE / 'source-continuity-1149'
+    manifest = (directory / 'manifest.json').read_bytes()
+    if hashlib.sha256(manifest).hexdigest() != 'd46a4278b6442df4efe098d1d80e4f80b362ac5fe4013e88fb4ff03d6647fcb7':
+        raise ValueError('DTL source continuity manifest changed')
+    binding = json.loads(manifest)[path]
+    if binding['audit'] != audit_sha or hashlib.sha256(raw).hexdigest() != binding['candidate']:
+        raise ValueError('DTL candidate or audit changed: ' + path)
+    packed = (directory / (Path(path).name + '.gz')).read_bytes()
+    if hashlib.sha256(packed).hexdigest() != binding['archive']:
+        raise ValueError('DTL source archive changed: ' + path)
+    original = gzip.decompress(packed)
+    if hashlib.sha256(original).hexdigest() != binding['base']:
+        raise ValueError('DTL intermediate source changed: ' + path)
+    return original
+
+
 def validate(data, projection_only=False):
     validate_current_continuation(data)
     assert data['originalItemCount'] == 80
@@ -200,7 +227,7 @@ def validate(data, projection_only=False):
                 for artifact in audit['bindings']:
                     target = (REPO / artifact['path']).resolve()
                     assert target.is_relative_to(REPO.resolve())
-                    raw = target.read_bytes()
+                    raw = previous_generation(artifact['path'], target.read_bytes(), descriptor['sha256'])
                     if len(raw) != artifact['bytes'] or hashlib.sha256(raw).hexdigest() != artifact['sha256']:
                         # A later additive consumer does not rewrite the old audit.
                         # Match its exact original bytes AND pin the current file;

@@ -174,10 +174,15 @@ def verify(browser, base, password, output, news_symbol, cases):
             first,receipt=action(save)
             assert receipt['ok'] and receipt['result']['revision']==1,receipt.get('error')
             identity=receipt['result']['id']
+            def revisions(reply):
+                assert not reply.get('readbackUnavailable')
+                return [t['revision'] for t in reply['templates'] if t['id']==identity]
+            assert revisions(receipt['result'])==[1]
             expect(panel).to_contain_text('已取得服务器持久化回执')
             concurrent={**first,'requestId':'second_device_'+str(width),'expectedRevision':1}
             other=page.request.post(url,data=concurrent,headers=headers).json()
             assert other['ok'] and other['result']['revision']==2,other.get('error')
+            assert revisions(other['result'])==[2]
             stale,failed=action(remove)
             assert stale['expectedRevision']==1 and not failed['ok']
             expect(panel).to_contain_text('删除未完成')
@@ -189,10 +194,13 @@ def verify(browser, base, password, output, news_symbol, cases):
             expect(panel).to_contain_text('已删除共享模板')
             replay=page.request.post(url,data=deletion,headers=headers).json()
             assert replay['ok'] and replay['result']['reused'] and replay['result']['revision']==3,replay.get('error')
+            assert revisions(deleted['result'])==revisions(replay['result'])==[]
+            old=page.request.post(url,data=first,headers=headers).json()['result']
+            assert old['reused'] and old['revision']==1 and revisions(old)==[]
             after=reread()
             assert not any(t['id']==identity for t in after['templates'])
             assert [t['revision'] for t in after['removed'] if t['id']==identity]==[3]
-            return dict(id=identity,revisions=[1,2,3],staleRejected=True,deleteReused=True,removed=True)
+            return dict(id=identity,revisions=[1,2,3],staleRejected=True,deleteReused=True,removed=True,oldSaveReplay=old['revision'],activeAfterReplay=revisions(old))
 
         def preset_replay():
             screen=goto('records')

@@ -1635,8 +1635,24 @@ def build():
             and chart127['code']=='300078' and chart127['rows']==100 and chart127['last']==2.74
             and chart127['source']=='ths' and '前复权' in chart127['readout'] and d127['day'] in chart127['readout'],
             '收盘行业范围、同日指数、所选证券及原批次日线不一致')
+    file130,d130=receipt('dtl-continuity')
+    dtl130=ROOT/'docs/validation/digital-twin-20261211'
+    check130=d130['validation']
+    require(check130['originalItems']==80 and check130['explicitConditions']==452
+            and check130['validationMode']=='full-canonical' and check130['fullCanonicalCheckExecuted']
+            and check130['oldHelpersExecuted'] and check130['projectionConsistent']
+            and check130['marketComputationsExecutedByThisValidator']==0
+            and hashlib.sha256((dtl130/'acceptance-80.json').read_bytes()).hexdigest()==d130['originalLedgerSha256']
+            and d130['bindings']==json.loads((dtl130/'source-continuity-1149/manifest.json').read_bytes())
+            and len(d130['bindings'])==4,'DTL 原历史绑定、签收台账或校验范围变化')
+    for width in ('390','1440'):
+        sample=d130['templates'][width]
+        require(not sample['pageErrors'] and sample['templates']=={
+            **versions['c40'][width]['templates'],'oldSaveReplay':1,'activeAfterReplay':[]},
+            '模板删除后旧保存回执与当前有效模板未分开')
     batch={}
     for ids,file,reason in [
+        (['SYS35'],file130,'四份原件逐字节恢复历史校验链，候选另验摘要，原80项452条件离线核验。工作线程回读后复验权限，双宽实操删除后重放旧保存，未复活模板。原签收不变。'),
         (['C17'],file127,'按原要求核对交易日、成分有效范围、所选个股及指数日期。冻结页同批次行业摘录、300078 日线与四指数历史实证，拒错批次。缺同日板块净额列未知，不扩展为全板块或实时验证。'),
         (['C10'],file126,'冻结入口与 Muse 实测模拟双盘切换，按原交易日和版本核对委托与成交均为零，B 盘受控拒绝一条，A 盘零条。错盘拦截并追溯审计。仅限模拟盘，未产生真实交易。'),
         (['RT079'],file125,'研究账本 GET、POST 编辑回读，匿名及观看锁定。冲突选择器、历史改写、复权错误、主账本损坏或缺失拒绝写入，备份原样保留。'),

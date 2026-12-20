@@ -17,3 +17,30 @@ test('DTL original80 saved evidence remains verifiable through the full regressi
  assert.equal(receipt.projectionConsistent,true);
  assert.equal(receipt.marketComputationsExecutedByThisValidator,0);
 });
+
+test('DTL continuity rejects candidate drift, reassigned audit and damaged historical bytes',()=>{
+ const child=spawnSync(process.env.V6_NATIVE_PYTHON||'python3',['-c',`
+from pathlib import Path
+from unittest.mock import patch
+import json, runpy
+folder=Path('V6_BO/docs/validation/digital-twin-20261211')
+read=runpy.run_path(str(folder/'check_acceptance_80.py'))['previous_generation']
+manifest=folder/'source-continuity-1149/manifest.json'
+rows=json.loads(manifest.read_bytes())
+assert len(rows)==4
+for name,row in rows.items():
+    current=Path(name).read_bytes()
+    base=read(name,current,row['audit'])
+    assert base!=current
+    for data,audit in [(current+b' ',row['audit']),(base,row['audit']),(current,'0'*64)]:
+        try:read(name,data,audit)
+        except ValueError:continue
+        raise AssertionError(name)
+    saved=Path.read_bytes
+    with patch.object(Path,'read_bytes',lambda p:saved(p)+(b' ' if p.suffix=='.gz' else b'')):
+        try:read(name,current,row['audit'])
+        except ValueError:continue
+        raise AssertionError(name)
+`],{cwd:root,encoding:'utf8'});
+ assert.equal(child.status,0,child.stderr);
+});
