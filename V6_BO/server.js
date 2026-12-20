@@ -18226,7 +18226,7 @@ function buildDashboardState(_stEdit = false) {
       // lp：情绪卡附强势板块前三（用户点单）——主线 Top3 名称+强度，取不到不编造
       mainline3: (() => { const _mi = ((D.mainline || {}).items) || []; return _mi.slice(0, 3).map(x => ({ sector: x.sector || x.name || '', strength: x.strength != null ? +x.strength : null })); })(),
       poolBasis: D.poolBasis || null,               // 精选池评分的基准日（同上，见 ztPreBasis 注释）
-      sectors: D.sectors.slice(0, 20),
+      sectors: require('./src/core/decision-sector-context').dashboardSectors(D.sectors,D.sectorsDay,asOf),
       // ⛔ ig 轮 #263 声明层：板块行的「主力净流入」是**当日累计**快照——跨天就是另一个周期的值，
       //    光看数字说不出它是几点拉的。at=拉取时刻(ms)、day=归属日（与涨停池同口径，盘前=上一交易日）。
       //    面板据此显示「截至 MM-DD HH:MM」，绝不把陈旧快照当实时。
@@ -27111,7 +27111,7 @@ function handle(req, res, u, body) {
           history,cursor?rows.filter(row=>row.date.replaceAll('-','')<cursor):rows,{...meta,now:Date.now(),expectedCode:code,session:measureSession});
         json(res, {
           ok: true, code, name: archived?.quote?.name||stockNameOf(code), ...page,...metrics,
-          ...(archived?{closeSnapshotId:archived.snapshotId}:{}),
+          ...(archived?{closeSnapshotId:archived.snapshotId,historicalOnly:true,canTrade:false,canNotify:false}:{}),
           ...(!cursor&&period==='day'?{currentQuote:detailQuote(code,history,Date.now(),undefined,archived?[archived.quote]:undefined)}:{}),
           offlineTheme:typeof S.themeMap?.[code]==='string'?S.themeMap[code]:null,
           ma: dataQuality.securityIdentity==='matched'&&page.rows.length ?
@@ -27304,7 +27304,7 @@ function handle(req, res, u, body) {
     const brief = briefOfDay(tail, tail.length - 1, mk, code, name);
     const currentQuote=detailQuote(code,history,Date.now(),review,quotes);
     const out = {
-      ok: true, code, name,currentQuote,...(archived?{closeSnapshotId:archived.snapshotId}:{}),...(review.status?{quoteReview:review}:{}),
+      ok: true, code, name,currentQuote,...(archived?{closeSnapshotId:archived.snapshotId,historicalOnly:true,canTrade:false,canNotify:false}:{}),...(review.status?{quoteReview:review}:{}),
       ...(currentQuote||require('./src/core/stock-measurements').analysisBarPrice(code,history,Date.now(),measureSession)),
       maCalculatedAt,historyPriceBasis:history.adjust==='qfq'?'qfq':null,
       historyThrough:tail.at(-1).date,historySource:history.src??null,historyReceivedAt:history.receivedAt??null,

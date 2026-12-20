@@ -13,7 +13,7 @@ function normalizeDay(value){
  const day=value.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'),at=Date.parse(day+'T00:00:00Z');
  return /^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isFinite(at)&&new Date(at).toISOString().slice(0,10)===day?day:null;
 }
-function projectSectors(snapshot,{day,now=Date.now()}={}){
+function projectSectors(snapshot,{day,now=Date.now(),origins}={}){
  day=normalizeDay(day);
  const sourceDay=normalizeDay(snapshot?.sectorsDay||snapshot?.day),sourceRows=Array.isArray(snapshot?.rows)?snapshot.rows:snapshot?.sectors;
  if(!day||sourceDay!==day||!Array.isArray(sourceRows)||sourceRows.length>2000)return {rows:[],input:0,rejected:0,unknownSourceTime:0};
@@ -49,6 +49,7 @@ function projectSectors(snapshot,{day,now=Date.now()}={}){
    original.sourceTimestamp!=null&&(!time(original.sourceTimestamp)||original.sourceTimestamp>at||
     new Date(original.sourceTimestamp+28800000).toISOString().slice(0,10)!==day)){rejected++;continue;}
   const row={};
+  origins?.set(row,original);
   for(const key of textFields)if(typeof original[key]==='string')row[key]=original[key].slice(0,160);
   for(const key of numberFields)row[key]=finite(original[key])?original[key]:null;
   Object.assign(row,{source,retrievedAt:at,sourceTimestamp:original.sourceTimestamp??null,
@@ -128,4 +129,16 @@ function createDecisionSectorContext({root,readCurrent=()=>null,readRetained=()=
  }
  return {read,capture};
 }
-module.exports={createDecisionSectorContext,projectSectors,readSnapshot};
+// Resolve conflicts and withdrawals across the full snapshot before slicing.
+// Preserve the original price/leader display when only funds are unverified.
+function dashboardSectors(sectors,sectorsDay,now){
+ if(!Array.isArray(sectors)||!sectors.length)return [];
+ const origins=new WeakMap();
+ const {rows}=projectSectors({sectors,sectorsDay},{day:sectorsDay,now,origins});
+ const verified=new Set(rows.filter(r=>finite(r.mainInflow)).map(r=>origins.get(r)));
+ return sectors.slice(0,20).map(raw=>{
+  if(!raw||typeof raw!=='object'||verified.has(raw))return raw;
+  return {...raw,mainInflow:null,mainInflowYuan:null,netInflowYuan:null,superInflow:null,bigInflow:null,fundsStatus:'unavailable'};
+ });
+}
+module.exports={createDecisionSectorContext,projectSectors,readSnapshot,dashboardSectors};

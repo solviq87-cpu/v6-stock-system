@@ -1617,8 +1617,27 @@ def build():
                     ['conflicting-cost-rejected','conflicting-quantity-rejected','paper.maintenance.permissions'])
                 and restart126['fullOriginalServiceRestarts']==2 and restart126['originalArchiveAndTradesPersisted'],
                 '受控期初异常的修复、隔离或重启恢复不符')
+    file127,d127=receipt('sector-links')
+    editor127,viewer127=d127['pages']
+    chart127=editor127['detail']
+    require(d127['scope']=='historical retained observations only' and d127['notifications']==0
+            and d127['snapshot']==pool['snapshotId'] and d127['day']==pool['day']
+            and d127['sectorFunds'] is None and d127['leaders']==daily113['sectors']
+            and [(r['role'],r['width']) for r in d127['pages']]==[('edit',1440),('view',390)]
+            and all(r['day']==d127['day'] and r['text'].count('原报价')==4 and d127['snapshot'] in r['text']
+                    and '无可核验的同日板块主力净额' in r['text']
+                    and all(x['sector'] in r['text'] for x in d127['leaders'])
+                    and r['calls'].count('/api/decision-sector-context?date='+d127['day'])==
+                        r['calls'].count('/api/reference-indexes') for r in d127['pages'])
+            and not any('public-sectors' in u for u in viewer127['calls']) and viewer127['detail'] is None
+            and '封板 50 只 · 炸板 17 只' in editor127['text'] and editor127['wrongSnapshotRejected']
+            and '所选证券 300078' in editor127['text'] and '思创智联 · IT服务Ⅱ · 封板' in editor127['text']
+            and chart127['code']=='300078' and chart127['rows']==100 and chart127['last']==2.74
+            and chart127['source']=='ths' and '前复权' in chart127['readout'] and d127['day'] in chart127['readout'],
+            '收盘行业范围、同日指数、所选证券及原批次日线不一致')
     batch={}
     for ids,file,reason in [
+        (['C17'],file127,'按原要求核对交易日、成分有效范围、所选个股及指数日期。冻结页同批次行业摘录、300078 日线与四指数历史实证，拒错批次。缺同日板块净额列未知，不扩展为全板块或实时验证。'),
         (['C10'],file126,'冻结入口与 Muse 实测模拟双盘切换，按原交易日和版本核对委托与成交均为零，B 盘受控拒绝一条，A 盘零条。错盘拦截并追溯审计。仅限模拟盘，未产生真实交易。'),
         (['RT079'],file125,'研究账本 GET、POST 编辑回读，匿名及观看锁定。冲突选择器、历史改写、复权错误、主账本损坏或缺失拒绝写入，备份原样保留。'),
         (['FN097'],file125,'Muse C22 与冻结菜单进入原历史研究账户，浏览器双宽鼠标与触控。腾讯两股未复权各119→120根，版本1→2，现金账对平，重复追加仍为2。仅验离线账户操作，逐时点覆盖未知，未判定策略，未测实体手机。'),
@@ -1795,6 +1814,7 @@ def build():
                             for v in row['actions'].values()) for row in replica['rows']),'模拟账本维护或副本隔离异常')
     partial.update(dict.fromkeys(['FN038','FN039'],replica_file))
     partial.update(dict.fromkeys(['FN038','FN039'],file126))
+    partial['MD25']=file127
     partial['FN117']=book_file
     partial['SYS21']=restore_file
     empty_file,empty89=receipt('empty-pools')

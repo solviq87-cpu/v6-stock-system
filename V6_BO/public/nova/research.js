@@ -14,7 +14,7 @@ import {quoteCrossCheckPanel} from './market.js';
 import {renderManualLearning} from './operations.js';
 import {renderKlineLearning} from './kline-learning-view.js';
 import {researchCode,verifyLinkedStudy,readAutomatic,automaticSummary,onResearchRead,observationControls} from './automatic-research.js';
-import {appendResearchExtensions} from './research-extensions.js';
+import {appendResearchExtensions,referenceStrategyRoute} from './research-extensions.js';
 import {projectNewsEvents} from './event-research.mjs';
 import {renderEvolution} from './evolution-view.js';
 import {marketExpansionView} from './market-expansion-view.mjs';
@@ -988,7 +988,7 @@ function backtestBench(ctx,experimentsOnly){
     if(data.strictLedgerEvidence!==true)throw Error('未取得严格历史校验回执。');
     return checkLedgerReceipt(data,payload);
   },{query:true,clearOnRead:true,freezeAuto:true,isIndependentInput:()=>imported.chosen()});
-  w.action('原策略历史对照',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/reference-strategy-research',(i.history?i:{history:i}));},{freezeAuto:true,isIndependentInput:()=>imported.chosen()});
+  w.action('原策略历史对照',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,referenceStrategyRoute,(i.history?i:{history:i}));},{freezeAuto:true,isIndependentInput:()=>imported.chosen()});
   w.action('原策略同条件回放',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/research/complete-run',{...(i.history?i:{history:i}),includeStrategyComparison:true});},{freezeAuto:true,isIndependentInput:()=>imported.chosen()});
   w.action('多期限原回测',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/research/complete-run',{...(i.history?i:{history:i}),includeHoldingPeriodComparison:true});},{freezeAuto:true,isIndependentInput:()=>imported.chosen()});
   root.append(w.body);
@@ -1306,10 +1306,6 @@ function closeSectorArchive(ctx){
     if(!turn.current()||ctx.state?.closeScan?.snapshotId!==scan.snapshotId)
       throw Error('收盘批次已变化，请重新读取。');
     checkSectorPage(scan,response);
-    const r=response.result;
-    if(!Number.isSafeInteger(r.knownAt)||r.knownAt<=0||r.fullMarketVerified!==false||
-      r.members.some(m=>!/^\d{6}$/.test(m.code)||!['sealed','broken'].includes(m.kind)||typeof m.sector!=='string'||!m.sector.trim()))
-      throw Error('行业摘录缺少原始时点或证券归属。');
     return response;
   },{clearOnRead:true,render:data=>{
     const r=data.result,industries=[...new Set(r.members.map(row=>row.sector))].sort();

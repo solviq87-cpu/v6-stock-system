@@ -378,8 +378,11 @@ export function checkSectorPage(scan,p){
  const r=p?.result;
  if(!sectorFacts(scan)||p?.ok!==true||p.source!=='dated-close-sectors'||p.snapshotId!==scan.snapshotId||
    r?.day!==scan.day||r.source!=='eastmoney+tencent'||r.canTrade!==false||r.canNotify!==false||
-   r.historicalOnly!==true||r.knownAt>scan.knownAt||JSON.stringify(r.top)!==JSON.stringify(scan.sectorLeaders)||
-   !Array.isArray(r.members)||r.members.length>r.sealed+r.broken||new Set(r.members.map(x=>x.code)).size!==r.members.length||
+   r.historicalOnly!==true||!Number.isSafeInteger(r.knownAt)||r.knownAt<=0||r.knownAt>scan.knownAt||
+   r.fullMarketVerified!==false||!Number.isSafeInteger(r.sealed)||!Number.isSafeInteger(r.broken)||
+   r.sealed<0||r.broken<0||JSON.stringify(r.top)!==JSON.stringify(scan.sectorLeaders)||
+   !Array.isArray(r.members)||r.members.some(m=>!/^\d{6}$/.test(m?.code)||!['sealed','broken'].includes(m.kind)||
+    typeof m.sector!=='string'||!m.sector.trim())||r.members.length>r.sealed+r.broken||new Set(r.members.map(x=>x.code)).size!==r.members.length||
    r.members.filter(x=>x.kind==='sealed').length!==r.sealed||
    r.top.some(t=>r.members.filter(x=>x.kind==='sealed'&&x.sector===t.sector).length!==t.count))
   throw Error('收盘行业成员和排名不一致');
