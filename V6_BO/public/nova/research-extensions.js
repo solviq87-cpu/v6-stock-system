@@ -43,7 +43,9 @@ export function referenceStats(ctx){
 }
 function strategyDashboard(ctx){
  const p=pane(ctx,'策略引擎分解','查看现有评分引擎的市场状态、逐票贡献与命中原因。原始分数和硬过滤分别保留。');
- mountScan(p.root,ctx.state,'/api/strategy/dashboard',url=>ctx.api(url,{signal:ctx.signal}));
+ mountScan(p.root,ctx.state,'/api/strategy/dashboard',url=>ctx.api(url,{signal:ctx.signal}),code=>{
+  if(!ctx.signal?.aborted)location.assign('muse-live.html#'+new URLSearchParams({code,scan:ctx.state.closeScan.snapshotId}));
+ });
  p.action('读取策略引擎',async()=>{
   try{return await ctx.api('/api/strategy/dashboard',{signal:ctx.signal});}
   catch(error){if(error.body?.code==='MARKET_INPUTS_INCOMPLETE')return error.body;throw error;}

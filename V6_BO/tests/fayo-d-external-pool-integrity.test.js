@@ -124,3 +124,12 @@ test('D08/D39 margin restriction aborts before hitting the other exchange',async
  let calls=0;const e=external(async()=>{calls++;throw Object.assign(Error('restricted'),{code:'MARKET_RESTRICTED'});});
  await assert.rejects(e.fetchMargin(),/restricted/);assert.equal(calls,1);
 });
+test('financial page verifies the full exchange identity, including Shanghai STAR labels',()=>{
+ const rows=[fin({SECUCODE:'600000.SH',TRADE_MARKET:'上交所主板'}),
+  fin({SECURITY_CODE:'688815',SECUCODE:'688815.SH',TRADE_MARKET:'上交所科创板'}),
+  fin({SECURITY_CODE:'301698',SECUCODE:'301698.SZ',TRADE_MARKET:'深交所创业板'}),
+  fin({SECURITY_CODE:'838192',TRADE_MARKET:'新三板'}),
+  fin({SECURITY_CODE:'600001',SECUCODE:'600002.SH'}),
+  fin({SECURITY_CODE:'600003',SECUCODE:'600003.SH',TRADE_MARKET:'深交所主板'})];
+ assert.equal(external().normalizeFinancialPage(financial(rows),now).total,3);
+});

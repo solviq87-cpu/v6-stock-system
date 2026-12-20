@@ -5,11 +5,16 @@ const {isAShareCalendarDate}=require('../core/a-share-calendar');
 
 function closeQuery(params){
  const keys=[...params.keys()];
- if(keys.some(k=>!['symbol','date','basis','token'].includes(k)||params.getAll(k).length!==1))return null;
+ if(keys.some(k=>!['symbol','date','basis','token','snapshot'].includes(k)||params.getAll(k).length!==1))return null;
  if(keys.every(k=>k==='token'))return {catalog:true};
  const code=params.get('symbol'),date=params.get('date'),basis=params.get('basis');
  if(!/^\d{6}$/.test(code)||!isAShareCalendarDate(date)||
    (basis!==null&&(basis!=='szse-turnover'||!/^[03]/.test(code))))return null;
+ if(params.has('snapshot')){
+  const snapshot=params.get('snapshot');
+  if(basis||!/^[a-f0-9]{24}$/.test(snapshot))return null;
+  return {code,date,basis,snapshot};
+ }
  return {code,date,basis};
 }
 
@@ -36,9 +41,9 @@ function observedInput(code,b,m,now,reader){
  const {input}=require('./research36-observation').compileObservation({
    asOf:now,observation:{observationHash:record.observationHash},
    stock:{symbol:code,source:meta.source,provider:meta.provider,priceBasis:meta.priceBasis,observedAt:meta.receivedAt,bars}
- },{tradingDates:calendar.tradeDates});
+ },{tradingDates:calendar.tradeDates,publicHistory:meta.provider==='sina'});
  if(!input.stock.bars.length)return null;
- return {stock:input.stock,hash:record.observationHash,receivedAt:meta.receivedAt};
+ return {stock:input.stock,provider:meta.provider,hash:record.observationHash,receivedAt:meta.receivedAt};
 }
 function evaluateClose({code,date,basis},{focusBar:b,closeMeasures:m},now,reader){
  if(!m||m.code!==code||m.tradeDate!==date||m.source!=='tencent'||m.scope!=='market-close'||
@@ -64,7 +69,7 @@ function evaluateClose({code,date,basis},{focusBar:b,closeMeasures:m},now,reader
  const stock=original?.stock?{code,bars:original.stock.bars,features:{...original.stock.features,...features}}:{code,features};
  const result=evaluateResearch36({stock,asOf:now});
  if(original?.excluded)result.excludedHistory=original.excluded;
- if(original?.stock)result.originalHistory={hash:original.hash,receivedAt:original.receivedAt,bars:stock.bars.length,priceBasis:'unadjusted'};
+ if(original?.stock)result.originalHistory={provider:original.provider,hash:original.hash,receivedAt:original.receivedAt,bars:stock.bars.length,priceBasis:'unadjusted'};
  const {exchangeTurnover,...evidence}=m;
  return {...result,tradeDate:date,scope:basis||m.scope,quoteRecordId:m.quoteRecordId,
   retrospective:true,canTrain:false,evidence:{...evidence,turnoverPct,...(capital?{capital}:{})}};

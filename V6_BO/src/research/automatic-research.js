@@ -203,7 +203,14 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
      throw Error('原行情或同源归档有无效研究证据，拒绝封存');
     stock={...fresh.stock,name:fresh.stock.name||snapshot.data.members.find(x=>x.date===day)?.value?.name||symbol};source='公开行情补采';
     // Keep the earliest proven receipt for unchanged price bars across sessions.
-    record=canPersist()?retain(options.observationRoot,{stock,observedAt:fresh.retrievedAt,context:{sourceEvidence:fresh.provenance,units:fresh.units}}):{stock,observationHash:fresh.rawHash};
+    if(canPersist()){
+     const context={sourceEvidence:fresh.provenance,units:fresh.units};
+     if(stock.provider==='sina'&&fresh.rawEvidence){
+      if(fresh.rawEvidence.sha256!==fresh.provenance?.rawHash)throw Error('日线原始响应与来源不符');
+      context.rawEvidence=require('../core/stock-observation-research').archiveRawEvidence(options.observationRoot,fresh.rawEvidence);
+     }
+     record=retain(options.observationRoot,{stock,observedAt:fresh.retrievedAt,context});
+    }else record={stock,observationHash:fresh.rawHash};
     if(record.stock){if(!stockMatches(record.stock,symbol,stock.provider))throw Error('封存研究证券身份不一致');stock=record.stock;}
    }else{record=saved[0];stock=record?.stock;}
    const capturedAt=clock();if(!timeOK(capturedAt)||capturedAt<received)throw Error('研究时钟发生倒退');

@@ -1156,7 +1156,7 @@ function devices(ctx) {
     const decide=(d,allow)=>review(ctx,host,allow?'允许只读访问':'拒绝访问申请',
       text(d.name||d.ip)+' · '+date(d.ts)+(allow?' 将可访问公开行情与研究结果，不能查看私人资产或修改配置。':' 的本次访问申请将被拒绝。'),async()=>{
         const r=await mutation(ctx,'/api/lock/pending-approve',{req:d.req,allow});
-        if(r?.state!==(allow?'allowed':'denied'))throw Error('审批结果与请求不符，请重新读取');
+        if(r?.state!==(allow?'allowed':'denied')||r.name!==d.name)throw Error('审批结果与请求不符，请重新读取');
         const verified=await loadPending(d.req);
         if(!ctx.signal?.aborted)await reload();
         return {msg:(allow?'已允许只读访问':'已拒绝申请')+(verified?'，已回读待处理列表':'，待核对申请列表')};
@@ -1166,7 +1166,10 @@ function devices(ctx) {
       pendingShown=true;pendingButton.disabled=true;
       try{
         const r=await listPending(passive);if(ctx.signal?.aborted)return false;
-        if(!Array.isArray(r.list)||!Array.isArray(r.recent)||r.stats?.pending!==r.list.length)throw Error('申请统计与清单未能核对');
+        if(!Array.isArray(r.list)||!Array.isArray(r.recent)||r.stats?.pending!==r.list.length||
+           new Set(r.list.map(d=>d?.req)).size!==r.list.length||
+           r.list.some(d=>typeof d?.req!=='string'||!d.req.trim()||typeof d.name!=='string'||
+             !Number.isSafeInteger(d.ts)||d.ts<=0))throw Error('申请统计与清单未能核对');
         pending.replaceChildren(
           notice(Object.entries(stats).map(([k,name])=>name+' '+(Number.isSafeInteger(r.stats[k])?r.stats[k]:'未知')).join(' · ')),
           r.list.length?el('div',{class:'fy-list'},r.list.map(d=>el('article',{class:'fy-item'},el('strong',{},d.name||'新设备'),

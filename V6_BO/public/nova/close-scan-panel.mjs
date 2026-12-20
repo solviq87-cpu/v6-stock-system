@@ -47,6 +47,22 @@ export function mountScan(root,state,path,read,select){
  more.type='button';
  panel.append(element('h3',ranked?'候选池独立综合评分':'六条件历史命中'),element('p',scanFacts(meta)),
    element('p',meta.ruleCoverage.map(r=>'条件 '+r.id+' 命中 '+r.hits+'，未知 '+r.unknown).join(' · ')),list,status,more);
+ if(!ranked&&Array.isArray(meta.shortHistories)&&meta.shortHistories.length){
+  const short=meta.shortHistories.filter(r=>/^\d{6}$/.test(r.code)&&Number.isSafeInteger(r.bars)&&r.bars>=5&&r.bars<21);
+  if(short.length)panel.insertBefore(element('p','未满足 21 根日线，未进入六条件复算 · '+
+    short.map(r=>r.code+' '+r.bars+' 根').join('、')),list);
+ }
+ const conflicts=Array.isArray(meta.turnoverConflicts)?meta.turnoverConflicts.filter(r=>!ranked||r.prescreened):[];
+ if(conflicts?.length && conflicts.length<=meta.counts.invalidHistory && conflicts.every(r=>
+    /^\d{6}$/.test(r.code)&&[r.quoteTurnover,r.historyTurnover].every(Number.isFinite))){
+  const toggle=element('button','查看换手冲突（'+conflicts.length+'）'),detail=element('div','');
+  toggle.type='button';detail.hidden=true;
+  toggle.setAttribute('aria-expanded','false');
+  toggle.onclick=()=>{detail.hidden=!detail.hidden;toggle.setAttribute('aria-expanded',String(!detail.hidden));};
+  detail.append(element('p','交易日 '+meta.day+' · 下列证券未纳入命中及综合评分，最多展示 50 只'));
+  for(const r of conflicts)detail.append(element('p',r.code+' · 腾讯 '+r.quoteTurnover+'% · 同花顺 '+r.historyTurnover+'%'));
+  panel.insertBefore(toggle,list);panel.insertBefore(detail,list);
+ }
  const leaders=sectorFacts(meta);
  if(leaders)panel.insertBefore(element('p',leaders),list);
  root.append(panel);
@@ -66,6 +82,8 @@ export function mountScan(root,state,path,read,select){
       '% · 两日均值 '+x.turnoverEvidence.mean.toFixed(3)+'% · 全市场可能排名 '+x.marketRankRange.join(' 至 ')));
     row.append(element('p','五日均价 '+x.ma5.toFixed(2)+' · 十日 '+x.ma10.toFixed(2)+' · 二十日 '+x.ma20.toFixed(2)+
       ' · 前二十日最高 '+x.high20+' · 成交量 '+(x.reportedVolumeUnit==='shares'?x.reportedVolume+' 股':x.volumeLots+' 手')+' · 换手倍数 '+(x.turnoverRatio??'未知')));
+    if(x.halfLot)row.append(element('p','同花顺原量 '+x.halfLot.shares+' 股 · 腾讯 '+x.reportedVolume+
+      ' 手 · 半手取整差异，成交额按万元取整一致，计算沿用日线手数'));
     if(ranked)row.append(element('p',x.indicators.map(i=>i.label+' '+i.value).join(' · ')+' · 缺项 '+(x.basis.missing?.join('、')||'无')));
     if(select){const b=element('button','查看个股');b.type='button';b.onclick=()=>select(x.code);row.append(b);}
     return row;

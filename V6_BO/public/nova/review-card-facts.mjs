@@ -17,6 +17,14 @@ function result(raw,path){
 }
 export function reviewCardFacts(id,table,raw,{code,date,scan}){
  const facts=[];
+ if(id==='C01'||id==='C12'){
+  const diag=table['/api/diag'],f=diag?.financial;
+  if(diag?.ok===true&&f?.source==='eastmoney'&&f.stale===false&&count(f.total)&&f.total>0&&f.total<=40&&
+     isStrictDateString(f.season)&&/-(03-31|06-30|09-30|12-31)$/.test(f.season)&&
+     isStrictDateString(f.updated)&&f.updated>=f.season&&Number.isSafeInteger(f.receivedAt)&&
+     f.receivedAt>=Date.parse(f.updated+'T00:00:00+08:00')&&f.receivedAt<=Date.now())
+   facts.push('东方财富财报 · 报告期 '+f.season+' · 最新披露页沪深同季 '+f.total+' 家 · 更新 '+f.updated+' · 仅为该页样本');
+ }
  if(table['/api/mobile-digest']?.source==='dated-close-digest')facts.push(digestFacts(table['/api/state'],table['/api/mobile-digest']));
  if(['C01','C02','C17','C38'].includes(id)){
   const pair=table['/api/state']?.external?.items?.margin;

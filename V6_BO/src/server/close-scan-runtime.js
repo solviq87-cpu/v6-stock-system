@@ -8,7 +8,7 @@ const flags={historicalOnly:true,canTrade:false,canNotify:false,decisionUsable:f
 
 function summary(scan){
  const {day,knownAt,snapshotId,counts,ruleCoverage,sources}=scan;
- return {...flags,day,knownAt,snapshotId,counts,ruleCoverage,sources,sectorLeaders:scan.sectors?.top||[]};
+ return {...flags,day,knownAt,snapshotId,counts,ruleCoverage,sources,priorDay:scan.priorDay,shortHistories:scan.shortBars?.slice(0,50),turnoverConflicts:scan.excluded?.slice(0,50),sectorLeaders:scan.sectors?.top||[]};
 }
 // Only attach historical evidence to the HTTP copy, never to the live
 // strategy context. A retained session always takes precedence.
@@ -61,7 +61,7 @@ function page(scan,kind,limit=50,cursor='',frozen=null){
 const stamp=file=>{const st=fs.lstatSync(file,{bigint:true});return [st.dev,st.ino,st.ctimeNs,st.size].join('/');};
 // A worker owns disk IO and CPU. GET requests only page an immutable generation.
 // Cache directories may receive new files while the next generation is built.
-function createCloseScanRuntime({directory,histories,dayOf,archiveFiles=[],sectorsOf=()=>null,warn=()=>{}}){
+function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,archiveFiles=[],sectorsOf=()=>null,warn=()=>{}}){
  let active=null,pending=false,lastKey=null,activeSource=null;
  const source=day=>[stamp(path.join(directory,day+'.json')),...archiveFiles.map(f=>{
   try{return stamp(f);}catch(e){if(e.code==='ENOENT')return '-';throw e;}
@@ -77,9 +77,9 @@ function createCloseScanRuntime({directory,histories,dayOf,archiveFiles=[],secto
   try{
    const day=dayOf();
    if(!isAShareCalendarDate(day)){active=null;lastKey=null;return;}
-   const original=source(day),key=[day,original,...histories.map(stamp)].join('|');
+   const priorDay=priorDayOf(day),original=source(day),key=[day,priorDay,original,...histories.map(stamp)].join('|');
    if(key===lastKey&&active)return;
-   const worker=new Worker(__filename,{workerData:{kind:'close-market',directory,histories,day,sectors:sectorsOf(day)}});
+   const worker=new Worker(__filename,{workerData:{kind:'close-market',directory,histories,day,priorDay,sectors:sectorsOf(day)}});
    pending=true;
    const timeout=setTimeout(()=>worker.terminate(),120000);
    timeout.unref();
@@ -97,8 +97,10 @@ function createCloseScanRuntime({directory,histories,dayOf,archiveFiles=[],secto
  }
  const timer=setInterval(refresh,300000);timer.unref();
  setImmediate(refresh);
- function chart(code,day){
+ function chart(code,day,snapshotId){
   const scan=read();
+  if(snapshotId!=null&&(!scan||scan.snapshotId!==snapshotId||scan.day!==day||!scan.reportedBars.has(code)))
+   throw Error('收盘批次已变更，或该证券没有经核验的实报日线');
   if(!scan||scan.day!==day)return null;
   return require('../core/close-market-scan').reportedHistory(scan,histories,code);
  }
@@ -106,6 +108,6 @@ function createCloseScanRuntime({directory,histories,dayOf,archiveFiles=[],secto
 }
 if(!isMainThread&&workerData?.kind==='close-market'){
  const {directory,histories,day}=workerData;
- parentPort.postMessage(buildCloseScan(directory,histories,day,Date.now(),workerData.sectors));
+ parentPort.postMessage(buildCloseScan(directory,histories,day,Date.now(),workerData.sectors,workerData.priorDay));
 }
 module.exports={createCloseScanRuntime,summary,page,display};

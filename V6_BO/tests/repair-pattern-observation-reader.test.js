@@ -194,3 +194,23 @@ test('unavailable archive roots are read-only and do not create a new collection
   assert.equal(createRepairObservationReader({root: absent, clock: () => NOW}).read('600000'), null);
   assert.equal(fs.existsSync(absent), false);
 });
+
+test('snapshot review alone reads Sina shares and rejects altered bytes or mismatched codes', async t => {
+  const {root, reader} = fixture(t);
+  const {fetchSinaHistory, archivedSinaRows} = require('../src/research/public-history-fallback');
+  const data = rows().map(({date, open, high, low, close, volume}) => ({day: date, open, high, low, close, volume}));
+  const raw = Buffer.from(JSON.stringify({result: {status: {code: 0}, data}}));
+  const symbol = '688049', request = async () => ({raw, status: 200});
+  const f = await fetchSinaHistory({symbol}, {request});
+  assert.equal((await fetchSinaHistory({symbol}, {request: async () => ({raw, status: 503})})).stock, null);
+  assert.throws(() => archivedSinaRows('688048', f.provenance, raw));
+  const rawEvidence = archiveRawEvidence(root, f.rawEvidence);
+  retainStockObservation(root, {stock: f.stock, observedAt: NOW,
+    context: {sourceEvidence: f.provenance, units: f.units, rawEvidence}});
+  assert.equal(reader.read(symbol), null);
+  const review = () => createRepairObservationReader({root, closeReview: true}).read(symbol);
+  assert.equal(review().rows.at(-1).volume, data.at(-1).volume);
+  raw[1] ^= 1;
+  fs.writeFileSync(path.join(root, 'source-responses', rawEvidence.sha256 + '.json'), raw);
+  assert.equal(review(), null);
+});

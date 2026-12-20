@@ -117,7 +117,7 @@ def build():
     report = json.loads(read(proof))
     proofs = {}
     market = 'fayo-1149-market-close.json'
-    for name in ('fayo-1149-read-delta.json', 'fayo-1149-business.json', market):
+    for name in ('fayo-1149-read-delta.json', 'fayo-1149-business.json', 'fayo-1149-financial.json', market):
         delta = json.loads(read(name))
         additions, reads, updated = evidence(tasks, report, delta)
         require(proofs.keys().isdisjoint(updated), '重复覆盖已核验编号')
@@ -135,10 +135,49 @@ def build():
             '缺少设备权限、拒绝或回读证据')
     for pool, key in [('matches','matched'),('scores','scored')]:
         require(delta['linked'][pool]['rows'] == delta['closeScan']['counts'][key] > 0, '分页未对账')
+    link_file = 'fayo-1149-links.json'
+    links = json.loads(read(link_file))
+    scan = links['closeScan']
+    c = scan['counts']
+    require(links['day'] == scan['day'] == report['closeScan']['day'] and
+            scan['historicalOnly'] is True and links['staleSnapshotRejected'] is True and
+            all(scan[k] is False for k in ('canTrade','canNotify','liveCertified','decisionUsable')) and
+            c['observed'] + c['unobserved'] == c['roster'] and
+            c['marketTurnoverInputs'] <= c['observed'] and
+            c['evaluated'] + c['invalidHistory'] + c['missingHistory'] +
+            c['excludedByPolicy'] + c['outsideBoard'] + c['missingCapital'] == c['observed'],
+            '收盘批次、分母或用途冲突')
+    for pool, key in [('matches','matched'),('scores','scored')]:
+        sample = links['linked'][pool]
+        history = sample['originalHistory']
+        require(sample['rows'] == c[key] > 0 and len(sample['fourteen']) == 14 and
+                sum(sample['ruleCounts'].values()) == sample['rules'] == 36 and
+                history['priceBasis'] == 'unadjusted' and history['bars'] >= 120 and
+                re.fullmatch('[a-f0-9]{64}', history['hash']) and sample['quoteRecordId'] and
+                sample['code'] in sample['chart'] and scan['day'] in sample['chart'], '收盘个股证据缺失')
     # POST evidence stays separate from the GET card denominator.
     permission = {'RT032','RT033'} | {f'FD{i:03d}' for i in range(59,66)}
     require(permission <= tasks.keys() - signed and permission.isdisjoint(fields), '权限任务口径变化')
     proofs.update(dict.fromkeys(permission, market))
+    access_file = 'fayo-1149-access.json'
+    access = json.loads(read(access_file))
+    require(access['card']=='C15' and access['actions']==[
+        dict(width=w, decision=d, pendingBefore=1, pendingAfter=0, applicantConfirmed=True, identityMatched=True)
+        for w,d in [(390,'allowed'),(1440,'denied')]], '设备页缺少双向回执')
+    guarded = {(route,role,method,'denied')
+               for route in ('fast-stock-moves/watch','research/evidence-workbench')
+               for role in ('anonymous','view') for method in ('GET','POST')}
+    require(len(access['accessChecks'])==8 and set(map(tuple, access['accessChecks']))==guarded,
+            '未核对自选和模板的权限拒绝')
+    business_file = 'fayo-1149-business.json'
+    business = json.loads(read(business_file))
+    require(business['saved']==dict(limit=20,items=1,templateCount=1,revision=1,
+            replayMatched=True,invalidWritePreserved=True) and business['watch']['name'] and
+            business['watch']['condition']['price']>0, '模板或自选写入未核对')
+    writes = {'RT016','RT072','FN055','FN056','FD093','FD094','FD095','FD163','FD164','FD165','FD166'}
+    require(writes <= (tasks.keys()-signed) and writes.isdisjoint(fields), '写入与只读任务重复')
+    for key in writes:
+        proofs[key] = business_file if key.startswith('FD') else access_file
     # IDs in the old 390 but in neither 307 nor E43 have already left the
     # development queue. Carry them as integration candidates until verified.
     trading = {'MD15', 'MD16', 'MD36', 'FD137', 'FD182', 'FD200', 'FD229'}
@@ -154,6 +193,11 @@ def build():
     for k, r in tasks.items():
         entry = dict(id=k, signed=k in signed)
         issues = list(problems.get(k, []))
+        if k in ('C03','C06','C20'):
+            entry['reviewProof'] = link_file
+        if k == 'FD031':
+            require(fields[k] == {'C06':'ok-null'}, '历史日线不得带入实时报价时点')
+            issues.append('历史日线按原契约必须为空，不计实值')
         if k in proofs:
             entry['proof'] = proofs[k]
         if k in fields:
@@ -169,6 +213,11 @@ def build():
             status, reason = 2, '待自然盘中时效或同批报价'
         elif k in external or k in outside:
             status, reason = 4, 'D24' if k in external else 'E43'
+        elif k in writes:
+            status, reason = 0, ('C15 编辑审批界面与申请端核对' if k.startswith('FN') else
+                                 '模板及自选写入、重读、拒绝与保留验证')
+            if k.startswith('RT'):
+                entry['writeProof'] = business_file
         elif k in permission:
             status, reason = 0, 'C15 原页面证据及临时实例真实双角色 POST、拒绝和回读'
         elif k in fields and all(x == 'ok' for x in fields[k].values()):

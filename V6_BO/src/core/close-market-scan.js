@@ -17,13 +17,16 @@ function prescreen(stocks,day){
 
 const supported=['ths','em','tx'];
 const permissions={liveCertified:false,canTrade:false,canNotify:false,decisionUsable:false,historicalOnly:true};
+// Rates are reported in percentage points. Preserve the 0.011 limit
+// at the decimal boundary despite binary subtraction error.
+const turnoverConflict=(a,b)=>Math.abs(a-b)>0.011+Number.EPSILON*Math.max(1,a,b);
 function evaluate(q,k,day,now,onHistory,onScorer){
  const row=reviewSecurity(q,k,day,now,supported,onHistory);
  if(!row)return null;
  const bars=k.rows,last=bars.at(-1);
  if(['open','high','low'].some(field=>!Number.isFinite(q[field])||last[field]!==q[field])||
    !Number.isFinite(q.turnover)||q.turnover<0||q.turnover>100||
-   last.turnover!=null&&Math.abs(last.turnover-q.turnover)>0.011)return null;
+   last.turnover!=null&&turnoverConflict(last.turnover,q.turnover))return null;
  // Reject a partial denominator even if the live scan's available-day
  // mean would have produced a value from one or two records.
  if(!bars.slice(-6,-1).every(b=>Number.isFinite(b.turnover)&&b.turnover>0)){
@@ -54,6 +57,8 @@ function evaluate(q,k,day,now,onHistory,onScorer){
  onScorer?.(score);
  return {code:q.code,name:q.name,price:q.price,pct:q.pct,turnover:q.turnover,volumeLots:last.volume,
   reportedVolume:q.volume,reportedVolumeUnit:q.volumeUnit,
+  ...(q.volumeUnit==='lots'&&last.volume!==q.volume?{halfLot:{shares:last.reportedVolumeShares,
+   amount:last.amount,quoteAmount:q.amount,amountUnit:'CNY'}}:{}),
   quoteSource:q.quoteSource,quoteAt:q.quoteAt,receivedAt:q.receivedAt,historySource:k.src,historyThrough:day,
   historyReceivedAt:k.receivedAt,barCount:bars.length,priceBasis:q.priceBasis,historyBasis:k.adjust,
   ma5:row.ma5,ma10:row.ma10,ma20:row.ma20,high20:row.high20,turnoverRatio:row.turnoverRatio,
@@ -70,14 +75,15 @@ function reportedHistory(scan,historyDirs,code){
  const history=readBars(historyDirs[saved.index],code);
  if(history.code!==code||history.rows?.at(-1)?.date!==scan.day||barsHash(history)!==saved.hash)
   throw Error('日线归档已变化，请等候下一批核验');
- return {history,rows:history.rows,meta:{cacheLayer:'disk',targetDate:scan.day}};
+ return {history,rows:history.rows,quote:saved.quote,snapshotId:scan.snapshotId,meta:{cacheLayer:'disk',targetDate:scan.day}};
 }
 function readBars(dir,code){
  return readBoundedJson(path.join(dir,code+'.json'),{maxBytes:2*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
 }
 // Run away from the HTTP thread. One pass visits every received security;
 // unavailable candles are not counted as non-hits or zero-score candidates.
-function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null){
+function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,priorDay=null){
+ if(priorDay!==null&&(!isAShareCalendarDate(priorDay)||priorDay>=day))throw Error('前一交易日无效');
  const state={marketClock:{trading:false},closeSession:{day,archiveOnlyRead:true}};
  const context=localReviewContext(state,directory);
  if(!context||!historyDirs.length||historyDirs.length>3)throw Error('没有核实的收盘名册或日线目录');
@@ -91,7 +97,7 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null){
  const reportedBars=new Map();
  const labels=require('./close-labels').closeLabels();
  const allRows=[],turnovers=new Map(),scorers=new Map();
- const candidates=[],items=[],sources={};let knownAt=breadth.knownAt;
+ const candidates=[],items=[],sources={},excluded=[],shortBars=[];let knownAt=breadth.knownAt;
  for(const q of stocks){
   const eligible=Number.isFinite(q.floatCap)&&q.floatCap>=40e8&&!A.isJunkName(q.name);
   if(!Number.isFinite(q.floatCap)||q.floatCap<=0)counts.missingCapital++;
@@ -103,23 +109,38 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null){
    catch(e){if(e.code==='ENOENT')continue;invalid=true;break;}
    const record=bars=>{
     const mean=twoDayTurnover(q,bars,day),previous=bars.at(-2);
-    if(mean==null||q.turnover>100||previous.turnover>100||previous.suspended===true)return;
+    if((priorDay!==null&&previous?.date!==priorDay)||mean==null||q.turnover>100||previous.turnover>100||previous.suspended===true)return;
     turnovers.set(q.code,{code:q.code,mean,previousDay:previous.date,previousTurnover:previous.turnover,source:k.src,receivedAt:k.receivedAt});
     knownAt=Math.max(knownAt,k.receivedAt);
    };
    if(eligible){
     row=evaluate(q,k,day,now,record,score=>{if(set.has(q.code))scorers.set(q.code,score);});
-    if(!row)invalid=true;
+    if(!row){
+     invalid=true;
+     // A short listing can contribute two-day turnover without
+     // satisfying the full price-history window. Never pad the series.
+     if(k?.rows?.length<21){
+      const short=comparableHistory(q,k,day,now,supported,true);
+      if(short){
+       record(short);
+       shortBars.push({code:q.code,bars:short.length});
+      }
+     }
+     const b=k?.rows?.at(-1);
+     if(b?.date===day&&k.code===q.code&&k.src==='ths'&&Number.isFinite(b.turnover)&&
+        Number.isFinite(q.turnover)&&turnoverConflict(b.turnover,q.turnover))
+      excluded.push({code:q.code,quoteTurnover:q.turnover,historyTurnover:b.turnover,prescreened:set.has(q.code)});
+    }
     else {
      labels.add(q,k.rows);
      if(k.amountUnit==='CNY'&&k.amountMethod==='reported'&&
         k.rows.every(b=>Number.isFinite(b.amount)&&b.amount>=0&&b.volume>0&&
           (b.amountMethod==null||b.amountMethod==='reported')&&
           (b.amountStatus==null||b.amountStatus==='reported')))
-      reportedBars.set(q.code,{index:historyDirs.indexOf(dir),hash:barsHash(k)});
+      reportedBars.set(q.code,{index:historyDirs.indexOf(dir),hash:barsHash(k),quote:q});
     }
    }else{
-    const bars=comparableHistory(q,k,day,now,supported);
+    const bars=comparableHistory(q,k,day,now,supported,true);
     if(bars)record(bars);
    }
    break;
@@ -183,7 +204,7 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null){
  candidates.sort((a,b)=>b.score-a.score||b.basis.avail-a.basis.avail||a.code.localeCompare(b.code));
  const totalSignals=items.reduce((sum,x)=>sum+x.hit.length,0);
  const learning=labels.report();
- const snapshotId=createHash('sha256').update(JSON.stringify({day,knownAt,counts,items,candidates,ruleCoverage,sources,learning,sectors,reportedBars:[...reportedBars]})).digest('hex').slice(0,24);
- return {day,knownAt,snapshotId,counts,ruleCoverage,sources,totalSignals,items,candidates,learning,sectors,reportedBars};
+ const snapshotId=createHash('sha256').update(JSON.stringify({day,knownAt,priorDay,excluded,shortBars,counts,items,candidates,ruleCoverage,sources,learning,sectors,reportedBars:[...reportedBars]})).digest('hex').slice(0,24);
+ return {day,knownAt,snapshotId,priorDay,excluded,shortBars,counts,ruleCoverage,sources,totalSignals,items,candidates,learning,sectors,reportedBars};
 }
 module.exports={prescreen,buildCloseScan,evaluate,reportedHistory};

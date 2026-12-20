@@ -285,14 +285,19 @@ async function fetchMarginThrottled() {
 // ── 财报（业绩预告/财报季，A股年报季报）── datacenter-web RPT_LICO_FN_CPD（2026-10-13 实测可用）
 //    行含 BASIC_EPS/PARENT_NETPROFIT/YSTZ(营收同比)/SJLTZ(净利润同比)/DATATYPE(2025年 年报)。
 //    解禁/增减持/调研/舆情/汇率 本网络报表未注册→诚实降级。
-const FIN_URL = 'https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_LICO_FN_CPD&columns=SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_MARKET,REPORTDATE,BASIC_EPS,PARENT_NETPROFIT,YSTZ,SJLTZ,DATATYPE,UPDATE_DATE&pageSize=40&sortColumns=UPDATE_DATE&sortTypes=-1&source=WEB&client=WEB';
+const FIN_URL = 'https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_LICO_FN_CPD&columns=SECUCODE,SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_MARKET,REPORTDATE,BASIC_EPS,PARENT_NETPROFIT,YSTZ,SJLTZ,DATATYPE,UPDATE_DATE&pageSize=40&sortColumns=UPDATE_DATE&sortTypes=-1&source=WEB&client=WEB&filter='+encodeURIComponent('(SECURITY_TYPE_CODE="058001001")');
 function normalizeFinancialPage(j,receivedAt){
  if(!extClock(receivedAt)||j?.success!==true||!Array.isArray(j.result?.data)||!j.result.data.length||j.result.data.length>40)
   throw Error('财报原始报表无效');
  const day=extDay(receivedAt),valid=[];
  for(const r of j.result.data){
-  if(!r||typeof r!=='object'||typeof r.SECURITY_CODE!=='string'||!/^\d{6}$/.test(r.SECURITY_CODE)||
-     !(typeof r.TRADE_MARKET==='string'&&/沪|深/.test(r.TRADE_MARKET)||typeof r.SECUCODE==='string'&&/(SH|SZ)$/i.test(r.SECUCODE)))continue;
+  // A page of all security types can consist entirely of NEEQ
+  // corrections. Filter upstream, then cross-check the exchange locally.
+  if(!r||typeof r.SECURITY_CODE!=='string')continue;
+  const exchange=/^(?:60|68)\d{4}$/.test(r.SECURITY_CODE)?'SH':/^(?:00|30)\d{4}$/.test(r.SECURITY_CODE)?'SZ':null;
+  if(!exchange||r.SECUCODE!=null&&r.SECUCODE!==r.SECURITY_CODE+'.'+exchange)continue;
+  const market=typeof r.TRADE_MARKET==='string'?r.TRADE_MARKET.trim():'';
+  if(market?!(exchange==='SH'?/^(沪|上交所)/:/^(深|深交所)/).test(market):!r.SECUCODE)continue;
   const reportdate=marginDay(r.REPORTDATE);
   if(!reportdate||reportdate>day||!/-(03-31|06-30|09-30|12-31)$/.test(reportdate))continue;
   const updatedSrc=typeof r.UPDATE_DATE==='string'&&r.UPDATE_DATE.length<=64?r.UPDATE_DATE:null;
@@ -550,5 +555,5 @@ function initExternalData(S, { isPrimary = true, intervalMs = 60 * 1000 } = {}) 
   return { tick };
 }
 
-module.exports = { archivedMargin, initExternalData, fetchMarginDay, fetchAll, loadExt, mergeExt, EXT_FILE, normalizeSseMarginSummary, normalizeSzseMarginSummary, combineMarginSummaries, MARGIN_MIN_INTERVAL_MS,
+module.exports = { archivedMargin, initExternalData, fetchFinancials, fetchMarginDay, fetchAll, loadExt, mergeExt, EXT_FILE, normalizeSseMarginSummary, normalizeSzseMarginSummary, combineMarginSummaries, MARGIN_MIN_INTERVAL_MS,
   prepareExternalSnapshot,displayExternalSnapshot };

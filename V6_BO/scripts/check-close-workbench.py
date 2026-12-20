@@ -1,5 +1,6 @@
 """Run the native editor and read-only market review against a disposable server."""
 import argparse
+from collections import Counter
 import hashlib
 import json
 import os
@@ -18,7 +19,7 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def launch(directory, quotes, observations, breadth, port):
+def launch(directory, quotes, observations, breadth, port, financial=False):
     for name in ['public', 'src', 'config', 'scripts', 'strategies', 'server']:
         shutil.copytree(ROOT / name, directory / name)
     for source in [*ROOT.glob('*.js'), ROOT / 'package.json']:
@@ -40,6 +41,15 @@ def launch(directory, quotes, observations, breadth, port):
         archive = directory / 'data' / 'close-review-reports'
         archive.mkdir(parents=True, exist_ok=True)
         (archive / (report['day'] + '.json')).write_text(json.dumps(report))
+    if financial:
+        # Run only the original financial supplier in this disposable copy.
+        subprocess.run(['node','-e',"""
+          const fs=require('node:fs');
+          require('./external_data').fetchFinancials().then(f=>{
+            fs.writeFileSync('external_data.json',JSON.stringify({items:{financials:f},ok:{financials:true},fail:{}}),
+              {flag:'wx',mode:0o600});
+          });
+        """], cwd=directory, env=env, check=True, timeout=25)
     process = subprocess.Popen(['node', 'server.js'], cwd=directory, env=env,
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return process, password
@@ -61,7 +71,7 @@ def check_scan(page, base, day, quotes):
     return dict(day=day, sample=len(quotes), components=scored)
 
 
-def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False, pools=False):
+def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False, pools=False, financial=False, links=False, access_ui=False):
     page = browser.new_page(service_workers='block')
     page.set_default_timeout(60000)
     errors = []
@@ -71,6 +81,71 @@ def verify(browser, base, password, quotes, breadth, scan=False, delta=False, bu
     token = login.json()['token']
     page.add_init_script("localStorage.setItem('qd_device'," + json.dumps(token) +
                          ");localStorage.setItem('qd_role','edit')")
+    if access_ui:
+        headers = {'Authorization':'Bearer '+token,'Origin':base}
+        viewer = secrets.token_hex(18)
+        setup = page.request.post(base+'/api/lock/setup',headers=headers,
+                                  data=dict(role='view',password=viewer,currentPassword=password)).json()
+        assert setup['ok']
+        evidence = []
+        boundaries = []
+        for width, allow in [(390, True), (1440, False)]:
+            page.set_viewport_size(dict(width=width,height=900))
+            label = '只读访问核验'+str(width)
+            pending = page.request.post(base+'/api/lock/unlock',data=dict(
+                role='view',fp='FAYO_QA_REVIEW_'+str(width),password=viewer,name=label)).json()
+            assert pending['pending']
+            page.goto(base+'/nova/index.html#/settings/devices')
+            main = page.locator('.fy-main')
+            with page.expect_response(lambda r: '/api/lock/pending-list' in r.url and r.request.method=='POST') as read:
+                main.get_by_role('button',name='读取访问申请',exact=True).click()
+            items = read.value.json()
+            assert items['stats']['pending'] == len(items['list']) == 1
+            row = items['list'][0]
+            assert pending['req'] == row['req'] and label in row['name'] and 0 < row['ts'] <= time.time()*1000
+            card = main.locator('article').filter(has_text=label)
+            card.get_by_role('button',name='允许' if allow else '拒绝',exact=True).click()
+            dialog = page.get_by_role('alertdialog')
+            expect(dialog).to_contain_text(row['name'])
+            with page.expect_response(lambda r: '/api/lock/pending-approve' in r.url) as write:
+                with page.expect_response(lambda r: '/api/lock/pending-list' in r.url and r.request.method=='POST') as readback:
+                    dialog.get_by_role('button',name='确认执行').click()
+            response = write.value.json()
+            decided = 'allowed' if allow else 'denied'
+            assert response['ok'] and response['name']==row['name'] and response['state']==decided
+            after = readback.value.json()
+            assert after['stats']['pending']==0 and after['list']==[] and after['recent'][0]['state']==decided
+            expect(main.get_by_text('没有待处理的访问申请',exact=False).first).to_be_visible()
+            applicant = page.request.get(base+'/api/lock/pending-status?req='+pending['req']).json()
+            assert applicant['state']==decided and bool(applicant.get('token'))==allow
+            if allow:
+                for route, query, body in [
+                    ('fast-stock-moves/watch', '',dict(code=quotes[0]['code'],enabled=True)),
+                    ('research/evidence-workbench','?mode=templates',
+                     dict(action='save-template',raw='精选评分前5且股价低于20元',
+                          requestId=secrets.token_hex(16),expectedRevision=0))
+                ]:
+                    url = base+'/api/'+route
+                    def read_private():
+                        data = page.request.get(url+query,headers=headers).json()
+                        assert data['ok']
+                        return data['items'] if 'items' in data else data['result']['templates']
+                    assert read_private() == []
+                    for role, auth in [('anonymous',{'Origin':base}),('view',{'Origin':base,
+                            'Authorization':'Bearer '+applicant['token']})]:
+                        for method in ('GET','POST'):
+                            response = page.request.fetch(url+(query if method=='GET' else ''),method=method,
+                                headers=auth,data=body if method=='POST' else None)
+                            denied = response.json()
+                            assert denied.get('ok') is not True and not {'result','items'}.intersection(denied)
+                            assert response.status==403 or denied.get('locked') is True
+                            boundaries.append([route,role,method,'denied'])
+                    assert read_private() == []
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            evidence.append(dict(width=width,decision=decided,pendingBefore=1,pendingAfter=0,
+                                 applicantConfirmed=True,identityMatched=True))
+        assert not errors, errors
+        return dict(card='C15',actions=evidence,accessChecks=boundaries)
     meta = None
     if os.environ.get('V6_CLOSE_HISTORY_DIR'):
         for _ in range(120):
@@ -85,6 +160,29 @@ def verify(browser, base, password, quotes, breadth, scan=False, delta=False, bu
     totals = json.loads((breadth / (day + '.json')).read_text())['summary']
     coverage = str(totals['observed']) + '/' + str(totals['universeSize'])
     page.locator('#outMarket').filter(has_text=coverage).wait_for(state='attached')
+    if financial:
+        result = page.evaluate("""async code=>{
+          const {createClient}=await import('/nova/client.js');
+          const {readCardEvidence}=await import('/nova/card-audit.mjs');
+          const {api}=createClient(),path='/api/diag',fields=[],routes={},observed={};
+          let receipt;
+          const read=async (...args)=>{
+            const d=await api(...args);
+            if(args[0]===path)receipt=d.financial;
+            return d;
+          };
+          const {cards}=await readCardEvidence({api:read,code,role:'edit',onlyPaths:[path],signal:new AbortController().signal});
+          for(const c of cards){
+            for(const r of c.routes)if(r.path===path)routes[path]=r.reason;
+            for(const f of c.fields)if(f.route===path)fields.push([c.cardId,f.route,f.field,f.state]);
+            observed[c.cardId]=c.facts.find(t=>t.startsWith('东方财富财报'));
+          }
+          if(!receipt?.season||!receipt.total||!['C01','C12'].every(k=>observed[k]?.includes(receipt.season)))
+            throw Error('financial readback failed '+JSON.stringify({observed,receipt,routes}));
+          return {routes,fields,receipt,observed};
+        }""",quotes[0]['code'])
+        assert not errors, errors
+        return dict(day=day,**result)
     if pools:
         assert meta and meta['day'] == day
         headers = {'Authorization':'Bearer '+token, 'Origin':base}
@@ -182,9 +280,33 @@ def verify(browser, base, password, quotes, breadth, scan=False, delta=False, bu
           const condition={direction:'above',price,approachDistance:0,expiresAt:Date.now()+86400000};
           const post=(path,body)=>api(path,{method:'POST',body});
           const raw='精选评分前5且股价低于20元';
-          await post(watch,{code,enabled:true,condition});
-          await post(work,{action:'save-template',raw,requestId:crypto.randomUUID(),expectedRevision:0});
-          const reload=await api(watch),templates=(await api(work+'?mode=templates')).result.templates;
+          const {writeWatch}=await import('/nova/account-write.mjs');
+          let written;
+          const native=async (path,opts)=>{
+            const reply=await api(path,opts);
+            if(path===watch&&opts.method==='POST')written=reply;
+            return reply;
+          };
+          const ctx={api:native,role:'edit',signal:new AbortController().signal};
+          const reload=await writeWatch(ctx,{code,enabled:true,condition});
+          if(!written?.ok||written.limit!==reload.limit||!written.limit||
+             JSON.stringify(written.items)!==JSON.stringify(reload.items))throw Error('自选写读不一致');
+          const input={action:'save-template',raw,requestId:crypto.randomUUID(),expectedRevision:0};
+          const saved=await post(work,input),replay=await post(work,input);
+          const templates=(await api(work+'?mode=templates')).result.templates;
+          if(saved.ok!==true||saved.result?.raw!==raw||saved.result.revision!==1||
+             saved.result.canTrade!==false||saved.result.id!==replay.result?.id||
+             replay.result?.revision!==1||saved.result.templates?.length!==1||
+             saved.result.templates[0].id!==templates[0]?.id)throw Error('模板版本冲突');
+          for(const [path,body] of [[work,{...input,requestId:crypto.randomUUID()}],
+             [watch,{code,enabled:true,condition:{...condition,price:0}}]]){
+            let rejected=false;
+            try{await post(path,body);}catch{rejected=true;}
+            if(!rejected)throw Error('应拒绝无效价格或旧版本');
+          }
+          if(JSON.stringify((await api(watch)).items)!==JSON.stringify(reload.items)||
+             JSON.stringify((await api(work+'?mode=templates')).result.templates)!==JSON.stringify(templates))
+            throw Error('失败写入影响原记录');
           const row=reload.items.find(x=>x.code===code);
           if(!name||row?.name!==name||Object.keys(condition).some(k=>condition[k]!==row?.condition?.[k])||
             templates.length!==1||templates[0].raw!==raw)throw Error('business readback mismatch '+JSON.stringify([code,name,row]));
@@ -194,7 +316,9 @@ def verify(browser, base, password, quotes, breadth, scan=False, delta=False, bu
             for(const r of c.routes)if(paths.includes(r.path))routes[r.path]=r.reason;
             for(const f of c.fields)if(paths.includes(f.route))fields.push([c.cardId,f.route,f.field,f.state]);
           }
-          return {routes,fields,watch:row,raw,snapshotId:data.snapshotId};
+          return {routes,fields,watch:row,raw,snapshotId:data.snapshotId,
+            saved:{limit:written.limit,items:written.items.length,templateCount:templates.length,
+             revision:saved.result.revision,replayMatched:true,invalidWritePreserved:true}};
         }""", day)
         assert len(result['routes']) == 2 and result['snapshotId'] == meta['snapshotId']
         page.locator('#inCode').fill(quotes[0]['code'])
@@ -262,6 +386,50 @@ def verify(browser, base, password, quotes, breadth, scan=False, delta=False, bu
                 for width in [390, 1440]:
                     page.set_viewport_size(dict(width=width, height=900))
                     page.wait_for_function('document.documentElement.scrollWidth <= innerWidth')
+                if links:
+                    toggle = node.get_by_text('查看换手冲突',exact=False).first
+                    conflicts = [r for r in meta['turnoverConflicts'] if kind=='matches' or r['prescreened']]
+                    if conflicts:
+                        toggle.click()
+                        for row in conflicts:
+                            expect(node).to_contain_text(row['code']+' · 腾讯 ')
+                    with page.expect_response(lambda r: '/api/analyze?' in r.url and 'snapshot=' in r.url) as response:
+                        node.locator('details').first.get_by_text('查看个股',exact=True).click()
+                    detail = response.value.json()
+                    assert detail.get('closeSnapshotId') == meta['snapshotId'], detail.get('error')
+                    assert detail['code'] == codes[0] and detail['asOf'] == day
+                    review = detail['fourteenReview']
+                    assert review['status']=='available' and len(review['items'])==14, review.get('reason')
+                    expect(page.locator('#metaKline')).to_contain_text('实报成交额',timeout=20000)
+                    expect(page.locator('#outBasis')).to_contain_text('/14')
+                    with page.expect_response(lambda r: '/api/research/strategy36?' in r.url and 'snapshot=' in r.url) as run:
+                        page.get_by_text('复核 '+day+' 的 36 条规则',exact=True).click()
+                    outcome = run.value.json()
+                    assert outcome.get('ok') is True, outcome.get('error')
+                    expect(page.locator('[data-rule]')).to_have_count(36)
+                    assert outcome['closeSnapshotId'] == meta['snapshotId']
+                    assert outcome['result']['quoteRecordId'] == review['quoteRecordId']
+                    states = Counter(e['status'] for e in outcome['result']['evaluations'])
+                    assert sum(states.values()) == 36
+                    assert outcome['result']['canTrain'] is False and review['canTrade'] is False
+                    linked[kind].update(code=codes[0],originalHistory=outcome['result'].get('originalHistory'),ruleCounts=dict(states),reportSource=review['historySource'],
+                        availableAt=review['availableAt'],quoteRecordId=review['quoteRecordId'],
+                        fourteen=[dict(i=r['i'],state='unknown' if r.get('unknown') else 'hit' if r.get('ok') else 'miss')
+                                  for r in review['items']], rules=page.locator('[data-rule]').count(),
+                        chart=page.locator('#metaKline').text_content(),conflicts=len(conflicts))
+    if links:
+        assert meta and not errors,errors
+        # A real snapshot's URL must not quietly fall back to another code,
+        # the online provider or a newer generation.
+        stale = ('0' if meta['snapshotId'][0]!='0' else '1')+meta['snapshotId'][1:]
+        symbol = linked['scores']['code']
+        for route in ['analyze?code='+symbol+'&day='+day,
+                      'kline?prefer=reported&code='+symbol+'&day='+day,
+                      'research/strategy36?symbol='+symbol+'&date='+day]:
+            denial = page.request.get(base+'/api/'+route+'&snapshot='+stale,
+                        headers={'Authorization':'Bearer '+token}).json()
+            assert denial.get('ok') is False and not {'rows','result','currentQuote'}.intersection(denial)
+        return dict(day=day, closeScan=meta, linked=linked, staleSnapshotRejected=True)
     if meta:
         page.goto(base + '/nova/index.html#/lab/learning')
         page.get_by_text('已有学习进度', exact=True).first.click()
@@ -347,10 +515,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ['quotes', 'observations', 'breadth', 'report']:
         parser.add_argument(name, type=Path)
-    parser.add_argument('--pools', action='store_true', help='Read dated matches, dashboard and permission-bound fields')
-    parser.add_argument('--business', action='store_true', help='Verify editor saves against a real ranked security')
-    parser.add_argument('--delta', action='store_true', help='Only read the affected close, ledger and research contracts')
-    parser.add_argument('--scan', action='store_true', help='Compare C03 and C20 on an archive with positive hits')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--access-ui', action='store_true', help='Verify C15 permissions and both decisions on the device page')
+    modes.add_argument('--links', action='store_true', help='Check scan to analysis, candle and 36-rule links')
+    modes.add_argument('--financial', action='store_true', help='Verify original disclosure fetch and both financial diagnostics')
+    modes.add_argument('--pools', action='store_true', help='Read dated matches, dashboard and permission-bound fields')
+    modes.add_argument('--business', action='store_true', help='Verify editor saves against a real ranked security')
+    modes.add_argument('--delta', action='store_true', help='Only read the affected close, ledger and research contracts')
+    modes.add_argument('--scan', action='store_true', help='Compare C03 and C20 on an archive with positive hits')
     args = parser.parse_args()
     if args.report.exists():
         parser.error('Please supply a new report path.')
@@ -362,7 +534,7 @@ def main():
         sock.close()
         base = 'http://127.0.0.1:' + str(port)
         process, password = launch(Path(temp), args.quotes.resolve(), args.observations.resolve(),
-                                   args.breadth.resolve(), port)
+                                   args.breadth.resolve(), port, args.financial)
         try:
             for _ in range(300):
                 if process.poll() is not None:
@@ -376,7 +548,7 @@ def main():
                 raise TimeoutError('Temporary server did not start')
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=shutil.which('chromium'))
-                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools)
+                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools, args.financial, args.links, args.access_ui)
                 browser.close()
             with args.report.open('x') as output:
                 json.dump(report, output, ensure_ascii=False, indent=2)

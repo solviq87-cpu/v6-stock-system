@@ -315,7 +315,7 @@ let matchesPayload = null;
 let poolsView = [];
 let poolPayloadAll = {}; // UI05 全量池回包（state+路由池），与 poolsView 同生同清
 let selectedPool = null;
-let selectedCode = null;
+let selectedCode = null, selectedCloseScan = null;
 let lastKlineRows = [];
 let lastKlineCode = null;
 let fetchedDayBars = null;
@@ -1040,6 +1040,8 @@ async function selectStock(code, source) {
     $('metaStock').innerHTML = '<span class="err">请输入 6 位股票代码。</span>';
     return;
   }
+  if(source==='pool:close')selectedCloseScan=statePayload?.closeScan?.snapshotId;
+  else if(source!=='refresh'&&source!=='period-change')selectedCloseScan=null;
   selectedCode = code;
   updateHash();
   const gStock = ++gen.stock;
@@ -1055,13 +1057,22 @@ async function selectStock(code, source) {
   const stale = () => gStock !== gen.stock || gKline !== gen.kline || selectedCode !== code;
 
   // 个股分析（十四条件同源回包）与 K 线并行，互不遮蔽
-  const analyzeP = apiGet('/api/analyze?code=' + encodeURIComponent(code))
-    .then((d) => ({ ok: true, d }), (e) => ({ ok: false, e }));
   const archivedDay=statePayload?.closeScan?.day;
   const preferReported=archivedDay&&archivedDay===statePayload.localCloseBreadth?.day&&statePayload.marketClock?.trading===false;
-  const klineP = apiGet('/api/kline?code=' + encodeURIComponent(code)+
-    (preferReported?'&prefer=reported&day='+encodeURIComponent(archivedDay):''))
-    .then((d) => ({ ok: true, d }), (e) => ({ ok: false, e }));
+  const snapshot=selectedCloseScan;
+  const read=async path=>{
+    if(snapshot&&(!preferReported||snapshot!==statePayload.closeScan.snapshotId))
+      throw Error('收盘批次已更新，请从候选池重新选择');
+    const chart=path==='/api/kline';
+    const data=await apiGet(path+'?code='+encodeURIComponent(code)+
+      (chart&&preferReported?'&prefer=reported':'')+((chart&&preferReported)||snapshot?'&day='+encodeURIComponent(archivedDay):'')+
+      (snapshot?'&snapshot='+encodeURIComponent(snapshot):''));
+    if(snapshot&&(data.closeSnapshotId!==snapshot||data.code!==code||
+       (chart?data.rows?.at(-1)?.date:data.asOf)!==archivedDay))throw Error('收盘证据日期或批次不一致');
+    return data;
+  };
+  const analyzeP=read('/api/analyze').then(d=>({ok:true,d}),e=>({ok:false,e}));
+  const klineP=read('/api/kline').then(d=>({ok:true,d}),e=>({ok:false,e}));
   const [aRes, kRes] = await Promise.all([analyzeP, klineP]);
   if (stale()) return;
 
@@ -1212,7 +1223,7 @@ async function selectStock(code, source) {
       requestedMarket === gen.market && sessionRole === 'edit';
     try {
       const { appendCloseStrategies } = await import('./close-strategy-panel.mjs');
-      if (current()) appendCloseStrategies($('outBasis'), { code, date: klineLastDay, read: apiGet, current });
+      if (current()) appendCloseStrategies($('outBasis'), { code, date: klineLastDay, read: apiGet, current, snapshot, quoteRecordId:aRes.d?.currentQuote?.quoteRecordId });
     } catch {
       if (current()) $('outBasis').append('收盘规则组件未载入，请刷新。');
     }
@@ -1252,6 +1263,7 @@ function updateHash() {
   const parts = [];
   if (selectedPool) parts.push('pool=' + encodeURIComponent(selectedPool));
   if (selectedCode) parts.push('code=' + selectedCode);
+  if (selectedCode && selectedCloseScan) parts.push('scan='+encodeURIComponent(selectedCloseScan));
   history.replaceState(null, '', parts.length ? '#' + parts.join('&') : location.pathname + location.search);
 }
 document.querySelectorAll('[data-go]').forEach((b) => {
@@ -1948,6 +1960,7 @@ $('btnReviewClosure').onclick=()=>checkReview(true);
   if (hashPool && POOLS22.includes(hashPool)) selectedPool = hashPool;
   if (hashCode && /^\d{6}$/.test(hashCode)) {
     selectedCode=hashCode;$('inCode').value=hashCode;
+    if(hash.has('scan'))selectedCloseScan=/^[a-f0-9]{24}$/.test(hash.get('scan'))?hash.get('scan'):'invalid';
   }
   await refreshAll();
 })();

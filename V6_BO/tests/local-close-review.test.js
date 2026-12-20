@@ -117,3 +117,35 @@ test('STAR turnover keeps exact odd shares and normalizes only the strategy inpu
  assert.equal(reviewSecurity({...star,volume:15024},history,day,at+1000),null);
  assert.equal(reviewSecurity({...star,volume:150,volumeUnit:'lots'},history,day,at+1000),null);
 });
+
+test('half lot requires exact shares, matching OHLC and independently reported rounded amounts',()=>{
+ const {evaluate}=require('../src/core/close-market-scan');
+ const quote={...q,open:104,high:104,low:104,amount:1570000,amountMethod:'reported'};
+ const bar={...rows.at(-1),volume:151,reportedVolumeShares:15050,turnover:6.011,amount:1565200};
+ const read=(patch={},override={})=>evaluate({...quote,...override},{...k,src:'ths',sharesPerLot:100,
+  amountUnit:'CNY',amountMethod:'reported',rows:[...rows.slice(0,-1),{...bar,...patch}]},day,at+1000);
+ assert.equal(read().halfLot.shares,15050);
+ for(const patch of [{reportedVolumeShares:15049},{reportedVolumeShares:15051},{volume:152},{turnover:6.012},
+  {amount:1564900},{high:105}])assert.equal(read(patch),null);
+ assert.equal(read({},{amountMethod:'estimated'}),null);
+});
+
+test('short listings may provide turnover evidence without satisfying the full strategy window',()=>{
+ const {comparableHistory}=require('../src/core/local-close-review');
+ const short={...k,rows:rows.slice(-9)};
+ assert.equal(comparableHistory(q,short,day,at+200),null);
+ assert.equal(comparableHistory(q,short,day,at+200,['tx'],true).length,9);
+ assert.equal(comparableHistory(q,{...k,rows:rows.slice(-4)},day,at+200,['tx'],true),null);
+ assert.equal(comparableHistory(q,{...short,simulated:true},day,at+200,['tx'],true),null);
+});
+
+test('snapshot-bound 36-rule detail forbids cross-scope or ambiguous batch ids',()=>{
+ const {closeQuery}=require('../src/strategy/research36-close');
+ const params={symbol:'000001',date:day,snapshot:'1'.repeat(24)};
+ const read=obj=>closeQuery(new URLSearchParams(obj));
+ assert.equal(read(params).snapshot,params.snapshot);
+ assert.equal(read({...params,snapshot:'no'}),null);
+ assert.equal(read({...params,basis:'szse-turnover'}),null);
+ const dup=new URLSearchParams(params);dup.append('snapshot',params.snapshot);
+ assert.equal(closeQuery(dup),null);
+});

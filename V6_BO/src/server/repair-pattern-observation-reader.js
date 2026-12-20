@@ -127,12 +127,14 @@ function readProvider(root, code, provider, asOf, openDates) {
       evidence.hashBasis !== 'raw-response-bytes' || evidence.sourceTimestamp !== null ||
       !hashOk(evidence.rawHash) || evidence.rawHash !== rawEvidence?.sha256 ||
       !Number.isSafeInteger(rawEvidence?.byteLength) || rawEvidence.byteLength !== evidence.rawByteLength ||
-      units?.price !== 'CNY' || units.volume !== 'shares' || units.sourceVolume !== 'lots-of-100-shares' ||
-      units.volumeMultiplier !== 100 || units.amount !== (provider === 'eastmoney' ? 'CNY' : null)) throw Error('原观察证据或单位缺失');
-  verifyRequest(evidence, provider, code);
+      units?.price !== 'CNY' || units.volume !== 'shares' || units.sourceVolume !== (provider === 'sina' ? 'shares' : 'lots-of-100-shares') ||
+      units.volumeMultiplier !== (provider === 'sina' ? 1 : 100) || units.amount !== (provider === 'eastmoney' ? 'CNY' : null)) throw Error('原观察证据或单位缺失');
+  if (provider !== 'sina') verifyRequest(evidence, provider, code);
   const raw = readPrivateFile(path.join(root, 'source-responses', rawEvidence.sha256 + '.json'), 2 * 1024 * 1024);
   if (raw.length !== rawEvidence.byteLength || crypto.createHash('sha256').update(raw).digest('hex') !== rawEvidence.sha256) throw Error('原响应档案哈希不一致');
-  const response = sourceRows(raw, provider, code), projected = new Map(stock.bars.map(row => [row.date, row]));
+  const response = provider === 'sina' ? require('../research/public-history-fallback').archivedSinaRows(code, evidence, raw) :
+    sourceRows(raw, provider, code);
+  const projected = new Map(stock.bars.map(row => [row.date, row]));
   const classes = new Map(observed.sampleClassification.rows.map(row => [row.date, row.status]));
   const selected = original.bars.slice(-MAX_BARS);
   if (selected.length < MIN_BARS) return null;
@@ -158,7 +160,7 @@ function readProvider(root, code, provider, asOf, openDates) {
     researchOnly: true, verifiedLive: false, canTrade: false, canNotify: false};
 }
 
-function createRepairObservationReader({root, clock = Date.now} = {}) {
+function createRepairObservationReader({root, clock = Date.now, closeReview = false} = {}) {
   if (typeof clock !== 'function') throw Error('观察读取时钟无效');
   const cache = new Map(); let highWater = 0;
   function read(code, {asOf = clock(), minimumDate} = {}) {
@@ -177,7 +179,7 @@ function createRepairObservationReader({root, clock = Date.now} = {}) {
       const calendar = readResearchCalendar({asOf, symbol: code});
       if (calendar.status !== 'available') return null;
       const openDates = new Set(calendar.tradeDates), candidates = [];
-      for (const provider of ['eastmoney', 'tencent']) {
+      for (const provider of (closeReview === true ? ['eastmoney', 'tencent', 'sina'] : ['eastmoney', 'tencent'])) {
         try {
           const value = readProvider(originalRoot, code, provider, asOf, openDates);
           if (value && (!minimumDate || value.rows.at(-1).date >= minimumDate)) candidates.push(value);

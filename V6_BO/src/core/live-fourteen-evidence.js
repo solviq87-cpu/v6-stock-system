@@ -181,10 +181,10 @@ function archivedBoard(code,date,price,archive,now){
    ...sectorReceipts(row,rows,source.status==='retained'?{}:archive,date,now),
    windowDays:count('streak'),limitUpCount:count('limitUpCount')||null,breakCount:count('breakCount'),sealAmount:money('sealAmount'),amount:money('amount')};
 }
-function originalDailyBar(code,history,bar,now){
+function originalDailyBar(code,history,bar,now,delayed=false){
  const date=day(bar?.date);
  if(!date||!stamp(now)||!stamp(history?.receivedAt)||
-    history.receivedAt>now||history.receivedAt<closeTime(date)||history.src!=='tx'||
+    history.receivedAt>now||history.receivedAt<closeTime(date)||(history.src!=='tx'&&!(delayed&&history.src==='ths'))||
     history.adjust!=='qfq'||history.frequency!=='1d'||history.complete===false||
     bar.period!=='day'||bar.periodComplete!==true||bar.volumeStatus!=='reported'||
     !Number.isSafeInteger(bar.volumeShares)||bar.volumeShares<=0||!finite(bar.close)||bar.close<=0)return null;
@@ -259,7 +259,7 @@ function reconcileClose(code,history,bar,batch,now,session,delayed){
     typeof session!=='function'||!session(date)||!Array.isArray(batch.rows)||rejected(batch)||
     bar.code!=null&&bar.code!==code||bar.symbol!=null&&bar.symbol!==code)return null;
  const {dailyEvidenceAvailable,dailyProviderRowsValid,dailyKlineMetadataValid}=require('./kline-source-continuity');
- const original=originalDailyBar(code,history,bar,now);
+ const original=originalDailyBar(code,history,bar,now,delayed);
  if(!original||!dailyProviderRowsValid(history.rows,now)||!dailyKlineMetadataValid(bar,{expectedBasis:'qfq'})||
     !['estimate','reported','missing'].includes(original.amountStatus)||bar.changeBasis!=='qfq-adjacent-session'||
     !finite(bar.adjustedPreviousClose)||!(bar.adjustedPreviousClose>0)||
@@ -277,7 +277,20 @@ function reconcileClose(code,history,bar,batch,now,session,delayed){
     row.halt||row.suspended||row.tradable===false||row.preClose!==prior.close||
     row.price!==original.close||['open','high','low'].some(k=>row[k]!==original[k]))return null;
  const q=require('./stock-measurements').quoteNumbers(row);
- if(q.volumeUnitConflict||q.volumeShares!==original.volumeShares)return null;
+ if(q.volumeUnitConflict)return null;
+ // Compare the dated THS receipt at the original Tencent reporting
+ // precision. Keep each source's actual shares and CNY measurements.
+ const other=history.src==='ths';
+ if(other){
+  const exact=history.rows.at(-1).reportedVolumeShares;
+  // The Beijing feed reports to hundred yuan, Shanghai/Shenzhen to ten thousand.
+  const cnyStep=/^(43|83|87|88|92)/.test(code)?100:10000;
+  if(!delayed||history.sharesPerLot!==100||original.volumeShares!==exact||
+     history.amountMethod!=='reported'||original.amountStatus!=='reported'||
+     !(original.amountYuan>0)||row.amountMethod!=='reported'||q.amountStatus!=='reported'||
+     row.amountUnit!=='CNY'||row.amountConflict||row.amount%cnyStep!==0||Math.abs(row.amount-original.amountYuan)>cnyStep/2||
+     !require('./close-market-scan').evaluate(row,history,date,now))return null;
+ }else if(q.volumeShares!==original.volumeShares)return null;
  // An explicitly reported zero with positive volume is a dispute, not
  // absence and never a verified amount. Keep it only in the review panel.
  const zero=row.amount===0&&row.amountUnit==='CNY';
@@ -295,7 +308,9 @@ function reconcileClose(code,history,bar,batch,now,session,delayed){
  const differs=value=>Math.round(value*100)!==Math.round(turnover*100);
  const turnoverStatus=turnover==null?(row.turnover==null?'missing':'unusable'):original.turnover!=null&&differs(original.turnover)?'different':
    recomputedTurnover==null?'unknown':differs(recomputedTurnover)?'different':'consistent';
- return {code,tradeDate:date,source:'tencent',scope:'market-close',historySource:'tx',quoteAt:row.quoteAt,receivedAt:row.receivedAt,
+ return {code,tradeDate:date,source:'tencent',scope:'market-close',historySource:history.src,
+   ...(other?{historyVolumeShares:original.volumeShares,historyAmountYuan:original.amountYuan,
+     volumeComparison:q.volumeShares===original.volumeShares?'exact':'rounded-lots'}:{}),quoteAt:row.quoteAt,receivedAt:row.receivedAt,
    publishedAt,historyReceivedAt,availableAt:Math.max(publishedAt,historyReceivedAt),checkedAt:now,
    quoteRecordId:id,snapshotVersion:batch.snapshotVersion,price:q.price,volumeShares:q.volumeShares,floatCapYuan,
    amountYuan,amountUnit:'CNY',amountStatus,turnover,turnoverUnit:'percent',turnoverStatus,recomputedTurnover,

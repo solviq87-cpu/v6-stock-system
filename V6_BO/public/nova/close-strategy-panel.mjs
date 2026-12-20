@@ -28,15 +28,18 @@ export function verifiedCloseRules(data,code,date){
  }
  return view;
 }
-export function appendCloseStrategies(host,{code,date,read,current}){
+export function appendCloseStrategies(host,{code,date,read,current,snapshot,quoteRecordId}){
  const output=h('div',{'aria-live':'polite'});
  const load=button('复核 '+date+' 的 36 条规则',async()=>{
   if(!current()||load.disabled)return;
   load.disabled=true;
   output.textContent='正在核对收盘档案…';
   try{
-   const data=await read('/api/research/strategy36?'+new URLSearchParams({symbol:code,date}));
+   const data=await read('/api/research/strategy36?'+new URLSearchParams({symbol:code,date,...(snapshot?{snapshot}:{})}));
    if(!current())return;
+   if(snapshot&&(data.closeSnapshotId!==snapshot||!quoteRecordId||data.result?.quoteRecordId!==quoteRecordId)){
+    output.textContent='行情批次或原始报价记录不一致，请从候选池重新选择。';return;
+   }
    const view=verifiedCloseRules(data,code,date);
    if(!view){output.textContent='证券、日期、规则或证据不一致，未采用本次结果。';return;}
    const n=view.counts;
