@@ -150,3 +150,45 @@ test('不完整的数值不能把资金或风险边界清零，合法零值与�
   assert.equal(book.setThresholds({takePct:0}).ok,true);
   assert.deepEqual(f.open().raw,{...seed,capital:0,takePct:0});
 });
+
+test('同一秒连续移除保留各自的私有快照，备份失败拒绝删除，重启后按原编号恢复', t => {
+  const f=store(t), book=f.open();
+  const second={code:'600001',name:'第二条',shares:100,cost:11};
+  assert.ok(book.add(second).ok);
+  const folder=path.join(f.dir,'.holdings_bak');
+  fs.writeFileSync(folder,'blocked');
+  assert.throws(()=>book.remove(second.code));
+  assert.equal(book.raw.items.length,2);
+  assert.equal(f.open().raw.items.length,2);
+  fs.unlinkSync(folder);
+  assert.ok(book.remove(second.code).ok);
+  assert.ok(book.remove('600000').ok);
+  const saved=f.open(), rows=saved.ops(10).filter(x=>x.act==='remove');
+  assert.equal(rows.length,2);
+  assert.notEqual(rows[0].snapshot,rows[1].snapshot);
+  for(const r of rows)assert.equal(fs.statSync(path.join(folder,r.snapshot)).mode & 0o077,0);
+  assert.equal(saved.restore('../'+rows[0].snapshot).ok,false);
+  assert.equal(saved.restore(rows[0].snapshot).count,2);
+  assert.equal(f.open().raw.items.length,2);
+  assert.equal(saved.restore(rows[1].snapshot).count,1);
+  assert.deepEqual(f.open().raw.items.map(r=>r.code),['600000']);
+});
+
+test('流水写盘失败撤销主记录，损坏的流水不被下一次编辑覆盖', t => {
+  const f=store(t), book=f.open(), journal=path.join(f.dir,'.holdings_ops.json');
+  fs.mkdirSync(journal+'.tmp');
+  assert.throws(()=>book.remove('600000'),/已回滚/);
+  assert.equal(book.raw.items.length,1);
+  assert.equal(f.open().raw.items.length,1);
+  assert.deepEqual(book.snapshots(),[]);
+  fs.rmdirSync(journal+'.tmp');
+  fs.writeFileSync(journal,'{');
+  assert.throws(()=>book.update('600000',{shares:200}),/历史读取失败/);
+  assert.equal(book.raw.items[0].shares,100);
+  assert.equal(fs.readFileSync(journal,'utf8'),'{');
+  fs.unlinkSync(journal);
+  assert.ok(book.update('600000',{shares:200}).ok);
+  assert.equal(book.ops(1)[0].act,'update');
+  for(const shares of ['100bad','',1.5,-1,{},true])assert.equal(book.update('600000',{shares}).ok,false);
+  assert.equal(f.open().raw.items[0].shares,200);
+});

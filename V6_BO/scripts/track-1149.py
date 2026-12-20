@@ -197,6 +197,21 @@ def build():
             0 <= follow['due'] <= follow['pending'], '采集归档、复访分母或权限证据不完整')
     routes['RT085'] = workload['diagnostics']['routes'][0]
     proofs.update(dict.fromkeys(queue_tasks, workload_file))
+    book_file, risk_file = 'fayo-1149-book.json', 'fayo-1149-book-risk.json'
+    book, risk = json.loads(read(book_file)), json.loads(read(risk_file))
+    book_tasks = {f'FN{i:03d}' for i in range(22,32)} | {'FD113','RT017','RT018'}
+    require(book_tasks <= tasks.keys()-signed and book_tasks.isdisjoint(proofs) and
+            book_tasks.isdisjoint(fields) and book['scope'] == risk['scope'] == 'temporary-declaration-only'
+            and book['brokerVerified'] is False and book['canTrade'] is False and
+            len(set(r['code'] for r in book['inputs'] if r['quoteAt']>0 and r['cost']>0))==3 and
+            book['actions']==['add','update','mute','setlocked','lock','add','add','remove','removeMany'] and
+            book['restored']==2 and book['muted'] is True and book['cancelled'] is True and
+            risk['actions']==['add','capital','cfg','clear'] and risk['backupCount']==1 and
+            all(risk[k] is True for k in ('invalidPreserved','settingsPreserved','cancelled','recovered')) and
+            set(map(tuple,risk['denied']))=={(role,suffix) for role in ('anonymous','viewer')
+                for suffix in ('?view=declared','/ops','','/restore')}, '手工申报、历史、拒绝或恢复证据不完整')
+    for key in book_tasks:
+        proofs[key] = risk_file if key in {'FN026','FN030','FN031','RT017','RT018'} else book_file
     # IDs in the old 390 but in neither 307 nor E43 have already left the
     # development queue. Carry them as integration candidates until verified.
     trading = {'MD15', 'MD16', 'MD36', 'FD137', 'FD182', 'FD200', 'FD229'}
@@ -232,6 +247,10 @@ def build():
             status, reason = 2, '待自然盘中时效或同批报价'
         elif k in external or k in outside:
             status, reason = 4, 'D24' if k in external else 'E43'
+        elif k == 'FN029':
+            status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
+        elif k in book_tasks:
+            status, reason = 0, 'C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据'
         elif k in queue_tasks:
             status, reason = 0, '本地队列与复访档案对账、页面回读、权限拒绝及损坏恢复，触发来源未认证'
         elif k in writes:

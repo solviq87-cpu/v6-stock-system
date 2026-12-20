@@ -71,7 +71,7 @@ def check_scan(page, base, day, quotes):
     return dict(day=day, sample=len(quotes), components=scored)
 
 
-def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False, pools=False, financial=False, links=False, access_ui=False, workload=False, scratch=None):
+def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False, pools=False, financial=False, links=False, access_ui=False, workload=False, scratch=None, book=False, book_risk=False):
     page = browser.new_page(service_workers='block')
     page.set_default_timeout(60000)
     errors = []
@@ -81,6 +81,142 @@ def verify(browser, base, password, quotes, breadth, scan=False, delta=False, bu
     token = login.json()['token']
     page.add_init_script("localStorage.setItem('qd_device'," + json.dumps(token) +
                          ");localStorage.setItem('qd_role','edit')")
+    if book or book_risk:
+        # launch() owns this temporary server and copies no account, channel or upstream settings.
+        assert base.startswith('http://127.0.0.1:') and scratch != ROOT and not (scratch/'holdings.json').exists()
+        headers={'Authorization':'Bearer '+token,'Origin':base}
+        api=base+'/api/holdings'
+        page.set_default_timeout(9000)
+        items=quotes[:3]
+        page.set_viewport_size(dict(width=390,height=880))
+        page.goto(base+'/nova/index.html#/assets/holdings')
+        path=scratch/'holdings.json'
+        def saved():
+            return json.loads(path.read_text())
+        def btn(name):
+            return page.get_by_role('button',name=name,exact=True).first
+        def write(label, act):
+            with page.expect_response(lambda r:r.url==api and r.request.method=='POST') as response:
+                btn(label).click()
+            ack=response.value
+            assert ack.request.post_data_json['action']==act and ack.json()['ok'], (act,ack.json().get('error'))
+            if act=='mute':
+                assert ack.json()['muted'] is True
+            return saved()
+        def add(q):
+            btn('记录持仓').click()
+            form=page.locator('form').filter(has_text='记录一笔持仓')
+            for field,value in [('code',q['code']),('name',q['name']),('cost',q['price']),('shares',100)]:
+                form.locator('[name='+field+']').fill(str(value))
+            data=write('加入资产簿','add')
+            expect(form).to_have_count(0)
+            assert any(x['code']==q['code'] and x['cost']==q['price'] for x in data['items'])
+        if book_risk:
+            page.set_viewport_size(dict(width=1440,height=960))
+            viewer = secrets.token_hex(18)
+            assert page.request.post(base+'/api/lock/setup',headers=headers,
+                data=dict(role='view',password=viewer,currentPassword=password)).json()['ok']
+            pending=page.request.post(base+'/api/lock/unlock',data=dict(
+                role='view',fp='FAYO_QA_BOOK',password=viewer,name='资产只读核验')).json()
+            assert pending['pending']
+            assert page.request.post(base+'/api/lock/pending-approve',headers=headers,
+                                     data=dict(req=pending['req'],allow=True)).json()['ok']
+            view=page.request.get(base+'/api/lock/pending-status?req='+pending['req']).json()['token']
+            add(items[0])
+            original=path.read_bytes()
+            denied=[]
+            for role,auth in [('anonymous',{}),('viewer',{'Authorization':'Bearer '+view})]:
+                for suffix,body in [('?view=declared',None),('/ops',None),('',dict(action='capital',capital=1)),
+                                    ('/restore',dict(file='invalid'))]:
+                    reply=page.request.fetch(api+suffix,method='GET' if body is None else 'POST',
+                        headers=dict(auth,Origin=base),data=body)
+                    response=reply.json()
+                    assert response.get('ok') is not True and not {'items','ops','snapshots'}.intersection(response)
+                    assert response.get('hidden') or response.get('locked') or reply.status in [401,403]
+                    denied.append([role,suffix])
+            for invalid in [dict(action='update',code=items[0]['code'],data=dict(shares='100bad')),
+                            dict(action='cfg',cfg=dict(maxPosPct=101))]:
+                assert not page.request.post(api,headers=headers,data=invalid).json()['ok']
+            assert path.read_bytes()==original
+            page.goto(base+'/nova/index.html#/assets/risk')
+            risk=page.locator('#fy-manual-risk-original')
+            risk.locator('summary').first.click()
+            capital=risk.locator('input[name=capital]')
+            capital.fill('10000')
+            assert write('保存边界','capital')['capital']==10000
+            expect(risk.locator('input[name=capital]')).to_have_value('10000')
+            risk.locator('[name=maxPosPct]').fill('75')
+            updated=write('保存边界','cfg')
+            assert updated['maxPosPct']==75 and updated['capital']==10000
+            page.goto(base+'/nova/index.html#/assets/holdings')
+            page.locator('[data-holdings-maintenance] summary').first.click()
+            btn('清空资产簿').click()
+            btn('取消').click()
+            assert saved()==updated
+            btn('清空资产簿').click()
+            cleared=write('确认执行','clear')
+            assert cleared==dict(updated,items=[])
+            log=page.request.get(api+'/ops',headers=headers).json()
+            assert [r['act'] for r in log['ops']]==['add','capital','cfg','clear']
+            assert log['snapshots'][0]['count']==1
+            assert not errors, errors
+            journal=scratch/'.holdings_ops.json'
+            intact=journal.read_bytes()
+            try:
+                journal.write_bytes(b'{')
+                assert not page.request.get(api+'/ops',headers=headers).json()['ok']
+                assert not page.request.post(api,headers=headers,data=dict(action='capital',capital=1)).json()['ok']
+                assert saved()==cleared and journal.read_bytes()==b'{'
+            finally:
+                journal.write_bytes(intact)
+            assert page.request.get(api+'/ops',headers=headers).json()['ops']==log['ops']
+            return dict(scope='temporary-declaration-only',recovered=True,denied=denied,invalidPreserved=True,cancelled=True,
+                        settingsPreserved=True,actions=[r['act'] for r in log['ops']],backupCount=1)
+        add(items[0])
+        btn('编辑').click()
+        page.locator('form').filter(has_text='调整持仓').locator('[name=shares]').fill('200')
+        assert write('保存调整','update')['items'][0]['shares']==200
+        expect(btn('保存调整')).to_have_count(0)
+        assert write('暂停提醒','mute')['items'][0]['mute']
+        expect(btn('恢复提醒')).to_be_visible()
+        assert write('锁定仓位','setlocked')['items'][0]['locked']
+        expect(btn('解除锁定')).to_be_visible()
+        btn('锁定一笔仓位').click()
+        quick=page.locator('form').filter(has_text='快速锁仓')
+        quick.locator('[name=code]').fill(items[0]['code'])
+        quick.locator('[name=shares]').fill('300')
+        locked=write('确认锁仓','lock')['items'][0]
+        assert locked['shares']==300 and locked['cost']==items[0]['price']
+        page.reload()
+        for q in items[1:]:
+            add(q)
+        btn('移除').click()
+        btn('取消').click()
+        assert len(saved()['items'])==3
+        btn('移除').click()
+        assert len(write('确认执行','remove')['items'])==2
+        checks=page.locator('.fy-signal-declared-book .fy-item-head input[type=checkbox]')
+        expect(checks).to_have_count(2)
+        for i in range(2):
+            checks.nth(i).check()
+        btn('移除所选').click()
+        assert not write('确认执行','removeMany')['items']
+        page.goto(base+'/nova/index.html#/assets/history')
+        expect(page.get_by_text('3 → 2 条',exact=True).first).to_be_visible()
+        expect(page.get_by_text('2 → 0 条',exact=True).first).to_be_visible()
+        archive=page.request.get(api+'/ops',headers=headers).json()
+        event=archive['ops'][-1]
+        assert event['act']=='removeMany' and len(event['removed'])==2
+        snap=event['snapshot']
+        page.locator('article').filter(has_text=snap).get_by_role('button',name='恢复这一份').click()
+        with page.expect_response(lambda r:r.url==api+'/restore') as restore:
+            btn('确认执行').click()
+        assert restore.value.json()['count']==2
+        assert sorted(x['code'] for x in saved()['items'])==sorted(event['removed'])
+        assert not errors, errors
+        return dict(scope='temporary-declaration-only',brokerVerified=False,canTrade=False,
+                    inputs=[dict(code=q['code'],cost=q['price'],quoteAt=q['quoteAt']) for q in items],
+                    actions=[e['act'] for e in archive['ops']],muted=True,restored=2,cancelled=True)
     if workload:
         route = '/api/research/stock-observation-status'
         url = base+route+'?view=workload'
@@ -570,6 +706,8 @@ def main():
     for name in ['quotes', 'observations', 'breadth', 'report']:
         parser.add_argument(name, type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--book-risk', action='store_true', help='Verify account boundaries and maintenance on a new disposable instance')
+    modes.add_argument('--book', action='store_true', help='Check manual declarations in a new disposable instance')
     modes.add_argument('--workload', action='store_true', help='Reconcile original local queue and follow-up counts')
     modes.add_argument('--access-ui', action='store_true', help='Verify C15 permissions and both decisions on the device page')
     modes.add_argument('--links', action='store_true', help='Check scan to analysis, candle and 36-rule links')
@@ -606,7 +744,7 @@ def main():
                 raise TimeoutError('Temporary server did not start')
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=shutil.which('chromium'))
-                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools, args.financial, args.links, args.access_ui, args.workload, Path(temp))
+                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools, args.financial, args.links, args.access_ui, args.workload, Path(temp), args.book, args.book_risk)
                 browser.close()
             with args.report.open('x') as output:
                 json.dump(report, output, ensure_ascii=False, indent=2)
