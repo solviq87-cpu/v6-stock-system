@@ -1,5 +1,5 @@
 import {checkedRadarResult,validReceiver} from './radar-card-check.mjs';
-import {writeWatch} from './account-write.mjs';
+import {writeWatch,validWatchList} from './account-write.mjs';
 import {createDailyPickReview} from './daily-pick-review.mjs';
 import {createRadarReceiptPanel,strategyReadout,publicReadoutClocks,notificationReceiptLines,radarDisplayClock,radarSourceRules} from './radar-receipt-view.mjs';
 import {watchEditor} from './opportunity-watch.mjs';
@@ -148,6 +148,8 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
   }
   preferenceDraft=false;draftRevision=null;receipt.textContent='已重新读取提醒设置。';paint();
  },'quiet');
+ const receiverState=h('p',{class:'fy-muted','data-radar-settings':''});
+ content.append(receiverState);
  const preference=h('details',{class:'fy-details'},h('summary',{},'提醒方式'),
   h('div',{class:'fy-inline'},h('label',{},popup,'页面提示'),h('label',{},sound,'声音'),h('label',{},desktop,'浏览器通知'),minimum),
   savePreference,reread,h('p',{class:'fy-muted'},'声音和系统通知须当前设备许可；网页关闭后的手机通知沿原飞书后台，受理不代表送达。'));
@@ -161,19 +163,42 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
   const distance=h('input',{type:'number',step:'0.001',min:'0',required:true,'aria-label':'接近差值',placeholder:'接近差值（元）'});
   const expires=h('input',{type:'datetime-local',required:true,'aria-label':'观察截止时间'});
   const result=h('p',{role:'status',class:'fy-muted'}),list=h('div');
-  function show(data){list.replaceChildren(...(data.items||[]).map(item=>h('p',{},item.code+' '+item.name+' · '+(item.condition?(item.condition.direction==='above'?'不低于 ':'不高于 ')+item.condition.price+' 元 · 接近差值 '+item.condition.approachDistance+' 元 · '+dateTime(item.condition.expiresAt):'原自选'),
-    button('移除条件',async()=>{try{const value=await writeWatch(ctx,{code:item.code,enabled:true,condition:null});if(!value.ok)throw Error(value.error);show(value);}catch(e){result.textContent=e.message;}},'quiet'))));}
+  let busy=false;
+  const expiryCheck=createExpiryRepaint({signal:ctx.signal,repaint:()=>render(lastItems)});
+  let lastItems=[];
+  function render(items){
+   const now=Date.now();
+   list.replaceChildren(...items.map(item=>{
+    const c=item.condition;
+    return h('p',{},item.code+' '+(item.name||'')+' · '+(c?
+     (c.expiresAt>now?'条件启用':'已到期')+' · '+(c.direction==='above'?'不低于 ':'不高于 ')+c.price+' 元 · 接近差值 '+c.approachDistance+' 元 · '+dateTime(c.expiresAt):'仅自选，未设价格条件'),
+     c&&button('移除条件',()=>sync({code:item.code,enabled:true,condition:null}),'quiet'));
+   }));
+   expiryCheck.watch(items.map(x=>x.condition?.expiresAt).filter(at=>at>now));
+  }
+  async function sync(input){
+   if(busy||ctx.signal?.aborted)return;
+   busy=true;render(lastItems=[]);result.textContent='正在核对编辑身份的自选监控…';
+   try{
+    const data=input?await writeWatch(ctx,input):await ctx.api('/api/fast-stock-moves/watch',{signal:ctx.signal});
+    if(ctx.signal?.aborted)return;
+    if(!validWatchList(data))throw Error('自选监控回执不完整');
+    render(lastItems=data.items);
+    result.textContent=(input?(input.condition?'已保存并读回价格条件。满足价格条件后仍需独立策略及风险核验。':'已移除条件，保留自选。'):'')+
+     (data.items.length?'编辑自选 '+data.items.length+' / '+data.limit+' 只':'暂无自选监控');
+   }catch(e){if(!ctx.signal?.aborted)result.textContent=e.message+'。请重新读取条件。';}
+   finally{busy=false;}
+  }
   const form=h('form',{class:'fy-form',onSubmit:async event=>{
    event.preventDefault();
    const at=Date.parse(expires.value+':00+08:00');
    if(!Number.isSafeInteger(at)||at<=Date.now()){result.textContent='请选择未来的北京时间';return;}
    const condition={direction:direction.value,price:Number(price.value),approachDistance:Number(distance.value),expiresAt:at};
-   try{const data=await writeWatch(ctx,{code:code.value,enabled:true,condition});if(!data.ok)throw Error(data.error);show(data);result.textContent='已保存并读回价格条件。满足价格条件后仍需独立策略及风险核验。';}
-   catch(e){result.textContent=e.message;}
+   await sync({code:code.value,enabled:true,condition});
   }},h('div',{class:'fy-grid two'},h('label',{},'股票代码',code),h('label',{},'价格方向',direction),h('label',{},'观察价格（元）',price),h('label',{},'接近差值（元）',distance),h('label',{style:'grid-column:1/-1'},'截止时间（北京时间）',expires)),h('small',{class:'fy-muted'},'截止时间使用北京时间；接近差值由你设定，单位为元。'),h('button',{type:'submit',class:'fy-button primary'},'保存观察条件'));
-  const settings=h('details',{class:'fy-details'},h('summary',{},'自定义价格观察'),form,result,list);
-  let loaded=false;settings.addEventListener('toggle',()=>{if(!settings.open||loaded||ctx.signal?.aborted)return;loaded=true;
-   ctx.api('/api/fast-stock-moves/watch',{signal:ctx.signal}).then(show).catch(error=>{loaded=false;if(!ctx.signal?.aborted)result.textContent=error.message;});});
+  const settings=h('details',{class:'fy-details'},h('summary',{},'自定义价格观察'),form,
+   button('重新读取条件',()=>sync(),'quiet'),result,list);
+  settings.addEventListener('toggle',()=>{if(settings.open)sync();});
   (preview?content:host).append(settings);
  }
  const feedbackNames={valuable:'有研究价值',late:'发现太晚',frequent:'提醒过于频繁',evidence:'判断依据不足',uninterested:'不关注该类机会',track:'加入重点跟踪',quiet:'24 小时减少普通提醒'};
@@ -228,6 +253,11 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
    (all.length>0?radar.status==='observed':radar.status==='valid-empty');
   counts.textContent=(radar?.day?radar.day+' · ':'')+(liveDay?'当前有效观察 '+(counted?active:'待核验'):historyData?'历史查档，不作实时判断':'当日雷达待核验，仅显示原日期快照')+' · 已归档 '+(counted?all.length:'待核验')+' · 未读 '+(radar?.system?.unreadCount??'待核验');
   const writable=validReceiver(radar?.receiver);
+  const identity=ctx.role==='edit'?'编辑':ctx.role==='view'?'观看':'身份待核';
+  const channels=writable?['popup','sound','desktop'].map((k,i)=>['页面','声音','浏览器'][i]+(radar.receiver.preferences[k]?'开':'关')).join('、'):'';
+  receiverState.textContent=identity+' · 雷达接收设置 · '+(writable?channels+' · 最低优先级 '+radar.receiver.preferences.minimumPriority+
+   ' · 版本 '+radar.receiver.revision+' · 雷达关注 '+radar.receiver.focus.length+' 只':'待核对')+
+   '。雷达关注与自选价格条件分别保存。'+(ctx.role==='edit'?'':'自选条件仅编辑可读。');
   for(const field of [popup,sound,desktop,minimum,savePreference])field.disabled=!writable||saving||loadingHistory||!!ctx.readOnlyPreview;
   reread.disabled=saving||loadingHistory||!!ctx.readOnlyPreview;
   if(!preferenceDraft&&writable){const p=radar.receiver.preferences;popup.checked=p.popup;sound.checked=p.sound;desktop.checked=p.desktop;minimum.value=String(p.minimumPriority);}

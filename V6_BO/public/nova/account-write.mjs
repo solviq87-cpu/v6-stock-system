@@ -127,11 +127,22 @@ export async function writeAccount(ctx, path, input, request) {
 
 const watch = '/api/fast-stock-moves/watch';
 
-function matchesWatch(data, body) {
+export function validWatchList(data) {
   if (data?.ok !== true || data.partial || data.hidden || !Array.isArray(data.items) ||
       !Number.isSafeInteger(data.limit) || data.limit < data.items.length || data.limit <= 0 ||
-      !data.items.every(row => /^\d{6}$/.test(row?.code) && typeof row.code === 'string') ||
-      new Set(data.items.map(row => row.code)).size !== data.items.length) return false;
+      new Set(data.items.map(row => row?.code)).size !== data.items.length) return false;
+  return data.items.every(row => {
+    if (typeof row?.code !== 'string' || !/^\d{6}$/.test(row.code)) return false;
+    const c = row.condition;
+    return c == null || (['above','below'].includes(c.direction) && Number.isFinite(c.price) &&
+      c.price > 0 && Number.isFinite(c.approachDistance) && c.approachDistance >= 0 &&
+      c.approachDistance < c.price && Number.isSafeInteger(c.expiresAt) && c.expiresAt > 0 &&
+      Number.isFinite(new Date(c.expiresAt).getTime()));
+  });
+}
+
+function matchesWatch(data, body) {
+  if (!validWatchList(data)) return false;
   const row = data.items.find(stock => stock.code === body.code);
   if (!body.enabled) return !row;
   if (!row) return false;

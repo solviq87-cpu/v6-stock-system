@@ -1,3 +1,4 @@
+import {validWatchList} from './account-write.mjs';
 import {focusReceipt,comparisonReceipt} from './focus-receipt.mjs';
 // Isolated read-only entry. Frozen layout and chart renderer from #1146 fd1d898.
 // Never import the prototype's generated quotes, positions, timers or signals.
@@ -341,9 +342,7 @@ async function watchReadout(host,ctx){
  try{
   const data=await ctx.api('/api/fast-stock-moves/watch');
   if(ctx.signal.aborted)return;
-  if(!Array.isArray(data.items)||data.ok!==true||!Number.isSafeInteger(data.limit)||data.limit<1||
-     data.items.length>data.limit||data.items.some(r=>!valid(r?.code))||
-     new Set(data.items.map(r=>r.code)).size!==data.items.length)throw Error();
+  if(!validWatchList(data))throw Error();
   watch.innerHTML=kv([['记录数',num(data.items.length)],['上限',num(data.limit)]])+data.items.map(item=>{
    const c=item.condition;
    const direction=c?.direction==='above'?'价格不低于':c?.direction==='below'?'价格不高于':null;

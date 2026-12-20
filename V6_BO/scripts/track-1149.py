@@ -1442,8 +1442,19 @@ def build():
             and (c113['prior'],c113['today'],len(c113['rows']))==(47,50,148)
             and [(x['role'],x['width'],x['opened']) for x in daily113['paths']]==[('edit',1440,'000573'),('view',390,'000573')]
             and daily113['notifications']==0,'复盘市场、题材及连板榜与原档不符')
+    watch_file,watch114=receipt('watch-settings')
+    chosen114,=watch114['saved']
+    require(watch114['snapshot']==pool['snapshotId'] and chosen114['code']=='002077' and chosen114['name']=='大港股份'
+            and watch114['remaining']==[dict(code='002077',name='大港股份')]
+            and chosen114['condition']==dict(direction='below',price=12.34,approachDistance=.12,expiresAt=1797883080000)
+            and [(x['role'],x['width']) for x in watch114['paths']]==[('edit',1440),('view',390)]
+            and all('页面关、声音关、浏览器关' in x['receiver'] for x in watch114['paths'])
+            and watch114['viewerStatus']==403 and watch114['notifications']==0
+            and all(watch114[k] for k in ('invalidCleared','recovered','receiverUnchanged')),
+            '雷达接收和价格条件未分离或回读异常')
     batch={}
     for ids,file,reason in [
+        (['C38'],watch_file,'双端原首页读取各自雷达设置，临时编辑账户为002077设置观察条件、刷新回读、异常清空与恢复，移除条件保留自选。观看读写403，雷达偏好不变。条件价为测试输入，无通知或盘中触发认证。'),
         (['REVIEW01'],daily_file,'双端复盘目录实测，腾讯收盘5577只有量样本独立复算涨跌平与成交额，名册另5只未判。上证收盘与前收、东财封板行业同日单列。'),
         (['REVIEW06','REVIEW07'],daily_file,'东财50只封板逐股匹配同花顺原因，148个题材按去重成员数排名。编辑端另核对同花顺两日47及50只的成员交集。连板榜按东财高度，10只有组内角色依据，双端进入000573。非胜率或实时信号。'),
         (['REVIEW05'],continuation_file,'原目录双端核对，东财昨日涨停表现池48只同日腾讯逐股收盘价一致。一进二8/40，二进三2/6，更高两档各0/1。晋级代码与原封板池10只连板一致。未借用同花顺不同口径。'),

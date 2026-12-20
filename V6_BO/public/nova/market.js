@@ -6,7 +6,7 @@ import {computeOscillators} from './muse-oscillators.mjs';
 import {stockCloseBinding,closeStockUrl,checkCloseStock,checkStockMarks} from './stock-close-binding.mjs';
 import {mountFourteen} from './close-fourteen.mjs';
 import {digestUrl,digestFacts,bindScan,matchScopeText,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,sectorFacts,scanFacts,scanOmissionFacts} from './close-scan-panel.mjs';
-import {writeWatch} from './account-write.mjs';
+import {writeWatch,validWatchList} from './account-write.mjs';
 import {SCAN_STAGE_LABELS as stages} from './producer-review-contract.mjs';
 import {historicalCandleChart as chart} from './historical-candle-chart.mjs';
 import {mainlineReadout} from './mainline-readout.mjs';
@@ -950,11 +950,11 @@ function fastWatchPanel(ctx){
  async function save(code,enabled){
   if(busy)return;
   if(code!==undefined&&!/^\d{6}$/.test(code)){status.textContent='请输入六位股票代码';return;}
-  busy=true;
+  busy=true;items.replaceChildren();status.textContent='正在核对自选监控…';
   try{
    const result=code===undefined ? await ctx.api('/api/fast-stock-moves/watch',{signal:ctx.signal}) : await writeWatch(ctx,{code,enabled});
    if(ctx.signal.aborted)return;
-   if(!Number.isInteger(result.limit)||!Array.isArray(result.items))throw Error('当前服务尚未提供自选监控');
+   if(!validWatchList(result))throw Error('当前服务尚未提供自选监控');
    status.textContent=result.items.length+' / '+result.limit+' 只';
    items.replaceChildren(...result.items.map(stock=>button('移除 '+(stock.name&&stock.name!==stock.code?stock.name+' ':'')+stock.code,()=>save(stock.code,false),'quiet')));
    if(enabled)input.value='';

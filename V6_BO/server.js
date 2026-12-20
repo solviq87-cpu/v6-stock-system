@@ -30305,9 +30305,17 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     return json(res, { schemaVersion:1, servedAt, trading:session.trading, isSnapshot:!session.trading,
       fastStockMoves, ...(edit ? { providerLimits:em.backoffStats().marketRequests } : {}) });
   }
-  if (p === '/api/fast-stock-moves/watch' && ['GET','POST'].includes(req.method)) {
-    if (!requireEditor(res, req.__tok, req)) return;
+  if (p === '/api/fast-stock-moves/watch') {
     res.setHeader('Cache-Control', 'no-store');
+    const reply=(status,data)=>{
+      res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});
+      res.end(JSON.stringify(data));
+    };
+    if (!requireEditor(res,req.__tok,req,reply)) return;
+    if (!['GET','POST'].includes(req.method)) {
+      res.setHeader('Allow','GET, POST');
+      return reply(405,{ok:false,error:'请求方法无效'});
+    }
     try {
       if (req.method === 'GET') return json(res, { ok:true, items:fastStockWatch.read(), limit:MAX_WATCH });
       if (isReplica()) return json(res, { ok:false, error:'请在主服务调整自选' });

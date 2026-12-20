@@ -4401,7 +4401,8 @@ function chanRender(c){
     var ss=$("#semSource"),sc2=$("#semCollect");
     if(ss&&c.lastOk){ss.textContent=isLive()?timeText(_mkt.quoteAt):clock(c.lastOk)+"（演示原始时点）";sc2.textContent="成功 "+clock(c.lastOk)+(c.fails>0?" · 当前失败重试中":"")}
     $("#stockStamp").className="stamp "+(isLive()&&(!stockAt||Date.now()-stockAt>15000)?"warn":"ready");
-    $("#radarStamp").textContent=paused?"本地展示已暂停":"盯盘中 · "+c.period+" 秒";
+    $("#radarStamp").textContent=paused?"本地展示已暂停":!isLive()?"盯盘中 · "+c.period+" 秒":
+      c.fails?"读取失败 · 等待重试":_mkt.trading!==true?"非实时 · 仅供回看":"页面读取间隔 "+c.period+" 秒";
   }else{
     c.sub.textContent=c.fails?"读取失败，等待重试":"上次成功 "+(c.lastOk?clock(c.lastOk):"—")+" · 年龄 "+Math.floor(c.age)+" 秒";
   }
@@ -5463,6 +5464,8 @@ if(isLive()){
   // Explicit supplemental reads, never initiated by quote polling.
   [["C17","#sectorList","查看板块联动与参考指数"],["C38","#radarList","查看雷达快照与接收记录"]].forEach(function(spec){
     var id=spec[0];
+    if(id==="C38")[$(spec[1]),$("#dashStatusRows + div")].forEach(function(node){node.insertAdjacentHTML(node.id?"afterend":"beforeend",
+      "<a class='btn small' href='/nova/index.html#/opportunities/intraday'>雷达接收与异动盯盘设置</a>");});
     $(spec[1]).insertAdjacentHTML("afterend","<div style='margin-top:10px'>"+
       "<button class='btn small' data-card-load='"+id+"'>"+spec[2]+"</button> "+
       "<span class='stamp warn' id='stamp-"+id+"'>待读取</span><div id='cardData-"+id+"'></div></div>");
