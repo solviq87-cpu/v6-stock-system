@@ -28173,7 +28173,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         if(!query.snapshot)return detailBars(query.code);
         if(!closeScanRuntime)throw Error('收盘批次不可用');
         return closeScanRuntime.chart(query.code,query.date,query.snapshot);
-      }).then(({history,quote})=>{
+      }).then(({history,quote,benchmark,marketContext})=>{
         const {date,code}=query;
         if(history?.rows?.at(-1)?.date!==date)return unavailable();
         const focus=chartFocus(history,date,code);
@@ -28182,7 +28182,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         const reader=query.snapshot ? require('./src/server/repair-pattern-observation-reader').createRepairObservationReader({
           root:stockObservationOptions().observationRoot,closeReview:true
         }) : getRepairObservationReader();
-        const result=evaluateClose(query,focus,Date.now(),reader);
+        const result=evaluateClose(query,focus,Date.now(),reader,benchmark,marketContext);
         return result?reply(200,{ok:true,catalog:research.getCatalog(),result,
           ...(query.snapshot?{closeSnapshotId:query.snapshot}:{})}):unavailable();
       }).catch(unavailable);

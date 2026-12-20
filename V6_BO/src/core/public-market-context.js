@@ -120,4 +120,8 @@ async function fetchPublicContext(options,dependencies){
 function reviewDerivativeRisk(input,options){
  return require('./derivative-risk-research').reviewDerivativeRisk(input,options);
 }
-module.exports={fetchPublicContext,requestPublicJson,fetchReviewLimitPool,reviewDerivativeRisk};
+function stockFlowUrl(symbol){
+ if(!/^(?:60|68|00|30)\d{4}$/.test(symbol))throw Error('资金证券代码无效');
+ return url(FLOW,flowParams((symbol.startsWith('6')?'1.':'0.')+symbol,120));
+}
+module.exports={stockFlowUrl,parseFlow,fetchPublicContext,requestPublicJson,fetchReviewLimitPool,reviewDerivativeRisk};

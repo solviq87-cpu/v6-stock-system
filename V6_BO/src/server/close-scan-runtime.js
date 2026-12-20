@@ -8,7 +8,7 @@ const flags={historicalOnly:true,canTrade:false,canNotify:false,decisionUsable:f
 
 function summary(scan){
  const {day,knownAt,snapshotId,counts,ruleCoverage,sources}=scan;
- return {...flags,day,knownAt,snapshotId,counts,ruleCoverage,sources,priorDay:scan.priorDay,shortHistories:scan.shortBars?.slice(0,50),turnoverConflicts:scan.excluded?.slice(0,50),sectorLeaders:scan.sectors?.top||[]};
+ return {...flags,day,knownAt,snapshotId,counts,ruleCoverage,sources,priorDay:scan.priorDay,shortHistories:scan.shortBars?.slice(0,50),turnoverConflicts:scan.excluded?.slice(0,50),turnoverChecks:scan.reconciled?.slice(0,50),sectorLeaders:scan.sectors?.top||[]};
 }
 // Only attach historical evidence to the HTTP copy, never to the live
 // strategy context. A retained session always takes precedence.

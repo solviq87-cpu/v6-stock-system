@@ -21,7 +21,7 @@ function usableRow(row,code,cutoff){
  }
  return ['knownAt','priceKnownAt','receivedAt','retrievedAt'].every(k=>row[k]==null||clock(row[k])&&row[k]<=cutoff);
 }
-function compileObservation(observation,{tradingDates=[],config={},publicHistory=false}={}){
+function compileObservation(observation,{tradingDates=[],config={},publicHistory=false,closeIndex=null}={}){
  settings(config);const {stock,asOf}=observation||{};
  if(!stock||typeof stock.symbol!=='string'||!/^\d{6}$/.test(stock.symbol)||!clock(asOf))throw Error('股票观察身份或时点无效');
  const code=stock.symbol,issues=[],features={},bars=[];
@@ -82,8 +82,12 @@ function compileObservation(observation,{tradingDates=[],config={},publicHistory
    if(finite(total)){features.netFlow5=p(total,'CNY');features.positiveFlowDays=p(positive,'trading-days');features.flowCoverageDays=p(5,'trading-days');}
   }else issues.push('资金缺少同标的连续5个交易日的有限数值，真实0保留');
  }else issues.push('未取得可归因的个股资金原响应与完整接收时点');
- const index=context?.indices;
- if(last&&usableRow(index,undefined,index?.retrievedAt)&&index?.source==='eastmoney'&&hash(index.rawHash)&&clock(index.retrievedAt)&&index.retrievedAt<=asOf&&index.retrievedAt>=last.observedAt+600000&&Array.isArray(index.records)&&index.records.length<=120){
+ // Retained closing review uses the same benchmark windows as the original
+ // index feed, never mixing providers or using a current index for a past day.
+ const tx=closeIndex?.source==='tencent-index'&&closeIndex.symbol==='sh000001'&&
+   Array.isArray(closeIndex.records)&&closeIndex.records.at(-1)?.tradeDate===last?.date&&!context?.indices;
+ const index=tx?closeIndex:context?.indices;
+ if(last&&usableRow(index,tx?'sh000001':undefined,index?.retrievedAt)&&(tx||index?.source==='eastmoney')&&hash(index.rawHash)&&clock(index.retrievedAt)&&index.retrievedAt<=asOf&&index.retrievedAt>=last.observedAt+600000&&Array.isArray(index.records)&&index.records.length<=120){
   for(const horizon of [20,60]){
    const dates=range(tradingDates,last.date,horizon+1),rows=index.records.filter(r=>dates.includes(r.tradeDate));
    const own=bars.slice(-horizon-1);
@@ -91,11 +95,12 @@ function compileObservation(observation,{tradingDates=[],config={},publicHistory
     rows.sort((a,b)=>a.tradeDate.localeCompare(b.tradeDate));
     if(own.every((b,i)=>b.date===dates[i])){
      const relative=100*(own.at(-1).close/own[0].close-rows.at(-1).shanghaiClose/rows[0].shanghaiClose);
-     if(finite(relative))features['relativeReturn'+horizon+'Pct']=proof(relative,'percent','eastmoney-shanghai-index-relative',version+':'+index.rawHash,last.observedAt,Math.max(index.retrievedAt,...own.map(b=>b.recordedAt)));
+     if(finite(relative))features['relativeReturn'+horizon+'Pct']=proof(relative,'percent',tx?'tencent-shanghai-index-relative':'eastmoney-shanghai-index-relative',version+':'+index.rawHash,last.observedAt,Math.max(index.retrievedAt,...own.map(b=>b.recordedAt)));
     }
    }
   }
  }
+ if(context?.cash)features.freeCashflow=context.cash;
  Object.assign(features,require('../core/public-stock-financials').financialFeatures(context?.financials,{code,asOf}));
  const input={stock:{code,bars,features},asOf,config};
  const result=evaluateResearch36(input);

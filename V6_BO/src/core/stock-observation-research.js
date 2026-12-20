@@ -137,7 +137,7 @@ function buildObservationResearch({stock,history,observation,asOf,context=null,m
  result.sectorRelations=result.sectorCapture.report||null;
  result.linkage=observedLinkage(result);
  result.readiness={blockers};
- result.research36=require('../strategy/research36-observation').compileObservation(result,{tradingDates:cal.tradeDates||[],config:research36Config}).result;
+ result.research36=require('../strategy/research36-observation').compileObservation(result,{tradingDates:cal.tradeDates||[],config:research36Config,closeIndex:result.marketContext?.closeIndex}).result;
  return result;
 }
 function validateOptions(options){
@@ -195,6 +195,14 @@ async function observeStock(options,dependencies={}){
  const sourceRefs=[{...rawEvidence,source:history.source,url:history.provenance?.requestUrl||null,receivedAt:history.retrievedAt},
   ...sourceReferences(observationRoot,context?.rawEvidence,assertCurrent),...sourceReferences(observationRoot,stockStatus?.rawEvidence,assertCurrent),...sourceReferences(observationRoot,financials?.rawEvidence,assertCurrent)];
  const marketContext=publicContextView(context,asOf);
+ if(options.research36Config&&process.env.V6_CLOSE_HISTORY_DIR){
+  const day=merged.bars.at(-1)?.date;
+  const dirs=process.env.V6_CLOSE_HISTORY_DIR.split(path.delimiter).filter(Boolean).slice(0,3);
+  const cash=require('./close-stock-context').readCash(dirs,merged.symbol,day,asOf,financials);
+  if(cash)marketContext.cash=cash;
+  const benchmark=!marketContext.indices&&require('./close-shanghai-index').readIndex(dirs,day,asOf);
+  if(benchmark)marketContext.closeIndex=benchmark;
+ }
  if(financials){const {rawEvidence,...summary}=financials;marketContext.financials=summary;}
  const compactStatus=stockStatus?Object.fromEntries(Object.entries(stockStatus).filter(([k])=>k!=='rawEvidence')):null;
  const evidenceBundle=freezeResearchEvidenceBundle(roots.evidenceRoot,{symbol:merged.symbol,provider:merged.provider,priceBasis:merged.priceBasis,

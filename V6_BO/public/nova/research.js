@@ -394,7 +394,7 @@ function strategies(ctx){
       card.append(n('p','失效条件：'+val(s.invalidation),'fy-muted'));catalog.append(card);
     }return n('p','规则目录已载入。修改仅用于这次实验。','fy-note');
   }});
-  study.action('采集并检验所选股票',async({current})=>{
+  const captureStock=study.action('采集并检验所选股票',async({current})=>{
     const symbol=symbolValue(code,true)||(await readAutomatic(ctx)).symbol;
     if(!current())throw Error('标的已变化，未采集。');
     const response=await request(ctx,'/api/research/strategy36/observe',{symbol,config});
@@ -403,6 +403,17 @@ function strategies(ctx){
       throw Error('采集结果与规则的证券或时点不一致，未展示。');
     return response;
   });
+  // The initial authority read can invalidate the card before a slow POST
+  // completes. Do not queue writes or retry them on a later role change.
+  if(ctx.onState&&ctx.state===null){
+    captureStock.disabled=true;
+    captureStock.title='首次账户状态核对中';
+    ctx.onState(()=>{
+      if(!ctx.signal?.aborted&&ctx.state&&ctx.canEdit&&captureStock.title==='首次账户状态核对中'){
+        captureStock.disabled=false;captureStock.title='';
+      }
+    });
+  }
   file.element.append(study.action('检验导入证据',async({current})=>{
     const selected=symbolValue(code,true),payload=await file.read();
     if(!current())throw Error('研究输入已变化，请重新检验。');

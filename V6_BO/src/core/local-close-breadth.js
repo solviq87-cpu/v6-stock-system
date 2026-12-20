@@ -77,7 +77,7 @@ function localCloseBreadth(state, directory) {
       quoteAt:Math.max(...snapshot.stocks.map(q => q.quoteAt)),
       knownAt:Math.max(roster.fetchedAt,...snapshot.stocks.map(q => q.receivedAt)),
       fullMarketVerified:false,canTrade:false,canNotify:false});
-    lastRead = {key,value,byCode,breadthScore:b.breadthScore,qualifiedObserved:b.qualifiedObserved};
+    lastRead = {key,value,byCode,rosterCodes:Object.freeze(roster.entries.map(e=>e.code)),breadthScore:b.breadthScore,qualifiedObserved:b.qualifiedObserved};
     return value;
   } catch { return null; }
 }
@@ -87,7 +87,7 @@ function localReviewContext(state, directory) {
   const breadth = localCloseBreadth(state,directory);
   if (!breadth || lastRead.value !== breadth) return null;
   const {byCode,breadthScore,qualifiedObserved} = lastRead;
-  return {breadth,breadthScore,qualifiedObserved,observations(){return byCode.values();},agrees(row) {
+  return {breadth,breadthScore,qualifiedObserved,rosterCodes:lastRead.rosterCodes,observations(){return byCode.values();},agrees(row) {
     const original=byCode.get(row.code);
     return !!original && ['tradeDate','price','pct','volume','volumeUnit','quoteAt','quoteSource','name',
       'priceBasis','turnover','floatCap'].every(field=>row[field]===original[field]);

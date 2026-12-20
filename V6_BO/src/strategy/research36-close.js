@@ -20,7 +20,7 @@ function closeQuery(params){
 
 // Only the aligned final candle and its confirmed reference close are
 // comparable with the unadjusted quote. Never relabel the qfq history.
-function observedInput(code,b,m,now,reader){
+function observedInput(code,b,m,now,reader,benchmark,marketContext){
  if(!reader)return null;
  const record=reader.read(code,{asOf:now,minimumDate:m.tradeDate});
  const bars=record?.rows,meta=record?.readMeta?.snapshot,last=bars?.at(-1);
@@ -39,13 +39,13 @@ function observedInput(code,b,m,now,reader){
  const calendar=require('../core/research-calendar-source').readResearchCalendar({symbol:code,asOf:now});
  if(calendar.status!=='available')return null;
  const {input}=require('./research36-observation').compileObservation({
-   asOf:now,observation:{observationHash:record.observationHash},
+   asOf:now,marketContext,observation:{observationHash:record.observationHash},
    stock:{symbol:code,source:meta.source,provider:meta.provider,priceBasis:meta.priceBasis,observedAt:meta.receivedAt,bars}
- },{tradingDates:calendar.tradeDates,publicHistory:meta.provider==='sina'});
+ },{closeIndex:benchmark,tradingDates:calendar.tradeDates,publicHistory:meta.provider==='sina'});
  if(!input.stock.bars.length)return null;
  return {stock:input.stock,provider:meta.provider,hash:record.observationHash,receivedAt:meta.receivedAt};
 }
-function evaluateClose({code,date,basis},{focusBar:b,closeMeasures:m},now,reader){
+function evaluateClose({code,date,basis},{focusBar:b,closeMeasures:m},now,reader,benchmark,marketContext){
  if(!m||m.code!==code||m.tradeDate!==date||m.source!=='tencent'||m.scope!=='market-close'||
     m.retrospective!==true||m.canTrade!==false||m.canTrain!==false||m.canNotify!==false||
     !Number.isSafeInteger(m.availableAt)||m.availableAt>now||m.quoteAt>m.availableAt||
@@ -54,7 +54,8 @@ function evaluateClose({code,date,basis},{focusBar:b,closeMeasures:m},now,reader
  if(basis&&(!capital||capital.comparison!=='consistent'||capital.tradeDate!==date||capital.code!==code||
    capital.volumeShares!==m.volumeShares||capital.availableAt!==m.availableAt||
    Math.round(m.turnover*100)!==Math.round(capital.recomputedTurnover*100)))return null;
- const features={};
+ const features=require('../core/public-stock-financials').financialFeatures(marketContext?.financials,{code,asOf:now});
+ if(marketContext?.cash&&features.operatingCashToProfit)features.freeCashflow=marketContext.cash;
  const add=(field,value,unit,source=m.source,evidenceId=m.quoteRecordId)=>{
   if(!Number.isFinite(value))return;
   features[field]={code,value,unit,source,evidenceId,observedAt:m.quoteAt,
@@ -65,9 +66,17 @@ function evaluateClose({code,date,basis},{focusBar:b,closeMeasures:m},now,reader
  const turnoverPct=m.turnoverStatus==='consistent'?m.turnover:null;
  if(capital&&turnoverPct==null)return null;
  if(turnoverPct!=null)add('turnoverPct',turnoverPct,'percent',capital?.source,capital?.sourceHash);
- const original=observedInput(code,b,m,now,reader);
+ const original=observedInput(code,b,m,now,reader,benchmark,marketContext);
  const stock=original?.stock?{code,bars:original.stock.bars,features:{...original.stock.features,...features}}:{code,features};
  const result=evaluateResearch36({stock,asOf:now});
+ if(features.freeCashflow&&result.evaluations.find(e=>e.id==='cashflow')?.checks.some(c=>c.field==='freeCashflow'&&c.value!=null)){
+  const {operatingCashCny,capexCashCny}=features.freeCashflow;
+  result.cashCents=[operatingCashCny,capexCashCny].map(n=>Math.round(n*100));
+ }
+ if(features.roePct){
+  const {reportDate,publicationDate,updatedDate,availableAt}=features.roePct;
+  result.disclosure={reportDate,publicationDate,updatedDate,availableAt};
+ }
  if(original?.excluded)result.excludedHistory=original.excluded;
  if(original?.stock)result.originalHistory={provider:original.provider,hash:original.hash,receivedAt:original.receivedAt,bars:stock.bars.length,priceBasis:'unadjusted'};
  const {exchangeTurnover,...evidence}=m;

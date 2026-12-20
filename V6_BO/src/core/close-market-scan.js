@@ -3,6 +3,7 @@ const {quantRawScore}=require('./quant-history-conditions');
 const {isAShareCalendarDate}=require('./a-share-calendar');
 const {readBoundedJson}=require('./bounded-evidence-json');
 const {reviewSecurity,comparableHistory}=require('./local-close-review');
+const {readContext}=require('./close-stock-context');
 const {localReviewContext}=require('./local-close-breadth');
 const {createHash}=require('node:crypto');
 const path=require('node:path');
@@ -17,16 +18,26 @@ function prescreen(stocks,day){
 
 const supported=['ths','em','tx'];
 const permissions={liveCertified:false,canTrade:false,canNotify:false,decisionUsable:false,historicalOnly:true};
-// Rates are reported in percentage points. Preserve the 0.011 limit
-// at the decimal boundary despite binary subtraction error.
-const turnoverConflict=(a,b)=>Math.abs(a-b)>0.011+Number.EPSILON*Math.max(1,a,b);
-function evaluate(q,k,day,now,onHistory,onScorer){
- const row=reviewSecurity(q,k,day,now,supported,onHistory);
+const {conflict:turnoverConflict,resolver}=require('./close-turnover-check');
+function evaluate(q,k,day,now,onHistory,onScorer,resolve,contexts){
+ const tail=k?.rows?.at(-1);
+ const disputed=Number.isFinite(tail?.turnover)&&Number.isFinite(q?.turnover)&&turnoverConflict(tail.turnover,q.turnover);
+ const check=disputed?resolve?.(q,k):null;
+ const selected=check?{...q,turnover:check.turnover}:q;
+ const row=reviewSecurity(selected,k,day,now,supported,bars=>onHistory?.(bars,selected,check));
  if(!row)return null;
  const bars=k.rows,last=bars.at(-1);
  if(['open','high','low'].some(field=>!Number.isFinite(q[field])||last[field]!==q[field])||
    !Number.isFinite(q.turnover)||q.turnover<0||q.turnover>100||
-   last.turnover!=null&&turnoverConflict(last.turnover,q.turnover))return null;
+   disputed&&!check)return null;
+ if(check?.selectedSource==='tencent'){
+  // Historical THS float denominators disagree. Do not form a ratio
+  // across definitions. A failed price prerequisite is still decisive.
+  row.turnoverRatio=null;
+  for(const [i,min,max] of [[2,3.1,7],[3,3,5]])
+   row.rules[i]={id:i+1,state:q.pct>min&&q.pct<=max?'unknown':'miss',reason:'换手率分母不一致，未计算倍数'};
+ }
+ q=selected;
  // Reject a partial denominator even if the live scan's available-day
  // mean would have produced a value from one or two records.
  if(!bars.slice(-6,-1).every(b=>Number.isFinite(b.turnover)&&b.turnover>0)){
@@ -47,18 +58,24 @@ function evaluate(q,k,day,now,onHistory,onScorer){
  const failsFive=q.floatCap>=500e8||q.turnover<=3||q.price<=2.5||
   (ma60!=null&&last.close<ma60*.995)||recentVolume<=priorVolume;
  const unknown=row.rules.filter(x=>x.state==='unknown'&&!(x.id===1&&failsOne)&&!(x.id===5&&failsFive)).map(r=>r.id);
+ const context=contexts?readContext(contexts.dirs,q,k,day,now):{};
+ const flow=context.funds?.stock;
+ if(flow||context.financials)contexts.byCode.set(q.code,context);
+ const latest=flow?.records.at(-1);
  const inputs={rows:[...bars.slice(0,-1),{...last,turnover:q.turnover}],pct:q.pct,
-   profitRatio,mainPct:null,zt90,zt5:limits(5)};
+   profitRatio,mainPct:latest?.mainNetInflowPct??null,zt90,zt5:limits(5)};
  function score(turnoverRank2d,total){
   const scored=A.scoreStock({...inputs,turnoverRank2d,total});
   return {score:scored.score,basis:scored.basis,turnoverRank2d,
    indicators:Object.entries(scored.detail).filter(([,value])=>value!=='未知').map(([label,value])=>({label,value}))};
  }
  onScorer?.(score);
- return {code:q.code,name:q.name,price:q.price,pct:q.pct,turnover:q.turnover,volumeLots:last.volume,
+ return {code:q.code,name:q.name,price:q.price,pct:q.pct,turnover:q.turnover,...(check?{turnoverCheck:check}:{}),volumeLots:last.volume,
   reportedVolume:q.volume,reportedVolumeUnit:q.volumeUnit,
   ...(q.volumeUnit==='lots'&&last.volume!==q.volume?{halfLot:{shares:last.reportedVolumeShares,
    amount:last.amount,quoteAmount:q.amount,amountUnit:'CNY'}}:{}),
+  ...(latest?{fundEvidence:{source:flow.source,method:flow.fundsMethod,day:latest.tradeDate,receivedAt:flow.retrievedAt,
+   mainPct:latest.mainNetInflowPct,mainInflowYuan:latest.mainNetInflow,rawHash:flow.rawHash}}:{}),
   quoteSource:q.quoteSource,quoteAt:q.quoteAt,receivedAt:q.receivedAt,historySource:k.src,historyThrough:day,
   historyReceivedAt:k.receivedAt,barCount:bars.length,priceBasis:q.priceBasis,historyBasis:k.adjust,
   ma5:row.ma5,ma10:row.ma10,ma20:row.ma20,high20:row.high20,turnoverRatio:row.turnoverRatio,
@@ -75,7 +92,7 @@ function reportedHistory(scan,historyDirs,code){
  const history=readBars(historyDirs[saved.index],code);
  if(history.code!==code||history.rows?.at(-1)?.date!==scan.day||barsHash(history)!==saved.hash)
   throw Error('日线归档已变化，请等候下一批核验');
- return {history,rows:history.rows,quote:saved.quote,snapshotId:scan.snapshotId,meta:{cacheLayer:'disk',targetDate:scan.day}};
+ return {history,rows:history.rows,benchmark:scan.benchmark,marketContext:scan.contexts?.get(code),quote:saved.quote,snapshotId:scan.snapshotId,meta:{cacheLayer:'disk',targetDate:scan.day}};
 }
 function readBars(dir,code){
  return readBoundedJson(path.join(dir,code+'.json'),{maxBytes:2*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
@@ -94,6 +111,8 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
   outsideBoard:0,excludedByPolicy:0,missingCapital:0,missingHistory:0,invalidHistory:0,evaluated:0,
   prescreened:set.size,scored:0,rankingCut:exclusions.rankingCut,matched:0};
  const ruleCoverage=Array.from({length:6},(_,i)=>({id:i+1,hits:0,misses:0,unknown:0}));
+ const resolve=resolver(historyDirs,day,now,context.rosterCodes);
+ const reconciled=[],contexts={dirs:historyDirs,byCode:new Map()};
  const reportedBars=new Map();
  const labels=require('./close-labels').closeLabels();
  const allRows=[],turnovers=new Map(),scorers=new Map();
@@ -107,14 +126,14 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
    let k;
    try{k=readBars(dir,q.code);}
    catch(e){if(e.code==='ENOENT')continue;invalid=true;break;}
-   const record=bars=>{
-    const mean=twoDayTurnover(q,bars,day),previous=bars.at(-2);
+   const record=(bars,selected=q,check=null)=>{
+    const mean=twoDayTurnover(selected,bars,day),previous=bars.at(-2);
     if((priorDay!==null&&previous?.date!==priorDay)||mean==null||q.turnover>100||previous.turnover>100||previous.suspended===true)return;
-    turnovers.set(q.code,{code:q.code,mean,previousDay:previous.date,previousTurnover:previous.turnover,source:k.src,receivedAt:k.receivedAt});
+    turnovers.set(q.code,{code:q.code,mean,previousDay:previous.date,previousTurnover:previous.turnover,...(check?{currentSource:check.selectedSource}:{}),source:k.src,receivedAt:k.receivedAt});
     knownAt=Math.max(knownAt,k.receivedAt);
    };
    if(eligible){
-    row=evaluate(q,k,day,now,record,score=>{if(set.has(q.code))scorers.set(q.code,score);});
+    row=evaluate(q,k,day,now,record,score=>{if(set.has(q.code))scorers.set(q.code,score);},resolve,contexts);
     if(!row){
      invalid=true;
      // A short listing can contribute two-day turnover without
@@ -132,6 +151,10 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
       excluded.push({code:q.code,quoteTurnover:q.turnover,historyTurnover:b.turnover,prescreened:set.has(q.code)});
     }
     else {
+     if(row.turnoverCheck){
+      reconciled.push({...row.turnoverCheck,prescreened:set.has(q.code)});
+      knownAt=Math.max(knownAt,row.turnoverCheck.receivedAt);
+     }
      labels.add(q,k.rows);
      if(k.amountUnit==='CNY'&&k.amountMethod==='reported'&&
         k.rows.every(b=>Number.isFinite(b.amount)&&b.amount>=0&&b.volume>0&&
@@ -204,7 +227,17 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
  candidates.sort((a,b)=>b.score-a.score||b.basis.avail-a.basis.avail||a.code.localeCompare(b.code));
  const totalSignals=items.reduce((sum,x)=>sum+x.hit.length,0);
  const learning=labels.report();
- const snapshotId=createHash('sha256').update(JSON.stringify({day,knownAt,priorDay,excluded,shortBars,counts,items,candidates,ruleCoverage,sources,learning,sectors,reportedBars:[...reportedBars]})).digest('hex').slice(0,24);
- return {day,knownAt,snapshotId,priorDay,excluded,shortBars,counts,ruleCoverage,sources,totalSignals,items,candidates,learning,sectors,reportedBars};
+ const benchmark=require('./close-shanghai-index').readIndex(historyDirs,day,now);
+ if(benchmark)knownAt=Math.max(knownAt,benchmark.retrievedAt);
+ const receipts=[];
+ for(const [code,context] of contexts.byCode){
+  for(const r of [...Object.values(context.financials?.datasets||{}),context.cash,context.funds?.stock].filter(Boolean)){
+   const at=r.receivedAt??r.retrievedAt;
+   receipts.push([code,r.kind||'flow',r.rawHash,at]);
+   knownAt=Math.max(knownAt,at);
+  }
+ }
+ const snapshotId=createHash('sha256').update(JSON.stringify({day,knownAt,priorDay,excluded,shortBars,counts,items,candidates,ruleCoverage,sources,learning,sectors,receipts:receipts.length?receipts:undefined,reconciled:reconciled.length?reconciled:undefined,benchmark:benchmark||undefined,reportedBars:[...reportedBars]})).digest('hex').slice(0,24);
+ return {day,knownAt,snapshotId,priorDay,excluded,shortBars,counts,ruleCoverage,sources,totalSignals,items,candidates,learning,sectors,benchmark,contexts:contexts.byCode,reconciled,reportedBars};
 }
 module.exports={prescreen,buildCloseScan,evaluate,reportedHistory};

@@ -48,6 +48,18 @@ async function prepare(directory,day,dest,provider='ths',scope='all',em=require(
  return {...result,remaining:queue.length};
 }
 module.exports={prescreen,prepare};
-if(require.main===module)prepare(...process.argv.slice(2)).then(r=>{
+async function collectTurnover(directory,day,dest,...symbols){
+ const state={marketClock:{trading:false},closeSession:{day,archiveOnlyRead:true}};
+ const context=require('../src/core/local-close-breadth').localReviewContext(state,directory);
+ if(!context||!symbols.length||symbols.length>50||new Set(symbols).size!==symbols.length)throw Error('请提供收盘名册和 1 至 50 个冲突代码');
+ return require('../src/core/close-turnover-check').collect(dest,day,context.rosterCodes,symbols);
+}
+if(require.main===module)(process.argv[2]==='--context'?
+ require('../src/core/close-stock-context').collectContext(...process.argv.slice(3)):
+ process.argv[2]==='--turnover'?collectTurnover(...process.argv.slice(3)):
+ process.argv[2]==='--index' ?
+ require('../src/core/close-shanghai-index').collectIndex(process.argv[3],process.argv[4]).then(x=>({
+  symbol:x.symbol,receivedAt:x.retrievedAt,bars:x.records.length,day:x.records.at(-1).tradeDate,sha256:x.rawHash
+ })) : prepare(...process.argv.slice(2))).then(r=>{
  console.log(r);if(r.paused||r.missing)process.exitCode=2;
 }).catch(e=>{console.error(e.message);process.exitCode=1;});

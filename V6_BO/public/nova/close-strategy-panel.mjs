@@ -42,15 +42,22 @@ export function appendCloseStrategies(host,{code,date,read,current,snapshot,quot
    }
    const view=verifiedCloseRules(data,code,date);
    if(!view){output.textContent='证券、日期、规则或证据不一致，未采用本次结果。';return;}
-   const n=view.counts;
+   const n=view.counts,d=data.result.disclosure,cash=data.result.cashCents;
+   const free=view.evaluations.find(e=>e.id==='cashflow')?.checks.find(c=>c.field==='freeCashflow');
+   if(cash&&(!Array.isArray(cash)||cash.length!==2||!cash.every(Number.isSafeInteger)||cash[1]<0||
+      free?.unit!=='CNY'||free.value!==(cash[0]-cash[1])/100)){
+    output.textContent='现金流与原始分项不一致，未采用本次结果。';return;
+   }
    output.replaceChildren(h('p',{},code+' · '+date+' 收盘复核 · 证据不足 '+n.insufficient+' · 未命中 '+n.notMatched+
     ' · 研究候选 '+n.researchCandidate+' · 仅供复盘，不用于交易'),
+    ...(d?[h('p',{},'东方财富财报 · 报告期 '+d.reportDate+' · 公告 '+d.publicationDate+' · 更新 '+d.updatedDate+' · 接收 '+time(d.availableAt))]:[]),
+    ...(cash?[h('p',{},'经营现金净额 '+(cash[0]/100).toFixed(2)+' 元 − 长期资产购建支出 '+(cash[1]/100).toFixed(2)+' 元 = 自由现金流 '+free.value.toFixed(2)+' 元')]:[]),
     ...view.evaluations.map(e=>h('details',{'data-rule':e.id},
      h('summary',{},e.name+' · '+e.label),
      e.checks.map(c=>h('p',{},c.field+' · 观察 '+display(c.value)+' '+display(c.unit)+' · 阈值 '+display(c.op)+' '+display(c.threshold)+
        ' · '+(c.pass===true?'符合':c.pass===false?'不符合':'未判定')+' · '+(c.reason||'')+
-       ' · 来源 '+display(c.evidence?.source)+' · 行情 '+time(c.evidence?.observedAt)+' · 可知 '+time(c.evidence?.availableAt)+
-       ' · 失效条件 '+display(c.invalidation))),
+       ' · 来源 '+display(c.evidence?.source)+' · 观察时点 '+time(c.evidence?.observedAt)+' · 可知 '+time(c.evidence?.availableAt)+
+       ' · 证据 '+display(c.evidence?.evidenceId)+' · 失效条件 '+display(c.invalidation))),
      !e.checks.length?h('p',{},'缺少逐项证据'):null)));
   }catch(error){
    if(current())output.textContent=error.status===422?'缺少同日定稿日线或量价凭据。':'读取失败，请重新核对登录和数据状态。';

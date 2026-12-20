@@ -63,6 +63,20 @@ export function mountScan(root,state,path,read,select){
   for(const r of conflicts)detail.append(element('p',r.code+' · 腾讯 '+r.quoteTurnover+'% · 同花顺 '+r.historyTurnover+'%'));
   panel.insertBefore(toggle,list);panel.insertBefore(detail,list);
  }
+ const checks=meta.turnoverChecks?.filter(r=>!ranked||r.prescreened);
+ if(checks?.length&&checks.length<=50&&checks.every(r=>r.source==='sina-hs_a'&&r.tradeDate===meta.day&&
+   /^\d{6}$/.test(r.code)&&/^[a-f0-9]{64}$/.test(r.rawHash)&&r.receivedAt<=meta.knownAt&&
+   [r.quoteTurnover,r.historyTurnover,r.sinaTurnover].every(Number.isFinite)&&
+   (r.selectedSource==='ths'?r.turnover===r.historyTurnover:r.selectedSource==='tencent'&&r.turnover===r.quoteTurnover))){
+  const toggle=element('button','查看换手交叉核验（'+checks.length+'）'),detail=element('div','');
+  toggle.type='button';detail.hidden=true;toggle.setAttribute('aria-expanded','false');
+  toggle.onclick=()=>{detail.hidden=!detail.hidden;toggle.setAttribute('aria-expanded',String(!detail.hidden));};
+  detail.append(element('p','新浪名册无交易日期，按同股收盘价、开高低、股数与成交额核对。仅用于盘后复算，保留原始分歧。'));
+  for(const r of checks)detail.append(element('p',r.code+' · 腾讯 '+r.quoteTurnover+'% · 同花顺 '+r.historyTurnover+
+   '% · 新浪 '+r.sinaTurnover+'% · 采用'+(r.selectedSource==='ths'?'同花顺':'腾讯')+' '+r.turnover+
+   '% · 第 '+r.page+' 页 · 摘要 '+r.rawHash));
+  panel.insertBefore(toggle,list);panel.insertBefore(detail,list);
+ }
  const leaders=sectorFacts(meta);
  if(leaders)panel.insertBefore(element('p',leaders),list);
  root.append(panel);
@@ -78,6 +92,13 @@ export function mountScan(root,state,path,read,select){
      (ranked?'（可用权重 '+x.basis.avail+'，缺 '+(x.basis.missing?.join('、')||'无')+'）':'')+' · 收盘 '+x.price+' 元'),
      element('p',x.quoteSource+' '+new Date(x.quoteAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})+' 北京时间'+' · '+x.historySource+' '+x.historyBasis+' '+x.barCount+' 根 · 截至 '+x.historyThrough),
      element('p',x.hit.map(h=>h.id+' '+h.text).join('、')+' · 未判定 '+(x.unknown.join('、')||'无')));
+    if(x.fundEvidence){
+     const f=x.fundEvidence;
+     if(f.source!=='eastmoney'||f.method!=='vendor-order-size-estimate'||f.day!==meta.day||
+        !Number.isFinite(f.mainPct)||!Number.isFinite(f.mainInflowYuan)||!Number.isSafeInteger(f.receivedAt)||
+        f.receivedAt>meta.knownAt||!/^[a-f0-9]{64}$/.test(f.rawHash))throw Error('主力资金来源或时点不一致');
+     row.append(element('p','东方财富大单与超大单净额 '+f.mainInflowYuan+' 元 · 净占比 '+f.mainPct+'% · 原始摘要 '+f.rawHash));
+    }
     if(x.turnoverEvidence)row.append(element('p',x.turnoverEvidence.previousDay+' 换手 '+x.turnoverEvidence.previousTurnover+'% · 当日 '+x.turnover+
       '% · 两日均值 '+x.turnoverEvidence.mean.toFixed(3)+'% · 全市场可能排名 '+x.marketRankRange.join(' 至 ')));
     row.append(element('p','五日均价 '+x.ma5.toFixed(2)+' · 十日 '+x.ma10.toFixed(2)+' · 二十日 '+x.ma20.toFixed(2)+

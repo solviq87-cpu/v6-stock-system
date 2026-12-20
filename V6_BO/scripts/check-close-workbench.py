@@ -71,7 +71,7 @@ def check_scan(page, base, day, quotes):
     return dict(day=day, sample=len(quotes), components=scored)
 
 
-def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False, pools=False, financial=False, links=False, access_ui=False, workload=False, scratch=None, book=False, book_risk=False):
+def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False, pools=False, financial=False, links=False, access_ui=False, workload=False, scratch=None, book=False, book_risk=False, observe=False):
     page = browser.new_page(service_workers='block')
     page.set_default_timeout(60000)
     errors = []
@@ -81,6 +81,52 @@ def verify(browser, base, password, quotes, breadth, scan=False, delta=False, bu
     token = login.json()['token']
     page.add_init_script("localStorage.setItem('qd_device'," + json.dumps(token) +
                          ");localStorage.setItem('qd_role','edit')")
+    if observe:
+        url=base+'/api/research/strategy36/observe'
+        headers={'Authorization':'Bearer '+token,'Origin':base}
+        viewer=secrets.token_hex(18)
+        assert page.request.post(base+'/api/lock/setup',headers=headers,
+            data=dict(role='view',password=viewer,currentPassword=password)).json()['ok']
+        pending=page.request.post(base+'/api/lock/unlock',data=dict(
+            role='view',fp='FAYO_QA_STRATEGY',password=viewer,name='研究只读核验')).json()
+        assert page.request.post(base+'/api/lock/pending-approve',headers=headers,
+                                 data=dict(req=pending['req'],allow=True)).json()['ok']
+        view=page.request.get(base+'/api/lock/pending-status?req='+pending['req']).json()['token']
+        symbol='002077'
+        for auth in [{},{'Authorization':'Bearer '+view}]:
+            denied=page.request.post(url,headers=dict(auth,Origin=base),data=dict(symbol=symbol))
+            assert (denied.status==403 or denied.json().get('locked')) and 'result' not in denied.json()
+        assert page.request.get(url,headers=headers).status==405
+        assert page.request.post(url,headers=headers,data=dict(symbol=symbol,config={'bad':{}})).status==422
+        page.goto(base+'/nova/index.html#/lab/strategies')
+        bench=page.locator('.fy-signal-research-bench').filter(has_text='战法实验台').first
+        page.set_default_timeout(65000)
+        bench.locator('[data-research-state]:not([data-research-state=idle]):not([data-research-state=loading])').wait_for()
+        bench.locator('input[type=text]').first.fill(symbol)
+        with page.expect_response(lambda r:r.url==url and r.request.method=='POST') as resp:
+            bench.get_by_role('button',name='采集并检验所选股票').click()
+        packet=resp.value.json()
+        assert packet.get('ok'), (resp.value.status,packet.get('error'))
+        result=packet['result']
+        assert result.get('stock'), (result.get('status'),result.get('history',{}).get('errors'))
+        rules=result['research36']
+        assert rules['code']==symbol and result['asOf']==rules['asOf'] and rules['canTrade'] is False
+        assert result['workspace']['status']=='saved'
+        assert len({e['id'] for e in rules['evaluations']})==36
+        assert any(e['status']=='research_candidate' for e in rules['evaluations'])
+        expect(bench).to_contain_text('战法研究 · '+symbol,timeout=10000)
+        rendered=bench.locator('.fy-signal-research-output').inner_text()
+        for row in rules['evaluations']:
+            assert row['name'] in rendered,row['id']
+        assert not errors,errors
+        return dict(symbol=symbol,provider=result['stock']['provider'],asOf=rules['asOf'],
+                    day=result['stock']['bars'][-1]['date'],workspace=result['workspace']['status'],
+                    ready=True,denied=['viewer','anonymous','method','invalid-config'],
+                    inputHash=rules['inputHash'],configHash=rules['configHash'],canTrade=False,
+                    rules=[dict(id=e['id'],name=e['name'],state=e['status'],checks=[
+                        dict(field=c['field'],unit=c['unit'],value=c['value'],passed=c['pass'],
+                             missing=c['missing'],evidence=c['evidence']) for c in e['checks']])
+                           for e in rules['evaluations']])
     if book or book_risk:
         # launch() owns this temporary server and copies no account, channel or upstream settings.
         assert base.startswith('http://127.0.0.1:') and scratch != ROOT and not (scratch/'holdings.json').exists()
@@ -577,6 +623,12 @@ def verify(browser, base, password, quotes, breadth, scan=False, delta=False, bu
                     page.set_viewport_size(dict(width=width, height=900))
                     page.wait_for_function('document.documentElement.scrollWidth <= innerWidth')
                 if links:
+                    checks = [r for r in meta.get('turnoverChecks',[]) if kind=='matches' or r['prescreened']]
+                    if checks:
+                        node.get_by_text('查看换手交叉核验',exact=False).first.click()
+                        for r in checks:
+                            expect(node).to_contain_text(r['code']+' · 腾讯 '+str(r['quoteTurnover'])+'% · 同花顺 ')
+                            expect(node).to_contain_text(r['rawHash'])
                     toggle = node.get_by_text('查看换手冲突',exact=False).first
                     conflicts = [r for r in meta['turnoverConflicts'] if kind=='matches' or r['prescreened']]
                     if conflicts:
@@ -602,7 +654,15 @@ def verify(browser, base, password, quotes, breadth, scan=False, delta=False, bu
                     states = Counter(e['status'] for e in outcome['result']['evaluations'])
                     assert sum(states.values()) == 36
                     assert outcome['result']['canTrain'] is False and review['canTrade'] is False
-                    linked[kind].update(code=codes[0],originalHistory=outcome['result'].get('originalHistory'),ruleCounts=dict(states),reportSource=review['historySource'],
+                    rel = next(e for e in outcome['result']['evaluations'] if e['id']=='relative_strength')
+                    disclosure = outcome['result'].get('disclosure')
+                    metrics = {e['id']:e['checks'] for e in outcome['result']['evaluations'] if e['id'] in ['roe','earnings_accel','cashflow']}
+                    if disclosure:
+                        expect(page.get_by_text('东方财富财报 · 报告期 '+disclosure['reportDate'],exact=False).first).to_be_visible()
+                    cash = outcome['result'].get('cashCents')
+                    if cash:
+                        expect(page.get_by_text(f'自由现金流 {(cash[0]-cash[1])/100:.2f} 元',exact=False).first).to_be_visible()
+                    linked[kind].update(cashCents=cash,disclosure=disclosure,metrics=metrics,relative=rel['checks'],resolved=len(checks),code=codes[0],originalHistory=outcome['result'].get('originalHistory'),ruleCounts=dict(states),reportSource=review['historySource'],
                         availableAt=review['availableAt'],quoteRecordId=review['quoteRecordId'],
                         fourteen=[dict(i=r['i'],state='unknown' if r.get('unknown') else 'hit' if r.get('ok') else 'miss')
                                   for r in review['items']], rules=page.locator('[data-rule]').count(),
@@ -706,6 +766,7 @@ def main():
     for name in ['quotes', 'observations', 'breadth', 'report']:
         parser.add_argument(name, type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--observe', action='store_true', help='Capture original data through the 36-rule workspace')
     modes.add_argument('--book-risk', action='store_true', help='Verify account boundaries and maintenance on a new disposable instance')
     modes.add_argument('--book', action='store_true', help='Check manual declarations in a new disposable instance')
     modes.add_argument('--workload', action='store_true', help='Reconcile original local queue and follow-up counts')
@@ -744,7 +805,7 @@ def main():
                 raise TimeoutError('Temporary server did not start')
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=shutil.which('chromium'))
-                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools, args.financial, args.links, args.access_ui, args.workload, Path(temp), args.book, args.book_risk)
+                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools, args.financial, args.links, args.access_ui, args.workload, Path(temp), args.book, args.book_risk, args.observe)
                 browser.close()
             with args.report.open('x') as output:
                 json.dump(report, output, ensure_ascii=False, indent=2)

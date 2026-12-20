@@ -135,10 +135,32 @@ def build():
             '缺少设备权限、拒绝或回读证据')
     for pool, key in [('matches','matched'),('scores','scored')]:
         require(delta['linked'][pool]['rows'] == delta['closeScan']['counts'][key] > 0, '分页未对账')
-    link_file = 'fayo-1149-links.json'
+    earlier_links = json.loads(read('fayo-1149-links.json'))
+    link_file = 'fayo-1149-close-context.json'
     links = json.loads(read(link_file))
     scan = links['closeScan']
     c = scan['counts']
+    prior = earlier_links['closeScan']
+    disputes = {r['code']:r for r in prior['turnoverConflicts']}
+    cross = scan['turnoverChecks']
+    short = links['shortHistory']
+    require(len(cross)==len(disputes)==21 and {r['code'] for r in cross}==set(disputes) and
+            not scan['turnoverConflicts'] and c['evaluated']==prior['counts']['evaluated']+len(cross) and
+            c['scored']==c['prescreened']==prior['counts']['prescreened'] and
+            scan['snapshotId']!=prior['snapshotId'] and
+            c['invalidHistory']==1 and short['matches']==short['periods']==9<short['minimum']==21 and
+            scan['shortHistories']==[dict(code=short['code'],bars=short['periods'])] and short['through']==scan['day'],
+            '异常股或预筛分母未逐项对账')
+    for r in cross:
+        old=disputes[r['code']]
+        rate=r['sinaTurnover']
+        tx=abs(r['quoteTurnover']-rate)<=0.005
+        ths=abs(r['historyTurnover']-rate)<0.001
+        require(all(r[k]==old[k] for k in old) and r['source']=='sina-hs_a' and
+                r['tradeDate']==scan['day'] and r['receivedAt']<=scan['knownAt'] and
+                re.fullmatch('[a-f0-9]{64}',r['rawHash']) and r['amountYuan']>0 and r['volumeShares']>0 and
+                r['floatCapYuan']>0 and tx!=ths and r['selectedSource']==('tencent' if tx else 'ths') and
+                r['turnover']==r['quoteTurnover' if tx else 'historyTurnover'], '换手来源未独立核实 '+r['code'])
     require(links['day'] == scan['day'] == report['closeScan']['day'] and
             scan['historicalOnly'] is True and links['staleSnapshotRejected'] is True and
             all(scan[k] is False for k in ('canTrade','canNotify','liveCertified','decisionUsable')) and
@@ -150,6 +172,26 @@ def build():
     for pool, key in [('matches','matched'),('scores','scored')]:
         sample = links['linked'][pool]
         history = sample['originalHistory']
+        require(sample['resolved']==sum(pool=='matches' or r['prescreened'] for r in cross) and
+                sample['disclosure']['reportDate']<=sample['disclosure']['publicationDate']<=
+                sample['disclosure']['updatedDate']<=scan['day'] and
+                sample['ruleCounts']['insufficient_data']<earlier_links['linked'][pool]['ruleCounts']['insufficient_data'],
+                '相对收益与财报接线未核实')
+        ratio, free = sample['metrics']['cashflow']
+        op, capex = sample['cashCents']
+        require(free['unit']=='CNY' and free['field']=='freeCashflow' and capex>=0 and
+                free['value']==(op-capex)/100 and free['pass'] is (op>capex) and
+                ratio['field']=='operatingCashToProfit' and ratio['pass'] is (ratio['value']>=1) and
+                free['evidence']['evidenceId'].split(':')[1]==ratio['evidence']['evidenceId'].split(':')[0],
+                '自由现金与同期资本支出或经营现金证据不符')
+        for group, provider, n in [([free],'eastmoney-cashflow',1),([ratio],'eastmoney-financials',1),
+                                   (sample['relative'],'tencent-shanghai-index-relative',2),
+                                   (sample['metrics']['roe'],'eastmoney-financials',3),
+                                   (sample['metrics']['earnings_accel'],'eastmoney-financials',3)]:
+            require(len(group)==n and all(r['value'] is not None and r['missing'] is None and
+                    r['evidence']['source']==provider and r['evidence']['code']==sample['code'] and
+                    r['evidence']['observedAt']<=r['evidence']['availableAt']<=scan['knownAt']
+                    for r in group), '收盘复核指标缺少来源或出现未来时间')
         require(sample['rows'] == c[key] > 0 and len(sample['fourteen']) == 14 and
                 sum(sample['ruleCounts'].values()) == sample['rules'] == 36 and
                 history['priceBasis'] == 'unadjusted' and history['bars'] >= 120 and
@@ -212,6 +254,50 @@ def build():
                 for suffix in ('?view=declared','/ops','','/restore')}, '手工申报、历史、拒绝或恢复证据不完整')
     for key in book_tasks:
         proofs[key] = risk_file if key in {'FN026','FN030','FN031','RT017','RT018'} else book_file
+    observe_file = 'fayo-1149-observe.json'
+    observation = json.loads(read(observe_file))
+    observe_tasks = {'FN090', 'RT088'}
+    catalog = json.loads((ROOT/'strategies/research36.json').read_text())['strategies']
+    require(observe_tasks <= tasks.keys()-signed and observe_tasks.isdisjoint(proofs)
+            and observation['provider'] == 'tencent' and observation['symbol'] == '002077'
+            and observation['day'] == '2026-12-18' and observation['workspace'] == 'saved'
+            and observation['ready'] is True and observation['canTrade'] is False
+            and observation['denied'] == ['viewer','anonymous','method','invalid-config']
+            and all(re.fullmatch('[a-f0-9]{64}', observation[k]) for k in ('inputHash','configHash'))
+            and len(catalog) == len(observation['rules']) == 36, '战法采集及权限证据不完整')
+    evaluated = missing = 0
+    for spec, result in zip(catalog, observation['rules']):
+        require(all(spec[k] == result[k] for k in ('id','name')) and
+                len(spec['rules']) == len(result['checks']), '规则目录与回执不符')
+        outcomes = []
+        for rule, check in zip(spec['rules'], result['checks']):
+            require(all(rule[k] == check[k] for k in ('field','unit')), '判据字段或单位不符')
+            x, t, e = check['value'], rule['value'], check['evidence']
+            if check['missing']:
+                require(x is None and check['passed'] is None and (e is None or (
+                    check['missing'] == '证据超过研究时效' and e['code'] == observation['symbol'] and
+                    observation['asOf'] - e['observedAt'] > rule['maxAgeMs'])), '缺失判据不得判定')
+                missing += 1
+                outcomes.append(None)
+                continue
+            require(e and e['code'] == observation['symbol'] and e['unit'] == rule['unit']
+                    and e['source'] in {'tencent','tencent-shanghai-index-relative','eastmoney-financials'}
+                    and re.fullmatch('[a-f0-9]{64}:[a-f0-9]{64}' if e['source']=='tencent-shanghai-index-relative'
+                                     else '[a-f0-9]{64}:(?:[a-f0-9]{64})?:202[56]-09-30:'+rule['field']
+                                     if e['source']=='eastmoney-financials'
+                                     else '(?:daily-prefix:|observation:)?[a-f0-9]{64}', e['evidenceId'])
+                    and 0 < e['observedAt'] <= e['availableAt'] <= e['recordedAt'] <= observation['asOf'],
+                    '判据证据不符 '+rule['field'])
+            ok = {'gt':lambda: x>t, 'gte':lambda: x>=t, 'lt':lambda: x<t, 'lte':lambda: x<=t,
+                  'eq':lambda: type(x) is type(t) and x==t, 'between':lambda: t[0]<=x<=t[1]}[rule['op']]()
+            require(check['passed'] is ok, '判据阈值不符 '+rule['field'])
+            evaluated += 1
+            outcomes.append(ok)
+        state = ('disabled' if not spec['enabled'] else 'insufficient_data' if None in outcomes else
+                 'research_candidate' if all(outcomes) else 'not_matched')
+        require(state == result['state'], '规则状态不符 '+spec['id'])
+    require(evaluated == 44 and missing == 56, '样本判据覆盖变化')
+    proofs.update(dict.fromkeys(observe_tasks, observe_file))
     # IDs in the old 390 but in neither 307 nor E43 have already left the
     # development queue. Carry them as integration candidates until verified.
     trading = {'MD15', 'MD16', 'MD36', 'FD137', 'FD182', 'FD200', 'FD229'}
@@ -251,6 +337,8 @@ def build():
             status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
         elif k in book_tasks:
             status, reason = 0, 'C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据'
+        elif k in observe_tasks:
+            status, reason = 0, '战法实验台真实采集、保存、页面展示与权限拒绝，100个判据中44可判、56明确缺失'
         elif k in queue_tasks:
             status, reason = 0, '本地队列与复访档案对账、页面回读、权限拒绝及损坏恢复，触发来源未认证'
         elif k in writes:
