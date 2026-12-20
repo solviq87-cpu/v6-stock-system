@@ -2,6 +2,13 @@
 const {aShareCalendarDate,aShareCalendarAgeDays,assessDailyBarFinality,isAShareCalendarDate:validTradingDate,MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
 const {completeOHLCV,barOwnersMatch}=require('./kline-bar-validation');
 const {dailyKlineMetadataValid,dailyKlineResearchEvidenceValid}=require('../core/kline-source-continuity');
+const providerCode=value=>({tencent:'tx',eastmoney:'em',tonghuashun:'ths'})[value]??value;
+function validateLedgerMetadata(k){
+ const {assertUnadjustedExecutionPriceBasis:check}=require('../core/historical-execution-price-basis');
+ check(k);
+ if(k.feed)check(k.feed);
+ if(k.src&&k.provider!=null&&k.src!==providerCode(k.provider))throw Error('缓存K线存在不同来源');
+}
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const safeClock=x=>Number.isSafeInteger(x)&&x>0&&x<=MAX_MARKET_INSTANT;
 const flags=['isST','suspended','tradable'],limits=['upperLimit','lowerLimit','limitPct'];
@@ -55,7 +62,6 @@ function adaptMemoryResearch(code,k,{cachedAt=0,now=Date.now(),ledger=false}={})
  const {stock}=result;
  stock.dataAudit.cachedAt=cachedAt;
  const provider=k.src;
- const providerCode=value=>({tencent:'tx',eastmoney:'em',tonghuashun:'ths'})[value]??value;
  if([k,...rows].some(row=>row.src!=null&&row.src!==provider||
    row.provider!=null&&provider!=null&&providerCode(row.provider)!==provider))return reject('缓存K线存在不同来源，无法按单个供应商核验');
  if(['em','tx','ths'].includes(provider))stock.dataAudit.provider=provider;
@@ -84,10 +90,7 @@ function adaptMemoryResearch(code,k,{cachedAt=0,now=Date.now(),ledger=false}={})
  // missing per-session declarations. Preserve original adjustment aliases.
  for(const key of ['provider','source','priceAdjustment','adjust','adjustment','securityType'])
   if(Object.hasOwn(k,key))stock[key]=k[key];
- if(k.feed){
-  try{require('../core/historical-execution-price-basis').assertUnadjustedExecutionPriceBasis(k.feed);}
-  catch(e){return reject(e.message);}
- }
+ try{validateLedgerMetadata(k);}catch(e){return reject(e.message);}
  const {validateLedgerUpload}=require('./research-upload-validator');
  const error=validateLedgerUpload({stocks:[stock],strictLedgerEvidence:true,strictHistoricalStatus:true},{now});
  if(error)return reject(error);
@@ -96,4 +99,4 @@ function adaptMemoryResearch(code,k,{cachedAt=0,now=Date.now(),ledger=false}={})
  if(stock.priceBasis==='unadjusted')for(const bar of stock.bars)bar.priceBasis??=stock.priceBasis;
  return result;
 }
-module.exports={adaptMemoryResearch,adaptCachedKline,validTradingDate,adaptResearchV2CachedKline};
+module.exports={validateLedgerMetadata,adaptMemoryResearch,adaptCachedKline,validTradingDate,adaptResearchV2CachedKline};

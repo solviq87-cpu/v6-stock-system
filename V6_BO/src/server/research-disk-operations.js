@@ -2,6 +2,12 @@
 // Run only inside the original admitted research worker. No market collection,
 // notification, account operation or provider certification belongs here.
 const cache=require('../strategy/persistent-research-cache');
+// Never reuse the chart projection for accounting. It intentionally omits
+// session status and observation clocks. Both views verify the same bytes.
+const {adaptMemoryResearch,validateLedgerMetadata}=require('../strategy/cached-kline-adapter');
+const researchCache=cache.createPersistentResearchCache(adaptMemoryResearch);
+const ledgerCache=cache.createPersistentResearchCache((code,payload,options)=>
+ adaptMemoryResearch(code,payload,{...options,ledger:true}));
 const validCodes=codes=>Array.isArray(codes)&&codes.length<=100&&codes.every(c=>(typeof c==="string"||Number.isSafeInteger(c))&&/^\d{6}$/.test(String(c)));
 function authorize(beforeCommit){
  if(typeof beforeCommit!=='function'||beforeCommit()!==true)
@@ -14,6 +20,11 @@ function snapshotInputs(codes,klines,receipts){
   // Do not copy arbitrary in-memory attachments or unbounded histories into a
   // worker. The original adapter still validates every retained row and clock.
   if(!Array.isArray(k.rows)||k.rows.length<27||k.rows.length>500)return {code,invalid:true};
+  // Inspect original metadata before the disk projection drops provider
+  // aliases. A chart may retain QFQ, but cannot become a raw ledger input.
+  if(require('../core/kline-source-continuity').dailyKlineMetadataValid(k,{expectedBasis:'unadjusted'})){
+   try{validateLedgerMetadata(k);}catch{return {code,invalid:true};}
+  }
   const snapshot={};
   for(const key of ['code','symbol','market','exchange','name','rows','adjust','adjustment','priceBasis','frequency','period',
    'complete','finalized','observedAt','receivedAt','source','src','origin'])if(k[key]!==undefined)snapshot[key]=k[key];
@@ -22,7 +33,7 @@ function snapshotInputs(codes,klines,receipts){
   return {code,snapshot,cachedAt:receipts.get(code)||0};
  });
 }
-function runDiskOperation(p,{beforeCommit,storage=cache,saveScreen,now=Date.now()}={}){
+function runDiskOperation(p,{beforeCommit,storage=p.operation==='ledger'?ledgerCache:researchCache,saveScreen,now=Date.now()}={}){
  if(!['save','scan','ledger'].includes(p.operation)||p.codes!==undefined&&!validCodes(p.codes))throw Error('磁盘研究参数无效');
  if(p.operation==='save'){
   if(!p.codes?.length||!Array.isArray(p.entries)||p.entries.length>100)throw Error('磁盘研究参数无效');
@@ -59,7 +70,7 @@ function runDiskOperation(p,{beforeCommit,storage=cache,saveScreen,now=Date.now(
   const item=storage.read(p.root,code,{now});
   if(item.stock)stocks.push(item.stock);else skipped.push({code,reason:item.error});
  }
- if(p.operation==='ledger'&&skipped.length)return {ok:false,error:'历史样本不完整，拒绝回测',skipped};
+ if(p.operation==='ledger'&&skipped.length)return {ok:false,error:'历史样本不完整，拒绝回测。'+skipped[0].code+' '+skipped[0].reason,skipped};
  if(!stocks.length)return {ok:false,error:'没有合格磁盘K线',skipped};
  // Only on an explicit request. Never fill a missing session or drop a
  // security, and never move the last session back to hide a stale member.
@@ -84,8 +95,13 @@ function runDiskOperation(p,{beforeCommit,storage=cache,saveScreen,now=Date.now(
    window={from,to,sessions:stocks[0].bars.length,inputs:stocks.map((s,i)=>({symbol:s.symbol,from:first[i]}))};
   }
  }
+ if(p.operation==='ledger'){
+  const error=require('../strategy/research-upload-validator').validateLedgerUpload({
+   stocks,strictLedgerEvidence:true,strictHistoricalStatus:true},{now});
+  if(error)return {ok:false,error,...(window?{window}:{})};
+ }
  const result=p.operation==='scan'?require('../strategy/universe-scanner').scanUniverse({stocks,now:Date.now(),maxAgeMs:86400000}):
-  require('../strategy/position-ledger-backtest').ledgerBacktest({stocks,start:27,topN:3});
+  require('../strategy/position-ledger-backtest').ledgerBacktest({stocks,start:27,topN:3,strictHistoricalStatus:true});
  authorize(beforeCommit);
  if(p.operation==='scan')result.workspace=saveScreen(p.workspaceRoot,result,'persisted-unverified-cache',{beforeCommit});
  const cacheEvidence=cacheInputs(stocks);

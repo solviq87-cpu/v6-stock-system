@@ -1033,15 +1033,24 @@ function backtestBench(ctx,experimentsOnly){
       if(path==='disk-ledger'&&common.checked)scope.commonWindow=true;
       return request(ctx,'/api/research/'+path,scope,turn.signal).then(data=>{
         if(scan)return checkScanReceipt(data,path==='disk-scan'?'persisted-unverified-cache':'server-memory-cache-unverified',values);
-        if(values.length){
-          const received=[...arr(data.cacheEvidence).map(x=>x.symbol),...arr(data.skipped).map(x=>x.code)];
-          if(received.length!==values.length||!values.every(c=>received.includes(c))||
-             data.accepted!==data.cacheEvidence?.length||data.selected!==values.length)
-            throw Error('历史样本与本次范围不符，请重新核对。');
-        }
+        const evidence=data.cacheEvidence,ledger=data.result,history=ledger?.dataProvenance?.historicalEvidence;
+        const commonRange=scope.commonWindow===true;
+        const expected=path==='disk-ledger'?'persisted-unverified-cache':'server-memory-cache-unverified';
+        if(data.ok!==true||data.verifiedLive!==false||data.provenance!==expected||
+           ledger?.executionModel!=='position-ledger'||ledger.researchOnly!==true||ledger.canTrade!==false||
+           history?.strictHistoricalStatus!==true||history.securityStatus!=='bar-declared-unverified'||
+           history.priceBasis!=='declared-unadjusted'||!Array.isArray(data.skipped)||data.skipped.length||
+           !Array.isArray(evidence)||!evidence.length||evidence.length>100||
+           data.accepted!==evidence.length||data.selected!==evidence.length||
+           (values.length&&values.length!==evidence.length)||new Set(evidence.map(x=>x.symbol)).size!==evidence.length||
+           (data.window!=null)!==commonRange||evidence.some(x=>!/^\d{6}$/.test(x.symbol)||values.length&&!values.includes(x.symbol)||
+             !Number.isSafeInteger(x.observedAt)||x.observedAt<=0||!x.provider||!Number.isSafeInteger(x.bars)||x.bars<29||
+             x.from!==evidence[0].from||x.to!==evidence[0].to||x.bars!==evidence[0].bars||
+             commonRange&&(x.from!==data.window.from||x.to!==data.window.to||x.bars!==data.window.sessions)))
+          throw Error('账本来源、历史区间、证券或逐日状态与本次请求不符，请重新核对。');
         return data;
       });
-    },{query:scan,clearOnRead:scan,freezeAuto:scan});
+    },{query:true,clearOnRead:true,freezeAuto:true});
   }
   cache.action('保存指定历史到磁盘',async turn=>{
     const codes=cacheScope(true);

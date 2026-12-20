@@ -1972,6 +1972,17 @@ def build():
     partial['FN093']=factor_file
     partial['C03']=aggregate_file
     partial.update(dict.fromkeys(['FN103','FN105','FN108'],backtest_file))
+    file137,d137=receipt('cache-ledgers')
+    require(not d137['notifications'] and len(d137['pages'])==4 and
+            {(p['width'],p['kind']) for p in d137['pages']}=={(w,k) for w in (390,1440) for k in ('cache','disk')}
+            and all(p['cleared'] and [x['symbol'] for x in p['inputs']]==['002045','600519']
+                    and [x['code'] for x in p['denied']]==['002045','600519']
+                    and all('未复权价格' in x['reason'] for x in p['denied'])
+                    and all(x['priceBasis']=='qfq' and x['provider']=='tx'
+                            and x['observedAt']==backtest['sources'][x['symbol']]['receivedAt']
+                            and x['bars']==backtest['sources'][x['symbol']]['bars'] for x in p['inputs'])
+                    for p in d137['pages']),'前复权缓存未按同口径拒绝回测或旧回执未清除')
+    partial.update(dict.fromkeys(['FN106','FN109'],file137))
     observation_file,observation_run=receipt('history-observation')
     require(observation_run['pushCalls']==0 and observation_run['denied']==[
                 '/api/research/'+k for k in ('scan','ledger','cache-scan','cache-ledger')]

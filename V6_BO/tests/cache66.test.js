@@ -58,3 +58,31 @@ test('cache writes do not certify source, raw prices, daily status, or point-in-
   assert.equal(run(k).stock,null,String(corrupt));
  }
 });
+
+test('FN106/109 strict disk and memory ledger preserve identical daily evidence after a scan',t=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const {runDiskOperation,snapshotInputs}=require('../src/server/research-disk-operations');
+ const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'strict-disk-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ t.mock.method(Date,'now',()=>now);
+ const k=sample(),codes=[k.code],p={root,codes};
+ const execute=(operation,extra={})=>runDiskOperation({...p,operation,...extra},
+   {now,beforeCommit:()=>true,saveScreen:()=>null});
+ const save=()=>execute('save',{entries:snapshotInputs(codes,new Map([[k.code,k]]),new Map([[k.code,now]]))});
+ assert.equal(save().saved.length,1);
+ assert.equal(execute('scan').accepted,1);
+ const disk=execute('ledger');
+ assert.ok(disk.ok,disk.error);
+ const memory=ledgerBacktest({stocks:[run(k).stock],start:27,topN:3,strictHistoricalStatus:true});
+ assert.deepEqual(disk.result.dataProvenance,memory.dataProvenance);
+ assert.deepEqual(disk.result.equity,memory.equity);
+ assert.equal(disk.result.dataProvenance.historicalEvidence.strictHistoricalStatus,true);
+ for(const change of [()=>delete k.rows[0].statusKnownAt,()=>k.adjust='qfq']){
+  fs.unlinkSync(path.join(root,k.code+'.json'));
+  Object.assign(k,sample());change();
+  assert.equal(save().saved.length,1);
+  assert.equal(execute('scan').accepted,1);
+  const denied=execute('ledger');
+  assert.equal(denied.ok,false);assert.equal(denied.result,undefined);
+ }
+});

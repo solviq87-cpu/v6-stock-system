@@ -29473,7 +29473,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         stocks.push(r.stock);
       }else skipped.push({code,reason:r.error});
     }
-    if(p.endsWith('cache-ledger')&&skipped.length)return json(res,{ok:false,error:'回测需要完整样本：存在缺失或过期缓存，拒绝静默排除股票',selected:selected.length,accepted:stocks.length,skipped});
+    if(p.endsWith('cache-ledger')&&skipped.length)return json(res,{ok:false,error:'回测需要完整样本：存在缺失或过期缓存，拒绝静默排除股票。'+skipped[0].code+' '+skipped[0].reason,selected:selected.length,accepted:stocks.length,skipped});
     if(!stocks.length)return json(res,{ok:false,error:'没有可分析的有效内存K线缓存',skipped});
     try{
       const result=p.endsWith('cache-scan')?V6ResearchScan({stocks,now:Date.now(),maxAgeMs:86400000}):
