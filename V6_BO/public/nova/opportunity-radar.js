@@ -1,3 +1,4 @@
+import {checkedRadarResult,validReceiver} from './radar-card-check.mjs';
 import {writeWatch} from './account-write.mjs';
 import {createDailyPickReview} from './daily-pick-review.mjs';
 import {createRadarReceiptPanel,strategyReadout,publicReadoutClocks,notificationReceiptLines,radarDisplayClock,radarSourceRules} from './radar-receipt-view.mjs';
@@ -71,8 +72,9 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
   try{
    const reply=await ctx.api(receiverUrl(day),{signal:ctx.signal});
    if(ticket!==historyRequest||ctx.signal?.aborted)return;
-   if(!reply.ok||reply.result?.day!==day)throw Error(reply.error||'归档日期无法核对');
-   historyData=reply.result;receipt.textContent='';syncArchiveDay?.();
+   const result=checkedRadarResult(reply,day);
+   if(!result)throw Error('归档日期、记录或接收设置无法核对。');
+   historyData=result;receipt.textContent='';syncArchiveDay?.();return true;
   }catch(e){if(ticket===historyRequest&&!ctx.signal?.aborted){
     historyDate.value=historyData?.day||'';remember();
     receipt.textContent=day+' 查询失败，仍显示 '+(historyData?.day||ctx.state?.opportunityRadar?.day||'原快照')+' · '+e.message;
@@ -80,37 +82,75 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
   finally{if(ticket===historyRequest){loadingHistory=false;paint();}}
  }
  async function update(payload){
-  if(ctx.readOnlyPreview||saving||loadingHistory)return;
+  if(ctx.readOnlyPreview||saving||loadingHistory||ctx.signal?.aborted)return;
   const day=historyData?.day,ticket=historyRequest;
+  const base=historyData||ctx.state?.opportunityRadar;
+  const applies=()=>ticket===historyRequest&&!ctx.signal?.aborted;
+  if(!validReceiver(base?.receiver)){receipt.textContent='接收设置不可核对，请重新读取。';return;}
   saving=true;paint();
   try{
    const revision=payload.revision??(historyData||ctx.state?.opportunityRadar)?.receiver?.revision;
    if(!Number.isSafeInteger(revision)||revision<0)throw Error('接收版本待核对，请重新读取。');
    const reply=await ctx.api(receiverUrl(day),{method:'POST',body:{revision,...payload},signal:ctx.signal});
-   if(!reply.ok||day&&reply.result?.day!==day)throw Error(reply.error||'接收状态日期无法核对');
-   const saved=reply.result?.receiver;
-   if(saved?.status!=='available'||saved.revision!==revision+1||
-     !Array.isArray(saved.focus)||!saved.preferences||
-     Object.entries(payload.preferences||{}).some(([key,value])=>saved.preferences[key]!==value)||
-     (payload.focus&&JSON.stringify(payload.focus)!==JSON.stringify(saved.focus)))
+   if(!applies())return;
+   const saved=checkedRadarResult(reply,base.day)?.receiver;
+   if(!saved||saved.revision!==revision+1||
+      Object.entries({...base.receiver.preferences,...payload.preferences}).some(([key,value])=>saved.preferences[key]!==value)||
+      JSON.stringify(payload.focus??base.receiver.focus)!==JSON.stringify(saved.focus))
     throw Error('保存回执与提交内容不一致，请重新读取。');
-   if(ticket===historyRequest&&!ctx.signal?.aborted){
-    const fresh=await ctx.api(receiverUrl(day),{signal:ctx.signal,timeoutMs:15000});
-    if(ticket!==historyRequest||ctx.signal?.aborted)return;
-    const current=fresh?.result?.receiver;
-    if(!fresh?.ok||fresh.result?.day!==reply.result.day||current?.status!=='available'||
-       current.revision!==saved.revision||JSON.stringify(current.focus)!==JSON.stringify(saved.focus)||
-       Object.keys(saved.preferences).some(key=>current.preferences?.[key]!==saved.preferences[key]))
-      throw Error('接收设置已变化，请重新读取后核对。');
-    if(day)historyData=fresh.result;else await ctx.refresh(false);
-    if(ticket===historyRequest)receipt.textContent='已保存并读取权威接收状态。';
+   const fresh=await ctx.api(receiverUrl(day),{signal:ctx.signal,timeoutMs:15000});
+   if(!applies())return;
+   const checked=checkedRadarResult(fresh,base.day);
+   const matches=r=>validReceiver(r)&&r.revision===saved.revision&&JSON.stringify(r.focus)===JSON.stringify(saved.focus)&&
+      Object.keys(saved.preferences).every(key=>r.preferences[key]===saved.preferences[key]);
+   if(!matches(checked?.receiver))throw Error('接收设置已变化，请重新读取后核对。');
+   if(day)historyData=checked;
+   else{
+    await ctx.refresh(false);
+    if(!applies())return;
+    if(!matches(ctx.state?.opportunityRadar?.receiver))throw Error('页面尚未取得保存后的版本，请重新读取。');
    }
+   receipt.textContent='已保存并读取权威接收状态。';
    return true;
   }catch(e){if(ticket===historyRequest&&!ctx.signal?.aborted)receipt.textContent=e.message;}
   finally{saving=false;paint();}
  }
  const popup=h('input',{type:'checkbox','aria-label':'页面机会提醒'}),sound=h('input',{type:'checkbox','aria-label':'机会声音提醒'}),desktop=h('input',{type:'checkbox','aria-label':'机会浏览器通知'}),minimum=h('select',{'aria-label':'机会提醒级别'},h('option',{value:3},'包含提前观察'),h('option',{value:2},'已确认原条件'),h('option',{value:1},'仅正式重点机会（待独立资格）'));
- const preference=h('details',{class:'fy-details'},h('summary',{},'提醒方式'),h('div',{class:'fy-inline'},h('label',{},popup,'页面提示'),h('label',{},sound,'声音'),h('label',{},desktop,'浏览器通知'),minimum),button('保存机会提醒',async()=>{if(sound.checked)await unlockRadarSound();if(desktop.checked&&globalThis.Notification?.permission==='default')await Notification.requestPermission();const saved=await update({revision:draftRevision??(historyData||ctx.state?.opportunityRadar)?.receiver?.revision,action:'preferences',preferences:{popup:popup.checked,sound:sound.checked,desktop:desktop.checked,minimumPriority:Number(minimum.value)}});if(saved){preferenceDraft=false;draftRevision=null;paint();}}),button('重新读取提醒设置',async()=>{preferenceDraft=false;draftRevision=null;if(historyData){historyDate.value=historyData.day;await queryHistory();}else await ctx.refresh(false);paint();},'quiet'),h('p',{class:'fy-muted'},'声音和系统通知须当前设备许可；网页关闭后的手机通知沿原飞书后台，受理不代表送达。'));
+ const savePreference=button('保存机会提醒',async()=>{
+  if(saving||loadingHistory||ctx.signal?.aborted)return;
+  const ticket=historyRequest;
+  const preferences={popup:popup.checked,sound:sound.checked,desktop:desktop.checked,minimumPriority:Number(minimum.value)};
+  const revision=draftRevision??(historyData||ctx.state?.opportunityRadar)?.receiver?.revision;
+  if(preferences.sound)await unlockRadarSound();
+  if(preferences.desktop&&globalThis.Notification?.permission==='default')await Notification.requestPermission();
+  if(ctx.signal?.aborted||ticket!==historyRequest||preferences.popup!==popup.checked||preferences.sound!==sound.checked||
+    preferences.desktop!==desktop.checked||preferences.minimumPriority!==Number(minimum.value))return;
+  if(await update({revision,action:'preferences',preferences})){preferenceDraft=false;draftRevision=null;paint();}
+ });
+ const reread=button('重新读取提醒设置',async()=>{
+  if(saving||loadingHistory||ctx.signal?.aborted)return;
+  const ticket=historyRequest;
+  if(historyData){
+   historyDate.value=historyData.day;
+   if(!await queryHistory()||ticket+1!==historyRequest)return;
+  }else{
+   loadingHistory=true;paint();
+   try{
+    const ok=await ctx.refresh(false);
+    if(ticket!==historyRequest||ctx.signal?.aborted)return;
+    if(!ok||!validReceiver(ctx.state?.opportunityRadar?.receiver))throw Error();
+   }catch{
+    if(ticket===historyRequest&&!ctx.signal?.aborted)receipt.textContent='重新读取失败，已保留当前输入。';
+    return;
+   }finally{
+    if(ticket===historyRequest){loadingHistory=false;paint();}
+   }
+  }
+  preferenceDraft=false;draftRevision=null;receipt.textContent='已重新读取提醒设置。';paint();
+ },'quiet');
+ const preference=h('details',{class:'fy-details'},h('summary',{},'提醒方式'),
+  h('div',{class:'fy-inline'},h('label',{},popup,'页面提示'),h('label',{},sound,'声音'),h('label',{},desktop,'浏览器通知'),minimum),
+  savePreference,reread,h('p',{class:'fy-muted'},'声音和系统通知须当前设备许可；网页关闭后的手机通知沿原飞书后台，受理不代表送达。'));
  for(const field of [popup,sound,desktop,minimum])field.addEventListener('input',()=>{if(!preferenceDraft)draftRevision=(historyData||ctx.state?.opportunityRadar)?.receiver?.revision;preferenceDraft=true;});
  content.append(h('div',{class:'fy-inline'},historyDate,button('查询历史机会',queryHistory,'quiet'),button('返回当日机会',returnToday,'quiet')),ctx.readOnlyPreview?h('p',{class:'fy-muted'},'只读查档，接收设置和已读状态不会变更。'):preference,receipt);
  if(!preview&&ctx.role==='edit')content.append(createDailyPickReview(ctx,{embedded:true}).node);
@@ -187,7 +227,10 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
   const counted=Array.isArray(radar?.items)&&!radar.error&&
    (all.length>0?radar.status==='observed':radar.status==='valid-empty');
   counts.textContent=(radar?.day?radar.day+' · ':'')+(liveDay?'当前有效观察 '+(counted?active:'待核验'):historyData?'历史查档，不作实时判断':'当日雷达待核验，仅显示原日期快照')+' · 已归档 '+(counted?all.length:'待核验')+' · 未读 '+(radar?.system?.unreadCount??'待核验');
-  if(!preferenceDraft&&radar?.receiver?.preferences){const p=radar.receiver.preferences;popup.checked=p.popup;sound.checked=p.sound;desktop.checked=p.desktop;minimum.value=String(p.minimumPriority);}
+  const writable=validReceiver(radar?.receiver);
+  for(const field of [popup,sound,desktop,minimum,savePreference])field.disabled=!writable||saving||loadingHistory||!!ctx.readOnlyPreview;
+  reread.disabled=saving||loadingHistory||!!ctx.readOnlyPreview;
+  if(!preferenceDraft&&writable){const p=radar.receiver.preferences;popup.checked=p.popup;sound.checked=p.sound;desktop.checked=p.desktop;minimum.value=String(p.minimumPriority);}
   if(preview){const plans=Array.isArray(ctx.decisionPayload?.cards)&&ctx.decisionPayload.cards.length>0;if(!chosen&&hadPlans!==plans)disclosure.open=!plans;hadPlans=plans;summary.textContent=(all[0]?'最新 '+all[0].name+' '+all[0].code+' · ':'')+'机会、筛选与跟踪';}
 
   signalField?.paint();

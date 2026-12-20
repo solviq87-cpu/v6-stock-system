@@ -1,0 +1,69 @@
+{
+  "receiver": {
+    "day": "2026-12-18",
+    "rows": [
+      {
+        "role": "edit",
+        "width": 1440,
+        "archiveStatus": "not-yet-observed",
+        "draft": "2",
+        "disconnectedDraftKept": true,
+        "malformedAckRejected": true,
+        "staleStatus": 409,
+        "lateArchiveIgnored": true,
+        "peerUnchanged": true,
+        "revisions": [
+          0,
+          1,
+          2
+        ],
+        "restored": {
+          "popup": false,
+          "sound": false,
+          "desktop": false,
+          "minimumPriority": 3
+        }
+      },
+      {
+        "role": "view",
+        "width": 390,
+        "archiveStatus": "not-yet-observed",
+        "draft": "1",
+        "disconnectedDraftKept": true,
+        "malformedAckRejected": true,
+        "staleStatus": 409,
+        "lateArchiveIgnored": true,
+        "peerUnchanged": true,
+        "revisions": [
+          2,
+          3,
+          4
+        ],
+        "restored": {
+          "popup": false,
+          "sound": false,
+          "desktop": false,
+          "minimumPriority": 3
+        }
+      }
+    ],
+    "live": false,
+    "pushCalls": 0
+  },
+  "current": {
+    "reload": "2",
+    "movedWhileSaving": true,
+    "staleSuccessHidden": true,
+    "restored": {
+      "status": "available",
+      "revision": 2,
+      "preferences": {
+        "popup": false,
+        "sound": false,
+        "desktop": false,
+        "minimumPriority": 3
+      },
+      "focus": []
+    }
+  }
+}

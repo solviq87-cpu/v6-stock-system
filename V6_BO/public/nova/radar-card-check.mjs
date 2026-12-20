@@ -24,19 +24,51 @@ const annexes={
 function header(id,result){
  const copy={...result};
  for(const key of annexes[id])delete copy[key];
+ // Current radar snapshots carry a compound market frame key. It is not
+ // the optimistic write counter in receiver.revision. Check its exact producer
+ // format before removing it from the generic numeric revision check.
+ if(id==='C38'&&Object.hasOwn(copy,'revision')){
+  const frame=typeof copy.revision==='string'?copy.revision.split('|',1)[0]:null;
+  if(!/^(0|[1-9]\d*)$/.test(frame)||!Number.isSafeInteger(Number(frame))||Number(frame)>result.asOf||
+     !Array.isArray(result.items)||result.items.some(r=>!hash(r?.rootSignalId)||!Number.isSafeInteger(r.revision)||r.revision<1)||
+     copy.revision!==frame+'|'+result.items.map(r=>r.rootSignalId+'/'+r.revision).join(','))return {ok:false};
+  delete copy.revision;
+ }
  // These status values have route-specific meanings, checked below.
  delete copy.status;
  return copy;
 }
 
+export function validReceiver(r){
+ const p=r?.preferences;
+ return record(r)&&r.status==='available'&&!rejected(r)&&Number.isSafeInteger(r.revision)&&r.revision>=0&&
+   record(p)&&[1,2,3].includes(p.minimumPriority)&&
+   ['popup','sound','desktop'].every(key=>typeof p[key]==='boolean')&&
+   Array.isArray(r.focus)&&r.focus.length<=100&&r.focus.every(symbol)&&new Set(r.focus).size===r.focus.length;
+}
+function validRadar(data){
+ return data.schemaVersion===1&&data.scope==='original-journal-observed-candidates'&&data.canTrade===false&&
+   ['observed','valid-empty','not-yet-observed','data-unavailable','scanning','partial'].includes(data.status);
+}
+// A history query may not replace the previous dated view with a rejected,
+// simulated or internally inconsistent snapshot, even on a successful HTTP read.
+export function checkedRadarResult(response,expectedDay){
+ if(!record(response)||response.ok!==true)return null;
+ const {result:r,...envelope}=response;
+ if(rejected(envelope)||!record(r)||!validRadar(r)||rejected(header('C38',r))||
+    !day(r.day)||r.day!==expectedDay||!stamp(r.asOf)||chinaDay(r.asOf)<r.day||
+    !validReceiver(r.receiver)||!Array.isArray(r.items)||r.total!==r.items.length||
+    !Array.isArray(r.categories)||r.categories.some(c=>typeof c!=='string')||
+    (r.status==='observed'&&!r.total)||(r.status==='valid-empty'&&r.total))return null;
+ if(!r.items.every(x=>record(x)&&symbol(x.code)&&typeof x.unread==='boolean'&&
+      x.focused===r.receiver.focus.includes(x.code)&&!rejected(x))||
+    new Set(r.items.map(x=>x.code)).size!==r.total||
+    r.items.filter(x=>x.unread).length!==r.system?.unreadCount)return null;
+ return r;
+}
 function receiver(data,code){
  const r=data.receiver,p=r?.preferences;
- if(data.schemaVersion!==1||data.scope!=='original-journal-observed-candidates'||data.canTrade!==false||
-    !['observed','valid-empty','not-yet-observed','data-unavailable','scanning','partial'].includes(data.status)||
-    !record(r)||r.status!=='available'||rejected(r)||!Number.isSafeInteger(r.revision)||r.revision<0||
-    !record(p)||![1,2,3].includes(p.minimumPriority)||
-    !['popup','sound','desktop'].every(key=>typeof p[key]==='boolean')||
-    !Array.isArray(r.focus)||r.focus.length>100||!r.focus.every(symbol)||new Set(r.focus).size!==r.focus.length)
+ if(!validRadar(data)||!validReceiver(r))
   return ['雷达接收设置缺失或版本、提醒阈值、关注范围无法核对。'];
  const lines=['接收设置版本 '+r.revision+'，最低提醒优先级 '+p.minimumPriority+'，关注 '+r.focus.length+' 只。'];
  if(symbol(code))lines.push(r.focus.includes(code)?'当前证券在关注范围内。':'当前证券未列入关注范围。');

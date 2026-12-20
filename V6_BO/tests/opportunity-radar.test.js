@@ -442,3 +442,31 @@ test('an archived SSE quote cannot cross lunch, an auction boundary or the close
   assert.equal(signalStreamPayload([row],'public',now).items.length,0);
  }
 });
+
+test('receiver readback validates the dated archive, nonempty and unknown rows and the complete preference contract',async t=>{
+ const {checkedRadarResult,validReceiver}=await import('../public/nova/radar-card-check.mjs');
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ const read=()=>r.view({day,actor:'edit',quotes:[quote(base)]});
+ const check=(result,extra={})=>checkedRadarResult({ok:true,result,...extra},day);
+ const empty=read();
+ assert.ok(check(empty));
+ r.observe({signals:[signal(base)],quotes:[quote(base)]});
+ const result=read();
+ assert.equal(result.total,1);
+ assert.equal(check(result),result);
+ assert.ok(check({...empty,revision:'0|'}));
+ const frame=base+'|'+result.items.map(x=>x.rootSignalId+'/'+x.revision).join(',');
+ assert.ok(check({...result,revision:frame}));
+ for(const revision of [base,'0|',frame+'0',frame+'|','0'+frame,frame.replace(String(base),String(base+1))])
+   assert.equal(check({...result,revision}),null);
+ for(const change of [{day:'2026-12-01'},{asOf:0},{total:2},{canTrade:true},{items:[]},{scope:'other'},
+    {items:[{...result.items[0],focused:true}]},{system:{unreadCount:7}}])
+   assert.equal(check({...result,...change}),null);
+ for(const patch of [{ok:'true'},{locked:true},{simulated:true}])assert.equal(check(result,patch),null);
+ for(const change of [{focus:['600001','600001']},{revision:-1},{preferences:{...result.receiver.preferences,popup:1}},
+   {preferences:{...result.receiver.preferences,minimumPriority:0}}]){
+   const receiver={...result.receiver,...change};
+   assert.equal(validReceiver(receiver),false);
+   assert.equal(check({...result,receiver}),null);
+ }
+});

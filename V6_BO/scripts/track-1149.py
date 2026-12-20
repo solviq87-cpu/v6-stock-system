@@ -1138,8 +1138,20 @@ def build():
             and all(re.fullmatch('[0-9a-f]{64}',v) for v in publications['receipts'])
             and publications['pages']==[dict(width=w,publications=16,fields=480,cutoffCounts=[0,2]) for w in (390,1440)],
             '研究回执范围、截点或原任务取消读回不符')
+    receiver_recovery_file,recovery80=receipt('radar-receiver-recovery')
+    r80,c80=recovery80['receiver'],recovery80['current']
+    defaults=dict(popup=False,sound=False,desktop=False,minimumPriority=3)
+    require(r80['day']=='2026-12-18' and not r80['live'] and r80['pushCalls']==0
+            and [(r['role'],r['width'],r['revisions']) for r in r80['rows']]==[('edit',1440,[0,1,2]),('view',390,[2,3,4])]
+            and all(r['archiveStatus']=='not-yet-observed' and r['disconnectedDraftKept'] and r['malformedAckRejected']
+                    and r['staleStatus']==409 and r['lateArchiveIgnored'] and r['peerUnchanged'] and r['restored']==defaults
+                    for r in r80['rows'])
+            and c80['reload']=='2' and c80['movedWhileSaving'] and c80['staleSuccessHidden']
+            and c80['restored']==dict(status='available',revision=2,preferences=defaults,focus=[]),
+            '雷达接收版本冲突、跨日迟到或角色隔离不符')
     batch={}
     for ids,file,reason in [
+        (['UI09'],receiver_recovery_file,'雷达双角色原页面归档、断线草稿、异常回执、409 冲突、切日迟到与独立偏好回读。无信号日不判零命中，未发送通知。'),
         (['UI08'],research_receipt_file,'双宽度研究入口核对16份原发布及复核回执。临时工作线程计算前受控暂停，原页取消两类任务、退出后读回与重放拒绝。未认证研究效果。'),
         (['MD04'],timing_file,'腾讯实际请求分离排队、传输回调与任务结束，双宽度原检测中心逐项核对。仅核时钟，单笔不代表长期性能'),
         (['MD31'],identity_file,'原四指数回执编辑和查看双端核对腾讯点位与源时点。另以重复冲突及交易所错配反例验证单指数隔离，未计实时'),
