@@ -29468,6 +29468,26 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     }
     // 短线速览：情绪周期 + 趋势择时 + 短线候选股（2026-11-02 合并自短线系统）
     // handle() 非 async，用 Promise 链
+    if(u.searchParams.has('scope')){
+      if(!requireEditor(res,req.__tok,req))return;
+      const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok),{preserveConflictStatus:true});
+      const query=u.searchParams;
+      if(query.get('scope')!=='close'||['scope','day','snapshot'].some(k=>query.getAll(k).length!==1)||
+         [...query.keys()].some(k=>!['scope','day','snapshot','token'].includes(k))||
+         query.getAll('token').length>1||query.has('token')&&query.get('token')!==req.__tok)
+        return reply(400,{ok:false,error:'需要唯一的短线收盘日及批次'});
+      const scan=closeScanRuntime?.read();
+      if(!scan||scan.day!==query.get('day')||scan.snapshotId!==query.get('snapshot'))
+        return reply(409,{ok:false,error:'收盘批次已变化，请重新读取。'});
+      return require('./src/server/research-workspace-job').runWorkspaceJob({
+        action:'shortline',root:shortlineResearchDir(),book:'main',replica:true,includeReadReceipt:true
+      }).then(archive=>{
+        if(closeScanRuntime.read()?.snapshotId!==scan.snapshotId)
+          return reply(409,{ok:false,error:'收盘批次已变化，请重新读取。'});
+        const review=require('./src/server/shortline-close').review(scan,archive);
+        return review?reply(200,review):reply(422,{ok:false,error:'连续同口径封板池或上证日线暂未核实。'});
+      }).catch(()=>reply(503,{ok:false,error:'短线档案暂不可读。'}));
+    }
     if(archiveOnly)return replyArchive('shortline');
     if(retainMarketCardResponse(res,'shortline'))return json(res,closedMarketCard('shortline','all'));
     return analyzeShortline(S, em)

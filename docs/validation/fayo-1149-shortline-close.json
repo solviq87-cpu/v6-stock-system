@@ -1,0 +1,178 @@
+{
+  "response": {
+    "ok": true,
+    "historicalOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "decisionUsable": false,
+    "liveCertified": false,
+    "completeForScope": false,
+    "snapshotRetained": false,
+    "scope": "shortline-close-review",
+    "snapshotDay": "20261218",
+    "snapshotId": "db6e259d19bdcd0e42287638",
+    "reviewId": "7e91fd866d4ec0de51549f50d8d44e5d2882ebe18c5e9206ebfa4a1833b660d6",
+    "generatedAt": 1797777424115,
+    "knownAt": 1797770268320,
+    "strongPositiveRate": 0.2127659574468085,
+    "cycle": {
+      "stage": "修复期",
+      "tone": "good"
+    },
+    "timing": {
+      "pass": true,
+      "last": 3619.74,
+      "ma20": 3610.03,
+      "note": "指数站上20日线"
+    },
+    "evidence": {
+      "source": "同花顺涨停聚焦",
+      "scope": "同花顺沪深主板、创业板和科创板池",
+      "priorDay": "2026-12-17",
+      "prior": 47,
+      "today": 50,
+      "priorAt": 1797770268320,
+      "todayAt": 1797770266068,
+      "repeated": [
+        "000573",
+        "000586",
+        "000881",
+        "001317",
+        "002045",
+        "002368",
+        "002583",
+        "002660",
+        "002724",
+        "603578"
+      ],
+      "revision": 19,
+      "archiveHash": "48dfada5ea642357aac60d74026bececc48441868a6d3ba0245cdb099906e3c2",
+      "index": "sh000001",
+      "indexSource": "tencent-index",
+      "indexHash": "635b35ac3cca80df1b9256794e29d0acaaa176c810707d1b4b1ab4ce99ca699b",
+      "indexAt": 1797744864674,
+      "window": [
+        {
+          "tradeDate": "2026-11-23",
+          "shanghaiClose": 3538.95
+        },
+        {
+          "tradeDate": "2026-11-24",
+          "shanghaiClose": 3548.37
+        },
+        {
+          "tradeDate": "2026-11-25",
+          "shanghaiClose": 3476.47
+        },
+        {
+          "tradeDate": "2026-11-26",
+          "shanghaiClose": 3476.88
+        },
+        {
+          "tradeDate": "2026-11-27",
+          "shanghaiClose": 3606.49
+        },
+        {
+          "tradeDate": "2026-11-30",
+          "shanghaiClose": 3674.49
+        },
+        {
+          "tradeDate": "2026-12-01",
+          "shanghaiClose": 3653.22
+        },
+        {
+          "tradeDate": "2026-12-02",
+          "shanghaiClose": 3667.76
+        },
+        {
+          "tradeDate": "2026-12-03",
+          "shanghaiClose": 3664.02
+        },
+        {
+          "tradeDate": "2026-12-04",
+          "shanghaiClose": 3618.69
+        },
+        {
+          "tradeDate": "2026-12-07",
+          "shanghaiClose": 3600.62
+        },
+        {
+          "tradeDate": "2026-12-08",
+          "shanghaiClose": 3639.59
+        },
+        {
+          "tradeDate": "2026-12-09",
+          "shanghaiClose": 3635.07
+        },
+        {
+          "tradeDate": "2026-12-10",
+          "shanghaiClose": 3652.71
+        },
+        {
+          "tradeDate": "2026-12-11",
+          "shanghaiClose": 3629.1
+        },
+        {
+          "tradeDate": "2026-12-14",
+          "shanghaiClose": 3632.59
+        },
+        {
+          "tradeDate": "2026-12-15",
+          "shanghaiClose": 3627.56
+        },
+        {
+          "tradeDate": "2026-12-16",
+          "shanghaiClose": 3622.14
+        },
+        {
+          "tradeDate": "2026-12-17",
+          "shanghaiClose": 3616.04
+        },
+        {
+          "tradeDate": "2026-12-18",
+          "shanghaiClose": 3619.74
+        }
+      ]
+    },
+    "note": "仅按收盘原档复算情绪与择时，未恢复盘中精选或预选名单。"
+  },
+  "pages": [
+    {
+      "width": 1440,
+      "route": "all",
+      "generatedAt": 1797777438398,
+      "cleared": true,
+      "recovered": true
+    },
+    {
+      "width": 1440,
+      "route": "shortline",
+      "generatedAt": 1797777443372,
+      "cleared": true,
+      "recovered": true
+    },
+    {
+      "width": 390,
+      "route": "all",
+      "generatedAt": 1797777455459,
+      "cleared": true,
+      "recovered": true
+    },
+    {
+      "width": 390,
+      "route": "shortline",
+      "generatedAt": 1797777458417,
+      "cleared": true,
+      "recovered": true
+    }
+  ],
+  "denied": [
+    "anonymous",
+    "viewer"
+  ],
+  "viewerRequests": 0,
+  "wrongBatch": 409,
+  "duplicateDay": 400,
+  "pushCalls": 0,
+  "archiveUnchanged": true
+}

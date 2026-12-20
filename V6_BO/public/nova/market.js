@@ -1069,6 +1069,60 @@ function limitPoolCloseReceipt(ctx){
  ctx.onState?.(sync);
  return panel;
 }
+// Keep the independently reconstructed close facts outside the intraday union.
+function shortlineCloseFacts(ctx){
+ if(ctx.role!=='edit')return null;
+ const panel=h('details',{class:'fy-details','data-shortline-close':''}),title=h('summary',{},'短线收盘复算'),body=h('div');
+ const reload=button('重读短线收盘依据',()=>load(true),'quiet');
+ panel.append(title,body,reload);
+ let identity='',turn=0;
+ async function load(force=false){
+  const scan=ctx.role==='edit'&&!ctx.signal.aborted&&matchedCloseMarket(ctx.state);
+  if(!scan||scan.day!==closeSessionDay(ctx.state)){
+   identity='';turn++;panel.hidden=true;body.replaceChildren();title.textContent='短线收盘复算';return;
+  }
+  if(!force&&identity===scan.snapshotId)return;
+  const epoch=++turn;
+  identity=scan.snapshotId;
+  panel.hidden=false;reload.disabled=true;body.replaceChildren();title.textContent='正在核对短线收盘依据…';
+  try{
+   const query=new URLSearchParams({scope:'close',day:scan.day,snapshot:identity});
+   const r=await ctx.api('/api/shortline?'+query,{signal:ctx.signal,timeoutMs:25000});
+   if(ctx.signal.aborted||turn!==epoch||ctx.role!=='edit')return;
+   const e=r.evidence,t=r.timing,rate=r.strongPositiveRate;
+   if(r.scope!=='shortline-close-review'||r.snapshotId!==identity||matchedCloseMarket(ctx.state)?.snapshotId!==identity||
+      r.snapshotDay!==scan.day.replaceAll('-','')||r.historicalOnly!==true||r.canTrade!==false||r.canNotify!==false||
+      r.decisionUsable!==false||r.snapshotRetained!==false||!Number.isSafeInteger(r.generatedAt)||
+      !Number.isSafeInteger(r.knownAt)||r.knownAt>r.generatedAt||r.knownAt<scan.knownAt||
+      !e||!Number.isSafeInteger(e.prior)||e.prior<=0||!Number.isSafeInteger(e.today)||e.today<=0||
+      !Array.isArray(e.repeated)||e.repeated.length>Math.min(e.prior,e.today)||
+      new Set(e.repeated).size!==e.repeated.length||e.repeated.length/e.prior!==rate||
+      e.index!=='sh000001'||e.window?.length!==20||e.window.at(-1).tradeDate!==scan.day||
+      e.window.some(row=>!Number.isFinite(row.shanghaiClose)||row.shanghaiClose<=0)||
+      t?.last!==e.window.at(-1).shanghaiClose||!r.cycle?.stage)throw Error();
+   const average=e.window.reduce((s,row)=>s+row.shanghaiClose,0)/20;
+   if(t.ma20!==+average.toFixed(2)||t.pass!==(t.last>average))throw Error();
+   title.textContent='短线收盘复算 · '+scan.day+' · '+r.cycle.stage+' · '+t.note;
+   body.replaceChildren(note(r.note),
+    h('p',{},e.source+' · '+e.scope+' · '+e.priorDay+' 封板 '+e.prior+' 只，当日封板 '+e.today+' 只'),
+    h('p',{},'连续封板 '+e.repeated.length+' / '+e.prior+' · 正反馈率 '+(rate*100).toFixed(2)+'%'),
+    h('p',{},'连续封板代码 '+(e.repeated.join('、')||'无')),
+    h('p',{},'腾讯上证指数收盘 '+t.last+' · 20 日均线 '+t.ma20),
+    note('资料可知 '+dateTime(r.knownAt)+' · 生成 '+dateTime(r.generatedAt)),
+    note('收盘批次 '+identity+' · 短线档案版本 '+e.revision),
+    h('details',{class:'fy-details'},h('summary',{},'核对指数与档案'),
+     note('封板池接收 '+dateTime(e.priorAt)+'、'+dateTime(e.todayAt)+' · 指数接收 '+dateTime(e.indexAt)),
+     h('p',{style:'overflow-wrap:anywhere'},'档案摘要 '+e.archiveHash+' · 指数摘要 '+e.indexHash),
+     table([{label:'交易日',value:x=>x.tradeDate},{label:'上证收盘',value:x=>x.shanghaiClose}],e.window)));
+  }catch{
+   if(epoch===turn&&!ctx.signal.aborted){body.replaceChildren();title.textContent='短线收盘复算 · 同批封板池或上证日线待核对';}
+  }finally{if(epoch===turn)reload.disabled=false;}
+ }
+ ctx.onState?.(()=>load());load();
+ ctx.signal.addEventListener('abort',()=>{turn++;panel.hidden=true;body.replaceChildren();},{once:true});
+ return panel;
+}
+
 export function renderOpportunities(route,ctx) {
  if(route.sub==='all')return renderAllOpportunities(ctx);
  if(!route.sub)route={...route,sub:'ranked'};
@@ -1125,6 +1179,7 @@ export function renderOpportunities(route,ctx) {
   view.append(simpleNavigation(ctx,active[0]),opportunityDirectory(ctx),
    h('div',{class:'fy-opportunity-toolbar'},field('观察池',selector),search,field('范围',boardSelect),field('排序',sortSelect),refreshResults,recompute),status);
  }
+ if(active[0]==='shortline'&&ctx.role==='edit')view.append(shortlineCloseFacts(ctx));
  view.append(summaryView,body,loadMore);
  if(active[0]==='relay-next')view.append(relayClosePanel(ctx,'relay-next'));
  if(['matches','quant'].includes(active[0]))bindScan(view,ctx,active[3]);
@@ -1733,7 +1788,7 @@ export function renderAllOpportunities(ctx) {
   busy=false;refreshButton.disabled=false;paint();
  }
  search.addEventListener('input',()=>{query=search.value.trim().toLowerCase();shown=24;lookupGeneration++;lookupStatus.textContent='';paint();});
- const view=h('div',{class:'fy-stack'},h('header',{class:'fy-view-heading'},h('h1',{},'选好的票，直接看'),h('p',{},'按代码合并各个股票池，保留每只候选的来源。')),indexes,simpleNavigation(ctx),h('nav',{class:'fy-inline','aria-label':'交易时段研究'},button('集合竞价',()=>ctx.navigate('opportunities','auction'),'quiet'),button('盘中新机会',()=>ctx.navigate('opportunities','intraday'),'quiet')),opportunityDirectory(ctx),h('div',{class:'fy-inline'},search,ctx.role==='edit'?lookup:null,field('研究等级',tierSelect),field('候选来源',sourceSelect),refreshButton),lookupStatus,status,output,closing,more,nextMatches,advancedPools(ctx),h('details',{class:'fy-details'},h('summary',{},'数据状态与覆盖范围'),diagnostics));
+ const view=h('div',{class:'fy-stack'},h('header',{class:'fy-view-heading'},h('h1',{},'选好的票，直接看'),h('p',{},'按代码合并各个股票池，保留每只候选的来源。')),indexes,simpleNavigation(ctx),h('nav',{class:'fy-inline','aria-label':'交易时段研究'},button('集合竞价',()=>ctx.navigate('opportunities','auction'),'quiet'),button('盘中新机会',()=>ctx.navigate('opportunities','intraday'),'quiet')),opportunityDirectory(ctx),h('div',{class:'fy-inline'},search,ctx.role==='edit'?lookup:null,field('研究等级',tierSelect),field('候选来源',sourceSelect),refreshButton),lookupStatus,status,output,closing,more,nextMatches,advancedPools(ctx),h('details',{class:'fy-details'},h('summary',{},'数据状态与覆盖范围'),diagnostics,shortlineCloseFacts(ctx)));
  tierSelect.addEventListener('change',()=>{tier=tierSelect.value;shown=24;paint();});
  sourceSelect.addEventListener('change',()=>{source=sourceSelect.value;shown=24;paint();});
  ctx.onDecisionCenter?.(paint);

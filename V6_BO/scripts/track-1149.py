@@ -1012,8 +1012,30 @@ def build():
                 and p['workspace']=='saved' and p['explicitOfflineReadOnly'] and p['viewerRequests']==0
                 and p['requests'].count('POST')==1 and len(p['rawHash'])==len(p['observationHash'])==64
                 for p in capture_run['pages']),'逐股原始采集权限、归档或恢复不符')
+    short_close_file,short_run=receipt('shortline-close')
+    r65=short_run['response']
+    e65=r65['evidence']
+    require(short_run['archiveUnchanged'] and short_run['viewerRequests']==short_run['pushCalls']==0
+            and short_run['denied']==['anonymous','viewer'] and short_run['wrongBatch']==409
+            and short_run['duplicateDay']==400 and {(p['width'],p['route']) for p in short_run['pages']}
+                =={(w,k) for w in (390,1440) for k in ('all','shortline')}
+            and all(p['cleared'] and p['recovered'] and p['generatedAt']>=r65['knownAt'] for p in short_run['pages']),
+            '短线收盘双页或权限异常')
+    require(r65['scope']=='shortline-close-review' and r65['historicalOnly'] and r65['snapshotDay']=='20261218'
+            and r65['generatedAt']>=r65['knownAt']==max(e65['priorAt'],e65['todayAt'],e65['indexAt'])
+            and not any(r65[k] for k in ('canTrade','canNotify','decisionUsable','liveCertified','completeForScope','snapshotRetained'))
+            and 'candidates' not in r65 and e65['priorDay']=='2026-12-17' and e65['prior']==47 and e65['today']==50
+            and len(set(e65['repeated']))==10 and r65['strongPositiveRate']==10/47 and r65['cycle']['stage']=='修复期'
+            and len(e65['window'])==20 and r65['timing']['pass'] and r65['timing']['last']==e65['window'][-1]['shanghaiClose']==3619.74
+            and r65['timing']['ma20']==round(sum(x['shanghaiClose'] for x in e65['window'])/20,2)==3610.03,
+            '短线收盘复核口径变化')
+    short_ids=['FD117','FD118','FD119','FD123']
+    for field in short_ids:
+        require(fields[field]=={'C03':'ok-null' if field=='FD123' else 'missing'},'短线字段原基线有变')
+        fields[field]={'C03':'ok'}
     batch={}
     for ids,file,reason in [
+        (short_ids,short_close_file,'C03 独立收盘复算，17/18 日同花顺连续封板及腾讯上证日线，生成时间属于本次复算，非盘中归档'),
         (['SYS01'],calendar_file,'受控时钟重放交易日、午休、收盘、跨周末和国庆前后，覆盖外的五条历史记录保留。非实时'),
         (['FN094'],latest_file,'双身份与双宽度实页回读一份腾讯原档生成的单股报告，未入选、缺四指数、成熟样本为零，拒绝坏档及断线重读'),
         (['RT077'],capture_file,'仅核原采集权限及异常。真实腾讯回包按原接收时点重放，匿名、只读、错误参数、丢包回读与换股清空，联网取新失败另保留'),
@@ -1086,6 +1108,7 @@ def build():
     partial['C03']=aggregate_file
     partial.update(dict.fromkeys(['FN103','FN105','FN108'],backtest_file))
     partial['C22']=score_file
+    partial.update(dict.fromkeys(['FN008','POOL22','FD116'],short_close_file))
     partial['FN078']=capture_file
     partial.update(dict.fromkeys(['FN081','RT081'],directory_read_file))
     partial.update(dict.fromkeys(['C34','RT041','RT097','RT098'],recover_file))
