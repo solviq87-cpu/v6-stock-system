@@ -1451,7 +1451,7 @@ function recoveryReadout(phone,status){
   if(typeof phone.masked!=='string'||!/^\d{3}\*{2,10}\d{2}$/.test(phone.masked))return null;
   return phone.masked;
 }
-function security(ctx) {
+function security(ctx,preview=ctx.readOnlyPreview) {
   if(!editor(ctx))return privateView();
   return settingsRead(ctx,async()=>{
     const [status,phone]=await Promise.all([request(ctx,'/api/lock/status'),request(ctx,'/api/lock/phone')]);
@@ -1465,7 +1465,7 @@ function security(ctx) {
     masked.setAttribute('data-recovery-phone-status','true');
     const viewSet=metric('只读口令',status.hasViewPassword===true?'已设置':status.hasViewPassword===false?'未设置':'待核对');
     host.append(el('div',{class:'fy-metrics'},metric('当前身份','编辑'),metric('编辑口令',status.hasPassword===true?'已设置':status.hasPassword===false?'未设置':'待核对'),viewSet,masked));
-    if(ctx.readOnlyPreview)return host;
+    if(preview)return host;
     const secret=(name,attrs={})=>input(name,'','password',{required:true,minlength:4,maxlength:200,autocomplete:'new-password',...attrs});
     if(typeof status.hasPassword!=='boolean'){
       host.append(notice('口令状态待核对，请刷新后重试。'));return host;
@@ -1523,8 +1523,8 @@ function security(ctx) {
           const action=values.get('action');
           const r=await guarded('/api/lock/bind-phone',{action,password:values.get('password'),
             ...(action==='bind'?{phone:values.get('phone')}:{})},otp);
-          const now=await request(ctx,'/api/lock/phone');
-          const confirmed=recoveryReadout(now);
+          const [session,now]=await Promise.all([request(ctx,'/api/lock/status'),request(ctx,'/api/lock/phone')]);
+          const confirmed=session?.role==='edit'?recoveryReadout(now,session):null;
           if(recoveryReadout(r)===null||r.bound!==(action==='bind')||confirmed===null||now.bound!==r.bound||now.masked!==r.masked)
             throw Error('找回标识读回不一致，请刷新后核对。');
           if(!ctx.signal?.aborted){bound=now.bound;masked.querySelector('strong').textContent=confirmed;phoneMode.options[0].textContent=bound?'换绑找回标识':'绑定找回标识';}
@@ -2029,7 +2029,7 @@ function diagnostics(ctx){
  }
  const marketPanel=panel('行情请求与排队','本进程 Node HTTPS 与 curl 实际发起次数含在途，观察窗口最长 60 秒。耗时与完成率取最近最多 128 个已结束任务，含失败。传输回调前计入连接和接收，任务结束还包含本地处理。传输完成不代表行情有效。',market,refresh);
  queueMicrotask(loadMarket);
- const host=el('div',{class:'fy-stack'},panel('配置与私密通道健康','独立于飞书送达的站内诊断。',health,
+ const host=el('div',{class:'fy-stack'},panel('配置与私密通道健康','独立于飞书送达的站内诊断。',health,security(ctx,true),
   el('div',{class:'fy-toolbar'},action('重新核对配置',()=>reader.refresh(true)),action('查看通知路由',()=>{if(active())ctx.navigate('settings','channels');}))),marketPanel,details);
  const paint=()=>{if(active()){
   const previousMapping=details.querySelector('[data-readiness-detail="v3-requirements"]');

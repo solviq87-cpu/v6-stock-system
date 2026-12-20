@@ -1723,8 +1723,18 @@ def build():
             ('recovery',dict(aliasesMatched=True,resetMatched=True,privateFieldsAbsent=True,localOnly=True)),
             ('bind',dict(changed=True,cancelled=True,otpMatched=True,noResetGrant=True,clientExpiry=True,ownershipVerified=False))
         ]},'找回与换绑凭证用途、逐值核对、错码、过期或重复消费验证不符')
+    file143,d143=receipt('masked-read')
+    require(d143==dict(scope='temporary account, local test identifier only',ownershipVerified=False,
+            results=[[width,role,card,state] for width,role,state in [
+                (1440,'edit','empty'),(390,'edit','masked'),(390,'view','hidden'),
+                (1440,'edit','masked'),(1440,'view','hidden')] for card in ('C13','C16','C33')]),
+            '找回标识原卡片、未绑定、编辑脱敏或只读隔离证据不符')
+    for field143,cards143 in [('FD052',['C13','C33']),('FD078',['C16'])]:
+        require(fields[field143]==dict.fromkeys(cards143,'ok-null'),'脱敏标识原字段基线有变')
+        fields[field143]=dict.fromkeys(cards143,'ok')
     batch={}
     for ids,file,reason in [
+        (['FD052','FD078'],file143,'原卡片链接双宽实际读取临时账户，核对状态和绑定两个 GET 与页面脱敏值一致，未绑定为空，只读不请求私密标识。未验证真实号码归属或送达。'),
         (['FN073','FN074','FN075','FD066','FD071','FD072'],file141,'双宽登录门实际请求找回、核验和改密，临时实例原后台签发，本地截收且禁外连。核对票据、一次性凭证和重置凭证，拒绝错码及重复消费。换绑凭证无重置用途。未验证真实送达或号码归属。'),
         (['FD087'],file140,'临时实例双宽浏览器逐值核对六位授权码，另一会话实际兑换为只读。切换身份、取消旧确认、手动隐藏与浏览器时钟过期均清除。未保存授权码。POST 不计入297项读取字段。'),
         (['SYS17'],file134,'承接SYS07多版原始日线。重启读取同花顺历史及形态库，5566只再次入库未重复新增，382604条及前20顺序保持。竞价主档最新1500条与完整镜像的等长修复、丢失、损坏和连续重启为受控验证，不代表盘中信号。'),

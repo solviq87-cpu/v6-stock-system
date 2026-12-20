@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 851,
+    "已完成开发及验证": 853,
     "已完成开发、等待集成": 132,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 174,
+    "仍需实际开发": 172,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -333,8 +333,6 @@
       ],
       "development": [
         "FN061",
-        "FD052",
-        "FD078",
         "SYS11"
       ]
     },
@@ -400,13 +398,13 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 398,
+  "candidateVerified": 400,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
-    "exactFields": 250,
-    "outstandingFields": 47,
-    "distinctFieldGaps": 33
+    "exactFields": 253,
+    "outstandingFields": 44,
+    "distinctFieldGaps": 31
   },
   "tasks": [
     {
@@ -5009,17 +5007,13 @@
     {
       "id": "FD052",
       "signed": false,
-      "proof": "fayo-1149-close-audit.json",
+      "proof": "fayo-1149-masked-read.json",
       "fields": {
-        "C13": "ok-null",
-        "C33": "ok-null"
+        "C13": "ok",
+        "C33": "ok"
       },
-      "state": 4,
-      "basis": "307 原号",
-      "checks": [
-        "C13 ok-null",
-        "C33 ok-null"
-      ]
+      "state": 1,
+      "basis": "原卡片链接双宽实际读取临时账户，核对状态和绑定两个 GET 与页面脱敏值一致，未绑定为空，只读不请求私密标识。未验证真实号码归属或送达。"
     },
     {
       "id": "FD053",
@@ -5198,15 +5192,12 @@
     {
       "id": "FD078",
       "signed": false,
-      "proof": "fayo-1149-close-audit.json",
+      "proof": "fayo-1149-masked-read.json",
       "fields": {
-        "C16": "ok-null"
+        "C16": "ok"
       },
-      "state": 4,
-      "basis": "307 原号",
-      "checks": [
-        "C16 ok-null"
-      ]
+      "state": 1,
+      "basis": "原卡片链接双宽实际读取临时账户，核对状态和绑定两个 GET 与页面脱敏值一致，未绑定为空，只读不请求私密标识。未验证真实号码归属或送达。"
     },
     {
       "id": "FD079",

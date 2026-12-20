@@ -405,7 +405,7 @@ test('an invalidation while the form is blocked resumes after focus leaves',asyn
  f.reads[1].resolve('current');await turn();assert.deepEqual(f.painted,['initial','current']);
 });
 
-async function securityFixture({role='edit',readOnlyPreview=false,initial={},receipt={},readback={}}={}){
+async function securityFixture({role='edit',readOnlyPreview=false,initial={},receipt={},readback={},statusAfter={}}={}){
  const {runInNewContext}=await import('node:vm');
  const source=readFileSync(new URL('../public/nova/operations.js',import.meta.url),'utf8');
  const start=source.indexOf('function recoveryReadout('),end=source.indexOf('function sourceTools(',start);
@@ -413,9 +413,9 @@ async function securityFixture({role='edit',readOnlyPreview=false,initial={},rec
  const reads=[],writes=[],forms=[],challenges=[],nodes=[];
  const previous={ok:true,bound:true,masked:'155******01',ownershipVerified:false};
  const updated={ok:true,bound:true,masked:'155******02',ownershipVerified:false};
- const node=(tag,props={},...children)=>({tag,props,children,append(...items){children.push(...items);},addEventListener(){},setAttribute(key,value){props[key]=value;}});
+ const node=(tag,props={},...children)=>({tag,props,children,dataset:{},append(...items){children.push(...items);},addEventListener(){},setAttribute(key,value){props[key]=value;}});
  const security=runInNewContext(source.slice(start,end)+'\nsecurity',{
-  editor:ctx=>ctx.role==='edit',privateView:()=>null,
+  window:{addEventListener(){}},editor:ctx=>ctx.role==='edit',privateView:()=>null,
   settingsRead:async(_ctx,read,render)=>render(await read()),el:node,notice:text=>node('notice',{},text),
   metric(label,value,hint){const strong={textContent:value};const metricNode={...node('metric',{},label,hint),querySelector:()=>strong,strong};nodes.push(metricNode);return metricNode;},
   field:node,input:node,confirmPassword:node,select:(name,values,value)=>({...node('select',{name}),value,options:values.map(([,textContent])=>({textContent}))}),
@@ -424,7 +424,7 @@ async function securityFixture({role='edit',readOnlyPreview=false,initial={},rec
   panel:node,action:node,
   async request(_ctx,path){
    reads.push(path);
-   if(path==='/api/lock/status')return {role:'edit',hasPassword:true,hasViewPassword:true,hasBoundPhone:true,boundPhone:previous.masked};
+   if(path==='/api/lock/status')return {role:'edit',hasPassword:true,hasViewPassword:true,hasBoundPhone:true,boundPhone:writes.length?updated.masked:previous.masked,...(writes.length?statusAfter:{})};
    return writes.length?{...updated,...readback}:{...previous,...initial};
   },
   async mutation(_ctx,path,body){writes.push({path,body});return {...updated,...receipt};}
@@ -450,7 +450,7 @@ test('security binding reports success only for matching masked receipts with ex
  assert.equal(valid.reads.at(-1),'/api/lock/phone');
  assert.equal(valid.masked.strong.textContent,'155******02');
  for(const scenario of [{receipt:{ownershipVerified:true}},{readback:{ownershipVerified:undefined}},
-   {receipt:{bound:false}},{readback:{masked:'155******03'}}]){
+   {statusAfter:{role:'view'}},{statusAfter:{boundPhone:'155******01'}},{receipt:{bound:false}},{readback:{masked:'155******03'}}]){
   const invalid=await securityFixture(scenario);
   await assert.rejects(invalid.save(),/读回不一致/);
   assert.equal(invalid.masked.strong.textContent,'155******01');
