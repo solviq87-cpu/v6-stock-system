@@ -1522,8 +1522,18 @@ def build():
                 and t['final']['finishedAt']>=t['run']['startedAt']==t['final']['startedAt']
                 and t['run']['id'][:8] in t['display'] and '计算结束' in t['display']
                 for t,c in zip(tasks119['rows'],cancel['rows'])),'关闭研究页面后的后台任务状态无法核对')
+    capacity_file,cap120=receipt('runtime-capacity')
+    for kind,paused in [('normal',False),('rejected',True)]:
+        require([x['width'] for x in cap120[kind]]==[390,1440] and all(
+            x['startup']==x['card']==['GET'] and x['readOnly'] and x['status']==(503 if paused else 200)
+            and x['capacity']['paused'] is paused and x['capacity']['hostCapacityCertified'] is False
+            and x['lastSuccessfulCheck'] is None and {'生产就绪 · 未验证','推理验证 · 未验证','研究试验 ·',
+            '研究后台工作进程','上次通过预检 · 无记录','磁盘证券文件'}<=set(x['facts'])
+            and ({'预检未完成','研究运行检查已暂停'} if paused else {'私有研究任务未配置'})<=set(x['facts'])
+            for x in cap120[kind]),'C32 研究预检容量或拒绝状态错误')
     batch={}
     for ids,file,reason in [
+        (['C32'],capacity_file,'双端原菜单分列试验、推理与生产状态。未配置与后台暂停分别实测，503保留拒绝原因、上次通过记录为空及研究容量。没有运行推理或认证主机容量。'),
         (['C30'],tasks_file,'原菜单与实验页共用任务状态和取消入口。两类真实历史研究关闭发起页后，跨页核对同一任务从运行到结束，拒绝空输入并显示失败。临时启动等待仅用于观察，未作性能或归档结论。'),
         (['C31'],confirm_file,'双端原菜单进入缓存实验，取消无写请求，空缺跳过。临时目录确认写入腾讯前复权100和250根，核对发布文件再扫描回读。发布无法确认时暂停，不自动重写。'),
         (['C20'],stats_file,'双端C20显示同版收盘评分510只，首位002077为76分，报价与36规则一致。拒绝跨版本追加，恢复至100只。实时六项市场输入缺失，未排名或冒充胜率。'),

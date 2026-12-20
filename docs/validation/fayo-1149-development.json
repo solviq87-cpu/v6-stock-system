@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 829,
-    "已完成开发、等待集成": 144,
+    "已完成开发及验证": 830,
+    "已完成开发、等待集成": 143,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 184,
     "外部条件阻断": 64
@@ -22,7 +22,6 @@
       "integration": [
         "C21",
         "C23",
-        "C32",
         "REVIEW10",
         "SYS39",
         "SYS40",
@@ -422,7 +421,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 376,
+  "candidateVerified": 377,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -3600,8 +3599,9 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-learn-workflow.json",
-      "state": 2,
-      "basis": "滚动转出待集成"
+      "proof": "fayo-1149-runtime-capacity.json",
+      "state": 1,
+      "basis": "双端原菜单分列试验、推理与生产状态。未配置与后台暂停分别实测，503保留拒绝原因、上次通过记录为空及研究容量。没有运行推理或认证主机容量。"
     },
     {
       "id": "C33",
@@ -4382,7 +4382,7 @@
     {
       "id": "FN102",
       "signed": false,
-      "proof": "fayo-1149-research-capacity.json",
+      "proof": "fayo-1149-runtime-capacity.json",
       "state": 1,
       "basis": "双宽度编辑读取两份腾讯档案容量，断线标旧，磁盘不可读显示未知，恢复重读，只读端无请求"
     },

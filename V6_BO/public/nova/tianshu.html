@@ -3965,11 +3965,22 @@ window.TIANSHU_CLUES = [
           liveGet(CFG.endpoints.capabilities,"capabilities()"),
           liveGet(CFG.endpoints.agentStatus,"agentStatus()"),
           liveGet(CFG.endpoints.learningRuntime,"learningRuntime()")
-        ]).then(function(r){
+        ]).then(async function(r){
+          const {learningCardFacts}=await import("/nova/learning-readout.mjs");
+          const facts=learningCardFacts("C32",{[CFG.endpoints.learningRuntime]:r[2].data});
+          if(!facts.length&&r[2].status!=="error")r[2]=envelope(null,"error",{message:"运行预检回执不完整"});
+          if(facts.length&&r[2].status==="error"){
+            facts.push("研究试验 · 本次无法核对","推理验证 · 未验证","生产就绪 · 未验证");
+            r[2]=envelope(null,"stale",{message:facts[0]});
+          }
+
           if(r.every(function(e){return e.status==="error"}))return r[0];
-          return partialEnvelope({capabilities:r[0].status!=="error"?r[0].data:null,
+          const response=partialEnvelope({runtimeFacts:facts,capabilities:r[0].status!=="error"?r[0].data:null,
             agent:r[1].status!=="error"?r[1].data:null,
             learning:r[2].status!=="error"?r[2].data:null},r);
+          if(r[2].status==="stale"&&facts.length&&r.slice(0,2).every(item=>item.status==="ok"))
+            response.error={code:"PREFLIGHT_REFUSED",message:facts[0]};
+          return response;
         });
       }
     },
@@ -4086,7 +4097,16 @@ window.TIANSHU_CLUES = [
           return envelope({card:cardId,rows:rows},"ok",null,env.sourceAt);
         }
         // A large first child must not crowd all remaining receipts out of a 28-row summary.
-        if(["C17","C22","C24","C26","C38","C40"].includes(cardId)){
+        if(cardId==="C32"&&env.data.runtimeFacts){
+          rows=env.data.runtimeFacts.map(function(line){return ["运行预检",line]});
+          var cap=env.data.capabilities;
+          if(cap){
+            var disk=cap.diskKlineCountAtMost100,memory=cap.memoryKlineCount;
+            rows.push(["内存 K 线条目",Number.isSafeInteger(memory)&&memory>=0?memory:"未知"],
+              ["磁盘证券文件",cap.diskError||!Number.isSafeInteger(disk)||disk<0||disk>100?"未知":disk===100?"至少 100":disk]);
+          }
+          if(env.data.agent?.agent)rows=rows.concat(summarizeRaw({agent:env.data.agent.agent},8));
+        }else if(["C17","C22","C24","C26","C38","C40"].includes(cardId)){
           var keys=Object.keys(env.data).filter(function(k){return k!=="partialErrors"});
           keys.forEach(function(k){
             var value=env.data[k];
@@ -5604,6 +5624,8 @@ $("#advancedGrid").innerHTML=ADVANCED.map(function(r){
     "<a class='btn small' href='/nova/index.html#/lab/strategies'>运行自适应研究</a>"+
     "<a class='btn small' href='/nova/index.html#/lab/backtest'>原策略同条件回放</a>"+
     "<div id='experimentTasks' class='small' style='width:100%;overflow-wrap:anywhere'></div>":"")+
+   (isLive()&&r[0]==="C32"&&(_mkt.raw?.sessionRole==="edit"||BOOT_AUTH.identity?.trusted===true)?
+    "<a class='btn small' href='/nova/index.html#/lab/learning'>预检与本地模型摘要</a>":"")+
    (isLive()&&r[0]==="C31"&&(_mkt.raw?.sessionRole==="edit"||BOOT_AUTH.identity?.trusted===true)?
     "<a class='btn small' href='/nova/index.html#/lab/backtest?focus=cache'>内存扫描、磁盘保存与回读</a>":"")+
    (isLive()&&r[0]==="C29"&&_mkt.raw?.sessionRole==="edit"?
@@ -5648,7 +5670,7 @@ function renderCardRows(cardId,env){
     partialErrors=[env.error.message||String(env.error)];
   var rows=(env.data&&env.data.rows)||[];
   var problem=env.error&&env.error.code;
-  var heading=problem==="RISK_INCOMPLETE"?"证据未齐":problem==="INCOMPLETE"?"数据不完整":"部分未接通";
+  var heading=problem==="PREFLIGHT_REFUSED"?"预检未完成":problem==="RISK_INCOMPLETE"?"证据未齐":problem==="INCOMPLETE"?"数据不完整":"部分未接通";
   var warning=partialErrors.length?
     "<div class='state-box'>"+heading+"<ul>"+partialErrors.map(function(error){
       return "<li>"+esc(error&&error.message?error.message:error)+"</li>"}).join("")+
