@@ -1,0 +1,67 @@
+{
+  "day": "2026-12-18",
+  "snapshot": "d16ddebc0da9cd5a4400d9cf",
+  "counts": {
+    "lots": {
+      "total": 4961,
+      "nonpositiveOrMissing": 0,
+      "converted": 4961,
+      "paired": 4961,
+      "exact": 1453,
+      "rounded": 3508,
+      "different": 0
+    },
+    "shares": {
+      "total": 616,
+      "nonpositiveOrMissing": 0,
+      "converted": 616,
+      "paired": 616,
+      "exact": 616,
+      "rounded": 0,
+      "different": 0
+    }
+  },
+  "examples": {
+    "688001": {
+      "raw": 4677149,
+      "unit": "shares",
+      "quoteShares": 4677149,
+      "thsShares": 4677149
+    },
+    "000001": {
+      "raw": 1442767,
+      "unit": "lots",
+      "quoteShares": 144276700,
+      "thsShares": 144276740
+    }
+  },
+  "pages": [
+    {
+      "code": "688001",
+      "role": "edit",
+      "shown": "4,677,149 股（原报）",
+      "width": 1440
+    },
+    {
+      "code": "000001",
+      "role": "edit",
+      "shown": "144,276,740 股（原报）",
+      "width": 1440
+    },
+    {
+      "code": "688001",
+      "role": "view",
+      "shown": "4,677,149 股（原报）",
+      "width": 390
+    },
+    {
+      "code": "000001",
+      "role": "view",
+      "shown": "144,276,740 股（原报）",
+      "width": 390
+    }
+  ],
+  "ticksVerified": false,
+  "live": false,
+  "notifications": 0
+}

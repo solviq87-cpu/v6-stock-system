@@ -296,7 +296,9 @@ function prepareRecommendationDelivery(text, options, now = Date.now()) {
   // supply missing evidence or renew the original candidate's quote clock.
   const currentEligible = !options.forceHistoricalObservation && current.every(review => review.canRecommend);
   const priceChanged = currentEligible && rows.some(row => {
-    const quote = S.lastPx?.get(row.code)?.wireQuote;
+    const tick = S.lastPx?.get(row.code);
+    if(tick?.priceConflict&&tick.quoteAt>=row.quoteAt)return true;
+    const quote = tick?.wireQuote;
     return quote && quote.code === row.code && quote.quoteAt >= row.quoteAt && quote.price !== row.price &&
       require('./src/core/quote-observation-view').quoteUseEligibility(quote, now).canNotify;
   });
@@ -7638,13 +7640,15 @@ async function tick() {
       }
     }); }
     catch (e) {
+      if(conflictTicks.length)require('./src/core/quote-publication-order').guardFocus(S.lastPx,[],Date.now(),rejected,conflictTicks);
       S.loop.monitor = monitorCoverage(plan, [], Date.now(), 'fetch-failed', PAPER);
       publishFastStockMoves(plan, [], Date.now(), {startedAt, failed:true,rejected,conflictTicks});
       for (const code of codes) S.inflowHistory.delete(code);
       throw e;
     }
-    S.loop.monitor = monitorCoverage(plan, snaps, Date.now(), 'observed', PAPER, rejected);
     const now = Date.now();
+    if(S.lastPx)snaps=require('./src/core/quote-publication-order').guardFocus(S.lastPx,snaps,now,rejected,conflictTicks);
+    S.loop.monitor = monitorCoverage(plan, snaps, now, 'observed', PAPER, rejected);
     const transportOnly=new Set(plan.speedContinuationCodes);
     if(plan.discoveryNominations.size){
       const {reviewDiscoveryNominations,recoveredSpeedCodes}=require('./src/core/monitor-capacity');
@@ -15146,19 +15150,7 @@ function riskWorkbenchRuntime(){
     readHistoricalQuotes:()=>!S.stocks?.length&&process.env.V6_REVIEW_QUOTES_FILE?detailQuoteRows(null):[],
     readBook:key=>{if(!_paperAuthority[key])throw Error('原权威账户不可用');return _paperAuthority[key].read();},
     readQuotes:()=>{
-      const quotes=paperAuthorityQuotes(),now=Date.now();
-      // Preserve unusable observations as evidence of gaps, without ever
-      // returning them to paperAuthorityQuotes or the execution price cache.
-      for(const row of [...Array.from(S.lastPx?.values?.()||[],tick=>tick?.wireQuote),...(S.stocks||[])]){
-        if(!row||!/^\d{6}$/.test(row.code||'')||quotes[row.code])continue;
-        quotes[row.code]={...row,symbol:row.code,provider:row.quoteSource,mode:row.quoteMode||row.mode};
-      }
-      for(const [code,check] of decisionCrossChecks){
-        const at=typeof check.checkedAt==='number'?check.checkedAt:Date.parse(check.checkedAt||'');
-        if(quotes[code]&&/conflict|ambiguous/.test(check.status||'')&&Number.isFinite(at)&&at<=now&&now-at<=15000)
-          quotes[code]={...quotes[code],sourceConflict:true};
-      }
-      return quotes;
+      return participationQuotes();
     },
     readResearch:now=>require('./src/core/research-risk-center').readResearchRiskCenter({state:newsEvidenceVisibleState(),now,
       governance:require('./src/core/research-governance-cache').read(),deepResearch:currentDeepResearchReport(now),
@@ -15257,14 +15249,14 @@ function manualResearchLedgerDir(){return process.env.V6_MANUAL_DECISION_LOOP_DI
 // One actual execution journal; its derived plans/monitoring never enter PAPER.
 let _participationLifecycleRuntime=null;
 function participationQuotes(){
-  const result=paperAuthorityQuotes();
+  const result=collectPaperQuotes(true),now=Date.now();
   for(const row of [...Array.from(S.lastPx?.values?.()||[],tick=>tick?.wireQuote),...(S.stocks||[])]){
     if(!row||!/^\d{6}$/.test(row.code||'')||result[row.code])continue;
-    result[row.code]={...row,symbol:row.symbol??row.code};
+    result[row.code]={...row,symbol:row.symbol??row.code,provider:row.quoteSource,mode:row.quoteMode||row.mode};
   }
   for(const [code,check] of decisionCrossChecks){
     const at=typeof check.checkedAt==='number'?check.checkedAt:Date.parse(check.checkedAt||'');
-    if(result[code]&&/conflict|ambiguous/.test(check.status||'')&&Number.isFinite(at)&&at<=Date.now()&&Date.now()-at<=15000)
+    if(result[code]&&/conflict|ambiguous/.test(check.status||'')&&Number.isFinite(at)&&at<=now&&now-at<=15000)
       result[code]={...result[code],sourceConflict:true};
   }
   return result;
@@ -18798,31 +18790,31 @@ function paperFeeAmount(key,side,amount){
  return require('./src/core/trading-fees').tradingFees({side,quantity:1,price:amount,tradeDate:date,policy:book?.feePolicy||{version:'legacy-A-B',feeBps:2.5,minFee:5,sellTaxBps:5},schedules:book?.feeSchedules||null}).total;
 }
 function paperAuthorityQuotes(){
+  return collectPaperQuotes(false);
+}
+function collectPaperQuotes(includeGaps){
   const quotes={},marks={},now=Date.now();
   // Authority and risk marks retain the provider clock, never the receive clock.
   // Cheap denial only. Every possible fill still needs the full original gate.
   const {quoteUseEligibility}=require('./src/core/quote-observation-view');
-  const fresh=q=>q?.canTrade===true&&quoteUseEligibility(q,now).canTrade;
-  const complete=q=>(q.receivedAt==null||Number.isSafeInteger(q.receivedAt)&&q.receivedAt>=q.quoteAt&&q.receivedAt<=now)&&/^\d{6}$/.test(q.code)&&Number.isFinite(Number(q.preClose))&&Number(q.preClose)>0&&Number.isFinite(q.volume)&&q.volume>0&&Number.isFinite(q.volume*100);
-  const rows=new Map();
-  for(const [code,tick] of S.lastPx||[]){
-    const row=tick?.wireQuote;
-    if(row?.code!==code||!fresh(row))continue;
-    if(complete(row)){
-      rows.set(code,{row,origin:'S.lastPx.wireQuote'});marks[code]=Number(row.price);
-    // A partial current row may mark risk, but never borrow missing execution fields.
-    }else marks[code]=row.price;
-  }
-  for(const st of S.stocks||[])if(st&&typeof st.code==='string'&&!rows.has(st.code)){
-    const valid=fresh(st);
-    if(valid&&!Object.hasOwn(marks,st.code))marks[st.code]=Number(st.price);
-    if(valid&&complete(st))rows.set(st.code,{row:st,origin:'S.stocks'});
-  }
-  for(const [code,{row,origin}] of rows){
+  const {select,complete}=require('./src/core/quote-publication-order');
+  for(const [code,{row,origin,quoteAt}] of select(S,now,quoteUseEligibility)){
+    if(!row){
+      if(includeGaps){
+        const invalid=S.lastPx?.get(code)?.incompleteWire===true;
+        quotes[code]={code,symbol:code,quoteAt,canTrade:false,canNotify:false,sourceConflict:!invalid,
+          quoteMissingReason:invalid?'invalid-original-row':'conflicting-quote-evidence'};
+      }
+      continue;
+    }
+    marks[code]=row.price;
+    if(!complete(row)){
+      if(includeGaps)quotes[code]={...row,symbol:code,provider:row.quoteSource,mode:row.quoteMode||row.mode,canTrade:false};
+      continue;
+    }
     const timestamp=row.quoteAt,previous=Number(row.preClose),limit=limitPctOfCode(code,row.name);
-    marks[code]=Number(row.price);
     const inputProvenance=require('./src/core/paper-input-provenance').createAutomaticInputProvenance({stock:row,observation:row,stockOrigin:origin,priceOrigin:origin,limitPct:limit});
-    quotes[code]={symbol:code,price:Number(row.price),quoteSource:row.quoteSource,provider:row.quoteSource,quoteAt:timestamp,receivedAt:Number.isSafeInteger(row.receivedAt)?row.receivedAt:null,mode:row.quoteMode||row.mode||'public-live-unverified',tradeDate:require('./src/core/a-share-calendar').aShareCalendarDate(timestamp),timestamp,volumeUnit:'shares',volume:row.volume*100,riskContext:{observedAt:timestamp,marks,requireImportedEvidence:true},
+    quotes[code]={symbol:code,price:Number(row.price),quoteSource:row.quoteSource,provider:row.quoteSource,quoteAt:timestamp,receivedAt:Number.isSafeInteger(row.receivedAt)?row.receivedAt:null,mode:row.quoteMode||row.mode||'public-live-unverified',tradeDate:require('./src/core/a-share-calendar').aShareCalendarDate(timestamp),timestamp,volumeUnit:'shares',volume:inputProvenance.volume.value,riskContext:{observedAt:timestamp,marks,requireImportedEvidence:true},
       upperLimit:Math.round(previous*(1+limit)*100)/100,lowerLimit:Math.round(previous*(1-limit)*100)/100,suspended:row.suspended===true,tradable:row.tradable!==false,canTrade:row.canTrade===true,inputProvenance};
   }
   return quotes;
@@ -19308,6 +19300,7 @@ S.ztCodes = new Set(); // 涨停票代码集（refreshSectorsZT 每30秒刷新�
 function ingestPx(rows) {
   if (!rows || !rows.length) return;
   const t = Date.now();
+  const {cacheAction,quarantine}=require('./src/core/quote-publication-order');
   for (const s of rows) {
     // 全 A 列表只有接收时刻的行仍可展示，但不能进入模拟盘成交价缓存。
     if (!s || s.canTrade !== true || !/^\d{6}$/.test(s.code) || typeof s.price !== 'number' || !Number.isFinite(s.price) || s.price <= 0) continue;
@@ -19317,15 +19310,20 @@ function ingestPx(rows) {
     if (typeof s.quoteSource !== 'string' || !s.quoteSource.trim() || !Number.isSafeInteger(s.quoteAt) || s.quoteAt <= 0 || s.quoteAt > t || t - s.quoteAt > 15000) continue;
     // Parallel providers can return out of order; receipt order must not roll back provider time.
     const previous = S.lastPx.get(s.code);
-    if (previous && Number.isSafeInteger(previous.quoteAt) && previous.quoteAt > s.quoteAt) continue;
+    const action=cacheAction(previous,s);
+    if(action==='hold')continue;
+    if(action==='conflict'){
+      quarantine(S.lastPx,previous,s,t);
+      continue;
+    }
     // Retain only bounded scalar inputs; never hold a mutable provider object or whole payload.
     const wireQuote={};let bounded=true;
-    for(const key of ['code','name','price','priceBasis','volume','preClose','quoteAt','receivedAt','quoteSource','quoteMode','mode','canTrade','canNotify','simulated','readOnlyBackup','imported','fixture','mock','synthetic','tradable','suspended']){
+    for(const key of ['code','name','price','priceBasis','volume','volumeUnit','sharesPerLot','volumeShares','volumeUnitConflict','preClose','quoteAt','receivedAt','quoteSource','quoteMode','mode','canTrade','canNotify','simulated','readOnlyBackup','imported','fixture','mock','synthetic','tradable','suspended']){
       const value=s[key];if(value===undefined)continue;
       if(value===null||typeof value==='boolean'||typeof value==='number'&&Number.isFinite(value)||typeof value==='string'&&value.length<=240)wireQuote[key]=value;
       else {bounded=false;break;}
     }
-    S.lastPx.set(s.code, { p: Number(s.price), t, quoteAt: s.quoteAt, quoteSource: s.quoteSource,wireQuote:bounded?wireQuote:null,
+    S.lastPx.set(s.code, { p: Number(s.price), t, quoteAt: s.quoteAt, quoteSource: s.quoteSource,wireQuote:bounded?wireQuote:null,incompleteWire:!bounded,
       receivedAt:Number.isSafeInteger(s.receivedAt)&&s.receivedAt>0?s.receivedAt:null,
       mode:typeof (s.quoteMode||s.mode)==='string'?(s.quoteMode||s.mode):null,canNotify:s.canNotify!==false,
       simulated:s.simulated===true,readOnlyBackup:s.readOnlyBackup===true,imported:s.imported===true,
@@ -19336,9 +19334,12 @@ function paperPrices() {
   const m = new Map(), observations = new Map(), rejected = new Map(), t = Date.now();
   const contract = require('./src/core/quote-observation-view');
   const basis = require('./src/core/historical-execution-price-basis').assertUnadjustedExecutionPriceBasis;
+  const conflicts=new Map();
+  for(const [code,tick] of S.lastPx||[])if(tick?.priceConflict)conflicts.set(code,tick.quoteAt);
   const add = (row, origin) => {
     if (!row || !/^\d{6}$/.test(row.code) || typeof row.price !== 'number' || !Number.isFinite(row.price) || row.price <= 0) return;
     let declared, reason = null;
+    if(conflicts.has(row.code)&&(row.quoteAt||0)<=conflicts.get(row.code))reason='conflicting-quote-evidence';
     try { declared = basis(row); } catch { reason = 'adjusted-or-conflicting-price-basis'; }
     // Existing raw read-only backups may remain labelled valuation marks;
     // this exception never changes their original execution permissions.
@@ -19356,6 +19357,12 @@ function paperPrices() {
     // A frozen pool row cannot replace a newer original quote merely because
     // the pool is iterated last. Missing legacy clocks remain explicitly unknown.
     if (previous && at < (previous.row.quoteAt || 0)) return;
+    if(at&&previous?.row.quoteAt===at&&previous.price!==row.price){
+      conflicts.set(row.code,at);
+      m.delete(row.code);observations.delete(row.code);
+      rejected.set(row.code,[{origin,reason:'conflicting-quote-evidence'}]);
+      return;
+    }
     m.set(row.code, row.price);
     observations.set(row.code, {price:row.price, origin,
       priceBasis:declared.basis === 'declared-unadjusted-unverified' ? 'unadjusted' : null,
@@ -19390,19 +19397,12 @@ function paperPrices() {
 function paperPxFresh(code) {
   const c = String(code || '');
   const now = Date.now();
-  const usable = row => row?.code === c && require('./src/core/quote-observation-view').quoteUseEligibility(row, now).canTrade;
-  try {
-    const lp = (S.lastPx && S.lastPx.get) ? S.lastPx.get(c) : null;
-    if (usable(lp?.wireQuote)) return lp.wireQuote.price;
-  } catch {}
-  try {
-    const sa = Number(S.stocksAt) || 0;
-    if (sa && sa <= now && now - sa < 600000) {
-      const st = (S.stocks || []).find(x => x && String(x.code) === c);
-      if (usable(st)) return st.price;
-    }
-  } catch {}
-  return 0;
+  if(!/^\d{6}$/.test(c))return 0;
+  const sa=Number(S.stocksAt);
+  const stocks=sa>0&&sa<=now&&now-sa<600000?S.stocks:[];
+  const {quoteUseEligibility}=require('./src/core/quote-observation-view');
+  const {select}=require('./src/core/quote-publication-order');
+  return select({lastPx:S.lastPx,stocks},now,quoteUseEligibility,c).get(c)?.price||0;
 }
 function paperEquity(key, pm) {
   let mv = 0;

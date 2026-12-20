@@ -19,7 +19,7 @@ function fn(source,name){
 function run(source,names,extra={}){
  const c=vm.createContext({Date:Clock,console:{log(){},error(){},warn(){}},
   require:name=>{
-   assert.ok(['./src/core/stock-measurements','./src/core/kline-source-continuity','./src/core/paper-realized-series','./src/core/paper-unified-view','./src/core/market-snapshot-quote-time','./src/core/quote-observation-view'].includes(name),name);
+   assert.ok(['./src/core/stock-measurements','./src/core/kline-source-continuity','./src/core/paper-realized-series','./src/core/paper-unified-view','./src/core/market-snapshot-quote-time','./src/core/quote-observation-view','./src/core/quote-publication-order'].includes(name),name);
    return serverRequire(name);
   },...extra});
  // Execute dedup with its actual lexical counter declaration from the same source.
@@ -219,7 +219,7 @@ test('ingest keeps actual receivedAt/mode separately from local ingestion time',
 });
 
 test('automatic paper authority rejects observation/simulated sources, including through its price cache',()=>{
- const c=run(server,['ingestPx','paperAuthorityQuotes'],{S:{lastPx:new Map(),stocks:[]},limitPctOfCode:()=>.1,
+ const c=run(server,['ingestPx','paperAuthorityQuotes','collectPaperQuotes'],{S:{lastPx:new Map(),stocks:[]},limitPctOfCode:()=>.1,
   require:serverRequire});
  for(const patch of [{quoteMode:'research-observation'},{quoteMode:'simulated-market'},
   {quoteMode:'historical-bars'},{quoteSource:'simulated'},{simulated:true},{readOnlyBackup:true},
@@ -234,7 +234,7 @@ test('automatic paper authority rejects observation/simulated sources, including
 });
 
 test('imported, fixture, mock and synthetic evidence cannot enter automatic authority or reminders',()=>{
- const c=run(server,['ingestPx','paperAuthorityQuotes'],{S:{lastPx:new Map(),stocks:[]},limitPctOfCode:()=>.1,
+ const c=run(server,['ingestPx','paperAuthorityQuotes','collectPaperQuotes'],{S:{lastPx:new Map(),stocks:[]},limitPctOfCode:()=>.1,
   require:serverRequire});
  const cases=[{quoteMode:'imported'},{quoteMode:'fixture'},{quoteMode:'mock-market'},{quoteMode:'backtest'},
   {quoteMode:'synthetic-market'},{quoteSource:'imported'},{quoteSource:'import'},{quoteSource:'fixture-feed'},

@@ -64,7 +64,7 @@ function originalFunction(name) {
 function account(rows) {
   const c = vm.createContext({Date:Clock,S:{stocks:rows,lastPx:new Map()},limitPctOfCode:()=>.1,
     require:id=>id==='./src/core/quote-observation-view'?contract:nativeRequire(id)});
-  vm.runInContext(['ingestPx','paperAuthorityQuotes'].map(originalFunction).join('\n'),c);
+  vm.runInContext(['ingestPx','paperAuthorityQuotes',...(serverSource.includes('function collectPaperQuotes(')?['collectPaperQuotes']:[])].map(originalFunction).join('\n'),c);
   c.ingestPx(rows);
   return {cached:c.S.lastPx,quotes:c.paperAuthorityQuotes()};
 }

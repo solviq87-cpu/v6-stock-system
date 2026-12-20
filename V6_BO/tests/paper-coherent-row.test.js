@@ -45,8 +45,8 @@ test('price-only legacy cache marks holdings but cannot authorize automatic buy 
  assert.equal(x.c.paperPrices().get('600000'),10);assert.equal(x.c.paperPxFresh('600000'),0);assert.equal(x.c.paperAuthorityQuotes()['600000'],undefined);
  x.buy();assert.deepEqual(fs.readFileSync(x.file),before);assert.equal(x.c.PAPER.pool.cash,10000);assert.deepEqual(Object.keys(x.c.PAPER.pool.positions),[]);assert.equal(x.c.PAPER.pool.trades.length,0);assert.equal(x.notices.length,0);assert.deepEqual(x.skips,['buyStalePrice']);
 });
-test('incomplete fresh cache falls back to a complete fresh stock row as a whole',t=>{
- for(const patch of [{volume:undefined},{preClose:undefined},{volume:0},{preClose:Infinity},{receivedAt:now+1},{receivedAt:now-2000},{receivedAt:0}]){
+test('invalid reception clocks cannot displace a complete fresh stock row',t=>{
+ for(const patch of [{receivedAt:now+1},{receivedAt:now-2000},{receivedAt:0}]){
   const stock=wire({price:9.8,volume:100000,quoteSource:'eastmoney',quoteAt:now-2000,receivedAt:now-1000}),x=harness(t,{stocks:[stock]});x.c.ingestPx([wire(patch)]);
   const q=x.c.paperAuthorityQuotes()['600000'];assert.equal(q.price,9.8);assert.equal(q.quoteSource,'eastmoney');assert.equal(q.quoteAt,stock.quoteAt);assert.equal(q.inputProvenance.volume.origin,'S.stocks');
   x.buy();assert.equal(x.app.read().account.events[0].price,9.8);assert.equal(x.app.read().account.events[0].fillEvidence.volume,10000000);
@@ -118,4 +118,56 @@ test('realized curve uses dated ledger fills, including zero and an earlier open
  const a='2026-11-04',b='2026-11-05';
  assert.deepEqual(paperRealizedSeries({realized:50,trades:[{tradeDate:b,side:'卖出',pnl:-5},{tradeDate:a,side:'买入'},{tradeDate:b,side:'卖出',pnl:0}]},now),[{day:a,value:55},{day:b,value:50}]);
  assert.deepEqual(paperRealizedSeries({realized:4,trades:[{side:'卖出',tradeDate:a,pnl:null}]},now),[]);
+});
+
+test('MD07 a newer partial cache blocks an older complete fill while allowing a newer whole row',t=>{
+ for(const patch of [{volume:undefined},{preClose:undefined},{volume:0},{preClose:Infinity}]){
+  const stock=wire({price:9.8,quoteSource:'eastmoney',quoteAt:now-2000,receivedAt:now-1000});
+  const x=harness(t,{stocks:[stock]}),before=fs.readFileSync(x.file);
+  x.c.ingestPx([wire(patch)]);
+  assert.equal(x.c.paperAuthorityQuotes()['600000'],undefined);
+  x.buy();assert.deepEqual(fs.readFileSync(x.file),before);assert.equal(x.notices.length,0);
+  x.c.S.stocks=[{...stock,quoteAt:now-200,receivedAt:now}];
+  const q=x.c.paperAuthorityQuotes()['600000'];
+  assert.equal(q.price,9.8);assert.equal(q.inputProvenance.volume.origin,'S.stocks');
+  x.buy();assert.equal(x.app.read().account.events[0].price,9.8);
+ }
+});
+test('MD12 conflicts withdraw execution, risk and valuation until strictly newer evidence',t=>{
+ const a=wire(),b=wire({price:9.9,quoteSource:'eastmoney'});
+ for(const [first,other] of [[a,b],[b,a]]){
+  const x=harness(t,{stocks:[first]}),before=fs.readFileSync(x.file);
+  vm.runInContext(section('function participationQuotes()','function participationCandidates()'),x.c);
+  x.c.decisionCrossChecks=new Map();
+  x.c.ingestPx([first,other,first]);
+  x.c.ingestPx([other,{...a,quoteAt:now-2000}]);
+  assert.equal(x.c.paperAuthorityQuotes()[a.code],undefined);
+  assert.equal(x.c.participationQuotes()[a.code].sourceConflict,true);
+  assert.equal(x.c.paperPxFresh(a.code),0);
+  const prices=x.c.paperPrices();
+  assert.equal(prices.has(a.code),false);
+  assert.equal(prices.valuationRejections.get(a.code)[0].reason,'conflicting-quote-evidence');
+  x.buy();assert.deepEqual(fs.readFileSync(x.file),before);assert.equal(x.notices.length,0);
+  x.c.ingestPx([{...a,quoteAt:now-10,receivedAt:now}]);
+  assert.equal(x.c.paperPxFresh(a.code),10);assert.equal(x.c.paperPrices().get(a.code),10);
+  assert.equal(x.c.paperAuthorityQuotes()[a.code].price,10);
+ }
+});
+test('MD21 preserve raw shares across cache, fills and ledger replay; reject conflicting declarations',t=>{
+ for(const [volume,volumeUnit] of [[4677149,'shares'],[46771.49,'lots']]){
+  const x=harness(t);
+  x.c.ingestPx([wire({volume,volumeUnit})]);
+  const q=x.c.paperAuthorityQuotes()['600000'];
+  assert.equal(q.volume,4677149);
+  assert.equal(q.inputProvenance.volume.rawUnit,volumeUnit);
+  x.buy();
+  const fill=x.app.read().account.events[0].fillEvidence;
+  assert.equal(fill.volume,4677149);
+  assert.equal(fill.inputProvenance.volume.rawValue,volume);
+ }
+ for(const patch of [{volumeUnit:'shares',volumeShares:12},{volumeUnit:'unknown'},{volumeUnit:'lots',sharesPerLot:1},{volumeUnitConflict:true}]){
+  const x=harness(t);
+  x.c.ingestPx([wire(patch)]);
+  assert.equal(x.c.paperAuthorityQuotes()['600000'],undefined);
+ }
 });

@@ -1435,7 +1435,19 @@ def build():
             '收盘样本排除分母、获知时间或页面核对缺失')
     partial['POOL11']=reasons_file
     partial.update(dict.fromkeys(['FN038','FN039','FN043','C10','C27'],maintenance_file))
-    partial.update(dict.fromkeys(['MD19','MD21'],price_file))
+    partial['MD19']=price_file
+    units_file,units106=receipt('volume-units')
+    require(units106['snapshot']==reason97['snapshot'] and units106['day']==reason97['day']
+            and units106['live'] is False and units106['ticksVerified'] is False and units106['notifications']==0
+            and {(x['code'],x['role']) for x in units106['pages']
+                 if str(units106['examples'][x['code']]['thsShares']) in x['shown'].replace(',','')}==
+                {(c,r) for c in ['688001','000001'] for r in ['view','edit']},'收盘股手单位页面证据不符')
+    for unit106,total106,exact106 in [('shares',616,616),('lots',4961,1453)]:
+        count106=units106['counts'][unit106]
+        require(count106['paired']==count106['converted']==count106['total']==total106
+                and count106['exact']==exact106 and count106['different']==0
+                and count106['rounded']==total106-exact106,'成交量转换与逐股核对结果不一致')
+    partial['MD21']=units_file
     partial.update(dict.fromkeys(directory['remaining'],sector_file))
     paired_file,paired87=prior96_file,prior96
     sample87=paired87['sample']

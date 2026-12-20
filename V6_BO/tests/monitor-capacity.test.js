@@ -755,3 +755,19 @@ test('continued observation rechecks actual roster membership after the request'
   assert.deepEqual(out.codes,at===now+95000?[h.code]:[]);
  }
 });
+
+test('MD07/12 focus publication cannot reverse a later price or silently replace a same-time conflict',async()=>{
+ const h=monitor(1);
+ h.c.S.lastPx=new Map([
+  ['600000',{quoteAt:now-500,p:11,quoteSource:'eastmoney'}],
+  ['000001',{quoteAt:now-1000,p:11,quoteSource:'eastmoney'}]
+ ]);
+ await h.run();
+ assert.deepEqual(h.ingested[0],[]);
+ assert.equal(h.c.S.fastStockMoves.observed,0);
+ assert.equal(h.c.S.marketFastStockMoves.observed,0);
+ assert.equal(h.c.S.lastPx.get('600000').p,11);
+ assert.equal(h.c.S.lastPx.get('000001').priceConflict,true);
+ await h.run();
+ assert.deepEqual(h.ingested[1],[]);
+});
