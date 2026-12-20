@@ -715,7 +715,7 @@ function strategies(ctx){
   root.append(adaptiveStudy(ctx));
   return root;
 }
-function runMonitor(ctx,path,title){
+export function runMonitor(ctx,path,title){
   const output=n('output','正在核对任务状态','fy-note');
   output.setAttribute('role','status');
   let timer,turn=0,bound=null,stopping=null;

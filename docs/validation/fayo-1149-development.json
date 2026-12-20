@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 828,
-    "已完成开发、等待集成": 145,
+    "已完成开发及验证": 829,
+    "已完成开发、等待集成": 144,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 184,
     "外部条件阻断": 64
@@ -22,7 +22,6 @@
       "integration": [
         "C21",
         "C23",
-        "C30",
         "C32",
         "REVIEW10",
         "SYS39",
@@ -423,7 +422,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 375,
+  "candidateVerified": 376,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -3578,8 +3577,9 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-card-destinations.json",
-      "state": 2,
-      "basis": "滚动转出待集成"
+      "proof": "fayo-1149-experiment-tasks.json",
+      "state": 1,
+      "basis": "原菜单与实验页共用任务状态和取消入口。两类真实历史研究关闭发起页后，跨页核对同一任务从运行到结束，拒绝空输入并显示失败。临时启动等待仅用于观察，未作性能或归档结论。"
     },
     {
       "id": "C31",

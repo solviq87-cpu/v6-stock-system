@@ -1511,8 +1511,20 @@ def build():
             and all(x['code']==y['symbol'] and len(x['hash'])==64 and x['cachedAt']>=x['observedAt']
                     and all(x[key]==y[key] for key in y if key!='symbol')
                     for x,y in zip(disk118['saved'],disk118['read'])),'缓存确认或发布回读不一致')
+    tasks_file,tasks119=receipt('experiment-tasks')
+    failed119=tasks119['invalidInputFailure']
+    require(not tasks119['live'] and tasks119['workers']==cancel['workers']+['research-worker.js']
+            and failed119['state']=='failed' and failed119['finishedAt']>=failed119['startedAt']
+            and len(tasks119['rows'])==2 and all(
+                all(t[k]==c[k] for k in ('width','job','inputHash')) and t['afterTabClose'] and t['manualQuery']
+                and t['run']['state']=='running' and t['run']['finishedAt'] is None
+                and t['final']['state']=='completed' and t['final']['id']==t['run']['id']!=failed119['id']
+                and t['final']['finishedAt']>=t['run']['startedAt']==t['final']['startedAt']
+                and t['run']['id'][:8] in t['display'] and '计算结束' in t['display']
+                for t,c in zip(tasks119['rows'],cancel['rows'])),'关闭研究页面后的后台任务状态无法核对')
     batch={}
     for ids,file,reason in [
+        (['C30'],tasks_file,'原菜单与实验页共用任务状态和取消入口。两类真实历史研究关闭发起页后，跨页核对同一任务从运行到结束，拒绝空输入并显示失败。临时启动等待仅用于观察，未作性能或归档结论。'),
         (['C31'],confirm_file,'双端原菜单进入缓存实验，取消无写请求，空缺跳过。临时目录确认写入腾讯前复权100和250根，核对发布文件再扫描回读。发布无法确认时暂停，不自动重写。'),
         (['C20'],stats_file,'双端C20显示同版收盘评分510只，首位002077为76分，报价与36规则一致。拒绝跨版本追加，恢复至100只。实时六项市场输入缺失，未排名或冒充胜率。'),
         (['FN011'],stats_file,'原策略统计与历史复核分开。四套无原始标注，计数均为空。编辑读取25条复核，观看隔离。断线后独立评分仍可读，重试恢复，不触发研究。结合原工作台510只复核与个股回读。'),

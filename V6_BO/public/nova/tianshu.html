@@ -3822,6 +3822,13 @@ window.TIANSHU_CLUES = [
         if(observe)return livePost(CFG.endpoints.strategy36Observe,observe,"strategy36Observe()");
         return liveGet(CFG.endpoints.strategy36,"strategy36()");
       },
+      monitorExperiments: async function(container,signal){
+        const {runMonitor}=await import("/nova/research.js");
+        if(signal.aborted||!container.isConnected)return;
+        const ctx={api:sessionRequest,signal};
+        container.replaceChildren(runMonitor(ctx,CFG.endpoints.adaptiveMarket,"自适应研究任务").node,
+          runMonitor(ctx,CFG.endpoints.completeRun,"完整实验任务").node);
+      },
       experiments: function(action,body){
         if(CFG.mode!=="live")return writeResult("research.experiments()");
         if(action==="complete")
@@ -4229,7 +4236,16 @@ function showResearchTarget(){
 /* ---------- 导航 ---------- */
 var MAIN_VIEWS={home:"市场行情",opp:"机会与市场",assets:"持仓",stock:"个股",review:"次日成绩单"};
 var DRAWER_VIEWS={push:"推送记录与偏好",detect:"检测中心",account:"账户与安全",research:"研究工具",advanced:"系统与高级",more:"全部功能卡",api:"接口对接"};
+var experimentScope;
+function leaveExperiments(){
+  if(!experimentScope)return;
+  experimentScope.abort();
+  experimentScope=null;
+  $("#experimentTasks")?.replaceChildren();
+}
+window.addEventListener("pagehide",leaveExperiments);
 function go(view,anchor){
+  if(view!=="advanced")leaveExperiments();
   $$(".view").forEach(function(v){v.classList.toggle("active",v.id==="view-"+view)});
   $$("[data-go]").forEach(function(b){
     if(b.closest(".topnav")||b.closest(".bottomnav")||b.closest(".desk-nav")) b.classList.toggle("active",b.getAttribute("data-go")===view);
@@ -5584,6 +5600,10 @@ $("#advancedGrid").innerHTML=ADVANCED.map(function(r){
    "<span class='card-title'>"+r[1]+"</span><span class='stamp "+(r[3]==="高"?"error":"warn")+"' id='stamp-"+r[0]+"'>危险级别 "+r[3]+"</span></div>"+
    "<p class='small muted'>"+r[2]+"</p>"+
    "<div style='margin-top:12px;display:flex;gap:8px;flex-wrap:wrap'>"+
+   (isLive()&&r[0]==="C30"&&(_mkt.raw?.sessionRole==="edit"||BOOT_AUTH.identity?.trusted===true)?
+    "<a class='btn small' href='/nova/index.html#/lab/strategies'>运行自适应研究</a>"+
+    "<a class='btn small' href='/nova/index.html#/lab/backtest'>原策略同条件回放</a>"+
+    "<div id='experimentTasks' class='small' style='width:100%;overflow-wrap:anywhere'></div>":"")+
    (isLive()&&r[0]==="C31"&&(_mkt.raw?.sessionRole==="edit"||BOOT_AUTH.identity?.trusted===true)?
     "<a class='btn small' href='/nova/index.html#/lab/backtest?focus=cache'>内存扫描、磁盘保存与回读</a>":"")+
    (isLive()&&r[0]==="C29"&&_mkt.raw?.sessionRole==="edit"?
@@ -5667,6 +5687,14 @@ function renderCardRows(cardId,env){
 document.addEventListener("click",async function(e){
   var b=e.target.closest("[data-card-load]");if(!b)return;
   var cardId=b.getAttribute("data-card-load");
+  if(cardId==="C30"&&$("#experimentTasks")){
+    leaveExperiments();
+    experimentScope=new AbortController();
+    const target=$("#experimentTasks"),signal=experimentScope.signal;
+    TianShuAPI.research.monitorExperiments(target,signal).catch(function(){
+      if(!signal.aborted)target.textContent="无法读取后台任务，请重新读取真实状态。";
+    });
+  }
   if(cardId==="C29"||cardId==="C20")resetReads([cardId]);
   b.disabled=true;var old=b.textContent;b.textContent="读取中…";
   var revision=cardRevisions[cardId],env;
