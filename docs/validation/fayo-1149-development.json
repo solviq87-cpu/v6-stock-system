@@ -8547,12 +8547,14 @@
     {
       "id": "SYS39",
       "signed": false,
+      "reviewProof": "fayo-1149-shadow-scope.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
     {
       "id": "SYS40",
       "signed": false,
+      "reviewProof": "fayo-1149-shadow-scope.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },

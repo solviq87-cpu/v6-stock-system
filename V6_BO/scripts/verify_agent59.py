@@ -18,20 +18,36 @@ HERE = Path(__file__).resolve().parent
 STATUS = '/api/research/agent-status'
 
 
-def record_missing_source(root):
+def record_source(root, archive):
     # The actual local agent receives no provider configuration or model.
     code = """
     const fs = require('fs');
     const config = JSON.parse(fs.readFileSync('config/factor-research-agent.example.json','utf8')
         .replaceAll('/srv/v6-research', process.argv[1]));
     const agent = require('./src/core/factor-research-agent');
+    let evidence=null;
+    if(process.argv[2]){
+      const {readObservedStock}=require('./src/core/stock-observation-store');
+      const stocks=['002077','600519'].map(symbol=>readObservedStock(process.argv[2],symbol,
+        {provider:'tencent',priceBasis:'unadjusted'}).stock);
+      const asOf=stocks[0].bars.at(-1).date,observedAt=Math.max(...stocks.map(s=>s.observedAt));
+      if(!stocks.every(s=>s.bars.at(-1).date===asOf&&s.observedAt>Date.parse(asOf+'T23:59:59+08:00')))
+        throw Error('requires genuinely late observations');
+      const history={schemaVersion:1,source:'imported',provider:'tencent',datasetId:'late-observations',
+        asOf,observedAt,priceBasis:'unadjusted',stocks};
+      fs.mkdirSync(require('path').dirname(config.cycle.historyFile),{recursive:true});
+      fs.writeFileSync(config.cycle.historyFile,JSON.stringify(history),{mode:0o600});
+      evidence={asOf,observedAt,stocks:stocks.map(s=>({symbol:s.symbol,bars:s.bars.length,observedAt:s.observedAt})),
+        digest:require('crypto').createHash('sha256').update(JSON.stringify(history)).digest('hex')};
+    }
     if (agent.runAgent(config, {apply:true}).status!=='needs-data') throw Error('unexpected agent state');
-    console.log(JSON.stringify(agent.readAgentStatus(config.outputDir)));
+    if([config.cycle.modelDir,config.cycle.captureDir].some(p=>fs.existsSync(p)))throw Error('unexpected training');
+    console.log(JSON.stringify([agent.readAgentStatus(config.outputDir),evidence]));
     """
-    return json.loads(subprocess.check_output(['node', '-e', code, str(root)], cwd=HERE.parent))
+    return json.loads(subprocess.check_output(['node', '-e', code, str(root), archive], cwd=HERE.parent))
 
 
-def check(browser, base, password, root):
+def check(browser, base, password, root, archive):
     editor, _, token, visitor, origin, headers = local_pair(browser, base, password)
     url = base + STATUS
     journal = root / 'agent-memory'
@@ -87,13 +103,16 @@ def check(browser, base, password, root):
                     expect(output).to_contain_text('尚未配置研究数据')
                     expect(output).to_contain_text('待核验')
                     assert not journal.exists()
-                    state = record_missing_source(root)
+                    state, evidence = record_source(root, archive)
                     event, = journal.glob('event-*.json')
                     source = event.read_bytes()
                 data = run('needs-data')
                 assert data['agent'] == state
                 expect(output).to_contain_text(state['eventFingerprint'])
                 expect(output).to_contain_text('等待今天收盘后带来源的数据')
+                expect(output).to_contain_text('尚无影子研究结果')
+                expect(output).to_contain_text('自动晋级')
+                expect(output).to_contain_text('禁止')
                 for factor in data['catalog']:
                     expect(output).to_contain_text(factor['formula'])
                 page.route(url, lambda r: r.abort('connectionreset'), times=1)
@@ -118,7 +137,7 @@ def check(browser, base, password, root):
                                     recovered=True, invalidJournalRejected=True, digest=state['eventFingerprint']))
                 page.close()
     assert not events.read_text()
-    return dict(scope='disposable local agent with no current-day input or model', denied=['anonymous','viewer'],
+    return dict(scope='disposable local agent with no current-day input or model', lateHistory=evidence, denied=['anonymous','viewer'],
                 emptyUnconfigured=True, state=state, factors=[f['id'] for f in data['catalog']],
                 browser=results, pushCalls=0)
 
@@ -151,7 +170,7 @@ def main():
                 raise TimeoutError('temporary service did not start')
             with sync_playwright() as pl:
                 browser = pl.chromium.launch(executable_path=shutil.which('chromium'))
-                result = check(browser, base, password, root)
+                result = check(browser, base, password, root, sys.argv[2] if len(sys.argv)>2 else '')
                 browser.close()
             with Path(sys.argv[1]).open('x') as out:
                 json.dump(result, out, ensure_ascii=False, indent=2)

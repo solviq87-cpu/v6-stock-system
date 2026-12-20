@@ -1097,11 +1097,18 @@ const actions={'run-capture-research-cycle':'封存今天的研究信号','run-o
       !Array.isArray(data.catalog)||!data.catalog.length||data.catalog.some(f=>!f?.id||!f.label||!f.formula||!Number.isSafeInteger(f.minBars)))
       throw Error('研究代理状态回执无效。');
     const confirmed=!!a.eventFingerprint;
+    const shadow=a.shadowStatus;
+    const outcome=!shadow?'尚无影子研究结果':
+      shadow==='candidate-auto-preregistered'?'候选已预登记，等待新信号':
+      shadow==='shadow-updated'?'仅影子模型已更新':
+      shadow==='shadow-retained'?'保留原影子模型':
+      shadow==='shadow-recovered'?'影子模型已恢复':
+      shadow.startsWith('paused-')?'影子研究暂停':'本轮未更新影子模型';
     return append(n('div',undefined,'fy-stack'),
       facts([['状态',names[a.status]],['下一步',actions[a.nextAction]],['步骤',phases[a.stage]],
         ['原数据日期',a.sourceDay??'未取得'],['采集天数',confirmed?a.captureDays:'待核验'],['状态检查',clock(a.checkTime)],
         ['研究版本',a.version??'未记录'],['记录中的模型',a.modelName??'未记录'],['模型摘要',a.modelDigest??'未记录'],
-        ['研究记录摘要',a.eventFingerprint??'未确认']]),
+        ['影子研究',outcome],['自动晋级','禁止'],['研究记录摘要',a.eventFingerprint??'未确认']]),
       n('p','仅供研究，未改变生产权重。记录中的模型与因子目录不能证明当前已启用或通过样本外验证。','fy-note'),
       dataTable([['因子',f=>f.label],['最少日线',f=>f.minBars],['计算口径',f=>f.formula]],data.catalog),
       renderReport(data,ctx));

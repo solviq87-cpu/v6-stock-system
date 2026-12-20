@@ -1152,6 +1152,21 @@ def build():
             '收盘观察复核与历史回测边界不符')
     partial.update(dict.fromkeys(['FN103','FN104'],observation_file))
     partial['C22']=score_file
+    shadow_file,shadow=receipt('shadow-scope')
+    late=shadow['lateHistory']
+    state=shadow['state']
+    require(late['asOf']=='2026-12-18' and len(late['digest'])==64
+            and {(r['symbol'],r['bars']) for r in late['stocks']}=={('002077',120),('600519',120)}
+            and all(1797609600000<=r['observedAt']<=late['observedAt'] for r in late['stocks'])
+            and state['status']=='needs-data' and state['nextAction']=='provide-current-day-authorized-source'
+            and state['captureDays']==0 and state['sourceDay'] is None and state['shadowStatus'] is None
+            and state['canTrade'] is state['productionWeightsChanged'] is False and state['researchOnly'] is True
+            and shadow['pushCalls']==0 and len(shadow['browser'])==8
+            and {(r['width'],r['role'],r['route']) for r in shadow['browser']}==
+                {(w,r,k) for w in (1440,390) for r in ('edit','view') for k in ('strategies','learning')}
+            and all(r['recovered'] and r['invalidJournalRejected'] and r['digest']==state['eventFingerprint']
+                    if r['role']=='edit' else not r['requests'] for r in shadow['browser']),'晚到行情与影子研究边界不符')
+    partial.update(dict.fromkeys(['SYS39','SYS40'],shadow_file))
     matches_file,matches71=receipt('match-pages')
     m71=matches71['counts']
     require(matches71['day']=='2026-12-18' and matches71['live'] is False and matches71['allStrategies'] is False
