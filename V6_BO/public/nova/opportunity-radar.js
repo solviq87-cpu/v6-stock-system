@@ -82,11 +82,25 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
   const day=historyData?.day,ticket=historyRequest;
   saving=true;paint();
   try{
-   const revision=(historyData||ctx.state?.opportunityRadar)?.receiver?.revision;
+   const revision=payload.revision??(historyData||ctx.state?.opportunityRadar)?.receiver?.revision;
+   if(!Number.isSafeInteger(revision)||revision<0)throw Error('接收版本待核对，请重新读取。');
    const reply=await ctx.api(receiverUrl(day),{method:'POST',body:{revision,...payload},signal:ctx.signal});
    if(!reply.ok||day&&reply.result?.day!==day)throw Error(reply.error||'接收状态日期无法核对');
+   const saved=reply.result?.receiver;
+   if(saved?.status!=='available'||saved.revision!==revision+1||
+     !Array.isArray(saved.focus)||!saved.preferences||
+     Object.entries(payload.preferences||{}).some(([key,value])=>saved.preferences[key]!==value)||
+     (payload.focus&&JSON.stringify(payload.focus)!==JSON.stringify(saved.focus)))
+    throw Error('保存回执与提交内容不一致，请重新读取。');
    if(ticket===historyRequest&&!ctx.signal?.aborted){
-    if(day)historyData=reply.result;else await ctx.refresh(false);
+    const fresh=await ctx.api(receiverUrl(day),{signal:ctx.signal,timeoutMs:15000});
+    if(ticket!==historyRequest||ctx.signal?.aborted)return;
+    const current=fresh?.result?.receiver;
+    if(!fresh?.ok||fresh.result?.day!==reply.result.day||current?.status!=='available'||
+       current.revision!==saved.revision||JSON.stringify(current.focus)!==JSON.stringify(saved.focus)||
+       Object.keys(saved.preferences).some(key=>current.preferences?.[key]!==saved.preferences[key]))
+      throw Error('接收设置已变化，请重新读取后核对。');
+    if(day)historyData=fresh.result;else await ctx.refresh(false);
     if(ticket===historyRequest)receipt.textContent='已保存并读取权威接收状态。';
    }
    return true;
@@ -94,8 +108,8 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
   finally{saving=false;paint();}
  }
  const popup=h('input',{type:'checkbox','aria-label':'页面机会提醒'}),sound=h('input',{type:'checkbox','aria-label':'机会声音提醒'}),desktop=h('input',{type:'checkbox','aria-label':'机会浏览器通知'}),minimum=h('select',{'aria-label':'机会提醒级别'},h('option',{value:3},'包含提前观察'),h('option',{value:2},'已确认原条件'),h('option',{value:1},'仅正式重点机会（待独立资格）'));
- const preference=h('details',{class:'fy-details'},h('summary',{},'提醒方式'),h('div',{class:'fy-inline'},h('label',{},popup,'页面提示'),h('label',{},sound,'声音'),h('label',{},desktop,'浏览器通知'),minimum),button('保存机会提醒',async()=>{if(sound.checked)await unlockRadarSound();if(desktop.checked&&globalThis.Notification?.permission==='default')await Notification.requestPermission();const saved=await update({revision:draftRevision??ctx.state?.opportunityRadar?.receiver?.revision,action:'preferences',preferences:{popup:popup.checked,sound:sound.checked,desktop:desktop.checked,minimumPriority:Number(minimum.value)}});if(saved){preferenceDraft=false;draftRevision=null;paint();}}),button('重新读取提醒设置',async()=>{preferenceDraft=false;draftRevision=null;await ctx.refresh(false);paint();},'quiet'),h('p',{class:'fy-muted'},'声音和系统通知须当前设备许可；网页关闭后的手机通知沿原飞书后台，受理不代表送达。'));
- for(const field of [popup,sound,desktop,minimum])field.addEventListener('input',()=>{if(!preferenceDraft)draftRevision=ctx.state?.opportunityRadar?.receiver?.revision;preferenceDraft=true;});
+ const preference=h('details',{class:'fy-details'},h('summary',{},'提醒方式'),h('div',{class:'fy-inline'},h('label',{},popup,'页面提示'),h('label',{},sound,'声音'),h('label',{},desktop,'浏览器通知'),minimum),button('保存机会提醒',async()=>{if(sound.checked)await unlockRadarSound();if(desktop.checked&&globalThis.Notification?.permission==='default')await Notification.requestPermission();const saved=await update({revision:draftRevision??(historyData||ctx.state?.opportunityRadar)?.receiver?.revision,action:'preferences',preferences:{popup:popup.checked,sound:sound.checked,desktop:desktop.checked,minimumPriority:Number(minimum.value)}});if(saved){preferenceDraft=false;draftRevision=null;paint();}}),button('重新读取提醒设置',async()=>{preferenceDraft=false;draftRevision=null;if(historyData){historyDate.value=historyData.day;await queryHistory();}else await ctx.refresh(false);paint();},'quiet'),h('p',{class:'fy-muted'},'声音和系统通知须当前设备许可；网页关闭后的手机通知沿原飞书后台，受理不代表送达。'));
+ for(const field of [popup,sound,desktop,minimum])field.addEventListener('input',()=>{if(!preferenceDraft)draftRevision=(historyData||ctx.state?.opportunityRadar)?.receiver?.revision;preferenceDraft=true;});
  content.append(h('div',{class:'fy-inline'},historyDate,button('查询历史机会',queryHistory,'quiet'),button('返回当日机会',returnToday,'quiet')),ctx.readOnlyPreview?h('p',{class:'fy-muted'},'只读查档，接收设置和已读状态不会变更。'):preference,receipt);
  if(!preview&&ctx.role==='edit')content.append(createDailyPickReview(ctx,{embedded:true}).node);
  if(ctx.role==='edit'&&!ctx.readOnlyPreview) {

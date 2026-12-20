@@ -19,22 +19,30 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def launch(directory, quotes, observations, breadth, port, financial=False):
+def launch(directory, quotes, observations, breadth, port, financial=False, *, intraday=False):
     for name in ['public', 'src', 'config', 'scripts', 'strategies', 'server']:
         shutil.copytree(ROOT / name, directory / name)
     for source in [*ROOT.glob('*.js'), ROOT / 'package.json']:
         shutil.copy(source, directory)
-    shutil.copytree(quotes / '.kline_cache', directory / '.kline_cache')
+    if quotes is not None:
+        shutil.copytree(quotes / '.kline_cache', directory / '.kline_cache')
     salt, password = secrets.token_hex(16), secrets.token_hex(24)
     digest = hashlib.scrypt(password.encode(), salt=salt.encode(), n=16384, r=8, p=1, dklen=32)
     (directory / 'access.json').write_text(json.dumps(dict(salt=salt, hash=digest.hex(), devices={})))
     env = {k: os.environ[k] for k in ('PATH', 'LANG', 'TZ', 'HTTP_PROXY', 'HTTPS_PROXY', 'NO_PROXY', 'NODE_USE_ENV_PROXY', 'NODE_USE_SYSTEM_CA', 'V6_CLOSE_HISTORY_DIR', 'V6_BACKGROUND_EVIDENCE_DIR') if k in os.environ}
     env.update(HOME=str(directory), HOST='127.0.0.1', PORT=str(port), QD_CLOUD='1',
-               V6_ISOLATED_BOOT_SMOKE='1', V6_REVIEW_QUOTES_FILE=str(quotes / 'quotes.json'),
+               TZ='Asia/Shanghai', V6_ISOLATED_BOOT_SMOKE='1',
                V6_STOCK_OBSERVATIONS_DIR=str(directory / 'observations'),
-               V6_LOCAL_BREADTH_DIR=str(breadth), V6_ORDER_ACCOUNTS_DIR=str(directory / 'accounts'))
-    shutil.copytree(observations, directory / 'observations')
-    if os.environ.get('V6_REVIEW_POOL_FILE'):
+               V6_ORDER_ACCOUNTS_DIR=str(directory / 'accounts'))
+    if quotes is not None:
+        env.update(V6_REVIEW_QUOTES_FILE=str(quotes / 'quotes.json'), V6_LOCAL_BREADTH_DIR=str(breadth))
+        shutil.copytree(observations, directory / 'observations')
+    else:
+        for k in ('V6_BACKGROUND_EVIDENCE_DIR','V6_CLOSE_HISTORY_DIR'):
+            env.pop(k,None)
+        if intraday:
+            env.pop('V6_ISOLATED_BOOT_SMOKE')
+    if quotes is not None and os.environ.get('V6_REVIEW_POOL_FILE'):
         receipt = json.loads(Path(os.environ['V6_REVIEW_POOL_FILE']).read_text())
         report = receipt['result']
         assert receipt['ok'] is True and re.fullmatch(r'\d{4}-\d{2}-\d{2}', report['day'])
@@ -71,7 +79,7 @@ def check_scan(page, base, day, quotes):
     return dict(day=day, sample=len(quotes), components=scored)
 
 
-def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False, pools=False, financial=False, links=False, access_ui=False, workload=False, scratch=None, book=False, book_risk=False, observe=False, devices=False, preferences=False):
+def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False, pools=False, financial=False, links=False, access_ui=False, workload=False, scratch=None, book=False, book_risk=False, observe=False, devices=False, preferences=False, read_roles=False, receiver=False):
     page = browser.new_page(service_workers='block')
     page.set_default_timeout(60000)
     errors = []
@@ -143,6 +151,67 @@ def verify(browser, base, password, quotes, breadth, scan=False, delta=False, bu
     token = login.json()['token']
     page.add_init_script("localStorage.setItem('qd_device'," + json.dumps(token) +
                          ");localStorage.setItem('qd_role','edit')")
+    if receiver:
+        url=base+'/api/opportunity-radar/receiver'
+        edit={'Origin':base,'Authorization':'Bearer '+token}
+        viewer=secrets.token_hex(18)
+        assert page.request.post(base+'/api/lock/setup',headers=edit,
+            data=dict(role='view',password=viewer,currentPassword=password)).json()['ok']
+        pending=page.request.post(base+'/api/lock/unlock',data=dict(role='view',password=viewer,fp='FAYO_QA_RECEIVER')).json()
+        assert page.request.post(base+'/api/lock/pending-approve',headers=edit,data=dict(req=pending['req'],allow=True)).json()['ok']
+        visitor=page.request.get(base+'/api/lock/pending-status?req='+pending['req']).json()['token']
+        view={'Origin':base,'Authorization':'Bearer '+visitor}
+        def read(auth):
+            result=page.request.get(url,headers=auth).json()
+            assert result['ok']
+            return result['result']['receiver']
+        def write(auth,**payload):
+            return page.request.post(url,headers=auth,data=payload)
+        for method in ('GET','POST'):
+            denied=page.request.fetch(url,method=method,headers={'Origin':base},
+                data=dict(action='preferences',revision=0,focus=[]) if method=='POST' else None).json()
+            assert denied.get('locked') and 'result' not in denied
+        day=quotes[0]['tradeDate']
+        assert page.request.get(url+'?day='+day+'&day='+day,headers=view).status==400
+        assert read(edit)==read(view) and read(edit)['revision']==0
+        receipts=[]
+        for role,auth,width,priority,stock in [('edit',edit,390,2,'600519'),('view',view,1440,1,'002077')]:
+            old=read(auth)
+            for bad in [{},{'preferences':{}},{'preferences':{'minimumPriority':4}},{'focus':['bad']}]:
+                assert write(auth,action='preferences',revision=old['revision'],**bad).status==400
+            assert read(auth)==old
+            saved=write(auth,action='preferences',revision=old['revision'],focus=[stock]).json()
+            assert saved['ok'] and saved['result']['receiver']['focus']==[stock]
+            other=edit if auth==view else view
+            previous=read(other)
+            client=browser.new_page(service_workers='block',viewport=dict(width=width,height=950))
+            client.on('pageerror',lambda exc:errors.append(str(exc)))
+            client.add_init_script("localStorage.setItem('qd_device',"+json.dumps(auth['Authorization'][7:])+
+                ");localStorage.setItem('qd_role',"+json.dumps(role)+")")
+            client.goto(base+'/nova/index.html#/opportunities/intraday')
+            panel=client.locator('[data-opportunity-radar]').first
+            level=panel.get_by_label('机会提醒级别',exact=True)
+            panel.get_by_text('提醒方式',exact=True).first.click(timeout=10000)
+            level.select_option(str(priority),timeout=6000)
+            with client.expect_response(lambda r:r.url==url and r.request.method=='POST',timeout=10000) as resp:
+                panel.get_by_role('button',name='保存机会提醒').click()
+            data=resp.value.json()
+            assert data['ok'],data.get('error')
+            rec=data['result']['receiver']
+            assert rec['status']=='available' and rec['revision']==old['revision']+2
+            assert rec['focus']==[stock] and rec['preferences']['minimumPriority']==priority
+            expect(panel).to_contain_text('已保存并读取权威接收状态。')
+            assert write(auth,action='preferences',revision=old['revision'],focus=[]).status==409
+            assert read(auth)==rec and read(other)==dict(previous,revision=rec['revision'])
+            client.reload()
+            expect(level).to_have_value(str(priority),timeout=10000)
+            client.close()
+            receipts.append(dict(role=role,width=width,revision=rec['revision'],priority=priority,focus=rec['focus'],status=rec['status']))
+        assert not errors,errors
+        return dict(receipts=receipts,isolated=True,readback=True,denied=['anonymous','invalid','duplicate-day','stale'])
+    if read_roles:
+        from verify_read_roles import check
+        return check(page,base,password,token,quotes)
     if preferences:
         url=base+'/api/config'
         headers={'Origin':base,'Authorization':'Bearer '+token}
@@ -916,6 +985,8 @@ def main():
     modes.add_argument('--book-risk', action='store_true', help='Verify account boundaries and maintenance on a new disposable instance')
     modes.add_argument('--book', action='store_true', help='Check manual declarations in a new disposable instance')
     modes.add_argument('--workload', action='store_true', help='Reconcile original local queue and follow-up counts')
+    modes.add_argument('--receiver', action='store_true', help='Verify native radar subscription writes under both roles')
+    modes.add_argument('--read-roles', action='store_true', help='Validate authenticated read contracts with distinct editor and viewer sessions')
     modes.add_argument('--preferences', action='store_true', help='Verify assistant and automation settings in a temporary instance')
     modes.add_argument('--devices', action='store_true', help='Check two independent device registrations and authorized cleanup')
     modes.add_argument('--access-ui', action='store_true', help='Verify C15 permissions and both decisions on the device page')
@@ -953,7 +1024,7 @@ def main():
                 raise TimeoutError('Temporary server did not start')
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=shutil.which('chromium'))
-                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools, args.financial, args.links, args.access_ui, args.workload, Path(temp), args.book, args.book_risk, args.observe, args.devices, args.preferences)
+                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools, args.financial, args.links, args.access_ui, args.workload, Path(temp), args.book, args.book_risk, args.observe, args.devices, args.preferences, args.read_roles, args.receiver)
                 browser.close()
             with args.report.open('x') as output:
                 json.dump(report, output, ensure_ascii=False, indent=2)

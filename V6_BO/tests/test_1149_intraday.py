@@ -1,0 +1,60 @@
+"""Boundary cases only. Never promote fixtures into the development ledger."""
+import datetime as dt
+import runpy
+from pathlib import Path
+import unittest
+
+m=runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/verify-1149-intraday.py'))
+day='2026-12-21'
+def at(hour):
+    return int(dt.datetime.fromisoformat(day+'T'+hour+'+08:00').timestamp()*1000)
+
+
+class SessionEvidence(unittest.TestCase):
+    def test_windows(self):
+        for stamp in ['09:29','11:30','12:59','14:57','15:01']:
+            self.assertIsNone(m['session'](at(stamp)))
+        self.assertIsNone(m['session'](at('10:00')-86400000))
+        for stamp in ['09:30','11:29','13:00','14:56']:
+            self.assertEqual(m['session'](at(stamp))[0],day)
+
+    def test_no_cross_batch_or_stale_pool(self):
+        now=at('10:10')
+        ref=dict(snapshotVersion='b'*64,publishedAt=now-1000)
+        q=dict(code='600519',quoteSource='tencent',price=100,quoteAt=now-15000,receivedAt=now-2000,
+               tradeDate=day,quoteStatus='recent-unverified',publishedAt=ref['publishedAt'],canTrade=False,canNotify=False)
+        p=dict(items=[dict(code=q['code'],currentCardObservation=dict(**ref,quote=q))])
+        check=m['pool_sample']
+        self.assertTrue(check(p,ref,now))
+        self.assertFalse(check(p,ref,now+1))
+        self.assertFalse(check(p,dict(ref,snapshotVersion='a'*64),now))
+        self.assertFalse(check(dict(p,snapshotRetained=True),ref,now))
+        q['code']='002077'
+        self.assertFalse(check(p,ref,now))
+
+    def test_roster_and_timing(self):
+        now=at('10:01')
+        day,window=m['session'](now)
+        a=dict(startedAt=now-2000,publishedAt=now-1000,snapshotVersion='b'*64,rosterSha256='a'*64,
+            captureSession=dict(status='continuous',startWindow=window,endWindow=window),cadence={},
+            listings=dict(receivedAt=now-3000,expected=5,covered=4,missing=1,day=day),
+            base10m=dict(eligible=3,expired=1,unverified=1,primaryEligible=2,backupRecovered=1,
+                         checkedAt=now-1000,maxAgeMs=600000,expected=5),
+            rosterQuality=dict(absent=1,duplicate=0,outside=1,conflict=0),sourceComparison=dict(returned=3,absent=2))
+        state=dict(marketClock=dict(trading=True,openDay=True,day=day),marketAcquisition=a,dashboard=dict(observedAt=now-1000))
+        timing=dict(eligible=2,unverified=0,outsideSession=0,withoutPrevious=1,reusedReceipt=0,abnormalOrder=0,
+            received5To10=1,advancedReceived5To10=1,sourceRepeated=0,receivedGapMs=dict(count=1,min=5000,max=5000),
+            sourceAdvanceMs=dict(count=1,min=3000,max=3000),receiveDelayMs=dict(count=1,min=1200,max=1200))
+        period=dict(day=day,window=window,asOf=now,readAt=now,timing=timing,batches=2,requested=2,inWindow=2,
+                    latest=dict(eligible15s=1,requested=1,auditable=1))
+        diag=dict(focusRuntime=dict(isolated=False,readAt=now),backoff=dict(focusQuotes=dict(tencent=dict(asOf=now,currentSession=period))))
+        inspect=m['inspect_market']
+        self.assertEqual(set(inspect(state,diag,now)),{'MD15','MD16','MD36','FD137'})
+        timing['advancedReceived5To10']=0
+        a['base10m']['backupRecovered']=2
+        self.assertEqual(set(inspect(state,diag,now)),{'MD16','FD137'})
+        a['listings']['receivedAt']=now
+        self.assertFalse(inspect(state,diag,now))
+
+
+if __name__=='__main__':unittest.main()

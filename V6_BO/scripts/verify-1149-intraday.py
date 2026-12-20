@@ -1,0 +1,238 @@
+"""Collect the eight original trading-session checks in a new local instance only.
+No upstream account, snapshot import, alert destination or broker. Output is evidence, never sign-off.
+"""
+import argparse
+import datetime as dt
+import re
+import json
+import os
+from pathlib import Path
+import runpy
+import shutil
+import socket
+import tempfile
+import time
+from urllib.request import urlopen
+from zoneinfo import ZoneInfo
+from playwright.sync_api import sync_playwright
+
+launch=runpy.run_path(str(Path(__file__).with_name('check-close-workbench.py')))['launch']
+ZONE=ZoneInfo('Asia/Shanghai')
+POOLS={'FD182':'quant-picks','FD200':'auction-resonance','FD229':'intraday-strong'}
+IDS=['FN029','FD137',*POOLS,'MD15','MD16','MD36']
+
+
+def session(at):
+    stamp=dt.datetime.fromtimestamp(at/1000,ZONE)
+    minute=stamp.hour*60+stamp.minute
+    if stamp.weekday()<5:
+        if 570<=minute<690: return stamp.date().isoformat(),'morning-continuous-window'
+        if 780<=minute<897: return stamp.date().isoformat(),'afternoon-continuous-window'
+
+
+def clock():
+    return time.time_ns()//1000000
+
+
+def counts(*values):
+    return all(type(v) is int and v>=0 for v in values)
+
+
+def inspect_market(state,diag,now):
+    """Preserve denominators and failed checks, never extrapolate from one provider."""
+    found={}
+    expected=session(now)
+    market=state.get('marketClock') or {}
+    if not expected or not market.get('openDay') or not market.get('trading') or market.get('day')!=expected[0]:
+        return found
+    runtime=diag.get('focusRuntime') or {}
+    if runtime.get('isolated') is not False:
+        return found
+    windows={}
+    for provider,history in (diag.get('backoff',{}).get('focusQuotes') or {}).items():
+        p=history.get('currentSession') or {}
+        if provider not in ('eastmoney','tencent') or (p.get('day'),p.get('window'))!=expected: continue
+        t=p.get('timing') or {}
+        latest=p.get('latest') or {}
+        if not latest or not t: continue
+        gap,advance,delay=(t[k] for k in ['receivedGapMs','sourceAdvanceMs','receiveDelayMs'])
+        if not (p['asOf']==history['asOf'] and p['asOf']<=p['readAt']<=runtime['readAt']<=now
+                and session(p['asOf'])==expected and now-p['asOf']<=15000 and p['batches']>=2
+                and counts(*[t[k] for k in ['withoutPrevious','reusedReceipt','abnormalOrder','sourceRepeated',
+                    'received5To10','advancedReceived5To10','eligible','outsideSession','unverified']])
+                and 0<latest['eligible15s']<=latest['auditable']<=latest['requested']<=p['requested']
+                and t['eligible']+t['outsideSession']+t['unverified']==p['inWindow']
+                and t['withoutPrevious']+t['reusedReceipt']+t['abnormalOrder']+gap['count']==t['eligible']
+                and t['sourceRepeated']+advance['count']==gap['count'] and advance['count']==delay['count']
+                and 0<t['advancedReceived5To10']<=min(t['received5To10'],advance['count'])
+                and t['received5To10']<=gap['count'] and 0<gap['min']<=10000 and gap['max']>=5000
+                and 0<advance['min']<=advance['max'] and 0<=delay['min']<=delay['max']<=15000): continue
+        windows[provider]=dict(timing=t,latest=latest,at=p['asOf'],requested=p['requested'],batches=p['batches'])
+    if windows: found['MD36']=windows
+    a=state.get('marketAcquisition') or {}
+    c=a.get('captureSession') or {}
+    l=a.get('listings') or {}
+    if not (re.fullmatch('[a-f0-9]{64}',a.get('snapshotVersion') or '') and c.get('status')=='continuous' and l.get('day')==expected[0] and
+            c['startWindow']==c['endWindow']==expected[1] and re.fullmatch('[a-f0-9]{64}',a.get('rosterSha256') or '') and
+            l['receivedAt']<=a['startedAt']<=a['publishedAt']<=now and session(a['startedAt'])==expected
+            and now-a['publishedAt']<=600000 and l['expected']>0 and l['covered']+l['missing']==l['expected']): return found
+    ref={k:a[k] for k in ['snapshotVersion','rosterSha256','publishedAt']}
+    if (state.get('dashboard') or {}).get('observedAt')==a['publishedAt']:
+        found['FD137']=dict(ref,observedAt=a['publishedAt'])
+    b,q,s=a.get('base10m'),a.get('rosterQuality'),a.get('sourceComparison')
+    n=l['expected']
+    if not (b and q and b['expected']==n and b['checkedAt']==a['publishedAt'] and b['maxAgeMs']==600000 and
+            counts(b['eligible'],b['expired'],b['unverified'],q['outside'],q['conflict'],q['absent'],q['duplicate']) and
+            b['eligible']+b['expired']+b['unverified']==n and q['absent']+q['duplicate']==l['missing']): return found
+    found['MD16']=dict(ref,listings=l,base10m=b,quality=q,captureSession=c,cadence=a['cadence'])
+    if (s and counts(s['absent'],s['returned'],b['primaryEligible'],b['backupRecovered']) and
+        s['absent']+s['returned']==n and b['primaryEligible']+b['backupRecovered']<=b['eligible']):
+        found['MD15']=dict(ref,expected=n,source=s,base10m=b)
+    return found
+
+
+def pool_sample(payload,stamp,now):
+    rows=payload.get('items')
+    if (not session(now) or not rows or payload.get('marketFrozen') or payload.get('snapshotRetained') or
+        payload.get('locked') or payload.get('ok') is False): return
+    for row in rows:
+        proof=row.get('currentCardObservation') or {}
+        q=proof.get('quote') or {}
+        if not (q and q.get('code')==row.get('code') and q.get('tradeDate')==session(now)[0]
+                and q.get('quoteSource') and q.get('price')>0 and q.get('quoteStatus')=='recent-unverified'
+                and proof['snapshotVersion']==stamp['snapshotVersion'] and proof['publishedAt']==q['publishedAt']==stamp['publishedAt']
+                and q['quoteAt']<=q['receivedAt']<=q['publishedAt']<=now and now-q['quoteAt']<=15000
+                and session(q['quoteAt'])==session(now) and q['canTrade'] is q['canNotify'] is False): return
+    return dict(version=stamp['snapshotVersion'],rows=len(rows),at=now,
+        quotes=[r['currentCardObservation']['quote'] for r in rows])
+
+
+def lock_once(page,root,base,code):
+    # Authority to write is scoped to an empty, throwaway instance created below.
+    path=root/'holdings.json'
+    if path.exists() or not base.startswith('http://127.0.0.1:'): raise RuntimeError('非空临时申报簿')
+    page.goto(base+'/nova/index.html#/assets/holdings')
+    def button(name):return page.get_by_role('button',name=name,exact=True).first
+    button('锁定一笔仓位').click()
+    quick=page.locator('form').filter(has_text='快速锁仓')
+    quick.locator('[name=code]').fill(code)
+    quick.locator('[name=shares]').fill('100')
+    with page.expect_response(lambda r:r.url==base+'/api/holdings' and r.request.method=='POST') as ack:
+        button('确认锁仓').click()
+    if not ack.value.json().get('ok'):return
+    row,=json.loads(path.read_text())['items']
+    obs=row['costObservation']
+    now=clock()
+    if (row['locked'] and row['code']==obs['code']==code and row['shares']==100 and
+        row['cost']==round(obs['price'],4)>0 and obs['priceBasis']=='unadjusted' and obs['quoteSource'] and
+        obs['quoteAt']<=obs['receivedAt']<=obs['observedAt']<=now and obs['observedAt']-obs['quoteAt']<=15000
+        and session(obs['quoteAt'])==session(now) and session(now)):
+        page.reload()
+        page.get_by_text(code,exact=False).first.wait_for()
+        return dict(scope='temporary-manual-declaration',costObservation=obs,cost=row['cost'])
+
+
+def collect(page,root,base,password,live,seconds):
+    login=page.request.post(base+'/api/lock/unlock',data={'password':password,'role':'edit','fp':'local-market-verification'})
+    token=login.json()['token']
+    page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
+    page.set_default_timeout(12000)
+    def read(url):
+        r=page.request.get(base+'/api/'+url,headers={'Authorization':'Bearer '+token},timeout=18000)
+        data=r.json()
+        r.dispose()
+        if data.get('locked') or data.get('needPassword'):raise ValueError('未获编辑权限')
+        return data
+    start=clock()
+    result=dict(start=start,live=live,session=session(start),evidence={},errors={},ids=IDS)
+    found=result['evidence']
+    version=None
+    attempted=False
+    def issue(key,err):
+        result['errors'][key]=type(err).__name__
+    while True:
+        if live and session(clock())!=session(start):break
+        try:
+            before=read('state')
+            diag=read('diag')
+            if not live:
+                assert diag['focusRuntime']['isolated'] is True and before['sessionRole']=='edit'
+                assert not inspect_market(before,diag,clock())
+                page.goto(base+'/nova/index.html#/assets/holdings')
+                page.get_by_role('button',name='锁定一笔仓位',exact=True).first.click()
+                page.locator('form').filter(has_text='快速锁仓').locator('[name=shares]').wait_for()
+                result['prepared']=True
+                break
+            if not session(start) or session(clock())!=session(start):break
+            batch=inspect_market(before,diag,clock())
+            if 'MD36' in batch: found['MD36']=batch['MD36']
+            a=before.get('marketAcquisition') or {}
+            if 'FD137' in batch and a['snapshotVersion']!=version:
+                version=a['snapshotVersion']
+                # Capture whole receipts; never combine counts from two roster versions.
+                if 'MD15' in batch or 'MD15' not in found:
+                    for key in ['MD15','MD16','FD137']:
+                        if key in batch:found[key]=batch[key]
+                        else:found.pop(key,None)
+                cards={}
+                for key,path in POOLS.items():
+                    if key in found:continue
+                    try:
+                        sample=pool_sample(read(path),a,clock())
+                        if sample:cards[key]=sample
+                    except Exception as error:issue(key,error)
+                after=read('state')
+                if (after.get('marketAcquisition') or {}).get('snapshotVersion')==version:
+                    found.update(cards)
+            if not attempted and before.get('marketClock',{}).get('openDay') and before['marketClock'].get('trading') and diag['focusRuntime']['isolated'] is False:
+                attempted=True
+                try:
+                    row=lock_once(page,root,base,'600519')
+                    if row:found['FN029']=row
+                except Exception as error:issue('FN029',error)
+        except Exception as error:
+            if not live:raise
+            issue('market',error)
+        if len(found)==len(IDS) or clock()-start>=seconds*1000 or session(clock())!=session(start):break
+        time.sleep(5)
+    result.update(end=clock(),unverified=sorted(set(IDS)-found.keys()))
+    return result
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output',type=Path)
+    parser.add_argument('--live',action='store_true')
+    parser.add_argument('--seconds',type=int,default=1350)
+    args=parser.parse_args()
+    if args.output.exists() or not 30<=args.seconds<=2400:parser.error('请使用新文件及 30 至 2400 秒窗口')
+    if args.live and not session(clock()):parser.error('仅限北京时间工作日连续竞价，另核服务端交易日')
+    with tempfile.TemporaryDirectory() as folder,socket.socket() as sock:
+        root=Path(folder)
+        sock.bind(('127.0.0.1',0))
+        base='http://127.0.0.1:'+str(sock.getsockname()[1])
+        port=sock.getsockname()[1]
+        sock.close()
+        server,password=launch(root,None,None,None,port,intraday=args.live)
+        try:
+            for _ in range(300):
+                if server.poll() is not None:raise RuntimeError('临时实例启动失败')
+                try:
+                    with urlopen(base+'/api/lock/status',timeout=1):break
+                except OSError:time.sleep(.2)
+            else:raise TimeoutError('服务响应超时')
+            with sync_playwright() as pw:
+                browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
+                page=browser.new_page(service_workers='block')
+                report=collect(page,root,base,password,args.live,args.seconds)
+                browser.close()
+            with os.fdopen(os.open(args.output,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600),'w') as file:
+                json.dump(report,file,indent=2,ensure_ascii=False)
+            print('unverified',report['unverified'])
+        finally:
+            server.terminate()
+            try:server.wait(timeout=6)
+            except subprocess.TimeoutExpired:server.kill();server.wait()
+
+
+if __name__=='__main__':main()

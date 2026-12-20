@@ -25582,6 +25582,32 @@ async function handleFeishuSettings(req, res, input) {
       ...(Number.isSafeInteger(err.revision) ? {revision:err.revision} : {})});
   }
 }
+// Reject unsupported verbs before an archive lookup, supplier read or worker dispatch.
+const readOnlyMarketRoutes = new Set([
+  '/api/auction-log',
+  '/api/decision-center',
+  '/api/decision-center/pick-review',
+  '/api/decision-sector-context',
+  '/api/fast-stock-moves',
+  '/api/investment-assistant/history',
+  '/api/kline',
+  '/api/learnall-status',
+  '/api/preseal',
+  '/api/push-log',
+  '/api/reference-indexes',
+  '/api/research/adaptive-latest',
+  '/api/research/agent-status',
+  '/api/research/automatic-evidence',
+  '/api/research/capabilities',
+  '/api/research/deep/capital-policy',
+  '/api/research/news-evidence',
+  '/api/research/stock-memory',
+  '/api/research/stock-observations',
+  '/api/review-detail',
+  '/api/signals/evidence',
+  '/api/strategy/dashboard',
+  '/api/v6/matches',
+]);
 function handle(req, res, u, body) {
   _curReq = req;               // json() 兜底用它读 Accept-Encoding（决定是否 gzip）
   // ⛔ 2026-10-06 补：把本次请求的凭证统一挂在 req 上（query 优先、body 兜底）。
@@ -25685,6 +25711,19 @@ function handle(req, res, u, body) {
     if (!checkToken(tok)) return json(res, {
       locked: true, needPassword: true, reason: _why || 'none', msg: tokenRejectMsg(_why)
     });
+  }
+  if (readOnlyMarketRoutes.has(p)) {
+    res.setHeader('Cache-Control','private, no-store');
+    if (req.method !== 'GET') {
+      res.writeHead(405, {'Allow':'GET','Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'仅允许 GET'}));
+    }
+    for(const key of ['symbol','code','date','day','scope','provider','scanCode','scanDay','cursor','view','period']){
+      if(u.searchParams.getAll(key).length>1){
+        res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
+        return res.end(JSON.stringify({ok:false,error:'查询标识重复'}));
+      }
+    }
   }
   // ---- 双保险：底层代码 / 数据导出类接口，非开发者一律挡在门外 ----
   // 各路由内部虽然已经有 requireEditor，但这里再统一收口一次：以后新增敏感接口忘加校验也不会漏，
@@ -29240,7 +29279,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if(!['edit','view'].includes(actor))return json(res,{ok:false,locked:true,error:'需要已授权设备'});
     try{
       const day=u.searchParams.get('day'),today=require('./src/core/a-share-calendar').aShareCalendarDate();
-      if(day&&(!require('./src/core/a-share-calendar').isAShareCalendarDate(day)||day>today))throw Error('历史日期无效');
+      if(u.searchParams.getAll('day').length>1||day!==null&&(!require('./src/core/a-share-calendar').isAShareCalendarDate(day)||day>today))throw Error('历史日期无效');
       const history=day&&day!==today?require('./src/server/opportunity-radar').createOpportunityRadar({root:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence')}):null;
       const read=()=>{
         const result=history?history.view({day,publicOnly:!edit,actor}):sharedMarketRead('state',edit).opportunityRadar;

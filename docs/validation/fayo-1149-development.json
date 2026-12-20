@@ -11,13 +11,13 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 618,
-    "已完成开发、等待集成": 279,
+    "已完成开发及验证": 646,
+    "已完成开发、等待集成": 252,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 260,
+    "仍需实际开发": 259,
     "外部条件阻断": 64
   },
-  "candidateVerified": 165,
+  "candidateVerified": 193,
   "totals": {
     "read": 56,
     "outstandingRoutes": 12,
@@ -4869,26 +4869,30 @@
     {
       "id": "FD128",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-receiver.json",
+      "state": 1,
+      "basis": "C38 双角色独立保存、版本校验及重载，未开启通知或发送"
     },
     {
       "id": "FD129",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-receiver.json",
+      "state": 1,
+      "basis": "C38 双角色独立保存、版本校验及重载，未开启通知或发送"
     },
     {
       "id": "FD130",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-receiver.json",
+      "state": 1,
+      "basis": "C38 双角色独立保存、版本校验及重载，未开启通知或发送"
     },
     {
       "id": "FD131",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-receiver.json",
+      "state": 1,
+      "basis": "C38 双角色独立保存、版本校验及重载，未开启通知或发送"
     },
     {
       "id": "FD132",
@@ -6257,9 +6261,10 @@
     {
       "id": "RT002",
       "signed": false,
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT003",
@@ -6316,9 +6321,10 @@
     {
       "id": "RT010",
       "signed": false,
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT011",
@@ -6330,16 +6336,18 @@
     {
       "id": "RT012",
       "signed": false,
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT013",
       "signed": false,
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT014",
@@ -6352,9 +6360,10 @@
     {
       "id": "RT015",
       "signed": false,
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT016",
@@ -6402,17 +6411,18 @@
     {
       "id": "RT021",
       "signed": false,
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT022",
       "signed": false,
-      "proof": "fayo-1149-read-delta.json",
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT023",
@@ -6441,9 +6451,10 @@
     {
       "id": "RT026",
       "signed": false,
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT027",
@@ -6550,9 +6561,10 @@
     {
       "id": "RT042",
       "signed": false,
+      "proof": "fayo-1149-receiver.json",
       "read": "已读取",
-      "state": 4,
-      "basis": "307 原号"
+      "state": 1,
+      "basis": "C38 双角色独立保存、版本校验及重载，未开启通知或发送"
     },
     {
       "id": "RT043",
@@ -6596,16 +6608,18 @@
     {
       "id": "RT047",
       "signed": false,
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT048",
       "signed": false,
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT049",
@@ -6617,9 +6631,10 @@
     {
       "id": "RT050",
       "signed": false,
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT051",
@@ -6665,9 +6680,10 @@
     {
       "id": "RT057",
       "signed": false,
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT058",
@@ -6678,17 +6694,18 @@
     {
       "id": "RT059",
       "signed": false,
-      "proof": "fayo-1149-read-delta.json",
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT060",
       "signed": false,
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT061",
@@ -6705,9 +6722,10 @@
     {
       "id": "RT063",
       "signed": false,
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT064",
@@ -6734,9 +6752,10 @@
     {
       "id": "RT067",
       "signed": false,
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT068",
@@ -6796,10 +6815,10 @@
     {
       "id": "RT076",
       "signed": false,
-      "proof": "fayo-1149-read-delta.json",
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT077",
@@ -6849,9 +6868,10 @@
     {
       "id": "RT084",
       "signed": false,
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT085",
@@ -6864,9 +6884,10 @@
     {
       "id": "RT086",
       "signed": false,
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT087",
@@ -6895,9 +6916,10 @@
     {
       "id": "RT090",
       "signed": false,
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT091",
@@ -6938,9 +6960,10 @@
     {
       "id": "RT096",
       "signed": false,
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT097",
@@ -6975,9 +6998,10 @@
     {
       "id": "RT101",
       "signed": false,
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT102",
@@ -6998,10 +7022,10 @@
     {
       "id": "RT104",
       "signed": false,
-      "proof": "fayo-1149-market-close.json",
+      "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
     },
     {
       "id": "RT105",

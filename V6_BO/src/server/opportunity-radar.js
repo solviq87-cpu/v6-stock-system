@@ -127,10 +127,12 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       if(payload.revision!==data.revision)throw Object.assign(Error('接收状态已变化，请重新读取'),{statusCode:409});
       const a=data.actors[actor]||={read:{},focus:[],preferences:defaultPreferences()};
       if(payload.action==='read'){const current=Array.isArray(visible)?visible:view({day:dayOf(clock()),publicOnly:actor!=='edit',actor}).items;
-        if(!Array.isArray(payload.items)||payload.items.length>100)throw Error('已读范围无效');
+        if(payload.focus!==undefined||payload.preferences!==undefined||!Array.isArray(payload.items)||!payload.items.length||payload.items.length>100)throw Error('已读范围无效');
         for(const mark of payload.items){const row=current.find(r=>r.rootSignalId===mark?.id);if(!row||mark.version!==row.readVersion)throw Object.assign(Error('观察状态已变化'),{statusCode:409});a.read[row.rootSignalId]=row.readVersion;}
         a.read=Object.fromEntries(Object.entries(a.read).slice(-1200));
       }else if(payload.action==='preferences'){
+        if(payload.items!==undefined||(payload.focus===undefined&&!Object.keys(payload.preferences||{}).length))
+          throw Error('缺少明确的接收设置');
         if(payload.focus!==undefined){if(!validFocus(payload.focus))throw Error('关注范围无效');a.focus=payload.focus;}
         if(payload.preferences!==undefined){const prefs=payload.preferences;if(!objectRecord(prefs)||Object.keys(prefs).some(k=>!Object.keys(defaultPreferences()).includes(k)))throw Error('提醒设置无效');for(const[k,v]of Object.entries(prefs)){if(k==='minimumPriority'?![1,2,3].includes(v):typeof v!=='boolean')throw Error('提醒设置无效');a.preferences[k]=v;}}
       }else throw Error('接收状态操作无效');

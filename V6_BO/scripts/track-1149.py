@@ -197,6 +197,29 @@ def build():
                 history['priceBasis'] == 'unadjusted' and history['bars'] >= 120 and
                 re.fullmatch('[a-f0-9]{64}', history['hash']) and sample['quoteRecordId'] and
                 sample['code'] in sample['chart'] and scan['day'] in sample['chart'], '收盘个股证据缺失')
+    roles_file = 'fayo-1149-read-roles.json'
+    role_report = json.loads(read(roles_file))
+    role_tasks = {'RT%03d'%n for n in [2,10,12,13,15,21,22,26,47,48,50,57,59,60,63,67,76,84,86,90,96,101,104]}
+    require(role_tasks == role_report['checks'].keys() and role_tasks <= tasks.keys()-signed and
+            role_report['day']==scan['day'], '只读路由集合或原交易日不符')
+    for key, r in role_report['checks'].items():
+        require(tasks[key]['独立验收对象']==r['path']+' 路由权限及异常边界 GET '+r['role'] and
+                routes[key]=='已读取' and r['anonymous']=='locked' and
+                r['viewer']==('denied' if r['role']=='E' else 'public') and r['noStore'] is True and
+                (r['unsupported'],r['duplicate'],r['recovered'])==(405,400,200) and
+                len(r['fields'])>1 and ('closeReview' in r['fields'] if key in {'RT101','RT104'} else True),
+                '只读权限或恢复回执异常 '+key)
+    proofs.update(dict.fromkeys(role_tasks,roles_file))
+    receiver_file = 'fayo-1149-receiver.json'
+    receiver = json.loads(read(receiver_file))
+    receiver_tasks = {'RT042','FD128','FD129','FD130','FD131'}
+    require(receiver_tasks <= tasks.keys()-signed and receiver_tasks.isdisjoint(fields) and
+            routes['RT042']=='已读取' and receiver['readback'] is True and receiver['isolated'] is True and
+            receiver['denied']==['anonymous','invalid','duplicate-day','stale'] and
+            receiver['receipts']==[dict(role=role,width=width,revision=rev,priority=level,focus=[code],status='available')
+                for role,width,rev,level,code in [('edit',390,2,2,'600519'),('view',1440,4,1,'002077')]],
+            '提醒设置未取得独立角色回读或拒绝证据')
+    proofs.update(dict.fromkeys(receiver_tasks,receiver_file))
     config_file = 'fayo-1149-preferences.json'
     config = json.loads(read(config_file))
     config_tasks = {'FN062','RT009'} | {f'FD{i}' for i in range(264,269)}
@@ -365,6 +388,10 @@ def build():
             status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
         elif k in book_tasks:
             status, reason = 0, 'C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据'
+        elif k in role_tasks:
+            status, reason = 0, '只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功'
+        elif k in receiver_tasks:
+            status, reason = 0, 'C38 双角色独立保存、版本校验及重载，未开启通知或发送'
         elif k in config_tasks:
             status, reason = 0, 'C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功'
         elif k in device_tasks:
