@@ -1716,8 +1716,16 @@ def build():
         dict(width=w,role='view',initialEmpty=True,matched=True,redeemed=True,changedRoleCleared=True,
              changedConfirmationCancelled=True,hidden=True,expiredWithBrowserClock=True) for w in (1440,390)]),
         '授权显示、切换身份、兑换或清除不符，禁止存档实际授权码')
+    file141,d141=receipt('recovery-ui')
+    require(d141=={mode:dict(outboundSockets=False,pages=[
+        dict(width=w,wrongRejected=True,ticketMatched=True,replayRejected=True,masked=True,**details)
+        for w in (1440,390)]) for mode,details in [
+            ('recovery',dict(aliasesMatched=True,resetMatched=True,privateFieldsAbsent=True,localOnly=True)),
+            ('bind',dict(changed=True,cancelled=True,otpMatched=True,noResetGrant=True,clientExpiry=True,ownershipVerified=False))
+        ]},'找回与换绑凭证用途、逐值核对、错码、过期或重复消费验证不符')
     batch={}
     for ids,file,reason in [
+        (['FN073','FN074','FN075','FD066','FD071','FD072'],file141,'双宽登录门实际请求找回、核验和改密，临时实例原后台签发，本地截收且禁外连。核对票据、一次性凭证和重置凭证，拒绝错码及重复消费。换绑凭证无重置用途。未验证真实送达或号码归属。'),
         (['FD087'],file140,'临时实例双宽浏览器逐值核对六位授权码，另一会话实际兑换为只读。切换身份、取消旧确认、手动隐藏与浏览器时钟过期均清除。未保存授权码。POST 不计入297项读取字段。'),
         (['SYS17'],file134,'承接SYS07多版原始日线。重启读取同花顺历史及形态库，5566只再次入库未重复新增，382604条及前20顺序保持。竞价主档最新1500条与完整镜像的等长修复、丢失、损坏和连续重启为受控验证，不代表盘中信号。'),
         (['SYS07'],file133,'研究档案按原写入截点和观察摘要复原。600519 腾讯未复权从120根扩为250根，原文件不变，页面逐根复核旧版，新增历史仅在第二次采集可知。同刻更正、后链损坏另有受控验证。'),
@@ -2083,6 +2091,7 @@ def build():
             and t139['currentSelected']==3 and t139['superseded']==168,
             '独立发布未按原始输入和模型去重，或混入决策中心冻结名单')
     partial.update(dict.fromkeys(['C37','STR07'],file139))
+    partial.update(dict.fromkeys(['C16','FN061'],file141))
     partial['SYS42']=matches_file
     scope_file,scope=receipt('match-scope')
     require(scope['totalStocks']==m71['matched'] and scope['totalSignals']==matches71['roles']['view']['totalSignals']
