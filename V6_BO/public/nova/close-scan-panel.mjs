@@ -1,0 +1,117 @@
+const routes=new Map([['/api/v6/matches','matches'],['/api/quant-picks','quant'],['/api/strategy/dashboard','scores']]);
+const safe=v=>v?.historicalOnly===true&&v.canTrade===false&&v.canNotify===false&&v.liveCertified===false&&v.decisionUsable===false;
+export function closeUrl(path,state,date,cursor=''){
+ const meta=state?.closeScan;
+ if(!routes.has(path)||!safe(meta)||meta.day!==date||state.marketClock?.trading!==false||
+    state.localCloseBreadth?.day!==date||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
+ return path+'?scope=close&day='+date+'&limit=50'+(cursor?'&cursor='+encodeURIComponent(cursor):'');
+}
+export function checkedPage(path,meta,p,offset=0){
+ const kind=routes.get(path),ranked=kind==='scores',c=meta.counts,total=ranked?c.scored:c.matched;
+ const end=Math.min(offset+50,total),cursor=end<total?kind+'-'+meta.snapshotId+'-'+end:null;
+ if(!kind||!safe(meta)||!safe(p)||!safe(p.scan)||p.ok!==true||p.source!=='dated-close-scan'||
+    p.scope!==(ranked?'prescreen-score-stock':'close-quant-six-rules')||p.completeForScope!==false||
+    p.fullMarketVerified!==false||p.snapshotId!==meta.snapshotId||p.scan.snapshotId!==meta.snapshotId||
+    p.scan.day!==meta.day||p.snapshotDay!==(kind==='quant'?meta.day.replaceAll('-',''):meta.day)||
+    p.asOf!==meta.knownAt||!Number.isSafeInteger(p.asOf)||p.asOf>Date.now()||
+    Object.entries(c).some(([k,n])=>!Number.isSafeInteger(n)||n<0||p.scan.counts?.[k]!==n)||
+    c.roster!==c.observed+c.unobserved||c.observed!==c.evaluated+c.missingCapital+c.invalidHistory+c.excludedByPolicy+c.outsideBoard+c.missingHistory||
+    c.scored>c.prescreened||total>c.evaluated||p.totalScanned!==c.evaluated||p.totalStocks!==total||
+    p.offset!==offset||p.limit!==50||p.hasMore!==(end<total)||p.nextCursor!==cursor||
+    !Array.isArray(p.items)||p.items.length!==end-offset||new Set(p.items.map(x=>x.code)).size!==p.items.length||
+    p.items.some((x,i)=>!safe(x)||!/^\d{6}$/.test(x.code)||x.tradeDate!==meta.day||x.historyThrough!==meta.day||
+     ![x.receivedAt,x.historyReceivedAt].every(t=>Number.isSafeInteger(t)&&t<=p.asOf&&t>=Date.parse(meta.day+'T15:00:00+08:00'))||
+     !Number.isFinite(x.score)||!Array.isArray(x.unknown)||!Array.isArray(x.indicators)||
+     (ranked?x.rank!==offset+i+1||!(x.basis?.avail>0):!x.hit?.length)||
+     x.hit.some(h=>!(/^[1-6]$/.test(h.id)&&h.text)||x.unknown.includes(Number(h.id)))))
+  throw Error('收盘扫描证据或分页不一致');
+ return p;
+}
+export function scanFacts(meta){
+ const c=meta.counts;
+ return meta.day+' 收盘复算 · 行情 '+c.observed+'/'+c.roster+' · 日线通过 '+c.evaluated+' · 缺失 '+c.missingHistory+' · 不符 '+c.invalidHistory+
+  ' · 全市场两日换手输入 '+c.marketTurnoverInputs+'/'+c.observed+' · 预筛换手输入 '+c.turnoverInputs+'/'+c.prescreened+
+  ' · 已知命中 '+c.matched+' · 预筛中已评分 '+c.scored+'/'+c.prescreened+' · 只读，未完成全市场认证';
+}
+function element(tag,text){
+ const node=document.createElement(tag);node.textContent=text;return node;
+}
+export function mountScan(root,state,path,read,select){
+ const meta=state?.closeScan;
+ if(!closeUrl(path,state,meta?.day))return;
+ const panel=element('section',''),list=element('div',''),more=element('button',''),status=element('p','');
+ const ranked=routes.get(path)==='scores',seen=new Set();
+ panel.dataset.closeScan=routes.get(path);
+ panel.style.cssText='grid-column:1/-1;min-width:0;overflow-wrap:anywhere';
+ list.style.cssText='max-height:24rem;overflow:auto';
+ more.type='button';
+ panel.append(element('h3',ranked?'候选池独立综合评分':'六条件历史命中'),element('p',scanFacts(meta)),
+   element('p',meta.ruleCoverage.map(r=>'条件 '+r.id+' 命中 '+r.hits+'，未知 '+r.unknown).join(' · ')),list,status,more);
+ const leaders=sectorFacts(meta);
+ if(leaders)panel.insertBefore(element('p',leaders),list);
+ root.append(panel);
+ let cursor='';
+ async function next(){
+  more.disabled=true;status.textContent='正在读取收盘证据…';
+  try{
+   const p=checkedPage(path,meta,await read(closeUrl(path,state,meta.day,cursor)),seen.size);
+   const nodes=p.items.map(x=>{
+    if(seen.has(x.code))throw Error('重复证券');
+    const row=element('details','');
+    row.append(element('summary',(ranked?x.rank+' · ':'')+x.code+' '+x.name+' · '+(ranked?'综合 ':'命中分 ')+Number(x.score.toFixed(2))+
+     (ranked?'（可用权重 '+x.basis.avail+'，缺 '+(x.basis.missing?.join('、')||'无')+'）':'')+' · 收盘 '+x.price+' 元'),
+     element('p',x.quoteSource+' '+new Date(x.quoteAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})+' 北京时间'+' · '+x.historySource+' '+x.historyBasis+' '+x.barCount+' 根 · 截至 '+x.historyThrough),
+     element('p',x.hit.map(h=>h.id+' '+h.text).join('、')+' · 未判定 '+(x.unknown.join('、')||'无')));
+    if(x.turnoverEvidence)row.append(element('p',x.turnoverEvidence.previousDay+' 换手 '+x.turnoverEvidence.previousTurnover+'% · 当日 '+x.turnover+
+      '% · 两日均值 '+x.turnoverEvidence.mean.toFixed(3)+'% · 全市场可能排名 '+x.marketRankRange.join(' 至 ')));
+    row.append(element('p','五日均价 '+x.ma5.toFixed(2)+' · 十日 '+x.ma10.toFixed(2)+' · 二十日 '+x.ma20.toFixed(2)+
+      ' · 前二十日最高 '+x.high20+' · 成交量 '+(x.reportedVolumeUnit==='shares'?x.reportedVolume+' 股':x.volumeLots+' 手')+' · 换手倍数 '+(x.turnoverRatio??'未知')));
+    if(ranked)row.append(element('p',x.indicators.map(i=>i.label+' '+i.value).join(' · ')+' · 缺项 '+(x.basis.missing?.join('、')||'无')));
+    if(select){const b=element('button','查看个股');b.type='button';b.onclick=()=>select(x.code);row.append(b);}
+    return row;
+   });
+   list.append(...nodes);p.items.forEach(x=>seen.add(x.code));cursor=p.nextCursor;
+   status.textContent='已读 '+seen.size+'/'+p.totalStocks+' · '+p.note;
+   more.hidden=!p.hasMore;more.textContent='加载更多';
+  }catch{status.textContent='本页未通过核验，请刷新后重试';more.textContent='重试';}
+  finally{more.disabled=false;}
+ }
+ more.onclick=next;
+ next();
+}
+
+export function digestUrl(state){
+ const d=state?.closeScan;
+ return closeUrl('/api/v6/matches',state,d?.day)?'/api/mobile-digest?scope=close&day='+d.day:null;
+}
+export function digestFacts(state,p){
+ const meta=state?.closeScan,b=state?.localCloseBreadth,d=p?.dashboard;
+ if(!digestUrl(state)||p?.source!=='dated-close-digest'||p.ok!==true||!safe(p)||!safe(d)||
+    p.sessionRole!==state.sessionRole||p.snapshotId!==meta.snapshotId||p.snapshotDay!==meta.day||
+    d.snapshotId!==meta.snapshotId||d.knownAt!==meta.knownAt||d.observedAt!==b.quoteAt||
+    d.mood?.upRatio!==100*b.adv/b.observed||b.observed!==b.adv+b.dec+b.flat||
+    !Array.isArray(d.rows)||d.rows.length!==Math.min(5,meta.counts.scored)||
+    d.rows.some((x,i)=>!safe(x)||x.tradeDate!==meta.day||x.code!==state.reviewDashboard?.rows?.[i]?.code||
+      !Number.isFinite(x.score)||x.score!==state.reviewDashboard.rows[i].score))throw Error('收盘摘要与行情批次不符');
+ return meta.day+' 有量样本 '+b.observed+' 只 · 上涨占比 '+d.mood.upRatio.toFixed(2)+'% · 盘后独立评分前列 '+
+  (d.rows.map(x=>x.code+' '+x.score+' 分').join('、')||'暂无评分')+' · 缺项未补分，仅供复核';
+}
+
+export function sectorFacts(scan){
+ const top=scan?.sectorLeaders;
+ if(!safe(scan)||!Array.isArray(top)||!top.length||top.length>5||top.some((x,i)=>
+   !x.sector||x.sector==='未知'||!Number.isSafeInteger(x.count)||x.count<=0||
+   !Number.isSafeInteger(x.lbSum)||x.lbSum<x.count||x.points!==2*x.count+x.lbSum||i&&x.points>top[i-1].points))return null;
+ return scan.day+' 东财封板池行业 · '+top.map(t=>t.sector+' '+t.count+' 只（最高 '+t.maxLb+' 板）').join('、')+
+  ' · 按封板数×2加连板数之和排序，非完整板块成分表';
+}
+export function checkSectorPage(scan,p){
+ const r=p?.result;
+ if(!sectorFacts(scan)||p?.ok!==true||p.source!=='dated-close-sectors'||p.snapshotId!==scan.snapshotId||
+   r?.day!==scan.day||r.source!=='eastmoney+tencent'||r.canTrade!==false||r.canNotify!==false||
+   r.historicalOnly!==true||r.knownAt>scan.knownAt||JSON.stringify(r.top)!==JSON.stringify(scan.sectorLeaders)||
+   !Array.isArray(r.members)||r.members.length>r.sealed+r.broken||new Set(r.members.map(x=>x.code)).size!==r.members.length||
+   r.members.filter(x=>x.kind==='sealed').length!==r.sealed||
+   r.top.some(t=>r.members.filter(x=>x.kind==='sealed'&&x.sector===t.sector).length!==t.count))
+  throw Error('收盘行业成员和排名不一致');
+}

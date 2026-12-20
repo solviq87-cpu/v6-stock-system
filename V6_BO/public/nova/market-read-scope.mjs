@@ -14,14 +14,15 @@ export function projectStateRead(raw){
  // produced mood block may be removed before validating the remaining data.
  // Some providers fail independently of the public exchange summary.
  if(raw.external?.items&&typeof raw.external.items==='object'){
-  const {items,...header}=raw.external;
+  const {items,separateMargin,...header}=raw.external;
+  const inputs=separateMargin?{...items,separateMargin}:items;
   const kept=Object.create(null);
-  for(const key of Object.keys(items)){
-   if(!['north','south','commodities','financials','margin'].includes(key)){kept[key]=items[key];continue;}
-   const section={[key]:items[key]};
+  for(const key of Object.keys(inputs)){
+   if(!['north','south','commodities','financials','margin','separateMargin'].includes(key)){kept[key]=items[key];continue;}
+   const section={[key]:inputs[key]};
    const why=payloadRejection(section)||(simulatedMarker(section)?'unverified':null);
-   if(key==='margin'&&why==='rejected'){
-    const m=items[key];
+   if((key==='margin'||key==='separateMargin')&&why==='rejected'){
+    const m=inputs[key];
     if(m?.error==='沪深同日两融余额暂缺'&&m.partial===true&&m.source==='sse+szse'&&m.unit==='CNY'&&
        m.canNotify===false&&m.canTrade===false&&m.verifiedLive===false&&m.sourceQuoteAt===null&&
        m.rzBalance===null&&m.rqBalance===null&&m.totalBalance===null&&m.date===raw.localCloseBreadth?.day&&
@@ -41,7 +42,7 @@ export function projectStateRead(raw){
     }
    }
    if(why)excluded.push({key:key==='margin'?'external.items.margin':'external.items',reason:why});
-   else kept[key]=items[key];
+   else if(key!=='separateMargin')kept[key]=items[key];
   }
   state.external={...header,items:kept};
  }
@@ -60,4 +61,22 @@ export function projectStateRead(raw){
   }
  }
  return {state,excluded};
+}
+
+// For explicit historical review surfaces only. Keep the calendar clock
+// separate and never present scored candidates as the live strategy rows.
+export function historicalDisplay(state){
+ const d=state?.reviewDashboard,b=state?.localCloseBreadth;
+ if(state?.dashboard||state?.snapshotDay||state?.marketClock?.trading!==false||
+   !d||d.historicalOnly!==true||d.canTrade!==false||d.canNotify!==false||d.decisionUsable!==false||
+   !b||b.kind!=='local-close-breadth'||d.snapshotDay!==b.day||d.snapshotId!==state.closeScan?.snapshotId||
+   d.observedAt!==b.quoteAt||d.knownAt!==state.closeScan.knownAt||d.knownAt>Date.now()||
+   b.observed!==b.adv+b.dec+b.flat||b.observed<=0||d.mood?.upRatio!==100*b.adv/b.observed||
+   payloadRejection(d)||simulatedMarker(d))return state;
+ const session=state.reviewSession;
+ const historical=session?.day===b.day&&session.tradeDate===b.day&&session.historicalOnly===true&&
+  session.canTrade===false&&session.canNotify===false&&session.cards?.matches?.snapshotId===d.snapshotId&&
+  !payloadRejection(session)&&!simulatedMarker(session);
+ return {...state,dashboard:d,snapshotDay:b.day.replaceAll('-',''),
+  ...(!state.closeSession&&historical?{closeSession:session}:{})};
 }

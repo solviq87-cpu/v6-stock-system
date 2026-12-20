@@ -74,3 +74,40 @@ test('UI verifies score components, sample counts, date and no trading authority
  row.scoreEvidence.observedRaw++;
  assert.deepEqual(scanScoreLines(report,day),[]);
 });
+
+test('market pass records missing history, partial score inputs and true hits separately',t=>{
+ const {buildCloseScan}=require('../src/core/close-market-scan');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'market-close-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const entries=Array.from({length:4000},(_,i)=>({code:String(600000+i)}));
+ const roster={source:'sina-hs_a',entries,coverage:{expectedTotal:entries.length},rosterComplete:true,fetchedAt:at+10};
+ const stocks=entries.map((e,i)=>({...q,...e,open:104,high:104,low:104,floatCap:i<2?42e8:20e8}));
+ fs.writeFileSync(path.join(dir,day+'.json'),JSON.stringify({...auditClose(roster,stocks,day),roster}));
+ const bars=rows.map((r,i)=>({...r,turnover:i===20?6:4}));
+ const write=(code,price)=>fs.writeFileSync(path.join(dir,code+'.json'),
+  JSON.stringify({...k,code,rows:[...bars.slice(0,-1),{...bars.at(-1),close:price}]}),{mode:0o600});
+ write(q.code,104);
+ const scan=buildCloseScan(dir,[dir],day,at+1000);
+ assert.equal(scan.counts.missingHistory,1);
+ assert.equal(scan.counts.excludedByPolicy,3998);
+ assert.equal(scan.counts.evaluated,1);
+ assert.deepEqual(scan.items[0].hit.map(x=>x.id),[3,4,6]);
+ assert.equal(scan.candidates[0].turnoverRank2d,null);
+ write('600001',105);
+ assert.equal(buildCloseScan(dir,[dir],day,at+1000).counts.invalidHistory,1);
+ write('600001',104);
+ const final=buildCloseScan(dir,[dir],day,at+1000);
+ assert.equal(final.counts.turnoverInputs,2);
+ assert.equal(final.candidates[0].turnoverRank2d,1);
+ assert.notEqual(scan.snapshotId,final.snapshotId);
+});
+
+test('STAR turnover keeps exact odd shares and normalizes only the strategy input to lots',()=>{
+ const star={...q,code:'688328',volume:15023,volumeUnit:'shares'};
+ const history={...k,code:star.code,rows:[...rows.slice(0,-1),{...rows.at(-1),reportedVolumeShares:15023}]};
+ const r=reviewSecurity(star,history,day,at+1000);
+ assert.equal(r.volume,150);
+ assert.equal(r.reportedVolume,15023);
+ assert.equal(reviewSecurity({...star,volume:15024},history,day,at+1000),null);
+ assert.equal(reviewSecurity({...star,volume:150,volumeUnit:'lots'},history,day,at+1000),null);
+});

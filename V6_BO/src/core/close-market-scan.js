@@ -1,0 +1,171 @@
+'use strict';
+const {quantRawScore}=require('./quant-history-conditions');
+const {isAShareCalendarDate}=require('./a-share-calendar');
+const {readBoundedJson}=require('./bounded-evidence-json');
+const {reviewSecurity,comparableHistory}=require('./local-close-review');
+const {localReviewContext}=require('./local-close-breadth');
+const {createHash}=require('node:crypto');
+const path=require('node:path');
+const A=require('../../analysis');
+const {prescreenCandidates,twoDayTurnover}=require('./candidate-scan-coverage');
+function prescreen(stocks,day){
+ const cutoff=Date.parse(day+'T15:00:00+08:00');
+ return prescreenCandidates(stocks.filter(q=>/^(00|60|30|68)\d{4}$/.test(q.code)),{
+  tradeDay:day,isJunkName:A.isJunkName,capTooSmall:s=>s.floatCap>0&&s.floatCap<40e8,
+  listedDaysAgo:d=>isAShareCalendarDate(d)?Math.floor((cutoff-Date.parse(d+'T00:00:00+08:00'))/86400000):null});
+}
+
+const supported=['ths','em','tx'];
+const permissions={liveCertified:false,canTrade:false,canNotify:false,decisionUsable:false,historicalOnly:true};
+function evaluate(q,k,day,now,onHistory,onScorer){
+ const row=reviewSecurity(q,k,day,now,supported,onHistory);
+ if(!row)return null;
+ const bars=k.rows,last=bars.at(-1);
+ if(['open','high','low'].some(field=>!Number.isFinite(q[field])||last[field]!==q[field])||
+   !Number.isFinite(q.turnover)||q.turnover<0||q.turnover>100||
+   last.turnover!=null&&Math.abs(last.turnover-q.turnover)>0.011)return null;
+ // Reject a partial denominator even if the live scan's available-day
+ // mean would have produced a value from one or two records.
+ if(!bars.slice(-6,-1).every(b=>Number.isFinite(b.turnover)&&b.turnover>0)){
+  for(const i of [2,3])row.rules[i]={id:i+1,state:'unknown',reason:'前五日换手率不完整'};
+  row.turnoverRatio=null;
+ }
+ const hit=row.rules.filter(x=>x.state==='hit').map(({id,reason})=>({id,text:reason}));
+ const rawScore=hit.length?quantRawScore(hit.length,q.pct,row.scoreEvidence.adjustment):null;
+ const validWindow=n=>bars.length>=n&&bars.slice(-n).every(b=>Number.isFinite(b.pct));
+ const limits=n=>validWindow(n)?bars.slice(-n).filter(b=>A.isLimitUp(q.code,q.name,b.pct)).length:null;
+ const profitRatio=A.calcProfitRatio(bars),zt90=limits(90);
+ const ma60=bars.length>=60?bars.slice(-60).reduce((sum,b)=>sum+b.close,0)/60:null;
+ const volumeSum=values=>values.reduce((sum,b)=>sum+b.volume,0);
+ const recentVolume=volumeSum(bars.slice(-3)),priorVolume=volumeSum(bars.slice(-6,-3));
+ // Missing rank or industry data matters only if no prerequisite has failed.
+ const failsOne=q.pct<=0||q.pct>7||bars.slice(-3).some(b=>Number.isFinite(b.pct)&&b.pct<=0)||
+  (profitRatio!=null&&profitRatio<.7)||(zt90!=null&&zt90<2);
+ const failsFive=q.floatCap>=500e8||q.turnover<=3||q.price<=2.5||
+  (ma60!=null&&last.close<ma60*.995)||recentVolume<=priorVolume;
+ const unknown=row.rules.filter(x=>x.state==='unknown'&&!(x.id===1&&failsOne)&&!(x.id===5&&failsFive)).map(r=>r.id);
+ const inputs={rows:[...bars.slice(0,-1),{...last,turnover:q.turnover}],pct:q.pct,
+   profitRatio,mainPct:null,zt90,zt5:limits(5)};
+ function score(turnoverRank2d,total){
+  const scored=A.scoreStock({...inputs,turnoverRank2d,total});
+  return {score:scored.score,basis:scored.basis,turnoverRank2d,
+   indicators:Object.entries(scored.detail).filter(([,value])=>value!=='未知').map(([label,value])=>({label,value}))};
+ }
+ onScorer?.(score);
+ return {code:q.code,name:q.name,price:q.price,pct:q.pct,turnover:q.turnover,volumeLots:last.volume,
+  reportedVolume:q.volume,reportedVolumeUnit:q.volumeUnit,
+  quoteSource:q.quoteSource,quoteAt:q.quoteAt,receivedAt:q.receivedAt,historySource:k.src,historyThrough:day,
+  historyReceivedAt:k.receivedAt,barCount:bars.length,priceBasis:q.priceBasis,historyBasis:k.adjust,
+  ma5:row.ma5,ma10:row.ma10,ma20:row.ma20,high20:row.high20,turnoverRatio:row.turnoverRatio,
+  hit,unknown,rawScore,adjustment:row.scoreEvidence.adjustment,ma60,profitRatio,zt90,recentVolume,priorVolume,
+  positiveThree:bars.slice(-3).every(b=>Number.isFinite(b.pct)&&b.pct>0),
+  seasoned:!q.listedDate||isAShareCalendarDate(q.listedDate)&&Date.parse(day)-Date.parse(q.listedDate)>=30*86400000,
+  ...score(null,null),...permissions};
+}
+function readBars(dir,code){
+ return readBoundedJson(path.join(dir,code+'.json'),{maxBytes:2*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
+}
+// Run away from the HTTP thread. One pass visits every received security;
+// unavailable candles are not counted as non-hits or zero-score candidates.
+function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null){
+ const state={marketClock:{trading:false},closeSession:{day,archiveOnlyRead:true}};
+ const context=localReviewContext(state,directory);
+ if(!context||!historyDirs.length||historyDirs.length>3)throw Error('没有核实的收盘名册或日线目录');
+ const {breadth}=context,stocks=[...context.observations()];
+ if(stocks.length!==breadth.observed||!stocks.length)throw Error('收盘分母不一致');
+ const {set,exclusions}=prescreen(stocks,day);
+ const counts={roster:breadth.total,observed:stocks.length,unobserved:breadth.total-stocks.length,
+  outsideBoard:0,excludedByPolicy:0,missingCapital:0,missingHistory:0,invalidHistory:0,evaluated:0,
+  prescreened:set.size,scored:0,rankingCut:exclusions.rankingCut,matched:0};
+ const ruleCoverage=Array.from({length:6},(_,i)=>({id:i+1,hits:0,misses:0,unknown:0}));
+ const labels=require('./close-labels').closeLabels();
+ const allRows=[],turnovers=new Map(),scorers=new Map();
+ const candidates=[],items=[],sources={};let knownAt=breadth.knownAt;
+ for(const q of stocks){
+  const eligible=Number.isFinite(q.floatCap)&&q.floatCap>=40e8&&!A.isJunkName(q.name);
+  if(!Number.isFinite(q.floatCap)||q.floatCap<=0)counts.missingCapital++;
+  else if(!eligible)counts.excludedByPolicy++;
+  let row,invalid=false;
+  for(const dir of historyDirs){
+   let k;
+   try{k=readBars(dir,q.code);}
+   catch(e){if(e.code==='ENOENT')continue;invalid=true;break;}
+   const record=bars=>{
+    const mean=twoDayTurnover(q,bars,day),previous=bars.at(-2);
+    if(mean==null||q.turnover>100||previous.turnover>100||previous.suspended===true)return;
+    turnovers.set(q.code,{code:q.code,mean,previousDay:previous.date,previousTurnover:previous.turnover,source:k.src,receivedAt:k.receivedAt});
+    knownAt=Math.max(knownAt,k.receivedAt);
+   };
+   if(eligible){
+    row=evaluate(q,k,day,now,record,score=>{if(set.has(q.code))scorers.set(q.code,score);});
+    if(!row)invalid=true;
+    else labels.add(q,k.rows);
+   }else{
+    const bars=comparableHistory(q,k,day,now,supported);
+    if(bars)record(bars);
+   }
+   break;
+  }
+  if(!eligible)continue;
+  if(!row){counts[invalid?'invalidHistory':'missingHistory']++;continue;}
+  allRows.push(row);
+  counts.evaluated++;
+  sources[row.historySource]=(sources[row.historySource]||0)+1;
+  knownAt=Math.max(knownAt,row.historyReceivedAt);
+  if(set.has(row.code)&&Number.isFinite(row.score)&&row.basis.avail>0)candidates.push(row);
+ }
+ // Rule 1 is ranked BEFORE policy exclusions. A known rank outside
+ // the top 100 cannot improve when missing inputs arrive.
+ const sectorsByCode=new Map();
+ if(sectors){
+  if(sectors.day!==day||sectors.knownAt>now||sectors.canTrade!==false||sectors.canNotify!==false)throw Error('板块批次不符');
+  knownAt=Math.max(knownAt,sectors.knownAt);
+  for(const member of sectors.members)sectorsByCode.set(member.code,member.sector);
+ }
+ const marketRanks=new Map([...turnovers.values()].sort((a,b)=>b.mean-a.mean).map((r,i)=>[r.code,i+1]));
+ counts.marketTurnoverInputs=marketRanks.size;
+ for(const row of allRows){
+  const rank=marketRanks.get(row.code);
+  const worstRank=rank==null?null:rank+stocks.length-marketRanks.size;
+  row.turnoverEvidence=turnovers.get(row.code)||null;
+  row.marketRankRange=rank?[rank,worstRank]:null;
+  if(row.unknown.includes(1)&&rank!=null){
+   if(rank>100)row.unknown=row.unknown.filter(id=>id!==1);
+   else if(worstRank<=100&&row.positiveThree&&row.zt90>=2&&row.profitRatio>=.7&&row.seasoned){
+    row.unknown=row.unknown.filter(id=>id!==1);
+    row.hit.unshift({id:1,text:'三连阳，涨幅不超过7%，获利盘至少70%，两日换手前百且90日内至少两次涨停'});
+    row.rawScore=quantRawScore(row.hit.length,row.pct,row.adjustment);
+   }
+  }
+  const sector=sectorsByCode.get(row.code);
+  if(sector&&row.unknown.includes(5)&&row.ma60!=null){
+   row.sector=sector;
+   const leader=sectors.top.find(x=>x.sector===sector);
+   row.unknown=row.unknown.filter(id=>id!==5);
+   if(leader?.count>0){
+    row.hit.push({id:5,text:sector+' 位于当日主线前五，封板 '+leader.count+' 只，满足市值、换手、价格、均线和放量条件'});
+    row.hit.sort((a,b)=>a.id-b.id);
+    row.rawScore=quantRawScore(row.hit.length,row.pct,row.adjustment);
+   }
+  }
+  for(const c of ruleCoverage)c[row.unknown.includes(c.id)?'unknown':row.hit.some(x=>x.id===c.id)?'hits':'misses']++;
+  if(row.hit.length)items.push(row);
+ }
+ // Same stable tie order as the original prescreen, independent of disk order.
+ const ranked=[...set.keys()].map(code=>turnovers.get(code)).filter(Boolean).sort((a,b)=>b.mean-a.mean);
+ counts.turnoverInputs=ranked.length;
+ const ranks=new Map(ranked.map((x,i)=>[x.code,i+1]));
+ for(const row of candidates){
+  if(ranks.size===set.size)Object.assign(row,scorers.get(row.code)(ranks.get(row.code),ranks.size));
+ }
+ counts.matched=items.length;counts.scored=candidates.length;
+ if(counts.outsideBoard+counts.excludedByPolicy+counts.missingCapital+counts.missingHistory+
+    counts.invalidHistory+counts.evaluated!==counts.observed||!counts.evaluated||knownAt>now)throw Error('扫描分母或证据时点无法核对');
+ items.sort((a,b)=>b.hit.length-a.hit.length||b.pct-a.pct||a.code.localeCompare(b.code));
+ candidates.sort((a,b)=>b.score-a.score||b.basis.avail-a.basis.avail||a.code.localeCompare(b.code));
+ const totalSignals=items.reduce((sum,x)=>sum+x.hit.length,0);
+ const learning=labels.report();
+ const snapshotId=createHash('sha256').update(JSON.stringify({day,knownAt,counts,items,candidates,ruleCoverage,sources,learning,sectors})).digest('hex').slice(0,24);
+ return {day,knownAt,snapshotId,counts,ruleCoverage,sources,totalSignals,items,candidates,learning,sectors};
+}
+module.exports={prescreen,buildCloseScan,evaluate};

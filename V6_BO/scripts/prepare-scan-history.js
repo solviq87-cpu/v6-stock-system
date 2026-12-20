@@ -1,0 +1,53 @@
+#!/usr/bin/env node
+'use strict';
+// One bounded pass per invocation. Reuse validated per-stock files from
+// interrupted runs. Never overwrite a receipt or rotate around a restriction.
+const fs=require('node:fs'),path=require('node:path');
+const {randomUUID}=require('node:crypto');
+const {readBoundedJson}=require('../src/core/bounded-evidence-json');
+const {isAShareCalendarDate}=require('../src/core/a-share-calendar');
+const {prescreen}=require('../src/core/close-market-scan');
+const A=require('../analysis');
+async function prepare(directory,day,dest,provider='ths',scope='all',em=require('../em')){
+ if(!['all','eligible'].includes(scope)||!isAShareCalendarDate(day)||!['ths','tx','em'].includes(provider))throw Error('日期或日线供应商无效');
+ const state={marketClock:{trading:false},closeSession:{day,archiveOnlyRead:true}};
+ const breadth=require('../src/core/local-close-breadth').localReviewContext(state,directory);
+ if(!breadth)throw Error('名册和当日快照未通过核验');
+ const snapshot={stocks:[...breadth.observations()]};
+ const {set}=prescreen(snapshot.stocks,day);
+ const codes=new Set([...set.keys(),...snapshot.stocks.filter(q=>q.floatCap>=40e8&&!A.isJunkName(q.name)).map(q=>q.code)]);
+ if(scope==='all')for(const q of snapshot.stocks)codes.add(q.code);
+ if(path.resolve(dest).toLowerCase().split(path.sep).some(p=>['public','www','htdocs'].includes(p)))throw Error('禁止归档到公开目录');
+ if(!fs.existsSync(dest))fs.mkdirSync(dest,{mode:0o700});
+ if(!fs.lstatSync(dest).isDirectory()||(fs.statSync(dest).mode&0o077)!==0||fs.realpathSync(dest).toLowerCase().split(path.sep).some(p=>['public','www','htdocs'].includes(p)))throw Error('需要独立私有归档目录');
+ const get={tx:em.fetchKlineTx,em:em.fetchKlineEM,ths:em.fetchKlineThs}[provider];
+ const queue=[...codes],result={day,provider,requested:queue.length,retained:0,received:0,missing:0,paused:false};
+ let streak=0;
+ async function worker(){
+  while(queue.length&&!result.paused){
+   const code=queue.shift(),file=path.join(dest,code+'.json');
+   if(fs.existsSync(file)){
+    const previous=readBoundedJson(file,{maxBytes:2*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
+    if(previous.code!==code||previous.src!==provider||previous.rows?.at(-1)?.date!==day)
+     throw Error('目录存在其他日期、来源或证券的日线，拒绝混用');
+    result.retained++;continue;
+   }
+   let k;
+   try{k=await get(code,100);}
+   catch(e){if(e.code==='MARKET_RESTRICTED'||[401,403,429].includes(e.status))result.paused=true;}
+   if(k?.code===code&&k.src===provider&&k.rows?.at(-1)?.date===day){
+    const tmp=path.join(dest,'.'+randomUUID()+'.partial');
+    fs.writeFileSync(tmp,JSON.stringify(k),{mode:0o600,flag:'wx',flush:true});
+    try{fs.linkSync(tmp,file);}finally{fs.unlinkSync(tmp);}
+    result.received++;streak=0;
+   }else{result.missing++;if(++streak>=8)result.paused=true;}
+   await new Promise(resolve=>setTimeout(resolve,200));
+  }
+ }
+ await Promise.all(Array.from({length:4},worker));
+ return {...result,remaining:queue.length};
+}
+module.exports={prescreen,prepare};
+if(require.main===module)prepare(...process.argv.slice(2)).then(r=>{
+ console.log(r);if(r.paused||r.missing)process.exitCode=2;
+}).catch(e=>{console.error(e.message);process.exitCode=1;});

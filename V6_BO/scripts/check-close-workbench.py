@@ -27,12 +27,19 @@ def launch(directory, quotes, observations, breadth, port):
     salt, password = secrets.token_hex(16), secrets.token_hex(24)
     digest = hashlib.scrypt(password.encode(), salt=salt.encode(), n=16384, r=8, p=1, dklen=32)
     (directory / 'access.json').write_text(json.dumps(dict(salt=salt, hash=digest.hex(), devices={})))
-    env = {k: os.environ[k] for k in ('PATH', 'LANG', 'TZ', 'HTTP_PROXY', 'HTTPS_PROXY', 'NO_PROXY', 'NODE_USE_ENV_PROXY', 'NODE_USE_SYSTEM_CA') if k in os.environ}
+    env = {k: os.environ[k] for k in ('PATH', 'LANG', 'TZ', 'HTTP_PROXY', 'HTTPS_PROXY', 'NO_PROXY', 'NODE_USE_ENV_PROXY', 'NODE_USE_SYSTEM_CA', 'V6_CLOSE_HISTORY_DIR', 'V6_BACKGROUND_EVIDENCE_DIR') if k in os.environ}
     env.update(HOME=str(directory), HOST='127.0.0.1', PORT=str(port), QD_CLOUD='1',
                V6_ISOLATED_BOOT_SMOKE='1', V6_REVIEW_QUOTES_FILE=str(quotes / 'quotes.json'),
                V6_STOCK_OBSERVATIONS_DIR=str(directory / 'observations'),
                V6_LOCAL_BREADTH_DIR=str(breadth), V6_ORDER_ACCOUNTS_DIR=str(directory / 'accounts'))
     shutil.copytree(observations, directory / 'observations')
+    if os.environ.get('V6_REVIEW_POOL_FILE'):
+        receipt = json.loads(Path(os.environ['V6_REVIEW_POOL_FILE']).read_text())
+        report = receipt['result']
+        assert receipt['ok'] is True and re.fullmatch(r'\d{4}-\d{2}-\d{2}', report['day'])
+        archive = directory / 'data' / 'close-review-reports'
+        archive.mkdir(parents=True, exist_ok=True)
+        (archive / (report['day'] + '.json')).write_text(json.dumps(report))
     process = subprocess.Popen(['node', 'server.js'], cwd=directory, env=env,
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return process, password
@@ -64,6 +71,15 @@ def verify(browser, base, password, quotes, breadth, scan=False):
     token = login.json()['token']
     page.add_init_script("localStorage.setItem('qd_device'," + json.dumps(token) +
                          ");localStorage.setItem('qd_role','edit')")
+    meta = None
+    if os.environ.get('V6_CLOSE_HISTORY_DIR'):
+        for _ in range(120):
+            state = page.request.get(base + '/api/state', headers={'Authorization': 'Bearer ' + token}).json()
+            meta = state.get('closeScan')
+            if meta:
+                break
+            time.sleep(.5)
+        assert meta, 'No verified historical scan'
     page.goto(base + '/nova/muse-live.html')
     day = quotes[0]['tradeDate']
     totals = json.loads((breadth / (day + '.json')).read_text())['summary']
@@ -74,7 +90,40 @@ def verify(browser, base, password, quotes, breadth, scan=False):
         assert not errors, errors
         return report
     stocks = []
-    for row in quotes:
+    if meta:
+        linked = {}
+        for kind, key in [('matches', 'matched'), ('scores', 'scored')]:
+            if kind == 'scores':
+                page.goto(base + '/nova/index.html#/lab/strategies')
+            node = page.locator('[data-close-scan="' + kind + '"]').first
+            total = meta['counts'][key]
+            expect(node).to_contain_text('已读 ' + str(min(50, total)) + '/' + str(total), timeout=60000)
+            for offset in range(50, total, 50):
+                node.get_by_text('加载更多', exact=True).click()
+                expect(node.locator('details')).to_have_count(min(offset+50, total), timeout=20000)
+            titles = node.locator('summary').all_text_contents()
+            codes = [re.search(r'(?<!\d)\d{6}(?!\d)', title)[0] for title in titles]
+            assert len(set(codes)) == total == len(titles)
+            if kind == 'scores':
+                assert all(title.startswith(str(i+1)+' · ') for i, title in enumerate(titles))
+            linked[kind] = dict(rows=total, pages=(total+49)//50, first=titles[:3])
+            if total:
+                node.locator('summary').first.click()
+                expect(node.locator('details').first).to_contain_text(day)
+                if kind == 'scores':
+                    expect(node.locator('details').first).to_contain_text('今日换手')
+                for width in [390, 1440]:
+                    page.set_viewport_size(dict(width=width, height=900))
+                    page.wait_for_function('document.documentElement.scrollWidth <= innerWidth')
+    if meta:
+        page.goto(base + '/nova/index.html#/lab/learning')
+        page.get_by_text('已有学习进度', exact=True).first.click()
+        page.get_by_text('核对收盘样本标签', exact=True).first.click()
+        page.get_by_text('下一根前复权日线涨幅').first.wait_for()
+    if meta and os.environ.get('V6_BACKGROUND_EVIDENCE_DIR'):
+        page.goto(base + '/nova/index.html#/pulse/etf')
+        page.get_by_text('查看深交所月报原表').first.wait_for(state='attached')
+    for row in ([] if meta else quotes):
         code = row['code']
         page.locator('#inCode').fill(code)
         page.locator('#btnStock').click()
@@ -98,6 +147,27 @@ def verify(browser, base, password, quotes, breadth, scan=False):
     for width in [1440, 390]:
         page.set_viewport_size(dict(width=width, height=900))
         page.wait_for_function('document.documentElement.scrollWidth <= innerWidth')
+    if meta:
+        assert not errors, errors
+        if os.environ.get('V6_REVIEW_POOL_FILE'):
+            assert any('封板率' in line for line in cards[39]), cards[39]
+        routes = {}
+        fields = []
+        for card in cards:
+            match = re.search(r'字段符合 (\d+)/(\d+)', card[0])
+            if match:
+                fields.append(tuple(map(int, match.groups())))
+            for line in card[1:]:
+                parts = line.split(' · ')
+                if (line.startswith('/api/') and len(parts) > 1 and
+                        parts[1].startswith(('已读取', '业务条件', '回包未通过', 'HTTP ', '请求失败'))):
+                    assert routes.setdefault(parts[0], parts[1]) == parts[1]
+        passed = sum(v == '已读取' for v in routes.values())
+        actual = sum(a for a, _ in fields)
+        assert len(routes) == 68 and sum(b for _, b in fields) == 297
+        totals = dict(read=passed, outstandingRoutes=len(routes)-passed, exactFields=actual,
+                      outstandingFields=297-actual, contractedCards=len(fields))
+        return dict(coverage=coverage, totals=totals, linked=linked, closeScan=meta, cards=cards, widths=[1440, 390])
     # Exercise the actual editor controls only in the temporary account.
     code = quotes[0]['code']
     page.goto(base + '/nova/index.html#/opportunities/movement')

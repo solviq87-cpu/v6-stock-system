@@ -238,6 +238,7 @@ section,[id^=REVIEW],[id^=R0]{scroll-margin-top:80px}
 </nav>
 
 <script type="module">
+import {mountScan} from './close-scan-panel.mjs';
 import {scanScoreLines} from './scan-score-readout.mjs';
 import { POOLS22, PATTERNS6, escapeHtml, classifyState, STATE_LABELS } from './muse-wiring-batch1.mjs';
 import { marketOverview, analyzeView, createSearchSession } from './muse-wiring-boards.mjs';
@@ -276,7 +277,7 @@ const fmt = (v) => (v === null || v === undefined || v === '' ||
 const esc = (v) => escapeHtml(fmt(v));
 
 // ---- 连接层：优先主工程 client.js（同源鉴权），缺失时同源 fetch；standalone 失败如实 ----
-import { projectStateRead } from './market-read-scope.mjs';
+import { historicalDisplay,projectStateRead } from './market-read-scope.mjs';
 let clientApi = null;
 let standalone = false;
 try {
@@ -737,7 +738,7 @@ async function apiGet(route) {
       data = parsed;
     } finally { clearTimeout(timer); }
   }
-  if (probePath === '/api/state') data = projectStateRead(data).state;
+  if (probePath === '/api/state') data = historicalDisplay(projectStateRead(data).state);
   if (businessRejected(data)) {
     throw new Error(redactText(data?.error?.message ?? data?.error ?? data?.reason ?? '业务拒绝'));
   }
@@ -827,7 +828,7 @@ async function loadMarket() {
         b.adv + b.dec + b.flat === b.observed) {
       $('outMarket').innerHTML += '<p>收盘分布 · ' + esc(b.day) + ' · ' + esc(b.source) +
         ' · 有量样本 ' + b.observed + '/' + b.total + ' · 上涨 ' + b.adv + ' · 下跌 ' +
-        b.dec + ' · 平盘 ' + b.flat + ' · 仅供历史复核</p>';
+        b.dec + ' · 平盘 ' + b.flat + ' · 上涨占比 ' + (100*b.adv/b.observed).toFixed(2) + '% · 仅供历史复核</p>';
     }
     const single=data.singleExchangeMargin;
     if(single&&single.day===b?.day){
@@ -838,11 +839,11 @@ async function loadMarket() {
       $('outMarket').append(line);
     }
     const margin=data.external?.items?.margin;
-    if(margin?.date===b?.day&&margin?.source==='sse+szse'&&margin.unit==='CNY'&&!margin.stale&&
+    if(margin?.date&&margin.date<=b?.day&&['sse+szse','sse+eastmoney-szse'].includes(margin.source)&&margin.unit==='CNY'&&!margin.stale&&
        margin.canTrade===false&&margin.canNotify===false&&margin.verifiedLive===false&&
        Number.isSafeInteger(margin.receivedAt)&&margin.receivedAt<=Date.now()&&typeof margin.note==='string'){
       const line=document.createElement('p');
-      line.textContent=margin.note+' · 交易所日频披露，非实时行情';
+      line.textContent=margin.note+' · 日频披露，非实时行情';
       $('outMarket').append(line);
     }
     setStep(1, 'done', '已查询 · ' + fmt(tradeDay));
@@ -931,6 +932,7 @@ async function loadPools() {
       $('outPools').append(view);
     }
   }
+  mountScan($('outPools'),statePayload,'/api/v6/matches',apiGet,code=>{ $('inCode').value=code; selectStock(code,'pool:close'); });
   $('outPools').querySelectorAll('button[data-pool]').forEach((b) => {
     b.onclick = () => selectPool(b.dataset.pool);
   });

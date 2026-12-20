@@ -512,3 +512,16 @@ test('L31 duplicate archived fill identity across order journals cannot be credi
  assert.equal(x.project(changed,exitDay).counts.datedFills,1);
  x.assertUnchanged();
 });
+
+test('a closed Sunday morning can persist Friday evidence without opening a Sunday position',async t=>{
+ const x=fixture(t,stamp('2026-11-08','09:00:00')),r=runtimeFixture(x);
+ const session=()=>({...r.options.session(),openDay:false,trading:false});
+ const run=createPaperExecutionReportRuntime({...r.options,session});
+ const saved=await run.tick();
+ assert.equal(saved.status,'saved');
+ assert.equal(saved.lastResult.day,entryDay);
+ assert.deepEqual(x.store.days(),[entryDay]);
+ assert.equal(saved.accountMutated,false);
+ const restart=createPaperExecutionReportRuntime({...r.options,session});
+ assert.equal((await restart.tick()).status,'backoff');
+});

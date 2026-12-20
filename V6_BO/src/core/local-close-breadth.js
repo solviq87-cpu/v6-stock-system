@@ -87,7 +87,7 @@ function localReviewContext(state, directory) {
   const breadth = localCloseBreadth(state,directory);
   if (!breadth || lastRead.value !== breadth) return null;
   const {byCode,breadthScore,qualifiedObserved} = lastRead;
-  return {breadth,breadthScore,qualifiedObserved,agrees(row) {
+  return {breadth,breadthScore,qualifiedObserved,observations(){return byCode.values();},agrees(row) {
     const original=byCode.get(row.code);
     return !!original && ['tradeDate','price','pct','volume','volumeUnit','quoteAt','quoteSource','name',
       'priceBasis','turnover','floatCap'].every(field=>row[field]===original[field]);

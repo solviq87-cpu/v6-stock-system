@@ -1,3 +1,6 @@
+import {labelFacts} from './close-labels.mjs';
+import {monthlyFacts} from './etf-monthly-facts.mjs';
+import {scanFacts,digestFacts,sectorFacts} from './close-scan-panel.mjs';
 import {scanScoreLines} from './scan-score-readout.mjs';
 import {payloadRejection,simulatedMarker,isStrictDateString} from './muse-wiring-state.mjs';
 
@@ -12,9 +15,14 @@ function result(raw,path){
  return payloadRejection(envelope)||simulatedMarker(envelope)||result.canTrade===true||
   result.locked||result.error||result.denied||Object.is(result.ok,false)||result.simulated?null:result;
 }
-export function reviewCardFacts(id,table,raw,{code,date}){
+export function reviewCardFacts(id,table,raw,{code,date,scan}){
  const facts=[];
+ if(table['/api/mobile-digest']?.source==='dated-close-digest')facts.push(digestFacts(table['/api/state'],table['/api/mobile-digest']));
  if(['C01','C02','C17','C38'].includes(id)){
+  const pair=table['/api/state']?.external?.items?.margin;
+  if(pair?.source==='sse+eastmoney-szse'&&pair.partial===false&&pair.date<=date&&pair.canTrade===false&&
+     pair.canNotify===false&&typeof pair.note==='string'&&pair.rzBalance+pair.rqBalance===pair.totalBalance)
+   facts.push(pair.note);
   const m=table['/api/state']?.singleExchangeMargin;
   if(m?.day===date&&m?.canTrade===false&&m.canNotify===false&&['sse','szse'].includes(m.exchange)&&
      [m.rzBalance,m.rqBalance].every(v=>Number.isFinite(v)&&v>=0)){
@@ -57,6 +65,7 @@ export function reviewCardFacts(id,table,raw,{code,date}){
  }
  if(id==='C03'||id==='C20'){
   const path=id==='C03'?'/api/v6/matches':'/api/strategy/dashboard';
+  if(table[path]?.source==='dated-close-scan'&&table[path].scan?.day===date)facts.push(scanFacts(table[path].scan));
   const review=raw[path]?.closeReview;
   if(review?.kind==='local-close-review'&&review.day===date&&review.canTrade===false&&review.canNotify===false&&
     review.fullMarketVerified===false&&review.decisionUsable===false&&review.completeForScope===false&&
@@ -93,15 +102,38 @@ export function reviewCardFacts(id,table,raw,{code,date}){
   if(r?.empty===true&&r.pending===false&&!r.error)facts.push('没有已保存的回测报告，收益和胜率未知。');
  }
  if(id==='C23'){
+  const labels=table['/api/learnall-status'];
+  if(labels?.source==='dated-close-labels')facts.push(...labelFacts(labels,scan));
   const l=table['/api/learn-status'];
   if(l?.ok===true&&[l.samples,l.hits,l.pending].every(count)&&l.hits<=l.samples)
    facts.push('样本 '+l.samples+' · 待结算 '+l.pending+' · '+(l.samples?'命中 '+l.hits:'没有可复算的命中率'));
+ }
+ if(id==='C18'){
+  const comparisons=monthlyFacts(table['/api/research/deep/capital-policy']?.result);
+  if(comparisons.length)facts.push('深交所月报 · 二级市场成交额，净申赎未知',...comparisons);
+ }
+ if(id==='C40'){
+  const measured=table['/api/research/automatic-evidence']?.result;
+  if(measured?.scope==='closing-measurements'&&measured.day===date&&measured.symbol===code&&
+     measured.canTrade===false&&measured.canNotify===false&&measured.researchOnly===true){
+   const {matched,not_matched:miss,insufficient_data:gap}=measured.byRule;
+   facts.push(date+' '+code+' · '+measured.provider+' 未复权日线 '+measured.barCount+' 根 · '+
+     measured.observations.map(x=>x.name+' '+x.value+x.unit).join(' · '),
+     '36 条规则命中 '+matched.length+'，未命中 '+miss.length+'，资料不足 '+gap.length+' · 未纳入知识库，非生产决策');
+  }
+  const r=table['/api/close-review-evidence']?.result;
+  if(r?.day===date&&r.source==='eastmoney+tencent'&&r.historicalOnly===true&&r.canTrade===false&&r.canNotify===false&&
+     r.items?.length===r.sealed+r.broken&&r.sealRate===r.sealed/r.items.length)
+   facts.push(date+' 东财两池逐股核对腾讯收盘价与涨幅 · 封板 '+r.sealed+' · 炸板 '+r.broken+
+    ' · 封板率 '+(100*r.sealRate).toFixed(2)+'% · 盘中封板时刻未核验');
  }
  if(id==='C24'||id==='C40'){
   const t=table['/api/research/evidence-workbench']?.result;
   if(t?.researchOnly===true&&t.accountMutated===false&&Array.isArray(t.templates))
    facts.push('可用研究模板 '+t.templates.length+' 个，读取未写入账户。');
  }
+ if((id==='C17'||id==='C26'&&table['/api/research/public-sectors']?.source==='dated-close-sectors')&&
+    scan?.day===date&&sectorFacts(scan))facts.push(sectorFacts(scan));
  if(id==='C26'){
   const r=result(raw,'/api/research/stock-observations');
   const bars=r?.stock?.bars;

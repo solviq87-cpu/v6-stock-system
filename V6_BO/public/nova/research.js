@@ -1,3 +1,4 @@
+import {labelUrl,labelFacts} from './close-labels.mjs';
 import {createResearchReplay,replayTime,createEvidenceGapPanel} from './evidence-workbench.mjs';
 import {renderStrategyComparison,evidenceCoverageMeter,researchDisplayPhase} from './strategy-comparison-view.mjs';
 import {projectSixPatternReadout} from './native-pattern-readout.mjs';
@@ -619,6 +620,9 @@ function learningCount(value){return Number.isSafeInteger(value)&&value>=0?value
 function learningStatus(ctx){
   const root=n('div',undefined,'fy-stack'),limit=input('number','30',{min:'1',max:'60',step:'1'}),progress=workbench(ctx,'学习进度与复访','只把具备独立目标日证据的研究计入完成；历史匹配频率与实际收益分开。',[field('本次最多处理',limit)]);
   const render=data=>{const s=data?.result??(typeof data?.status==='object'&&data.status!==null?data.status:data),c=s?.counts||{};return append(n('div',undefined,'fy-stack'),metrics([['总记录',learningCount(c.total)],['待到期',learningCount(c.pending)],['已成熟记录',learningCount(c.matured)],['无效证据',learningCount(c.invalid)]]),n('p','成熟记录数不等于独立成熟样本数，也不证明预测能力提高。独立性和样本外效果以原验证报告为准。','fy-note'),n('p','待到期表示尚不能评价；无效证据不是预测错误，成熟也不是预测正确。正确、错误及独立样本数量不能从这四项计数推算。','fy-note'),data.ran&&facts([['处理前待补证',learningCount(data.ran.pending)],['尝试补采代码',learningCount(data.ran.attempted)],['成功补采代码',learningCount(data.ran.fetched)],['结果更新次数（非独立样本数）',learningCount(data.ran.resolved)]]),professionalDetail('完整学习记录、验证依据与限制',evidenceTree(s)));};
+  const close=ctx.state?.closeScan,url=labelUrl(close);
+  if(url&&ctx.canEdit)progress.action('核对收盘样本标签',()=>request(ctx,url),{
+   render:r=>append(n('div',undefined,'fy-stack'),...labelFacts(r,close).map(line=>n('p',line)))});
   progress.action('读取学习进度',()=>request(ctx,'/api/learn-status'),{render,auto:true});
   progress.action('处理已到期证据',()=>{const value=Number(limit.value);if(!Number.isInteger(value)||value<1||value>60)throw Error('每次处理数量需要在1到60之间。');return request(ctx,'/api/learn-status',{force:true,limit:value});},{render});root.append(progress.body);
   const runtime=workbench(ctx,'本地研究运行条件','当前预检、模型摘要与上次运行记录分别呈现，不把历史成功当作后台仍在运行。');

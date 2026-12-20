@@ -298,3 +298,31 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
  return automatic;
 }
 module.exports={createAutomaticResearch,causalHistory};
+
+// Dated measurements and rule coverage have separate denominators from
+// knowledge retrieval. Keep insufficient evaluations visible and unscored.
+function closeMeasurements(result,symbol,day,now=Date.now()){
+ const stock=result?.stock,r=result?.research36,provider=result?.provider;
+ if(!codeOK(symbol)||!dayOK(day)||!result||result.symbol!==symbol||result.tradeDate!==day||
+    result.requestedDay!==day||result.canTrade!==false||!timeOK(result.asOf)||result.asOf>now||
+    !stockMatches(stock,symbol,provider)||invalidHistoryStock(stock,symbol,provider)||
+    !timeOK(stock.observedAt)||stock.observedAt<closeAt(day)||stock.observedAt>result.asOf||
+    stock.bars.length<20||stock.bars.at(-1).date!==day||
+    stock.bars.some(b=>!timeOK(b.knownAt)||b.knownAt>result.asOf||b.knownAt<closeAt(b.date)||
+      !Number.isFinite(b.close)||b.close<=0||!Number.isFinite(b.volume)||b.volume<0)||
+    r?.code!==symbol||r.asOf!==result.asOf||r.researchOnly!==true||r.canTrade!==false||
+    r.canNotify!==false||r.productionWeightsChanged!==false||!Array.isArray(r.evaluations)||r.evaluations.length!==36||
+    ![r.inputHash,r.configHash].every(hash=>/^[a-f0-9]{64}$/.test(hash)))return null;
+ const byRule={matched:[],not_matched:[],insufficient_data:[]},seen=new Set();
+ for(const rule of r.evaluations){
+  if(!Object.hasOwn(byRule,rule?.status)||rule.productionEnabled!==false||rule.canTrade!==false||
+    typeof rule.id!=='string'||!rule.id||seen.has(rule.id))return null;
+  seen.add(rule.id);
+  byRule[rule.status].push(rule.id);
+ }
+ return {symbol,day,asOf:r.asOf,provider,priceBasis:stock.priceBasis,barCount:stock.bars.length,
+  through:stock.bars.at(-1).date,observedAt:stock.observedAt,observations:currentMeasures(stock),
+  byRule,inputHash:r.inputHash,configHash:r.configHash,knowledgeIncluded:false,
+  scope:'closing-measurements',researchOnly:true,canTrade:false,canNotify:false,canTrain:false};
+}
+module.exports.closeMeasurements=closeMeasurements;

@@ -45,3 +45,16 @@ test('capital-policy read is authorized both before and after awaiting existing 
   const late=await invoke(()=>{allowed=false;return {source:'private-fixture'};});assert.equal(late.status,403);assert.equal(late.body.result,undefined);
   const denied=await invoke(()=>assert.fail('viewer read research'));assert.equal(denied.status,403);assert.equal(reads,2);
 });
+
+test('monthly turnover requires adjacent verified receipts and stable index identity',async()=>{
+ const {monthlyFacts}=await import('../public/nova/etf-monthly-facts.mjs');
+ const monthly=['2025-03','2025-04'].map((month,i)=>({month,availableAt:10+i,
+  documentId:'W'+String(i).repeat(21)+'.html',archiveHash:String(i).repeat(64),
+  records:[{symbol:'159915',index:'399006',turnoverWan:10+i}]}));
+ const r={mode:'capital-policy-readout-v1',archiveStatus:'available',researchOnly:true,canTrade:false,canNotify:false,asOf:12,monthly};
+ assert.match(monthlyFacts(r)[0],/10\.00%/);
+ for(const change of [{month:'2025-06'},{availableAt:13},{archiveHash:monthly[0].archiveHash}])
+  assert.deepEqual(monthlyFacts({...r,monthly:[monthly[0],{...monthly[1],...change}]}),[]);
+ monthly[1].records[0].index='000300';
+ assert.deepEqual(monthlyFacts(r),[]);
+});

@@ -1,16 +1,18 @@
+import {labelUrl,labelFacts} from './close-labels.mjs';
+import {closeUrl,checkedPage,digestUrl,digestFacts,sectorFacts,checkSectorPage} from './close-scan-panel.mjs';
 import {radarCardCheck} from './radar-card-check.mjs';
 import {h,button} from './ui.js';
 import {registry} from './muse-wiring-registry.mjs';
 import {planCardQuery} from './muse-wiring-cards.mjs';
 import {verifyCardWithTier} from './muse-card-tier-verify.mjs';
-import {payloadRejection,isStrictDateString} from './muse-wiring-state.mjs';
+import {payloadRejection,observationSimulated,isStrictDateString} from './muse-wiring-state.mjs';
 
 import {preferencesCardCheck} from './preferences-card-check.mjs';
 import {paperCardCheck} from './paper-card-check.mjs';
 import {closeCardCheck} from './close-card-check.mjs';
 import {reviewCardFacts} from './review-card-facts.mjs';
 import {projectReferenceIndexes} from './reference-index-read.mjs';
-import {projectStateRead} from './market-read-scope.mjs';
+import {historicalDisplay,projectStateRead} from './market-read-scope.mjs';
 
 
 const dated=new Set(['/api/decision-center/pick-review','/api/auction-review','/api/signals/evidence','/api/decision-sector-context',
@@ -18,6 +20,7 @@ const dated=new Set(['/api/decision-center/pick-review','/api/auction-review','/
  '/api/paper/execution-report','/api/close-review-evidence']);
 function routeUrl({path,url},code,date){
  const query=new URLSearchParams(url.split('?')[1]||'');
+ if(path==='/api/research/automatic-evidence'&&date)return path+'?symbol='+code+'&view=measurements&date='+date;
  if(path==='/api/research/evidence-workbench')return path+'?mode=templates';
  if(path==='/api/decision-center/pick-review'&&date)return path+'?day='+date+'&view=central';
  if(date&&path==='/api/opportunity-radar/receiver')query.set('day',date);
@@ -57,7 +60,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{}}){
   if(state?.sessionRole!==role||state.authenticated!==true||state.snapshotSchemaVersion!==1||!state.marketClock?.day)throw new Error('无法确认身份或市场日期，请刷新后重试');
   const projected=projectStateRead(state);
   if(payloadRejection(projected.state))throw new Error('状态证据无效');
-  return projected;
+  return {...projected,state:historicalDisplay(projected.state)};
  };
  const {state,excluded}=await snapshot(),day=state.marketClock.day;
  // An empty snapshot date is legal on a fresh instance but proves no observation.
@@ -78,9 +81,17 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{}}){
     progress(++done,total);
     continue;
    }
-   const url=routeUrl(request,code,date);
+   const pair=path==='/api/close-review-evidence'&&state.localCloseBreadth?.day===date&&date;
+   const close=closeUrl(path,state,date),digest=path==='/api/mobile-digest'&&digestUrl(state);
+   const labels=path==='/api/learnall-status'&&state.closeScan?.day===date&&labelUrl(state.closeScan);
+   const sectors=path==='/api/research/public-sectors'&&state.closeScan?.day===date&&sectorFacts(state.closeScan);
+   const url=close||digest||labels||(pair&&path+'?view=paired&date='+date)||(sectors&&path+'?scope=close&day='+date)||routeUrl(request,code,date);
    try{
     const raw=await read(url);
+    if(sectors)checkSectorPage(state.closeScan,raw);
+    if(labels)labelFacts(raw,state.closeScan);
+    if(digest)digestFacts(state,raw);
+    if(close)checkedPage(path,state.closeScan,raw);
     const value=path==='/api/lock/pending-list'?pendingCounts(raw):
      path==='/api/reference-indexes'?projectReferenceIndexes(raw,date):raw;
     if(raw?.ok===true)diagnostics.set(path,raw);
@@ -90,7 +101,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{}}){
      progress(++done,total);
      continue;
     }
-    const rejection=payloadRejection(value);
+    const rejection=payloadRejection(value)||(observationSimulated(path,value)?'检测到模拟或测试标记':null);
     if(value==null||rejection)failures.set(path,'回包未通过 · '+(rejection||'缺失'));
     else results.set(path,value);
    }catch(error){
@@ -115,7 +126,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{}}){
  queue.push(...requests.filter(shared));
  await worker();
  const final=(await snapshot()).state;
- if(final.marketClock.day!==day||(final.snapshotDay||null)!==(state.snapshotDay||null)||final.localCloseBreadth?.day!==state.localCloseBreadth?.day)throw new Error('市场日期已变更，请重新核验');
+ if(final.closeScan?.snapshotId!==state.closeScan?.snapshotId||final.marketClock.day!==day||(final.snapshotDay||null)!==(state.snapshotDay||null)||final.localCloseBreadth?.day!==state.localCloseBreadth?.day)throw new Error('市场日期已变更，请重新核验');
  active.throwIfAborted();
  const cards=plans.map(({requests,skipped,cardId})=>{
   const table={},raw={},routes=[...skipped];
@@ -123,7 +134,9 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{}}){
    const value=results.get(path);
    if(diagnostics.has(path))raw[path]=diagnostics.get(path);
    if(value!=null)table[path]=value;
-   const omitted=path==='/api/reference-indexes'&&value?.historicalOnly?' · 原时点收盘参考，不可交易':path==='/api/state'&&excluded.length?' · 未采信 '+excluded.map(x=>x.key+'('+x.reason+')').join('、'):'';
+   const omitted=value?.result?.scope==='closing-measurements'?' · 收盘量价与规则覆盖，不含知识库':
+    value?.result?.source==='eastmoney+tencent'&&path==='/api/close-review-evidence'?' · 收盘两池逐股核对':
+    ['dated-close-scan','dated-close-digest','dated-close-labels','dated-close-sectors'].includes(value?.source)?' · 历史收盘复算':path==='/api/reference-indexes'&&value?.historicalOnly?' · 原时点收盘参考，不可交易':path==='/api/state'&&excluded.length?' · 未采信 '+excluded.map(x=>x.key+'('+x.reason+')').join('、'):'';
    routes.push({path,reason:failures.get(path)??(table[path]?'已读取'+omitted:'回包未通过')});
   }
   const context={role,...params,tradeDay:date,now:Date.now()};
@@ -137,7 +150,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{}}){
   }
   let facts;
   try{
-   facts=reviewCardFacts(cardId,table,raw,{code,date});
+   facts=reviewCardFacts(cardId,table,raw,{code,date,scan:state.closeScan});
    if(cardId==='C37'||cardId==='C38')facts.push(...radarCardCheck(cardId,raw,{code,date}));
    if(cardId==='C06'||cardId==='C29')facts.push(...closeCardCheck(cardId,table,{code,date}));
    if(cardId==='C36')facts.push(...preferencesCardCheck());

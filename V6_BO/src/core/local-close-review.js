@@ -4,27 +4,41 @@ const {readBoundedJson}=require('./bounded-evidence-json');
 const {dailySecurityIdentity,dailyKlineMetadataValid,dailyProviderRowsValid,
   dailyKlineResearchEvidenceValid}=require('./kline-source-continuity');
 const {quantHistoryConditions,quantAdjustment,quantRawScore}=require('./quant-history-conditions');
+const {tencentVolumeUnit}=require('./public-market');
 const {latestQuote}=require('./stock-measurements');
 const {localReviewContext}=require('./local-close-breadth');
 const {isJunkName}=require('../../analysis');
 
-function reviewSecurity(q,k,day,now) {
+function comparableHistory(q,k,day,now,providers=['tx']) {
   if (!q || !/^\d{6}$/.test(q.code) || typeof q.name!=='string' || q.name.length>64 ||
       q.tradeDate!==day || q.canTrade!==false || q.canNotify!==false ||
-      q.quoteSource!=='tencent' || q.volumeUnit!=='lots' || q.priceBasis!=='unadjusted' ||
+      q.quoteSource!=='tencent' || q.volumeUnit!==tencentVolumeUnit(q.code) || q.priceBasis!=='unadjusted' ||
       q.quoteAt<Date.parse(day+'T15:00:00+08:00') || latestQuote([q],q.code,now)!==q ||
-      isJunkName(q.name) || !Number.isFinite(q.floatCap) || q.floatCap<40e8 ||
       !Number.isFinite(q.pct) || !Number.isFinite(q.volume) || q.volume<=0) return null;
   const bars=k?.rows;
   if (!Array.isArray(bars) || bars.length<21 || bars.length>1000 ||
-      k.src!=='tx'||k.adjust!=='qfq'||k.volumeUnit!=='lots'||
+      !providers.includes(k.src)||k.adjust!=='qfq'||k.volumeUnit!=='lots'||
       dailySecurityIdentity(k,q.code)!=='matched' ||
       !dailyKlineMetadataValid(k,{expectedBasis:'qfq'}) || !dailyProviderRowsValid(bars,now) ||
       !dailyKlineResearchEvidenceValid(k,{observedAt:k.receivedAt,now}) ||
       bars.some(b=>b.turnover!=null&&(!Number.isFinite(b.turnover)||b.turnover<0))) return null;
   const last=bars.at(-1);
-  if(last.date!==day || last.close!==q.price || last.volume!==q.volume ||
+  if(last.date!==day || last.close!==q.price ||
      last.suspended===true || last.tradable===false) return null;
+  return bars;
+}
+function reviewSecurity(q,k,day,now,providers=['tx'],validated=null) {
+  if(!q||isJunkName(q.name)||!Number.isFinite(q.floatCap)||q.floatCap<40e8)return null;
+  const bars=comparableHistory(q,k,day,now,providers);
+  if(!bars)return null;
+  const last=bars.at(-1);
+  // The two-day turnover input uses today's quote and the preceding bar.
+  // A discrepancy in today's volume still vetoes volume-based strategies.
+  validated?.(bars);
+  if(q.volumeUnit==='shares'){
+    if(!Number.isSafeInteger(q.volume)||last.reportedVolumeShares!==q.volume||
+       last.volume!==Math.round(q.volume/100))return null;
+  }else if(last.volume!==q.volume)return null;
   const turnover=Number.isFinite(q.turnover)&&q.turnover>=0?q.turnover:null;
   const c=quantHistoryConditions(bars,q.pct,turnover);
   const rule=(id,match,reason)=>({id,state:match==null?'unknown':match?'hit':'miss',reason});
@@ -32,8 +46,9 @@ function reviewSecurity(q,k,day,now) {
     rule(id,null,'缺当日或前五日换手率，无法计算换手率倍数'):rule(id,match,reason);
   const row={code:q.code,name:q.name,price:q.price,pct:q.pct,turnover,turnoverRatio:c.turnoverRatio,
     quoteAt:q.quoteAt,receivedAt:q.receivedAt,historyAt:k.receivedAt,historyThrough:last.date,
-    historySource:'tx',historyBasis:'qfq',barCount:bars.length,
-    ma5:c.ma5,ma10:c.ma10,ma20:c.ma20,high20:c.high20,volume:q.volume,
+    historySource:k.src,historyBasis:'qfq',barCount:bars.length,
+    ma5:c.ma5,ma10:c.ma10,ma20:c.ma20,high20:c.high20,volume:last.volume,
+    reportedVolume:q.volume,reportedVolumeUnit:q.volumeUnit,
     volume5:c.volume5,previousVolume:bars.at(-2).volume,volumeUnit:'lots',
     rules:[
       rule(1,null,'缺全市场两日换手前百排名'),
@@ -78,4 +93,4 @@ function localCloseReview(state,directory,quotes,cache) {
       misses:rows.filter(r=>r.rules[i].state==='miss').length,
       unknown:rows.filter(r=>r.rules[i].state==='unknown').length})),rows};
 }
-module.exports={localCloseReview,reviewSecurity};
+module.exports={localCloseReview,reviewSecurity,comparableHistory};

@@ -39,6 +39,13 @@ test('automatic research coalesces reads, follows the next session and never re-
  assert.equal(first.research36.evaluations.length,36);assert.equal(first.research36.pipeline.barsUsed,first.stock.bars.length);
  assert.equal(first.history,null);assert.equal(first.canTrade,false);
  publicRecord={day:friday,facts:{status:'封住'}};
+ const {closeMeasurements}=require('../src/research/automatic-research');
+ const measurement=closeMeasurements(first,symbol,friday);
+ assert.equal(measurement.observations[0].value,first.stock.bars.at(-1).close);
+ assert.equal(Object.values(measurement.byRule).flat().length,36);
+ assert.equal(closeMeasurements(first,symbol,monday),null);
+ assert.equal(closeMeasurements({...first,stock:{...first.stock,observedAt:close(monday)}},symbol,friday),null);
+ assert.equal(closeMeasurements({...first,research36:{...first.research36,canTrade:true}},symbol,friday),null);
  const supplemented=await run(symbol);assert.deepEqual(supplemented.publicReview,publicRecord);
  assert.notEqual(supplemented.publicReview,publicRecord);assert.ok(Object.isFrozen(supplemented));
  assert.throws(()=>{supplemented.publicReview.facts.status='mutated';},TypeError);

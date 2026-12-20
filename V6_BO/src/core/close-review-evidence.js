@@ -406,3 +406,64 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
 }
 
 module.exports={createCloseReviewReader,summarizePromotion,seatFrom,marketTurnover,reasonFromF10,thsDailyBrief,fetchThsDailyBrief};
+
+// Compare final prices and percentage changes with a separately received
+// closing tape. This does not certify the vendor's intraday seal timestamps.
+function pairedClosePrices(report,context,day,now=Date.now()){
+ const pair=report?.poolPair,at=pair?.originalPairReceivedAt;
+ if(context?.breadth?.day!==day||report?.day!==day||report.source!=='东方财富'||
+    poolBad(report)||poolBad(pair)||report.poolRejections||pair.compatible!==true||
+    !['same-read-batch','retained-same-pair'].includes(pair.basis)||pair.canTrade!==false||
+    !Number.isSafeInteger(at)||at<Date.parse(day+'T15:00:00+08:00')||at>now||
+    !completePool(report.sealed,day)||!completePool(report.broken,day)||
+    !samePoolScope(report.sealed,report.broken))return null;
+ const quotes=new Map(Array.from(context.observations(),q=>[q.code,q]));
+ const seen=new Set(),items=[];
+ for(const kind of ['sealed','broken']){
+  const pool=report[kind];
+  if(pool.source!=='eastmoney'||pool.unit!=='CNY'||pool.dateMatched!==true||
+     pool.status!=='observed-unverified'||pool.requestedDate!==day)return null;
+  for(const r of pool.records){
+   const q=quotes.get(r.symbol);
+   if(!q||seen.has(r.symbol)||q.name!==r.name||q.price!==r.price||q.tradeDate!==day||
+      !Number.isFinite(r.changePct)||!Number.isFinite(q.pct)||Math.abs(q.pct-r.changePct)>.011||
+      q.quoteSource!=='tencent'||q.canTrade!==false||q.canNotify!==false)return null;
+   seen.add(q.code);
+   items.push({code:q.code,name:q.name,kind,price:q.price,pct:q.pct,reportedPct:r.changePct,
+    quoteAt:q.quoteAt,receivedAt:q.receivedAt});
+  }
+ }
+ const sealed=report.sealed.records.length,broken=report.broken.records.length;
+ if(!items.length||report.sealRate!==sealed/items.length)return null;
+ return {day,sealed,broken,sealRate:report.sealRate,items,source:'eastmoney+tencent',
+  poolReceivedAt:at,knownAt:Math.max(at,context.breadth.knownAt),historicalOnly:true,
+  intradayTimeVerified:false,canTrade:false,canNotify:false,decisionUsable:false};
+}
+module.exports.pairedClosePrices=pairedClosePrices;
+
+// Only the two dated pools provide sector membership here. The public
+// industry label is kept verbatim and never expanded into a full roster.
+function datedMainline(report,context,day,compute){
+ const pair=pairedClosePrices(report,context,day);
+ if(!pair||!pair.sealed)return null;
+ const ztPool=[],members=[];
+ for(const kind of ['sealed','broken'])for(const row of report[kind].records){
+  const sector=row.industry;
+  if(typeof sector!=='string'||!sector.trim()||sector==='未知'||sector.length>48||Object.hasOwn(Object.prototype,sector)){
+   if(kind==='sealed')return null;
+   continue;
+  }
+  const member={code:row.symbol,name:row.name,sector,kind};
+  members.push(member);
+  if(kind==='sealed'){
+   if(!Number.isSafeInteger(row.consecutiveLimits)||row.consecutiveLimits<1)return null;
+   ztPool.push({...member,limitUpCount:row.consecutiveLimits});
+  }
+ }
+ const top=compute({ztPool,ztDay:day,sectors:[]})?.items;
+ if(!top?.length)return null;
+ return {day,source:'eastmoney+tencent',knownAt:pair.knownAt,sealed:pair.sealed,broken:pair.broken,
+  members,top:top.map(({sector,count,maxLb,lbSum})=>({sector,count,maxLb,lbSum,points:2*count+lbSum})),
+  historicalOnly:true,fullMarketVerified:false,canTrade:false,canNotify:false};
+}
+module.exports.datedMainline=datedMainline;

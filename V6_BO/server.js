@@ -6390,9 +6390,10 @@ function boardHeight(row) {
   if (row?.streakCont === false || !Number.isSafeInteger(row?.limitUpCount)) return null;
   return row.limitUpCount > 0 || (row.limitUpCount === 0 && row.strong === true) ? row.limitUpCount : null;
 }
-function computeMainline() {
+function computeMainline() { return computeMainlineFor(S); }
+function computeMainlineFor(S) {
   if (!S.ztPool.length) return null;
-  const stats = {};
+  const stats = Object.create(null);
   for (const z of S.ztPool) {
     // 主线必须是行业/题材，地域板块（长江三角/浙江板块…）与泛概念黑名单一律不算
     // （兜底：sectorOfStock 已过滤过一层，这里再挡一次，防止别的路径绕过来）
@@ -15273,6 +15274,21 @@ function loadMarketSnapshot() {
 // ⛔ 条件文本存在部分歧义，按最合理交易语义实现，并在理由中显式列出实际判据。
 const { createV6MatchesSnapshotStore } = require('./src/core/v6-matches-snapshot');
 const v6MatchesSnapshotStore = createV6MatchesSnapshotStore({file:path.join(__dirname,'data','v6-matches-display-snapshot.json'),onError:code=>console.error('[matches-display-snapshot] '+code)});
+const closeScanRuntime=process.env.V6_CLOSE_HISTORY_DIR&&process.env.V6_LOCAL_BREADTH_DIR?
+  require('./src/server/close-scan-runtime').createCloseScanRuntime({
+    directory:process.env.V6_LOCAL_BREADTH_DIR,
+    archiveFiles:['close-review-limit-pools.json','close-review-reports'].map(file=>path.join(__dirname,'data',file)),
+    sectorsOf:day=>{
+      const state={marketClock:{trading:false},closeSession:{day,archiveOnlyRead:true}};
+      const context=require('./src/core/local-close-breadth').localReviewContext(state,process.env.V6_LOCAL_BREADTH_DIR);
+      return require('./src/core/close-review-evidence').datedMainline(readCloseReviewEvidence.retained(day),context,day,computeMainlineFor);
+    },
+    histories:process.env.V6_CLOSE_HISTORY_DIR.split(path.delimiter).filter(Boolean),
+    dayOf:()=>{
+      const session=marketDisplaySession();
+      return session.trading?null:require('./src/core/closing-card-snapshot').closeDisplayDay(session,previousResearchDay);
+    },warn:()=>console.warn('[close-scan] 收盘归档缺失或无法核实')
+  }):null;
 let _quantPicksCache = { ts: 0, data: null, busy: false };
 let lastQuantWarmAt=null;
 function warmQuantPublication(session,now=Date.now()){
@@ -26747,6 +26763,14 @@ function handle(req, res, u, body) {
   if (p === '/api/learnall-status' && req.method === 'GET') {
     const laTok = (u.searchParams && u.searchParams.get('token')) || '';
     if (!requireEditor(res, laTok, req)) return;
+    if(u.searchParams.get('scope')==='close'){
+      res.setHeader('Cache-Control','private, no-store');
+      const scan=closeScanRuntime?.read();
+      if(!scan?.learning?.n||u.searchParams.getAll('day').length!==1||u.searchParams.getAll('scope').length!==1||
+         u.searchParams.get('day')!==scan.day)return json(res,{ok:false,error:'该收盘批次尚无可核实的历史标签'});
+      return json(res,{ok:true,source:'dated-close-labels',day:scan.day,snapshotId:scan.snapshotId,knownAt:scan.knownAt,
+        historicalOnly:true,canTrade:false,canNotify:false,decisionUsable:false,...scan.learning},req);
+    }
     const db = laDb() || LEARNALL.load();
     const days = Object.keys(db.days || {}).sort();
     const lastDay = days.length ? days[days.length - 1] : '';
@@ -28232,6 +28256,12 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if(p==='/api/research/public-sectors'){
     if(!requireEditor(res,req.__tok,req))return;
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
+    if(req.method==='GET'&&u.searchParams.get('scope')==='close'){
+      const scan=closeScanRuntime?.read();
+      if(!scan?.sectors||u.searchParams.getAll('scope').length!==1||u.searchParams.getAll('day').length!==1||
+         scan.day!==u.searchParams.get('day'))return reply(200,{ok:false,error:'收盘板块证据未齐'});
+      return reply(200,{ok:true,result:scan.sectors,snapshotId:scan.snapshotId,source:'dated-close-sectors'});
+    }
     if(!['GET','POST'].includes(req.method))return reply(405,{ok:false,error:'仅允许GET或POST'});
     if(Buffer.byteLength(body||'','utf8')>8192)return reply(413,{ok:false,error:'板块请求超过8KiB'});
     let input={};if(req.method==='POST')try{const b=JSON.parse(body||'{}');if(!b||Array.isArray(b)||typeof b!=='object')throw Error();input={boards:b.boards};}catch{return reply(400,{ok:false,error:'需要板块选择对象'});}
@@ -28966,7 +28996,14 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         return row?{...row,knownAt:watch.knownAt}:null;
       }
     });
-    return automaticResearch(u.searchParams.get('symbol')).then(result=>reply(200,{ok:true,result,reuse:automaticResearch.reuseStats()}),
+    const measures=u.searchParams.get('view')==='measurements',symbol=u.searchParams.get('symbol');
+    if(measures&&(u.searchParams.getAll('symbol').length!==1||!/^\d{6}$/.test(symbol)||
+      u.searchParams.getAll('date').length!==1||u.searchParams.get('date')!==latestResearchClose()))
+      return reply(400,{ok:false,error:'请指定证券及最近已收盘交易日'});
+    return automaticResearch(symbol).then(data=>{
+      const result=measures?require('./src/research/automatic-research').closeMeasurements(data,symbol,u.searchParams.get('date')):data;
+      return result?reply(200,{ok:true,result,reuse:automaticResearch.reuseStats()}):reply(422,{ok:false,error:'原始行情和策略时点不一致'});
+    },
       e=>reply(422,{ok:false,error:String(e.message).slice(0,180),reuse:automaticResearch.reuseStats()}));
   }
   // Independent four-system rule audit. Never modifies production ranking.
@@ -29053,6 +29090,18 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   }
 
   // 多策略可视化数据：把原候选池接入新策略引擎，供前端展示评分、市场状态与命中原因。
+  if(req.method==='GET'&&['/api/strategy/dashboard','/api/v6/matches','/api/quant-picks'].includes(p)&&u.searchParams.get('scope')==='close'){
+    const scan=closeScanRuntime?.read(),params=u.searchParams;
+    res.setHeader('Cache-Control','private, no-store');
+    if(!scan||params.get('day')!==scan.day||params.getAll('day').length!==1||
+       params.has('board')&&params.get('board')!=='all'||params.has('force')||params.has('archiveOnly')||
+       ['limit','max','cursor','scope'].some(k=>params.getAll(k).length>1)||params.has('limit')&&params.has('max'))
+      return json(res,{ok:false,error:'收盘扫描日期、范围或参数不符'});
+    const size=params.get('limit')??params.get('max')??'50';
+    const kind=p==='/api/strategy/dashboard'?'scores':p==='/api/v6/matches'?'matches':'quant';
+    return json(res,require('./src/server/close-scan-runtime').page(scan,kind,/^\d+$/.test(size)?Number(size):NaN,params.get('cursor')||'',
+      kind==='quant'?closedMarketCard('quant','all',50):null));
+  }
   if (p === '/api/strategy/dashboard') {
     try {
       const score=(...values)=>{
@@ -29131,10 +29180,18 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       return reply(404,{ok:false,error:'请选择已收盘的交易日'});
     }
     const study=process.env.V6_ISOLATED_BOOT_SMOKE==='1'?{peek:d=>dabankeReview.peek(d),refresh:d=>dabankeReview.peek(d)}:dabankeReview;
-    const load=u.searchParams.get('retained')==='1'?Promise.resolve(history.retainedClose(day,readCloseReviewEvidence,study)):history.selectedClose({day,latest,recent,previousDay:previousResearchDay,seatsReady:day!==todayDate||minute>=1080,
+    const pairedArchive=u.searchParams.get('view')==='paired'?history.retainedClose(day,readCloseReviewEvidence,study,previousResearchDay(day)):null;
+    const load=pairedArchive?.poolPair?.compatible?Promise.resolve(pairedArchive):
+      u.searchParams.get('retained')==='1'?Promise.resolve(history.retainedClose(day,readCloseReviewEvidence,study)):history.selectedClose({day,latest,recent,previousDay:previousResearchDay,seatsReady:day!==todayDate||minute>=1080,
       readCore:readCloseReviewEvidence,readStudy:study,serveAfterMs:350});
     return load.then(async result=>{
       if(!result)return reply(recent.includes(day)?503:404,{ok:false,error:recent.includes(day)?'公开渠道尚未返回这一天的收盘回执':'服务端尚未归档该交易日的复盘'});
+      if(u.searchParams.get('view')==='paired'){
+        const state=sharedMarketRead('state',isEditorReq(req,''));
+        const context=require('./src/core/local-close-breadth').localReviewContext(state,process.env.V6_LOCAL_BREADTH_DIR);
+        const evidence=require('./src/core/close-review-evidence').pairedClosePrices(result,context,day);
+        return reply(200,evidence?{ok:true,result:evidence}:{ok:false,error:'收盘两池与独立行情未能逐股核对'});
+      }
       const extraFacts=result.dabanke?require('./src/research/dabanke-review').stockFacts(result.dabanke,Date.now()):null;
       const emotion=await marketRecovery().emotionForDay(day).catch(()=>null);
       return reply(200,{ok:true,result:{...result,extraFacts,emotion},archived:day<latest});
@@ -29216,8 +29273,11 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     res.setHeader('Cache-Control','private, no-store');
     const breadth = process.env.V6_LOCAL_BREADTH_DIR
       ? require('./src/core/local-close-breadth').localCloseBreadth(state,process.env.V6_LOCAL_BREADTH_DIR) : null;
-    const external=extData.archivedMargin(state,process.env.V6_LOCAL_BREADTH_DIR);
-    return json(res, {...state,authenticated,...(external?{external}:{}),...(breadth ? {localCloseBreadth:breadth} : {})});
+    const external=require('./src/core/dated-margin-pair').withMatchedMargin(state,process.env.V6_LOCAL_BREADTH_DIR,
+      extData.archivedMargin(state,process.env.V6_LOCAL_BREADTH_DIR));
+    const scan=breadth&&closeScanRuntime?.read();
+    const review=scan?require('./src/server/close-scan-runtime').display(state,breadth,scan):{};
+    return json(res, {...state,authenticated,...review,...(external?{external}:{}),...(breadth ? {localCloseBreadth:breadth} : {})});
   }
   if (p === '/api/decision-center/pick-review' && req.method==='GET'){
     res.setHeader('Cache-Control','private, no-store');
@@ -29418,6 +29478,17 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   // 手机速览页 /m 的精简数据源：只下发「一眼结论」所需字段（几十 KB 内）。
   // ⛔ 复用 /api/state 同源数据，不新写聚合口径（见 buildMobileDigest 注释）。
   if (p === '/api/mobile-digest') {
+    if(req.method==='GET'&&u.searchParams.get('scope')==='close'){
+      res.setHeader('Cache-Control','private, no-store');
+      const scan=closeScanRuntime?.read(),state=sharedMarketRead('mobile',isEditorReq(req,''));
+      const breadth=scan&&require('./src/core/local-close-breadth').localCloseBreadth(state,process.env.V6_LOCAL_BREADTH_DIR);
+      const dash=scan&&require('./src/server/close-scan-runtime').display(state,breadth,scan).reviewDashboard;
+      if(!dash||u.searchParams.getAll('scope').length!==1||u.searchParams.getAll('day').length!==1||
+        u.searchParams.get('day')!==scan.day)return json(res,{ok:false,error:'该交易日没有核实的收盘摘要'});
+      return json(res,{ok:true,source:'dated-close-digest',snapshotId:scan.snapshotId,snapshotDay:scan.day,
+        sessionRole:state.sessionRole,dashboard:{...dash,rows:dash.rows.slice(0,5)},marketClock:state.marketClock,
+        historicalOnly:true,liveCertified:false,canTrade:false,canNotify:false,decisionUsable:false});
+    }
     return json(res, sharedMarketRead('mobile',isEditorReq(req, '')));
   }
   // 手机速览页「量化选股」卡片数据源。

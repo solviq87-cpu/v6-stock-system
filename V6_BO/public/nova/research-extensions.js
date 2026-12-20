@@ -1,3 +1,4 @@
+import {mountScan} from './close-scan-panel.mjs';
 import {scanScoreLines} from './scan-score-readout.mjs';
 import {readAutomatic,automaticSummary,observationControls} from './automatic-research.js';
 import { tacticsCenter } from './tactics-view.js';
@@ -42,6 +43,7 @@ export function referenceStats(ctx){
 }
 function strategyDashboard(ctx){
  const p=pane(ctx,'策略引擎分解','查看现有评分引擎的市场状态、逐票贡献与命中原因。原始分数和硬过滤分别保留。');
+ mountScan(p.root,ctx.state,'/api/strategy/dashboard',url=>ctx.api(url,{signal:ctx.signal}));
  p.action('读取策略引擎',async()=>{
   try{return await ctx.api('/api/strategy/dashboard',{signal:ctx.signal});}
   catch(error){if(error.body?.code==='MARKET_INPUTS_INCOMPLETE')return error.body;throw error;}
