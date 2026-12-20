@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 809,
+    "已完成开发及验证": 810,
     "已完成开发、等待集成": 163,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 185,
+    "仍需实际开发": 184,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -433,8 +433,7 @@
       ],
       "development": [
         "FN078",
-        "FN086",
-        "FN087"
+        "FN086"
       ]
     }
   },
@@ -442,7 +441,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 356,
+  "candidateVerified": 357,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -4290,8 +4289,9 @@
       "id": "FN087",
       "signed": false,
       "reviewProof": "fayo-1149-research-workspaces.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-linked-study.json",
+      "state": 1,
+      "basis": "双宽编辑明确保存腾讯002077历史120根，跨端重复归档复用同一版本并读回，换股无记录。五条件一满足四待判。观看拒绝，错日不写，注入超时保留未知。仅研究，非真机或实时确认。"
     },
     {
       "id": "FN088",

@@ -13,7 +13,7 @@ import {readCardArchive,projectCardArchive} from './research-card-archive.mjs';
 import {quoteCrossCheckPanel} from './market.js';
 import {renderManualLearning} from './operations.js';
 import {renderKlineLearning} from './kline-learning-view.js';
-import {researchCode,readAutomatic,automaticSummary,onResearchRead,observationControls} from './automatic-research.js';
+import {researchCode,verifyLinkedStudy,readAutomatic,automaticSummary,onResearchRead,observationControls} from './automatic-research.js';
 import {appendResearchExtensions} from './research-extensions.js';
 import {projectNewsEvents} from './event-research.mjs';
 import {renderEvolution} from './evolution-view.js';
@@ -242,7 +242,7 @@ function renderReport(result,ctx,includeRules=true){
       facts([['日线截止',forecast.lastBarDate],['历史来源',forecast.source],['价格口径',forecast.priceBasis],
         ['研究截点',clock(linked.asOf)],['形态证据可知时间',clock(forecast.currentFormation?.availableAt)],
         ['有效收盘记录',forecast.coverage?.closedKnown],['提供记录',forecast.coverage?.provided],
-        ['记忆归档',({saved:'已保存','not-requested':'未请求保存'})[row.memory?.status]||'未确认保存']]),
+        ['记忆归档',row.memory?.status==='saved'?(row.memory.reused?'复用已保存版本 ':'已保存版本 ')+row.memory.revision:row.memory?.status==='not-requested'?'未请求保存':'未确认保存']]),
       dataTable([['原条件',c=>c.label],['判定',c=>({met:'满足',not_met:'未满足'})[c.status]||'待判'],['依据或缺项',c=>c.detail]],arr(row.conditions))));
   }
   const rows=r.ranked||r.items||r.candidateIntersection?.items||r.stocks;
@@ -1495,13 +1495,22 @@ function memory(ctx){
     if(context?.stockFlow?.symbol&&!symbols.includes(context.stockFlow.symbol))throw Error('资金证据与研究范围不一致。');
     if(context&&(!Number.isSafeInteger(context.retrievedAt)||context.retrievedAt>payload.asOf))throw Error('公开上下文在研究截点尚不可知，请使用当时已取得的证据。');
     payload.persist=!observe&&persist.checked;
-    const r=await request(ctx,'/api/research/linked-intelligence',payload);
-    const rows=r.result?.stocks;
-    if(r.result?.asOf!==payload.asOf||!Array.isArray(rows)||rows.length!==symbols.length||rows.some((s,i)=>s?.symbol!==symbols[i]||s.forecast?.symbol!==symbols[i]||s.forecast.asOf!==payload.asOf))throw Error('联动结果与本次股票或研究截点不一致。');
-    return observe?{result:{...automaticSummary(x),linkage:r.result}}:r;
+    if(selected.date)payload.selectedDay=selected.date;
+    else delete payload.selectedDay;
+    let r;
+    try{r=await request(ctx,'/api/research/linked-intelligence',payload);}
+    catch(error){
+      if(error.name==='TimeoutError'||error.body?.code==='LINKED_TIMEOUT'||/超过时限|超时/.test(error.message))
+        throw Error(payload.persist?'联动研究超时，保存状态未知，请先读取已归档记忆。':'联动研究超时，尚未取得本次结果。');
+      throw error;
+    }
+    const failed=verifyLinkedStudy(r.result,payload);
+    if(observe)return {result:{...automaticSummary(x),linkage:r.result}};
+    return {...r,failed};
   }
-  linkedStudy.action('分析联动证据',turn=>analyze(turn,false),{kind:'primary'});
-  linkedStudy.action('查看当前联动观察',turn=>analyze(turn,true),{archive:'linkage'});
+  linkedStudy.action('分析联动证据',turn=>analyze(turn,false),{kind:'primary',clearOnRead:true,
+    resultIssue:data=>data.failed.length?'未确认保存 '+data.failed.join('、')+'，请先核对已归档记忆。':''});
+  linkedStudy.action('查看当前联动观察',turn=>analyze(turn,true),{archive:'linkage',clearOnRead:true});
   return root;
 }
 // Consume the existing bounded source attempts separately from event evidence.

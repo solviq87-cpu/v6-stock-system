@@ -1,0 +1,649 @@
+{
+  "snapshotId": "d16ddebc0da9cd5a4400d9cf",
+  "paths": [
+    {
+      "width": 1440,
+      "receipt": {
+        "status": "saved",
+        "revision": 1,
+        "eventHash": "df60eb4220e2a9b49544bdef2076f0a07898fc0ab419a4e0cc14f64192f96506",
+        "reused": false,
+        "researchOnly": true,
+        "verifiedLive": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "otherRevisions": 0
+    },
+    {
+      "width": 390,
+      "receipt": {
+        "status": "saved",
+        "revision": 1,
+        "eventHash": "df60eb4220e2a9b49544bdef2076f0a07898fc0ab419a4e0cc14f64192f96506",
+        "reused": true,
+        "researchOnly": true,
+        "verifiedLive": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "otherRevisions": 0
+    }
+  ],
+  "forecast": {
+    "schemaVersion": 1,
+    "mode": "stock-history-intelligence",
+    "featureVersion": "stock-trend-momentum20-eod-v2",
+    "researchOnly": true,
+    "verifiedLive": false,
+    "canTrade": false,
+    "canNotify": false,
+    "symbol": "002077",
+    "asOf": 1797794506573,
+    "source": "tencent",
+    "priceBasis": "unadjusted",
+    "lastBarDate": "2026-12-18",
+    "targetDate": null,
+    "tradeDates": [
+      "2026-06-26",
+      "2026-06-29",
+      "2026-06-30",
+      "2026-07-01",
+      "2026-07-02",
+      "2026-07-03",
+      "2026-07-06",
+      "2026-07-07",
+      "2026-07-08",
+      "2026-07-09",
+      "2026-07-10",
+      "2026-07-13",
+      "2026-07-14",
+      "2026-07-15",
+      "2026-07-16",
+      "2026-07-17",
+      "2026-07-20",
+      "2026-07-21",
+      "2026-07-22",
+      "2026-07-23",
+      "2026-07-24",
+      "2026-07-27",
+      "2026-07-28",
+      "2026-07-29",
+      "2026-07-30",
+      "2026-07-31",
+      "2026-08-03",
+      "2026-08-04",
+      "2026-08-05",
+      "2026-08-06",
+      "2026-08-07",
+      "2026-08-10",
+      "2026-08-11",
+      "2026-08-12",
+      "2026-08-13",
+      "2026-08-14",
+      "2026-08-17",
+      "2026-08-18",
+      "2026-08-19",
+      "2026-08-20",
+      "2026-08-21",
+      "2026-08-24",
+      "2026-08-25",
+      "2026-08-26",
+      "2026-08-27",
+      "2026-08-28",
+      "2026-08-31",
+      "2026-09-01",
+      "2026-09-02",
+      "2026-09-03",
+      "2026-09-04",
+      "2026-09-07",
+      "2026-09-08",
+      "2026-09-09",
+      "2026-09-10",
+      "2026-09-11",
+      "2026-09-14",
+      "2026-09-15",
+      "2026-09-16",
+      "2026-09-17",
+      "2026-09-18",
+      "2026-09-21",
+      "2026-09-22",
+      "2026-09-23",
+      "2026-09-24",
+      "2026-09-28",
+      "2026-09-29",
+      "2026-09-30",
+      "2026-10-08",
+      "2026-10-09",
+      "2026-10-12",
+      "2026-10-13",
+      "2026-10-14",
+      "2026-10-15",
+      "2026-10-16",
+      "2026-10-19",
+      "2026-10-20",
+      "2026-10-21",
+      "2026-10-22",
+      "2026-10-23",
+      "2026-10-26",
+      "2026-10-27",
+      "2026-10-28",
+      "2026-10-29",
+      "2026-10-30",
+      "2026-11-02",
+      "2026-11-03",
+      "2026-11-04",
+      "2026-11-05",
+      "2026-11-06",
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12",
+      "2026-11-13",
+      "2026-11-16",
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26",
+      "2026-11-27",
+      "2026-11-30",
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10",
+      "2026-12-11",
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18"
+    ],
+    "minSamples": 20,
+    "coverage": {
+      "provided": 120,
+      "closedKnown": 120,
+      "eligibleFormationStates": 0,
+      "missing": [],
+      "latestFormationUsable": false
+    },
+    "evidenceProtocol": "post-close-research-v2",
+    "currentFormation": {
+      "status": "price-only-unverified",
+      "date": "2026-12-18",
+      "availableAt": 1797733904590,
+      "historicalEligible": false,
+      "patterns": {
+        "symbol": "002077",
+        "usable": true,
+        "positiveCount": 1,
+        "riskCount": 0,
+        "confluencePoints": 5,
+        "matched": [
+          {
+            "id": "momentum20_above_ma50",
+            "label": "20日动量强于50日线",
+            "side": "bullish",
+            "pool": "强势启动池",
+            "status": "matched",
+            "detail": "20日涨幅≥5%，收盘价在MA50之上",
+            "requiredBars": 50
+          }
+        ],
+        "checks": [
+          {
+            "id": "red_three_soldiers",
+            "label": "红三兵",
+            "side": "bullish",
+            "pool": "K线看涨池",
+            "status": "not_matched",
+            "detail": "连续三根有实体的阳线，收盘和低点抬高；不保证见底",
+            "requiredBars": 3
+          },
+          {
+            "id": "three_black_crows",
+            "label": "三只乌鸦",
+            "side": "bearish",
+            "pool": "形态风险池",
+            "status": "not_matched",
+            "detail": "连续三根较强阴线，收盘和高点降低",
+            "requiredBars": 3
+          },
+          {
+            "id": "bullish_engulfing",
+            "label": "看涨吞没",
+            "side": "bullish",
+            "pool": "K线看涨池",
+            "status": "not_matched",
+            "detail": "前阴后阳，后者实体包住前者实体",
+            "requiredBars": 2
+          },
+          {
+            "id": "bearish_engulfing",
+            "label": "看跌吞没",
+            "side": "bearish",
+            "pool": "形态风险池",
+            "status": "not_matched",
+            "detail": "前阳后阴，后者实体包住前者实体",
+            "requiredBars": 2
+          },
+          {
+            "id": "hammer_rebound",
+            "label": "下跌后锤头线",
+            "side": "bullish",
+            "pool": "K线看涨池",
+            "status": "not_matched",
+            "detail": "此前下行，末根下影线至少是实体两倍；需后续确认",
+            "requiredBars": 7
+          },
+          {
+            "id": "shooting_star",
+            "label": "上涨后射击之星",
+            "side": "bearish",
+            "pool": "形态风险池",
+            "status": "not_matched",
+            "detail": "此前上行，末根上影线至少是实体两倍",
+            "requiredBars": 7
+          },
+          {
+            "id": "morning_star",
+            "label": "早晨之星",
+            "side": "bullish",
+            "pool": "K线看涨池",
+            "status": "not_matched",
+            "detail": "长阴、短实体、长阳收复首日实体中点",
+            "requiredBars": 3
+          },
+          {
+            "id": "evening_star",
+            "label": "黄昏之星",
+            "side": "bearish",
+            "pool": "形态风险池",
+            "status": "not_matched",
+            "detail": "长阳、短实体、长阴跌破首日实体中点",
+            "requiredBars": 3
+          },
+          {
+            "id": "ma5_ma20_volume",
+            "label": "MA5/MA20金叉放量",
+            "side": "bullish",
+            "pool": "强势启动池",
+            "status": "not_matched",
+            "detail": "MA5由下上穿MA20，当前量≥前20日均量1.5倍",
+            "requiredBars": 21
+          },
+          {
+            "id": "breakout20_liquid",
+            "label": "20日新高放量突破",
+            "side": "bullish",
+            "pool": "强势启动池",
+            "status": "insufficient_data",
+            "detail": "收盘突破此前20日最高价，阳线、上行、量≥1.5倍、成交额≥1亿元",
+            "requiredBars": 21
+          },
+          {
+            "id": "high_tight_flag",
+            "label": "高位旗形缩量整理",
+            "side": "bullish",
+            "pool": "趋势整理池",
+            "status": "not_matched",
+            "detail": "40日高低比>1.6；10日高低比<1.15；整理低点≥40日高点80%；当日量<前20日均量60%",
+            "requiredBars": 40
+          },
+          {
+            "id": "momentum20_above_ma50",
+            "label": "20日动量强于50日线",
+            "side": "bullish",
+            "pool": "强势启动池",
+            "status": "matched",
+            "detail": "20日涨幅≥5%，收盘价在MA50之上",
+            "requiredBars": 50
+          },
+          {
+            "id": "breakdown20_volume",
+            "label": "20日低点放量破位",
+            "side": "bearish",
+            "pool": "形态风险池",
+            "status": "not_matched",
+            "detail": "收盘跌破此前20日低点，量≥前20日均量1.5倍",
+            "requiredBars": 21
+          },
+          {
+            "id": "heavy_distribution",
+            "label": "放量长阴",
+            "side": "bearish",
+            "pool": "形态风险池",
+            "status": "not_matched",
+            "detail": "当日跌幅≥3%，阴线且成交量≥前20日均量2倍",
+            "requiredBars": 21
+          },
+          {
+            "id": "ma5_ma20_death_cross",
+            "label": "MA5/MA20死叉",
+            "side": "bearish",
+            "pool": "形态风险池",
+            "status": "not_matched",
+            "detail": "MA5由上向下跌破MA20",
+            "requiredBars": 21
+          },
+          {
+            "id": "limit_up_shakeout_main",
+            "label": "主板涨停后洗盘候选",
+            "side": "bullish",
+            "pool": "短线热点池",
+            "status": "insufficient_data",
+            "detail": "仅限明确10%涨跌幅主板；昨近涨停、今放量阴线且未破昨收",
+            "requiredBars": 3
+          },
+          {
+            "id": "support_stabilization",
+            "label": "缩量支撑企稳候选",
+            "side": "bullish",
+            "pool": "趋势整理池",
+            "status": "not_matched",
+            "detail": "阶段高点回落≥2ATR14、RSI在30~55、缩量≤70%、未明显新低、收阳确认",
+            "requiredBars": 21
+          }
+        ],
+        "inputs": {
+          "end": "2026-12-18",
+          "close": 14.63,
+          "prior20": "2026-11-20",
+          "close20": 11.7,
+          "ma50": 12.4526,
+          "ma5": 13.975999999999999,
+          "ma20": 13.500499999999997,
+          "ma5Prev": 13.608,
+          "ma20Prev": 13.354,
+          "vol20": 67598975,
+          "atr14": 0.8714285714285713,
+          "rsi14": 52.32974910394266
+        },
+        "note": "独立研究分，仅表示匹配条件数；未经收益率校准，不加入V6正式总分"
+      },
+      "researchOnly": true,
+      "verifiedLive": false,
+      "canTrade": false,
+      "canNotify": false
+    },
+    "patterns": {
+      "symbol": "002077",
+      "usable": true,
+      "positiveCount": 1,
+      "riskCount": 0,
+      "confluencePoints": 5,
+      "matched": [
+        {
+          "id": "momentum20_above_ma50",
+          "label": "20日动量强于50日线",
+          "side": "bullish",
+          "pool": "强势启动池",
+          "status": "matched",
+          "detail": "20日涨幅≥5%，收盘价在MA50之上",
+          "requiredBars": 50
+        }
+      ],
+      "checks": [
+        {
+          "id": "red_three_soldiers",
+          "label": "红三兵",
+          "side": "bullish",
+          "pool": "K线看涨池",
+          "status": "not_matched",
+          "detail": "连续三根有实体的阳线，收盘和低点抬高；不保证见底",
+          "requiredBars": 3
+        },
+        {
+          "id": "three_black_crows",
+          "label": "三只乌鸦",
+          "side": "bearish",
+          "pool": "形态风险池",
+          "status": "not_matched",
+          "detail": "连续三根较强阴线，收盘和高点降低",
+          "requiredBars": 3
+        },
+        {
+          "id": "bullish_engulfing",
+          "label": "看涨吞没",
+          "side": "bullish",
+          "pool": "K线看涨池",
+          "status": "not_matched",
+          "detail": "前阴后阳，后者实体包住前者实体",
+          "requiredBars": 2
+        },
+        {
+          "id": "bearish_engulfing",
+          "label": "看跌吞没",
+          "side": "bearish",
+          "pool": "形态风险池",
+          "status": "not_matched",
+          "detail": "前阳后阴，后者实体包住前者实体",
+          "requiredBars": 2
+        },
+        {
+          "id": "hammer_rebound",
+          "label": "下跌后锤头线",
+          "side": "bullish",
+          "pool": "K线看涨池",
+          "status": "not_matched",
+          "detail": "此前下行，末根下影线至少是实体两倍；需后续确认",
+          "requiredBars": 7
+        },
+        {
+          "id": "shooting_star",
+          "label": "上涨后射击之星",
+          "side": "bearish",
+          "pool": "形态风险池",
+          "status": "not_matched",
+          "detail": "此前上行，末根上影线至少是实体两倍",
+          "requiredBars": 7
+        },
+        {
+          "id": "morning_star",
+          "label": "早晨之星",
+          "side": "bullish",
+          "pool": "K线看涨池",
+          "status": "not_matched",
+          "detail": "长阴、短实体、长阳收复首日实体中点",
+          "requiredBars": 3
+        },
+        {
+          "id": "evening_star",
+          "label": "黄昏之星",
+          "side": "bearish",
+          "pool": "形态风险池",
+          "status": "not_matched",
+          "detail": "长阳、短实体、长阴跌破首日实体中点",
+          "requiredBars": 3
+        },
+        {
+          "id": "ma5_ma20_volume",
+          "label": "MA5/MA20金叉放量",
+          "side": "bullish",
+          "pool": "强势启动池",
+          "status": "not_matched",
+          "detail": "MA5由下上穿MA20，当前量≥前20日均量1.5倍",
+          "requiredBars": 21
+        },
+        {
+          "id": "breakout20_liquid",
+          "label": "20日新高放量突破",
+          "side": "bullish",
+          "pool": "强势启动池",
+          "status": "insufficient_data",
+          "detail": "收盘突破此前20日最高价，阳线、上行、量≥1.5倍、成交额≥1亿元",
+          "requiredBars": 21
+        },
+        {
+          "id": "high_tight_flag",
+          "label": "高位旗形缩量整理",
+          "side": "bullish",
+          "pool": "趋势整理池",
+          "status": "not_matched",
+          "detail": "40日高低比>1.6；10日高低比<1.15；整理低点≥40日高点80%；当日量<前20日均量60%",
+          "requiredBars": 40
+        },
+        {
+          "id": "momentum20_above_ma50",
+          "label": "20日动量强于50日线",
+          "side": "bullish",
+          "pool": "强势启动池",
+          "status": "matched",
+          "detail": "20日涨幅≥5%，收盘价在MA50之上",
+          "requiredBars": 50
+        },
+        {
+          "id": "breakdown20_volume",
+          "label": "20日低点放量破位",
+          "side": "bearish",
+          "pool": "形态风险池",
+          "status": "not_matched",
+          "detail": "收盘跌破此前20日低点，量≥前20日均量1.5倍",
+          "requiredBars": 21
+        },
+        {
+          "id": "heavy_distribution",
+          "label": "放量长阴",
+          "side": "bearish",
+          "pool": "形态风险池",
+          "status": "not_matched",
+          "detail": "当日跌幅≥3%，阴线且成交量≥前20日均量2倍",
+          "requiredBars": 21
+        },
+        {
+          "id": "ma5_ma20_death_cross",
+          "label": "MA5/MA20死叉",
+          "side": "bearish",
+          "pool": "形态风险池",
+          "status": "not_matched",
+          "detail": "MA5由上向下跌破MA20",
+          "requiredBars": 21
+        },
+        {
+          "id": "limit_up_shakeout_main",
+          "label": "主板涨停后洗盘候选",
+          "side": "bullish",
+          "pool": "短线热点池",
+          "status": "insufficient_data",
+          "detail": "仅限明确10%涨跌幅主板；昨近涨停、今放量阴线且未破昨收",
+          "requiredBars": 3
+        },
+        {
+          "id": "support_stabilization",
+          "label": "缩量支撑企稳候选",
+          "side": "bullish",
+          "pool": "趋势整理池",
+          "status": "not_matched",
+          "detail": "阶段高点回落≥2ATR14、RSI在30~55、缩量≤70%、未明显新低、收阳确认",
+          "requiredBars": 21
+        }
+      ],
+      "inputs": {
+        "end": "2026-12-18",
+        "close": 14.63,
+        "prior20": "2026-11-20",
+        "close20": 11.7,
+        "ma50": 12.4526,
+        "ma5": 13.975999999999999,
+        "ma20": 13.500499999999997,
+        "ma5Prev": 13.608,
+        "ma20Prev": 13.354,
+        "vol20": 67598975,
+        "atr14": 0.8714285714285713,
+        "rsi14": 52.32974910394266
+      },
+      "note": "独立研究分，仅表示匹配条件数；未经收益率校准，不加入V6正式总分"
+    },
+    "direction": {
+      "status": "insufficient-samples",
+      "probability": null,
+      "samples": 0,
+      "wins": 0,
+      "confidenceInterval": null,
+      "confidenceLevel": 0.95,
+      "trainedThrough": null,
+      "method": "laplace-conditional-frequency",
+      "sampleDependence": "same-stock daily observations may overlap",
+      "state": null,
+      "outOfSample": {
+        "evaluated": 0,
+        "brier": null,
+        "baselineBrier": null,
+        "brierSkill": null,
+        "method": "rolling-prediction-before-next-session-label",
+        "prospective": false
+      }
+    },
+    "limitUp": {
+      "status": "insufficient-samples",
+      "probability": null,
+      "samples": 0,
+      "wins": 0,
+      "confidenceInterval": null,
+      "confidenceLevel": 0.95,
+      "trainedThrough": null,
+      "method": "laplace-conditional-frequency",
+      "sampleDependence": "same-stock daily observations may overlap",
+      "state": null,
+      "outOfSample": {
+        "evaluated": 0,
+        "brier": null,
+        "baselineBrier": null,
+        "brierSkill": null,
+        "method": "rolling-prediction-before-next-session-label",
+        "prospective": false
+      }
+    },
+    "uncertainty": "历史条件频率与Wilson区间；同股样本相关，非统计独立认证。样本不足不输出概率。",
+    "limitations": [
+      "方向标签为下个明确交易日收盘相对本日收盘，不是可成交净收益",
+      "涨停标签仅使用未复权价格和逐日预先已知的涨停价/参考价",
+      "当前市场、情绪、板块和资金上下文不回填历史样本"
+    ],
+    "inputFingerprint": "e57a3d1c517d3962463bb4de2eedecd39c8761c7d45e074e50983a26e7db2deb"
+  },
+  "conditions": [
+    {
+      "id": "closed-causal-history",
+      "label": "完整且时点有效的历史",
+      "status": "unknown",
+      "detail": "逐日来源、可得时点和交易状态校验"
+    },
+    {
+      "id": "technical-pattern",
+      "label": "已确认的看涨形态",
+      "status": "met",
+      "detail": "20日动量强于50日线"
+    },
+    {
+      "id": "market-breadth",
+      "label": "同日市场上涨家数占比≥60%",
+      "status": "unknown",
+      "detail": "需同日20分钟内、覆盖率≥80%的独立宽度证据"
+    },
+    {
+      "id": "sector-relative-strength",
+      "label": "同日所属板块相对强度≥70",
+      "status": "unknown",
+      "detail": "需同日20分钟内的原始板块观测；不回填过去"
+    },
+    {
+      "id": "observed-stock-flow",
+      "label": "同日订单规模估算主力净额为正",
+      "status": "unknown",
+      "detail": "东财订单大小分类口径；日累计证据须满足本地收盘时点，不等于机构真实资金进出"
+    }
+  ],
+  "viewerLocked": true,
+  "ambiguous": 400,
+  "wrongDay": 422,
+  "timeoutInjected": true,
+  "notifications": 0
+}

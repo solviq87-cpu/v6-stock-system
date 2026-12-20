@@ -1354,8 +1354,22 @@ def build():
             and positions107['valuation']=='incomplete' and positions107['muted'] is True
             and positions107['unchangedPaper']==['pool','pre'] and positions107['fired']==positions107['notifications']==0
             and re.fullmatch('[0-9]{1,2}:[0-9]{2}:[0-9]{2}',positions107['time']),'申报跨页写入或权限边界错误')
+    linked_file,linked108=receipt('linked-study')
+    forecast108=linked108['forecast']
+    paths108=linked108['paths']
+    require(linked108['snapshotId']==pool['snapshotId'] and forecast108['symbol']=='002077'
+            and forecast108['source']=='tencent' and forecast108['lastBarDate']==pool['day']
+            and forecast108['coverage']['provided']==forecast108['coverage']['closedKnown']==120
+            and [c['status'] for c in linked108['conditions']]==['unknown','met','unknown','unknown','unknown']
+            and [(p['width'],p['receipt']['reused'],p['otherRevisions']) for p in paths108]==[(1440,False,0),(390,True,0)]
+            and len({p['receipt']['eventHash'] for p in paths108})==1
+            and all(r['status']=='saved' and r['revision']==1 and r['researchOnly']
+                    and not any(r[k] for k in ('canTrade','canNotify','verifiedLive')) for r in (p['receipt'] for p in paths108))
+            and linked108['viewerLocked'] and linked108['ambiguous']==400 and linked108['wrongDay']==422
+            and linked108['timeoutInjected'] and linked108['notifications']==0,'联动研究归档或条件状态不一致')
     batch={}
     for ids,file,reason in [
+        (['FN087'],linked_file,'双宽编辑明确保存腾讯002077历史120根，跨端重复归档复用同一版本并读回，换股无记录。五条件一满足四待判。观看拒绝，错日不写，注入超时保留未知。仅研究，非真机或实时确认。'),
         (['C08','C09'],positions_file,'临时双端以真实历史价申报，跨页更改资本后拒绝旧草稿，暂停与恢复按布尔回读。缺价不报安全，巡检零触发，两模拟账不变，无券商操作或实发。'),
         (['C14'],visibility_file,'隔离原表单两种口令不一致阻断并取消清空，结合原双身份实际改密、编辑重新登录与观看口令回读。未验证外部验证码投递。'),
         (['C33'],visibility_file,'双宽诊断及本次标签核对。安装提交未知保持未知，不用版本标签替代部署证据。未绑定号码无实值。'),
