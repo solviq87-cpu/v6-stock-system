@@ -1,6 +1,6 @@
 import {h,dateTime} from './ui.js';
 import {PUBLISHED_RESEARCH} from './published-research-data.mjs';
-import {readPublishedResearch,publicationScope,RESEARCH_FIELD_STATES} from './published-research-contract.mjs';
+import {createPublicationReader,publicationScope,RESEARCH_FIELD_STATES} from './published-research-contract.mjs';
 import {cardSurface,evidenceFacts,cardState} from './card-system.mjs';
 
 // Read-only DTL/QS status projection over already verified sealed
@@ -60,19 +60,24 @@ function producerBlock(name,p,symbol){
    h('p',{class:'fy-muted'},'封存事后研究，非实时行情；缺口字段不补零、不生成曲线。摘要匹配只核对给定档案，不认证供应商、全市场、成交或策略效果。')));
 }
 
-export function createResearchStatusCard(ctx,{entries=PUBLISHED_RESEARCH,getScope=()=>({})}={}){
+export function createResearchStatusCard(ctx,{entries=PUBLISHED_RESEARCH,verify=createPublicationReader(),getScope=()=>({})}={}){
  const live=()=>ctx.canEdit===true&&ctx.role==='edit'&&!ctx.signal?.aborted;
  const body=h('div',{class:'fy-stack'});
  const root=cardSurface('research',{class:'fy-research-status','data-research-status':true},
   h('header',{},h('span',{class:'fy-eyebrow'},'DTL / QS · 只读状态'),h('h3',{},'数字孪生与量化研究状态')),
   h('p',{class:'fy-muted'},'核心摘要来自已核对封存成果；展开查看字段缺口与证据边界。'),
   body);
- let sourceEntries=Array.isArray(entries)&&entries.length<=20?structuredClone(entries):[];
- let records=null,turn=0;
+ let sourceEntries=Array.isArray(entries)&&entries.length<=20?structuredClone(entries):null;
+ let records=null,turn=0,failure='';
  function paint(note){
   if(!live()){root.hidden=true;return;}
   root.hidden=false;
   const scope=getScope()||{};
+  if(!records&&failure){
+   body.replaceChildren(h('p',{class:'fy-note',role:'status'},failure));
+   root.dataset.researchStatus='blocked';return;
+  }
+  note=note||failure;
   if(!records){body.replaceChildren(cardState({state:'loading',reason:note||'正在核对封存成果与回执…',source:'published-research 合同',scope:'封存目录',at:'未知'}));return;}
   const status=projectResearchStatus(records,{asOf:scope.asOf,symbol:scope.symbol||''});
   if(status.scopeStatus==='invalid-cutoff'){
@@ -83,28 +88,25 @@ export function createResearchStatusCard(ctx,{entries=PUBLISHED_RESEARCH,getScop
    ...(note?[h('p',{class:'fy-note',role:'status'},note)]:[]),
    h('p',{class:'fy-muted'},'研究截点 '+dateTime(status.asOf)+(status.laterPublications?' · 截点之后收录的成果未纳入。':'')),
    ...PRODUCERS.map(name=>producerBlock(name,status.byProducer[name],scope.symbol||'')));
-  root.dataset.researchStatus='ready';
+  root.dataset.researchStatus=failure?'retained':'ready';
  }
  async function read(){
   if(!live())return false;
   const id=++turn;paint();
-  const results=await Promise.allSettled(sourceEntries.map(readPublishedResearch));
+  const accepted=await verify(sourceEntries);
   if(id!==turn||!live())return false;
-  const accepted=results.filter(x=>x.status==='fulfilled').map(x=>x.value);
-  // Failure retains the previous verified card; never blank it or mark
-  // unverified publications as a new successful status.
-  if(results.length&&accepted.length!==results.length||new Set(accepted.map(r=>r.entry.sourceCommit+':'+r.entry.sha256)).size!==accepted.length){
-   if(records)paint('新发布未能完整核对，保留原状态卡；未作为新结果展示。');
-   else{records=[];paint('封存成果未能核对，未展示研究数值。');}
-   return false;
+  if(!accepted){
+   failure=records?'新发布未能完整核对，保留原状态卡；未作为新结果展示。':'封存成果未能核对，未展示研究数值。';
+   paint();return false;
   }
+  failure='';
   records=accepted;paint();return true;
  }
  ctx.signal?.addEventListener('abort',()=>{turn++;root.hidden=true;body.replaceChildren();records=null;},{once:true});
  if(!live())root.hidden=true;
  return {node:root,read,refresh:()=>paint(),replace:values=>{
   if(!live())return false;
-  if(!Array.isArray(values)||values.length>20){if(records)paint('发布合同列表无效，保留原状态卡。');return false;}
+  if(!Array.isArray(values)||values.length>20){turn++;failure=records?'发布合同列表无效，保留原状态卡。':'发布合同列表无效。';paint();return false;}
   sourceEntries=structuredClone(values);return read();
  }};
 }

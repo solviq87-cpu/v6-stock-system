@@ -1123,8 +1123,24 @@ def build():
                     and row['quoteAt']==original['quoteAt']<row['receivedAt'] and row['price']==original['price']
                     and any(row['name'] in line and format(row['price'],',.2f') in line and '仅作历史参考' in line
                             for line in index_read['lines']),'原始指数时点或页面价格不符')
+    research_receipt_file,research_receipts=receipt('research-receipts')
+    cancel=research_receipts['cancel']
+    publications=research_receipts['publications']
+    require(not cancel['live'] and not publications['live']
+            and cancel['workers']==['adaptive-research-job.js','research-worker.js']
+            and [(r['width'],r['job']) for r in cancel['rows']]==[(390,'adaptive-market'),(1440,'complete-run')]
+            and all(r['replayRejected'] and r['run']['state']=='running' and r['run']['finishedAt'] is None
+                    and r['final']['id']==r['run']['id'] and r['final']['state']=='cancelled'
+                    and r['run']['startedAt']==r['final']['startedAt']<=r['final']['finishedAt']
+                    and '已取消' in r['display'] and r['run']['id'][:8] in r['display']
+                    and len(r['inputHash'])==64 for r in cancel['rows'])
+            and len(set(publications['receipts']))==len(publications['receipts'])==16
+            and all(re.fullmatch('[0-9a-f]{64}',v) for v in publications['receipts'])
+            and publications['pages']==[dict(width=w,publications=16,fields=480,cutoffCounts=[0,2]) for w in (390,1440)],
+            '研究回执范围、截点或原任务取消读回不符')
     batch={}
     for ids,file,reason in [
+        (['UI08'],research_receipt_file,'双宽度研究入口核对16份原发布及复核回执。临时工作线程计算前受控暂停，原页取消两类任务、退出后读回与重放拒绝。未认证研究效果。'),
         (['MD04'],timing_file,'腾讯实际请求分离排队、传输回调与任务结束，双宽度原检测中心逐项核对。仅核时钟，单笔不代表长期性能'),
         (['MD31'],identity_file,'原四指数回执编辑和查看双端核对腾讯点位与源时点。另以重复冲突及交易所错配反例验证单指数隔离，未计实时'),
         (['SYS36'],home_file,'两股腾讯原档并发重试、选中及回读，双宽首页受控延迟后重读恢复，原固定场景三张计划五秒内展示。仅验读取预算，不作实时信号证明'),

@@ -1,3 +1,4 @@
+import {createPublicationReader} from './published-research-contract.mjs';
 import {h,button,field,section,empty,table,format,dateTime,downloadJSON,professionalDetails} from './ui.js';
 import {evidenceFacts} from './card-system.mjs';
 import {createPublishedResearch} from './published-research-view.mjs';
@@ -142,8 +143,9 @@ export function renderEvolution(ctx){
  const symbol=h('input',{value:/^\d{6}$/.test(ctx.stock||'')?ctx.stock:'',inputmode:'numeric',maxlength:6,pattern:'[0-9]{6}',placeholder:'六位证券代码','aria-label':'研究证券代码'});
  const at=h('input',{type:'datetime-local','aria-label':'历史时点（北京时间）'}),horizon=select([['1','1 个交易日'],['5','5 个交易日'],['20','20 个交易日'],['60','60 个交易日']],'5');
  at.step='.001';
- const published=createPublishedResearch(ctx,{getScope:()=>({symbol:symbol.value.trim(),asOf:at.value?Date.parse(at.value+'+08:00'):Date.now(),explicitCutoff:!!at.value})});
- const researchStatus=createResearchStatusCard(ctx,{getScope:()=>({symbol:symbol.value.trim(),asOf:at.value?Date.parse(at.value+'+08:00'):Date.now()})});
+ const verify=createPublicationReader();
+ const published=createPublishedResearch(ctx,{verify,getScope:()=>({symbol:symbol.value.trim(),asOf:at.value?Date.parse(at.value+'+08:00'):Date.now(),explicitCutoff:!!at.value})});
+ const researchStatus=createResearchStatusCard(ctx,{verify,getScope:()=>({symbol:symbol.value.trim(),asOf:at.value?Date.parse(at.value+'+08:00'):Date.now()})});
  const sealed=createSealedResearchCatalogue(ctx,{getScope:()=>({symbol:symbol.value.trim(),asOf:at.value?Date.parse(at.value+'+08:00'):Date.now()})});
  const search=h('input',{type:'search',maxlength:120,placeholder:'代码、名称或风险原因','aria-label':'候选搜索'}),state=select(Object.entries(label).filter(([k])=>['all','selected','observe','upgraded','downgraded','rejected','reentered','invalidated','unknown'].includes(k)),'all'),group=select([['all','全部分组']],'all');
  state.setAttribute('aria-label','生命周期状态');group.setAttribute('aria-label','自选分组');horizon.setAttribute('aria-label','观察窗口');

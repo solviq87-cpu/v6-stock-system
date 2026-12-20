@@ -718,23 +718,30 @@ function strategies(ctx){
 function runMonitor(ctx,path,title){
   const output=n('output','正在核对任务状态','fy-note');
   output.setAttribute('role','status');
-  let timer,turn=0,bound=null;
+  let timer,turn=0,bound=null,stopping=null;
+  output.dataset.researchRun=path;
   const labels={running:'运行中',stopping:'正在释放资源',failed:'运行失败',cancelled:'已取消',completed:'计算结束',timeout:'已超时'};
   const cancel=fyAction('取消本次计算',async()=>{
     const id=bound;
     if(!id||ctx.signal?.aborted||!confirm('停止当前会话的这次计算？已归档结果不会删除。'))return;
     clearTimeout(timer);turn++;bound=null;cancel.disabled=true;
+    stopping=id;
     output.textContent='正在等待任务退出';
     try{
       const r=await request(ctx,path+'?job=cancel',{id});
-      if(!r?.cancelled||r.id!==id)throw Error();
-      if(!ctx.signal?.aborted)await read();
-    }catch{if(!ctx.signal?.aborted)output.textContent='未能确认取消，请重新查询任务状态。';}
+      if(r?.ok!==true||r.cancelled!==true||r.id!==id)throw Error();
+      if(!ctx.signal?.aborted)await read(id);
+    }catch{
+      if(!ctx.signal?.aborted)output.textContent='未能确认取消，请重新查询任务状态。';
+      return;
+    }finally{stopping=null;}
   });
   cancel.disabled=true;
-  async function read(){
+  async function read(cancelledId=null){
     clearTimeout(timer);
-    if(ctx.signal?.aborted)return;
+    // The original POST also finishes when the worker exits. Its refresh must
+    // not supersede the pending cancellation's readback.
+    if(ctx.signal?.aborted||stopping&&stopping!==cancelledId)return;
     const current=++turn;
     bound=null;cancel.disabled=true;
     try{
@@ -742,10 +749,16 @@ function runMonitor(ctx,path,title){
       if(ctx.signal?.aborted||turn!==current)return;
       const r=data?.result?.run;
       if(data?.ok!==true)throw Error();
+      if(typeof cancelledId==='string'&&(r?.id!==cancelledId||r.state!=='cancelled')){
+        output.textContent='任务状态已变化，无法复核原任务的取消结果，请重新查询。';
+        return;
+      }
       if(r===null){output.textContent='当前会话没有可核对的在途或最近任务。';return;}
       const active=r?.state==='running'||r?.state==='stopping';
-      if(!Object.hasOwn(labels,r?.state)||typeof r.id!=='string'||!Number.isSafeInteger(r.startedAt)||
-        (!active&&(!Number.isSafeInteger(r.finishedAt)||r.finishedAt<r.startedAt)))throw Error();
+      if(!Object.hasOwn(labels,r?.state)||typeof r.id!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(r.id)||
+        !Number.isSafeInteger(r.startedAt)||r.startedAt<=0||r.startedAt>8e15||
+        (active&&r.finishedAt!==null)||
+        (!active&&(!Number.isSafeInteger(r.finishedAt)||r.finishedAt>8e15||r.finishedAt<r.startedAt)))throw Error();
       output.textContent=labels[r.state]+' · '+r.id.slice(0,8)+' · 开始 '+clock(r.startedAt)+
         (active?' · 后台未提供完成百分比':' · 结束 '+clock(r.finishedAt)+' · 耗时 '+number(r.finishedAt-r.startedAt)+' 毫秒');
       if(active)timer=setTimeout(read,1500);

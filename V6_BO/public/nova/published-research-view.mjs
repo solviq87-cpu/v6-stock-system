@@ -1,6 +1,6 @@
 import {h,format,dateTime} from './ui.js';
 import {PUBLISHED_RESEARCH} from './published-research-data.mjs';
-import {readPublishedResearch,publicationScope,RESEARCH_FIELD_STATES} from './published-research-contract.mjs';
+import {createPublicationReader,publicationScope,RESEARCH_FIELD_STATES} from './published-research-contract.mjs';
 export {value as publishedResearchValue};
 
 const names={parkinson:'Parkinson 高低价口径',garmanKlass:'Garman–Klass 开收高低价口径',rogersSatchell:'Rogers–Satchell 漂移口径',yangZhang:'Yang–Zhang 隔夜与日内口径',closeToClose:'收盘对收盘口径'};
@@ -44,7 +44,7 @@ function download(entry,live){
 }
 // This component can be replaced without changing its publications, original
 // business APIs or producers. It never acquires data or starts research jobs.
-export function createPublishedResearch(ctx,{entries=PUBLISHED_RESEARCH,getScope=()=>({})}={}){
+export function createPublishedResearch(ctx,{entries=PUBLISHED_RESEARCH,verify=createPublicationReader(),getScope=()=>({})}={}){
  const live=()=>ctx.canEdit===true&&ctx.role==='edit'&&!ctx.signal?.aborted;
  const root=h('details',{class:'fy-details fy-published-research','data-published-research':true,'data-fy-card-kind':'research'},h('summary',{},'QS / DTL · 已封存研究成果与历史'));
  const status=h('p',{role:'status',class:'fy-note'}),host=h('div',{class:'fy-stack'}),errors=h('div');
@@ -53,7 +53,7 @@ export function createPublishedResearch(ctx,{entries=PUBLISHED_RESEARCH,getScope
  const all=h('button',{type:'button',class:'fy-button quiet',onClick:()=>{if(live()){allSymbols=true;paint();}}},'仅在本目录查看全部证券');
  root.append(h('p',{},'本目录仅展示收到且已核对的封存版本，不代表全部研究或实时行情，与上方当前报告独立。不同成果可能复用同一归档，不按卡片数量累计独立共振。'),
   h('div',{class:'fy-toolbar'},producer,search,all),status,errors,host);
- let sourceEntries=Array.isArray(entries)&&entries.length<=20?structuredClone(entries):[],sourceKey=null,started=false,ready=false,records=[],allSymbols=false,scopeKey='',turn=0;const cards=new Map();
+ let sourceEntries=Array.isArray(entries)&&entries.length<=20?structuredClone(entries):null,sourceKey=null,started=false,rejected=false,ready=false,records=[],allSymbols=false,scopeKey='',turn=0;const cards=new Map();
  function card(r){
   const {entry,result,fields}=r,isQS=entry.producer==='QS',period=fields.find(f=>f.id==='5')?.value;
   const link=h('a',{href:'https://github.com/solviq87-cpu/v6-stock-system/blob/'+entry.sourceCommit+'/'+entry.sourcePath,target:'_blank',rel:'noopener noreferrer'},'原发布正文与版本');
@@ -85,21 +85,24 @@ export function createPublishedResearch(ctx,{entries=PUBLISHED_RESEARCH,getScope
    node.hidden=!visible;if(visible)shown++;
    const q=search.value.trim().toLowerCase();for(const field of node.querySelectorAll('[data-publication-field]'))field.hidden=!!q&&!field.textContent.toLowerCase().includes(q);
   }
-  status.textContent=!ready?'正在核对原发布及回执…':states.includes('invalid-cutoff')?'研究截点无效，未展示封存数值。':
+  status.textContent=rejected&&!ready?'封存回执未通过核对。':!ready?'正在核对原发布及回执…':states.includes('invalid-cutoff')?'研究截点无效，未展示封存数值。':
    states.includes('later-publication')&&!shown?'成果在所选截点之后才提交或收录，未纳入当时可知证据。':
    !shown?'当前证券或执行线没有可展示的封存成果；不推断没有研究或没有机会。':
    '显示 '+shown+' 项已封存成果 · '+(allSymbols?'本目录全部证券范围，与上方证券独立':'跟随当前研究证券')+'；非当前行情。';
-  root.dataset.publicationStatus=ready?'ready':'loading';
+  root.dataset.publicationStatus=rejected?(ready?'retained':'blocked'):ready?'ready':'loading';
  }
  async function read(force=false){
   if(started&&!force||!live())return;started=true;const id=++turn,batch=sourceEntries;paint();
-  const results=await Promise.allSettled(batch.map(readPublishedResearch));if(id!==turn||!live())return false;
-  const accepted=results.filter(x=>x.status==='fulfilled').map(x=>x.value);
+  const accepted=await verify(batch);
+  if(id!==turn||!live())return false;
   errors.replaceChildren();
-  if(results.length&&accepted.length!==results.length||new Set(accepted.map(r=>r.entry.sourceCommit+':'+r.entry.sha256)).size!==accepted.length){errors.append(h('p',{class:'fy-note'},'新发布未能完整核对，保留原封存版本；未作为新结果展示。'));ready=true;paint();return false;}
+  if(!accepted){
+   errors.append(h('p',{class:'fy-note'},ready?'新发布未能完整核对，保留原封存版本；未作为新结果展示。':'封存成果未能核对，未展示研究数值。'));
+   rejected=true;paint();return false;
+  }
+  rejected=false;
   records=accepted;sourceKey=JSON.stringify(batch);cards.clear();host.replaceChildren();
   for(const r of records){const node=card(r);cards.set(r.entry.sourceCommit+':'+r.entry.sha256,node);host.append(node);}
-  for(const result of results)if(result.status==='rejected')errors.append(h('p',{class:'fy-note'},result.reason?.message||'原研究未能核对，未展示数值。'));
   ready=true;paint();return true;
  }
  root.addEventListener('toggle',()=>{if(root.open)void read();});producer.addEventListener('change',paint);search.addEventListener('input',paint);
@@ -107,10 +110,10 @@ export function createPublishedResearch(ctx,{entries=PUBLISHED_RESEARCH,getScope
  if(!live())root.hidden=true;
  return {node:root,refresh:()=>{if(started)paint();},read,replace:values=>{
   if(!live())return false;
-  if(!Array.isArray(values)||values.length>20){errors.replaceChildren(h('p',{class:'fy-note'},'发布合同列表无效，保留原封存版本。'));return false;}
+  if(!Array.isArray(values)||values.length>20){turn++;rejected=true;paint();errors.replaceChildren(h('p',{class:'fy-note'},'发布合同列表无效，保留原封存版本。'));return false;}
   let next;try{next=JSON.stringify(values);}catch{return false;}
   sourceEntries=structuredClone(values);
-  if(next===sourceKey&&ready){errors.replaceChildren();paint();return true;}
+  if(next===sourceKey&&ready){turn++;rejected=false;errors.replaceChildren();paint();return true;}
   return read(true);
  }};
 }
