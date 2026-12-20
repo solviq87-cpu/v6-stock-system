@@ -15543,6 +15543,7 @@ async function quantPicksScan(opts = {}) {
   if (_quantPicksCache.busy) return awaitingBatch();
   _quantPicksCache.busy = true;
   try {
+    const {aShareCalendarDate:quantDay,MAX_MARKET_INSTANT:quantMaxAt}=require('./src/core/a-share-calendar');
     const {quantUniverse,quantCoverage,twoDayTurnover}=require('./src/core/candidate-scan-coverage');
     const universe=Array.isArray(sourceBatch)?sourceBatch:[];
     const listing=require('./src/server/exchange-roster').reconcile(roster,universe,rosterDay,sourceAt);
@@ -15599,7 +15600,8 @@ async function quantPicksScan(opts = {}) {
       counts.evaluated++;
       if(pct==null)counts.missingPct++;
       if(turnover==null)counts.missingTurnover++;
-      if(!s.quoteAt)counts.missingQuoteTime++;
+      if(!Number.isSafeInteger(s.quoteAt)||s.quoteAt<=0||s.quoteAt>quantMaxAt||
+         s.quoteAt>sourceAt||quantDay(s.quoteAt)!==day)counts.missingQuoteTime++;
       if(typeof s.quoteSource!=='string'||!s.quoteSource.trim())counts.missingQuoteSource++;
       if(rows.length<90)counts.shortHistory++;
       if(t2d===null)counts.missingTurnoverRank++;
@@ -15613,7 +15615,9 @@ async function quantPicksScan(opts = {}) {
       const ma60 = Number.isFinite(last.ma60)&&last.ma60>0?last.ma60:(rows.length >= 60 ? rows.slice(-60).reduce((a, r) => a + r.close, 0) / 60 : null);
 
       // 涨停次数（条件1用）
-      const zt90 = rows.slice(-90).filter(r => A.isLimitUp(code, s.name, r.pct)).length;
+      const limitWindow=rows.slice(-90);
+      const limitHistoryReady=limitWindow.every(r=>Number.isFinite(r.pct));
+      const zt90 = limitWindow.filter(r => A.isLimitUp(code, s.name, r.pct)).length;
 
       // 连续3日上涨
       const up3 = rows.slice(-3).length === 3 && rows.slice(-3).every(r => +r.pct > 0);
@@ -15621,6 +15625,9 @@ async function quantPicksScan(opts = {}) {
       // 近期成交量温和放大：最近3日成交量均值 > 前3日成交量均值
       const volRecent = rows.slice(-3).filter(r => r.volume > 0);
       const volPrev = rows.slice(-6, -3).filter(r => r.volume > 0);
+      const volumeHistoryReady=volRecent.length>0&&volPrev.length>0&&
+        Number.isFinite(conditions.volume5)&&Number.isFinite(conditions.high20)&&conditions.high20>0&&
+        rows.slice(-6).every(r=>Number.isFinite(r.volume)&&r.volume>=0);
       const volExpand = volRecent.length && volPrev.length &&
         (volRecent.reduce((a, r) => a + r.volume, 0) / volRecent.length) > (volPrev.reduce((a, r) => a + r.volume, 0) / volPrev.length);
 
@@ -15633,6 +15640,15 @@ async function quantPicksScan(opts = {}) {
       const sector = sectorOfStock({ code, name: s.name });
       const secName = (sector && sector !== '未知') ? sector : '';
       const secZT = (ztBySec[secName] || []).length;
+      // Track the actual inputs consumed by rules 1–6, including non-winners.
+      // Do not change eligibility thresholds or discard independently known hits.
+      if(!Number.isFinite(profitRatio))counts.missingProfitRatio++;
+      if(!Number.isFinite(turnoverRatio))counts.missingTurnoverRatio++;
+      if(!Number.isFinite(floatCap)||floatCap<=0)counts.missingFloatCap++;
+      if(!secName)counts.missingSector++;
+      if(!volumeHistoryReady)counts.missingVolumeHistory++;
+      if(!limitHistoryReady)counts.missingLimitHistory++;
+      if(!Number.isSafeInteger(s.receivedAt)||s.receivedAt<=0||s.receivedAt<s.quoteAt||s.receivedAt>sourceAt)counts.missingReceiptTime++;
 
       const hit = [];
 

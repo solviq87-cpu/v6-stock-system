@@ -39,6 +39,13 @@ export function checkRuleWindow(page,items){
    r.hits+r.misses+r.unknown!==page.totalScanned||r.hits<counts[i]||r.hits>counts[i]+remaining)||
    page.totalSignals!==rules.reduce((n,r)=>n+r.hits,0))throw Error('历史信号条数与逐条件命中不符');
 }
+export function matchScopeText(p){
+  const c=p.scanCoverage;
+  if(!c)return '未取得扫描分母';
+  return '收到 '+c.receivedRows+' 行，已评估 '+c.evaluated+' 只'+
+    (p.completeForScope?'，本批输入齐全':'，扫描范围未齐')+
+    (c.rule5==='not-evaluated'?'，条件5未参与判定':'');
+}
 export function liveMatchPageIssue(p){
   const invalid = (field, issue) => ({ field, issue, state: 'invalid' });
   const missing = (field, issue) => ({ field, issue, state: 'undetermined' });
@@ -62,6 +69,23 @@ export function liveMatchPageIssue(p){
     return missing('totalSignals','缺少逐股命中依据');
   try{checkRuleWindow(p,items);}
   catch(error){return invalid('totalSignals',error.message);}
+  const c=p.scanCoverage;
+  if(p.matchListComplete!==true)return invalid('matchListComplete','未确认命中列表已生成');
+  if(c){
+    const stages=['invalidIdentifiers','duplicateRows','ambiguousSymbols','invalidQuote','outsideBoard',
+      'excludedByPolicy','missingHistory','invalidHistory','evaluated','excludedOutsideListing'];
+    if(c.scope!=='received-stock-rows'||!Number.isSafeInteger(c.receivedRows)||
+       stages.some(k=>!Number.isSafeInteger(c[k])||c[k]<0)||
+       stages.reduce((n,k)=>n+c[k],0)!==c.receivedRows||p.coverage?.rule5!==c.rule5)
+      return invalid('scanCoverage','扫描分母、各阶段或条件5回执不符');
+  }
+  if(p.completeForScope===true&&(!c||!p.snapshotDay||!totalScanned||c.rule5!=='available'||
+    !/^[a-f0-9]{64}$/.test(c.stockSnapshotVersion)||
+    ['invalidIdentifiers','duplicateRows','ambiguousSymbols','invalidQuote','missingHistory','invalidHistory',
+     'missingPct','missingTurnover','missingQuoteTime','missingQuoteSource','shortHistory','missingTurnoverRank',
+     'missingProfitRatio','missingTurnoverRatio','missingFloatCap','missingSector','missingVolumeHistory',
+     'missingLimitHistory','missingReceiptTime'].some(k=>c[k]!==0)))
+    return invalid('completeForScope','六条件输入或原始快照依据不全');
   if (typeof p.completeForScope !== 'boolean' || (p.scanCoverage &&
       p.scanCoverage.completeForScope !== p.completeForScope))
     return invalid('completeForScope', '扫描范围与回执不符');

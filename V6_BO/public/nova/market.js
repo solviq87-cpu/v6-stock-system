@@ -4,7 +4,7 @@ import {stockChartPeriods,isMinuteChart,historicalStockPeriod,stockMinutePeriod,
 import {computeOscillators} from './muse-oscillators.mjs';
 import {stockCloseBinding,closeStockUrl,checkCloseStock} from './stock-close-binding.mjs';
 import {mountFourteen} from './close-fourteen.mjs';
-import {digestUrl,digestFacts,bindScan,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,scanFacts} from './close-scan-panel.mjs';
+import {digestUrl,digestFacts,bindScan,matchScopeText,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,scanFacts} from './close-scan-panel.mjs';
 import {writeWatch} from './account-write.mjs';
 import {SCAN_STAGE_LABELS as stages} from './producer-review-contract.mjs';
 import {historicalCandleChart as chart} from './historical-candle-chart.mjs';
@@ -1353,7 +1353,7 @@ export function renderOpportunities(route,ctx) {
    }
    if(active[0]==='matches'&&matchReceipt&&!unarchived)
     status.textContent+=' · 量化六条件共命中 '+matchReceipt.totalStocks+' 只，'+matchReceipt.totalSignals+' 条信号'+
-      (matchReceipt.completeForScope?'':' · 扫描范围未齐');
+      ' · '+matchScopeText(matchReceipt);
    if(data.note&&!unarchived)status.textContent+=' · '+data.note;
    paint(background);
   }catch(error){if(ctx.signal.aborted||turn!==loadGeneration)return;if(!append)clearPoolResult();if(error.body?.status==='snapshot-changed'){cursor='';load(false);return;}
@@ -1624,6 +1624,8 @@ function aggregatePoolFacts(entry,target,closeSnapshot){
  if(archive.state==='date-conflict')return '归档日期不符'+day;
  if(verifiedEmptyPool(data,entry.id,archive))return '原范围已完成，0 只'+day+(data.totalScanned?' · 已扫描 '+data.totalScanned+' 只':'');
  if(!loaded)return '未取得可计数结果'+day+(typeof data.note==='string'?' · '+data.note:'');
+ if(data.scope==='quant-picks-six-rules')
+  return '批次 '+data.snapshotId+' · 已读取 '+loaded+' / '+data.totalStocks+' 只 · '+matchScopeText(data)+(data.hasMore?' · 还有后续页':'')+day;
  const complete=data.completeForScope===true;
  return [data.snapshotId?'批次 '+data.snapshotId:null,
   '已读取 '+loaded+(complete&&Number.isSafeInteger(data.totalStocks)?' / '+data.totalStocks:'')+' 只',
@@ -1638,7 +1640,7 @@ function checkMatchPage(data,offset){
 }
 function sameScan(previous,next){
  return !!previous?.snapshotId&&['source','scope','kind','snapshotId','snapshotDay','asOf','totalScanned','totalStocks',
-  'totalSignals','completeForScope','limit'].every(key=>previous[key]===next[key])&&
+  'totalSignals','matchListComplete','completeForScope','limit'].every(key=>previous[key]===next[key])&&
   JSON.stringify(previous.scanCoverage)===JSON.stringify(next.scanCoverage)&&
   JSON.stringify(previous.scan?.ruleCoverage)===JSON.stringify(next.scan?.ruleCoverage);
 }
@@ -1736,8 +1738,8 @@ export function renderAllOpportunities(ctx) {
   const closeReady=match?.close&&dated.includes(match);
   nextMatches.hidden=!!match?.stale||match?.close&&!closeReady||!receipt?.hasMore||!receipt?.nextCursor;
   nextMatches.disabled=busy;
-  if(!match?.stale&&receipt?.scope==='quant-picks-six-rules'&&receipt.completeForScope===true){
-   status.textContent+=' · 六条件快照已扫描 '+receipt.totalScanned+' 只，命中 '+receipt.totalStocks+' 只，已读取 '+receipt.items.length+' 只';
+  if(!match?.stale&&receipt?.scope==='quant-picks-six-rules'){
+   status.textContent+=' · 六条件快照'+matchScopeText(receipt)+'，命中 '+receipt.totalStocks+' 只，已读取 '+receipt.items.length+' 只';
   }
   if(match?.error)status.textContent+=' · 全部命中：'+match.error;
   const countDetails=marketCountDetails(ctx.state?.exchangeListing,board);

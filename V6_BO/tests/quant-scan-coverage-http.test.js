@@ -21,6 +21,7 @@ async function fixture(t,setup,count=10){
 test('quant HTTP keeps live zero and missing distinct from prior K bars and reconciles the actual scan',async t=>{
  const f=await fixture(t,`
   S.stocks[0].pct=0;
+  S.stocks[0].receivedAt=S.stocksAt+1; // non-winner received after the batch
   S.stocks[1].turnover=0;
   S.klines.delete('600002');
   S.stocks.push({...S.stocks[3],price:88});
@@ -43,6 +44,7 @@ test('quant HTTP keeps live zero and missing distinct from prior K bars and reco
  assert.equal(coverage.missingHistory,1);
  assert.equal(coverage.invalidQuote,2);
  assert.equal(coverage.excludedByPolicy,1);
+ assert.equal(coverage.missingReceiptTime,1);
  assert.equal(coverage.missingPct,1);
  assert.equal(coverage.missingTurnover,1);
  assert.equal(coverage.evaluated,reply.totalScanned);

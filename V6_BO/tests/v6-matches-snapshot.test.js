@@ -11,7 +11,11 @@ const mk=(n)=>Array.from({length:n},(_,i)=>({
 test('all 250 matching stocks and every hit remain accessible through pinned read-only pages',()=>{
   const store=createV6MatchesSnapshotStore();
   assert.equal(store.page().status,'not-ready');
-  const input=mk(250),p=store.publish({items:input,asOf:1794299400000,totalScanned:5300,board:'all'});
+  const at=1794299400000;
+  const input=mk(250).map(row=>({...row,quoteAt:at-2,receivedAt:at-1,quoteSource:'tencent'}));
+  const {counts}=require('../src/core/candidate-scan-coverage').quantUniverse([],at);
+  Object.assign(counts,{receivedRows:5300,evaluated:5300,stockSnapshotAt:at,stockSnapshotVersion:'f'.repeat(64)});
+  const p=store.publish({items:input,asOf:at,totalScanned:5300,board:'all',evidence:{hotSectorsReady:true,scanCoverage:counts}});
   assert.equal(p.ok,true);
   let cursor='',codes=[],count=0,firstSnapshot=null,rounds=0;
   do{
@@ -167,4 +171,34 @@ test('malformed or repeated rule evidence never changes the active batch or its 
  const alias=cursor.slice(0,-1)+alphabet[alphabet.indexOf(cursor.at(-1))+1];
  assert.equal(Buffer.from(alias,'base64url').toString(),Buffer.from(cursor,'base64url').toString());
  assert.equal(store.page({cursor:alias}).status,'invalid-cursor');
+});
+
+test('a finished match list does not certify missing inputs, legacy counters or contradictory receipts',async()=>{
+ const {liveMatchPageIssue}=await import('../public/nova/close-scan-panel.mjs');
+ const {quantUniverse,quantCoverage}=require('../src/core/candidate-scan-coverage');
+ const at=1794299400000,{counts}=quantUniverse([],at);
+ Object.assign(counts,{receivedRows:3,evaluated:1,outsideBoard:1,excludedByPolicy:1,
+  stockSnapshotAt:at,stockSnapshotVersion:'e'.repeat(64)});
+ const publish=(scanCoverage,hotSectorsReady=true)=>{
+  const store=createV6MatchesSnapshotStore();
+  const items=mk(1).map(row=>({...row,quoteAt:at-2,receivedAt:at-1,quoteSource:'tencent'}));
+  assert.equal(store.publish({items,asOf:at,totalScanned:1,board:'all',evidence:{hotSectorsReady,scanCoverage}}).ok,true);
+  return store.page();
+ };
+ const full=publish(counts);
+ assert.equal(full.completeForScope,true);
+ assert.equal(liveMatchPageIssue(full),null);
+ for(const p of [publish(),publish(counts,false),publish({...counts,missingSector:undefined})]){
+  assert.equal(p.matchListComplete,true);
+  assert.equal(p.completeForScope,false);
+  assert.equal(liveMatchPageIssue(p),null);
+  assert.ok(liveMatchPageIssue({...p,completeForScope:true}));
+ }
+ for(const key of Object.keys(counts).filter(k=>(k.startsWith('missing')&&k!=='missingHistory')||k==='shortHistory')){
+  assert.equal(publish({...counts,[key]:1}).completeForScope,false,key);
+  assert.equal(quantCoverage({...counts,[key]:2},1,true),null,key);
+  assert.ok(liveMatchPageIssue({...full,scanCoverage:{...full.scanCoverage,[key]:1}}),key);
+ }
+ assert.ok(liveMatchPageIssue({...full,matchListComplete:false}));
+ assert.ok(liveMatchPageIssue({...full,scanCoverage:{...full.scanCoverage,receivedRows:4}}));
 });

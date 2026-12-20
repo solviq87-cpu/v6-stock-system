@@ -1230,6 +1230,12 @@ def build():
                     and sum(r['hits'])==r['totalSignals']==227 and r['rejections']==10
                     for r in matches71['roles'].values()),'命中库分页跨批拒绝或累计计数不符')
     partial['SYS42']=matches_file
+    scope_file,scope=receipt('match-scope')
+    require(scope['totalStocks']==m71['matched'] and scope['totalSignals']==matches71['roles']['view']['totalSignals']
+            and scope['novaFirstPage']==50 and scope['sequenceHash']==matches71['roles']['view']['sha256'] and scope['matchListComplete'] is True
+            and scope['scanCoverage'] is None and scope['completeForScope'] is False and scope['liveCertified'] is False
+            and scope['pages']==['legacy/v6-matches','legacy/v6-validation'],'旧档命中列表完整性不可替代扫描范围')
+    partial['FD176']=scope_file
     review_file,review70=receipt('source-review')
     require(review70['day']=='2026-12-18' and review70['scope']=='retained-provider-union'
             and review70['wholeMarketCertified'] is False and review70['live'] is False

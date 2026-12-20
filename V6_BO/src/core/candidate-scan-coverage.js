@@ -335,10 +335,14 @@ function buildScanEvidence({coverage,prescreened,published,day}={}){
 const quantStages=['invalidIdentifiers','duplicateRows','ambiguousSymbols','invalidQuote',
  'outsideBoard','excludedByPolicy','missingHistory','invalidHistory','evaluated'];
 const quantFields=['missingPct','missingTurnover','missingQuoteTime','missingQuoteSource','shortHistory','missingTurnoverRank'];
+// These counters overlap, unlike the exclusive admission stages. Omitted
+// counters in pre-upgrade snapshots remain unknown, never reconstructed as zero.
+const quantInputGaps=['missingProfitRatio','missingTurnoverRatio','missingFloatCap',
+ 'missingSector','missingVolumeHistory','missingLimitHistory','missingReceiptTime'];
 function quantUniverse(rows,now,{live=false,baseResearch=false,outside=null}={}){
  const {baseQuoteEligibility,quoteObservationView,quoteSourceIsLiveObservation,quoteSourceAllowsUse}=require('./quote-observation-view');
  const day=new Date(now+28800000).toISOString().slice(0,10);
- const counts=Object.fromEntries([...quantStages,...quantFields].map(k=>[k,0]));
+ const counts=Object.fromEntries([...quantStages,...quantFields,...quantInputGaps].map(k=>[k,0]));
  counts.receivedRows=rows.length;counts.diskHistory=0;
  const unique=new Map(),stocks=[];
  for(const row of rows){
@@ -408,8 +412,17 @@ function quantCoverage(counts,evaluated,hotSectorsReady){
       clean.receivedRows-clean.invalidIdentifiers-clean.duplicateRows)return null;
  }else if([clean.expectedListed,clean.listedWithoutSource,clean.outsideListing].some(x=>x!=null))return null;
  if(excluded&&(excluded!==clean.outsideListing||!clean.rosterHash))return null;
- const completeForScope=evaluated>0&&!clean.invalidIdentifiers&&!clean.ambiguousSymbols&&
-  !clean.invalidQuote&&!clean.missingHistory&&!clean.invalidHistory&&!clean.missingPct&&!clean.missingTurnover;
+ for(const key of quantInputGaps){
+  const n=counts[key];
+  if(n!=null&&(!Number.isSafeInteger(n)||n<0||n>evaluated))return null;
+  clean[key]=n??null;
+ }
+ // Scope is the received rows, not a claim about the exchange universe.
+ // A pass may still return real hits despite missing evidence for other rules.
+ const completeForScope=counts.completeForScope!==false&&evaluated>0&&hotSectorsReady===true&&!!clean.stockSnapshotAt&&
+  !!clean.stockSnapshotVersion&&!clean.invalidIdentifiers&&!clean.duplicateRows&&!clean.ambiguousSymbols&&
+  !clean.invalidQuote&&!clean.missingHistory&&!clean.invalidHistory&&
+  [...quantFields,...quantInputGaps].every(key=>clean[key]===0);
  return Object.freeze({...clean,completeForScope,rule5:hotSectorsReady===true?'available':'not-evaluated',
   scope:'received-stock-rows',fullMarketCertified:false,zeroHitsVerified:false});
 }

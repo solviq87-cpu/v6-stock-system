@@ -114,9 +114,11 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
       map.set(item.code,item);
     }
     const rows=Object.freeze([...map.values()]);
+    const snapshotDay=frozenScanDay(scanCoverage,asOf,rows);
+    if(scanCoverage?.completeForScope&&!snapshotDay)return {ok:false,error:'invalid complete scan clocks'};
     const snapshot=Object.freeze({
       id:crypto.randomBytes(12).toString('hex'),asOf,totalScanned,scanCoverage,
-      snapshotDay:frozenScanDay(scanCoverage,asOf,rows),
+      snapshotDay,
       totalStocks:rows.length,
       totalSignals:rows.reduce((n,x)=>n+x.hit.length,0),
       scope:'quant-picks-six-rules',
@@ -169,7 +171,7 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
     const nextCursor=hasMore?Buffer.from(active.id+':'+end).toString('base64url'):null;
     return {
       ok:true,source:'quant-picks-scan',scope:active.scope,
-      completeForScope:active.scanCoverage?.completeForScope??true,liveCertified:false,
+      matchListComplete:true,completeForScope:active.scanCoverage?.completeForScope===true,liveCertified:false,
       scanCoverage:active.scanCoverage,
       coverage:active.coverage,
       snapshotId:active.id,snapshotDay:active.snapshotDay,asOf:active.asOf,totalScanned:active.totalScanned,
