@@ -625,7 +625,7 @@ function referenceIndexDetails(ctx){
      Number.isFinite(row.previousClose)?h('small',{},'昨收 '+format(row.previousClose)):null,
      h('small',{},'源端 '+dateTime(quoteAt(row))+' · 接收 '+dateTime(row.receivedAt)),
      h('small',{class:'fy-muted'},row.quoteStatus==='stale'?'到达时已过期，仅作历史参考':'仅作原时点参考，未独立校验')));
-    const reasons={'invalid-record':'原始记录格式异常','code-mismatch':'证券代码与响应不符','invalid-clock':'原始时钟无效','invalid-price':'价格无效','conflicting-values':'同批记录冲突'};
+    const reasons={'invalid-record':'原始记录格式异常','code-mismatch':'证券代码与响应不符','invalid-clock':'原始时钟无效','invalid-price':'价格无效','conflicting-values':'同批记录冲突','clock-conflict':'同一源端时点数值冲突，等待更新','older-observation':'源端时点早于已核对记录'};
     const gaps=Object.entries({sh:'上证指数',sz:'深证成指',cyb:'创业板指',kc50:'科创50'}).filter(([k])=>!Object.hasOwn(checked,k)).map(([k,label])=>h('p',{},label+' · '+(reasons[result.rejected?.[k]]||'无可核实记录')));
     receipt.replaceChildren(...cards,...gaps,h('details',{class:'fy-details'},h('summary',{},'查看原始字段'),renderEvidence(result)));
     if(quotes.length)lastReceiptAt=performance.now();

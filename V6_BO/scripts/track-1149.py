@@ -1814,6 +1814,18 @@ def build():
     require(not comparison['live'] and comparison['summary']['compared']==0
             and comparison['summary']['conflictPct'] is None and '核价冲突率\n未知' in comparison['display'],
             '无实际可比较核价样本时不得展示零冲突率')
+    order_file,index123=receipt('index-order')
+    o123=index123['rows']
+    initial123=timing['index']['items']['sh']['receivedAt']
+    later123=ref122['index']['items']['sh']['receivedAt']
+    require(index123['live'] is False and index123['snapshot']==pulse116['snapshot'] and initial123<later123
+            and [x['case'] for x in o123]==['first','repeat','partial','older','conflict','replay','advance']
+            and [x['control'] for x in o123]==[False]*2+[True]*5
+            and [x['missing'] for x in o123]==[[],[]]+[['sh']]*4+[[]]
+            and [x['publishedAt'] for x in o123]==[initial123]*4+[None,None,later123]
+            and [x['rejected'].get('sh') for x in o123[3:]]==['older-observation','clock-conflict','clock-conflict',None],
+            '指数跨批回退、缺项或同刻争议隔离不符')
+    partial.update(dict.fromkeys(['MD07','MD12'],order_file))
     partial['MD10']=governor_file
     partial['MD05']=quality_file
     order_file,order_run=receipt('focus-route')

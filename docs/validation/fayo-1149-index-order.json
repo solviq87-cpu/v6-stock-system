@@ -1,0 +1,70 @@
+{
+  "snapshot": "d16ddebc0da9cd5a4400d9cf",
+  "rows": [
+    {
+      "case": "first",
+      "control": false,
+      "missing": [],
+      "rejected": {},
+      "publishedAt": 1797782619256
+    },
+    {
+      "case": "repeat",
+      "control": false,
+      "missing": [],
+      "rejected": {},
+      "publishedAt": 1797782619256
+    },
+    {
+      "case": "partial",
+      "control": true,
+      "missing": [
+        "sh"
+      ],
+      "rejected": {},
+      "publishedAt": 1797782619256
+    },
+    {
+      "case": "older",
+      "control": true,
+      "missing": [
+        "sh"
+      ],
+      "rejected": {
+        "sh": "older-observation"
+      },
+      "publishedAt": 1797782619256
+    },
+    {
+      "case": "conflict",
+      "control": true,
+      "missing": [
+        "sh"
+      ],
+      "rejected": {
+        "sh": "clock-conflict"
+      },
+      "publishedAt": null
+    },
+    {
+      "case": "replay",
+      "control": true,
+      "missing": [
+        "sh"
+      ],
+      "rejected": {
+        "sh": "clock-conflict"
+      },
+      "publishedAt": null
+    },
+    {
+      "case": "advance",
+      "control": true,
+      "missing": [],
+      "rejected": {},
+      "publishedAt": 1797798997524
+    }
+  ],
+  "live": false,
+  "scope": "offline re-encoded Tencent values with labelled controls"
+}

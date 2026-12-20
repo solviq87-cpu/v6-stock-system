@@ -15496,6 +15496,9 @@ function loadMarketSnapshot() {
 const { createV6MatchesSnapshotStore } = require('./src/core/v6-matches-snapshot');
 const v6MatchesSnapshotStore = createV6MatchesSnapshotStore({file:path.join(__dirname,'data','v6-matches-display-snapshot.json'),onError:code=>console.error('[matches-display-snapshot] '+code)});
 let referenceCloseRows=null;
+// Bounded to the four fixed Tencent symbols. Keep source clocks even when
+// a partial or contradictory packet cannot be published as a closing set.
+const referenceTicks=new Map();
 const closeScanRuntime=process.env.V6_CLOSE_HISTORY_DIR&&process.env.V6_LOCAL_BREADTH_DIR?
   require('./src/server/close-scan-runtime').createCloseScanRuntime({
     directory:process.env.V6_LOCAL_BREADTH_DIR,
@@ -30350,6 +30353,8 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     request.then(async packet => {
       // Preserve the transport receipt even for coalesced requests. Legacy
       // transports that return only bytes cannot certify a close observation.
+      const closeReader=closeScanRuntime?await import('./public/nova/reference-index-read.mjs'):null;
+      const {cacheAction}=require('./src/core/quote-publication-order');
       const legacy=Buffer.isBuffer(packet);
       const raw=new TextDecoder('gbk').decode(legacy?packet:packet.bytes);
       const byCode = new Map(),rejected={},receivedAt=legacy?Date.now():packet.receivedAt;
@@ -30367,8 +30372,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         }
         const fields = m[2].split('~');
         const code = m[1],item=codes.find(entry=>entry.code===code);
-        if(!item||rejected[item.key])continue;
-        const reject=why=>{byCode.delete(code);rejected[item.key]=why;};
+        if(!item)continue;
+        // Continue observing valid duplicates even after an invalid line.
+        // Otherwise a later disagreement can disappear behind that line.
+        const reject=why=>{byCode.delete(code);rejected[item.key]??=why;};
         if(fields[2]!==code.slice(2)){reject('code-mismatch');continue;}
         const current = Number(fields[3]);
         const previous = Number(fields[4]);
@@ -30377,8 +30384,20 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         let quoteAt=null;
         try { quoteAt = require('./src/core/public-market').timestamp(fields[30] || ''); } catch {}
         if(!quoteAt||quoteAt>receivedAt){reject('invalid-clock');continue;}
+        const prior=referenceTicks.get(code);
+        const action=cacheAction(prior,{quoteAt,price:current});
         const old=byCode.get(code);
-        if(old&&(old.quoteAt!==quoteAt||old.price!==current||old.previousClose!==previous)){
+        if(action==='conflict'||(action==='same'&&prior.previousClose!==previous)){
+          referenceTicks.set(code,{quoteAt,priceConflict:true});
+          if(referenceCloseRows?.some(row=>row.code===code&&row.quoteAt===quoteAt))referenceCloseRows=null;
+          reject(old?'conflicting-values':'clock-conflict');continue;
+        }
+        if(action==='hold'){
+          reject(old?'conflicting-values':prior.quoteAt===quoteAt?'clock-conflict':'older-observation');continue;
+        }
+        if(action==='replace')referenceTicks.set(code,{quoteAt,p:current,previousClose:previous});
+        if(rejected[item.key])continue;
+        if(old&&old.quoteAt!==quoteAt){
           reject('conflicting-values');continue;
         }
         byCode.set(code, {
@@ -30397,10 +30416,12 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         closeDay,canTrade:false,canNotify:false,verifiedLive:false,
         ...(!Object.keys(items).length?{error:'指数原始身份、价格或日期无法核实'}:{}),
         missing: codes.filter(x => !items[x.key]).map(x => x.key) };
-      if(closeScanRuntime){
-        const {indexCloseRows}=await import('./public/nova/reference-index-read.mjs');
-        const rows=indexCloseRows(response);
-        if(!referenceCloseRows||referenceCloseRows[0].receivedAt<=receivedAt)referenceCloseRows=rows;
+      if(closeReader){
+        const rows=closeReader.indexCloseRows(response);
+        // Never splice different reads. A retry of unchanged prices must
+        // preserve the first complete receipt's knowledge time.
+        if(rows&&(!referenceCloseRows||rows.some((row,i)=>row.quoteAt>referenceCloseRows[i].quoteAt)))
+          referenceCloseRows=rows;
       }
       json(res,response);
     }).catch(error => {
