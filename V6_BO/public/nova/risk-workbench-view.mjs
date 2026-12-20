@@ -1,7 +1,7 @@
 import {h,button,format,money,dateTime,updateReadout} from './ui.js';
 import {riskAssetComposition,riskAssessmentReadout,riskEquityChartRuns} from './account-readout.mjs';
 import {channelStatusFor,channelFlag,watchChannelStatus} from './push-log-readout.mjs';
-import {validateRiskRead,createRiskReceiptTracker,remainingRiskViewMs,riskViewMatches,createRiskScope,boundRiskResearch,watchRiskVisibility,boundRiskAlerts,buildRiskAlertMutation,createRiskMutationGate,projectRiskNotificationHistory,riskMissingFields,riskSummaryCount} from './risk-workbench-read-scope.mjs';
+import {validateRiskRead,createRiskReceiptTracker,remainingRiskViewMs,riskViewMatches,createRiskScope,boundRiskResearch,watchRiskVisibility,boundRiskAlerts,matchesRiskUpdate,buildRiskAlertMutation,createRiskMutationGate,projectRiskNotificationHistory,riskMissingFields,riskSummaryCount} from './risk-workbench-read-scope.mjs';
 const monotonicNow=()=>globalThis.performance.now();
 const expiredMessage='本次风险证据展示窗口已过期，需重新读取；原风险未解除。';
 
@@ -424,11 +424,13 @@ export function renderRiskWorkbench(ctx){
       let failure=null;
       try{
         const result=await ctx.api('/api/risk-workbench/alerts',{method:'POST',signal:ctx.signal,body});
-        if(result.ok!==true)throw Error(result.error||'提醒状态未更新');
+        if(!matchesRiskUpdate(renderedReport,body,result))throw Error('无法确认本次提醒变更，正在重新读取原账户。');
       }catch(error){failure=error;}
       finally{mutationGate.end(token);}
       if(!canAct())return;
-      if(failure)ctx.notify?.(failure.message,'error');else await load();
+      if(failure)ctx.notify?.(failure.message,'error');
+      // The write may already have committed. Read back once, never replay it.
+      await load();
     };
     const open=new Set([...content.querySelectorAll('details[open][id]')].map(node=>node.id));
     const unresolved=report.risks.filter(row=>row.status!=='resolved');

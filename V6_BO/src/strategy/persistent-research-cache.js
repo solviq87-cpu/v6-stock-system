@@ -84,7 +84,9 @@ function createPersistentResearchCache(adapt) {
     const payload={schema:1,code,name:String(name).slice(0,50),rows,cachedAt,origin,verifiedLive:false,...metadata};
     const raw=JSON.stringify(payload);
     if(Buffer.byteLength(raw)>400000)throw Error('缓存超过400KB');
-    const hash=digest(raw),receipt={code,hash,cachedAt,origin};
+    const hash=digest(raw),receipt={code,hash,cachedAt,origin,
+      ...(snapshot===undefined?{}:{provider:metadata.src??null,priceBasis:audit.stock.priceBasis??null,
+        observedAt:audit.stock.dataAudit.observedAt,from:rows[0].date,to:rows.at(-1).date,bars:rows.length})};
     const permit=()=>{
       if(beforeCommit!==undefined&&(typeof beforeCommit!=='function'||beforeCommit()!==true))
         throw Object.assign(Error('研究编辑授权已变化，原缓存保留'),{code:'WORKSPACE_AUTHORIZATION'});

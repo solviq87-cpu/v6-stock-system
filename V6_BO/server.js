@@ -25891,11 +25891,14 @@ function handle(req, res, u, body) {
       return reject(400,'投资助手摘要不接受额外筛选条件');
     if(p==='/api/signals/evidence'&&['code','date','id','limit'].some(k=>keys.getAll(k).length>1))
       return reject(400,'同一次读取只能指定一组证券及信号证据');
-    if(p==='/api/close-review-evidence'&&(['list','date','retained','view'].some(k=>keys.getAll(k).length>1)||
-       keys.get('view')==='relay'&&(keys.get('retained')!=='1'||!keys.has('date')||
-          [...keys.keys()].some(k=>!['view','retained','date','token'].includes(k)))||
-       keys.get('list')==='1'&&(keys.has('date')||keys.has('retained'))))
-      return reject(400,'请分别查询复盘日期列表和指定交易日的证据');
+    if(p==='/api/close-review-evidence'){
+      const allowed=['list','date','retained','view','token'];
+      if([...keys.keys()].some(k=>!allowed.includes(k)||keys.getAll(k).length!==1)||
+         keys.has('list')&&(keys.get('list')!=='1'||keys.has('date')||keys.has('retained')||keys.has('view'))||
+         keys.has('retained')&&keys.get('retained')!=='1'||
+         keys.has('view')&&(!['relay','paired'].includes(keys.get('view'))||keys.get('retained')!=='1'||!keys.has('date')))
+        return reject(400,'请分别查询复盘日期列表、指定交易日证据或已归档的两池视图');
+    }
     bindReadRole(req.__tok);
   }
   if (p === '/api/diag') {
@@ -26407,15 +26410,16 @@ function handle(req, res, u, body) {
   // force=1 立刻补拉K线回验一批（不用等定时任务），用于验证闭环是否转得动。
   if (p === '/api/learn-status' && (req.method === 'GET' || req.method === 'POST')) {
     res.setHeader('Cache-Control','no-store');
-    if(req.method==='GET' && ['force','seed','limit'].some(key=>u.searchParams.has(key))) return json(res,{ok:false,error:'只读查询不接受执行参数'});
     let options={};
     if(req.method==='POST') { try { options=JSON.parse(body||'{}'); if(!options||typeof options!=='object'||Array.isArray(options)) throw Error(); } catch { return json(res,{ok:false,error:'请求格式无效'}); } }
     // Existing POST clients may supply a body token; GET never reads a query credential.
     if (!requireEditor(res, options.token || '', req)) return;
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,options.token||''));
+    if(u.searchParams.size)return reply(400,{ok:false,error:'学习进度不接受链接参数，执行选项请放入请求正文'});
     if(Object.keys(options).some(k=>!['token','force','seed','limit'].includes(k)) || ['force','seed'].some(k=>options[k]!==undefined && ![true,false,0,1].includes(options[k])) || (options.token!==undefined && typeof options.token!=='string')) return json(res,{ok:false,error:'请求字段无效'});
     const force=options.force===true||options.force===1, seed=options.seed===true||options.seed===1;
     if(force&&seed) return json(res,{ok:false,error:'一次只能执行一种学习任务'});
+    if(!force&&options.limit!==undefined)return reply(400,{ok:false,error:'回验数量仅供处理已到期证据使用'});
     const limit=options.limit===undefined?30:options.limit;
     if(!Number.isSafeInteger(limit)||limit<1||limit>60) return json(res,{ok:false,error:'回验数量必须为1至60'});
     const response=extra=>{const status=learningStatus(),c=status.counts;return {ok:true,status,total:c.total,voided:c.void,resolved:c.matured,pending:c.pending,samples:S.learn.samples||0,hits:S.learn.hits||0,hitRate:S.learn.samples?Math.round(S.learn.hits/S.learn.samples*100):0,buckets:S.learn.buckets||{},groups:S.learn.groups||null,scoreThreshold:S.learn.scoreThreshold||null,probThreshold:probThreshold(),byType:status.byType,...extra};};
@@ -28781,10 +28785,21 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         .catch(()=>reply(422,{ok:false,error:'风险证据不可用，当前风险未知'}));
     }
     if(req.method!=='POST')return reply(405,{ok:false,error:'提醒状态更新仅允许POST'});
+    const keys=u.searchParams;
+    if([...keys.keys()].some(k=>!['token','_'].includes(k)||keys.getAll(k).length!==1)||
+       keys.has('token')&&keys.get('token')!==req.__tok||
+       keys.has('_')&&!/^\d{13}$/.test(keys.get('_')))
+      return reply(400,{ok:false,error:'提醒范围仅由原账户和请求正文指定'});
     if(isReplica())return reply(403,{ok:false,readOnly:true,error:'副本只读，原主实例负责提醒状态'});
     let input;try{input=JSON.parse(body||'');}catch{return reply(400,{ok:false,error:'提醒状态参数无效'});}
     if(!input||Array.isArray(input)||Object.keys(input).some(key=>!['action','accountId','accountEpoch','rootCauseId','classification','mutedUntil','expectedRevision'].includes(key)))
       return reply(400,{ok:false,error:'仅允许查看状态或通知静音，不接受交易或接收端确认'});
+    const root=Object.hasOwn(input,'rootCauseId'),category=Object.hasOwn(input,'classification');
+    if(root===category||root&&(typeof input.rootCauseId!=='string'||!input.rootCauseId.trim()||input.rootCauseId.length>240)||
+       category&&!['general','critical'].includes(input.classification)||
+       (input.action==='view'?!root||Object.hasOwn(input,'mutedUntil'):
+        input.action!=='mute'||!Object.hasOwn(input,'mutedUntil')))
+      return reply(400,{ok:false,error:'请明确指定单条提醒或通知分类，并核对查看或静音操作'});
     return riskWorkbenchRuntime().update(input,{actor,authorized:()=>isEditorReq(req,req.__tok)}).then(result=>isEditorReq(req,req.__tok)?reply(200,{ok:true,result}):reply(403,{ok:false,locked:true,error:'授权已失效'}))
       .catch(()=>reply(409,{ok:false,error:'提醒状态或账户期间已变化，请刷新后重试'}));
   }
@@ -29667,7 +29682,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const pairedArchive=paired?history.retainedClose(day,readCloseReviewEvidence,study,previousResearchDay(day)):null;
     const load=pairedArchive?.poolPair?.compatible?Promise.resolve(pairedArchive):
       u.searchParams.get('retained')==='1'?Promise.resolve(history.retainedClose(day,readCloseReviewEvidence,study)):history.selectedClose({day,latest,recent,previousDay:previousResearchDay,seatsReady:day!==todayDate||minute>=1080,
-      readCore:readCloseReviewEvidence,readStudy:study,serveAfterMs:350});
+      readCore:readCloseReviewEvidence,readStudy:study,serveAfterMs:350,maxWaitMs:3800});
     return load.then(async result=>{
       if(!result)return reply(recent.includes(day)?503:404,{ok:false,error:recent.includes(day)?'公开渠道尚未返回这一天的收盘回执':'服务端尚未归档该交易日的复盘'});
       if(paired){
@@ -29818,13 +29833,20 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       if(requireEditor(res,req.__tok,req))return json(res,reply,req);
     });
   }
-  if (p === '/api/decision-center/account-summary' && req.method === 'GET') {
+  if (p === '/api/decision-center/account-summary') {
     res.setHeader('Cache-Control','private, no-store');
     if(!requireEditor(res,req.__tok,req))return;
+    if(req.method!=='GET'||u.searchParams.size||req.headers['transfer-encoding']||
+       (req.headers['content-length']&&req.headers['content-length']!=='0')){
+      const wrongMethod=req.method!=='GET';
+      if(wrongMethod)res.setHeader('Allow','GET');
+      res.writeHead(wrongMethod?405:400,{'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'账户摘要仅支持无参数 GET 读取'}));
+    }
     let cashContexts;
     const archived=require('./src/server/research-workspace-job').readWorkspaceReceipt(
       {...dailyPickOptions(),action:'home-account-read'},{active:()=>!res.destroyed&&isEditorReq(req,'')}
-    ).then(reply=>reply.ok?reply.result:null);
+    ).then(reply=>reply.ok?reply.result:null).catch(()=>null);
     return require('./src/core/home-account-readout').homeAccountReadout({
       readManual:async()=>(await archived)?.manual,
       readAccount:id=>{

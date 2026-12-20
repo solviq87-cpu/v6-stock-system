@@ -394,11 +394,16 @@ function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityH
   for(const check of list(system.authorityChecks)){
     if(!['authority-unavailable','quote-reader-failed'].includes(check.kind)||!time(check.checkedAt)||check.checkedAt>now)continue;
     const failed=check.success===false,recovered=check.success===true&&check.recoveryConfirmed===true;
+    const quoteRead=check.kind==='quote-reader-failed';
+    const waiting=quoteRead&&check.success===true&&!recovered;
     add({rootCauseId:'system/'+check.kind,category:check.kind==='quote-reader-failed'?'data':'system',object:account,
       severity:failed?'critical':recovered?'info':'unknown',evidenceStatus:failed||recovered?'available':'missing',
-      source:check.source,sourceAt:check.checkedAt,dataAt:failed?null:check.dataAt??check.checkedAt,
-      facts:[failed?'原权威账户或关键报价读取失败，已记录本次后端错误事实':recovered?'原后端已完成对应恢复核验':'对应恢复证据仍不完整'],
-      impact:check.kind==='quote-reader-failed'?'报价读取链路不可可靠使用；不能据此推断任何个股正在下跌':'原账户状态当前不可可靠核验',
+      source:check.source,sourceAt:check.checkedAt,dataAt:failed?null:check.dataAt??(quoteRead?null:check.checkedAt),
+      facts:[failed?'原权威账户或关键报价读取失败，已记录本次后端错误事实':recovered?'原后端已完成对应恢复核验':
+        waiting?'原报价读取已完成，当前缺少有效逐票报价或完整账户估值，无法确认恢复':'对应恢复证据仍不完整'],
+      impact:recovered?'本次核验已通过，历史风险与账户约束仍按各自证据判断':
+        waiting?'不能用读取时间代替报价时间，也不能从缺价推断个股涨跌':
+        quoteRead?'报价读取链路不可可靠使用；不能据此推断任何个股正在下跌':'原账户状态当前不可可靠核验',
       restrictions:['沿原账户和报价门禁核验每次动作；本证据不生成新交易权限'],
       checks:['核对原账户、原数据链及同一实例角色；保全故障和恢复回执'],
       releaseConditions:[check.kind==='authority-unavailable'?'原账户读取并完成原账本完整性及对账校验':'取得原数据链恢复及有效逐票报价回执'],

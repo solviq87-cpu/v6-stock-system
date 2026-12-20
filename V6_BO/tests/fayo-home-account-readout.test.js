@@ -112,3 +112,18 @@ test('archive view retries only explicit worker contention while still authorize
  assert.equal(denied.httpStatus,403);
  assert.equal(calls,2);
 });
+
+test('RT011 invalid counters cannot become a verified empty section or suppress a valid sibling',async()=>{
+ const r=readers(),readAccount=r.readAccount;
+ r.readManual=()=>({revision:-1,positions:[]});
+ r.readHistory=()=>({...readers().readHistory(),rows:[]});
+ r.readAccount=id=>{
+  const a=readAccount(id);
+  if(id==='pre')a.accounting.droppedTradeCount=-1;
+  return a;
+ };
+ const summary=await homeAccountReadout(r,now);
+ for(const key of ['notice','positions','pre'])assert.deepEqual(summary[key],{state:'unavailable'});
+ assert.equal(summary.pool.state,'empty');
+ assert.equal(summary.pool.count,0);
+});

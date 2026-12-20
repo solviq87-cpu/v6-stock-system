@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 744,
-    "已完成开发、等待集成": 210,
+    "已完成开发及验证": 749,
+    "已完成开发、等待集成": 208,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 203,
+    "仍需实际开发": 200,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -30,7 +30,6 @@
         "FN092",
         "FN094",
         "FN102",
-        "RT025",
         "RT051",
         "RT058",
         "RT064",
@@ -84,7 +83,6 @@
         "FN104",
         "FN105",
         "FN106",
-        "FN107",
         "FN108",
         "FN109",
         "FN111",
@@ -138,10 +136,8 @@
         "FN043",
         "FN097",
         "FD101",
-        "RT011",
         "RT079",
-        "RT091",
-        "RT092"
+        "RT091"
       ]
     },
     "02 实时异动及重点股票监控": {
@@ -160,7 +156,6 @@
         "FN016",
         "FN017",
         "FN081",
-        "RT008",
         "R03",
         "R04",
         "R05",
@@ -507,7 +502,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 291,
+  "candidateVerified": 296,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -4153,7 +4148,7 @@
     {
       "id": "FN099",
       "signed": false,
-      "reviewProof": "fayo-1149-learn-cache.json",
+      "reviewProof": "fayo-1149-cache-recovery.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -4214,9 +4209,9 @@
     {
       "id": "FN107",
       "signed": false,
-      "proof": "fayo-1149-cache-chain.json",
-      "state": 4,
-      "basis": "307 原号",
+      "proof": "fayo-1149-cache-recovery.json",
+      "state": 1,
+      "basis": "临时双宽编辑入口保存两股原腾讯前复权历史，逐股摘要和接收时点与磁盘回读一致；不作逐日当时已知证明",
       "checks": [
         "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
       ]
@@ -5574,8 +5569,8 @@
       "fields": {
         "C01": "ok",
         "C02": "ok",
-        "C38": "ok",
-        "C17": "ok"
+        "C17": "ok",
+        "C38": "ok"
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合"
@@ -6927,9 +6922,10 @@
     {
       "id": "RT008",
       "signed": false,
+      "proof": "fayo-1149-close-recovery.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "同源盘后两池 50 封板和 17 炸板、双角色日历及详情断线恢复，保留已授权公开读取边界"
     },
     {
       "id": "RT009",
@@ -6950,9 +6946,10 @@
     {
       "id": "RT011",
       "signed": false,
+      "proof": "fayo-1149-brief-recovery.json",
       "read": "已读取",
-      "state": 4,
-      "basis": "307 原号"
+      "state": 1,
+      "basis": "首页空账户双宽度断线后原入口重读，四种空状态，匿名及观看拒绝"
     },
     {
       "id": "RT012",
@@ -7054,7 +7051,7 @@
     {
       "id": "RT024",
       "signed": false,
-      "reviewProof": "fayo-1149-learn-cache.json",
+      "reviewProof": "fayo-1149-cache-recovery.json",
       "read": "回包未通过",
       "state": 4,
       "basis": "集成复核缺口",
@@ -7065,9 +7062,10 @@
     {
       "id": "RT025",
       "signed": false,
+      "proof": "fayo-1149-learn-recovery.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "历史两日回验，丢失回包后只读恢复、手动重试不改档，未产生真实成熟样本"
     },
     {
       "id": "RT026",
@@ -7564,8 +7562,9 @@
     {
       "id": "RT092",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-risk-preferences.json",
+      "state": 1,
+      "basis": "双宽度临时账户一般信息静音、丢回包后自动回读、刷新和恢复，旧版本与跨账户拒绝，原规则未变且无通知"
     },
     {
       "id": "RT093",

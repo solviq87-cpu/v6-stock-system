@@ -903,15 +903,23 @@ function backtestBench(ctx,experimentsOnly){
     const codes=cacheScope(true);
     const data=await request(ctx,'/api/research/disk-save',{codes});
     const received=[...arr(data.saved),...arr(data.skipped)].map(x=>x.code);
-    if(received.length!==codes.length||!codes.every(c=>received.includes(c))||
-       arr(data.saved).some(x=>!Number.isSafeInteger(x.cachedAt)||!(/^[a-f0-9]{64}$/).test(x.hash)))
+    if(data.ok!==true||data.verifiedLive!==false||received.length!==codes.length||!codes.every(c=>received.includes(c))||
+       arr(data.saved).some(x=>!Number.isSafeInteger(x.cachedAt)||!Number.isSafeInteger(x.observedAt)||
+          x.observedAt<=0||x.observedAt>x.cachedAt||!Number.isInteger(x.bars)||x.bars<27||x.bars>500||
+          ![x.from,x.to].every(day=>/^\d{4}-\d{2}-\d{2}$/.test(day))||x.from>=x.to||!(/^[a-f0-9]{64}$/).test(x.hash)))
       throw Error('存档回执或证券范围不符，请检查原件。');
     return data;
   },{
+    clearOnRead:true,
+    resultIssue:data=>data.skipped.length?'未保存 '+data.skipped.length+' 只，请核对逐股原因。':null,
     render:data=>{
       const report=renderReport(data,ctx);
       if(!Array.isArray(data.saved)||!Array.isArray(data.skipped))throw Error('未取得保存明细，不能确认已落盘。');
-      if(data.saved.length)report.prepend(dataTable([['证券',x=>x.code],['缓存时间',x=>clock(x.cachedAt)],['存档摘要',x=>x.hash]],data.saved));
+      if(data.saved.length)report.prepend(dataTable([['证券',x=>x.code],['来源',x=>x.origin==='simulated'?'模拟':x.provider??'未声明'],
+        ['复权口径',x=>x.priceBasis==='qfq'?'前复权 (qfq)':x.priceBasis??'未声明'],
+        ['日线区间',x=>x.from+' 至 '+x.to+' · '+x.bars+' 根'],['接收时间',x=>clock(x.observedAt)],
+        ['缓存时间',x=>clock(x.cachedAt)],['存档摘要',x=>x.hash]],data.saved),
+        n('p','接收时间只对应这批历史数据，不能证明每个交易日当时已知。'));
       report.prepend(n('p','已保存 '+data.saved.length+' 只 · 未保存 '+data.skipped.length+' 只'),
         ...data.skipped.map(x=>n('p',x.code+' · '+x.reason)));
       return report;
@@ -961,14 +969,41 @@ function learningStatus(ctx){
   const close=ctx.state?.closeScan,url=labelUrl(close);
   if(url&&ctx.canEdit)progress.action('核对收盘样本标签',()=>request(ctx,url),{
    render:r=>append(n('div',undefined,'fy-stack'),...labelFacts(r,close).map(line=>n('p',line)))});
-  progress.action('读取学习进度',()=>request(ctx,'/api/learn-status'),{
-    render,resultIssue:data=>projectLearningProgress(data).issue,auto:true});
-  progress.action('处理已到期证据',()=>{
+  // A lost reply does not cancel an accepted job. Only read back its state and
+  // never present an unrelated concurrent job as this request's receipt.
+  let needsRead=false,submitting=false;
+  const readProgress=async({current})=>{
+    const data=await request(ctx,'/api/learn-status');
+    const {operation}=projectLearningProgress(data);
+    if(current()&&!submitting)needsRead=operation.state==='running';
+    return data;
+  };
+  progress.action('读取学习进度',readProgress,{
+    render,clearOnRead:true,resultIssue:data=>projectLearningProgress(data).operation.state==='running'?
+      '学习任务仍在运行，请稍后读取学习进度。':projectLearningProgress(data).issue,auto:true});
+  progress.action('处理已到期证据',async({current})=>{
+    if(needsRead||submitting)throw Error('请先读取学习进度，确认后台任务已结束。');
     const value=Number(limit.value);
     if(!Number.isInteger(value)||value<1||value>60)throw Error('每次处理数量需要在1到60之间。');
     if(!confirm('确认检查已到期证据？缺少的目标日历史K线会尝试补采。'))throw Error('本次未提交学习处理。');
-    return request(ctx,'/api/learn-status',{force:true,limit:value});
-  },{render:data=>render(data,true),resultIssue:data=>projectLearningProgress(data,true).issue});
+    submitting=needsRead=true;
+    try{
+      const data=await request(ctx,'/api/learn-status',{force:true,limit:value});
+      projectLearningProgress(data,true);
+      needsRead=false;
+      return {data,confirmed:true};
+    }catch(error){
+      if(!current()||[401,403].includes(error?.status)||error?.name==='AbortError')throw error;
+      submitting=false;
+      try{return {data:await readProgress({current}),confirmed:false};}
+      catch(readError){
+        if([401,403].includes(readError?.status))throw readError;
+        throw Error('未能确认学习处理结果，请恢复连接后先读取学习进度。');
+      }
+    }finally{submitting=false;}
+  },{clearOnRead:true,render:({data,confirmed})=>render(data,confirmed),
+    resultIssue:({data,confirmed})=>confirmed?projectLearningProgress(data,true).issue:
+      '本次处理回执未确认，已重新读取后台进度，未自动重试。'});
   root.append(progress.body);
   const fusion=workbench(ctx,'融合学习历史校验','按历史信号档位呈现记录数与命中频率。独立样本外校验尚未提供。');
   fusion.action('读取融合学习校验',()=>request(ctx,'/api/learn-fused'),{

@@ -76,3 +76,20 @@ test('UI evidence gap lists and risk counts distinguish omitted fields from expl
  for(const value of [undefined,null,false,'0',-1,NaN])assert.equal(riskSummaryCount(value),'未知');
  assert.equal(riskSummaryCount(0),'0');assert.equal(riskSummaryCount(3),'3');
 });
+
+test('risk preference receipt binds the selected scope, account, revision and requested effect',async()=>{
+ const {matchesRiskUpdate:matches,buildRiskAlertMutation:build}=await api;
+ const r=report(),id='quote/reader';
+ r.alerts={schemaVersion:1,accountId:'pool',accountEpoch:epoch,revision:2,canTrade:false,ledgerOwned:false,
+   groups:[{rootCauseId:id,viewed:false}],preferences:{generalMutedUntil:null}};
+ const input=build(r,{action:'mute',classification:'general',mutedUntil:at});
+ const next={...r.alerts,revision:3,preferences:{generalMutedUntil:at}};
+ assert.equal(matches(r,input,reply(next)),true);
+ for(const diff of [{revision:2},{revision:4},{accountId:'pre'},{accountEpoch:fp},{preferences:{criticalMutedUntil:at}}])
+   assert.equal(matches(r,input,reply({...next,...diff})),false);
+ for(const bad of [null,{...input,rootCauseId:id},{...input,expectedRevision:0}])
+   assert.equal(matches(r,bad,reply(next)),false);
+ const view=build(r,{action:'view',rootCauseId:id});
+ assert.equal(matches(r,view,reply(next)),false);
+ assert.equal(matches(r,view,reply({...next,groups:[{rootCauseId:id,viewed:true}]})),true);
+});

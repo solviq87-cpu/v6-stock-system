@@ -827,8 +827,51 @@ def build():
             and all(r['separateProducerReplay']['inputCount']==pool['counts']['observed'] and
                     r['separateProducerReplay']['qualifyingRows']==0 and r['originalRoute']['log'] for r in radar_view['browser']),
             '雷达原页面或留档隔离回放不符')
+    preference_file,preferences=receipt('risk-preferences')
+    require(preferences['viewerAndAnonymousDenied'] and preferences['badScopeRejected']==3 and preferences['crossEpochRejected']
+            and set(preferences['widths'])=={'1440','390'} and all(
+                row['revisions']==[start,start+1,start+2] and row['posts']==2 and row['persistedAfterLostReply']
+                and row['otherAccountUnchanged'] and row['oldRevisionDenied'] and row['originalRulesUnchanged']
+                and row['pushCalls']==0 and row['unknown']>0 and row['riskCleared'] is False
+                for width,start in [('1440',0),('390',2)] for row in [preferences['widths'][width]]),
+            '风控偏好回读、拒绝、账户隔离或原规则保护不符')
+    brief_file,brief=receipt('brief-recovery')
+    require(brief['anonymousAndViewerDenied'] and brief['viewerPrivateRequests']==brief['pushCalls']==0
+            and brief['rejectedRequests']==[400,400,405] and set(brief['widths'])=={'1440','390'}
+            and all(r['states']==dict.fromkeys(['positions','pool','pre','notice'],'empty')
+                    and r['calls']==['GET','GET'] and r['privateNoStore'] and r['emptyConfirmedAfterRetry']
+                    and r['deviceReceiptUnknown'] for r in brief['widths'].values()),'账户摘要断线后四项空状态不符')
+    close_file,closed=receipt('close-recovery')
+    require(closed['anonymousLocked'] and closed['day']=='2026-12-18' and (closed['sealed'],closed['broken'])==(50,17)
+            and closed['sealRate']==50/67 and set(closed['roles'])=={'edit','view'}
+            and all(r['listRecovered'] and r['receiptRetained'] and 0<r['detailRecoveredMs']<5000
+                    and r['noStore'] and r['malformedRejected']==10 and r['wrongMethod']==405
+                    and r['invalidDatesRejected']==3 and '74.6%' in r['rendered'] for r in closed['roles'].values()),
+            '盘后同源回执或断线恢复不符')
+    learn_file,learn=receipt('learn-recovery')
+    require(learn['route']=='/api/learn-status' and len(learn['denied'])==4 and len(learn['rejected'])==7
+            and learn['noRejectedMutation'] and learn['liveMatured']==learn['pushCalls']==0
+            and [x['closeGain'] for x in learn['outcomes']]==[2.13,0.71]
+            and {(x['role'],x['width']) for x in learn['browser']}=={(r,w) for r in ('edit','view') for w in (1440,390)}
+            and all(x['autoReplay']==0 and x['recoveredByGet'] and x['explicitRetryUnchanged'] if x['role']=='edit'
+                    else x['posts']==0 and not x['privateActionAvailable'] for x in learn['browser']),
+            '学习状态重读、拒绝边界或历史回放不符')
+    cache_file,saved_cache=receipt('cache-recovery')
+    check=saved_cache['widths']['1440']
+    require(saved_cache['viewerAndAnonymousDenied'] and check==saved_cache['widths']['390']
+            and [x['code'] for x in check['skipped']]==['600001'] and len(check['read'])==2
+            and [(x['code'],x['bars']) for x in check['saved']]==[('002045',100),('600519',250)]
+            and all(row['provider']=='tx' and row['priceBasis']=='qfq' and row['to']=='2026-12-18'
+                    and 0<row['observedAt']<=row['cachedAt'] and len(row['hash'])==64 and row['code']==item['symbol']
+                    and all(row[k]==item[k] for k in ('bars','from','to','observedAt','priceBasis','provider'))
+                    for row,item in zip(check['saved'],check['read'])),'K线持久化或回读证据不匹配')
     batch={}
     for ids,file,reason in [
+        (['RT008'],close_file,'同源盘后两池 50 封板和 17 炸板、双角色日历及详情断线恢复，保留已授权公开读取边界'),
+        (['RT011'],brief_file,'首页空账户双宽度断线后原入口重读，四种空状态，匿名及观看拒绝'),
+        (['RT025'],learn_file,'历史两日回验，丢失回包后只读恢复、手动重试不改档，未产生真实成熟样本'),
+        (['FN107'],cache_file,'临时双宽编辑入口保存两股原腾讯前复权历史，逐股摘要和接收时点与磁盘回读一致；不作逐日当时已知证明'),
+        (['RT092'],preference_file,'双宽度临时账户一般信息静音、丢回包后自动回读、刷新和恢复，旧版本与跨账户拒绝，原规则未变且无通知'),
         (['RT003','RT019','RT049'],bound_file,'休市双角色读取与编辑重算边界，非法方法及参数拒绝后恢复，无归档不报零；盘中命中另计'),
         (['FN051','FN052','FN064','RT097','RT098'],bound_file,'临时编辑端两宽度原主题文件和完整汇总下载、空白字符保存及备份回读，拒绝无效及旧版，断线恢复另附'),
         (['RT005','RT035'],recover_file,'临时账户匿名及只读拒绝、拒绝后签码、短标识保护、撤权重放及独立回读'),

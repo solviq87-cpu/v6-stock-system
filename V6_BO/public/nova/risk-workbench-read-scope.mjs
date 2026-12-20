@@ -238,3 +238,20 @@ export function riskMissingFields(contract){
  return Array.isArray(values)&&values.every(v=>typeof v==='string'&&v.trim())?values:null;
 }
 export function riskSummaryCount(value){return Number.isSafeInteger(value)&&value>=0?String(value):'未知';}
+
+// Never accept a successful write for a different account, epoch or mute scope.
+export function matchesRiskUpdate(report,input,response){
+ const previous=boundRiskAlerts(report);
+ if(!previous||!input||!buildRiskAlertMutation(report,input)||response?.ok!==true||input?.expectedRevision!==previous.revision||
+    input.accountId!==previous.accountId||input.accountEpoch!==previous.accountEpoch)return false;
+ const next=boundRiskAlerts({...report,alerts:response.result});
+ if(!next)return false;
+ const group=next.groups.find(row=>row.rootCauseId===input.rootCauseId);
+ if(input.action==='view')return group?.viewed===true&&
+   (next.revision===previous.revision+1||next.revision===previous.revision&&
+     previous.groups.some(row=>row.rootCauseId===input.rootCauseId&&row.viewed===true));
+ if(input.action!=='mute'||next.revision!==previous.revision+1)return false;
+ if(input.rootCauseId)return group?.rootMutedUntil===input.mutedUntil;
+ return ['general','critical'].includes(input.classification)&&
+   next.preferences[input.classification+'MutedUntil']===input.mutedUntil;
+}
