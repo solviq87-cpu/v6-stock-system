@@ -366,7 +366,8 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   s.account=stagedTransaction(s.account,item.order,event,quote.tradeDate,'.paper-stage-');s.account.events.at(-1).feeEvidence=feeEvidence;s.account.events.at(-1).entryRisk=entryRisk;s.account.events.at(-1).accountRevision=s.revision+1;s.account.fingerprint=ledgerHash(s.account);
   item.events=events;item.state=state;s.lastTradeDate=quote.tradeDate;return {snapshot:s,validateBeforeWrite:()=>requireExecutionClock(s,now,clock())};});}
  function adoptLegacy(legacy){return mutate(s=>{if(s){if(!s.legacy)throw Error('同名账户不是历史迁入账户，拒绝覆盖');return {snapshot:s,noChange:true};}const account=openingAccount(legacy);return {snapshot:{schemaVersion:1,initialCash:account.cash,feePolicy:{version:'legacy-A-B',feeBps:2.5,minFee:5,sellTaxBps:5},account,orders:{},reconciliationOpening:openingReconciliationEvidence(account,{kind:'legacy-adoption',at:clock(),sourceFingerprint:hash(legacy)}),legacy,legacyOpeningTrades:legacy.trades,legacyOpeningRealized:legacy.realized||0,paperOnly:true,brokerConnected:false}};});}
- function saveLegacy(legacy,expectedRevision,{action='sync',quotes={},entryBinding=null}={}){return mutate(s=>{
+ function saveLegacy(legacy,expectedRevision,{action='sync',quotes={},entryBinding=null,expectedFingerprint=null}={}){return mutate(s=>{
+  if(expectedFingerprint!==null&&s?.fingerprint!==expectedFingerprint)throw Error('权威账户内容已变化，请重新读取');
   if(!s||!s.legacy)throw Error('历史账户尚未迁入权威账本');
   if(s.revision!==expectedRevision)throw Error('权威账户版本冲突，请重新读取');
   if(entryBinding!==null&&action!=='sync')throw Error('原冻结计划绑定只能用于同次模拟买入');
@@ -413,7 +414,24 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
    s.account=stagedTransaction(s.account,order,event,date,'.legacy-stage-');const e=s.account.events.at(-1);e.timestamp=t.t;e.reason=t.reason;e.feeEvidence=feeEvidence;e.entryRisk=entryRisk;e.accountRevision=s.revision+1;s.account.fingerprint=ledgerHash(s.account);
    s.orders[id]={order,events:[event],state:reducePaperOrderEvents(order,[event])};s.lastTradeDate=date;
   }
-  if(action==='archivePhantomTrades'){const retained=new Set(legacy.trades.map(t=>hash(t)));s.legacyOpeningTrades=(s.legacyOpeningTrades||[]).filter(t=>retained.has(hash(t)));}
+  if(action==='archivePhantomTrades'){
+   // Opening imports may contain identical rows. Remove exactly the archived
+   // multiplicities, never a fill originating in the authoritative event log.
+   const prior=s.legacy.tradesArchive||[],archive=legacy.tradesArchive||[];
+   if(!Array.isArray(archive)||hash(archive.slice(0,prior.length))!==hash(prior))throw Error('原流水归档已变化');
+   const removed=new Map();
+   for(const {archivedAt,archivedReason,...trade} of archive.slice(prior.length)){
+    const key=hash(trade);
+    removed.set(key,(removed.get(key)||0)+1);
+   }
+   s.legacyOpeningTrades=(s.legacyOpeningTrades||[]).filter(t=>{
+    const key=hash(t),n=removed.get(key);
+    if(!n)return true;
+    if(n===1)removed.delete(key);else removed.set(key,n-1);
+    return false;
+   });
+   if(removed.size||hash(projectLegacy(s).trades)!==hash(legacy.trades))throw Error('归档仅允许移出已核对的期初重复流水');
+  }
   const projected=projectLegacy(s);
   if(Math.abs(projected.cash-legacy.cash)>.011)throw Error('自动成交现金与权威账本不符');
   const quantities=x=>JSON.stringify(Object.entries(x.positions).filter(([,p])=>p.shares>0).map(([c,p])=>[c,p.shares]).sort());
@@ -476,7 +494,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   try{span.annotate({refs:{account:result?.fingerprint},versions:{feePolicy:result?.feePolicy?.version,riskPolicy:result?.riskPolicy?.version}});}catch{}
   return result;
  });
- return {initialize,read,configure,importRiskEvidence,importRiskEvidenceBatch,previewRiskEvidenceImport,riskEvidenceStatus,adoptLegacy,reconcile,setDefensiveControl,previewAutomaticEntry,legacy:()=>projectLegacy(read()),audit:options=>rejectionAudit.read(options),
+ return {initialize,read,configure,importRiskEvidence,importRiskEvidenceBatch,previewRiskEvidenceImport,riskEvidenceStatus,adoptLegacy,reconcile,setDefensiveControl,previewAutomaticEntry,legacy:()=>projectLegacy(read()),audit:options=>rejectionAudit.read(options),rejectionsForDay:rejectionAudit.forTradeDay,
   executionLimits:()=>Object.freeze({maxParticipationPct}),
   settle:(event,expectedRevision)=>guarded('settle',{eventId:event?.eventId,symbol:event?.symbol},()=>settle(event,expectedRevision)),
   submit:(order,options={})=>guarded('submit',{order},()=>submit(order,options),options.riskContext),

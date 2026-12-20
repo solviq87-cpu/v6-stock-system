@@ -18767,7 +18767,7 @@ const paperAuthorityCalendar={isOpen(date){
   if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||+date.slice(0,4)>HOLIDAY_MAX_YEAR)return false;
   return isTradeDay(new Date(date+'T12:00:00+08:00'));
 }};
-const _paperAuthority={},_paperAuthorityRevision={};
+const _paperAuthority={},_paperAuthorityRevision={},_paperAuthorityFingerprint={};
 function refreshPaperAuthority(force=false){
   if(isReplica())return {pool:{replica:true},pre:{replica:true}};
   const contexts={};
@@ -18777,7 +18777,8 @@ function refreshPaperAuthority(force=false){
     const book=fs.existsSync(file)?service.read():service.adoptLegacy({...PAPER[key],initial:PAPER_CFG[key].initial});
     const legacy=require('./src/core/legacy-paper-projection').projectLegacy(book);if(!legacy)throw Error('历史账户权威路径已有其他账户，拒绝覆盖');
     contexts[key]={book,accountId:key};
-    if(!force&&_paperAuthorityRevision[key]===book.revision)continue;
+    if(!force&&_paperAuthorityRevision[key]===book.revision&&_paperAuthorityFingerprint[key]===book.fingerprint)continue;
+    _paperAuthorityFingerprint[key]=book.fingerprint;
     _paperAuthorityRevision[key]=book.revision;
     PAPER_CFG[key].initial=legacy.initial||PAPER_CFG[key].initial;
     PAPER[key]={...legacy};delete PAPER[key].initial;
@@ -18832,8 +18833,9 @@ function savePaper(action='sync',accountKey=null,executionQuotes=null,entryBindi
     if(isReplica()){const copy={};for(const key of Object.keys(PAPER))copy[key]={...PAPER[key],initial:PAPER_CFG[key].initial};return !!atomicWrite(PAPER_FILE,JSON.stringify(copy));}
     const quotes=executionQuotes||paperAuthorityQuotes();
     for(const key of (accountKey?[accountKey]:Object.keys(PAPER_CFG))){
-      const book=_paperAuthority[key].saveLegacy({...PAPER[key],initial:PAPER_CFG[key].initial},_paperAuthorityRevision[key],{action,quotes,...(entryBinding!==null?{entryBinding}:{})});
-      _paperAuthorityRevision[key]=book.revision;const legacy=book.legacy;PAPER[key]={...legacy};delete PAPER[key].initial;
+      const book=_paperAuthority[key].saveLegacy({...PAPER[key],initial:PAPER_CFG[key].initial},_paperAuthorityRevision[key],{action,quotes,expectedFingerprint:_paperAuthorityFingerprint[key],...(entryBinding!==null?{entryBinding}:{})});
+      _paperAuthorityRevision[key]=book.revision;_paperAuthorityFingerprint[key]=book.fingerprint;
+      const legacy=book.legacy;PAPER[key]={...legacy};delete PAPER[key].initial;
       if(book.corporateEvents?.length)Object.defineProperty(PAPER[key],Symbol.for('fayo.paper.settlements'),{value:book.corporateEvents});
     }
     // paper.json is a compatibility projection; the atomic order account is authoritative.
@@ -18943,7 +18945,14 @@ function paperBackfillTrades(key) {
 // 修复 positions 与 trades 不一致：以当前 trades 为权威，重算每只票的净持仓，
 // 补齐缺失的 position、删除无流水的幽灵持仓、修正份额/成本不匹配的 position。
 // ⛔ 只应作为显式修复动作调用（如面板「修复持仓」或启动时人工确认后），不许在 audit 里静默对齐。
-function paperRepairPositions(key) {
+function paperMaintenanceSettlement(acc){
+  const statements=acc[Symbol.for('fayo.paper.settlements')];
+  if(!statements)return null;
+  const totals=require('./src/core/corporate-settlements').settlementTotals(statements);
+  if(!totals)throw Error('权益结算未核验，禁止进行账务维护');
+  return totals;
+}
+function paperRepairPositions(key,book) {
   const acc = PAPER[key];
   if (!acc) return { changed: 0, notes: [] };
   const notes = [];
@@ -18968,6 +18977,22 @@ function paperRepairPositions(key) {
         info.basis = Math.max(0, info.basis - avgCost * shares);
       }
       info.shares -= shares;
+    }
+  }
+  // Trades are stored newest first. For settled or partially sold lots
+  // use the cost recorded by the authority, never infer it from the last fill.
+  const settlement=paperMaintenanceSettlement(acc);
+  const original=require('./src/core/legacy-paper-projection').projectLegacy(book);
+  for(const [code,delta] of settlement?.shares||[]){
+    const info=net[code]??={shares:0,basis:0,lastBuy:null};
+    info.shares+=delta;
+  }
+  const sold=new Set(book.account.events.filter(e=>e.side==='sell').map(e=>e.symbol));
+  for(const [code,p] of Object.entries(original.positions)){
+    const info=net[code];
+    if(info?.shares===p.shares&&(settlement?.shares.has(code)||sold.has(code))){
+      info.basis=p.basis;
+      info.lastBuy??={t:p.buyTs,name:p.name,reason:p.reason};
     }
   }
   // 2) 删除净股数为 0 的幽灵持仓
@@ -19031,8 +19056,9 @@ function paperArchivePhantomTrades(key) {
   if (!acc || !Array.isArray(acc.trades)) return { changed: 0, notes: ['账户不存在或无流水，未动'] };
   const notes = [];
   const isBuy = t => String((t && t.side) || '').indexOf('买') >= 0;
+  const settlement=paperMaintenanceSettlement(acc);
   const netOf = list => {
-    const net = {};
+    const net = Object.fromEntries(settlement?.shares||[]);
     for (const t of (list || [])) {
       if (!t) continue;
       const s = Number(t.shares) || 0;
@@ -19075,6 +19101,7 @@ function paperArchivePhantomTrades(key) {
   const init = Number(PAPER_CFG[key] && PAPER_CFG[key].initial) || 0;
   let cash = init;
   for (const t of keep) cash = +(cash + paperTradeFlow(t)).toFixed(2);
+  cash+=settlement?.cash||0;
   cash = +cash.toFixed(2);
   const badPos = [];
   for (const code of new Set([...Object.keys(net2), ...Object.keys(pos)])) {
@@ -30899,11 +30926,26 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       catch(error){dailyReport={status:'unavailable',day,report:null,reason:'执行日报未通过核验：'+error.message};}
       const checklist=require('./src/core/paper-execution-checklist').buildPaperExecutionChecklist({day,now:Date.now(),
         plans:archive.state.plans,book:books.pool,observations:observations.records,conditionalOrders,dailyReport});
-      return json(res,{ok:true,day,dailyReport,reportHistory,checklist,reportRuntime:executionReportRuntime().status(),
+      const evidence=Object.fromEntries(['pool','pre'].map(key=>{
+        const book=books[key];
+        let rejected=null,rejectionError=null;
+        try{rejected=_paperAuthority[key].rejectionsForDay(day);}
+        catch(error){rejectionError=error.code==='AUDIT_SCAN_BUDGET'?'拒单核验超出预算，请查完整审计':'拒单审计未通过核验';}
+        const orders=Object.values(book.orders).filter(x=>x.order.tradeDate===day);
+        const fills=book.account.events.filter(x=>x.tradeDate===day);
+        return [key,{accountId:key,day,revision:book.revision,fingerprint:book.fingerprint,
+          orders:orders.length,fills:fills.length,legacyOpening:book.legacyOpeningTrades?.length||0,
+          orderRows:orders.slice(0,100).map(({order:o,state})=>({tradeDate:o.tradeDate,orderId:o.orderId,
+            symbol:o.symbol,limitPrice:o.limitPrice,status:state.status||state.phase})),
+          fillRows:fills.slice(0,100).map(e=>({tradeDate:e.tradeDate,orderId:e.orderId,eventId:e.eventId,
+            symbol:e.symbol,price:e.price,quantity:e.quantity})),rejected,rejectionError}];
+      }));
+      return json(res,{ok:true,day,evidence,dailyReport,reportHistory,checklist,reportRuntime:executionReportRuntime().status(),
         observer:{...centerEvidenceRuntime().status(),recordCount:observations.records.length,
         alerts:observations.alerts},paper:Object.fromEntries(['pool','pre'].map(key=>[key,
-        score({book:books[key],plans:key==='pool'?archive.state.plans:[],day,now,
-          observations:key==='pool'?observations.records:[],conditionalOrders:key==='pool'?conditionalOrders:[]})]))});
+        {accountId:key,revision:books[key].revision,fingerprint:books[key].fingerprint,
+          ...score({book:books[key],plans:key==='pool'?archive.state.plans:[],day,now,
+          observations:key==='pool'?observations.records:[],conditionalOrders:key==='pool'?conditionalOrders:[]})}]))});
     } catch(error) { return json(res,{ok:false,error:'执行评分不可用：'+error.message}); }
     })();
   }
@@ -31096,9 +31138,9 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       // 不动 cash/realized/initial，只让 positions 与 trades 互相能重算出来。
       if (c.action === 'repairPositions') {
         if (!requireEditor(res, c.token, req)) return;
-        const r = paperRepairPositions(key);
+        const r = paperRepairPositions(key,authority[key].book);
         if (r.changed > 0) {
-          if (!savePaper(c.action,key)) throw new Error('持仓已修复，但没能写入 paper.json');
+          if (!savePaper(c.action,key)) throw new Error('持仓修复未获权威账本确认，请回读原始数量和成本');
         }
         json(res, { ok: true, ...maintenanceReceipt(), changed: r.changed, notes: r.notes, msg: `持仓修复 · 变更 ${r.changed} 项` });
         return;
@@ -31112,7 +31154,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         if (!requireEditor(res, c.token, req)) return;
         const r = paperArchivePhantomTrades(key);
         if (r.changed > 0) {
-          if (!savePaper(c.action,key)) throw new Error('幽灵流水已归档，但没能写入 paper.json');
+          if (!savePaper(c.action,key)) throw new Error('流水归档未获权威账本确认，请回读原始交易记录');
         }
         json(res, { ok: true, ...maintenanceReceipt(), changed: r.changed, notes: r.notes, msg: `幽灵流水归档 · 变更 ${r.changed} 项` });
         return;
@@ -31131,7 +31173,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     return json(res, {
       ok: false,
       error: '模拟盘操作失败' + (_paperErr ? '：' + _paperErr : '')
-        + '（可稍后重试一次；若反复失败，到面板「📋 推送流水」看最近一条记录）'
+        + '（先重新读取账户核对结果，勿直接重试）'
     });
   }
   if (p === '/api/investment-assistant/history' && req.method === 'GET') {

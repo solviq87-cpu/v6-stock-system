@@ -53,8 +53,8 @@ test('legacy position repair accepts a matching nonempty projection without chan
  const reopened=createPaperApplicationService({file:x.file});assert.deepEqual(reopened.read(),saved);assert.deepEqual(reopened.legacy(),saved.legacy);
 });
 test('unchanged authority revision preserves unflushed stop-loss peak metadata; force reload rolls back',()=>{
- const vm=require('node:vm'),source=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');const start=source.indexOf('function refreshPaperAuthority('),end=source.indexOf('function paperAuthorityQuotes(',start);const book={revision:1};const legacy={initial:100000,cash:100000,positions:{'600000':{peak:.1}},trades:[]};
- const context={isReplica:()=>false,PAPER_CFG:{pool:{initial:100000}},PAPER:{pool:{positions:{'600000':{peak:.25}}}},_paperAuthority:{pool:{read:()=>book}},_paperAuthorityRevision:{pool:1},fs:{existsSync:()=>true},path,process:{env:{}},__dirname:'/test',require:()=>({projectLegacy:()=>structuredClone(legacy)})};vm.runInNewContext(source.slice(start,end)+'\nthis.refresh=refreshPaperAuthority;',context);context.refresh();assert.equal(context.PAPER.pool.positions['600000'].peak,.25);context.refresh(true);assert.equal(context.PAPER.pool.positions['600000'].peak,.1);
+ const vm=require('node:vm'),source=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');const start=source.indexOf('function refreshPaperAuthority('),end=source.indexOf('function paperAuthorityQuotes(',start);const book={revision:1,fingerprint:'a'.repeat(64)};const legacy={initial:100000,cash:100000,positions:{'600000':{peak:.1}},trades:[]};
+ const context={isReplica:()=>false,PAPER_CFG:{pool:{initial:100000}},PAPER:{pool:{positions:{'600000':{peak:.25}}}},_paperAuthority:{pool:{read:()=>book}},_paperAuthorityRevision:{pool:1},_paperAuthorityFingerprint:{pool:book.fingerprint},fs:{existsSync:()=>true},path,process:{env:{}},__dirname:'/test',require:()=>({projectLegacy:()=>structuredClone(legacy)})};vm.runInNewContext(source.slice(start,end)+'\nthis.refresh=refreshPaperAuthority;',context);context.refresh();assert.equal(context.PAPER.pool.positions['600000'].peak,.25);book.fingerprint='b'.repeat(64);context.refresh();assert.equal(context.PAPER.pool.positions['600000'].peak,.1);context.PAPER.pool.positions['600000'].peak=.2;context.refresh(true);assert.equal(context.PAPER.pool.positions['600000'].peak,.1);
 });
 test('CLI and legacy/new services use the identical authoritative account snapshot',t=>{
  const x=setup(t),request=path.join(path.dirname(x.file),'request.json');fs.writeFileSync(request,JSON.stringify({action:'submit',order:{orderId:'cli-order',symbol:'600000',side:'buy',quantity:100,limitPrice:10,tradeDate:'2026-11-05'}}));const result=require('node:child_process').spawnSync(process.execPath,[path.join(__dirname,'../scripts/paper-account.js'),x.file,request],{encoding:'utf8'});assert.equal(result.status,0,result.stderr);assert.equal(x.app.read().orders['cli-order'].state.status,'pending');assert.equal(JSON.parse(result.stdout).result.account.cash,x.app.legacy().cash);
@@ -101,4 +101,42 @@ test('C27/C28 refuse cross-book identity, mixed revisions and incomplete risk re
  assert.equal(checkedRiskCoverage(coverage,query),checks);
  for(const patch of [{checks:checks.slice(1)},{checks:[checks[0],checks[0]]},{symbol:'600001'},{evidenceReady:false}])
   assert.throws(()=>checkedRiskCoverage({...coverage,...patch},query));
+});
+test('opening archive removes one identical occurrence and refuses stale content at the same revision',t=>{
+ const x=setup(t),app=createPaperApplicationService({file:x.file+'.duplicate'});
+ const trade={t:x.now(),side:'买入',code:'600000',price:10,shares:100,amount:1000,fee:5};
+ const before=app.adoptLegacy({initial:100000,cash:98995,realized:0,enabled:false,
+  positions:{'600000':{code:'600000',shares:100,buyPrice:10,buyTs:x.now(),basis:1005}},trades:[trade,trade]});
+ const proposed={...app.legacy(),trades:[trade],tradesArchive:[{...trade,archivedAt:x.now(),archivedReason:'test'}]};
+ const options={action:'archivePhantomTrades',expectedFingerprint:before.fingerprint};
+ assert.throws(()=>app.saveLegacy(proposed,before.revision,{...options,expectedFingerprint:'0'.repeat(64)}),/内容已变化/);
+ assert.throws(()=>app.saveLegacy({...proposed,tradesArchive:[]},before.revision,options),/期初重复流水/);
+ assert.deepEqual(app.read(),before);
+ const saved=app.saveLegacy(proposed,before.revision,options);
+ assert.deepEqual(saved.account,before.account);
+ assert.deepEqual(saved.legacyOpeningTrades,[trade]);
+ assert.deepEqual(app.legacy().trades,[trade]);
+ assert.equal(app.legacy().tradesArchive.length,1);
+});
+test('maintenance honors distributed shares and dividend cash in both repair directions',t=>{
+ const x=setup(t);
+ const event={eventId:'shares',actionId:'shares',sourceRecordId:'fixture',symbol:'600000',kind:'share-distribution',
+  source:'imported',provider:'fixture-not-official',effectiveDate:'2026-11-05',publishedAt:'2026-11-04T16:00:00+08:00',
+  expectedQuantity:0,expectedCostBasis:0,shareDelta:100,cashDelta:0,basisDelta:0};
+ const shares=x.app.settle(event,x.app.read().revision);
+ const book=x.app.settle({...event,eventId:'cash',actionId:'cash',kind:'cash-dividend',expectedQuantity:100,
+  cashDelta:12.34,shareDelta:0},shares.revision);
+ const acc=x.app.legacy();
+ Object.defineProperty(acc,Symbol.for('fayo.paper.settlements'),{value:book.corporateEvents});
+ const source=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
+ const fn=name=>source.slice(source.indexOf('function '+name+'('),source.indexOf('\n}',source.indexOf('function '+name+'('))+2);
+ const context={PAPER:{pool:acc},PAPER_CFG:{pool:{initial:100000}},PAPER_AUDIT_TOL:.02,
+  require:require('node:module').createRequire(path.join(__dirname,'../server.js'))};
+ require('node:vm').runInNewContext(['paperMaintenanceSettlement','paperTradeFlow','paperTol','paperArchivePhantomTrades','paperRepairPositions'].map(fn).join('\n'),context);
+ assert.equal(context.paperRepairPositions('pool',book).changed,0);
+ acc.trades.push({code:'600000',t:x.now(),price:10,amount:1000,fee:5,shares:100,side:'买入'});
+ assert.equal(context.paperArchivePhantomTrades('pool').changed,1);
+ assert.equal(acc.cash,100012.34);
+ assert.equal(acc.positions['600000'].shares,100);
+ assert.equal(acc.trades.length,0);
 });

@@ -61,8 +61,8 @@ async function checkPaperMaintenance({browser,output}){
     await controls.getByRole('button',{name:labels[operation],exact:true}).click();const review=page.getByRole('alertdialog');await review.waitFor();assert.equal(submitted.length,beforeCount,'preview must not submit');
     const [response]=await Promise.all([page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname==='/api/paper'&&r.request().postDataJSON()?.action===operation&&r.request().postDataJSON()?.account===key),review.getByRole('button',{name:'确认执行',exact:true}).click()]);
     const body=await response.json();assert.equal(response.status(),200);assert.equal(body.ok,accepted,JSON.stringify(body));assert.equal(submitted.length,beforeCount+1);
-    if(accepted){assert.equal(body.changed,changed);await review.waitFor({state:'detached'});}
-    else{assert.equal(body.changed,undefined);assert.ok(body.error);await review.getByText(body.error,{exact:true}).waitFor();await review.getByRole('button',{name:'取消',exact:true}).click();}
+    if(accepted){assert.equal(body.changed,changed);await review.waitFor({state:'detached'});await page.getByText(body.msg+' · ',{exact:false}).filter({hasText:'已回读核对'}).first().waitFor();}
+    else{assert.equal(body.changed,undefined);assert.ok(body.error);await review.waitFor({state:'detached'});await page.getByText(body.error,{exact:false}).filter({hasText:'请核对最新账本，勿重复提交'}).first().waitFor();}
     const fresh=await fixture.request('/api/paper');assert.equal(fresh.body.ok,true);
     return {body,paper:fresh.body.paper[key],status:response.status()};
    };

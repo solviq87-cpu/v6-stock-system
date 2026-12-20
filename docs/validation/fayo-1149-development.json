@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 837,
-    "已完成开发、等待集成": 139,
+    "已完成开发及验证": 838,
+    "已完成开发、等待集成": 140,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 181,
+    "仍需实际开发": 179,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -92,7 +92,8 @@
     },
     "07 模拟盘、持仓管理及风险控制": {
       "integration": [
-        "C10",
+        "FN038",
+        "FN039",
         "SYS29",
         "SYS41",
         "STR03",
@@ -109,8 +110,6 @@
         "30.f",
         "30.g",
         "40.a",
-        "FN038",
-        "FN039",
         "RT091"
       ]
     },
@@ -414,7 +413,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 384,
+  "candidateVerified": 385,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -3349,8 +3348,9 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-paper-maintenance.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-paper-day.json",
+      "state": 1,
+      "basis": "冻结入口与 Muse 实测模拟双盘切换，按原交易日和版本核对委托与成交均为零，B 盘受控拒绝一条，A 盘零条。错盘拦截并追溯审计。仅限模拟盘，未产生真实交易。"
     },
     {
       "id": "C11",
@@ -3942,16 +3942,16 @@
     {
       "id": "FN038",
       "signed": false,
-      "reviewProof": "fayo-1149-paper-replica.json",
-      "state": 4,
-      "basis": "307 原号"
+      "reviewProof": "fayo-1149-paper-day.json",
+      "state": 2,
+      "basis": "已接原模拟盘，非空故障注入及重启核对完成，待集成实际异常历史副本复核，不以构造流水计完成"
     },
     {
       "id": "FN039",
       "signed": false,
-      "reviewProof": "fayo-1149-paper-replica.json",
-      "state": 4,
-      "basis": "307 原号"
+      "reviewProof": "fayo-1149-paper-day.json",
+      "state": 2,
+      "basis": "已接原模拟盘，非空故障注入及重启核对完成，待集成实际异常历史副本复核，不以构造流水计完成"
     },
     {
       "id": "FN040",

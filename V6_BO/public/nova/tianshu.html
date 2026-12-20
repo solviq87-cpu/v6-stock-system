@@ -1340,13 +1340,14 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 
         <article class="card">
           <div class="card-head"><span class="card-id p0">C10</span><span class="card-title">模拟盘</span>
-            <span class="stamp ready">双盘运行中</span></div>
+            <span class="stamp warn" id="paperStamp">跟踪状态待核验</span></div>
           <dl class="kv">
             <dt>模拟盘 A（演示）</dt><dd class="up" id="simA">—</dd>
             <dt>模拟盘 B（演示）</dt><dd class="down" id="simB">—</dd>
-            <dt>账实一致性</dt><dd>待检测中心核对</dd>
+            <dt>账实一致性</dt><dd id="paperCheck">待检测中心核对</dd>
           </dl>
           <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+            <select class="input" aria-label="操作模拟账户" id="paperChoice" hidden><option value="pool">模拟盘 A</option><option value="pre">模拟盘 B</option></select>
             <button class="btn small" data-sim="暂停 / 继续模拟盘（原型模拟）">暂停 / 继续</button>
             <button class="btn small danger" data-danger="重置模拟盘并改本金清空">重置 / 改本金…</button>
           </div>
@@ -2162,9 +2163,11 @@ window.TIANSHU_CLUES = [
       message: what + " 未接通：后端路径待与仓库核对（endpoints 未填），不回退演示数据" });
   }
   var sessionPromise=null,nativeMarket,marketEvidence,matchedCloseMarket;
+  var paperBalances;
   async function prepareMarket(){
     if(CFG.mode!=="live")return;
     // Pure projections from the original Nova product. No legacy controller or secondary poller.
+    paperBalances=(await import("/nova/paper-card-check.mjs")).balances;
     marketEvidence=await import("/nova/market-evidence.js");
     nativeMarket=await import("/nova/market.js");
     matchedCloseMarket=(await import("/nova/close-scan-panel.mjs")).matchedCloseMarket;
@@ -3039,15 +3042,19 @@ window.TIANSHU_CLUES = [
       }
       return mockEnv({ holdings: MOCK.holdings });
     },
-    risk: function(){
+    risk: function(identity){
       if (CFG.mode === "live") {
+        var selection=readSelection(),state=selection.market?.raw;
+        var privateRead=function(path,label){
+          return (state?.sessionRole?state.sessionRole==="edit":(identity||selection.identity)?.trusted===true)?liveGet(path,label):Promise.resolve(envelope(null,"empty"));
+        };
         return Promise.all([
           liveGet(CFG.endpoints.holdings+"?view=declared","risk(holdings)"),
           liveGet(CFG.endpoints.risk+"?account=pool","riskWorkbench()"),
-          liveGet(CFG.endpoints.paper,"paper()"),
-          liveGet(CFG.endpoints.paperLedger,"paperLedger()"),
-          liveGet(CFG.endpoints.paperScore,"paperScore()"),
-          liveGet(CFG.endpoints.paperReport,"paperReport()")
+          privateRead(CFG.endpoints.paper,"paper()"),
+          privateRead(CFG.endpoints.paperLedger,"paperLedger()"),
+          privateRead(CFG.endpoints.paperScore,"paperScore()"),
+          privateRead(CFG.endpoints.paperReport,"paperReport()")
         ]).then(function(r){
           if(r[0].status==="error"&&r[2].status==="error")return r[0];
           var d=r[0].status!=="error"?r[0].data:{};
@@ -3058,11 +3065,11 @@ window.TIANSHU_CLUES = [
             return a+arr(h.acts).filter(function(x){
               return x&&(x.urgent||x.color==="danger"||x.color==="warn")}).length;
           },0);
-          var paper=r[2].status!=="error"?(r[2].data.paper||r[2].data):null;
-          function simText(acc,label){
-            if(!acc)return label+" 未接通";
-            return fmtPct(acc.totalPct)+" · 权益 "+fmtNum(acc.equity,0)+" 元 · "+
-              (acc.enabled===false?"已暂停":"运行中")+" · 持仓 "+arr(acc.positions).length+" 只";
+          var paper=r[2].status!=="error"?(r[2].data?.paper||r[2].data):null;
+          var balances=null;
+          if(paper){
+            try{balances=paperBalances(r[2].data,r[3].status==="error"?null:r[3].data)}
+            catch{balances=["双账待核验","双账待核验"]}
           }
           return envelope({
             risk:{capital:num(sum.capital)!=null&&sum.capital>0?
@@ -3075,7 +3082,7 @@ window.TIANSHU_CLUES = [
               stopPct:num(cfg.stopPct),reducePct:num(cfg.reducePct),takePct:num(cfg.takePct),
               warnings:warnings,alerts:alerts,level:d.level||null,
               valuationStatus:d.valuationStatus||null},
-            sim:paper?{a:simText(paper.pool,"模拟盘 A"),b:simText(paper.pre,"模拟盘 B"),
+            sim:paper?{a:balances[0],b:balances[1],
               pool:paper.pool,pre:paper.pre}:null,
             paper:paper,
             ledger:r[3].status!=="error"?r[3].data:null,
@@ -3442,8 +3449,9 @@ window.TIANSHU_CLUES = [
       });
     },
     bootstrap: function(){
-      return Promise.all([API.market(), API.opportunities(), API.holdings(), API.risk(),
-        API.review(), API.pushLog(), API.pushPrefs(), API.diagnostics(), API.auth.me(),
+      var auth=API.auth.me();
+      return Promise.all([API.market(), API.opportunities(), API.holdings(), auth.then(function(r){return API.risk(r.data?.identity)}),
+        API.review(), API.pushLog(), API.pushPrefs(), API.diagnostics(), auth,
         API.auctionReview(), API.research.capitalPolicy(), API.research.news()])
         .then(function(r){
           return { market: r[0], opportunities: r[1], holdings: r[2], risk: r[3],
@@ -4253,7 +4261,7 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",appl
 var currentStock=STOCKS[homeIndices()[0]];
 function selectedResearch(){
   var input=$("#researchAccountId");
-  return {symbol:currentStock&&currentStock.code,ruleCode:$("#ruleSymbol")?.value.trim(),market:_mkt,accountId:input?input.value.trim():"research"};
+  return {identity:BOOT_AUTH.identity,symbol:currentStock&&currentStock.code,ruleCode:$("#ruleSymbol")?.value.trim(),market:_mkt,accountId:input?input.value.trim():"research"};
 }
 TianShuAPI.bindResearchSelection(selectedResearch);
 // Invalidate displayed AND in-flight reads, including A → B → A while a request is pending.
@@ -4445,9 +4453,7 @@ document.addEventListener("click",function(e){
       return;
     }
     if(label.indexOf("暂停")===0){
-      confirmWrite("暂停 / 继续模拟盘 A","调用 /api/paper action=toggle（pool 盘）。只影响模拟账本，不碰真实账户。",
-        "确认切换",function(){return TianShuAPI.paperAction("toggle","pool")});
-      return;
+      openPaperBook(false);return;
     }
     if(label.indexOf("更换找回手机号")===0){
       openRecoveryPhone();
@@ -4470,8 +4476,7 @@ document.addEventListener("click",function(e){
         "确认清空",function(){return TianShuAPI.holdingsAction("clear",{})});return;
     }
     if(name.indexOf("重置模拟盘")===0){
-      confirmWrite("重置模拟盘 A","调用 /api/paper action=reset（pool 盘），清空模拟持仓与流水回到本金。只影响模拟账本。",
-        "确认重置",function(){return TianShuAPI.paperAction("reset","pool")});return;
+      openPaperBook(true);return;
     }
     if(name.indexOf("清理旧设备")===0||name.indexOf("撤销设备")===0){
       confirmWrite("清理旧设备","调用设备清理（30 天未活跃），待批准与撤销请在设备列表逐台确认。",
@@ -4585,9 +4590,28 @@ function renderPulseStatus(){
   $("#deskPulseStamp").className=stamp.className;
   $("#deskPeriods").textContent="重点行情 "+chKey.period+" 秒 · 板块 "+chSector.period+" 秒 · 全市场 "+chMarket.period+" 秒";
 }
+function renderPaperSummary(sim){
+  var choice=$("#paperChoice"),buttons=choice.parentNode.querySelectorAll("button");
+  var states=["pool","pre"].map(function(key,i){
+    var a=sim?.[key],name=i?"B":"A",cell=$("#sim"+name);
+    cell.className="";
+    cell.textContent=sim?.[i?"b":"a"]||"未取得编辑账户证据";
+    return name+" "+(a?.accountId!==key||typeof a.enabled!=="boolean"?"待核验":a.enabled?"跟踪已开启":"已暂停");
+  });
+  $("#paperStamp").textContent=states.join(" · ");
+  $("#paperCheck").textContent=sim?"按上方各盘账本版本核对，操作前重新读取。":"未核验";
+  choice.hidden=!sim;
+  buttons.forEach(function(button){button.disabled=!sim});
+}
+function openPaperBook(maintenance){
+  var key=$("#paperChoice").value;
+  if(!editorMenu()||!["pool","pre"].includes(key)){toast("请以编辑身份重新读取模拟账户");return}
+  location.href="/nova/index.html#/assets/paper?focus="+(maintenance?"maintenance-":"")+key;
+}
 function applyQuoteData(data){
   if(!data)return;
   if(isLive()){
+    if(data.raw?.sessionRole!=="edit"&&_mkt.raw?.sessionRole!==data.raw?.sessionRole){SIM=null;renderPaperSummary(null)}
     if(_mkt.raw?.closeScan?.snapshotId!==data.raw?.closeScan?.snapshotId||_mkt.raw?.sessionRole!==data.raw?.sessionRole)resetReads(["C20","C29"]);
     if(_mkt.tradeDate!==data.tradeDate)resetReads(["C17","C28","C38","C40"]);
     else if(_mkt.sectorDay!==data.sectorDay)resetReads(["C17"]);
@@ -6403,7 +6427,8 @@ renderSentiment();
     $("#riskTotalCap").textContent=RISK.totalCap;
     $("#riskExposure").textContent=RISK.exposure;
   }
-  if(SIM){$("#simA").textContent=SIM.a;$("#simB").textContent=SIM.b}
+  if(isLive())renderPaperSummary(editorMenu()?SIM:null);
+  else if(SIM){$("#simA").textContent=SIM.a;$("#simB").textContent=SIM.b}
   var d0=REVIEW_DAYS[0];
   if(d0&&d0.stats&&d0.stats[3])$("#homeReviewAvg").textContent=d0.stats[3][1];
   renderModeUI();
@@ -6491,7 +6516,7 @@ document.addEventListener("click",async function(e){
      "数据入口：TianShuAPI.risk() · /api/holdings · /api/risk-workbench"],
     ["模拟盘 A（演示）","模拟盘 A（跟单盘）"],["模拟盘 B（演示）","模拟盘 B（预选盘）"],
     ["数据入口：TianShuAPI.risk()（模拟盘）· 后端路径待核 · 重置/修复账实/归档虚假交易全在危险区",
-     "数据入口：TianShuAPI.risk()（模拟盘）· /api/paper 等 · 重置/修复账实/归档虚假交易全在危险区"],
+     "数据入口：TianShuAPI.risk()（模拟盘）· /api/paper 与 /api/paper/ledger · 选盘后进入原工作台确认跟踪、重置或账务维护"],
     ["原型为模拟检测，未接真实服务。","检测读取真实诊断接口，只读不发送。"],
     ["原型模拟检测","live 只读检测"],
     ["原型提醒：请勿在此输入真实密码。下面所有提交只做本地模拟并立即清空输入框，不发送、不保存。",

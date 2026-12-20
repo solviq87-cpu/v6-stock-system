@@ -11,7 +11,7 @@ const date = value => typeof value==='string' && /^\d{4}-\d\d-\d\d$/.test(value)
   && isStrictDateString(value) && value<=dayOf(Date.now());
 const valid = data => data?.ok===true && !data.replica && !payloadRejection(data);
 
-function balances(paper,ledger) {
+export function balances(paper,ledger) {
   const views=paperView(paper,ledger);
   return accounts.map(([key,label],index)=>{
     const row=views[index], a=paper?.paper?.[key], b=ledger?.paper?.[key];
@@ -31,7 +31,8 @@ function balances(paper,ledger) {
       return withheld+'账户身份、余额证据或核验时点未通过';
     return label+' · '+row.day+' · 双账一致，版本 '+row.revision+' · 持仓 '+row.positionsCount+
       ' 只 · 现金 '+row.cash.toFixed(2)+' 元，可用 '+row.availableCash.toFixed(2)+
-      ' 元，冻结 '+row.reservedCash.toFixed(2)+' 元';
+      ' 元，冻结 '+row.reservedCash.toFixed(2)+' 元 · 账面参考权益 '+row.equity.toFixed(2)+' 元'+
+      (Number.isFinite(a.totalPct)?' · '+a.totalPct.toFixed(2)+'%':'');
   });
 }
 

@@ -1592,8 +1592,34 @@ def build():
             and all(re.fullmatch('[0-9a-f]{64}',r[k]) and first125[k]!=last125[k]
                     for r in (first125,last125) for k in ('reportHash','historyHash')),
             '历史账本归属、追加、拒绝或磁盘回读不符')
+    file126,d126=receipt('paper-day')
+    a126,b126,m126=d126['pool'],d126['pre'],d126['maintenance']
+    require(d126['muse']=='C10' and d126['scope']=='isolated paper only' and d126['widths']==[1440,390]
+            and d126['viewerRequests']==d126['notifications']==0 and d126['foreignBlocked'] and d126['accountSwitch']
+            and d126['authorityAudit'] and d126['unchanged'] and a126['fingerprint']!=b126['fingerprint']
+            and all(x['accountId']==key and x['day']==d126['day']=='2026-12-18' and x['revision']==1
+                    and x['orders']==x['fills']==0 and not x['rejectionError'] for key,x in [('pool',a126),('pre',b126)])
+            and a126['rejected']['count']==0 and b126['rejected']['total']==b126['rejected']['count']==1
+            and b126['rejected']['rows'][0]['tradeDate']==d126['day'] and b126['rejected']['rows'][0]['reasonCodes']
+            and b126['rejected']['rows'][0]['fingerprint']==b126['rejected']['head']
+            and d126['controls']==[['repairPositions',0,1],['archivePhantomTrades',0,1]]
+            and m126['completed'] and not m126['productionVerified'] and not m126['actualDevice']
+            and m126['realTrades']==m126['realExternalMessages']==0 and not m126['pageErrors'] and not m126['externalRequests'],
+            '双盘日期、拒绝归属、权限或维护复核不符')
+    for width126 in (390,1366):
+        by126={x.get('scenario',x['id']):x for x in m126['results'] if x['width']==width126}
+        repair126=by126['nonauthoritative-projection-restored']
+        archive126=by126['nonempty-archive-persists']
+        restart126=by126['paper.maintenance.restart']
+        require(repair126['readbackBasis']==repair126['canonicalBasis']==1005 and repair126['previousProjectionBasis']==900
+                and repair126['changed']==archive126['changed']==1 and archive126['originalGhostFieldsPreserved']
+                and all(by126[n]['authorityAndCompatibilityBytesUnchanged'] for n in
+                    ['conflicting-cost-rejected','conflicting-quantity-rejected','paper.maintenance.permissions'])
+                and restart126['fullOriginalServiceRestarts']==2 and restart126['originalArchiveAndTradesPersisted'],
+                '受控期初异常的修复、隔离或重启恢复不符')
     batch={}
     for ids,file,reason in [
+        (['C10'],file126,'冻结入口与 Muse 实测模拟双盘切换，按原交易日和版本核对委托与成交均为零，B 盘受控拒绝一条，A 盘零条。错盘拦截并追溯审计。仅限模拟盘，未产生真实交易。'),
         (['RT079'],file125,'研究账本 GET、POST 编辑回读，匿名及观看锁定。冲突选择器、历史改写、复权错误、主账本损坏或缺失拒绝写入，备份原样保留。'),
         (['FN097'],file125,'Muse C22 与冻结菜单进入原历史研究账户，浏览器双宽鼠标与触控。腾讯两股未复权各119→120根，版本1→2，现金账对平，重复追加仍为2。仅验离线账户操作，逐时点覆盖未知，未判定策略，未测实体手机。'),
         (['C27'],books_file,'双端冻结菜单与 Muse 账本核对两模拟账户，按修订号、指纹与现金核对投影。申报持仓分列，观看身份不请求私有回执。未连接真实券商。'),
@@ -1768,6 +1794,7 @@ def build():
                             if row['replica'] else (v['lostReplyPosts']==1 and v['retryAfterFreshConfirmation'] and v['changed']==0)
                             for v in row['actions'].values()) for row in replica['rows']),'模拟账本维护或副本隔离异常')
     partial.update(dict.fromkeys(['FN038','FN039'],replica_file))
+    partial.update(dict.fromkeys(['FN038','FN039'],file126))
     partial['FN117']=book_file
     partial['SYS21']=restore_file
     empty_file,empty89=receipt('empty-pools')
@@ -1997,6 +2024,8 @@ def build():
             status, reason = 4, 'D24' if k in external else 'E43'
         elif k == 'FN029':
             status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
+        elif k in ('FN038','FN039'):
+            status, reason = 1, '已接原模拟盘，非空故障注入及重启核对完成，待集成实际异常历史副本复核，不以构造流水计完成'
         elif k in batch:
             status, reason = 0, batch[k]
         elif k in access_actions or k in access_fields:

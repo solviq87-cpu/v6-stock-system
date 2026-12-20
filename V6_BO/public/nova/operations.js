@@ -14,7 +14,7 @@ import {renderDailyReview} from './market.js';
 import {createDailyPickReview} from './daily-pick-review.mjs';
 import {renderManualLoop} from './manual-loop.js';
 import {renderParticipationLifecycle} from './participation-lifecycle.js';
-import {executionDay,paperEvidenceDay,readExecutionChecklist,readExecutionReport,readExecutionReportHistory} from './execution-evidence.mjs';
+import {executionDay,paperDayEvidence,paperEvidenceDay,readExecutionChecklist,readExecutionReport,readExecutionReportHistory} from './execution-evidence.mjs';
 import {renderRiskWorkbench,createRiskSummary} from './risk-workbench-view.mjs';
 import {renderInvestmentAssistant} from './investment-assistant-view.mjs';
 /* FAYO operations: independent presentation over the existing account authority.
@@ -428,10 +428,29 @@ function executionEvidencePanel(payload,ctx,selectedDay,archiveOnly=false){
 }
 // Isolated pool-account review. A historical lookup replaces only its
 // evidence, never the account valuation or the selected decision plan.
-function paperEvidencePicker(ctx,initial,accountId){
+function paperEvidencePicker(ctx,initial,accountId,account){
   const day=input('execution-day',paperEvidenceDay(ctx),'date',{'data-paper-evidence-day':true});
-  const render=(data,selected,archive)=>accountId==='pool'?executionEvidencePanel(data,ctx,selected,archive):
-    executionScorePanel(data?.paper?.pre?.day===selected?data.paper.pre:null,data?.error,ctx,null,'机会预选账户执行核对');
+  function render(data,selected,archive){
+    if(archive)return executionEvidencePanel(data,ctx,selected,true);
+    const e=paperDayEvidence(data,account,accountId,selected);
+    if(!e)return notice(data?.error||data?.note||'账户版本、原交易日或明细未核平，请刷新账户后重查。');
+    const r=e.rejected;
+    const detail=el('details',{class:'fy-advanced'},el('summary',{},'查看原交易日明细 · 各类最多显示前 100 条'),
+      el('h3',{},'委托'),table([['原交易日',x=>x.tradeDate],['委托',x=>text(x.orderId)],['证券',x=>text(x.symbol)],
+        ['委托限价',x=>yuan(x.limitPrice)],['当前状态',x=>text(x.status)]],e.orderRows),
+      el('h3',{},'成交'),table([['原交易日',x=>x.tradeDate],['委托',x=>text(x.orderId)],['成交编号',x=>text(x.eventId)],
+        ['证券',x=>text(x.symbol)],['成交价',x=>yuan(x.price)],['股数',x=>fmt(x.quantity,0)]],e.fillRows),
+      el('h3',{},'拒绝记录'),r?table([['原交易日',x=>x.tradeDate],['序号',x=>x.sequence],['证券',x=>text(x.symbol)],
+        ['委托',x=>text(x.orderId)],['原因',x=>x.reasonCodes.join(' · ')]],r.rows):notice(e.rejectionError));
+    return el('div',{'data-paper-receipt':accountId,'data-day':selected},
+      notice(accountScopeLabel(accountId)+' · '+selected+' · 版本 '+e.revision+' · 原账本委托 '+e.orders+' · 成交 '+e.fills+
+        ' · 拒绝 '+(r?r.count:'待核验')),
+      r?.undated?notice('另有 '+r.undated+' 条拒绝记录缺原交易日，未分配到当天。'):null,
+      e.legacyOpening?notice('期初导入的 '+e.legacyOpening+' 条历史流水单列，不推断原始委托。'):null,detail,
+      el('a',{class:'btn ghost sm',href:'/nova/index.html#/assets/authority?focus=orders-'+accountId},'核对完整委托和拒单审计'),
+      accountId==='pool'?executionEvidencePanel(data,ctx,selected,false):
+        executionScorePanel(data.paper.pre,null,ctx,null,'机会预选账户执行核对'));
+  }
   const output=el('div',{'aria-live':'polite'},render(initial,paperEvidenceDay(ctx),false));
   let revision=0;
   const buttons=[...(accountId==='pool'?[action('读取归档日报',()=>load(true))]:[]),action('核对该日执行',()=>load(false))];
@@ -585,6 +604,8 @@ function paper(ctx,ledger=false) {
   if(!ledger)host.append(createDisciplineWorkbench(ctx,{symbol:ctx.decisionSelection?.code||'',memory:ctx.viewMemory}));
   let focused=false,maintenanceFocused=false;
   let reloadAccounts=null,reloadConditions=null,scoreCache=null,scoreAt=0,scoreDay='',selectedBook=ctx.readOnlyPreview?'pool':'both';
+  const focusBook=globalThis.location?.hash?.match(/^#\/assets\/paper\?focus=(pool|pre)$/);
+  if(!ledger&&!ctx.readOnlyPreview&&focusBook)selectedBook=focusBook[1];
   if(!ledger)host.append(paperPlanDraft(ctx,host,async()=>{scoreCache=null;scoreAt=0;await reloadAccounts?.();await reloadConditions?.();ctx.refresh?.();}));
   if(!ledger)host.append(conditionalOrdersRegion(ctx,host,reload=>{reloadConditions=reload;}));
   const load=async()=>{
@@ -592,7 +613,8 @@ function paper(ctx,ledger=false) {
     if(ledger)return data;
     const day=paperEvidenceDay(ctx);
     if(!day)return {...data,executionScore:{error:'模拟计划日期无效，未借用其他交易日的日报'}};
-    if(!scoreCache||scoreDay!==day||Date.now()-scoreAt>30000){
+    if(!scoreCache||scoreDay!==day||Date.now()-scoreAt>30000||
+       (!scoreCache.error&&!scoreCache.replica&&['pool','pre'].some(key=>scoreCache.paper?.[key]?.fingerprint!==data.paper?.[key]?.trackingFingerprint))){
       try{
         const response=await request(ctx,'/api/paper/execution-score?'+new URLSearchParams({date:day}));
         if(executionDay(response.day)!==day&&!response.replica)throw Error('执行评分回执日期与本次请求不一致');
@@ -635,7 +657,7 @@ function paper(ctx,ledger=false) {
       card.append(el('section',{class:'fy-signal-settled-curve'},el('h3',{},'已实现收益曲线 · 非账户权益'),el('small',{},'仅本模拟账户按成交日累计，单位为元，未计持仓浮盈；不用于计算账户净值或连续回撤。'),
         curve.length?priceLine(curve,'模拟账户已实现收益曲线',{timeLabel:p=>p.day}):empty('暂无可核实的成交流水'),action('查看原权益与分段回撤',()=>ctx.navigate('assets','risk'),'quiet')));
       {
-        const evidence=paperEvidencePicker(ctx,data.executionScore,key);
+        const evidence=paperEvidencePicker(ctx,data.executionScore,key,account);
         for(const details of evidence.querySelectorAll('details[id]'))if(opened.has(details.id))details.open=true;
         card.append(evidence);
       }
@@ -1699,7 +1721,7 @@ function authority(ctx) {
         notice('可卖数量未知：尚无同快照、当日账务核验回执；不沿用上次账务缓存作为当前可卖。'),
       notice('剩余批次成本包含已归属的买入费用；缺成本或批次数量不一致时显示未知。可卖权限以当前日期的原账务核验为准。'),
       el('h3',{},'委托状态'),table([['订单',r=>text(r.order?.orderId)],['原交易日',r=>text(r.order?.tradeDate)],['资产',r=>text(r.order?.symbol)],['方向',r=>text(r.order?.side)],['委托限价',r=>yuan(r.order?.limitPrice)],['状态',r=>text(r.state?.status||r.state?.phase)],['剩余数量',r=>fmt(r.state?.remainingQuantity,0)]],orders),
-      el('h3',{},'账户事件'),table([['成交时间',accountEventTime],['方向',r=>text(r.side)],['资产',r=>text(r.symbol)],['数量',r=>fmt(r.quantity,0)],['成交价',r=>yuan(r.price)],['手续费',r=>yuan(r.fee)]],arr(root.events)),ruleDetails);
+      el('h3',{},'账户事件'),table([['原交易日',r=>text(r.tradeDate)],['成交时间',accountEventTime],['方向',r=>text(r.side)],['资产',r=>text(r.symbol)],['数量',r=>fmt(r.quantity,0)],['成交价',r=>yuan(r.price)],['手续费',r=>yuan(r.fee)]],arr(root.events)),ruleDetails);
     const settled=data.corporateEvents;
     if(Array.isArray(settled)&&settled.length){
       const receipts=table([['证券',r=>text(r.symbol)],['类型',r=>text(r.kind)],['生效日',r=>text(r.effectiveDate)],
@@ -1754,6 +1776,8 @@ function authority(ctx) {
   }
   const settlementFocus=globalThis.location?.hash?.match(/^#\/assets\/authority\?focus=(?:settlement|evidence)-(pool|pre)$/);
   if(settlementFocus){account.value=settlementFocus[1];optional.open=true;}
+  const orderFocus=globalThis.location?.hash?.match(/^#\/assets\/authority\?focus=orders-(pool|pre)$/);
+  if(orderFocus){account.value=orderFocus[1];read();}
   const settlementFile=input('settlement','','file',{accept:'.json,application/json'});settlementFile.addEventListener('change',()=>{generation++;preview=null;importButton.disabled=true;evidenceOutput.replaceChildren();});
   if(!ctx.readOnlyPreview)optional.append(form('权益结算凭据','导入已有的公司行为结算凭据，服务端会核对账户版本与证据。',[field('结算 JSON',settlementFile)],'预览权益结算',async()=>{
     const p=plan(),file=settlementFile.files[0];if(!file||file.size>1024*1024)throw Error('请选择1MB以内的结算凭据。');const settlement=JSON.parse(await file.text());ensure(p);const before=await call(p,'read');
