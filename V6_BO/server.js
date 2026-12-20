@@ -3079,7 +3079,9 @@ function scanDayReader() {
     require('./src/core/kline-source-continuity');
   const { normalizeDay } = require('./src/core/limit-reason-evidence');
   const now = Date.now(), settled = createSettledDailyResearchFilter(now);
-  return (snapshot, code) => {
+  const {stocks,stocksAt,stocksVersion}=S;
+  const day=at=>Math.floor((at+28800000)/86400000);
+  const read=(snapshot, code) => {
     let rows = snapshot.rows;
     if (!Array.isArray(rows) || !Number.isFinite(rows.at(-1)?.pct)) return null;
     // Compact legacy dates are normalized for checks without mutating the cache.
@@ -3093,6 +3095,11 @@ function scanDayReader() {
         !isTradeDay(new Date(last.date + 'T12:00:00+08:00'))) return null;
     return last.date;
   };
+  read.current=()=>{
+    const at=Date.now();
+    return at>=now&&day(at)===day(now)&&stocks===S.stocks&&stocksAt===S.stocksAt&&stocksVersion===S.stocksVersion;
+  };
+  return read;
 }
 async function scanZtPre(topN) {
   const scanObservationAuthority=stockPoolObservationAuthority(true);
@@ -3108,10 +3115,10 @@ async function scanZtPre(topN) {
     }
     const files = fs.existsSync(KLINE_CACHE) ? fs.readdirSync(KLINE_CACHE).filter(f => /^\d{6}\.json$/.test(f)) : [];
     const out = [];
+    const readDay = scanDayReader();
     let _expDay = '';
     try { _expDay = (await dataTradeDay()) || ''; } catch {}
     const _bd = new Map(); let _bTot = 0;
-    const readDay = scanDayReader();
     let _yi = 0;                                       // mv 轮：让出计数
     for (const fn of files) {
       if ((++_yi % SCAN_YIELD_EVERY) === 0) await new Promise(r => setImmediate(r));
@@ -3162,6 +3169,11 @@ async function scanZtPre(topN) {
     out.sort((a, b) => (b.lift - a.lift) || (b.ztP - a.ztP));
     if (typeof ZP_DB!=='undefined' && ZP_DB!==db) {
       const changed={ok:false,error:'模型已更换，未发布旧轮次'};
+      zpProgSet(changed);
+      return changed;
+    }
+    if(!readDay.current()){
+      const changed={ok:false,error:'扫描期间行情批次或交易日期已变更，保留原榜'};
       zpProgSet(changed);
       return changed;
     }
@@ -3377,19 +3389,12 @@ function krowsOf(code) {
 }
 // 全市场代码 → 名称兜底：K线缓存里的 name 经常是空的（拉K线时没带回来），
 // 扫描出来的票显示成一串代码根本没法看。按"内存快照 → 涨停池 → 精选池 → 趋势池"逐级找。
-// ⚠️ 全市场扫描要给它 4000 只票取名，原来是 O(n) 线性扫 S.stocks（5559 只）
-// = 两千多万次比较。这里按 S.stocks 长度重建一次 Map 缓存（O(1) 命中）。
-let _nameIdx = null, _nameIdxN = -1;
 function nameOfCode(code) {
   if (!code) return '';
   const c = String(code);
-  const n = (S.stocks || []).length;
-  if (!_nameIdx || _nameIdxN !== n) {
-    _nameIdx = new Map();
-    _nameIdxN = n;
-    for (const s of (S.stocks || [])) if (s && s.code && s.name) _nameIdx.set(String(s.code), s.name);
-  }
-  const hit = _nameIdx.get(c);
+  const identity=marketIdentity(c);
+  if(identity===null)return '';
+  const hit=identity?.name;
   if (hit) return hit;
   for (const z of (S.ztPool || [])) if (z && z.code === c && z.name) return z.name;
   for (const x of (S.candidatePool || [])) if (x && x.code === c && x.name) return x.name;
@@ -3400,18 +3405,9 @@ function nameOfCode(code) {
 // 全市场代码 → 流通市值（单位：元）。全市场趋势扫描 / 连续收涨 这两条路是从 K线缓存目录
 // 起扫的（只有 rows，没有行情快照里的 floatCap），以前拿不到市值 → 用户点名要的
 // 「流通市值≥50亿」这条门槛在这两条路上**根本没有数据可用**，于是干脆没写。
-// 现在按 S.stocks 建一次索引补上（与 nameOfCode 同一个套路：O(1) 命中，长度变了才重建）。
-// 取不到就返回 0 —— 调用方按「缺数据不拦」处理，不因为缺数据把票判死。
-let _capIdx = null, _capIdxN = -1;
 function floatCapOf(code) {
-  if (!code) return 0;
-  const n = (S.stocks || []).length;
-  if (!_capIdx || _capIdxN !== n) {
-    _capIdx = new Map();
-    _capIdxN = n;
-    for (const s of (S.stocks || [])) if (s && s.code && s.floatCap > 0) _capIdx.set(String(s.code), +s.floatCap);
-  }
-  return _capIdx.get(String(code)) || missingOf('floatCap');
+  const value=marketIdentity(code)?.floatCap;
+  return Number.isFinite(value)&&value>0?value:missingOf('floatCap');
 }
 // 研究排序值、原模型估值与同事件历史频率分别展示；没有独立校准证据。
 function fuseLine(x) {
@@ -3522,7 +3518,7 @@ let _tsBusy = false;
 //    看不出这一轮究竟跑没跑成。三个出口统一走 tsProgSet。
 const _tsProg = { ok: false, error: '', t: 0, scanned: 0, total: 0, elapsedMs: 0, ver: 0 };
 function tsProgSet(patch) {
-  if(patch.ok===false)patch={...patch,scanned:null,total:null,n:null,ver:null,elapsedMs:null};
+  if(patch.ok===false)patch={...patch,coverage:null,scanned:null,total:null,n:null,ver:null,elapsedMs:null};
   Object.assign(_tsProg, patch, { t: Date.now() });
   taskSet('trendScan', { ok: !!_tsProg.ok, error: _tsProg.error || '', n: outN('trendScan', _tsProg.total), ms: _tsProg.elapsedMs || 0,
                          empty: outWhy(_tsProg.total) });
@@ -3570,36 +3566,43 @@ async function scanTrendUniverse(topN) {
       return { ok: false, error: '学习库为空（还没学）', prog: _tsProg };
     }
     const files = fs.existsSync(KLINE_CACHE) ? fs.readdirSync(KLINE_CACHE).filter(f => /^\d{6}\.json$/.test(f)) : [];
-    const out = [];
+    const out = [],skipped={};
+    const valid=p=>p&&Number.isFinite(p.p)&&p.p>=0&&p.p<=1&&Number.isFinite(p.base)&&p.base>0&&p.base<=1;
+    const skip=key=>{skipped[key]=(skipped[key]||0)+1;skipAdd(key);};
+    const coverage=()=>({
+      skipped,screened:out.length,
+      unjudged:['trNoCache','trNoKline','trBadKline','trNoFeat','trNoPred'].reduce((n,k)=>n+(skipped[k]||0),0),
+      excluded:['trJunk','trCheap','trSealed','trLianban','trHyg'].reduce((n,k)=>n+(skipped[k]||0),0)
+    });
+    const readDay = scanDayReader();
     let _expDay = '';
     try { _expDay = (await dataTradeDay()) || ''; } catch {}
     const _bd = new Map(); let _bTot = 0;
-    const readDay = scanDayReader();
     let _yi = 0;                                       // mv 轮：让出计数
     for (const fn of files) {
       if ((++_yi % SCAN_YIELD_EVERY) === 0) await new Promise(r => setImmediate(r));
       const code = fn.slice(0, 6);
       let k = S.klines.get(code);
-      if (!k || !k.rows) { try { k = JSON.parse(fs.readFileSync(path.join(KLINE_CACHE, fn), 'utf8')); } catch { skipAdd('trNoCache'); continue; } }
+      if (!k || !k.rows) { try { k = JSON.parse(fs.readFileSync(path.join(KLINE_CACHE, fn), 'utf8')); } catch { skip('trNoCache'); continue; } }
       const rows = k && k.rows;
-      if (!Array.isArray(rows) || rows.length < 25) { skipAdd('trNoKline'); continue; }
+      if (!Array.isArray(rows) || rows.length < 25) { skip('trNoKline'); continue; }
       const _kd = readDay(k, code);
-      if (!_kd) { skipAdd('trBadKline'); continue; }
+      if (!_kd) { skip('trBadKline'); continue; }
       const i = rows.length - 1;
       _bd.set(_kd, (_bd.get(_kd) || 0) + 1); _bTot++;
       // ⚠️ 不能写 `k.name || code`：K线缓存里 name 常常是空字符串，
       //    那样 name 直接变成 code（真值），下面 nameOfCode 永远轮不到，
       //    推送里就会出现「600383 600383」这种代码当名字的鬼样子（2026-10-01 线上实测）。
       const name = k.name || nameOfCode(code) || code;
-      if (A.isJunkName(name)) { skipAdd('trJunk'); continue; }             // 退市/ST：形态是假的，见 scanZtPre 同款说明
-      if (!((rows[i] && rows[i].close) >= 2)) { skipAdd('trCheap'); continue; }
+      if (A.isJunkName(name)) { skip('trJunk'); continue; }             // 退市/ST：形态是假的，见 scanZtPre 同款说明
+      if (!((rows[i] && rows[i].close) >= 2)) { skip('trCheap'); continue; }
       const limitPct = A.limitPctOf(code, name);
       const lastPct = +(rows[i].pct || 0);
       // ① 已经封板的不推（追不进去，且次日风险高）
-      if (A.isNearLimitUp(code, name, lastPct, 0.5)) { skipAdd('trSealed'); continue; }
+      if (A.isNearLimitUp(code, name, lastPct, 0.5)) { skip('trSealed'); continue; }
       // ② 近期 4 连板以上的不推（用户第十四条明确要求）
       const lb = A.limitUpStreak(rows, i, code, name, 0.5, 1);
-      if (lb >= 4) { skipAdd('trLianban'); continue; }
+      if (lb >= 4) { skip('trLianban'); continue; }
       // ⛔ 2026-10-07 补（本轮角度：同一条规则复制到新位置时，前提要一起带过去）。
       //    用户点名要的两条趋势票体检 —— 流通市值≥50亿、20日不上蹿下跳 —— 一直只长在
       //    精选池那条路上（A.trendPoolCheck），这条全市场扫描路自己重写了一套更短的过滤，
@@ -3611,21 +3614,22 @@ async function scanTrendUniverse(topN) {
       const _hg = A.trendHygiene(rows, rows[i].close, floatCapOf(code));
       const _jv = A.trendVerdict(_hg, '强势');
       // 市值不足与上蹿下跳合并在一条判据里，计数时也要照实归到同一类（别拆成两种说法）
-      if (_hg.capOk === false || _jv.jumpy) { skipAdd('trHyg'); continue; }
+      if (_hg.capOk === false || _jv.jumpy) { skip('trHyg'); continue; }
       const f = LEARNALL.extractFeatures(rows, i, { limitPct, code, name });
-      if (!f) { skipAdd('trNoFeat'); continue; }
+      if (!f) { skip('trNoFeat'); continue; }
       const pz = LEARNALL.predictML(f, db, 'zt');
       const pu = LEARNALL.predictML(f, db, 'up3');
-      if (!pz && !pu) { skipAdd('trNoPred'); continue; }
-      const ztP = pz ? pz.p * 100 : 0, upP = pu ? pu.p * 100 : 0;
-      const bz = pz ? pz.base * 100 : 0;
+      const hasZt=valid(pz),hasUp=valid(pu);
+      if (!hasZt && !hasUp) { skip('trNoPred'); continue; }
+      const ztP = hasZt ? pz.p * 100 : null, upP = hasUp ? pu.p * 100 : null;
+      const bz = hasZt ? pz.base * 100 : null;
       out.push({
         ...researchSnapshotFields(k, rows[i]),
         code, name, price: rows[i].close, pct: +lastPct.toFixed(2), lb,
-        ztP: +ztP.toFixed(1), upP: +upP.toFixed(1), baseZt: +bz.toFixed(1),
+        ztP: ztP==null?null:+ztP.toFixed(1), upP: upP==null?null:+upP.toFixed(1), baseZt: bz==null?null:+bz.toFixed(1),
         capYi: _hg.capYi, amp20: _hg.amp20,
-        lift: +(ztP - bz).toFixed(1),                     // 相对全市场基准的溢价：正数才是"比平均更可能涨停"
-        why: laWhy(pz, 2),
+        lift: ztP==null?null:+(ztP - bz).toFixed(1),                     // 相对全市场基准的溢价：正数才是"比平均更可能涨停"
+        why: hasZt?laWhy(pz,2):laWhy(pu,2),
         maBull: f.maBull, ma20slope: f.ma20slope, dd60: f.dd60, runUp: f.runUp, zt60: f.zt60
       });
     }
@@ -3636,17 +3640,38 @@ async function scanTrendUniverse(topN) {
       tsProgSet(failed);
       return failed;
     }
-    out.sort((a, b) => (b.lift - a.lift) || (b.ztP - a.ztP));
+    const receipt=coverage();
+    if(receipt.screened+receipt.unjudged+receipt.excluded!==files.length||
+       (!out.length&&receipt.unjudged>0)){
+      const failed={ok:false,error:'扫描存在未判定输入，无法确认空榜，保留上次榜单'};
+      tsProgSet(failed);
+      return failed;
+    }
+    out.sort((a,b)=>a.lift==null?(b.lift==null?0:1):b.lift==null?-1:(b.lift-a.lift)||(b.ztP-a.ztP));
     if (LA_DB !== db) {
       const changed = { ok: false, error: '模型已更换，未发布旧轮次' };
       tsProgSet(changed);
       return changed;
     }
-    S.trendScan = out.slice(0, topN || 30);
+    if(!readDay.current()){
+      const changed={ok:false,error:'扫描期间行情批次或交易日期已变更，保留原榜'};
+      tsProgSet(changed);
+      return changed;
+    }
+    const scannedAt=Date.now();
+    const items=out.slice(0,topN||30).map(row=>({...row,trendScannedAt:scannedAt}));
+    const publication={
+      ...receipt,scannedAt,scanned:files.length,n:db.n,ver:db.ver??null,
+      model:LEARNALL.modelFingerprint?.(db)??null,
+      reasons:Object.entries(skipped).map(([key,count])=>({key,count,label:skipWhy(key)})),
+      codes:items.slice(0,30).map(row=>row.code)
+    };
+    S.trendScan = items;
     S.trendScanBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：这份榜单到底是哪个收盘日的形态
+    S.trendScanBasis.publication=publication;
     freezePublishedPickRows('trendScan',S.trendScan,S.trendScanBasis?.day,{sourceContext:S.trendScanBasis});
     publishIndependentScanObservations('trendScan',S.trendScan,S.trendScanBasis,scanObservationAuthority);
-    tsProgSet({ ok: true, error: '', scanned: files.length, total: out.length, elapsedMs: Date.now() - t0, n: db.n, ver: db.ver??null });
+    tsProgSet({ ok: true, coverage:receipt, error: '', scanned: files.length, total: out.length, elapsedMs: Date.now() - t0, n: db.n, ver: db.ver??null });
     try{sseSend('strategy',{module:'trendScan'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
     console.log(`[trendscan] 全市场 ${files.length} 只票扫描完成，有效 ${out.length} 只，取 TOP ${S.trendScan.length}（${_tsProg.elapsedMs}ms）`);
     return { ok: true, total: out.length, top: S.trendScan.slice(0, 10), prog: _tsProg };
@@ -3665,10 +3690,10 @@ async function scanSteadyUp(topN) {
   const scanObservationAuthority=stockPoolObservationAuthority(true);
   const files = fs.existsSync(KLINE_CACHE) ? fs.readdirSync(KLINE_CACHE).filter(f => /^\d{6}\.json$/.test(f)) : [];
   const out = [];
+  const readDay = scanDayReader(),model=laDb();
   let _expDay = '';
   try { _expDay = (await dataTradeDay()) || ''; } catch {}
   const _bd = new Map(); let _bTot = 0;
-  const readDay = scanDayReader();
   let _yi = 0;                                         // mv 轮：让出计数
   for (const fn of files) {
     if ((++_yi % SCAN_YIELD_EVERY) === 0) await new Promise(r => setImmediate(r));
@@ -3732,7 +3757,7 @@ async function scanSteadyUp(topN) {
     let ztP = null, why = '';
     try {
       const f = LEARNALL.extractFeatures(rows, i, { limitPct, code, name });
-      if (f) { const pz = LEARNALL.predictML(f, laDb(), 'zt'); if (pz) { ztP = +(pz.p * 100).toFixed(1); why = laWhy(pz, 2); } }
+      if (f) { const pz = LEARNALL.predictML(f, model, 'zt'); if (pz) { ztP = +(pz.p * 100).toFixed(1); why = laWhy(pz, 2); } }
     } catch {}
     out.push({
       ...researchSnapshotFields(k, last),
@@ -3748,6 +3773,11 @@ async function scanSteadyUp(topN) {
     return failed;
   }
   out.sort((a, b) => (b.run - a.run) || ((b.ztP || 0) - (a.ztP || 0)));
+  if(!readDay.current()||model!==LA_DB){
+    const changed={ok:false,error:'扫描期间行情批次、模型或日期已变更，保留原榜'};
+    taskSet('steadyUp',{...changed,n:null,ms:null});
+    return changed;
+  }
   S.steadyUp = out.slice(0, topN || 12);
   S.steadyUpBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：同上，连涨形态算到哪天为止
   freezePublishedPickRows('steadyUp',S.steadyUp,S.steadyUpBasis?.day,{sourceContext:S.steadyUpBasis});
@@ -3773,7 +3803,7 @@ function pushSteadyUp() {
 }
 // 全市场趋势扫描的推送文案：把"机器从全市场学出来的形态里挑了哪些票"讲清楚
 function pushTrendScan() {
-  const list = reviewedRows(S.trendScan, 'dated-observation').slice(0, 8);
+  const list = reviewedRows(S.trendScan, 'dated-observation').filter(x=>Number.isFinite(x.ztP)&&Number.isFinite(x.lift)).slice(0, 8);
   if (!list.length) return;
   const db = laDb();
   const baseZt = db && db.baseZt ? +(db.baseZt * 100).toFixed(1) : null;
@@ -3785,7 +3815,7 @@ function pushTrendScan() {
     const pos = `均线${x.maBull === 2 ? '标准多头' : x.maBull === 1 ? '部分多头' : '空头'}` +
       ` · 中期斜率${x.ma20slope > 0 ? '+' : ''}${x.ma20slope}% · 距${winLabel('hi60', x.hi60Win)}高${x.dd60}%${winShort('hi60', x.hi60Win)} · 连涨${x.runUp}天 · ${winLabel('zt60', x.zt60Win)}${x.zt60}板`;
     return `${i}. ${x.name}(${x.code}) 研究收盘价${x.price}（${x.researchEvidence.tradeDate}） ${x.pct >= 0 ? '+' : ''}${x.pct}%\n` +
-      `   封板${x.ztP}%（溢价${ppTxt(x.lift)}）· 涨≥3% ${x.upP}%\n   ${pos}` +
+      `   封板${x.ztP}%（溢价${ppTxt(x.lift)}）· 涨≥3% ${x.upP==null?'未判定':x.upP+'%'}\n   ${pos}` +
       (x.why ? `\n   📚 ${x.why}` : '');
   };
   // ⛔ 2026-10-08：用户要求趋势扫描推送走私密通道
@@ -4646,15 +4676,24 @@ function listedDaysAgo(ld, asOf=Date.now()) {
 // ⚠️ 天数阈值取【自然日】而不是交易日：5 个交易日 ≈ 7 个自然日（含周末），
 //    宁可多排除两天，也不能把"新股大涨"误判成封板。
 const NO_LIMIT_DAYS = 8;
-let _ldIdx = null, _ldIdxN = -1, _ldSource, _ldVersion;
-function listedDateOf(code) {
-  const n = (S.stocks || []).length;
-  if (!_ldIdx || _ldIdxN !== n || _ldSource !== S.stocks || _ldVersion !== S.stocksVersion) {
-    _ldSource = S.stocks; _ldVersion = S.stocksVersion;
-    _ldIdx = new Map(); _ldIdxN = n;
-    for (const s of (S.stocks || [])) if (s && s.code) _ldIdx.set(String(s.code), s.listedDate || 0);
+let _ldIdx = null, _ldIdxN = -1, _ldSource, _ldVersion, _ldReceivedAt;
+// Name, listing date and circulating capital must use the same generation.
+// Never silently select one of two rows with the same security identity.
+function marketIdentity(code) {
+  const rows=S.stocks,n=rows?.length??0;
+  if (!_ldIdx || _ldIdxN!==n || _ldSource!==rows || _ldVersion!==S.stocksVersion || _ldReceivedAt!==S.stocksAt) {
+    const index=new Map();
+    for(const row of rows||[]){
+      if(!row?.code)continue;
+      const key=String(row.code);
+      index.set(key,index.has(key)?null:row);
+    }
+    _ldIdx=index;_ldIdxN=n;_ldSource=rows;_ldVersion=S.stocksVersion;_ldReceivedAt=S.stocksAt;
   }
-  return _ldIdx.get(String(code)) || 0;
+  return _ldIdx.get(String(code));
+}
+function listedDateOf(code) {
+  return marketIdentity(code)?.listedDate || 0;
 }
 A.setNoLimitFn(code => {
   const d = listedDateOf(code);

@@ -1265,8 +1265,22 @@ def build():
             and any(r['state']=='unknown' and r['reason'] for r in reason97['sample']['ruleEvidence']['reasons'])
             and [(r['role'],r['kind'],r['retained'],r['restored']) for r in reason97['recovery']]==
                 [('edit','matches',50,100),('view','quant',50,100)],'六条件、风险调整、跨池凭证或中断续读不符')
+    trend_file,trend98=receipt('trend-scan')
+    tr=trend98['record']
+    pub=tr['basis']['publication']
+    require(trend98['viewerWriteDenied'] and trend98['notifications']==0 and tr['prog']['ok']
+            and tr['basis']['day']=='2026-12-18' and pub['scanned']==5577==pub['screened']+pub['excluded']+pub['unjudged']
+            and pub['unjudged']==pub['skipped']['trNoKline']==7 and pub['screened']==tr['prog']['total']==1763
+            and pub['n']==519753 and len(pub['model'])==64 and len(set(pub['codes']))==30
+            and pub['codes']==[r['code'] for r in tr['items']]
+            and all(r['trendScannedAt']==pub['scannedAt'] and r['researchEvidence']['tradeDate']==tr['basis']['day']
+                    and r['researchEvidence']['source']=='ths' and r['why'] and r['capYi']>=50
+                    and r['amp20']>=0 and r['dd60']>=0 for r in tr['items'])
+            and [(p['role'],p['width'],p['cards']) for p in trend98['paths'] if p['directory'] and p['aggregate']]
+                ==[('view',390,30),('edit',1440,30)],'原趋势榜、模型批次、排除或页面回读不符')
     batch={}
     for ids,file,reason in [
+        (['POOL14'],trend_file,'原趋势扫描双入口双身份核验前30只，绑定模型、日线、排序依据、排除和风险。仅历史研究，不证明预测质量或实时表现。'),
         (['POOL02','EV14'],reasons_file,'双身份量化发现逐页核对六条件、排除与量价风险，错配凭证提示影响和复验操作，保留前页并原游标重试。仅收盘批次，未作实时认证。'),
         (['POOL09'],comparison96_file,'两身份从目录及聚合页进入，编辑身份核对同批510只的原始阈值与连板排除风险，观看身份未取得私有回执。历史核对独立于实时。'),
         (['SYS15'],journal_file,'主服务日志统一脱敏，前端诊断按容量和期限轮换，隔离页面实测写入失败、恢复与留存。保留故障位置，页面仅回读汇总。'),
@@ -1342,7 +1356,7 @@ def build():
             and [(r['role'],r['width']) for r in gap86['pages']]==[('edit',1440),('view',390)]
             and all('缺有效成交量 5 只' in r['omissions'] and '不参与评分' in r['omissions'] for r in gap86['pages']),
             '收盘样本排除分母、获知时间或页面核对缺失')
-    partial.update(dict.fromkeys(['POOL11','POOL14'],reasons_file))
+    partial['POOL11']=reasons_file
     partial.update(dict.fromkeys(['FN038','FN039','FN043','C10','C27'],maintenance_file))
     partial.update(dict.fromkeys(['MD19','MD21'],price_file))
     partial.update(dict.fromkeys(['POOL05','POOL06','POOL07'],relay_file))

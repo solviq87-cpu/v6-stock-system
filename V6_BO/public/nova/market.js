@@ -186,6 +186,15 @@ export function stockPriceReadout(row,ctx,showBase=true){
    Number.isFinite(r.pct)?h('span',{},percent(r.pct)):null),
   h('small',{class:'fy-quote-time'},proof(r)));
 }
+function trendEvidence(row){
+ const e=row.researchEvidence,metric=(v,unit)=>Number.isFinite(v)?v+unit:'未判定';
+ return h('div',{class:'fy-pick-why','data-trend-evidence':row.code},
+  h('p',{},e.tradeDate+' · '+e.source+' 日线 · 取得 '+dateTime(e.receivedAt)),
+  h('p',{},'次日触板估值 '+metric(row.ztP,'%')+' · 基准 '+metric(row.baseZt,'%')+' · 溢价 '+metric(row.lift,' 个百分点')),
+  h('p',{},'次日涨幅至少 3% 估值 '+metric(row.upP,'%')),
+  h('p',{},row.why||'形态样本依据待核验'),
+  h('p',{},'流通市值 '+metric(row.capYi,' 亿')+' · 20 日平均振幅 '+metric(row.amp20,'%')+' · 60 日回撤 '+metric(row.dd60,'%')));
+}
 export function stockCard(row,ctx,showBase=false) {
  const originalAt=quoteAt(row),archived=row.historicalStrategyArchive===true;
  const day=reviewDate(row.poolDay||row.sourceTradeDate||row.tradeDate)||(Number.isSafeInteger(originalAt)&&originalAt>0&&originalAt<=Date.now()?new Date(originalAt+28800000).toISOString().slice(0,10):null);
@@ -201,6 +210,7 @@ export function stockCard(row,ctx,showBase=false) {
   h('div',{class:'fy-stock-head'},h('div',{},h('strong',{},symbolName(row)),h('span',{class:'fy-muted'},row.code),roleBadge(roleInfo)),badge?h('span',{class:'fy-score-ring'},badge.value,h('small',{},badge.caption==='评分'?'评分（非上涨概率）':badge.caption)):null),
   stockPriceReadout(row,ctx,showBase),h('small',{class:'fy-muted'},row.sector||row.industry||'板块未知'),
   h('small',{class:'fy-muted fy-signal-card-kind','data-pick-readout':row.pickSource||'research'},researchLabel+' · 非执行计划'),
+  row.trendProof&&trendEvidence(row),
   row.quoteSourceConflict&&Array.isArray(row.poolEvidence)&&h('p',{class:'fy-watch-reason','data-conflicting-quotes':''},'同一时点来源价格冲突 · '+row.poolEvidence.filter(proof=>quoteAt(proof.row)===quoteAt(row)&&Number.isFinite(proof.row.price)).map(proof=>proof.pool+' '+format(proof.row.price)).join(' / ')),
   row.researchLevel&&h('p',{class:'fy-pick-why'},h('strong',{},row.researchLevel),' · '+row.researchBasis),
   row.poolLabels?.length&&h('div',{class:'fy-reason-tags'},row.poolLabels.map(label=>h('span',{class:'fy-tag'},label))),
@@ -1354,6 +1364,18 @@ export function renderOpportunities(route,ctx) {
    archiveState=archive.state;archiveDay=day;
    const outsideSession=archiveState!=='live'&&archiveState!=='same-session';
    summaryView.replaceChildren(...(outsideSession?[]:['cycle','timing','feedback','sectorView']).filter(key=>data[key]).map(key=>h('details',{class:'fy-details'},h('summary',{},({cycle:'短线周期',timing:'时机反馈',feedback:'历史反馈',sectorView:'板块结构'})[key]),renderEvidence(data[key]))));
+   if(active[0]==='scan'){
+    const p=data.trendPublication;
+    if(p)summaryView.append(h('section',{class:'fy-panel fy-stack','data-trend-publication':p.scannedAt},
+     h('h2',{},'日线趋势扫描 · '+data.snapshotDay),
+     h('p',{},'读取 '+p.scanned+' 只 · 进入排序 '+p.screened+' 只 · 正常排除 '+p.excluded+' 只 · 未判定 '+p.unjudged+' 只'),
+     h('p',{},p.reasons.map(r=>r.label+' '+r.count+' 只').join(' · ')),
+     h('small',{},'扫描于 '+dateTime(p.scannedAt)+' · 模型 v'+p.ver+' · '+p.n+' 个训练样本 · 仅供研究，未经样本外校准'),
+     h('small',{},'模型指纹 '+p.model.slice(0,16)+' · 流通市值缺失时未执行市值过滤')));
+    else summaryView.append(h('p',{class:'fy-note'},'未取得可与榜单核对的趋势扫描回执，批次与入选数量待核验。'));
+    if(state.trendScanProg?.ok===false&&state.trendScanProg.t>(p?.scannedAt||0))
+     summaryView.append(h('p',{class:'fy-note'},'最近一次扫描失败，保留原榜。'));
+   }
    const outcome=!current.length&&!curated?emptyPoolOutcome(data,active[0],archive):null;
    if(outcome)status.dataset.poolOutcome=outcome.state;
    else delete status.dataset.poolOutcome;
@@ -1406,10 +1428,30 @@ export function isSecondBoard(row) {
  return Number(row?.level??row?.limitUpCount)===2&&
   (row?.targetLevel==null||Number(row.targetLevel)===3);
 }
+function trendPublication(basis,items){
+ const p=basis?.publication,day=poolArchiveDate(basis?.day),now=Date.now();
+ const count=n=>Number.isSafeInteger(n)&&n>=0;
+ if(!day||!p||![p.scannedAt,p.scanned,p.n,p.ver].every(n=>count(n)&&n>0)||p.scannedAt>now||
+    !/^[a-f0-9]{64}$/.test(p.model)||![p.screened,p.excluded,p.unjudged].every(count)||
+    p.screened+p.excluded+p.unjudged!==p.scanned||(!p.screened&&p.unjudged)||
+    !Array.isArray(p.reasons)||!p.reasons.every(r=>r?.label&&count(r.count))||
+    p.reasons.reduce((n,r)=>n+r.count,0)!==p.excluded+p.unjudged||
+    !Array.isArray(p.codes)||items.length!==p.codes.length||new Set(p.codes).size!==items.length||
+    items.length>p.screened||(!items.length&&p.screened)||
+    !items.every((r,i)=>r.code===p.codes[i]&&r.trendScannedAt===p.scannedAt&&r.researchEvidence?.tradeDate===day&&
+     r.researchEvidence.source&&count(r.researchEvidence.receivedAt)&&r.researchEvidence.receivedAt>0&&
+     r.researchEvidence.receivedAt<=p.scannedAt))return null;
+ return p;
+}
+
 export function poolStateResult(pool,state) {
  const key=pool[3].slice(6);
  let items=rowsFrom(key==='focused'?(state.dashboard?.rows||[]).filter(row=>row.focused):state[key]);
  const isSnapshot=state.isSnapshot||state.dashboard?.isSnapshot;
+ if(key==='trendScan'){
+  const basis=state.trendScanBasis,p=trendPublication(basis,items);
+  if(p)return {items:items.map(r=>({...r,poolDay:basis.day,trendProof:true})),snapshotDay:basis.day,isSnapshot,trendPublication:p};
+ }
  if(key==='myrules'){
   const day=poolArchiveDate(state.myrules?.date),fieldDay=state.snapshotFieldDays?.myrules,now=Date.now();
   // These rows are rule evaluations. Their batch date comes from the producer,

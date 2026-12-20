@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 789,
-    "已完成开发、等待集成": 176,
+    "已完成开发及验证": 790,
+    "已完成开发、等待集成": 175,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 192,
     "外部条件阻断": 64
@@ -295,7 +295,6 @@
         "POOL11",
         "POOL12",
         "POOL13",
-        "POOL14",
         "POOL15",
         "POOL16",
         "POOL17",
@@ -462,7 +461,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 336,
+  "candidateVerified": 337,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -8115,9 +8114,10 @@
       "references": [
         "复核池14"
       ],
-      "reviewProof": "fayo-1149-scan-reasons.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "reviewProof": "fayo-1149-pool-workspaces.json",
+      "proof": "fayo-1149-trend-scan.json",
+      "state": 1,
+      "basis": "原趋势扫描双入口双身份核验前30只，绑定模型、日线、排序依据、排除和风险。仅历史研究，不证明预测质量或实时表现。"
     },
     {
       "id": "POOL15",

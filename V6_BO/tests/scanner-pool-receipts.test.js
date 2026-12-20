@@ -22,7 +22,7 @@ function fixture() {
     stockPoolObservationAuthority() {}, laDb: () => db, zpDb: () => db,
     LA_DB: db, ZP_DB: db, _tsBusy: false, _zpBusy: false, _tsProg: {},
     taskSet: (_, r) => receipts.push(r), tsProgSet: r => receipts.push(r), zpProgSet: r => receipts.push(r),
-    skipAdd() {}, freezePublishedPickRows() {}, publishIndependentScanObservations: id => published.push(id),
+    LEARNALL:{}, skipWhy:key=>key, skipAdd() {}, freezePublishedPickRows() {}, publishIndependentScanObservations: id => published.push(id),
     outN: (_, n) => n, outWhy() {}, console
   });
   vm.runInContext(body('scanDayReader') + '\n' + body('basisOf'), ctx);
@@ -70,4 +70,45 @@ test('model changed during scan cannot publish old trend ranking', async () => {
   const scan = vm.runInContext('(async ' + body('scanTrendUniverse') + ')',ctx);
   assert.match((await scan()).error,/模型已更换/);
   assert.equal(published.length,0);
+});
+for (const [name,slot] of [['scanZtPre','ztPre'],['scanTrendUniverse','trendScan'],['scanSteadyUp','steadyUp']]) {
+  test(name+' rejects a same-size roster replacement while awaiting data',async()=>{
+    const {ctx,published}=fixture();
+    const old=ctx.S[slot]=[{code:'600002'}];
+    ctx.S.stocks=[snapshot];
+    ctx.S.klines.set(snapshot.code,snapshot);
+    ctx.dataTradeDay=async()=>{ctx.S.stocks=[{...snapshot,name:'已改变'}];return '2026-03-11';};
+    const scan=vm.runInContext('(async '+body(name)+')',ctx);
+    assert.equal((await scan()).ok,false);
+    assert.equal(ctx.S[slot],old);
+    assert.equal(published.length,0);
+  });
+}
+test('security metadata refreshes together and ambiguous names cannot fall through to stale pools',()=>{
+  const code='600000',a={code,name:'甲',floatCap:100,listedDate:20230101};
+  const S={stocks:[a],trendScan:[a]};
+  const start=source.indexOf('let _ldIdx =');
+  const read=vm.runInNewContext(source.slice(start,source.indexOf('A.setNoLimitFn',start))+
+    body('nameOfCode')+'\n'+body('floatCapOf')+'\ncode=>[nameOfCode(code),floatCapOf(code),listedDateOf(code)]',{S,missingOf:()=>0});
+  assert.deepEqual([...read(code)],['甲',100,20230101]);
+  S.stocks=[{code,name:'乙',floatCap:200,listedDate:20240101}];
+  assert.deepEqual([...read(code)],['乙',200,20240101]);
+  S.stocks[0]=a; S.stocksVersion=1;
+  assert.deepEqual([...read(code)],['甲',100,20230101]);
+  S.stocks.push(a);
+  assert.deepEqual([...read(code)],['',0,0]);
+});
+test('partial prediction is not zero lift and an unknown board cannot clear an existing one',async()=>{
+  const {ctx,published}=fixture();
+  ctx.S.klines.set(snapshot.code,snapshot);
+  Object.assign(ctx.A,{isJunkName:()=>false,limitPctOf:()=>10,isNearLimitUp:()=>false,limitUpStreak:()=>0,trendHygiene:()=>({}),trendVerdict:()=>({})});
+  ctx.LEARNALL={extractFeatures:()=>({}),predictML:(_,__,target)=>target==='zt'?null:{p:.4,base:.3}};
+  ctx.floatCapOf=()=>100;ctx.researchSnapshotFields=()=>({});ctx.laWhy=()=>'';
+  const scan=vm.runInContext('(async '+body('scanTrendUniverse')+')',ctx);
+  const [row]=(await scan()).top;
+  assert.deepEqual([row.ztP,row.lift,row.upP],[null,null,40]);
+  ctx.LEARNALL.predictML=()=>null;
+  assert.equal((await scan()).ok,false);
+  assert.equal(ctx.S.trendScan[0],row);
+  assert.equal(published.length,1);
 });
