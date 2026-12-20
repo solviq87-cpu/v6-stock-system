@@ -1,5 +1,5 @@
 import {riskCloseCoverageFacts} from './risk-audit.mjs';
-import {bindScan} from './close-scan-panel.mjs';
+import {bindScan,matchedCloseMarket} from './close-scan-panel.mjs';
 import {scanScoreLines} from './scan-score-readout.mjs';
 import {readAutomatic,automaticSummary,observationControls} from './automatic-research.js';
 import { tacticsCenter } from './tactics-view.js';
@@ -37,6 +37,31 @@ function pane(ctx,title,description){
  }
  return {root,status,output,actions,action,invalidate};
 }
+function reviewedFourteen(ctx,r){
+ if(!r||ctx.role!=='edit'||!ctx.state)return null;
+ const scan=matchedCloseMarket(ctx.state);
+ const bad=()=>note('收盘复核范围已变化，请重新读取独立归属。');
+ const counts=r.counts,n=v=>Number.isSafeInteger(v)&&v>=0;
+ if(!scan||scan.day!==r.day||r.snapshotId!==scan.snapshotId||r.total!==scan.counts.scored||
+    r.scope!=='close-score-fourteen'||r.historicalOnly!==true||
+    !['decisionUsable','completeForScope','canTrade','canNotify','canTrain'].every(k=>r[k]===false)||
+    !n(r.reviewed)||!r.reviewed||r.reviewed>r.total||!n(r.evaluatedAt)||r.evaluatedAt<scan.knownAt||r.evaluatedAt>Date.now()||
+    !['pass','fail','unknown','unavailable'].every(k=>n(counts?.[k]))||
+    counts.pass+counts.fail+counts.unknown+counts.unavailable!==r.reviewed||
+    r.reviewed>counts.unavailable&&(!n(r.minHits)||!r.minHits||r.minHits>14||!r.evaluatorVersion)||
+    !Array.isArray(r.examples)||r.examples.length!==Math.min(counts.pass,12)||
+    new Set(r.examples.map(x=>x.code)).size!==r.examples.length||
+    r.examples.some((x,i)=>!/^\d{6}$/.test(x.code)||!n(x.rank)||x.rank<1||x.rank>r.total||i&&x.rank<=r.examples[i-1].rank))return bad();
+ return h('section',{'data-reviewed-fourteen':r.snapshotId,class:'fy-stack'},
+   h('h3',{},r.day+' · 十四条件收盘复核'),
+   note('仅统计本次服务运行期间已复核的历史候选，不计入原始选股归属、胜率或学习样本。'),
+   facts([['已复核',r.reviewed+' / '+r.total],['符合',counts.pass],['未通过',counts.fail],
+     ['未判定',counts.unknown],['缺少原档',counts.unavailable],['尚未复核',r.total-r.reviewed],
+     ['判据版本',r.evaluatorVersion],['最低满足项数',r.minHits],['最近复核',dateTime(r.evaluatedAt)]]),
+   ...r.examples.map(x=>h('a',{href:'muse-live.html#'+new URLSearchParams({code:x.code,scan:r.snapshotId})},
+     x.code+' · 候选第 '+x.rank+' 位 · 核对原始判据')),
+   h('a',{href:'#/opportunities/conditions'},'查看十四条件逐股证据'));
+}
 export function referenceStats(ctx){
  const p=pane(ctx,'四套策略的独立归属','只统计明确标注的来源。未归属不等于零命中；数量不是绩效或收益。');
  p.action('读取独立归属',()=>ctx.api('/api/reference-strategy-stats',{signal:ctx.signal}),data=>{
@@ -55,11 +80,13 @@ export function referenceStats(ctx){
   const missing=strategies.filter(([key])=>data.items[key].status==='unavailable').length;
   return h('div',{class:'fy-stack'},metric(strategies.map(([key,label])=>
     [label,data.items[key].count??'待独立归属'])),
-    facts([['原始交易日',data.day],['候选扫描完成',dateTime(data.scanFinishedAt)],
+    facts([['归属批次',data.attributionBinding==='matched'?'已核对原始证券与策略标注':
+      data.attributionBinding==='unverified'?'原始标注无法核对，暂停计数':'没有可核对的原批次标注'],
+      ['原始交易日',data.day],['候选扫描完成',dateTime(data.scanFinishedAt)],
       ['统计读取',dateTime(data.asOf)],['取样行数',data.candidatePoolSize],['候选池原行数',data.sourceRows],
       ['抽取范围',data.truncated?'仅前6000行':data.sourceRows==null?'未知':'全部候选记录'],
       ['已归属去重证券',data.explicitUnique],['未归属或身份无效',data.unresolvedRows],['来源','候选池的原策略标注']]),
-    missing?note(missing===4?'暂无四套策略的可核验独立归属。':'仍有 '+missing+' 套策略缺少可核验归属。'):null);
+    missing?note(missing===4?'暂无四套策略的可核验独立归属。':'仍有 '+missing+' 套策略缺少可核验归属。'):null,reviewedFourteen(ctx,data.closeReview));
  },{readOnOpen:true});
  return p.root;
 }

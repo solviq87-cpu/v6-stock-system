@@ -60,3 +60,19 @@ test('conflicting strategy declarations are unresolved and only a complete scan 
   assert.equal(buildReferenceStrategyStats(rows.slice(0,1), 123, {scan,sourceRows:2}).day, undefined);
   assert.equal(buildReferenceStrategyStats(rows, 99, {scan,sourceRows:2}).day, undefined);
 });
+
+test('publication binds security and attribution together but permits later quote updates',()=>{
+ const rows=[{code:'600000',strategy:'rule14',price:10},{code:'000001',strategy:'bazi'}];
+ const scan={published:2,day:'2026-12-18',finishedAt:100,snapshotVersion:'b'.repeat(64),
+  strategyAttribution:buildReferenceStrategyStats(rows,99)};
+ const read=items=>buildReferenceStrategyStats(items,120,{scan,sourceRows:2});
+ assert.equal(read([{...rows[0],price:11},rows[1]]).attributionBinding,'matched');
+ for(const change of [{code:'600001'},{strategy:'gpt'},{source:'python'}]){
+  const result=read([{...rows[0],...change},rows[1]]);
+  assert.equal(result.attributionBinding,'unverified');
+  assert.equal(result.day,undefined);
+  assert.equal(result.explicitUnique,null);
+  assert.equal(result.unresolvedRows,2);
+ }
+ assert.equal(buildReferenceStrategyStats([{...rows[0],source:'python'}]).explicitUnique,null);
+});

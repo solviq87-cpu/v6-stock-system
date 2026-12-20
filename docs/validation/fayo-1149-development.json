@@ -3504,7 +3504,7 @@
         "Muse-C20",
         "补充03"
       ],
-      "reviewProof": "fayo-1149-close-context.json",
+      "reviewProof": "fayo-1149-attribution-readback.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -3790,7 +3790,7 @@
     {
       "id": "FN011",
       "signed": false,
-      "reviewProof": "fayo-1149-learn-workflow.json",
+      "reviewProof": "fayo-1149-attribution-readback.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },

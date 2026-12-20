@@ -21,6 +21,7 @@ function attributedStrategy(row) {
     value != null && (typeof value !== 'string' || value.trim() !== ''));
   if (!declarations.length) return match(row.source);
   const keys = declarations.map(match);
+  if(match(row.source)&&match(row.source)!==keys[0])return undefined;
   return keys[0] && keys.every(key => key === keys[0]) ? keys[0] : undefined;
 }
 
@@ -37,11 +38,19 @@ function buildReferenceStrategyStats(rows, asOf = Date.now(), {scan, sourceRows}
   const items = {}, union=new Set();
   let knownRows=0;
   const declarations = source.map(row => row && typeof row === 'object' && !Array.isArray(row) ? attributedStrategy(row) : undefined);
+  // Bind the frozen attribution to the ordered security identities and
+  // explicit declarations, without including mutable quote/score fields.
+  const inputHash=require('node:crypto').createHash('sha256').update(JSON.stringify(source.map(row=>
+    [row?.code,row?.symbol,row?.strategy,row?.strategyKey,row?.strategyName,row?.source]
+      .map(v=>typeof v==='string'?v:v==null?null:false)))).digest('hex');
+  const frozen=scan?.strategyAttribution;
+  const conflict=frozen!=null&&(frozen.inputHash!==inputHash||frozen.candidatePoolSize!==source.length||
+    scan.published!==source.length||sourceRows!==source.length);
   for (const key of Object.keys(DEFINITIONS)) {
     const codes = new Set();
     let attributedRows = 0;
     for (const [index, row] of source.entries()) {
-      if (declarations[index] !== key) continue;
+      if (conflict||declarations[index] !== key) continue;
       attributedRows++;
       const code=stockCode(row.code??row.symbol);
       if(!code||row.code!=null&&row.symbol!=null&&stockCode(row.symbol)!==code)continue;
@@ -54,7 +63,7 @@ function buildReferenceStrategyStats(rows, asOf = Date.now(), {scan, sourceRows}
     };
   }
   const readAt = Number.isFinite(Number(asOf)) ? Number(asOf) : Date.now();
-  const completeScan = scan?.published === sourceRows && sourceRows === source.length &&
+  const completeScan = !conflict && scan?.published === sourceRows && sourceRows === source.length &&
     isAShareCalendarDate(scan.day) &&
     Number.isSafeInteger(scan.finishedAt) && scan.finishedAt > 0 && scan.finishedAt <= readAt &&
     typeof scan.snapshotVersion === 'string' && /^[a-f0-9]{64}$/.test(scan.snapshotVersion);
@@ -62,6 +71,8 @@ function buildReferenceStrategyStats(rows, asOf = Date.now(), {scan, sourceRows}
     ok: true,
     source: 'candidatePool-explicit-strategy-attribution',
     asOf: readAt,
+    inputHash,
+    attributionBinding:conflict?'unverified':completeScan&&frozen?'matched':'unbound',
     ...(completeScan ? {day:scan.day,snapshotVersion:scan.snapshotVersion,scanFinishedAt:scan.finishedAt} : {}),
     candidatePoolSize: source.length,
     explicitUnique:knownRows?union.size:null,unresolvedRows:source.length-knownRows,

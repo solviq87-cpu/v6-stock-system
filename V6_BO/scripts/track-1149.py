@@ -1275,6 +1275,18 @@ def build():
                     sample87['historyReceivedAt'],sample87['receivedAt'])
             and paired87['analyzeMatched'] and paired87['historicalOnly'] and paired87['pushCalls']==0,
             '十四条件封板归属、原门槛、可知时点或个股回读不一致')
+    attribution_file,attr91=receipt('attribution-readback')
+    review91=attr91['full']
+    require(attr91['partial']==25 and attr91['viewerIsolated'] and attr91['originalUnchanged']
+            and attr91['pushCalls']==0 and review91['historicalOnly']
+            and not any(review91[k] for k in ['canNotify','canTrade','canTrain','decisionUsable','completeForScope'])
+            and review91['day']==paired87['day'] and review91['snapshotId']==paired87['snapshot']
+            and review91['boardVersion']==paired87['version'] and review91['evaluatorVersion']==sample87['evaluatorVersion']
+            and review91['reviewed']==review91['total']==paired87['scored']
+            and review91['counts']==dict(paired87['verdicts'],fail=0,unavailable=0)
+            and review91['examples']==[dict(code=sample87['code'],rank=sample87['rank'])]
+            and attr91['readback']==sample87['code'],'策略页历史复核与原选股归属、权限或逐股证据不一致')
+    partial.update(dict.fromkeys(['C20','FN011'],attribution_file))
     partial.update(dict.fromkeys(['POOL09','EV02'],paired_file))
     partial['C28'],import82=receipt('risk-import-readback')
     good82=import82['positive']

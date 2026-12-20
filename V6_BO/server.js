@@ -29708,7 +29708,14 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if (p === '/api/reference-strategy-stats') {
     try {
       const rows = Array.isArray(S.candidatePool) ? S.candidatePool.slice(0, 6000) : [];
+      let closeReview=null;
+      if(roleOf(req.__tok,clientIp(req))==='edit'&&closeScanRuntime){
+        try{
+          closeReview=require('./src/server/close-fourteen-page').reviewedScope(closeScanRuntime.read(),retainedFourteenBoards);
+        }catch{console.warn('[reference-strategy-stats] 收盘档案暂时无法核对');}
+      }
       return json(res, {...V6ReferenceStrategyStats(rows, Date.now(), {scan:S.candidateScanReceipt,sourceRows:S.candidatePool?.length}),
+        ...(closeReview?{closeReview}:{}),
         sourceRows:Array.isArray(S.candidatePool)?S.candidatePool.length:null,
         truncated:Array.isArray(S.candidatePool)&&S.candidatePool.length>rows.length});
     } catch (e) {

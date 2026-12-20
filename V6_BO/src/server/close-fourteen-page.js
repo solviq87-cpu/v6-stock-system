@@ -65,6 +65,46 @@ function retainedBoards(scan,report,context,now=Date.now()){
  return {version,rows};
 }
 
+// One observation per original candidate rank. A page refresh replaces
+// its previous contribution, and a new scan or board revision starts empty.
+const reviews=new WeakMap();
+function recordPage(scan,page){
+ const previous=reviews.get(scan);
+ const pages=previous?.version===page.boardVersion?previous.pages:new Map();
+ const rows=page.items.map((r,i)=>{
+  const original=scan.candidates[page.offset+i];
+  if(!original||r.code!==original.code||r.quoteRecordId!==original.quoteRecordId||
+     r.rank!==page.offset+i+1)throw Error('候选与原批次不一致');
+  if(r.status==='unavailable')return {code:r.code,state:'unavailable'};
+  if(!['pass','fail','unknown'].includes(r.verdict)||!r.evaluatorVersion)throw Error('判据缺失');
+  return {code:r.code,state:r.verdict,version:r.evaluatorVersion,minHits:r.minHits};
+ });
+ pages.set(page.offset,{rows,at:page.evaluatedAt});
+ reviews.set(scan,{version:page.boardVersion,pages});
+}
+function reviewedScope(scan,readBoards){
+ const saved=reviews.get(scan);
+ if(!saved)return null;
+ if((readBoards(scan)?.version??null)!==saved.version){reviews.delete(scan);return null;}
+ const counts={pass:0,fail:0,unknown:0,unavailable:0},codes=new Set(),examples=[];
+ let version=null,minHits=null,evaluatedAt=0;
+ for(const [offset,page] of [...saved.pages].sort(([a],[b])=>a-b)){
+  evaluatedAt=Math.max(evaluatedAt,page.at);
+  for(const [i,row] of page.rows.entries()){
+   if(codes.has(row.code))return null;
+   codes.add(row.code);
+   counts[row.state]++;
+   if(row.state==='unavailable')continue;
+   version??=row.version;minHits??=row.minHits;
+   if(row.version!==version||row.minHits!==minHits)return null;
+   if(row.state==='pass'&&examples.length<12)examples.push({code:row.code,rank:offset+i+1});
+  }
+ }
+ return {...safety,scope:'close-score-fourteen',day:scan.day,snapshotId:scan.snapshotId,
+   boardVersion:saved.version,total:scan.candidates.length,reviewed:codes.size,counts,
+   evaluatorVersion:version,minHits,evaluatedAt,examples};
+}
+
 const pending=new Map();
 async function readPage(runtime,params,histories,session,readBoards=()=>null){
  const scan=runtime?.read();
@@ -100,7 +140,8 @@ async function readPage(runtime,params,histories,session,readBoards=()=>null){
  }
  const result=await pending.get(key);
  if(runtime.read()!==scan||(readBoards(scan)?.version??null)!==boardVersion)throw Error('批次已更换');
+ recordPage(scan,result);
  return result;
 }
 if(!isMainThread&&require.main===module)parentPort.postMessage(project(workerData));
-module.exports={readPage,project,retainedBoards};
+module.exports={readPage,project,retainedBoards,reviewedScope};
