@@ -537,3 +537,27 @@ test('same-tick comparison binds each supplemental witness to its price, supplie
   assert.ok(compare(combined));
  }
 });
+
+test('settled reference comparison separates later adjusted evidence from signal time and rejects half-cent differences',()=>{
+ const {closingBasisReview}=require('../src/core/stock-measurements');
+ const {sameQuotedPrice}=require('../src/core/kline-source-continuity');
+ for(const [x,y] of [[10,10.005],[9.995,10],[1512,1512.005]]){
+  assert.equal(sameQuotedPrice(x,y),false);assert.equal(sameQuotedPrice(y,x),false);
+ }
+ assert.equal(sameQuotedPrice(10.004999,10),true);
+ assert.equal(sameQuotedPrice(null,10),false);
+ const close=at('15:01:00'),after=at('16:00:00');
+ const q={...stock,name:'XD样本',quoteAt:close,receivedAt:close,pct:2};
+ const k={...series('2026-11-13'),src:'tx',receivedAt:after};
+ k.rows.at(-1).close=10.2;
+ const read=(quote={},history={},clock=after)=>closingBasisReview({...q,...quote},{...k,...history},clock,session);
+ const compared=read();
+ assert.equal(compared.status,'aligned');assert.equal(compared.label,'XD');
+ for(const key of ['canTrade','canNotify','canTrain'])assert.equal(compared[key],false);
+ assert.equal(read({pct:1}).status,'conflict');
+ assert.equal(read({}, {rows:[{...k.rows[0],close:10.005},k.rows[1]]}).status,'conflict');
+ assert.equal(read({}, {},close),null);
+ for(const patch of [{sourceConflict:true},{tradeDate:'2026-11-13'},{quoteAt:now},{retracted:true}])assert.equal(read(patch),null);
+ for(const patch of [{src:'em'},{code:'600001'},{adjust:'unadjusted'},{mock:true},{complete:false},
+  {rows:[{...k.rows[0],date:'2026-11-12'},k.rows[1]]},{rows:[k.rows[0],{...k.rows[1],volume:null}]}])assert.equal(read({},patch),null);
+});

@@ -1,4 +1,5 @@
 'use strict';
+const {sameQuotedPrice}=require('./kline-source-continuity');
 
 // Price equality identifies a candidate only. An undated intraday snapshot is
 // not evidence that the stock remained sealed at the requested session's close.
@@ -38,7 +39,7 @@ function supplementStreakEvidence(row,history,day,{previous,derive,now=Date.now(
   const past=history.rows.at(-1).date===row.tradeDate?history.rows.slice(0,-1):history.rows;
   const last=past.at(-1);
   if(!last||last.date!==previous(row.tradeDate))return gap('wrongSession');
-  if(Math.abs(last.close-row.preClose)>=0.005)return gap('previousCloseMismatch');
+  if(!sameQuotedPrice(last.close,row.preClose))return gap('previousCloseMismatch');
   const n=derive(past,row.code,row.name,day);
   if(!Number.isSafeInteger(n)||n<1||past.length<n+1)return gap('shortHistory');
   const rows=past.slice(-n-1);

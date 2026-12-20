@@ -240,6 +240,14 @@ function dailyProviderRowsValid(rows,now=Date.now()){
     [bar.open,bar.high,bar.low,bar.close].every(x=>finite(x)&&x>0)&&
     bar.high>=Math.max(bar.open,bar.close,bar.low)&&bar.low<=Math.min(bar.open,bar.close)&&finite(bar.volume)&&bar.volume>=0);
 }
+// Compare prices in millionths of a yuan. A difference of exactly half
+// a cent must fail in either order, even if binary subtraction rounds down.
+function sameQuotedPrice(a,b){
+ if(!finite(a)||!finite(b))return false;
+ const x=Math.round(a*1e6),y=Math.round(b*1e6);
+ return a>0&&b>0&&Number.isSafeInteger(x)&&Number.isSafeInteger(y)&&
+   x/1e6===a&&y/1e6===b&&Math.abs(x-y)<5000;
+}
 // Chart prices have at most six decimals. Scale each operand before
 // subtracting so that exact half basis points round away from zero.
 function chartPercent(upper,lower,base){
@@ -263,4 +271,4 @@ function dailyProviderChanges(rows){
    amp:usable?chartPercent(row.high,row.low,previous):null};
  });
 }
-module.exports = { poolDailySnapshot,dailySecurityIdentity,dailyEvidenceAvailable,dailyKlineCoversMore,chartPercent,dailyProviderChanges,auditKlineSourceContinuity, validCalendarDate: validDate,dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid,createSettledDailyResearchFilter };
+module.exports = { sameQuotedPrice,poolDailySnapshot,dailySecurityIdentity,dailyEvidenceAvailable,dailyKlineCoversMore,chartPercent,dailyProviderChanges,auditKlineSourceContinuity, validCalendarDate: validDate,dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid,createSettledDailyResearchFilter };

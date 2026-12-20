@@ -3,7 +3,7 @@
 // wall-clock refresh, signal eligibility, or write is owned by this module.
 const {providerQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,amountReadout,dailyMeasureFields,quoteRecordId,quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-observation-view');
 const {aShareCalendarDate,isAShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
-const {dailySecurityIdentity,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid,chartPercent}=require('./kline-source-continuity');
+const {dailySecurityIdentity,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid,chartPercent,sameQuotedPrice}=require('./kline-source-continuity');
 const {computeLevels,calcProfitRatio}=require('../../analysis');
 const finite=Number.isFinite;
 const positive=x=>finite(x)&&x>0;
@@ -212,6 +212,31 @@ function analysisBarPrice(code,history,now,session){
   canNotify:false,canTrade:false,verifiedLive:false,volRatio:null,volumeRatio:null,levels:null,
   missingReason:'缺少同股、同一原始时点的有效行情'};
 }
+// This diagnostic compares two settled supplier records as of the later
+// receipt. Never feed a later adjusted close into the tick or infer a payout.
+function closingBasisReview(row,history,now,session){
+ const day=rawDay(row?.quoteAt),recordId=quoteRecordId(row);
+ if(!recordId||!day||!session?.(day)||row.tradeDate!==day||!retainableQuote(row)||
+    contaminated(row,row.code,now)||!dailyEvidenceAvailable(row,now)||row.receivedAt>now||
+    row.quoteAt<Date.parse(day+'T15:00:00+08:00')||!positive(row.preClose)||
+    row.suspended||row.halt||row.tradable===false||!finite(row.pct))return null;
+ const src=row.quoteSource==='tencent'?'tx':row.quoteSource==='eastmoney'?'em':null;
+ if(!src||history?.src!==src||history.adjust!=='qfq'||history.rows?.length<2||
+    dailySecurityIdentity(history,row.code)!=='matched'||!dailyKlineMetadataValid(history,{expectedBasis:'qfq'}))return null;
+ const pair=history.rows.slice(-2),[previous,last]=pair;
+ if(!previous||last.date!==day||previous.date!==shiftSession(day,-1,session)||
+    pair.some(bar=>!hasPrices(bar)||bar.halt||bar.suspended||quantity(bar.volume)===null)||
+    !dailyKlineResearchEvidenceValid(history,{rows:pair,observedAt:history.receivedAt,now}))return null;
+ const changePct=chartPercent(row.price,row.preClose,row.preClose);
+ if(changePct==null)return null;
+ const aligned=sameQuotedPrice(row.preClose,previous.close)&&sameQuotedPrice(row.price,last.close)&&
+  changePct===row.pct&&!history.dayRowAdjMismatch;
+ return {status:aligned?'aligned':'conflict',code:row.code,tradeDate:day,previousDay:previous.date,
+  source:row.quoteSource,quoteRecordId:recordId,quoteAt:row.quoteAt,receivedAt:row.receivedAt,
+  historyReceivedAt:history.receivedAt,preClose:row.preClose,adjustedPrevious:previous.close,
+  price:row.price,adjustedClose:last.close,reportedPct:row.pct,changePct,
+  label:/^(XD|XR|DR)/.exec(row.name||'')?.[1]??null,retrospective:true,canTrade:false,canNotify:false,canTrain:false};
+}
 function stockMeasurements(row,history,{now=Date.now(),session,withLevels=true}={}){
  const original=measureAt(row,history,now,session,withLevels,row.quoteAt);
  // A later download may explain a settled close. It cannot change the
@@ -275,7 +300,7 @@ function measureAt(row,history,now,session,withLevels,cutoff){
  if(withLevels){
   const basis=history?.adjust??history?.adjustment??history?.priceBasis;
   const aligned=valid&&!halted&&row.priceBasis==='unadjusted'&&basis==='qfq'&&positive(data.preClose)&&
-    Math.abs((prior.at(-1)?.close??NaN)-data.preClose)<0.005;
+    sameQuotedPrice(prior.at(-1)?.close,data.preClose);
   Object.assign(result,levelsAt(prior,data.price,data.preClose,aligned));
   if(result.levels)Object.assign(result.levels,{period:'day',priceBasis:basis,referenceDay:prior.at(-1).date});
  }
@@ -378,4 +403,4 @@ function profitEvidence(stock,rows){
  if(value==null||value>1)return {profitRatio:null,profitRatioBasis:null};
  return {profitRatio:value,profitRatioBasis:!supplied?'turnover-model':unit==='ratio'?'snapshot-ratio':'snapshot-percent'};
 }
-module.exports={profitEvidence,dailyBar,analysisBarPrice,stockMeasurements,latestQuote,comparableConflict,providerWitness,comparisonWitnesses,quoteNumbers,tradingMinutes,chartSeries};
+module.exports={closingBasisReview,profitEvidence,dailyBar,analysisBarPrice,stockMeasurements,latestQuote,comparableConflict,providerWitness,comparisonWitnesses,quoteNumbers,tradingMinutes,chartSeries};

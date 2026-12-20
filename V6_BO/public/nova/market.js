@@ -2497,7 +2497,7 @@ export function createStockDrawer(ctx) {
  let study=null,studyRequest=null,minuteRows=[],historyError='',historyIdentity='',historyMore=false;
  const minuteSlot=h('div',{class:'fy-minute-slot'});
  const overview=h('section',{class:'fy-drawer-summary','aria-label':'个股概况'});
- let dailyFacts=null;
+ let dailyFacts=null,basisReview=null;
  const stockRisk=createRiskSummary(ctx,{title:'个股风险与执行约束',autoload:false});stockRisk.hidden=true;
  const decisionLinks=linkedDecisionPanel(ctx,{compact:true,when:selected=>selected.code===code&&selected.day===chartDay&&!row?.historicalStrategyArchive&&!!row?.decisionPlan});
  const decisionRadar=createDrawerRadar(ctx,()=>({code,day:chartDay}));
@@ -2703,7 +2703,15 @@ export function createStockDrawer(ctx) {
     },active:chartActive,intraday:minute,volumeUnit:minute?'shares':historyVolumeUnit,
       readDailyReceipt:period==='day'?date=>dailyReceipts.get(date):undefined}));
    updateReadout(minuteSlot,intraday());
-   body.replaceChildren(...[controls,historyEvidence,status&&note(status),
+   const check=period==='day'&&basisReview;
+   const comparison=check&&h('details',{'data-close-basis':check.status,class:'fy-muted'},
+    h('summary',{},check.tradeDate+' · '+(check.label?check.label+' · ':'')+
+     (check.status==='aligned'?'报价与前复权日线一致':'报价与前复权日线有差异，待核实')),
+    h('p',{},check.previousDay+' 前复权收盘 '+check.adjustedPrevious+' 元 · 行情前收 '+check.preClose+' 元'),
+    h('p',{},'当日收盘 '+check.adjustedClose+' 元 · 报价 '+check.price+' 元 · 上报涨幅 '+check.reportedPct+'% · 按行情前收复算 '+check.changePct+'%'),
+    h('p',{},check.source+' · 报价时点 '+dateTime(check.quoteAt)+' · 报价取得 '+dateTime(check.receivedAt)+' · 日线取得 '+dateTime(check.historyReceivedAt)),
+    h('p',{},'仅供历史核对，证券简称标记不能证明分红金额。'));
+   body.replaceChildren(...[controls,historyEvidence,comparison,status&&note(status),
     ...(bars.length?[plot]:[]),indicatorView,markOutput,
     bars.length&&h('p',{class:'fy-muted'},bars.length+' 根 · '+(minute?'缺时点不补造；午休分开':period==='day'?'原始日线':'按原日线聚合；首末周期可能不完整')),
     minute?(!minutesPending&&!bars.length&&button('重试分时周期',()=>loadMinutes(),'quiet')):
@@ -2894,6 +2902,13 @@ export function createStockDrawer(ctx) {
     const received=result.dataQuality?.receivedAt,readNow=Date.now();
     const receiptKnown=Number.isSafeInteger(received)&&received>0&&received<=readNow&&quality?.missingReason!=='future-received-time';
     precedingHistory=historyMore&&typeof continuity?.preceding==='string'&&/^[a-f0-9]{64}$/.test(continuity.preceding)?continuity.preceding:null;
+    if(!previous){
+     const q=result.currentQuote,proof=q?.closingBasisReview,last=observed.at(-1);
+     basisReview=receiptKnown&&historyIdentity==='matched'&&historyBasis==='qfq'&&
+      proof?.code===code&&proof.tradeDate===last?.date&&proof.historyReceivedAt===received&&
+      proof.quoteRecordId===q.quoteRecordId&&proof.retrospective===true&&proof.canTrade===false&&
+      proof.canNotify===false&&proof.canTrain===false&&['aligned','conflict'].includes(proof.status)?proof:null;
+    }
     if(!previous){historyReceivedAt=receiptKnown?received:null;historyTimeIssue=received==null?'原取得时点未知':'原取得时点无效或位于未来';}
     const combined=[...daily,...observed],metadata=new Map([...combined].reverse().map(b=>[b.date,b.amountMode?{amount:b.amount,amountMode:b.amountMode}:{}]));
     daily=aggregate(combined,'day').map(b=>({...b,...metadata.get(b.date)}));
@@ -3051,7 +3066,7 @@ export function createStockDrawer(ctx) {
  let readBinding=()=>null;
  async function open(nextCode,nextRow,trigger) {
   if(!/^\d{6}$/.test(nextCode))return;
-  precedingHistory=null;dailyFacts=null;dailyReceipts.clear();previousFocus=trigger||document.activeElement;generation++;controller?.abort();controller=new AbortController();code=nextCode;boundEvidence=nextRow?.code===nextCode;row=(boundEvidence?nextRow:ctx.findStock(nextCode))||{code:nextCode};daily=[];historySource='';historyBasis='';historyReceivedAt=null;historyTimeIssue='';historyLoading=false;loadQueued=false;period='day';tab='chart';chartInspectionDate=null;
+  precedingHistory=null;dailyFacts=null;basisReview=null;dailyReceipts.clear();previousFocus=trigger||document.activeElement;generation++;controller?.abort();controller=new AbortController();code=nextCode;boundEvidence=nextRow?.code===nextCode;row=(boundEvidence?nextRow:ctx.findStock(nextCode))||{code:nextCode};daily=[];historySource='';historyBasis='';historyReceivedAt=null;historyTimeIssue='';historyLoading=false;loadQueued=false;period='day';tab='chart';chartInspectionDate=null;
   const baseline=row.historicalStrategyArchive?null:ctx.findStock(nextCode),baselineAt=quoteAt(baseline);
   const state=ctx.state||{},quoteDay=quoteAt(row)||baselineAt;
   const selection=row,signal=controller.signal;

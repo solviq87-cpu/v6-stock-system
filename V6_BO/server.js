@@ -8595,7 +8595,7 @@ function withLocalCloseReview(result) {
   return closeReview ? {...result,closeReview} : result;
 }
 function detailQuote(code,history,now,review,quotes) {
-  const {latestQuote,stockMeasurements}=require('./src/core/stock-measurements');
+  const {latestQuote,stockMeasurements,closingBasisReview}=require('./src/core/stock-measurements');
   const row=latestQuote(quotes||detailQuoteRows(code),code,now,review);
   if(!row)return null;
   const info=require('./src/core/quote-observation-view').quoteObservationView(row,now);
@@ -8603,7 +8603,8 @@ function detailQuote(code,history,now,review,quotes) {
   const baseUntil=base.eligible&&measureSession(base.tradeDate)?
     Math.min(base.quoteAt+base.maxAgeMs,Date.parse(base.tradeDate+(new Date(now+28800000).getUTCHours()<12?'T11:30:00':'T14:57:00')+'+08:00')-1):null;
   return {code,...info,baseUntil,priceBasis:row.priceBasis??null,
-    ...stockMeasurements(row,history,{session:measureSession,now})};
+    ...stockMeasurements(row,history,{session:measureSession,now}),
+    closingBasisReview:closingBasisReview(row,history,now,measureSession)};
 }
 const _klineFreshGate = new Map();            // code -> {date, failed, at}：当天回源仍取不到最新则不再空转
 const _klineReadMeta = new Map(); // Last read path, separate from provider availability time.

@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 853,
-    "已完成开发、等待集成": 132,
+    "已完成开发及验证": 854,
+    "已完成开发、等待集成": 131,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 172,
     "外部条件阻断": 64
@@ -370,7 +370,6 @@
     },
     "05 个股分析、K线、量价及判断证据": {
       "integration": [
-        "MD19",
         "MD21",
         "MD23",
         "MD24"
@@ -398,7 +397,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 400,
+  "candidateVerified": 401,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -8696,9 +8695,9 @@
       "references": [
         "架构2"
       ],
-      "reviewProof": "fayo-1149-price-receipts.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-basis150.json",
+      "state": 1,
+      "basis": "腾讯 600519 XD 样本，双宽双身份实际核对前收与前复权日线，独立读回未复权原档。仅历史价格口径，不据价差推断派息或产生信号。"
     },
     {
       "id": "MD20",

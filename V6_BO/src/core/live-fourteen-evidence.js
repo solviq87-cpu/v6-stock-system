@@ -1,4 +1,5 @@
 'use strict';
+const {sameQuotedPrice}=require('./kline-source-continuity');
 // Read-only fourteen-rule input projection. The existing next-plan universe,
 // candidate ordering, thresholds and account/transaction paths remain unchanged.
 const {quoteObservationView}=require('./quote-observation-view');
@@ -480,7 +481,7 @@ function closeReview(code,name,history,quote,now,archive,session,paired){
     stats.tradeDate!==date||stats.historyThrough!==rows.at(-2).date||rejected(stats)||stats.status!=='close'||stats.quoteAt!==quote.quoteAt)||
     !quote.quoteRecordId||quoteRecordId(quote)!==quote.quoteRecordId||quote.quoteAt<closeTime(date)||
     quote.price!==last.close||
-    !finite(quote.preClose)||Math.abs(quote.preClose-rows.at(-2).close)>=0.005)
+    !finite(quote.preClose)||!sameQuotedPrice(quote.preClose,rows.at(-2).close))
    return unavailable('收盘价、前收、原始报价时点或复权基准无法对齐');
  const evaluator=require('../../myrules');
  const stock={code,name,price:quote.price,floatCap:quote.floatCap,preClose:quote.preClose};

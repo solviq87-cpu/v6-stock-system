@@ -1732,8 +1732,22 @@ def build():
     for field143,cards143 in [('FD052',['C13','C33']),('FD078',['C16'])]:
         require(fields[field143]==dict.fromkeys(cards143,'ok-null'),'脱敏标识原字段基线有变')
         fields[field143]=dict.fromkeys(cards143,'ok')
+    file150,d150=receipt('basis150')
+    r150=d150['views'][0]['review']
+    require(d150['mode']=='historical-only' and d150['notifications']==0
+            and d150['rawHash']=='91eb3c3f02ce435677943cc573e3cf78f5f2142b38541d094bdbec8c0d629f01'
+            and [(x['role'],x['width']) for x in d150['views']]==[('edit',1440),('view',390)]
+            and r150==d150['views'][1]['review'] and r150['source']=='tencent' and r150['code']=='600519'
+            and r150['tradeDate']=='2026-12-18' and r150['previousDay']=='2026-12-17'
+            and r150['label']=='XD' and r150['status']=='aligned' and d150['previousUnadjusted']==1512
+            and r150['preClose']==r150['adjustedPrevious']==1486.4 and r150['price']==r150['adjustedClose']==1516.44
+            and r150['reportedPct']==r150['changePct']==round((r150['price']/r150['preClose']-1)*100,2)==2.02
+            and r150['quoteAt']<r150['receivedAt']<r150['historyReceivedAt']<d150['rawAt']
+            and r150['retrospective'] is True and all(r150[k] is False for k in ('canTrain','canTrade','canNotify')),
+            '除息日同源原始与前复权收盘核对不符')
     batch={}
     for ids,file,reason in [
+        (['MD19'],file150,'腾讯 600519 XD 样本，双宽双身份实际核对前收与前复权日线，独立读回未复权原档。仅历史价格口径，不据价差推断派息或产生信号。'),
         (['FD052','FD078'],file143,'原卡片链接双宽实际读取临时账户，核对状态和绑定两个 GET 与页面脱敏值一致，未绑定为空，只读不请求私密标识。未验证真实号码归属或送达。'),
         (['FN073','FN074','FN075','FD066','FD071','FD072'],file141,'双宽登录门实际请求找回、核验和改密，临时实例原后台签发，本地截收且禁外连。核对票据、一次性凭证和重置凭证，拒绝错码及重复消费。换绑凭证无重置用途。未验证真实送达或号码归属。'),
         (['FD087'],file140,'临时实例双宽浏览器逐值核对六位授权码，另一会话实际兑换为只读。切换身份、取消旧确认、手动隐藏与浏览器时钟过期均清除。未保存授权码。POST 不计入297项读取字段。'),
@@ -1856,7 +1870,6 @@ def build():
     partial['POOL11']=reasons_file
     partial.update(dict.fromkeys(['FN038','FN039','FN043','C10','C27'],maintenance_file))
     partial['C08']=declaration_file
-    partial['MD19']=price_file
     units_file,units106=receipt('volume-units')
     require(units106['snapshot']==reason97['snapshot'] and units106['day']==reason97['day']
             and units106['live'] is False and units106['ticksVerified'] is False and units106['notifications']==0
