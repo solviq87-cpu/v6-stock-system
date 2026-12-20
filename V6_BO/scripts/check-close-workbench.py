@@ -19,16 +19,21 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def launch(directory, quotes, observations, breadth, port, financial=False, *, intraday=False, integrated=False, measure_wash=False):
+def launch(directory, quotes, observations, breadth, port, financial=False, *, intraday=False, integrated=False, measure_wash=False, restored=False):
     for name in ['public', 'src', 'config', 'scripts', 'strategies', 'server']:
         shutil.copytree(ROOT / name, directory / name)
     for source in [*ROOT.glob('*.js'), ROOT / 'package.json']:
         shutil.copy(source, directory)
     if quotes is not None:
         shutil.copytree(quotes / '.kline_cache', directory / '.kline_cache')
-    salt, password = secrets.token_hex(16), secrets.token_hex(24)
-    digest = hashlib.scrypt(password.encode(), salt=salt.encode(), n=16384, r=8, p=1, dklen=32)
-    (directory / 'access.json').write_text(json.dumps(dict(salt=salt, hash=digest.hex(), devices={})))
+    if restored:
+        # Do not create new credentials over a restored access registry.
+        assert all((directory/name).is_file() for name in ('access.json','config.json'))
+        password = None
+    else:
+        salt, password = secrets.token_hex(16), secrets.token_hex(24)
+        digest = hashlib.scrypt(password.encode(), salt=salt.encode(), n=16384, r=8, p=1, dklen=32)
+        (directory / 'access.json').write_text(json.dumps(dict(salt=salt, hash=digest.hex(), devices={})))
     env = {k: os.environ[k] for k in ('PATH', 'LANG', 'TZ', 'HTTP_PROXY', 'HTTPS_PROXY', 'NO_PROXY', 'NODE_USE_ENV_PROXY', 'NODE_USE_SYSTEM_CA', 'V6_CLOSE_HISTORY_DIR', 'V6_BACKGROUND_EVIDENCE_DIR') if k in os.environ}
     env.update(HOME=str(directory), HOST='127.0.0.1', PORT=str(port), QD_CLOUD='1',
                TZ='Asia/Shanghai', V6_ISOLATED_BOOT_SMOKE='1',

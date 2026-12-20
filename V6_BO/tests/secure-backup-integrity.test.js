@@ -395,3 +395,34 @@ test('read-only encrypted verification never emits paths or plaintext, including
   }
   assert.deepEqual(fs.readdirSync(x.dir),listing);
 });
+
+test('scheduled settings rotation retains verified copies on incomplete source, foreign archive or clock reversal',t=>{
+ const {rotateSettings}=require('../scripts/secure-backup');
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'v6-rotation-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const source=path.join(root,'runtime'),target=path.join(root,'store');
+ fs.mkdirSync(source,{mode:0o700});
+ for(const name of ['access','config','pushgov','pushlog'])fs.writeFileSync(path.join(source,name+'.json'),name==='pushlog'?'[]':'{}');
+ const rotate=()=>rotateSettings(source,target,password,2);
+ assert.equal(rotate().retained,1);
+ assert.equal(rotate().retained,2);
+ const list=()=>fs.readdirSync(target).filter(x=>x.endsWith('.v6backup')).sort();
+ const snapshot=()=>list().map(x=>[x,sha(fs.readFileSync(path.join(target,x)))]);
+ const full=snapshot();
+ fs.writeFileSync(path.join(source,'config.json'),'broken');
+ assert.throws(rotate);
+ assert.deepEqual(snapshot(),full);
+ fs.writeFileSync(path.join(source,'config.json'),'{}');
+ const future=path.join(target,'fayo-settings-9999999999999-'+'a'.repeat(32)+'.v6backup');
+ fs.copyFileSync(path.join(target,full[0][0]),future);
+ assert.throws(rotate,/时钟/);
+ fs.unlinkSync(future);
+ const foreign=path.join(target,'fayo-settings-1000000000000-'+'a'.repeat(32)+'.v6backup');
+ fs.copyFileSync(path.join(target,full[0][0]),foreign);
+ assert.throws(rotate,/范围/);
+ fs.unlinkSync(foreign);
+ assert.deepEqual(snapshot(),full);
+ assert.equal(rotate().removed,1);
+ assert.equal(list().length,2);
+ assert.equal(snapshot()[0][1],full[1][1]);
+});

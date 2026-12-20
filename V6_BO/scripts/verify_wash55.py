@@ -15,7 +15,7 @@ from playwright.sync_api import expect, sync_playwright
 HERE = Path(__file__).resolve().parent
 
 
-def local_pair(browser, base, password):
+def local_pair(browser, base, password, *, devices=None):
     editor = browser.new_page(service_workers='block', viewport={'width': 1440, 'height': 900})
     viewer = browser.new_page(service_workers='block', viewport={'width': 390, 'height': 900},
                               has_touch=True, is_mobile=True)
@@ -24,14 +24,18 @@ def local_pair(browser, base, password):
     def post(path, data, headers=origin):
         return editor.request.post(base + '/api/lock/' + path, data=data, headers=headers).json()
 
-    token = post('unlock', {'role': 'edit', 'password': password, 'fp': 'FAYO_WASH_EDITOR'})['token']
+    authorized = post('unlock', {'role': 'edit', 'password': password, 'fp': 'FAYO_WASH_EDITOR'})
+    token = authorized['token']
     headers = dict(origin, Authorization='Bearer ' + token)
     view_password = secrets.token_hex(24)
     assert post('setup', {'role': 'view', 'password': view_password, 'currentPassword': password}, headers)['ok']
     pending = post('unlock', {'role': 'view', 'password': view_password, 'fp': 'FAYO_WASH_VIEWER'})
     assert pending['pending']
     assert post('pending-approve', {'req': pending['req'], 'allow': True}, headers)['ok']
-    visitor = viewer.request.get(base + '/api/lock/pending-status?req=' + pending['req'], headers=origin).json()['token']
+    granted = viewer.request.get(base + '/api/lock/pending-status?req=' + pending['req'], headers=origin).json()
+    visitor = granted['token']
+    if devices is not None:
+        devices.update(edit=authorized['deviceToken'],view=visitor)
     return editor,viewer,token,visitor,origin,headers
 
 

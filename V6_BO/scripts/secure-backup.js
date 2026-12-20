@@ -42,6 +42,9 @@ function encrypt(backupDir,output,password){
  if(!Number.isSafeInteger(encodedSize)||encodedSize>PAYLOAD_LIMIT)throw Error('备份超过64MiB限制');
  const files=manifest.files.map(x=>({name:x.name,data:captureBytes(path.join(path.resolve(backupDir),x.name),x,x.size).toString('base64')}));
  checkBackupContents(path.resolve(backupDir),manifest);
+ return seal(manifest,files,output,password);
+}
+function seal(manifest,files,output,password){
  const raw=Buffer.from(JSON.stringify({manifest,files}));if(raw.length>64*1024*1024)throw Error('备份超过64MiB限制');
  unused(path.resolve(output));
  const salt=crypto.randomBytes(16),iv=crypto.randomBytes(12),cipher=crypto.createCipheriv('aes-256-gcm',key(password,salt),iv);cipher.setAAD(Buffer.from('V6-BACKUP-1'));
@@ -101,14 +104,90 @@ function decrypt(input,destination,password){
   throw error;
  }finally{if(directory)directory.close();parent.close();}
 }
+// A separately launched local timer keeps the backup password outside
+// the HTTP server. No live account files or external transport are used.
+const settingsFiles=['access.json','config.json','pushgov.json','pushlog.json'];
+const managed=/^fayo-settings-(\d{13})-([a-f0-9]{32})\.v6backup$/;
+function rotateSettings(source,destination,password,keep){
+ if(!Number.isSafeInteger(keep)||keep<2||keep>30||typeof password!=='string'||password.length<16)
+  throw Error('备份参数无效');
+ const input=path.resolve(source),root=path.resolve(destination);
+ if(root===input||root.startsWith(input+path.sep)||input.startsWith(root+path.sep)||root===path.parse(root).root)
+  throw Error('备份与运行目录必须隔离');
+ const sourceId=sha(Buffer.from('fayo-settings-v1/'+input));
+ const parent=privateParent(root);
+ try{
+  if((parent.owned.mode&0o077)!==0||process.getuid&&parent.owned.uid!==process.getuid())throw Error('备份目录须仅限当前用户');
+  const guard=path.join(root,'.fayo-settings');
+  return require('../src/core/account-process-lock').withAccountLock(guard,()=>{
+   parent.check();
+   const existing=fs.readdirSync(root).filter(n=>managed.test(n)).sort();
+   if(existing.length>60)throw Error('备份数量异常，须人工核对');
+   const validate=name=>{
+    parent.check();
+    const file=path.join(root,name),before=fs.lstatSync(file);
+    if(!before.isFile()||before.nlink!==1||(before.mode&0o077)!==0)throw Error('备份身份异常');
+    const {manifest}=readEncrypted(file,password);
+    const after=fs.lstatSync(file);
+    if(!sameEntry(file,before)||before.ctimeMs!==after.ctimeMs||
+       manifest.scheduledArtifact!==name||manifest.settingsSource!==sourceId||
+       Date.parse(manifest.createdAt)!==Number(managed.exec(name)[1])||
+       JSON.stringify(manifest.files.map(f=>f.name))!==JSON.stringify(settingsFiles))throw Error('备份范围不符');
+    return before;
+   };
+   const timestamp=Date.now();
+   if(existing.length&&Number(managed.exec(existing.at(-1))[1])>=timestamp)throw Error('系统时钟待核验');
+   // No plaintext staging. Validate retained copies before any pruning.
+   const verified=existing.map(validate);
+   const {records,contents}=require('./disaster-recovery').captureBundle(
+     settingsFiles.map(n=>path.join(input,n)),{maxTotalBytes:47*1024*1024});
+   for(const [i,bytes] of contents.entries()){
+    const data=JSON.parse(bytes.toString('utf8'));
+    if(!data||typeof data!=='object'||Array.isArray(data)!==(settingsFiles[i]==='pushlog.json'))throw Error('源档案格式无效');
+   }
+   const name='fayo-settings-'+timestamp+'-'+crypto.randomBytes(16).toString('hex')+'.v6backup';
+   const manifest={schema:1,createdAt:new Date(timestamp).toISOString(),scheduledArtifact:name,settingsSource:sourceId,files:records};
+   parent.check();
+   seal(manifest,records.map((r,i)=>({name:r.name,data:contents[i].toString('base64')})),path.join(root,name),password);
+   const published=validate(name);
+   const remove=Math.max(0,existing.length+1-keep);
+   parent.check();
+   for(const [i,prior] of existing.entries()){
+    const stat=fs.lstatSync(parent.path(prior));
+    if(!sameEntry(parent.path(prior),verified[i])||stat.ctimeMs!==verified[i].ctimeMs)throw Error('原备份已变更');
+   }
+   for(const prior of existing.slice(0,remove)){
+    parent.check();
+    if(!sameEntry(parent.path(name),published))throw Error('新备份已变更');
+    fs.unlinkSync(parent.path(prior));
+    parent.sync();
+   }
+   return {encrypted:true,verified:true,files:records.length,retained:existing.length+1-remove,removed:remove,createdAt:manifest.createdAt};
+  },{oldLockRecovery:false});
+ }finally{parent.close();}
+}
+function scheduleSettings(source,destination,password,seconds,keep){
+ if(!Number.isSafeInteger(seconds)||seconds<1||seconds>86400||!Number.isSafeInteger(keep)||keep<2||keep>30||
+    typeof password!=='string'||password.length<16)throw Error('定期备份参数无效');
+ function tick(){
+  try{console.log(JSON.stringify(rotateSettings(source,destination,password,keep)));}
+  catch{console.error(JSON.stringify({verified:false,error:'未完成备份轮换，请核对原文件、权限、口令及容量'}));}
+  setTimeout(tick,seconds*1000);
+ }
+ tick();
+}
 if(require.main===module){
  try{
   const [action,source,dest,...extra]=process.argv.slice(2),password=process.env.V6_BACKUP_PASSWORD;
   let result;
+  if(action==='schedule'&&source&&dest&&extra.length===2){
+   delete process.env.V6_BACKUP_PASSWORD;
+   return scheduleSettings(source,dest,password,Number(extra[0]),Number(extra[1]));
+  }
   if(action==='verify'&&source&&dest===undefined)result=verifyEncrypted(source,password);
   else if(source&&dest&&!extra.length&&['encrypt','decrypt'].includes(action))result=(action==='encrypt'?encrypt:decrypt)(source,dest,password);
   else throw Error('用法错误');
   console.log(JSON.stringify(result));
  }catch{console.error('备份操作失败：请检查口令、完整性、路径和权限');process.exitCode=1;}
 }
-module.exports={encrypt,decrypt,verifyEncrypted};
+module.exports={encrypt,decrypt,verifyEncrypted,rotateSettings};

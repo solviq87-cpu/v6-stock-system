@@ -48,10 +48,10 @@ function captureSnapshot(file,expected,remaining,maxFileBytes=64*1024*1024){
  }finally{fs.closeSync(fd);}
 }
 function captureBytes(file,expected,remaining,maxFileBytes=64*1024*1024){return captureSnapshot(file,expected,remaining,maxFileBytes).bytes;}
-function backup(files,backupDir,options={}){
+function captureBundle(files,options={}){
  if(!Array.isArray(files)||!files.length)throw Error('state files required');
  const {maxTotalBytes,expected}=captureOptions(options);
- const dir=path.resolve(backupDir);noSymlinkAncestors(dir);if(fs.existsSync(dir))throw Error('backup destination already exists');
+
  const seen=new Set(),records=[];const contents=[],sources=[];let total=0;
  for(const file of files){const name=path.basename(file);if(!safeName(name)||name==='manifest.json'||seen.has(name))throw Error('unsafe or duplicate state filename');seen.add(name);if(expected&&!expected.has(name))captureFailure('BACKUP_EXPECTED_FILES_MISMATCH');const source=path.resolve(file),{bytes,identity}=captureSnapshot(source,expected?.get(name),maxTotalBytes-total);total+=bytes.length;records.push({name,size:bytes.length,sha256:sha(bytes)});contents.push(bytes);sources.push({source,identity});}
  if(expected&&expected.size!==seen.size)captureFailure('BACKUP_EXPECTED_FILES_MISMATCH');
@@ -63,6 +63,11 @@ function backup(files,backupDir,options={}){
   let current;try{noSymlinkAncestors(source);current=fs.lstatSync(source);}catch{captureFailure('BACKUP_SOURCE_CHANGED');}
   if(!sameFile(identity,current))captureFailure('BACKUP_SOURCE_CHANGED');
  }
+ return {records,contents};
+}
+function backup(files,backupDir,options={}){
+ const dir=path.resolve(backupDir);noSymlinkAncestors(dir);if(fs.existsSync(dir))throw Error('backup destination already exists');
+ const {records,contents}=captureBundle(files,options);
  const parent=directoryHandle(path.dirname(dir)),target=parent.path(path.basename(dir));let owned=null,directory;
  const check=()=>{parent.check();noSymlinkAncestors(dir);if(!owned||!sameEntry(dir,owned))throw Error('backup destination changed');};
  try{
@@ -152,4 +157,4 @@ function restore(backupDir,destination,{apply=false}={}){
  return {verified:true,restored:true,files:manifest.files.map(x=>x.name),publicationIdentity:{dev:owned.dev,ino:owned.ino}};
 }
 if(require.main===module){try{const [action,...args]=process.argv.slice(2);let result;if(action==='backup'&&args.length>=2)result=backup(args.slice(1),args[0]);else if(action==='verify'&&args.length===1)result=verify(args[0]);else if(action==='restore'&&(args.length===2||args.length===3&&args[2]==='--apply'))result=restore(args[0],args[1],{apply:args[2]==='--apply'});else throw Error('usage: backup <new-dir> <state-file...> | verify <backup-dir> | restore <backup-dir> <empty-dir> [--apply]');console.log(JSON.stringify(result,null,2))}catch(e){console.error(e.message);process.exitCode=1}}
-module.exports={backup,verify,restore,readBackupManifest,validateBackupManifest,checkBackupContents,captureBytes,noSymlinkAncestors,syncDirectory};
+module.exports={backup,captureBundle,verify,restore,readBackupManifest,validateBackupManifest,checkBackupContents,captureBytes,noSymlinkAncestors,syncDirectory};

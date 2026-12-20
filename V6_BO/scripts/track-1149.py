@@ -924,8 +924,25 @@ def build():
                     '申报记录或缺价估值不符')
     require(fields['FD101']==dict.fromkeys(placements_book,'missing'),'申报字段基线变动')
     fields['FD101']=dict.fromkeys(sorted(placements_book),'ok')
+    restore_file,recovered_devices=receipt('restored-devices')
+    require(all(recovered_devices[k] for k in ['encrypted','verified','emptyTarget','overwriteRefused','editorLogin'])
+            and recovered_devices['identical']==['config.json','access.json','pushgov.json','pushlog.json']
+            and recovered_devices['restoredRoles']==['edit','view'] and recovered_devices['sameDevices']==2
+            and recovered_devices['expiredShortSessions']==1 and recovered_devices['privateReadsDenied']==3
+            and recovered_devices['idleHours']==36 and recovered_devices['restoredRevision']==recovered_devices['originalRevision']+1
+            and recovered_devices['sourceLogEntries']==history_log['originalCount']
+            and recovered_devices['sourceOccurrences']==history_log['originalOccurrences']
+            and recovered_devices['sent']==recovered_devices['restorationPushCalls']==0,
+            '空目录恢复、登录、设备或权限不符')
+    rotation=recovered_devices['automaticRotation']
+    require([(tick['retained'],tick['removed']) for tick in rotation]==[(1,0),(2,0),(2,1)]
+            and rotation[0]['createdAt']<rotation[1]['createdAt']<rotation[2]['createdAt']
+            and all(tick['encrypted'] and tick['verified'] and tick['files']==4 for tick in rotation),
+            '加密定时轮换或保留份数不符')
     batch={}
     for ids,file,reason in [
+        (['SYS18'],restore_file,'临时配置、访问授权和通知档案三轮定时加密，逐份校验后留二，最新包空目录恢复，未开启线上任务'),
+        (['SYS19'],restore_file,'临时账户配置与两身份设备加密备份、空目录恢复、独立进程登录，旧短会话失效，私有接口观看端拒绝'),
         (['FD101'],declaration_file,'仅核手工申报集合。临时空簿按真实收盘价申报后跨三页回读锁定和静音，未验证券商持仓；缺价市值、仓位比例、盈亏均为空'),
         (['FN050','FD013'],log_file,'原留档未外发流水双宽页面，全部分类与后台记录逐条核对，外发筛选为空，断线重读；无计划明细样本'),
         (['FLOW06'],scope_file,'600418 个股快讯逐条核对原档及暂停推荐，账户风险切股隔离，未以休市行情判断当前风险'),
@@ -974,6 +991,7 @@ def build():
     partial['ACT13']=switch_file
     partial['POOL20']=action_file
     partial.update(dict.fromkeys(['R14','R15'],radar_access))
+    partial['SYS21']=restore_file
     partial['FD017']=log_file
     partial['FN093']=factor_file
     partial['C03']=aggregate_file
