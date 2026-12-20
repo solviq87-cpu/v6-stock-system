@@ -1052,8 +1052,20 @@ def build():
             and count67['observed']==count67['evaluated']+count67['excludedByPolicy']+count67['invalidHistory']==5577
             and len(k67['ruleCoverage'])==6 and all(x['hits']+x['misses']+x['unknown']==count67['evaluated'] for x in k67['ruleCoverage']),
             '历史指标与扫描分母不符')
+    research_file,research69=receipt('research-retry')
+    require(set(research69)=={'RT051','RT058','RT064'}
+            and research69['RT051']['fingerprint']==research69['RT064']['fingerprint']
+            and all(x['evaluated']==0 and x['unknown']==240 for x in research69['RT051']['coverage'].values())
+            and set(research69['RT051']['coverage'])=={'fourteen','bazi','gpt','python'}
+            and all(r['anonymousLocked'] and r['viewer']==403 and r['method']==405 and r['malformed']==400
+                    and r['invalid']==(400 if key=='RT051' else 422) and r['connectionReset'] and r['retry']==200
+                    and r['jobVerified']==(key!='RT051') and r['exportMatches'] and r['clearedAfterEdit']
+                    and r['private'] and r['accountsUnchanged'] and r['noPush']
+                    and r['canTrade'] is False and r['verifiedLive'] is False for key,r in research69.items()),
+            '历史研究路由身份、状态恢复或页面证据不符')
     batch={}
     for ids,file,reason in [
+        (list(research69),research_file,'临时原服务匿名与观看拒绝，编辑异常输入、断线后从研究页面重试，腾讯历史原件导出一致，换档清除。仅路由边界，未判定不算策略通过。'),
         (['SYS05'],parameter_file,'腾讯双股同输入独立提交，原五策略参数、版本及14条规则逐项核实。两次筛选结果相同，切换配置后在新进程按批次导出原参数。仅研究'),
         (short_ids,short_close_file,'C03 独立收盘复算，17/18 日同花顺连续封板及腾讯上证日线，生成时间属于本次复算，非盘中归档'),
         (['SYS01'],calendar_file,'受控时钟重放交易日、午休、收盘、跨周末和国庆前后，覆盖外的五条历史记录保留。非实时'),

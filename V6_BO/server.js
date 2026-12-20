@@ -25601,8 +25601,12 @@ function confirmDevice(req, res, raw, role, fp) {
   json(res, { ok: false, code: 'OTP_REQUIRED', purpose, error: '请验证本次设备授权的私密飞书验证码' });
   return false;
 }
-function requireEditor(res, tok, req) {
+function requireEditor(res, tok, req, reply) {
   if (!isEditorReq(req, tok)) {
+    if(typeof reply==='function'){
+      reply(403,{ok:false,locked:true,readOnly:true,error:'需要当前编辑会话'});
+      return false;
+    }
     json(res, { ok: false, error: '当前是只读（观看）权限，不能执行修改操作', locked: true, readOnly: true });
     return false;
   }
@@ -29013,7 +29017,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if (p === '/api/research/adaptive-market') {
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
     if(req.method!=='POST')return reply(405,{ok:false,error:'仅允许POST'});
-    if(!requireEditor(res,req.__tok,req))return;
+    if(!requireEditor(res,req.__tok,req,reply))return;
     if(Buffer.byteLength(body||'','utf8')>2*1024*1024)return reply(413,{ok:false,error:'研究数据超过2MiB'});
     let payload;try{payload=JSON.parse(body||'{}');}catch{return reply(400,{ok:false,error:'JSON格式错误'});}
     return require('./src/server/adaptive-research-job').runAdaptiveJob(payload,{owner:req.__tok}).then(result=>reply(result.ok?200:422,result));
@@ -29021,7 +29025,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if (p === '/api/research/complete-run') {
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
     if(req.method!=='POST')return reply(405,{ok:false,error:'仅允许POST'});
-    if(!requireEditor(res,req.__tok,req))return;
+    if(!requireEditor(res,req.__tok,req,reply))return;
     let payload;try{payload=JSON.parse(body||'{}');}catch{return reply(400,{ok:false,error:'JSON格式错误'});}
     return require('./src/server/research-job').runResearchJob(payload,{owner:req.__tok}).then(result=>reply(result.ok?200:422,result));
   }
@@ -29647,15 +29651,16 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
 
   // 四套原生策略统一逐日研究入口：仅接受明确历史数据与同日证据，不下单、不写账户。
   if (p === '/api/reference-strategy-research') {
-    if (req.method !== 'POST') return json(res,{ok:false,error:'仅允许POST'});
-    if (!requireEditor(res,req.__tok,req)) return;
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
+    if (req.method !== 'POST') return reply(405,{ok:false,error:'仅允许POST'});
+    if (!requireEditor(res,req.__tok,req,reply)) return;
     if (Buffer.byteLength(body || '', 'utf8') > 8 * 1024 * 1024)
-      return json(res,{ok:false,error:'研究数据超过8MB限制'});
+      return reply(413,{ok:false,error:'研究数据超过8MB限制'});
     let payload;
     try { payload=JSON.parse(body || '{}'); }
-    catch { return json(res,{ok:false,error:'JSON格式错误'}); }
+    catch { return reply(400,{ok:false,error:'JSON格式错误'}); }
     if (!payload || typeof payload !== 'object' || Array.isArray(payload))
-      return json(res,{ok:false,error:'研究请求必须是对象'});
+      return reply(400,{ok:false,error:'研究请求必须是对象'});
     try {
       const { runNativeDaily } = require('./src/core/native-strategy-daily-runner');
       const result = runNativeDaily(payload.history, {
@@ -29664,10 +29669,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         splitDay: payload.splitDay,
         generatedAt: new Date().toISOString()
       });
-      return json(res,{ok:true, research:result,
+      return reply(200,{ok:true, research:result,
         note:'原生逐日研究结果；缺失的同日因子保持 unknown；不代表实时行情、可成交收益或实盘表现。'});
     } catch (e) {
-      return json(res,{ok:false,error:'四套策略研究失败: '+String(e.message||e).slice(0,200)},400);
+      return reply(400,{ok:false,error:'四套策略研究失败: '+String(e.message||e).slice(0,200)});
     }
   }
 

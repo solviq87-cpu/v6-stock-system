@@ -56,10 +56,30 @@ function evidenceTree(data,depth=0){
   if(Array.isArray(data)){
     const list=n('div',undefined,'fy-stack');
     if(!data.length)return n('p','暂无记录。','fy-muted');
-    for(const [i,row]of data.entries()){
-      if(row&&typeof row==='object')list.append(detail(val(row.name||row.label||row.title||row.symbol||row.code||row.id||('记录 '+(i+1))),evidenceTree(row,depth+1)));
-      else list.append(n('p',val(row)));
-    }return list;
+    // An archived run can contain tens of thousands of per-day decisions.
+    // Keep the original result for export, materialize only opened records.
+    let offset=0;
+    function more(){
+      const end=Math.min(offset+100,data.length);
+      for(;offset<end;offset++){
+        const row=data[offset];
+        if(!row||typeof row!=='object'){list.append(n('p',val(row)));continue;}
+        const item=detail(val(row.name||row.label||row.title||row.symbol||row.code||row.id||('记录 '+(offset+1))));
+        const show=()=>{
+          if(!item.open)return;
+          item.removeEventListener('toggle',show);
+          item.append(evidenceTree(row,depth+1));
+        };
+        item.addEventListener('toggle',show);
+        list.append(item);
+      }
+      if(offset<data.length){
+        const next=btn('继续查看证据（已显示 '+offset+' / '+data.length+'）',()=>{next.remove();more();});
+        list.append(next);
+      }
+    }
+    more();
+    return list;
   }
   const el=n('div',undefined,'fy-stack'),primitive=[],complex=[];
   for(const [key,value]of Object.entries(data)){
@@ -89,6 +109,12 @@ function renderReport(result,ctx,includeRules=true){
   const el=n('div',undefined,'fy-stack fy-signal-research-report');
   if(!r||typeof r!=='object')return empty('尚无完整研究结果','本次服务未返回可核验的结果。');
   const overview=['status','tradeDate','date','source','provider','asOf','totalScanned','accepted','selected','note','reason','warning'].filter(key=>r[key]!==undefined&&r[key]!==null&&typeof r[key]!=='object').map(key=>[key==='asOf'&&r.screeningFunnel?'扫描计算时间':labels[key]||key,key==='asOf'?clock(r[key]):r[key]]);
+  if(r.mode==='native-daily-research'){
+    const systems={fourteen:'十四条件',bazi:'八字战法',gpt:'GPT策略',python:'Python策略'};
+    el.append(box('原策略逐日覆盖','按证券和交易日计数。缺少当时可用的证据时保留未判定。',
+      dataTable([['策略',s=>systems[s]],['已判定',s=>r.coverage?.[s]?.evaluated],['未判定',s=>r.coverage?.[s]?.unknown]],Object.keys(systems)),
+      facts([['历史输入指纹',r.dataFingerprint]])));
+  }
   if(r.mode==='adaptive-market-research'){
     const latest=r.latest;
     const reasons={AVOID_DEFENSIVE_SECTOR:'回避防御板块',AVOID_INDEX_HEAVYWEIGHT:'回避指数权重股',CONFLICTING_INDEX_WEIGHT_EVIDENCE:'指数权重冲突',
@@ -821,7 +847,7 @@ function adaptiveBench(ctx){
       n('code',a.reportFingerprint)));
     return report;
   }});
-  ad.action('运行自适应研究',async()=>{if(adaptive.chosen())return request(ctx,'/api/research/adaptive-market',await adaptive.read());const x=await readAutomatic(ctx);return request(ctx,'/api/research/adaptive-market',{schemaVersion:1,source:'imported',version:'v6-observation-1',provider:x.provider,asOf:x.tradeDate,decisionAt:new Date(x.asOf).toISOString(),stocks:[{...x.stock,bars:x.stock.bars.map(b=>({...b,knownAt:new Date(b.knownAt).toISOString()}))}]});});
+  ad.action('运行自适应研究',async()=>{if(adaptive.chosen())return request(ctx,'/api/research/adaptive-market',await adaptive.read());const x=await readAutomatic(ctx);return request(ctx,'/api/research/adaptive-market',{schemaVersion:1,source:'imported',version:'v6-observation-1',provider:x.provider,asOf:x.tradeDate,decisionAt:new Date(x.asOf).toISOString(),stocks:[{...x.stock,bars:x.stock.bars.map(b=>({...b,knownAt:new Date(b.knownAt).toISOString()}))}]});},{freezeAuto:true,isIndependentInput:()=>adaptive.chosen()});
   return ad.body;
 }
 function renderBacktestScopeReview(report){
@@ -922,7 +948,7 @@ function backtestBench(ctx,experimentsOnly){
     if(validate.checked||linkedRules.checked||quality.checked)payload.validatePublicRules=true;
     if(linkedRules.checked||quality.checked)payload.publicRuleAuditOptions={...(payload.publicRuleAuditOptions||{}),...(linkedRules.checked?{includeLinkedRules:true}:{}),...(quality.checked?{includeQualityRules:true}:{})};
     return request(ctx,'/api/research/complete-run',payload);
-  },{kind:'primary'});
+  },{kind:'primary',freezeAuto:true,isIndependentInput:()=>imported.chosen()});
   w.action('仅扫描形态与条件',async turn=>{
     const archive=imported.chosen()?null:await readTarget();
     if(!turn.current())return;
@@ -949,9 +975,9 @@ function backtestBench(ctx,experimentsOnly){
     if(data.strictLedgerEvidence!==true)throw Error('未取得严格历史校验回执。');
     return checkLedgerReceipt(data,payload);
   },{query:true,clearOnRead:true,freezeAuto:true,isIndependentInput:()=>imported.chosen()});
-  w.action('原策略历史对照',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/reference-strategy-research',(i.history?i:{history:i}));});
+  w.action('原策略历史对照',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/reference-strategy-research',(i.history?i:{history:i}));},{freezeAuto:true,isIndependentInput:()=>imported.chosen()});
   w.action('原策略同条件回放',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/research/complete-run',{...(i.history?i:{history:i}),includeStrategyComparison:true});},{freezeAuto:true,isIndependentInput:()=>imported.chosen()});
-  w.action('多期限原回测',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/research/complete-run',{...(i.history?i:{history:i}),includeHoldingPeriodComparison:true});},{freezeAuto:true});
+  w.action('多期限原回测',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/research/complete-run',{...(i.history?i:{history:i}),includeHoldingPeriodComparison:true});},{freezeAuto:true,isIndependentInput:()=>imported.chosen()});
   root.append(w.body);
   if(experimentsOnly)return root;
   const common=input('checkbox');
