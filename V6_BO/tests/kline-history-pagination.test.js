@@ -190,3 +190,20 @@ test('K-line averages use preceding observations across page boundaries without 
  assert.throws(()=>pageAverages(rows,page.slice().reverse(),calculate),/日期/);
  assert.equal(pageAverages(rows,[],calculate),null);
 });
+
+test('MD19 adjusted chart continuity includes the entire earlier history and excludes later sessions',()=>{
+ const {pageContinuity}=require('../src/core/kline-read-pagination');
+ const history={src:'tx',adjust:'qfq',volumeUnit:'lots',sharesPerLot:100};
+ const series=Array.from({length:46},(_,i)=>({date:new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10),close:10+i}));
+ const stamp=(rows,h=history)=>pageContinuity(rows,paginateKlineRows(rows,{n:20}),'600519','day',h);
+ const first=stamp(series),before=series.slice(0,26);
+ assert.equal(first.preceding,stamp(before).through);
+ assert.equal(stamp(before).preceding,stamp(series.slice(0,6)).through);
+ assert.equal(stamp(series.slice(0,6)).preceding,null);
+ assert.notEqual(stamp(before,{...history,adjust:'hfq'}).through,first.preceding);
+ assert.notEqual(stamp(before,{...history,volumeUnit:'shares'}).through,first.preceding);
+ series[40].close+=1;
+ assert.equal(stamp(series).preceding,first.preceding);
+ series[0].close+=1;
+ assert.notEqual(stamp(before).through,first.preceding);
+});

@@ -27118,6 +27118,7 @@ function handle(req, res, u, body) {
           history,cursor?rows.filter(row=>row.date.replaceAll('-','')<cursor):rows,{...meta,now:Date.now(),expectedCode:code,session:measureSession});
         json(res, {
           ok: true, code, name: archived?.quote?.name||stockNameOf(code), ...page,...metrics,
+          continuity:require('./src/core/kline-read-pagination').pageContinuity(series,page,code,period,history),
           ...(archived?{closeSnapshotId:archived.snapshotId,historicalOnly:true,canTrade:false,canNotify:false}:{}),
           ...(!cursor&&period==='day'?{currentQuote:detailQuote(code,history,Date.now(),undefined,archived?[archived.quote]:undefined)}:{}),
           offlineTheme:typeof S.themeMap?.[code]==='string'?S.themeMap[code]:null,
@@ -31502,6 +31503,12 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if (full!==publicRoot && !full.startsWith(publicRoot+path.sep)) { res.writeHead(403); return res.end(); }
   fs.readFile(full, (err, data) => {
     if (err) { res.writeHead(404); return res.end('Not Found'); }
+    // Keep the recovery file byte-identical. Both legacy aliases retain
+    // the read-only publication client introduced in 904022c8.
+    if (full===path.join(publicRoot,'mobile.html')) {
+      try { data=require('./src/server/legacy-mobile-document')(data); }
+      catch { res.writeHead(503,{'Cache-Control':'no-store'}); return res.end('Legacy mobile unavailable'); }
+    }
     const ext = path.extname(full);
     const headers = { 'Content-Type': MIME[ext] || 'application/octet-stream' };
     // HTML、JS、CSS 与 Service Worker 每次重新获取：保证前端修复（角色自动识别 / 精选池缩小 / 持仓显示 / SW 版本）即时生效，不被浏览器旧缓存挡住。

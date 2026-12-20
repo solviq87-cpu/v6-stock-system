@@ -1121,8 +1121,7 @@ function renderWashTrend(d){
   card.style.display = '';
   const items = (d && d.items) || [];
   const t = d && d.asOf ? new Date(d.asOf).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}) : '';
-  const verifiedEmpty = d && d.count === 0 && d.completeForScope === true && !d.freezeUnavailable && !d.error;
-  meta.innerHTML = (items.length || verifiedEmpty ? items.length + ' 只' : '数量待核验') + (t ? ' · ' + t : '') + (d && d.frozen ? ' · 🔒收盘已锁' : '') + ' <button class="qp-refresh" onclick="event.stopPropagation();loadWashTrend(true)">🔄 刷新</button>';
+  meta.innerHTML = items.length + ' 只' + (t ? ' · ' + t : '') + (d && d.frozen ? ' · 🔒收盘已锁' : '') + ' <button class="qp-refresh" onclick="event.stopPropagation();loadWashTrend(true)">🔄 刷新</button>';
   // lu：主板/创业板无命中回退全板块时，说明行必须可见（否则创业板票出现在主板页签像数据出错）
   if (d && d.boardFallback) meta.innerHTML += ' <span style="color:#e67700;font-size:12px">（本页签无命中·已回退全板块）</span>';
   // ki 轮：主板/创业板/全部口径切换（与竞价共振同 pattern，localStorage 记忆 wtBoard）
@@ -1131,13 +1130,13 @@ function renderWashTrend(d){
     + ['all','main','gem'].map(k => `<button class="${k === board ? 'on' : ''}" onclick="setWtBoard('${k}')">${{all:'全部',main:'主板',gem:'创业板'}[k]}</button>`).join('')
     + '</div>';
   if (!items.length){
-    body.innerHTML = filterBar + '<div class="empty">' + (d && d.note ? esc(d.note) : verifiedEmpty ? '暂无命中' : '等待后台发布有效结果') + '</div>';
+    body.innerHTML = filterBar + '<div class="empty">' + (d && d.note ? esc(d.note) : '暂无命中') + '</div>';
     return;
   }
   body.innerHTML = filterBar + items.map(x => {
     const reasons = (x.reasons || []).map((r, i) => `<span class="id">${i + 1}</span>${esc(r)}`).join('<br>');
     const sectorLine = x.sector ? `<div class="qp-sector">所属板块：${esc(x.sector)}</div>` : '';
-    const moneyLine = Number.isFinite(x.mainPct) ? `<span class="tag" title="当日主力净流入占比">主力净占比 ${x.mainPct}%</span>` : '';
+    const moneyLine = x.mainPct ? `<span class="tag" title="当日主力净流入占比">主力净占比 ${x.mainPct}%</span>` : '';
     // kl/km 轮：分级触发——黄灯=放量站上5日线(量比>1.5)，红灯=再站上10日线且量≥前5日均量1.9倍
     const breakLine = x.breakout && x.breakout.fired
       ? (x.breakout.level === 'red'
@@ -1159,30 +1158,23 @@ function renderWashTrend(d){
 function setWtBoard(board){
   window._wtBoard = ['main','gem'].includes(board) ? board : 'all';
   try { localStorage.setItem('wtBoard', window._wtBoard); } catch(e) {}
-  loadWashTrend(false);
+  loadWashTrend(true);
 }
 
-let washReadGeneration = 0;
-async function loadWashTrend(){
-  const request = ++washReadGeneration;
+async function loadWashTrend(force){
   const t = getToken();
   if (!t) return;
   const board = window._wtBoard || (window._wtBoard = (function(){ try { return localStorage.getItem('wtBoard') || 'all'; } catch(e) { return 'all'; } })());
   try {
-    const r = await fetch('/api/wash-trend/published?board=' + encodeURIComponent(board),
-      {headers:{Authorization:'Bearer '+t},cache:'no-store'});
-    if(request!==washReadGeneration || t!==getToken() || board!==window._wtBoard)return;
+    const r = await fetch('/api/wash-trend' + (t ? '?token=' + encodeURIComponent(t) + '&' : '?') + (force ? 'force=1&' : '') + 'board=' + encodeURIComponent(board), { cache: 'no-store' });
     if (r.status === 401 || r.status === 403){
       const c = document.getElementById('wtCard'); if (c) c.style.display = 'none';
       return;
     }
-    if (!r.ok) throw Error('读取失败');
+    if (!r.ok) return;
     const d = await r.json();
-    if(request===washReadGeneration && t===getToken() && board===window._wtBoard)renderWashTrend(d);
-  } catch(e) {
-    if(request===washReadGeneration && t===getToken() && board===window._wtBoard)
-      renderWashTrend({items:[],note:'洗盘观察读取失败，请稍后重试'});
-  }
+    renderWashTrend(d);
+  } catch(e) {}
 }
 
 // Mobile and desktop are two read-only clients of ONE cloud state, not

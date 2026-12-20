@@ -2459,7 +2459,7 @@ export function quoteCrossCheckPanel(ctx,readCode,signal=ctx.signal) {
 export function createStockDrawer(ctx) {
  let chartInspectionDate=null;
  const dailyReceipts=new Map();
- let historyVolumeUnit='',historySource='',historyBasis='',historyReceivedAt=null,historyTimeIssue='',controller=null,code='',row=null,boundEvidence=false,displayedQuoteAt=null,displayedObservation=null,quotePrefix='',marketQuoteAtOpen=null,period='day',tab='chart',daily=[],generation=0,previousFocus=null,historyLoading=false,loadQueued=false;
+ let precedingHistory=null,historyVolumeUnit='',historySource='',historyBasis='',historyReceivedAt=null,historyTimeIssue='',controller=null,code='',row=null,boundEvidence=false,displayedQuoteAt=null,displayedObservation=null,quotePrefix='',marketQuoteAtOpen=null,period='day',tab='chart',daily=[],generation=0,previousFocus=null,historyLoading=false,loadQueued=false;
  let leadershipKey='',verifyingLeadership=false,historyPending=false,minutesPending=false,minutesError='',offlineTheme='',archived=new Map(),livePoints=new Map(),themes=[],chartDay='';
  let study=null,studyRequest=null,minuteRows=[],historyError='',historyIdentity='',historyMore=false;
  const minuteSlot=h('div',{class:'fy-minute-slot'});
@@ -2830,6 +2830,10 @@ export function createStockDrawer(ctx) {
     if(result.code!==params.get('code'))throw Error('返回K线与所选股票代码不一致');
     const rows=Array.isArray(result.rows)?result.rows:Array.isArray(result.data)?result.data:[];
     if(typeof result.offlineTheme==='string'){offlineTheme=result.offlineTheme;paintSummary();}
+    const continuity=result.continuity;
+    if(daily.length&&(!precedingHistory||continuity?.through!==precedingHistory||
+       !rows.length||rows.some(bar=>!bar?.date||bar.date>=daily[0].date)))
+     throw Error('历史日线版本与当前图表不一致，请关闭后重新打开个股。');
     historyMore=result.hasMore===true;
     if(!rows.length){if(!daily.length)throw Error('暂无可核对的原始日线');break;}
     const previous=daily.length;
@@ -2856,7 +2860,8 @@ export function createStockDrawer(ctx) {
     historySource=result.dataQuality?.source||result.source||historySource;
     const received=result.dataQuality?.receivedAt,readNow=Date.now();
     const receiptKnown=Number.isSafeInteger(received)&&received>0&&received<=readNow&&quality?.missingReason!=='future-received-time';
-    historyReceivedAt=receiptKnown?received:null;historyTimeIssue=received==null?'原取得时点未知':'原取得时点无效或位于未来';
+    precedingHistory=historyMore&&typeof continuity?.preceding==='string'&&/^[a-f0-9]{64}$/.test(continuity.preceding)?continuity.preceding:null;
+    if(!previous){historyReceivedAt=receiptKnown?received:null;historyTimeIssue=received==null?'原取得时点未知':'原取得时点无效或位于未来';}
     const combined=[...daily,...observed],metadata=new Map([...combined].reverse().map(b=>[b.date,b.amountMode?{amount:b.amount,amountMode:b.amountMode}:{}]));
     daily=aggregate(combined,'day').map(b=>({...b,...metadata.get(b.date)}));
     if(row?.historicalClose&&cutoff&&daily.at(-1)?.date===cutoff){
@@ -3013,7 +3018,7 @@ export function createStockDrawer(ctx) {
  let readBinding=()=>null;
  async function open(nextCode,nextRow,trigger) {
   if(!/^\d{6}$/.test(nextCode))return;
-  dailyFacts=null;dailyReceipts.clear();previousFocus=trigger||document.activeElement;generation++;controller?.abort();controller=new AbortController();code=nextCode;boundEvidence=nextRow?.code===nextCode;row=(boundEvidence?nextRow:ctx.findStock(nextCode))||{code:nextCode};daily=[];historySource='';historyBasis='';historyReceivedAt=null;historyTimeIssue='';historyLoading=false;loadQueued=false;period='day';tab='chart';chartInspectionDate=null;
+  precedingHistory=null;dailyFacts=null;dailyReceipts.clear();previousFocus=trigger||document.activeElement;generation++;controller?.abort();controller=new AbortController();code=nextCode;boundEvidence=nextRow?.code===nextCode;row=(boundEvidence?nextRow:ctx.findStock(nextCode))||{code:nextCode};daily=[];historySource='';historyBasis='';historyReceivedAt=null;historyTimeIssue='';historyLoading=false;loadQueued=false;period='day';tab='chart';chartInspectionDate=null;
   const baseline=row.historicalStrategyArchive?null:ctx.findStock(nextCode),baselineAt=quoteAt(baseline);
   const state=ctx.state||{},quoteDay=quoteAt(row)||baselineAt;
   const selection=row,signal=controller.signal;
