@@ -1,7 +1,7 @@
 import {checkLedgerReceipt} from './ledger-receipt.js';
 import {createCommandSelection} from './command-selection.mjs';
 import {labelUrl,labelFacts} from './close-labels.mjs';
-import {checkSectorPage,sectorFacts} from './close-scan-panel.mjs';
+import {checkSectorPage,sectorFacts,matchedCloseMarket} from './close-scan-panel.mjs';
 import {createResearchReplay,replayTime,createEvidenceGapPanel} from './evidence-workbench.mjs';
 import {renderStrategyComparison,evidenceCoverageMeter,researchDisplayPhase} from './strategy-comparison-view.mjs';
 import {projectSixPatternReadout} from './native-pattern-readout.mjs';
@@ -348,13 +348,13 @@ function workbench(ctx,title,description,inputs=[]){
   setScope('idle','尚未取得本工作台结果');
   let revision=0,edited=false,hasArchivePreview=false,displayedAction=null,explicitPending=0,independentInput=false;
   const current=turn=>!ctx.signal?.aborted&&turn===revision;
-  let query=null,stopQuery=null;
+  let query=null,stopQuery=null,manualScope=null;
   function stopWaiting(){
     if(!query)return;
     query.controller.abort();query.button.disabled=ctx.signal?.aborted||ctx.canEdit===false;
     query=null;stopQuery.disabled=true;
   }
-  function invalidate(){stopWaiting();revision++;edited=true;independentInput=false;output.replaceChildren();displayedAction=null;status.textContent='已保留自定义输入，原结果已失效，请重新运行本次研究。';setScope('invalid','输入变化 · 原结果已清除');}
+  function invalidate(){stopWaiting();revision++;edited=true;manualScope=null;independentInput=false;output.replaceChildren();displayedAction=null;status.textContent='已保留自定义输入，原结果已失效，请重新运行本次研究。';setScope('invalid','输入变化 · 原结果已清除');}
   body.addEventListener('input',event=>{if(!output.contains(event.target)&&event.target.matches('input,select,textarea'))invalidate();});
   body.addEventListener('change',event=>{if(!output.contains(event.target)&&event.target.matches('input,select,textarea'))invalidate();});
   ctx.signal?.addEventListener('abort',()=>{stopWaiting();revision++;output.replaceChildren();setScope('invalid','工作区已关闭 · 原结果已清除');},{once:true});
@@ -368,6 +368,7 @@ function workbench(ctx,title,description,inputs=[]){
         stopWaiting();
         if(options.freezeAuto||hasArchivePreview)edited=true;
         independentInput=options.isIndependentInput?.()===true;
+        manualScope=options.scopeKey?{read:options.scopeKey,key:options.scopeKey()}:null;
       }
       if(options.clearOnRead)output.replaceChildren();
       const turn=++revision,controller=explicit&&options.query?new AbortController():null;
@@ -443,7 +444,10 @@ function workbench(ctx,title,description,inputs=[]){
       const preserveManual=(meta?.receiptOnlyResearchChange===true||Array.isArray(meta?.domains)&&!meta.domains.includes('evidence'))&&(edited||explicitPending);
       // This opt-in is for a workbench with its own immutable file input.
       // File changes and identity/route cancellation still invalidate the result.
-      if(preserveManual||independentInput)return;
+      if(manualScope){
+        if(manualScope.key && manualScope.key===manualScope.read())return;
+        manualScope=null;
+      }else if(preserveManual||independentInput)return;
       stopWaiting();revision++;
       if(edited||explicitPending){output.replaceChildren();displayedAction=null;status.textContent='证据或权威状态已变化，原结果已失效，请重新核验。';setScope('invalid','证据变化 · 原结果已清除');}
     });
@@ -480,7 +484,27 @@ function desk(ctx){
   async function decisionPayload(){let payload={};if(scores.file.files?.length||scores.text.value.trim()){const input=await scores.read();for(const key of ['scores','scoreSource','scoreDate','minCoverage'])if(Object.hasOwn(input,key))payload[key]=input[key];}if(coverage.value!=='')payload.minCoverage=Number(coverage.value)/100;return payload;}
   w.action('运行决策链',async()=>request(ctx,'/api/research/decision-pipeline',await decisionPayload()),{kind:'primary',archive:'decision'});
   w.action('只看公开市场交集',async()=>request(ctx,'/api/research/live-market',await decisionPayload()));
-  w.action('读取市场宽度',()=>request(ctx,'/api/research/eastmoney-breadth',{}));
+  w.action('读取市场宽度',async({signal})=>{
+    const initial=matchedCloseMarket(ctx.state)?.snapshotId;
+    try{return await request(ctx,'/api/research/eastmoney-breadth',{},signal);}
+    catch(error){
+      const meta=matchedCloseMarket(ctx.state);
+      if(error?.body?.sourceFailed!=='eastmoney-breadth'||error.status!==200||
+         !initial||meta?.snapshotId!==initial)throw error;
+      return {issue:error.message,close:ctx.state.localCloseBreadth,snapshotId:initial};
+    }
+  },{clearOnRead:true,scopeKey:()=>{
+    const meta=matchedCloseMarket(ctx.state);
+    return meta&&ctx.canEdit?JSON.stringify([meta.snapshotId,meta.market,ctx.state.sessionRole]):null;
+  },resultIssue:r=>r.issue||null,render:r=>{
+    if(!r.close)return renderReport(r,ctx);
+    const b=r.close;
+    return append(n('div',undefined,'fy-stack'),n('h4','历史收盘宽度 · '+b.day),
+      n('p','仅供历史核对，未取得本次东方财富快照，不参与盘中判断。','fy-note'),
+      facts([['来源',b.source],['范围',b.scope],['名册',b.total],['有量样本',b.observed],
+        ['上涨',b.adv],['平盘',b.flat],['下跌',b.dec],['行情时间',clock(b.quoteAt)],
+        ['证据可知时间',clock(b.knownAt)],['收盘批次',r.snapshotId]]));
+  }});
   root.append(w.body);
   const observed=importEvidence('市场观测证据',1024*1024);
   const o=workbench(ctx,'观测市场环境','自动读取盘面宽度，核对交易日、覆盖范围及来源。',[observed.element]);

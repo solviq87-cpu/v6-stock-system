@@ -2022,7 +2022,20 @@ def build():
                 ==[('edit',3,'688049',0),('view',2,'688049',0)]
             and len(conflict83['quotes'])==3 and all(q['quoteSource']=='tencent' and q['receivedAt']-q['quoteAt']>15000
                 for q in conflict83['quotes']),'雷达冲突隔离或过期报价控制不符')
-    partial.update(dict.fromkeys(['R05','R10'],conflict_file))
+    partial['R05']=conflict_file
+    receiver156,a156=receipt('receiver156')
+    breadth156,b156=receipt('breadth156')
+    require(a156['ambiguousWritesDenied']==4 and a156['stale']==409 and not a156['privateSignalVerified']
+            and not a156['notifications'] and a156['day']==m113['day']
+            and [(r['actor'],r['width'],r['focus'],r['priority']) for r in a156['roles']]==[('edit',1440,1,2),('view',390,0,3)],
+            '雷达接收偏好或角色隔离不符')
+    require(b156['viewerDenied'] and not b156['provider']['ok'] and b156['historicalOnly']
+            and not b156['provider']['verifiedLive'] and not b156['notifications']
+            and b156['snapshot']==pool['snapshotId'] and b156['close']['omissionReview']['reasons']=={'no-volume':5}
+            and all(b156['close'][k]==m113[k] for k in ('day','quoteAt','adv','dec','flat','observed','total')),
+            '主源失败时收盘宽度批次或独立时钟不符')
+    partial['R10']=receiver156
+    partial['FN112']=breadth156
     file136,d136=receipt('factor-display')
     require(d136['day']==factors['day'] and not d136['notifications']
             and [p['width'] for p in d136['pages']]==[390,1440] and d136['pages'][0]['lostPreflightCleared']

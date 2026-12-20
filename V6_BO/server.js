@@ -29887,12 +29887,25 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   // score defaults and no modification to the original selection engine.
   // On-demand public Eastmoney breadth: never silently inject into the strategy engine.
   if (p === '/api/research/eastmoney-breadth') {
-    if(req.method!=='POST')return json(res,{ok:false,error:'仅允许POST'});
-    if(!requireEditor(res,req.__tok,req))return;
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
+    if(!requireEditor(res,req.__tok,req,reply))return;
+    if(req.method!=='POST')return reply(405,{ok:false,error:'仅允许POST'});
+    if([...u.searchParams.keys()].some(k=>k!=='token'||u.searchParams.getAll(k).length!==1||u.searchParams.get(k)!==req.__tok))
+      return reply(400,{ok:false,error:'市场宽度不接受自定义查询范围'});
+    try{
+      if(Buffer.byteLength(body||'','utf8')>1024)throw Error();
+      const input=JSON.parse(body||'{}');
+      if(!input||Array.isArray(input)||typeof input!=='object'||Object.keys(input).length)throw Error();
+    }catch{return reply(400,{ok:false,error:'市场宽度仅支持原始市场范围'});}
     return (async()=>{try{
       const result=await V6FetchEastmoneyBreadth();
-      return json(res,{ok:true,verifiedLive:false,...result});
-    }catch(e){return json(res,{ok:false,verifiedLive:false,error:'行情获取失败: '+String(e.message||e).slice(0,180)});}})();
+      return reply(200,{ok:true,verifiedLive:false,...result});
+    }catch(e){
+      const status=String(e?.message||'').match(/HTTP\s*([45]\d{2})\b/i)?.[1];
+      console.warn('[breadth] 东方财富宽度未取得',String(e?.message||'').slice(0,180));
+      return reply(200,{ok:false,verifiedLive:false,sourceFailed:'eastmoney-breadth',
+        error:'东方财富市场宽度未取得'+(status?' HTTP '+status:'')});
+    }})();
   }
   // Single-request public-source breadth and optional provenance-bound regime.
   if (p === '/api/research/live-market') {
@@ -30233,9 +30246,15 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if(p==='/api/opportunity-radar/receiver'){
     res.setHeader('Cache-Control','private, no-store');const edit=isEditorReq(req,''),actor=edit?'edit':roleOf(req.__tok,clientIp(req));
     if(!['edit','view'].includes(actor))return json(res,{ok:false,locked:true,error:'需要已授权设备'});
+    // Bind compressed receipts as well as reads to the originally admitted session.
+    bindReadRole(req.__tok);
     try{
-      const day=u.searchParams.get('day'),today=require('./src/core/a-share-calendar').aShareCalendarDate();
-      if(u.searchParams.getAll('day').length>1||day!==null&&(!require('./src/core/a-share-calendar').isAShareCalendarDate(day)||day>today))throw Error('历史日期无效');
+      const params=u.searchParams,day=params.get('day'),today=require('./src/core/a-share-calendar').aShareCalendarDate();
+      if([...params.keys()].some(k=>!['token','_','day'].includes(k)||params.getAll(k).length!==1)||
+         params.has('token')&&params.get('token')!==req.__tok||
+         params.has('_')&&!/^\d{13}$/.test(params.get('_'))||
+         day!==null&&(!require('./src/core/a-share-calendar').isAShareCalendarDate(day)||day>today))
+        throw Error('雷达接收范围无效');
       const history=day&&day!==today?require('./src/server/opportunity-radar').createOpportunityRadar({root:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence')}):null;
       const read=()=>{
         const result=history?history.view({day,publicOnly:!edit,actor}):sharedMarketRead('state',edit).opportunityRadar;
