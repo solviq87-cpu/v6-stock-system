@@ -2427,30 +2427,63 @@ const aggregate=aggregateCandles;
 const quoteCheckStatuses={'sources-agree-unverified':'可比来源一致','partial-source-agreement-unverified':'部分来源一致，有来源分歧',
  'source-price-or-time-conflict':'来源价格或时点有冲突','ambiguous-price-groups':'来源结果存在多组分歧',
  'insufficient-comparable-sources':'可比来源不足','duplicate-upstream-evidence':'来源上游重复',
- 'session-closed':'非连续竞价时段，未联网核对','rate-limited':'核对请求较密，请稍后再试',unavailable:'暂时无法核对'};
+ 'cached-evidence-expired':'原报价已过期','clock-invalid':'核对时钟异常','session-closed':'非连续竞价时段，未联网核对','rate-limited':'核对请求较密，请稍后再试',unavailable:'暂时无法核对'};
 const providerNames={tencent:'腾讯行情',eastmoney:'东方财富',sina:'新浪财经',ifind:'同花顺 iFinD'};
 const ifindReasons={'credentials-required':'待配置官方接口凭据','invalid-credential-format':'凭据格式无效','free-entitlement-or-budget-unconfirmed':'免费授权尚未确认','free-budget-unavailable':'免费额度不足或未核实','trading-calendar-unavailable':'交易日历未知','outside-research-trading-calendar':'非研究交易日','outside-weekday-session':'非连续竞价时段','provider-request-blocked':'请求受限','provider-or-contract-failure':'接口或数据校验未通过','replica-disabled':'只读副本不采集','quote-expired':'原报价已过期'};
-export function quoteCrossCheckPanel(ctx,readCode,signal=ctx.signal) {
+// A settled comparison can still expire while its drawer is open. Never
+// restamp a quote at render time or recalculate a smaller consensus here.
+function comparisonDeadline(report){
+ const rows=Array.isArray(report?.sourceStatuses)?report.sourceStatuses:[];
+ const votes=rows.filter(row=>row?.inConsensus===true);
+ if(!votes.length&&!['sources-agree-unverified','partial-source-agreement-unverified'].includes(report?.status))return null;
+ const checked=Date.parse(report?.checkedAt);
+ if(votes.length<2||!Number.isSafeInteger(checked)||checked>Date.now()||
+    votes.some(row=>!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>checked))return 0;
+ return Math.min(...votes.map(row=>row.quoteAt))+15001;
+}
+export function quoteCrossCheckPanel(ctx,readCode,signal=ctx.signal,codeInput=null) {
  const output=h('div',{class:'fy-stack','aria-live':'polite'});
+ let generation=0;
+ const reset=()=>{generation++;expiry.watch([]);output.replaceChildren();};
+ function paintAge(){
+  if(!output.isConnected){expiry.stop();return;}
+  const slots=Array.from(output.querySelectorAll('[data-comparison-until]'));
+  const dates=slots.map(slot=>Number(slot.dataset.comparisonUntil));
+  expiry.watch(dates);
+  for(const [index,slot] of slots.entries()){
+   if(Date.now()>=dates[index]){
+    slot.textContent=slot.dataset.scope+'原报价已过期或时点无效，仅保留核对时的历史记录';
+    slot.removeAttribute('data-comparison-until');
+   }
+  }
+ }
+ function age(report,scope){
+  const end=comparisonDeadline(report);
+  return end===null?[]:[h('small',{'data-comparison-until':end,'data-scope':scope},scope+'仅供本次核对，不作为交易许可')];
+ }
+ const expiry=createExpiryRepaint({signal,repaint:paintAge});
+ codeInput?.addEventListener('input',reset,{signal});
  const run=button('核对报价',async()=>{
-  const code=readCode();
+  reset();
+  const turn=generation,code=readCode();
   if(!/^(?:60|68|00|30)\d{4}$/.test(code||'')){output.replaceChildren(note('请输入支持核对的沪深 A 股六位代码'));return;}
   run.disabled=true;output.replaceChildren(note('正在读取 '+code+' 的公开来源…'));
   try{
    const result=await ctx.api('/api/quote-cross-check?'+new URLSearchParams({code}),{method:'POST',signal});
-   if(signal?.aborted||!output.isConnected)return;
+   if(turn!==generation||signal?.aborted||!output.isConnected)return;
    if(readCode()!==code){output.replaceChildren();return;}
    if(result.code!==code)throw Error('返回股票与所选代码不一致');
    const sources=Array.isArray(result.sourceStatuses)?result.sourceStatuses:[];
    const extra=result.ifindResearch?.sourceStatuses?.find(row=>row.provider==='ifind');
    const probe=result.ifindProbe;
-   output.replaceChildren(note(code+' · '+(quoteCheckStatuses[result.status]||'结果待核验')+' · '+dateTime(result.checkedAt)),
+   output.replaceChildren(...age(result,'公开来源 · '),...age(result.ifindResearch,'补充研究 · '),note(code+' · '+(quoteCheckStatuses[result.status]||'结果待核验')+' · '+dateTime(result.checkedAt)),
     ...(probe?[note('同花顺 iFinD · '+(ifindReasons[probe.reason]||(extra?(quoteCheckStatuses[result.ifindResearch.status]||'结果待核验'):'待核实'))+(extra?'（补充研究核对）':''))]:[]),
-    ...(extra?[h('div',{class:'fy-item'},h('strong',{},'同花顺 iFinD'),h('p',{},format(extra.observedPrice)+' 元 · 前收 '+format(extra.observedPreviousClose)+' 元'),h('small',{class:'fy-muted'},dateTime(extra.quoteAt)+' · '+(extra.inConsensus?'参与补充研究核对':extra.status==='dated-snapshot'?'历史报价':'时效或一致性待核验')))]:[]),
+    ...(extra?[h('div',{class:'fy-item'},h('strong',{},'同花顺 iFinD'),h('p',{},format(extra.observedPrice)+' 元 · 前收 '+format(extra.observedPreviousClose)+' 元'),h('small',{class:'fy-muted'},dateTime(extra.quoteAt)+' · '+(extra.inConsensus?'核对时参与补充研究核对':extra.status==='dated-snapshot'?'历史报价':'时效或一致性待核验')))]:[]),
     ...sources.map(source=>h('div',{class:'fy-item'},h('strong',{},providerNames[source.provider]||source.provider),
      h('p',{},format(source.observedPrice)+' 元 · 前收 '+format(source.observedPreviousClose)+' 元'),
-     h('small',{class:'fy-muted'},dateTime(source.quoteAt)+' · '+(source.inConsensus?'参与一致结论':source.status==='dated-snapshot'?'历史、停牌或时点不可比':source.status==='eligible-for-comparison'?'未形成一致结论':'来源不可用或校验未通过')))));
-  }catch(error){if(!signal?.aborted&&output.isConnected)output.replaceChildren(note(error.message));}
+     h('small',{class:'fy-muted'},dateTime(source.quoteAt)+' · '+(source.inConsensus?'核对时参与一致结论':source.status==='dated-snapshot'?'历史、停牌或时点不可比':source.status==='eligible-for-comparison'?'未形成一致结论':'来源不可用或校验未通过')))));
+   paintAge();
+  }catch(error){if(turn===generation&&!signal?.aborted&&output.isConnected)output.replaceChildren(note(error.message));}
   finally{run.disabled=false;}
  },'primary');
  return section('多源报价核对','对照同股、同交易日、相近时点的最新价和前收盘价。',ctx.role==='edit'?run:note('需要开发者发起核对'),output);

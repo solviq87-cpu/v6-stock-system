@@ -1369,7 +1369,7 @@ function sources(ctx,stockOnly=false){
   if(!stockOnly){
     const quoteCode=symbolInput(ctx);
     if(ctx.role==='edit')root.append(box('先核对缺口，再补证','使用原运行证据与采集入口，不另建任务。',btn('查看全域证据缺口',()=>{if(!ctx.signal?.aborted)ctx.navigate('lab','evidence');})));
-    root.append(box(null,null,field('核对股票代码',quoteCode),quoteCrossCheckPanel(ctx,()=>quoteCode.value.trim())));
+    root.append(box(null,null,field('核对股票代码',quoteCode),quoteCrossCheckPanel(ctx,()=>quoteCode.value.trim(),ctx.signal,quoteCode)));
   }
   const capture=workbench(ctx,'建立逐股证据包',stockOnly?
     '核对原始历史只读所选来源。采集会保存未复权日线、原始响应和研究记录，可能加入复访。此处不采集市场上下文。':
