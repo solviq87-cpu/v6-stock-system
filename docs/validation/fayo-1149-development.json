@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 785,
-    "已完成开发、等待集成": 180,
+    "已完成开发及验证": 786,
+    "已完成开发、等待集成": 179,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 192,
     "外部条件阻断": 64
@@ -414,7 +414,6 @@
         "SYS07",
         "SYS10",
         "SYS12",
-        "SYS15",
         "SYS16",
         "SYS17",
         "SYS21",
@@ -466,7 +465,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 332,
+  "candidateVerified": 333,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -8957,8 +8956,9 @@
     {
       "id": "SYS15",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-diagnostic-journal.json",
+      "state": 1,
+      "basis": "主服务日志统一脱敏，前端诊断按容量和期限轮换，隔离页面实测写入失败、恢复与留存。保留故障位置，页面仅回读汇总。"
     },
     {
       "id": "SYS16",

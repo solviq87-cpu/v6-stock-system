@@ -1949,7 +1949,16 @@ function diagnostics(ctx){
    const renderBlocks=focus=>focus.map(block=>
        block.rows?el('div',{class:'fy-metrics'},block.rows.map(([k,v])=>metric(k,v))):
        block.title?el('h4',{},block.title):el('p',{class:'fy-muted'},block.message));
+   const journal=d.clientDiagnostics;
+   const validJournal=journal?.scope==='client-diagnostics'&&
+    ['saved','failed','rotated','expired','segments','segmentBytes','maxDays'].every(k=>Number.isSafeInteger(journal[k])&&journal[k]>=0)&&
+    [null,'append','retention'].includes(journal.fault);
+   const journalStatus=validJournal?
+    (journal.fault==='append'?'最近写入失败':journal.fault==='retention'?'归档检查失败':journal.saved?'最近写入成功':'本次启动后暂无记录')+
+    ' · 已保存 '+journal.saved+' 条 · 失败 '+journal.failed+' 次 · 最多 '+journal.maxDays+' 天，'+journal.segments+' 份，每份 '+journal.segmentBytes/1024+' KiB':
+    '留存回执待核验';
    market.replaceChildren(el('section',{'data-comparison-summary':true},renderBlocks(comparisonReceipt(d))),notice('读取于 '+date(d.at)+(d.ok===false?' · 其他诊断项异常':'')),
+    el('p',{class:'fy-muted','data-client-journal':true},'前端错误日志 · '+journalStatus),
     ...sources.map(s=>{
      const rows=marketTransportMetrics(s);
      const focus=focusReceipt(d,s.provider);

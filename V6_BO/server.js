@@ -11,6 +11,9 @@ function exitAfterFatalRuntimeFault(kind) {
 }
 process.on('uncaughtException', () => exitAfterFatalRuntimeFault('uncaughtException'));
 process.on('unhandledRejection', () => exitAfterFatalRuntimeFault('unhandledRejection'));
+const console=require('./src/server/client-error-diagnostics').diagnosticConsole(globalThis.console);
+const clientJournal=require('./src/server/diagnostic-journal').journal(__dirname);
+clientJournal.sweep();
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -670,6 +673,7 @@ setInterval(() => {
       for (const c of ks) { S.klines.delete(c); _klineAt.delete(c); }
     }
   } catch {}
+  clientJournal.sweep();
   // ── 只增不删的常驻表清扫（2026-10-06 补）─────────────────────────────
   // 这些表都是"当日去重/近期轨迹"语义，条目只在业务过程中 set，从没有 delete。
   // 单看每个都不致命（key 受全市场 5400 只票约束），但服务是 7×24 常驻，
@@ -25933,17 +25937,9 @@ function handle(req, res, u, body) {
   if (p === '/api/client-error') {
     let b = {};
     try { b = JSON.parse(body || '{}') || {}; } catch (e) {}
-    const { msg, stack, where, ua, url } = require('./src/server/client-error-diagnostics').sanitizeClientError(b);
-    if (msg || stack) {
-      const line = JSON.stringify({ ts: Date.now(), t: new Date().toISOString(), msg, where, stack, ua, url }) + '\n';
-      try {
-        const cf = require('path').join(__dirname, 'client_errors.jsonl');
-        // 简单滚动：超过 1MB 就转存一份备份，避免无限增长
-        try { if (fs.existsSync(cf) && fs.statSync(cf).size > 1024 * 1024) fs.renameSync(cf, cf + '.1'); } catch (e) {}
-        fs.appendFileSync(cf, line);
-      } catch (e) {}
-      console.error('[前端错误]', where || '-', msg);
-    }
+    const result=clientJournal.append(b);
+    if(result.saved)console.error('[前端错误]',result.record.where||'-',result.record.msg);
+    if(!result.ok)return json(res,{ok:false,error:'前端诊断暂未保存'});
     return json(res, { ok: true });
   }
   // 数据源自检快照（只读，经 /api/diag 暴露；本机 & 已登录设备可见，未登录外网被门禁挡回）
@@ -25987,7 +25983,7 @@ function handle(req, res, u, body) {
   if (p === '/api/diag') {
     const diag=buildSelfCheck(em);
     const publicComparisons=publicComparisonSummary(decisionCrossChecks,diag.at);
-    return json(res, {...diag,publicComparisons,focusRuntime:{
+    return json(res, {...diag,clientDiagnostics:clientJournal.status(),publicComparisons,focusRuntime:{
       isolated:process.env.V6_ISOLATED_BOOT_SMOKE==='1',readAt:Date.now()
     },notificationArchive:{..._pushLogArchiveHealth,
       scope:'original-log-and-dispatch-evidence',receiverDeliveryCertified:false}},req);

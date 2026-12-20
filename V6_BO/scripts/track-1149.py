@@ -1223,8 +1223,22 @@ def build():
             and len(window94['closed'])==len(window94['boundaries'])==6
             and window94['results']==['CANDIDATE_SCAN_INPUT_CHANGED','CANDIDATE_WINDOW_CLOSED'],
             '候选池跨日期、跨时段、休市或撤销批次校验失败')
+    journal_file,journal95=receipt('diagnostic-journal')
+    screen95=journal95['page']
+    recovered95=journal95['restarted']
+    require(screen95['task']=='SYS15' and screen95['where']==screen95['view']=='settings/diagnostics'
+            and screen95['route']=='/api/client-error' and screen95['before']['saved']==screen95['pushCalls']==0
+            and screen95['failed']['fault']=='append' and screen95['after']['fault'] is None
+            and screen95['after']['saved']==screen95['lines']==2 and screen95['after']['failed']==1
+            and screen95['credentialsRetained'] is False and journal95['consoleSamples']==4
+            and journal95['writes']>sum(f['rows'] for f in journal95['files'])
+            and journal95['rotated']==len(journal95['files'])==recovered95['expired']==2
+            and all(0<f['bytes']<=1048576 and f['audit']=='no-pattern-found' for f in journal95['files'])
+            and journal95['sharedTargetUnchanged'] and recovered95['failed']==2 and recovered95['fault'] is None
+            and recovered95['maxDays']==30 and recovered95['saved']==1,'运行页日志留存与故障恢复证据不足')
     batch={}
     for ids,file,reason in [
+        (['SYS15'],journal_file,'主服务日志统一脱敏，前端诊断按容量和期限轮换，隔离页面实测写入失败、恢复与留存。保留故障位置，页面仅回读汇总。'),
         (['SYS02'],window_file,'启动、定时及手动重建统一限制交接时段，旧日回执、延迟探测及排队结果不能写回，休市按原批次读回。真实历史加受控边界，盘中另验。'),
         (['SYS09'],worker_file,'同批真实历史扫描合并、逐读者取消、旧代隔离、受控超时后有限重试及原页读回，未操作真实账户或触发通知。'),
         (['UI05'],stock_file,'市场概览进入同批扫描和命中池，双角色浏览器核对两股原始报价与日线，日周月年绘制及返回，错配拒绝和重读。仅历史接线，未计盘中或物理设备验收。'),
