@@ -30,7 +30,7 @@ def launch(directory, port, setup_key):
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def verify(browser, base, setup_key):
+def verify(browser, base, setup_key, isolation=False):
     def page_at(width):
         page = browser.new_page(viewport=dict(width=width, height=900), service_workers="block")
         page.context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/") else route.abort())
@@ -98,6 +98,17 @@ def verify(browser, base, setup_key):
     pending_path = "/api/lock/pending-status?req=" + pending["req"]
     assert call(pending_path) == {"ok": True, "state": "pending"}
     expect(viewer.get_by_text("申请已提交，等待开发者批准此设备。", exact=True)).to_be_visible()
+    if isolation:
+        gate_name="同网独立观察"
+        redeemed.goto(base + ENTRY + "#/settings/security")
+        gate(redeemed, viewing, gate_name, "view")
+        other=capture(redeemed, "/api/lock/unlock", lambda: button(redeemed, "进入绯曜").click())
+        assert other["pending"] and other["req"]!=pending["req"]
+        pending_list=call("/api/lock/pending-list",token=editor_token)["list"]
+        assert len(pending_list)==2 and len({x["ip"] for x in pending_list if x["ip"]})==1
+        for change in [{},dict(allow="false"),dict(allow=1)]:
+            denied_request=call("/api/lock/pending-approve",dict(req=pending["req"],**change),editor_token)
+            assert denied_request["ok"] is False and call(pending_path)["state"]=="pending"
     editor.goto(base + ENTRY + "#/settings/devices")
     button(editor, "读取访问申请").click()
     button(editor.locator("article").filter(has_text="隔离观察审批"), "允许").click()
@@ -108,6 +119,24 @@ def verify(browser, base, setup_key):
     denied = ["/api/auth/code", "/api/lock/revoke", "/api/lock/change"]
     for path, body in zip(denied, (dict(role="view"), dict(id="a" * 8), dict(role="edit", password=original, newPassword=replacement))):
         assert call(path, body, viewer_token).get("ok") is False
+    if isolation:
+        other_path="/api/lock/pending-status?req="+other["req"]
+        assert call(other_path)==dict(ok=True,state="pending")
+        assert not redeemed.evaluate("localStorage.getItem('qd_device')")
+        button(editor, "读取访问申请").click()
+        button(editor.locator("article").filter(has_text=gate_name), "允许").click()
+        button(editor.get_by_role("alertdialog"), "确认执行").click()
+        expect(button(redeemed,"账户与授权")).to_be_visible()
+        other_token=redeemed.evaluate("localStorage.getItem('qd_device')")
+        assert other_token and other_token!=viewer_token and call(STATUS,token=other_token)["role"]=="view"
+        devices=call("/api/lock/devices",token=editor_token)["items"]
+        identifier=next(v["id"] for v in devices if "隔离观察审批" in v["name"])
+        for size in (0,1,7):
+            assert call("/api/lock/revoke",dict(id=identifier[:size]),editor_token)["ok"] is False
+        for invalid in [None,"admin",1]:
+            reply=call("/api/auth/code",dict(role=invalid),editor_token)
+            assert reply["ok"] is False and "code" not in reply
+        assert call(STATUS,token=viewer_token)["role"]=="view"
     row = editor.locator("tr").filter(has_text="隔离观察审批")
     button(row, "撤销").click()
     rev = capture(editor, "/api/lock/revoke", lambda: button(editor.get_by_role("alertdialog"), "确认执行").click())
@@ -115,6 +144,18 @@ def verify(browser, base, setup_key):
     assert not any("隔离观察审批" in item["name"] for item in call("/api/lock/devices", token=editor_token)["items"])
     expect(viewer.get_by_role("heading", name="欢迎来到绯曜。")).to_be_visible(timeout=20000)
     assert viewer.evaluate("!localStorage.getItem('qd_device') && !localStorage.getItem('qd_role')")
+    if isolation:
+        assert call(STATUS,token=viewer_token).get("role") is None
+        assert not call("/api/lock/devices",token=viewer_token).get("items")
+        assert call(STATUS,token=editor_token)["role"]=="edit"
+        redeemed.reload()
+        expect(button(redeemed,"账户与授权")).to_be_visible()
+        assert call(STATUS,token=other_token)["role"]=="view"
+        return dict(scope="three Chromium contexts on one isolated loopback server",widths=[1440,390,390],
+                    SYS25=dict(denied=denied,revokedSessionCleared=True,otherSessions=["edit","view"]),
+                    SYS26=dict(sameExit=True,simultaneousPending=2,invalidDecisionsDenied=3,independentGrants=2),
+                    SYS27=dict(invalidRolesDenied=3,rejectedPrefixLengths=[0,1,7],revoked=rev["revoked"]),
+                    externalDeliveryConfigured=False)
     editor.goto(base + ENTRY + "#/settings/security")
     button(editor, "生成一次性授权码").click()
     code = capture(editor, "/api/auth/code", lambda: button(editor.get_by_role("alertdialog"), "确认执行").click())
@@ -159,7 +200,7 @@ def verify(browser, base, setup_key):
     }
 
 
-def main(output):
+def main(output, isolation=False):
     with tempfile.TemporaryDirectory(prefix="fayo-access-") as temp, sync_playwright() as playwright:
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
@@ -177,7 +218,7 @@ def main(output):
                     time.sleep(0.1)
             browser = playwright.chromium.launch(executable_path=shutil.which("chromium"))
             try:
-                result = verify(browser, f"http://127.0.0.1:{port}", setup_key)
+                result = verify(browser, f"http://127.0.0.1:{port}", setup_key, isolation)
             finally:
                 browser.close()
         finally:
@@ -187,4 +228,4 @@ def main(output):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), "--isolation" in sys.argv[2:])

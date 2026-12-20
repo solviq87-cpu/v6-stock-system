@@ -27742,8 +27742,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     //    连续请求分别是 117.85.x / 1.71.x / 117.40.x），只按 IP 认设备的话，
     //    同一个人点一次登录会被当成好几台新设备 → 每新建一条就给开发者推一条通知，
     //    表现为「点一次弹出好多申请通知」。所以只要指纹对得上，就一定是同一台设备。
-    // Shared exits can supersede a pending application but never identify
-    // its owner. Keep address-based denial throttling separate from grants.
+    // A shared exit is only a throttle key, never an approval or replacement key.
     const _sameDev = it => !!_fp && it.fp === _fp;
     // ① 已放行、但令牌还没被取走的：直接复用这一条，不再生成新申请
     for (const k of Object.keys(bag)) {
@@ -27769,14 +27768,12 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       if (it && it.state === 'pending' && _sameDev(it)) { rid = k; break; }
     }
     if (!rid) {
-      // ③ 同一 IP 只保留最新一条：更早的申请自动作废。
-      //    否则同一台手机换个浏览器 / 清了缓存，面板里就会堆出好几条同 IP 的申请，
-      //    根本分不清该放行哪一个（用户实际反馈过这个现象）。
-      for (const k of Object.keys(bag)) {
-        const it = bag[k];
-        if (it && it.state === 'pending' && ip && it.ip === ip) {
-          it.state = 'superseded'; it.doneAt = new Date().toLocaleString('zh-CN');
-        }
+      // Preserve independent applications behind NAT. Bound the queue without
+      // silently cancelling an earlier applicant or evicting a pending approval.
+      const waiting=Object.values(bag).filter(it=>it?.state==='pending');
+      if(waiting.length>=256||waiting.filter(it=>it.ip===ip).length>=16){
+        json(res,{ok:false,error:'待审批申请较多，请稍后重试。已有申请保持有效。'});
+        return true;
       }
       rid = crypto.randomBytes(12).toString('hex');
       bag[rid] = { name: _nm || '只读设备', ip, fp: _fp || undefined, at: new Date().toLocaleString('zh-CN'), ts: Date.now(), state: 'pending' };

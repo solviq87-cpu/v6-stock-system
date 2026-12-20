@@ -738,8 +738,17 @@ def build():
             and {w['code'] for w in edit['turnoverChecks']}=={'002361','002870','002931'}
             and all(sum(c.values())==510 for c in edit['counts']) and edit['verdicts']['unknown']==510
             and edit['wrongSelectorsDenied']==4 and not conditions['roles']['view']['privateResults'],'收盘条件分母或权限不符')
+    devices_file,isolation=receipt('device-isolation')
+    auth,pending,revoke=(isolation[k] for k in ['SYS25','SYS26','SYS27'])
+    require(isolation['widths']==[1440,390,390] and not isolation['externalDeliveryConfigured']
+            and auth['revokedSessionCleared'] and auth['otherSessions']==['edit','view']
+            and set(auth['denied'])=={'/api/auth/code','/api/lock/revoke','/api/lock/change'}
+            and pending['sameExit'] and pending['simultaneousPending']==pending['independentGrants']==2
+            and pending['invalidDecisionsDenied']==revoke['invalidRolesDenied']==3
+            and revoke['rejectedPrefixLengths']==[0,1,7] and revoke['revoked']==1,'同出口设备与撤权实操不完整')
     batch={}
     for ids,file,reason in [
+        (['SYS25','SYS26','SYS27'],devices_file,'临时账户同出口三会话实操，两申请独立审批，非法身份、缺决策与短标识均拒绝，单台撤权后另两台仍有效'),
         (['MD20','MD33'],price_file,'双身份三股旧档与原报日线核对前收、涨跌额、涨幅、振幅、交易日与来源，首根无前收显示未知'),
         (['UI10'],template_file,'双宽原档案恢复版本 1 至 3，证据工作台拒绝旧版本删除，重放不新增版本'),
         (['FN048','FN049','FN053'],settings_file,'双宽编辑界面读取当前在线设备、未绑定标识和收件箱，空同步和损坏仅临时实例演练，未发布'),

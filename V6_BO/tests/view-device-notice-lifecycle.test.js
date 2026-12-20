@@ -145,8 +145,10 @@ test('shared addresses never join distinct applications or transfer an uncollect
  const original=f.id;
  const second=f.request('isolated-second');
  assert.ok(second.req!==original);
- f.id=original;assert.equal(f.status().state,'gone');f.id=second.req;
- assert.equal(f.c.accessSecret.view.pending[original].state,'superseded');
+ // NAT siblings must neither cancel nor inherit the first request.
+ f.id=original;assert.equal(f.status().state,'pending');
+ assert.equal(f.status().token,undefined);
+ f.id=second.req;
  assert.equal(f.approve(true).state,'allowed');
  const third=f.request('isolated-third');
  assert.ok(third.req!==second.req);
@@ -154,4 +156,19 @@ test('shared addresses never join distinct applications or transfer an uncollect
  assert.equal(f.c.accessSecret.view.pending[second.req].state,'allowed');
  const repeated=f.request('isolated-third');
  assert.ok(repeated.req===third.req);
+ f.id=original;assert.equal(f.status().state,'pending');
+ assert.equal(f.approve(false).state,'denied');
+ assert.equal(f.status().token,undefined);
+ f.id=second.req;assert.equal(f.status().state,'allowed');
+ f.id=third.req;assert.equal(f.status().state,'pending');
+});
+
+test('shared exit queue limit preserves earlier requests and duplicate retries',()=>{
+ const f=fixture(),ids=Array.from({length:16},(_,i)=>f.request('device-'+i).req);
+ assert.equal(new Set(ids).size,16);
+ let reply;f.c.json=(_res,value)=>{reply=value;};
+ f.call('audit-request',{fp:'overflow'});
+ assert.equal(reply.ok,false);assert.equal(reply.req,undefined);
+ assert.equal(f.request('device-0').req,ids[0]);
+ assert.ok(ids.every(id=>f.c.accessSecret.view.pending[id].state==='pending'));
 });

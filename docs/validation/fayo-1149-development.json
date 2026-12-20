@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 725,
+    "已完成开发及验证": 728,
     "已完成开发、等待集成": 214,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 218,
+    "仍需实际开发": 215,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -495,10 +495,7 @@
         "RT056",
         "RT097",
         "RT098",
-        "SYS11",
-        "SYS25",
-        "SYS26",
-        "SYS27"
+        "SYS11"
       ]
     },
     "10 Muse新版UI及双端交互": {
@@ -526,7 +523,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 272,
+  "candidateVerified": 275,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -5580,10 +5577,10 @@
       "signed": false,
       "proof": "fayo-1149-indices.json",
       "fields": {
-        "C02": "ok",
+        "C17": "ok",
         "C38": "ok",
         "C01": "ok",
-        "C17": "ok"
+        "C02": "ok"
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合"
@@ -8426,20 +8423,23 @@
     {
       "id": "SYS25",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-device-isolation.json",
+      "state": 1,
+      "basis": "临时账户同出口三会话实操，两申请独立审批，非法身份、缺决策与短标识均拒绝，单台撤权后另两台仍有效"
     },
     {
       "id": "SYS26",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-device-isolation.json",
+      "state": 1,
+      "basis": "临时账户同出口三会话实操，两申请独立审批，非法身份、缺决策与短标识均拒绝，单台撤权后另两台仍有效"
     },
     {
       "id": "SYS27",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-device-isolation.json",
+      "state": 1,
+      "basis": "临时账户同出口三会话实操，两申请独立审批，非法身份、缺决策与短标识均拒绝，单台撤权后另两台仍有效"
     },
     {
       "id": "SYS28",
