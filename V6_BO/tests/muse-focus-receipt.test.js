@@ -12,7 +12,8 @@ async function render(focusQuotes,patch={}){
  const response={ok:true,at,ts:new Date(at).toISOString(),backoff:{focusQuotes,
   marketRequests:Object.keys(focusQuotes).map(provider=>({provider}))}};
  Object.assign(response,patch);
- const scope={document:{querySelector:()=>null},api:async()=>response};
+ const {focusReceipt,comparisonReceipt}=await import('../public/nova/focus-receipt.mjs');
+ const scope={focusReceipt,comparisonReceipt,document:{querySelector:()=>null},api:async()=>response};
  const slice=(s,start,end)=>s.slice(s.indexOf(start),s.indexOf(end,s.indexOf(start)));
  vm.runInNewContext(slice(chart,'var $=','function bar(')+slice(ui,'const main=','const catalog=')+
   slice(ui,'async function diagnostics(','async function identityPanel('),scope);
@@ -175,9 +176,46 @@ test('focus current period distinguishes receipt checks, last read expiry and di
   const html=await show({...period,latest:{requested:5,auditable,eligible15s:0}});
   assert.equal(value(html,'最近一批时效覆盖'),auditable?'0%':'未知');
  }
- for(const patch of [{day:'2026-12-16'},{readAt:at+1},{window:'morning-continuous-window'},
+ for(const patch of [{noRow:1},{coveragePct:99},{day:'2026-12-16'},{readAt:at+1},{window:'morning-continuous-window'},
   {latest:{requested:3,auditable:0,eligible15s:1}},{receiptDelayMs:{count:3,min:0,max:15001}}]){
   const invalid=await show({...period,...patch});
   assert.match(invalid,/本时段时点或股次不一致/);assert.doesNotMatch(invalid,/最近一批时效覆盖/);
  }
+});
+
+test('comparison denominator uses original public verdicts, excludes unknowns and never exports codes',async()=>{
+ const {fuseMultiSourcePrices}=require('../src/core/multi-source-price-consensus');
+ const {publicComparisonSummary}=require('../src/core/quote-cross-check');
+ const {comparisonReceipt}=await import('../public/nova/focus-receipt.mjs');
+ const checks=new Map();
+ const add=(code,prices)=>{
+  const sources=prices.map((price,i)=>({id:['tencent','eastmoney','sina'][i],status:'fresh-unverified',
+   quote:{code,exchange:'SH',currency:'CNY',adjustment:'unadjusted',status:'normal',price,previousClose:10,quoteAt:at-1000}}));
+  checks.set(code,fuseMultiSourcePrices({code,now:at,sources}));
+ };
+ add('600519',[10]);
+ assert.equal(publicComparisonSummary(checks,at).conflictPct,null);
+ add('600001',[10,10]);
+ add('600002',[10,10.6]);
+ add('600003',[10,10,10.6]);
+ add('600004',[10,10.02,10.04]);
+ add('600005',[10,10]);
+ checks.get('600005').sourceStatuses[1].upstreamGroup=checks.get('600005').sourceStatuses[0].upstreamGroup;
+ const q=publicComparisonSummary(checks,at);
+ assert.deepEqual(q,{scope:'retained-public-comparisons',retained:6,compared:4,agreement:1,partial:1,
+  conflict:1,ambiguous:1,unknown:2,conflictPct:25,firstAt:at,lastAt:at});
+ assert.equal(publicComparisonSummary(checks,at-1).compared,0);
+ const show=patch=>comparisonReceipt({at,publicComparisons:{...q,...patch}});
+ assert.equal(show({})[1].rows.at(-1)[1],'25%');
+ for(const patch of [{compared:3},{conflictPct:0},{lastAt:at+1},{unknown:null}]){
+  assert.match(show(patch)[1].message,/冲突率未知/);
+ }
+});
+
+test('the first empty focus window has no request counters, and no invented rate',async()=>{
+ const empty={batches:0,asOf:null,coveragePct:null,currentSession:null};
+ const html=await render({eastmoney:empty,tencent:{...empty,requested:5}});
+ assert.match(source(html,'eastmoney'),/覆盖率未知/);
+ assert.doesNotMatch(source(html,'eastmoney'),/分母不一致/);
+ assert.match(source(html,'tencent'),/分母不一致/);
 });

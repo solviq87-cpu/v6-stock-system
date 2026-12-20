@@ -14853,7 +14853,7 @@ function sharedMarketRead(kind,edit) {
   cards.matches=v6MatchesSnapshotStore.page({limit:50,cursor:''});
   return {...state,closeSession:{day,cards,archiveOnlyRead:true}};
 }
-const {createQuoteCrossCheck,supportsQuoteCheck}=require('./src/core/quote-cross-check');
+const {createQuoteCrossCheck,supportsQuoteCheck,publicComparisonSummary}=require('./src/core/quote-cross-check');
 const decisionCrossChecks=new Map();
 const readBudgetedIfind=require('./src/core/ifind-stock-quote').createBudgetedIfindQuote();
 const readStockCrossCheck=createQuoteCrossCheck({isOpenDay:at=>marketDisplaySession(at).openDay,
@@ -25965,7 +25965,9 @@ function handle(req, res, u, body) {
     bindReadRole(req.__tok);
   }
   if (p === '/api/diag') {
-    return json(res, {...buildSelfCheck(em),focusRuntime:{
+    const diag=buildSelfCheck(em);
+    const publicComparisons=publicComparisonSummary(decisionCrossChecks,diag.at);
+    return json(res, {...diag,publicComparisons,focusRuntime:{
       isolated:process.env.V6_ISOLATED_BOOT_SMOKE==='1',readAt:Date.now()
     },notificationArchive:{..._pushLogArchiveHealth,
       scope:'original-log-and-dispatch-evidence',receiverDeliveryCertified:false}},req);

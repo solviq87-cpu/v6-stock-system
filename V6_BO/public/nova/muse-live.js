@@ -1,3 +1,4 @@
+import {focusReceipt,comparisonReceipt} from './focus-receipt.mjs';
 // Isolated read-only entry. Frozen layout and chart renderer from #1146 fd1d898.
 // Never import the prototype's generated quotes, positions, timers or signals.
 import {firstRadarOrigin,scanReadout,publicationProgress} from './radar-receipt-view.mjs';
@@ -220,99 +221,8 @@ async function diagnostics(host,signal){
   if(signal.aborted)return;
   const sources=d.backoff?.marketRequests;
   if(!Array.isArray(sources))throw Error('缺少来源状态');
-  const focusReadout=provider=>{
-   if(!['tencent','eastmoney'].includes(provider))return '';
-   const history=d.backoff?.focusQuotes?.[provider],count=v=>Number.isSafeInteger(v)&&v>=0;
-   const period=history?.currentSession;
-   const sessionLabel='<h4>重点股 · 本时段</h4>';
-   const session=()=>{
-    if(d.focusRuntime?.isolated===true)return sessionLabel+'<p>隔离预览已关闭定时采集，无法核验重点股实时覆盖。</p>';
-    if(!period)return sessionLabel+'<p>当前未确认连续竞价时段，实时覆盖待核。</p>';
-    const {readAt,day,window,latest,receiptDelayMs:r}=period;
-    const rejected=sessionLabel+'<p>本时段时点或股次不一致，实时覆盖待核。</p>';
-    const limit=d.focusRuntime?.readAt??d.at;
-    const within=at=>{
-     if(!count(at)||at<1||at>8e15||stamp(at).slice(0,10)!==day)return false;
-     const time=stamp(at).slice(11,16);
-     return window==='morning-continuous-window'?time>='09:30'&&time<'11:30':
-       window==='afternoon-continuous-window'&&time>='13:00'&&time<'14:57';
-    };
-    if(!within(readAt)||!count(limit)||!count(d.at)||readAt<d.at||readAt>limit||
-       !count(period.batches)||period.batches>history.batches||period.requested>history.requested)return rejected;
-    if(!period.batches||!latest)return sessionLabel+'<p>本时段没有可核对的最新批次，实时覆盖未知。</p>';
-    const {requested,auditable,eligible15s}=latest;
-    if(!within(period.asOf)||period.asOf>readAt||period.asOf!==history.asOf||
-       ![requested,auditable,eligible15s,period.requested,period.timing?.eligible,r?.count].every(count)||
-       !requested||requested>period.requested||auditable>requested||eligible15s>auditable||
-       eligible15s>period.timing.eligible||period.timing.eligible>period.inWindow||
-       (eligible15s&&readAt-period.asOf>15000)||r.count!==period.timing.eligible||
-       (r.count?(!count(r.min)||!count(r.max)||r.min>r.max||r.max>15000):r.min!==null||r.max!==null))return rejected;
-    return sessionLabel+kv([['核验时点',stamp(readAt)],['最近一批请求',num(requested)],
-     ['最近一批可核对',num(auditable)],['读取时仍在 15 秒内',auditable?num(eligible15s):'未知'],
-     ['最近一批时效覆盖',auditable?num(Math.round(10000*eligible15s/requested)/100,'%'):'未知'],
-     ['本时段接收延迟',r.count?num(r.min)+'–'+num(r.max,' 毫秒'):'未知']])+
-     '<p>最近一批按该来源请求股数计算，按原报价时间复核。重复报价不算源时间推进。即时信号另核权限和证据。</p>'+
-     renderWindow(period,'<h4>本时段收件 · 最多 128 批</h4>');
-   };
-   function renderWindow(q,label){
-   if(!q||!q.batches)return label+'<p>无可核实的重点股批次，覆盖率未知。</p>';
-   const extensions=['notDispatched','withheld','blockedByDispute','consecutiveUnavailable'];
-   const legacy=extensions.every(key=>!Object.hasOwn(q,key));
-   const extension=key=>Object.hasOwn(q,key)?q[key]:0;
-   const notDispatched=extension('notDispatched'),withheld=extension('withheld');
-   const blockedByDispute=extension('blockedByDispute'),consecutiveUnavailable=extension('consecutiveUnavailable');
-   const reasons=[q.inWindow,q.conflict,q.staleAtReceipt,q.expiredWaiting,q.invalid,q.noRow,q.unavailable,notDispatched,withheld];
-   const auditable=q.requested-q.unavailable-notDispatched-withheld;
-   const coverage=auditable>0?Math.round(10000*q.inWindow/q.requested)/100:null;
-   if((!legacy&&extensions.some(key=>!Object.hasOwn(q,key)))||!count(q.batches)||q.batches>128||!count(q.requested)||q.requested===0||
-      !count(q.asOf)||!q.asOf||!count(d.at)||q.asOf>d.at||
-      !count(q.consecutiveEmpty)||q.consecutiveEmpty>q.batches||
-      !count(blockedByDispute)||blockedByDispute>q.conflict||!count(consecutiveUnavailable)||consecutiveUnavailable>q.consecutiveEmpty||
-      !reasons.every(count)||reasons.reduce((sum,n)=>sum+n,0)!==q.requested||
-      (coverage!==q.coveragePct&&!(legacy&&coverage===null&&q.coveragePct===0)))
-    return label+'<p>时点或分母不一致，暂不显示覆盖率。</p>';
-   const rate=n=>auditable>0?num(Math.round(10000*n/q.requested)/100,'%'):'未知';
-   const timing=()=>{
-    const t=q.timing;
-    const label='<h4>重点股收件时效</h4>';
-    if(t==null)return label+'<p>回执未提供收件时效样本。</p>';
-    const range=(r,min,max)=>r&&count(r.count)&&(r.count===0?r.min===null&&r.max===null:
-     count(r.min)&&count(r.max)&&r.min>=min&&r.min<=r.max&&r.max<=max);
-    const gap=t.receivedGapMs,advance=t.sourceAdvanceMs,delay=t.receiveDelayMs;
-    if(![t.eligible,t.outsideSession,t.unverified,t.withoutPrevious,t.reusedReceipt,t.abnormalOrder,
-       t.received5To10,t.sourceRepeated,t.advancedReceived5To10].every(count)||
-       !range(gap,1,86400000)||!range(advance,1,86400000)||!range(delay,0,15000)||
-       t.eligible+t.outsideSession+t.unverified!==q.inWindow||
-       t.withoutPrevious+t.reusedReceipt+t.abnormalOrder+gap.count!==t.eligible||
-       t.sourceRepeated+advance.count!==gap.count||advance.count!==delay.count||
-       t.received5To10>gap.count||t.advancedReceived5To10>Math.min(t.received5To10,advance.count)||
-       t.received5To10-t.advancedReceived5To10>t.sourceRepeated||
-       (t.received5To10>0&&(gap.max<5000||gap.min>10000))||
-       (gap.count>0&&gap.min>=5000&&gap.max<=10000&&t.received5To10!==gap.count)||
-       (t.received5To10>0&&t.received5To10===gap.count&&(gap.min<5000||gap.max>10000)))
-     return label+'<p>收件时效样本不一致，读数待核。</p>';
-    const show=r=>r.count===0?'未知':r.min===r.max?num(r.min,' 毫秒'):num(r.min)+'–'+num(r.max,' 毫秒');
-    return label+kv([['定向时段有效股次',num(t.eligible)],['时段未核或不符',num(t.outsideSession)],
-     ['其他时效证据未核',num(t.unverified)],['缺前一批同股同源样本',num(t.withoutPrevious)],
-     ['重用同一收件回执',num(t.reusedReceipt)],['时点逆序或矛盾',num(t.abnormalOrder)],
-     ['实收间隔样本',num(gap.count)],['实收间隔',show(gap)],['实收间隔 5–10 秒',gap.count?num(t.received5To10):'未知'],
-     ['源时间重复',gap.count?num(t.sourceRepeated):'未知'],['源时间推进',gap.count?num(advance.count):'未知'],
-     ['源时间推进间隔',show(advance)],['5–10 秒内且源时间推进',gap.count?num(t.advancedReceived5To10):'未知'],
-     ['推进样本接收延迟',show(delay)]])+
-     '<p>按连续竞价相邻批次的同股同源原始回执统计。重复源时间可核对收件间隔。接收延迟为本次收件减源时间，仅统计源时间推进样本。以上读数用于采样核对，业务时效待实证。</p>';
-   };
-   return label+kv([['最后发布核对',stamp(q.asOf)],['逻辑批次',num(q.batches)],['逻辑请求股次',num(q.requested)],['可核对股次',num(auditable)],
-    ['发布时窗内股次',num(q.inWindow)],['15 秒时窗覆盖',num(coverage,'%')],['到达已过期',num(q.staleAtReceipt)],
-    ['汇总等待过期',num(q.expiredWaiting)],['过期占比',rate(q.expiredWaiting+q.staleAtReceipt)],['因争议拦下股次',num(q.conflict)],
-    ['其中因另一路争议拦下',num(legacy?null:blockedByDispute)],['争议拦下占比',rate(q.conflict)],['其他无效',num(q.invalid)],
-    ['缺行',num(q.noRow)],['请求不可用股次',num(q.unavailable)],['未派发股次',num(legacy?null:notDispatched)],['已返回但受限撤下股次',num(legacy?null:withheld)],
-    ['连续无时窗内报价批次（含不可用）',num(q.consecutiveEmpty)],['连续不可核批次',num(legacy?null:consecutiveUnavailable)]])+
-    (auditable===0?'<p>本窗口未取得可核对的来源回执，覆盖、过期和争议拦下占比均未知。</p>':'')+
-    '<p>比例以该来源全部逻辑请求股次为分母。腾讯仅补东财缺口时，两者的样本和批次窗各自独立。备用接管时按实际请求核对。比较来源表现须用同一批次和股票样本。时窗内仍需按具体用途核验。</p>'+timing();
-   }
-   return (history&&Object.hasOwn(history,'currentSession')||d.focusRuntime?session():'')+
-    renderWindow(history,'<h4>重点股 · 最近最多 128 批</h4><p>历史批次可能跨交易时段，仅反映当时的收件情况。</p>');
-  };
+  const readout=blocks=>blocks.map(block=>
+   block.rows?kv(block.rows):block.title?'<h4>'+text(block.title)+'</h4>':'<p>'+text(block.message)+'</p>').join('');
   const breaker=c=>!c?'未知':c.probing?'正在试读':c.resumeAt==null?'未熔断':
    !Number.isSafeInteger(d.at)?'时点未知':d.at<c.resumeAt?'暂停请求':'等待下一次普通请求试读';
   const f=d.financial,delivered=d.notificationArchive?.receiverDeliveryCertified;
@@ -326,6 +236,7 @@ async function diagnostics(host,signal){
    ['财报档案',finance],['财报来源',f?.source==='eastmoney'?'东方财富':'未知'],
    ['报告期',text(f?.season)],['来源更新',text(f?.updated)],['财报收件',stamp(f?.receivedAt)],
    ['本页财报记录',num(f?.total)]])+'<p>财报仅统计来源当页。诊断生成时间不代表财报更新或消息实收。</p></div>'+
+   readout(comparisonReceipt(d))+
    '<h3>行情请求与排队</h3><p class="hint">'+stamp(d.at)+' · 本进程启动以来的传输统计。熔断暂停结束后仅用下一次普通请求试读，仍须遵守来源冷却。传输恢复不能证明行情有效。</p>'+
    kv([['全市场分页与日线补采轮次',num(d.backoff?.batchWork?.started)],['尚未结束',num(d.backoff?.batchWork?.active)],
     ['受限后等待收尾',num(d.backoff?.batchWork?.draining)],['因受限停止派发',num(d.backoff?.batchWork?.restricted)],
@@ -341,7 +252,7 @@ async function diagnostics(host,signal){
      ['本地拦截次数',num(s.measurement?.circuit?.refused)],['传输恢复次数',num(s.measurement?.circuit?.recoveries)],
      ['允许试读时点',s.measurement?.circuit?.resumeAt===null?'未安排':stamp(s.measurement?.circuit?.resumeAt)],
      ['连续传输任务失败',num(s.measurement?.recent?.consecutiveFailures)],['提交至发起 P95',num(s.measurement?.recent?.queueP95Ms,' 毫秒')],
-     ['发起至结束 P95',num(s.measurement?.recent?.transportP95Ms,' 毫秒')]])+focusReadout(s.provider)+'</details>').join('')+
+     ['发起至结束 P95',num(s.measurement?.recent?.transportP95Ms,' 毫秒')]])+readout(focusReceipt(d,s.provider))+'</details>').join('')+
     '<h3>日线检查</h3>'+kv([['丢弃',num(d.dayGuard?.dropped)],['复权不一致',num(d.dayGuard?.adjMismatch)],['未核实',num(d.dayGuard?.unverified)],['无快照',num(d.dayGuard?.noSnap)],
      ['重建',num(d.dayGuard?.rebuilt)],['补入日线',num(d.dayGuard?.appended)],
      ['最近修正或丢弃',Number.isSafeInteger(d.dayGuard?.lastAt)&&d.dayGuard.lastAt>0&&d.dayGuard.lastAt<=d.at?stamp(d.dayGuard.lastAt):'未记录']]);

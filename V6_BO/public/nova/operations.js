@@ -4,6 +4,7 @@ import {createStateRefreshQueue} from './client.js';
 import {privateChallenge,createLocalRenderQueue} from './ui.js';
 import {declaredBookForReview,accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout,accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel,paperTrackingConfirmed} from './account-readout.mjs';
 import {checkedNoticeReview,projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft,createPushHistoryReader,summarizePushDisplay,createPushHistoryFilter} from './push-log-readout.mjs';
+import {focusReceipt,comparisonReceipt} from './focus-receipt.mjs';
 import {projectReadinessDiagnostics,summarizeReadinessDisplay,marketTransportMetrics} from './readiness-diagnostics.mjs';
 import {createDisciplineWorkbench} from './evidence-workbench.mjs';
 import {projectDiscipline} from './research-review.mjs';
@@ -1905,12 +1906,17 @@ function diagnostics(ctx){
    if(!Number.isSafeInteger(d?.at)||d.at<=0||new Date(d.at).toISOString()!==d.ts||
       !Array.isArray(sources)||sources.length!==4||new Set(sources.map(s=>s.provider)).size!==4||
       !sources.every(s=>Object.hasOwn(names,s.provider)))throw Error();
-   market.replaceChildren(notice('读取于 '+date(d.at)+(d.ok===false?' · 其他诊断项异常':'')),
+   const renderBlocks=focus=>focus.map(block=>
+       block.rows?el('div',{class:'fy-metrics'},block.rows.map(([k,v])=>metric(k,v))):
+       block.title?el('h4',{},block.title):el('p',{class:'fy-muted'},block.message));
+   market.replaceChildren(el('section',{'data-comparison-summary':true},renderBlocks(comparisonReceipt(d))),notice('读取于 '+date(d.at)+(d.ok===false?' · 其他诊断项异常':'')),
     ...sources.map(s=>{
      const rows=marketTransportMetrics(s);
+     const focus=focusReceipt(d,s.provider);
      return el('details',{class:'fy-details','data-transport-source':s.provider},
       el('summary',{},names[s.provider]+' · '+(rows?'查看传输记录':'回执待核验')),
-      rows?el('div',{class:'fy-metrics'},rows.map(([k,v])=>metric(k,v))):notice('传输统计来源或样本分母待核。'));
+      rows?el('div',{class:'fy-metrics'},rows.map(([k,v])=>metric(k,v))):notice('传输统计来源或样本分母待核。'),
+      focus.length?el('section',{'data-focus-source':s.provider},renderBlocks(focus)):null);
     }));
   }catch{if(active())market.replaceChildren(notice('采集回执读取失败，请重新读取。'));}
   finally{refresh.disabled=false;}

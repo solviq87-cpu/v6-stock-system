@@ -1216,6 +1216,24 @@ def build():
     partial.update(dict.fromkeys(['FN103','FN104'],observation_file))
     partial['C22']=score_file
     partial.update(dict.fromkeys(['MD03','C12'],timing_file))
+    quality_file,quality=receipt('focus-quality')
+    comparison_file,comparison=receipt('public-comparisons')
+    require(quality['live'] is False and quality['run'].get('failed') is True
+            and len(quality['rows'])==4 and len({r['receipt']['asOf'] for r in quality['rows']})==1
+            and {(r['width'],r['provider']) for r in quality['rows']}=={(w,p) for w in (390,1440) for p in ('tencent','eastmoney')},
+            '重点股主备回执须为同一次实际请求')
+    for row in quality['rows']:
+        q,shown=row['receipt'],row['display']
+        backup=row['provider']=='tencent'
+        require(q['requested']==3 and q['batches']==1 and q['inWindow']==q['conflict']==0
+                and q['staleAtReceipt']==(3 if backup else 0) and q['unavailable']==(0 if backup else 3)
+                and shown['过期占比']==('100%' if backup else '未知')
+                and shown['争议拦下占比']==('0%' if backup else '未知')
+                and shown['可核对股次']==('3' if backup else '0'),'不可用与过期不能混算')
+    require(not comparison['live'] and comparison['summary']['compared']==0
+            and comparison['summary']['conflictPct'] is None and '核价冲突率\n未知' in comparison['display'],
+            '无实际可比较核价样本时不得展示零冲突率')
+    partial['MD05']=quality_file
     shadow_file,shadow=receipt('shadow-scope')
     late=shadow['lateHistory']
     state=shadow['state']

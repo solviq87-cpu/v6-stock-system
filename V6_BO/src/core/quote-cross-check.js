@@ -117,4 +117,39 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
   };
 }
 
-module.exports={createQuoteCrossCheck,supportsQuoteCheck};
+
+// Diagnostics only. One original public verdict per retained security, never
+// one vote per request, alias, private provider, cache read or missing source.
+function publicComparisonSummary(checks,at){
+  const out={scope:'retained-public-comparisons',retained:checks.size,compared:0,
+    agreement:0,partial:0,conflict:0,ambiguous:0,unknown:0,conflictPct:null,firstAt:null,lastAt:null};
+  for(const [code,r] of checks){
+    const t=Date.parse(r?.checkedAt);
+    if(!supportsQuoteCheck(code)||code!==r?.code||r.mode!=='multi-source-price-consensus-research'||
+       !Number.isSafeInteger(at)||!Number.isSafeInteger(t)||t<=0||t>at||new Date(t).toISOString()!==r.checkedAt||
+       r.canTrade!==false||r.canNotify!==false||r.certifiedLive!==false||
+       r.maxAgeMs!==15000||r.timeGapMs!==5000||r.priceToleranceBps!==30||r.previousCloseToleranceBps!==5||
+       !Array.isArray(r.sourceStatuses))continue;
+    const voters=r.sourceStatuses.filter(s=>s?.status==='eligible-for-comparison');
+    if(voters.length<2||voters.length!==r.cataloguedPublisherCandidates||
+       new Set(voters.map(s=>s.provider)).size!==voters.length||
+       new Set(voters.map(s=>s.upstreamGroup)).size!==voters.length||
+       voters.some(s=>!PROVIDERS.includes(s.provider)||!s.publisherCandidate||!s.upstreamGroup||
+         !Number.isSafeInteger(s.quoteAt)||s.quoteAt>t||t-s.quoteAt>r.maxAgeMs))continue;
+    // Classify the original verdict. Partial agreement is not a total conflict.
+    switch(r.status){
+      case 'sources-agree-unverified':out.agreement++;break;
+      case 'partial-source-agreement-unverified':out.partial++;break;
+      case 'source-price-or-time-conflict':out.conflict++;break;
+      case 'ambiguous-price-groups':out.ambiguous++;break;
+      default:continue;
+    }
+    out.compared++;
+    out.firstAt=Math.min(out.firstAt??t,t);
+    out.lastAt=Math.max(out.lastAt??t,t);
+  }
+  out.unknown=out.retained-out.compared;
+  if(out.compared)out.conflictPct=Math.round(10000*out.conflict/out.compared)/100;
+  return out;
+}
+module.exports={createQuoteCrossCheck,supportsQuoteCheck,publicComparisonSummary};
