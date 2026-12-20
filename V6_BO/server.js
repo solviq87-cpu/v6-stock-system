@@ -15422,7 +15422,7 @@ const closeScanRuntime=process.env.V6_CLOSE_HISTORY_DIR&&process.env.V6_LOCAL_BR
     dayOf:()=>{
       const session=marketDisplaySession();
       return session.trading?null:require('./src/core/closing-card-snapshot').closeDisplayDay(session,previousResearchDay);
-    },warn:()=>console.warn('[close-scan] 收盘归档缺失或无法核实')
+    },warn:reason=>console.warn('[close-scan] 收盘归档缺失或无法核实',reason)
   }):null;
 let _quantPicksCache = { ts: 0, data: null, busy: false };
 let lastQuantWarmAt=null;
@@ -26581,8 +26581,17 @@ function handle(req, res, u, body) {
       return json(res,{ok:false,error:'仅允许同一编辑会话读取收盘条件'});
     bindReadRole(req.__tok);
     const dirs=(process.env.V6_CLOSE_HISTORY_DIR||'').split(path.delimiter).filter(Boolean);
-    return require('./src/server/close-fourteen-page').readPage(closeScanRuntime,u.searchParams,dirs,measureSession,retainedFourteenBoards)
-      .then(data=>json(res,data,req),()=>json(res,{ok:false,error:'本批收盘条件或页码未能核对，请刷新后重试'},req));
+    const controller=new AbortController(),cancel=()=>controller.abort();
+    res.once('close',cancel);
+    if(res.destroyed)cancel();
+    return require('./src/server/close-fourteen-page').readPage(closeScanRuntime,u.searchParams,dirs,measureSession,retainedFourteenBoards,controller.signal)
+      .then(data=>{
+        if(!controller.signal.aborted&&requireEditor(res,req.__tok,req))json(res,data,req);
+      },error=>{
+        if(controller.signal.aborted)return;
+        const reason=error.code==='CLOSE_BUSY'?'收盘任务繁忙，请稍后重试':error.code==='CLOSE_TIMEOUT'?'收盘核对超时，请重试本页':'本批收盘条件或页码未能核对，请刷新后重试';
+        json(res,{ok:false,error:reason},req);
+      }).finally(()=>res.off('close',cancel));
   }
   if (p === '/api/myrules' && (req.method === 'GET' || req.method === 'POST')) {
     let mrTok = '';

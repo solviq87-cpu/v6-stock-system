@@ -369,6 +369,8 @@ function createMarketRequestGovernor({
     }
   }
   function start(bucket, item, at) {
+    item.detach();
+    if(item.signal?.aborted){item.cancel();return;}
     if (!refreshState()) { item.reject(unavailableError(bucket.provider)); return; }
     at = readClock();
     if (at === null) { item.reject(unavailableError(bucket.provider)); return; }
@@ -490,7 +492,7 @@ function createMarketRequestGovernor({
     // Node caps long timer durations. Waking early is safe because pump rechecks.
     bucket.timer = setTimer(() => { bucket.timer = null; pump(bucket); }, Math.min(0x7fffffff, Math.max(0, wakeAt - at)));
   }
-  function run(target, task) {
+  function run(target, task, {signal} = {}) {
     let provider, legacyOtherEligible;
     try {
       ({provider, legacyOtherEligible} = requestIdentity(target));
@@ -499,16 +501,25 @@ function createMarketRequestGovernor({
     const bucket = bucketFor(provider);
     bucket.measurement.submitted++;
     return new Promise((resolve, reject) => {
-      const item={task,resolve,submittedAt:elapsedClock.now(),legacyOtherEligible,dispatched:false,reject(error){
+      // While queued, cancellation releases only this reservation. After
+      // dispatch the transport owns the signal until its body is consumed.
+      let listener;
+      const item={task,resolve,signal,
+        detach(){listener?.[Symbol.dispose]();listener=null;},
+        cancel(){item.reject(Object.assign(Error('Market request cancelled before dispatch'),
+          {name:'AbortError',code:'MARKET_QUEUE_ABORTED'}));},
+        submittedAt:elapsedClock.now(),legacyOtherEligible,dispatched:false,reject(error){
+        item.detach();
         // A queued or locally refused task received no supplier response of
         // its own. A persisted HTTP status is not a new observation.
         if(!item.dispatched)Object.defineProperty(error,'rejectedBeforeStart',{value:true});
         bucket.measurement[item.dispatched?'rejectedAfterStart':'rejectedBeforeStart']++;
         if(error?.stateUnavailable)bucket.measurement.stateRejected++;
         else if(isMarketRestrictionError(error))bucket.measurement.cooldownRejected++;
-        else if(['MARKET_QUEUE_FULL','MARKET_QUEUE_TIMEOUT'].includes(error?.code))bucket.measurement.queueRejected++;
+        else if(['MARKET_QUEUE_FULL','MARKET_QUEUE_TIMEOUT','MARKET_QUEUE_ABORTED'].includes(error?.code))bucket.measurement.queueRejected++;
         reject(error);
       }};
+      if(signal?.aborted){item.cancel();return;}
       const at=readClock();
       if(at===null||!refreshState()){item.reject(unavailableError(provider));return;}
       const restriction=effectiveRestriction(bucket,legacyOtherEligible);
@@ -519,7 +530,16 @@ function createMarketRequestGovernor({
       if (!bucket.queue.length && bucket.active < maxActive && at >= startsAt(bucket)) {
         start(bucket, item, at);
       } else if (bucket.queue.length >= maxQueue) item.reject(queueError('MARKET_QUEUE_FULL'));
-      else { bucket.measurement.queued++;bucket.queue.push(item); pump(bucket); }
+      else {
+        if(signal)listener=require('node:events').addAbortListener(signal,()=>{
+          const index=bucket.queue.indexOf(item);
+          if(index<0)return;
+          bucket.queue.splice(index,1);
+          item.cancel();
+          pump(bucket);
+        });
+        bucket.measurement.queued++;bucket.queue.push(item);pump(bucket);
+      }
     });
   }
   function checkResponse(target, status, headers) {

@@ -50,7 +50,7 @@ async function requestResearchBytes(target,options={}){
    if(wireError)throw wireError;
    if(bodyError)throw bodyError;
    return response;
-  });
+  },{signal:options.signal});
  }catch(error){primaryError=error;throw error;}
  finally{try{await rm(directory,{recursive:true,force:true});}catch(error){if(!primaryError)throw error;}}
 }
@@ -66,7 +66,7 @@ function createResearchRequest(requestJson,defaultRequest,requestGovernor){
    const response=await requestJson(target,{...current,requestGovernor:governor});
    return checkResponse(governor,target,response);
   };
-  return physical?invoke():governor.run(target,invoke);
+  return physical?invoke():governor.run(target,invoke,{signal:options.signal});
  };
 }
 function restrictionFields(error){return isMarketRestrictionError(error)?{status:error.status,resumeAt:error.resumeAt,...(error.stateUnavailable?{stateUnavailable:true}:{})}:{};}

@@ -1198,8 +1198,23 @@ def build():
                     and r['candles']==dict(day=60,week=14,month=4,year=1)
                     and re.fullmatch('[a-f0-9]{64}',r['quoteRecordId']) for r in stock92['rows']),
             '市场到候选、个股、原档与图表读数或错配隔离证据缺失')
+    worker_file,worker93=receipt('close-workers')
+    no_sectors,paired93,page93,retry93=[worker93[k] for k in ['withoutSectors','withSectors','page','retry']]
+    require(page93['day']==conditions['day'] and page93['snapshot']==paired93['snapshot']==retry93['snapshot']==edit['snapshot']
+            and page93['counts']==paired93['counts']==pool['counts'] and page93['members']==paired93['sectorInput']==67
+            and page93['oneCancelled'] and page93['viewerDenied'] and page93['readback']==25 and not page93['pushCalls']
+            and paired93['historicalOnly'] and paired93['counts']['matched']==no_sectors['counts']['matched']+1
+            and no_sectors['snapshot']!=paired93['snapshot'] and [x['code'] for x in paired93['sectorOnly']]==['600868']
+            and paired93['refreshCalls']==paired93['subscribers']==32 and paired93['scanStarts']==paired93['readStarts']==1
+            and paired93['aborted']==paired93['completed']==16 and paired93['reviewed']==50
+            and paired93['stats']['active']==retry93['active']==0 and paired93['boardLookupsPerFlight']==2
+            and all(paired93[k] for k in ['allCancelledUnpublished','changedSessionRejected','forcedTimeoutIsolated','shutdownReleased'])
+            and retry93['admissions']==2 and retry93['warnings']==['CLOSE_TIMEOUT'] and retry93['retryDelayMs']>=990
+            and retry93['unchangedCounts'] and retry93['additionalRefreshes']==100,
+            '收盘扫描取消、超时、重试、合并或候选一致性不符')
     batch={}
     for ids,file,reason in [
+        (['SYS09'],worker_file,'同批真实历史扫描合并、逐读者取消、旧代隔离、受控超时后有限重试及原页读回，未操作真实账户或触发通知。'),
         (['UI05'],stock_file,'市场概览进入同批扫描和命中池，双角色浏览器核对两股原始报价与日线，日周月年绘制及返回，错配拒绝和重读。仅历史接线，未计盘中或物理设备验收。'),
         (['OUT03'],mapping_file,'按原归并表双向核对 131 条引用和 211 条对应，回读全量编号、状态、证据及签收集合。仅验交付映射。'),
         (['UI07'],audit_pages_file,'原账本双账户读取，临时模拟盘102次实际拒单，双宽度跨页核验、追加及断链拦截，双账指纹不变，观看身份403。无成交。'),
@@ -1335,6 +1350,7 @@ def build():
                     for r in empty89['rows']),'空池回执或未判定状态不符')
     partial['EV08']=empty_file
     partial['FD017']=log_file
+    partial['SYS02']=worker_file
     review_file,review88=receipt('rules-turnover')
     receipts88={w['code']:w for w in scan['turnoverChecks']}
     rows88=review88['rows']

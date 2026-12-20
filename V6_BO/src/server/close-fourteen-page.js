@@ -1,5 +1,6 @@
 'use strict';
-const {Worker,isMainThread,parentPort,workerData}=require('node:worker_threads');
+const {startCloseRead,sharedRead}=require('./close-read-worker');
+const {isMainThread,parentPort,workerData}=require('node:worker_threads');
 const {reportedHistory}=require('../core/close-market-scan');
 const {quoteObservationView,quoteRecordId}=require('../core/quote-observation-view');
 const {stockMeasurements}=require('../core/stock-measurements');
@@ -105,8 +106,10 @@ function reviewedScope(scan,readBoards){
    evaluatorVersion:version,minHits,evaluatedAt,examples};
 }
 
-const pending=new Map();
-async function readPage(runtime,params,histories,session,readBoards=()=>null){
+const groups=new WeakMap();
+const noBoards=()=>null;
+async function readPage(runtime,params,histories,session,readBoards=noBoards,signal){
+ signal?.throwIfAborted();
  const scan=runtime?.read();
  if(!scan||scan.day!==params.get('day')||scan.snapshotId!==params.get('snapshot')||
     [...params.keys()].some(k=>!['day','snapshot','scope','offset','token'].includes(k)||params.getAll(k).length!==1)||
@@ -114,10 +117,15 @@ async function readPage(runtime,params,histories,session,readBoards=()=>null){
   throw Error('日期、批次或参数不符');
  const offset=Number(params.get('offset')??0),total=scan.candidates.length;
  if(offset%size||offset&&offset>=total)throw Error('分页越界');
- const {day,snapshotId}=scan,source=readBoards(scan),boardVersion=source?.version??null;
- const key=[snapshotId,offset,boardVersion].join(':');
- if(!pending.has(key)){
+ const {day,snapshotId}=scan;
+ if(!groups.has(scan))groups.set(scan,new Map());
+ const pending=groups.get(scan);
+ const key=JSON.stringify([day,snapshotId,offset,histories]);
+ const existing=pending.get(key);
+ if(existing&&(existing.session!==session||existing.readBoards!==readBoards))throw Error('复核来源不一致');
+ const result=await sharedRead(pending,key,()=>{
   if(pending.size>=2)throw Error('计算中，请稍后重试');
+  const source=readBoards(scan),boardVersion=source?.version??null;
   const candidates=scan.candidates.slice(offset,offset+size);
   const reconciled=scan.reconciled;
   const boards=new Map(candidates.map(({code})=>[code,source?.rows.get(code)]));
@@ -128,19 +136,13 @@ async function readPage(runtime,params,histories,session,readBoards=()=>null){
    const d=new Date(end-i*86400000).toISOString().slice(0,10);
    if(session(d))sessions.push(d);
   }
-  const task=new Promise((resolve,reject)=>{
-   const worker=new Worker(__filename,{workerData:{day,snapshotId,histories,candidates,reportedBars,reconciled,sessions,offset,total,boards,boardVersion}});
-   const timeout=setTimeout(()=>worker.terminate(),25000);
-   worker.once('message',resolve);
-   worker.once('error',reject);
-   worker.once('exit',()=>{clearTimeout(timeout);reject(Error('核对未完成'));});
-   worker.unref();
-  }).finally(()=>pending.delete(key));
-  pending.set(key,task);
- }
- const result=await pending.get(key);
- if(runtime.read()!==scan||(readBoards(scan)?.version??null)!==boardVersion)throw Error('批次已更换');
- recordPage(scan,result);
+  const task=startCloseRead(__filename,{day,snapshotId,histories,candidates,reportedBars,reconciled,sessions,offset,total,boards,boardVersion},25000);
+  return {...task,session,readBoards,validate:page=>{
+   if(runtime.read()!==scan||(readBoards(scan)?.version??null)!==boardVersion)throw Error('批次已更换');
+   recordPage(scan,page);
+  }};
+ },signal);
+ signal?.throwIfAborted();
  return result;
 }
 if(!isMainThread&&require.main===module)parentPort.postMessage(project(workerData));

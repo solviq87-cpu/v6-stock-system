@@ -1,6 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const {Worker,isMainThread,workerData,parentPort}=require('node:worker_threads');
+const {startCloseRead}=require('./close-read-worker');
+const {isMainThread,workerData,parentPort}=require('node:worker_threads');
 const {isAShareCalendarDate}=require('../core/a-share-calendar');
 const {buildCloseScan}=require('../core/close-market-scan');
 const flags={historicalOnly:true,canTrade:false,canNotify:false,decisionUsable:false,
@@ -63,12 +64,12 @@ const stamp=file=>{const st=fs.lstatSync(file,{bigint:true});return [st.dev,st.i
 // A worker owns disk IO and CPU. GET requests only page an immutable generation.
 // Cache directories may receive new files while the next generation is built.
 function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,archiveFiles=[],sectorsOf=()=>null,warn=()=>{}}){
- let active=null,pending=false,lastKey=null,activeSource=null,closed=false,retry=null;
+ let active=null,pending=null,lastKey=null,closed=false,retry=null;
  // A normal boot can publish the close report while the first scan is
  // reading it. Coalesce invalidations instead of waiting for the next poll.
- function schedule(){
+ function schedule(delay=1000){
   if(closed||pending||retry)return;
-  retry=setTimeout(()=>{retry=null;refresh();},1000);
+  retry=setTimeout(()=>{retry=null;refresh();},delay);
   retry.unref();
  }
  // Publication metadata can change while sector inputs remain identical.
@@ -87,13 +88,14 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
   }
   return retained.id;
  }
+ const generation=day=>[day,priorDayOf(day),source(day),...histories.map(stamp)].join('|');
+ let failures=0;
  function read(){
+  if(closed)return null;
   try{
-   if(active&&active.day===dayOf()){
-    if(source(active.day)===activeSource)return active;
-    schedule();
-   }
-  }catch{}
+   if(active&&active.day===dayOf()&&generation(active.day)===lastKey)return active;
+   if(active)schedule();
+  }catch{schedule();}
   return null;
  }
  function refresh(){
@@ -101,26 +103,29 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
   try{
    const day=dayOf();
    if(!isAShareCalendarDate(day)){active=null;lastKey=null;return;}
-   const priorDay=priorDayOf(day),original=source(day),key=[day,priorDay,original,...histories.map(stamp)].join('|');
+   const key=generation(day);
    if(key===lastKey&&active)return;
-   const worker=new Worker(__filename,{workerData:{kind:'close-market',directory,histories,day,priorDay,sectors:retained.sectors}});
-   pending=true;
-   const timeout=setTimeout(()=>worker.terminate(),120000);
-   timeout.unref();
-   worker.once('message',scan=>{
+   const task=startCloseRead(__filename,{kind:'close-market',directory,histories,day,priorDay:priorDayOf(day),sectors:retained.sectors},120000);
+   pending=task;
+   task.result.then(scan=>{
+    if(closed)return;
+    if(scan?.day!==day)throw Error('收盘日期无效');
+    if(day!==dayOf()||generation(day)!==key)return;
+    active=scan;lastKey=key;failures=0;
+   }).catch(error=>{
+    if(!closed){failures++;warn(error.code||'CLOSE_FAILED');}
+   }).finally(()=>{
+    pending=null;
+    if(closed)return;
     try{
-     if(scan.day===day&&day===dayOf()&&original===source(day)){
-      active=scan;activeSource=original;lastKey=key;
-     }
-    }catch{warn();}
+     if(day!==dayOf()||generation(day)!==key){failures=0;schedule();}
+     else if(failures>0&&failures<=3)schedule(1000*2**(failures-1));
+    }catch{warn('CLOSE_SOURCE_CHANGED');}
    });
-   worker.once('error',warn);
-   worker.once('exit',()=>{
-    clearTimeout(timeout);pending=false;
-    try{if(dayOf()===day&&source(day)!==original)schedule();}catch{warn();}
-   });
-   worker.unref();
-  }catch{warn();}
+  }catch(error){
+   warn(error.code||'CLOSE_INPUT');
+   if(error.code==='CLOSE_BUSY'&&++failures<=3)schedule(1000*2**(failures-1));
+  }
  }
  const timer=setInterval(refresh,300000);timer.unref();
  setImmediate(refresh);
@@ -131,7 +136,7 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
   if(!scan||scan.day!==day)return null;
   return require('../core/close-market-scan').reportedHistory(scan,histories,code);
  }
- return {read,refresh,chart,close:()=>{closed=true;clearInterval(timer);clearTimeout(retry);}};
+ return {read,refresh,chart,close:()=>{closed=true;active=null;pending?.cancel();clearInterval(timer);clearTimeout(retry);}};
 }
 if(!isMainThread&&workerData?.kind==='close-market'){
  const {directory,histories,day}=workerData;

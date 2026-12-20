@@ -61,7 +61,7 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
         const response=await fetchImpl(url,freshOnly?{...options,cache:'no-store'}:options);
         governor.checkResponse(url,response.status,response.headers);
         return response;
-      })}).sync();
+      },{signal:options.signal})}).sync();
     const ifind=extra?await extra:null;
     const at=captureClock();
     if(clockFaults!==faultMark)return status(code,'clock-invalid',null);

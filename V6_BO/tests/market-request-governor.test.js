@@ -771,3 +771,36 @@ test('physical starts count in-flight calls, excluding native fetch and local po
  assert.equal(g.measure(TX).starts.complete,false);
  assert.equal(g.measure(TX).starts.count,null);
 });
+
+test('cancelling queued reads frees capacity without consuming a start or cancelling the active transport',async()=>{
+ const clock=fakeClock(),governor=create(clock,{maxQueue:1}),gate=deferred(),starts=[];
+ const active=governor.run(TX,()=>{starts.push(clock.elapsed());return gate.promise;});
+ const controller=new AbortController();
+ const queued=errorOf(governor.run(TX_HISTORY,()=>assert.fail(),{signal:controller.signal}));
+ controller.abort('not for supplier diagnostics');
+ const err=await queued;
+ assert.equal(err.code,'MARKET_QUEUE_ABORTED');
+ assert.equal(err.rejectedBeforeStart,true);
+ assert.equal(governor.state(TX).active,1);
+ assert.equal(clock.timerCount(),0);
+ const next=governor.run(TX,()=>{starts.push(clock.elapsed());return 'next';});
+ gate.resolve('active');
+ assert.equal(await active,'active');
+ await clock.advance(1000);
+ assert.equal(await next,'next');
+ assert.deepEqual(starts,[0,1000]);
+ assert.equal((await errorOf(governor.run(TX,()=>assert.fail(),{signal:controller.signal}))).name,'AbortError');
+ assert.equal(governor.state(TX).active,0);
+});
+
+test('provider cooldown removes queued cancellation listeners without releasing in-flight work',async()=>{
+ const clock=fakeClock(),g=create(clock),gate=deferred(),a=new AbortController();
+ const task=g.run(EM,()=>gate.promise);
+ const waiting=errorOf(g.run(EM_HISTORY,()=>assert.fail(),{signal:a.signal}));
+ assert.throws(()=>g.checkResponse(EM,429,{}),isMarketRestrictionError);
+ assert.ok(isMarketRestrictionError(await waiting));
+ assert.equal(require('node:events').getEventListeners(a.signal,'abort').length,0);
+ a.abort();
+ assert.equal(g.state(EM).active,1);
+ gate.resolve(true);await task;
+});

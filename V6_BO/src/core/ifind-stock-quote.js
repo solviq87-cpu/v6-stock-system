@@ -94,7 +94,7 @@ function createBudgetedIfindQuote({env=process.env,governor=require('./market-re
     const response=await fetchImpl(url,options);
     governor.checkResponse(url,response.status,response.headers);
     return response;
-   })});
+   },{signal:options.signal})});
   if(result.requestAttempted&&!physical)return empty(blockedReason,'unavailable');
   return result;
  };
