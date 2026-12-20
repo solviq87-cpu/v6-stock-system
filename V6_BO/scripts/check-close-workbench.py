@@ -1021,6 +1021,8 @@ def main():
     modes.add_argument('--book-risk', action='store_true', help='Verify account boundaries and maintenance on a new disposable instance')
     modes.add_argument('--book', action='store_true', help='Check manual declarations in a new disposable instance')
     modes.add_argument('--workload', action='store_true', help='Reconcile original local queue and follow-up counts')
+    modes.add_argument('--authority',action='store_true',help='Test native editor paper risk workflow on an empty temporary book')
+    modes.add_argument('--supply',action='store_true',help='Check the selected stock financial evidence through C39 and C40')
     modes.add_argument('--integrated',action='store_true',help='Exercise normal startup, original pools, stock, watch and book')
     modes.add_argument('--paging',action='store_true',help='Verify both roles on close pool and score pages')
     modes.add_argument('--cache-chain',action='store_true',help='Exercise historical cache and disk workbench')
@@ -1065,7 +1067,11 @@ def main():
                 raise TimeoutError('Temporary server did not start')
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=shutil.which('chromium'))
-                if args.integrated:
+                if args.authority or args.supply:
+                    from verify_supply_authority import check
+                    original=json.loads(Path(os.environ['V6_REVIEW_POOL_FILE']).read_text())['result']
+                    report=check(browser,base,password,original,args.authority)
+                elif args.integrated:
                     from verify_integrated_stock import check
                     report=check(browser,base,password)
                 else:

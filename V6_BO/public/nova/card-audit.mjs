@@ -1,3 +1,4 @@
+import {assistantAuditReadout,assistantAuditFacts} from './investment-assistant-view.mjs';
 import {cardReadIssue} from './card-read-integrity.mjs';
 import {labelUrl,labelFacts} from './close-labels.mjs';
 import {closeUrl,checkedPage,digestUrl,digestFacts,sectorFacts,checkSectorPage} from './close-scan-panel.mjs';
@@ -125,7 +126,8 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     if(labels)labelFacts(raw,state.closeScan);
     if(digest)digestFacts(state,raw);
     if(close)checkedPage(path,state.closeScan,raw);
-    const value=path==='/api/lock/pending-list'?pendingCounts(raw):
+    const value=path==='/api/investment-assistant'?assistantAuditReadout(raw):
+     path==='/api/lock/pending-list'?pendingCounts(raw):
      path==='/api/reference-indexes'?projectReferenceIndexes(raw,date):raw;
     if(raw?.ok===true)diagnostics.set(path,raw);
     active.throwIfAborted();
@@ -198,6 +200,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
   let facts;
   try{
    facts=reviewCardFacts(cardId,table,raw,{code,date,scan:state.closeScan});
+   if(cardId==='C39'&&table['/api/investment-assistant'])facts.push(...assistantAuditFacts(table['/api/investment-assistant']));
    if(cardId==='C37'||cardId==='C38')facts.push(...radarCardCheck(cardId,raw,{code,date}));
    if(cardId==='C06'||cardId==='C29')facts.push(...closeCardCheck(cardId,table,{code,date}));
    if(cardId==='C36')facts.push(...preferencesCardCheck());

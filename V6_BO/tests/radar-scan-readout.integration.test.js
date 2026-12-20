@@ -16,16 +16,21 @@ test('original radar keeps the public batch distinct from later private observat
     radar.observe({publicOnly:true,quotes:[{code:'600001'}]});
     now+=1000;
     radar.observe({publicOnly:false,quotes:[{code:'600002'},{code:'600003'}]});
-    const r=radar.view({day,now});
+    const r=radar.view({day,now,publicOnly:false});
     assert.equal(r.scanReceipt.received,2);
+    assert.equal(radar.view({day,now,publicOnly:true}).scanReceipt.received,1);
     assert.equal(r.scanProgress.lastBatch.received,1);
     assert.equal(r.scanProgress.work.pending,3);
     assert.equal(r.scanProgress.progressPercent,null);
     assert.equal(r.scanProgress.canTrade,false);
-    assert.equal(radar.view({day:'2026-12-03',now}).scanProgress.lastBatch,null);
-    assert.equal(radar.view({day:'2026-12-03',now}).scanProgress.work.pending,null);
+    const historical=radar.view({day:'2026-12-03',now});
+    assert.equal(historical.scanProgress.lastBatch,null);
+    assert.equal(historical.scanProgress.work.pending,null);
+    assert.equal(historical.system.publicWork,null);
+    assert.equal(historical.status,'not-yet-observed');
     now+=15000;
     assert.equal(radar.view({day,now}).scanProgress.work.status,'pending-unconfirmed');
+    assert.equal(radar.view({day,now}).status,'data-unavailable');
   }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
 

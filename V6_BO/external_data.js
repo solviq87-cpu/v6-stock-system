@@ -333,10 +333,33 @@ async function fetchFinancials() {
 
 // 宏观/政策/舆情：走平台已有 news 通道（analysis 层从公告/新闻流抽取），本模块不重复造轮子。
 
-async function fetchAll() {
+// The page is a small sample of disclosures, not a symbol financial feed.
+// A cache hit must preserve both the original receipt time and its provenance.
+const FINANCIAL_TTL=60*60*1000;
+function retainedFinancialPage(previous,now){
+ const f=previous?.items?.financials;
+ if(previous?.ok?.financials!==true||previous.fail?.financials!=null||!f||f.stale||f.error||f.mock||f.partial||f.simulated||
+    !extClock(now)||!extClock(f.receivedAt)||now<f.receivedAt||now-f.receivedAt>=FINANCIAL_TTL||
+    f.source!=='eastmoney'||f.coverage!=='provider-limited-latest-report-page'||
+    !marginDay(f.reportSeason)||f.reportSeason>extDay(f.receivedAt)||
+    !/-(03-31|06-30|09-30|12-31)$/.test(f.reportSeason)||
+    !marginDay(f.updated)||f.updated>extDay(f.receivedAt)||f.providerPublishedAt!==null||
+    ![f.total,f.knownGrowthCount,f.unknownGrowthCount,f.highGrow,f.lowGrow,f.conflictingSecurityCount]
+      .every(n=>Number.isSafeInteger(n)&&n>=0)||
+    !f.total||f.total!==f.knownGrowthCount+f.unknownGrowthCount||f.highGrow+f.lowGrow>f.knownGrowthCount||
+    !Array.isArray(f.top)||f.top.length!==Math.min(f.knownGrowthCount,5)||
+    new Set(f.top.map(x=>x?.code)).size!==f.top.length)return null;
+ const inert=r=>Object.entries(displayOnly).every(([k,v])=>r?.[k]===v);
+ if(!inert(f)||!f.top.every((r,i)=>inert(r)&&r.source===f.source&&r.receivedAt===f.receivedAt&&
+   r.reportdate===f.reportSeason&&/^(?:60|68|00|30)\d{4}$/.test(r.code)&&!r.stale&&!r.error&&
+   Number.isFinite(r.sjltz)&&(!i||r.sjltz<=f.top[i-1].sjltz)))return null;
+ return f;
+}
+async function fetchAll(previous,readFinancials=fetchFinancials) {
   const snap = { time: new Date().toLocaleString('zh-CN'), items: {}, ok: {}, fail: {} };
   let connect; const sharedConnect=()=>connect??=readConnect();
-  const tasks = [['north',()=>fetchNorth(sharedConnect())], ['south',()=>fetchSouth(sharedConnect())], ['commodities', fetchCommodities], ['margin', fetchMarginThrottled], ['financials', fetchFinancials]];
+  const retained=retainedFinancialPage(previous,Date.now());
+  const tasks = [['north',()=>fetchNorth(sharedConnect())], ['south',()=>fetchSouth(sharedConnect())], ['commodities', fetchCommodities], ['margin', fetchMarginThrottled], ['financials', ()=>retained||readFinancials()]];
   for (const [k, fn] of tasks) {
     try { snap.items[k] = await fn(); snap.ok[k] = true; }
     catch (e) { snap.fail[k] = e.message; }
@@ -529,11 +552,18 @@ function archivedMargin(state,directory,now=Date.now()){
 
 function initExternalData(S, { isPrimary = true, intervalMs = 60 * 1000 } = {}) {
   S.external = loadExt() || { time: '', items: {} };
-  let busy = false;
+  // Do not poll a restricted disclosures feed at the quote timer cadence.
+  // A failed refresh still goes through mergeExt and keeps the prior page stale.
+  let busy = false,financialRetryAt=0;
+  const readFinancials=async()=>{
+    if(Date.now()<financialRetryAt)throw Error('财报采集退避中');
+    try{return await fetchFinancials();}
+    catch(error){financialRetryAt=Date.now()+15*60*1000;throw error;}
+  };
   const tick = async () => {
     if (busy) return; busy = true;
     try {
-      const snap = await fetchAll();
+      const snap = await fetchAll(S.external,readFinancials);
       S.external = mergeExt(S.external, snap);
       saveExt(S.external);
     } catch (e) {
@@ -555,5 +585,5 @@ function initExternalData(S, { isPrimary = true, intervalMs = 60 * 1000 } = {}) 
   return { tick };
 }
 
-module.exports = { archivedMargin, initExternalData, fetchFinancials, fetchMarginDay, fetchAll, loadExt, mergeExt, EXT_FILE, normalizeSseMarginSummary, normalizeSzseMarginSummary, combineMarginSummaries, MARGIN_MIN_INTERVAL_MS,
+module.exports = { retainedFinancialPage, archivedMargin, initExternalData, fetchFinancials, fetchMarginDay, fetchAll, loadExt, mergeExt, EXT_FILE, normalizeSseMarginSummary, normalizeSzseMarginSummary, combineMarginSummaries, MARGIN_MIN_INTERVAL_MS,
   prepareExternalSnapshot,displayExternalSnapshot };

@@ -5,6 +5,7 @@ const {dataset}=require('./helpers/assistant-history-fixture');
 const {createFixture}=require('./helpers/v6-studio-fixture');
 
 test('authenticated original history endpoint pages past 100, protects private metadata and refuses changed or unreadable archives',async t=>{
+  const {checkedAssistantHistoryPage}=await import('../public/nova/investment-assistant-view.mjs');
   const data=dataset(),directory=fs.mkdtempSync(path.join(os.tmpdir(),'assistant-history-http-'));
   const clockFile=path.join(directory,'clock');fs.writeFileSync(clockFile,String(Date.parse('2026-11-30T08:50:00+08:00')));
   fs.writeFileSync(path.join(directory,'config.json'),JSON.stringify({pushRole:'primary'}));
@@ -28,8 +29,17 @@ test('authenticated original history endpoint pages past 100, protects private m
   assert.equal(first.body.wholeHistoryComplete,false);assert.equal(first.body.receiverConfirmed,false);
   assert.doesNotMatch(JSON.stringify(first.body),/PRIVATE_OWNER_SENTINEL|PRIVATE_ACCOUNT_SENTINEL|sourceRefs/);
   const cursor=first.body.nextCursor;
+  const filter={q:'',status:''};
+  const inspectedFirst=checkedAssistantHistoryPage(first.body,filter);
+  assert.equal(inspectedFirst.rows.length,100);
   const second=await app.request('/api/investment-assistant/history?cursor='+encodeURIComponent(cursor));
   assert.equal(second.body.rows.length,20);assert.equal(second.body.nextCursor,null);
+  const nextPage={...filter,cursor,previous:inspectedFirst};
+  assert.equal(checkedAssistantHistoryPage(second.body,nextPage).offset,100);
+  assert.throws(()=>checkedAssistantHistoryPage({...second.body,archiveRevision:second.body.archiveRevision+1},nextPage),
+    {status:409});
+  assert.throws(()=>checkedAssistantHistoryPage({...second.body,receiverConfirmed:true},nextPage));
+  assert.throws(()=>checkedAssistantHistoryPage({...second.body,rows:[...second.body.rows.slice(1),second.body.rows[1]]},nextPage));
   assert.equal(new Set([...first.body.rows,...second.body.rows].map(row=>row.eventId+':'+row.sequence)).size,120);
   const found=await app.request('/api/investment-assistant/history?q='+data.all[2].messageId+'&status=unknown');
   assert.equal(found.body.rows.length,1);assert.equal(found.body.rows[0].at,data.all[2].at);

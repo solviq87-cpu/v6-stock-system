@@ -136,7 +136,7 @@ function currentMeasures(stock){
  if(bars.length>=20)values.push({name:'最近20根收盘均价',value:+(bars.slice(-20).reduce((s,b)=>s+b.close,0)/20).toFixed(2),unit:'元'});
  return values;
 }
-function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicReview,canPersist=()=>true,clock=Date.now,fetchHistory=fetchResearchHistory,
+function createAutomaticResearch({paths,getDay,defaultSymbol,closeInputs,closeMember,publicReview,canPersist=()=>true,clock=Date.now,fetchHistory=fetchResearchHistory,
  readStored=readObservedStock,retain=retainStockObservation,calendar=readResearchCalendar,
  readBundle=readResearchEvidenceBundle,readWorkspace=workspaceView}){
  const cache=new Map(),pending=new Map();
@@ -171,7 +171,10 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
   });
   const dates=[...new Set([day,...records.map(x=>x.record?.stock?.bars?.at(-1)?.date),...extraDates].filter(dayOK))].sort();
   const members=dates.map(date=>{if(closeMember)reuse.closeMemberReaderCalls++;return {date,value:closeMember?.(symbol,date)??null};});
-  const data=immutableResult({records,bundles,workspaces,members,calendar:{tradeDates:cal?.tradeDates??[],metadata:cal?.metadata??null,status:cal?.status??null}});
+  // Include the exact retained generation in the reuse key. An in-flight
+  // refresh or loss of the batch must invalidate the prior calculation.
+  const retained=closeInputs?.(symbol,day,asOf)??null;
+  const data=immutableResult({records,bundles,workspaces,members,retained,calendar:{tradeDates:cal?.tradeDates??[],metadata:cal?.metadata??null,status:cal?.status??null}});
   return {data,errors,capturedAt:asOf,revision:createHash('sha256').update(JSON.stringify(data)).digest('hex')};
   }catch(error){reuse.inputValidationFailures++;throw error;}
  }
@@ -241,7 +244,26 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
    timeOK(candidateBundle.decisionAt)&&candidateBundle.decisionAt<=asOf&&
    (candidateBundle.recordedAt==null||timeOK(candidateBundle.recordedAt)&&candidateBundle.recordedAt>=candidateBundle.decisionAt&&candidateBundle.recordedAt<=asOf)?candidateBundle:null;
   const publicContext=bundle?.marketContext?.source==='eastmoney'&&bundle.marketContext.tradeDate===date?bundle.marketContext:undefined;
-  const marketContext=bundle?.marketContext?.tradeDate===date?bundle.marketContext:publicContextView(publicContext,asOf);
+  let marketContext=bundle?.marketContext?.tradeDate===date?bundle.marketContext:publicContextView(publicContext,asOf);
+  const retained=snapshot.data.retained;
+  const paired=retained&&date===day&&retained.day===day&&retained.code===symbol&&
+    timeOK(retained.knownAt)&&retained.knownAt<=snapshot.capturedAt&&retained.knownAt<=asOf&&
+    /^[a-f0-9]{24}$/.test(retained.snapshotId)&&retained.close===bars.at(-1).close&&
+    stock.priceBasis==='unadjusted'&&retained.canTrade===false&&retained.canNotify===false;
+  let statements;
+  if(paired&&!marketContext?.financials&&!marketContext?.cash&&retained.financials){
+   const fields=require('../core/public-stock-financials').financialFeatures(retained.financials,{code:symbol,asOf:retained.knownAt});
+   const cf=retained.cash,op=fields.operatingCashToProfit;
+   if(Object.keys(fields).length){
+    const cash=op&&cf?.code===symbol&&cf.reportDate===op.reportDate&&cf.publicationDate===op.publicationDate&&
+      cf.source==='eastmoney-cashflow'&&cf.unit==='CNY'&&Number.isFinite(cf.value)&&
+      timeOK(cf.availableAt)&&cf.availableAt<=retained.knownAt&&cf.recordedAt===cf.availableAt&&
+      cf.evidenceId===cf.rawHash+':'+retained.financials.datasets.period.rawHash+':'+cf.reportDate+':freeCashflow'?cf:null;
+    marketContext={...marketContext,financials:retained.financials,...(cash?{cash}:{})};
+    statements={symbol,day,snapshotId:retained.snapshotId,knownAt:retained.knownAt,
+     fields:{...fields,...(cash?{freeCashflow:cash}:{})},researchOnly:true,canTrade:false,canNotify:false};
+   }
+  }
   if(snapshot.errors.has('workspace/'+stock.provider))throw snapshot.errors.get('workspace/'+stock.provider);
   const workspace=snapshot.data.workspaces.find(x=>x.provider===stock.provider),version=workspace?.selectedRun;
   const inputs={};
@@ -260,7 +282,9 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
   const decision=buildWorkspaceDecision({stock,asOf,marketContext},inputs,{publicHistory:true,includePatternReadout:true});
   const observationHash=record?.observationHash||record?.observations?.at(-1)?.observationHash;
   reuse.patternComputations++;
-  const research36=compileObservation({stock,asOf,marketContext,observation:{observationHash}},{tradingDates:tradeDates,publicHistory:true}).result;
+  const research36=compileObservation({stock,asOf,marketContext,observation:{observationHash}},{tradingDates:tradeDates,publicHistory:true,
+   closeIndex:paired&&!marketContext?.indices?retained.benchmark:null}).result;
+  if(statements)research36.pipeline.statements=statements;
   return {revision:snapshot.revision,raw:{symbol,name:stock.name||symbol,source,provider:stock.provider,tradeDate:date,requestedDay:day,asOf,stock,
    observations:currentMeasures(stock),publicReview:publicReview?.(symbol,date,clock())||null,history,tradeDates,publicContext,systems:decision.systems,patternReadout:decision.patternReadout,research36,
    knowledgeContext:{...(workspace?.knowledge??workspaceKnowledge(null,{symbol,provider:stock.provider,date,asOf})),asOf:snapshot.capturedAt,scope:'original-index-known-at-original-decision-and-valid-at-snapshot-cutoff'},canTrade:false}};
@@ -329,7 +353,7 @@ function closeMeasurements(result,symbol,day,now=Date.now()){
  }
  return {symbol,day,asOf:r.asOf,provider,priceBasis:stock.priceBasis,barCount:stock.bars.length,
   through:stock.bars.at(-1).date,observedAt:stock.observedAt,observations:currentMeasures(stock),
-  byRule,inputHash:r.inputHash,configHash:r.configHash,knowledgeIncluded:false,
+  byRule,...(r.pipeline?.statements?{statements:r.pipeline.statements}:{}),inputHash:r.inputHash,configHash:r.configHash,knowledgeIncluded:false,
   scope:'closing-measurements',researchOnly:true,canTrade:false,canNotify:false,canTrain:false};
 }
 module.exports.closeMeasurements=closeMeasurements;

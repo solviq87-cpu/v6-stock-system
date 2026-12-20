@@ -288,7 +288,11 @@ function renderReport(result,ctx,includeRules=true){
     facts([['判断条件',({gt:'大于',gte:'大于等于',lt:'小于',lte:'小于等于',eq:'等于',between:'闭区间'})[c.op]+' '+val(c.threshold)],['实际值',c.value],['单位',c.unit],['缺项原因',c.missing??'无'],['证券',c.evidence?.code],['来源',c.evidence?.source],['原始时间',clock(c.evidence?.observedAt)],['可得时间',clock(c.evidence?.availableAt)],['记录时间',clock(c.evidence?.recordedAt)],['证据编号',c.evidence?.evidenceId]]))),
     professionalDetail('原始分组',evidenceTree({support:row.support,opposition:row.opposition,missing:row.missing})))));
   if(r.patternPools)el.append(box('形态研究分池','同一只股票可命中多项研究条件。',...Object.entries(r.patternPools).map(([name,list])=>detail(name+' · '+arr(list).length+'只',stockRows(list,ctx)))));
-  if(r.strategyComparison)el.append(renderStrategyComparison(r.strategyComparison));
+  if(r.strategyComparison){
+    el.append(renderStrategyComparison(r.strategyComparison));
+    if(r.strategyComparison.scopeReview?.mode==='native-backtest-scope-review')
+      el.append(renderBacktestScopeReview(r.strategyComparison.scopeReview));
+  }
   if(r.holdingPeriodComparison)el.append(renderHoldingPeriodComparison(r.holdingPeriodComparison));
   if(includeRules&&r.research36)el.append(box('36项规则观察','沿用本次证据的原规则结果，未补齐的条件仍保持未知。',renderReport({result:r.research36},ctx,false)));
   const used=new Set(['ranked','items','stocks','stock','systems','evaluations','releaseGate','patternPools','metrics','strategyComparison','holdingPeriodComparison','patternReadout']);
@@ -305,9 +309,9 @@ function workbench(ctx,title,description,inputs=[]){
   body.classList.add('fy-signal-research-bench');
   function setScope(state,label){scope.setAttribute('data-research-state',state);scope.textContent=label;}
   setScope('idle','尚未取得本工作台结果');
-  let revision=0,edited=false,hasArchivePreview=false,displayedAction=null,explicitPending=0;
+  let revision=0,edited=false,hasArchivePreview=false,displayedAction=null,explicitPending=0,independentInput=false;
   const current=turn=>!ctx.signal?.aborted&&turn===revision;
-  function invalidate(){revision++;edited=true;output.replaceChildren();displayedAction=null;status.textContent='已保留自定义输入，原结果已失效，请重新运行本次研究。';setScope('invalid','输入变化 · 原结果已清除');}
+  function invalidate(){revision++;edited=true;independentInput=false;output.replaceChildren();displayedAction=null;status.textContent='已保留自定义输入，原结果已失效，请重新运行本次研究。';setScope('invalid','输入变化 · 原结果已清除');}
   body.addEventListener('input',event=>{if(!output.contains(event.target)&&event.target.matches('input,select,textarea'))invalidate();});
   body.addEventListener('change',event=>{if(!output.contains(event.target)&&event.target.matches('input,select,textarea'))invalidate();});
   ctx.signal?.addEventListener('abort',()=>{revision++;output.replaceChildren();setScope('invalid','工作区已关闭 · 原结果已清除');},{once:true});
@@ -317,7 +321,10 @@ function workbench(ctx,title,description,inputs=[]){
     async function run(read,explicit){
       if(!explicit&&previewPending)return;
       if(!explicit)previewPending=true;
-      if(explicit&&(options.freezeAuto||hasArchivePreview))edited=true;
+      if(explicit){
+        if(options.freezeAuto||hasArchivePreview)edited=true;
+        independentInput=options.isIndependentInput?.()===true;
+      }
       if(options.clearOnRead)output.replaceChildren();
       const turn=++revision;if(explicit){explicitPending++;button.disabled=true;}if(!output.firstChild)status.textContent='研究数据加载中…';
       setScope('loading',output.firstChild?'读取中 · 下方保留此前结果，不是本次回执':'读取中 · 尚未取得本次结果');
@@ -365,7 +372,9 @@ function workbench(ctx,title,description,inputs=[]){
       return run(read,false);
     },meta=>{
       const preserveManual=(meta?.receiptOnlyResearchChange===true||Array.isArray(meta?.domains)&&!meta.domains.includes('evidence'))&&(edited||explicitPending);
-      if(preserveManual)return;
+      // This opt-in is for a workbench with its own immutable file input.
+      // File changes and identity/route cancellation still invalidate the result.
+      if(preserveManual||independentInput)return;
       revision++;
       if(edited||explicitPending){output.replaceChildren();displayedAction=null;status.textContent='证据或权威状态已变化，原结果已失效，请重新核验。';setScope('invalid','证据变化 · 原结果已清除');}
     });
@@ -734,6 +743,49 @@ function adaptiveBench(ctx){
   ad.action('运行自适应研究',async()=>{if(adaptive.chosen())return request(ctx,'/api/research/adaptive-market',await adaptive.read());const x=await readAutomatic(ctx);return request(ctx,'/api/research/adaptive-market',{schemaVersion:1,source:'imported',version:'v6-observation-1',provider:x.provider,asOf:x.tradeDate,decisionAt:new Date(x.asOf).toISOString(),stocks:[{...x.stock,bars:x.stock.bars.map(b=>({...b,knownAt:new Date(b.knownAt).toISOString()}))}]});});
   return ad.body;
 }
+function renderBacktestScopeReview(report){
+  if(report.status==='unavailable')return box('回测样本与适用范围',report.reason);
+  const labels={inSample:'样本内',outOfSample:'样本外',unassigned:'未划入内外样本',
+    'index-up':'上证上涨日','index-down':'上证下跌日','index-flat':'上证持平日',unknown:'市场环境未知',
+    fourteen:'十四条件',bazi:'八字战法',gpt:'GPT策略',python:'Python策略'};
+  const percent=v=>finite(v)?number(v)+'%':'未计算';
+  const roster=report.roster;
+  const archive=roster.listedSample;
+  const result=box('回测样本与适用范围',null,
+    n('p',roster.note),
+    facts([['输入交易日',roster.requestedDates],['名册缺失日',arr(roster.missingDates).length],['晚到记录',roster.lateKnownRows],
+      ['无法解释的进入',roster.unexplainedEntryCount],['无法解释的退出',roster.unexplainedExitCount],
+      ['收盘名册凭据',archive?archive.day+' · '+archive.source+' · 名册 '+archive.rosterCount+' 只 · 成功核价 '+archive.quotedCount+' 只':'无可核对的同日名册']]));
+  if(arr(roster.knownDates).length)result.append(detail('查看逐日名册',
+    dataTable([['交易日',r=>r.date],['覆盖',r=>r.rosterCount],['停牌',r=>r.suspended],
+      ['退市',r=>r.delistings],['缺主数据',r=>r.masterMissing],['晚到',r=>r.lateKnown]],roster.knownDates)));
+  for(const [window,review] of Object.entries(report.windows)){
+    const {market,resonance}=review, index=market.index;
+    if(!market.environments.some(group=>group.signals)&&!resonance.counts.opportunities)continue;
+    const marketRows=market.environments.flatMap(group=>Object.entries(group.systems)
+      .filter(([,row])=>row.signals).map(([id,row])=>({...row,name:labels[group.name],system:labels[id]})));
+    const c=resonance.counts;
+    const sample=detail(labels[window]||window,
+      n('h3','市场环境与收益'),n('p',market.note),
+      n('p',index?index.source+' '+index.symbol+' · '+index.from+' 至 '+index.through+' · 接收 '+clock(index.receivedAt):
+        '缺少同日上证指数回执，市场环境保持未知。'),
+      facts(market.environments.map(group=>[labels[group.name],group.dates+' 个交易日'])),
+      marketRows.length?dataTable([['市场',r=>r.name],['策略',r=>r.system],['信号',r=>r.signals],['收益样本',r=>r.matured],
+        ['成交受阻',r=>r.blocked],['净均值',r=>percent(r.meanNetReturnPct)],['胜率',r=>percent(r.winRatePct)],
+        ['最大样本亏损',r=>r.worstLoss?percent(r.worstLoss.netReturnPct)+' · '+r.worstLoss.symbol+' '+r.worstLoss.signalDate:'—']],marketRows):
+        n('p','原策略暂无可用于本窗口分层的通过信号。'),
+      n('h3','多策略共振对照'),n('p',resonance.note),
+      facts([['共同证券日',c.opportunities],['同条件可比较',c.comparable],['独立判断缺失',c.unknownDecisions],
+        ['事前回执不足',c.receiptUnavailable],['执行证据不足',c.executionUnavailable],['执行证据冲突',c.conflictingExecution]]),
+      resonance.comparisons.some(r=>r.pairedDates)?dataTable([['策略',r=>labels[r.system]],['配对日',r=>r.pairedDates],
+        ['共振净均值',r=>percent(r.coMean)],['单策略净均值',r=>percent(r.singleMean)],
+        ['差值百分点',r=>number(r.differencePctPoints)],['剔除重叠窗口',r=>r.overlappingWindowsSkipped]],
+        resonance.comparisons):n('p','尚无同日、同费用且双方都有样本的比较窗口。'));
+    sample.open=window==='outOfSample'||window==='unassigned';
+    result.append(sample);
+  }
+  return result;
+}
 function backtest(ctx,experimentsOnly=false){
   return monitoredStudy(ctx,'/api/research/complete-run','完整实验任务',scoped=>backtestBench(scoped,experimentsOnly));
 }
@@ -752,7 +804,7 @@ function backtestBench(ctx,experimentsOnly){
   w.action('仅扫描形态与条件',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/research/scan',(i.history||i));});
   w.action('仅重建研究账本',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/research/ledger',(i.history||i));});
   w.action('原策略历史对照',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/reference-strategy-research',(i.history?i:{history:i}));});
-  w.action('原策略同条件回放',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/research/complete-run',{...(i.history?i:{history:i}),includeStrategyComparison:true});},{freezeAuto:true});
+  w.action('原策略同条件回放',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/research/complete-run',{...(i.history?i:{history:i}),includeStrategyComparison:true});},{freezeAuto:true,isIndependentInput:()=>imported.chosen()});
   w.action('多期限原回测',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/research/complete-run',{...(i.history?i:{history:i}),includeHoldingPeriodComparison:true});},{freezeAuto:true});
   root.append(w.body);
   if(experimentsOnly)return root;

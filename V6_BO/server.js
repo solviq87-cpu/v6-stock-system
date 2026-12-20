@@ -25863,7 +25863,7 @@ function handle(req, res, u, body) {
       };
     }
   }
-  if (p==='/api/diag'||p==='/api/signals/evidence'||p==='/api/close-review-evidence'||p==='/api/investment-assistant/history') {
+  if (p==='/api/diag'||p==='/api/signals/evidence'||p==='/api/close-review-evidence'||p==='/api/investment-assistant/history'||p==='/api/investment-assistant') {
     res.setHeader('Cache-Control','no-store');
     const reject=(status,error)=>{
       res.writeHead(status,{'Content-Type':'application/json; charset=utf-8',...(status===405?{Allow:'GET'}:{})});
@@ -25873,6 +25873,8 @@ function handle(req, res, u, body) {
     const keys=u.searchParams;
     if(keys.getAll('token').length>1||keys.has('token')&&keys.get('token')!==req.__tok)
       return reject(400,'请使用同一会话读取原始记录');
+    if(p==='/api/investment-assistant'&&[...keys.keys()].some(key=>key!=='token'))
+      return reject(400,'投资助手摘要不接受额外筛选条件');
     if(p==='/api/signals/evidence'&&['code','date','id','limit'].some(k=>keys.getAll(k).length>1))
       return reject(400,'同一次读取只能指定一组证券及信号证据');
     if(p==='/api/close-review-evidence'&&(['list','date','retained'].some(k=>keys.getAll(k).length>1)||
@@ -28533,6 +28535,9 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const projection=req.method==='GET';
     if(!projection&&req.method!=='POST')return reply(405,{ok:false,error:'请求方法无效'});
     if(!requireEditor(res,req.__tok,req))return;
+    const tokens=u.searchParams.getAll('token');
+    if(tokens.length>1||tokens.some(t=>t!==req.__tok)||!projection&&[...u.searchParams.keys()].some(k=>k!=='token'))
+      return reply(400,{ok:false,error:'请在同一编辑会话中仅通过正文选择账户操作'});
     try{
       let b;
       if(projection){
@@ -28555,6 +28560,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         }
       }else b=JSON.parse(body||'{}');
       if(typeof b?.accountId!=='string'||!/^[A-Za-z0-9_-]{1,40}$/.test(b.accountId))throw Error('账户ID无效');
+      if(!projection&&Object.hasOwn(b,'token')&&b.token!==req.__tok)throw Error('账户操作会话与登录身份不一致');
+      if(!projection&&b.action==='risk-evidence-status'&&
+        (!b.query||typeof b.query.symbol!=='string'||typeof b.query.tradeDate!=='string'||
+         Object.keys(b.query).some(k=>!['symbol','tradeDate','observedAt'].includes(k))))throw Error('请指定唯一证券和交易日');
       const readOnly=['read','audit','reconcile','risk-evidence-status','preview-risk-evidence-import'].includes(b.action);
       if(isReplica()&&!readOnly)throw Error('副本实例禁止写入权威订单账户');
       const file=path.join(process.env.V6_ORDER_ACCOUNTS_DIR||path.join(__dirname,'data','order-accounts'),b.accountId+'.json');
@@ -29341,6 +29350,15 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       publicReview:(code,day,asOf)=>{
         const study=dabankeReview.summary(day,'收盘');
         return study?.day===day&&study.knownAt<=asOf&&study.facts[code]?{day,knownAt:study.knownAt,source:'打板客同日公开复盘',facts:study.facts[code]}:null;
+      },
+      closeInputs:(code,day,asOf)=>{
+        const scan=closeScanRuntime?.read();
+        if(!scan||scan.day!==day||scan.knownAt>asOf||!scan.reportedBars.has(code))return null;
+        const quote=scan.reportedBars.get(code).quote,context=scan.contexts.get(code);
+        if(quote.code!==code)return null;
+        return {code,day,snapshotId:scan.snapshotId,knownAt:scan.knownAt,close:quote.price,
+          financials:context?.financials,cash:context?.cash,benchmark:scan.benchmark,
+          canTrade:false,canNotify:false};
       },
       closeMember:(code,day)=>{
         const watch=marketRecovery().display().closeWatch;

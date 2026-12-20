@@ -1461,6 +1461,27 @@ function authority(ctx) {
       throw Error('模拟账户回执未确认，请重新读取并核对账户。');
     return r.result;
   };
+  // A mutation receipt alone cannot establish that the selected account
+  // still points at the same persisted version. Never replay a lost write.
+  async function verifyChange(p,receipt,revision){
+    ensure(p);
+    readTurn++;
+    resetCoverage();
+    preview=null;
+    importButton.disabled=true;
+    if(!Number.isSafeInteger(revision)||receipt?.revision!==revision||
+       typeof receipt.fingerprint!=='string'||!/^[a-f0-9]{64}$/.test(receipt.fingerprint))
+      throw Error('未确认账户写入版本，请重新读取，勿重复提交。');
+    const fresh=await call(p,'read');
+    if(fresh.revision!==revision||fresh.fingerprint!==receipt.fingerprint){
+      current=null;output.replaceChildren();status.textContent='账户版本已变化，请重新读取。';
+      throw Error('保存回执与最新账户版本不一致，请重新核对，勿重复提交。');
+    }
+    const reconciliation=await call(p,'reconcile');
+    if(reconciliation.accountRevision!==revision)throw Error('账务核验版本已变化，请重新读取。');
+    show(fresh,reconciliation);
+    status.textContent=p.accountId+' · 已回读账户版本 '+revision;
+  }
   let readTurn=0;
   async function audit(afterSequence=0){
     const p=plan(),turn=++readTurn;
@@ -1556,7 +1577,9 @@ function authority(ctx) {
     const draft=fields.map(([key])=>String(values.get(key)??''));
     review(ctx,host,'保存账户风险边界','目标 '+p.accountId+' · 版本 '+before.revision+' · '+changes.join('，')+'。不会创建或成交任何委托。',async()=>{ensure(p);
       if(fields.some(([key],i)=>policyInputs[key].value!==draft[i]))throw Error('参数已修改，请重新预览。');
-      const result=await call(p,'configure',{configuration:{expectedRevision:before.revision,riskPolicy}});if(live(p))show(result);return{msg:'统一风险边界已保存'};});return{note:'请在上方核对并确认。'};
+      const result=await call(p,'configure',{configuration:{expectedRevision:before.revision,riskPolicy}});if(result.riskPolicy?.version!==riskPolicy.version||fields.some(([k])=>(result.riskPolicy?.[k]??null)!==(riskPolicy[k]??null)))
+        throw Error('风险上限与预览不符，请重新核对。');
+      await verifyChange(p,result,before.revision+1);return{msg:'统一风险边界已保存'};});return{note:'请在上方核对并确认。'};
   }));
   const optional=el('details',{class:'fy-details'},el('summary',{},'补充账户结算或风险凭据（可选）'));host.append(optional);
   const settlementFile=input('settlement','','file',{accept:'.json,application/json'});settlementFile.addEventListener('change',()=>{generation++;preview=null;importButton.disabled=true;evidenceOutput.replaceChildren();});
@@ -1574,7 +1597,7 @@ function authority(ctx) {
       if(records.length!==1||records[0].symbol!==settlement.symbol||records[0].effectiveDate!==settlement.effectiveDate||
          !Number.isSafeInteger(records[0].accountRevision)||records[0].accountRevision>result.revision)
         throw Error('结算回执未匹配，请重新读取账户核对。');
-      show(result);
+      await verifyChange(p,result,before.revision+(prior?0:1));
       const msg=prior||records[0].accountRevision!==result.revision?'已核对原结算记录，未重复入账':'权益结算已入账';
       output.prepend(notice(msg+' · '+settlement.symbol+' · 版本 '+records[0].accountRevision));
       return{msg};
@@ -1583,8 +1606,11 @@ function authority(ctx) {
   const evidenceFile=input('evidence','','file',{accept:'.json,application/json'}),evidenceOutput=el('div'),importButton=action('导入已预检证据',()=>{
     const stored=preview;if(!stored||!live(stored)||evidenceFile.files[0]!==stored.file)return ctx.notify('请先预检当前账户与文件','info');
     review(ctx,host,'导入 '+stored.records.length+' 条风险证据','目标账户 '+stored.accountId+' · 预检版本 '+stored.revision+'。证据齐备不代表允许开仓。',async()=>{ensure(stored);if(preview!==stored||evidenceFile.files[0]!==stored.file)throw Error('预检上下文已变更。');preview=null;importButton.disabled=true;const result=await call(stored,'import-risk-evidence-batch',{expectedRevision:stored.revision,evidenceList:stored.records});
-      if(result.revision!==stored.revision+1)throw Error('导入版本未确认，请重新读取账户。');
-      show(result);evidenceOutput.firstElementChild.replaceWith(notice(stored.accountId+' · 已导入 '+stored.imported+' 条 · 账户版本 '+result.revision));return{msg:'证据批次已导入'};});
+      if(result.revision!==stored.revision+1||!Array.isArray(result.riskEvidence)||
+         stored.records.some(r=>!result.riskEvidence.some(x=>x.kind===r.kind&&x.version===r.version&&
+           x.provider===r.provider&&x.sourceRecordId===r.sourceRecordId&&x.tradeDate===r.tradeDate)))
+        throw Error('导入版本或证据引用未确认，请重新读取账户。');
+      await verifyChange(stored,result,stored.revision+1);evidenceOutput.firstElementChild.replaceWith(notice(stored.accountId+' · 已导入 '+stored.imported+' 条 · 账户版本 '+result.revision));return{msg:'证据批次已导入'};});
   },'primary');importButton.disabled=true;
   evidenceFile.addEventListener('change',()=>{generation++;preview=null;importButton.disabled=true;evidenceOutput.replaceChildren();});
   optional.append(panel('风险证据入库','只有同一账户、同一文件的有效预检才能导入；每批1至100条。',field('证据 JSON 数组',evidenceFile),el('div',{class:'fy-toolbar'},action('预检文件',async()=>{
@@ -1619,6 +1645,7 @@ function authority(ctx) {
     if(turn!==checkTurn)return {note:'查询条件已更改，请重新核对'};
     const checks=result?.checks;
     if(result?.symbol!==query.symbol||result.tradeDate!==query.tradeDate||!Number.isSafeInteger(result.accountRevision)||
+       result.paperOnly!==true||result.verifiedLive!==false||checks?.length!==2||
        !Array.isArray(checks)||!['sector','previous-close'].every(k=>checks.some(r=>r.kind===k))||
        checks.some(r=>typeof r.ready!=='boolean'||typeof r.required!=='boolean')||
        result.evidenceReady!==checks.every(r=>r.ready))throw Error('风险证据与查询不匹配，请重新核对。');

@@ -468,6 +468,54 @@ def build():
     fields['FD102']=fresh_fields['FD102']
     proofs.update(dict.fromkeys(['RT044','RT045','FD102'],'fayo-1149-candidate-cards.json'))
     proofs.update(dict.fromkeys(core_tasks,integrated_file))
+    supply_file='fayo-1149-supply.json'
+    supply=json.loads(read(supply_file))
+    _,supply_routes,touched=evidence(tasks,report,supply)
+    require(touched=={'RT020','RT060'} and all(supply_routes[k]=='已读取' for k in touched)
+            and supply['snapshot']==core['snapshotId'] and len(supply['samples'])==2
+            and {x['symbol'] for x in supply['samples']}=={x['code'] for x in core['paths']},
+            '自动研究与投资助手入口或批次不一致')
+    for x in supply['samples']:
+        data=x['fields']
+        cash=data['freeCashflow']
+        require(x['barCount']==120 and x['historyCalls']==0 and sum(x['byRule'].values())==36
+                and re.fullmatch('[a-f0-9]{64}',x['inputHash']) and x['knownAt']<=x['asOf']
+                and set(data)=={'roePct','debtAssetsPct','freeCashflow'}
+                and all(f['code']==x['symbol'] and f['availableAt']<=x['knownAt']
+                        and f['reportDate']<=f['publicationDate']<=supply['day']
+                        and f['evidenceId'][:12] in ' '.join(x['facts']) for f in data.values())
+                and abs(cash['value']-(cash['operatingCashCny']-cash['capexCashCny']))<0.005,
+                '研究输入证据、时点或现金流不一致')
+    routes['RT020']=supply_routes['RT020']
+    assistant_file='fayo-1149-assistant-boundary.json'
+    assistant=json.loads(read(assistant_file))
+    require(assistant['status']=='passed-isolated-ui' and assistant['viewports']==[1440,390]
+            and any('设置版本' in f for f in supply['assistantFacts']), '助手预览或权限隔离缺失')
+    proofs.update(RT020=supply_file,C39=assistant_file)
+    authority_file='fayo-1149-authority.json'
+    account=json.loads(read(authority_file))
+    authority_tasks={'FN040','FN041','FN042','FN044','FN045','FN046','RT078'}
+    require(account['scope']=='disposable-paper-only' and account['brokerConnected'] is False
+            and account['snapshot']==core['snapshotId'] and account['day']==scan['day']
+            and account['revisions']==[1,2,3,3] and account['auditRows']==0 and account['sectorCap']==25
+            and account['ready']==[False,True] and account['unchangedOther'] is True
+            and account['members']==50 and account['day']<account['publishedAt'][:10]<account['queryDay']
+            and all(re.fullmatch('[a-f0-9]{64}',account[k]) for k in ('sourceId','evidenceId'))
+            and set(account['rejected'])=={'invalid-batch','stale-revision','empty-settlement','mixed-session','query-override'},
+            '模拟账户版本、风控证据或幂等边界缺失')
+    proofs.update(dict.fromkeys(authority_tasks,authority_file))
+    radar_file='fayo-1149-radar-native.json'
+    radar=json.loads(read(radar_file))
+    radar_tasks={'R01','R02','R07'}
+    require(radar['day']==scan['day'] and radar['observed']==scan['counts']['observed']
+            and [(x['role'],x['width']) for x in radar['scopes']]==[('edit',1440),('view',390)]
+            and all(x['day']==scan['day'] and x['marketOverview'] and x['wrongDayStatus']==400
+                    and x['historicalQueue'] is None and x['historicalProgress'] is None
+                    and x['historyStatus']=='not-yet-observed' and x['archivedRows']==0 for x in radar['scopes']),
+            '雷达授权、历史隔离或进度不符')
+    proofs.update(dict.fromkeys(radar_tasks,radar_file))
+    require((authority_tasks|radar_tasks|{'RT020','C39'})<=tasks.keys()-signed-trading-external-outside,
+            '新增证据与锁定范围重叠')
     chain_file = 'fayo-1149-cache-chain.json'
     chain = json.loads(read(chain_file))
     cache_routes = dict(RT061='cache-ledger',RT062='cache-scan',RT068='disk-ledger',RT069='disk-save',RT070='disk-scan')
@@ -493,6 +541,14 @@ def build():
     for k, r in tasks.items():
         entry = dict(id=k, signed=k in signed)
         issues = list(problems.get(k, []))
+        if k in ('STR04','STR05','STR09'):
+            entry['reviewProof']='fayo-1149-strategy-scope.json'
+        elif k=='R06':
+            entry['reviewProof']=radar_file
+        elif k=='C40':
+            entry['reviewProof']=supply_file
+        elif k in ('C28','FN043'):
+            entry['reviewProof']=authority_file
         if k in ('C03','C06','C20'):
             entry['reviewProof'] = link_file
         if k in cache_business:
@@ -517,6 +573,12 @@ def build():
             status, reason = 4, 'D24' if k in external else 'E43'
         elif k == 'FN029':
             status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
+        elif k in authority_tasks:
+            status, reason = 0, '临时模拟账本审计、配置、预检、导入及状态回读，版本与拒绝路径核对，未连接券商'
+        elif k in radar_tasks:
+            status, reason = 0, '编辑与查看双宽原雷达、行情总览、审查历史无当日进度，未证明有信号回执'
+        elif k in ('C39','RT020'):
+            status, reason = 0, '助手预览及原设置回读，分页冲突、撤销和异常恢复已核，未验证真实发送'
         elif k in book_tasks:
             status, reason = 0, 'C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据'
         elif k=='FN015':
@@ -570,9 +632,17 @@ def build():
     matches = sum(s == 'ok' for f in fields.values() for s in f.values())
     totals = dict(read=passed, outstandingRoutes=68-passed, exactFields=matches, outstandingFields=297-matches,
                   distinctFieldGaps=sum(any(s != 'ok' for s in f.values()) for f in fields.values()))
+    pending={}
+    for item in result:
+        if item['state'] in (2,4):
+            module=tasks[item['id']]['执行模块']
+            group=pending.setdefault(module,dict(integration=[],development=[]))
+            group['integration' if item['state']==2 else 'development'].append(item['id'])
+    require(sum(len(ids) for module in pending.values() for ids in module.values())==
+            counts[STATES[1]]+counts[STATES[3]],'待办按原模块核算不平')
     return dict(source='fayo-168-20261217/items.csv', proof=proof, signed=453, total=1229,
                 states={i: s for i, s in enumerate(STATES, 1)}, counts=counts,
-                candidateRun=fresh_totals, candidateVerified=counts[STATES[0]]-453, totals=totals, tasks=result)
+                remainingByModule=pending, candidateRun=fresh_totals, candidateVerified=counts[STATES[0]]-453, totals=totals, tasks=result)
 
 
 if __name__ == '__main__':

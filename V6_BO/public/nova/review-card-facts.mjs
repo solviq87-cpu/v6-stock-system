@@ -39,6 +39,34 @@ export function verifyArchiveReceipt(raw,code){
     (a.receiverConfirmed&&a.gatewayAccepted!==true))throw Error('研究档案来源、版本或原始时点未通过核对');
  return a;
 }
+// The fiscal date and the first time we could read the filing are distinct.
+// Keep the statement and cash-flow document identities visible together.
+export function statementFacts(s,code,day,snapshotId,asOf){
+ if(!s||s.symbol!==code||s.day!==day||s.snapshotId!==snapshotId||!/^[a-f0-9]{24}$/.test(snapshotId)||
+    !Number.isSafeInteger(asOf)||asOf>Date.now()||!Number.isSafeInteger(s.knownAt)||s.knownAt>asOf||
+    s.canTrade!==false||s.canNotify!==false||s.researchOnly!==true)return [];
+ const roe=s.fields?.roePct,debt=s.fields?.debtAssetsPct,cash=s.fields?.freeCashflow;
+ const valid=x=>x?.code===code&&Number.isFinite(x.value)&&x.verifiedExternal===false&&
+  isStrictDateString(x.reportDate)&&isStrictDateString(x.publicationDate)&&x.reportDate<=x.publicationDate&&
+  x.publicationDate<=day&&Number.isSafeInteger(x.availableAt)&&x.availableAt<=s.knownAt&&
+  x.availableAt>=Date.parse(x.publicationDate+'T00:00:00+08:00')&&x.recordedAt===x.availableAt;
+ const hash=roe?.evidenceId?.split?.(':')?.[0];
+ if(!/^[a-f0-9]{64}$/.test(hash)||![roe,debt].every((x,i)=>valid(x)&&x.periodKind==='period'&&
+    x.source==='eastmoney-financials'&&x.unit==='percent'&&x.reportDate===roe.reportDate&&
+    x.publicationDate===roe.publicationDate&&x.evidenceId===hash+'::'+x.reportDate+':'+(i?'debtAssetsPct':'roePct')))return [];
+ const rows=['东方财富 · '+code+' · 报告期 '+roe.reportDate+' · 披露 '+roe.publicationDate+
+  ' · 加权净资产收益率 '+roe.value+'% · 资产负债率 '+debt.value+'% · 原件 '+hash.slice(0,12)];
+ if(valid(cash)&&cash.unit==='CNY'&&cash.source==='eastmoney-cashflow'&&cash.reportDate===roe.reportDate&&
+   cash.publicationDate===roe.publicationDate&&/^[a-f0-9]{64}$/.test(cash.rawHash)&&
+   cash.evidenceId===cash.rawHash+':'+hash+':'+roe.reportDate+':freeCashflow'&&
+   Number.isFinite(cash.operatingCashCny)&&Number.isFinite(cash.capexCashCny)&&cash.capexCashCny>=0&&
+   Math.round(cash.operatingCashCny*100)-Math.round(cash.capexCashCny*100)===Math.round(cash.value*100))
+  rows.push('自由现金流 '+cash.value+' 元 · 经营现金净额 '+cash.operatingCashCny+
+   ' 元减购建支出 '+cash.capexCashCny+' 元 · 原件 '+cash.rawHash.slice(0,12));
+ rows.push('批次 '+snapshotId+' · 证据截至北京时间 '+new Date(s.knownAt+28800000).toISOString().slice(0,19).replace('T',' ')+
+  ' · 仅供当前研究，不证明历史决策时已取得。');
+ return rows;
+}
 export function reviewCardFacts(id,table,raw,{code,date,scan}){
  const facts=[];
  if(id==='C01'||id==='C12'){
@@ -152,6 +180,7 @@ export function reviewCardFacts(id,table,raw,{code,date,scan}){
   const measured=table['/api/research/automatic-evidence']?.result;
   if(measured?.scope==='closing-measurements'&&measured.day===date&&measured.symbol===code&&
      measured.canTrade===false&&measured.canNotify===false&&measured.researchOnly===true){
+   facts.push(...statementFacts(measured.statements,code,date,scan?.snapshotId,measured.asOf));
    const {matched,research_candidate:candidates=[],not_matched:miss,insufficient_data:gap}=measured.byRule;
    facts.push(date+' '+code+' · '+measured.provider+' 未复权日线 '+measured.barCount+' 根 · '+
      measured.observations.map(x=>x.name+' '+x.value+x.unit).join(' · '),

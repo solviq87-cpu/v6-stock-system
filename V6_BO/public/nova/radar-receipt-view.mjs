@@ -11,6 +11,10 @@ const text=v=>typeof v==='string'&&v.trim()===v&&v.length>0&&v.length<=160;
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const positive=v=>finite(v)&&v>0;
 const recent=(at,now)=>time(at)&&time(now)&&at<=now&&now-at<=15000;
+export function radarDisplayClock(asOf,wallNow,elapsedMs){
+ const valid=time(asOf)&&time(wallNow)&&asOf<=wallNow+15000&&finite(elapsedMs)&&elapsedMs>=0;
+ return {valid,now:valid?Math.max(wallNow,asOf+Math.floor(elapsedMs)):wallNow};
+}
 const names={'radar/market-discovery':'市场异动','radar/prior-high':'突破前高','radar/small-up':'连续小阳观察','radar/flow-trend':'资金趋势','radar/limit-observation':'涨停观察'};
 // These are the six original targets. Similar native N-limit/platform shapes
 // do not substitute for the independent N-reversal or WEB box definitions.
@@ -100,7 +104,7 @@ export function scanReadout(radar,now){
  const same=v=>time(v)&&v<=at&&chinaDay(v)===d,w=p.work;
  let status='原公开队列状态未知';
  if(p.currentDay===true&&chinaDay(now)===d&&count(w?.pending)&&w.pending<=6500&&same(w.reportedAt)){
-  if(w.status==='failed'&&['capacity-exceeded','observation-failed'].includes(w.failure))status='原公开队列报告失败 · '+(w.failure==='capacity-exceeded'?'容量超限':'观察失败');
+  if(w.status==='failed'&&['capacity-exceeded','observation-failed'].includes(w.failure))status=(recent(w.reportedAt,now)?'原公开队列报告失败':'原公开队列上次报告失败')+' · '+(w.failure==='capacity-exceeded'?'容量超限':'观察失败');
   else if(w.pending===0&&w.status==='queue-empty-reported')status='原队列曾报告为空，非全市场扫描完成';
   else if(w.pending>0&&['pending-reported','pending-unconfirmed'].includes(w.status))status=(w.status==='pending-reported'&&recent(w.reportedAt,now)?'原队列报告待处理 ':'上次报告待处理（时效待核验） ')+w.pending+' 只';
   if(status!=='原公开队列状态未知')status+=' · '+dateTime(w.reportedAt);
@@ -126,6 +130,7 @@ export function runtimeLogReadout(radar,now){
  const d=radar?.day,at=radar?.asOf,p=radar?.scanProgress,l=p?.runtimeLog;
  const unavailable=['公开运行日志不可用；本进程不提供历史日志。'];
  if(!day(d)||chinaDay(now)!==d||!time(at)||at>now||p?.schemaVersion!==1||p.day!==d||p.scope!=='original-public-radar-readout'||p.canTrade!==false||
+    p.currentDay!==true||p.fullMarketCertified!==false||p.progressPercent!==null||
     l?.schemaVersion!==1||l.scope!=='original-public-runtime-log'||l.day!==d||l.persistent!==false||l.canTrade!==false||
     typeof l.truncated!=='boolean'||!Array.isArray(l.entries)||l.entries.length>48||l.truncated&&l.entries.length!==48)return unavailable;
  const rows=[];let last=0;
@@ -239,6 +244,19 @@ export function publicReadoutClocks(radar,now){
  if(p?.scope==='original-public-radar-readout'&&p.day===radar.day&&p.currentDay===true&&p.publicationCoverage&&recent(p.publicationCoverage.receivedAt,now)&&publicationCoverageLines(p.publicationCoverage,radar.day,radar.asOf,now).length>1)out.push(p.publicationCoverage.receivedAt);
  for(const row of Array.isArray(radar?.items)?radar.items:[]){const r=row?.publicStrategyReview;if(r?.scope==='original-public-journal-strategy-review'&&r.day===radar.day&&r.available===true&&Array.isArray(r.rules)&&r.rules.length<=24)for(const x of r.rules)if(x?.state==='current-source-time-aligned'&&recent(x.quoteAt,now))out.push(x.quoteAt);}
  return out;
+}
+
+export function radarSourceRules(source,selectedDay,asOf){
+ if(!day(selectedDay)||!time(asOf)||!Array.isArray(source?.strategyEvidence))return [];
+ const rules=new Map();
+ for(const hit of source.strategyEvidence){
+  if(!text(hit?.id)||!text(hit.version)||!text(hit.source)||!time(hit.firstSeenAt)||!time(hit.quoteAt)||
+     hit.quoteAt>hit.firstSeenAt||hit.firstSeenAt>asOf||chinaDay(hit.quoteAt)!==selectedDay||
+     chinaDay(hit.firstSeenAt)!==selectedDay)continue;
+  const key=JSON.stringify([hit.id,hit.version]),old=rules.get(key);
+  if(!old||hit.firstSeenAt<old.firstSeenAt)rules.set(key,hit);
+ }
+ return [...rules.values()];
 }
 const statuses={'pending-close':'下一交易日待收盘','calendar-unknown':'交易日历未知','archive-incomplete':'原档案不完整','original-anchor-unknown':'首次原价口径待核验','awaiting-root-bound-outcome':'待原根绑定回执','outcome-archive-unavailable':'结果档案不可用','missing-bar':'原日线缺失','awaiting-review':'待复盘','invalid-bar':'原日线异常','conflict':'日线来源冲突','suspended-or-no-volume':'停牌或无成交量','basis-unknown':'复权口径未知','volume-unknown':'成交量未知','corporate-action-unknown':'公司行为证据未知','invalid-return':'价格变化不可计算','invalid-outcome':'结果身份待核验','observed-price-change':'已取得原价格变化'};
 function sessionRangeLine(x,a){

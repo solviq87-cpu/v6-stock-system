@@ -1,0 +1,66 @@
+'use strict';
+
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {reviewNativeBacktest}=require('../src/strategy/native-backtest-review');
+const {SYSTEMS}=require('../src/core/independent-strategy-attribution');
+
+const days=['2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11','2026-12-14','2026-12-15'];
+const source={source:'tencent-index',symbol:'sh000001',retrievedAt:10,rawHash:'example',
+ records:days.map((tradeDate,i)=>({tradeDate,shanghaiClose:[10,11,9,9,10,9,8][i]}))};
+const history={asOf:days.at(-1),stocks:[{bars:days.map(date=>({date}))}]};
+const costs={feeBps:8,slippageBps:10,sellTaxBps:5};
+function signalGroup(symbol,day,net,passes,{late=false,conflicting=false}={}){
+ return SYSTEMS.map((system,i)=>{
+  const verdict=passes.includes(system)?'pass':'fail';
+  const opportunity={status:'paper-estimate',entryDate:days[day+1],exitDate:days[day+2],
+   netReturnPct:i===3&&conflicting?net+1:net,costAssumptions:costs};
+  return {symbol,signalDate:days[day],system,verdict,evaluatorVersion:'v1',
+   receipt:{status:late&&i===0?'invalid-or-late':'declared-before-entry'},
+   opportunity,outcome:verdict==='pass'?opportunity:{status:'not-evaluated'}};
+ });
+}
+function scope(records){
+ return reviewNativeBacktest(history,{}, {dataFingerprint:'example',replay:{windows:{outOfSample:{records}}}}, {index:source});
+}
+
+test('STR04 uses original net outcome and risk in matching index direction and preserves empty regimes',()=>{
+ const r=scope([...signalGroup('600000',1,-2,['fourteen']),...signalGroup('600000',2,4,['fourteen'])]);
+ const environments=r.windows.outOfSample.market.environments;
+ const up=environments.find(x=>x.name==='index-up'),down=environments.find(x=>x.name==='index-down');
+ assert.equal(up.systems.fourteen.meanNetReturnPct,-2);
+ assert.equal(up.systems.fourteen.lossCount,1);
+ assert.equal(up.systems.fourteen.worstLoss.signalDate,days[1]);
+ assert.equal(down.systems.fourteen.meanNetReturnPct,4);
+ assert.equal(down.systems.fourteen.worstLoss,null);
+ assert.equal(environments.find(x=>x.name==='index-flat').systems.fourteen.meanNetReturnPct,null);
+ assert.equal(r.canTrade,false);
+});
+
+test('STR05 only pairs comparable cohorts and skips late, conflicting and overlapping windows',()=>{
+ const a=['fourteen','bazi'],b=['fourteen'];
+ const r=scope([
+  ...signalGroup('600000',0,6,a),...signalGroup('600001',0,2,b),
+  ...signalGroup('600000',1,15,a),...signalGroup('600001',1,2,b),
+  ...signalGroup('600000',2,100,a,{late:true}),...signalGroup('600001',2,100,b,{conflicting:true}),
+  ...signalGroup('600000',3,-2,a),...signalGroup('600001',3,0,b),
+ ]);
+ const v=r.windows.outOfSample.resonance,selected=v.comparisons.find(x=>x.system==='fourteen');
+ assert.equal(v.counts.comparable,6);
+ assert.equal(v.counts.receiptUnavailable,1);
+ assert.equal(v.counts.conflictingExecution,1);
+ assert.equal(selected.overlappingWindowsSkipped,1);
+ assert.equal(selected.coMean,2);
+ assert.equal(selected.singleMean,1);
+ assert.equal(selected.differencePctPoints,1);
+ assert.equal(v.effectVerified,false);
+});
+
+test('STR09 keeps roster coverage unknown despite a separately observed market denominator',()=>{
+ const roster={breadth:{day:history.asOf,source:'archive',total:5000,observed:4990,knownAt:9}};
+ const r=reviewNativeBacktest(history,{}, {dataFingerprint:'example',replay:{windows:{}}}, {roster});
+ assert.equal(r.roster.status,'unknown');
+ assert.equal(r.roster.fullHistoricalUniverseVerified,false);
+ assert.equal(r.roster.listedSample.rosterCount,5000);
+ assert.deepEqual(r.roster.missingDates,days);
+});

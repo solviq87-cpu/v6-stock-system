@@ -165,3 +165,21 @@ test('watch read validates the exact stored price condition on every linked card
   assert.equal(read(14.63),'invalid');
  }
 });
+
+test('C40 financial statement and capital expenditure are strictly bound to the selected batch and period',async()=>{
+ const {statementFacts}=await import('../public/nova/review-card-facts.mjs');
+ const {readFileSync}=await import('node:fs');
+ const proof=JSON.parse(readFileSync(new URL('../../docs/validation/fayo-1149-supply.json',import.meta.url)));
+ for(const row of proof.samples){
+  const s={symbol:row.symbol,day:proof.day,snapshotId:proof.snapshot,fields:row.fields,knownAt:row.knownAt,
+   researchOnly:true,canTrade:false,canNotify:false};
+  const facts=patch=>statementFacts({...s,...patch},row.symbol,proof.day,proof.snapshot,row.asOf);
+  assert.deepEqual(facts({}),row.facts.slice(0,3));
+  for(const bad of [{symbol:'000001'},{knownAt:row.asOf+1},{canTrade:true},{snapshotId:'mismatch'}])
+   assert.deepEqual(facts(bad),[]);
+  for(const bad of [{reportDate:'2025-09-30'},{source:'other'},{value:0},{evidenceId:'wrong'}]){
+   const result=facts({fields:{...s.fields,freeCashflow:{...s.fields.freeCashflow,...bad}}});
+   assert.equal(result.some(x=>x.includes('自由现金流')),false);
+  }
+ }
+});

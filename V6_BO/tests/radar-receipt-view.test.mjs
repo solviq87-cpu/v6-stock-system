@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import a from 'node:assert/strict';
-import {firstRadarOrigin,notificationReceiptLines,runtimeLogReadout,publicationProgress,scanReadout,strategyReadout,publicReadoutClocks,nextSessionReadout,createNextSessionReader} from '../public/nova/radar-receipt-view.mjs';
+import {radarDisplayClock,radarSourceRules,firstRadarOrigin,notificationReceiptLines,runtimeLogReadout,publicationProgress,scanReadout,strategyReadout,publicReadoutClocks,nextSessionReadout,createNextSessionReader} from '../public/nova/radar-receipt-view.mjs';
 const d='2026-12-04',now=Date.parse(d+'T10:30:00+08:00'),at=now-1000,code='600001',target='2026-12-07',end=Date.parse(target+'T16:00:00+08:00');
 const ids=['market-discovery','prior-high','small-up','flow-trend','limit-observation'].map(x=>'radar/'+x);
 const rule=id=>({id,matched:1,checkedNoHit:0,notChecked:0,reusedMatched:0,reusedCheckedNoHit:1,reusedNotChecked:0,reusedUnknown:0});
@@ -214,4 +214,25 @@ test('Muse radar detail follows the first observation, not a more recent merged 
  a.equal(firstRadarOrigin(row,target,now+1),null);
  a.equal(firstRadarOrigin(row,d,now-1),null);
  a.equal(firstRadarOrigin({...row,firstPrice:null},d,now+1).price,null);
+});
+
+
+test('source rule evidence keeps exact versions unique and rejects cross-day or future timestamps',()=>{
+ const first={id:'radar/prior-high',version:'v1',source:'tencent',quoteAt:at-300,firstSeenAt:at};
+ const copy={...first,firstSeenAt:at+300};
+ const version={...first,version:'v2'};
+ const rows=[copy,first,version,{...version,version:'old',quoteAt:at-86400000,firstSeenAt:at-86400000},
+   {...version,version:'future',firstSeenAt:now+1}];
+ a.deepEqual(radarSourceRules({strategyEvidence:rows},d,now),[first,version]);
+ a.deepEqual(radarSourceRules({strategyEvidence:rows},target,end),[]);
+});
+
+
+test('a repaint keeps original receipt timestamps comparable as integer milliseconds',()=>{
+ const clock=radarDisplayClock(now,now,2.739);
+ a.deepEqual(clock,{valid:true,now:now+2});
+ a.match(scanReadout(radar(),clock.now)[0],/报告待处理 3 只/);
+ const elapsed=radarDisplayClock(now,now,16000.451);
+ a.match(scanReadout(radar(),elapsed.now)[0],/时效待核验/);
+ a.deepEqual(radarDisplayClock(now+15001,now,2.739),{valid:false,now});
 });

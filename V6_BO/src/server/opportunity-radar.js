@@ -471,12 +471,20 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
     // Legitimate zero needs all three: today's receipt, qualified quotes,
     // and a reconciled zero-published scan funnel. Anything missing is
     // data-unavailable with the missing items named, never valid-empty.
-    const emptyMissing=scanReceipt?.day===day&&!items.length
-      ?[...(scanReceipt.qualified>0?[]:['qualified-quotes']),
-        ...validateScanEvidence(scanReceipt.scanEvidence,{day,requireZero:true}).missing]:[];
-    return {schemaVersion:1,day,asOf:now,items,receiver,scanProgress:{...projectRadarScan({day,now,work:publicWork,receipt:publicScanReceipt,items:viewError?null:rawItems}),runtimeLog:runLog.read({day,now})},scanReceipt:scanReceipt?.day===day?scanReceipt:null,total:items.length,categories:CATEGORIES,error:viewError,
-      scope:'original-journal-observed-candidates',statusEvidenceMissing:emptyMissing,status:viewError?'partial':items.length?'observed':publicWork?.failed?'data-unavailable':publicWork?.pending>0?'scanning':scanReceipt?.day===day?(emptyMissing.length?'data-unavailable':'valid-empty'):'not-yet-observed',
-      system:{publicWork,monitor,listing,lastSuccessfulScanAt:monitor?.checkedAt||null,queue,unreadCount:receiver.status==='available'?items.filter(x=>x.unread).length:null,unreadReason:receiver.status==='available'?null:'接收状态不可用，不能当作零未读'},canTrade:false};
+    const scanProgress=projectRadarScan({day,now,work:publicWork,receipt:publicScanReceipt,items:viewError?null:rawItems});
+    const selectedReceipt=publicOnly?publicScanReceipt:scanReceipt;
+    const receipt=selectedReceipt?.day===day&&Number.isSafeInteger(selectedReceipt.checkedAt)&&
+      selectedReceipt.checkedAt<=now?selectedReceipt:null;
+    const emptyMissing=receipt&&!items.length
+      ?[...(receipt.qualified>0?[]:['qualified-quotes']),
+        ...validateScanEvidence(receipt.scanEvidence,{day,requireZero:true}).missing]:[];
+    const workStatus=scanProgress.work.status;
+    const status=viewError?'partial':items.length?'observed':workStatus==='failed'?'data-unavailable':
+      workStatus==='pending-reported'?'scanning':workStatus==='pending-unconfirmed'?'data-unavailable':
+      receipt?(emptyMissing.length?'data-unavailable':'valid-empty'):'not-yet-observed';
+    return {schemaVersion:1,day,asOf:now,items,receiver,scanProgress:{...scanProgress,runtimeLog:runLog.read({day,now})},scanReceipt:receipt,total:items.length,categories:CATEGORIES,error:viewError,
+      scope:'original-journal-observed-candidates',statusEvidenceMissing:emptyMissing,status,
+      system:{publicWork:workStatus==='unknown'?null:publicWork,monitor,listing,lastSuccessfulScanAt:monitor?.checkedAt||null,queue,unreadCount:receiver.status==='available'?items.filter(x=>x.unread).length:null,unreadReason:receiver.status==='available'?null:'接收状态不可用，不能当作零未读'},canTrade:false};
   }
   function watchState(code){restore(dayOf(clock()));const row=entries.get('private:'+code);return row?.watchCondition||null;}
   return {observe,view,watchState,updateReceiver,setWork(work){if(!Number.isSafeInteger(work?.pending)||work.pending<0||work.pending>6500)throw Error('公开观察批次无效');publicWork={...work,asOf:clock()};try{runLog.recordWork(publicWork);}catch{ /* keep original queue available */ }}};

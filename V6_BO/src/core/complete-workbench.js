@@ -99,6 +99,13 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
       if(evidenceRows>40000)throw Error('同条件完整证据超过交互预算，请使用原离线统一策略CLI；未截断结果');
       strategyComparison=describeStrategyComparison(history,native,portfolios);
       strategyComparison.executionEvidence=portfolios;
+      try{
+        const {reviewNativeBacktest,readBacktestReviewArchive}=require('../strategy/native-backtest-review');
+        strategyComparison.scopeReview=reviewNativeBacktest(history,ds,native,readBacktestReviewArchive(ds.lastDate));
+      }catch(e){
+        strategyComparison.scopeReview={schemaVersion:1,mode:'native-backtest-scope-review',status:'unavailable',
+          reason:String(e?.message||'分层与覆盖核验暂不可用').slice(0,180),canTrade:false,canTrain:false,canNotify:false};
+      }
     }catch(e){strategyComparison={schemaVersion:1,mode:'native-strategy-protocol-comparison',status:'unavailable',reason:String(e?.message||'同条件回放未完成').slice(0,180),canTrade:false,canTrain:false,canNotify:false,verifiedLive:false,eligibleForPromotion:false,weightsChanged:false};}
   }
   let eightCoreOpportunityReview;

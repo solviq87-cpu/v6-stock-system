@@ -133,3 +133,23 @@ test('financial page verifies the full exchange identity, including Shanghai STA
   fin({SECURITY_CODE:'600003',SECUCODE:'600003.SH',TRADE_MARKET:'深交所主板'})];
  assert.equal(external().normalizeFinancialPage(financial(rows),now).total,3);
 });
+test('a verified disclosure page reuses its receipt without a second request or a new clock',async()=>{
+ let calls=0;
+ const e=external(async url=>{
+  if(url.includes('RPT_LICO_FN_CPD')){calls++;return wire(financial([fin()]));}
+  throw Error('other market feeds unavailable');
+ });
+ const previous=await e.fetchAll();
+ assert.equal(calls,1);
+ const next=await e.fetchAll(previous);
+ assert.equal(calls,1);
+ assert.deepEqual(next.items.financials,previous.items.financials);
+ const {retainedFinancialPage}=require('../external_data');
+ const page=previous.items.financials;
+ assert.equal(retainedFinancialPage(previous,now+3599999),page);
+ for(const at of [now-1,now+3600000])assert.equal(retainedFinancialPage(previous,at),null);
+ for(const patch of [{mock:true},{partial:true},{simulated:true},{stale:true},{error:'missing'},{canTrade:true},{source:'other'},{knownGrowthCount:-1},{top:[]},
+   {top:[{...page.top[0],reportdate:'2000-09-30'}]}])
+  assert.equal(retainedFinancialPage({...previous,items:{financials:{...page,...patch}}},now),null);
+ assert.equal(retainedFinancialPage({...previous,fail:{financials:'rejected'}},now),null);
+});
