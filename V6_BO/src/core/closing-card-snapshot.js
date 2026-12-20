@@ -203,6 +203,15 @@ function validKey(key) {
 // into a current-session snapshot. State/mobile retain their per-field dates.
 function candidateCaptureEligible(kind, value, sourceDay, now) {
   if (kind === 'state' || kind === 'mobile') return true;
+  if (kind === 'quant' && value?.scanCoverage?.zeroHitsVerified === true) {
+    const c = value.scanCoverage;
+    if (value.board !== 'all' || value.count !== 0 || !Array.isArray(value.items) || value.items.length ||
+        value.completeForScope !== true || c.completeForScope !== true || value.hasMore || value.nextCursor ||
+        value.stockSnapshotAt !== c.stockSnapshotAt || value.stockSnapshotVersion !== c.stockSnapshotVersion ||
+        !Number.isSafeInteger(value.asOf) || value.stale || value.withdrawn || value.conflict || value.partial ||
+        !require('./candidate-scan-coverage').quantCoverage(c, value.totalScanned, c.rule5 === 'available', 0)?.zeroHitsVerified)
+      return false;
+  }
   if (!value || typeof value !== 'object' || Array.isArray(value) || value.locked || value.needAuth ||
       value.error || value.ok === false || value.freezeUnavailable) return false;
   // A live wash-trend board fallback carries the all-market list. It is a
@@ -369,7 +378,9 @@ function createClosingCardSnapshot({
         if (
           Array.isArray(next[rows]) &&
           !next[rows].length &&
-          old.value[rows]?.length
+          old.value[rows]?.length &&
+          !(rows === 'items' && key === 'quant:all' && next.scanCoverage?.zeroHitsVerified === true &&
+            next.asOf > old.value.asOf && next.stockSnapshotAt > old.value.stockSnapshotAt)
         )
           return false;
     saved[key] = { day: sourceDay, capturedAt: now, value: next };

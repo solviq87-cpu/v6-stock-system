@@ -372,3 +372,39 @@ test('a cached earlier scan received after 14:55 cannot suppress the final warmu
  assert.equal(started.length,1);await Promise.all(started);
  assert.equal(s.read('auction:all').value.items[0].code,'300001');
 });
+
+test('only a newer reconciled zero survives restart and agrees with the unpaged six-rule result',async t=>{
+ const {quantUniverse,quantCoverage}=require('../src/core/candidate-scan-coverage');
+ const {createV6MatchesSnapshotStore}=require('../src/core/v6-matches-snapshot');
+ const {emptyPoolOutcome,closedPoolArchiveState}=await import('../public/nova/market.js');
+ const f=setup(t),cards=f.open(),now=at('14:59:38'),asOf=now+500;
+ const {counts}=quantUniverse([{code:'000001',name:'样本',price:10,quoteAt:now,quoteSource:'tencent'}],now);
+ Object.assign(counts,{evaluated:1,expectedListed:1,listedWithoutSource:0,outsideListing:0,
+   rosterHash:'a'.repeat(64),stockSnapshotAt:now,stockSnapshotVersion:'b'.repeat(64)});
+ const coverage=quantCoverage(counts,1,true,0);
+ assert.equal(coverage.zeroHitsVerified,true);
+ assert.equal(quantCoverage(counts,1,true).zeroHitsVerified,false);
+ assert.equal(quantCoverage(counts,1,true,1).zeroHitsVerified,false);
+ const result={board:'all',stockSnapshotAt:now,stockSnapshotVersion:counts.stockSnapshotVersion,
+   asOf,items:[],count:0,totalScanned:1,completeForScope:true,scanCoverage:coverage};
+ const save=v=>cards.remember('quant:all',v,f.context());
+ assert.ok(save({...result,asOf:now-100,stockSnapshotAt:now-200,count:1,items:[{code:'000001'}],scanCoverage:null}));
+ for(const patch of [{missingProfitRatio:1},{missingSector:null},{rule5:'not-evaluated'},
+   {listedWithoutSource:1,expectedListed:2},{stockSnapshotVersion:'c'.repeat(64)},{evaluated:2}]){
+  assert.equal(save({...result,scanCoverage:{...coverage,...patch}}),false);
+ }
+ assert.equal(save({...result,scanCoverage:null}),false);
+ assert.equal(cards.read('quant:all').value.count,1);
+ assert.ok(save(result));
+ f.set(at('15:01:00'));
+ cards.read('quant:all');
+ const archived=f.open().read('quant:all');
+ const classify=(data,key)=>emptyPoolOutcome(data,key,closedPoolArchiveState(data,day)).state;
+ assert.equal(classify({...archived.value,...archived.meta},'quant'),'zero-hit');
+ const store=createV6MatchesSnapshotStore();
+ assert.ok(store.publish({...result,evidence:{scanCoverage:coverage,hotSectorsReady:true}}).ok);
+ const page=store.page();
+ assert.equal(classify(page,'matches'),'zero-hit');
+ assert.equal(classify({...page,totalSignals:1},'matches'),'unjudged');
+ assert.equal(classify({...page,offset:1},'matches'),'unjudged');
+});

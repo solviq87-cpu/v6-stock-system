@@ -14454,6 +14454,7 @@ function closedMarketCard(kind,board,max){
       .map(g=>({...g,picks:(g.picks||[]).filter(matches)})).filter(g=>g.picks.length);
     // Filtered rows do not prove the full-market or board hit count.
     result.count=result.items.length;
+    if(result.scanCoverage?.zeroHitsVerified)result.scanCoverage={...result.scanCoverage,zeroHitsVerified:false};
     if('total' in result)result.total=null;
   }
   if(!result&&['quant','auction'].includes(kind)){const legacy=marketResponseSnapshots.read(kind,board,{max:max||50});if(legacy)result={...legacy,marketFrozen:true};}
@@ -15849,7 +15850,7 @@ async function quantPicksScan(opts = {}) {
     }
     uniq.sort((a, b) => b.hit.length - a.hit.length || (b.pct ?? -Infinity) - (a.pct ?? -Infinity));
     const totalScanned=counts.evaluated;
-    const scanCoverage=quantCoverage(counts,totalScanned,hotSectorsReady);
+    const scanCoverage=quantCoverage(counts,totalScanned,hotSectorsReady,board==='all'?uniq.length:undefined);
     if(!scanCoverage)throw Error('量化扫描分母无法核对');
     if(!totalScanned)return {asOf:now,board,totalScanned,scanCoverage,completeForScope:false,
       status:'unavailable',ok:false,count:null,items:[],error:'暂无可判定的量化样本，请核查行情、选股范围和日线覆盖',

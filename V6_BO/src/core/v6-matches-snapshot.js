@@ -94,7 +94,8 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
       return {ok:false,error:'invalid complete scan evidence'};
     }
     const scanCoverage=evidence.scanCoverage==null?null:require('./candidate-scan-coverage')
-      .quantCoverage(evidence.scanCoverage,totalScanned,evidence.hotSectorsReady);
+      .quantCoverage(evidence.scanCoverage,totalScanned,evidence.hotSectorsReady,
+        evidence.scanCoverage.zeroHitsVerified===true?items.length:undefined);
     if(evidence.scanCoverage!=null&&(!scanCoverage||!totalScanned||scanCoverage.stockSnapshotAt>asOf))return {ok:false,error:'invalid scan denominator'};
     // Completion order is not market order. Keep the current page set (and
     // its cursor) when an earlier scan or an earlier batch finishes late.

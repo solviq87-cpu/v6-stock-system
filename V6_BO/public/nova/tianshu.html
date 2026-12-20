@@ -2555,6 +2555,16 @@ window.TIANSHU_CLUES = [
     var list=d.items||d.candidates||d.picks||d.rows||d.list||d.results||null;
     return Array.isArray(list)?list:null;
   }
+  function poolOutcome(pool,receipt,state){
+    if(pool.idx.length)return;
+    var day=nativeMarket.closeSessionDay(state||{})||state?.marketClock?.day;
+    var archive=nativeMarket.closedPoolArchiveState(receipt,day);
+    var outcome=nativeMarket.emptyPoolOutcome(receipt,pool.id,archive);
+    if(outcome.state==="zero-hit"&&!day)outcome={state:"unjudged",label:"未判定 · 交易日待核对"};
+    pool.outcome=outcome;
+    pool.verifiedEmpty=outcome.state==="zero-hit";
+    if(!pool.verifiedEmpty&&pool.count===0)pool.count=null;
+  }
   function poolMeta(id,fresh,stale){
     var base={quant:["量化发现","view"],auction:["竞价引力","view"],intraday:["盘中动量","view"],
       wash:["洗盘观察","edit"],preseal:["封板前哨","edit"],shortline:["短线信号","edit"],matches:["全部命中","view"]}[id]||
@@ -2840,6 +2850,7 @@ window.TIANSHU_CLUES = [
               if(i>=0&&!seen[i]){seen[i]=1;pool.idx.push(i);}
             });
             pool.count=rows.length;
+            poolOutcome(pool,result,d);
             var out={pools:livePools(),pool:pool,raw:d};
             Object.assign(out,liveStockArrays());
             return envelope(out,pool.idx.length?"ok":"empty",null,sourceAtOf(d));
@@ -2866,7 +2877,6 @@ window.TIANSHU_CLUES = [
             pool.count=num(base.totalStocks)??num(base.count)??acc.length;
             pool.snapshotId=base.snapshotId;pool.nextCursor=next;
             pool.scanned=num(base.totalScanned);
-            pool.verifiedEmpty=base.completeForScope===true&&!!base.scope&&pool.scanned>0&&base.totalStocks===0&&!next;
             pool.scope=base.scope;
             pool.snapshotDay=base.snapshotDay||base.tradeDate||base.day||null;
             pool.note=base.note||null;
@@ -2875,6 +2885,7 @@ window.TIANSHU_CLUES = [
               var i=regStock(raw,pool.name+"池",pool.evidence);
               if(i>=0&&!seen[i]){seen[i]=1;pool.idx.push(i);}
             });
+            poolOutcome(pool,base,sharedState);
             var out={pools:livePools(),pool:pool,raw:base};
             Object.assign(out,liveStockArrays());
             return envelope(out,pool.idx.length?"ok":"empty",null,sourceAtOf(base));
@@ -5014,7 +5025,8 @@ async function renderPools(append){
     pool.idx=Array.from(new Set(prior.idx.concat(pool.idx)));
   }
   lastPool=pool;
-  var emptyReason=pool.note||(pool.verifiedEmpty?"已完成 "+pool.scope+" 扫描 "+pool.scanned+" 只，零命中":"暂无可核实结果，缺少完整扫描范围或完成回执");
+  var emptyReason=pool.outcome?pool.outcome.label+(pool.snapshotDay?" · "+pool.snapshotDay:"")+
+    (pool.note&&!pool.verifiedEmpty?" · "+pool.note:""):pool.note||"暂无可核实结果，缺少完整扫描范围或完成回执";
   $("#poolList").innerHTML=pool.idx.length?pool.idx.map(function(si){
     var ev=pool.evidence&&pool.evidence[si],quote=STOCKS[si];
     var row=ev&&Object.assign({},ev,{price:quote.price,pct:quote.pct,quoteAt:quote.quoteAt,
@@ -5025,9 +5037,9 @@ async function renderPools(append){
     var more=document.createElement("button");more.className="btn";more.textContent="继续加载 "+pool.idx.length+" / "+pool.count;
     more.onclick=function(){renderPools(true)};$("#poolList").appendChild(more);
   }
-  $("#poolStamp").textContent=!pool.idx.length?"待核对":pool.stale?"历史快照":
+  $("#poolStamp").textContent=!pool.idx.length?(pool.verifiedEmpty?"零命中":pool.outcome?.state==="not-run"?"未运行":"未判定"):pool.stale?"历史快照":
     (TIANSHU_CONFIG.mode==="live"?"ready · live":"ready · 演示");
-  $("#poolStamp").className="stamp "+(pool.stale?"warn":"ready");
+  $("#poolStamp").className="stamp "+(pool.stale||!pool.idx.length&&!pool.verifiedEmpty?"warn":"ready");
   fitAllTracks();
   $("#poolSrc").textContent="数据入口 TianShuAPI.opportunities('"+pool.id+"') · 池："+pool.name+
     " · 角色 "+pool.role+" · 新鲜度 "+pool.fresh+" · 已显示 "+pool.idx.length+" · 扫描 "+(pool.scanned??"范围未提供")+" · 来源时点 "+(env.sourceAt||"未提供")+

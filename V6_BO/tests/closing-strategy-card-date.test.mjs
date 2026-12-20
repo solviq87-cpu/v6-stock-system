@@ -29,15 +29,16 @@ test('Nova and Muse need explicit dated evidence before describing an empty scop
   const data={...receipt,...patch};
   return verifiedEmptyPool(data,key,state(data,target));
  };
- assert.equal(empty({}),true);
+ assert.equal(empty({}),false);
+ assert.equal(empty({ran:true,judged:true}),true);
  for(const patch of [{completeForScope:undefined},{count:undefined},{items:undefined},{items:[{}]},
   {hasMore:true},{boardFallback:true},{completeForBoard:false},{snapshotDay:'20261210'},
   {snapshotDay:null},{status:'partial'},{ok:false},{totalScanned:0},{freezeUnavailable:true},
   {scanCoverage:{zeroHitsVerified:false}},{scanCoverage:{reportedHits:1}}]){
-  assert.equal(empty(patch),false,JSON.stringify(patch));
+  assert.equal(empty({ran:true,judged:true,...patch}),false,JSON.stringify(patch));
  }
  assert.equal(empty({},'quant'),false);
- assert.equal(empty({scanCoverage:{zeroHitsVerified:true}},'quant'),true);
+ assert.equal(empty({scanCoverage:{zeroHitsVerified:true}},'quant'),false);
  assert.equal(empty({scanCoverage:{zeroHitsVerified:true,completeForScope:false}},'quant'),false);
 });
 

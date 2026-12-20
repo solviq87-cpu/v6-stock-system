@@ -379,7 +379,7 @@ function quantUniverse(rows,now,{live=false,baseResearch=false,outside=null}={})
  return {stocks,counts,day};
 }
 // Validate on both sides of persistence. No arbitrary nested data enters the public archive.
-function quantCoverage(counts,evaluated,hotSectorsReady){
+function quantCoverage(counts,evaluated,hotSectorsReady,hitCount){
  if(!counts||!Number.isSafeInteger(evaluated)||counts.evaluated!==evaluated)return null;
  const clean={};
  for(const key of ['receivedRows',...quantStages,...quantFields]){
@@ -427,7 +427,11 @@ function quantCoverage(counts,evaluated,hotSectorsReady){
   !!clean.stockSnapshotVersion&&!clean.invalidIdentifiers&&!clean.duplicateRows&&!clean.ambiguousSymbols&&
   !clean.invalidQuote&&!clean.missingHistory&&!clean.invalidHistory&&
   [...quantFields,...quantInputGaps].every(key=>clean[key]===0);
+ // Only the unsliced result after cross-sectional ranking may attest zero.
+ // A narrower board cannot attest the inputs to the all-board turnover rank.
+ const zeroHitsVerified=hitCount===0&&completeForScope&&clean.outsideBoard===0&&
+  !!clean.rosterHash&&clean.listedWithoutSource===0&&clean.outsideListing===0;
  return Object.freeze({...clean,completeForScope,rule5:hotSectorsReady===true?'available':'not-evaluated',
-  scope:'received-stock-rows',fullMarketCertified:false,zeroHitsVerified:false});
+  scope:'received-stock-rows',fullMarketCertified:false,zeroHitsVerified});
 }
 module.exports={quantUniverse,quantCoverage,scanCoverage,prescreenCandidates,twoDayTurnover,SCAN_STAGES,MAX_SCAN_STAGE_CODES,encodeScanStages,summarizeScanStages,validateScanStageArchive,lookupScanStage,reconcileScanCoverage,buildScanEvidence,validateScanEvidence};

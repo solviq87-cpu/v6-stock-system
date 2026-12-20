@@ -1825,7 +1825,15 @@ def build():
             and {(r['role'],r['key']) for r in empty89['rows']}==expected89
             and all('未判定' in r['message'] and scan['day'] in r['message'] and '零命中' not in r['message']
                     for r in empty89['rows']),'空池回执或未判定状态不符')
-    partial['EV08']=empty_file
+    file128,native128=receipt('native-empty-pools')
+    expected128=expected89|{(role,key) for role in ('view','edit') for key in ('quant','auction','intraday')}
+    require(native128['day']==pool['day'] and native128['snapshot']==pool['snapshotId']
+            and len(native128['rows'])==len(expected128) and native128['pushCalls']==0
+            and not native128['verifiedZeroObserved'] and not native128['explicitNotRunObserved']
+            and {(r['role'],r['pool']) for r in native128['rows']}==expected128
+            and all('未判定' in r['message'] and '零命中' not in r['message'] for r in native128['rows']),
+            '冻结页面空池日期、身份或未判定状态不符')
+    partial['EV08']=file128
     partial['FD017']=log_file
     review_file,review88=receipt('rules-turnover')
     receipts88={w['code']:w for w in scan['turnoverChecks']}
