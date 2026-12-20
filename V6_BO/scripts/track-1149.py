@@ -1244,6 +1244,15 @@ def build():
     partial['FN117']=book_file
     partial['SYS21']=restore_file
     partial['FD017']=log_file
+    conflict_file,conflict83=receipt('radar-conflict')
+    require(conflict83['scope']=='controlled-archive-only' and conflict83['conditions']=='test-only'
+            and conflict83['live'] is False and conflict83['pushCalls']==0
+            and conflict83['receipt']==dict(day='2026-12-20',received=4,qualified=0)
+            and [(r['actor'],r['visible'],r['conflict'],r['currentPrices']) for r in conflict83['rows']]
+                ==[('edit',3,'688049',0),('view',2,'688049',0)]
+            and len(conflict83['quotes'])==3 and all(q['quoteSource']=='tencent' and q['receivedAt']-q['quoteAt']>15000
+                for q in conflict83['quotes']),'雷达冲突隔离或过期报价控制不符')
+    partial.update(dict.fromkeys(['R05','R10'],conflict_file))
     partial['FN093']=factor_file
     partial['C03']=aggregate_file
     partial.update(dict.fromkeys(['FN103','FN105','FN108'],backtest_file))

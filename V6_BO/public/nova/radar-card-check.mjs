@@ -50,6 +50,21 @@ function validRadar(data){
  return data.schemaVersion===1&&data.scope==='original-journal-observed-candidates'&&data.canTrade===false&&
    ['observed','valid-empty','not-yet-observed','data-unavailable','scanning','partial'].includes(data.status);
 }
+// A blocked same-price review describes the rule result, not the archive
+// request. Keep every other status and all simulation checks intact.
+function acceptedRadarRow(row,selectedDay){
+ const review=row.publicStrategyReview,c=review?.confluence;
+ if(c?.status!=='blocked')return !rejected(row);
+ if(review.schemaVersion!==1||review.scope!=='original-public-journal-strategy-review'||
+    review.day!==selectedDay||review.available!==true||review.canTrade!==false||
+    review.rankingModified!==false||review.combinedScore!==null||review.probability!==null||
+    review.independentEvidenceCount!==null||!Array.isArray(review.conflicts)||
+    c.scope!=='original-public-same-quote-price-v1'||c.canTrade!==false||c.independentEvidenceCount!==null||
+    !['risk-review','evidence-review'].includes(review.priority)||
+    (review.priority==='evidence-review'&&!review.conflicts.length&&!(Number.isSafeInteger(review.missingEvidenceCount)&&review.missingEvidenceCount>0)))return false;
+ const {status,...facts}=c;
+ return !rejected({...row,publicStrategyReview:{...review,confluence:facts}});
+}
 // A history query may not replace the previous dated view with a rejected,
 // simulated or internally inconsistent snapshot, even on a successful HTTP read.
 export function checkedRadarResult(response,expectedDay){
@@ -61,7 +76,7 @@ export function checkedRadarResult(response,expectedDay){
     !Array.isArray(r.categories)||r.categories.some(c=>typeof c!=='string')||
     (r.status==='observed'&&!r.total)||(r.status==='valid-empty'&&r.total))return null;
  if(!r.items.every(x=>record(x)&&symbol(x.code)&&typeof x.unread==='boolean'&&
-      x.focused===r.receiver.focus.includes(x.code)&&!rejected(x))||
+      x.focused===r.receiver.focus.includes(x.code)&&acceptedRadarRow(x,r.day))||
     new Set(r.items.map(x=>x.code)).size!==r.total||
     r.items.filter(x=>x.unread).length!==r.system?.unreadCount)return null;
  return r;
@@ -79,7 +94,7 @@ function receiver(data,code){
  const rows=data.items;
  if(!Array.isArray(rows)||data.total!==rows.length||(data.status==='observed')!==(rows.length>0)||
     !rows.length||!rows.every(x=>record(x)&&symbol(x.code)&&typeof x.unread==='boolean'&&
-      x.focused===r.focus.includes(x.code)&&!rejected(x))||
+      x.focused===r.focus.includes(x.code)&&acceptedRadarRow(x,data.day))||
     new Set(rows.map(x=>x.code)).size!==rows.length||
     rows.filter(x=>x.unread).length!==data.system?.unreadCount)
   lines.push('未读数量缺少逐条核对依据，暂不展示。');

@@ -470,3 +470,64 @@ test('receiver readback validates the dated archive, nonempty and unknown rows a
    assert.equal(check({...result,receiver}),null);
  }
 });
+
+test('duplicate quotes quarantine the newest timestamp across reads and restart until a later unique observation',t=>{
+ const f=fixture(t),options={...f,canWrite:()=>true};
+ let radar=createOpportunityRadar(options);
+ const first=quote(base),second={...quote(base+100),price:11};
+ f.advance(100);
+ radar.observe({publicOnly:true,signals:[signal(base)],quotes:[first,second]});
+ function check(){
+   const row=radar.view({day,quotes:[second]}).items[0];
+   assert.equal(row.kind,'conflict');
+   assert.equal(row.currentValid,false);
+   assert.equal(row.currentPrice,null);
+   assert.equal(row.history.at(-1).quoteAt,second.quoteAt);
+   assert.equal(row.history.at(-1).price,null);
+ }
+ check();
+ radar=createOpportunityRadar(options);
+ check();
+ radar.observe({publicOnly:true,signals:[signal(base)],quotes:[second]});
+ check();
+ f.advance(1000);
+ const fresh=quote(f.clock());
+ radar.observe({publicOnly:true,signals:[signal(f.clock())],quotes:[fresh]});
+ assert.equal(radar.view({day}).items[0].currentValid,true);
+ radar.observe({publicOnly:true,quotes:[second,first]});
+ assert.equal(radar.view({day}).items[0].currentPrice,fresh.price);
+ f.advance(15001);
+ assert.equal(radar.view({day}).items[0].currentPrice,null);
+});
+
+test('public ingestion ignores private signals and a viewing role cannot request private projection or queue',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ const watch={key:'private-request',state:'confirmed',direction:'above',price:9,expiresAt:base+60000};
+ const s={...signal(base),watchCondition:watch,publicMarketDiscovery:false};
+ const batch={signals:[s],quotes:[quote(base)]};
+ r.observe({...batch,publicOnly:true});
+ assert.equal(r.view({day,publicOnly:false}).items.length,0);
+ r.observe(batch);
+ assert.equal(r.view({day,publicOnly:false}).items.length,1);
+ const viewer=r.view({day,publicOnly:false,actor:'view',queue:{pendingSignals:1}});
+ assert.equal(viewer.items.length,0);
+ assert.equal(viewer.system.queue,null);
+});
+
+test('a blocked original strategy review does not reject the archive or allow a failed envelope',async t=>{
+ const {checkedRadarResult}=await import('../public/nova/radar-card-check.mjs');
+ const r=createOpportunityRadar({...fixture(t),canWrite:()=>true});
+ r.observe({signals:[signal(base)],quotes:[quote(base),quote(base)]});
+ const result=r.view({day});
+ const check=()=>checkedRadarResult({ok:true,result},day);
+ assert.equal(result.items[0].publicStrategyReview.confluence.status,'blocked');
+ assert.equal(check(),result);
+ const c=result.items[0].publicStrategyReview.confluence;
+ for(const key of ['simulated','canTrade','failed']){
+   c[key]=true;
+   assert.equal(check(),null);
+   if(key==='canTrade')c[key]=false;else delete c[key];
+ }
+ result.items[0].status='blocked';
+ assert.equal(check(),null);
+});

@@ -1,0 +1,48 @@
+{
+  "scope": "controlled-archive-only",
+  "conditions": "test-only",
+  "live": false,
+  "receipt": {
+    "day": "2026-12-20",
+    "received": 4,
+    "qualified": 0
+  },
+  "rows": [
+    {
+      "actor": "edit",
+      "visible": 3,
+      "conflict": "688049",
+      "currentPrices": 0
+    },
+    {
+      "actor": "view",
+      "visible": 2,
+      "conflict": "688049",
+      "currentPrices": 0
+    }
+  ],
+  "quotes": [
+    {
+      "code": "600000",
+      "price": 10.41,
+      "quoteAt": 1797581689000,
+      "receivedAt": 1797722168814,
+      "quoteSource": "tencent"
+    },
+    {
+      "code": "688049",
+      "price": 48.39,
+      "quoteAt": 1797581693000,
+      "receivedAt": 1797722173739,
+      "quoteSource": "tencent"
+    },
+    {
+      "code": "000586",
+      "price": 12.39,
+      "quoteAt": 1797581676000,
+      "receivedAt": 1797722161069,
+      "quoteSource": "tencent"
+    }
+  ],
+  "pushCalls": 0
+}

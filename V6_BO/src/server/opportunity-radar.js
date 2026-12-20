@@ -182,7 +182,15 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
   function observe({signals=[],candidates=[],observations=[],quotes=[],publicOnly=false,newsReview=()=>({status:'unknown'}),now=clock(),ruleExecution=null,scanEvidence=null}={}) {
     const day=dayOf(now);restore(day);let changed=false;
     const byQuote=new Map(),duplicates=new Set();
-    for(const quote of quotes){if(byQuote.has(quote?.code))duplicates.add(quote.code);else byQuote.set(quote?.code,quote);}
+    for(const quote of quotes){
+      if(!/^\d{6}$/.test(quote?.code||''))continue;
+      const prior=byQuote.get(quote.code);
+      if(prior)duplicates.add(quote.code);
+      // Use the newest in-day timestamp only to bound a duplicate conflict.
+      // No price from the conflicting set may enter the live cache.
+      if(!prior||validInstant(quote.quoteAt)&&quote.quoteAt<=now&&
+          (!validInstant(prior.quoteAt)||prior.quoteAt>now||quote.quoteAt>prior.quoteAt))byQuote.set(quote.code,quote);
+    }
     const sources=new Map();
     for(const row of candidates)if(/^\d{6}$/.test(row?.code)&&row.conditionEvidence?.length) sources.set('public:'+row.code,{...row,publicMarketDiscovery:true,waiting:true});
     for(const observation of observations)if(observation.publicMarketDiscovery===true)sources.set('public:'+observation.code,observation);
@@ -192,6 +200,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
     for(const signal of [...signals].reverse()){
       if(!(publicSignals([signal]).length||signal?.watchCondition&&signal.evidenceArchiveStatus==='archived')||
         !validInstant(signal.ts)||signal.ts>now||dayOf(signal.ts)!==day)continue;
+      if(publicOnly&&signal.publicMarketDiscovery!==true)continue;
       const key=entryKey(signal),prior=sources.get(key);
       if(idOK(signal.signalId)){
         if(!archived.has(key))archived.set(key,new Map());
@@ -221,8 +230,14 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
         if(!riskVeto&&!archivedWithdrawal)continue;
         quote=undefined;
       }
-      if(quote&&validInstant(quote.quoteAt)&&quote.quoteAt<=now&&quote.quoteAt>=lastAt)latestQuotes.set(code,quote);
-      if(source.observationSignature&&!source.retracted&&!(old&&riskVeto)&&(!quote||quote.quoteAt!==source.quoteAt||quote.price!==source.price||quote.quoteSource!==source.quoteSource))continue;
+      const blockedAt=old?.kind==='conflict'?old.history?.at(-1)?.quoteAt:null;
+      if(validInstant(blockedAt)&&(!validInstant(quote?.quoteAt)||quote.quoteAt<=blockedAt))duplicates.add(code);
+      if(duplicates.has(code)){
+        latestQuotes.delete(code);
+        confirmations.delete(key);
+        quote=undefined;
+      }else if(quote&&validInstant(quote.quoteAt)&&quote.quoteAt<=now&&quote.quoteAt>=lastAt)latestQuotes.set(code,quote);
+      if(!duplicates.has(code)&&source.observationSignature&&!source.retracted&&!(old&&riskVeto)&&(!quote||quote.quoteAt!==source.quoteAt||quote.price!==source.price||quote.quoteSource!==source.quoteSource))continue;
       const rawConditions=source.conditionEvidence||old?.rawConditions||[];
       const use=quoteUseEligibility(quote||{},now),conditions=rawConditions.map(c=>conditionView(c,now));
       const recentTrigger=validInstant(source.ts)&&source.ts<=now&&now-source.ts<=15000;
@@ -251,10 +266,11 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       const addedSignal=signalIds.length>previousIds.length;
       // An archived ID that lost to a newer observation is not its trigger.
       const triggerId=source.signalId||(source.restored&&!source.observationSignature?old?.history?.at(-1)?.signalId:null);
+      const conflictAt=kind==='conflict'?Math.max(blockedAt||0,validInstant(byQuote.get(code)?.quoteAt)&&byQuote.get(code).quoteAt<=now?byQuote.get(code).quoteAt:0)||null:null;
       const signature=hash([kind,triggerId||null,conditions.map(c=>[c.id,c.satisfied]),review.status,source.observationSignature||null,(source.matchedStrategies||[]).map(x=>x.id)]);
       const confirmation=kind==='observed'?{quoteAt:use.quoteAt,price:quote.price,source:use.quoteSource}:null;
       if(!confirmation)confirmations.delete(key);
-      if(old?.signature===signature&&!addedSignal&&!failures.has(code)){
+      if(old?.signature===signature&&conflictAt===(blockedAt??null)&&!addedSignal&&!failures.has(code)){
         if(confirmation)confirmations.set(key,confirmation);
         continue;
       }
@@ -271,7 +287,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
         strategies:source.matchedStrategies?.map(m=>m.label)||source.strategies||[source.type||'原候选研究'],riskLevel:invalid?'原风险触发':'待独立核验',strategyVersion:source.strategyVersion||old?.strategyVersion||null,sector:source.sector||old?.sector||null,
         support,opposition,unknown:['策略收益尚待实证','同上游或相关策略不按命中数量提高事实置信度',...(!use.canNotify?['当前行情不可用于确认']:[]),...(conditions.some(c=>c.satisfied===null)?['部分原条件缺少原值']:[])],
         invalidWhen:source.invalidWhen||old?.invalidWhen||null,rawConditions:source.conditionEvidence||old?.rawConditions||[],conditions,
-        history:[...(old?.history||[]),{at:now,kind,signalId:source.signalId||rootSignalId,quoteAt:use.quoteAt,price:current}].slice(-100)};
+        history:[...(old?.history||[]),{at:now,kind,signalId:source.signalId||rootSignalId,quoteAt:conflictAt??use.quoteAt,price:current}].slice(-100)};
       // Parallel to the append-only IDs to avoid duplicating hash strings.
       // A legacy ID with no stored time remains unknown.
       next.signalTriggerTimes=signalIds.map((id,index)=>index<previousIds.length
@@ -415,12 +431,15 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
     return byStock;
   }
   function view({day,quotes=[],publicOnly=true,now=clock(),monitor=null,listing=null,pushes=[],queue=null,actor=publicOnly?'view':'edit'}={}) {
+    if(actor!=='edit')publicOnly=true;
+    if(publicOnly)queue=null;
     restore(day);
     const byCode=new Map(),conflicts=new Set();
     for(const q of quotes){if(byCode.has(q.code))conflicts.add(q.code);else byCode.set(q.code,q);}
     for(const [code,q] of latestQuotes)if(!byCode.has(code)||q.quoteAt>byCode.get(code).quoteAt)byCode.set(code,q);
     const projected=[...entries.values()].filter(row=>!publicOnly||row.publicMarketDiscovery===true).map(row=>{
-      const q=byCode.get(row.code),use=quoteUseEligibility(q||{},now),fresh=use.canNotify&&!conflicts.has(row.code)&&dayOf(use.quoteAt)===day;
+      const conflict=conflicts.has(row.code)||row.kind==='conflict';
+      const q=conflict?null:byCode.get(row.code),use=quoteUseEligibility(q||{},now),fresh=use.canNotify&&!conflicts.has(row.code)&&dayOf(use.quoteAt)===day;
       // A negative instrument flag can explain a refusal. A fresh quote alone
       // contains no receipt for queue position, offered size, or a fill.
       const restricted=q?.suspended===true||q?.tradable===false;
@@ -435,7 +454,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       const failures=row.publicMarketDiscovery===true?failedWrites.public:failedWrites.private;
       const currentConfirmed=!failures.has(row.code)&&(watch?watchConfirmed:proof&&now-proof.quoteAt<=15000&&proof.quoteAt===use.quoteAt&&proof.price===price&&proof.source===use.quoteSource);
       const conditions=row.conditions.map(c=>watch&&fresh&&c.id==='user-price'?{...c,value:price,updatedAt:use.quoteAt,source:use.quoteSource,gap:Number((price-watch.price).toFixed(6)),satisfied:watch.direction==='above'?price>=watch.price:price<=watch.price}:c);
-      const kind=row.kind==='invalid'||watch&&watch.expiresAt<=now?'invalid':fresh?(row.kind==='observed'&&!currentConfirmed?'waiting':row.kind):'unknown';
+      const kind=row.kind==='invalid'||watch&&watch.expiresAt<=now?'invalid':conflict?'conflict':fresh?(row.kind==='observed'&&!currentConfirmed?'waiting':row.kind):'unknown';
       const sourceConclusions=[{rootSignalId:row.rootSignalId,stateEvidenceId:row.stateEvidenceId||null,kind,revision:row.revision,scope:row.publicMarketDiscovery?'public':'private',
         firstDiscoveredAt:row.firstDiscoveredAt,firstQuoteAt:row.firstQuoteAt,firstSource:row.firstSource,
         strategies:row.strategies||[],strategyVersion:row.strategyVersion||null,strategyEvidence:row.strategyEvidence||[]}];
