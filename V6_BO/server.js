@@ -30041,7 +30041,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         const state=sharedMarketRead('state',isEditorReq(req,''));
         const context=require('./src/core/local-close-breadth').localReviewContext(state,process.env.V6_LOCAL_BREADTH_DIR);
         const evidence=relay?require('./src/core/relay-close-review').relayCloseReview(result,context,day):
-          require('./src/core/close-review-evidence').pairedClosePrices(result,context,day);
+          require('./src/core/relay-close-review').pairedPoolReview(result,context,day);
         if(relay&&evidence&&isEditorReq(req,'')){
           const scan=closeScanRuntime?.read();
           if(scan?.day===day){

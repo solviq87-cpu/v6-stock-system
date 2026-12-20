@@ -440,6 +440,7 @@ function pairedClosePrices(report,context,day,now=Date.now()){
   intradayTimeVerified:false,canTrade:false,canNotify:false,decisionUsable:false};
 }
 module.exports.pairedClosePrices=pairedClosePrices;
+module.exports.invalidPoolEvidence=poolBad;
 
 // Only the two dated pools provide sector membership here. The public
 // industry label is kept verbatim and never expanded into a full roster.

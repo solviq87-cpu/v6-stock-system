@@ -1387,8 +1387,29 @@ def build():
     require(session110==dict(snapshot=pool['snapshotId'],widths=[1440,390],held='fayo-deep-research',
                 lateReportVisible=False,restored='view',signedOutTabs=2,localThemes=['dark','light'],
                 otherProfileTheme=None,notifications=0),'跨页身份失效或本机主题隔离错误')
+    limit_file,limit111=receipt('pool-review')
+    pair111=limit111['pair']
+    sealed111={x['code']:x for x in pair111['items'] if x['limitUp']}
+    require(limit111['snapshot']==pool['snapshotId'] and pair111['day']==pool['day']
+            and pair111['source']=='eastmoney+tencent' and pair111['historicalOnly']
+            and not any(pair111[k] for k in ('canTrade','canNotify','decisionUsable','intradayTimeVerified','fullMarketVerified'))
+            and pair111['sealedComplete'] and pair111['brokenComplete']
+            and len(sealed111)==pair111['sealedTotal']==pair111['sealed']==50
+            and sum(x['broken'] for x in pair111['items'])==pair111['brokenTotal']==pair111['broken']==17
+            and len(set(x['code'] for x in pair111['items']))==len(pair111['items'])==67
+            and pair111['sealRate']==50/67 and pair111['unknownLevel']==0
+            and all(x['day']==pool['day'] and x['firstSealTime'] and x['breakCount']>=0
+                    and abs(x['reportedPct']-x['pct'])<=.011 and x['limitUp']!=x['broken']
+                    and (x['reason']['day']==x['day'] and x['reason']['text'] and x['lastSealTime']>=x['firstSealTime']
+                         if x['limitUp'] else x['limitUpPrice']>x['price']) for x in pair111['items'])
+            and [(t['boards'],t['count'],len(t['codes'])) for t in pair111['tiers']]==[(3,2,2),(2,8,8),(1,40,40)]
+            and {c:t['boards'] for t in pair111['tiers'] for c in t['codes']}=={c:r['limitUpDays'] for c,r in sealed111.items()}
+            and [(p['entry'],p['focus'],p['width'],p['role'],p['opened']) for p in limit111['paths']]==[
+                ('/','REVIEW02',1440,'edit','002045'),('/m','REVIEW03',390,'view','002045')]
+            and limit111['paths'][1]['ladderLink'] and limit111['notifications']==0,'专题池来源、分档或目录接线不符')
     batch={}
     for ids,file,reason in [
+        (['REVIEW02','REVIEW03'],limit_file,'原复盘中心双入口，东财封板50只、炸板17只均与腾讯同日收盘逐股核对。涨停原因单列同花顺，首末封与开板按厂商原报。限专题池及历史口径，不认证盘中时点或全市场覆盖。'),
         (['C13'],session_file,'同一浏览器双页编辑转为已授权观看，扣留的真实深度报告返回后不可见，两页退出清空。另有原撤权回读。未绑定号码，FD052 未计实值。'),
         (['C36'],session_file,'两页本机亮暗双向同步，退出后保留，独立浏览器配置无此偏好。结合双宽双身份原普通与专业模式、跟随系统及重载实测。不声称云同步或真机。'),
         (['C24','C40'],archive_file,'双宽封存研究同版14日与新闻7日回放。600519新闻指纹与首次可知时间对齐，深度读取注入超时后旧结果清除，重读恢复。只验证页面及归属，六模块无可判定样本，供应商摘要非原文。'),
@@ -1677,7 +1698,8 @@ def build():
             and all(r['stockCount']==r['reasons']==57 and r['peers']==1488 and r['pages']==[25,25,7]
                     and r['st']==7 and r['held'] and r['searchReset'] for r in review70['roles'].values()),
             '来源复盘双身份或受控更新证据不符')
-    partial.update(dict.fromkeys(['REVIEW02','REVIEW05','REVIEW06'],review_file))
+    partial.update(dict.fromkeys(['REVIEW02','REVIEW06'],review_file))
+    partial['REVIEW05']=limit_file
     dispatch_file,dispatch=receipt('focus-dispatch')
     require(dispatch['requested']==dispatch['invalid']==5577 and dispatch['observed']==0
             and dispatch['sourceDate']=='2026-12-18' and dispatch['live'] is False

@@ -1,3 +1,4 @@
+import {verifyPairedPools} from './review-pool-contract.mjs';
 import {indexReceiptRows} from './reference-index-read.mjs';
 import {newsRiskFacts} from './news-risk-receipt.mjs';
 import {stockChartPeriods,isMinuteChart,historicalStockPeriod,stockMinutePeriod,dailyCandleReceipt} from './stock-chart-periods.mjs';
@@ -1088,7 +1089,35 @@ function historicalPoolStockCard(row,ctx,day){
  return stockCard({...input,...(!anchored?{price:null,pct:null}:{}),
   historicalStrategyArchive:true,canTrade:false,canNotify:false,verifiedLive:false},ctx);
 }
+function reviewPoolDetails(r,day,ctx){
+ const tiers=verifyPairedPools(r,day),byCode=new Map(r.items.map(x=>[x.code,x]));
+ const open=x=>ctx.selectStock(x.code,{code:x.code,name:x.name,poolDay:day,historicalClose:true,
+  canTrade:false,canNotify:false,verifiedLive:false});
+ function record(x){
+  const source=x.limitUp?'连板 '+(x.limitUpDays??'待核')+' · 末封 '+(x.lastSealTime??'待核')+
+    ' · 封单 '+(x.sealedFundsCny==null?'待核':money(x.sealedFundsCny)+' 元'):
+    '涨停价 '+(x.limitUpPrice==null?'待核':format(x.limitUpPrice)+' 元');
+  return h('article',{class:'fy-item','data-limit-close-code':x.code},
+   button(x.code+' '+x.name,()=>open(x),'quiet'),
+   h('p',{},(x.industry||'行业待核')+' · 首封 '+(x.firstSealTime??'待核')+' · 开板 '+(x.breakCount??'待核')+' · '+source),
+   x.limitUp?note(x.reason?.day===day&&x.reason.reportReceivedAt<=Date.now()?x.reason.source+' · '+x.reason.text+' · 报告接收 '+dateTime(x.reason.reportReceivedAt):'同日涨停原因待核'):null,
+   h('small',{},'腾讯收盘 '+format(x.price)+' 元 · '+percent(x.pct)+' · '+dateTime(x.quoteAt)));
+ }
+ const pool=(id,label,kind)=>h('details',{class:'fy-details','data-review-pool':id},
+  h('summary',{},label+' · '+r[kind]+' 只'),r.items.filter(x=>x.kind===kind).map(record));
+ const ladder=h('details',{class:'fy-details','data-review-pool':'REVIEW05'},
+  h('summary',{},'连板梯队 · '+(tiers?tiers.length+' 档':'待核')),
+  note('仅按当日原池连板高度分档。跨日晋级须核对上一交易日原池，不能用当日梯队倒推晋级率。'),
+  tiers?tiers.map(t=>h('div',{class:'fy-item','data-review-level':t.boards},h('strong',{},t.boards+' 板 · '+t.count+' 只'),
+    t.codes.map(code=>button(code+' '+byCode.get(code).name,()=>open(byCode.get(code)),'quiet')))):
+   note('原封板池 '+r.unknownLevel+' 只缺少连板高度，无法核对完整梯队。'));
+ return h('div',{class:'fy-stack'},note('东财专题池 · '+day+' · 原池接收 '+dateTime(r.poolReceivedAt)+
+  ' · 封板率 '+r.sealed+'/'+r.items.length+'（'+format(r.sealRate*100)+'%） · 炸板率 '+r.broken+'/'+r.items.length+'（'+format(100*r.broken/r.items.length)+'%）。仅核对历史收盘，首封、末封和板次按来源展示，未核实盘中时点或全市场覆盖。'),
+  pool('REVIEW02','涨停池','sealed'),pool('REVIEW03','炸板池','broken'),ladder);
+}
 function limitPoolCloseReceipt(ctx){
+ const target=globalThis.location?.hash?.match(/^#\/pulse\/review-details\?focus=(REVIEW0[235])$/)?.[1];
+ let requested=false;
  const status=h('p',{role:'status',class:'fy-muted'}),details=h('div');
  const read=button('读取收盘封板核对',async()=>{
   const day=closeSessionDay(ctx.state);
@@ -1112,10 +1141,11 @@ function limitPoolCloseReceipt(ctx){
        x.quoteAt<closeAt||x.quoteAt>=closeAt+9*3600000||x.quoteAt>x.receivedAt||x.receivedAt>r.knownAt))
     throw Error('收盘封板回执无法核对');
    status.textContent=day+' · 东方财富原封板 '+r.sealed+' 只 · 原开板 '+r.broken+' 只 · 腾讯收盘价逐股吻合';
-   details.replaceChildren(h('small',{},'原池接收 '+dateTime(r.poolReceivedAt)+' · 仅核对历史收盘'),
-    h('details',{class:'fy-details'},h('summary',{},'查看原池逐股核对'),r.items.map(x=>
-     h('p',{'data-limit-close-code':x.code},x.code+' '+x.name+' · '+(x.kind==='sealed'?'封板':'开板')+' · '+format(x.price)+' 元 · '+
-      percent(x.pct)+' · 腾讯 '+dateTime(x.quoteAt)))));
+   details.replaceChildren(reviewPoolDetails(r,day,ctx));
+   if(target){
+    const group=details.querySelector('[data-review-pool="'+target+'"]');
+    group.open=true;group.querySelector('summary').focus();
+   }
   }catch(error){if(!ctx.signal.aborted)status.textContent=error.message;}
   finally{read.disabled=false;}
  },'quiet');
@@ -1126,6 +1156,7 @@ function limitPoolCloseReceipt(ctx){
   const next=closeSessionDay(ctx.state);
   panel.hidden=!next;
   if(day!==next){day=next;status.textContent='';details.replaceChildren();}
+  if(next&&target&&!requested){requested=true;queueMicrotask(()=>{if(!ctx.signal.aborted&&panel.isConnected)read.click();});}
  }
  sync();
  ctx.onState?.(sync);
@@ -2299,7 +2330,7 @@ export function renderDailyReview(ctx) {
   output.replaceChildren(summaryPanel,coveragePanel,sourcePool,market,sectors,section('涨停板 · 板块分类','龙头 / 龙二 / 中军 / 跟风沿用服务端分类；题材强势可包含未涨停股。每板最多返回 10 只，涨停总数与展示数口径不同。',sectorRoleCards(state,day,ctx)),ladder,seals,risks,plans,section('次日计划 · 条件与风险','保留原计划的依据、确认条件与失效条件',nextPlanCards(state,day,ctx)),records,h('details',{class:'fy-details'},h('summary',{},'原始报告与覆盖证据'),renderEvidence(review,ctx)));
  }
  const refreshButton=button('刷新复盘',async()=>{refreshButton.disabled=true;try{await ctx.refresh();paint();}finally{refreshButton.disabled=false;}},'primary');
- const view=h('div',{class:'fy-stack'},h('header',{class:'fy-view-heading'},h('h1',{},'今日复盘')),simpleNavigation(ctx,'review'),refreshButton,output,
+ const view=h('div',{class:'fy-stack'},h('header',{class:'fy-view-heading'},h('h1',{},'今日复盘')),simpleNavigation(ctx,'review'),refreshButton,limitPoolCloseReceipt(ctx),output,
   h('details',{class:'fy-details'},h('summary',{},'更多记录'),button('人工交易执行记录',()=>ctx.navigate('assets','closure')),button('历史学习',()=>ctx.navigate('lab','learning'))));
  ctx.onState?.(()=>{updateSource?.();paint();});paint();return view;
 }

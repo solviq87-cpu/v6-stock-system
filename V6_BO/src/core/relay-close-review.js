@@ -1,26 +1,58 @@
 'use strict';
 
-const {pairedClosePrices}=require('./close-review-evidence');
+const {pairedClosePrices,invalidPoolEvidence}=require('./close-review-evidence');
+
+const {sealTime}=require('./shortline-structure');
+
+// Derive both views from the same immutable provider pair. The cross-check
+// certifies only closing prices. All intraday fields remain vendor reports.
+function pairedPoolReview(report,context,day,now=Date.now()){
+ const pair=pairedClosePrices(report,context,day,now);
+ if(!pair)return null;
+ const byCode=new Map([...report.sealed.records,...report.broken.records].map(row=>[row.symbol,row]));
+ const reasons=new Map();
+ if(Number.isSafeInteger(report.receivedAt)&&report.receivedAt>=Date.parse(day+'T15:00:00+08:00')&&report.receivedAt<=now){
+  for(const r of Array.isArray(report.reasons)?report.reasons:[]){
+   if(!byCode.has(r?.code))continue;
+   const valid=!invalidPoolEvidence(r)&&!reasons.has(r.code)&&['同花顺涨停聚焦','同花顺 F10'].includes(r.source)&&
+    typeof r.text==='string'&&r.text.trim()&&r.text.length<=500&&
+    [r.tradeDate,r.day,r.reasonTradeDate].every(d=>d==null||d===day);
+   reasons.set(r.code,valid?{source:r.source,text:r.text,day,reportReceivedAt:report.receivedAt}:null);
+  }
+ }
+ const buckets=new Map();
+ let unknownLevel=0;
+ const items=pair.items.map(quote=>{
+  const row=byCode.get(quote.code),sealed=quote.kind==='sealed';
+  const level=sealed&&Number.isSafeInteger(row.consecutiveLimits)&&row.consecutiveLimits>0?row.consecutiveLimits:null;
+  if(level){
+   if(!buckets.has(level))buckets.set(level,[]);
+   buckets.get(level).push(quote.code);
+  }else if(sealed)unknownLevel++;
+  const first=sealTime(row.firstSealTime),last=sealed?sealTime(row.lastSealTime):null;
+  const reversed=first&&last&&first>last;
+  return {...quote,day,limitUp:sealed,broken:!sealed,limitUpDays:level,reason:sealed?reasons.get(quote.code)??null:null,
+   breakCount:Number.isSafeInteger(row.breakCount)&&row.breakCount>=0?row.breakCount:null,
+   industry:typeof row.industry==='string'&&row.industry.trim()?row.industry:null,
+   firstSealTime:reversed?null:first,lastSealTime:reversed?null:last,
+   sealedFundsCny:sealed&&Number.isFinite(row.sealedFundsCny)&&row.sealedFundsCny>=0?row.sealedFundsCny:null,
+   limitUpPrice:!sealed&&Number.isFinite(row.limitUpPrice)&&row.limitUpPrice>row.price?row.limitUpPrice:null};
+ });
+ const tiers=[...buckets].sort(([a],[b])=>b-a).map(([boards,codes])=>({boards,count:codes.length,codes}));
+ return {...pair,items,tiers,unknownLevel,fullMarketVerified:false,
+  poolSource:'eastmoney',sealedTotal:report.sealed.totalCount,brokenTotal:report.broken.totalCount,
+  sealedComplete:report.sealed.complete,brokenComplete:report.broken.complete};
+}
 
 function relayCloseReview(report,context,day,now=Date.now()){
- const paired=pairedClosePrices(report,context,day,now);
+ const paired=pairedPoolReview(report,context,day,now);
  if(!paired)return null;
- const sealed=new Map(report.sealed.records.map(row=>[row.symbol,row]));
- const buckets=new Map(),items=[];
- let unknownLevel=0;
- for(const quote of paired.items){
-  if(quote.kind!=='sealed')continue;
-  const row=sealed.get(quote.code),level=row?.consecutiveLimits;
-  if(!Number.isSafeInteger(level)||level<1){
-   unknownLevel++;
-   continue;
-  }
-  const breakCount=Number.isSafeInteger(row.breakCount)&&row.breakCount>=0?row.breakCount:null;
-  const industry=typeof row.industry==='string'&&row.industry.trim()?row.industry:null;
-  items.push({...quote,level,breakCount,industry});
-  buckets.set(level,(buckets.get(level)||0)+1);
- }
- const counts=[...buckets].sort(([a],[b])=>a-b).map(([level,count])=>({level,count}));
+ const {unknownLevel}=paired;
+ const items=paired.items.filter(r=>r.limitUpDays).map(r=>({
+  code:r.code,name:r.name,kind:r.kind,price:r.price,pct:r.pct,reportedPct:r.reportedPct,
+  quoteAt:r.quoteAt,receivedAt:r.receivedAt,level:r.limitUpDays,breakCount:r.breakCount,industry:r.industry
+ }));
+ const counts=paired.tiers.map(t=>({level:t.boards,count:t.count})).reverse();
  return {
   day,source:paired.source,poolReceivedAt:paired.poolReceivedAt,knownAt:paired.knownAt,
   sealed:paired.sealed,excludedBroken:paired.broken,unknownLevel,counts,items,
@@ -29,7 +61,7 @@ function relayCloseReview(report,context,day,now=Date.now()){
  };
 }
 
-module.exports={relayCloseReview};
+module.exports={relayCloseReview,pairedPoolReview};
 
 // Only invoked for editors. Reuse the original research ranking and its caps,
 // without sending observations to the live queue or reading current model weights.

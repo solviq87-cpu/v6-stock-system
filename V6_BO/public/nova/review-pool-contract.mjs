@@ -1,0 +1,112 @@
+// Shared by the original Muse adjudication and the historical review page.
+import { payloadRejection } from './muse-wiring-state.mjs';
+const FLAG = { REVIEW02: 'limitUp', REVIEW03: 'broken',
+  REVIEW04: 'limitDown' };
+const isObj = v => v !== null && typeof v === 'object'
+  && !Array.isArray(v);
+const nonNegInt = v => Number.isSafeInteger(v) && v >= 0
+  ? v : null;
+const code6 = v => typeof v === 'string' && /^\d{6}$/.test(v)
+  ? v : null;
+
+function checkPool(id, p, tradeDay) {
+  const missing = [], conflicts = [];
+  if (!isObj(p) || payloadRejection(p))
+    return { missing: ['supply'], conflicts, codes: [] };
+  if (p.day !== tradeDay) conflicts.push(`day=${p.day ?? '缺'}≠${tradeDay}`);
+  if (typeof p.source !== 'string' || !p.source.trim())
+    missing.push('source');
+  if (p.complete !== true) missing.push('completeEvidence');
+  const count = nonNegInt(p.count), total = nonNegInt(p.total);
+  const items = Array.isArray(p.items) ? p.items : null;
+  if (count === null) missing.push('count');
+  if (total === null) missing.push('total(tc)');
+  if (!items) missing.push('items');
+  if (items && count !== null && items.length !== count)
+    conflicts.push(`items=${items.length}≠count=${count}`);
+  if (total !== null && count !== null && total !== count)
+    conflicts.push(`total(tc)=${total}≠count=${count}（池不完整）`);
+  const codes = [];
+  if (items) for (const r of items) {
+    const c = code6(r?.code);
+    if (!c) { conflicts.push('items[].code非六位'); continue; }
+    codes.push(c);
+    if (r.day !== tradeDay) conflicts.push(`${c}行day串日`);
+    if (r[FLAG[id]] !== true)
+      conflicts.push(`${c}缺${FLAG[id]}标记`);
+  }
+  if (new Set(codes).size !== codes.length)
+    conflicts.push('代码重复');
+  return { missing, conflicts: [...new Set(conflicts)], codes };
+}
+
+function checkTiers(p, tradeDay, review02) {
+  const missing = [], conflicts = [];
+  if (!isObj(p) || payloadRejection(p))
+    return { missing: ['supply'], conflicts, codes: [] };
+  if (p.day !== tradeDay) conflicts.push(`day=${p.day ?? '缺'}≠${tradeDay}`);
+  if (typeof p.source !== 'string' || !p.source.trim())
+    missing.push('source');
+  if (p.complete !== true) missing.push('completeEvidence');
+  const total = nonNegInt(p.total);
+  if (total === null) missing.push('total(源池tc)');
+  const tiers = Array.isArray(p.tiers) ? p.tiers : null;
+  if (!tiers) missing.push('tiers');
+  const codes = []; let sum = 0; const seenBoards = new Set();
+  if (tiers) tiers.forEach((t, i) => {
+    const b = nonNegInt(t?.boards), c = nonNegInt(t?.count);
+    const cs = Array.isArray(t?.codes) ? t.codes : null;
+    if (!b || b < 1) conflicts.push(`tiers[${i}].boards非法`);
+    if (b && seenBoards.has(b)) conflicts.push(`boards=${b}重复档`);
+    if (b) seenBoards.add(b);
+    if (i > 0 && b && nonNegInt(tiers[i - 1]?.boards)
+        && tiers[i - 1].boards <= b)
+      conflicts.push('tiers未按boards降序');
+    if (!cs || c === null || cs.length !== c)
+      conflicts.push(`tiers[${i}] count≠codes数`);
+    if (c !== null) sum += c;
+    for (const x of cs ?? []) {
+      if (!code6(x)) conflicts.push('tiers codes非六位');
+      else codes.push(x);
+    }
+  });
+  if (new Set(codes).size !== codes.length)
+    conflicts.push('梯队代码跨档重复');
+  if (total !== null && tiers && sum !== total)
+    conflicts.push(`梯队合计=${sum}≠源池total=${total}`);
+  // 与 REVIEW02 同源交叉：梯队代码集须等于涨停池代码集，
+  // 行 limitUpDays 与所属档一致（有该字段时）。
+  if (review02?.codes?.length) {
+    const pool = new Set(review02.codes);
+    if (codes.length !== pool.size
+        || codes.some(c => !pool.has(c)))
+      conflicts.push('梯队代码集≠REVIEW02涨停池代码集');
+    const byCode = new Map((review02.items ?? [])
+      .map(r => [r.code, r.limitUpDays]));
+    for (const t of tiers ?? []) for (const c of t.codes ?? []) {
+      const lbc = byCode.get(c);
+      if (Number.isSafeInteger(lbc) && lbc !== t.boards)
+        conflicts.push(`${c} lbc=${lbc}≠所属档${t.boards}`);
+    }
+  }
+  return { missing, conflicts: [...new Set(conflicts)], codes };
+}
+
+export {isObj,nonNegInt,checkPool,checkTiers};
+
+export function verifyPairedPools(r,day){
+ const pool=(kind,total,complete)=>({source:r.poolSource,day,total,complete,count:r[kind],items:r.items.filter(x=>x.kind===kind)});
+ const sealed=pool('sealed',r.sealedTotal,r.sealedComplete),broken=pool('broken',r.brokenTotal,r.brokenComplete);
+ const up=checkPool('REVIEW02',sealed,day),down=checkPool('REVIEW03',broken,day);
+ const invalid=v=>v.missing.length||v.conflicts.length;
+ if(r.poolSource!=='eastmoney'||r.fullMarketVerified!==false||invalid(up)||invalid(down)||
+    r.items.some(x=>x.limitUp!==(x.kind==='sealed')||x.broken!==(x.kind==='broken')||
+      !Number.isFinite(x.reportedPct)||Math.abs(x.reportedPct-x.pct)>.011)||
+    r.sealRate!==r.sealed/r.items.length)throw Error('封板或炸板明细与原池不一致');
+ const missing=sealed.items.filter(x=>!Number.isSafeInteger(x.limitUpDays)||x.limitUpDays<1);
+ if(r.unknownLevel!==missing.length)throw Error('连板档位缺口不一致');
+ if(missing.length)return null;
+ const ladder=checkTiers({...sealed,tiers:r.tiers},day,{codes:up.codes,items:sealed.items});
+ if(invalid(ladder))throw Error('连板梯队与封板原池不一致');
+ return r.tiers;
+}

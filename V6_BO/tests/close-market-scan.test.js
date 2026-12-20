@@ -203,3 +203,31 @@ test('shared board ordering preserves capitalization boundaries and stable ties'
  assert.equal(compareTrend({trendScore:3},{trendScore:3}),0);
  assert.ok(compareTrend({trendScore:3,fund3dSum:1},{trendScore:3,fund3dSum:2})>0);
 });
+
+test('paired reviews retain exact provider levels, isolate missing levels and reject mismatched tiers',async()=>{
+ const {pairedPoolReview,relayCloseReview}=require('../src/core/relay-close-review');
+ const {verifyPairedPools}=await import('../public/nova/review-pool-contract.mjs');
+ const q={tradeDate:day,price:9.87,pct:3.1,quoteAt:at,receivedAt:at,quoteSource:'tencent',canTrade:false,canNotify:false,name:'甲',code:'600000'};
+ const ctx={breadth:{day,knownAt:at},observations:()=>[q]};
+ const row={symbol:q.code,name:q.name,price:q.price,changePct:q.pct,consecutiveLimits:2,firstSealTime:'100000',lastSealTime:'092500'};
+ const sealed={source:'eastmoney',status:'observed-unverified',unit:'CNY',tradeDate:day,requestedDate:day,
+  dateMatched:true,complete:true,partial:false,totalCount:1,records:[row]};
+ const r={day,source:'东方财富',sealed,broken:{...sealed,totalCount:0,records:[]},sealRate:1,
+  poolPair:{compatible:true,originalPairReceivedAt:at,basis:'same-read-batch',canTrade:false}};
+ const reason={code:q.code,source:'同花顺涨停聚焦',text:'行业',day};
+ r.receivedAt=at;
+ for(const reasons of [[reason,reason],[{...reason,day:prior}],[{...reason,retracted:true}]]){
+  assert.equal(pairedPoolReview({...r,reasons},ctx,day).items[0].reason,null);
+ }
+ r.reasons=[reason];
+ const pair=pairedPoolReview(r,ctx,day);
+ assert.equal(pair.items[0].reason.text,'行业');
+ assert.equal(pair.items[0].firstSealTime,null);
+ assert.deepEqual(verifyPairedPools(pair,day),[{boards:2,count:1,codes:['600000']}]);
+ assert.deepEqual(relayCloseReview(r,ctx,day).counts,[{level:2,count:1}]);
+ assert.throws(()=>verifyPairedPools({...pair,tiers:[{boards:1,count:1,codes:['600000']}]},day));
+ assert.throws(()=>verifyPairedPools({...pair,sealedTotal:2},day));
+ delete row.consecutiveLimits;
+ assert.equal(verifyPairedPools(pairedPoolReview(r,ctx,day),day),null);
+ assert.equal(relayCloseReview(r,ctx,day).unknownLevel,1);
+});
