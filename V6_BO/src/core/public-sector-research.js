@@ -17,12 +17,7 @@ const encode = value => JSON.stringify(value);
 const hash = value => digest(encode(value));
 const chinaDay = value => new Date(value + 8 * 3600000).toISOString().slice(0, 10);
 const time = value => Number.isSafeInteger(value) && value > 0 && value < 4102444800000;
-const key = b => b.category + '|' + b.code;
-function selection(value) {
-  if (!Array.isArray(value) || value.length > 6 || value.some(b => !b || !['industry', 'concept'].includes(b.category) || !/^BK\d{4}$/.test(b.code)) || new Set(value.map(key)).size !== value.length)
-    throw Error('板块选择必须为至多6个明确且不重复的行业/概念身份');
-  return value.map(b => ({ category: b.category, code: b.code })).sort((a, b) => key(a).localeCompare(key(b)));
-}
+const {sectorKey:key,boardSelection:selection}=require('./sector-selection');
 function privatePath(value, create = false) {
   if (typeof value !== 'string' || !path.isAbsolute(value) || value.includes('\0')) throw Error('需要私有绝对目录');
   const full = path.resolve(value);

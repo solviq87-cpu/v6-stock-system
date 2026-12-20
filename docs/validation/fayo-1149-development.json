@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 855,
+    "已完成开发及验证": 856,
     "已完成开发、等待集成": 131,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 171,
+    "仍需实际开发": 170,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -155,7 +155,6 @@
         "FN082",
         "FN083",
         "RT004",
-        "RT081",
         "RT082",
         "R14",
         "R15",
@@ -396,7 +395,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 402,
+  "candidateVerified": 403,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -7770,15 +7769,15 @@
     {
       "id": "RT081",
       "signed": false,
-      "reviewProof": "fayo-1149-sector-reading.json",
-      "proof": "fayo-1149-close-audit.json",
+      "proof": "fayo-1149-sector153.json",
       "read": "已读取",
-      "state": 4,
-      "basis": "307 原号"
+      "state": 1,
+      "basis": "仅核板块 GET、POST 路由权限及异常边界。沿用收盘成功读回，匿名只读锁定，错误范围无副作用，编辑断线重试、归档及双宽回读真实 503。完整目录和成员采集仍由 FN081、FN082 单列。"
     },
     {
       "id": "RT082",
       "signed": false,
+      "reviewProof": "fayo-1149-sector153.json",
       "state": 4,
       "basis": "307 原号"
     },

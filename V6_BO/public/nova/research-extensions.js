@@ -225,8 +225,16 @@ function sectorRelations(ctx){
  p.root.insertBefore(h('div',{class:'fy-toolbar'},field('类别',category),field('冻结目录代码',code),add),p.actions);p.root.insertBefore(selection,p.actions);
  const controls=observationControls(ctx);
  controls.bind(p.action('分析所选冻结板块',()=>controls.run(()=>{if(!ids.length)throw Error('请先明确选择至少一个冻结板块。');return ctx.api('/api/research/sector-capture-relations',{method:'POST',body:{sectorIds:[...ids]},signal:ctx.signal,timeoutMs:60000});}),data=>{
-  const r=data.result||{},report=r.report||{};
-  return h('div',{class:'fy-stack'},facts([['所选冻结目录',ids.join('、')],['研究状态',r.status],['说明',r.reason||arr(r.limitations).join('；')||'只分析已冻结来源']]),evidence('同日关系与成员重叠',report),evidence('数据来源与覆盖',r.provenance),button('导出板块关系证据',()=>exportResult(r,'fayo-sector-relations.json')));
+  const r=data.result,requested=r?.provenance?.requestedSectorIds;
+  if(!r||r.researchOnly!==true||r.canTrade!==false||r.canNotify!==false||r.verifiedLive!==false)
+    throw Error('冻结板块回执用途不符。');
+  const summary=facts([['所选冻结目录',ids.join('、')],['研究状态',r.status],['说明',r.reason||arr(r.limitations).join('；')||'只分析已冻结来源']]);
+  if(['unconfigured','unavailable'].includes(r.status))return summary;
+  if(!['descriptive-unverified','unknown'].includes(r.status)||!r.report||!Array.isArray(requested)||
+     requested.length!==ids.length||[...ids].sort().some((id,i)=>id!==requested[i]))
+    throw Error('冻结板块回执与本次选择不一致，请重新分析。');
+  return h('div',{class:'fy-stack'},summary,evidence('同日关系与成员重叠',r.report),
+    evidence('数据来源与覆盖',r.provenance),button('导出板块关系证据',()=>exportResult(r,'fayo-sector-relations.json')));
  },{needEdit:true,kind:'primary'}));return p.root;
 }
 

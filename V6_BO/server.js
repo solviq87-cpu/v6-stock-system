@@ -29043,9 +29043,29 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     }
     if(!['GET','POST'].includes(req.method))return reply(405,{ok:false,error:'仅允许GET或POST'});
     if(Buffer.byteLength(body||'','utf8')>8192)return reply(413,{ok:false,error:'板块请求超过8KiB'});
-    let input={};if(req.method==='POST')try{const b=JSON.parse(body||'{}');if(!b||Array.isArray(b)||typeof b!=='object')throw Error();input={boards:b.boards,directoryOnly:b.directoryOnly};}catch{return reply(400,{ok:false,error:'需要板块选择对象'});}
+    let input={};
+    if(req.method==='POST'){
+      if(isReplica())return reply(403,{ok:false,readOnly:true,error:'副本不能采集板块'});
+      const query=u.searchParams;
+      if([...query.keys()].some(k=>k!=='token')||query.getAll('token').length>1||
+         query.has('token')&&query.get('token')!==req.__tok)
+        return reply(400,{ok:false,error:'板块采集范围只接受请求正文'});
+      let b;
+      try{b=JSON.parse(body);}catch{return reply(400,{ok:false,error:'需要板块选择对象'});}
+      if(!b||Array.isArray(b)||typeof b!=='object'||Object.keys(b).some(k=>!['boards','directoryOnly'].includes(k)))
+        return reply(400,{ok:false,error:'需要板块选择对象'});
+      // The original directory button sends {}. It must never recapture
+      // previously selected members in the absence of an explicit selection.
+      if(!Object.keys(b).length||b.directoryOnly===true&&b.boards===undefined)input={directoryOnly:true};
+      else try{
+        const boards=require('./src/core/sector-selection').boardSelection(b.boards);
+        if(b.directoryOnly!==undefined||!boards.length||
+           b.boards.some(row=>Object.keys(row).some(k=>!['category','code'].includes(k))))throw Error();
+        input={boards};
+      }catch{return reply(422,{ok:false,error:'请选择一至六个不重复的行业或概念，不可同时请求目录。'});}
+    }
     return require('./src/server/stock-observation-job').runStockObservationJob(input,{...stockObservationOptions(),action:req.method==='GET'?'read-public-sectors':'capture-public-sectors'},
-      req.method==='POST'?{authorize:()=>isEditorReq(req,req.__tok)}:{})
+      req.method==='POST'?{authorize:()=>!res.destroyed&&!res.writableEnded&&!isReplica()&&isEditorReq(req,req.__tok)}:{})
       .then(result=>reply(result.ok?200:result.httpStatus||422,result));
   }
   if (['/api/research/observe-stock','/api/research/stock-observations','/api/research/sector-capture-relations'].includes(p)) {
@@ -29073,7 +29093,18 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if(Buffer.byteLength(body||'','utf8')>8192)return reply(413,{ok:false,error:'股票观察请求超过8KiB'});
     let b;try{b=JSON.parse(body||'{}');}catch{return reply(400,{ok:false,error:'JSON格式错误'});}
     if(!b||typeof b!=='object'||Array.isArray(b))return reply(400,{ok:false,error:'需要股票研究参数对象'});
-    if(p==='/api/research/sector-capture-relations')return require('./src/server/stock-observation-job').runStockObservationJob({sectorIds:b.sectorIds},{...options,action:'sector'}).then(result=>reply(result.ok?200:422,result));
+    if(p==='/api/research/sector-capture-relations'){
+      const query=u.searchParams;
+      if([...query.keys()].some(k=>k!=='token')||query.getAll('token').length>1||
+         query.has('token')&&query.get('token')!==req.__tok||
+         Object.keys(b).some(k=>k!=='sectorIds')||!Array.isArray(b.sectorIds))
+        return reply(400,{ok:false,error:'须明确指定冻结板块范围'});
+      let sectorIds;
+      try{sectorIds=require('./src/core/sector-selection').validateSelection(b.sectorIds);}
+      catch{return reply(422,{ok:false,error:'须指定一至三十个不同的冻结板块身份'});}
+      return require('./src/server/stock-observation-job').runStockObservationJob({sectorIds},{...options,action:'sector'})
+        .then(result=>reply(result.ok?200:result.httpStatus||422,result));
+    }
     if([...u.searchParams.keys()].some(k=>k!=='token')||u.searchParams.getAll('token').length>1||
        u.searchParams.has('token')&&u.searchParams.get('token')!==req.__tok||
        Object.hasOwn(b,'token')&&b.token!==req.__tok||

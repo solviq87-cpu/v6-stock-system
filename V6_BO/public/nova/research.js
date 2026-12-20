@@ -1498,8 +1498,26 @@ function sources(ctx,stockOnly=false){
     notice.dataset.directoryFailure='true';
     return append(n('div',undefined,'fy-stack'),notice,evidenceTree(r));
   }
+  function checkSectorReceipt(r){
+      if(r?.provider!=='eastmoney-current-board-members'||r.researchOnly!==true||r.canTrade!==false||
+         r.canNotify!==false||!Array.isArray(r.catalogue?.records)||!Array.isArray(r.selection)||
+         !Number.isSafeInteger(r.archiveUsage?.observations)||r.archiveUsage.observations<0||
+         r.historyCoverage?.observedVersions!==r.archiveUsage.observations)
+        throw Error('板块档案来源或版本无法核对，请重新读取。');
+    if(r.canTrain!==false||r.verifiedLive!==false||r.weightsChanged!==false||r.rankingModified!==false)
+      throw Error('板块资料用途不符，请重新读取。');
+  }
   async function captureDirectory(turn,body){
-    try{return await request(ctx,'/api/research/public-sectors',body);}
+    try{
+      const data=await request(ctx,'/api/research/public-sectors',body,turn.signal);
+      const r=data?.result;
+      checkSectorReceipt(r);
+      const keys=rows=>rows.map(b=>b.category+'|'+b.code).sort().join(',');
+      if(!r.archiveUsage.observations||!((r.changed===true&&r.reused===false)||(r.changed===false&&r.reused===true))||
+         (body.directoryOnly?!r.directoryObservation:!r.current||keys(body.boards)!==keys(r.selection)))
+        throw Error('采集回执与本次板块范围不符，请重新读取归档。');
+      return data;
+    }
     catch(error){if(turn.current())resetDirectory();throw error;}
   }
   // The original observation worker rejects concurrent capture. Do not queue
@@ -1513,11 +1531,7 @@ function sources(ctx,stockOnly=false){
     reading.hidden=false;
     try{
       const data=await request(ctx,'/api/research/public-sectors'),r=data?.result;
-      if(r?.provider!=='eastmoney-current-board-members'||r.researchOnly!==true||r.canTrade!==false||
-         r.canNotify!==false||!Array.isArray(r.catalogue?.records)||!Array.isArray(r.selection)||
-         !Number.isSafeInteger(r.archiveUsage?.observations)||r.archiveUsage.observations<0||
-         r.historyCoverage?.observedVersions!==r.archiveUsage.observations)
-        throw Error('板块档案来源或版本无法核对，请重新读取。');
+      checkSectorReceipt(r);
       if(r.archiveUsage.observations===0||r.status==='not-observed'){
         if(r.status!=='not-observed'||r.archiveUsage.observations!==0||r.catalogue.records.length||
            r.current!==null||r.selection.length)throw Error('板块空档与已存内容不一致，请重新读取。');

@@ -56,14 +56,7 @@ function normalizeCalendar(calendar, asOf, { historySessions } = {}) {
     firstObservedAt: calendar.firstObservedAt ?? null, sourceAuthenticated: false, sha256: sha(calendar) } };
 }
 
-function validateSelection(sectorIds) {
-  if (sectorIds === undefined) return null;
-  if (!Array.isArray(sectorIds) || !sectorIds.length || sectorIds.length > 30 ||
-    new Set(sectorIds).size !== sectorIds.length || sectorIds.some(s => typeof s !== 'string' ||
-      !/^(?:industry|concept)\|[A-Za-z0-9_-]{2,30}$/.test(s)))
-    throw Error('sectorIds须为1至30个不重复的category|code明确身份');
-  return [...sectorIds].sort();
-}
+const {validateSelection}=require('./sector-selection');
 
 function buildSectorRelationsCaptureInput(entries, { asOf, calendar, sectorIds } = {}) {
   return buildCaptureInput(entries, { asOf, sectorIds }, normalizeCalendar(calendar, asOf));

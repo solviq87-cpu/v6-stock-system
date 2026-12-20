@@ -1759,8 +1759,18 @@ def build():
                     and x['rows']==y['bars'] and x['sourceReceivedAt']==y['observedAt']
                     for x,y in [(fresh152,d152['freshScan'])]+[(v['refresh'],v['scan']) for v in d152['views']]),
             '历史刷新权限、冷启动复用或后续内存扫描证据不一致')
+    file153,d153=receipt('sector153')
+    require('/api/research/public-sectors' in tasks['RT081']['独立验收对象']
+            and d153['untouched'] and d153['invalid']==16 and d153['denied']==[200]*8
+            and d153['firstCapture'] and d153['notifications']==0 and [p['width'] for p in d153['pages']]==[1440,390]
+            and all(p['directoryHash']=='e74cc39c33aa930a7ff573b414ce7c3cdb5dbc54b4d784d573093640a939a690'
+                    and p['relation']=='unconfigured' and p['directoryComplete'] is False and p['records']==0
+                    and p['readRetry'] and p['relationRetry'] and p['sameArchive']
+                    and [(f['category'],f['httpStatus']) for f in p['failures']]==[('industry',503),('concept',503)]
+                    for p in d153['pages']), '目录观察与冻结板块请求范围、拒绝、重试或失败原件不符')
     batch={}
     for ids,file,reason in [
+        (['RT081'],file153,'仅核板块 GET、POST 路由权限及异常边界。沿用收盘成功读回，匿名只读锁定，错误范围无副作用，编辑断线重试、归档及双宽回读真实 503。完整目录和成员采集仍由 FN081、FN082 单列。'),
         (['RT073'],file152,'历史刷新拒绝匿名、只读、错误方法与六类错误参数。双端断线后重试，核对冷启动磁盘复用、再次内存复用与真实联网取数，内存形态扫描保持同一证券、原始时点及根数。'),
         (['MD19'],file150,'腾讯 600519 XD 样本，双宽双身份实际核对前收与前复权日线，独立读回未复权原档。仅历史价格口径，不据价差推断派息或产生信号。'),
         (['FD052','FD078'],file143,'原卡片链接双宽实际读取临时账户，核对状态和绑定两个 GET 与页面脱敏值一致，未绑定为空，只读不请求私密标识。未验证真实号码归属或送达。'),
@@ -2176,7 +2186,8 @@ def build():
             and all(set(r['methods'])=={'GET'} and r['notice'].count('HTTP 503')==2
                     for r in failure90['rows']),'板块来源异常和归档读取未分列')
     partial['FN082']=failure_file
-    partial.update(dict.fromkeys(['FN081','RT081'],directory_read_file))
+    partial['FN081']=directory_read_file
+    partial['RT082']=file153
     partial.update(dict.fromkeys(['C34','RT041','RT097','RT098'],recover_file))
     partial.update(dict.fromkeys(['RT003','RT019','RT049'],action_file))
     reconnect_file,reconnect105=receipt('release-reconnect')
