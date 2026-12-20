@@ -2,7 +2,7 @@ import {paperMaintenanceMatches} from './paper-maintenance.mjs';
 import {accountReadbackRoute,writeAccount} from './account-write.mjs';
 import {createStateRefreshQueue} from './client.js';
 import {privateChallenge,createLocalRenderQueue} from './ui.js';
-import {accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout,accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel,paperTrackingConfirmed} from './account-readout.mjs';
+import {declaredBookForReview,accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout,accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel,paperTrackingConfirmed} from './account-readout.mjs';
 import {checkedNoticeReview,projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft,createPushHistoryReader,summarizePushDisplay,createPushHistoryFilter} from './push-log-readout.mjs';
 import {projectReadinessDiagnostics,summarizeReadinessDisplay} from './readiness-diagnostics.mjs';
 import {createDisciplineWorkbench} from './evidence-workbench.mjs';
@@ -151,7 +151,7 @@ function holdingCards(ctx,host,items,reload,selected,onSelectionChange=()=>{}) {
     const basis=item.costObservation;
     if(basis?.code===item.code&&basis.priceBasis==='unadjusted')card.append(el('p',{class:'fy-muted'},'锁仓时申报成本依据 · '+basis.quoteSource+' · 未复权 '+basis.price+' 元 · 原始时间 '+date(basis.quoteAt)+' · 接收 '+date(basis.receivedAt)+' · 记录 '+date(basis.observedAt)+' · 非成交回执'));
     if(item.note)card.append(el('p',{class:'fy-muted'},item.note));
-    const acts=accountRows(item.acts);
+    const acts=item.valuationOnly===true&&item.acts?.length===0?null:accountRows(item.acts);
     card.append(el('div',{class:'fy-action-reasons'},acts?.length?acts.map(a=>el('p',{},el('strong',{},a.type||'观察'),a.text&&' · '+a.text,el('small',{},a.why||''))):el('p',{class:'fy-status',role:'status'},el('strong',{},acts!==null?'未触发持仓处理条件':'持仓处理条件待核验'),acts!==null?'；本次未触发，不代表无风险。':'；原处理条件尚未返回或格式异常，风险不能确认。')));
     card.append(el('div',{class:'fy-toolbar'},action('编辑',()=>holdingForm(ctx,host,reload,item)),action(item.muted?'恢复提醒':'暂停提醒',async()=>{try{await mutation(ctx,'/api/holdings',{action:'mute',code:item.code,muted:!item.muted},reload);}catch(e){ctx.notify(e.message,'error');}}),action(item.locked?'解除锁定':'锁定仓位',async()=>{try{await mutation(ctx,'/api/holdings',{action:'setlocked',code:item.code,locked:!item.locked},reload);}catch(e){ctx.notify(e.message,'error');}}),action('移除',()=>review(ctx,host,'移除 '+text(item.name||item.code),'只移除资产簿记录，不会向券商卖出股票。',()=>mutation(ctx,'/api/holdings',{action:'remove',code:item.code},reload)),'danger')));
     return card;
@@ -199,6 +199,8 @@ function holdings(ctx,risk=false) {
 
         return mutation(ctx,'/api/holdings',{action:'cfg',cfg:settings},reload);
       });
+      const urgent=items.filter(item=>item.level==='danger'||item.level==='warn');
+      const other=items.filter(item=>item.level!=='danger'&&item.level!=='warn');
       wrap.append(thresholds,panel('需要关注的资产','风险、暂停、锁定和估值状态均沿用服务端证据。',el('div',{class:'fy-toolbar'},action('立即巡检',()=>review(ctx,host,'立即巡检持仓','巡检会按现有策略检查持仓；符合条件时会向已配置的私密通道发送提醒。',async()=>{receipt.hidden=false;
         receipt.textContent='正在巡检申报持仓…';
         try {
@@ -210,7 +212,12 @@ function holdings(ctx,risk=false) {
         } catch(error) {
           receipt.textContent='巡检结果未确认，请先核对投递追踪再决定是否重试。';
           throw error;
-        }}),'primary')),items.filter(item=>item.level==='danger'||item.level==='warn').length?holdingCards(ctx,host,items.filter(item=>item.level==='danger'||item.level==='warn'),reload,selected):empty(data.valuationStatus?'行情估值完整后可核对风险':'当前未返回需要处理的资产','这不代表行情或风险已完成实时认证。')));
+        }}),'primary')),urgent.length?holdingCards(ctx,host,urgent,reload,selected):
+          empty(!items.length?'暂无手工申报持仓':data.valuationStatus==='valued'?'当前未返回需要处理的资产':'行情估值完整后可核对风险',
+            '这不代表行情或风险已完成实时认证。'),
+        other.length?el('details',{class:'fy-details','data-other-declarations':true},
+          el('summary',{},'其余申报记录 · '+other.length+' 只（含待核验）'),
+          holdingCards(ctx,host,other,reload,selected)):null));
     }else wrap.append(panel('资产簿',data.time?'服务端更新时间 '+date(data.time):'同一服务端账户',tools,selectionStatus,list));
     wrap.append(el('details',{class:'fy-advanced','data-holdings-maintenance':true,open:maintenanceOpen},el('summary',{},'资产簿维护'),el('p',{},'清空仅影响资产簿，保留总资金和风险边界。'),action('清空资产簿',()=>review(ctx,host,'清空全部持仓记录','将移除 '+items.length+' 条持仓记录。建议先在变更历史中确认可用快照；不会执行券商交易。',()=>mutation(ctx,'/api/holdings',{action:'clear'},reload)),'danger')));render();return wrap;
   }));return host;
@@ -991,7 +998,8 @@ function investmentAssistant(ctx) {
     privateView,request,asyncRegion,settingForm});
 }
 function preferences(ctx) {
-  return settingsRead(ctx,async()=>configSnapshot(await request(ctx,'/api/config')),(data,reload)=>{
+  if(!editor(ctx))return privateView();
+  const controlsPanel=settingsRead(ctx,async()=>configSnapshot(await request(ctx,'/api/config')),(data,reload)=>{
     if(data.writable!==true)return empty('此实例只读','请从有写入权限的主实例修改设置。');
     const controls=[],values=[];
     for(const [key,item] of Object.entries(data.cfgSet||{})){
@@ -1021,6 +1029,21 @@ function preferences(ctx) {
     return el('div',{class:'fy-stack'},action('投资助理推送管理',()=>ctx.navigate('inbox','assistant')),
       form,action('放弃草稿并重新读取',reload));
   },true);
+  // Keep the read-only per-stock scope independent of the editable config
+  // revision. A missing portfolio response must not discard a settings draft.
+  const scope=settingsRead(ctx,async()=>{
+    const raw=await request(ctx,'/api/holdings?view=declared');
+    if(raw.hidden||raw.locked||raw.denied||raw.partial)throw Error('申报持仓提醒范围待核验');
+    return declaredBookForReview(raw).items;
+  },(rows,reload)=>{
+    const muted=rows.filter(x=>x.muted);
+    return el('details',{class:'fy-details','data-declared-notices':true},
+      el('summary',{},rows.length?'手工申报持仓提醒 · '+rows.length+' 只，暂停 '+muted.length+' 只':'暂无手工申报持仓'),
+      notice('未单独静音的股票仍受原通知通道和风控规则约束。'),
+      ...rows.map(item=>el('p',{},item.code+(item.muted?' · 已暂停提醒':' · 未单独静音'))),
+      el('div',{class:'fy-toolbar'},action('核对申报提醒范围',reload),action('管理持仓提醒',()=>ctx.navigate('assets','holdings'))));
+  });
+  return el('div',{class:'fy-stack'},controlsPanel,scope);
 }
 
 function confirmPassword() {

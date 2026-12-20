@@ -227,3 +227,45 @@ export function riskEquityChartRuns(report){
  };
  return {from:h.from,to:h.to,samples:points.length,gapCount:h.gaps.length,truncated:h.truncated===true,equityRuns:runs('equity'),drawdownRuns:runs('drawdownPct')};
 }
+
+// The legacy position lock is a user-declared attribute. Preserve denial
+// flags on the envelope, summary and nested evidence for normal rejection.
+export function declaredBookForReview(book){
+ const declaration=x=>x?.recordKind==='legacy-declared-estimate'&&x.brokerVerified===false&&
+  x.canTrade===false&&x.userConfirmed===false&&x.holdingPeriodKnown===false;
+ if(book?.ok!==true||!declaration(book)||!declaration(book.summary)||!Array.isArray(book.items)||
+    book.summary.count!==book.items.length||!['empty','pending','incomplete','valued'].includes(book.valuationStatus)||
+    (book.valuationStatus==='empty')!==(book.items.length===0))throw Error('请核对申报簿来源和原始条数');
+ const seen=new Set();
+ const items=book.items.map(item=>{
+  if(!declaration(item)||typeof item.code!=='string'||!/^\d{6}$/.test(item.code)||seen.has(item.code)||
+     typeof item.locked!=='boolean'||typeof item.muted!=='boolean'||Object.hasOwn(item,'positionLock')||
+     !Number.isSafeInteger(item.shares)||item.shares<=0||!Number.isFinite(item.cost)||item.cost<=0)
+   throw Error('申报持仓身份、份额或成本待核验');
+  seen.add(item.code);
+  const {locked,...rest}=item;
+  // Quote, order flow and strategy inputs have their own clocks. They are
+  // not declaration attributes. An incomplete book must have no aggregate
+  // valuation; never carry per-stock marks into this three-card projection.
+  if(book.valuationStatus==='incomplete'){
+   if(!['market','positionPct','profit','floatPct','dayPnl'].every(k=>book.summary[k]===null))
+    throw Error('估值不完整，拒绝采用部分汇总');
+   const {quoteQuality,fundsQuality,activeOrderObservation,observedActs,researchRisk,acts,
+          price,pct,market,weight,profitAmt,floatPct,dayPnl,mainIn,mainPct,newsStatus,...declarationFields}=rest;
+   return {...declarationFields,positionLock:locked};
+  }
+  return {...rest,positionLock:locked};
+ });
+ return {...book,items};
+}
+
+export function declarationCardFacts(card,book,code){
+ if(!book||!['C07','C08','C09'].includes(card))return [];
+ if(!book.items.length)return ['暂无手工申报持仓'];
+ const item=book.items.find(r=>r.code===code);
+ if(!item)return ['手工申报 '+book.items.length+' 条 · 本次所选证券未申报'];
+ const fact=card==='C07'?(item.muted?'该股提醒已暂停':'该股未单独静音，实际通知仍受通道及风控限制'):
+   card==='C08'?(item.positionLock?'仓位已锁定':'仓位未锁定'):
+   ({valued:'已取得申报估值，报价时效需另核',pending:'估值尚未返回',incomplete:'估值不完整，总盈亏待核验'})[book.valuationStatus];
+ return [code+' · 手工申报 '+book.items.length+' 条 · '+fact+' · 未经券商确认'];
+}

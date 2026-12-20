@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 755,
+    "已完成开发及验证": 756,
     "已完成开发、等待集成": 203,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 199,
+    "仍需实际开发": 198,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -131,7 +131,6 @@
         "FN039",
         "FN043",
         "FN097",
-        "FD101",
         "RT079",
         "RT091"
       ]
@@ -496,13 +495,13 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 302,
+  "candidateVerified": 303,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
-    "exactFields": 243,
-    "outstandingFields": 54,
-    "distinctFieldGaps": 38
+    "exactFields": 246,
+    "outstandingFields": 51,
+    "distinctFieldGaps": 37
   },
   "tasks": [
     {
@@ -5169,18 +5168,14 @@
     {
       "id": "FD101",
       "signed": false,
+      "proof": "fayo-1149-declared-scope.json",
       "fields": {
-        "C07": "missing",
-        "C08": "missing",
-        "C09": "missing"
+        "C07": "ok",
+        "C08": "ok",
+        "C09": "ok"
       },
-      "state": 4,
-      "basis": "307 原号",
-      "checks": [
-        "C07 missing",
-        "C08 missing",
-        "C09 missing"
-      ]
+      "state": 1,
+      "basis": "仅核手工申报集合。临时空簿按真实收盘价申报后跨三页回读锁定和静音，未验证券商持仓；缺价市值、仓位比例、盈亏均为空"
     },
     {
       "id": "FD102",
@@ -5563,10 +5558,10 @@
       "signed": false,
       "proof": "fayo-1149-indices.json",
       "fields": {
-        "C38": "ok",
+        "C01": "ok",
         "C02": "ok",
         "C17": "ok",
-        "C01": "ok"
+        "C38": "ok"
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合"

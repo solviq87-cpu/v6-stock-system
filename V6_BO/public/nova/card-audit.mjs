@@ -1,3 +1,4 @@
+import {declaredBookForReview,declarationCardFacts} from './account-readout.mjs';
 import {checkedNoticeReview} from './push-log-readout.mjs';
 import {cardWorkspace} from './card-workspaces.mjs';
 import {newsRiskFacts,newsRiskReceipt} from './news-risk-receipt.mjs';
@@ -138,7 +139,8 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     if(digest)digestFacts(state,raw);
     if(close)checkedPage(path,state.closeScan,raw);
     if(path==='/api/stock-news-risk'&&raw?.code!==code)throw Error('新闻证据与所选证券不一致');
-    let value=path==='/api/stock-news-risk'&&raw?.status!=='unknown'?newsRiskReceipt(raw,code):
+    let value=path==='/api/holdings'?declaredBookForReview(raw):
+     path==='/api/stock-news-risk'&&raw?.status!=='unknown'?newsRiskReceipt(raw,code):
      path==='/api/investment-assistant'?assistantAuditReadout(raw):
      path==='/api/lock/pending-list'?pendingCounts(raw):
      path==='/api/reference-indexes'?projectReferenceIndexes(raw,date):raw;
@@ -234,6 +236,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
   try{
    facts=reviewCardFacts(cardId,table,raw,{code,date,scan:state.closeScan});
    if(raw['/api/stock-news-risk'])facts.push(...newsRiskFacts(raw['/api/stock-news-risk'],code));
+   if(role==='edit')facts.push(...declarationCardFacts(cardId,table['/api/holdings'],code));
    if(cardId==='C11'&&table['/api/push-log']){
     const detail=table['/api/push-log'].result?.original;
     facts.push(detail?detail.code+' · 原触发价 '+detail.price+' 元 · 观察凭据 '+detail.observationId.slice(0,12):

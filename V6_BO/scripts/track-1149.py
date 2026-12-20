@@ -194,7 +194,7 @@ def build():
         require(view['width']==width and view['cleared'] is True and len(view['recovered'])==4 and
                 all(r['name'] in f and format(r['price'],',.2f') in f and '仅作历史参考' in f
                     for r,f in zip(rows,view['recovered'])), '指数雷达拒绝与恢复未核实')
-    fields['FD138']=dict.fromkeys(placements,'ok')
+    fields['FD138']=dict.fromkeys(sorted(placements),'ok')
     proofs.update(dict.fromkeys(['FD138','FN010'],index_file))
     for pool, key in [('matches','matched'),('scores','scored')]:
         sample = links['linked'][pool]
@@ -635,9 +635,9 @@ def build():
         for rev,(action,initial,cash) in enumerate([('setInitialKeep',base,500000),('reset',base,base),
                                                     ('setInitial',base+10000,base+10000)],3):
             operation=x['actions'][action]
-            ack,book=operation['receipt'],operation['readback']
-            require(ack['ok'] and ack['accountId']==book['accountId']=='pre' and ack['revision']==book['trackingRevision']==rev
-                    and book['initial']==initial and book['cash']==cash,'模拟账本回读不一致')
+            ack,paper_readback=operation['receipt'],operation['readback']
+            require(ack['ok'] and ack['accountId']==paper_readback['accountId']=='pre' and ack['revision']==paper_readback['trackingRevision']==rev
+                    and paper_readback['initial']==initial and paper_readback['cash']==cash,'模拟账本回读不一致')
     study_file,study=receipt('research-workspaces')
     require(set(study['widths'])=={'390','1440'},'研究双宽缺失')
     for width,x in study['widths'].items():
@@ -905,8 +905,28 @@ def build():
               for row in history_log['widths'].values()),'投递流水分组及回读证据不符')
     require(fields['FD013']=={'C11':'missing'} and fields['FD017']=={'C11':'missing'},'通知字段原基线有变化')
     fields['FD013']={'C11':'ok'}
+    declaration_file,declared=receipt('declared-scope')
+    placements_book={'C07','C08','C09'}
+    require(declared['anonymousAndViewerDenied'] and declared['pushCalls']==0 and declared['code']=='600519'
+            and declared['source']=='tencent' and declared['day']=='2026-12-18' and declared['declaredShares']==100
+            and any(row['code']==declared['code'] and row['cost']==declared['cost'] and row['quoteAt']==declared['quoteAt']
+                    for row in book['inputs']) and set(declared['widths'])=={'1440','390'},
+            '申报价格未对齐原收盘时点，或身份范围不符')
+    for view in declared['widths'].values():
+        require(view['valuation']=='incomplete' and view['muted'] and view['positionLocked']
+                and view['checkedPages']==['settings/preferences','assets/holdings','assets/risk']
+                and {c['id'] for c in view['cards']}==placements_book and len(view['cards'])==3,'申报三页接线不符')
+        for card in view['cards']:
+            checks=dict(card['fields'])
+            require(checks['items[]']==checks['valuationStatus']=='ok' and card['reason']=='已读取'
+                    and all(checks['summary.'+m]=='ok-null' for m in ('market','profit','positionPct'))
+                    and any('600519' in line and '未经券商确认' in line for line in card['facts']),
+                    '申报记录或缺价估值不符')
+    require(fields['FD101']==dict.fromkeys(placements_book,'missing'),'申报字段基线变动')
+    fields['FD101']=dict.fromkeys(sorted(placements_book),'ok')
     batch={}
     for ids,file,reason in [
+        (['FD101'],declaration_file,'仅核手工申报集合。临时空簿按真实收盘价申报后跨三页回读锁定和静音，未验证券商持仓；缺价市值、仓位比例、盈亏均为空'),
         (['FN050','FD013'],log_file,'原留档未外发流水双宽页面，全部分类与后台记录逐条核对，外发筛选为空，断线重读；无计划明细样本'),
         (['FLOW06'],scope_file,'600418 个股快讯逐条核对原档及暂停推荐，账户风险切股隔离，未以休市行情判断当前风险'),
         (['FN092'],agent_file,'原策略与学习页双角色读取研究代理、缺输入与坏档恢复，未启动外部模型'),

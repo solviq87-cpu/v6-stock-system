@@ -118,3 +118,26 @@ test('paper control distinguishes the exact book commit from an accepted request
   assert.equal(confirm({},{},patch),false);
  assert.equal(paperTrackingConfirmed(before,receipt,null,'pre'),false);
 });
+
+test('declared book projection distinguishes position locks from rejected envelopes and missing marks',async()=>{
+ const {declaredBookForReview:project,declarationCardFacts:facts}=await import('../public/nova/account-readout.mjs');
+ const {cardReadIssue:issue}=await import('../public/nova/card-read-integrity.mjs');
+ const flags={recordKind:'legacy-declared-estimate',brokerVerified:false,canTrade:false,userConfirmed:false,holdingPeriodKnown:false};
+ const item={...flags,code:'600519',cost:11,shares:100,locked:true,muted:true};
+ const book={...flags,ok:true,summary:{...flags,count:1,market:null,positionPct:null,profit:null,floatPct:null,dayPnl:null},valuationStatus:'incomplete',items:[item]};
+ const result=project(book);
+ assert.equal(item.locked,true);
+ assert.throws(()=>project({...book,summary:{...book.summary,profit:0}}));
+ const missing=project({...book,items:[{...item,quoteQuality:{status:'stale'},price:2,profitAmt:4}]});
+ assert.equal(missing.summary.profit,null);
+ assert.equal('profitAmt' in missing.items[0],false);
+ assert.ok(!issue('/api/holdings',result));
+ assert.ok(issue('/api/holdings',project({...book,locked:true})));
+ assert.ok(issue('/api/holdings',project({...book,items:[{...item,denied:true}]})));
+ assert.match(facts('C08',result,item.code)[0],/已锁定/);
+ assert.match(facts('C07',result,item.code)[0],/提醒已暂停/);
+ assert.match(facts('C09',result,item.code)[0],/总盈亏待核验/);
+ assert.doesNotMatch(facts('C07',result,'000001')[0],/600519|暂停/);
+ for(const patch of [{canTrade:true},{items:[]},{items:[{...item,locked:1}]},{items:[{...item,cost:0}]},
+   {items:[item,item],summary:{...flags,count:2}},{valuationStatus:'empty'}])assert.throws(()=>project({...book,...patch}));
+});
