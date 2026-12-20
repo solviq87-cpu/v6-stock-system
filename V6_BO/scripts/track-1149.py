@@ -111,6 +111,28 @@ def evidence(tasks, report, delta):
     return fields, routes, changed
 
 
+def reference_index(tasks):
+    source = SOURCE.with_name('overlaps.csv')
+    require(hashlib.sha256(source.read_bytes()).hexdigest() ==
+            '1abc9ace9df0362157f221a1dc51b4e39de84c0b64177620a3f283c2ebbcc2ce', '原归并关系变化')
+    refs, groups, reverse = set(), collections.Counter(), collections.defaultdict(list)
+    with source.open(encoding='utf8', newline='') as stream:
+        for row in csv.DictReader(stream):
+            ref, ids = row['引用'], row['归入编号'].split(',')
+            require(ref and ref not in refs and len(ids)==len(set(ids)) and set(ids)<=tasks.keys(), '引用重复或无对应编号')
+            refs.add(ref)
+            sources = {tasks[k]['来源'] for k in ids}
+            require(len(sources)==1, '归并来源冲突')
+            groups[sources.pop()] += 1
+            for k in ids:
+                reverse[k].append(ref)
+    require(groups == {'原452':34, '今日':97} and len(reverse)==167 and sum(map(len,reverse.values()))==211,
+            '归并引用与原范围不符')
+    require(collections.Counter(t['来源'] for t in tasks.values()) == {'原452':452, '今日':908-len(refs)},
+            '原452及当日净增不符')
+    return reverse
+
+
 def build():
     tasks, signed, external, work, outside, todo = baseline()
     proof = 'fayo-1149-close-audit.json'
@@ -1156,8 +1178,16 @@ def build():
             and len(set(a81['unchangedAccounts']))==2 and a81['viewerStatus']==403
             and a81['poolAudit']==a81['pushCalls']==0 and not a81['brokerConnected'],
             '模拟盘审计跨页、版本变动或双账隔离证据不符')
+    mapping_file,roundtrip=receipt('crosswalk')
+    require(roundtrip['original']==roundtrip['matchedRows']==1229 and roundtrip['signed']==453
+            and (roundtrip['references'],roundtrip['relations'],roundtrip['targets'])==(131,211,167)
+            and (roundtrip['routes'],roundtrip['fields'])==(68,297)
+            and set(roundtrip['counts'])==set(STATES) and sum(roundtrip['counts'].values())==1229
+            and roundtrip['candidateEvidence']==roundtrip['counts'][STATES[0]]-453,
+            '导出包回读与原任务、签收或归并依据不符')
     batch={}
     for ids,file,reason in [
+        (['OUT03'],mapping_file,'按原归并表双向核对 131 条引用和 211 条对应，回读全量编号、状态、证据及签收集合。仅验交付映射。'),
         (['UI07'],audit_pages_file,'原账本双账户读取，临时模拟盘102次实际拒单，双宽度跨页核验、追加及断链拦截，双账指纹不变，观看身份403。无成交。'),
         (['UI09'],receiver_recovery_file,'雷达双角色原页面归档、断线草稿、异常回执、409 冲突、切日迟到与独立偏好回读。无信号日不判零命中，未发送通知。'),
         (['UI08'],research_receipt_file,'双宽度研究入口核对16份原发布及复核回执。临时工作线程计算前受控暂停，原页取消两类任务、退出后读回与重放拒绝。未认证研究效果。'),
@@ -1353,9 +1383,13 @@ def build():
     partial.update(dict.fromkeys(['RT003','RT019','RT049'],action_file))
     for first,last in [(187,195),(205,213),(234,242),(251,258)]:
         partial.update(dict.fromkeys(['FD%03d'%i for i in range(first,last+1)],action_file))
+    refs = reference_index(tasks)
+    original_fields, original_routes, _ = evidence(tasks, report, dict(day=report['closeScan']['day'],routes={},fields=[]))
     result = []
     for k, r in tasks.items():
         entry = dict(id=k, signed=k in signed)
+        if k in refs:
+            entry['references'] = refs[k]
         issues = list(problems.get(k, []))
         if k in ('C13','C14'):
             entry['reviewProof']=access_file
@@ -1382,6 +1416,10 @@ def build():
             issues.append('历史日线按原契约必须为空，不计实值')
         if k in proofs:
             entry['proof'] = proofs[k]
+        elif k in fields or k in routes:
+            require((k not in fields or fields[k] == original_fields.get(k)) and
+                    (k not in routes or routes[k] == original_routes.get(k)), '字段或接口缺独立实测来源 '+k)
+            entry['proof'] = proof
         if k in fields:
             entry['fields'] = fields[k]
             issues.extend(card+' '+state for card, state in fields[k].items() if state != 'ok')
@@ -1462,6 +1500,9 @@ def build():
             entry['checks'] = issues
         result.append(entry)
     require(len(result) == 1229 and sum(x['signed'] for x in result) == 453, '禁止改变任务总数或签收数')
+    for x in result:
+        if x['state']==1 and not x['signed']:
+            require(x.get('proof') and (DOCS/x['proof']).is_file(), '未签候选缺少可回查证据 '+x['id'])
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())
