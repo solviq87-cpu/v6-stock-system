@@ -130,6 +130,14 @@ function quoteSourceIsLiveAttempt(row){
 // publishing, receiving a replay, nor reading a cache starts a new lifetime.
 const BASE_QUOTE_MAX_AGE_MS=require('./refresh-cadence').REFRESH_LAYERS.allMarket.producerMs;
 function baseQuoteEligibility(row,now=Date.now()){
+ return screeningObservation(row,now,false);
+}
+// For scheduled candidate screening only. Never grant instant-use permissions.
+function publicationQuote(row,date,at){
+ const view=screeningObservation(row,at,true);
+ return view.tradeDate===date&&view.screeningEligible;
+}
+function screeningObservation(row,now,publication){
  const quoteAt=validObservationTime(row?.quoteAt)?row.quoteAt:null;
  const receivedAt=validObservationTime(row?.receivedAt)?row.receivedAt:null;
  const quoteSource=typeof row?.quoteSource==='string'?row.quoteSource.trim():null;
@@ -152,7 +160,9 @@ function baseQuoteEligibility(row,now=Date.now()){
     row.quoteStatus==='invalid'||row.baseAnalysisAllowed===false)return reject('observation-only-source');
  const {chinaMarketWindowHint}=require('./market-snapshot-quote-time');
  const window=chinaMarketWindowHint(now);
- if(!window.continuousTradingWindowHint||chinaMarketWindowHint(quoteAt).window!==window.window)
+ const allowed=publication?['pre-open-or-auction-window','closing-auction-window','post-market'].includes(window.window):
+   window.continuousTradingWindowHint;
+ if(!allowed||chinaMarketWindowHint(quoteAt).window!==window.window)
    return reject('outside-base-session');
  if(ageMs>BASE_QUOTE_MAX_AGE_MS)return reject('base-window-expired');
  const denied=row.canTrade===false||row.canNotify===false;
@@ -593,4 +603,4 @@ function supplementQuoteFields(row,other,now,purpose='instant'){
  }
  return result;
 }
-module.exports={nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={publicationQuote,nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};

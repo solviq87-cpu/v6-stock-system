@@ -58,8 +58,12 @@ function scanCoverage({universe,prescreened,scored},stages){
  return {funnel,expectedListed:null,uniqueReceived:rows.size,invalidIdentifiers,duplicates:duplicates.size,positivePrices,
   lowerQuartile,groups:[...groups.values()],scope:'source-rows-only'};
 }
-function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall,baseAt=null,tradeDay=null}){
-  const inspect=baseAt===null?null:require('./quote-observation-view').baseQuoteEligibility;
+function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall,baseAt=null,tradeDay=null,publicationAt=null}){
+  // Auction and end-of-session publications still need a same-day provider
+  // clock. Historical replay never supplies a live publication cutoff.
+  const {baseQuoteEligibility,publicationQuote}=require('./quote-observation-view');
+  const inspect=baseAt!==null?s=>baseQuoteEligibility(s,baseAt).screeningEligible:
+    publicationAt!==null?s=>publicationQuote(s,tradeDay,publicationAt):null;
   const seen=new Set(),ambiguous=new Set();
   for(const row of universe){
     if(!codeOK(row?.code))continue;
@@ -82,7 +86,7 @@ function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall,base
      isJunkName(s.name)||s.name.includes('N')||s.name.includes('C ')?'junk-name':
      s.listedDate&&listed!=null&&!(listed>=30)?'listed-under-30d': // 上市满30日；备用源无上市日期时放行
      !positive(s.price)?'price-unavailable':
-     inspect&&!inspect(s,baseAt).screeningEligible?'base-quote-unavailable':
+     inspect&&!inspect(s)?'base-quote-unavailable':
      s.code.startsWith('30')||s.code.startsWith('68')?'board-excluded': // 用户要求：剔除创业板/科创板仅主板
      capTooSmall(s)?'cap-too-small':null; // lj 全模块<40亿不选
     if(reason)exclusions[reason]++;else eligible.push(s);

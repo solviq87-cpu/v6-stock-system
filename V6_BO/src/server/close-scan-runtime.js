@@ -89,20 +89,31 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
   return retained.id;
  }
  const generation=day=>[day,priorDayOf(day),source(day),...histories.map(stamp)].join('|');
- let failures=0;
+ let failures=0,observedDay,epoch=0;
+ // Losing a date invalidates its object identity even if the wall clock
+ // returns to that same date before the pending worker finishes.
+ function currentDay(){
+  const candidate=dayOf(),day=isAShareCalendarDate(candidate)?candidate:null;
+  if(day!==observedDay){
+   observedDay=day;epoch++;active=null;lastKey=null;failures=0;
+   if(retry){clearTimeout(retry);retry=null;}
+  }
+  return day;
+ }
  function read(){
   if(closed)return null;
   try{
-   if(active&&active.day===dayOf()&&generation(active.day)===lastKey)return active;
-   if(active)schedule();
+   const before=epoch,day=currentDay();
+   if(active&&active.day===day&&generation(day)===lastKey)return active;
+   if(day&&(active||epoch!==before))schedule();
   }catch{schedule();}
   return null;
  }
  function refresh(){
-  if(closed||pending)return;
+  if(closed)return;
   try{
-   const day=dayOf();
-   if(!isAShareCalendarDate(day)){active=null;lastKey=null;return;}
+   const day=currentDay(),ticket=epoch;
+   if(!day||pending)return;
    const key=generation(day);
    if(key===lastKey&&active)return;
    const task=startCloseRead(__filename,{kind:'close-market',directory,histories,day,priorDay:priorDayOf(day),sectors:retained.sectors},120000);
@@ -110,7 +121,7 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
    task.result.then(scan=>{
     if(closed)return;
     if(scan?.day!==day)throw Error('收盘日期无效');
-    if(day!==dayOf()||generation(day)!==key)return;
+    if(day!==currentDay()||ticket!==epoch||generation(day)!==key)return;
     active=scan;lastKey=key;failures=0;
    }).catch(error=>{
     if(!closed){failures++;warn(error.code||'CLOSE_FAILED');}
@@ -118,7 +129,7 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
     pending=null;
     if(closed)return;
     try{
-     if(day!==dayOf()||generation(day)!==key){failures=0;schedule();}
+     if(day!==currentDay()||ticket!==epoch||generation(day)!==key){failures=0;schedule();}
      else if(failures>0&&failures<=3)schedule(1000*2**(failures-1));
     }catch{warn('CLOSE_SOURCE_CHANGED');}
    });

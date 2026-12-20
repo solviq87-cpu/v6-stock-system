@@ -5549,13 +5549,13 @@ function captureFundsBatch(eligible,rows,coverage,id,required){
   catch{return null;}
 }
 async function rebuildPool({follow = false} = {}) {
-  // Preserve the original caller across the single-flight pending scan. A
-  // viewer's public refresh cannot inherit an earlier editor/scheduler scope.
+  const lease=require('./src/core/candidate-scan-flight').candidateLease(marketDisplaySession,Date.now());
+  const outside={status:'skipped',reason:'CANDIDATE_WINDOW_CLOSED'};
+  if(!lease.current(Date.now()))return outside;
   const observationAuthority=typeof stockPoolObservationAuthority==='function'?stockPoolObservationAuthority():null;
-  // Timed-out startup/manual refreshes can outlive the scheduler's busy flag.
-  // Serialize this original publication path; repeated refreshes share one
-  // pending rescan, whose inputs are acquired only after the current run ends.
+  // Keep caller authority across queueing.
   return require('./src/core/candidate-scan-flight').runCandidateScan(S,{follow},async ({follow})=>{
+  if(!lease.current(Date.now()))return outside;
   const trace=require('./src/core/runtime-trace');
   return trace.async('task.pool',async root=>{
   const factors=trace.batch('factor.evaluate'),strategies=trace.batch('strategy.evaluate');
@@ -5564,11 +5564,15 @@ async function rebuildPool({follow = false} = {}) {
     const rows=await refreshAllStocks();if(!Array.isArray(rows)||!rows.length)span.mark('unknown','SOURCE_UNAVAILABLE');return rows;
   }); }
   const universe = S.stocks, universeReceivedAt = S.stocksAt, snapshotVersion=S.stocksVersion;
+  if(!lease.current(Date.now())||!Number.isSafeInteger(universeReceivedAt)||universeReceivedAt>Date.now()||
+    require('./src/core/a-share-calendar').aShareCalendarDate(universeReceivedAt)!==lease.date){
+    root.mark('skipped','NO_CHANGE');return {status:'superseded',reason:'CANDIDATE_SNAPSHOT_DAY'};
+  }
   const scanPaths=S.learn.paths, scanModel=laDb();
   const baseAt=typeof isContinuousTrading==='function'&&isContinuousTrading()?Date.now():null;
   let baseDeadline=Infinity;
   const baseCurrent=()=>{
-    if(baseAt===null)return true;
+    if(baseAt===null)return Date.now()<=baseDeadline;
     const now=Date.now(),{chinaMarketWindowHint}=require('./src/core/market-snapshot-quote-time');
     return now>=baseAt&&now<=baseDeadline&&isContinuousTrading()&&
       chinaMarketWindowHint(now).window===chinaMarketWindowHint(baseAt).window;
@@ -5577,19 +5581,21 @@ async function rebuildPool({follow = false} = {}) {
   // independently of the scan queue. The original captured generation owns its effects.
   const scanIsCurrent=()=>typeof snapshotVersion==='string'&&/^[a-f0-9]{64}$/.test(snapshotVersion)&&
     universe===S.stocks&&universeReceivedAt===S.stocksAt&&snapshotVersion===S.stocksVersion&&
-    scanPaths===S.learn.paths&&scanModel===LA_DB&&baseCurrent();
+    scanPaths===S.learn.paths&&scanModel===LA_DB&&baseCurrent()&&lease.current(Date.now());
   const superseded=()=>{root.mark('skipped','NO_CHANGE');return {status:'superseded',reason:'CANDIDATE_SCAN_INPUT_CHANGED'};};
   const {prescreenCandidates,twoDayTurnover,scanCoverage,reconcileScanCoverage}=require('./src/core/candidate-scan-coverage');
   const tradeKey=await dataTradeDay();
+  if(tradeKey!==lease.date||!scanIsCurrent())return superseded();
   const roster=exchangeRoster.forDay(tradeKey);
   const listing=require('./src/server/exchange-roster').reconcile(roster,universe,tradeKey,universeReceivedAt);
   const scanUniverse=listing?universe.filter(row=>roster.codes.has(row?.code)).map(row=>({...row,listedDate:roster.listedDates.get(row.code)})):universe;
-  const {all,set,exclusions:prescreenExclusions,reconcileFunds}=prescreenCandidates(scanUniverse,{baseAt,tradeDay:tradeKey,isJunkName:A.isJunkName,listedDaysAgo:date=>listedDaysAgo(date,universeReceivedAt),capTooSmall});
-  if(baseAt!==null){
+  const {all,set,exclusions:prescreenExclusions,reconcileFunds}=prescreenCandidates(scanUniverse,{baseAt,publicationAt:baseAt===null?Date.now():null,tradeDay:tradeKey,isJunkName:A.isJunkName,listedDaysAgo:date=>listedDaysAgo(date,universeReceivedAt),capTooSmall});
+  if(!all.length&&prescreenExclusions['base-quote-unavailable'])return superseded();
+  if(all.length){
     const {BASE_QUOTE_MAX_AGE_MS}=require('./src/core/quote-observation-view');
     for(const stock of all)baseDeadline=Math.min(baseDeadline,stock.quoteAt+BASE_QUOTE_MAX_AGE_MS);
     // No valid ranked input must not erase the previous pool or represent an empty hit list.
-    if(!baseCurrent()||!all.length&&prescreenExclusions['base-quote-unavailable'])return superseded();
+    if(!baseCurrent())return superseded();
   }
   let codes = [...set.keys()];
   console.log(`[pool] 精选池候选 ${codes.length} 只，拉取K线...`);
@@ -5602,7 +5608,7 @@ async function rebuildPool({follow = false} = {}) {
   const {dailyKlineCoversMore}=require('./src/core/kline-source-continuity');
   await trace.async('market.history',async span=>{
   await em.pool(codes, async code => {
-    if (Date.now() - _poolT0 > _poolBudget) return null;   // 超预算就放弃剩余，用已拿到的先出池
+    if (!scanIsCurrent() || Date.now() - _poolT0 > _poolBudget) return null;   // 超预算就放弃剩余，用已拿到的先出池
     if (S.klines.get(code)?.rows?.at(-1)?.date===tradeKey) return S.klines.get(code);
     // 先尝试磁盘缓存：以「K线最后一根的交易日」判定新鲜度（周末/节假日也能复用，避免重复拉全市场）
     const cf = path.join(KLINE_CACHE, code + '.json');
@@ -5633,6 +5639,7 @@ async function rebuildPool({follow = false} = {}) {
     }
     const depth=Math.max(S.klines.get(code)?.rows?.length||0,priorDisk?.rows?.length||0);
     const k = await em.fetchKline(code, Math.max(95,Math.min(240,depth)));
+    if(!scanIsCurrent())return null;
     if (k && k.rows && k.rows.length) {
       // A short listing can still supply prices. A truncated or older
       // response must not evict a better history from either cache.
@@ -5657,6 +5664,7 @@ async function rebuildPool({follow = false} = {}) {
   if(!codes.some(code=>S.klines.get(code)?.rows?.length))span.mark('unknown','SOURCE_UNAVAILABLE');
   });
 
+  if(!scanIsCurrent())return superseded();
   console.log(`[pool] K线完成 ${kdone} 只，磁盘缓存命中 ${kHit} 只 / 陈旧兜底 ${kStale} 只，数据源最新交易日 ${tradeKey}`);
 
   // Reuse the original provider/governor; refresh by provider day and receipt
@@ -5672,7 +5680,7 @@ async function rebuildPool({follow = false} = {}) {
   let fdone = 0;
   await trace.async('market.history',async span=>{
   await em.pool(fundsCodes, async code => {
-    if(Date.now()>=fundsDeadline)return S.fundDays.get(code)||null;
+    if(!scanIsCurrent()||Date.now()>=fundsDeadline)return S.fundDays.get(code)||null;
     try {
       const f = await fundsCache.read(code,{day:tradeKey,days:10});
       if (++fdone % 100 === 0) console.log(`[pool] 资金流进度 ${fdone}/${codes.length}`);
@@ -5683,12 +5691,14 @@ async function rebuildPool({follow = false} = {}) {
   });
 
   // push2 批量主力资金兜底通道：fflow 历史接口被反爬时，用快照级 当日/5日/10日 主力净流入补齐
+  if(!scanIsCurrent())return superseded();
   S.flow5d = S.flow5d || new Map();
   const flowMiss = codes.filter(c => !S.fundDays.has(c));
   let poolFlowBatch=null,poolFundsArchiveTicket=null;
   if (flowMiss.length) {
     try {
       const flows = await em.fetchBatchFlowEM(flowMiss);
+      if(!scanIsCurrent())return superseded();
       poolFundsArchiveTicket=captureFundsBatch(flowMiss,flows,flows.fundsCoverage,'candidate-pool-fallback',false);
       poolFlowBatch=flows;
       for (const f of flows) {
@@ -5703,6 +5713,7 @@ async function rebuildPool({follow = false} = {}) {
     }
   }
 
+  if(!scanIsCurrent())return superseded();
   const fundReview=require('./src/core/candidate-fund-evidence').createCandidateFundReview({
     day:tradeKey,asOf:Date.now(),eligible:flowMiss,batch:poolFlowBatch});
   const flowRanking=reconcileFunds(fundReview,applyObservedFunds);
@@ -6108,6 +6119,7 @@ async function rebuildPool({follow = false} = {}) {
     published:picked.length
   };
   const scanReceiptSummary={...scanReceipt,scanStages:require('./src/core/candidate-scan-coverage').summarizeScanStages(scanStageArchive)};
+  if(!scanIsCurrent())return superseded();
   trace.sync('candidate.publish',span=>{S.candidatePool = picked;S.candidateScanReceipt=scanReceiptSummary;latestCandidateStages={receipt:scanReceiptSummary,stages,funds:new Map(scored.map(c=>[c.code,c.poolFunds])),fundsArchiveTicket:poolFundsArchiveTicket,fundsArchiveCodes:new Set(flowMiss)};if(!picked.length)span.mark('skipped','NO_CANDIDATE');});
   freezePublishedPickRows('candidate-pool',picked,tradeKey,{sourceContext:scanReceipt});
   if (follow) {
@@ -30481,7 +30493,11 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if (mod === 'nextplan') tasks.push(_g('nextplan', () => computeNextPlan(80)));
     if (mod === 'myrules') tasks.push(_g('myrules', () => computeMyRules(120)));
     if (mod === 'news') tasks.push(_g('news', () => refreshNews()));
-    if (mod === 'pool') tasks.push(_g('pool', () => rebuildPool()));
+    if (mod === 'pool') tasks.push(_g('pool', async () => {
+      const result=await rebuildPool();
+      if(result?.reason==='CANDIDATE_WINDOW_CLOSED')_refreshNote='当前不在精选池更新时段，未重扫，收盘结果按原交易日展示';
+      else if(result?.status==='superseded')_refreshNote='行情批次或交易时段已变化，未用过期结果覆盖精选池';
+    }));
     if (mod === 'paper') {
       if (isReplica()) {
         // ⛔ 副本上模拟盘不自己跑（见 paperCheckAll 的副本闸门），若这里照旧调 paperCheckAll，

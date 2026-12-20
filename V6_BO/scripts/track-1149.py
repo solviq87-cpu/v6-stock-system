@@ -1212,8 +1212,20 @@ def build():
             and retry93['admissions']==2 and retry93['warnings']==['CLOSE_TIMEOUT'] and retry93['retryDelayMs']>=990
             and retry93['unchangedCounts'] and retry93['additionalRefreshes']==100,
             '收盘扫描取消、超时、重试、合并或候选一致性不符')
+    window_file,window94=receipt('candidate-window')
+    after94=window94['page']
+    require(window94['previous']==worker_file and window94['task']=='SYS02'
+            and after94['snapshot']==after94['readback']==window94['retiredSnapshot']==paired93['snapshot']
+            and after94['marketFrozen'] and after94['day']==window94['date']==page93['day']
+            and after94['first']=='688049' and window94['universeSize']==5582 and window94['observed']==5577
+            and window94['admitted']==window94['networkCalls']==after94['pushCalls']==0
+            and window94['probes']==1 and window94['unchanged'] and window94['prior']=='CANDIDATE_SNAPSHOT_DAY'
+            and len(window94['closed'])==len(window94['boundaries'])==6
+            and window94['results']==['CANDIDATE_SCAN_INPUT_CHANGED','CANDIDATE_WINDOW_CLOSED'],
+            '候选池跨日期、跨时段、休市或撤销批次校验失败')
     batch={}
     for ids,file,reason in [
+        (['SYS02'],window_file,'启动、定时及手动重建统一限制交接时段，旧日回执、延迟探测及排队结果不能写回，休市按原批次读回。真实历史加受控边界，盘中另验。'),
         (['SYS09'],worker_file,'同批真实历史扫描合并、逐读者取消、旧代隔离、受控超时后有限重试及原页读回，未操作真实账户或触发通知。'),
         (['UI05'],stock_file,'市场概览进入同批扫描和命中池，双角色浏览器核对两股原始报价与日线，日周月年绘制及返回，错配拒绝和重读。仅历史接线，未计盘中或物理设备验收。'),
         (['OUT03'],mapping_file,'按原归并表双向核对 131 条引用和 211 条对应，回读全量编号、状态、证据及签收集合。仅验交付映射。'),
@@ -1350,7 +1362,6 @@ def build():
                     for r in empty89['rows']),'空池回执或未判定状态不符')
     partial['EV08']=empty_file
     partial['FD017']=log_file
-    partial['SYS02']=worker_file
     review_file,review88=receipt('rules-turnover')
     receipts88={w['code']:w for w in scan['turnoverChecks']}
     rows88=review88['rows']

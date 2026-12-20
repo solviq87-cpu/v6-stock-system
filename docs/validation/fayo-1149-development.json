@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 784,
-    "已完成开发、等待集成": 181,
+    "已完成开发及验证": 785,
+    "已完成开发、等待集成": 180,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 192,
     "外部条件阻断": 64
@@ -261,7 +261,6 @@
         "MD18",
         "MD26",
         "MD27",
-        "SYS02",
         "SYS03",
         "SYS13",
         "SYS38"
@@ -467,7 +466,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 331,
+  "candidateVerified": 332,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -8843,9 +8842,9 @@
       "references": [
         "架构4"
       ],
-      "reviewProof": "fayo-1149-close-workers.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-candidate-window.json",
+      "state": 1,
+      "basis": "启动、定时及手动重建统一限制交接时段，旧日回执、延迟探测及排队结果不能写回，休市按原批次读回。真实历史加受控边界，盘中另验。"
     },
     {
       "id": "SYS03",
