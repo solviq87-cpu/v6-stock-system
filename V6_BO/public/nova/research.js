@@ -969,7 +969,21 @@ function backtestBench(ctx,experimentsOnly){
       ['实际来源',r.provider==='tx'?'腾讯（tx）':r.provider],['价格口径',r.priceBasis==='qfq'?'前复权（qfq）':r.priceBasis],['根数',r.rows],['成交量单位',r.volumeUnit==='lots'?'手（lots）':r.volumeUnit],['成交额口径',r.amountMethod==='close-times-volume-estimate'?'按收盘价和成交量估算，非实报':r.amountMethod],
       ['开始',clock(r.startedAt)],['接收',clock(r.receivedAt)],['原始采集',clock(r.sourceReceivedAt)]]))),
     ...data.rejected.map(r=>n('p',r.code+' · 未更新 · '+r.reason)),n('p',data.warning,'fy-note'))});
-  cache.action('读取数据能力',()=>request(ctx,'/api/research/capabilities'),{auto:true});root.append(cache.body);
+  cache.action('读取数据能力',()=>request(ctx,'/api/research/capabilities'),{
+    auto:true,
+    resultIssue:data=>data.diskError?'研究磁盘目录不可读，请检查存储后重新读取。':null,
+    render:data=>{
+      const {memoryKlineCount:memory,diskKlineCountAtMost100:disk,capabilities:c}=data;
+      if(!Number.isSafeInteger(memory)||memory<0||(!data.diskError&&(!Number.isSafeInteger(disk)||disk<0||disk>100))||!c)
+        throw Error('研究容量回执不完整，请重新读取。');
+      return box('研究容量','磁盘按证券文件计数，最多列出 100 份。文件数量不能证明历史数据有效或实时。',
+        facts([['内存 K 线条目',memory],['磁盘证券文件',data.diskError?'未知':disk===100?'至少 100':disk],
+          ['导入扫描',c.uploadScan],['导入账本',c.uploadLedger],['内存扫描',c.memoryCacheScan],
+          ['磁盘扫描',c.diskCacheScan],['磁盘账本',c.diskCacheLedger],
+          ['实时供应商已验证',c.liveProviderVerified],['远程认证已实测',c.remoteHttpAuthTested]]),
+        n('p',data.note,'fy-note'));
+    }
+  });root.append(cache.body);
   const account=input('text','research',{maxlength:'40'}),paper=workbench(ctx,'研究模拟账本','独立历史研究账户，保留日历、费用、冲突与重复记账检查。',[field('研究账户ID',account)]);
   paper.action('恢复账本',()=>request(ctx,'/api/research/paper-account?accountId='+encodeURIComponent(account.value.trim())),{
     auto:true,render:data=>data.empty?empty('模拟账本尚无记录','首次追加已验证的历史后，这里会自动显示模拟持仓和收益。'):renderReport(data,ctx)

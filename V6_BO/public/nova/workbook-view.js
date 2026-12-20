@@ -36,16 +36,21 @@ export function renderWorkbookImport(ctx,{onSelect}={}) {
         const data=await ctx.api('/api/research/import-workbook',{method:'POST',body:workbookPayload(bytes,selectedSheet),signal:controller.signal,timeoutMs:15000});
         if(!current(turn))return;
         const result=data?.result;
-        if(data?.ok===false||!result||result.canTrade===true||result.persisted===true||
-           !Array.isArray(result.sheets)||result.sheets.length>100)
+        if(data?.ok!==true||!result||result.canTrade!==false||result.persisted!==false||
+           !Array.isArray(result.sheets)||result.sheets.length>32)
           throw Error('服务端未返回有效工作表目录');
         const sheets=result.sheets.filter(row=>row&&typeof row.name==='string'&&row.name.trim()&&row.name.length<=80&&typeof row.available==='boolean');
-        if(sheets.length!==result.sheets.length||new Set(sheets.map(row=>row.name)).size!==sheets.length)
+        const available=sheets.filter(row=>row.available);
+        if(!available.length||sheets.length!==result.sheets.length||new Set(sheets.map(row=>row.name)).size!==sheets.length)
           throw Error('工作表目录无效');
-        if(selectedSheet&&result.selected!==selectedSheet||result.selected===null&&result.preview!==null||
+        const expected=selectedSheet||(available.length===1?available[0].name:null);
+        if(result.selected!==expected||result.selected===null&&result.preview!==null||
            result.selected!==null&&(!sheets.some(row=>row.available&&row.name===result.selected)||!result.preview))
           throw Error('预览回执与所选工作表不一致，请重新读取');
 
+        if(result.preview&&(result.preview.identityVerified!==false||result.preview.format!=='table'||
+           !Array.isArray(result.preview.items)||result.preview.items.some(item=>item?.identityVerified!==false)))
+          throw Error('工作表预览缺少待核验标识，请重新读取');
         sheet.replaceChildren(h('option',{value:''},'请选择工作表'),...sheets.map(row=>h('option',{value:row.name,disabled:!row.available},row.name+(row.available?'':'（隐藏，不导入）'))));
         sheetField.hidden=false;sheet.value=result.selected||'';
         if(result.preview)render(result.preview,turn);else status.textContent='含多个工作表，选择一张后再点击预览。';

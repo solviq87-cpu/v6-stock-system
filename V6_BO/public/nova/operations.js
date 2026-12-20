@@ -496,6 +496,8 @@ function paperMaintenance(ctx,host,key,account,reload,focusMaintenance){
   const scope=accountScopeLabel(key);
   const initial=input('amount',account.initial??'','number',{min:10000,max:1e9,step:1,required:true});
   const maintenanceFocus='#/assets/paper?focus=maintenance-'+key;
+  const replica=account.audit?.replica===true||ctx.auth?.pushRole==='replica';
+  const primaryOnly=replica?{disabled:true}:{};
   if(focusMaintenance){
     requestAnimationFrame(()=>{
       if(!ctx.signal?.aborted&&initial.isConnected){
@@ -527,10 +529,17 @@ function paperMaintenance(ctx,host,key,account,reload,focusMaintenance){
       const body={account:key,action:kind,expectedRevision:before.trackingRevision,
         expectedFingerprint:before.trackingFingerprint,expectedEnabled:before.enabled,
         ...(amount===undefined?{}:{amount})};
-      const receipt=await request(ctx,'/api/paper',{method:'POST',body});
+      let receipt;
+      try{receipt=await request(ctx,'/api/paper',{method:'POST',body});}
+      catch(error){
+        if(kind!=='repairPositions'&&kind!=='archivePhantomTrades')throw error;
+        if(!ctx.signal?.aborted)await reload();
+        // Account readback remounts the tab and removes its review dialog.
+        return {tone:'error',msg:scope+' · '+(error.message||'未取得维护回执')+'。请核对最新账本，勿重复提交。'};
+      }
       const latest=ctx.signal?.aborted?null:await reload();
       if(!paperMaintenanceMatches(kind,key,amount,before,receipt,latest?.paper?.[key]))
-        throw Error('未能确认同一账户的最新账务，请重新读取核对，避免重复提交。');
+        return {tone:'error',msg:scope+' · 未能确认同一账户的最新账务，请重新读取核对，避免重复提交。'};
       return {msg:receipt.msg+' · '+scope+'已回读核对'};
     });
   };
@@ -548,8 +557,9 @@ function paperMaintenance(ctx,host,key,account,reload,focusMaintenance){
       if(!initial.reportValidity())return;
       amountPreview('setInitial','改本金并重新开始',amount=>'本金改为 '+yuan(amount)+'，同时清空本账户持仓与交易记录。');
     },'danger'),
-    action('核对并修复仓位',()=>preview('repairPositions','按完整流水修复仓位','以本账户完整流水修复持仓。副本由主实例核对。')),
-    action('归档多余流水',()=>preview('archivePhantomTrades','归档未匹配的流水','以本账户仓位为依据，将未匹配的流水移入归档。'))));
+    action('核对并修复仓位',()=>preview('repairPositions','按完整流水修复仓位','以本账户完整流水修复持仓。'),'secondary',primaryOnly),
+    action('归档多余流水',()=>preview('archivePhantomTrades','归档未匹配的流水','以本账户仓位为依据，将未匹配的流水移入归档。'),'secondary',primaryOnly)));
+  if(replica)maintain.append(notice('副本不能修复仓位或归档流水，请在主实例核对。'));
   return maintain;
 }
 function paper(ctx,ledger=false) {

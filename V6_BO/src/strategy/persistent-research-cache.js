@@ -46,14 +46,22 @@ function existing(file, code) {
   catch (error) { if (error.code === 'ENOENT') return null; throw error; }
 }
 
-function list(root,{limit=100}={}) {
+function list(root,{limit=100,strict=false}={}) {
   const dir = safeRoot(root);
+  if (strict) {
+    const {noSymlinkAncestors,entry} = require('../core/private-output-directory');
+    noSymlinkAncestors(dir);
+    if (!entry(dir)) return []; // The first save creates the cache.
+  }
   try {
-    if (fs.realpathSync(dir) !== dir) return [];
+    if (fs.realpathSync(dir) !== dir) throw Error('缓存目录不匹配');
     const entries = fs.readdirSync(dir,{withFileTypes:true});
     return entries.filter(entry => entry.isFile() && /^\d{6}\.json$/.test(entry.name))
       .map(entry => entry.name.slice(0,6)).sort().slice(0,Math.min(100,Math.max(1,limit)));
-  } catch { return []; }
+  } catch (error) {
+    if (strict) throw error;
+    return [];
+  }
 }
 
 function createPersistentResearchCache(adapt) {

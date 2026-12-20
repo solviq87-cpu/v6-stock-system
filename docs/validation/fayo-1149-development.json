@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 758,
-    "已完成开发、等待集成": 201,
+    "已完成开发及验证": 761,
+    "已完成开发、等待集成": 198,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 198,
     "外部条件阻断": 64
@@ -28,11 +28,9 @@
         "C32",
         "FN019",
         "FN094",
-        "FN102",
         "RT051",
         "RT058",
         "RT064",
-        "RT074",
         "REVIEW01",
         "REVIEW10",
         "SYS39",
@@ -438,7 +436,6 @@
         "SYS15",
         "SYS16",
         "SYS17",
-        "SYS20",
         "SYS21",
         "SYS22",
         "SYS28",
@@ -493,7 +490,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 305,
+  "candidateVerified": 308,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -3730,14 +3727,14 @@
     {
       "id": "FN038",
       "signed": false,
-      "reviewProof": "fayo-1149-paper-maintenance.json",
+      "reviewProof": "fayo-1149-paper-replica.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FN039",
       "signed": false,
-      "reviewProof": "fayo-1149-paper-maintenance.json",
+      "reviewProof": "fayo-1149-paper-replica.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -4163,8 +4160,9 @@
     {
       "id": "FN102",
       "signed": false,
-      "state": 2,
-      "basis": "滚动转出待集成"
+      "proof": "fayo-1149-research-capacity.json",
+      "state": 1,
+      "basis": "双宽度编辑读取两份腾讯档案容量，断线标旧，磁盘不可读显示未知，恢复重读，只读端无请求"
     },
     {
       "id": "FN103",
@@ -4276,7 +4274,7 @@
     {
       "id": "FN117",
       "signed": false,
-      "reviewProof": "fayo-1149-workbook-receipts.json",
+      "reviewProof": "fayo-1149-workbook-import.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -7415,8 +7413,9 @@
     {
       "id": "RT074",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-workbook-import.json",
+      "state": 1,
+      "basis": "真实历史双工作表导入，双身份拒绝、方法、格式、大小、工作表异常及断线恢复核对"
     },
     {
       "id": "RT075",
@@ -8429,8 +8428,9 @@
     {
       "id": "SYS20",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-history-restore.json",
+      "state": 1,
+      "basis": "五份原档加密后空目录恢复，002077 五个历史涨停样本原评分重算，腾讯同花顺次日行情交叉核对；实盘成熟为零"
     },
     {
       "id": "SYS21",

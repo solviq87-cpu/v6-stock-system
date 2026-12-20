@@ -1,0 +1,112 @@
+{
+  "emptyRestore": {
+    "stats.json": "1a75ffca244f5ce1886c0258d86cf56e5d36f2e188f58a8422d8034e287e3b91",
+    "learn_history.json": "527cf73ddde89cd0c90b002dbbad39565c7f446fcfa6d10b4d9a4917de26ad8e",
+    "learnall.json": "7c2f416064fe8a2a93c5927d4918c6a18f451dd21a9a3be1c1ecdce0c7d02710",
+    "ztpre.json": "580467c9c774919e3e82dce0a7367532f054af1c54f3a26e0b06db09e999fc74",
+    "ztPool_snapshot.json": "137868495d42766081d746d8cb793619e5be2c713fe1cc1abb30a6be96e6256d"
+  },
+  "originalRows": 10,
+  "code": "002077",
+  "strategy": "histzt",
+  "evidence": {
+    "tx": "e73919d9b09f005555e2ed5968a3d14efbf64a991a57ae275918e1adff5dc78f",
+    "ths": "13b4fecd8c7b9b0328e3667c9f4e37a1f6d07898b0c243a494e4fb24a0ef8b37"
+  },
+  "decisions": [
+    {
+      "signalDate": "2026-10-23",
+      "price": 13.08,
+      "prob": 58,
+      "date": "2026-10-26",
+      "mode": "历史回测",
+      "nextPct": -1.83,
+      "maxGain": 5.89,
+      "limitUp": false,
+      "hit": true,
+      "streak": 1,
+      "volumeRatio": 2.86815,
+      "reproducedScore": 58
+    },
+    {
+      "signalDate": "2026-11-19",
+      "price": 12.11,
+      "prob": 58,
+      "date": "2026-11-20",
+      "mode": "历史回测",
+      "nextPct": -3.39,
+      "maxGain": 1.9,
+      "limitUp": false,
+      "hit": false,
+      "streak": 1,
+      "volumeRatio": 2.64591,
+      "reproducedScore": 58
+    },
+    {
+      "signalDate": "2026-11-26",
+      "price": 12.79,
+      "prob": 50,
+      "date": "2026-11-27",
+      "mode": "历史回测",
+      "nextPct": 10.01,
+      "maxGain": 10.01,
+      "limitUp": true,
+      "hit": true,
+      "streak": 1,
+      "volumeRatio": 0.905711,
+      "reproducedScore": 50
+    },
+    {
+      "signalDate": "2026-11-27",
+      "price": 14.07,
+      "prob": 62,
+      "date": "2026-11-30",
+      "mode": "历史回测",
+      "nextPct": 2.13,
+      "maxGain": 4.19,
+      "limitUp": false,
+      "hit": true,
+      "streak": 2,
+      "volumeRatio": 1.835104,
+      "reproducedScore": 62
+    },
+    {
+      "signalDate": "2026-12-15",
+      "price": 14.07,
+      "prob": 50,
+      "date": "2026-12-16",
+      "mode": "历史回测",
+      "nextPct": 0.71,
+      "maxGain": 4.34,
+      "limitUp": false,
+      "hit": true,
+      "streak": 1,
+      "volumeRatio": 1.243323,
+      "reproducedScore": 50
+    }
+  ],
+  "historyOnly": true,
+  "cacheFiles": 50,
+  "notifications": 0,
+  "page": "lab/learning",
+  "counts": {
+    "total": 5,
+    "pending": 0,
+    "matured": 0,
+    "live": 0,
+    "backtest": 5,
+    "posthoc": 0,
+    "void": 0,
+    "invalid": 0,
+    "malformed": 0
+  },
+  "initialSeed": {
+    "added": 45,
+    "total": 50
+  },
+  "repeated": {
+    "added": 0,
+    "total": 50
+  },
+  "unchanged": true
+}

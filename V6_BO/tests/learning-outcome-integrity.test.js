@@ -154,3 +154,22 @@ test('B22 timestamp-only withdrawals invalidate original labels and keep all los
   const before=structuredClone(k);assert.equal(I.usableBars(negative,k,now),null,location);assert.deepEqual(k,before);
  }
 });
+
+test('historical seeding keeps failed writes retryable and does not count the same session twice',async()=>{
+ const src=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const body=src.slice(src.indexOf('async function seedLearnFromHistoryImpl'),src.indexOf('async function resolveSignalsDeepImpl'));
+ const stock={...feed(),name:'test',rows:Array.from({length:10},(_,i)=>bar('2026-10-'+(10+i))).concat(feed().rows)};
+ stock.rows[10].pct=10;
+ const saved={signals:[]}, S={learn:saved,klines:new Map(Array.from({length:50},(_,i)=>[String(600000+i),stock]))};
+ let ok=false,writes=0;
+ const ctx={S,Date:{now:()=>now},A:{isLimitUp:(_code,_name,pct)=>pct===10},LearningIntegrity:I,
+   normDate:v=>v,HIT_THR:3,pruneSignals(){},recomputeBuckets(){},saveLearn(){writes++;return ok;}};
+ vm.runInNewContext(body+';globalThis.seed=seedLearnFromHistoryImpl',ctx);
+ await assert.rejects(ctx.seed(),/保存失败/);
+ assert.equal(S.learn,saved);assert.equal(saved.signals.length,0);
+ ok=true;
+ assert.equal((await ctx.seed()).added,50);
+ assert.equal((await ctx.seed()).added,0);
+ assert.equal(writes,2);
+ assert.equal(S.learn.signals.length,50);
+});

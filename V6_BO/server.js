@@ -2876,6 +2876,12 @@ async function seedLearnFromHistoryImpl(days = 60, maxAdd = 600) {
       }, 8);
     } catch (e) { console.error('[learn] 联网补K线失败:', e && e.message); }
   }
+  // Match startup migration identity. Include rows inserted by another source
+  // while disk/network reads yielded, and suppress duplicates within this batch.
+  const keyOf=(code,date)=>code+'|'+normDate(date);
+  const seeded=new Set(S.learn.signals.filter(s=>s.type==='histzt').map(s=>keyOf(s.code,s.date)));
+  const additions=[];
+  const asOf=Date.now();
   for (const [code, k] of entries) {
     if (added >= maxAdd) break;
     if (!k || !k.rows || k.rows.length < 12) continue;
@@ -2901,7 +2907,13 @@ async function seedLearnFromHistoryImpl(days = 60, maxAdd = 600) {
       p = Math.max(20, Math.min(92, Math.round(p)));
       const nx = rows[i + 1], entry = r.close || r.open;
       if (!entry || !nx) continue;
-      S.learn.signals.push({
+      const identity=keyOf(code,r.date);
+      if(seeded.has(identity))continue;
+      // A suspended stock's next available bar may be days later.
+      const pair=LearningIntegrity.usableBars({code,date:r.date},k,asOf);
+      if(pair?.base!==r||pair.next!==nx)continue;
+      seeded.add(identity);
+      additions.push({
         date: normDate(r.date), ts: Date.now(), type: 'histzt', code,
         name: nm, price: entry, prob: p, hist: true, sector: '',
         resolved: {
@@ -2920,8 +2932,17 @@ async function seedLearnFromHistoryImpl(days = 60, maxAdd = 600) {
     //   （−42%）**，而且切掉的是最老的整天，正好违反 pruneSignals 注释里明令禁止的
     //   「每天都留一点，绝不整体丢天」（证据厚度就是靠独立交易日数撑的）。
     //   现在统一交给 pruneSignals（按天均分 + 余额回补），上限单一真源。
-    pruneSignals();
-    recomputeBuckets(); if (!saveLearn()) throw Error('学习结果保存失败');
+    // No await between staging and publication. Failed saves must remain retryable.
+    const previous=S.learn;
+    try {
+      S.learn={...previous,signals:previous.signals.concat(additions)};
+      pruneSignals();
+      recomputeBuckets();
+      if (!saveLearn()) throw Error('学习结果保存失败');
+    } catch (error) {
+      S.learn=previous;
+      throw error;
+    }
     try { noteLearnChange('历史回测补样本', `新增 ${added} 条历史涨停样本`, '用缓存K线回测过去涨停日的次日表现，为概率校准提供初始样本'); } catch {}
   }
   return { added, total: S.learn.signals.length };
@@ -28910,6 +28931,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if(!requireEditor(res,req.__tok,req))return;
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
     if(req.method!=='POST')return reply(405,{ok:false,error:'仅允许POST'});
+    if(u.searchParams.size)return reply(400,{ok:false,error:'请通过请求正文指定工作簿和工作表'});
     const job=require('./src/server/stock-workbook-job');
     if(Buffer.byteLength(body||'','utf8')>job.MAX_REQUEST)return reply(413,{ok:false,error:'工作簿请求超过限制'});
     let input;try{input=JSON.parse(body||'{}');}catch{return reply(400,{ok:false,error:'JSON格式错误'});}
@@ -28998,9 +29020,9 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if (req.method !== 'GET') return json(res,{ok:false,error:'仅允许GET'});
     if (!requireEditor(res,req.__tok,req)) return;
     const root=process.env.V6_RESEARCH_CACHE_DIR || require('node:path').join(__dirname,'data','research-kline-cache');
-    let diskCount=0, diskError=null;
-    try { diskCount=V6DiskCache.list(root,{limit:100}).length; }
-    catch(e) { diskError=String(e.message).slice(0,120); }
+    let diskCount=null, diskError=null;
+    try { diskCount=V6DiskCache.list(root,{limit:100,strict:true}).length; }
+    catch { diskError='研究磁盘目录不可读，请检查存储后重新读取。'; }
     return json(res,{ok:true,verifiedLive:false,capabilities:{uploadScan:true,uploadLedger:true,
       memoryCacheScan:true,diskCacheScan:true,diskCacheLedger:true,
       liveProviderVerified:false,remoteHttpAuthTested:false},
@@ -30504,6 +30526,14 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         return json(res,{ok:false,error:'请使用同一编辑会话操作模拟账户'},req);
       if(c.action==='toggle'&&[...u.searchParams.keys()].some(k=>k!=='token'))
         return json(res,{ok:false,error:'模拟跟踪仅接受正文中的账户和操作'},req);
+      if (c.action==='repairPositions'||c.action==='archivePhantomTrades') {
+        // A replica carries a mixed local history. A push override does not
+        // authorize local reconciliation or forwarding unversioned requests.
+        if (String(S.config?.pushRole||'primary')!=='primary'||isReplica())
+          return json(res,{ok:false,replica:true,error:'副本未执行或转发账务维护，请在主实例重新核对。'},req);
+        if (Object.keys(c).some(k=>!['action','account','expectedRevision','expectedFingerprint','expectedEnabled','token'].includes(k)))
+          return json(res,{ok:false,error:'修复与归档仅接受本账户的账本版本，不接受外部流水或持仓。'},req);
+      }
       const authority=refreshPaperAuthority();
       if (['reset','setInitial','setInitialKeep','toggle','repairPositions','archivePhantomTrades'].includes(c.action) &&
           !['pre','pool'].includes(c.account)) return json(res,{ok:false,error:'请明确指定有效模拟账户'});
@@ -30658,44 +30688,25 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       // 不动 cash/realized/initial，只让 positions 与 trades 互相能重算出来。
       if (c.action === 'repairPositions') {
         if (!requireEditor(res, c.token, req)) return;
-        // ⛔ 2026-10-28 补（与 gd 轮「副本以线上账为准」同一条原则）：副本**不许**按本地流水重建持仓。
-        //    副本的流水是「本地历史 + 线上最近 30 条」的归并结果，而账户状态（cash/positions）是线上原样覆盖的。
-        //    线上一旦做过重置/改本金，本地旧流水并不会跟着清空（cz 轮刻意保留的证据链），
-        //    拿这份不完整的流水当权威去重建，会把**早已卖掉的票重新补进持仓** ——
-        //    本机实测正是如此：流水算出 12 只净持仓，账户只有 8 只，多出的 600828/603366/603626/002747
-        //    全是本地旧流水里的历史票；点一次"修复持仓"，面板就凭空多出 4 只根本不存在的仓位。
-        //    副本只把指令转给线上，由线上用它自己完整的流水执行（线上 dPos=0 时 changed=0，无副作用）。
-        if (isReplica()) {
-          json(res, {ok:true,changed:0,notes:['本机为副本，持仓修复需核实主实例结果'],tone:'info',msg:'本机未执行持仓修复，主实例执行结果待核实'});
-          syncUpstream('/api/paper', c);
-          return;
-        }
         const r = paperRepairPositions(key);
         if (r.changed > 0) {
           if (!savePaper(c.action,key)) throw new Error('持仓已修复，但没能写入 paper.json');
         }
         json(res, { ok: true, ...maintenanceReceipt(), changed: r.changed, notes: r.notes, msg: `持仓修复 · 变更 ${r.changed} 项` });
-        syncUpstream('/api/paper', c);
         return;
       }
       // 幽灵流水归档：账户为权威，把对不上的多余买入移入 tradesArchive（留档不删）。
       // ⛔ 与 repairPositions 相反方向：repairPositions 以【流水】为权威重建持仓（会把幽灵流水
       //    变成幽灵持仓，越修越错），本动作以【账户】为权威清理流水。谁该用哪个必须看清楚。
       // ⛔ 副本不许在本机执行（同 repairPositions）：本机流水是混合来源，重建/清理都失去意义，
-      //    指令转给线上，由线上用它自己的账执行。
+      //    须在主实例重新核对其自身完整账本。
       if (c.action === 'archivePhantomTrades') {
         if (!requireEditor(res, c.token, req)) return;
-        if (isReplica()) {
-          json(res, {ok:true,changed:0,notes:['本机为副本，幽灵流水归档需核实主实例结果'],tone:'info',msg:'本机未执行幽灵流水归档，主实例执行结果待核实'});
-          syncUpstream('/api/paper', c);
-          return;
-        }
         const r = paperArchivePhantomTrades(key);
         if (r.changed > 0) {
           if (!savePaper(c.action,key)) throw new Error('幽灵流水已归档，但没能写入 paper.json');
         }
         json(res, { ok: true, ...maintenanceReceipt(), changed: r.changed, notes: r.notes, msg: `幽灵流水归档 · 变更 ${r.changed} 项` });
-        syncUpstream('/api/paper', c);
         return;
       }
     } catch (e) {

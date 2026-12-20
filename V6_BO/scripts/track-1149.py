@@ -939,8 +939,39 @@ def build():
             and rotation[0]['createdAt']<rotation[1]['createdAt']<rotation[2]['createdAt']
             and all(tick['encrypted'] and tick['verified'] and tick['files']==4 for tick in rotation),
             '加密定时轮换或保留份数不符')
+    hist_file,hist=receipt('history-restore')
+    require(set(hist['emptyRestore'])=={'stats.json','learn_history.json','learnall.json','ztpre.json','ztPool_snapshot.json'}
+            and hist['historyOnly'] and hist['strategy']=='histzt' and hist['code']=='002077'
+            and hist['page']=='lab/learning' and hist['originalRows']==10
+            and hist['counts']['total']==hist['counts']['backtest']==len(hist['decisions'])==5
+            and hist['counts']['live']==hist['counts']['matured']==hist['notifications']==0
+            and len({row['signalDate'] for row in hist['decisions']})==5
+            and all(r['signalDate']<r['date'] and r['prob']==r['reproducedScore'] for r in hist['decisions'])
+            and hist['initialSeed']=={'added':45,'total':50} and hist['unchanged']
+            and hist['repeated']=={'added':0,'total':50},'历史判断恢复或重复补录结果不符')
+    capacity_file,capacity=receipt('research-capacity')
+    book_file,imported=receipt('workbook-import')
+    for visits in [capacity['browser'],imported['pages']]:
+        require(len(visits)==4 and {(r['width'],r['role']) for r in visits}=={(w,k) for w in (390,1440) for k in ('view','edit')}
+                and all(not r['requests'] for r in visits if r['role']=='view'),'容量或表格身份隔离异常')
+    require(capacity['denied']==['anonymous','viewer'] and capacity['wrongMethod']==405 and capacity['pushCalls']==0
+            and len(capacity['source'])==2 and all(row['provider']=='tx' and row['bars']>0 for row in capacity['source'])
+            and all(r['connectionLossMarked'] and r['recovered'] and r['diskUnavailable']['diskError']
+                    and r['diskUnavailable']['diskKlineCountAtMost100'] is None
+                    and r['full']['diskKlineCountAtMost100']==r['full']['memoryKlineCount']==2
+                    for r in capacity['browser'] if r['role']=='edit'),'容量可见性或真实档案回读不符')
+    bounds=imported['boundaries']
+    require(bounds['anonymous']==bounds['viewer']=='locked' and bounds['wrongMethod']==405
+            and bounds['wrongQuery']==bounds['badJson']==400 and bounds['oversize']==413
+            and all(bounds[k]==422 for k in ('wrongFormat','extraKey','unknownSheet','emptySheet'))
+            and all(r['sheets']==['600000','600519'] and r['lostReplyCleared'] and r['manualRetry']
+                    and r['opened']=='600519' and not r['persisted'] and not r['canTrade']
+                    for r in imported['pages'] if r['role']=='edit'),'工作表边界或丢包恢复不符')
     batch={}
     for ids,file,reason in [
+        (['SYS20'],hist_file,'五份原档加密后空目录恢复，002077 五个历史涨停样本原评分重算，腾讯同花顺次日行情交叉核对；实盘成熟为零'),
+        (['FN102'],capacity_file,'双宽度编辑读取两份腾讯档案容量，断线标旧，磁盘不可读显示未知，恢复重读，只读端无请求'),
+        (['RT074'],book_file,'真实历史双工作表导入，双身份拒绝、方法、格式、大小、工作表异常及断线恢复核对'),
         (['SYS18'],restore_file,'临时配置、访问授权和通知档案三轮定时加密，逐份校验后留二，最新包空目录恢复，未开启线上任务'),
         (['SYS19'],restore_file,'临时账户配置与两身份设备加密备份、空目录恢复、独立进程登录，旧短会话失效，私有接口观看端拒绝'),
         (['FD101'],declaration_file,'仅核手工申报集合。临时空簿按真实收盘价申报后跨三页回读锁定和静音，未验证券商持仓；缺价市值、仓位比例、盈亏均为空'),
@@ -991,6 +1022,15 @@ def build():
     partial['ACT13']=switch_file
     partial['POOL20']=action_file
     partial.update(dict.fromkeys(['R14','R15'],radar_access))
+    replica_file,replica=receipt('paper-replica')
+    require(replica['upstreamConnections']==0 and not replica['nonemptyAnomaliesVerified']
+            and {(r['replica'],r['width']) for r in replica['rows']}=={(b,w) for b in (True,False) for w in (1440,390)}
+            and all(row['bothBooksUnchanged'] and set(row['actions'])=={'repairPositions','archivePhantomTrades'}
+                    and all((v['legacyAndVersionedRefused'] and v['controlsDisabled'] and not row['pagePosts'])
+                            if row['replica'] else (v['lostReplyPosts']==1 and v['retryAfterFreshConfirmation'] and v['changed']==0)
+                            for v in row['actions'].values()) for row in replica['rows']),'模拟账本维护或副本隔离异常')
+    partial.update(dict.fromkeys(['FN038','FN039'],replica_file))
+    partial['FN117']=book_file
     partial['SYS21']=restore_file
     partial['FD017']=log_file
     partial['FN093']=factor_file
