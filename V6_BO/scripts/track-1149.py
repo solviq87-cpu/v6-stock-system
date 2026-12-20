@@ -1347,8 +1347,16 @@ def build():
             and settings104[0]['frontend']==settings104[0]['backend']=='20261217ao'
             and settings104[0]['installed']=='unknown' and settings104[0]['mismatchBlocked']==2
             and settings104[0]['changes']==[],'编辑与观看设置权限、版本或确认操作不符')
+    positions_file,positions107=receipt('declaration-version')
+    require(all(positions107[k]==declared[k] for k in ('code','cost','quoteAt')) and
+            positions107['shares']==100 and positions107['capital']==320000 and
+            positions107['stale']=='DECLARATION_CHANGED' and positions107['viewerDenied']
+            and positions107['valuation']=='incomplete' and positions107['muted'] is True
+            and positions107['unchangedPaper']==['pool','pre'] and positions107['fired']==positions107['notifications']==0
+            and re.fullmatch('[0-9]{1,2}:[0-9]{2}:[0-9]{2}',positions107['time']),'申报跨页写入或权限边界错误')
     batch={}
     for ids,file,reason in [
+        (['C08','C09'],positions_file,'临时双端以真实历史价申报，跨页更改资本后拒绝旧草稿，暂停与恢复按布尔回读。缺价不报安全，巡检零触发，两模拟账不变，无券商操作或实发。'),
         (['C14'],visibility_file,'隔离原表单两种口令不一致阻断并取消清空，结合原双身份实际改密、编辑重新登录与观看口令回读。未验证外部验证码投递。'),
         (['C33'],visibility_file,'双宽诊断及本次标签核对。安装提交未知保持未知，不用版本标签替代部署证据。未绑定号码无实值。'),
         (['C34'],visibility_file,'服务端编辑授权清单与页面可选范围一致。观看无清单、无控件。按原范围只验授权与限制，不读文件内容。'),
@@ -1435,6 +1443,7 @@ def build():
             '收盘样本排除分母、获知时间或页面核对缺失')
     partial['POOL11']=reasons_file
     partial.update(dict.fromkeys(['FN038','FN039','FN043','C10','C27'],maintenance_file))
+    partial['C08']=declaration_file
     partial['MD19']=price_file
     units_file,units106=receipt('volume-units')
     require(units106['snapshot']==reason97['snapshot'] and units106['day']==reason97['day']

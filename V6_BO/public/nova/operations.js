@@ -173,7 +173,11 @@ function holdings(ctx,risk=false) {
   const receipt=manualCheckLine(ctx);
   host.append(receipt);
   if(!risk)host.append(renderParticipationLifecycle(ctx,{scope:'positions'}));
+  const owner=ctx;
   host.append(asyncRegion(ctx,()=>request(ctx,'/api/holdings?view=declared'),(data,reload)=>{
+    if(!/^[a-f0-9]{64}$/.test(data?.declarationRevision||''))
+      return panel('申报资产簿待核对','未取得账户版本，暂不能修改。',action('重新读取资产簿',reload));
+    const ctx=Object.create(owner,{declarationRevision:{value:data.declarationRevision}});
     const maintenanceOpen=host.querySelector('details[data-holdings-maintenance]')?.open===true;
     const items=accountRows(data?.items),summary=data?.summary||{},cfg=data?.cfg||{},selected=new Set();
     const wrap=el('div',{class:'fy-stack fy-signal-declared-book','data-signal-account-scope':'declared'},notice('原手工申报资产簿：保留既有录入与偏好。以下估值和盈亏按申报计算，不计入上方逐笔确认成交持仓；行情近高也不是本次持仓高点。'),el('div',{class:'fy-metrics'},metric('申报资产估值',yuan(summary.market)),metric('申报估算盈亏',yuan(summary.profit),pct(summary.floatPct)),metric('申报仓位',pct(summary.positionPct)),metric('申报总资金',yuan(summary.capital))));

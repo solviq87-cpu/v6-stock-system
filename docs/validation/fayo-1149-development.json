@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 807,
-    "已完成开发、等待集成": 165,
+    "已完成开发及验证": 809,
+    "已完成开发、等待集成": 163,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 185,
     "外部条件阻断": 64
@@ -97,8 +97,6 @@
     },
     "07 模拟盘、持仓管理及风险控制": {
       "integration": [
-        "C08",
-        "C09",
         "C10",
         "C27",
         "C28",
@@ -444,7 +442,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 354,
+  "candidateVerified": 356,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -3352,8 +3350,10 @@
         "Muse-C08",
         "补充03"
       ],
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "reviewProof": "fayo-1149-declared-scope.json",
+      "proof": "fayo-1149-declaration-version.json",
+      "state": 1,
+      "basis": "临时双端以真实历史价申报，跨页更改资本后拒绝旧草稿，暂停与恢复按布尔回读。缺价不报安全，巡检零触发，两模拟账不变，无券商操作或实发。"
     },
     {
       "id": "C09",
@@ -3363,8 +3363,9 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-risk-archives.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-declaration-version.json",
+      "state": 1,
+      "basis": "临时双端以真实历史价申报，跨页更改资本后拒绝旧草稿，暂停与恢复按布尔回读。缺价不报安全，巡检零触发，两模拟账不变，无券商操作或实发。"
     },
     {
       "id": "C10",

@@ -29445,9 +29445,13 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if (!isLocalReq(req) && roleOf(tok || req.__tok, clientIp(req)) !== 'edit')
       return json(res, { ok: false, error: '持仓属私密数据，只读（观看）权限不可查看', hidden: true });
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,()=>isLocalReq(req)||roleOf(tok||req.__tok,clientIp(req))==='edit');
+    const version=HD.declarationRevision();
     const holdingsRead = HD.readForDisplay({waitForValuation:u.searchParams.get('view')!=='declared'});
-    holdingsRead
-      .then(r => reply(200, { ok: true, ...r }))
+    holdingsRead.then(r=>{
+      if(version!==HD.declarationRevision())
+        return reply(409,{ok:false,code:'DECLARATION_CHANGED',error:'申报资产簿已变化，请重新读取后再操作'});
+      return reply(200,{ok:true,...r,declarationRevision:version});
+    })
       .catch(e => reply(200, { ok: false, error: (e && e.message) || '持仓计算失败' }));
     return;
   }
@@ -29476,6 +29480,8 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
           ['mute', 'locked'].some(k => Object.hasOwn(draft, k) && typeof draft[k] !== 'boolean') ||
           (act === 'lock' && draft.locked === false)) return invalidSwitch();
     }
+    if(Object.hasOwn(b,'expectedDeclaration')&&b.expectedDeclaration!==HD.declarationRevision())
+      return json(res,{ok:false,code:'DECLARATION_CHANGED',error:'申报资产簿已变化，请重新读取后再操作'});
     try {
       // 写操作统一收口：本地先落盘并秒回前端，成功后再把同一条指令转发线上（方案A）。
       // 同步是"顺手的事"，失败只写日志，不影响本地结果与响应速度。
@@ -29504,7 +29510,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       }
       if (act === 'lock') {
         // 一键锁仓：只需「股票代码 + 仓位」，成本缺省时按现价建仓
-        HD.lock(b.item || b).then(fin)
+        HD.lock(b.item || b,b.expectedDeclaration).then(fin)
           .catch(e => json(res, { ok: false, error: (e && e.message) || '锁仓失败' }));
         return;
       }

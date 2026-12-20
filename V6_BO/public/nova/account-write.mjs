@@ -97,6 +97,11 @@ export async function writeAccount(ctx, path, input, request) {
     // Existing holdings accumulate at a weighted cost, not a replacement.
     const before = body.action === 'add' ? await request(ctx, readPath) : null;
     if (body.action === 'add' && !completeBook(before)) throw Error('无法核对原持仓，未提交加仓');
+    if(path===holdings&&ctx.declarationRevision!==undefined){
+      if(!/^[a-f0-9]{64}$/.test(ctx.declarationRevision)||before&&before.declarationRevision!==ctx.declarationRevision)
+        throw Error('申报资产簿已变化，请重新读取后再操作');
+      body.expectedDeclaration=ctx.declarationRevision;
+    }
     editable(ctx);
     let receipt;
     try {

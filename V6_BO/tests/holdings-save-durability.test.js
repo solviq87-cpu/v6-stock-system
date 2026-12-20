@@ -192,3 +192,19 @@ test('流水写盘失败撤销主记录，损坏的流水不被下一次编辑�
   for(const shares of ['100bad','',1.5,-1,{},true])assert.equal(book.update('600000',{shares}).ok,false);
   assert.equal(f.open().raw.items[0].shares,200);
 });
+
+test('C08 待价时账户版本已变更则保留另一端申报和流水',async t=>{
+  const f=store(t),code='600002';
+  let finish;
+  const book=f.open({isTradingTime:()=>true,em:{fetchBatchSnapshot:()=>new Promise(resolve=>{finish=resolve;})}});
+  const before=book.declarationRevision();
+  const pending=book.lock({code,shares:300},before);
+  book.add({code,shares:100,cost:23});
+  const current=book.declarationRevision();
+  assert.notEqual(current,before);
+  finish([]);
+  assert.equal((await pending).code,'DECLARATION_CHANGED');
+  assert.equal(f.open().declarationRevision(),current);
+  assert.equal(f.open().raw.items.find(x=>x.code===code).shares,100);
+  assert.equal(book.ops(10).some(x=>x.act==='lock'),false);
+});

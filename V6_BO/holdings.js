@@ -357,7 +357,7 @@ module.exports = function createHoldings(dep) {
   //    后果：面板「持仓 → 变更记录」里凭空冒出一只票（线上实测 300750 反复出现），
   //    既查不到是谁加的、也查不到什么时候加的，用户删除它时流水只有 remove 没有 add，
   //    看起来就像「删不干净 / 不知道哪来的」。现在两条分支统一走 commit()。
-  async function lockItem(o) {
+  async function lockItem(o,expectedDeclaration) {
     const code = String(o.code || '').trim();
     if (!/^\d{6}$/.test(code)) return { ok: false, error: '股票代码须为6位数字' };
     const shares = declarationNumber(o.shares);
@@ -373,6 +373,8 @@ module.exports = function createHoldings(dep) {
       const matching = Array.isArray(rows) ? rows.filter(x => x?.code === code) : [];
       if (matching.length === 1) snap = matching[0];
     }
+    if(expectedDeclaration!==undefined&&expectedDeclaration!==declarationRevision())
+      return {ok:false,code:'DECLARATION_CHANGED',error:'申报资产簿已变化，请重新读取后再操作'};
     const before = HOLD.items.slice();
     const hit = HOLD.items.find(x => x.code === code);
     if (hit) {
@@ -1043,6 +1045,15 @@ module.exports = function createHoldings(dep) {
     };
   }
 
+  // Compare the editable declaration only. Repricing and notice clocks must
+  // never invalidate an unrelated draft. Use stable ordering across replicas.
+  function declarationRevision(){
+    const {capital,stopPct,reducePct,takePct,maxPosPct,items}=JSON.parse(committedHold);
+    const positions=items.map(r=>[r.code,r.name,r.cost,r.shares,r.note||'',r.tags||[],!!r.locked,!!r.mute])
+      .sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+    return require('node:crypto').createHash('sha256')
+      .update(JSON.stringify([capital,stopPct,reducePct,takePct,maxPosPct,positions])).digest('hex');
+  }
   async function readForDisplay({waitForValuation=false}={}) {
     const generation = _gen;
     let timer;
@@ -1411,7 +1422,7 @@ module.exports = function createHoldings(dep) {
     applyRemoteRemoval, addRemoteItem, lastAddAt, lastRemoveAt,   // 线上→本地对账（治「删不干净」）
     add: addItem, update: updateItem, remove: removeItem, removeMany, clearAll,
     lock: lockItem, setLocked, setMute, setTags, PRESET_TAGS, normTags,
-    setCapital, setThresholds, compute, readForDisplay, watch, checkNow, verdict,
+    setCapital, setThresholds, compute, readForDisplay, declarationRevision, watch, checkNow, verdict,
     reserveFocus, collectFocus,
     get raw() { return HOLD; }
   };
