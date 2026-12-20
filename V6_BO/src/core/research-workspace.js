@@ -274,6 +274,30 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
   limits:{events:2000,maxEventBytes:2*1024*1024,totalBytes:128*1024*1024},
   note:'持久化研究记录与原账本隔离；回放只读取当时已封存版本，不联网、不下单、不推送'};
 }
+// The archive card is a receipt for a committed analysis. Unlike the full
+// workbook, its contract does not ask the user to have enabled messaging.
+function archiveReceipt(view){
+ const r=view.selectedRun,notice=view.dailyResearchNotice?.delivery;
+ const hash=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
+ const entry=view.runs?.rows?.find(x=>x.id===r?.id);
+ const flags=x=>x?.researchOnly===true&&x.canTrade===false&&x.canNotify===false&&x.productionWeightsChanged===false;
+ if(!flags(view)||!flags(r)||view.storageReview?.availability!=='verified'||!entry||
+    entry.readCompatibility?.numericalEvaluation!=='available'||entry.recordedAt!==r.recordedAt||
+    entry.symbol!==r.symbol||entry.provider!==r.provider||entry.tradeDate!==r.tradeDate||
+    !hash(r.id)||!hash(r.observationHash)||!hash(r.codeVersion?.fingerprint)||!notice||
+    ![r.asOf,r.recordedAt,view.asOf].every(Number.isSafeInteger)||r.asOf>r.recordedAt||r.recordedAt>view.asOf||
+    !Array.isArray(r.bars)||!r.bars.length||r.bars.at(-1)?.date!==r.tradeDate||
+    r.bars.some((b,i)=>b.provider!==r.provider||b.priceBasis!==r.priceBasis||!Number.isSafeInteger(b.knownAt)||
+      b.knownAt>r.asOf||!Number.isFinite(b.close)||b.close<=0||i&&b.date<=r.bars[i-1].date))
+   throw Error('未找到可核实的已封存研究及原始价格');
+ return {schemaVersion:1,mode:'research-workspace',view:'archive',...store.FLAGS,asOf:view.asOf,
+  runId:r.id,recordedAt:r.recordedAt,analysisAt:r.asOf,symbol:r.symbol,provider:r.provider,
+  tradeDate:r.tradeDate,observationHash:r.observationHash,version:r.codeVersion.fingerprint,
+  total:view.runs.total,priceBasis:r.priceBasis,bars:r.bars.length,lastBar:r.bars.at(-1),
+  attributionState:view.marketLinkage?.attribution?.status??null,
+  comparisonState:view.marketLinkage?.mainlineComparison?.status??null,
+  deliveryStage:notice.status,gatewayAccepted:notice.gatewayAccepted,receiverConfirmed:notice.receiverConfirmed};
+}
 function exportResearch(view){
  return {schemaVersion:1,mode:'research-reproducible-export',...store.FLAGS,asOf:view.asOf,run:view.selectedRun,
   timeline:view.timeline,timelineScope:{offset:view.runs.offset,limit:view.runs.limit,total:view.timelineTotal},marketPosition:view.marketPosition,marketLinkage:view.marketLinkage,researchOverview:view.researchOverview,dailyConclusion:view.dailyConclusion,dailyResearchNotice:view.dailyResearchNotice,scorecard:view.scorecard,quality:view.quality,preferences:view.preferences.value,preferencesConfiguration:{configured:view.preferences.configured??false,researchScope:view.preferences.researchScope??'general-research',riskBudgetConfigured:view.preferences.riskBudgetConfigured??false},
@@ -282,4 +306,4 @@ function exportResearch(view){
   nativeExperiments:view.nativeExperiments,
   omitted:['实际账户持仓、成本、令牌、Webhook和私有文件路径'],scope:'selected-private-research-evidence-only'};
 }
-module.exports={rootOf,codeVersion,trace,saveObservation,saveDiagnostic,reviewStored,saveScreen,saveSettings,saveModelForecast,saveResearchProblem,workspaceView,exportResearch};
+module.exports={archiveReceipt,rootOf,codeVersion,trace,saveObservation,saveDiagnostic,reviewStored,saveScreen,saveSettings,saveModelForecast,saveResearchProblem,workspaceView,exportResearch};

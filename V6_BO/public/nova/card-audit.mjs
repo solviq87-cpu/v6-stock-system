@@ -11,7 +11,7 @@ import {payloadRejection,isStrictDateString} from './muse-wiring-state.mjs';
 import {preferencesCardCheck} from './preferences-card-check.mjs';
 import {paperCardCheck} from './paper-card-check.mjs';
 import {closeCardCheck} from './close-card-check.mjs';
-import {reviewCardFacts} from './review-card-facts.mjs';
+import {reviewCardFacts,verifyArchiveReceipt} from './review-card-facts.mjs';
 import {projectReferenceIndexes} from './reference-index-read.mjs';
 import {historicalDisplay,projectStateRead} from './market-read-scope.mjs';
 
@@ -21,6 +21,7 @@ const dated=new Set(['/api/decision-center/pick-review','/api/auction-review','/
  '/api/paper/execution-report','/api/close-review-evidence']);
 function routeUrl({path,url},code,date){
  const query=new URLSearchParams(url.split('?')[1]||'');
+ if(path==='/api/research/workspace')return path+'?view=archive&symbol='+code;
  if(path==='/api/research/automatic-evidence'&&date)return path+'?symbol='+code+'&view=measurements&date='+date;
  if(path==='/api/research/stock-observation-status')return path+'?view=workload';
  if(path==='/api/research/evidence-workbench')return path+'?mode=templates';
@@ -94,6 +95,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     url+='&prefer=reported&day='+date;
    try{
     const raw=await read(url);
+    if(path==='/api/research/workspace')verifyArchiveReceipt(raw,code);
     if(sectors)checkSectorPage(state.closeScan,raw);
     if(labels)labelFacts(raw,state.closeScan);
     if(digest)digestFacts(state,raw);

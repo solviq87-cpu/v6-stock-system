@@ -365,7 +365,7 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
      }catch{producedStatus='source-unavailable';}
      return {detection:produced,detectionSourceStatus:producedStatus};
     };
-    const view=W.workspaceView(p.root,p.query,{accounts:p.accounts,quotes:new Map(p.quotes||[]),now:p.now,detection,detectionSourceStatus});return {ok:true,result:p.export?W.exportResearch(view):view};}
+    const view=W.workspaceView(p.root,p.query,{accounts:p.accounts,quotes:new Map(p.quotes||[]),now:p.now,detection,detectionSourceStatus});return {ok:true,result:p.archive?W.archiveReceipt(view):p.export?W.exportResearch(view):view};}
    catch(error){
     if(error?.code==='WORKSPACE_SNAPSHOT_CHANGED'&&error.retryable===true&&error.attempts===3)
      return {ok:false,httpStatus:409,error:'研究资料正在更新，请稍后重新读取',code:error.code,retryable:true,attempts:error.attempts};

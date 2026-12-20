@@ -250,13 +250,29 @@ export function renderRecords(ctx){
  const readButton=button('读取研究档案',()=>{offset=0;experimentOffset=0;experimentPageAsOf=null;read();},'primary');
  const latest=button('返回最新版本',()=>{selectedId='';offset=0;experimentOffset=0;experimentPageAsOf=null;read();});
  const review=button('比较已存股票',async()=>{if(nativeParsing||busy||ctx.signal?.aborted)return;if(!/^\d{6}$/.test(symbol.value)){notice('比较已存股票需要六位代码。','error');return;}const result=await write({action:'review',symbol:symbol.value,provider:provider.value,...(nativeEvidence?{nativeEvidence}:{})});if(result){selectedId=result.runId||'';offset=0;read();}});
- const exportButton=button('导出当前证据',async()=>{if(!view)return;const id=++generation;try{const q=query({export:'1',asOf:view.asOf,...(view.selectedRun?.id?{runId:view.selectedRun.id}:{})});const result=await ctx.api('/api/research/workspace?'+q,{signal:ctx.signal});if(alive(id))download('fayo-research-evidence.json',result.result);}catch(error){if(alive(id))notice(error.message,'error');}});
+ const exportButton=button('导出当前证据',async()=>{
+  if(!view||busy)return;
+  const id=++generation,snapshot=view;
+  try{
+   const q=query({export:'1',asOf:snapshot.asOf,...(snapshot.selectedRun?.id?{runId:snapshot.selectedRun.id}:{})});
+   const result=await ctx.api('/api/research/workspace?'+q,{signal:ctx.signal});
+   if(!alive(id))return;
+   const data=result?.result,r=snapshot.selectedRun;
+   if(!result?.ok||data?.mode!=='research-reproducible-export'||data.asOf!==snapshot.asOf||
+      data.researchOnly!==true||data.canTrade!==false||data.canNotify!==false||data.productionWeightsChanged!==false||
+      (data.run?.id??null)!==(r?.id??null)||data.run?.symbol!==r?.symbol||
+      data.run?.observationHash!==r?.observationHash||data.timelineScope?.offset!==snapshot.runs?.offset||
+      data.timelineScope?.limit!==snapshot.runs?.limit)
+     throw Error('导出内容与选中版本或历史时点不一致，未生成文件。');
+   download('fayo-research-evidence.json',data);
+  }catch(error){if(alive(id))notice(error.message,'error');}
+ });
  toolbar.append(readButton,latest,review,exportButton);
  for(const[key,label]of tabs){const tab=button(label,()=>{const paged=offset!==0;activeTab=key;offset=0;if(paged)read();else render();});tab.setAttribute('role','tab');tab.dataset.recordTab=key;tabButtons.push(tab);detailTabs.append(tab);}
  detailTabs.addEventListener('keydown',event=>{const i=tabButtons.indexOf(event.target);if(i<0)return;const j=event.key==='Home'?0:event.key==='End'?tabButtons.length-1:event.key==='ArrowRight'?(i+1)%tabButtons.length:event.key==='ArrowLeft'?(i+tabButtons.length-1)%tabButtons.length:null;if(j==null)return;event.preventDefault();tabButtons[j].focus();});
- const prev=button('上一页',()=>{offset=Math.max(0,offset-20);read();}),next=button('下一页',()=>{offset+=20;read();}),pageNote=n('span');
+ const prev=button('上一页',()=>{if(!view||busy)return;offset=Math.max(0,offset-20);read({asOf:view.asOf});}),next=button('下一页',()=>{if(!view||busy)return;offset+=20;read({asOf:view.asOf});}),pageNote=n('span');
  const pagination=append(n('div',null,'toolbar'),prev,pageNote,next);
- function sync(){nativeFile.disabled=busy||!canEdit;forecastFile.disabled=busy||historical()||!view||!canEdit;for(const control of [...knowledgeButtons,...knowledgeInputs])control.disabled=busy||historical()||!view||!canEdit;readButton.disabled=busy||!canEdit;latest.disabled=busy||!canEdit;review.disabled=busy||nativeParsing||historical()||!canEdit;exportButton.disabled=busy||!view;prev.disabled=busy||offset===0;const total=activeTab==='screening'?view?.screening?.total:activeTab==='timeline'?view?.timelineTotal:activeTab==='scorecard'?view?.forecastEvaluation?.total:view?.runs?.total;next.disabled=busy||offset+20>=(total||0);pageNote.textContent=total?`${offset+1}—${Math.min(offset+20,total)} / ${total}`:'暂无已读取分页';savePreferences.disabled=busy||historical()||!view||preferenceConflict||!canEdit;restorePreference.disabled=busy||historical()||!view||!canEdit;freeze.disabled=busy||forecastParsing||historical()||!view?.forecastEvaluation?.freezeAllowed||!prediction||!canEdit;forecastInput.disabled=!view?.forecastEvaluation?.input||busy;savePreset.disabled=busy||historical()||!view||!canEdit;restorePreset.disabled=busy||historical()||!view||!canEdit;if(experimentPager){experimentPager.earlier.disabled=busy||experimentPager.offset===0;experimentPager.later.disabled=busy||!experimentPager.hasMore;}}
+ function sync(){nativeFile.disabled=busy||!canEdit;forecastFile.disabled=busy||historical()||!view||!canEdit;for(const control of [...knowledgeButtons,...knowledgeInputs])control.disabled=busy||historical()||!view||!canEdit;readButton.disabled=busy||!canEdit;latest.disabled=busy||!canEdit;review.disabled=busy||nativeParsing||historical()||!canEdit;exportButton.disabled=busy||!view;prev.disabled=busy||!view||offset===0;const total=activeTab==='screening'?view?.screening?.total:activeTab==='timeline'?view?.timelineTotal:activeTab==='scorecard'?view?.forecastEvaluation?.total:view?.runs?.total;next.disabled=busy||offset+20>=(total||0);pageNote.textContent=total?`${offset+1}—${Math.min(offset+20,total)} / ${total}`:'暂无已读取分页';savePreferences.disabled=busy||historical()||!view||preferenceConflict||!canEdit;restorePreference.disabled=busy||historical()||!view||!canEdit;freeze.disabled=busy||forecastParsing||historical()||!view?.forecastEvaluation?.freezeAllowed||!prediction||!canEdit;forecastInput.disabled=!view?.forecastEvaluation?.input||busy;savePreset.disabled=busy||historical()||!view||!canEdit;restorePreset.disabled=busy||historical()||!view||!canEdit;if(experimentPager){experimentPager.earlier.disabled=busy||experimentPager.offset===0;experimentPager.later.disabled=busy||!experimentPager.hasMore;}}
  function render(storageReading=null){
   experimentPager=null;
   evidenceSession?.cancel();
@@ -265,7 +281,7 @@ export function renderRecords(ctx){
   const versions=list(view.runs?.rows);
   deck.append(n('h3','版本书签'));
   if(!versions.length)deck.append(empty('暂无封存研究','可先在数据工作台采集真实股票，再比较已存资料。'));
-  for(const run of versions){const item=button(`${run.name||run.symbol} · ${run.tradeDate||'日期未知'}`,()=>{selectedId=run.id;offset=0;read();});item.className='fy-button fy-record-choice';item.setAttribute('aria-pressed',String(run.id===selectedId));item.append(n('small',`${clock(run.recordedAt)} · ${run.id?.slice(0,10)||'未知版本'}`));deck.append(item);}
+  for(const run of versions){const item=button(`${run.name||run.symbol} · ${run.tradeDate||'日期未知'}`,()=>{selectedId=run.id;read({asOf:view.asOf});});item.className='fy-button fy-record-choice';item.setAttribute('aria-pressed',String(run.id===selectedId));item.append(n('small',`${clock(run.recordedAt)} · ${run.id?.slice(0,10)||'未知版本'}`));deck.append(item);}
   const r=view.selectedRun;
   const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x),count=x=>Number.isSafeInteger(x)&&x>=0?x:null;
   const reasonLabels={'schemaVersion-missing':'原结构版本未登记','schemaVersion-unsupported':'原结构版本尚不支持','asOf-missing-or-invalid':'原可用时点缺失或矛盾',

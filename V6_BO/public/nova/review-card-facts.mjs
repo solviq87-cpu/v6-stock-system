@@ -15,6 +15,20 @@ function result(raw,path){
  return payloadRejection(envelope)||simulatedMarker(envelope)||result.canTrade===true||
   result.locked||result.error||result.denied||Object.is(result.ok,false)||result.simulated?null:result;
 }
+export function verifyArchiveReceipt(raw,code){
+ const a=raw?.result,b=a?.lastBar;
+ if(raw?.ok!==true||a?.schemaVersion!==1||a.mode!=='research-workspace'||a.view!=='archive'||a.symbol!==code||
+    a.researchOnly!==true||a.canTrade!==false||a.canNotify!==false||a.productionWeightsChanged!==false||
+    ![a.runId,a.version,a.observationHash].every(v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v))||
+    ![a.total,a.bars,a.analysisAt,a.recordedAt,a.asOf,b?.knownAt].every(v=>count(v)&&v>0)||
+    b.knownAt>a.analysisAt||a.analysisAt>a.recordedAt||a.recordedAt>a.asOf||a.asOf>Date.now()||
+    !isStrictDateString(a.tradeDate)||b.date!==a.tradeDate||b.provider!==a.provider||
+    !['eastmoney','tencent'].includes(a.provider)||b.priceBasis!==a.priceBasis||
+    a.priceBasis!=='unadjusted'||!Number.isFinite(b.close)||b.close<=0||
+    typeof a.deliveryStage!=='string'||!a.deliveryStage||typeof a.receiverConfirmed!=='boolean'||
+    (a.receiverConfirmed&&a.gatewayAccepted!==true))throw Error('研究档案来源、版本或原始时点未通过核对');
+ return a;
+}
 export function reviewCardFacts(id,table,raw,{code,date,scan}){
  const facts=[];
  if(id==='C01'||id==='C12'){
@@ -134,6 +148,14 @@ export function reviewCardFacts(id,table,raw,{code,date,scan}){
      r.items?.length===r.sealed+r.broken&&r.sealRate===r.sealed/r.items.length)
    facts.push(date+' 东财两池逐股核对腾讯收盘价与涨幅 · 封板 '+r.sealed+' · 炸板 '+r.broken+
     ' · 封板率 '+(100*r.sealRate).toFixed(2)+'% · 盘中封板时刻未核验');
+ }
+ if(id==='C24'&&table['/api/research/workspace']){
+  const a=verifyArchiveReceipt(table['/api/research/workspace'],code);
+  facts.push(a.symbol+' · '+(a.provider==='tencent'?'腾讯':'东方财富')+' · '+a.tradeDate+' 未复权收盘 '+a.lastBar.close+' 元 · '+a.bars+
+    ' 根日线 · 已封存 '+a.total+' 版 · 版本 '+a.runId.slice(0,12)+' · 原始证据 '+a.observationHash.slice(0,12));
+  const stateLabel=x=>!x||x==='unknown'?'证据不足':x==='available'?'可核对':x;
+  facts.push('行业归因 '+stateLabel(a.attributionState)+' · 主线对照 '+stateLabel(a.comparisonState)+
+    ' · 通知 '+(a.deliveryStage==='awaiting-original-admission'?'等待原规则准入':a.deliveryStage)+' · '+(a.receiverConfirmed?'已确认实收':'未确认实收'));
  }
  if(id==='C24'||id==='C40'){
   const t=table['/api/research/evidence-workbench']?.result;

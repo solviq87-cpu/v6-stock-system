@@ -197,6 +197,31 @@ def build():
                 history['priceBasis'] == 'unadjusted' and history['bars'] >= 120 and
                 re.fullmatch('[a-f0-9]{64}', history['hash']) and sample['quoteRecordId'] and
                 sample['code'] in sample['chart'] and scan['day'] in sample['chart'], '收盘个股证据缺失')
+    archive_file = 'fayo-1149-workspace.json'
+    archive = json.loads(read(archive_file))
+    ar_fields, ar_routes, ar_changed = evidence(tasks, report, archive)
+    archive_tasks = {'FN076','RT089'}
+    exp, card = archive['export'], archive['card']
+    ar = card['receipt']
+    require(archive_tasks <= tasks.keys()-signed and ar_changed=={'RT089'} and routes['RT089']=='回包未通过'
+            and ar_routes['RT089']==card['reason']=='已读取' and ar['view']=='archive'
+            and ar['mode']=='research-workspace' and ar['symbol']==links['linked']['scores']['code']
+            and ar['observationHash']==links['linked']['scores']['originalHistory']['hash']
+            and ar['lastBar']['date']==ar['tradeDate']==scan['day'] and ar['lastBar']['close']>0
+            and ar['lastBar']['knownAt']<=ar['analysisAt']<=ar['recordedAt']<=ar['asOf']
+            and ar['canTrade'] is ar['canNotify'] is ar['productionWeightsChanged'] is False
+            and ar['receiverConfirmed'] is False and ar['priceBasis']=='unadjusted'
+            and ar['runId'][:12] in card['facts'][0] and ar['observationHash'][:12] in card['facts'][0]
+            and archive['ordered']==[ar['runId'],exp['runId']] and exp['runId']==archive['reused']!=ar['runId']
+            and archive['priorAt']<ar['recordedAt']<=archive['cutoff'] and archive['priorCount']==1
+            and exp['symbol']=='600519' and exp['bars']==ar['bars']==120 and exp['lastClose']>0
+            and exp['canTrade'] is False and exp['asOf']>=archive['cutoff']
+            and all(re.fullmatch('[a-f0-9]{64}',v) for v in
+                    [ar['version'],exp['sha256'],exp['observationHash'],*archive['ordered']])
+            and archive['denied']==['anonymous','viewer','duplicate','mixed-export','future','conflict','empty'],
+            '研究档案原始版本、回放、导出或拒绝回执异常')
+    routes['RT089']=ar_routes['RT089']
+    proofs.update(dict.fromkeys(archive_tasks,archive_file))
     roles_file = 'fayo-1149-read-roles.json'
     role_report = json.loads(read(roles_file))
     role_tasks = {'RT%03d'%n for n in [2,10,12,13,15,21,22,26,47,48,50,57,59,60,63,67,76,84,86,90,96,101,104]}
@@ -388,6 +413,8 @@ def build():
             status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
         elif k in book_tasks:
             status, reason = 0, 'C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据'
+        elif k in archive_tasks:
+            status, reason = 0, 'C24 真实封存日线、分页、版本回放及导出一致，重复提交复用原件，消息未获准入'
         elif k in role_tasks:
             status, reason = 0, '只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功'
         elif k in receiver_tasks:

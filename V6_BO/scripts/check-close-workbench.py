@@ -79,7 +79,7 @@ def check_scan(page, base, day, quotes):
     return dict(day=day, sample=len(quotes), components=scored)
 
 
-def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False, pools=False, financial=False, links=False, access_ui=False, workload=False, scratch=None, book=False, book_risk=False, observe=False, devices=False, preferences=False, read_roles=False, receiver=False):
+def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False, pools=False, financial=False, links=False, access_ui=False, workload=False, scratch=None, book=False, book_risk=False, observe=False, devices=False, preferences=False, read_roles=False, receiver=False, archive=False):
     page = browser.new_page(service_workers='block')
     page.set_default_timeout(60000)
     errors = []
@@ -151,6 +151,11 @@ def verify(browser, base, password, quotes, breadth, scan=False, delta=False, bu
     token = login.json()['token']
     page.add_init_script("localStorage.setItem('qd_device'," + json.dumps(token) +
                          ");localStorage.setItem('qd_role','edit')")
+    if archive:
+        from verify_workspace_archive import check
+        report=check(page,base,password,token)
+        assert not errors,errors
+        return report
     if receiver:
         url=base+'/api/opportunity-radar/receiver'
         edit={'Origin':base,'Authorization':'Bearer '+token}
@@ -985,6 +990,7 @@ def main():
     modes.add_argument('--book-risk', action='store_true', help='Verify account boundaries and maintenance on a new disposable instance')
     modes.add_argument('--book', action='store_true', help='Check manual declarations in a new disposable instance')
     modes.add_argument('--workload', action='store_true', help='Reconcile original local queue and follow-up counts')
+    modes.add_argument('--archive', action='store_true', help='Verify sealed research pagination, historical replay and export')
     modes.add_argument('--receiver', action='store_true', help='Verify native radar subscription writes under both roles')
     modes.add_argument('--read-roles', action='store_true', help='Validate authenticated read contracts with distinct editor and viewer sessions')
     modes.add_argument('--preferences', action='store_true', help='Verify assistant and automation settings in a temporary instance')
@@ -1024,7 +1030,7 @@ def main():
                 raise TimeoutError('Temporary server did not start')
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=shutil.which('chromium'))
-                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools, args.financial, args.links, args.access_ui, args.workload, Path(temp), args.book, args.book_risk, args.observe, args.devices, args.preferences, args.read_roles, args.receiver)
+                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools, args.financial, args.links, args.access_ui, args.workload, Path(temp), args.book, args.book_risk, args.observe, args.devices, args.preferences, args.read_roles, args.receiver, args.archive)
                 browser.close()
             with args.report.open('x') as output:
                 json.dump(report, output, ensure_ascii=False, indent=2)
