@@ -5584,6 +5584,8 @@ $("#advancedGrid").innerHTML=ADVANCED.map(function(r){
    "<span class='card-title'>"+r[1]+"</span><span class='stamp "+(r[3]==="高"?"error":"warn")+"' id='stamp-"+r[0]+"'>危险级别 "+r[3]+"</span></div>"+
    "<p class='small muted'>"+r[2]+"</p>"+
    "<div style='margin-top:12px;display:flex;gap:8px;flex-wrap:wrap'>"+
+   (isLive()&&r[0]==="C31"&&(_mkt.raw?.sessionRole==="edit"||BOOT_AUTH.identity?.trusted===true)?
+    "<a class='btn small' href='/nova/index.html#/lab/backtest?focus=cache'>内存扫描、磁盘保存与回读</a>":"")+
    (isLive()&&r[0]==="C29"&&_mkt.raw?.sessionRole==="edit"?
     "<div style='width:100%'><span data-research-target='C29'></span><label>复核代码（留空用当前个股）<input id='ruleSymbol' inputmode='numeric' maxlength='6'></label></div>"+
     "<a class='btn small' href='/nova/index.html#/lab/strategies?focus=strategy36'>规则目录与采集检验</a>":"")+
@@ -5593,6 +5595,12 @@ $("#advancedGrid").innerHTML=ADVANCED.map(function(r){
 }).join("");
 showResearchTarget();
 if(isLive()){
+  // Both menus point at the same research cards. Keep the original labels.
+  var nextAdvanced=$('.desk-groups [data-anchor="card-C34"]');
+  ["C30","C31","C32"].forEach(function(id){
+    var item='[data-anchor="card-'+id+'"]',entry=$("#sideDrawer "+item);
+    if(nextAdvanced&&entry&&!$(".desk-groups "+item))nextAdvanced.before(entry.cloneNode(true));
+  });
   $("#ruleSymbol")?.addEventListener("input",function(){resetReads(["C29"])});
   $("#researchAccountId").addEventListener("input",function(){resetReads(["C22"])});
   // Explicit supplemental reads, never initiated by quote polling.

@@ -68,7 +68,18 @@ function createPersistentResearchCache(adapt) {
   // At most 32 validated stocks × 500 flattened OHLCV bars in each adapter.
   // Each access still reads the authorized file and fingerprints all its bytes.
   const recent = new Map();
-  function store(root,{code,rows,name='',snapshot,cachedAt=Date.now(),origin='imported'}={}, {beforeCommit}={}) {
+  function store(root,input,options){
+    const receipt=publish(root,input,options);
+    // Validate the final path after temporary-link cleanup. A successful
+    // flush alone does not prove the selected snapshot still owns the path.
+    try{
+      const packet=existing(path.join(safeRoot(root),receipt.code+'.json'),receipt.code);
+      if(packet?.hash===receipt.hash)return receipt;
+    }catch{/* Fail closed with the same published-but-unconfirmed outcome. */}
+    throw Object.assign(Error('缓存发布后回读不符，未确认保存'),
+      {code:'CACHE_PUBLICATION_UNCONFIRMED',receipt:Object.freeze({...receipt})});
+  }
+  function publish(root,{code,rows,name='',snapshot,cachedAt=Date.now(),origin='imported'}={}, {beforeCommit}={}) {
     const now=Date.now();
     let metadata={};
     if(snapshot!==undefined){

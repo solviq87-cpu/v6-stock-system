@@ -27,6 +27,7 @@ def check(page,base,password,token,scratch):
     bench.get_by_placeholder('600519,000001',exact=True).fill(','.join(codes),timeout=15000)
     output=bench.locator('.fy-signal-research-output').first
     def run(path,label):
+        if path=='disk-save':page.once('dialog',lambda d:d.accept())
         with page.expect_response(root+path,timeout=40000) as reply:
             bench.get_by_role('button',name=label,exact=True).click(timeout=8000)
         data=reply.value.json()

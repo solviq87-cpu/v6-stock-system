@@ -1020,11 +1020,14 @@ function backtestBench(ctx,experimentsOnly){
       });
     },{query:scan,clearOnRead:scan,freezeAuto:scan});
   }
-  cache.action('保存指定历史到磁盘',async()=>{
+  cache.action('保存指定历史到磁盘',async turn=>{
     const codes=cacheScope(true);
+    if(!confirm('确认将内存中的历史行情写入研究磁盘？共 '+codes.length+' 只：'+codes.join('、')+'。已存在的较新记录将保留。'))
+      throw Error('已取消，未写入磁盘。');
+    if(!turn.current())throw Error('研究范围已变化，未写入。');
     const data=await request(ctx,'/api/research/disk-save',{codes});
     const received=[...arr(data.saved),...arr(data.skipped)].map(x=>x.code);
-    if(data.ok!==true||data.verifiedLive!==false||received.length!==codes.length||!codes.every(c=>received.includes(c))||
+    if(data.ok!==true||data.verifiedLive!==false||!Array.isArray(data.saved)||data.readbackCount!==data.saved.length||received.length!==codes.length||!codes.every(c=>received.includes(c))||
        arr(data.saved).some(x=>!Number.isSafeInteger(x.cachedAt)||!Number.isSafeInteger(x.observedAt)||
           x.observedAt<=0||x.observedAt>x.cachedAt||!Number.isInteger(x.bars)||x.bars<27||x.bars>500||
           ![x.from,x.to].every(day=>/^\d{4}-\d{2}-\d{2}$/.test(day))||x.from>=x.to||!(/^[a-f0-9]{64}$/).test(x.hash)))
@@ -1041,7 +1044,7 @@ function backtestBench(ctx,experimentsOnly){
         ['日线区间',x=>x.from+' 至 '+x.to+' · '+x.bars+' 根'],['接收时间',x=>clock(x.observedAt)],
         ['缓存时间',x=>clock(x.cachedAt)],['存档摘要',x=>x.hash]],data.saved),
         n('p','接收时间只对应这批历史数据，不能证明每个交易日当时已知。'));
-      report.prepend(n('p','已保存 '+data.saved.length+' 只 · 未保存 '+data.skipped.length+' 只'),
+      report.prepend(n('p','已保存 '+data.saved.length+' 只 · 未保存 '+data.skipped.length+' 只 · 磁盘原件回读一致 '+data.readbackCount+' 只'),
         ...data.skipped.map(x=>n('p',x.code+' · '+x.reason)));
       return report;
     }
@@ -1074,6 +1077,11 @@ function backtestBench(ctx,experimentsOnly){
         n('p',data.note,'fy-note'));
     }
   });root.append(cache.body);
+  if(location.hash==='#/lab/backtest?focus=cache'){
+    requestAnimationFrame(()=>{
+      if(!ctx.signal?.aborted&&cache.body.isConnected)cache.body.scrollIntoView({block:'start'});
+    });
+  }
   const account=input('text','research',{maxlength:'40'}),paper=workbench(ctx,'研究模拟账本','独立历史研究账户，保留日历、费用、冲突与重复记账检查。',[field('研究账户ID',account)]);
   paper.action('恢复账本',()=>request(ctx,'/api/research/paper-account?accountId='+encodeURIComponent(account.value.trim())),{
     auto:true,render:data=>data.empty?empty('模拟账本尚无记录','首次追加已验证的历史后，这里会自动显示模拟持仓和收益。'):renderReport(data,ctx)

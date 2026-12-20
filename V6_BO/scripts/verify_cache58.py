@@ -31,12 +31,26 @@ def check(browser,base,password,root,history):
         page=browser.new_page(service_workers='block',viewport=dict(width=width,height=960),has_touch=width==390,is_mobile=width==390)
         page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
         page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else route.abort())
-        page.goto(base+'/nova/index.html#/lab/backtest',wait_until='domcontentloaded')
+        page.goto(base+('/m' if width==390 else '/'),wait_until='domcontentloaded')
+        if width==390:page.locator('#bottomMore').click()
+        target=page.locator(('#sideDrawer' if width==390 else '.desk-groups')+' [data-anchor=card-C31]').first
+        group=target.locator('xpath=../..')
+        if 'open' not in group.get_attribute('class'):group.locator('.dgroup-head').first.click()
+        target.click()
+        page.get_by_role('link',name='内存扫描、磁盘保存与回读').click(timeout=6000)
         cache=page.locator('[data-research-workspace="backtest"] .fy-signal-research-bench').filter(
             has=page.get_by_role('heading',name='服务端历史库',exact=True))
         code_field=cache.get_by_placeholder('600519,000001',exact=True)
         output=cache.locator('.fy-signal-research-output')
+        calls=[]
+        page.on('request',lambda x:calls.append(x.method) if x.url==endpoint else None)
+        code_field.fill(','.join(CODES))
+        page.once('dialog',lambda d:d.dismiss())
+        cache.get_by_role('button',name='保存指定历史到磁盘',exact=True).click()
+        expect(cache).to_contain_text('已取消，未写入磁盘')
+        assert not calls
         def run(label,path,codes):
+            if path=='disk-save':page.once('dialog',lambda d:d.accept())
             code_field.fill(','.join(codes))
             with page.expect_response(lambda r:r.url==base+'/api/research/'+path) as reply:
                 cache.get_by_role('button',name=label,exact=True).click()
@@ -49,6 +63,8 @@ def check(browser,base,password,root,history):
         assert [x['code'] for x in first['skipped']]==['600001']
         expect(output).to_contain_text('已保存 1 只 · 未保存 1 只')
         saved=save(CODES)
+        expect(output).to_contain_text('磁盘原件回读一致 2 只')
+        assert calls==['POST','POST'] and saved['readbackCount']==2
         assert not saved['skipped'] and [x['code'] for x in saved['saved']]==CODES
         assert first['saved'][0]==saved['saved'][0]
         expect(output).to_contain_text('已保存 2 只 · 未保存 0 只')
@@ -68,7 +84,7 @@ def check(browser,base,password,root,history):
         for item,row in zip(read['cacheEvidence'],saved['saved']):
             assert item['symbol']==row['code'] and all(item[k]==row[k] for k in ('from','to','observedAt','bars','priceBasis','provider'))
             expect(output).to_contain_text(item['symbol'])
-        report['widths'][width]=dict(saved=saved['saved'],skipped=first['skipped'],read=read['cacheEvidence'])
+        report['widths'][width]=dict(cancelledBeforeWrite=True,readbackCount=saved['readbackCount'],saved=saved['saved'],skipped=first['skipped'],read=read['cacheEvidence'])
         page.close()
     assert report['widths'][1440]==report['widths'][390]
     return report

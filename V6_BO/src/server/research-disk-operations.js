@@ -49,7 +49,7 @@ function runDiskOperation(p,{beforeCommit,storage=cache,saveScreen,now=Date.now(
     skipped.push({code:item.code,reason:'缓存证据无效或保存未确认，未回退现存档案'});
    }
   }
-  return {ok:true,verifiedLive:false,saved,skipped};
+  return {ok:true,verifiedLive:false,readbackCount:saved.length,saved,skipped};
  }
  const codes=p.codes??storage.list(p.root,{limit:50});
  if(!validCodes(codes))throw Error('磁盘研究参数无效');

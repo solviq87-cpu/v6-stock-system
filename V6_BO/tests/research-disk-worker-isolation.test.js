@@ -120,3 +120,27 @@ test('explicit common session research trims leading rows only and refuses gaps 
  assert.equal(execute(series.slice(5,-1)).ok,false);
  assert.equal(execute(series.slice(5).filter((b,i)=>i!==8)).ok,false);
 });
+test('after publication, a mismatched final file stops the batch without rewriting it',t=>{
+ const p=setup(t),file=path.join(p.root,'600000.json');
+ p.codes.push('600001');
+ p.entries.push({...p.entries[0],code:'600001'});
+ const original=fs.unlinkSync;
+ let changed=false;
+ fs.unlinkSync=(target,...args)=>{
+  const result=original(target,...args);
+  if(!changed&&target.endsWith('.tmp')&&fs.existsSync(file)){
+   changed=true;
+   fs.writeFileSync(file,'{}');
+  }
+  return result;
+ };
+ let result;
+ try{result=require('../src/server/research-disk-operations').runDiskOperation(p,{beforeCommit:()=>true});}
+ finally{fs.unlinkSync=original;}
+ assert.ok(changed);
+ assert.equal(result.code,'CACHE_PUBLICATION_UNCONFIRMED');
+ assert.deepEqual(result.saved,[]);
+ assert.deepEqual(result.skipped.map(x=>x.outcome),['publication-unconfirmed','not-attempted']);
+ assert.equal(fs.readFileSync(file,'utf8'),'{}');
+ assert.equal(fs.existsSync(path.join(p.root,'600001.json')),false);
+});

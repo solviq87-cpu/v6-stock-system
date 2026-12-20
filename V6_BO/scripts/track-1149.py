@@ -1502,8 +1502,18 @@ def build():
               and r['failedIsolated'] and r['recovered'] and not r['researchCalls'] for r in comparison117)
             and comparison117[0]['stats']['closeReview']['reviewed']==25 and 'closeReview' not in comparison117[1]['stats'],
             '四套归属、独立评分版本或失败隔离不符')
+    confirm_file,cache118=receipt('disk-confirm')
+    disk118=cache118['widths']['1440']
+    require(cache118['viewerAndAnonymousDenied'] and disk118==cache118['widths']['390']
+            and disk118['cancelledBeforeWrite'] is True and disk118['readbackCount']==len(disk118['saved'])==2
+            and disk118['read']==saved_cache['widths']['1440']['read']
+            and disk118['skipped']==saved_cache['widths']['1440']['skipped']
+            and all(x['code']==y['symbol'] and len(x['hash'])==64 and x['cachedAt']>=x['observedAt']
+                    and all(x[key]==y[key] for key in y if key!='symbol')
+                    for x,y in zip(disk118['saved'],disk118['read'])),'缓存确认或发布回读不一致')
     batch={}
     for ids,file,reason in [
+        (['C31'],confirm_file,'双端原菜单进入缓存实验，取消无写请求，空缺跳过。临时目录确认写入腾讯前复权100和250根，核对发布文件再扫描回读。发布无法确认时暂停，不自动重写。'),
         (['C20'],stats_file,'双端C20显示同版收盘评分510只，首位002077为76分，报价与36规则一致。拒绝跨版本追加，恢复至100只。实时六项市场输入缺失，未排名或冒充胜率。'),
         (['FN011'],stats_file,'原策略统计与历史复核分开。四套无原始标注，计数均为空。编辑读取25条复核，观看隔离。断线后独立评分仍可读，重试恢复，不触发研究。结合原工作台510只复核与个股回读。'),
         (['C02'],pulse_file,'原首页双宽度双身份核对同批上证收盘、前收、涨跌平分布、成交额、报价与资料可知时点。5577/5582，另5只未判，限历史复盘。'),
