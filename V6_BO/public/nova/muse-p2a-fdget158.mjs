@@ -1,3 +1,4 @@
+import {datedMatchesIssue} from './close-scan-panel.mjs';
 import { isRejectedOk, observationSimulated } from './muse-wiring-state.mjs'; // 判定真源(信封层;嵌套字段是数据)
 // P2-A FD-GET 158 条分类与字段消费/提取补充（2026-12-19，#1149 独占文件）。
 // 真源：docs/validation/fayo-parallel-b-1229-partial-20261219.md 附录 P2-A 编号；
@@ -344,9 +345,10 @@ export function extractField(payload, specOrId, ctx = {}) {
 // src/core/v6-matches-snapshot.js 的生产者按股票分页，每只可命中多条。
 // 旧离线样本把 totalStocks 当股票范围，两种分母不能互换。
 export const isSixRulePage = p =>
-  p?.scope === 'quant-picks-six-rules' || p?.source === 'quant-picks-scan';
+  (p?.source === 'dated-close-scan' && p.kind === 'matches') || p?.scope === 'quant-picks-six-rules' || p?.source === 'quant-picks-scan';
 
 export function sixRulePageIssue(p) {
+  if (p.source === 'dated-close-scan') return datedMatchesIssue(p);
   const invalid = (field, issue) => ({ field, issue, state: 'invalid' });
   const missing = (field, issue) => ({ field, issue, state: 'undetermined' });
   if (p.scope !== 'quant-picks-six-rules' || p.source !== 'quant-picks-scan'

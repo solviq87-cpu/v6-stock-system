@@ -115,3 +115,27 @@ export function checkSectorPage(scan,p){
    r.top.some(t=>r.members.filter(x=>x.kind==='sealed'&&x.sector===t.sector).length!==t.count))
   throw Error('收盘行业成员和排名不一致');
 }
+
+// Match rows and signal occurrences have different denominators. Validate
+// the dated receipt separately from the live scan's complete-scope flag.
+export function datedMatchesIssue(p){
+ const invalid=issue=>({field:'items',state:'invalid',issue});
+ try{
+  const {scan,offset,items,totalStocks,totalSignals,totalScanned}=p;
+  if(p.kind!=='matches'||!Number.isSafeInteger(offset)||offset<0||offset%50!==0||
+     (offset&&offset>=totalStocks)||!/^[a-f0-9]{24}$/.test(p.snapshotId)||scan.completeForScope!==false||
+     scan.fullMarketVerified!==false||!Array.isArray(scan.ruleCoverage)||scan.ruleCoverage.length!==6)
+   return invalid('历史扫描范围或页码不符');
+  checkedPage('/api/v6/matches',scan,p,offset);
+  const byRule=[0,0,0,0,0,0];
+  for(const row of items){
+   if(new Set(row.hit.map(h=>h.id)).size!==row.hit.length)return invalid('同股条件重复');
+   for(const h of row.hit)byRule[Number(h.id)-1]++;
+  }
+  if(scan.ruleCoverage.some((r,i)=>r.id!==i+1||![r.hits,r.misses,r.unknown].every(n=>Number.isSafeInteger(n)&&n>=0)||
+     r.hits+r.misses+r.unknown!==totalScanned||byRule[i]>r.hits||r.hits>byRule[i]+totalStocks-items.length)||
+     totalSignals!==scan.ruleCoverage.reduce((n,r)=>n+r.hits,0)||
+     totalSignals<byRule.reduce((a,b)=>a+b,0)+totalStocks-items.length)return invalid('历史信号条数与逐条件命中不符');
+  return null;
+ }catch{return invalid('历史扫描凭证无法核对');}
+}

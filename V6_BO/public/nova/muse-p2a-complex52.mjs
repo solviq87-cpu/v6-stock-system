@@ -335,7 +335,21 @@ function candidateRow(spec, payload, ctx) {
     pushIssue(buckets, p2aPayloadTimeIssue(payload.dashboard, ctx,
       ['observedAt']));
     const mcDay = p2aNormDay(payload.marketClock?.day);
-    if (mcDay && mcDay !== ref)
+    const d = payload.dashboard, scan = payload.closeScan, breadth = payload.localCloseBreadth;
+    // A dated dashboard is a projection of the verified close. The clock
+    // remains today's calendar date, and observedAt keeps its real age.
+    const dated = mcDay > ref && payload.marketClock?.trading === false &&
+      d === payload.reviewDashboard && d.snapshotDay === ref && scan?.day === ref &&
+      d.snapshotId === scan.snapshotId && /^[a-f0-9]{24}$/.test(d.snapshotId) &&
+      d.knownAt === scan.knownAt && d.knownAt <= p2aNow(ctx) &&
+      breadth?.day === ref && d.observedAt === breadth.quoteAt &&
+      rows.length === Math.min(50,scan.counts?.scored) &&
+      [d,scan,...rows].every(x => x?.historicalOnly === true && x.liveCertified === false &&
+        x.canTrade === false && x.canNotify === false && x.decisionUsable === false) &&
+      rows.every(r => r.tradeDate === ref && fin(r.score) && fin(r.price) && r.price > 0 &&
+        Number.isSafeInteger(r.quoteAt) && r.quoteAt >= Date.parse(ref+'T15:00:00+08:00') &&
+        p2aCstDay(r.quoteAt) === ref && Number.isSafeInteger(r.receivedAt) && r.receivedAt >= r.quoteAt && r.receivedAt <= d.knownAt);
+    if (mcDay && mcDay !== ref && !dated)
       pushIssue(buckets, { state: mcDay < ref ? 'stale' : 'invalid',
         issue: `marketClock.day ${mcDay} 与交易日 ${ref} 不一致，旧池记 stale` });
   }

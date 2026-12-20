@@ -11,19 +11,19 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 562,
-    "已完成开发、等待集成": 287,
+    "已完成开发及验证": 574,
+    "已完成开发、等待集成": 286,
     "已完成开发、等待交易时段验证": 7,
-    "仍需实际开发": 309,
+    "仍需实际开发": 298,
     "外部条件阻断": 64
   },
-  "candidateVerified": 109,
+  "candidateVerified": 121,
   "totals": {
     "read": 54,
     "outstandingRoutes": 14,
-    "exactFields": 218,
-    "outstandingFields": 79,
-    "distinctFieldGaps": 51
+    "exactFields": 228,
+    "outstandingFields": 69,
+    "distinctFieldGaps": 47
   },
   "tasks": [
     {
@@ -4042,6 +4042,7 @@
     {
       "id": "FD038",
       "signed": true,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C06": "ok"
       },
@@ -4051,6 +4052,7 @@
     {
       "id": "FD039",
       "signed": true,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C06": "ok"
       },
@@ -4060,6 +4062,7 @@
     {
       "id": "FD040",
       "signed": true,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C06": "ok"
       },
@@ -4069,6 +4072,7 @@
     {
       "id": "FD041",
       "signed": true,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C06": "ok"
       },
@@ -4078,6 +4082,7 @@
     {
       "id": "FD042",
       "signed": true,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C06": "ok"
       },
@@ -4087,6 +4092,7 @@
     {
       "id": "FD043",
       "signed": true,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C06": "ok"
       },
@@ -4096,6 +4102,7 @@
     {
       "id": "FD044",
       "signed": true,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C06": "ok"
       },
@@ -4105,6 +4112,7 @@
     {
       "id": "FD045",
       "signed": true,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C06": "ok"
       },
@@ -4114,6 +4122,7 @@
     {
       "id": "FD046",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C06": "ok"
       },
@@ -4123,14 +4132,12 @@
     {
       "id": "FD047",
       "signed": true,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
-        "C06": "missing"
+        "C06": "ok"
       },
       "state": 1,
-      "basis": "#168 已签范围",
-      "checks": [
-        "C06 missing"
-      ]
+      "basis": "#168 已签范围"
     },
     {
       "id": "FD048",
@@ -4229,44 +4236,51 @@
     {
       "id": "FD059",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-market-close.json",
+      "state": 1,
+      "basis": "C15 原页面证据及临时实例真实双角色 POST、拒绝和回读"
     },
     {
       "id": "FD060",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-market-close.json",
+      "state": 1,
+      "basis": "C15 原页面证据及临时实例真实双角色 POST、拒绝和回读"
     },
     {
       "id": "FD061",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-market-close.json",
+      "state": 1,
+      "basis": "C15 原页面证据及临时实例真实双角色 POST、拒绝和回读"
     },
     {
       "id": "FD062",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-market-close.json",
+      "state": 1,
+      "basis": "C15 原页面证据及临时实例真实双角色 POST、拒绝和回读"
     },
     {
       "id": "FD063",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-market-close.json",
+      "state": 1,
+      "basis": "C15 原页面证据及临时实例真实双角色 POST、拒绝和回读"
     },
     {
       "id": "FD064",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-market-close.json",
+      "state": 1,
+      "basis": "C15 原页面证据及临时实例真实双角色 POST、拒绝和回读"
     },
     {
       "id": "FD065",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-market-close.json",
+      "state": 1,
+      "basis": "C15 原页面证据及临时实例真实双角色 POST、拒绝和回读"
     },
     {
       "id": "FD066",
@@ -4865,6 +4879,7 @@
     {
       "id": "FD132",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
         "C02": "ok",
@@ -4877,6 +4892,7 @@
     {
       "id": "FD133",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
         "C02": "ok",
@@ -4889,6 +4905,7 @@
     {
       "id": "FD134",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
         "C02": "ok",
@@ -4901,6 +4918,7 @@
     {
       "id": "FD135",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
         "C02": "ok",
@@ -4913,6 +4931,7 @@
     {
       "id": "FD136",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
         "C02": "ok",
@@ -4925,6 +4944,7 @@
     {
       "id": "FD137",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "stale",
         "C02": "stale",
@@ -4943,6 +4963,7 @@
     {
       "id": "FD138",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "missing",
         "C02": "missing",
@@ -4961,6 +4982,7 @@
     {
       "id": "FD139",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
         "C02": "ok",
@@ -4973,24 +4995,20 @@
     {
       "id": "FD140",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
-        "C01": "invalid",
-        "C02": "invalid",
-        "C17": "invalid",
-        "C38": "invalid"
+        "C01": "ok",
+        "C02": "ok",
+        "C17": "ok",
+        "C38": "ok"
       },
-      "state": 4,
-      "basis": "307 原号",
-      "checks": [
-        "C01 invalid",
-        "C02 invalid",
-        "C17 invalid",
-        "C38 invalid"
-      ]
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
     },
     {
       "id": "FD141",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "missing",
         "C02": "missing",
@@ -5009,6 +5027,7 @@
     {
       "id": "FD142",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
         "C02": "ok",
@@ -5021,6 +5040,7 @@
     {
       "id": "FD143",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
         "C02": "ok",
@@ -5033,6 +5053,7 @@
     {
       "id": "FD144",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
         "C02": "ok",
@@ -5045,6 +5066,7 @@
     {
       "id": "FD145",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
         "C02": "ok",
@@ -5057,6 +5079,7 @@
     {
       "id": "FD146",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
         "C02": "ok",
@@ -5069,6 +5092,7 @@
     {
       "id": "FD147",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
         "C02": "ok",
@@ -5081,6 +5105,7 @@
     {
       "id": "FD148",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok-null",
         "C02": "ok-null",
@@ -5099,6 +5124,7 @@
     {
       "id": "FD149",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
         "C02": "ok",
@@ -5114,6 +5140,7 @@
     {
       "id": "FD150",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
         "C02": "ok",
@@ -5129,20 +5156,15 @@
     {
       "id": "FD151",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
-        "C01": "ok-null",
-        "C02": "ok-null",
-        "C17": "ok-null",
-        "C38": "ok-null"
+        "C01": "ok",
+        "C02": "ok",
+        "C17": "ok",
+        "C38": "ok"
       },
-      "state": 2,
-      "basis": "原代码完整待集成",
-      "checks": [
-        "C01 ok-null",
-        "C02 ok-null",
-        "C17 ok-null",
-        "C38 ok-null"
-      ]
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
     },
     {
       "id": "FD152",
@@ -5301,6 +5323,7 @@
     {
       "id": "FD167",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C03": "ok"
       },
@@ -5310,6 +5333,7 @@
     {
       "id": "FD168",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C03": "ok"
       },
@@ -5319,6 +5343,7 @@
     {
       "id": "FD169",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C03": "ok"
       },
@@ -5328,6 +5353,7 @@
     {
       "id": "FD170",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C03": "ok"
       },
@@ -5337,6 +5363,7 @@
     {
       "id": "FD171",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C03": "ok"
       },
@@ -5346,6 +5373,7 @@
     {
       "id": "FD172",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C03": "ok"
       },
@@ -5355,18 +5383,17 @@
     {
       "id": "FD173",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
-        "C03": "invalid"
+        "C03": "ok"
       },
-      "state": 4,
-      "basis": "307 原号",
-      "checks": [
-        "C03 invalid"
-      ]
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
     },
     {
       "id": "FD174",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C03": "ok"
       },
@@ -5376,6 +5403,7 @@
     {
       "id": "FD175",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C03": "ok"
       },
@@ -5385,6 +5413,7 @@
     {
       "id": "FD176",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C03": "invalid"
       },
@@ -5397,6 +5426,7 @@
     {
       "id": "FD177",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "fields": {
         "C03": "ok"
       },
@@ -6196,6 +6226,7 @@
     {
       "id": "RT001",
       "signed": true,
+      "proof": "fayo-1149-market-close.json",
       "read": "已读取",
       "state": 1,
       "basis": "#168 已签范围"
@@ -6424,17 +6455,19 @@
     {
       "id": "RT032",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-market-close.json",
+      "state": 1,
+      "basis": "C15 原页面证据及临时实例真实双角色 POST、拒绝和回读"
     },
     {
       "id": "RT033",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "read": "已读取",
-      "state": 4,
-      "basis": "307 原号",
+      "state": 1,
+      "basis": "C15 原页面证据及临时实例真实双角色 POST、拒绝和回读",
       "checks": [
-        "诊断读取使用 GET，不能证明原 POST 权限边界"
+        "GET 诊断与 POST 权限分开核验，见 access"
       ]
     },
     {
@@ -6899,6 +6932,7 @@
     {
       "id": "RT099",
       "signed": true,
+      "proof": "fayo-1149-market-close.json",
       "read": "已读取",
       "state": 1,
       "basis": "#168 已签范围"
@@ -6939,6 +6973,7 @@
     {
       "id": "RT104",
       "signed": false,
+      "proof": "fayo-1149-market-close.json",
       "read": "已读取",
       "state": 2,
       "basis": "原代码完整待集成"

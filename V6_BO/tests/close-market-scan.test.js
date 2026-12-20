@@ -82,3 +82,36 @@ test('unclassified boards and missing streaks cannot enter historical industry r
  row.industry='未知';assert.equal(datedMainline(r,context,day,compute),null);
  row.industry='电力';row.consecutiveLimits=null;assert.equal(datedMainline(r,context,day,compute),null);
 });
+test('dated six-rule rows verify distinct stock and signal counts, preserving incomplete scope',async()=>{
+ const {checkCandidateField}=await import('../public/nova/muse-p2a-complex52.mjs');
+ const flags={historicalOnly:true,canTrade:false,canNotify:false,liveCertified:false,decisionUsable:false};
+ const item={code:'600000',name:'浦发银行',price:10,rawScore:40,unknown:[5],hit:[{id:2,text:'缩量上涨'},{id:4,text:'放量突破'}],
+  indicators:[],receivedAt:at,historyReceivedAt:at,historyThrough:day,...flags};
+ const ruleCoverage=Array.from({length:6},(_,i)=>{
+  const hits=Number(i===1||i===3),unknown=Number(i===4);return {id:i+1,hits,unknown,misses:3-hits-unknown};
+ });
+ const scan={items:[item],day,knownAt:at,totalSignals:2,ruleCoverage,snapshotId:'b'.repeat(24),counts:{observed:3,roster:3,unobserved:0,
+  evaluated:3,scored:1,prescreened:1,matched:1,outsideBoard:0,excludedByPolicy:0,invalidHistory:0,missingHistory:0,missingCapital:0}};
+ const data=page(scan,'matches');
+ const status=patch=>checkCandidateField('/api/v6/matches','items[]',{...data,...patch},{tradeDay:day,now:at+1}).state;
+ assert.equal(status({}),'consumed');
+ for(const patch of [{totalSignals:1},{totalStocks:2},{totalScanned:1},{kind:'scores'},{completeForScope:true},
+  {items:[{...data.items[0],hit:[data.items[0].hit[0],data.items[0].hit[0]]}]},
+  {scan:{...data.scan,ruleCoverage:[]}}])assert.notEqual(status(patch),'consumed');
+});
+test('dated score rows are distinct from the current market clock and must bind the historical receipt',async()=>{
+ const {checkCandidateField}=await import('../public/nova/muse-p2a-complex52.mjs');
+ const flags={historicalOnly:true,canTrade:false,canNotify:false,liveCertified:false,decisionUsable:false};
+ const quoteAt=at+3600000,now=quoteAt+86400000;
+ const meta={...flags,snapshotId:'c'.repeat(24),day,knownAt:now,counts:{scored:1}};
+ const row={code:'600000',name:'浦发银行',price:10,score:44,tradeDate:day,quoteAt,receivedAt:now,...flags};
+ const state=(patch={},trading=false)=>{
+  const dashboard={...flags,snapshotId:meta.snapshotId,snapshotDay:day,observedAt:quoteAt,knownAt:now,rows:[{...row,...patch}]};
+  return checkCandidateField('/api/state','dashboard.rows[]',{dashboard,reviewDashboard:dashboard,closeScan:meta,
+   marketClock:{day:'2025-03-04',trading},localCloseBreadth:{day,quoteAt},snapshotDay:day},{tradeDay:day,now}).state;
+ };
+ assert.equal(state(),'consumed');
+ assert.equal(state({},true),'invalid');
+ for(const patch of [{canTrade:true},{quoteAt:now},{receivedAt:now+1},{tradeDate:'2025-03-04'}])
+  assert.notEqual(state(patch),'consumed');
+});

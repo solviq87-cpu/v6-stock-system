@@ -48,7 +48,7 @@ function page(scan,kind,limit=50,cursor='',frozen=null){
  const meta=summary(scan);
  const note=ranked?'按原精选池预筛，调用独立个股综合评分。缺项不补中性分，不代表实盘入选。':
   '盘后按原日线条件复算，非盘中冻结名单。缺少完整排名、板块或日线时只统计已证实的命中。';
- return {ok:true,...flags,source:'dated-close-scan',scope:ranked?'prescreen-score-stock':'close-quant-six-rules',
+ return {ok:true,...flags,kind,source:'dated-close-scan',scope:ranked?'prescreen-score-stock':'close-quant-six-rules',
   ...(kind==='quant'&&frozen?.marketFrozen===true&&typeof frozen.freezeUnavailable==='boolean'&&
    typeof frozen.snapshotRetained==='boolean'?{marketFrozen:true,freezeUnavailable:frozen.freezeUnavailable,
     snapshotRetained:false,originalSnapshotRetained:frozen.snapshotRetained}:{}),

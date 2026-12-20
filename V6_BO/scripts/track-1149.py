@@ -115,21 +115,35 @@ def build():
     tasks, signed, external, work, outside, todo = baseline()
     proof = 'fayo-1149-close-audit.json'
     report = json.loads(read(proof))
-    adjustment = 'fayo-1149-read-delta.json'
-    saved = 'fayo-1149-business.json'
-    fields, routes, changed = evidence(tasks, report, json.loads(read(adjustment)))
-    additions, reads, updated = evidence(tasks, report, json.loads(read(saved)))
-    require(changed.isdisjoint(updated), '同批重复核验')
-    for key in updated:
-        if key in additions:
-            fields[key] = additions[key]
-        else:
-            routes[key] = reads[key]
+    proofs = {}
+    market = 'fayo-1149-market-close.json'
+    for name in ('fayo-1149-read-delta.json', 'fayo-1149-business.json', market):
+        delta = json.loads(read(name))
+        additions, reads, updated = evidence(tasks, report, delta)
+        require(proofs.keys().isdisjoint(updated), '重复覆盖已核验编号')
+        if not proofs:
+            fields, routes = additions, reads
+        for key in updated:
+            proofs[key] = name
+            if key in additions:
+                fields[key] = additions[key]
+            else:
+                routes[key] = reads[key]
+    require(delta['viewerPaperMasked'] is True and delta['configRevision'] > 0 and
+            delta['access'] == dict(deniedWithoutAccess=True, viewerWriteDenied=True, malformedPreserved=True,
+                                    approvedOnce=True, duplicateRejected=True, deniedRetained=True, counts=[1,0]),
+            '缺少设备权限、拒绝或回读证据')
+    for pool, key in [('matches','matched'),('scores','scored')]:
+        require(delta['linked'][pool]['rows'] == delta['closeScan']['counts'][key] > 0, '分页未对账')
+    # POST evidence stays separate from the GET card denominator.
+    permission = {'RT032','RT033'} | {f'FD{i:03d}' for i in range(59,66)}
+    require(permission <= tasks.keys() - signed and permission.isdisjoint(fields), '权限任务口径变化')
+    proofs.update(dict.fromkeys(permission, market))
     # IDs in the old 390 but in neither 307 nor E43 have already left the
     # development queue. Carry them as integration candidates until verified.
     trading = {'MD15', 'MD16', 'MD36', 'FD137', 'FD182', 'FD200', 'FD229'}
     require(trading <= (external | (tasks.keys() - signed - todo)), '交易时段候选缺乏开发记录')
-    problems = {'RT033': ['诊断读取使用 GET，不能证明原 POST 权限边界'],
+    problems = {'RT033': ['GET 诊断与 POST 权限分开核验，见 access'],
                 'RT046': ['模拟账本只核对原双账只读回包，不作为实盘'],
                 'C03': ['科创板按原始股数核量后换手，保留批次游标与分母'],
                 'C18': ['同指数月报成交额已核，五分钟资金与净申赎不据此推算'],
@@ -140,10 +154,8 @@ def build():
     for k, r in tasks.items():
         entry = dict(id=k, signed=k in signed)
         issues = list(problems.get(k, []))
-        if k in changed:
-            entry['proof'] = adjustment
-        if k in updated:
-            entry['proof'] = saved
+        if k in proofs:
+            entry['proof'] = proofs[k]
         if k in fields:
             entry['fields'] = fields[k]
             issues.extend(card+' '+state for card, state in fields[k].items() if state != 'ok')
@@ -157,6 +169,8 @@ def build():
             status, reason = 2, '待自然盘中时效或同批报价'
         elif k in external or k in outside:
             status, reason = 4, 'D24' if k in external else 'E43'
+        elif k in permission:
+            status, reason = 0, 'C15 原页面证据及临时实例真实双角色 POST、拒绝和回读'
         elif k in fields and all(x == 'ok' for x in fields[k].values()):
             status, reason = 0, '全部关联卡片字段严格符合'
         elif k in todo or (k in fields and any(x in ('missing', 'invalid', 'undetermined') for x in fields[k].values())) or (k in routes and issues):

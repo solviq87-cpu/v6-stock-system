@@ -61,7 +61,7 @@ def check_scan(page, base, day, quotes):
     return dict(day=day, sample=len(quotes), components=scored)
 
 
-def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False):
+def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False, pools=False):
     page = browser.new_page(service_workers='block')
     page.set_default_timeout(60000)
     errors = []
@@ -85,6 +85,92 @@ def verify(browser, base, password, quotes, breadth, scan=False, delta=False, bu
     totals = json.loads((breadth / (day + '.json')).read_text())['summary']
     coverage = str(totals['observed']) + '/' + str(totals['universeSize'])
     page.locator('#outMarket').filter(has_text=coverage).wait_for(state='attached')
+    if pools:
+        assert meta and meta['day'] == day
+        headers = {'Authorization':'Bearer '+token, 'Origin':base}
+        def post(route, data):
+            response = page.request.post(base+'/api/'+route, headers=headers, data=data).json()
+            assert response.get('ok') is True, (route, response.get('error'))
+            return response
+        config = page.request.get(base+'/api/config', headers=headers).json()
+        assert config['writable'] and config['favoriteWorkspaces'] == []
+        saved = post('config', dict(expectedRevision=config['revision'],favoriteWorkspaces=['strategy']))
+        assert saved['revision'] == config['revision']+1 and saved['favoriteWorkspaces'] == ['strategy']
+        viewer = secrets.token_hex(18)
+        post('lock/setup', dict(currentPassword=password,password=viewer,role='view'))
+        pending = post('lock/unlock', dict(password=viewer,role='view',fp='FAYO_QA_VIEW'))
+        assert pending['pending']
+        def list_pending():
+            listing = post('lock/pending-list', {})
+            assert len(listing['list']) == listing['stats']['pending']
+            for row in listing['list']:
+                assert row['name'] and row['req'] and 0 < row['ts'] <= time.time()*1000
+            return listing
+
+        def approve(req, allow):
+            return page.request.post(base+'/api/lock/pending-approve', headers=headers,
+                                     data=dict(req=req, allow=allow)).json()
+
+        def poll(req):
+            return page.request.get(base+'/api/lock/pending-status?req='+req).json()
+
+        before = list_pending()
+        assert len(before['list']) == 1 and before['list'][0]['req'] == pending['req']
+        assert approve(pending['req'], 'allow')['ok'] is False
+        assert list_pending()['list'] == before['list']
+        approved = approve(pending['req'], True)
+        assert approved['state'] == 'allowed' and approved['name'] == before['list'][0]['name']
+        assert approve(pending['req'], False)['ok'] is False
+        assert list_pending()['recent'][0]['state'] == 'allowed'
+        status = poll(pending['req'])
+        assert status['role'] == 'view' and poll(pending['req'])['state'] == 'gone'
+        other = post('lock/unlock',dict(password=viewer,role='view',fp='FAYO_QA_SECOND'))
+        rows = list_pending()['list']
+        assert len(rows)==1 and rows[0]['req']==other['req']
+        for bearer in ('',status['token']):
+            for route, body in [('pending-list',{}), ('pending-approve',dict(req=other['req'],allow=True))]:
+                denied = page.request.post(base+'/api/lock/'+route,
+                    headers={'Origin':base,'Authorization':'Bearer '+bearer} if bearer else {'Origin':base},data=body).json()
+                assert denied.get('locked') is True and denied.get('ok') is not True and 'list' not in denied and 'token' not in denied
+        assert list_pending()['list'] == rows
+        assert approve(other['req'],False)['state']=='denied'
+        assert poll(other['req'])['state']=='denied' and approve(other['req'],True)['ok'] is False
+        after = list_pending()
+        assert not after['list'] and after['recent'][0]['state']=='denied'
+        access = dict(deniedWithoutAccess=True, viewerWriteDenied=True, malformedPreserved=True,
+                      approvedOnce=True, duplicateRejected=True, deniedRetained=True,
+                      counts=[len(before['list']),len(after['list'])])
+        for _ in range(30):
+            fresh = page.request.get(base+'/api/state', headers=headers).json()
+            if fresh.get('configRevisionHint') == saved['revision']:
+                break
+            time.sleep(.25)
+        assert fresh.get('configRevisionHint') == saved['revision']
+        result = page.evaluate("""async ({code,viewer})=>{
+          const {createClient}=await import('/nova/client.js');
+          const {readCardEvidence}=await import('/nova/card-audit.mjs');
+          const routes={},fields=[];
+          for(const role of ['edit','view']){
+            const paths=role==='edit'?['/api/state','/api/v6/matches']:['/api/analyze'];
+            const {api}=createClient(role==='edit'?{}:{getToken:()=>viewer});
+            const read=async (...args)=>{
+              const r=await api(...args);
+              if(role==='view' && args[0].startsWith('/api/analyze') &&
+                (r.code!==code || 'paper' in r || !r.paperHidden))throw Error('paper permission');
+              return r;
+            };
+            const {cards}=await readCardEvidence({api:read,role,code,onlyPaths:paths,signal:new AbortController().signal});
+            for(const c of cards){
+              for(const r of c.routes)if(paths.includes(r.path))routes[r.path]=r.reason;
+              for(const f of c.fields)if(paths.includes(f.route)){
+                fields.push([c.cardId,f.route,f.field,f.state]);
+              }
+            }
+          }
+          return {routes,fields};
+        }""",dict(code=quotes[0]['code'],viewer=status['token']))
+        assert len(result['routes']) == 3 and result['fields']
+        result.update(day=day, configRevision=saved['revision'], closeScan=meta, viewerPaperMasked=True, access=access)
     if business:
         assert meta and meta['day'] == day
         result = page.evaluate("""async day=>{
@@ -181,6 +267,9 @@ def verify(browser, base, password, quotes, breadth, scan=False, delta=False, bu
         page.get_by_text('已有学习进度', exact=True).first.click()
         page.get_by_text('核对收盘样本标签', exact=True).first.click()
         page.get_by_text('下一根前复权日线涨幅').first.wait_for()
+    if pools:
+        assert not errors, errors
+        return dict(**result, linked=linked)
     if meta and os.environ.get('V6_BACKGROUND_EVIDENCE_DIR'):
         page.goto(base + '/nova/index.html#/pulse/etf')
         page.get_by_text('查看深交所月报原表').first.wait_for(state='attached')
@@ -258,6 +347,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ['quotes', 'observations', 'breadth', 'report']:
         parser.add_argument(name, type=Path)
+    parser.add_argument('--pools', action='store_true', help='Read dated matches, dashboard and permission-bound fields')
     parser.add_argument('--business', action='store_true', help='Verify editor saves against a real ranked security')
     parser.add_argument('--delta', action='store_true', help='Only read the affected close, ledger and research contracts')
     parser.add_argument('--scan', action='store_true', help='Compare C03 and C20 on an archive with positive hits')
@@ -286,7 +376,7 @@ def main():
                 raise TimeoutError('Temporary server did not start')
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=shutil.which('chromium'))
-                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business)
+                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools)
                 browser.close()
             with args.report.open('x') as output:
                 json.dump(report, output, ensure_ascii=False, indent=2)
