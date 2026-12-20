@@ -1026,6 +1026,7 @@ function drawKline(rows,canvas=$('chart')) {
   ctx.fillText(`${valid[0].date} ~ ${valid[valid.length - 1].date} · ${valid.length} 根 · 高 ${hi} 低 ${lo}`, 10, 16);
 }
 
+import {stockCloseBinding} from './stock-close-binding.mjs';
 async function selectStock(code, source) {
   invalidateDerived(); // H5: 换股/重查先清流程/核心链/校验区并递增代际
   // H6: 同步清 lastKline 三件套+analyze(含无效代码路径),等待期
@@ -1059,6 +1060,20 @@ async function selectStock(code, source) {
   // 个股分析（十四条件同源回包）与 K 线并行，互不遮蔽
   const archivedDay=statePayload?.closeScan?.day;
   const preferReported=archivedDay&&archivedDay===statePayload.localCloseBreadth?.day&&statePayload.marketClock?.trading===false;
+  if(preferReported&&!selectedCloseScan){
+    try{
+      const binding=await stockCloseBinding(statePayload,code,apiGet);
+      if(stale()||gen.identity!==requestedIdentity||gen.market!==requestedMarket)return;
+      if(binding){selectedCloseScan=binding.snapshot;updateHash();}
+    }catch{
+      if(!stale()){
+        $('metaStock').textContent='无法核对收盘批次，请重新查询';
+        $('metaKline').textContent='未载入其他来源的日线';
+        setStep(3,'','查询未完成');setStep(4,'','查询未完成');
+      }
+      return;
+    }
+  }
   const snapshot=selectedCloseScan;
   const read=async path=>{
     if(snapshot&&(!preferReported||snapshot!==statePayload.closeScan.snapshotId))
@@ -1074,7 +1089,7 @@ async function selectStock(code, source) {
   const analyzeP=read('/api/analyze').then(d=>({ok:true,d}),e=>({ok:false,e}));
   const klineP=read('/api/kline').then(d=>({ok:true,d}),e=>({ok:false,e}));
   const [aRes, kRes] = await Promise.all([analyzeP, klineP]);
-  if (stale()) return;
+  if (stale()||requestedIdentity!==gen.identity||requestedMarket!==gen.market) return;
 
   // --- 个股区 ---
   let fourteen = null;
@@ -1563,7 +1578,13 @@ async function refreshAll() {
   $('btnRefresh').disabled = true;
   try {
     const ok = await loadMarket();
-    if (ok) { await loadPools(); await loadAuthRoutes(); }
+    if (ok) {
+      // An unrelated supplier timeout must not delay a selected security.
+      await Promise.all([
+        sessionRole && selectedCode ? selectStock(selectedCode, 'refresh') : null,
+        loadPools().then(()=>sessionRole ? loadAuthRoutes() : null)
+      ]);
+    }
     else {
       // 市场失败时清空旧池，不用旧池数据冒充本次结果
       poolsView = []; poolPayloadAll = {}; matchesPayload = null;
@@ -1571,7 +1592,6 @@ async function refreshAll() {
       $('metaPools').textContent = '市场未取到，股票池未派生（旧池已清空，不冒充）。';
       setStep(2, '', '未查询');
     }
-    if (ok && sessionRole && selectedCode) await selectStock(selectedCode, 'refresh');
     if (ok && sessionRole) runP1aAudit(); // 12再下一波：刷新后登记已取证据
   } finally {
     $('btnRefresh').disabled = false;

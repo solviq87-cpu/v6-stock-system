@@ -12,6 +12,7 @@ import {preferencesCardCheck} from './preferences-card-check.mjs';
 import {paperCardCheck} from './paper-card-check.mjs';
 import {closeCardCheck} from './close-card-check.mjs';
 import {reviewCardFacts,verifyArchiveReceipt} from './review-card-facts.mjs';
+import {stockCloseBinding,closeStockUrl,checkCloseStock} from './stock-close-binding.mjs';
 import {projectReferenceIndexes} from './reference-index-read.mjs';
 import {historicalDisplay,projectStateRead} from './market-read-scope.mjs';
 
@@ -76,6 +77,8 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
  const total=pending.size;
  const requests=[...pending.values()];
  const queue=requests.filter(r=>r.path==='/api/kline');
+ let binding;
+ const scopedPaths=new Set(['/api/kline','/api/analyze','/api/research/strategy36']);
  let done=0;
  async function worker(){
   while(queue.length){
@@ -94,7 +97,15 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
    if(path==='/api/kline'&&date&&state.closeScan?.day===date&&state.marketClock.trading===false)
     url+='&prefer=reported&day='+date;
    try{
+    const reference=scopedPaths.has(path)&&state.closeScan?.day===date?
+      await (binding??=stockCloseBinding(state,code,read)):null;
+    const strategy=path==='/api/research/strategy36';
+    if(reference)url=strategy?url+'&snapshot='+reference.snapshot:closeStockUrl(url,reference);
     const raw=await read(url);
+    if(reference){
+     if(!strategy)checkCloseStock(raw,reference);
+     else if(raw.closeSnapshotId!==reference.snapshot)throw Error('策略批次与日线不一致');
+    }
     if(path==='/api/research/workspace')verifyArchiveReceipt(raw,code);
     if(sectors)checkSectorPage(state.closeScan,raw);
     if(labels)labelFacts(raw,state.closeScan);
@@ -181,7 +192,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
 export function cardAuditPanel(ctx){
  const input=h('input',{'aria-label':'核验证券代码',inputmode:'numeric',maxlength:6,value:ctx.stock||'',placeholder:'六位证券代码'});
  const status=h('p',{role:'status'}),list=h('div',{class:'fy-stack'});
- let run,day=ctx.state?.marketClock?.day;
+ let run,day=ctx.state?.marketClock?.day,scanId=ctx.state?.closeScan?.snapshotId;
  const reset=()=>{run?.abort();run=null;start.disabled=false;list.replaceChildren();status.textContent='';};
  const start=button('核验 40 张卡片',async()=>{
   reset();
@@ -212,7 +223,11 @@ export function cardAuditPanel(ctx){
  input.addEventListener('input',reset);
  ctx.signal.addEventListener('abort',reset,{once:true});
  ctx.onStockSelection(({code})=>{reset();input.value=code;});
- ctx.onState(next=>{if(next?.marketClock?.day!==day){reset();day=next?.marketClock?.day;}});
+ ctx.onState(next=>{
+  if(next?.marketClock?.day!==day||next?.closeScan?.snapshotId!==scanId){
+   reset();day=next?.marketClock?.day;scanId=next?.closeScan?.snapshotId;
+  }
+ });
  return h('section',{class:'fy-panel',style:'overflow-wrap:anywhere'},h('h2',{},'业务卡片数据核验'),
   h('p',{},'仅读取当前身份可见的数据。写操作与正式验收单独核对。'),input,start,status,list);
 }

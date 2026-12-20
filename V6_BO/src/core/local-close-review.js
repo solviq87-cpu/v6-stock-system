@@ -40,6 +40,11 @@ function halfLotReceipt(q,k,b){
    Number.isFinite(b.amount)&&b.amount>0&&q.amount>0&&q.amount===Math.round(b.amount/10000)*10000&&
    ['open','high','low'].every(field=>q[field]===b[field]);
 }
+function matchingVolume(q,k,last){
+ return q.volumeUnit==='shares'?
+  Number.isSafeInteger(q.volume)&&last.reportedVolumeShares===q.volume&&last.volume===Math.round(q.volume/100):
+  last.volume===q.volume||halfLotReceipt(q,k,last);
+}
 function reviewSecurity(q,k,day,now,providers=['tx'],validated=null) {
   if(!q||isJunkName(q.name)||!Number.isFinite(q.floatCap)||q.floatCap<40e8)return null;
   const bars=comparableHistory(q,k,day,now,providers);
@@ -48,10 +53,7 @@ function reviewSecurity(q,k,day,now,providers=['tx'],validated=null) {
   // The two-day turnover input uses today's quote and the preceding bar.
   // A discrepancy in today's volume still vetoes volume-based strategies.
   validated?.(bars);
-  if(q.volumeUnit==='shares'){
-    if(!Number.isSafeInteger(q.volume)||last.reportedVolumeShares!==q.volume||
-       last.volume!==Math.round(q.volume/100))return null;
-  }else if(last.volume!==q.volume&&!halfLotReceipt(q,k,last))return null;
+  if(!matchingVolume(q,k,last))return null;
   const turnover=Number.isFinite(q.turnover)&&q.turnover>=0?q.turnover:null;
   const c=quantHistoryConditions(bars,q.pct,turnover);
   const rule=(id,match,reason)=>({id,state:match==null?'unknown':match?'hit':'miss',reason});
@@ -106,4 +108,4 @@ function localCloseReview(state,directory,quotes,cache) {
       misses:rows.filter(r=>r.rules[i].state==='miss').length,
       unknown:rows.filter(r=>r.rules[i].state==='unknown').length})),rows};
 }
-module.exports={localCloseReview,reviewSecurity,comparableHistory};
+module.exports={matchingVolume,localCloseReview,reviewSecurity,comparableHistory};

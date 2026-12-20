@@ -11,13 +11,17 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 658,
-    "已完成开发、等待集成": 242,
+    "已完成开发及验证": 661,
+    "已完成开发、等待集成": 239,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 257,
     "外部条件阻断": 64
   },
-  "candidateVerified": 205,
+  "candidateRun": {
+    "read": 49,
+    "exactFields": 202
+  },
+  "candidateVerified": 208,
   "totals": {
     "read": 57,
     "outstandingRoutes": 11,
@@ -3114,8 +3118,9 @@
     {
       "id": "FN021",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-integrated.json",
+      "state": 1,
+      "basis": "原资产簿编辑身份申报、刷新回读与自选同股核验，非真实账户持仓"
     },
     {
       "id": "FN022",
@@ -5008,10 +5013,10 @@
       "signed": false,
       "proof": "fayo-1149-indices.json",
       "fields": {
+        "C38": "ok",
         "C17": "ok",
-        "C02": "ok",
         "C01": "ok",
-        "C38": "ok"
+        "C02": "ok"
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合"
@@ -8410,14 +8415,16 @@
     {
       "id": "FLOW04",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-integrated.json",
+      "state": 1,
+      "basis": "正常启动双宽度原池进入详情及十四条件、36条规则，同一批次和报价凭证"
     },
     {
       "id": "FLOW05",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-integrated.json",
+      "state": 1,
+      "basis": "正常启动双宽度原池进入详情及十四条件、36条规则，同一批次和报价凭证"
     },
     {
       "id": "FLOW06",

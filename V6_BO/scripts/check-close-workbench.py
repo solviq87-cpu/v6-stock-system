@@ -19,7 +19,7 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def launch(directory, quotes, observations, breadth, port, financial=False, *, intraday=False):
+def launch(directory, quotes, observations, breadth, port, financial=False, *, intraday=False, integrated=False):
     for name in ['public', 'src', 'config', 'scripts', 'strategies', 'server']:
         shutil.copytree(ROOT / name, directory / name)
     for source in [*ROOT.glob('*.js'), ROOT / 'package.json']:
@@ -42,6 +42,9 @@ def launch(directory, quotes, observations, breadth, port, financial=False, *, i
             env.pop(k,None)
         if intraday:
             env.pop('V6_ISOLATED_BOOT_SMOKE')
+    if integrated:
+        env.pop('V6_ISOLATED_BOOT_SMOKE',None)
+        (directory/'access.json').unlink()
     if quotes is not None and os.environ.get('V6_REVIEW_POOL_FILE'):
         receipt = json.loads(Path(os.environ['V6_REVIEW_POOL_FILE']).read_text())
         report = receipt['result']
@@ -1018,6 +1021,7 @@ def main():
     modes.add_argument('--book-risk', action='store_true', help='Verify account boundaries and maintenance on a new disposable instance')
     modes.add_argument('--book', action='store_true', help='Check manual declarations in a new disposable instance')
     modes.add_argument('--workload', action='store_true', help='Reconcile original local queue and follow-up counts')
+    modes.add_argument('--integrated',action='store_true',help='Exercise normal startup, original pools, stock, watch and book')
     modes.add_argument('--paging',action='store_true',help='Verify both roles on close pool and score pages')
     modes.add_argument('--cache-chain',action='store_true',help='Exercise historical cache and disk workbench')
     modes.add_argument('--indices',action='store_true',help='Verify four historical index cards')
@@ -1047,7 +1051,7 @@ def main():
             shutil.copytree(args.observations.resolve().parent / 'stock-research-followups',
                             Path(temp) / 'data' / 'stock-research-followups')
         process, password = launch(Path(temp), args.quotes.resolve(), args.observations.resolve(),
-                                   args.breadth.resolve(), port, args.financial)
+                                   args.breadth.resolve(), port, args.financial, integrated=args.integrated)
         try:
             for _ in range(300):
                 if process.poll() is not None:
@@ -1061,7 +1065,11 @@ def main():
                 raise TimeoutError('Temporary server did not start')
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=shutil.which('chromium'))
-                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools, args.financial, args.links, args.access_ui, args.workload, Path(temp), args.book, args.book_risk, args.observe, args.devices, args.preferences, args.read_roles, args.receiver, args.archive, args.indices, args.cache_chain, args.paging)
+                if args.integrated:
+                    from verify_integrated_stock import check
+                    report=check(browser,base,password)
+                else:
+                    report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools, args.financial, args.links, args.access_ui, args.workload, Path(temp), args.book, args.book_risk, args.observe, args.devices, args.preferences, args.read_roles, args.receiver, args.archive, args.indices, args.cache_chain, args.paging)
                 browser.close()
             with args.report.open('x') as output:
                 json.dump(report, output, ensure_ascii=False, indent=2)

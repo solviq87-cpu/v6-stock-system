@@ -2,7 +2,7 @@
 const {quantRawScore}=require('./quant-history-conditions');
 const {isAShareCalendarDate}=require('./a-share-calendar');
 const {readBoundedJson}=require('./bounded-evidence-json');
-const {reviewSecurity,comparableHistory}=require('./local-close-review');
+const {matchingVolume,reviewSecurity,comparableHistory}=require('./local-close-review');
 const {readContext}=require('./close-stock-context');
 const {localReviewContext}=require('./local-close-breadth');
 const {createHash}=require('node:crypto');
@@ -132,6 +132,14 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
     turnovers.set(q.code,{code:q.code,mean,previousDay:previous.date,previousTurnover:previous.turnover,...(check?{currentSource:check.selectedSource}:{}),source:k.src,receivedAt:k.receivedAt});
     knownAt=Math.max(knownAt,k.receivedAt);
    };
+   // A capitalisation screen controls eligibility, never stock lookup.
+   // Keep original bars and receipt hashes outside the score denominator.
+   const retainChart=()=>{
+     if(k.amountUnit==='CNY'&&k.amountMethod==='reported'&&
+        k.rows.every(b=>Number.isFinite(b.amount)&&b.amount>=0&&b.volume>0&&
+          (b.amountMethod==null||b.amountMethod==='reported')&&(b.amountStatus==null||b.amountStatus==='reported')))
+      reportedBars.set(q.code,{index:historyDirs.indexOf(dir),hash:barsHash(k),quote:q});
+   };
    if(eligible){
     row=evaluate(q,k,day,now,record,score=>{if(set.has(q.code))scorers.set(q.code,score);},resolve,contexts);
     if(!row){
@@ -156,15 +164,17 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
       knownAt=Math.max(knownAt,row.turnoverCheck.receivedAt);
      }
      labels.add(q,k.rows);
-     if(k.amountUnit==='CNY'&&k.amountMethod==='reported'&&
-        k.rows.every(b=>Number.isFinite(b.amount)&&b.amount>=0&&b.volume>0&&
-          (b.amountMethod==null||b.amountMethod==='reported')&&
-          (b.amountStatus==null||b.amountStatus==='reported')))
-      reportedBars.set(q.code,{index:historyDirs.indexOf(dir),hash:barsHash(k),quote:q});
+     retainChart();
     }
    }else{
     const bars=comparableHistory(q,k,day,now,supported,true);
-    if(bars)record(bars);
+    if(bars){
+     record(bars);
+     const last=bars.at(-1);
+     if(bars.length>=21&&matchingVolume(q,k,last)&&['open','high','low'].every(f=>Number.isFinite(q[f])&&q[f]===last[f])&&
+        Number.isFinite(q.turnover)&&q.turnover>=0&&q.turnover<=100&&Number.isFinite(last.turnover)&&
+        !turnoverConflict(last.turnover,q.turnover))retainChart();
+    }
    }
    break;
   }

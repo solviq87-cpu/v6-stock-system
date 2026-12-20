@@ -4,7 +4,7 @@ import {payloadRejection,simulatedMarker} from './muse-wiring-state.mjs';
 // Native state is a composite of independently refreshed feeds. A stale
 // feed must not hide the session clock or become evidence for another feed.
 const feeds=new Set(['dashboard','needRule','learn','mood','taskState','remedy','doneRule','staleState',
- 'staleRule','ztPreProg','trendScanProg','badNews','goodNews','systemReadiness','closeSession']);
+ 'staleRule','ztPreProg','trendScanProg','badNews','goodNews','systemReadiness','closeSession','abMove','extLink','ztReviewVerification','ztReviewPoolMeta']);
 export function projectStateRead(raw){
  if(raw?.snapshotSchemaVersion!==1)return {state:raw,excluded:[]};
  assertAuthoritySnapshot(raw);
@@ -15,10 +15,31 @@ export function projectStateRead(raw){
  // Some providers fail independently of the public exchange summary.
  if(raw.external?.items&&typeof raw.external.items==='object'){
   const {items,separateMargin,...header}=raw.external;
+  // A failed refresh invalidates that supplier's retained item. The
+  // independent dated exchange pair is a separate historical disclosure.
+  const failed=new Set();
+  if(header.fail&&typeof header.fail==='object'&&!Array.isArray(header.fail)&&
+    Object.entries(header.fail).every(([k,v])=>['north','south','commodities','financials','margin'].includes(k)&&typeof v==='string'&&v)){
+   for(const key of Object.keys(header.fail)){
+    failed.add(key);
+    excluded.push({key:'external.fail.'+key,reason:'rejected'});
+   }
+   delete header.fail;
+  }
+  // The collector also returns a per-source success map, not a boolean
+  // envelope. Only consume the documented shape, never accept ok:false.
+  if(header.ok&&Object.getPrototypeOf(header.ok)===Object.prototype&&
+     Object.entries(header.ok).every(([k,v])=>['north','south','commodities','financials','margin'].includes(k)&&
+       v===true&&!failed.has(k)&&Object.hasOwn(items,k)))delete header.ok;
   const inputs=separateMargin?{...items,separateMargin}:items;
   const kept=Object.create(null);
   for(const key of Object.keys(inputs)){
    if(!['north','south','commodities','financials','margin','separateMargin'].includes(key)){kept[key]=items[key];continue;}
+   const pair=key==='margin'&&separateMargin?.canTrade===false&&separateMargin.canNotify===false&&
+    items.margin?.source==='sse+eastmoney-szse'&&items.margin.partial===false&&items.margin.canTrade===false&&
+    items.margin.canNotify===false&&items.margin.verifiedLive===false&&items.margin.date<=raw.localCloseBreadth?.day&&
+    raw.marketClock?.trading===false;
+   if(failed.has(key)&&!pair)continue;
    const section={[key]:inputs[key]};
    const why=payloadRejection(section)||(simulatedMarker(section)?'unverified':null);
    if((key==='margin'||key==='separateMargin')&&why==='rejected'){
@@ -58,6 +79,9 @@ export function projectStateRead(raw){
   if(reason){
    excluded.push({key,reason});
    delete state[key];
+   if(key==='ztReviewVerification'||key==='ztReviewPoolMeta'){
+    delete state.ztReviewPool;
+   }
   }
  }
  return {state,excluded};

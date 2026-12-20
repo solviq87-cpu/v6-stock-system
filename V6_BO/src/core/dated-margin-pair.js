@@ -70,7 +70,10 @@ function withMatchedMargin(state,directory,external){
  const day=state.closeSession?.day,base=external||state.external;
  if(!directory||state.closeSession?.archiveOnlyRead!==true||state.marketClock?.trading!==false)return external;
  const current=base?.items?.margin;
- if(current&&current.partial!==true)return external;
+ const unavailable=current?.error==='两融余额或原披露日期待核'&&current.canTrade===false&&
+   current.canNotify===false&&current.verifiedLive===false&&current.quoteAt===null&&current.sourceQuoteAt===null&&
+   !['date','exchanges','rzBalance','rqBalance','totalBalance','source','partial'].some(k=>Object.hasOwn(current,k));
+ if(current&&current.partial!==true&&!unavailable)return external;
  const margin=readPair(directory,day);
  if(!margin)return external;
  if(current?.date===margin.date){

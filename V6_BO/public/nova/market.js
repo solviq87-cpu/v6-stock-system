@@ -1,3 +1,4 @@
+import {stockCloseBinding,closeStockUrl,checkCloseStock} from './stock-close-binding.mjs';
 import {digestUrl,digestFacts,bindScan} from './close-scan-panel.mjs';
 import {writeWatch} from './account-write.mjs';
 import {SCAN_STAGE_LABELS as stages} from './producer-review-contract.mjs';
@@ -2084,7 +2085,9 @@ export function createStockDrawer(ctx) {
    date.addEventListener('input',()=>{markRequest++;output.replaceChildren();});
    body.replaceChildren(section('当日信号标记','与原K线标记接口相同的服务端记录',field('交易日',date),ctx.role==='edit'?button('读取原始标记',async()=>{const requestedCode=code,requestedDate=date.value,turn=generation,requestController=controller,request=++markRequest;try{const q=new URLSearchParams({code:requestedCode,date:requestedDate});const result=await ctx.api('/api/kline-marks?'+q,{signal:requestController.signal});if(turn===generation&&code===requestedCode&&date.value===requestedDate&&request===markRequest&&tab==='marks'&&!requestController.signal.aborted)output.replaceChildren(renderEvidence(result));}catch(error){if(turn===generation&&request===markRequest&&tab==='marks'&&error.name!=='AbortError')ctx.notify(error.message,'error');}}):note('逐股私密标记需要开发者权限'),output));
   }else{
-   body.replaceChildren(section('个股诊断','主动读取现有分析，不产生交易',empty('尚未读取诊断结果','点击读取后显示已有分析和风险。'),button('读取分析',async()=>{try{const requestedCode=code,turn=generation,requestController=controller;const r=await ctx.api('/api/analyze?code='+encodeURIComponent(requestedCode),{signal:requestController.signal,timeoutMs:60000});if(turn===generation&&code===requestedCode&&tab==='analysis'&&!requestController.signal.aborted)body.replaceChildren(section('个股诊断','服务端已有计算',renderEvidence(r)));}catch(error){if(error.name!=='AbortError')ctx.notify(error.message,'error');}},'primary')));
+   body.replaceChildren(section('个股诊断','主动读取现有分析，不产生交易',empty('尚未读取诊断结果','点击读取后显示已有分析和风险。'),button('读取分析',async()=>{try{const requestedCode=code,turn=generation,requestController=controller;const binding=await readBinding();
+    const r=checkCloseStock(await ctx.api(closeStockUrl('/api/analyze?code='+encodeURIComponent(requestedCode),binding),{signal:requestController.signal,timeoutMs:60000}),binding);if(turn===generation&&code===requestedCode&&tab==='analysis'&&!requestController.signal.aborted)body.replaceChildren(section('个股诊断',binding?binding.day+' · 收盘复算，仅供研究':'服务端已有计算',
+      ...(binding?[h('a',{href:'muse-live.html#'+new URLSearchParams({code:requestedCode,scan:binding.snapshot})},'查看同批策略与证据')]:[]),renderEvidence(r)));}catch(error){if(error.name!=='AbortError')ctx.notify(error.message,'error');}},'primary')));
   }
  }
  async function loadMinutes(){
@@ -2113,7 +2116,11 @@ export function createStockDrawer(ctx) {
    let pages=0;
    do{
     const params=new URLSearchParams({code,n:'240',...(end?{end}:{})});
-    const result=await ctx.api('/api/kline?'+params,{signal:currentController.signal,timeoutMs:60000});
+    const binding=await readBinding();
+    if(turn!==generation||currentController.signal.aborted)return;
+    const result=checkCloseStock(await ctx.api(closeStockUrl('/api/kline?'+params,binding),
+      {signal:currentController.signal,timeoutMs:60000}),binding);
+    if(binding&&!older&&result.rows?.at(-1)?.date!==binding.day)throw Error('收盘日线未覆盖本批日期');
     if(turn!==generation||currentController.signal.aborted)return;
     if(result.code&&String(result.code)!==params.get('code'))throw Error('返回K线与所选股票代码不一致');
     const rows=Array.isArray(result.rows)?result.rows:Array.isArray(result.data)?result.data:[];
@@ -2285,11 +2292,16 @@ export function createStockDrawer(ctx) {
   researchActions.hidden=!eligible;
   researchScope.textContent=(eligible?code+' · '+chartDay+' · 查询原档案，不带入报价或委托':'研究日期或授权待核验')+'；原交易权限不变。';
  }
+ let readBinding=()=>null;
  async function open(nextCode,nextRow,trigger) {
   dailyFacts=null;
   if(!/^\d{6}$/.test(nextCode))return;previousFocus=trigger||document.activeElement;generation++;controller?.abort();controller=new AbortController();code=nextCode;boundEvidence=nextRow?.code===nextCode;row=(boundEvidence?nextRow:ctx.findStock(nextCode))||{code:nextCode};daily=[];historySource='';historyBasis='';historyReceivedAt=null;historyTimeIssue='';historyLoading=false;loadQueued=false;period='day';tab='chart';chartInspectionDate=null;
   const baseline=row.historicalStrategyArchive?null:ctx.findStock(nextCode),baselineAt=quoteAt(baseline);
   const state=ctx.state||{},quoteDay=quoteAt(row)||baselineAt;
+  const selection=row,signal=controller.signal;
+  let pendingBinding;
+  readBinding=()=>selection.historicalClose||selection.decisionPlan||selection.historicalStrategyArchive?null:
+    (pendingBinding??=stockCloseBinding(state,nextCode,url=>ctx.api(url,{signal}),selection));
   chartDay=reviewDate(row.poolDay||row.tradeDate||row.quoteDate)||closeSessionDay(state)||
    (Number.isSafeInteger(quoteDay)&&quoteDay>0&&quoteDay<=Date.now()?new Date(quoteDay+28800000).toISOString().slice(0,10):reviewDate(state.marketClock?.day))||'';
   paintResearchActions();expiry.watch([]);displayedQuoteAt=null;displayedObservation=null;quotePrefix='';

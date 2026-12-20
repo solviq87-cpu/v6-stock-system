@@ -429,6 +429,31 @@ def build():
                 panel['first']!=panel['last'] and re.fullmatch('[a-f0-9]{64}',panel['sha256']),
                 '原入口重试、分母或首股与已复核档案不符')
     proofs.update(dict.fromkeys(page_tasks,paging_file))
+    integrated_file = 'fayo-1149-integrated.json'
+    core = json.loads(read(integrated_file))
+    fresh = json.loads(read('fayo-1149-candidate-cards.json'))
+    fresh_fields, fresh_routes, _ = evidence(tasks, report, fresh)
+    fresh_totals = dict(read=sum(x == '已读取' for x in fresh_routes.values()),
+                        exactFields=sum(x == 'ok' for f in fresh_fields.values() for x in f.values()))
+    require(fresh['scope']=='fresh-editor-normal-boot' and fresh['snapshot']==core['snapshotId']
+            and len(fresh['routes'])==68 and len(fresh['fields'])==297 and fresh_totals==fresh['totals'],
+            '首次启动核验范围、批次或计数不符')
+    core_tasks = {'FN021','FLOW04','FLOW05'}
+    require(core_tasks <= tasks.keys()-signed and core['day']==scan['day'] and core['counts']==scan['counts']
+            and re.fullmatch('[a-f0-9]{24}',core['snapshotId']) and
+            core['counts']['evaluated']<=core['chartable']<=core['counts']['observed'] and
+            len(core['paths'])==2, '收盘查询范围与策略分母未对齐')
+    for item,(pool,width) in zip(core['paths'],[('matches',1440),('scores',390)]):
+        sample=links['linked'][pool]
+        require(item['pool']==pool and item['width']==width and item['snapshot']==core['snapshotId']
+                and item['code']==sample['code']==panels[pool]['first']
+                and item['receipt']==sample['quoteRecordId'] and item['fourteen']==14
+                and item['states']==sample['ruleCounts'] and sum(item['states'].values())==36,
+                '池、详情与证据并非同一原始回执')
+    stock=core['paths'][1]
+    require(core['watch']==stock['code'] and core['book']==dict(code=stock['code'],cost=stock['price'],
+            temporary=True,brokerVerified=False,shares=100), '自选及申报回读非同股')
+    proofs.update(dict.fromkeys(core_tasks,integrated_file))
     chain_file = 'fayo-1149-cache-chain.json'
     chain = json.loads(read(chain_file))
     cache_routes = dict(RT061='cache-ledger',RT062='cache-scan',RT068='disk-ledger',RT069='disk-save',RT070='disk-scan')
@@ -480,6 +505,9 @@ def build():
             status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
         elif k in book_tasks:
             status, reason = 0, 'C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据'
+        elif k in core_tasks:
+            status, reason = 0, ('原资产簿编辑身份申报、刷新回读与自选同股核验，非真实账户持仓'
+                if k=='FN021' else '正常启动双宽度原池进入详情及十四条件、36条规则，同一批次和报价凭证')
         elif k in page_tasks:
             status, reason = 0, '原入口收盘复算双角色展开、逐页读回、同游标断线恢复；限已知命中与预筛评分，不作正式全市场认证'
         elif k in cache_routes:
@@ -526,7 +554,7 @@ def build():
                   distinctFieldGaps=sum(any(s != 'ok' for s in f.values()) for f in fields.values()))
     return dict(source='fayo-168-20261217/items.csv', proof=proof, signed=453, total=1229,
                 states={i: s for i, s in enumerate(STATES, 1)}, counts=counts,
-                candidateVerified=counts[STATES[0]]-453, totals=totals, tasks=result)
+                candidateRun=fresh_totals, candidateVerified=counts[STATES[0]]-453, totals=totals, tasks=result)
 
 
 if __name__ == '__main__':

@@ -26559,7 +26559,8 @@ function handle(req, res, u, body) {
           ...(archived?{closeSnapshotId:archived.snapshotId}:{}),
           ...(!cursor&&period==='day'?{currentQuote:detailQuote(code,history,Date.now(),undefined,archived?[archived.quote]:undefined)}:{}),
           offlineTheme:typeof S.themeMap?.[code]==='string'?S.themeMap[code]:null,
-          ma: dataQuality.securityIdentity==='matched'&&page.rows.length ? klineMaOf(page.rows) : null,
+          ma: dataQuality.securityIdentity==='matched'&&page.rows.length ?
+            require('./src/core/kline-read-pagination').pageAverages(series,page.rows,klineMaOf) : null,
           dataQuality,
         });
       } catch (e) { json(res, { ok: false, error: (e && e.message) || String(e), code }); }
@@ -26651,6 +26652,11 @@ function handle(req, res, u, body) {
     const ql = q.toLowerCase(),searchAt=Date.now();
     const seen = new Set(); const items = [];
     const src = [...(S.stocks || []), ...(S.ztPool || [])];
+    const scan=closeScanRuntime?.read();
+    if(scan){
+      res.setHeader('Cache-Control','private, no-store');
+      for(const {quote} of scan.reportedBars.values())src.push(quote);
+    }
     // Search the same optional historical rows as the stock drawer. The
     // server's current market and original pool always win on duplicates.
     if(process.env.V6_REVIEW_QUOTES_FILE){
@@ -26665,6 +26671,13 @@ function handle(req, res, u, body) {
       if (hit && !seen.has(code)) {
         seen.add(code);
         // Never attach a pool price to the time of a different observation.
+        const bound=scan?.reportedBars.get(code)?.quote;
+        if(bound===s){
+          items.push({code,name,price:null,pct:null,currentQuote:null,closeDay:scan.day,
+            closeSnapshotId:scan.snapshotId,historicalOnly:true,canTrade:false,canNotify:false});
+          if(items.length>=15)break;
+          continue;
+        }
         const currentQuote=detailQuote(code,null,searchAt);
         items.push({code,name,price:currentQuote?.price??null,pct:currentQuote?.pct??null,currentQuote});
       }

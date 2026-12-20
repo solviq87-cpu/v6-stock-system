@@ -167,3 +167,26 @@ test('detail routes reject ambiguous identifiers and invalid focus days before h
   }
  }
 });
+
+test('K-line averages use preceding observations across page boundaries without future or incomplete candles',()=>{
+ const {pageAverages}=require('../src/core/kline-read-pagination');
+ const start=server.indexOf('function klineMaOf(rows) {');
+ const calculate=new Function(server.slice(start,server.indexOf('\n}',start)+2)+';return klineMaOf')();
+ const rows=days(132).map((bar,i)=>({...bar,close:i+1,periodComplete:true}));
+ const page=paginateKlineRows(rows,{n:30,end:rows[120].date}).rows;
+ assert.equal(page.length,30);
+ const ma=pageAverages(rows,page,calculate);
+ for(const n of [5,10,20,60]){
+  assert.deepEqual(ma['ma'+n],page.map(r=>r.close-(n-1)/2));
+ }
+ rows[119].periodComplete=false;
+ rows[90].periodComplete=false;
+ const masked=pageAverages(rows,page,calculate);
+ assert.equal(masked.ma5[0],null);
+ assert.equal(masked.ma5[4],null);
+ assert.equal(masked.ma5[5],94);
+ assert.equal(masked.ma5.at(-1),null);
+ assert.equal(masked.ma60.at(-2),null);
+ assert.throws(()=>pageAverages(rows,page.slice().reverse(),calculate),/日期/);
+ assert.equal(pageAverages(rows,[],calculate),null);
+});

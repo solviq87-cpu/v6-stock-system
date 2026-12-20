@@ -8,7 +8,7 @@ const flags={historicalOnly:true,canTrade:false,canNotify:false,decisionUsable:f
 
 function summary(scan){
  const {day,knownAt,snapshotId,counts,ruleCoverage,sources}=scan;
- return {...flags,day,knownAt,snapshotId,counts,ruleCoverage,sources,priorDay:scan.priorDay,shortHistories:scan.shortBars?.slice(0,50),turnoverConflicts:scan.excluded?.slice(0,50),turnoverChecks:scan.reconciled?.slice(0,50),sectorLeaders:scan.sectors?.top||[]};
+ return {...flags,day,knownAt,snapshotId,counts,ruleCoverage,sources,chartable:scan.reportedBars?.size,priorDay:scan.priorDay,shortHistories:scan.shortBars?.slice(0,50),turnoverConflicts:scan.excluded?.slice(0,50),turnoverChecks:scan.reconciled?.slice(0,50),sectorLeaders:scan.sectors?.top||[]};
 }
 // Only attach historical evidence to the HTTP copy, never to the live
 // strategy context. A retained session always takes precedence.
@@ -62,24 +62,47 @@ const stamp=file=>{const st=fs.lstatSync(file,{bigint:true});return [st.dev,st.i
 // A worker owns disk IO and CPU. GET requests only page an immutable generation.
 // Cache directories may receive new files while the next generation is built.
 function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,archiveFiles=[],sectorsOf=()=>null,warn=()=>{}}){
- let active=null,pending=false,lastKey=null,activeSource=null;
- const source=day=>[stamp(path.join(directory,day+'.json')),...archiveFiles.map(f=>{
+ let active=null,pending=false,lastKey=null,activeSource=null,closed=false,retry=null;
+ // A normal boot can publish the close report while the first scan is
+ // reading it. Coalesce invalidations instead of waiting for the next poll.
+ function schedule(){
+  if(closed||pending||retry)return;
+  retry=setTimeout(()=>{retry=null;refresh();},1000);
+  retry.unref();
+ }
+ // Publication metadata can change while sector inputs remain identical.
+ // Revalidate the dated projection on a file change, not on every request.
+ let retained;
+ const revision=day=>[day,stamp(path.join(directory,day+'.json')),...archiveFiles.map(f=>{
   try{return stamp(f);}catch(e){if(e.code==='ENOENT')return '-';throw e;}
  })].join('|');
+ function source(day){
+  const key=revision(day);
+  if(retained?.key!==key){
+   const sectors=sectorsOf(day);
+   if(revision(day)!==key)throw Error('复盘资料正在更新');
+   const digest=require('node:crypto').createHash('sha256').update(JSON.stringify(sectors??null)).digest('hex');
+   retained={key,sectors,id:[...key.split('|',2),digest].join('|')};
+  }
+  return retained.id;
+ }
  function read(){
   try{
-   if(active&&active.day===dayOf()&&source(active.day)===activeSource)return active;
+   if(active&&active.day===dayOf()){
+    if(source(active.day)===activeSource)return active;
+    schedule();
+   }
   }catch{}
   return null;
  }
  function refresh(){
-  if(pending)return;
+  if(closed||pending)return;
   try{
    const day=dayOf();
    if(!isAShareCalendarDate(day)){active=null;lastKey=null;return;}
    const priorDay=priorDayOf(day),original=source(day),key=[day,priorDay,original,...histories.map(stamp)].join('|');
    if(key===lastKey&&active)return;
-   const worker=new Worker(__filename,{workerData:{kind:'close-market',directory,histories,day,priorDay,sectors:sectorsOf(day)}});
+   const worker=new Worker(__filename,{workerData:{kind:'close-market',directory,histories,day,priorDay,sectors:retained.sectors}});
    pending=true;
    const timeout=setTimeout(()=>worker.terminate(),120000);
    timeout.unref();
@@ -91,7 +114,10 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
     }catch{warn();}
    });
    worker.once('error',warn);
-   worker.once('exit',()=>{clearTimeout(timeout);pending=false;});
+   worker.once('exit',()=>{
+    clearTimeout(timeout);pending=false;
+    try{if(dayOf()===day&&source(day)!==original)schedule();}catch{warn();}
+   });
    worker.unref();
   }catch{warn();}
  }
@@ -104,7 +130,7 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
   if(!scan||scan.day!==day)return null;
   return require('../core/close-market-scan').reportedHistory(scan,histories,code);
  }
- return {read,refresh,chart,close:()=>clearInterval(timer)};
+ return {read,refresh,chart,close:()=>{closed=true;clearInterval(timer);clearTimeout(retry);}};
 }
 if(!isMainThread&&workerData?.kind==='close-market'){
  const {directory,histories,day}=workerData;

@@ -888,6 +888,7 @@ addEventListener('hashchange',event=>{
  if(!role||event.newURL!==location.href)return;
  const approved=approvedHashUrl===event.newURL;approvedHashUrl='';
  if(!approved&&!leaveSettings()){researchNavigation.clear();history.replaceState(history.state,'',event.oldURL);return;}
+ if(drawer?.isOpen())drawer.close();
  renderRoute();
 });
 addEventListener('beforeunload',event=>{
