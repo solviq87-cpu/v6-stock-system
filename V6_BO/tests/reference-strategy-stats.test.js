@@ -42,3 +42,21 @@ test('mixed strategy identity formats conserve the attributed union and reject a
  assert.equal(result.items.rule14.count,1);assert.equal(result.items.gpt.count,1);
  assert.equal(result.items.bazi.count,null);assert.equal(result.items.python.count,null);
 });
+
+test('conflicting strategy declarations are unresolved and only a complete scan is dated', () => {
+  const rows = [
+    {code:'600000', strategy:'rule14', strategyKey:'gpt'},
+    {code:'300001', strategyKey:'bazi', strategyName:'八字口诀'}
+  ];
+  const scan = {day:'2026-12-18', snapshotVersion:'f'.repeat(64), finishedAt:100, published:2};
+  const stats = buildReferenceStrategyStats(rows, 123, {scan,sourceRows:2});
+  assert.equal(stats.day, scan.day);
+  assert.equal(stats.snapshotVersion, scan.snapshotVersion);
+  assert.equal(stats.scanFinishedAt, 100);
+  assert.equal(stats.unresolvedRows, 1);
+  assert.equal(stats.items.rule14.count, null);
+  assert.equal(stats.items.gpt.count, null);
+  assert.equal(stats.items.bazi.count, 1);
+  assert.equal(buildReferenceStrategyStats(rows.slice(0,1), 123, {scan,sourceRows:2}).day, undefined);
+  assert.equal(buildReferenceStrategyStats(rows, 99, {scan,sourceRows:2}).day, undefined);
+});

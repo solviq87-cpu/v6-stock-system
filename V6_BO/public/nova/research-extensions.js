@@ -1,3 +1,4 @@
+import {riskCloseCoverageFacts} from './risk-audit.mjs';
 import {bindScan} from './close-scan-panel.mjs';
 import {scanScoreLines} from './scan-score-readout.mjs';
 import {readAutomatic,automaticSummary,observationControls} from './automatic-research.js';
@@ -38,7 +39,28 @@ function pane(ctx,title,description){
 }
 export function referenceStats(ctx){
  const p=pane(ctx,'四套策略的独立归属','只统计明确标注的来源。未归属不等于零命中；数量不是绩效或收益。');
- p.action('读取独立归属',()=>ctx.api('/api/reference-strategy-stats',{signal:ctx.signal}),data=>h('div',{class:'fy-stack'},metric([['十四条',data.items?.rule14?.status==='attributed'?data.items.rule14.count:'待独立归属'],['八字口诀',data.items?.bazi?.status==='attributed'?data.items.bazi.count:'待独立归属'],['GPT 五策略',data.items?.gpt?.status==='attributed'?data.items.gpt.count:'待独立归属'],['Python 三轮',data.items?.python?.status==='attributed'?data.items.python.count:'待独立归属']]),facts([['统计读取',dateTime(data.asOf)],['取样行数',data.candidatePoolSize],['候选池原行数',data.sourceRows],['抽取范围',data.truncated?'仅前6000行':data.sourceRows==null?'未知':'全部候选记录'],['已归属去重证券',data.explicitUnique],['未归属或身份无效',data.unresolvedRows],['来源',data.source]]),h('p',{class:'fy-muted'},data.note||'来源缺失的策略不推测数量。')),{readOnOpen:true});
+ p.action('读取独立归属',()=>ctx.api('/api/reference-strategy-stats',{signal:ctx.signal}),data=>{
+  const strategies=[['rule14','十四条'],['bazi','八字口诀'],['gpt','GPT 五策略'],['python','Python 三轮']];
+  const count=value=>Number.isSafeInteger(value)&&value>=0;
+  if(data.ok!==true||data.source!=='candidatePool-explicit-strategy-attribution'||
+     !count(data.candidatePoolSize)||!count(data.unresolvedRows)||data.unresolvedRows>data.candidatePoolSize||
+     (data.explicitUnique!==null&&(!count(data.explicitUnique)||data.explicitUnique>data.candidatePoolSize-data.unresolvedRows))||
+     (data.candidatePoolSize===data.unresolvedRows)!==(data.explicitUnique===null)||
+     strategies.some(([key])=>{
+      const row=data.items?.[key];
+      return !row||!count(row.attributedRows)||row.attributedRows>data.candidatePoolSize||
+       !(row.status==='unavailable'&&row.count===null||
+       row.status==='attributed'&&count(row.count)&&row.count>0&&row.count<=row.attributedRows&&row.count<=data.explicitUnique);
+     }))throw Error('策略归属统计与候选池范围不一致');
+  const missing=strategies.filter(([key])=>data.items[key].status==='unavailable').length;
+  return h('div',{class:'fy-stack'},metric(strategies.map(([key,label])=>
+    [label,data.items[key].count??'待独立归属'])),
+    facts([['原始交易日',data.day],['候选扫描完成',dateTime(data.scanFinishedAt)],
+      ['统计读取',dateTime(data.asOf)],['取样行数',data.candidatePoolSize],['候选池原行数',data.sourceRows],
+      ['抽取范围',data.truncated?'仅前6000行':data.sourceRows==null?'未知':'全部候选记录'],
+      ['已归属去重证券',data.explicitUnique],['未归属或身份无效',data.unresolvedRows],['来源','候选池的原策略标注']]),
+    missing?note(missing===4?'暂无四套策略的可核验独立归属。':'仍有 '+missing+' 套策略缺少可核验归属。'):null);
+ },{readOnOpen:true});
  return p.root;
 }
 function strategyDashboard(ctx){
@@ -68,7 +90,7 @@ export function riskCenter(ctx){
   const q=r.market?.quotes,summary=metric([['近期原始报价',q?q.recent+' / '+q.total:'未知'],['过期报价',q?.stale??'未知'],['未来时点',q?.future??'未知'],['时点或证据未知',q?.unknown??'未知']]);
   const holdings=r.manualHoldings||{},news=r.news||{};
   const items=h('div',{class:'fy-grid'},...[[r.supports,'已有观察'],[r.contra,'冲突与限制'],[r.missing,'缺失证据']].map(([rows,title])=>section(title,'',rows.length?h('ul',{},rows.map(row=>h('li',{},row.message||'证据说明未知'))):empty('尚无充分证据'))));
-  return h('div',{class:'fy-stack'},summary,items,renderDeepRiskObservations(r.deepResearch),renderAdvancedAccountRisk(ctx,r.advancedAccounts,{onChanged:message=>p.invalidate(message)}),section('手工持仓观察','成本和权重来自手工申报，不表示已读取真实账户。',table([{label:'代码',value:x=>x.symbol},{label:'成本涨跌',value:x=>finite(x.drawdownFromCostPct)?format(x.drawdownFromCostPct)+'%':'未知'},{label:'申报仓位',value:x=>finite(x.weightPct)?format(x.weightPct)+'%':'未知'}],arr(holdings.positions))),section('新闻证据修订','撤稿和已替代版本不能继续作为支持依据。',facts([['当前事件',news.summary?.currentEvents],['已撤稿',news.summary?.retractedEvents],['未知事件',news.summary?.unknownEvents]]),...arr(news.rows).map(row=>h('article',{class:'fy-item'},h('strong',{},row.title||'标题未知'),h('p',{},val(row.source)+' · '+(row.current?'当前版本':'已被后续替代')+' · '+dateTime(row.publishedAt)),row.url&&safeLink(row.url,'原始来源')))),facts([['研究代理',r.researchAgent?.status],['代理资料日',r.researchAgent?.sourceDay],['策略衰减',r.strategyDecay?.reason||'证据不足，保持未知'],['生成',dateTime(r.generatedAt)]]));
+  return h('div',{class:'fy-stack'},summary,...riskCloseCoverageFacts(r.historicalQuoteCoverage,r.generatedAt).map(text=>note(text)),items,renderDeepRiskObservations(r.deepResearch),renderAdvancedAccountRisk(ctx,r.advancedAccounts,{onChanged:message=>p.invalidate(message)}),section('手工持仓观察','成本和权重来自手工申报，不表示已读取真实账户。',table([{label:'代码',value:x=>x.symbol},{label:'成本涨跌',value:x=>finite(x.drawdownFromCostPct)?format(x.drawdownFromCostPct)+'%':'未知'},{label:'申报仓位',value:x=>finite(x.weightPct)?format(x.weightPct)+'%':'未知'}],arr(holdings.positions))),section('新闻证据修订','撤稿和已替代版本不能继续作为支持依据。',facts([['当前事件',news.summary?.currentEvents],['已撤稿',news.summary?.retractedEvents],['未知事件',news.summary?.unknownEvents]]),...arr(news.rows).map(row=>h('article',{class:'fy-item'},h('strong',{},row.title||'标题未知'),h('p',{},val(row.source)+' · '+(row.current?'当前版本':'已被后续替代')+' · '+dateTime(row.publishedAt)),row.url&&safeLink(row.url,'原始来源')))),facts([['研究代理',r.researchAgent?.status],['代理资料日',r.researchAgent?.sourceDay],['策略衰减',r.strategyDecay?.reason||'证据不足，保持未知'],['生成',dateTime(r.generatedAt)]]));
  },{needEdit:true});return p.root;
 }
 export function legacyBacktest(ctx){

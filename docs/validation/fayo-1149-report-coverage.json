@@ -1,0 +1,262 @@
+{
+  "day": "2026-12-18",
+  "fields": [],
+  "routes": {
+    "/api/system/readiness": "已读取",
+    "/api/research/deep": "已读取"
+  },
+  "checks": {
+    "/api/research/deep": {
+      "denied": [
+        "anonymous",
+        "viewer",
+        "duplicate",
+        "clock",
+        "POST"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "kind": "research-coverage",
+        "asOf": 1797767639700,
+        "readOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "writesAccount": false,
+        "revision": 0,
+        "modules": [
+          {
+            "task": 67,
+            "observations": 0,
+            "gaps": 2,
+            "condition": "unknown"
+          },
+          {
+            "task": 68,
+            "observations": 0,
+            "gaps": 1,
+            "condition": "unknown"
+          },
+          {
+            "task": 69,
+            "observations": 0,
+            "gaps": 1,
+            "condition": "unknown"
+          },
+          {
+            "task": 70,
+            "observations": 0,
+            "gaps": 1,
+            "condition": "unknown"
+          },
+          {
+            "task": 71,
+            "observations": 0,
+            "gaps": 2,
+            "condition": "unknown"
+          },
+          {
+            "task": 72,
+            "observations": 0,
+            "gaps": 1,
+            "condition": "unknown"
+          }
+        ]
+      },
+      "facts": [
+        "主研究档案版本 0 · 2026-12-20 19:54:04 北京时间 · 全库范围，不能作为个股结论",
+        "事件影响 · 暂无观察 · 缺项 2",
+        "业绩预期 · 暂无观察 · 缺项 1",
+        "关系网络 · 暂无观察 · 缺项 1",
+        "盘口深度 · 暂无观察 · 缺项 1",
+        "分时效果 · 暂无观察 · 缺项 2",
+        "题材拥挤 · 暂无观察 · 缺项 1"
+      ]
+    },
+    "/api/system/readiness": {
+      "denied": [
+        "anonymous",
+        "viewer",
+        "duplicate",
+        "clock",
+        "POST"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "kind": "runtime-coverage",
+        "asOf": 1797767640773,
+        "readOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "writesAccount": false,
+        "components": [
+          {
+            "id": "quotes",
+            "condition": "unverified",
+            "reasons": [
+              "QUOTE_COVERAGE_OR_TIME_GAP"
+            ],
+            "lastAttemptAt": null,
+            "lastSuccessAt": null
+          },
+          {
+            "id": "task/ztpre",
+            "condition": "unverified",
+            "reasons": [
+              "NO_VERIFIED_RECEIPT"
+            ],
+            "lastAttemptAt": null,
+            "lastSuccessAt": null
+          },
+          {
+            "id": "task/trendScan",
+            "condition": "unverified",
+            "reasons": [
+              "NO_VERIFIED_RECEIPT"
+            ],
+            "lastAttemptAt": null,
+            "lastSuccessAt": null
+          },
+          {
+            "id": "task/steadyUp",
+            "condition": "unverified",
+            "reasons": [
+              "NO_VERIFIED_RECEIPT"
+            ],
+            "lastAttemptAt": null,
+            "lastSuccessAt": null
+          },
+          {
+            "id": "task/bigmoney",
+            "condition": "unverified",
+            "reasons": [
+              "NO_VERIFIED_RECEIPT"
+            ],
+            "lastAttemptAt": null,
+            "lastSuccessAt": null
+          },
+          {
+            "id": "task/similar",
+            "condition": "unverified",
+            "reasons": [
+              "NO_VERIFIED_RECEIPT"
+            ],
+            "lastAttemptAt": null,
+            "lastSuccessAt": null
+          },
+          {
+            "id": "task/pre",
+            "condition": "unverified",
+            "reasons": [
+              "NO_VERIFIED_RECEIPT"
+            ],
+            "lastAttemptAt": null,
+            "lastSuccessAt": null
+          },
+          {
+            "id": "task/learnall",
+            "condition": "unverified",
+            "reasons": [
+              "NO_VERIFIED_RECEIPT"
+            ],
+            "lastAttemptAt": null,
+            "lastSuccessAt": null
+          },
+          {
+            "id": "task/ztpreIngest",
+            "condition": "unverified",
+            "reasons": [
+              "NO_VERIFIED_RECEIPT"
+            ],
+            "lastAttemptAt": null,
+            "lastSuccessAt": null
+          },
+          {
+            "id": "task/kbf",
+            "condition": "unverified",
+            "reasons": [
+              "NO_VERIFIED_RECEIPT"
+            ],
+            "lastAttemptAt": null,
+            "lastSuccessAt": null
+          },
+          {
+            "id": "risk-observation",
+            "condition": "unverified",
+            "reasons": [
+              "NO_VERIFIED_RECEIPT"
+            ],
+            "lastAttemptAt": null,
+            "lastSuccessAt": null
+          },
+          {
+            "id": "plan-observer",
+            "condition": "unverified",
+            "reasons": [
+              "NO_VERIFIED_RECEIPT"
+            ],
+            "lastAttemptAt": null,
+            "lastSuccessAt": null
+          },
+          {
+            "id": "history-financial",
+            "condition": "unverified",
+            "reasons": [
+              "NO_VERIFIED_RECEIPT"
+            ],
+            "lastAttemptAt": null,
+            "lastSuccessAt": null
+          },
+          {
+            "id": "feedback",
+            "condition": "unverified",
+            "reasons": [
+              "NO_VERIFIED_RECEIPT"
+            ],
+            "lastAttemptAt": null,
+            "lastSuccessAt": null
+          },
+          {
+            "id": "model-evidence",
+            "condition": "unverified",
+            "reasons": [
+              "MODEL_APPROVAL_AND_COVERAGE_SEPARATE"
+            ],
+            "lastAttemptAt": null,
+            "lastSuccessAt": null
+          },
+          {
+            "id": "notification",
+            "condition": "unconfigured",
+            "reasons": [
+              "DELIVERY_NOT_VERIFIED"
+            ],
+            "lastAttemptAt": null,
+            "lastSuccessAt": null
+          },
+          {
+            "id": "worker-budget",
+            "condition": "normal",
+            "reasons": [
+              "OBSERVED"
+            ],
+            "lastAttemptAt": null,
+            "lastSuccessAt": null
+          },
+          {
+            "id": "scheduler",
+            "condition": "unverified",
+            "reasons": [
+              "SCHEDULER_CALLBACK_ONLY"
+            ],
+            "lastAttemptAt": null,
+            "lastSuccessAt": null
+          }
+        ]
+      },
+      "facts": [
+        "组件 18 项 · 2026-12-20 19:54:03 北京时间 · 仅核对回执，不能推断系统全部就绪",
+        "未核实 16 项 · 未配置 1 项 · 正常 1 项"
+      ]
+    }
+  }
+}

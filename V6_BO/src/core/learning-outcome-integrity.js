@@ -84,6 +84,17 @@ function temporalNext(signal){const n=signal?.nd,day=nextDay(signal?.date);retur
 function validNext(signal){return temporalNext(signal)&&typeof signal.nd.hit==='boolean';}
 function validSameDay(s){const r=s?.resolved,d=iso(s?.date);return !!d&&!badWithQuality(s)&&!badWithQuality(r)&&!badWithQuality(r?.integrity)&&!hasBadIdentity(s,s)&&!hasBadIdentity(r,s)&&tradeDay(d)&&iso(r?.date)===d&&finite(r?.nextPct)&&finite(r?.maxGain)&&typeof r?.hit==='boolean'&&typeof r?.limitUp==='boolean';}
 function hasOutcome(s){return s?.type==='auczt'?validSameDay(s):validNext(s);}
+// A retained incomplete label can be retried after its authoritative session
+// closes. Checking before then only spends the history fetch budget.
+function dueForDeepReview(signal,now=Date.now()){
+ if(!signal||typeof signal!=='object'||Array.isArray(signal)||signal.void||
+   typeof signal.code!=='string'||!/^\d{6}$/.test(signal.code)||
+   badWithQuality(signal)||hasBadIdentity(signal,signal)||!time(now)||hasOutcome(signal))return false;
+ if(time(signal.ts)&&signal.ts>now)return false;
+ const day=iso(signal.date);
+ const target=signal.type==='auczt'&&tradeDay(day)?day:nextDay(day);
+ return !!target&&now>=Date.parse(target+'T15:10:00+08:00');
+}
 function closedPoolReceipt(z,state,d,now){
  const original=z.researchEvidence,source=state.ztPoolSourceStatus;
  // A receipt before this session closed can still describe an intraday seal.
@@ -188,4 +199,4 @@ function status(signals,operation,now=Date.now()){
    independentlyVerifiedStrategyEffect:null,verifiedProductionImprovement:null,sourceAuthenticityCertified:false,
    autoPromotionApproved:false,canTrade:false,note:'标签时序及结构完整不等于真实收益或独立样本外改善；原失败、旧标签及缺口保留'}};
 }
-module.exports={currentClosedLimitPool,currentRelayRows,nextDay,tradeDay,barValid,usableSameDayBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,statusCategory,status};
+module.exports={currentClosedLimitPool,currentRelayRows,nextDay,tradeDay,barValid,usableSameDayBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,dueForDeepReview,statusCategory,status};

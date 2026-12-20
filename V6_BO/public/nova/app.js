@@ -1,3 +1,4 @@
+import {verifyAccessReceipt,verifyLoginReceipt} from './access-receipts.mjs';
 import {returnToTianshu} from './tianshu-session.mjs';
 import {createRadarNotifier} from './opportunity-radar.js';
 import {PRODUCT_GROUPS,visibleProductRows,activeProduct,distinctDestinations,workspaceSubLabel,researchNavigationIntent,createResearchNavigation} from './product-workspaces.mjs';
@@ -101,13 +102,14 @@ const transportMonitor=createTransportMonitor();
 const client=createClient({monitor:transportMonitor,onUnauthorized:()=>logout('本次授权已失效，请重新登录。')});
 let channelReader=null,configReads=null;
 const revisionHints=createRevisionHintGate();
+const verifyAccess=(path,options,data)=>verifyAccessReceipt(path,(options.method||'GET').toUpperCase(),options.body,data);
 const api=(path,options={})=>{
  if(path==='/api/settings/feishu'&&options.method==='POST'&&['save','disable','confirm'].includes(options.body?.action)){
   const end=channelReader?.beginChange();
   return client.api(path,options).finally(()=>end?.());
  }
  const reads=configReads;
- if(path!=='/api/config'||!reads)return client.api(path,options);
+ if(path!=='/api/config'||!reads)return client.api(path,options).then(data=>verifyAccess(path,options,data));
  const method=(options.method||'GET').toUpperCase();
  if(method==='GET'&&Object.keys(options).every(key=>key==='method'||key==='signal'))return reads.request(options.signal);
  // A write is never joined or retried. Reads started before/during it cannot
@@ -676,6 +678,8 @@ async function refreshAutomatically() {
 }
 function logout(message='') {
  cancelRestore();gateActionBusy=false;
+ clearTimeout(notify.timer);toast?.remove();toast=null;
+ authInfo=typeof authInfo?.hasPassword==='boolean'?{hasPassword:authInfo.hasPassword}:null;
  configReads?.stop();configReads=null;revisionHints.reset();
  favorites=[];favoritesRevision=null;favoritesReadTurn++;configListeners.clear();stockListeners.clear();stockSelectionRevision=0;recentWorkspaces.length=0;
  decisionSelection=null;decisionPayload=null;decisionPending=null;decisionReadAt=0;decisionDataListeners.clear();decisionListeners.clear();researchNavigation.clear();viewMemories.clear();activeViewKey='';for(const key of Object.keys(decisionPools))delete decisionPools[key];
@@ -728,6 +732,7 @@ function showGate(message='') {
  const mode=h('select',{'aria-label':'登录身份'},h('option',{value:'auto'},'自动识别身份'),h('option',{value:'edit'},'开发者'),h('option',{value:'view'},'只读观察者'));
  const status=note(message||'身份与设备权限由当前服务器核验。');
  const submit=formButton(settingUp?'创建口令并进入绯曜':'进入绯曜');
+ const trust=settingUp?null:h('button',{type:'submit',class:'fy-button quiet'},'信任本设备并登录');
  const code=h('input',{type:'password',inputmode:'numeric',autocomplete:'one-time-code',maxlength:6});
  const newPassword=h('input',{type:'password',autocomplete:'new-password',minlength:4,maxlength:200,required:true});
  const repeat=h('input',{type:'password',autocomplete:'new-password',minlength:4,maxlength:200,required:true});
@@ -740,21 +745,21 @@ function showGate(message='') {
    field('一次性找回凭证',emergencyKey));
  emergency.addEventListener('toggle',()=>{if(!emergency.open)emergencyKey.value='';});
  let busy=false,approvalTurn=0;
- const loginResult=async result=>{
-   if(!active())return;
-   if(result?.ok!==true)throw Error('服务端未确认本次身份');
-   if(result.pending&&result.req){const waiting=++approvalTurn;status.textContent='申请已提交，等待开发者批准此设备。';void waitApproval(result.req,()=>active()&&waiting===approvalTurn,status,signal,loginResult);return;}
-   const token=result.deviceToken||result.token;
-   if(!token)throw Error('服务端没有签发可用授权');
-   saveSession(token,result.role||'view');
-   const auth=await api('/api/lock/status',{signal});
-   if(!active())return;
-   if(!['view','edit'].includes(auth?.role)){saveSession('','');throw Error('身份尚未确认，请重新登录。');}
+ const loginResult=async (result,current=active)=>{
+   if(!current())return;
+   const receipt=verifyLoginReceipt(result);
+   if(receipt.request){const waiting=++approvalTurn;status.textContent='申请已提交，等待开发者批准此设备。';void waitApproval(receipt.request,()=>active()&&waiting===approvalTurn,status,signal,loginResult);return;}
+   // Keep the candidate out of browser storage until the server confirms its role.
+   const candidate=createClient({getToken:()=>receipt.token});
+   const auth=verifyAccess('/api/lock/status',{},await candidate.api('/api/lock/status',{signal}));
+   if(!current())return;
+   if(auth.role!==receipt.role)throw Error('身份尚未确认，请重新登录。');
+   saveSession(receipt.token,auth.role);
    authInfo=auth;await enter(auth.role);
  };
  const withGate=async run=>{
    if(busy||!active())return;
-   cancelRestore();gateActionBusy=true;approvalTurn++;busy=true;submit.disabled=redeem.disabled=reset.disabled=true;
+   cancelRestore();gateActionBusy=true;approvalTurn++;busy=true;submit.disabled=redeem.disabled=reset.disabled=true;if(trust)trust.disabled=true;
    try{await run();}
    catch(error){
      if(active()){
@@ -764,20 +769,21 @@ function showGate(message='') {
        }else status.textContent=error.message||'请求失败';
        status.className='fy-note error';
      }
-   }finally{busy=false;if(active()){gateActionBusy=false;submit.disabled=redeem.disabled=reset.disabled=false;}}
+   }finally{busy=false;if(active()){gateActionBusy=false;submit.disabled=redeem.disabled=reset.disabled=false;if(trust)trust.disabled=false;}}
  };
  const form=h('form',{onSubmit:event=>{
    event.preventDefault();
+   const path=settingUp?'/api/lock/setup':event.submitter===trust?'/api/lock/trust':'/api/lock/unlock';
    void withGate(async()=>{
      const grant=deviceOtp.take();
      const body=settingUp?{password:password.value,role:'edit',...(setupToken.value?{setupToken:setupToken.value}:{})}:
        {password:password.value,role:mode.value,fp,name:name.value||'绯曜设备',...(grant?{otpToken:grant}:{})};
      status.textContent='正在验证…';
-     const r=await api(settingUp?'/api/lock/setup':'/api/lock/unlock',{method:'POST',body,signal});
+     const r=await api(path,{method:'POST',body,signal});
      if(!active())return;
      password.value=setupToken.value='';await loginResult(r);
    });
- }},field('访问口令',password),settingUp&&field('初始化凭证（按部署要求填写）',setupToken),field('这台设备的名称',name),field('身份',mode),submit);
+ }},field('访问口令',password),settingUp&&field('初始化凭证（按部署要求填写）',setupToken),field('这台设备的名称',name),field('身份',mode),submit,trust);
  const redeem=button('兑换并登录',()=>withGate(async()=>{
    if(!/^\d{6}$/.test(code.value))throw Error('请输入六位设备授权码');
    const grant=deviceOtp.take();
@@ -811,7 +817,10 @@ async function waitApproval(request,active,status,signal,onApproved) {
    try{
      const r=await api('/api/lock/pending-status?req='+encodeURIComponent(request),{signal});
      if(!active())return;
-     if(r.token){await onApproved(r);return;}
+     if(r.state==='allowed'){
+       try{await onApproved(r,active);}catch{if(active())status.textContent='设备批准后的身份未能核验，请重新登录。';}
+       return;
+     }
    }catch(error){
      if(!active())return;
      status.textContent=error.message;
@@ -913,6 +922,7 @@ async function restoreSession(){
  // No async gap between the successful identity check and entering. Manual
  // login, logout or a newer gate aborts the earlier automatic restoration.
  if(['edit','view'].includes(status?.role)||status?.local===true&&status?.role==null)await enter(status.role||'edit');
+ else if(token)logout('本次授权已失效，请重新登录。');
  else showGate();
 }
 attachMobileViewport();

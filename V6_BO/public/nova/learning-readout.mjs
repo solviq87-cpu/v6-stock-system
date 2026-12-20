@@ -1,0 +1,105 @@
+const count=value=>Number.isSafeInteger(value)&&value>=0;
+const time=value=>Number.isSafeInteger(value)&&value>0&&value<8e15;
+const states=new Map([
+ ['unconfigured','私有研究任务未配置'],['blocked','运行条件受阻'],
+ ['needs-data','需要补充研究数据'],['awaiting-model-probe','等待本地模型摘要检查'],
+ ['ready-for-research','当前具备研究预检条件']
+]);
+const modelStates=new Map([
+ ['disabled','未启用'],['unavailable','本地模型清单不可达'],['not-probed','尚未检查'],
+ ['digest-mismatch','模型摘要不符'],['invalid-config','模型配置无效'],['verified','模型摘要已核对']
+]);
+const actions=new Map([
+ ['configure-private-research-agent','配置私有研究任务'],['check-private-configuration','核对私有研究配置'],
+ ['check-local-model-configuration','核对本地模型配置与摘要'],['probe-local-model','核对本地模型摘要'],
+ ['provide-current-day-authorized-source','补齐当前交易日授权资料'],
+ ['provide-causal-current-day-picks-and-factor-evidence','补齐当天原始选股及因子证据'],
+ ['await-independent-matured-h5-days','等待独立的五交易日结果成熟'],
+ ['await-preregistered-prefix-h5-maturity','等待预登记样本的五交易日结果成熟'],
+ ['await-global-trial-budget','等待研究运行预算'],
+ ['await-next-source-or-research-lineage','等待新来源或研究记录'],
+ ['audit-private-research-artifacts-before-retry','重试前检查私有研究档案'],
+ ['provide-sealed-prior-research-or-explicit-preregistration','补齐冻结的前序研究或预登记记录'],
+ ['run-observe-research-cycle','可安排观察研究'],['run-capture-research-cycle','可准备研究采集']
+]);
+const refusals=new Map([
+ ['busy','已有预检在运行'],['paused','研究运行检查已暂停'],
+ ['capacity-unavailable','研究工作进程容量暂不可用'],['worker-error','运行检查未完成'],
+ ['worker-exit','运行检查已停止'],['timeout','运行检查超过时限'],
+ ['start-failed','运行检查无法启动'],['invalid-evidence','配置或私有证据无法核对']
+]);
+function capacityFacts(capacity){
+ if(capacity?.scope!=='declared-worker-v8-old-generation-only'||capacity.hostCapacityCertified!==false||
+  ![capacity.active,capacity.maxWorkers,capacity.declaredOldGenerationSizeMb].every(count)||
+  typeof capacity.paused!=='boolean')return [];
+ return ['研究后台工作进程 · 当前 '+capacity.active+'，准入上限 '+capacity.maxWorkers+
+  ' · 单次检查的 V8 老生代限额 '+capacity.declaredOldGenerationSizeMb+' MiB'+(capacity.paused?' · 已暂停准入':'')];
+}
+function priorCheck(check,clock){
+ return '本次服务进程内上次通过预检 · '+(time(check?.checkedAt)&&['model-digest','research-preflight'].includes(check.kind)
+  ?clock(check.checkedAt)+(check.kind==='model-digest'?' · 模型摘要':' · 研究条件'):'无记录');
+}
+function isRuntime(r){
+ return r?.schemaVersion===1&&r.mode==='v6-learning-runtime-preflight'&&time(r.checkedAt)&&
+  r.readOnly===true&&r.researchOnly===true&&r.canTrade===false&&r.productionWeightsChanged===false&&
+  states.has(r.overall)&&modelStates.has(r.model?.status)&&r.model.inferenceVerified===false&&
+  (r.productionReady===null||r.productionReady===undefined);
+}
+export function projectLearningRuntime(data,clock,probe=false){
+ const r=data?.result;
+ if(data?.ok!==true||!isRuntime(r))throw Error('学习运行预检回执不完整');
+ const label=states.get(r.overall),model=modelStates.get(r.model.status);
+ const lastCompleted=r.lastRun?.status==='research-cycle-completed-not-certified'&&time(r.lastRun.checkTime);
+ const evidence=[
+  '读取时间 · '+clock(r.checkedAt),'研究试验 · '+label,
+  '本地模型 · '+model+(time(r.model.checkedAt)?' · '+clock(r.model.checkedAt):''),
+  '推理验证 · 未验证','生产就绪 · 未验证',
+  '最近研究周期 · '+(lastCompleted?clock(r.lastRun.checkTime)+' · 研究周期已记录，尚未认证':r.lastRun?'最近记录未确认周期完成':'无记录'),
+  priorCheck(r.lastSuccessfulCheck,clock),...capacityFacts(r.capacity)
+ ];
+ if(actions.has(r.nextAction))evidence.push('下一步 · '+actions.get(r.nextAction));
+ const insufficient=r.overall!=='ready-for-research'||(probe&&r.model.status!=='verified');
+ return {evidence,issue:insufficient?(probe?model+' · '+label:label):null};
+}
+export function learningRuntimeRefusal(data,clock){
+ const label=refusals.get(data?.reason);
+ return data?.ok===false&&label?[label,priorCheck(data.lastSuccessfulCheck,clock),...capacityFacts(data.capacity)]:null;
+}
+export function learningCardFacts(id,table,clock=value=>new Date(value).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})){
+ if(id!=='C32')return [];
+ const raw=table['/api/research/learning-runtime'];
+ if(raw?.ok===false)return learningRuntimeRefusal(raw,clock)??[];
+ if(!isRuntime(raw?.result))return [];
+ return projectLearningRuntime(raw,clock).evidence;
+}
+export function projectLearningProgress(data,expectRun=false){
+ const status=data?.status,c=status?.counts,operation=status?.operation,release=status?.evidenceReview;
+ const keys=['pending','matured','invalid','backtest','posthoc','void','malformed'];
+ if(data?.ok!==true||status?.outcomeVersion!=='calendar-final-ohlcv-v1'||
+    ![c?.total,c?.live,...keys.map(key=>c?.[key])].every(count)||c.total!==keys.reduce((sum,key)=>sum+c[key],0)||
+    c.live!==c.pending+c.matured+c.invalid||
+    release?.canTrade!==false||release.independentlyVerifiedStrategyEffect!==null||
+    !['idle','running','success','failed'].includes(operation?.state))
+  throw Error('学习计数与原始回执不一致');
+ const receipt=data.ran;
+ if(expectRun&&(!receipt||operation.state!=='success'||operation.kind!=='force'||
+   ![receipt.pending,receipt.attempted,receipt.fetched,receipt.resolved,operation.newOutcomes].every(count)||
+   receipt.fetched>receipt.attempted||receipt.attempted>receipt.pending||operation.newOutcomes>receipt.resolved))
+  throw Error('未取得与本次学习操作一致的处理回执，请先读取服务器状态');
+ const issue=expectRun&&operation.newOutcomes===0?
+  (receipt.pending?'本次未新增成熟标签':'当前没有到期证据，未新增成熟标签'):
+  !expectRun&&c.total===0?'暂无已登记学习记录':null;
+ return {status,counts:c,operation,receipt,issue};
+}
+export function projectLearningFusion(data){
+ const report=data?.report,rows=report?.rows;
+ const rate=(value,n)=>n===0?value===null:Number.isFinite(value)&&value>=0&&value<=100;
+ if(data?.ok!==true||report?.kind!=='historical-event-frequency'||report.calibrationCertified!==false||
+   report.independentHoldout!==false||typeof report.ready!=='boolean'||!count(report.fusedN)||
+   !Array.isArray(rows)||!rows.length||new Set(rows.map(row=>row?.bucket)).size!==rows.length||
+   rows.some(row=>typeof row?.bucket!=='string'||![row.rawN,row.fusedN].every(count)||
+    !rate(row.rawRate,row.rawN)||!rate(row.fusedRate,row.fusedN))||
+   rows.reduce((sum,row)=>sum+row.fusedN,0)!==report.fusedN)
+  throw Error('融合学习历史统计回执不完整');
+ return {report,issue:report.ready?null:'历史样本不足，融合效果尚未验证'};
+}

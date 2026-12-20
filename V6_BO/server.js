@@ -2937,7 +2937,8 @@ async function resolveSignalsDeepImpl(limit = 30) {
   //   ② 补拉 K 线后只调 resolveWithKline、从不调 resolveNextDay → 深回验根本产不出权威 nd。
   // ⛔ 口径：仅 auczt 走 resolved（当日），其余类型一律以 nd 为准；void 不参与。
   const needsOutcome = s => !LearningIntegrity.hasOutcome(s);
-  const pend = (S.learn.signals || []).filter(s => !s.void && needsOutcome(s));
+  const checkedAt = Date.now();
+  const pend = (S.learn.signals || []).filter(s => LearningIntegrity.dueForDeepReview(s,checkedAt));
   let changed = 0;
   // 第一轮：先用已有K线白捡一批，不消耗网络（次日口径 resolveNextDay 一并跑，它才是标定证据）
   for (const sig of pend) {
@@ -26961,6 +26962,16 @@ function handle(req, res, u, body) {
     })();
     return;
   }
+  // Validate the selectors before invoking any of the shared read-only providers.
+  if(['/api/stock-news-risk','/api/reference-strategy-stats','/api/learn-fused','/api/system/readiness','/api/risk-workbench'].includes(p)){
+    res.setHeader('Cache-Control','private, no-store');
+    const selectors=p==='/api/system/readiness'?['view']:p==='/api/stock-news-risk'?['code']:p==='/api/risk-workbench'?['account','code']:[];
+    const rejectRead=(status,error)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify({ok:false,error}));};
+    if(req.method!=='GET')return rejectRead(405,'只允许 GET 读取');
+    if([...u.searchParams.keys()].some(k=>u.searchParams.getAll(k).length!==1||
+       (k==='token'?u.searchParams.get(k)!==req.__tok:!selectors.includes(k))))
+      return rejectRead(400,'查询参数不明确或与当前会话不一致');
+  }
   if (p === '/api/stock-news-risk' && req.method === 'GET') {
     res.setHeader('Cache-Control','no-store');
     const code=u.searchParams.get('code');
@@ -28689,7 +28700,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     res.setHeader('Cache-Control','no-store');
     if(!requireEditor(res,req.__tok,req))return;
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok),{preserveConflictStatus:true});
-    const accountId=u.searchParams.get('account')||'pool',code=u.searchParams.get('code');
+    const accountId=u.searchParams.get('account')??'pool',code=u.searchParams.get('code');
     if(!['pool','pre'].includes(accountId)||code!==null&&!/^\d{6}$/.test(code))return reply(400,{ok:false,error:'原账户或标的参数无效'});
     // A durable device identity survives a short-lived session refresh without
     // storing a reusable credential in the derived notification journal.
@@ -28741,6 +28752,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         deepResearch:currentDeepResearchReport(Date.now()),
         state:newsEvidenceVisibleState(),now:Date.now(),holdingWatchFile:process.env.V6_MANUAL_HOLDING_WATCH_FILE||process.env.V6_HOLDING_WATCH_FILE||null,
         agentDir:process.env.V6_FACTOR_AGENT_DIR||null,newsRoot:process.env.V6_NEWS_EVIDENCE_DIR||path.join(__dirname,'data','news-evidence')});
+      if(!S.stocks?.length&&process.env.V6_REVIEW_QUOTES_FILE){
+        const historical=require('./src/core/risk-workbench-close-coverage').riskWorkbenchCloseCoverage(detailQuoteRows(null),result.generatedAt);
+        if(historical)result.historicalQuoteCoverage=historical;
+      }
       if(u.searchParams.get('advanced')!=='1')return reply(200,{ok:true,result});
       // Add an optional read-only projection, using existing editor and role gates.
       const requestAt=Date.now(),day=aShareCalendarDate(requestAt),replica=isReplica(),
@@ -29451,7 +29466,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if (p === '/api/reference-strategy-stats') {
     try {
       const rows = Array.isArray(S.candidatePool) ? S.candidatePool.slice(0, 6000) : [];
-      return json(res, {...V6ReferenceStrategyStats(rows, Date.now()),
+      return json(res, {...V6ReferenceStrategyStats(rows, Date.now(), {scan:S.candidateScanReceipt,sourceRows:S.candidatePool?.length}),
         sourceRows:Array.isArray(S.candidatePool)?S.candidatePool.length:null,
         truncated:Array.isArray(S.candidatePool)&&S.candidatePool.length>rows.length});
     } catch (e) {
@@ -29574,7 +29589,18 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     res.setHeader('Cache-Control','private, no-store');
     if(!requireEditor(res,req.__tok,req))return;
     if(req.method!=='GET'){res.writeHead(405,{'Content-Type':'application/json; charset=utf-8'});return res.end(JSON.stringify({ok:false,error:'仅允许GET'}));}
-    return json(res,{ok:true,result:systemReadinessFor()},req);
+    if(u.searchParams.has('view')&&u.searchParams.get('view')!=='coverage'){
+      res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'未知就绪视图'}));
+    }
+    try{
+      const report=systemReadinessFor();
+      const result=u.searchParams.has('view')?require('./src/server/card-coverage').runtimeCoverage(report):report;
+      return json(res,{ok:true,result},req);
+    }catch{
+      res.writeHead(503,{'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'组件回执核对失败'}));
+    }
   }
   if(p==='/api/opportunity-radar/receiver'){
     res.setHeader('Cache-Control','private, no-store');const edit=isEditorReq(req,''),actor=edit?'edit':roleOf(req.__tok,clientIp(req));

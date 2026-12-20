@@ -309,7 +309,8 @@ function restoreFixture(){
  const work=deferred(),calls=[];let requests=0,token='fixture-session';
  const ctx={restoreController:null,role:null,gateActionBusy:false,gateGeneration:1,authInfo:null,AbortController,getSession:()=>token,
  api:(_path,options)=>{requests++;calls.push(options.signal);return work.promise;},
- enter:async role=>{calls.push(role);ctx.role=role;},showGate:message=>calls.push(message||'gate')};
+ enter:async role=>{calls.push(role);ctx.role=role;},showGate:message=>calls.push(message||'gate'),
+ logout:()=>{token='';calls.push('logout');}};
  const restore=runFastSource(restoreFile.slice(restoreStart,restoreEnd)+'\nrestoreSession',ctx);
  return {ctx,restore,work,calls,requests:()=>requests,setToken:t=>{token=t;}};
 }
@@ -324,7 +325,7 @@ test('manual login or a newer gate supersedes old restore even if transport retu
  }
 });
 test('unknown server role cannot fall through to editor',async()=>{
- const f=restoreFixture(),a=f.restore();f.work.resolve({role:'unexpected',local:true});await a;assert.ok(f.calls.includes('gate'));assert.equal(f.ctx.role,null);
+ const f=restoreFixture(),a=f.restore();f.work.resolve({role:'unexpected',local:true});await a;assert.ok(f.calls.includes('logout'));assert.equal(f.ctx.getSession(),'');assert.equal(f.ctx.role,null);
 });
 test('network recovery cannot interrupt a manual authentication action',async()=>{
  const f=restoreFixture();f.ctx.gateActionBusy=true;await f.restore();assert.equal(f.requests(),0);

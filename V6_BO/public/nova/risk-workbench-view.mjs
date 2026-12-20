@@ -441,6 +441,7 @@ export function renderRiskWorkbench(ctx){
     const riskList=section('需要处理的事项',note(report.account.label+' · 来源读取 '+dateTime(report.generatedAt)),
       h('div',{class:'fy-metrics'},metric('需要处理',riskSummaryCount(report.summary.actionable)),metric('证据未知',riskSummaryCount(report.summary.unknown)),
         metric('风险读取时私密通知',report.runtime?.privateChannel==='configured'?'已配置':report.runtime?.privateChannel==='unconfigured'?'未就绪':'配置未知','当前配置见通道状态；无接收证据不称送达')),
+      report.summary.status==='incomplete-evidence'?note('当前风险证据不完整，仍需核验。'):null,
       riskAssessmentView(report),
       h('p',{class:'fy-signal-collection-receipt'},'筛选：'+(category[activeCategory]||'全部')+' · 原未解除风险记录 '+active.length+' / '+unresolved.length+' 条；下方另保留缺档风险，不表示已解除或安全。'),
       ...primary.map(row=>riskCard(row,report,{ctx,mutate,canAct})),

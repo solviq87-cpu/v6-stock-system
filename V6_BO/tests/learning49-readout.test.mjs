@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {projectLearningFusion,projectLearningProgress,projectLearningRuntime,learningRuntimeRefusal} from '../public/nova/learning-readout.mjs';
+import integrity from '../src/core/learning-outcome-integrity.js';
+
+test('empty learning and fusion reads preserve unknown metrics and do not describe an empty update as a result',()=>{
+ const ran={pending:0,attempted:0,fetched:0,resolved:0};
+ const operation={kind:'force',state:'success',newOutcomes:0};
+ const data={ok:true,status:integrity.status([],operation),ran};
+ assert.match(projectLearningProgress(data,true).issue,/没有到期证据/);
+ assert.match(projectLearningProgress(data).issue,/暂无已登记/);
+ assert.throws(()=>projectLearningProgress({...data,ran:{...ran,resolved:0,fetched:1}},true),/回执/);
+ const report={kind:'historical-event-frequency',calibrationCertified:false,independentHoldout:false,ready:false,fusedN:0,
+  rows:[{bucket:'40-49',rawN:0,rawRate:null,fusedN:0,fusedRate:null}]};
+ assert.match(projectLearningFusion({ok:true,report}).issue,/样本不足/);
+ assert.throws(()=>projectLearningFusion({ok:true,report:{...report,rows:[{...report.rows[0],rawRate:0}]}}),/回执/);
+});
+
+test('private capacity and last successful preflight are available without promoting the disabled or refused model',()=>{
+ const checkedAt=Date.parse('2026-12-18T15:00:00+08:00');
+ const clock=value=>new Date(value).toISOString();
+ const capacity={scope:'declared-worker-v8-old-generation-only',active:1,maxWorkers:1,
+  declaredOldGenerationSizeMb:192,hostCapacityCertified:false,paused:true};
+ const result={schemaVersion:1,mode:'v6-learning-runtime-preflight',checkedAt,readOnly:true,researchOnly:true,
+  canTrade:false,productionWeightsChanged:false,productionReady:null,overall:'unconfigured',
+  model:{status:'disabled',inferenceVerified:false},capacity,lastSuccessfulCheck:null};
+ const read=projectLearningRuntime({ok:true,result},clock,true);
+ assert.match(read.issue,/未启用/);
+ assert.ok(read.evidence.includes('生产就绪 · 未验证'));
+ assert.match(learningRuntimeRefusal({ok:false,reason:'paused',capacity,lastSuccessfulCheck:{checkedAt,kind:'research-preflight'}},clock).join('\n'),
+  /已暂停.*\n.*2026-12-18T07:00:00.*\n.*准入上限 1/);
+ assert.throws(()=>projectLearningRuntime({ok:true,result:{...result,productionReady:true}},clock),/回执/);
+});
+
+test('manual history completion waits for final target day including a weekend, and rejects invalid input',()=>{
+ const signal={code:'600000',date:'2026-12-18',type:'pool',ts:Date.parse('2026-12-18T14:00:00+08:00')};
+ assert.equal(integrity.dueForDeepReview(signal,Date.parse('2026-12-21T15:09:59+08:00')),false);
+ assert.equal(integrity.dueForDeepReview(signal,Date.parse('2026-12-21T15:10:00+08:00')),true);
+ assert.equal(integrity.dueForDeepReview({...signal,type:'auczt'},Date.parse('2026-12-18T15:10:00+08:00')),true);
+ assert.equal(integrity.dueForDeepReview({...signal,void:true},Date.parse('2026-12-21T15:10:00+08:00')),false);
+});

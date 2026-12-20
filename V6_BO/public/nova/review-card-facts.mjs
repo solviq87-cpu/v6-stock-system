@@ -225,7 +225,7 @@ export function reviewCardFacts(id,table,raw,{code,date,scan}){
  if(id==='C30'&&table['/api/research/adaptive-latest']?.status==='unconfigured')facts.push('自适应实验未配置，无验证结果。');
  if(id==='C33'){
   const r=result(raw,'/api/system/readiness'),rows=r?.components;
-  if(r?.readOnly===true&&Array.isArray(rows)&&rows.length&&rows.every(row=>typeof row?.id==='string')&&new Set(rows.map(row=>row.id)).size===rows.length)
+  if(r?.kind!=='runtime-coverage'&&r?.readOnly===true&&Array.isArray(rows)&&rows.length&&rows.every(row=>typeof row?.id==='string')&&new Set(rows.map(row=>row.id)).size===rows.length)
    facts.push('组件 '+rows.length+' 项 · 未核实 '+rows.filter(row=>row.status==='unverified').length+
     ' 项 · 未配置 '+rows.filter(row=>row.status==='unconfigured').length+' 项，不能推断系统全部就绪。');
  }

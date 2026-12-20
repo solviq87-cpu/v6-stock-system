@@ -537,11 +537,85 @@ def build():
                 item['to']==raw['lastBarDate']==scan['day'] and re.fullmatch('[a-f0-9]{64}',saved['hash']),
                 '内存及落盘原始证据不一致')
     proofs.update(dict.fromkeys(cache_routes.keys()|cache_business,chain_file))
+    access_file='fayo-1149-access-workflow.json'
+    access=json.loads(read(access_file))
+    access_actions={f'FN{i:03}' for i in [57,58,59,60,67,68,69,70,71,72]}
+    access_fields={'FD054','FD055','FD056','FD057','FD058','FD086','FD088','FD089'}
+    require(access['C13']==dict(roleRestore=True,revokedBrowserCleared=True,logoutCleared=True,widths=[1440,390])
+            and all(access['C14'][k] is True for k in ('bothOriginalForms','viewerStatusReadback',
+                    'oldEditorRejected','newEditorRestored')) and access['externalDeliveryConfigured'] is False
+            and all(access[k] for k in access_actions) and access['FD054'] is True and access['FD055']==['view','edit']
+            and access['FD056']==[False,True] and 'independent status read' in access['FD057']
+            and access['FD058']=='change-password' and access['FD086']==1 and access['FD088']=='view'
+            and access['FD089']==5 and set(access['viewerWriteDenials'])=={'/api/auth/code','/api/lock/change','/api/lock/revoke'}
+            and not access_fields.intersection(fields),'临时身份、口令及设备回执缺失，POST 不计入 297 个读取字段')
+    proofs.update(dict.fromkeys(access_actions|access_fields,access_file))
+
+    coverage_file='fayo-1149-report-coverage.json'
+    coverage=json.loads(read(coverage_file))
+    _,covered,diagnostic_tasks=evidence(tasks,report,coverage)
+    require(diagnostic_tasks=={'RT066','RT102'} and all(covered[k]=='已读取' for k in diagnostic_tasks)
+            and coverage['checks'].keys()==coverage['routes'].keys(),'原组件和研究覆盖回包不符')
+    for check in coverage['checks'].values():
+        receipt=check['receipt']
+        require(check['denied']==['anonymous','viewer','duplicate','clock','POST']
+                and receipt['readOnly'] is True and all(receipt[k] is False for k in ('canTrade','canNotify','writesAccount')),
+                '诊断身份或只读限制不符')
+    studies=coverage['checks']['/api/research/deep']['receipt']['modules']
+    health=coverage['checks']['/api/system/readiness']
+    components=health['receipt']['components']
+    require([m['task'] for m in studies]==list(range(67,73))
+            and all(m['condition']=='unknown' and m['observations']==0 and m['gaps']>0 for m in studies)
+            and len({x['id'] for x in components})==len(components)==18
+            and sum(x['condition']=='unverified' for x in components)==16
+            and sum('组件' in x for x in health['facts'])==1 and any('未核实 16 项' in x for x in health['facts']),
+            '组件或深度研究缺项没有保留')
+    for k in diagnostic_tasks:
+        routes[k]=covered[k]
+        proofs[k]=coverage_file
+
+    risk_file='fayo-1149-risk-workflow.json'
+    risk=json.loads(read(risk_file))
+    risk_tasks={'FN032','FN091'}
+    actions=risk['FN032']
+    require(risk['C09']['muted'] and risk['C09']['readback'] and risk['RT091']['unchangedStores']
+            and risk['RT091']['unknown']==risk['C09']['unknownRisk']==16
+            and risk['RT091']['status']=='incomplete-evidence' and actions['channel']=='unconfigured'
+            and actions['receiverConfirmed'] is False
+            and [x['width'] for x in actions['actions']]==[390,1440]
+            and all(x['cancelledWithoutPost'] and x['fired']==0 and x['time'] in x['display'] for x in actions['actions'])
+            and [x['width'] for x in risk['FN091']]==[390,1440],'静音与原巡检、通道或未知风险不符')
+    for x in risk['FN091']:
+        h=x['historical']
+        require(h['source']=='tencent' and h['day']==scan['day'] and h['sampleCount']==3 and
+                h['latestQuoteAt']<=h['latestReceivedAt']<=h['asOf'] and h['historicalOnly'] and not h['canTrade']
+                and not h['canNotify'] and x['current']['recent']==0 and x['status']=='unknown','历史报价不得作为当前风控')
+    proofs.update(dict.fromkeys(risk_tasks,risk_file))
+
+    learning_file='fayo-1149-learn-workflow.json'
+    learning=json.loads(read(learning_file))
+    learning_tasks={'FN098','FN100'}
+    readers=[x for x in learning['browser'] if x['role']=='edit']
+    require({(x['role'],x['width']) for x in learning['browser']}=={(r,w) for r in ('view','edit') for w in (390,1440)}
+            and any(x.get('FN100_recovered') and x.get('RT024_recovered') for x in readers)
+            and all(x['FN098']['total']==0 and x['FN100']['overall']=='unconfigured'
+                    and x['FN100']['inferenceVerified'] is False and x['FN100']['productionReady'] is None
+                    and x['FN100']['capacity']['maxWorkers']>0 and x['FN099']['resolved']==0 for x in readers)
+            and len(learning['denials'])==11 and len(learning['malformedRequests'])==8,'学习读取或无样本边界不符')
+    proofs.update(dict.fromkeys(learning_tasks,learning_file))
+    verified_batch=access_actions|access_fields|diagnostic_tasks|risk_tasks|learning_tasks
+    require(verified_batch<=tasks.keys()-signed-trading-external-outside,'工作流与锁定项重叠')
     result = []
     for k, r in tasks.items():
         entry = dict(id=k, signed=k in signed)
         issues = list(problems.get(k, []))
-        if k in ('STR04','STR05','STR09'):
+        if k in ('C13','C14'):
+            entry['reviewProof']=access_file
+        elif k in ('C09','RT091'):
+            entry['reviewProof']=risk_file
+        elif k in ('FN011','FN099','FN101','C32','RT024','RT052','RT075'):
+            entry['reviewProof']=learning_file
+        elif k in ('STR04','STR05','STR09'):
             entry['reviewProof']='fayo-1149-strategy-scope.json'
         elif k=='R06':
             entry['reviewProof']=radar_file
@@ -573,6 +647,14 @@ def build():
             status, reason = 4, 'D24' if k in external else 'E43'
         elif k == 'FN029':
             status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
+        elif k in access_actions or k in access_fields:
+            status, reason = 0, '临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递'
+        elif k in diagnostic_tasks:
+            status, reason = 0, '编辑原报告与只读覆盖视图、错误输入及双身份拒绝核验，组件和研究完整性另计'
+        elif k in risk_tasks:
+            status, reason = 0, '双宽原巡检取消、确认与零触发，三条历史报价不作实时判断，不证明通知送达'
+        elif k in learning_tasks:
+            status, reason = 0, '原学习状态和运行条件双宽读取，空样本与未配置保留，不证明推理成功'
         elif k in authority_tasks:
             status, reason = 0, '临时模拟账本审计、配置、预检、导入及状态回读，版本与拒绝路径核对，未连接券商'
         elif k in radar_tasks:

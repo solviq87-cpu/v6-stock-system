@@ -1022,6 +1022,7 @@ def main():
     modes.add_argument('--book', action='store_true', help='Check manual declarations in a new disposable instance')
     modes.add_argument('--workload', action='store_true', help='Reconcile original local queue and follow-up counts')
     modes.add_argument('--authority',action='store_true',help='Test native editor paper risk workflow on an empty temporary book')
+    modes.add_argument('--coverage',action='store_true',help='Reconcile component and research coverage against the native reports')
     modes.add_argument('--supply',action='store_true',help='Check the selected stock financial evidence through C39 and C40')
     modes.add_argument('--integrated',action='store_true',help='Exercise normal startup, original pools, stock, watch and book')
     modes.add_argument('--paging',action='store_true',help='Verify both roles on close pool and score pages')
@@ -1067,7 +1068,15 @@ def main():
                 raise TimeoutError('Temporary server did not start')
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=shutil.which('chromium'))
-                if args.authority or args.supply:
+                if args.coverage:
+                    from verify_coverage49 import verify as verify_coverage
+                    page=browser.new_page(service_workers='block')
+                    login=page.request.post(base+'/api/lock/unlock',data=dict(password=password,role='edit',fp='FAYO_QA_COVERAGE_EDITOR')).json()
+                    headers={'Authorization':'Bearer '+login['token'],'Origin':base}
+                    page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(login['token'])+");localStorage.setItem('qd_role','edit')")
+                    original=json.loads(Path(os.environ['V6_REVIEW_POOL_FILE']).read_text())['result']
+                    report=verify_coverage(page,base,password,headers,original['day'])
+                elif args.authority or args.supply:
                     from verify_supply_authority import check
                     original=json.loads(Path(os.environ['V6_REVIEW_POOL_FILE']).read_text())['result']
                     report=check(browser,base,password,original,args.authority)

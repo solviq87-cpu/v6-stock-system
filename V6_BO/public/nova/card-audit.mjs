@@ -1,3 +1,7 @@
+import {learningCardFacts} from './learning-readout.mjs';
+import {coverageFacts} from './coverage-readout.mjs';
+const coveragePaths=new Set(['/api/system/readiness','/api/research/deep']);
+import {riskAuditReadout} from './risk-audit.mjs';
 import {assistantAuditReadout,assistantAuditFacts} from './investment-assistant-view.mjs';
 import {cardReadIssue} from './card-read-integrity.mjs';
 import {labelUrl,labelFacts} from './close-labels.mjs';
@@ -23,6 +27,8 @@ const dated=new Set(['/api/decision-center/pick-review','/api/auction-review','/
  '/api/paper/execution-report','/api/close-review-evidence']);
 function routeUrl({path,url},code,date){
  const query=new URLSearchParams(url.split('?')[1]||'');
+ if(coveragePaths.has(path))return path+'?view=coverage';
+ if(path==='/api/risk-workbench')return path+'?account=pool&code='+encodeURIComponent(code);
  if(path==='/api/research/workspace')return path+'?view=archive&symbol='+code;
  if(path==='/api/research/automatic-evidence'&&date)return path+'?symbol='+code+'&view=measurements&date='+date;
  if(path==='/api/research/stock-observation-status')return path+'?view=workload';
@@ -39,6 +45,8 @@ function unavailableReason(path,value){
  if(path==='/api/fast-stock-moves'&&value?.trading===false&&value.isSnapshot===true&&value.fastStockMoves===null)
   return '非交易时段，暂无异动快照';
  if(value?.ok!==true||value.error)return null;
+ if(path==='/api/stock-news-risk'&&value.status==='unknown'&&value.canRecommend===false&&
+    value.verified===false&&value.reason==='NEWS_SNAPSHOT_UNAVAILABLE_OR_STALE')return '新闻覆盖快照缺失或过期，风险未知，不能推荐';
  const r=value.result;
  if(path==='/api/research/learning-runtime'&&r?.overall==='unconfigured'&&r.model?.status==='disabled'&&
     r.readOnly===true&&r.researchOnly===true&&r.canTrade===false)return '尚未配置研究模型，未执行学习';
@@ -129,9 +137,10 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     const value=path==='/api/investment-assistant'?assistantAuditReadout(raw):
      path==='/api/lock/pending-list'?pendingCounts(raw):
      path==='/api/reference-indexes'?projectReferenceIndexes(raw,date):raw;
+    if(coveragePaths.has(path))coverageFacts(path,raw);
     if(raw?.ok===true)diagnostics.set(path,raw);
     active.throwIfAborted();
-    if(path==='/api/kline'&&value?.code!==code){
+    if((path==='/api/kline'||path==='/api/stock-news-risk')&&value?.code!==code){
      failures.set(path,'证券代码不匹配');
      progress(++done,total);
      continue;
@@ -145,6 +154,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
    }catch(error){
     active.throwIfAborted();
     if(error.status===401||error.name==='AbortError'){batch.abort();throw error;}
+    if(path==='/api/research/learning-runtime'&&[422,503].includes(error.status)&&error.body?.ok===false&&error.body.reason)diagnostics.set(path,error.body);
     if(error.status===200&&['/api/strategy/dashboard','/api/v6/matches'].includes(path)&&
        error.body?.closeReview?.kind==='local-close-review')diagnostics.set(path,error.body);
     failures.set(path,error.status===200?'业务条件未满足':error.status?'HTTP '+Number(error.status):'请求失败或超时');
@@ -200,6 +210,9 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
   let facts;
   try{
    facts=reviewCardFacts(cardId,table,raw,{code,date,scan:state.closeScan});
+   if(cardId==='C32')facts.push(...learningCardFacts(cardId,raw));
+   for(const path of coveragePaths)if(table[path])facts.push(...coverageFacts(path,table[path]));
+   if(cardId==='C09'&&raw['/api/risk-workbench'])facts.push(...riskAuditReadout(raw['/api/risk-workbench'],code));
    if(cardId==='C39'&&table['/api/investment-assistant'])facts.push(...assistantAuditFacts(table['/api/investment-assistant']));
    if(cardId==='C37'||cardId==='C38')facts.push(...radarCardCheck(cardId,raw,{code,date}));
    if(cardId==='C06'||cardId==='C29')facts.push(...closeCardCheck(cardId,table,{code,date}));

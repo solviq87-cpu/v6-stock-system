@@ -9,7 +9,9 @@ async function deepResearchHttp(req,res,{body,url,authenticate,isReplica,root,sh
  const authority=noticeAuthorityVersion();
  const allowed=()=>{try{return authority===noticeAuthorityVersion()&&authenticate()===true&&authority===noticeAuthorityVersion();}catch{return false;}};
  if(!allowed())return reply(403,{ok:false,error:'深度研究和运行证据只对原编辑者身份开放'});
- if([...url.searchParams].length||req.headers['x-v6-research-book']&&req.headers['x-v6-research-book']!=='main')
+ const coverage=url.pathname==='/api/research/deep'&&req.method==='GET'&&
+  [...url.searchParams].length===1&&url.searchParams.get('view')==='coverage';
+ if((!coverage&&[...url.searchParams].length)||req.headers['x-v6-research-book']&&req.headers['x-v6-research-book']!=='main')
   return reply(400,{ok:false,error:'此入口只读取原主研究档案，不接受路径、时钟或账户覆盖'});
  const suffix=url.pathname.slice('/api/research/deep'.length);
  if(!['','/evidence','/alternatives','/acceptance','/capital-policy'].includes(suffix))return reply(404,{ok:false,error:'没有该研究操作'});
@@ -50,6 +52,10 @@ async function deepResearchHttp(req,res,{body,url,authenticate,isReplica,root,sh
    {authorize:()=>allowed()&&!isReplica()});
   if(!allowed()||writing&&isReplica())return reply(403,{ok:false,error:'编辑授权或实例角色已变化，请重新读取原档案'});
   if(!writing&&result.ok&&result.result?.mode==='fayo-deep-research')onReport(result.result);
+  if(coverage&&result.ok===true&&(!result.httpStatus||result.httpStatus===200)){
+   if(result.error||result.locked||result.denied)throw Error('不可用');
+   return reply(200,{ok:true,result:require('./card-coverage').researchCoverage(result.result,clock())});
+  }
   const {httpStatus,...data}=result;
   return reply(httpStatus||(data.ok?200:422),data);
  }catch{return reply(503,{ok:false,error:'研究资料暂不可用，原账户和已存证据保留'});}

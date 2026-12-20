@@ -16,6 +16,7 @@ import {projectNewsEvents} from './event-research.mjs';
 import {renderEvolution} from './evolution-view.js';
 import {marketExpansionView} from './market-expansion-view.mjs';
 import {turnoverCrowdingView} from './turnover-crowding-view.mjs';
+import {projectLearningProgress,projectLearningFusion,projectLearningRuntime,learningRuntimeRefusal} from './learning-readout.mjs';
 
 const arr=value=>Array.isArray(value)?value:[];
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
@@ -330,6 +331,8 @@ function workbench(ctx,title,description,inputs=[]){
       setScope('loading',output.firstChild?'读取中 · 下方保留此前结果，不是本次回执':'读取中 · 尚未取得本次结果');
       try{const data=await read({current:()=>current(turn)});if(!current(turn))return;const next=JSON.stringify(data);
         if(displayedAction!==button||!(options.auto||options.archive)||next!==fingerprint||!output.firstChild){output.replaceChildren(options.render?options.render(data):renderReport(data,ctx));fingerprint=next;displayedAction=button;}
+        const issue=options.resultIssue?.(data);
+        if(issue){setScope('insufficient','本次证据待补');status.textContent=issue;return;}
         const result=data?.result??data,rows=Array.isArray(result)?result:result?.items??result?.ranked??result?.rows;
         const rules=result?.research36??result;
         if(rules?.catalogVersion&&arr(rules.evaluations).length&&rules.evaluations.every(r=>['disabled','insufficient_data'].includes(r.status))){
@@ -358,7 +361,13 @@ function workbench(ctx,title,description,inputs=[]){
         const phase=researchDisplayPhase({archive:!!options.archive,explicit,missing:data?.archiveMissing===true,empty:emptyResult,archiveHash:typeof result?.archiveHash==='string'&&!!result.archiveHash});
         setScope(phase.state,phase.label);
         status.textContent=data?.archiveMissing?result.status:emptyResult?'已读取，本期没有符合条件的记录。':options.message||'已读取研究结果';}
-      catch(error){if(current(turn)){if(!explicit||error?.status===401||error?.status===403)output.replaceChildren();status.textContent=error?.name==='AbortError'?'请求已停止。':(error?.message||'请求未完成。');setScope('error',output.firstChild?'本次未完成 · 下方仅保留此前结果':'本次未完成 · 无可展示的本次结果');}}
+      catch(error){if(current(turn)){
+        if(!explicit||error?.status===401||error?.status===403)output.replaceChildren();
+        const refusal=[422,503].includes(error?.status)?options.renderRefusal?.(error.body):null;
+        if(refusal)output.replaceChildren(refusal);
+        status.textContent=error?.name==='AbortError'?'请求已停止。':(error?.message||'请求未完成。');
+        setScope('error',refusal?'本次未完成 · 下方为本次拒绝回执':output.firstChild?'本次未完成 · 下方仅保留此前结果':'本次未完成 · 无可展示的本次结果');
+      }}
       finally{if(!explicit)previewPending=false;else{explicitPending--;if(!ctx.signal?.aborted)button.disabled=false;}if(current(turn))options.onSettled?.();}
     }
     const button=btn(label,()=>run(handler,true),options.kind||'secondary');
@@ -872,26 +881,51 @@ function backtestBench(ctx,experimentsOnly){
   paper.action('追加历史至模拟账本',async()=>{const input=await historyInput();if(input.observation)return preview(input);return request(ctx,'/api/research/paper-account',{accountId:account.value.trim(),action:'append',history:input.history||input,...(input.paperConfig?{config:input.paperConfig}:{})});});
   root.append(paper.body);return root;
 }
-function learningCount(value){return Number.isSafeInteger(value)&&value>=0?value:'未知';}
 function learningStatus(ctx){
   const root=n('div',undefined,'fy-stack'),limit=input('number','30',{min:'1',max:'60',step:'1'}),progress=workbench(ctx,'学习进度与复访','只把具备独立目标日证据的研究计入完成；历史匹配频率与实际收益分开。',[field('本次最多处理',limit)]);
-  const render=data=>{const s=data?.result??(typeof data?.status==='object'&&data.status!==null?data.status:data),c=s?.counts||{};return append(n('div',undefined,'fy-stack'),metrics([['总记录',learningCount(c.total)],['待到期',learningCount(c.pending)],['已成熟记录',learningCount(c.matured)],['无效证据',learningCount(c.invalid)]]),n('p','成熟记录数不等于独立成熟样本数，也不证明预测能力提高。独立性和样本外效果以原验证报告为准。','fy-note'),n('p','待到期表示尚不能评价；无效证据不是预测错误，成熟也不是预测正确。正确、错误及独立样本数量不能从这四项计数推算。','fy-note'),data.ran&&facts([['处理前待补证',learningCount(data.ran.pending)],['尝试补采代码',learningCount(data.ran.attempted)],['成功补采代码',learningCount(data.ran.fetched)],['结果更新次数（非独立样本数）',learningCount(data.ran.resolved)]]),professionalDetail('完整学习记录、验证依据与限制',evidenceTree(s)));};
+  const render=(data,run=false)=>{
+    const {status,counts:c,receipt,operation}=projectLearningProgress(data,run);
+    return append(n('div',undefined,'fy-stack'),metrics([['总记录',c.total],['待回验',c.pending],['已成熟记录',c.matured],['无效证据',c.invalid]]),
+      n('p','成熟记录表示研究标签已齐。独立样本与样本外效果须核对原验证报告。','fy-note'),
+      receipt&&facts([['处理前待补证',receipt.pending],['尝试补采代码',receipt.attempted],
+        ['成功补采代码',receipt.fetched],['结果更新次数',receipt.resolved],['新增去重成熟标签',operation.newOutcomes]]),
+      professionalDetail('完整学习记录、验证依据与限制',evidenceTree(status)));
+  };
   const close=ctx.state?.closeScan,url=labelUrl(close);
   if(url&&ctx.canEdit)progress.action('核对收盘样本标签',()=>request(ctx,url),{
    render:r=>append(n('div',undefined,'fy-stack'),...labelFacts(r,close).map(line=>n('p',line)))});
-  progress.action('读取学习进度',()=>request(ctx,'/api/learn-status'),{render,auto:true});
-  progress.action('处理已到期证据',()=>{const value=Number(limit.value);if(!Number.isInteger(value)||value<1||value>60)throw Error('每次处理数量需要在1到60之间。');return request(ctx,'/api/learn-status',{force:true,limit:value});},{render});root.append(progress.body);
+  progress.action('读取学习进度',()=>request(ctx,'/api/learn-status'),{
+    render,resultIssue:data=>projectLearningProgress(data).issue,auto:true});
+  progress.action('处理已到期证据',()=>{
+    const value=Number(limit.value);
+    if(!Number.isInteger(value)||value<1||value>60)throw Error('每次处理数量需要在1到60之间。');
+    if(!confirm('确认检查已到期证据？缺少的目标日历史K线会尝试补采。'))throw Error('本次未提交学习处理。');
+    return request(ctx,'/api/learn-status',{force:true,limit:value});
+  },{render:data=>render(data,true),resultIssue:data=>projectLearningProgress(data,true).issue});
+  root.append(progress.body);
+  const fusion=workbench(ctx,'融合学习历史校验','按历史信号档位呈现记录数与命中频率。独立样本外校验尚未提供。');
+  fusion.action('读取融合学习校验',()=>request(ctx,'/api/learn-fused'),{
+    resultIssue:data=>projectLearningFusion(data).issue,
+    render:data=>{
+      const {report}=projectLearningFusion(data);
+      return box('历史事件统计','目标事件 · '+report.target,dataTable([
+        ['档位',r=>r.bucket],['原值记录',r=>r.rawN],['原值命中率',r=>r.rawRate==null?'未知':r.rawRate+'%'],
+        ['融合记录',r=>r.fusedN],['融合命中率',r=>r.fusedRate==null?'未知':r.fusedRate+'%']
+      ],report.rows));
+    }
+  });
+  root.append(fusion.body);
   const runtime=workbench(ctx,'本地研究运行条件','当前预检、模型摘要与上次运行记录分别呈现，不把历史成功当作后台仍在运行。');
-  const runtimeReport=data=>{
-    const r=data.result||data;
-    return box('运行预检 · '+clock(r.checkedAt),'本地模型摘要一致不能证明推理可用。',
-      facts([['研究配置',({unconfigured:'未配置',configured:'已配置',invalid:'无效'})[r.configuration?.status]||r.configuration?.status],
-        ['本地模型',({disabled:'未启用',unavailable:'不可用','not-probed':'尚未检查','digest-mismatch':'摘要不符'})[r.model?.status]||r.model?.status],
-        ['模型核对时间',clock(r.model?.checkedAt)],['推理验证',r.model?.inferenceVerified===true?'有证据':'未验证'],
-        ['原始状态',r.overall],['待办',r.nextAction]]),detail('原始预检与运行档案',evidenceTree(r)));
-  };
-  runtime.action('检查当前运行条件',()=>request(ctx,'/api/research/learning-runtime'),{render:runtimeReport});
-  runtime.action('核对本地模型摘要',()=>request(ctx,'/api/research/learning-runtime',{probeModel:true}),{render:runtimeReport});
+  const runtimeOptions=probe=>({
+    render:data=>box('运行预检',null,...projectLearningRuntime(data,clock,probe).evidence.map(line=>n('p',line))),
+    resultIssue:data=>projectLearningRuntime(data,clock,probe).issue,
+    renderRefusal:data=>{
+      const receipt=learningRuntimeRefusal(data,clock);
+      return receipt?box('研究运行检查暂未完成',null,...receipt.map(line=>n('p',line))):null;
+    }
+  });
+  runtime.action('检查当前运行条件',()=>request(ctx,'/api/research/learning-runtime'),runtimeOptions(false));
+  runtime.action('核对本地模型摘要',()=>request(ctx,'/api/research/learning-runtime',{probeModel:true}),runtimeOptions(true));
   runtime.action('读取研究代理状态',()=>request(ctx,'/api/research/agent-status'));root.append(runtime.body);return root;
 }
 function learning(ctx){
