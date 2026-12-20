@@ -169,6 +169,7 @@ export function renderRecords(ctx){
   for(const[k,v]of Object.entries(extra))q.set(k,String(v));return q;
  }
  async function read(extra={}, {automatic=false}={}){
+  if(!automatic)clearTimeout(filterTimer);
   // Ordinary background reads are not new user intent. In particular they
   // cannot silently cancel a previously requested, explicitly frozen export.
   stopFileReads();
@@ -197,6 +198,8 @@ export function renderRecords(ctx){
  }
  async function write(payload,after){
   if(busy||ctx.signal?.aborted||ctx.role!=='edit')return null;
+  // A pending filter refresh must not invalidate this write before its receipt arrives.
+  clearTimeout(filterTimer);
   stopFileReads();
   if(historical()){notice('历史回放只读；清空历史时点后可保存。','error');return null;}
   if(!canEdit){notice('当前身份没有研究编辑权限。','error');return null;}

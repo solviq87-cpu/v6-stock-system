@@ -51,7 +51,9 @@ function runWorkspaceJob(payload,{authorize,connected}={}){
  const boundAuthorize=()=>{try{return sameAuthority()&&typeof authorize==='function'&&authorize()===true&&sameAuthority();}catch{return false;}};
  const revoked=()=>({ok:false,httpStatus:403,error:'原实例角色已撤销，本次研究结果不再用于当前请求，已存档案保留'});
  const readOnly=!requiresCommitPermit(payload)&&!payload.input&&['home-account-read','daily-pick-read','scan-stage-read','radar-next-session-read','radar-strategy-cohort-read','shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research','capital-background'].includes(payload.action);
- const edit=['shortline','manual-loop'].includes(payload.action)&&Boolean(payload.input)||['shortline-manual-ledger','fund-batch-archive','research-disk','daily-pick-freeze','daily-pick-producer-freeze','daily-pick-update','intelligence-feedback','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||payload.action==='evidence-workbench'&&Boolean(payload.input);
+ // Queue admission and commit authorization must classify the same writes.
+ // In particular, review/preset requests carry guardWorkspaceWrite at HTTP entry.
+ const edit=requiresCommitPermit(payload);
  const key=readOnly?authority+'/'+epoch+'/'+JSON.stringify(payload):null;
  const shared=key&&reads.get(key);
  if(shared){

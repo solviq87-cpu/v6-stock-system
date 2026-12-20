@@ -3,6 +3,7 @@ import argparse
 import collections
 import csv
 import hashlib
+import math
 import json
 from pathlib import Path
 import re
@@ -1659,8 +1660,39 @@ def build():
             and all(re.fullmatch('[0-9a-f]{64}',d131[k]) for k in ('hash','rawHash'))
             and d131['readback'] and d131['viewerBlocked'] and d131['providerSwitchCleared']
             and d131['cancelledWrites']==d131['pushCalls']==0,'冻结页面逐股实体采集与归档回读不符')
+    file132,d132=receipt('forward-seal')
+    origin132,model132,seal132=d132['input'],d132['report'],d132['receipt']
+    bars132=origin132['bars']
+    hash132={k:v for k,v in origin132.items() if k not in
+             ('inputFingerprint','freezeDeadline','researchOnly','canTrade','canNotify','productionWeightsChanged')}
+    digest132=hashlib.sha256(json.dumps(hash132,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+    require(digest132==origin132['inputFingerprint']==model132['inputFingerprint']
+            and origin132['symbol']==model132['symbol']==prior131['symbol'] and len(bars132)==120
+            and origin132['provider']==model132['provider']=='tencent' and origin132['priceBasis']=='unadjusted'
+            and origin132['originDate']==model132['originDate']==bars132[-1]['date']==prior131['day']
+            and bars132[-1]['close']==prior131['close'] and all(b['knownAt']<=origin132['asOf'] for b in bars132)
+            and origin132['asOf']<=origin132['inputRecordedAt']<=model132['generatedAt']<origin132['freezeDeadline']
+            and model132['model']['id']=='LogDrift20' and seal132['ok'] and not seal132['reused']
+            and seal132['researchOnly'] and not any(seal132[k] for k in ('canTrade','canNotify','productionWeightsChanged'))
+            and d132['replayed'] and not d132['pushCalls'] and len(d132['rows'])==len(model132['forecasts'])==2,
+            '同股复核、固定输入、模型时钟或封存回执不符')
+    days132=origin132['tradeDates']
+    ix132=days132.index(origin132['originDate'])
+    require([b['date'] for b in bars132[-21:]]==days132[ix132-20:ix132+1]
+            and sorted(x['horizon'] for x in d132['rows'])==[1,5],'原输入缺连续价格或目标期限')
+    for r in d132['rows']:
+        h=r['horizon']
+        point=bars132[-1]['close']*(bars132[-1]['close']/bars132[-21]['close'])**(h/20)
+        forecast=next(x for x in model132['forecasts'] if x['horizon']==h)
+        require(r['point']==forecast['point'] and math.isclose(point,r['point'],rel_tol=1e-12)
+                and r['id']==seal132['forecastId'] and r['runId']==origin132['runId']
+                and r['targetDate']==forecast['targetDate']==days132[ix132+h] and r['inputFingerprint']==digest132
+                and model132['generatedAt']<=r['recordedAt']<origin132['freezeDeadline']
+                and r['status']=='pending' and r['actual'] is None and r['absoluteError'] is None,
+                '封存报告逐期限回读、独立复算或未到期状态错误')
     batch={}
     for ids,file,reason in [
+        (['FN077'],file132,'复用已验证的原模板与偏好，档案页复核腾讯 600519 实际 120 根，导出固定输入运行现有 20 日对数漂移基线，开盘前封存 1、5 日预测并回读、幂等重放。尚未到期，不计命中或收益。'),
         (['FN078'],file131,'C26 编辑实点腾讯 600519 未复权 120 根，确认后一次采集，工作区封存，逐根回读相符。取消、只读及换来源清空已验证。未取上下文，不计入即时核价。'),
         (['SYS35'],file130,'四份原件逐字节恢复历史校验链，候选另验摘要，原80项452条件离线核验。工作线程回读后复验权限，双宽实操删除后重放旧保存，未复活模板。原签收不变。'),
         (['C17'],file127,'按原要求核对交易日、成分有效范围、所选个股及指数日期。冻结页同批次行业摘录、300078 日线与四指数历史实证，拒错批次。缺同日板块净额列未知，不扩展为全板块或实时验证。'),

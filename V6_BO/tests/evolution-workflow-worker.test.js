@@ -100,3 +100,18 @@ test('only unguarded archive reads share in-flight results across callers',async
   assert.equal((await runWorkspaceJob(request,{authorize:()=>false})).httpStatus,403);
  }
 });
+
+test('guarded review and settings use a single queued edit slot behind archive reads',async t=>{
+ const root=storage(t);
+ for(const action of ['review','settings']){
+  const read=runWorkspaceJob({action:'shortline',root,book:'main',replica:false});
+  let allowed=true;
+  const payload={action,root,guardWorkspaceWrite:true,input:{}};
+  const pending=runWorkspaceJob(payload,{authorize:()=>allowed});
+  const second=runWorkspaceJob(payload,{authorize:()=>true});
+  allowed=false;
+  assert.equal((await second).code,'WORKSPACE_BUSY');
+  assert.equal((await read).ok,true);
+  assert.equal((await pending).httpStatus,403);
+ }
+});
