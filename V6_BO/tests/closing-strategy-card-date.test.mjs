@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {closedPoolArchiveState as state,verifiedEmptyPool} from '../public/nova/market.js';
+import {closedPoolArchiveState as state,verifiedEmptyPool,emptyPoolOutcome} from '../public/nova/market.js';
 const friday='20261211';
 test('old archives are historical even when their original scope declared complete and empty',()=>{
  assert.deepEqual(state({snapshotDay:'20261207',completeForScope:true,count:0},friday),{state:'historical',day:'2026-12-07'});
@@ -39,4 +39,22 @@ test('Nova and Muse need explicit dated evidence before describing an empty scop
  assert.equal(empty({},'quant'),false);
  assert.equal(empty({scanCoverage:{zeroHitsVerified:true}},'quant'),true);
  assert.equal(empty({scanCoverage:{zeroHitsVerified:true,completeForScope:false}},'quant'),false);
+});
+
+test('a missing pool, an incomplete scan and an explicitly evaluated zero remain distinct',()=>{
+ const classify=patch=>{
+  const data={snapshotDay:friday,items:[],...patch};
+  return emptyPoolOutcome(data,'auction',state(data,friday)).state;
+ };
+ assert.equal(classify({}),'unjudged');
+ assert.equal(classify({ran:false}),'not-run');
+ assert.equal(classify({status:'not-run',ran:true}),'unjudged');
+ assert.equal(classify({status:'not-ready'}),'unjudged');
+ const zero={count:0,ran:true,judged:true,completeForScope:true,totalScanned:36};
+ assert.equal(classify(zero),'zero-hit');
+ for(const change of [{ran:false},{judged:false},{stale:true},{rows:[{}]},{nextCursor:'later'},
+  {undecided:1},{missingInputs:null},{withoutInputs:4},{pending:true},{evaluated:0},{status:'error'}]){
+  assert.equal(classify({...zero,...change}),'unjudged');
+  assert.equal(classify({...zero,scanCoverage:change}),'unjudged');
+ }
 });

@@ -6,7 +6,7 @@ import {createExpiryRepaint} from './ui.js';
 import {groupRoles} from './stock-roles.js';
 import {projectForwardTracking,requirePoolReady,firstSealTime,limitReasonEvidence,reviewSupplier} from './market-evidence.js';
 import {createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,assertAuthoritySnapshot,createClient,createWorkspaceReader} from './client.js';
-import {forwardObservationPanel,marketOverviewCards,nextPlanCards,closingWatch,closingWatchPanel,fastMovesPanel,renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,verifiedEmptyPool,systemPicks} from './market.js';
+import {forwardObservationPanel,marketOverviewCards,nextPlanCards,closingWatch,closingWatchPanel,fastMovesPanel,renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,emptyPoolOutcome,systemPicks} from './market.js';
 const {api}=createClient({onUnauthorized:()=>{retireNavigation();document.body.replaceChildren();location.replace('/nova/index.html')}});
 const main=$('#main'), num=(n,u='')=>Number.isFinite(n)?n.toLocaleString('zh-CN',{maximumFractionDigits:4})+u:'未知';
 const stamp=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15?new Date(t+28800000).toISOString().slice(0,19).replace('T',' '):'时点未知';
@@ -1118,7 +1118,8 @@ function poolReadout(data,def,box){
  const scope=closedPoolArchiveState(data,state.closeSession?.day);
  const raw=rowsFrom(data);
  const message=msg=>{box.textContent=msg+' · '+def[1]+' · '+def[3]};
- if(data.freezeUnavailable===true)return message(data.note||'当日尚无盘中归档');
+ const outcome=emptyPoolOutcome(data,def[0],scope);
+ if(data.freezeUnavailable===true||!raw.length&&outcome.state==='not-run')return message(outcome.label);
  if(def[0]==='auction'&&data.auctionEvidence?.stale===true&&!state.closeSession)
   return message(data.auctionEvidence.reason||'竞价依据待核实，暂不作为当日结果');
  if(!day||scope.state==='date-conflict'||day>state.marketClock.day)return message(raw.length?'日期缺失或冲突，已隔离':'缺可验证日期和扫描回执，不能判作零命中');
@@ -1126,9 +1127,9 @@ function poolReadout(data,def,box){
  const rejected=raw.length-items.length;
  if(!items.length&&!rejected&&def[0]==='conditions'){
   const batch=rulesBatch(state.myrules,day);
-  if(batch?.count===0)return message(day+' · 送评 '+batch.scanned+' 只，符合体系 0 只，结论待核对 '+batch.undecided+' 只，输入不足未送评 '+batch.withoutInputs+' 只。仅限本批次，非全市场结论');
+  if(batch?.count===0)return message(day+' · 送评 '+batch.scanned+' 只，'+(batch.undecided||batch.withoutInputs?'未判定，尚无已确认命中':'送评范围内零命中')+'，结论待核对 '+batch.undecided+' 只，输入不足未送评 '+batch.withoutInputs+' 只。仅限本批次，非全市场结论');
  }
- if(!items.length)return message(rejected?'存在重复、冲突或跨日记录，未作为有效结果':verifiedEmptyPool(data,def[0],scope)?day+' · 本次已完成范围内零命中':'未取得完整扫描回执，不能判作零命中'+(data.note?' · 来源说明 '+data.note:''));
+ if(!items.length)return message(rejected?'存在重复、冲突或跨日记录，未作为有效结果':day+' · '+outcome.label);
  const provider=archive?state.ztReviewPoolMeta?.source:def[3];
  selection=items.map(r=>({...r,fromPool:def[1],poolSource:provider,poolDay:day,archive}));
  const held=items.filter(r=>r.heldRecord||r.currentSourceConfirmed===false).length;

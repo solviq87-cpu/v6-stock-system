@@ -1299,6 +1299,15 @@ def build():
     partial.update(dict.fromkeys(['FN038','FN039'],replica_file))
     partial['FN117']=book_file
     partial['SYS21']=restore_file
+    empty_file,empty89=receipt('empty-pools')
+    expected89={(role,key) for role in ('view','edit') for key in
+                ('conditions','trend','scan','steady','smallyang','pre','buzhang')}|{('edit','wash')}
+    require(len(empty89['rows'])==len(expected89) and not empty89['pushCalls']
+            and not empty89['verifiedZeroObserved'] and not empty89['explicitNotRunObserved']
+            and {(r['role'],r['key']) for r in empty89['rows']}==expected89
+            and all('未判定' in r['message'] and scan['day'] in r['message'] and '零命中' not in r['message']
+                    for r in empty89['rows']),'空池回执或未判定状态不符')
+    partial['EV08']=empty_file
     partial['FD017']=log_file
     review_file,review88=receipt('rules-turnover')
     receipts88={w['code']:w for w in scan['turnoverChecks']}
