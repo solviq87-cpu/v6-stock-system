@@ -1711,8 +1711,14 @@ def build():
             and ingest134==dict(shapes99['ingest'],added=0)
             and d134['codes']==[r['code'] for r in shapes99['results']['ztpre']['items']],
             '重启后形态样本重复、结果变动或缺失')
+    file140,d140=receipt('device-grant')
+    require(d140==dict(temporaryInstallation=True,notifications=0,pages=[
+        dict(width=w,role='view',initialEmpty=True,matched=True,redeemed=True,changedRoleCleared=True,
+             changedConfirmationCancelled=True,hidden=True,expiredWithBrowserClock=True) for w in (1440,390)]),
+        '授权显示、切换身份、兑换或清除不符，禁止存档实际授权码')
     batch={}
     for ids,file,reason in [
+        (['FD087'],file140,'临时实例双宽浏览器逐值核对六位授权码，另一会话实际兑换为只读。切换身份、取消旧确认、手动隐藏与浏览器时钟过期均清除。未保存授权码。POST 不计入297项读取字段。'),
         (['SYS17'],file134,'承接SYS07多版原始日线。重启读取同花顺历史及形态库，5566只再次入库未重复新增，382604条及前20顺序保持。竞价主档最新1500条与完整镜像的等长修复、丢失、损坏和连续重启为受控验证，不代表盘中信号。'),
         (['SYS07'],file133,'研究档案按原写入截点和观察摘要复原。600519 腾讯未复权从120根扩为250根，原文件不变，页面逐根复核旧版，新增历史仅在第二次采集可知。同刻更正、后链损坏另有受控验证。'),
         (['FN077'],file132,'复用已验证的原模板与偏好，档案页复核腾讯 600519 实际 120 根，导出固定输入运行现有 20 日对数漂移基线，开盘前封存 1、5 日预测并回读、幂等重放。尚未到期，不计命中或收益。'),

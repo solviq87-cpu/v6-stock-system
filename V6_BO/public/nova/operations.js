@@ -1539,17 +1539,42 @@ function security(ctx) {
     }
     const role=select('role',[['view','只读观看'],['edit','编辑管理']],'view');
     const codeBox=notice('');
+    role.setAttribute('aria-label','授权身份');
+    codeBox.dataset.deviceGrant='hidden';
+    let version=0,expiry=null,confirmation=null;
+    const hide=()=>{
+      version++;
+      clearTimeout(expiry);
+      codeBox.textContent='';
+      codeBox.dataset.deviceGrant='hidden';
+      confirmation?.remove();
+      confirmation=null;
+    };
+    role.addEventListener('change',hide);
     host.append(panel('另一台设备登录','授权码五分钟内有效，可使用一次。',field('授权身份',role),
       action('生成一次性授权码',()=>{
-        const requestedRole=role.value;
-        review(ctx,host,'生成设备授权码','将签发'+(requestedRole==='edit'?'编辑':'只读')+'授权码。',async()=>{
+        hide();
+        const requestedRole=role.value,issuedVersion=version;
+        const label=requestedRole==='edit'?'编辑':'只读';
+        const current=()=>issuedVersion===version&&role.value===requestedRole&&!ctx.signal?.aborted&&
+          host.isConnected&&confirmation?.isConnected;
+        confirmation=review(ctx,host,'生成设备授权码','将签发'+label+'授权码。',async()=>{
+          if(!current())throw Error('授权身份已变更，请重新确认。');
+          const start=performance.now();
           const r=await mutation(ctx,'/api/auth/code',{role:requestedRole});
-          if(r?.ok!==true||!r.code)throw Error('未收到授权码');
-          if(!ctx.signal?.aborted)codeBox.textContent='临时授权码 '+text(r.code)+' · '+text(r.expMin)+' 分钟内有效';
+          if(!current())return {msg:'授权请求已结束，原回执已隐藏。'};
+          if(r?.ok!==true||r.role!==requestedRole||r.expMin!==5||typeof r.code!=='string'||!/^[1-9]\d{5}$/.test(r.code))
+            throw Error('授权回执的身份、有效期或格式不符，未显示授权码。');
+          const remaining=r.expMin*60000-(performance.now()-start);
+          if(!(remaining>0))throw Error('授权码已过期，请重新生成。');
+          codeBox.textContent=label+'临时授权码 '+r.code+' · 自签发起 '+r.expMin+' 分钟内有效';
+          codeBox.dataset.deviceGrant='visible';
+          expiry=setTimeout(hide,remaining);
           return {msg:'设备授权码已生成'};
         });
-      }),codeBox,action('隐藏授权码',()=>{codeBox.textContent='';},'quiet')));
-    ctx.signal?.addEventListener('abort',()=>{codeBox.textContent='';},{once:true});
+      }),codeBox,action('隐藏授权码',hide,'quiet')));
+    ctx.signal?.addEventListener('abort',hide,{once:true});
+    window.addEventListener('pagehide',hide,{signal:ctx.signal});
     return host;
   });
 }
