@@ -27726,7 +27726,9 @@ function handle(req, res, u, body) {
     // 只有在本人已持开发者身份时才给，避免匿名者据此推断我方口令变更频次。
     const _diagGen = (role0 === 'edit') ? { gen: Number((accessSecret && accessSecret.gen) || 0), viewGen: Number((viewStore() && viewStore().gen) || 0) } : null;
     // 密码只存哈希，状态接口不返回密码明文；开发者只可查看超时策略。
+    if(role0==='edit')bindReadRole(tok0);
     const _devOnly = (role0 === 'edit') ? {
+      editableFiles:EDITABLE_SRC,
       viewIdleHours:viewIdleMs()/3600000,
       installedSource:RUNNING_RELEASE.status==='captured-installed-source'&&RUNNING_RELEASE.processId===process.pid
         &&/^[a-f0-9]{40}$/.test(RUNNING_RELEASE.sourceSha||'')?RUNNING_RELEASE.sourceSha:null

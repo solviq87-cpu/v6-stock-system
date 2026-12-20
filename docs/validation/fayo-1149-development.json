@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 804,
-    "已完成开发、等待集成": 166,
+    "已完成开发及验证": 807,
+    "已完成开发、等待集成": 165,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 187,
+    "仍需实际开发": 185,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -380,7 +380,6 @@
       "integration": [
         "C13",
         "C16",
-        "C33",
         "FD066",
         "FD071",
         "FD072",
@@ -402,8 +401,6 @@
         "SYS49"
       ],
       "development": [
-        "C14",
-        "C34",
         "FN061",
         "FN073",
         "FN074",
@@ -447,7 +444,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 351,
+  "candidateVerified": 354,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -3420,8 +3417,9 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-access-workflow.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-settings-visibility.json",
+      "state": 1,
+      "basis": "隔离原表单两种口令不一致阻断并取消清空，结合原双身份实际改密、编辑重新登录与观看口令回读。未验证外部验证码投递。"
     },
     {
       "id": "C15",
@@ -3624,8 +3622,9 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-settings-readback.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-settings-visibility.json",
+      "state": 1,
+      "basis": "双宽诊断及本次标签核对。安装提交未知保持未知，不用版本标签替代部署证据。未绑定号码无实值。"
     },
     {
       "id": "C34",
@@ -3635,8 +3634,9 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-recovery-access.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-settings-visibility.json",
+      "state": 1,
+      "basis": "服务端编辑授权清单与页面可选范围一致。观看无清单、无控件。按原范围只验授权与限制，不读文件内容。"
     },
     {
       "id": "C35",

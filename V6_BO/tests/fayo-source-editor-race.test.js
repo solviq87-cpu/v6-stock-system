@@ -6,7 +6,7 @@ function fixture(){
  const context={editor:()=>true,el,select:(name,_options,value)=>Object.assign(el('select',{name}),{value}),notice:()=>el('note'),panel:(_title,_desc,...children)=>el('panel',{},...children),action:(label,fn)=>{const b={click:fn};buttons.set(label,b);return b;},request:(_ctx,path)=>new Promise(resolve=>reads.push({path,resolve})),mutation:async(_ctx,path,body)=>{writes.push({path,body});return{ok:true,time:1,file:body.file,revision:"b".repeat(64)};},review:(_ctx,_host,_title,_desc,run)=>{review={run};},download(){},text:String};
  const source=fs.readFileSync(require.resolve('../public/nova/operations.js'),'utf8'),start=source.indexOf('function sourceTools('),end=source.indexOf('function releaseTools(',start);assert.ok(start>=0&&end>start);
  vm.createContext(context);vm.runInContext(source.slice(start,end)+'\nthis.make=sourceTools;',context);
- const abort=new AbortController();context.make({signal:abort.signal,notify(){}});
+ const abort=new AbortController();context.make({auth:{role:"edit",editableFiles:["public/nova/app.js","public/nova/market.js","public/nova/research.js"]},signal:abort.signal,notify(){}});
  return{file:nodes.find(n=>n.tag==='select'),content:nodes.find(n=>n.tag==='textarea'),buttons,reads,writes,abort,get review(){return review;}};
 }
 test('native source editor excludes a late response from the previous file',async()=>{

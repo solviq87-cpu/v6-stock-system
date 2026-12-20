@@ -1342,8 +1342,16 @@ def build():
             and inbox103['queueRead']==['empty','unreadable','empty']
             and inbox103['invalidSnapshots']==4 and inbox103['invalidWritesDenied']==['publish','update']
             and inbox103['commandCreated'] is False and inbox103['pageWrites']==[],'发布边界缺失')
+    visibility_file,settings104=receipt('settings-visibility')
+    require([(r['role'],r['files'],r['sourceReads']) for r in settings104]==[('edit',20,0),('view',0,0)]
+            and settings104[0]['frontend']==settings104[0]['backend']=='20261217ao'
+            and settings104[0]['installed']=='unknown' and settings104[0]['mismatchBlocked']==2
+            and settings104[0]['changes']==[],'编辑与观看设置权限、版本或确认操作不符')
     batch={}
     for ids,file,reason in [
+        (['C14'],visibility_file,'隔离原表单两种口令不一致阻断并取消清空，结合原双身份实际改密、编辑重新登录与观看口令回读。未验证外部验证码投递。'),
+        (['C33'],visibility_file,'双宽诊断及本次标签核对。安装提交未知保持未知，不用版本标签替代部署证据。未绑定号码无实值。'),
+        (['C34'],visibility_file,'服务端编辑授权清单与页面可选范围一致。观看无清单、无控件。按原范围只验授权与限制，不读文件内容。'),
         (['C35','RT053','RT054','RT055','RT056'],inbox_file,'原范围仅核权限与流程边界。隔离实例双端读取空箱、损坏与恢复，核对观看拒绝、方法及身份冲突、非法提交拒绝。未创建指令、发布或通知。'),
         (['C05','C06'],marks_file,'双端按真实回包逆序核对搜索和前导零，同股两日标注与日线逐日同批，观看无私有成交，结合原图表及逐根量价核验。历史报价时点按契约保留空值。'),
         (['POOL12','POOL16'],boards_file,'同批510只按原策略复算。两身份从目录和聚合页核对趋势轨道与小阳线排序、指标、风险及详情。量价代理仅供历史研究。'),

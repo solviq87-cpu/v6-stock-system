@@ -272,10 +272,11 @@ function context(signal,researchLink=null) {
   },
   get transportDiagnostics(){
    if(role!=='edit')return null;
-   const label=v=>typeof v==='string'&&/^[A-Za-z0-9._-]{1,100}$/.test(v)?v:null;
+   const label=v=>typeof v==='string'&&/^[A-Za-z0-9._-]{1,100}$/.test(v)&&
+    !/^(?:unknown|undefined|null|none|n\.?a\.?|[-_.]+)$/i.test(v)?v:null;
    const frontend=label(document.querySelector('meta[name="application-version"]')?.content),backend=label(authInfo?.appVer);
    return {...transportMonitor.snapshot(),networkHint:navigator.onLine!==false,lastStateRead:lastRead||null,
-    version:{frontend,backend,installedSource:/^[a-f0-9]{40}$/.test(authInfo?.installedSource||'')?authInfo.installedSource:null,revision:label(document.querySelector('meta[name="frontend-revision"]')?.content),status:!frontend||!backend?'unknown':frontend===backend?'label-match':'mismatch'}};
+    version:{frontend,backend,installedSource:/^(?!0{40}$)[a-f0-9]{40}$/.test(authInfo?.installedSource||'')?authInfo.installedSource:null,revision:label(document.querySelector('meta[name="frontend-revision"]')?.content),status:!frontend||!backend?'unknown':frontend===backend?'label-match':'mismatch'}};
   },
   get decisionSelection(){return decisionSelection;},get decisionPools(){return decisionPools;},
   get decisionPayload(){return decisionPayload;},get decisionResonance(){return decisionPayload?.resonanceByCode||null;},loadDecisionCenter,

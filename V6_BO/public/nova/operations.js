@@ -1468,10 +1468,11 @@ function security(ctx) {
           field('再次输入新口令',secret('repeat')),otp.element],cancel:otp.clear,save:async values=>{
           if(values.get('newPassword')!==values.get('repeat'))throw Error('两次输入的新口令不一致。');
           const result=await guarded('/api/lock/change',{role,password:values.get('password'),newPassword:values.get('newPassword')},otp);
-          if(result?.ok!==true||result.role!==role)throw Error('未取得密码更新回执。');
+          if(ctx.signal?.aborted)return;
+          if(result?.ok!==true||result.role!==role||result.purpose!=='change-password'||typeof result.unchanged!=='boolean')throw Error('未取得密码更新回执。');
           if(role==='edit'){ctx.logout('编辑口令已更换，请重新登录。');return '口令已更换。';}
           const latest=await request(ctx,'/api/lock/status');
-          if(latest.role!=='edit'||!latest.hasViewPassword)throw Error('未能读回只读口令的设置状态。');
+          if(latest.role!=='edit'||latest.hasViewPassword!==true)throw Error('未能读回只读口令的设置状态。');
           if(!ctx.signal?.aborted)viewSet.querySelector('strong').textContent='已设置';
           return result.unchanged?'只读口令与已保存值一致。':'只读口令已更新。';
         }}));
@@ -1522,7 +1523,13 @@ function security(ctx) {
   });
 }
 function sourceTools(ctx) {
-  if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'}),files=['public/nova/app.js','public/nova/index.html','public/nova/client.js','public/nova/ui.js','public/nova/market.js','public/nova/market-evidence.js','public/nova/workbook.js','public/nova/workbook-view.js','public/nova/research-extensions.js','public/nova/research.js','public/nova/research-records.js','public/nova/operations.js','public/nova/fayo.css','public/nova/mark.svg','server.js','analysis.js','em.js','mailer.js','themeMap.json','public/index.html'];
+  if(!editor(ctx)||ctx.auth?.role!=='edit')return privateView();
+  const allowed=ctx.auth.editableFiles;
+  if(!Array.isArray(allowed)||!allowed.length||new Set(allowed).size!==allowed.length||
+     allowed.some(f=>typeof f!=='string'||!/^(?:public\/(?:nova\/)?)?[a-zA-Z0-9_-]+\.(?:js|mjs|html|css|svg|json)$/.test(f)))
+    return panel('受控源文件','未取得有效许可清单，请重新登录后核对。');
+  const files=[...allowed].sort((a,b)=>Number(b==='public/nova/app.js')-Number(a==='public/nova/app.js'));
+  const host=el('div',{class:'fy-stack'});
   const file=select('source-file',files.map(f=>[f,f==='public/index.html'?'历史页面 · public/index.html':f.startsWith('public/nova/')?'当前系统 · '+f.slice(12):f]),files[0]),content=el('textarea',{class:'fy-input fy-code-input',rows:24,spellcheck:'false','aria-label':'源文件内容'}),status=notice('选择文件后读取。');let loaded='',loadedContent='',revision,generation=0,confirmationGeneration=0,exportTurn=0;
   const invalidateReview=()=>{generation++;confirmationGeneration++;host.querySelector('[data-operation-review]')?.remove();};
   content.addEventListener('input',()=>{generation++;status.textContent=host.querySelector('[data-operation-review]')?'草稿已变化；现有确认只保存预览时的版本，新草稿仍需重新预览。':'内容已修改，请重新预览后保存。';});
