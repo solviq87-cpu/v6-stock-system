@@ -412,6 +412,23 @@ def build():
                 'RT044': ['休市上午允许复查历史执行日报，真实账户凭据另核'],
                 'FD149': ['收盘会话与实时归档分开，交易日绑定收盘名册'],
                 'FD150': ['收盘卡片使用同批次结果，原快照不可用状态保留']}
+    paging_file = 'fayo-1149-paging.json'
+    paging = json.loads(read(paging_file))
+    panels = paging['pages']
+    page_tasks = {'FN003':'/api/quant-picks','FN009':'/api/v6/matches','FN018':'/api/strategy/dashboard'}
+    require(page_tasks.keys()<=tasks.keys()-signed and
+            all(tasks[k]['独立验收对象'].endswith('GET '+path) for k,path in page_tasks.items()) and
+            paging['day']==scan['day'] and paging['snapshotId']==scan['snapshotId'] and
+            paging['roles']==['view','edit'] and paging['widths']==[375,1440] and
+            panels['quant']==panels['matches'] and panels['scores']['sha256']!=panels['matches']['sha256'],
+            '候选、命中及独立评分批次或原身份不符')
+    for pool,key in [('matches','matched'),('scores','scored')]:
+        panel=panels[pool]
+        require(panel['count']==scan['counts'][key]==links['linked'][pool]['rows'] and
+                panel['retriedOffset']==50<panel['count'] and panel['first']==links['linked'][pool]['code'] and
+                panel['first']!=panel['last'] and re.fullmatch('[a-f0-9]{64}',panel['sha256']),
+                '原入口重试、分母或首股与已复核档案不符')
+    proofs.update(dict.fromkeys(page_tasks,paging_file))
     chain_file = 'fayo-1149-cache-chain.json'
     chain = json.loads(read(chain_file))
     cache_routes = dict(RT061='cache-ledger',RT062='cache-scan',RT068='disk-ledger',RT069='disk-save',RT070='disk-scan')
@@ -463,6 +480,8 @@ def build():
             status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
         elif k in book_tasks:
             status, reason = 0, 'C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据'
+        elif k in page_tasks:
+            status, reason = 0, '原入口收盘复算双角色展开、逐页读回、同游标断线恢复；限已知命中与预筛评分，不作正式全市场认证'
         elif k in cache_routes:
             status, reason = 0, '历史工作台真实双股回执、角色隔离、范围、错误方法与断线恢复'
         elif k=='FN010':

@@ -44,7 +44,7 @@ export function mountScan(root,state,path,read,select){
  panel.dataset.closeScan=routes.get(path);
  panel.style.cssText='grid-column:1/-1;min-width:0;overflow-wrap:anywhere';
  list.style.cssText='max-height:24rem;overflow:auto';
- more.type='button';
+ more.type='button';status.setAttribute('role','status');
  panel.append(element('h3',ranked?'候选池独立综合评分':'六条件历史命中'),element('p',scanFacts(meta)),
    element('p',meta.ruleCoverage.map(r=>'条件 '+r.id+' 命中 '+r.hits+'，未知 '+r.unknown).join(' · ')),list,status,more);
  if(!ranked&&Array.isArray(meta.shortHistories)&&meta.shortHistories.length){
@@ -177,4 +177,28 @@ export function datedMatchesIssue(p){
      totalSignals<byRule.reduce((a,b)=>a+b,0)+totalStocks-items.length)return invalid('历史信号条数与逐条件命中不符');
   return null;
  }catch{return invalid('历史扫描凭证无法核对');}
+}
+
+
+// Keep historical review independent of the live list, filters and cursor.
+// State refreshes in the same generation preserve an expanded page.
+export function bindScan(root,ctx,path){
+ const host=element('div','');
+ let generation=null;
+ function sync(){
+  const state=ctx.state,meta=state?.closeScan;
+  const key=closeUrl(path,state,meta?.day)&&meta.snapshotId;
+  if(key===generation)return;
+  generation=key;
+  host.replaceChildren();
+  if(!key||ctx.signal?.aborted){host.remove();return;}
+  root.append(host);
+  mountScan(host,state,path,url=>ctx.api(url,{signal:ctx.signal}),code=>{
+   if(!ctx.signal?.aborted&&generation===key&&ctx.state?.closeScan?.snapshotId===key&&
+      closeUrl(path,ctx.state,meta.day))
+    location.assign('muse-live.html#'+new URLSearchParams({code,scan:key}));
+  });
+ }
+ sync();
+ ctx.onState?.(sync);
 }

@@ -1,4 +1,4 @@
-import {digestUrl,digestFacts} from './close-scan-panel.mjs';
+import {digestUrl,digestFacts,bindScan} from './close-scan-panel.mjs';
 import {writeWatch} from './account-write.mjs';
 import {SCAN_STAGE_LABELS as stages} from './producer-review-contract.mjs';
 import {historicalCandleChart as chart} from './historical-candle-chart.mjs';
@@ -1056,6 +1056,7 @@ export function renderOpportunities(route,ctx) {
    h('div',{class:'fy-opportunity-toolbar'},field('观察池',selector),search,field('范围',boardSelect),field('排序',sortSelect),refreshResults),status);
  }
  view.append(summaryView,body,loadMore);
+ if(['matches','quant'].includes(active[0]))bindScan(view,ctx,active[3]);
  function paintOpening(){
   if(!auctionHost)return;
   const state=ctx.state||{},day=closeSessionDay(state)||state.marketClock?.day;
