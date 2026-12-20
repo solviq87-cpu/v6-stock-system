@@ -3376,7 +3376,7 @@
     {
       "id": "C28",
       "signed": false,
-      "reviewProof": "fayo-1149-authority.json",
+      "reviewProof": "fayo-1149-risk-import-readback.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },

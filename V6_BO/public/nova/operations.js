@@ -1594,20 +1594,24 @@ function authority(ctx) {
   };
   // A mutation receipt alone cannot establish that the selected account
   // still points at the same persisted version. Never replay a lost write.
-  async function verifyChange(p,receipt,revision){
+  async function verifyChange(p,receipt,revision,checkSnapshot=null){
     ensure(p);
     readTurn++;
     resetCoverage();
+    previewTurn++;
+    if(!checkSnapshot)evidenceOutput.replaceChildren();
     preview=null;
     importButton.disabled=true;
     if(!Number.isSafeInteger(revision)||receipt?.revision!==revision||
        typeof receipt.fingerprint!=='string'||!/^[a-f0-9]{64}$/.test(receipt.fingerprint))
       throw Error('未确认账户写入版本，请重新读取，勿重复提交。');
+    if(checkSnapshot)checkSnapshot(receipt);
     const fresh=await call(p,'read');
     if(fresh.revision!==revision||fresh.fingerprint!==receipt.fingerprint){
       current=null;output.replaceChildren();status.textContent='账户版本已变化，请重新读取。';
       throw Error('保存回执与最新账户版本不一致，请重新核对，勿重复提交。');
     }
+    if(checkSnapshot)checkSnapshot(fresh);
     const reconciliation=await call(p,'reconcile');
     if(reconciliation.accountRevision!==revision)throw Error('账务核验版本已变化，请重新读取。');
     show(fresh,reconciliation);
@@ -1755,18 +1759,41 @@ function authority(ctx) {
       return{msg};
     });return{note:'请在上方核对并确认。'};
   }));
+  // Match only the persisted schema. Extra fields in the original file
+  // are deliberately discarded by imported-risk-evidence.
+  let previewTurn=0,importing=false;
+  function verifyEvidence(records,snapshot){
+    const matches=(r,x)=>{
+      const same=k=>Object.hasOwn(x,k)&&x[k]===r[k];
+      if(!x||!['schemaVersion','source','kind','provider','version','sourceRecordId','tradeDate','publishedAt','knownAt'].every(same))return false;
+      if(r.kind==='previous-close')return ['observedThrough','priorEquity','priorPeak','previousEquity'].every(same);
+      return r.kind==='sector'&&same('classificationAsOf')&&x.sectors&&r.sectors&&
+        Object.keys(x.sectors).length===Object.keys(r.sectors).length&&
+        Object.entries(r.sectors).every(([code,value])=>x.sectors[code]===value);
+    };
+    if(!Array.isArray(snapshot.riskEvidence)||records.some(r=>!snapshot.riskEvidence.some(x=>matches(r,x))))
+      throw Error('导入版本或证据引用未确认，请重新读取账户。');
+  }
   const evidenceFile=input('evidence','','file',{accept:'.json,application/json'}),evidenceOutput=el('div'),importButton=action('导入已预检证据',()=>{
     const stored=preview;if(!stored||!live(stored)||evidenceFile.files[0]!==stored.file)return ctx.notify('请先预检当前账户与文件','info');
-    review(ctx,host,'导入 '+stored.records.length+' 条风险证据','目标账户 '+stored.accountId+' · 预检版本 '+stored.revision+'。证据齐备不代表允许开仓。',async()=>{ensure(stored);if(preview!==stored||evidenceFile.files[0]!==stored.file)throw Error('预检上下文已变更。');preview=null;importButton.disabled=true;const result=await call(stored,'import-risk-evidence-batch',{expectedRevision:stored.revision,evidenceList:stored.records});
-      if(result.revision!==stored.revision+1||!Array.isArray(result.riskEvidence)||
-         stored.records.some(r=>!result.riskEvidence.some(x=>x.kind===r.kind&&x.version===r.version&&
-           x.provider===r.provider&&x.sourceRecordId===r.sourceRecordId&&x.tradeDate===r.tradeDate)))
-        throw Error('导入版本或证据引用未确认，请重新读取账户。');
-      await verifyChange(stored,result,stored.revision+1);evidenceOutput.firstElementChild.replaceWith(notice(stored.accountId+' · 已导入 '+stored.imported+' 条 · 账户版本 '+result.revision));return{msg:'证据批次已导入'};});
+    review(ctx,host,'导入 '+stored.records.length+' 条风险证据','目标账户 '+stored.accountId+' · 预检版本 '+stored.revision+'。证据齐备不代表允许开仓。',async()=>{ensure(stored);if(preview!==stored||evidenceFile.files[0]!==stored.file)throw Error('预检上下文已变更。');preview=null;
+      previewTurn++;importing=true;
+      importButton.disabled=true;
+      evidenceOutput.firstElementChild.replaceWith(notice('正在核对导入与账户回读…'));
+      try{
+        const result=await call(stored,'import-risk-evidence-batch',{expectedRevision:stored.revision,evidenceList:stored.records});
+        await verifyChange(stored,result,stored.revision+1,snapshot=>verifyEvidence(stored.records,snapshot));
+        evidenceOutput.firstElementChild.replaceWith(notice(stored.accountId+' · 已导入 '+stored.imported+' 条 · 账户版本 '+result.revision));
+      }catch(error){
+        if(live(stored))evidenceOutput.replaceChildren(notice('导入结果未确认，请先重读账户并重新预检，勿直接重复提交。'));
+        throw error;
+      }finally{importing=false;}
+      return{msg:'证据批次已导入'};});
   },'primary');importButton.disabled=true;
   evidenceFile.addEventListener('change',()=>{generation++;preview=null;importButton.disabled=true;evidenceOutput.replaceChildren();});
   if(!ctx.readOnlyPreview)optional.append(panel('风险证据入库','只有同一账户、同一文件的有效预检才能导入；每批1至100条。',field('证据 JSON 数组',evidenceFile),el('div',{class:'fy-toolbar'},action('预检文件',async()=>{
-    const p=plan(),file=evidenceFile.files[0];try{preview=null;importButton.disabled=true;if(!file||file.size>2*1024*1024)throw Error('请选择2MB以内的证据数组。');const records=JSON.parse(await file.text());if(!Array.isArray(records)||!records.length||records.length>100)throw Error('文件必须包含1至100条证据数组。');ensure(p);const before=await call(p,'read'),result=await call(p,'preview-risk-evidence-import',{expectedRevision:before.revision,evidenceList:records});ensure(p);if(evidenceFile.files[0]!==file)return;
+    if(importing)return ctx.notify("导入核对中，请稍后预检","info");
+    const p=plan(),file=evidenceFile.files[0],turn=++previewTurn;try{preview=null;evidenceOutput.replaceChildren();importButton.disabled=true;if(!file||file.size>2*1024*1024)throw Error('请选择2MB以内的证据数组。');const records=JSON.parse(await file.text());if(!Array.isArray(records)||!records.length||records.length>100)throw Error('文件必须包含1至100条证据数组。');ensure(p);const before=await call(p,'read'),result=await call(p,'preview-risk-evidence-import',{expectedRevision:before.revision,evidenceList:records});ensure(p);if(turn!==previewTurn||evidenceFile.files[0]!==file)return;
       if(result.previewOnly!==true||result.paperOnly!==true||result.verifiedLive!==false||
          !Number.isSafeInteger(before.revision)||result.accountRevision!==before.revision||
          ![result.imported,result.unchanged].every(n=>Number.isSafeInteger(n)&&n>=0)||
@@ -1782,7 +1809,7 @@ function authority(ctx) {
         table([['类型',r=>r.kind],['提供方',r=>r.provider],['版本',r=>r.version],
           ['来源记录',(_,i)=>records[i].sourceRecordId],['交易日',(_,i)=>records[i].tradeDate],
           ['公布时间',(_,i)=>date(records[i].publishedAt)],['首次获知',(_,i)=>date(records[i].knownAt)],
-          ['指纹',r=>el('code',{style:'overflow-wrap:anywhere'},r.fingerprint)]],result.evidenceRefs));}catch(error){if(live(p))evidenceOutput.replaceChildren(notice(error.message));}
+          ['指纹',r=>el('code',{style:'overflow-wrap:anywhere'},r.fingerprint)]],result.evidenceRefs));}catch(error){if(live(p)&&turn===previewTurn)evidenceOutput.replaceChildren(notice(error.message));}
   }),importButton),evidenceOutput));
   const day=input('tradeDate','','date',{required:true}),symbol=input('symbol',ctx.stock||'','text',{required:true,pattern:'[0-9]{6}',maxlength:6});
   const coverage=el('div',{'role':'status'});

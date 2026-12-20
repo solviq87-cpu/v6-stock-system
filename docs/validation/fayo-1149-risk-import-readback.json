@@ -1,0 +1,63 @@
+{
+  "scope": "disposable-paper-only",
+  "sourceId": "3e0302ceae8579408c1f3ff26facc2738bceabf427c925d2d47f86dd09a6c13d",
+  "sourceDay": "2026-12-18",
+  "members": 50,
+  "localPublishedAt": "2026-12-20T16:52:12.093+00:00",
+  "rows": [
+    {
+      "account": "pool",
+      "width": 1440,
+      "corrupted": "import-risk-evidence-batch",
+      "revision": 2,
+      "duplicateDisabled": true
+    },
+    {
+      "account": "pre",
+      "width": 390,
+      "corrupted": "read",
+      "revision": 2,
+      "duplicateDisabled": true
+    }
+  ],
+  "writes": [
+    "pool",
+    "pre"
+  ],
+  "notifications": 0,
+  "latePreviewIgnored": true,
+  "viewerPrivateRequests": 0,
+  "positive": {
+    "scope": "disposable-paper-only",
+    "day": "2026-12-18",
+    "snapshot": null,
+    "symbol": "002045",
+    "publishedAt": "2026-12-20T16:51:27.395+00:00",
+    "queryDay": "2026-12-22",
+    "sourceId": "3e0302ceae8579408c1f3ff26facc2738bceabf427c925d2d47f86dd09a6c13d",
+    "members": 50,
+    "auditRows": 0,
+    "revisions": [
+      1,
+      2,
+      3,
+      3
+    ],
+    "sectorCap": 25,
+    "ready": [
+      false,
+      true
+    ],
+    "evidenceId": "e2bc8dd4364d696da44b767162b84e0a0fe425ee584b3f51e394841b73da4a93",
+    "rejected": [
+      "invalid-batch",
+      "stale-revision",
+      "empty-settlement",
+      "mixed-session",
+      "query-override"
+    ],
+    "unchangedOther": true,
+    "brokerConnected": false
+  },
+  "physicalDevice": false
+}

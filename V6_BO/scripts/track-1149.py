@@ -1220,6 +1220,15 @@ def build():
     partial.update(dict.fromkeys(['POOL05','POOL06','POOL07'],relay_file))
     partial.update(dict.fromkeys(directory['remaining'],sector_file))
     partial['POOL09']=fourteen_file
+    partial['C28'],import82=receipt('risk-import-readback')
+    good82=import82['positive']
+    require(import82['sourceId']==account['sourceId']==good82['sourceId'] and import82['members']==50
+            and good82['ready']==[False,True] and good82['revisions']==[1,2,3,3] and good82['unchangedOther']
+            and import82['writes']==['pool','pre'] and import82['latePreviewIgnored']
+            and import82['viewerPrivateRequests']==import82['notifications']==0 and not import82['physicalDevice']
+            and [(r['account'],r['width'],r['corrupted'],r['revision'],r['duplicateDisabled']) for r in import82['rows']]
+                ==[('pool',1440,'import-risk-evidence-batch',2,True),('pre',390,'read',2,True)],
+            '风险导入源记录、双账预检或回读拦截证据不全')
     partial.update(dict.fromkeys(['C26','FN117'],workbook_file))
     partial['ACT13']=switch_file
     partial['POOL20']=action_file
