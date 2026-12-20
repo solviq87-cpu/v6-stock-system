@@ -1452,8 +1452,19 @@ def build():
             and watch114['viewerStatus']==403 and watch114['notifications']==0
             and all(watch114[k] for k in ('invalidCleared','recovered','receiverUnchanged')),
             '雷达接收和价格条件未分离或回读异常')
+    diag_file,diag115=receipt('diagnostics-batch')
+    require([(r['role'],r['width']) for r in diag115['rows']]==[('edit',1440),('view',390)]
+            and diag115['notifications']==0 and all(
+               len(r['calls'])==len(set(r['calls']))==5 and r['calls'].count('/api/diag')==1
+               and r['coverage']['snapshotId']==pool['snapshotId'] and r['coverage']['historicalOnly']
+               and r['coverage']['observed']==5577 and r['coverage']['total']==5582
+               and set(r['providers'])=={'eastmoney','sina','ths','tencent'}
+               and r['at']<r['recoveredAt'] and not r['archive']['receiverDeliveryCertified']
+               and (not r['archive']['ready'] or 0<r['archive']['lastSuccessAt']<=r['at']) for r in diag115['rows']),
+            '检测中心同批去重、退避与覆盖或故障恢复证据不符')
     batch={}
     for ids,file,reason in [
+        (['C12'],diag_file,'双身份原检测中心每批5个接口各一次。逐源核对冷却、排队、近期传输与连续失败，同批收盘5577/5582及通知归档成功时点逐值核对。断开诊断后清除旧覆盖，原位恢复。归档不证明送达。'),
         (['C38'],watch_file,'双端原首页读取各自雷达设置，临时编辑账户为002077设置观察条件、刷新回读、异常清空与恢复，移除条件保留自选。观看读写403，雷达偏好不变。条件价为测试输入，无通知或盘中触发认证。'),
         (['REVIEW01'],daily_file,'双端复盘目录实测，腾讯收盘5577只有量样本独立复算涨跌平与成交额，名册另5只未判。上证收盘与前收、东财封板行业同日单列。'),
         (['REVIEW06','REVIEW07'],daily_file,'东财50只封板逐股匹配同花顺原因，148个题材按去重成员数排名。编辑端另核对同花顺两日47及50只的成员交集。连板榜按东财高度，10只有组内角色依据，双端进入000573。非胜率或实时信号。'),

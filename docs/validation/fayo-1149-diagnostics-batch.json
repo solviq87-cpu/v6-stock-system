@@ -1,0 +1,115 @@
+{
+  "rows": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "calls": [
+        "/api/diag",
+        "/api/system/readiness",
+        "/api/research/capabilities",
+        "/api/research/agent-status",
+        "/api/research/learning-runtime"
+      ],
+      "at": 1797796996856,
+      "coverage": {
+        "day": "2026-12-18",
+        "observed": 5577,
+        "total": 5582,
+        "quoteAt": 1797581700000,
+        "knownAt": 1797722175957,
+        "source": "腾讯收盘行情 · 新浪名册",
+        "snapshotId": "d16ddebc0da9cd5a4400d9cf",
+        "historicalOnly": true
+      },
+      "archive": {
+        "ready": true,
+        "lastSuccessAt": 1797796996339,
+        "lastFailureAt": null,
+        "reason": null,
+        "rejectedCalls": 0,
+        "retryAfter": 0,
+        "scope": "original-log-and-dispatch-evidence",
+        "receiverDeliveryCertified": false
+      },
+      "providers": {
+        "eastmoney": {
+          "cooldown": 0,
+          "queued": 0,
+          "samples": 0
+        },
+        "tencent": {
+          "cooldown": 0,
+          "queued": 0,
+          "samples": 0
+        },
+        "sina": {
+          "cooldown": 0,
+          "queued": 0,
+          "samples": 0
+        },
+        "ths": {
+          "cooldown": 0,
+          "queued": 0,
+          "samples": 0
+        }
+      },
+      "recoveredAt": 1797796997444
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "calls": [
+        "/api/diag",
+        "/api/system/readiness",
+        "/api/research/capabilities",
+        "/api/research/agent-status",
+        "/api/research/learning-runtime"
+      ],
+      "at": 1797796999053,
+      "coverage": {
+        "day": "2026-12-18",
+        "observed": 5577,
+        "total": 5582,
+        "quoteAt": 1797581700000,
+        "knownAt": 1797722175957,
+        "source": "腾讯收盘行情 · 新浪名册",
+        "snapshotId": "d16ddebc0da9cd5a4400d9cf",
+        "historicalOnly": true
+      },
+      "archive": {
+        "ready": true,
+        "lastSuccessAt": 1797796996339,
+        "lastFailureAt": null,
+        "reason": null,
+        "rejectedCalls": 0,
+        "retryAfter": 0,
+        "scope": "original-log-and-dispatch-evidence",
+        "receiverDeliveryCertified": false
+      },
+      "providers": {
+        "eastmoney": {
+          "cooldown": 0,
+          "queued": 0,
+          "samples": 0
+        },
+        "tencent": {
+          "cooldown": 0,
+          "queued": 0,
+          "samples": 0
+        },
+        "sina": {
+          "cooldown": 0,
+          "queued": 0,
+          "samples": 0
+        },
+        "ths": {
+          "cooldown": 0,
+          "queued": 0,
+          "samples": 0
+        }
+      },
+      "recoveredAt": 1797796999301
+    }
+  ],
+  "notifications": 0
+}

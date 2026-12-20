@@ -26131,6 +26131,11 @@ function handle(req, res, u, body) {
   }
   if (p === '/api/diag') {
     const diag=buildSelfCheck(em);
+    const retained=closeScanRuntime?.read();
+    if(retained?.market) {
+      const {day,observed,total,quoteAt,knownAt,source}=retained.market;
+      diag.closeCoverage={day,observed,total,quoteAt,knownAt,source,snapshotId:retained.snapshotId,historicalOnly:true};
+    }
     const publicComparisons=publicComparisonSummary(decisionCrossChecks,diag.at);
     return json(res, {...diag,clientDiagnostics:clientJournal.status(),publicComparisons,focusRuntime:{
       isolated:process.env.V6_ISOLATED_BOOT_SMOKE==='1',readAt:Date.now()

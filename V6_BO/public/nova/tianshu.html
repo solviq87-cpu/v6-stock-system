@@ -3267,7 +3267,6 @@ window.TIANSHU_CLUES = [
           liveGet(CFG.endpoints.agentStatus,"agentStatus()"),
           liveGet(CFG.endpoints.learningRuntime,"learningRuntime()")
         ]).then(function(r){
-          if(r[0].status==="error"&&r[1].status==="error")return r[0];
           var d=r[0].status!=="error"?r[0].data:{};
           var ready=r[1].status!=="error"?r[1].data:null;
           var detects=[];
@@ -3287,15 +3286,41 @@ window.TIANSHU_CLUES = [
               checkStatus(x),
               x.why||x.note||x.error,x.act);
           });
-          if(!detects.length){
-            var sections=[["backoff","行情源退避"],["dayGuard","交易日守卫"],
-              ["financial","财务数据"],["notificationArchive","通知归档"],
-              ["market","行情"],["push","推送"],["paper","模拟账本"],["learning","学习"]];
-            sections.forEach(function(s){
+          function raw(value){return summarizeRaw(value,5).map(function(x){return x[0]+"="+x[1]}).join("；")}
+          function count(n){return Number.isSafeInteger(n)&&n>=0?n:"未知"}
+          function at(t){return Number.isSafeInteger(t)&&t>0&&t<=d.at&&t<=8640000000000000?new Date(t).toISOString():"未记录"}
+          if(r[0].status==="error")add("采集诊断","/api/diag","unk","快照读取失败，覆盖和归档均待核对");
+          else{
+            var back=d.backoff||{},requests=arr(back.marketRequests);
+            if(!requests.length)add("行情源退避","/api/diag · backoff","unk","缺少来源状态");
+            requests.forEach(function(x){
+              if(!x)return;
+              var m=x.measurement||{},recent=m.recent||{},c=m.circuit||{},starts=m.starts||{};
+              var held=x.cooldownLeftMs>0||c.probing||c.resumeAt!=null;
+              add("行情源退避 · "+x.provider,"/api/diag · backoff.marketRequests",held||recent.consecutiveFailures>0?"warn":
+                count(x.cooldownLeftMs)!=="未知"&&m.provider===x.provider&&recent.count>0&&c.probing===false?"ok":"unk",
+                "冷却 "+count(x.cooldownLeftMs)+" 毫秒 · 排队 "+count(x.queued)+" · "+
+                (c.probing?"试读中":c.resumeAt!=null?(c.resumeAt>d.at?"暂停":"等待试读"):c.probing===false?"未熔断":"熔断状态未知")+
+                " · 窗口 "+count(starts.durationMs)+" 毫秒发起 "+count(starts.count)+" 次 · 近期传输完成 "+
+                count(recent.completed)+"/"+count(recent.count)+" · 连续失败 "+count(recent.consecutiveFailures)+" · 不代表行情有效");
+            });
+            Object.entries(back.focusQuotes||{}).forEach(function(entry){
+              var x=entry[1]||{};
+              add("重点行情覆盖 · "+entry[0],"/api/diag · backoff.focusQuotes",Number.isFinite(x.coveragePct)&&x.coveragePct<100?"warn":"unk",
+                "近 "+count(x.batches)+" 批 · 时效内 "+count(x.inWindow)+"/"+count(x.requested)+" · "+
+                (Number.isFinite(x.coveragePct)?x.coveragePct+"%":"暂无可判定比例")+" · 最近批次 UTC "+at(x.asOf));
+            });
+            var a=d.notificationArchive||{},cov=d.closeCoverage;
+            add("通知归档","/api/diag · notificationArchive",a.ready===false?"bad":a.ready===true&&at(a.lastSuccessAt)!=="未记录"?"ok":"unk",
+              "就绪 "+(a.ready===true?"是":a.ready===false?"否":"未知")+" · 上次成功 UTC "+at(a.lastSuccessAt)+
+              " · 上次失败 UTC "+at(a.lastFailureAt)+" · 拒绝 "+count(a.rejectedCalls)+" 次 · 不证明用户实收"+(a.reason?" · "+a.reason:""));
+            if(cov&&cov.historicalOnly===true&&count(cov.observed)!=="未知"&&Number.isSafeInteger(cov.total)&&cov.total>=cov.observed&&cov.total>0)
+              add("收盘行情覆盖","/api/diag · closeCoverage",cov.observed<cov.total?"warn":"unk",
+                cov.day+" · "+cov.source+" · 已观察 "+cov.observed+"/"+cov.total+" · 未判定 "+(cov.total-cov.observed)+
+                " · 报价 UTC "+at(cov.quoteAt)+" · 资料可知 UTC "+at(cov.knownAt)+" · 仅历史 "+cov.snapshotId);
+            [["dayGuard","交易日守卫"],["financial","财务数据"],["market","行情"],["push","推送"],["paper","模拟账本"],["learning","学习"]].forEach(function(s){
               var v=d[s[0]];
-              if(v==null)return;
-              add(s[1],"/api/diag · "+s[0],checkStatus(v),
-                summarizeRaw(v,4).map(function(x){return x[0]+"="+x[1]}).join("；"));
+              if(v!=null)add(s[1],"/api/diag · "+s[0],v.error?"bad":v.stale?"warn":checkStatus(v),raw(v));
             });
           }
           if(ready){
@@ -3310,12 +3335,11 @@ window.TIANSHU_CLUES = [
                 checkStatus(res)==="bad"?"bad":res.ready===false?"warn":res.ready===true?"ok":checkStatus(res),
                 summarizeRaw(res,5).map(function(x){return x[0]+"="+x[1]}).join("；"));
           }
-          if(r[2].status!=="error")add("研究能力","/api/research/capabilities","ok",
-            summarizeRaw(r[2].data,4).map(function(x){return x[0]+"="+x[1]}).join("；"));
-          if(r[3].status!=="error")add("研究代理","/api/research/agent-status","ok",
-            summarizeRaw(r[3].data,4).map(function(x){return x[0]+"="+x[1]}).join("；"));
-          if(r[4].status!=="error")add("学习运行时","/api/research/learning-runtime","ok",
-            summarizeRaw(r[4].data,4).map(function(x){return x[0]+"="+x[1]}).join("；"));
+          ["系统就绪","研究能力","研究代理","学习运行时"].forEach(function(name,i){
+            var e=r[i+1],scope=["readiness","capabilities","agentStatus","learningRuntime"][i];
+            if(e.status==="error")add(name,CFG.endpoints[scope],"unk","本次未取得回执");
+            else if(i>0)add(name,CFG.endpoints[scope],checkStatus(e.data.result||e.data),raw(e.data));
+          });
           if(!detects.length)add("系统自检","/api/diag",checkStatus(d)==="bad"?"bad":"unk",
             "诊断接口已连通但无可展开检测项，不冒充通过");
           return envelope({detects:detects,raw:d,readiness:ready,
@@ -3513,11 +3537,7 @@ window.TIANSHU_CLUES = [
         return delay(550 + Math.random() * 650).then(function(){
           return envelope({ index: i, result: MOCK.detects[i] ? MOCK.detects[i].result : "unk" }, "ok");
         });
-      return API.diagnostics().then(function(env){
-        if(env.status==="error")return env;
-        var d=(env.data.detects||[])[i];
-        return envelope({ index:i, result:d?d.result:"unk", detects:env.data.detects }, "ok");
-      });
+      return API.diagnostics();
     },
     mockFailNext: function(){ failNextFocus = true; },
     auth: {
@@ -5232,16 +5252,47 @@ function renderDetects(){
       s.st==="ok"?"通过":s.st==="warn"?"警告":s.st==="bad"?"失败":"未知";
     var tag=s.st==="ok"?"green":s.st==="warn"?"amber":s.st==="bad"?"red":"";
     return "<div class='detect-item'>"+detectDot(s.st)+
-     "<div><b>"+d.name+"</b> <span class='tag "+tag+"'>"+label+"</span>"+
-     "<div class='why'>"+(s.st==="idle"?d.obj+" · 失败时："+d.act:d.why)+"</div>"+
-      "<div class='meta'>上次检测 "+s.time+" · 耗时 "+s.dur+" · 运行版本 "+(isLive()?"live":"demo")+" · 证据范围："+d.obj+" · 只读检测</div></div>"+
-     "<button class='btn small' data-detect='"+i+"' "+(s.st==="running"?"disabled":"")+">单项检测</button></div>";
+     "<div><b>"+esc(d.name)+"</b> <span class='tag "+tag+"'>"+label+"</span>"+
+     "<div class='why'>"+esc(s.st==="running"?"核对中…":s.st==="idle"?d.obj+" · 失败时："+d.act:d.why)+"</div>"+
+      "<div class='meta'>上次检测 "+s.time+" · 耗时 "+s.dur+" · 运行版本 "+(isLive()?"live":"demo")+" · 证据范围："+esc(d.obj)+" · 只读检测</div></div>"+
+     "<button class='btn small' data-detect='"+i+"' "+(s.st==="running"?"disabled":"")+">"+(isLive()?"刷新同批":"单项检测")+"</button></div>";
   }).join("");
   var c={ok:0,warn:0,bad:0,unk:0};
   detectState.forEach(function(s){if(c.hasOwnProperty(s.st))c[s.st]++;else if(s.st==="idle")c.unk++});
   if($("#dOk")){$("#dOk").textContent=c.ok;$("#dWarn").textContent=c.warn;$("#dBad").textContent=c.bad;$("#dUnk").textContent=c.unk}
 }
 renderDetects();
+// All rows are projections of one response set. Refresh together so changed
+// order, a lost endpoint or a new provider cannot inherit another row's state.
+var detecting=false;
+async function refreshDiagnostics(){
+  if(detecting)return;
+  detecting=true;
+  var t=Date.now(),btn=$("#runAllDetect");
+  btn.disabled=true;
+  $("#detectBar").style.width="0%";
+  $("#detectStamp").textContent="读取同批诊断…";
+  $("#detectProgress").textContent="正在核对来源、覆盖与归档";
+  detectState.forEach(function(row){row.st="running"});
+  renderDetects();
+  try{
+    var env=await TianShuAPI.diagnosticsRun();
+    if(env.status==="error"||!env.data.detects.length)throw Error("诊断快照不可用");
+    DETECTS=env.data.detects;
+    $("#detectBar").style.width="100%";
+    $("#detectStamp").textContent=env.data.partialErrors.length?"部分接口不可用":"已读取 · 见逐项状态";
+  }catch(err){
+    DETECTS=[{name:"检测中心",obj:"/api/diag",result:"unk",why:"本次读取失败，请重试"}];
+    $("#detectStamp").textContent="读取失败";
+  }finally{
+    var time=clock(new Date()),dur=((Date.now()-t)/1000).toFixed(1)+"s";
+    detectState=DETECTS.map(function(d){return {st:d.result,time:time,dur:dur}});
+    $("#detectProgress").textContent="本次读取 "+time+" · 共 "+DETECTS.length+" 项";
+    if($("#detectSummaryStamp"))$("#detectSummaryStamp").textContent="上次读取 "+time;
+    if($("#dLast"))$("#dLast").textContent=time;
+    detecting=false;btn.disabled=false;renderDetects();
+  }
+}
 async function runDetect(i,done){
   detectState[i].st="running";renderDetects();
   var t0=Date.now(),env=await TianShuAPI.diagnosticsRun(i);
@@ -5256,10 +5307,12 @@ async function runDetect(i,done){
 }
 $("#detectList").addEventListener("click",function(e){
   var b=e.target.closest("[data-detect]");if(!b)return;
+  if(isLive())return refreshDiagnostics();
   runDetect(+b.getAttribute("data-detect"),function(){
     if(TIANSHU_CONFIG.mode!=="live")toast("单项检测完成（模拟）")});
 });
 $("#runAllDetect").addEventListener("click",function(){
+  if(isLive())return refreshDiagnostics();
   var btn=this;btn.disabled=true;
   var i=0;
   $("#detectStamp").textContent="全面检测中…";
