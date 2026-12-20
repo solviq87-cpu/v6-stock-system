@@ -135,6 +135,12 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
  await worker();
  const final=(await snapshot()).state;
  if(final.closeScan?.snapshotId!==state.closeScan?.snapshotId||final.marketClock.day!==day||(final.snapshotDay||null)!==(state.snapshotDay||null)||final.localCloseBreadth?.day!==state.localCloseBreadth?.day)throw new Error('市场日期已变更，请重新核验');
+ // A reference read can populate the separate close receipt during this batch.
+ if(state.dashboard?.historicalOnly&&final.dashboard?.historicalOnly&&
+    state.dashboard.snapshotId===final.dashboard.snapshotId){
+  const d={...state.dashboard,indices:final.dashboard.indices,indexObservedAt:final.dashboard.indexObservedAt};
+  results.set('/api/state',{...state,dashboard:d,reviewDashboard:d});
+ }
  active.throwIfAborted();
  const cards=plans.map(({requests,skipped,cardId})=>{
   const table={},raw={},routes=[...skipped];

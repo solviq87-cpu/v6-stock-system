@@ -39,3 +39,36 @@ export function projectReferenceIndexes(raw, day, now = Date.now()) {
   const review = {...raw,items, historicalOnly:true, scope:'index-close-observations'};
   return payloadRejection(review) ? raw : review;
 }
+
+// Only bind complete closing receipts to the matching historical scan.
+// A later retrieval does not change the scan's original knowledge cutoff.
+export function indexCloseRows(raw, now=Date.now()){
+  const review=projectReferenceIndexes(raw,raw?.closeDay,now);
+  if(review===raw)return null;
+  return Object.values(review.items).map(r=>({...r,key:r.code,at:r.quoteAt,
+    priceType:'close',prevClose:r.previousClose,date:r.tradeDate,tradeDay:r.tradeDate,
+    historicalOnly:true,decisionUsable:false}));
+}
+
+export function checkedIndexClose(state,day,now=Date.now()){
+  const d=state?.dashboard, rows=d?.indices, clock=state?.marketClock;
+  if(!d||d!==state.reviewDashboard||d.snapshotDay!==day||d.snapshotId!==state.closeScan?.snapshotId||
+    !d.snapshotId||day!==state.localCloseBreadth?.day||clock?.trading!==false||
+    !isStrictDateString(clock.day)||clock.day<day||clock.day!==new Date(now+28800000).toISOString().slice(0,10)||
+    d.historicalOnly!==true||d.canTrade!==false||d.canNotify!==false||d.decisionUsable!==false||
+    d.liveCertified!==false||!Array.isArray(rows)||rows.length!==4||
+    !Number.isSafeInteger(d.indexObservedAt)||d.indexObservedAt>now)return null;
+  const items={};
+  for(const [i,[key,[code]]] of Object.entries(indexes).entries()){
+    const row=rows[i];
+    if(!row||row.key!==code||row.priceType!=='close'||row.at!==row.quoteAt||
+       row.date!==day||row.tradeDay!==day||row.prevClose!==row.previousClose||
+       row.historicalOnly!==true||row.decisionUsable!==false)return null;
+    const {key:k,priceType,at,date,tradeDay,prevClose,historicalOnly,decisionUsable,originalTiming,...facts}=row;
+    items[key]={...facts,quoteStatus:originalTiming?.statusAtReceipt,freshness:originalTiming?.freshnessAtReceipt};
+  }
+  const raw={ok:true,items,source:'tencent-qt',asOf:new Date(d.indexObservedAt).toISOString(),
+    asOfKind:'retrieved-at-not-quote-time',canTrade:false,canNotify:false,verifiedLive:false,
+    crossValidated:false,missing:[],rejected:{},closeDay:day};
+  return projectReferenceIndexes(raw,day,now)===raw?null:rows;
+}

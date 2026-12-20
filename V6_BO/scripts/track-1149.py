@@ -169,6 +169,33 @@ def build():
             c['evaluated'] + c['invalidHistory'] + c['missingHistory'] +
             c['excludedByPolicy'] + c['outsideBoard'] + c['missingCapital'] == c['observed'],
             '收盘批次、分母或用途冲突')
+    index_file = 'fayo-1149-indices.json'
+    index = json.loads(read(index_file))
+    rows = index['rows']
+    placements = {'C01','C02','C17','C38'}
+    require(index['snapshotId']==scan['snapshotId'] and index['date']==scan['day'] and
+            fields['FD138']==dict.fromkeys(placements,'missing') and
+            {'FD138','FN010'}<=tasks.keys()-signed and routes['RT050']=='已读取' and
+            [r['key'] for r in rows]==['sh000001','sz399001','sz399006','sh000688'] and
+            all(r['date']==r['tradeDate']==r['tradeDay']==index['date'] and
+                r['priceType']=='close' and r['source']=='tencent-index' and
+                r['at']==r['quoteAt']<r['receivedAt']==index['clock'] and r['price']>0 and
+                r['prevClose']==r['previousClose']>0 and r['historicalOnly'] is True and
+                r['originalTiming']['statusAtReceipt']=='stale' and
+                all(r[k] is False for k in ('canTrade','canNotify','verifiedLive','decisionUsable'))
+                for r in rows), '指数原始回执或收盘批次不符')
+    require(len(index['cards'])==4 and {x['card'] for x in index['cards']}==placements and
+            all(x['fields']==[dict(route='/api/state',field='dashboard.indices[]',state='ok')] and
+                x['routes'][0]['reason'].startswith('已读取') and len(x['facts'])==4 and
+                all(r['name']+' '+str(r['price'])+' 点' in f and index['date'] in f for r,f in zip(rows,x['facts']))
+                for x in index['cards']), 'FD138 四卡点位缺失')
+    for role,width in [('view',390),('edit',1440)]:
+        view=index['radar'][role]
+        require(view['width']==width and view['cleared'] is True and len(view['recovered'])==4 and
+                all(r['name'] in f and format(r['price'],',.2f') in f and '仅作历史参考' in f
+                    for r,f in zip(rows,view['recovered'])), '指数雷达拒绝与恢复未核实')
+    fields['FD138']=dict.fromkeys(placements,'ok')
+    proofs.update(dict.fromkeys(['FD138','FN010'],index_file))
     for pool, key in [('matches','matched'),('scores','scored')]:
         sample = links['linked'][pool]
         history = sample['originalHistory']
@@ -413,6 +440,8 @@ def build():
             status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
         elif k in book_tasks:
             status, reason = 0, 'C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据'
+        elif k=='FN010':
+            status, reason = 0, '原指数雷达双角色四项回执、失败清空与重试恢复，限历史参考'
         elif k in archive_tasks:
             status, reason = 0, 'C24 真实封存日线、分页、版本回放及导出一致，重复提交复用原件，消息未获准入'
         elif k in role_tasks:

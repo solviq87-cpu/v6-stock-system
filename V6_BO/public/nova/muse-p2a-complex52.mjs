@@ -1,3 +1,4 @@
+import {checkedIndexClose} from './reference-index-read.mjs';
 // P2-A 复杂52 字段深消费接卡片证据（2026-12-19，#1149 独占文件，未推送未合并未部署不签收）
 // 红队P2-A高1-3整改：零行ok-empty不consumed、count对账、旧日期/
 // snapshotRetained stale、roster核存在与名称、裸code行undetermined。
@@ -155,7 +156,10 @@ export function wire08Rows(P, ctx) {
           .some(key => x[key] != null && x[key] !== false)))
         pushIssue(buckets, { state:'invalid', issue:'指数观察不可声明实盘授权' });
       const mcDay = p2aNormDay(state.marketClock?.day);
-      if (mcDay && mcDay !== p2aRefDay(ctx))
+      const receipt = checkedIndexClose(state,p2aRefDay(ctx),p2aNow(ctx));
+      if (state.dashboard?.historicalOnly && !receipt)
+        pushIssue(buckets,{state:'invalid',issue:'指数收盘凭证与复盘批次不一致'});
+      if (!receipt && mcDay && mcDay !== p2aRefDay(ctx))
         pushIssue(buckets, { state: mcDay < p2aRefDay(ctx) ? 'stale' : 'invalid',
           issue: `marketClock.day ${mcDay} 与交易日 ${p2aRefDay(ctx)} 不一致` });
     } else if (r.id === 'FD160') {

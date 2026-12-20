@@ -1,3 +1,4 @@
+import {checkedIndexClose} from './reference-index-read.mjs';
 import {labelFacts} from './close-labels.mjs';
 import {monthlyFacts} from './etf-monthly-facts.mjs';
 import {scanFacts,digestFacts,sectorFacts} from './close-scan-panel.mjs';
@@ -41,6 +42,10 @@ export function reviewCardFacts(id,table,raw,{code,date,scan}){
  }
  if(table['/api/mobile-digest']?.source==='dated-close-digest')facts.push(digestFacts(table['/api/state'],table['/api/mobile-digest']));
  if(['C01','C02','C17','C38'].includes(id)){
+  const indices=checkedIndexClose(table['/api/state'],date);
+  if(indices)for(const r of indices)facts.push(date+' · '+r.name+' '+r.price+' 点 · 昨收 '+r.previousClose+
+    ' · '+r.changePct+'% · 腾讯收盘参考 '+new Date(r.quoteAt).toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai'})+
+    '，仅历史观察，不可交易。');
   const pair=table['/api/state']?.external?.items?.margin;
   if(pair?.source==='sse+eastmoney-szse'&&pair.partial===false&&pair.date<=date&&pair.canTrade===false&&
      pair.canNotify===false&&typeof pair.note==='string'&&pair.rzBalance+pair.rqBalance===pair.totalBalance)
@@ -74,7 +79,7 @@ export function reviewCardFacts(id,table,raw,{code,date,scan}){
  }
  if(id==='C17'){
   const index=table['/api/reference-indexes'];
-  if(index?.historicalOnly===true&&index.closeDay===date&&index.canTrade===false&&index.canNotify===false){
+  if(!checkedIndexClose(table['/api/state'],date)&&index?.historicalOnly===true&&index.closeDay===date&&index.canTrade===false&&index.canNotify===false){
    for(const row of Object.values(index.items))
     facts.push(row.name+' · 收盘 '+row.price+' · 涨跌 '+row.changePct+'% · 原时点 '+
       new Date(row.quoteAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})+' · 腾讯单源，仅供复盘');

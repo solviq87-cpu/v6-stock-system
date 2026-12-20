@@ -11,19 +11,19 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 648,
-    "已完成开发、等待集成": 251,
+    "已完成开发及验证": 650,
+    "已完成开发、等待集成": 250,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 258,
+    "仍需实际开发": 257,
     "外部条件阻断": 64
   },
-  "candidateVerified": 195,
+  "candidateVerified": 197,
   "totals": {
     "read": 57,
     "outstandingRoutes": 11,
-    "exactFields": 235,
-    "outstandingFields": 62,
-    "distinctFieldGaps": 41
+    "exactFields": 239,
+    "outstandingFields": 58,
+    "distinctFieldGaps": 40
   },
   "tasks": [
     {
@@ -3044,8 +3044,9 @@
     {
       "id": "FN010",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-indices.json",
+      "state": 1,
+      "basis": "原指数雷达双角色四项回执、失败清空与重试恢复，限历史参考"
     },
     {
       "id": "FN011",
@@ -4982,21 +4983,15 @@
     {
       "id": "FD138",
       "signed": false,
-      "proof": "fayo-1149-market-close.json",
+      "proof": "fayo-1149-indices.json",
       "fields": {
-        "C01": "missing",
-        "C02": "missing",
-        "C17": "missing",
-        "C38": "missing"
+        "C01": "ok",
+        "C17": "ok",
+        "C02": "ok",
+        "C38": "ok"
       },
-      "state": 4,
-      "basis": "集成复核缺口",
-      "checks": [
-        "C01 missing",
-        "C02 missing",
-        "C17 missing",
-        "C38 missing"
-      ]
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
     },
     {
       "id": "FD139",

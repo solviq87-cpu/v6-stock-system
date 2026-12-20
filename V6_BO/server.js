@@ -15274,6 +15274,7 @@ function loadMarketSnapshot() {
 // ⛔ 条件文本存在部分歧义，按最合理交易语义实现，并在理由中显式列出实际判据。
 const { createV6MatchesSnapshotStore } = require('./src/core/v6-matches-snapshot');
 const v6MatchesSnapshotStore = createV6MatchesSnapshotStore({file:path.join(__dirname,'data','v6-matches-display-snapshot.json'),onError:code=>console.error('[matches-display-snapshot] '+code)});
+let referenceCloseRows=null;
 const closeScanRuntime=process.env.V6_CLOSE_HISTORY_DIR&&process.env.V6_LOCAL_BREADTH_DIR?
   require('./src/server/close-scan-runtime').createCloseScanRuntime({
     directory:process.env.V6_LOCAL_BREADTH_DIR,
@@ -29349,6 +29350,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       extData.archivedMargin(state,process.env.V6_LOCAL_BREADTH_DIR));
     const scan=breadth&&closeScanRuntime?.read();
     const review=scan?require('./src/server/close-scan-runtime').display(state,breadth,scan):{};
+    if(review.reviewDashboard&&referenceCloseRows?.[0].date===review.reviewDashboard.snapshotDay){
+      review.reviewDashboard={...review.reviewDashboard,indices:referenceCloseRows,
+        indexObservedAt:referenceCloseRows[0].receivedAt};
+    }
     return json(res, {...state,authenticated,...review,...(external?{external}:{}),...(breadth ? {localCloseBreadth:breadth} : {})});
   }
   if (p === '/api/decision-center/pick-review' && req.method==='GET'){
@@ -29498,7 +29503,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     ];
     res.setHeader('Cache-Control','private, no-store');
     const request = em.requestQuoteBytes('https://qt.gtimg.cn/q=' + codes.map(x => x.code).join(','),{withReceipt:true});
-    request.then(packet => {
+    request.then(async packet => {
       // Preserve the transport receipt even for coalesced requests. Legacy
       // transports that return only bytes cannot certify a close observation.
       const legacy=Buffer.isBuffer(packet);
@@ -29538,10 +29543,16 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         const quote = byCode.get(item.code);
         if (quote) items[item.key] = { ...quote, code: item.code, name: item.name };
       }
-      json(res, { ok: Object.keys(items).length > 0, source: 'tencent-qt', asOf: new Date(receivedAt).toISOString(), asOfKind:'retrieved-at-not-quote-time', crossValidated:false, items,rejected,
+      const response={ ok: Object.keys(items).length > 0, source: 'tencent-qt', asOf: new Date(receivedAt).toISOString(), asOfKind:'retrieved-at-not-quote-time', crossValidated:false, items,rejected,
         closeDay,canTrade:false,canNotify:false,verifiedLive:false,
         ...(!Object.keys(items).length?{error:'指数原始身份、价格或日期无法核实'}:{}),
-        missing: codes.filter(x => !items[x.key]).map(x => x.key) });
+        missing: codes.filter(x => !items[x.key]).map(x => x.key) };
+      if(closeScanRuntime){
+        const {indexCloseRows}=await import('./public/nova/reference-index-read.mjs');
+        const rows=indexCloseRows(response);
+        if(!referenceCloseRows||referenceCloseRows[0].receivedAt<=receivedAt)referenceCloseRows=rows;
+      }
+      json(res,response);
     }).catch(error => {
       json(res, { ok: false, source: 'tencent-qt', asOf: new Date().toISOString(), items: {}, missing: codes.map(x => x.key), failureKind:require('./src/core/public-market').quoteTransportFailureKind(error),
         error: /timeout/i.test(String(error?.message)) ? '指数行情源超时' : '指数行情传输失败，请稍后重新展开核对' });
