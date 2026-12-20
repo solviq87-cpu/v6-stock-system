@@ -19,7 +19,7 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def launch(directory, quotes, observations, breadth, port, financial=False, *, intraday=False, integrated=False):
+def launch(directory, quotes, observations, breadth, port, financial=False, *, intraday=False, integrated=False, measure_wash=False):
     for name in ['public', 'src', 'config', 'scripts', 'strategies', 'server']:
         shutil.copytree(ROOT / name, directory / name)
     for source in [*ROOT.glob('*.js'), ROOT / 'package.json']:
@@ -61,6 +61,15 @@ def launch(directory, quotes, observations, breadth, port, financial=False, *, i
               {flag:'wx',mode:0o600});
           });
         """], cwd=directory, env=env, check=True, timeout=25)
+    if measure_wash:
+        assert not integrated and not intraday and env['V6_ISOLATED_BOOT_SMOKE']=='1'
+        # Count producer and notification calls in the disposable copy only.
+        source=directory/'server.js'
+        code=source.read_text()
+        for signature, event in [('async function washTrendScan(opts = {}) {','scan'), ('function pushAll(text, force, opts) {','push')]:
+            assert code.count(signature)==1
+            code=code.replace(signature, signature+"require('node:fs').appendFileSync('wash-events', '"+event+";');")
+        source.write_text(code)
     process = subprocess.Popen(['node', 'server.js'], cwd=directory, env=env,
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return process, password

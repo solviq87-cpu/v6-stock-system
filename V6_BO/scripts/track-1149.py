@@ -746,8 +746,43 @@ def build():
             and pending['sameExit'] and pending['simultaneousPending']==pending['independentGrants']==2
             and pending['invalidDecisionsDenied']==revoke['invalidRolesDenied']==3
             and revoke['rejectedPrefixLengths']==[0,1,7] and revoke['revoked']==1,'同出口设备与撤权实操不完整')
+    action_file,actions=receipt('pool-actions')
+    require(actions['roles']=={'edit':1440,'view':390} and actions['boards']==['all','main','gem','gem']
+            and actions['viewDenied']==['GET','POST'] and actions['badSelectors']==actions['readsAfterRejection']==4
+            and actions['archivePostRejected'] and actions['publishedPostRejected'] and actions['unknownCount']
+            and actions['washTrendScanCalls']==actions['pushAllCalls']==0 and actions['editorRecomputeDisabled']
+            and set(actions['closedPost'])=={'quant-picks','auction-resonance','intraday-strong','wash-trend'}
+            and all(c['marketFrozen'] and c['freezeUnavailable'] and not c['snapshotRetained'] and c['snapshotDay'] is None
+                    for c in actions['closedPost'].values()),'股票池权限、查档或重算边界不符')
+    flow_file,flow=receipt('flow-receipts')
+    require(flow['snapshotId']==pool['snapshotId']==edit['snapshot'] and flow['market']==pool['market']
+            and flow['counts']==pool['counts'] and flow['marketSample']['code']=='002432','同批市场入口不符')
+    workbook_file,workbook=receipt('workbook-receipts')
+    switch_file,switches=receipt('switch-receipts')
+    require([(x['width'],x['role']) for x in switches]==[(1440,'edit'),(390,'view')],'个股切换双宽不符')
+    for switch in switches:
+        require(switch['final']['code']==switch['renewedAnalysis']['code']=='600877'
+                and switch['final']['date']==switch['renewedAnalysis']['through']==flow['day']
+                and switch['final']['count']==100 and switch['final']['close']=='14.16'
+                and {(x['code'],x['kind']) for x in switch['released'] if x['status']==200 and x['heldMs']>0}
+                =={(code,kind) for code in ('600276','601777') for kind in ('analyze','kline')},'切换证券串包')
+        w=workbook['widths'][str(switch['width'])]
+        require(w['c26Href']=='/nova/index.html#/lab/sources?focus=workbook' and w['openedForm']
+                and w['sheets']==['600000','600519'] and w['staleSheetRejected'] and w['selectedCode']=='600519'
+                and not w['persisted'] and not w['canTrade'],'工作簿来源或旧表校验不符')
+        f=flow['roles'][switch['role']]
+        ident,detail=f['identity'],f['stockReceiptsMatched']
+        require(f['width']==switch['width'] and f['marketToScan'] and f['scanToSixConditions']
+                and f['sameStockIndependentScore'] and f['wrongSnapshotRejected'] and f['crossScopeCursorRejected']
+                and f['sixConditionRawScore']==44.96 and f['score']==70 and f['rank']==3
+                and all(ident[k]==v for k,v in flow['marketSample'].items()) and detail['reportedBarsVisible']
+                and detail['snapshotId']==flow['snapshotId'] and detail['code']==ident['code']
+                and detail['quoteRecordId']==ident['quoteRecordId']==flow['roles']['edit']['identity']['quoteRecordId']
+                and [h['id'] for h in ident['hit']]==['2','6'],'市场至策略同股证据不符')
     batch={}
     for ids,file,reason in [
+        (['FN006','RT105','SYS37'],action_file,'洗盘双身份查档、切板刷新、非法请求拒绝与恢复，实际读取未触发扫描或通知；盘中重算字段另核'),
+        (['FLOW01','FLOW02'],flow_file,'双身份同批真实收盘样本002432从市场概览到扫描、六条件与独立评分，原报价与日线一致。仅核这两段样本标识，不证明全市场认证或盘中信号'),
         (['SYS25','SYS26','SYS27'],devices_file,'临时账户同出口三会话实操，两申请独立审批，非法身份、缺决策与短标识均拒绝，单台撤权后另两台仍有效'),
         (['MD20','MD33'],price_file,'双身份三股旧档与原报日线核对前收、涨跌额、涨幅、振幅、交易日与来源，首根无前收显示未知'),
         (['UI10'],template_file,'双宽原档案恢复版本 1 至 3，证据工作台拒绝旧版本删除，重放不新增版本'),
@@ -775,6 +810,11 @@ def build():
     partial.update(dict.fromkeys(['POOL05','POOL06','POOL07'],relay_file))
     partial.update(dict.fromkeys(directory['remaining'],sector_file))
     partial['POOL09']=fourteen_file
+    partial.update(dict.fromkeys(['C26','FN117'],workbook_file))
+    partial['ACT13']=switch_file
+    partial['POOL20']=action_file
+    for first,last in [(187,195),(205,213),(234,242),(251,258)]:
+        partial.update(dict.fromkeys(['FD%03d'%i for i in range(first,last+1)],action_file))
     result = []
     for k, r in tasks.items():
         entry = dict(id=k, signed=k in signed)

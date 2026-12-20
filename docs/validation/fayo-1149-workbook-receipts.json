@@ -1,0 +1,42 @@
+{
+  "source": {
+    "tradeDate": "2026-12-18",
+    "codes": [
+      "600000",
+      "600519"
+    ],
+    "rosterSource": "sina-hs_a",
+    "quoteSource": "tencent",
+    "archiveSha256": "8e851856f53c34aa5a25f0fbddb77f723516a0bdfa96f544d2e598be36c3671e",
+    "uploadedSha256": "79ad6bdf07a06674c46acf950c1561d834f84f570594ef146ea48973a758a693",
+    "workbookOrigin": "isolated worksheet built from unmodified historical listing and price rows"
+  },
+  "widths": {
+    "1440": {
+      "c26Href": "/nova/index.html#/lab/sources?focus=workbook",
+      "openedForm": true,
+      "sheets": [
+        "600000",
+        "600519"
+      ],
+      "staleSheetRejected": true,
+      "selectedCode": "600519",
+      "importRequests": 4,
+      "persisted": false,
+      "canTrade": false
+    },
+    "390": {
+      "c26Href": "/nova/index.html#/lab/sources?focus=workbook",
+      "openedForm": true,
+      "sheets": [
+        "600000",
+        "600519"
+      ],
+      "staleSheetRejected": true,
+      "selectedCode": "600519",
+      "importRequests": 4,
+      "persisted": false,
+      "canTrade": false
+    }
+  }
+}

@@ -8,6 +8,9 @@ class El {
  addEventListener(name,fn){this.listeners[name]=fn;}
  setAttribute(key,value){this[key]=value;}
  contains(){return false;}
+ querySelectorAll(){return [];}
+ get firstElementChild(){return this.children.find(child=>child.tag!=="text");}
+ insertBefore(node,before){this.children.splice(before==null?this.children.length:this.children.indexOf(before),0,node);}
 }
 const text=el=>[el?.textContent||'',...(el?.children||[]).map(text)].join(' ');
 const find=(el,predicate)=>predicate(el)?el:(el.children||[]).map(child=>find(child,predicate)).find(Boolean);
@@ -101,7 +104,7 @@ test('relay refresh selects only the pure strategy-card task and reports backend
  const refresh=find(view,e=>e.tag==='button'&&text(e).trim()==='刷新二进三');await refresh.listeners.click();assert.equal(calls.length,1);assert.equal(calls[0].url,'/api/refresh');assert.deepEqual(calls[0].options.body,{module:'lianban'});ctx.controller.abort();
 });
 test('automatic live aggregation does not run the legacy wash scanner with notification side effects',async()=>{
- dom();const {renderAllOpportunities}=await api,ctx=context({trading:true});const view=renderAllOpportunities(ctx);await tick();assert.ok(ctx.calls.every(url=>!url.includes('wash-trend')));assert.match(text(view),/盘中自动汇总暂不读取此池/);ctx.controller.abort();
+ dom();const {renderAllOpportunities}=await api,ctx=context({trading:true});const view=renderAllOpportunities(ctx);await tick();assert.deepEqual(ctx.calls.filter(url=>url.includes('wash-trend')),['/api/wash-trend?board=all&max=30&publishedOnly=1']);ctx.controller.abort();
 });
 test('review summary separates board levels, deduplicates codes and does not double-count sector money',async()=>{
  const {summarizeReview}=await api;
@@ -241,4 +244,31 @@ test('next plan rejects conflicting dates or symbol and labels invalid legacy pr
  for(const bad of [{date:'20261117bad'},{plan:{date:'20261116'}},{plan:{applyDate:'20261119'}},
    {picked:[{...p.picked[0],symbol:'600003'}]}])assert.doesNotMatch(read({...p,...bad}),/计划乙/);
  assert.match(read({}),/不能判定为零命中/);
+});
+
+test('only an explicit editor action submits a pool recompute, with one request per click group',async()=>{
+ dom();
+ const {renderOpportunities}=await api;
+ for(const [sub,endpoint] of [['quant','quant-picks'],['auction','auction-resonance'],['intraday','intraday-strong'],['wash','wash-trend']]){
+  const ctx=context({trading:true}),posts=[];
+  ctx.canEdit=true;
+  let resume;
+  ctx.api=async(url,options)=>{
+   if(options?.method==='POST'){
+    posts.push(url);
+    await new Promise(resolve=>{resume=resolve;});
+   }
+   return {items:[],board:'all',count:0,completeForScope:false,marketFrozen:false,snapshotDay:'20261218'};
+  };
+  const view=renderOpportunities({sub},ctx);await tick();
+  const compute=find(view,e=>e.tag==='button'&&text(e).trim()==='盘中重算本池');
+  assert.ok(compute,sub);assert.deepEqual(posts,[]);
+  const pending=compute.listeners.click();
+  await compute.listeners.click();await tick();
+  assert.deepEqual(posts,['/api/'+endpoint+'?board=all&max='+(sub==='wash'?30:50)]);
+  resume();await pending;
+  assert.match(text(view),/主动重算/);assert.match(text(view),/接口报告数量 待核验/);
+  ctx.state.trading=false;await compute.listeners.click();assert.equal(posts.length,1);
+  ctx.controller.abort();
+ }
 });

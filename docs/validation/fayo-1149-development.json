@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 728,
-    "已完成开发、等待集成": 214,
+    "已完成开发及验证": 733,
+    "已完成开发、等待集成": 210,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 215,
+    "仍需实际开发": 214,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -216,8 +216,7 @@
         "STR01",
         "EV01",
         "EV02",
-        "EV03",
-        "FLOW02"
+        "EV03"
       ],
       "development": [
         "17.a",
@@ -305,7 +304,6 @@
       "integration": [
         "FN004",
         "FN005",
-        "FN006",
         "FN007",
         "FN008",
         "FD123",
@@ -338,11 +336,9 @@
         "MD29",
         "MD30",
         "SYS08",
-        "SYS37",
         "SYS42",
         "EV04",
         "EV08",
-        "FLOW01",
         "FLOW03"
       ],
       "development": [
@@ -403,7 +399,6 @@
         "RT003",
         "RT019",
         "RT049",
-        "RT105",
         "EV09",
         "EV10"
       ]
@@ -523,7 +518,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 275,
+  "candidateVerified": 280,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -3413,6 +3408,7 @@
     {
       "id": "C26",
       "signed": false,
+      "reviewProof": "fayo-1149-workbook-receipts.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -3543,8 +3539,9 @@
     {
       "id": "FN006",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-pool-actions.json",
+      "state": 1,
+      "basis": "洗盘双身份查档、切板刷新、非法请求拒绝与恢复，实际读取未触发扫描或通知；盘中重算字段另核"
     },
     {
       "id": "FN007",
@@ -4293,6 +4290,7 @@
     {
       "id": "FN117",
       "signed": false,
+      "reviewProof": "fayo-1149-workbook-receipts.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -5577,10 +5575,10 @@
       "signed": false,
       "proof": "fayo-1149-indices.json",
       "fields": {
-        "C17": "ok",
-        "C38": "ok",
+        "C02": "ok",
         "C01": "ok",
-        "C02": "ok"
+        "C17": "ok",
+        "C38": "ok"
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合"
@@ -6130,54 +6128,63 @@
     {
       "id": "FD187",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD188",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD189",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD190",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD191",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD192",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD193",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD194",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD195",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -6286,54 +6293,63 @@
     {
       "id": "FD205",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD206",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD207",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD208",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD209",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD210",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD211",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD212",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD213",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -6565,54 +6581,63 @@
     {
       "id": "FD234",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD235",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD236",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD237",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD238",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD239",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD240",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD241",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD242",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -6708,48 +6733,56 @@
     {
       "id": "FD251",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD252",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD253",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD254",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD255",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD256",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD257",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD258",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -7618,10 +7651,10 @@
     {
       "id": "RT105",
       "signed": false,
-      "proof": "fayo-1149-read-delta.json",
+      "proof": "fayo-1149-pool-actions.json",
       "read": "已读取",
-      "state": 4,
-      "basis": "307 原号"
+      "state": 1,
+      "basis": "洗盘双身份查档、切板刷新、非法请求拒绝与恢复，实际读取未触发扫描或通知；盘中重算字段另核"
     },
     {
       "id": "POOL01",
@@ -7749,6 +7782,7 @@
     {
       "id": "POOL20",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -8498,8 +8532,9 @@
     {
       "id": "SYS37",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-pool-actions.json",
+      "state": 1,
+      "basis": "洗盘双身份查档、切板刷新、非法请求拒绝与恢复，实际读取未触发扫描或通知；盘中重算字段另核"
     },
     {
       "id": "SYS38",
@@ -8918,7 +8953,7 @@
     {
       "id": "ACT13",
       "signed": false,
-      "reviewProof": "fayo-1149-chart-workspaces.json",
+      "reviewProof": "fayo-1149-switch-receipts.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -9001,15 +9036,17 @@
       "id": "FLOW01",
       "signed": false,
       "reviewProof": "fayo-1149-pool-workspaces.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-flow-receipts.json",
+      "state": 1,
+      "basis": "双身份同批真实收盘样本002432从市场概览到扫描、六条件与独立评分，原报价与日线一致。仅核这两段样本标识，不证明全市场认证或盘中信号"
     },
     {
       "id": "FLOW02",
       "signed": false,
       "reviewProof": "fayo-1149-pool-workspaces.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-flow-receipts.json",
+      "state": 1,
+      "basis": "双身份同批真实收盘样本002432从市场概览到扫描、六条件与独立评分，原报价与日线一致。仅核这两段样本标识，不证明全市场认证或盘中信号"
     },
     {
       "id": "FLOW03",

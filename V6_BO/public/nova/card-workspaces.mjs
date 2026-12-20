@@ -14,7 +14,7 @@ const destinations=Object.freeze({
 });
 export function cardWorkspace(id,role){
  if(typeof id!=='string'||!Object.hasOwn(destinations,id)||!['edit','view'].includes(role))return null;
- const path=destinations[id];
+ const path=id==='C26'&&role==='edit'?'lab/sources?focus=workbook':destinations[id];
  if(role!=='edit'&&(/^(assets|settings)\//.test(path)||path.startsWith('inbox/')||
    ['C24','C29','C30','C31','C32','C40'].includes(id)))return null;
  return '/nova/index.html#/'+path;

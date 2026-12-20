@@ -14280,7 +14280,14 @@ function marketCardResponse(kind,board,value,max){const context=marketCardContex
       typeof batch.version==='string'&&/^[a-f0-9]{64}$/.test(batch.version)&&
       (value.day==null||value.day===context.session.day)&&
       require('./src/core/market-display-snapshot').originalQuoteDay({stocks:batch.rows},Date.now())===context.session.day)
-      value={...value,snapshotDay:context.session.day};
+    {
+      // Describe only the response tied to this stock publication. Never
+      // persist these transport flags or declare complete coverage from them.
+      const live=Array.isArray(value.items)&&value.ok!==false&&!value.locked&&!value.freezeUnavailable&&
+        (value.board===board||value.boardFallback===true);
+      value={...(live?{marketFrozen:false,freezeUnavailable:false,snapshotRetained:false,boardFallback:false}:{}),
+        ...value,snapshotDay:context.session.day};
+    }
     if(kind==='quant')value=require('./src/core/quote-observation-view').quantVolumeAtRead(value,Date.now());
     return require('./src/core/dashboard-view').projectMarketCardQuotes(kind,value,
       {stocks:batch.rows,stocksAt:batch.at,stocksVersion:batch.version,klines:S.klines,measureSession});
@@ -30094,13 +30101,17 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   // ⛔ 仅开发者可见（与盘中强势不同：盘中强势对只读开放，本卡片数据含操作向判定，收回开发者）
   if (p === '/api/wash-trend' || p === '/api/wash-trend/published') {
     if (!isEditorReq(req)) return json(res, { locked: true, note: '洗盘趋势仅开发者可见' });
-    const force = (u.searchParams.get('force') === '1') || (req.method === 'POST');
+    // Reads never start a producer. A legacy force flag cannot upgrade a GET.
+    const publication=p==='/api/wash-trend/published'||u.searchParams.has('publishedOnly');
+    if(req.method!=='GET'&&(publication||req.method!=='POST')){
+      res.writeHead(405,{'Allow':publication?'GET':'GET, POST','Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
+      return res.end(JSON.stringify({ok:false,error:'请使用支持的洗盘观察请求方式'}));
+    }
     const max = poolLimit;
     const board = ['main', 'gem'].includes(u.searchParams.get('board')) ? u.searchParams.get('board') : 'all';
     if(archiveOnly)return replyArchive('wash',board,u.searchParams.has('max')?max:50);
-    if(p==='/api/wash-trend/published'||u.searchParams.has('publishedOnly')){
-      res.setHeader('Cache-Control','private, no-store');
-      if(req.method!=='GET')return json(res,{ok:false,error:'已发布结果仅供读取'});
+    res.setHeader('Cache-Control','private, no-store');
+    if(req.method==='GET'){
       const session=marketDisplaySession();
       if(!session.trading)return json(res,closedMarketCard('wash',board,max));
       const cache=_washTrendCache[board],d=cache?.data,now=Date.now();
@@ -30115,12 +30126,12 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         return json(res,{status:'not-ready',items:[],board,completeForScope:false,canTrade:false,canNotify:false,
           note:'尚无同批次洗盘观察结果，等待后台发布，未触发扫描或通知'});
       return json(res,{...d,items:d.items.slice(0,max),snapshotDay:session.day,publishedOnly:true,
-        marketFrozen:false,canTrade:false,canNotify:false,liveCertified:false});
+        boardFallback:false,snapshotRetained:false,freezeUnavailable:false,marketFrozen:false,canTrade:false,canNotify:false,liveCertified:false});
     }
     if(retainMarketCardResponse(res,'wash',board,max))return json(res,closedMarketCard('wash',board,max));
     (async () => {
       try {
-        let d = await washTrendScan({ force, max, board, interactive:true });
+        let d = await washTrendScan({ force:true, max, board, interactive:true });
         // lp：主板/创业板视图无票时自动回退全板块（弱势日板块闸+资金闸叠加常把单板块清空），note 明示
         if (d && !d.locked && d.ok!==false && d.completeForScope!==false && !['computing','error','unavailable'].includes(d.status) && Array.isArray(d.items) && !d.items.length && d.count===0 && board !== 'all') {
           d = await washTrendScan({ force: false, max, board: 'all', interactive:true });

@@ -1096,6 +1096,20 @@ export function renderOpportunities(route,ctx) {
  sortSelect.addEventListener('change',()=>{sort=sortSelect.value;paint();});
  const loadMore=button('加载下一页',()=>load(true));loadMore.hidden=true;
  const readTime=curated?h('time',{class:'fy-muted','data-system-picks-read-time':'true'}):null;
+ // Explicit editor action only. Polls, board selections, pagination and
+ // automatic retries stay on the original publication read path.
+ const canRecompute=()=>ctx.canEdit===true&&ctx.role==='edit'&&!ctx.readOnlyPreview&&!ctx.signal.aborted&&
+  ctx.state?.trading===true&&!ctx.state?.closeSession;
+ let recomputing=false;
+ const executablePool=['quant','auction','intraday','wash'].includes(active[0]);
+ const recompute=executablePool&&ctx.canEdit&&ctx.role==='edit'&&!ctx.readOnlyPreview?
+  button('盘中重算本池',async()=>{
+   if(recomputing||!canRecompute())return;
+   recomputing=true;recompute.disabled=true;
+   try{await load(false,false,true);}
+   finally{recomputing=false;recompute.disabled=!canRecompute();}
+  },'quiet'):null;
+ if(recompute)recompute.disabled=!canRecompute();
  const refreshResults=button(curated?'刷新结果':'读取最新结果',()=>curated||ctx.state?.closeSession?ctx.refresh({showSuccess:false}):load(),'primary');
  if(curated)view.append(
   h('header',{class:'fy-view-heading'},h('div',{},h('h1',{},active[1]),h('p',{},active[2])),refreshResults),
@@ -1109,7 +1123,7 @@ export function renderOpportunities(route,ctx) {
    button('查看竞价复盘',()=>ctx.navigate('pulse','auction-review'),'quiet'));
   if(fastMovesCard)view.append(fastMovesCard);
   view.append(simpleNavigation(ctx,active[0]),opportunityDirectory(ctx),
-   h('div',{class:'fy-opportunity-toolbar'},field('观察池',selector),search,field('范围',boardSelect),field('排序',sortSelect),refreshResults),status);
+   h('div',{class:'fy-opportunity-toolbar'},field('观察池',selector),search,field('范围',boardSelect),field('排序',sortSelect),refreshResults,recompute),status);
  }
  view.append(summaryView,body,loadMore);
  if(active[0]==='relay-next')view.append(relayClosePanel(ctx,'relay-next'));
@@ -1189,7 +1203,10 @@ export function renderOpportunities(route,ctx) {
   }
   if(focused)(fastMoves.querySelector('[data-fast-section="'+focused+'"] summary')||fastMovesCard.querySelector('summary')).focus({preventScroll:true});
  }
- async function load(append=false,background=false) {
+ async function load(append=false,background=false,recalculate=false) {
+  if(recompute)recompute.disabled=recomputing||!canRecompute();
+  if(recalculate&&!canRecompute())return;
+  if(!recalculate&&recomputing&&readingBoard===board&&canRecompute())return;
   paintOpening();
   if((auctionHost||active[0]==='matches')&&background&&readingBoard===board)return;
   const state=ctx.state||{},turn=++loadGeneration,requestedBoard=board;
@@ -1206,8 +1223,20 @@ export function renderOpportunities(route,ctx) {
     current=unique(data.items);
    } else {
     const params=active[0]==='matches'?new URLSearchParams({limit:String(max),...(append&&cursor?{cursor}:{})}):new URLSearchParams({board:requestedBoard,max:String(max)});
-    data=await ctx.readPool(active[0]+':'+requestedBoard,()=>ctx.api(active[3]+'?'+params,{signal:ctx.signal,timeoutMs:60000}),{append});
+    if(active[0]==='wash'){
+     params.set('max','30');
+     if(!recalculate)params.set('publishedOnly','1');
+    }
+    const url=active[3]+'?'+params;
+    data=recalculate?await ctx.api(url,{method:'POST',body:{},signal:ctx.signal,timeoutMs:60000}):
+     await ctx.readPool(active[0]+':'+requestedBoard,()=>ctx.api(url,{signal:ctx.signal,timeoutMs:60000}),{append});
     if(ctx.signal.aborted||turn!==loadGeneration)return;
+    if(recalculate){
+     if(!canRecompute()||data?.marketFrozen||data?.isSnapshot||data?.snapshotRetained)
+      throw Error('交易时段已变化，请读取最新归档。');
+     if(data?.board&&data.board!==requestedBoard&&!(data.boardFallback===true&&data.board==='all'))
+      throw Error('重算结果与请求的市场范围不一致。');
+    }
     if(auctionHost&&data?.auctionObservations){endpointAuction=data.auctionObservations;paintOpening();}
     if(!(state.closeSession&&data.status==='pending')&&!(state.closeSession&&data.status==='unknown'))requirePoolReady(data);
     if(append&&snapshotIdentity&&data.snapshotId&&data.snapshotId!==snapshotIdentity){cursor='';ctx.notify('扫描快照已更新，将读取新的第一页');load(false);return;}
@@ -1233,6 +1262,17 @@ export function renderOpportunities(route,ctx) {
    const outsideSession=archiveState!=='live'&&archiveState!=='same-session';
    summaryView.replaceChildren(...(outsideSession?[]:['cycle','timing','feedback','sectorView']).filter(key=>data[key]).map(key=>h('details',{class:'fy-details'},h('summary',{},({cycle:'短线周期',timing:'时机反馈',feedback:'历史反馈',sectorView:'板块结构'})[key]),renderEvidence(data[key]))));
    const completeEmpty=!outsideSession&&verifiedEmptyPool(data,active[0],archive);
+   if(executablePool){
+    const scope=['all','main','gem'].includes(data.board)?({all:'全部市场',main:'主板',gem:'创业板'})[data.board]:'未核实';
+    const flag=v=>v===true?'是':v===false?'否':'未知';
+    const total=Number.isSafeInteger(data.count)&&data.count>=current.length&&(data.count>0||completeEmpty)&&!data.freezeUnavailable
+     &&archiveState!=='date-conflict'?data.count+' 只':'待核验';
+    summaryView.append(h('details',{class:'fy-details','data-pool-receipt':active[0]},
+     h('summary',{},(recalculate?'主动重算':'读取结果')+' · '+scope+' · '+(day||'交易日待核验')),
+     h('p',{},'接口报告数量 '+total+' · 返回 '+current.length+' 行 · 范围回退 '+flag(data.boardFallback)),
+     h('p',{},'收盘冻结 '+flag(data.marketFrozen)+' · 归档缺失 '+flag(data.freezeUnavailable)+' · 保留快照 '+flag(data.snapshotRetained)),
+     h('p',{},typeof data.note==='string'&&data.note.trim()?data.note:'未附策略说明')));
+   }
    emptyReceipt=!current.length&&completeEmpty?[day?'原始交易日 '+day:'',active[1]+' · 当前范围已完成筛选，0只'].filter(Boolean).join(' · '):'';
    unarchived=outsideSession||!current.length&&!completeEmpty&&!!(target||!active[3].startsWith('state:'));
    closeWatch=target&&(unarchived||day&&day!==target)?closingWatch(state):null;
@@ -1605,9 +1645,7 @@ export function renderAllOpportunities(ctx) {
   busy=true;lastAttempt=Date.now();const turn=++generation;refreshButton.disabled=true;paint();
   const pools=allowed().filter(pool=>pool[3].startsWith('/api/'));
   const results=await Promise.allSettled(pools.map(async pool=>{
-   // The legacy wash scanner can notify on a cache miss. Only auto-read it when the server's close gate prevents scanning.
-   if(pool[0]==='wash'&&ctx.state?.trading!==false)return {label:pool[1],private:true,data:{items:[],note:'盘中自动汇总暂不读取此池；可在更多筛选中单独查看'}};
-   const params=pool[0]==='matches'?'limit=50':'board=all&max=50';
+   const params=pool[0]==='matches'?'limit=50':pool[0]==='wash'?'board=all&max=30&publishedOnly=1':'board=all&max=50';
    const data=await ctx.readPool(pool[0]+':all',()=>ctx.api(pool[3]+'?'+params,{signal:ctx.signal,timeoutMs:60000}));
    requirePoolReady(data);
    const prior=pool[0]==='matches'?matchEntry()?.data:null;
@@ -2253,11 +2291,27 @@ export function createStockDrawer(ctx) {
    body.replaceChildren(section('当日信号标记','与原K线标记接口相同的服务端记录',field('交易日',date),ctx.role==='edit'?button('读取原始标记',async()=>{const requestedCode=code,requestedDate=date.value,turn=generation,requestController=controller,request=++markRequest;try{const q=new URLSearchParams({code:requestedCode,date:requestedDate});const selection=await readBinding();
     const binding=selection?.day===requestedDate?selection:null;
     const result=checkCloseStock(await ctx.api(closeStockUrl('/api/kline-marks?'+q,binding),{signal:requestController.signal}),binding);
-    if(turn===generation&&code===requestedCode&&date.value===requestedDate&&request===markRequest&&tab==='marks'&&!requestController.signal.aborted)output.replaceChildren(renderEvidence(result));}catch(error){if(turn===generation&&request===markRequest&&tab==='marks'&&error.name!=='AbortError')ctx.notify(error.message,'error');}}):note('逐股私密标记需要开发者权限'),output));
+    if(result?.code!==requestedCode||requestedDate&&result.asOf!==requestedDate)throw Error('标记证券或交易日与请求不符');
+    if(turn===generation&&code===requestedCode&&date.value===requestedDate&&request===markRequest&&tab==='marks'&&!requestController.signal.aborted&&body.contains(output))output.replaceChildren(renderEvidence(result));
+   }catch(error){if(turn===generation&&code===requestedCode&&date.value===requestedDate&&request===markRequest&&tab==='marks'&&!requestController.signal.aborted&&body.contains(output)&&error.name!=='AbortError')ctx.notify(error.message,'error');}}):note('逐股私密标记需要开发者权限'),output));
   }else{
-   body.replaceChildren(section('个股诊断','主动读取现有分析，不产生交易',empty('尚未读取诊断结果','点击读取后显示已有分析和风险。'),button('读取分析',async()=>{try{const requestedCode=code,turn=generation,requestController=controller;const binding=await readBinding();
-    const r=checkCloseStock(await ctx.api(closeStockUrl('/api/analyze?code='+encodeURIComponent(requestedCode),binding),{signal:requestController.signal,timeoutMs:60000}),binding);if(turn===generation&&code===requestedCode&&tab==='analysis'&&!requestController.signal.aborted)body.replaceChildren(section('个股诊断',binding?binding.day+' · 收盘复算，仅供研究':'服务端已有计算',
-      ...(binding?[h('a',{href:'muse-live.html#'+new URLSearchParams({code:requestedCode,scan:binding.snapshot})},'查看同批策略与证据')]:[]),renderEvidence(r)));}catch(error){if(error.name!=='AbortError')ctx.notify(error.message,'error');}},'primary')));
+   let request=0;
+   const analyze=button('读取分析',async()=>{
+    const requestedCode=code,turn=generation,requestController=controller,serial=++request;
+    const current=()=>turn===generation&&code===requestedCode&&tab==='analysis'&&serial===request&&
+     !requestController.signal.aborted&&body.contains(analyze);
+    try{
+     const binding=await readBinding();
+     if(!current())return;
+     const r=checkCloseStock(await ctx.api(closeStockUrl('/api/analyze?code='+encodeURIComponent(requestedCode),binding),
+      {signal:requestController.signal,timeoutMs:60000}),binding);
+     if(!current())return;
+     if(r?.code!==requestedCode)throw Error('诊断证券与请求不符');
+     body.replaceChildren(section('个股诊断',binding?binding.day+' · 收盘复算，仅供研究':'服务端已有计算',
+      ...(binding?[h('a',{href:'muse-live.html#'+new URLSearchParams({code:requestedCode,scan:binding.snapshot})},'查看同批策略与证据')]:[]),renderEvidence(r)));
+    }catch(error){if(current()&&error.name!=='AbortError')ctx.notify(error.message,'error');}
+   },'primary');
+   body.replaceChildren(section('个股诊断','主动读取现有分析，不产生交易',empty('尚未读取诊断结果','点击读取后显示已有分析和风险。'),analyze));
   }
  }
  async function loadMinutes(){

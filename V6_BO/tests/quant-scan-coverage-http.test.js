@@ -451,6 +451,16 @@ test('published wash read never starts the producer, even on a miss, forced requ
   },0);
  `);
  const url='/api/wash-trend/published?force=1';
+ for(const path of ['/api/wash-trend','/api/wash-trend?force=1','/api/wash-trend?publishedOnly=1']){
+  const miss=await f.request(path);
+  assert.equal(miss.body.status,'not-ready');assert.equal(miss.body.canNotify,false);
+  assert.equal(miss.body.count,undefined);assert.match(miss.headers['cache-control'],/no-store/);
+ }
+ for(const path of [url,'/api/wash-trend?publishedOnly=1']){
+  assert.equal((await f.request(path,'POST',{})).status,405);
+ }
+ const main=await f.request('/api/wash-trend?board=main');
+ assert.equal(main.body.publishedOnly,true);assert.equal(main.body.items[0].code,'600000');
  for(const board of ['all','gem']){
   const r=await f.request(url+'&board='+board);
   assert.equal(r.body.status,'not-ready');assert.equal(r.body.count,undefined);
@@ -469,6 +479,8 @@ test('live pool evidence date follows the original quote publication, never the 
  const r=(await f.request('/api/quant-picks?max=50')).body;
  assert.equal(r.snapshotDay,'20261116');
  assert.equal(r.stockSnapshotVersion,'a'.repeat(64));
+ for(const key of ['marketFrozen','freezeUnavailable','snapshotRetained','boardFallback'])
+  assert.equal(r[key],false,key);
  const old=await fixture(t,`
   for(const row of S.stocks)row.quoteAt-=3*86400000;
   S.candidatePool=[{code:'600002',quoteAt:Date.now()-100,price:11,quoteSource:'tencent'}];

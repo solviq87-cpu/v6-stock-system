@@ -1,0 +1,236 @@
+{
+  "day": "2026-12-18",
+  "snapshotId": "d16ddebc0da9cd5a4400d9cf",
+  "market": {
+    "day": "2026-12-18",
+    "source": "腾讯收盘行情 · 新浪名册",
+    "quoteAt": 1797581700000,
+    "knownAt": 1797722175957,
+    "observed": 5577,
+    "total": 5582,
+    "adv": 1631,
+    "dec": 3725,
+    "flat": 221
+  },
+  "counts": {
+    "roster": 5582,
+    "observed": 5577,
+    "unobserved": 5,
+    "outsideBoard": 0,
+    "excludedByPolicy": 2606,
+    "missingCapital": 0,
+    "missingHistory": 0,
+    "invalidHistory": 1,
+    "evaluated": 2970,
+    "prescreened": 510,
+    "scored": 510,
+    "rankingCut": 1487,
+    "matched": 215,
+    "marketTurnoverInputs": 5576,
+    "turnoverInputs": 510
+  },
+  "roles": {
+    "edit": {
+      "width": 1440,
+      "marketToScan": true,
+      "scanToSixConditions": true,
+      "sameStockIndependentScore": true,
+      "stockReceiptsMatched": {
+        "code": "002432",
+        "day": "2026-12-18",
+        "snapshotId": "d16ddebc0da9cd5a4400d9cf",
+        "quoteRecordId": "d7e176eff6026cd62427f54f7774edfcbfc410bf122dd2e6c1b3208e35d24161",
+        "reportedBarsVisible": true
+      },
+      "matchPageOffset": 0,
+      "scorePageOffset": 0,
+      "sixConditionRawScore": 44.96,
+      "score": 70,
+      "rank": 3,
+      "basis": {
+        "rows": 100,
+        "avail": 84,
+        "missing": [
+          "主力净占比"
+        ],
+        "partial": [],
+        "zt90Win": 90
+      },
+      "indicators": [
+        {
+          "label": "3日上涨",
+          "value": "3/3·累12.4%"
+        },
+        {
+          "label": "3日最大涨幅",
+          "value": "6.3%"
+        },
+        {
+          "label": "获利筹码",
+          "value": "94%"
+        },
+        {
+          "label": "换手排名",
+          "value": "37/510"
+        },
+        {
+          "label": "90日涨停",
+          "value": "4次"
+        },
+        {
+          "label": "今日换手",
+          "value": "13.8%"
+        },
+        {
+          "label": "近5日涨停",
+          "value": "1次"
+        },
+        {
+          "label": "量能比",
+          "value": "1.44倍"
+        }
+      ],
+      "wrongSnapshotRejected": true,
+      "crossScopeCursorRejected": true,
+      "identity": {
+        "code": "002432",
+        "tradeDate": "2026-12-18",
+        "price": 63.5,
+        "quoteAt": 1797581655000,
+        "receivedAt": 1797722163531,
+        "quoteSource": "tencent",
+        "quoteRecordId": "d7e176eff6026cd62427f54f7774edfcbfc410bf122dd2e6c1b3208e35d24161",
+        "historyThrough": "2026-12-18",
+        "historyReceivedAt": 1797727791079,
+        "historySource": "ths",
+        "barCount": 100,
+        "hit": [
+          {
+            "id": "2",
+            "text": "涨幅为正、量低于前日、收盘不低于五日均线的99.5%"
+          },
+          {
+            "id": "6",
+            "text": "五日、十日、二十日均线多头，收盘达到前二十日最高价，量超过前五日有量均值1.3倍"
+          }
+        ],
+        "unknown": [
+          1,
+          5
+        ]
+      }
+    },
+    "view": {
+      "width": 390,
+      "marketToScan": true,
+      "scanToSixConditions": true,
+      "sameStockIndependentScore": true,
+      "stockReceiptsMatched": {
+        "code": "002432",
+        "day": "2026-12-18",
+        "snapshotId": "d16ddebc0da9cd5a4400d9cf",
+        "quoteRecordId": "d7e176eff6026cd62427f54f7774edfcbfc410bf122dd2e6c1b3208e35d24161",
+        "reportedBarsVisible": true
+      },
+      "matchPageOffset": 0,
+      "scorePageOffset": 0,
+      "sixConditionRawScore": 44.96,
+      "score": 70,
+      "rank": 3,
+      "basis": {
+        "rows": 100,
+        "avail": 84,
+        "missing": [
+          "主力净占比"
+        ],
+        "partial": [],
+        "zt90Win": 90
+      },
+      "indicators": [
+        {
+          "label": "3日上涨",
+          "value": "3/3·累12.4%"
+        },
+        {
+          "label": "3日最大涨幅",
+          "value": "6.3%"
+        },
+        {
+          "label": "获利筹码",
+          "value": "94%"
+        },
+        {
+          "label": "换手排名",
+          "value": "37/510"
+        },
+        {
+          "label": "90日涨停",
+          "value": "4次"
+        },
+        {
+          "label": "今日换手",
+          "value": "13.8%"
+        },
+        {
+          "label": "近5日涨停",
+          "value": "1次"
+        },
+        {
+          "label": "量能比",
+          "value": "1.44倍"
+        }
+      ],
+      "wrongSnapshotRejected": true,
+      "crossScopeCursorRejected": true,
+      "identity": {
+        "code": "002432",
+        "tradeDate": "2026-12-18",
+        "price": 63.5,
+        "quoteAt": 1797581655000,
+        "receivedAt": 1797722163531,
+        "quoteSource": "tencent",
+        "quoteRecordId": "d7e176eff6026cd62427f54f7774edfcbfc410bf122dd2e6c1b3208e35d24161",
+        "historyThrough": "2026-12-18",
+        "historyReceivedAt": 1797727791079,
+        "historySource": "ths",
+        "barCount": 100,
+        "hit": [
+          {
+            "id": "2",
+            "text": "涨幅为正、量低于前日、收盘不低于五日均线的99.5%"
+          },
+          {
+            "id": "6",
+            "text": "五日、十日、二十日均线多头，收盘达到前二十日最高价，量超过前五日有量均值1.3倍"
+          }
+        ],
+        "unknown": [
+          1,
+          5
+        ]
+      }
+    }
+  },
+  "sourceReceipts": [
+    "fayo-1149-pool-workspaces.json",
+    "fayo-1149-fourteen-receipts.json",
+    "fayo-1149-scan-navigation.json"
+  ],
+  "sampleSelection": {
+    "previousMatches": "688049",
+    "previousFourteen": "002077",
+    "previousNavigation": "688192",
+    "sharedCurrentSample": "002432"
+  },
+  "FLOW01": "市场概览 → 全市场扫描页同批收盘回执 → 原六条件扫描",
+  "FLOW02": "同批同股六条件判断和独立 scoreStock 评分，两端均可回到同一原始报价凭证及实报K线",
+  "remaining": "原盘中市场批次、实时策略引擎与全范围认证仍待原标准验证",
+  "marketSample": {
+    "code": "002432",
+    "tradeDate": "2026-12-18",
+    "price": 63.5,
+    "quoteAt": 1797581655000,
+    "receivedAt": 1797722163531,
+    "quoteSource": "tencent"
+  }
+}
