@@ -423,3 +423,23 @@ test('the original 870-row trend scope writes 4350 compact registrations and the
  assert.equal(old.producerReview.rows[0].price,read.producerReview.rows[0].price);
  assert.throws(()=>captureProducerPublication({producer:'trend-pool',sourceDay:day,rows:Array(871).fill(raw[0])},{capturedAt:now}));
 });
+
+test('repeat close scan does not register again, but new evidence, model and discrepancies remain distinct',t=>{
+ const cfg=setup(t),firstRow=rows(1)[0];
+ for(const producer of ['trendScan','steadyUp','ztPre']){
+  const make=(stamp,raw={},context={})=>publication(producer,[{...firstRow,trendScannedAt:stamp,...raw}],stamp,{
+   sourceContext:{day,stale:false,publication:{model:'b'.repeat(64),codes:[firstRow.code],scannedAt:stamp,...context}}
+  });
+  const a=make(at),b=make(at+1);
+  assert.equal(a.key,b.key);
+  assert.equal(b.sourceContext.publication.scannedAt,at+1);
+  assert.equal(b.rows[0].trendScannedAt,at+1);
+  const stored=write(cfg.root,a,at+10),again=write(cfg.root,b,at+10);
+  assert.equal(again.reused,true);
+  assert.equal(again.hash,stored.hash);
+  assert.equal(again.data.rows[0].tasks[0].id,stored.data.rows[0].tasks[0].id);
+  for(const other of [make(at+1,{price:11}),make(at+1,{researchEvidence:{...firstRow.researchEvidence,receivedAt:at-1}}),
+   make(at+1,{trendScannedAt:at}),make(at+1,{}, {model:'c'.repeat(64)}),make(at+1,{}, {codes:['600001']})])
+   assert.notEqual(other.key,a.key);
+ }
+});

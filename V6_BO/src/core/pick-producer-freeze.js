@@ -25,6 +25,23 @@ function semanticRow(raw){
  if(row&&Array.isArray(row.conditionInputs))row.conditionInputs=row.conditionInputs.map(value=>{if(!value||typeof value!=='object'||Array.isArray(value))return value;const {evaluatedAt,...condition}=value;return condition;});
  return row;
 }
+// Only the three closing scanners stamp both the publication and its rows
+// with the same calculation clock. Never strip a provider or decision clock.
+function repeatableScan(p){
+ const receipt=p.sourceContext?.publication;
+ return ['trendScan','ztPre','steadyUp'].includes(p.producer)&&p.sourceDay&&p.strategyVersion&&
+  hash(p.ruleFingerprint)&&hash(receipt?.model)&&clock(receipt.scannedAt)&&receipt.scannedAt<=p.capturedAt&&
+  p.sourceContext.day===p.sourceDay&&p.sourceContext.stale===false&&Array.isArray(receipt.codes)&&
+  receipt.codes.length>0&&receipt.codes.length===p.rows.length;
+}
+function scanInput(p,row,i){
+ const r=p.sourceContext.publication,e=row?.researchEvidence;
+ if(row?.trendScannedAt!==r.scannedAt||row.code!==r.codes[i]||!e?.source||e.tradeDate!==p.sourceDay||
+    !clock(e.receivedAt)||e.receivedAt>r.scannedAt)return null;
+ const value=semanticRow(row);
+ delete value.trendScannedAt;
+ return value;
+}
 function originalRowDay(raw){
  const value=raw&&typeof raw==='object'&&Object.hasOwn(raw,'researchEvidence')?raw.researchEvidence?.tradeDate:
   raw?.tradeDate??raw?.sourceTradeDate??(clock(raw?.quoteAt)?aShareCalendarDate(raw.quoteAt):null);
@@ -46,6 +63,14 @@ function captureProducerPublication(input,{capturedAt=Date.now()}={}){
   strategyVersion:input.strategyVersion||null,ruleFingerprint:input.ruleFingerprint||null,
   completePublishedList:input.completePublishedList===true,rows};
  const semantic={...value,rows:rows.map(semanticRow)};delete semantic.capturedAt;
+ if(repeatableScan(value)){
+  const inputs=rows.map((row,i)=>scanInput(value,row,i));
+  if(inputs.every(Boolean)){
+   semantic.rows=inputs;
+   semantic.sourceContext=store.canonical(value.sourceContext);
+   delete semantic.sourceContext.publication.scannedAt;
+  }
+ }
  if(value.producer==='candidate-pool'&&semantic.sourceContext&&typeof semantic.sourceContext==='object'){
   const context=store.canonical(semantic.sourceContext);delete context.finishedAt;
   if(context.scanStages&&typeof context.scanStages==='object')delete context.scanStages.finishedAt;
@@ -199,28 +224,45 @@ function frozenScanStageArchives(events,day){
 
 function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Date.now(),events,save=false,authorize,summaryOnly=false}={}){
  const history=events||store.readEvents(directory(root,day),{asOf:now}),freezes=history.filter(e=>e.data.type===TYPE);
- const cases=new Map();
+ const cases=new Map(),byDay=new Map();
+ const bucket=(producer,date)=>JSON.stringify([producer,date]);
  for(const event of freezes){
-  const p=event.data;
-  for(const row of p.rows){
+  const p=event.data,scan=repeatableScan(p);
+  for(const [index,row] of p.rows.entries()){
    // Invalid IDs remain in source counts; never invent a replacement security.
    if(!row.code)continue;
-   const id=JSON.stringify([p.producer,row.sourceDay,row.code,p.strategyVersion,row.signalId]);
-   for(const prior of cases.values())if(prior.producer===p.producer&&prior.sourceDay===row.sourceDay&&prior.code===row.code&&prior.signalId!==row.signalId&&prior.currentStatus!=='withdrawn')prior.currentStatus='superseded';
+   // Legacy journals include the scan clock in signalId. Keep every signed
+   // version, but only the first registration can supply evaluation windows.
+   const input=scan&&scanInput(p,row.raw,index);
+   const identity=input?'scan/'+store.digest([p.sourceContext.publication.model,input]):row.signalId;
+   const id=JSON.stringify([p.producer,row.sourceDay,row.code,p.strategyVersion,identity]);
    let item=cases.get(id);
+   const dayKey=bucket(p.producer,row.sourceDay);
+   let byCode=byDay.get(dayKey);
+   if(!byCode)byDay.set(dayKey,byCode=new Map());
+   let versions=byCode.get(row.code);
+   if(!versions)byCode.set(row.code,versions=[]);
+   for(const prior of versions)if(prior!==item&&prior.currentStatus!=='withdrawn')prior.currentStatus='superseded';
    if(!item){item={producer:p.producer,sourceDay:row.sourceDay,code:row.code,strategyVersion:p.strategyVersion,
     firstFreezeHash:event.hash,firstCapturedAt:p.capturedAt,firstRecordedAt:event.recordedAt,
     ruleFingerprint:p.ruleFingerprint??null,ruleFingerprintConflict:false,
     signalId:row.signalId,price:row.raw.price??null,name:row.raw.name??null,
     source:row.researchEvidence?.source??null,sourceReceivedAt:row.researchEvidence?.receivedAt??null,
     quoteAt:row.raw.quoteAt??null,priceBasis:row.raw.priceBasis??null,
-    canObserve:row.canObserve,tasks:row.tasks.map(task=>row.registration?{...row.registration,...task}:task),versions:[],status:row.status};cases.set(id,item);}
+    canObserve:row.canObserve,tasks:row.tasks.map(task=>row.registration?{...row.registration,...task}:task),versions:[],status:row.status};cases.set(id,item);versions.push(item);}
    if(item.ruleFingerprint!==(p.ruleFingerprint??null))item.ruleFingerprintConflict=true;
    item.versions.push({freezeHash:event.hash,signalId:row.signalId,inputHash:row.inputHash,capturedAt:p.capturedAt,recordedAt:event.recordedAt,status:row.status});
    item.currentStatus=row.status;
   }
-  if(!p.completePublishedList&&p.sourceDay){const codes=new Set(p.rows.filter(row=>row.code).map(row=>row.code));for(const item of cases.values())if(item.producer===p.producer&&item.sourceDay===p.sourceDay&&!codes.has(item.code)&&item.currentStatus!=='withdrawn')item.currentStatus='unconfirmed-in-later-publication';}
-  for(const removed of p.withdrawn)for(const item of cases.values())if(item.producer===p.producer&&item.sourceDay===removed.sourceDay&&item.code===removed.code)item.currentStatus='withdrawn';
+  if(!p.completePublishedList&&p.sourceDay){
+   const codes=new Set(p.rows.filter(row=>row.code).map(row=>row.code));
+   for(const [code,versions] of byDay.get(bucket(p.producer,p.sourceDay))||[]){
+    if(!codes.has(code))for(const item of versions)if(item.currentStatus!=='withdrawn')item.currentStatus='unconfirmed-in-later-publication';
+   }
+  }
+  for(const removed of p.withdrawn){
+   for(const item of byDay.get(bucket(p.producer,removed.sourceDay))?.get(removed.code)||[])item.currentStatus='withdrawn';
+  }
  }
  const needsHistory=[...cases.values()].some(row=>row.canObserve&&row.priceBasis==='unadjusted'&&
   ['tencent','eastmoney'].includes(row.source)&&row.tasks.some(task=>task.status==='registered'&&task.dueAt<=now));
@@ -325,6 +367,7 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
   const originals=freezes.filter(e=>e.data.producer===producer),group=rows.filter(r=>r.producer===producer);
   return [producer,{status:originals.length?'observed-publications':'unobserved',publications:originals.length,
    sourceRowCount:originals.reduce((n,e)=>n+e.data.sourceRowCount,0),uniqueSignalVersions:group.length,
+   repeatedRows:group.reduce((n,r)=>n+r.versions.length-1,0),
    selected:group.filter(r=>r.canObserve).length,
    // selected counts every observable signal version; currentSelected is the
    // still-current denominator (superseded/withdrawn/unconfirmed excluded).

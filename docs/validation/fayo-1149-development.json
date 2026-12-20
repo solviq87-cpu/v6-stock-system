@@ -3650,6 +3650,7 @@
         "Muse-C37",
         "补充03"
       ],
+      "reviewProof": "fayo-1149-producer-versions.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -9254,6 +9255,7 @@
     {
       "id": "STR07",
       "signed": false,
+      "reviewProof": "fayo-1149-producer-versions.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },

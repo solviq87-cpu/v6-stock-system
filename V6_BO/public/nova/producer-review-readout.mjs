@@ -117,7 +117,7 @@ export function createProducerReviewReadout(ctx){
   if(!data){summary.textContent='该版本未提供可核对的独立发布复盘合同；正式决策统计不代替本区。';filters.hidden=true;status.textContent='';rowsHost.replaceChildren();return;}
   filters.hidden=false;summary.textContent='原发布归档 '+data.freezeCount+' 份 · 五期限任务 '+data.taskCount+' 个；仅证明实际发布范围，不认证全市场扫描覆盖。';
   for(const p of data.producers){const c=p.counts;countsHost.append(h('div',{'data-producer-summary':p.id},h('strong',{},p.label),
-   h('span',{},!c?'原计数待核验':c.status==='unobserved'?'未取得发布档案':'发布 '+c.publications+' 次 · 原行 '+c.sourceRowCount+' · 信号版本 '+c.uniqueSignalVersions+' · 可观察 '+c.selected+' · 撤回 '+c.withdrawn+' · 后续未确认 '+c.missing+' · 缺依据 '+c.incomplete+' · 风险反对 '+c.contra)));}
+   h('span',{},!c?'原计数待核验':c.status==='unobserved'?'未取得发布档案':'发布 '+c.publications+' 次 · 原行 '+c.sourceRowCount+' · 信号版本 '+c.uniqueSignalVersions+(count(c.repeatedRows)&&c.repeatedRows>0?' · 重复发布 '+c.repeatedRows+' 行，保留首次登记':'')+' · 可观察 '+c.selected+' · 撤回 '+c.withdrawn+' · 后续未确认 '+c.missing+' · 缺依据 '+c.incomplete+' · 风险反对 '+c.contra)));}
   receipt.append(h('p',{},'回验哈希 '+(data.reviewHash||'本切片未提供已保存的回验凭据')),
    ...data.sourceHashes.map(hash=>h('p',{},'原发布 '+hash)));
   if(data.omitted)receipt.append(h('p',{},data.omitted+' 条原行的证券或信号身份无法核对，未冒补展示。'));

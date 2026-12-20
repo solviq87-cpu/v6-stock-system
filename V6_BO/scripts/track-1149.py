@@ -2068,6 +2068,15 @@ def build():
                     and sum(r['hits'])==r['totalSignals']==227 and r['rejections']==10
                     for r in matches71['roles'].values()),'命中库分页跨批拒绝或累计计数不符')
     require(all(r['codes']==matches71['roles'][r['role']]['sha256'] for r in roles97),'原六条件命中名册或次序变化')
+    file139,d139=receipt('producer-versions')
+    t139=d139['counts']
+    require(d139['central']=='no-freeze' and not d139['notifications'] and d139['viewerDenied']
+            and d139['unchanged'] and d139['widths']==[1440,390] and d139['publications']==183
+            and t139['publications']==74 and t139['sourceRowCount']==222 and t139['repeatedRows']==51
+            and t139['uniqueSignalVersions']==d139['firstRegistrations']==t139['sourceRowCount']-t139['repeatedRows']
+            and t139['currentSelected']==3 and t139['superseded']==168,
+            '独立发布未按原始输入和模型去重，或混入决策中心冻结名单')
+    partial.update(dict.fromkeys(['C37','STR07'],file139))
     partial['SYS42']=matches_file
     scope_file,scope=receipt('match-scope')
     require(scope['totalStocks']==m71['matched'] and scope['totalSignals']==matches71['roles']['view']['totalSignals']
