@@ -3907,14 +3907,29 @@ window.TIANSHU_CLUES = [
       if(CFG.mode!=="live")return mockEnv({note:"演示"});
       return Promise.all([
         liveGet(CFG.endpoints.paperLedger,"paperLedger()"),
-        livePost(CFG.endpoints.orderAccount,{accountId:"pool",action:"read"},"orderAccount(read)"),
+        liveGet(CFG.endpoints.orderAccount+"?accountId=pool&view=read","策略跟踪模拟账户"),
+        liveGet(CFG.endpoints.orderAccount+"?accountId=pre&view=read","机会预选模拟账户"),
         liveGet(CFG.endpoints.holdingsOps,"holdingsOps()")
-      ]).then(function(r){
+      ]).then(async function(r){
         if(r.every(function(e){return e.status==="error"}))return r[0];
-        return partialEnvelope({ledger:r[0].status!=="error"?r[0].data:null,
-          orderAccount:r[1].status!=="error"?r[1].data:null,
-          holdingsOps:r[2].status!=="error"?r[2].data:null,
-          partialErrors:[]},r);
+        const {ledgerAccountFacts}=await import("/nova/account-readout.mjs");
+        const rows=[["账本范围","模拟账户分别核对，申报持仓单列。未连接券商。"]];
+        for(const [i,key] of ["pool","pre"].entries()){
+          const book=r[i+1];
+          if(book.status==="error")continue;
+          try{
+            const facts=ledgerAccountFacts(r[0].status==="ok"?r[0].data:null,book.data,key);
+            rows.push(...facts.rows);
+            if(facts.issue)r[i+1]=envelope(null,"stale",{message:facts.issue});
+          }catch{r[i+1]=envelope(null,"error",{message:key+" 模拟账户身份、版本或金额未确认"})}
+        }
+        const declared=r[3].data;
+        if(r[3].status!=="error"){
+          if(declared?.ok===true&&Number.isSafeInteger(declared.count)&&declared.count>=0&&Array.isArray(declared.ops))
+            rows.push(["个人申报持仓",declared.count+" 项 · 本次读取变更 "+declared.ops.length+" 条"]);
+          else r[3]=envelope(null,"error",{message:"申报持仓回执不完整"});
+        }
+        return partialEnvelope({card:"C27",rows:rows},r);
       });
     },
     system: {
@@ -4093,7 +4108,7 @@ window.TIANSHU_CLUES = [
         if(env.status!=="empty"&&!partialErrors.length&&env.error)
           partialErrors=[env.error.message||String(env.error)];
         var rows=[];
-        if(cardId==="C20")return env;
+        if(cardId==="C20"||cardId==="C27"&&env.data?.card==="C27")return env;
         if(cardId==="C29"&&env.status==="ok"&&env.data?.lines){
           var lines=env.data.lines;
           rows=[["收盘观察",lines[0]],["正式选股","未执行。研究候选不写入正式选股、训练或通知。"],
@@ -4132,14 +4147,15 @@ window.TIANSHU_CLUES = [
       return livePost(CFG.endpoints.orderAccount,
         {accountId:"pool",action:"risk-evidence-status",
          query:{tradeDate:ctx.data.day,symbol:ctx.data.symbol}},
-        "orderAccount(risk-evidence-status)").then(function(response){
+        "orderAccount(risk-evidence-status)").then(async function(response){
           if(response.status==="error")return response;
-          var receipt=response.data,result=receipt.result;
-          if(receipt.ok!==true||!result||result.symbol!==ctx.data.symbol||result.tradeDate!==ctx.data.day)
-            return envelope(null,"error",{code:"IDENTITY",message:"风险证据回执缺失或股票、交易日不一致，已拒绝展示"});
-          var checks=result.checks;
-          if(!Array.isArray(checks)||!checks.length||checks.some(function(x){return !x||typeof x.required!=="boolean"}))
-            return envelope(null,"error",{code:"SHAPE",message:"风控检查项缺失，无法核验证据"});
+          const {paperAuthorityResult,checkedRiskCoverage}=await import("/nova/account-readout.mjs");
+          const receipt=response.data;
+          let result,checks;
+          try{
+            result=paperAuthorityResult(receipt,"pool");
+            checks=checkedRiskCoverage(result,{symbol:ctx.data.symbol,tradeDate:ctx.data.day});
+          }catch{return envelope(null,"error",{code:"IDENTITY",message:"账户、证券、日期或风险检查回执不完整，已拒绝展示"})}
           var failed=checks.filter(function(x){return x.ready!==true});
           if(result.evidenceReady!==true||failed.length){
             var reasons=failed.map(function(x){
@@ -5636,18 +5652,28 @@ var ADVANCED=[
  ["C34","受控源码","读取 / 完整源码、预览保存。保存进危险区二次确认。","高"],
  ["C35","发布收件箱","发布请求列表、确认发布、复核阶段。不等于生产部署授权。","高"]
 ];
+function editorMenu(){
+  return _mkt.raw?.sessionRole==="edit"||(!_mkt.raw?.sessionRole&&BOOT_AUTH.identity?.trusted===true);
+}
 $("#advancedGrid").innerHTML=ADVANCED.map(function(r){
   return "<article class='card' id='card-"+r[0]+"'><div class='card-head'><span class='card-id'>"+r[0]+"</span>"+
    "<span class='card-title'>"+r[1]+"</span><span class='stamp "+(r[3]==="高"?"error":"warn")+"' id='stamp-"+r[0]+"'>危险级别 "+r[3]+"</span></div>"+
    "<p class='small muted'>"+r[2]+"</p>"+
    "<div style='margin-top:12px;display:flex;gap:8px;flex-wrap:wrap'>"+
-   (isLive()&&r[0]==="C30"&&(_mkt.raw?.sessionRole==="edit"||BOOT_AUTH.identity?.trusted===true)?
+   (isLive()&&r[0]==="C27"&&editorMenu()?
+    "<a class='btn small' href='/nova/index.html#/assets/ledger'>模拟双账与明细</a>"+
+    "<a class='btn small' href='/nova/index.html#/assets/authority?focus=settlement-pool'>策略跟踪结算</a>"+
+    "<a class='btn small' href='/nova/index.html#/assets/authority?focus=settlement-pre'>机会预选结算</a>":"")+
+   (isLive()&&r[0]==="C28"&&editorMenu()?
+    "<a class='btn small' href='/nova/index.html#/assets/authority?focus=evidence-pool'>策略跟踪证据预检</a>"+
+    "<a class='btn small' href='/nova/index.html#/assets/authority?focus=evidence-pre'>机会预选证据预检</a>":"")+
+   (isLive()&&r[0]==="C30"&&editorMenu()?
     "<a class='btn small' href='/nova/index.html#/lab/strategies'>运行自适应研究</a>"+
     "<a class='btn small' href='/nova/index.html#/lab/backtest'>原策略同条件回放</a>"+
     "<div id='experimentTasks' class='small' style='width:100%;overflow-wrap:anywhere'></div>":"")+
-   (isLive()&&r[0]==="C32"&&(_mkt.raw?.sessionRole==="edit"||BOOT_AUTH.identity?.trusted===true)?
+   (isLive()&&r[0]==="C32"&&editorMenu()?
     "<a class='btn small' href='/nova/index.html#/lab/learning'>预检与本地模型摘要</a>":"")+
-   (isLive()&&r[0]==="C31"&&(_mkt.raw?.sessionRole==="edit"||BOOT_AUTH.identity?.trusted===true)?
+   (isLive()&&r[0]==="C31"&&editorMenu()?
     "<a class='btn small' href='/nova/index.html#/lab/backtest?focus=cache'>内存扫描、磁盘保存与回读</a>":"")+
    (isLive()&&r[0]==="C29"&&_mkt.raw?.sessionRole==="edit"?
     "<div style='width:100%'><span data-research-target='C29'></span><label>复核代码（留空用当前个股）<input id='ruleSymbol' inputmode='numeric' maxlength='6'></label></div>"+
@@ -5659,6 +5685,13 @@ $("#advancedGrid").innerHTML=ADVANCED.map(function(r){
 showResearchTarget();
 if(isLive()){
   // Both menus point at the same research cards. Keep the original labels.
+  $$('[data-anchor="card-C27"]').forEach(function(item){
+    if(item.parentElement.querySelector('[data-anchor="card-C28"]'))return;
+    const evidence=item.cloneNode(true);
+    evidence.dataset.anchor="card-C28";
+    evidence.innerHTML="<span class='cid'>C28</span>风险证据导入<span class='arr'>›</span>";
+    item.after(evidence);
+  });
   var nextAdvanced=$('.desk-groups [data-anchor="card-C34"]');
   ["C30","C31","C32"].forEach(function(id){
     var item='[data-anchor="card-'+id+'"]',entry=$("#sideDrawer "+item);
@@ -5682,7 +5715,10 @@ function renderCardRows(cardId,env){
   var isEmpty=env.status==="empty";
   if(env.status==="error"){
     box.innerHTML="<div class='state-box'>"+esc(env.error.message)+"</div>";
-    if(stamp){stamp.textContent="error · 未接通";stamp.className="stamp error"}
+    if(stamp){
+      var privateCard=["C27","C28"].includes(cardId)&&!editorMenu();
+      stamp.textContent=privateCard?"需要编辑权限":"error · 未接通";stamp.className=privateCard?"stamp warn":"stamp error";
+    }
     return;
   }
   var partialErrors=(env.data&&env.data.partialErrors)||[];
@@ -5730,6 +5766,10 @@ function renderCardRows(cardId,env){
 document.addEventListener("click",async function(e){
   var b=e.target.closest("[data-card-load]");if(!b)return;
   var cardId=b.getAttribute("data-card-load");
+  if(isLive()&&["C27","C28"].includes(cardId)&&!editorMenu()){
+    renderCardRows(cardId,{status:"error",error:{message:"私人模拟账本仅限编辑身份读取"}});
+    return;
+  }
   if(cardId==="C30"&&$("#experimentTasks")){
     leaveExperiments();
     experimentScope=new AbortController();

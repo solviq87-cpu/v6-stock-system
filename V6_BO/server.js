@@ -18781,6 +18781,7 @@ function refreshPaperAuthority(force=false){
     _paperAuthorityRevision[key]=book.revision;
     PAPER_CFG[key].initial=legacy.initial||PAPER_CFG[key].initial;
     PAPER[key]={...legacy};delete PAPER[key].initial;
+    if(book.corporateEvents?.length)Object.defineProperty(PAPER[key],Symbol.for('fayo.paper.settlements'),{value:book.corporateEvents});
   }
   const checkedAt=Date.now();
   for(const context of Object.values(contexts)){
@@ -18833,6 +18834,7 @@ function savePaper(action='sync',accountKey=null,executionQuotes=null,entryBindi
     for(const key of (accountKey?[accountKey]:Object.keys(PAPER_CFG))){
       const book=_paperAuthority[key].saveLegacy({...PAPER[key],initial:PAPER_CFG[key].initial},_paperAuthorityRevision[key],{action,quotes,...(entryBinding!==null?{entryBinding}:{})});
       _paperAuthorityRevision[key]=book.revision;const legacy=book.legacy;PAPER[key]={...legacy};delete PAPER[key].initial;
+      if(book.corporateEvents?.length)Object.defineProperty(PAPER[key],Symbol.for('fayo.paper.settlements'),{value:book.corporateEvents});
     }
     // paper.json is a compatibility projection; the atomic order account is authoritative.
     const out={};for(const key of Object.keys(PAPER))out[key]={...PAPER[key],initial:PAPER_CFG[key].initial};
@@ -19203,18 +19205,27 @@ function paperAudit(key) {
     const q = Number(t.shares) || 0;
     if (t.code) shares[t.code] = (shares[t.code] || 0) + (String(t.side || '').indexOf('买') >= 0 ? q : -q);
   }
+  // Never trust an aggregate from paper.json. Only the bound order book
+  // supplies the statements, and a reset discards that binding.
+  const statements=acc[Symbol.for('fayo.paper.settlements')];
+  const settlement=statements?require('./src/core/corporate-settlements').settlementTotals(statements):undefined;
+  if(settlement){
+    cash+=settlement.cash;
+    realized+=settlement.realized;
+    for(const [code,delta] of settlement.shares)shares[code]=(shares[code]||0)+delta;
+  }
   cash = +cash.toFixed(2); realized = +realized.toFixed(2);
   const pos = acc.positions || {};
   const dc = +(cash - (Number(acc.cash) || 0)).toFixed(2);
   const dr = +(realized - (Number(acc.realized) || 0)).toFixed(2);
   let dpos = 0;
-  for (const c of Object.keys(shares)) if (shares[c] !== 0 && !pos[c]) dpos++;
-  for (const c of Object.keys(pos)) if (!shares[c]) dpos++;
+  for (const c of new Set([...Object.keys(shares),...Object.keys(pos)]))
+    if (Object.hasOwn(pos,c) ? !Number.isSafeInteger(pos[c]?.shares)||pos[c].shares<=0||shares[c]!==pos[c].shares : shares[c]!==0) dpos++;
   // ⛔ 缺字段也算对不上：账能算圆（fee 可反推）不等于记录完整 ——
   //    将来谁按 t.fee 统计"一共交了多少手续费"，缺的那些笔会整段算成 0。
   //    把"残缺"也判为失败，才能驱动启动时那次回填，而不是永远靠反推蒙混过去。
   const tol = paperTol(tl.length);
-  const ok = Math.abs(dc) <= tol && Math.abs(dr) <= tol && dpos === 0 && missingFee === 0 && badSide === 0;
+  const ok = settlement!==null && Math.abs(dc) <= tol && Math.abs(dr) <= tol && dpos === 0 && missingFee === 0 && badSide === 0;
   // ⛔ 对不上不等于记错了（dt 轮）：现金差若恰好等于历史成本基准缺口，那就是口径换代留下的疤，
   //    不是漏记一笔。区分开才有资格谈「要不要重置」—— 否则会把 22 笔真实流水一次清空。
   const explained = !ok && badSide === 0 && Math.abs(dc) > tol && gapR.n > 0 && Math.abs(dc + gapR.gap) <= tol;
@@ -19256,7 +19267,8 @@ function paperAudit(key) {
     }
   }
   // ⛔ 判据要跟着结论一起交出去（dt 轮）：只说「对不上」不说「按多少笔、允许多少」= 没法复核
-  return { key, trades: tl.length, tol, tolNote: `${tl.length} 笔 → 容差 ${tol} 元（每笔最坏半分）`,
+  if(settlement===null)why='权益结算金额或数量凭据无法核对，保留原记录。';
+  return { key, trades: tl.length,settlementCount:settlement===null?null:settlement?.count??0, tol, tolNote: `${tl.length} 笔 → 容差 ${tol} 元（每笔最坏半分）`,
     cashCalc: cash, cash: +(Number(acc.cash) || 0).toFixed(2), dCash: dc,
     realizedCalc: realized, realized: +(Number(acc.realized) || 0).toFixed(2), dRealized: dr,
     dPos: dpos, missingFee, badSide, ok, why,

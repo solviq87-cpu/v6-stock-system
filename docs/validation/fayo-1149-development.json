@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 832,
-    "已完成开发、等待集成": 141,
+    "已完成开发及验证": 835,
+    "已完成开发、等待集成": 139,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 184,
+    "仍需实际开发": 183,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -93,8 +93,6 @@
     "07 模拟盘、持仓管理及风险控制": {
       "integration": [
         "C10",
-        "C27",
-        "C28",
         "SYS29",
         "SYS41",
         "STR03",
@@ -113,7 +111,6 @@
         "40.a",
         "FN038",
         "FN039",
-        "FN043",
         "FN097",
         "RT079",
         "RT091"
@@ -419,7 +416,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 379,
+  "candidateVerified": 382,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -3541,8 +3538,9 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-paper-maintenance.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-authority-menus.json",
+      "state": 1,
+      "basis": "双端冻结菜单与 Muse 账本核对两模拟账户，按修订号、指纹与现金核对投影。申报持仓分列，观看身份不请求私有回执。未连接真实券商。"
     },
     {
       "id": "C28",
@@ -3552,8 +3550,9 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-risk-import-readback.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-authority-menus.json",
+      "state": 1,
+      "basis": "原菜单进入预检，导入东财封板行业50条留存分类并回读，重复预检禁用提交。结合既有双账错包、版本与拒绝实证，限临时模拟账户。"
     },
     {
       "id": "C29",
@@ -3981,8 +3980,9 @@
       "id": "FN043",
       "signed": false,
       "reviewProof": "fayo-1149-paper-maintenance.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-authority-menus.json",
+      "state": 1,
+      "basis": "临时模拟账户结算。损坏回读不报成功，重复提交仍一笔，分红与成交分列，现金、已实现收益、数量差异为零。Muse 账本进入原工作台复核，未认证外部权益凭据。"
     },
     {
       "id": "FN044",

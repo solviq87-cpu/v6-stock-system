@@ -35,6 +35,12 @@ function validateSettlement(e,{now=Date.now()}={}){
  if(e.kind==='delisting-cash'&&(e.shareDelta!==-e.expectedQuantity||e.expectedQuantity<=0||cash<0||basis!==-expectedBasis))throw Error('退市清算必须完整核销持股与成本');
  return e;
 }
+function settlementPnl(kind,cashDelta,basisCents){
+ if(kind==='delisting-cash')return storedAmount(sumCents(cashDelta,-basisCents));
+ if(kind==='cash-dividend'||kind==='fractional-cash')return storedAmount(cashDelta);
+ if(kind==='share-distribution'||kind==='rights-subscription')return 0;
+ return null;
+}
 function applySettlement(account,e,options={}){
  validateSettlement(e,options);const before=account.positions[e.symbol]||{quantity:0,lots:[]};
  validatePositionQuantities(before);
@@ -48,7 +54,7 @@ function applySettlement(account,e,options={}){
  if(e.shareDelta>0){p.lots.push({buyDate:e.effectiveDate,sellableDate:e.effectiveDate,quantity:e.shareDelta,price:e.basisDelta/e.shareDelta,fee:0,cost:basisDelta/100,sourceActionId:e.eventId,sourceEventId:p.lots.length===1?p.lots[0].sourceEventId:null});p.quantity=nextQuantity;}
  if(e.shareDelta<0){p.quantity=0;p.lots=[];p.sellable=0;}
  p.sellable=p.lots.filter(l=>l.sellableDate?l.sellableDate<=e.effectiveDate:l.buyDate<e.effectiveDate).reduce((n,l)=>n+l.quantity,0);next.positions[e.symbol]=p;
- const record={...e,cashDelta:cashDelta/100,basisDelta:basisDelta/100,realizedPnl:e.kind==='delisting-cash'?storedAmount(sumCents(cashDelta,-basisCents)):['cash-dividend','fractional-cash'].includes(e.kind)?cashDelta/100:0,requestHash:hash(e),verifiedExternal:false,amountContractVersion:1};
+ const record={...e,cashDelta:cashDelta/100,basisDelta:basisDelta/100,realizedPnl:settlementPnl(e.kind,cashDelta,basisCents),requestHash:hash(e),verifiedExternal:false,amountContractVersion:1};
  return {account:next,record};
 }
 module.exports={validateSettlement,applySettlement,cents};
@@ -96,3 +102,28 @@ function applyResearchSettlements({cash,positions,events=[],day,date,quantityKey
 function validateSettlementTable(events,{now=Date.now()}={}){if(events==null)return;if(!Array.isArray(events)||events.length>10000)throw Error('权益结算表无效');const ids=new Set();for(const e of events){validateSettlement(e,{now});if(ids.has(e.eventId))throw Error('权益结算事件ID重复');ids.add(e.eventId);}}
 module.exports.applyResearchSettlements=applyResearchSettlements;
 module.exports.validateSettlementTable=validateSettlementTable;
+
+// Aggregate the authoritative statements separately from fills. A dividend
+// must never add a trade or make a synthetic fill eligible for learning.
+function settlementTotals(events=[]){
+ const proof=inspectSettlementAmounts(events);
+ if(proof.requiresProtection||proof.unknown)return null;
+ const seen=new Set(),shares=new Map();
+ let cash=0,realized=0;
+ for(const event of events){
+  if(!event.eventId||seen.has(event.eventId)||!/^\d{6}$/.test(event.symbol)||
+     !Number.isSafeInteger(event.shareDelta)||!Number.isFinite(event.realizedPnl))return null;
+  if(event.kind==='delisting-cash'&&!Number.isFinite(event.expectedCostBasis))return null;
+  const amount=cents(event.cashDelta);
+  const basis=event.kind==='delisting-cash'?cents(event.expectedCostBasis):0;
+  if(event.realizedPnl!==settlementPnl(event.kind,amount,basis))return null;
+  seen.add(event.eventId);
+  const quantity=(shares.get(event.symbol)||0)+event.shareDelta;
+  if(!Number.isSafeInteger(quantity))return null;
+  shares.set(event.symbol,quantity);
+  cash=sumCents(cash,amount);
+  realized=sumCents(realized,cents(event.realizedPnl));
+ }
+ return {count:seen.size,cash:storedAmount(cash),realized:storedAmount(realized),shares};
+}
+module.exports.settlementTotals=settlementTotals;

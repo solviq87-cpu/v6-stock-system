@@ -59,3 +59,46 @@ test('unchanged authority revision preserves unflushed stop-loss peak metadata; 
 test('CLI and legacy/new services use the identical authoritative account snapshot',t=>{
  const x=setup(t),request=path.join(path.dirname(x.file),'request.json');fs.writeFileSync(request,JSON.stringify({action:'submit',order:{orderId:'cli-order',symbol:'600000',side:'buy',quantity:100,limitPrice:10,tradeDate:'2026-11-05'}}));const result=require('node:child_process').spawnSync(process.execPath,[path.join(__dirname,'../scripts/paper-account.js'),x.file,request],{encoding:'utf8'});assert.equal(result.status,0,result.stderr);assert.equal(x.app.read().orders['cli-order'].state.status,'pending');assert.equal(JSON.parse(result.stdout).result.account.cash,x.app.legacy().cash);
 });
+
+test('corporate cash and shares survive restart without invented fills or duplicate income',t=>{
+ const {settlementTotals}=require('../src/core/corporate-settlements');
+ const {app,file,now}=setup(t);
+ const event={eventId:'cash1',actionId:'test',provider:'test',source:'imported',sourceRecordId:'provider-1',
+   symbol:'600000',publishedAt:'2026-11-04T15:00:00+08:00',effectiveDate:'2026-11-05',kind:'cash-dividend',
+   expectedQuantity:0,expectedCostBasis:0,shareDelta:0,basisDelta:0,cashDelta:12.34};
+ const cash=app.settle(event,app.read().revision);
+ const grant={...event,eventId:'share1',sourceRecordId:'provider-2',kind:'share-distribution',cashDelta:0,shareDelta:100};
+ const next=app.settle(grant,cash.revision);
+ const restart=createPaperApplicationService({file,clock:now});
+ assert.equal(restart.settle(event,next.revision).revision,next.revision);
+ const projected=restart.legacy();
+ assert.equal(projected.realized,12.34);
+ assert.equal(projected.cash,100012.34);
+ assert.equal(projected.positions['600000'].shares,100);
+ assert.deepEqual(projected.trades,[]);
+ const rows=restart.read().corporateEvents;
+ assert.deepEqual(settlementTotals(rows),{count:2,cash:12.34,realized:12.34,shares:new Map([['600000',100]])});
+ assert.equal(settlementTotals([...rows,rows[0]]),null);
+ assert.equal(settlementTotals([{...rows[0],realizedPnl:0}]),null);
+ assert.equal(settlementTotals([{...rows[0],cashDelta:0.001}]),null);
+});
+
+test('C27/C28 refuse cross-book identity, mixed revisions and incomplete risk results',async()=>{
+ const {ledgerAccountFacts,paperAuthorityResult,checkedRiskCoverage}=await import('../public/nova/account-readout.mjs');
+ const receipt={ok:true,accountId:'pre',paperOnly:true,brokerConnected:false,verifiedLive:false,
+   result:{revision:4,fingerprint:'4'.repeat(64),account:{cash:40}}};
+ const proof={accountId:'pre',status:'reconciled',revision:3,fingerprint:'3'.repeat(64),canTrade:false};
+ const ledger={ok:true,paper:{pre:{accountId:'pre',paperOnly:true,brokerConnected:false,authoritative:true,
+   accounting:{auditStatus:'passed',audit:{settlementCount:0},cashEvidence:proof,cash:40,positions:[]},events:[]}}};
+ const facts=ledgerAccountFacts(ledger,receipt,'pre');
+ assert.match(facts.issue,/未核平/);
+ assert.equal(facts.rows.length,2);
+ assert.throws(()=>paperAuthorityResult(receipt,'pool'));
+ assert.throws(()=>paperAuthorityResult({...receipt,brokerConnected:true},'pre'));
+ const query={symbol:'600000',tradeDate:'2026-12-18'};
+ const checks=['sector','previous-close'].map(kind=>({kind,required:true,ready:true}));
+ const coverage={...query,accountRevision:3,paperOnly:true,verifiedLive:false,checks,evidenceReady:true};
+ assert.equal(checkedRiskCoverage(coverage,query),checks);
+ for(const patch of [{checks:checks.slice(1)},{checks:[checks[0],checks[0]]},{symbol:'600001'},{evidenceReady:false}])
+  assert.throws(()=>checkedRiskCoverage({...coverage,...patch},query));
+});

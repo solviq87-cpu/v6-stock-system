@@ -269,3 +269,47 @@ export function declarationCardFacts(card,book,code){
    ({valued:'已取得申报估值，报价时效需另核',pending:'估值尚未返回',incomplete:'估值不完整，总盈亏待核验'})[book.valuationStatus];
  return [code+' · 手工申报 '+book.items.length+' 条 · '+fact+' · 未经券商确认'];
 }
+
+// Both shells consume the same private, account-bound server receipts.
+export function paperAuthorityResult(receipt,key){
+ if(!['pool','pre'].includes(key)||receipt?.ok!==true||receipt.accountId!==key||
+    receipt.paperOnly!==true||receipt.verifiedLive!==false||receipt.brokerConnected!==false||!record(receipt.result))
+  throw Error('模拟账户回执未确认，请重新读取并核对账户。');
+ return receipt.result;
+}
+export function checkedRiskCoverage(result,query){
+ const checks=result?.checks;
+ if(result?.symbol!==query.symbol||result.tradeDate!==query.tradeDate||!Number.isSafeInteger(result.accountRevision)||
+    result.paperOnly!==true||result.verifiedLive!==false||!Array.isArray(checks)||checks.length!==2||
+    !['sector','previous-close'].every(k=>checks.some(r=>r?.kind===k))||
+    checks.some(r=>typeof r.ready!=='boolean'||typeof r.required!=='boolean')||
+    result.evidenceReady!==checks.every(r=>r.ready))throw Error('风险证据与查询不匹配，请重新核对。');
+ return checks;
+}
+export function checkedSettlement(snapshot,expected,original){
+ const records=Array.isArray(snapshot?.corporateEvents)?snapshot.corporateEvents.filter(x=>x?.eventId===expected.eventId):[];
+ const row=records[0];
+ if(records.length!==1||row.verifiedExternal!==false||!visualHash(row.requestHash)||
+    !Number.isSafeInteger(row.accountRevision)||row.accountRevision<=0||row.accountRevision>snapshot.revision||
+    (original?(row.requestHash!==original.requestHash||row.accountRevision!==original.accountRevision):row.accountRevision!==snapshot.revision)||
+    ['actionId','sourceRecordId','symbol','kind','source','provider','effectiveDate','publishedAt',
+     'expectedQuantity','expectedCostBasis','cashDelta','shareDelta','basisDelta'].some(k=>row[k]!==expected[k]))
+   throw Error('结算回执未匹配，请重新读取账户核对，勿重复提交。');
+ return row;
+}
+export function ledgerAccountFacts(ledger,receipt,key){
+ const account=paperAuthorityResult(receipt,key),book=ledger?.paper?.[key];
+ if(!Number.isSafeInteger(account.revision)||!visualHash(account.fingerprint)||!Number.isFinite(account.account?.cash))
+  throw Error('权威账户版本或余额未确认');
+ const label=accountScopeLabel(key,'ledger');
+ const rows=[[label,'版本 '+account.revision+' · 现金 '+account.account.cash.toFixed(2)+' 元'],
+             [key+' 账本指纹',account.fingerprint]];
+ const {totals,positions,events}=ledgerReadout(book),proof=totals.cashEvidence;
+ const matched=ledger?.ok===true&&book?.accountId===key&&book.paperOnly===true&&book.brokerConnected===false&&
+   book.authoritative===true&&proof?.accountId===key&&proof.status==='reconciled'&&
+   proof.revision===account.revision&&proof.fingerprint===account.fingerprint&&proof.canTrade===false&&
+   totals.cash===account.account.cash&&totals.auditStatus==='passed'&&
+   totals.audit?.settlementCount===(account.corporateEvents??[]).length;
+ if(matched)rows.push([key+' 同版模拟投影','持仓 '+(positions?.length??'未知')+' · 成交 '+(events?.length??'未知')+' · 权益结算 '+totals.audit.settlementCount]);
+ return {rows,issue:matched?null:label+'投影未核平，未合并显示'};
+}

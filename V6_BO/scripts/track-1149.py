@@ -1562,8 +1562,24 @@ def build():
             and set(ref122['index']['items'])=={'sh','sz','kc50','cyb'}
             and all(x['quoteAt']<=x['receivedAt'] and x['canTrade'] is False and x['canNotify'] is False
                     for x in ref122['index']['items'].values()),'半开试读或腾讯指数真实恢复未确认')
+    books_file,books124=receipt('authority-menus')
+    audit124=books124['audit']
+    require(books124['scope']=='temporary paper only' and books124['settlementControl'] and books124['corruptReadRejected']
+            and books124['ledgerWidths']==[1440,390] and books124['museLedgerReadback'] and books124['separateBooks']
+            and books124['members']==50 and books124['sourceId']==account['sourceId'] and books124['duplicateDisabled']
+            and books124['privateRequests']==books124['notifications']==0
+            and len(books124['preFingerprints'])==2 and len(set(books124['preFingerprints']))==1
+            and books124['poolFingerprint'] not in books124['preFingerprints']
+            and all(re.fullmatch('[0-9a-f]{64}',x) for x in [books124['poolFingerprint'],*books124['preFingerprints']])
+            and audit124['ok'] and audit124['key']=='pre' and audit124['settlementCount']==1
+            and audit124['dCash']==audit124['dRealized']==audit124['dPos']==audit124['trades']==0
+            and audit124['cash']==audit124['cashCalc']==500010 and audit124['realized']==audit124['realizedCalc']==10,
+            '双账隔离、结算或行业证据导入回读不符')
     batch={}
     for ids,file,reason in [
+        (['C27'],books_file,'双端冻结菜单与 Muse 账本核对两模拟账户，按修订号、指纹与现金核对投影。申报持仓分列，观看身份不请求私有回执。未连接真实券商。'),
+        (['C28'],books_file,'原菜单进入预检，导入东财封板行业50条留存分类并回读，重复预检禁用提交。结合既有双账错包、版本与拒绝实证，限临时模拟账户。'),
+        (['FN043'],books_file,'临时模拟账户结算。损坏回读不报成功，重复提交仍一笔，分红与成交分列，现金、已实现收益、数量差异为零。Muse 账本进入原工作台复核，未认证外部权益凭据。'),
         (['MD09'],governor_file,'检测中心读取实际进程。受控三次503后拦截八次，等待真实30秒，回环核对半开与恢复，另一次通过正式指数接口单次取回腾讯四指数。非自然故障或盘中验证。'),
         (['C01'],visibility_file,'双端原页面受控可见性切换，隐藏超过重点刷新周期无请求，恢复只读一次。交易日和收盘宽度时点不变，仅收件时间更新。指数原时点缺失仍未核实，不作为自然盘中时效或真机验证。'),
         (['C32'],capacity_file,'双端原菜单分列试验、推理与生产状态。未配置与后台暂停分别实测，503保留拒绝原因、上次通过记录为空及研究容量。没有运行推理或认证主机容量。'),

@@ -2,7 +2,7 @@ import {paperMaintenanceMatches} from './paper-maintenance.mjs';
 import {accountReadbackRoute,writeAccount} from './account-write.mjs';
 import {createStateRefreshQueue} from './client.js';
 import {privateChallenge,createLocalRenderQueue} from './ui.js';
-import {declaredBookForReview,accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout,accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel,paperTrackingConfirmed} from './account-readout.mjs';
+import {paperAuthorityResult,checkedRiskCoverage,checkedSettlement,declaredBookForReview,accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout,accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel,paperTrackingConfirmed} from './account-readout.mjs';
 import {checkedNoticeReview,projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft,createPushHistoryReader,summarizePushDisplay,createPushHistoryFilter} from './push-log-readout.mjs';
 import {focusReceipt,comparisonReceipt} from './focus-receipt.mjs';
 import {projectReadinessDiagnostics,summarizeReadinessDisplay,marketTransportMetrics} from './readiness-diagnostics.mjs';
@@ -682,8 +682,13 @@ function renderLedgerAccount(account,key,ctx) {
   if(totals.cashEvidence?.status==='reconciled'&&totals.cashEvidence.accountId!==key)return empty('可用资金与当前模拟账本不一致，请重新读取');
   const name=account.name||(key==='pool'?'策略跟踪账本':'机会预选账本');
   metrics.append(metric('待买冻结',yuan(totals.reservedCash)));
+  const count=totals.audit?.settlementCount;
+  if(Number.isSafeInteger(count)&&count>=0)metrics.append(metric('权益结算',count+' 条'));
+  const link=editor(ctx)&&!ctx.readOnlyPreview&&account.accountId===key&&account.paperOnly===true&&
+    account.brokerConnected===false&&account.authoritative===true?
+    el('a',{href:'/nova/index.html#/assets/authority?focus=settlement-'+key,class:'btn ghost sm'},'核对'+name+'权益结算'):null;
   return markSignalAccount(panel(name,'账务投影来自账户权威，不创建第二本账。',metrics,
-    paperCashDetail(totals,key,name),
+    paperCashDetail(totals,key,name),link,
     el('p',{class:'fy-signal-collection-receipt'},'持仓 · '+accountCollectionReadout(positions).label),positions===null?empty('账本持仓待核验','原持仓集合缺失或格式异常，不代表空仓。'):table([['资产',r=>action(text(r.name||r.code||r.symbol),()=>ctx.selectStock(r.code||r.symbol,{...r,code:r.code||r.symbol}),'text')],['持有股数',r=>fmt(r.shares??r.quantity,0)],['可售股数',r=>fmt(r.sellableShares??r.sellable,0)],['账面成本',r=>yuan(r.cost??r.basis)],['估值',r=>yuan(r.marketValue??r.market)]],positions),el('h3',{},'账务事件'),el('p',{class:'fy-signal-collection-receipt'},accountCollectionReadout(events).label),events===null?empty('账务事件待核验','原事件集合缺失或格式异常，不代表无成交。'):table([['事件时间',r=>date(r.t||r.at||r.ts||r.time||r.tradeDate)],['报价时点',r=>date(r.quoteAt)],['类型',r=>text(r.type||r.side)],['资产',r=>text(r.code||r.symbol)],['金额',r=>yuan(r.amount??r.value)],['说明',r=>text(r.reason||r.note)]],events)),key,'ledger');
 }
 function newsFeed(ctx,kind) {
@@ -1601,9 +1606,7 @@ function authority(ctx) {
       r=await request(ctx,path+'?'+query);
     }
     ensure(p);
-    if(r?.ok!==true||r.accountId!==p.accountId||r.paperOnly!==true||r.verifiedLive!==false||r.brokerConnected!==false||!r.result)
-      throw Error('模拟账户回执未确认，请重新读取并核对账户。');
-    return r.result;
+    return paperAuthorityResult(r,p.accountId);
   };
   // A mutation receipt alone cannot establish that the selected account
   // still points at the same persisted version. Never replay a lost write.
@@ -1749,7 +1752,7 @@ function authority(ctx) {
         event.currentTarget.href='/nova/index.html#/assets/authority?focus=settlement-'+account.value;
       }},'前往编辑工作区导入权益结算'));
   }
-  const settlementFocus=globalThis.location?.hash?.match(/^#\/assets\/authority\?focus=settlement-(pool|pre)$/);
+  const settlementFocus=globalThis.location?.hash?.match(/^#\/assets\/authority\?focus=(?:settlement|evidence)-(pool|pre)$/);
   if(settlementFocus){account.value=settlementFocus[1];optional.open=true;}
   const settlementFile=input('settlement','','file',{accept:'.json,application/json'});settlementFile.addEventListener('change',()=>{generation++;preview=null;importButton.disabled=true;evidenceOutput.replaceChildren();});
   if(!ctx.readOnlyPreview)optional.append(form('权益结算凭据','导入已有的公司行为结算凭据，服务端会核对账户版本与证据。',[field('结算 JSON',settlementFile)],'预览权益结算',async()=>{
@@ -1762,13 +1765,10 @@ function authority(ctx) {
     review(ctx,host,'导入权益结算',summary,async()=>{
       ensure(p);if(settlementFile.files[0]!==file)throw Error('结算文件已更换，请重新预览。');
       const result=await call(p,'settle',{settlement,expectedRevision:before.revision});
-      const records=arr(result.corporateEvents).filter(row=>row.eventId===settlement.eventId);
-      if(records.length!==1||records[0].symbol!==settlement.symbol||records[0].effectiveDate!==settlement.effectiveDate||
-         !Number.isSafeInteger(records[0].accountRevision)||records[0].accountRevision>result.revision)
-        throw Error('结算回执未匹配，请重新读取账户核对。');
-      await verifyChange(p,result,before.revision+(prior?0:1));
-      const msg=prior||records[0].accountRevision!==result.revision?'已核对原结算记录，未重复入账':'权益结算已入账';
-      output.prepend(notice(msg+' · '+settlement.symbol+' · 版本 '+records[0].accountRevision));
+      const record=checkedSettlement(result,settlement,prior);
+      await verifyChange(p,result,before.revision+(prior?0:1),snapshot=>checkedSettlement(snapshot,settlement,record));
+      const msg=prior?'已核对原结算记录，未重复入账':'权益结算已入账';
+      output.prepend(notice(msg+' · '+settlement.symbol+' · 版本 '+record.accountRevision));
       return{msg};
     });return{note:'请在上方核对并确认。'};
   }));
@@ -1835,12 +1835,7 @@ function authority(ctx) {
     const turn=checkTurn,p=plan(),query={tradeDate:String(values.get('tradeDate')),symbol:String(values.get('symbol'))};
     const result=await call(p,'risk-evidence-status',{query});
     if(turn!==checkTurn)return {note:'查询条件已更改，请重新核对'};
-    const checks=result?.checks;
-    if(result?.symbol!==query.symbol||result.tradeDate!==query.tradeDate||!Number.isSafeInteger(result.accountRevision)||
-       result.paperOnly!==true||result.verifiedLive!==false||checks?.length!==2||
-       !Array.isArray(checks)||!['sector','previous-close'].every(k=>checks.some(r=>r.kind===k))||
-       checks.some(r=>typeof r.ready!=='boolean'||typeof r.required!=='boolean')||
-       result.evidenceReady!==checks.every(r=>r.ready))throw Error('风险证据与查询不匹配，请重新核对。');
+    const checks=checkedRiskCoverage(result,query);
     coverage.replaceChildren(notice(p.accountId+' · '+query.symbol+' · '+query.tradeDate+' · 核对于 '+date(result.observedAt)),
       notice('账户版本 '+result.accountRevision+' · 规则版本 '+(result.policyVersion||'未配置')),
       notice(!checks.some(r=>r.required)?'当前策略未要求这两类凭据，不代表执行风险已通过。':
