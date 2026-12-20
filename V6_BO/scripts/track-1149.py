@@ -1982,7 +1982,11 @@ def build():
                             and x['observedAt']==backtest['sources'][x['symbol']]['receivedAt']
                             and x['bars']==backtest['sources'][x['symbol']]['bars'] for x in p['inputs'])
                     for p in d137['pages']),'前复权缓存未按同口径拒绝回测或旧回执未清除')
-    partial.update(dict.fromkeys(['FN106','FN109'],file137))
+    file138,d138=receipt('cache-startup')
+    require(sum(p['invalidated'] for p in d137['pages'])==1 and
+            d138==dict(d137,pages=[dict(p,invalidated=0) for p in d137['pages']]),
+            '首屏同步仍打断已提交查询，或两次输入与拒绝证据不一致')
+    partial.update(dict.fromkeys(['FN106','FN109'],file138))
     observation_file,observation_run=receipt('history-observation')
     require(observation_run['pushCalls']==0 and observation_run['denied']==[
                 '/api/research/'+k for k in ('scan','ledger','cache-scan','cache-ledger')]

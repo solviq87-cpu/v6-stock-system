@@ -4409,7 +4409,7 @@
     {
       "id": "FN106",
       "signed": false,
-      "reviewProof": "fayo-1149-cache-ledgers.json",
+      "reviewProof": "fayo-1149-cache-startup.json",
       "proof": "fayo-1149-cache-chain.json",
       "state": 4,
       "basis": "307 原号",
@@ -4441,7 +4441,7 @@
     {
       "id": "FN109",
       "signed": false,
-      "reviewProof": "fayo-1149-cache-ledgers.json",
+      "reviewProof": "fayo-1149-cache-startup.json",
       "proof": "fayo-1149-cache-chain.json",
       "state": 4,
       "basis": "307 原号",

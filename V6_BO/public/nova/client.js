@@ -416,6 +416,29 @@ export function createTransportMonitor({clock=()=>performance.now(),wall=()=>Dat
 }
 
 
+// Start the first authority read after the stream opens when possible.
+// A slow/blocked stream must not block the page. After the deadline every
+// resync, including a late first connection, remains a full invalidation.
+export function initialSnapshot({signal,subscribe,read,online=true,schedule=setTimeout,cancel=clearTimeout}){
+ return new Promise((resolve,reject)=>{
+  let started=false,timer;
+  const abort=()=>{if(!started){started=true;cancel(timer);resolve(false);}};
+  if(signal.aborted){resolve(false);return;}
+  function start(type){
+   if(started)return false;
+   started=true;
+   signal.removeEventListener('abort',abort);
+   cancel(timer);
+   try{resolve(read(type!=null));}catch(error){reject(error);}
+   return true;
+  }
+  signal.addEventListener('abort',abort,{once:true});
+  timer=schedule(()=>start(),250);
+  subscribe(start);
+  if(!online)start();
+ });
+}
+
 export function createNetworkStream({run,signal,network=globalThis.window,onError=()=>{}}){
  let current=null,stopped=false,wanted=false;
  const online=()=>network?.navigator?.onLine!==false;

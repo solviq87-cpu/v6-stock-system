@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {returnToTianshu} from '../public/nova/tianshu-session.mjs';
-const {assertAuthoritySnapshot,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,retainMarket,stateResearchChanged,createStateEventParser,createStateEventGate,stateEventReadOptions,followStateStream}=await import('data:text/javascript;base64,'+readFileSync(new URL('../public/nova/client.js',import.meta.url)).toString('base64'));
+const {initialSnapshot,assertAuthoritySnapshot,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,retainMarket,stateResearchChanged,createStateEventParser,createStateEventGate,stateEventReadOptions,followStateStream}=await import('data:text/javascript;base64,'+readFileSync(new URL('../public/nova/client.js',import.meta.url)).toString('base64'));
 const turn=()=>new Promise(resolve=>setImmediate(resolve));
 const deferred=()=>{let resolve,reject;const promise=new Promise((r,j)=>{resolve=r;reject=j;});return {resolve,reject,promise};};
 const clock=()=>{let at=0,id=0;const timers=new Map();return {now:()=>at,schedule:(fn,ms)=>{timers.set(++id,{fn,at:at+ms});return id;},cancel:i=>timers.delete(i),advance:ms=>{at+=ms;for(const [i,t]of timers)if(t.at<=at){timers.delete(i);t.fn();}},timers};};
@@ -540,4 +540,33 @@ test('a detached channel does not start manual reload',async()=>{
 });
 test('newly authorized public channel readback does not discard a private action receipt',async()=>{
  const f=await channelCardFixture('public');f.receipts.set('private','private receipt');const a=f.reload().run();f.reads[0].resolve(f.snapshot(2));await a;assert.ok(f.state().includes('public-2'));assert.equal(f.receipts.get('private'),'private receipt');assert.equal(f.receipts.has('public'),false);
+});
+
+test('first stream resync shares initial authority read, later events remain independent',async()=>{
+ const controller=new AbortController(),c=clock(),reads=[];
+ let event;
+ const done=initialSnapshot({...c,signal:controller.signal,subscribe:fn=>{event=fn;},read:full=>{reads.push(full);return true;}});
+ assert.deepEqual(reads,[]);
+ assert.equal(event('resync'),true);
+ assert.equal(await done,true);
+ assert.equal(event('resync'),false);
+ assert.equal(event('evidence-revoked'),false);
+ c.advance(500);
+ assert.deepEqual(reads,[true]);
+ assert.equal(c.timers.size,0);
+});
+test('offline or slow stream does not prevent startup and a closed session cannot read',async()=>{
+ for(const scenario of ['offline','timeout','abort']){
+  const controller=new AbortController(),c=clock(),reads=[];
+  let event;
+  const done=initialSnapshot({...c,signal:controller.signal,online:scenario!=='offline',
+   subscribe:fn=>{event=fn;},read:full=>{reads.push(full);return true;}});
+  if(scenario==='abort')controller.abort();
+  assert.deepEqual(reads,scenario==='offline'?[false]:[]);
+  c.advance(250);
+  assert.equal(await done,scenario!=='abort');
+  assert.equal(event('resync'),false);
+  assert.deepEqual(reads,scenario==='abort'?[]:[false]);
+  assert.equal(c.timers.size,0);
+ }
 });

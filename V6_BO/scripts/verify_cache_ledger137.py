@@ -67,5 +67,6 @@ def verify(browser,base,password,root):
             result.append(dict(width=width,kind=kind,invalidated=attempt,inputs=data['cacheEvidence'],denied=denial['skipped'],cleared=True))
         page.close()
     assert not events.read_text()
+    assert all(not row["invalidated"] for row in result), "initial state cancelled a submitted query"
     return dict(pages=result,notifications=0)
 if __name__=='__main__':main(verify,seed)

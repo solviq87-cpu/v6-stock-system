@@ -5,7 +5,7 @@ import {PRODUCT_GROUPS,visibleProductRows,activeProduct,distinctDestinations,wor
 import {createQuoteTrail} from './stock-timeline.js';
 import {readContext} from './shortline/context.mjs';
 import {h,button,field,formButton,icon,note,empty,dateTime,dayLabel,privateChallenge,createReadingMode,createThemePreference} from './ui.js';
-import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,stateEventReadOptions,stateEventAffectsRoute,stateResearchChanged,followStateStream,createSessionRead,createTransportMonitor,assertAuthoritySnapshot,createNetworkStream,createRevisionHintGate} from './client.js';
+import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,stateEventReadOptions,stateEventAffectsRoute,stateResearchChanged,followStateStream,createSessionRead,createTransportMonitor,assertAuthoritySnapshot,createNetworkStream,initialSnapshot,createRevisionHintGate} from './client.js';
 import {renderPulse,renderOpportunities,createStockDrawer,rowsFrom,POOLS,renderDailyReview,reviewDate,projectClosingWorkspace} from './market.js';
 import {renderTerminalOverview,renderReferenceReview} from './terminal-workbench.js';
 import {createChannelStatusReader} from './push-log-readout.mjs';
@@ -715,7 +715,13 @@ async function enter(nextRole) {
  channelReader=createChannelStatusReader({active:()=>role==='edit'&&navigator.onLine!==false&&!controller.signal.aborted,read:options=>client.api('/api/settings/feishu',options)});
  // An offline browser hint does not prove the authenticated same-origin backend
  // is unreachable (for example a local Windows/WSL deployment). Read it once.
- configReads=role==='edit'?createSessionRead({signal:controller.signal,read:signal=>client.api('/api/config',{signal})}):null;refreshQueue=createStateRefreshQueue({signal:controller.signal,visible:()=>document.visibilityState==='visible'&&navigator.onLine!==false,read:(job,current)=>readState(job,controller,current)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(true,{showSuccess:false,config:false});if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
+ configReads=role==='edit'?createSessionRead({signal:controller.signal,read:signal=>client.api('/api/config',{signal})}):null;refreshQueue=createStateRefreshQueue({signal:controller.signal,visible:()=>document.visibilityState==='visible'&&navigator.onLine!==false,read:(job,current)=>readState(job,controller,current)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));
+ await initialSnapshot({signal:controller.signal,online:navigator.onLine!==false,
+  subscribe:first=>subscribeChanges(controller,first),
+  read:sync=>refresh(true,{showSuccess:false,config:sync,invalidate:sync})});
+ if(!role||controller.signal.aborted)return;
+ if(!state)await renderRoute();
+ if(!role||controller.signal.aborted)return;
  // The existing snapshot endpoint is an internal read, not a provider poll.
  // Closed sessions still need authorization, task and business state refresh.
  poll=createSnapshotPoller({signal:controller.signal,
@@ -726,7 +732,7 @@ async function enter(nextRole) {
   if(!controller.signal.aborted&&role==='edit')m.startNoticePolling(context(controller.signal));
  }).catch(()=>{});
 }
-function subscribeChanges(controller) {
+function subscribeChanges(controller,first) {
  // All data events invalidate the authoritative snapshot, even outside trading
  // hours. The session queue coalesces bursts without dropping in-flight changes.
  return createNetworkStream({signal:controller.signal,run:streamSignal=>followStateStream({
@@ -735,7 +741,9 @@ function subscribeChanges(controller) {
    transportMonitor.observe(kind,value);
    if(kind==='connected')streamReady.dispatchEvent(new Event('connected'));
   }},
-  invalidate:type=>{if(role&&controller===sessionController&&!controller.signal.aborted&&!streamSignal.aborted)void refresh(false,stateEventReadOptions(type)).catch(reportReadFailure('stream refresh'));},
+  invalidate:type=>{
+   if(!role||controller!==sessionController||controller.signal.aborted||streamSignal.aborted||first(type))return;
+   void refresh(false,stateEventReadOptions(type)).catch(reportReadFailure('stream refresh'));},
   open:signal=>{
    const token=getSession();
    if(client.changed(token))throw new DOMException('身份已更新','AbortError');
