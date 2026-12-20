@@ -13940,13 +13940,19 @@ function loadAuctionLog() {
   const file = readJsonSafe(AUCTION_LOG_FILE, 'auction_log.json（竞价信号留档·供复盘）');
   const dur = readJsonSafe(AUCTION_DURABLE_FILE, 'durable/auction_log.json（竞价留档本地耐久副本）');
   const base = Array.isArray(file) ? file : [];
-  const merged = mergeAuctionLogs(base, dur, Infinity);
+  // The bounded primary may start halfway through a trading day. Preserve
+  // same-day insertion order from the full mirror across repeated restarts.
+  const merged = Array.isArray(dur) && dur.length>1500
+    ? mergeAuctionLogs(dur,base,Infinity) : mergeAuctionLogs(base, dur, Infinity);
   _auctionLog = merged;
-  // 合并出增量就落盘一次：否则 durable 与主文件会一直分叉，下次启动又要重算，
-  // 而且「恢复了 N 条」这件事只活在内存里（§10 教训：改内存≠改磁盘）。
-  const changedWindow = merged.length > base.length && (base.length<1500 || JSON.stringify(merged.slice(-1500))!==JSON.stringify(base));
-  if (changedWindow || base.length>1500) {
-    try { saveAuctionLog(); console.log('[durable] 竞价留档启动合并：' + base.length + ' → ' + merged.length + ' 条'); } catch (e) {}
+  const changedWindow = JSON.stringify(merged.slice(-1500))!==JSON.stringify(base);
+  const missingHistory = merged.length && (!Array.isArray(dur) || dur.length!==merged.length ||
+    new Set(dur.filter(r=>r?.date && r.code).map(auctionLogKey)).size!==merged.length);
+  if (changedWindow || missingHistory) {
+    try {
+      if (saveAuctionLog() && merged.length > base.length)
+        console.log('[durable] 竞价留档启动恢复至 ' + _auctionLog.length + ' 条');
+    } catch (e) { console.error('[durable] 竞价留档恢复写入失败',e.message); }
   }
   if(_auctionLog.length>1500)_auctionLog.splice(0,_auctionLog.length-1500);
   return _auctionLog;
