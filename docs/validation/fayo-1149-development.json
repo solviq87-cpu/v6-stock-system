@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 831,
-    "已完成开发、等待集成": 142,
+    "已完成开发及验证": 832,
+    "已完成开发、等待集成": 141,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 184,
     "外部条件阻断": 64
@@ -367,7 +367,6 @@
         "MD06",
         "MD07",
         "MD08",
-        "MD09",
         "MD10",
         "MD11",
         "MD12",
@@ -420,7 +419,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 378,
+  "candidateVerified": 379,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -8621,8 +8620,9 @@
       "references": [
         "架构1"
       ],
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-governor-resume.json",
+      "state": 1,
+      "basis": "检测中心读取实际进程。受控三次503后拦截八次，等待真实30秒，回环核对半开与恢复，另一次通过正式指数接口单次取回腾讯四指数。非自然故障或盘中验证。"
     },
     {
       "id": "MD10",
@@ -8630,6 +8630,7 @@
       "references": [
         "架构1"
       ],
+      "reviewProof": "fayo-1149-governor-resume.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },

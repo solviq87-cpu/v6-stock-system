@@ -1541,8 +1541,30 @@ def build():
                     and r['before'].split('页面收件时间')[0]==r['after'].split('页面收件时间')[0]
                     and r['before'].split('页面收件时间')[1]<r['after'].split('页面收件时间')[1]
                     and '拉取失败' not in r['after'] for r in visible121['rows']),'后台恢复后的收盘时点或收件时间不符')
+    governor_file,governor122=receipt('governor-resume')
+    for key in ('gov','ref'):
+        trace=governor122[key]
+        stages=trace['rows']
+        require(trace['live'] is False and trace['errors']==['market HTTP 503']*3
+                and trace['blocked']==['transport-circuit']*8
+                and [x['path'] for x in trace['marks']]==['/history']*3+['/limit']+(['/history'] if key=='gov' else [])
+                and stages[0]['until']>=trace['marks'][3]['at']+90000
+                and all(x['http429']==1 and x['until']==stages[0]['until'] and x['circuit']['refused']==8
+                        and x['circuit']['openings']==1 for x in stages)
+                and stages[0]['circuit']['failures']==3 and stages[0]['circuit']['lastFailureStatus']==503
+                and stages[0]['at']<stages[0]['circuit']['resumeAt']<=stages[-1]['at']
+                and stages[-1]['circuit']['resumeAt'] is None and stages[-1]['circuit']['recoveries']==1
+                and stages[-1]['circuit']['failures']==0,'退避、拦截或恢复回执不一致')
+    ref122=governor122['ref']
+    require(governor122['gov']['rows'][1]['circuit']['probing'] and governor122['gov']['quoteAt']==m113['quoteAt']
+            and [x['dispatched'] for x in ref122['rows']]==[3,4]
+            and ref122['index']['ok'] and ref122['index']['source']=='tencent-qt'
+            and set(ref122['index']['items'])=={'sh','sz','kc50','cyb'}
+            and all(x['quoteAt']<=x['receivedAt'] and x['canTrade'] is False and x['canNotify'] is False
+                    for x in ref122['index']['items'].values()),'半开试读或腾讯指数真实恢复未确认')
     batch={}
     for ids,file,reason in [
+        (['MD09'],governor_file,'检测中心读取实际进程。受控三次503后拦截八次，等待真实30秒，回环核对半开与恢复，另一次通过正式指数接口单次取回腾讯四指数。非自然故障或盘中验证。'),
         (['C01'],visibility_file,'双端原页面受控可见性切换，隐藏超过重点刷新周期无请求，恢复只读一次。交易日和收盘宽度时点不变，仅收件时间更新。指数原时点缺失仍未核实，不作为自然盘中时效或真机验证。'),
         (['C32'],capacity_file,'双端原菜单分列试验、推理与生产状态。未配置与后台暂停分别实测，503保留拒绝原因、上次通过记录为空及研究容量。没有运行推理或认证主机容量。'),
         (['C30'],tasks_file,'原菜单与实验页共用任务状态和取消入口。两类真实历史研究关闭发起页后，跨页核对同一任务从运行到结束，拒绝空输入并显示失败。临时启动等待仅用于观察，未作性能或归档结论。'),
@@ -1792,6 +1814,7 @@ def build():
     require(not comparison['live'] and comparison['summary']['compared']==0
             and comparison['summary']['conflictPct'] is None and '核价冲突率\n未知' in comparison['display'],
             '无实际可比较核价样本时不得展示零冲突率')
+    partial['MD10']=governor_file
     partial['MD05']=quality_file
     order_file,order_run=receipt('focus-route')
     require(order_run['live'] is False and order_run['sourceDay']=='2026-12-18'

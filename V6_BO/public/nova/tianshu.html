@@ -3319,7 +3319,8 @@ window.TIANSHU_CLUES = [
           });
           function raw(value){return summarizeRaw(value,5).map(function(x){return x[0]+"="+x[1]}).join("；")}
           function count(n){return Number.isSafeInteger(n)&&n>=0?n:"未知"}
-          function at(t){return Number.isSafeInteger(t)&&t>0&&t<=d.at&&t<=8640000000000000?new Date(t).toISOString():"未记录"}
+          function clockUtc(t){return Number.isSafeInteger(t)&&t>0&&t<=8640000000000000?new Date(t).toISOString():"未记录"}
+          function at(t){return t<=d.at?clockUtc(t):"未记录"}
           if(r[0].status==="error")add("采集诊断","/api/diag","unk","快照读取失败，覆盖和归档均待核对");
           else{
             var back=d.backoff||{},requests=arr(back.marketRequests);
@@ -3332,6 +3333,9 @@ window.TIANSHU_CLUES = [
                 count(x.cooldownLeftMs)!=="未知"&&m.provider===x.provider&&recent.count>0&&c.probing===false?"ok":"unk",
                 "冷却 "+count(x.cooldownLeftMs)+" 毫秒 · 排队 "+count(x.queued)+" · "+
                 (c.probing?"试读中":c.resumeAt!=null?(c.resumeAt>d.at?"暂停":"等待试读"):c.probing===false?"未熔断":"熔断状态未知")+
+                " · 熔断 "+count(c.openings)+" 次 · 拦截 "+count(c.refused)+" 次 · 恢复 "+count(c.recoveries)+" 次"+
+                (c.resumeAt!=null&&!c.probing?" · 最早试读 UTC "+clockUtc(c.resumeAt):"")+
+                (x.restrictionStatus&&x.cooldownLeftMs>0?" · HTTP "+x.restrictionStatus+" 限制至 UTC "+clockUtc(x.cooldownUntil):"")+
                 " · 窗口 "+count(starts.durationMs)+" 毫秒发起 "+count(starts.count)+" 次 · 近期传输完成 "+
                 count(recent.completed)+"/"+count(recent.count)+" · 连续失败 "+count(recent.consecutiveFailures)+" · 不代表行情有效");
             });
