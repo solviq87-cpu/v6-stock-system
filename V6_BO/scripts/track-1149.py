@@ -1261,7 +1261,21 @@ def build():
     partial.update(dict.fromkeys(['MD19','MD21'],price_file))
     partial.update(dict.fromkeys(['POOL05','POOL06','POOL07'],relay_file))
     partial.update(dict.fromkeys(directory['remaining'],sector_file))
-    partial['POOL09']=fourteen_file
+    paired_file,paired87=receipt('paired-fourteen')
+    sample87=paired87['sample']
+    require(paired87['snapshot']==edit['snapshot'] and paired87['day']==conditions['day']
+            and paired87['scored']==510 and paired87['sealed']==50 and len(set(paired87['verified']))==24
+            and len(paired87['states'])==14 and all(sum(c.values())==510 for c in paired87['states'])
+            and paired87['states'][8]=={'hit':1,'miss':23,'unknown':486}
+            and paired87['states'][10]=={'hit':24,'unknown':486} and paired87['verdicts']=={'pass':1,'unknown':509}
+            and sample87['code']=='002163' and sample87['code'] in paired87['verified'] and sample87['verdict']=='pass'
+            and sample87['hits']==sample87['minHits']==6 and sample87['known']==8 and len(sample87['rules'])==14
+            and sample87['board']['boardVersion']==paired87['version'] and sample87['board']['quoteRecordId']==sample87['quoteRecordId']
+            and sample87['rules'][8]['at']==sample87['rules'][10]['at']==max(sample87['board']['receivedAt'],
+                    sample87['historyReceivedAt'],sample87['receivedAt'])
+            and paired87['analyzeMatched'] and paired87['historicalOnly'] and paired87['pushCalls']==0,
+            '十四条件封板归属、原门槛、可知时点或个股回读不一致')
+    partial.update(dict.fromkeys(['POOL09','EV02'],paired_file))
     partial['C28'],import82=receipt('risk-import-readback')
     good82=import82['positive']
     require(import82['sourceId']==account['sourceId']==good82['sourceId'] and import82['members']==50

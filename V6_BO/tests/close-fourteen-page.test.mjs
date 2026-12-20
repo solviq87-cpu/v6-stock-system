@@ -26,3 +26,19 @@ test('在读取原档之前拒绝重复选择器、越界页和批次漂移',asy
   await assert.rejects(readPage(runtime,params),/参数不符|分页越界/);
  }
 });
+
+test('历史封板只能使用同日同价同凭证的正向证据，旧批次和倒填时间均不可用',()=>{
+ const evidence=JSON.parse(readFileSync(new URL('../../docs/validation/fayo-1149-paired-fourteen.json',import.meta.url)));
+ const item={...evidence.sample,rank:1},asOf=Math.max(item.historyReceivedAt,item.receivedAt,item.board.receivedAt);
+ const p={...page,boardVersion:evidence.version,items:[item],evaluatedAt:asOf};
+ const meta={...scan,knownAt:asOf};
+ assert.equal(validateFourteenPage(p,meta,0,asOf).items[0].verdict,'pass');
+ for(const patch of [{boardVersion:'f'.repeat(64)},{quoteRecordId:'0'.repeat(64)},{tradeDate:'2026-12-17'},
+    {code:'600000'},{source:'tencent'},{receivedAt:asOf+1},{canTrain:true},{price:item.price+1},{simulated:true},{amount:-1}]){
+   assert.throws(()=>validateFourteenPage({...p,items:[{...item,board:{...item.board,...patch}}]},meta,0,asOf));
+ }
+ const early=structuredClone(p);
+ early.items[0].rules[10].at=asOf-1;
+ assert.throws(()=>validateFourteenPage(early,meta,0,asOf));
+ assert.throws(()=>validateFourteenPage({...p,items:[{...item,board:null}]},meta,0,asOf));
+});

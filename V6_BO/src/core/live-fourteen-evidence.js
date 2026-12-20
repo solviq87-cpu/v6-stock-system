@@ -422,7 +422,7 @@ function hasDailyMeasureConflict(row){
 // Descriptive close-only recalculation. It never enters S.myrules, a scanner,
 // signal history, learning, permissions or order handling. Do not borrow live
 // sector/auction/seat facts to fill a historical gap.
-function closeReview(code,name,history,quote,now,archive,session){
+function closeReview(code,name,history,quote,now,archive,session,paired){
  const rows=history?.rows,last=Array.isArray(rows)?rows.at(-1):null,date=last?.date;
  const unavailable=reason=>({status:'unavailable',reason,retrospective:true,canTrade:false,canNotify:false,canTrain:false});
  const identity=require('./kline-source-continuity').dailySecurityIdentity(history,code);
@@ -484,7 +484,13 @@ function closeReview(code,name,history,quote,now,archive,session){
    return unavailable('收盘价、前收、原始报价时点或复权基准无法对齐');
  const evaluator=require('../../myrules');
  const stock={code,name,price:quote.price,floatCap:quote.floatCap,preClose:quote.preClose};
- const board=archivedBoard(code,date,quote.price,archive,now);
+ const linked=delayed&&paired?.scope==='paired-close-sealed'&&paired.code===code&&paired.price===quote.price&&
+   paired.quoteRecordId===quote.quoteRecordId&&paired.tradeDate===date&&paired.source==='eastmoney'&&paired.unit==='CNY'&&
+   paired.retrospective===true&&paired.canNotify===false&&paired.canTrain===false&&paired.canTrade===false&&
+   Number.isSafeInteger(paired.limitUpCount)&&paired.limitUpCount>0&&stamp(paired.receivedAt)&&
+   paired.receivedAt>=closeTime(date)&&paired.receivedAt<=now&&!rejected(paired);
+ const board=linked?paired:archivedBoard(code,date,quote.price,archive,now);
+ if(linked)delayed.availableAt=Math.max(delayed.availableAt,board.receivedAt);
  if(board)Object.assign(stock,{limitUpCount:board.limitUpCount,breakCount:board.breakCount,sealAmount:board.sealAmount,amount:board.amount});
  const profitRatio=require('../../analysis').calcProfitRatio(rows);
  const sector=board?.strategySector;
@@ -501,4 +507,10 @@ function closeReview(code,name,history,quote,now,archive,session){
    historySource:quality.source,historyPriceBasis:quality.priceBasis,historyReceivedAt:quality.receivedAt,
    evaluatedAt:now,minHits:evaluator.DEFAULTS.minHits,retrospective:true,canTrade:false,canNotify:false,canTrain:false};
 }
-module.exports={delayedCloseMeasures,marketCloseMeasures,archivedDailyMeasures,supplementalDailyReview,closeReview,seatEvidence,projectStock,projectSector,projectAuction,usableKline,projectTicks};
+function usableBoardReceipt(value,cutoff){
+ const {dailyEvidenceAvailable}=require('./kline-source-continuity');
+ return [value,value?.factEvidence,value?.quality,value?.feed].every((x,i)=>i&&x==null||
+   dailyEvidenceAvailable(x,cutoff)&&!rejected(x)&&
+   (x.receivedAt==null||stamp(x.receivedAt)&&x.receivedAt<=cutoff));
+}
+module.exports={usableBoardReceipt,delayedCloseMeasures,marketCloseMeasures,archivedDailyMeasures,supplementalDailyReview,closeReview,seatEvidence,projectStock,projectSector,projectAuction,usableKline,projectTicks};

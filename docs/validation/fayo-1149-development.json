@@ -8073,7 +8073,7 @@
       "references": [
         "复核池09"
       ],
-      "reviewProof": "fayo-1149-fourteen-receipts.json",
+      "reviewProof": "fayo-1149-paired-fourteen.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -9305,6 +9305,7 @@
       "references": [
         "架构7"
       ],
+      "reviewProof": "fayo-1149-paired-fourteen.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },

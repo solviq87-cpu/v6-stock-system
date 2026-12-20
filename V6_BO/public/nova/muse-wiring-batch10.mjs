@@ -1,7 +1,7 @@
 // 第十批专用读数 + 423条首轮审查整改（C10/C12/C29/EV02/EV03/FD006/UI07）。
 // 纯函数：不发请求、不造数据，缺失如实（null/unknown），unknown 优先于 ok。
 import { safeDisplay, classifyRequestError } from './muse-wiring-batch12.mjs';
-import { payloadRejection, simulatedMarker, rowRejection, hasRevokedRow, nativeFourteenReview } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker, rowRejection, hasRevokedRow, nativeFourteenReview, fourteenAvailableAt } from './muse-wiring-state.mjs';
 import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -148,7 +148,7 @@ const compare14={'>=':(a,b)=>a>=b,'>':(a,b)=>a>b,'<=':(a,b)=>a<=b,'<':(a,b)=>a<b
 const shapes14=[null,['2'],['1'],['322'],['2'],['11'],['4'],['1'],['4'],['3'],['1','2'],['1'],['1'],['2'],['2']];
 export function lateReviewClock(x,r){
   return r.delayedReceipt===true && Number.isSafeInteger(r.evaluatedAt) &&
-    x.at===r.availableAt && r.availableAt===Math.max(r.receivedAt,r.historyReceivedAt) &&
+    x.at===r.availableAt && r.availableAt===fourteenAvailableAt(r) &&
     x.at<=r.evaluatedAt && r.evaluatedAt<=Date.now() &&
     [r.receivedAt,r.historyReceivedAt].every(t=>Number.isSafeInteger(t)&&t<8e15&&t>0&&
       new Date(t+28800000).toISOString().slice(0,10)>r.tradeDate) &&

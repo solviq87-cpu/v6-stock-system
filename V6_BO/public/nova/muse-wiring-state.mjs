@@ -430,6 +430,22 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet(), scope = null
 // Only the versioned native close-review contract uses ok as a rule
 // result. The enclosing API, aliases and every other rejection stay guarded.
 const nativeItems = Symbol('native-fourteen-items');
+// The retained provider batch may arrive after both quote and history.
+// Bind that later clock to the exact security and original quote receipt.
+export function fourteenAvailableAt(r){
+  const b=r.board, base=Math.max(r.receivedAt,r.historyReceivedAt);
+  if(b?.scope!=='paired-close-sealed')return base;
+  if(!/^[a-f0-9]{64}$/.test(b.boardVersion)||b.source!=='eastmoney'||b.tradeDate!==r.tradeDate||b.code!==r.code||b.price!==r.price||
+     b.quoteRecordId!==r.quoteRecordId||b.unit!=='CNY'||b.retrospective!==true||
+     b.canTrade!==false||b.canNotify!==false||b.canTrain!==false||
+     !Number.isSafeInteger(b.limitUpCount)||b.limitUpCount<1||
+     b.breakCount!==null&&(!Number.isSafeInteger(b.breakCount)||b.breakCount<0)||
+     b.sealAmount!==null&&(!Number.isFinite(b.sealAmount)||b.sealAmount<0)||
+     b.amount!==null&&(!Number.isFinite(b.amount)||b.amount<=0)||
+     !Number.isSafeInteger(b.receivedAt)||b.receivedAt<Date.parse(r.tradeDate+'T15:00:00+08:00')||
+     b.receivedAt>r.evaluatedAt||payloadRejection(b)||simulatedMarker(b))return NaN;
+  return Math.max(base,b.receivedAt);
+}
 export function nativeFourteenReview(r) {
   return r?.comparisonVersion === 1 && r.evaluatorVersion === 'v6-fourteen-native-2' &&
     r.status === 'available' && r.retrospective === true && r.canTrade === false &&

@@ -1,8 +1,10 @@
 import {button,dateTime,h,format} from './ui.js';
+import {fourteenAvailableAt} from './muse-wiring-state.mjs';
 import {matchedCloseMarket} from './close-scan-panel.mjs';
 
 export function validateFourteenPage(p,scan,offset,now=Date.now()){
  const fail=()=>{throw Error('十四条件回执与当前收盘批次不一致');};
+ if(p?.boardVersion!=null&&!/^[a-f0-9]{64}$/.test(p.boardVersion))fail();
  if(!scan||p?.ok!==true||p.scope!=='close-score-fourteen'||p.snapshotId!==scan.snapshotId||p.day!==scan.day||
     p.offset!==offset||p.total!==scan.counts.scored||p.historicalOnly!==true||p.decisionUsable!==false||
     p.completeForScope!==false||p.canTrade!==false||p.canNotify!==false||p.canTrain!==false||
@@ -33,6 +35,12 @@ export function validateFourteenPage(p,scan,offset,now=Date.now()){
    if(rule.state==='hit')hits++;
   }
   const gate=r.rules[10].state;
+  if(r.board){
+   const b=r.board,clock=fourteenAvailableAt({...r,tradeDate:scan.day,evaluatedAt:p.evaluatedAt});
+   if(!p.boardVersion||b.boardVersion!==p.boardVersion||b.scope!=='paired-close-sealed'||!Number.isSafeInteger(clock)||
+      gate==='unknown'||r.rules[10].source!=='eastmoney'||r.rules[10].at!==clock||
+      r.rules[8].state!=='unknown'&&(r.rules[8].source!=='eastmoney'||r.rules[8].at!==clock))fail();
+  }else if(gate!=='unknown'||r.rules[8].state!=='unknown')fail();
   const verdict=gate==='miss'?'fail':gate==='unknown'?'unknown':hits>=r.minHits?'pass':hits+unknown<r.minHits?'fail':'unknown';
   if(r.hits!==hits||r.known+unknown!==14||r.unknown!==unknown||r.exclusionPending!==(gate==='unknown')||r.verdict!==verdict)fail();
  }
@@ -49,6 +57,11 @@ function card(row,scan){
   h('p',{class:'fy-muted'},'腾讯收盘 '+format(row.price)+' 元 · 报价 '+dateTime(row.quoteAt)+' · 接收 '+dateTime(row.receivedAt)+
     ' · '+row.historySource+' 前复权日线接收 '+dateTime(row.historyReceivedAt)+' · '+row.evaluatorVersion),
   h('p',{style:'overflow-wrap:anywhere'},'报价凭证 '+row.quoteRecordId));
+ const b=row.board;
+ if(b)detail.append(h('p',{'data-close-board':row.code},
+  '东方财富封板档案 · '+b.tradeDate+' · '+b.limitUpCount+' 连板 · 开板 '+(b.breakCount??'未知')+
+  ' 次 · 封单 '+(b.sealAmount??'未知')+' 元 · 成交 '+(b.amount??'未知')+' 元 · 接收 '+dateTime(b.receivedAt)+
+  '。已核对腾讯收盘价，仅作事后复算。'));
  const w=row.turnoverCheck;
  if(w)detail.append(h('p',{style:'overflow-wrap:anywhere'},'换手率核对 · 腾讯 '+w.quoteTurnover+'% · 同花顺 '+w.historyTurnover+
    '% · 新浪 '+w.sinaTurnover+'% · 扫描取'+(w.selectedSource==='ths'?'同花顺':'腾讯')+' '+w.turnover+'% · 新浪接收 '+dateTime(w.receivedAt)+' · '+w.rawHash));
@@ -69,6 +82,7 @@ export function mountFourteen(root,ctx){
   if(!scan||ctx.signal.aborted)return;
   const output=h('div',{class:'fy-stack'}),status=h('p',{role:'status'});
   const seen=new Set();
+  let boardVersion=null;
   const more=button('核对十四条件',async()=>{
    const offset=seen.size;
    const current=()=>!ctx.signal.aborted&&ctx.role==='edit'&&generation===scan.snapshotId&&
@@ -80,6 +94,12 @@ export function mountFourteen(root,ctx){
     const data=await ctx.api('/api/myrules?'+params,{signal:ctx.signal,timeoutMs:30000});
     if(!current())return;
     const page=validateFourteenPage(data,scan,offset);
+    if(offset&&boardVersion!==(page.boardVersion??null)){
+     output.replaceChildren();seen.clear();more.textContent='重新核对十四条件';
+     status.textContent='封板档案已变化，请从首页重新核对。';
+     return;
+    }
+    boardVersion=page.boardVersion??null;
     if(page.items.some(r=>seen.has(r.code)))throw Error('重复证券');
     const rows=page.items.map(r=>card(r,scan));
     output.append(...rows);page.items.forEach(r=>seen.add(r.code));

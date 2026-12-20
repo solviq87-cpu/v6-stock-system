@@ -155,3 +155,21 @@ test('per-page receipts cannot reassign a signal from one condition to another a
  assert.throws(()=>checkRuleWindow(p,[a,row('000001','2')]));
  assert.throws(()=>checkRuleWindow(p,[{...a,hit:[...a.hit,...a.hit]}]));
 });
+
+test('retained fourteen board receipts require positive paired members, real provenance and dated prices',()=>{
+ const {retainedBoards}=require('../src/server/close-fourteen-page');
+ const q={tradeDate:day,price:9.87,pct:3.1,quoteAt:at,receivedAt:at,quoteSource:'tencent',priceBasis:'unadjusted',canTrade:false,canNotify:false,name:'甲',code:'600000'};
+ const ctx={breadth:{day,knownAt:at},observations:()=>[q]};
+ const member={symbol:q.code,name:q.name,price:q.price,changePct:q.pct,consecutiveLimits:1};
+ const sealed={source:'eastmoney',status:'observed-unverified',unit:'CNY',tradeDate:day,requestedDate:day,
+  dateMatched:true,complete:true,partial:false,totalCount:1,records:[member]};
+ const r={day,source:'东方财富',sealed,broken:{...sealed,totalCount:0,records:[]},sealRate:1,
+  poolPair:{compatible:true,originalPairReceivedAt:at,basis:'same-read-batch',canTrade:false}};
+ const read=patch=>retainedBoards({day,snapshotId:'current',market:ctx.breadth},{...r,sealed:{...sealed,records:[{...member,...patch}]}},ctx,at);
+ assert.equal(read({}).rows.get(q.code).limitUpCount,1);
+ assert.equal(read({}).rows.get(q.code).breakCount,null);
+ assert.equal(read({}).rows.has('600001'),false);
+ for(const patch of [{imported:true},{mode:'replay'},{receivedAt:at+1},{factEvidence:{mode:'simulation'}},
+   {price:9},{consecutiveLimits:0},{consecutiveLimits:null},{sourceConflict:true},{amountUnit:'万元'}])
+   assert.equal(read(patch),null);
+});

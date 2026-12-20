@@ -14934,6 +14934,14 @@ const readCloseReviewEvidence = require('./src/core/close-review-evidence').crea
   reportDirectory:path.join(__dirname,'data','close-review-reports'),canPersist:()=>!isReplica()
 });
 
+function retainedFourteenBoards(scan){
+  if(!scan?.day)return null;
+  const state={marketClock:{trading:false},closeSession:{day:scan.day,archiveOnlyRead:true}};
+  const context=require('./src/core/local-close-breadth').localReviewContext(state,process.env.V6_LOCAL_BREADTH_DIR);
+  if(!context)return null;
+  return require('./src/server/close-fourteen-page').retainedBoards(scan,readCloseReviewEvidence.retained(scan.day),context);
+}
+
 function shortlineResearchDir(){return process.env.V6_SHORTLINE_DIR||path.join(__dirname,'data','shortline-research');}
 let _deepResearchReport=null,_deepResearchReportAuthority=null,_runtimeAcceptance=null;
 
@@ -26573,7 +26581,7 @@ function handle(req, res, u, body) {
       return json(res,{ok:false,error:'仅允许同一编辑会话读取收盘条件'});
     bindReadRole(req.__tok);
     const dirs=(process.env.V6_CLOSE_HISTORY_DIR||'').split(path.delimiter).filter(Boolean);
-    return require('./src/server/close-fourteen-page').readPage(closeScanRuntime,u.searchParams,dirs,measureSession)
+    return require('./src/server/close-fourteen-page').readPage(closeScanRuntime,u.searchParams,dirs,measureSession,retainedFourteenBoards)
       .then(data=>json(res,data,req),()=>json(res,{ok:false,error:'本批收盘条件或页码未能核对，请刷新后重试'},req));
   }
   if (p === '/api/myrules' && (req.method === 'GET' || req.method === 'POST')) {
@@ -27073,8 +27081,10 @@ function handle(req, res, u, body) {
       wash, brief,
     };
     try{
+      const closeBatch=archived&&closeScanRuntime?.read();
+      const paired=closeBatch&&closeBatch.snapshotId===archived.snapshotId?retainedFourteenBoards(closeBatch)?.rows.get(code):null;
       out.fourteenReview=require('./src/core/live-fourteen-evidence').closeReview(code,out.name,history,currentQuote,Date.now(),
-        {meta:S.ztReviewPoolMeta,rows:S.ztReviewPool,groups:S.ztBySector,groupDay:S.ztDay,quotes,turnoverCheck:archived?.turnoverCheck},measureSession);
+        {meta:S.ztReviewPoolMeta,rows:S.ztReviewPool,groups:S.ztBySector,groupDay:S.ztDay,quotes,turnoverCheck:archived?.turnoverCheck},measureSession,paired);
     }catch{
       out.fourteenReview={status:'unavailable',reason:'十四条件复算未完成',retrospective:true,canTrade:false,canNotify:false,canTrain:false};
     }

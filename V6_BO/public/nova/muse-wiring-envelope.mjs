@@ -4,7 +4,7 @@
 // 统一入口校验：形态不对 = invalid，业务拒绝 = rejected，缺失 = missing，
 // 三者都不报正常。业务字段本身不在此校验（归 semantics 逐项语义）。
 import { payloadRejection, simulatedMarker, isStrictDateString, isTruthyFlag, isExplicitFalseFlag,
-  normalizeEnvelopeKey, hasRevokedRow, hasAccessorProperty, nativeFourteenReview } from './muse-wiring-state.mjs';
+  normalizeEnvelopeKey, hasRevokedRow, hasAccessorProperty, nativeFourteenReview, fourteenAvailableAt } from './muse-wiring-state.mjs';
 import { stripValidatedCollisions } from './muse-envelope-collision-table.mjs';
 
 const isPlain = (v) => !!v && typeof v === 'object' && !Array.isArray(v) &&
@@ -73,7 +73,7 @@ function analysisDate(payload,node,parentKey,key,value,seen) {
      !seen.has(r.items)||!r.items.includes(node)||r.tradeDate!==asOf||
      !Number.isSafeInteger(value)||value<1e12||value>=1e13||
      !Number.isSafeInteger(r.evaluatedAt)||value>r.evaluatedAt||r.evaluatedAt>Date.now()+300000)return false;
-  if(r.delayedReceipt===true)return value===r.availableAt&&value===Math.max(r.receivedAt,r.historyReceivedAt)&&
+  if(r.delayedReceipt===true)return value===r.availableAt&&value===fourteenAvailableAt(r)&&
     [r.receivedAt,r.historyReceivedAt].every(t=>Number.isSafeInteger(t)&&t>=Date.parse(asOf+'T00:00:00+08:00')+86400000)&&
     Number.isSafeInteger(r.quoteAt)&&r.quoteAt<value&&r.quoteAt>=Date.parse(asOf+'T15:00:00+08:00')&&
     new Date(r.quoteAt+28800000).toISOString().slice(0,10)===asOf;
