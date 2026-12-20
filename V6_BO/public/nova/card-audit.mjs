@@ -1,3 +1,4 @@
+import {fieldDependencies} from './field-dependencies.mjs';
 import {declaredBookForReview,declarationCardFacts} from './account-readout.mjs';
 import {checkedNoticeReview} from './push-log-readout.mjs';
 import {cardWorkspace} from './card-workspaces.mjs';
@@ -267,11 +268,72 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
  return {day,date,code,cards};
 }
 
+function dependencyPanel(ctx,code){
+ const query=h('input',{type:'search','aria-label':'查找指标依赖',placeholder:'原编号、字段、接口或卡片'}),
+  select=h('select',{'aria-label':'字段契约',style:'max-width:100%'}),
+  description=h('div',{}),status=h('p',{role:'status'}),receipt=h('div',{'aria-live':'polite'});
+ let all=[],selected,run;
+ const reset=()=>{run?.abort();run=null;receipt.replaceChildren();read.disabled=selected?.method!=='GET';};
+ const read=button('核对所选字段',async()=>{
+  reset();
+  const row=selected;
+  if(!row||row.method!=='GET'||ctx.role!=='edit'||ctx.signal.aborted)return;
+  if(!/^\d{6}$/.test(code.value.trim())){receipt.textContent='请先输入六位核验证券代码。';return;}
+  const current=run=new AbortController();
+  read.disabled=true;receipt.textContent='正在核对原接口和快照…';
+  try{
+   const report=await readCardEvidence({api:ctx.api,role:ctx.role,code:code.value.trim(),
+    signal:current.signal,onlyPaths:[row.route]});
+   if(current!==run)return;
+   const reasons=new Set();
+   receipt.replaceChildren(h('p',{},report.code+' · 查询交易日 '+(report.date||'待核')+' · '+row.id),
+    ...row.cards.map(id=>{
+     const card=report.cards.find(c=>c.cardId===id);
+     const route=card?.routes.find(r=>r.path===row.route),field=card?.fields.find(f=>f.route===row.route&&f.field===row.field);
+     const [label,...detail]=(route?.reason||'未读取').split(' · ');
+     if(detail.length)reasons.add(detail.join(' · '));
+     const verdict=field?.empty?'暂无个人记录':field?.state==='ok'?'字段符合':field?.state||'未判定';
+     return h('p',{},id+' · '+label+' · '+verdict);
+    }));
+   if(reasons.size)receipt.append(h('details',{},h('summary',{},'数据范围与排除原因'),...[...reasons].map(x=>h('p',{},x))));
+  }catch{if(current===run)receipt.textContent='会话、行情或接口证据未能核对，请重新读取。';}
+  finally{current.abort();if(current===run){run=null;read.disabled=false;}}
+ });
+ function show(){
+  const row=selected=all.find(r=>r.id===select.value);
+  reset();description.replaceChildren();
+  if(!row)return;
+  const parents=row.deps.slice(1).map(id=>id+' '+all.find(p=>p.id===id).field);
+  description.append(h('p',{},row.interface+' · '+row.field+' · '+row.type+' · 权限 '+row.permission),
+   h('p',{},row.meaning+' · '+row.unit+' · '+row.calc),
+   h('p',{},row.timing+(parents.length?' · 上级字段 '+parents.join('、'):'')),
+   h('p',{},'证据异常时需复核 '+row.impact+'，不可据此推断未命中。'),
+   ...row.cards.map(id=>{
+    const url=cardWorkspace(id,ctx.role),label=id+' '+registry.cards.find(c=>c.id===id).name;
+    return url?h('p',{},h('a',{href:url},label)):h('p',{},label);
+   }));
+  if(row.method!=='GET')receipt.textContent='仅查看写入契约，不提交操作。';
+ }
+ function filter(){
+  const key=query.value.trim().toLowerCase();
+  const rows=all.filter(r=>[r.id,r.interface,r.field,r.meaning,r.impact,r.calc,...r.deps].some(s=>s.toLowerCase().includes(key)));
+  select.replaceChildren(...rows.map(r=>h('option',{value:r.id},r.id+' · '+r.meaning+' · '+r.interface+' '+r.field)));
+  status.textContent='匹配 '+rows.length+' / '+all.length+' 个字段。契约说明不代表实测通过。';
+  show();
+ }
+ try{all=fieldDependencies();filter();}
+ catch{status.textContent='字段依赖无法核对，已停止本项查询。';read.disabled=true;}
+ query.addEventListener('input',filter);select.addEventListener('change',show);
+ return {reset,element:h('details',{class:'fy-details'},h('summary',{},'指标依赖与异常影响'),
+  h('div',{class:'fy-stack'},query,status,select,description,read,receipt))};
+}
+
 export function cardAuditPanel(ctx){
  const input=h('input',{'aria-label':'核验证券代码',inputmode:'numeric',maxlength:6,value:ctx.stock||'',placeholder:'六位证券代码'});
  const status=h('p',{role:'status'}),list=h('div',{class:'fy-stack'});
  let run,day=ctx.state?.marketClock?.day,scanId=ctx.state?.closeScan?.snapshotId;
- const reset=()=>{run?.abort();run=null;start.disabled=false;list.replaceChildren();status.textContent='';};
+ const dependencies=dependencyPanel(ctx,input);
+ const reset=()=>{dependencies.reset();run?.abort();run=null;start.disabled=false;list.replaceChildren();status.textContent='';};
  const start=button('核验 40 张卡片',async()=>{
   reset();
   const current=run=new AbortController();
@@ -309,5 +371,5 @@ export function cardAuditPanel(ctx){
   }
  });
  return h('section',{class:'fy-panel',style:'overflow-wrap:anywhere'},h('h2',{},'业务卡片数据核验'),
-  h('p',{},'仅读取当前身份可见的数据。写操作与正式验收单独核对。'),input,start,status,list);
+  h('p',{},'仅读取当前身份可见的数据。写操作与正式验收单独核对。'),input,start,status,dependencies.element,list);
 }

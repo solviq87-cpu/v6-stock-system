@@ -183,3 +183,25 @@ test('C40 financial statement and capital expenditure are strictly bound to the 
   }
  }
 });
+
+test('rejected trend boards cannot suppress an independent clock or leak through its validation',()=>{
+ const raw=state({closeTrendBoards:{trend:{ok:false},smallyang:{ok:false}}});
+ const {state:clean,excluded}=projectStateRead(raw);
+ assert.equal(clean.marketClock.day,raw.marketClock.day);
+ assert.ok(!Object.hasOwn(clean,'closeTrendBoards'));
+ assert.deepEqual(excluded.at(-1),{key:'closeTrendBoards',reason:'rejected'});
+ assert.equal(raw.closeTrendBoards.trend.ok,false);
+});
+
+test('field lookup separates reads and writes and identifies the affected cards and input collection',async()=>{
+ const {fieldDependencies}=await import('../public/nova/field-dependencies.mjs');
+ const rows=fieldDependencies();
+ assert.equal(rows.length,268);
+ assert.deepEqual(rows.find(x=>x.id==='FD034').deps,['ext:GET /api/search','FD033']);
+ assert.deepEqual(rows.find(x=>x.id==='FD132').cards,['C01','C02','C17','C38']);
+ assert.equal(rows.find(x=>x.id==='FD268').method,'POST');
+ for(const method of ['GET','POST']){
+  const assignments=rows.filter(x=>x.method===method).flatMap(x=>x.cards);
+  assert.equal(assignments.length,method==='GET'?297:118);
+ }
+});

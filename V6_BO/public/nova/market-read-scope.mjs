@@ -4,7 +4,7 @@ import {payloadRejection,simulatedMarker} from './muse-wiring-state.mjs';
 // Native state is a composite of independently refreshed feeds. A stale
 // feed must not hide the session clock or become evidence for another feed.
 const feeds=new Set(['dashboard','needRule','learn','mood','taskState','remedy','doneRule','staleState',
- 'staleRule','ztPreProg','trendScanProg','badNews','goodNews','systemReadiness','closeSession','abMove','extLink','ztReviewVerification','ztReviewPoolMeta']);
+ 'staleRule','ztPreProg','trendScanProg','badNews','goodNews','systemReadiness','closeSession','abMove','extLink','ztReviewVerification','ztReviewPoolMeta','closeTrendBoards']);
 export function projectStateRead(raw){
  if(raw?.snapshotSchemaVersion!==1)return {state:raw,excluded:[]};
  assertAuthoritySnapshot(raw);

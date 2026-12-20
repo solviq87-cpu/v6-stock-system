@@ -38,9 +38,13 @@ def baseline():
     import {FOUR_STATE_ITEMS as fourStateItems} from './public/nova/muse-wiring-batch16.mjs';
     import {C329_BINDINGS as bindings329} from './public/nova/muse-wiring-runtime.mjs';
     import {audit1229} from './public/nova/muse-wiring-semantics.mjs';
-    console.log(JSON.stringify(audit1229({fourStateItems,bindings329}).items.map(x=>[x.id,x.ledger])));
+    import {fieldDependencies} from './public/nova/field-dependencies.mjs';
+    console.log(JSON.stringify([audit1229({fourStateItems,bindings329}).items.map(x=>[x.id,x.ledger]),
+        fieldDependencies().map(x=>[x.id,[x.impact,x.interface,x.field].join(' ')])]));
     """
-    pairs = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', js], cwd=ROOT))
+    pairs,dependencies158 = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', js], cwd=ROOT))
+    require(len(dependencies158)==268 and dict(dependencies158)==
+            {k:r['独立验收对象'] for k,r in tasks.items() if k.startswith('FD')},'反查契约与原字段编号不符')
     pending = dict(pairs)
     require(len(pairs) == len(pending) == 776 and pending.keys() <= tasks.keys(), '待核编号变化')
     signed = tasks.keys() - pending.keys()
@@ -1768,8 +1772,18 @@ def build():
                     and p['readRetry'] and p['relationRetry'] and p['sameArchive']
                     and [(f['category'],f['httpStatus']) for f in p['failures']]==[('industry',503),('concept',503)]
                     for p in d153['pages']), '目录观察与冻结板块请求范围、拒绝、重试或失败原件不符')
+    file158,d158=receipt('fields158')
+    require(d158['fields']==268
+            and d158['cards']==23 and d158['routes']==32 and d158['poolFields']==100
+            and d158['assignments']==dict(GET=297,POST=118) and d158['writeDisabled'] and d158['cleared']
+            and len(d158['closes'])==5 and abs(sum(d158['closes'])/5-d158['ma5'])<.0051
+            and 'C06 · 已读取 · 字段符合' in d158['receipts'][0] and not d158['notifications']
+            and d158['receipts'][1].count('closeTrendBoards(rejected)')==1
+            and all(c+' · 已读取 · 字段符合' in d158['receipts'][1] for c in ('C01','C02','C17','C38')),
+            '字段反查与原台账、均线或收盘隔离不符')
     batch={}
     for ids,file,reason in [
+        (['MD27'],file158,'诊断页按原编号、字段、接口、口径及受影响卡片反查。268项契约与原台账逐项核对。实际读取600519五日均线与跨四卡快照版本，趋势板块异常独立排除。写入只查契约，未将反查覆盖计为字段实值。'),
         (['RT081'],file153,'仅核板块 GET、POST 路由权限及异常边界。沿用收盘成功读回，匿名只读锁定，错误范围无副作用，编辑断线重试、归档及双宽回读真实 503。完整目录和成员采集仍由 FN081、FN082 单列。'),
         (['RT073'],file152,'历史刷新拒绝匿名、只读、错误方法与六类错误参数。双端断线后重试，核对冷启动磁盘复用、再次内存复用与真实联网取数，内存形态扫描保持同一证券、原始时点及根数。'),
         (['MD19'],file150,'腾讯 600519 XD 样本，双宽双身份实际核对前收与前复权日线，独立读回未复权原档。仅历史价格口径，不据价差推断派息或产生信号。'),
