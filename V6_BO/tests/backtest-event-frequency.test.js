@@ -159,3 +159,28 @@ test('获利筹码不把坏价格或异常区间解释成有效分布',()=>{
  }
  assert.ok(Number.isFinite(A.calcProfitRatio(fixture()[0].rows)));
 });
+
+test('overlapping 90-bar chip windows equal independent rebuilds, including expiry of gaps',()=>{
+ const cache={byPrice:new Map(),allocations:new WeakMap()};
+ const rows=Array.from({length:140},(_,i)=>{
+   const price=8+i%23*0.07;
+   return {open:price,close:price+0.03,low:price-0.02,high:price+0.08,
+     turnover:i===13?null:i===39?100:i%19};
+ });
+ for(let end=5;end<=rows.length;end++){
+   const slice=rows.slice(0,end);
+   assert.equal(A.calcProfitRatio(slice,cache),A.calcProfitRatio(slice));
+ }
+ assert.equal(A.calcProfitRatio(rows.slice(0,103),cache),null);
+ assert.ok(Number.isFinite(A.calcProfitRatio(rows.slice(0,104),cache)));
+});
+
+test('bounded detail selection preserves stable ordering and counts after cutoff',async()=>{
+ const universe=Array.from({length:6},(_,i)=>({...fixture()[0],code:String(600000+i)}));
+ const individual=universe.map(stock=>A.backtest([stock],24));
+ const expected=individual.flatMap(r=>r.明细样本).sort((a,b)=>b.score-a.score);
+ const result=await A.backtestAsync(universe,24);
+ assert.deepEqual(result.明细样本,expected.slice(0,30));
+ assert.equal(result.总样本,expected.length);
+ assert.equal(result.高分样本数,expected.filter(row=>row.score>=70).length);
+});

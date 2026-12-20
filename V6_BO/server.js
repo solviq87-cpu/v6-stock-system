@@ -30912,37 +30912,62 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
           universe.push({code,name,rows,source:label(snapshot.src||snapshot.provider),adjust:label(snapshot.adjust||snapshot.priceBasis),
             observedAt:snapshot.receivedAt??snapshot.observedAt??null});_seen.add(code);return true;
         };
-        let examined=0;
-        for (const [code, k] of S.klines) {
-          if(++examined%32===0)await new Promise(resolve=>setImmediate(resolve));
-          if (nameOf.has(code)) admitBacktest(code,nameOf.get(code),k);
+        const scan=closeScanRuntime?.read();
+        let archive;
+        if(scan){
+          // One verified batch only. Never mix the closed roster with the current watch cache.
+          const dirs=process.env.V6_CLOSE_HISTORY_DIR.split(path.delimiter).filter(Boolean);
+          const {reportedHistory}=require('./src/core/close-market-scan');
+          let inspected=0;
+          for(const code of scan.reportedBars.keys()){
+            if(++inspected%8===0)await new Promise(resolve=>setImmediate(resolve));
+            let evidence;
+            try{evidence=reportedHistory(scan,dirs,code);}
+            catch{throw Error('收盘日线已变化或不可读取，请重新核对批次');}
+            const {history,quote}=evidence;
+            if(quote.code!==code)throw Error('收盘证券标识不符');
+            admitBacktest(code,quote.name,history);
+          }
+          if(!universe.length)throw Error('当前收盘批次没有可用的历史评分窗口');
+          archive={day:scan.day,snapshotId:scan.snapshotId,roster:scan.counts.roster,
+            observed:scan.counts.observed,verifiedHistories:inspected,insufficient:inspected-universe.length};
+        }else{
+          if(closeScanRuntime&&!marketDisplaySession().trading)
+            throw Error('收盘档案尚未完成核对，请稍后重试');
+          let examined=0;
+          for (const [code, k] of S.klines) {
+            if(++examined%32===0)await new Promise(resolve=>setImmediate(resolve));
+            if (nameOf.has(code)) admitBacktest(code,nameOf.get(code),k);
+          }
+          // ⛔ 2026-10-30 回测 0 样本根治（用户「用了一个多月了为什么回测不了」）：
+          //    回测 universe 原来只吃 S.klines 内存 K 线——重启后内存近乎全空（实测只剩 81 只浅数据，
+          //    rows<45 全部被跳过 → 81只×0日=0样本）。磁盘 .kline_cache 有 5500+ 只完整历史 K 线，
+          //    才是回测的真正数据源。内存优先（含最新），磁盘补齐（历史主体）。
+          let _diskN = 0;
+          for (const st of S.stocks) {
+            if(++examined%32===0)await new Promise(resolve=>setImmediate(resolve));
+            if (_seen.has(st.code)) continue;
+            try {
+              const kf = path.join(KLINE_CACHE, st.code + '.json');
+              if (!fs.existsSync(kf)) continue;
+              const snapshot = JSON.parse(fs.readFileSync(kf, 'utf8'));
+              if(admitBacktest(st.code,st.name,snapshot))_diskN++;
+            } catch {}
+          }
+          console.log('[backtest] universe ' + universe.length + ' 只（内存 ' + (universe.length - _diskN) + ' + 磁盘补齐 ' + _diskN + '）');
         }
-        // ⛔ 2026-10-30 回测 0 样本根治（用户「用了一个多月了为什么回测不了」）：
-        //    回测 universe 原来只吃 S.klines 内存 K 线——重启后内存近乎全空（实测只剩 81 只浅数据，
-        //    rows<45 全部被跳过 → 81只×0日=0样本）。磁盘 .kline_cache 有 5500+ 只完整历史 K 线，
-        //    才是回测的真正数据源。内存优先（含最新），磁盘补齐（历史主体）。
-        let _diskN = 0;
-        for (const st of S.stocks) {
-          if(++examined%32===0)await new Promise(resolve=>setImmediate(resolve));
-          if (_seen.has(st.code)) continue;
-          try {
-            const kf = path.join(KLINE_CACHE, st.code + '.json');
-            if (!fs.existsSync(kf)) continue;
-            const snapshot = JSON.parse(fs.readFileSync(kf, 'utf8'));
-            if(admitBacktest(st.code,st.name,snapshot))_diskN++;
-          } catch {}
-        }
-        console.log('[backtest] universe ' + universe.length + ' 只（内存 ' + (universe.length - _diskN) + ' + 磁盘补齐 ' + _diskN + '）');
         const result = await A.backtestAsync(universe, 40);
         result.inputQuality={asOf:inputAsOf,scoreVersion:radarScoreVersion,eligibleStocks:universe.length,excludedBars,
           scope:'settled-original-observations-only',providerFinalityCertified:false};
+        if(archive)result.inputQuality.archive=archive;
         const recordedAt=Date.now();
         // Commit before exposing the new identity. Failed writes leave the last receipt intact.
         try {
           scoreReceipt.save(scoreReceiptRoot,{runId,recordedAt,result},()=>{
+            if(archive&&closeScanRuntime.read()?.snapshotId!==archive.snapshotId)throw Error('收盘批次已变化');
             if(S.backtestPendingId!==runId||!isEditorReq(req,_btTok))throw Error('回测编辑授权或任务已变更');
           });
-        } catch { throw Error('回测未能安全保存，请核查编辑授权和私有存储。'); }
+        } catch { throw Error('回测未能安全保存，请核查收盘批次、编辑授权和私有存储。'); }
         S.backtest=result;
         S.backtestRecordedAt=recordedAt;
         S.backtestResultId=runId;

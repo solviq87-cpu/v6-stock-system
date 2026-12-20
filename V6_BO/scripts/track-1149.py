@@ -967,8 +967,21 @@ def build():
             and all(r['sheets']==['600000','600519'] and r['lostReplyCleared'] and r['manualRetry']
                     and r['opened']=='600519' and not r['persisted'] and not r['canTrade']
                     for r in imported['pages'] if r['role']=='edit'),'工作表边界或丢包恢复不符')
+    score_file,score_run=receipt('score-run')
+    coverage=score_run['archive']
+    require(score_run['runId']==score_run['restored'] and score_run['viewerDenied'] and score_run['viewerRead']
+            and score_run['posts']==[[1440,'edit'],[390,'edit']] and score_run['desktopWaitStopped']
+            and score_run['mobileReused'] and not score_run['historicalUniverseVerified']
+            and not score_run['executionSimulated'] and score_run['pushCalls']==0 and score_run['detailsChecked']==30
+            and coverage['day']=='2026-12-18' and coverage['roster']==5582 and coverage['observed']==5577
+            and coverage['verifiedHistories']==5538==score_run['eligible']+coverage['insufficient']
+            and len(score_run['details'])==30 and all(x['date']<x['nextDate'] and x['source']=='ths'
+                    and x['hit']==(x['nextPct']>=5) for x in score_run['details'])
+            and score_run['samples']==sum(b['样本数'] for b in score_run['bands'].values())>0
+            and score_run['samples']+score_run['unknown']==39*score_run['eligible'],'回测批次、样本、任务身份或恢复结果不符')
     batch={}
     for ids,file,reason in [
+        (['FN019'],score_file,'编辑从正式回测页启动收盘样本评分，停止桌面等待后触摸端接续同一任务，观看端禁写及结果回读，独立进程恢复同编号'),
         (['SYS20'],hist_file,'五份原档加密后空目录恢复，002077 五个历史涨停样本原评分重算，腾讯同花顺次日行情交叉核对；实盘成熟为零'),
         (['FN102'],capacity_file,'双宽度编辑读取两份腾讯档案容量，断线标旧，磁盘不可读显示未知，恢复重读，只读端无请求'),
         (['RT074'],book_file,'真实历史双工作表导入，双身份拒绝、方法、格式、大小、工作表异常及断线恢复核对'),
@@ -1035,7 +1048,8 @@ def build():
     partial['FD017']=log_file
     partial['FN093']=factor_file
     partial['C03']=aggregate_file
-    partial.update(dict.fromkeys(['FN103','FN105','FN108','C22'],backtest_file))
+    partial.update(dict.fromkeys(['FN103','FN105','FN108'],backtest_file))
+    partial['C22']=score_file
     partial.update(dict.fromkeys(['C34','RT041','RT097','RT098'],recover_file))
     partial.update(dict.fromkeys(['RT003','RT019','RT049'],action_file))
     for first,last in [(187,195),(205,213),(234,242),(251,258)]:

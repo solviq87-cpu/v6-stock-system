@@ -113,6 +113,12 @@ test('C22 receipt rejects future, inflated or public research and rechecks autho
  const original=store.restore(root,at('16:02'));
  assert.equal(original.runId,r.runId);
  assert.throws(()=>store.restore(root,at('15:59')));
+ const archive={day:'2026-12-01',snapshotId:'f'.repeat(24),roster:3,observed:2,verifiedHistories:2,insufficient:1};
+ for(const patch of [{day:'2026-11-29'},{snapshotId:'wrong'},{roster:1},{observed:1},{insufficient:0}]){
+   const mismatch=structuredClone(original);
+   mismatch.result.inputQuality.archive={...archive,...patch};
+   assert.throws(()=>store.save(root,mismatch),/回测分母/);
+ }
  const bad=structuredClone(original);bad.result.总样本++;
  assert.throws(()=>store.save(root,bad));
  assert.throws(()=>store.save(path.join(f.tmp,'public','scores'),original));

@@ -23,6 +23,15 @@ function validate(record,now){
     Object.keys(r.分数段命中率||{}).length!==bands.length||
     ['error','empty','pending','failedRunId','pendingRunId','runId','recordedAt'].some(k=>Object.hasOwn(r,k)))
    throw Error('回测结果结构异常');
+ if(Object.hasOwn(q,'archive')){
+   const a=q.archive;
+   if(!a||!require('../core/a-share-calendar').isAShareCalendarDate(a.day)||
+      !require('../core/learning-outcome-integrity').tradeDay(a.day)||Date.parse(a.day+'T15:10:00+08:00')>q.asOf||
+      typeof a.snapshotId!=='string'||!/^[0-9a-f]{24}$/.test(a.snapshotId)||
+      ![a.roster,a.observed,a.verifiedHistories,a.insufficient].every(count)||
+      a.roster<a.observed||a.observed<a.verifiedHistories||!q.eligibleStocks||
+      a.verifiedHistories!==q.eligibleStocks+a.insufficient)throw Error('收盘批次或回测分母不符');
+ }
  let total=0;
  for(const band of bands){
    const row=r.分数段命中率[band];

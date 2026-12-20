@@ -3,20 +3,26 @@
 
 // ---------- 筹码分布（获利盘比例）----------
 // 简化筹码模型：每天换手 t% 的筹码被新筹码替换，新筹码按当日均价附近的三角分布落位
-function calcProfitRatio(rows) {
+function calcProfitRatio(rows, cache) {
+  if (!(cache?.allocations instanceof WeakMap && cache.byPrice instanceof Map)) cache=null;
   if (!rows || rows.length < 5) return null;
-  const bins = []; // {p: 价格, w: 权重}
-  const BIN = 0.01; // 1%价格一档
-  let binMin = Infinity, binMax = -Infinity;
-  const put = (p, w) => {
-    const k = Math.round(p / (BIN * p) * 100) / 100; // 归一化到相对档
-    const key = Math.round(Math.log(p / 1) * 1000) / 1000;
-    let b = bins.find(x => x.key === Math.round(p * 100) / 100);
-    if (!b) { b = { key: Math.round(p * 100) / 100, w: 0 }; bins.push(b); }
+  // Index by the original cent price. Keep insertion order and the exact
+  // sequence of additions and daily decay so legacy scores remain reproducible.
+  const bins = [], windowId = {}, byPrice = cache?.byPrice || new Map();
+  const add = (b,w) => {
+    if (b.window !== windowId) { b.window=windowId; b.w=0; bins.push(b); }
     b.w += w;
   };
   const recent = rows.slice(-90);
   for (const r of recent) {
+    // Only immutable bars of this security share allocations. Decay and
+    // window membership are always recomputed, including the oldest day.
+    const cached=cache?.allocations.get(r);
+    if(cached){
+      for(const b of bins)b.w*=cached.remain;
+      for(const part of cached.parts)add(part.bin,part.weight);
+      continue;
+    }
     if (!r || ![r.open,r.high,r.low,r.close].every(p=>Number.isFinite(p) && p>0)
         || r.low>Math.min(r.open,r.close) || r.high<Math.max(r.open,r.close)) return null;
     if (!Number.isFinite(r.turnover) || r.turnover < 0) return null;
@@ -27,13 +33,18 @@ function calcProfitRatio(rows) {
     for (const b of bins) b.w *= remain;
     // 当日新筹码：三角分布，权重中心在均价
     const lo = Math.min(r.low, r.open, r.close), hi = Math.max(r.high, r.open, r.close);
-    const steps = 20;
+    const steps = 20, parts = cache ? [] : null;
     for (let i = 0; i <= steps; i++) {
       const p = lo + (hi - lo) * i / steps;
       const dist = Math.abs(p - avg) / Math.max(hi - lo, 0.01);
       const w = (1 - dist) * t / (steps + 1);
-      put(p, w);
+      const key = Math.round(p * 100) / 100;
+      let bin = byPrice.get(key);
+      if (!bin) { bin={key,w:0,window:null}; byPrice.set(key,bin); }
+      add(bin,w);
+      if(parts)parts.push({bin,weight:w});
     }
+    if(cache)cache.allocations.set(r,{remain,parts});
   }
   const last = recent[recent.length - 1].close;
   const total = bins.reduce((s, b) => s + b.w, 0);
@@ -373,23 +384,28 @@ function limitUpProbability(f) {
 //     · backtest       —— 同步版：原语义原样保留（一次性脚本/守门真跑依赖它）
 //     · backtestAsync  —— 异步版：每个 yield 点 await setImmediate 让出循环，
 //                          服务端路由改用它，pending 期间其它请求最坏只等一只票（≈1ms）
-function* backtestSteps(universe, tradingDaysBack = 40) {
+function* backtestSteps(universe, tradingDaysBack = 40, cooperative = false) {
   const buckets = { '80-100': { n: 0, hit: 0 }, '60-79': { n: 0, hit: 0 }, '40-59': { n: 0, hit: 0 }, '0-39': { n: 0, hit: 0 } };
   const days = new Set();
-  const perDay = [];
+  // Only the first 30 highest scores are published. Preserve encounter order on ties.
+  const top = [];
+  let samples=0,high=0,highHits=0;
   let unknownOutcomeCount = 0;
   for (const st of (universe || [])) {
     const rows = st.rows;
     if (!rows || rows.length < 45) continue;
+    const distribution={byPrice:new Map(),allocations:new WeakMap()};
     const start = Math.max(5, rows.length - tradingDaysBack);
     for (let i = start; i < rows.length - 1; i++) {
+      // Long scoring windows must also yield within a single security.
+      if(cooperative&&i>start&&(i-start)%8===0)yield;
       const hist = rows.slice(0, i + 1);
       const d = hist[hist.length - 1];
       const next = rows[i + 1];
       if (!Number.isFinite(next.pct)) { unknownOutcomeCount++; continue; }
       const day = String(d.date || '').replace(/-/g, '');
       if (/^\d{8}$/.test(day)) days.add(day);
-      const pr = calcProfitRatio(hist);
+      const pr = calcProfitRatio(hist,distribution);
       const countLimits=window=>window.every(r=>Number.isFinite(r.pct))?
         window.filter(r=>isLimitUp(st.code,st.name,r.pct)).length:null;
       const zt90=countLimits(hist.slice(-90)),zt5=countLimits(hist.slice(-5));
@@ -405,8 +421,15 @@ function* backtestSteps(universe, tradingDaysBack = 40) {
       const hit = isLimitUp(st.code, st.name, next.pct) || next.pct >= 5;
       const bk = sc >= 80 ? '80-100' : sc >= 60 ? '60-79' : sc >= 40 ? '40-59' : '0-39';
       buckets[bk].n++; if (hit) buckets[bk].hit++;
-      perDay.push({ date: d.date, code: st.code, name: st.name, score: sc, scoreBasis: score.basis, scoreDetail:score.detail,
-        source:st.source??null,adjust:st.adjust??null,observedAt:st.observedAt??null,nextDate:next.date,nextPct: next.pct, hit });
+      samples++;
+      if(sc>=70){high++;if(hit)highHits++;}
+      if(top.length===30&&sc<=top[29].score)continue;
+      const sample={ date: d.date, code: st.code, name: st.name, score: sc, scoreBasis: score.basis, scoreDetail:score.detail,
+        source:st.source??null,adjust:st.adjust??null,observedAt:st.observedAt??null,nextDate:next.date,nextPct: next.pct, hit };
+      let index=top.length;
+      while(index>0&&top[index-1].score<sc)index--;
+      top.splice(index,0,sample);
+      if(top.length>30)top.pop();
     }
     yield;   // 每只票算完让出一次（异步版的让出点；同步版只是空转一次，代价可忽略）
   }
@@ -417,19 +440,19 @@ function* backtestSteps(universe, tradingDaysBack = 40) {
       次日涨停或涨5pct概率: rate === null ? '-' : rate + '%' };
   }
   // 高分段（>=70分）的同一收盘事件历史频率，不能校准当日封板模型。
-  const hi = perDay.filter(x => x.score >= 70);
+  const frequency=high ? +(highHits/high*100).toFixed(1)+'%' : '-';
   return {
     schemaVersion: 2, kind: 'historical-event-frequency', target: 'next-observed-bar-close-limit-up-or-close-gain-5pct',
     labelDefinition: '信号日之后一根已知日K的收盘涨幅达到该股涨停判定，或收盘涨幅至少5%',
     calibrationCertified: false, executionSimulated: false, historicalUniverseVerified: false,
     unknownOutcomeCount, observedUniverseSize: (universe || []).length,
     limitations: ['当前可见股票与缓存组成的研究样本，非点时动态全市场', '未模拟T+1成交、费用、滑点或净收益', '换手横截面排名未知，历史资金缺当时可得证据则未知', '历史事件频率不校准当日封板模型或推送阈值'],
-    交易日数: days.size, 股票数: (universe || []).length, 总样本: perDay.length,
+    交易日数: days.size, 股票数: (universe || []).length, 总样本: samples,
     分数段命中率: summary,
-    高分样本数: hi.length,
-    高分事件频率: hi.length ? +(hi.filter(x => x.hit).length / hi.length * 100).toFixed(1) + '%' : '-',
-    高分胜率: hi.length ? +(hi.filter(x => x.hit).length / hi.length * 100).toFixed(1) + '%' : '-',
-    明细样本: perDay.sort((a, b) => b.score - a.score).slice(0, 30)
+    高分样本数: high,
+    高分事件频率: frequency,
+    高分胜率: frequency,
+    明细样本: top
   };
 }
 // 同步版：跑完整个生成器才返回（语义与拆分前完全一致）
@@ -441,7 +464,7 @@ function backtest(universe, tradingDaysBack = 40) {
 }
 // 异步分片版：每个 yield 点让出事件循环，重活不再冻结整个服务
 async function backtestAsync(universe, tradingDaysBack = 40) {
-  const it = backtestSteps(universe, tradingDaysBack);
+  const it = backtestSteps(universe, tradingDaysBack, true);
   let r = it.next();
   while (!r.done) {
     await new Promise(res => setImmediate(res));

@@ -99,6 +99,11 @@ export function legacyBacktest(ctx){
  ctx.signal?.addEventListener('abort',()=>{stop();output.replaceChildren();},{once:true});
  function display(r,label){
   output.replaceChildren(section(label,'统计下一根日K收盘涨停或涨幅≥5%的历史频率，不是可成交收益。',metric([['当前股票',r.股票数??'未知'],['观测交易日',r.交易日数??'未知'],['有效样本',r.总样本??'未知'],['后续涨幅未知',r.unknownOutcomeCount??'未知'],['高分样本',r.高分样本数??'未知'],...(r.inputQuality?[['排除的未合格日线观察',r.inputQuality.excludedBars??'未知']]:[])]),table([{label:'评分段',value:x=>x.band},{label:'样本数',value:x=>x.样本数},{label:'事件数',value:x=>x.事件数??'未知'},{label:'历史事件频率',value:x=>x.历史事件频率??x.次日涨停或涨5pct概率??'未知'}],Object.entries(r.分数段命中率||{}).map(([band,row])=>({band,...row}))),facts([['高分段历史频率（≥70分）',r.高分事件频率??r.高分胜率??'未知'],['结果生成时间',Number.isFinite(r.recordedAt)?dateTime(r.recordedAt):'历史时间未知'],['任务身份', r.runId||'旧结果缺少运行编号'],...(r.inputQuality?[['输入截止',dateTime(r.inputQuality.asOf)],['日线完成性','仅按原始采集时点筛选，未认证供应商最终值']]:[])]),button('导出此结果',()=>exportResult(r,'fayo-score-backtest.json'))));
+  const archive=r.inputQuality?.archive;
+  if(archive)output.append(section('收盘日线覆盖',archive.day+' · '+archive.snapshotId,
+    metric([['当日名册',archive.roster],['未取得行情',archive.roster-archive.observed],
+      ['未核实实报日线',archive.observed-archive.verifiedHistories],['合格日线不足45根',archive.insufficient],['实际入样',r.股票数]]),
+    note('按收盘日可核实名册回看，历史成分变化和退市样本未复原。')));
   for(const message of arr(r.limitations))output.append(note(message));
   const rows=arr(r.明细样本);
   if(rows.length){

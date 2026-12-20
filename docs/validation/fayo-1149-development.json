@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 761,
-    "已完成开发、等待集成": 198,
+    "已完成开发及验证": 762,
+    "已完成开发、等待集成": 197,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 198,
     "外部条件阻断": 64
@@ -26,7 +26,6 @@
         "C30",
         "C31",
         "C32",
-        "FN019",
         "FN094",
         "RT051",
         "RT058",
@@ -490,7 +489,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 308,
+  "candidateVerified": 309,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -3355,7 +3354,7 @@
     {
       "id": "C22",
       "signed": false,
-      "reviewProof": "fayo-1149-backtest-access.json",
+      "reviewProof": "fayo-1149-score-run.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -3598,8 +3597,9 @@
     {
       "id": "FN019",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-score-run.json",
+      "state": 1,
+      "basis": "编辑从正式回测页启动收盘样本评分，停止桌面等待后触摸端接续同一任务，观看端禁写及结果回读，独立进程恢复同编号"
     },
     {
       "id": "FN020",
