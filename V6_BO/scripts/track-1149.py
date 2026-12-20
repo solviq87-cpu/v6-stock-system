@@ -1236,8 +1236,25 @@ def build():
             and all(0<f['bytes']<=1048576 and f['audit']=='no-pattern-found' for f in journal95['files'])
             and journal95['sharedTargetUnchanged'] and recovered95['failed']==2 and recovered95['fault'] is None
             and recovered95['maxDays']==30 and recovered95['saved']==1,'运行页日志留存与故障恢复证据不足')
+    comparison96_file,comparison96=receipt('pool-comparisons')
+    prior96_file,prior96=receipt('paired-fourteen')
+    late96=comparison96['late']
+    require(comparison96['snapshot']==prior96['snapshot'] and comparison96['version']==prior96['version']
+            and comparison96['rows']==prior96['scored']==510 and comparison96['pushCalls']==0
+            and comparison96['viewerDenied'] and comparison96['detailMatched']
+            and {(p['role'],p['width']) for p in comparison96['paths'] if p['aggregate'] and p['directory']}=={('edit',1440),('view',390)}
+            and comparison96['counts']=={**{'verdict-'+k:n for k,n in prior96['verdicts'].items()},
+                **{'gate-'+k:n for k,n in prior96['states'][10].items()},
+                **{k:sum(s.get(k,0) for s in prior96['states']) for k in ('hit','miss','unknown')}}
+            and late96['code']=='002931' and late96['turnoverCheck']['code']==late96['code']
+            and comparison96['evaluatedAt']>=late96['availableAt']==late96['turnoverCheck']['receivedAt']>
+                max(late96['receivedAt'],late96['historyReceivedAt'])
+            and all(len(r['rules'])==14 and all(bool(x['branches'])==(x['state']!='unknown') and x['invalidation']
+                    and (x['state']=='unknown' or x['at']==r['availableAt']) for x in r['rules'])
+                    for r in [late96,*comparison96['samples'].values()]),'十四条件逐项比较、排除和晚到凭证不符')
     batch={}
     for ids,file,reason in [
+        (['POOL09'],comparison96_file,'两身份从目录及聚合页进入，编辑身份核对同批510只的原始阈值与连板排除风险，观看身份未取得私有回执。历史核对独立于实时。'),
         (['SYS15'],journal_file,'主服务日志统一脱敏，前端诊断按容量和期限轮换，隔离页面实测写入失败、恢复与留存。保留故障位置，页面仅回读汇总。'),
         (['SYS02'],window_file,'启动、定时及手动重建统一限制交接时段，旧日回执、延迟探测及排队结果不能写回，休市按原批次读回。真实历史加受控边界，盘中另验。'),
         (['SYS09'],worker_file,'同批真实历史扫描合并、逐读者取消、旧代隔离、受控超时后有限重试及原页读回，未操作真实账户或触发通知。'),
@@ -1316,7 +1333,7 @@ def build():
     partial.update(dict.fromkeys(['MD19','MD21'],price_file))
     partial.update(dict.fromkeys(['POOL05','POOL06','POOL07'],relay_file))
     partial.update(dict.fromkeys(directory['remaining'],sector_file))
-    paired_file,paired87=receipt('paired-fourteen')
+    paired_file,paired87=prior96_file,prior96
     sample87=paired87['sample']
     require(paired87['snapshot']==edit['snapshot'] and paired87['day']==conditions['day']
             and paired87['scored']==510 and paired87['sealed']==50 and len(set(paired87['verified']))==24
@@ -1342,7 +1359,7 @@ def build():
             and review91['examples']==[dict(code=sample87['code'],rank=sample87['rank'])]
             and attr91['readback']==sample87['code'],'策略页历史复核与原选股归属、权限或逐股证据不一致')
     partial.update(dict.fromkeys(['C20','FN011'],attribution_file))
-    partial.update(dict.fromkeys(['POOL09','EV02'],paired_file))
+    partial['EV02']=comparison96_file
     partial['C28'],import82=receipt('risk-import-readback')
     good82=import82['positive']
     require(import82['sourceId']==account['sourceId']==good82['sourceId'] and import82['members']==50

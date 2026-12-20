@@ -25,17 +25,18 @@ function project({day,snapshotId,histories,candidates,reportedBars,reconciled,se
   // A delayed close cannot import the live session's sector, auction or limit list.
   const review=closeReview(code,name,history,projected,now,{quotes:[quote],turnoverCheck:original.turnoverCheck},session,boards?.get(code));
   if(review.status!=='available')return missing(review.reason);
-  if(review.tradeDate!==day||review.quoteRecordId!==id||review.items.length!==14||
+  if(review.tradeDate!==day||review.quoteRecordId!==id||review.items.length!==14||review.comparisonVersion!==1||
      !review.retrospective||review.canTrade!==false||review.canNotify!==false||review.canTrain!==false)
     throw Error('十四条件归属不一致');
   const {verdict,hits,known,unknown,excluded,exclusionPending,minHits,evaluatorVersion,historySource,
          historyReceivedAt,quoteAt,receivedAt,inputSource,items:rules}=review;
   return {...base,status:'available',board:review.board??null,turnoverCheck:review.turnoverCheck,verdict,hits,known,unknown,excluded,exclusionPending,minHits,evaluatorVersion,
     historySource,historyReceivedAt,quoteAt,receivedAt,inputSource,
-    rules:rules.map(({i,name,ok,unknown,note,source,at,invalidation})=>({i,name,
+    delayedReceipt:review.delayedReceipt===true,availableAt:review.availableAt??null,
+    rules:rules.map(({i,name,ok,unknown,note,source,at,invalidation,branches})=>({i,name,branches,
       state:unknown?'unknown':ok?'hit':'miss',note,source,at,invalidation}))};
  });
- return {ok:true,...safety,scope:'close-score-fourteen',day,snapshotId,boardVersion,items,total,offset,evaluatedAt:now};
+ return {ok:true,...safety,scope:'close-score-fourteen',comparisonVersion:1,day,snapshotId,boardVersion,items,total,offset,evaluatedAt:now};
 }
 
 // Positive, price-paired sealed rows only. Neither absence from a vendor

@@ -433,7 +433,11 @@ const nativeItems = Symbol('native-fourteen-items');
 // The retained provider batch may arrive after both quote and history.
 // Bind that later clock to the exact security and original quote receipt.
 export function fourteenAvailableAt(r){
-  const b=r.board, base=Math.max(r.receivedAt,r.historyReceivedAt);
+  // A resolved turnover disagreement is known only after the third
+ // provider's receipt, even if no board archive was attached.
+ const w=r.turnoverCheck;
+ if(w!=null&&!validTurnoverCheck(w,r.code,r.tradeDate,r.evaluatedAt))return NaN;
+ const b=r.board, base=Math.max(r.receivedAt,r.historyReceivedAt,w?.receivedAt??0);
   if(b?.scope!=='paired-close-sealed')return base;
   if(!/^[a-f0-9]{64}$/.test(b.boardVersion)||b.source!=='eastmoney'||b.tradeDate!==r.tradeDate||b.code!==r.code||b.price!==r.price||
      b.quoteRecordId!==r.quoteRecordId||b.unit!=='CNY'||b.retrospective!==true||

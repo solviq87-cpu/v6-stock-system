@@ -42,3 +42,25 @@ test('历史封板只能使用同日同价同凭证的正向证据，旧批次�
  assert.throws(()=>validateFourteenPage(early,meta,0,asOf));
  assert.throws(()=>validateFourteenPage({...p,items:[{...item,board:null}]},meta,0,asOf));
 });
+
+test('同批换手复核不允许借用更早的行情日线或删改排除依据',()=>{
+ const report=JSON.parse(readFileSync(new URL('../../docs/validation/fayo-1149-pool-comparisons.json',import.meta.url)));
+ const late={...report.late,rank:1},when=late.turnoverCheck.receivedAt;
+ const p={...page,items:[late],snapshotId:report.snapshot,boardVersion:report.version,
+   evaluatedAt:report.evaluatedAt,comparisonVersion:1};
+ const meta={...scan,snapshotId:report.snapshot,knownAt:when};
+ assert(when>Math.max(late.receivedAt,late.historyReceivedAt));
+ const proof=new Map();
+ validateFourteenPage(p,meta,0,p.evaluatedAt,proof);
+ assert.equal(proof.size,late.known);
+ assert.match(proof.get(late.rules[0]),/104\.53 <= 100 亿元/);
+ for(const change of [
+  r=>{r.availableAt=Math.max(r.receivedAt,r.historyReceivedAt);for(const rule of r.rules)if(rule.at)rule.at=r.availableAt;},
+  r=>{r.turnoverCheck.code='600000';},r=>{r.rules[0].branches[0][1].threshold=200;},
+  r=>{r.rules[0].invalidation='';},r=>{r.excluded=['无凭证'];},
+  r=>{r.rules.find(x=>x.state==='unknown').branches=r.rules[0].branches;}
+ ]){
+  const invalid=structuredClone(p);change(invalid.items[0]);
+  assert.throws(()=>validateFourteenPage(invalid,meta,0,p.evaluatedAt));
+ }
+});

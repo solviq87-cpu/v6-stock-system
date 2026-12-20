@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 786,
-    "已完成开发、等待集成": 179,
+    "已完成开发及验证": 787,
+    "已完成开发、等待集成": 178,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 192,
     "外部条件阻断": 64
@@ -292,7 +292,6 @@
         "POOL06",
         "POOL07",
         "POOL08",
-        "POOL09",
         "POOL10",
         "POOL11",
         "POOL12",
@@ -465,7 +464,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 333,
+  "candidateVerified": 334,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -8070,9 +8069,9 @@
       "references": [
         "复核池09"
       ],
-      "reviewProof": "fayo-1149-paired-fourteen.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-pool-comparisons.json",
+      "state": 1,
+      "basis": "两身份从目录及聚合页进入，编辑身份核对同批510只的原始阈值与连板排除风险，观看身份未取得私有回执。历史核对独立于实时。"
     },
     {
       "id": "POOL10",
@@ -9305,7 +9304,7 @@
       "references": [
         "架构7"
       ],
-      "reviewProof": "fayo-1149-paired-fourteen.json",
+      "reviewProof": "fayo-1149-pool-comparisons.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
