@@ -251,7 +251,7 @@ export function mountScan(root,state,path,read,select,restore=null,signal=null){
  };
  filter.onchange=()=>{returning=null;applyFilter();};
  panel.insertBefore(filter,list);panel.insertBefore(count,list);
- let cursor='',loadedHits=[],pending=false;
+ let cursor='',loadedHits=[],pending=false,scoreVersion=null;
  const active=()=>!signal?.aborted&&panel.parentNode===root;
  async function next(){
   if(!active()||pending||more.hidden)return;
@@ -263,6 +263,8 @@ export function mountScan(root,state,path,read,select,restore=null,signal=null){
    const reply=await read(url);
    if(!active())return;
    const p=checkedPage(path,meta,reply,seen.size);
+   if(ranked&&(!/^[0-9a-f]{64}$/.test(p.evidence?.scoreVersion)||
+      (scoreVersion&&scoreVersion!==p.evidence.scoreVersion)))throw Error('评分引擎版本已变化');
    const combined=ranked?null:loadedHits.concat(p.items.map(({code,hit})=>({code,hit})));
    if(combined)checkRuleWindow(p,combined);
    const nodes=p.items.map(x=>{
@@ -311,6 +313,10 @@ export function mountScan(root,state,path,read,select,restore=null,signal=null){
     if(select){const b=element('button','查看个股');b.type='button';b.onclick=()=>select(x.code,{snapshot:meta.snapshotId,path,code:x.code,filter:filter.value,loaded:seen.size});row.append(b);}
     return row;
    });
+   if(ranked&&!scoreVersion){
+    scoreVersion=p.evidence.scoreVersion;
+    panel.insertBefore(element('p','评分引擎版本 '+scoreVersion+' · 样本 '+p.totalStocks+' 只 · 仅比较综合分，不代表历史胜率。'),list);
+   }
    list.append(...nodes);if(combined)loadedHits=combined;p.items.forEach(x=>seen.add(x.code));cursor=p.nextCursor;
    status.textContent=(p.totalStocks?'已读 '+seen.size+'/'+p.totalStocks:
     ranked?'尚无可核实评分':'尚无已核实命中，缺少完整范围回执')+' · '+p.note;

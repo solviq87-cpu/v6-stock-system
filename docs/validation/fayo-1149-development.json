@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 825,
-    "已完成开发、等待集成": 148,
+    "已完成开发及验证": 827,
+    "已完成开发、等待集成": 146,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 184,
     "外部条件阻断": 64
@@ -176,8 +176,6 @@
     },
     "04 技术指标、六大形态、十四条件及36规则": {
       "integration": [
-        "C20",
-        "FN011",
         "SYS06",
         "STR01",
         "EV01",
@@ -426,7 +424,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 372,
+  "candidateVerified": 374,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -3471,8 +3469,9 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-attribution-readback.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-strategy-comparison.json",
+      "state": 1,
+      "basis": "双端C20显示同版收盘评分510只，首位002077为76分，报价与36规则一致。拒绝跨版本追加，恢复至100只。实时六项市场输入缺失，未排名或冒充胜率。"
     },
     {
       "id": "C21",
@@ -3765,8 +3764,9 @@
       "id": "FN011",
       "signed": false,
       "reviewProof": "fayo-1149-attribution-readback.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-strategy-comparison.json",
+      "state": 1,
+      "basis": "原策略统计与历史复核分开。四套无原始标注，计数均为空。编辑读取25条复核，观看隔离。断线后独立评分仍可读，重试恢复，不触发研究。结合原工作台510只复核与个股回读。"
     },
     {
       "id": "FN012",

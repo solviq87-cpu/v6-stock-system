@@ -1488,8 +1488,24 @@ def build():
                         c['proof']['code']==x['code'] and c['proof']['unit']==c['unit'] and c['value'] is not None
                         for c,verdict in zip(r['evidence'],r['checks'],strict=True)) for r in rules),
                 '36项规则逐条核对失败')
+    stats_file,stats117=receipt('strategy-comparison')
+    comparison117=stats117['rows']
+    require(stats117['snapshot']==pool['snapshotId'] and not stats117['notifications']
+            and [(r['role'],r['width']) for r in comparison117]==[('edit',1440),('view',390)]
+            and all(r['stats']['source']=='candidatePool-explicit-strategy-attribution'
+              and r['stats']['explicitUnique'] is None and r['stats']['candidatePoolSize']==0
+              and set(r['stats']['items'])=={'rule14','bazi','gpt','python'}
+              and all(x['count'] is None and x['status']=='unavailable' for x in r['stats']['items'].values())
+              and r['version']==score_run['scoreVersion'] and r['scored']==pool['counts']['scored']==510
+              and r['first']['rank']==1 and r['first']['code']=='002077' and r['first']['quoteRecordId']==edit116[0]['quote']
+              and r['first']['score']==76 and len(r['missing'])==6 and r['conflictIgnored'] and r['retried']==100
+              and r['failedIsolated'] and r['recovered'] and not r['researchCalls'] for r in comparison117)
+            and comparison117[0]['stats']['closeReview']['reviewed']==25 and 'closeReview' not in comparison117[1]['stats'],
+            '四套归属、独立评分版本或失败隔离不符')
     batch={}
     for ids,file,reason in [
+        (['C20'],stats_file,'双端C20显示同版收盘评分510只，首位002077为76分，报价与36规则一致。拒绝跨版本追加，恢复至100只。实时六项市场输入缺失，未排名或冒充胜率。'),
+        (['FN011'],stats_file,'原策略统计与历史复核分开。四套无原始标注，计数均为空。编辑读取25条复核，观看隔离。断线后独立评分仍可读，重试恢复，不触发研究。结合原工作台510只复核与个股回读。'),
         (['C02'],pulse_file,'原首页双宽度双身份核对同批上证收盘、前收、涨跌平分布、成交额、报价与资料可知时点。5577/5582，另5只未判，限历史复盘。'),
         (['C29','EV03'],rules_file,'原C29双宽编辑各展开36条，独立按目录复算200个判据，002077研究候选3、未命中12、证据不足21，600292候选0、未命中11、证据不足25。换股迟到清空，观看无私有读取。财报披露与本地收件分列，不认证实盘选股或真机。'),
         (['C12'],diag_file,'双身份原检测中心每批5个接口各一次。逐源核对冷却、排队、近期传输与连续失败，同批收盘5577/5582及通知归档成功时点逐值核对。断开诊断后清除旧覆盖，原位恢复。归档不证明送达。'),

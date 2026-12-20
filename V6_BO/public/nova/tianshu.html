@@ -783,6 +783,12 @@ body.mobi .index-row{grid-template-columns:repeat(2,minmax(0,1fr))}
 body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 .modal-back{z-index:150;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
 .modal{max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overscroll-behavior:contain;overflow-wrap:anywhere}
+#cardData-C20{overflow-wrap:anywhere;min-width:0;overflow-x:auto}
+#cardData-C20 :is(button,summary){cursor:pointer;padding:6px 4px;text-align:left}
+#cardData-C20 .fy-stack{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+#cardData-C20 :is(dt,.fy-muted){color:var(--muted)}
+#cardData-C20 dd{margin:0}
+#cardData-C20 h3{margin:14px 0 6px}
 </style>
 </head>
 <body class="booting">
@@ -2198,6 +2204,15 @@ window.TIANSHU_CLUES = [
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, timeoutMs) : null;
     return readOnce(path,{signal:ctrl?ctrl.signal:undefined,timeoutMs:timeoutMs})
+      .catch(function(err){
+        // The session client throws on HTTP 200 with ok:false. Only readers
+        // that explicitly requested a negative business receipt can inspect it.
+        var body=err?.body;
+        if(allowOkFalse&&err?.status===200&&body?.ok===false&&!body.locked&&!body.hidden&&!body.readOnly&&!body.needPassword&&
+           ((path===CFG.endpoints.strategyDashboard&&body.code==="MARKET_INPUTS_INCOMPLETE")||
+            (path===CFG.endpoints.diagnostics&&Number.isSafeInteger(body.at)&&body.backoff)))return body;
+        throw err;
+      })
       .then(function(json){if(timer)clearTimeout(timer);return json})
       .then(function(json){
         if (json && (json.locked === true || json.needPassword === true))
@@ -3667,17 +3682,40 @@ window.TIANSHU_CLUES = [
       },
       strategies: function(){
         if(CFG.mode!=="live")return mockEnv({note:"演示"});
+        // Native historical comparison needs an explicit POST with selected
+        // inputs. Opening C20 reads only attribution and score receipts.
         return Promise.all([
-          liveGet(CFG.endpoints.strategyDashboard,"strategyDashboard()"),
-          liveGet(CFG.endpoints.refStrategyResearch,"referenceStrategyResearch()"),
-          liveGet(CFG.endpoints.refStrategyStats,"referenceStrategyStats()")
+          liveGet(CFG.endpoints.strategyDashboard,"strategyDashboard()",null,true),
+          liveGet(CFG.endpoints.refStrategyStats,"referenceStrategyStats()"),
+          import("/nova/research-extensions.js"),import("/nova/close-scan-panel.mjs")
         ]).then(function(r){
-          if(r.every(function(e){return e.status==="error"}))return r[0];
-          return partialEnvelope({dashboard:r[0].status!=="error"?r[0].data:null,
-            research:r[1].status!=="error"?r[1].data:null,
-            stats:r[2].status!=="error"?r[2].data:null,
-            forms:mapForms(r[0].status!=="error"?r[0].data:null),
-            partialErrors:[]},r);
+          var state=readSelection().market?.raw,ctx={state:state,role:state?.sessionRole};
+          var panel=document.createElement("section"),parts=[];
+          function section(title,draw){
+            var h=document.createElement("h3");h.textContent=title;panel.append(h);
+            try{panel.append(draw())}catch(e){parts.push(e.message)}
+          }
+          section("原始候选归属 · 不推测缺失标注",function(){
+            if(r[1].status==="error")throw Error("原始归属读取失败，请重试");
+            return r[2].referenceStatsReadout(ctx,r[1].data);
+          });
+          section("策略引擎 · 未校准分值不代表胜率",function(){
+            if(r[0].status==="error")throw Error("策略引擎读取失败，请重试");
+            return r[2].strategyDashboardReadout(r[0].data);
+          });
+          if(ctx.role==="edit"){
+            var lab=document.createElement("a");lab.className="btn small";
+            lab.href="/nova/index.html#/lab/backtest";lab.textContent="选择历史数据并逐日对照四套策略";panel.append(lab);
+          }
+          return envelope({panel:panel,partialErrors:parts,attach:function(){
+            if(!matchedCloseMarket(state))return;
+            r[3].mountScan(panel,state,CFG.endpoints.strategyDashboard,function(url){
+              return sessionRequest(url,{timeoutMs:15000});
+            },function(code,selection){
+              if(!panel.isConnected)return;
+              location.assign("/nova/muse-live.html#"+new URLSearchParams({code:code,scan:selection.snapshot}));
+            });
+          }},parts.length?"stale":"ok");
         });
       },
       factors: function(){
@@ -4032,6 +4070,7 @@ window.TIANSHU_CLUES = [
         if(env.status!=="empty"&&!partialErrors.length&&env.error)
           partialErrors=[env.error.message||String(env.error)];
         var rows=[];
+        if(cardId==="C20")return env;
         if(cardId==="C29"&&env.status==="ok"&&env.data?.lines){
           var lines=env.data.lines;
           rows=[["收盘观察",lines[0]],["正式选股","未执行。研究候选不写入正式选股、训练或通知。"],
@@ -4480,7 +4519,7 @@ function renderPulseStatus(){
 function applyQuoteData(data){
   if(!data)return;
   if(isLive()){
-    if(_mkt.raw?.closeScan?.snapshotId!==data.raw?.closeScan?.snapshotId||_mkt.raw?.sessionRole!==data.raw?.sessionRole)resetReads(["C29"]);
+    if(_mkt.raw?.closeScan?.snapshotId!==data.raw?.closeScan?.snapshotId||_mkt.raw?.sessionRole!==data.raw?.sessionRole)resetReads(["C20","C29"]);
     if(_mkt.tradeDate!==data.tradeDate)resetReads(["C17","C28","C38","C40"]);
     else if(_mkt.sectorDay!==data.sectorDay)resetReads(["C17"]);
     data.strategy=_mkt.strategy;_mkt=data;INDICES=data.indices;SENTIMENT=data.sentiment;DASH=data.dashboard;
@@ -5587,6 +5626,12 @@ function renderCardRows(cardId,env){
       return "<li>"+esc(error&&error.message?error.message:error)+"</li>"}).join("")+
     "</ul></div>":"";
   if(isEmpty)warning="<div class='state-box'>"+esc(env.error&&env.error.message||"暂无记录")+"</div>";
+  if(cardId==="C20"&&env.data?.panel){
+    box.innerHTML=warning;
+    box.append(env.data.panel);
+    env.data.attach();
+    stamp.textContent=warning?"部分证据待核":"比较结果 · 见各项范围";stamp.className="stamp warn";return;
+  }
   if(cardId==="C29"&&rows.length>=40){
     box.style.overflowWrap="anywhere";
     box.innerHTML=rows.map(function(row){
@@ -5614,7 +5659,7 @@ function renderCardRows(cardId,env){
 document.addEventListener("click",async function(e){
   var b=e.target.closest("[data-card-load]");if(!b)return;
   var cardId=b.getAttribute("data-card-load");
-  if(cardId==="C29")resetReads([cardId]);
+  if(cardId==="C29"||cardId==="C20")resetReads([cardId]);
   b.disabled=true;var old=b.textContent;b.textContent="读取中…";
   var revision=cardRevisions[cardId],env;
   try{env=await TianShuAPI.card(cardId)}

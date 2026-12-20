@@ -58,13 +58,18 @@ function reviewedFourteen(ctx,r){
    facts([['已复核',r.reviewed+' / '+r.total],['符合',counts.pass],['未通过',counts.fail],
      ['未判定',counts.unknown],['缺少原档',counts.unavailable],['尚未复核',r.total-r.reviewed],
      ['判据版本',r.evaluatorVersion],['最低满足项数',r.minHits],['最近复核',dateTime(r.evaluatedAt)]]),
-   ...r.examples.map(x=>h('a',{href:'muse-live.html#'+new URLSearchParams({code:x.code,scan:r.snapshotId})},
+   ...r.examples.map(x=>h('a',{href:'/nova/muse-live.html#'+new URLSearchParams({code:x.code,scan:r.snapshotId})},
      x.code+' · 候选第 '+x.rank+' 位 · 核对原始判据')),
-   h('a',{href:'#/opportunities/conditions'},'查看十四条件逐股证据'));
+   h('a',{href:'/nova/index.html#/opportunities/conditions'},'查看十四条件逐股证据'));
 }
 export function referenceStats(ctx){
  const p=pane(ctx,'四套策略的独立归属','只统计明确标注的来源。未归属不等于零命中；数量不是绩效或收益。');
  p.action('读取独立归属',()=>ctx.api('/api/reference-strategy-stats',{signal:ctx.signal}),data=>{
+  return referenceStatsReadout(ctx,data);
+ },{readOnOpen:true});
+ return p.root;
+}
+export function referenceStatsReadout(ctx,data){
   const strategies=[['rule14','十四条'],['bazi','八字口诀'],['gpt','GPT 五策略'],['python','Python 三轮']];
   const count=value=>Number.isSafeInteger(value)&&value>=0;
   if(data.ok!==true||data.source!=='candidatePool-explicit-strategy-attribution'||
@@ -87,8 +92,6 @@ export function referenceStats(ctx){
       ['抽取范围',data.truncated?'仅前6000行':data.sourceRows==null?'未知':'全部候选记录'],
       ['已归属去重证券',data.explicitUnique],['未归属或身份无效',data.unresolvedRows],['来源','候选池的原策略标注']]),
     missing?note(missing===4?'暂无四套策略的可核验独立归属。':'仍有 '+missing+' 套策略缺少可核验归属。'):null,reviewedFourteen(ctx,data.closeReview));
- },{readOnOpen:true});
- return p.root;
 }
 function strategyDashboard(ctx){
  const p=pane(ctx,'策略引擎分解','查看现有评分引擎的市场状态、逐票贡献与命中原因。原始分数和硬过滤分别保留。');
@@ -97,18 +100,24 @@ function strategyDashboard(ctx){
   try{return await ctx.api('/api/strategy/dashboard',{signal:ctx.signal});}
   catch(error){if(error.body?.code==='MARKET_INPUTS_INCOMPLETE')return error.body;throw error;}
  },data=>{
+  return strategyDashboardReadout(data);
+ },{readOnOpen:true});return p.root;
+}
+export function strategyDashboardReadout(data){
+  if(!data||!Array.isArray(data.items)||!Array.isArray(data.evidence?.missing)||
+     (data.ok!==true&&(data.code!=='MARKET_INPUTS_INCOMPLETE'||!data.evidence.missing.length||data.items.length))||
+     (data.evidence.missing.length&&data.items.length))throw Error('策略样本或市场输入状态冲突，未展示评分');
   const details=h('div',{class:'fy-stack'}),items=arr(data.items),choose=row=>{
-   details.replaceChildren(section(row.name+' / '+row.code,'各分量来自本次服务端评分。',metric(['trend','momentum','breakout','quality','reversal'].map((key,index)=>[['趋势','动量','突破','质量','反转'][index],finite(row.contributions?.[key])?format(row.contributions[key],2):'未知'])),facts([['硬过滤',row.blocked===true?'已触发':row.blocked===false?'未触发':'未知'],['策略状态',row.regime],['命中原因',arr(row.reasons).join('；')||'尚无已提供原因']]),evidence('风险条件',row.risk)));
+   details.replaceChildren(section(row.name+' / '+row.code,'各分量来自本次服务端评分。',metric(['trend','momentum','breakout','quality','reversal'].map((key,index)=>[['趋势','动量','突破','质量','反转'][index],finite(row.contributions?.[key])?format(row.contributions[key],2):'未知'])),facts([['策略版本',row.strategyVersion],['配置摘要',row.strategyConfigHash],['硬过滤',row.blocked===true?'已触发':row.blocked===false?'未触发':'未知'],['策略状态',row.regime],['命中原因',arr(row.reasons).join('；')||'尚无已提供原因']]),evidence('风险条件',row.risk)));
   };
   const deck=table([{label:'股票',value:row=>button(row.name+' '+row.code,()=>choose(row),'quiet')},{label:'服务端总分',value:row=>format(row.finalScore,2)},{label:'条件',value:row=>row.pass===true?'通过':row.pass===false?'观察':'未知'},{label:'硬过滤',value:row=>row.blocked===true?'已触发':row.blocked===false?'未触发':'未知'}],items);
   if(items.length)choose(items[0]);
   const labels={breadthScore:'市场广度',indexTrendScore:'指数趋势',marketVolumeScore:'成交量',sentimentScore:'情绪',volatilityScore:'波动',riskScore:'市场风险'};
   const missing=arr(data.evidence?.missing).map(key=>labels[key]||key);
   return h('div',{class:'fy-stack'},facts([['读取时点',dateTime(data.updatedAt)],['原始指标时点',data.evidence?.sourceAt?dateTime(data.evidence.sourceAt):'未知'],
-   ['市场状态',data.regime],['读取候选数',data.evidence?.candidateRows],['缺失输入',missing.join('、')||'本次未报告缺项']]),
-   missing.length?note('市场输入不全，评分未知'):deck,details,
+   ['市场状态',data.regime],['原始行数',data.evidence?.sourceRows],['读取候选数',data.evidence?.candidateRows],['本页展示',items.length],['缺失输入',missing.join('、')||'本次未报告缺项']]),
+   missing.length?note('市场输入不全，评分未知'):items.length?deck:note('暂无可比较的候选样本'),details,
    ...scanScoreLines(data.closeReview,data.closeReview?.day).map(line=>note(line)));
- },{readOnOpen:true});return p.root;
 }
 export function riskCenter(ctx){
  const p=pane(ctx,'交叉风险观察','市场来源、手工持仓、新闻修订与研究状态共同核对。缺失项保持未知。');

@@ -29954,8 +29954,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       return json(res,{ok:false,error:'收盘扫描日期、范围或参数不符'});
     const size=params.get('limit')??params.get('max')??'50';
     const kind=p==='/api/strategy/dashboard'?'scores':p==='/api/v6/matches'?'matches':'quant';
-    return json(res,require('./src/server/close-scan-runtime').page(scan,kind,/^\d+$/.test(size)?Number(size):NaN,params.get('cursor')||'',
-      kind==='quant'?closedMarketCard('quant','all',50):null));
+    const result=require('./src/server/close-scan-runtime').page(scan,kind,/^\d+$/.test(size)?Number(size):NaN,params.get('cursor')||'',
+      kind==='quant'?closedMarketCard('quant','all',50):null);
+    if(result.ok&&kind==='scores')result.evidence.scoreVersion=radarScoreVersion;
+    return json(res,result);
   }
   if (p === '/api/strategy/dashboard') {
     try {

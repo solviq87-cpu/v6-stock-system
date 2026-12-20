@@ -1,0 +1,430 @@
+{
+  "snapshot": "d16ddebc0da9cd5a4400d9cf",
+  "rows": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "stats": {
+        "ok": true,
+        "source": "candidatePool-explicit-strategy-attribution",
+        "asOf": 1797797818098,
+        "inputHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "attributionBinding": "unbound",
+        "candidatePoolSize": 0,
+        "explicitUnique": null,
+        "unresolvedRows": 0,
+        "items": {
+          "rule14": {
+            "count": null,
+            "attributedRows": 0,
+            "status": "unavailable"
+          },
+          "bazi": {
+            "count": null,
+            "attributedRows": 0,
+            "status": "unavailable"
+          },
+          "gpt": {
+            "count": null,
+            "attributedRows": 0,
+            "status": "unavailable"
+          },
+          "python": {
+            "count": null,
+            "attributedRows": 0,
+            "status": "unavailable"
+          }
+        },
+        "note": "仅统计候选记录中明确标注的策略来源；未标注不推断归属。该数量不是策略绩效或收益统计。",
+        "closeReview": {
+          "historicalOnly": true,
+          "canTrade": false,
+          "canNotify": false,
+          "canTrain": false,
+          "decisionUsable": false,
+          "completeForScope": false,
+          "scope": "close-score-fourteen",
+          "day": "2026-12-18",
+          "snapshotId": "d16ddebc0da9cd5a4400d9cf",
+          "boardVersion": "7e272c7d3c6bc9d152e45bdf59b46d3a8efd42e85e93eac285a67f97ad2e790e",
+          "total": 510,
+          "reviewed": 25,
+          "counts": {
+            "pass": 0,
+            "fail": 0,
+            "unknown": 25,
+            "unavailable": 0
+          },
+          "evaluatorVersion": "v6-fourteen-native-2",
+          "minHits": 6,
+          "evaluatedAt": 1797797815029,
+          "examples": []
+        },
+        "sourceRows": 0,
+        "truncated": false
+      },
+      "missing": [
+        "breadthScore",
+        "indexTrendScore",
+        "marketVolumeScore",
+        "sentimentScore",
+        "volatilityScore",
+        "riskScore"
+      ],
+      "version": "b908210ec8b8dc220c7db0ff77a4689c194515a714b94dc099d2b215a39fb04a",
+      "conflictIgnored": true,
+      "retried": 100,
+      "first": {
+        "code": "002077",
+        "name": "大港股份",
+        "price": 14.63,
+        "pct": 2.88,
+        "turnover": 13.46,
+        "volumeLots": 781213,
+        "reportedVolume": 781213,
+        "reportedVolumeUnit": "lots",
+        "quoteSource": "tencent",
+        "quoteAt": 1797581694000,
+        "receivedAt": 1797722163531,
+        "historySource": "ths",
+        "historyThrough": "2026-12-18",
+        "historyReceivedAt": 1797727795341,
+        "barCount": 100,
+        "priceBasis": "unadjusted",
+        "historyBasis": "qfq",
+        "ma5": 13.975999999999999,
+        "ma10": 13.781,
+        "ma20": 13.500499999999997,
+        "high20": 14.68,
+        "turnoverRatio": 1.35,
+        "hit": [],
+        "unknown": [
+          5
+        ],
+        "rawScore": null,
+        "adjustment": 0,
+        "ma60": 12.723833333333333,
+        "profitRatio": 0.9387056794002697,
+        "zt90": 6,
+        "recentVolume": 2404698,
+        "priorVolume": 1266693,
+        "positiveThree": true,
+        "seasoned": true,
+        "score": 76,
+        "basis": {
+          "rows": 100,
+          "avail": 84,
+          "missing": [
+            "主力净占比"
+          ],
+          "partial": [],
+          "zt90Win": 90
+        },
+        "turnoverRank2d": 48,
+        "indicators": [
+          {
+            "label": "3日上涨",
+            "value": "3/3·累3.9%"
+          },
+          {
+            "label": "3日最大涨幅",
+            "value": "2.9%"
+          },
+          {
+            "label": "获利筹码",
+            "value": "94%"
+          },
+          {
+            "label": "换手排名",
+            "value": "48/510"
+          },
+          {
+            "label": "90日涨停",
+            "value": "6次"
+          },
+          {
+            "label": "今日换手",
+            "value": "13.5%"
+          },
+          {
+            "label": "近5日涨停",
+            "value": "1次"
+          },
+          {
+            "label": "量能比",
+            "value": "1.35倍"
+          }
+        ],
+        "liveCertified": false,
+        "canTrade": false,
+        "canNotify": false,
+        "decisionUsable": false,
+        "historicalOnly": true,
+        "quoteRecordId": "8112baf9f725a85e7e62549182582a95905e7ec509130995e7de81b6b37b8abb",
+        "turnoverEvidence": {
+          "code": "002077",
+          "mean": 12.225000000000001,
+          "previousDay": "2026-12-17",
+          "previousTurnover": 10.99,
+          "source": "ths",
+          "receivedAt": 1797727795341
+        },
+        "marketRankRange": [
+          149,
+          150
+        ],
+        "ruleEvidence": {
+          "code": "002077",
+          "quoteRecordId": "8112baf9f725a85e7e62549182582a95905e7ec509130995e7de81b6b37b8abb",
+          "reasons": [
+            {
+              "id": 1,
+              "state": "miss",
+              "reason": "两日换手排名在前百之外"
+            },
+            {
+              "id": 2,
+              "state": "miss",
+              "reason": "涨幅为正、量低于前日、收盘不低于五日均线的99.5%"
+            },
+            {
+              "id": 3,
+              "state": "miss",
+              "reason": "涨幅(3.1%,7%)、换手率倍数[0.7,1.92]、换手(4.5%,10%)"
+            },
+            {
+              "id": 4,
+              "state": "miss",
+              "reason": "换手率倍数>1.4、换手(5%,10%]、涨幅(3%,5%]"
+            },
+            {
+              "id": 5,
+              "state": "unknown",
+              "reason": "未取得同批主线板块归属"
+            },
+            {
+              "id": 6,
+              "state": "miss",
+              "reason": "五日、十日、二十日均线多头，收盘达到前二十日最高价，量超过前五日有量均值1.3倍"
+            }
+          ],
+          "previousVolume": 637788,
+          "volume5": 578035.6,
+          "cap": 8490000000,
+          "chip": false,
+          "volume": true,
+          "risk": "历史成交分布近似不可用：外部参考价与历史价格的复权口径缺失或不一致，不能认定现价上方压力；不能推断真实持仓或成本；近10日上涨5日、下跌4日、平缓1日；上涨日均量/下跌日均量=1.37，当前量能规则未触发风险项；不代表真实资金净流入",
+          "adjustment": 0,
+          "snapshotId": "d16ddebc0da9cd5a4400d9cf"
+        },
+        "tradeDate": "2026-12-18",
+        "rank": 1
+      },
+      "scored": 510,
+      "failedIsolated": true,
+      "recovered": true,
+      "researchCalls": 0
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "stats": {
+        "ok": true,
+        "source": "candidatePool-explicit-strategy-attribution",
+        "asOf": 1797797820500,
+        "inputHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "attributionBinding": "unbound",
+        "candidatePoolSize": 0,
+        "explicitUnique": null,
+        "unresolvedRows": 0,
+        "items": {
+          "rule14": {
+            "count": null,
+            "attributedRows": 0,
+            "status": "unavailable"
+          },
+          "bazi": {
+            "count": null,
+            "attributedRows": 0,
+            "status": "unavailable"
+          },
+          "gpt": {
+            "count": null,
+            "attributedRows": 0,
+            "status": "unavailable"
+          },
+          "python": {
+            "count": null,
+            "attributedRows": 0,
+            "status": "unavailable"
+          }
+        },
+        "note": "仅统计候选记录中明确标注的策略来源；未标注不推断归属。该数量不是策略绩效或收益统计。",
+        "sourceRows": 0,
+        "truncated": false
+      },
+      "missing": [
+        "breadthScore",
+        "indexTrendScore",
+        "marketVolumeScore",
+        "sentimentScore",
+        "volatilityScore",
+        "riskScore"
+      ],
+      "version": "b908210ec8b8dc220c7db0ff77a4689c194515a714b94dc099d2b215a39fb04a",
+      "conflictIgnored": true,
+      "retried": 100,
+      "first": {
+        "code": "002077",
+        "name": "大港股份",
+        "price": 14.63,
+        "pct": 2.88,
+        "turnover": 13.46,
+        "volumeLots": 781213,
+        "reportedVolume": 781213,
+        "reportedVolumeUnit": "lots",
+        "quoteSource": "tencent",
+        "quoteAt": 1797581694000,
+        "receivedAt": 1797722163531,
+        "historySource": "ths",
+        "historyThrough": "2026-12-18",
+        "historyReceivedAt": 1797727795341,
+        "barCount": 100,
+        "priceBasis": "unadjusted",
+        "historyBasis": "qfq",
+        "ma5": 13.975999999999999,
+        "ma10": 13.781,
+        "ma20": 13.500499999999997,
+        "high20": 14.68,
+        "turnoverRatio": 1.35,
+        "hit": [],
+        "unknown": [
+          5
+        ],
+        "rawScore": null,
+        "adjustment": 0,
+        "ma60": 12.723833333333333,
+        "profitRatio": 0.9387056794002697,
+        "zt90": 6,
+        "recentVolume": 2404698,
+        "priorVolume": 1266693,
+        "positiveThree": true,
+        "seasoned": true,
+        "score": 76,
+        "basis": {
+          "rows": 100,
+          "avail": 84,
+          "missing": [
+            "主力净占比"
+          ],
+          "partial": [],
+          "zt90Win": 90
+        },
+        "turnoverRank2d": 48,
+        "indicators": [
+          {
+            "label": "3日上涨",
+            "value": "3/3·累3.9%"
+          },
+          {
+            "label": "3日最大涨幅",
+            "value": "2.9%"
+          },
+          {
+            "label": "获利筹码",
+            "value": "94%"
+          },
+          {
+            "label": "换手排名",
+            "value": "48/510"
+          },
+          {
+            "label": "90日涨停",
+            "value": "6次"
+          },
+          {
+            "label": "今日换手",
+            "value": "13.5%"
+          },
+          {
+            "label": "近5日涨停",
+            "value": "1次"
+          },
+          {
+            "label": "量能比",
+            "value": "1.35倍"
+          }
+        ],
+        "liveCertified": false,
+        "canTrade": false,
+        "canNotify": false,
+        "decisionUsable": false,
+        "historicalOnly": true,
+        "quoteRecordId": "8112baf9f725a85e7e62549182582a95905e7ec509130995e7de81b6b37b8abb",
+        "turnoverEvidence": {
+          "code": "002077",
+          "mean": 12.225000000000001,
+          "previousDay": "2026-12-17",
+          "previousTurnover": 10.99,
+          "source": "ths",
+          "receivedAt": 1797727795341
+        },
+        "marketRankRange": [
+          149,
+          150
+        ],
+        "ruleEvidence": {
+          "code": "002077",
+          "quoteRecordId": "8112baf9f725a85e7e62549182582a95905e7ec509130995e7de81b6b37b8abb",
+          "reasons": [
+            {
+              "id": 1,
+              "state": "miss",
+              "reason": "两日换手排名在前百之外"
+            },
+            {
+              "id": 2,
+              "state": "miss",
+              "reason": "涨幅为正、量低于前日、收盘不低于五日均线的99.5%"
+            },
+            {
+              "id": 3,
+              "state": "miss",
+              "reason": "涨幅(3.1%,7%)、换手率倍数[0.7,1.92]、换手(4.5%,10%)"
+            },
+            {
+              "id": 4,
+              "state": "miss",
+              "reason": "换手率倍数>1.4、换手(5%,10%]、涨幅(3%,5%]"
+            },
+            {
+              "id": 5,
+              "state": "unknown",
+              "reason": "未取得同批主线板块归属"
+            },
+            {
+              "id": 6,
+              "state": "miss",
+              "reason": "五日、十日、二十日均线多头，收盘达到前二十日最高价，量超过前五日有量均值1.3倍"
+            }
+          ],
+          "previousVolume": 637788,
+          "volume5": 578035.6,
+          "cap": 8490000000,
+          "chip": false,
+          "volume": true,
+          "risk": "历史成交分布近似不可用：外部参考价与历史价格的复权口径缺失或不一致，不能认定现价上方压力；不能推断真实持仓或成本；近10日上涨5日、下跌4日、平缓1日；上涨日均量/下跌日均量=1.37，当前量能规则未触发风险项；不代表真实资金净流入",
+          "adjustment": 0,
+          "snapshotId": "d16ddebc0da9cd5a4400d9cf"
+        },
+        "tradeDate": "2026-12-18",
+        "rank": 1
+      },
+      "scored": 510,
+      "failedIsolated": true,
+      "recovered": true,
+      "researchCalls": 0
+    }
+  ],
+  "notifications": 0
+}
