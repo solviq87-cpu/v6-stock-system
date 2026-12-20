@@ -1639,6 +1639,12 @@ def build():
     partial.update(dict.fromkeys(['FN081','RT081'],directory_read_file))
     partial.update(dict.fromkeys(['C34','RT041','RT097','RT098'],recover_file))
     partial.update(dict.fromkeys(['RT003','RT019','RT049'],action_file))
+    reconnect_file,reconnect105=receipt('release-reconnect')
+    require(reconnect105['before']==reconnect105['recovered']==dict(requests='unconfigured',command='empty',
+            publish='rejected',update='rejected') and reconnect105['queueCreated'] is False
+            and reconnect105['notifications']==0 and reconnect105['offline']==dict.fromkeys(reconnect105['before'],'TypeError'),
+            '断网后发布路由状态或重试范围变化')
+    partial.update(dict.fromkeys(['RT053','RT054','RT055','RT056'],reconnect_file))
     for first,last in [(187,195),(205,213),(234,242),(251,258)]:
         partial.update(dict.fromkeys(['FD%03d'%i for i in range(first,last+1)],action_file))
     refs = reference_index(tasks)

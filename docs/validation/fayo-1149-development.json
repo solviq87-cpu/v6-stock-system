@@ -7573,6 +7573,7 @@
     {
       "id": "RT053",
       "signed": false,
+      "reviewProof": "fayo-1149-release-reconnect.json",
       "proof": "fayo-1149-release-inbox.json",
       "state": 1,
       "basis": "原范围仅核权限与流程边界。隔离实例双端读取空箱、损坏与恢复，核对观看拒绝、方法及身份冲突、非法提交拒绝。未创建指令、发布或通知。"
@@ -7580,6 +7581,7 @@
     {
       "id": "RT054",
       "signed": false,
+      "reviewProof": "fayo-1149-release-reconnect.json",
       "proof": "fayo-1149-release-inbox.json",
       "state": 1,
       "basis": "原范围仅核权限与流程边界。隔离实例双端读取空箱、损坏与恢复，核对观看拒绝、方法及身份冲突、非法提交拒绝。未创建指令、发布或通知。"
@@ -7587,7 +7589,7 @@
     {
       "id": "RT055",
       "signed": false,
-      "reviewProof": "fayo-1149-settings-readback.json",
+      "reviewProof": "fayo-1149-release-reconnect.json",
       "proof": "fayo-1149-release-inbox.json",
       "read": "已读取",
       "state": 1,
@@ -7596,6 +7598,7 @@
     {
       "id": "RT056",
       "signed": false,
+      "reviewProof": "fayo-1149-release-reconnect.json",
       "proof": "fayo-1149-release-inbox.json",
       "state": 1,
       "basis": "原范围仅核权限与流程边界。隔离实例双端读取空箱、损坏与恢复，核对观看拒绝、方法及身份冲突、非法提交拒绝。未创建指令、发布或通知。"
