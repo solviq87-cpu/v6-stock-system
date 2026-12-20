@@ -1383,8 +1383,14 @@ def build():
                 and set(p['modules'])==set(map(str,range(67,73)))
                 and all(m['status']=='unknown' and not m['observations'] and m['missing'] for m in p['modules'].values()),
                 '事件引用、观察窗口或证据缺口不一致')
+    session_file,session110=receipt('browser-session')
+    require(session110==dict(snapshot=pool['snapshotId'],widths=[1440,390],held='fayo-deep-research',
+                lateReportVisible=False,restored='view',signedOutTabs=2,localThemes=['dark','light'],
+                otherProfileTheme=None,notifications=0),'跨页身份失效或本机主题隔离错误')
     batch={}
     for ids,file,reason in [
+        (['C13'],session_file,'同一浏览器双页编辑转为已授权观看，扣留的真实深度报告返回后不可见，两页退出清空。另有原撤权回读。未绑定号码，FD052 未计实值。'),
+        (['C36'],session_file,'两页本机亮暗双向同步，退出后保留，独立浏览器配置无此偏好。结合双宽双身份原普通与专业模式、跟随系统及重载实测。不声称云同步或真机。'),
         (['C24','C40'],archive_file,'双宽封存研究同版14日与新闻7日回放。600519新闻指纹与首次可知时间对齐，深度读取注入超时后旧结果清除，重读恢复。只验证页面及归属，六模块无可判定样本，供应商摘要非原文。'),
         (['FN087'],linked_file,'双宽编辑明确保存腾讯002077历史120根，跨端重复归档复用同一版本并读回，换股无记录。五条件一满足四待判。观看拒绝，错日不写，注入超时保留未知。仅研究，非真机或实时确认。'),
         (['C08','C09'],positions_file,'临时双端以真实历史价申报，跨页更改资本后拒绝旧草稿，暂停与恢复按布尔回读。缺价不报安全，巡检零触发，两模拟账不变，无券商操作或实发。'),

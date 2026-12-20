@@ -266,3 +266,27 @@ test('manual sample tab retries refused reads only, never journal submissions',a
   assert.equal(attempts,method==='GET'?2:1);
  }
 });
+
+test('local session rotation before the storage event cancels a stale write before dispatch',async t=>{
+ const {createClient}=await load();
+ let current='session-one',switches=0;
+ const store={getItem:key=>key==='qd_device'?current:null};
+ const events=new EventTarget();
+ const originals=['window','localStorage','location'].map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]);
+ t.after(()=>{for(const [key,d] of originals){if(d)Object.defineProperty(globalThis,key,d);else delete globalThis[key];}});
+ Object.defineProperties(globalThis,{
+  window:{value:Object.assign(events,{localStorage:store}),configurable:true},
+  localStorage:{value:store,configurable:true},location:{value:{origin:'http://localhost'},configurable:true}
+ });
+ const dispatch=t.mock.method(globalThis,'fetch',async()=>({status:200,ok:true,json:async()=>({ok:true})}));
+ const client=createClient({onReplacement:()=>{switches++;client.bindSession();}});
+ current='session-two';
+ await assert.rejects(client.api('/api/research/workspace',{method:'POST',body:{}}),{name:'AbortError'});
+ assert.equal(dispatch.mock.callCount(),0);assert.equal(switches,1);
+ events.dispatchEvent(Object.assign(new Event('storage'),{key:'qd_device',storageArea:store}));
+ await client.api('/api/lock/status');
+ assert.equal(switches,1);assert.equal(dispatch.mock.callCount(),1);
+ current='session-three';
+ events.dispatchEvent(new Event('pageshow'));
+ assert.equal(switches,2);
+});

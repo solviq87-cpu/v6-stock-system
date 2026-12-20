@@ -121,10 +121,14 @@ export function h(tag, attrs = {}, ...children) {
 export function createThemePreference(element,{read=()=>globalThis.localStorage.getItem('fayo-ui-theme-v2'),write=value=>globalThis.localStorage.setItem('fayo-ui-theme-v2',value),signal}={}){
  const allowed=['system','light','dark'];
  let mode='system';
- try{const saved=read();if(allowed.includes(saved))mode=saved;}catch{/* local storage may be unavailable */}
+ function reload(){
+  if(signal?.aborted)return mode;
+  try{const saved=read();mode=allowed.includes(saved)?saved:'system';}catch{/* retain this page's local mode */}
+  apply();return mode;
+ }
  function apply(){if(mode==='system')delete element.dataset.fyTheme;else element.dataset.fyTheme=mode;}
- if(!signal?.aborted)apply();
- return {get mode(){return mode;},setMode(next){
+ reload();
+ return {reload,get mode(){return mode;},setMode(next){
   if(signal?.aborted||!allowed.includes(next))return false;
   if(mode===next)return true;
   mode=next;apply();

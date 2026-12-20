@@ -100,7 +100,7 @@ const fastMoveListeners=new Set();
 let fastFrame=null,fastRequest=null,fastReadMonotonic=-Infinity;
 const transportMonitor=createTransportMonitor();
 const streamReady=new EventTarget();
-const client=createClient({monitor:transportMonitor,onUnauthorized:()=>logout('本次授权已失效，请重新登录。')});
+const client=createClient({monitor:transportMonitor,onReplacement:()=>{logout('登录身份已切换，正在核对授权。',true);void restoreSession();},onUnauthorized:()=>logout('本次授权已失效，请重新登录。')});
 let channelReader=null,configReads=null;
 const revisionHints=createRevisionHintGate();
 const verifyAccess=(path,options,data)=>verifyAccessReceipt(path,(options.method||'GET').toUpperCase(),options.body,data);
@@ -456,6 +456,9 @@ function createFrame() {
  const themeSelect=h('select',{class:'fy-theme-select','aria-label':'外观主题',title:'仅保存本机外观，不修改账户配置',onChange:e=>theme.setMode(e.currentTarget.value)},
   ...[['system','跟随系统'],['light','浅色'],['dark','深色']].map(([value,label])=>h('option',{value},label)));
  themeSelect.value=theme.mode;
+ window.addEventListener('storage',event=>{
+  if(event.storageArea===window.localStorage&&event.key==='fayo-ui-theme-v2')themeSelect.value=theme.reload();
+ },{signal:sessionController.signal});
  const workspaceTitle=h('div',{class:'fy-workspace-heading'},productBar,h('div',{class:'fy-workspace-actions'},readingControls,themeSelect,favoriteButton));
  // The compact dock uses the same role-filtered destinations as the desktop.
  const destinations=centerRoutes();
@@ -694,7 +697,7 @@ async function refreshAutomatically() {
   if(fastRequest===request)fastRequest=null;
  }
 }
-function logout(message='') {
+function logout(message='',preserveSession=false) {
  cancelRestore();gateActionBusy=false;
  clearTimeout(notify.timer);toast?.remove();toast=null;
  authInfo=typeof authInfo?.hasPassword==='boolean'?{hasPassword:authInfo.hasPassword}:null;
@@ -703,7 +706,7 @@ function logout(message='') {
  decisionSelection=null;decisionPayload=null;decisionPending=null;decisionReadAt=0;decisionDataListeners.clear();decisionListeners.clear();researchNavigation.clear();viewMemories.clear();activeViewKey='';for(const key of Object.keys(decisionPools))delete decisionPools[key];
  gateGeneration++;role=null;state=null;
  channelReader?.invalidate('会话已结束');channelReader=null;
- refreshQueue?.stop();refreshQueue=null;lastRead=0;lastReadMonotonic=-Infinity;fastFrame=null;fastRequest=null;fastReadMonotonic=-Infinity;quoteTrail.clear();poolReadGuard.reset();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();saveSession('','');selectedStock='';showGate(message);
+ refreshQueue?.stop();refreshQueue=null;lastRead=0;lastReadMonotonic=-Infinity;fastFrame=null;fastRequest=null;fastReadMonotonic=-Infinity;quoteTrail.clear();poolReadGuard.reset();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();if(!preserveSession)saveSession('','');client.bindSession();selectedStock='';showGate(message);
 }
 async function enter(nextRole) {
  cancelRestore();gateActionBusy=false;
@@ -734,7 +737,9 @@ function subscribeChanges(controller) {
   }},
   invalidate:type=>{if(role&&controller===sessionController&&!controller.signal.aborted&&!streamSignal.aborted)void refresh(false,stateEventReadOptions(type)).catch(reportReadFailure('stream refresh'));},
   open:signal=>{
-   const token=getSession(),query=new URLSearchParams({dev:deviceId(),dname:'绯曜设备'});
+   const token=getSession();
+   if(client.changed(token))throw new DOMException('身份已更新','AbortError');
+   const query=new URLSearchParams({dev:deviceId(),dname:'绯曜设备'});
    return fetch('/api/stream?'+query,{headers:{Accept:'text/event-stream',...(token?{Authorization:'Bearer '+token,'X-QD-Token':token}:{})},cache:'no-store',credentials:'same-origin',signal});
   }
  }),onError:reportReadFailure('stream lifecycle')});
@@ -775,7 +780,7 @@ function showGate(message='') {
    const auth=verifyAccess('/api/lock/status',{},await candidate.api('/api/lock/status',{signal}));
    if(!current())return;
    if(auth.role!==receipt.role)throw Error('身份尚未确认，请重新登录。');
-   saveSession(receipt.token,auth.role);
+   saveSession(receipt.token,auth.role);client.bindSession();
    authInfo=auth;await enter(auth.role);
  };
  const withGate=async run=>{
