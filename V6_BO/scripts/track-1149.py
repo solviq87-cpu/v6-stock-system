@@ -779,8 +779,60 @@ def build():
                 and detail['snapshotId']==flow['snapshotId'] and detail['code']==ident['code']
                 and detail['quoteRecordId']==ident['quoteRecordId']==flow['roles']['edit']['identity']['quoteRecordId']
                 and [h['id'] for h in ident['hit']]==['2','6'],'市场至策略同股证据不符')
+    backtest_file,backtest=receipt('backtest-access')
+    saved=backtest['savedScore']
+    require(saved['temporaryArchive'] and saved['samples']==78 and saved['excludedBars']==0 and saved['eligibleStocks']==2
+            and backtest['widths']['1440']==backtest['widths']['390']
+            and [backtest['sources'][k]['bars'] for k in ('002045','600519')]==[100,250],'评分临时归档及双宽范围不符')
+    preview=backtest['widths']['1440']
+    require(preview['serverCancelOrStartRequests']==0 and preview['C22']['cachedRun']==saved['runId']
+            and preview['C22']['queryAborted'] and preview['C22']['samples']==saved['samples']
+            and preview['FN103']['wrongReceiptDenied'] and all(preview[k]['queryAborted'] and
+             preview[k]['retriedSymbol']=='600519' for k in ('FN103','FN105','FN108')),'回测停止等待或切股归属不符')
+    bound_file,bound=receipt('boundaries-access')
+    recover_file,recovered=receipt('recovery-access')
+    aggregate_file,aggregate=receipt('aggregate-access')
+    combined=aggregate['C03']
+    require(combined['snapshotId']==pool['snapshotId'] and combined['evaluated']==pool['counts']['evaluated']
+            and combined['matched']==215 and not combined['roles']['view']['privateEndpointsRead'],'七池批次、分母或角色不符')
+    for role,width in [('view',390),('edit',1440)]:
+        card=combined['roles'][role]
+        require(card['width']==width and len(card['pools'])==7 and card['unique']==combined['matched']
+                and card['pagesPerPool']==5 and card['networkFailureRetainedAndRetried']
+                and all(combined['snapshotId'] in card['pools'][key] for key in ('quant','matches')),'七池翻页与断页恢复不符')
+        checks=bound['widths'][str(width)]
+        require(checks['file']=='themeMap.json' and checks['fullCount']>0 and all(checks[key] for key in
+                ['downloadMatchesRead','cancelUnchanged','changedOnlyWhitespace','saveReadback','backupVerified',
+                 'staleRejected','invalidRejected','exportMatches']),'临时主题映射版本、备份或下载不符')
+    require(set(bound['pools'])=={'quant-picks','auction-resonance','intraday-strong'}
+            and all(v['anonymousLocked'] and v['viewWriteDenied'] and v['invalidRejected']==7
+                    and v['recoveredReads']==['view','edit'] and v['missingArchiveNotZero']
+                    for v in bound['pools'].values()),'股票池异常恢复或读写权限不符')
+    require(all(bound['source'][k] for k in ['anonymousDenied','viewDenied','ambiguousDenied','viewerEditorHidden'])
+            and recovered['C34']=='settings/source' and recovered['partialExportRestored']
+            and recovered['recovered']==recovered['disconnected']==['source?file=themeMap.json','source-all','opportunity-radar'],
+            '受控源码、雷达断线或恢复证据不完整')
+    require(recovered['viewerAndAnonymousDenied']==['auth/code','lock/revoke'] and recovered['invalidRolesRejected']==3
+            and all(recovered[k] for k in ['devicesPreservedAfterInvalid','issuedAfterRefusal','revokedOnce',
+                                           'repeatedRevokeDenied','editorStillValid','viewerInactive']),'设备授权失败后重试或幂等性不符')
+    radar_access,radar_view=receipt('radar-access')
+    rb=radar_view['boundary']
+    history=rb['editorLifecycle']
+    require(all(rb['anonymousDefault'+m]['locked'] and rb['viewerDefault'+m]['ok'] is False for m in ['GET','POST'])
+            and rb['viewerMarketFrame']['ok'] and rb['editorMarketFrame']['ok']
+            and all(rb['editor'+k]['http']==400 for k in ['InvalidAction','DuplicateSelector','UnknownView','WrongMethodScope'])
+            and [history[k] for k in ['initialRevision','savedRevision','removedRevision']]==[0,1,2]
+            and history['stale']['http']==409 and history['active']==history['watchEvents']==0,'雷达权限及修订冲突不符')
+    require({r['role'] for r in radar_view['browser']}=={'view','edit'}
+            and all(r['separateProducerReplay']['inputCount']==pool['counts']['observed'] and
+                    r['separateProducerReplay']['qualifyingRows']==0 and r['originalRoute']['log'] for r in radar_view['browser']),
+            '雷达原页面或留档隔离回放不符')
     batch={}
     for ids,file,reason in [
+        (['RT003','RT019','RT049'],bound_file,'休市双角色读取与编辑重算边界，非法方法及参数拒绝后恢复，无归档不报零；盘中命中另计'),
+        (['FN051','FN052','FN064','RT097','RT098'],bound_file,'临时编辑端两宽度原主题文件和完整汇总下载、空白字符保存及备份回读，拒绝无效及旧版，断线恢复另附'),
+        (['RT005','RT035'],recover_file,'临时账户匿名及只读拒绝、拒绝后签码、短标识保护、撤权重放及独立回读'),
+        (['RT041'],radar_access,'原雷达双身份、错误视图拒绝、版本冲突、设置撤销和断线恢复；无实际通知'),
         (['FN006','RT105','SYS37'],action_file,'洗盘双身份查档、切板刷新、非法请求拒绝与恢复，实际读取未触发扫描或通知；盘中重算字段另核'),
         (['FLOW01','FLOW02'],flow_file,'双身份同批真实收盘样本002432从市场概览到扫描、六条件与独立评分，原报价与日线一致。仅核这两段样本标识，不证明全市场认证或盘中信号'),
         (['SYS25','SYS26','SYS27'],devices_file,'临时账户同出口三会话实操，两申请独立审批，非法身份、缺决策与短标识均拒绝，单台撤权后另两台仍有效'),
@@ -813,6 +865,11 @@ def build():
     partial.update(dict.fromkeys(['C26','FN117'],workbook_file))
     partial['ACT13']=switch_file
     partial['POOL20']=action_file
+    partial.update(dict.fromkeys(['R14','R15'],radar_access))
+    partial['C03']=aggregate_file
+    partial.update(dict.fromkeys(['FN103','FN105','FN108','C22'],backtest_file))
+    partial.update(dict.fromkeys(['C34','RT041','RT097','RT098'],recover_file))
+    partial.update(dict.fromkeys(['RT003','RT019','RT049'],action_file))
     for first,last in [(187,195),(205,213),(234,242),(251,258)]:
         partial.update(dict.fromkeys(['FD%03d'%i for i in range(first,last+1)],action_file))
     result = []

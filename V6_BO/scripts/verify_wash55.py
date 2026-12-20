@@ -15,7 +15,7 @@ from playwright.sync_api import expect, sync_playwright
 HERE = Path(__file__).resolve().parent
 
 
-def verify(browser, base, password, events):
+def local_pair(browser, base, password):
     editor = browser.new_page(service_workers='block', viewport={'width': 1440, 'height': 900})
     viewer = browser.new_page(service_workers='block', viewport={'width': 390, 'height': 900},
                               has_touch=True, is_mobile=True)
@@ -32,6 +32,11 @@ def verify(browser, base, password, events):
     assert pending['pending']
     assert post('pending-approve', {'req': pending['req'], 'allow': True}, headers)['ok']
     visitor = viewer.request.get(base + '/api/lock/pending-status?req=' + pending['req'], headers=origin).json()['token']
+    return editor,viewer,token,visitor,origin,headers
+
+
+def verify(browser, base, password, events):
+    editor,viewer,token,visitor,origin,headers=local_pair(browser,base,password)
     url=base+'/api/wash-trend'
     entry=base+'/nova/index.html#/opportunities/wash'
     view_headers=dict(origin,Authorization='Bearer '+visitor)

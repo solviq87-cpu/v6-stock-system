@@ -29232,12 +29232,26 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if (r && r.ok) kick();
     return json(res, r);
   }
+  if(p==='/api/source'||p==='/api/source-all'){
+    res.setHeader('Cache-Control','private, no-store');
+    const one=p==='/api/source';
+    if(req.method!=='GET'&&(!one||req.method!=='POST')){
+      res.setHeader('Allow',one?'GET, POST':'GET');
+      return json(res,{ok:false,error:'不支持的源文件操作'});
+    }
+    const params=u.searchParams;
+    if([...params.keys()].some(k=>!['file','token','_'].includes(k)||params.getAll(k).length!==1)||
+       params.has('token')&&params.get('token')!==req.__tok||
+       params.has('_')&&!/^\d{13}$/.test(params.get('_'))||
+       u.searchParams.getAll('file').length!==(one&&req.method==='GET'?1:0)||u.searchParams.getAll('token').length>1)
+      return json(res,{ok:false,error:'请为单文件读取指定唯一文件，其他操作不能带文件查询参数'});
+  }
   if (p === '/api/source' && req.method === 'GET') {
     let f = '', tok = '';
     try { const q = u.searchParams; f = q.get('file') || ''; tok = q.get('token') || ''; } catch {}
     if (!EDITABLE_SRC.includes(f)) return json(res, { ok: false, error: '文件不在允许清单内' });
     if (!requireEditor(res, tok, req)) return; // 只读账号不能读/改源码
-    res.setHeader('Cache-Control','no-store');
+    bindReadRole(req.__tok);
     try {
       const bytes=fs.readFileSync(path.join(__dirname,f));
       return json(res,{ok:true,file:f,content:bytes.toString('utf8'),revision:crypto.createHash('sha256').update(bytes).digest('hex')});
@@ -29249,7 +29263,13 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     try { const b = JSON.parse(body || '{}'); f = b.file || ''; content = b.content; tok = b.token; expectedRevision=b.expectedRevision; } catch {}
     if (!EDITABLE_SRC.includes(f)) return json(res, { ok: false, error: '文件不在允许清单内' });
     if (!requireEditor(res, tok, req)) return; // 只读账号不能读/改源码
-    if (typeof content !== 'string' || !content.length) return json(res, { ok: false, error: '内容为空' });
+    if (typeof content !== 'string' || !content.trim()) return json(res, { ok: false, error: '内容为空' });
+    if (f==='themeMap.json') {
+      try {
+        const themes=JSON.parse(content);
+        if(!themes||typeof themes!=='object'||Array.isArray(themes))throw Error();
+      } catch {return json(res,{ok:false,error:'主题映射必须是有效的 JSON 对象，未保存'});}
+    }
     if (/\.(js)$/.test(f)) {
       try {
         if (f.startsWith('public/nova/')) {
@@ -29287,6 +29307,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if (p === '/api/source-all' && req.method === 'GET') {
     const tok = (u.searchParams && u.searchParams.get('token')) || '';
     if (!requireEditor(res, tok, req)) return; // 只读/未授权不能读源码
+    bindReadRole(req.__tok);
     try {
       const root = __dirname;
       const jsFiles = fs.readdirSync(root).filter(f => /\.js$/.test(f));
@@ -29304,7 +29325,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       //    纯 text 会被判为「点了没反应的破路由」而归入红灯）。源码内容放 source 字段，前端取出再复制。
       return json(res, { ok: true, count: parts.length,expectedCount:files.length,complete:missing.length===0,missing,size:body.length,source:body });
     } catch (e) {
-      return json(res, { ok: false, error: '读取源码失败: ' + ((e && e.message) || e) });
+      return json(res, { ok: false, error: '读取源码失败，请重试' });
     }
   }
 
@@ -29703,6 +29724,23 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     res.setHeader('Cache-Control','private, no-store');
     const edit=isEditorReq(req,''),role=edit?'edit':roleOf(req.__tok,clientIp(req));
     if(!['edit','view'].includes(role))return json(res,{ok:false,locked:true,error:'请使用已授权设备'});
+    const params=u.searchParams,view=params.get('view');
+    const selectors=new Map([
+      [null,[]],['watch-groups',[]],['market-frame',['day']],
+      ['research',['day','fromDay','code','until','step']],
+      ['next-session-review',['day','code','until']],
+      ['strategy-cohort',['day','fromDay','code','until']]
+    ]);
+    if(!['GET','POST'].includes(req.method)||req.method==='POST'&&view!==null||
+       !selectors.has(view)||[...params.keys()].some(k=>params.getAll(k).length!==1||
+        !['token','_','view',...selectors.get(view)].includes(k))||
+       params.has('token')&&params.get('token')!==req.__tok||
+       params.has('_')&&!/^\d{13}$/.test(params.get('_'))||
+       params.has('until')&&(!/^[1-9]\d{0,14}$/.test(params.get('until'))||Number(params.get('until'))>Date.now())){
+      res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'雷达视图、查询参数或请求方法不符'}));
+    }
+    if(req.method==='GET')bindReadRole(req.__tok);
     try{
       const study=opportunityStudy();
       if(req.method==='GET'&&u.searchParams.get('view')==='market-frame')
@@ -29999,9 +30037,24 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if (['/api/quant-picks','/api/auction-resonance','/api/intraday-strong','/api/wash-trend','/api/wash-trend/published'].includes(p)) {
     const wash = p.startsWith('/api/wash-trend');
     if ((req.method === 'POST' || wash) && !requireEditor(res, req.__tok, req)) return;
+    res.setHeader('Cache-Control','private, no-store');
+    const selectors=u.searchParams;
+    if(!['GET','POST'].includes(req.method)){
+      res.writeHead(405,{'Content-Type':'application/json; charset=utf-8',Allow:p.endsWith('/published')?'GET':'GET, POST'});
+      return res.end(JSON.stringify({ok:false,error:'股票池只支持读取和编辑重算'}));
+    }
+    if([...selectors.keys()].some(k=>selectors.getAll(k).length!==1||
+       !['max','board','force','archiveOnly','token','_',...(wash?['publishedOnly']:[])].includes(k))||
+       selectors.has('token')&&selectors.get('token')!==req.__tok||
+       selectors.has('_')&&!/^\d{13}$/.test(selectors.get('_'))||
+       selectors.has('force')&&!/^[01]$/.test(selectors.get('force'))||
+       ['publishedOnly','archiveOnly'].some(k=>selectors.has(k)&&selectors.get(k)!=='1')){
+      res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'股票池参数重复、会话不符或选择器无效'}));
+    }
+    if(req.method==='GET'&&req.__tok)bindReadRole(req.__tok);
     const boards=u.searchParams.getAll('board');
-    if(boards.length>1||boards.some(b=>!['all','main','gem'].includes(b))||
-       u.searchParams.getAll('archiveOnly').length>1){
+    if(boards.some(b=>!['all','main','gem'].includes(b))){
       res.writeHead(400,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
       return res.end(JSON.stringify({ok:false,error:'请指定唯一有效板块和查档参数'}));
     }

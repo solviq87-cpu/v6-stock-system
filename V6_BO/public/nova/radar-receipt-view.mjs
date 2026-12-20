@@ -338,23 +338,31 @@ export function createRadarReceiptPanel(ctx,{preview=false}={}){
  const output=h('div',{class:'fy-stack','aria-live':'polite'},h('p',{class:'fy-muted'},'选择原公开机会读取次日复盘；未发起请求。'));
  const review=!preview?h('details',{class:'fy-details',hidden:ctx.role!=='edit'},h('summary',{},'雷达次日复盘 · 原始价格与策略版本'),output):null;
  const cohort=!preview?createRadarCohortPanel(ctx):null;
- const logBody=!preview?h('div',{class:'fy-stack'}):null,logPanel=logBody?h('details',{class:'fy-details','data-radar-runtime-log':true},h('summary',{},'公开运行日志 · 原始事件'),logBody):null;
- const progressBody=!preview?h('div',{class:'fy-stack','data-radar-publication-progress':true}):null;
+ const logBody=h('div',{class:'fy-stack'}),logPanel=h('details',{class:'fy-details','data-radar-runtime-log':true},h('summary',{},'公开运行日志 · 原始事件'),logBody);
+ const progressRows=h('div',{class:'fy-stack'});
+ const progressBody=h('section',{class:'fy-stack','aria-label':'策略扫描进度','data-radar-publication-progress':true},
+   h('h3',{},'策略扫描进度'),progressRows);
  const host=h('div',{class:'fy-stack','data-radar-receipt-panel':true},scan,progressBody,logPanel,review,cohort?.host),paint=(node,lines)=>node.replaceChildren(...lines.map(x=>h('p',{class:'fy-muted'},x)));
  let previous=null,previousLog=null,previousProgress=null;const reader=review?createNextSessionReader(ctx,({lines})=>paint(output,lines)):null;
  function sync(radar,now,loading){const lines=loading?['正在切换归档日期，原公开回执暂不显示']:scanReadout(radar,now),key=JSON.stringify(lines);
   if(previous!==key){previous=key;title.textContent='公开扫描 · '+lines[0];paint(body,lines.slice(1));}
-  if(logBody){const events=loading?['正在切换日期，原运行日志暂不显示']:runtimeLogReadout(radar,now),logKey=JSON.stringify(events);
-   if(previousLog!==logKey){previousLog=logKey;paint(logBody,events);}}
-  if(progressBody){const progress=loading?null:publicationProgress(radar,now),progressKey=JSON.stringify(progress);
-   if(previousProgress!==progressKey){previousProgress=progressKey;
-    progressBody.replaceChildren(...(progress?[h('p',{class:'fy-muted'},(progress.historical?'历史批次':'原发布批次')+' · 挂牌名册范围，非全市场策略认证'),
-     h('p',{class:'fy-muted'},'实算 '+progress.evaluated+'/'+progress.listed),h('progress',{max:progress.listed,value:progress.evaluated,'aria-label':'名册实算覆盖'}),
-     h('p',{class:'fy-muted'},'已处理 '+progress.processed+'/'+progress.listed),h('progress',{max:progress.listed,value:progress.processed,'aria-label':'名册原队列处理覆盖'})]:[]));}}
+  const events=loading?['正在切换日期，原运行日志暂不显示']:runtimeLogReadout(radar,now),logKey=JSON.stringify(events);
+  if(previousLog!==logKey){previousLog=logKey;paint(logBody,events);}
+  const progress=loading?null:publicationProgress(radar,now);
+  const unknown=loading?'正在核对目标日期的扫描回执':radar?.scanProgress?.currentDay===false?
+   '该归档日期未保留扫描进度回执。':'挂牌名册批次进度未知，待原回执。';
+  const progressKey=JSON.stringify([progress,unknown]);
+  if(previousProgress!==progressKey){previousProgress=progressKey;
+   progressRows.replaceChildren(...(progress?[h('p',{class:'fy-muted'},(progress.historical?'历史批次':'原发布批次')+' · 挂牌名册范围，非全市场策略认证'),
+    h('p',{class:'fy-muted'},'实算 '+progress.evaluated+'/'+progress.listed),
+    h('progress',{max:progress.listed,value:progress.evaluated,'aria-label':'名册实算覆盖'}),
+    h('p',{class:'fy-muted'},'已处理 '+progress.processed+'/'+progress.listed),
+    h('progress',{max:progress.listed,value:progress.processed,'aria-label':'名册原队列处理覆盖'})]:
+    [h('p',{class:'fy-muted'},unknown)]));}
   if(review){review.hidden=ctx.role!=='edit'||ctx.signal?.aborted===true;reader.sync(radar?.day,loading);}
   cohort?.sync(radar?.day,loading);}
  function load(code,d){if(!review||ctx.role!=='edit'||ctx.signal?.aborted)return;review.open=true;return reader.load(code,d);}
- ctx.signal?.addEventListener?.('abort',()=>{host.hidden=true;body.replaceChildren();logBody?.replaceChildren();progressBody?.replaceChildren();title.textContent='公开扫描回执待核验';},{once:true});
+ ctx.signal?.addEventListener?.('abort',()=>{host.hidden=true;body.replaceChildren();logBody.replaceChildren();progressRows.replaceChildren();title.textContent='公开扫描回执待核验';},{once:true});
  return {host,sync,load};
 }
 

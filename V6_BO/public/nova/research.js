@@ -314,24 +314,34 @@ function workbench(ctx,title,description,inputs=[]){
   setScope('idle','尚未取得本工作台结果');
   let revision=0,edited=false,hasArchivePreview=false,displayedAction=null,explicitPending=0,independentInput=false;
   const current=turn=>!ctx.signal?.aborted&&turn===revision;
-  function invalidate(){revision++;edited=true;independentInput=false;output.replaceChildren();displayedAction=null;status.textContent='已保留自定义输入，原结果已失效，请重新运行本次研究。';setScope('invalid','输入变化 · 原结果已清除');}
+  let query=null,stopQuery=null;
+  function stopWaiting(){
+    if(!query)return;
+    query.controller.abort();query.button.disabled=ctx.signal?.aborted||ctx.canEdit===false;
+    query=null;stopQuery.disabled=true;
+  }
+  function invalidate(){stopWaiting();revision++;edited=true;independentInput=false;output.replaceChildren();displayedAction=null;status.textContent='已保留自定义输入，原结果已失效，请重新运行本次研究。';setScope('invalid','输入变化 · 原结果已清除');}
   body.addEventListener('input',event=>{if(!output.contains(event.target)&&event.target.matches('input,select,textarea'))invalidate();});
   body.addEventListener('change',event=>{if(!output.contains(event.target)&&event.target.matches('input,select,textarea'))invalidate();});
-  ctx.signal?.addEventListener('abort',()=>{revision++;output.replaceChildren();setScope('invalid','工作区已关闭 · 原结果已清除');},{once:true});
+  ctx.signal?.addEventListener('abort',()=>{stopWaiting();revision++;output.replaceChildren();setScope('invalid','工作区已关闭 · 原结果已清除');},{once:true});
   function action(label,handler,options={}){
     if(options.archive)hasArchivePreview=true;
-    let fingerprint='',previewPending=false;
+    let fingerprint='',previewPending=false,buttonTurn=0;
     async function run(read,explicit){
       if(!explicit&&previewPending)return;
       if(!explicit)previewPending=true;
       if(explicit){
+        stopWaiting();
         if(options.freezeAuto||hasArchivePreview)edited=true;
         independentInput=options.isIndependentInput?.()===true;
       }
       if(options.clearOnRead)output.replaceChildren();
-      const turn=++revision;if(explicit){explicitPending++;button.disabled=true;}if(!output.firstChild)status.textContent='研究数据加载中…';
+      const turn=++revision,controller=explicit&&options.query?new AbortController():null;
+      if(explicit){explicitPending++;buttonTurn=turn;button.disabled=true;}
+      if(controller){query={turn,controller,button};stopQuery.disabled=false;}
+      if(!output.firstChild)status.textContent='研究数据加载中…';
       setScope('loading',output.firstChild?'读取中 · 下方保留此前结果，不是本次回执':'读取中 · 尚未取得本次结果');
-      try{const data=await read({current:()=>current(turn)});if(!current(turn))return;const next=JSON.stringify(data);
+      try{const data=await read({current:()=>current(turn),signal:controller?.signal??ctx.signal});if(!current(turn))return;const next=JSON.stringify(data);
         if(displayedAction!==button||!(options.auto||options.archive)||next!==fingerprint||!output.firstChild){output.replaceChildren(options.render?options.render(data):renderReport(data,ctx));fingerprint=next;displayedAction=button;}
         const issue=options.resultIssue?.(data);
         if(issue){setScope('insufficient','本次证据待补');status.textContent=issue;return;}
@@ -370,11 +380,25 @@ function workbench(ctx,title,description,inputs=[]){
         status.textContent=error?.name==='AbortError'?'请求已停止。':(error?.message||'请求未完成。');
         setScope('error',refusal?'本次未完成 · 下方为本次拒绝回执':output.firstChild?'本次未完成 · 下方仅保留此前结果':'本次未完成 · 无可展示的本次结果');
       }}
-      finally{if(!explicit)previewPending=false;else{explicitPending--;if(!ctx.signal?.aborted)button.disabled=false;}if(current(turn))options.onSettled?.();}
+      finally{
+        if(query?.turn===turn){query=null;stopQuery.disabled=true;}
+        if(!explicit)previewPending=false;
+        else{explicitPending--;if(buttonTurn===turn&&!ctx.signal?.aborted)button.disabled=false;}
+        if(current(turn))options.onSettled?.();
+      }
     }
     const button=btn(label,()=>run(handler,true),options.kind||'secondary');
     if(options.editor!==false&&!['dev','developer','editor','edit','admin'].includes(ctx.role)){button.disabled=true;button.title='需要研究编辑权限，请从账户入口验证身份';}
     actions.append(button);
+    if(options.query&&!stopQuery){
+      stopQuery=btn('停止等待本次查询',()=>{
+        if(!query)return;
+        stopWaiting();revision++;output.replaceChildren();displayedAction=null;
+        status.textContent='已停止等待查询。后台计算状态未确认。';
+        setScope('invalid','已停止等待 · 本次结果未显示');
+      },'quiet');
+      stopQuery.disabled=true;actions.append(stopQuery);
+    }
     if(options.archive||options.auto)onResearchRead(ctx,meta=>{
       if(!meta.initial&&!body.isConnected)return false;
       if(explicitPending)return false;
@@ -386,7 +410,7 @@ function workbench(ctx,title,description,inputs=[]){
       // This opt-in is for a workbench with its own immutable file input.
       // File changes and identity/route cancellation still invalidate the result.
       if(preserveManual||independentInput)return;
-      revision++;
+      stopWaiting();revision++;
       if(edited||explicitPending){output.replaceChildren();displayedAction=null;status.textContent='证据或权威状态已变化，原结果已失效，请重新核验。';setScope('invalid','证据变化 · 原结果已清除');}
     });
     return button;
@@ -403,7 +427,7 @@ function importEvidence(label='选择历史证据 JSON',max=7*1024*1024){
 }
 function symbolInput(ctx){return input('text',researchCode(ctx),{inputmode:'numeric',maxlength:'6',pattern:'[0-9]{6}',placeholder:'六位证券代码'});}
 function symbolValue(el,optional=false){const value=el.value.trim();if(optional&&!value)return '';if(!/^\d{6}$/.test(value))throw Error('请输入六位证券代码。');return value;}
-function request(ctx,path,body){return ctx.api(path,body===undefined?{signal:ctx.signal}:{method:'POST',body,signal:ctx.signal});}
+function request(ctx,path,body,signal=ctx.signal){return ctx.api(path,body===undefined?{signal}:{method:'POST',body,signal});}
 
 function automaticMarket(ctx){
  const recovery=ctx.state?.marketRecovery,day=recovery?.referenceDay,points=recovery?.metrics||{};
@@ -800,6 +824,28 @@ function renderBacktestScopeReview(report){
 function backtest(ctx,experimentsOnly=false){
   return monitoredStudy(ctx,'/api/research/complete-run','完整实验任务',scoped=>backtestBench(scoped,experimentsOnly));
 }
+function checkScanReceipt(data,provenance,codes,stocks=null){
+  const inputs=data?.cacheEvidence,items=data?.result?.items;
+  const symbols=arr(inputs).map(row=>row?.symbol);
+  const skipped=stocks?[]:data?.skipped;
+  const returned=[...symbols,...arr(skipped).map(row=>row?.code)];
+  const sameSymbols=(a,b)=>a.length===b.length&&new Set(a).size===a.length&&a.every(code=>b.includes(code));
+  if(data?.ok!==true||data.verifiedLive!==false||data.provenance!==provenance||
+     !Array.isArray(inputs)||!Array.isArray(items)||!Array.isArray(skipped)||
+     returned.some(code=>!/^\d{6}$/.test(code||''))||new Set(returned).size!==returned.length||
+     codes.length&&!sameSymbols(returned,codes)||
+     !stocks&&(data.accepted!==inputs.length||data.selected!==returned.length)||
+     !sameSymbols(items.map(row=>row?.symbol),symbols)||data.result.screeningFunnel?.total!==symbols.length)
+    throw Error('扫描回执与本次来源或股票范围不符，请重新核对。');
+  if(stocks&&stocks.some(stock=>{
+    const item=inputs.find(row=>row.symbol===(stock.symbol||stock.code));
+    return !item||item.provider!==stock.feed?.source||item.observedAt!==stock.feed?.timestamp||
+       item.bars!==stock.bars.length||item.from!==(stock.bars[0].date??'未知')||
+       item.to!==(stock.bars.at(-1).date??'未知');
+  }))throw Error('扫描回执的原始价格观察范围或接收时间不一致。');
+  return data;
+}
+
 function backtestBench(ctx,experimentsOnly){
   const root=n('div',undefined,'fy-stack'),imported=importEvidence('导入历史研究数据'),codes=input('text','',{placeholder:'600519,000001'}),validate=input('checkbox'),linkedRules=input('checkbox'),quality=input('checkbox');
   const w=workbench(ctx,'历史实验','将选股、账本、收益、回撤和规则检验放在同一条证据链。回测不等于实际收益。',[imported.element,toolbar(field('验证公开规则',validate),field('加入联动规则',linkedRules),field('加入质量规则',quality))]);
@@ -812,7 +858,14 @@ function backtestBench(ctx,experimentsOnly){
     if(linkedRules.checked||quality.checked)payload.publicRuleAuditOptions={...(payload.publicRuleAuditOptions||{}),...(linkedRules.checked?{includeLinkedRules:true}:{}),...(quality.checked?{includeQualityRules:true}:{})};
     return request(ctx,'/api/research/complete-run',payload);
   },{kind:'primary'});
-  w.action('仅扫描形态与条件',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/research/scan',(i.history||i));});
+  w.action('仅扫描形态与条件',async turn=>{
+    const i=await historyInput();
+    if(!turn.current())return;
+    if(i.observation)return preview(i);
+    const payload=i.history||i;
+    const data=await request(ctx,'/api/research/scan',payload,turn.signal);
+    return checkScanReceipt(data,'user-uploaded-unverified',payload.stocks.map(stock=>stock.symbol||stock.code),payload.stocks);
+  },{query:true,clearOnRead:true,freezeAuto:true,isIndependentInput:()=>imported.chosen()});
   w.action('仅重建研究账本',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/research/ledger',(i.history||i));});
   w.action('原策略历史对照',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/reference-strategy-research',(i.history?i:{history:i}));});
   w.action('原策略同条件回放',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/research/complete-run',{...(i.history?i:{history:i}),includeStrategyComparison:true});},{freezeAuto:true,isIndependentInput:()=>imported.chosen()});
@@ -829,11 +882,13 @@ function backtestBench(ctx,experimentsOnly){
     return [...new Set(values)];
   };
   for(const [label,path]of [['内存形态扫描','cache-scan'],['内存账本实验','cache-ledger'],['磁盘形态扫描','disk-scan'],['磁盘账本实验','disk-ledger']]){
-    cache.action(label,()=>{
+    const scan=path.endsWith('-scan');
+    cache.action(label,turn=>{
       const values=cacheScope(false);
       const scope=values.length?{codes:values}:path.startsWith('cache')?{limit:50}:{};
       if(path==='disk-ledger'&&common.checked)scope.commonWindow=true;
-      return request(ctx,'/api/research/'+path,scope).then(data=>{
+      return request(ctx,'/api/research/'+path,scope,turn.signal).then(data=>{
+        if(scan)return checkScanReceipt(data,path==='disk-scan'?'persisted-unverified-cache':'server-memory-cache-unverified',values);
         if(values.length){
           const received=[...arr(data.cacheEvidence).map(x=>x.symbol),...arr(data.skipped).map(x=>x.code)];
           if(received.length!==values.length||!values.every(c=>received.includes(c))||
@@ -842,7 +897,7 @@ function backtestBench(ctx,experimentsOnly){
         }
         return data;
       });
-    });
+    },{query:scan,clearOnRead:scan,freezeAuto:scan});
   }
   cache.action('保存指定历史到磁盘',async()=>{
     const codes=cacheScope(true);

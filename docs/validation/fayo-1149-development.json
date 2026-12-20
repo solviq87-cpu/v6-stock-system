@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 733,
+    "已完成开发及验证": 744,
     "已完成开发、等待集成": 210,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 214,
+    "仍需实际开发": 203,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -197,7 +197,6 @@
         "FN082",
         "FN083",
         "RT004",
-        "RT041",
         "RT081",
         "RT082",
         "R14",
@@ -396,9 +395,6 @@
         "FD256",
         "FD257",
         "FD258",
-        "RT003",
-        "RT019",
-        "RT049",
         "EV09",
         "EV10"
       ]
@@ -473,23 +469,16 @@
         "C14",
         "C34",
         "C35",
-        "FN051",
-        "FN052",
         "FN061",
-        "FN064",
         "FN073",
         "FN074",
         "FN075",
         "FD052",
         "FD078",
-        "RT005",
-        "RT035",
         "RT053",
         "RT054",
         "RT055",
         "RT056",
-        "RT097",
-        "RT098",
         "SYS11"
       ]
     },
@@ -518,7 +507,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 280,
+  "candidateVerified": 291,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -3254,7 +3243,7 @@
     {
       "id": "C03",
       "signed": false,
-      "reviewProof": "fayo-1149-close-context.json",
+      "reviewProof": "fayo-1149-aggregate-access.json",
       "state": 4,
       "basis": "307 原号",
       "checks": [
@@ -3383,6 +3372,7 @@
     {
       "id": "C22",
       "signed": false,
+      "reviewProof": "fayo-1149-backtest-access.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -3462,6 +3452,7 @@
     {
       "id": "C34",
       "signed": false,
+      "reviewProof": "fayo-1149-recovery-access.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -3843,14 +3834,16 @@
     {
       "id": "FN051",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-boundaries-access.json",
+      "state": 1,
+      "basis": "临时编辑端两宽度原主题文件和完整汇总下载、空白字符保存及备份回读，拒绝无效及旧版，断线恢复另附"
     },
     {
       "id": "FN052",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-boundaries-access.json",
+      "state": 1,
+      "basis": "临时编辑端两宽度原主题文件和完整汇总下载、空白字符保存及备份回读，拒绝无效及旧版，断线恢复另附"
     },
     {
       "id": "FN053",
@@ -3930,8 +3923,9 @@
     {
       "id": "FN064",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-boundaries-access.json",
+      "state": 1,
+      "basis": "临时编辑端两宽度原主题文件和完整汇总下载、空白字符保存及备份回读，拒绝无效及旧版，断线恢复另附"
     },
     {
       "id": "FN065",
@@ -4186,6 +4180,7 @@
     {
       "id": "FN103",
       "signed": false,
+      "reviewProof": "fayo-1149-backtest-access.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -4198,6 +4193,7 @@
     {
       "id": "FN105",
       "signed": false,
+      "reviewProof": "fayo-1149-backtest-access.json",
       "proof": "fayo-1149-cache-chain.json",
       "state": 4,
       "basis": "307 原号",
@@ -4228,6 +4224,7 @@
     {
       "id": "FN108",
       "signed": false,
+      "reviewProof": "fayo-1149-backtest-access.json",
       "proof": "fayo-1149-cache-chain.json",
       "state": 4,
       "basis": "307 原号",
@@ -5575,10 +5572,10 @@
       "signed": false,
       "proof": "fayo-1149-indices.json",
       "fields": {
-        "C02": "ok",
         "C01": "ok",
-        "C17": "ok",
-        "C38": "ok"
+        "C02": "ok",
+        "C38": "ok",
+        "C17": "ok"
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合"
@@ -6890,10 +6887,11 @@
     {
       "id": "RT003",
       "signed": false,
-      "proof": "fayo-1149-read-delta.json",
+      "reviewProof": "fayo-1149-pool-actions.json",
+      "proof": "fayo-1149-boundaries-access.json",
       "read": "已读取",
-      "state": 4,
-      "basis": "307 原号"
+      "state": 1,
+      "basis": "休市双角色读取与编辑重算边界，非法方法及参数拒绝后恢复，无归档不报零；盘中命中另计"
     },
     {
       "id": "RT004",
@@ -6909,8 +6907,9 @@
     {
       "id": "RT005",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-recovery-access.json",
+      "state": 1,
+      "basis": "临时账户匿名及只读拒绝、拒绝后签码、短标识保护、撤权重放及独立回读"
     },
     {
       "id": "RT006",
@@ -7015,10 +7014,11 @@
     {
       "id": "RT019",
       "signed": false,
-      "proof": "fayo-1149-read-delta.json",
+      "reviewProof": "fayo-1149-pool-actions.json",
+      "proof": "fayo-1149-boundaries-access.json",
       "read": "已读取",
-      "state": 4,
-      "basis": "307 原号"
+      "state": 1,
+      "basis": "休市双角色读取与编辑重算边界，非法方法及参数拒绝后恢复，无归档不报零；盘中命中另计"
     },
     {
       "id": "RT020",
@@ -7137,8 +7137,9 @@
     {
       "id": "RT035",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-recovery-access.json",
+      "state": 1,
+      "basis": "临时账户匿名及只读拒绝、拒绝后签码、短标识保护、撤权重放及独立回读"
     },
     {
       "id": "RT036",
@@ -7175,9 +7176,11 @@
     {
       "id": "RT041",
       "signed": false,
+      "reviewProof": "fayo-1149-recovery-access.json",
+      "proof": "fayo-1149-radar-access.json",
       "read": "已读取",
-      "state": 4,
-      "basis": "307 原号"
+      "state": 1,
+      "basis": "原雷达双身份、错误视图拒绝、版本冲突、设置撤销和断线恢复；无实际通知"
     },
     {
       "id": "RT042",
@@ -7243,9 +7246,11 @@
     {
       "id": "RT049",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-actions.json",
+      "proof": "fayo-1149-boundaries-access.json",
       "read": "已读取",
-      "state": 4,
-      "basis": "307 原号"
+      "state": 1,
+      "basis": "休市双角色读取与编辑重算边界，非法方法及参数拒绝后恢复，无归档不报零；盘中命中另计"
     },
     {
       "id": "RT050",
@@ -7593,14 +7598,18 @@
     {
       "id": "RT097",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "reviewProof": "fayo-1149-recovery-access.json",
+      "proof": "fayo-1149-boundaries-access.json",
+      "state": 1,
+      "basis": "临时编辑端两宽度原主题文件和完整汇总下载、空白字符保存及备份回读，拒绝无效及旧版，断线恢复另附"
     },
     {
       "id": "RT098",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "reviewProof": "fayo-1149-recovery-access.json",
+      "proof": "fayo-1149-boundaries-access.json",
+      "state": 1,
+      "basis": "临时编辑端两宽度原主题文件和完整汇总下载、空白字符保存及备份回读，拒绝无效及旧版，断线恢复另附"
     },
     {
       "id": "RT099",
@@ -7883,12 +7892,14 @@
     {
       "id": "R14",
       "signed": false,
+      "reviewProof": "fayo-1149-radar-access.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "R15",
       "signed": false,
+      "reviewProof": "fayo-1149-radar-access.json",
       "state": 4,
       "basis": "307 原号"
     },

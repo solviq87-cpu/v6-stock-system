@@ -1,0 +1,103 @@
+{
+  "marketModuleDay": "2026-12-18",
+  "boundary": {
+    "anonymousDefaultGET": {
+      "http": 200,
+      "ok": null,
+      "locked": true
+    },
+    "anonymousDefaultPOST": {
+      "http": 200,
+      "ok": null,
+      "locked": true
+    },
+    "viewerDefaultGET": {
+      "http": 200,
+      "ok": false,
+      "locked": false
+    },
+    "viewerDefaultPOST": {
+      "http": 200,
+      "ok": false,
+      "locked": false
+    },
+    "viewerMarketFrame": {
+      "http": 200,
+      "ok": true,
+      "locked": false,
+      "frameAvailable": false
+    },
+    "editorMarketFrame": {
+      "http": 200,
+      "ok": true,
+      "locked": false,
+      "frameAvailable": false
+    },
+    "editorInvalidAction": {
+      "http": 400,
+      "ok": false,
+      "locked": false
+    },
+    "editorDuplicateSelector": {
+      "http": 400,
+      "ok": false,
+      "locked": false
+    },
+    "editorUnknownView": {
+      "http": 400,
+      "ok": false,
+      "locked": false
+    },
+    "editorWrongMethodScope": {
+      "http": 400,
+      "ok": false,
+      "locked": false
+    },
+    "editorLifecycle": {
+      "initialRevision": 0,
+      "savedRevision": 1,
+      "stale": {
+        "http": 409,
+        "ok": false,
+        "locked": false
+      },
+      "removedRevision": 2,
+      "active": 0,
+      "watchEvents": 0
+    }
+  },
+  "browser": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "originalRoute": {
+        "progress": "策略扫描进度\n\n该归档日期未保留扫描进度回执。",
+        "log": "公开运行日志 · 原始事件\n\n公开运行日志不可用；本进程不提供历史日志。"
+      },
+      "separateProducerReplay": {
+        "at": 1797772700387,
+        "sourceDay": "2026-12-18",
+        "inputCount": 5577,
+        "qualifyingRows": 0,
+        "log": "公开运行日志 · 原始事件\n\n仅本进程当日公开事件；不代表完整历史。\n\n2026/12/20 21:18:20 · 公开子批 0/5577 行合格 · 实算/缓存待核验\n\n原队列为空不等于全市场扫描完成。",
+        "progress": "策略扫描进度\n\n挂牌名册批次进度未知，待原回执。"
+      }
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "originalRoute": {
+        "progress": "策略扫描进度\n\n该归档日期未保留扫描进度回执。",
+        "log": "公开运行日志 · 原始事件\n\n公开运行日志不可用；本进程不提供历史日志。"
+      },
+      "separateProducerReplay": {
+        "at": 1797772700387,
+        "sourceDay": "2026-12-18",
+        "inputCount": 5577,
+        "qualifyingRows": 0,
+        "log": "公开运行日志 · 原始事件\n\n仅本进程当日公开事件；不代表完整历史。\n\n2026/12/20 21:18:20 · 公开子批 0/5577 行合格 · 实算/缓存待核验\n\n原队列为空不等于全市场扫描完成。",
+        "progress": "策略扫描进度\n\n挂牌名册批次进度未知，待原回执。"
+      }
+    }
+  ]
+}

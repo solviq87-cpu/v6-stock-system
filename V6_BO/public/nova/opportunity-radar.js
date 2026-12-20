@@ -42,14 +42,14 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
  const evidence=!preview||expandEvidence;
  const receiptPanel=createRadarReceiptPanel(ctx,{preview:!evidence});
  const filters=h('div',{class:'fy-inline fy-radar-filters'},query,category,order);
- const filterDisclosure=compactControls?h('details',{class:'fy-details fy-radar-filter-disclosure'},h('summary',{},'筛选、排序与扫描范围'),filters,receiptPanel.host):null;
+ const filterDisclosure=compactControls?h('details',{class:'fy-details fy-radar-filter-disclosure'},h('summary',{},'筛选、排序与扫描范围'),filters):null;
  const counts=h('p',{class:'fy-muted','aria-live':'polite'}),summary=h('summary',{},'机会、筛选与跟踪'),content=h('div',{},
-  ctx.readOnlyPreview?button('重新读取雷达快照',()=>ctx.refresh(false),'quiet'):button('刷新雷达',async()=>{try{const reply=await ctx.api('/api/refresh',{method:'POST',body:{module:'stocks'},signal:ctx.signal});if(reply.ok===false)throw Error(reply.error);await ctx.refresh(false);}catch(e){receipt.textContent=e.message;}},'quiet'),button('形态、强度与样本外研究',()=>ctx.navigate('lab','backtest'),'quiet'),filterDisclosure||filters,status,compactControls?null:receiptPanel.host,body);
+  ctx.readOnlyPreview?button('重新读取雷达快照',()=>ctx.refresh(false),'quiet'):button('刷新雷达',async()=>{try{const reply=await ctx.api('/api/refresh',{method:'POST',body:{module:'stocks'},signal:ctx.signal});if(reply.ok===false)throw Error(reply.error);await ctx.refresh(false);}catch(e){receipt.textContent=e.message;}},'quiet'),button('形态、强度与样本外研究',()=>ctx.navigate('lab','backtest'),'quiet'),filterDisclosure||filters,status,receiptPanel.host,body);
  const coverageText=preview?h('p',{class:'fy-muted'}):null;
  const marketOverview=button('查看原行情总览',()=>ctx.navigate('pulse','market-overview'),'quiet');
  const coverage=preview?h('details',{class:'fy-details'},h('summary',{},'采样范围与原行情时点'),coverageText,marketOverview):null;
- if(coverage)content.append(coverage);
- else content.insertBefore(marketOverview,receiptPanel.host.parentElement===content?receiptPanel.host:status);
+ if(coverage)(filterDisclosure||content).append(coverage);
+ else content.insertBefore(marketOverview,receiptPanel.host);
  const disclosure=preview?h('details',{class:'fy-details fy-radar-preview',open:true},summary,content):null;let chosen=false,hadPlans=null;summary.addEventListener('click',()=>{chosen=true;});
  const host=h('section',{class:'fy-panel fy-section fy-opportunity-radar','aria-label':'盘中新机会','data-opportunity-radar':true},
   h('header',{},h('h2',{},'实时机会雷达'),button('查看全部盘中记录',()=>ctx.navigate('opportunities','intraday'),'quiet')),counts,disclosure||content);
