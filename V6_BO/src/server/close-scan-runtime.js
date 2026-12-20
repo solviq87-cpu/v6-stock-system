@@ -7,14 +7,15 @@ const flags={historicalOnly:true,canTrade:false,canNotify:false,decisionUsable:f
  liveCertified:false,completeForScope:false,fullMarketVerified:false};
 
 function summary(scan){
- const {day,knownAt,snapshotId,counts,ruleCoverage,sources}=scan;
- return {...flags,day,knownAt,snapshotId,counts,ruleCoverage,sources,chartable:scan.reportedBars?.size,priorDay:scan.priorDay,shortHistories:scan.shortBars?.slice(0,50),turnoverConflicts:scan.excluded?.slice(0,50),turnoverChecks:scan.reconciled?.slice(0,50),sectorLeaders:scan.sectors?.top||[]};
+ const {day,knownAt,snapshotId,counts,ruleCoverage,sources,market}=scan;
+ return {...flags,day,knownAt,snapshotId,counts,ruleCoverage,sources,market,chartable:scan.reportedBars?.size,priorDay:scan.priorDay,shortHistories:scan.shortBars?.slice(0,50),turnoverConflicts:scan.excluded?.slice(0,50),turnoverChecks:scan.reconciled?.slice(0,50),sectorLeaders:scan.sectors?.top||[]};
 }
 // Only attach historical evidence to the HTTP copy, never to the live
 // strategy context. A retained session always takes precedence.
 function display(state,breadth,scan){
  if(!scan||!breadth||state.marketClock?.trading!==false||state.closeSession?.archiveOnlyRead!==true||
    scan.day!==breadth.day||state.closeSession.day!==scan.day||state.snapshotDay&&state.snapshotDay!==scan.day||
+   !scan.market||Object.entries(scan.market).some(([key,value])=>breadth[key]!==value)||
    breadth.observed!==scan.counts.observed||breadth.observed!==breadth.adv+breadth.dec+breadth.flat)return {};
  const closeScan=summary(scan),session=state.closeSession,cards=session.cards;
  const result={closeScan};

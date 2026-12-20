@@ -94,3 +94,21 @@ test('C20 uses finalScore and the strategy pack, preserving counter-evidence and
  assert.match(breadth(snapshot),/25.00%/);
  snapshot.quotes.changeUnknown=0;assert.equal(breadth(snapshot),'');
 });
+
+test('archive view retries only explicit worker contention while still authorized, never a write or export',async()=>{
+ const {readWorkspaceReceipt}=require('../src/server/research-workspace-job');
+ const payload={action:'view',archive:true,export:false,query:{symbol:'600418'},now:123};
+ let calls=0;
+ const options={active:()=>true,read:async value=>{
+  assert.equal(value,payload);
+  return ++calls===1?{ok:false,code:'WORKSPACE_BUSY'}:{ok:true,asOf:value.now};
+ }};
+ assert.deepEqual(await readWorkspaceReceipt(payload,options),{ok:true,asOf:123});
+ for(const patch of [{input:{}},{guardWorkspaceWrite:true},{decisionPlan:{}},{export:true},{workspaceWrite:true}]){
+  await assert.rejects(readWorkspaceReceipt({...payload,...patch},options),/只支持读取/);
+ }
+ assert.equal(calls,2);
+ const denied=await readWorkspaceReceipt(payload,{...options,active:()=>false});
+ assert.equal(denied.httpStatus,403);
+ assert.equal(calls,2);
+});

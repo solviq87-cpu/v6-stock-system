@@ -4,13 +4,18 @@ import {createCandleInspector} from './stock-timeline.js';
 
 // Presentation over checked original rows. No fetching, signal scoring or
 // history filling. Drawer callers retain their existing viewport default.
-export function historicalCandleChart(rows,events=[],onEvent,{selectedDate,onSelect,active,containerWidth}={}) {
+export function historicalCandleChart(rows,events=[],onEvent,{selectedDate,onSelect,active,containerWidth,intraday=false}={}) {
  if(!rows.length)return empty('没有可绘制的真实 K 线','历史不足时不补画示意走势。');
  const viewport=Number.isFinite(containerWidth)&&containerWidth>0?Math.max(240,Math.min(960,containerWidth-20)):
   Math.max(240,Math.min(640,(document.querySelector('.fy-stock-drawer')?.clientWidth||globalThis.innerWidth||640)-64));
- rows=rows.slice(-(viewport<400?55:90));
+ const visible=viewport<400?55:90;
+ const offset=Math.max(0,rows.length-visible),samples=rows;
+ rows=samples.slice(offset);
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 '+viewport+' 290');svg.setAttribute('role','img');svg.setAttribute('aria-label','实际历史K线与成交量');
- const high=Math.max(...rows.map(r=>r.high)),low=Math.min(...rows.map(r=>r.low)),spread=high-low,width=(viewport-70)/rows.length;
+ const averages=intraday?[]:[5,10,20].map(window=>movingAverages(samples,window).slice(offset));
+ const averagesInView=averages.flatMap(series=>series.map(row=>row.value).filter(Number.isFinite));
+ const high=Math.max(...rows.map(r=>r.high),...averagesInView),low=Math.min(...rows.map(r=>r.low),...averagesInView);
+ const spread=high-low,width=(viewport-70)/rows.length;
  const y=value=>spread===0?132.5:230-(value-low)/spread*195,maxVolume=Math.max(1,...rows.map(r=>Number.isFinite(r.volume)?r.volume:0));
  function add(tag,attrs,text){const node=document.createElementNS(svg.namespaceURI,tag);for(const[k,v]of Object.entries(attrs))node.setAttribute(k,String(v));if(text)node.textContent=text;svg.append(node);return node;}
  for(let i=0;i<(spread===0?1:5);i++){const price=low+spread*i/4,yy=y(price);add('line',{x1:16,x2:viewport-50,y1:yy,y2:yy,stroke:'var(--sf-chart-grid,#465063)','stroke-dasharray':'3 6'});add('text',{x:viewport-44,y:yy+4,fill:'var(--sf-chart-muted,#bec4d5)','font-size':10},format(price));}
@@ -31,8 +36,8 @@ export function historicalCandleChart(rows,events=[],onEvent,{selectedDate,onSel
    point.addEventListener('click',()=>onEvent(list));point.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onEvent(list);}});
   }
  }
- for(const [j,window]of [5,10,20].entries()){const average=movingAverages(rows,window);const points=average.map((item,i)=>item.value==null?null:(18+(i+.5)*width)+','+y(item.value)).filter(Boolean);if(points.length>1)add('polyline',{points:points.join(' '),fill:'none',stroke:['var(--sf-chart-ma5,#f5b4d9)','var(--sf-chart-ma10,#b6a1ff)','var(--sf-chart-ma20,#88d0d8)'][j],'stroke-width':1.4});}
- for(const i of new Set([0,Math.floor(rows.length/2),rows.length-1]))add('text',{x:Math.min(viewport-90,18+i*width),y:289,fill:'var(--sf-chart-muted,#bec4d5)','font-size':10},rows[i].date);
+ for(const [j,average]of averages.entries()){const points=average.map((item,i)=>item.value==null?null:(18+(i+.5)*width)+','+y(item.value)).filter(Boolean);if(points.length>1)add('polyline',{points:points.join(' '),fill:'none',stroke:['var(--sf-chart-ma5,#f5b4d9)','var(--sf-chart-ma10,#b6a1ff)','var(--sf-chart-ma20,#88d0d8)'][j],'stroke-width':1.4});}
+ for(const i of new Set([0,Math.floor(rows.length/2),rows.length-1]))add('text',{x:Math.min(viewport-90,18+i*width),y:289,fill:'var(--sf-chart-muted,#bec4d5)','font-size':10},intraday?rows[i].date.slice(11):rows[i].date);
  const vertical=add('line',{y1:12,y2:275,stroke:'var(--sf-chart-accent,#c2b8ff)','stroke-dasharray':'3 3','pointer-events':'none'});
  const horizontal=add('line',{x1:16,x2:viewport-50,stroke:'var(--sf-chart-accent,#c2b8ff)','stroke-dasharray':'3 3','pointer-events':'none'});
  const cursor=add('circle',{r:3.5,fill:'var(--sf-chart-accent,#c2b8ff)','pointer-events':'none'});
@@ -48,5 +53,5 @@ export function historicalCandleChart(rows,events=[],onEvent,{selectedDate,onSel
   const matrix=svg.getScreenCTM?.();if(!matrix||!svg.createSVGPoint)return;
   try{const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;const x=p.matrixTransform(matrix.inverse()).x;inspector.select(Math.floor((x-18)/width),true);}catch{/* noninvertible or detached chart */}
  });
- return h('figure',{class:'fy-candle-workbench'},h('div',{class:'fy-candle-legend'},h('span',{},'历史价格（元）'),h('span',{},'MA 5 / 10 / 20 根'),h('span',{},'阳线 / 阴线 / 平价 · 沿当前配色')),svg,inspector.host);
+ return h('figure',{class:'fy-candle-workbench'},h('div',{class:'fy-candle-legend'},h('span',{},'历史价格（元）'),!intraday&&h('span',{},'MA 5 / 10 / 20 根'),h('span',{},'阳线 / 阴线 / 平价 · 沿当前配色')),svg,inspector.host);
 }

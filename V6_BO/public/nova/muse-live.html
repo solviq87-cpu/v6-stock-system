@@ -166,7 +166,12 @@ section,[id^=REVIEW],[id^=R0]{scroll-margin-top:80px}
       </select>
       <span class="meta" id="metaKline">未查询。无数据不绘假图；串股/身份不一致不绘制。</span>
     </div>
-    <button id="btnKFull">K线全屏</button><span id="maLegend"></span><canvas id="chart" width="1000" height="280" aria-label="K线图"></canvas>
+    <button id="btnKRetry" type="button" hidden>重试当前周期</button><button id="btnKFull">K线全屏</button><span id="maLegend"></span><canvas id="chart" width="1000" height="280" aria-label="K线图"></canvas>
+    <div id="chartFocus" hidden>
+      <label for="chartFocusDate">历史日线核查</label>
+      <select id="chartFocusDate"></select>
+      <p id="chartFocusResult" class="meta" role="status"></p>
+    </div>
     <div id="outBasis"></div>
   </section>
 
@@ -272,7 +277,7 @@ import { deriveFocusRoster } from './muse-focus-roster.mjs';
 import { normalizeStockCode } from './muse-code-normalize.mjs';
 import { runRoutedCoreChain } from './muse-source-core-bridge.mjs'; // 多源并行桥真进候选核心链调用
 import { redactText, stripSensitive } from './muse-wiring-sensitive.mjs';
-import { payloadRejection, observationSimulated } from './muse-wiring-state.mjs';
+import { payloadRejection, observationSimulated, simulatedMarker } from './muse-wiring-state.mjs';
 import { deriveCoreInputs } from './muse-core-chain.mjs'; // 核心链经多源桥 runRoutedCoreChain 调用
 import { linkFourDomainCore } from './muse-radar-review-paper-risk-core.mjs';
 import { runMarketPoolStockFlow, createFlowArchive } from './muse-flow-market-pool-stock.mjs';
@@ -749,6 +754,14 @@ async function apiGet(route) {
     } finally { clearTimeout(timer); }
   }
   if (probePath === '/api/state') data = historicalDisplay(projectStateRead(data).state);
+  if (probePath === '/api/analyze' && data?.ok === true && !simulatedMarker(data)) {
+    const {fourteenReview: review, ...quote} = data;
+    // Only isolate the native non-actionable review. All other refusal signals remain fatal.
+    if (review?.status === 'unavailable' && review.retrospective === true &&
+        review.canTrade === false && review.canTrain === false && review.canNotify === false &&
+        typeof review.reason === 'string' && review.reason.trim() && Object.keys(review).length === 6 &&
+        !('reviewUnavailableReason' in quote)) data = {...quote, reviewUnavailableReason:review.reason};
+  }
   if (businessRejected(data)) {
     throw new Error(redactText(data?.error?.message ?? data?.error ?? data?.reason ?? '业务拒绝'));
   }
@@ -775,6 +788,7 @@ function clearAll(reason) {
   $('metaSearch').textContent = '未登录或授权失效，未搜索。';
   updateHash(); // selectedPool/Code 已清,hash 同步清空防刷新复活旧选择
   setIdentity();
+  $('btnKRetry').hidden=true;clearChartFocus();
   $('outMarket').innerHTML = ''; $('outPools').innerHTML = ''; $('outPoolRows').innerHTML = '';
   $('outSearch').innerHTML = ''; $('outStock').innerHTML = ''; $('outBasis').innerHTML = '';
   drawKline([]);
@@ -1027,7 +1041,50 @@ function drawKline(rows,canvas=$('chart')) {
 }
 
 import {stockCloseBinding} from './stock-close-binding.mjs';
+function clearChartFocus() {
+  $('chartFocus').hidden = true;
+  $('chartFocusDate').onchange = null;
+  $('chartFocusDate').replaceChildren();
+  $('chartFocusResult').textContent = '';
+}
+function mountChartFocus(code, data, snapshot, active) {
+  const quality=data.dataQuality;
+  if(quality?.securityIdentity!=='matched'||typeof quality.source!=='string'||
+     !Number.isSafeInteger(quality.receivedAt)||quality.receivedAt<=0||quality.receivedAt>Date.now())return;
+  const bars=new Map(data.rows.map(bar=>[bar.date,bar]));
+  const field=$('chartFocusDate'),output=$('chartFocusResult');
+  field.replaceChildren(new Option('选择交易日',''),...[...bars.keys()].reverse().map(date=>new Option(date,date)));
+  $('chartFocus').hidden=false;
+  let request=0;
+  field.onchange=async()=>{
+    const turn=++request,date=field.value,bar=bars.get(date);
+    if(!bar||!active()){output.textContent='';return;}
+    const volume=Number.isSafeInteger(bar.volumeShares)&&bar.volumeShares>=0?bar.volumeShares.toLocaleString('zh-CN')+' 股':'未知';
+    const base=date+' · 收盘 '+fmt(bar.close)+' 元 · 成交量 '+volume;
+    output.textContent=base+' · 核对同日依据…';
+    try{
+      const query=new URLSearchParams({code,date});
+      const batch=snapshot||data.closeSnapshotId;
+      if(batch){query.set('day',data.rows.at(-1).date);query.set('snapshot',batch);}
+      const marks=await apiGet('/api/kline-marks?'+query);
+      if(!active()||turn!==request||field.value!==date)return;
+      const anchor=marks?.focusBar;
+      if(marks?.ok!==true||marks.code!==code||marks.asOf!==date||![date,date.replaceAll('-','')].includes(marks.focus?.date)||anchor?.date!==date||
+         (batch&&marks.closeSnapshotId!==batch)||
+         marks.priceBasis!==data.priceBasis||marks.historySource!==quality.source||marks.historyReceivedAt!==quality.receivedAt||
+         !['open','high','low','close','volumeShares'].every(key=>anchor[key]===bar[key]))
+        throw Error('日线与标记回执不一致');
+      const flow=marks.flowObservation||marks.flow?'有同日资金流记录':(marks.flowWhy||'资金流未知');
+      output.textContent=base+' · '+flow+(typeof marks.focus.brief==='string'?' · '+marks.focus.brief:'');
+    }catch{
+      if(active()&&turn===request&&field.value===date)
+        output.textContent=base+' · 同日标记待核对 · 资金流未知';
+    }
+  };
+}
+
 async function selectStock(code, source) {
+  $('btnKRetry').hidden=true;clearChartFocus();
   invalidateDerived(); // H5: 换股/重查先清流程/核心链/校验区并递增代际
   // H6: 同步清 lastKline 三件套+analyze(含无效代码路径),等待期
   // resize/流程/核心链不得复用旧股/旧周期 K 线行。
@@ -1115,6 +1172,7 @@ async function selectStock(code, source) {
                .map(([k, v]) => `${k}=${fmt(v)}`).join(' · ') || '—' : av.ma]]
           .map(([k, v]) => `<div><span>${escapeHtml(k)}</span>${esc(v)}</div>`).join('') +
         '</div>';
+      if(aRes.d.reviewUnavailableReason) $('metaStock').textContent+=' · 十四条件不可用（'+aRes.d.reviewUnavailableReason+'），仅供回看';
       setStep(3, 'done', code + ' ' + fmt(av.name));
     }
   }
@@ -1123,6 +1181,7 @@ async function selectStock(code, source) {
   let klineNote = '';
   let klineLastDay = null, klineFresh = 'unknown';
   if (!kRes.ok) {
+    $('btnKRetry').hidden=false;
     $('metaKline').innerHTML = '<span class="err">K线查询失败：' + escapeHtml(errText(kRes.e)) + '</span>';
     drawKline([]); lastKlineRows = []; lastKlineCode = null; lastKlinePeriod = null;
     setStep(4, '', 'K线查询失败');
@@ -1159,6 +1218,8 @@ async function selectStock(code, source) {
         `跳过无效行 ${agg.skipped} · hasMore=${fmt(kv.hasMore)} · ${kv.amountLabel}` +
         `（amountMethod=${fmt(kv.amountMethod)}）· learningEligible=${fmt(kv.learningEligible)} · 状态=${kv.state}` +
         ` · 末根=${fmt(klineLastDay)} · 交易日=${fmt(tradeDay)} · 新鲜度=${klineFresh}${klineFresh !== 'fresh' ? '（降级，不计当日依据）' : ''}`;
+      if(period==='day')mountChartFocus(code,kRes.d,snapshot,
+        ()=>!stale()&&requestedIdentity===gen.identity&&requestedMarket===gen.market);
       const tailBar = fetchedDayBars?.rows?.at(-1), quality = fetchedDayBars?.dataQuality;
       if (period === 'day' && tailBar?.date === klineLastDay && klineLastDay === (preferReported ? archivedDay : tradeDay) &&
           quality?.amountMethod === 'reported' && quality.amountUnit === 'CNY' &&
@@ -1248,13 +1309,14 @@ async function selectStock(code, source) {
 // ---- 搜索 ----
 async function doSearch() {
   const kw = $('inSearch').value.trim();
-  if (!kw) { $('metaSearch').textContent = '请输入搜索关键词。'; return; }
   const g = searchSess.begin(kw);
+  if (!kw) { $('outSearch').replaceChildren(); $('metaSearch').textContent = '请输入搜索关键词。'; return; }
+  const current=()=>searchSess.isCurrent(g,kw)&&$('inSearch').value.trim()===kw;
   $('metaSearch').textContent = '搜索中…';
   $('outSearch').innerHTML = '';
   try {
     const d = await apiGet('/api/search?q=' + encodeURIComponent(kw));
-    if (!searchSess.isCurrent(g, kw)) return;
+    if (!current()) return;
     const items = Array.isArray(d?.items) ? d.items.slice(0, 15) : [];
     $('metaSearch').textContent = items.length ? `命中 ${items.length} 条（至多 15）` : '无匹配，如实显示。';
     $('outSearch').innerHTML = items.map((x, i) =>
@@ -1262,12 +1324,12 @@ async function doSearch() {
     $('outSearch').querySelectorAll('button[data-i]').forEach((b) => {
       b.onclick = () => {
         const ctx = searchSess.select(items[+b.dataset.i], 'candidate-search');
-        if (ctx.code) { $('inCode').value = ctx.code; selectStock(ctx.code, 'search'); }
+        if (ctx?.code) { $('inCode').value = ctx.code; selectStock(ctx.code, 'search'); }
         else $('metaSearch').textContent = '该结果无有效 6 位代码，不跳转。';
       };
     });
   } catch (e) {
-    if (searchSess.isCurrent(g, kw)) {
+    if (current()) {
       $('metaSearch').innerHTML = '<span class="err">搜索失败：' + escapeHtml(errText(e)) + '</span>';
     }
   }
@@ -1287,6 +1349,11 @@ document.querySelectorAll('[data-go]').forEach((b) => {
 [['step1', 'secMarket'], ['step2', 'secPools'], ['step3', 'secStock'], ['step4', 'secKline']]
   .forEach(([s, sec]) => { $(s).onclick = () => $(sec).scrollIntoView({ behavior: 'smooth' }); });
 $('btnSearch').onclick = doSearch;
+$('inSearch').addEventListener('input', () => {
+  searchSess.invalidate();
+  $('outSearch').replaceChildren();
+  $('metaSearch').textContent = '输入代码或名称后搜索。';
+});
 $('inSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); });
 
 $('btnFlow').onclick = async () => {
@@ -1537,10 +1604,12 @@ $('btnScanFull').onclick = () => {
     { fallbackCodes: Object.keys(rosterFromFetched().roster ?? {}) }));
 };
 $('btnStock').onclick = () => selectStock($('inCode').value.trim(), 'manual');
+$('btnKRetry').onclick = () => { if (selectedCode) void selectStock(selectedCode, 'period-change'); };
 $('inCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btnStock').click(); });
 $('inCode').addEventListener('input', () => {
   if ($('inCode').value.trim() !== selectedCode) {
     selectedCode = null;
+    $('btnKRetry').hidden=true;clearChartFocus();
     gen.stock++; gen.kline++;
     invalidateDerived(); updateHash();
     $('metaStock').textContent = '输入已变化，旧股结果失效，请重新查询。';
@@ -1775,6 +1844,11 @@ function resolveCardPayload() {
         loadedDayShanghai && loadedDayShanghai !== todayShanghai()
         ? '；已跨日过期（取数日' + loadedDayShanghai + '），请刷新全部' : '') };
 }
+import {cardWorkspace} from './card-workspaces.mjs';
+function originalCardLink(id) {
+  const href = sessionAuthenticated === true && cardWorkspace(id, sessionRole);
+  return href ? ' <a data-original-card="' + esc(id) + '" href="' + esc(href) + '">打开工作区</a>' : '';
+}
 $('btnCard').onclick = async () => {
   $('outCard').innerHTML = '';
   const gCard = ++gen.card, gIdentityCard = gen.identity;
@@ -1817,7 +1891,7 @@ $('btnCard').onclick = async () => {
     const noEv = validateNoEvidenceCard(id, payload, { role: sessionRole ?? 'unknown' });
     if (noEv.status !== 'not-in-scope') {
       $('outCard').innerHTML = '<p class="meta">' + esc(id) + ' 状态 ' + esc(noEv.status) +
-        '（无字段契约，仅状态判定，待主工程补契约）' + tierText + evidenceText + p2a52Text + gapText + sourceText + '</p>'; return;
+        '（无字段契约，仅状态判定，待主工程补契约）' + tierText + evidenceText + p2a52Text + gapText + sourceText + originalCardLink(id) + '</p>'; return;
     }
     const bound = validateBoundCard(id, payload);
     const boundText = bound.status === 'no-contract' ? ''
@@ -1829,7 +1903,7 @@ $('btnCard').onclick = async () => {
     $('outCard').innerHTML = '<p class="meta">' + esc(id) + ' 状态 ' + esc(r.state) +
       '（模拟契约核，不计真实验收）字段 ' + esc(r.summary?.total ?? 0) +
       '，missing ' + esc(r.summary?.missing ?? 0) + '，invalid ' + esc(r.summary?.invalid ?? 0) + boundText +
-      '；RT095 ' + esc(rt.state) + '（待主工程裁决）' + tierText + evidenceText + p2a52Text + gapText + sourceText + '</p>';
+      '；RT095 ' + esc(rt.state) + '（待主工程裁决）' + tierText + evidenceText + p2a52Text + gapText + sourceText + originalCardLink(id) + '</p>';
   } finally {
     if (gCard === gen.card) {
       $('btnCard').disabled = false; $('btnCardAll').disabled = false;
@@ -1865,7 +1939,7 @@ $('btnCardAll').onclick = async () => {
     const rows = feed.perCard.map((v) => {
       const g = gapById.get(v.cardId);
       const downgraded = !ctxAll.roster && v.verdict === 'consumed-offline';
-      return '<tr><td>' + esc(v.cardId) + '</td><td>' + esc(v.name ?? '—') +
+      return '<tr><td>' + esc(v.cardId) + originalCardLink(v.cardId) + '</td><td>' + esc(v.name ?? '—') +
         '</td><td>' + esc(downgraded ? 'undetermined（绑定未核降级）' : v.verdict) +
         '</td><td>' + esc(v.complex.consumedIds.length + '/' + v.complex.total) +
         '</td><td>' + esc(v.complex.undeterminedIds.join(',') || '—') +

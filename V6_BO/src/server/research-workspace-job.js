@@ -386,7 +386,10 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
 async function readWorkspaceReceipt(payload,{active,read=runWorkspaceJob}){
  const templates=payload.action==='evidence-workbench'&&payload.query?.mode==='templates'&&
    Object.keys(payload.query).length===1&&Object.keys(payload).every(key=>['action','roots','query'].includes(key));
- if(Object.hasOwn(payload,'input')||(!templates&&!['shortline','home-account-read','evolution','radar-next-session-read','radar-strategy-cohort-read'].includes(payload.action)))throw Error('只支持读取原档案');
+ const view=payload.action==='view'&&payload.export===false&&!requiresCommitPermit(payload)&&
+   !payload.decisionPlan&&!payload.workspaceWrite&&payload.query&&typeof payload.query==='object'&&
+   Object.keys(payload).every(key=>['action','root','query','archive','accounts','quotes','now','detectionSource','export'].includes(key));
+ if(Object.hasOwn(payload,'input')||(!templates&&!view&&!['shortline','home-account-read','evolution','radar-next-session-read','radar-strategy-cohort-read'].includes(payload.action)))throw Error('只支持读取原档案');
  const authority=noticeAuthorityVersion(),current=()=>noticeAuthorityVersion()===authority&&active();
  const revoked={ok:false,httpStatus:403,error:'读取期间身份已变化'};
  let reply;

@@ -5,6 +5,7 @@ const {readBoundedJson}=require('./bounded-evidence-json');
 const {matchingVolume,reviewSecurity,comparableHistory}=require('./local-close-review');
 const {readContext}=require('./close-stock-context');
 const {localReviewContext}=require('./local-close-breadth');
+const {quoteRecordId}=require('./quote-observation-view');
 const {createHash}=require('node:crypto');
 const path=require('node:path');
 const A=require('../../analysis');
@@ -180,6 +181,7 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
   }
   if(!eligible)continue;
   if(!row){counts[invalid?'invalidHistory':'missingHistory']++;continue;}
+  row.quoteRecordId=quoteRecordId(q);
   allRows.push(row);
   counts.evaluated++;
   sources[row.historySource]=(sources[row.historySource]||0)+1;
@@ -247,7 +249,9 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
    knownAt=Math.max(knownAt,at);
   }
  }
- const snapshotId=createHash('sha256').update(JSON.stringify({day,knownAt,priorDay,excluded,shortBars,counts,items,candidates,ruleCoverage,sources,learning,sectors,receipts:receipts.length?receipts:undefined,reconciled:reconciled.length?reconciled:undefined,benchmark:benchmark||undefined,reportedBars:[...reportedBars]})).digest('hex').slice(0,24);
- return {day,knownAt,snapshotId,priorDay,excluded,shortBars,counts,ruleCoverage,sources,totalSignals,items,candidates,learning,sectors,benchmark,contexts:contexts.byCode,reconciled,reportedBars};
+ const market={day,source:breadth.source,quoteAt:breadth.quoteAt,knownAt:breadth.knownAt,
+  observed:breadth.observed,total:breadth.total,adv:breadth.adv,dec:breadth.dec,flat:breadth.flat};
+ const snapshotId=createHash('sha256').update(JSON.stringify({day,knownAt,market,priorDay,excluded,shortBars,counts,items,candidates,ruleCoverage,sources,learning,sectors,receipts:receipts.length?receipts:undefined,reconciled:reconciled.length?reconciled:undefined,benchmark:benchmark||undefined,reportedBars:[...reportedBars]})).digest('hex').slice(0,24);
+ return {day,knownAt,market,snapshotId,priorDay,excluded,shortBars,counts,ruleCoverage,sources,totalSignals,items,candidates,learning,sectors,benchmark,contexts:contexts.byCode,reconciled,reportedBars};
 }
 module.exports={prescreen,buildCloseScan,evaluate,reportedHistory};

@@ -131,7 +131,7 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
  const selected=h('div',{class:'fy-stack','aria-live':'polite'});
  const host=section('证据联动与决策回放','按北京时间、原始来源和实际归档截点读取；所有价格均为历史研究，禁止用于当前执行。',
    h('div',{class:'fy-grid'},field('证券代码',stock),field('回放截点',at),field('日期窗口',window),field('同期板块',board)),
-   h('div',{class:'fy-inline'},loadButton,button('返回当前时点',()=>{pinned=null;at.value='';invalidate();},'quiet')),status,toggleBar,
+   h('div',{class:'fy-inline'},loadButton,button('返回当前时点',()=>{pinned=null;at.value='';invalidateOrigin();},'quiet')),status,toggleBar,
    field('缩放可见窗口',zoom),zoomText,display,selected);
  host.dataset.evidenceReplay='true';
  if(ctx.role!=='edit'){loadButton.disabled=true;status.textContent='私有历史证据需要已授权编辑身份。';return host;}
@@ -139,6 +139,11 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
  function invalidate(){
   turn++;request?.abort();data=null;display.replaceChildren();selected.replaceChildren();selectedDay=null;loadButton.disabled=false;
   status.textContent='条件已改变，请重新读取；旧股票和旧日期的响应不会覆盖当前视图。';
+ }
+ function invalidateOrigin(){
+  boardValue='';
+  board.replaceChildren(h('option',{value:''},'默认已归档板块'));
+  invalidate();
  }
  // Keep navigation preferences, never private evidence or execution prices.
  // A return visit must reread and match the original archive before restoring.
@@ -184,7 +189,7 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
   b.setAttribute('aria-pressed','true');toggleButtons.set(key,b);toggleBar.append(b);
  }
  zoom.addEventListener('input',paint);
- at.addEventListener('input',()=>{pinned=null;invalidate();});stock.addEventListener('input',()=>{boardValue='';pinned=null;invalidate();});
+ at.addEventListener('input',()=>{pinned=null;invalidateOrigin();});stock.addEventListener('input',()=>{pinned=null;invalidateOrigin();});
  window.addEventListener('change',()=>{if(data)load();else invalidate();});board.addEventListener('change',()=>{boardValue=board.value;load();});
  signal?.addEventListener('abort',()=>{invalidate();status.textContent='研究视图已关闭';},{once:true});
  if(signal){globalThis.addEventListener('offline',()=>{invalidate();status.textContent='连接已离线，私有回放已清空，请重新读取。';},{signal});globalThis.addEventListener('resize',paint,{signal});}

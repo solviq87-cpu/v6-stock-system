@@ -19815,9 +19815,9 @@ function reviewRecommendationNews(row,now=Date.now(),retry=0){
     if(checked.latest!==state.latest)return retry<1?reviewRecommendationNews(row,now,retry+1):unknown('NEWS_CHANGED_DURING_REVIEW');
     const evidence=item.current.evidence,at=evidence.publishedAt,received=evidence.receivedAt,recorded=item.current.recordedAt;
     if(!Number.isSafeInteger(at)||at<=0||at>now||!Number.isSafeInteger(received)||received<at||received>now||
-      !Number.isSafeInteger(recorded)||recorded>now)return unknown(item.negative?'NEGATIVE_NEWS_TIME_UNKNOWN':'NEWS_EVENT_TIME_UNKNOWN');
+      !Number.isSafeInteger(recorded)||recorded<received||recorded>now)return unknown(item.negative?'NEGATIVE_NEWS_TIME_UNKNOWN':'NEWS_EVENT_TIME_UNKNOWN');
     if(!item.negative||new Date(at+28800000).toISOString().slice(0,10)<firstDate)continue;
-    matches.push({eventId:item.id,eventHash:item.current.eventHash,source:evidence.source,publishedAt:at,
+    matches.push({eventId:item.id,eventHash:item.current.eventHash,source:evidence.source,publishedAt:at,receivedAt:received,knownAt:recorded,
       association:direct?'direct-security':'explicit-sector',sectors:via,sectorBasis:sectorBasis.filter(item=>via.includes(item.value))});
   }
   // Unbound legacy negatives are not confirmed facts, but must not be silently
@@ -26768,8 +26768,8 @@ function handle(req, res, u, body) {
       try {
         const params=u.searchParams;
         if(params.has('snapshot')&&(!focusDate||!closeScanRuntime||
-           ['snapshot','day'].some(k=>params.getAll(k).length!==1)||params.get('day').replace(/-/g,'')!==focusDate))
-          throw Error('请重新选择同日收盘批次');
+           ['snapshot','day'].some(k=>params.getAll(k).length!==1)||params.get('day').replace(/-/g,'')<focusDate))
+          throw Error('请选择包含该日的收盘批次');
         const archived=params.has('snapshot')?closeScanRuntime.chart(code,params.get('day'),params.get('snapshot')):null;
         const {rows,history}=archived||await detailBars(code);
         if (!rows.length) return json(res, { ok: false, error: '暂无K线数据', code });
@@ -26977,7 +26977,9 @@ function handle(req, res, u, body) {
     const code=u.searchParams.get('code');
     if(!/^\d{6}$/.test(code||''))return json(res,{ok:false,error:'需要六位股票代码'});
     const row=S.candidatePool.find(row=>row.code===code)||S.stocks.find(row=>row.code===code)||{code};
-    return json(res,{ok:true,...reviewRecommendationNews(row)});
+    const checkedAt=Date.now();
+    const review=reviewRecommendationNews(row,checkedAt);
+    return json(res,{ok:true,...review,coverage:newsRiskSnapshotView(checkedAt)},req);
   }
   if (p === '/api/quote-cross-check') {
     if(!requireEditor(res,req.__tok,req))return;
@@ -27383,6 +27385,11 @@ function handle(req, res, u, body) {
   }
   // ---- 开发者锁路由：设置密码 / 解锁 / 改密 / 锁状态 / 受保护的源码读写 ----
   if (p === '/api/lock/status') {
+    res.setHeader('Cache-Control','private, no-store');
+    if(req.method!=='GET'){
+      res.writeHead(405,{'Allow':'GET','Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'仅支持 GET 查询'}));
+    }
     const tok0 = req.__tok || (u.searchParams && u.searchParams.get('token')) || '';
     const role0 = isLocalReq(req) ? 'edit' : roleOf(tok0, clientIp(req));
     // 「为什么又要我重新登录」的自证字段：世代号每 +1 就把之前签发的所有令牌作废。
@@ -28362,9 +28369,12 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const reply=(value,status=200)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
     if(!isEditorReq(req,req.__tok))return reply({ok:false,error:'私有研究记录需要编辑权限'},403);
     const options=stockObservationOptions(),workspace=require('./src/core/research-workspace'),root=workspace.rootOf(options);
-    const job=payload=>require('./src/server/research-workspace-job').runWorkspaceJob(
-      {...payload,...(req.method==='POST'?{guardWorkspaceWrite:true}:{})},
-      {authorize:()=>isEditorReq(req,req.__tok)&&!isReplica(),connected:()=>res.destroyed!==true}
+    const jobs=require('./src/server/research-workspace-job');
+    const connected=()=>!res.destroyed&&isEditorReq(req,req.__tok);
+    const job=payload=>(req.method==='GET'&&payload.action==='view'&&!payload.export
+      ?jobs.readWorkspaceReceipt(payload,{active:connected,read:value=>jobs.runWorkspaceJob(value,{connected})})
+      :jobs.runWorkspaceJob({...payload,...(req.method==='POST'?{guardWorkspaceWrite:true}:{})},
+        {authorize:()=>isEditorReq(req,req.__tok)&&!isReplica(),connected})
     ).then(result=>{
       if(!isEditorReq(req,req.__tok))return reply({ok:false,error:'研究授权已失效，请重新登录'},403);
       const {httpStatus,...value}=result;reply(value,httpStatus||(result.ok?200:422));
@@ -28665,6 +28675,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const memoryRoot=process.env.V6_STOCK_INTELLIGENCE_DIR||path.join(__dirname,'data','stock-intelligence-memory');
     if(p==='/api/research/stock-memory'){
       if(req.method!=='GET')return reply(405,{ok:false,error:'仅允许GET'});
+      if(u.searchParams.getAll('symbol').length!==1||u.searchParams.getAll('token').length>1||
+         [...u.searchParams.keys()].some(k=>!['symbol','token'].includes(k))||
+         u.searchParams.has('token')&&u.searchParams.get('token')!==req.__tok)
+        return reply(400,{ok:false,error:'请使用当前登录身份读取唯一证券'});
       const symbol=u.searchParams.get('symbol');
       if(!/^\d{6}$/.test(symbol||''))return reply(400,{ok:false,error:'需要六位股票代码'});
       return require('./src/server/linked-intelligence-job').runLinkedIntelligenceJob({symbol},{memoryRoot,action:'read-memory'}).then(result=>reply(result.ok?200:422,result));
@@ -29284,6 +29298,11 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     });
   }
   if (p === '/api/shortline') {
+    res.setHeader('Cache-Control','private, no-store');
+    if(req.method!=='GET'){
+      res.writeHead(405,{'Allow':'GET','Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'仅支持 GET 查询'}));
+    }
     // 短线速览：情绪周期 + 趋势择时 + 短线候选股（2026-11-02 合并自短线系统）
     // handle() 非 async，用 Promise 链
     if(archiveOnly)return replyArchive('shortline');
@@ -30332,6 +30351,21 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       if (['reset','setInitial','setInitialKeep','toggle','repairPositions','archivePhantomTrades'].includes(c.action) &&
           !['pre','pool'].includes(c.account)) return json(res,{ok:false,error:'请明确指定有效模拟账户'});
       const key = c.account === 'pre' ? 'pre' : 'pool';
+      // Compare the exact account presented at confirmation. saveLegacy also
+      // checks the revision under its original writer lock.
+      const maintenance=['reset','setInitial','setInitialKeep','repairPositions','archivePhantomTrades'].includes(c.action);
+      if(maintenance){
+        if([...u.searchParams.keys()].some(k=>k!=='token'))
+          return json(res,{ok:false,error:'模拟维护仅接受正文中的账户和操作'},req);
+        if(['expectedEnabled','expectedRevision','expectedFingerprint'].some(k=>Object.hasOwn(c,k))){
+          const book=authority[key]?.book;
+          if(isReplica()||!book||typeof c.expectedEnabled!=='boolean'||c.expectedEnabled!==PAPER[key].enabled||
+             !Number.isSafeInteger(c.expectedRevision)||c.expectedRevision<1||c.expectedRevision!==book.revision||
+             typeof c.expectedFingerprint!=='string'||!c.expectedFingerprint||c.expectedFingerprint!==book.fingerprint)
+            return json(res,{ok:false,error:'模拟账户或实例已变化，请重新读取后确认'},req);
+        }
+      }
+      const maintenanceReceipt=()=>({accountId:key,replica:isReplica(),revision:isReplica()?null:_paperAuthorityRevision[key]});
       if(c.action==='queuePlan'||c.action==='cancelConditionalOrder'){
         return (async()=>{try{
           if(isReplica())throw Error('副本不能创建或撤销主实例条件单');
@@ -30408,7 +30442,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         //    这次操作（以及之后所有买卖）在重启后全部蒸发。以前 savePaper(c.action,key) 的返回值没人看，
         //    落盘失败照样回 ok:true。现在失败就抛，由外层 catch 把原因回给用户并提示重试。
         if (!savePaper(c.action,key)) throw new Error('模拟盘已重置，但没能写入 paper.json');
-        json(res, { ok: true, msg: `模拟盘${PAPER_CFG[key].name}已重置为${PAPER_CFG[key].initial}元` });
+        json(res, { ok: true, ...maintenanceReceipt(), msg: `模拟盘${PAPER_CFG[key].name}已重置为${PAPER_CFG[key].initial}元` });
         syncUpstream('/api/paper', c);
         return;
       }
@@ -30425,7 +30459,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         PAPER_CFG[key].initial = amt;
         PAPER[key] = { cash: amt, realized: 0, enabled: PAPER[key].enabled !== false, positions: {}, trades: [] };
         if (!savePaper(c.action,key)) throw new Error('本金已改，但没能写入 paper.json');
-        json(res, { ok: true, msg: `模拟盘${PAPER_CFG[key].name}本金已设为 ${amt.toLocaleString('zh-CN')} 元（持仓与交易记录已清空）` });
+        json(res, { ok: true, ...maintenanceReceipt(), msg: `模拟盘${PAPER_CFG[key].name}本金已设为 ${amt.toLocaleString('zh-CN')} 元（持仓与交易记录已清空）` });
         syncUpstream('/api/paper', c);
         return;
       }
@@ -30440,7 +30474,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         }
         PAPER_CFG[key].initial = amt;
         if (!savePaper(c.action,key)) throw new Error('本金已修正，但没能写入 paper.json');
-        json(res, { ok: true, msg: `模拟盘${PAPER_CFG[key].name}本金已修正为 ${amt.toLocaleString('zh-CN')} 元（持仓与记录保留）` });
+        json(res, { ok: true, ...maintenanceReceipt(), msg: `模拟盘${PAPER_CFG[key].name}本金已修正为 ${amt.toLocaleString('zh-CN')} 元（持仓与记录保留）` });
         syncUpstream('/api/paper', c);
         return;
       }
@@ -30483,7 +30517,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         if (r.changed > 0) {
           if (!savePaper(c.action,key)) throw new Error('持仓已修复，但没能写入 paper.json');
         }
-        json(res, { ok: true, changed: r.changed, notes: r.notes, msg: `持仓修复 · 变更 ${r.changed} 项` });
+        json(res, { ok: true, ...maintenanceReceipt(), changed: r.changed, notes: r.notes, msg: `持仓修复 · 变更 ${r.changed} 项` });
         syncUpstream('/api/paper', c);
         return;
       }
@@ -30503,7 +30537,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         if (r.changed > 0) {
           if (!savePaper(c.action,key)) throw new Error('幽灵流水已归档，但没能写入 paper.json');
         }
-        json(res, { ok: true, changed: r.changed, notes: r.notes, msg: `幽灵流水归档 · 变更 ${r.changed} 项` });
+        json(res, { ok: true, ...maintenanceReceipt(), changed: r.changed, notes: r.notes, msg: `幽灵流水归档 · 变更 ${r.changed} 项` });
         syncUpstream('/api/paper', c);
         return;
       }

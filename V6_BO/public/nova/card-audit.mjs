@@ -1,3 +1,5 @@
+import {cardWorkspace} from './card-workspaces.mjs';
+import {newsRiskFacts,newsRiskReceipt} from './news-risk-receipt.mjs';
 import {learningCardFacts} from './learning-readout.mjs';
 import {coverageFacts} from './coverage-readout.mjs';
 const coveragePaths=new Set(['/api/system/readiness','/api/research/deep']);
@@ -134,13 +136,15 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     if(labels)labelFacts(raw,state.closeScan);
     if(digest)digestFacts(state,raw);
     if(close)checkedPage(path,state.closeScan,raw);
-    const value=path==='/api/investment-assistant'?assistantAuditReadout(raw):
+    if(path==='/api/stock-news-risk'&&raw?.code!==code)throw Error('新闻证据与所选证券不一致');
+    const value=path==='/api/stock-news-risk'&&raw?.status!=='unknown'?newsRiskReceipt(raw,code):
+     path==='/api/investment-assistant'?assistantAuditReadout(raw):
      path==='/api/lock/pending-list'?pendingCounts(raw):
      path==='/api/reference-indexes'?projectReferenceIndexes(raw,date):raw;
     if(coveragePaths.has(path))coverageFacts(path,raw);
     if(raw?.ok===true)diagnostics.set(path,raw);
     active.throwIfAborted();
-    if((path==='/api/kline'||path==='/api/stock-news-risk')&&value?.code!==code){
+    if(path==='/api/kline'&&value?.code!==code){
      failures.set(path,'证券代码不匹配');
      progress(++done,total);
      continue;
@@ -210,6 +214,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
   let facts;
   try{
    facts=reviewCardFacts(cardId,table,raw,{code,date,scan:state.closeScan});
+   if(raw['/api/stock-news-risk'])facts.push(...newsRiskFacts(raw['/api/stock-news-risk'],code));
    if(cardId==='C32')facts.push(...learningCardFacts(cardId,raw));
    for(const path of coveragePaths)if(table[path])facts.push(...coverageFacts(path,table[path]));
    if(cardId==='C09'&&raw['/api/risk-workbench'])facts.push(...riskAuditReadout(raw['/api/risk-workbench'],code));
@@ -252,10 +257,12 @@ export function cardAuditPanel(ctx){
    day=report.day;
    status.textContent=report.code+' · 系统日期 '+day+' · 查询交易日 '+(report.date||'待核')+' · 以下为字段核验结果，数据时点以各卡来源为准。';
    for(const card of report.cards){
+    const destination=cardWorkspace(card.cardId,ctx.role);
     const ok=card.fields.filter(f=>f.state==='ok').length;
     const summary=card.fields.length?'字段符合 '+ok+'/'+card.fields.length:card.cardId==='C36'?'本机偏好':card.facts.length?'查看专项核验':'无逐字段契约';
     list.append(h('details',{class:'fy-details',dataset:{cardAudit:card.cardId}},
      h('summary',{},card.cardId+' '+card.name+' · '+summary+(card.issues?' · 待核对 '+card.issues:'')),
+     destination?h('a',{href:destination},'打开工作区'):null,
      card.facts.map(line=>h('p',{},line)),
      card.routes.map(r=>h('p',{},r.path+' · '+r.reason)),
      card.fields.map(f=>h('p',{},f.route+' · '+f.field+' · '+f.state+(f.empty?' · 暂无个人记录，不计实值':''))),

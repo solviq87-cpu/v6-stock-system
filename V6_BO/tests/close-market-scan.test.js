@@ -53,6 +53,31 @@ test('score and match cursors cannot cross scopes or generations',async()=>{
  assert.deepEqual(display(state,{day},scan),{});
 });
 
+test('the close chain rejects a same-day market sample with changed breadth',async()=>{
+ const {checkedPage,closeUrl,matchedCloseMarket}=await import('../public/nova/close-scan-panel.mjs');
+ const market={day,source:'腾讯收盘行情 · 新浪名册',quoteAt:at,knownAt:at,observed:2,total:3,adv:1,dec:0,flat:1};
+ const breadth={...market,kind:'local-close-breadth',canTrade:false,canNotify:false};
+ const q={code:'600000',tradeDate:day,price:10,priceBasis:'unadjusted',quoteSource:'tencent',quoteAt:at,receivedAt:at};
+ const row={...q,quoteRecordId:require('../src/core/quote-observation-view').quoteRecordId(q),
+  rawScore:20,unknown:[5],hit:[{id:2,text:'缩量上涨'}],indicators:[],historyReceivedAt:at,historyThrough:day,
+  historicalOnly:true,canTrade:false,canNotify:false,liveCertified:false,decisionUsable:false};
+ const scan={items:[row],candidates:[],day,market,knownAt:at,snapshotId:'a'.repeat(24),counts:{
+  observed:2,roster:3,unobserved:1,evaluated:1,scored:0,prescreened:0,matched:1,
+  outsideBoard:0,excludedByPolicy:0,invalidHistory:0,missingHistory:1,missingCapital:0}};
+ const state={closeScan:summary(scan),marketClock:{trading:false},closeSession:{archiveOnlyRead:true,day},
+  localCloseBreadth:breadth};
+ const path='/api/v6/matches';
+ assert.equal(display(state,breadth,scan).closeScan.snapshotId,scan.snapshotId);
+ assert.equal(matchedCloseMarket(state).market,market);
+ assert.equal(closeUrl(path,state,day),path+'?scope=close&day='+day+'&limit=50');
+ const changed={...breadth,adv:2,flat:0};
+ assert.equal(closeUrl(path,{...state,localCloseBreadth:changed},day),null);
+ assert.deepEqual(display(state,changed,scan),{});
+ const first=page(scan,'matches');
+ assert.equal(checkedPage(path,state.closeScan,first).items[0].quoteRecordId,row.quoteRecordId);
+ assert.throws(()=>checkedPage(path,state.closeScan,{...first,items:[{...first.items[0],quoteRecordId:null}]}));
+});
+
 test('label rollup only pairs real subsequent bars, never counts a terminal close',async()=>{
  const {closeLabels}=require('../src/core/close-labels');
  const {labelFacts}=await import('../public/nova/close-labels.mjs');

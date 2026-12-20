@@ -1,0 +1,346 @@
+[
+  {
+    "width": 1440,
+    "touch": false,
+    "actions": {
+      "setInitialKeep": {
+        "receipt": {
+          "ok": true,
+          "accountId": "pre",
+          "replica": false,
+          "revision": 3,
+          "msg": "模拟盘B·预选盘本金已修正为 121,440 元（持仓与记录保留）"
+        },
+        "readback": {
+          "accountId": "pre",
+          "cash": 500000,
+          "initial": 121440,
+          "enabled": false,
+          "tradesTotal": 0,
+          "trackingRevision": 3,
+          "trackingFingerprint": "61bdc7884f2b9a33cc56846cbef2d9b16a3ea63b24f67443d45f1d4a0d12df4b"
+        }
+      },
+      "reset": {
+        "receipt": {
+          "ok": true,
+          "accountId": "pre",
+          "replica": false,
+          "revision": 4,
+          "msg": "模拟盘B·预选盘已重置为121440元"
+        },
+        "readback": {
+          "accountId": "pre",
+          "cash": 121440,
+          "initial": 121440,
+          "enabled": false,
+          "tradesTotal": 0,
+          "trackingRevision": 4,
+          "trackingFingerprint": "fed8c8f54b819248908e726e655369cf4b17090d93153ef218c29223490c08a8"
+        }
+      },
+      "setInitial": {
+        "receipt": {
+          "ok": true,
+          "accountId": "pre",
+          "replica": false,
+          "revision": 5,
+          "msg": "模拟盘B·预选盘本金已设为 131,440 元（持仓与交易记录已清空）"
+        },
+        "readback": {
+          "accountId": "pre",
+          "cash": 131440,
+          "initial": 131440,
+          "enabled": false,
+          "tradesTotal": 0,
+          "trackingRevision": 5,
+          "trackingFingerprint": "aeaa944f4f9396e8a6c7ce6301c941c123075280a93ea1c919bbb7c3152d99a4"
+        }
+      },
+      "repairPositions": {
+        "receipt": {
+          "ok": true,
+          "accountId": "pre",
+          "replica": false,
+          "revision": 5,
+          "changed": 0,
+          "notes": [],
+          "msg": "持仓修复 · 变更 0 项"
+        },
+        "readback": {
+          "accountId": "pre",
+          "cash": 131440,
+          "initial": 131440,
+          "enabled": false,
+          "tradesTotal": 0,
+          "trackingRevision": 5,
+          "trackingFingerprint": "aeaa944f4f9396e8a6c7ce6301c941c123075280a93ea1c919bbb7c3152d99a4"
+        }
+      },
+      "archivePhantomTrades": {
+        "receipt": {
+          "ok": true,
+          "accountId": "pre",
+          "replica": false,
+          "revision": 5,
+          "changed": 0,
+          "notes": [
+            "流水与账户一致，无需归档"
+          ],
+          "msg": "幽灵流水归档 · 变更 0 项"
+        },
+        "readback": {
+          "accountId": "pre",
+          "cash": 131440,
+          "initial": 131440,
+          "enabled": false,
+          "tradesTotal": 0,
+          "trackingRevision": 5,
+          "trackingFingerprint": "aeaa944f4f9396e8a6c7ce6301c941c123075280a93ea1c919bbb7c3152d99a4"
+        }
+      },
+      "first": {
+        "revision": 6,
+        "cash": 131450,
+        "event": {
+          "eventId": "paper50-1440",
+          "actionId": "paper50-action",
+          "sourceRecordId": "paper50-local-row",
+          "symbol": "600000",
+          "kind": "cash-dividend",
+          "source": "imported",
+          "provider": "isolated-test-not-official",
+          "effectiveDate": "2026-12-20",
+          "publishedAt": "2026-12-18T20:09:43+08:00",
+          "expectedQuantity": 0,
+          "expectedCostBasis": 0,
+          "cashDelta": 10,
+          "shareDelta": 0,
+          "basisDelta": 0,
+          "realizedPnl": 10,
+          "requestHash": "f6ec928707b6b8a3817a9dcccf2b69a88ac7266a95734ed3cdffc5c372151579",
+          "verifiedExternal": false,
+          "amountContractVersion": 1,
+          "accountRevision": 6
+        }
+      },
+      "duplicate": {
+        "revision": 6,
+        "cash": 131450,
+        "event": {
+          "eventId": "paper50-1440",
+          "actionId": "paper50-action",
+          "sourceRecordId": "paper50-local-row",
+          "symbol": "600000",
+          "kind": "cash-dividend",
+          "source": "imported",
+          "provider": "isolated-test-not-official",
+          "effectiveDate": "2026-12-20",
+          "publishedAt": "2026-12-18T20:09:43+08:00",
+          "expectedQuantity": 0,
+          "expectedCostBasis": 0,
+          "cashDelta": 10,
+          "shareDelta": 0,
+          "basisDelta": 0,
+          "realizedPnl": 10,
+          "requestHash": "f6ec928707b6b8a3817a9dcccf2b69a88ac7266a95734ed3cdffc5c372151579",
+          "verifiedExternal": false,
+          "amountContractVersion": 1,
+          "accountRevision": 6
+        }
+      }
+    },
+    "viewer_private_requests": 0,
+    "viewer_anonymous_mutations": "rejected",
+    "date": "2026-12-18",
+    "archiveStatus": "missing",
+    "unchanged_other": true,
+    "simulated_fills": 0,
+    "brokerConnected": false
+  },
+  {
+    "width": 390,
+    "touch": true,
+    "actions": {
+      "setInitialKeep": {
+        "receipt": {
+          "ok": true,
+          "accountId": "pre",
+          "replica": false,
+          "revision": 3,
+          "msg": "模拟盘B·预选盘本金已修正为 120,390 元（持仓与记录保留）"
+        },
+        "readback": {
+          "accountId": "pre",
+          "cash": 500000,
+          "initial": 120390,
+          "enabled": false,
+          "tradesTotal": 0,
+          "trackingRevision": 3,
+          "trackingFingerprint": "cfdaca4feae5f434a3eb60def7637a3c9706798897d7902b3be3c79afe6cd2fc"
+        }
+      },
+      "reset": {
+        "receipt": {
+          "ok": true,
+          "accountId": "pre",
+          "replica": false,
+          "revision": 4,
+          "msg": "模拟盘B·预选盘已重置为120390元"
+        },
+        "readback": {
+          "accountId": "pre",
+          "cash": 120390,
+          "initial": 120390,
+          "enabled": false,
+          "tradesTotal": 0,
+          "trackingRevision": 4,
+          "trackingFingerprint": "015722d4480f98ab3c0572e9290eef61d4c9b1a27204916fb89b23a185b86700"
+        }
+      },
+      "setInitial": {
+        "receipt": {
+          "ok": true,
+          "accountId": "pre",
+          "replica": false,
+          "revision": 5,
+          "msg": "模拟盘B·预选盘本金已设为 130,390 元（持仓与交易记录已清空）"
+        },
+        "readback": {
+          "accountId": "pre",
+          "cash": 130390,
+          "initial": 130390,
+          "enabled": false,
+          "tradesTotal": 0,
+          "trackingRevision": 5,
+          "trackingFingerprint": "af07db941b28035850c7a3f7f8e639b01be0aacde0fc9e17c155d64dfd213bcf"
+        }
+      },
+      "repairPositions": {
+        "receipt": {
+          "ok": true,
+          "accountId": "pre",
+          "replica": false,
+          "revision": 5,
+          "changed": 0,
+          "notes": [],
+          "msg": "持仓修复 · 变更 0 项"
+        },
+        "readback": {
+          "accountId": "pre",
+          "cash": 130390,
+          "initial": 130390,
+          "enabled": false,
+          "tradesTotal": 0,
+          "trackingRevision": 5,
+          "trackingFingerprint": "af07db941b28035850c7a3f7f8e639b01be0aacde0fc9e17c155d64dfd213bcf"
+        }
+      },
+      "archivePhantomTrades": {
+        "receipt": {
+          "ok": true,
+          "accountId": "pre",
+          "replica": false,
+          "revision": 5,
+          "changed": 0,
+          "notes": [
+            "流水与账户一致，无需归档"
+          ],
+          "msg": "幽灵流水归档 · 变更 0 项"
+        },
+        "readback": {
+          "accountId": "pre",
+          "cash": 130390,
+          "initial": 130390,
+          "enabled": false,
+          "tradesTotal": 0,
+          "trackingRevision": 5,
+          "trackingFingerprint": "af07db941b28035850c7a3f7f8e639b01be0aacde0fc9e17c155d64dfd213bcf"
+        }
+      },
+      "first": {
+        "revision": 6,
+        "cash": 130400,
+        "event": {
+          "eventId": "paper50-390",
+          "actionId": "paper50-action",
+          "sourceRecordId": "paper50-local-row",
+          "symbol": "600000",
+          "kind": "cash-dividend",
+          "source": "imported",
+          "provider": "isolated-test-not-official",
+          "effectiveDate": "2026-12-20",
+          "publishedAt": "2026-12-18T20:13:11+08:00",
+          "expectedQuantity": 0,
+          "expectedCostBasis": 0,
+          "cashDelta": 10,
+          "shareDelta": 0,
+          "basisDelta": 0,
+          "realizedPnl": 10,
+          "requestHash": "77b0fc5f01ec7cde115cb05d4d7cc238e2075989abdcdf2aef482afe1cca7d88",
+          "verifiedExternal": false,
+          "amountContractVersion": 1,
+          "accountRevision": 6
+        }
+      },
+      "duplicate": {
+        "revision": 6,
+        "cash": 130400,
+        "event": {
+          "eventId": "paper50-390",
+          "actionId": "paper50-action",
+          "sourceRecordId": "paper50-local-row",
+          "symbol": "600000",
+          "kind": "cash-dividend",
+          "source": "imported",
+          "provider": "isolated-test-not-official",
+          "effectiveDate": "2026-12-20",
+          "publishedAt": "2026-12-18T20:13:11+08:00",
+          "expectedQuantity": 0,
+          "expectedCostBasis": 0,
+          "cashDelta": 10,
+          "shareDelta": 0,
+          "basisDelta": 0,
+          "realizedPnl": 10,
+          "requestHash": "77b0fc5f01ec7cde115cb05d4d7cc238e2075989abdcdf2aef482afe1cca7d88",
+          "verifiedExternal": false,
+          "amountContractVersion": 1,
+          "accountRevision": 6
+        }
+      },
+      "rejectedOrder": {
+        "sequence": 2,
+        "previousHash": "012576bf435c9489fe55260995a063723e371bb70061c7a764d6375344406836",
+        "at": 1797768795358,
+        "action": "submit",
+        "request": {
+          "orderId": "paper50-order-390",
+          "eventId": null,
+          "symbol": "600000",
+          "side": "buy",
+          "strategyId": null,
+          "quantity": 1,
+          "limitPrice": 1,
+          "tradeDate": "2026-12-18",
+          "quoteFingerprint": null
+        },
+        "inputFingerprint": "2ddf2ad2f25c6c1e6ac2d16836e5a629ae9fb7c6dc38e0759220590b0940cc68",
+        "valuationFingerprint": null,
+        "policyVersion": null,
+        "accountRevision": 6,
+        "reasonCodes": [
+          "BUSINESS_REJECTED"
+        ],
+        "riskInput": null,
+        "fingerprint": "d774a3b16ac7834b16dc58ea753b824133a713bb7d6d1913fdc3594f6baaa4e2"
+      }
+    },
+    "viewer_private_requests": 0,
+    "viewer_anonymous_mutations": "rejected",
+    "date": "2026-12-18",
+    "archiveStatus": null,
+    "unchanged_other": true,
+    "simulated_fills": 0,
+    "brokerConnected": false
+  }
+]

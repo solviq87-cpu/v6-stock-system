@@ -1,0 +1,70 @@
+// Project the original drawer receipts without a separate provider or market loop.
+import {normalizeCandles,aggregateCandles} from './market-evidence.js';
+
+export const stockChartPeriods=[
+ ['5m','5 分钟'],['15m','15 分钟'],['30m','30 分钟'],['60m','60 分钟'],
+ ['day','日 K'],['week','周 K'],['month','月 K'],['year','年 K'],
+];
+export const isMinuteChart=period=>['5m','15m','30m','60m'].includes(period);
+
+function roll(rows){
+ const first=rows[0],last=rows.at(-1);
+ const sum=rows.every(row=>Number.isFinite(row.volume))?rows.reduce((total,row)=>total+row.volume,0):null;
+ return {date:last.date,open:first.open,close:last.close,high:Math.max(...rows.map(row=>row.high)),
+  low:Math.min(...rows.map(row=>row.low)),volume:Number.isFinite(sum)?sum:null};
+}
+
+export function historicalStockPeriod(rows,period){
+ if(period!=='week')return aggregateCandles(rows,period);
+ const weeks=new Map();
+ for(const row of normalizeCandles(rows)){
+  const date=new Date(row.date+'T00:00:00Z');
+  date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);
+  const monday=date.toISOString().slice(0,10);
+  if(!weeks.has(monday))weeks.set(monday,[]);
+  weeks.get(monday).push(row);
+ }
+ return [...weeks.values()].map(roll);
+}
+
+export function stockMinutePeriod(raw,{code,day,period,now=Date.now()}){
+ if(!/^\d{6}$/.test(code)||!isMinuteChart(period)||!Array.isArray(raw))return {rows:[]};
+ const width=parseInt(period,10),groups=new Map();
+ const closeTime=Date.parse(day+'T15:00:00+08:00');
+ if(!Number.isFinite(closeTime)||closeTime>now||new Date(closeTime+28800000).toISOString().slice(0,10)!==day)return {rows:[]};
+ const secid=(code.startsWith('6')?'1.':'0.')+code;
+ for(const row of raw){
+  if(row?.code!==code||row.role!=='stock'||row.priceBasis!=='unadjusted'||row.volumeUnit!=='shares'||
+     !['1m','5m'].includes(row.period)||(row.secid!=null&&row.secid!==secid)||
+     typeof row.date!=='string'||row.date.slice(0,10)!==day||!/^\d{4}-\d\d-\d\d \d\d:[0-5]\d$/.test(row.date)||
+     typeof row.source!=='string'||!row.source.trim()||!Number.isSafeInteger(row.knownAt)||row.knownAt<closeTime||row.knownAt>now||
+     ![row.open,row.high,row.low,row.close].every(value=>Number.isFinite(value)&&value>0)||
+     row.low>Math.min(row.open,row.close)||row.high<Math.max(row.open,row.close))continue;
+  const [hours,mins]=row.date.slice(11).split(':').map(Number);
+  const minute=hours*60+mins,origin=minute>570&&minute<=690?570:minute>780&&minute<=900?780:null;
+  const step=parseInt(row.period,10);
+  if(origin===null||(minute-origin)%step)continue;
+  const key=JSON.stringify([row.source,row.period,row.knownAt]);
+  if(!groups.has(key))groups.set(key,{source:row.source,step,receivedAt:row.knownAt,byMinute:new Map(),conflicts:new Set()});
+  const group=groups.get(key),prior=group.byMinute.get(minute);
+  const bar={...row,volume:Number.isSafeInteger(row.volume)&&row.volume>=0?row.volume:null};
+  if(prior&&['open','high','low','close','volume'].some(field=>prior[field]!==bar[field]))group.conflicts.add(minute);
+  group.byMinute.set(minute,bar);
+ }
+ let best={rows:[]};
+ for(const group of groups.values()){
+  const rows=[];
+  for(const start of [570,780]){
+   for(let end=start+width;end<=start+120;end+=width){
+    const window=[];
+    for(let minute=end-width+group.step;minute<=end;minute+=group.step){
+     if(group.conflicts.has(minute)||!group.byMinute.has(minute))break;
+     window.push(group.byMinute.get(minute));
+    }
+    if(window.length===width/group.step)rows.push(roll(window));
+   }
+  }
+  if(rows.length>best.rows.length)best={rows,source:group.source,step:group.step,receivedAt:group.receivedAt};
+ }
+ return best;
+}

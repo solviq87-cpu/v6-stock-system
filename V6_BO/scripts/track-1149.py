@@ -605,6 +605,76 @@ def build():
     proofs.update(dict.fromkeys(learning_tasks,learning_file))
     verified_batch=access_actions|access_fields|diagnostic_tasks|risk_tasks|learning_tasks
     require(verified_batch<=tasks.keys()-signed-trading-external-outside,'工作流与锁定项重叠')
+    # Independent wall-clock receipts. Weekend news is never joined to Friday's closing batch.
+    def receipt(name):
+        file='fayo-1149-'+name+'.json'
+        return file,json.loads(read(file))
+    news_file,news=receipt('news-receipts')
+    path='/api/stock-news-risk'
+    require(path in tasks['RT100']['独立验收对象'] and news['routes']=={path:'已读取'}
+            and not any(path in tasks[k]['独立验收对象'] for k in fields)
+            and news['status']=='blocked' and news['canRecommend'] is False
+            and news['coverage']['columnsComplete'] and news['coverage']['verified'] is False
+            and len({m['eventHash'] for m in news['matches']})==len(news['matches'])==4
+            and all(m['publishedAt']<=m['receivedAt']<=m['knownAt']<=news['coverage']['checkedAt']
+                    and m['association']=='direct-security' for m in news['matches'])
+            and set(news['denied'])=={'anonymous','duplicate','POST','viewer-refresh'}
+            and {x['role'] for x in news['checks']}=={'view','edit'}
+            and all({c['id'] for c in x['cards'] if c['reason']=='已读取' and '暂停推荐' in ''.join(c['facts'])}
+                    =={'C06','C19'} for x in news['checks']),'新闻风控回执或拒绝路径不完整')
+    routes['RT100']=news['routes'][path]
+    links_file,links=receipt('card-destinations')
+    require({r['width'] for r in links}=={390,1440} and all(r['links']==40 and
+            set(r['rendered'])=={'C10','C24','C27','C28','C30'} for r in links),'卡片原入口不完整')
+    maintenance_file,maintenance=receipt('paper-maintenance')
+    require({x['width'] for x in maintenance}=={390,1440},'模拟双宽缺失')
+    for x in maintenance:
+        base=120000+x['width']
+        require(x['unchanged_other'] and not x['brokerConnected'] and x['viewer_anonymous_mutations']=='rejected',
+                '模拟维护越界')
+        for rev,(action,initial,cash) in enumerate([('setInitialKeep',base,500000),('reset',base,base),
+                                                    ('setInitial',base+10000,base+10000)],3):
+            operation=x['actions'][action]
+            ack,book=operation['receipt'],operation['readback']
+            require(ack['ok'] and ack['accountId']==book['accountId']=='pre' and ack['revision']==book['trackingRevision']==rev
+                    and book['initial']==initial and book['cash']==cash,'模拟账本回读不一致')
+    study_file,study=receipt('research-workspaces')
+    require(set(study['widths'])=={'390','1440'},'研究双宽缺失')
+    for width,x in study['widths'].items():
+        replay=x['C40']
+        require(not x['pageErrors'] and x['FN079']['symbols']==['002077','600519'] and x['FN079']['barCounts']==[120,120]
+                and replay['symbols']==['600519','002077'] and replay['versions']==[4,0,0]
+                and replay['replayRows']==14 and replay['replayRun']==x['C24']['run']
+                and x['FN085']['symbolsAndRevisions']==[['002077',1 if width=='1440' else 2],['600519',0]],
+                '研究切股、新闻或同次回放不一致')
+    charts_file,charts=receipt('chart-workspaces')
+    focus_file,focus=receipt('stock-focus')
+    for group in [charts['originalWorkspace'],charts['nativeDrawer'],focus]:
+        require({(x['role'],x['width']) for x in group if not x['errors']}=={('edit',1440),('view',375)},'图表缺双身份')
+    require(all(x['lateSearch']==['000586','600000'] and x['failedMonthRecovered'] for x in charts['originalWorkspace'])
+            and all(x['periods']==dict(day=100,week=22,month=6,year=1,**{'5m':48,'15m':16,'30m':8,'60m':4})
+                    for x in charts['nativeDrawer']) and all('000586 · 状态=ok' in x['stockAnalysis']
+                    and '收 11.26' in x['selectedMark']['readout'] and x['selectedMark']['paperAvailable']==(x['role']=='edit')
+                    for x in focus),'切股、重试或同日标注缺失')
+    pool_file,pool=receipt('pool-workspaces')
+    require(set(pool['roles'])=={'edit','view'} and all(len(x['routes'])==22 for x in pool['roles'].values())
+            and pool['roles']['edit']['sample']['quoteRecordId']==pool['roles']['view']['sample']['quoteRecordId']
+            and pool['originalLimitPool']['rowsCompared']==67,'股票池原入口与同股凭证不一致')
+    _,conditions=receipt('external-conditions')
+    require(len(conditions['rows'])==64 and {r['id'] for r in conditions['rows']}==(external|outside)-trading-signed,'外部条件范围变化')
+    batch={}
+    for ids,file,reason in [
+        (['RT100'],news_file,'双身份双卡真实新闻否决、证据时钟与越权拒绝，未认证来源不用于放行'),
+        (['FN035','FN036','FN037'],maintenance_file,'临时原模拟盘双宽编辑、拒绝及版本回读，未连接券商'),
+        (['FN079','FN084','FN085','EV07'],study_file,'原研究双股日线、历史新闻、切股清空与同次回放，未验证外部推理'),
+        (['ACT01','ACT06','ACT10','ACT16'],charts_file,'双宽浏览器真实搜索、原入口跳转、周期切换与失败恢复，不替代真机')]:
+        require(not set(ids)&batch.keys() and set(ids)<=tasks.keys()-signed-trading-external-outside,'候选项重叠')
+        batch.update(dict.fromkeys(ids,reason))
+        proofs.update(dict.fromkeys(ids,file))
+    partial={'C06':focus_file,'C19':news_file,'C05':charts_file,'ACT13':charts_file,
+             'C24':study_file,'C40':study_file,'FN087':study_file,'C30':links_file}
+    partial.update(dict.fromkeys(pool['originalIds'],pool_file))
+    partial.update(dict.fromkeys(['FN038','FN039','FN043','C10','C27'],maintenance_file))
     result = []
     for k, r in tasks.items():
         entry = dict(id=k, signed=k in signed)
@@ -625,6 +695,8 @@ def build():
             entry['reviewProof']=authority_file
         if k in ('C03','C06','C20'):
             entry['reviewProof'] = link_file
+        if k in partial:
+            entry['reviewProof']=partial[k]
         if k in cache_business:
             issues.append('双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间')
         if k == 'FD031':
@@ -647,6 +719,8 @@ def build():
             status, reason = 4, 'D24' if k in external else 'E43'
         elif k == 'FN029':
             status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
+        elif k in batch:
+            status, reason = 0, batch[k]
         elif k in access_actions or k in access_fields:
             status, reason = 0, '临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递'
         elif k in diagnostic_tasks:

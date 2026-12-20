@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 699,
-    "已完成开发、等待集成": 228,
+    "已完成开发及验证": 711,
+    "已完成开发、等待集成": 223,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 230,
+    "仍需实际开发": 223,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -133,9 +133,6 @@
         "30.f",
         "30.g",
         "40.a",
-        "FN035",
-        "FN036",
-        "FN037",
         "FN038",
         "FN039",
         "FN043",
@@ -144,8 +141,7 @@
         "RT011",
         "RT079",
         "RT091",
-        "RT092",
-        "RT100"
+        "RT092"
       ]
     },
     "02 实时异动及重点股票监控": {
@@ -417,16 +413,12 @@
         "C05",
         "C06",
         "C40",
-        "FN079",
-        "FN084",
-        "FN085",
         "MD19",
         "MD20",
         "MD21",
         "MD23",
         "MD24",
         "MD33",
-        "EV07",
         "EV13"
       ],
       "development": [
@@ -529,20 +521,16 @@
         "UI12",
         "UI13",
         "ACT04",
-        "ACT05",
-        "ACT16"
+        "ACT05"
       ],
       "development": [
         "UI05",
         "UI07",
-        "ACT01",
         "ACT02",
         "ACT03",
-        "ACT06",
         "ACT07",
         "ACT08",
         "ACT09",
-        "ACT10",
         "ACT12",
         "ACT13"
       ]
@@ -552,10 +540,10 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 246,
+  "candidateVerified": 258,
   "totals": {
-    "read": 62,
-    "outstandingRoutes": 6,
+    "read": 63,
+    "outstandingRoutes": 5,
     "exactFields": 242,
     "outstandingFields": 55,
     "distinctFieldGaps": 39
@@ -3304,13 +3292,14 @@
     {
       "id": "C05",
       "signed": false,
+      "reviewProof": "fayo-1149-chart-workspaces.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
     {
       "id": "C06",
       "signed": false,
-      "reviewProof": "fayo-1149-close-context.json",
+      "reviewProof": "fayo-1149-stock-focus.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -3336,6 +3325,7 @@
     {
       "id": "C10",
       "signed": false,
+      "reviewProof": "fayo-1149-paper-maintenance.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -3395,6 +3385,7 @@
     {
       "id": "C19",
       "signed": false,
+      "reviewProof": "fayo-1149-news-receipts.json",
       "state": 5,
       "basis": "E43"
     },
@@ -3426,6 +3417,7 @@
     {
       "id": "C24",
       "signed": false,
+      "reviewProof": "fayo-1149-research-workspaces.json",
       "state": 2,
       "basis": "滚动转出待集成"
     },
@@ -3444,6 +3436,7 @@
     {
       "id": "C27",
       "signed": false,
+      "reviewProof": "fayo-1149-paper-maintenance.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -3463,6 +3456,7 @@
     {
       "id": "C30",
       "signed": false,
+      "reviewProof": "fayo-1149-card-destinations.json",
       "state": 2,
       "basis": "滚动转出待集成"
     },
@@ -3525,7 +3519,7 @@
     {
       "id": "C40",
       "signed": false,
-      "reviewProof": "fayo-1149-supply.json",
+      "reviewProof": "fayo-1149-research-workspaces.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -3754,30 +3748,35 @@
     {
       "id": "FN035",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-paper-maintenance.json",
+      "state": 1,
+      "basis": "临时原模拟盘双宽编辑、拒绝及版本回读，未连接券商"
     },
     {
       "id": "FN036",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-paper-maintenance.json",
+      "state": 1,
+      "basis": "临时原模拟盘双宽编辑、拒绝及版本回读，未连接券商"
     },
     {
       "id": "FN037",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-paper-maintenance.json",
+      "state": 1,
+      "basis": "临时原模拟盘双宽编辑、拒绝及版本回读，未连接券商"
     },
     {
       "id": "FN038",
       "signed": false,
+      "reviewProof": "fayo-1149-paper-maintenance.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FN039",
       "signed": false,
+      "reviewProof": "fayo-1149-paper-maintenance.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -3805,7 +3804,7 @@
     {
       "id": "FN043",
       "signed": false,
-      "reviewProof": "fayo-1149-authority.json",
+      "reviewProof": "fayo-1149-paper-maintenance.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -4041,8 +4040,9 @@
     {
       "id": "FN079",
       "signed": false,
-      "state": 2,
-      "basis": "滚动转出待集成"
+      "proof": "fayo-1149-research-workspaces.json",
+      "state": 1,
+      "basis": "原研究双股日线、历史新闻、切股清空与同次回放，未验证外部推理"
     },
     {
       "id": "FN080",
@@ -4072,14 +4072,16 @@
     {
       "id": "FN084",
       "signed": false,
-      "state": 2,
-      "basis": "滚动转出待集成"
+      "proof": "fayo-1149-research-workspaces.json",
+      "state": 1,
+      "basis": "原研究双股日线、历史新闻、切股清空与同次回放，未验证外部推理"
     },
     {
       "id": "FN085",
       "signed": false,
-      "state": 2,
-      "basis": "滚动转出待集成"
+      "proof": "fayo-1149-research-workspaces.json",
+      "state": 1,
+      "basis": "原研究双股日线、历史新闻、切股清空与同次回放，未验证外部推理"
     },
     {
       "id": "FN086",
@@ -4090,6 +4092,7 @@
     {
       "id": "FN087",
       "signed": false,
+      "reviewProof": "fayo-1149-research-workspaces.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -7581,12 +7584,10 @@
     {
       "id": "RT100",
       "signed": false,
-      "read": "回包未通过",
-      "state": 4,
-      "basis": "集成复核缺口",
-      "checks": [
-        "回包未通过"
-      ]
+      "proof": "fayo-1149-news-receipts.json",
+      "read": "已读取",
+      "state": 1,
+      "basis": "双身份双卡真实新闻否决、证据时钟与越权拒绝，未认证来源不用于放行"
     },
     {
       "id": "RT101",
@@ -7635,6 +7636,7 @@
     {
       "id": "POOL02",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-workspaces.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -7689,6 +7691,7 @@
     {
       "id": "POOL11",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-workspaces.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -7707,6 +7710,7 @@
     {
       "id": "POOL14",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-workspaces.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -7737,6 +7741,7 @@
     {
       "id": "POOL19",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-workspaces.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -8680,8 +8685,9 @@
     {
       "id": "EV07",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-research-workspaces.json",
+      "state": 1,
+      "basis": "原研究双股日线、历史新闻、切股清空与同次回放，未验证外部推理"
     },
     {
       "id": "EV08",
@@ -8818,8 +8824,9 @@
     {
       "id": "ACT01",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-chart-workspaces.json",
+      "state": 1,
+      "basis": "双宽浏览器真实搜索、原入口跳转、周期切换与失败恢复，不替代真机"
     },
     {
       "id": "ACT02",
@@ -8848,8 +8855,9 @@
     {
       "id": "ACT06",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-chart-workspaces.json",
+      "state": 1,
+      "basis": "双宽浏览器真实搜索、原入口跳转、周期切换与失败恢复，不替代真机"
     },
     {
       "id": "ACT07",
@@ -8872,8 +8880,9 @@
     {
       "id": "ACT10",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-chart-workspaces.json",
+      "state": 1,
+      "basis": "双宽浏览器真实搜索、原入口跳转、周期切换与失败恢复，不替代真机"
     },
     {
       "id": "ACT11",
@@ -8890,6 +8899,7 @@
     {
       "id": "ACT13",
       "signed": false,
+      "reviewProof": "fayo-1149-chart-workspaces.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -8908,8 +8918,9 @@
     {
       "id": "ACT16",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-chart-workspaces.json",
+      "state": 1,
+      "basis": "双宽浏览器真实搜索、原入口跳转、周期切换与失败恢复，不替代真机"
     },
     {
       "id": "ACT17",
@@ -8968,18 +8979,21 @@
     {
       "id": "FLOW01",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-workspaces.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
     {
       "id": "FLOW02",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-workspaces.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
     {
       "id": "FLOW03",
       "signed": false,
+      "reviewProof": "fayo-1149-pool-workspaces.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },

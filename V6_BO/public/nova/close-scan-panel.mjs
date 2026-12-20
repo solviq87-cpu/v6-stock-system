@@ -1,9 +1,17 @@
 const routes=new Map([['/api/v6/matches','matches'],['/api/quant-picks','quant'],['/api/strategy/dashboard','scores']]);
 const safe=v=>v?.historicalOnly===true&&v.canTrade===false&&v.canNotify===false&&v.liveCertified===false&&v.decisionUsable===false;
+export function matchedCloseMarket(state, market=state?.localCloseBreadth){
+ const meta=state?.closeScan,m=meta?.market;
+ return safe(meta)&&m&&market?.kind==='local-close-breadth'&&state.marketClock?.trading===false&&
+   market.canTrade===false&&market.canNotify===false&&m.day===meta.day&&
+   ['day','source','quoteAt','knownAt','observed','total','adv','dec','flat'].every(key=>m[key]===market[key])&&
+   market.knownAt<=meta.knownAt&&market.observed===meta.counts?.observed&&market.total===meta.counts?.roster&&
+   market.adv+market.dec+market.flat===market.observed?meta:null;
+}
 export function closeUrl(path,state,date,cursor=''){
  const meta=state?.closeScan;
  if(!routes.has(path)||!safe(meta)||meta.day!==date||state.marketClock?.trading!==false||
-    state.localCloseBreadth?.day!==date||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
+    state.localCloseBreadth?.day!==date||meta.market&&!matchedCloseMarket(state)||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
  return path+'?scope=close&day='+date+'&limit=50'+(cursor?'&cursor='+encodeURIComponent(cursor):'');
 }
 export function checkedPage(path,meta,p,offset=0){
@@ -12,6 +20,7 @@ export function checkedPage(path,meta,p,offset=0){
  if(!kind||!safe(meta)||!safe(p)||!safe(p.scan)||p.ok!==true||p.source!=='dated-close-scan'||
     p.scope!==(ranked?'prescreen-score-stock':'close-quant-six-rules')||p.completeForScope!==false||
     p.fullMarketVerified!==false||p.snapshotId!==meta.snapshotId||p.scan.snapshotId!==meta.snapshotId||
+    (meta.market&&Object.keys(meta.market).some(key=>p.scan.market?.[key]!==meta.market[key]))||
     p.scan.day!==meta.day||p.snapshotDay!==(kind==='quant'?meta.day.replaceAll('-',''):meta.day)||
     p.asOf!==meta.knownAt||!Number.isSafeInteger(p.asOf)||p.asOf>Date.now()||
     Object.entries(c).some(([k,n])=>!Number.isSafeInteger(n)||n<0||p.scan.counts?.[k]!==n)||
@@ -21,6 +30,9 @@ export function checkedPage(path,meta,p,offset=0){
     !Array.isArray(p.items)||p.items.length!==end-offset||new Set(p.items.map(x=>x.code)).size!==p.items.length||
     p.items.some((x,i)=>!safe(x)||!/^\d{6}$/.test(x.code)||x.tradeDate!==meta.day||x.historyThrough!==meta.day||
      ![x.receivedAt,x.historyReceivedAt].every(t=>Number.isSafeInteger(t)&&t<=p.asOf&&t>=Date.parse(meta.day+'T15:00:00+08:00'))||
+     (meta.market&&(!/^[a-f0-9]{64}$/.test(x.quoteRecordId)||x.quoteSource!=='tencent'||
+       !Number.isSafeInteger(x.quoteAt)||x.quoteAt<Date.parse(meta.day+'T15:00:00+08:00')||
+       x.quoteAt>meta.market.quoteAt||x.quoteAt>x.receivedAt))||
      !Number.isFinite(x.score)||!Array.isArray(x.unknown)||!Array.isArray(x.indicators)||
      (ranked?x.rank!==offset+i+1||!(x.basis?.avail>0):!x.hit?.length)||
      x.hit.some(h=>!(/^[1-6]$/.test(h.id)&&h.text)||x.unknown.includes(Number(h.id)))))
@@ -31,7 +43,7 @@ export function scanFacts(meta){
  const c=meta.counts;
  return meta.day+' 收盘复算 · 行情 '+c.observed+'/'+c.roster+' · 日线通过 '+c.evaluated+' · 缺失 '+c.missingHistory+' · 不符 '+c.invalidHistory+
   ' · 全市场两日换手输入 '+c.marketTurnoverInputs+'/'+c.observed+' · 预筛换手输入 '+c.turnoverInputs+'/'+c.prescreened+
-  ' · 已知命中 '+c.matched+' · 预筛中已评分 '+c.scored+'/'+c.prescreened+' · 只读，未完成全市场认证';
+  ' · '+(c.matched?'已知命中 '+c.matched:'尚无已核实命中')+' · 预筛中已评分 '+c.scored+'/'+c.prescreened+' · 只读，未完成全市场认证';
 }
 function element(tag,text){
  const node=document.createElement(tag);node.textContent=text;return node;
@@ -46,6 +58,7 @@ export function mountScan(root,state,path,read,select){
  list.style.cssText='max-height:24rem;overflow:auto';
  more.type='button';status.setAttribute('role','status');
  panel.append(element('h3',ranked?'候选池独立综合评分':'六条件历史命中'),element('p',scanFacts(meta)),
+   element('p','收盘批次 '+meta.snapshotId),
    element('p',meta.ruleCoverage.map(r=>'条件 '+r.id+' 命中 '+r.hits+'，未知 '+r.unknown).join(' · ')),list,status,more);
  if(!ranked&&Array.isArray(meta.shortHistories)&&meta.shortHistories.length){
   const short=meta.shortHistories.filter(r=>/^\d{6}$/.test(r.code)&&Number.isSafeInteger(r.bars)&&r.bars>=5&&r.bars<21);
@@ -88,10 +101,18 @@ export function mountScan(root,state,path,read,select){
    const nodes=p.items.map(x=>{
     if(seen.has(x.code))throw Error('重复证券');
     const row=element('details','');
+    row.dataset.closeCode=x.code;
+    const hit=new Map(x.hit.map(h=>[Number(h.id),h.text]));
+    const judgments=Array.from({length:6},(_,i)=>{
+     const id=i+1;
+     return id+' '+(hit.has(id)?'命中 · '+hit.get(id):x.unknown.includes(id)?'待判定':'未命中');
+    });
     row.append(element('summary',(ranked?x.rank+' · ':'')+x.code+' '+x.name+' · '+(ranked?'综合 ':'命中分 ')+Number(x.score.toFixed(2))+
      (ranked?'（可用权重 '+x.basis.avail+'，缺 '+(x.basis.missing?.join('、')||'无')+'）':'')+' · 收盘 '+x.price+' 元'),
      element('p',x.quoteSource+' '+new Date(x.quoteAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})+' 北京时间'+' · '+x.historySource+' '+x.historyBasis+' '+x.barCount+' 根 · 截至 '+x.historyThrough),
-     element('p',x.hit.map(h=>h.id+' '+h.text).join('、')+' · 未判定 '+(x.unknown.join('、')||'无')));
+     element('p',judgments.join('；')));
+    if(x.quoteRecordId)row.append(element('p','原始报价凭证 '+x.quoteRecordId));
+    if(!ranked)row.append(element('p','本批命中池，含 '+x.hit.length+' 项已核实条件 · 仅供复盘'));
     if(x.fundEvidence){
      const f=x.fundEvidence;
      if(f.source!=='eastmoney'||f.method!=='vendor-order-size-estimate'||f.day!==meta.day||
@@ -110,7 +131,8 @@ export function mountScan(root,state,path,read,select){
     return row;
    });
    list.append(...nodes);p.items.forEach(x=>seen.add(x.code));cursor=p.nextCursor;
-   status.textContent='已读 '+seen.size+'/'+p.totalStocks+' · '+p.note;
+   status.textContent=(p.totalStocks?'已读 '+seen.size+'/'+p.totalStocks:
+    ranked?'尚无可核实评分':'尚无已核实命中，缺少完整范围回执')+' · '+p.note;
    more.hidden=!p.hasMore;more.textContent='加载更多';
   }catch{status.textContent='本页未通过核验，请刷新后重试';more.textContent='重试';}
   finally{more.disabled=false;}
