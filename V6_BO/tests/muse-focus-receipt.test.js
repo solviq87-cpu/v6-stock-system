@@ -219,3 +219,16 @@ test('the first empty focus window has no request counters, and no invented rate
  assert.doesNotMatch(source(html,'eastmoney'),/分母不一致/);
  assert.match(source(html,'tencent'),/分母不一致/);
 });
+
+test('route order at selection is distinct from the later preference and malformed reasons cannot be shown',async()=>{
+ const lastRoute={selectedAt:at-1,publishedAt:at,first:'tencent',reason:'three-paired-recoveries',samePublicSample:false};
+ const show=patch=>render({}, {backoff:{marketRequests:[{provider:'eastmoney'}],focusPricePreference:'eastmoney',
+  focusQuotes:{eastmoney:{...observation,lastRoute:{...lastRoute,...patch}}}}});
+ const ok=await show({});
+ assert.equal(value(ok,'最近一批首选'),'腾讯');
+ assert.equal(value(ok,'读取时建议首选'),'东方财富');
+ for(const patch of [{selectedAt:at+1},{publishedAt:at-1},{reason:'insufficient-history'},{reason:'__proto__'}]){
+  const bad=await show(patch);
+  assert.match(bad,/首选来源待核/);assert.doesNotMatch(bad,/最近一批首选/);
+ }
+});

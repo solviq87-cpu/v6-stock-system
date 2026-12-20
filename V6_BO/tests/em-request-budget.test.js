@@ -884,12 +884,23 @@ test('focus reorders already approved transports only during a short streak back
  const check=at=>c.preferFocusBackup(at);
  for(let i=0;i<3;i++){
   assert.equal(check(epoch+i*5000),false);
-  em.push({asOf:epoch+i*5000,counts:{requested:5,inWindow:0,unavailable:5}});
-  tx.push({asOf:epoch+i*5000,counts:{requested:5,inWindow:5},timing:{eligible:5,counts:{}}});
+  const pairToken=Symbol();
+  em.push({pairToken,asOf:epoch+i*5000,counts:{requested:5,inWindow:0,unavailable:5}});
+  tx.push({pairToken,asOf:epoch+i*5000,counts:{requested:5,inWindow:5},timing:{eligible:5,counts:{}}});
  }
  assert.equal(check(epoch+15000),false,'rotating symbols lack paired source clocks');
  for(const row of tx)row.timing.counts.advancedReceived5To10=5;
  assert.equal(check(epoch+15000),true);
+ const trace={};
+ assert.equal(c.preferFocusBackup(epoch+15000,trace),true);
+ assert.equal(trace.reason,'three-paired-recoveries');
+ const shared=tx[1].pairToken;
+ for(const other of [null,Symbol()]){
+  tx[1].pairToken=other;
+  assert.equal(c.preferFocusBackup(epoch+15000,trace),false,'same time and size cannot certify a shared sample');
+  assert.equal(trace.reason,'paired-recovery-unverified');
+ }
+ tx[1].pairToken=shared;
  assert.equal(check(epoch+30000),false);
  tx[2].timing.counts.sourceRepeated=1;assert.equal(check(epoch+15000),false);
  tx[2].timing.counts.sourceRepeated=0;em[0].counts.conflict=1;assert.equal(check(epoch+15000),false);

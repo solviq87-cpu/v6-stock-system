@@ -948,3 +948,23 @@ test('raw quote envelopes, diff rows and normalized monitor rows cannot launder 
  const rows=await rescue.api.fetchBatchSnapshot(list,{monitor:true});
  assert.deepEqual(Array.from(rows,r=>[r.code,r.quoteSource]),[[list[1],'tencent']]);
 });
+
+test('route evidence is pinned before acquisition, stripped of private symbols and never inferred from an equal size',async()=>{
+ const h=harness({primary:async ids=>[],secondary:async(ids,c)=>{c.advance(5);return []}});
+ const ids=['600519','000001'];
+ await h.api.fetchBatchSnapshot(ids,{monitor:true,privateOnly:['000001']});
+ const q=h.api.backoffStats().focusQuotes;
+ assert.equal(q.eastmoney.requested,1);
+ const route=q.tencent.lastRoute;
+ assert.equal(route.selectedAt,start);
+ assert.equal(route.publishedAt,q.tencent.asOf);
+ assert.equal(route.samePublicSample,true);
+ assert.equal(route.reason,'insufficient-history');
+ assert.equal(route.first,'eastmoney');
+ assert.deepEqual(q.eastmoney.lastRoute,route);
+ route.first='tencent';
+ assert.equal(h.api.backoffStats().focusQuotes.tencent.lastRoute.first,'eastmoney');
+ assert.doesNotMatch(JSON.stringify(q),/600519|000001|pairToken/);
+ await h.api.fetchBatchSnapshot(ids,{monitor:true,privateOnly:ids});
+ assert.equal(h.api.backoffStats().focusQuotes.tencent.batches,1);
+});

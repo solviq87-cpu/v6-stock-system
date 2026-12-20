@@ -7,6 +7,24 @@ export function focusReceipt(d,provider){
    if(!['tencent','eastmoney'].includes(provider))return [];
    const history=d.backoff?.focusQuotes?.[provider],count=v=>Number.isSafeInteger(v)&&v>=0;
    const period=history?.currentSession;
+   const route=()=>{
+    const r=history?.lastRoute;
+    if(!r)return null; // Older publications did not record the routing decision.
+    const names={eastmoney:'东方财富',tencent:'腾讯'};
+    const reasons={'insufficient-history':'主备任一路不足三批','expired-primary-history':'主源历史已超时',
+     'outside-session':'不在连续竞价窗口','backup-timing-unverified':'备用源收件或时效未通过',
+     'paired-recovery-unverified':'未满足连续三批同样本接管条件','three-paired-recoveries':'连续三批同样本接管条件通过'};
+    if(!historyCounts||!count(r.selectedAt)||!r.selectedAt||r.publishedAt!==history.asOf||
+       r.selectedAt>r.publishedAt||typeof r.samePublicSample!=='boolean'||
+       !Object.hasOwn(names,r.first)||!Object.hasOwn(reasons,r.reason)||
+       (r.first==='tencent')!==(r.reason==='three-paired-recoveries'))
+      return note('来源调序回执不完整，首选来源待核。');
+    const next=d.backoff.focusPricePreference;
+    return [heading('重点股 · 来源调序'),kv([['最近一批首选',names[r.first]],['选择时点',stamp(r.selectedAt)],
+      ['选择依据',reasons[r.reason]],['本批主备公开样本相同',r.samePublicSample?'是':'否'],
+      ['读取时建议首选',Object.hasOwn(names,next)?names[next]:'未知']]),
+      note('首选是请求顺序，不代表成功取价。调序依据取自此前批次。')];
+   };
    const sessionLabel=heading('重点股 · 本时段');
    const session=()=>{
     if(d.focusRuntime?.isolated===true)return [sessionLabel,note('隔离预览已关闭定时采集，无法核验重点股实时覆盖。')];
@@ -102,7 +120,7 @@ export function focusReceipt(d,provider){
     (auditable===0?note('本窗口未取得可核对的来源回执，覆盖、过期和争议拦下占比均未知。'):null),
     note('比例以该来源全部逻辑请求股次为分母。腾讯仅补东财缺口时，两者的样本和批次窗各自独立。备用接管时按实际请求核对。比较来源表现须用同一批次和股票样本。时窗内仍需按具体用途核验。'),timing()];
    }
-   return [(history&&Object.hasOwn(history,'currentSession')||d.focusRuntime?session():null),
+   return [route(),(history&&Object.hasOwn(history,'currentSession')||d.focusRuntime?session():null),
     renderWindow(history,[heading('重点股 · 最近最多 128 批'),note('历史批次可能跨交易时段，仅反映当时的收件情况。')])].flat(Infinity).filter(Boolean);
 }
 

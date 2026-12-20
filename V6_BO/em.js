@@ -2130,7 +2130,9 @@ async function fetchBatchSnapshot(codes) {
   };
   // Only reorder the two existing routes on independently timed, same-session
   // evidence. Do not start a probe or change a provider rate / access gate.
-  const preferTx=fastMonitor&&preferFocusBackup(Date.now());
+  const routeDecision=fastMonitor?{selectedAt:Date.now()}:null;
+  const preferTx=fastMonitor&&preferFocusBackup(routeDecision.selectedAt,routeDecision);
+  if(routeDecision)routeDecision.first=preferTx?'tencent':'eastmoney';
   const routes=[['eastmoney',fetchBatchSnapshotEM],['tencent',fetchBatchSnapshotTx]];
   for (const [provider, fetchRows] of preferTx?routes.reverse():routes) {
     refresh(Date.now());
@@ -2168,7 +2170,7 @@ async function fetchBatchSnapshot(codes) {
     for(const code of arguments[1]?.privateOnly||[]){
       quality.eastmoney.delete(code);quality.tencent.delete(code);blockedByDispute.delete(code);
     }
-    recordFocusQuotes(quality,publishedAt,blockedByDispute,chosen,timingRows);
+    recordFocusQuotes(quality,publishedAt,blockedByDispute,chosen,timingRows,routeDecision);
   }
   if(rejected)for(const [code,row] of chosen)if(row.canTrade===true||row.canNotify===true)rejected.delete(code);
   if (!chosen.size && (restriction || lastError)) throw restriction || lastError;
@@ -2222,7 +2224,11 @@ function officialFocusSession(at){
   try{if(session&&providerDay(session.day)===true)return session;}catch{/* Calendar unavailable. */}
   return null;
 }
-function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows){
+function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows,routeDecision){
+  // Compare after removing private symbols. The ephemeral token carries no
+  // identifiers and cannot collide with another completion in the same ms.
+  const pairToken=quality.eastmoney.size&&quality.eastmoney.size===quality.tencent.size&&
+    [...quality.eastmoney.keys()].every(code=>quality.tencent.has(code))?Symbol():null;
   const {MONITOR_CAPACITY}=require('./src/core/monitor-capacity');
   const {quoteObservationView,QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
   const session=officialFocusSession(asOf);
@@ -2291,40 +2297,50 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows){
       mergeFocusRange(timing.ranges.receiveDelayMs,1,receiveDelay,receiveDelay);
     }
     if(asOf<window.at(-1)?.asOf)window.length=0;
-    const batch={asOf,counts,timing,session,receiptDelayMs};
+    const batch={asOf,counts,timing,session,receiptDelayMs,pairToken,routeDecision};
     window.push(batch);
     latestFocusExpiry[provider]={batch,expiries};
     if(window.length>128)window.shift();
   }
   priorFocusBatch={asOf,session,rows:nextRows};
 }
-function preferFocusBackup(now){
+function preferFocusBackup(now,trace){
+  const decide=(reason,prefer=false)=>{
+    if(trace)trace.reason=reason;
+    return prefer;
+  };
   // Three pairs of real completions. A single bad batch, a supplier
   // contradiction, a timer firing, or a transport 200 never shifts priority.
   const source=focusWindows.eastmoney,spare=focusWindows.tencent;
-  if(source.length<3||spare.length<3||now-source.at(-1).asOf>=30000)return false;
+  if(source.length<3||spare.length<3)return decide('insufficient-history');
+  if(now-source.at(-1).asOf>=30000)return decide('expired-primary-history');
   const session=focusTradingSession(now);
-  if(!session)return false;
+  if(!session)return decide('outside-session');
   const good=b=>b&&b.asOf<=now&&now-b.asOf<60000&&b.counts.requested>0&&
     b.timing.eligible===b.counts.requested&&b.counts.inWindow===b.counts.requested&&
     !b.timing.counts.abnormalOrder&&!b.timing.counts.sourceRepeated&&!b.timing.counts.reusedReceipt;
   const last=spare.at(-1);
-  if(!good(last)||now-last.asOf>10000||last.timing.counts.advancedReceived5To10!==last.counts.requested)return false;
+  if(!good(last)||now-last.asOf>10000||last.timing.counts.advancedReceived5To10!==last.counts.requested)return decide('backup-timing-unverified');
   const previous=source.slice(-3);
-  return previous.every((b,i)=>{
+  const eligible=previous.every((b,i)=>{
     const w=focusTradingSession(b.asOf);
     if(w?.day!==session.day||w.window!==session.window||b.counts.inWindow||b.counts.conflict||
        b.counts.invalid||b.counts.withheld||b.counts.notDispatched||i&&b.asOf<=previous[i-1].asOf)return false;
-    const pair=spare.findLast(r=>r.asOf===b.asOf);
+    if(!b.pairToken)return false;
+    const pair=spare.findLast(r=>r.pairToken===b.pairToken&&r.asOf===b.asOf);
     return good(pair)&&pair.counts.requested===b.counts.requested&&
       (i===0||pair.timing.counts.advancedReceived5To10===pair.counts.requested);
   });
+  return eligible?decide('three-paired-recoveries',true):decide('paired-recovery-unverified');
 }
 function focusQuoteSummary(){
   const readAt=Date.now(),session=officialFocusSession(readAt);
   const result={};
   for(const [provider,window] of Object.entries(focusWindows)){
     const history=summarizeFocusWindow(window);
+    const last=window.at(-1);
+    if(last?.routeDecision)history.lastRoute={...last.routeDecision,
+      publishedAt:last.asOf,samePublicSample:!!last.pairToken};
     history.currentSession=null;
     result[provider]=history;
     if(!session)continue;

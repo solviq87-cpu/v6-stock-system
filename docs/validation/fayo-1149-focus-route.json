@@ -1,0 +1,58 @@
+{
+  "control": {
+    "order78": [
+      "eastmoney",
+      "tencent"
+    ],
+    "status": "failed"
+  },
+  "rows": [
+    {
+      "width": 390,
+      "provider": "eastmoney",
+      "trace": {
+        "selectedAt": 1797784301303,
+        "reason": "insufficient-history",
+        "first": "eastmoney",
+        "publishedAt": 1797784301306,
+        "samePublicSample": true
+      }
+    },
+    {
+      "width": 390,
+      "provider": "tencent",
+      "trace": {
+        "selectedAt": 1797784301303,
+        "reason": "insufficient-history",
+        "first": "eastmoney",
+        "publishedAt": 1797784301306,
+        "samePublicSample": true
+      }
+    },
+    {
+      "width": 1440,
+      "provider": "eastmoney",
+      "trace": {
+        "selectedAt": 1797784301303,
+        "reason": "insufficient-history",
+        "first": "eastmoney",
+        "publishedAt": 1797784301306,
+        "samePublicSample": true
+      }
+    },
+    {
+      "width": 1440,
+      "provider": "tencent",
+      "trace": {
+        "selectedAt": 1797784301303,
+        "reason": "insufficient-history",
+        "first": "eastmoney",
+        "publishedAt": 1797784301306,
+        "samePublicSample": true
+      }
+    }
+  ],
+  "live": false,
+  "sourceDay": "2026-12-18",
+  "sha256": "a1a9218aebe62b499af5f09c07540fb759f80a3a00d4a4e4e15bb269be9a6e2e"
+}

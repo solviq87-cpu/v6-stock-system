@@ -1234,6 +1234,16 @@ def build():
             and comparison['summary']['conflictPct'] is None and '核价冲突率\n未知' in comparison['display'],
             '无实际可比较核价样本时不得展示零冲突率')
     partial['MD05']=quality_file
+    order_file,order_run=receipt('focus-route')
+    require(order_run['live'] is False and order_run['sourceDay']=='2026-12-18'
+            and order_run['control']==dict(order78=['eastmoney','tencent'],status='failed')
+            and len(order_run['rows'])==4 and {(r['width'],r['provider']) for r in order_run['rows']}==
+            {(w,p) for w in (390,1440) for p in ('tencent','eastmoney')}
+            and all(r['trace']==order_run['rows'][0]['trace'] and r['trace']['samePublicSample'] is True
+                and r['trace']['first']=='eastmoney' and r['trace']['reason']=='insufficient-history'
+                and 0<r['trace']['selectedAt']<=r['trace']['publishedAt'] for r in order_run['rows']),
+            '主备选择留痕与临时历史回放不符')
+    partial['MD06']=order_file
     shadow_file,shadow=receipt('shadow-scope')
     late=shadow['lateHistory']
     state=shadow['state']
