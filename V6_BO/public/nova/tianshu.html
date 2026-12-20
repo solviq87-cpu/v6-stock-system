@@ -2762,6 +2762,7 @@ window.TIANSHU_CLUES = [
       var i=regStock(x,"机会池重点股");if(i>=0&&home.indexOf(i)<0)home.push(i);
     });
     return {indices:indices,home:home,quoteAt:at,turnover:turnover,
+      closeBreadthAt:useClose?b.quoteAt:null,
       partial:!at||dated.length!==indices.length||dated.some(function(x){return dayAt(x.quoteAt)!==dayAt(at)}),
       sectorDay:d.sectorsDay||(d.snapshotFieldDays||{}).sectors||null,
       sectors:sectors,radar:mapRadar(d),forms:mapForms(strat||dash,d),
@@ -4520,12 +4521,22 @@ function chanRender(c){
       c.age=_mkt.quoteAt?Math.max(0,(Date.now()-_mkt.quoteAt)/1000):0;
       renderPulseStatus();
     }
-    if(paused)s="已暂停 · 行情年龄 "+Math.floor(c.age)+" 秒";
+    var ageText=isLive()&&!_mkt.quoteAt?"指数时点未核实":"行情年龄 "+Math.floor(c.age)+" 秒";
+    if(paused)s="已暂停 · "+ageText;
     else if(c.fetching)s="拉取中…";
-    else if(c.fails>0)s="拉取失败 · "+Math.ceil(c.left)+" 秒后重试 · 行情已过期 "+Math.floor(c.age)+" 秒";
-    else if(isLive())s=(_mkt.trading===true?"指数":"快照")+"原始时点 "+timeText(_mkt.quoteAt)+" · 接收 "+(c.lastOk?clock(c.lastOk):"—");
+    else if(c.fails>0)s="拉取失败 · "+Math.ceil(c.left)+" 秒后重试 · "+ageText;
+    else if(isLive())s="";
     else s="行情 "+Math.floor(c.age)+" 秒前 · 上次成功 "+(c.lastOk?clock(c.lastOk):"—");
-    c.sub.textContent=s;
+    if(isLive()){
+      var lines=["交易日 "+(_mkt.tradeDate||"未知"),
+        "指数行情时点 "+(_mkt.quoteAt?timeText(_mkt.quoteAt):"未核实")];
+      if(_mkt.closeBreadthAt)lines.push("收盘宽度时点 "+timeText(_mkt.closeBreadthAt));
+      lines.push("页面收件时间 "+(c.lastOk?timeText(c.lastOk.getTime()):"无成功记录"));
+      if(paused||c.fetching||c.fails>0)lines.push(s);
+      s=lines.join("\n");
+      c.sub.style.whiteSpace="pre-line";
+    }
+    if(c.sub.textContent!==s)c.sub.textContent=s;
     c.el.classList.toggle("stale",c.age>15&&(!isLive()||_mkt.trading===true));
     c.el.classList.toggle("failed",c.fails>0);
     var stockAt=currentStock&&currentStock.quoteAt;
@@ -4598,7 +4609,11 @@ async function fetchChan(c){
     var data=env.data;
     if(isLive()&&c===chSector&&!data.sectors.length)throw Error("板块未返回");
     if(isLive()&&c===chKey){
-      if(!data.quoteAt||data.partial)throw Error("指数原始时点或来源不完整");
+      // A matched, read-only close snapshot has its own clock. It cannot
+      // replace a confirmed index tick or satisfy intraday quote freshness.
+      var closeOnly=data.trading===false&&!_mkt.quoteAt&&!data.quoteAt&&data.closeBreadthAt&&
+        data.closeBreadthAt<=Date.now()&&(!_mkt.closeBreadthAt||data.closeBreadthAt>=_mkt.closeBreadthAt);
+      if(!closeOnly&&(!data.quoteAt||data.partial))throw Error("指数原始时点或来源不完整");
       if(_mkt.quoteAt&&data.quoteAt<_mkt.quoteAt)throw Error("返回了更早的行情快照");
       if(data.trading===true&&(data.marketFrozen||Date.now()-data.quoteAt>15000))throw Error("盘中报价已过期");
     }
@@ -4606,7 +4621,7 @@ async function fetchChan(c){
     else if(c===chSector){SECTORS=data.sectors;renderSectors()}
     else if(!isLive())applyQuoteData(data);
     else if(!data.sentiment||data.sentiment.up==null)throw Error("市场宽度未返回");
-    c.lastOk=new Date();c.fails=0;c.age=0;
+    c.lastOk=isLive()?new Date(env.receivedAt):new Date();c.fails=0;c.age=0;
     if(c===chKey){
       c.period=c.basePeriod;$("#keyPeriod").textContent=c.period;
       $("#degradeNote").classList.remove("show");
@@ -4638,7 +4653,7 @@ var ticker=setInterval(function(){
   if(!bootView.isConnected){clearInterval(ticker);return}
   var now=Date.now(),elapsed=Math.max(0,(now-lastTick)/1000);lastTick=now;
   chans.forEach(function(c){
-    if(!paused&&!c.fetching){
+    if(!paused&&!document.hidden&&!c.fetching){
       c.left-=elapsed;c.age+=elapsed;
       if(c.left<=0){c.left=0;fetchChan(c)}
     }else if(paused){c.age+=elapsed}
@@ -4655,8 +4670,10 @@ $("#failSim").addEventListener("click",function(){
   if(TIANSHU_CONFIG.mode==="live"){toast("live 模式不模拟失败：真实失败会直接标过期");return}
   TianShuAPI.mockFailNext();toast("已武装：下一次重点行情拉取将模拟失败，看倒计时与降级提示")});
 document.addEventListener("visibilitychange",function(){
-  if(document.hidden){/* 页面隐藏时真实版暂停轮询 */}
-  else if(!paused){fetchChan(chKey)}
+  if(!bootView.isConnected||document.hidden)return;
+  lastTick=Date.now();
+  chanRender(chKey);
+  if(!paused)fetchChan(chKey);
 });
 
 

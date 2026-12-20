@@ -71,6 +71,11 @@ test('the close chain rejects a same-day market sample with changed breadth',asy
  const path='/api/v6/matches';
  assert.equal(display(state,breadth,scan).closeScan.snapshotId,scan.snapshotId);
  assert.equal(matchedCloseMarket(state).market,market);
+ for(const patch of [{quoteAt:at-86400000},{quoteAt:at-3600000},{quoteAt:at+1},{knownAt:at-1},{quoteAt:String(at)}]){
+  assert.equal(matchedCloseMarket({...state,closeScan:{...state.closeScan,market:{...market,...patch}},
+   localCloseBreadth:{...breadth,...patch}}),null);
+ }
+ assert.equal(matchedCloseMarket({...state,closeScan:{...state.closeScan,knownAt:Date.now()+86400000}}),null);
  assert.equal(closeUrl(path,state,day),path+'?scope=close&day='+day+'&limit=50');
  const changed={...breadth,adv:2,flat:0};
  assert.equal(closeUrl(path,{...state,localCloseBreadth:changed},day),null);

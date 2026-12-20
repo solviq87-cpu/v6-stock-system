@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 830,
-    "已完成开发、等待集成": 143,
+    "已完成开发及验证": 831,
+    "已完成开发、等待集成": 142,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 184,
     "外部条件阻断": 64
@@ -221,40 +221,6 @@
         "OUT01"
       ]
     },
-    "01 行情数据中心及多源治理": {
-      "integration": [
-        "C01",
-        "FN112",
-        "FD148",
-        "MD01",
-        "MD02",
-        "MD03",
-        "MD05",
-        "MD06",
-        "MD07",
-        "MD08",
-        "MD09",
-        "MD10",
-        "MD11",
-        "MD12",
-        "MD13",
-        "MD14",
-        "MD18",
-        "MD26",
-        "MD27",
-        "SYS03",
-        "SYS13",
-        "SYS38"
-      ],
-      "development": [
-        "C26",
-        "FN110",
-        "FD141",
-        "RT071",
-        "RT073",
-        "MD17"
-      ]
-    },
     "03 全市场扫描、策略筛选及22个股票池": {
       "integration": [
         "FN004",
@@ -390,6 +356,39 @@
         "SYS11"
       ]
     },
+    "01 行情数据中心及多源治理": {
+      "integration": [
+        "FN112",
+        "FD148",
+        "MD01",
+        "MD02",
+        "MD03",
+        "MD05",
+        "MD06",
+        "MD07",
+        "MD08",
+        "MD09",
+        "MD10",
+        "MD11",
+        "MD12",
+        "MD13",
+        "MD14",
+        "MD18",
+        "MD26",
+        "MD27",
+        "SYS03",
+        "SYS13",
+        "SYS38"
+      ],
+      "development": [
+        "C26",
+        "FN110",
+        "FD141",
+        "RT071",
+        "RT073",
+        "MD17"
+      ]
+    },
     "05 个股分析、K线、量价及判断证据": {
       "integration": [
         "MD19",
@@ -421,7 +420,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 377,
+  "candidateVerified": 378,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -3251,8 +3250,9 @@
         "Muse-C01",
         "补充03"
       ],
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-refresh-visibility.json",
+      "state": 1,
+      "basis": "双端原页面受控可见性切换，隐藏超过重点刷新周期无请求，恢复只读一次。交易日和收盘宽度时点不变，仅收件时间更新。指数原时点缺失仍未核实，不作为自然盘中时效或真机验证。"
     },
     {
       "id": "C02",
@@ -3400,7 +3400,7 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-access-workflow.json",
-      "proof": "fayo-1149-settings-visibility.json",
+      "proof": "fayo-1149-refresh-visibility.json",
       "state": 1,
       "basis": "隔离原表单两种口令不一致阻断并取消清空，结合原双身份实际改密、编辑重新登录与观看口令回读。未验证外部验证码投递。"
     },
@@ -3611,7 +3611,7 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-settings-readback.json",
-      "proof": "fayo-1149-settings-visibility.json",
+      "proof": "fayo-1149-refresh-visibility.json",
       "state": 1,
       "basis": "双宽诊断及本次标签核对。安装提交未知保持未知，不用版本标签替代部署证据。未绑定号码无实值。"
     },
@@ -3623,7 +3623,7 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-recovery-access.json",
-      "proof": "fayo-1149-settings-visibility.json",
+      "proof": "fayo-1149-refresh-visibility.json",
       "state": 1,
       "basis": "服务端编辑授权清单与页面可选范围一致。观看无清单、无控件。按原范围只验授权与限制，不读文件内容。"
     },

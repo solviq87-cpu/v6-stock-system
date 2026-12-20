@@ -5,7 +5,10 @@ export function matchedCloseMarket(state, market=state?.localCloseBreadth){
  return safe(meta)&&m&&market?.kind==='local-close-breadth'&&state.marketClock?.trading===false&&
    market.canTrade===false&&market.canNotify===false&&m.day===meta.day&&
    ['day','source','quoteAt','knownAt','observed','total','adv','dec','flat'].every(key=>m[key]===market[key])&&
-   market.knownAt<=meta.knownAt&&market.observed===meta.counts?.observed&&market.total===meta.counts?.roster&&
+   [market.quoteAt,market.knownAt,meta.knownAt].every(Number.isSafeInteger)&&
+   market.quoteAt>=Date.parse(meta.day+'T15:00:00+08:00')&&market.quoteAt<Date.parse(meta.day+'T24:00:00+08:00')&&
+   market.quoteAt<=market.knownAt&&market.knownAt<=meta.knownAt&&meta.knownAt<=Date.now()&&
+   market.observed===meta.counts?.observed&&market.total===meta.counts?.roster&&
    market.adv+market.dec+market.flat===market.observed?meta:null;
 }
 export function closeUrl(path,state,date,cursor=''){

@@ -1531,8 +1531,19 @@ def build():
             '研究后台工作进程','上次通过预检 · 无记录','磁盘证券文件'}<=set(x['facts'])
             and ({'预检未完成','研究运行检查已暂停'} if paused else {'私有研究任务未配置'})<=set(x['facts'])
             for x in cap120[kind]),'C32 研究预检容量或拒绝状态错误')
+    visibility_file,visible121=receipt('refresh-visibility')
+    require(visible121['snapshot']==pulse116['snapshot'] and visible121['day']==m113['day']
+            and visible121['controlledVisibility'] is True
+            and [(r['role'],r['width']) for r in visible121['rows']]==[('edit',1440),('view',390)]
+            and all(r['quoteAt']==m113['quoteAt'] and 5<=r['interval']<=10 and not r['hiddenRequests']
+                    and r['resumeRequests']==1 and '指数行情时点 未核实' in r['after']
+                    and '收盘宽度时点 '+m113['day']+' 16:15:00 北京时间' in r['after']
+                    and r['before'].split('页面收件时间')[0]==r['after'].split('页面收件时间')[0]
+                    and r['before'].split('页面收件时间')[1]<r['after'].split('页面收件时间')[1]
+                    and '拉取失败' not in r['after'] for r in visible121['rows']),'后台恢复后的收盘时点或收件时间不符')
     batch={}
     for ids,file,reason in [
+        (['C01'],visibility_file,'双端原页面受控可见性切换，隐藏超过重点刷新周期无请求，恢复只读一次。交易日和收盘宽度时点不变，仅收件时间更新。指数原时点缺失仍未核实，不作为自然盘中时效或真机验证。'),
         (['C32'],capacity_file,'双端原菜单分列试验、推理与生产状态。未配置与后台暂停分别实测，503保留拒绝原因、上次通过记录为空及研究容量。没有运行推理或认证主机容量。'),
         (['C30'],tasks_file,'原菜单与实验页共用任务状态和取消入口。两类真实历史研究关闭发起页后，跨页核对同一任务从运行到结束，拒绝空输入并显示失败。临时启动等待仅用于观察，未作性能或归档结论。'),
         (['C31'],confirm_file,'双端原菜单进入缓存实验，取消无写请求，空缺跳过。临时目录确认写入腾讯前复权100和250根，核对发布文件再扫描回读。发布无法确认时暂停，不自动重写。'),
