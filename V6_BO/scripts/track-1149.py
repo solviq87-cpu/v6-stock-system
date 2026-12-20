@@ -1252,8 +1252,22 @@ def build():
             and all(len(r['rules'])==14 and all(bool(x['branches'])==(x['state']!='unknown') and x['invalidation']
                     and (x['state']=='unknown' or x['at']==r['availableAt']) for x in r['rules'])
                     for r in [late96,*comparison96['samples'].values()]),'十四条件逐项比较、排除和晚到凭证不符')
+    reasons_file,reason97=receipt('scan-reasons')
+    roles97=reason97['roles']
+    require(reason97['snapshot']==comparison96['snapshot'] and reason97['day']==comparison96['day']
+            and reason97['live'] is False and reason97['pushCalls']==0 and reason97['counts']==paired93['counts']
+            and [(r['role'],r['width']) for r in roles97]==[('edit',1440),('view',390)]
+            and roles97[0]['receipts']==roles97[1]['receipts'] and all(r['receipts']['matches']==r['receipts']['quant']
+                and r['verdicts']['matches']==r['verdicts']['quant']==dict(hit=227,miss=1027,unknown=36)
+                and r['verdicts']['scores']==dict(hit=69,miss=2909,unknown=82) and r['shared']==61 for r in roles97)
+            and reason97['risk']['adjustment']<0 and reason97['risk']['risk']
+            and reason97['sample']['ruleEvidence']['quoteRecordId']==reason97['sample']['quoteRecordId']
+            and any(r['state']=='unknown' and r['reason'] for r in reason97['sample']['ruleEvidence']['reasons'])
+            and [(r['role'],r['kind'],r['retained'],r['restored']) for r in reason97['recovery']]==
+                [('edit','matches',50,100),('view','quant',50,100)],'六条件、风险调整、跨池凭证或中断续读不符')
     batch={}
     for ids,file,reason in [
+        (['POOL02','EV14'],reasons_file,'双身份量化发现逐页核对六条件、排除与量价风险，错配凭证提示影响和复验操作，保留前页并原游标重试。仅收盘批次，未作实时认证。'),
         (['POOL09'],comparison96_file,'两身份从目录及聚合页进入，编辑身份核对同批510只的原始阈值与连板排除风险，观看身份未取得私有回执。历史核对独立于实时。'),
         (['SYS15'],journal_file,'主服务日志统一脱敏，前端诊断按容量和期限轮换，隔离页面实测写入失败、恢复与留存。保留故障位置，页面仅回读汇总。'),
         (['SYS02'],window_file,'启动、定时及手动重建统一限制交接时段，旧日回执、延迟探测及排队结果不能写回，休市按原批次读回。真实历史加受控边界，盘中另验。'),
@@ -1328,7 +1342,7 @@ def build():
             and [(r['role'],r['width']) for r in gap86['pages']]==[('edit',1440),('view',390)]
             and all('缺有效成交量 5 只' in r['omissions'] and '不参与评分' in r['omissions'] for r in gap86['pages']),
             '收盘样本排除分母、获知时间或页面核对缺失')
-    partial.update(dict.fromkeys(['EV14','POOL14'],omission_file))
+    partial.update(dict.fromkeys(['POOL11','POOL14'],reasons_file))
     partial.update(dict.fromkeys(['FN038','FN039','FN043','C10','C27'],maintenance_file))
     partial.update(dict.fromkeys(['MD19','MD21'],price_file))
     partial.update(dict.fromkeys(['POOL05','POOL06','POOL07'],relay_file))
@@ -1498,6 +1512,7 @@ def build():
             and all(sum(r['pages'])==m71['matched']==215 and len(r['hits'])==6
                     and sum(r['hits'])==r['totalSignals']==227 and r['rejections']==10
                     for r in matches71['roles'].values()),'命中库分页跨批拒绝或累计计数不符')
+    require(all(r['codes']==matches71['roles'][r['role']]['sha256'] for r in roles97),'原六条件命中名册或次序变化')
     partial['SYS42']=matches_file
     scope_file,scope=receipt('match-scope')
     require(scope['totalStocks']==m71['matched'] and scope['totalSignals']==matches71['roles']['view']['totalSignals']

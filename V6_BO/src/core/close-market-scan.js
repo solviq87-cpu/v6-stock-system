@@ -54,10 +54,18 @@ function evaluate(q,k,day,now,onHistory,onScorer,resolve,contexts){
  const volumeSum=values=>values.reduce((sum,b)=>sum+b.volume,0);
  const recentVolume=volumeSum(bars.slice(-3)),priorVolume=volumeSum(bars.slice(-6,-3));
  // Missing rank or industry data matters only if no prerequisite has failed.
- const failsOne=q.pct<=0||q.pct>7||bars.slice(-3).some(b=>Number.isFinite(b.pct)&&b.pct<=0)||
-  (profitRatio!=null&&profitRatio<.7)||(zt90!=null&&zt90<2);
- const failsFive=q.floatCap>=500e8||q.turnover<=3||q.price<=2.5||
-  (ma60!=null&&last.close<ma60*.995)||recentVolume<=priorVolume;
+ const failsOne=q.pct<=0||q.pct>7?'涨幅不在 (0%,7%]':
+  bars.slice(-3).some(b=>Number.isFinite(b.pct)&&b.pct<=0)?'近三日存在非正涨幅':
+  profitRatio!=null&&profitRatio<.7?'获利盘不足 70%':zt90!=null&&zt90<2?'90 日涨停不足两次':null;
+ const failsFive=q.floatCap>=500e8?'流通市值达到或超过 500 亿元':
+  q.turnover<=3?'换手率未超过 3%':q.price<=2.5?'价格未超过 2.5 元':
+  ma60!=null&&last.close<ma60*.995?'收盘低于六十日均线的 99.5%':
+  recentVolume<=priorVolume?'近三日成交量未超过前三日':null;
+ // Keep the arithmetic from the original evaluator. Ranking and sector
+ // evidence is resolved only after the whole universe has been observed.
+ contexts?.ruleInputs?.set(q.code,{rules:row.rules,failsOne,failsFive,
+  volume5:row.volume5,previousVolume:row.previousVolume,cap:q.floatCap,
+  risk:row.scoreEvidence.description,chip:row.scoreEvidence.chipUsable,volume:row.scoreEvidence.volumeUsable});
  const unknown=row.rules.filter(x=>x.state==='unknown'&&!(x.id===1&&failsOne)&&!(x.id===5&&failsFive)).map(r=>r.id);
  const context=contexts?readContext(contexts.dirs,q,k,day,now):{};
  const flow=context.funds?.stock;
@@ -84,6 +92,26 @@ function evaluate(q,k,day,now,onHistory,onScorer,resolve,contexts){
   positiveThree:bars.slice(-3).every(b=>Number.isFinite(b.pct)&&b.pct>0),
   seasoned:!q.listedDate||isAShareCalendarDate(q.listedDate)&&Date.parse(day)-Date.parse(q.listedDate)>=30*86400000,
   ...score(null,null),...permissions};
+}
+function explainScanRow(row,input){
+ const {rules,failsOne,failsFive,volume5,previousVolume,cap,risk,chip,volume}=input;
+ const reasons=rules.map(rule=>{
+  const hit=row.hit.find(h=>h.id===rule.id),pending=row.unknown.includes(rule.id);
+  let reason=hit?.text||rule.reason;
+  if(!hit&&rule.id===1){
+   const range=row.marketRankRange;
+   reason=failsOne||(!range?'缺可比的两日换手':
+    range[0]>100?'两日换手排名在前百之外':
+    range[1]>100?'两日换手排名区间跨越前百边界':
+    '三连阳、90 日涨停、获利盘或上市时长证据不足');
+  }
+  if(!hit&&rule.id===5)reason=failsFive||(row.ma60==null?'六十日均线样本不足':
+    row.sector?row.sector+' 未进入同批前五主线':'未取得同批主线板块归属');
+  if(pending&&rule.id===6)reason='缺前五日有量均值';
+  return {id:rule.id,state:hit?'hit':pending?'unknown':'miss',reason};
+ });
+ return {code:row.code,quoteRecordId:row.quoteRecordId,reasons,previousVolume,volume5,cap,
+  chip,volume,risk:risk||'缺少可核对的筹码及量能说明',adjustment:row.adjustment};
 }
 const barsHash=k=>createHash('sha256').update(JSON.stringify(k)).digest('hex');
 function reportedHistory(scan,historyDirs,code){
@@ -115,7 +143,7 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
   prescreened:set.size,scored:0,rankingCut:exclusions.rankingCut,matched:0};
  const ruleCoverage=Array.from({length:6},(_,i)=>({id:i+1,hits:0,misses:0,unknown:0}));
  const resolve=resolver(historyDirs,day,now,context.rosterCodes);
- const reconciled=[],contexts={dirs:historyDirs,byCode:new Map()};
+ const reconciled=[],contexts={dirs:historyDirs,byCode:new Map(),ruleInputs:new Map()};
  const reportedBars=new Map();
  const labels=require('./close-labels').closeLabels();
  const allRows=[],turnovers=new Map(),scorers=new Map();
@@ -254,6 +282,11 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
  const market={day,source:breadth.source,quoteAt:breadth.quoteAt,knownAt:breadth.knownAt,
   observed:breadth.observed,total:breadth.total,adv:breadth.adv,dec:breadth.dec,flat:breadth.flat};
  const snapshotId=createHash('sha256').update(JSON.stringify({day,knownAt,market,priorDay,excluded,shortBars,counts,items,candidates,ruleCoverage,sources,learning,sectors,receipts:receipts.length?receipts:undefined,reconciled:reconciled.length?reconciled:undefined,benchmark:benchmark||undefined,reportedBars:[...reportedBars]})).digest('hex').slice(0,24);
- return {day,knownAt,market,snapshotId,priorDay,excluded,shortBars,counts,ruleCoverage,sources,totalSignals,items,candidates,learning,sectors,benchmark,contexts:contexts.byCode,reconciled,reportedBars};
+ // The display projection is derived from the same batch. It must not
+ // alter the persisted identity of scores, quote records, or chart links.
+ const explanations=new Map();
+ for(const row of new Set([...items,...candidates]))
+  explanations.set(row.code,explainScanRow(row,contexts.ruleInputs.get(row.code)));
+ return {day,knownAt,market,snapshotId,priorDay,excluded,shortBars,counts,ruleCoverage,sources,totalSignals,items,candidates,learning,sectors,benchmark,contexts:contexts.byCode,reconciled,reportedBars,explanations};
 }
 module.exports={prescreen,buildCloseScan,evaluate,reportedHistory};

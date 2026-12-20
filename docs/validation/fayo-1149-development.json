@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 787,
-    "已完成开发、等待集成": 178,
+    "已完成开发及验证": 789,
+    "已完成开发、等待集成": 176,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 192,
     "外部条件阻断": 64
@@ -285,7 +285,6 @@
         "FD233",
         "FD250",
         "POOL01",
-        "POOL02",
         "POOL03",
         "POOL04",
         "POOL05",
@@ -446,7 +445,6 @@
     "10 Muse新版UI及双端交互": {
       "integration": [
         "C36",
-        "EV14",
         "UI03",
         "UI04",
         "UI11",
@@ -464,7 +462,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 334,
+  "candidateVerified": 336,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -8002,8 +8000,9 @@
         "复核池02"
       ],
       "reviewProof": "fayo-1149-pool-workspaces.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-scan-reasons.json",
+      "state": 1,
+      "basis": "双身份量化发现逐页核对六条件、排除与量价风险，错配凭证提示影响和复验操作，保留前页并原游标重试。仅收盘批次，未作实时认证。"
     },
     {
       "id": "POOL03",
@@ -8088,7 +8087,7 @@
       "references": [
         "复核池11"
       ],
-      "reviewProof": "fayo-1149-pool-workspaces.json",
+      "reviewProof": "fayo-1149-scan-reasons.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -8116,7 +8115,7 @@
       "references": [
         "复核池14"
       ],
-      "reviewProof": "fayo-1149-close-omissions.json",
+      "reviewProof": "fayo-1149-scan-reasons.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -9384,9 +9383,9 @@
     {
       "id": "EV14",
       "signed": false,
-      "reviewProof": "fayo-1149-close-omissions.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-scan-reasons.json",
+      "state": 1,
+      "basis": "双身份量化发现逐页核对六条件、排除与量价风险，错配凭证提示影响和复验操作，保留前页并原游标重试。仅收盘批次，未作实时认证。"
     },
     {
       "id": "EV15",

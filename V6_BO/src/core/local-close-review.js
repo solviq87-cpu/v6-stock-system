@@ -75,8 +75,8 @@ function reviewSecurity(q,k,day,now,providers=['tx'],validated=null) {
     ]};
   const hitIds=row.rules.filter(r=>r.state==='hit').map(r=>r.id);
   const unknownIds=row.rules.filter(r=>r.state==='unknown').map(r=>r.id);
-  const {adjustment,chipUsable,volumeUsable}=quantAdjustment(require('../../analysis'),bars,q.price,k.adjust);
-  row.scoreEvidence={hitIds,unknownIds,adjustment,chipUsable,volumeUsable,
+  const {adjustment,chipUsable,volumeUsable,description}=quantAdjustment(require('../../analysis'),bars,q.price,k.adjust);
+  row.scoreEvidence={hitIds,unknownIds,adjustment,chipUsable,volumeUsable,description,
     observedRaw:hitIds.length?quantRawScore(hitIds.length,q.pct,adjustment):null,
     finalScore:null,smoothed:false,canTrade:false,canNotify:false};
   return row;

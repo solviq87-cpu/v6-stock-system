@@ -9,7 +9,7 @@ const flags={historicalOnly:true,canTrade:false,canNotify:false,decisionUsable:f
 
 function summary(scan){
  const {day,knownAt,snapshotId,counts,ruleCoverage,sources,market}=scan;
- return {...flags,day,knownAt,snapshotId,counts,ruleCoverage,sources,market,chartable:scan.reportedBars?.size,priorDay:scan.priorDay,shortHistories:scan.shortBars?.slice(0,50),turnoverConflicts:scan.excluded?.slice(0,50),turnoverChecks:scan.reconciled?.slice(0,50),sectorLeaders:scan.sectors?.top||[]};
+ return {...flags,...(scan.explanations?{ruleEvidenceVersion:1}:{}),day,knownAt,snapshotId,counts,ruleCoverage,sources,market,chartable:scan.reportedBars?.size,priorDay:scan.priorDay,shortHistories:scan.shortBars?.slice(0,50),turnoverConflicts:scan.excluded?.slice(0,50),turnoverChecks:scan.reconciled?.slice(0,50),sectorLeaders:scan.sectors?.top||[]};
 }
 // Only attach historical evidence to the HTTP copy, never to the live
 // strategy context. A retained session always takes precedence.
@@ -46,7 +46,9 @@ function page(scan,kind,limit=50,cursor='',frozen=null){
   if(offset<=0||offset>=list.length||prefix+offset!==cursor)return fail('分页位置无效');
  }
  const end=Math.min(offset+limit,list.length),hasMore=end<list.length;
- const items=list.slice(offset,end).map((x,i)=>({...x,hit:x.hit.map(h=>({...h,id:String(h.id)})),tradeDate:scan.day,...(ranked?{rank:offset+i+1}:{score:x.rawScore})}));
+ const items=list.slice(offset,end).map((x,i)=>({...x,
+  ...(scan.explanations?{ruleEvidence:{...scan.explanations.get(x.code),snapshotId:scan.snapshotId}}:{}),
+  hit:x.hit.map(h=>({...h,id:String(h.id)})),tradeDate:scan.day,...(ranked?{rank:offset+i+1}:{score:x.rawScore})}));
  const meta=summary(scan);
  const note=ranked?'按原精选池预筛，调用独立个股综合评分。缺项不补中性分，不代表实盘入选。':
   '盘后按原日线条件复算，非盘中冻结名单。缺少完整排名、板块或日线时只统计已证实的命中。';

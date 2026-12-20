@@ -102,6 +102,20 @@ export function liveMatchPageIssue(p){
     return invalid('nextCursor', '游标与本快照或分页位置不符');
   return null;
 }
+function boundRules(x,meta){
+ const e=x.ruleEvidence;
+ if(meta.ruleEvidenceVersion==null)return e==null;
+ if(meta.ruleEvidenceVersion!==1||e?.snapshotId!==meta.snapshotId||e.code!==x.code||e.quoteRecordId!==x.quoteRecordId||
+   typeof e.risk!=='string'||!e.risk.trim()||typeof e.chip!=='boolean'||typeof e.volume!=='boolean'||
+   !Number.isFinite(e.adjustment)||e.adjustment!==x.adjustment||!Number.isFinite(e.cap)||e.cap<=0||
+   !Number.isFinite(e.previousVolume)||e.previousVolume<0||e.volume5!==null&&!(Number.isFinite(e.volume5)&&e.volume5>0)||
+   !Array.isArray(e.reasons)||e.reasons.length!==6)return false;
+ return e.reasons.every((r,i)=>{
+  if(r?.id!==i+1||typeof r.reason!=='string'||!r.reason.trim())return false;
+  const hit=x.hit.find(h=>Number(h.id)===r.id);
+  return hit?r.state==='hit'&&r.reason===hit.text:r.state===(x.unknown.includes(r.id)?'unknown':'miss');
+ });
+}
 export function checkedPage(path,meta,p,offset=0){
  const kind=routes.get(path),ranked=kind==='scores',c=meta.counts,total=ranked?c.scored:c.matched;
  const end=Math.min(offset+50,total),cursor=end<total?kind+'-'+meta.snapshotId+'-'+end:null;
@@ -127,6 +141,8 @@ export function checkedPage(path,meta,p,offset=0){
      !Array.isArray(x.hit)||new Set(x.hit.map(h=>Number(h.id))).size!==x.hit.length||
      x.hit.some(h=>!(/^[1-6]$/.test(h.id)&&h.text)||x.unknown.includes(Number(h.id)))))
   throw Error('收盘扫描证据或分页不一致');
+ if(p.scan.ruleEvidenceVersion!==meta.ruleEvidenceVersion||p.items.some(x=>!boundRules(x,meta)))
+  throw Object.assign(Error('量化判据与证券、报价或批次不符'),{code:'CLOSE_RULE_EVIDENCE'});
  if(!ranked){
   checkRuleWindow(p,p.items);
   if(!Array.isArray(meta.ruleCoverage)||meta.ruleCoverage.length!==6||
@@ -257,12 +273,25 @@ export function mountScan(root,state,path,read,select,restore=null,signal=null){
     row.dataset.conditions=[...hit.keys()].join(',');
     const judgments=Array.from({length:6},(_,i)=>{
      const id=i+1;
+     const proof=x.ruleEvidence?.reasons[i];
+     if(proof)return id+' '+({hit:'命中',miss:'未命中',unknown:'待判定'})[proof.state]+
+      (proof.state==='miss'&&[2,3,4,6].includes(id)?' · 条件要求 · ':' · ')+proof.reason;
      return id+' '+(hit.has(id)?'命中 · '+hit.get(id):x.unknown.includes(id)?'待判定':'未命中');
     });
     row.append(element('summary',(ranked?x.rank+' · ':'')+x.code+' '+x.name+' · '+(ranked?'综合 ':'命中分 ')+Number(x.score.toFixed(2))+
      (ranked?'（可用权重 '+x.basis.avail+'，缺 '+(x.basis.missing?.join('、')||'无')+'）':'')+' · 收盘 '+x.price+' 元'),
      element('p',x.quoteSource+' '+new Date(x.quoteAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})+' 北京时间'+' · '+x.historySource+' '+x.historyBasis+' '+x.barCount+' 根 · 截至 '+x.historyThrough),
      element('p',judgments.join('；')));
+    if(x.ruleEvidence){
+     const e=x.ruleEvidence;
+     const inputs=element('p','流通市值 '+(e.cap/1e8).toFixed(2)+' 亿元 · 涨幅 '+x.pct+'% · 换手率 '+x.turnover+
+       '% · 前日成交量 '+e.previousVolume+' 手 · 前五日有量均值 '+(e.volume5==null?'未知':e.volume5.toFixed(2)+' 手')+
+       ' · 六十日均线 '+(x.ma60?.toFixed(2)??'未知')+' · 近三日 / 前三日成交量 '+x.recentVolume+' / '+x.priorVolume+' 手');
+     const risk=element('p','量价风险复核 · '+e.risk+' · 六条件命中分调整 '+(e.adjustment>0?'+':'')+e.adjustment+
+        ' 分。仅供收盘复核，原始行情、日线或排名依据变更后须重新核对。');
+     inputs.dataset.scanInputs=x.code;risk.dataset.scanRisk=x.code;
+     row.append(inputs,risk);
+    }
     if(x.quoteRecordId)row.append(element('p','原始报价凭证 '+x.quoteRecordId));
     if(!ranked)row.append(element('p','本批命中池，含 '+x.hit.length+' 项已核实条件 · 仅供复盘'));
     if(x.fundEvidence){
@@ -300,9 +329,10 @@ export function mountScan(root,state,path,read,select,restore=null,signal=null){
      }
     }
    }
-  }catch{
+  }catch(error){
    if(!active())return;
-   status.textContent=seen.size?'本页读取或核验失败，已保留前 '+seen.size+' 条。请重试本页。':'首页读取或核验失败，请重试。';
+   const issue=error?.code==='CLOSE_RULE_EVIDENCE'?'量化判据或风险凭证与本批不符，本页未计入，不能判为零命中。':'';
+   status.textContent=issue+(seen.size?'本页读取或核验失败，已保留前 '+seen.size+' 条。请重试本页。':'首页读取或核验失败，请重试。');
    more.textContent='重试';
   }finally{pending=false;if(active())more.disabled=false;}
  }
