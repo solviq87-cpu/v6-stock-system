@@ -1185,8 +1185,22 @@ def build():
             and set(roundtrip['counts'])==set(STATES) and sum(roundtrip['counts'].values())==1229
             and roundtrip['candidateEvidence']==roundtrip['counts'][STATES[0]]-453,
             '导出包回读与原任务、签收或归并依据不符')
+    stock_file,stock92=receipt('stock-navigation')
+    control92=stock92['adverse']
+    require(stock92['historicalOnly'] and stock92['day']==conditions['day']
+            and stock92['snapshot']==edit['snapshot']==control92['snapshot']
+            and not stock92['pushCalls'] and not control92['pushCalls']
+            and all(control92[k] for k in ['controlOnly','blocked','reread','cleared'])
+            and [r['code'] for r in stock92['rows']]==control92['codes']==['688049','002017']
+            and [(r['role'],r['width'],r['price']) for r in stock92['rows']]==[('view',390,48.39),('edit',1440,18.46)]
+            and len({r['quoteRecordId'] for r in stock92['rows']})==2
+            and all(r['rawOHLC'] and r['source']=='ths' and r['returned'] and r['repeatReads']==0
+                    and r['candles']==dict(day=60,week=14,month=4,year=1)
+                    and re.fullmatch('[a-f0-9]{64}',r['quoteRecordId']) for r in stock92['rows']),
+            '市场到候选、个股、原档与图表读数或错配隔离证据缺失')
     batch={}
     for ids,file,reason in [
+        (['UI05'],stock_file,'市场概览进入同批扫描和命中池，双角色浏览器核对两股原始报价与日线，日周月年绘制及返回，错配拒绝和重读。仅历史接线，未计盘中或物理设备验收。'),
         (['OUT03'],mapping_file,'按原归并表双向核对 131 条引用和 211 条对应，回读全量编号、状态、证据及签收集合。仅验交付映射。'),
         (['UI07'],audit_pages_file,'原账本双账户读取，临时模拟盘102次实际拒单，双宽度跨页核验、追加及断链拦截，双账指纹不变，观看身份403。无成交。'),
         (['UI09'],receiver_recovery_file,'雷达双角色原页面归档、断线草稿、异常回执、409 冲突、切日迟到与独立偏好回读。无信号日不判零命中，未发送通知。'),

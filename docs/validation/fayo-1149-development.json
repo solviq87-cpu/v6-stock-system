@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 782,
+    "已完成开发及验证": 783,
     "已完成开发、等待集成": 182,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 193,
+    "仍需实际开发": 192,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -459,7 +459,6 @@
         "ACT05"
       ],
       "development": [
-        "UI05",
         "ACT03",
         "ACT13"
       ]
@@ -469,7 +468,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 329,
+  "candidateVerified": 330,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -9433,8 +9432,9 @@
       "references": [
         "现场2"
       ],
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-stock-navigation.json",
+      "state": 1,
+      "basis": "市场概览进入同批扫描和命中池，双角色浏览器核对两股原始报价与日线，日周月年绘制及返回，错配拒绝和重读。仅历史接线，未计盘中或物理设备验收。"
     },
     {
       "id": "UI06",

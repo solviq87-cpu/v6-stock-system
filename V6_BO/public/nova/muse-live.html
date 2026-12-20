@@ -325,6 +325,7 @@ let selectedCode = null, selectedCloseScan = null;
 let lastKlineRows = [];
 let lastKlineCode = null;
 let fetchedDayBars = null;
+let closeChartPair = null;
 let lastKlinePeriod = null;
 let lastAnalyzePayload = null;
 let lastAnalyzeCode = null;
@@ -336,6 +337,7 @@ const p3a69LocalBackend = createP3a69LocalBackend(); // 任务G:隔离账号本�
 let lastPickReview = null;
 const reviewVersion={outReviewClosure:0,outReviewPerf:0};
 function invalidateDerived() {
+  closeChartPair=null;
   lastPickReview = null;reviewVersion.outReviewClosure++;reviewVersion.outReviewPerf++;
   $('outReviewPerf').textContent='';$('outReviewClosure').textContent='';
   delete window.__FAYO_REVIEW_SUPPLY__;
@@ -1089,6 +1091,11 @@ function mountChartFocus(code, data, snapshot, active) {
 }
 
 async function selectStock(code, source) {
+  // Switching period reprojects the same authorised historical pair.
+  // A retry, refresh, changed identity, batch or security must read anew.
+  const retained=source==='period-change'&&closeChartPair?.code===code&&
+    closeChartPair.identity===gen.identity&&closeChartPair.market===gen.market&&
+    closeChartPair.snapshot===selectedCloseScan?closeChartPair:null;
   $('btnKRetry').hidden=true;clearChartFocus();
   invalidateDerived(); // H5: 换股/重查先清流程/核心链/校验区并递增代际
   // H6: 同步清 lastKline 三件套+analyze(含无效代码路径),等待期
@@ -1104,7 +1111,7 @@ async function selectStock(code, source) {
     return;
   }
   if(source==='pool:close')selectedCloseScan=statePayload?.closeScan?.snapshotId;
-  else if(source!=='refresh'&&source!=='period-change')selectedCloseScan=null;
+  else if(source!=='refresh'&&source!=='period-change'&&source!=='chart-retry')selectedCloseScan=null;
   selectedCode = code;
   updateHash();
   const gStock = ++gen.stock;
@@ -1141,6 +1148,7 @@ async function selectStock(code, source) {
     if(snapshot&&(!preferReported||snapshot!==statePayload.closeScan.snapshotId))
       throw Error('收盘批次已更新，请从候选池重新选择');
     const chart=path==='/api/kline';
+    if(retained&&snapshot&&retained.day===archivedDay)return chart?retained.chart:retained.analysis;
     const data=await apiGet(path+'?code='+encodeURIComponent(code)+
       (chart&&preferReported?'&prefer=reported':'')+((chart&&preferReported)||snapshot?'&day='+encodeURIComponent(archivedDay):'')+
       (snapshot?'&snapshot='+encodeURIComponent(snapshot):''));
@@ -1153,6 +1161,16 @@ async function selectStock(code, source) {
   const [aRes, kRes] = await Promise.all([analyzeP, klineP]);
   if (stale()||requestedIdentity!==gen.identity||requestedMarket!==gen.market) return;
 
+  if(snapshot&&aRes.ok&&kRes.ok){
+    const q=aRes.d.currentQuote,k=kRes.d.currentQuote;
+    if(!/^[a-f0-9]{64}$/.test(q?.quoteRecordId)||q.quoteRecordId!==k?.quoteRecordId||
+       q.price!==k.price||q.price!==kRes.d.rows.at(-1).close){
+      $('metaStock').textContent='分析与日线的原始报价不一致，请返回扫描列表重新选择。';
+      $('metaKline').textContent='同批报价无法核对，未绘制。';
+      setStep(3,'','未核对');setStep(4,'','未核对');
+      return;
+    }
+  }
   // --- 个股区 ---
   let fourteen = null;
   let analyzeDay = null, analyzeFresh = 'unknown';
@@ -1216,6 +1234,10 @@ async function selectStock(code, source) {
         fetchedDayBars = kRes.d;
       klineLastDay = (kRes.d.rows || []).map((r) => day10(r?.date)).filter(Boolean).sort().at(-1) ?? null;
       klineFresh = freshness(klineLastDay);
+      if(snapshot&&lastAnalyzeCode===code&&lastAnalyzePayload===aRes.d&&agg.rows.length&&!agg.skipped&&
+         !observationSimulated('/api/kline',kRes.d)&&!observationSimulated('/api/analyze',aRes.d))
+        closeChartPair={code,snapshot,day:archivedDay,identity:requestedIdentity,market:requestedMarket,
+          analysis:aRes.d,chart:kRes.d};
       centerShell.chart(code,kRes.d.rows || []);
       drawKline(agg.rows);
       $('metaKline').textContent =
@@ -1609,7 +1631,7 @@ $('btnScanFull').onclick = () => {
     { fallbackCodes: Object.keys(rosterFromFetched().roster ?? {}) }));
 };
 $('btnStock').onclick = () => selectStock($('inCode').value.trim(), 'manual');
-$('btnKRetry').onclick = () => { if (selectedCode) void selectStock(selectedCode, 'period-change'); };
+$('btnKRetry').onclick = () => { if (selectedCode) void selectStock(selectedCode, 'chart-retry'); };
 $('inCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btnStock').click(); });
 $('inCode').addEventListener('input', () => {
   if ($('inCode').value.trim() !== selectedCode) {
