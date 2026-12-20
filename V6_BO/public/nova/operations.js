@@ -157,12 +157,21 @@ function holdingCards(ctx,host,items,reload,selected,onSelectionChange=()=>{}) {
     return card;
   }));
 }
+// A manual check belongs to one authenticated editor session. Never persist
+// it in browser storage or replay the action when opening another card.
+const manualChecks=new WeakMap();
+function manualCheckLine(ctx){
+  const line=el('p',{role:'status','data-holding-check':true});
+  const last=editor(ctx)&&!ctx.sessionSignal?.aborted&&manualChecks.get(ctx.sessionSignal);
+  line.hidden=!last;
+  if(last)line.textContent=last;
+  return line;
+}
 function holdings(ctx,risk=false) {
   const host=el('div',{class:'fy-stack'});if(!editor(ctx))return privateView();
-  const receipt=el('p',{role:'status','data-holding-check':true});
-  receipt.hidden=true;
-  if(risk)host.append(receipt);
-  else host.append(renderParticipationLifecycle(ctx,{scope:'positions'}));
+  const receipt=manualCheckLine(ctx);
+  host.append(receipt);
+  if(!risk)host.append(renderParticipationLifecycle(ctx,{scope:'positions'}));
   host.append(asyncRegion(ctx,()=>request(ctx,'/api/holdings?view=declared'),(data,reload)=>{
     const maintenanceOpen=host.querySelector('details[data-holdings-maintenance]')?.open===true;
     const items=accountRows(data?.items),summary=data?.summary||{},cfg=data?.cfg||{},selected=new Set();
@@ -202,12 +211,16 @@ function holdings(ctx,risk=false) {
       const urgent=items.filter(item=>item.level==='danger'||item.level==='warn');
       const other=items.filter(item=>item.level!=='danger'&&item.level!=='warn');
       wrap.append(thresholds,panel('需要关注的资产','风险、暂停、锁定和估值状态均沿用服务端证据。',el('div',{class:'fy-toolbar'},action('立即巡检',()=>review(ctx,host,'立即巡检持仓','巡检会按现有策略检查持仓；符合条件时会向已配置的私密通道发送提醒。',async()=>{receipt.hidden=false;
+        const session=ctx.sessionSignal;
+        manualChecks.delete(session);
         receipt.textContent='正在巡检申报持仓…';
         try {
           const response=await mutation(ctx,'/api/holdings',{action:'check'},reload);
-          if(!Number.isSafeInteger(response.fired)||response.fired<0||typeof response.time!=='string'||!/^([01]?\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(response.time))
+          if(ctx.signal?.aborted||session?.aborted||!editor(ctx))return;
+          if(response.ok!==true||!Number.isSafeInteger(response.fired)||response.fired<0||typeof response.time!=='string'||!/^([01]?\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(response.time))
             throw new Error('巡检时间或触发数无效，请核对服务记录');
-          receipt.textContent='本次巡检 · 服务端时间 '+response.time+' · 触发 '+response.fired+' 项。仅统计符合提醒条件且未被静音或抑制的动作。零触发不能证明行情完整或没有风险。送达情况请查看投递追踪。';
+          receipt.textContent='本次会话最近一次手工巡检 · 服务端时间 '+response.time+' · 触发 '+response.fired+' 项。仅统计符合提醒条件且未被静音或抑制的动作。零触发不能证明行情完整或没有风险。送达情况请查看投递追踪。';
+          if(session)manualChecks.set(session,receipt.textContent);
           return {msg:'巡检完成 · 触发 '+response.fired+' 项'};
         } catch(error) {
           receipt.textContent='巡检结果未确认，请先核对投递追踪再决定是否重试。';
@@ -1052,6 +1065,7 @@ function preferences(ctx) {
     const muted=rows.filter(x=>x.muted);
     return el('details',{class:'fy-details','data-declared-notices':true},
       el('summary',{},rows.length?'手工申报持仓提醒 · '+rows.length+' 只，暂停 '+muted.length+' 只':'暂无手工申报持仓'),
+      manualCheckLine(ctx),
       notice('未单独静音的股票仍受原通知通道和风控规则约束。'),
       ...rows.map(item=>el('p',{},item.code+(item.muted?' · 已暂停提醒':' · 未单独静音'))),
       el('div',{class:'fy-toolbar'},action('核对申报提醒范围',reload),action('管理持仓提醒',()=>ctx.navigate('assets','holdings'))));

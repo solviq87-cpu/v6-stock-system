@@ -251,6 +251,7 @@ async function readPool(key,loader,{append=false,signal}={}) {
 function context(signal,researchLink=null) {
  const channels=channelReader,viewRoute={...route},memoryKey=activeViewKey;
  return {
+  sessionSignal:sessionController?.signal,
   channelReader:channels,get channelRuntimeState(){return role==='edit'&&online?state:null;},
   get state(){return ['pulse','opportunities'].includes(route.view)?projectClosingWorkspace(state):state;},get auth(){return authInfo;},get role(){return role;},get canEdit(){return role==='edit';},get stock(){return researchLink?.code||selectedStock;},
   researchLink,

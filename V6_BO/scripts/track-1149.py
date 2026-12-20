@@ -603,7 +603,19 @@ def build():
                     and x['FN100']['capacity']['maxWorkers']>0 and x['FN099']['resolved']==0 for x in readers)
             and len(learning['denials'])==11 and len(learning['malformedRequests'])==8,'学习读取或无样本边界不符')
     proofs.update(dict.fromkeys(learning_tasks,learning_file))
-    verified_batch=access_actions|access_fields|diagnostic_tasks|risk_tasks|learning_tasks
+    check_file='fayo-1149-holding-check.json'
+    check_receipt=json.loads(read(check_file))
+    check_fields={'FD114','FD115'}
+    require(check_receipt['empty'] and check_receipt['privateChannel']=='unconfigured'
+            and not check_receipt['delivered'] and check_receipt['posts']==2
+            and check_receipt['browserOnly']==['fired','time']
+            and [(r['width'],r['missingRejected']) for r in check_receipt['rows']]==[(390,'fired'),(1440,'time')]
+            and all(r['cards']==['C09','C08','C07'] and type(r['fired']) is int and r['fired']==0
+                    and re.fullmatch(r'([01]?\d|2[0-3]):[0-5]\d:[0-5]\d',r['time']) and r['time'] in r['display']
+                    and '触发 0 项' in r['display'] and '零触发不能证明' in r['display'] and r['priorCleared']
+                    for r in check_receipt['rows']),'持仓巡检原回包或跨卡回执不符')
+    proofs.update(dict.fromkeys(check_fields,check_file))
+    verified_batch=access_actions|access_fields|diagnostic_tasks|risk_tasks|learning_tasks|check_fields
     require(verified_batch<=tasks.keys()-signed-trading-external-outside,'工作流与锁定项重叠')
     # Independent wall-clock receipts. Weekend news is never joined to Friday's closing batch.
     def receipt(name):
@@ -1309,6 +1321,8 @@ def build():
             status, reason = 0, '临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递'
         elif k in diagnostic_tasks:
             status, reason = 0, '编辑原报告与只读覆盖视图、错误输入及双身份拒绝核验，组件和研究完整性另计'
+        elif k in check_fields:
+            status, reason = 0, '空申报原巡检双宽实读，三卡共用服务端时间与整数零，缺字段清旧值，未发送通知'
         elif k in risk_tasks:
             status, reason = 0, '双宽原巡检取消、确认与零触发，三条历史报价不作实时判断，不证明通知送达'
         elif k in learning_tasks:
