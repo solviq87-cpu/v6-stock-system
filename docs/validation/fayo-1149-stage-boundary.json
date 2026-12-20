@@ -1,0 +1,132 @@
+{
+  "scope": "disposable local agent with no current-day input or model",
+  "lateHistory": {
+    "asOf": "2026-12-18",
+    "observedAt": 1797733904590,
+    "stocks": [
+      {
+        "symbol": "002077",
+        "bars": 120,
+        "observedAt": 1797733904590
+      },
+      {
+        "symbol": "600519",
+        "bars": 120,
+        "observedAt": 1797721953652
+      }
+    ],
+    "digest": "97f4dd516d4c4d5305e20dcee8e4501e2a20cff23c085a3213317ab33a9d783e"
+  },
+  "denied": [
+    "anonymous",
+    "viewer"
+  ],
+  "emptyUnconfigured": true,
+  "state": {
+    "stage": "reflection",
+    "status": "needs-data",
+    "nextAction": "provide-current-day-authorized-source",
+    "sourceDay": null,
+    "captureDays": 0,
+    "shadowStatus": null,
+    "version": null,
+    "eventFingerprint": "0554d3d293172b86cd95999b5b80327c8059f8f6cec8b7fb59a46d14655f779a",
+    "checkTime": 1797806636592,
+    "researchOnly": true,
+    "canTrade": false,
+    "productionWeightsChanged": false,
+    "autoPromotion": false,
+    "canNotify": false,
+    "eligibleForPromotion": false
+  },
+  "factors": [
+    "qlib_cord20",
+    "qlib_vsumd20",
+    "qlib_wvma20",
+    "amihud_illiq20_rmb"
+  ],
+  "browser": [
+    {
+      "width": 1440,
+      "route": "strategies",
+      "role": "view",
+      "requests": []
+    },
+    {
+      "width": 1440,
+      "route": "strategies",
+      "role": "edit",
+      "requests": [
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "recovered": true,
+      "invalidJournalRejected": true,
+      "digest": "0554d3d293172b86cd95999b5b80327c8059f8f6cec8b7fb59a46d14655f779a"
+    },
+    {
+      "width": 1440,
+      "route": "learning",
+      "role": "view",
+      "requests": []
+    },
+    {
+      "width": 1440,
+      "route": "learning",
+      "role": "edit",
+      "requests": [
+        "GET",
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "recovered": true,
+      "invalidJournalRejected": true,
+      "digest": "0554d3d293172b86cd95999b5b80327c8059f8f6cec8b7fb59a46d14655f779a"
+    },
+    {
+      "width": 390,
+      "route": "strategies",
+      "role": "view",
+      "requests": []
+    },
+    {
+      "width": 390,
+      "route": "strategies",
+      "role": "edit",
+      "requests": [
+        "GET",
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "recovered": true,
+      "invalidJournalRejected": true,
+      "digest": "0554d3d293172b86cd95999b5b80327c8059f8f6cec8b7fb59a46d14655f779a"
+    },
+    {
+      "width": 390,
+      "route": "learning",
+      "role": "view",
+      "requests": []
+    },
+    {
+      "width": 390,
+      "route": "learning",
+      "role": "edit",
+      "requests": [
+        "GET",
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "recovered": true,
+      "invalidJournalRejected": true,
+      "digest": "0554d3d293172b86cd95999b5b80327c8059f8f6cec8b7fb59a46d14655f779a"
+    }
+  ],
+  "pushCalls": 0
+}

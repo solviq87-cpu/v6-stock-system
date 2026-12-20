@@ -108,6 +108,7 @@ def check(browser, base, password, root, archive):
                     source = event.read_bytes()
                 data = run('needs-data')
                 assert data['agent'] == state
+                assert all(state[k] is False for k in ('autoPromotion','canNotify','canTrade','eligibleForPromotion','productionWeightsChanged'))
                 expect(output).to_contain_text(state['eventFingerprint'])
                 expect(output).to_contain_text('等待今天收盘后带来源的数据')
                 expect(output).to_contain_text('尚无影子研究结果')

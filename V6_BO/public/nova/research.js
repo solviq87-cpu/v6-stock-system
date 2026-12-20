@@ -1197,6 +1197,7 @@ const actions={'run-capture-research-cycle':'封存今天的研究信号','run-o
     const a=data.agent;
     const digest=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
     if(data.ok!==true||a?.researchOnly!==true||a.canTrade!==false||a.productionWeightsChanged!==false||
+      a.canNotify!==false||a.autoPromotion!==false||a.eligibleForPromotion!==false||
       !Object.hasOwn(names,a.status)||!Object.hasOwn(phases,a.stage)||!Object.hasOwn(actions,a.nextAction)||
       !Number.isSafeInteger(a.captureDays)||a.captureDays<0||
       (a.eventFingerprint!==null&&(!digest(a.eventFingerprint)||!Number.isSafeInteger(a.checkTime)||a.checkTime<=0))||

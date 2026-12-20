@@ -123,31 +123,14 @@ const DTL_STATUSES=new Set(['completed','completed-with-failures',
  'journal-blocked','interrupted-plan-requires-audit','in-flight','retry-exhausted','evidence-missing',
  'evidence-invalid','state-blocked','preview-plan-ready',
  'preview-nothing-to-dispatch']);
-// Only outcomes emitted by the prospective worker or the daily maturity gate.
-// A shared prefix is insufficient: e.g. shadow-promoted is never a valid receipt.
-const SHADOW_RESULTS=new Set([
- 'candidate-auto-preregistered','shadow-updated','shadow-recovered','shadow-retained',
- 'paused-shadow-decay','paused-shadow-cooldown','paused-market-shock',
- 'skipped-insufficient-matured-h5-days','skipped-auto-prereg-needs-sealed-history',
- 'skipped-awaiting-preregistered-prefix-maturity','skipped-awaiting-post-prereg-signals',
- 'skipped-no-new-trial-holdout','skipped-awaiting-post-prereg-matured-days',
- 'skipped-insufficient-independent-h5-days','skipped-model-no-change',
- 'skipped-global-trial-budget-exhausted','skipped-no-new-training','skipped-identical-evidence'
-]);
-const forbiddenClaims=['canTrade','canNotify','productionWeightsChanged','weightsChanged',
- 'autoPromotion','eligibleForPromotion','deploymentVerified','liveQuotesVerified',
- 'providerRightsIndependentlyVerified'];
-function researchBoundary(value){
- return !forbiddenClaims.some(k=>k in value&&value[k]!==false)&&
-   (!('researchOnly' in value)||value.researchOnly===true)&&(!('ok' in value)||value.ok===true);
-}
+const {researchBoundary,allowedShadowStatus}=require('./factor-research-boundary');
 function summary(value={}){
  return {stage:STAGES.has(value.stage)?value.stage:'reflection',
   status:STATUSES.has(value.status)?value.status:'failed-stop-and-audit-before-retry',
   nextAction:ACTIONS.has(value.nextAction)?value.nextAction:'audit-private-research-artifacts-before-retry',
   sourceDay:dateOk(value.sourceDay)&&(!clockOk(value.checkTime)||value.sourceDay<=day(value.checkTime))?value.sourceDay:null,
   captureDays:Number.isSafeInteger(value.captureDays)&&value.captureDays>=0?value.captureDays:0,
-  shadowStatus:SHADOW_RESULTS.has(value.shadowStatus)?value.shadowStatus:null,
+  shadowStatus:allowedShadowStatus(value.shadowStatus)?value.shadowStatus:null,
   ...(typeof value.modelName==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,127}$/.test(value.modelName)&&/^[a-f0-9]{64}$/.test(value.modelDigest||'')?{modelName:value.modelName,modelDigest:value.modelDigest}:{}),
   ...(DTL_STATUSES.has(value.dtlRerunStatus)?{dtlRerunStatus:value.dtlRerunStatus,
    dtlActualDispatch:value.dtlActualDispatch===true,
@@ -179,7 +162,7 @@ function readJournalEntry(file){
 function validEventSemantics(event,prior){
  const s=event.summary;
  if(!researchBoundary(event)||!record(s)||!researchBoundary(s)||
-    (event.outcome==='completed'?!SHADOW_RESULTS.has(s.shadowStatus):s.shadowStatus!==null)||
+    (event.outcome==='completed'?!allowedShadowStatus(s.shadowStatus):s.shadowStatus!==null)||
     s.stage!=='reflection'||!clockOk(s.checkTime)||
     (prior&&s.checkTime<prior.summary.checkTime)||
     (s.sourceDay!==null&&(!dateOk(s.sourceDay)||s.sourceDay>day(s.checkTime))))return false;
@@ -202,7 +185,7 @@ function cycleReceipt(value){
      Object.hasOwn(value,'applied')&&value.applied!==true)
    return {status:'failed-stop-and-audit-before-retry'};
   const shadows=value.stages.filter(s=>s.stage==='independent-shadow-model');
-  if(shadows.length!==1||!SHADOW_RESULTS.has(shadows[0].status))
+  if(shadows.length!==1||!allowedShadowStatus(shadows[0].status))
    return {status:'failed-stop-and-audit-before-retry'};
   const shadow=shadows[0];
   return {status:value.status,stages:[{stage:shadow.stage,status:shadow.status,nextAction:shadow.nextAction,modelName:shadow.modelName,modelDigest:shadow.modelDigest}],shadowModelVersion:value.shadowModelVersion};
@@ -273,6 +256,10 @@ function readEvents(dir){
  return events;
 }
 function readAgentStatus(dir){
+ // Policy projection only. Never rewrite sealed journal bytes.
+ return {...readJournalStatus(dir),autoPromotion:false,canNotify:false,eligibleForPromotion:false};
+}
+function readJournalStatus(dir){
  if(!dir)return summary({stage:'unconfigured',status:'unconfigured',nextAction:'configure-private-research-agent'});
  try{
   privatePath(dir);
