@@ -144,7 +144,7 @@ export function scanFacts(meta){
 function element(tag,text){
  const node=document.createElement(tag);node.textContent=text;return node;
 }
-export function mountScan(root,state,path,read,select,restore=null){
+export function mountScan(root,state,path,read,select,restore=null,signal=null){
  const meta=state?.closeScan;
  if(!closeUrl(path,state,meta?.day))return;
  const panel=element('section',''),list=element('div',''),more=element('button',''),status=element('p','');
@@ -212,11 +212,18 @@ export function mountScan(root,state,path,read,select,restore=null){
  };
  filter.onchange=()=>{returning=null;applyFilter();};
  panel.insertBefore(filter,list);panel.insertBefore(count,list);
- let cursor='',loadedHits=[];
+ let cursor='',loadedHits=[],pending=false;
+ const active=()=>!signal?.aborted&&panel.parentNode===root;
  async function next(){
+  if(!active()||pending||more.hidden)return;
+  pending=true;
   more.disabled=true;status.textContent='正在读取收盘证据…';
   try{
-   const p=checkedPage(path,meta,await read(closeUrl(path,state,meta.day,cursor)),seen.size);
+   const url=closeUrl(path,state,meta.day,cursor);
+   if(!url)throw Error('收盘范围已变化');
+   const reply=await read(url);
+   if(!active())return;
+   const p=checkedPage(path,meta,reply,seen.size);
    const combined=ranked?null:loadedHits.concat(p.items.map(({code,hit})=>({code,hit})));
    if(combined)checkRuleWindow(p,combined);
    const nodes=p.items.map(x=>{
@@ -270,8 +277,11 @@ export function mountScan(root,state,path,read,select,restore=null){
      }
     }
    }
-  }catch{status.textContent='本页未通过核验，请刷新后重试';more.textContent='重试';}
-  finally{more.disabled=false;}
+  }catch{
+   if(!active())return;
+   status.textContent=seen.size?'本页读取或核验失败，已保留前 '+seen.size+' 条。请重试本页。':'首页读取或核验失败，请重试。';
+   more.textContent='重试';
+  }finally{pending=false;if(active())more.disabled=false;}
  }
  more.onclick=next;
  next();
@@ -333,26 +343,30 @@ export function datedMatchesIssue(p){
 // State refreshes in the same generation preserve an expanded page.
 export function bindScan(root,ctx,path){
  const host=element('div','');
- let generation=null;
+ let generation=null,controller=null;
+ ctx.signal?.addEventListener('abort',()=>controller?.abort(),{once:true});
  function sync(){
   const state=ctx.state,meta=state?.closeScan;
-  const key=closeUrl(path,state,meta?.day)&&meta.snapshotId;
+  const key=closeUrl(path,state,meta?.day)&&meta.snapshotId&&[meta.day,meta.snapshotId,meta.knownAt].join('|');
   if(key===generation)return;
+  controller?.abort();
   generation=key;
   host.replaceChildren();
   if(!key||ctx.signal?.aborted){host.remove();return;}
+  controller=new AbortController();
+  const {signal}=controller;
   root.append(host);
-  mountScan(host,state,path,url=>ctx.api(url,{signal:ctx.signal}),(code,selection)=>{
-   if(!ctx.signal?.aborted&&generation===key&&ctx.state?.closeScan?.snapshotId===key&&
+  mountScan(host,state,path,url=>ctx.api(url,{signal}),(code,selection)=>{
+   if(!signal.aborted&&generation===key&&ctx.state?.closeScan?.snapshotId===meta.snapshotId&&
       closeUrl(path,ctx.state,meta.day)){
     try{history.replaceState({...history.state,closeSelection:selection},'');}catch{/* Navigation still works. */}
     try{
      const key=globalThis.navigation?.currentEntry?.key;
      if(key)sessionStorage.setItem('fayo.scan.return',JSON.stringify({key,snapshot:selection.snapshot}));
     }catch{/* Some browsers deny session storage. */}
-    location.assign('muse-live.html#'+new URLSearchParams({code,scan:key}));
+    location.assign('muse-live.html#'+new URLSearchParams({code,scan:meta.snapshotId}));
    }
-  },globalThis.history?.state?.closeSelection);
+  },globalThis.history?.state?.closeSelection,signal);
  }
  sync();
  ctx.onState?.(sync);

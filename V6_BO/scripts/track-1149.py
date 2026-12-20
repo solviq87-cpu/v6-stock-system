@@ -1274,6 +1274,14 @@ def build():
     partial['FN117']=book_file
     partial['SYS21']=restore_file
     partial['FD017']=log_file
+    page_file,page85=receipt('scan-page-recovery')
+    require(page85['previousNavigation']==navigation_file and page85['day']==navigation['day']
+            and all(page85['snapshot']==r['snapshot'] for r in roles.values())
+            and page85['counts']==pool['counts'] and page85['historicalOnly'] and not page85['physicalDevice']
+            and page85['pushCalls']==0 and [(r['role'],r['width'],r['original'],r['retry'],r['staleIgnored'],r['quant'])
+                for r in page85['rows']]==[('edit',1440,50,100,True,50),('view',390,50,100,True,50)],
+            '归档跨批拒绝、同游标恢复或切页迟到校验不符')
+    partial.update(dict.fromkeys(['ACT05','UI11'],page_file))
     conflict_file,conflict83=receipt('radar-conflict')
     require(conflict83['scope']=='controlled-archive-only' and conflict83['conditions']=='test-only'
             and conflict83['live'] is False and conflict83['pushCalls']==0

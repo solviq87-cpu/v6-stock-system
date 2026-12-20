@@ -9468,7 +9468,7 @@
     {
       "id": "UI11",
       "signed": false,
-      "reviewProof": "fayo-1149-scan-navigation.json",
+      "reviewProof": "fayo-1149-scan-page-recovery.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -9523,7 +9523,7 @@
     {
       "id": "ACT05",
       "signed": false,
-      "reviewProof": "fayo-1149-scan-navigation.json",
+      "reviewProof": "fayo-1149-scan-page-recovery.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
