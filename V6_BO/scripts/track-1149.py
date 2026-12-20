@@ -2138,7 +2138,20 @@ def build():
             and t139['uniqueSignalVersions']==d139['firstRegistrations']==t139['sourceRowCount']-t139['repeatedRows']
             and t139['currentSelected']==3 and t139['superseded']==168,
             '独立发布未按原始输入和模型去重，或混入决策中心冻结名单')
-    partial.update(dict.fromkeys(['C37','STR07'],file139))
+    partial['C37']=file139
+    file154,d154=receipt('sample154')
+    q154=d154['quality']
+    group154,=q154['cohorts']
+    audit154=d154['independent']
+    require(d154['before']['duplicates']==q154['duplicates']==5 and not q154['conflicts']
+            and d154['before']['cohorts'][0]['dayCluster95Pct'] is None
+            and group154['category']=='backtest' and group154['count']==475==d154['seed']['total']
+            and group154['misses']==len(audit154['misses'])==108 and group154['stocks']==len(audit154['sourceSHA256'])==186
+            and group154['days']==len(audit154['days'])==58 and group154['hits']==sum(v[0] for v in audit154['days'].values())==367
+            and group154['dayCluster95Pct']==[69.7,80.9] and d154['costs'] is None and not d154['notifications']
+            and all(d154[w]['intervalDisplayed'] and not d154[w]['liveFused'] and d154[w]['counts']['backtest']==475
+                    and not d154[w]['counts']['matured'] for w in ('1440','390')), '历史补录、去重归档、区间或实盘隔离不符')
+    partial['STR07']=file154
     partial.update(dict.fromkeys(['C16','FN061'],file141))
     file149,d149=receipt('pool149')
     require(d149['mode']=='archive-turnover-stage-only' and d149['tradeKey']=='2026-12-18'

@@ -38,7 +38,7 @@ test('real next-day function preserves a legacy result and only replaces it with
 test('shared operation prevents concurrent manual and automatic runs and reports failed save',async()=>{
  const src=fs.readFileSync(require.resolve('../server.js'),'utf8'),start=src.indexOf('let learningOperation = '),end=src.indexOf('// ── 全A股走势自主学习引擎',start),code=src.slice(start,end);
  let release;const task=new Promise(r=>{release=r});
- const ctx={S:{learn:{signals:[]}},LearningIntegrity:I,isLiveSample:()=>true,seedLearnFromHistoryImpl:()=>task,resolveSignalsDeepImpl:async()=>{throw Error('sensitive path');}};
+ const ctx={S:{learn:{signals:[]}},LearningIntegrity:I,LearningSampleAudit:require('../src/core/learning-sample-audit'),isLiveSample:()=>true,seedLearnFromHistoryImpl:()=>task,resolveSignalsDeepImpl:async()=>{throw Error('sensitive path');}};
  vm.runInNewContext(code+';globalThis.seed=seedLearnFromHistory;globalThis.force=resolveSignalsDeep;globalThis.status=learningStatus',ctx);
  const first=ctx.seed();await assert.rejects(ctx.force(),{code:'LEARNING_BUSY'});release({added:0});await first;
  await assert.rejects(ctx.force(),/sensitive path/);const status=ctx.status();assert.equal(status.operation.state,'failed');assert.equal(status.operation.error,'学习任务未完成，请稍后重试');assert.ok(!JSON.stringify(status).includes('sensitive path'));
@@ -157,12 +157,12 @@ test('B22 timestamp-only withdrawals invalidate original labels and keep all los
 
 test('historical seeding keeps failed writes retryable and does not count the same session twice',async()=>{
  const src=fs.readFileSync(require.resolve('../server.js'),'utf8');
- const body=src.slice(src.indexOf('async function seedLearnFromHistoryImpl'),src.indexOf('async function resolveSignalsDeepImpl'));
+ const body=src.slice(src.indexOf('function resolveNextDay('),src.indexOf('\n}',src.indexOf('function resolveNextDay('))+2)+'\n'+src.slice(src.indexOf('async function seedLearnFromHistoryImpl'),src.indexOf('async function resolveSignalsDeepImpl'));
  const stock={...feed(),name:'test',rows:Array.from({length:10},(_,i)=>bar('2026-10-'+(10+i))).concat(feed().rows)};
  stock.rows[10].pct=10;
  const saved={signals:[]}, S={learn:saved,klines:new Map(Array.from({length:50},(_,i)=>[String(600000+i),stock]))};
  let ok=false,writes=0;
- const ctx={S,Date:{now:()=>now},A:{isLimitUp:(_code,_name,pct)=>pct===10},LearningIntegrity:I,
+ const ctx={S,Date:{now:()=>now},A:{isLimitUp:(_code,_name,pct)=>pct===10,isOneLineBoard:()=>false},LearningIntegrity:I,
    normDate:v=>v,HIT_THR:3,pruneSignals(){},recomputeBuckets(){},saveLearn(){writes++;return ok;}};
  vm.runInNewContext(body+';globalThis.seed=seedLearnFromHistoryImpl',ctx);
  await assert.rejects(ctx.seed(),/保存失败/);

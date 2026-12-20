@@ -1233,6 +1233,15 @@ function learningStatus(ctx){
     const {status,counts:c,receipt,operation}=projectLearningProgress(data,run);
     return append(n('div',undefined,'fy-stack'),metrics([['总记录',c.total],['待回验',c.pending],['已成熟记录',c.matured],['无效证据',c.invalid]]),
       n('p','成熟记录表示研究标签已齐。独立样本与样本外效果须核对原验证报告。','fy-note'),
+      status.quality&&append(n('div',undefined,'fy-stack'),
+        n('h4','样本可靠性'),
+        facts([['归档重复记录',status.quality.duplicates],['隔离冲突组',status.quality.conflicts],['目标或证据不足',status.quality.missing]]),
+        ...status.quality.cohorts.map(g=>append(n('div',undefined,'fy-stack'),
+          n('p',[(g.category==='backtest'?'历史回测':'成熟标签'),g.type,g.event].join(' · ')),
+          facts([['样本',g.count],['命中',g.hits],['未命中',g.misses],['交易日',g.days],['证券',g.stocks],
+            ['同股最多',g.maxPerStock],['同日最多',g.maxPerDay],['日等权频率',g.dailyMeanPct==null?'不足':g.dailyMeanPct+'%'],
+            ['按日聚类 95% 区间',g.dayCluster95Pct?g.dayCluster95Pct.join('% 至 ')+'%':'依据不足']]))),
+        n('p','同一证券或交易日的记录可能相关。至少五个交易日才估算日均值，单股或无日间波动时不展示区间。跨日独立性未经验证。仅统计事件频率，未扣交易成本，不能推算收益。','fy-note')),
       receipt&&facts([['处理前待补证',receipt.pending],['尝试补采代码',receipt.attempted],
         ['成功补采代码',receipt.fetched],['结果更新次数',receipt.resolved],['新增去重成熟标签',operation.newOutcomes]]),
       professionalDetail('完整学习记录、验证依据与限制',evidenceTree(status)));

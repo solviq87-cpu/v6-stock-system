@@ -23,6 +23,7 @@ const {classifyFeishuReceipt} = require('./src/core/feishu-receipt');
 const feishuSettings = require('./src/server/feishu-settings');
 const {readPrincipalIdentity,preparePrincipalIdentity}=require('./src/server/assistant-principal-identity');
 const probabilityContract = require('./src/core/probability-contract');
+const LearningSampleAudit = require('./src/core/learning-sample-audit');
 const LearningIntegrity = require('./src/core/learning-outcome-integrity');
 const SignalEvidence = require('./src/core/signal-evidence-chain');
 const SignalJournal = require('./src/core/production-signal-journal');
@@ -1377,6 +1378,8 @@ function readJsonSafe(file, tag) {
 const STAT_FILE = path.join(__dirname, 'stats.json');
 const LEARN_HIST_FILE = path.join(__dirname, 'learn_history.json');
 S.learn = readJsonSafe(STAT_FILE, 'stats.json（信号样本/分桶校准/A-B 实验）') || { signals: [], buckets: {}, scoreThreshold: 75, samples: 0, hits: 0 };
+// 在重算及清洗前原样保留重复记录，矛盾组不得合并进入统计。
+const restoredDuplicateSignals = LearningSampleAudit.restore(S.learn);
 // ⛔ 返回落盘成败：调用方（尤其是会回应用户的接口）必须拿它决定怎么答复，不许写失败还回 ok:true
 const saveLearn = () => { const _o = atomicWrite(STAT_FILE, JSON.stringify(S.learn)); return _o ? true : _diskFail('stats.json（信号样本/校准分桶）'); };
 let signalRuleVersion;
@@ -1825,7 +1828,7 @@ function logSignal(type, code, name, price, prob, extra = {}) {
   //   learnFusedReport() 直接给出"融合档命中率 − 原值档命中率"= 学习带来的增量。
   const _rows = krowsOf(code);
   const _fz = fusedProb(code, name, _rows, type, _p);
-  const _old = S.learn.signals.find(s => s.type === type && s.code === code && s.date === todayStr());
+  const _old = S.learn.signals.find(s => s.type === type && s.code === code && String(s.date).replace(/-/g,'') === todayStr().replace(/-/g,''));
   const observation=captureProductionSignal({ts:Date.now(),type,code,name,price,prob:_p,
     probKind:probKindOf(type)==='score'?'score':'model-estimate',eventTarget:_fz.target!==undefined?_fz.target:'unknown',_fz,
     strategyConfigHash:extra.sourceRecord?.strategyConfigHash,
@@ -2362,7 +2365,7 @@ const empGroupOf = t => EMP_CHASE.has(t) ? '追高类' : (EMP_EARLY.has(t) ? '�
 // 另一头是「已涨停后才登记」（type=zt/review，或回验出"当天涨停但最高涨幅≈0"）：
 //   登记价就在板上，物理上没有上涨空间，实测命中率 0% —— 反向污染，同样不许进标定。
 const POST_HOC_TYPES = new Set(['zt', 'review']);
-const isBacktestSample = s => !!(s && s.resolved && s.resolved.mode === '历史回测');
+const isBacktestSample = s => !!(s && (s.hist === true || s.type === 'histzt' || s.resolved?.mode === '历史回测' || s.nd?.mode === '历史回测'));
 function isPostHocSample(s) {
   if (!s || isBacktestSample(s)) return false;
   return POST_HOC_TYPES.has(s.type) ||
@@ -2612,7 +2615,7 @@ function empTable() {
     if (!hasOutcome) { bumpSkip('empNoNd'); continue; }
     if (s.void) { bumpSkip('empVoid'); continue; }
     if (s.type !== 'auczt' && !LearningIntegrity.temporalNext(s)) { bumpSkip('empNoNd'); continue; }
-    if (s.prob == null || !isFinite(s.prob)) { bumpSkip('empNoProb'); continue; }
+    if (!Number.isFinite(s.prob) || s.prob <= 1 || s.prob > 100) { bumpSkip('empNoProb'); continue; }
     // ⛔ 事后样本（历史回测倒推 / 已涨停后登记）不得进实测标定 —— 见 isLiveSample 注释。
     //    漏了这一句，未启动类 55~74 档会被虚高 31~44 个点，直接把推送闸门放宽。
     //    拆成两条分别计数：isLiveSample 只返回 true/false，看不出到底是哪一类被排除了。
@@ -2933,17 +2936,15 @@ async function seedLearnFromHistoryImpl(days = 60, maxAdd = 600) {
       // A suspended stock's next available bar may be days later.
       const pair=LearningIntegrity.usableBars({code,date:r.date},k,asOf);
       if(pair?.base!==r||pair.next!==nx)continue;
+      const sample={
+        date:normDate(r.date),ts:asOf,type:'histzt',code,
+        name:nm,price:entry,prob:p,hist:true,sector:''
+      };
+      if(!resolveNextDay(sample,k))continue;
+      const {nextPct,maxGain,limitUp,hit}=sample.nd;
+      sample.resolved={date:pair.target,mode:'历史回测',nextPct,maxGain,limitUp,hit};
       seeded.add(identity);
-      additions.push({
-        date: normDate(r.date), ts: Date.now(), type: 'histzt', code,
-        name: nm, price: entry, prob: p, hist: true, sector: '',
-        resolved: {
-          date: normDate(nx.date), mode: '历史回测', nextPct: nx.pct,
-          maxGain: +(((nx.high - entry) / entry) * 100).toFixed(2),
-          limitUp: A.isLimitUp(code, nm, nx.pct),
-          hit: ((nx.high - entry) / entry) * 100 >= HIT_THR
-        }
-      });
+      additions.push(sample);
       added++;
     }
   }
@@ -3029,7 +3030,10 @@ function uniqueMaturedLearning() {
  for(const s of S.learn.signals||[]) if(LearningIntegrity.statusCategory(s,now)==='matured') keys.add([s.type,s.code,String(s.date||'').replace(/-/g,'')].join('|'));
  return keys.size;
 }
-function learningStatus(){return LearningIntegrity.status(S.learn?.signals,learningOperation);}
+function learningStatus(){
+  const now=Date.now();
+  return {...LearningIntegrity.status(S.learn.signals,learningOperation,now),quality:LearningSampleAudit.summary(S.learn,now)};
+}
 async function runLearningOperation(kind,fn){
  if(learningOperation.state==='running'){const e=Error('学习任务正在运行');e.code='LEARNING_BUSY';throw e;}
  const before=uniqueMaturedLearning();
@@ -3493,7 +3497,7 @@ function learnFusedReport(target = 'up3Next') {
         : target === 'ztNext' ? s.nd && s.nd.limitUp : s.nd && s.nd.hit;
       if (typeof hit !== 'boolean') continue;
       const v = s[key];
-      if (v == null || !isFinite(v)) continue;
+      if (!Number.isFinite(v) || v < 0 || v > 100 || isRetiredProbScale(s)) continue;
       const b = empBucketOf(v);
       const o = (m[b] = m[b] || { n: 0, hit: 0, lu: 0, luN: 0, _d: new Set() });
       const limitUp = target === 'ztToday' ? s.resolved && s.resolved.limitUp : s.nd && s.nd.limitUp;
@@ -4758,7 +4762,7 @@ A.setNoLimitFn(code => {
 //    必须等这两个初始化完之后调用，否则抛错被 catch 吞掉 = 治理一次都没跑过。
 // ⚠️ 这里的每一步都必须做成"自愈"而不是"我手工跑一次脚本"：本地修好的数据不会跟着
 //    发布流程上线（stats.json 会被线上版本覆盖），只有代码里写死了才会在线上生效。
-let _dirty = false;
+let _dirty = restoredDuplicateSignals;
 // ⓪ 命中率三口径字段（2026-09-29 新增）。存量 stats.json 里没有 split，
 //    而 recomputeBuckets() 平时只在样本有变化时才跑 —— 不主动置 dirty 的话，
 //    线上重启后 split 永远是 null、samples/hits 还是旧口径混合出来的假数字。
@@ -4797,25 +4801,6 @@ try {
   for (const sg of (S.learn.signals || [])) if (sg.prob != null && !(sg.prob > 1)) { sg.prob = null; _bad++; }
   if (_bad) { _dirty = true; console.log('[learn] 清洗概率量纲异常样本 ' + _bad + ' 条（原为0~1小数，已置空避免污染分桶）'); }
 } catch {}
-// ② 清理历史重复样本：同一只票同一天的同类信号以前会登记多次
-//    （2026-09-29 实测：1973 条里 1007 条重复，占 51%，把整体命中率从真实的 43% 压到 30%）。
-//    logSignal 已堵住写入侧，这里再把存量清掉 —— 否则线上那一份老数据永远修不好。
-try {
-  const _seen = new Map(); const _out = []; let _dup = 0;
-  for (const s of (S.learn.signals || [])) {
-    const k = (s.type || '') + '|' + (s.code || '') + '|' + normDate(s.date);
-    const prev = _seen.get(k);
-    if (!prev) { _seen.set(k, s); _out.push(s); continue; }
-    _dup++;
-    if (!prev.resolved && s.resolved) prev.resolved = s.resolved;   // 回验结果是宝贵证据，继承过来
-    if (prev.prob == null && s.prob != null) prev.prob = s.prob;
-    if (s.paths && s.paths.length) prev.paths = [...new Set([...(prev.paths || []), ...s.paths])];
-  }
-  if (_dup) { S.learn.signals = _out; _dirty = true; console.log(`[learn] 清理重复样本 ${_dup} 条（同类型+同代码+同日期只保留一条）`); }
-} catch (e) { console.error('[learn] 重复样本清理失败:', e && e.message); }
-// ③ 学习口径版本号：统计方法一变就 +1，启动时自动用新方法重算历史样本。
-//    不改版本号的话，界面上的 adj/corr 会一直停留在旧方法算出来的值，与实际口径对不上，
-//    而且永远不会刷新（recomputeBuckets 只在有新增回验时才被触发，凌晨/盘中无回验就永远不更新）。
 const LEARN_SCHEMA = 3;   // 1=初始；2=概率量纲修正；3=日等权 + beta中性化 + ≥5交易日闸门
 let _upgradeNote = null;
 try {
@@ -27482,8 +27467,8 @@ function handle(req, res, u, body) {
       ok: true,
       report: learnFusedReport(),
       emp: empTable(),
-      la: db ? { ver: db.ver, n: db.n, base: db.base ? +(db.base * 100).toFixed(2) : null,
-        baseZt: db.baseZt ? +(db.baseZt * 100).toFixed(2) : null,
+      la: db ? { ver: db.ver, n: db.n, base: Number.isFinite(db.base) ? +(db.base * 100).toFixed(2) : null,
+        baseZt: Number.isFinite(db.baseZt) ? +(db.baseZt * 100).toFixed(2) : null,
         rules: { up3: (db.rules && db.rules.up3) ? ((db.rules.up3.single || []).length + (db.rules.up3.pair || []).length) : 0,
                  zt: (db.rules && db.rules.zt) ? ((db.rules.zt.single || []).length + (db.rules.zt.pair || []).length) : 0 } } : null,
       cache: { la: _laCache.size, empAgeSec: Math.round((Date.now() - _empCache.t) / 1000) }
