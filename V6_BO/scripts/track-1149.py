@@ -1033,8 +1033,28 @@ def build():
     for field in short_ids:
         require(fields[field]=={'C03':'ok-null' if field=='FD123' else 'missing'},'短线字段原基线有变')
         fields[field]={'C03':'ok'}
+    parameter_file,run67=receipt('parameters')
+    left,right=run67['pages']
+    require(run67['originalAfterRestartAndConfigChange'] and run67['pushCalls']==0
+            and run67['source']=='tencent' and run67['version']=='1.0.0'
+            and run67['packHash']=='dd2d2e2c924b6cff99cd16bb3670bb59faa01097b4909a7cbfaf106afe8c4ff9'
+            and run67['inputHash']=='7dd2b4bf1ce87532a518e5ff5cbd13642fe60dfde1db455b5772dcf511c8042b'
+            and left['runId']!=right['runId'] and left['items']==right['items'] and {left['width'],right['width']}=={1440,390}
+            and [x['symbol'] for x in left['items']]==['600000','600519']
+            and all(len(x['strategyHash'])==len(x['patternHash'])==64 and not x['passed'] and x['score']==0 for x in left['items'])
+            and all(p['parameterHash']=='d900f232e0f14e8c8d34dbf531cacec86d0894b174fa9548dad48c2e44a2c14f'
+                and p['strategies']==5 and p['rules']==14 and p['stored'] and p['bothPages']
+                and p['denied']==['anonymous','viewer'] for p in run67['pages']),'策略参数封存或同输入复现异常')
+    kernel_file,k67=receipt('kernels')
+    count67=k67['counts']
+    require(k67['histories']==sum(k67['providers'].values())==5538 and k67['observations']==552005
+            and count67['roster']==count67['observed']+count67['unobserved']==5582
+            and count67['observed']==count67['evaluated']+count67['excludedByPolicy']+count67['invalidHistory']==5577
+            and len(k67['ruleCoverage'])==6 and all(x['hits']+x['misses']+x['unknown']==count67['evaluated'] for x in k67['ruleCoverage']),
+            '历史指标与扫描分母不符')
     batch={}
     for ids,file,reason in [
+        (['SYS05'],parameter_file,'腾讯双股同输入独立提交，原五策略参数、版本及14条规则逐项核实。两次筛选结果相同，切换配置后在新进程按批次导出原参数。仅研究'),
         (short_ids,short_close_file,'C03 独立收盘复算，17/18 日同花顺连续封板及腾讯上证日线，生成时间属于本次复算，非盘中归档'),
         (['SYS01'],calendar_file,'受控时钟重放交易日、午休、收盘、跨周末和国庆前后，覆盖外的五条历史记录保留。非实时'),
         (['FN094'],latest_file,'双身份与双宽度实页回读一份腾讯原档生成的单股报告，未入选、缺四指数、成熟样本为零，拒绝坏档及断线重读'),

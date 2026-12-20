@@ -152,4 +152,5 @@ function ledgerBacktest({stocks=[],start=27,end,initialCash=100000,topN=3,holdDa
   '缺少真实订单簿、成交队列及独立认证的公司行为与市场日历，结果仅供研究',
   '只向原扫描器提供截至信号日的K线和当日可得因子；没有历史股票池证据时不认证幸存者偏差已消除']};
 }
-module.exports={ledgerBacktest};
+const {bind:bindRun}=require('./strategy-run');
+module.exports={ledgerBacktest:bindRun(ledgerBacktest)};

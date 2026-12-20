@@ -15,3 +15,14 @@ test('future bars and unknown original publication clocks cannot alter prior res
  assert.equal(before.get(s.symbol)[0].percentile,null);
  const unknown=structuredClone(s);for(const row of unknown.bars)delete row.availableAt;assert.equal(relativeStrengthResearch([unknown],input,now).size,0);
 });
+
+test('one visible history per call retains horizon-specific validity and expires on correction',()=>{
+ const s=stock('600001',.1),input=items([s.symbol]);
+ s.bars[0].corporateAction=true;
+ const rank=()=>relativeStrengthResearch([s],input,now).get(s.symbol).map(x=>x.horizon);
+ assert.deepEqual(rank(),[5,10]);
+ s.bars[0].corporateAction=false;
+ assert.deepEqual(rank(),[5,10,20]);
+ s.bars.at(-1).availableAt=now+1;
+ assert.deepEqual(rank(),[5,10]);
+});

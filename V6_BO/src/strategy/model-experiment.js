@@ -218,4 +218,5 @@ function modelExperiment(options) {
     firstEvaluationDate:dates[splitDay],asOf:dates[end],latest:byDay.get(end)||[],summaries,
     note:'回归模型预测未扣费的次日至再次日开盘收益，仅用于排序而非胜率或可实现收益。规则对照和原V6使用同一研究条件与账本参数；成交限制和费用由各组账本独立执行。'};
 }
-module.exports={modelExperiment};
+const {bind:bindRun}=require('./strategy-run');
+module.exports={modelExperiment:bindRun(modelExperiment)};

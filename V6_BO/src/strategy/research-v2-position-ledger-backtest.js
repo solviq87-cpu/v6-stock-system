@@ -207,4 +207,5 @@ function ledgerBacktest({stocks=[],start=27,end,initialCash=100000,topN=3,holdDa
   '按整手下单；手续费、卖出印花税及双向滑点按参数计入','涨跌停按简化板块参数判断，不能替代逐日交易所规则',
   '缺少真实订单簿、成交队列、公司行为复权与准确市场日历，结果仅供研究']};
 }
-module.exports={ledgerBacktest};
+const {bind:bindRun}=require('./strategy-run');
+module.exports={ledgerBacktest:bindRun(ledgerBacktest)};

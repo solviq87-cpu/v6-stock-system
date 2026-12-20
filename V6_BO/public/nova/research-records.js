@@ -82,6 +82,14 @@ function input(type='text',defaultValue='',placeholder=''){const el=n('input');e
 function select(options){const el=n('select');for(const [v,label]of options){const option=n('option',label);option.value=v;el.append(option);}return el;}
 function field(label,control){return append(n('label',null,'field'),n('span',label),control);}
 function card(title,...children){return append(n('article',null,'panel'),n('h3',title),...children);}
+export function strategyParameters(binding){
+ if(!binding||!validHash(binding.configHash)||!list(binding.parameters).length)
+  return n('p','本批未保留可核对的原策略参数。','muted');
+ return detail('本批策略参数',facts({'原策略包版本':binding.version,'参数摘要':binding.configHash}),
+  n('p','仅对应本批基础策略包，未包含行情、扩展因子和交易成本。','muted'),
+  ...binding.parameters.map(s=>detail(value(s.name)+' · 门槛 '+value(s.minScore)+' · 权重 '+value(s.strategyWeight),
+   ...list(s.rules).map(r=>row(r.label||r.id,value(r.field)+' '+value(r.op)+' '+value(r.value)+' · 权重 '+value(r.weight))))));
+}
 function detail(title,...children){return append(n('details',null,'evidence-detail'),n('summary',title),...children);}
 function storageRecordDetail(runId,title,...children){const node=detail(title,...children);if(validHash(runId))node.dataset.storageRecord=runId;return node;}
 function storageDisclosureKey(node,panel){
@@ -384,7 +392,7 @@ export function renderRecords(ctx){
   }else if(activeTab==='systems'){
    body.append(card('四套体系独立判断',...list(r?.systems).map(s=>detail(`${s.label} · ${value(s.verdict)}`,facts({'已知 / 全部条件':`${value(s.known)} / ${value(s.total)}`,'证据覆盖':s.coverageOnly?'仅表示可读取评分证据，体系结论仍由原生评估器给出':'原体系判断'}),...['support','opposition','missing'].map(key=>detail(({support:'支持',opposition:'反对',missing:'缺失'})[key],...list(s[key]).map(x=>row(x.name||x.field,`${value(x.value)} · ${value(x.reason)}`))))))));
   }else if(activeTab==='screening'){
-   const screen=view.screening||{};body.append(card('筛选流向',facts({'查询状态':screen.lookupStatus,'原始输入股票数':screen.inputTotal,'资料性质':screen.provenance}),...list(screen.funnel?.steps).map(s=>row(s.label,`${s.before} → ${s.after} · 移出 ${s.removed} · 未知 ${s.unknown}`)),...list(screen.rows).map(item=>detail(`${item.symbol} ${item.name||''} · ${value(item.status)}`,button('查看该股票',()=>{symbol.value=item.symbol;selectedId='';offset=0;read();}),facts({'首次淘汰原因':item.firstReason}),...list(item.reasons).map(x=>row(value(x.stage),`${value(x.status)} · ${value(x.reason)}`))))));
+   const screen=view.screening||{};body.append(card('筛选流向',screen.runId&&strategyParameters(screen.strategyBinding),facts({'查询状态':screen.lookupStatus,'原始输入股票数':screen.inputTotal,'资料性质':screen.provenance}),...list(screen.funnel?.steps).map(s=>row(s.label,`${s.before} → ${s.after} · 移出 ${s.removed} · 未知 ${s.unknown}`)),...list(screen.rows).map(item=>detail(`${item.symbol} ${item.name||''} · ${value(item.status)}`,button('查看该股票',()=>{symbol.value=item.symbol;selectedId='';offset=0;read();}),facts({'首次淘汰原因':item.firstReason}),...list(item.reasons).map(x=>row(value(x.stage),`${value(x.status)} · ${value(x.reason)}`))))));
   }else if(activeTab==='market'){
    body.append(card('市场与题材位置',facts({'市场环境':r?.regime,'环境含义':r?.regimeMeaning,'范围与缺口':view.marketPosition?.reason}),...list(view.marketPosition?.boards).map(b=>detail(`${b.name} · ${value(b.phase)}`,facts({'角色':b.role,'数据日':b.tradeDate,'成员覆盖':`${value(b.observedMembers)} / ${value(b.memberCount)}`,'已观测成员名次':b.rankRange?b.rankRange.best+'–'+b.rankRange.worst:b.rank,'计入缺报价成员的可能名次':b.fullMembershipRankBounds?b.fullMembershipRankBounds.best+'–'+b.fullMembershipRankBounds.worst:null,'成员涨跌幅四分位距（百分点）':b.returnDispersion?.returnIqrPctPoints,'阶段依据':b.phaseBasis,'角色依据':b.roleBasis}),...list(b.history).map(x=>row(x.date,`${value(x.changePct)}%`))))));
    const market=view.marketLinkage;if(market)body.append(card('大盘—板块—个股证据',facts({'状态':market.status,'交易日':market.tradeDate,'相同市场日':market.sameMarketTradeDate,'限制':market.limitation||market.reason}),...list(market.boards||market.industryBoards).map(x=>detail(x.name||x.code,facts({'板块类型':x.category,'相对收益':x.return,'证据时点':clock(x.knownAt)})))));

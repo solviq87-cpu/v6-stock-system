@@ -1517,3 +1517,20 @@ test('original legacy sealed decay alert without the newer gate remains a restri
  assert.equal(resumed.status,'paused-shadow-cooldown');assert.equal(resumed.cooldown.phase,'active');
  assert.equal(resumed.shadowWeightsChanged,false);
 });
+
+test('sparse shadow sections keep both five-session gaps on the original calendar',()=>{
+ const gaps=new Set([1,37,49]);
+ // Reuse the previous day's six symbols in each split. These rows have
+ // overlapping targets and cannot move a split or count as fresh outcomes.
+ const source=Array.from({length:56},(_,i)=>episode(i,{reuseSymbols:gaps.has(i)}));
+ const r=evolveShadowFactors(source,{now:finalClock});
+ assert.equal(r.excludedOrUnmaturedDays,3);
+ assert.equal(r.sampleIndependence.excludedOverlappingRows,18);
+ assert.equal(r.trainingEnd,dates[30]);
+ assert.equal(r.holdout.firstFreshDay,dates[50]);
+ assert.deepEqual([r.trainDays,r.validationDays,r.testDays],[30,7,6]);
+ assert.equal(r.productionWeightsChanged,false);
+ assert.equal(r.productionStrategyChanged,false);
+ assert.equal(evolveShadowFactors([...source].reverse(),{now:finalClock}).fingerprint,r.fingerprint);
+ assert.throws(()=>evolveShadowFactors([...source,source[1]],{now:finalClock}),/同一天/);
+});

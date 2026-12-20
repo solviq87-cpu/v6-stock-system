@@ -525,3 +525,39 @@ test('a closed Sunday morning can persist Friday evidence without opening a Sund
  const restart=createPaperExecutionReportRuntime({...r.options,session});
  assert.equal((await restart.tick()).status,'backoff');
 });
+
+test('checklist applies partial fills once including the exact observation millisecond',()=>{
+ const b=book(true),at=stamp(exitDay,'10:00:00');
+ const before=observed(b,exitDay,at,9.3);
+ sell(b,at+5000,100);
+ const exact=observed(b,exitDay,at+5000,9.3);
+ const after=observed(b,exitDay,at+10000,9.3);
+ assert.deepEqual([...before,...exact,...after].map(r=>r.remainingQuantity),[200,100,100]);
+ const input={day:exitDay,now:at+10000,plans:[plan()],book:b,observations:[...after,...before,...exact]};
+ const original=structuredClone(input);
+ assert.equal(buildPaperExecutionChecklist(input).items[0].remainingQuantity,100);
+ assert.deepEqual(input,original);
+});
+
+test('checklist counts multiple sales at one cutoff but rejects a later journal reversal',()=>{
+ const b=book(true),at=stamp(exitDay,'10:00:00');
+ b.account.events[0].quantity=300;
+ b.account.positions['600000'].quantity=300;
+ b.account.positions['600000'].lots[0].quantity=300;
+ const before=observed(b,exitDay,at-1,9.3);
+ sell(b,at,100);
+ const stale=observed(b,exitDay,at,9.3);
+ sell(b,at,100);
+ const last=b.account.events.at(-1);
+ last.eventId+='-second';
+ last.orderId+='-second';
+ const exact=observed(b,exitDay,at,9.3);
+ assert.deepEqual([...before,...stale,...exact].map(row=>row.remainingQuantity),[300,200,100]);
+ const input={day:exitDay,now:at+1,plans:[plan()],book:b,observations:[...exact,...before]};
+ assert.equal(buildPaperExecutionChecklist(input).items[0].remainingQuantity,100);
+ assert.throws(()=>buildPaperExecutionChecklist({...input,observations:stale}),/部分卖出数量不一致/);
+ sell(b,at-1,100);
+ const item=buildPaperExecutionChecklist(input).items[0];
+ assert.equal(item.state,'unknown');
+ assert.match(item.reason,/时点倒序/);
+});

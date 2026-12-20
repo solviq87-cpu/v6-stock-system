@@ -8,7 +8,7 @@ import {projectSixPatternReadout} from './native-pattern-readout.mjs';
 import {renderHoldingPeriodComparison} from './holding-period-view.mjs';
 import {h as fyNode,button as fyAction,plainResearchMeaning} from './ui.js';
 /* FAYO research workbenches. Native modules; no legacy DOM, styles or controllers. */
-import {renderRecords} from './research-records.js';
+import {renderRecords,strategyParameters} from './research-records.js';
 import {readCardArchive,projectCardArchive} from './research-card-archive.mjs';
 import {quoteCrossCheckPanel} from './market.js';
 import {renderManualLearning} from './operations.js';
@@ -195,6 +195,7 @@ function renderReport(result,ctx,includeRules=true){
   if(result.window?.sessions)el.append(box('共同研究区间',result.window.from+' 至 '+result.window.to+' · '+result.window.sessions+' 个交易日',
     ...arr(result.window.inputs).map(x=>n('p',x.symbol+' · 原始起点 '+x.from))));
   if(result.warning)el.append(n('p',result.warning,'fy-muted'));
+  if(result.cacheEvidence&&r.strategyBinding)el.append(strategyParameters(r.strategyBinding));
   if(result.archiveScan)el.append(box('收盘形态复核',result.archiveScan.provider+' · '+result.archiveScan.symbol+' · '+result.archiveScan.day+' · 原档接收 '+clock(result.archiveScan.observedAt)+'。仅按收到时可见的价格复核，不代表历史当日已知或可成交。'));
   if(Array.isArray(result.cacheEvidence))el.append(box(result.provenance==='user-uploaded-unverified'?'导入日线输入':'日线输入','来源、接收时间按原输入声明列示，未认证实时性和历史首次可知时间。前复权和后复权日线可研究形态，不能作为模拟成交价。',
     dataTable([['证券',x=>x.symbol],['原来源',x=>x.provider],['复权口径',x=>x.priceBasis==='qfq'?'前复权 (qfq)':x.priceBasis??'未声明'],['接收时间',x=>clock(x.observedAt)],['起止日',x=>x.from+' 至 '+x.to],['根数',x=>x.bars]],result.cacheEvidence)));
@@ -882,6 +883,10 @@ function checkScanReceipt(data,provenance,codes,stocks=null){
      !stocks&&(data.accepted!==inputs.length||data.selected!==returned.length)||
      !sameSymbols(items.map(row=>row?.symbol),symbols)||data.result.screeningFunnel?.total!==symbols.length)
     throw Error('扫描回执与本次来源或股票范围不符，请重新核对。');
+  const binding=data.result.strategyBinding;
+  if(binding&&(!Array.isArray(binding.parameters)||!/^[a-f0-9]{64}$/.test(binding.configHash)||
+    items.some(({strategy:s})=>s&&(s.configHash!==binding.configHash||s.version!==binding.version))))
+    throw Error('扫描回执混用了不同策略版本或参数，请重新读取。');
   if(stocks&&stocks.some(stock=>{
     const item=inputs.find(row=>row.symbol===(stock.symbol||stock.code));
     return !item||item.provider!==stock.feed?.source||item.observedAt!==stock.feed?.timestamp||

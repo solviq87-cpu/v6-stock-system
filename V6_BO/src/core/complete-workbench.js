@@ -197,4 +197,5 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
       ?{patternEnvironmentQuality:projectPatternEnvironmentQuality(payload.patternEnvironmentArchives)}:{}),
     externalAcceptance:['供应商行情授权及对账','真实短信送达','生产HTTPS和跨机恢复','电脑手机真机验收']};
 }
-module.exports={runCompleteWorkbench};
+const {bind:bindRun}=require('../strategy/strategy-run');
+module.exports={runCompleteWorkbench:bindRun(runCompleteWorkbench)};

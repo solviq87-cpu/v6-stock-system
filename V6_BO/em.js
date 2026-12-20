@@ -1572,6 +1572,7 @@ function backoffStats() {
     focusQuotes:focusQuoteSummary(),
     focusPricePreference:preferFocusBackup(Date.now())?'tencent':'eastmoney',
     batchWork:Object.freeze({..._batchObserved}),
+    historyAdmission:Object.freeze({..._historyBudget,waiting:_historyWaiting.size}),
     emRateTriggers: _emRateTriggers,
     emRateLastAt: _emRateLastAt,
     emRateCooldownLeft: marketRequests.state(EM).cooldownLeftMs,
@@ -1640,8 +1641,55 @@ function providerCoverage(k, days) {
     complete:calendarKnown && rows.length >= days && (last !== today || closed) };
 }
 
+// Admit complete daily-history reads before provider selection. A half-open
+// failure otherwise releases every waiter into the same 30s provider queue.
+// Keep the usual pool width (6) across simultaneous direct and bulk callers.
+// Quotes bypass this FIFO; every physical start still uses marketRequests.
+const _historyBudget={limit:6,maxWaiting:128,maxWaitMs:180000,active:0,deferred:0,full:0,expired:0};
+const _historyWaiting=new Set();
+function waitForHistorySlot(){
+  const budget=_historyBudget;
+  budget.deferred++;
+  return new Promise(resolve=>{
+    const queuedAt=Date.now();
+    const expire=()=>{
+      if(!_historyWaiting.delete(admit))return;
+      budget.expired++;
+      resolve(false);
+    };
+    const timer=setTimeout(expire,budget.maxWaitMs);
+    function admit(){
+      clearTimeout(timer);
+      const now=Date.now();
+      // A stalled event loop may run release before the timeout callback.
+      if(!(now>=queuedAt && now-queuedAt<budget.maxWaitMs)){
+        expire();
+        return false;
+      }
+      _historyWaiting.delete(admit);
+      budget.active++; // reserve before waking the consumer
+      resolve(true);
+      return true;
+    }
+    _historyWaiting.add(admit);
+  });
+}
 async function fetchKline(code, days = 95) {
-  return dedup(`k:${code}:${days}`, () => _fetchKlineCore(code, days));
+  const key=`k:${code}:${days}`, budget=_historyBudget;
+  // Existing flights (including those still waiting) never need a new slot.
+  if(_historyWaiting.size>=budget.maxWaiting&&!_inflight.has(key)){
+    budget.full++;
+    return null;
+  }
+  return dedup(key,async()=>{
+    if(budget.active<budget.limit)budget.active++;
+    else if(!await waitForHistorySlot())return null;
+    try{return await _fetchKlineCore(code,days);}
+    finally{
+      budget.active--;
+      for(const admit of _historyWaiting)if(admit())break;
+    }
+  });
 }
 // ⛔ 铁律③ 兜底不许静默（2026-10-28 数据源轮）：K线三源（东财→腾讯→同花顺）全失败必须留痕。
 //    全A补K线是全市场逐票调用，不限频会在数据源整体故障时刷出几千行同款日志、把真正的报错淹掉

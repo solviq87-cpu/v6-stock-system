@@ -37,4 +37,5 @@ function costStress(options){
  return {source,strategyId,verifiedLive:false,autoTrade:false,startDate:tradingDates[splitDay],endDate:tradingDates[end],
   scenarios,method:'同一留出区间、策略与初始现金独立重放。收益含未平仓估值；胜率分母仅含平仓交易。'};
 }
-module.exports={costStress};
+const {bind:bindRun}=require('./strategy-run');
+module.exports={costStress:bindRun(costStress)};

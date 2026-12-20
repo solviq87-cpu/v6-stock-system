@@ -88,4 +88,5 @@ function walkForward(options={}){
   openPositions:result.openPositions||[],orders:result.orders||[],skipped:result.skipped||[],
   assumptions:[...(result.assumptions||[]),'默认逐日保留卖出受阻持仓，减少丢弃亏损样本的幸存者偏差；未认证真实历史成分完整性']};
 }
-module.exports={walkForward,legacyWalkForward,atLockedLimit:openingLimit,limitPct:historicalLimitPct};
+const {bind:bindRun}=require('./strategy-run');
+module.exports={walkForward:bindRun(walkForward),legacyWalkForward:bindRun(legacyWalkForward),atLockedLimit:openingLimit,limitPct:historicalLimitPct};

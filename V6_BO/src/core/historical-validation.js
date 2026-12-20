@@ -121,4 +121,4 @@ function runValidatedBacktest(history){
   trades:result.trades,orders:result.orders,equity:result.equity,openPositions:result.openPositions,
   releaseEligible:false,reason:'研究回测不构成实盘放行；需要真实来源校验、模拟盘和人工风控验收'};
 }
-module.exports={validateDataset,assertAdmissibleHistoricalEvidence,validateBacktestConfig,runValidatedBacktest};
+module.exports={validateDataset,assertAdmissibleHistoricalEvidence,validateBacktestConfig,runValidatedBacktest:require('../strategy/strategy-run').bind(runValidatedBacktest)};
