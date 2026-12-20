@@ -1,3 +1,4 @@
+import {scanScoreLines} from './scan-score-readout.mjs';
 import {readAutomatic,automaticSummary,observationControls} from './automatic-research.js';
 import { tacticsCenter } from './tactics-view.js';
 import {renderDeepResearch,renderDeepRiskObservations} from './deep-research.js';
@@ -54,7 +55,8 @@ function strategyDashboard(ctx){
   const missing=arr(data.evidence?.missing).map(key=>labels[key]||key);
   return h('div',{class:'fy-stack'},facts([['读取时点',dateTime(data.updatedAt)],['原始指标时点',data.evidence?.sourceAt?dateTime(data.evidence.sourceAt):'未知'],
    ['市场状态',data.regime],['读取候选数',data.evidence?.candidateRows],['缺失输入',missing.join('、')||'本次未报告缺项']]),
-   missing.length?note('市场输入不全，评分未知'):deck,details);
+   missing.length?note('市场输入不全，评分未知'):deck,details,
+   ...scanScoreLines(data.closeReview,data.closeReview?.day).map(line=>note(line)));
  },{readOnOpen:true});return p.root;
 }
 export function riskCenter(ctx){

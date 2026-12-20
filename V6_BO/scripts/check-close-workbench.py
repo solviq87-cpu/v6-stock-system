@@ -38,7 +38,23 @@ def launch(directory, quotes, observations, breadth, port):
     return process, password
 
 
-def verify(browser, base, password, quotes, breadth):
+def check_scan(page, base, day, quotes):
+    # Exercise both public UI entry points with a private, cold data directory.
+    # Use only visible figures and identifiers, never store credentials or account responses.
+    panel = page.locator('#outPools details').filter(has_text='收盘复算')
+    panel.wait_for(state='attached')
+    rows = panel.locator('p').all_text_contents()
+    scored = [line for line in rows if '已知项原始分' in line]
+    assert scored and all(any(line.startswith(q['code']+' · ') for q in quotes) for line in scored)
+    page.goto(base + '/nova/index.html#/lab/strategies')
+    for line in scored:
+        page.get_by_text(line, exact=True).first.wait_for(state='attached')
+    page.goto(base + '/nova/muse-live.html')
+    page.locator('#outMarket').filter(has_text=day).wait_for(state='attached')
+    return dict(day=day, sample=len(quotes), components=scored)
+
+
+def verify(browser, base, password, quotes, breadth, scan=False):
     page = browser.new_page(service_workers='block')
     page.set_default_timeout(60000)
     errors = []
@@ -53,6 +69,10 @@ def verify(browser, base, password, quotes, breadth):
     totals = json.loads((breadth / (day + '.json')).read_text())['summary']
     coverage = str(totals['observed']) + '/' + str(totals['universeSize'])
     page.locator('#outMarket').filter(has_text=coverage).wait_for(state='attached')
+    if scan:
+        report = check_scan(page, base, day, quotes)
+        assert not errors, errors
+        return report
     stocks = []
     for row in quotes:
         code = row['code']
@@ -107,6 +127,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ['quotes', 'observations', 'breadth', 'report']:
         parser.add_argument(name, type=Path)
+    parser.add_argument('--scan', action='store_true', help='Compare C03 and C20 on an archive with positive hits')
     args = parser.parse_args()
     if args.report.exists():
         parser.error('Please supply a new report path.')
@@ -132,7 +153,7 @@ def main():
                 raise TimeoutError('Temporary server did not start')
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=shutil.which('chromium'))
-                report = verify(browser, base, password, quotes, args.breadth)
+                report = verify(browser, base, password, quotes, args.breadth, args.scan)
                 browser.close()
             with args.report.open('x') as output:
                 json.dump(report, output, ensure_ascii=False, indent=2)

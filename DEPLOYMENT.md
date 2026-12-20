@@ -1,3 +1,11 @@
+## 2026-12-20 北京时间 · #1149 量化扫描和独立查询 · 基线 3f6c4db5
+
+本次不改变发布、授权签发和部署配置。决策复盘可选 view=central，个股日线可选 view=bars。沿用编辑授权和原读取路径。V6_LOCAL_BREADTH_DIR 可放入由 V6_BO/scripts/prepare-margin-day.js 生成的 margin-YYYY-MM-DD.json，命令参数为已有私有目录和日期。仅当休市且原数据无两融时读入，不替代正式行情。
+
+V6_MARKET_SCORES_FILE 可选指向非公开目录内权限为 0600 的本地 JSON，最多 8192 字节。只在盘中读取。外层包含 ok=true、canTrade=false、canNotify=false、scoreDate、独立来源 scoreSource、当批 snapshotVersion 与 scores。scores 包含和 stocksAt 相同的 asOf、真实 receivedAt，以及 0 至 100 的 indexTrendScore、marketVolumeScore、sentimentScore、volatilityScore、riskScore。广度由同批有资格的报价计算。若设置文件后输入缺失、身份不匹配或过期，综合评分停用。未设置时沿用原服务字段。未在生产配置任何变量。
+
+回退时逆向应用本批差量，保留原始收盘数据、账户、冻结和行情档案。基线分支及原发布入口不变。
+
 ## 2026-12-20 北京时间 · #168 / #1149 工作台、交易日及账务复核
 
 基线 4eb5e41b，分支 feat/muse-frontend-wiring-20261218。继续原 #168 台账，复验记录见 [逐卡证据](docs/validation/fayo-1149-browser-review.md) 与 [十四条件和 36 策略](docs/validation/fayo-1149-close-comparisons.md)。未合并、未安装生产、未发消息、未产生实盘指令。原 307 项待核、453/1229 正式签收不因本次回归自动调整。

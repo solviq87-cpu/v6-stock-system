@@ -238,6 +238,7 @@ section,[id^=REVIEW],[id^=R0]{scroll-margin-top:80px}
 </nav>
 
 <script type="module">
+import {scanScoreLines} from './scan-score-readout.mjs';
 import { POOLS22, PATTERNS6, escapeHtml, classifyState, STATE_LABELS } from './muse-wiring-batch1.mjs';
 import { marketOverview, analyzeView, createSearchSession } from './muse-wiring-boards.mjs';
 import { poolBoard, evidenceBoard } from './muse-wiring-shell.mjs';
@@ -828,6 +829,22 @@ async function loadMarket() {
         ' · 有量样本 ' + b.observed + '/' + b.total + ' · 上涨 ' + b.adv + ' · 下跌 ' +
         b.dec + ' · 平盘 ' + b.flat + ' · 仅供历史复核</p>';
     }
+    const single=data.singleExchangeMargin;
+    if(single&&single.day===b?.day){
+      const line=document.createElement('p');
+      line.textContent=single.day+' · '+(single.exchange==='sse'?'沪市':'深市')+
+        ' · 融资余额 '+(single.rzBalance/1e8).toFixed(2)+' 亿元 · 融券余额 '+(single.rqBalance/1e8).toFixed(2)+
+        ' 亿元 · 仅单所披露，沪深合计未知';
+      $('outMarket').append(line);
+    }
+    const margin=data.external?.items?.margin;
+    if(margin?.date===b?.day&&margin?.source==='sse+szse'&&margin.unit==='CNY'&&!margin.stale&&
+       margin.canTrade===false&&margin.canNotify===false&&margin.verifiedLive===false&&
+       Number.isSafeInteger(margin.receivedAt)&&margin.receivedAt<=Date.now()&&typeof margin.note==='string'){
+      const line=document.createElement('p');
+      line.textContent=margin.note+' · 交易所日频披露，非实时行情';
+      $('outMarket').append(line);
+    }
     setStep(1, 'done', '已查询 · ' + fmt(tradeDay));
     return true;
   } catch (e) {
@@ -862,6 +879,7 @@ async function loadAuthRoutes() {
 }
 async function loadPools() {
   const g = ++gen.pools;
+  let closeScan=null;
   setStep(2, 'current', '查询中…');
   $('metaPools').textContent = '派生 22 池中（state 派生池 + 路由池逐个取数，单池失败不遮蔽其余）…';
   const payload = {};
@@ -873,12 +891,18 @@ async function loadPools() {
       const d = await apiGet(route);
       if (g !== gen.pools) return;
       payload[route] = d;
-      if (route === '/api/v6/matches') matchesPayload = d;
+      if (route === '/api/v6/matches') {
+        matchesPayload = d;
+        if(d?.status==='not-ready')closeScan=d.closeReview;
+      }
     } catch (e) {
       if (g !== gen.pools) return;
       if (e?.status === 401) return; // clearAll 已处理
       // 失败如实：不写入 payload，poolBoard 显示「未取数/缺档」，不计 0
-      if (route === '/api/v6/matches') matchesPayload = null;
+      if (route === '/api/v6/matches') {
+        matchesPayload = null;
+        if(e.status===200&&e.body?.status==='not-ready')closeScan=e.body.closeReview;
+      }
     }
   }
   if (g !== gen.pools) return;
@@ -895,6 +919,18 @@ async function loadPools() {
       `<b>${escapeHtml(p.pool)}</b><span class="st">${escapeHtml(p.label)} · 行数 ${fmt(p.count)}` +
       `${p.tradeDate ? ' · ' + escapeHtml(fmt(p.tradeDate)) : ''}<br>来源 ${escapeHtml(p.source || '—')}</span></button>`;
   }).join('');
+  if(closeScan&&statePayload?.marketClock?.trading===false){
+    const lines=scanScoreLines(closeScan,statePayload.localCloseBreadth?.day);
+    if(lines.length){
+      const view=document.createElement('details'),title=document.createElement('summary');
+      title.textContent=lines[0];
+      view.append(title);
+      for(const line of lines.slice(1)){
+        const p=document.createElement('p');p.textContent=line;view.append(p);
+      }
+      $('outPools').append(view);
+    }
+  }
   $('outPools').querySelectorAll('button[data-pool]').forEach((b) => {
     b.onclick = () => selectPool(b.dataset.pool);
   });

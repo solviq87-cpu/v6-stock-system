@@ -215,7 +215,7 @@ function combineMarginSummaries(sse, szse, receivedAt) {
     const sum = key => [sse[key],szse[key]].every(Number.isFinite) ? sse[key] + szse[key] : null;
     return { ...base, date:sse.date, partial:false, scope:'sse+szse-summary-ex-bse',
       rzBalance:sse.rzBalance + szse.rzBalance, rqBalance:sse.rqBalance + szse.rqBalance,
-      rzBuyAmount:sum('rzBuyAmount'), rqSellShares:sum('rqSellShares') };
+      totalBalance:sum('totalBalance'), rzBuyAmount:sum('rzBuyAmount'), rqSellShares:sum('rqSellShares') };
   }
   const present = sse || szse;
   return { ...base, date:sse && szse ? null : present.date, partial:true,
@@ -224,6 +224,21 @@ function combineMarginSummaries(sse, szse, receivedAt) {
 }
 const marginRestricted = e => e?.code === 'MARKET_RESTRICTED' || [401,403,429].includes(e?.status ?? e?.response?.status);
 const marginDayOffset = (day, offset) => new Date(Date.parse(day + 'T00:00:00Z') + offset * 86400000).toISOString().slice(0,10);
+async function fetchMarginDay(date,read=jget){
+  if(!date||marginDay(date)!==date||date>extDay(Date.now()))throw Error('两融归档日期无效');
+  const compact=date.replaceAll('-','');
+  const sseUrl='https://query.sse.com.cn/marketdata/tradedata/queryMargin.do?isPagination=true&pageHelp.pageSize=10&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=5&stockCode=&beginDate='+compact+'&endDate='+compact+'&tabType=';
+  const szseUrl='https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1837_xxpl&TABKEY=tab1&txtDate='+date;
+  async function get(url){
+    try{return await read(url);}catch(e){if(marginRestricted(e))throw e;return null;}
+  }
+  const sh=await get(sseUrl),sz=await get(szseUrl),at=Date.now();
+  const first=sh&&normalizeSseMarginSummary(sh,at).find(r=>r.date===date);
+  const second=sz&&normalizeSzseMarginSummary(sz,date,at);
+  const result=combineMarginSummaries(first,second,at);
+  if(!result)throw Error('两所均无可核验的当日披露');
+  return result;
+}
 async function fetchMargin() {
   const startedAt = Date.now();
   if (!extClock(startedAt)) throw Error('两融采集时钟无效');
@@ -416,7 +431,9 @@ function publicMarginReceipt(row, asOf, withPrevious=true){
   const previousSummary=withPrevious&&row.partial===true?publicMarginReceipt(row.previousSummary,row.receivedAt,false):null;
   return {...fields,scope:row.scope,source:row.source,unit:'CNY',partial:!complete,
     date:complete?fields.date:sse&&szse?null:(sse??szse)?.date??null,
-    amounts:complete?fields.amounts:[null,null,szse?.amounts[0]??null,null],
+    amounts:complete?[...fields.amounts.slice(0,3),
+      [sse,szse].every(x=>x.amounts[3]!==null&&Math.abs(x.amounts[3]-x.amounts[0]-x.amounts[1])<=5e6)&&
+      fields.amounts[3]===sse.amounts[3]+szse.amounts[3]?fields.amounts[3]:null]:[null,null,szse?.amounts[0]??null,null],
     rzBuyAmount:complete?publicAmount(row.rzBuyAmount):null,rqSellShares:complete?publicAmount(row.rqSellShares):null,
     exchanges:{sse,szse},...(previousSummary&&!previousSummary.error?{previousSummary}:{})};
 }
@@ -484,6 +501,27 @@ function displayExternalSnapshot(external, asOf=Date.now()){
   return {...selected,items:{...selected.items,margin:{...margin,note:marginScopeNote(margin),sourceQuoteAt:null,...displayOnly,...(error?{error}:{})}}};
 }
 
+// Only read an explicitly configured, private daily receipt. The shared
+// external snapshot and all strategy inputs stay untouched.
+function archivedMargin(state,directory,now=Date.now()){
+  const day=state?.closeSession?.day;
+  if(!directory||!day||marginDay(day)!==day||day>extDay(now)||state.closeSession.archiveOnlyRead!==true||
+     state.marketClock?.trading!==false||state.external?.items?.margin)return null;
+  try{
+    const row=require('./src/core/bounded-evidence-json').readBoundedJson(path.join(directory,'margin-'+day+'.json'),
+      {maxBytes:32768,localOnly:true,rejectPublic:true,requireMode600:true});
+    if(row?.date!==day||row.canNotify!==false||row.canTrade!==false||row.source!=='sse+szse'||
+       row.stale||row.retracted||row.receivedAt>now||row.receivedAt<Date.parse(day+'T15:00:00+08:00'))return null;
+    const m=displayExternalSnapshot({items:{margin:row}},now).items.margin;
+    if(m?.date!==day||m.partial!==row.partial||m.scope!==row.scope)return null;
+    for(const x of Object.values(m.exchanges)){
+      if(x&&(x.stale||x.date!==day||!marginPlausible(x.rzBalance)||!Number.isFinite(x.rqBalance)||
+        x.totalBalance!=null&&Math.abs(x.totalBalance-x.rzBalance-x.rqBalance)>5e6))return null;
+    }
+    return {...state.external,items:{...state.external?.items,margin:m}};
+  }catch{return null;}
+}
+
 function initExternalData(S, { isPrimary = true, intervalMs = 60 * 1000 } = {}) {
   S.external = loadExt() || { time: '', items: {} };
   let busy = false;
@@ -512,5 +550,5 @@ function initExternalData(S, { isPrimary = true, intervalMs = 60 * 1000 } = {}) 
   return { tick };
 }
 
-module.exports = { initExternalData, fetchAll, loadExt, mergeExt, EXT_FILE, normalizeSseMarginSummary, normalizeSzseMarginSummary, combineMarginSummaries, MARGIN_MIN_INTERVAL_MS,
+module.exports = { archivedMargin, initExternalData, fetchMarginDay, fetchAll, loadExt, mergeExt, EXT_FILE, normalizeSseMarginSummary, normalizeSzseMarginSummary, combineMarginSummaries, MARGIN_MIN_INTERVAL_MS,
   prepareExternalSnapshot,displayExternalSnapshot };

@@ -1,3 +1,4 @@
+import {scanScoreLines} from './scan-score-readout.mjs';
 import {payloadRejection,simulatedMarker,isStrictDateString} from './muse-wiring-state.mjs';
 
 // Scoped diagnostics never supply a rejected route to the contract checker.
@@ -13,6 +14,14 @@ function result(raw,path){
 }
 export function reviewCardFacts(id,table,raw,{code,date}){
  const facts=[];
+ if(['C01','C02','C17','C38'].includes(id)){
+  const m=table['/api/state']?.singleExchangeMargin;
+  if(m?.day===date&&m?.canTrade===false&&m.canNotify===false&&['sse','szse'].includes(m.exchange)&&
+     [m.rzBalance,m.rqBalance].every(v=>Number.isFinite(v)&&v>=0)){
+   facts.push(date+' · '+(m.exchange==='sse'?'沪市':'深市')+'融资余额 '+(m.rzBalance/1e8).toFixed(2)+
+     ' 亿元 · 融券余额 '+(m.rqBalance/1e8).toFixed(2)+' 亿元 · 缺另一交易所同日披露，未计算合计。');
+  }
+ }
  if(id==='C02'){
   const b=table['/api/state']?.localCloseBreadth;
   if(b?.day===date&&b.kind==='local-close-breadth'&&b.canTrade===false&&b.canNotify===false&&
@@ -57,6 +66,7 @@ export function reviewCardFacts(id,table,raw,{code,date}){
     count(review.knownAt)&&review.knownAt<=Date.now()&&!payloadRejection(review)&&!simulatedMarker(review)){
    facts.push(date+' 收盘样本 '+review.observed+'/'+review.total+' · 已复核日线 '+review.reviewed+
     ' 只，仅展示历史计算，正式扫描和策略评分仍待核实。');
+   facts.push(...scanScoreLines(review,date));
    const selected=review.rows.filter(r=>r.code===code);
    if(selected.length===1){
     const row=selected[0];

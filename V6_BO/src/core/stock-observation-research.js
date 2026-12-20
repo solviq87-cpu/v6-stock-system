@@ -232,6 +232,16 @@ function readStockObservationResearch({symbol,provider},dependencies={}){
  if(!stored.stock)return {schemaVersion:1,status:'empty',asOf,stock:null,observation:{revision:0},calendar:{status:'unavailable'},analysis:null,
   currentFormation:null,memory:{status:'not-requested'},readiness:{blockers:['该来源尚无股票观察档案']},...flags};
  const latest=stored.observations.at(-1),roots=researchPaths(dependencies);
+ if(dependencies.barsOnly===true){
+  // A single read of the immutable observation. No sector, model or workspace
+  // result participates in this response or grants permission to train.
+  const stock=stored.stock;
+  return {schemaVersion:1,status:'captured',scope:'archive-bars-only',asOf,stock,
+   observation:{revision:stored.revision,observationHash:latest.observationHash,observationCount:stored.observationCount},
+   history:{status:'stored-observation',source:stock.source,provider,priceBasis:'unadjusted',
+    retrievedAt:stock.observedAt,sourceTimestamp:null,archiveReadOnly:true,tradeDate:stock.bars.at(-1)?.date||null},
+   ...flags};
+ }
  const evidenceBundle=readResearchEvidenceBundle(roots.evidenceRoot,{symbol,provider,asOf});
  const result=buildObservationResearch({stock:stored.stock,observation:{revision:stored.revision,changed:false,observationHash:latest.observationHash,observationCount:stored.observationCount},asOf,
   marketContext:evidenceBundle?.marketContext,evidenceBundle,

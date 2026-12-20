@@ -34,6 +34,8 @@ test('40 cards share approved GETs and an observed close, no credentials returne
  assert.equal(clock.state,"ok");
  assert.ok(urls.includes('/api/research/strategy36?date=2026-12-18&symbol=000001'));
  assert.ok(urls.includes('/api/auction-review?code=000001&date=2026-12-18'));
+ assert.ok(urls.includes('/api/decision-center/pick-review?day=2026-12-18&view=central'));
+ assert.ok(urls.some(u=>u.startsWith('/api/research/stock-observations?')&&u.endsWith('&view=bars')));
  assert.equal(urls.length,new Set(urls).size+1);
  assert.doesNotMatch(JSON.stringify(result),/PRIVATE/);
  assert.match(JSON.stringify(result),/HTTP 403/);
@@ -106,4 +108,18 @@ test('research diagnostics do not accept wrong stock or denied envelope',()=>{
  response.result.stock.symbol=ctx.code;
  response.locked=true;
  assert.deepEqual(verify(),[]);
+});
+
+test('single exchange amounts survive without claiming combined coverage, unseen refusals are retained',()=>{
+ const day='2026-12-18';
+ const m={date:day,receivedAt:Date.parse(day+'T20:00:00+08:00'),source:'sse+szse',unit:'CNY',
+  sourceQuoteAt:null,verifiedLive:false,canTrade:false,canNotify:false,partial:true,error:'沪深同日两融余额暂缺',
+  scope:'sse-only-partial-ex-bse',rzBalance:null,rqBalance:null,totalBalance:null,
+  exchanges:{sse:{exchange:'sse',date:day,unit:'CNY',rzBalance:1100000000000,rqBalance:15000000000},szse:null}};
+ const read=(patch={},extra={})=>projectStateRead(state({localCloseBreadth:{day},external:{items:{margin:{...m,...patch},...extra}}})).state;
+ assert.equal(read().singleExchangeMargin.exchange,'sse');
+ assert.equal(read().external.items.margin,undefined);
+ for(const patch of [{canNotify:true},{locked:true},{stale:true},{date:'2026-12-17'},{rqBalance:1}])
+  assert.equal(read(patch).singleExchangeMargin,undefined);
+ assert.equal(read({},{locked:true}).external.items.locked,true);
 });

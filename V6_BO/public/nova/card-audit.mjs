@@ -13,16 +13,17 @@ import {projectReferenceIndexes} from './reference-index-read.mjs';
 import {projectStateRead} from './market-read-scope.mjs';
 
 
-const dated=new Set(['/api/auction-review','/api/signals/evidence','/api/decision-sector-context',
+const dated=new Set(['/api/decision-center/pick-review','/api/auction-review','/api/signals/evidence','/api/decision-sector-context',
  '/api/research/strategy36','/api/review-detail','/api/kline-marks','/api/paper/execution-score',
  '/api/paper/execution-report','/api/close-review-evidence']);
 function routeUrl({path,url},code,date){
  const query=new URLSearchParams(url.split('?')[1]||'');
  if(path==='/api/research/evidence-workbench')return path+'?mode=templates';
- if(date&&['/api/decision-center/pick-review','/api/opportunity-radar/receiver'].includes(path))query.set('day',date);
+ if(path==='/api/decision-center/pick-review'&&date)return path+'?day='+date+'&view=central';
+ if(date&&path==='/api/opportunity-radar/receiver')query.set('day',date);
  if(dated.has(path)&&date)query.set('date',date);
  if(['/api/research/strategy36','/api/research/news-evidence'].includes(path))query.set('symbol',code);
- if(path==='/api/research/stock-observations')query.set('provider','tencent');
+ if(path==='/api/research/stock-observations'){query.set('provider','tencent');query.set('view','bars');}
  return path+(query.size?'?'+query:'');
 }
 function validDay(value,limit){

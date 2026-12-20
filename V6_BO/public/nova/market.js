@@ -362,11 +362,16 @@ export function distributionPanel(state,requestedDay){
     h('div',{class:'fy-count-strip'},[['上涨',sample.adv],['下跌',sample.dec]].map(([label,n])=>h('div',{},h('span',{},label),h('strong',{},format(n,0)))))):null);
  }
  const intraday=r.kind==='market-distribution-intraday',local=r.kind==='local-close-breadth';
+ const margin=state.external?.items?.margin;
+ const datedMargin=margin?.date===r.day&&margin.source==='sse+szse'&&margin.unit==='CNY'&&
+  margin.canTrade===false&&margin.canNotify===false&&margin.verifiedLive===false&&!margin.stale&&
+  Number.isSafeInteger(margin.receivedAt)&&margin.receivedAt<=Date.now()&&typeof margin.note==='string';
 
  return h('section',{class:'fy-distribution','aria-label':local?'历史收盘样本':intraday?'全市场盘中分布':'全市场收盘分布'},h('h3',{},r.scope+(intraday?' · 盘中':' · 收盘')),
   h('p',{class:'fy-muted'},r.day+' · 源端 '+dateTime(r.quoteAt)+' · '+r.source+' · 采集 '+dateTime(r.knownAt)+' · 取得有效行情 '+format(r.observed,0)+' / '+format(r.total,0)+' 只'+(intraday?' · 盘中统计（15分钟内）':' · 历史收盘参考')),
   h('div',{class:'fy-count-strip'},[['上涨',r.adv],['下跌',r.dec],['平盘',r.flat],['涨停',r.upLimit],['跌停',r.downLimit]].map(([label,n])=>
    h('div',{},h('span',{},label),h('strong',{},format(n,0))))),
+  datedMargin?h('p',{class:'fy-muted','data-margin-day':r.day},margin.note+' · 交易所日频披露，非实时行情'):null,
   r.buckets?h('details',{class:'fy-details'},h('summary',{},'查看 11 档涨跌分布'),h('div',{class:'fy-dbk-grid'},
    Object.entries({limit_up:'涨停',over_7:'涨幅超过7%',up_5_7:'涨5%至7%',up_3_5:'涨3%至5%',up_0_3:'涨0%至3%',flat:'平盘',down_0_3:'跌0%至3%',down_3_5:'跌3%至5%',down_5_7:'跌5%至7%',below_7:'跌幅超过7%',limit_down:'跌停'})
     .filter(([key])=>Number.isSafeInteger(r.buckets[key])).map(([key,label])=>h('div',{class:'fy-dbk-fact'},h('small',{},label),h('strong',{},r.buckets[key]+' 只'))))):null,

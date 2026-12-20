@@ -59,3 +59,18 @@ test('read-only route evidence keeps sample, market and execution scopes distinc
   state.marketClock.trading=true;
   assert.equal(read(),null);
 });
+
+test('UI verifies score components, sample counts, date and no trading authority',async()=>{
+ const {scanScoreLines}=await import('../public/nova/scan-score-readout.mjs');
+ const row=reviewSecurity(q,k,day,at+200);
+ const report={kind:'local-close-review',day,knownAt:at+100,fullMarketVerified:false,completeForScope:false,
+   canNotify:false,canTrade:false,decisionUsable:false,requested:1,reviewed:1,matched:1,observed:1,total:2,rows:[row],
+   ruleCoverage:row.rules.map(r=>({id:r.id,hits:+(r.state==='hit'),misses:+(r.state==='miss'),unknown:+(r.state==='unknown')}))};
+ assert.equal(row.scoreEvidence.observedRaw,64+row.scoreEvidence.adjustment);
+ assert.equal(scanScoreLines(report,day).length,3);
+ for(const patch of [{matched:0},{day:'2025-03-02'},{canTrade:true},{rows:[row,row]},{ruleCoverage:[]}]){
+   assert.deepEqual(scanScoreLines({...report,...patch},day),[]);
+ }
+ row.scoreEvidence.observedRaw++;
+ assert.deepEqual(scanScoreLines(report,day),[]);
+});

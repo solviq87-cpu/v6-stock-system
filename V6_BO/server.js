@@ -15545,19 +15545,8 @@ async function quantPicksScan(opts = {}) {
 
       if (hit.length) {
         // lo：分数=命中条件数×20+涨幅（磁滞平滑与竞价共振同尺，治分钟级跳变）
-        let _raw = 0; // the per-hit component is added once the cross-board ranking is known
-        // ls：筹码+十日量能硬维度（用户要求全页面统一）
-        let _chipVol = '';
-        try {
-          const chip = (typeof A.chipPeakOf === 'function') ? A.chipPeakOf(rows, {price: price, priceBasis: 'unadjusted', historicalPriceBasis:k.priceBasis||k.adjust||k.adjustment||null}) : null;
-          const vol = (typeof A.volTenOf === 'function') ? A.volTenOf(rows) : null;
-          if (chip?.usable) { if (chip.aboveGapPct != null && chip.aboveGapPct <= 5) _raw -= 2; else if (chip.dense && price >= chip.mainPeak * 1.02) _raw += 2; }
-          // ⛔ chipVol 原来写在上一行 if (vol) 体内 —— 十日量能样本不足(rows<12)时整行不执行，
-          //    明明算得出的筹码结论被连带吃掉；另一头 chip 为 null 时它又写进空串。
-          //    现在两维各自成句：谁算得出谁显示，判不出的留空不冒充。
-          if (vol?.usable) { if (vol.verdict === 'bad') _raw -= 4; else if (vol.verdict === 'warn') _raw -= 2; }
-          _chipVol = [chip ? chip.chipText : '', vol ? vol.text : ''].filter(Boolean).join('；');
-        } catch (e) {}
+        const {adjustment:_raw,description:_chipVol}=require('./src/core/quant-history-conditions')
+          .quantAdjustment(A,rows,price,k.priceBasis||k.adjust||k.adjustment||null);
         const measures=require('./src/core/stock-measurements').stockMeasurements(s,k,
           {now,session:measureSession,withLevels:false});
         const qratio=measures.volRatio;
@@ -15588,7 +15577,7 @@ async function quantPicksScan(opts = {}) {
         row.hit.shift();
       }
       if(!row.hit.length)continue;
-      const sm=scoreSmoothOf(row.code,row.hit.length*20+(row.pct??0)+scoreAdjustment,true,staged);
+      const sm=scoreSmoothOf(row.code,require('./src/core/quant-history-conditions').quantRawScore(row.hit.length,row.pct,scoreAdjustment),true,staged);
       out.push({...row,hitIds:row.hit.map(h=>h.id),score:sm.score,rawScore:sm.rawScore,trend:sm.trend,trendText:sm.trendText});
     }
 
@@ -28261,7 +28250,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
          u.searchParams.getAll('symbol').length!==1||u.searchParams.getAll('provider').length!==1||
          u.searchParams.has('code')&&u.searchParams.get('code')!==symbol||u.searchParams.getAll('code').length>1)
         return reply(400,{ok:false,error:'需要明确六位代码与档案来源'});
-      return require('./src/server/stock-observation-job').runStockObservationJob({symbol,provider},{...options,action:'read'})
+      return require('./src/server/stock-observation-job').runStockObservationJob({symbol,provider},{...options,action:'read',barsOnly:u.searchParams.get('view')==='bars'})
         .then(result=>reply(result.ok?200:422,result));
     }
     if(req.method!=='POST')return reply(405,{ok:false,error:'仅允许POST'});
@@ -29081,10 +29070,18 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         volatilityScore:score(S.volatilityScore),
         riskScore:score(S.marketRiskScore)
       };
+      const scoreFile=process.env.V6_MARKET_SCORES_FILE;
+      const observed=scoreFile&&marketDisplaySession().trading
+        ?require('./src/core/scan-market-scores').scanMarketScores(S,scoreFile,exchangeRoster.forDay(aShareCalendarDate())):null;
+      if(scoreFile)for(const key of Object.keys(market))market[key]=observed?.market[key]??null;
       const stocks=(S.candidatePool||[]).slice(0,50);
       const missing=Object.keys(market).filter(key=>market[key]===null);
       const evidence={candidateRows:stocks.length,sourceRows:Array.isArray(S.candidatePool)?S.candidatePool.length:null,
         sampleLimit:50,displayLimit:12,missing,source:'native-market-scores-and-candidate-pool',sourceAt:null};
+      if(observed){
+        const {market:verified,...receipt}=observed;
+        Object.assign(evidence,receipt);
+      }else if(scoreFile)evidence.source='unmatched-market-score-receipt';
       if(missing.length)return json(res,withLocalCloseReview({ok:false,code:'MARKET_INPUTS_INCOMPLETE',error:'市场输入不全，评分未知',updatedAt:Date.now(),market,regime:null,items:[],evidence}));
       const observedRegime=require('./src/core/market-regime').classifyMarket(market).observedRegime;
       const ranked = rankCandidates({ stocks, market }).slice(0, 12).map((x, i) => ({
@@ -29219,7 +29216,8 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     res.setHeader('Cache-Control','private, no-store');
     const breadth = process.env.V6_LOCAL_BREADTH_DIR
       ? require('./src/core/local-close-breadth').localCloseBreadth(state,process.env.V6_LOCAL_BREADTH_DIR) : null;
-    return json(res, {...state,authenticated,...(breadth ? {localCloseBreadth:breadth} : {})});
+    const external=extData.archivedMargin(state,process.env.V6_LOCAL_BREADTH_DIR);
+    return json(res, {...state,authenticated,...(external?{external}:{}),...(breadth ? {localCloseBreadth:breadth} : {})});
   }
   if (p === '/api/decision-center/pick-review' && req.method==='GET'){
     res.setHeader('Cache-Control','private, no-store');
@@ -29234,7 +29232,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       caseCode!==null&&!/^\d{6}$/.test(caseCode)||caseCategory!==null&&!['loss','missing','nonexecution','modelCounterexample','pending'].includes(caseCategory))return json(res,{ok:false,error:'案例分页范围无效'},req);
     if(revision&&(!day||!/^\d{6}$/.test(code||'')||!/^[a-f0-9]{64}$/.test(revision)))return json(res,{ok:false,error:'冻结版本身份无效'},req);
     if(day&&(!require('./src/core/a-share-calendar').isAShareCalendarDate(day)||day>aShareCalendarDate(reviewNow)))return json(res,{ok:false,error:'复盘日期无效'},req);
-    return require('./src/server/research-workspace-job').runWorkspaceJob({...dailyPickOptions(),action:'daily-pick-read',day,revision,code,
+    const centralOnly=u.searchParams.get('view')==='central';
+    if(centralOnly&&(!day||revision||code||[caseOffset,caseLimit,caseCode,caseCategory].some(x=>x!==null)))
+      return json(res,{ok:false,error:'单日冻结名单仅接受交易日和查询时点'},req);
+    return require('./src/server/research-workspace-job').runWorkspaceJob({...dailyPickOptions(),action:'daily-pick-read',day,revision,code,centralOnly,
       ...(caseOffset!==null?{caseOffset:Number(caseOffset)}:{}),...(caseLimit!==null?{caseLimit:Number(caseLimit)}:{}),
       ...(caseCode!==null?{caseCode}:{}),...(caseCategory!==null?{caseCategory}:{}),...(asOf!==null?{now:reviewNow}:{})}).then(reply=>{
       if(requireEditor(res,req.__tok,req))return json(res,reply,req);

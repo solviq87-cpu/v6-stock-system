@@ -22,4 +22,21 @@ function quantHistoryConditions(rows, pct, turnover) {
     expansion:turnoverRatio!=null&&turnoverRatio>1.4&&turnover>5&&turnover<=10&&pct>3&&pct<=5,
     breakout:bull&&high20>0&&last.close>=high20&&volume5>0&&last.volume>volume5*1.3};
 }
-module.exports={quantHistoryConditions};
+// Identical adjustment for the scheduled scan and the read-only reconstruction.
+// Historical observations must not feed the live smoothing window.
+function quantAdjustment(analysis,rows,price,historicalPriceBasis){
+  let adjustment=0,description='';
+  try{
+    const chip=analysis.chipPeakOf?.(rows,{price,priceBasis:'unadjusted',historicalPriceBasis});
+    const vol=analysis.volTenOf?.(rows);
+    if(chip?.usable){
+      if(chip.aboveGapPct!=null&&chip.aboveGapPct<=5)adjustment-=2;
+      else if(chip.dense&&price>=chip.mainPeak*1.02)adjustment+=2;
+    }
+    if(vol?.usable)adjustment-=vol.verdict==='bad'?4:vol.verdict==='warn'?2:0;
+    description=[chip?.chipText,vol?.text].filter(Boolean).join('；');
+    return {adjustment,description,chipUsable:chip?.usable===true,volumeUsable:vol?.usable===true};
+  }catch{return {adjustment,description,chipUsable:false,volumeUsable:false};}
+}
+const quantRawScore=(hits,pct,adjustment)=>hits*20+(pct??0)+adjustment;
+module.exports={quantHistoryConditions,quantAdjustment,quantRawScore};

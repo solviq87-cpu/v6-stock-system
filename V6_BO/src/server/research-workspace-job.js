@@ -155,6 +155,11 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     }
     if(p.action==='daily-pick-read'){
       if(p.closeDay)return {ok:true,result:require('../core/pick-close-scorecard').readCloseScorecard(p)};
+      if(p.centralOnly===true&&!p.revision&&!p.summaryOnly){
+        const now=p.now??Date.now();
+        const result=api.dailyReview({...p,now,save:false,includeAccountReview:false,centralOnly:true});
+        return {ok:true,result:{...result,asOf:now,scope:'central-freeze-only',canTrade:false,canNotify:false}};
+      }
       const result=p.revision?api.frozenRevision(p):p.summaryOnly?api.dailyReview(p):api.readPickReviewResearch(p);
       if(p.summaryOnly){delete result.rows;delete result.diagnostics;}
       return {ok:true,result};

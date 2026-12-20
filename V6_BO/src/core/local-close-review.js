@@ -3,7 +3,7 @@ const path=require('node:path');
 const {readBoundedJson}=require('./bounded-evidence-json');
 const {dailySecurityIdentity,dailyKlineMetadataValid,dailyProviderRowsValid,
   dailyKlineResearchEvidenceValid}=require('./kline-source-continuity');
-const {quantHistoryConditions}=require('./quant-history-conditions');
+const {quantHistoryConditions,quantAdjustment,quantRawScore}=require('./quant-history-conditions');
 const {latestQuote}=require('./stock-measurements');
 const {localReviewContext}=require('./local-close-breadth');
 const {isJunkName}=require('../../analysis');
@@ -30,7 +30,7 @@ function reviewSecurity(q,k,day,now) {
   const rule=(id,match,reason)=>({id,state:match==null?'unknown':match?'hit':'miss',reason});
   const turnoverRule=(id,match,reason)=>c.turnoverRatio==null?
     rule(id,null,'缺当日或前五日换手率，无法计算换手率倍数'):rule(id,match,reason);
-  return {code:q.code,name:q.name,price:q.price,pct:q.pct,turnover,turnoverRatio:c.turnoverRatio,
+  const row={code:q.code,name:q.name,price:q.price,pct:q.pct,turnover,turnoverRatio:c.turnoverRatio,
     quoteAt:q.quoteAt,receivedAt:q.receivedAt,historyAt:k.receivedAt,historyThrough:last.date,
     historySource:'tx',historyBasis:'qfq',barCount:bars.length,
     ma5:c.ma5,ma10:c.ma10,ma20:c.ma20,high20:c.high20,volume:q.volume,
@@ -43,6 +43,13 @@ function reviewSecurity(q,k,day,now) {
       rule(5,null,'缺同日板块热度与同板块涨停数'),
       rule(6,c.volume5==null?null:c.breakout,'五日、十日、二十日均线多头，收盘达到前二十日最高价，量超过前五日有量均值1.3倍')
     ]};
+  const hitIds=row.rules.filter(r=>r.state==='hit').map(r=>r.id);
+  const unknownIds=row.rules.filter(r=>r.state==='unknown').map(r=>r.id);
+  const {adjustment,chipUsable,volumeUsable}=quantAdjustment(require('../../analysis'),bars,q.price,k.adjust);
+  row.scoreEvidence={hitIds,unknownIds,adjustment,chipUsable,volumeUsable,
+    observedRaw:hitIds.length?quantRawScore(hitIds.length,q.pct,adjustment):null,
+    finalScore:null,smoothed:false,canTrade:false,canNotify:false};
+  return row;
 }
 
 // Only a separately labelled close review. No synthetic intraday snapshot,
@@ -64,6 +71,11 @@ function localCloseReview(state,directory,quotes,cache) {
   }
   return {...breadth,kind:'local-close-review',breadthScore,qualifiedObserved,
     knownAt:Math.max(breadth.knownAt,...rows.flatMap(r=>[r.historyAt,r.receivedAt])),
-    decisionUsable:false,completeForScope:false,reviewed:rows.length,rows};
+    decisionUsable:false,completeForScope:false,requested:quotes.length,reviewed:rows.length,
+    matched:rows.filter(r=>r.scoreEvidence.hitIds.length).length,
+    ruleCoverage:Array.from({length:6},(_,i)=>({id:i+1,
+      hits:rows.filter(r=>r.rules[i].state==='hit').length,
+      misses:rows.filter(r=>r.rules[i].state==='miss').length,
+      unknown:rows.filter(r=>r.rules[i].state==='unknown').length})),rows};
 }
 module.exports={localCloseReview,reviewSecurity};
