@@ -29407,14 +29407,21 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
 
   // Explicit historical K-line refresh: developer only; no background fetch, no trading.
   if(p==='/api/research/history-refresh'){
-    if(req.method!=='POST')return json(res,{ok:false,error:'仅允许POST'});
     if(!requireEditor(res,req.__tok,req))return;
-    let b;try{b=JSON.parse(body||'{}');}catch{return json(res,{ok:false,error:'JSON格式错误'});}
-    const codes=b.codes;
-    if(!Array.isArray(codes)||codes.length<1||codes.length>20||codes.some(c=>!/^\d{6}$/.test(String(c))))
-      return json(res,{ok:false,error:'一次仅支持1至20个六位股票代码'});
+    const {noticeAuthorityVersion}=require('./src/research/shortline-notice-scheduler');
+    const epoch=noticeAuthorityVersion();
+    const active=()=>epoch===noticeAuthorityVersion()&&isEditorReq(req,req.__tok)&&!isReplica();
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,active);
+    if(!active())return reply(403,{ok:false,error:'历史刷新仅在主实例开放'});
+    if(req.method!=='POST'){res.setHeader('Allow','POST');return reply(405,{ok:false,error:'仅允许POST'});}
+    let b;try{b=JSON.parse(body||'{}');}catch{return reply(400,{ok:false,error:'JSON格式错误'});}
+    const codes=b?.codes;
+    if(!Array.isArray(codes)||codes.length<1||codes.length>20||Object.keys(b).some(k=>k!=='codes')||
+       codes.some(c=>typeof c!=='string'||!/^\d{6}$/.test(c))||new Set(codes).size!==codes.length)
+      return reply(400,{ok:false,error:'一次仅支持1至20个六位股票代码'});
     return (async()=>{try{
       const {readBoundedJson}=require('./src/core/bounded-evidence-json');
+      const initial=new Map(codes.map(code=>[code,S.klines.get(code)]));
       function* readCached(code){
         yield S.klines.get(code);
         try { yield readBoundedJson(path.join(KLINE_CACHE,code+'.json'),{maxBytes:2*1024*1024}); } catch {}
@@ -29424,19 +29431,43 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         if(day<'2026-01-01'||day>HOLIDAY_MAX_YEAR+'-12-31')return null;
         return isTradeDay(new Date(day+'T12:00:00'));
       };
-      const batch=await V6HistoricalRefresh({codes,fetchKline:(code,n)=>em.fetchKline(code,n),adapt:V6AdaptCache,readCached,isOpen});
+      const fetchKline=(code,n)=>{
+        if(res.destroyed||res.writableEnded||!active())throw Error('历史刷新授权已终止');
+        return em.fetchKline(code,n);
+      };
+      const batch=await V6HistoricalRefresh({codes,fetchKline,adapt:V6AdaptCache,readCached,isOpen});
+      // Network waits may span a disconnect, a role change or another
+      // refresh. Recheck before the synchronous publication section.
+      if(res.destroyed||res.writableEnded)return;
+      if(!active())return reply(403,{ok:false,error:'授权已变化，未写入缓存'});
       const accepted=[],rejected=[];
       for(const x of batch.items){
-        if(!x.ok){rejected.push({code:x.code,reason:x.error});continue;}
+        if(!x.ok){
+          const reason=/超时/.test(x.error)?'历史行情请求超时':/限流|受限/.test(x.error)?'历史行情来源暂时受限':'未取得可校验的历史行情';
+          rejected.push({code:x.code,reason});continue;
+        }
         const {lastBarDate,observedAt:sourceReceived}=x.stock.dataAudit;
-        if(!x.cacheHit){
-          const prior=S.klines.get(x.code),priorDay=prior?.rows?.at(-1)?.date;
+        const prior=S.klines.get(x.code);
+        if(prior!==initial.get(x.code)){
+          rejected.push({code:x.code,reason:'读取期间内存历史变更，请重读'});continue;
+        }
+        const checked=V6MemoryResearch(x.code,x.kline,{cachedAt:sourceReceived,now:Date.now()});
+        if(!checked.stock||x.kline.receivedAt!==sourceReceived){
+          rejected.push({code:x.code,reason:checked.error||'原始采集时间无法核实'});continue;
+        }
+        const promote=x.cacheHit&&x.kline!==prior;
+        if(!x.cacheHit||promote){
+          const priorDay=prior?.rows?.at(-1)?.date;
+          const [,disk]=readCached(x.code);
+          if(promote&&!require('node:util').isDeepStrictEqual(disk,x.kline)){
+            rejected.push({code:x.code,reason:'读取期间磁盘历史变更，请重读'});continue;
+          }
           if(priorDay&&(priorDay>lastBarDate||priorDay===lastBarDate&&
               (prior.receivedAt??_klineAt.get(x.code))>sourceReceived)){
             rejected.push({code:x.code,reason:'已有更新的日线或接收记录，未覆盖原缓存'});continue;
           }
           let retainLonger=false;
-          for(const cached of readCached(x.code)){
+          for(const cached of [prior,disk]){
             if(!(cached?.rows?.length>x.kline.rows.length))continue;
             const originalAt=cached.receivedAt??(cached===prior?_klineAt.get(x.code):null);
             if(Number.isSafeInteger(originalAt)&&originalAt<=Date.now()&&
@@ -29448,16 +29479,16 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
           if(retainLonger){rejected.push({code:x.code,reason:'新回执历史较短，已保留既有长窗缓存'});continue;}
           klineSet(x.code,x.kline);
         }
-        accepted.push({code:x.code,lastBarDate,startedAt:x.startedAt,receivedAt:x.receivedAt,reusedCache:x.cacheHit===true,incremental:x.incremental===true,
+        accepted.push({code:x.code,lastBarDate,memoryReady:true,promotedFromDisk:!!promote,startedAt:x.startedAt,receivedAt:x.receivedAt,reusedCache:x.cacheHit===true,incremental:x.incremental===true,
           sourceReceivedAt:sourceReceived,provider:x.kline.src??null,priceBasis:x.stock.priceBasis??null,
           volumeUnit:x.kline.volumeUnit??null,amountMethod:x.kline.amountMethod??null,
           barAgeDays:x.stock.dataAudit.barAgeDays,rows:x.stock.bars.length});
       }
       const reused=accepted.filter(x=>x.reusedCache).length;
       const warning=reused?`已复用 ${reused} 只现有缓存。${batch.warning}`:batch.warning;
-      return json(res,{ok:true,verifiedLive:false,source:batch.source,startedAt:batch.startedAt,retrievedAt:batch.retrievedAt,
+      return reply(200,{ok:true,verifiedLive:false,source:batch.source,startedAt:batch.startedAt,retrievedAt:batch.retrievedAt,
         requested:batch.requested,success:accepted.length-reused,reused,accepted,rejected,warning});
-    }catch(e){return json(res,{ok:false,error:String(e.message||e).slice(0,240)});}})();
+    }catch{return reply(503,{ok:false,error:'历史刷新失败，请重新核对缓存'});}})();
   }
   // Cached OHLCV research: no outbound network and no live-price claims.
   if (p === '/api/research/cache-scan' || p === '/api/research/cache-ledger') {

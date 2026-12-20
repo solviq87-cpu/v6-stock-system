@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 854,
+    "已完成开发及验证": 855,
     "已完成开发、等待集成": 131,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 172,
+    "仍需实际开发": 171,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -364,7 +364,6 @@
         "FN110",
         "FD141",
         "RT071",
-        "RT073",
         "MD17"
       ]
     },
@@ -397,7 +396,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 401,
+  "candidateVerified": 402,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -4448,6 +4447,7 @@
     {
       "id": "FN110",
       "signed": false,
+      "reviewProof": "fayo-1149-refresh152.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -7708,8 +7708,9 @@
     {
       "id": "RT073",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-refresh152.json",
+      "state": 1,
+      "basis": "历史刷新拒绝匿名、只读、错误方法与六类错误参数。双端断线后重试，核对冷启动磁盘复用、再次内存复用与真实联网取数，内存形态扫描保持同一证券、原始时点及根数。"
     },
     {
       "id": "RT074",

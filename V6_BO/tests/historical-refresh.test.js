@@ -66,22 +66,36 @@ test('history refresh route reuses disk through repeated requests and retains a 
  const disk=new Map([[complete.code,complete],[longer.code,longer]]),memory=new Map(),calls=[];
  class FixtureDate extends Date {static now(){return now;}}
  const execute=new Function('p','req','res','body','json','requireEditor','require','path','KLINE_CACHE',
-  'S','_klineAt','configuredTradingCalendar','V6HistoricalRefresh','V6AdaptCache','klineSet','em','Date',code);
+  'S','_klineAt','configuredTradingCalendar','V6HistoricalRefresh','V6AdaptCache','V6MemoryResearch','klineSet','em','Date','isEditorReq','isReplica',code);
  const request=(codes,allowed=true)=>execute('/api/research/history-refresh',{method:'POST'},{},JSON.stringify({codes}),
-  (_res,result)=>result,()=>allowed,name=>{
+  (_res,result)=>result,()=>allowed!==false,name=>{
+   if(name==='node:util')return require(name);
+   if(name==='./src/research/shortline-notice-scheduler')return {noticeAuthorityVersion:()=>1};
+   if(name==='./src/server/research-read-reply')return {createResearchReadReply:()=>((status,value)=>value)};
    assert.equal(name,'./src/core/bounded-evidence-json');
    return {readBoundedJson:filename=>disk.get(path.basename(filename,'.json'))};
   },path,'/isolated-history',{klines:memory},new Map(),{isOpen},
   options=>refreshHistorical({...options,now}),
   (symbol,k,options)=>adaptCachedKline(symbol,k,{...options,now}),
-  (symbol,k)=>memory.set(symbol,k),{fetchKline:async (symbol,n)=>{calls.push([symbol,n]);return snapshot(symbol);}},FixtureDate);
+  (symbol,k,options)=>require('../src/strategy/cached-kline-adapter').adaptMemoryResearch(symbol,k,{...options,now}),
+  (symbol,k)=>memory.set(symbol,k),{fetchKline:async (symbol,n)=>{calls.push([symbol,n]);return snapshot(symbol);}} ,FixtureDate,()=>typeof allowed==='function'?allowed():allowed,()=>false);
  assert.equal(await request(['000001'],false),undefined);
+ for(const bad of [[1],[['000001']],['000001','000001']])assert.equal((await request(bad)).ok,false);
+ let grants=0;
+ assert.equal((await request(['000001'],()=>++grants===1)).ok,false);
+ assert.equal(memory.size,0);
+ const race=await request(['000001'],()=>{if(++grants===4)disk.delete('000001');return true;});
+ assert.match(race.rejected[0].reason,/磁盘历史变更/);
+ assert.equal(memory.size,0);
+ disk.set(complete.code,complete);
  for(let i=0;i<2;i++){
   const result=await request(['000001']);
   assert.equal(result.success,0);
   assert.equal(result.reused,1);
   assert.equal(result.source,'existing-history-cache');
   assert.equal(result.accepted[0].reusedCache,true);
+  assert.equal(result.accepted[0].promotedFromDisk,i===0);
+  assert.equal(result.accepted[0].memoryReady,true);
   assert.equal(result.accepted[0].sourceReceivedAt,complete.receivedAt);
  }
  assert.deepEqual(calls,[]);
@@ -89,7 +103,8 @@ test('history refresh route reuses disk through repeated requests and retains a 
  assert.deepEqual(calls,[['000002',120]]);
  assert.equal(result.success,0);
  assert.match(result.rejected[0].reason,/保留既有长窗/);
- assert.equal(memory.size,0);
+ assert.equal(memory.size,1);
+ assert.equal(memory.get('000001'),complete);
  assert.equal(disk.get('000002'),longer);
 });
 

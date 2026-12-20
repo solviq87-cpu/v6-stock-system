@@ -1,0 +1,103 @@
+{
+  "views": [
+    {
+      "width": 1440,
+      "sha256": "02bac93e126fe05b55bce74a086a30aa1bf676b975d683f1c38198cd76e4246d",
+      "refresh": {
+        "code": "600519",
+        "lastBarDate": "2026-12-18",
+        "memoryReady": true,
+        "promotedFromDisk": true,
+        "startedAt": null,
+        "receivedAt": 1797807965398,
+        "reusedCache": true,
+        "incremental": false,
+        "sourceReceivedAt": 1797807965398,
+        "provider": "tx",
+        "priceBasis": "qfq",
+        "volumeUnit": "lots",
+        "amountMethod": "close-times-volume-estimate",
+        "barAgeDays": 3,
+        "rows": 150
+      },
+      "coldMissing": true,
+      "retry": true,
+      "secondFromMemory": true,
+      "scan": {
+        "symbol": "600519",
+        "priceBasis": "qfq",
+        "provider": "tx",
+        "observedAt": 1797807965398,
+        "from": "2026-05-14",
+        "to": "2026-12-18",
+        "bars": 150
+      }
+    },
+    {
+      "width": 390,
+      "sha256": "09492068b29295c6bd2f6a82ff5e59fd73394c91d98f2cd5557a075912b6ed20",
+      "refresh": {
+        "code": "000001",
+        "lastBarDate": "2026-12-18",
+        "memoryReady": true,
+        "promotedFromDisk": true,
+        "startedAt": null,
+        "receivedAt": 1797807966911,
+        "reusedCache": true,
+        "incremental": false,
+        "sourceReceivedAt": 1797807966911,
+        "provider": "tx",
+        "priceBasis": "qfq",
+        "volumeUnit": "lots",
+        "amountMethod": "close-times-volume-estimate",
+        "barAgeDays": 3,
+        "rows": 150
+      },
+      "coldMissing": true,
+      "retry": true,
+      "secondFromMemory": true,
+      "scan": {
+        "symbol": "000001",
+        "priceBasis": "qfq",
+        "provider": "tx",
+        "observedAt": 1797807966911,
+        "from": "2026-05-14",
+        "to": "2026-12-18",
+        "bars": 150
+      }
+    }
+  ],
+  "fresh": {
+    "code": "600000",
+    "lastBarDate": "2026-12-18",
+    "memoryReady": true,
+    "promotedFromDisk": false,
+    "startedAt": 1797808068417,
+    "receivedAt": 1797808071568,
+    "reusedCache": false,
+    "incremental": false,
+    "sourceReceivedAt": 1797808071567,
+    "provider": "tx",
+    "priceBasis": "qfq",
+    "volumeUnit": "lots",
+    "amountMethod": "close-times-volume-estimate",
+    "barAgeDays": 3,
+    "rows": 120
+  },
+  "freshScan": {
+    "symbol": "600000",
+    "priceBasis": "qfq",
+    "provider": "tx",
+    "observedAt": 1797808071567,
+    "from": "2026-06-26",
+    "to": "2026-12-18",
+    "bars": 120
+  },
+  "invalid": 6,
+  "denied": [
+    "anonymous",
+    "viewer"
+  ],
+  "method": 405,
+  "notifications": 0
+}

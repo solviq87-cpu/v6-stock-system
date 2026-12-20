@@ -1081,16 +1081,21 @@ function backtestBench(ctx,experimentsOnly){
       return report;
     }
   });
-  cache.action('明确更新历史K线',async()=>{
+  cache.action('明确更新历史K线',async turn=>{
     const values=[...new Set(codesValue())];
     if(!values.length||values.length>20||values.some(x=>!/^\d{6}$/.test(x)))throw Error('请指定1至20个不同的六位代码。');
-    const data=await request(ctx,'/api/research/history-refresh',{codes:values});
+    const data=await request(ctx,'/api/research/history-refresh',{codes:values},turn.signal);
     const codes=[...arr(data.accepted),...arr(data.rejected)].map(x=>x.code);
-    if(codes.length!==values.length||new Set(codes).size!==values.length||values.some(x=>!codes.includes(x)))throw Error('返回范围与本次代码不符，请重查。');
+    if(!Array.isArray(data.accepted)||!Array.isArray(data.rejected)||data.verifiedLive!==false||
+       data.requested!==values.length||data.reused!==data.accepted.filter(r=>r.reusedCache===true).length||
+       data.success!==data.accepted.length-data.reused||data.accepted.some(r=>r.memoryReady!==true||
+        !Number.isSafeInteger(r.sourceReceivedAt)||r.sourceReceivedAt<=0||r.sourceReceivedAt>data.retrievedAt)||
+       codes.length!==values.length||new Set(codes).size!==values.length||values.some(x=>!codes.includes(x)))
+      throw Error('历史回执与请求范围或采集时点不符，请重查。');
     return data;
-  },{render:data=>box('历史日线 · 已更新 '+data.success+' / '+data.requested,'不作实时行情，不代表已保存至磁盘。',
+  },{clearOnRead:true,freezeAuto:true,render:data=>box('历史日线 · 新取 '+data.success+' · 复用 '+data.reused+' · 未更新 '+data.rejected.length,'不作实时行情，不代表已保存至磁盘。',
     facts([['批次开始',clock(data.startedAt)],['批次完成',clock(data.retrievedAt)]]),
-    ...data.accepted.map(r=>box(r.code+' · '+r.lastBarDate,'仅核对本次历史输入',facts([
+    ...data.accepted.map(r=>box(r.code+' · '+r.lastBarDate,r.memoryReady?(r.promotedFromDisk?'磁盘历史已载入内存':'内存历史可供扫描'):'仅核对本次历史输入',facts([
       ['实际来源',r.provider==='tx'?'腾讯（tx）':r.provider],['价格口径',r.priceBasis==='qfq'?'前复权（qfq）':r.priceBasis],['根数',r.rows],['成交量单位',r.volumeUnit==='lots'?'手（lots）':r.volumeUnit],['成交额口径',r.amountMethod==='close-times-volume-estimate'?'按收盘价和成交量估算，非实报':r.amountMethod],
       ['开始',clock(r.startedAt)],['接收',clock(r.receivedAt)],['原始采集',clock(r.sourceReceivedAt)]]))),
     ...data.rejected.map(r=>n('p',r.code+' · 未更新 · '+r.reason)),n('p',data.warning,'fy-note'))});

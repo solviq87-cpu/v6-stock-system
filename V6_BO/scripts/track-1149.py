@@ -1745,8 +1745,23 @@ def build():
             and r150['quoteAt']<r150['receivedAt']<r150['historyReceivedAt']<d150['rawAt']
             and r150['retrospective'] is True and all(r150[k] is False for k in ('canTrain','canTrade','canNotify')),
             '除息日同源原始与前复权收盘核对不符')
+    file152,d152=receipt('refresh152')
+    fresh152=d152['fresh']
+    require('/api/research/history-refresh' in tasks['RT073']['独立验收对象']
+            and d152['denied']==['anonymous','viewer'] and d152['method']==405 and d152['invalid']==6
+            and d152['notifications']==0 and [(v['width'],v['refresh']['code']) for v in d152['views']]==[(1440,'600519'),(390,'000001')]
+            and all(v['coldMissing'] and v['retry'] and v['secondFromMemory'] and v['refresh']['reusedCache']
+                    and v['refresh']['promotedFromDisk'] and v['refresh']['rows']==150 for v in d152['views'])
+            and fresh152['code']=='600000' and fresh152['rows']==120 and not fresh152['reusedCache']
+            and fresh152['startedAt']<=fresh152['sourceReceivedAt']<=fresh152['receivedAt']
+            and all(x['memoryReady'] and x['provider']==y['provider']=='tx' and x['priceBasis']==y['priceBasis']=='qfq'
+                    and x['code']==y['symbol'] and x['lastBarDate']==y['to']=='2026-12-18'
+                    and x['rows']==y['bars'] and x['sourceReceivedAt']==y['observedAt']
+                    for x,y in [(fresh152,d152['freshScan'])]+[(v['refresh'],v['scan']) for v in d152['views']]),
+            '历史刷新权限、冷启动复用或后续内存扫描证据不一致')
     batch={}
     for ids,file,reason in [
+        (['RT073'],file152,'历史刷新拒绝匿名、只读、错误方法与六类错误参数。双端断线后重试，核对冷启动磁盘复用、再次内存复用与真实联网取数，内存形态扫描保持同一证券、原始时点及根数。'),
         (['MD19'],file150,'腾讯 600519 XD 样本，双宽双身份实际核对前收与前复权日线，独立读回未复权原档。仅历史价格口径，不据价差推断派息或产生信号。'),
         (['FD052','FD078'],file143,'原卡片链接双宽实际读取临时账户，核对状态和绑定两个 GET 与页面脱敏值一致，未绑定为空，只读不请求私密标识。未验证真实号码归属或送达。'),
         (['FN073','FN074','FN075','FD066','FD071','FD072'],file141,'双宽登录门实际请求找回、核验和改密，临时实例原后台签发，本地截收且禁外连。核对票据、一次性凭证和重置凭证，拒绝错码及重复消费。换绑凭证无重置用途。未验证真实送达或号码归属。'),
@@ -2125,6 +2140,7 @@ def build():
             and len(d149['examples'])==3 and all(row[6]==(row[4]+row[5])/2 for row in d149['examples']),
             '历史精选池换手阶段证据有变')
     partial['MD18']=file149
+    partial['FN110']=file152
     partial['SYS42']=matches_file
     scope_file,scope=receipt('match-scope')
     require(scope['totalStocks']==m71['matched'] and scope['totalSignals']==matches71['roles']['view']['totalSignals']
