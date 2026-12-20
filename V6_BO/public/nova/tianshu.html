@@ -3851,6 +3851,12 @@ window.TIANSHU_CLUES = [
             evidence:r[2].status!=="error"?r[2].data:null},r);
         });
       },
+      stockPanel: async function(signal){
+        var module=await import("/nova/research.js");
+        if(signal.aborted)return null;
+        return module.stockObservationPanel({api:sessionRequest,role:"edit",canEdit:true,
+          stock:readSelection().symbol,signal:signal});
+      },
       collect: function(action,body){
         if(CFG.mode!=="live")return writeResult("research.collect()");
         if(action==="observe")
@@ -4351,10 +4357,11 @@ function selectedResearch(){
 }
 TianShuAPI.bindResearchSelection(selectedResearch);
 // Invalidate displayed AND in-flight reads, including A → B → A while a request is pending.
-var cardRevisions=Object.create(null);
+var cardRevisions=Object.create(null),captureScope=null;
 function resetReads(ids){
   if(!isLive())return;
   ids.forEach(function(id){
+    if(id==="C26")captureScope?.abort();
     cardRevisions[id]=(cardRevisions[id]||0)+1;
     var box=$("#cardData-"+id),stamp=$("#stamp-"+id);
     if(box)box.replaceChildren();
@@ -4697,7 +4704,7 @@ function openPaperBook(maintenance){
 function applyQuoteData(data){
   if(!data)return;
   if(isLive()){
-    if(data.raw?.sessionRole!=="edit"&&_mkt.raw?.sessionRole!==data.raw?.sessionRole){SIM=null;renderPaperSummary(null)}
+    if(data.raw?.sessionRole!=="edit"&&_mkt.raw?.sessionRole!==data.raw?.sessionRole){resetReads(["C26"]);SIM=null;renderPaperSummary(null)}
     if(_mkt.raw?.closeScan?.snapshotId!==data.raw?.closeScan?.snapshotId||_mkt.raw?.sessionRole!==data.raw?.sessionRole)resetReads(["C17","C20","C29"]);
     if(_mkt.tradeDate!==data.tradeDate)resetReads(["C17","C28","C38","C40"]);
     else if(_mkt.sectorDay!==data.sectorDay)resetReads(["C17"]);
@@ -5855,7 +5862,7 @@ function renderCardRows(cardId,env){
   if(env.status==="error"){
     box.innerHTML="<div class='state-box'>"+esc(env.error.message)+"</div>";
     if(stamp){
-      var privateCard=["C27","C28"].includes(cardId)&&!editorMenu();
+      var privateCard=["C26","C27","C28"].includes(cardId)&&!editorMenu();
       stamp.textContent=privateCard?"需要编辑权限":"error · 未接通";stamp.className=privateCard?"stamp warn":"stamp error";
     }
     return;
@@ -5914,8 +5921,8 @@ function renderCardRows(cardId,env){
 document.addEventListener("click",async function(e){
   var b=e.target.closest("[data-card-load]");if(!b)return;
   var cardId=b.getAttribute("data-card-load");
-  if(isLive()&&["C27","C28"].includes(cardId)&&!editorMenu()){
-    renderCardRows(cardId,{status:"error",error:{message:"私人模拟账本仅限编辑身份读取"}});
+  if(isLive()&&["C26","C27","C28"].includes(cardId)&&!editorMenu()){
+    renderCardRows(cardId,{status:"error",error:{message:cardId==="C26"?"研究采集仅限编辑身份使用":"私人模拟账本仅限编辑身份读取"}});
     return;
   }
   if(cardId==="C30"&&$("#experimentTasks")){
@@ -5926,7 +5933,7 @@ document.addEventListener("click",async function(e){
       if(!signal.aborted)target.textContent="无法读取后台任务，请重新读取真实状态。";
     });
   }
-  if(cardId==="C17"||cardId==="C29"||cardId==="C20")resetReads([cardId]);
+  if(["C17","C29","C20","C26"].includes(cardId))resetReads([cardId]);
   b.disabled=true;var old=b.textContent;b.textContent="读取中…";
   var revision=cardRevisions[cardId],env;
   try{env=await TianShuAPI.card(cardId)}
@@ -5934,6 +5941,18 @@ document.addEventListener("click",async function(e){
   finally{b.disabled=false;b.textContent=old}
   if(!bootView.isConnected||revision!==cardRevisions[cardId])return;
   renderCardRows(cardId,env);
+  if(isLive()&&cardId==="C26"&&editorMenu()){
+    captureScope=new AbortController();
+    const signal=captureScope.signal,output=$("#cardData-C26");
+    try{
+      const panel=await TianShuAPI.research.stockPanel(signal);
+      if(panel&&!signal.aborted&&editorMenu()){
+        panel.style.overflowWrap="anywhere";
+        panel.querySelectorAll("button").forEach(button=>button.classList.add("btn","small"));
+        output.prepend(panel);
+      }
+    }catch{if(!signal.aborted)toast("逐股证据包未载入，请重新读取。")}
+  }
   if(env.status==="error")toast(env.error.message);
 });
 $("#dangerBtns").innerHTML=["清空 / 批量删持仓","重置模拟盘","撤销设备","更换口令","测试推送实发","保存源码","确认发布","写磁盘缓存","导入结算 / 证据批次"]

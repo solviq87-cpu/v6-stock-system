@@ -1327,17 +1327,27 @@ function closeSectorArchive(ctx){
   return panel.body;
 }
 
-function sources(ctx){
-  const root=n('div',undefined,'fy-stack'),code=symbolInput(ctx),provider=select([['auto','自动选择'],['eastmoney','东方财富'],['tencent','腾讯公开行情']]),days=input('number','120',{min:'30',max:'500',step:'1'});
-  const quoteCode=symbolInput(ctx);
-  if(ctx.role==='edit')root.append(box('先核对缺口，再补证','使用原运行证据与采集入口，不另建任务。',btn('查看全域证据缺口',()=>{if(!ctx.signal?.aborted)ctx.navigate('lab','evidence');})));
-  root.append(box(null,null,field('核对股票代码',quoteCode),quoteCrossCheckPanel(ctx,()=>quoteCode.value.trim())));
-  const capture=workbench(ctx,'建立逐股证据包','保留日K、原始来源、市场同日匹配、冻结判断与后续复访。',[field('证券代码',code),field('采集来源',provider),field('历史天数',days)]);
+export function stockObservationPanel(ctx){
+  return sources(ctx,true);
+}
+function sources(ctx,stockOnly=false){
+  const root=n('div',undefined,'fy-stack'),code=symbolInput(ctx);
+  const providers=[['eastmoney','东方财富'],['tencent','腾讯公开行情']];
+  const provider=select(stockOnly?providers:[['auto','自动选择'],...providers]),days=input('number','120',{min:'30',max:'500',step:'1'});
+  if(!stockOnly){
+    const quoteCode=symbolInput(ctx);
+    if(ctx.role==='edit')root.append(box('先核对缺口，再补证','使用原运行证据与采集入口，不另建任务。',btn('查看全域证据缺口',()=>{if(!ctx.signal?.aborted)ctx.navigate('lab','evidence');})));
+    root.append(box(null,null,field('核对股票代码',quoteCode),quoteCrossCheckPanel(ctx,()=>quoteCode.value.trim())));
+  }
+  const capture=workbench(ctx,'建立逐股证据包',stockOnly?
+    '核对原始历史只读所选来源。采集会保存未复权日线、原始响应和研究记录，可能加入复访。此处不采集市场上下文。':
+    '保留日K、原始来源、市场同日匹配、冻结判断与后续复访。',[field('证券代码',code),field('采集来源',provider),field('历史天数',days)]);
   const controls=observationControls(ctx);
   function observe(panel,label,read,options){
     return controls.bind(panel.action(label,turn=>controls.run(()=>read(turn)),options));
   }
   function receiptView(data){
+    if(data.cancelled)return n('p','已取消，未发送采集请求。');
     const report=renderReport(data,ctx),r=data?.result,record=r?.observation,last=r?.stock?.bars?.at(-1);
     if(data.archiveFallback)report.prepend(box('采集来源未返回有效日线',null,
       facts([['本次来源错误',arr(data.unavailable?.errors).map(e=>e.code).join('、')||'未知']])));
@@ -1356,7 +1366,8 @@ function sources(ctx){
     const symbol=symbolValue(code),requested=provider.value,historyDays=Number(days.value);
     if(!Number.isInteger(historyDays)||historyDays<30||historyDays>500)throw Error('历史天数须为30至500之间的整数。');
     let data;
-    try{data=await request(ctx,'/api/research/observe-stock',{symbol,provider:requested,historyDays,includeContext:true});}
+    if(stockOnly&&!window.confirm('确认从'+provider.selectedOptions[0].textContent+'采集 '+symbol+' 最近 '+historyDays+' 根未复权日线并保存研究记录？'))return {cancelled:true};
+    try{data=await request(ctx,'/api/research/observe-stock',{symbol,provider:requested,historyDays,includeContext:!stockOnly});}
     catch(error){
       if(error?.status>=400&&error.status<500)throw error;
       throw Error('未确认采集结果。请先选定来源并核对原始历史，避免重复采集。');
@@ -1386,7 +1397,7 @@ function sources(ctx){
       throw Error('回读档案已变更，请重新核对原始历史。');
     return {...data,rechecked:true};
   },{kind:'primary',clearOnRead:true,render:receiptView,
-    resultIssue:data=>data.archiveFallback?'本次采集未取得行情。下方仅显示同一来源的历史档案。':
+    resultIssue:data=>data.cancelled?'已取消采集。':data.archiveFallback?'本次采集未取得行情。下方仅显示同一来源的历史档案。':
       data.rechecked&&data.result.workspace?.status!=='saved'?'已核对行情原档，工作区尚未确认封存。':null});
   async function readObservation(symbol,source){
     if(source==='auto')throw Error('读取已存档案需要明确选择东方财富或腾讯。');
@@ -1420,6 +1431,7 @@ function sources(ctx){
   workloadButton.hidden=true;
   capture.body.addEventListener('input',()=>{workloadButton.hidden=false;},{once:true});
   observe(capture,'读取采集和复访队列',()=>request(ctx,'/api/research/stock-observation-status'));root.append(capture.body);
+  if(stockOnly)return capture.body;
   let catalogue=[],chosen=new Set();const category=select([['industry','行业'],['concept','概念']]),search=input('search','',{placeholder:'名称或BK代码'}),choices=n('div',undefined,'fy-grid fy-signal-source-directory'),selected=n('p','已选 0 / 6','fy-signal-collection-receipt');selected.setAttribute('role','status');
   const sectors=workbench(ctx,'行业与概念取证','先读取板块目录，再明确选择最多六个板块。成员归属只属于本次观测，不回填历史。',[field('目录类别',category),field('搜索目录',search)]);
   const clearBoards=btn('清除已选板块',()=>{if(!chosen.size)return;chosen.clear();sectors.invalidate();renderChoices();},'quiet');

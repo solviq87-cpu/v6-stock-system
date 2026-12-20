@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 840,
+    "已完成开发及验证": 841,
     "已完成开发、等待集成": 138,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 179,
+    "仍需实际开发": 178,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -388,7 +388,6 @@
         "MD24"
       ],
       "development": [
-        "FN078",
         "FN086"
       ]
     },
@@ -411,7 +410,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 387,
+  "candidateVerified": 388,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -3523,7 +3522,7 @@
         "Muse-C26",
         "补充03"
       ],
-      "reviewProof": "fayo-1149-workbook-receipts.json",
+      "reviewProof": "fayo-1149-native-capture.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -4214,9 +4213,9 @@
     {
       "id": "FN078",
       "signed": false,
-      "reviewProof": "fayo-1149-capture-archive.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-native-capture.json",
+      "state": 1,
+      "basis": "C26 编辑实点腾讯 600519 未复权 120 根，确认后一次采集，工作区封存，逐根回读相符。取消、只读及换来源清空已验证。未取上下文，不计入即时核价。"
     },
     {
       "id": "FN079",

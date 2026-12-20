@@ -1650,8 +1650,18 @@ def build():
         require(not sample['pageErrors'] and sample['templates']=={
             **versions['c40'][width]['templates'],'oldSaveReplay':1,'activeAfterReplay':[]},
             '模板删除后旧保存回执与当前有效模板未分开')
+    file131,d131=receipt('native-capture')
+    prior131=capture_run['pages'][0]
+    require(d131['input']==dict(symbol=prior131['symbol'],provider='tencent',historyDays=120,includeContext=False)
+            and d131['provider']=='tencent' and d131['priceBasis']=='unadjusted'
+            and d131['bars']==prior131['checked']==120 and d131['day']==prior131['day']
+            and d131['close']==prior131['close'] and d131['workspace']=='saved' and d131['revision']==1
+            and all(re.fullmatch('[0-9a-f]{64}',d131[k]) for k in ('hash','rawHash'))
+            and d131['readback'] and d131['viewerBlocked'] and d131['providerSwitchCleared']
+            and d131['cancelledWrites']==d131['pushCalls']==0,'冻结页面逐股实体采集与归档回读不符')
     batch={}
     for ids,file,reason in [
+        (['FN078'],file131,'C26 编辑实点腾讯 600519 未复权 120 根，确认后一次采集，工作区封存，逐根回读相符。取消、只读及换来源清空已验证。未取上下文，不计入即时核价。'),
         (['SYS35'],file130,'四份原件逐字节恢复历史校验链，候选另验摘要，原80项452条件离线核验。工作线程回读后复验权限，双宽实操删除后重放旧保存，未复活模板。原签收不变。'),
         (['C17'],file127,'按原要求核对交易日、成分有效范围、所选个股及指数日期。冻结页同批次行业摘录、300078 日线与四指数历史实证，拒错批次。缺同日板块净额列未知，不扩展为全板块或实时验证。'),
         (['C10'],file126,'冻结入口与 Muse 实测模拟双盘切换，按原交易日和版本核对委托与成交均为零，B 盘受控拒绝一条，A 盘零条。错盘拦截并追溯审计。仅限模拟盘，未产生真实交易。'),
@@ -2006,7 +2016,7 @@ def build():
             '异动复核跨日回放或页面口径不符')
     partial.update(dict.fromkeys(['MD29','MD30'],dispatch_file))
     partial.update(dict.fromkeys(['FN008','POOL22','FD116'],short_close_file))
-    partial['FN078']=capture_file
+    partial['C26']=file131
     failure_file,failure90=receipt('directory-failure')
     require(not failure90['complete'] and not failure90['pushCalls']
             and re.fullmatch('[a-f0-9]{64}',failure90['snapshotHash'])
