@@ -1,3 +1,4 @@
+import {verifyArchiveView} from './research-card-archive.mjs';
 import {forecastHorizonView} from './forecast-horizon-view.mjs';
 import {createResearchReplay,createModelTools,renderComparableSamples} from './evidence-workbench.mjs';
 import {questions,explainSealedResearch} from './research-review.mjs';
@@ -172,9 +173,9 @@ export function renderRecords(ctx){
   // cannot silently cancel a previously requested, explicitly frozen export.
   stopFileReads();
   const id=automatic?generation:++generation;if(!automatic){evidenceSession?.cancel();evidenceWarning='';}busy=true;sync();notice('正在读取封存记录…');
-  try{const result=await ctx.api('/api/research/workspace?'+query(extra),{signal:ctx.signal});if(!alive(id))return;
+  try{const requested=query(extra),result=await ctx.api('/api/research/workspace?'+requested,{signal:ctx.signal});if(!alive(id))return;
    if(!result.ok||!result.result)throw Error(result.error||'档案不可用');
-   const next=result.result,session=evidenceSession;
+   const next=verifyArchiveView(result.result,requested),session=evidenceSession;
    if(automatic&&session&&activeTab==='evidence'&&next.selectedRun?.id===session.run.id&&next.selectedRun?.symbol===session.run.symbol&&next.asOf>=session.asOf){
     // Keep fetching; preserve the original displayed cutoff only after an
     // actual original-source/revision/mature-outcome fingerprint comparison.
@@ -382,7 +383,7 @@ export function renderRecords(ctx){
      }
    })));
    body.append(card('研究证据五问',n('p','规则解释与实际模型调用严格分开。只读原封存档案，不改变策略或交易。','muted'),ask,answers,model.node));
-   const refs=detail('原始来源与版本');for(const ref of list(r.sourceRefs)){if(!object(ref)){refs.append(n('p','原来源字段无效，待核验。','muted'));continue;}refs.append(facts({'来源':ref.source,'内容指纹':ref.hash}),ref.url?link(ref.url,'打开原始来源'):n('span','来源地址未知'));}body.append(refs);
+   const refs=detail('原始来源与版本',facts({'原件版本':r.id,'行情来源':r.provider,'写入时间':clock(r.recordedAt)}));if(!list(r.sourceRefs).length)refs.append(n('p','原件未附可核对的外部来源引用。','muted'));for(const ref of list(r.sourceRefs)){if(!object(ref)){refs.append(n('p','原来源字段无效，待核验。','muted'));continue;}refs.append(facts({'来源':ref.source,'内容指纹':ref.hash}),ref.url?link(ref.url,'打开原始来源'):n('span','来源地址未知'));}body.append(refs);
   }else if(activeTab==='knowledge'){
    body.append(knowledgePanel());
   }else if(activeTab==='replay'){

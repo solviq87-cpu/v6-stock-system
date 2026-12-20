@@ -243,7 +243,7 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
   }catch{return empty('unavailable-fail-closed');}
  })();
  return {schemaVersion:1,mode:'research-workspace',asOf,...store.FLAGS,
-  selectedRun:latest?{id:latest.hash,sequence:latest.sequence,recordedAt:latest.recordedAt,...latest.data}:null,
+  selectedRun:latest?{...latest.data,id:latest.hash,sequence:latest.sequence,recordedAt:latest.recordedAt}:null,
   runs:{total:runs.length,offset,limit,rows:runs.slice().reverse().slice(offset,offset+limit).map(e=>({id:e.hash,recordedAt:e.recordedAt,symbol:e.data?.symbol,name:e.data?.name,provider:e.data?.provider,tradeDate:e.data?.tradeDate,regime:e.data?.regime,codeVersion:e.data?.codeVersion,readCompatibility:readClasses.get(e.hash)}))},
   timeline:history.slice().reverse().slice(offset,offset+limit),timelineTotal:history.length,marketPosition:latest&&!latestForCalculation?{status:'unknown',role:'unknown',phase:'unknown',boards:[],reason:'所选旧记录结构不完整，不能回退为此前正常判断',...store.FLAGS}:symbol?analytics.marketPosition(numericalEvents,symbol,latest?.recordedAt||asOf):null,
   screenRuns:events.filter(e=>e.kind==='screen').slice().reverse().slice(0,100).map(e=>({id:e.hash,asOf:e.data.asOf,total:e.data.total,provenance:e.data.provenance})),

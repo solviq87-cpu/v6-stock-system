@@ -1787,7 +1787,7 @@ export function renderResearch(route,ctx){
     strategies:[['strategies','打开策略与因子工作台']],
     learning:[['learning','打开战法验证与学习工作台']],
     memory:[['memory','打开个股研究记忆工作台']],
-    evidence:[['memory','打开个股联动研究工作台']]
+    evidence:[['memory','打开个股联动研究工作台'],['evidence','打开证据与深度研究工作台']]
   };
   const links=ctx.readOnlyPreview&&ctx.canEdit&&previewLinks[active]
     ?toolbar(...previewLinks[active].map(([sub,label])=>fyNode('a',{class:'fy-button secondary',href:'/nova/index.html#/lab/'+sub},label)))

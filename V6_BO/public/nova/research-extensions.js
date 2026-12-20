@@ -225,6 +225,7 @@ export function appendResearchExtensions(root,route,ctx){
  if(route.sub==='strategies')root.append(tacticsCenter(ctx),referenceStats(ctx),strategyDashboard(ctx));
  if(route.sub==='backtest')root.append(legacyBacktest(ctx),nativeReplay(ctx));
  if(route.sub==='sources')root.append(renderWorkbookImport(ctx),sectorRelations(ctx));
- if(route.sub==='desk')root.append(renderDeepResearch(ctx),riskCenter(ctx));
+ if(route.sub==='desk'||route.sub==='evidence'&&!ctx.readOnlyPreview&&ctx.canEdit)root.append(renderDeepResearch(ctx));
+ if(route.sub==='desk')root.append(riskCenter(ctx));
  return root;
 }

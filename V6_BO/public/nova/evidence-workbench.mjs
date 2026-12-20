@@ -108,9 +108,15 @@ export function plotReplay(rows,markers,enabled,onSelect,availableWidth=720){
  }
  return chart;
 }
-function replayResultValid(r,symbol,cutoff){
+export function researchReadFailure(error,subject){
+ if(error?.name==='TimeoutError'||error?.body?.code?.endsWith?.('_TIMEOUT')||/超时|超过时限|超过[0-9]+秒/.test(error?.message))
+  return subject+'读取超时，尚不能判断有无证据。';
+ return error?.message||subject+'暂时无法读取';
+}
+function replayResultValid(r,symbol,cutoff,w){
  return noWrite(r)&&r.protocol==='fayo-evidence-replay-v1'&&r.symbol===symbol&&r.asOf===cutoff&&
-  ['historical-readonly'].includes(r.scope)&&Array.isArray(r.rows)&&r.rows.length<=30&&r.rows.every((x,i)=>/^\d{4}-\d\d-\d\d$/.test(x.date)&&(!i||x.date>r.rows[i-1].date)&&x.date<=day(cutoff)&&
+  ['historical-readonly'].includes(r.scope)&&Array.isArray(r.rows)&&r.window===w&&[7,14,30].includes(w)&&
+  r.from===day(cutoff-(w-1)*86400000)&&r.to===day(cutoff)&&r.rows.length<=w&&r.rows.every((x,i)=>/^\d{4}-\d\d-\d\d$/.test(x.date)&&(!i||x.date>r.rows[i-1].date)&&x.date>=r.from&&x.date<=r.to&&
     ['stock','sector','index','close'].every(k=>!x[k]||finite(x[k].value)&&stamp(x[k].knownAt)&&x[k].knownAt<=cutoff&&typeof x[k].source==='string'&&validHash(x[k].ref)))&&
   Array.isArray(r.markers)&&r.markers.length<=500&&r.markers.every(m=>stamp(m.at)&&stamp(m.knownAt)&&m.at<=m.knownAt&&m.knownAt<=cutoff&&typeof m.ref==='string'&&noWrite(m));
 }
@@ -205,7 +211,7 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
    const query={mode:'replay',symbol:requested,asOf:String(cutoff),window:String(w),...(validHash(runId)&&pinned&&pinned===asOf?{runId}:{}),...(boardValue?{board:boardValue}:{})};
    const r=await get(ctx,query,controller.signal);
    if(id!==turn||controller.signal.aborted||invalidated())return;
-   if(!replayResultValid(r,requested,cutoff)||query.runId&&r.runId!==query.runId||query.board&&r.selectedBoard?.code!==query.board)
+   if(!replayResultValid(r,requested,cutoff,w)||query.runId&&r.runId!==query.runId||query.board&&r.selectedBoard?.code!==query.board)
     throw Error('回放结果身份、封存版本、板块或首次可知时点不一致');
    data=r;board.replaceChildren(h('option',{value:''},'默认已归档板块'),...arr(r.boards).map(b=>h('option',{value:b.code},b.name||b.code)));
    boardValue=r.selectedBoard?.code||'';board.value=boardValue;zoom.max=String(Math.max(2,r.rows.length));
@@ -222,7 +228,7 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
    status.textContent='历史只读 · 截点 '+dateTime(cutoff)+' · '+requested+' · '+(r.runId||'尚无研究版本')+
     ' · '+(session?cal.exchange+' '+session:'截点交易日历未知，不能判定当日信号');
    paint();
-  }catch(error){if(id===turn&&!controller.signal.aborted&&!invalidated())status.textContent='回放未就绪：'+error.message;}
+  }catch(error){if(id===turn&&!controller.signal.aborted&&!invalidated())status.textContent='回放未就绪：'+researchReadFailure(error,'回放');}
   finally{signal?.removeEventListener('abort',abort);if(id===turn&&!invalidated())loadButton.disabled=false;}
  }
  return host;

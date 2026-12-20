@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 810,
-    "已完成开发、等待集成": 163,
+    "已完成开发及验证": 812,
+    "已完成开发、等待集成": 161,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 184,
     "外部条件阻断": 64
@@ -22,7 +22,6 @@
       "integration": [
         "C21",
         "C23",
-        "C24",
         "C30",
         "C31",
         "C32",
@@ -425,7 +424,6 @@
     },
     "05 个股分析、K线、量价及判断证据": {
       "integration": [
-        "C40",
         "MD19",
         "MD21",
         "MD23",
@@ -441,7 +439,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 357,
+  "candidateVerified": 359,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -3525,8 +3523,9 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-research-workspaces.json",
-      "state": 2,
-      "basis": "滚动转出待集成"
+      "proof": "fayo-1149-archive-identity.json",
+      "state": 1,
+      "basis": "双宽封存研究同版14日与新闻7日回放。600519新闻指纹与首次可知时间对齐，深度读取注入超时后旧结果清除，重读恢复。只验证页面及归属，六模块无可判定样本，供应商摘要非原文。"
     },
     {
       "id": "C25",
@@ -3700,8 +3699,9 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-research-workspaces.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-archive-identity.json",
+      "state": 1,
+      "basis": "双宽封存研究同版14日与新闻7日回放。600519新闻指纹与首次可知时间对齐，深度读取注入超时后旧结果清除，重读恢复。只验证页面及归属，六模块无可判定样本，供应商摘要非原文。"
     },
     {
       "id": "FN001",

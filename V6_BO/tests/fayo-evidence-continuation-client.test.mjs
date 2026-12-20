@@ -56,7 +56,7 @@ test('a completed label without an actual model call is shown as a failed receip
 
 function replayResult(query,overrides={}){
  const asOf=Number(query.get('asOf')),identity='b'.repeat(64),point={value:1,knownAt:cutoff-1000,source:'isolated-original',ref:run.id,kind:'daily-change',seriesIdentity:identity};
- return {ok:true,result:{...flags,protocol:'fayo-evidence-replay-v1',scope:'historical-readonly',symbol:query.get('symbol'),asOf,runId:run.id,
+ return {ok:true,result:{...flags,protocol:'fayo-evidence-replay-v1',window:14,from:'2026-10-28',to:'2026-11-10',scope:'historical-readonly',symbol:query.get('symbol'),asOf,runId:run.id,
  rows:['2026-11-08','2026-11-09','2026-11-10'].map(date=>({date,stock:point,sector:null,index:null})),boards:[],selectedBoard:null,missing:[],
  markers:[{...flags,kind:'news',at:cutoff-1000,knownAt:cutoff-500,ref:'news-original',source:'isolated-original',detail:{title:'合成原始证据'}}],...overrides}};
 }
@@ -247,4 +247,14 @@ test('switching replay scope clears former board choices and discards the pendin
  assert.equal(queries[2].get('symbol'),'600519');
  assert.equal(queries[2].get('mode'),'replay');
  assert.equal(queries[2].has('board'),false);
+});
+
+test('replay rejects a substituted date window and out-of-window points',async t=>{
+ dom(t);
+ for(const change of [{window:7},{from:'2026-10-27'},{to:'2026-11-11'},{rows:[{date:'2026-10-27'}]}]){
+  const ctx={role:'edit',api:async p=>replayResult(new URL(p,'http://localhost').searchParams,change)};
+  const view=createResearchReplay(ctx,{symbol:run.symbol,runId:run.id,asOf:cutoff});
+  await trigger(byButton(view,'读取联动回放'));
+  assert.match(view.textContent,/回放未就绪/);
+ }
 });

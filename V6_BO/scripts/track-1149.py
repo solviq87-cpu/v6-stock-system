@@ -1367,8 +1367,25 @@ def build():
                     and not any(r[k] for k in ('canTrade','canNotify','verifiedLive')) for r in (p['receipt'] for p in paths108))
             and linked108['viewerLocked'] and linked108['ambiguous']==400 and linked108['wrongDay']==422
             and linked108['timeoutInjected'] and linked108['notifications']==0,'联动研究归档或条件状态不一致')
+    archive_file,archive109=receipt('archive-identity')
+    views109=archive109['paths']
+    require(archive109['snapshot']==pool['snapshotId'] and [p['width'] for p in views109]==[1440,390]
+            and archive109['timeoutInjected'] and archive109['recoveredAt']>=views109[-1]['deepAt']
+            and archive109['notifications']==0 and len({p['run'] for p in views109})==1
+            and len({p['event']['evidenceId'] for p in views109})==1,'档案与证据工作台回执不一致')
+    for p in views109:
+        event=p['event']
+        require(p['newsWindow']==7 and p['recordWindow']==14 and p['markers']>0
+                and re.fullmatch('[a-f0-9]{64}',p['run']) and event['symbol']=='600519'
+                and event['source']=='eastmoney-fast-news' and event['bodyScope']=='provider-summary'
+                and event['publishedAt']<=event['firstKnownAt']<=event['recordedAt']<=p['newsAsOf']<=p['deepAt']
+                and p['newsVersions']==579 and p['associations']==378
+                and set(p['modules'])==set(map(str,range(67,73)))
+                and all(m['status']=='unknown' and not m['observations'] and m['missing'] for m in p['modules'].values()),
+                '事件引用、观察窗口或证据缺口不一致')
     batch={}
     for ids,file,reason in [
+        (['C24','C40'],archive_file,'双宽封存研究同版14日与新闻7日回放。600519新闻指纹与首次可知时间对齐，深度读取注入超时后旧结果清除，重读恢复。只验证页面及归属，六模块无可判定样本，供应商摘要非原文。'),
         (['FN087'],linked_file,'双宽编辑明确保存腾讯002077历史120根，跨端重复归档复用同一版本并读回，换股无记录。五条件一满足四待判。观看拒绝，错日不写，注入超时保留未知。仅研究，非真机或实时确认。'),
         (['C08','C09'],positions_file,'临时双端以真实历史价申报，跨页更改资本后拒绝旧草稿，暂停与恢复按布尔回读。缺价不报安全，巡检零触发，两模拟账不变，无券商操作或实发。'),
         (['C14'],visibility_file,'隔离原表单两种口令不一致阻断并取消清空，结合原双身份实际改密、编辑重新登录与观看口令回读。未验证外部验证码投递。'),

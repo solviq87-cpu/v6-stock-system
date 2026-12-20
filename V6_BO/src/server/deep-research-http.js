@@ -51,10 +51,12 @@ async function deepResearchHttp(req,res,{body,url,authenticate,isReplica,root,sh
   const result=await job({action,root,shortlineRoot,newsRoot,now,snapshot,replica:isReplica(),...((action==='deep-research'||action==='deep-import'&&input?.type==='archive-market-mechanisms')&&backgroundRoot!==undefined?{backgroundRoot}:{}),...(input?{input}:{})},
    {authorize:()=>allowed()&&!isReplica()});
   if(!allowed()||writing&&isReplica())return reply(403,{ok:false,error:'编辑授权或实例角色已变化，请重新读取原档案'});
-  if(!writing&&result.ok&&result.result?.mode==='fayo-deep-research')onReport(result.result);
-  if(coverage&&result.ok===true&&(!result.httpStatus||result.httpStatus===200)){
+  if(!writing&&result.ok===true&&(!result.httpStatus||result.httpStatus===200)){
    if(result.error||result.locked||result.denied)throw Error('不可用');
-   return reply(200,{ok:true,result:require('./card-coverage').researchCoverage(result.result,clock())});
+   // Apply the same safety and module contract before publishing either view or updating the cache.
+   const summary=require('./card-coverage').researchCoverage(result.result,clock());
+   onReport(result.result);
+   if(coverage)return reply(200,{ok:true,result:summary});
   }
   const {httpStatus,...data}=result;
   return reply(httpStatus||(data.ok?200:422),data);
