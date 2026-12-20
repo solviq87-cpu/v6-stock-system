@@ -60,7 +60,7 @@ function createSegmentedAuditStore(file,{maxBytes=MAX,faultInjector=null}={}){
   if((Buffer.byteLength(JSON.stringify(root.events))>maxBytes||Buffer.byteLength(encoded)>MAX)&&state.root.events.length){rotateLocked(state);state=load();root={...state.root,events:[event]};encoded=JSON.stringify(seal(root))+'\n';}
   if(Buffer.byteLength(JSON.stringify(root.events))>maxBytes||Buffer.byteLength(encoded)>MAX)throw Error('单条审计证据或归档索引超过容量，拒绝丢失证据');atomicWrite(file,encoded);observedTotal=event.sequence;observedHead=event.fingerprint;return event;
  });}
- function read({afterSequence=0,limit=100}={}){if(!Number.isSafeInteger(afterSequence)||afterSequence<0||!Number.isSafeInteger(limit)||limit<1||limit>500)throw Error('审计分页无效');const state=load({afterSequence,limit});return {events:state.events,total:state.total,verified:true};}
+ function read({afterSequence=0,limit=100}={}){if(!Number.isSafeInteger(afterSequence)||afterSequence<0||!Number.isSafeInteger(limit)||limit<1||limit>500)throw Error('审计分页无效');const state=load({afterSequence,limit});return {events:state.events,total:state.total,head:state.head,verified:true};}
  // One validation pass, without retaining an array of all events. A visitor's
  // observations are provisional until this call returns verified:true; it must
  // not publish decisions or write source files during the callback. The time

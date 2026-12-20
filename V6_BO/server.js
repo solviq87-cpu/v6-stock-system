@@ -28690,7 +28690,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const reply=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
     const projection=req.method==='GET';
     if(!projection&&req.method!=='POST')return reply(405,{ok:false,error:'请求方法无效'});
-    if(!requireEditor(res,req.__tok,req))return;
+    if(!requireEditor(res,req.__tok,req,reply))return;
     const tokens=u.searchParams.getAll('token');
     if(tokens.length>1||tokens.some(t=>t!==req.__tok)||!projection&&[...u.searchParams.keys()].some(k=>k!=='token'))
       return reply(400,{ok:false,error:'请在同一编辑会话中仅通过正文选择账户操作'});

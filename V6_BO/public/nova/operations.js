@@ -1614,23 +1614,36 @@ function authority(ctx) {
     status.textContent=p.accountId+' · 已回读账户版本 '+revision;
   }
   let readTurn=0;
-  async function audit(afterSequence=0){
+  async function audit(afterSequence=0,cursor=null){
     const p=plan(),turn=++readTurn;
     output.replaceChildren();status.textContent='正在核验拒单记录…';
     try{
       const result=await call(p,'audit',{pagination:{limit:100,afterSequence}});
       if(!live(p)||turn!==readTurn)return;
-      const rows=result?.events,total=result?.total;
-      if(result?.verified!==true||!Array.isArray(rows)||!Number.isSafeInteger(total)||total<afterSequence+rows.length||
-        (!rows.length&&afterSequence<total)||rows.some((r,i)=>r.sequence!==afterSequence+i+1))throw Error('审计记录未核实，请重新读取。');
+      const {events:rows,total,head}=result;
+      const digest=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
+      if(cursor&&(cursor.total!==total||cursor.head!==head))
+        throw Error('拒单记录已变化，请从首页重新读取。');
+      if(result.verified!==true||!Array.isArray(rows)||!Number.isSafeInteger(total)||total<afterSequence||
+        rows.length!==Math.min(100,total-afterSequence)||(total===0?head!==null:!digest(head))||
+        rows.some((r,i)=>r?.sequence!==afterSequence+i+1||!digest(r.fingerprint)||
+          (i?r.previousHash!==rows[i-1].fingerprint:afterSequence===0?r.previousHash!==null:!digest(r.previousHash))||
+          !Array.isArray(r.reasonCodes)||!r.reasonCodes.length||r.reasonCodes.some(code=>typeof code!=='string'||!code.trim()))||
+        (rows.length&&afterSequence+rows.length===total&&rows.at(-1).fingerprint!==head)||
+        (cursor&&cursor.boundary!==(cursor.forward?rows[0]?.previousHash:rows.at(-1)?.fingerprint)))
+        throw Error('审计记录未核实，请重新读取。');
       output.replaceChildren(notice('审计记录 '+total+' 条 · 本页 '+rows.length+' 条'),
         table([['序号',r=>text(r.sequence)],['时间',r=>date(r.at)],['资产',r=>text(r.request?.symbol)],
         ['委托',r=>text(r.request?.orderId)],['原交易日',r=>text(r.request?.tradeDate)],['原因',r=>arr(r.reasonCodes).join(' · ')||'未知'],
         ['策略版本',r=>text(r.policyVersion)],['账户版本',r=>text(r.accountRevision)],['证据指纹',r=>el('code',{style:'overflow-wrap:anywhere'},text(r.fingerprint))]],rows));
-      if(afterSequence>0)output.append(action('上一页审计',()=>audit(Math.max(0,afterSequence-100))));
-      if(afterSequence+rows.length<total)output.append(action('下一页审计',()=>audit(afterSequence+rows.length)));
+      if(afterSequence>0)output.append(action('上一页审计',()=>audit(Math.max(0,afterSequence-100),{total,head,forward:false,boundary:rows[0].previousHash})));
+      if(afterSequence+rows.length<total)output.append(action('下一页审计',()=>audit(afterSequence+rows.length,{total,head,forward:true,boundary:rows.at(-1).fingerprint})));
       status.textContent='已读取拒单审计';
-    }catch(error){if(live(p)&&turn===readTurn)status.textContent=error.message;}
+    }catch(error){
+      if(!live(p)||turn!==readTurn)return;
+      status.textContent=error.message;
+      output.replaceChildren(action('从首页重读审计',()=>audit()));
+    }
   }
   const show=(data,reconciliation)=>{
     current=data;const root=data.account||{},availability=authorityAvailability(data,reconciliation?.positionReadout),positions=Object.entries(root.positions||{}).map(([symbol,item])=>({symbol,...item,readout:authorityPositionReadout(item)})),orders=Object.values(data.orders||{});
