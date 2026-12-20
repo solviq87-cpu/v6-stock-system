@@ -505,3 +505,35 @@ test('dated detail uses the chart denominator, withholds across gaps and never p
  h.rows.splice(-2,1);assert.equal(read().pct,null);assert.equal(read().price,10.2);
  assert.equal(analysisBarPrice(stock.code,h,end,()=>false).price,null);
 });
+
+test('same-tick comparison binds each supplemental witness to its price, supplier and observation cutoff',()=>{
+ const {supplementQuoteFields}=require('../src/core/quote-observation-view');
+ const {providerWitness,comparisonWitnesses}=require('../src/core/stock-measurements');
+ const donor={...stock,quoteSource:'eastmoney',receivedAt:now+100,speed:0,volumeRatio:0,fiveMinuteChangePct:0};
+ const combined=supplementQuoteFields(stock,donor,now+100);
+ for(const key of ['speed','volumeRatio','fiveMinuteChangePct']){
+  const link=key==='speed'?combined.speedEvidence:combined.fieldEvidence[key];
+  assert.equal(link.value,0);
+  const packet={...donor,[key]:1,receivedAt:now};
+  const alter=patch=>key==='speed'?{...combined,speedEvidence:{...link,...patch}}:
+   {...combined,fieldEvidence:{...combined.fieldEvidence,[key]:{...link,...patch}}};
+  for(const invalid of [{code:'600001'},{quoteAt:now-1},{price:11},{value:1},{recordId:'wrong'},{priceRecordId:'wrong'},{supplemented:false}]){
+   const bad=alter(invalid);
+   assert.equal(providerWitness(bad,now+100)[key],null);
+   for(const rows of [[bad,packet],[packet,bad]])assert.ok(latestQuote(rows,stock.code,now+100,{}));
+  }
+  assert.ok(latestQuote([combined,packet],stock.code,now+99,{}));
+  const stored={...stock,...providerWitness(alter({privatePayload:'excluded'}),now+100)};
+  assert.equal(JSON.stringify(stored).includes('privatePayload'),false);
+  for(const rows of [[stored,stock,packet],[packet,stock,stored]]){
+   const review={};
+   assert.equal(latestQuote(rows,stock.code,now+100,review),null);
+   assert.deepEqual(review.conflictFields,[key]);
+  }
+  let clock=now;
+  const compare=comparisonWitnesses(packet,()=>clock);
+  assert.equal(compare(combined),null);
+  clock+=100;
+  assert.ok(compare(combined));
+ }
+});

@@ -5699,14 +5699,16 @@ async function rebuildPool({follow = false} = {}) {
   // 两日换手排名：今日来自快照，昨日来自K线（拉完K线后二次排名）
   const todayDash = `${todayStr().slice(0, 4)}-${todayStr().slice(4, 6)}-${todayStr().slice(6, 8)}`;
   let kdone = 0, kHit = 0, kStale = 0;
-  const {dailyKlineCoversMore}=require('./src/core/kline-source-continuity');
+  const {dailyKlineCoversMore,poolDailySnapshot}=require('./src/core/kline-source-continuity');
   await trace.async('market.history',async span=>{
   await em.pool(codes, async code => {
     if (!scanIsCurrent() || Date.now() - _poolT0 > _poolBudget) return null;   // 超预算就放弃剩余，用已拿到的先出池
-    if (S.klines.get(code)?.rows?.at(-1)?.date===tradeKey) return S.klines.get(code);
+    const checked=k=>poolDailySnapshot(k,code,tradeKey,Date.now());
+    const cached=checked(S.klines.get(code));
+    if (cached?.rows.at(-1).date===tradeKey) return cached;
     // 先尝试磁盘缓存：以「K线最后一根的交易日」判定新鲜度（周末/节假日也能复用，避免重复拉全市场）
     const cf = path.join(KLINE_CACHE, code + '.json');
-    const readCache=()=>{try{return JSON.parse(fs.readFileSync(cf,'utf8'));}catch{return null;}};
+    const readCache=()=>{try{return checked(JSON.parse(fs.readFileSync(cf,'utf8')));}catch{return null;}};
     // ⚠️ 陈旧缓存兜底（2026-10-01 修）：新鲜度判据是「末尾K线 ≥ 数据源最新交易日」，
     //    可数据源会把节假日/休市日也算成交易日，于是节前最后一天(09-30)写的 5561 个缓存
     //    一夜之间**全部判为失效**，而夜间又拉不到新的 → 实测「K线完成 0 只」、趋势池整片空。
@@ -5731,13 +5733,13 @@ async function rebuildPool({follow = false} = {}) {
         }
       } catch {}
     }
-    const depth=Math.max(S.klines.get(code)?.rows?.length||0,priorDisk?.rows?.length||0);
-    const k = await em.fetchKline(code, Math.max(95,Math.min(240,depth)));
+    const depth=Math.max(cached?.rows.length||0,priorDisk?.rows?.length||0);
+    const k = checked(await em.fetchKline(code, Math.max(95,Math.min(240,depth))));
     if(!scanIsCurrent())return null;
     if (k && k.rows && k.rows.length) {
       // A short listing can still supply prices. A truncated or older
       // response must not evict a better history from either cache.
-      const memory = S.klines.get(code);
+      const memory = checked(S.klines.get(code));
       const options={code,targetDate:tradeKey,now:Date.now()};
       const better=prior=>dailyKlineCoversMore(prior,k,options);
       if (better(memory)) return memory;
@@ -5752,10 +5754,17 @@ async function rebuildPool({follow = false} = {}) {
       try { fs.writeFileSync(cf, JSON.stringify(k)); } catch (e) { _klineWriteErr(code, e); }
     }
     if (++kdone % 100 === 0) console.log(`[pool] K线进度 ${kdone}/${codes.length}`);
-    if (!(k && k.rows && k.rows.length) && stale) { klineSet(code, stale); kStale++; return stale; }
+    if (!k) {
+      const current=checked(S.klines.get(code));
+      if(current)return current;
+      const retained=readCache()||stale;
+      if(retained&&Date.now()-Date.parse(retained.rows.at(-1).date+'T00:00:00Z')<8*86400000){
+        klineSet(code,retained); kStale++; return retained;
+      }
+    }
     return k;
   }, 20);
-  if(!codes.some(code=>S.klines.get(code)?.rows?.length))span.mark('unknown','SOURCE_UNAVAILABLE');
+  if(!codes.some(code=>poolDailySnapshot(S.klines.get(code),code,tradeKey)))span.mark('unknown','SOURCE_UNAVAILABLE');
   });
 
   if(!scanIsCurrent())return superseded();
@@ -5818,16 +5827,13 @@ async function rebuildPool({follow = false} = {}) {
   // 两日换手 = (今 + 昨)/2，全市场排名（近似：在精选池内排名）
   const t2 = [];
   for (const s of set.values()) {
-    let k = S.klines.get(s.code);
-    // ★ 2026-09-30：服务重启（每次发版都会）后内存 K 线是空的，而这一行原本只认内存
-    //   → 精选池/趋势池整池消失。实测发布后 klines 只剩 3 只，趋势池从 41 只掉到 0。
-    //   磁盘 .kline_cache 是跨重启持久的（learnall 回填就是靠它攒到 2668 只票），
-    //   这里同样读回来兜底：纯本地读盘、不发起网络请求，代价可忽略；
-    //   内存一旦拉到今日数据就自动优先（下面用的是内存优先的顺序），不会拿旧的盖新的。
-    if (!k || !k.rows || k.rows.length < 5) {
+    let k = poolDailySnapshot(S.klines.get(s.code),s.code,tradeKey);
+    // Cold recovery uses the same contract. Never splice turnover from a
+    // different receipt into the in-memory bars.
+    if (!k || k.rows.at(-1).date!==tradeKey || k.rows.length<5) {
       try {
         const d = JSON.parse(fs.readFileSync(path.join(KLINE_CACHE, s.code + '.json'), 'utf8'));
-        if (d && Array.isArray(d.rows) && d.rows.length >= 5) k = d;
+        if (poolDailySnapshot(d,s.code,tradeKey) && d.rows.length>=5 && d.rows.at(-1).date===tradeKey) k=d;
       } catch {}
     }
     const t2d=twoDayTurnover(s,k?.rows,tradeKey);
@@ -6003,11 +6009,10 @@ async function rebuildPool({follow = false} = {}) {
   //   按相对全市场基准的溢价折算成分数；涨幅限制在 ±15 分以内，
   //   保证自学模型只是"加权"，不会单方面决定整个池。
   const laBase = (scanModel && scanModel.base) || 0;   // 0 = 模型还没学出来（首次启动/刚重建），这步整段跳过
-  const laRowsCache = new Map();
+  const laRowsCache = new Map(t2.map(({s,k})=>[s.code,k.rows]));
   for (const c of scored) {
     if (laBase <= 0) break;
-    let rows = laRowsCache.get(c.code);
-    if (!rows) { rows = S.klines.get(c.code); rows = rows && rows.rows; laRowsCache.set(c.code, rows); }
+    const rows = laRowsCache.get(c.code);
     if (!rows || rows.length < 6) continue;
     const pr = strategies.run(()=>laProb(c.code, c.name, rows, 'up3'));
     if (!pr) continue;
@@ -7431,12 +7436,12 @@ function radarQueueClock(q,now){
 function reconcileRadarTick(group,prior){
  const q=group[0],old=prior?.[0];
  if(group.length!==1||!old||old.quoteAt!==q.quoteAt||!Number.isSafeInteger(q.quoteAt))return;
- const {comparisonWitnesses,quoteNumbers}=require('./src/core/stock-measurements');
- const compare=group.compare=prior.compare||comparisonWitnesses(old);
+ const {comparisonWitnesses,quoteNumbers,providerWitness}=require('./src/core/stock-measurements');
+ const compare=group.compare=prior.compare||comparisonWitnesses(old,Date.now);
  const pair=compare(q);
  if(!pair&&!old.sourceConflict&&prior.length===1)return;
  const evidence=old.quoteConflictEvidence||((pair||[old,prior[1]]).filter(Boolean).map(r=>({
-  ...quoteNumbers(r),code:r.code,quoteSource:r.quoteSource,quoteAt:r.quoteAt,receivedAt:r.receivedAt,priceBasis:r.priceBasis
+  ...quoteNumbers(r),...providerWitness(r,Date.now()),code:r.code,quoteSource:r.quoteSource,quoteAt:r.quoteAt,receivedAt:r.receivedAt,priceBasis:r.priceBasis
  })));
  group[0]={...q,sourceConflict:true,canTrade:false,canNotify:false,quoteConflictEvidence:evidence};
  delete group.prepared;

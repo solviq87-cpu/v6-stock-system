@@ -589,7 +589,7 @@ function supplementQuoteFields(row,other,now,purpose='instant'){
    (base?(!baseQuoteEligibility(row,now).screeningEligible||!baseQuoteEligibility(other,now).screeningEligible):
     (!quoteUseEligibility(row,now).canNotify||!quoteUseEligibility(other,now).canNotify)))return row;
  const recordId=quoteRecordId(other),priceRecordId=quoteRecordId(row);
- if(!recordId||!priceRecordId||require('./stock-measurements').comparisonWitnesses(row)(other))return row;
+ if(!recordId||!priceRecordId||require('./stock-measurements').comparisonWitnesses(row,now,base?BASE_QUOTE_MAX_AGE_MS:QUOTE_NOTIFY_MAX_AGE_MS)(other))return row;
  const keys=Object.keys(providerQuoteSpecs);
  if(keys.some(key=>row[key]!=null&&other[key]!=null&&row[key]!==other[key]))return row;
  let result=row;

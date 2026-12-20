@@ -142,6 +142,18 @@ function dailyEvidenceAvailable(row,cutoff){
   return ['knownAt','firstKnownAt','availableAt','recordedAt','retrievedAt'].every(k=>
     row[k]==null||safeClock(row[k])&&row[k]<=cutoff);
 }
+// The pool may observe a forming tail. Never let an unbound disk file,
+// a withdrawn row or a future receipt enter ranking or displace valid data.
+function poolDailySnapshot(snapshot,code,targetDate,now=Date.now()){
+  const at=snapshot?.receivedAt;
+  if(!safeClock(at)||at>now||!safeClock(now)||!validDate(targetDate)||
+     !/^\d{6}$/.test(code)||dailySecurityIdentity(snapshot,code)!=='matched'||
+     typeof snapshot.src!=='string'||!snapshot.src.trim()||snapshot.adjust!=='qfq'||
+     !dailyEvidenceAvailable(snapshot,at)||!dailyProviderRowsValid(snapshot.rows,at)||
+     snapshot.rows.at(-1).date>targetDate||!dailyKlineMetadataValid(snapshot,{expectedBasis:'qfq'}))return null;
+  return snapshot.rows.every(row=>dailyEvidenceAvailable(row,at)&&
+    (row.receivedAt==null||safeClock(row.receivedAt)&&row.receivedAt<=at))?snapshot:null;
+}
 // A usable older snapshot can hold more sessions than a supplier's new window.
 // Keep it intact, including its receipt clock, until a replacement covers as much.
 function dailyKlineCoversMore(prior,next,{code,targetDate,now=Date.now()}={}){
@@ -251,4 +263,4 @@ function dailyProviderChanges(rows){
    amp:usable?chartPercent(row.high,row.low,previous):null};
  });
 }
-module.exports = { dailySecurityIdentity,dailyEvidenceAvailable,dailyKlineCoversMore,chartPercent,dailyProviderChanges,auditKlineSourceContinuity, validCalendarDate: validDate,dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid,createSettledDailyResearchFilter };
+module.exports = { poolDailySnapshot,dailySecurityIdentity,dailyEvidenceAvailable,dailyKlineCoversMore,chartPercent,dailyProviderChanges,auditKlineSourceContinuity, validCalendarDate: validDate,dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid,createSettledDailyResearchFilter };

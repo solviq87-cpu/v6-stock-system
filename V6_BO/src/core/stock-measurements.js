@@ -1,7 +1,7 @@
 'use strict';
 // Pure views over one published tick and its own daily history. No provider,
 // wall-clock refresh, signal eligibility, or write is owned by this module.
-const {amountReadout,dailyMeasureFields,quoteRecordId,quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-observation-view');
+const {providerQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,amountReadout,dailyMeasureFields,quoteRecordId,quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-observation-view');
 const {aShareCalendarDate,isAShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
 const {dailySecurityIdentity,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid,chartPercent}=require('./kline-source-continuity');
 const {computeLevels,calcProfitRatio}=require('../../analysis');
@@ -77,9 +77,27 @@ function quoteNumbers(row){
 // Source identity and time are atomic. An equal-time contradiction must not
 // be decided by arrival order. A newer partial observation never borrows data.
 const providerFields=['speed','volumeRatio','fiveMinuteChangePct'];
-function providerValues(row){
- return Object.fromEntries(providerFields.map(key=>[key,
-  (row.quoteSource==='eastmoney'||(key==='speed'?row.speedEvidence:row.fieldEvidence?.[key])?.source==='eastmoney')&&finite(row[key])?row[key]:null]));
+// Conflict comparison concerns the original observations, not permission
+// to act. Preserve direct provider contradictions even in late archives.
+// A supplement belongs to a different receipt and must prove both identities.
+function providerWitness(row,now=Date.now(),lag=BASE_QUOTE_MAX_AGE_MS){
+ const out={};
+ for(const key of providerFields){
+  out[key]=null;
+  if(!finite(row[key]))continue;
+  const speed=key==='speed';
+  const link=speed?row.speedEvidence:row.fieldEvidence?.[key];
+  if(link==null){
+   if(row.quoteSource==='eastmoney')out[key]=row[key];
+   continue;
+  }
+  const proof=providerQuoteEvidence(row,key,now,lag);
+  if(!proof)continue;
+  out[key]=proof.value;
+  if(speed)out.speedEvidence=proof;
+  else (out.fieldEvidence??={})[key]=proof;
+ }
+ return out;
 }
 const comparisonFields=[...providerFields,'price','pct','preClose','high','low','open','amountYuan','volumeShares','turnover','floatCap','mktcap','priceBasis'];
 function comparableConflict(a,b){
@@ -87,10 +105,11 @@ function comparableConflict(a,b){
 }
 // Retain one witness per observed field, never a synthesized quote. A later
 // sparse packet must not erase an earlier zero or conceal a contradiction.
-function comparisonWitnesses(first){
+function comparisonWitnesses(first,now,lag){
  const seen=new Map();
  function compare(row){
-  const values={...quoteNumbers(row),...providerValues(row)};
+  const cutoff=typeof now==='function'?now():now;
+  const values={...quoteNumbers(row),...providerWitness(row,cutoff,lag)};
   for(const key of comparisonFields){
    const value=key==='priceBasis'?row.priceBasis:values[key];
    if(value==null)continue;
@@ -109,7 +128,7 @@ function latestQuote(rows,code,now,review){
   if(row?.code!==code||!rawDay(row.quoteAt)||row.quoteAt>now)continue;
   if(!chosen||row.quoteAt>chosen.quoteAt){chosen=row;conflict=false;compare=null;pairEvidence=null;continue;}
   if(row.quoteAt!==chosen.quoteAt)continue;
-  compare??=comparisonWitnesses(chosen);
+  compare??=comparisonWitnesses(chosen,now);
   pairEvidence??=compare(row);
   if(contaminated(row,code,now)||contaminated(chosen,code,now)||pairEvidence)conflict=true;
   if(row.receivedAt>chosen.receivedAt)chosen=row;
@@ -119,7 +138,7 @@ function latestQuote(rows,code,now,review){
   const pair=pairEvidence||(Array.isArray(chosen.quoteConflictEvidence)?chosen.quoteConflictEvidence:rows);
   review.observations=pair.filter(r=>r?.code===code&&r.quoteAt===chosen.quoteAt&&positive(r.price)&&
    rawDay(r.receivedAt)&&r.quoteAt<=r.receivedAt&&r.receivedAt<=now&&typeof r.quoteSource==='string')
-   .slice(0,2).map(r=>({...quoteNumbers(r),...providerValues(r),price:r.price,quoteAt:r.quoteAt,receivedAt:r.receivedAt,quoteSource:r.quoteSource,
+   .slice(0,2).map(r=>({...quoteNumbers(r),...providerWitness(r,now),price:r.price,quoteAt:r.quoteAt,receivedAt:r.receivedAt,quoteSource:r.quoteSource,
     priceBasis:typeof r.priceBasis==='string'?r.priceBasis:null,quoteRecordId:quoteRecordId(r)}));
   const [a,b]=review.observations;
   review.conflictFields=a&&b?comparisonFields.filter(k=>a[k]!=null&&b[k]!=null&&a[k]!==b[k]):[];
@@ -245,7 +264,7 @@ function measureAt(row,history,now,session,withLevels,cutoff){
  // Preserve separately named observations for detail inspection. Do not
  // overwrite the original elapsed-volume formula or grant a current use.
  if(valid&&priceRecordId)for(const key of ['speed','volumeRatio','fiveMinuteChangePct']){
-  const proof=require('./quote-observation-view').providerQuoteEvidence(row,key,now);
+  const proof=providerQuoteEvidence(row,key,now);
   if(proof)sourceFields[key]={...proof,canNotify:false,canTrade:false};
  }
  const result={...data,quoteRecordId:priceRecordId,measuredAt:now,sourceFields,volRatio,volumeRatio:volRatio,volumeStats};
@@ -359,4 +378,4 @@ function profitEvidence(stock,rows){
  if(value==null||value>1)return {profitRatio:null,profitRatioBasis:null};
  return {profitRatio:value,profitRatioBasis:!supplied?'turnover-model':unit==='ratio'?'snapshot-ratio':'snapshot-percent'};
 }
-module.exports={profitEvidence,dailyBar,analysisBarPrice,stockMeasurements,latestQuote,comparableConflict,comparisonWitnesses,quoteNumbers,tradingMinutes,chartSeries};
+module.exports={profitEvidence,dailyBar,analysisBarPrice,stockMeasurements,latestQuote,comparableConflict,providerWitness,comparisonWitnesses,quoteNumbers,tradingMinutes,chartSeries};

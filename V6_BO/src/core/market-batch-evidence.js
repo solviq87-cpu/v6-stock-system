@@ -17,12 +17,12 @@ function sameTick(a,b){return a&&b&&identity.every(k=>a[k]===b[k]);}
 function repeatedDelivery(a,b){return a&&b&&identity.every(k=>k==='receivedAt'||a[k]===b[k]);}
 // A provider switch is only a possible repair of a missing percentage.
 // Never mix the two packets or reuse a decision from the incomplete one.
-function percentageRepair(a,b){
+function percentageRepair(a,b,now){
  if(!a||a.quoteSource!=='eastmoney'||b.quoteSource!=='tencent'||a.pct!=null||!Number.isFinite(b.pct)||
     a.code!==b.code||a.priceBasis!=='unadjusted'||b.priceBasis!==a.priceBasis||a.price!==b.price||
     a.quoteAt!==b.quoteAt||b.receivedAt<a.receivedAt||a.tradeDate!=null&&b.tradeDate!=null&&a.tradeDate!==b.tradeDate||
     ['tradable','suspended','halt'].some(key=>a[key]!==b[key]))return false;
- return !require('./stock-measurements').comparisonWitnesses(a)(b);
+ return !require('./stock-measurements').comparisonWitnesses(a,now)(b);
 }
 function provenSpeedRepair(previous,row,now){
  if(!previous||previous.speed!=null||previous.fieldIssues?.f22||!Number.isFinite(row.speed)||
@@ -204,7 +204,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     if(staged.has(q.code)){
       const previous=staged.get(q.code);
       if(q.quoteAt<previous.quoteAt)continue;
-      if(q.quoteAt===previous.quoteAt&&!percentageRepair(previous.q,q)&&!provenSpeedRepair(previous.q,q,clock())){
+      if(q.quoteAt===previous.quoteAt&&!percentageRepair(previous.q,q,clock())&&!provenSpeedRepair(previous.q,q,clock())){
        // Retain the disputed source clock. Only a strictly newer tick
        // can start a fresh evaluation within this acquisition.
        if(!repeatedDelivery(q,previous.q))staged.set(q.code,{quoteAt:q.quoteAt,disputed:true});

@@ -1,0 +1,64 @@
+{
+  "mode": "archive-turnover-stage-only",
+  "tradeKey": "2026-12-18",
+  "canTrade": false,
+  "canNotify": false,
+  "roster": 5582,
+  "observed": 5577,
+  "files": 5577,
+  "usable": 5577,
+  "current": 5577,
+  "ranked": 5576,
+  "zero": 0,
+  "unknown": 1,
+  "insufficient": [
+    [
+      "920097",
+      1
+    ]
+  ],
+  "previousSession": "2026-12-17",
+  "packetSha256": "8e851856f53c34aa5a25f0fbddb77f723516a0bdfa96f544d2e598be36c3671e",
+  "filesSha256": "39fc2c293645ee7f56ce16dfebb4f22ceebf2013ff3e21a60da8cf4bbf544eb9",
+  "rankedSha256": "740fb7c71b515f0aafb3ed5a2bb195a9057f8a9efe2950182a7ac9cc3c160301",
+  "elapsedMs": 3090,
+  "rssMaxKiB": 381660,
+  "columns": [
+    "code",
+    "quoteAt",
+    "quoteReceivedAt",
+    "historyReceivedAt",
+    "currentTurnover",
+    "previousTurnover",
+    "average"
+  ],
+  "examples": [
+    [
+      "301287",
+      1797581682000,
+      1797722168814,
+      1797733611562,
+      61.44,
+      44.486,
+      52.962999999999994
+    ],
+    [
+      "688651",
+      1797581700000,
+      1797722174757,
+      1797732183259,
+      39.03,
+      39.867,
+      39.448499999999996
+    ],
+    [
+      "002086",
+      1797581673000,
+      1797722163531,
+      1797727732010,
+      39.84,
+      37.856,
+      38.848
+    ]
+  ]
+}

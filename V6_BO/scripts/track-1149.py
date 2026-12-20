@@ -2102,6 +2102,16 @@ def build():
             '独立发布未按原始输入和模型去重，或混入决策中心冻结名单')
     partial.update(dict.fromkeys(['C37','STR07'],file139))
     partial.update(dict.fromkeys(['C16','FN061'],file141))
+    file149,d149=receipt('pool149')
+    require(d149['mode']=='archive-turnover-stage-only' and d149['tradeKey']=='2026-12-18'
+            and d149['previousSession']=='2026-12-17' and d149['roster']==5582
+            and d149['files']==d149['usable']==d149['current']==d149['observed']==5577
+            and d149['ranked']==5576 and d149['unknown']==1 and d149['insufficient']==[['920097',1]]
+            and d149['canTrade'] is False and d149['canNotify'] is False
+            and d149['rankedSha256']=='740fb7c71b515f0aafb3ed5a2bb195a9057f8a9efe2950182a7ac9cc3c160301'
+            and len(d149['examples'])==3 and all(row[6]==(row[4]+row[5])/2 for row in d149['examples']),
+            '历史精选池换手阶段证据有变')
+    partial['MD18']=file149
     partial['SYS42']=matches_file
     scope_file,scope=receipt('match-scope')
     require(scope['totalStocks']==m71['matched'] and scope['totalSignals']==matches71['roles']['view']['totalSignals']

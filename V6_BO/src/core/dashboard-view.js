@@ -397,7 +397,7 @@ function currentCardQuotes(state,items,now,session=state.measureSession){
   old.rows.push(row);
  }
  for(const [code,{rows}] of latest){
-  if(rows.length>1&&rows.slice(1).some(comparisonWitnesses(rows[0])))continue;
+  if(rows.length>1&&rows.slice(1).some(comparisonWitnesses(rows[0],publishedAt)))continue;
   const current=selectCardQuote(rows,row=>originalCardQuote(row,publishedAt,now));
   const base=selectCardQuote(rows,row=>baseCardQuote(row,publishedAt,now,session));
   if(!current&&!base)continue;

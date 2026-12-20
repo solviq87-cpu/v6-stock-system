@@ -88,18 +88,18 @@ test('a wide refresh can replace the prior receipt without splicing rows',async(
 });
 
 test('selected-pool refresh keeps wider K-line history installed before and during the call',async()=>{
- const {dailyKlineCoversMore}=require('../src/core/kline-source-continuity');
+ const {dailyKlineCoversMore,poolDailySnapshot}=require('../src/core/kline-source-continuity');
  const start=src.indexOf('async code => {',src.indexOf("await trace.async('market.history'"));
  const callback=src.slice(start,src.indexOf('\n  }, 20);',start)+4);
- const rows=sessions(122),retained=data('2026-11-25',now-86400000,{rows:rows.slice(0,-1)});
- const response=data('2026-11-26',now,{rows:rows.slice(-96),fallback:true,
+ const rows=sessions(122),retained=data('2026-11-25',now-86400000,{code:'000001',rows:rows.slice(0,-1)});
+ const response=data('2026-11-26',now,{code:'000001',rows:rows.slice(-96),fallback:true,
   coverage:{requested:95,observed:96,complete:false}});
  for(const concurrent of [false,true]){
   let disk=concurrent?null:retained;
   const requests=[],writes=[],memory=new Map(),Clock=class extends Date{static now(){return now;}};
-  const read=new Function('dailyKlineCoversMore','S','_poolT0','_poolBudget','tradeKey','todayDash','path',
+  const read=new Function('dailyKlineCoversMore','poolDailySnapshot','scanIsCurrent','S','_poolT0','_poolBudget','tradeKey','todayDash','path',
    'fs','KLINE_CACHE','Date','em','klineSet','_klineWriteErr','let kdone=0,kHit=0,kStale=0;return '+callback)(
-   dailyKlineCoversMore,{klines:memory},now,1000,'2026-11-26','2026-11-26',path,
+   dailyKlineCoversMore,poolDailySnapshot,()=>true,{klines:memory},now,1000,'2026-11-26','2026-11-26',path,
    {existsSync:()=>!!disk,statSync:()=>({mtime:new Date(now)}),readFileSync(){return JSON.stringify(disk);},
     writeFileSync(_file,text){writes.push(text);}},'/fixture',Clock,
    {async fetchKline(_code,count){requests.push(count);disk=retained;return response;}},(code,k)=>memory.set(code,k),()=>{});

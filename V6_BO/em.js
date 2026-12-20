@@ -368,7 +368,7 @@ function conflictPair(a,b){
  return [a,b].map(r=>({code:r.code,price:r.price,priceBasis:r.priceBasis,quoteSource:r.quoteSource,
   quoteAt:r.quoteAt,receivedAt:r.receivedAt,pct:r.pct,volume:r.volume,volumeUnit:r.volumeUnit,volumeShares:r.volumeShares,sharesPerLot:r.sharesPerLot,
   amount:r.amount,amountMethod:r.amountMethod,amountUnit:r.amountUnit,turnover:r.turnover,preClose:r.preClose,
-  open:r.open,high:r.high,low:r.low,floatCap:r.floatCap,mktcap:r.mktcap,speed:r.speed,volumeRatio:r.volumeRatio,fiveMinuteChangePct:r.fiveMinuteChangePct,
+  open:r.open,high:r.high,low:r.low,floatCap:r.floatCap,mktcap:r.mktcap,...require('./src/core/stock-measurements').providerWitness(r),
   mainPct:r.mainPct,mainInflow:r.mainInflow,fundsSource:r.fundsSource,fundsMethod:r.fundsMethod,
   fundsUnit:r.fundsUnit,fundsSourceTimestamp:r.fundsSourceTimestamp,fundsRetrievedAt:r.fundsRetrievedAt}));
 }

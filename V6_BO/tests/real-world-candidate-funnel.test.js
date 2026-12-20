@@ -71,12 +71,20 @@ test('pool recovery does not rewrite shared historical turnover from current cap
  const {twoDayTurnover}=require('../src/core/candidate-scan-coverage');
  const tradeKey='2026-11-13',stock={code:'600000',turnover:4,price:10,floatCap:5e9,tradeDate:tradeKey};
  for(const previous of [null,0,1.75]){
-  const rows=['09','10','11','12','13'].map((d,i)=>({date:'2026-11-'+d,volume:150000,turnover:[0,0.75,null,previous,4][i]}));
+  const rows=['09','10','11','12','13'].map((d,i)=>({date:'2026-11-'+d,open:10,high:11,low:9,close:10,volume:150000,turnover:[0,0.75,null,previous,4][i]}));
   const expected=structuredClone(rows);
-  const ctx={S:{klines:new Map([[stock.code,{src:'tx',rows}]])},tradeKey,set:new Map([[stock.code,stock]]),twoDayTurnover};
+  const {poolDailySnapshot}=require('../src/core/kline-source-continuity');
+  const history={src:'tx',code:stock.code,adjust:'qfq',receivedAt:Date.parse(tradeKey+'T08:00:00Z'),rows};
+  const ctx={S:{klines:new Map([[stock.code,history]])},tradeKey,set:new Map([[stock.code,stock]]),twoDayTurnover,poolDailySnapshot};
   const list=require('node:vm').runInNewContext('let codes;'+source.slice(left,right)+';t2',ctx);
   assert.deepEqual(rows,expected);
   assert.equal(list.length,previous===null?0:1);
   if(list.length)assert.equal(list[0].t2d,(4+previous)/2);
+  const cold=disk=>require('node:vm').runInNewContext('let codes;'+source.slice(left,right)+';t2',{
+   ...ctx,S:{klines:new Map([[stock.code,{...history,code:'600001'}]])},path:require('node:path'),KLINE_CACHE:'/fixture',
+   fs:{readFileSync:()=>JSON.stringify(disk)}});
+  assert.equal(cold(history).length,list.length);
+  for(const patch of [{code:'600001'},{adjust:'hfq'},{src:null},{receivedAt:1},{simulated:true},
+    {rows:[...rows.slice(0,-1),{...rows.at(-1),receivedAt:history.receivedAt+1}]}])assert.equal(cold({...history,...patch}).length,0);
  }
 });

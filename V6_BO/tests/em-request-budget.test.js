@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const {EventEmitter} = require('node:events');
 const {createMarketRequestGovernor, isMarketRestrictionError} = require('../src/core/market-request-governor');
-const {dailyKlineCoversMore} = require('../src/core/kline-source-continuity');
+const {dailyKlineCoversMore,poolDailySnapshot} = require('../src/core/kline-source-continuity');
 const source = fs.readFileSync(require.resolve('../em'), 'utf8');
 const epoch = Date.parse('2026-11-13T10:00:00+08:00');
 const flush = async () => { for (let n = 0; n < 40; n++) await Promise.resolve(); };
@@ -576,7 +576,7 @@ test('rebuild and append retain reported zero turnover and preserve missing turn
 });
 test('a truncated, older or malformed response cannot evict retained pool history from memory or disk',async()=>{
  const server=fs.readFileSync(require.resolve('../server.js'),'utf8');
- const start=server.indexOf('    if (Date.now() - _poolT0 > _poolBudget) return null;');
+ const start=server.indexOf('    if (!scanIsCurrent() || Date.now() - _poolT0 > _poolBudget) return null;');
  const end=server.indexOf('  }, 20);',start);assert.ok(start>0&&end>start);
  const block=server.slice(start,end);
  const code='000001',tradeKey='2026-11-13',now=Date.parse(tradeKey+'T16:00:00+08:00');
@@ -588,6 +588,8 @@ test('a truncated, older or malformed response cannot evict retained pool histor
   {rows:[bar(tradeKey)],coverage:{observed:1,requested:2,complete:false}},
   {rows:[bar('2025-12-01'),bar('2025-12-02')]},
   {rows:'invalid'},
+  ...[{code:'600000'},{adjust:'unadjusted'},{receivedAt:now+1},{withdrawn:true},{src:null},
+      {rows:[bar('2026-11-12'),{...bar(tradeKey),mock:true}]}].map(patch=>({rows:[bar('2026-11-12'),bar(tradeKey)],...patch})),
   {rows:[bar('2026-11-12'),{...bar(tradeKey),high:8}]},
   {rows:[bar('2026-11-12'),{close:10}]}
  ];
@@ -596,8 +598,8 @@ test('a truncated, older or malformed response cannot evict retained pool histor
   for(const layer of ['memory','disk']){
    const S={klines:new Map(layer==='memory'?[[code,old]]:[])};
    const writes=[],sets=[];
-   const ctx={S,code,tradeKey,todayDash:tradeKey,path,KLINE_CACHE:'/fixture',_poolT0:now,_poolBudget:60000,
-    Date:Clock,JSON,dailyKlineCoversMore,kdone:0,kHit:0,kStale:0,em:{fetchKline:async()=>response},
+   const ctx={scanIsCurrent:()=>true,S,code,tradeKey,todayDash:tradeKey,path,KLINE_CACHE:'/fixture',_poolT0:now,_poolBudget:60000,
+    Date:Clock,JSON,dailyKlineCoversMore,poolDailySnapshot,kdone:0,kHit:0,kStale:0,em:{fetchKline:async()=>response},
     klineSet:(_code,value)=>sets.push(value),
     fs:{existsSync:()=>layer==='disk',readFileSync:()=>{
      if(layer!=='disk')throw Error('no disk fixture');
