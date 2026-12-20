@@ -22,6 +22,7 @@ const dated=new Set(['/api/decision-center/pick-review','/api/auction-review','/
 function routeUrl({path,url},code,date){
  const query=new URLSearchParams(url.split('?')[1]||'');
  if(path==='/api/research/automatic-evidence'&&date)return path+'?symbol='+code+'&view=measurements&date='+date;
+ if(path==='/api/research/stock-observation-status')return path+'?view=workload';
  if(path==='/api/research/evidence-workbench')return path+'?mode=templates';
  if(path==='/api/decision-center/pick-review'&&date)return path+'?day='+date+'&view=central';
  if(date&&path==='/api/opportunity-radar/receiver')query.set('day',date);

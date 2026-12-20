@@ -11,16 +11,16 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 586,
-    "已完成开发、等待集成": 282,
+    "已完成开发及验证": 588,
+    "已完成开发、等待集成": 281,
     "已完成开发、等待交易时段验证": 7,
-    "仍需实际开发": 290,
+    "仍需实际开发": 289,
     "外部条件阻断": 64
   },
-  "candidateVerified": 133,
+  "candidateVerified": 135,
   "totals": {
-    "read": 54,
-    "outstandingRoutes": 14,
+    "read": 55,
+    "outstandingRoutes": 13,
     "exactFields": 230,
     "outstandingFields": 67,
     "distinctFieldGaps": 46
@@ -3466,8 +3466,9 @@
     {
       "id": "FN080",
       "signed": false,
-      "state": 2,
-      "basis": "滚动转出待集成"
+      "proof": "fayo-1149-workload.json",
+      "state": 1,
+      "basis": "本地队列与复访档案对账、页面回读、权限拒绝及损坏恢复，触发来源未认证"
     },
     {
       "id": "FN081",
@@ -6849,12 +6850,10 @@
     {
       "id": "RT085",
       "signed": false,
-      "read": "回包未通过",
-      "state": 4,
-      "basis": "集成复核缺口",
-      "checks": [
-        "回包未通过"
-      ]
+      "proof": "fayo-1149-workload.json",
+      "read": "已读取",
+      "state": 1,
+      "basis": "本地队列与复访档案对账、页面回读、权限拒绝及损坏恢复，触发来源未认证"
     },
     {
       "id": "RT086",

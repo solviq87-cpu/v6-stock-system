@@ -28273,8 +28273,16 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
     if(req.method!=='GET')return reply(405,{ok:false,error:'仅允许GET'});
     const monitor=getStockObservationMonitor();
+    const counts=u.searchParams.get('view')==='workload';
+    const lifecycle=()=>monitor?.status({lifecycleOnly:true});
+    const before=counts&&lifecycle();
     return require('./src/server/stock-observation-job').runStockObservationJob({}, {...stockObservationOptions(),queueRoot:process.env.V6_STOCK_OBSERVATION_QUEUE_DIR||path.join(__dirname,'data','stock-observation-queue'),action:'status'})
-      .then(result=>reply(200,{ok:result.ok,enabled:!!monitor,error:_stockObservationMonitorError,...(monitor?monitor.status({lifecycleOnly:true}):{running:false}),...(result.result||{}),researchOnly:true,canTrade:false}));
+      .then(result=>{
+        if(!counts)return reply(200,{ok:result.ok,enabled:!!monitor,error:_stockObservationMonitorError,...(lifecycle()||{running:false}),...(result.result||{}),researchOnly:true,canTrade:false});
+        if(!result.ok||_stockObservationMonitorError)return reply(503,{ok:false,error:'采集队列暂不可核验'});
+        try{return reply(200,require('./src/server/observation-workload').workload(result.result,before,lifecycle()));}
+        catch{return reply(503,{ok:false,error:'采集正在进行或档案无法核对，请稍后重读'});}
+      });
   }
   if(p==='/api/research/public-sectors'){
     if(!requireEditor(res,req.__tok,req))return;

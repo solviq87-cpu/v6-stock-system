@@ -71,7 +71,7 @@ def check_scan(page, base, day, quotes):
     return dict(day=day, sample=len(quotes), components=scored)
 
 
-def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False, pools=False, financial=False, links=False, access_ui=False):
+def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False, pools=False, financial=False, links=False, access_ui=False, workload=False, scratch=None):
     page = browser.new_page(service_workers='block')
     page.set_default_timeout(60000)
     errors = []
@@ -81,6 +81,60 @@ def verify(browser, base, password, quotes, breadth, scan=False, delta=False, bu
     token = login.json()['token']
     page.add_init_script("localStorage.setItem('qd_device'," + json.dumps(token) +
                          ");localStorage.setItem('qd_role','edit')")
+    if workload:
+        route = '/api/research/stock-observation-status'
+        url = base+route+'?view=workload'
+        headers = {'Authorization':'Bearer '+token,'Origin':base}
+        viewer = secrets.token_hex(18)
+        assert page.request.post(base+'/api/lock/setup',headers=headers,
+            data=dict(role='view',password=viewer,currentPassword=password)).json()['ok']
+        pending = page.request.post(base+'/api/lock/unlock',data=dict(
+            role='view',fp='FAYO_QA_REVIEW_WORKLOAD',password=viewer,name='队列只读核验')).json()
+        assert pending['pending']
+        assert page.request.post(base+'/api/lock/pending-approve',headers=headers,
+                                 data=dict(req=pending['req'],allow=True)).json()['ok']
+        view = page.request.get(base+'/api/lock/pending-status?req='+pending['req']).json()['token']
+        for auth in [{},{'Authorization':'Bearer '+view}]:
+            response=page.request.get(url,headers=auth)
+            denied=response.json()
+            assert (response.status==403 or denied.get('locked')) and 'followups' not in denied
+        wrong=page.request.post(url,headers=headers,data={})
+        assert wrong.status==405 and 'followups' not in wrong.json()
+        page.goto(base+'/nova/index.html#/lab/sources')
+        page.set_default_timeout(10000)
+        with page.expect_response(lambda r:r.url==url) as read:
+            page.get_by_role('button',name='核对队列计数').click()
+        receipt = read.value.json()
+        assert receipt.get('ok') and receipt['followups']['total']>0, receipt.get('error')
+        expect(page.get_by_text('复访待办 '+str(receipt['followups']['pending']),exact=False)).to_be_visible()
+        raw = page.request.get(base+route,headers=headers).json()
+        assert raw['queue']['triggerStatus']=='unverified'
+        for key in ['pending','completed','due','total']:
+            assert raw['researchFollowups']['counts'][key]==receipt['followups'][key]
+        result=page.evaluate("""async path=>{
+          const {createClient}=await import('/nova/client.js');
+          const {readCardEvidence}=await import('/nova/card-audit.mjs');
+          const {extractFN080}=await import('/nova/muse-p1a-closeout.mjs');
+          const {api}=createClient();
+          const {cards}=await readCardEvidence({api,code:'002077',role:'edit',onlyPaths:[path],signal:new AbortController().signal});
+          return {routes:cards.flatMap(c=>c.routes.filter(r=>r.path===path).map(r=>r.reason)),
+                  state:extractFN080(await api(path+'?view=workload')).state};
+        }""",route)
+        assert result['state']=='ready' and result['routes'] and set(result['routes'])=={'已读取'},result
+        archive=scratch/'data'/'stock-research-followups'/'intents'
+        before={f:f.read_bytes() for f in archive.glob('*.json')}
+        sample=next(iter(before))
+        try:
+            sample.write_bytes(b'{}')
+            broken=page.request.get(url,headers=headers)
+            assert broken.status==503 and 'followups' not in broken.json()
+        finally:
+            sample.write_bytes(before[sample])
+        restored=page.request.get(url,headers=headers).json()
+        assert restored['followups']==receipt['followups']
+        assert before=={f:f.read_bytes() for f in archive.glob('*.json')}
+        assert not errors,errors
+        return dict(path=route,recovered=True,receipt=receipt,diagnostics=result,visible=True,denied=['anonymous','viewer','POST'])
     if access_ui:
         headers = {'Authorization':'Bearer '+token,'Origin':base}
         viewer = secrets.token_hex(18)
@@ -516,6 +570,7 @@ def main():
     for name in ['quotes', 'observations', 'breadth', 'report']:
         parser.add_argument(name, type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--workload', action='store_true', help='Reconcile original local queue and follow-up counts')
     modes.add_argument('--access-ui', action='store_true', help='Verify C15 permissions and both decisions on the device page')
     modes.add_argument('--links', action='store_true', help='Check scan to analysis, candle and 36-rule links')
     modes.add_argument('--financial', action='store_true', help='Verify original disclosure fetch and both financial diagnostics')
@@ -533,6 +588,9 @@ def main():
         port = sock.getsockname()[1]
         sock.close()
         base = 'http://127.0.0.1:' + str(port)
+        if args.workload:
+            shutil.copytree(args.observations.resolve().parent / 'stock-research-followups',
+                            Path(temp) / 'data' / 'stock-research-followups')
         process, password = launch(Path(temp), args.quotes.resolve(), args.observations.resolve(),
                                    args.breadth.resolve(), port, args.financial)
         try:
@@ -548,7 +606,7 @@ def main():
                 raise TimeoutError('Temporary server did not start')
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=shutil.which('chromium'))
-                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools, args.financial, args.links, args.access_ui)
+                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools, args.financial, args.links, args.access_ui, args.workload, Path(temp))
                 browser.close()
             with args.report.open('x') as output:
                 json.dump(report, output, ensure_ascii=False, indent=2)

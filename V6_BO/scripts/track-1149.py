@@ -178,6 +178,25 @@ def build():
     require(writes <= (tasks.keys()-signed) and writes.isdisjoint(fields), '写入与只读任务重复')
     for key in writes:
         proofs[key] = business_file if key.startswith('FD') else access_file
+    workload_file = 'fayo-1149-workload.json'
+    workload = json.loads(read(workload_file))
+    receipt = workload['receipt']
+    follow = receipt['followups']
+    queue_tasks = {'FN080','RT085'}
+    require(queue_tasks <= tasks.keys() - signed and queue_tasks.isdisjoint(proofs) and
+            workload['path'] == '/api/research/stock-observation-status' and
+            workload['path'] in tasks['RT085']['独立验收对象'] and routes['RT085'] == '回包未通过' and
+            workload['diagnostics'] == dict(routes=['已读取'],state='ready') and
+            workload['recovered'] is True and workload['visible'] is True and
+            workload['denied'] == ['anonymous','viewer','POST'] and
+            receipt['scope']=='local-archive-counts' and receipt['ok'] is True and
+            receipt['researchOnly'] is True and all(receipt[k] is False for k in
+                ('triggerCertified','exactlyOnce','canTrade','canNotify')) and
+            receipt['total'] == sum(receipt[k] for k in ('queued','running','failed','done')) and
+            follow['total'] == follow['completed']+follow['pending']+follow['unresolved'] > 0 and
+            0 <= follow['due'] <= follow['pending'], '采集归档、复访分母或权限证据不完整')
+    routes['RT085'] = workload['diagnostics']['routes'][0]
+    proofs.update(dict.fromkeys(queue_tasks, workload_file))
     # IDs in the old 390 but in neither 307 nor E43 have already left the
     # development queue. Carry them as integration candidates until verified.
     trading = {'MD15', 'MD16', 'MD36', 'FD137', 'FD182', 'FD200', 'FD229'}
@@ -213,6 +232,8 @@ def build():
             status, reason = 2, '待自然盘中时效或同批报价'
         elif k in external or k in outside:
             status, reason = 4, 'D24' if k in external else 'E43'
+        elif k in queue_tasks:
+            status, reason = 0, '本地队列与复访档案对账、页面回读、权限拒绝及损坏恢复，触发来源未认证'
         elif k in writes:
             status, reason = 0, ('C15 编辑审批界面与申请端核对' if k.startswith('FN') else
                                  '模板及自选写入、重读、拒绝与保留验证')
