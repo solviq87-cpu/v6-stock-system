@@ -3382,7 +3382,7 @@ function laProbCached(code, name, rows, target) {
 // Same-event historical evidence can form a research ranking score. None of
 // these production inputs has an independent calibration certificate.
 const LA_DELTA_CAP = 12;
-function fusedProb(code, name, rows, type, modelProb, target) {
+function fusedProb(code, name, rows, type, modelProb, target, historicalOnly=false) {
   const event = probabilityContract.targetFor(type, target);
   const out = {
     prob: probabilityContract.bounded(modelProb, type),
@@ -3393,7 +3393,8 @@ function fusedProb(code, name, rows, type, modelProb, target) {
     la: null, laBase: null, delta: 0, src: '模型原值（未独立校准）', why: ''
   };
   out.learnedModelIdentity={source:'learnall-predictML',status:'not-used',modelFingerprint:null,inputFingerprint:null};
-  if (out.prob == null || out.valueKind === 'score') return out;
+  // Never retrospectively correct an archived decision using today's learning library.
+  if (historicalOnly || out.prob == null || out.valueKind === 'score') return out;
   const qualityTarget = type === 'auczt' ? 'qualityToday' : 'qualityNext';
   const diagnostic = empInfo(out.model, type, qualityTarget);
   if (diagnostic) {
@@ -4459,7 +4460,7 @@ function saveStrategyCards() {
     atomicWrite(STRATEGY_CARDS_FILE, JSON.stringify({
       at: Date.now(),
       yierAsOf: S.yierAsOf || '', lianbanAsOf: S.lianbanAsOf || '',
-      yierList: S.yierList || [], lianbanList: S.lianbanList || [],
+      yierList: (S.yierList||[]).filter(x=>!x.sourceDateUnknown), lianbanList: (S.lianbanList||[]).filter(x=>!x.sourceDateUnknown),
       // 昨日快照：一进二·竞价确认要拿它当"昨日首板池"（跨天仍要用，一并保住）
       yierYesterday: S.yierYesterday || null, lianbanYesterday: S.lianbanYesterday || null
     }));
@@ -21377,9 +21378,9 @@ function themeOfSec(sec) {
 }
 
 // 主线强度（供一进二/连板接力选股：主线强则票强，主线弱则个体难独活）
-function themeStrengthOf(z,{closedDay=null}={}) {
+function themeStrengthOf(z,{closedDay=null,state=S}={}) {
   const theme = themeKeyOf(z);
-  const ztAll = S.ztPool || [];
+  const ztAll = state.ztPool || [];
   const arr = theme && theme !== '未知' ? ztAll.filter(x => themeKeyOf(x) === theme) : [];
   const n = arr.length;
   if (!n) return { score: 0, grade: '弱', theme, sectorZT: 0, maxLb: 1, roleScore: 0, sealSum: 0, inflowSum: null };
@@ -21400,15 +21401,15 @@ function themeStrengthOf(z,{closedDay=null}={}) {
   for (const x of arr) sealSum += Number(x.sealAmount) || 0;
   const sealScore = sealSum >= 5e8 ? 10 : sealSum >= 2e8 ? 7 : sealSum >= 1e8 ? 4 : sealSum >= 5e7 ? 2 : 0;
   // ⑤ 资金（10）：主线成分主力净流入合计（从个股快照聚合，不依赖那套对不上的板块榜）
-  //    建一次索引再查，避免每只成分都全表 find（S.stocks 约5000只 × 每轮数十次调用）
+  //    建一次索引再查，避免每只成分都全表 find（state.stocks 约5000只 × 每轮数十次调用）
   const {baseMainFlowAtTick,quoteRecordId,retainableQuote,mainFlowAtTick}=require('./src/core/quote-observation-view');
   const {aShareCalendarDate}=require('./src/core/a-share-calendar');
   const {normalizeDay}=require('./src/core/limit-reason-evidence');
-  const now=Date.now(),day=normalizeDay(S.ztDay);
+  const now=Date.now(),day=normalizeDay(state.ztDay);
   const close=day&&closedDay===day?Date.parse(day+'T15:00:00+08:00'):null;
   let inflowSum = 0;
-  const sIdx=new Map();
-  for(const row of S.stocks||[])sIdx.set(row.code,sIdx.has(row.code)?null:row);
+  const sIdx=state.stockIndex||new Map();
+  if(!state.stockIndex)for(const row of state.stocks||[])sIdx.set(row.code,sIdx.has(row.code)?null:row);
   const memberCodes=new Set();
   for (const x of arr) {
     const s = sIdx.get(x.code);
@@ -21456,9 +21457,9 @@ function themePersistOf(theme) {
 //   闸门只认「主线强度聚合」这一口径（themeKeyOf/themeStrengthOf + S.mainline），
 //   绝不再去碰那套对不上的 S.sectors（es 轮同款教训）。
 //   返回 { ok, reason }：reason 原样进 why，让「为什么推它」看得见、可复盘。
-function isMainlineStock(z, secStrength) {
+function isMainlineStock(z, secStrength, state=S) {
   if (secStrength.incomplete) return {ok:false, reason:'连续板位不全，主线强度待核验'};
-  const ml = (S.mainline && S.mainline.items) || [];
+  const ml = (state.mainline && state.mainline.items) || [];
   const theme = secStrength.theme;
   // 主判据：个股归并后的主线恰好在当日主流板块榜上（同主线涨停家数最多、连板最高）
   const hit = ml.find(m => m.sector && m.sector !== '未知' && (m.sector === theme || m.sector === z?.sector));
@@ -21750,20 +21751,22 @@ async function _computeReviewInner() {
 // 业务：从当日首板票中筛选次日最可能连板（一进二）的候选，收盘后推送。
 // 学习闭环：type='yier'，signal日=首板日，nd=次日表现，empTable自动统计真实命中率。
 // 推送：每日一次（收盘后），走私密通道。
-function scanYiEr() {
-  const ztAll = S.ztPool || [];
+function scanYiEr(state=S,trace=null) {
+  const historical=state.historicalOnly===true;
+  const ztAll = state.ztPool || [];
   // ⛔ jn 轮（2026-10-21）：涨停池是市场真相口径，含 ST 封板股（东财/同花顺接口侧都按名排除 ST，
   //    靠 deriveLimitUpMissed 从全A快照补）；但推荐侧维持 jj 轮既定口径 —— ST 不进选股/推送
   //    （与 scanZtPre 同款理由：风险警示股的形态与次日连板规律不适用于本模型）。
   const pool = ztAll.filter(z => z.limitUpCount === 1 && z.streakCont !== false && !A.isJunkName(z.name));
   if (!pool.length) return [];
-  const beta = todayBeta();
+  const beta = historical ? state.beta : todayBeta();
   const marketMood = (beta != null && beta <= -1.5) ? -4 : (beta != null && beta >= 1.5) ? 3 : 0;
   const out = [];
   for (const z of pool) {
-    const k = S.klines.get(z.code);
+    const k = state.klines.get(z.code);
+    if(trace&&!k){trace.set(z.code,{status:'unknown',reason:'缺少同股同日可比日线'});continue;}
     const flags = k && k.rows ? A.reviewFlags(k.rows, z.price) : null;
-    const sectorZT = (S.ztBySector[z.sector] || []).length;
+    const sectorZT = (state.ztBySector[z.sector] || []).length;
     // Keep the model’s finite fallback private. Evidence requires a reported numerator and valid denominator.
     const _amt = Number(z.amount), _seal = Number(z.sealAmount);
     const _sr = _amt > 0 ? _seal / _amt : 0;
@@ -21782,7 +21785,7 @@ function scanYiEr() {
       // gr 轮（缩量/市场极热/断板反包三因子实证后接入）：缺数据传 null/0 = 不判
       volRatio: flags ? flags.volRatio : null,
       brkEngulf: flags ? flags.brkEngulf : false,
-      mktUpRatio: (S.breadth && S.breadth.upRatio) || null,
+      mktUpRatio: (state.breadth && state.breadth.upRatio) || null,
       gapUp: flags ? flags.gapUp : null,
       sigDate: flags ? flags.sigDate : null,
       // hf 轮（P11 CCI(14) 实证接入）：缺 kline/flags → null = 不判（落在 50~150 中间档不加不减）
@@ -21795,7 +21798,7 @@ function scanYiEr() {
     if (z.breakCount === 0) { prob += 8; why.push('硬板无开板'); }
     if (observedSeal >= 1e8) { prob += 6; why.push('封单超1亿'); }
     else if (observedSeal >= 5e7) { prob += 3; why.push('封单超5000万'); }
-    const ztArr = S.ztBySector[z.sector] || [];
+    const ztArr = state.ztBySector[z.sector] || [];
     const roles = classifySectorRoles(ztArr);
     const role = roles.map.get(z.code);
     if (role === 'leader') { prob += 5; why.push('板块龙头'); }
@@ -21805,7 +21808,7 @@ function scanYiEr() {
     //   实测涨停日切片：<100亿 29.5% vs 100-500亿 20.0% vs ≥500亿 13.4%）——
     //   这里只出依据、不再本地加减分，否则同一个因子在模型和本地各罚一次（双重计数）。
     const fc = z.floatCap || 0;
-    if (fc >= 3e11) why.push('大盘折价(≥500亿)');
+    if (fc >= 5e10) why.push('大盘折价(≥500亿)');
     else if (fc >= 1e10) why.push('偏大盘(≥100亿)');
     else if (fc > 0 && fc < 5e9) why.push('小盘(<50亿)');
     // gq 轮（I7）：中位（半山腰反抽板）是实证最弱档（16.4% vs 顶部 28.2%），模型已罚，这里只出依据
@@ -21822,33 +21825,41 @@ function scanYiEr() {
     else if (to > 25) { prob -= 4; why.push('换手过高'); }
     else if (to > 0 && to < 2) { prob -= 2; why.push('换手过低'); }
     if (marketMood !== 0) { prob += marketMood; why.push(marketMood > 0 ? '市场情绪积极' : '市场情绪谨慎'); }
-    // ⛔ secPct/secInflow 原依赖 S.sectors（东财BK涨幅榜）与 ztPool 题材名匹配，
+    // ⛔ secPct/secInflow 原依赖 state.sectors（东财BK涨幅榜）与 ztPool 题材名匹配，
     //    实测 20 个题材只有 2 个能对上 → 这两项恒不触发，属死代码。
     //    改为主线聚合资金（secStrength.inflowSum），见下方主线强度段。
     if (sectorZT >= 5) { prob += 4; why.push('板块效应强'); }
     else if (sectorZT >= 3) { prob += 2; why.push('板块热度尚可'); }
     if (_amt >= 5e8) { prob += 2; why.push('个股高活跃'); }
-    const snap = (S.stocks || []).find(s => s.code === z.code);
-    const _funds = researchFundsFields(snap,Date.now(),z.researchEvidence?.tradeDate||S.ztDay||null);
+    const snap = state.stockIndex?.get(z.code)??(state.stocks || []).find(s => s.code === z.code);
+    const _funds = researchFundsFields(snap,Date.now(),z.researchEvidence?.tradeDate||state.ztDay||null);
     const _mainPct = _funds.mainPct;
     if (snap && _funds.fundsScoreEligible && _mainPct > 0) { prob += 2; why.push('供应商资金占比正向'); }
     // Positive news classification does not change the probability estimate.
     // ⛔ 主线强度接入（2026-10-08 重构）：主线强则票强，主线弱则个体难独活
     //    按主线聚合统计，不再被「电池/电池技术/储能概念/锂电池概念」多个板块名拆散
-    const secStrength = themeStrengthOf(z);
+    const secStrength = themeStrengthOf(z,{state,closedDay:historical?state.ztDay:null});
     // ⛔ ge 轮：主流板块硬闸门（用户要求「有依据、基于主流板块、不瞎推」）
     //    弱主线的 −3 分软惩罚不够，改成硬门槛：非主流板直接落选，不在主流里不接力。
-    const _ml = isMainlineStock(z, secStrength);
-    if (!_ml.ok) continue;
+    const _ml = isMainlineStock(z, secStrength,state);
+    if (!_ml.ok) {
+      trace?.set(z.code,{status:secStrength.incomplete?'unknown':'excluded',reason:_ml.reason});
+      continue;
+    }
     if (secStrength.score >= 60) { prob += 4; why.push(`${secStrength.theme}主线强度${secStrength.score}·强`); }
     else if (secStrength.score >= 40) { prob += 1; why.push(`${secStrength.theme}主线强度${secStrength.score}·中`); }
     // ⛔ 弱主线已被上面的 isMainlineStock 硬闸门挡掉（continue 在前），到这里的都是强/中
     if (secStrength.inflowSum >= 1e8) { prob += 2; why.push('主线资金涌入'); }
     why.push('主流·' + _ml.reason);   // ge 轮：把"为什么推它"写在依据里，不瞎推
     prob = Math.max(15, Math.min(92, Math.round(prob)));
-    const _fz = fusedProb(z.code, z.name, krowsOf(z.code), 'yier', prob);
+    const _fz = fusedProb(z.code, z.name, historical?k.rows:krowsOf(z.code), 'yier', prob,undefined,historical);
     const useProb = _fz.prob;
-    if (useProb < ZT_INFER_PUSH_PROB) continue;
+    if (!Number.isFinite(useProb)||useProb < ZT_INFER_PUSH_PROB) {
+      trace?.set(z.code,Number.isFinite(useProb)?{status:'excluded',score:useProb,reason:'未达原排序门槛'}:
+        {status:'unknown',reason:'模型未返回有效排序值'});
+      continue;
+    }
+    trace?.set(z.code,{status:'capped',score:useProb,reason:'达到门槛，未进入原榜展示名额'});
     // CONDITION_EVIDENCE_BEGIN
     const conditionMetadata={};
     annotateSignalConditions(conditionMetadata,'scanYiEr',[
@@ -21935,7 +21946,7 @@ function pushYiEr() {
   refreshStrategyCards('pushYiEr');
   // hg 轮：日报锁只认自己的标题（/一进二/ 会把 9:25 竞价确认的送达记录误判成"日报已发"→ 当天漏发）
   if (sentToday(yierSentDate, ds, /一进二 · 次日连板潜力榜/, 15 * 60 + 30)) return;   // gn 轮：补 dueMin（傍晚批次必达）
-  const items = S.yierList || [];
+  const items = (S.yierList||[]).filter(x=>!x.sourceDateUnknown);
   if (!items.length) return;
   const toPush = reviewedRows(items, 'dated-observation').slice(0, 5);
   if (!toPush.length) return;   // ⛔ 2026-10-09：推送从 top3 扩到 top5（原只推3只，用户投诉"一进二那么多只推了几个"）
@@ -21958,21 +21969,23 @@ function pushYiEr() {
 // 业务：二进三每天推；三进四只在最高板≥7时推（情绪高涨期）。
 // 学习闭环：type='lianban'，signal日=连板日，nd=次日表现。
 // 推送：每日一次（收盘后），走私密通道，只读不可见。
-function scanLianbanRelay() {
-  const ztAll = S.ztPool || [];
+function scanLianbanRelay(state=S,trace=null) {
+  const historical=state.historicalOnly===true;
+  const ztAll = state.ztPool || [];
   const knownHeights = ztAll.filter(z=>Number.isSafeInteger(z.limitUpCount)&&z.limitUpCount>0&&z.streakCont!==false).map(z=>z.limitUpCount);
   const observedMax = knownHeights.length ? Math.max(...knownHeights) : null;
   const maxLb = knownHeights.length === ztAll.length ? observedMax : null;
-  const beta = todayBeta();
+  const beta = historical ? state.beta : todayBeta();
   const marketMood = (beta != null && beta <= -1.5) ? -4 : (beta != null && beta >= 1.5) ? 3 : 0;
   const out = [];
   for (const level of [2, 3]) {
     const pool = ztAll.filter(z => z.limitUpCount === level && z.streakCont !== false && !A.isJunkName(z.name));   // jn 轮：ST 只进池不进推荐（同 scanYiEr）
     if (!pool.length) continue;
     for (const z of pool) {
-      const k = S.klines.get(z.code);
+      const k = state.klines.get(z.code);
+      if(trace&&!k){trace.set(z.code,{status:'unknown',reason:'缺少同股同日可比日线'});continue;}
       const flags = k && k.rows ? A.reviewFlags(k.rows, z.price) : null;
-      const sectorZT = (S.ztBySector[z.sector] || []).length;
+      const sectorZT = (state.ztBySector[z.sector] || []).length;
       // Keep the model’s finite fallback private. Evidence requires a reported numerator and valid denominator.
       const _amt = Number(z.amount), _seal = Number(z.sealAmount);
       const _sr = _amt > 0 ? _seal / _amt : 0;
@@ -21991,7 +22004,7 @@ function scanLianbanRelay() {
         // gr 轮（缩量/市场极热/断板反包三因子实证后接入）：缺数据传 null/0 = 不判
         volRatio: flags ? flags.volRatio : null,
         brkEngulf: flags ? flags.brkEngulf : false,
-        mktUpRatio: (S.breadth && S.breadth.upRatio) || null,
+        mktUpRatio: (state.breadth && state.breadth.upRatio) || null,
         gapUp: flags ? flags.gapUp : null,
         sigDate: flags ? flags.sigDate : null,
         // hf 轮（P11 CCI(14) 实证接入）：缺 kline/flags → null = 不判（落在 50~150 中间档不加不减）
@@ -22004,7 +22017,7 @@ function scanLianbanRelay() {
       // gm 轮：封单强度比依据（强弱阈值来自实测：>0.5% 强板 / <0.3% 弱板；概率影响已在模型内，这里不重复加减）
       if (sealStrength >= 0.5) why.push('封单强度' + sealStrength + '%·强板');
       else if (sealStrength > 0 && sealStrength < 0.3) why.push('封单强度' + sealStrength + '%·弱板');
-      const ztArr = S.ztBySector[z.sector] || [];
+      const ztArr = state.ztBySector[z.sector] || [];
       const roles = classifySectorRoles(ztArr);
       const role = roles.map.get(z.code);
       if (role === 'leader') { prob += 4; why.push('龙头'); }
@@ -22012,7 +22025,7 @@ function scanLianbanRelay() {
       // gq 轮：市值分档的概率影响已由 nextDayLimitProb 统一计入（≥100亿 -0.5z / ≥500亿 -1.0z）——
       //   与一进二同款改法：本地只出依据不加减分，避免同一因子双重计数
       const fc = z.floatCap || 0;
-      if (fc >= 3e11) why.push('大盘折价(≥500亿)');
+      if (fc >= 5e10) why.push('大盘折价(≥500亿)');
       else if (fc >= 1e10) why.push('偏大盘(≥100亿)');
       else if (fc > 0 && fc < 5e9) why.push('小盘(<50亿)');
       // gq 轮（I7）：中位（半山腰反抽板）实证最弱档，模型已罚，这里只出依据
@@ -22027,32 +22040,40 @@ function scanLianbanRelay() {
       if (to >= 3 && to <= 15) { prob += 2; why.push('换手适中'); }
       else if (to > 25) { prob -= 3; why.push('换手过高'); }
       if (marketMood !== 0) { prob += marketMood; why.push(marketMood > 0 ? '情绪积极' : '情绪谨慎'); }
-      // ⛔ 同理：secPct/secInflow 依赖的 S.sectors 与题材名对不上，恒不触发 → 改为主线聚合资金
+      // ⛔ 同理：secPct/secInflow 依赖的 state.sectors 与题材名对不上，恒不触发 → 改为主线聚合资金
       if (sectorZT >= 5) { prob += 3; why.push('板块强'); }
       if (_amt >= 5e8) { prob += 2; why.push('高活跃'); }
-      const snap = (S.stocks || []).find(s => s.code === z.code);
-      const _funds = researchFundsFields(snap,Date.now(),z.researchEvidence?.tradeDate||S.ztDay||null);
+      const snap = state.stockIndex?.get(z.code)??(state.stocks || []).find(s => s.code === z.code);
+      const _funds = researchFundsFields(snap,Date.now(),z.researchEvidence?.tradeDate||state.ztDay||null);
       const _mainPct = _funds.mainPct;
       if (snap && _funds.fundsScoreEligible && _mainPct > 0) { prob += 2; why.push('供应商资金占比正向'); }
       // Positive news classification does not change the probability estimate.
       if (level >= 3 && observedMax < 7) { prob -= 10; why.push(maxLb===null?'已知板位未达7板·谨慎':'高度不足·谨慎'); }
       if (level >= 3 && maxLb===null) why.push('市场最高板待核验·仅研究');
       // ⛔ 主线强度接入（2026-10-08 重构）：按主线聚合，不再被多个板块名拆散
-      const secStrength = themeStrengthOf(z);
+      const secStrength = themeStrengthOf(z,{state,closedDay:historical?state.ztDay:null});
       // ⛔ ge 轮：主流板块硬闸门（用户要求「有依据、基于主流板块、不瞎推」）
       //    二进三本就吃板块联动，非主流板的票更要拦掉，否则就是瞎接力。
-      const _ml = isMainlineStock(z, secStrength);
-      if (!_ml.ok) continue;
+      const _ml = isMainlineStock(z, secStrength,state);
+      if (!_ml.ok) {
+        trace?.set(z.code,{status:secStrength.incomplete?'unknown':'excluded',reason:_ml.reason});
+        continue;
+      }
       if (secStrength.score >= 60) { prob += 3; why.push(`${secStrength.theme}主线强度${secStrength.score}·强`); }
       else if (secStrength.score >= 40) { prob += 1; why.push(`${secStrength.theme}主线强度${secStrength.score}·中`); }
       // ⛔ 弱主线已被上面的 isMainlineStock 硬闸门挡掉（continue 在前），到这里的都是强/中
       if (secStrength.inflowSum >= 1e8) { prob += 2; why.push('主线资金涌入'); }
       why.push('主流·' + _ml.reason);   // ge 轮：把"为什么推它"写在依据里，不瞎推
       prob = Math.max(15, Math.min(92, Math.round(prob)));
-      const _fz = fusedProb(z.code, z.name, krowsOf(z.code), 'lianban', prob);
+      const _fz = fusedProb(z.code, z.name, historical?k.rows:krowsOf(z.code), 'lianban', prob,undefined,historical);
       const useProb = _fz.prob;
-      if (useProb < ZT_INFER_PUSH_PROB) continue;
-      // CONDITION_EVIDENCE_BEGIN
+      if (!Number.isFinite(useProb)||useProb < ZT_INFER_PUSH_PROB) {
+        trace?.set(z.code,Number.isFinite(useProb)?{status:'excluded',score:useProb,reason:'未达原排序门槛'}:
+          {status:'unknown',reason:'模型未返回有效排序值'});
+        continue;
+      }
+      trace?.set(z.code,{status:'capped',score:useProb,reason:'达到门槛，未进入原榜展示名额'});
+        // CONDITION_EVIDENCE_BEGIN
       const conditionMetadata={};
       annotateSignalConditions(conditionMetadata,'scanLianbanRelay',[
         ['board-level','原连板分组',z.limitUpCount,level,'==='],['mainline','原主线判断',Number(_ml.ok),1,'==='],
@@ -22155,7 +22176,7 @@ function pushLianbanRelay() {
   // ⛔ gb 轮：同上，卡片刷新排在去重之前（详见 refreshStrategyCards 注释）
   refreshStrategyCards('pushLianbanRelay');
   if (sentToday(erjinSanSentDate, ds, /连板接力/, 15 * 60 + 30)) return;   // gn 轮：补 dueMin（傍晚批次必达）
-  const items = S.lianbanList || [];
+  const items = (S.lianbanList||[]).filter(x=>!x.sourceDateUnknown);
   if (!items.length) return;
   // 三进四条件：必须有最高板≥7的证据
   // This height rule belongs to each third-board candidate, not the batch.
@@ -22196,7 +22217,30 @@ function refreshStrategyCards(reason, only) {
   // ⛔ gc 轮：asOf 必须是「数据是哪天的」= 涨停池的数据日期 S.ztDay，而不是本机今天。
   //    周末/假期手动刷新时，池子还是上个交易日的 —— 盖 todayStr() 就是拿昨天的冒充今天的，
   //    正是 asOf 这个字段要防的事。交易日盘中 ztDay 就是今天，两者一致，无差别。
-  const _asOf = () => (S.ztDay || todayStr());
+  const rawDay=String(S.ztDay||'');
+  const day=/^\d{8}$/.test(rawDay)?rawDay.slice(0,4)+'-'+rawDay.slice(4,6)+'-'+rawDay.slice(6):rawDay;
+  const time=Date.parse(day+'T00:00:00+08:00');
+  if(!rawDay){
+    // Cold start may still display undated research. It cannot displace a
+    // dated board, be persisted, enter the observation queue or train a model.
+    for(const [key,scan] of [['yier',scanYiEr],['lianban',scanLianbanRelay]]){
+      if((_only&&key!==_only)||S[key+'List']?.length||S[key+'AsOf'])continue;
+      const rows=scan();
+      if(!rows?.length)continue;
+      S[key+'List']=rows.map(x=>({...x,sourceDateUnknown:true,canTrade:false,canNotify:false,decisionUsable:false}));
+      S[key+'AsOf']='';
+      changed++;
+    }
+    return changed;
+  }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(time)||time>Date.now()||
+     new Date(time+28800000).toISOString().slice(0,10)!==day||
+     (S.ztPool||[]).some(row=>[row?.tradeDate,row?.sourceTradeDate,row?.researchEvidence?.tradeDate]
+       .some(value=>value!=null&&String(value).replaceAll('-','')!==day.replaceAll('-','')))){
+    console.error('[策略卡片] 涨停池交易日缺失或冲突，保留原榜');
+    return 0;
+  }
+  const _asOf = () => rawDay;
   if (_only !== 'lianban') try {
     const yi = scanYiEr() || [];
     if (yi.length) { S.yierList = yi; S.yierAsOf = _asOf(); changed++;
@@ -29947,6 +29991,15 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         const context=require('./src/core/local-close-breadth').localReviewContext(state,process.env.V6_LOCAL_BREADTH_DIR);
         const evidence=relay?require('./src/core/relay-close-review').relayCloseReview(result,context,day):
           require('./src/core/close-review-evidence').pairedClosePrices(result,context,day);
+        if(relay&&evidence&&isEditorReq(req,'')){
+          const scan=closeScanRuntime?.read();
+          if(scan?.day===day){
+            const dirs=process.env.V6_CLOSE_HISTORY_DIR.split(path.delimiter).filter(Boolean);
+            evidence.strategy=await require('./src/core/relay-close-review').rankRelayClose(
+              result,evidence,context,scan,dirs,{A,computeMainlineFor,themeOfSec,scanYiEr,scanLianbanRelay,floor:ZT_INFER_PUSH_PROB});
+            if(!isEditorReq(req,'')||scan!==closeScanRuntime.read())delete evidence.strategy;
+          }
+        }
         return reply(200,evidence?{ok:true,result:evidence}:{ok:false,error:'收盘两池与独立行情未能逐股核对'});
       }
       const extraFacts=result.dabanke?require('./src/research/dabanke-review').stockFacts(result.dabanke,Date.now()):null;
@@ -30611,7 +30664,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     //    单卡🔄只刷对应那张；「全部刷新」两把锁同名 strategycards，合并跑一次两张都刷。
     if (_want('yier') || _want('lianban')) {
       const _only = (mod === 'yier' || mod === 'lianban') ? mod : '';
-      tasks.push(_g('strategycards', () => { try { refreshStrategyCards('面板手动刷新', _only); } catch (e) { console.error('[策略卡片] 面板刷新失败:', e && e.message); } }));
+      tasks.push(_g('strategycards', () => { try {
+        const count=refreshStrategyCards('面板手动刷新',_only);
+        if(!S.ztDay||count<(_only?1:2))_refreshNote='部分策略未取得可发布的新榜，保留原交易日记录';
+      } catch (e) { _refreshErrors.push('策略卡片刷新失败，保留原交易日记录'); console.error('[策略卡片] 面板刷新失败:', e && e.message); } }));
     }
     if (!tasks.length) return json(res, { ok: false, error: 'unknown module' });
     Promise.allSettled(tasks).then(rs => {

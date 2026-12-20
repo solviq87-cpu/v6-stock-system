@@ -1383,6 +1383,7 @@ export function renderOpportunities(route,ctx) {
     if(prog?.ok===false&&prog.t>(p?.scannedAt||0))
      summaryView.append(h('p',{class:'fy-note'},'最近一次扫描失败，保留原榜。'));
    }
+   if(data.sourceDateUnknown)summaryView.append(h('p',{class:'fy-note'},'封板池交易日待核验，暂不展示为正式候选。'));
    const outcome=!current.length&&!curated?emptyPoolOutcome(data,active[0],archive):null;
    if(outcome)status.dataset.poolOutcome=outcome.state;
    else delete status.dataset.poolOutcome;
@@ -1471,6 +1472,8 @@ export function poolStateResult(pool,state) {
   return {items,snapshotDay:matches?day:null,isSnapshot};
  }
  if(pool[0]==='relay-second')items=items.filter(isSecondBoard);
+ if(['yierList','lianbanList'].includes(key)&&items.some(row=>row.sourceDateUnknown))
+  return {items:[],snapshotDay:null,isSnapshot,sourceDateUnknown:true};
  const field=key==='pool'?'candidatePool':key==='focused'?'dashboard':key;
  const dates=[...new Set(items.map(row=>{
   const at=quoteAt(row);
@@ -1906,6 +1909,54 @@ export function renderAllOpportunities(ctx) {
  const refreshDecision=()=>ctx.loadDecisionCenter?.().catch(()=>paint());
  ctx.onState?.(()=>{paint();loadRemote();refreshDecision();});paint();loadRemote();refreshDecision();return view;
 }
+function relayStrategyReceipt(ctx,r,wanted){
+ if(ctx.role!=='edit')return null;
+ const s=r.strategy,scan=matchedCloseMarket(ctx.state);
+ if(!s)return h('p',{class:'fy-note'},'尚未取得同批策略依据，以下仅为封板记录。');
+ const pending=()=>h('p',{class:'fy-note'},'策略批次或逐股依据不符，请刷新后重新核对。');
+ if(!scan||s.snapshotId!==scan.snapshotId||s.day!==r.day||s.historicalOnly!==true||
+    [s.learnedAdjustment,s.canNotify,s.canTrade,s.decisionUsable].some(x=>x!==false)||
+    !Number.isSafeInteger(s.knownAt)||s.knownAt<r.knownAt||s.knownAt>Date.now()||
+    !Number.isFinite(s.floor)||s.high!==Math.max(...r.items.map(x=>x.level))||
+    !Array.isArray(s.decisions)||s.decisions.length!==r.items.length)return pending();
+ const names=new Map(r.items.map(row=>[row.code,row.name]));
+ const ordered=[[],[]];
+ for(const [i,x] of s.decisions.entries()){
+  const original=r.items[i];
+  if(!x||x.code!==original.code||x.level!==original.level||x.breakCount!==original.breakCount||
+     !['unknown','excluded','capped','ranked'].includes(x.status)||!x.reason||
+     x.history&&(!Number.isSafeInteger(x.history.receivedAt)||x.history.receivedAt>s.knownAt||x.history.bars<25||
+       x.history.turnoverCheck&&(x.history.turnoverCheck.code!==x.code||x.history.turnoverCheck.tradeDate!==s.day||
+         x.history.turnoverCheck.receivedAt>s.knownAt))||
+     !Number.isFinite(x.amount)||x.amount<=0||!Number.isFinite(x.sealAmount)||x.sealAmount<0||
+     !Number.isFinite(x.turnover)||x.turnover<0)return pending();
+  if(x.status==='ranked'){
+   if(!x.history||!Number.isFinite(x.score)||x.score<s.floor||x.score>100||x.level>3)return pending();
+   ordered[x.level===1?0:1].push(x);
+  }else if(x.rank!=null||x.status==='unknown'&&x.score!=null)return pending();
+ }
+ for(const rows of ordered){
+  rows.sort((a,b)=>a.rank-b.rank);
+  if(rows.some((x,i)=>x.rank!==i+1||i>0&&x.score>rows[i-1].score))return pending();
+ }
+ const scope=s.decisions.filter(x=>wanted?x.level===wanted:x.level>=2);
+ const rows=scope.slice().sort((a,b)=>(a.rank??Infinity)-(b.rank??Infinity));
+ const total=status=>scope.filter(x=>x.status===status).length;
+ return h('section',{class:'fy-stack','data-relay-batch':s.snapshotId},
+  h('h3',{},'原策略收盘复算 · '+r.day),
+  h('p',{},'研究入榜 '+total('ranked')+' 只 · 排除 '+total('excluded')+' 只 · 名额外 '+total('capped')+' 只 · 未判定 '+total('unknown')+' 只'),
+  h('p',{class:'fy-muted'},'排序门槛 '+s.floor+' 分 · 最高 '+s.high+' 板 · 依据截至 '+dateTime(s.knownAt)+' · '+s.snapshotId),
+  h('p',{class:'fy-muted'},'仅复算原模型，未使用后续学习修正。排序分不代表成功率，缺少同口径主力资金时不计资金加分。'),
+  rows.map(x=>h('div',{'data-relay-decision':x.code,'data-verdict':x.status},
+   button(x.code+' '+names.get(x.code),e=>ctx.selectStock(x.code,null,e.currentTarget),'quiet'),
+   h('span',{},' '+x.level+' 板 · '+({ranked:'研究榜第 '+x.rank+' 位',excluded:'排除',unknown:'未判定',capped:'名额外'})[x.status]+(Number.isFinite(x.score)?' · '+x.score+' 分':'')),
+   h('p',{},x.reason),
+   h('small',{class:'fy-muted'},x.sector+' · 东财换手 '+format(x.turnover)+'% · 封单 '+format(x.sealAmount/10000)+' 万元 · 开板 '+x.breakCount+' 次'+
+     (x.level===3&&s.high<7?' · 最高不足 7 板，仅观察':'')+(x.history?' · '+x.history.source+' 日线 '+x.history.bars+' 根':'')),
+   x.history?.turnoverCheck&&h('p',{class:'fy-muted'},'换手交叉核对 · 腾讯 '+x.history.turnoverCheck.quoteTurnover+'% · 同花顺 '+
+    x.history.turnoverCheck.historyTurnover+'% · 新浪 '+x.history.turnoverCheck.sinaTurnover+'% · '+dateTime(x.history.turnoverCheck.receivedAt)))));
+
+}
 function relayClosePanel(ctx,key){
  const status=h('p',{class:'fy-muted',role:'status'}),result=h('div');
  const wanted=key==='relay-first'?1:key==='relay-second'?2:null;
@@ -1942,6 +1993,7 @@ function relayClosePanel(ctx,key){
    status.textContent=day+' · 东财封板 '+r.sealed+' 只 · 开板另列 '+r.excludedBroken+' 只 · 板位待核 '+r.unknownLevel+' 只';
    result.replaceChildren(
     h('p',{class:'fy-muted'},'东财原池板位 · 腾讯同股收盘价核对 · 原池接收 '+dateTime(r.poolReceivedAt)+'。仅供盘后复核。'),
+    ...(ctx.role==='edit'?[relayStrategyReceipt(ctx,r,wanted)]:[]),
     rows.length?h('details',{class:'fy-details'},h('summary',{},'查看'+title+'（'+rows.length+' 只）'),rows.map(x=>
      h('p',{'data-relay-close-code':x.code,'data-relay-level':x.level},x.code+' '+x.name+' · '+x.level+' 板 · '+format(x.price)+' 元 · '+
       (x.industry||'行业待核')+' · '+(x.breakCount==null?'开板次数待核':x.breakCount?'东财报开板 '+x.breakCount+' 次，关注承接':'东财报开板 0 次')+
@@ -1950,9 +2002,11 @@ function relayClosePanel(ctx,key){
   finally{read.disabled=false;}
  },'quiet');
  const panel=h('section',{class:'fy-panel fy-stack','aria-label':title},h('h2',{},title),read,status,result);
- let day=null;
+ let day=null,batch=null;
  function sync(){
   const next=closeSessionDay(ctx.state);
+  const current=matchedCloseMarket(ctx.state)?.snapshotId;
+  if(current!==batch){batch=current;status.textContent='';result.replaceChildren();}
   panel.hidden=!next;
   if(day!==next){day=next;status.textContent='';result.replaceChildren();}
  }
@@ -1969,7 +2023,7 @@ export function renderRelayCard(ctx,key) {
   if(ctx.role!=='edit'){expiry.watch([]);output.replaceChildren(empty('此卡片需要管理者身份','账户授权保持原有权限。'));return;}
   const data=poolStateResult(pool,ctx.state||{}),day=reviewDate(data.snapshotDay);
   const target=closeSessionDay(ctx.state||{}),watch=target&&(!data.items.length||target!==day)?closingWatch(ctx.state):null;
-  message.textContent=data.items.length?[pool[1],data.items.length+' 只',day?'原始交易日 '+day:''].filter(Boolean).join(' · '):
+  message.textContent=data.sourceDateUnknown?'封板池交易日待核验，暂不展示为正式候选。':data.items.length?[pool[1],data.items.length+' 只',day?'原始交易日 '+day:''].filter(Boolean).join(' · '):
    target?target+' · '+pool[1]+'尚无该日策略归档':pool[1]+'候选正在同步';
   const rows=data.items.length&&!watch?selectResearchPicks(ctx.state,{native:{items:data.items,snapshotDay:day},level:key==='relay-first'?1:2}).items:[];
   expiry.watch(quoteExpiries(rows,ctx.state));

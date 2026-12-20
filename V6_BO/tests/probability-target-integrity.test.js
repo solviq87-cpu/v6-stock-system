@@ -177,8 +177,8 @@ test('actual relay scanners and push builders carry the sealing target and displ
     ZT_INFER_PUSH_PROB: 18, todayStr: () => '20261113', empTable: x.empTable, HIT_THR: 3,
     fuseLine: x.fuseLine};
   const production = new Function(...Object.keys(dependencies), grab('function fundsNumber(') + grab('function researchFundsFields(') + grab('function researchFundsMessage(') +
-    grab('function signalCondition(') + grab('function annotateSignalConditions(') + grab('function scanYiEr() {') +
-    grab('function scanLianbanRelay() {') + grab('function buildYiErMessage(items) {') +
+    grab('function signalCondition(') + grab('function annotateSignalConditions(') + grab('function scanYiEr(') +
+    grab('function scanLianbanRelay(') + grab('function buildYiErMessage(items) {') +
     grab('function buildLianbanRelayMessage(items) {') +
     '\nreturn {scanYiEr,scanLianbanRelay,buildYiErMessage,buildLianbanRelayMessage};')(...Object.values(dependencies));
   const first = production.scanYiEr(), relay = production.scanLianbanRelay();

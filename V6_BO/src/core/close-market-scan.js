@@ -125,6 +125,24 @@ function reportedHistory(scan,historyDirs,code){
  const turnoverCheck=scan.reconciled?.find(r=>r.code===code&&r.tradeDate===scan.day);
  return {history,turnoverCheck,rows:history.rows,benchmark:scan.benchmark,marketContext:scan.contexts?.get(code),quote:saved.quote,snapshotId:scan.snapshotId,meta:{cacheLayer:'disk',targetDate:scan.day}};
 }
+// A security outside the quantitative capitalisation screen may still have
+// a verified relay history. Do not alter the frozen quantitative ranking.
+function reconciledRelayHistory(scan,dirs,q,resolve){
+ if(!q||!/^\d{6}$/.test(q.code)||q.tradeDate!==scan.day||!(q.floatCap>0&&q.floatCap<40e8))return null;
+ for(const dir of dirs){
+  let k;
+  try{k=readBars(dir,q.code);}catch(e){if(e.code==='ENOENT')continue;throw e;}
+  const bars=comparableHistory(q,k,scan.day,Date.now(),supported);
+  if(!bars||bars.length<25||k.amountUnit!=='CNY'||k.amountMethod!=='reported'||
+     !bars.every(b=>Number.isFinite(b.amount)&&b.amount>=0&&b.volume>0&&
+       (b.amountMethod==null||b.amountMethod==='reported')&&(b.amountStatus==null||b.amountStatus==='reported'))||
+     !matchingVolume(q,k,bars.at(-1)))return null;
+  const turnoverCheck=resolve(q,k);
+  if(!turnoverCheck)return null;
+  return {quote:q,history:k,turnoverCheck,historyHash:barsHash(k)};
+ }
+ return null;
+}
 function readBars(dir,code){
  return readBoundedJson(path.join(dir,code+'.json'),{maxBytes:2*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
 }
@@ -289,4 +307,4 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
   explanations.set(row.code,explainScanRow(row,contexts.ruleInputs.get(row.code)));
  return {day,knownAt,market,snapshotId,priorDay,excluded,shortBars,counts,ruleCoverage,sources,totalSignals,items,candidates,learning,sectors,benchmark,contexts:contexts.byCode,reconciled,reportedBars,explanations};
 }
-module.exports={prescreen,buildCloseScan,evaluate,reportedHistory};
+module.exports={reconciledRelayHistory,prescreen,buildCloseScan,evaluate,reportedHistory};

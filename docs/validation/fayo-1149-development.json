@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 792,
-    "已完成开发、等待集成": 173,
+    "已完成开发及验证": 795,
+    "已完成开发、等待集成": 170,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 192,
     "外部条件阻断": 64
@@ -287,9 +287,6 @@
         "POOL01",
         "POOL03",
         "POOL04",
-        "POOL05",
-        "POOL06",
-        "POOL07",
         "POOL08",
         "POOL10",
         "POOL11",
@@ -459,7 +456,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 339,
+  "candidateVerified": 342,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -8026,9 +8023,9 @@
       "references": [
         "复核池05"
       ],
-      "reviewProof": "fayo-1149-relay-receipts.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-relay-ranking.json",
+      "state": 1,
+      "basis": "原接力策略同批复算，核对板位、风险、排名或排除原因和个股详情。观看角色仅见原始封板档。无后续学习修正，不认证实时。"
     },
     {
       "id": "POOL06",
@@ -8036,9 +8033,9 @@
       "references": [
         "复核池06"
       ],
-      "reviewProof": "fayo-1149-relay-receipts.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-relay-ranking.json",
+      "state": 1,
+      "basis": "原接力策略同批复算，核对板位、风险、排名或排除原因和个股详情。观看角色仅见原始封板档。无后续学习修正，不认证实时。"
     },
     {
       "id": "POOL07",
@@ -8046,9 +8043,9 @@
       "references": [
         "复核池07"
       ],
-      "reviewProof": "fayo-1149-relay-receipts.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-relay-ranking.json",
+      "state": 1,
+      "basis": "原接力策略同批复算，核对板位、风险、排名或排除原因和个股详情。观看角色仅见原始封板档。无后续学习修正，不认证实时。"
     },
     {
       "id": "POOL08",

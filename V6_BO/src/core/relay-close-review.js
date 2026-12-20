@@ -30,3 +30,69 @@ function relayCloseReview(report,context,day,now=Date.now()){
 }
 
 module.exports={relayCloseReview};
+
+// Only invoked for editors. Reuse the original research ranking and its caps,
+// without sending observations to the live queue or reading current model weights.
+async function rankRelayClose(report,proof,context,scan,dirs,engine){
+ const {day,items}=proof;
+ if(scan.day!==day||!scan.snapshotId||!items.length||proof.unknownLevel)return null;
+ const {reportedHistory,reconciledRelayHistory}=require('./close-market-scan');
+ const {matchingVolume,comparableHistory}=require('./local-close-review');
+ const stocks=[...context.observations()];
+ if(stocks.length<200||stocks.length!==context.breadth.observed||
+    stocks.some(x=>x.tradeDate!==day||!Number.isFinite(x.pct)))return null;
+ const {adv,dec}=context.breadth;
+ const resolve=require('./close-turnover-check').resolver(dirs,day,Date.now(),context.rosterCodes);
+ const stockIndex=new Map(stocks.map(q=>[q.code,q]));
+ if(stockIndex.size!==stocks.length)return null;
+ const state={historicalOnly:true,ztDay:day,stocks,stockIndex,ztPool:[],sectors:[],ztBySector:Object.create(null),klines:new Map(),
+  beta:+(stocks.reduce((sum,r)=>sum+r.pct,0)/stocks.length).toFixed(2),
+  breadth:{upRatio:adv+dec?Math.round(adv*100/(adv+dec)):null}};
+ const trace=new Map(),history=new Map();
+ const raw=new Map(report.sealed.records.map(x=>[x.symbol,x]));
+ for(const x of items){
+  const r=raw.get(x.code);
+  if(!r||!x.industry||x.industry==='未知'||!Number.isFinite(r.sealedFundsCny)||r.sealedFundsCny<0||
+     !Number.isFinite(r.amountCny)||r.amountCny<=0||!Number.isFinite(r.floatCapCny)||r.floatCapCny<=0||
+     !Number.isFinite(r.turnoverPct)||r.turnoverPct<0||x.breakCount==null||!/^\d{6}$/.test(r.firstSealTime))return null;
+  const z={code:x.code,name:x.name,sector:engine.themeOfSec(x.industry),tradeDate:day,price:x.price,pct:x.pct,
+   amount:r.amountCny,sealAmount:r.sealedFundsCny,floatCap:r.floatCapCny,turnover:r.turnoverPct,
+   firstSeal:r.firstSealTime,limitUpCount:x.level,breakCount:x.breakCount};
+  state.ztPool.push(z);
+  (state.ztBySector[z.sector]??=[]).push(z);
+  if(engine.A.isJunkName(x.name)||x.level>3){
+   trace.set(x.code,{status:'excluded',reason:x.level>3?'仅作市场高度参考':'名称过滤'});
+   continue;
+  }
+  if(state.ztPool.length%8===0)await new Promise(resolve=>setImmediate(resolve));
+  let data;
+  try{
+   data=reportedHistory(scan,dirs,x.code)||reconciledRelayHistory(scan,dirs,stockIndex.get(x.code),resolve);
+  }
+  catch{throw Error('接力日线归档已改变');}
+  if(!data)continue;
+  const {quote:q,history:k}=data;
+  if(q.code!==x.code||q.price!==x.price||q.name!==x.name||q.quoteAt!==x.quoteAt||q.receivedAt!==x.receivedAt||
+     q.pct!==x.pct||k.rows.length<25||!comparableHistory(q,k,day,Date.now(),['ths','tx','em'])||
+     !matchingVolume(q,k,k.rows.at(-1)))continue;
+  state.klines.set(x.code,k);
+  history.set(x.code,{source:k.src,receivedAt:k.receivedAt,bars:k.rows.length,
+    ...(data.historyHash?{hash:data.historyHash}:{}),turnoverCheck:data.turnoverCheck??null});
+ }
+ state.mainline=engine.computeMainlineFor(state);
+ const first=engine.scanYiEr(state,trace),relay=engine.scanLianbanRelay(state,trace);
+ for(const list of [first,relay])list.forEach((x,i)=>{
+  trace.set(x.code,{status:'ranked',rank:i+1,score:x.fused,reason:x.why});
+ });
+ const high=Math.max(...items.map(x=>x.level));
+ const decisions=state.ztPool.map(z=>({
+  code:z.code,level:z.limitUpCount,history:history.get(z.code)||null,sector:z.sector,
+  breakCount:z.breakCount,turnover:z.turnover,firstSeal:z.firstSeal,sealAmount:z.sealAmount,amount:z.amount,
+  ...trace.get(z.code)
+ }));
+ if(decisions.some(x=>!x.status))return null;
+ return {day,snapshotId:scan.snapshotId,knownAt:Math.max(proof.knownAt,scan.knownAt,...[...history.values()].map(x=>Math.max(x.receivedAt,x.turnoverCheck?.receivedAt??0))),
+  decisions,high,floor:engine.floor,beta:state.beta,upRatio:state.breadth.upRatio,
+  historicalOnly:true,learnedAdjustment:false,canNotify:false,canTrade:false,decisionUsable:false};
+}
+module.exports.rankRelayClose=rankRelayClose;

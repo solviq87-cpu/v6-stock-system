@@ -1294,8 +1294,27 @@ def build():
                         for r in pool99['items'])
                 and [(p['role'],p['width']) for p in shapes99['paths'] if p['key']==slot and p['cards']==size
                      and p['directory'] and p['aggregate']]==[('view',390),('edit',1440)],'形态池或稳态榜批次与实操证据不符')
+    ranking_file,ranking100=receipt('relay-ranking')
+    r100=ranking100['strategy']
+    choices=r100['decisions']
+    tie100=next(x['history']['turnoverCheck'] for x in choices if x['code']=='000573')
+    require(r100['day']==relay['day'] and r100['snapshotId']==reason97['snapshot'] and r100['high']==3
+            and r100['historicalOnly'] and r100['floor']==55 and ranking100['notifications']==0
+            and ranking100['excludedBroken']==relay['excludedBroken']
+            and all(r100[k] is False for k in ('decisionUsable','canTrade','canNotify','learnedAdjustment'))
+            and len(choices)==len({x['code'] for x in choices})==50
+            and [sum(x['level']==n and x['status']=='ranked' for x in choices) for n in (1,2,3)]==[5,3,1]
+            and sum(x['status']=='excluded' for x in choices)==41
+            and all(x['reason'] and x['history']['bars']>=25 and x['history']['receivedAt']<=r100['knownAt']
+                    and (x['status']!='ranked' or x['score']>=r100['floor']) for x in choices)
+            and tie100['selectedSource']=='tencent' and tie100['receivedAt']<=r100['knownAt']
+            and tie100['sinaTurnover']==12.6323,'接力模型、历史依据或逐股判定不符')
+    for route,n100 in [('relay-first',40),('relay-second',8),('relay-next',10)]:
+        require([(p['role'],p['width'],p['records'],p['decisions'],bool(p['opened'])) for p in ranking100['paths']
+                 if p['route']==route]==[('edit',1440,n100,n100,True),('view',390,n100,0,False)],'接力权限或页面回读不符')
     batch={}
     for ids,file,reason in [
+        (['POOL05','POOL06','POOL07'],ranking_file,'原接力策略同批复算，核对板位、风险、排名或排除原因和个股详情。观看角色仅见原始封板档。无后续学习修正，不认证实时。'),
         (['POOL13','POOL15'],shapes_file,'原形态与稳态扫描核验日线、模型、排除、风险、两条路径及两身份展示。历史观察，不认证实时或预测质量。'),
         (['POOL14'],trend_file,'原趋势扫描双入口双身份核验前30只，绑定模型、日线、排序依据、排除和风险。仅历史研究，不证明预测质量或实时表现。'),
         (['POOL02','EV14'],reasons_file,'双身份量化发现逐页核对六条件、排除与量价风险，错配凭证提示影响和复验操作，保留前页并原游标重试。仅收盘批次，未作实时认证。'),
@@ -1376,7 +1395,6 @@ def build():
     partial['POOL11']=reasons_file
     partial.update(dict.fromkeys(['FN038','FN039','FN043','C10','C27'],maintenance_file))
     partial.update(dict.fromkeys(['MD19','MD21'],price_file))
-    partial.update(dict.fromkeys(['POOL05','POOL06','POOL07'],relay_file))
     partial.update(dict.fromkeys(directory['remaining'],sector_file))
     paired_file,paired87=prior96_file,prior96
     sample87=paired87['sample']
