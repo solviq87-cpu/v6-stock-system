@@ -901,10 +901,16 @@ function openSearch() {
    if(results.contains(document.activeElement))destinationsPending=true;
    else showDestinations();
   }
- }).catch(()=>{if(!controller.signal.aborted)status.textContent='常用工作区同步失败，可重开搜索重试。';});
+ }).catch(()=>{if(!controller.signal.aborted&&!input.value.trim())status.textContent='常用工作区同步失败，可重开搜索重试。';});
  input.addEventListener('focus',()=>{if(destinationsPending&&!input.value.trim())showDestinations();});
  let timer,epoch=0;
- input.addEventListener('input',()=>{const query=input.value.trim();clearTimeout(timer);const turn=++epoch;showDestinations(query);if(query.length<2)return;timer=setTimeout(async()=>{try{status.textContent='搜索中…';const r=await api('/api/search?q='+encodeURIComponent(query),{signal:controller.signal});if(turn!==epoch||controller.signal.aborted)return;const rows=rowsFrom(r.items||r.results||r);status.textContent='找到 '+rows.length+' 只股票';if(rows.length)results.prepend(h('div',{class:'fy-list'},rows.slice(0,15).map(row=>button(row.name+' / '+row.code,()=>{close();selectStock(row.code,row);},'quiet'))));}catch(error){if(turn===epoch&&!controller.signal.aborted)status.textContent=error.message;}},250);});
+ controller.signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
+ input.addEventListener('input',()=>{const query=input.value.trim();clearTimeout(timer);const turn=++epoch;showDestinations(query);if(query.length<2)return;timer=setTimeout(async()=>{try{status.textContent='搜索中…';const r=await api('/api/search?q='+encodeURIComponent(query),{signal:controller.signal});if(turn!==epoch||controller.signal.aborted)return;const rows=r?.items;
+ if(r?.ok!==true||!Array.isArray(rows)||new Set(rows.map(x=>x?.code)).size!==rows.length||
+    rows.some(x=>typeof x?.code!=='string'||!/^\d{6}$/.test(x.code)||typeof x.name!=='string'||
+     !(x.code.includes(query)||x.name.toLowerCase().includes(query.toLowerCase()))))
+  throw Error('证券搜索回包与查询不符，请重试');
+ status.textContent='找到 '+rows.length+' 只股票';if(rows.length)results.prepend(h('div',{class:'fy-list'},rows.slice(0,15).map(row=>button(row.name+' / '+row.code,()=>{close();selectStock(row.code,row);},'quiet'))));}catch(error){if(turn===epoch&&!controller.signal.aborted)status.textContent=error.message;}},250);});
  showDestinations();document.body.append(layer);input.focus();
 }
 document.addEventListener('click',event=>{

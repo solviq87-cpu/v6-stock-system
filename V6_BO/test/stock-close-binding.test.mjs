@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {projectStateRead} from '../public/nova/market-read-scope.mjs';
-import {stockCloseBinding,checkCloseStock,closeStockUrl} from '../public/nova/stock-close-binding.mjs';
+import {checkStockMarks,stockCloseBinding,checkCloseStock,closeStockUrl} from '../public/nova/stock-close-binding.mjs';
 import {payloadRejection} from '../public/nova/muse-wiring-state.mjs';
 const code='002077',snapshot='abc123'.repeat(4),day='2026-12-18';
 const permissions={historicalOnly:true,canTrade:false,canNotify:false};
@@ -41,4 +41,13 @@ test('normal collector failure removes affected sections and keeps unrelated rec
  for(const patch of [{ok:false},{ok:{north:false}},{fail:{unknown:'do not trust'}}])
   assert.ok(payloadRejection(projectStateRead({...raw,external:{...raw.external,...patch}}).state));
  assert.ok(payloadRejection(projectStateRead({...raw,ok:false}).state));
+});
+
+test('prior-day marks retain the selected close generation and reject private viewer responses',()=>{
+ const date='2026-12-17', binding={code,day,snapshot};
+ const receipt={ok:true,code,...permissions,asOf:date,focusBar:{date},closeSnapshotId:snapshot,canSeePaper:false};
+ assert.equal(checkStockMarks(receipt,code,date,binding,false),receipt);
+ for(const change of [{code:'000001'},{asOf:day},{focusBar:{date:day}},{canTrade:true},{canSeePaper:true},{paper:[]},{closeSnapshotId:'other'}])
+  assert.throws(()=>checkStockMarks({...receipt,...change},code,date,binding,false));
+ assert.throws(()=>checkStockMarks(receipt,code,date,{...binding,day:'2026-12-16'},true));
 });

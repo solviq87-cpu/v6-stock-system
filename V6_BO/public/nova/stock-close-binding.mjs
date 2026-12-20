@@ -41,3 +41,15 @@ export function checkCloseStock(value,binding){
   throw Error('复盘证券、日期或批次不一致');
  return value;
 }
+
+// A mark can precede the snapshot cutoff. Its own bar must still match the requested day.
+export function checkStockMarks(value,code,date,binding,editor){
+ if(!date||value?.ok!==true||value.code!==code||value.asOf!==date||value.focusBar?.date!==date)
+  throw Error('标记证券或交易日与请求不符');
+ if(binding&&(binding.code!==code||date>binding.day||value.closeSnapshotId!==binding.snapshot||
+    value.historicalOnly!==true||value.canTrade!==false||value.canNotify!==false))
+  throw Error('标记与所选收盘批次不一致');
+ if(!editor&&(value.canSeePaper!==false||Object.hasOwn(value,'paper')))
+  throw Error('标记读取权限已变化，请重新打开');
+ return value;
+}

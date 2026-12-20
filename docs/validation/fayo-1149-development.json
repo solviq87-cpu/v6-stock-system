@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 797,
-    "已完成开发、等待集成": 168,
+    "已完成开发及验证": 799,
+    "已完成开发、等待集成": 166,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 192,
     "外部条件阻断": 64
@@ -360,22 +360,6 @@
         "EV10"
       ]
     },
-    "05 个股分析、K线、量价及判断证据": {
-      "integration": [
-        "C05",
-        "C06",
-        "C40",
-        "MD19",
-        "MD21",
-        "MD23",
-        "MD24"
-      ],
-      "development": [
-        "FN078",
-        "FN086",
-        "FN087"
-      ]
-    },
     "08 通知、回执及持续跟踪": {
       "integration": [
         "C07",
@@ -448,13 +432,27 @@
         "ACT03",
         "ACT13"
       ]
+    },
+    "05 个股分析、K线、量价及判断证据": {
+      "integration": [
+        "C40",
+        "MD19",
+        "MD21",
+        "MD23",
+        "MD24"
+      ],
+      "development": [
+        "FN078",
+        "FN086",
+        "FN087"
+      ]
     }
   },
   "candidateRun": {
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 344,
+  "candidateVerified": 346,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -3329,8 +3327,9 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-chart-workspaces.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-stock-marks.json",
+      "state": 1,
+      "basis": "双端按真实回包逆序核对搜索和前导零，同股两日标注与日线逐日同批，观看无私有成交，结合原图表及逐根量价核验。历史报价时点按契约保留空值。"
     },
     {
       "id": "C06",
@@ -3340,8 +3339,9 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-stock-focus.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-stock-marks.json",
+      "state": 1,
+      "basis": "双端按真实回包逆序核对搜索和前导零，同股两日标注与日线逐日同批，观看无私有成交，结合原图表及逐根量价核验。历史报价时点按契约保留空值。"
     },
     {
       "id": "C07",

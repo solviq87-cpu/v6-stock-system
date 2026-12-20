@@ -2,7 +2,7 @@ import {indexReceiptRows} from './reference-index-read.mjs';
 import {newsRiskFacts} from './news-risk-receipt.mjs';
 import {stockChartPeriods,isMinuteChart,historicalStockPeriod,stockMinutePeriod,dailyCandleReceipt} from './stock-chart-periods.mjs';
 import {computeOscillators} from './muse-oscillators.mjs';
-import {stockCloseBinding,closeStockUrl,checkCloseStock} from './stock-close-binding.mjs';
+import {stockCloseBinding,closeStockUrl,checkCloseStock,checkStockMarks} from './stock-close-binding.mjs';
 import {mountFourteen} from './close-fourteen.mjs';
 import {digestUrl,digestFacts,bindScan,matchScopeText,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,scanFacts,scanOmissionFacts} from './close-scan-panel.mjs';
 import {writeWatch} from './account-write.mjs';
@@ -2637,12 +2637,24 @@ export function createStockDrawer(ctx) {
    const date=h('input',{type:'date','aria-label':'标记交易日'}),output=h('div');let markRequest=0;
    if(chartDay)date.value=chartDay;
    date.addEventListener('input',()=>{markRequest++;output.replaceChildren();});
-   body.replaceChildren(section('当日信号标记','与原K线标记接口相同的服务端记录',field('交易日',date),ctx.role==='edit'?button('读取原始标记',async()=>{const requestedCode=code,requestedDate=date.value,turn=generation,requestController=controller,request=++markRequest;try{const q=new URLSearchParams({code:requestedCode,date:requestedDate});const selection=await readBinding();
-    const binding=selection?.day===requestedDate?selection:null;
-    const result=checkCloseStock(await ctx.api(closeStockUrl('/api/kline-marks?'+q,binding),{signal:requestController.signal}),binding);
-    if(result?.code!==requestedCode||requestedDate&&result.asOf!==requestedDate)throw Error('标记证券或交易日与请求不符');
-    if(turn===generation&&code===requestedCode&&date.value===requestedDate&&request===markRequest&&tab==='marks'&&!requestController.signal.aborted&&body.contains(output))output.replaceChildren(renderEvidence(result));
-   }catch(error){if(turn===generation&&code===requestedCode&&date.value===requestedDate&&request===markRequest&&tab==='marks'&&!requestController.signal.aborted&&body.contains(output)&&error.name!=='AbortError')ctx.notify(error.message,'error');}}):note('逐股私密标记需要开发者权限'),output));
+   const editor=ctx.role==='edit'&&ctx.canEdit;
+   body.replaceChildren(section('当日信号标记',editor?'与原K线标记接口相同的服务端记录':'只读仅展示算法标记，不含私有成交',field('交易日',date),
+    button('读取原始标记',async()=>{
+     const requestedCode=code,requestedDate=date.value,turn=generation,requestController=controller,request=++markRequest;
+     const current=()=>turn===generation&&code===requestedCode&&date.value===requestedDate&&request===markRequest&&tab==='marks'&&!requestController.signal.aborted&&body.contains(output);
+     output.replaceChildren();
+     try{
+      if(!requestedDate)throw Error('请选择标记交易日');
+      const binding=await readBinding();
+      if(!current())return;
+      if(binding&&requestedDate>binding.day)throw Error('标记日期超过所选收盘批次');
+      const q=new URLSearchParams({code:requestedCode,date:requestedDate});
+      const receipt=await ctx.api(closeStockUrl('/api/kline-marks?'+q,binding),{signal:requestController.signal});
+      if(!current())return;
+      const result=checkStockMarks(receipt,requestedCode,requestedDate,binding,editor);
+      output.replaceChildren(note(requestedDate+' · 收盘 '+result.focusBar.close+' · '+(result.flowWhy||'资金流见下方记录')),renderEvidence(result));
+     }catch(error){if(current()&&error.name!=='AbortError')ctx.notify(error.message,'error');}
+    }),output));
   }else{
    let request=0;
    const analyze=button('读取分析',async()=>{

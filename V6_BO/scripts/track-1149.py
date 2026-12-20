@@ -1328,8 +1328,17 @@ def build():
                 and [(x['role'],x['width'],x['checked'],x['opened']) for x in data101['paths']
                      if x['route']==key and x['directory'] and x['aggregate']]==
                     [(r,w,limit,rows101[0]['code']) for r,w in [('view',390),('edit',1440)]],'趋势或小阳线展示证据不符')
+    marks_file,marks102=receipt('stock-marks')
+    require([(x['role'],x['width']) for x in marks102['paths']]==[('view',390),('edit',1440)]
+            and marks102['notifications']==0,'搜索及标注双端核对缺失')
+    for path102 in marks102['paths']:
+        require(path102['late']=='002467' and path102['opened']=='000887' and
+                [(x['day'],x['close']) for x in path102['marks']]==[('2026-12-17',15.82),('2026-12-18',15.39)]
+                and all(x['paper']==(path102['role']=='edit') and x['snapshot']==reason97['snapshot']
+                        and '历史日期无当日资金流' in x['readout'] for x in path102['marks']),'搜索、标注、权限或批次错误')
     batch={}
     for ids,file,reason in [
+        (['C05','C06'],marks_file,'双端按真实回包逆序核对搜索和前导零，同股两日标注与日线逐日同批，观看无私有成交，结合原图表及逐根量价核验。历史报价时点按契约保留空值。'),
         (['POOL12','POOL16'],boards_file,'同批510只按原策略复算。两身份从目录和聚合页核对趋势轨道与小阳线排序、指标、风险及详情。量价代理仅供历史研究。'),
         (['POOL05','POOL06','POOL07'],ranking_file,'原接力策略同批复算，核对板位、风险、排名或排除原因和个股详情。观看角色仅见原始封板档。无后续学习修正，不认证实时。'),
         (['POOL13','POOL15'],shapes_file,'原形态与稳态扫描核验日线、模型、排除、风险、两条路径及两身份展示。历史观察，不认证实时或预测质量。'),
