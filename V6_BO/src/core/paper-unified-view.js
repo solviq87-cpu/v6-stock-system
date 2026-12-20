@@ -21,11 +21,11 @@ function paperCashEvidence(account,key,{book,accountId,revision,checkedAt,replic
      !Number.isSafeInteger(cents(account.cash))||!/^[a-f0-9]{64}$/.test(book.fingerprint))
     return missing('权威账本版本或现金未对应');
   const day=aShareCalendarDate(checkedAt);
-  const check=require('./account-safety-state').reconcileAccountSnapshot(book,{tradeDate:day});
-  if(check.status!=='consistent'||!finite(check.reservedCash)||check.reservedCash<0||
-     check.reservedCash>account.cash||!Number.isSafeInteger(cents(check.reservedCash)))
-    return missing('账务或待买冻结额核对不足');
-  return {availableCash:(cents(account.cash)-cents(check.reservedCash))/100,reservedCash:check.reservedCash,
+  const {reconcileAccountSnapshot,cashReadout}=require('./account-safety-state');
+  const check=reconcileAccountSnapshot(book,{tradeDate:day});
+  const {availableCash}=cashReadout(book,check);
+  if(availableCash===null)return missing('账务或待买冻结额核对不足');
+  return {availableCash,reservedCash:check.reservedCash,
     cashEvidence:{status:'reconciled',accountId,day,checkedAt,revision,fingerprint:book.fingerprint,
       source:check.mode,canTrade:false,writesAccount:false}};
 }

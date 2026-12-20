@@ -1677,7 +1677,7 @@ function authority(ctx) {
     if(checkSnapshot)checkSnapshot(fresh);
     const reconciliation=await call(p,'reconcile');
     if(reconciliation.accountRevision!==revision)throw Error('账务核验版本已变化，请重新读取。');
-    show(fresh,reconciliation);
+    if(show(fresh,reconciliation).state==='unknown')throw Error('保存后核验回执未匹配，请重新读取，勿重复提交。');
     status.textContent=p.accountId+' · 已回读账户版本 '+revision;
   }
   let readTurn=0;
@@ -1713,15 +1713,21 @@ function authority(ctx) {
     }
   }
   const show=(data,reconciliation)=>{
-    current=data;const root=data.account||{},availability=authorityAvailability(data,reconciliation?.positionReadout),positions=Object.entries(root.positions||{}).map(([symbol,item])=>({symbol,...item,readout:authorityPositionReadout(item)})),orders=Object.values(data.orders||{});
+    const root=data.account||{},positions=Object.entries(root.positions||{}).map(([symbol,item])=>({symbol,...item,readout:authorityPositionReadout(item)})),orders=Object.values(data.orders||{});
     const receipt=reconciliation?.positionReadout;
-    const matched=reconciliation?.accountRevision===data.revision&&(!receipt||receipt.snapshotFingerprint===data.fingerprint&&receipt.accountFingerprint===root.fingerprint);
+    const availability=receipt&&reconciliation.accountRevision===data.revision&&reconciliation.checkedAt===receipt.checkedAt
+      ?authorityAvailability(data,receipt):null;
+    const matched=!!availability;
+    current=matched?data:null;
     const safety=authorityReconciliationReadout(matched?reconciliation:null);
     const safetySummary=el('div',{'data-authority-reconciliation':safety.state},notice('账务核验：'+safety.label+'；'+safety.exposure+'。'),
       el('p',{},safety.corporate),...safety.reasons.map(reason=>el('p',{},reason)),
       el('small',{},matched?'绑定原账户版本 '+data.revision+'；内部范围核验不代表独立券商对账。':'尚无同一账户版本的核验回执，不能沿用旧状态。'));
     const available=(r,key)=>{const value=availability?.positions.get(r.symbol)?.[key];return value==null?'待核验':fmt(value,0);};
-    const rules=authorityRuleReadout(reconciliation?.ruleExplanation);
+    const rules=matched&&reconciliation.ruleExplanation?.checkedAt===availability.checkedAt
+      ?authorityRuleReadout(reconciliation.ruleExplanation):null;
+    const cashVerified=safety.state==='consistent'&&reconciliation.cashReconciled===true&&
+      [reconciliation.reservedCash,reconciliation.availableCash].every(v=>Number.isFinite(v)&&v>=0);
     const ruleDetails=el('details',{class:'fy-details','data-rule-explanation':true},el('summary',{},'制度依据与未验范围'),
       notice('制度影子参考；不授予审批、通知或交易权限，原行情、风控及权限门禁继续独立生效。'),
       rules?el('div',{class:'fy-stack'},el('p',{},'核验时点 '+date(rules.checkedAt)+' · 适用观察日 '+rules.asOf),
@@ -1740,7 +1746,8 @@ function authority(ctx) {
     // wrapper scrolls locally; no column or backend holding is discarded.
     const holdingsTable=holdings.querySelector('table');
     if(holdingsTable){holdingsTable.style.minWidth='840px';holdingsTable.style.tableLayout='auto';for(const cell of holdingsTable.querySelectorAll('th,td'))cell.style.whiteSpace='nowrap';}
-    output.replaceChildren(safetySummary,el('div',{class:'fy-metrics'},metric('账户现金',yuan(root.cash)),metric('快照版本',fmt(data.revision,0)),metric('持有资产',fmt(positions.filter(p=>number(p.quantity)>0).length,0)),metric('账务事件',fmt(arr(root.events).length,0))),
+    output.replaceChildren(safetySummary,el('div',{class:'fy-metrics','data-authority-cash':cashVerified?'verified':'unknown'},metric('账户现金',yuan(root.cash)),
+      metric('买单冻结含费',cashVerified?yuan(reconciliation.reservedCash):'待核验'),metric('扣冻结后现金',cashVerified?yuan(reconciliation.availableCash):'待核验'),metric('快照版本',fmt(data.revision,0)),metric('持有资产',fmt(positions.filter(p=>number(p.quantity)>0).length,0)),metric('账务事件',fmt(arr(root.events).length,0))),
       holdings,
       availability?notice('原账务核验 '+availability.tradeDate+' · '+date(availability.checkedAt)+'；数量已扣对应预留，申报仍须原授权与风控核验。'):
         notice('可卖数量未知：尚无同快照、当日账务核验回执；不沿用上次账务缓存作为当前可卖。'),
@@ -1761,7 +1768,7 @@ function authority(ctx) {
     for(const [key]of fields)policyInputs[key].value=data.riskPolicy?.[key]??'';
     return safety;
   };
-  const read=async()=>{const p=plan(),turn=++readTurn;output.replaceChildren();status.textContent='正在读取主账户…';try{const data=await call(p,'read');if(!live(p)||turn!==readTurn)return;let reconciliation=null;
+  const read=async()=>{const p=plan(),turn=++readTurn;current=null;output.replaceChildren();status.textContent='正在读取主账户…';try{const data=await call(p,'read');if(!live(p)||turn!==readTurn)return;let reconciliation=null;
     try{reconciliation=await call(p,'reconcile');}catch{if(!live(p)||turn!==readTurn)return;}
     if(!live(p)||turn!==readTurn)return;const safety=show(data,reconciliation);status.textContent=safety.state==='consistent'?'主账户已读取 · 原始账务与委托相互核对。':
       safety.state==='restricted'?'主账户已读取 · 已限制新增风险，请查看原核验原因。':safety.state==='mismatch'?'主账户已读取 · 账务核验异常，请查看原核验原因。':'主账户已读取 · 账务核验未知，请核对当前版本。';

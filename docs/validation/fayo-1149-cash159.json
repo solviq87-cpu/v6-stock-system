@@ -1,0 +1,140 @@
+{
+  "mode": "historical-close-paper-simulation",
+  "live": false,
+  "assumptions": "simulated clock, tradability, non-ST limits and volume participation, no historical signal inference",
+  "replay": {
+    "bars": [
+      {
+        "close": 11.85,
+        "date": "2026-12-16",
+        "firstObservedAt": 1797721952526,
+        "high": 11.95,
+        "knownAt": 1797721952526,
+        "low": 11.85,
+        "open": 11.88,
+        "priceBasis": "unadjusted",
+        "priceKnownAt": 1797721952526,
+        "provider": "tencent",
+        "source": "tencent",
+        "volume": 114326300
+      },
+      {
+        "close": 11.78,
+        "date": "2026-12-17",
+        "firstObservedAt": 1797721952526,
+        "high": 11.86,
+        "knownAt": 1797721952526,
+        "low": 11.71,
+        "open": 11.86,
+        "priceBasis": "unadjusted",
+        "priceKnownAt": 1797721952526,
+        "provider": "tencent",
+        "source": "tencent",
+        "volume": 138460000
+      },
+      {
+        "close": 11.7,
+        "date": "2026-12-18",
+        "firstObservedAt": 1797721952526,
+        "high": 11.8,
+        "knownAt": 1797721952526,
+        "low": 11.7,
+        "open": 11.75,
+        "priceBasis": "unadjusted",
+        "priceKnownAt": 1797721952526,
+        "provider": "tencent",
+        "source": "tencent",
+        "volume": 144276700
+      }
+    ],
+    "symbol": "000001",
+    "source": {
+      "revision": 1,
+      "observedAt": 1797721952526,
+      "recordedAt": 1797721952562,
+      "observationHash": "a2ed6ea80e23ac6c0b2c1f0123f8e608f6454d977ba66e41e74f4caaac88e3c5"
+    },
+    "maxParticipationPct": 0.00015,
+    "denials": [
+      "行情过期、不完整或触及交易限制",
+      "成交量参与率不足",
+      "可卖数量不足或T+1限制",
+      "可用资金不足（含待成交订单冻结）"
+    ],
+    "simulatedQuotes": [
+      {
+        "symbol": "000001",
+        "tradeDate": "2026-12-17",
+        "timestamp": 1797490800000,
+        "source": "simulated",
+        "suspended": false,
+        "tradable": true,
+        "volumeUnit": "shares",
+        "volume": 138460000,
+        "price": 11.78,
+        "lowerLimit": 10.67,
+        "upperLimit": 13.04
+      },
+      {
+        "symbol": "000001",
+        "tradeDate": "2026-12-18",
+        "timestamp": 1797577200000,
+        "source": "simulated",
+        "suspended": false,
+        "tradable": true,
+        "volumeUnit": "shares",
+        "volume": 144276700,
+        "price": 11.7,
+        "lowerLimit": 10.6,
+        "upperLimit": 12.96
+      }
+    ],
+    "partialRemaining": 100,
+    "released": 1183,
+    "duplicateReplayUnchanged": true,
+    "cash": 98803.41,
+    "quantity": 100,
+    "fees": [
+      5,
+      5.59
+    ],
+    "revision": 7,
+    "fingerprint": "767871a0a407044c80b683b998a89eaac1b71ab8802305bf1c67a122dc52b67e"
+  },
+  "screens": [
+    {
+      "width": 1440,
+      "metrics": "账户现金\n¥ 98,803.41\n买单冻结含费\n¥ 1,175.00\n扣冻结后现金\n¥ 97,628.41\n快照版本\n7\n持有资产\n1\n账务事件\n2",
+      "position": [
+        "000001",
+        "100",
+        "¥ 1,180.50",
+        "1 批2026-12-17 · 100 股 · 剩余成本 ¥ 1,180.50 · 原费用已计入成本",
+        "100",
+        "0",
+        "0",
+        "100"
+      ]
+    },
+    {
+      "width": 390,
+      "metrics": "账户现金\n¥ 98,803.41\n买单冻结含费\n¥ 1,175.00\n扣冻结后现金\n¥ 97,628.41\n快照版本\n7\n持有资产\n1\n账务事件\n2",
+      "position": [
+        "000001",
+        "100",
+        "¥ 1,180.50",
+        "1 批2026-12-17 · 100 股 · 剩余成本 ¥ 1,180.50 · 原费用已计入成本",
+        "100",
+        "0",
+        "0",
+        "100"
+      ]
+    }
+  ],
+  "viewerDenied": true,
+  "summarySameBook": true,
+  "readsUnchanged": true,
+  "mismatchedClockWithheld": true,
+  "setupPushHooks": 2,
+  "accountPushHooks": 0
+}

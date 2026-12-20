@@ -7,7 +7,7 @@ test('paper cash reads the exact original reservation, never a subtotal or a rep
  const {paperCashEvidence}=require('../src/core/paper-unified-view');
  const checkedAt=Date.parse(day+'T14:00:00+08:00'),legacy={cash:10000};
  const b=book({a:order('a'),b:order('b',{limitPrice:20}),done:order('done',{}, {terminal:true,remainingQuantity:0})},
-  {legacy,paperOnly:true,brokerConnected:false,fingerprint:'a'.repeat(64)});
+  {initialCash:10000,legacy,paperOnly:true,brokerConnected:false,fingerprint:'a'.repeat(64)});
  const before=JSON.stringify(b);
  const view=(change={})=>paperCashEvidence(legacy,'pool',{book:b,revision:1,accountId:'pool',checkedAt,...change});
  const result=view();
@@ -15,6 +15,7 @@ test('paper cash reads the exact original reservation, never a subtotal or a rep
  assert.equal(result.cashEvidence.canTrade,false);assert.equal(result.cashEvidence.writesAccount,false);
  assert.equal(result.cashEvidence.day,day);assert.equal(JSON.stringify(b),before);
  for(const patch of [{revision:2},{replica:true},{accountId:'pre'},{book:null},{checkedAt:null},
+     {book:{...b,initialCash:null}},{book:{...b,initialCash:10000.01}},{book:{...b,initialCash:10000.005}},
      {book:{...b,account:{...b.account,cash:99}}},{book:{...b,brokerConnected:true}},
      {book:{...b,orders:{...b.orders,b:order('b',{limitPrice:null})}}}]){
   const r=view(patch);assert.equal(r.availableCash,null);assert.equal(r.reservedCash,null);
@@ -84,4 +85,15 @@ test('fully known but excessive reservations retain their amount and restriction
  assert.equal(r.status,'restricted');assert.equal(r.internallyConsistent,true);assert.equal(r.newExposureAllowed,false);
  assert.equal(r.reservedCash,20005);assert.ok(r.reasonCodes.includes('PENDING_CASH_RESERVATION_MISMATCH'));
  assert.equal(assertReconciled(b).reservedCash,20005);
+});
+
+test('a one-cent shortfall restricts exposure even when the fee-inclusive limit is otherwise exact',()=>{
+ const x=book({a:order('a')});
+ x.account.cash=1004.99;
+ const short=reconcile(x,{tradeDate:day});
+ assert.equal(short.reservedCash,1005);
+ assert.equal(short.newExposureAllowed,false);
+ assert.ok(short.reasonCodes.includes('PENDING_CASH_RESERVATION_MISMATCH'));
+ x.account.cash=1005;
+ assert.equal(reconcile(x,{tradeDate:day}).status,'consistent');
 });

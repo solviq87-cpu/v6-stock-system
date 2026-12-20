@@ -1781,8 +1781,23 @@ def build():
             and d158['receipts'][1].count('closeTrendBoards(rejected)')==1
             and all(c+' · 已读取 · 字段符合' in d158['receipts'][1] for c in ('C01','C02','C17','C38')),
             '字段反查与原台账、均线或收盘隔离不符')
+    file159,d159=receipt('cash159')
+    account159=d159['replay']
+    require(d159['mode']=='historical-close-paper-simulation' and d159['live'] is False
+            and account159['symbol']=='000001' and len(account159['source']['observationHash'])==64
+            and [(b['date'],b['provider'],b['priceBasis'],b['close']) for b in account159['bars'][1:]]==
+                [('2026-12-17','tencent','unadjusted',11.78),('2026-12-18','tencent','unadjusted',11.7)]
+            and account159['cash']==98803.41 and account159['quantity']==100 and account159['fees']==[5,5.59]
+            and account159['partialRemaining']==100 and account159['released']==1183 and account159['duplicateReplayUnchanged']
+            and all(k in str(account159['denials']) for k in ('参与率','T+1','交易限制','资金不足'))
+            and [r['width'] for r in d159['screens']]==[1440,390]
+            and all(r['position'][-4:]==['100','0','0','100'] and all(x in r['metrics'] for x in
+                ('98,803.41','1,175.00','97,628.41')) for r in d159['screens'])
+            and d159['viewerDenied'] and d159['summarySameBook'] and d159['readsUnchanged']
+            and d159['mismatchedClockWithheld'] and d159['accountPushHooks']==0,'主账资金守恒、限额或页面回读缺证')
     batch={}
     for ids,file,reason in [
+        (['SYS29'],file159,'腾讯历史未复权收盘价驱动隔离模拟账。部分成交、限价、量参与率、T+1、撤单解冻、重复成交、跨日卖出及含费余额由原账验证。双宽页面和模拟盘摘要同指纹同分值。无实盘推断。'),
         (['MD27'],file158,'诊断页按原编号、字段、接口、口径及受影响卡片反查。268项契约与原台账逐项核对。实际读取600519五日均线与跨四卡快照版本，趋势板块异常独立排除。写入只查契约，未将反查覆盖计为字段实值。'),
         (['RT081'],file153,'仅核板块 GET、POST 路由权限及异常边界。沿用收盘成功读回，匿名只读锁定，错误范围无副作用，编辑断线重试、归档及双宽回读真实 503。完整目录和成员采集仍由 FN081、FN082 单列。'),
         (['RT073'],file152,'历史刷新拒绝匿名、只读、错误方法与六类错误参数。双端断线后重试，核对冷启动磁盘复用、再次内存复用与真实联网取数，内存形态扫描保持同一证券、原始时点及根数。'),
