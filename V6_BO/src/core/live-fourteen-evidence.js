@@ -241,17 +241,17 @@ function marketCloseMeasures(code,history,bar,batch,now,session){
 }
 // Late retrieval is an independent retrospective receipt. The original
 // published-batch entry point continues to require same-session clocks.
-function delayedCloseMeasures(code,history,bar,quotes,now,session){
+function delayedCloseMeasures(code,history,bar,quotes,now,session,turnoverCheck){
  if(!Array.isArray(quotes)||!day(bar?.date))return null;
  const rows=quotes.filter(x=>x?.code===code);
  if(rows.length!==1||rows[0].canTrade!==false||rows[0].canNotify!==false||
     chinaDay(rows[0].receivedAt)<=bar.date||chinaDay(history?.receivedAt)<=bar.date)return null;
- const measure=reconcileClose(code,history,bar,{rows,at:rows[0].receivedAt},now,session,true);
+ const measure=reconcileClose(code,history,bar,{rows,at:rows[0].receivedAt},now,session,true,turnoverCheck);
  if(!measure)return null;
  const {publishedAt,snapshotVersion,...facts}=measure;
  return {...facts,delayedReceipt:true,receiptBasis:'later-retrieval-only'};
 }
-function reconcileClose(code,history,bar,batch,now,session,delayed){
+function reconcileClose(code,history,bar,batch,now,session,delayed,turnoverCheck){
  const date=bar?.date,publishedAt=batch?.at,historyReceivedAt=history?.receivedAt;
  if(!delayed&&(chinaDay(publishedAt)!==date||chinaDay(historyReceivedAt)!==date||
     typeof batch?.snapshotVersion!=='string'||!/^[a-f0-9]{64}$/.test(batch.snapshotVersion)))return null;
@@ -281,7 +281,21 @@ function reconcileClose(code,history,bar,batch,now,session,delayed){
  // Compare the dated THS receipt at the original Tencent reporting
  // precision. Keep each source's actual shares and CNY measurements.
  const other=history.src==='ths';
+ // Only a server-side scan witness may resolve the screening conflict.
+ // Never substitute the selected percentage into the original Tencent receipt.
+ let checked;
  if(other){
+  const witness=turnoverCheck;
+  const resolve=()=>{
+   if(!delayed||witness?.source!=='sina-hs_a'||witness.tradeDate!==date||witness.code!==code||
+      !/^[a-f0-9]{64}$/.test(witness.rawHash)||!stamp(witness.receivedAt)||witness.receivedAt>now||
+      witness.quoteTurnover!==row.turnover||witness.historyTurnover!==history.rows.at(-1).turnover||
+      witness.volumeShares!==history.rows.at(-1).reportedVolumeShares||
+      !['ths','tencent'].includes(witness.selectedSource)||!finite(witness.sinaTurnover)||
+      witness.turnover!==(witness.selectedSource==='ths'?witness.historyTurnover:witness.quoteTurnover))return null;
+   checked=witness;
+   return checked;
+  };
   const exact=history.rows.at(-1).reportedVolumeShares;
   // The Beijing feed reports to hundred yuan, Shanghai/Shenzhen to ten thousand.
   const cnyStep=/^(43|83|87|88|92)/.test(code)?100:10000;
@@ -289,7 +303,7 @@ function reconcileClose(code,history,bar,batch,now,session,delayed){
      history.amountMethod!=='reported'||original.amountStatus!=='reported'||
      !(original.amountYuan>0)||row.amountMethod!=='reported'||q.amountStatus!=='reported'||
      row.amountUnit!=='CNY'||row.amountConflict||row.amount%cnyStep!==0||Math.abs(row.amount-original.amountYuan)>cnyStep/2||
-     !require('./close-market-scan').evaluate(row,history,date,now))return null;
+     !require('./close-market-scan').evaluate(row,history,date,now,null,null,resolve))return null;
  }else if(q.volumeShares!==original.volumeShares)return null;
  // An explicitly reported zero with positive volume is a dispute, not
  // absence and never a verified amount. Keep it only in the review panel.
@@ -311,7 +325,7 @@ function reconcileClose(code,history,bar,batch,now,session,delayed){
  return {code,tradeDate:date,source:'tencent',scope:'market-close',historySource:history.src,
    ...(other?{historyVolumeShares:original.volumeShares,historyAmountYuan:original.amountYuan,
      volumeComparison:q.volumeShares===original.volumeShares?'exact':'rounded-lots'}:{}),quoteAt:row.quoteAt,receivedAt:row.receivedAt,
-   publishedAt,historyReceivedAt,availableAt:Math.max(publishedAt,historyReceivedAt),checkedAt:now,
+   publishedAt,historyReceivedAt,...(checked?{turnoverCheck:checked}:{}),availableAt:Math.max(publishedAt,historyReceivedAt,checked?.receivedAt||0),checkedAt:now,
    quoteRecordId:id,snapshotVersion:batch.snapshotVersion,price:q.price,volumeShares:q.volumeShares,floatCapYuan,
    amountYuan,amountUnit:'CNY',amountStatus,turnover,turnoverUnit:'percent',turnoverStatus,recomputedTurnover,
    retrospective:true,canTrade:false,canTrain:false,canNotify:false};
@@ -421,7 +435,7 @@ function closeReview(code,name,history,quote,now,archive,session){
  let delayed=null;
  if(chinaDay(quality.receivedAt)>date&&Array.isArray(archive?.quotes)&&typeof session==='function'){
    const bar=require('./stock-measurements').chartSeries(history,{code,session,now}).rows.at(-1);
-   delayed=delayedCloseMeasures(code,history,bar,archive.quotes,now,session);
+   delayed=delayedCloseMeasures(code,history,bar,archive.quotes,now,session,archive.turnoverCheck);
    if(delayed&&(delayed.quoteRecordId!==quote?.quoteRecordId||delayed.volumeShares!==quote.volumeShares||
       delayed.floatCapYuan!==quote.floatCap||quote.canTrade!==false||quote.canNotify!==false))delayed=null;
  }
@@ -482,7 +496,7 @@ function closeReview(code,name,history,quote,now,archive,session){
    if(delayed&&item.at)item.at=delayed.availableAt;
    item.invalidation='原始证据更正、撤回或交易日不一致时失效';
  }
- return {...result,comparisonVersion:1,...(delayed?{delayedReceipt:true,availableAt:delayed.availableAt}:{}),profitRatio,board,status:'available',tradeDate:date,quoteAt:quote.quoteAt,receivedAt:quote.receivedAt,
+ return {...result,comparisonVersion:1,...(delayed?.turnoverCheck?{turnoverCheck:delayed.turnoverCheck}:{}),...(delayed?{delayedReceipt:true,availableAt:delayed.availableAt}:{}),profitRatio,board,status:'available',tradeDate:date,quoteAt:quote.quoteAt,receivedAt:quote.receivedAt,
    inputSource:quote.quoteSource,quoteRecordId:quote.quoteRecordId,historyThrough:date,
    historySource:quality.source,historyPriceBasis:quality.priceBasis,historyReceivedAt:quality.receivedAt,
    evaluatedAt:now,minHits:evaluator.DEFAULTS.minHits,retrospective:true,canTrade:false,canNotify:false,canTrain:false};

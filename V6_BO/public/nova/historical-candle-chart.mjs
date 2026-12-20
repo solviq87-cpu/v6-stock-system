@@ -4,7 +4,7 @@ import {createCandleInspector} from './stock-timeline.js';
 
 // Presentation over checked original rows. No fetching, signal scoring or
 // history filling. Drawer callers retain their existing viewport default.
-export function historicalCandleChart(rows,events=[],onEvent,{selectedDate,onSelect,active,containerWidth,volumeUnit,intraday=false}={}) {
+export function historicalCandleChart(rows,events=[],onEvent,{selectedDate,onSelect,active,containerWidth,volumeUnit,readDailyReceipt,intraday=false}={}) {
  if(!rows.length)return empty('没有可绘制的真实 K 线','历史不足时不补画示意走势。');
  const viewport=Number.isFinite(containerWidth)&&containerWidth>0?Math.max(240,Math.min(960,containerWidth-20)):
   Math.max(240,Math.min(640,(document.querySelector('.fy-stock-drawer')?.clientWidth||globalThis.innerWidth||640)-64));
@@ -48,7 +48,7 @@ export function historicalCandleChart(rows,events=[],onEvent,{selectedDate,onSel
   geometry={vertical,horizontal,cursor,width,y};
  }
  paintWindow();
- const inspector=createCandleInspector(samples,{volumeUnit,selectedDate,onSelect,active,onIndex:(absolute,row)=>{
+ const inspector=createCandleInspector(samples,{volumeUnit,readDailyReceipt,selectedDate,onSelect,active,onIndex:(absolute,row)=>{
   if(absolute<offset||absolute>=offset+visible){
    offset=Math.max(0,Math.min(samples.length-visible,absolute-Math.floor(visible/2)));
    paintWindow();

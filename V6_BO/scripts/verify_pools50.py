@@ -19,7 +19,7 @@ POOLS = ('ranked quant auction intraday relay-first relay-second relay-next move
          'matches trend ztpre scan steady smallyang pre buzhang limits wash preseal shortline').split()
 
 
-def verify(browser, base, password, limits_only=False, navigation=False):
+def verify(browser, base, password, limits_only=False, navigation=False, fourteen=False):
     editor = browser.new_page(service_workers='block', viewport={'width': 1440, 'height': 900})
     viewer = browser.new_page(service_workers='block', viewport={'width': 390, 'height': 900},
                               has_touch=True, is_mobile=True)
@@ -86,6 +86,65 @@ def verify(browser, base, password, limits_only=False, navigation=False):
         page.on('pageerror', lambda error: errors.append(str(error)))
         open_page(page, role, credential)
         entry = base + '/nova/index.html#/'
+        if fourteen:
+            page.goto(entry+'opportunities/conditions')
+            pool=page.locator('[data-close-fourteen="'+snapshot+'"]')
+            url=f'myrules?scope=close&day={day}&snapshot={snapshot}'
+            if role=='view':
+                expect(page.locator('main')).to_contain_text('十四条件',timeout=45000)
+                assert not read(url,credential)['ok']
+                assert not pool.count()
+                receipts[role]={'privateResults':False}
+                continue
+            assert all(not read(url+q,credential)['ok'] for q in ['&offset=1','&day='+day,'&snapshot='+snapshot,'&force=1'])
+            rows=[]
+            for offset in range(0,meta['counts']['scored'],25):
+                with page.expect_response(lambda r:'/api/myrules?scope=close' in r.url,timeout=60000) as response:
+                    pool.get_by_role('button',name='核对十四条件' if offset==0 else '继续核对',exact=True).click(timeout=45000)
+                data=response.value.json()
+                assert data.get('ok') and data['offset']==offset and data['snapshotId']==snapshot,data.get('error')
+                assert all(data[k] is False for k in ['canTrade','canNotify','canTrain','decisionUsable'])
+                if offset==0:
+                    print('sample',str(data['items'][0])[:380],flush=True)
+                rows.extend(data['items'])
+                expect(pool.locator('[data-fourteen-code]')).to_have_count(len(rows),timeout=8000)
+                print('verified',len(rows),flush=True)
+            scores=[]
+            cursor=''
+            while True:
+                reply=read(f'strategy/dashboard?scope=close&day={day}&limit=100&cursor='+cursor,credential)
+                assert reply['snapshotId']==snapshot
+                scores+=reply['items']
+                if not reply['hasMore']:
+                    break
+                cursor=reply['nextCursor']
+            assert len(rows)==len(scores)==len({r['code'] for r in rows})
+            assert all(all(r[k]==s[k] for k in ('rank','code','quoteRecordId','price','score')) for r,s in zip(rows,scores))
+            verified=[r for r in rows if r['status']=='available']
+            assert verified
+            checks=[r['turnoverCheck'] for r in verified if r.get('turnoverCheck')]
+            for witness in checks:
+                line=pool.locator('[data-fourteen-code="'+witness['code']+'"]')
+                line.locator('summary').click()
+                expect(line).to_contain_text(witness['rawHash'])
+                analysis=read("analyze?code="+witness['code']+"&day="+day+"&snapshot="+snapshot,credential)
+                assert analysis['fourteenReview']['turnoverCheck']==witness
+            matched=verified[0]
+            line=pool.locator('[data-fourteen-code="'+matched['code']+'"]')
+            line.locator('summary').click()
+            expect(line).to_contain_text(matched['quoteRecordId'])
+            expect(line.locator('[data-fourteen-rule]')).to_have_count(14)
+            analysis=read("analyze?code="+matched['code']+"&day="+day+"&snapshot="+snapshot,credential)
+            original=analysis['fourteenReview']
+            assert all(original[k]==matched[k] for k in ['quoteRecordId','verdict','hits','known','unknown','historyReceivedAt'])
+            for a,b in zip(original['items'],matched['rules']):
+                assert a['i']==b['i'] and a['note']==b['note'] and b['state']==('unknown' if a.get('unknown') else 'hit' if a['ok'] else 'miss')
+            assert not errors,errors
+            receipts[role]=dict(snapshot=snapshot,total=len(rows),checked=len(verified),unavailable=len(rows)-len(verified),
+                verdicts={v:sum(x['verdict']==v for x in verified) for v in ('pass','fail','unknown')},
+                counts=[{v:sum(x['rules'][i]['state']==v for x in verified) for v in ('hit','miss','unknown')} for i in range(14)],
+                sample=matched,turnoverChecks=checks,wrongSelectorsDenied=4)
+            continue
         if navigation:
             page.goto(entry+'opportunities/matches')
             panel=page.locator('[data-close-scan="matches"]')
@@ -184,7 +243,7 @@ def verify(browser, base, password, limits_only=False, navigation=False):
                           'sample': {k: sample[k] for k in ('code', 'price', 'quoteAt', 'receivedAt', 'quoteSource', 'quoteRecordId', 'hit', 'unknown')},
                           'crossPoolIdentity': True, 'marketToScanLink': True, 'mismatchedCursorRejected': True,
                           'originalLimitPool': pair}
-    if navigation:
+    if navigation or fourteen:
         return dict(day=day,roles=receipts)
     return {'day': day, 'snapshotId': snapshot, 'market': meta['market'], 'counts': meta['counts'],
             'ruleCoverage': meta['ruleCoverage'], 'roles': receipts,
@@ -205,6 +264,7 @@ def main():
         parser.add_argument(name, type=Path)
     parser.add_argument('--limits-only', action='store_true', help='Verify the original limit pools without computing the historical scan')
     parser.add_argument('--navigation', action='store_true')
+    parser.add_argument('--fourteen', action='store_true')
     args = parser.parse_args()
     assert not args.report.exists()
     if args.limits_only:
@@ -231,7 +291,7 @@ def main():
                 raise TimeoutError('Temporary server did not start')
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=shutil.which('chromium'))
-                result = verify(browser, base, password, args.limits_only, args.navigation)
+                result = verify(browser, base, password, args.limits_only, args.navigation, args.fourteen)
                 browser.close()
             with args.report.open('x') as output:
                 json.dump(result, output, ensure_ascii=False, indent=2)

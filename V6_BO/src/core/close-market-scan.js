@@ -93,7 +93,9 @@ function reportedHistory(scan,historyDirs,code){
  const history=readBars(historyDirs[saved.index],code);
  if(history.code!==code||history.rows?.at(-1)?.date!==scan.day||barsHash(history)!==saved.hash)
   throw Error('日线归档已变化，请等候下一批核验');
- return {history,rows:history.rows,benchmark:scan.benchmark,marketContext:scan.contexts?.get(code),quote:saved.quote,snapshotId:scan.snapshotId,meta:{cacheLayer:'disk',targetDate:scan.day}};
+ // This check came from the same sealed scan as the quote and bar hash.
+ const turnoverCheck=scan.reconciled?.find(r=>r.code===code&&r.tradeDate===scan.day);
+ return {history,turnoverCheck,rows:history.rows,benchmark:scan.benchmark,marketContext:scan.contexts?.get(code),quote:saved.quote,snapshotId:scan.snapshotId,meta:{cacheLayer:'disk',targetDate:scan.day}};
 }
 function readBars(dir,code){
  return readBoundedJson(path.join(dir,code+'.json'),{maxBytes:2*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});

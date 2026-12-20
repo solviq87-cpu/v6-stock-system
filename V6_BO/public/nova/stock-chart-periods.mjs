@@ -68,3 +68,23 @@ export function stockMinutePeriod(raw,{code,day,period,now=Date.now()}){
  }
  return best;
 }
+
+export function dailyCandleReceipt(row,quality,{code,now=Date.now()}={}){
+ const basis=quality?.priceBasis;
+ const source=quality?.source;
+ const receivedAt=quality?.receivedAt;
+ if(!row||!['qfq','hfq','unadjusted'].includes(basis)||typeof source!=='string'||!source.trim()||
+    quality?.securityIdentity!=='matched'||[row.code,row.symbol].some(value=>value!=null&&value!==code)||
+    !Number.isSafeInteger(receivedAt)||receivedAt<=0||receivedAt>now)return null;
+ const comparable=basis==='qfq'&&row.periodComplete===true&&row.changeBasis==='qfq-adjacent-session'&&
+  Number.isFinite(row.adjustedPreviousClose)&&row.adjustedPreviousClose>0;
+ const shares=row.volumeStatus==='reported'&&Number.isSafeInteger(row.volumeShares)&&row.volumeShares>=0?row.volumeShares:null;
+ const unit={shares:'股',share:'股','股':'股',lots:'手',lot:'手','手':'手'}[row.volumeUnit];
+ const originalShares=shares!==null&&(unit==='股'&&row.volume===shares||row.reportedVolumeShares===shares);
+ const originalLots=shares!==null&&!originalShares&&unit==='手'&&Number.isFinite(row.volume)&&row.volume>=0&&row.volume*100===shares;
+ return {source,basis,receivedAt,comparable,previous:comparable?row.adjustedPreviousClose:null,
+  change:comparable&&Number.isFinite(row.chg)?row.chg:null,
+  changePct:comparable&&Number.isFinite(row.pct)?row.pct:null,
+  amplitude:comparable&&Number.isFinite(row.amp)?row.amp:null,
+  shares,originalShares,originalLots:originalLots?row.volume:null,volumeStatus:row.volumeStatus};
+}

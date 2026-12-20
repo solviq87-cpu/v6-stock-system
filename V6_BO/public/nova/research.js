@@ -1,5 +1,6 @@
 import {createCommandSelection} from './command-selection.mjs';
 import {labelUrl,labelFacts} from './close-labels.mjs';
+import {checkSectorPage,sectorFacts} from './close-scan-panel.mjs';
 import {createResearchReplay,replayTime,createEvidenceGapPanel} from './evidence-workbench.mjs';
 import {renderStrategyComparison,evidenceCoverageMeter,researchDisplayPhase} from './strategy-comparison-view.mjs';
 import {projectSixPatternReadout} from './native-pattern-readout.mjs';
@@ -973,6 +974,40 @@ export function directoryScopeReadout(rows,chosen){
  return {visible:selected.filter(key=>visible.has(key)).length,hidden:selected.filter(key=>!visible.has(key)).length,total:selected.length};
 }
 
+function closeSectorArchive(ctx){
+  const panel=workbench(ctx,'收盘行业归属','仅列同批收盘的封板与炸板池证券及行业。');
+  panel.action('读取收盘行业摘录',async turn=>{
+    const scan=ctx.state?.closeScan;
+    if(!sectorFacts(scan))throw Error('尚无可核对的收盘行业批次。');
+    const response=await request(ctx,'/api/research/public-sectors?'+new URLSearchParams({scope:'close',day:scan.day}));
+    if(!turn.current()||ctx.state?.closeScan?.snapshotId!==scan.snapshotId)
+      throw Error('收盘批次已变化，请重新读取。');
+    checkSectorPage(scan,response);
+    const r=response.result;
+    if(!Number.isSafeInteger(r.knownAt)||r.knownAt<=0||r.fullMarketVerified!==false||
+      r.members.some(m=>!/^\d{6}$/.test(m.code)||!['sealed','broken'].includes(m.kind)||typeof m.sector!=='string'||!m.sector.trim()))
+      throw Error('行业摘录缺少原始时点或证券归属。');
+    return response;
+  },{clearOnRead:true,render:data=>{
+    const r=data.result,industries=[...new Set(r.members.map(row=>row.sector))].sort();
+    const selector=select([['','所有行业'],...industries.map(name=>[name,name])]);
+    selector.setAttribute('aria-label','筛选摘录行业');
+    const rows=n('div'),count=n('p','', 'fy-muted');
+    function paint(){
+      const visible=r.members.filter(row=>!selector.value||row.sector===selector.value);
+      rows.replaceChildren(dataTable([['代码',m=>m.code],['证券',m=>m.name],['行业',m=>m.sector],
+        ['原池',m=>m.kind==='sealed'?'封板':'炸板']],visible));
+      count.textContent='当前摘录 '+visible.length+' / '+r.members.length+' 只';
+    }
+    selector.addEventListener('change',paint);paint();
+    return box(r.day+' · 收盘行业摘录',null,
+      facts([['来源','东财封板与炸板池、腾讯收盘行情'],['原始时点',clock(r.knownAt)],
+        ['封板池',r.sealed],['炸板池',r.broken],['收盘批次',data.snapshotId]]),
+      field('筛选摘录行业',selector),count,rows);
+  }});
+  return panel.body;
+}
+
 function sources(ctx){
   const root=n('div',undefined,'fy-stack'),code=symbolInput(ctx),provider=select([['auto','自动选择'],['eastmoney','东方财富'],['tencent','腾讯公开行情']]),days=input('number','120',{min:'30',max:'500',step:'1'});
   const quoteCode=symbolInput(ctx);
@@ -1025,7 +1060,15 @@ function sources(ctx){
     const key=board.category+':'+board.code,check=input('checkbox');check.checked=chosen.has(key);check.addEventListener('change',()=>{if(check.checked&&chosen.size>=6){check.checked=false;sectors.status.textContent='最多同时选择六个板块。';return;}if(check.checked)chosen.add(key);else chosen.delete(key);paintDirectoryScope();});choices.append(field(board.name+' · '+board.code,check));
   }paintDirectoryScope();}
   category.addEventListener('change',renderChoices);search.addEventListener('input',renderChoices);renderChoices();
-  function sectorRender(data){const r=data.result||data,rows=Array.isArray(r.catalogue)?r.catalogue:arr(r.catalogue?.records);if(Object.hasOwn(r,"catalogue")){catalogue=rows.filter(b=>['industry','concept'].includes(b.category)&&/^BK\d{4}$/.test(b.code));chosen.clear();renderChoices();}return evidenceTree(r);}
+  function sectorRender(data){
+    const r=data.result||data,rows=Array.isArray(r.catalogue)?r.catalogue:arr(r.catalogue?.records);
+    if(Object.hasOwn(r,'catalogue')){
+      catalogue=rows.filter(b=>['industry','concept'].includes(b.category)&&/^BK\d{4}$/.test(b.code));
+      const keys=new Set(catalogue.map(b=>b.category+':'+b.code));
+      chosen=new Set([...chosen].filter(key=>keys.has(key)));renderChoices();
+    }
+    return evidenceTree(r);
+  }
   // The original observation worker rejects concurrent capture. Do not queue
   // or replay writes. The user's click must follow this lane's release.
   const reading=n('p','正在读取已存板块，读取结束后可采集个股。','fy-note');
@@ -1035,11 +1078,11 @@ function sources(ctx){
     try{return await request(ctx,'/api/research/public-sectors');}
     finally{reading.hidden=true;}
   },{render:sectorRender,auto:true});
-  if(!ctx.readOnlyPreview)observe(sectors,'联网获取板块目录',()=>request(ctx,'/api/research/public-sectors',{}),{render:sectorRender});
-  if(!ctx.readOnlyPreview)observe(sectors,'采集已选板块',()=>{if(!chosen.size)throw Error('请先从目录选择板块。');return request(ctx,'/api/research/public-sectors',{boards:[...chosen].map(value=>{const [category,code]=value.split(':');return {category,code};})});},{render:sectorRender});root.append(sectors.body);return root;
+  if(!ctx.readOnlyPreview)observe(sectors,'联网获取板块目录',()=>request(ctx,'/api/research/public-sectors',{directoryOnly:true}),{render:sectorRender,clearOnRead:true});
+  if(!ctx.readOnlyPreview)observe(sectors,'采集已选板块',()=>{if(!chosen.size)throw Error('请先从目录选择板块。');return request(ctx,'/api/research/public-sectors',{boards:[...chosen].map(value=>{const [category,code]=value.split(':');return {category,code};})});},{render:sectorRender});root.append(sectors.body,closeSectorArchive(ctx));return root;
 }
 function memory(ctx){
-  const root=n('div',undefined,'fy-stack'),code=symbolInput(ctx),sector=input('text','',{placeholder:'BK1234',maxlength:'6'}),day=input('date'),memory=workbench(ctx,'个股研究记忆','原判断、后续证据与版本变化分开展示，同股数据不会替代别的股票。',[field('证券代码',code),field('板块代码（可选）',sector),field('证据日期（可选）',day)]);
+  const root=n('div',undefined,'fy-stack'),code=symbolInput(ctx),sector=input('text','',{placeholder:'BK1234',maxlength:'6'}),day=input('date'),memory=workbench(ctx,'个股研究记忆','读取原判断和版本记录。公开上下文需向东财采集所选日期的资料。',[field('证券代码',code),field('板块代码（可选）',sector),field('证据日期（可选）',day)]);
   let publicContext=null;
   memory.action('读取已归档记忆',()=>request(ctx,'/api/research/stock-memory?symbol='+symbolValue(code)),{render:data=>{
     const r=data.result||data;if(r.symbol!==code.value.trim())throw Error('返回股票与所选对象不一致。');return evidenceTree(r);
@@ -1067,12 +1110,16 @@ function memory(ctx){
     if(!turn.current())throw Error('研究对象已变化，请重新读取。');
     const context=data.result||data;
     checkContext(context,selected);
-    if(!context.tradeDate||!context.retrievedAt)throw Error('公开上下文缺少实际交易日或采集时点，未用于联动。');
+    if(context?.source!=='eastmoney'||context.researchOnly!==true||context.canTrade!==false||
+      context.canNotify!==false||symbol&&context.stockFlow?.symbol!==symbol||
+      sectorCode&&context.sectorFlow?.sectorCode!==sectorCode)
+      throw Error('公开上下文与所选证券、板块或来源不一致。');
+    if(!context.tradeDate||!Number.isSafeInteger(context.retrievedAt)||context.retrievedAt<=0||context.retrievedAt>Date.now())throw Error('公开上下文缺少实际交易日或采集时点，未用于联动。');
     const flows=[['市场',context.marketFlow],...(symbol?[[symbol,context.stockFlow]]:[]),...(sectorCode?[[sectorCode,context.sectorFlow]]:[])];
     const missingFlows=flows.filter(([,flow])=>!arr(flow?.records).some(r=>r.tradeDate===context.tradeDate&&Number.isFinite(r.mainNetInflow))).map(([name])=>name);
     linkedStudy.invalidate();publicContext=context;
     return {result:context,archive:data.archive,missingFlows};
-  },{render:data=>{
+  },{clearOnRead:true,render:data=>{
     const c=data.result;
     return box('公开资金核对 · '+c.tradeDate,'东财按订单大小估算，采集时间不代表源发布时间。',
       facts([['采集时点',clock(c.retrievedAt)],['同日主力净额缺项',data.missingFlows.join('、')||'未见缺项'],['归档指纹',data.archive?.hash]]),

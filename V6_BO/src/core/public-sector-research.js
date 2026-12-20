@@ -129,7 +129,7 @@ function dailyAdmission(snapshot, recordedAt) {
 }
 function readChain(root, asOf) {
   root = privatePath(root); const dir = privatePath(path.join(root, 'snapshots')), rawUsage = inventory(root);
-  const state = { latest: null, last: null, count: 0, bytes: 0, daily: new Map(), dailyRejected: [], repeatedDaily: 0, rawUsage };
+  const state = { latest: null, latestSelected: null, last: null, count: 0, bytes: 0, daily: new Map(), dailyRejected: [], repeatedDaily: 0, rawUsage };
   if (!fs.existsSync(dir)) return state;
   const allNames = fs.readdirSync(dir), verifiedRaw = new Map();
   let stagingBytes = 0;
@@ -152,6 +152,8 @@ function readChain(root, asOf) {
       event.previousHash !== (state.last?.snapshotHash ?? null) || !time(event.recordedAt) ||
       event.recordedAt < event.snapshot?.retrievedAt || state.last && (event.recordedAt < state.last.recordedAt || event.snapshot.retrievedAt < state.last.snapshot.retrievedAt)) throw Error('板块观察链完整性或真实时钟无效');
     validateSnapshot(event.snapshot);
+    if (Object.hasOwn(event, 'directoryOnly') && (event.directoryOnly !== true || event.snapshot.selection.length))
+      throw Error('目录观测的板块选择无效');
     for (const ref of event.snapshot.rawRefs) {
       if (!/^[a-f0-9]{64}$/.test(ref.rawHash) || !Number.isSafeInteger(ref.bytes) || ref.bytes < 1 || ref.bytes > LIMITS.rawBytes ||
         !time(ref.observedAt) || ref.observedAt < event.snapshot.startedAt || ref.observedAt > event.snapshot.retrievedAt) throw Error('原始响应引用无效');
@@ -165,6 +167,7 @@ function readChain(root, asOf) {
     state.last = event; state.count++;
     if (event.recordedAt <= asOf && event.snapshot.retrievedAt <= asOf) {
       state.latest = event;
+      if (event.snapshot.selection.length) state.latestSelected = event;
       const admission = dailyAdmission(event.snapshot, event.recordedAt);
       if (event.snapshot.dailyHistoryEligible && !admission.eligible) state.dailyRejected.push({ tradeDate: event.snapshot.tradeDate, recordedAt: event.recordedAt, reason: admission.reason });
       if (admission.eligible) {
@@ -188,7 +191,10 @@ function overlap(boards) {
   return edges;
 }
 function summarize(state, asOf) {
-  const snapshot = state.latest?.snapshot ?? null, selected = snapshot?.selection ?? [], scope = hash(selected);
+  const directoryEvent = state.latest;
+  const selectedEvent = directoryEvent?.directoryOnly ? state.latestSelected : directoryEvent;
+  const snapshot = selectedEvent?.snapshot ?? null;
+  const selected = snapshot?.selection ?? [], scope = hash(selected);
   const daily = [...state.daily.values()].filter(d => d.scope === scope).sort((a, b) => a.row.tradeDate.localeCompare(b.row.tradeDate));
   let dates = [], calendarReason = null, calendarMetadata = null;
   try {
@@ -204,10 +210,13 @@ function summarize(state, asOf) {
   } catch (error) { calendarReason = String(error.message); }
   const window = daily.filter(d => dates.includes(d.row.tradeDate));
   const relations = analyzeSectorRelations({ asOf, tradeDates: calendarReason ? [] : dates, history: window.map(d => d.row) });
-  const { catalogue, selection: _selection, rawRefs, ...current } = snapshot || {};
-  return { schemaVersion: 1, provider: PROVIDER, status: snapshot?.status ?? 'not-observed', selectionRequired: !selected.length,
-    catalogue: catalogue ?? { complete: false, records: [], categories: {} }, selection: selected,
-    current: snapshot ? { ...current, dailyHistoryAdmission: dailyAdmission(snapshot, state.latest.recordedAt) } : null,
+  const { catalogue: _catalogue, selection: _selection, rawRefs, ...current } = snapshot || {};
+  const directory = directoryEvent?.snapshot;
+  return { schemaVersion: 1, provider: PROVIDER, status: directory?.status ?? 'not-observed', selectionRequired: !selected.length,
+    catalogue: directory?.catalogue ?? { complete: false, records: [], categories: {} }, selection: selected,
+    ...(directoryEvent?.directoryOnly ? { directoryObservation: { status: directory.status, retrievedAt: directory.retrievedAt,
+      recordedAt: directoryEvent.recordedAt, snapshotHash: directoryEvent.snapshotHash, rawRefs: directory.rawRefs } } : {}),
+    current: snapshot ? { ...current, dailyHistoryAdmission: dailyAdmission(snapshot, selectedEvent.recordedAt) } : null,
     overlap: overlap(snapshot?.boards || []), relations,
     historyCoverage: { observedVersions: state.count, frozenDailyCount: daily.length, expectedSessions: dates.length,
       acceptedSessions: window.length, missingTradeDates: dates.filter(d => !window.some(w => w.row.tradeDate === d)),
@@ -227,9 +236,13 @@ async function capturePublicSectorResearch(root, options = {}, { fetchBoards = f
   const clock = typeof now === 'function' ? now : () => now, startedAt = clock();
   if (!time(startedAt) || typeof fetchBoards !== 'function') throw Error('研究采集时钟或来源函数无效');
   root = privatePath(root);
-  const initial = readChain(root, startedAt), previousSelection = initial.last?.snapshot.selection ?? [];
-  const selected = options.boards === undefined ? previousSelection : selection(options.boards);
+  if (options.directoryOnly !== undefined && (options.directoryOnly !== true || options.boards !== undefined))
+    throw Error('仅目录采集不能同时指定板块');
+  const directoryOnly = options.directoryOnly === true;
+  const initial = readChain(root, startedAt), previousSelection = initial.latestSelected?.snapshot.selection ?? [];
+  const selected = directoryOnly ? [] : options.boards === undefined ? previousSelection : selection(options.boards);
   if (options.boards !== undefined && !selected.length) throw Error('显式板块选择不能为空');
+  assertCurrent?.();
   const source = await fetchBoards(selected.length ? { boards: selected } : {}, { now: clock });
   const receivedAt = clock();
   if (!time(receivedAt) || !time(source?.startedAt) || source.startedAt < startedAt || source.retrievedAt > receivedAt || receivedAt < startedAt || receivedAt - startedAt > 55000 ||
@@ -251,9 +264,13 @@ async function capturePublicSectorResearch(root, options = {}, { fetchBoards = f
   for (let attempt = 0; attempt < 5; attempt++) {
     const recordedAt = clock(), state = readChain(root, recordedAt), latest = state.last;
     if (!time(recordedAt) || recordedAt < receivedAt || recordedAt - receivedAt > 60000 || latest && (recordedAt < latest.recordedAt || snapshot.retrievedAt < latest.snapshot.retrievedAt)) throw Error('板块研究观察或封存时点倒退或迟录');
-    if (encode(latest?.snapshot.selection ?? []) !== encode(previousSelection) && encode(latest?.snapshot.selection ?? []) !== encode(selected)) throw Error('并发板块选择已改变，拒绝覆盖');
-    if (latest && encode(latest.snapshot) === encode(snapshot)) return { ...summarize(state, recordedAt), changed: false, reused: true };
-    const payload = { schemaVersion: 1, revision: state.count + 1, previousHash: latest?.snapshotHash ?? null, recordedAt, snapshot };
+    const activeSelection = state.latestSelected?.snapshot.selection ?? [];
+    if (!directoryOnly && encode(activeSelection) !== encode(previousSelection) && encode(activeSelection) !== encode(selected))
+      throw Error('并发板块选择已改变，拒绝覆盖');
+    if (latest && (latest.directoryOnly === true) === directoryOnly && encode(latest.snapshot) === encode(snapshot))
+      return { ...summarize(state, recordedAt), changed: false, reused: true };
+    const payload = { schemaVersion: 1, revision: state.count + 1, previousHash: latest?.snapshotHash ?? null,
+      recordedAt, ...(directoryOnly ? { directoryOnly:true } : {}), snapshot };
     const event = { ...payload, snapshotHash: hash(payload) }, body = Buffer.from(encode(event));
     if (state.count >= LIMITS.observations || body.length > LIMITS.snapshotBytes || state.bytes + body.length > LIMITS.snapshotTotalBytes) throw Error('板块观察档案达到容量上限');
     if (publish(path.join(root, 'snapshots'), String(event.revision).padStart(6, '0') + '.json', body, assertCurrent))

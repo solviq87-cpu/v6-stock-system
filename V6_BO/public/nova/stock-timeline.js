@@ -76,9 +76,13 @@ export function stockDetailTabScrollDelta(left,right,itemLeft,itemRight){
 }
 
 // Read-only inspector for the exact normalized rows already drawn on the chart.
-export function createCandleInspector(rows,{volumeUnit,selectedDate,onSelect,onIndex,active=()=>true}={}){
+export function createCandleInspector(rows,{readDailyReceipt,volumeUnit,selectedDate,onSelect,onIndex,active=()=>true}={}){
  const date=h('strong',{class:'fy-candle-date'});
  const metrics=[['开盘','open'],['最高','high'],['最低','low'],['收盘','close'],[volumeUnit==='shares'?'成交量（股）':volumeUnit==='lots'?'成交量（手）':'成交量（原单位）','volume']];
+ if(readDailyReceipt)metrics.splice(-1,1);
+ const receiptLine=readDailyReceipt?h('p',{class:'fy-muted','data-candle-receipt':true}):null;
+ const measureLabels=[['前收','previous'],['涨跌额','change'],['涨跌幅','changePct'],['振幅','amplitude'],['成交量','shares']];
+ const receiptValues=readDailyReceipt?measureLabels.map(([label,key])=>({key,label,node:h('strong',{})})):[];
  const values=metrics.map(([label,key])=>({key,node:h('strong',{}),label}));
  const slider=h('input',{type:'range',min:0,max:Math.max(0,rows.length-1),step:1,'aria-label':'选择已返回的K线观测',disabled:rows.length<2});
  let index=candleSelectionIndex(rows,selectedDate);
@@ -86,7 +90,7 @@ export function createCandleInspector(rows,{volumeUnit,selectedDate,onSelect,onI
  const next=h('button',{type:'button',class:'fy-button quiet','aria-label':'下一根K线',onClick:()=>select(index+1,true)},'下一根');
  const count=h('small',{class:'fy-candle-count'});
  const host=h('section',{class:'fy-candle-inspector','aria-label':'历史K线逐根核对'},h('div',{class:'fy-candle-heading'},h('span',{},'历史观测'),date,count),
-  h('dl',{class:'fy-candle-values'},values.map(({label,node})=>h('div',{},h('dt',{},label),h('dd',{},node)))),
+  h('dl',{class:'fy-candle-values'},[...values,...receiptValues].map(({label,key,node})=>h('div',{'data-candle-field':key},h('dt',{},label),h('dd',{},node)))),receiptLine,
   h('div',{class:'fy-candle-nav'},prev,slider,next));
  function select(i,user=false){
   if(!rows.length||!Number.isFinite(i)||!active())return false;
@@ -94,6 +98,21 @@ export function createCandleInspector(rows,{volumeUnit,selectedDate,onSelect,onI
   const row=rows[index];date.textContent=row.date;
   count.textContent=(index+1)+' / '+rows.length;
   for(const {key,node} of values){const value=row[key];node.textContent=Number.isFinite(value)?format(value,key==='volume'&&Number.isInteger(value)?0:2):'待核验';}
+  if(readDailyReceipt){
+   const receipt=readDailyReceipt(row.date);
+   const basis={qfq:'前复权',hfq:'后复权',unadjusted:'未复权'};
+   receiptLine.textContent=receipt?[receipt.source,basis[receipt.basis],'原取得 '+dateTime(receipt.receivedAt),
+    receipt.comparable?'前收取同口径上一交易日收盘':'同口径前收未核实'].join(' · '):'证券、复权口径或原取得时点待核实';
+   const exact=value=>value.toLocaleString('zh-CN',{maximumFractionDigits:6});
+   for(const {key,node} of receiptValues){
+    const value=receipt?.[key];
+    if(key==='shares'){
+     node.textContent=!Number.isSafeInteger(value)?(receipt?.volumeStatus==='conflict'?'单位或数量冲突':'未知'):
+      receipt.originalShares?exact(value)+' 股（原报）':
+       Number.isFinite(receipt.originalLots)?exact(receipt.originalLots)+' 手（原报） · '+exact(value)+' 股':exact(value)+' 股';
+    }else node.textContent=Number.isFinite(value)?exact(value)+(key==='changePct'||key==='amplitude'?'%':' 元'):'未知';
+   }
+  }
   slider.value=String(index);slider.setAttribute('aria-valuetext',row.date+' · 收盘 '+(Number.isFinite(row.close)?format(row.close):'待核验'));
   prev.disabled=index===0;next.disabled=index===rows.length-1;
   onIndex?.(index,row);if(user)onSelect?.(row.date);return true;

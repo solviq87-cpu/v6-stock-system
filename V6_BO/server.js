@@ -25884,7 +25884,9 @@ function handle(req, res, u, body) {
       return reject(400,'投资助手摘要不接受额外筛选条件');
     if(p==='/api/signals/evidence'&&['code','date','id','limit'].some(k=>keys.getAll(k).length>1))
       return reject(400,'同一次读取只能指定一组证券及信号证据');
-    if(p==='/api/close-review-evidence'&&(['list','date','retained'].some(k=>keys.getAll(k).length>1)||
+    if(p==='/api/close-review-evidence'&&(['list','date','retained','view'].some(k=>keys.getAll(k).length>1)||
+       keys.get('view')==='relay'&&(keys.get('retained')!=='1'||!keys.has('date')||
+          [...keys.keys()].some(k=>!['view','retained','date','token'].includes(k)))||
        keys.get('list')==='1'&&(keys.has('date')||keys.has('retained'))))
       return reject(400,'请分别查询复盘日期列表和指定交易日的证据');
     bindReadRole(req.__tok);
@@ -26478,6 +26480,16 @@ function handle(req, res, u, body) {
     return _npSend();
   }
   // 用户的「十四条」选股体系：GET 看结果，POST 立即重扫
+  if(p==='/api/myrules'&&u.searchParams.has('scope')){
+    res.setHeader('Cache-Control','private, no-store');
+    if(!requireEditor(res,req.__tok,req))return;
+    if(req.method!=='GET'||u.searchParams.has('token')&&u.searchParams.get('token')!==req.__tok)
+      return json(res,{ok:false,error:'仅允许同一编辑会话读取收盘条件'});
+    bindReadRole(req.__tok);
+    const dirs=(process.env.V6_CLOSE_HISTORY_DIR||'').split(path.delimiter).filter(Boolean);
+    return require('./src/server/close-fourteen-page').readPage(closeScanRuntime,u.searchParams,dirs,measureSession)
+      .then(data=>json(res,data,req),()=>json(res,{ok:false,error:'本批收盘条件或页码未能核对，请刷新后重试'},req));
+  }
   if (p === '/api/myrules' && (req.method === 'GET' || req.method === 'POST')) {
     let mrTok = '';
     try { mrTok = req.method === 'POST' ? ((JSON.parse(body || '{}') || {}).token || '') : ((u.searchParams && u.searchParams.get('token')) || ''); } catch {}
@@ -26976,7 +26988,7 @@ function handle(req, res, u, body) {
     };
     try{
       out.fourteenReview=require('./src/core/live-fourteen-evidence').closeReview(code,out.name,history,currentQuote,Date.now(),
-        {meta:S.ztReviewPoolMeta,rows:S.ztReviewPool,groups:S.ztBySector,groupDay:S.ztDay,quotes},measureSession);
+        {meta:S.ztReviewPoolMeta,rows:S.ztReviewPool,groups:S.ztBySector,groupDay:S.ztDay,quotes,turnoverCheck:archived?.turnoverCheck},measureSession);
     }catch{
       out.fourteenReview={status:'unavailable',reason:'十四条件复算未完成',retrospective:true,canTrade:false,canNotify:false,canTrain:false};
     }
@@ -28680,7 +28692,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     }
     if(!['GET','POST'].includes(req.method))return reply(405,{ok:false,error:'仅允许GET或POST'});
     if(Buffer.byteLength(body||'','utf8')>8192)return reply(413,{ok:false,error:'板块请求超过8KiB'});
-    let input={};if(req.method==='POST')try{const b=JSON.parse(body||'{}');if(!b||Array.isArray(b)||typeof b!=='object')throw Error();input={boards:b.boards};}catch{return reply(400,{ok:false,error:'需要板块选择对象'});}
+    let input={};if(req.method==='POST')try{const b=JSON.parse(body||'{}');if(!b||Array.isArray(b)||typeof b!=='object')throw Error();input={boards:b.boards,directoryOnly:b.directoryOnly};}catch{return reply(400,{ok:false,error:'需要板块选择对象'});}
     return require('./src/server/stock-observation-job').runStockObservationJob(input,{...stockObservationOptions(),action:req.method==='GET'?'read-public-sectors':'capture-public-sectors'},
       req.method==='POST'?{authorize:()=>isEditorReq(req,req.__tok)}:{})
       .then(result=>reply(result.ok?200:result.httpStatus||422,result));
@@ -29625,16 +29637,19 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       return reply(404,{ok:false,error:'请选择已收盘的交易日'});
     }
     const study=process.env.V6_ISOLATED_BOOT_SMOKE==='1'?{peek:d=>dabankeReview.peek(d),refresh:d=>dabankeReview.peek(d)}:dabankeReview;
-    const pairedArchive=u.searchParams.get('view')==='paired'?history.retainedClose(day,readCloseReviewEvidence,study,previousResearchDay(day)):null;
+    const relay=u.searchParams.get('view')==='relay';
+    const paired=relay||u.searchParams.get('view')==='paired';
+    const pairedArchive=paired?history.retainedClose(day,readCloseReviewEvidence,study,previousResearchDay(day)):null;
     const load=pairedArchive?.poolPair?.compatible?Promise.resolve(pairedArchive):
       u.searchParams.get('retained')==='1'?Promise.resolve(history.retainedClose(day,readCloseReviewEvidence,study)):history.selectedClose({day,latest,recent,previousDay:previousResearchDay,seatsReady:day!==todayDate||minute>=1080,
       readCore:readCloseReviewEvidence,readStudy:study,serveAfterMs:350});
     return load.then(async result=>{
       if(!result)return reply(recent.includes(day)?503:404,{ok:false,error:recent.includes(day)?'公开渠道尚未返回这一天的收盘回执':'服务端尚未归档该交易日的复盘'});
-      if(u.searchParams.get('view')==='paired'){
+      if(paired){
         const state=sharedMarketRead('state',isEditorReq(req,''));
         const context=require('./src/core/local-close-breadth').localReviewContext(state,process.env.V6_LOCAL_BREADTH_DIR);
-        const evidence=require('./src/core/close-review-evidence').pairedClosePrices(result,context,day);
+        const evidence=relay?require('./src/core/relay-close-review').relayCloseReview(result,context,day):
+          require('./src/core/close-review-evidence').pairedClosePrices(result,context,day);
         return reply(200,evidence?{ok:true,result:evidence}:{ok:false,error:'收盘两池与独立行情未能逐股核对'});
       }
       const extraFacts=result.dabanke?require('./src/research/dabanke-review').stockFacts(result.dabanke,Date.now()):null;

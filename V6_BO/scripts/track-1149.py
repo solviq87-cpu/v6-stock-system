@@ -712,8 +712,35 @@ def build():
                 and templates['revisions']==presets['revisions']==[1,2,3]
                 and templates['staleRejected'] and templates['deleteReused'] and templates['removed'],
                 '模板恢复、冲突拒绝或删除重放不符')
+    price_file,prices=receipt('price-receipts')
+    require([(r['role'],r['width']) for r in prices]==[('edit',1440),('view',375)],'日线双身份不全')
+    for r in prices:
+        bars={(v['symbol'],v['date']):v for v in r['checks'] if 'readout' in v}
+        require(not r['failures'] and len(bars)==6 and sum(v.get('missingPreviousClose')=='visible' for v in r['checks'])==2
+                and all(bars[sym,day]['source']==source and '前复权' in bars[sym,day]['receipt']
+                        and all(bars[sym,day]['readout'][key] for key in ('previous','change','changePct','amplitude','shares'))
+                        for sym,source in [('000586','ths'),('688049','ths'),('600000','tx')]
+                        for day in ['2026-12-17','2026-12-18'])
+                and '17,144,773 股' in bars['688049','2026-12-18']['readout']['shares']
+                and '494,765 手' in bars['600000','2026-12-18']['readout']['shares'],'历史前收、日变动或原报股手缺失')
+    relay_file,relay=receipt('relay-receipts')
+    sector_file,directory=receipt('sectors-receipts')
+    fourteen_file,conditions=receipt('fourteen-receipts')
+    edit=conditions['roles']['edit']
+    require(conditions['day']==relay['day']=='2026-12-18' and relay['anonymousDenied'] and relay['excludedBroken']==17
+            and all([relay['roles'][role]['pools'][k]['rows'] for k in ('POOL05','POOL06','POOL07')]==[40,8,10]
+                    for role in ['view','edit']),'接力板位或排除不符')
+    for width in ('1440','390'):
+        sector=directory['widths'][width]
+        require(sector['snapshotId']==edit['snapshot'] and sector['members']==67 and sector['sealed']==50 and
+                sector['broken']==17 and sector['researchPosts']==0 and len(sector['filteredMembers'])==4,'行业摘录归属不符')
+    require(edit['total']==edit['checked']==510 and edit['unavailable']==0 and len(edit['counts'])==14
+            and {w['code'] for w in edit['turnoverChecks']}=={'002361','002870','002931'}
+            and all(sum(c.values())==510 for c in edit['counts']) and edit['verdicts']['unknown']==510
+            and edit['wrongSelectorsDenied']==4 and not conditions['roles']['view']['privateResults'],'收盘条件分母或权限不符')
     batch={}
     for ids,file,reason in [
+        (['MD20','MD33'],price_file,'双身份三股旧档与原报日线核对前收、涨跌额、涨幅、振幅、交易日与来源，首根无前收显示未知'),
         (['UI10'],template_file,'双宽原档案恢复版本 1 至 3，证据工作台拒绝旧版本删除，重放不新增版本'),
         (['FN048','FN049','FN053'],settings_file,'双宽编辑界面读取当前在线设备、未绑定标识和收件箱，空同步和损坏仅临时实例演练，未发布'),
         (['ACT02','ACT04','ACT07'],navigation_file,'双宽双身份筛选、展开、个股跳转、浏览器返回前进及页内返回，按同批恢复'),
@@ -735,6 +762,10 @@ def build():
              'C24':study_file,'C40':study_file,'FN087':study_file,'C30':links_file}
     partial.update(dict.fromkeys(pool['originalIds'],pool_file))
     partial.update(dict.fromkeys(['FN038','FN039','FN043','C10','C27'],maintenance_file))
+    partial.update(dict.fromkeys(['MD19','MD21'],price_file))
+    partial.update(dict.fromkeys(['POOL05','POOL06','POOL07'],relay_file))
+    partial.update(dict.fromkeys(directory['remaining'],sector_file))
+    partial['POOL09']=fourteen_file
     result = []
     for k, r in tasks.items():
         entry = dict(id=k, signed=k in signed)

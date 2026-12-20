@@ -1,0 +1,61 @@
+{
+  "scope": "retained close review in disposable browser",
+  "widths": {
+    "1440": {
+      "day": "2026-12-18",
+      "snapshotId": "d16ddebc0da9cd5a4400d9cf",
+      "source": "eastmoney+tencent",
+      "knownAt": 1797724923428,
+      "sealed": 50,
+      "broken": 17,
+      "members": 67,
+      "originalDirectoryStatus": "not-observed",
+      "filteredIndustry": "IT服务Ⅱ",
+      "filteredMembers": [
+        "300078",
+        "002609",
+        "002368",
+        "002642"
+      ],
+      "researchPosts": 0
+    },
+    "390": {
+      "day": "2026-12-18",
+      "snapshotId": "d16ddebc0da9cd5a4400d9cf",
+      "source": "eastmoney+tencent",
+      "knownAt": 1797724923428,
+      "sealed": 50,
+      "broken": 17,
+      "members": 67,
+      "originalDirectoryStatus": "not-observed",
+      "filteredIndustry": "IT服务Ⅱ",
+      "filteredMembers": [
+        "300078",
+        "002609",
+        "002368",
+        "002642"
+      ],
+      "researchPosts": 0
+    }
+  },
+  "directoryOnlyTransport": {
+    "fixtureOnly": true,
+    "wireRequests": [
+      "directory",
+      "directory"
+    ],
+    "retainedSelected": 2,
+    "retainedDaily": 1,
+    "archiveUnchanged": true,
+    "deniedWithoutRequest": [
+      "mixed-scope",
+      "revoked-authority"
+    ]
+  },
+  "remaining": {
+    "FN081": "original complete current board archive absent",
+    "FN082": "authentic current directory response absent",
+    "FN083": "same-time complete constituent archive absent",
+    "FN086": "same-day cited board and individual flow archives absent"
+  }
+}

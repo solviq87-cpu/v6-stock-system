@@ -1,7 +1,8 @@
 import {newsRiskFacts} from './news-risk-receipt.mjs';
-import {stockChartPeriods,isMinuteChart,historicalStockPeriod,stockMinutePeriod} from './stock-chart-periods.mjs';
+import {stockChartPeriods,isMinuteChart,historicalStockPeriod,stockMinutePeriod,dailyCandleReceipt} from './stock-chart-periods.mjs';
 import {computeOscillators} from './muse-oscillators.mjs';
 import {stockCloseBinding,closeStockUrl,checkCloseStock} from './stock-close-binding.mjs';
+import {mountFourteen} from './close-fourteen.mjs';
 import {digestUrl,digestFacts,bindScan,matchedCloseMarket,scanFacts} from './close-scan-panel.mjs';
 import {writeWatch} from './account-write.mjs';
 import {SCAN_STAGE_LABELS as stages} from './producer-review-contract.mjs';
@@ -1111,7 +1112,9 @@ export function renderOpportunities(route,ctx) {
    h('div',{class:'fy-opportunity-toolbar'},field('观察池',selector),search,field('范围',boardSelect),field('排序',sortSelect),refreshResults),status);
  }
  view.append(summaryView,body,loadMore);
+ if(active[0]==='relay-next')view.append(relayClosePanel(ctx,'relay-next'));
  if(['matches','quant'].includes(active[0]))bindScan(view,ctx,active[3]);
+ if(active[0]==='conditions')mountFourteen(view,ctx);
  if(active[0]==='limits')view.append(limitPoolCloseReceipt(ctx));
  if(active[0]==='scan'){
   const proof=h('div');
@@ -1623,6 +1626,61 @@ export function renderAllOpportunities(ctx) {
  const refreshDecision=()=>ctx.loadDecisionCenter?.().catch(()=>paint());
  ctx.onState?.(()=>{paint();loadRemote();refreshDecision();});paint();loadRemote();refreshDecision();return view;
 }
+function relayClosePanel(ctx,key){
+ const status=h('p',{class:'fy-muted',role:'status'}),result=h('div');
+ const wanted=key==='relay-first'?1:key==='relay-second'?2:null;
+ const title=wanted===1?'首板收盘记录':wanted===2?'二板收盘记录':'连板收盘记录';
+ const read=button('核对'+title,async()=>{
+  const day=closeSessionDay(ctx.state);
+  if(!day||read.disabled)return;
+  read.disabled=true;
+  result.replaceChildren();
+  status.textContent='正在核对同日封板与板位…';
+  try{
+   const data=await ctx.api('/api/close-review-evidence?view=relay&retained=1&date='+day,{signal:ctx.signal});
+   if(ctx.signal.aborted||closeSessionDay(ctx.state)!==day)return;
+   const r=data.result,closeAt=Date.parse(day+'T15:00:00+08:00');
+   const count=n=>Number.isSafeInteger(n)&&n>=0;
+   if(!r||r.day!==day||r.source!=='eastmoney+tencent'||r.levelBasis!=='eastmoney-reported-consecutive-limits'||
+      r.historicalOnly!==true||['canTrade','canNotify','decisionUsable','intradayTimeVerified','fullMarketVerified'].some(k=>r[k]!==false)||
+      ![r.sealed,r.excludedBroken,r.unknownLevel].every(count)||
+      ![r.poolReceivedAt,r.knownAt].every(n=>Number.isSafeInteger(n)&&n>=closeAt&&n<=Date.now())||r.poolReceivedAt>r.knownAt||
+      !Array.isArray(r.counts)||!Array.isArray(r.items)||r.items.length+r.unknownLevel!==r.sealed||
+      new Set(r.items.map(x=>x.code)).size!==r.items.length)throw Error('收盘接力回执无法核对');
+   const levels=new Map();
+   for(const x of r.items){
+    if(!/^\d{6}$/.test(x.code)||x.kind!=='sealed'||!count(x.level)||x.level===0||
+       !Number.isFinite(x.price)||x.price<=0||!Number.isFinite(x.pct)||
+       !Number.isSafeInteger(x.quoteAt)||!Number.isSafeInteger(x.receivedAt)||
+       x.quoteAt<closeAt||x.quoteAt>=closeAt+9*3600000||x.quoteAt>x.receivedAt||x.receivedAt>r.knownAt||
+       x.breakCount!==null&&!count(x.breakCount))throw Error('收盘接力逐股记录无法核对');
+    levels.set(x.level,(levels.get(x.level)||0)+1);
+   }
+   if(r.counts.length!==levels.size||r.counts.some((x,i)=>x.count!==levels.get(x.level)||i>0&&x.level<=r.counts[i-1].level))
+    throw Error('板位汇总与原池记录不一致');
+   const rows=r.items.filter(x=>wanted?x.level===wanted:x.level>=2);
+   status.textContent=day+' · 东财封板 '+r.sealed+' 只 · 开板另列 '+r.excludedBroken+' 只 · 板位待核 '+r.unknownLevel+' 只';
+   result.replaceChildren(
+    h('p',{class:'fy-muted'},'东财原池板位 · 腾讯同股收盘价核对 · 原池接收 '+dateTime(r.poolReceivedAt)+'。仅供盘后复核。'),
+    rows.length?h('details',{class:'fy-details'},h('summary',{},'查看'+title+'（'+rows.length+' 只）'),rows.map(x=>
+     h('p',{'data-relay-close-code':x.code,'data-relay-level':x.level},x.code+' '+x.name+' · '+x.level+' 板 · '+format(x.price)+' 元 · '+
+      (x.industry||'行业待核')+' · '+(x.breakCount==null?'开板次数待核':x.breakCount?'东财报开板 '+x.breakCount+' 次，关注承接':'东财报开板 0 次')+
+      ' · 腾讯 '+dateTime(x.quoteAt)))):h('p',{class:'fy-muted'},'本批原封板档未列出可核对的该板位记录。'));
+  }catch(error){if(!ctx.signal.aborted&&closeSessionDay(ctx.state)===day)status.textContent=error.message;}
+  finally{read.disabled=false;}
+ },'quiet');
+ const panel=h('section',{class:'fy-panel fy-stack','aria-label':title},h('h2',{},title),read,status,result);
+ let day=null;
+ function sync(){
+  const next=closeSessionDay(ctx.state);
+  panel.hidden=!next;
+  if(day!==next){day=next;status.textContent='';result.replaceChildren();}
+ }
+ sync();
+ ctx.onState?.(sync);
+ return panel;
+}
+
 export function renderRelayCard(ctx,key) {
  const pool=POOLS.find(pool=>pool[0]===key),output=h('div'),message=h('p',{class:'fy-note',role:'status'});
  const expiry=createExpiryRepaint({signal:ctx.signal,repaint:paint});
@@ -1650,7 +1708,7 @@ export function renderRelayCard(ctx,key) {
   }catch(error){if(!ctx.signal?.aborted)ctx.notify(error.message,'error');}
   finally{refreshButton.disabled=false;}
  },'primary');
- const view=h('div',{class:'fy-stack'},h('header',{class:'fy-view-heading'},h('h1',{},pool[1])),simpleNavigation(ctx,key),refreshButton,message,output,advancedPools(ctx));
+ const view=h('div',{class:'fy-stack'},h('header',{class:'fy-view-heading'},h('h1',{},pool[1])),simpleNavigation(ctx,key),refreshButton,message,output,relayClosePanel(ctx,key),advancedPools(ctx));
  ctx.onState?.(paint);paint();return view;
 }
 export function reviewDate(value) {
@@ -1900,6 +1958,7 @@ export function quoteCrossCheckPanel(ctx,readCode,signal=ctx.signal) {
 
 export function createStockDrawer(ctx) {
  let chartInspectionDate=null;
+ const dailyReceipts=new Map();
  let historyVolumeUnit='',historySource='',historyBasis='',historyReceivedAt=null,historyTimeIssue='',controller=null,code='',row=null,boundEvidence=false,displayedQuoteAt=null,displayedObservation=null,quotePrefix='',marketQuoteAtOpen=null,period='day',tab='chart',daily=[],generation=0,previousFocus=null,historyLoading=false,loadQueued=false;
  let leadershipKey='',verifyingLeadership=false,historyPending=false,minutesPending=false,minutesError='',offlineTheme='',archived=new Map(),livePoints=new Map(),themes=[],chartDay='';
  let study=null,studyRequest=null,minuteRows=[],historyError='',historyIdentity='',historyMore=false;
@@ -2105,7 +2164,8 @@ export function createStockDrawer(ctx) {
     chart(bars,period==='day'?events:[],selectMarker,{selectedDate:chartInspectionDate,onSelect:date=>{
      if(!chartActive())return;chartInspectionDate=date;
      updateIndicators(date);
-    },active:chartActive,intraday:minute,volumeUnit:minute?'shares':historyVolumeUnit}));
+    },active:chartActive,intraday:minute,volumeUnit:minute?'shares':historyVolumeUnit,
+      readDailyReceipt:period==='day'?date=>dailyReceipts.get(date):undefined}));
    updateReadout(minuteSlot,intraday());
    body.replaceChildren(...[controls,historyEvidence,status&&note(status),
     ...(bars.length?[plot]:[]),indicatorView,markOutput,
@@ -2251,7 +2311,11 @@ export function createStockDrawer(ctx) {
     const sameUnit=['shares','lots'].includes(unit)&&rows.every(r=>r.volumeUnit===unit);
     if(daily.length&&historyVolumeUnit!==(sameUnit?unit:''))throw Error('更早记录的成交量单位不一致');
     historyVolumeUnit=sameUnit?unit:'';
+    const originals=new Map();
+    for(const bar of rows)if(bar?.date)originals.set(bar.date,originals.has(bar.date)?null:bar);
     const observed=aggregate(rows,'day').filter(b=>!cutoff||b.date<=cutoff).map(bar=>({...bar,...amounts.get(bar.date)}));
+    for(const bar of observed)if(!dailyReceipts.has(bar.date))
+     dailyReceipts.set(bar.date,dailyCandleReceipt(originals.get(bar.date),quality,{code}));
     if(!observed.length)break;
      const facts=stockDailyFacts({code,rows:observed,quality:quality||{},source:result.source,day:chartDay,now:Date.now()});
      if(facts&&(!dailyFacts||facts.date>=dailyFacts.date))dailyFacts=facts;
@@ -2274,11 +2338,11 @@ export function createStockDrawer(ctx) {
      const history=receiptKnown?daily.filter(b=>
       !(b.date===quality?.tradeDate&&quality.dailyBarFinalityUsable===false)&&
       (b.date<new Date(received+28800000).toISOString().slice(0,10)||Date.parse(b.date+'T15:10:00+08:00')<=received)):daily;
-     const last=history.at(-1),prev=history.at(-2);
+     const last=history.at(-1),receipt=dailyReceipts.get(last?.date);
      if(last?.close>0){
-      const pct=prev?.close>0?(last.close/prev.close-1)*100:null;
+      const pct=receipt?.changePct;
       quote.hidden=false;meta.hidden=false;quote.replaceChildren(h('strong',{},format(last.close)),Number.isFinite(pct)?h('span',{class:direction(pct)},percent(pct)):h('small',{},'缺同口径前收'));
-      meta.textContent=last.date+' · '+(receiptKnown?'最近收盘':'历史日线记录')+' · '+historySource+' · '+(receiptKnown?'原取得 '+dateTime(received):historyTimeIssue)+(prev?.date?' · 较 '+prev.date+(receiptKnown?' 收盘':' 原记录'):'');
+      meta.textContent=last.date+' · '+(receiptKnown?'最近收盘':'历史日线记录')+' · '+historySource+' · '+(receiptKnown?'原取得 '+dateTime(received):historyTimeIssue)+(receipt?.comparable?' · 同口径前收 '+format(receipt.previous)+' 元':' · 同口径前收未知');
      }
     }
     if(daily.length===previous)break;
@@ -2415,8 +2479,8 @@ export function createStockDrawer(ctx) {
  }
  let readBinding=()=>null;
  async function open(nextCode,nextRow,trigger) {
-  dailyFacts=null;
-  if(!/^\d{6}$/.test(nextCode))return;previousFocus=trigger||document.activeElement;generation++;controller?.abort();controller=new AbortController();code=nextCode;boundEvidence=nextRow?.code===nextCode;row=(boundEvidence?nextRow:ctx.findStock(nextCode))||{code:nextCode};daily=[];historySource='';historyBasis='';historyReceivedAt=null;historyTimeIssue='';historyLoading=false;loadQueued=false;period='day';tab='chart';chartInspectionDate=null;
+  if(!/^\d{6}$/.test(nextCode))return;
+  dailyFacts=null;dailyReceipts.clear();previousFocus=trigger||document.activeElement;generation++;controller?.abort();controller=new AbortController();code=nextCode;boundEvidence=nextRow?.code===nextCode;row=(boundEvidence?nextRow:ctx.findStock(nextCode))||{code:nextCode};daily=[];historySource='';historyBasis='';historyReceivedAt=null;historyTimeIssue='';historyLoading=false;loadQueued=false;period='day';tab='chart';chartInspectionDate=null;
   const baseline=row.historicalStrategyArchive?null:ctx.findStock(nextCode),baselineAt=quoteAt(baseline);
   const state=ctx.state||{},quoteDay=quoteAt(row)||baselineAt;
   const selection=row,signal=controller.signal;
@@ -2442,7 +2506,7 @@ export function createStockDrawer(ctx) {
   if(row.historicalClose){shortline.replaceChildren();shortline.hidden=true;}
   else void checkShortline(nextCode,row,controller.signal,generation);
  }
- return {element:h('div',{class:'fy-drawer-layer'},overlay,drawer),open,close,update,isOpen:()=>!drawer.hidden,clear:()=>{close();code='';row=null;daily=[];title.textContent='';quote.replaceChildren();meta.textContent='';body.replaceChildren();}};
+ return {element:h('div',{class:'fy-drawer-layer'},overlay,drawer),open,close,update,isOpen:()=>!drawer.hidden,clear:()=>{close();code='';row=null;daily=[];dailyReceipts.clear();title.textContent='';quote.replaceChildren();meta.textContent='';body.replaceChildren();}};
 }
 
 export function forwardObservationPanel(tracking){
