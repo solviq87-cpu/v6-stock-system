@@ -1690,8 +1690,22 @@ def build():
                 and model132['generatedAt']<=r['recordedAt']<origin132['freezeDeadline']
                 and r['status']=='pending' and r['actual'] is None and r['absoluteError'] is None,
                 '封存报告逐期限回读、独立复算或未到期状态错误')
+    file133,d133=receipt('original-bars')
+    obs133,new133=d133['observation'],d133['latest']
+    last133,added133=d133['last'],d133['firstAdded']
+    require(d133['symbol']==origin132['symbol'] and obs133['observationHash']==origin132['observationHash']
+            and obs133['revision']==1 and new133['revision']==2 and new133['observationHash']!=obs133['observationHash']
+            and d133['bars']==d133['sameOriginalBars']==len(bars132) and d133['latestBars']==250
+            and last133['provider']==added133['provider']=='tencent' and last133['date']==origin132['originDate']
+            and last133['close']==bars132[-1]['close'] and added133['date']<bars132[0]['date']
+            and last133['knownAt']==last133['firstObservedAt']==obs133['observedAt']<=obs133['recordedAt']
+            <=d133['cutoff']<new133['observedAt']<=new133['recordedAt']
+            and added133['knownAt']==added133['firstObservedAt']==new133['observedAt']
+            and d133['unchanged'] and d133['viewerDenied'] and d133['rejected']==5 and not d133['pushCalls'],
+            '原版日线复原、首次可知时间或权限验证失败')
     batch={}
     for ids,file,reason in [
+        (['SYS07'],file133,'研究档案按原写入截点和观察摘要复原。600519 腾讯未复权从120根扩为250根，原文件不变，页面逐根复核旧版，新增历史仅在第二次采集可知。同刻更正、后链损坏另有受控验证。'),
         (['FN077'],file132,'复用已验证的原模板与偏好，档案页复核腾讯 600519 实际 120 根，导出固定输入运行现有 20 日对数漂移基线，开盘前封存 1、5 日预测并回读、幂等重放。尚未到期，不计命中或收益。'),
         (['FN078'],file131,'C26 编辑实点腾讯 600519 未复权 120 根，确认后一次采集，工作区封存，逐根回读相符。取消、只读及换来源清空已验证。未取上下文，不计入即时核价。'),
         (['SYS35'],file130,'四份原件逐字节恢复历史校验链，候选另验摘要，原80项452条件离线核验。工作线程回读后复验权限，双宽实操删除后重放旧保存，未复活模板。原签收不变。'),

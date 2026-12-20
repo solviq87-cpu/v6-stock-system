@@ -119,6 +119,25 @@ function link(url,label){try{const parsed=new URL(url);if(parsed.protocol!=='htt
 function jsonFile(control,max=60000){const f=control.files?.[0];if(!f)throw Error('请先选择 JSON 文件');if(f.size>max)throw Error(`文件超过 ${Math.floor(max/1000)}KB`);return f.text().then(text=>JSON.parse(text));}
 const requestId=()=>globalThis.crypto?.randomUUID?.()||`fayo-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
+export function originalBarsReceipt(run,reply){
+ const {stock,observation:obs,history}=reply||{},bars=list(stock?.bars);
+ const time=t=>Number.isSafeInteger(t)&&t>0&&t<=run.recordedAt;
+ const days=new Map(bars.map(b=>[b.date,b]));
+ if(!validHash(run.observationHash)||run.observationHash!==obs?.observationHash||
+    reply.scope!=='archive-bars-only'||reply.asOf!==run.recordedAt||reply.canTrade!==false||reply.canNotify!==false||
+    stock?.symbol!==run.symbol||stock.provider!==run.provider||history?.provider!==run.provider||
+    stock.priceBasis!=='unadjusted'||run.priceBasis!==stock.priceBasis||history.archiveReadOnly!==true||
+    history.tradeDate!==run.tradeDate||bars.at(-1)?.date!==run.tradeDate||!bars.length||days.size!==bars.length||
+    !time(run.asOf)||!time(obs.recordedAt)||!time(obs.observedAt)||obs.observedAt>obs.recordedAt||
+    stock.observedAt!==obs.observedAt||obs.observedAt>run.asOf||!Number.isSafeInteger(obs.revision)||obs.revision<1||
+    !list(run.bars).length||run.bars.at(-1).date!==run.tradeDate||
+    run.bars.some((b,i)=>!days.has(b.date)||i>0&&b.date<=run.bars[i-1].date||
+      !time(b.knownAt)||b.knownAt>run.asOf||!Number.isFinite(b.close)||b.close<=0||
+      ['open','high','low','close','volume','amount','knownAt'].some(k=>days.get(b.date)[k]!==b[k])))
+  throw Error('观察版本、价格或可知时间与原研究不符');
+ return {revision:obs.revision,count:run.bars.length,recordedAt:obs.recordedAt,last:bars.at(-1)};
+}
+
 export function renderRecords(ctx){
  const root=n('div',null,'research-records');
  const status=n('p','选择股票或直接读取已有研究档案。读取不会采集行情。','status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
@@ -386,7 +405,28 @@ export function renderRecords(ctx){
      }
    })));
    body.append(card('研究证据五问',n('p','规则解释与实际模型调用严格分开。只读原封存档案，不改变策略或交易。','muted'),ask,answers,model.node));
-   const refs=detail('原始来源与版本',facts({'原件版本':r.id,'行情来源':r.provider,'写入时间':clock(r.recordedAt)}));if(!list(r.sourceRefs).length)refs.append(n('p','原件未附可核对的外部来源引用。','muted'));for(const ref of list(r.sourceRefs)){if(!object(ref)){refs.append(n('p','原来源字段无效，待核验。','muted'));continue;}refs.append(facts({'来源':ref.source,'内容指纹':ref.hash}),ref.url?link(ref.url,'打开原始来源'):n('span','来源地址未知'));}body.append(refs);
+   const refs=detail('原始来源与版本',facts({'原件版本':r.id,'行情来源':r.provider,'写入时间':clock(r.recordedAt)}));if(!list(r.sourceRefs).length)refs.append(n('p','原件未附可核对的外部来源引用。','muted'));for(const ref of list(r.sourceRefs)){if(!object(ref)){refs.append(n('p','原来源字段无效，待核验。','muted'));continue;}refs.append(facts({'来源':ref.source,'内容指纹':ref.hash}),ref.url?link(ref.url,'打开原始来源'):n('span','来源地址未知'));}
+   if(validHash(r.observationHash)&&Number.isSafeInteger(r.recordedAt)&&r.recordedAt<=detailAsOf){
+    const output=n('div');output.setAttribute('role','status');
+    const verify=button('核对原版日线',async()=>{
+     if(verify.disabled||ctx.signal?.aborted)return;
+     const current=()=>refs.isConnected&&!ctx.signal?.aborted&&view?.selectedRun?.id===r.id;
+     verify.disabled=true;output.textContent='正在核对原始行情版本…';
+     try{
+      const query=new URLSearchParams({symbol:r.symbol,provider:r.provider,view:'bars',asOf:String(r.recordedAt),observationHash:r.observationHash});
+      const reply=await ctx.api('/api/research/stock-observations?'+query,{signal:ctx.signal});
+      if(!current())return;
+      if(!reply?.ok)throw Error();
+      const checked=originalBarsReceipt(r,reply.result);
+      output.replaceChildren(facts({'原行情版本':checked.revision,'逐根核对':checked.count+' 根未复权日线',
+       '末日收盘价（元）':checked.last.close,'末日行情首次可知':clock(checked.last.knownAt),
+       '行情入档':clock(checked.recordedAt),'观察摘要':r.observationHash}));
+     }catch{if(current())output.textContent='原版日线缺失或回执不一致，未使用当前行情替代。';}
+     finally{if(current())verify.disabled=false;}
+    });
+    refs.append(verify,output);
+   }
+   body.append(refs);
   }else if(activeTab==='knowledge'){
    body.append(knowledgePanel());
   }else if(activeTab==='replay'){

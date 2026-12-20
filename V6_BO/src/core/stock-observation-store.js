@@ -122,7 +122,7 @@ function sampleClass(raw,context,bar){
  const declared=[metadata,context,bar].some(v=>v&&['scope','sampleSet','sampleScope'].some(k=>['formal','real'].includes(v[k])));
  return declared?'standard-declared':'unknown';
 }
-function readChain(root,id,{asOf,adverseDates}={}){
+function readChain(root,id,{asOf,adverseDates,untilHash}={}){
  // Validate the complete immutable chain, but retain only the projection needed
  // for the next revision and small query metadata. Full historical events can
  // exceed the research worker's heap even while the archive is below its cap.
@@ -130,7 +130,7 @@ function readChain(root,id,{asOf,adverseDates}={}){
  const dir=location(root,id);if(!fs.existsSync(dir))return state;
  const names=fs.readdirSync(dir).filter(n=>!/^\d{6}\.json\.[a-f0-9]{16}\.tmp$/.test(n));
  if(names.length>MAX_REVISIONS||names.some(n=>!/^\d{6}\.json$/.test(n)))throw Error('观察历史目录损坏或超过上限');
- let previous=null;
+ let previous=null,found=false;
  for(const [i,name]of names.sort().entries()){
   if(name!==String(i+1).padStart(6,'0')+'.json')throw Error('观察历史链缺失');
   const file=path.join(dir,name),lst=fs.lstatSync(file);if(lst.isSymbolicLink()||!lst.isFile()||(lst.mode&0o077)!==0)throw Error('观察文件必须为私有0600普通文件');
@@ -140,7 +140,10 @@ function readChain(root,id,{asOf,adverseDates}={}){
   if(hash(payload)!==observationHash||event.schemaVersion!==1||event.revision!==i+1||event.previousHash!==(previous?.observationHash||null)||encode(event.identity)!==encode(id)||!Number.isSafeInteger(event.observedAt)||event.observedAt<=0||!Number.isSafeInteger(event.recordedAt)||event.recordedAt<event.observedAt||previous&&(event.observedAt<previous.observedAt||event.recordedAt<previous.recordedAt)||Object.keys(flags).some(k=>event[k]!==flags[k]))throw Error('观察历史完整性校验失败');
   const validated=validateStock(event.rawStock,event.observedAt);if(encode(validated.id)!==encode(id)||encode(project(validated.raw,event.observedAt,previous?.stock))!==encode(event.stock))throw Error('观察历史投影校验失败');
   state.count++;state.lastEvent=event;previous=event;
-  if(asOf!==undefined&&event.observedAt<=asOf&&event.recordedAt<=asOf){
+  // Stop projecting at the requested revision, but keep validating the
+  // remaining chain. Later classifications must not contaminate a prior run.
+  if(!found&&asOf!==undefined&&event.observedAt<=asOf&&event.recordedAt<=asOf){
+   found=untilHash!==undefined&&untilHash===event.observationHash;
    const {revision,observedAt,recordedAt,observationHash}=event;
    state.observations.push({revision,observedAt,recordedAt,observationHash});
    state.latestVisibleEvent={revision,stock:event.stock};
@@ -193,9 +196,12 @@ function retainStockObservation(root,{stock,observedAt,context={}}={},assertCurr
  }
  throw Error('观察并发发布冲突，请稍后重试');
 }
-function readObservedStock(root,symbol,{provider,priceBasis,asOf=Date.now()}={}){
+function readObservedStock(root,symbol,{provider,priceBasis,asOf=Date.now(),untilHash}={}){
+ if(untilHash!==undefined&&(typeof untilHash!=='string'||!/^[a-f0-9]{64}$/.test(untilHash)))throw Error('观察版本无效');
  const id=identity(symbol,provider,priceBasis);if(!Number.isSafeInteger(asOf)||asOf<=0)throw Error('观察查询时点无效');
- const state=readChain(root,id,{asOf}),latest=state.latestVisibleEvent;
+ const state=readChain(root,id,{asOf,untilHash}),latest=state.latestVisibleEvent;
+ if(untilHash!==undefined&&state.observations.at(-1)?.observationHash!==untilHash)
+  throw Error('截点内未找到指定观察版本');
  return {stock:latest?.stock||null,revision:latest?.revision||0,observationCount:state.observations.length,observations:state.observations,
   sampleClassification:{schemaVersion:1,basis:'original-raw-stock-and-context-declarations',providerAuthenticated:false,
    rows:(latest?.stock?.bars||[]).map(bar=>({date:bar.date,status:state.sampleClasses.get(bar.date)||'unknown'}))},...flags};

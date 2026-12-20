@@ -236,7 +236,9 @@ async function observeStock(options,dependencies={}){
 function readStockObservationResearch({symbol,provider},dependencies={}){
  if(!symbolOK(symbol)||!['eastmoney','tencent'].includes(provider))throw Error('读取档案需要明确股票与来源');
  const {observationRoot,memoryRoot,calendarFile,sectorCaptureRoot,sectorIds,now=Date.now,readCalendar=readResearchCalendar}=dependencies;
- const asOf=typeof now==='function'?now():now,stored=readObservedStock(observationRoot,symbol,{provider,priceBasis:'unadjusted',asOf});
+ const asOf=typeof now==='function'?now():now;
+ if(dependencies.untilHash!==undefined&&dependencies.barsOnly!==true)throw Error('指定版本只允许读取原始日线');
+ const stored=readObservedStock(observationRoot,symbol,{provider,priceBasis:'unadjusted',asOf,untilHash:dependencies.untilHash});
  if(!stored.stock)return {schemaVersion:1,status:'empty',asOf,stock:null,observation:{revision:0},calendar:{status:'unavailable'},analysis:null,
   currentFormation:null,memory:{status:'not-requested'},readiness:{blockers:['该来源尚无股票观察档案']},...flags};
  const latest=stored.observations.at(-1),roots=researchPaths(dependencies);
@@ -245,7 +247,8 @@ function readStockObservationResearch({symbol,provider},dependencies={}){
   // result participates in this response or grants permission to train.
   const stock=stored.stock;
   return {schemaVersion:1,status:'captured',scope:'archive-bars-only',asOf,stock,
-   observation:{revision:stored.revision,observationHash:latest.observationHash,observationCount:stored.observationCount},
+   observation:{revision:stored.revision,observationHash:latest.observationHash,observationCount:stored.observationCount,
+    recordedAt:latest.recordedAt,observedAt:latest.observedAt},
    history:{status:'stored-observation',source:stock.source,provider,priceBasis:'unadjusted',
     retrievedAt:stock.observedAt,sourceTimestamp:null,archiveReadOnly:true,tradeDate:stock.bars.at(-1)?.date||null},
    ...flags};

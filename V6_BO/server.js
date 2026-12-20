@@ -29046,7 +29046,14 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
          u.searchParams.getAll('symbol').length!==1||u.searchParams.getAll('provider').length!==1||
          u.searchParams.has('code')&&u.searchParams.get('code')!==symbol||u.searchParams.getAll('code').length>1)
         return reply(400,{ok:false,error:'需要明确六位代码与档案来源'});
-      return require('./src/server/stock-observation-job').runStockObservationJob({symbol,provider},{...options,action:'read',barsOnly:u.searchParams.get('view')==='bars'})
+      const barsOnly=u.searchParams.get('view')==='bars',cutoff=u.searchParams.get('asOf'),untilHash=u.searchParams.get('observationHash');
+      if(u.searchParams.getAll('view').length>1||u.searchParams.getAll('asOf').length>1||
+         u.searchParams.getAll('observationHash').length>1||
+         cutoff!==null&&(!barsOnly||!/^[1-9]\d{0,15}$/.test(cutoff)||Number(cutoff)>Date.now())||
+         untilHash!==null&&(cutoff===null||!/^[a-f0-9]{64}$/.test(untilHash)))
+        return reply(400,{ok:false,error:'历史版本须指定只读日线与有效截点'});
+      return require('./src/server/stock-observation-job').runStockObservationJob({symbol,provider},{...options,action:'read',barsOnly,
+        ...(cutoff===null?{}:{now:Number(cutoff)}),...(untilHash===null?{}:{untilHash})})
         .then(result=>reply(result.ok?200:422,result));
     }
     if(req.method!=='POST')return reply(405,{ok:false,error:'仅允许POST'});
