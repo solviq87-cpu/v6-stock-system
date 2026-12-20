@@ -1,4 +1,5 @@
 'use strict';
+const {compareTrend,smallYangBoard}=require('./trend-pool-order');
 const {quantRawScore}=require('./quant-history-conditions');
 const {isAShareCalendarDate}=require('./a-share-calendar');
 const {readBoundedJson}=require('./bounded-evidence-json');
@@ -148,6 +149,44 @@ function readBars(dir,code){
 }
 // Run away from the HTTP thread. One pass visits every received security;
 // unavailable candles are not counted as non-hits or zero-score candidates.
+function closeTrendRow(q,k,check){
+ const bars=k.rows;
+ if(bars.length<25||!bars.slice(-8).every(b=>Number.isFinite(b.pct))||
+    !bars.slice(-2).every(b=>Number.isFinite(b.amount)&&b.amount>0))return null;
+ // No current or undated funds in a replay. The original model explicitly
+ // supports a price/amount proxy when the archived flow window is absent.
+ const t=A.trendPoolCheck({rows:bars,price:q.price,code:q.code,name:q.name,floatCap:q.floatCap,
+  fundDays:null,mainInflow:null,thsNetAmt:null});
+ if(!t)return null;
+ return {...permissions,code:q.code,name:q.name,price:q.price,pct:q.pct,quoteAt:q.quoteAt,receivedAt:q.receivedAt,
+  quoteSource:q.quoteSource,priceBasis:q.priceBasis,tradeDate:q.tradeDate,quoteRecordId:quoteRecordId(q),
+  sector:q.sector||q.industry||null,historySource:k.src,historyReceivedAt:k.receivedAt,historyBars:bars.length,
+  turnoverCheck:check||null,amount:bars.at(-1).amount,previousAmount:bars.at(-2).amount,barPct:bars.at(-1).pct,
+  yang8:t.yang8,sum8:t.sum8,runMax:t.runMax,steadyRun:t.steadyRun,capYi:t.capYi,amp20:t.amp20,
+  dd60:t.dd60,ma5:t.ma5,ma20:t.ma20,ma60:t.ma60,r20:t.r20,trendScore:t.trendScore,
+  aboveMa20:t.aboveMa20,jumpy:t.jumpy,capOk:t.capOk,inTrend:t.ok,channel:t.channel,proxy:t.proxy};
+}
+function trendBoards(set,ranked,rows){
+ const trend=[],small=[],rejected={capital:0,volatile:0,shape:0,proxy:0,mid:0};
+ let evaluated=0;
+ for(const {code} of ranked){
+  const x=rows.get(code);
+  if(!x)continue;
+  evaluated++;
+  if(x.steadyRun)small.push(x);
+  if(x.inTrend)trend.push(x);
+  else if(x.capOk===false)rejected.capital++;
+  else if(x.jumpy)rejected.volatile++;
+  else if(!x.channel)rejected.shape++;
+  else if(!x.proxy)rejected.proxy++;
+  else rejected.mid++;
+ }
+ const sy=smallYangBoard(small);
+ trend.sort(compareTrend);
+ const board=(items,reasons,limit)=>({matched:items.length,rejected:reasons,items:items.slice(0,limit)});
+ return {scope:set.size,evaluated,unjudged:set.size-evaluated,missingTurnover:set.size-ranked.length,
+  trend:board(trend,rejected,50),smallyang:board(sy.items,{...sy.rejected,shape:evaluated-small.length},15)};
+}
 function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,priorDay=null){
  if(priorDay!==null&&(!isAShareCalendarDate(priorDay)||priorDay>=day))throw Error('前一交易日无效');
  const state={marketClock:{trading:false},closeSession:{day,archiveOnlyRead:true}};
@@ -162,7 +201,7 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
  const ruleCoverage=Array.from({length:6},(_,i)=>({id:i+1,hits:0,misses:0,unknown:0}));
  const resolve=resolver(historyDirs,day,now,context.rosterCodes);
  const reconciled=[],contexts={dirs:historyDirs,byCode:new Map(),ruleInputs:new Map()};
- const reportedBars=new Map();
+ const reportedBars=new Map(),trendRows=new Map();
  const labels=require('./close-labels').closeLabels();
  const allRows=[],turnovers=new Map(),scorers=new Map();
  const candidates=[],items=[],sources={},excluded=[],shortBars=[];let knownAt=breadth.knownAt;
@@ -214,6 +253,10 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
      }
      labels.add(q,k.rows);
      retainChart();
+     if(set.has(q.code)&&reportedBars.has(q.code)){
+      const t=closeTrendRow(q,k,row.turnoverCheck);
+      if(t)trendRows.set(q.code,t);
+     }
     }
    }else{
     const bars=comparableHistory(q,k,day,now,supported,true);
@@ -305,6 +348,6 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
  const explanations=new Map();
  for(const row of new Set([...items,...candidates]))
   explanations.set(row.code,explainScanRow(row,contexts.ruleInputs.get(row.code)));
- return {day,knownAt,market,snapshotId,priorDay,excluded,shortBars,counts,ruleCoverage,sources,totalSignals,items,candidates,learning,sectors,benchmark,contexts:contexts.byCode,reconciled,reportedBars,explanations};
+ return {trendBoards:trendBoards(set,ranked,trendRows),day,knownAt,market,snapshotId,priorDay,excluded,shortBars,counts,ruleCoverage,sources,totalSignals,items,candidates,learning,sectors,benchmark,contexts:contexts.byCode,reconciled,reportedBars,explanations};
 }
 module.exports={reconciledRelayHistory,prescreen,buildCloseScan,evaluate,reportedHistory};

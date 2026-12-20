@@ -192,3 +192,14 @@ test('six-rule reasons require the original security, batch, quote, verdict and 
   assert.throws(()=>checkedPage(path,meta,bad),{code:'CLOSE_RULE_EVIDENCE'});
  }
 });
+
+test('shared board ordering preserves capitalization boundaries and stable ties',()=>{
+ const {smallYangBoard,compareTrend}=require('../src/core/trend-pool-order');
+ const rows=[50,300,301,800,801,2000,2001,null,49].map(capYi=>({capYi,runMax:2}));
+ rows.push({name:'银行',jumpy:true},{jumpy:true},{capYi:300,runMax:4});
+ const {rejected,items}=smallYangBoard(rows);
+ assert.deepEqual(rejected,{bank:1,volatile:1,capital:1});
+ assert.deepEqual(items.map(x=>x.capYi),[300,50,300,301,800,801,2000,null,2001]);
+ assert.equal(compareTrend({trendScore:3},{trendScore:3}),0);
+ assert.ok(compareTrend({trendScore:3,fund3dSum:1},{trendScore:3,fund3dSum:2})>0);
+});

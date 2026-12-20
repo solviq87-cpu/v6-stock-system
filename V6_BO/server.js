@@ -6303,6 +6303,7 @@ async function rebuildPool({follow = false} = {}) {
   // 系统自己全市场找，不等人喂。复用主循环里已经算过的 t，零额外请求。
   const syRaw = [];
   // 淘汰计数：让用户（和我自己）看得见「到底拦下了什么」，别让池子悄悄变空而不知为什么
+  const {compareTrend}=require('./src/core/trend-pool-order');
   const trendRej = { cap: 0, jumpy: 0, other: 0 };
   for (const { s, k } of t2) {
     const thsRow = thsTrend && thsTrend.get(s.code);
@@ -6446,8 +6447,7 @@ async function rebuildPool({follow = false} = {}) {
   // 排序（2026-09-30 改）：以前按【资金流入绝对值】排 —— 大盘股（保利、金域医学）金额天然大
   // 就霸占前排，跟"趋势好不好"一点关系没有，于是池子看起来总是那几张熟脸。
   // 现在按【趋势强度】排：均线位置 + 中期涨幅 + 是否贴近新高 + 有没有被砸过，都算进去。
-  trend.sort((a, b) => (b.trendScore || 0) - (a.trendScore || 0)
-    || ((b.fund3dSum || 0) - (a.fund3dSum || 0)));
+  trend.sort((a, b) => compareTrend(a,b));
   // 盘中新进趋势票实时推送（含学习打点）——同样强制：不限时段，与达标标的合并为一条快报
   const prevT = S.prevTrendCodes;
   let trendMsgPart = '';
@@ -6501,20 +6501,10 @@ async function rebuildPool({follow = false} = {}) {
   //    是护盘不是拉升，跟"小阳线拉升"完全是两回事。
   //    根因还有一半在排序上：原来按【市值降序】"大票优先"，万亿银行必然霸榜，
   //    而这与用户自己定的「流通市值不要太大」直接矛盾。改成按**偏好市值区间**排序。
-  const isBankLike = x => /银行/.test(x.sector || '') || /银行/.test(x.name || '');
-  // 用户偏好：流通市值适中（50~300亿最好），超大市值（银行/两油这类）排最后
-  const capPref = v => {
-    if (v == null) return 1;                       // 缺数据不判死，给中位
-    if (v >= 50 && v <= 300) return 4;
-    if (v > 300 && v <= 800) return 3;
-    if (v > 800 && v <= 2000) return 2;
-    return 0;                                      // >2000亿：万亿权重股
-  };
-  const syKeep = syRaw.filter(x => !x.jumpy && !isBankLike(x) && (x.capYi == null || x.capYi >= 50));
-  syKeep.sort((a, b) => (capPref(b.capYi) - capPref(a.capYi)) || (b.runMax - a.runMax) || ((a.capYi || 9e9) - (b.capYi || 9e9)));
+  const {items:syKeep,rejected}=require('./src/core/trend-pool-order').smallYangBoard(syRaw);
   S.smallyang = {
     time: new Date().toLocaleTimeString('zh-CN'), total: syRaw.length, kept: syKeep.length,
-    bankFiltered: syRaw.filter(isBankLike).length, items: syKeep.slice(0, 15)
+    bankFiltered: rejected.bank, rejected, items: syKeep.slice(0, 15)
   };
   console.log(`[pool] 连阳扫描：真连涨 ${syRaw.length} 只 → 剔银行 ${S.smallyang.bankFiltered} 只 / 小市值与上蹿下跳后剩 ${syKeep.length} 只`);
   S.trendPool = trend;
@@ -22357,20 +22347,33 @@ function newsTitlesFor(code, name) {
 }
 S.pre = S.pre || { time: null, items: [] };
 let _preBusy = false, _preTs = 0, _prePublished = null, _buzhangPublished = null;
-function boardQuotePublication() {
-  return {rows:S.stocks,at:S.stocksAt,version:S.stocksVersion};
+function boardQuotePublication(includeSectors=false) {
+  const batch={rows:S.stocks,at:S.stocksAt,version:S.stocksVersion};
+  if(includeSectors){
+    const {ztDay,ztPool,ztBySector,sectors}=S;
+    const boardKey=()=>JSON.stringify(Object.entries(ztBySector||{}).map(([name,rows])=>
+      [name,Array.isArray(rows)?rows.map(x=>[x?.code,x?.limitUpCount,x?.streakCont,x?.amount]):null]));
+    const key=boardKey();
+    batch.currentBoards=()=>ztDay===S.ztDay&&ztPool===S.ztPool&&ztBySector===S.ztBySector&&
+      sectors===S.sectors&&key===boardKey();
+  }
+  return batch;
 }
 function boardQuotePublicationCurrent(batch) {
-  return !!batch && batch.rows === S.stocks && batch.at === S.stocksAt && batch.version === S.stocksVersion;
+  return !!batch && batch.rows === S.stocks && batch.at === S.stocksAt && batch.version === S.stocksVersion &&
+    (!batch.currentBoards||batch.currentBoards());
 }
 function boardQuotePublicationChanged() {
   if (S.pre?.time && !boardQuotePublicationCurrent(_prePublished) && staleOf('pre') !== 'held') staleMark('pre','held');
   if (S.buzhang?.time && !boardQuotePublicationCurrent(_buzhangPublished) && staleOf('buzhang') !== 'held') staleMark('buzhang','held');
 }
 function boardQuoteIndex(batch) {
-  const index = new Map();
+  const index = new Map(),seen=new Set();
   for (const row of batch.rows || []) {
-    if (row && typeof row.code === 'string' && Number.isFinite(row.price) && row.price > 0 && Number.isFinite(row.pct)) index.set(row.code,row);
+    if(!/^\d{6}$/.test(row?.code)||typeof row.code!=='string')continue;
+    if(seen.has(row.code)){index.delete(row.code);continue;}
+    seen.add(row.code);
+    if (Number.isFinite(row.price) && row.price > 0 && Number.isFinite(row.pct)) index.set(row.code,row);
   }
   return index;
 }
@@ -22397,7 +22400,7 @@ async function scanPreBreakout(force) {
     boardQuotePublicationChanged();
     return boardQuotePublicationCurrent(_prePublished) ? (S.pre.items || []) : [];
   }
-  const publication=boardQuotePublication(),previous=S.pre;
+  const publication=boardQuotePublication(true),previous=S.pre;
   _preBusy = true;
   try {
     const _r = await preBreakoutInner();
@@ -22415,13 +22418,13 @@ async function scanPreBreakout(force) {
   } finally { _preBusy = false; }
 }
 async function preBreakoutInner() {
-  const publication=boardQuotePublication(), index=boardQuoteIndex(publication);
+  const publication=boardQuotePublication(true), index=boardQuoteIndex(publication);
   const requireCurrent=()=>{if(!boardQuotePublicationCurrent(publication))throw new Error('PRE_MARKET_PUBLICATION_CHANGED');};
   if (!index.size) { staleMark('pre','held'); return []; }
   const {baseMainFlowAtTick}=require('./src/core/quote-observation-view');
   const {sectorFlowReceipt,currentSectorReceipt}=require('./src/core/candidate-fund-evidence');
   const sectorFlowCurrent=(receipt,at)=>currentSectorReceipt(receipt,S.sectors,at);
-  const coverage={members:0,matched:0,missing:0,unavailableBoards:0};
+  const coverage={members:0,matched:0,missing:0,unavailableBoards:0,unjudged:0};
   const time = new Date().toLocaleTimeString('zh-CN');
   const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
   const isEarlyWindow = nowMin >= 570 && nowMin < 600; // 9:30–10:00 早盘起爆窗口
@@ -22432,7 +22435,7 @@ async function preBreakoutInner() {
     for (const [sec, arr] of Object.entries(S.ztBySector)) {
       const n = (arr || []).length;
       if (!sec || !n) continue;
-      if (arr.some(z=>!Number.isSafeInteger(z.limitUpCount)||z.limitUpCount<1||z.streakCont===false)) continue;
+      if (arr.some(z=>!Number.isSafeInteger(z.limitUpCount)||z.limitUpCount<1||z.streakCont===false)){coverage.unavailableBoards++;continue;}
       const lb = Math.max(...arr.map(z => z.limitUpCount));
       // ▼ 起爆阈值。以前硬卡「板块里 ≥2 只涨停」才认，离线回放实测的代价是：
       //   要等到板块内【第 2 只】封板才开始扫，而 2026-09-28 央国企改革当天 11 只涨停、
@@ -22458,7 +22461,7 @@ async function preBreakoutInner() {
   hot.sort((a, b) => b.score - a.score);
   const cands = hot.slice(0, 6);
   if (!cands.length) {
-    if (marketReady()) { S.pre = { time, items: [], empty: emptyWhyOf('noCand') }; staleMark('pre', 'empty'); }
+    if (marketReady()&&!coverage.unavailableBoards) { S.pre = { time, items: [], empty: emptyWhyOf('noCand') }; staleMark('pre', 'empty'); }
     else staleMark('pre', 'held');
     return [];
   }
@@ -22484,7 +22487,7 @@ async function preBreakoutInner() {
     //    早盘 9:30–10:00 放宽到 6%，给低位起爆票留出被扫描到的空间
     const maxPct = isEarlyWindow ? 6 : 4;
     const rankedAt=Date.now();
-    if(c.sectorFlow&&!sectorFlowCurrent(c.sectorFlow,rankedAt))continue;
+    if(c.sectorFlow&&!sectorFlowCurrent(c.sectorFlow,rankedAt)){coverage.unavailableBoards++;continue;}
     const wait = liveMembers.filter(s => !c.ztCodes.has(s.code) && s.pct != null && s.pct >= -1.5 && s.pct <= maxPct
       && !A.isJunkName(s.name) && s.price > 0).map(s=>({
         stock:s, rank:s.pct+2*(baseMainFlowAtTick(s,rankedAt)?s.mainPct??0:0)
@@ -22493,12 +22496,18 @@ async function preBreakoutInner() {
     // ③ 先用"便宜指标"粗排，只对头部取 K 线，避免逐票拉历史拖慢整轮扫描
     wait.sort((a, b) => b.rank-a.rank);
     for (const [wi, {stock:s}] of wait.slice(0, 6).entries()) {
+      const before=out.length;
       requireCurrent();
       try {
         const rows = await klineRows(s.code);
         requireCurrent();
+        if(!Array.isArray(rows)||rows.length<20||
+           !rows.slice(-20).every(r=>r?.close>0&&r.low>0&&r.high>=r.close&&r.low<=r.close)){
+          coverage.unjudged++;
+          continue;
+        }
         const scoredAt=Date.now();
-        if(c.sectorFlow&&!sectorFlowCurrent(c.sectorFlow,scoredAt))break;
+        if(c.sectorFlow&&!sectorFlowCurrent(c.sectorFlow,scoredAt)){coverage.unavailableBoards++;break;}
         const useFunds=baseMainFlowAtTick(s,scoredAt);
         const mainPct=useFunds?s.mainPct??null:null;
         const mainInflow=useFunds?s.mainInflow:null;
@@ -22557,7 +22566,7 @@ async function preBreakoutInner() {
         //   这里 learnScore = 20 + 封板概率×2.2 —— 保持与手工分区区间的可比性，同时保留机器给出的真实排序。
         let ztP = null;
         const prZ = laProb(s.code, s.name, rows, 'zt');
-        if (prZ) {
+        if (Number.isFinite(prZ?.p)&&prZ.p>=0&&prZ.p<=1&&Number.isFinite(prZ.base)&&prZ.base>0&&prZ.base<=1) {
           ztP = +(prZ.p * 100).toFixed(1);
           const learnScore = Math.max(20, Math.min(95, Math.round(20 + ztP * 2.2)));
           // 55/45 分账：留出验证（_test_learnall_valid.js ⑥）实测「每天按机器挑最看好的5只未启动票」
@@ -22595,7 +22604,7 @@ async function preBreakoutInner() {
           secZT: c.ztN, leaderLb: c.lb, volRatio, aboveMa5, gapToHigh20, amp, prob, ztP,
           probKind: 'score', eventTarget: null, calibrationCertified: false,
           ztPKind: 'historical-pattern-frequency', ztPTarget: 'ztNext',
-          ztBase: prZ ? +(prZ.base * 100).toFixed(1) : null,
+          ztBase: ztP!=null ? +(prZ.base * 100).toFixed(1) : null,
           // staleBoard：名单来自缓存（板块源限流退避中），涨幅/资金可能略旧 —— 必须显式标出
           stale: staleBoard || undefined,
           reason: why.join(' + ') + (staleBoard ? ' + 成分名单为缓存(板块源限流中)' : '')
@@ -22612,14 +22621,20 @@ async function preBreakoutInner() {
             fundsSourceAt:useFunds?s.fundsSourceTimestamp:null,fundsRetrievedAt:useFunds?s.fundsRetrievedAt:null,
             scoreBranchThresholds:{volume:[1.2,1.5],gapToHigh20:5,amplitude:25,lowReturn:1.5,capYi:35,exceptionZtP:25,exceptionScore:80,clamp:[20,88],learnBlend:[0.45,0.55]}});
         // CONDITION_EVIDENCE_END
-      } catch {}
+      } catch(error) {
+        requireCurrent();
+        out.length=before;
+        coverage.unjudged++;
+        console.error('[pre] 个股依据处理失败',s.code,error?.code||error?.name||'unknown');
+      }
     }
   }
   requireCurrent();
   const publishedAt=Date.now();
   const current=out.filter(row=>!row.sectorFlowReceipt||sectorFlowCurrent(row.sectorFlowReceipt,publishedAt));
+  coverage.unjudged+=out.length-current.length;
   current.sort((a, b) => b.prob - a.prob);
-  if (!current.length && (coverage.missing || coverage.unavailableBoards)) { staleMark('pre','held'); return []; }
+  if (!current.length && (coverage.missing || coverage.unavailableBoards || coverage.unjudged)) { staleMark('pre','held'); return []; }
   S.pre = { time, items: current.slice(0, 12), quoteCoverage:coverage };
   staleMark('pre', current.length?'fresh':'empty');
   console.log(`[pre] 热点板块 ${cands.length} 个 → 启动前候选 ${current.length} 只`);
@@ -22717,9 +22732,9 @@ async function scanPrePush() {
 // 评分权重（历史涨停板块补涨规律回测）：龙头连板高度→空间扩散；板块涨停家数→板块效应；
 //   个股净占比→抢筹迹象；涨幅2~6%为补涨黄金区；板块主力净流入>0→资金承接。
 async function computeBuZhang() {
-  const publication=boardQuotePublication(),index=boardQuoteIndex(publication);
+  const publication=boardQuotePublication(true),index=boardQuoteIndex(publication);
   if (!index.size) { staleMark('buzhang','held'); return; }
-  const coverage={members:0,matched:0,missing:0,unavailableBoards:0};
+  const coverage={members:0,matched:0,missing:0,unavailableBoards:0,unjudged:0};
   if (!S.ztPool.length) {
     if (marketReady()) { S.buzhang = { time: new Date().toLocaleTimeString('zh-CN'), items: [], empty: emptyWhyOf('justNone') }; _buzhangPublished=publication; staleMark('buzhang', 'empty'); }
     else staleMark('buzhang', 'held');
@@ -22728,6 +22743,7 @@ async function computeBuZhang() {
   const cands = Object.entries(S.ztBySector).map(([sec, arr]) => {
     const { leader } = classifySectorRoles(arr);
     const lb = leader?.limitUpCount ?? null;
+    if(!Number.isSafeInteger(lb)||lb<1)coverage.unavailableBoards++;
     return { sec, arr, leader, lb, score: arr.length * 10 + lb * 20 };
   // ⚠️ 2026-09-29 放宽入口：以前要求「龙头连板≥2 + 只取前4板块 + 个股涨幅≥0.5% + 主力净流入>0 +
   //    推送门槛 prob≥75」，窄到 2026-09-28 全天只产出 0 条推送 —— 而那天恰恰有 33 只涨停、
@@ -22735,7 +22751,7 @@ async function computeBuZhang() {
   //    现在：龙头门槛 lb≥1、板块数 4→8、个股放宽到 -1%~9%、资金改为加分项而非硬门槛。
   }).filter(x => x.lb >= 1).sort((a, b) => b.score - a.score).slice(0, 8);
   if (!cands.length) {
-    if (marketReady()) { S.buzhang = { time: new Date().toLocaleTimeString('zh-CN'), items: [], empty: emptyWhyOf('gate') }; _buzhangPublished=publication; staleMark('buzhang', 'empty'); }
+    if (marketReady()&&!coverage.unavailableBoards&&Object.keys(S.ztBySector).length) { S.buzhang = { time: new Date().toLocaleTimeString('zh-CN'), items: [], empty: emptyWhyOf('gate') }; _buzhangPublished=publication; staleMark('buzhang', 'empty'); }
     else staleMark('buzhang', 'held');
     return;
   }
@@ -22753,7 +22769,7 @@ async function computeBuZhang() {
     const secObj = sec || (S.sectors || []).find(x => x.code === bk) || {};
     let list = [], staleBoard = false;
     try { list = await em.fetchBoardStocks(bk, 50); } catch {}
-    if (!boardQuotePublicationCurrent(publication)) { boardQuotePublicationChanged(); return; }
+    if (!boardQuotePublicationCurrent(publication)) { _buzhangPublished=null; staleMark('buzhang','held'); return; }
     // ⛔ 拿到就回填缓存（2026-10-06 补）：S.secStocks 原本只由新闻模块按「每轮最多 3 个板块」慢慢填，
     //    而补涨龙一轮要扫 8 个板块 —— 光靠新闻那条线，退避真正发生时缓存里往往还没有这些板块，
     //    兜底就成了摆设。这里成功一次就存一份，下次退避期才真的有旧名单可用。
@@ -22833,7 +22849,7 @@ async function computeBuZhang() {
   }
   out.sort((a, b) => b.prob - a.prob);
   if (!boardQuotePublicationCurrent(publication)) { boardQuotePublicationChanged(); return; }
-  if (!out.length && (coverage.missing || coverage.unavailableBoards)) { _buzhangPublished=null; staleMark('buzhang','held'); return; }
+  if (!out.length && (coverage.missing || coverage.unavailableBoards || coverage.unjudged)) { _buzhangPublished=null; staleMark('buzhang','held'); return; }
   S.buzhang = { time: new Date().toLocaleTimeString('zh-CN'), items: out.slice(0, 12), quoteCoverage:coverage };
   _buzhangPublished=publication;
   staleMark('buzhang', out.length?'fresh':'empty');

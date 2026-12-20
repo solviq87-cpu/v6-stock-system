@@ -20,6 +20,8 @@ function display(state,breadth,scan){
    breadth.observed!==scan.counts.observed||breadth.observed!==breadth.adv+breadth.dec+breadth.flat)return {};
  const closeScan=summary(scan),session=state.closeSession,cards=session.cards;
  const result={closeScan};
+ if(scan.trendBoards)result.closeTrendBoards={...flags,...scan.trendBoards,
+  day:scan.day,snapshotId:scan.snapshotId,knownAt:scan.knownAt};
  if(cards?.matches?.ok===false&&cards.matches.status==='not-ready'&&cards.matches.scope==='quant-picks-six-rules'){
   result.reviewSession={...session,tradeDate:scan.day,historicalOnly:true,canTrade:false,canNotify:false,
    matchesArchiveAvailable:false,

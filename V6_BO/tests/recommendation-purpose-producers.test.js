@@ -236,3 +236,22 @@ test('unclocked stocks and sectors cannot affect the catch-up score, top-ten cut
  engine.em.fetchBoardStocks=async()=>S.stocks;
  await engine.computeBuZhang();assert.equal(S.buzhang.items.length,10);assert.ok(!S.buzhang.items.some(x=>x.code===bad.code));
 });
+
+test('board rotation, ambiguous prices and unavailable history hold prior cards',async()=>{
+ for(const failure of ['rotation','duplicate','history','annotation']){
+  const f=boardCardFixture(source,(code,globals)=>{const c=vm.createContext(globals);vm.runInContext(code,c);return c;});
+  const {S,engine:c,quote,marks}=f;
+  await c.scanPreBreakout(true);await c.computeBuZhang();
+  const {pre,buzhang}=S;
+  assert.ok(pre.items.length&&buzhang.items.length);
+  if(failure==='rotation')c.em.fetchBoardStocks=async()=>{S.ztBySector={...S.ztBySector};return [f.board];};
+  if(failure==='duplicate')S.stocks=[quote(11),quote(15)];
+  if(failure==='history')c.klineRows=async()=>{throw Error('read');};
+  if(failure==='annotation')c.annotateSignalConditions=()=>{throw Error('evidence');};
+  await c.scanPreBreakout(true);
+  assert.equal(marks.pre,'held',failure);assert.equal(S.pre,pre);
+  if(['rotation','duplicate'].includes(failure)){
+    await c.computeBuZhang();assert.equal(marks.buzhang,'held',failure);assert.equal(S.buzhang,buzhang);
+  }
+ }
+});

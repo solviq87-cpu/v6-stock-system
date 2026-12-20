@@ -186,6 +186,18 @@ export function stockPriceReadout(row,ctx,showBase=true){
    Number.isFinite(r.pct)?h('span',{},percent(r.pct)):null),
   h('small',{class:'fy-quote-time'},proof(r)));
 }
+function closeTrendEvidence(x){
+ const metric=(v,unit)=>Number.isFinite(v)?v+unit:'待核实';
+ return h('div',{class:'fy-pick-why','data-close-trend-code':x.code},
+  h('p',{},'原榜第 '+x.closeTrendRank+' 位 · 趋势分 '+x.trendScore+' / 100'+(x.inTrend?' · '+x.channel+'通道':'')),
+  h('p',{},'近 8 日小阳 '+x.yang8+' 根 · 最长连涨 '+x.runMax+' 天 · 日涨幅合计 '+x.sum8+'%'),
+  h('p',{},'5 日均线 '+x.ma5+' 元 · 20 日均线 '+x.ma20+' 元 · 60 日均线 '+metric(x.ma60,' 元')),
+  h('p',{},'流通市值 '+metric(x.capYi,' 亿元')+' · 20 日平均振幅 '+metric(x.amp20,'%')+
+    ' · 距 '+Math.min(60,x.historyBars)+' 日高点回撤 '+x.dd60+'%'),
+  h('p',{},'前日成交额 '+format(x.previousAmount/10000)+' 万元 · 当日 '+format(x.amount/10000)+' 万元 · 日线涨幅 '+x.barPct+'%'),
+  h('small',{},(x.proxy?'量价条件通过':'量价条件未通过')+' · '+x.historySource+' 前复权日线 '+x.historyBars+' 根 · 取得 '+dateTime(x.historyReceivedAt)));
+}
+
 function trendEvidence(row){
  const e=row.researchEvidence,metric=(v,unit)=>Number.isFinite(v)?v+unit:'未判定';
  return h('div',{class:'fy-pick-why','data-trend-evidence':row.code},
@@ -217,6 +229,7 @@ export function stockCard(row,ctx,showBase=false) {
   stockPriceReadout(row,ctx,showBase),h('small',{class:'fy-muted'},row.sector||row.industry||'板块未知'),
   h('small',{class:'fy-muted fy-signal-card-kind','data-pick-readout':row.pickSource||'research'},researchLabel+' · 非执行计划'),
   row.trendProof&&trendEvidence(row),
+  row.closeTrendRank&&closeTrendEvidence(row),
   row.quoteSourceConflict&&Array.isArray(row.poolEvidence)&&h('p',{class:'fy-watch-reason','data-conflicting-quotes':''},'同一时点来源价格冲突 · '+row.poolEvidence.filter(proof=>quoteAt(proof.row)===quoteAt(row)&&Number.isFinite(proof.row.price)).map(proof=>proof.pool+' '+format(proof.row.price)).join(' / ')),
   row.researchLevel&&h('p',{class:'fy-pick-why'},h('strong',{},row.researchLevel),' · '+row.researchBasis),
   row.poolLabels?.length&&h('div',{class:'fy-reason-tags'},row.poolLabels.map(label=>h('span',{class:'fy-tag'},label))),
@@ -1172,6 +1185,35 @@ function shortlineCloseFacts(ctx){
  return panel;
 }
 
+function closeTrendBoard(state,key){
+ const scan=matchedCloseMarket(state),p=state.closeTrendBoards,b=p?.[key];
+ const count=n=>Number.isSafeInteger(n)&&n>=0;
+ const historical=x=>x?.historicalOnly===true&&[x.liveCertified,x.canTrade,x.canNotify,x.decisionUsable].every(v=>v===false);
+ if(!scan||!b||!historical(p)||p.day!==scan.day||p.snapshotId!==scan.snapshotId||p.knownAt!==scan.knownAt||
+    ![p.scope,p.evaluated,p.unjudged,p.missingTurnover,b.matched].every(count)||!p.evaluated||
+    p.scope!==scan.counts.prescreened||p.evaluated+p.unjudged!==p.scope||p.missingTurnover>p.unjudged||
+    !b.rejected||!Object.values(b.rejected).every(count)||
+    Object.values(b.rejected).reduce((a,v)=>a+v,0)+b.matched!==p.evaluated||
+    !Array.isArray(b.items)||b.items.length!==Math.min(b.matched,key==='trend'?50:15)||
+    new Set(b.items.map(x=>x?.code)).size!==b.items.length)return null;
+ const time=t=>Number.isSafeInteger(t)&&t>0&&t<=p.knownAt;
+ const close=Date.parse(p.day+'T15:00:00+08:00');
+ if(!b.items.every(x=>historical(x)&&/^\d{6}$/.test(x.code)&&x.tradeDate===p.day&&x.quoteSource==='tencent'&&
+    time(x.quoteAt)&&x.quoteAt>=close&&x.quoteAt<close+9*3600000&&time(x.receivedAt)&&x.receivedAt>=x.quoteAt&&
+    x.priceBasis==='unadjusted'&&x.price>0&&Number.isFinite(x.price)&&Number.isFinite(x.pct)&&
+    x.historySource&&time(x.historyReceivedAt)&&count(x.historyBars)&&x.historyBars>=25&&
+    [x.trendScore,x.ma5,x.ma20,x.dd60,x.barPct,x.yang8,x.sum8,x.runMax,x.amount,x.previousAmount].every(Number.isFinite)&&
+    !x.jumpy&&x.capOk!==false&&(key==='trend'?x.inTrend&&x.channel&&x.proxy:x.steadyRun)))return null;
+ const labels={bank:'银行',capital:'流通市值不足',volatile:'波动过大',shape:key==='trend'?'未进入趋势通道':'未达连续小阳条件',
+  proxy:'量价条件未通过',mid:'中期趋势不足'};
+ return {items:b.items.map((x,i)=>({...x,closeTrendRank:i+1,poolDay:p.day,historicalStrategyArchive:true})),
+  snapshotDay:p.day,isSnapshot:true,closeTrend:p.snapshotId,
+  facts:['预筛 '+p.scope+' 只 · 实际计算 '+p.evaluated+' 只 · 未判定 '+p.unjudged+' 只 · 入选 '+b.matched+' 只 · 展示 '+b.items.length+' 只',
+   Object.entries(b.rejected).map(([k,n])=>(labels[k]||k)+' '+n+' 只').join(' · '),
+   '按原量价条件复算，未使用主力资金数值。历史趋势分仅作研究排序。',
+   '收盘批次 '+p.snapshotId+' · 依据截至 '+dateTime(p.knownAt)]};
+}
+
 export function renderOpportunities(route,ctx) {
  if(route.sub==='all')return renderAllOpportunities(ctx);
  if(!route.sub)route={...route,sub:'ranked'};
@@ -1325,6 +1367,10 @@ export function renderOpportunities(route,ctx) {
    let data;
    if(active[3].startsWith('state:')) {
     data=curated?{items:[],snapshotDay:target}:poolStateResult(active,state);
+    if(['trend','smallyang'].includes(active[0])&&state.closeSession?.archiveOnlyRead&&!data.items.length){
+     const replay=closeTrendBoard(state,active[0]);
+     if(replay)data=replay;
+    }
     current=unique(data.items);
    } else {
     const params=active[0]==='matches'?new URLSearchParams({limit:String(max),...(append&&cursor?{cursor}:{})}):new URLSearchParams({board:requestedBoard,max:String(max)});
@@ -1383,6 +1429,8 @@ export function renderOpportunities(route,ctx) {
     if(prog?.ok===false&&prog.t>(p?.scannedAt||0))
      summaryView.append(h('p',{class:'fy-note'},'最近一次扫描失败，保留原榜。'));
    }
+   if(data.closeTrend)summaryView.append(h('section',{class:'fy-panel fy-stack','data-trend-close-batch':data.closeTrend},
+    h('h2',{},active[1]+' · '+data.snapshotDay+' 收盘复算'),data.facts.map(text=>h('p',{},text))));
    if(data.sourceDateUnknown)summaryView.append(h('p',{class:'fy-note'},'封板池交易日待核验，暂不展示为正式候选。'));
    const outcome=!current.length&&!curated?emptyPoolOutcome(data,active[0],archive):null;
    if(outcome)status.dataset.poolOutcome=outcome.state;

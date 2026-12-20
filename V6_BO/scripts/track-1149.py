@@ -1312,8 +1312,25 @@ def build():
     for route,n100 in [('relay-first',40),('relay-second',8),('relay-next',10)]:
         require([(p['role'],p['width'],p['records'],p['decisions'],bool(p['opened'])) for p in ranking100['paths']
                  if p['route']==route]==[('edit',1440,n100,n100,True),('view',390,n100,0,False)],'接力权限或页面回读不符')
+    boards_file,data101=receipt('trend-boards')
+    b101=data101['boards']
+    require(b101['snapshotId']==reason97['snapshot'] and b101['day']==reason97['day']
+            and b101['scope']==b101['evaluated']==510 and b101['unjudged']==b101['missingTurnover']==0
+            and b101['historicalOnly'] and not any(b101[k] for k in ('canTrade','canNotify','decisionUsable','liveCertified','fullMarketVerified'))
+            and data101['notifications']==0,'趋势与小阳线批次或边界错误')
+    for key,matched,limit in [('trend',63,50),('smallyang',19,15)]:
+        board101=b101[key]
+        rows101=board101['items']
+        require(board101['matched']==matched and sum(board101['rejected'].values())+matched==510
+                and len(rows101)==len({x['code'] for x in rows101})==limit
+                and all(x['tradeDate']==b101['day'] and x['quoteRecordId'] and x['historySource']
+                        and x['price']>0 and x['historicalOnly'] and not x['decisionUsable'] for x in rows101)
+                and [(x['role'],x['width'],x['checked'],x['opened']) for x in data101['paths']
+                     if x['route']==key and x['directory'] and x['aggregate']]==
+                    [(r,w,limit,rows101[0]['code']) for r,w in [('view',390),('edit',1440)]],'趋势或小阳线展示证据不符')
     batch={}
     for ids,file,reason in [
+        (['POOL12','POOL16'],boards_file,'同批510只按原策略复算。两身份从目录和聚合页核对趋势轨道与小阳线排序、指标、风险及详情。量价代理仅供历史研究。'),
         (['POOL05','POOL06','POOL07'],ranking_file,'原接力策略同批复算，核对板位、风险、排名或排除原因和个股详情。观看角色仅见原始封板档。无后续学习修正，不认证实时。'),
         (['POOL13','POOL15'],shapes_file,'原形态与稳态扫描核验日线、模型、排除、风险、两条路径及两身份展示。历史观察，不认证实时或预测质量。'),
         (['POOL14'],trend_file,'原趋势扫描双入口双身份核验前30只，绑定模型、日线、排序依据、排除和风险。仅历史研究，不证明预测质量或实时表现。'),

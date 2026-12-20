@@ -63,7 +63,7 @@ test('display refresh and scheduled external linkage retain research mapping wit
  const c=vm.createContext({Date:Clock,S,console,EXT_PUSH_GAP:7200000,EXT_MAP:[{name:'fixture',exts:['usIXIC'],keys:['板块']}],
  em:{fetchExtQuotes:async()=>[]},A:{isJunkName:()=>false},capTooSmall:()=>false,reviewSnapshotFields:x=>x,reviewedRows:x=>x,isTradingTime:()=>true,
  sign:x=>x>0?'+':'',recommendationSendOptions:()=>({}),pushAll:()=>{sends++;}});
- const helperStart=server.indexOf('function boardQuotePublication()'),helperEnd=server.indexOf('async function scanPreBreakout(',helperStart);
+ const helperStart=server.indexOf('function boardQuotePublication('),helperEnd=server.indexOf('async function scanPreBreakout(',helperStart);
  vm.runInContext(server.slice(helperStart,helperEnd)+'\n'+server.slice(start,end),c);
  await c.refreshExtLink({notify:false});await c.refreshExtLink();
  assert.equal(sends,0);assert.equal(S.extPushed,undefined);assert.equal(S.extLink.basePct,null);
