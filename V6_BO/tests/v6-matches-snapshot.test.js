@@ -202,3 +202,57 @@ test('a finished match list does not certify missing inputs, legacy counters or 
  assert.ok(liveMatchPageIssue({...full,matchListComplete:false}));
  assert.ok(liveMatchPageIssue({...full,scanCoverage:{...full.scanCoverage,receivedRows:4}}));
 });
+
+test('SYS42 store rejects modified rows and preserves unreadable files across a new in-memory batch',async t=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+ const {matchScopeText}=await import('../public/nova/close-scan-panel.mjs');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'v6-matches-recovery-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const file=path.join(dir,'snapshot.json'),args={items:mk(3),asOf:1794299400000,totalScanned:3,board:'all'};
+ const store=createV6MatchesSnapshotStore({file});
+ store.publish(args);
+ assert.match(matchScopeText(store.page()),/已保存/);
+ const valid=fs.readFileSync(file),data=JSON.parse(valid);
+ assert.equal(data.schemaVersion,2);
+ const reopened=createV6MatchesSnapshotStore({file});
+ assert.match(matchScopeText(reopened.page()),/重启后已核对/);
+ data.rows[0].price+=1;
+ const bad=JSON.stringify(data);
+ fs.writeFileSync(file,bad);
+ const errors=[],held=createV6MatchesSnapshotStore({file,onError:e=>errors.push(e)});
+ assert.equal(held.page().archiveStatus,'read-failed');
+ assert.equal(held.publish(args).ok,true);
+ assert.match(matchScopeText(held.page()),/保存失败/);
+ assert.equal(fs.readFileSync(file,'utf8'),bad);
+ assert.deepEqual(errors,['v6-matches-display-snapshot-read','v6-matches-display-snapshot-write']);
+ fs.writeFileSync(file,valid);
+ const legacy=JSON.parse(valid);
+ legacy.schemaVersion=1;delete legacy.checksum;
+ fs.writeFileSync(file,JSON.stringify(legacy));
+ const old=createV6MatchesSnapshotStore({file});
+ assert.match(matchScopeText(old.page()),/旧档恢复/);
+ const trap=path.join(dir,'trap');
+ fs.writeFileSync(trap,'untouched');
+ fs.symlinkSync(trap,file+'.'+process.pid+'.tmp');
+ old.publish({...args,asOf:args.asOf+1000});
+ assert.equal(fs.readFileSync(trap,'utf8'),'untouched');
+ assert.equal(createV6MatchesSnapshotStore({file}).page().archiveStatus,'restored');
+});
+
+test('SYS42 a stale writer never replaces an external revision discovered after startup',t=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'v6-matches-change-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const file=path.join(dir,'display.json'),args={items:mk(2),asOf:1794299400000,totalScanned:3,board:'all'};
+ const first=createV6MatchesSnapshotStore({file}),cold=createV6MatchesSnapshotStore({file});
+ first.publish(args);
+ cold.publish(args);
+ assert.equal(cold.page().archiveStatus,'save-failed');
+ const old=createV6MatchesSnapshotStore({file});
+ first.publish({...args,asOf:args.asOf+300});
+ assert.equal(first.page().archiveStatus,'saved');
+ old.publish({...args,asOf:args.asOf+100});
+ assert.equal(old.page().archiveStatus,'save-failed');
+ assert.equal(createV6MatchesSnapshotStore({file}).page().asOf,args.asOf+300);
+ assert.deepEqual(fs.readdirSync(dir),['display.json']);
+});

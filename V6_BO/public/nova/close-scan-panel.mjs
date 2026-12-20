@@ -44,10 +44,13 @@ export function checkRuleWindow(page,items){
 }
 export function matchScopeText(p){
   const c=p.scanCoverage;
-  if(!c)return '未取得扫描分母';
+  const archive=({'saved':'已保存','restored':'重启后已核对原档','restored-legacy':'旧档恢复，未带校验摘要',
+    'save-failed':'保存失败，仅本次内存可读','memory-only':'未保存，仅本次内存可读'})[p.archiveStatus];
+  const suffix=typeof archive==='string'?' · '+archive:'';
+  if(!c)return '未取得扫描分母'+suffix;
   return '收到 '+c.receivedRows+' 行，已评估 '+c.evaluated+' 只'+
     (p.completeForScope?'，本批输入齐全':'，扫描范围未齐')+
-    (c.rule5==='not-evaluated'?'，条件5未参与判定':'');
+    (c.rule5==='not-evaluated'?'，条件5未参与判定':'')+suffix;
 }
 export function reconciledQuantStages(c){
   const stages=['invalidIdentifiers','duplicateRows','ambiguousSymbols','invalidQuote','outsideBoard',

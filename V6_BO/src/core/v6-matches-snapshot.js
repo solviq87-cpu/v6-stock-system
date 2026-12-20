@@ -13,6 +13,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const MAX_STOCKS = 8000;
 const MAX_PAGE = 100;
+const MAX_ARCHIVE_BYTES=16*1024*1024;
+const digest=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+const archiveDigest=body=>digest(JSON.stringify(body));
+const archiveOptions={maxBytes:MAX_ARCHIVE_BYTES,localOnly:true,rejectPublic:true,requireMode600:true};
 
 function finite(v) {
   return typeof v === 'number' && Number.isFinite(v) ? v : null;
@@ -85,7 +89,18 @@ function frozenScanDay(coverage,asOf,rows){
     row.receivedAt>=row.quoteAt&&row.receivedAt<=at&&row.quoteSource)?day:null;
 }
 function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
-  let active=null,restoring=false;
+  let active=null,restoring=false,archiveStatus='memory-only',readFailed=false;
+  let priorDigest=null;
+  function guardArchive(){
+    // writePrivateSettings links a verified rollback copy before this hook.
+    // Refuse to replace a file modified outside the active store.
+    if(priorDigest===null){
+      if(fs.lstatSync(file,{throwIfNoEntry:false}))throw Error('snapshot unexpectedly created');
+      return;
+    }
+    const {raw,stat}=require('./bounded-evidence-json').readBoundedEvidenceBytes(file,archiveOptions);
+    if(stat.nlink!==2n||digest(raw)!==priorDigest)throw Error('snapshot changed');
+  }
   function publish({items,asOf,totalScanned,board,evidence={},persist=true},beforeActivate){
     if(board!=='all')return {ok:false,error:'only all-board snapshots are supported'};
     if(!Array.isArray(items)||items.length>MAX_STOCKS||
@@ -134,20 +149,28 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
     if(beforeActivate!==undefined&&beforeActivate()!==true)
       return {ok:false,status:'withdrawn',error:'行情已更新，保留上一批快照'};
     active=snapshot;
+    if(!restoring)archiveStatus='memory-only';
     if(file&&!restoring&&persist){
       try{
+        if(readFailed)throw Error('preserve unreadable snapshot');
+        const body={schemaVersion:2,asOf,totalScanned,rows,
+          evidence:{hotSectorsReady:evidence.hotSectorsReady===true,scanCoverage}};
+        const text=JSON.stringify({...body,checksum:archiveDigest(body)});
+        if(Buffer.byteLength(text)>MAX_ARCHIVE_BYTES)throw Error('snapshot too large');
         fs.mkdirSync(path.dirname(file),{recursive:true});
-        const temp=file+'.'+process.pid+'.tmp';
-        fs.writeFileSync(temp,JSON.stringify({schemaVersion:1,asOf,totalScanned,
-          rows,evidence:{hotSectorsReady:evidence.hotSectorsReady===true,scanCoverage}}),{mode:0o600});
-        fs.renameSync(temp,file);
-      }catch{onError('v6-matches-display-snapshot-write');}
+        require('../server/settings-paths').writePrivateSettings(file,text,{beforeRename:guardArchive});
+        priorDigest=digest(text);
+        archiveStatus='saved';
+      }catch{
+        archiveStatus='save-failed';
+        onError('v6-matches-display-snapshot-write');
+      }
     }
     return {ok:true,snapshotId:snapshot.id,totalStocks:rows.length,totalSignals:snapshot.totalSignals};
   }
   function page({limit=50,cursor=''}={}){
     const readAt=Date.now();
-    if(!active) return {ok:false,status:'not-ready',error:'尚无已完成的量化六条件扫描快照',scope:'quant-picks-six-rules'};
+    if(!active) return {ok:false,...(readFailed?{archiveStatus:'read-failed'}:{}),status:'not-ready',error:readFailed?'命中库原档未通过校验，须先核对原件':'尚无已完成的量化六条件扫描快照',scope:'quant-picks-six-rules'};
     if(typeof limit!=='number'||!Number.isSafeInteger(limit)||limit<1||limit>MAX_PAGE)
       return {ok:false,status:'invalid-limit',error:'limit必须为1至100的整数'};
     if(typeof cursor!=='string'||cursor.length>120)
@@ -171,7 +194,7 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
     const hasMore=end<active.rows.length;
     const nextCursor=hasMore?Buffer.from(active.id+':'+end).toString('base64url'):null;
     return {
-      ok:true,source:'quant-picks-scan',scope:active.scope,
+      ok:true,source:'quant-picks-scan',scope:active.scope,archiveStatus,
       matchListComplete:true,completeForScope:active.scanCoverage?.completeForScope===true,liveCertified:false,
       scanCoverage:active.scanCoverage,
       coverage:active.coverage,
@@ -182,14 +205,23 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
   }
   if(file){
     try{
-      const stat=fs.statSync(file);
-      if(!stat.isFile()||stat.size>16*1024*1024)throw Error('invalid snapshot file');
-      const data=JSON.parse(fs.readFileSync(file,'utf8'));
-      if(data?.schemaVersion!==1||data.asOf>Date.now())throw Error('invalid snapshot schema');
+      const {data,stat,raw}=require('./bounded-evidence-json').readBoundedJsonEvidence(file,archiveOptions);
+      priorDigest=digest(raw);
+      if(stat.nlink!==1n||![1,2].includes(data?.schemaVersion)||data.asOf>Date.now())
+        throw Error('invalid snapshot schema');
+      const {checksum,...body}=data;
+      if(data.schemaVersion===2?checksum!==archiveDigest(body):checksum!==undefined)
+        throw Error('invalid snapshot checksum');
+      archiveStatus=data.schemaVersion===2?'restored':'restored-legacy';
       restoring=true;
       const result=publish({items:data.rows,asOf:data.asOf,totalScanned:data.totalScanned,board:'all',evidence:data.evidence||{}});
       if(!result.ok)throw Error('invalid snapshot records');
-    }catch(error){if(error.code!=='ENOENT')onError('v6-matches-display-snapshot-read');}
+    }catch(error){
+      if(error.code!=='ENOENT'){
+        readFailed=true;
+        onError('v6-matches-display-snapshot-read');
+      }
+    }
     finally{restoring=false;}
   }
   return {publish,page};
