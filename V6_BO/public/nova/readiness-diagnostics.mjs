@@ -82,3 +82,28 @@ export function projectReadinessDiagnostics(raw,{now=Date.now(),expectedVersion=
  }
  return {status:'observed',asOf,ageMs:clock-asOf,version:sourceVersion,instanceRole:raw.instanceRole,components,dependencies,gaps,trace,resources,requirementMapping,localWorkflowReceipts};
 }
+
+// C12 reads the transport receipt independently from business quote coverage.
+export function marketTransportMetrics(s){
+ const m=s?.measurement,r=m?.recent,w=m?.starts;
+ const valid=x=>count(x)!==null;
+ if(!m||m.provider!==s.provider||m.scope!=='this-governor-instance-since-start'||
+    !r||!valid(r.count)||r.count>128||!valid(r.completed)||r.completed>r.count||
+    !valid(r.consecutiveFailures)||(r.completed>0?r.consecutiveFailures>r.count-r.completed:
+      r.count===128?r.consecutiveFailures<128:r.consecutiveFailures!==r.count)||
+    (r.count===0?r.completionPct!==null:r.completionPct!==Math.round(r.completed*10000/r.count)/100))return null;
+ const starts=w?.complete===true&&valid(w.durationMs)&&w.durationMs<=60000&&valid(w.count)&&w.count<=128;
+ const timed=r.count>0&&valid(r.queueP95Ms)&&valid(r.transportP95Ms);
+ const transfer=timed&&r.transferSamples===r.count&&valid(r.transferP95Ms)&&r.transferP95Ms<=r.transportP95Ms;
+ const show=(value,unit='')=>Number.isFinite(value)?value+unit:'未知';
+ return [
+  ['近期发起观察时长',show(starts?w.durationMs:null,' 毫秒')],
+  ['窗口内实际发起',show(starts?w.count:null,' 次')],['近期传输样本（最多128）',show(r.count)],
+  ['近期完成任务',show(r.completed)],['传输任务完成率',show(r.completionPct,'%')],
+  ['连续传输任务失败',show(r.count?r.consecutiveFailures:null)],['提交至发起 P95',show(timed?r.queueP95Ms:null,' 毫秒')],
+  ['发起至传输回调 P95',show(transfer?r.transferP95Ms:null,' 毫秒')],
+  ['发起至结束 P95',show(timed?r.transportP95Ms:null,' 毫秒')],
+  ['当前排队',show(count(s.queued))],['冷却剩余',show(s.stateUnavailable===false?count(s.cooldownLeftMs):null,' 毫秒')],
+  ['来源受限拦截',show(count(m.cooldownRejected))],['熔断次数',show(count(m.circuit?.openings))]
+ ];
+}

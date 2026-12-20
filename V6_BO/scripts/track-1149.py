@@ -1081,8 +1081,40 @@ def build():
             and all(0<r['firstPlanMs']<5000 for r in decisions['views'])
             and len(decisions['conditionalOrders'])==2 and all(r['status']=='cancelled' and r['originalAccountLedgerUnchanged']
                     for r in decisions['conditionalOrders']),'归档重试、首页预算与撤单回读不符')
+    timing_file,timing=receipt('transport-clocks')
+    identity_file,identity=receipt('index-identity')
+    require(timing['live'] is identity['live'] is False and [v['width'] for v in timing['widths']]==[1440,390]
+            and len({v['measurement']['observationId'] for v in timing['widths']})==1,'采集观察进程不一致')
+    for v in timing['widths']:
+        m=v['measurement']
+        window=m['recent']
+        require(m['provider']=='tencent' and m['businessSuccessObserved'] is False
+                and m['transports']['curl']['completedTasks']==m['starts']['count']==1
+                and m['starts']['complete'] and 0<m['starts']['durationMs']<=60000
+                and window['count']==window['completed']==window['transferSamples']==1
+                and 0<=window['queueP95Ms'] and 0<window['transferP95Ms']<=window['transportP95Ms']
+                and all(v['checked'][label]==str(window[k])+' 毫秒' for label,k in (
+                    ('提交至发起 P95','queueP95Ms'),('发起至传输回调 P95','transferP95Ms'),('发起至结束 P95','transportP95Ms'))),
+                '腾讯请求排队、传输、任务时钟与原检测页不一致')
+    controls=identity['localNegativeControls']
+    require([(x['role'],x['case']) for x in controls]==[('edit','duplicate'),('view','wrong-exchange')]
+            and all(x['retained']==identity[x['role']]['lines'][1:] for x in controls),'指数冲突未按单股隔离')
+    for role in ('edit','view'):
+        index_read=identity[role]
+        quotes=index_read['response']
+        require(quotes['ok'] and not quotes['missing'] and not quotes['rejected']
+                and [r['code'] for r in quotes['items'].values()]==['sh000001','sz399001','sz399006','sh000688']
+                and len(index_read['lines'])==4 and quotes['source']=='tencent-qt','四指数身份缺失')
+        for key,row in quotes['items'].items():
+            original=timing['index']['items'][key]
+            require(row['tradeDate']=='2026-12-18' and row['quoteStatus']=='stale' and row['verifiedLive'] is False
+                    and row['quoteAt']==original['quoteAt']<row['receivedAt'] and row['price']==original['price']
+                    and any(row['name'] in line and format(row['price'],',.2f') in line and '仅作历史参考' in line
+                            for line in index_read['lines']),'原始指数时点或页面价格不符')
     batch={}
     for ids,file,reason in [
+        (['MD04'],timing_file,'腾讯实际请求分离排队、传输回调与任务结束，双宽度原检测中心逐项核对。仅核时钟，单笔不代表长期性能'),
+        (['MD31'],identity_file,'原四指数回执编辑和查看双端核对腾讯点位与源时点。另以重复冲突及交易所错配反例验证单指数隔离，未计实时'),
         (['SYS36'],home_file,'两股腾讯原档并发重试、选中及回读，双宽首页受控延迟后重读恢复，原固定场景三张计划五秒内展示。仅验读取预算，不作实时信号证明'),
         (list(research69),research_file,'临时原服务匿名与观看拒绝，编辑异常输入、断线后从研究页面重试，腾讯历史原件导出一致，换档清除。仅路由边界，未判定不算策略通过。'),
         (['SYS05'],parameter_file,'腾讯双股同输入独立提交，原五策略参数、版本及14条规则逐项核实。两次筛选结果相同，切换配置后在新进程按批次导出原参数。仅研究'),
@@ -1171,6 +1203,7 @@ def build():
             '收盘观察复核与历史回测边界不符')
     partial.update(dict.fromkeys(['FN103','FN104'],observation_file))
     partial['C22']=score_file
+    partial.update(dict.fromkeys(['MD03','C12'],timing_file))
     shadow_file,shadow=receipt('shadow-scope')
     late=shadow['lateHistory']
     state=shadow['state']

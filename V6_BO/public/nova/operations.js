@@ -4,7 +4,7 @@ import {createStateRefreshQueue} from './client.js';
 import {privateChallenge,createLocalRenderQueue} from './ui.js';
 import {declaredBookForReview,accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout,accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel,paperTrackingConfirmed} from './account-readout.mjs';
 import {checkedNoticeReview,projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft,createPushHistoryReader,summarizePushDisplay,createPushHistoryFilter} from './push-log-readout.mjs';
-import {projectReadinessDiagnostics,summarizeReadinessDisplay} from './readiness-diagnostics.mjs';
+import {projectReadinessDiagnostics,summarizeReadinessDisplay,marketTransportMetrics} from './readiness-diagnostics.mjs';
 import {createDisciplineWorkbench} from './evidence-workbench.mjs';
 import {projectDiscipline} from './research-review.mjs';
 import {priceLine} from './stock-timeline.js';
@@ -1875,8 +1875,36 @@ function diagnostics(ctx){
    el('p',{class:'fy-muted'},'主推送：'+pub.label+' · 私密推送：'+v.label+' · '+v.instance),
    ...issues.map(c=>notice(c.reason)),notice(v.persistence+'。站内诊断不发送消息，不证明设备已接收。'));
  }
+ const market=el('div',{class:'fy-stack','aria-live':'polite'});
+ const refresh=action('重新读取采集回执',loadMarket);
+ async function loadMarket(){
+  if(!active()||refresh.disabled)return;
+  refresh.disabled=true;
+  market.replaceChildren(notice('正在读取采集回执…'));
+  try{
+   const d=await ctx.api('/api/diag',{signal:ctx.signal}).catch(e=>{
+    if(e.status===200&&e.body?.ok===false&&e.body?.financial?.error)return e.body;
+    throw e;
+   });
+   if(!active())return;
+   const sources=d?.backoff?.marketRequests,names={tencent:'腾讯',eastmoney:'东方财富',sina:'新浪',ths:'同花顺'};
+   if(!Number.isSafeInteger(d?.at)||d.at<=0||new Date(d.at).toISOString()!==d.ts||
+      !Array.isArray(sources)||sources.length!==4||new Set(sources.map(s=>s.provider)).size!==4||
+      !sources.every(s=>Object.hasOwn(names,s.provider)))throw Error();
+   market.replaceChildren(notice('读取于 '+date(d.at)+(d.ok===false?' · 其他诊断项异常':'')),
+    ...sources.map(s=>{
+     const rows=marketTransportMetrics(s);
+     return el('details',{class:'fy-details','data-transport-source':s.provider},
+      el('summary',{},names[s.provider]+' · '+(rows?'查看传输记录':'回执待核验')),
+      rows?el('div',{class:'fy-metrics'},rows.map(([k,v])=>metric(k,v))):notice('传输统计来源或样本分母待核。'));
+    }));
+  }catch{if(active())market.replaceChildren(notice('采集回执读取失败，请重新读取。'));}
+  finally{refresh.disabled=false;}
+ }
+ const marketPanel=panel('行情请求与排队','本进程 Node HTTPS 与 curl 实际发起次数含在途，观察窗口最长 60 秒。耗时与完成率取最近最多 128 个已结束任务，含失败。传输回调前计入连接和接收，任务结束还包含本地处理。传输完成不代表行情有效。',market,refresh);
+ queueMicrotask(loadMarket);
  const host=el('div',{class:'fy-stack'},panel('配置与私密通道健康','独立于飞书送达的站内诊断。',health,
-  el('div',{class:'fy-toolbar'},action('重新核对配置',()=>reader.refresh(true)),action('查看通知路由',()=>{if(active())ctx.navigate('settings','channels');}))),details);
+  el('div',{class:'fy-toolbar'},action('重新核对配置',()=>reader.refresh(true)),action('查看通知路由',()=>{if(active())ctx.navigate('settings','channels');}))),marketPanel,details);
  const paint=()=>{if(active()){
   const previousMapping=details.querySelector('[data-readiness-detail="v3-requirements"]');
   const previousMappingWrap=previousMapping?.querySelector('.fy-table-wrap');

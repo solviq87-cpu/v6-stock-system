@@ -178,11 +178,21 @@ function retryAfterMs(headers, at) {
 // Timing is diagnostic only. Use a monotonic clock independent of the
 // regulated wall clock, TTL policy and durable Retry-After state.
 const elapsedClock=require('node:perf_hooks').performance;
+// Same two transports as measurement.transports. A request contributes once
+// at physical invocation, even while in flight. Never extrapolate a partial minute.
+function invocationWindow(bucket,since){
+ const at=elapsedClock.now(),edge=at-60000;
+ const complete=!(bucket?.droppedStartAt>edge);
+ return Object.freeze({durationMs:Math.min(60000,Math.floor(at-since)),complete,
+  count:complete?(bucket?.recentStarts||[]).filter(t=>t>edge).length:null});
+}
 function timingWindow(bucket){
  const values=bucket?.recentAttempts||[],n=values.length;
  const p95=key=>n?Math.ceil(values.map(r=>r[key]).sort((a,b)=>a-b)[Math.ceil(n*.95)-1]):null;
  const success=values.filter(v=>v.completed).length;
+ const timed=values.filter(v=>v.transfer!==null).length;
  return Object.freeze({limit:128,count:n,completed:success,completionPct:n?Math.round(success*10000/n)/100:null,
+  transferSamples:timed,transferP95Ms:timed===n?p95('transfer'):null,
   consecutiveFailures:bucket?.consecutiveFailures??0,queueP95Ms:p95('queue'),transportP95Ms:p95('wire')});
 }
 function createMarketRequestGovernor({
@@ -202,6 +212,7 @@ function createMarketRequestGovernor({
     if (!Number.isSafeInteger(value) || value < minimum) throw new TypeError('Invalid market request option: ' + name);
   }
   const buckets = new Map();
+  const observedSince=elapsedClock.now();
   const observationId=randomBytes(12).toString('hex');
   const emptyTransport=()=>({attempts:0,responses:0,completedTasks:0,rejectedTasks:0});
   let legacyOther = null;
@@ -260,7 +271,7 @@ function createMarketRequestGovernor({
     if (!buckets.has(provider)) buckets.set(provider, {
       provider, active: 0, queue: [],
       circuit:{lastFailureStatus:null,recoveryDelay,failures:0,resumeAt:null,probing:false,openings:0,recoveries:0,refused:0},
-      lastStartAt: null, recentAttempts:[], consecutiveFailures:0,
+      lastStartAt: null, recentStarts:[], recentAttempts:[], consecutiveFailures:0,
       measurement:{submitted:0,dispatched:0,queued:0,rejectedBeforeStart:0,rejectedAfterStart:0,cooldownRejected:0,stateRejected:0,queueRejected:0,
         transports:{'node-https':emptyTransport(),curl:emptyTransport()}},
       responses403: 0, responses429: 0,
@@ -378,7 +389,7 @@ function createMarketRequestGovernor({
     bucket.active++;
     bucket.lastStartAt = at;
     item.dispatched=true;bucket.measurement.dispatched++;
-    let transport=null,responseSeen=false,settled=false,wireStart;
+    let transport=null,responseSeen=false,settled=false,wireStart,wireEnd=null;
     const receipt=Object.freeze({
       start(kind){
         if(settled||transport||fetchStarted||!Object.hasOwn(bucket.measurement.transports,kind))throw Error('Invalid market transport observation');
@@ -389,7 +400,13 @@ function createMarketRequestGovernor({
         // next interval from the later timestamp, not from preparation.
         bucket.lastStartAt=Math.max(bucket.lastStartAt,wireAt);
         wireStart=elapsedClock.now();transport=kind;bucket.measurement.transports[kind].attempts++;
+        bucket.recentStarts.push(wireStart);
+        if(bucket.recentStarts.length>128)bucket.droppedStartAt=bucket.recentStarts.shift();
         return wireAt;
+      },
+      endWire(){
+        // Receipt of body/end/error precedes local decoding and governor checks.
+        if(!settled&&transport&&wireEnd===null)wireEnd=elapsedClock.now();
       },
       // Native fetch is not a node-https or curl measurement.
       fetchStart(){
@@ -415,7 +432,7 @@ function createMarketRequestGovernor({
       bucket.measurement.transports[transport][published?'completedTasks':'rejectedTasks']++;
       bucket.consecutiveFailures=published?0:bucket.consecutiveFailures+1;
       const recent=bucket.recentAttempts;
-      recent.push({completed:published,queue:wireStart-item.submittedAt,wire:elapsedClock.now()-wireStart});
+      recent.push({completed:published,queue:wireStart-item.submittedAt,transfer:wireEnd===null?null:wireEnd-wireStart,wire:elapsedClock.now()-wireStart});
       if(recent.length>128)recent.shift();
     };
     let result;
@@ -547,7 +564,7 @@ function createMarketRequestGovernor({
   function measure(target){
     const {provider}=requestIdentity(target),bucket=buckets.get(provider);
     const observedAttempts=['node-https','curl'].reduce((n,kind)=>n+(bucket?.measurement.transports[kind].attempts??0),0);
-    return Object.freeze({scope:'this-governor-instance-since-start',observationId,provider,recent:timingWindow(bucket),
+    return Object.freeze({scope:'this-governor-instance-since-start',observationId,provider,recent:timingWindow(bucket),starts:invocationWindow(bucket,observedSince),
         circuit:Object.freeze({failureLimit,recoveryDelay,lastFailureStatus:null,failures:0,resumeAt:null,probing:false,openings:0,recoveries:0,refused:0,...bucket?.circuit}),
         meaning:'transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success',
         submitted:bucket?.measurement.submitted??0,dispatched:bucket?.measurement.dispatched??0,queued:bucket?.measurement.queued??0,

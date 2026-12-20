@@ -54,12 +54,16 @@ test('reference indexes quarantine duplicate disagreements, symbol swaps and inv
  const batch=[record('sh000001',100),record('sh000001',101),record('sh000001',100),
   record('sz399001',101,'399006'),record('sz399006',102,'399006','20260230100000'),
   record('sh000688',95),record('sh000688',95)].join('');
- const inject='em.requestQuoteBytes=async()=>Buffer.from('+JSON.stringify(batch)+');\n';
+ const truncated=batch+'v_sh000688="truncated;'+record('sh000688',95);
+ const inject='let replies='+JSON.stringify([batch,truncated])+'; em.requestQuoteBytes=async()=>Buffer.from(replies.shift());\n';
  const f=await createFixture({count:0,serverSource:server.replace(anchor,inject+anchor)});t.after(()=>f.close());
  const {body}=await f.request('/api/reference-indexes');
  assert.deepEqual(Object.keys(body.items),['kc50']);assert.deepEqual(body.missing,['sh','sz','cyb']);
  assert.deepEqual(body.rejected,{sh:'conflicting-values',sz:'code-mismatch',cyb:'invalid-clock'});
  assert.equal(body.items.kc50.changePct,-4.04);
+ const invalid=await f.request('/api/reference-indexes');
+ assert.equal(invalid.body.rejected.kc50,'invalid-record');
+ assert.deepEqual(invalid.body.items,{});
 });
 
 test('reference index transport failures expose no private URL or provider text',async t=>{
@@ -96,6 +100,15 @@ test('closed-session index evidence preserves original timers and rejects partia
  assert.equal(body.items.sh.receivedAt,receivedAt);
  assert.equal(payloadRejection(body),'stale');
  const read=p=>projectReferenceIndexes(p,day,receivedAt+18000);
+ const {indexReceiptRows}=await import('../public/nova/reference-index-read.mjs');
+ const validRows=p=>Object.keys(indexReceiptRows(p,receivedAt+18000));
+ assert.deepEqual(validRows(body),['sh','sz','cyb','kc50']);
+ const duplicate=structuredClone(body);
+ duplicate.items.other={...duplicate.items.sh,price:123};
+ assert.deepEqual(validRows(duplicate),['sz','cyb','kc50']);
+ assert.equal(read(duplicate),duplicate);
+ assert.deepEqual(validRows({...body,rejected:{sh:'conflicting-values'}}),['sz','cyb','kc50']);
+ assert.deepEqual(validRows({...body,missing:['sh']}),['sz','cyb','kc50']);
  const review=read(body);
  assert.equal(review.historicalOnly,true);
  assert.equal(review.canTrade,false);

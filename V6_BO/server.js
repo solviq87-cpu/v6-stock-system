@@ -30097,7 +30097,13 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         .closeDisplayDay(marketDisplaySession(receivedAt),previousResearchDay);
       for (const line of String(raw).split(';')) {
         const m = line.match(/^\s*v_(sh\d{6}|sz\d{6})="([^"\r\n]*)"\s*$/);
-        if (!m) continue;
+        if (!m) {
+          // A malformed duplicate cannot erase evidence of a disagreement.
+          const key=line.match(/^\s*v_((?:sh|sz)\d{6})\s*=/)?.[1];
+          const bad=key&&codes.find(entry=>entry.code===key);
+          if(bad){byCode.delete(key);rejected[bad.key]??='invalid-record';}
+          continue;
+        }
         const fields = m[2].split('~');
         const code = m[1],item=codes.find(entry=>entry.code===code);
         if(!item||rejected[item.key])continue;

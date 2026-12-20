@@ -1,3 +1,4 @@
+import {indexReceiptRows} from './reference-index-read.mjs';
 import {newsRiskFacts} from './news-risk-receipt.mjs';
 import {stockChartPeriods,isMinuteChart,historicalStockPeriod,stockMinutePeriod,dailyCandleReceipt} from './stock-chart-periods.mjs';
 import {computeOscillators} from './muse-oscillators.mjs';
@@ -588,15 +589,14 @@ function referenceIndexDetails(ctx){
    try{
     const result=await ctx.api('/api/reference-indexes',{signal:ctx.signal});
     if(ctx.signal?.aborted)return;
-    const quotes=Object.values(result.items||{}).filter(row=>row?.name&&row.price>0&&Number.isFinite(row.price)&&
-     Number.isSafeInteger(quoteAt(row))&&quoteAt(row)>0&&quoteAt(row)<=Date.now()&&row.quoteStatus!=='future');
+    const checked=indexReceiptRows(result),quotes=Object.values(checked);
     const cards=quotes.map(row=>h('article',{class:'fy-index-receipt-row'},h('strong',{},row.name),
      h('b',{class:direction(row.changePct)},format(row.price),Number.isFinite(row.changePct)?'　'+percent(row.changePct):''),
      Number.isFinite(row.previousClose)?h('small',{},'昨收 '+format(row.previousClose)):null,
      h('small',{},'源端 '+dateTime(quoteAt(row))+' · 接收 '+dateTime(row.receivedAt)),
-     h('small',{class:'fy-muted'},row.receivedAt-quoteAt(row)>15000?'到达时已过期，仅作历史参考':'仅作原时点参考，未独立校验')));
-    const reasons={'code-mismatch':'证券代码与响应不符','invalid-clock':'原始时钟无效','invalid-price':'价格无效','conflicting-values':'同批记录冲突'};
-    const gaps=Object.entries({sh:'上证指数',sz:'深证成指',cyb:'创业板指',kc50:'科创50'}).filter(([k])=>!quotes.includes(result.items?.[k])).map(([k,label])=>h('p',{},label+' · '+(reasons[result.rejected?.[k]]||'无可核实记录')));
+     h('small',{class:'fy-muted'},row.quoteStatus==='stale'?'到达时已过期，仅作历史参考':'仅作原时点参考，未独立校验')));
+    const reasons={'invalid-record':'原始记录格式异常','code-mismatch':'证券代码与响应不符','invalid-clock':'原始时钟无效','invalid-price':'价格无效','conflicting-values':'同批记录冲突'};
+    const gaps=Object.entries({sh:'上证指数',sz:'深证成指',cyb:'创业板指',kc50:'科创50'}).filter(([k])=>!Object.hasOwn(checked,k)).map(([k,label])=>h('p',{},label+' · '+(reasons[result.rejected?.[k]]||'无可核实记录')));
     receipt.replaceChildren(...cards,...gaps,h('details',{class:'fy-details'},h('summary',{},'查看原始字段'),renderEvidence(result)));
     if(quotes.length)lastReceiptAt=performance.now();
     status.textContent=[indexProvider(result.source),quotes.length+' 个指数有原始报价',result.asOf?'取回于 '+dateTime(result.asOf):''].filter(Boolean).join(' · ');

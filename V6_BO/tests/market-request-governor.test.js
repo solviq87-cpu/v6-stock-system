@@ -743,3 +743,31 @@ test('persistent transport outage backs off ordinary probes beyond a slow sweep 
  assert.equal(g.measure(EM).circuit.resumeAt,clock.now()+30000);
  assert.equal(g.measure(EM).circuit.lastFailureStatus,null);
 });
+
+test('physical starts count in-flight calls, excluding native fetch and local postprocessing',async()=>{
+ const g=createMarketRequestGovernor({minIntervalMs:0});
+ const hold=deferred();
+ const task=g.run(TX,async r=>{
+  r.start('curl');r.endWire();
+  await hold.promise;
+  r.endWire();r.response(200);
+ });
+ await flush();
+ assert.equal(g.measure(TX).starts.count,1);
+ assert.equal(g.measure(TX).recent.count,0);
+ assert.equal(g.measure(EM).starts.count,0);
+ await new Promise(resolve=>setTimeout(resolve,20));
+ hold.resolve();await task;
+ await g.run(TX,r=>{r.fetchStart();r.fetchStatus(200);});
+ const m=g.measure(TX);
+ assert.equal(m.starts.count,1);
+ assert.ok(m.starts.complete&&Object.isFrozen(m.starts));
+ assert.equal(m.recent.transferSamples,1);
+ assert.ok(m.recent.transportP95Ms-m.recent.transferP95Ms>=10);
+ await g.run(TX,r=>{r.start('node-https');r.response(200);});
+ assert.equal(g.measure(TX).recent.transferP95Ms,null);
+ assert.equal(g.measure(TX).recent.transferSamples,1);
+ for(let i=0;i<127;i++)await g.run(TX,r=>{r.start('curl');r.endWire();});
+ assert.equal(g.measure(TX).starts.complete,false);
+ assert.equal(g.measure(TX).starts.count,null);
+});

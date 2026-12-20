@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 774,
-    "已完成开发、等待集成": 189,
+    "已完成开发及验证": 776,
+    "已完成开发、等待集成": 187,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 194,
     "外部条件阻断": 64
@@ -165,7 +165,6 @@
         "REVIEW07",
         "REVIEW08",
         "MD25",
-        "MD31",
         "EV15"
       ],
       "development": [
@@ -252,7 +251,6 @@
         "MD01",
         "MD02",
         "MD03",
-        "MD04",
         "MD05",
         "MD06",
         "MD07",
@@ -477,7 +475,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 321,
+  "candidateVerified": 323,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -3275,6 +3273,7 @@
     {
       "id": "C12",
       "signed": false,
+      "reviewProof": "fayo-1149-transport-clocks.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -8116,14 +8115,16 @@
     {
       "id": "MD03",
       "signed": false,
+      "reviewProof": "fayo-1149-transport-clocks.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
     {
       "id": "MD04",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-transport-clocks.json",
+      "state": 1,
+      "basis": "腾讯实际请求分离排队、传输回调与任务结束，双宽度原检测中心逐项核对。仅核时钟，单笔不代表长期性能"
     },
     {
       "id": "MD05",
@@ -8289,8 +8290,9 @@
     {
       "id": "MD31",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-index-identity.json",
+      "state": 1,
+      "basis": "原四指数回执编辑和查看双端核对腾讯点位与源时点。另以重复冲突及交易所错配反例验证单指数隔离，未计实时"
     },
     {
       "id": "MD32",

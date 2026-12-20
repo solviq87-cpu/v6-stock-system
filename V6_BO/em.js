@@ -75,7 +75,7 @@ function nodeGetBytes(url, timeout = 10000, headers = {}) {
   }
   return marketRequests.run(url, attempt => new Promise((resolve, reject) => {
     let req,timer,settled=false;
-    const finish=(error,bytes)=>{if(settled)return;settled=true;clearTimeout(timer);error?reject(error):resolve(bytes);};
+    const finish=(error,bytes)=>{if(settled)return;attempt?.endWire?.();settled=true;clearTimeout(timer);error?reject(error):resolve(bytes);};
     const abort=error=>{finish(error);req?.destroy(error);};
     // Socket idle timeouts do not bound a lookup or connection that never
     // obtains a socket. Keep the original budget for the complete attempt.
@@ -101,7 +101,7 @@ function nodeGetBytes(url, timeout = 10000, headers = {}) {
       });
       res.on('error', error=>finish(error));
       res.on('aborted', () => finish(new Error('market response aborted')));
-      res.on('end', () => {if(!settled)finish(null,markWire(Buffer.concat(chunks),wire));});
+      res.on('end', () => {if(!settled){attempt?.endWire?.();finish(null,markWire(Buffer.concat(chunks),wire));}});
     });}catch(error){finish(error);return;}
     req.on('timeout', () => abort(new Error('market timeout')));
     req.on('error', error=>finish(error));
@@ -2462,6 +2462,7 @@ function curlGet(u, timeoutMs = 8000, referer, asBytes = false) {
             ['-H','User-Agent: FAYO/1.0 (historical research)','-H','Accept: application/json']:
             ['-H', 'User-Agent: Mozilla/5.0', '-H', 'Referer: ' + (referer || 'https://quote.eastmoney.com/')]), u],
           { maxBuffer: 65536, timeout: timeoutMs + 1000, windowsHide: true }, (err, stdout) => {
+            attempt?.endWire?.();
             // curl may fail its body transfer after receiving a restriction header.
             const code = Number(String(stdout || '').trim());
             resolve({ status: code >= 100 && code <= 599 ? code : 0, failed: !!err });
