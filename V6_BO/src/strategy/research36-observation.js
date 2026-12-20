@@ -21,9 +21,10 @@ function usableRow(row,code,cutoff){
  }
  return ['knownAt','priceKnownAt','receivedAt','retrievedAt'].every(k=>row[k]==null||clock(row[k])&&row[k]<=cutoff);
 }
-function compileObservation(observation,{tradingDates=[],config={},publicHistory=false,closeIndex=null}={}){
+function compileObservation(observation,{tradingDates=[],config={},publicHistory=false,closeIndex=null,reviewEnd=null}={}){
  settings(config);const {stock,asOf}=observation||{};
  if(!stock||typeof stock.symbol!=='string'||!/^\d{6}$/.test(stock.symbol)||!clock(asOf))throw Error('股票观察身份或时点无效');
+ let reviewWindow;
  const code=stock.symbol,issues=[],features={},bars=[];
  const source=stock.source,version=observation.observation?.observationHash;
  const calendarOK=Array.isArray(tradingDates)&&tradingDates.length>0&&tradingDates.length<=20000&&tradingDates.every((d,i)=>day(d)&&(!i||d>tradingDates[i-1]));
@@ -48,8 +49,21 @@ function compileObservation(observation,{tradingDates=[],config={},publicHistory
     source,priceBasis:'unadjusted',final:true,observedAt:close(b.date),availableAt:known,recordedAt:known,
     finalityBasis:'local-1510-cutoff-not-supplier-certified'});
   }
-  // No silent deletion of holidays, missing sessions or malformed rows.
-  if(!invalid&&bars.length){const expected=tradingDates.filter(d=>d>=bars[0].date&&d<=bars.at(-1).date);invalid=expected.length!==bars.length||expected.some((d,i)=>bars[i].date!==d);}
+  // Only a dated retrospective review may start a new window after a
+  // calendar gap. Every supplied row must still pass the checks above.
+  if(!invalid&&bars.length){
+   const expected=tradingDates.filter(d=>d>=bars[0].date&&d<=bars.at(-1).date);
+   if(expected.length!==bars.length){
+    if(reviewEnd!==bars.at(-1).date)invalid=true;
+    else{
+     let n=1;
+     while(n<bars.length&&bars.at(-1-n).date===expected.at(-1-n))n++;
+     const excluded=bars.splice(0,bars.length-n);
+     reviewWindow={start:bars[0].date,end:reviewEnd,excluded:excluded.length,lastMissing:expected.at(-1-n)};
+     issues.push('仅使用最后一次交易日缺口之后的连续日线');
+    }
+   }
+  }
   if(invalid){bars.length=0;issues.push('日线存在日期缺口、未闭合、来源混合、未来或非法数值');}
  }
  const last=bars.at(-1),proof=(value,unit,src=source,refs='observation:'+version,at=last?.observedAt,known=bars.length?Math.max(...bars.map(b=>b.recordedAt)):null)=>({
@@ -122,7 +136,7 @@ function compileObservation(observation,{tradingDates=[],config={},publicHistory
   temporalScope:'current-analysis-only; new receipt does not certify historical availability',
   incompleteStrategies:result.evaluations.filter(r=>r.missing.length).map(r=>({id:r.id,fields:r.missing.map(c=>c.field)})),
   limitations:['未复权价格可能受公司行为影响；缺状态不能认证可成交性','收盘时刻表示日线覆盖期终点，不是供应商发布时间；本次已知时点保留实际记录时间','资金按供应商订单大小估算，不表示机构真实身份','相对强弱基准为上证指数；不等于行业或全市场超额收益']};
- return {input,result};
+ return {input,result,...(reviewWindow?{reviewWindow}:{})};
 }
 // The existing volume-ratio-prior5 formula needs *shares*, not a historical
 // cash price series. Keep its six dated inputs separate from the cash quote.

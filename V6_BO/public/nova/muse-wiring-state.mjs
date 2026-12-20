@@ -991,3 +991,11 @@ export const todayShanghai = () => {
     { timeZone: 'Asia/Shanghai' }).format(new Date()); }
   catch { return new Date().toISOString().slice(0, 10); }
 };
+
+export function validTurnoverCheck(w,code,day,knownAt){
+ return w?.code===code&&w.tradeDate===day&&w.source==='sina-hs_a'&&
+  Number.isSafeInteger(w.receivedAt)&&w.receivedAt>0&&Number.isSafeInteger(knownAt)&&w.receivedAt<=knownAt&&
+  typeof w.rawHash==='string'&&/^[a-f0-9]{64}$/.test(w.rawHash)&&['ths','tencent'].includes(w.selectedSource)&&
+  [w.sinaTurnover,w.quoteTurnover,w.historyTurnover].every(v=>Number.isFinite(v)&&v>=0)&&
+  w.turnover===(w.selectedSource==='ths'?w.historyTurnover:w.quoteTurnover);
+}

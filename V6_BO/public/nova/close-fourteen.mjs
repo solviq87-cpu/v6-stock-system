@@ -1,5 +1,5 @@
 import {button,dateTime,h,format} from './ui.js';
-import {fourteenAvailableAt} from './muse-wiring-state.mjs';
+import {fourteenAvailableAt,validTurnoverCheck} from './muse-wiring-state.mjs';
 import {matchedCloseMarket} from './close-scan-panel.mjs';
 
 export function validateFourteenPage(p,scan,offset,now=Date.now()){
@@ -23,10 +23,7 @@ export function validateFourteenPage(p,scan,offset,now=Date.now()){
      ![r.historyReceivedAt,r.receivedAt,r.quoteAt].every(t=>Number.isSafeInteger(t)&&t<=scan.knownAt&&t>=Date.parse(scan.day+'T15:00:00+08:00'))||
      r.quoteAt>r.receivedAt||!Number.isSafeInteger(r.minHits)||r.minHits<1||r.minHits>14)fail();
   const w=r.turnoverCheck;
-  if(w&&(w.code!==r.code||w.tradeDate!==scan.day||w.source!=='sina-hs_a'||
-      !Number.isSafeInteger(w.receivedAt)||w.receivedAt>scan.knownAt||!/[a-f0-9]{64}/.test(w.rawHash)||
-      !['ths','tencent'].includes(w.selectedSource)||![w.sinaTurnover,w.quoteTurnover,w.historyTurnover].every(Number.isFinite)||
-      w.turnover!==(w.selectedSource==='ths'?w.historyTurnover:w.quoteTurnover)))fail();
+  if(w!=null&&!validTurnoverCheck(w,r.code,scan.day,scan.knownAt))fail();
   let hits=0,unknown=0;
   for(const [index,rule] of r.rules.entries()){
    if(rule.i!==index+1||!rule.name||!['hit','miss','unknown'].includes(rule.state))fail();

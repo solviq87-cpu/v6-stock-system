@@ -111,3 +111,19 @@ test('a checked market close exposes only evidenced predicates and never a live 
  }
  assert.ok(!review({low:11}).derivedFields.includes('closeLocation'));
 });
+
+test('dated review uses only the verified continuous suffix and discloses the break',()=>{
+ const {obs,dates}=fixture();
+ obs.stock.bars.splice(40,2);
+ obs.stock.bars.splice(7,1);
+ const run=end=>compileObservation(obs,{tradingDates:dates,reviewEnd:end});
+ assert.equal(run().input.stock.bars.length,0);
+ assert.equal(run(dates.at(-2)).input.stock.bars.length,0);
+ const {input,reviewWindow}=run(dates.at(-1));
+ assert.deepEqual(reviewWindow,{start:dates[42],end:dates.at(-1),excluded:39,lastMissing:dates[41]});
+ assert.deepEqual(input.stock.bars.map(b=>b.date),dates.slice(42));
+ assert.equal(input.stock.features.relativeReturn60Pct,undefined);
+ assert.equal(input.stock.features.priorBreakoutRetestHeld,undefined);
+ obs.stock.bars[0].high=0;
+ assert.equal(run(dates.at(-1)).input.stock.bars.length,0);
+});

@@ -1300,6 +1300,24 @@ def build():
     partial['FN117']=book_file
     partial['SYS21']=restore_file
     partial['FD017']=log_file
+    review_file,review88=receipt('rules-turnover')
+    receipts88={w['code']:w for w in scan['turnoverChecks']}
+    rows88=review88['rows']
+    require(review88['snapshot']==edit['snapshot'] and review88['day']==scan['day']
+            and review88['historicalOnly'] and not review88['pushCalls']
+            and len(rows88)==review88['rejectedCrossCode']==len(receipts88)==21
+            and {r['code'] for r in rows88}==set(receipts88) and len({r['quoteRecordId'] for r in rows88})==21
+            and rows88[0]['card'] in review88['audit'] and any(rows88[0]['hash'] in v for v in review88['audit'])
+            and all(r['hash']==receipts88[r['code']]['rawHash'] and r['turnoverPct'] is None
+                and r['availableAt']>=receipts88[r['code']]['receivedAt']
+                and sum(r['states'].values())==36 and 0<r['states']['insufficient_data']<36
+                and r['history']['priceBasis']=='unadjusted' and r['history']['bars']>=60
+                and re.fullmatch('[a-f0-9]{64}',r['history']['hash']) for r in rows88),
+            '收盘策略的换手冲突、原始日线或卡片核对缺失')
+    require([r['code'] for r in rows88 if r['history'].get('reviewWindow')]==['002870']
+            and next(r['history']['reviewWindow'] for r in rows88 if r['code']=='002870')['start']=='2026-09-15',
+            '未隔离交易日缺口前的历史样本')
+    partial.update(dict.fromkeys(['C29','EV03'],review_file))
     page_file,page85=receipt('scan-page-recovery')
     require(page85['previousNavigation']==navigation_file and page85['day']==navigation['day']
             and all(page85['snapshot']==r['snapshot'] for r in roles.values())

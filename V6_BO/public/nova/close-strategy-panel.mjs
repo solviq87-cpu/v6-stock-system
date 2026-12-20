@@ -1,5 +1,5 @@
 import {strategy36View} from './muse-wiring-batch10.mjs';
-import {payloadRejection,isStrictDateString} from './muse-wiring-state.mjs';
+import {validTurnoverCheck,payloadRejection,isStrictDateString} from './muse-wiring-state.mjs';
 import {h,button} from './ui.js';
 
 function display(v){
@@ -12,10 +12,33 @@ function time(v){
  return Number.isSafeInteger(v)&&v>0&&v<=Date.now()
   ?new Date(v).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'待核';
 }
+export function historyReview(history){
+ if(!history)return [];
+ const w=history.reviewWindow;
+ return ['未复权日线 · '+history.provider+' · '+history.bars+' 根 · 接收 '+time(history.receivedAt)+
+   (w?' · '+w.lastMissing+' 缺档，排除此前 '+w.excluded+' 根，仅用 '+w.start+' 至 '+w.end+' 连续日线':'')+' · '+history.hash];
+}
+export function turnoverReview(m){
+ const w=m?.turnoverCheck;
+ return w?['换手率核对 · 腾讯 '+w.quoteTurnover+'% · 同花顺 '+w.historyTurnover+'% · 新浪 '+w.sinaTurnover+
+  '% · 扫描取'+(w.selectedSource==='ths'?'同花顺':'腾讯')+' '+w.turnover+'% · 策略换手率未判定 · 新浪接收 '+time(w.receivedAt)+' · '+w.rawHash]:[];
+}
 export function verifiedCloseRules(data,code,date){
  if(!/^\d{6}$/.test(code)||!isStrictDateString(date)||payloadRejection(data))return null;
  const view=strategy36View(data,{code,date});
  if(view.state!=='ready'||view.evaluations.length!==36||view.catalogCount!==36)return null;
+ const m=data.result?.evidence,w=m?.turnoverCheck;
+ if(w!=null&&(!validTurnoverCheck(w,code,date,m.availableAt)||m.code!==code||m.tradeDate!==date||
+    m.delayedReceipt!==true||m.availableAt!==Math.max(m.receivedAt,m.historyReceivedAt,w.receivedAt)||m.availableAt>data.result.asOf||
+    m.turnover!==w.quoteTurnover||m.turnoverStatus!=='different'||m.turnoverPct!==null||
+    view.evaluations.some(e=>e.checks.some(c=>c.field==='turnoverPct'&&c.value!=null))))return null;
+ const history=data.result?.originalHistory,windowInfo=history?.reviewWindow;
+ if(history!=null&&(!['tencent','sina','eastmoney'].includes(history.provider)||history.priceBasis!=='unadjusted'||
+    !/^[a-f0-9]{64}$/.test(history.hash)||!Number.isSafeInteger(history.bars)||history.bars<1||history.bars>500||
+    time(history.receivedAt)==='待核'||history.receivedAt>data.result.asOf))return null;
+ if(windowInfo!=null&&(!isStrictDateString(windowInfo.start)||!isStrictDateString(windowInfo.lastMissing)||
+    windowInfo.end!==date||windowInfo.start>date||windowInfo.lastMissing>=windowInfo.start||
+    !Number.isSafeInteger(windowInfo.excluded)||windowInfo.excluded<1||windowInfo.excluded+history.bars>500))return null;
  const ids=new Set(view.catalog.map(s=>s.id));
  if(ids.size!==36||view.evaluations.some(e=>!e.id||!ids.delete(e.id)))return null;
  for(const e of view.evaluations){
@@ -50,6 +73,7 @@ export function appendCloseStrategies(host,{code,date,read,current,snapshot,quot
    }
    output.replaceChildren(h('p',{},code+' · '+date+' 收盘复核 · 证据不足 '+n.insufficient+' · 未命中 '+n.notMatched+
     ' · 研究候选 '+n.researchCandidate+' · 仅供复盘，不用于交易'),
+    ...[...historyReview(data.result.originalHistory),...turnoverReview(data.result.evidence)].map(line=>h('p',{style:'overflow-wrap:anywhere'},line)),
     ...(d?[h('p',{},'东方财富财报 · 报告期 '+d.reportDate+' · 公告 '+d.publicationDate+' · 更新 '+d.updatedDate+' · 接收 '+time(d.availableAt))]:[]),
     ...(cash?[h('p',{},'经营现金净额 '+(cash[0]/100).toFixed(2)+' 元 − 长期资产购建支出 '+(cash[1]/100).toFixed(2)+' 元 = 自由现金流 '+free.value.toFixed(2)+' 元')]:[]),
     ...view.evaluations.map(e=>h('details',{'data-rule':e.id},

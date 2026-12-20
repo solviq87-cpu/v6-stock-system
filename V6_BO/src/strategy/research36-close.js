@@ -38,12 +38,12 @@ function observedInput(code,b,m,now,reader,benchmark,marketContext){
     hash:record.observationHash,receivedAt:meta.receivedAt}};
  const calendar=require('../core/research-calendar-source').readResearchCalendar({symbol:code,asOf:now});
  if(calendar.status!=='available')return null;
- const {input}=require('./research36-observation').compileObservation({
+ const {input,reviewWindow}=require('./research36-observation').compileObservation({
    asOf:now,marketContext,observation:{observationHash:record.observationHash},
    stock:{symbol:code,source:meta.source,provider:meta.provider,priceBasis:meta.priceBasis,observedAt:meta.receivedAt,bars}
- },{closeIndex:benchmark,tradingDates:calendar.tradeDates,publicHistory:meta.provider==='sina'});
+ },{reviewEnd:m.tradeDate,closeIndex:benchmark,tradingDates:calendar.tradeDates,publicHistory:meta.provider==='sina'});
  if(!input.stock.bars.length)return null;
- return {stock:input.stock,provider:meta.provider,hash:record.observationHash,receivedAt:meta.receivedAt};
+ return {stock:input.stock,reviewWindow,provider:meta.provider,hash:record.observationHash,receivedAt:meta.receivedAt};
 }
 function evaluateClose({code,date,basis},{focusBar:b,closeMeasures:m},now,reader,benchmark,marketContext){
  if(!m||m.code!==code||m.tradeDate!==date||m.source!=='tencent'||m.scope!=='market-close'||
@@ -78,7 +78,7 @@ function evaluateClose({code,date,basis},{focusBar:b,closeMeasures:m},now,reader
   result.disclosure={reportDate,publicationDate,updatedDate,availableAt};
  }
  if(original?.excluded)result.excludedHistory=original.excluded;
- if(original?.stock)result.originalHistory={provider:original.provider,hash:original.hash,receivedAt:original.receivedAt,bars:stock.bars.length,priceBasis:'unadjusted'};
+ if(original?.stock)result.originalHistory={provider:original.provider,hash:original.hash,receivedAt:original.receivedAt,bars:stock.bars.length,...(original.reviewWindow?{reviewWindow:original.reviewWindow}:{}),priceBasis:'unadjusted'};
  const {exchangeTurnover,...evidence}=m;
  return {...result,tradeDate:date,scope:basis||m.scope,quoteRecordId:m.quoteRecordId,
   retrospective:true,canTrain:false,evidence:{...evidence,turnoverPct,...(capital?{capital}:{})}};

@@ -1,4 +1,4 @@
-import {verifiedCloseRules} from './close-strategy-panel.mjs';
+import {verifiedCloseRules,turnoverReview,historyReview} from './close-strategy-panel.mjs';
 import {fourteenEvidenceView} from './muse-wiring-module04.mjs';
 import {recheckFourteen} from './muse-fourteen-recheck.mjs';
 import {analyzeView} from './muse-wiring-boards.mjs';
@@ -81,7 +81,7 @@ function thirtySix(data,{code,date}){
  const n=view.counts;
  return [code+' · '+date+' · 36 策略可判 '+(n.researchCandidate+n.notMatched)+'/36 · 研究候选 '+n.researchCandidate+
   ' · 未命中 '+n.notMatched+' · 证据不足 '+n.insufficient+' · 停用 '+n.disabled+' · 仅供复盘',
-  ...(r.excludedHistory?['历史指标未采用 · '+safe(r.excludedHistory.reason)]:[]),...lines];
+  ...turnoverReview(m),...historyReview(r.originalHistory),...(r.excludedHistory?['历史指标未采用 · '+safe(r.excludedHistory.reason)]:[]),...lines];
 }
 
 export function closeCardCheck(cardId,table,{code,date}={}){
