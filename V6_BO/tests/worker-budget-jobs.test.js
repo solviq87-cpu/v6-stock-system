@@ -211,7 +211,31 @@ test('archive reads skip abandoned waiters but preserve shared demand, exports a
  const internal=run(view,gone);assert.equal(run(view),internal);await finish(internal);
  await finish(run({...view,export:true},gone));
  await finish(run({...view,guardWorkspaceWrite:true},{...gone,authorize:()=>true}));
- for(const action of ['shortline','evidence-workbench']){
+ for(const action of ['shortline','evidence-workbench','home-account-read','evolution']){
   assert.equal((await run({action},gone)).code,'WORKSPACE_READ_ABANDONED');
  }
+});
+
+test('home time budget expires only its own waiter, not a shared tab or a later write',async()=>{
+ const x=harness(),jobs=x.load('research-workspace-job');
+ const first=jobs.runWorkspaceJob({action:'view',root:'/unused-running'});
+ await tick();
+ const payload={action:'home-account-read',root:'/unused-home'};
+ let expired;
+ const result=jobs.readWorkspaceReceipt(payload,{active:()=>true,read:(p,options)=>{
+  expired=options.connected;
+  return jobs.runWorkspaceJob(p,options);
+ }});
+ const second=jobs.runWorkspaceJob(payload,{connected:()=>true});
+ const timeout=await result;
+ assert.equal(timeout.code,'WORKSPACE_HOME_TIMEOUT');
+ assert.equal(expired(),false);
+ assert.equal(x.workers.length,1);
+ x.workers[0].emit('message',{ok:true});await first;await tick();
+ assert.equal(x.workers.length,2);
+ x.workers[1].emit('message',{ok:true,result:{revision:3}});
+ assert.equal((await second).result.revision,3);
+ const write=jobs.runWorkspaceJob({action:'evolution-preferences',input:{revision:3}},{authorize:()=>true});
+ await tick();assert.equal(x.workers.length,3);
+ x.workers[2].emit('message',{ok:true});assert.equal((await write).ok,true);
 });

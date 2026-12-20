@@ -387,6 +387,23 @@ export function renderEvolution(ctx){
 export function renderEvolutionPriority(ctx){
  if(!ctx.canEdit)return null;
  const content=h('div',{class:'fy-grid fy-evolution-priorities'}),root=section('我的优先信息','',content,button('打开研究进化工作台',()=>ctx.navigate('lab','evolution'),'quiet'));
- ctx.api('/api/research/evolution',{signal:ctx.signal,headers:{'X-V6-Research-View':'home'}}).then(r=>{if(ctx.signal?.aborted||!ctx.canEdit)return;if(r.ok&&r.result?.mode==='fayo-intelligence-evolution')content.replaceChildren(...arr(r.result.workflow?.preferences?.value?.homepagePriority).map(id=>priorityCard(id,r.result)));}).catch(()=>{if(!ctx.signal?.aborted)content.replaceChildren(h('p',{class:'fy-muted'},'优先信息暂不可用，可在研究工作台重新读取。'));});
+ const active=()=>!ctx.signal?.aborted&&ctx.canEdit;
+ async function load(){
+  if(!active())return;
+  content.replaceChildren(h('p',{class:'fy-muted'},'正在读取优先信息'));
+  try{
+   const r=await ctx.api('/api/research/evolution',{signal:ctx.signal,headers:{'X-V6-Research-View':'home'},retryWorkspaceBusy:false});
+   if(!active())return;
+   const order=r.result?.workflow?.preferences?.value?.homepagePriority;
+   if(!r.ok||r.result?.mode!=='fayo-intelligence-evolution'||!Array.isArray(order))throw Error();
+   content.replaceChildren(...(order.length?order.map(id=>priorityCard(id,r.result)):[h('p',{class:'fy-muted'},'尚未选择首页优先信息')]));
+  }catch(e){
+   if(!active())return;
+   const message=e?.body?.code==='WORKSPACE_HOME_TIMEOUT'?'研究档案读取超时。':
+    e?.body?.code==='WORKSPACE_BUSY'?'研究档案繁忙。':'优先信息暂不可用，可在研究工作台重新读取。';
+   content.replaceChildren(h('p',{class:'fy-muted'},message),button('重新读取优先信息',load,'quiet'));
+  }
+ }
+ void load();
  ctx.signal?.addEventListener('abort',()=>content.replaceChildren(),{once:true});return root;
 }

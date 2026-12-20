@@ -586,6 +586,7 @@ function paper(ctx,ledger=false) {
     return {...data,executionScore:scoreCache};
   };
   host.append(asyncRegion(ctx,load,(data,reload)=>{
+    const firstProjection=reloadAccounts===null;
     reloadAccounts=reload;
     const opened=new Set([...host.querySelectorAll('[data-execution-evidence] details[open][id], details[data-paper-maintenance][open][id]')].map(node=>node.id));
     const records=data?.paper||{};if(records.hidden===true)return privateView();
@@ -635,9 +636,11 @@ function paper(ctx,ledger=false) {
     // panels cannot certify a fill in either simulation account.
     const tabs=el('div',{class:ctx.readOnlyPreview?'tabs':'fy-toolbar',role:'group','aria-label':'模拟盘账户切换'});
     const current=el('div',{class:'fy-stack','aria-live':'polite'});
-    function activate(key){
+    function activate(key,initial=false){
       if(ctx.signal?.aborted)return;
-      host.querySelector('[data-operation-review]')?.remove();
+      // A slow account/score read may finish after the user has opened
+      // a conditional-order review. A tab switch or subsequent reload still cancels it.
+      if(!initial)host.querySelector('[data-operation-review]')?.remove();
       selectedBook=key;
       current.replaceChildren();
       for(const btn of tabs.querySelectorAll('button')){
@@ -651,7 +654,7 @@ function paper(ctx,ledger=false) {
     for(const [key,label]of choices){
       tabs.append(action(label,()=>activate(key),'secondary',{'data-book':key,...(ctx.readOnlyPreview?{class:'chip'}:{})}));
     }
-    activate(selectedBook);
+    activate(selectedBook,firstProjection);
     return el('div',{class:'fy-stack'},tabs,
       notice(ledger?'按所选模拟账户读取账务证据。':'仅切换下方模拟账户。条件计划与研究记录单独列示。缺少原委托编号和限价时，不能凭成交价反推委托价。'),current);
   }));return host;

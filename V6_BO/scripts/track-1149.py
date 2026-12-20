@@ -1063,8 +1063,27 @@ def build():
                     and r['private'] and r['accountsUnchanged'] and r['noPush']
                     and r['canTrade'] is False and r['verifiedLive'] is False for key,r in research69.items()),
             '历史研究路由身份、状态恢复或页面证据不符')
+    home_file,concurrent=receipt('home-archive')
+    archives,home,decisions=(concurrent[k] for k in ('archive','home','decision'))
+    attempts=archives['attempts']
+    busy=[r for r in attempts if r[2]=='WORKSPACE_BUSY']
+    require(busy and sum(r[2] is True for r in attempts)==3
+            and all(any(t[:2]==r[:2] and t[2] is True for t in attempts[attempts.index(r)+1:]) for r in busy)
+            and {(r['symbol'],r['lastClose']) for r in archives['samples']}=={('600519',1516.44),('002077',14.63)}
+            and all(r['bars']==120 and r['day']=='2026-12-18' and len(r['runId'])==len(r['observation'])==64
+                    for r in archives['samples']) and home['pushCalls']==archives['pushCalls']==0
+            and {r['width'] for r in home['widths']}=={1366,390}
+            and all(r['requests']==4 and r['expiredWorkerSkipped'] and r['positions']==['unavailable','empty']
+                    and r['recoveredOrder']==['risk','workflow','candidates']
+                    and len(r['responseMs'])==2 and all(3900<=t<5000 for t in r['responseMs']) for r in home['widths'])
+            and decisions['fixtureOnly'] and decisions['ledgerUnchanged'] and decisions['passed']
+            and {r['width'] for r in decisions['views']}=={1366,390}
+            and all(0<r['firstPlanMs']<5000 for r in decisions['views'])
+            and len(decisions['conditionalOrders'])==2 and all(r['status']=='cancelled' and r['originalAccountLedgerUnchanged']
+                    for r in decisions['conditionalOrders']),'归档重试、首页预算与撤单回读不符')
     batch={}
     for ids,file,reason in [
+        (['SYS36'],home_file,'两股腾讯原档并发重试、选中及回读，双宽首页受控延迟后重读恢复，原固定场景三张计划五秒内展示。仅验读取预算，不作实时信号证明'),
         (list(research69),research_file,'临时原服务匿名与观看拒绝，编辑异常输入、断线后从研究页面重试，腾讯历史原件导出一致，换档清除。仅路由边界，未判定不算策略通过。'),
         (['SYS05'],parameter_file,'腾讯双股同输入独立提交，原五策略参数、版本及14条规则逐项核实。两次筛选结果相同，切换配置后在新进程按批次导出原参数。仅研究'),
         (short_ids,short_close_file,'C03 独立收盘复算，17/18 日同花顺连续封板及腾讯上证日线，生成时间属于本次复算，非盘中归档'),

@@ -74,7 +74,8 @@ function runWorkspaceJob(payload,{authorize,connected}={}){
  const canQueueEdit=edit&&!waitingEdit&&reads.size>0;
  if(tail&&(readOnly?reads.size>=2&&!trio:!canQueueEdit))return busy();
  if(edit){waitingEdit=true;epoch++;}
- const entry={archiveRead,waiters:archiveRead&&typeof connected==='function'?new Set([connected]):null};
+ const abandonable=archiveRead||readOnly&&!payload.export&&!payload.query?.export&&['home-account-read','evolution'].includes(payload.action);
+ const entry={archiveRead,waiters:abandonable&&typeof connected==='function'?new Set([connected]):null};
  const task=(tail||Promise.resolve()).then(()=>{
   if(!sameAuthority())return revoked();
   const pending=entry.waiters;
@@ -390,17 +391,38 @@ async function readWorkspaceReceipt(payload,{active,read=runWorkspaceJob}){
    !payload.decisionPlan&&!payload.workspaceWrite&&payload.query&&typeof payload.query==='object'&&
    Object.keys(payload).every(key=>['action','root','query','archive','accounts','quotes','now','detectionSource','export'].includes(key));
  if(Object.hasOwn(payload,'input')||(!templates&&!view&&!['shortline','home-account-read','evolution','radar-next-session-read','radar-strategy-cohort-read'].includes(payload.action)))throw Error('只支持读取原档案');
+ // A homepage projection can abandon its place in the queue, never a
+ // running worker shared by another tab. Leave 1s for transport and rendering.
+ const home=payload.action==='home-account-read'||payload.action==='evolution';
  const authority=noticeAuthorityVersion(),current=()=>noticeAuthorityVersion()===authority&&active();
  const revoked={ok:false,httpStatus:403,error:'读取期间身份已变化'};
- let reply;
- for(const delay of [0,150,350,700,1200]){
-  if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
-  if(!current())return revoked;
-  reply=await read(payload);
-  if(!current())return revoked;
-  if(reply.code!=='WORKSPACE_BUSY')break;
- }
- return reply;
+ const timeout={ok:false,httpStatus:503,code:'WORKSPACE_HOME_TIMEOUT',error:'首页等待研究档案超时，请稍后重试'};
+ const until=home?performance.now()+4000:Infinity;
+ let expired=false;
+ const connected=()=>!expired&&performance.now()<until&&current();
+ const run=async()=>{
+  let reply;
+  for(const delay of [0,150,350,700,1200]){
+   if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+   if(!current())return revoked;
+   if(expired||performance.now()>=until)return timeout;
+   reply=home?await read(payload,{connected}):await read(payload);
+   if(!current())return revoked;
+   if(expired||performance.now()>=until)return timeout;
+   if(reply.code!=='WORKSPACE_BUSY')break;
+  }
+  return reply;
+ };
+ if(!home)return run();
+ let timer;
+ try{
+  return await Promise.race([run(),new Promise(resolve=>{
+   timer=setTimeout(()=>{
+    expired=true;
+    resolve(timeout);
+   },4000);
+  })]);
+ }finally{clearTimeout(timer);}
 }
 async function runWorkbenchRequest({roots,query,input},authorize){
  const workbench=require('../core/research-interaction-workbench');

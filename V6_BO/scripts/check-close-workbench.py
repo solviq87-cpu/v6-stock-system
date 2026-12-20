@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def launch(directory, quotes, observations, breadth, port, financial=False, *, intraday=False, integrated=False, measure_wash=False, restored=False):
     for name in ['public', 'src', 'config', 'scripts', 'strategies', 'server']:
         shutil.copytree(ROOT / name, directory / name)
-    for source in [*ROOT.glob('*.js'), ROOT / 'package.json']:
+    for source in [*ROOT.glob('*.js'), ROOT / 'package.json', ROOT / 'package-lock.json']:
         shutil.copy(source, directory)
     if quotes is not None:
         shutil.copytree(quotes / '.kline_cache', directory / '.kline_cache')

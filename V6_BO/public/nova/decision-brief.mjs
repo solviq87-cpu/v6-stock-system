@@ -106,7 +106,9 @@ export function createDecisionBrief(ctx,{separateWeather=false}={}) {
     const unavailable=!editor?'仅编辑可见':['loading','retrying'].includes(privateStatus)?'正在读取':'原档案无法读取';
     const readTime=data?' · 读于 '+dateTime(data.asOf):'';
     const p=data?.positions,n=data?.notice;
-    confirmed.set(p?.state==='observed'||p?.state==='empty'?p.open+' 个持仓期':unavailable,
+    const pending=data?.archiveIssue==='WORKSPACE_HOME_TIMEOUT'?'确认成交档案读取超时':
+      data?.archiveIssue==='WORKSPACE_BUSY'?'确认成交档案繁忙':unavailable;
+    confirmed.set(p?.state==='observed'||p?.state==='empty'?p.open+' 个持仓期':pending,
       p?.lastFillAt?'最近确认成交 '+dateTime(p.lastFillAt):'逐笔确认成交'+readTime);
     const ledgerLine=(id,label)=>{
       const account=data?.[id];

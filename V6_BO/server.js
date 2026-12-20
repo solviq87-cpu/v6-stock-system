@@ -29964,7 +29964,8 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     let cashContexts;
     const archived=require('./src/server/research-workspace-job').readWorkspaceReceipt(
       {...dailyPickOptions(),action:'home-account-read'},{active:()=>!res.destroyed&&isEditorReq(req,'')}
-    ).then(reply=>reply.ok?reply.result:null).catch(()=>null);
+    ).then(reply=>reply.ok?reply.result:
+      ['WORKSPACE_HOME_TIMEOUT','WORKSPACE_BUSY'].includes(reply.code)?{archiveIssue:reply.code}:null).catch(()=>null);
     return require('./src/core/home-account-readout').homeAccountReadout({
       readManual:async()=>(await archived)?.manual,
       readAccount:id=>{
@@ -29977,7 +29978,9 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       }
     }).then(async summary=>{
       if(!requireEditor(res,req.__tok,req))return;
-      summary.pickReview=(await archived)?.pickReview??null;
+      const record=await archived;
+      summary.pickReview=record?.pickReview??null;
+      if(record?.archiveIssue)summary.archiveIssue=record.archiveIssue;
       if(!requireEditor(res,req.__tok,req))return;
       return json(res,{ok:true,summary},req);
     });

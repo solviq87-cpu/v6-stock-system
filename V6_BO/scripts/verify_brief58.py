@@ -80,7 +80,7 @@ def check(browser, base, password, root):
                 viewerPrivateRequests=0, rejectedRequests=[400,400,405], widths=receipts, pushCalls=0)
 
 
-def main():
+def main(verify=check, prepare=None):
     HERE=Path(__file__).resolve().parent
     launch = runpy.run_path(str(HERE / 'check-close-workbench.py'))['launch']
     with tempfile.TemporaryDirectory() as temp:
@@ -88,6 +88,8 @@ def main():
             sock.bind(('127.0.0.1', 0))
             port = sock.getsockname()[1]
         base = f'http://127.0.0.1:{port}'
+        if prepare:
+            launch = prepare(launch)
         process, password = launch(Path(temp), None, None, None, port, measure_wash=True)
         try:
             for _ in range(100):
@@ -101,7 +103,7 @@ def main():
                 raise TimeoutError('Temporary server did not start')
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=shutil.which('chromium'))
-                result = check(browser, base, password, Path(temp))
+                result = verify(browser, base, password, Path(temp))
                 browser.close()
             with Path(sys.argv[1]).open('x') as output:
                 json.dump(result, output, ensure_ascii=False, indent=2)
