@@ -19,6 +19,21 @@ function sealed(state,date,now){
     new Set(pool.sealed.map(x=>x.code)).size!==pool.totalCount)return null;
  return pool;
 }
+function themeComparison(today,prior){
+ const {groupPool}=require('../core/shortline-structure');
+ const groups=p=>p.sealed.every(r=>Array.isArray(r.refs)&&r.refs.length&&
+   r.refs.every(t=>t?.provider==='ths'&&t.kind==='theme'&&typeof t.name==='string'&&t.name.trim()))
+   ?groupPool(p).filter(g=>g.kind==='theme'&&g.tagged===p.totalCount):[];
+ const previous=groups(prior),current=groups(today);
+ if(!previous.length||!current.length)return null;
+ const byName=new Map(previous.map(g=>[g.name,g]));
+ return {day:today.date,priorDay:prior.date,source:today.source,scope:today.scope,
+  prior:prior.totalCount,today:today.totalCount,knownAt:Math.max(prior.knownAt,today.knownAt),
+  rows:current.map(g=>{
+   const old=byName.get(g.name),codes=new Set(old?.members.map(m=>m.code)||[]);
+   return {name:g.name,prior:codes.size,today:g.members.length,continued:g.members.filter(m=>codes.has(m.code)).map(m=>m.code)};
+  })};
+}
 function review(scan,archive,now=Date.now()){
  const {day,priorDay,benchmark:b}=scan||{},state=archive?.state,receipt=archive?.readReceipt;
  if(!day||!priorDay||!tradeDay(day)||nextDay(priorDay)!==day||!received(scan.knownAt,day,now)||
@@ -41,7 +56,7 @@ function review(scan,archive,now=Date.now()){
  const reviewId=createHash('sha256').update(JSON.stringify([scan.snapshotId,evidence])).digest('hex');
  return {ok:true,...safe,scope:'shortline-close-review',snapshotDay:day.replaceAll('-',''),snapshotId:scan.snapshotId,
   reviewId,generatedAt:now,knownAt:Math.max(scan.knownAt,prior.knownAt,today.knownAt,b.retrievedAt),
-  strongPositiveRate:rate,cycle:{stage:cycle.stage,tone:cycle.tone},timing,evidence,
+  themeComparison:themeComparison(today,prior),strongPositiveRate:rate,cycle:{stage:cycle.stage,tone:cycle.tone},timing,evidence,
   note:'仅按收盘原档复算情绪与择时，未恢复盘中精选或预选名单。'};
 }
 module.exports={review};

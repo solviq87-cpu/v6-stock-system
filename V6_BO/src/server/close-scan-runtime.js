@@ -9,7 +9,13 @@ const flags={historicalOnly:true,canTrade:false,canNotify:false,decisionUsable:f
 
 function summary(scan){
  const {day,knownAt,snapshotId,counts,ruleCoverage,sources,market}=scan;
- return {...flags,...(scan.explanations?{ruleEvidenceVersion:1}:{}),day,knownAt,snapshotId,counts,ruleCoverage,sources,market,chartable:scan.reportedBars?.size,priorDay:scan.priorDay,shortHistories:scan.shortBars?.slice(0,50),turnoverConflicts:scan.excluded?.slice(0,50),turnoverChecks:scan.reconciled?.slice(0,50),sectorLeaders:scan.sectors?.top||[]};
+ const index=scan.benchmark,last=index?.records?.at(-1),prior=index?.records?.at(-2);
+ const shanghai=index?.symbol==='sh000001'&&index.source==='tencent-index'&&last?.tradeDate===day&&
+   prior?.tradeDate===scan.priorDay&&Number.isFinite(last.shanghaiClose)&&last.shanghaiClose>0&&
+   Number.isFinite(prior.shanghaiClose)&&prior.shanghaiClose>0&&index.retrievedAt<=knownAt?
+   {symbol:index.symbol,source:index.source,day,priorDay:prior.tradeDate,close:last.shanghaiClose,
+    prior:prior.shanghaiClose,receivedAt:index.retrievedAt,hash:index.rawHash}:null;
+ return {...flags,...(shanghai?{shanghai}:{}),...(scan.explanations?{ruleEvidenceVersion:1}:{}),day,knownAt,snapshotId,counts,ruleCoverage,sources,market,chartable:scan.reportedBars?.size,priorDay:scan.priorDay,shortHistories:scan.shortBars?.slice(0,50),turnoverConflicts:scan.excluded?.slice(0,50),turnoverChecks:scan.reconciled?.slice(0,50),sectorLeaders:scan.sectors?.top||[]};
 }
 // Only attach historical evidence to the HTTP copy, never to the live
 // strategy context. A retained session always takes precedence.

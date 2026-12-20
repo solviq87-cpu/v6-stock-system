@@ -406,4 +406,4 @@ function createMarketBackfill({previousTradeDay,clock=Date.now,providers={},arch
     return {rows,evidence,missing,sources:[...sources,...failures.values()]};
   };
 }
-module.exports={emUrl,createMarketBackfill,thsBook,aguBook,ladderChanges};
+module.exports={tags,emUrl,createMarketBackfill,thsBook,aguBook,ladderChanges};

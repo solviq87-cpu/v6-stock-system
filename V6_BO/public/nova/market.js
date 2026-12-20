@@ -1,11 +1,11 @@
-import {verifyPairedPools,checkedSupplement} from './review-pool-contract.mjs';
+import {verifyPairedPools,checkedSupplement,rankedReview} from './review-pool-contract.mjs';
 import {indexReceiptRows} from './reference-index-read.mjs';
 import {newsRiskFacts} from './news-risk-receipt.mjs';
 import {stockChartPeriods,isMinuteChart,historicalStockPeriod,stockMinutePeriod,dailyCandleReceipt} from './stock-chart-periods.mjs';
 import {computeOscillators} from './muse-oscillators.mjs';
 import {stockCloseBinding,closeStockUrl,checkCloseStock,checkStockMarks} from './stock-close-binding.mjs';
 import {mountFourteen} from './close-fourteen.mjs';
-import {digestUrl,digestFacts,bindScan,matchScopeText,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,scanFacts,scanOmissionFacts} from './close-scan-panel.mjs';
+import {digestUrl,digestFacts,bindScan,matchScopeText,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,sectorFacts,scanFacts,scanOmissionFacts} from './close-scan-panel.mjs';
 import {writeWatch} from './account-write.mjs';
 import {SCAN_STAGE_LABELS as stages} from './producer-review-contract.mjs';
 import {historicalCandleChart as chart} from './historical-candle-chart.mjs';
@@ -1089,6 +1089,48 @@ function historicalPoolStockCard(row,ctx,day){
  return stockCard({...input,...(!anchored?{price:null,pct:null}:{}),
   historicalStrategyArchive:true,canTrade:false,canNotify:false,verifiedLive:false},ctx);
 }
+function dailyMarketDetails(state){
+ const scan=matchedCloseMarket(state),b=state.localCloseBreadth;
+ if(!scan)return note('尚无同日同批的收盘统计。');
+ const ix=scan.shanghai,sector=sectorFacts(scan);
+ const index=ix&&ix.day===scan.day&&ix.priorDay===scan.priorDay&&ix.symbol==='sh000001'&&ix.source==='tencent-index'&&
+  ix.receivedAt<=scan.knownAt&&/^[a-f0-9]{64}$/.test(ix.hash)&&[ix.close,ix.prior].every(v=>Number.isFinite(v)&&v>0);
+ return h('div',{class:'fy-stack','data-review-snapshot':scan.snapshotId},
+  note(scan.day+' · '+b.source+' · 仅复盘，未覆盖全部名册'),
+  h('p',{},'上涨 '+b.adv+' · 下跌 '+b.dec+' · 平盘 '+b.flat+' · 已观察 '+b.observed+'/'+b.total+' · 未判定 '+(b.total-b.observed)),
+  h('p',{},Number.isFinite(b.amountYuan)?'有量样本成交额 '+format(b.amountYuan/1e8,2)+' 亿元':'样本成交额待核'),
+  h('p',{},index?'腾讯上证指数 '+ix.close+' · 前收 '+ix.prior+' · 取得 '+dateTime(ix.receivedAt):'同日指数待核'),
+  h('p',{},sector||'同批行业分布待核'),
+  note('报价 '+dateTime(b.quoteAt)+' · 资料可知 '+dateTime(scan.knownAt)+' · 批次 '+scan.snapshotId));
+}
+function compareReviewThemes(ctx,day){
+ if(ctx.role!=='edit')return note('跨日短线档案仅限编辑身份核对。');
+ const result=h('div',{role:'status'});
+ const load=button('核对两日同花顺题材',async()=>{
+  const scan=matchedCloseMarket(ctx.state);
+  if(!scan||scan.day!==day){result.textContent='同日收盘批次待核';return;}
+  result.textContent='正在核对两日原档…';load.disabled=true;
+  try{
+   const q=new URLSearchParams({scope:'close',day,snapshot:scan.snapshotId});
+   const r=await ctx.api('/api/shortline?'+q,{signal:ctx.signal,timeoutMs:25000});
+   if(ctx.signal.aborted||!result.isConnected)return;
+   const c=r.themeComparison,e=r.evidence;
+   if(!c||r.snapshotId!==scan.snapshotId||matchedCloseMarket(ctx.state)?.snapshotId!==scan.snapshotId||
+      r.scope!=='shortline-close-review'||r.historicalOnly!==true||r.canTrade!==false||r.canNotify!==false||
+      c.source!=='同花顺涨停聚焦'||c.scope!==e.scope||c.day!==day||c.priorDay!==scan.priorDay||
+      c.today!==e.today||c.prior!==e.prior||c.knownAt!==Math.max(e.todayAt,e.priorAt)||c.knownAt>r.knownAt||
+      !Array.isArray(c.rows)||!c.rows.length||c.rows.some(x=>!x.name||!Number.isInteger(x.prior)||x.prior<0||
+       x.prior>c.prior||!Number.isInteger(x.today)||x.today<=0||x.today>c.today||
+       x.continued.length>Math.min(x.today,x.prior)||x.continued.some(code=>!e.repeated.includes(code))))throw Error();
+   result.replaceChildren(note(c.scope+' · '+c.priorDay+' '+c.prior+' 只 → '+day+' '+c.today+' 只 · 单独统计，不替代东财原池'),
+    note('同股同题材延续 · '+dateTime(c.knownAt)+' · 档案 '+e.archiveHash.slice(0,12)),
+    table([{label:'题材',value:x=>x.name},{label:'前日',value:x=>x.prior},{label:'当日',value:x=>x.today},
+     {label:'延续代码',value:x=>x.continued.join('、')||'无'}],c.rows));
+  }catch{if(!ctx.signal.aborted)result.textContent='两日原档或所属批次未核实，持续性待判。';}
+  finally{load.disabled=false;}
+ },'quiet');
+ return h('div',{},load,result);
+}
 function reviewPoolDetails(r,day,ctx){
  const tiers=verifyPairedPools(r,day),byCode=new Map(r.items.map(x=>[x.code,x]));
  const open=x=>ctx.selectStock(x.code,{code:x.code,name:x.name,poolDay:day,historicalClose:true,
@@ -1126,13 +1168,26 @@ function reviewPoolDetails(r,day,ctx){
   tiers?tiers.map(t=>h('div',{class:'fy-item','data-review-level':t.boards},h('strong',{},t.boards+' 板 · '+t.count+' 只'),
     t.codes.map(code=>button(code+' '+byCode.get(code).name,()=>open(byCode.get(code)),'quiet')))):
    note('原封板池 '+r.unknownLevel+' 只缺少连板高度，无法核对完整梯队。'));
+ const g=rankedReview(r);
+ const themes=h('details',{class:'fy-details','data-review-pool':'REVIEW06'},h('summary',{},'题材主线'),
+  note('仅按东财封板池中同花顺原标签的覆盖股数排序。一股可有多个标签，不能相加作为总数。'),
+  compareReviewThemes(ctx,day),
+  g?g.themes.map(t=>h('details',{class:'fy-details','data-theme-count':t.strength},
+    h('summary',{},t.name+' · '+t.strength+' 只'),t.codes.map(c=>recordLink(byCode.get(c))))):note('原标签覆盖或排序待核'));
+ function recordLink(x){return button(x.code+' '+x.name,()=>open(x),'quiet');}
+ const leaders=h('details',{class:'fy-details','data-review-pool':'REVIEW07'},h('summary',{},'龙头榜'),
+  note('东财原池按连板高度降序，同高度并列。同花顺同题材多股组单独核对角色，未判定不代表跟风。'),
+  g?.leaders?g.leaders.map(x=>h('article',{class:'fy-item','data-leader-code':x.code},recordLink(byCode.get(x.code)),
+   h('strong',{},x.score+' 板'),x.roles.length?x.roles.map(v=>note(v.theme+' · '+v.role+' · '+v.basis+' · 组内龙头 '+v.leader)):note('组内角色待判'))):
+   note('完整连板高度或角色证据待核'));
  return h('div',{class:'fy-stack'},note('东财专题池 · '+day+' · 原池接收 '+dateTime(r.poolReceivedAt)+
   ' · 封板率 '+r.sealed+'/'+r.items.length+'（'+format(r.sealRate*100)+'%） · 炸板率 '+r.broken+'/'+r.items.length+'（'+format(100*r.broken/r.items.length)+'%）。仅核对历史收盘，首封、末封和板次按来源展示，未核实盘中时点或全市场覆盖。'),
-  pool('REVIEW02','涨停池','sealed'),pool('REVIEW03','炸板池','broken'),decline,ladder);
+  pool('REVIEW02','涨停池','sealed'),pool('REVIEW03','炸板池','broken'),decline,ladder,themes,leaders);
 }
 function limitPoolCloseReceipt(ctx){
- const target=globalThis.location?.hash?.match(/^#\/pulse\/review-details\?focus=(REVIEW0[2345])$/)?.[1];
- let requested=false;
+ const target=globalThis.location?.hash?.match(/^#\/pulse\/review-details\?focus=(REVIEW0[1-7])$/)?.[1];
+ let requested=false,lastScan;
+ const daily=h('div'),overview=h('details',{class:'fy-details','data-review-pool':'REVIEW01'},h('summary',{},'每日市场复盘'),daily);
  const status=h('p',{role:'status',class:'fy-muted'}),details=h('div');
  const read=button('读取收盘封板核对',async()=>{
   const day=closeSessionDay(ctx.state);
@@ -1157,7 +1212,7 @@ function limitPoolCloseReceipt(ctx){
     throw Error('收盘封板回执无法核对');
    status.textContent=day+' · 东方财富原封板 '+r.sealed+' 只 · 原开板 '+r.broken+' 只 · 腾讯收盘价逐股吻合';
    details.replaceChildren(reviewPoolDetails(r,day,ctx));
-   if(target){
+   if(target&&target!=='REVIEW01'){
     const group=details.querySelector('[data-review-pool="'+target+'"]');
     group.open=true;group.querySelector('summary').focus();
    }
@@ -1165,13 +1220,18 @@ function limitPoolCloseReceipt(ctx){
   finally{read.disabled=false;}
  },'quiet');
  const panel=h('section',{class:'fy-panel fy-stack','aria-label':'原涨停池收盘核对'},
-  h('h2',{},'原涨停池收盘核对'),read,status,details);
+  h('h2',{},'原涨停池收盘核对'),overview,read,status,details);
  let day=null;
  function sync(){
   const next=closeSessionDay(ctx.state);
   panel.hidden=!next;
+  const identity=matchedCloseMarket(ctx.state)?.snapshotId||null;
+  if(identity!==lastScan||day!==next){
+   daily.replaceChildren(dailyMarketDetails(ctx.state));lastScan=identity;
+   if(target==='REVIEW01'){overview.open=true;queueMicrotask(()=>{if(overview.isConnected)overview.querySelector('summary').focus();});}
+  }
   if(day!==next){day=next;status.textContent='';details.replaceChildren();}
-  if(next&&target&&!requested){requested=true;queueMicrotask(()=>{if(!ctx.signal.aborted&&panel.isConnected)read.click();});}
+  if(next&&target&&target!=='REVIEW01'&&!requested){requested=true;queueMicrotask(()=>{if(!ctx.signal.aborted&&panel.isConnected)read.click();});}
  }
  sync();
  ctx.onState?.(sync);

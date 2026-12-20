@@ -39,3 +39,26 @@ test('different scopes, incomplete or conflicting pools and missing index days f
    assert.equal(review(s,a,now),null,String(alter));
  }
 });
+test('same provider themes deduplicate aliases and isolate malformed or foreign references',()=>{
+ const args=input();
+ const [a,b]=args[1].state.market.map(x=>x.structurePools[0].sealed[0]);
+ a.refs=b.refs=['半导体','芯片'].map(name=>({name,kind:'theme',provider:'ths'}));
+ assert.deepEqual(review(...args).themeComparison.rows,[{name:'半导体',prior:1,today:1,continued:[]}]);
+ for(const refs of [null,[null],[{...a.refs[0],provider:'other'}],[]]){
+  b.refs=refs;
+  const r=review(...args);
+  assert.equal(r.themeComparison,null);
+  assert.ok(r.timing);
+ }
+});
+test('rankings reject foreign symbols and withhold conflicting heights independently',async()=>{
+ const {rankedReview}=await import('../public/nova/review-pool-contract.mjs');
+ const code='600006',groups={day,knownAt:now,caliber:'ths-labels-on-eastmoney-sealed',scoreCaliber:'eastmoney-lbc',
+  tagged:1,themes:[{name:'算力',codes:[code],strength:1}],leaders:[{code,roles:[],score:2}]};
+ const pair={day,knownAt:now,sealed:1,items:[{code,limitUp:true,limitUpDays:2}],groups};
+ assert.equal(rankedReview(pair),groups);
+ groups.leaders[0].score=3;
+ assert.equal(rankedReview(pair).leaders,null);
+ groups.themes[0].codes=['000001'];
+ assert.equal(rankedReview(pair),null);
+});

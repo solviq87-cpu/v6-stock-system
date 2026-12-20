@@ -152,3 +152,20 @@ export function checkedSupplement(pair,kind){
  }
  return data;
 }
+
+export function rankedReview(pair){
+ const g=pair.groups,byCode=new Map(pair.items.filter(x=>x.limitUp).map(x=>[x.code,x]));
+ if(!g||g.day!==pair.day||g.caliber!=='ths-labels-on-eastmoney-sealed'||g.scoreCaliber!=='eastmoney-lbc'||
+    !Number.isSafeInteger(g.knownAt)||g.knownAt<pair.knownAt||g.knownAt>Date.now()||g.tagged!==pair.sealed||
+    !Array.isArray(g.themes)||!g.themes.length||new Set(g.themes.map(t=>t.name)).size!==g.themes.length||
+    g.themes.some((t,i)=>!t.name||!Array.isArray(t.codes)||!t.codes.length||t.strength!==t.codes.length||
+       t.strength!==new Set(t.codes).size||t.codes.some(c=>!byCode.has(c))||i&&t.strength>g.themes[i-1].strength)||
+    new Set(g.themes.flatMap(t=>t.codes)).size!==pair.sealed)return null;
+ const themes=new Map(g.themes.map(t=>[t.name,t.codes]));
+ if(!Array.isArray(g.leaders)||g.leaders.length!==byCode.size||new Set(g.leaders.map(x=>x.code)).size!==byCode.size||
+    g.leaders.some((x,i)=>!byCode.has(x.code)||x.score!==byCode.get(x.code).limitUpDays||!nonNegInt(x.score)||
+       i&&x.score>g.leaders[i-1].score||!Array.isArray(x.roles)||x.roles.some(v=>!themes.get(v.theme)?.includes(x.code)||
+       !themes.get(v.theme)?.includes(v.leader)||!v.basis||!v.role)))
+   return {...g,leaders:null};
+ return g;
+}

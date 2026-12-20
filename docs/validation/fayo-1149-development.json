@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 817,
-    "已完成开发、等待集成": 156,
+    "已完成开发及验证": 820,
+    "已完成开发、等待集成": 153,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 184,
     "外部条件阻断": 64
@@ -25,7 +25,6 @@
         "C30",
         "C31",
         "C32",
-        "REVIEW01",
         "REVIEW10",
         "SYS39",
         "SYS40",
@@ -153,8 +152,6 @@
         "R19",
         "R23",
         "REVIEW04",
-        "REVIEW06",
-        "REVIEW07",
         "REVIEW08",
         "MD25",
         "EV15"
@@ -434,7 +431,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 364,
+  "candidateVerified": 367,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -8349,8 +8346,9 @@
     {
       "id": "REVIEW01",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-daily-themes.json",
+      "state": 1,
+      "basis": "双端复盘目录实测，腾讯收盘5577只有量样本独立复算涨跌平与成交额，名册另5只未判。上证收盘与前收、东财封板行业同日单列。"
     },
     {
       "id": "REVIEW02",
@@ -8386,14 +8384,16 @@
       "id": "REVIEW06",
       "signed": false,
       "reviewProof": "fayo-1149-source-review.json",
-      "state": 2,
-      "basis": "滚动转出待集成"
+      "proof": "fayo-1149-daily-themes.json",
+      "state": 1,
+      "basis": "东财50只封板逐股匹配同花顺原因，148个题材按去重成员数排名。编辑端另核对同花顺两日47及50只的成员交集。连板榜按东财高度，10只有组内角色依据，双端进入000573。非胜率或实时信号。"
     },
     {
       "id": "REVIEW07",
       "signed": false,
-      "state": 2,
-      "basis": "滚动转出待集成"
+      "proof": "fayo-1149-daily-themes.json",
+      "state": 1,
+      "basis": "东财50只封板逐股匹配同花顺原因，148个题材按去重成员数排名。编辑端另核对同花顺两日47及50只的成员交集。连板榜按东财高度，10只有组内角色依据，双端进入000573。非胜率或实时信号。"
     },
     {
       "id": "REVIEW08",

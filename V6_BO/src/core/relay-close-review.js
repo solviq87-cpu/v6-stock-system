@@ -2,7 +2,32 @@
 
 const {pairedClosePrices,invalidPoolEvidence}=require('./close-review-evidence');
 
-const {sealTime}=require('./shortline-structure');
+const {sealTime,groupPool,references}=require('./shortline-structure');
+const {tags}=require('../research/shortline-market-backfill');
+
+// Limit height comes only from the original Eastmoney pool. Matched THS
+// labels describe that cohort, never the size of a whole industry.
+function reviewGroups(pair,items){
+ const sealed=items.filter(r=>r.limitUp).map(r=>({
+  code:r.code,name:r.name,level:r.limitUpDays,firstSealTime:r.firstSealTime,
+  refs:r.reason?.source==='同花顺涨停聚焦'?references(tags(r.reason.text),{provider:'ths'}):[]
+ }));
+ const tagged=sealed.filter(r=>r.refs.length).length;
+ if(!sealed.length||tagged!==pair.sealed)return {tagged,themes:null,leaders:null};
+ const knownAt=Math.max(pair.knownAt,...items.filter(r=>r.limitUp).map(r=>r.reason.reportReceivedAt));
+ const groups=groupPool({date:pair.day,provider:'ths',scope:'eastmoney-sealed',complete:true,
+  totalCount:pair.sealed,knownAt,sealed});
+ const roles=new Map(sealed.map(x=>[x.code,[]]));
+ const themes=groups.map(g=>{
+  const codes=g.members.map(m=>m.code);
+  if(codes.length>1&&g.complete&&g.leader)for(const m of g.members)
+   roles.get(m.code).push({theme:g.name,role:m.role,basis:m.basis,leader:g.leader.code});
+  return {name:g.name,strength:codes.length,codes};
+ });
+ const leaders=sealed.some(r=>!r.level)?null:sealed.map(r=>({code:r.code,name:r.name,score:r.level,roles:roles.get(r.code)}))
+  .sort((a,b)=>b.score-a.score||a.code.localeCompare(b.code));
+ return {day:pair.day,knownAt,tagged,caliber:'ths-labels-on-eastmoney-sealed',themes,leaders,scoreCaliber:'eastmoney-lbc'};
+}
 
 // Derive both views from the same immutable provider pair. The cross-check
 // certifies only closing prices. All intraday fields remain vendor reports.
@@ -39,7 +64,7 @@ function pairedPoolReview(report,context,day,now=Date.now()){
    limitUpPrice:!sealed&&Number.isFinite(row.limitUpPrice)&&row.limitUpPrice>row.price?row.limitUpPrice:null};
  });
  const tiers=[...buckets].sort(([a],[b])=>b-a).map(([boards,codes])=>({boards,count:codes.length,codes}));
- return {...pair,items,tiers,unknownLevel,fullMarketVerified:false,
+ return {...pair,items,tiers,unknownLevel,fullMarketVerified:false,groups:reviewGroups(pair,items),
   poolSource:'eastmoney',sealedTotal:report.sealed.totalCount,brokenTotal:report.broken.totalCount,
   sealedComplete:report.sealed.complete,brokenComplete:report.broken.complete};
 }

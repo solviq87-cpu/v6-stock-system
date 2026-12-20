@@ -1427,8 +1427,25 @@ def build():
                 {k:r['limitUpDays'] for k,r in sealed111.items() if r['limitUpDays']>1}
             and all(x['limitDown'] and x['days']>0 and x['industry'] and x['pct']<0 for x in down112['items']),
             '晋级明细与原50只封板池不符或跌停缺字段')
+    daily_file,daily113=receipt('daily-themes')
+    m113,g113,c113,i113=(daily113[k] for k in ('market','groups','comparison','index'))
+    require(daily113['snapshot']==pool['snapshotId'] and pool['day']==m113['day']==g113['day']==c113['day']==i113['day']
+            and m113['observed']==m113['adv']+m113['dec']+m113['flat']==5577 and m113['total']==5582
+            and daily113['amount']==1355985916900 and i113['source']=='tencent-index' and i113['close']==3619.74
+            and len(daily113['sectors'])==5 and g113['tagged']==len(sealed111)
+            and len({t['name'] for t in g113['themes']})==len(g113['themes'])==148
+            and all(t['strength']==len(set(t['codes'])) for t in g113['themes'])
+            and {x for t in g113['themes'] for x in t['codes']}==set(sealed111)
+            and {x['code']:x['score'] for x in g113['leaders']}=={k:r['limitUpDays'] for k,r in sealed111.items()}
+            and sum(bool(x['roles']) for x in g113['leaders'])==10
+            and c113['source']=='同花顺涨停聚焦' and c113['priorDay']==i113['priorDay']=='2026-12-17'
+            and (c113['prior'],c113['today'],len(c113['rows']))==(47,50,148)
+            and [(x['role'],x['width'],x['opened']) for x in daily113['paths']]==[('edit',1440,'000573'),('view',390,'000573')]
+            and daily113['notifications']==0,'复盘市场、题材及连板榜与原档不符')
     batch={}
     for ids,file,reason in [
+        (['REVIEW01'],daily_file,'双端复盘目录实测，腾讯收盘5577只有量样本独立复算涨跌平与成交额，名册另5只未判。上证收盘与前收、东财封板行业同日单列。'),
+        (['REVIEW06','REVIEW07'],daily_file,'东财50只封板逐股匹配同花顺原因，148个题材按去重成员数排名。编辑端另核对同花顺两日47及50只的成员交集。连板榜按东财高度，10只有组内角色依据，双端进入000573。非胜率或实时信号。'),
         (['REVIEW05'],continuation_file,'原目录双端核对，东财昨日涨停表现池48只同日腾讯逐股收盘价一致。一进二8/40，二进三2/6，更高两档各0/1。晋级代码与原封板池10只连板一致。未借用同花顺不同口径。'),
         (['REVIEW02','REVIEW03'],limit_file,'原复盘中心双入口，东财封板50只、炸板17只均与腾讯同日收盘逐股核对。涨停原因单列同花顺，首末封与开板按厂商原报。限专题池及历史口径，不认证盘中时点或全市场覆盖。'),
         (['C13'],session_file,'同一浏览器双页编辑转为已授权观看，扣留的真实深度报告返回后不可见，两页退出清空。另有原撤权回读。未绑定号码，FD052 未计实值。'),
