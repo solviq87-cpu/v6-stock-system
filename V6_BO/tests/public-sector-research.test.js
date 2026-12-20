@@ -186,3 +186,20 @@ test('supplier same-day quotes on an explicitly closed session cannot create dai
     assert.equal(r.overlap.length, 1);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+test('failed directory refresh retains selected evidence separately and exposes only bounded diagnostics',async()=>{
+ const root=setup();
+ try{
+  const old=await capture(root,{boards:BOARDS},provider(BASE));
+  const failed=await capture(root,{directoryOnly:true},provider(BASE+1000,{fail:true}));
+  assert.deepEqual(failed.current,old.current);
+  assert.deepEqual(failed.selection,old.selection);
+  assert.deepEqual(failed.catalogueFailures.map(f=>f.category).sort(),['concept','industry']);
+  assert.ok(failed.catalogueFailures.every(f=>f.httpStatus===503&&f.reason==='http-error'));
+  assert.deepEqual(read(root,{now:BASE+1000}).catalogueFailures,failed.catalogueFailures);
+  assert.deepEqual(read(root,{now:BASE}).catalogueFailures,[]);
+  const next=await capture(root,{directoryOnly:true},provider(BASE+2000));
+  assert.deepEqual(next.catalogueFailures,[]);
+  assert.deepEqual(next.current,old.current);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});

@@ -387,7 +387,7 @@ function workbench(ctx,title,description,inputs=[]){
         if(Array.isArray(result?.rejected)&&result.rejected.length&&Array.isArray(result.accepted)&&result.verifiedLive===false){
           setScope('insufficient','历史更新有缺项，请逐股核对');status.textContent='未更新 '+result.rejected.length+' 只。';return;
         }
-        if(result?.catalogue&&(!arr(result.catalogue.records??result.catalogue).length||result.status==='unknown')){
+        if(result?.catalogue&&(result.catalogue.complete===false||!arr(result.catalogue.records??result.catalogue).length||result.status==='unknown')){
           setScope('insufficient','目录取证不足 · 无法确认当前板块范围');
           status.textContent='未核实行业及概念目录，不能据此认定没有板块。请查看来源和采集异常。';return;
         }
@@ -1379,7 +1379,20 @@ function sources(ctx){
       const keys=new Set(catalogue.map(b=>b.category+':'+b.code));
       chosen=new Set([...chosen].filter(key=>keys.has(key)));renderChoices();
     }
-    return evidenceTree(r);
+    const failures=arr(r.catalogueFailures);
+    if(!failures.length)return evidenceTree(r);
+    const receipt=r.directoryObservation??r.current;
+    const names={industry:'行业',concept:'概念'};
+    const details=failures.map(f=>names[f.category]+'目录 · '+(Number.isInteger(f.httpStatus)?
+      'HTTP '+f.httpStatus:({timeout:'超时','rate-limited':'限流',restricted:'访问受限'}[f.reason]||'回执不完整')));
+    const notice=n('p','东方财富 · '+clock(receipt?.retrievedAt)+' · '+details.join(' ｜ ')+
+      '。未核实完整范围，稍后可手动重新获取目录。','fy-note');
+    notice.dataset.directoryFailure='true';
+    return append(n('div',undefined,'fy-stack'),notice,evidenceTree(r));
+  }
+  async function captureDirectory(turn,body){
+    try{return await request(ctx,'/api/research/public-sectors',body);}
+    catch(error){if(turn.current())resetDirectory();throw error;}
   }
   // The original observation worker rejects concurrent capture. Do not queue
   // or replay writes. The user's click must follow this lane's release.
@@ -1417,8 +1430,8 @@ function sources(ctx){
       n('p','已存观察 '+r.archiveUsage.observations+' 版 · 归档选择 '+(r.selection.map(b=>b.code).join('、')||'暂无')+
         ' · 已封存 '+r.historyCoverage.frozenDailyCount+' 个交易日','fy-note'),sectorRender(data));
   }});
-  if(!ctx.readOnlyPreview)observe(sectors,'联网获取板块目录',()=>request(ctx,'/api/research/public-sectors',{directoryOnly:true}),{render:sectorRender,clearOnRead:true});
-  if(!ctx.readOnlyPreview)observe(sectors,'采集已选板块',()=>{if(!chosen.size)throw Error('请先从目录选择板块。');return request(ctx,'/api/research/public-sectors',{boards:[...chosen].map(value=>{const [category,code]=value.split(':');return {category,code};})});},{render:sectorRender});root.append(sectors.body,closeSectorArchive(ctx));return root;
+  if(!ctx.readOnlyPreview)observe(sectors,'联网获取板块目录',turn=>captureDirectory(turn,{directoryOnly:true}),{render:sectorRender,clearOnRead:true});
+  if(!ctx.readOnlyPreview)observe(sectors,'采集已选板块',turn=>{if(!chosen.size)throw Error('请先从目录选择板块。');return captureDirectory(turn,{boards:[...chosen].map(value=>{const [category,code]=value.split(':');return {category,code};})});},{render:sectorRender,clearOnRead:true});root.append(sectors.body,closeSectorArchive(ctx));return root;
 }
 function memory(ctx){
   const root=n('div',undefined,'fy-stack'),code=symbolInput(ctx),sector=input('text','',{placeholder:'BK1234',maxlength:'6'}),day=input('date'),memory=workbench(ctx,'个股研究记忆','读取原判断和版本记录。公开上下文需向东财采集所选日期的资料。',[field('证券代码',code),field('板块代码（可选）',sector),field('证据日期（可选）',day)]);

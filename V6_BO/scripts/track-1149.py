@@ -1439,6 +1439,14 @@ def build():
     partial.update(dict.fromkeys(['MD29','MD30'],dispatch_file))
     partial.update(dict.fromkeys(['FN008','POOL22','FD116'],short_close_file))
     partial['FN078']=capture_file
+    failure_file,failure90=receipt('directory-failure')
+    require(not failure90['complete'] and not failure90['pushCalls']
+            and re.fullmatch('[a-f0-9]{64}',failure90['snapshotHash'])
+            and {(f['category'],f['httpStatus']) for f in failure90['failures']}=={('industry',503),('concept',503)}
+            and {r['width'] for r in failure90['rows']}=={1440,390}
+            and all(set(r['methods'])=={'GET'} and r['notice'].count('HTTP 503')==2
+                    for r in failure90['rows']),'板块来源异常和归档读取未分列')
+    partial['FN082']=failure_file
     partial.update(dict.fromkeys(['FN081','RT081'],directory_read_file))
     partial.update(dict.fromkeys(['C34','RT041','RT097','RT098'],recover_file))
     partial.update(dict.fromkeys(['RT003','RT019','RT049'],action_file))

@@ -190,6 +190,18 @@ function overlap(boards) {
   }
   return edges;
 }
+// Directory failures belong to the latest attempt, even if the selected
+// boards are from an earlier revision. Never forward raw transport errors.
+function catalogueFailures(directory) {
+  if (!Array.isArray(directory?.errors)) return [];
+  return directory.errors.filter(e => e?.source === 'catalogue' && ['industry','concept'].includes(e.code))
+    .map(e => {
+      const status = /^(?:行情网关)?HTTP ([45]\d{2})$/.exec(e.message);
+      return { category: e.code, httpStatus: status ? Number(status[1]) : null,
+        reason: status ? 'http-error' : ['timeout','rate-limited','restricted'].includes(e.errorCode) ? e.errorCode : 'incomplete' };
+    });
+}
+
 function summarize(state, asOf) {
   const directoryEvent = state.latest;
   const selectedEvent = directoryEvent?.directoryOnly ? state.latestSelected : directoryEvent;
@@ -213,6 +225,7 @@ function summarize(state, asOf) {
   const { catalogue: _catalogue, selection: _selection, rawRefs, ...current } = snapshot || {};
   const directory = directoryEvent?.snapshot;
   return { schemaVersion: 1, provider: PROVIDER, status: directory?.status ?? 'not-observed', selectionRequired: !selected.length,
+    catalogueFailures: catalogueFailures(directory),
     catalogue: directory?.catalogue ?? { complete: false, records: [], categories: {} }, selection: selected,
     ...(directoryEvent?.directoryOnly ? { directoryObservation: { status: directory.status, retrievedAt: directory.retrievedAt,
       recordedAt: directoryEvent.recordedAt, snapshotHash: directoryEvent.snapshotHash, rawRefs: directory.rawRefs } } : {}),

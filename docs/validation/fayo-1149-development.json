@@ -4272,7 +4272,7 @@
     {
       "id": "FN082",
       "signed": false,
-      "reviewProof": "fayo-1149-sectors-receipts.json",
+      "reviewProof": "fayo-1149-directory-failure.json",
       "state": 4,
       "basis": "307 原号"
     },
