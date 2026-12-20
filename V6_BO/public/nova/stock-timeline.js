@@ -76,9 +76,9 @@ export function stockDetailTabScrollDelta(left,right,itemLeft,itemRight){
 }
 
 // Read-only inspector for the exact normalized rows already drawn on the chart.
-export function createCandleInspector(rows,{selectedDate,onSelect,onIndex,active=()=>true}={}){
+export function createCandleInspector(rows,{volumeUnit,selectedDate,onSelect,onIndex,active=()=>true}={}){
  const date=h('strong',{class:'fy-candle-date'});
- const metrics=[['开盘','open'],['最高','high'],['最低','low'],['收盘','close'],['成交量（原单位）','volume']];
+ const metrics=[['开盘','open'],['最高','high'],['最低','low'],['收盘','close'],[volumeUnit==='shares'?'成交量（股）':volumeUnit==='lots'?'成交量（手）':'成交量（原单位）','volume']];
  const values=metrics.map(([label,key])=>({key,node:h('strong',{}),label}));
  const slider=h('input',{type:'range',min:0,max:Math.max(0,rows.length-1),step:1,'aria-label':'选择已返回的K线观测',disabled:rows.length<2});
  let index=candleSelectionIndex(rows,selectedDate);
@@ -93,7 +93,7 @@ export function createCandleInspector(rows,{selectedDate,onSelect,onIndex,active
   index=Math.max(0,Math.min(rows.length-1,Math.round(i)));
   const row=rows[index];date.textContent=row.date;
   count.textContent=(index+1)+' / '+rows.length;
-  for(const {key,node} of values){const value=row[key];node.textContent=Number.isFinite(value)?format(value,key==='volume'?0:2):'待核验';}
+  for(const {key,node} of values){const value=row[key];node.textContent=Number.isFinite(value)?format(value,key==='volume'&&Number.isInteger(value)?0:2):'待核验';}
   slider.value=String(index);slider.setAttribute('aria-valuetext',row.date+' · 收盘 '+(Number.isFinite(row.close)?format(row.close):'待核验'));
   prev.disabled=index===0;next.disabled=index===rows.length-1;
   onIndex?.(index,row);if(user)onSelect?.(row.date);return true;

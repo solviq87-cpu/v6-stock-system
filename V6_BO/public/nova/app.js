@@ -461,6 +461,7 @@ function createFrame() {
  frame.append(centerSheet);
  frame.dataset.design='research';
  root.replaceChildren(frame);
+ if(location.hash==='#/pulse/market-overview?focus=appearance')themeSelect.focus();
  frame.dataset.readingMode='plain';reading=createReadingMode(root,{signal:sessionController.signal});
  if(role==='edit')void readFavoriteWorkspaces(sessionController.signal).catch(()=>{});
  let previousWidth=window.innerWidth;

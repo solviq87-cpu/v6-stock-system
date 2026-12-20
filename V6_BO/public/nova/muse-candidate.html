@@ -139,6 +139,7 @@ section,[id^=REVIEW],[id^=R0]{scroll-margin-top:80px}
     <div id="outSearch"></div>
     <div class="row">
       <input id="inCode" inputmode="numeric" maxlength="6" placeholder="6 位股票代码，如 600000" aria-label="6位股票代码">
+      <button id="btnScanBack" type="button" hidden>返回扫描列表</button>
       <button id="btnStock" class="primary" type="button">查询个股与K线</button>
     </div>
     <p class="meta" id="metaStock">未选择个股。</p>
@@ -2045,6 +2046,27 @@ $('btnReviewClosure').onclick=()=>checkReview(true);
   if (hashCode && /^\d{6}$/.test(hashCode)) {
     selectedCode=hashCode;$('inCode').value=hashCode;
     if(hash.has('scan'))selectedCloseScan=/^[a-f0-9]{24}$/.test(hash.get('scan'))?hash.get('scan'):'invalid';
+  }
+  if(selectedCloseScan&&selectedCloseScan!=='invalid'){
+    $('btnScanBack').hidden=false;
+    $('btnScanBack').onclick=()=>{
+      // A forward traversal can omit the referrer. Only traverse to a known
+      // local workspace. Direct shared links always get a fixed safe target.
+      const nav=window.navigation;
+      const entry=nav?.currentEntry&&nav.entries()[nav.currentEntry.index-1];
+      // A no-referrer document can still identify the same tab's exact history entry.
+      if(entry?.key){
+        try{
+          const from=JSON.parse(sessionStorage.getItem('fayo.scan.return'));
+          if(from?.key===entry.key&&from.snapshot===hash.get('scan')){history.back();return;}
+        }catch{/* Storage is optional. */}
+      }
+      const previousURL=entry?.url||document.referrer;
+      const previous=new URL(previousURL||location.href);
+      if(previous.origin===location.origin&&['/nova/index.html','/nova/','/'].includes(previous.pathname)&&history.length>1)
+        history.back();
+      else location.assign('/nova/index.html#/opportunities/matches');
+    };
   }
   await refreshAll();
 })();

@@ -1,0 +1,54 @@
+[
+  {
+    "width": 1440,
+    "role": "edit",
+    "modes": [
+      "dark",
+      "light",
+      "system",
+      "professional",
+      "plain"
+    ],
+    "writes": [],
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "role": "view",
+    "modes": [
+      "dark",
+      "light",
+      "system",
+      "professional",
+      "plain"
+    ],
+    "writes": [],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "role": "edit",
+    "modes": [
+      "dark",
+      "light",
+      "system",
+      "professional",
+      "plain"
+    ],
+    "writes": [],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "role": "view",
+    "modes": [
+      "dark",
+      "light",
+      "system",
+      "professional",
+      "plain"
+    ],
+    "writes": [],
+    "errors": []
+  }
+]

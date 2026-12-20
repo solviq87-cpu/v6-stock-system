@@ -54,10 +54,13 @@ test('L19 原次日消费者使用实际日历及同一次K线收据的定稿门
   const metadata=new Map([['600001',{snapshot:{receivedAt:at}}]]);
   const realCalendar=require('../src/core/a-share-calendar');
   const fn=new Function('A','klineRows','Date','_klineReadMeta','prevTradeDay','nextTradeDay','require',
-    source.slice(start,end)+'\nreturn auctionNextDayOutcome;')({limitPctOf:()=>10},async()=>{calls++;return [signal,following]},
+    source.slice(start,end)+'\nreturn auctionNextDayOutcome;')({limitPctOf:()=>10},async(code,n,opts)=>{
+      calls++;assert.equal(opts.cacheOnly,true);assert.equal(opts.retainDated,true);
+      opts.receipt.meta={snapshot:{receivedAt:at}};return [signal,following];
+    },
     class extends Date{static now(){return at}},metadata,()=> '2026-12-02',()=> '2026-12-04',()=>realCalendar);
   assert.equal((await fn('600001','样本','20261203')).pending,true);
-  at=Date.parse('2026-12-04T15:11:00+08:00');metadata.get('600001').snapshot.receivedAt=at;
+  at=Date.parse('2026-12-04T15:11:00+08:00'); // shared metadata stays stale
   const r=await fn('600001','样本','20261203');
   assert.equal(r.pending,false);assert.equal(calls,2);assert.equal(r.signalDay.close,10);
   assert.ok(source.includes('const sigDay = outcome.signalDay || null;'));

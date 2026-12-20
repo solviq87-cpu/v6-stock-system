@@ -662,8 +662,47 @@ def build():
             and pool['originalLimitPool']['rowsCompared']==67,'股票池原入口与同股凭证不一致')
     _,conditions=receipt('external-conditions')
     require(len(conditions['rows'])==64 and {r['id'] for r in conditions['rows']}==(external|outside)-trading-signed,'外部条件范围变化')
+    prototype_file,prototype=receipt('prototype-identity')
+    require(prototype['head']=='fd1d89804c6746978c1002d67ba6f060532c1205' and prototype['bytes']==[476513]*2
+            and prototype['sha256']==['2e8549e96c15b3570264042551a8d5e88988fcbd56951b97da0bfc11ea5781c1']*2
+            and len(prototype['checks'])==18 and set(prototype['checks'].values())=={'pass'},'冻结参照与公开版本不符')
+    appearance_file,appearance=receipt('appearance')
+    require({(r['role'],r['width']) for r in appearance}=={(role,w) for role in ('view','edit') for w in (390,1440)}
+            and all(r['modes']==['dark','light','system','professional','plain'] and not r['errors'] and not r['writes']
+                    for r in appearance),'外观或模式回读不符')
+    points_file,points=receipt('chart-points')
+    require({(r['role'],r['width']) for r in points}=={('edit',1440),('view',375)}
+            and all(not r['errors'] and r['day']['unit']=='成交量（手）' and r['5m']['unit']=='成交量（股）'
+                    and r['day']['source']=='ths' and r['day']['points']==100 and r['day']['first'][-1]==45170.23
+                    and r['5m']['source']=='V6/eastmoney' and r['5m']['points']==48 for r in points)
+            and all(points[0][key]==points[1][key] for key in ('day','5m')),'双宽逐点量价核对不符')
+    auction_file,auction=receipt('auction-archives')
+    require(set(auction['RT004']['roles'])=={'view','edit'} and all(x['nativePoolLink'] and x['retryRecovered']
+            and x['explicitMissingHistory'] and x['noArchiveWrites'] and x['wrongMethod']==405
+            for x in auction['RT004']['roles'].values()),'竞价缺档与恢复边界不符')
+    risk_archive_file,archive_risk=receipt('risk-archives')
+    cache_file,learn_cache=receipt('learn-cache')
+    require(archive_risk['RT091']['archiveUnchanged'] and archive_risk['RT091']['unknown']==17
+            and learn_cache['FN099']['first']['resolved']==2 and learn_cache['FN099']['first']['attempted']==0
+            and learn_cache['RT024']['backtestRowsExcluded']==2,'原档案只读或回测隔离不符')
+    navigation_file,navigation=receipt('scan-navigation')
+    roles=navigation['roles']
+    require(navigation['day']==pool['day'] and set(roles)=={'edit','view'}
+            and {r['width'] for r in roles.values()}=={390,1440}
+            and all(r['snapshot']==pool['snapshotId'] and r['code']=='688192' and r['condition']=='2'
+                    and r['loaded']==150 and r['filtered']==90
+                    and r['restored']==['browser-back','forward','in-page-back'] for r in roles.values()),
+            '筛选、翻页或返回时同批状态不一致')
+    offline_file,offline=receipt('offline-recovery')
+    require({(r['width'],r['role']) for r in offline}=={(390,'view'),(1440,'edit')}
+            and all(r['offlineRead']==503 and r['apiCached'] is False and r['offlineGate'] and r['reconnected']
+                    for r in offline),'离线缓存或重新授权恢复不符')
     batch={}
     for ids,file,reason in [
+        (['ACT02','ACT04','ACT07'],navigation_file,'双宽双身份筛选、展开、个股跳转、浏览器返回前进及页内返回，按同批恢复'),
+        (['UI02'],prototype_file,'原型及公开预览内页逐字节相同，原 PR 18 项检查通过，不证明候选页面等价'),
+        (['ACT12'],appearance_file,'双角色双宽切换普通和专业模式，外观刷新读回，无业务写入'),
+        (['EV13','ACT08','ACT09'],points_file,'两端逐根切换回看，100 根原日线及 48 根五分钟量价与各自原回包核对'),
         (['RT100'],news_file,'双身份双卡真实新闻否决、证据时钟与越权拒绝，未认证来源不用于放行'),
         (['FN035','FN036','FN037'],maintenance_file,'临时原模拟盘双宽编辑、拒绝及版本回读，未连接券商'),
         (['FN079','FN084','FN085','EV07'],study_file,'原研究双股日线、历史新闻、切股清空与同次回放，未验证外部推理'),
@@ -671,7 +710,10 @@ def build():
         require(not set(ids)&batch.keys() and set(ids)<=tasks.keys()-signed-trading-external-outside,'候选项重叠')
         batch.update(dict.fromkeys(ids,reason))
         proofs.update(dict.fromkeys(ids,file))
-    partial={'C06':focus_file,'C19':news_file,'C05':charts_file,'ACT13':charts_file,
+    partial={'ACT05':navigation_file,'UI11':navigation_file,'STATE05':offline_file,'STATE08':offline_file,
+             'C36':appearance_file,'RT004':auction_file,'POOL03':auction_file,'FN017':auction_file,
+             'C09':risk_archive_file,'RT091':risk_archive_file,'RT024':cache_file,'FN099':cache_file,
+             'C06':focus_file,'C19':news_file,'C05':charts_file,'ACT13':charts_file,
              'C24':study_file,'C40':study_file,'FN087':study_file,'C30':links_file}
     partial.update(dict.fromkeys(pool['originalIds'],pool_file))
     partial.update(dict.fromkeys(['FN038','FN039','FN043','C10','C27'],maintenance_file))

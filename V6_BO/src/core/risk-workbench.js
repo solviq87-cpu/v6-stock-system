@@ -3,6 +3,7 @@
 // A common presentation contract over existing authority/evidence readers. No
 // caller of this module can submit an order, change a rule, or repair a ledger.
 const crypto = require('node:crypto');
+const {closingQuoteFacts,originalNewsFacts,originalEquityFacts}=require('./risk-workbench-original-coverage');
 const {validateEquityEvidence} = require('./account-equity-evidence');
 const {recoveryReview}=require('./fayo-risk-replay-review');
 const {riskState,copyStateEvidence,resolutionCheck,reductionCheck,recoveryBaseline}=require('./risk-state-contract');
@@ -155,7 +156,7 @@ function holdingNewsRows(research,equity,now){
   });
 }
 function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityHistory=null,rules=null,actions=null,
-  stress=null,research=null,market={},system={},classifications=[],strategy=null,alerts=null,planAlerts=[],accountSafety=null}={}) {
+  stress=null,research=null,market={},system={},classifications=[],strategy=null,alerts=null,planAlerts=[],accountSafety=null,includeOriginalReadFacts=false,historicalQuoteCoverage=null}={}) {
   if(!['pool','pre'].includes(accountId)||!Number.isSafeInteger(now)||now<=0)throw Error('风险工作台账户或时钟无效');
   for(const item of [equity,equityHistory,rules,actions,stress,alerts,accountSafety])if(item?.accountId&&item.accountId!==accountId)
     throw Error('风险子报告与原账户不一致');
@@ -211,7 +212,7 @@ function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityH
   add({rootCauseId:'market/evidence',category:'market',object:{type:'market',id:'A-share',label:'A股市场'},
     evidenceStatus:quoteCounts?.total?'partial':'missing',severity:'unknown',
     facts:[quoteCounts?'逐票近期 '+quoteCounts.recent+' / '+quoteCounts.total+'；近期不等于来源已认证':'尚无完整市场逐票证据',
-      ...list(research?.missing).filter(x=>x.domain==='market').map(x=>x.message)],
+      ...list(research?.missing).filter(x=>x.domain==='market').map(x=>x.message),...closingQuoteFacts(historicalQuoteCoverage,now)],
     source:'原市场风险证据',sourceAt:research?.market?.receivedAt,
     impact:'市场风险结论的覆盖和来源认证尚有限制',restrictions:['数据不足保持未知；不以缺数判定安全'],
     checks:['展开市场统计范围与逐票原始时点'],releaseConditions:['取得完整、同口径、可校验的市场证据'],status:'unknown'});
@@ -324,7 +325,7 @@ function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityH
   }
   add({rootCauseId:'stock/news-evidence',category:'stock',object:{type:'security',id:'all',label:'个股新闻证据'},
     severity:'unknown',evidenceStatus:research?.news?.status==='observed-unverified'?'partial':'missing',
-    facts:[research?.news?.summary?'当前新闻档案 '+research.news.summary.currentEvents+' 项，来源声明仍需独立核验':'尚无可核验的个股新闻档案'],
+    facts:[research?.news?.summary?'当前新闻档案 '+research.news.summary.currentEvents+' 项，来源声明仍需独立核验':'尚无可核验的个股新闻档案',...(includeOriginalReadFacts?originalNewsFacts(research?.news,now):[])],
     source:'原新闻证据档案',sourceAt:null,impact:'缺少新闻不能判定个股不存在消息风险',restrictions:['不能用标题分类直接触发交易'],
     checks:['核对直接关联个股、原文与发布时间'],releaseConditions:['取得对应完整原始新闻证据'],status:'unknown'});
   for(const item of [...list(research?.supports),...list(research?.contra),...list(research?.missing).map(row=>({...row,missing:true}))].filter(item=>['news','manual-holdings'].includes(item.domain))){
@@ -370,7 +371,8 @@ function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityH
   const gaps=list(equityHistory?.history?.gaps||equityHistory?.missing).map(missingText);
   add({rootCauseId:'account/equity-history',category:'portfolio',object:account,severity:'unknown',
     evidenceStatus:equityHistory?.history?.status==='observed'?'available':'partial',
-    facts:gaps.length?gaps:['权益回撤仅代表有效连续观察区间；已结算盈亏曲线另行展示'],
+    facts:[...(gaps.length?gaps:['权益回撤仅代表有效连续观察区间；已结算盈亏曲线另行展示']),
+      ...(includeOriginalReadFacts?originalEquityFacts(equityHistory,now):[])],
     source:'原账户派生权益观察档',sourceAt:equityHistory?.history?.to,
     impact:'观察缺档或无法核对的资金变动会中断回撤统计',restrictions:['累计已结算盈亏回撤不能作为连续账户最大回撤'],
     checks:['核对观察起止时点、断档和资金变动'],releaseConditions:['所选窗口拥有完整、可核验的连续权益证据'],status:'unknown'});

@@ -1,0 +1,48 @@
+{
+  "RT004": {
+    "anonymous": {
+      "status": 200,
+      "locked": true
+    },
+    "roles": {
+      "edit": {
+        "width": 1440,
+        "nativePoolLink": true,
+        "invalidSelectors": 9,
+        "wrongMethod": 405,
+        "corruptionRejection": 200,
+        "retryRecovered": true,
+        "explicitMissingHistory": true,
+        "noArchiveWrites": true
+      },
+      "view": {
+        "width": 390,
+        "nativePoolLink": true,
+        "invalidSelectors": 9,
+        "wrongMethod": 405,
+        "corruptionRejection": 200,
+        "retryRecovered": true,
+        "explicitMissingHistory": true,
+        "noArchiveWrites": true
+      }
+    }
+  },
+  "POOL03": {
+    "originalRoute": "/opportunities/auction",
+    "frozenNativeSignalAvailable": false,
+    "realHistoricalOpening": {
+      "code": "000001",
+      "name": "平安银行",
+      "day": "2026-12-02",
+      "quoteAt": 1796174700000,
+      "knownAt": 1796221639719,
+      "price": 12.11,
+      "openPct": -0.41,
+      "amountYuan": 15194417,
+      "lots": 12547,
+      "source": "腾讯逐笔成交与当日分时"
+    },
+    "scope": "腾讯 09:25 撮合开盘回执；原策略强势池冻结与次日表现待核"
+  },
+  "archiveAndCacheSideEffects": 0
+}

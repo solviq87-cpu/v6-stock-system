@@ -759,6 +759,10 @@ export function renderMarket(route,ctx) {
     const {arAggregate,arOutcomeBadges}=await import('./auction-review-summary.mjs');
     if(!current())return;
     if(log&&(!Array.isArray(r.items)||r.items.length!==r.count||r.items.some(x=>!x?.outcome||!poolArchiveDate(x.date)||!/^\d{6}$/.test(x.code))))throw Error('竞价流水数量或身份待核对');
+    if(log&&!r.items.length){
+     output.replaceChildren(h('p',{role:'status'},'尚未取得可核对的竞价信号留档。'));
+     return;
+    }
     const summary=h('div');
     summary.innerHTML=log?arAggregate(r.items):arOutcomeBadges(r.outcome);
     output.replaceChildren(summary,renderEvidence(r));
@@ -777,7 +781,7 @@ export function renderMarket(route,ctx) {
    const rows=target===day?(items.length?items:[1,2,3].includes(live?.phase)?rowsFrom(live?.strong):[]):[];
    const opening=state.auctionObservations?.day===target?auctionOpeningPanel(state.auctionObservations,ctx):null;
    updateReadout(archive,...(opening?[opening]:[]),...(rows.length?[section('竞价策略归档',day,renderEvidence(rows,ctx))]:
-    opening?[]:[h('p',{class:'fy-muted'},'正在读取当日竞价流水。')]));
+    [h('p',{class:'fy-muted'},'尚未取得当日策略归档。可按股票和交易日查询原竞价信号。')]));
   };
   paintAuction();ctx.onState?.(paintAuction);
   view.append(section('开盘前发生了什么','竞价原始记录与逐股复盘',archive,h('form',{class:'fy-form',onSubmit:e=>{e.preventDefault();return readAuction(false)}},h('div',{class:'fy-grid two'},field('股票代码',code),field('交易日',date)),h('button',{type:'submit',class:'fy-button primary'},'读取竞价复盘')),logButton,output));
@@ -1100,7 +1104,8 @@ export function renderOpportunities(route,ctx) {
  else {
   view.append(h('header',{class:'fy-view-heading'},h('h1',{},active[1])));
   if(active[0]==='intraday')view.append(intradayDiscoveryPanel(ctx));
-  if(auctionHost)view.append(auctionHost);
+  if(auctionHost)view.append(auctionHost,
+   button('查看竞价复盘',()=>ctx.navigate('pulse','auction-review'),'quiet'));
   if(fastMovesCard)view.append(fastMovesCard);
   view.append(simpleNavigation(ctx,active[0]),opportunityDirectory(ctx),
    h('div',{class:'fy-opportunity-toolbar'},field('观察池',selector),search,field('范围',boardSelect),field('排序',sortSelect),refreshResults),status);
@@ -1895,7 +1900,7 @@ export function quoteCrossCheckPanel(ctx,readCode,signal=ctx.signal) {
 
 export function createStockDrawer(ctx) {
  let chartInspectionDate=null;
- let historySource='',historyBasis='',historyReceivedAt=null,historyTimeIssue='',controller=null,code='',row=null,boundEvidence=false,displayedQuoteAt=null,displayedObservation=null,quotePrefix='',marketQuoteAtOpen=null,period='day',tab='chart',daily=[],generation=0,previousFocus=null,historyLoading=false,loadQueued=false;
+ let historyVolumeUnit='',historySource='',historyBasis='',historyReceivedAt=null,historyTimeIssue='',controller=null,code='',row=null,boundEvidence=false,displayedQuoteAt=null,displayedObservation=null,quotePrefix='',marketQuoteAtOpen=null,period='day',tab='chart',daily=[],generation=0,previousFocus=null,historyLoading=false,loadQueued=false;
  let leadershipKey='',verifyingLeadership=false,historyPending=false,minutesPending=false,minutesError='',offlineTheme='',archived=new Map(),livePoints=new Map(),themes=[],chartDay='';
  let study=null,studyRequest=null,minuteRows=[],historyError='',historyIdentity='',historyMore=false;
  const minuteSlot=h('div',{class:'fy-minute-slot'});
@@ -2100,7 +2105,7 @@ export function createStockDrawer(ctx) {
     chart(bars,period==='day'?events:[],selectMarker,{selectedDate:chartInspectionDate,onSelect:date=>{
      if(!chartActive())return;chartInspectionDate=date;
      updateIndicators(date);
-    },active:chartActive,intraday:minute}));
+    },active:chartActive,intraday:minute,volumeUnit:minute?'shares':historyVolumeUnit}));
    updateReadout(minuteSlot,intraday());
    body.replaceChildren(...[controls,historyEvidence,status&&note(status),
     ...(bars.length?[plot]:[]),indicatorView,markOutput,
@@ -2242,6 +2247,10 @@ export function createStockDrawer(ctx) {
     historyIdentity=daily.length&&historyIdentity!==quality?.securityIdentity?'unverified':quality?.securityIdentity;
     if(quality?.amountUnit==='CNY'&&['reported','close-times-volume-estimate'].includes(quality.amountMethod))
      for(const bar of rows)if(Number.isFinite(bar.amount)&&bar.amount>=0)amounts.set(bar.date,{amount:bar.amount,amountMode:quality.amountMethod==='reported'?'供应商成交额':'收盘价乘量估算成交额'});
+    const unit=rows[0]?.volumeUnit;
+    const sameUnit=['shares','lots'].includes(unit)&&rows.every(r=>r.volumeUnit===unit);
+    if(daily.length&&historyVolumeUnit!==(sameUnit?unit:''))throw Error('更早记录的成交量单位不一致');
+    historyVolumeUnit=sameUnit?unit:'';
     const observed=aggregate(rows,'day').filter(b=>!cutoff||b.date<=cutoff).map(bar=>({...bar,...amounts.get(bar.date)}));
     if(!observed.length)break;
      const facts=stockDailyFacts({code,rows:observed,quality:quality||{},source:result.source,day:chartDay,now:Date.now()});

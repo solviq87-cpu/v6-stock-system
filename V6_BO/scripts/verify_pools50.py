@@ -19,7 +19,7 @@ POOLS = ('ranked quant auction intraday relay-first relay-second relay-next move
          'matches trend ztpre scan steady smallyang pre buzhang limits wash preseal shortline').split()
 
 
-def verify(browser, base, password, limits_only=False):
+def verify(browser, base, password, limits_only=False, navigation=False):
     editor = browser.new_page(service_workers='block', viewport={'width': 1440, 'height': 900})
     viewer = browser.new_page(service_workers='block', viewport={'width': 390, 'height': 900},
                               has_touch=True, is_mobile=True)
@@ -86,6 +86,45 @@ def verify(browser, base, password, limits_only=False):
         page.on('pageerror', lambda error: errors.append(str(error)))
         open_page(page, role, credential)
         entry = base + '/nova/index.html#/'
+        if navigation:
+            page.goto(entry+'opportunities/matches')
+            panel=page.locator('[data-close-scan="matches"]')
+            more=panel.get_by_role('button',name='加载更多')
+            for expected in (100,150):
+                more.click(timeout=40000)
+                expect(panel).to_contain_text('已读 '+str(expected)+'/')
+            target=panel.locator('[data-close-code]').nth(100)
+            code=target.get_attribute('data-close-code')
+            condition=target.get_attribute('data-conditions').split(',')[0]
+            assert condition in list('123456')
+            control=panel.get_by_role('combobox',name='按已核实命中条件筛选')
+            control.select_option(condition)
+            visible=panel.locator('[data-close-code]:visible')
+            filtered=visible.count()
+            assert 0<filtered<150 and all(condition in val.split(',') for val in visible.evaluate_all('rows=>rows.map(el=>el.dataset.conditions)'))
+            row=panel.locator('[data-close-code="'+code+'"]')
+            row.locator('summary').click()
+            expect(row).to_contain_text(condition+' 命中')
+            row.get_by_role('button',name='查看个股').click()
+            expect(page.locator('#metaStock')).to_contain_text('个股 '+code,timeout=40000)
+            assert snapshot in page.url
+            page.go_back()
+            def restored():
+                expect(panel).to_contain_text('已读 150/',timeout=40000)
+                expect(control).to_have_value(condition)
+                expect(visible).to_have_count(filtered)
+                expect(row.get_by_role('button',name='查看个股')).to_be_visible()
+            restored()
+            page.go_forward()
+            expect(page.locator('#inCode')).to_have_value(code,timeout=40000)
+            print('local route history',page.evaluate("navigation.entries().map(e=>e.url?new URL(e.url).pathname:null)"),flush=True)
+            page.locator('#btnScanBack').click()
+            restored()
+            assert not errors,errors
+            receipts[role]=dict(code=code,width=page.viewport_size['width'],condition=condition,filtered=filtered,
+                                loaded=150,restored=['browser-back','forward','in-page-back'],snapshot=snapshot)
+            print(role,receipts[role],flush=True)
+            continue
         page.goto(entry + 'pulse/market-overview')
         market = page.locator('[data-close-market-batch="' + snapshot + '"]')
         market.get_by_role('link', name='查看同批扫描回执').click(timeout=30000)
@@ -145,6 +184,8 @@ def verify(browser, base, password, limits_only=False):
                           'sample': {k: sample[k] for k in ('code', 'price', 'quoteAt', 'receivedAt', 'quoteSource', 'quoteRecordId', 'hit', 'unknown')},
                           'crossPoolIdentity': True, 'marketToScanLink': True, 'mismatchedCursorRejected': True,
                           'originalLimitPool': pair}
+    if navigation:
+        return dict(day=day,roles=receipts)
     return {'day': day, 'snapshotId': snapshot, 'market': meta['market'], 'counts': meta['counts'],
             'ruleCoverage': meta['ruleCoverage'], 'roles': receipts,
             'originalIds': {
@@ -163,6 +204,7 @@ def main():
     for name in ('quotes', 'observations', 'breadth', 'report'):
         parser.add_argument(name, type=Path)
     parser.add_argument('--limits-only', action='store_true', help='Verify the original limit pools without computing the historical scan')
+    parser.add_argument('--navigation', action='store_true')
     args = parser.parse_args()
     assert not args.report.exists()
     if args.limits_only:
@@ -189,7 +231,7 @@ def main():
                 raise TimeoutError('Temporary server did not start')
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=shutil.which('chromium'))
-                result = verify(browser, base, password, args.limits_only)
+                result = verify(browser, base, password, args.limits_only, args.navigation)
                 browser.close()
             with args.report.open('x') as output:
                 json.dump(result, output, ensure_ascii=False, indent=2)

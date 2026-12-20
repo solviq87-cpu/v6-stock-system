@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 711,
-    "已完成开发、等待集成": 223,
+    "已完成开发及验证": 719,
+    "已完成开发、等待集成": 220,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 223,
+    "仍需实际开发": 218,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -418,8 +418,7 @@
         "MD21",
         "MD23",
         "MD24",
-        "MD33",
-        "EV13"
+        "MD33"
       ],
       "development": [
         "FN078",
@@ -511,7 +510,6 @@
       "integration": [
         "C36",
         "EV14",
-        "UI02",
         "UI03",
         "UI04",
         "UI08",
@@ -520,18 +518,12 @@
         "UI11",
         "UI12",
         "UI13",
-        "ACT04",
         "ACT05"
       ],
       "development": [
         "UI05",
         "UI07",
-        "ACT02",
         "ACT03",
-        "ACT07",
-        "ACT08",
-        "ACT09",
-        "ACT12",
         "ACT13"
       ]
     }
@@ -540,7 +532,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 258,
+  "candidateVerified": 266,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -3318,7 +3310,7 @@
     {
       "id": "C09",
       "signed": false,
-      "reviewProof": "fayo-1149-risk-workflow.json",
+      "reviewProof": "fayo-1149-risk-archives.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -3494,6 +3486,7 @@
     {
       "id": "C36",
       "signed": false,
+      "reviewProof": "fayo-1149-appearance.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -3627,6 +3620,7 @@
     {
       "id": "FN017",
       "signed": false,
+      "reviewProof": "fayo-1149-auction-archives.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -4168,7 +4162,7 @@
     {
       "id": "FN099",
       "signed": false,
-      "reviewProof": "fayo-1149-learn-workflow.json",
+      "reviewProof": "fayo-1149-learn-cache.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -5583,10 +5577,10 @@
       "signed": false,
       "proof": "fayo-1149-indices.json",
       "fields": {
-        "C38": "ok",
         "C17": "ok",
+        "C01": "ok",
         "C02": "ok",
-        "C01": "ok"
+        "C38": "ok"
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合"
@@ -6871,6 +6865,7 @@
     {
       "id": "RT004",
       "signed": false,
+      "reviewProof": "fayo-1149-auction-archives.json",
       "read": "业务条件未满足",
       "state": 4,
       "basis": "集成复核缺口",
@@ -7026,7 +7021,7 @@
     {
       "id": "RT024",
       "signed": false,
-      "reviewProof": "fayo-1149-learn-workflow.json",
+      "reviewProof": "fayo-1149-learn-cache.json",
       "read": "回包未通过",
       "state": 4,
       "basis": "集成复核缺口",
@@ -7519,7 +7514,7 @@
     {
       "id": "RT091",
       "signed": false,
-      "reviewProof": "fayo-1149-risk-workflow.json",
+      "reviewProof": "fayo-1149-risk-archives.json",
       "read": "回包未通过",
       "state": 4,
       "basis": "307 原号",
@@ -7643,6 +7638,7 @@
     {
       "id": "POOL03",
       "signed": false,
+      "reviewProof": "fayo-1149-auction-archives.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -8722,8 +8718,9 @@
     {
       "id": "EV13",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-chart-points.json",
+      "state": 1,
+      "basis": "两端逐根切换回看，100 根原日线及 48 根五分钟量价与各自原回包核对"
     },
     {
       "id": "EV14",
@@ -8746,8 +8743,9 @@
     {
       "id": "UI02",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-prototype-identity.json",
+      "state": 1,
+      "basis": "原型及公开预览内页逐字节相同，原 PR 18 项检查通过，不证明候选页面等价"
     },
     {
       "id": "UI03",
@@ -8800,6 +8798,7 @@
     {
       "id": "UI11",
       "signed": false,
+      "reviewProof": "fayo-1149-scan-navigation.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -8831,8 +8830,9 @@
     {
       "id": "ACT02",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-scan-navigation.json",
+      "state": 1,
+      "basis": "双宽双身份筛选、展开、个股跳转、浏览器返回前进及页内返回，按同批恢复"
     },
     {
       "id": "ACT03",
@@ -8843,12 +8843,14 @@
     {
       "id": "ACT04",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-scan-navigation.json",
+      "state": 1,
+      "basis": "双宽双身份筛选、展开、个股跳转、浏览器返回前进及页内返回，按同批恢复"
     },
     {
       "id": "ACT05",
       "signed": false,
+      "reviewProof": "fayo-1149-scan-navigation.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -8862,20 +8864,23 @@
     {
       "id": "ACT07",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-scan-navigation.json",
+      "state": 1,
+      "basis": "双宽双身份筛选、展开、个股跳转、浏览器返回前进及页内返回，按同批恢复"
     },
     {
       "id": "ACT08",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-chart-points.json",
+      "state": 1,
+      "basis": "两端逐根切换回看，100 根原日线及 48 根五分钟量价与各自原回包核对"
     },
     {
       "id": "ACT09",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-chart-points.json",
+      "state": 1,
+      "basis": "两端逐根切换回看，100 根原日线及 48 根五分钟量价与各自原回包核对"
     },
     {
       "id": "ACT10",
@@ -8893,8 +8898,9 @@
     {
       "id": "ACT12",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-appearance.json",
+      "state": 1,
+      "basis": "双角色双宽切换普通和专业模式，外观刷新读回，无业务写入"
     },
     {
       "id": "ACT13",
@@ -8955,6 +8961,7 @@
     {
       "id": "STATE05",
       "signed": false,
+      "reviewProof": "fayo-1149-offline-recovery.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -8973,6 +8980,7 @@
     {
       "id": "STATE08",
       "signed": false,
+      "reviewProof": "fayo-1149-offline-recovery.json",
       "state": 4,
       "basis": "307 原号"
     },

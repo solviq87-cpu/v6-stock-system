@@ -2945,6 +2945,11 @@ async function resolveSignalsDeepImpl(limit = 30) {
     if (resolveWithKline(sig, S.klines.get(sig.code))) changed++;
     if (resolveNextDay(sig, S.klines.get(sig.code))) changed++;
   }
+  // Use the original dated cache before requesting external history. Never seed live quotations.
+  const disk = require('./src/core/learning-history-cache').resolveCachedLearningHistory(pend,{
+    cacheRoot:KLINE_CACHE,limit:Math.min(limit,60),resolveSameDay:resolveWithKline,resolveNextDay,now:checkedAt
+  });
+  changed += disk.resolved;
   // 第二轮：仍未回验的（多为没缓存K线的票）才补拉，按代码去重；pend 按入库顺序 → 旧样本优先
   const need = new Set();
   for (const sig of pend) {
@@ -13965,11 +13970,11 @@ function computeNdOutcome(rows, dateStr, code, name, options) {
 }
 async function auctionNextDayOutcome(code, name, dateStr) {
   try {
-    const rows=await klineRows(code),now=Date.now(),raw=String(dateStr);
+    const receipt={},rows=await klineRows(code,1,{cacheOnly:true,retainDated:true,receipt}),now=Date.now(),raw=String(dateStr);
     const day=/^\d{8}$/.test(raw)?raw.slice(0,4)+'-'+raw.slice(4,6)+'-'+raw.slice(6,8):raw;
     const from=new Date(day+'T12:00:00+08:00');
     const {assessDailyBarFinality}=require('./src/core/a-share-calendar');
-    const observedAt=_klineReadMeta.get(code)?.snapshot?.receivedAt??null;
+    const observedAt=receipt.meta?.snapshot?.receivedAt??null;
     return computeNdOutcome(rows,dateStr,code,name,{
       expectedPrevDay:prevTradeDay(from),expectedNextDay:nextTradeDay(from),
       isFinal:key=>assessDailyBarFinality(key.slice(0,4)+'-'+key.slice(4,6)+'-'+key.slice(6,8),{observedAt,now}).usable
@@ -14986,6 +14991,7 @@ function riskWorkbenchRuntime(){
   return _riskWorkbenchRuntime??=require('./src/server/risk-workbench-runtime').createRiskWorkbenchRuntime({
     root:process.env.V6_RISK_EVIDENCE_DIR||path.join(__dirname,'data','risk-evidence'),
     isPrimary:()=>!isReplica(),session:now=>({...marketDisplaySession(now),continuous:isContinuousTrading()}),calendar:paperAuthorityCalendar,
+    readHistoricalQuotes:()=>!S.stocks?.length&&process.env.V6_REVIEW_QUOTES_FILE?detailQuoteRows(null):[],
     readBook:key=>{if(!_paperAuthority[key])throw Error('原权威账户不可用');return _paperAuthority[key].read();},
     readQuotes:()=>{
       const quotes=paperAuthorityQuotes(),now=Date.now();
@@ -26580,10 +26586,24 @@ function handle(req, res, u, body) {
   }
   // ═══ hj 轮：应用内 K 线视图（用户「点开个股直接查看，买卖T点锁舱直接标出来」）═══
   // ①-4 竞价复盘：信号留档列表（含次日结果归因）+ 单条详情（竞价分时 + 次日K线）。
+  if (p === '/api/auction-log' || p === '/api/auction-review') {
+    res.setHeader('Cache-Control','private, no-store');
+    if(req.method!=='GET'){
+      res.writeHead(405,{'Allow':'GET','Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'请使用 GET 读取竞价留档'}));
+    }
+    bindReadRole(req.__tok);
+  }
   if (p === '/api/auction-log' && req.method === 'GET') {
+    const params=u.searchParams;
+    if([...params.keys()].some(k=>!['token','n','_'].includes(k)||params.getAll(k).length!==1)||
+       params.has('token')&&params.get('token')!==req.__tok||
+       params.has('_')&&!/^[0-9]{13}$/.test(params.get('_'))||
+       params.has('n')&&!/^[1-9][0-9]{0,2}$/.test(params.get('n')))
+      return json(res,{ok:false,error:'竞价留档参数无效'});
     (async () => {
       try {
-        const log = loadAuctionLog();
+        const {records:log,conflicts,unavailableArchives}=require('./src/core/auction-review-read').readAuctionArchive([AUCTION_LOG_FILE,AUCTION_DURABLE_FILE]);
         const lim = Math.min(80, Math.max(10, Number(u.searchParams.get('n')) || 40));
         const base = log.slice(-lim).reverse();
         const items = [];
@@ -26591,28 +26611,26 @@ function handle(req, res, u, body) {
           const o = await auctionNextDayOutcome(r.code, r.name, r.date);
           items.push(Object.assign({}, r, { outcome: o }));
         }
-        json(res, { ok: true, count: items.length, items });
+        json(res, { ok: true, count: items.length, conflictCount:conflicts.size, unavailableArchives, items });
       } catch (e) { json(res, { ok: false, error: (e && e.message) || String(e) }); }
     })();
     return;
   }
   if (p === '/api/auction-review' && req.method === 'GET') {
-    const code = u.searchParams.get('code');
-    const date = require('./src/core/limit-reason-evidence').normalizeDay(u.searchParams.get('date'))?.replaceAll('-','');
-    if (u.searchParams.getAll('code').length!==1 || u.searchParams.getAll('date').length!==1 || !/^[0-9]{6}$/.test(code) || !date)
-      return json(res, {ok:false,error:'请指定唯一的六位代码和有效交易日期'});
+    const {auctionReviewQuery,readAuctionArchive,selectAuctionReview}=require('./src/core/auction-review-read');
+    const query=auctionReviewQuery(u.searchParams,req.__tok,day=>isTradeDay(new Date(day+'T12:00:00+08:00')));
+    if(!query)return json(res,{ok:false,error:'请指定唯一的六位代码和有效交易日期'});
     (async () => {
       try {
-        const log = loadAuctionLog();
-        const matches = log.filter(r => r.code === code && r.date === date);
-        if(matches.length>1)return json(res,{ok:false,error:'同股同日存在多份竞价记录，待核对原始时点',code,date});
-        const rec = matches[0];
-        if (!rec) return json(res, { ok: false, error: '未找到该日竞价信号留档（可能早于留档启用日，或当日未进强势池）', code, date });
+        const archive=readAuctionArchive([AUCTION_LOG_FILE,AUCTION_DURABLE_FILE]);
+        const selected=selectAuctionReview(archive,query);
+        if(!selected.ok)return json(res,selected);
+        const {code,date,signal:rec}=selected;
         const outcome = await auctionNextDayOutcome(code, rec.name, date);
         // Both projections use the same checked K-line receipt; never refetch
         // a second snapshot or display an unfinished day as a completed bar.
         const sigDay = outcome.signalDay || null;
-        json(res, { ok: true, signal: rec, outcome, sigDay });
+        json(res, { ...selected, outcome, sigDay });
       } catch (e) { json(res, { ok: false, error: (e && e.message) || String(e) }); }
     })();
     return;

@@ -9,7 +9,7 @@ const destinations=Object.freeze({
  C20:'lab/strategies',C21:'lab/models',C22:'lab/backtest',C23:'lab/learning',C24:'lab/records',
  C25:'settings/channels',C26:'lab/sources',C27:'assets/ledger',C28:'assets/authority',
  C29:'lab/strategies',C30:'lab/experiments',C31:'lab/backtest',C32:'lab/learning',
- C33:'settings/diagnostics',C34:'settings/source',C35:'settings/release',C36:'settings/preferences',
+ C33:'settings/diagnostics',C34:'settings/source',C35:'settings/release',C36:'pulse/market-overview?focus=appearance',
  C37:'pulse/review',C38:'opportunities/intraday',C39:'inbox/assistant',C40:'lab/evidence'
 });
 export function cardWorkspace(id,role){

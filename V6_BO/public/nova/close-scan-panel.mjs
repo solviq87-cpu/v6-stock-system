@@ -48,7 +48,7 @@ export function scanFacts(meta){
 function element(tag,text){
  const node=document.createElement(tag);node.textContent=text;return node;
 }
-export function mountScan(root,state,path,read,select){
+export function mountScan(root,state,path,read,select,restore=null){
  const meta=state?.closeScan;
  if(!closeUrl(path,state,meta?.day))return;
  const panel=element('section',''),list=element('div',''),more=element('button',''),status=element('p','');
@@ -93,6 +93,29 @@ export function mountScan(root,state,path,read,select){
  const leaders=sectorFacts(meta);
  if(leaders)panel.insertBefore(element('p',leaders),list);
  root.append(panel);
+ // A saved selection is only a navigation hint. Revalidate every page against
+ // the active close batch and never put a reply, price or cursor in history.
+ const filter=element('select',''),count=element('span','');
+ filter.setAttribute('aria-label','按已核实命中条件筛选');
+ for(let i=0;i<=6;i++){
+  const option=element('option',i?'条件 '+i+' 命中':'全部已读记录');
+  option.value=String(i);filter.append(option);
+ }
+ const saved=restore?.snapshot===meta.snapshotId&&restore.path===path&&/^\d{6}$/.test(restore.code)&&
+  Number.isInteger(restore.loaded)&&restore.loaded>0&&restore.loaded<=Math.max(meta.counts.scored,meta.counts.matched)
+  &&/^[0-6]$/.test(restore.filter)?restore:null;
+ let returning=saved;
+ filter.value=saved?.filter||'0';
+ const applyFilter=()=>{
+  let visible=0;
+  for(const row of list.children){
+   row.hidden=filter.value!=='0'&&!row.dataset.conditions.split(',').includes(filter.value);
+   if(!row.hidden)visible++;
+  }
+  count.textContent=' 已读范围内显示 '+visible+' / '+seen.size+' 只';
+ };
+ filter.onchange=()=>{returning=null;applyFilter();};
+ panel.insertBefore(filter,list);panel.insertBefore(count,list);
  let cursor='';
  async function next(){
   more.disabled=true;status.textContent='正在读取收盘证据…';
@@ -103,6 +126,7 @@ export function mountScan(root,state,path,read,select){
     const row=element('details','');
     row.dataset.closeCode=x.code;
     const hit=new Map(x.hit.map(h=>[Number(h.id),h.text]));
+    row.dataset.conditions=[...hit.keys()].join(',');
     const judgments=Array.from({length:6},(_,i)=>{
      const id=i+1;
      return id+' '+(hit.has(id)?'命中 · '+hit.get(id):x.unknown.includes(id)?'待判定':'未命中');
@@ -127,13 +151,27 @@ export function mountScan(root,state,path,read,select){
     if(x.halfLot)row.append(element('p','同花顺原量 '+x.halfLot.shares+' 股 · 腾讯 '+x.reportedVolume+
       ' 手 · 半手取整差异，成交额按万元取整一致，计算沿用日线手数'));
     if(ranked)row.append(element('p',x.indicators.map(i=>i.label+' '+i.value).join(' · ')+' · 缺项 '+(x.basis.missing?.join('、')||'无')));
-    if(select){const b=element('button','查看个股');b.type='button';b.onclick=()=>select(x.code);row.append(b);}
+    if(select){const b=element('button','查看个股');b.type='button';b.onclick=()=>select(x.code,{snapshot:meta.snapshotId,path,code:x.code,filter:filter.value,loaded:seen.size});row.append(b);}
     return row;
    });
    list.append(...nodes);p.items.forEach(x=>seen.add(x.code));cursor=p.nextCursor;
    status.textContent=(p.totalStocks?'已读 '+seen.size+'/'+p.totalStocks:
     ranked?'尚无可核实评分':'尚无已核实命中，缺少完整范围回执')+' · '+p.note;
    more.hidden=!p.hasMore;more.textContent='加载更多';
+   applyFilter();
+   if(returning&&panel.isConnected){
+    if(p.hasMore&&nodes.length&&seen.size<returning.loaded){
+     queueMicrotask(()=>{if(returning&&panel.isConnected)void next();});
+    }else{
+     const selected=list.querySelector('[data-close-code="'+returning.code+'"]');
+     returning=null;
+     if(selected&&!selected.hidden){
+      selected.open=true;
+      selected.querySelector('summary').focus();
+      selected.scrollIntoView({block:'nearest'});
+     }
+    }
+   }
   }catch{status.textContent='本页未通过核验，请刷新后重试';more.textContent='重试';}
   finally{more.disabled=false;}
  }
@@ -215,11 +253,17 @@ export function bindScan(root,ctx,path){
   host.replaceChildren();
   if(!key||ctx.signal?.aborted){host.remove();return;}
   root.append(host);
-  mountScan(host,state,path,url=>ctx.api(url,{signal:ctx.signal}),code=>{
+  mountScan(host,state,path,url=>ctx.api(url,{signal:ctx.signal}),(code,selection)=>{
    if(!ctx.signal?.aborted&&generation===key&&ctx.state?.closeScan?.snapshotId===key&&
-      closeUrl(path,ctx.state,meta.day))
+      closeUrl(path,ctx.state,meta.day)){
+    try{history.replaceState({...history.state,closeSelection:selection},'');}catch{/* Navigation still works. */}
+    try{
+     const key=globalThis.navigation?.currentEntry?.key;
+     if(key)sessionStorage.setItem('fayo.scan.return',JSON.stringify({key,snapshot:selection.snapshot}));
+    }catch{/* Some browsers deny session storage. */}
     location.assign('muse-live.html#'+new URLSearchParams({code,scan:key}));
-  });
+   }
+  },globalThis.history?.state?.closeSelection);
  }
  sync();
  ctx.onState?.(sync);

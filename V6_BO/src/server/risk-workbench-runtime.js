@@ -22,7 +22,7 @@ function queuedRiskEvidenceMatches(latest,reservation,expectedFingerprint){
 // Read adapters have no order-mutation capability. Only tick/notification state
 // writes derived files, under the same primary-instance condition as the host.
 function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,readQuotes,readResearch,readPlans,
-  readObservations,readAutomaticPolicy,readOriginalExitChecks,readMarket=()=>({}),readSystem=()=>({}),
+  readObservations,readAutomaticPolicy,readOriginalExitChecks,readMarket=()=>({}),readHistoricalQuotes=()=>[],readSystem=()=>({}),
   readStrategy=()=>null,session,calendar,privateReady=()=>false,sendPrivate=()=>false,planEnabled=()=>false}={}) {
   const {buildAccountEquityEvidence,createAccountEquityEvidenceStore}=require('../core/account-equity-evidence');
   const {buildPortfolioStressEvidence}=require('../core/portfolio-stress-evidence');
@@ -145,7 +145,13 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
     if(status.lastError&&!Object.values(status.accountErrors).some(Boolean))missing.push(status.lastError);
     // Use exactly the original book read above; never fetch a second snapshot.
     const accountSafety=buildAccountSafetyRiskEvidence({book,accountId,now});
+    let historicalQuoteCoverage=null;
+    if(actor&&isPrimary()){
+      try{historicalQuoteCoverage=require('../core/risk-workbench-close-coverage').riskWorkbenchCloseCoverage(readHistoricalQuotes(now),now);}
+      catch{ /* The optional historical source leaves original risk evidence intact. */ }
+    }
     const report=buildRiskWorkbench({accountId,now,equity,equityHistory:history,rules,actions,stress,research,market,accountSafety,
+      includeOriginalReadFacts:Boolean(actor),historicalQuoteCoverage,
       classifications:classification,strategy,alerts:alertView,
       planAlerts:accountId==='pool'&&!plansError&&!observationError?planAlerts:[],system:{...system,replica:!isPrimary(),authorityChecks,missing:[...list(system.missing),...missing],
         observationHealth:['pool','pre'].filter(id=>status.accountChecks[id]!==null).map(id=>({accountId:id,

@@ -60,7 +60,8 @@ test('real auction repair preserves malformed old data and uses final same-day b
 test('deep receipt counts actual successful fetches, not requested codes',async()=>{
  const src=fs.readFileSync(require.resolve('../server.js'),'utf8'),code=src.slice(src.indexOf('async function resolveSignalsDeepImpl('),src.indexOf('// One shared lock'));
  const sigs=[{code:'600000'},{code:'600001'}],klines=new Map();
- const ctx={S:{learn:{signals:sigs},klines},LearningIntegrity:{hasOutcome:()=>false},resolveWithKline:()=>false,resolveNextDay:()=>false,
+ const ctx={S:{learn:{signals:sigs},klines},LearningIntegrity:{hasOutcome:()=>false,dueForDeepReview:()=>true},
+ KLINE_CACHE:__dirname,require:require('node:module').createRequire(require.resolve('../server.js')),resolveWithKline:()=>false,resolveNextDay:()=>false,
  em:{pool:async(codes,fn)=>Promise.all(codes.map(fn)),fetchKline:async code=>code==='600000'?{rows:[{}]}:null},klineSet:(c,k)=>klines.set(c,k)};
  vm.runInNewContext(code+';globalThis.run=resolveSignalsDeepImpl',ctx);const r=await ctx.run(2);assert.equal(r.attempted,2);assert.equal(r.fetched,1);assert.equal(r.pending,2);
 });
