@@ -1278,8 +1278,25 @@ def build():
                     and r['amp20']>=0 and r['dd60']>=0 for r in tr['items'])
             and [(p['role'],p['width'],p['cards']) for p in trend98['paths'] if p['directory'] and p['aggregate']]
                 ==[('view',390,30),('edit',1440,30)],'原趋势榜、模型批次、排除或页面回读不符')
+    shapes_file,shapes99=receipt('shape-pools')
+    require(shapes99['viewerWriteDenied'] and shapes99['notifications']==0 and shapes99['ingest']['ok']
+            and shapes99['ingest']['total']==382604 and shapes99['ingest']['codes']==5566
+            and shapes99['heartbeat']['count']>0 and 0<=shapes99['heartbeat']['maxMs']<5000,'形态学习或服务响应不符')
+    for slot,size,ranked,missing in [('ztpre',20,5244,11),('steady',12,17,7)]:
+        pool99=shapes99['results'][slot]
+        record99=pool99['basis']['publication']
+        require(pool99['basis']['day']=='2026-12-18' and record99['scanned']==5577
+                and (record99['screened'],record99['unjudged'],record99['excluded'])==(ranked,missing,5577-ranked-missing)
+                and record99['codes']==[r['code'] for r in pool99['items']] and len(set(record99['codes']))==size
+                and all(r['trendScannedAt']==record99['scannedAt'] and r['researchEvidence']['source']=='ths'
+                        and r['researchEvidence']['tradeDate']==pool99['basis']['day'] and r['why']
+                        and (r['run']>=3 and r['price']>=r['ma20'] if slot=='steady' else r['dd20']>=0 and r['base']>0)
+                        for r in pool99['items'])
+                and [(p['role'],p['width']) for p in shapes99['paths'] if p['key']==slot and p['cards']==size
+                     and p['directory'] and p['aggregate']]==[('view',390),('edit',1440)],'形态池或稳态榜批次与实操证据不符')
     batch={}
     for ids,file,reason in [
+        (['POOL13','POOL15'],shapes_file,'原形态与稳态扫描核验日线、模型、排除、风险、两条路径及两身份展示。历史观察，不认证实时或预测质量。'),
         (['POOL14'],trend_file,'原趋势扫描双入口双身份核验前30只，绑定模型、日线、排序依据、排除和风险。仅历史研究，不证明预测质量或实时表现。'),
         (['POOL02','EV14'],reasons_file,'双身份量化发现逐页核对六条件、排除与量价风险，错配凭证提示影响和复验操作，保留前页并原游标重试。仅收盘批次，未作实时认证。'),
         (['POOL09'],comparison96_file,'两身份从目录及聚合页进入，编辑身份核对同批510只的原始阈值与连板排除风险，观看身份未取得私有回执。历史核对独立于实时。'),

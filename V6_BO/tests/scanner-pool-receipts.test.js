@@ -25,7 +25,7 @@ function fixture() {
     LEARNALL:{}, skipWhy:key=>key, skipAdd() {}, freezePublishedPickRows() {}, publishIndependentScanObservations: id => published.push(id),
     outN: (_, n) => n, outWhy() {}, console
   });
-  vm.runInContext(body('scanDayReader') + '\n' + body('basisOf'), ctx);
+  vm.runInContext(body('dailyScanReceipt')+'\n'+body('scanDayReader') + '\n' + body('basisOf'), ctx);
   return { ctx, published, receipts };
 }
 const rows = Array.from({ length: 40 }, (_, i) => ({
@@ -111,4 +111,25 @@ test('partial prediction is not zero lift and an unknown board cannot clear an e
   assert.equal((await scan()).ok,false);
   assert.equal(ctx.S.trendScan[0],row);
   assert.equal(published.length,1);
+});
+for (const [name,slot] of [['scanZtPre','ztPre'],['scanSteadyUp','steadyUp']]) {
+  test(name+' cannot declare zero when all readable rows excluded and another lacks evidence',async()=>{
+    const {ctx,published}=fixture();
+    const old=ctx.S[slot]=[{code:'600002'}];
+    ctx.S.klines.set(snapshot.code,snapshot);
+    ctx.S.klines.set('600001',{...snapshot,code:'600001',rows:rows.slice(-5)});
+    const scan=vm.runInContext('(async '+body(name)+')',ctx);
+    assert.match((await scan()).error,/未判定/);
+    assert.equal(ctx.S[slot],old);
+    assert.equal(published.length,0);
+  });
+}
+test('manual and scheduled shape ingestion share one writer and recover from failure',async()=>{
+  let n=0;
+  const ctx=vm.createContext({ingestSettledShapes:async()=>{if(++n===1)throw Error('disk');return n;}});
+  vm.runInContext('let ztInFlight=null;'+body('runZtpreIngest'),ctx);
+  const first=ctx.runZtpreIngest();
+  assert.equal(first,ctx.runZtpreIngest());
+  await assert.rejects(first,/disk/);
+  assert.equal(await ctx.runZtpreIngest(),2);
 });

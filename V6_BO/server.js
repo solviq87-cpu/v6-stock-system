@@ -2417,7 +2417,12 @@ const SKIP_RULE = {
   trLianban: '4 连板以上不推',
   trHyg: '流通市值不足 50 亿 / 20 日内上蹿下跳',
   trNoFeat: '形态特征不足',
-  trNoPred: '模型无输出'
+  trNoPred: '模型无输出',
+  suRun:'连续收涨不足 3 天',
+  suGentle:'连续区间单日涨幅不在 0 至 7% 规则内',
+  suCum:'累计涨幅不在 2% 至 25% 范围',
+  suMa:'未满足 20 日均线价格或走势条件',
+  suMissing:'收涨区间或均线输入不足'
 };
 const _skipTally = { n: 0, by: {}, at: 0 };
 function skipAdd(kind, n) {
@@ -3074,6 +3079,33 @@ function zpRefresh() { ZP_DB=null; return zpDb(); }
 const SCAN_YIELD_EVERY = 10;
 // A cache file is not a judgement. Keep the last successful board when
 // no security can be evaluated and never rank an undated or future close.
+// Count every file exactly once. Missing inputs cannot certify an empty board.
+function dailyScanReceipt(scanned) {
+  const skipped={};
+  const unknown=new Set(['ztNoCache','ztNoKline','ztBadKline','ztNoFeat','ztNoPred',
+    'trNoCache','trNoKline','trBadKline','trNoFeat','trNoPred','suMissing']);
+  const skip=key=>{skipped[key]=(skipped[key]||0)+1;skipAdd(key);};
+  function coverage(screened){
+    let unjudged=0,excluded=0;
+    for(const [key,count] of Object.entries(skipped)){
+      if(unknown.has(key))unjudged+=count;
+      else excluded+=count;
+    }
+    if(screened+unjudged+excluded!==scanned||(!screened&&unjudged))return null;
+    return {skipped,screened,unjudged,excluded};
+  }
+  function publish(rows,receipt,basis,db,fingerprint,limit){
+    const scannedAt=Date.now();
+    const items=rows.map(row=>({...row,trendScannedAt:scannedAt}));
+    basis.publication={
+      ...receipt,scannedAt,scanned,n:db?.n??null,ver:db?.ver??null,model:fingerprint,
+      reasons:Object.entries(skipped).map(([key,count])=>({key,count,label:skipWhy(key)})),
+      codes:items.slice(0,limit).map(row=>row.code)
+    };
+    return items;
+  }
+  return {skip,coverage,publish};
+}
 function scanDayReader() {
   const { createSettledDailyResearchFilter, dailyProviderRowsValid, dailySecurityIdentity } =
     require('./src/core/kline-source-continuity');
@@ -3115,6 +3147,7 @@ async function scanZtPre(topN) {
     }
     const files = fs.existsSync(KLINE_CACHE) ? fs.readdirSync(KLINE_CACHE).filter(f => /^\d{6}\.json$/.test(f)) : [];
     const out = [];
+    const {skip,coverage,publish}=dailyScanReceipt(files.length);
     const readDay = scanDayReader();
     let _expDay = '';
     try { _expDay = (await dataTradeDay()) || ''; } catch {}
@@ -3126,29 +3159,29 @@ async function scanZtPre(topN) {
       let k = S.klines.get(code);
       // ⛔ dv 轮：全市场扫描跳过一只票时，必须留下是哪道判据跳的 ——
       //    否则"今天 ztPre 只有 3 只"和"缓存全挂了"在面板上长得一模一样，无从分辨。
-      if (!k || !k.rows) { try { k = JSON.parse(fs.readFileSync(path.join(KLINE_CACHE, fn), 'utf8')); } catch { skipAdd('ztNoCache'); continue; } }
+      if (!k || !k.rows) { try { k = JSON.parse(fs.readFileSync(path.join(KLINE_CACHE, fn), 'utf8')); } catch { skip('ztNoCache'); continue; } }
       const rows = k && k.rows;
-      if (!Array.isArray(rows) || rows.length < 40) { skipAdd('ztNoKline'); continue; }
+      if (!Array.isArray(rows) || rows.length < 40) { skip('ztNoKline'); continue; }
       const _kd = readDay(k, code);
-      if (!_kd) { skipAdd('ztBadKline'); continue; }
+      if (!_kd) { skip('ztBadKline'); continue; }
       _bd.set(_kd, (_bd.get(_kd) || 0) + 1); _bTot++;
       const i = rows.length - 1;                    // ⚠️ 最后一根（未必是今天，见 basisOf 的基准日说明）
       const name = k.name || nameOfCode(code) || code;
       // ⚠️ 退市股/ST/仙股必须挡掉（2026-10-01 实测：天夏退 0.25元、华信退 0.26元
       //    直接冲进"涨停前形态"TOP5 —— 退市整理板天天 ±10% 乱跳，形态全是假的）。
-      if (A.isJunkName(name)) { skipAdd('ztJunk'); continue; }
-      if (!(rows[i].close >= 2)) { skipAdd('ztCheap'); continue; }          // 低于 2 元：仙股/退市整理板
+      if (A.isJunkName(name)) { skip('ztJunk'); continue; }
+      if (!(rows[i].close >= 2)) { skip('ztCheap'); continue; }          // 低于 2 元：仙股/退市整理板
       const lastPct = +(rows[i].pct || 0);
       // ⛔ 走唯一入口 A.isNearLimitUp / A.limitUpStreak（2026-10-06 修）：
       //   这里原先自己写 `pct >= limitPct - 0.5`，把新股「上市前 5 日无涨跌幅限制」的修复绕了过去
       //   —— 一只上市第 2 天涨 30% 的主板新股会被数成 3 连板，文案直接写"3连板"。
-      if (A.isNearLimitUp(code, name, lastPct, 0.5)) { skipAdd('ztSealed'); continue; }   // 已封板：追不进去
+      if (A.isNearLimitUp(code, name, lastPct, 0.5)) { skip('ztSealed'); continue; }   // 已封板：追不进去
       const lb = A.limitUpStreak(rows, i, code, name, 0.5, 1);
-      if (lb >= 4) { skipAdd('ztLianban'); continue; }                        // 4 连板以上不推（用户第十四条）
+      if (lb >= 4) { skip('ztLianban'); continue; }                        // 4 连板以上不推（用户第十四条）
       const f = ZTPRE.extract(rows, i);
-      if (!f) { skipAdd('ztNoFeat'); continue; }
+      if (!f) { skip('ztNoFeat'); continue; }
       const pr = ZTPRE.predict(f, db);
-      if (!pr) { skipAdd('ztNoPred'); continue; }
+      if (!pr||![pr.p,pr.base,pr.lift].every(Number.isFinite)||pr.p<0||pr.p>100||pr.base<=0||pr.base>100) { skip('ztNoPred'); continue; }
       const sec = sectorOfStock({ code, name });
       const secZT = ((S.ztBySector || {})[sec] || []).length;
       out.push({
@@ -3166,6 +3199,12 @@ async function scanZtPre(topN) {
       zpProgSet(failed);
       return failed;
     }
+    const receipt=coverage(out.length);
+    if(!receipt){
+      const failed={ok:false,error:'形态扫描存在未判定输入，无法确认空榜，保留上次榜单'};
+      zpProgSet(failed);
+      return failed;
+    }
     out.sort((a, b) => (b.lift - a.lift) || (b.ztP - a.ztP));
     if (typeof ZP_DB!=='undefined' && ZP_DB!==db) {
       const changed={ok:false,error:'模型已更换，未发布旧轮次'};
@@ -3177,8 +3216,10 @@ async function scanZtPre(topN) {
       zpProgSet(changed);
       return changed;
     }
-    S.ztPre = out.slice(0, topN || 20);
-    S.ztPreBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：同上
+    const basis=basisOf(_bd,_bTot,_expDay);
+    const fingerprint=require('node:crypto').createHash('sha256').update(JSON.stringify(db)).digest('hex');
+    S.ztPre = publish(out.slice(0,topN||20),receipt,basis,db,fingerprint,20);
+    S.ztPreBasis=basis;
     freezePublishedPickRows('ztPre',S.ztPre,S.ztPreBasis?.day,{sourceContext:S.ztPreBasis});
     publishIndependentScanObservations('ztPre',S.ztPre,S.ztPreBasis,scanObservationAuthority);
     zpProgSet({ ok: true, error: '', scanned: files.length, total: out.length, ms: Date.now() - t0, n: db.n, ver: db.ver??null });
@@ -3210,10 +3251,19 @@ function zpProgSet(patch) {
 }
 
 // 入库：把全市场 K 线喂给涨停前模型（幂等，靠 prog 游标）
-async function runZtpreIngest() {
+let ztInFlight=null;
+function runZtpreIngest(){
+  if(!ztInFlight)ztInFlight=ingestSettledShapes().finally(()=>{ztInFlight=null;});
+  return ztInFlight;
+}
+async function ingestSettledShapes() {
+  const readDay=scanDayReader();
   const rowsByCode = {}, names = {};
-  for (const [code, k] of S.klines.entries())
-    if (k && Array.isArray(k.rows) && k.rows.length >= 40) { rowsByCode[code] = k.rows; names[code] = k.name || ''; }
+  let inspected=0;
+  for(const [code,k] of Array.from(S.klines.entries())){
+    if(++inspected%SCAN_YIELD_EVERY===0)await new Promise(resolve=>setImmediate(resolve));
+    if(k?.rows?.length>=40&&readDay(k,code)){rowsByCode[code]=k.rows;names[code]=k.name||'';}
+  }
   try {
     let _yi = 0;                                       // mv 轮：让出计数
     for (const fn of fs.readdirSync(KLINE_CACHE)) {
@@ -3223,7 +3273,7 @@ async function runZtpreIngest() {
       if (rowsByCode[code]) continue;
       try {
         const k = JSON.parse(fs.readFileSync(path.join(KLINE_CACHE, fn), 'utf8'));
-        if (k && Array.isArray(k.rows) && k.rows.length >= 40) { rowsByCode[code] = k.rows; names[code] = k.name || ''; }
+        if (k && Array.isArray(k.rows) && k.rows.length >= 40 && readDay(k,code)) { rowsByCode[code] = k.rows; names[code] = k.name || ''; }
       } catch { }
     }
   } catch { }
@@ -3236,8 +3286,10 @@ async function runZtpreIngest() {
   // ⚠️ 涨停限幅必须按板块传，不能让 ztpre 退化成写死 9.8（20cm 票会一条都学不到）
   // Never mutate the database pinned by a scan while it yields to other jobs.
   try {
+    // Readers keep the last committed model while the private copy advances.
+    if(!zpDb())throw Error('形态库无法读取');
     ZTPRE.load();
-    const r = ZTPRE.ingestAll(rowsByCode, { names, limitOf: (code, name) => A.limitPctOf(code, name || '') });
+    const r=await ZTPRE.ingestCooperatively(rowsByCode,{names});
     const groups={};
     for(const reason of Object.values(r.pending))groups[reason]=(groups[reason]||0)+1;
     if(!zpRefresh())throw Error('形态库落盘复读失败');
@@ -3566,14 +3618,9 @@ async function scanTrendUniverse(topN) {
       return { ok: false, error: '学习库为空（还没学）', prog: _tsProg };
     }
     const files = fs.existsSync(KLINE_CACHE) ? fs.readdirSync(KLINE_CACHE).filter(f => /^\d{6}\.json$/.test(f)) : [];
-    const out = [],skipped={};
+    const out = [];
+    const {skip,coverage,publish}=dailyScanReceipt(files.length);
     const valid=p=>p&&Number.isFinite(p.p)&&p.p>=0&&p.p<=1&&Number.isFinite(p.base)&&p.base>0&&p.base<=1;
-    const skip=key=>{skipped[key]=(skipped[key]||0)+1;skipAdd(key);};
-    const coverage=()=>({
-      skipped,screened:out.length,
-      unjudged:['trNoCache','trNoKline','trBadKline','trNoFeat','trNoPred'].reduce((n,k)=>n+(skipped[k]||0),0),
-      excluded:['trJunk','trCheap','trSealed','trLianban','trHyg'].reduce((n,k)=>n+(skipped[k]||0),0)
-    });
     const readDay = scanDayReader();
     let _expDay = '';
     try { _expDay = (await dataTradeDay()) || ''; } catch {}
@@ -3640,9 +3687,8 @@ async function scanTrendUniverse(topN) {
       tsProgSet(failed);
       return failed;
     }
-    const receipt=coverage();
-    if(receipt.screened+receipt.unjudged+receipt.excluded!==files.length||
-       (!out.length&&receipt.unjudged>0)){
+    const receipt=coverage(out.length);
+    if(!receipt){
       const failed={ok:false,error:'扫描存在未判定输入，无法确认空榜，保留上次榜单'};
       tsProgSet(failed);
       return failed;
@@ -3658,17 +3704,9 @@ async function scanTrendUniverse(topN) {
       tsProgSet(changed);
       return changed;
     }
-    const scannedAt=Date.now();
-    const items=out.slice(0,topN||30).map(row=>({...row,trendScannedAt:scannedAt}));
-    const publication={
-      ...receipt,scannedAt,scanned:files.length,n:db.n,ver:db.ver??null,
-      model:LEARNALL.modelFingerprint?.(db)??null,
-      reasons:Object.entries(skipped).map(([key,count])=>({key,count,label:skipWhy(key)})),
-      codes:items.slice(0,30).map(row=>row.code)
-    };
-    S.trendScan = items;
-    S.trendScanBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：这份榜单到底是哪个收盘日的形态
-    S.trendScanBasis.publication=publication;
+    const basis=basisOf(_bd,_bTot,_expDay);
+    S.trendScan = publish(out.slice(0,topN||30),receipt,basis,db,LEARNALL.modelFingerprint?.(db)??null,30);
+    S.trendScanBasis=basis;
     freezePublishedPickRows('trendScan',S.trendScan,S.trendScanBasis?.day,{sourceContext:S.trendScanBasis});
     publishIndependentScanObservations('trendScan',S.trendScan,S.trendScanBasis,scanObservationAuthority);
     tsProgSet({ ok: true, coverage:receipt, error: '', scanned: files.length, total: out.length, elapsedMs: Date.now() - t0, n: db.n, ver: db.ver??null });
@@ -3690,6 +3728,7 @@ async function scanSteadyUp(topN) {
   const scanObservationAuthority=stockPoolObservationAuthority(true);
   const files = fs.existsSync(KLINE_CACHE) ? fs.readdirSync(KLINE_CACHE).filter(f => /^\d{6}\.json$/.test(f)) : [];
   const out = [];
+  const {skip,coverage,publish}=dailyScanReceipt(files.length);
   const readDay = scanDayReader(),model=laDb();
   let _expDay = '';
   try { _expDay = (await dataTradeDay()) || ''; } catch {}
@@ -3699,22 +3738,22 @@ async function scanSteadyUp(topN) {
     if ((++_yi % SCAN_YIELD_EVERY) === 0) await new Promise(r => setImmediate(r));
     const code = fn.slice(0, 6);
     let k = S.klines.get(code);
-    if (!k || !k.rows) { try { k = JSON.parse(fs.readFileSync(path.join(KLINE_CACHE, fn), 'utf8')); } catch { continue; } }
+    if (!k || !k.rows) { try { k = JSON.parse(fs.readFileSync(path.join(KLINE_CACHE, fn), 'utf8')); } catch { skip('trNoCache');continue; } }
     const rows = k && k.rows;
     const _kd = rows?.length >= 25 && readDay(k, code);
-    if (!_kd) { continue; }
+    if (!_kd) { skip(rows?.length>=25?'trBadKline':'trNoKline'); continue; }
     _bd.set(_kd, (_bd.get(_kd) || 0) + 1); _bTot++;
     const i = rows.length - 1, name = k.name || nameOfCode(code) || code;
     const last = rows[i];
     // ⛔ 垃圾票过滤必须与另两个扫描器同一份（2026-10-06 修）：这里原先**一份都没写** ——
     //   退市整理板天天 ±10% 乱跳，照样能用 3 根小阳凑出"温和台阶"混进连续收涨榜，把真趋势票挤掉
     //   （2026-10-01 实测天夏退 0.25 元就冲进过 ztpre 的 TOP5）。
-    if (A.isJunkName(name)) continue;                                // ST / 退市：形态是假的
-    if (!((last && last.close) >= 2)) continue;                      // 低于 2 元：仙股/退市整理板
+    if (A.isJunkName(name)) { skip('trJunk'); continue; }                                // ST / 退市：形态是假的
+    if (!((last && last.close) >= 2)) { skip('trCheap'); continue; }                      // 低于 2 元：仙股/退市整理板
     // ⛔ 同上：连板判定必须走唯一入口，不能自己写 `pct >= limitPct - 0.5`
-    if (A.isNearLimitUp(code, name, last.pct, 0.5)) continue;        // 已封板不推
+    if (A.isNearLimitUp(code, name, last.pct, 0.5)) { skip('trSealed'); continue; }        // 已封板不推
     const lb = A.limitUpStreak(rows, i, code, name, 0.5, 1);
-    if (lb >= 4) continue;
+    if (lb >= 4) { skip('trLianban'); continue; }
     const limitPct = A.limitPctOf(code, name);
     // ① 连续收涨天数
     let run = 0;
@@ -3722,24 +3761,25 @@ async function scanSteadyUp(topN) {
       const c0 = rows[j].close, c1 = rows[j - 1].close;
       if (c0 > 0 && c1 > 0 && c0 > c1) run++; else break;
     }
-    if (run < 3) continue;
+    if (run < 3) { skip('suRun'); continue; }
     // ② 这 run 天里每天涨幅都在 0~7% 之间（温和台阶）
     const seg = rows.slice(i - run + 1, i + 1);
+    if(seg.some(r=>!Number.isFinite(r.pct))){skip('suMissing');continue;}
     const gentle = seg.every(r => (r.pct || 0) > 0 && (r.pct || 0) <= 7);
     // ④ 期间没有大阴
     const noYin = !seg.some(r => (r.pct || 0) < -3);
-    if (!gentle || !noYin) continue;
+    if (!gentle || !noYin) { skip('suGentle'); continue; }
     // ③ 这段累计涨幅
     const c0 = rows[i - run].close, c1 = rows[i].close;
-    if (!(c0 > 0)) continue;
+    if (!(c0 > 0)) { skip('suMissing'); continue; }
     const cum = +((c1 / c0 - 1) * 100).toFixed(1);
-    if (cum < 2 || cum > 25) continue;
+    if (cum < 2 || cum > 25) { skip('suCum'); continue; }
     // ⑤ 站上 20 日线且 20 日线向上
     const closes = rows.map(r => r.close).filter(v => v > 0);
-    if (closes.length < 21) continue;
+    if (closes.length < 21) { skip('suMissing'); continue; }
     const ma20 = closes.slice(-20).reduce((s, v) => s + v, 0) / 20;
     const ma20p = closes.slice(-21, -1).reduce((s, v) => s + v, 0) / 20;
-    if (!(c1 > ma20) || !(ma20 >= ma20p * 0.998)) continue;
+    if (!(c1 > ma20) || !(ma20 >= ma20p * 0.998)) { skip('suMa'); continue; }
     // ⛔ 同上（2026-10-07 补）：连续收涨这条入榜路以前也只写了"垃圾名/低价/封板/连板"，
     //    把用户点名的「流通市值≥50亿」「20日不上蹿下跳」两条体检漏在门外 ——
     //    上面②③④只看了"这一run段"温和不温和，20 日视野里前几天被砸过 -9% 照样能进榜。
@@ -3747,17 +3787,18 @@ async function scanSteadyUp(topN) {
     //    ⛔ 通道显式声明：连续小阳台阶票走【温和】通道（它本就该走得平）。
     const _hg = A.trendHygiene(rows, last.close, floatCapOf(code));
     const _jv = A.trendVerdict(_hg, '温和');
-    if (_hg.capOk === false || _jv.jumpy) continue;
+    if (_hg.capOk === false || _jv.jumpy) { skip('trHyg'); continue; }
     // 量能：温和放大最好，缩量爬升次之，爆量（>3倍）可疑
     let s5 = 0, s20 = 0;
     for (let j = Math.max(0, i - 4); j <= i; j++) s5 += rows[j].volume || 0;
     for (let j = Math.max(0, i - 19); j <= i; j++) s20 += rows[j].volume || 0;
-    const vt = s20 > 0 ? +((s5 / 5) / (s20 / 20)).toFixed(2) : 1;
+    if(!(s20>0)||rows.slice(-20).some(r=>!Number.isFinite(r.volume)||r.volume<0)){skip('suMissing');continue;}
+    const vt=+((s5/5)/(s20/20)).toFixed(2);
     // 学习模型给个分（学出来的形态概率，与规则并列展示，不是替代）
     let ztP = null, why = '';
     try {
       const f = LEARNALL.extractFeatures(rows, i, { limitPct, code, name });
-      if (f) { const pz = LEARNALL.predictML(f, model, 'zt'); if (pz) { ztP = +(pz.p * 100).toFixed(1); why = laWhy(pz, 2); } }
+      if (f) { const pz = LEARNALL.predictML(f, model, 'zt'); if (Number.isFinite(pz?.p)&&pz.p>=0&&pz.p<=1) { ztP = +(pz.p * 100).toFixed(1); why = laWhy(pz, 2); } }
     } catch {}
     out.push({
       ...researchSnapshotFields(k, last),
@@ -3772,14 +3813,21 @@ async function scanSteadyUp(topN) {
     taskSet('steadyUp', { ...failed, n: null, ms: null });
     return failed;
   }
-  out.sort((a, b) => (b.run - a.run) || ((b.ztP || 0) - (a.ztP || 0)));
+  const receipt=coverage(out.length);
+  if(!receipt){
+    const failed={ok:false,error:'连涨扫描存在未判定输入，无法确认空榜，保留上次榜单'};
+    taskSet('steadyUp',{...failed,n:null,ms:null});
+    return failed;
+  }
+  out.sort((a,b)=>(b.run-a.run)||((b.ztP??-1)-(a.ztP??-1)));
   if(!readDay.current()||model!==LA_DB){
     const changed={ok:false,error:'扫描期间行情批次、模型或日期已变更，保留原榜'};
     taskSet('steadyUp',{...changed,n:null,ms:null});
     return changed;
   }
-  S.steadyUp = out.slice(0, topN || 12);
-  S.steadyUpBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：同上，连涨形态算到哪天为止
+  const basis=basisOf(_bd,_bTot,_expDay);
+  S.steadyUp = publish(out.slice(0,topN||12),receipt,basis,model,LEARNALL.modelFingerprint?.(model)??null,12);
+  S.steadyUpBasis=basis;
   freezePublishedPickRows('steadyUp',S.steadyUp,S.steadyUpBasis?.day,{sourceContext:S.steadyUpBasis});
   publishIndependentScanObservations('steadyUp',S.steadyUp,S.steadyUpBasis,scanObservationAuthority);
   taskSet('steadyUp', { ok: true, error: '', n: outN('steadyUp', out.length), empty: outWhy(out.length) });

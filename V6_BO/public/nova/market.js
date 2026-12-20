@@ -190,10 +190,16 @@ function trendEvidence(row){
  const e=row.researchEvidence,metric=(v,unit)=>Number.isFinite(v)?v+unit:'未判定';
  return h('div',{class:'fy-pick-why','data-trend-evidence':row.code},
   h('p',{},e.tradeDate+' · '+e.source+' 日线 · 取得 '+dateTime(e.receivedAt)),
+  row.trendProof==='ztPre'?h('p',{},'次日封板估值 '+metric(row.ztP,'%')+' · 基准 '+metric(row.base,'%')+' · 溢价 '+metric(row.lift,' 个百分点')):
+  row.trendProof==='steadyUp'?h('p',{},'连涨 '+metric(row.run,' 天')+' · 累计 '+metric(row.cum,'%')+' · 20 日均线 '+metric(row.ma20,' 元')+' · 5 日与 20 日均量比 '+metric(row.volTrend,' 倍')):
   h('p',{},'次日触板估值 '+metric(row.ztP,'%')+' · 基准 '+metric(row.baseZt,'%')+' · 溢价 '+metric(row.lift,' 个百分点')),
+  row.trendProof==='ztPre'?h('p',{},'近 5 日涨幅 '+metric(row.sum5,'%')+' · 5 日与 20 日均量比 '+metric(row.volR,' 倍')):
+  row.trendProof==='steadyUp'?h('p',{},'次日触板估值 '+metric(row.ztP,'%')):
   h('p',{},'次日涨幅至少 3% 估值 '+metric(row.upP,'%')),
   h('p',{},row.why||'形态样本依据待核验'),
-  h('p',{},'流通市值 '+metric(row.capYi,' 亿')+' · 20 日平均振幅 '+metric(row.amp20,'%')+' · 60 日回撤 '+metric(row.dd60,'%')));
+  row.trendProof==='ztPre'?h('p',{},'20 日回撤 '+metric(row.dd20,'%')+' · 5 日平均振幅 '+metric(row.amp,'%')):
+  h('p',{},'流通市值 '+metric(row.capYi,' 亿')+' · 20 日平均振幅 '+metric(row.amp20,'%')+
+   (row.trendProof==='trendScan'?' · 60 日回撤 '+metric(row.dd60,'%'):'')));
 }
 export function stockCard(row,ctx,showBase=false) {
  const originalAt=quoteAt(row),archived=row.historicalStrategyArchive===true;
@@ -1364,16 +1370,17 @@ export function renderOpportunities(route,ctx) {
    archiveState=archive.state;archiveDay=day;
    const outsideSession=archiveState!=='live'&&archiveState!=='same-session';
    summaryView.replaceChildren(...(outsideSession?[]:['cycle','timing','feedback','sectorView']).filter(key=>data[key]).map(key=>h('details',{class:'fy-details'},h('summary',{},({cycle:'短线周期',timing:'时机反馈',feedback:'历史反馈',sectorView:'板块结构'})[key]),renderEvidence(data[key]))));
-   if(active[0]==='scan'){
+   if(['scan','steady','ztpre'].includes(active[0])){
     const p=data.trendPublication;
+    const prog=active[0]==='scan'?state.trendScanProg:active[0]==='ztpre'?state.ztPreProg:null;
     if(p)summaryView.append(h('section',{class:'fy-panel fy-stack','data-trend-publication':p.scannedAt},
-     h('h2',{},'日线趋势扫描 · '+data.snapshotDay),
+     h('h2',{},active[1]+' · 日线扫描 · '+data.snapshotDay),
      h('p',{},'读取 '+p.scanned+' 只 · 进入排序 '+p.screened+' 只 · 正常排除 '+p.excluded+' 只 · 未判定 '+p.unjudged+' 只'),
      h('p',{},p.reasons.map(r=>r.label+' '+r.count+' 只').join(' · ')),
      h('small',{},'扫描于 '+dateTime(p.scannedAt)+' · 模型 v'+p.ver+' · '+p.n+' 个训练样本 · 仅供研究，未经样本外校准'),
-     h('small',{},'模型指纹 '+p.model.slice(0,16)+' · 流通市值缺失时未执行市值过滤')));
-    else summaryView.append(h('p',{class:'fy-note'},'未取得可与榜单核对的趋势扫描回执，批次与入选数量待核验。'));
-    if(state.trendScanProg?.ok===false&&state.trendScanProg.t>(p?.scannedAt||0))
+     h('small',{},'模型指纹 '+p.model.slice(0,16)+(active[0]==='ztpre'?'':' · 流通市值缺失时未执行市值过滤'))));
+    else summaryView.append(h('p',{class:'fy-note'},'未取得可与榜单核对的日线扫描回执，批次与入选数量待核验。'));
+    if(prog?.ok===false&&prog.t>(p?.scannedAt||0))
      summaryView.append(h('p',{class:'fy-note'},'最近一次扫描失败，保留原榜。'));
    }
    const outcome=!current.length&&!curated?emptyPoolOutcome(data,active[0],archive):null;
@@ -1448,9 +1455,9 @@ export function poolStateResult(pool,state) {
  const key=pool[3].slice(6);
  let items=rowsFrom(key==='focused'?(state.dashboard?.rows||[]).filter(row=>row.focused):state[key]);
  const isSnapshot=state.isSnapshot||state.dashboard?.isSnapshot;
- if(key==='trendScan'){
-  const basis=state.trendScanBasis,p=trendPublication(basis,items);
-  if(p)return {items:items.map(r=>({...r,poolDay:basis.day,trendProof:true})),snapshotDay:basis.day,isSnapshot,trendPublication:p};
+ if(['trendScan','steadyUp','ztPre'].includes(key)){
+  const basis=state[key+'Basis'],p=trendPublication(basis,items);
+  if(p)return {items:items.map(r=>({...r,poolDay:basis.day,trendProof:key})),snapshotDay:basis.day,isSnapshot,trendPublication:p};
  }
  if(key==='myrules'){
   const day=poolArchiveDate(state.myrules?.date),fieldDay=state.snapshotFieldDays?.myrules,now=Date.now();
