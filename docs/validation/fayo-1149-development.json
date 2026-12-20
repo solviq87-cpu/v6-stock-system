@@ -4163,13 +4163,14 @@
     {
       "id": "FN103",
       "signed": false,
-      "reviewProof": "fayo-1149-backtest-access.json",
+      "reviewProof": "fayo-1149-history-observation.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FN104",
       "signed": false,
+      "reviewProof": "fayo-1149-history-observation.json",
       "state": 4,
       "basis": "307 原号"
     },

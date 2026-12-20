@@ -8,11 +8,11 @@ const flags=['isST','suspended','tradable'],limits=['upperLimit','lowerLimit','l
 const stateKeys=[...flags,...limits];
 // Share the data-quality contract, not strategy behavior. The V2-only risk
 // fields and legacy error strings are kept at their original entry points.
-function adaptResearchCache(code,k,{cachedAt=0,now=Date.now()}={},detailed=false){
+function adaptResearchCache(code,k,{cachedAt=0,now=Date.now()}={},detailed=false,expectedBasis='qfq'){
  if(!/^\d{6}$/.test(String(code))||!k||!Array.isArray(k.rows))return {stock:null,error:'缓存代码或结构无效'};
  const rows=k.rows.slice(-500);
  if(!barOwnersMatch({symbol:String(code),feed:k.feed},[k,...rows]))return {stock:null,error:'缓存证券身份或交易所冲突'};
- if(!dailyKlineMetadataValid(k,{expectedBasis:'qfq',rows}))return {stock:null,error:'缓存K线周期或复权口径不一致'};
+ if(!dailyKlineMetadataValid(k,{expectedBasis,rows}))return {stock:null,error:'缓存K线周期或复权口径不一致'};
  if(rows.some(r=>!completeOHLCV(r)))return {stock:null,error:detailed?'缓存K线字段缺失':'缓存K线字段缺失或非数字'};
  if(detailed)for(const row of rows){
   if(flags.some(key=>row[key]!==undefined&&typeof row[key]!=='boolean')||
@@ -43,4 +43,57 @@ function adaptResearchCache(code,k,{cachedAt=0,now=Date.now()}={},detailed=false
 }
 function adaptCachedKline(code,k,options){return adaptResearchCache(code,k,options,false);}
 function adaptResearchV2CachedKline(code,k,options){return adaptResearchCache(code,k,options,true);}
-module.exports={adaptCachedKline,validTradingDate,adaptResearchV2CachedKline};
+// Interactive memory research accepts an explicitly raw series as well as the
+// chart cache. Keep the older refresh and V2 contracts qfq-only.
+function adaptMemoryResearch(code,k,{cachedAt=0,now=Date.now(),ledger=false}={}){
+ const reject=error=>({stock:null,error});
+ const rows=Array.isArray(k?.rows)?k.rows.slice(-500):[];
+ const basis=dailyKlineMetadataValid(k,{expectedBasis:'qfq',rows})?'qfq':'unadjusted';
+ const receivedAt=k?.receivedAt??k?.observedAt;
+ const result=adaptResearchCache(code,k,{cachedAt:receivedAt??cachedAt,now},true,basis);
+ if(!result.stock)return result;
+ const {stock}=result;
+ stock.dataAudit.cachedAt=cachedAt;
+ const provider=k.src;
+ const providerCode=value=>({tencent:'tx',eastmoney:'em',tonghuashun:'ths'})[value]??value;
+ if([k,...rows].some(row=>row.src!=null&&row.src!==provider||
+   row.provider!=null&&provider!=null&&providerCode(row.provider)!==provider))return reject('缓存K线存在不同来源，无法按单个供应商核验');
+ if(['em','tx','ths'].includes(provider))stock.dataAudit.provider=provider;
+ const clocks=['knownAt','priceKnownAt','amountKnownAt','firstKnownAt','firstObservedAt','availableAt','retrievedAt','recordedAt','observedAt','receivedAt'];
+ const evidence=[...clocks,'statusKnownAt','limitKnownAt','corporateActionKnownAt','corporateAction',
+  'noLimit','noPriceLimit','ipoNoLimit','factors','factorsPublishedAt','securityType','provider','source','priceAdjustment','adjust','adjustment'];
+ for(let i=0;i<rows.length;i++){
+  const row=rows[i],bar=stock.bars[i];
+  if(row.suspended&&(bar.volume!==0||row.tradable))return reject('停牌状态与成交或可交易状态矛盾');
+  if(['priceKnownAt','amountKnownAt','statusKnownAt','limitKnownAt','corporateActionKnownAt'].some(key=>
+     row[key]!==undefined&&(!safeClock(row[key])||row[key]>stock.feed.timestamp)))
+   return reject('缓存日线、状态或限价可知时间无效');
+  for(const key of evidence)if(Object.hasOwn(row,key))bar[key]=row[key];
+ }
+ if(!ledger){
+  const last=stock.bars.at(-1);
+  for(const key of flags){
+   if(k[key]!==undefined&&(typeof k[key]!=='boolean'||last[key]!==undefined&&last[key]!==k[key]))
+    return reject('缓存证券状态与最新日线冲突');
+   if((last[key]??k[key])!==undefined)stock[key]=last[key]??k[key];
+  }
+  return result;
+ }
+ if(!safeClock(receivedAt)||!stock.dataAudit.provider)return reject('内存账本缺少原始来源或采集时间');
+ // Do not use the cache write time or a current security flag to fill in
+ // missing per-session declarations. Preserve original adjustment aliases.
+ for(const key of ['provider','source','priceAdjustment','adjust','adjustment','securityType'])
+  if(Object.hasOwn(k,key))stock[key]=k[key];
+ if(k.feed){
+  try{require('../core/historical-execution-price-basis').assertUnadjustedExecutionPriceBasis(k.feed);}
+  catch(e){return reject(e.message);}
+ }
+ const {validateLedgerUpload}=require('./research-upload-validator');
+ const error=validateLedgerUpload({stocks:[stock],strictLedgerEvidence:true,strictHistoricalStatus:true},{now});
+ if(error)return reject(error);
+ // The ledger reports the basis of consumed bars. A validated whole-series
+ // declaration applies to each bar, never infer it from the latest row alone.
+ if(stock.priceBasis==='unadjusted')for(const bar of stock.bars)bar.priceBasis??=stock.priceBasis;
+ return result;
+}
+module.exports={adaptMemoryResearch,adaptCachedKline,validTradingDate,adaptResearchV2CachedKline};

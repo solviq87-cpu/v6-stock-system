@@ -1107,6 +1107,18 @@ def build():
     partial['FN093']=factor_file
     partial['C03']=aggregate_file
     partial.update(dict.fromkeys(['FN103','FN105','FN108'],backtest_file))
+    observation_file,observation_run=receipt('history-observation')
+    require(observation_run['pushCalls']==0 and observation_run['denied']==[
+                '/api/research/'+k for k in ('scan','ledger','cache-scan','cache-ledger')]
+            and [(p['width'],p['code'],p['metrics']['close'],p['metrics']['ma20']) for p in observation_run['pages']]
+                ==[(1440,'600519',1516.44,1498.71),(390,'600000',10.41,10.4185)]
+            and all(p['input']['priceBasis']=='unadjusted' and p['input']['bars']==120 and p['input']['symbol']==p['code']
+                and p['input']['to']==p['metrics']['end']=='2026-12-18' and len(p['conditions'])==17
+                and p['importMatches'] and p['cleared'] and p['verifiedLive'] is False and p['passed'] is False
+                and p['score']==0 and p['ledgerPostsWithoutHistory']==0 and '逐日ST' in p['strictRefusal']
+                and p['funnel']['total']==1 and p['funnel']['remaining']==0 for p in observation_run['pages']),
+            '收盘观察复核与历史回测边界不符')
+    partial.update(dict.fromkeys(['FN103','FN104'],observation_file))
     partial['C22']=score_file
     partial.update(dict.fromkeys(['FN008','POOL22','FD116'],short_close_file))
     partial['FN078']=capture_file

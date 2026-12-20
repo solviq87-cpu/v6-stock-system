@@ -482,8 +482,8 @@ const { buildReferenceStrategyStats: V6ReferenceStrategyStats } = require('./src
 const { classifyObservedMarket: V6ClassifyObservedMarket } = require('./src/core/observed-market-regime');
 const { fetchEastmoneyBreadth: V6FetchEastmoneyBreadth } = require('./src/core/eastmoney-market-snapshot');
 const { scanUniverse: V6ResearchScan } = require('./src/strategy/universe-scanner');
-const { validateUpload: V6ValidateResearchUpload } = require('./src/strategy/research-upload-validator');
-const { adaptCachedKline: V6AdaptCache } = require('./src/strategy/cached-kline-adapter');
+const { validateUpload: V6ValidateResearchUpload, validateLedgerUpload: V6ValidateLedgerUpload } = require('./src/strategy/research-upload-validator');
+const { adaptCachedKline: V6AdaptCache, adaptMemoryResearch: V6MemoryResearch } = require('./src/strategy/cached-kline-adapter');
 const V6DiskCache = require('./src/strategy/persistent-research-cache');
 const { ledgerBacktest: V6ResearchLedger } = require('./src/strategy/position-ledger-backtest');
 const { refreshHistorical: V6HistoricalRefresh } = require('./src/strategy/historical-refresh');   // 短线速览分析（2026-11-02 合并自短线系统）
@@ -29154,9 +29154,8 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     for(const code of selected){
       const k=S.klines.get(code);
       if(!k){skipped.push({code,reason:'内存缓存未命中'});continue;}
-      const r=V6AdaptCache(code,k,{cachedAt:_klineAt.get(code)||0,now:Date.now()});
+      const r=V6MemoryResearch(code,k,{cachedAt:_klineAt.get(code)||0,now:Date.now(),ledger:p.endsWith('cache-ledger')});
       if(r.stock){
-        if(['tx','em'].includes(k.src))r.stock.dataAudit.provider=k.src;
         stocks.push(r.stock);
       }else skipped.push({code,reason:r.error});
     }
@@ -29164,7 +29163,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if(!stocks.length)return json(res,{ok:false,error:'没有可分析的有效内存K线缓存',skipped});
     try{
       const result=p.endsWith('cache-scan')?V6ResearchScan({stocks,now:Date.now(),maxAgeMs:86400000}):
-        V6ResearchLedger({stocks,start:27,topN:3});
+        V6ResearchLedger({stocks,start:27,topN:3,strictHistoricalStatus:true});
       if(result.items)saveWorkspaceScan(result,'server-memory-cache-unverified');
       return json(res,{ok:true,verifiedLive:false,provenance:'server-memory-cache-unverified',
         cacheEvidence:require('./src/server/research-disk-operations').cacheInputs(stocks),
@@ -29178,14 +29177,16 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if (!requireEditor(res, req.__tok, req)) return;
     let b;
     try { b=JSON.parse(body||'{}'); } catch { return json(res,{ok:false,error:'JSON格式错误'}); }
-    const uploadError=V6ValidateResearchUpload(b);
+    const strictLedger=p.endsWith('/ledger')&&(b?.strictLedgerEvidence===true||b?.origin==='v6-observation');
+    const uploadError=strictLedger?V6ValidateLedgerUpload(b):V6ValidateResearchUpload(b);
     if(uploadError)return json(res,{ok:false,error:uploadError});
     // Never trust uploaded provenance: a caller may label arbitrary data "eastmoney".
     // These endpoints accept caller-supplied datasets ONLY; no verified live provider integration.
     try {
       const result=p.endsWith('/scan')
         ? V6ResearchScan({stocks:b.stocks,market:b.market||{},now:Date.now(),maxAgeMs:86400000})
-        : V6ResearchLedger({stocks:b.stocks,priceBasis:b.priceBasis,priceAdjustment:b.priceAdjustment,adjust:b.adjust,
+        : V6ResearchLedger({stocks:strictLedger?b.stocks.map(stock=>({...stock,
+            bars:stock.bars.map(bar=>({...bar,priceBasis:'unadjusted'}))})):b.stocks,priceBasis:b.priceBasis,priceAdjustment:b.priceAdjustment,adjust:b.adjust,
             adjustment:b.adjustment,provider:b.provider,datasetSource:b.source,start:b.start===undefined?27:b.start,
             ...(b.end===undefined?{}:{end:b.end}),...(b.initialCash===undefined?{}:{initialCash:b.initialCash}),
             ...(b.topN===undefined?{}:{topN:b.topN}),...(b.holdDays===undefined?{}:{holdDays:b.holdDays}),
@@ -29204,6 +29205,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
             ...(b.settlements===undefined?{}:{settlements:b.settlements})});
       if(result.items)saveWorkspaceScan(result,'user-uploaded-unverified');
       return json(res,{ok:true,verifiedLive:false,provenance:'user-uploaded-unverified',
+        ...(p.endsWith('/ledger')?{strictLedgerEvidence:strictLedger}:{}),
         cacheEvidence:b.stocks.map(s=>({symbol:s.symbol||s.code,provider:s.feed.source,observedAt:s.feed.timestamp,
           priceBasis:[...new Set([s,b,...s.bars].flatMap(row=>[row.priceBasis,row.adjust,row.adjustment,row.priceAdjustment?.mode])
             .filter(value=>typeof value==='string').map(value=>['qfq','hfq','unadjusted'].includes(value)?value:'未知'))].join(' / ')||null,

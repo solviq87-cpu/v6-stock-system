@@ -1,3 +1,4 @@
+import {checkLedgerReceipt} from './ledger-receipt.js';
 import {createCommandSelection} from './command-selection.mjs';
 import {labelUrl,labelFacts} from './close-labels.mjs';
 import {checkSectorPage,sectorFacts} from './close-scan-panel.mjs';
@@ -194,6 +195,7 @@ function renderReport(result,ctx,includeRules=true){
   if(result.window?.sessions)el.append(box('共同研究区间',result.window.from+' 至 '+result.window.to+' · '+result.window.sessions+' 个交易日',
     ...arr(result.window.inputs).map(x=>n('p',x.symbol+' · 原始起点 '+x.from))));
   if(result.warning)el.append(n('p',result.warning,'fy-muted'));
+  if(result.archiveScan)el.append(box('收盘形态复核',result.archiveScan.provider+' · '+result.archiveScan.symbol+' · '+result.archiveScan.day+' · 原档接收 '+clock(result.archiveScan.observedAt)+'。仅按收到时可见的价格复核，不代表历史当日已知或可成交。'));
   if(Array.isArray(result.cacheEvidence))el.append(box(result.provenance==='user-uploaded-unverified'?'导入日线输入':'日线输入','来源、接收时间按原输入声明列示，未认证实时性和历史首次可知时间。前复权和后复权日线可研究形态，不能作为模拟成交价。',
     dataTable([['证券',x=>x.symbol],['原来源',x=>x.provider],['复权口径',x=>x.priceBasis==='qfq'?'前复权 (qfq)':x.priceBasis??'未声明'],['接收时间',x=>clock(x.observedAt)],['起止日',x=>x.from+' 至 '+x.to],['根数',x=>x.bars]],result.cacheEvidence)));
   if(result.cacheEvidence&&r.screeningFunnel)el.append(box('形态筛选','只统计本次进入扫描的历史样本',
@@ -239,7 +241,7 @@ function renderReport(result,ctx,includeRules=true){
       ['ATR14',number(inputs.atr14)],['RSI14',number(inputs.rsi14)]
     ]):n('p','原始指标未归档或时点不符，不能重建数值。');
     el.append(detail(row.symbol+' · '+row.patternDate+' · 形态与策略依据',
-      n('p','策略版本 '+val(rule.version)+' · 策略通过 '+val(rule.pass)+' · 可交易 '+val(row.tradable)),
+      n('p','策略版本 '+val(rule.version)+' · 策略通过 '+val(rule.pass)+(result.cacheEvidence?' · 仅供研究，未授权交易':' · 可交易 '+val(row.tradable))),
       n('p','参数摘要 '+val(rule.configHash),'fy-muted'),n('p','采集时间 '+clock(row.quality.timestamp)+' · 计算时间 '+clock(r.asOf)),
       n('p','成交额依据 '+(rule.riskFilter?.liquidity?.status==='missing'?'缺少原始成交额，不用估算金额替代':val(rule.riskFilter?.liquidity?.status))),
       n('p','形态命中与策略通过分别判断。'),
@@ -889,12 +891,27 @@ function checkScanReceipt(data,provenance,codes,stocks=null){
   return data;
 }
 
+// A late download is usable as a single observation at receipt. Never
+// project its current status, factors or prices into earlier decisions.
+function observationScan(x){
+  const {symbol,stock,provider,tradeDate,asOf}=x,at=stock.observedAt;
+  if(!Number.isSafeInteger(at)||!Number.isSafeInteger(asOf)||at>asOf||stock.priceBasis!=='unadjusted'||
+     stock.provider!==provider||!['tencent','eastmoney','sina'].includes(provider)||tradeDate!==x.requestedDay||
+     stock.bars.some(b=>b.priceBasis!=='unadjusted'||b.provider!==provider||
+       [b.knownAt,b.priceKnownAt??b.knownAt].some(t=>!Number.isSafeInteger(t)||t>at||t<Date.parse(b.date+'T15:10:00+08:00'))))
+    throw Error('收盘档案的日期、来源、未复权口径或接收时间不一致。');
+  const bars=stock.bars.map(({date,open,high,low,close,volume,priceBasis,knownAt})=>
+    ({date,open,high,low,close,volume,priceBasis,knownAt}));
+  return {stocks:[{symbol,name:stock.name,priceBasis:stock.priceBasis,feed:{source:'imported',timestamp:at},bars}]};
+}
 function backtestBench(ctx,experimentsOnly){
+  const target=symbolInput(ctx),readTarget=()=>readAutomatic(ctx,symbolValue(target,true)||undefined);
   const root=n('div',undefined,'fy-stack'),imported=importEvidence('导入历史研究数据'),codes=input('text','',{placeholder:'600519,000001'}),validate=input('checkbox'),linkedRules=input('checkbox'),quality=input('checkbox');
   const w=workbench(ctx,'历史实验','将选股、账本、收益、回撤和规则检验放在同一条证据链。回测不等于实际收益。',[imported.element,toolbar(field('验证公开规则',validate),field('加入联动规则',linkedRules),field('加入质量规则',quality))]);
-  async function historyInput(){if(imported.chosen())return imported.read();const x=await readAutomatic(ctx);return x.history?{history:x.history}:{observation:automaticSummary(x)};}
+  imported.element.append(field('档案证券代码（导入文件优先）',target));
+  async function historyInput(){if(imported.chosen())return imported.read();const x=await readTarget();return x.history?{history:x.history}:{observation:automaticSummary(x)};}
   const preview=input=>({notRun:true,result:{...input.observation,note:input.observation.note+'；较晚取得的行情供查看，逐日回测使用当时已经归档的连续交易日。'}});
-  w.action('查看本期历史数据',async()=>{const x=await readAutomatic(ctx);return {result:{...automaticSummary(x),causalBars:x.history?.stocks[0].bars.length||0}};},{archive:'history'});
+  w.action('查看本期历史数据',async()=>{const x=await readTarget();return {result:{...automaticSummary(x),causalBars:x.history?.stocks[0].bars.length||0}};},{archive:'history'});
   w.action('运行完整实验',async()=>{
     const input=await historyInput();if(input.observation)return preview(input);const payload=input.history?{...input}:{history:input};
     if(validate.checked||linkedRules.checked||quality.checked)payload.validatePublicRules=true;
@@ -902,14 +919,31 @@ function backtestBench(ctx,experimentsOnly){
     return request(ctx,'/api/research/complete-run',payload);
   },{kind:'primary'});
   w.action('仅扫描形态与条件',async turn=>{
+    const archive=imported.chosen()?null:await readTarget();
+    if(!turn.current())return;
+    const i=archive?observationScan(archive):await imported.read();
+    if(!turn.current())return;
+    const payload=i.history||i;
+    const data=await request(ctx,'/api/research/scan',payload,turn.signal);
+    checkScanReceipt(data,'user-uploaded-unverified',payload.stocks.map(stock=>stock.symbol||stock.code),payload.stocks);
+    if(archive){
+      const row=data.result.items[0],proof=row?.patterns?.inputs;
+      if(data.cacheEvidence[0]?.priceBasis!=='unadjusted'||!hasPatternBasis(row)||row.patternDate!==archive.tradeDate||
+         row.quality.timestamp!==archive.stock.observedAt||proof?.end!==archive.tradeDate||proof.close!==archive.stock.bars.at(-1).close)
+        throw Error('扫描回执的形态日期、收盘价、接收时间或未复权口径不符。');
+      data.archiveScan={provider:archive.provider,symbol:archive.symbol,day:archive.tradeDate,observedAt:archive.stock.observedAt};
+    }
+    return data;
+  },{query:true,clearOnRead:true,freezeAuto:true,isIndependentInput:()=>imported.chosen()});
+  w.action('仅重建研究账本',async turn=>{
     const i=await historyInput();
     if(!turn.current())return;
     if(i.observation)return preview(i);
-    const payload=i.history||i;
-    const data=await request(ctx,'/api/research/scan',payload,turn.signal);
-    return checkScanReceipt(data,'user-uploaded-unverified',payload.stocks.map(stock=>stock.symbol||stock.code),payload.stocks);
+    const payload={...(i.history||i),strictHistoricalStatus:true,strictLedgerEvidence:true};
+    const data=await request(ctx,'/api/research/ledger',payload,turn.signal);
+    if(data.strictLedgerEvidence!==true)throw Error('未取得严格历史校验回执。');
+    return checkLedgerReceipt(data,payload);
   },{query:true,clearOnRead:true,freezeAuto:true,isIndependentInput:()=>imported.chosen()});
-  w.action('仅重建研究账本',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/research/ledger',(i.history||i));});
   w.action('原策略历史对照',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/reference-strategy-research',(i.history?i:{history:i}));});
   w.action('原策略同条件回放',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/research/complete-run',{...(i.history?i:{history:i}),includeStrategyComparison:true});},{freezeAuto:true,isIndependentInput:()=>imported.chosen()});
   w.action('多期限原回测',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/research/complete-run',{...(i.history?i:{history:i}),includeHoldingPeriodComparison:true});},{freezeAuto:true});
