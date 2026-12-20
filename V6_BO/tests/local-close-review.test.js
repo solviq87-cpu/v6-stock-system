@@ -83,9 +83,9 @@ test('market pass records missing history, partial score inputs and true hits se
  const roster={source:'sina-hs_a',entries,coverage:{expectedTotal:entries.length},rosterComplete:true,fetchedAt:at+10};
  const stocks=entries.map((e,i)=>({...q,...e,open:104,high:104,low:104,floatCap:i<2?42e8:20e8}));
  fs.writeFileSync(path.join(dir,day+'.json'),JSON.stringify({...auditClose(roster,stocks,day),roster}));
- const bars=rows.map((r,i)=>({...r,turnover:i===20?6:4}));
+ const bars=rows.map((r,i)=>({...r,amount:r.volume*r.close*100,turnover:i===20?6:4}));
  const write=(code,price)=>fs.writeFileSync(path.join(dir,code+'.json'),
-  JSON.stringify({...k,code,rows:[...bars.slice(0,-1),{...bars.at(-1),close:price}]}),{mode:0o600});
+  JSON.stringify({...k,amountUnit:"CNY",amountMethod:"reported",code,rows:[...bars.slice(0,-1),{...bars.at(-1),close:price}]}),{mode:0o600});
  write(q.code,104);
  const scan=buildCloseScan(dir,[dir],day,at+1000);
  assert.equal(scan.counts.missingHistory,1);
@@ -93,6 +93,12 @@ test('market pass records missing history, partial score inputs and true hits se
  assert.equal(scan.counts.evaluated,1);
  assert.deepEqual(scan.items[0].hit.map(x=>x.id),[3,4,6]);
  assert.equal(scan.candidates[0].turnoverRank2d,null);
+ const {reportedHistory}=require('../src/core/close-market-scan');
+ assert.equal(reportedHistory(scan,[dir],q.code).rows.at(-1).amount,1560000);
+ assert.equal(reportedHistory(scan,[dir],'600001'),null);
+ write(q.code,103);
+ assert.throws(()=>reportedHistory(scan,[dir],q.code),/归档已变化/);
+ write(q.code,104);
  write('600001',105);
  assert.equal(buildCloseScan(dir,[dir],day,at+1000).counts.invalidHistory,1);
  write('600001',104);

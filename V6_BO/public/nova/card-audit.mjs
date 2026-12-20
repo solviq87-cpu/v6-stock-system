@@ -1,3 +1,4 @@
+import {cardReadIssue} from './card-read-integrity.mjs';
 import {labelUrl,labelFacts} from './close-labels.mjs';
 import {closeUrl,checkedPage,digestUrl,digestFacts,sectorFacts,checkSectorPage} from './close-scan-panel.mjs';
 import {radarCardCheck} from './radar-card-check.mjs';
@@ -5,7 +6,7 @@ import {h,button} from './ui.js';
 import {registry} from './muse-wiring-registry.mjs';
 import {planCardQuery} from './muse-wiring-cards.mjs';
 import {verifyCardWithTier} from './muse-card-tier-verify.mjs';
-import {payloadRejection,observationSimulated,isStrictDateString} from './muse-wiring-state.mjs';
+import {payloadRejection,isStrictDateString} from './muse-wiring-state.mjs';
 
 import {preferencesCardCheck} from './preferences-card-check.mjs';
 import {paperCardCheck} from './paper-card-check.mjs';
@@ -45,10 +46,12 @@ function pendingCounts(data){
 }
 
 // One authenticated read per URL, no payload cache across runs or durable copies.
-export async function readCardEvidence({api,role,code,signal,progress=()=>{}}){
+export async function readCardEvidence({api,role,code,signal,progress=()=>{},onlyPaths=null}){
  if(!['edit','view'].includes(role)||!/^\d{6}$/.test(code))throw new Error('请登录并输入六位证券代码');
  const params={code,keyword:code};
- const plans=registry.cards.map(card=>planCardQuery(card.id,params,role));
+ const plans=registry.cards.map(card=>planCardQuery(card.id,params,role)).map(plan=>
+  onlyPaths?{...plan,requests:plan.requests.filter(r=>onlyPaths.includes(r.path))}:plan)
+  .filter(plan=>!onlyPaths||plan.requests.length);
  const pending=new Map(plans.flatMap(plan=>plan.requests.map(r=>[r.url,r])));
  const results=new Map(),failures=new Map(),diagnostics=new Map();
  const batch=new AbortController();
@@ -85,7 +88,9 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{}}){
    const close=closeUrl(path,state,date),digest=path==='/api/mobile-digest'&&digestUrl(state);
    const labels=path==='/api/learnall-status'&&state.closeScan?.day===date&&labelUrl(state.closeScan);
    const sectors=path==='/api/research/public-sectors'&&state.closeScan?.day===date&&sectorFacts(state.closeScan);
-   const url=close||digest||labels||(pair&&path+'?view=paired&date='+date)||(sectors&&path+'?scope=close&day='+date)||routeUrl(request,code,date);
+   let url=close||digest||labels||(pair&&path+'?view=paired&date='+date)||(sectors&&path+'?scope=close&day='+date)||routeUrl(request,code,date);
+   if(path==='/api/kline'&&date&&state.closeScan?.day===date&&state.marketClock.trading===false)
+    url+='&prefer=reported&day='+date;
    try{
     const raw=await read(url);
     if(sectors)checkSectorPage(state.closeScan,raw);
@@ -101,7 +106,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{}}){
      progress(++done,total);
      continue;
     }
-    const rejection=payloadRejection(value)||(observationSimulated(path,value)?'检测到模拟或测试标记':null);
+    const rejection=cardReadIssue(path,value);
     if(value==null||rejection)failures.set(path,'回包未通过 · '+(rejection||'缺失'));
     else results.set(path,value);
    }catch(error){

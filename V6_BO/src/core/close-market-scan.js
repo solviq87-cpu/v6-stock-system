@@ -62,6 +62,16 @@ function evaluate(q,k,day,now,onHistory,onScorer){
   seasoned:!q.listedDate||isAShareCalendarDate(q.listedDate)&&Date.parse(day)-Date.parse(q.listedDate)>=30*86400000,
   ...score(null,null),...permissions};
 }
+const barsHash=k=>createHash('sha256').update(JSON.stringify(k)).digest('hex');
+function reportedHistory(scan,historyDirs,code){
+ if(!/^\d{6}$/.test(code))return null;
+ const saved=scan?.reportedBars?.get(code);
+ if(!saved)return null;
+ const history=readBars(historyDirs[saved.index],code);
+ if(history.code!==code||history.rows?.at(-1)?.date!==scan.day||barsHash(history)!==saved.hash)
+  throw Error('日线归档已变化，请等候下一批核验');
+ return {history,rows:history.rows,meta:{cacheLayer:'disk',targetDate:scan.day}};
+}
 function readBars(dir,code){
  return readBoundedJson(path.join(dir,code+'.json'),{maxBytes:2*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
 }
@@ -78,6 +88,7 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null){
   outsideBoard:0,excludedByPolicy:0,missingCapital:0,missingHistory:0,invalidHistory:0,evaluated:0,
   prescreened:set.size,scored:0,rankingCut:exclusions.rankingCut,matched:0};
  const ruleCoverage=Array.from({length:6},(_,i)=>({id:i+1,hits:0,misses:0,unknown:0}));
+ const reportedBars=new Map();
  const labels=require('./close-labels').closeLabels();
  const allRows=[],turnovers=new Map(),scorers=new Map();
  const candidates=[],items=[],sources={};let knownAt=breadth.knownAt;
@@ -99,7 +110,14 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null){
    if(eligible){
     row=evaluate(q,k,day,now,record,score=>{if(set.has(q.code))scorers.set(q.code,score);});
     if(!row)invalid=true;
-    else labels.add(q,k.rows);
+    else {
+     labels.add(q,k.rows);
+     if(k.amountUnit==='CNY'&&k.amountMethod==='reported'&&
+        k.rows.every(b=>Number.isFinite(b.amount)&&b.amount>=0&&b.volume>0&&
+          (b.amountMethod==null||b.amountMethod==='reported')&&
+          (b.amountStatus==null||b.amountStatus==='reported')))
+      reportedBars.set(q.code,{index:historyDirs.indexOf(dir),hash:barsHash(k)});
+    }
    }else{
     const bars=comparableHistory(q,k,day,now,supported);
     if(bars)record(bars);
@@ -165,7 +183,7 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null){
  candidates.sort((a,b)=>b.score-a.score||b.basis.avail-a.basis.avail||a.code.localeCompare(b.code));
  const totalSignals=items.reduce((sum,x)=>sum+x.hit.length,0);
  const learning=labels.report();
- const snapshotId=createHash('sha256').update(JSON.stringify({day,knownAt,counts,items,candidates,ruleCoverage,sources,learning,sectors})).digest('hex').slice(0,24);
- return {day,knownAt,snapshotId,counts,ruleCoverage,sources,totalSignals,items,candidates,learning,sectors};
+ const snapshotId=createHash('sha256').update(JSON.stringify({day,knownAt,counts,items,candidates,ruleCoverage,sources,learning,sectors,reportedBars:[...reportedBars]})).digest('hex').slice(0,24);
+ return {day,knownAt,snapshotId,counts,ruleCoverage,sources,totalSignals,items,candidates,learning,sectors,reportedBars};
 }
-module.exports={prescreen,buildCloseScan,evaluate};
+module.exports={prescreen,buildCloseScan,evaluate,reportedHistory};

@@ -280,6 +280,15 @@ export function validateFieldValue(spec, value, ctx = {}) {
     else if (value < 0 && !/profit/.test(tail)) issues.push('计数/版本不得为负');
   } else if (t === 'symbol' || tail === 'code') {
     if (!/^\d{6}$/.test(String(value)) || typeof value !== 'string') issues.push('应为六位数字字符串代码');
+  } else if (t === 'price condition, may be omitted' && tail === 'condition') {
+    // FD161/165 use the stored watch condition, not a scalar stock price.
+    if (!value || typeof value !== 'object' || Array.isArray(value) ||
+        Object.keys(value).length !== 4 ||
+        !['direction','price','approachDistance','expiresAt'].every(k => Object.hasOwn(value,k)) ||
+        !['above','below'].includes(value.direction) || !fin(value.price) || value.price <= 0 ||
+        !fin(value.approachDistance) || value.approachDistance < 0 || value.approachDistance >= value.price ||
+        !Number.isSafeInteger(value.expiresAt) || value.expiresAt <= 0 || !fin(new Date(value.expiresAt).getTime()))
+      issues.push('自选价格条件的方向、价格、接近距离或到期时间无效');
   } else if (t.includes('price') || tail === 'price') { // batch79: 无注册表类型时 price 负/零此前 ok
     if (!fin(value) || value <= 0) issues.push('价格应为正数，缺价应为 null');
   } else if (t.includes('percentage points') || tail === 'preRate' || tail === 'upRatio' || tail === 'pct' || tail.endsWith('Pct')) {

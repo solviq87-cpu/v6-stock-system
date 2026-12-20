@@ -14255,7 +14255,7 @@ function closedMarketCard(kind,board,max){
   let result=old?{...old.value,...old.meta}:null;
   if(result&&old!==exact){const belongs=row=>(board==='main'?/^(00|60)\d{4}$/:/^30\d{4}$/).test(row?.code||'');result={...result,board,boardFallback:true,completeForBoard:false,sourceBoard:'all',items:(result.items||[]).filter(belongs)};if(Array.isArray(result.sectorView))result.sectorView=result.sectorView.map(g=>({...g,picks:(g.picks||[]).filter(belongs)})).filter(g=>g.picks.length);result.count=result.items.length;}
   if(!result&&['quant','auction'].includes(kind)){const legacy=marketResponseSnapshots.read(kind,board,{max:max||50});if(legacy)result={...legacy,marketFrozen:true};}
-  if(!result)result={items:[],candidates:[],board,marketFrozen:true,isSnapshot:true,snapshotRetained:false,snapshotDay:null,freezeUnavailable:true,canTrade:false,canNotify:false,note:'本池尚无盘中归档'};
+  if(!result)result={items:[],candidates:[],board,boardFallback:false,marketFrozen:true,isSnapshot:true,snapshotRetained:false,snapshotDay:null,freezeUnavailable:true,canTrade:false,canNotify:false,note:'本池尚无盘中归档'};
   if(Number.isFinite(max)&&Array.isArray(result.items))result.items=result.items.slice(0,Math.max(1,Math.floor(max)));
   return kind==='quant'?require('./src/core/quote-observation-view').quantVolumeAtRead(result,Date.now(),true):result;
 }
@@ -26494,7 +26494,10 @@ function handle(req, res, u, body) {
       try {
         const cursor=require('./src/core/kline-read-pagination').parseCursor(u.searchParams.get('end'));
         if (cursor===null) return json(res,{ok:false,error:'K线历史游标格式无效（YYYYMMDD）'});
-        const {rows,history,meta}=await detailBars(code,cursor);
+        const prefer=u.searchParams.get('prefer')==='reported'&&
+          (u.searchParams.get('period')||'day')==='day'&&u.searchParams.getAll('prefer').length===1;
+        const archived=prefer&&closeScanRuntime?.chart(code,u.searchParams.get('day'));
+        const {rows,history,meta}=archived||await detailBars(code,cursor);
         if (!rows.length) return json(res, { ok: false, error: '暂无K线数据（本地缓存与行情接口都没取到）', code });
         // Existing n cap (240) and public route stay unchanged. Historical
         // pagination must find the FIRST bar on/after end, not the first
@@ -29409,7 +29412,8 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       if (!isWatchCode(input?.code) || typeof input.enabled !== 'boolean')
         return json(res, { ok:false, error:'请选择有效的 A 股代码与关注状态' });
       const code = input.code;
-      const name = S.stocks.find(item => item.code === code)?.name || S.candidatePool.find(item => item.code === code)?.name;
+      const name = S.stocks.find(item => item.code === code)?.name || S.candidatePool.find(item => item.code === code)?.name ||
+        (input.enabled && !marketDisplaySession().trading && closeScanRuntime?.read()?.candidates.find(item=>item.code===code)?.name);
       return json(res, { ok:true, items:fastStockWatch.set(code,input.enabled,name,input.condition), limit:MAX_WATCH });
     } catch (error) {
       return json(res, { ok:false, error:error.message==='watch capacity' ? '自选监控最多 '+MAX_WATCH+' 只' : '自选监控暂不可用' });

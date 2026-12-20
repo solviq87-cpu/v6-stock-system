@@ -97,7 +97,12 @@ function createCloseScanRuntime({directory,histories,dayOf,archiveFiles=[],secto
  }
  const timer=setInterval(refresh,300000);timer.unref();
  setImmediate(refresh);
- return {read,refresh,close:()=>clearInterval(timer)};
+ function chart(code,day){
+  const scan=read();
+  if(!scan||scan.day!==day)return null;
+  return require('../core/close-market-scan').reportedHistory(scan,histories,code);
+ }
+ return {read,refresh,chart,close:()=>clearInterval(timer)};
 }
 if(!isMainThread&&workerData?.kind==='close-market'){
  const {directory,histories,day}=workerData;

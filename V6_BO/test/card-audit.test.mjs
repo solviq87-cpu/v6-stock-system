@@ -123,3 +123,45 @@ test('single exchange amounts survive without claiming combined coverage, unseen
   assert.equal(read(patch).singleExchangeMargin,undefined);
  assert.equal(read({},{locked:true}).external.items.locked,true);
 });
+
+import {cardReadIssue} from '../public/nova/card-read-integrity.mjs';
+
+test('book choices and citations do not imply replay, but demo selection and test records do',()=>{
+ const short='/api/research/shortline',book={id:'main',name:'主研究账户'},demo={id:'demo',name:'演示库'};
+ const current={scope:'live',book,books:[book,demo],researchOnly:true,canTrade:false,canNotify:false};
+ assert.equal(cardReadIssue(short,{ok:true,state:current}),null);
+ for(const patch of [{book:demo},{books:[book,{...demo,mock:true}]},{plans:[{fixture:true}]},{canTrade:true}])
+  assert.ok(cardReadIssue(short,{ok:true,state:{...current,...patch}}));
+ const source='https://archive.nyu.edu/handle/2451/26706';
+ const check=x=>cardReadIssue('/api/research/agent-status',{ok:true,catalog:[{source,id:'amihud_illiq20_rmb',version:'1.0.0',...x}]});
+ assert.equal(check({}),null);
+ assert.ok(check({source:source+'/replay'}));
+ assert.ok(check({fixture:true}));
+ assert.ok(cardReadIssue('/api/lock/devices',{ok:true,items:[{acceptance:{kind:'isolated-fixture'}}]}));
+});
+test('paper projections require reconciled independent account ids and no order permission',()=>{
+ const account=id=>({schemaVersion:1,accountId:id,authoritative:true,paperOnly:true,mode:'authoritative-paper-readonly-projection',
+  canSubmitOrders:false,canCancelOrders:false,brokerConnected:false,accounting:{auditStatus:'passed',cashEvidence:{accountId:id,status:'reconciled'}}});
+ const read=patch=>cardReadIssue('/api/paper/ledger',{ok:true,paper:{pool:account('pool'),pre:{...account('pre'),...patch}}});
+ assert.equal(read({}),null);
+ for(const patch of [{canSubmitOrders:true},{accountId:'pool'},{events:[{mock:true}]},{brokerConnected:true}])assert.ok(read(patch));
+});
+test('native news journal still rejects simulated records and actionable flags',()=>{
+ const flags={canTrade:false,canTrain:false,canNotify:false};
+ const read=patch=>cardReadIssue('/api/research/news-evidence',{ok:true,result:{...flags,readonly:true,mode:'news-evidence-readonly',
+  attention:{...flags,mode:'news-attention-local-journal',schemaVersion:1,researchOnly:true,...patch}}});
+ assert.equal(read({}),null);
+ for(const patch of [{canTrade:true},{items:[{mock:true}]},{researchOnly:false}])assert.ok(read(patch));
+});
+test('watch read validates the exact stored price condition on every linked card',async()=>{
+ const {validateCardPayload}=await import('../public/nova/muse-closure-batch3.mjs');
+ const condition={direction:'above',price:14.63,approachDistance:0,expiresAt:1797817990218};
+ for(const id of ['C07','C38']){
+  const read=c=>validateCardPayload(id,{'/api/fast-stock-moves/watch':{ok:true,limit:20,
+   items:[{code:'002077',name:'大港股份',condition:c}]}}).fields.find(f=>f.path==='items[].condition')?.state;
+  assert.equal(read(condition),'ok');
+  for(const patch of [{price:0},{approachDistance:15},{direction:'any'},{expiresAt:1e17},{extra:true}])
+   assert.equal(read({...condition,...patch}),'invalid');
+  assert.equal(read(14.63),'invalid');
+ }
+});

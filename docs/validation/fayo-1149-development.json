@@ -1,0 +1,8437 @@
+{
+  "source": "fayo-168-20261217/items.csv",
+  "proof": "fayo-1149-close-audit.json",
+  "signed": 453,
+  "total": 1229,
+  "states": {
+    "1": "已完成开发及验证",
+    "2": "已完成开发、等待集成",
+    "3": "已完成开发、等待交易时段验证",
+    "4": "仍需实际开发",
+    "5": "外部条件阻断"
+  },
+  "counts": {
+    "已完成开发及验证": 562,
+    "已完成开发、等待集成": 287,
+    "已完成开发、等待交易时段验证": 7,
+    "仍需实际开发": 309,
+    "外部条件阻断": 64
+  },
+  "candidateVerified": 109,
+  "totals": {
+    "read": 54,
+    "outstandingRoutes": 14,
+    "exactFields": 218,
+    "outstandingFields": 79,
+    "distinctFieldGaps": 51
+  },
+  "tasks": [
+    {
+      "id": "01.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "01.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "01.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "01.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "01.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "01.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "01.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "01.h",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "01.i",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "01.j",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "01.k",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "01.l",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "01.m",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "01.n",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "01.o",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "01.p",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "02.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "02.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "02.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "02.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "02.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "02.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "02.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "02.h",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "03.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "03.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "03.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "03.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "03.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "03.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "03.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "03.h",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "03.i",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "03.j",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "03.k",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "03.l",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "03.m",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "04.a",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "04.b",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "04.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "05.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "05.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "05.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "05.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "05.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "05.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "05.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "05.h",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "05.i",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "05.j",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "05.k",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "06.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "06.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "06.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "06.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "06.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "06.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "06.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "06.h",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "06.i",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "06.j",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "06.k",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "06.l",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "07.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "07.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "07.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "07.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "07.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "08.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "08.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "08.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "08.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "08.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "08.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "08.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "09.a",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "09.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "09.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "09.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "09.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "09.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "09.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "09.h",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "09.i",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "09.j",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "09.k",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "09.l",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "09.m",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "09.n",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "09.o",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "09.p",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "09.q",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "09.r",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "09.s",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "10.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "10.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "11.a",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "11.b",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "12.a",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "12.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "12.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "13.a",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "13.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "14.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "14.b",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "15.a",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "15.b",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "16.a",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "16.b",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "17.a",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "18.a",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "18.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "19.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "20.a",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "21.a",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "21.b",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "22.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "22.b",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "23.a",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "23.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "23.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "24.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "24.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "24.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "24.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "24.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "24.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "24.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "24.h",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "24.i",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "24.j",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "24.k",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "24.l",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "25.a",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "25.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "26.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "26.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "27.a",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "27.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "28.a",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "28.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "29.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "29.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "30.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "30.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "30.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "30.d",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "30.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "30.f",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "30.g",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "30.h",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "31.a",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "31.b",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "31.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "31.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "31.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "32.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "32.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "32.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "32.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "32.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "32.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "32.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "32.h",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "32.i",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "32.j",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "33.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "33.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "33.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "33.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "34.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "34.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "34.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "34.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "35.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "35.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "35.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "35.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "35.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "35.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "35.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "36.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "36.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "36.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "36.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "36.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "36.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "36.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "36.h",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "36.i",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "37.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "37.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "37.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "37.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "37.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "37.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "38.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "38.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "38.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "38.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "38.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "39.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "39.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "39.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "39.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "39.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "39.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "40.a",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "40.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "41.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "41.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "41.c",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "41.d",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "41.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "41.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "41.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "42.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "42.b",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "43.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "43.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "43.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "43.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "43.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "43.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "43.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "44.a",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "44.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "44.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "44.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "44.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "44.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "44.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "45.a",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "45.b",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "46.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "46.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "46.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "46.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "46.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "47.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "47.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "47.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "47.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "47.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "47.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "47.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "47.h",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "48.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "48.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "48.c",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "48.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "48.e",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "48.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "49.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "49.b",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "49.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "49.d",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "49.e",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "49.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "49.g",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "49.h",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "49.i",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "50.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "50.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "50.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "50.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "50.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "50.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "51.a",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "51.b",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "51.c",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "51.d",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "51.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "51.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "51.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "51.h",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "51.i",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "51.j",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "51.k",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "52.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "52.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "52.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "52.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "52.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "52.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "53.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "53.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "53.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "53.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "53.e",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "54.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "54.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "55.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "55.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "55.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "55.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "55.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "55.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "55.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "56.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "56.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "56.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "56.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "56.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "56.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "57.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "57.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "57.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "57.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "57.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "57.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "57.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "58.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "58.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "59.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "59.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "59.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "59.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "59.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "59.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "60.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "60.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "60.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "61.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "61.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "61.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "61.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "61.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "61.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "62.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "62.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "62.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "62.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "62.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "62.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "62.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "63.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "63.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "63.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "63.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "63.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "63.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "63.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "64.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "64.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "64.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "64.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "64.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "64.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "64.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "65.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "65.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "65.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "65.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "65.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "66.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "66.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "66.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "66.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "66.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "66.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "66.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "67.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "67.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "67.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "67.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "67.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "67.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "67.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "68.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "68.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "68.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "68.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "68.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "68.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "68.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "69.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "69.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "69.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "69.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "69.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "69.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "69.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "69.h",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "69.i",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "70.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "70.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "70.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "71.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "71.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "71.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "71.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "71.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "72.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "72.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "72.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "72.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "72.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "72.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "73.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "73.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "74.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "74.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "74.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "74.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "74.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "75.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "75.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "75.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "75.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "75.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "75.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "76.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "76.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "76.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "76.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "76.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "76.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "76.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "76.h",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "76.i",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "76.j",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "77.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "77.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "77.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "77.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "78.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "78.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "78.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "78.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "78.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "78.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "78.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "78.h",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "79.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "79.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "80.a",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "80.b",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "80.c",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "80.d",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "80.e",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "80.f",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "80.g",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "80.h",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "80.i",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "80.j",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "80.k",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "80.l",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "80.m",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "80.n",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "80.o",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "80.p",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "C01",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C02",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "C03",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "科创板按原始股数核量后换手，保留批次游标与分母"
+      ]
+    },
+    {
+      "id": "C04",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "C05",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C06",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C07",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C08",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C09",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C10",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C11",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C12",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C13",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C14",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "C15",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "C16",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C17",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "C18",
+      "signed": false,
+      "state": 5,
+      "basis": "E43",
+      "checks": [
+        "同指数月报成交额已核，五分钟资金与净申赎不据此推算"
+      ]
+    },
+    {
+      "id": "C19",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "C20",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C21",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C22",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "C23",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C24",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "C25",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C26",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "C27",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C28",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C29",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C30",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "C31",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "C32",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "C33",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C34",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "C35",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "C36",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C37",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "C38",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "C39",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "C40",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN001",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FN002",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FN003",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN004",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN005",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN006",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN007",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN008",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN009",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN010",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN011",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN012",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FN013",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FN014",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FN015",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "FN016",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN017",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN018",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN019",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN020",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FN021",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN022",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN023",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN024",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN025",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN026",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN027",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN028",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN029",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN030",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN031",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN032",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN033",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FN034",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FN035",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN036",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN037",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN038",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN039",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN040",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN041",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN042",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN043",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN044",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN045",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN046",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN047",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN048",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN049",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN050",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN051",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN052",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN053",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN054",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN055",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN056",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN057",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN058",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN059",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN060",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN061",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN062",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN063",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "FN064",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN065",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "FN066",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "FN067",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN068",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN069",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN070",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN071",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN072",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN073",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN074",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN075",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN076",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "FN077",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN078",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN079",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "FN080",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "FN081",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "FN082",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN083",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN084",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "FN085",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "FN086",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN087",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN088",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FN089",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FN090",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN091",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN092",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "FN093",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN094",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "FN095",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN096",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN097",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN098",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN099",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN100",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "FN101",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN102",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "FN103",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN104",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN105",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN106",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN107",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN108",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN109",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN110",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN111",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN112",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FN113",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN114",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN115",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN116",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FN117",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD001",
+      "signed": false,
+      "fields": {
+        "C01": "ok",
+        "C12": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD002",
+      "signed": false,
+      "fields": {
+        "C01": "ok",
+        "C12": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD003",
+      "signed": false,
+      "fields": {
+        "C01": "ok",
+        "C12": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD004",
+      "signed": false,
+      "fields": {
+        "C01": "ok",
+        "C12": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD005",
+      "signed": false,
+      "fields": {
+        "C01": "ok",
+        "C12": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD006",
+      "signed": false,
+      "fields": {
+        "C01": "ok-null",
+        "C12": "ok-null"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C01 ok-null",
+        "C12 ok-null"
+      ]
+    },
+    {
+      "id": "FD007",
+      "signed": false,
+      "fields": {
+        "C01": "ok",
+        "C12": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD008",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "FD009",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "FD010",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "FD011",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "FD012",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "FD013",
+      "signed": false,
+      "fields": {
+        "C11": "missing"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C11 missing"
+      ]
+    },
+    {
+      "id": "FD014",
+      "signed": false,
+      "fields": {
+        "C11": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD015",
+      "signed": false,
+      "fields": {
+        "C11": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD016",
+      "signed": false,
+      "fields": {
+        "C11": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD017",
+      "signed": false,
+      "fields": {
+        "C11": "missing"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C11 missing"
+      ]
+    },
+    {
+      "id": "FD018",
+      "signed": true,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD019",
+      "signed": true,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD020",
+      "signed": true,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD021",
+      "signed": true,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD022",
+      "signed": true,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD023",
+      "signed": true,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD024",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD025",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD026",
+      "signed": true,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD027",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD028",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD029",
+      "signed": true,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD030",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD031",
+      "signed": true,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C06": "ok-null"
+      },
+      "state": 1,
+      "basis": "#168 已签范围",
+      "checks": [
+        "C06 ok-null"
+      ]
+    },
+    {
+      "id": "FD032",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD033",
+      "signed": true,
+      "fields": {
+        "C05": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD034",
+      "signed": true,
+      "fields": {
+        "C05": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD035",
+      "signed": true,
+      "fields": {
+        "C05": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD036",
+      "signed": true,
+      "fields": {
+        "C05": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD037",
+      "signed": true,
+      "fields": {
+        "C05": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD038",
+      "signed": true,
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD039",
+      "signed": true,
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD040",
+      "signed": true,
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD041",
+      "signed": true,
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD042",
+      "signed": true,
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD043",
+      "signed": true,
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD044",
+      "signed": true,
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD045",
+      "signed": true,
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "FD046",
+      "signed": false,
+      "fields": {
+        "C06": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD047",
+      "signed": true,
+      "fields": {
+        "C06": "missing"
+      },
+      "state": 1,
+      "basis": "#168 已签范围",
+      "checks": [
+        "C06 missing"
+      ]
+    },
+    {
+      "id": "FD048",
+      "signed": false,
+      "fields": {
+        "C13": "ok",
+        "C33": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD049",
+      "signed": false,
+      "fields": {
+        "C13": "ok",
+        "C33": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD050",
+      "signed": false,
+      "fields": {
+        "C13": "ok",
+        "C33": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD051",
+      "signed": false,
+      "fields": {
+        "C13": "ok",
+        "C33": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD052",
+      "signed": false,
+      "fields": {
+        "C13": "ok-null",
+        "C33": "ok-null"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C13 ok-null",
+        "C33 ok-null"
+      ]
+    },
+    {
+      "id": "FD053",
+      "signed": false,
+      "fields": {
+        "C13": "ok",
+        "C33": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD054",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD055",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD056",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD057",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FD058",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD059",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD060",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD061",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD062",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD063",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD064",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD065",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD066",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FD067",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "FD068",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "FD069",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "FD070",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "FD071",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FD072",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FD073",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "FD074",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "FD075",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "FD076",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "FD077",
+      "signed": false,
+      "fields": {
+        "C16": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD078",
+      "signed": false,
+      "fields": {
+        "C16": "ok-null"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C16 ok-null"
+      ]
+    },
+    {
+      "id": "FD079",
+      "signed": false,
+      "fields": {
+        "C16": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD080",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C15": "missing"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C15 missing"
+      ]
+    },
+    {
+      "id": "FD081",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C15": "missing"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C15 missing"
+      ]
+    },
+    {
+      "id": "FD082",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C15": "missing"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C15 missing"
+      ]
+    },
+    {
+      "id": "FD083",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C15": "missing"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C15 missing"
+      ]
+    },
+    {
+      "id": "FD084",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C15": "missing"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C15 missing"
+      ]
+    },
+    {
+      "id": "FD085",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD086",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD087",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FD088",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD089",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD090",
+      "signed": false,
+      "proof": "fayo-1149-business.json",
+      "fields": {
+        "C24": "ok",
+        "C40": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD091",
+      "signed": false,
+      "proof": "fayo-1149-business.json",
+      "fields": {
+        "C24": "ok",
+        "C40": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD092",
+      "signed": false,
+      "proof": "fayo-1149-business.json",
+      "fields": {
+        "C24": "ok",
+        "C40": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD093",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD094",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD095",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD096",
+      "signed": false,
+      "fields": {
+        "C18": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD097",
+      "signed": false,
+      "fields": {
+        "C18": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD098",
+      "signed": false,
+      "fields": {
+        "C18": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD099",
+      "signed": false,
+      "fields": {
+        "C18": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD100",
+      "signed": false,
+      "fields": {
+        "C18": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD101",
+      "signed": false,
+      "fields": {
+        "C07": "missing",
+        "C08": "missing",
+        "C09": "missing"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C07 missing",
+        "C08 missing",
+        "C09 missing"
+      ]
+    },
+    {
+      "id": "FD102",
+      "signed": false,
+      "fields": {
+        "C07": "missing",
+        "C08": "missing",
+        "C09": "missing"
+      },
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "C07 missing",
+        "C08 missing",
+        "C09 missing"
+      ]
+    },
+    {
+      "id": "FD103",
+      "signed": false,
+      "fields": {
+        "C07": "ok",
+        "C08": "ok",
+        "C09": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD104",
+      "signed": false,
+      "fields": {
+        "C07": "ok",
+        "C08": "ok",
+        "C09": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD105",
+      "signed": false,
+      "fields": {
+        "C07": "ok",
+        "C08": "ok",
+        "C09": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD106",
+      "signed": false,
+      "fields": {
+        "C07": "ok",
+        "C08": "ok",
+        "C09": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD107",
+      "signed": false,
+      "fields": {
+        "C07": "ok",
+        "C08": "ok",
+        "C09": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD108",
+      "signed": false,
+      "fields": {
+        "C07": "ok",
+        "C08": "ok",
+        "C09": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD109",
+      "signed": false,
+      "fields": {
+        "C07": "ok",
+        "C08": "ok",
+        "C09": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD110",
+      "signed": false,
+      "fields": {
+        "C07": "ok",
+        "C08": "ok",
+        "C09": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD111",
+      "signed": false,
+      "fields": {
+        "C07": "ok",
+        "C08": "ok",
+        "C09": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD112",
+      "signed": false,
+      "fields": {
+        "C07": "ok",
+        "C08": "ok",
+        "C09": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD113",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FD114",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FD115",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FD116",
+      "signed": false,
+      "fields": {
+        "C03": "ok-empty"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C03 ok-empty"
+      ]
+    },
+    {
+      "id": "FD117",
+      "signed": false,
+      "fields": {
+        "C03": "missing"
+      },
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "C03 missing"
+      ]
+    },
+    {
+      "id": "FD118",
+      "signed": false,
+      "fields": {
+        "C03": "missing"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C03 missing"
+      ]
+    },
+    {
+      "id": "FD119",
+      "signed": false,
+      "fields": {
+        "C03": "missing"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C03 missing"
+      ]
+    },
+    {
+      "id": "FD120",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD121",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD122",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD123",
+      "signed": false,
+      "fields": {
+        "C03": "ok-null"
+      },
+      "state": 2,
+      "basis": "原代码完整待集成",
+      "checks": [
+        "C03 ok-null"
+      ]
+    },
+    {
+      "id": "FD124",
+      "signed": false,
+      "fields": {
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD125",
+      "signed": false,
+      "fields": {
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD126",
+      "signed": false,
+      "fields": {
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD127",
+      "signed": false,
+      "fields": {
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD128",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FD129",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FD130",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FD131",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FD132",
+      "signed": false,
+      "fields": {
+        "C01": "ok",
+        "C02": "ok",
+        "C17": "ok",
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD133",
+      "signed": false,
+      "fields": {
+        "C01": "ok",
+        "C02": "ok",
+        "C17": "ok",
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD134",
+      "signed": false,
+      "fields": {
+        "C01": "ok",
+        "C02": "ok",
+        "C17": "ok",
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD135",
+      "signed": false,
+      "fields": {
+        "C01": "ok",
+        "C02": "ok",
+        "C17": "ok",
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD136",
+      "signed": false,
+      "fields": {
+        "C01": "ok",
+        "C02": "ok",
+        "C17": "ok",
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD137",
+      "signed": false,
+      "fields": {
+        "C01": "stale",
+        "C02": "stale",
+        "C17": "stale",
+        "C38": "stale"
+      },
+      "state": 3,
+      "basis": "待自然盘中时效或同批报价",
+      "checks": [
+        "C01 stale",
+        "C02 stale",
+        "C17 stale",
+        "C38 stale"
+      ]
+    },
+    {
+      "id": "FD138",
+      "signed": false,
+      "fields": {
+        "C01": "missing",
+        "C02": "missing",
+        "C17": "missing",
+        "C38": "missing"
+      },
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "C01 missing",
+        "C02 missing",
+        "C17 missing",
+        "C38 missing"
+      ]
+    },
+    {
+      "id": "FD139",
+      "signed": false,
+      "fields": {
+        "C01": "ok",
+        "C02": "ok",
+        "C17": "ok",
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD140",
+      "signed": false,
+      "fields": {
+        "C01": "invalid",
+        "C02": "invalid",
+        "C17": "invalid",
+        "C38": "invalid"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C01 invalid",
+        "C02 invalid",
+        "C17 invalid",
+        "C38 invalid"
+      ]
+    },
+    {
+      "id": "FD141",
+      "signed": false,
+      "fields": {
+        "C01": "missing",
+        "C02": "missing",
+        "C17": "missing",
+        "C38": "missing"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C01 missing",
+        "C02 missing",
+        "C17 missing",
+        "C38 missing"
+      ]
+    },
+    {
+      "id": "FD142",
+      "signed": false,
+      "fields": {
+        "C01": "ok",
+        "C02": "ok",
+        "C17": "ok",
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD143",
+      "signed": false,
+      "fields": {
+        "C01": "ok",
+        "C02": "ok",
+        "C17": "ok",
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD144",
+      "signed": false,
+      "fields": {
+        "C01": "ok",
+        "C02": "ok",
+        "C17": "ok",
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD145",
+      "signed": false,
+      "fields": {
+        "C01": "ok",
+        "C02": "ok",
+        "C17": "ok",
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD146",
+      "signed": false,
+      "fields": {
+        "C01": "ok",
+        "C02": "ok",
+        "C17": "ok",
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD147",
+      "signed": false,
+      "fields": {
+        "C01": "ok",
+        "C02": "ok",
+        "C17": "ok",
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD148",
+      "signed": false,
+      "fields": {
+        "C01": "ok-null",
+        "C02": "ok-null",
+        "C17": "ok-null",
+        "C38": "ok-null"
+      },
+      "state": 2,
+      "basis": "原代码完整待集成",
+      "checks": [
+        "C01 ok-null",
+        "C02 ok-null",
+        "C17 ok-null",
+        "C38 ok-null"
+      ]
+    },
+    {
+      "id": "FD149",
+      "signed": false,
+      "fields": {
+        "C01": "ok",
+        "C02": "ok",
+        "C17": "ok",
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合",
+      "checks": [
+        "收盘会话与实时归档分开，交易日绑定收盘名册"
+      ]
+    },
+    {
+      "id": "FD150",
+      "signed": false,
+      "fields": {
+        "C01": "ok",
+        "C02": "ok",
+        "C17": "ok",
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合",
+      "checks": [
+        "收盘卡片使用同批次结果，原快照不可用状态保留"
+      ]
+    },
+    {
+      "id": "FD151",
+      "signed": false,
+      "fields": {
+        "C01": "ok-null",
+        "C02": "ok-null",
+        "C17": "ok-null",
+        "C38": "ok-null"
+      },
+      "state": 2,
+      "basis": "原代码完整待集成",
+      "checks": [
+        "C01 ok-null",
+        "C02 ok-null",
+        "C17 ok-null",
+        "C38 ok-null"
+      ]
+    },
+    {
+      "id": "FD152",
+      "signed": false,
+      "fields": {
+        "C23": "ok",
+        "C37": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD153",
+      "signed": false,
+      "fields": {
+        "C23": "ok",
+        "C37": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD154",
+      "signed": false,
+      "fields": {
+        "C23": "ok",
+        "C37": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD155",
+      "signed": false,
+      "fields": {
+        "C23": "missing",
+        "C37": "missing"
+      },
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "C23 missing",
+        "C37 missing"
+      ]
+    },
+    {
+      "id": "FD156",
+      "signed": false,
+      "fields": {
+        "C23": "missing",
+        "C37": "missing"
+      },
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "C23 missing",
+        "C37 missing"
+      ]
+    },
+    {
+      "id": "FD157",
+      "signed": false,
+      "fields": {
+        "C23": "missing",
+        "C37": "missing"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C23 missing",
+        "C37 missing"
+      ]
+    },
+    {
+      "id": "FD158",
+      "signed": false,
+      "fields": {
+        "C23": "missing",
+        "C37": "missing"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C23 missing",
+        "C37 missing"
+      ]
+    },
+    {
+      "id": "FD159",
+      "signed": false,
+      "proof": "fayo-1149-business.json",
+      "fields": {
+        "C07": "ok",
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD160",
+      "signed": false,
+      "proof": "fayo-1149-business.json",
+      "fields": {
+        "C07": "ok",
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD161",
+      "signed": false,
+      "proof": "fayo-1149-business.json",
+      "fields": {
+        "C07": "ok",
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD162",
+      "signed": false,
+      "proof": "fayo-1149-business.json",
+      "fields": {
+        "C07": "ok",
+        "C38": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD163",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FD164",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FD165",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FD166",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FD167",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD168",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD169",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD170",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD171",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD172",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD173",
+      "signed": false,
+      "fields": {
+        "C03": "invalid"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C03 invalid"
+      ]
+    },
+    {
+      "id": "FD174",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD175",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD176",
+      "signed": false,
+      "fields": {
+        "C03": "invalid"
+      },
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "C03 invalid"
+      ]
+    },
+    {
+      "id": "FD177",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD178",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD179",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD180",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD181",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD182",
+      "signed": false,
+      "fields": {
+        "C03": "missing"
+      },
+      "state": 3,
+      "basis": "待自然盘中时效或同批报价",
+      "checks": [
+        "C03 missing"
+      ]
+    },
+    {
+      "id": "FD183",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD184",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD185",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD186",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD187",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD188",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD189",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD190",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD191",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD192",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD193",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD194",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD195",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD196",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok-empty"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C03 ok-empty"
+      ]
+    },
+    {
+      "id": "FD197",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "missing"
+      },
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "C03 missing"
+      ]
+    },
+    {
+      "id": "FD198",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD199",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD200",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "missing"
+      },
+      "state": 3,
+      "basis": "待自然盘中时效或同批报价",
+      "checks": [
+        "C03 missing"
+      ]
+    },
+    {
+      "id": "FD201",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD202",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD203",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD204",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok-null"
+      },
+      "state": 2,
+      "basis": "原代码完整待集成",
+      "checks": [
+        "C03 ok-null"
+      ]
+    },
+    {
+      "id": "FD205",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD206",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD207",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD208",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD209",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD210",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD211",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD212",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD213",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD214",
+      "signed": false,
+      "fields": {
+        "C03": "missing"
+      },
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "C03 missing"
+      ]
+    },
+    {
+      "id": "FD215",
+      "signed": false,
+      "fields": {
+        "C03": "missing"
+      },
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "C03 missing"
+      ]
+    },
+    {
+      "id": "FD216",
+      "signed": false,
+      "fields": {
+        "C03": "missing"
+      },
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "C03 missing"
+      ]
+    },
+    {
+      "id": "FD217",
+      "signed": false,
+      "fields": {
+        "C03": "missing"
+      },
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "C03 missing"
+      ]
+    },
+    {
+      "id": "FD218",
+      "signed": false,
+      "fields": {
+        "C03": "missing"
+      },
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "C03 missing"
+      ]
+    },
+    {
+      "id": "FD219",
+      "signed": false,
+      "fields": {
+        "C03": "missing"
+      },
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "C03 missing"
+      ]
+    },
+    {
+      "id": "FD220",
+      "signed": false,
+      "fields": {
+        "C03": "missing"
+      },
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "C03 missing"
+      ]
+    },
+    {
+      "id": "FD221",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD222",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD223",
+      "signed": false,
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD224",
+      "signed": false,
+      "fields": {
+        "C03": "ok-null"
+      },
+      "state": 2,
+      "basis": "原代码完整待集成",
+      "checks": [
+        "C03 ok-null"
+      ]
+    },
+    {
+      "id": "FD225",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok-empty"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C03 ok-empty"
+      ]
+    },
+    {
+      "id": "FD226",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "missing"
+      },
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "C03 missing"
+      ]
+    },
+    {
+      "id": "FD227",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD228",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD229",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "missing"
+      },
+      "state": 3,
+      "basis": "待自然盘中时效或同批报价",
+      "checks": [
+        "C03 missing"
+      ]
+    },
+    {
+      "id": "FD230",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD231",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD232",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD233",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok-null"
+      },
+      "state": 2,
+      "basis": "原代码完整待集成",
+      "checks": [
+        "C03 ok-null"
+      ]
+    },
+    {
+      "id": "FD234",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD235",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD236",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD237",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD238",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD239",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD240",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD241",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD242",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD243",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok-empty"
+      },
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "C03 ok-empty"
+      ]
+    },
+    {
+      "id": "FD244",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "missing"
+      },
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "C03 missing"
+      ]
+    },
+    {
+      "id": "FD245",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD246",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD247",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD248",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD249",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD250",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "fields": {
+        "C03": "ok-null"
+      },
+      "state": 2,
+      "basis": "原代码完整待集成",
+      "checks": [
+        "C03 ok-null"
+      ]
+    },
+    {
+      "id": "FD251",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD252",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD253",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD254",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD255",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD256",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD257",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD258",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD259",
+      "signed": false,
+      "fields": {
+        "C07": "ok",
+        "C25": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD260",
+      "signed": false,
+      "fields": {
+        "C07": "ok",
+        "C25": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD261",
+      "signed": false,
+      "fields": {
+        "C07": "ok",
+        "C25": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD262",
+      "signed": false,
+      "fields": {
+        "C07": "ok",
+        "C25": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD263",
+      "signed": false,
+      "fields": {
+        "C07": "ok",
+        "C25": "ok"
+      },
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
+    },
+    {
+      "id": "FD264",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD265",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD266",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD267",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FD268",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT001",
+      "signed": true,
+      "read": "已读取",
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "RT002",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT003",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "read": "已读取",
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT004",
+      "signed": false,
+      "read": "业务条件未满足",
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "业务条件未满足"
+      ]
+    },
+    {
+      "id": "RT005",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT006",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "RT007",
+      "signed": true,
+      "read": "已读取",
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "RT008",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT009",
+      "signed": false,
+      "read": "已读取",
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT010",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT011",
+      "signed": false,
+      "read": "已读取",
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT012",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT013",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT014",
+      "signed": true,
+      "read": "已读取",
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "RT015",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT016",
+      "signed": false,
+      "proof": "fayo-1149-business.json",
+      "read": "已读取",
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT017",
+      "signed": false,
+      "read": "已读取",
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT018",
+      "signed": false,
+      "read": "已读取",
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT019",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "read": "已读取",
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT020",
+      "signed": false,
+      "read": "回包未通过",
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "回包未通过"
+      ]
+    },
+    {
+      "id": "RT021",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT022",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT023",
+      "signed": true,
+      "read": "已读取",
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "RT024",
+      "signed": false,
+      "read": "回包未通过",
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "回包未通过"
+      ]
+    },
+    {
+      "id": "RT025",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT026",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT027",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "RT028",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "RT029",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "read": "回包未通过",
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "回包未通过"
+      ]
+    },
+    {
+      "id": "RT030",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "RT031",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "RT032",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT033",
+      "signed": false,
+      "read": "已读取",
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "诊断读取使用 GET，不能证明原 POST 权限边界"
+      ]
+    },
+    {
+      "id": "RT034",
+      "signed": false,
+      "read": "已读取",
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "RT035",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT036",
+      "signed": false,
+      "read": "已读取",
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "RT037",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "RT038",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "RT039",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "RT040",
+      "signed": true,
+      "read": "已读取",
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "RT041",
+      "signed": false,
+      "read": "已读取",
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT042",
+      "signed": false,
+      "read": "已读取",
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT043",
+      "signed": true,
+      "read": "已读取",
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "RT044",
+      "signed": true,
+      "read": "回包未通过",
+      "state": 1,
+      "basis": "#168 已签范围",
+      "checks": [
+        "休市上午允许复查历史执行日报，真实账户凭据另核",
+        "回包未通过"
+      ]
+    },
+    {
+      "id": "RT045",
+      "signed": true,
+      "read": "回包未通过",
+      "state": 1,
+      "basis": "#168 已签范围",
+      "checks": [
+        "回包未通过"
+      ]
+    },
+    {
+      "id": "RT046",
+      "signed": true,
+      "proof": "fayo-1149-read-delta.json",
+      "read": "已读取",
+      "state": 1,
+      "basis": "#168 已签范围",
+      "checks": [
+        "模拟账本只核对原双账只读回包，不作为实盘"
+      ]
+    },
+    {
+      "id": "RT047",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT048",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT049",
+      "signed": false,
+      "read": "已读取",
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT050",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT051",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT052",
+      "signed": false,
+      "read": "回包未通过",
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "回包未通过"
+      ]
+    },
+    {
+      "id": "RT053",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT054",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT055",
+      "signed": false,
+      "read": "已读取",
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT056",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT057",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT058",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT059",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT060",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT061",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT062",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT063",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT064",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT065",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT066",
+      "signed": false,
+      "read": "回包未通过",
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "回包未通过"
+      ]
+    },
+    {
+      "id": "RT067",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT068",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT069",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT070",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT071",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT072",
+      "signed": false,
+      "proof": "fayo-1149-business.json",
+      "read": "已读取",
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT073",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT074",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT075",
+      "signed": false,
+      "read": "回包未通过",
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "回包未通过"
+      ]
+    },
+    {
+      "id": "RT076",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT077",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT078",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT079",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT080",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT081",
+      "signed": false,
+      "read": "已读取",
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT082",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT083",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT084",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT085",
+      "signed": false,
+      "read": "回包未通过",
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "回包未通过"
+      ]
+    },
+    {
+      "id": "RT086",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT087",
+      "signed": true,
+      "read": "已读取",
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "RT088",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT089",
+      "signed": false,
+      "read": "回包未通过",
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "回包未通过"
+      ]
+    },
+    {
+      "id": "RT090",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT091",
+      "signed": false,
+      "read": "回包未通过",
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "回包未通过"
+      ]
+    },
+    {
+      "id": "RT092",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT093",
+      "signed": true,
+      "read": "已读取",
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "RT094",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "RT095",
+      "signed": false,
+      "read": "已读取",
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "RT096",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT097",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT098",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT099",
+      "signed": true,
+      "read": "已读取",
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "RT100",
+      "signed": false,
+      "read": "回包未通过",
+      "state": 4,
+      "basis": "集成复核缺口",
+      "checks": [
+        "回包未通过"
+      ]
+    },
+    {
+      "id": "RT101",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT102",
+      "signed": false,
+      "read": "回包未通过",
+      "state": 4,
+      "basis": "307 原号",
+      "checks": [
+        "回包未通过"
+      ]
+    },
+    {
+      "id": "RT103",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "RT104",
+      "signed": false,
+      "read": "已读取",
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "RT105",
+      "signed": false,
+      "proof": "fayo-1149-read-delta.json",
+      "read": "已读取",
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "POOL01",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL02",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL03",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL04",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL05",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL06",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL07",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL08",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL09",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL10",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL11",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL12",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL13",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL14",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL15",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL16",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL17",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL18",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL19",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL20",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL21",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "POOL22",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "R01",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "R02",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "R03",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "R04",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "R05",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "R06",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "R07",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "R08",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "R09",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "R10",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "R11",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "R12",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "R13",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "R14",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "R15",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "R16",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "R17",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "R18",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "R19",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "R20",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "R21",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "R22",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "R23",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "R24",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "REVIEW01",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "REVIEW02",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "REVIEW03",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "REVIEW04",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "REVIEW05",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "REVIEW06",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "REVIEW07",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "REVIEW08",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "REVIEW09",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "REVIEW10",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "REVIEW11",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "REVIEW12",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "REVIEW13",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "REPORT01",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "REPORT02",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "REPORT03",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "REPORT04",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "REPORT05",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "REPORT06",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "REPORT07",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "REPORT08",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "REPORT09",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "REPORT10",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "REPORT11",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "REPORT12",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "REPORT13",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "REPORT14",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD01",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD02",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD03",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD04",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD05",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD06",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD07",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD08",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD09",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD10",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD11",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD12",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD13",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD14",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD15",
+      "signed": false,
+      "state": 3,
+      "basis": "待自然盘中时效或同批报价"
+    },
+    {
+      "id": "MD16",
+      "signed": false,
+      "state": 3,
+      "basis": "待自然盘中时效或同批报价"
+    },
+    {
+      "id": "MD17",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "MD18",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "MD19",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD20",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD21",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD22",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "MD23",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD24",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD25",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD26",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD27",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD28",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "MD29",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD30",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD31",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "MD32",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "MD33",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS01",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS02",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS03",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS04",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "SYS05",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS06",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS07",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS08",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS09",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS10",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS11",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "SYS12",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS13",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS14",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS15",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS16",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS17",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS18",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS19",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS20",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS21",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS22",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS23",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS24",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS25",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "SYS26",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "SYS27",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "SYS28",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS29",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS30",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS31",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "SYS32",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS33",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS34",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS35",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS36",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS37",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS38",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS39",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS40",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS41",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS42",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS43",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "SYS44",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SYS45",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "SYS46",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "SYS47",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "SYS48",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "SYS49",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "STR01",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "STR02",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "STR03",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "STR04",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "STR05",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "STR06",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "STR07",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "STR08",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "STR09",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "STR10",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "STR11",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "STR12",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "STR13",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "EV01",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "EV02",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "EV03",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "EV04",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "EV05",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "EV06",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "EV07",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "EV08",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    },
+    {
+      "id": "EV09",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "EV10",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "EV11",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "EV12",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "EV13",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "EV14",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "EV15",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "UI01",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "UI02",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "UI03",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "UI04",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "UI05",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "UI06",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "UI07",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "UI08",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "UI09",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "UI10",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "UI11",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "UI12",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "UI13",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "UI14",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "ACT01",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "ACT02",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "ACT03",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "ACT04",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "ACT05",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "ACT06",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "ACT07",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "ACT08",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "ACT09",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "ACT10",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "ACT11",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "ACT12",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "ACT13",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "ACT14",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "ACT15",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "ACT16",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "ACT17",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "STATE01",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "STATE02",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "STATE03",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "STATE04",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "STATE05",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "STATE06",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "STATE07",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "STATE08",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "FLOW01",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FLOW02",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FLOW03",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FLOW04",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FLOW05",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FLOW06",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FLOW07",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FLOW08",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FLOW09",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "FLOW10",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "SITE01",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "SITE02",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "SITE03",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "SITE04",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "SITE05",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "OUT01",
+      "signed": false,
+      "state": 4,
+      "basis": "307 原号"
+    },
+    {
+      "id": "OUT02",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "OUT03",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "OUT04",
+      "signed": false,
+      "state": 2,
+      "basis": "原代码完整待集成"
+    },
+    {
+      "id": "OUT05",
+      "signed": true,
+      "state": 1,
+      "basis": "#168 已签范围"
+    },
+    {
+      "id": "OUT06",
+      "signed": false,
+      "state": 5,
+      "basis": "E43"
+    },
+    {
+      "id": "MD34",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "MD35",
+      "signed": false,
+      "state": 5,
+      "basis": "D24"
+    },
+    {
+      "id": "MD36",
+      "signed": false,
+      "state": 3,
+      "basis": "待自然盘中时效或同批报价"
+    },
+    {
+      "id": "SYS50",
+      "signed": false,
+      "state": 2,
+      "basis": "滚动转出待集成"
+    }
+  ]
+}

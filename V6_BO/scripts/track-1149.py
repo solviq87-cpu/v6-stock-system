@@ -1,0 +1,190 @@
+"""Reconcile development evidence with the immutable 1229 original task IDs."""
+import argparse
+import collections
+import csv
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT.parent / 'docs/validation'
+SOURCE = DOCS / 'fayo-168-20261217/items.csv'
+TARGET = DOCS / 'fayo-1149-development.json'
+STATES = ('已完成开发及验证', '已完成开发、等待集成', '已完成开发、等待交易时段验证', '仍需实际开发', '外部条件阻断')
+
+
+def require(ok, msg):
+    if not ok:
+        raise ValueError(msg)
+
+
+def read(name):
+    return (DOCS / name).read_text(encoding='utf8')
+
+
+def baseline():
+    require(hashlib.sha256(SOURCE.read_bytes()).hexdigest() ==
+            'bd68728d1c8e5417399e399955f858cfad07fa5e4f37f2b07c5bd954fc130472', '原始验收对象发生变化')
+    with SOURCE.open(encoding='utf8') as stream:
+        rows = list(csv.DictReader(stream))
+    tasks = {r['编号']: r for r in rows}
+    require(len(rows) == len(tasks) == 1229, '原编号重复或增减')
+    # The checked-in Dec 17 source predates 40 signatures. The two original
+    # assignment sets plus D24 are the Dec 18 outstanding list, not new tasks.
+    js = """
+    import {FOUR_STATE_ITEMS as fourStateItems} from './public/nova/muse-wiring-batch16.mjs';
+    import {C329_BINDINGS as bindings329} from './public/nova/muse-wiring-runtime.mjs';
+    import {audit1229} from './public/nova/muse-wiring-semantics.mjs';
+    console.log(JSON.stringify(audit1229({fourStateItems,bindings329}).items.map(x=>[x.id,x.ledger])));
+    """
+    pairs = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', js], cwd=ROOT))
+    pending = dict(pairs)
+    require(len(pairs) == len(pending) == 776 and pending.keys() <= tasks.keys(), '待核编号变化')
+    signed = tasks.keys() - pending.keys()
+    require({k for k, r in tasks.items() if r['核对状态'] == '正式验收'} <= signed and
+            collections.Counter(tasks[k]['来源'] for k in signed) == {'原452': 401, '今日': 52},
+            '签收范围与 #168 不符')
+    require(hashlib.sha256('\n'.join(sorted(signed)).encode()).hexdigest() ==
+            '74b25496cc06bae0b269cfe8eb1262b0174f2b1de3ab34754e1ada1e15d1baf8', '签收范围变化，不能由开发台账调整')
+    external = {k for k, v in pending.items() if v == 'D24'}
+    buckets = read('fayo-390-ledger-20261219.md')
+    work = set()
+    for n, body in re.findall(r'^- (?:中等|复杂) (\d+)：(.*(?:\n  .*)*)', buckets, re.M):
+        group = re.findall(r'[A-Z]+[0-9]+|[0-9]+\.[a-z]+', body)
+        require(len(set(group)) == len(group) == int(n) and not work.intersection(group), '分桶重叠')
+        work.update(group)
+    outside = set(re.findall(r'^\| E\d \| (\S+) \|', read('fayo-326-central-ledger-20261219.md'), re.M))
+    todo = [r['id'] for r in json.loads(read('fayo-307-blocker-reclassification-20261220.json'))['rows']]
+    require(len(work) == 390 and work <= pending.keys() and len(external) == 24 and not work & external and
+            len(outside) == 43 and len(todo) == len(set(todo)) == 307 and
+            not outside.intersection(todo) and outside.union(todo) <= work, '滚动口径不一致')
+    return tasks, signed, external, work, outside, set(todo)
+
+
+def evidence(tasks, report, delta):
+    mapping = {}
+    for k, r in tasks.items():
+        title = r['独立验收对象']
+        if k.startswith('FD') and ' GET ' in title:
+            mapping[title.split(' GET ')[1]] = k
+        if k.startswith('RT') and title.split()[0].startswith('/api/'):
+            mapping[title.split()[0]] = k
+    fields, routes = collections.defaultdict(dict), {}
+    require([c[0][:3] for c in report['cards']] == [f'C{i:02}' for i in range(1, 41)], '卡片编号变化')
+    for card in report['cards']:
+        name = card[0][:3]
+        for line in card[1:]:
+            parts = line.split(' · ')
+            if not parts[0].startswith('/api/') or len(parts) < 2:
+                continue
+            path, value = parts[:2]
+            if value.startswith(('已读取', '业务条件', '回包未通过', 'HTTP ', '请求失败')):
+                key = mapping[path]
+                require(routes.setdefault(key, value) == value, '同一回包核验冲突')
+            elif len(parts) == 3 and path+' '+value in mapping:
+                key = mapping[path+' '+value]
+                require(name not in fields[key], '同卡同字段重复')
+                fields[key][name] = parts[2]
+    passed = sum(v == '已读取' for v in routes.values())
+    matches = sum(s == 'ok' for f in fields.values() for s in f.values())
+    require(len(routes) == 68 and sum(map(len, fields.values())) == 297 and
+            (passed, matches) == (report['totals']['read'], report['totals']['exactFields']), '回包或字段未完整对账')
+    require(delta['day'] == report['closeScan']['day'], '增量交易日不符')
+    changed = set()
+    for path, reason in delta['routes'].items():
+        key = mapping[path]
+        require(key in routes, '不得扩大接口口径')
+        routes[key] = reason.split(' · ')[0]
+        changed.add(key)
+    updated = set()
+    for card, path, field, state in delta['fields']:
+        key = mapping[path+' '+field]
+        require(path in delta['routes'] and card in fields[key] and (key, card) not in updated, '新增或重复字段')
+        fields[key][card] = state
+        updated.add((key, card))
+        changed.add(key)
+    expected = {(k, card) for k in fields for card in fields[k]
+                if tasks[k]['独立验收对象'].split(' GET ')[1].split()[0] in delta['routes']}
+    require(updated == expected, '增量路径未覆盖全部原字段')
+    return fields, routes, changed
+
+
+def build():
+    tasks, signed, external, work, outside, todo = baseline()
+    proof = 'fayo-1149-close-audit.json'
+    report = json.loads(read(proof))
+    adjustment = 'fayo-1149-read-delta.json'
+    saved = 'fayo-1149-business.json'
+    fields, routes, changed = evidence(tasks, report, json.loads(read(adjustment)))
+    additions, reads, updated = evidence(tasks, report, json.loads(read(saved)))
+    require(changed.isdisjoint(updated), '同批重复核验')
+    for key in updated:
+        if key in additions:
+            fields[key] = additions[key]
+        else:
+            routes[key] = reads[key]
+    # IDs in the old 390 but in neither 307 nor E43 have already left the
+    # development queue. Carry them as integration candidates until verified.
+    trading = {'MD15', 'MD16', 'MD36', 'FD137', 'FD182', 'FD200', 'FD229'}
+    require(trading <= (external | (tasks.keys() - signed - todo)), '交易时段候选缺乏开发记录')
+    problems = {'RT033': ['诊断读取使用 GET，不能证明原 POST 权限边界'],
+                'RT046': ['模拟账本只核对原双账只读回包，不作为实盘'],
+                'C03': ['科创板按原始股数核量后换手，保留批次游标与分母'],
+                'C18': ['同指数月报成交额已核，五分钟资金与净申赎不据此推算'],
+                'RT044': ['休市上午允许复查历史执行日报，真实账户凭据另核'],
+                'FD149': ['收盘会话与实时归档分开，交易日绑定收盘名册'],
+                'FD150': ['收盘卡片使用同批次结果，原快照不可用状态保留']}
+    result = []
+    for k, r in tasks.items():
+        entry = dict(id=k, signed=k in signed)
+        issues = list(problems.get(k, []))
+        if k in changed:
+            entry['proof'] = adjustment
+        if k in updated:
+            entry['proof'] = saved
+        if k in fields:
+            entry['fields'] = fields[k]
+            issues.extend(card+' '+state for card, state in fields[k].items() if state != 'ok')
+        if k in routes:
+            entry['read'] = routes[k]
+            if routes[k] != '已读取':
+                issues.append(routes[k])
+        if k in signed:
+            status, reason = 0, '#168 已签范围'
+        elif k in trading:
+            status, reason = 2, '待自然盘中时效或同批报价'
+        elif k in external or k in outside:
+            status, reason = 4, 'D24' if k in external else 'E43'
+        elif k in fields and all(x == 'ok' for x in fields[k].values()):
+            status, reason = 0, '全部关联卡片字段严格符合'
+        elif k in todo or (k in fields and any(x in ('missing', 'invalid', 'undetermined') for x in fields[k].values())) or (k in routes and issues):
+            status, reason = 3, '307 原号' if k in todo else '集成复核缺口'
+        else:
+            status, reason = 1, '滚动转出待集成' if k in work else '原代码完整待集成'
+        entry.update(state=status+1, basis=reason)
+        if issues:
+            entry['checks'] = issues
+        result.append(entry)
+    require(len(result) == 1229 and sum(x['signed'] for x in result) == 453, '禁止改变任务总数或签收数')
+    counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
+    require(sum(counts.values()) == 1229, '状态未互斥覆盖')
+    passed = sum(v == '已读取' for v in routes.values())
+    matches = sum(s == 'ok' for f in fields.values() for s in f.values())
+    totals = dict(read=passed, outstandingRoutes=68-passed, exactFields=matches, outstandingFields=297-matches,
+                  distinctFieldGaps=sum(any(s != 'ok' for s in f.values()) for f in fields.values()))
+    return dict(source='fayo-168-20261217/items.csv', proof=proof, signed=453, total=1229,
+                states={i: s for i, s in enumerate(STATES, 1)}, counts=counts,
+                candidateVerified=counts[STATES[0]]-453, totals=totals, tasks=result)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--write', action='store_true')
+    result = build()
+    if parser.parse_args().write:
+        TARGET.write_text(json.dumps(result, ensure_ascii=False, indent=2)+'\n', encoding='utf8')
+    else:
+        require(json.loads(TARGET.read_text(encoding='utf8')) == json.loads(json.dumps(result)), '台账不同步')
+    print(result['counts'], result['totals'])

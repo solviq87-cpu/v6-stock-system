@@ -1057,7 +1057,10 @@ async function selectStock(code, source) {
   // 个股分析（十四条件同源回包）与 K 线并行，互不遮蔽
   const analyzeP = apiGet('/api/analyze?code=' + encodeURIComponent(code))
     .then((d) => ({ ok: true, d }), (e) => ({ ok: false, e }));
-  const klineP = apiGet('/api/kline?code=' + encodeURIComponent(code))
+  const archivedDay=statePayload?.closeScan?.day;
+  const preferReported=archivedDay&&archivedDay===statePayload.localCloseBreadth?.day&&statePayload.marketClock?.trading===false;
+  const klineP = apiGet('/api/kline?code=' + encodeURIComponent(code)+
+    (preferReported?'&prefer=reported&day='+encodeURIComponent(archivedDay):''))
     .then((d) => ({ ok: true, d }), (e) => ({ ok: false, e }));
   const [aRes, kRes] = await Promise.all([analyzeP, klineP]);
   if (stale()) return;
@@ -1130,6 +1133,12 @@ async function selectStock(code, source) {
         `跳过无效行 ${agg.skipped} · hasMore=${fmt(kv.hasMore)} · ${kv.amountLabel}` +
         `（amountMethod=${fmt(kv.amountMethod)}）· learningEligible=${fmt(kv.learningEligible)} · 状态=${kv.state}` +
         ` · 末根=${fmt(klineLastDay)} · 交易日=${fmt(tradeDay)} · 新鲜度=${klineFresh}${klineFresh !== 'fresh' ? '（降级，不计当日依据）' : ''}`;
+      const tailBar = fetchedDayBars?.rows?.at(-1), quality = fetchedDayBars?.dataQuality;
+      if (period === 'day' && tailBar?.date === klineLastDay && klineLastDay === (preferReported ? archivedDay : tradeDay) &&
+          quality?.amountMethod === 'reported' && quality.amountUnit === 'CNY' &&
+          Number.isFinite(tailBar?.amount) && tailBar.amount >= 0) {
+        $('metaKline').textContent += ` · 实报成交额 ${tailBar.amount.toLocaleString('zh-CN',{maximumFractionDigits:2})} 元 · ${fmt(quality.source)}`;
+      }
       setStep(4, 'done', `${agg.rows.length} 根 · ${period}`);
       klineNote = kv.state + (klineFresh !== 'fresh' ? '/' + klineFresh : '');
     }

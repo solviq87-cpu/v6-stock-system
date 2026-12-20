@@ -1,0 +1,106 @@
+{
+  "day": "2026-12-18",
+  "routes": {
+    "/api/fast-stock-moves/watch": "已读取",
+    "/api/research/evidence-workbench": "已读取"
+  },
+  "fields": [
+    [
+      "C07",
+      "/api/fast-stock-moves/watch",
+      "items[].code",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/fast-stock-moves/watch",
+      "items[].name",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/fast-stock-moves/watch",
+      "items[].condition",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/fast-stock-moves/watch",
+      "limit",
+      "ok"
+    ],
+    [
+      "C24",
+      "/api/research/evidence-workbench",
+      "ok",
+      "ok"
+    ],
+    [
+      "C24",
+      "/api/research/evidence-workbench",
+      "result",
+      "ok"
+    ],
+    [
+      "C24",
+      "/api/research/evidence-workbench",
+      "result.templates[]",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/fast-stock-moves/watch",
+      "items[].code",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/fast-stock-moves/watch",
+      "items[].name",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/fast-stock-moves/watch",
+      "items[].condition",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/fast-stock-moves/watch",
+      "limit",
+      "ok"
+    ],
+    [
+      "C40",
+      "/api/research/evidence-workbench",
+      "ok",
+      "ok"
+    ],
+    [
+      "C40",
+      "/api/research/evidence-workbench",
+      "result",
+      "ok"
+    ],
+    [
+      "C40",
+      "/api/research/evidence-workbench",
+      "result.templates[]",
+      "ok"
+    ]
+  ],
+  "watch": {
+    "code": "002077",
+    "name": "大港股份",
+    "condition": {
+      "direction": "above",
+      "price": 14.63,
+      "approachDistance": 0,
+      "expiresAt": 1797818098081
+    }
+  },
+  "raw": "精选评分前5且股价低于20元",
+  "snapshotId": "d00ed06a3ae928a7796ab8d4",
+  "chart": "代码=000001 · 周期=day · 日线 60 根 · 聚合 60 根 · 跳过无效行 0 · hasMore=true · 成交额口径见 amountMethod（amountMethod=reported）· learningEligible=true · 状态=partial · 末根=2026-12-18 · 交易日=2026-12-20 · 新鲜度=stale（降级，不计当日依据） · 实报成交额 1,694,615,000 元 · ths"
+}

@@ -61,7 +61,7 @@ def check_scan(page, base, day, quotes):
     return dict(day=day, sample=len(quotes), components=scored)
 
 
-def verify(browser, base, password, quotes, breadth, scan=False):
+def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False):
     page = browser.new_page(service_workers='block')
     page.set_default_timeout(60000)
     errors = []
@@ -85,6 +85,67 @@ def verify(browser, base, password, quotes, breadth, scan=False):
     totals = json.loads((breadth / (day + '.json')).read_text())['summary']
     coverage = str(totals['observed']) + '/' + str(totals['universeSize'])
     page.locator('#outMarket').filter(has_text=coverage).wait_for(state='attached')
+    if business:
+        assert meta and meta['day'] == day
+        result = page.evaluate("""async day=>{
+          const {createClient}=await import('/nova/client.js');
+          const {readCardEvidence}=await import('/nova/card-audit.mjs');
+          const {api}=createClient(),watch='/api/fast-stock-moves/watch',work='/api/research/evidence-workbench';
+          const data=await api('/api/strategy/dashboard?scope=close&day='+day);
+          const {code,name,price}=data.items[0];
+          const condition={direction:'above',price,approachDistance:0,expiresAt:Date.now()+86400000};
+          const post=(path,body)=>api(path,{method:'POST',body});
+          const raw='精选评分前5且股价低于20元';
+          await post(watch,{code,enabled:true,condition});
+          await post(work,{action:'save-template',raw,requestId:crypto.randomUUID(),expectedRevision:0});
+          const reload=await api(watch),templates=(await api(work+'?mode=templates')).result.templates;
+          const row=reload.items.find(x=>x.code===code);
+          if(!name||row?.name!==name||Object.keys(condition).some(k=>condition[k]!==row?.condition?.[k])||
+            templates.length!==1||templates[0].raw!==raw)throw Error('business readback mismatch '+JSON.stringify([code,name,row]));
+          const paths=[watch,work],routes={},fields=[];
+          const {cards}=await readCardEvidence({api,code,onlyPaths:paths,role:'edit',signal:new AbortController().signal});
+          for(const c of cards){
+            for(const r of c.routes)if(paths.includes(r.path))routes[r.path]=r.reason;
+            for(const f of c.fields)if(paths.includes(f.route))fields.push([c.cardId,f.route,f.field,f.state]);
+          }
+          return {routes,fields,watch:row,raw,snapshotId:data.snapshotId};
+        }""", day)
+        assert len(result['routes']) == 2 and result['snapshotId'] == meta['snapshotId']
+        page.locator('#inCode').fill(quotes[0]['code'])
+        page.locator('#btnStock').click()
+        expect(page.locator('#metaKline')).to_contain_text('实报成交额', timeout=30000)
+        result['chart'] = page.locator('#metaKline').text_content()
+        assert not errors, errors
+        return dict(day=day, **result)
+    if delta:
+        assert meta
+        result = page.evaluate("""async code=>{
+          const {createClient}=await import('/nova/client.js');
+          const {readCardEvidence}=await import('/nova/card-audit.mjs');
+          const {api}=createClient(),paths=['paper/ledger','research/news-evidence','research/shortline',
+            'research/agent-status','lock/devices','auction-resonance','wash-trend','intraday-strong','kline']
+            .map(x=>'/api/'+x);
+          let bar=null;
+          async function read(url,opts){
+            const v=await api(url,opts);
+            if(url.startsWith('/api/kline?')){
+              const {source,amountMethod,amountUnit,receivedAt}=v.dataQuality;
+              const {date,close,volume,amount}=v.rows.at(-1);
+              bar={code:v.code,date,close,volume,amount,source,amountMethod,amountUnit,receivedAt};
+            }
+            return v;
+          }
+          const {cards}=await readCardEvidence({api:read,code,role:'edit',onlyPaths:paths,signal:new AbortController().signal});
+          const routes={},fields=[];
+          for(const c of cards){
+            for(const r of c.routes)if(paths.includes(r.path))routes[r.path]=r.reason;
+            for(const f of c.fields)if(paths.includes(f.route))fields.push([c.cardId,f.route,f.field,f.state]);
+          }
+          if(Object.keys(routes).length!==paths.length)throw Error('missing read');
+          return {routes,fields,bar};
+        }""", quotes[0]['code'])
+        assert not errors, errors
+        return dict(day=day, **result)
     if scan:
         report = check_scan(page, base, day, quotes)
         assert not errors, errors
@@ -197,6 +258,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ['quotes', 'observations', 'breadth', 'report']:
         parser.add_argument(name, type=Path)
+    parser.add_argument('--business', action='store_true', help='Verify editor saves against a real ranked security')
+    parser.add_argument('--delta', action='store_true', help='Only read the affected close, ledger and research contracts')
     parser.add_argument('--scan', action='store_true', help='Compare C03 and C20 on an archive with positive hits')
     args = parser.parse_args()
     if args.report.exists():
@@ -223,7 +286,7 @@ def main():
                 raise TimeoutError('Temporary server did not start')
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=shutil.which('chromium'))
-                report = verify(browser, base, password, quotes, args.breadth, args.scan)
+                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business)
                 browser.close()
             with args.report.open('x') as output:
                 json.dump(report, output, ensure_ascii=False, indent=2)
