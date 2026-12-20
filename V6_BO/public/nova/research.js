@@ -696,7 +696,7 @@ function strategies(ctx){
     if(!current())throw Error('输入已变化，请重新计算。');
     const response=await request(ctx,'/api/research/public-factors',payload,signal);
     const r=response.result;
-    if(!response.ok||r?.mode!=='public-factor-research-batch'||r.canTrade!==false||r.productionWeightsChanged!==false||
+    if(!response.ok||r?.mode!=='public-factor-research-batch'||r.canTrade!==false||r.autoPromotion!==false||r.productionWeightsChanged!==false||
        !/^[a-f0-9]{64}$/.test(r.batchSha256)||digest&&digest!==r.batchSha256||
        !Array.isArray(stocks)||!Array.isArray(r.observations)||r.observations.length!==stocks.length||
        !Array.isArray(r.catalog)||r.catalog.length!==4||new Set(r.catalog.map(entry=>entry.id)).size!==4||
@@ -707,9 +707,32 @@ function strategies(ctx){
            !(f.status==='available'?Number.isFinite(f.value):f.status==='unavailable'&&f.value===null&&f.reasons?.length))))
       throw Error('因子回执与本次证券、日期或输入不符，已停止展示。');
     const original=x?automaticSummary(x):{};
-    return {result:{...original,...r,observations:[...arr(original.observations),...r.observations]}};
+    // Bind the preflight to this explicit calculation. It is not proof of
+    // inference or out-of-sample validation and cannot change factor values.
+    let runtime=null;
+    try{
+      const state=await request(ctx,'/api/research/learning-runtime',undefined,signal);
+      const check=projectLearningRuntime(state,clock),model=state.result.model;
+      runtime={status:model.status,summary:check.evidence.slice(0,3),name:model.modelName};
+    }catch(error){
+      if(signal?.aborted||!current())throw error;
+    }
+    const missing=r.observations.flatMap(row=>row.factors.filter(f=>f.status==='unavailable')
+      .map(f=>row.symbol+' · '+f.id));
+    return {runtime,missing,result:{...original,...r,observations:[...arr(original.observations),...r.observations]}};
   },{clearOnRead:true,query:true,freezeAuto:true,isIndependentInput:()=>factors.chosen(),
-    resultIssue:data=>data.result.observations.some(row=>row.factors&&row.status!=='available')?
+    render:data=>{
+      const {runtime,missing}=data;
+      const summary=box('模型与因子核对','本次计算仅用于研究。',
+        facts([['当前本地模型',runtime?.status==='disabled'?'未启用':runtime?.name||'未知'],
+          ['样本外验证','未取得与本次输入和模型对应的验证报告'],
+          ['缺失因子',missing.length?missing.join('、'):'本次计算无缺失'],
+          ['未启用功能','本次禁止自动晋级和交易']]),
+        ...(runtime?.summary??['运行预检回执不可用，当前模型状态未知。']).map(line=>n('p',line)));
+      summary.dataset.factorScope='research';
+      return append(n('div',undefined,'fy-stack'),summary,renderReport(data,ctx));
+    },
+    resultIssue:data=>!data.runtime?'运行预检不可用，因子结果独立展示。':data.result.observations.some(row=>row.factors&&row.status!=='available')?
       '因子证据不完整，请核对逐项缺失原因。':null});
   root.append(factor.body);
   root.append(adaptiveStudy(ctx));

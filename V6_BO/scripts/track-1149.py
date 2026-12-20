@@ -1961,6 +1961,14 @@ def build():
             and len(conflict83['quotes'])==3 and all(q['quoteSource']=='tencent' and q['receivedAt']-q['quoteAt']>15000
                 for q in conflict83['quotes']),'雷达冲突隔离或过期报价控制不符')
     partial.update(dict.fromkeys(['R05','R10'],conflict_file))
+    file136,d136=receipt('factor-display')
+    require(d136['day']==factors['day'] and not d136['notifications']
+            and [p['width'] for p in d136['pages']]==[390,1440] and d136['pages'][0]['lostPreflightCleared']
+            and all(p['digest']==factors['batchSha256'] and len(set(p['missing']))==8
+                    and all(s in p['display'] for s in ['当前本地模型','未启用','样本外验证','未取得',
+                                                         '禁止自动晋级和交易',*p['missing']])
+                    for p in d136['pages']),'因子输入、缺项明细或模型预检边界异常')
+    partial['C21']=file136
     partial['FN093']=factor_file
     partial['C03']=aggregate_file
     partial.update(dict.fromkeys(['FN103','FN105','FN108'],backtest_file))

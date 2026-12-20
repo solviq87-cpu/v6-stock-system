@@ -6,7 +6,7 @@ const destinations=Object.freeze({
  C08:'assets/holdings',C09:'assets/risk',C10:'assets/paper',C11:'inbox/push',
  C12:'settings/diagnostics',C13:'settings/security',C14:'settings/security',C15:'settings/devices',
  C16:'settings/security?focus=recovery-phone',C17:'pulse/sectors',C18:'pulse/etf',C19:'pulse/events',
- C20:'lab/strategies',C21:'lab/models',C22:'lab/backtest',C23:'lab/learning',C24:'lab/records',
+ C20:'lab/strategies',C21:'lab/strategies',C22:'lab/backtest',C23:'lab/learning',C24:'lab/records',
  C25:'settings/channels',C26:'lab/sources',C27:'assets/ledger',C28:'assets/authority',
  C29:'lab/strategies',C30:'lab/experiments',C31:'lab/backtest',C32:'lab/learning',
  C33:'settings/diagnostics',C34:'settings/source',C35:'settings/release',C36:'pulse/market-overview?focus=appearance',
