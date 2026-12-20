@@ -40,6 +40,16 @@ function fourteen(a,bars,expected){
  ];
 }
 
+function statementLabel(r,c,date){
+ const ev=c.evidence,s=r.statementEvidence?.[c.field];
+ if(!s||r.scope!=='market-close'||ev.source!=='eastmoney-financials'||s.evidenceId!==ev.evidenceId||
+    ![s.reportDate,s.publicationDate,s.updatedDate].every(v=>typeof v==='string'&&isStrictDateString(v))||
+    !ev.evidenceId.endsWith(':'+s.reportDate+':'+c.field)||s.reportDate>s.publicationDate||
+    s.publicationDate>s.updatedDate||s.updatedDate>date||s.updatedDate>day(ev.availableAt)||
+    ev.observedAt!==ev.availableAt||s.availableAt!==ev.availableAt)return null;
+ return '报告期 '+s.reportDate+' · 公告 '+s.publicationDate+' · 修订 '+s.updatedDate+
+  ' · 本地收件 '+time(ev.availableAt)+(day(ev.availableAt)>date?'（事后取得，仅供复盘）':'');
+}
 function thirtySix(data,{code,date}){
  const r=data?.result,m=r?.evidence;
  if(!r)return ['缺少同股同日的 36 策略结果，目录不计作已运行。'];
@@ -67,10 +77,11 @@ function thirtySix(data,{code,date}){
     if(c.value!==null||!c.missing)return reject;
     parts.push(label+' · 未判定，'+safe(c.reason));
    }else{
+    const statement=ev?.source==='eastmoney-financials'?statementLabel(r,c,date):null;
     if(ev?.code!==code||!stamp(ev.recordedAt)||ev.availableAt>ev.recordedAt||ev.recordedAt>r.asOf||
-       !Number.isSafeInteger(rule.maxAgeMs)||r.asOf-ev.observedAt>rule.maxAgeMs||day(ev.observedAt)>date)return reject;
+       !Number.isSafeInteger(rule.maxAgeMs)||r.asOf-ev.observedAt>rule.maxAgeMs||(ev.source==='eastmoney-financials'?!statement:day(ev.observedAt)>date))return reject;
     parts.push(label+' · 观察 '+show(c.value)+' · '+(c.pass?'符合':'不符合')+
-     ' · 来源 '+safe(ev.source)+' · 观察时点 '+time(ev.observedAt)+' · 可知 '+time(ev.availableAt));
+     ' · 来源 '+safe(ev.source)+' · '+(statement||'观察时点 '+time(ev.observedAt)+' · 可知 '+time(ev.availableAt)));
    }
   }
   const expected=def.enabled===false||raw.weight===0?'disabled':e.checks.some(c=>c.pass===null)?

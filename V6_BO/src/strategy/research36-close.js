@@ -54,7 +54,12 @@ function evaluateClose({code,date,basis},{focusBar:b,closeMeasures:m},now,reader
  if(basis&&(!capital||capital.comparison!=='consistent'||capital.tradeDate!==date||capital.code!==code||
    capital.volumeShares!==m.volumeShares||capital.availableAt!==m.availableAt||
    Math.round(m.turnover*100)!==Math.round(capital.recomputedTurnover*100)))return null;
- const features=require('../core/public-stock-financials').financialFeatures(marketContext?.financials,{code,asOf:now});
+ // A late retrieval may describe a statement already public by the close.
+ // Keep the actual retrieval clock and bind each value to its own revision.
+ const filings=marketContext?.financials;
+ const dated=filings&&Object.values(filings.datasets||{}).every(d=>Array.isArray(d?.records)&&
+   d.records.every(r=>r?.publicationDate<=date&&r.updatedDate<=date));
+ const features=dated?require('../core/public-stock-financials').financialFeatures(filings,{code,asOf:now}):{};
  if(marketContext?.cash&&features.operatingCashToProfit)features.freeCashflow=marketContext.cash;
  const add=(field,value,unit,source=m.source,evidenceId=m.quoteRecordId)=>{
   if(!Number.isFinite(value))return;
@@ -66,13 +71,21 @@ function evaluateClose({code,date,basis},{focusBar:b,closeMeasures:m},now,reader
  const turnoverPct=m.turnoverStatus==='consistent'?m.turnover:null;
  if(capital&&turnoverPct==null)return null;
  if(turnoverPct!=null)add('turnoverPct',turnoverPct,'percent',capital?.source,capital?.sourceHash);
- const original=observedInput(code,b,m,now,reader,benchmark,marketContext);
+ const original=observedInput(code,b,m,now,reader,benchmark,
+   marketContext&&{...marketContext,financials:undefined,cash:undefined});
  const stock=original?.stock?{code,bars:original.stock.bars,features:{...original.stock.features,...features}}:{code,features};
  const result=evaluateResearch36({stock,asOf:now});
  if(features.freeCashflow&&result.evaluations.find(e=>e.id==='cashflow')?.checks.some(c=>c.field==='freeCashflow'&&c.value!=null)){
   const {operatingCashCny,capexCashCny}=features.freeCashflow;
   result.cashCents=[operatingCashCny,capexCashCny].map(n=>Math.round(n*100));
  }
+ const statements={};
+ for(const [field,proof] of Object.entries(features)){
+  if(proof.source!=='eastmoney-financials')continue;
+  const {reportDate,publicationDate,updatedDate,availableAt,evidenceId}=proof;
+  statements[field]={reportDate,publicationDate,updatedDate,availableAt,evidenceId};
+ }
+ if(Object.keys(statements).length)result.statementEvidence=statements;
  if(features.roePct){
   const {reportDate,publicationDate,updatedDate,availableAt}=features.roePct;
   result.disclosure={reportDate,publicationDate,updatedDate,availableAt};

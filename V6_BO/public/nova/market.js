@@ -1089,14 +1089,14 @@ function historicalPoolStockCard(row,ctx,day){
  return stockCard({...input,...(!anchored?{price:null,pct:null}:{}),
   historicalStrategyArchive:true,canTrade:false,canNotify:false,verifiedLive:false},ctx);
 }
-function dailyMarketDetails(state){
+export function dailyMarketDetails(state){
  const scan=matchedCloseMarket(state),b=state.localCloseBreadth;
  if(!scan)return note('尚无同日同批的收盘统计。');
  const ix=scan.shanghai,sector=sectorFacts(scan);
  const index=ix&&ix.day===scan.day&&ix.priorDay===scan.priorDay&&ix.symbol==='sh000001'&&ix.source==='tencent-index'&&
   ix.receivedAt<=scan.knownAt&&/^[a-f0-9]{64}$/.test(ix.hash)&&[ix.close,ix.prior].every(v=>Number.isFinite(v)&&v>0);
  return h('div',{class:'fy-stack','data-review-snapshot':scan.snapshotId},
-  note(scan.day+' · '+b.source+' · 仅复盘，未覆盖全部名册'),
+  note(scan.day+' · '+b.source+' · 仅复盘'+(b.observed<b.total?'，未覆盖全部名册':'')),
   h('p',{},'上涨 '+b.adv+' · 下跌 '+b.dec+' · 平盘 '+b.flat+' · 已观察 '+b.observed+'/'+b.total+' · 未判定 '+(b.total-b.observed)),
   h('p',{},Number.isFinite(b.amountYuan)?'有量样本成交额 '+format(b.amountYuan/1e8,2)+' 亿元':'样本成交额待核'),
   h('p',{},index?'腾讯上证指数 '+ix.close+' · 前收 '+ix.prior+' · 取得 '+dateTime(ix.receivedAt):'同日指数待核'),

@@ -570,3 +570,27 @@ test('later retrieval retains true availability and never certifies the original
   assert.equal(closeQuery(new URLSearchParams(text)),null);
  }
 });
+test('dated statement supplements are bound to their original revision, without backdating receipts',async()=>{
+ const {parseFinancials}=require('../src/core/public-stock-financials');
+ const {getCatalog}=require('../src/strategy/research36');
+ const {evaluateClose}=require('../src/strategy/research36-close');
+ const {closeCardCheck}=await import('../public/nova/close-card-check.mjs');
+ const {bar,history,row}=settledPair(),late=now+86400000;
+ const m=gate.delayedCloseMeasures(code,{...history,receivedAt:late},bar,
+  [{...row,receivedAt:late-1,canTrade:false,canNotify:false}],late,()=>true);
+ function report(update){
+  const period=parseFinancials(JSON.stringify({success:true,result:{data:[{
+   SECURITY_CODE:code,SECUCODE:code+'.SH',CURRENCY:'CNY',REPORT_DATE:'2026-09-30',
+   NOTICE_DATE:'2026-10-30',UPDATE_DATE:update,ROEJQ:12
+  }]}}),{symbol:code,kind:'period',receivedAt:late});
+  return evaluateClose({code,date},{focusBar:bar,closeMeasures:m},late,null,null,
+    {financials:{source:period.source,symbol:code,datasets:{period}}});
+ }
+ const result=report('2026-10-31');
+ assert.equal(result.statementEvidence.roePct.availableAt,late);
+ assert.equal(report('2026-11-27').statementEvidence,undefined);
+ const display=()=>closeCardCheck('C29',{'/api/research/strategy36':{ok:true,catalog:getCatalog(),result}},{code,date});
+ assert.ok(display().some(line=>line.includes('事后取得，仅供复盘')),display()[0]);
+ result.statementEvidence.roePct.updatedDate='2026-11-27';
+ assert.match(display()[0],/未采信/);
+});

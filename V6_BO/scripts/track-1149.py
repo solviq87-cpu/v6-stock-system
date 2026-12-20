@@ -1462,8 +1462,36 @@ def build():
                and r['at']<r['recoveredAt'] and not r['archive']['receiverDeliveryCertified']
                and (not r['archive']['ready'] or 0<r['archive']['lastSuccessAt']<=r['at']) for r in diag115['rows']),
             '检测中心同批去重、退避与覆盖或故障恢复证据不符')
+    pulse_file,pulse116=receipt('pulse-close')
+    rules_file,rules116=receipt('rule-criteria')
+    require(pulse116['snapshot']==rules116['snapshot']==pool['snapshotId'] and
+            [(x['role'],x['width']) for x in pulse116['rows']]==[('edit',1440),('view',390)]
+            and len(set(x['scope'] for x in pulse116['rows']))==1
+            and all(str(v) in pulse116['rows'][0]['scope'] for v in (i113['close'],i113['prior'],'5577/5582','未判定 5','16:15:00',pool['snapshotId']))
+            and all(str(m113[k]) in x['breadth'].replace(',','') for k in ('adv','flat','dec') for x in pulse116['rows'])
+            and pulse116['notifications']==rules116['notifications']==0,'市场脉冲与收盘复盘不一致')
+    edit116=rules116['rows'][:2]
+    require([(x['role'],x['width']) for x in rules116['rows']]==[('edit',1440),('edit',390),('view',1440),('view',390)]
+            and all(x['requests']==0 for x in rules116['rows'][2:]) and rules116['staleCleared']
+            and [(x['code'],x['counts']) for x in edit116]==[
+                ('002077',dict(research_candidate=3,not_matched=12,insufficient_data=21)),
+                ('600292',dict(not_matched=11,insufficient_data=25))]
+            and edit116[0]['statements']['roePct']['updatedDate']=='2026-10-27'
+            and edit116[0]['rules'].keys()==edit116[1]['rules'].keys(),'规则双端状态与迟到隔离不符')
+    for x in edit116:
+        rules=x['rules'].values()
+        require(len(rules)==36 and sum(len(r['checks']) for r in rules)==100 and
+                collections.Counter(r['status'] for r in rules)==x['counts'] and
+                all(r['status']==('insufficient_data' if None in r['checks'] else 'research_candidate'
+                    if all(r['checks']) else 'not_matched') and all(
+                        (c['missing'] and c['value'] is None) if verdict is None else
+                        c['proof']['code']==x['code'] and c['proof']['unit']==c['unit'] and c['value'] is not None
+                        for c,verdict in zip(r['evidence'],r['checks'],strict=True)) for r in rules),
+                '36项规则逐条核对失败')
     batch={}
     for ids,file,reason in [
+        (['C02'],pulse_file,'原首页双宽度双身份核对同批上证收盘、前收、涨跌平分布、成交额、报价与资料可知时点。5577/5582，另5只未判，限历史复盘。'),
+        (['C29','EV03'],rules_file,'原C29双宽编辑各展开36条，独立按目录复算200个判据，002077研究候选3、未命中12、证据不足21，600292候选0、未命中11、证据不足25。换股迟到清空，观看无私有读取。财报披露与本地收件分列，不认证实盘选股或真机。'),
         (['C12'],diag_file,'双身份原检测中心每批5个接口各一次。逐源核对冷却、排队、近期传输与连续失败，同批收盘5577/5582及通知归档成功时点逐值核对。断开诊断后清除旧覆盖，原位恢复。归档不证明送达。'),
         (['C38'],watch_file,'双端原首页读取各自雷达设置，临时编辑账户为002077设置观察条件、刷新回读、异常清空与恢复，移除条件保留自选。观看读写403，雷达偏好不变。条件价为测试输入，无通知或盘中触发认证。'),
         (['REVIEW01'],daily_file,'双端复盘目录实测，腾讯收盘5577只有量样本独立复算涨跌平与成交额，名册另5只未判。上证收盘与前收、东财封板行业同日单列。'),
