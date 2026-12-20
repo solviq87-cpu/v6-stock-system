@@ -38,7 +38,8 @@ test('score and match cursors cannot cross scopes or generations',async()=>{
  const items=Array.from({length:51},(_,i)=>({code:String(600000+i),rawScore:20,score:50,unknown:[5],hit:[{id:2,text:'缩量上涨'}],
   indicators:[],basis:{avail:84},receivedAt:at,historyReceivedAt:at,historyThrough:day,
   historicalOnly:true,canTrade:false,canNotify:false,liveCertified:false,decisionUsable:false}));
- const scan={items,candidates:items,day,knownAt:at,snapshotId:'a'.repeat(24),counts:{observed:51,roster:51,unobserved:0,
+ const scan={items,candidates:items,day,knownAt:at,snapshotId:'a'.repeat(24),totalSignals:51,ruleCoverage:Array.from({length:6},(_,i)=>({
+  id:i+1,hits:i===1?51:0,unknown:i===4?51:0,misses:i===1||i===4?0:51})), counts:{observed:51,roster:51,unobserved:0,
   evaluated:51,scored:51,prescreened:51,matched:51,outsideBoard:0,excludedByPolicy:0,invalidHistory:0,missingHistory:0,missingCapital:0}};
  const meta=summary(scan),path='/api/v6/matches',first=page(scan,'matches');
  assert.equal(checkedPage(path,meta,first).items[0].score,20);
@@ -61,7 +62,8 @@ test('the close chain rejects a same-day market sample with changed breadth',asy
  const row={...q,quoteRecordId:require('../src/core/quote-observation-view').quoteRecordId(q),
   rawScore:20,unknown:[5],hit:[{id:2,text:'缩量上涨'}],indicators:[],historyReceivedAt:at,historyThrough:day,
   historicalOnly:true,canTrade:false,canNotify:false,liveCertified:false,decisionUsable:false};
- const scan={items:[row],candidates:[],day,market,knownAt:at,snapshotId:'a'.repeat(24),counts:{
+ const scan={items:[row],candidates:[],day,market,knownAt:at,snapshotId:'a'.repeat(24),totalSignals:1,ruleCoverage:Array.from({length:6},(_,i)=>({
+  id:i+1,hits:i===1?1:0,unknown:i===4?1:0,misses:i===1||i===4?0:1})), counts:{
   observed:2,roster:3,unobserved:1,evaluated:1,scored:0,prescreened:0,matched:1,
   outsideBoard:0,excludedByPolicy:0,invalidHistory:0,missingHistory:1,missingCapital:0}};
  const state={closeScan:summary(scan),marketClock:{trading:false},closeSession:{archiveOnlyRead:true,day},
@@ -139,4 +141,17 @@ test('dated score rows are distinct from the current market clock and must bind 
  assert.equal(state({},true),'invalid');
  for(const patch of [{canTrade:true},{quoteAt:now},{receivedAt:now+1},{tradeDate:'2025-03-04'}])
   assert.notEqual(state(patch),'consumed');
+});
+
+test('per-page receipts cannot reassign a signal from one condition to another across pages',async()=>{
+ const {checkRuleWindow}=await import('../public/nova/close-scan-panel.mjs');
+ const row=(code,id)=>({code,hit:[{id,text:'条件'+id}]});
+ const p={source:'dated-close-scan',totalStocks:2,totalSignals:2,totalScanned:2,
+  scan:{ruleCoverage:Array.from({length:6},(_,i)=>({id:i+1,hits:i<2?1:0,misses:i<2?1:2,unknown:0}))}};
+ const a=row('000001','1'),b=row('000002','1');
+ checkRuleWindow(p,[a]);checkRuleWindow(p,[b]);
+ assert.throws(()=>checkRuleWindow(p,[a,b]));
+ checkRuleWindow(p,[a,row('000002','2')]);
+ assert.throws(()=>checkRuleWindow(p,[a,row('000001','2')]));
+ assert.throws(()=>checkRuleWindow(p,[{...a,hit:[...a.hit,...a.hit]}]));
 });

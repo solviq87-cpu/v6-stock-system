@@ -14,10 +14,74 @@ export function closeUrl(path,state,date,cursor=''){
     state.localCloseBreadth?.day!==date||meta.market&&!matchedCloseMarket(state)||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
  return path+'?scope=close&day='+date+'&limit=50'+(cursor?'&cursor='+encodeURIComponent(cursor):'');
 }
+// Use the same count contract on isolated receipts and accumulated pages.
+// A row can contribute at most one hit to each of the six conditions.
+export function checkRuleWindow(page,items){
+ const counts=[0,0,0,0,0,0],codes=new Set();
+ for(const row of items){
+  if(typeof row?.code!=='string'||!/^\d{6}$/.test(row.code)||codes.has(row.code)||
+     !Array.isArray(row.hit)||!row.hit.length)throw Error('证券重复或缺少命中记录');
+  codes.add(row.code);
+  const ids=new Set();
+  for(const h of row.hit){
+   if(typeof h?.id!=='string'||!/^[1-6]$/.test(h.id)||ids.has(h.id)||typeof h.text!=='string'||!h.text.trim())
+    throw Error('条件重复或缺少原始命中依据');
+   ids.add(h.id);counts[Number(h.id)-1]++;
+  }
+ }
+ const remaining=page.totalStocks-items.length,hits=counts.reduce((a,b)=>a+b,0);
+ if(!Number.isSafeInteger(page.totalSignals)||remaining<0||page.totalSignals<hits+remaining||page.totalSignals>hits+6*remaining)
+  throw Error('总信号数与逐股命中数不符');
+ if(page.source!=='dated-close-scan')return;
+ const rules=page.scan.ruleCoverage;
+ if(!Array.isArray(rules)||rules.length!==6||rules.some((r,i)=>r.id!==i+1||
+   ![r.hits,r.misses,r.unknown].every(n=>Number.isSafeInteger(n)&&n>=0)||
+   r.hits+r.misses+r.unknown!==page.totalScanned||r.hits<counts[i]||r.hits>counts[i]+remaining)||
+   page.totalSignals!==rules.reduce((n,r)=>n+r.hits,0))throw Error('历史信号条数与逐条件命中不符');
+}
+export function liveMatchPageIssue(p){
+  const invalid = (field, issue) => ({ field, issue, state: 'invalid' });
+  const missing = (field, issue) => ({ field, issue, state: 'undetermined' });
+  if (p.scope !== 'quant-picks-six-rules' || p.source !== 'quant-picks-scan'
+      || p.liveCertified !== false)
+    return invalid('liveCertified', '六条件来源、范围或实时标记不符');
+  const { totalScanned, totalStocks, totalSignals, offset, limit, items, hasMore, nextCursor } = p;
+  for (const k of ['totalScanned', 'totalStocks', 'totalSignals', 'offset', 'limit']) {
+    if (p[k] == null) return missing(k, '缺少 ' + k);
+    if (!Number.isSafeInteger(p[k]) || p[k] < 0) return invalid(k, k + ' 须为非负整数');
+  }
+  if (totalStocks > 8000 || totalStocks > totalScanned || (p.scanCoverage && p.scanCoverage.evaluated !== totalScanned))
+    return invalid('totalScanned', '命中股票超过已扫描股票或与扫描回执不符');
+  if (!Array.isArray(items) || limit < 1 || limit > 100 || offset > totalStocks ||
+      (offset > 0 && offset === totalStocks) ||
+      items.length !== Math.min(limit, totalStocks - offset) ||
+      hasMore !== (offset + items.length < totalStocks) ||
+      (hasMore ? typeof nextCursor !== 'string' || !nextCursor.trim() : nextCursor !== null))
+    return invalid('hasMore', '本页偏移、行数或翻页凭证与命中股数不符');
+  if(items.some(row=>!Array.isArray(row?.hit)||!row.hit.length))
+    return missing('totalSignals','缺少逐股命中依据');
+  try{checkRuleWindow(p,items);}
+  catch(error){return invalid('totalSignals',error.message);}
+  if (typeof p.completeForScope !== 'boolean' || (p.scanCoverage &&
+      p.scanCoverage.completeForScope !== p.completeForScope))
+    return invalid('completeForScope', '扫描范围与回执不符');
+  if (typeof p.snapshotId !== 'string' || !/^[a-f0-9]{24}$/.test(p.snapshotId))
+    return invalid('snapshotId', '快照编号与原生产者格式不符');
+  if(p.snapshotDay!=null&&p.scanCoverage){
+    const day=p.snapshotDay,at=p.scanCoverage.stockSnapshotAt;
+    const sameDay=n=>Number.isSafeInteger(n)&&n>0&&n<8e15&&new Date(n+28800000).toISOString().slice(0,10)===day;
+    if(!sameDay(at)||!sameDay(p.asOf)||at>p.asOf||items.some(r=>!sameDay(r.quoteAt)||!sameDay(r.receivedAt)||
+       r.quoteAt>r.receivedAt||r.receivedAt>at||typeof r.quoteSource!=='string'||!r.quoteSource.trim()))
+      return invalid('completeForScope','原始报价、接收、快照时点或来源冲突');
+  }
+  if (hasMore && nextCursor !== btoa(p.snapshotId + ':' + (offset + items.length)).replace(/=+$/, ''))
+    return invalid('nextCursor', '游标与本快照或分页位置不符');
+  return null;
+}
 export function checkedPage(path,meta,p,offset=0){
  const kind=routes.get(path),ranked=kind==='scores',c=meta.counts,total=ranked?c.scored:c.matched;
  const end=Math.min(offset+50,total),cursor=end<total?kind+'-'+meta.snapshotId+'-'+end:null;
- if(!kind||!safe(meta)||!safe(p)||!safe(p.scan)||p.ok!==true||p.source!=='dated-close-scan'||
+ if(!kind||p?.kind!==kind||!safe(meta)||!safe(p)||!safe(p.scan)||p.ok!==true||p.source!=='dated-close-scan'||
     p.scope!==(ranked?'prescreen-score-stock':'close-quant-six-rules')||p.completeForScope!==false||
     p.fullMarketVerified!==false||p.snapshotId!==meta.snapshotId||p.scan.snapshotId!==meta.snapshotId||
     (meta.market&&Object.keys(meta.market).some(key=>p.scan.market?.[key]!==meta.market[key]))||
@@ -35,8 +99,16 @@ export function checkedPage(path,meta,p,offset=0){
        x.quoteAt>meta.market.quoteAt||x.quoteAt>x.receivedAt))||
      !Number.isFinite(x.score)||!Array.isArray(x.unknown)||!Array.isArray(x.indicators)||
      (ranked?x.rank!==offset+i+1||!(x.basis?.avail>0):!x.hit?.length)||
+     new Set(x.unknown).size!==x.unknown.length||x.unknown.some(id=>!Number.isInteger(id)||id<1||id>6)||
+     !Array.isArray(x.hit)||new Set(x.hit.map(h=>Number(h.id))).size!==x.hit.length||
      x.hit.some(h=>!(/^[1-6]$/.test(h.id)&&h.text)||x.unknown.includes(Number(h.id)))))
   throw Error('收盘扫描证据或分页不一致');
+ if(!ranked){
+  checkRuleWindow(p,p.items);
+  if(!Array.isArray(meta.ruleCoverage)||meta.ruleCoverage.length!==6||
+    meta.ruleCoverage.some((r,i)=>['id','hits','misses','unknown'].some(k=>r[k]!==p.scan.ruleCoverage[i][k])))
+   throw Error('扫描条件统计已变化');
+ }
  return p;
 }
 export function scanFacts(meta){
@@ -116,11 +188,13 @@ export function mountScan(root,state,path,read,select,restore=null){
  };
  filter.onchange=()=>{returning=null;applyFilter();};
  panel.insertBefore(filter,list);panel.insertBefore(count,list);
- let cursor='';
+ let cursor='',loadedHits=[];
  async function next(){
   more.disabled=true;status.textContent='正在读取收盘证据…';
   try{
    const p=checkedPage(path,meta,await read(closeUrl(path,state,meta.day,cursor)),seen.size);
+   const combined=ranked?null:loadedHits.concat(p.items.map(({code,hit})=>({code,hit})));
+   if(combined)checkRuleWindow(p,combined);
    const nodes=p.items.map(x=>{
     if(seen.has(x.code))throw Error('重复证券');
     const row=element('details','');
@@ -154,7 +228,7 @@ export function mountScan(root,state,path,read,select,restore=null){
     if(select){const b=element('button','查看个股');b.type='button';b.onclick=()=>select(x.code,{snapshot:meta.snapshotId,path,code:x.code,filter:filter.value,loaded:seen.size});row.append(b);}
     return row;
    });
-   list.append(...nodes);p.items.forEach(x=>seen.add(x.code));cursor=p.nextCursor;
+   list.append(...nodes);if(combined)loadedHits=combined;p.items.forEach(x=>seen.add(x.code));cursor=p.nextCursor;
    status.textContent=(p.totalStocks?'已读 '+seen.size+'/'+p.totalStocks:
     ranked?'尚无可核实评分':'尚无已核实命中，缺少完整范围回执')+' · '+p.note;
    more.hidden=!p.hasMore;more.textContent='加载更多';
@@ -226,15 +300,6 @@ export function datedMatchesIssue(p){
      scan.fullMarketVerified!==false||!Array.isArray(scan.ruleCoverage)||scan.ruleCoverage.length!==6)
    return invalid('历史扫描范围或页码不符');
   checkedPage('/api/v6/matches',scan,p,offset);
-  const byRule=[0,0,0,0,0,0];
-  for(const row of items){
-   if(new Set(row.hit.map(h=>h.id)).size!==row.hit.length)return invalid('同股条件重复');
-   for(const h of row.hit)byRule[Number(h.id)-1]++;
-  }
-  if(scan.ruleCoverage.some((r,i)=>r.id!==i+1||![r.hits,r.misses,r.unknown].every(n=>Number.isSafeInteger(n)&&n>=0)||
-     r.hits+r.misses+r.unknown!==totalScanned||byRule[i]>r.hits||r.hits>byRule[i]+totalStocks-items.length)||
-     totalSignals!==scan.ruleCoverage.reduce((n,r)=>n+r.hits,0)||
-     totalSignals<byRule.reduce((a,b)=>a+b,0)+totalStocks-items.length)return invalid('历史信号条数与逐条件命中不符');
   return null;
  }catch{return invalid('历史扫描凭证无法核对');}
 }

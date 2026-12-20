@@ -3,7 +3,7 @@ import {stockChartPeriods,isMinuteChart,historicalStockPeriod,stockMinutePeriod,
 import {computeOscillators} from './muse-oscillators.mjs';
 import {stockCloseBinding,closeStockUrl,checkCloseStock} from './stock-close-binding.mjs';
 import {mountFourteen} from './close-fourteen.mjs';
-import {digestUrl,digestFacts,bindScan,matchedCloseMarket,scanFacts} from './close-scan-panel.mjs';
+import {digestUrl,digestFacts,bindScan,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,scanFacts} from './close-scan-panel.mjs';
 import {writeWatch} from './account-write.mjs';
 import {SCAN_STAGE_LABELS as stages} from './producer-review-contract.mjs';
 import {historicalCandleChart as chart} from './historical-candle-chart.mjs';
@@ -1135,7 +1135,7 @@ export function renderOpportunities(route,ctx) {
  if(route.sub==='all')return renderAllOpportunities(ctx);
  if(!route.sub)route={...route,sub:'ranked'};
  if(['relay-first','relay-second'].includes(route.sub))return renderRelayCard(ctx,route.sub);
- let active=POOLS.find(x=>x[0]===route.sub)||POOLS.find(x=>x[0]==='quant'),current=[],query='',board='all',sort='score',cursor='',max=50,loadGeneration=0,snapshotIdentity='',closeWatch=null,unarchived=false,emptyReceipt='',archiveState='live',archiveDay=null;
+ let active=POOLS.find(x=>x[0]===route.sub)||POOLS.find(x=>x[0]==='quant'),current=[],query='',board='all',sort='score',cursor='',max=50,loadGeneration=0,matchReceipt=null,closeWatch=null,unarchived=false,emptyReceipt='',archiveState='live',archiveDay=null;
  const curated=active[0]==='ranked';
  const auctionHost=active[0]==='auction'?h('div',{'data-auction-observations':''}):null;
  let endpointAuction=null,readingBoard=null,strategyIssue='';
@@ -1150,7 +1150,7 @@ export function renderOpportunities(route,ctx) {
  const boardSelect=h('select',{'aria-label':'市场范围'},[['all','全部市场'],['main','主板'],['gem','创业板']].map(([value,label])=>h('option',{value},label)));
  function clearPoolResult(){
   current=[];cursor='';emptyReceipt='';archiveState='live';archiveDay=null;
-  snapshotIdentity='';closeWatch=null;unarchived=true;loadMore.hidden=true;
+  matchReceipt=null;closeWatch=null;unarchived=true;loadMore.hidden=true;
   summaryView.replaceChildren();body.replaceChildren();expiry.watch([]);
  }
  boardSelect.addEventListener('change',()=>{board=boardSelect.value;clearPoolResult();load();});
@@ -1302,14 +1302,18 @@ export function renderOpportunities(route,ctx) {
     }
     if(auctionHost&&data?.auctionObservations){endpointAuction=data.auctionObservations;paintOpening();}
     if(!(state.closeSession&&data.status==='pending')&&!(state.closeSession&&data.status==='unknown'))requirePoolReady(data);
-    if(append&&snapshotIdentity&&data.snapshotId&&data.snapshotId!==snapshotIdentity){cursor='';ctx.notify('扫描快照已更新，将读取新的第一页');load(false);return;}
-    const sameSnapshot=active[0]==='matches'&&!!snapshotIdentity&&data.snapshotId===snapshotIdentity;
+    const matches=active[0]==='matches';
+    if(matches&&(append||data.ok===true||data.items?.length||data.hasMore)){
+     checkMatchPage(data,append?current.length:0);
+     if(append)data=aggregateNextPage(matchReceipt,data);
+    }
+    const sameSnapshot=matches&&!append&&sameScan(matchReceipt,data);
     const incoming=unique(rowsFrom(data.items||data)).map(row=>data.forwardTracking&&!row.forwardTracking?{...row,forwardTracking:data.forwardTracking}:row);
     // A refresh of the immutable first page must not discard a user's later pages.
     const retainPages=!append&&sameSnapshot&&current.length>incoming.length;
-    snapshotIdentity=data.snapshotId||'';
+    if(matches&&!retainPages)matchReceipt=data.ok===true?data:null;
     if(!retainPages){
-     current=append?unique([...current,...incoming]):incoming;
+     current=append&&!matches?unique([...current,...incoming]):incoming;
      cursor=data.nextCursor||'';loadMore.hidden=!data.hasMore;
     }
    }
@@ -1347,6 +1351,9 @@ export function renderOpportunities(route,ctx) {
     readTime.textContent='最近读取 '+(at?dateTime(at):'待读取');
     if(at)readTime.setAttribute('datetime',new Date(at).toISOString());
    }
+   if(active[0]==='matches'&&matchReceipt&&!unarchived)
+    status.textContent+=' · 量化六条件共命中 '+matchReceipt.totalStocks+' 只，'+matchReceipt.totalSignals+' 条信号'+
+      (matchReceipt.completeForScope?'':' · 扫描范围未齐');
    if(data.note&&!unarchived)status.textContent+=' · '+data.note;
    paint(background);
   }catch(error){if(ctx.signal.aborted||turn!==loadGeneration)return;if(!append)clearPoolResult();if(error.body?.status==='snapshot-changed'){cursor='';load(false);return;}
@@ -1624,15 +1631,25 @@ function aggregatePoolFacts(entry,target,closeSnapshot){
   data.hasMore?'还有后续页':null].filter(Boolean).join(' · ')+day;
 }
 
+function checkMatchPage(data,offset){
+ const issue=liveMatchPageIssue(data);
+ if(data.ok!==true||issue||data.offset!==offset||data.limit!==50)throw Error(issue?.issue||'命中页位置与本次请求不符');
+ return data;
+}
+function sameScan(previous,next){
+ return !!previous?.snapshotId&&['source','scope','kind','snapshotId','snapshotDay','asOf','totalScanned','totalStocks',
+  'totalSignals','completeForScope','limit'].every(key=>previous[key]===next[key])&&
+  JSON.stringify(previous.scanCoverage)===JSON.stringify(next.scanCoverage)&&
+  JSON.stringify(previous.scan?.ruleCoverage)===JSON.stringify(next.scan?.ruleCoverage);
+}
 function aggregateNextPage(previous,next){
- if(next.snapshotId!==previous.snapshotId||next.snapshotDay!==previous.snapshotDay||next.asOf!==previous.asOf||
-    next.totalScanned!==previous.totalScanned||next.totalStocks!==previous.totalStocks||
-    next.offset!==previous.items.length)
+ if(!sameScan(previous,next)||!previous.hasMore||next.offset!==previous.items.length)
   throw Object.assign(Error('扫描快照已更新'),{body:{status:'snapshot-changed'}});
  const items=[...previous.items,...next.items];
  if(!next.items.length||items.length>next.totalStocks||new Set(items.map(row=>row.code)).size!==items.length||
     next.hasMore!==(items.length<next.totalStocks)||!!next.nextCursor!==next.hasMore)
   throw Error('分页数量或证券代码不符；保留上一页');
+ checkRuleWindow(next,items);
  return {...next,items};
 }
 
@@ -1744,7 +1761,10 @@ export function renderAllOpportunities(ctx) {
   const params=pool[0]==='matches'?new URLSearchParams({limit:'50',...(cursor?{cursor}:{})}):
    new URLSearchParams({board:'all',max:pool[0]==='wash'?'30':'50',...(pool[0]==='wash'?{publishedOnly:'1'}:{})});
   const data=await ctx.readPool(pool[0]+':all',()=>ctx.api(pool[3]+'?'+params,{signal:ctx.signal,timeoutMs:60000}),{append:!!cursor});
-  try{return requirePoolReady(data);}
+  try{
+   requirePoolReady(data);
+   return pool[0]==='matches'?checkMatchPage(data,previous?.items.length||0):data;
+  }
   catch(error){error.body=data;throw error;}
  }
  async function loadMoreMatches(){
@@ -1785,8 +1805,7 @@ export function renderAllOpportunities(ctx) {
     data=await readAggregatePool(pool,{close:true});
     close=true;
    }else if(unavailable)throw unavailable;
-   const sameSnapshot=(close||pool[0]==='matches')&&old?.close===close&&prior?.snapshotId&&prior.snapshotId===data.snapshotId&&
-    prior.snapshotDay===data.snapshotDay&&prior.asOf===data.asOf&&prior.totalStocks===data.totalStocks&&
+   const sameSnapshot=(close||pool[0]==='matches')&&old?.close===close&&sameScan(prior,data)&&
     Array.isArray(prior.items)&&Array.isArray(data.items)&&prior.items.length>data.items.length;
    return {id:pool[0],label:pool[1],private:pool[4]==='edit',close,data:sameSnapshot?prior:data};
   }));

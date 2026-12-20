@@ -154,3 +154,17 @@ test('six-rule page clocks reject earlier source batches even after later proces
  assert.equal(publish(at+500,at-1000).ok,false);
  assert.equal(store.page().snapshotId,first.snapshotId);
 });
+
+test('malformed or repeated rule evidence never changes the active batch or its cursor',()=>{
+ const store=createV6MatchesSnapshotStore(),args={items:mk(3),asOf:1794299400000,totalScanned:3,board:'all'};
+ const published=store.publish(args),first=store.page({limit:1});
+ for(const hit of [undefined,[{id:1,text:'a'},{id:'1',text:'b'}],[{id:7,text:'c'}],[{id:3,text:' '}],[],['none']]){
+  assert.equal(store.publish({...args,items:[{...args.items[0],hit}]}).ok,false);
+  assert.equal(store.page({cursor:first.nextCursor}).snapshotId,published.snapshotId);
+ }
+ const cursor=first.nextCursor;
+ const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+ const alias=cursor.slice(0,-1)+alphabet[alphabet.indexOf(cursor.at(-1))+1];
+ assert.equal(Buffer.from(alias,'base64url').toString(),Buffer.from(cursor,'base64url').toString());
+ assert.equal(store.page({cursor:alias}).status,'invalid-cursor');
+});

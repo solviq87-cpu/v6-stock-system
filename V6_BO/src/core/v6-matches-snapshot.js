@@ -106,6 +106,10 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
     for(const raw of items){
       const item=project(raw);
       if(!item) return {ok:false,error:'invalid stock record'};
+      if(!Array.isArray(raw.hit)||!item.hit.length||
+         item.hit.length!==raw.hit.length||new Set(item.hitIds).size!==item.hit.length||
+         item.hit.some(h=>!/^[1-6]$/.test(h.id)||!h.text.trim()))
+        return {ok:false,error:'命中证据缺失或条件重复'};
       if(map.has(item.code))return {ok:false,error:'duplicate stock code in completed scan'};
       map.set(item.code,item);
     }
@@ -150,6 +154,7 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
       try{
         if(!/^[A-Za-z0-9_-]{8,120}$/.test(cursor))throw Error('syntax');
         const decoded=Buffer.from(cursor,'base64url').toString('utf8');
+        if(Buffer.from(decoded).toString('base64url')!==cursor)throw Error('noncanonical');
         const m=/^([a-f0-9]{24}):([1-9]\d*)$/.exec(decoded);
         if(!m)throw Error('syntax');
         if(m[1]!==active.id)return {ok:false,status:'snapshot-changed',error:'快照已更新，请从第一页重新读取',snapshotId:active.id};

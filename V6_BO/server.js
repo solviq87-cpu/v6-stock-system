@@ -29689,11 +29689,26 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   }
 
   // 多策略可视化数据：把原候选池接入新策略引擎，供前端展示评分、市场状态与命中原因。
+  if(p==='/api/v6/matches'){
+    res.setHeader('Cache-Control','private, no-store');
+    if(req.method!=='GET'){
+      res.writeHead(405,{'Content-Type':'application/json; charset=utf-8',Allow:'GET'});
+      return res.end(JSON.stringify({ok:false,error:'命中库仅允许读取'}));
+    }
+    const query=u.searchParams;
+    const allowed=query.get('scope')==='close'?['scope','day','board','limit','max','cursor','token','_']:['limit','cursor','token','_'];
+    if([...query.keys()].some(k=>!allowed.includes(k)||query.getAll(k).length!==1)||
+       query.has('token')&&query.get('token')!==req.__tok||query.has('_')&&!/^\d{13}$/.test(query.get('_'))){
+      res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,status:'invalid-scope',error:'命中分页参数重复或扫描范围不符'}));
+    }
+    if(req.__tok)bindReadRole(req.__tok);
+  }
   if(req.method==='GET'&&['/api/strategy/dashboard','/api/v6/matches','/api/quant-picks'].includes(p)&&u.searchParams.get('scope')==='close'){
     const scan=closeScanRuntime?.read(),params=u.searchParams;
     res.setHeader('Cache-Control','private, no-store');
     if(!scan||params.get('day')!==scan.day||params.getAll('day').length!==1||
-       params.has('board')&&params.get('board')!=='all'||params.has('force')||params.has('archiveOnly')||
+       params.has('board')&&(params.getAll('board').length!==1||params.get('board')!=='all')||params.has('force')||params.has('archiveOnly')||
        ['limit','max','cursor','scope'].some(k=>params.getAll(k).length>1)||params.has('limit')&&params.has('max'))
       return json(res,{ok:false,error:'收盘扫描日期、范围或参数不符'});
     const size=params.get('limit')??params.get('max')??'50';

@@ -1152,6 +1152,17 @@ def build():
             '收盘观察复核与历史回测边界不符')
     partial.update(dict.fromkeys(['FN103','FN104'],observation_file))
     partial['C22']=score_file
+    matches_file,matches71=receipt('match-pages')
+    m71=matches71['counts']
+    require(matches71['day']=='2026-12-18' and matches71['live'] is False and matches71['allStrategies'] is False
+            and m71['roster']==m71['observed']+m71['unobserved']==5582
+            and m71['observed']==m71['evaluated']+m71['excludedByPolicy']+m71['invalidHistory']==5577
+            and set(matches71['roles'])=={'edit','view'} and matches71['roles']['edit']['retried']
+            and matches71['roles']['edit']['sha256']==matches71['roles']['view']['sha256']
+            and all(sum(r['pages'])==m71['matched']==215 and len(r['hits'])==6
+                    and sum(r['hits'])==r['totalSignals']==227 and r['rejections']==10
+                    for r in matches71['roles'].values()),'命中库分页跨批拒绝或累计计数不符')
+    partial['SYS42']=matches_file
     review_file,review70=receipt('source-review')
     require(review70['day']=='2026-12-18' and review70['scope']=='retained-provider-union'
             and review70['wholeMarketCertified'] is False and review70['live'] is False

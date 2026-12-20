@@ -211,7 +211,7 @@ test('cached quant, sector and matches reads expire a live ratio without changin
  const read=(t,archived)=>quantVolumeAtRead(scan,t,archived);
  assert.equal(read(now+15000).items[0].volumeRatio,2);
  const store=require('../src/core/v6-matches-snapshot').createV6MatchesSnapshotStore();
- assert.ok(store.publish({items:[{...row,quoteAt:1,receivedAt:1,volumeStats:{...row.volumeStats,quoteAt:1}}],
+ assert.ok(store.publish({items:[{...row,hit:[{id:2,text:'隔离量比样本'}],quoteAt:1,receivedAt:1,volumeStats:{...row.volumeStats,quoteAt:1}}],
   board:'all',totalScanned:1,asOf:now}).ok);
  for(const view of [read(now+15001).items[0],read(now+15001).sectorView[0].picks[0],
   read(now,true).items[0],store.page().items[0]]){

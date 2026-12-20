@@ -42,7 +42,7 @@ test('default home exposes each index original timestamp and single-source statu
  dom();const {renderAllOpportunities}=await api;
  const ctx=context({dashboard:{indices:[{code:'1.000001',price:3584.58,pct:-.5,quoteAt:Date.parse('2026-11-17T15:00:00+08:00'),quoteSource:'tencent-index'}]}});
  const view=renderAllOpportunities(ctx);assert.match(text(view),/3,584.58/);assert.match(text(view),/tencent-index/);assert.match(text(view),/单源观测/);assert.match(text(view),/报价时点待核验/);
- ctx.state={dashboard:{indices:[{code:'1.000001',price:3580,quoteSource:'sina'}]}};ctx.listeners[0]();
+ ctx.state={dashboard:{indices:[{code:'1.000001',price:3580,quoteSource:'sina'}]}};for(const update of ctx.listeners)await update();
  assert.doesNotMatch(text(view),/3,584.58|tencent-index/);assert.match(text(view),/报价时点待核验 · sina/);ctx.controller.abort();
 });
 test('aggregate unions pools, deduplicates without grafting quotes, keeps dates and evidence',async()=>{
@@ -149,7 +149,7 @@ test('aggregate pages the original six-rule snapshot without rescanning or mixin
  const {renderAllOpportunities}=await api;
  const {createV6MatchesSnapshotStore}=require('../src/core/v6-matches-snapshot');
  const store=createV6MatchesSnapshotStore();
- const publish=(base)=>store.publish({board:'all',totalScanned:120,asOf:Date.now(),items:Array.from({length:58},(_,i)=>({code:String(base+i),name:'分页证券'+i}))});
+ const publish=(base)=>store.publish({board:'all',totalScanned:120,asOf:Date.now(),items:Array.from({length:58},(_,i)=>({code:String(base+i),name:'分页证券'+i,hit:[{id:'2',text:'分页测试'}]}))});
  publish(600000);
  const ctx=context({trading:true}),calls=[];
  ctx.api=async url=>{
@@ -271,4 +271,38 @@ test('only an explicit editor action submits a pool recompute, with one request 
   ctx.state.trading=false;await compute.listeners.click();assert.equal(posts.length,1);
   ctx.controller.abort();
  }
+});
+
+test('single match pool keeps the original page and retries the same cursor after an inconsistent reply',async()=>{
+ dom();
+ const {renderOpportunities}=await api;
+ const {createV6MatchesSnapshotStore}=require('../src/core/v6-matches-snapshot');
+ const store=createV6MatchesSnapshotStore(),ctx=context({trading:true});
+ const published=store.publish({board:'all',totalScanned:60,asOf:Date.now(),
+  items:Array.from({length:52},(_,i)=>({code:String(600000+i),name:'分页证券'+i,hit:[{id:'2',text:'条件2'}]}))});
+ assert.ok(published.ok);
+ let change=page=>({...page,items:[{...page.items[0],code:'600000'},page.items[1]]});
+ const cursors=[];
+ ctx.api=async url=>{
+  const cursor=new URL(url,'http://localhost').searchParams.get('cursor')||'';
+  const page=store.page({limit:50,cursor});
+  if(!cursor)return page;
+  cursors.push(cursor);return change(page);
+ };
+ const view=renderOpportunities({sub:'matches'},ctx);
+ await tick();
+ const more=find(view,e=>e.tag==='button'&&text(e).includes('加载下一页'));
+ assert.equal(more.hidden,false);
+ await more.listeners.click();
+ assert.equal(more.hidden,false);assert.doesNotMatch(text(view),/分页证券51/);
+ change=p=>({...p,offset:0});
+ await more.listeners.click();
+ assert.equal(more.hidden,false);
+ change=p=>p;
+ await more.listeners.click();
+ assert.equal(new Set(cursors).size,1);
+ assert.equal(cursors.length,3);
+ assert.equal(more.hidden,true);
+ assert.match(text(view),/分页证券51/);
+ ctx.controller.abort();
 });
