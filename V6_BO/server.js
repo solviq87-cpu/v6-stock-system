@@ -31503,6 +31503,11 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if (full!==publicRoot && !full.startsWith(publicRoot+path.sep)) { res.writeHead(403); return res.end(); }
   fs.readFile(full, (err, data) => {
     if (err) { res.writeHead(404); return res.end('Not Found'); }
+    // Never send the archived controller's legacy authentication paths.
+    if (full.toLowerCase()===path.join(publicRoot,'assets','app.js').toLowerCase()) {
+      try { data=require('./src/server/legacy-controller')(data); }
+      catch { res.writeHead(503,{'Cache-Control':'no-store'}); return res.end('Legacy controller unavailable'); }
+    }
     // Keep the recovery file byte-identical. Both legacy aliases retain
     // the read-only publication client introduced in 904022c8.
     if (full===path.join(publicRoot,'mobile.html')) {

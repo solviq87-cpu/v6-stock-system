@@ -42,7 +42,13 @@ test('without a valid revision the editor cannot issue a new confirmation',async
  assert.equal(f.review,undefined);assert.equal(f.writes.length,0);
 });
 test('locking the desktop session invalidates pending source reads and clears the editor',async()=>{
- const src=fs.readFileSync(require.resolve('../public/assets/app.js'),'utf8');
+ const recover=fs.readFileSync(require.resolve('../public/assets/app.js'));
+ const render=require('../src/server/legacy-controller');
+ const served=render(recover);
+ assert.equal(require('node:crypto').createHash('sha256').update(served).digest('hex'),'4fd5d0adc107f7a1da96489f6be3bf96cebebf10083c715e21dd2eb70285bc77');
+ assert.deepEqual(render(served),served);
+ assert.throws(()=>render(recover.subarray(0,-1)),/Unknown/);
+ const src=served.toString('utf8');
  const nodes={srcEdit:{value:''},copySrcState:{textContent:'busy'},srcFile:{value:'themeMap.json'}};
  const lock={token:'local',unlocked:true};
  let release;
