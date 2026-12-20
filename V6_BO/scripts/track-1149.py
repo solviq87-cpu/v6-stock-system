@@ -1245,6 +1245,18 @@ def build():
              'C06':focus_file,'C19':news_file,'C05':charts_file,'ACT13':charts_file,
              'C24':study_file,'C40':study_file,'FN087':study_file,'C30':links_file}
     partial.update(dict.fromkeys(pool['originalIds'],pool_file))
+    omission_file,gap86=receipt('close-omissions')
+    diagnostic=gap86['diagnostic']
+    require(gap86['previous']==pool_file and gap86['snapshot']==pool['snapshotId'] and gap86['day']==pool['day']
+            and diagnostic['scope']=='close-omissions-only' and diagnostic['day']==pool['day']
+            and diagnostic['knownAt']>gap86['marketKnownAt']==pool['market']['knownAt']
+            and diagnostic['total']==pool['counts']['unobserved']==len(set(gap86['zeroVolume']))==5
+            and diagnostic['reasons']=={'no-volume':5} and gap86['short']==scan['shortHistories']
+            and not diagnostic['canTrade'] and not diagnostic['canNotify'] and gap86['pushCalls']==0
+            and [(r['role'],r['width']) for r in gap86['pages']]==[('edit',1440),('view',390)]
+            and all('缺有效成交量 5 只' in r['omissions'] and '不参与评分' in r['omissions'] for r in gap86['pages']),
+            '收盘样本排除分母、获知时间或页面核对缺失')
+    partial.update(dict.fromkeys(['EV14','POOL14'],omission_file))
     partial.update(dict.fromkeys(['FN038','FN039','FN043','C10','C27'],maintenance_file))
     partial.update(dict.fromkeys(['MD19','MD21'],price_file))
     partial.update(dict.fromkeys(['POOL05','POOL06','POOL07'],relay_file))

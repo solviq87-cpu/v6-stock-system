@@ -4,7 +4,7 @@ import {stockChartPeriods,isMinuteChart,historicalStockPeriod,stockMinutePeriod,
 import {computeOscillators} from './muse-oscillators.mjs';
 import {stockCloseBinding,closeStockUrl,checkCloseStock} from './stock-close-binding.mjs';
 import {mountFourteen} from './close-fourteen.mjs';
-import {digestUrl,digestFacts,bindScan,matchScopeText,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,scanFacts} from './close-scan-panel.mjs';
+import {digestUrl,digestFacts,bindScan,matchScopeText,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,scanFacts,scanOmissionFacts} from './close-scan-panel.mjs';
 import {writeWatch} from './account-write.mjs';
 import {SCAN_STAGE_LABELS as stages} from './producer-review-contract.mjs';
 import {historicalCandleChart as chart} from './historical-candle-chart.mjs';
@@ -1200,6 +1200,7 @@ export function renderOpportunities(route,ctx) {
    const meta=matchedCloseMarket(ctx.state);
    updateReadout(proof,...(meta?[h('section',{class:'fy-panel fy-stack','data-close-market-batch':meta.snapshotId},
     h('h2',{},'同批收盘扫描回执'),h('p',{},scanFacts(meta)),
+    meta.counts.unobserved?h('p',{},scanOmissionFacts(ctx.state)):null,
     h('p',{},'收盘批次 '+meta.snapshotId+' · 六条件收盘复算。趋势扫描结果见上方原池。'),
     button('查看本批六条件与命中',()=>ctx.navigate('opportunities','matches'),'quiet'))]:[]));
   }

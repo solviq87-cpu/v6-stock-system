@@ -8120,7 +8120,7 @@
       "references": [
         "复核池14"
       ],
-      "reviewProof": "fayo-1149-pool-workspaces.json",
+      "reviewProof": "fayo-1149-close-omissions.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -9382,6 +9382,7 @@
     {
       "id": "EV14",
       "signed": false,
+      "reviewProof": "fayo-1149-close-omissions.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },

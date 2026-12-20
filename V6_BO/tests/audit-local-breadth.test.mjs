@@ -54,3 +54,28 @@ test('read-only archive verifies reported totals and never supplies live or othe
   writeFileSync(file,JSON.stringify({...report,snapshot:{...report.snapshot,date:'2025-03-04'}}));
   assert.equal(localCloseBreadth(state,dir),null);
 });
+
+test('late exclusions are derived from bounded original rows and never backdated into the market inputs',async t=>{
+  const {scanOmissionFacts}=await import('../public/nova/close-scan-panel.mjs');
+  const dir=mkdtempSync(join(tmpdir(),'fayo-late-exclusions-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const members=Array.from({length:4001},(_,i)=>({code:String(600000+i)}));
+  const membership={entries:members,rosterComplete:true,source:'sina-hs_a',
+    fetchedAt:quoteAt+90000,coverage:{expectedTotal:members.length}};
+  const records=members.map(({code})=>({...quotes[0],code,priceBasis:'unadjusted',amountUnit:'CNY'}));
+  const late={...records.pop(),volume:0,receivedAt:quoteAt+180000};
+  const report={...auditClose(membership,[...records,late],day),roster:membership,excludedQuotes:[late]};
+  report.omitted[late.code]='no-quote';
+  writeFileSync(join(dir,day+'.json'),JSON.stringify(report));
+  const state={closeSession:{day,archiveOnlyRead:true},marketClock:{trading:false}};
+  const m=localCloseBreadth(state,dir);
+  assert.equal(m.knownAt,quoteAt+90000);
+  assert.equal(m.omissionReview.knownAt,late.receivedAt);
+  assert.deepEqual(m.omissionReview.reasons,{'no-volume':1});
+  state.closeScan={market:m,day,knownAt:m.knownAt,counts:{observed:4000,roster:4001,unobserved:1},
+    historicalOnly:true,canTrade:false,canNotify:false,liveCertified:false,decisionUsable:false};
+  const display=changes=>scanOmissionFacts({...state,localCloseBreadth:{...m,omissionReview:{...m.omissionReview,...changes}}});
+  assert.match(display({}),/缺有效成交量 1 只/);
+  for(const change of [{knownAt:Date.now()+60000},{day:'2025-03-02'},{total:2},{reasons:{'no-volume':0}},{canTrade:true}])
+    assert.match(display(change),/原因待核验/);
+});

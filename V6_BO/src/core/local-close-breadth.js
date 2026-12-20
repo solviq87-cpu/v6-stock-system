@@ -63,14 +63,22 @@ function localCloseBreadth(state, directory) {
         summary.canTrade !== false || summary.canNotify !== false || summary.fullMarketVerified !== false)
       return null;
     const quotes = [...snapshot.stocks,...excludedQuotes];
-    const {summary:b,snapshot:verified} = auditClose(roster,quotes,day);
+    const {summary:b,snapshot:verified,omitted} = auditClose(roster,quotes,day);
     const byCode = new Map(verified.stocks.map(q => [q.code,q]));
     if (!b.usable || b.observed !== snapshot.stocks.length || b.omittedCount !== excludedQuotes.length ||
         !['date','source','observed','universeSize','observedAmount','amountObserved','up','down','flat']
           .every(k => summary[k] === b[k]) ||
         snapshot.stocks.some(q => !byCode.has(q.code) || q.canTrade !== false || q.canNotify !== false ||
           q.priceBasis !== 'unadjusted' || q.amountUnit !== 'CNY' || q.pctChange !== q.pct)) return null;
-    const value = Object.freeze({kind:'local-close-breadth',day,scope:'沪深北 A 股有量样本',
+    // An excluded quote can arrive after the last usable one. Keep this
+    // diagnostic separate from the historical market and strategy clocks.
+    const reasons = {};
+    for (const reason of Object.values(omitted)) reasons[reason]=(reasons[reason]||0)+1;
+    const omissionReview = excludedQuotes.length && excludedQuotes.every(q=>
+      Number.isSafeInteger(q.receivedAt)&&q.receivedAt>0&&q.receivedAt<=Date.now()) ?
+      Object.freeze({scope:'close-omissions-only',day,knownAt:Math.max(roster.fetchedAt,...excludedQuotes.map(q=>q.receivedAt)),
+        total:b.omittedCount,reasons:Object.freeze(reasons),canTrade:false,canNotify:false}) : null;
+    const value = Object.freeze({kind:'local-close-breadth',omissionReview,day,scope:'沪深北 A 股有量样本',
       source:'腾讯收盘行情 · 新浪名册',observed:b.observed,total:b.universeSize,
       adv:b.up,dec:b.down,flat:b.flat,upLimit:null,downLimit:null,
       amountYuan:b.amountObserved === b.observed ? b.observedAmount : null,

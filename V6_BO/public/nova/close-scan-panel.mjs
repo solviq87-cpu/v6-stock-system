@@ -135,9 +135,27 @@ export function checkedPage(path,meta,p,offset=0){
  }
  return p;
 }
+export function scanOmissionFacts(state){
+ const meta=matchedCloseMarket(state),r=state?.localCloseBreadth?.omissionReview;
+ if(!meta||!meta.counts.unobserved)return '';
+ const unknown='名册中未纳入有量样本 '+meta.counts.unobserved+' 只，原因待核验。';
+ const labels={'no-volume':'缺有效成交量','wrong-day-or-clock':'交易日或时点不符',
+  'invalid-or-incomparable':'原行情不可比','no-quote':'缺报价'};
+ if(r?.scope!=='close-omissions-only'||r.day!==meta.day||r.canTrade!==false||r.canNotify!==false||
+    !Number.isSafeInteger(r.knownAt)||r.knownAt<Date.parse(meta.day+'T15:00:00+08:00')||r.knownAt>Date.now()||
+    r.total!==meta.counts.unobserved||r.total!==meta.market.total-meta.market.observed||
+    !r.reasons||typeof r.reasons!=='object'||Array.isArray(r.reasons))return unknown;
+ const entries=Object.entries(r.reasons);
+ if(!entries.every(([k,n])=>Object.hasOwn(labels,k)&&Number.isSafeInteger(n)&&n>0)||
+    entries.reduce((sum,[,n])=>sum+n,0)!==r.total)return unknown;
+ return '名册中未纳入有量样本 '+r.total+' 只 · '+entries.map(([k,n])=>labels[k]+' '+n+' 只').join(' · ')+
+   '。原因核对截至北京时间 '+new Date(r.knownAt+28800000).toISOString().slice(0,19).replace('T',' ')+
+   '，仅供事后核对，不参与评分。补齐同日可比行情后再复核。';
+}
 export function scanFacts(meta){
  const c=meta.counts;
  return meta.day+' 收盘复算 · 行情 '+c.observed+'/'+c.roster+' · 日线通过 '+c.evaluated+' · 缺失 '+c.missingHistory+' · 不符 '+c.invalidHistory+
+  ' · 按原规则排除 '+c.excludedByPolicy+' · 板块范围外 '+c.outsideBoard+' · 缺流通市值 '+c.missingCapital+
   ' · 全市场两日换手输入 '+c.marketTurnoverInputs+'/'+c.observed+' · 预筛换手输入 '+c.turnoverInputs+'/'+c.prescreened+
   ' · '+(c.matched?'已知命中 '+c.matched:'尚无已核实命中')+' · 预筛中已评分 '+c.scored+'/'+c.prescreened+' · 只读，未完成全市场认证';
 }
@@ -185,6 +203,11 @@ export function mountScan(root,state,path,read,select,restore=null,signal=null){
    '% · 新浪 '+r.sinaTurnover+'% · 采用'+(r.selectedSource==='ths'?'同花顺':'腾讯')+' '+r.turnover+
    '% · 第 '+r.page+' 页 · 摘要 '+r.rawHash));
   panel.insertBefore(toggle,list);panel.insertBefore(detail,list);
+ }
+ if(meta.counts.unobserved){
+  const note=element('p',scanOmissionFacts(state));
+  note.dataset.closeOmissions='';
+  panel.insertBefore(note,list);
  }
  const leaders=sectorFacts(meta);
  if(leaders)panel.insertBefore(element('p',leaders),list);
@@ -348,7 +371,11 @@ export function bindScan(root,ctx,path){
  function sync(){
   const state=ctx.state,meta=state?.closeScan;
   const key=closeUrl(path,state,meta?.day)&&meta.snapshotId&&[meta.day,meta.snapshotId,meta.knownAt].join('|');
-  if(key===generation)return;
+  if(key===generation){
+   const note=host.querySelector('[data-close-omissions]');
+   if(note)note.textContent=scanOmissionFacts(state);
+   return;
+  }
   controller?.abort();
   generation=key;
   host.replaceChildren();
