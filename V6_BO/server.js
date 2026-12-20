@@ -7277,6 +7277,7 @@ function publishFastStockMoves(plan, rows, now, timing) {
       return !!pair&&item.baseAt===pair.baseAt&&item.baseRecordId===pair.baseRecordId&&item.recordId===pair.recordId;
     });
   }
+  if(plan.confirmation)moves.confirmation=marketMoves.confirmation=plan.confirmation;
   marketMoves.speedRecovered=plan.speedRecovered??0;
   marketMoves.speedProbes=(plan.speedCodes?.length??0)+marketMoves.speedRecovered;
   marketMoves.speedContinued=follow.codes.length;
@@ -7523,13 +7524,13 @@ async function tick() {
     const requestedCodes = new Set(plan.strategyCodes);
     for (const code of S.inflowHistory.keys()) if (!requestedCodes.has(code)) S.inflowHistory.delete(code);
     const startedAt = Date.now();
-    const rejected=new Map(),conflictTicks=[];
+    const rejected=new Map(),conflictTicks=[],dispatches=new WeakMap();
     let snaps;
     try { snaps = await trace.async('market.snapshot',async span=>{
       const visibleCodes=new Set(codes);
       const disputesEndpoint=row=>visibleCodes.has(row.code)&&
         (observeFastStockMoves.disputesEndpoint(row)||observeMarketFastStockMoves.disputesEndpoint(row));
-      const load=(symbols,privateOnly)=>em.fetchBatchSnapshot(symbols,{monitor:true,rejected,conflictTicks,privateOnly,disputesEndpoint});
+      const load=(symbols,privateOnly)=>em.fetchBatchSnapshot(symbols,{monitor:true,rejected,conflictTicks,dispatches,privateOnly,disputesEndpoint});
       try {
         const rows=owner?await owner.collectFocus(codes,personal,load):await load(codes,[]);
         if(!Array.isArray(rows)||!rows.length)span.mark('unknown','SOURCE_UNAVAILABLE');
@@ -7556,7 +7557,7 @@ async function tick() {
       const current=S.stocks===stockRows&&stockAt===S.stocksAt&&stockVersion===S.stocksVersion&&
         publication===S.marketAcquisition&&(!publication||publication.snapshotVersion===stockVersion);
       const latestRoster=originalMembers?currentFocusRoster(now):null;
-      const {withdrawn,unconfirmed}=reviewDiscoveryNominations(plan,snaps,{startedAt,now,rejected,conflictTicks,
+      const {withdrawn,unconfirmed,missingDispatch}=reviewDiscoveryNominations(plan,snaps,{startedAt,now,rejected,conflictTicks,dispatches,
         publication:current?{rows:stockRows,receivedAt:stockAt,originalMembers,rosterCodes:latestRoster?.codes,
           speedCurrent:!!latestRoster}:null});
       plan.withdrawnNominations=[...withdrawn,...unconfirmed.filter(code=>rejected.has(code))];
@@ -7575,6 +7576,10 @@ async function tick() {
       plan.speedCodes=plan.speedCodes.filter(code=>!requestedCodes.has(code));
       for(const code of plan.speedCodes)transportOnly.add(code);
       plan.speedRecovered=recovered.length;
+      const nominations=[...plan.discoveryNominations.keys()];
+      const admitted=nominations.filter(code=>requestedCodes.has(code)).length;
+      plan.confirmation=Object.freeze({checkedAt:now,nominated:nominations.length,admitted,
+        withdrawn:withdrawn.length,pending:nominations.length-admitted-withdrawn.length,missingDispatch});
     }
     publishFastStockMoves(plan, snaps, now, {startedAt,rejected,conflictTicks});
     const watchQuotes=transportOnly.size?snaps.filter(q=>!transportOnly.has(q.code)):snaps;

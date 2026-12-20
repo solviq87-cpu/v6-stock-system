@@ -969,3 +969,39 @@ test('paged EM scan rejects unsuccessful or simulated envelopes before normaliza
   assert.deepEqual(events[0],level==='row'?[['000002'],'returned']:[[],'invalid']);
  }
 });
+
+test('focus cannot confirm with an already dispatched shared request even within the same millisecond',async()=>{
+ const a=new WeakMap(),b=new WeakMap();
+ let joined;
+ const read=dispatches=>h.api.fetchBatchSnapshot(['000001'],{monitor:true,dispatches});
+ const h=fixture({respond:()=>{
+   if(!joined)joined=read(b);
+   return {body:JSON.stringify({data:{diff:[{f12:'000001',f2:10,f124:epoch/1000,wire:{startedAt:epoch}}]}})};
+ }});
+ const [first]=await read(a),[second]=await joined;
+ assert.equal(h.starts.length,1);
+ assert.equal(a.get(first),epoch);
+ assert.equal(second.receivedAt,first.receivedAt);
+ assert.equal(b.has(second),false);
+ const fresh=read(b);
+ await h.advance(1000);
+ const [later]=await fresh;
+ assert.equal(b.get(later),epoch+1000);
+ assert.equal(b.has(JSON.parse(JSON.stringify(later))),false);
+});
+
+test('focus dispatch witness follows the selected Tencent or curl response after budget admission',async()=>{
+ for(const backup of ['tencent','curl']){
+  const fields=Object.assign(Array(50).fill(''),{1:'stock',2:'000001',3:'10',30:'20261113100000'});
+  const h=fixture({respond:url=>url.includes('gtimg')?{body:'v_sz000001="'+fields.join('~')+'";'}:
+    {body:backup==='curl'?'{}':'{"data":{"diff":[]}}'},
+    curlResponse:()=>({status:200,body:JSON.stringify({data:{diff:[{f12:'000001',f2:10,f124:epoch/1000}]}})})});
+  const dispatches=new WeakMap();
+  const read=h.api.fetchBatchSnapshot(['000001'],{monitor:true,dispatches});
+  await h.advance(3000);
+  const [row]=await read;
+  assert.equal(row.quoteSource,backup==='curl'?'eastmoney':'tencent');
+  assert.equal(h.starts.length,2);
+  assert.equal(dispatches.get(row),epoch+h.starts[1].at);
+ }
+});

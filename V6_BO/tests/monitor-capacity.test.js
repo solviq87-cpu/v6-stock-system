@@ -22,7 +22,10 @@ function monitor(n, respond = requested => requested.map(code => ({ code, price:
     ingestPx(rows) { ingested.push(Array.from(rows, row => row.code)); },
     em: { async fetchBatchSnapshot(requested, options) {
       requests.push(Array.from(requested));
-      return respond(requested, options);
+      const sent=c.Date.now();
+      const rows=await respond(requested, options);
+      if(Array.isArray(rows))for(const row of rows)if(row&&typeof row==='object'&&!options.dispatches.has(row))options.dispatches.set(row,sent);
+      return rows;
     } }
   });
   const a = source.indexOf('const observeFastStockMoves =');
@@ -609,7 +612,7 @@ test('a returning f22 cannot promote a superseded public probe into strategies o
 test('public-only nominations need a distinct later source tick from the planned read before strategy admission',async()=>{
  const {supplementQuoteFields}=require('../src/core/quote-observation-view');
  for(const probe of [false,true])for(const scenario of ['new','same-price','same-time','older','prior-receipt','replay',
-   'duplicate','conflict','rejected','resolved','wrong-code','missing','expired','exact-limit','previous-f22','expired-nomination','membership','lost-roster','roster-version','unverified']){
+   'duplicate','conflict','rejected','resolved','wrong-code','missing','expired','exact-limit','previous-f22','before','after','absent','expired-nomination','membership','lost-roster','roster-version','unverified']){
   if(!probe&&scenario==='previous-f22')continue;
   const {code,batch,receipt}=speedObservation(now);
   const native={speed:1.5,speedStatus:'reported',quoteSource:'eastmoney'};
@@ -621,6 +624,9 @@ test('public-only nominations need a distinct later source tick from the planned
    assert.equal(options.monitor,true);
    at+=scenario==='expired'?15001:scenario==='expired-nomination'?90001:scenario==='exact-limit'?15000:3000;
    const row=receipt(at,native);
+   if(scenario==='before')options.dispatches.set(row,now-1);
+   if(scenario==='after')options.dispatches.set(row,at+1);
+   if(scenario==='absent')options.dispatches.set(row,null);
    if(scenario==='same-price')row.price=batch.rows[0].price;
    if(scenario==='same-time')row.quoteAt=now-2000;
    if(scenario==='older')row.quoteAt=now-5000;
@@ -659,6 +665,10 @@ test('public-only nominations need a distinct later source tick from the planned
   assert.deepEqual(h.requests,[[code]],label);
   assert.deepEqual(h.ingested,[expected],label);
   assert.deepEqual(Array.from(h.c.monitorCodes),expected,label);
+  const review=h.c.S.marketFastStockMoves.confirmation;
+  assert.equal(review.admitted,Number(accepted),label);
+  assert.equal(review.admitted+review.pending+review.withdrawn,1,label);
+  if(['before','after','absent'].includes(scenario))assert.equal(review.missingDispatch,1,label);
   assert.equal(h.c.S.marketFastStockMoves.speedRecovered,Number(probe&&accepted),label);
   assert.equal(h.c.S.marketFastStockMoves.requested,1,label);
   if(['membership','lost-roster','roster-version','unverified','rejected'].includes(scenario))

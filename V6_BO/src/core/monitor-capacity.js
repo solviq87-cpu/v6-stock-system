@@ -304,10 +304,11 @@ function discoveryIdentity(row){
 // A new receipt can describe an old source tick. Recheck the exact public
 // nomination after transport and compare source clocks before any promotion.
 // No replacement price, additional request, or extension of either deadline.
-function reviewDiscoveryNominations(plan,rows,{publication,startedAt,now,rejected,conflictTicks=[]}){
+function reviewDiscoveryNominations(plan,rows,{publication,startedAt,now,rejected,dispatches,conflictTicks=[]}){
   const wanted=plan.discoveryNominations,withdrawn=[],unconfirmed=[];
+  let missingDispatch=0;
   if(!stablePublicationSlots(publication?.rows)||!validTime(startedAt)||startedAt<publication.receivedAt||
-     !validTime(now)||startedAt>now)return {withdrawn:[...wanted.keys()],unconfirmed};
+     !validTime(now)||startedAt>now)return {withdrawn:[...wanted.keys()],unconfirmed,missingDispatch};
   const probes=new Set(plan.speedCodes);
   const base=uniqueRows(publication.rows,wanted);
   // The existing cache is restricted to immutable, primitive publications.
@@ -333,11 +334,15 @@ function reviewDiscoveryNominations(plan,rows,{publication,startedAt,now,rejecte
       withdrawn.push(code);
       continue;
     }
-    if(!row||rejected?.has(code)||conflictTicks.some(t=>t?.code===code&&(!validTime(t.quoteAt)||t.quoteAt>=row.quoteAt))||
-      row.receivedAt<startedAt||row.quoteAt<=prior.quoteAt||
+    const dispatched=row&&dispatches?.get(row);
+    const verified=row&&validTime(dispatched)&&dispatched>=startedAt&&validTime(row.receivedAt)&&
+      dispatched<=row.receivedAt&&row.receivedAt<=now;
+    if(row&&!verified)missingDispatch++;
+    if(!verified||rejected?.has(code)||conflictTicks.some(t=>t?.code===code&&(!validTime(t.quoteAt)||t.quoteAt>=row.quoteAt))||
+      row.quoteAt<=prior.quoteAt||
       !probe&&(row.priceBasis!=='unadjusted'||!quoteUseEligibility(row,now).canNotify))unconfirmed.push(code);
   }
-  return {withdrawn,unconfirmed};
+  return {withdrawn,unconfirmed,missingDispatch};
 }
 // A four-input observation remains transport-only. Only a new, valid f22
 // and ALL the original discovery conditions can restore the ordinary path.

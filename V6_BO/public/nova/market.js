@@ -861,8 +861,15 @@ export function fastMovesPanel(state,ctx,auctionOnly,expanded){
   (c.intervalMs===null||valid(c.intervalMs))&&[...counts,...pairs,'overAge'].every(k=>valid(c[k]))&&
   sum(counts)+data.observed===data.requested&&sum(pairs)===data.observed&&c.overAge+c.withinTarget<=data.observed&&
   (!c.withinTarget||c.intervalMs>0&&c.intervalMs<=c.targetMs);
+ const review=data.confirmation;
+ const reviewed=review&&review.checkedAt===data.checkedAt&&
+  [review.nominated,review.admitted,review.pending,review.withdrawn,review.missingDispatch].every(valid)&&
+  review.nominated>0&&review.nominated<=data.requested&&review.missingDispatch<=review.pending&&
+  review.nominated===review.admitted+review.pending+review.withdrawn;
  const timing=coherent?h('details',{class:'fy-details','data-fast-section':'cadence',open:expanded.has('cadence')},
   h('summary',{},'5 秒监控核对 · '+(!data.requested?'未请求证券':c.intervalMs===null?'缺前轮':c.withinTarget+' / '+data.requested+' 只符合本轮条件')),
+  reviewed&&h('p',{},(cached?'历史轮次':'本轮')+'公开提名 '+review.nominated+' 只，复核准入 '+review.admitted+
+   '，撤回 '+review.withdrawn+'，待核 '+review.pending+'。其中 '+review.missingDispatch+' 只回包缺少本轮请求发起凭据。准入仅表示可进入策略判断。'),
   h('p',{},'同一时段相邻两轮完成间隔 '+(c.intervalMs===null?'未知':c.intervalMs+' 毫秒')+'。同股同源报价须前进，报价间隔、本轮报价年龄和两轮完成间隔均不超过 5 秒。'),
   h('p',{},'有效报价中，重复时点 '+c.unchanged+'，间隔超标 '+c.longInterval+'，其余不可比较或不符合 '+c.unpaired+'。其中报价年龄超过 5 秒 '+c.overAge+'（不重复计数）。'),
   h('p',{},'未返回 '+c.noRow+'，重复行 '+c.duplicate+'，冲突 '+c.conflict+'，到达已超 15 秒 '+c.staleAtReceipt+'，等待后超 15 秒 '+c.expiredWaiting+'，其余无效 '+c.invalid+'。'),

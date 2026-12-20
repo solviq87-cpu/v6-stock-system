@@ -389,6 +389,7 @@ function createMarketRequestGovernor({
         // next interval from the later timestamp, not from preparation.
         bucket.lastStartAt=Math.max(bucket.lastStartAt,wireAt);
         wireStart=elapsedClock.now();transport=kind;bucket.measurement.transports[kind].attempts++;
+        return wireAt;
       },
       // Native fetch is not a node-https or curl measurement.
       fetchStart(){

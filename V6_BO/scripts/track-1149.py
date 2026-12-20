@@ -1140,6 +1140,12 @@ def build():
             '收盘观察复核与历史回测边界不符')
     partial.update(dict.fromkeys(['FN103','FN104'],observation_file))
     partial['C22']=score_file
+    dispatch_file,dispatch=receipt('focus-dispatch')
+    require(dispatch['requested']==dispatch['invalid']==5577 and dispatch['observed']==0
+            and dispatch['sourceDate']=='2026-12-18' and dispatch['live'] is False
+            and dispatch['panel']==dict(archive=True,controlled=True,inconsistent=True,unrelated=True),
+            '异动复核跨日回放或页面口径不符')
+    partial.update(dict.fromkeys(['MD29','MD30'],dispatch_file))
     partial.update(dict.fromkeys(['FN008','POOL22','FD116'],short_close_file))
     partial['FN078']=capture_file
     partial.update(dict.fromkeys(['FN081','RT081'],directory_read_file))
