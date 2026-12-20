@@ -1407,8 +1407,29 @@ def build():
             and [(p['entry'],p['focus'],p['width'],p['role'],p['opened']) for p in limit111['paths']]==[
                 ('/','REVIEW02',1440,'edit','002045'),('/m','REVIEW03',390,'view','002045')]
             and limit111['paths'][1]['ladderLink'] and limit111['notifications']==0,'专题池来源、分档或目录接线不符')
+    continuation_file,continuation112=receipt('closing-continuation')
+    down112=continuation112['supplement']['down']
+    prev112=continuation112['supplement']['yesterday']
+    require(continuation112['snapshot']==pool['snapshotId'] and continuation112['day']==pool['day']
+            and [(p['width'],p['role'],p['target'],p['opened']) for p in continuation112['paths']]==[
+                (1440,'edit','REVIEW04','000656'),(390,'view','REVIEW05','002045')]
+            and continuation112['notifications']==0,'跌停及晋级目录不一致')
+    for group,size in [(down112,12),(prev112,48)]:
+        require(group['source']=='eastmoney' and group['day']==pool['day'] and group['status']=='matched'
+                and group['count']==group['total']==size==len(group['items'])==len(set(x['code'] for x in group['items']))
+                and group['complete'] and group['historicalOnly'] and not group['canTrade'] and not group['canNotify']
+                and re.fullmatch('[a-f0-9]{64}',group['packetHash'])
+                and all(x['day']==pool['day'] and x['quoteAt']<=x['receivedAt']<=group['knownAt']
+                        and abs(x['pct']-x['reportedPct'])<=.011 for x in group['items']),'收盘专题池原件或双源比对不一致')
+    require(prev112['promotion']['previousDay']=='2026-12-17'
+            and [(x['level'],x['total'],x['promoted']) for x in prev112['promotion']['stages']]==[(4,1,0),(3,1,0),(2,6,2),(1,40,8)]
+            and {x['code']:x['previousLevel']+1 for x in prev112['items'] if x['price']==x['limitUpPrice']}==
+                {k:r['limitUpDays'] for k,r in sealed111.items() if r['limitUpDays']>1}
+            and all(x['limitDown'] and x['days']>0 and x['industry'] and x['pct']<0 for x in down112['items']),
+            '晋级明细与原50只封板池不符或跌停缺字段')
     batch={}
     for ids,file,reason in [
+        (['REVIEW05'],continuation_file,'原目录双端核对，东财昨日涨停表现池48只同日腾讯逐股收盘价一致。一进二8/40，二进三2/6，更高两档各0/1。晋级代码与原封板池10只连板一致。未借用同花顺不同口径。'),
         (['REVIEW02','REVIEW03'],limit_file,'原复盘中心双入口，东财封板50只、炸板17只均与腾讯同日收盘逐股核对。涨停原因单列同花顺，首末封与开板按厂商原报。限专题池及历史口径，不认证盘中时点或全市场覆盖。'),
         (['C13'],session_file,'同一浏览器双页编辑转为已授权观看，扣留的真实深度报告返回后不可见，两页退出清空。另有原撤权回读。未绑定号码，FD052 未计实值。'),
         (['C36'],session_file,'两页本机亮暗双向同步，退出后保留，独立浏览器配置无此偏好。结合双宽双身份原普通与专业模式、跟随系统及重载实测。不声称云同步或真机。'),
@@ -1700,6 +1721,7 @@ def build():
             '来源复盘双身份或受控更新证据不符')
     partial.update(dict.fromkeys(['REVIEW02','REVIEW06'],review_file))
     partial['REVIEW05']=limit_file
+    partial['REVIEW04']=continuation_file
     dispatch_file,dispatch=receipt('focus-dispatch')
     require(dispatch['requested']==dispatch['invalid']==5577 and dispatch['observed']==0
             and dispatch['sourceDate']=='2026-12-18' and dispatch['live'] is False

@@ -1,4 +1,4 @@
-import {verifyPairedPools} from './review-pool-contract.mjs';
+import {verifyPairedPools,checkedSupplement} from './review-pool-contract.mjs';
 import {indexReceiptRows} from './reference-index-read.mjs';
 import {newsRiskFacts} from './news-risk-receipt.mjs';
 import {stockChartPeriods,isMinuteChart,historicalStockPeriod,stockMinutePeriod,dailyCandleReceipt} from './stock-chart-periods.mjs';
@@ -1105,18 +1105,33 @@ function reviewPoolDetails(r,day,ctx){
  }
  const pool=(id,label,kind)=>h('details',{class:'fy-details','data-review-pool':id},
   h('summary',{},label+' · '+r[kind]+' 只'),r.items.filter(x=>x.kind===kind).map(record));
+ const down=checkedSupplement(r,'down'),prior=checkedSupplement(r,'yesterday');
+ const evidence=data=>note('东财 · '+day+' · 逐股对照腾讯收盘 · 可知时间 '+dateTime(data.knownAt)+' · 原件 '+data.packetHash.slice(0,12));
+ const decline=h('details',{class:'fy-details','data-review-pool':'REVIEW04'},
+  h('summary',{},'跌停分析 · '+(down.issue?'待核':down.count+' 只')),down.issue?note(down.issue):
+  [evidence(down),note('行业名称按来源原样展示。原池未提供经核实的跌停原因，行业归属不能解释个股跌停。'),
+   down.items.map(x=>h('article',{class:'fy-item','data-down-code':x.code},
+    button(x.code+' '+x.name,()=>open(x),'quiet'),
+    h('p',{},(x.industry||'行业待核')+' · 连续跌停 '+x.days+' 天 · 开板 '+x.opened+' 次 · 末封 '+x.lastSealTime),
+    h('small',{},'腾讯收盘 '+format(x.price)+' 元 · '+percent(x.pct)+' · '+dateTime(x.quoteAt))))]);
  const ladder=h('details',{class:'fy-details','data-review-pool':'REVIEW05'},
   h('summary',{},'连板梯队 · '+(tiers?tiers.length+' 档':'待核')),
-  note('仅按当日原池连板高度分档。跨日晋级须核对上一交易日原池，不能用当日梯队倒推晋级率。'),
+  prior.issue?note('跨日晋级待核 · '+prior.issue):[evidence(prior),
+   note('昨日涨停表现池 · '+prior.promotion.previousDay+' 封板 '+prior.count+' 只 · 按昨日板次核对今日晋级'),
+   prior.promotion.stages.map(s=>h('details',{class:'fy-details','data-stage':s.level},
+    h('summary',{},s.level+' 进 '+(s.level+1)+' · '+s.promoted+'/'+s.total),
+    prior.items.filter(x=>x.previousLevel===s.level).map(x=>h('div',{class:'fy-item','data-prior-code':x.code},
+     button(x.code+' '+x.name,()=>open(x),'quiet'),
+     h('small',{},(x.currentLevel?'晋级至 '+x.currentLevel+' 板':'未晋级')+' · 收盘 '+format(x.price)+' 元 · 涨停价 '+format(x.limitUpPrice)+' 元')))))],
   tiers?tiers.map(t=>h('div',{class:'fy-item','data-review-level':t.boards},h('strong',{},t.boards+' 板 · '+t.count+' 只'),
     t.codes.map(code=>button(code+' '+byCode.get(code).name,()=>open(byCode.get(code)),'quiet')))):
    note('原封板池 '+r.unknownLevel+' 只缺少连板高度，无法核对完整梯队。'));
  return h('div',{class:'fy-stack'},note('东财专题池 · '+day+' · 原池接收 '+dateTime(r.poolReceivedAt)+
   ' · 封板率 '+r.sealed+'/'+r.items.length+'（'+format(r.sealRate*100)+'%） · 炸板率 '+r.broken+'/'+r.items.length+'（'+format(100*r.broken/r.items.length)+'%）。仅核对历史收盘，首封、末封和板次按来源展示，未核实盘中时点或全市场覆盖。'),
-  pool('REVIEW02','涨停池','sealed'),pool('REVIEW03','炸板池','broken'),ladder);
+  pool('REVIEW02','涨停池','sealed'),pool('REVIEW03','炸板池','broken'),decline,ladder);
 }
 function limitPoolCloseReceipt(ctx){
- const target=globalThis.location?.hash?.match(/^#\/pulse\/review-details\?focus=(REVIEW0[235])$/)?.[1];
+ const target=globalThis.location?.hash?.match(/^#\/pulse\/review-details\?focus=(REVIEW0[2345])$/)?.[1];
  let requested=false;
  const status=h('p',{role:'status',class:'fy-muted'}),details=h('div');
  const read=button('读取收盘封板核对',async()=>{

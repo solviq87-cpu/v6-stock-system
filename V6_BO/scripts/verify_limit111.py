@@ -49,7 +49,7 @@ def verify(browser,base,password,root):
                 assert x['limitUpPrice']==raw['limitUpPrice']
         for n,kind in [('02','sealed'),('03','broken')]:
             group=panel.locator('[data-review-pool=REVIEW'+n+']')
-            group.locator('summary').click()
+            group.locator(':scope > summary').click()
             texts=group.locator('article').all_inner_texts()
             assert len(texts)==len(original[kind]['records'])
             for text,r in zip(texts,original[kind]['records'],strict=True):
@@ -57,13 +57,13 @@ def verify(browser,base,password,root):
                 assert r['firstSealTime'] in text.replace(':','')
                 if kind=='sealed':
                     assert reasons[r['symbol']]['text'] in text
-            group.locator('summary').click()
+            group.locator(':scope > summary').click()
         ladder=panel.locator('[data-review-pool=REVIEW05]')
         if role=='view':
             directory('REVIEW05')
             expect(ladder).to_have_attribute('open','')
         else:
-            ladder.locator('summary').click()
+            ladder.locator(':scope > summary').click()
         for t in pair['tiers']:
             height=t['boards']
             codes=[r['symbol'] for r in original['sealed']['records'] if r['consecutiveLimits']==height]

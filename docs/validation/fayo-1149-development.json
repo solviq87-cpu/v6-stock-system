@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 816,
-    "已完成开发、等待集成": 157,
+    "已完成开发及验证": 817,
+    "已完成开发、等待集成": 156,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 184,
     "外部条件阻断": 64
@@ -153,7 +153,6 @@
         "R19",
         "R23",
         "REVIEW04",
-        "REVIEW05",
         "REVIEW06",
         "REVIEW07",
         "REVIEW08",
@@ -435,7 +434,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 363,
+  "candidateVerified": 364,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -8371,6 +8370,7 @@
     {
       "id": "REVIEW04",
       "signed": false,
+      "reviewProof": "fayo-1149-closing-continuation.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -8378,8 +8378,9 @@
       "id": "REVIEW05",
       "signed": false,
       "reviewProof": "fayo-1149-pool-review.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-closing-continuation.json",
+      "state": 1,
+      "basis": "原目录双端核对，东财昨日涨停表现池48只同日腾讯逐股收盘价一致。一进二8/40，二进三2/6，更高两档各0/1。晋级代码与原封板池10只连板一致。未借用同花顺不同口径。"
     },
     {
       "id": "REVIEW06",

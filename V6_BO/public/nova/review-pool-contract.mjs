@@ -110,3 +110,45 @@ export function verifyPairedPools(r,day){
  if(invalid(ladder))throw Error('连板梯队与封板原池不一致');
  return r.tiers;
 }
+
+// Verify the new evidence separately so one unavailable pool cannot erase the other.
+export function checkedSupplement(pair,kind){
+ const data=pair.supplement?.[kind],day=pair.day;
+ if(!data||data.status==='missing')return {issue:'缺少同日来源档案'};
+ const failed={issue:'来源、时点或逐股核对未通过'};
+ if(data.status!=='matched'||data.day!==day||data.historicalOnly!==true||data.canNotify!==false||
+    data.canTrade!==false||data.source!=='eastmoney'||data.complete!==true||
+    !/^[a-f0-9]{64}$/.test(data.packetHash)||!Number.isSafeInteger(data.receivedAt)||
+    data.receivedAt<Date.parse(day+'T15:00:00+08:00')||data.receivedAt>Date.now()||
+    data.knownAt!==Math.max(data.receivedAt,pair.knownAt)||!Array.isArray(data.items)||
+    data.count!==data.items.length||data.total!==data.count||
+    new Set(data.items.map(r=>r?.code)).size!==data.count)return failed;
+ const up=new Map(pair.items.filter(r=>r.limitUp).map(r=>[r.code,r.limitUpDays]));
+ for(const r of data.items){
+  if(!code6(r?.code)||r.day!==day||!Number.isFinite(r.price)||r.price<=0||
+     !Number.isFinite(r.pct)||!Number.isFinite(r.reportedPct)||Math.abs(r.pct-r.reportedPct)>.011||
+     !Number.isSafeInteger(r.quoteAt)||!Number.isSafeInteger(r.receivedAt)||r.quoteAt>r.receivedAt||
+     r.receivedAt>data.knownAt||r.quoteAt<Date.parse(day+'T15:00:00+08:00'))return failed;
+ }
+ if(kind==='down'){
+  const audit=checkPool('REVIEW04',data,day);
+  if(audit.missing.length||audit.conflicts.length||data.items.some(r=>up.has(r.code)||r.pct>=0||
+    !nonNegInt(r.days)||nonNegInt(r.opened)===null))return failed;
+ }else{
+  const p=data.promotion,groups=new Map();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(p?.previousDay)||p.previousDay>=day||!Array.isArray(p.stages))return failed;
+  for(const row of data.items){
+   const n=row.previousLevel;
+   if(!nonNegInt(n)||row.currentLevel!==(up.get(row.code)??null)||
+      !Number.isFinite(row.limitUpPrice)||row.price>row.limitUpPrice||
+      (row.price===row.limitUpPrice)!==up.has(row.code)||up.has(row.code)&&row.currentLevel!==n+1)return failed;
+   if(!groups.has(n))groups.set(n,[]);
+   groups.get(n).push(row);
+  }
+  const prior=new Set(data.items.map(r=>r.code));
+  if([...up].some(([code,n])=>n>1&&!prior.has(code))||groups.size!==p.stages.length||
+     p.stages.some((s,i)=>!s||i&&s.level>=p.stages[i-1].level||!groups.has(s.level)||
+       groups.get(s.level).length!==s.total||groups.get(s.level).filter(r=>r.currentLevel).length!==s.promoted))return failed;
+ }
+ return data;
+}
