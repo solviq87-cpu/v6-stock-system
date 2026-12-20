@@ -1884,7 +1884,7 @@ function aggregatePoolFacts(entry,target,closeSnapshot){
   data.hasMore?'还有后续页':null].filter(Boolean).join(' · ')+day;
 }
 
-function checkMatchPage(data,offset){
+export function checkMatchPage(data,offset){
  const issue=liveMatchPageIssue(data);
  if(data.ok!==true||issue||data.offset!==offset||data.limit!==50)throw Error(issue?.issue||'命中页位置与本次请求不符');
  return data;
@@ -1895,7 +1895,7 @@ function sameScan(previous,next){
   JSON.stringify(previous.scanCoverage)===JSON.stringify(next.scanCoverage)&&
   JSON.stringify(previous.scan?.ruleCoverage)===JSON.stringify(next.scan?.ruleCoverage);
 }
-function aggregateNextPage(previous,next){
+export function aggregateNextPage(previous,next){
  if(!sameScan(previous,next)||!previous.hasMore||next.offset!==previous.items.length)
   throw Object.assign(Error('扫描快照已更新'),{body:{status:'snapshot-changed'}});
  const items=[...previous.items,...next.items];

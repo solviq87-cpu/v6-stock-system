@@ -1791,7 +1791,6 @@ def build():
             and review91['examples']==[dict(code=sample87['code'],rank=sample87['rank'])]
             and attr91['readback']==sample87['code'],'策略页历史复核与原选股归属、权限或逐股证据不一致')
     partial.update(dict.fromkeys(['C20','FN011'],attribution_file))
-    partial['EV02']=comparison96_file
     partial['C28'],import82=receipt('risk-import-readback')
     good82=import82['positive']
     require(import82['sourceId']==account['sourceId']==good82['sourceId'] and import82['members']==50
@@ -1860,7 +1859,18 @@ def build():
             and page85['pushCalls']==0 and [(r['role'],r['width'],r['original'],r['retry'],r['staleIgnored'],r['quant'])
                 for r in page85['rows']]==[('edit',1440,50,100,True,50),('view',390,50,100,True,50)],
             '归档跨批拒绝、同游标恢复或切页迟到校验不符')
-    partial.update(dict.fromkeys(['ACT05','UI11'],page_file))
+    pages129_file,pages129=receipt('native-pool-pages')
+    rules129_file,rules129=receipt('native-fourteen')
+    require(pages129['day']==rules129['day']==page85['day'] and pages129['counts']==page85['counts']
+            and pages129['snapshot']==rules129['snapshot']==page85['snapshot']==comparison96['snapshot']
+            and pages129['historicalOnly'] and pages129['pushCalls']==rules129['pushCalls']==0
+            and pages129['rows']==[{**r,'code':'300759','day':page85['day'],'bars':100,'close':47.49,'returned':100}
+                                   for r in page85['rows']]
+            and rules129['detail']=={'code':'001201','bars':100,'close':20.94,'returned':50}
+            and all(rules129[k]==comparison96[k] for k in ('counts','version','viewerDenied','rows')),
+            '冻结页翻页、错批重试、两池个股跳转返回或十四条件逐项核对不符')
+    partial.update(dict.fromkeys(['ACT05','UI11'],pages129_file))
+    partial['EV02']=rules129_file
     conflict_file,conflict83=receipt('radar-conflict')
     require(conflict83['scope']=='controlled-archive-only' and conflict83['conditions']=='test-only'
             and conflict83['live'] is False and conflict83['pushCalls']==0

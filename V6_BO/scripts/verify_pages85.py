@@ -11,7 +11,7 @@ def prepare(launch):
         return launch(directory,assets/'fayo-quotes',assets/'ob36/observations',assets/'fayo-history',port,**kwargs)
     return start
 
-def verify(browser,base,password,root):
+def verify(browser,base,password,root,native=False):
     page,viewer,token,visitor,*_=local_pair(browser,base,password)
     events=root/'wash-events'
     events.write_text('')
@@ -35,8 +35,12 @@ def verify(browser,base,password,root):
           };
         }""")
         url=base+'/nova/index.html#/opportunities/matches'
+        if native:
+            p.goto(base+('/' if role=='edit' else '/m'),wait_until='domcontentloaded')
+            p.locator('[data-go=opp]:visible').first.click()
         with p.expect_response(lambda r:is_close_response(r,MATCHES,day),timeout=60000) as first:
-            p.goto(url,wait_until='domcontentloaded')
+            if native:p.locator('#poolTabs [data-pool="10"]').click()
+            else:p.goto(url,wait_until='domcontentloaded')
         data=checked_receipt(first.value,meta)
         panel=p.locator('[data-close-scan="matches"]').first
         more=panel.get_by_role('button',name='加载更多',exact=True)
@@ -64,10 +68,28 @@ def verify(browser,base,password,root):
         valid=checked_receipt(retry.value,meta)
         expect(panel).to_contain_text('已读 100/')
         assert codes()==first_codes+[r['code'] for r in valid['items']]
+        detail={}
+        if native:
+            code=valid['items'][0]['code']
+            row=panel.locator(selector).nth(50)
+            row.locator('summary').first.click()
+            with p.expect_response(lambda r:'/api/kline?' in r.url and 'snapshot='+meta['snapshotId'] in r.url) as k:
+                btn=row.get_by_role('button',name='查看个股')
+                btn.tap() if role=='view' else btn.click()
+            bars=k.value.json()
+            assert bars['code']==code and bars['closeSnapshotId']==meta['snapshotId'] and bars['rows'][-1]['date']==day
+            expect(p.locator('#stockMeta')).to_contain_text(meta['snapshotId'])
+            expect(p.locator('#kline [data-candle]')).to_have_count(60)
+            p.locator('#stockBack').click()
+            expect(panel).to_be_visible()
+            assert codes()==first_codes+[r['code'] for r in valid['items']] and row.evaluate('x=>x.open')
+            detail=dict(code=code,day=day,bars=len(bars['rows']),close=bars['rows'][-1]['close'],returned=100)
+            print(role,detail,flush=True)
         panel.evaluate('node=>{window.oldScanPanel=node;window.holdScan=true;}')
         more.click()
         p.wait_for_function('typeof window.releaseScan==="function"')
-        p.evaluate("location.hash='#/opportunities/quant'")
+        if native:p.locator('#poolTabs [data-pool="1"]').click()
+        else:p.evaluate("location.hash='#/opportunities/quant'")
         quant=p.locator('[data-close-scan="quant"]').first
         expect(quant).to_contain_text('已读 50/')
         p.evaluate('window.releaseScan()')
@@ -75,9 +97,13 @@ def verify(browser,base,password,root):
         assert p.evaluate("!oldScanPanel.isConnected && oldScanPanel.querySelectorAll('[data-close-code]').length===100")
         expect(quant.locator(selector)).to_have_count(50)
         assert not errors,errors
-        results.append(dict(role=role,width=p.viewport_size['width'],original=50,retry=100,staleIgnored=True,quant=50))
+        results.append(dict(role=role,width=p.viewport_size['width'],original=50,retry=100,staleIgnored=True,quant=50,**detail))
     assert not events.read_text()
     return dict(day=day,snapshot=meta['snapshotId'],counts=meta['counts'],historicalOnly=True,rows=results,pushCalls=0)
 
 if __name__=='__main__':
-    main(verify,prepare)
+    import sys
+    from functools import partial
+    native='--native' in sys.argv
+    if native:sys.argv.remove('--native')
+    main(partial(verify,native=native),prepare)

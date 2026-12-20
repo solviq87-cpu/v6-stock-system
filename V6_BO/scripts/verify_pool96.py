@@ -4,7 +4,7 @@ from verify_brief58 import local_pair,main
 from playwright.sync_api import expect
 import json,collections
 
-def verify(browser,base,password,root):
+def verify(browser,base,password,root,native=False):
     page,viewer,token,visitor,origin,headers=local_pair(browser,base,password)
     events=root/'wash-events'
     events.write_text('')
@@ -13,8 +13,14 @@ def verify(browser,base,password,root):
     expect.set_options(timeout=25000)
     for p,role,key in [(viewer,'view',visitor),(page,'edit',token)]:
         p.add_init_script("localStorage.setItem('qd_device',"+json.dumps(key)+");localStorage.setItem('qd_role','"+role+"')")
-        p.goto(base+'/nova/index.html#/opportunities/conditions',wait_until='domcontentloaded')
-        expect(p.get_by_text('十四条件',exact=True).first).to_be_visible()
+        if native:
+            p.goto(base+('/' if role=='edit' else '/m'),wait_until='domcontentloaded')
+            p.locator('[data-go=opp]:visible').first.click()
+            p.locator('#poolTabs [data-pool="8"]').click()
+            expect(p.locator('#poolSrc')).to_contain_text("opportunities('conditions')")
+        else:
+            p.goto(base+'/nova/index.html#/opportunities/conditions',wait_until='domcontentloaded')
+            expect(p.get_by_text('十四条件',exact=True).first).to_be_visible()
     url=base+'/api/myrules?scope=close&day='+day+'&snapshot='+snapshot+'&offset=0'
     denied=viewer.request.get(url,headers=dict(origin,Authorization='Bearer '+visitor)).json()
     assert denied['locked'] and not denied.get('items') and not viewer.locator('[data-close-fourteen]').count()
@@ -24,6 +30,7 @@ def verify(browser,base,password,root):
     codes=set()
     samples={}
     version=None
+    detail129={}
     for offset in range(0,meta['counts']['scored'],25):
         with page.expect_response(lambda r:'/api/myrules?scope=close' in r.url,timeout=50000) as response:
             pool.get_by_role('button',name='核对十四条件' if not offset else '继续核对',exact=True).click()
@@ -65,9 +72,27 @@ def verify(browser,base,password,root):
                 detail.locator('summary').click()
                 expect(detail.locator('[data-fourteen-risk]')).to_be_visible()
                 samples[gate['state']]=r
+        if native and offset==25:
+            code=rows[0]['code']
+            node=pool.locator('[data-fourteen-code="'+code+'"]')
+            if not node.evaluate('x=>x.open'):node.locator('summary').click()
+            with page.expect_response(lambda r:'/api/kline?' in r.url and 'snapshot='+snapshot in r.url) as chart:
+                node.get_by_role('button',name='核对同批个股与日线').click()
+            k=chart.value.json()
+            assert k['code']==code and k['closeSnapshotId']==snapshot and k['rows'][-1]['date']==day
+            expect(page.locator('#stockMeta')).to_contain_text(snapshot)
+            expect(page.locator('#kline [data-candle]')).to_have_count(60)
+            page.locator('#stockBack').click()
+            expect(node).to_be_visible()
+            assert node.evaluate('x=>x.open')
+            detail129=dict(detail=dict(code=code,bars=len(k['rows']),close=k['rows'][-1]['close'],returned=len(codes)))
         print(offset,len(codes),flush=True)
     assert not events.read_text() and len(codes)==meta['counts']['scored']
     return dict(day=day,snapshot=snapshot,version=version,rows=len(codes),counts=dict(counts),samples=samples,
-                viewerDenied=True,pushCalls=0)
+                viewerDenied=True,pushCalls=0,**detail129)
 if __name__=='__main__':
-    main(verify,prepare)
+    import sys
+    from functools import partial
+    native='--native' in sys.argv
+    if native:sys.argv.remove('--native')
+    main(partial(verify,native=native),prepare)

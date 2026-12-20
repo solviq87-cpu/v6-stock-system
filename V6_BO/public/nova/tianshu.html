@@ -1000,6 +1000,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
         <span class="stamp ready" id="poolStamp">ready · 演示</span></div>
       <div class="tabs" id="poolTabs" role="tablist"></div>
       <div id="poolList"></div>
+      <div id="poolClose"></div>
       <div class="card-src" id="poolSrc">—</div>
     </article>
 
@@ -2162,7 +2163,7 @@ window.TIANSHU_CLUES = [
     return envelope(null, "error", { code: "NOT_WIRED",
       message: what + " 未接通：后端路径待与仓库核对（endpoints 未填），不回退演示数据" });
   }
-  var sessionPromise=null,nativeMarket,marketEvidence,matchedCloseMarket;
+  var sessionPromise=null,nativeMarket,marketEvidence,matchedCloseMarket,mountClosePool,mountFourteen;
   var closeStock;
   var paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,projectSectorFlows;
   async function prepareMarket(){
@@ -2172,7 +2173,8 @@ window.TIANSHU_CLUES = [
     paperBalances=(await import("/nova/paper-card-check.mjs")).balances;
     marketEvidence=await import("/nova/market-evidence.js");
     nativeMarket=await import("/nova/market.js");
-    ({matchedCloseMarket,sectorFacts,checkSectorPage}=await import("/nova/close-scan-panel.mjs"));
+    ({mountFourteen}=await import("/nova/close-fourteen.mjs"));
+    ({matchedCloseMarket,sectorFacts,checkSectorPage,mountScan:mountClosePool}=await import("/nova/close-scan-panel.mjs"));
     ({indexReceiptRows}=await import("/nova/reference-index-read.mjs"));
     ({projectSectorFlows}=await import("/nova/decision-sector-context.mjs"));
   }
@@ -2831,12 +2833,21 @@ window.TIANSHU_CLUES = [
       return mockEnv({ indices: MOCK.indices, sectors: MOCK.sectors, radar: MOCK.radar,
         sentiment: MOCK.sentiment, dashboard: MOCK.dashboard, auction: MOCK.auction, forms: MOCK.forms });
     },
-    opportunities: function(poolId,sharedState,cursor){
+    closePool: function(host,id,state,select,signal){
+      if(CFG.mode!=="live"||!matchedCloseMarket(state))return;
+      if(id==="conditions"&&state.sessionRole==="edit"){
+        mountFourteen(host,{state:state,role:state.sessionRole,api:sessionRequest,signal:signal,select:select});
+      }else if(["quant","matches"].includes(id)){
+        mountClosePool(host,state,POOL_ROUTES[id],url=>sessionRequest(url,{signal:signal,timeoutMs:60000}),select,null,signal);
+      }
+    },
+    opportunities: function(poolId,sharedState,cursor,current,previous){
       if (CFG.mode === "live") {
         if(STATE_POOLS[poolId]){
           var sp=STATE_POOLS[poolId];
           return (sharedState?Promise.resolve(envelope(sharedState)):liveGet(CFG.endpoints.state,"opportunities("+poolId+")")).then(function(env){
             if(env.status==="error")return env;
+            if(current&&!current())return envelope(null,"empty");
             var d=env.data,definition=nativeMarket.POOLS.find(function(row){return row[0]===poolId});
             if(sp[2]==="edit"&&d.sessionRole!=="edit")return envelope(null,"error",{code:"READ_ONLY",message:"该池需要编辑权限"});
             var result=poolId==="ranked"?nativeMarket.selectResearchPicks(d):nativeMarket.poolStateResult(definition,d);
@@ -2861,6 +2872,8 @@ window.TIANSHU_CLUES = [
           var path=POOL_ROUTES[id]+(id==="matches"?"?limit=50"+(cursor?"&cursor="+encodeURIComponent(cursor):""):"?board=all&max=50");
           return liveGet(path,"opportunities("+id+")").then(function(env){
             if(env.status==="error")return env;
+            // Discard superseded responses before regStock can mutate shared quotes.
+            if(current&&!current())return envelope(null,"empty");
             var d=env.data,items=poolItems(d);
             try{marketEvidence.requirePoolReady(d)}catch(err){return envelope(null,"error",{code:"NOT_READY",message:err.message})}
             if(items===null)return envelope(null,"error",{code:"SHAPE_TODO",
@@ -2875,6 +2888,12 @@ window.TIANSHU_CLUES = [
               (base.freezeUnavailable?" · 尚无盘中归档":"");
             var pool=poolMeta(id,fresh.trim()||"live",stale);
             pool.count=num(base.totalStocks)??num(base.count)??acc.length;
+            if(id==="matches"&&(items.length||base.ok===true||next)){
+              try{
+                nativeMarket.checkMatchPage(base,previous?.items.length||0);
+                pool.receipt=previous?nativeMarket.aggregateNextPage(previous,base):base;
+              }catch(error){return envelope(null,"error",{code:"SNAPSHOT",message:error.message})}
+            }
             pool.snapshotId=base.snapshotId;pool.nextCursor=next;
             pool.scanned=num(base.totalScanned);
             pool.scope=base.scope;
@@ -4682,7 +4701,9 @@ function applyQuoteData(data){
     if(_mkt.raw?.closeScan?.snapshotId!==data.raw?.closeScan?.snapshotId||_mkt.raw?.sessionRole!==data.raw?.sessionRole)resetReads(["C17","C20","C29"]);
     if(_mkt.tradeDate!==data.tradeDate)resetReads(["C17","C28","C38","C40"]);
     else if(_mkt.sectorDay!==data.sectorDay)resetReads(["C17"]);
+    var poolChanged=poolGeneration(_mkt.raw)!==poolGeneration(data.raw);
     data.strategy=_mkt.strategy;_mkt=data;INDICES=data.indices;SENTIMENT=data.sentiment;DASH=data.dashboard;
+    if(poolChanged&&poolController)renderPools();
     showResearchTarget();
     RADAR=data.radar;SECTORS=data.sectors;
     renderIndices();renderSentiment();renderSectors();renderDashboard();renderRadar();
@@ -4997,7 +5018,11 @@ $("#radarList").innerHTML=RADAR.length?RADAR.map(function(r){
 renderRadar();
 /* ---------- 机会池22池 ---------- */
 
-var curPool=0,poolReqSeq=0,lastPool=null;
+var curPool=0,poolReqSeq=0,lastPool=null,poolController=null;
+function poolGeneration(state){
+  return JSON.stringify([state?.sessionRole,state?.marketClock?.trading,state?.marketClock?.day,
+    state?.closeScan?.day,state?.closeScan?.snapshotId]);
+}
 async function renderPools(append){
   var seq=++poolReqSeq;
   $("#poolTabs").innerHTML=POOLS.map(function(p,i){
@@ -5009,8 +5034,21 @@ async function renderPools(append){
     $("#poolStamp").textContent="error · 未接通";$("#poolStamp").className="stamp error";return}
   var prior=append&&lastPool&&lastPool.id===p.id?lastPool:null;
   if(!prior){lastPool=null;$("#poolList").textContent="读取中…"}
-  var env=await TianShuAPI.opportunities(p.id,isLive()?_mkt.raw:null,prior&&prior.nextCursor);
-  if(seq!==poolReqSeq)return; /* 晚响应不得覆盖新选择 */
+  var state=isLive()?_mkt.raw:null,generation=poolGeneration(state);
+  var current=()=>seq===poolReqSeq&&generation===poolGeneration(isLive()?_mkt.raw:null);
+  if(!prior){
+    poolController?.abort();
+    poolController=new AbortController();
+    var signal=poolController.signal,host=$("#poolClose");
+    host.replaceChildren();
+    if(state)TianShuAPI.closePool(host,p.id,state,function(code,selection){
+      if(signal.aborted||generation!==poolGeneration(_mkt.raw))return;
+      openStock(null,{code:code,closeDay:state.closeScan.day,closeSnapshotId:selection.snapshot,
+        historicalOnly:true,canTrade:false,canNotify:false},signal);
+    },signal);
+  }
+  var env=await TianShuAPI.opportunities(p.id,state,prior&&prior.nextCursor,current,prior?.receipt);
+  if(!current())return; /* 晚响应不得覆盖新选择 */
   if(env.status==="error"){
     $("#poolStamp").textContent="读取失败";if(!prior)$("#poolList").textContent=env.error.message;
     $("#poolStamp").className="stamp error";
@@ -5188,11 +5226,11 @@ drawKline();
 toast("已切换"+b.textContent+"：经 TianShuAPI.kline() 拉取，刻度、单位与复权口径同步更新"+(TIANSHU_CONFIG.mode==="live"?"":"（演示数据）"));
 });
 var returnCtx=null,stockReqSeq=0;
-async function openStock(i,member){
+async function openStock(i,member,signal){
   var target=member||STOCKS[i];if(!target)return;
   var seq=++stockReqSeq;
   var env=await TianShuAPI.stock(target.code,member);
-  if(seq!==stockReqSeq)return;
+  if(seq!==stockReqSeq||signal?.aborted)return;
   if(env.status==="error"){toast(env.error.message+"，保留当前页面");return}
   var cur=document.querySelector(".view.active");
   if(cur&&cur.id!=="view-stock")returnCtx={view:cur.id.replace("view-",""),y:window.scrollY};

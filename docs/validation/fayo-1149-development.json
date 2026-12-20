@@ -9307,7 +9307,7 @@
       "references": [
         "架构7"
       ],
-      "reviewProof": "fayo-1149-pool-comparisons.json",
+      "reviewProof": "fayo-1149-native-fourteen.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -9476,7 +9476,7 @@
     {
       "id": "UI11",
       "signed": false,
-      "reviewProof": "fayo-1149-scan-page-recovery.json",
+      "reviewProof": "fayo-1149-native-pool-pages.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -9531,7 +9531,7 @@
     {
       "id": "ACT05",
       "signed": false,
-      "reviewProof": "fayo-1149-scan-page-recovery.json",
+      "reviewProof": "fayo-1149-native-pool-pages.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },

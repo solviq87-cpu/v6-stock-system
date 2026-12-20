@@ -58,7 +58,7 @@ export function validateFourteenPage(p,scan,offset,now=Date.now(),proofs=null){
  return p;
 }
 
-function card(row,scan,proofs){
+function card(row,scan,proofs,select){
  const ok=row.status==='available',text=!ok?'缺证':({pass:'符合',fail:'未通过',unknown:'待判定'})[row.verdict];
  const summary=h('summary',{},row.rank+' · '+row.code+' '+row.name+' · 独立评分 '+format(row.score)+' · '+text);
  const detail=h('details',{class:'fy-details','data-fourteen-code':row.code},summary);
@@ -85,7 +85,8 @@ function card(row,scan,proofs){
    r.i+' '+r.name+' · '+({hit:'命中',miss:'未命中',unknown:'缺证'})[r.state]+' · '+(r.note||'原判据未附说明')+
    (proof?' · '+proof+' · '+r.source+' '+dateTime(r.at):'')));
  }
- detail.append(h('a',{href:'muse-live.html#'+new URLSearchParams({code:row.code,scan:scan.snapshotId})},'核对同批个股与日线'));
+ if(select)detail.append(button('核对同批个股与日线',()=>select(row.code,{snapshot:scan.snapshotId})));
+ else detail.append(h('a',{href:'muse-live.html#'+new URLSearchParams({code:row.code,scan:scan.snapshotId})},'核对同批个股与日线'));
  return detail;
 }
 
@@ -120,7 +121,7 @@ export function mountFourteen(root,ctx){
     }
     boardVersion=page.boardVersion??null;
     if(page.items.some(r=>seen.has(r.code)))throw Error('重复证券');
-    const rows=page.items.map(r=>card(r,scan,proofs));
+    const rows=page.items.map(r=>card(r,scan,proofs,ctx.select));
     output.append(...rows);page.items.forEach(r=>seen.add(r.code));
     status.textContent='已核对 '+seen.size+'/'+page.total+' 只（含缺证）';
     more.hidden=seen.size>=page.total;more.textContent='继续核对';
