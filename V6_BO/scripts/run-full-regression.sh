@@ -37,7 +37,16 @@ if [[ -z "$NATIVE_PYTHON" || ! -x "$NATIVE_PYTHON" ]]; then echo 'native python3
 # Ensure child processes using python3 resolve the lightweight interpreter,
 # while model fitting continues to use the explicitly configured ML Python.
 TMP_BIN="$(mktemp -d)"
-trap 'rm -rf "$TMP_BIN"' EXIT
+cleanup() {
+  local status=$?
+  if [[ "$status" != 0 && -f "$TMP_BIN/full.tap" ]]; then
+    rm -f "$TMP_BIN/python3"
+    printf 'Retained failed TAP: %s/full.tap\n' "$TMP_BIN" >&2
+  else
+    rm -rf "$TMP_BIN"
+  fi
+}
+trap cleanup EXIT
 ln -s "$NATIVE_PYTHON" "$TMP_BIN/python3"
 export PATH="$TMP_BIN:$PATH"
 if [[ -z "${V6_MODEL_PYTHON:-}" && -x /opt/pyvenv/bin/python3 ]]; then
@@ -45,8 +54,12 @@ if [[ -z "${V6_MODEL_PYTHON:-}" && -x /opt/pyvenv/bin/python3 ]]; then
 fi
 printf 'Node: %s\nNative Python: %s\nML Python: %s\n' "$NODE_BIN" "$NATIVE_PYTHON" "${V6_MODEL_PYTHON:-python3 (may lack scikit-learn)}"
 if [[ "${V6_TEST_REPORTER:-tap}" == "tap" ]]; then
+  started=$(date +%s)
+  set +e
   "$NODE_BIN" "${MODULE_FLAGS[@]}" --test --test-reporter=tap --test-concurrency="${V6_TEST_CONCURRENCY:-6}" --test-timeout=300000 tests/*.test.js tests/*.test.mjs | tee "$TMP_BIN/full.tap"
-  "$NODE_BIN" scripts/verify-tap-completeness.js "$TMP_BIN/full.tap"
+  pipeline=("${PIPESTATUS[@]}")
+  set -e
+  "$NODE_BIN" scripts/verify-tap-completeness.js "$TMP_BIN/full.tap" "${pipeline[0]}" "${pipeline[1]}" "$started" "${V6_TEST_CONCURRENCY:-6}"
 else
   "$NODE_BIN" "${MODULE_FLAGS[@]}" --test --test-reporter="${V6_TEST_REPORTER}" --test-concurrency="${V6_TEST_CONCURRENCY:-6}" --test-timeout=300000 tests/*.test.js tests/*.test.mjs
 fi
