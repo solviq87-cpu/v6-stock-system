@@ -54,3 +54,23 @@ test('2026 fallback matches all 365 civil dates and keeps the K-line gap audit a
  }
  for(const day of ['2026-01-02','2026-02-23','2026-09-25'])assert.equal(c.continuous(at(day)),false,day);
 });
+
+test('SYS01 unknown calendar coverage does not permanently void historical judgments',()=>{
+ const mark=block('function markNonTradeDaySamples(sigs) {','// 自主改善留档');
+ const calendar=require('../src/core/trading-calendar').createTradingCalendar({
+  schemaVersion:1,exchange:'SSE',source:'explicit partial coverage fixture',
+  from:'2026-12-18',to:'2026-12-19',sessions:[{date:'2026-12-18',open:true},{date:'2026-12-19',open:false}]});
+ const context=harness(calendar);
+ vm.runInContext(mark,context);
+ const records=[{date:'2026-10-01'},{date:'20261217'},{date:20261218},{date:20261219},{date:'2026-12-20'}];
+ assert.equal(context.markNonTradeDaySamples(records),1);
+ assert.deepEqual(records.map(r=>!!r.void),[false,false,false,true,false]);
+ assert.equal(context.markNonTradeDaySamples(records),0);
+ assert.equal(context.isTradeDay(at('2026-12-17')),false);
+ for(const supplied of [null,{isOpen(){throw Error('unavailable');}},{isOpen(){return null;}}]){
+  const c=harness(supplied);vm.runInContext(mark,c);
+  const unknown=[null,{}, {date:'2026-02-30'},{date:'2026-04-31'},{date:'2026/10/01'},{date:'2027-13-05'},
+                 {date:'2025-05-03'},{date:'2030-11-02'}, {date:20261002,void:true}];
+  assert.equal(c.markNonTradeDaySamples(unknown),0);
+ }
+});

@@ -796,13 +796,25 @@ function adaptiveBench(ctx){
   ad.action('读取最新归档',async()=>{
     const a=await request(ctx,'/api/research/adaptive-latest');
     if(a.status==='unconfigured')return {archiveMissing:true,result:{status:'自适应归档目录未配置，无法核验是否已有报告。'}};
-    if(a.status!=='verified'||!a.result||a.asOf!==a.result.asOf||typeof a.stale!=='boolean'||!a.reportFingerprint)
+    const r=a.result;
+    if(a.status!=='verified'||r?.mode!=='adaptive-market-research'||r.canTrade!==false||r.verifiedLive!==false||
+       r.brokerConnected!==false||a.asOf!==r.asOf||!Number.isSafeInteger(a.revision)||a.revision<1||
+       !Number.isSafeInteger(a.ageDays)||a.ageDays<0||!Number.isSafeInteger(a.maxAgeDays)||a.maxAgeDays<1||
+       a.stale!==(a.ageDays>a.maxAgeDays)||!(/^[a-f0-9]{64}$/).test(a.reportFingerprint)||
+       !(/^[a-f0-9]{64}$/).test(r.datasetFingerprint)||!['configured','simulated','unknown'].includes(a.sourceStatus))
       throw Error('自适应归档证据不完整，无法确认报告。');
     return a;
-  },{auto:true,render:a=>{
-    const report=renderReport(a,ctx);
-    if(!a.archiveMissing)report.prepend(box('原归档核验',a.asOf+' · 版本 '+a.revision+' · '+(a.stale?'已过期，仅供历史查看':'在归档观察期限内')+
-      ' · '+({configured:'来源已配置',simulated:'模拟研究，不能用于正式判断'}[a.sourceStatus]||'来源尚未确认'),
+  },{auto:true,clearOnRead:true,render:a=>{
+    if(a.archiveMissing)return box('原归档核验',a.result.status);
+    const report=renderReport(a,ctx),r=a.result;
+    const indices=[['shanghai','上证'],['shenzhen','深证'],['chinext','创业板'],['a50','A50']].map(([key,label])=>{
+      const model=r.indexModels?.[key],p=model?.latest?.upProbability;
+      return [label+'上涨经验概率',model?.usable===true&&model.forecastReady===true&&finite(p)&&p>=0&&p<=1?
+        number(p*100)+'%':model?.reason==='MISSING_INDEX_HISTORY'?'缺少指数历史':'证据不足'];
+    });
+    report.prepend(box('原归档核验',a.asOf+' · 版本 '+a.revision+' · '+(a.stale?'已过期，仅供历史查看':'在归档观察期限内')+
+      ' · '+({configured:'来源已配置，未经供应商认证',simulated:'模拟研究，不能用于正式判断'}[a.sourceStatus]||'来源尚未确认'),
+      facts([['归档来源',r.provider],['输入版本',r.inputVersion],['数据年龄 / 期限',a.ageDays+' / '+a.maxAgeDays+' 个自然日'],...indices]),
       n('code',a.reportFingerprint)));
     return report;
   }});
@@ -1182,9 +1194,58 @@ function sources(ctx){
   function observe(panel,label,read,options){
     return controls.bind(panel.action(label,turn=>controls.run(()=>read(turn)),options));
   }
-  if(!ctx.readOnlyPreview)observe(capture,'采集并研究',()=>{const historyDays=Number(days.value);if(!Number.isInteger(historyDays)||historyDays<30||historyDays>500)throw Error('历史天数须为30至500之间的整数。');return request(ctx,'/api/research/observe-stock',{symbol:symbolValue(code),provider:provider.value,historyDays,includeContext:true});},{kind:'primary'});
-  observe(capture,'核对原始历史',async()=>{
-    const symbol=symbolValue(code),source=provider.value;
+  function receiptView(data){
+    const report=renderReport(data,ctx),r=data?.result,record=r?.observation,last=r?.stock?.bars?.at(-1);
+    if(data.archiveFallback)report.prepend(box('采集来源未返回有效日线',null,
+      facts([['本次来源错误',arr(data.unavailable?.errors).map(e=>e.code).join('、')||'未知']])));
+    if(r?.stock&&record?.observationHash){
+      report.prepend(box(data.rechecked?'采集后已核对原档':'只读观察档案',
+        '历史行情按实际接收时间归档，不能证明当日盘中已知。',facts([
+          ['档案版本',record.revision],['档案摘要',record.observationHash],
+          ['收盘价（元）',last?.close],['成交量（股）',last?.volume],
+          ['首次观察',clock(last?.firstObservedAt??last?.knownAt)],
+          ...(data.rechecked?[['本次原始响应摘要',r.history.rawHash],['工作区封存',r.workspace?.status==='saved'?'已保存':'待核对']]:[])
+        ])));
+    }
+    return report;
+  }
+  if(!ctx.readOnlyPreview)observe(capture,'采集并研究',async turn=>{
+    const symbol=symbolValue(code),requested=provider.value,historyDays=Number(days.value);
+    if(!Number.isInteger(historyDays)||historyDays<30||historyDays>500)throw Error('历史天数须为30至500之间的整数。');
+    let data;
+    try{data=await request(ctx,'/api/research/observe-stock',{symbol,provider:requested,historyDays,includeContext:true});}
+    catch(error){
+      if(error?.status>=400&&error.status<500)throw error;
+      throw Error('未确认采集结果。请先选定来源并核对原始历史，避免重复采集。');
+    }
+    if(!turn.current())return;
+    const r=data?.result,st=r?.stock,src=st?.provider,h=r?.history,obs=r?.observation;
+    if(r?.status==='unavailable'&&st===null){
+      if(requested==='auto')return data;
+      const previous=await readObservation(symbol,requested);
+      if(previous.archiveMissing)return data;
+      return {...previous,archiveFallback:true,unavailable:data.result.history};
+    }
+    if(st?.symbol!==symbol||!['eastmoney','tencent'].includes(src)||requested!=='auto'&&src!==requested||
+       h?.provider!==src||st.priceBasis!=='unadjusted'||h.priceBasis!=='unadjusted'||!h.tradeDate||
+       h.tradeDate!==st.bars?.at(-1)?.date||!Number.isSafeInteger(obs?.revision)||obs.revision<1||
+       !/^[a-f0-9]{64}$/.test(obs.observationHash)||!/^[a-f0-9]{64}$/.test(h.rawHash)||
+       r.canNotify!==false||r.canTrade!==false||r.verifiedLive!==false)
+      throw Error('采集回执与证券、来源或原档口径不符，请核对原始历史。');
+    let saved;
+    try{saved=(await request(ctx,'/api/research/stock-observations?'+new URLSearchParams({symbol,provider:src,view:'bars'}))).result;}
+    catch{throw Error('已收到采集回执，原档回读失败。请核对原始历史，无需再次采集。');}
+    if(saved?.scope!=='archive-bars-only'||saved.history?.archiveReadOnly!==true||
+       saved.stock?.symbol!==symbol||saved.stock.provider!==src||saved.stock.priceBasis!==st.priceBasis||
+       saved.observation?.revision!==obs.revision||saved.observation.observationHash!==obs.observationHash||
+       saved.history.tradeDate!==h.tradeDate||saved.stock.bars?.length!==st.bars.length||
+       saved.stock.bars.at(-1)?.close!==st.bars.at(-1).close)
+      throw Error('回读档案已变更，请重新核对原始历史。');
+    return {...data,rechecked:true};
+  },{kind:'primary',clearOnRead:true,render:receiptView,
+    resultIssue:data=>data.archiveFallback?'本次采集未取得行情。下方仅显示同一来源的历史档案。':
+      data.rechecked&&data.result.workspace?.status!=='saved'?'已核对行情原档，工作区尚未确认封存。':null});
+  async function readObservation(symbol,source){
     if(source==='auto')throw Error('读取已存档案需要明确选择东方财富或腾讯。');
     const data=await request(ctx,'/api/research/stock-observations?'+new URLSearchParams({symbol,provider:source}));
     const r=data.result;
@@ -1195,7 +1256,9 @@ function sources(ctx){
       !r.history.tradeDate||r.stock.bars?.at(-1)?.date!==r.history.tradeDate)
       throw Error('原始档案的证券、来源、口径或日期与本次查询不一致。');
     return data;
-  },{clearOnRead:true,onSettled:()=>{workloadButton.hidden=false;}});
+  }
+  observe(capture,'核对原始历史',()=>readObservation(symbolValue(code),provider.value),
+    {clearOnRead:true,render:receiptView,onSettled:()=>{workloadButton.hidden=false;}});
   const workloadButton=observe(capture,'核对队列计数',()=>request(ctx,'/api/research/stock-observation-status?view=workload'),{
     render:data=>{
       const f=data.followups;
@@ -1237,11 +1300,38 @@ function sources(ctx){
   // or replay writes. The user's click must follow this lane's release.
   const reading=n('p','正在读取已存板块，读取结束后可采集个股。','fy-note');
   reading.hidden=true;reading.setAttribute('role','status');capture.actions.append(reading);
-  observe(sectors,'读取服务端已存板块',async()=>{
+  function resetDirectory(){
+    catalogue=[];chosen.clear();renderChoices();
+  }
+  observe(sectors,'读取服务端已存板块',async turn=>{
     reading.hidden=false;
-    try{return await request(ctx,'/api/research/public-sectors');}
-    finally{reading.hidden=true;}
-  },{render:sectorRender,auto:true});
+    try{
+      const data=await request(ctx,'/api/research/public-sectors'),r=data?.result;
+      if(r?.provider!=='eastmoney-current-board-members'||r.researchOnly!==true||r.canTrade!==false||
+         r.canNotify!==false||!Array.isArray(r.catalogue?.records)||!Array.isArray(r.selection)||
+         !Number.isSafeInteger(r.archiveUsage?.observations)||r.archiveUsage.observations<0||
+         r.historyCoverage?.observedVersions!==r.archiveUsage.observations)
+        throw Error('板块档案来源或版本无法核对，请重新读取。');
+      if(r.archiveUsage.observations===0||r.status==='not-observed'){
+        if(r.status!=='not-observed'||r.archiveUsage.observations!==0||r.catalogue.records.length||
+           r.current!==null||r.selection.length)throw Error('板块空档与已存内容不一致，请重新读取。');
+        return {result:{status:'empty'},emptyDirectory:true};
+      }
+      return data;
+    }catch(error){
+      if(turn.current())resetDirectory();
+      throw error;
+    }finally{reading.hidden=true;}
+  },{clearOnRead:true,auto:true,render:data=>{
+    if(data.emptyDirectory){
+      resetDirectory();
+      return n('p','本机尚未保存东方财富行业或概念目录。收盘行业摘录单独展示，不代替完整目录。','fy-note');
+    }
+    const r=data.result;
+    return append(n('div',undefined,'fy-stack'),
+      n('p','已存观察 '+r.archiveUsage.observations+' 版 · 归档选择 '+(r.selection.map(b=>b.code).join('、')||'暂无')+
+        ' · 已封存 '+r.historyCoverage.frozenDailyCount+' 个交易日','fy-note'),sectorRender(data));
+  }});
   if(!ctx.readOnlyPreview)observe(sectors,'联网获取板块目录',()=>request(ctx,'/api/research/public-sectors',{directoryOnly:true}),{render:sectorRender,clearOnRead:true});
   if(!ctx.readOnlyPreview)observe(sectors,'采集已选板块',()=>{if(!chosen.size)throw Error('请先从目录选择板块。');return request(ctx,'/api/research/public-sectors',{boards:[...chosen].map(value=>{const [category,code]=value.split(':');return {category,code};})});},{render:sectorRender});root.append(sectors.body,closeSectorArchive(ctx));return root;
 }

@@ -1492,11 +1492,21 @@ function captureProductionSignal(record,quote={},rows=[],extra={}) {
 function markNonTradeDaySamples(sigs) {
   let _v = 0;
   for (const s of (sigs || [])) {
-    if (s.void) continue;
-    const n = String(s.date || '').replace(/[^0-9]/g, '');
-    if (n.length !== 8) continue;
-    const d = new Date(+n.slice(0, 4), +n.slice(4, 6) - 1, +n.slice(6, 8));
-    if (!isTradeDay(d)) { s.void = true; _v++; }
+    if (!s || s.void) continue;
+    const raw = s?.date;
+    if (!(typeof raw === 'string' || Number.isSafeInteger(raw)) ||
+        !/^(?:\d{8}|\d{4}-\d{2}-\d{2})$/.test(String(raw))) continue;
+    const n = String(raw).replace(/-/g, '');
+    const iso = n.slice(0,4)+'-'+n.slice(4,6)+'-'+n.slice(6);
+    const d = new Date(iso+'T12:00:00');
+    if (!Number.isFinite(d.getTime()) || d.getDate() !== +n.slice(6)) continue;
+    // An unavailable day blocks execution but is not evidence for permanently
+    // voiding a historical record. Only an explicitly closed day qualifies.
+    if (typeof configuredTradingCalendar !== 'undefined' && configuredTradingCalendar) {
+      try { if (configuredTradingCalendar.isOpen(iso) !== false) continue; }
+      catch { continue; }
+    } else if (d.getFullYear() < 2026 || d.getFullYear() > HOLIDAY_MAX_YEAR || isTradeDay(d)) continue;
+    s.void = true; _v++;
   }
   return _v;
 }
@@ -28730,10 +28740,17 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if(p==='/api/research/public-sectors'){
     if(!requireEditor(res,req.__tok,req))return;
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
+    if(req.method==='GET'){
+      const query=u.searchParams,close=query.get('scope')==='close';
+      if([...query.keys()].some(key=>key!=='token'&&(!close||!['scope','day'].includes(key)))||
+         query.getAll('token').length>1||query.has('token')&&query.get('token')!==req.__tok||
+         close&&(query.getAll('scope').length!==1||query.getAll('day').length!==1||
+           !require('./src/core/a-share-calendar').isAShareCalendarDate(query.get('day'))))
+        return reply(400,{ok:false,error:'请读取已存板块，或指定唯一收盘日及收盘范围。'});
+    }
     if(req.method==='GET'&&u.searchParams.get('scope')==='close'){
       const scan=closeScanRuntime?.read();
-      if(!scan?.sectors||u.searchParams.getAll('scope').length!==1||u.searchParams.getAll('day').length!==1||
-         scan.day!==u.searchParams.get('day'))return reply(200,{ok:false,error:'收盘板块证据未齐'});
+      if(!scan?.sectors||scan.day!==u.searchParams.get('day'))return reply(200,{ok:false,error:'收盘板块证据未齐'});
       return reply(200,{ok:true,result:scan.sectors,snapshotId:scan.snapshotId,source:'dated-close-sectors'});
     }
     if(!['GET','POST'].includes(req.method))return reply(405,{ok:false,error:'仅允许GET或POST'});
@@ -28762,6 +28779,16 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     let b;try{b=JSON.parse(body||'{}');}catch{return reply(400,{ok:false,error:'JSON格式错误'});}
     if(!b||typeof b!=='object'||Array.isArray(b))return reply(400,{ok:false,error:'需要股票研究参数对象'});
     if(p==='/api/research/sector-capture-relations')return require('./src/server/stock-observation-job').runStockObservationJob({sectorIds:b.sectorIds},{...options,action:'sector'}).then(result=>reply(result.ok?200:422,result));
+    if([...u.searchParams.keys()].some(k=>k!=='token')||u.searchParams.getAll('token').length>1||
+       u.searchParams.has('token')&&u.searchParams.get('token')!==req.__tok||
+       Object.hasOwn(b,'token')&&b.token!==req.__tok||
+       Object.keys(b).some(k=>!['token','symbol','code','provider','historyDays','includeContext','sectorCode'].includes(k)))
+      return reply(400,{ok:false,error:'采集只接受同一编辑身份和明确的采集参数，不能上传外部行情。'});
+    if(Object.hasOwn(b,'provider')&&!['auto','eastmoney','tencent'].includes(b.provider)||
+       Object.hasOwn(b,'historyDays')&&!Number.isSafeInteger(b.historyDays)||
+       Object.hasOwn(b,'includeContext')&&typeof b.includeContext!=='boolean'||
+       Object.hasOwn(b,'sectorCode')&&typeof b.sectorCode!=='string')
+      return reply(422,{ok:false,error:'请核对采集来源、天数、上下文选项与板块代码。'});
     if(Object.hasOwn(b,'code')&&b.code!==b.symbol)return reply(400,{ok:false,error:'证券标识不一致'});
     const input={symbol:b.symbol,provider:b.provider??'auto',historyDays:b.historyDays??120,includeContext:b.includeContext??false,sectorCode:b.sectorCode};
     return require('./src/server/stock-observation-job').runStockObservationJob(input,options,
@@ -28952,6 +28979,9 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if(!requireEditor(res,req.__tok,req))return;
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
     if(req.method!=='GET')return reply(405,{ok:false,error:'仅允许GET'});
+    if([...u.searchParams.keys()].some(k=>k!=='token')||u.searchParams.getAll('token').length>1||
+       u.searchParams.has('token')&&u.searchParams.get('token')!==req.__tok)
+      return reply(400,{ok:false,error:'仅可读取当前配置的自适应归档'});
     const result=require('./src/server/adaptive-monitor-view').readLatestAdaptiveReport({
       outputRoot:process.env.V6_ADAPTIVE_RUNS_DIR,
       providers:(process.env.V6_ADAPTIVE_PROVIDERS||'').split(',').map(x=>x.trim()).filter(Boolean),

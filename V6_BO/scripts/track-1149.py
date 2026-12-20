@@ -979,8 +979,44 @@ def build():
                     and x['hit']==(x['nextPct']>=5) for x in score_run['details'])
             and score_run['samples']==sum(b['样本数'] for b in score_run['bands'].values())>0
             and score_run['samples']+score_run['unknown']==39*score_run['eligible'],'回测批次、样本、任务身份或恢复结果不符')
+    calendar_file,calendar_run=receipt('calendar-boundaries')
+    limited,bundled=calendar_run['runs']
+    sessions=limited['sessions']
+    require([r['trading'] for r in sessions]==[False,True,True,False,True,True,False,False,False]
+            and sessions[-1]['closeDay']=='2026-12-18' and not sessions[-1]['openDay']
+            and len(set(limited['retainedDates']))==5 and limited['uncoveredVoided']==0
+            and [r['openDay'] for r in bundled['sessions']]==[False,True] and calendar_run['pushCalls']==0,
+            '日历边界或未覆盖历史信号保留失败')
+    latest_file,latest_run=receipt('adaptive-report')
+    directory_read_file,directory_read=receipt('sector-reading')
+    for checked in [latest_run,directory_read]:
+        require(checked['denied']==['anonymous','viewer'] and len(checked['pages'])==4
+                and {(r['role'],r['width']) for r in checked['pages']}=={(k,w) for k in ('edit','view') for w in (1440,390)}
+                and all(not r['requests'] if r['role']=='view' else set(r['requests'])=={'GET'} and r['lostReplyCleared']
+                        for r in checked['pages']),'研究读取身份或断线恢复异常')
+    require(latest_run['archiveUnchanged'] and latest_run['symbol']=='600519' and latest_run['provider']=='tencent'
+            and latest_run['bars']==120 and latest_run['notifications']==0 and latest_run['unexpectedQuery']==400
+            and all(p['recovered'] and p['invalidManifest']==422 and not p['starts'] and p['unknownIndices']==4
+                    and not p['eligible'] and p['labelSamples']==0 for p in latest_run['pages'] if p['role']=='edit'),
+            '自适应归档读取、无样本或身份边界异常')
+    require(directory_read['pushCalls']==0 and directory_read['wrongMethod']==405 and len(directory_read['badQuery400'])==7
+            and all(p['directory']=='not-observed' and p['unreadable']==422 and p['retryRestored'] and p['separate']
+                    and not p['archiveCreated'] and p['closeMembers']==67 for p in directory_read['pages'] if p['role']=='edit'),
+            '收盘摘录不得替代板块目录')
+    capture_file,capture_run=receipt('capture-archive')
+    require(capture_run['denied']==['anonymous','viewer'] and capture_run['wrongMethod']==405
+            and capture_run['rejected']==6 and capture_run['onlineAttempt']['status']=='unavailable'
+            and capture_run['pushCalls']==0 and [(p['width'],p['symbol'],p['lostReply']) for p in capture_run['pages']]
+                ==[(1440,'600519',False),(390,'600000',True)]
+            and all(p['changedSymbolCleared'] and p['unadjusted'] and not p['verifiedLive'] and p['checked']==120
+                and p['workspace']=='saved' and p['explicitOfflineReadOnly'] and p['viewerRequests']==0
+                and p['requests'].count('POST')==1 and len(p['rawHash'])==len(p['observationHash'])==64
+                for p in capture_run['pages']),'逐股原始采集权限、归档或恢复不符')
     batch={}
     for ids,file,reason in [
+        (['SYS01'],calendar_file,'受控时钟重放交易日、午休、收盘、跨周末和国庆前后，覆盖外的五条历史记录保留。非实时'),
+        (['FN094'],latest_file,'双身份与双宽度实页回读一份腾讯原档生成的单股报告，未入选、缺四指数、成熟样本为零，拒绝坏档及断线重读'),
+        (['RT077'],capture_file,'仅核原采集权限及异常。真实腾讯回包按原接收时点重放，匿名、只读、错误参数、丢包回读与换股清空，联网取新失败另保留'),
         (['FN019'],score_file,'编辑从正式回测页启动收盘样本评分，停止桌面等待后触摸端接续同一任务，观看端禁写及结果回读，独立进程恢复同编号'),
         (['SYS20'],hist_file,'五份原档加密后空目录恢复，002077 五个历史涨停样本原评分重算，腾讯同花顺次日行情交叉核对；实盘成熟为零'),
         (['FN102'],capacity_file,'双宽度编辑读取两份腾讯档案容量，断线标旧，磁盘不可读显示未知，恢复重读，只读端无请求'),
@@ -1050,6 +1086,8 @@ def build():
     partial['C03']=aggregate_file
     partial.update(dict.fromkeys(['FN103','FN105','FN108'],backtest_file))
     partial['C22']=score_file
+    partial['FN078']=capture_file
+    partial.update(dict.fromkeys(['FN081','RT081'],directory_read_file))
     partial.update(dict.fromkeys(['C34','RT041','RT097','RT098'],recover_file))
     partial.update(dict.fromkeys(['RT003','RT019','RT049'],action_file))
     for first,last in [(187,195),(205,213),(234,242),(251,258)]:

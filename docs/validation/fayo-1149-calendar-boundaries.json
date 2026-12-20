@@ -1,0 +1,128 @@
+{
+  "scope": "isolated controlled Beijing clock, not live trading or an externally authenticated schedule",
+  "calendarSha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+  "runs": [
+    {
+      "calendar": "partial-external-replay",
+      "sessions": [
+        {
+          "at": "12-18T09:14",
+          "date": "2026-12-18",
+          "trading": false,
+          "openDay": true,
+          "nextOpenAt": 1797556500000,
+          "readout": "交易日：2026-12-18",
+          "market": "状态=数据缺失 · 交易中=false · 报价日期(currentQuote.tradeDate)=— · 快照日=—（分列不互借） · 收件=2026-12-18T01:14:00.000Z（收件时间不刷新行情时点）"
+        },
+        {
+          "at": "12-18T09:15",
+          "date": "2026-12-18",
+          "trading": true,
+          "openDay": true,
+          "nextOpenAt": null,
+          "readout": "交易日：2026-12-18",
+          "market": "状态=数据正常 · 交易中=true · 报价日期(currentQuote.tradeDate)=— · 快照日=—（分列不互借） · 收件=2026-12-18T01:15:00.000Z（收件时间不刷新行情时点）"
+        },
+        {
+          "at": "12-18T11:30",
+          "date": "2026-12-18",
+          "trading": true,
+          "openDay": true,
+          "nextOpenAt": null,
+          "readout": "交易日：2026-12-18",
+          "market": "状态=数据正常 · 交易中=true · 报价日期(currentQuote.tradeDate)=— · 快照日=—（分列不互借） · 收件=2026-12-18T03:30:00.000Z（收件时间不刷新行情时点）"
+        },
+        {
+          "at": "12-18T11:31",
+          "date": "2026-12-18",
+          "trading": false,
+          "openDay": true,
+          "nextOpenAt": 1797570000000,
+          "readout": "交易日：2026-12-18",
+          "market": "状态=数据缺失 · 交易中=false · 报价日期(currentQuote.tradeDate)=— · 快照日=—（分列不互借） · 收件=2026-12-18T03:31:00.000Z（收件时间不刷新行情时点）"
+        },
+        {
+          "at": "12-18T13:00",
+          "date": "2026-12-18",
+          "trading": true,
+          "openDay": true,
+          "nextOpenAt": null,
+          "readout": "交易日：2026-12-18",
+          "market": "状态=数据正常 · 交易中=true · 报价日期(currentQuote.tradeDate)=— · 快照日=—（分列不互借） · 收件=2026-12-18T05:00:00.000Z（收件时间不刷新行情时点）"
+        },
+        {
+          "at": "12-18T14:59",
+          "date": "2026-12-18",
+          "trading": true,
+          "openDay": true,
+          "nextOpenAt": null,
+          "readout": "交易日：2026-12-18",
+          "market": "状态=数据正常 · 交易中=true · 报价日期(currentQuote.tradeDate)=— · 快照日=—（分列不互借） · 收件=2026-12-18T06:59:00.000Z（收件时间不刷新行情时点）"
+        },
+        {
+          "at": "12-18T15:00",
+          "date": "2026-12-18",
+          "trading": false,
+          "openDay": true,
+          "nextOpenAt": 1797815700000,
+          "readout": "交易日：2026-12-18",
+          "market": "状态=数据缺失 · 交易中=false · 报价日期(currentQuote.tradeDate)=— · 快照日=—（分列不互借） · 收件=2026-12-18T07:00:00.000Z（收件时间不刷新行情时点）"
+        },
+        {
+          "at": "12-19T00:01",
+          "date": "2026-12-19",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1797815700000,
+          "readout": "服务端日期（非交易时段）：2026-12-19",
+          "market": "状态=数据缺失 · 交易中=false · 报价日期(currentQuote.tradeDate)=— · 快照日=—（分列不互借） · 收件=2026-12-18T16:01:00.000Z（收件时间不刷新行情时点）"
+        },
+        {
+          "at": "12-20T10:00",
+          "date": "2026-12-20",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1797815700000,
+          "readout": "服务端日期（非交易时段）：2026-12-20",
+          "market": "状态=数据缺失 · 交易中=false · 报价日期(currentQuote.tradeDate)=— · 快照日=—（分列不互借） · 收件=2026-12-20T02:00:00.000Z（收件时间不刷新行情时点）",
+          "closeDay": "2026-12-18"
+        }
+      ],
+      "retainedDates": [
+        "2026-10-23",
+        "2026-11-19",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-12-15"
+      ],
+      "original": "1a75ffca244f5ce1886c0258d86cf56e5d36f2e188f58a8422d8034e287e3b91",
+      "partialFrom": "2026-12-18",
+      "uncoveredVoided": 0,
+      "externalCalendar": "92d9afa86a26c38b728164a140b78b1478ae9fc51c067b001c22f95eb2e264e6"
+    },
+    {
+      "calendar": "bundled",
+      "sessions": [
+        {
+          "at": "10-01T10:30",
+          "date": "2026-10-01",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1791422100000,
+          "readout": "服务端日期（非交易时段）：2026-10-01",
+          "market": "状态=数据缺失 · 交易中=false · 报价日期(currentQuote.tradeDate)=— · 快照日=—（分列不互借） · 收件=2026-10-01T02:30:00.000Z（收件时间不刷新行情时点）"
+        },
+        {
+          "at": "10-08T09:30",
+          "date": "2026-10-08",
+          "trading": true,
+          "openDay": true,
+          "nextOpenAt": null,
+          "readout": "交易日：2026-10-08",
+          "market": "状态=数据正常 · 交易中=true · 报价日期(currentQuote.tradeDate)=— · 快照日=—（分列不互借） · 收件=2026-10-08T01:30:00.000Z（收件时间不刷新行情时点）"
+        }
+      ]
+    }
+  ],
+  "pushCalls": 0
+}

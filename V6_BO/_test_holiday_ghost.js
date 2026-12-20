@@ -35,24 +35,25 @@ function grab(startRe) {
 const holSrc = (src.match(/const MARKET_HOLIDAYS = new Set\(\[[\s\S]*?\]\);/) || [''])[0];
 const wdSrc = (src.match(/const MARKET_WORKDAYS = new Set\(\[[\s\S]*?\]\);/) || [''])[0];
 if (!holSrc || !wdSrc) { console.log('  ❌ 抓不到 MARKET_HOLIDAYS/MARKET_WORKDAYS 常量'); process.exit(1); }
+const maxYearSrc = src.match(/const HOLIDAY_MAX_YEAR = [\s\S]*?\}\)\(\);/)[0];
 const HOL = new Function(holSrc + '\nreturn MARKET_HOLIDAYS;')();
 const mkIsTradeDay = () => new Function('now', [
   'const holidayTableWarn = () => {};',   // 打桩：表过期告警与判据无关
-  wdSrc, holSrc,
+  wdSrc, holSrc, maxYearSrc,
   grab(/function isTradeDay\(d\) \{/),
   'return isTradeDay(now);'
 ].join('\n'));
 
 const mkAllowed = () => new Function([
   'const holidayTableWarn = () => {};',
-  wdSrc, holSrc,
+  wdSrc, holSrc, maxYearSrc,
   grab(/function isTradeDay\(d\) \{/),
   grab(/function auctionCaptureAllowed\(now\) \{/),
   'return auctionCaptureAllowed;'
 ].join('\n'))();
 const mkMark = () => new Function([
   'const holidayTableWarn = () => {};',
-  wdSrc, holSrc,
+  wdSrc, holSrc, maxYearSrc,
   grab(/function isTradeDay\(d\) \{/),
   grab(/function markNonTradeDaySamples\(sigs\) \{/),
   'return markNonTradeDaySamples;'

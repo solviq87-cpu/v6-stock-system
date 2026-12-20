@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 762,
-    "已完成开发、等待集成": 197,
+    "已完成开发及验证": 765,
+    "已完成开发、等待集成": 195,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 198,
+    "仍需实际开发": 197,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -26,7 +26,6 @@
         "C30",
         "C31",
         "C32",
-        "FN094",
         "RT051",
         "RT058",
         "RT064",
@@ -271,7 +270,6 @@
         "MD18",
         "MD26",
         "MD27",
-        "SYS01",
         "SYS02",
         "SYS03",
         "SYS13",
@@ -399,8 +397,7 @@
       "development": [
         "FN078",
         "FN086",
-        "FN087",
-        "RT077"
+        "FN087"
       ]
     },
     "08 通知、回执及持续跟踪": {
@@ -489,7 +486,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 309,
+  "candidateVerified": 312,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -3999,6 +3996,7 @@
     {
       "id": "FN078",
       "signed": false,
+      "reviewProof": "fayo-1149-capture-archive.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -4019,7 +4017,7 @@
     {
       "id": "FN081",
       "signed": false,
-      "reviewProof": "fayo-1149-sectors-receipts.json",
+      "reviewProof": "fayo-1149-sector-reading.json",
       "state": 2,
       "basis": "滚动转出待集成"
     },
@@ -4108,8 +4106,9 @@
     {
       "id": "FN094",
       "signed": false,
-      "state": 2,
-      "basis": "滚动转出待集成"
+      "proof": "fayo-1149-adaptive-report.json",
+      "state": 1,
+      "basis": "双身份与双宽度实页回读一份腾讯原档生成的单股报告，未入选、缺四指数、成熟样本为零，拒绝坏档及断线重读"
     },
     {
       "id": "FN095",
@@ -7439,8 +7438,9 @@
     {
       "id": "RT077",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-capture-archive.json",
+      "state": 1,
+      "basis": "仅核原采集权限及异常。真实腾讯回包按原接收时点重放，匿名、只读、错误参数、丢包回读与换股清空，联网取新失败另保留"
     },
     {
       "id": "RT078",
@@ -7465,6 +7465,7 @@
     {
       "id": "RT081",
       "signed": false,
+      "reviewProof": "fayo-1149-sector-reading.json",
       "read": "已读取",
       "state": 4,
       "basis": "307 原号"
@@ -8312,8 +8313,9 @@
     {
       "id": "SYS01",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-calendar-boundaries.json",
+      "state": 1,
+      "basis": "受控时钟重放交易日、午休、收盘、跨周末和国庆前后，覆盖外的五条历史记录保留。非实时"
     },
     {
       "id": "SYS02",

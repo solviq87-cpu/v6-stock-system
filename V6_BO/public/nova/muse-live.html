@@ -114,7 +114,7 @@ section,[id^=REVIEW],[id^=R0]{scroll-margin-top:80px}
 
   <div id="identity" aria-live="polite">
     <span class="pill warn" id="pillRole">身份：未确认</span>
-    <span class="pill" id="pillDay">交易日：—</span>
+    <span class="pill" id="pillDay">服务端日期：—</span>
     <span class="pill" id="pillMode">连接：检测中</span>
   </div>
   <p class="meta" id="globalMeta">身份由服务端登录会话决定，本页不自报角色、不造数据；接口失败或字段缺失一律如实显示。</p>
@@ -698,7 +698,11 @@ function setIdentity() {
   if (sessionRole === 'edit') { pill.textContent = '身份：编辑（服务端会话）'; pill.className = 'pill ok'; }
   else if (sessionRole === 'view') { pill.textContent = '身份：查看（服务端会话）'; pill.className = 'pill ok'; }
   else { pill.textContent = '身份：未确认（未登录或接口未返回角色）'; pill.className = 'pill warn'; }
-  $('pillDay').textContent = '交易日：' + fmt(tradeDay);
+  const openDay = statePayload?.marketClock?.openDay;
+  // An uncovered calendar date can also be blocked. Keep the server date
+  // separate from both an asserted trading day and a retained quote date.
+  const dayLabel = openDay === true ? '交易日' : openDay === false ? '服务端日期（非交易时段）' : '服务端日期（开市未核实）';
+  $('pillDay').textContent = dayLabel + '：' + fmt(tradeDay);
 }
 
 function businessRejected(d) {
