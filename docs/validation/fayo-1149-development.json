@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 799,
+    "已完成开发及验证": 804,
     "已完成开发、等待集成": 166,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 192,
+    "仍需实际开发": 187,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -404,17 +404,12 @@
       "development": [
         "C14",
         "C34",
-        "C35",
         "FN061",
         "FN073",
         "FN074",
         "FN075",
         "FD052",
         "FD078",
-        "RT053",
-        "RT054",
-        "RT055",
-        "RT056",
         "SYS11"
       ]
     },
@@ -452,7 +447,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 346,
+  "candidateVerified": 351,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -3651,8 +3646,9 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-settings-readback.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-release-inbox.json",
+      "state": 1,
+      "basis": "原范围仅核权限与流程边界。隔离实例双端读取空箱、损坏与恢复，核对观看拒绝、方法及身份冲突、非法提交拒绝。未创建指令、发布或通知。"
     },
     {
       "id": "C36",
@@ -7577,29 +7573,32 @@
     {
       "id": "RT053",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-release-inbox.json",
+      "state": 1,
+      "basis": "原范围仅核权限与流程边界。隔离实例双端读取空箱、损坏与恢复，核对观看拒绝、方法及身份冲突、非法提交拒绝。未创建指令、发布或通知。"
     },
     {
       "id": "RT054",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-release-inbox.json",
+      "state": 1,
+      "basis": "原范围仅核权限与流程边界。隔离实例双端读取空箱、损坏与恢复，核对观看拒绝、方法及身份冲突、非法提交拒绝。未创建指令、发布或通知。"
     },
     {
       "id": "RT055",
       "signed": false,
       "reviewProof": "fayo-1149-settings-readback.json",
-      "proof": "fayo-1149-close-audit.json",
+      "proof": "fayo-1149-release-inbox.json",
       "read": "已读取",
-      "state": 4,
-      "basis": "307 原号"
+      "state": 1,
+      "basis": "原范围仅核权限与流程边界。隔离实例双端读取空箱、损坏与恢复，核对观看拒绝、方法及身份冲突、非法提交拒绝。未创建指令、发布或通知。"
     },
     {
       "id": "RT056",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-release-inbox.json",
+      "state": 1,
+      "basis": "原范围仅核权限与流程边界。隔离实例双端读取空箱、损坏与恢复，核对观看拒绝、方法及身份冲突、非法提交拒绝。未创建指令、发布或通知。"
     },
     {
       "id": "RT057",

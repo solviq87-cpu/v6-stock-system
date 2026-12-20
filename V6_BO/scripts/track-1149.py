@@ -1336,8 +1336,15 @@ def build():
                 [(x['day'],x['close']) for x in path102['marks']]==[('2026-12-17',15.82),('2026-12-18',15.39)]
                 and all(x['paper']==(path102['role']=='edit') and x['snapshot']==reason97['snapshot']
                         and '历史日期无当日资金流' in x['readout'] for x in path102['marks']),'搜索、标注、权限或批次错误')
+    inbox_file,inbox103=receipt('release-inbox')
+    require(inbox103['widths']==[390,1440] and inbox103['denied']==['requests','command','update','publish']
+            and inbox103['states']==['unconfigured','empty','corrupt','restored']
+            and inbox103['queueRead']==['empty','unreadable','empty']
+            and inbox103['invalidSnapshots']==4 and inbox103['invalidWritesDenied']==['publish','update']
+            and inbox103['commandCreated'] is False and inbox103['pageWrites']==[],'发布边界缺失')
     batch={}
     for ids,file,reason in [
+        (['C35','RT053','RT054','RT055','RT056'],inbox_file,'原范围仅核权限与流程边界。隔离实例双端读取空箱、损坏与恢复，核对观看拒绝、方法及身份冲突、非法提交拒绝。未创建指令、发布或通知。'),
         (['C05','C06'],marks_file,'双端按真实回包逆序核对搜索和前导零，同股两日标注与日线逐日同批，观看无私有成交，结合原图表及逐根量价核验。历史报价时点按契约保留空值。'),
         (['POOL12','POOL16'],boards_file,'同批510只按原策略复算。两身份从目录和聚合页核对趋势轨道与小阳线排序、指标、风险及详情。量价代理仅供历史研究。'),
         (['POOL05','POOL06','POOL07'],ranking_file,'原接力策略同批复算，核对板位、风险、排名或排除原因和个股详情。观看角色仅见原始封板档。无后续学习修正，不认证实时。'),

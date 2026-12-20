@@ -37,7 +37,7 @@ test('C35 rejects missing, ambiguous or stale selection without enqueuing the pe
  const fixture=await createFixture({count:0});t.after(()=>fixture.close());
  const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
  const file='isolated.md',url='/api/release/publish';
- fs.writeFileSync(path.join(fixture.tmp,'release_box_sync.json'),JSON.stringify({requests:[{file,status:'pending'},{file:'old.md',status:'verified'}]}));
+ fs.writeFileSync(path.join(fixture.tmp,'release_box_sync.json'),JSON.stringify({at:Date.now(),requests:[{file,status:'pending'},{file:'old.md',status:'verified'}]}));
  for(const payload of [{},{files:[]},{files:42},{files:[file,file]},{files:['']},{files:['old.md']},{files:['absent.md']},{files:[file],force:'false'}]){
   const result=await fixture.request(url,'POST',payload);
   assert.equal(result.body.ok,false);

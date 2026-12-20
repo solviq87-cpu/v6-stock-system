@@ -26244,6 +26244,49 @@ function handle(req, res, u, body) {
   //    ② 手机点确认 → /api/release/publish 在线上只写指令文件 + 推送回执
   //    ③ 本地副本每 30s 拉 /api/release/command，有待执行指令 → 本地真跑 publish → 推送结果
   const _syncBoxFile = () => path.join(__dirname, 'release_box_sync.json');
+  function checkedInbox(rows){
+    const {validRequestName}=require('./_release_api.js');
+    if(!Array.isArray(rows)||rows.some(r=>!validRequestName(r?.file)||
+        typeof r.status!=='string'||!r.status.trim())||new Set(rows.map(r=>r.file)).size!==rows.length)
+      throw Error('发布请求档案缺失、重复或状态不明');
+    return rows;
+  }
+  // Read and deduplicate from the same validated queue. A broken record is not an empty queue.
+  function checkedReleaseCommands(directory){
+    let names;
+    try{names=fs.readdirSync(directory);}
+    catch(error){if(error.code==='ENOENT')return [];throw error;}
+    const {validRequestName}=require('./_release_api.js');
+    const {readBoundedJson}=require('./src/core/bounded-evidence-json');
+    return names.filter(n=>n.endsWith('.json')).sort().map(name=>{
+      const c=readBoundedJson(path.join(directory,name),{maxBytes:8388608});
+      if(!c||typeof c.id!=='string'||!/^CMD-[A-Za-z0-9_-]+$/.test(c.id)||name!==c.id+'.json'||
+         !['pending','claimed','done','failed','consumed'].includes(c.status)||
+         !Number.isSafeInteger(c.at)||c.at<=0||!Array.isArray(c.files)||!c.files.length||
+         !c.files.every(validRequestName)||new Set(c.files).size!==c.files.length||
+         (c.force!=null&&typeof c.force!=='boolean'))throw Error('发布队列记录不完整');
+      return c;
+    });
+  }
+  function readSyncedInbox(){
+    const snap=require('./src/core/bounded-evidence-json').readBoundedJson(_syncBoxFile(),{maxBytes:8388608});
+    if(!Number.isSafeInteger(snap?.at)||snap.at<=0||snap.at>Date.now())throw Error('invalid release snapshot');
+    checkedInbox(snap.requests);
+    return snap;
+  }
+  if(['/api/release/publish','/api/release/update','/api/release/command'].includes(p)){
+    res.setHeader('Cache-Control','private, no-store');
+    const allowed=p==='/api/release/command'?'GET':'POST';
+    if(req.method!==allowed){
+      res.writeHead(405,{'Allow':allowed,'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'请求方法不符'}));
+    }
+    const tokens=u.searchParams.getAll('token');
+    if(tokens.length>1||tokens.length&&tokens[0]!==req.__tok)
+      return json(res,{ok:false,error:'会话标识重复或不一致'});
+    if(!requireEditor(res,req.__tok,req))return;
+    if(allowed==='GET')bindReadRole(req.__tok);
+  }
   if (p === '/api/release/sync-box' && req.method === 'POST') {
     // 鉴权：syncUpstream token（本地收箱器持有）或开发者
     let sTok = ''; try { sTok = JSON.parse(body || '{}').token || ''; } catch {}
@@ -26252,9 +26295,10 @@ function handle(req, res, u, body) {
     if (!suOk && !requireEditor(res, sTok || (u.searchParams && u.searchParams.get('token')) || '', req)) return;
     try {
       const b = JSON.parse(body || '{}');
-      const reqs = Array.isArray(b.requests) ? b.requests : [];
-      atomicWrite(_syncBoxFile(), JSON.stringify({ at: Date.now(), requests: reqs }));
-      return json(res, { ok: true, count: reqs.length, at: Date.now() });
+      const requests=checkedInbox(b.requests),at=Date.now();
+      const text=JSON.stringify({at,requests});
+      if(Buffer.byteLength(text)>8388608||!atomicWrite(_syncBoxFile(),text))throw Error('未能保存收件箱');
+      return json(res,{ok:true,count:requests.length,at});
     } catch (e) {
       return json(res, { ok: false, error: '同步快照失败：' + e.message });
     }
@@ -26280,21 +26324,14 @@ function handle(req, res, u, body) {
       const releaseApi=require('./_release_api.js');
       let snap,reqs=[],source='unconfigured';
       if(!isReplica()){
-        try{snap=require('./src/core/bounded-evidence-json').readBoundedJson(_syncBoxFile(),{maxBytes:8388608});}
+        try{snap=readSyncedInbox();}
         catch(error){if(error.code!=='ENOENT')throw error;}
-        if(snap!==undefined){
-          if(!Array.isArray(snap?.requests)||!Number.isSafeInteger(snap.at)||snap.at<=0||snap.at>Date.now())
-            throw Error('invalid release snapshot');
-          reqs=snap.requests;
-          source='synced';
-        }
+        if(snap){reqs=snap.requests;source='synced';}
       }
       if(!snap&&fs.existsSync(releaseApi.BOX)){
-        reqs=releaseApi.loadRequests();
+        reqs=checkedInbox(releaseApi.loadRequests());
         source=isReplica()?'local':'local-readonly';
       }
-      if(reqs.some(row=>!releaseApi.validRequestName(row?.file))||new Set(reqs.map(row=>row.file)).size!==reqs.length)
-        throw Error('invalid release entries');
       const _rd = new Date();
       const _relDay = `${_rd.getFullYear()}-${String(_rd.getMonth() + 1).padStart(2, '0')}-${String(_rd.getDate()).padStart(2, '0')}`;
       // 最近发布记录（发布成功后落盘）——面板"上次发布"区块的数据源
@@ -26353,8 +26390,8 @@ function handle(req, res, u, body) {
     }
     const replica = isReplica();
     try {
-      const requests = replica ? releaseApi.loadRequests() : JSON.parse(fs.readFileSync(_syncBoxFile(),'utf8')).requests;
-      const pending = new Set(requests.filter(x=>String(x.status || 'pending').startsWith('pending')).map(x=>x.file));
+      const requests = replica ? checkedInbox(releaseApi.loadRequests()) : readSyncedInbox().requests;
+      const pending = new Set(requests.filter(x=>x.status==='pending').map(x=>x.file));
       if (!files.every(file=>pending.has(file))) return json(res,{ok:false,error:'请求状态已变更，请重新核对'});
     } catch {
       return json(res,{ok:false,error:'无法核对待发布请求，未提交'});
@@ -26368,21 +26405,13 @@ function handle(req, res, u, body) {
         //    根治链路：连点/前端重试/收箱器重投 → 几十条同指纹指令 → 副本每 30s 领一条执行一条、
         //    每条推一串流程通知 → 「几分钟60多条」。指纹 = 排序后文件列表 join。
         const _fp = files.slice().sort().join('|');
-        let _dupCmd = null;
-        try {
-          for (const _qf of fs.readdirSync(_cmdDir).filter(f => f.endsWith('.json'))) {
-            try {
-              const _qc = JSON.parse(fs.readFileSync(path.join(_cmdDir, _qf), 'utf8'));
-              if ((_qc.status === 'pending' || _qc.status === 'claimed')
-                  && Array.isArray(_qc.files) && _qc.files.slice().sort().join('|') === _fp) { _dupCmd = _qc; break; }
-            } catch (_) {}
-          }
-        } catch (_) {}
+        const _dupCmd=checkedReleaseCommands(_cmdDir).find(c=>
+          (c.status==='pending'||c.status==='claimed')&&c.files.slice().sort().join('|')===_fp);
         if (_dupCmd) {
           return json(res, { ok: true, queued: true, count: files.length, dedup: true, existingId: _dupCmd.id || null, note: '同批请求已在队列，不重复建指令' });
         }
-        const _cmdId = 'CMD-' + Date.now().toString(36).toUpperCase();
-        atomicWrite(path.join(_cmdDir, _cmdId + '.json'), JSON.stringify({ files: files, at: Date.now(), from: 'mobile', force: rBody.force === true, status: 'pending', id: _cmdId }));
+        const _cmdId = 'CMD-' + Date.now().toString(36).toUpperCase() + '-' + require('node:crypto').randomUUID();
+        if(!atomicWrite(path.join(_cmdDir, _cmdId + '.json'), JSON.stringify({ files: files, at: Date.now(), from: 'mobile', force: rBody.force === true, status: 'pending', id: _cmdId })))throw Error('未保存指令');
         // ⛔ 2026-10-28 推送模块：同一批文件的「收到手机端发布确认」回执，5 分钟内只外发一条
         //    （10-28 08:55-08:56 实测 47 秒连推 17 条 = 真重复外发骚扰）。
         //    ⛔ 去重只作用于回执推送 —— 上面的 release_command.json 照常写盘，发布绝不丢。
@@ -26411,19 +26440,12 @@ function handle(req, res, u, body) {
     // ⛔ 多槽队列（2026-10-29）：返回最早一条待执行指令 + 队列概况
     try {
       const qdir = path.join(__dirname, 'release_command.d');
-      let qfiles = [];
-      try { qfiles = fs.readdirSync(qdir).filter(f => f.endsWith('.json')).sort(); } catch (e) {}
-      let pend = null, pendN = 0;
-      for (const qf of qfiles) {
-        try {
-          const c = JSON.parse(fs.readFileSync(path.join(qdir, qf), 'utf8'));
-          if (c.status === 'pending' || !c.status) { pendN++; if (!pend || c.at < pend.at) pend = c; }
-        } catch (_) {}
-      }
+      const pending=checkedReleaseCommands(qdir).filter(c=>c.status==='pending').sort((a,b)=>a.at-b.at);
+      const pend=pending[0],pendN=pending.length;
       if (!pend) return json(res, { ok: true, pending: false, status: 'none', queue: pendN });
       return json(res, { ok: true, pending: true, files: pend.files, at: pend.at, from: pend.from, force: !!pend.force, status: pend.status || 'pending', id: pend.id || null, queue: pendN });
     } catch (e) {
-      return json(res, { ok: true, pending: false, status: 'none' });
+      return json(res, { ok: false, error:'发布队列不可核对，未领取任何指令' });
     }
   }
   // 指令状态更新（仅本地副本可写）：更新当前指令或上次归档的状态（claimed/done/failed）
