@@ -29274,29 +29274,50 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   }
   if (p === '/api/research/paper-account') {
     res.setHeader('Cache-Control','no-store');
-    if(!['GET','POST'].includes(req.method))return json(res,{ok:false,error:'仅允许GET或POST'},405);
-    if(!requireEditor(res,req.__tok,req))return;
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
+    if(!['GET','POST'].includes(req.method))return reply(405,{ok:false,error:'仅允许GET或POST'});
+    if(!requireEditor(res,req.__tok,req,reply))return;
     try {
-      const payload=req.method==='GET'?{action:'read',accountId:u.searchParams.get('accountId')}:JSON.parse(body||'{}');
-      if(typeof payload.accountId!=='string'||!/^[a-zA-Z0-9_-]{1,40}$/.test(payload.accountId))throw Error('账户ID无效');
+      const params=u.searchParams,get=req.method==='GET';
+      if([...params.keys()].some(k=>!(k==='token'||get&&k==='accountId')||params.getAll(k).length!==1)||
+         params.has('token')&&params.get('token')!==req.__tok)throw Error('研究账户查询参数无效');
+      const payload=get?{action:'read',accountId:params.get('accountId')}:JSON.parse(body||'{}');
+      const accountId=payload?.accountId;
+      if(typeof accountId!=='string'||!/^[a-zA-Z0-9_-]{1,40}$/.test(accountId))throw Error('账户ID无效');
+      const allowed=['accountId','action','token'];
+      if(payload.action==='append')allowed.push('history','config');
+      if(Object.keys(payload).some(k=>!allowed.includes(k))||Object.hasOwn(payload,'token')&&payload.token!==req.__tok)
+        throw Error('研究账户参数不匹配');
       const path=require('node:path'),fs=require('node:fs');
-      const file=path.join(process.env.V6_PAPER_ACCOUNTS_DIR||path.join(__dirname,'data','paper-accounts'),payload.accountId+'.json');
+      const file=path.join(process.env.V6_PAPER_ACCOUNTS_DIR||path.join(__dirname,'data','paper-accounts'),accountId+'.json');
       const {buildSession,loadSession,saveSession,summary}=require('./src/core/paper-session');
-      const previous=fs.existsSync(file)?loadSession(file):null;
+      const {reconcileAccount}=require('./src/core/account-reconciliation');
+      const receipt=session=>({ok:true,accountId,account:summary(session),report:session.report,
+        provider:session.history.provider,priceBasis:session.history.priceBasis,
+        reconciliation:session.report.cashFlows?reconcileAccount(session.report):null});
+      const previous=fs.lstatSync(file,{throwIfNoEntry:false})?loadSession(file):null;
+      if(!previous&&fs.lstatSync(file+'.bak',{throwIfNoEntry:false}))
+        return reply(409,{ok:false,error:'原账户缺失但备份存在，请先显式恢复'});
       if(payload.action==='read'){
-        if(!previous&&req.method==='GET')return json(res,{ok:true,empty:true,account:null,report:null});
+        if(!previous&&get)return reply(200,{ok:true,accountId,empty:true,account:null,report:null});
         if(!previous)throw Error('账户不存在');
-        return json(res,{ok:true,account:summary(previous),report:previous.report});
+        return reply(200,receipt(previous));
       }
       if(payload.action!=='append')throw Error('账户操作只允许read或append');
+      if('config' in payload&&(!payload.config||typeof payload.config!=='object'||Array.isArray(payload.config)))throw Error('账户配置无效');
       const ds=require('./src/core/historical-validation').validateDataset(payload.history);
       if(ds.stocks*ds.barsPerStock>20000||ds.barsPerStock>1000)throw Error('交互账户数据超过限制');
       if(payload.history.asOf>require('./src/core/a-share-calendar').aShareCalendarDate())throw Error('账户行情包含未来日期');
-      const result=buildSession(payload.history,payload.config||previous?.config||{},previous);
-      const reconciliation=require('./src/core/account-reconciliation').reconcileAccount(result.session.report);
-      if(result.updated)saveSession(file,result.session);
-      return json(res,{ok:true,updated:result.updated,account:summary(result.session),report:result.session.report,reconciliation});
-    }catch(e){return json(res,{ok:false,error:String(e.message).slice(0,240)},400);}
+      const {session,updated}=buildSession(payload.history,payload.config||previous?.config||{},previous);
+      if(updated)saveSession(file,session);
+      const saved=loadSession(file);
+      if(['revision','historyHash','reportHash','configHash'].some(k=>session[k]!==saved[k]))
+        return reply(409,{ok:false,error:'账户版本已变化，请重新读取核对'});
+      return reply(200,{...receipt(saved),updated});
+    }catch(e){
+      if(e.path||e.syscall)return reply(503,{ok:false,error:'账本存储异常，请先回读核对'});
+      return reply(400,{ok:false,error:String(e.message).slice(0,240)});
+    }
   }
   if (p === '/api/research/capabilities') {
     if (req.method !== 'GET') return json(res,{ok:false,error:'仅允许GET'});

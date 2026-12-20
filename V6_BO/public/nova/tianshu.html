@@ -3759,6 +3759,8 @@ window.TIANSHU_CLUES = [
           var result=r[0].data,ledger=r[1].data;
           if(r[0].status!=="error"&&(result.empty||result.pending||result.error))
             r[0]=emptyRead(r[0],result.error?"回测失败："+result.error:result.pending?"回测仍在运行":"尚无回测结果");
+          if(r[1].status!=="error"&&ledger?.accountId!==accountId)
+            r[1]=envelope(null,"error",{code:"ACCOUNT_ID",message:"研究账本归属不符，请重新读取"});
           if(r[1].status!=="error"&&(ledger.empty||!ledger.account))
             r[1]=emptyRead(r[1],"研究账户 "+accountId+" 尚无账本记录");
           return partialEnvelope({accountId:accountId,
@@ -5633,6 +5635,8 @@ $("#researchGrid").innerHTML=RESEARCH.map(function(r){
    "<span class='card-title'>"+r[2]+"</span><span class='stamp "+(r[5]==="warn"?"warn":"ready")+"' id='stamp-"+r[0]+"'>"+
    (isLive()?"待读取":"ready · 演示")+"</span></div><p class='small muted'>"+r[3]+"</p>"+
    "<div style='margin-top:12px;display:flex;gap:8px;flex-wrap:wrap'>"+
+   (isLive()&&r[0]==="C22"&&editorMenu()?
+    "<a class='btn small' href='/nova/index.html#/lab/backtest?focus=paper'>历史研究账户追加与对账</a>":"")+
    (isLive()&&r[0]==="C22"?"<label class='small'>研究账户 ID <input class='input' id='researchAccountId' maxlength='40' value='research' autocomplete='off'></label>":"")+
    (isLive()&&["C24","C26","C40"].includes(r[0])?"<div class='small muted' style='width:100%' data-research-target='"+r[0]+"'></div>":"")+
    "<button class='btn small primary' data-card-load='"+r[0]+"'>"+(isLive()?"读取真实数据":"读取演示摘要")+"</button>"+

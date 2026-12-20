@@ -1083,10 +1083,64 @@ function backtestBench(ctx,experimentsOnly){
     });
   }
   const account=input('text','research',{maxlength:'40'}),paper=workbench(ctx,'研究模拟账本','独立历史研究账户，保留日历、费用、冲突与重复记账检查。',[field('研究账户ID',account)]);
-  paper.action('恢复账本',()=>request(ctx,'/api/research/paper-account?accountId='+encodeURIComponent(account.value.trim())),{
-    auto:true,render:data=>data.empty?empty('模拟账本尚无记录','首次追加已验证的历史后，这里会自动显示模拟持仓和收益。'):renderReport(data,ctx)
+  const ledgerPath='/api/research/paper-account';
+  const readLedger=(id,signal)=>request(ctx,ledgerPath+'?accountId='+encodeURIComponent(id),undefined,signal);
+  function checked(data,id){
+    const a=data?.account,r=data?.report,last=r?.equity?.at(-1);
+    if(data?.ok===true&&data.accountId===id){
+      if(data.empty===true&&a===null&&r===null)return data;
+      if(!data.empty&&a?.mode==='offline-paper-session'&&r?.mode==='offline-paper-replay'&&
+         [a,r].every(x=>x.canTrade===false&&x.verifiedLive===false)&&Number.isSafeInteger(a.revision)&&a.revision>0&&
+         [a.historyHash,a.reportHash].every(h=>/^[a-f0-9]{64}$/.test(h))&&r.fingerprint===a.historyHash&&
+         last?.date===a.lastDate&&r.dataset?.lastDate===a.lastDate&&Number.isFinite(last?.equity)&&
+         last.equity===r.metrics?.finalEquity&&last.equity===a.metrics?.finalEquity&&Number.isFinite(last.cash)&&
+         (data.reconciliation===null&&!r.cashFlows||data.reconciliation?.balanced===true&&
+          Math.abs(data.reconciliation.finalCash-last.cash)<=0.011))return data;
+    }
+    throw Error('研究账户归属、回放或对账证据不一致，请恢复账本核对。');
+  }
+  function ledgerView(data){
+    if(data.notRun)return renderReport(data,ctx);
+    if(data.empty)return empty('模拟账本尚无记录','研究账户 '+data.accountId+' 尚未追加历史。');
+    const {account:a,report:r,reconciliation:c}=data,ds=r.dataset,coverage=ds.historicalCoverage;
+    const scanned=arr(r.signals).filter(s=>s.inputQuality?.scannedStocks>0).length;
+    return box(data.updated===false?'相同历史，未重复记账':data.updated?'已追加并回读核对':'已恢复历史账本',
+      '仅限离线研究，无法交易。'+(c?'现金账已对平。':'旧版本缺少现金流水，暂无法对账。'),
+      facts([['研究账户',data.accountId],['版本',a.revision],['来源',data.provider||a.source],
+        ['价格口径',data.priceBasis==='unadjusted'?'未复权':data.priceBasis],['期间',ds.firstDate+' 至 '+a.lastDate],
+        ['样本',ds.stocks+' 只 · 每只 '+ds.barsPerStock+' 根'],['期末现金',r.equity.at(-1).cash],
+        ['期末权益',r.metrics.finalEquity],['持仓数',r.metrics.openPositions],['成交笔数',arr(r.orders).filter(o=>o.status==='filled').length],
+        ['有可扫描证券的信号日',scanned+' / '+arr(r.signals).length]]),
+      !scanned?n('p','缺少可用于当时决策的行情窗口，策略未判定。','fy-note'):null,
+      !coverage?.complete?n('p','历史覆盖待核实。'+arr(coverage?.missing).join('。'),'fy-note'):null,
+      detail('账本证据',facts([['历史摘要',a.historyHash],['报告摘要',a.reportHash]]),renderReport(data,ctx)));
+  }
+  const ledgerOptions={freezeAuto:true,clearOnRead:true,render:ledgerView};
+  for(const el of [imported.file,imported.text,target])for(const event of ['input','change'])el.addEventListener(event,paper.invalidate);
+  paper.action('恢复账本',async turn=>{
+    const id=account.value.trim();
+    return checked(await readLedger(id,turn.signal),id);
+  },{...ledgerOptions,auto:true});
+  if(!ctx.readOnlyPreview)paper.action('追加历史至模拟账本',async turn=>{
+    const id=account.value.trim();
+    if(!/^[a-zA-Z0-9_-]{1,40}$/.test(id))throw Error('研究账户 ID 无效。');
+    const input=await historyInput();
+    if(!turn.current())return;
+    if(input.observation)return preview(input);
+    const history=input.history||input,stocks=arr(history.stocks),bars=arr(stocks[0]?.bars);
+    if(!bars.length)throw Error('缺少历史行情，未追加。');
+    if(!confirm('确认向历史研究账户 '+id+' 追加 '+stocks.length+' 只证券的历史？首只 '+bars.length+' 根，'+bars[0].date+' 至 '+bars.at(-1).date+'。仅作离线回放。'))throw Error('已取消，未提交。');
+    if(!turn.current())return;
+    const ack=checked(await request(ctx,ledgerPath,{accountId:id,action:'append',history,...('paperConfig' in input?{config:input.paperConfig}:{})},turn.signal),id);
+    if(!turn.current())return;
+    const saved=checked(await readLedger(id,turn.signal),id);
+    if(ack.empty||saved.empty||typeof ack.updated!=='boolean'||['revision','historyHash','reportHash'].some(k=>ack.account[k]!==saved.account[k]))
+      throw Error('提交与回读版本不一致，请恢复账本核对，勿重复提交。');
+    return {...saved,updated:ack.updated};
+  },{...ledgerOptions,isIndependentInput:()=>imported.chosen()});
+  if(location.hash==='#/lab/backtest?focus=paper')requestAnimationFrame(()=>{
+    if(!ctx.signal?.aborted&&paper.body.isConnected)paper.body.scrollIntoView({block:'start'});
   });
-  paper.action('追加历史至模拟账本',async()=>{const input=await historyInput();if(input.observation)return preview(input);return request(ctx,'/api/research/paper-account',{accountId:account.value.trim(),action:'append',history:input.history||input,...(input.paperConfig?{config:input.paperConfig}:{})});});
   root.append(paper.body);return root;
 }
 function agentStatusOptions(ctx){

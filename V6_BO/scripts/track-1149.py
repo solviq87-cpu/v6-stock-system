@@ -1575,8 +1575,27 @@ def build():
             and audit124['dCash']==audit124['dRealized']==audit124['dPos']==audit124['trades']==0
             and audit124['cash']==audit124['cashCalc']==500010 and audit124['realized']==audit124['realizedCalc']==10,
             '双账隔离、结算或行业证据导入回读不符')
+    file125,read125=receipt('paper-history')
+    first125,last125,retry125=read125['receipts']
+    require(read125['provider']=='tencent' and read125['priceBasis']=='unadjusted'
+            and read125['widths']==[1440,390] and read125['touch'] and read125['muse']=='C22'
+            and read125['stocks']==['002077','600519'] and read125['bars']==120
+            and read125['coverage']['status']=='unknown' and not read125['coverage']['complete']
+            and read125['windows']==89 and read125['scanned']==read125['orders']==read125['notifications']==0
+            and read125['reconciliation']['balanced'] and read125['reconciliation']['finalCash']==100000
+            and not read125['verifiedLive'] and read125['blocked']==[200,200,403,403]
+            and read125['denies']==dict(method=405,duplicateId=400,crossId=400,config=400,past=400,adjusted=400)
+            and all(read125[k] for k in ['unchanged','missingPrimaryConflict','corruptionRejected','emptyWithoutWrite'])
+            and first125['revision']==1 and last125['revision']==2 and first125['updated'] and last125['updated']
+            and first125['lastDate']=='2026-12-17' and last125['lastDate']=='2026-12-18'
+            and retry125==dict(last125,updated=False)
+            and all(re.fullmatch('[0-9a-f]{64}',r[k]) and first125[k]!=last125[k]
+                    for r in (first125,last125) for k in ('reportHash','historyHash')),
+            '历史账本归属、追加、拒绝或磁盘回读不符')
     batch={}
     for ids,file,reason in [
+        (['RT079'],file125,'研究账本 GET、POST 编辑回读，匿名及观看锁定。冲突选择器、历史改写、复权错误、主账本损坏或缺失拒绝写入，备份原样保留。'),
+        (['FN097'],file125,'Muse C22 与冻结菜单进入原历史研究账户，浏览器双宽鼠标与触控。腾讯两股未复权各119→120根，版本1→2，现金账对平，重复追加仍为2。仅验离线账户操作，逐时点覆盖未知，未判定策略，未测实体手机。'),
         (['C27'],books_file,'双端冻结菜单与 Muse 账本核对两模拟账户，按修订号、指纹与现金核对投影。申报持仓分列，观看身份不请求私有回执。未连接真实券商。'),
         (['C28'],books_file,'原菜单进入预检，导入东财封板行业50条留存分类并回读，重复预检禁用提交。结合既有双账错包、版本与拒绝实证，限临时模拟账户。'),
         (['FN043'],books_file,'临时模拟账户结算。损坏回读不报成功，重复提交仍一笔，分红与成交分列，现金、已实现收益、数量差异为零。Muse 账本进入原工作台复核，未认证外部权益凭据。'),
