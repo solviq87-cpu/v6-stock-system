@@ -2118,7 +2118,14 @@ def build():
                 {(w,r,k) for w in (1440,390) for r in ('edit','view') for k in ('strategies','learning')}
             and all(r['recovered'] and r['invalidJournalRejected'] and r['digest']==state['eventFingerprint']
                     if r['role']=='edit' else not r['requests'] for r in shadow['browser']),'晚到行情与影子研究边界不符')
-    partial.update(dict.fromkeys(['SYS39','SYS40'],shadow_file))
+    partial['SYS40']=shadow_file
+    file155,d155=receipt('learning155')
+    require(d155['unchanged'] and d155['model']['n']==837 and d155['model']['rules']=={'up3':49,'zt':50}
+            and not d155['notifications'] and not d155['liveFused'] and d155['added']==62
+            and d155['completed']==dict(pending=2,attempted=0,fetched=0,resolved=2)
+            and d155['route']==dict(denied=['anonymous','view'],parameters=400,method=405)
+            and all(len(v)==64 for v in d155['models'].values()),'历史回验影响正式模型、策略参数或权限')
+    partial.update(dict.fromkeys(['SYS39','RT024'],file155))
     matches_file,matches71=receipt('match-pages')
     m71=matches71['counts']
     require(matches71['day']=='2026-12-18' and matches71['live'] is False and matches71['allStrategies'] is False

@@ -162,8 +162,8 @@ test('historical seeding keeps failed writes retryable and does not count the sa
  stock.rows[10].pct=10;
  const saved={signals:[]}, S={learn:saved,klines:new Map(Array.from({length:50},(_,i)=>[String(600000+i),stock]))};
  let ok=false,writes=0;
- const ctx={S,Date:{now:()=>now},A:{isLimitUp:(_code,_name,pct)=>pct===10,isOneLineBoard:()=>false},LearningIntegrity:I,
-   normDate:v=>v,HIT_THR:3,pruneSignals(){},recomputeBuckets(){},saveLearn(){writes++;return ok;}};
+ const ctx={S,LEARN_SIGNAL_LIMIT:2600,Date:{now:()=>now},A:{isLimitUp:(_code,_name,pct)=>pct===10,isOneLineBoard:()=>false},LearningIntegrity:I,
+   normDate:v=>v,HIT_THR:3,pruneSignals(){},recomputeBuckets(options){assert.equal(options.historyOnly,true);},saveLearn(){writes++;return ok;}};
  vm.runInNewContext(body+';globalThis.seed=seedLearnFromHistoryImpl',ctx);
  await assert.rejects(ctx.seed(),/保存失败/);
  assert.equal(S.learn,saved);assert.equal(saved.signals.length,0);
@@ -172,4 +172,7 @@ test('historical seeding keeps failed writes retryable and does not count the sa
  assert.equal((await ctx.seed()).added,0);
  assert.equal(writes,2);
  assert.equal(S.learn.signals.length,50);
+ ctx.LEARN_SIGNAL_LIMIT=50;
+ assert.equal((await ctx.seed()).capacityReached,true);
+ assert.equal(writes,2);
 });

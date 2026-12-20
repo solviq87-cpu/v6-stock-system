@@ -1857,10 +1857,22 @@ function logSignal(type, code, name, price, prob, extra = {}) {
   return result;
 }
 // 样本库剪枝：体积要控，但「独立交易日数」更要保住 —— 它是所有学习结论的证据厚度。
-function pruneSignals(limit = 2600) {
+const LEARN_SIGNAL_LIMIT = 2600;
+function pruneSignals(limit = LEARN_SIGNAL_LIMIT) {
   const arr = S.learn.signals;
   // ⛔ 返回值契约（2026-11-02 nf 轮，2026-11-03 复原）：未超限也要交出结构，调用方/守门才能统一读
   if (arr.length <= limit) return { total: arr.length, dropped: 0, droppedByType: {} };
+  // Backfills may fill spare space, never evict an original observation.
+  const history=arr.filter(isBacktestSample);
+  if(history.length){
+    const remove=new Set(history.slice(0,arr.length-limit));
+    const counts=Object.create(null);
+    for(const row of remove)counts[row.type]=(counts[row.type]||0)+1;
+    S.learn.signals=arr.filter(s=>!remove.has(s));
+    const result=pruneSignals(limit);
+    for(const [type,n] of Object.entries(result.droppedByType))counts[type]=(counts[type]||0)+n;
+    return {total:result.total,dropped:arr.length-result.total,droppedByType:{...counts}};
+  }
   const byDay = {};
   for (const s of arr) { const d = normDate(s.date); (byDay[d] = byDay[d] || []).push(s); }
   const days = Object.keys(byDay).sort();
@@ -2146,20 +2158,16 @@ function resolveNextDay(sig, k) {
 function resolveSignals() {
   if (learningOperation.state === 'running') return false;
   let changed = false;
+  const before=uniqueMaturedLearning();
   for (const sig of S.learn.signals) {
     if (resolveWithKline(sig, S.klines.get(sig.code))) changed = true;
-    // 历史回测那批本就是"信号日收盘→次日最高"口径，直接认作 nd，不必再等K线
-    if (sig.resolved && sig.resolved.mode === '历史回测' && !sig.nd) {
-      sig.nd = { date: normDate(sig.resolved.date), mode: '次日', nextPct: sig.resolved.nextPct,
-        maxGain: sig.resolved.maxGain, limitUp: sig.resolved.limitUp, hit: sig.resolved.hit };
-      changed = true;
-    }
     if (resolveNextDay(sig, S.klines.get(sig.code))) changed = true;
   }
   // ⚠️ 回验一落地就必须让标定缓存失效：否则新证据要等满 5 分钟缓存才生效，
   //    而"学完立刻改推送"正是这条链路存在的意义 —— 延迟 5 分钟等于白学。
-  if (changed) { _empCache.t = 0; invalidatePushLearnCache(); recomputeBuckets(); if (!saveLearn()) throw Error('学习结果保存失败'); }
-  return changed;
+  const newlyMatured=changed && uniqueMaturedLearning()>before;
+  if (changed) { _empCache.t = 0; invalidatePushLearnCache(); recomputeBuckets({allowAdjust:newlyMatured}); if (!saveLearn()) throw Error('学习结果保存失败'); }
+  return newlyMatured;
 }
 // ---------------- 趋势票自学习：失败率自动控制 ----------------
 // 依据K线回验结果统计近40条趋势/池/概率信号命中率：
@@ -2364,7 +2372,7 @@ const empGroupOf = t => EMP_CHASE.has(t) ? '追高类' : (EMP_EARLY.has(t) ? '�
 //   empTable 这条后加的链路漏了继承 —— 典型的新功能漏继承旧口径。
 // 另一头是「已涨停后才登记」（type=zt/review，或回验出"当天涨停但最高涨幅≈0"）：
 //   登记价就在板上，物理上没有上涨空间，实测命中率 0% —— 反向污染，同样不许进标定。
-const POST_HOC_TYPES = new Set(['zt', 'review']);
+const POST_HOC_TYPES = new Set(['zt','ztsent','review']);
 const isBacktestSample = s => !!(s && (s.hist === true || s.type === 'histzt' || s.resolved?.mode === '历史回测' || s.nd?.mode === '历史回测'));
 function isPostHocSample(s) {
   if (!s || isBacktestSample(s)) return false;
@@ -2865,6 +2873,8 @@ function similarSelfOptimize() {
 //   （别再为了"凑够天数/样本量"把它放回去 —— 那份证据厚度是假的。）
 async function seedLearnFromHistoryImpl(days = 60, maxAdd = 600) {
   let added = 0;
+  const remaining=()=>Math.max(0,LEARN_SIGNAL_LIMIT-S.learn.signals.length);
+  if(!remaining())return {added,total:S.learn.signals.length,capacityReached:true};
   // S.klines 是纯内存、按需填充的，刚启动时是空的 —— 所以优先读磁盘缓存 .kline_cache/，
   // 那里常驻几百只票的历史K线，直接就能回测，不用联网。
   let entries = [...S.klines.entries()];
@@ -2902,6 +2912,8 @@ async function seedLearnFromHistoryImpl(days = 60, maxAdd = 600) {
   }
   // Match startup migration identity. Include rows inserted by another source
   // while disk/network reads yielded, and suppress duplicates within this batch.
+  // Recheck after yielding for disk/network reads. Registration may have continued.
+  maxAdd=Math.min(maxAdd,remaining());
   const keyOf=(code,date)=>code+'|'+normDate(date);
   const seeded=new Set(S.learn.signals.filter(s=>s.type==='histzt').map(s=>keyOf(s.code,s.date)));
   const additions=[];
@@ -2959,15 +2971,15 @@ async function seedLearnFromHistoryImpl(days = 60, maxAdd = 600) {
     try {
       S.learn={...previous,signals:previous.signals.concat(additions)};
       pruneSignals();
-      recomputeBuckets();
+      recomputeBuckets({historyOnly:true});
       if (!saveLearn()) throw Error('学习结果保存失败');
     } catch (error) {
       S.learn=previous;
       throw error;
     }
-    try { noteLearnChange('历史回测补样本', `新增 ${added} 条历史涨停样本`, '用缓存K线回测过去涨停日的次日表现，为概率校准提供初始样本'); } catch {}
+    try { noteLearnChange('历史回测补样本', `新增 ${added} 条历史涨停样本`, '仅供历史对照，不进入实盘标定，不调整策略阈值'); } catch {}
   }
-  return { added, total: S.learn.signals.length };
+  return { added, total: S.learn.signals.length,capacityReached:!remaining() };
 }
 // 补K线后回验：只靠内存缓存的话，从未拉过K线的票永远回验不了（学习闭环断在这里）。
 // 以前只覆盖 'bigmoney'/'similar' 两类，导致盘中真正推送的 ztprob/fastin/trendsig/zt
@@ -3010,7 +3022,7 @@ async function resolveSignalsDeepImpl(limit = 30) {
       } catch {}
     }, 8);
     if (!fetchedSuccess) {
-      if (changed) { _empCache.t=0; invalidatePushLearnCache(); recomputeBuckets(); if (!saveLearn()) throw Error('学习结果保存失败'); }
+      if (changed) { _empCache.t=0; invalidatePushLearnCache(); recomputeBuckets({allowAdjust:uniqueMaturedLearning()>learningOperation.beforeMatured}); if (!saveLearn()) throw Error('学习结果保存失败'); }
       const error=Error('回验数据暂不可用');error.attempted=codes.length;error.fetched=0;throw error;
     }
     for (const sig of pend) {
@@ -3019,7 +3031,7 @@ async function resolveSignalsDeepImpl(limit = 30) {
       if (resolveNextDay(sig, S.klines.get(sig.code))) changed++;
     }
   }
-  if (changed) { _empCache.t = 0; invalidatePushLearnCache(); recomputeBuckets(); if (!saveLearn()) throw Error('学习结果保存失败'); }
+  if (changed) { _empCache.t = 0; invalidatePushLearnCache(); recomputeBuckets({allowAdjust:uniqueMaturedLearning()>learningOperation.beforeMatured}); if (!saveLearn()) throw Error('学习结果保存失败'); }
   return { pending: pend.length, attempted: codes.length, fetched: fetchedSuccess, resolved: changed };
 }
 
@@ -4015,7 +4027,7 @@ function learnRate(list) {
 //   比"用被污染的 61% 算出 corr≈1"还要激进 —— 修完偏差反而放松闸门，等于白修。
 //   所以在天数不够但**样本够厚且实测远低于期望**时，依然照实测打折。
 const CORR_REFU_N = 80, CORR_REFU_GAP = 15;
-function recomputeBuckets({allowAdjust=true}={}) {
+function recomputeBuckets({allowAdjust=false,historyOnly=false}={}) {
   const all = S.learn.signals.filter(s => !s.void && (s.resolved || LearningIntegrity.validNext(s)));
 
   // —— 口径分离（2026-09-29 复盘，正面回答「命中率为什么那么低」）——
@@ -4057,6 +4069,7 @@ function recomputeBuckets({allowAdjust=true}={}) {
   };
 
   // —— 全局基准：日等权命中率（防单日灌爆）+ 每日 beta 期望表
+  if(historyOnly)return;
   const ctx = learnCtx(res);
   const GLOBAL = ctx.GLOBAL, EXP = ctx.EXP;
   S.learn.base = { days: ctx.days, dayRate: +(GLOBAL * 100).toFixed(0), nsamples: ctx.n,
@@ -6514,8 +6527,7 @@ async function rebuildPool({follow = false} = {}) {
   } catch (e) { console.error('[breadth] 计算失败:', e && e.message); }
 
   console.log(`[pool] 精选池完成，Top1: ${scored[0] ? scored[0].name + ' ' + scored[0].score + '分' : '无'}`);
-  resolveSignals(); // K线已刷新，回验历史信号并更新学习校准
-  trendSelfOptimize(); // 趋势票失败率自动控制（命中率过低收紧阈值/过高放宽，留档）
+  if(resolveSignals())trendSelfOptimize(); // 趋势票失败率自动控制（命中率过低收紧阈值/过高放宽，留档）
   } finally { factors.end();strategies.end(); }
   },{versions:{application:typeof APP_VER==='string'?APP_VER:undefined}});
   });
