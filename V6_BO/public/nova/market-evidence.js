@@ -357,11 +357,18 @@ export const reviewSupplier=value=>String(value||'来源待核验').split(/\s*\+
 export function dailyReviewEvidence(state={}){
  const readonly=Array.isArray(state.ztReviewPool),sourceEvidence=readonly&&state.ztReviewPoolMeta&&typeof state.ztReviewPoolMeta==='object'&&!Array.isArray(state.ztReviewPoolMeta)?state.ztReviewPoolMeta:null;
  const day=reviewDay(readonly?sourceEvidence?.tradeDate:state.ztDay),reviewMatched=!!day&&reviewDay(state.review?.date)===day;
- const reviews=new Map(reviewMatched?arr(state.review?.items).filter(x=>/^\d{6}$/.test(x.code||'')).map(x=>[x.code,x]):[]);
  const pool=new Map();let excludedDateRows=0;
  const dates=row=>{const declared=[row?.sourceTradeDate,row?.tradeDate].filter(value=>value!==undefined&&value!==null&&value!=='');const days=declared.map(reviewDay);return {day:days[0]||null,conflict:days.some(value=>!value)||new Set(days).size>1};};
+ const reviews=new Map();
+ if(reviewMatched)for(const item of arr(state.review?.items)){
+  if(typeof item?.code!=='string'||!/^\d{6}$/.test(item.code))continue;
+  const own=dates(item);
+  if(own.conflict||own.day&&own.day!==day)continue;
+  // An ambiguous archived association cannot replace a provider's evidence.
+  reviews.set(item.code,reviews.has(item.code)?null:item);
+ }
  for(const row of arr(readonly?state.ztReviewPool:state.ztPool)){
-  if(!/^\d{6}$/.test(row.code||''))continue;
+  if(typeof row?.code!=='string'||!/^\d{6}$/.test(row.code))continue;
   const own=dates(row);
   if(readonly&&(own.conflict||day&&own.day&&own.day!==day)){excludedDateRows++;continue;}
   const prior=pool.get(row.code),priorDate=dates(prior);
@@ -371,18 +378,21 @@ export function dailyReviewEvidence(state={}){
  const rows=[...pool.values()].map(row=>{
   const own=dates(row),sourceDay=own.conflict?null:own.day,dateMatched=!!day&&sourceDay===day;
   const review=dateMatched?reviews.get(row.code):null;
-  const originalReason=dateMatched?(limitReasonEvidence(row,row.reason,day)||limitReasonEvidence(review,review?.reasonRaw,day)):null;
+  const direct=dateMatched?limitReasonEvidence(row,row.reason,day):null;
+  const originalReason=direct||limitReasonEvidence(review,review?.reasonRaw,day);
+  const witness=direct?row:originalReason?review:null;
   const role=dateMatched?(row.role||review?.role):null;
   const sector=typeof row.sector==='string'?row.sector:'',sectorTags=[...new Set([...arr(row.sectorTags),sector].filter(value=>typeof value==='string'&&value.trim()).map(value=>value.trim()))];
   return {code:row.code,name:row.name||row.code,sector,sectorTags,day,sourceDay,dateMatched,isST:typeof row.isST==='boolean'?row.isST:/^\*?ST/i.test(String(row.name||'').trim())?true:null,
    heldRecord:row.heldRecord===true,currentSourceConfirmed:typeof row.currentSourceConfirmed==='boolean'?row.currentSourceConfirmed:null,
    heldSources:arr(row.heldSources).filter(value=>typeof value==='string'),sourceStatuses:row.sourceStatuses&&typeof row.sourceStatuses==='object'?{...row.sourceStatuses}:{},
-   reasonSourceStatus:row.reasonSourceStatus||null,receivedAt:row.receivedAt??null,sourceEventAt:row.sourceEventAt??null,reasonReceivedAt:row.reasonReceivedAt??null,
+   reasonSourceStatus:witness?.reasonSourceStatus??null,receivedAt:row.receivedAt??null,sourceEventAt:row.sourceEventAt??null,
+   reasonReceivedAt:witness?.reasonReceivedAt??null,reasonSourceTimestamp:witness?.reasonSourceTimestamp??null,
    source:arr(row.sources).filter(value=>typeof value==='string').join(' + ')||row.src||row.quoteSource||'来源待核验',limitUpCount:Number.isInteger(row.limitUpCount)&&row.limitUpCount>0?row.limitUpCount:null,
    reason:originalReason?.reason||null,reasonSource:originalReason?.reasonSource||null,reasonDay:originalReason?.reasonDay||null,
    role:['leader','deputy','mid','follow'].includes(role)?role:null,
-   linkedRecords:arr(review?.peers).filter(peer=>{const own=dates(peer);return !own.conflict&&(!own.day||own.day===day);}).map(peer=>({name:typeof peer.n==='string'?peer.n:typeof peer.name==='string'?peer.name:'名称待核验',code:/^\d{6}$/.test(peer.code||'')?peer.code:null,limitUpCount:Number.isInteger(peer.lb)&&peer.lb>=0?peer.lb:null,role:['leader','deputy','mid','follow'].includes(peer.role)?peer.role:null,strong:peer.strong===true})),
-   stock:{code:row.code,name:row.name,price:row.price,pct:row.pct,sector:row.sector,poolDay:dateMatched?day:null,quoteAt:row.quoteAt,vendorQuoteAt:row.vendorQuoteAt,quoteSource:row.quoteSource||row.src,receivedAt:row.receivedAt},peers:[]};
+   linkedRecords:arr(review?.peers).filter(peer=>{if(!peer||typeof peer!=='object')return false;const own=dates(peer);return !own.conflict&&(!own.day||own.day===day);}).map(peer=>({name:typeof peer.n==='string'?peer.n:typeof peer.name==='string'?peer.name:'名称待核验',code:/^\d{6}$/.test(peer.code||'')?peer.code:null,limitUpCount:Number.isInteger(peer.lb)&&peer.lb>=0?peer.lb:null,role:['leader','deputy','mid','follow'].includes(peer.role)?peer.role:null,strong:peer.strong===true})),
+   stock:{sourceReviewOnly:true,code:row.code,name:row.name,price:row.price,pct:row.pct,sector:row.sector,poolDay:dateMatched?day:null,quoteAt:row.quoteAt,vendorQuoteAt:row.vendorQuoteAt,quoteSource:row.quoteSource||row.src,receivedAt:row.receivedAt},peers:[]};
  });
  const groups=new Map();for(const row of rows)for(const key of row.sectorTags.length?row.sectorTags:['板块待核验']){if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);}
  for(const row of rows)if(row.sectorTags.length&&row.dateMatched){

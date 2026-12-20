@@ -190,7 +190,8 @@ export function stockCard(row,ctx,showBase=false) {
  const day=reviewDate(row.poolDay||row.sourceTradeDate||row.tradeDate)||(Number.isSafeInteger(originalAt)&&originalAt>0&&originalAt<=Date.now()?new Date(originalAt+28800000).toISOString().slice(0,10):null);
  const linked=!archived&&day&&day===reviewDate(ctx.state?.review?.date)?ctx.state.review.items?.find(r=>r.code===row.code):null;
  const study=ctx.state?.dabanke,detail=!archived&&day&&study?.day===day&&study.knownAt<=Date.now()?study.facts?.[row.code]:null;
- const cause=limitReasonEvidence(row,row.reasonRaw||row.reason,day)||limitReasonEvidence(linked,linked?.reasonRaw,day)||
+ // The source pool already renders its own dated, deduplicated evidence.
+ const cause=row.sourceReviewOnly?null:limitReasonEvidence(row,row.reasonRaw||row.reason,day)||limitReasonEvidence(linked,linked?.reasonRaw,day)||
   (detail?.logic?{reason:detail.logic,reasonSource:'打板客同日梯队'}:null);
  const badge=observedBadge(row,detail),roleInfo=archived?null:sectorRoles(ctx.state,day).get(row.code);
  const matched=reasons(row),why=row.selectionWhy||matched.slice(0,3).join('；'),risk=row.selectionRisk;

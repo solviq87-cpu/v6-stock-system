@@ -1152,6 +1152,16 @@ def build():
             '收盘观察复核与历史回测边界不符')
     partial.update(dict.fromkeys(['FN103','FN104'],observation_file))
     partial['C22']=score_file
+    review_file,review70=receipt('source-review')
+    require(review70['day']=='2026-12-18' and review70['scope']=='retained-provider-union'
+            and review70['wholeMarketCertified'] is False and review70['live'] is False
+            and review70['controlledRefresh']==dict(initial=True,appeared=True,withdrawn=True)
+            and set(review70['roles'])=={'view','edit'} and
+            review70['roles']['view']['orderedSHA256']==review70['roles']['edit']['orderedSHA256']
+            and all(r['stockCount']==r['reasons']==57 and r['peers']==1488 and r['pages']==[25,25,7]
+                    and r['st']==7 and r['held'] and r['searchReset'] for r in review70['roles'].values()),
+            '来源复盘双身份或受控更新证据不符')
+    partial.update(dict.fromkeys(['REVIEW02','REVIEW05','REVIEW06'],review_file))
     dispatch_file,dispatch=receipt('focus-dispatch')
     require(dispatch['requested']==dispatch['invalid']==5577 and dispatch['observed']==0
             and dispatch['sourceDate']=='2026-12-18' and dispatch['live'] is False

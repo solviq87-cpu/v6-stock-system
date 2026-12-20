@@ -245,6 +245,12 @@ export function renderCloseReview(ctx,additional){
   const receipt=receipts.get(report.day);
   const arrived=Math.max(receipt?.receivedAt||0,receipt?.dabanke?.knownAt||0);
   status.textContent=[report.day,caption,calendarFailed?'交易日列表连接中断，将自动重试':'',arrived&&arrived<=Date.now()?'资料取得 '+dateTime(arrived):''].filter(Boolean).join(' · ');
+  // Membership, retained flags and reasons can change independently of
+  // the six report sections. Hide a previous day's pool even during focus.
+  const state=ctx.state||{};
+  const sourceDay=reviewDate(Array.isArray(state.ztReviewPool)?state.ztReviewPoolMeta?.tradeDate:state.ztDay);
+  pool.hidden=key==='archive'||!sourceDay||sourceDay!==report.day||report.poolRejections?.sealed===true||report.poolRejections?.archiveUnavailable===true;
+  if(!pool.hidden)updatePool?.();
   if(!force&&(current===fingerprint||sameScope&&focused&&!focusKey))return;
   fingerprint=current;
   renderedScope=scope;
@@ -259,9 +265,6 @@ export function renderCloseReview(ctx,additional){
   const scoped={state:viewState,selectStock:openStock};
   const dbk=dabankePanels(report.dabanke,scoped);
   additional.hidden=key==='archive';
-  const source=dailyReviewEvidence(ctx.state||{});
-  pool.hidden=key==='archive'||source.day!==report.day||report.poolRejections?.sealed===true||report.poolRejections?.archiveUnavailable===true;
-  if(!pool.hidden)updatePool?.();
   const names=new Map([...report.rows.map(row=>[row.code,row.name]),...arr(report.failed),...arr(report.broken),...report.seats.map(row=>[row.code,row.name])]);
   const stock=code=>{const name=names.get(code);return button(h('span',{},name||code),()=>openStock(code,{name}),'quiet');};
   const list=items=>h('div',{class:'fy-close-stocks'},items.map(stock));

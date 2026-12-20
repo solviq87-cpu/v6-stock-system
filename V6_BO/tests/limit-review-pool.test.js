@@ -122,3 +122,38 @@ test('all-source incompleteness merges valid new EM rows and holds only the miss
  const repeated=mergeLimitReviewPools({...input,eastmoneyRows:incoming.slice(0,1),eastmoneyMeta:{totalCount:3,receivedAt:now+2000},cls:{status:'unavailable'},previousRows:next.rows,previousMeta:next.meta});
  assert.equal(repeated.rows.length,3);assert.equal(repeated.rows.find(row=>row.code==='600002').receivedAt,now);assert.equal(repeated.meta.sources[0].providerComplete,false);
 });
+
+test('a fresh CLS membership cannot confirm an older EM price or reinstate a withdrawn reason',()=>{
+ const input=sources();
+ const prior=mergeLimitReviewPools(input);
+ const items=input.cls.items.map(row=>({...row,reason:'',receivedAt:now+2000}));
+ const next=mergeLimitReviewPools({...input,eastmoneyRows:input.eastmoneyRows.slice(1),cls:{...input.cls,items},
+  previousRows:prior.rows,previousMeta:prior.meta});
+ const row=next.rows.find(r=>r.code==='600000');
+ assert.equal(row.sourceStatuses.cls,'available');
+ assert.equal(row.currentSourceConfirmed,false);
+ assert.equal(row.heldRecord,true);
+ assert.equal(row.receivedAt,now);
+ assert.equal(row.clsObservation.receivedAt,now+2000);
+ assert.equal(row.reason,undefined);
+ assert.equal(row.reasonReceivedAt,undefined);
+ assert.equal(prior.rows[0].reason,'源原因0');
+});
+test('retaining a CLS member after EM removes it never copies EM-only price, sector, level or receipts',()=>{
+ const input=sources();
+ Object.assign(input.eastmoneyRows[0],{limitUpCount:4,amount:100,firstSeal:'093000',poolEvidence:{source:'em'}});
+ input.cls.items[0].limitUpCount=2;
+ const prior=mergeLimitReviewPools(input);
+ const retained=()=>mergeLimitReviewPools({...input,eastmoneyRows:input.eastmoneyRows.slice(1),
+  eastmoneyMeta:{totalCount:36,receivedAt:now+1000},cls:{status:'unavailable'},
+  previousRows:prior.rows,previousMeta:prior.meta}).rows.find(r=>r.code==='600000');
+ const row=retained();
+ assert.equal(row.src,'cls');assert.equal(row.price,11);assert.equal(row.sector,'甲板块');
+ assert.equal(row.limitUpCount,2);assert.equal(row.heldRecord,true);
+ assert.deepEqual(row.sectorTags,['甲板块','乙板块']);
+ for(const key of ['poolEvidence','amount','firstSeal'])assert.equal(row[key],undefined);
+ delete prior.rows[0].clsObservation.limitUpCount;
+ assert.equal(retained().limitUpCount,null);
+ prior.rows[0].clsObservation.code='600009';
+ assert.equal(retained(),undefined);
+});
