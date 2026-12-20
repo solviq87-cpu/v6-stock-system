@@ -412,12 +412,35 @@ def build():
                 'RT044': ['休市上午允许复查历史执行日报，真实账户凭据另核'],
                 'FD149': ['收盘会话与实时归档分开，交易日绑定收盘名册'],
                 'FD150': ['收盘卡片使用同批次结果，原快照不可用状态保留']}
+    chain_file = 'fayo-1149-cache-chain.json'
+    chain = json.loads(read(chain_file))
+    cache_routes = dict(RT061='cache-ledger',RT062='cache-scan',RT068='disk-ledger',RT069='disk-save',RT070='disk-scan')
+    cache_business = {f'FN{i}' for i in range(105,110)}
+    require(cache_routes.keys()|cache_business <= tasks.keys()-signed and
+            all(tasks[k]['独立验收对象']=='/api/research/'+v+' 路由权限及异常边界 POST E'
+                for k,v in cache_routes.items()) and set(chain['recovered'])==set(cache_routes.values()) and
+            chain['denied']==['anonymous','viewer','GET','invalid-code'] and
+            len(chain['accepted'])==len(chain['saved'])==len(chain['inputs'])==chain['funnel']['total']==2 and
+            chain['sessions']==93 and chain['metrics']['closedTrades']==0 and chain['metrics']['winRatePct'] is None and
+            re.fullmatch('[a-f0-9]{64}',chain['datesHash']) and
+            all(chain['checks']['disk-'+op]==chain['checks']['cache-'+op] and
+                re.fullmatch('[a-f0-9]{64}',chain['checks']['disk-'+op]) for op in ['scan','ledger']),
+            '缓存角色、断线恢复或两端账本不一致')
+    for code,raw,saved,item in zip(['000586','002045'],chain['accepted'],chain['saved'],chain['inputs']):
+        require(code==raw['code']==saved['code']==item['symbol'] and raw['rows']==item['bars']==120 and
+                raw['startedAt']<=raw['sourceReceivedAt']==item['observedAt']<=raw['receivedAt']<=saved['cachedAt'] and
+                raw['provider']==item['provider']=='tx' and raw['priceBasis']==item['priceBasis']=='qfq' and
+                item['to']==raw['lastBarDate']==scan['day'] and re.fullmatch('[a-f0-9]{64}',saved['hash']),
+                '内存及落盘原始证据不一致')
+    proofs.update(dict.fromkeys(cache_routes.keys()|cache_business,chain_file))
     result = []
     for k, r in tasks.items():
         entry = dict(id=k, signed=k in signed)
         issues = list(problems.get(k, []))
         if k in ('C03','C06','C20'):
             entry['reviewProof'] = link_file
+        if k in cache_business:
+            issues.append('双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间')
         if k == 'FD031':
             require(fields[k] == {'C06':'ok-null'}, '历史日线不得带入实时报价时点')
             issues.append('历史日线按原契约必须为空，不计实值')
@@ -440,6 +463,8 @@ def build():
             status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
         elif k in book_tasks:
             status, reason = 0, 'C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据'
+        elif k in cache_routes:
+            status, reason = 0, '历史工作台真实双股回执、角色隔离、范围、错误方法与断线恢复'
         elif k=='FN010':
             status, reason = 0, '原指数雷达双角色四项回执、失败清空与重试恢复，限历史参考'
         elif k in archive_tasks:

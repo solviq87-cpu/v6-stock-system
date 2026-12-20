@@ -88,9 +88,12 @@ function runDiskOperation(p,{beforeCommit,storage=cache,saveScreen,now=Date.now(
   require('../strategy/position-ledger-backtest').ledgerBacktest({stocks,start:27,topN:3});
  authorize(beforeCommit);
  if(p.operation==='scan')result.workspace=saveScreen(p.workspaceRoot,result,'persisted-unverified-cache',{beforeCommit});
- const cacheEvidence=stocks.map(s=>({symbol:s.symbol,priceBasis:s.priceBasis??null,provider:s.dataAudit?.provider??null,observedAt:s.dataAudit?.observedAt??null,
-  from:s.bars[0].date,to:s.bars.at(-1).date,bars:s.bars.length}));
+ const cacheEvidence=cacheInputs(stocks);
  return {ok:true,verifiedLive:false,provenance:'persisted-unverified-cache',cacheEvidence,...(window?{window}:{}),selected:codes.length,
   accepted:stocks.length,skipped,warning:'磁盘缓存不是实时行情；没有验证真实供应商及成交可行性',result};
 }
-module.exports={validCodes,snapshotInputs,runDiskOperation};
+function cacheInputs(stocks){
+ return stocks.map(s=>({symbol:s.symbol,priceBasis:s.priceBasis??null,provider:s.dataAudit?.provider??null,observedAt:s.dataAudit?.observedAt??null,
+  from:s.bars[0].date,to:s.bars.at(-1).date,bars:s.bars.length}));
+}
+module.exports={cacheInputs,validCodes,snapshotInputs,runDiskOperation};

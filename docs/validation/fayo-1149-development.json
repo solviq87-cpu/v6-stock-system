@@ -11,13 +11,13 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 650,
-    "已完成开发、等待集成": 250,
+    "已完成开发及验证": 655,
+    "已完成开发、等待集成": 245,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 257,
     "外部条件阻断": 64
   },
-  "candidateVerified": 197,
+  "candidateVerified": 202,
   "totals": {
     "read": 57,
     "outstandingRoutes": 11,
@@ -3633,32 +3633,52 @@
     {
       "id": "FN105",
       "signed": false,
+      "proof": "fayo-1149-cache-chain.json",
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "checks": [
+        "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
+      ]
     },
     {
       "id": "FN106",
       "signed": false,
+      "proof": "fayo-1149-cache-chain.json",
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "checks": [
+        "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
+      ]
     },
     {
       "id": "FN107",
       "signed": false,
+      "proof": "fayo-1149-cache-chain.json",
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "checks": [
+        "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
+      ]
     },
     {
       "id": "FN108",
       "signed": false,
+      "proof": "fayo-1149-cache-chain.json",
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "checks": [
+        "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
+      ]
     },
     {
       "id": "FN109",
       "signed": false,
+      "proof": "fayo-1149-cache-chain.json",
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "checks": [
+        "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
+      ]
     },
     {
       "id": "FN110",
@@ -4985,10 +5005,10 @@
       "signed": false,
       "proof": "fayo-1149-indices.json",
       "fields": {
-        "C01": "ok",
-        "C17": "ok",
         "C02": "ok",
-        "C38": "ok"
+        "C38": "ok",
+        "C17": "ok",
+        "C01": "ok"
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合"
@@ -6706,14 +6726,16 @@
     {
       "id": "RT061",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-cache-chain.json",
+      "state": 1,
+      "basis": "历史工作台真实双股回执、角色隔离、范围、错误方法与断线恢复"
     },
     {
       "id": "RT062",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-cache-chain.json",
+      "state": 1,
+      "basis": "历史工作台真实双股回执、角色隔离、范围、错误方法与断线恢复"
     },
     {
       "id": "RT063",
@@ -6756,20 +6778,23 @@
     {
       "id": "RT068",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-cache-chain.json",
+      "state": 1,
+      "basis": "历史工作台真实双股回执、角色隔离、范围、错误方法与断线恢复"
     },
     {
       "id": "RT069",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-cache-chain.json",
+      "state": 1,
+      "basis": "历史工作台真实双股回执、角色隔离、范围、错误方法与断线恢复"
     },
     {
       "id": "RT070",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-cache-chain.json",
+      "state": 1,
+      "basis": "历史工作台真实双股回执、角色隔离、范围、错误方法与断线恢复"
     },
     {
       "id": "RT071",

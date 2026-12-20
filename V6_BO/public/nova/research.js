@@ -188,6 +188,9 @@ function renderReport(result,ctx,includeRules=true){
   if(result.warning)el.append(n('p',result.warning,'fy-muted'));
   if(Array.isArray(result.cacheEvidence))el.append(box(result.provenance==='user-uploaded-unverified'?'导入日线输入':'日线输入','来源、接收时间按原输入声明列示，未认证实时性和历史首次可知时间。前复权和后复权日线可研究形态，不能作为模拟成交价。',
     dataTable([['证券',x=>x.symbol],['原来源',x=>x.provider],['复权口径',x=>x.priceBasis==='qfq'?'前复权 (qfq)':x.priceBasis??'未声明'],['接收时间',x=>clock(x.observedAt)],['起止日',x=>x.from+' 至 '+x.to],['根数',x=>x.bars]],result.cacheEvidence)));
+  if(result.cacheEvidence&&r.screeningFunnel)el.append(box('形态筛选','只统计本次进入扫描的历史样本',
+    facts([['输入证券',r.screeningFunnel.total],['最终保留',r.screeningFunnel.remaining]]),
+    dataTable([['环节',x=>x.label],['进入',x=>x.before],['保留',x=>x.after],['排除',x=>x.removed],['未知',x=>x.unknown]],r.screeningFunnel.steps)));
   const m=r.metrics||r.backtest?.metrics||r.report?.metrics;
   if(r.researchOnly===true&&Array.isArray(r.orders)&&!r.orders.length&&m?.closedTrades===0)
     el.append(n('p','本次未产生订单，无已平仓样本，不能评价胜率或策略有效性。'));
@@ -594,13 +597,30 @@ function backtestBench(ctx,experimentsOnly){
       const values=cacheScope(false);
       const scope=values.length?{codes:values}:path.startsWith('cache')?{limit:50}:{};
       if(path==='disk-ledger'&&common.checked)scope.commonWindow=true;
-      return request(ctx,'/api/research/'+path,scope);
+      return request(ctx,'/api/research/'+path,scope).then(data=>{
+        if(values.length){
+          const received=[...arr(data.cacheEvidence).map(x=>x.symbol),...arr(data.skipped).map(x=>x.code)];
+          if(received.length!==values.length||!values.every(c=>received.includes(c))||
+             data.accepted!==data.cacheEvidence?.length||data.selected!==values.length)
+            throw Error('历史样本与本次范围不符，请重新核对。');
+        }
+        return data;
+      });
     });
   }
-  cache.action('保存指定历史到磁盘',()=>request(ctx,'/api/research/disk-save',{codes:cacheScope(true)}),{
+  cache.action('保存指定历史到磁盘',async()=>{
+    const codes=cacheScope(true);
+    const data=await request(ctx,'/api/research/disk-save',{codes});
+    const received=[...arr(data.saved),...arr(data.skipped)].map(x=>x.code);
+    if(received.length!==codes.length||!codes.every(c=>received.includes(c))||
+       arr(data.saved).some(x=>!Number.isSafeInteger(x.cachedAt)||!(/^[a-f0-9]{64}$/).test(x.hash)))
+      throw Error('存档回执或证券范围不符，请检查原件。');
+    return data;
+  },{
     render:data=>{
       const report=renderReport(data,ctx);
       if(!Array.isArray(data.saved)||!Array.isArray(data.skipped))throw Error('未取得保存明细，不能确认已落盘。');
+      if(data.saved.length)report.prepend(dataTable([['证券',x=>x.code],['缓存时间',x=>clock(x.cachedAt)],['存档摘要',x=>x.hash]],data.saved));
       report.prepend(n('p','已保存 '+data.saved.length+' 只 · 未保存 '+data.skipped.length+' 只'),
         ...data.skipped.map(x=>n('p',x.code+' · '+x.reason)));
       return report;

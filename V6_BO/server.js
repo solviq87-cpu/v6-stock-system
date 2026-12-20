@@ -28041,6 +28041,14 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       readSource:readShortlineSource,recoveryDisplay:()=>marketRecovery().display()};
     return require('./src/server/shortline-http').shortlineHttp(req,res,options);
   }
+  if(/^\/api\/research\/(?:cache-(?:ledger|scan)|disk-(?:ledger|scan|save))$/.test(p)){
+    res.setHeader('Cache-Control','private, no-store');
+    if(!requireEditor(res,req.__tok,req))return;
+    if(req.method!=='POST'){
+      res.writeHead(405,{'Allow':'POST','Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'仅允许POST'}));
+    }
+  }
   // Research endpoints never accept unbounded JSON; validate before expensive strategy evaluation.
   if (p.startsWith('/api/research/') && Buffer.byteLength(body || '', 'utf8') > 2 * 1024 * 1024)
     return json(res,{ok:false,error:'研究请求超过2MB限制'});
@@ -28700,7 +28708,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       const k=S.klines.get(code);
       if(!k){skipped.push({code,reason:'内存缓存未命中'});continue;}
       const r=V6AdaptCache(code,k,{cachedAt:_klineAt.get(code)||0,now:Date.now()});
-      if(r.stock)stocks.push(r.stock);else skipped.push({code,reason:r.error});
+      if(r.stock){
+        if(['tx','em'].includes(k.src))r.stock.dataAudit.provider=k.src;
+        stocks.push(r.stock);
+      }else skipped.push({code,reason:r.error});
     }
     if(p.endsWith('cache-ledger')&&skipped.length)return json(res,{ok:false,error:'回测需要完整样本：存在缺失或过期缓存，拒绝静默排除股票',selected:selected.length,accepted:stocks.length,skipped});
     if(!stocks.length)return json(res,{ok:false,error:'没有可分析的有效内存K线缓存',skipped});
@@ -28709,6 +28720,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         V6ResearchLedger({stocks,start:27,topN:3});
       if(result.items)saveWorkspaceScan(result,'server-memory-cache-unverified');
       return json(res,{ok:true,verifiedLive:false,provenance:'server-memory-cache-unverified',
+        cacheEvidence:require('./src/server/research-disk-operations').cacheInputs(stocks),
         warning:'现有缓存K线可能过期，且未验证数据源及复权；不代表实时行情或真实可成交收益',
         selected:selected.length,accepted:stocks.length,skipped,result});
     }catch(e){return json(res,{ok:false,error:String(e.message||e).slice(0,240)});}

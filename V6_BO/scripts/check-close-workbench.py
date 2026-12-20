@@ -79,7 +79,7 @@ def check_scan(page, base, day, quotes):
     return dict(day=day, sample=len(quotes), components=scored)
 
 
-def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False, pools=False, financial=False, links=False, access_ui=False, workload=False, scratch=None, book=False, book_risk=False, observe=False, devices=False, preferences=False, read_roles=False, receiver=False, archive=False, indices=False):
+def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False, pools=False, financial=False, links=False, access_ui=False, workload=False, scratch=None, book=False, book_risk=False, observe=False, devices=False, preferences=False, read_roles=False, receiver=False, archive=False, indices=False, cache_chain=False):
     page = browser.new_page(service_workers='block')
     page.set_default_timeout(60000)
     errors = []
@@ -151,6 +151,11 @@ def verify(browser, base, password, quotes, breadth, scan=False, delta=False, bu
     token = login.json()['token']
     page.add_init_script("localStorage.setItem('qd_device'," + json.dumps(token) +
                          ");localStorage.setItem('qd_role','edit')")
+    if cache_chain:
+        from verify_cache_chain import check
+        report=check(page,base,password,token,scratch)
+        assert not errors,errors
+        return report
     if archive:
         from verify_workspace_archive import check
         report=check(page,base,password,token)
@@ -1010,6 +1015,7 @@ def main():
     modes.add_argument('--book-risk', action='store_true', help='Verify account boundaries and maintenance on a new disposable instance')
     modes.add_argument('--book', action='store_true', help='Check manual declarations in a new disposable instance')
     modes.add_argument('--workload', action='store_true', help='Reconcile original local queue and follow-up counts')
+    modes.add_argument('--cache-chain',action='store_true',help='Exercise historical cache and disk workbench')
     modes.add_argument('--indices',action='store_true',help='Verify four historical index cards')
     modes.add_argument('--archive', action='store_true', help='Verify sealed research pagination, historical replay and export')
     modes.add_argument('--receiver', action='store_true', help='Verify native radar subscription writes under both roles')
@@ -1051,7 +1057,7 @@ def main():
                 raise TimeoutError('Temporary server did not start')
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=shutil.which('chromium'))
-                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools, args.financial, args.links, args.access_ui, args.workload, Path(temp), args.book, args.book_risk, args.observe, args.devices, args.preferences, args.read_roles, args.receiver, args.archive, args.indices)
+                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools, args.financial, args.links, args.access_ui, args.workload, Path(temp), args.book, args.book_risk, args.observe, args.devices, args.preferences, args.read_roles, args.receiver, args.archive, args.indices, args.cache_chain)
                 browser.close()
             with args.report.open('x') as output:
                 json.dump(report, output, ensure_ascii=False, indent=2)
