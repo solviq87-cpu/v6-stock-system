@@ -151,8 +151,88 @@ def verify(browser, base, password, output, news_symbol, cases):
                 expect(group.get_by_text('尚未配置', exact=True)).to_be_visible()
             return {'status': a['status'], 'captureDays': a['captureDays'], 'version': a['version']}
 
-        for name, check in [('C24', records), ('FN079', sources), ('C40', news),
-                            ('FN085', memory), ('FN092', agent)]:
+        def shared_templates():
+            screen=goto('evidence')
+            panel=screen.locator('details.fy-command-selection')
+            panel.locator('summary').first.click()
+            url=base+API+'evidence-workbench'
+            headers={'Authorization':'Bearer '+token,'Origin':base}
+            raw='精选评分前'+('3' if width==1440 else '5')+'且涨幅小于5%'
+            def action(label):
+                with page.expect_response(lambda r:r.url==url and r.request.method=='POST',timeout=15000) as response:
+                    panel.get_by_role('button',name=label,exact=True).click()
+                return response.value.request.post_data_json,response.value.json()
+            def reread():
+                with page.expect_response(lambda r:r.url==url+'?mode=templates') as response:
+                    panel.get_by_role('button',name='读取共享模板',exact=True).click()
+                return response.value.json()['result']
+            save='保存本次条件'
+            remove='删除 '+raw
+            reread()
+            command=panel.get_by_label('一句话选股指令',exact=True)
+            command.fill(raw)
+            first,receipt=action(save)
+            assert receipt['ok'] and receipt['result']['revision']==1,receipt.get('error')
+            identity=receipt['result']['id']
+            expect(panel).to_contain_text('已取得服务器持久化回执')
+            concurrent={**first,'requestId':'second_device_'+str(width),'expectedRevision':1}
+            other=page.request.post(url,data=concurrent,headers=headers).json()
+            assert other['ok'] and other['result']['revision']==2,other.get('error')
+            stale,failed=action(remove)
+            assert stale['expectedRevision']==1 and not failed['ok']
+            expect(panel).to_contain_text('删除未完成')
+            assert not panel.locator('[data-command-template]').count()
+            refreshed=reread()
+            assert any(t['id']==identity and t['revision']==2 for t in refreshed['templates'])
+            deletion,deleted=action(remove)
+            assert deleted['ok'] and deleted['result']['revision']==3
+            expect(panel).to_contain_text('已删除共享模板')
+            replay=page.request.post(url,data=deletion,headers=headers).json()
+            assert replay['ok'] and replay['result']['reused'] and replay['result']['revision']==3,replay.get('error')
+            after=reread()
+            assert not any(t['id']==identity for t in after['templates'])
+            assert [t['revision'] for t in after['removed'] if t['id']==identity]==[3]
+            return dict(id=identity,revisions=[1,2,3],staleRejected=True,deleteReused=True,removed=True)
+
+        def preset_replay():
+            screen=goto('records')
+            screen.get_by_label('股票',exact=True).fill('600519')
+            expect(screen.get_by_role('status').first).to_contain_text('已读取',timeout=45000)
+            name=screen.get_by_label('模板名称',exact=True)
+            name.locator('xpath=ancestor::details[1]/summary').click()
+            title='复核模板'+str(width)
+            name.fill(title)
+            select=screen.get_by_label('已有模板')
+            def saved():
+                with page.expect_response(lambda r:r.url.startswith(base+API+'workspace?') and r.request.method=='GET') as readback:
+                    click(screen,'保存当前筛选为模板','workspace','POST')
+                return next(t for t in readback.value.json()['result']['presets'] if t['name']==title)
+            one=saved()
+            assert one['revision']==1
+            expect(select).to_contain_text(title)
+            threshold=screen.get_by_label('最低评分',exact=True)
+            with page.expect_response(lambda r:r.url.startswith(base+API+'workspace?') and 'minScore=75' in r.url):
+                threshold.fill('75')
+            expect(screen.get_by_role('status').first).to_contain_text('已读取')
+            name.fill(title)
+            two=saved()
+            assert two['revision']==2 and two['minScore']==75 and one['minScore']==0
+            expect(screen.get_by_role('status').first).to_contain_text('已读取')
+            select.select_option(title)
+            versions=name.locator('xpath=ancestor::details[1]').get_by_label('历史版本')
+            versions.select_option('1')
+            with page.expect_response(lambda r:r.url.startswith(base+API+'workspace?') and r.request.method=='GET') as readback:
+                click(screen,'恢复模板历史','workspace','POST')
+            three=next(t for t in readback.value.json()['result']['presets'] if t['name']==title)
+            assert three['revision']==3 and three['symbol']==one['symbol']=='600519'
+            assert three['minScore']==0
+            return dict(symbol=three['symbol'],revisions=[1,2,3],restored=1,minScores=[one['minScore'],two['minScore'],three['minScore']])
+
+        scenarios=[('C24', records), ('FN079', sources), ('C40', news),
+                            ('FN085', memory), ('FN092', agent)]
+        if cases:
+            scenarios.extend([('templates',shared_templates),('presets',preset_replay)])
+        for name,check in scenarios:
             if cases and name not in cases:
                 continue
             try:

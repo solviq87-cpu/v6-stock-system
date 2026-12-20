@@ -26019,30 +26019,50 @@ function handle(req, res, u, body) {
       return json(res, { ok: false, error: '同步快照失败：' + e.message });
     }
   }
+  if(['/api/devices','/api/lock/phone','/api/release/requests'].includes(p)){
+    res.setHeader('Cache-Control','private, no-store');
+    if(req.method!=='GET'){
+      res.writeHead(405,{'Allow':'GET','Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'请使用 GET 读取设置状态'}));
+    }
+    const params=u.searchParams;
+    if([...params.keys()].some(k=>!['token','_'].includes(k)||params.getAll(k).length!==1)||
+       params.has('token')&&params.get('token')!==req.__tok||
+       params.has('_')&&!/^[0-9]{13}$/.test(params.get('_')))
+      return json(res,{ok:false,error:'设置读取参数重复或会话不一致'});
+    if(p!=='/api/lock/phone'&&!requireEditor(res,req.__tok,req))return;
+    if(p!=='/api/lock/phone'||isEditorReq(req,req.__tok))bindReadRole(req.__tok);
+  }
   if (p === '/api/release/requests') {
-    let rTok = (u.searchParams && u.searchParams.get('token')) || '';
-    if (!rTok) { try { rTok = JSON.parse(body || '{}').token || ''; } catch {} }
-    if (!requireEditor(res, rTok, req)) return;
     try {
-      // ① 优先读收箱器同步的快照（线上容器读不到 Windows 的 pending 目录，快照是唯一数据源）
-      let snap = null;
-      try { snap = JSON.parse(fs.readFileSync(_syncBoxFile(), 'utf8')); } catch (e) {}
-      let reqs = [];
-      if (snap && Array.isArray(snap.requests) && snap.requests.length) {
-        reqs = snap.requests;
-      } else {
-        // ② 快照缺失时回退本地目录（仅本机副本这条路径有效）
-        const releaseApi = require('./_release_api.js');
-        reqs = releaseApi.loadRequests();
+      // Use the same authority as publish. An explicitly empty snapshot supersedes
+      // stale local files. Merely opening the inbox must not create a pending directory.
+      const releaseApi=require('./_release_api.js');
+      let snap,reqs=[],source='unconfigured';
+      if(!isReplica()){
+        try{snap=require('./src/core/bounded-evidence-json').readBoundedJson(_syncBoxFile(),{maxBytes:8388608});}
+        catch(error){if(error.code!=='ENOENT')throw error;}
+        if(snap!==undefined){
+          if(!Array.isArray(snap?.requests)||!Number.isSafeInteger(snap.at)||snap.at<=0||snap.at>Date.now())
+            throw Error('invalid release snapshot');
+          reqs=snap.requests;
+          source='synced';
+        }
       }
+      if(!snap&&fs.existsSync(releaseApi.BOX)){
+        reqs=releaseApi.loadRequests();
+        source=isReplica()?'local':'local-readonly';
+      }
+      if(reqs.some(row=>!releaseApi.validRequestName(row?.file))||new Set(reqs.map(row=>row.file)).size!==reqs.length)
+        throw Error('invalid release entries');
       const _rd = new Date();
       const _relDay = `${_rd.getFullYear()}-${String(_rd.getMonth() + 1).padStart(2, '0')}-${String(_rd.getDate()).padStart(2, '0')}`;
       // 最近发布记录（发布成功后落盘）——面板"上次发布"区块的数据源
       let lastRelease = null;
       try { lastRelease = JSON.parse(fs.readFileSync(path.join(__dirname, 'release_last.json'), 'utf8')); } catch (e) {}
-      return json(res, { ok: true, date: _relDay, count: reqs.length, requests: reqs, syncedAt: snap ? snap.at : null, lastRelease: lastRelease, onlineVer: APP_VER });
+      return json(res, { ok: true, date: _relDay, source, count: reqs.length, requests: reqs, syncedAt: snap ? snap.at : null, lastRelease: lastRelease, onlineVer: APP_VER });
     } catch (e) {
-      return json(res, { ok: false, error: '读取发布请求失败：' + e.message });
+      return json(res, { ok: false, error: '发布请求档案不可核对，请检查收件箱同步状态后重试' });
     }
   }
   if (p === '/api/release/update' && req.method === 'POST') {
@@ -27370,8 +27390,6 @@ function handle(req, res, u, body) {
   }
   // 在线设备台账（仅开发者）：看看现在有几个人在看、分别是开发者还是仅查看端
   if (p === '/api/devices') {
-    const _tok = (u.searchParams && u.searchParams.get('token')) || '';
-    if (!requireEditor(res, _tok, req)) return;
     const list = deviceList();
     return json(res, {
       ok: true,
@@ -27414,7 +27432,11 @@ function handle(req, res, u, body) {
     // 只有在本人已持开发者身份时才给，避免匿名者据此推断我方口令变更频次。
     const _diagGen = (role0 === 'edit') ? { gen: Number((accessSecret && accessSecret.gen) || 0), viewGen: Number((viewStore() && viewStore().gen) || 0) } : null;
     // 密码只存哈希，状态接口不返回密码明文；开发者只可查看超时策略。
-    const _devOnly = (role0 === 'edit') ? { viewIdleHours: viewIdleMs() / 3600000 } : null;
+    const _devOnly = (role0 === 'edit') ? {
+      viewIdleHours:viewIdleMs()/3600000,
+      installedSource:RUNNING_RELEASE.status==='captured-installed-source'&&RUNNING_RELEASE.processId===process.pid
+        &&/^[a-f0-9]{40}$/.test(RUNNING_RELEASE.sourceSha||'')?RUNNING_RELEASE.sourceSha:null
+    } : null;
     return json(res, Object.assign({ hasPassword: hasDev(), hasViewPassword: hasView(), local: isLocalReq(req), role: role0 || null, hasBoundPhone: hasPhone(), boundPhone: role0 === 'edit' ? (phoneStore()?.masked || null) : null, appVer: APP_VER, recoveryAppVer: '20261115dc', pushRole: isReplica() ? 'replica' : 'primary', feishuReady: feishuReady() }, _diagGen || {}, _devOnly || {}));
   }
   // kd 轮：本地副本心跳接口。副本每 3 分钟调用一次 ?role=replica，线上记录最后心跳时间。

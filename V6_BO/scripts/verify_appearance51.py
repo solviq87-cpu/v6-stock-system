@@ -79,10 +79,72 @@ def offline(browser,base,token,role,width):
     context.close()
     return dict(width=width,role=role,offlineRead=503,apiCached=False,offlineGate=True,reconnected=True,assets=len(urls))
 
+def settings(browser,base,edit,viewer,tmp):
+    inbox=Path(tmp)/'release_box_sync.json'
+    assert not inbox.exists()
+    receipts=[]
+    checks=browser.new_page(service_workers='block')
+    endpoints=['/api/devices','/api/lock/phone','/api/release/requests']
+    for url in endpoints:
+        auth={'Origin':base,'Authorization':'Bearer '+edit}
+        denied=checks.request.get(base+url,headers={'Authorization':'Bearer '+viewer}).json()
+        if url=='/api/lock/phone':
+            assert denied['masked'] is None
+        else:
+            assert denied['ok'] is False and not {'items','requests'}.intersection(denied)
+        assert checks.request.post(base+url,data={},headers=auth).status==405
+        assert not checks.request.get(base+url+'?_=1&_=2',headers=auth).json()['ok']
+    for width in (1440,390):
+        page=browser.new_page(viewport=dict(width=width,height=900),has_touch=width<500,service_workers='block')
+        page.set_default_timeout(40000)
+        page.add_init_script(f"localStorage.setItem('qd_device',{json.dumps(edit)});localStorage.setItem('qd_role','edit')")
+        writes=[]
+        page.on('request',lambda r:writes.append(r.method) if r.method!='GET' and '/api/release/' in r.url else None)
+        def open_read(section,route):
+            with page.expect_response(lambda r: r.url.split('?')[0]==base+route) as response:
+                page.goto(base+'/nova/index.html#/settings/'+section)
+            assert 'no-store' in response.value.headers['cache-control']
+            return response.value.json()
+        devices=open_read('devices',endpoints[0])
+        assert devices['edit']>0 and devices['items'],'missing active browser'
+        assert devices['ok'] and devices['edit']+devices['view']==len(devices['items'])
+        main=page.locator('main')
+        expect(main).to_contain_text('正在访问')
+        for row in devices['items']:
+            assert row['id']
+            expect(main).to_contain_text(row['id'])
+        phone=open_read('security',endpoints[1])
+        assert phone['ok'] and not phone['bound'] and phone['masked'] is None and not phone['ownershipVerified']
+        expect(main.locator('[data-recovery-phone-status]')).to_contain_text('未绑定')
+        receipt=open_read('release',endpoints[2])
+        assert receipt['source']=='unconfigured' and receipt['syncedAt'] is None
+        expect(main).to_contain_text('尚无收件箱同步记录')
+        inbox.write_text('{')
+        main.get_by_role('button',name='重新读取',exact=True).click()
+        expect(main).to_contain_text('暂时无法读取')
+        assert inbox.read_text()=='{'
+        empty=json.dumps(dict(requests=[],at=int(time.time()*1000)))
+        inbox.write_text(empty)
+        main.get_by_role('button',name='重新读取',exact=True).click()
+        expect(main).to_contain_text('本次已读取，暂无发布请求')
+        assert not writes and inbox.read_text()==empty
+        inbox.unlink()
+        page.goto(base+'/nova/index.html#/settings/diagnostics')
+        expect(main).to_contain_text('部署提交 未知',timeout=40000)
+        expect(main).to_contain_text('页面版本')
+        expect(main).to_contain_text('后端版本')
+        page.close()
+        receipts.append(dict(width=width,installedSource='unknown',online=len(devices['items']),phone='unbound',release=['unconfigured','corrupt','empty'],
+                             releaseWrites=writes,viewerPrivate=False,invalidQueryDenied=3,invalidMethodDenied=3))
+        print(receipts[-1],flush=True)
+    checks.close()
+    return receipts
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('output',type=Path)
     parser.add_argument('--offline',action='store_true')
+    parser.add_argument('--settings',action='store_true')
     args=parser.parse_args()
     assert not args.output.exists()
     launch=runpy.run_path(str(Path(__file__).with_name('check-close-workbench.py')))['launch']
@@ -112,7 +174,8 @@ if __name__=='__main__':
                 assert admin.request.post(base+'/api/lock/pending-approve',headers=auth,data=dict(req=approval,allow=True)).json()['ok']
                 viewer = admin.request.get(base+'/api/lock/pending-status?req='+approval).json()['token']
                 sessions=[(edit,'edit',1440),(viewer,'view',390)]
-                data=([offline(browser,base,t,r,w) for t,r,w in sessions] if args.offline else
+                data=(settings(browser,base,edit,viewer,tmp) if args.settings else
+                      [offline(browser,base,t,r,w) for t,r,w in sessions] if args.offline else
                       [verify(browser,base,t,r,w) for w in (1440,390) for t,r,_ in sessions])
                 browser.close()
                 args.output.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')

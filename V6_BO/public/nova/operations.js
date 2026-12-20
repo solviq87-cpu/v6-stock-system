@@ -1281,7 +1281,13 @@ function devices(ctx) {
   let pendingShown=false;
   const listPending=passive=>request(ctx,'/api/lock/pending-list',locked||passive?{}:{method:'POST',body:{}});
   host.append(asyncRegion(ctx,async()=>{
-    const results=await Promise.allSettled([request(ctx,'/api/lock/devices'),request(ctx,'/api/devices')]);
+    // A direct entry can render before the current device registers its event stream.
+    const readOnline=async()=>{
+      await ctx.waitForDeviceStream?.();
+      if(ctx.signal?.aborted)return;
+      return request(ctx,'/api/devices');
+    };
+    const results=await Promise.allSettled([request(ctx,'/api/lock/devices'),readOnline()]);
     return {authorized:results[0].value,online:results[1].value,errors:results.filter(r=>r.status==='rejected').map(r=>r.reason.message)};
   },(data,reload)=>{
     const all=arr(data.authorized?.items),online=arr(data.online?.items);
@@ -1488,6 +1494,13 @@ function sourceTools(ctx) {
 function releaseTools(ctx) {
   if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});
   host.append(asyncRegion(ctx,()=>request(ctx,'/api/release/requests'),(data,reload)=>{
+    if(!Array.isArray(data.requests)||data.count!=null&&data.count!==data.requests.length)
+      return panel('发布收件箱','请求数与记录不符，请重新读取。',action('重新读取',reload));
+    if(data.source==='unconfigured')return panel('发布收件箱','尚无收件箱同步记录，不能确认请求数量。',action('重新读取',reload));
+    if(!data.requests.length)return panel('发布收件箱','本次已读取，暂无发布请求。',
+      notice('当前服务版本 '+text(data.onlineVer)+' · '+(data.source?.startsWith('local')?'本地收件箱':'同步时刻 '+date(data.syncedAt))),action('重新读取',reload));
+    if(data.source==='local-readonly')return panel('发布收件箱','仅显示本地记录，待同步后方可核对发布权限。',
+      table([['请求',r=>text(r.summary||r.file)],['状态',r=>text(r.status||r.stage)],['文件',r=>text(r.file)]],data.requests),action('重新读取',reload));
     const requests=arr(data.requests),picked=new Set();const rows=requests.map(row=>{const check=input('release-'+row.file,'','checkbox',{'aria-label':'选择发布请求 '+text(row.summary||row.file)});check.addEventListener('change',()=>{host.querySelector('[data-operation-review]')?.remove();if(check.checked)picked.add(row.file);else picked.delete(row.file);});return{...row,check};});
     const stage=select('stage',[['pending','待处理'],['verified','已复核'],['rejected','拒绝'],['published','已发布']],'verified');
     const detail=input('detail','','text',{placeholder:'处理说明或发布版本'});
@@ -1805,6 +1818,7 @@ function diagnostics(ctx){
    el('div',{class:'fy-metrics'},metric('事件连接',states[s.state]||'待核验'),metric('进行中请求',known(d.pending)),metric('成功读取P95',d.p95Ms==null?'待核验':d.p95Ms+' ms'),metric('近端样本',known(d.windowSize)+' / '+known(d.capacity))),
    notice((d.networkHint?'浏览器报告联网':'浏览器报告离线')+' · 当前连接 '+known(s.active)+' · 本会话连接尝试 '+known(s.attempts)+' · 已收事件字节 '+known(s.bytes)),
    notice((s.reason?reasons[s.reason]||'原因待核验':'暂无已记录的断线原因')+(s.retryMs==null?'':' · 重试等待 '+s.retryMs+' ms')),
+   notice('部署提交 '+(version.installedSource?version.installedSource+'（启动时安装清单声明，未证明发布完整性）':'未知，未取得可核对的启动安装清单')),
    notice('页面版本 '+known(version.frontend)+' · 后端版本 '+known(version.backend)+' · 页面修订 '+known(version.revision)+' · '+(version.status==='label-match'?'版本标签一致，非发布完整性证明':version.status==='mismatch'?'版本标签不一致，请核对发布':'版本待核验')),
    el('details',{class:'fy-details','data-readiness-detail':'transport'},el('summary',{},'请求分类及最近回执（无业务载荷）'),
     table([['分类',r=>r.scope],['样本',r=>known(r.samples)],['成功',r=>known(r.success)],['失败',r=>known(r.failed)],['取消',r=>known(r.cancelled)]],Object.entries(d.groups||{}).map(([scope,value])=>({scope,...value}))),

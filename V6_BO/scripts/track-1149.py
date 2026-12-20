@@ -697,8 +697,25 @@ def build():
     require({(r['width'],r['role']) for r in offline}=={(390,'view'),(1440,'edit')}
             and all(r['offlineRead']==503 and r['apiCached'] is False and r['offlineGate'] and r['reconnected']
                     for r in offline),'离线缓存或重新授权恢复不符')
+    settings_file,settings=receipt('settings-readback')
+    require({r['width'] for r in settings}=={390,1440} and all(r['online']>0 and r['phone']=='unbound'
+            and r['release']==['unconfigured','corrupt','empty'] and r['installedSource']=='unknown'
+            and not r['releaseWrites'] and r['viewerPrivate'] is False and r['invalidMethodDenied']==r['invalidQueryDenied']==3
+            for r in settings),'在线设备、找回状态或收件箱异常处理不符')
+    template_file,versions=receipt('template-roundtrip')
+    require(all(set(versions[k])=={'390','1440'} for k in ('c24','c40')),'模板双宽缺失')
+    for width in ('390','1440'):
+        presets=versions['c24'][width]['presets']
+        templates=versions['c40'][width]['templates']
+        require(not versions['c24'][width]['pageErrors'] and not versions['c40'][width]['pageErrors']
+                and presets['symbol']=='600519' and presets['restored']==1 and presets['minScores']==[0,75,0]
+                and templates['revisions']==presets['revisions']==[1,2,3]
+                and templates['staleRejected'] and templates['deleteReused'] and templates['removed'],
+                '模板恢复、冲突拒绝或删除重放不符')
     batch={}
     for ids,file,reason in [
+        (['UI10'],template_file,'双宽原档案恢复版本 1 至 3，证据工作台拒绝旧版本删除，重放不新增版本'),
+        (['FN048','FN049','FN053'],settings_file,'双宽编辑界面读取当前在线设备、未绑定标识和收件箱，空同步和损坏仅临时实例演练，未发布'),
         (['ACT02','ACT04','ACT07'],navigation_file,'双宽双身份筛选、展开、个股跳转、浏览器返回前进及页内返回，按同批恢复'),
         (['UI02'],prototype_file,'原型及公开预览内页逐字节相同，原 PR 18 项检查通过，不证明候选页面等价'),
         (['ACT12'],appearance_file,'双角色双宽切换普通和专业模式，外观刷新读回，无业务写入'),
@@ -710,7 +727,8 @@ def build():
         require(not set(ids)&batch.keys() and set(ids)<=tasks.keys()-signed-trading-external-outside,'候选项重叠')
         batch.update(dict.fromkeys(ids,reason))
         proofs.update(dict.fromkeys(ids,file))
-    partial={'ACT05':navigation_file,'UI11':navigation_file,'STATE05':offline_file,'STATE08':offline_file,
+    partial={'C33':settings_file,'C35':settings_file,'RT055':settings_file,
+             'ACT05':navigation_file,'UI11':navigation_file,'STATE05':offline_file,'STATE08':offline_file,
              'C36':appearance_file,'RT004':auction_file,'POOL03':auction_file,'FN017':auction_file,
              'C09':risk_archive_file,'RT091':risk_archive_file,'RT024':cache_file,'FN099':cache_file,
              'C06':focus_file,'C19':news_file,'C05':charts_file,'ACT13':charts_file,

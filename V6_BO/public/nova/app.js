@@ -99,6 +99,7 @@ let decisionPayload=null,decisionPending=null,decisionReadAt=0;
 const fastMoveListeners=new Set();
 let fastFrame=null,fastRequest=null,fastReadMonotonic=-Infinity;
 const transportMonitor=createTransportMonitor();
+const streamReady=new EventTarget();
 const client=createClient({monitor:transportMonitor,onUnauthorized:()=>logout('本次授权已失效，请重新登录。')});
 let channelReader=null,configReads=null;
 const revisionHints=createRevisionHintGate();
@@ -254,12 +255,26 @@ function context(signal,researchLink=null) {
   get state(){return ['pulse','opportunities'].includes(route.view)?projectClosingWorkspace(state):state;},get auth(){return authInfo;},get role(){return role;},get canEdit(){return role==='edit';},get stock(){return researchLink?.code||selectedStock;},
   researchLink,
   get lastRead(){return lastRead;},get fastFrame(){return fastFrame;},
+  waitForDeviceStream(){
+   if(signal.aborted||transportMonitor.snapshot().stream?.state==='connected')return Promise.resolve();
+   return new Promise(resolve=>{
+    const done=()=>{
+     clearTimeout(timer);
+     signal.removeEventListener('abort',done);
+     streamReady.removeEventListener('connected',done);
+     resolve();
+    };
+    const timer=setTimeout(done,1200);
+    signal.addEventListener('abort',done,{once:true});
+    streamReady.addEventListener('connected',done,{once:true});
+   });
+  },
   get transportDiagnostics(){
    if(role!=='edit')return null;
    const label=v=>typeof v==='string'&&/^[A-Za-z0-9._-]{1,100}$/.test(v)?v:null;
    const frontend=label(document.querySelector('meta[name="application-version"]')?.content),backend=label(authInfo?.appVer);
    return {...transportMonitor.snapshot(),networkHint:navigator.onLine!==false,lastStateRead:lastRead||null,
-    version:{frontend,backend,revision:label(document.querySelector('meta[name="frontend-revision"]')?.content),status:!frontend||!backend?'unknown':frontend===backend?'label-match':'mismatch'}};
+    version:{frontend,backend,installedSource:/^[a-f0-9]{40}$/.test(authInfo?.installedSource||'')?authInfo.installedSource:null,revision:label(document.querySelector('meta[name="frontend-revision"]')?.content),status:!frontend||!backend?'unknown':frontend===backend?'label-match':'mismatch'}};
   },
   get decisionSelection(){return decisionSelection;},get decisionPools(){return decisionPools;},
   get decisionPayload(){return decisionPayload;},get decisionResonance(){return decisionPayload?.resonanceByCode||null;},loadDecisionCenter,
@@ -711,7 +726,10 @@ function subscribeChanges(controller) {
  // hours. The session queue coalesces bursts without dropping in-flight changes.
  return createNetworkStream({signal:controller.signal,run:streamSignal=>followStateStream({
   signal:streamSignal,
-  observe:(kind,value)=>{if(role&&controller===sessionController&&!controller.signal.aborted&&!streamSignal.aborted)transportMonitor.observe(kind,value);},
+  observe:(kind,value)=>{if(role&&controller===sessionController&&!controller.signal.aborted&&!streamSignal.aborted){
+   transportMonitor.observe(kind,value);
+   if(kind==='connected')streamReady.dispatchEvent(new Event('connected'));
+  }},
   invalidate:type=>{if(role&&controller===sessionController&&!controller.signal.aborted&&!streamSignal.aborted)void refresh(false,stateEventReadOptions(type)).catch(reportReadFailure('stream refresh'));},
   open:signal=>{
    const token=getSession(),query=new URLSearchParams({dev:deviceId(),dname:'绯曜设备'});

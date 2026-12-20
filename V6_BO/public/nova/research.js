@@ -1,3 +1,4 @@
+import {createCommandSelection} from './command-selection.mjs';
 import {labelUrl,labelFacts} from './close-labels.mjs';
 import {createResearchReplay,replayTime,createEvidenceGapPanel} from './evidence-workbench.mjs';
 import {renderStrategyComparison,evidenceCoverageMeter,researchDisplayPhase} from './strategy-comparison-view.mjs';
@@ -1319,7 +1320,7 @@ function evidence(ctx){
     return root;
   }});
   if(ctx.signal){ctx.signal.addEventListener('abort',clear,{once:true});globalThis.addEventListener('offline',()=>{w.invalidate();clear();w.status.textContent='连接已离线，私有新闻及回放已清空，请重新读取。';},{signal:ctx.signal});}
-  return ctx.role==='edit'?fyNode('div',{class:'fy-stack'},createEvidenceGapPanel(ctx),w.body):w.body;
+  return ctx.role==='edit'?fyNode('div',{class:'fy-stack'},createEvidenceGapPanel(ctx),w.body,createCommandSelection(ctx,{templatesOnly:true})):w.body;
 }
 function models(ctx){
   const root=n('div',undefined,'fy-stack'),search=input('search','',{placeholder:'名称、任务、许可或运行条件'}),category=select([['','所有任务']]),adoption=select([['','所有状态'],['implemented','已采用设计'],['candidate','待实测'],['reference-only','参考']]),cards=n('div',undefined,'fy-grid fy-signal-model-cards'),comparison=n('div',undefined,'fy-grid fy-signal-model-compare'),status=n('output','正在读取公开资料目录…','fy-note');status.setAttribute('role','status');

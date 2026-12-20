@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 719,
-    "已完成开发、等待集成": 220,
+    "已完成开发及验证": 723,
+    "已完成开发、等待集成": 216,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 218,
     "外部条件阻断": 64
@@ -450,9 +450,6 @@
         "C13",
         "C16",
         "C33",
-        "FN048",
-        "FN049",
-        "FN053",
         "FD066",
         "FD071",
         "FD072",
@@ -514,7 +511,6 @@
         "UI04",
         "UI08",
         "UI09",
-        "UI10",
         "UI11",
         "UI12",
         "UI13",
@@ -532,7 +528,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 266,
+  "candidateVerified": 270,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -3468,6 +3464,7 @@
     {
       "id": "C33",
       "signed": false,
+      "reviewProof": "fayo-1149-settings-readback.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -3480,6 +3477,7 @@
     {
       "id": "C35",
       "signed": false,
+      "reviewProof": "fayo-1149-settings-readback.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -3833,14 +3831,16 @@
     {
       "id": "FN048",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-settings-readback.json",
+      "state": 1,
+      "basis": "双宽编辑界面读取当前在线设备、未绑定标识和收件箱，空同步和损坏仅临时实例演练，未发布"
     },
     {
       "id": "FN049",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-settings-readback.json",
+      "state": 1,
+      "basis": "双宽编辑界面读取当前在线设备、未绑定标识和收件箱，空同步和损坏仅临时实例演练，未发布"
     },
     {
       "id": "FN050",
@@ -3863,8 +3863,9 @@
     {
       "id": "FN053",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-settings-readback.json",
+      "state": 1,
+      "basis": "双宽编辑界面读取当前在线设备、未绑定标识和收件箱，空同步和损坏仅临时实例演练，未发布"
     },
     {
       "id": "FN054",
@@ -5578,8 +5579,8 @@
       "proof": "fayo-1149-indices.json",
       "fields": {
         "C17": "ok",
-        "C01": "ok",
         "C02": "ok",
+        "C01": "ok",
         "C38": "ok"
       },
       "state": 1,
@@ -7254,6 +7255,7 @@
     {
       "id": "RT055",
       "signed": false,
+      "reviewProof": "fayo-1149-settings-readback.json",
       "read": "已读取",
       "state": 4,
       "basis": "307 原号"
@@ -8792,8 +8794,9 @@
     {
       "id": "UI10",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-template-roundtrip.json",
+      "state": 1,
+      "basis": "双宽原档案恢复版本 1 至 3，证据工作台拒绝旧版本删除，重放不新增版本"
     },
     {
       "id": "UI11",

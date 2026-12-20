@@ -458,7 +458,7 @@ function dailyFilter(ctx){
  return panel;
 }
 
-export function createCommandSelection(ctx) {
+export function createCommandSelection(ctx,{templatesOnly=false}={}) {
   const result = h('div', {class: 'fy-command-results', 'aria-live': 'polite'});
   const input = h('input', {type: 'text', maxlength: '160', placeholder: '近5日主力净流入前5的芯片股，评分至少80且涨幅小于5%', 'aria-label': '一句话选股指令'});
   const run = h('button', {type: 'submit', class: 'fy-button primary'}, '筛选股票');
@@ -530,7 +530,7 @@ export function createCommandSelection(ctx) {
         reply.result.revision!==expectedRevision+1)throw Error('保存回执未核验');
       if(await readShared())sharedStatus.textContent=shared.some(t=>t.id===reply.result.id&&t.raw===q.raw&&t.revision===reply.result.revision)
         ?'已取得服务器持久化回执；另一设备可读取。':'保存回执与当前列表不同，请核对另一设备的修改。';
-    }catch(error){if(templateAllowed())sharedStatus.textContent='保存未完成：'+error.message+'；请读取服务器模板后重试。';}
+    }catch(error){if(templateAllowed()&&templatesOnly)clearShared();if(templateAllowed())sharedStatus.textContent='保存未完成：'+error.message+'；请读取服务器模板后重试。';}
     finally{busyState(false);}
   },'quiet');save.disabled=!templateAllowed();
   async function removeTemplate(template){
@@ -549,7 +549,7 @@ export function createCommandSelection(ctx) {
       paintSaved();
       if(await readShared())sharedStatus.textContent=removedTemplates.some(t=>t.id===template.id&&t.revision===reply.result.revision)
         ?'已删除共享模板；另一设备重新读取后同步，原审计记录保留。':'删除回执与当前列表不同，请核对另一设备的修改。';
-    }catch(error){if(templateAllowed())sharedStatus.textContent='删除未完成或结果未知：'+error.message+'；请重新读取，不自动重试。';}
+    }catch(error){if(templateAllowed()&&templatesOnly)clearShared();if(templateAllowed())sharedStatus.textContent='删除未完成或结果未知：'+error.message+'；请重新读取，不自动重试。';}
     finally{busyState(false);}
   }
   function setCommand(value){input.value=value;invalidateCommand();input.focus?.();}
@@ -647,7 +647,15 @@ export function createCommandSelection(ctx) {
   const host = h('details', {class: 'fy-details fy-command-selection'}, h('summary', {}, '一句话选股'),
     h('p', {class: 'fy-muted'}, '在已接收候选中排序，可用“且”连接评分、共振、涨幅、换手率、股价、成交额、市值及排除ST/停牌条件。图形化条件可分组、按项数判断或取反。取反后缺失依据仍为未知，排除条件作用于整个组合。'), form, builder,
     h('div', {class: 'fy-inline'}, ...['近5日主力净流入前5的芯片股', '精选评分前3且涨幅小于5%', '共振分前3且评分至少80'].map(example => button(example, () => setCommand(example), 'quiet')),readTemplates,save),sharedStatus,saved, preview, result);
-  if(ctx.api&&ctx.selectStock)host.append(dailyFilter(ctx));
+  if(templatesOnly){
+    host.replaceChildren(h('summary',{},'共享选股条件模板'),
+      note('此处管理研究用选股条件。点击已保存的模板可查看条件，删除后保留历史记录。'),
+      input,h('div',{class:'fy-toolbar'},readTemplates,save),sharedStatus,saved,preview);
+    if(ctx.signal)globalThis.addEventListener('offline',()=>{
+      clearShared();input.value='';preview.replaceChildren();
+      sharedStatus.textContent='连接已断开，联网后请重新读取共享模板。';
+    },{signal:ctx.signal});
+  }else if(ctx.api&&ctx.selectStock)host.append(dailyFilter(ctx));
   let generation = 0, lastQuery = null, history = null, historyAt = 0, frame=null, context=null;
   const alive = () => !ctx.signal?.aborted;
   input.addEventListener('input',invalidateCommand);paintSaved();
