@@ -771,3 +771,40 @@ test('MD07/12 focus publication cannot reverse a later price or silently replace
  await h.run();
  assert.deepEqual(h.ingested[1],[]);
 });
+
+test('MD07/12 a disputed endpoint fences cold and older caches across supplier retry until source time advances',async()=>{
+ const code='000001',quoteAt=now-1000;
+ for(const previous of [null,quoteAt-1000,quoteAt,quoteAt+500]){
+  let round=0;
+  const h=monitor(0,(_,options)=>{
+   if(++round===1){
+    options.conflictTicks.push({code,quoteAt,quoteSource:'eastmoney'});
+    return [];
+   }
+   return [{code,quoteAt:round===2?quoteAt:now,receivedAt:now,price:10,quoteSource:'tencent',canTrade:true}];
+  });
+  const cache=h.c.S.lastPx=new Map();
+  if(previous)cache.set(code,{quoteAt:previous,p:10,quoteSource:'tencent'});
+  await h.run();
+  if(previous>quoteAt)assert.equal(cache.get(code).p,10);
+  else assert.equal(cache.get(code)?.priceConflict,true);
+  await h.run();
+  assert.deepEqual(h.ingested.at(-1),[]);
+  await h.run();
+  assert.deepEqual(h.ingested.at(-1),[code]);
+ }
+});
+
+test('MD12 only fresh valid conflict clocks can create a new block, late evidence can retract the identical endpoint',()=>{
+ const {guardFocus}=require('../src/core/quote-publication-order');
+ const cache=new Map(),code='600519',quoteSource='eastmoney';
+ const guard=quoteAt=>guardFocus(cache,[],now,new Map(),[{code,quoteSource,quoteAt}]);
+ for(const at of [null,NaN,now+1,now-15001])guard(at);
+ assert.equal(cache.size,0);
+ cache.set(code,{quoteSource:'tencent',quoteAt:now-15001,p:10});
+ guard(now-15001);
+ assert.deepEqual(cache.get(code).sources,['tencent','eastmoney']);
+ guard(now-15000);
+ assert.equal(cache.get(code).quoteAt,now-15000);
+ assert.deepEqual(cache.get(code).sources,['eastmoney']);
+});

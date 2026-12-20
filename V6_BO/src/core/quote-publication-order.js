@@ -36,18 +36,27 @@ function cacheAction(previous,row){
 }
 function quarantine(cache,previous,row,t){
  cache.set(row.code,{t,quoteAt:row.quoteAt,priceConflict:true,canNotify:false,wireQuote:null,
-   sources:[previous.quoteSource,row.quoteSource].map(v=>String(v).slice(0,80))});
+   sources:[...new Set([previous.quoteSource,row.quoteSource])].map(v=>String(v).slice(0,80))});
 }
 // A focus request can finish after a later all-market publication. Exclude
 // older values before they reach the watch list, movement or funds engines.
 function guardFocus(cache,rows,now,rejected,ticks){
  if(!cache)return rows;
+ const {quoteUseEligibility,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
  for(const tick of ticks){
+  // A conflict is itself an observation. A failed batch may have no
+  // accepted row, and the next request may use a different provider.
+  if(!/^\d{6}$/.test(tick?.code)||!Number.isSafeInteger(tick.quoteAt)||
+     tick.quoteAt<=0||tick.quoteAt>now||!tick.quoteSource)continue;
   const prior=cache.get(tick.code);
-  if(prior&&prior.quoteAt===tick.quoteAt&&prior.quoteSource===tick.quoteSource)
-   quarantine(cache,prior,tick,now);
+  if(prior?.quoteAt>tick.quoteAt)continue;
+  const same=prior?.quoteAt===tick.quoteAt;
+  if(same&&prior.priceConflict)continue;
+  if(!same&&now-tick.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS)continue;
+  quarantine(cache,same?prior:tick,tick,now);
+  if(same&&prior.quoteSource&&prior.quoteSource!==tick.quoteSource)
+   ticks.push({...tick,quoteSource:prior.quoteSource});
  }
- const {quoteUseEligibility}=require('./quote-observation-view');
  return rows.filter(row=>{
   const prior=cache.get(row?.code);
   if(!prior||!Number.isSafeInteger(row.quoteAt))return true;
