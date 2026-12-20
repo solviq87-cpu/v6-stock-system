@@ -1,3 +1,4 @@
+import {readExecutionReport,readExecutionReportHistory} from './execution-evidence.mjs';
 import {observationSimulated,payloadRejection} from './muse-wiring-state.mjs';
 
 // A simulated account, a selectable example book, and a bibliographic URL
@@ -9,7 +10,29 @@ export function cardReadIssue(path,raw){
  const blocked='检测到模拟或测试标记';
  if(raw?.ok!==true)return blocked;
  let evidence=raw;
- if(path==='/api/paper/ledger'&&raw.paper){
+ if(['/api/paper/execution-report','/api/paper/execution-score'].includes(path)){
+  const context={role:'edit',day:raw.day};
+  const saved=readExecutionReport(raw.dailyReport,context),r=saved.report,h=readExecutionReportHistory(raw.reportHistory,context);
+  if(saved.status!=='observed'||h.status!=='observed')return blocked;
+  const receipt=Array.isArray(h?.versions)&&h.versions.find(v=>v?.reportVersion===saved?.reportVersion);
+  if(saved?.status!=='observed'||!/^\d{4}-\d{2}-\d{2}$/.test(raw.day)||
+     r?.protocol!=='paper-execution-daily-report-v1'||r.ruleVersion!=='original-paper-score-v1'||r.account!=='pool'||
+     ![r,saved].every(x=>x.researchOnly===true&&x.canTrade===false&&x.canNotify===false&&x.accountMutated===false&&x.day===raw.day)||
+     ![saved.reportHash,saved.inputFingerprint].every(x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x))||
+     !Number.isSafeInteger(saved.recordedAt)||saved.recordedAt>Date.now()||h?.day!==raw.day||
+     receipt?.reportHash!==saved.reportHash||receipt.inputFingerprint!==r.inputFingerprint||
+     receipt.recordedAt!==saved.recordedAt||saved.inputFingerprint!==r.inputFingerprint||
+     r.score?.day!==raw.day||r.score.closed!==true||r.dayActivity?.mode!=='original-paper-day-activity-v1'||
+     r.planSettlements?.mode!=='original-paper-plan-settlements-v1'||
+     r.sources?.conditionalOrders?.source!=='original-paper-conditional-orders'||
+     r.sources.ledger?.source!=='original-paper-ledger')return blocked;
+  if(path.endsWith('-score')&&![raw.paper?.pool,raw.paper?.pre].every(x=>x?.day===raw.day&&Array.isArray(x.rows)))return blocked;
+  // Remove only these four verified producer identifiers for marker detection.
+  // The complete response remains visible, including any insufficient evidence.
+  const {mode:activity,...dayActivity}=r.dayActivity,{mode:settlement,...planSettlements}=r.planSettlements;
+  const {source:orders,...conditionalOrders}=r.sources.conditionalOrders,{source:book,...ledger}=r.sources.ledger;
+  evidence={...raw,dailyReport:{...saved,report:{...r,dayActivity,planSettlements,sources:{...r.sources,conditionalOrders,ledger}}}};
+ }else if(path==='/api/paper/ledger'&&raw.paper){
   const paper={...raw.paper};
   for(const id of ['pool','pre']){
    const account=paper[id];

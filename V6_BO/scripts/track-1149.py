@@ -245,7 +245,10 @@ def build():
             and exp['canTrade'] is False and exp['asOf']>=archive['cutoff']
             and all(re.fullmatch('[a-f0-9]{64}',v) for v in
                     [ar['version'],exp['sha256'],exp['observationHash'],*archive['ordered']])
-            and archive['denied']==['anonymous','viewer','duplicate','mixed-export','future','conflict','empty'],
+            and archive['empty']['status']=='empty' and archive['empty']['total']==0
+            and archive['empty']['symbol']==exp['symbol'] and archive['empty']['canTrade'] is False
+            and not {'lastBar','runId','tradeDate','observationHash'}.intersection(archive['empty'])
+            and archive['denied']==['anonymous','viewer','duplicate','mixed-export','future','conflict'],
             '研究档案原始版本、回放、导出或拒绝回执异常')
     routes['RT089']=ar_routes['RT089']
     proofs.update(dict.fromkeys(archive_tasks,archive_file))
@@ -438,7 +441,7 @@ def build():
     require(fresh['scope']=='fresh-editor-normal-boot' and fresh['snapshot']==core['snapshotId']
             and len(fresh['routes'])==68 and len(fresh['fields'])==297 and fresh_totals==fresh['totals'],
             '首次启动核验范围、批次或计数不符')
-    core_tasks = {'FN021','FLOW04','FLOW05'}
+    core_tasks = {'FN015','FN021','FLOW04','FLOW05'}
     require(core_tasks <= tasks.keys()-signed and core['day']==scan['day'] and core['counts']==scan['counts']
             and re.fullmatch('[a-f0-9]{24}',core['snapshotId']) and
             core['counts']['evaluated']<=core['chartable']<=core['counts']['observed'] and
@@ -453,6 +456,17 @@ def build():
     stock=core['paths'][1]
     require(core['watch']==stock['code'] and core['book']==dict(code=stock['code'],cost=stock['price'],
             temporary=True,brokerVerified=False,shares=100), '自选及申报回读非同股')
+    require(core['marks']==dict(day=core['day'],code=stock['code'],snapshot=core['snapshotId'],historicalOnly=True)
+            and fresh['code']==stock['code'] and fresh_routes['RT023']=='已读取'
+            and core['initialBook']==dict(records=0,valuationStatus='empty')
+            and fresh_fields['FD102']==dict.fromkeys(['C07','C08','C09'],'ok'),
+            '原标记与日线不同批或空持仓状态不符')
+    # A valid no-plan report is not a score, a trade or an actual account position.
+    for key in ('RT044','RT045'):
+        require(fresh_routes[key]=='已读取','模拟执行原账本回执缺失')
+        routes[key]=fresh_routes[key]
+    fields['FD102']=fresh_fields['FD102']
+    proofs.update(dict.fromkeys(['RT044','RT045','FD102'],'fayo-1149-candidate-cards.json'))
     proofs.update(dict.fromkeys(core_tasks,integrated_file))
     chain_file = 'fayo-1149-cache-chain.json'
     chain = json.loads(read(chain_file))
@@ -505,6 +519,10 @@ def build():
             status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
         elif k in book_tasks:
             status, reason = 0, 'C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据'
+        elif k=='FN015':
+            status, reason = 0, '原抽屉指定日标记、同股同批及历史只读边界，空信号不推断命中'
+        elif k=='FD102':
+            status, reason = 0, '三张卡空仓状态及申报簿加载、估值、缺价分支，不证明真实持仓或盈亏'
         elif k in core_tasks:
             status, reason = 0, ('原资产簿编辑身份申报、刷新回读与自选同股核验，非真实账户持仓'
                 if k=='FN021' else '正常启动双宽度原池进入详情及十四条件、36条规则，同一批次和报价凭证')

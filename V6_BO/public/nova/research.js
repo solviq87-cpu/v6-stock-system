@@ -244,6 +244,42 @@ function renderReport(result,ctx,includeRules=true){
   if(Array.isArray(r.evaluations)&&r.catalogVersion){
     const candidates=r.evaluations.filter(x=>x.status==='research_candidate').length;
     const insufficient=r.evaluations.filter(x=>x.status==='insufficient_data').length;
+    if(['szse-turnover','bse-turnover'].includes(r.scope)&&r.evidence?.capital){
+      const e=r.evidence,c=e.capital,bse=r.scope==='bse-turnover';
+      const exchange=bse?'北交所':'深交所',market=bse?'北交所':'深市';
+      el.append(box(r.code+' · '+r.tradeDate+' '+market+'换手复核',r.limitation,
+        facts([[exchange+'流通 A 股',String(c.floatShares)+' 股'],['腾讯成交量',String(c.volumeShares)+' 股'],
+          ['腾讯换手率',String(e.turnoverPct)+'%'],['股本复算',String(c.recomputedTurnover)+'%'],
+          ['腾讯未复权收盘价',e.price],['前收盘价',e.preClose],['最高价',e.high],['最低价',e.low],
+          ['源报价时间',clock(e.observedAt)],['报价接收',clock(e.receivedAt)],['股本接收',clock(c.receivedAt)],
+          ['快照发布',clock(e.publishedAt)],['研究复核',clock(r.asOf)],
+          ['发布时距源报价',((e.publishedAt-e.observedAt)/1000).toFixed(3)+' 秒'],
+          ['仅供收盘复核',e.publication?.instantAtPublication==='stale'?'发布时已超 15 秒，未超基础 10 分钟。禁止即时判断。':'发布时在 15 秒内，单源未认证。禁止即时判断。']]),
+        detail('查看'+market+'换手核对依据',n('p','换手率 = 成交股数 ÷ 当日流通 A 股股数 × 100%，按百分数保留两位。涨幅以未复权前收为分母，收盘位置为收盘价与最低价之差除以当日高低价差。'),
+          facts([['报价记录',r.quoteRecordId],['原始快照',e.snapshotVersion],[exchange+(bse?'名册分页面摘要':'名册摘要'),c.sourceHash],['证据最早可得',clock(e.availableAt)]]))));
+    }
+    if(r.scope==='market-close'&&r.evidence){
+      const e=r.evidence,v=e.dailyVolume;
+      el.append(box(r.code+' · '+r.tradeDate+' 收盘复核',r.limitation,
+        facts([['来源',e.source],['价格口径','未复权 · 人民币'],['收盘价',e.price],['前收盘价',e.preClose],
+          ['最高价',e.high],['最低价',e.low],['换手率',finite(e.turnoverPct)?number(e.turnoverPct)+'%':'未核实'],
+          ['换手核对',({consistent:'一致',different:'存在差异，未用于判定'})[e.turnoverStatus]||'证据不足'],
+          ...(e.turnoverStatus==='different'&&finite(e.reportedTurnoverPct)&&finite(e.impliedTurnoverPct)?
+            [['报价换手率',String(e.reportedTurnoverPct)+'%'],['流通市值推算',e.impliedTurnoverPct.toFixed(6)+'%']]:[]),
+          ['收盘日量比',v?String(v.value)+' 倍':'未判定，缺少可核对的连续六日成交量'],
+          ['快照发布',clock(e.publishedAt)],['发布时距源报价',(e.publication.ageMs/1000).toFixed(3)+' 秒'],
+          ['仅供收盘复核',e.publication.instantAtPublication==='stale'?'发布时已超 15 秒，未超基础 10 分钟。禁止即时判断。':'发布时在 15 秒内，单源未认证。禁止即时判断。'],
+          ['源报价时间',clock(e.observedAt)],['收到报价',clock(e.receivedAt)],['原日线接收',clock(e.historyReceivedAt)],
+          ['最早可得',clock(e.availableAt)],['复核时间',clock(r.asOf)],['报价记录',r.quoteRecordId]]),
+        detail('查看计算口径',n('p','当日涨幅 =（收盘价 ÷ 前收盘价 − 1）× 100%。收盘位置 =（收盘价 − 最低价）÷（最高价 − 最低价），最高等于最低时未判定。换手率仅取通过同日核对的原始百分比。'),
+          facts([['原始快照',e.snapshotVersion],['复核记录时间',clock(e.recordedAt)]]))));
+      if(v)el.append(detail('核对六日成交量',
+        n('p','收盘日量比 = 当日成交股数 ÷ 此前五个完整交易日的平均成交股数。仅用于收盘研究，按四位小数核对。'),
+        facts([...v.observations.map(o=>[o.date,String(o.volumeShares)+' 股']),
+          ['前五日均量',String(v.observations.slice(0,5).reduce((sum,o)=>sum+o.volumeShares,0)/5)+' 股'],
+          ['收盘日量比',String(v.value)+' 倍'],['日线来源',v.source],['日线接收',clock(v.historyReceivedAt)],
+          ['计算口径',v.formula],['量比证据编号',v.evidenceId]])));
+    }
     el.append(box('战法研究 · '+val(r.code),'仅用于研究，证据不足的规则不作否定判断。',
       facts([['研究时点',clock(r.asOf)],['规则版本',r.catalogVersion],['规则总数',r.evaluations.length],['满足研究条件',candidates],['证据不足',insufficient]]),
       detail('核对本次输入及参数',facts([['输入摘要',r.inputHash],['配置摘要',r.configHash]]))));
@@ -282,6 +318,7 @@ function workbench(ctx,title,description,inputs=[]){
       if(!explicit&&previewPending)return;
       if(!explicit)previewPending=true;
       if(explicit&&(options.freezeAuto||hasArchivePreview))edited=true;
+      if(options.clearOnRead)output.replaceChildren();
       const turn=++revision;if(explicit){explicitPending++;button.disabled=true;}if(!output.firstChild)status.textContent='研究数据加载中…';
       setScope('loading',output.firstChild?'读取中 · 下方保留此前结果，不是本次回执':'读取中 · 尚未取得本次结果');
       try{const data=await read({current:()=>current(turn)});if(!current(turn))return;const next=JSON.stringify(data);
@@ -372,15 +409,129 @@ function desk(ctx){
   o.action('验证市场观测',async()=>observed.chosen()?request(ctx,'/api/research/observed-regime',await observed.read()):automaticMarket(ctx),{archive:'market'});root.append(o.body);
   return root;
 }
+// A requested close is a separate observation. Never show a catalog, the
+// previous ticker or an automatic research run as its evidence.
+function validateRuleClose(data,symbol,date,scope='market-close'){
+  const bse=scope==='bse-turnover',turnover=bse||scope==='szse-turnover';
+  const r=data?.result,e=r?.evidence,rows=r?.evaluations;
+  const v=e?.dailyVolume;
+  function validVolume(){
+    const days=v.observations;
+    if(v.code!==symbol||v.tradeDate!==date||v.source!==e.source||v.unit!=='shares'||v.quoteRecordId!==r.quoteRecordId||
+       v.formula!=='fayo.volume-ratio.prior5.v1'||!/^volume-prior5:[a-f0-9]{64}$/.test(v.evidenceId)||
+       !Number.isSafeInteger(v.historyReceivedAt)||v.historyReceivedAt!==e.historyReceivedAt||
+       v.historyReceivedAt<Date.parse(date+'T15:10:00+08:00')||v.historyReceivedAt>e.availableAt||
+       !Array.isArray(days)||days.length!==6||days[5]?.date!==date||
+       days.some((o,i)=>!/^\d{4}-\d{2}-\d{2}$/.test(o?.date)||!Number.isFinite(Date.parse(o.date))||
+         new Date(o.date).toISOString().slice(0,10)!==o.date||i>0&&o.date<=days[i-1].date||
+         !Number.isSafeInteger(o.volumeShares)||o.volumeShares<=0))return false;
+    const total=days.slice(0,5).reduce((sum,o)=>sum+o.volumeShares,0);
+    return Number.isSafeInteger(total)&&v.value===+(days[5].volumeShares/(total/5)).toFixed(4);
+  }
+  function validPublication(){
+    const window=e?.publication,age=e?.publishedAt-e?.observedAt;
+    // Only the legacy exchange proof predates publication metadata.
+    if(!window)return scope==='szse-turnover'&&window==null&&age>=0&&age<=15000;
+    if(!Number.isSafeInteger(e.publishedAt)||e.publishedAt<e.receivedAt||e.publishedAt>e.availableAt||
+       e.publishedAt>Date.parse(date+'T23:59:59.999+08:00')||e.observedAt<Date.parse(date+'T15:10:00+08:00')||
+       !/^[a-f0-9]{64}$/.test(e.snapshotVersion)||
+       window.scope!=='close-publication'||window.publishedAt!==e.publishedAt||
+       window.retrospective!==true||window.canTrade!==false||window.canNotify!==false||window.canTrain!==false||
+       window.maxAgeMs!==600000||window.ageMs!==age||age>window.maxAgeMs||
+       window.instantAtPublication!==(age>15000?'stale':'recent-unverified'))return false;
+    return turnover||e.source==='tencent'&&Number.isSafeInteger(e.historyReceivedAt)&&
+      e.historyReceivedAt>=Date.parse(date+'T15:10:00+08:00')&&e.historyReceivedAt<=Date.parse(date+'T23:59:59.999+08:00')&&
+      e.availableAt===Math.max(e.publishedAt,e.historyReceivedAt);
+  }
+  function validCapital(){
+    const c=e?.capital,window=e?.publication;
+    if(!c||v!=null||e.historyReceivedAt!=null||e.source!=='tencent'||
+       !(bse?/^92\d{4}$/.test(symbol):/^[03]\d{5}$/.test(symbol))||
+       c.code!==symbol||c.tradeDate!==date||c.source!==(bse?'bse':'szse')||
+       c.scope!==(bse?'bse-listed-company':'szse-a-share-list')||bse&&!window||
+       c.comparison!=='consistent'||e.turnoverStatus!=='consistent'||!Number.isFinite(e.turnoverPct)||e.turnoverPct<0||
+       c.canTrade!==false||c.canNotify!==false||c.canTrain!==false||!(/^[a-f0-9]{64}$/.test(c.sourceHash))||
+       !/^[a-f0-9]{64}$/.test(e.snapshotVersion)||![c.volumeShares,c.floatShares,c.receivedAt,e.publishedAt].every(n=>Number.isSafeInteger(n)&&n>0)||
+       c.receivedAt<Date.parse(date+'T00:00:00+08:00')||c.receivedAt>e.publishedAt||e.publishedAt>Date.parse(date+'T23:59:59.999+08:00')||
+       e.observedAt<Date.parse(date+'T15:10:00+08:00')||e.publishedAt<e.receivedAt||
+       e.publishedAt!==e.availableAt||c.availableAt!==e.availableAt||r.asOf>Date.now())return false;
+    const den=BigInt(c.floatShares);
+    const hundredths=Number((BigInt(c.volumeShares)*10000n+den/2n)/den);
+    return Number.isSafeInteger(hundredths)&&hundredths/100===c.recomputedTurnover&&Math.round(e.turnoverPct*100)===hundredths;
+  }
+  function checkMatches({op,threshold:t,value:x,pass}){
+    if(op==='between')return Array.isArray(t)&&t.length===2&&t.every(Number.isFinite)&&t[0]<=t[1]&&pass===(x>=t[0]&&x<=t[1]);
+    if(!Number.isFinite(t))return false;
+    const results={gt:x>t,gte:x>=t,lt:x<t,lte:x<=t,eq:x===t};
+    return Object.hasOwn(results,op)&&pass===results[op];
+  }
+  function mismatched(c){
+    if(!c.missing){
+      if(!checkMatches(c))return true;
+      const expected={dailyReturnPct:(e.price/e.preClose-1)*100};
+      if(e.turnoverStatus==='consistent'&&Number.isFinite(e.turnoverPct)&&e.turnoverPct>=0)expected.turnoverPct=e.turnoverPct;
+      if(e.high>e.low)expected.closeLocation=(e.price-e.low)/(e.high-e.low);
+      if(v)expected.volumeRatio=v.value;
+      if(!Object.hasOwn(expected,c.field)||c.unit!==(['closeLocation','volumeRatio'].includes(c.field)?'ratio':'percent')||c.evidence?.unit!==c.unit||!Number.isFinite(c.value)||c.value!==expected[c.field])return true;
+    }
+    const ratio=c.field==='volumeRatio';
+    // The six historical observations remain reviewable even when a
+    // particular rule has already rejected them on its own age limit.
+    if(ratio&&(v==null?!c.missing||!!c.evidence:!c.evidence||c.unit!=='ratio'||!c.missing&&c.value!==v.value))return true;
+    return c.evidence&&(c.evidence.evidenceId!==(ratio?v?.evidenceId:e.evidenceId)||
+      ['code','source','observedAt','availableAt','recordedAt'].some(k=>c.evidence[k]!==e[k]));
+  }
+  if(data?.ok!==true||!['market-close','szse-turnover','bse-turnover'].includes(scope)||r?.scope!==scope||
+     !validPublication()||(turnover?!validCapital():e?.capital!=null)||r.retrospective!==true||r.researchOnly!==true||
+     r.canTrade!==false||r.canTrain!==false||r.canNotify!==false||r.code!==symbol||r.tradeDate!==date||
+     !r.catalogVersion||!r.quoteRecordId||e?.code!==symbol||e.observedThrough!==date||
+     e.evidenceId!==r.quoteRecordId||e.priceBasis!=='unadjusted'||
+     ![e.observedAt,e.receivedAt,e.availableAt,e.recordedAt,r.asOf].every(t=>Number.isSafeInteger(t)&&t>0)||
+     e.observedAt<Date.parse(date+'T15:00:00+08:00')||e.observedAt>Date.parse(date+'T23:59:59.999+08:00')||
+     e.observedAt>e.receivedAt||e.receivedAt>e.availableAt||e.availableAt>e.recordedAt||e.recordedAt>r.asOf||
+     !e.source||![e.price,e.preClose,e.low,e.high].every(t=>Number.isFinite(t)&&t>0)||e.low>e.price||e.high<e.price||
+     v!=null&&!validVolume()||!Array.isArray(rows)||rows.length!==36||new Set(rows.map(x=>x?.id)).size!==36||
+     r.matched!==rows.filter(x=>x?.status==='research_candidate').length||
+     rows.some(x=>!x?.id||x.canTrade!==false||x.productionEnabled!==false||
+       !['insufficient_data','disabled','research_candidate','not_matched'].includes(x.status)||
+       !Array.isArray(x.checks)||!x.checks.length||
+       (x.status!=='disabled'&&x.checks.some(c=>c?.missing)!==(x.status==='insufficient_data'))||
+       (['research_candidate','not_matched'].includes(x.status)&&
+         x.checks.every(c=>c?.pass===true)!==(x.status==='research_candidate'))||
+       x.checks.some(c=>!c?.field||
+         mismatched(c)||
+         (c.missing?c.pass!==null||c.value!==null:!c.evidence||typeof c.pass!=='boolean'))))
+    throw Error('原始证据与所选证券、交易日或规则不一致，未展示本次结果。');
+  return data;
+}
 function strategies(ctx){
   const root=n('div',undefined,'fy-stack fy-strategy-workbenches'),imported=importEvidence('四套策略的独立输入',256*1024);
   const four=workbench(ctx,'规则交叉检验','打开后显示最近封存的四套规则依据，可重新对照。',[imported.element]);
   four.action('对照四套规则',async()=>{if(imported.chosen())return request(ctx,'/api/research/rule-comparison',await imported.read());const x=await readAutomatic(ctx);return {result:{...automaticSummary(x),systems:x.systems}};},{kind:'primary',archive:'systems'});
   root.append(four.body);
   const code=symbolInput(ctx),file=importEvidence('可选：36 项规则证据',256*1024),catalog=n('div',undefined,'fy-grid');let config={};
-  const study=workbench(ctx,'战法实验台','修改本次研究阈值与权重，保留生产参数。缺少证据的条件保持未知。',[field('研究股票',code),file.element]);
+  const closeDate=ctx.readOnlyPreview&&ctx.canEdit?input('date',String(ctx.state?.snapshotDay||'').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3')):null;
+  const inputs=[field('研究股票',code)];
+  if(closeDate)inputs.push(field('收盘复核日期',closeDate));
+  if(!ctx.readOnlyPreview)inputs.push(file.element);
+  const study=workbench(ctx,'战法实验台',ctx.readOnlyPreview?
+    '按原规则只读核对。需导入证据或自定义参数时，请在编辑工作区重新选择标的和资料。':
+    '修改本次研究阈值与权重，保留生产参数。缺少证据的条件保持未知。',inputs);
   study.body.insertBefore(catalog,study.actions);
   study.action('当前标的规则结果',async()=>{const x=await readAutomatic(ctx,symbolValue(code,true)||undefined);return {result:x.research36};},{archive:'rules36'});
+  if(closeDate)study.action('核对收盘规则',async()=>{
+    const symbol=symbolValue(code),date=closeDate.value;
+    if(!date)throw Error('请选择已收盘的交易日。');
+    const data=await request(ctx,'/api/research/strategy36?'+new URLSearchParams({symbol,date,basis:'market-close'}));
+    return validateRuleClose(data,symbol,date);
+  },{clearOnRead:true,message:'已读取选定交易日的原规则复核。未采用自定义参数，不用于选股、训练或通知。'});
+  if(closeDate)for(const [market,basis,prefix] of [['深市','szse-turnover',/^[03]/],['北交所','bse-turnover',/^92/]])
+   study.action('核对'+market+'换手证据',async()=>{
+    const symbol=symbolValue(code),date=closeDate.value;
+    if(!prefix.test(symbol)||!date)throw Error('请选择'+market+' A 股和已收盘交易日。');
+    const data=await request(ctx,'/api/research/strategy36?'+new URLSearchParams({symbol,date,basis,view:'exchange'}));
+    return validateRuleClose(data,symbol,date,basis);
+  },{clearOnRead:true,message:'按原规则核对'+market+'收盘快照与流通股本。只读研究，不写入股票池。'});
   study.action('载入规则目录',()=>request(ctx,'/api/research/strategy36'),{render:data=>{
     catalog.replaceChildren();config={};
     for(const s of arr(data.catalog?.strategies)){
@@ -395,17 +546,37 @@ function strategies(ctx){
         }else group.append(n('span',val(rule.value)));card.append(group);
       }
       card.append(n('p','失效条件：'+val(s.invalidation),'fy-muted'));catalog.append(card);
-    }return n('p','规则目录已载入。修改仅用于这次实验。','fy-note');
+    }
+    if(ctx.readOnlyPreview)for(const control of catalog.querySelectorAll('input'))control.disabled=true;
+    return n('p',ctx.readOnlyPreview?'已读取规则目录。此处仅供核对。':'规则目录已载入。修改仅用于这次实验。','fy-note');
   }});
-  const captureStock=study.action('采集并检验所选股票',async({current})=>{
+  if(closeDate){
+    // The preview stays GET-only. Do not transfer credentials, files,
+    // selection, custom thresholds or a job across the permission boundary.
+    const link=n('a','前往编辑工作区检验导入证据','btn ghost sm');
+    link.href='/nova/index.html#/lab/strategies?focus=strategy36';
+    link.referrerPolicy='no-referrer';
+    study.actions.append(link);
+  }
+  if(!ctx.readOnlyPreview){
+    if(ctx.canEdit&&globalThis.location?.hash==='#/lab/strategies?focus=strategy36'){
+      file.element.open=true;
+      requestAnimationFrame(()=>{
+        if(!ctx.signal?.aborted&&study.body.isConnected)study.body.scrollIntoView({block:'start'});
+      });
+    }
+    const captureStock=study.action('采集并检验所选股票',async({current})=>{
     const symbol=symbolValue(code,true)||(await readAutomatic(ctx)).symbol;
     if(!current())throw Error('标的已变化，未采集。');
     const response=await request(ctx,'/api/research/strategy36/observe',{symbol,config});
     const result=response.result;
-    if(result?.stock?.symbol!==symbol||result?.research36?.code!==symbol||result?.research36?.asOf!==result?.asOf)
+    if(response.requestedSymbol===symbol&&result?.status==='unavailable'&&result?.stock==null)
+      throw Error(symbol+' 未取得可归档的日线，36 项规则未运行。');
+    if(response.requestedSymbol!=null&&response.requestedSymbol!==symbol||
+       result?.stock?.symbol!==symbol||result?.research36?.code!==symbol||result?.research36?.asOf!==result?.asOf)
       throw Error('采集结果与规则的证券或时点不一致，未展示。');
     return response;
-  });
+  },{clearOnRead:true});
   // The initial authority read can invalidate the card before a slow POST
   // completes. Do not queue writes or retry them on a later role change.
   if(ctx.onState&&ctx.state===null){
@@ -427,7 +598,9 @@ function strategies(ctx){
     const response=await request(ctx,'/api/research/strategy36',Object.hasOwn(payload,'config')?payload:{...payload,config});
     if(response.result?.code!==imported||response.result?.asOf!==payload.asOf)throw Error('回执证券或时点不一致，未展示。');
     return response;
-  }));root.append(study.body);
+  },{clearOnRead:true}));
+  }
+  root.append(study.body);
   const factors=importEvidence('公开因子输入'),factor=workbench(ctx,'因子与研究代理','展示已有量价因子证据，可按需重新计算。',[factors.element]);
   factor.action('读取代理状态',()=>request(ctx,'/api/research/agent-status'));
   // Switching into this workspace only reads the existing server observation.

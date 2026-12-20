@@ -91,8 +91,8 @@ group('[3] 回测：失败不许把上一次的成绩当本次结果');
   ok('失败时把原因挂到 S.backtestErr', /S\.backtestErr = \(e && e\.message\) \|\| String\(e\);/.test(SV));
   const route=SV.slice(SV.indexOf("if (p === '/api/backtest/result')"),SV.indexOf('// FAYO owns every current product entry',SV.indexOf("if (p === '/api/backtest/result')")));
   const resultOf = (bt,err,pending) => {
-    const run=new Function('S','p','res','json',route);
-    return run({backtest:bt,backtestErr:err,backtestPending:pending,backtestFailureId:err?'failed':null},'/api/backtest/result',{setHeader(){}},(_,value)=>value);
+    const run=new Function('S','p','res','json','req',route);
+    return run({backtest:bt,backtestErr:err,backtestPending:pending,backtestFailureId:err?'failed':null},'/api/backtest/result',{setHeader(){}},(_,value)=>value,{method:'GET'});
   };
   const failed=resultOf({tag:'old'},'error',false);
   ok('result 接口在有失败态时不返回旧结果',failed.empty===true&&failed.failedRunId==='failed'&&!failed.tag&&failed.runId===null);

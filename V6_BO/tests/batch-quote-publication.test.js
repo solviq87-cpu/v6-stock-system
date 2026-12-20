@@ -26,7 +26,7 @@ function wire(code, at, extra = {}) {
     32: '1', 33: '11', 34: '9', 37: '100', 38: '1', 44: '1', 45: '1'}, extra);
   return `v_sz${code}="${fields.join('~')}";`;
 }
-function harness({now = start, primary = async () => [], secondary, backup = () => [], rawTx} = {}) {
+function harness({now = start, primary = async () => [], secondary, backup = () => [], rawTx, rawEM} = {}) {
   let time = now;
   const primaryCalls = [], secondaryCalls = [], wireCalls = [], backupCalls = [], warnings = [];
   class Clock extends Date { static now() { return time; } }
@@ -62,7 +62,8 @@ function harness({now = start, primary = async () => [], secondary, backup = () 
     return rawTx ? rawTx(requested, control, wireCalls.length - 1) : Buffer.from(requested.map(code => wire(code, time)).join('\n'));
   };
   c.fixtureWarn = (...args) => warnings.push(args);
-  vm.runInContext('fetchBatchSnapshotEM = fixturePrimary; txGet = fixtureTx; _srcWarn = fixtureWarn;' +
+  c.fixtureRawEM=rawEM;
+  vm.runInContext((rawEM?'get = fixtureRawEM;':'fetchBatchSnapshotEM = fixturePrimary;')+' txGet = fixtureTx; _srcWarn = fixtureWarn;' +
     (secondary ? 'fetchBatchSnapshotTx = fixtureSecondary;' : ''), c);
   return {full:vm.runInContext('fetchAllStocksTx',c),api: c.module.exports, primaryCalls, secondaryCalls, wireCalls, backupCalls, warnings, ...control};
 }
@@ -919,4 +920,31 @@ test('monitor batches keep a disputed original tick out until its source clock a
   const five=await run(start+320000,start+320100,16);
   assert.equal(five.fiveMinuteReturns[0]?.baseAt,start+20000);
  }
+});
+
+test('raw quote envelopes, diff rows and normalized monitor rows cannot launder simulated prices',async()=>{
+ const wireRow=f12=>({f12,f13:0,f14:'sample',f2:10,f3:0,f5:200,f6:200000,f124:start/1000});
+ const list=['000001','000002'];
+ for(const patch of [{simulated:true},{fixture:true},{testSample:true},{isSimulated:true},{replay:true},
+    {demo:true},{real:false},{status:'mock'},{state:'Replay'},{quoteMode:'replay'},
+    {ok:false},{success:false},{rc:1},{delayed:true},{canNotify:false},{canTrade:'true'},
+    {source:'mock'},{status:'error'},{isMock:true},{isReplay:true},{env:'test'}]){
+  for(const level of ['root','data','row']){
+   const packet={rc:0,data:{diff:list.map(wireRow)}};
+   Object.assign(level==='root'?packet:level==='data'?packet.data:packet.data.diff[0],patch);
+   const h=harness({rawEM:async()=>packet,secondary:async()=>[]});
+   const job=h.api.fetchBatchSnapshot(list,{monitor:true});
+   if(level!=='row')await assert.rejects(job,/Eastmoney quote rejected/,level+JSON.stringify(patch));
+   else assert.deepEqual(Array.from(await job,row=>row.code),[list[1]],JSON.stringify(patch));
+  }
+ }
+ for(const patch of [{isSimulated:true},{testSample:true},{status:'mock'},{state:'demo'},{replay:true},{real:false}]){
+  const h=harness({primary:async()=>[quote(list[0],start,patch)],secondary:async()=>[]});
+  const rows=await h.api.fetchBatchSnapshot([list[0]],{monitor:true});
+  assert.equal(rows.length,0,JSON.stringify(patch));
+ }
+ const rescue=harness({rawEM:async()=>({ok:false,data:{diff:list.map(wireRow)}}),
+   secondary:async()=>[quote(list[1],start,{quoteSource:'tencent'})]});
+ const rows=await rescue.api.fetchBatchSnapshot(list,{monitor:true});
+ assert.deepEqual(Array.from(rows,r=>[r.code,r.quoteSource]),[[list[1],'tencent']]);
 });

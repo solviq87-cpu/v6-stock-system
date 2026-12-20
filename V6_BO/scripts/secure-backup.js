@@ -47,14 +47,20 @@ function encrypt(backupDir,output,password){
  const salt=crypto.randomBytes(16),iv=crypto.randomBytes(12),cipher=crypto.createCipheriv('aes-256-gcm',key(password,salt),iv);cipher.setAAD(Buffer.from('V6-BACKUP-1'));
  const data=Buffer.concat([cipher.update(raw),cipher.final()]);publishEncrypted(output,Buffer.from(JSON.stringify({schemaVersion:1,salt:salt.toString('base64'),iv:iv.toString('base64'),tag:cipher.getAuthTag().toString('base64'),ciphertext:data.toString('base64')})));return {encrypted:true,files:files.length};
 }
-function decrypt(input,destination,password){
- const dest=path.resolve(destination);unused(dest);
+// Buffers accept skipped bytes and non-zero padding bits. Require the exact
+// Base64 encoding written by v1, even when the decoded bytes authenticate.
+function decodeBase64(text){
+ const bytes=Buffer.from(text,'base64');
+ if(bytes.toString('base64')!==text)throw Error('备份编码无效');
+ return bytes;
+}
+function readEncrypted(input,password){
  const e=JSON.parse(captureBytes(path.resolve(input),null,ENVELOPE_LIMIT,ENVELOPE_LIMIT));
  if(!e||e.schemaVersion!==1||!['salt','iv','tag','ciphertext'].every(k=>typeof e[k]==='string'))throw Error('备份版本无效');
  if(e.salt.length>24||e.iv.length>16||e.tag.length>24||e.ciphertext.length>4*Math.ceil(PAYLOAD_LIMIT/3))throw Error('备份超过64MiB限制');
- const salt=Buffer.from(e.salt,'base64'),iv=Buffer.from(e.iv,'base64'),tag=Buffer.from(e.tag,'base64');if(salt.length!==16||iv.length!==12||tag.length!==16)throw Error('备份加密参数无效');
+ const salt=decodeBase64(e.salt),iv=decodeBase64(e.iv),tag=decodeBase64(e.tag);if(salt.length!==16||iv.length!==12||tag.length!==16)throw Error('备份加密参数无效');
  const cipher=crypto.createDecipheriv('aes-256-gcm',key(password,salt),iv);cipher.setAAD(Buffer.from('V6-BACKUP-1'));cipher.setAuthTag(tag);
- const ciphertext=Buffer.from(e.ciphertext,'base64');if(ciphertext.length>PAYLOAD_LIMIT)throw Error('备份超过64MiB限制');
+ const ciphertext=decodeBase64(e.ciphertext);if(ciphertext.length>PAYLOAD_LIMIT)throw Error('备份超过64MiB限制');
  const raw=Buffer.concat([cipher.update(ciphertext),cipher.final()]);if(raw.length>PAYLOAD_LIMIT)throw Error('备份超过64MiB限制');
  const value=JSON.parse(raw),manifest=validateBackupManifest(value?.manifest);
  if(!Array.isArray(value.files)||value.files.length!==manifest.files.length)throw Error('备份内容无效');
@@ -62,10 +68,19 @@ function decrypt(input,destination,password){
  const files=value.files.map(f=>{
   const item=f&&expected.get(f.name);
   if(!item||seen.has(f.name)||typeof f.data!=='string'||f.data.length!==4*Math.ceil(item.size/3))throw Error('备份文件名或长度无效');
-  seen.add(f.name);const bytes=Buffer.from(f.data,'base64');
+  seen.add(f.name);const bytes=decodeBase64(f.data);
   if(bytes.length!==item.size||sha(bytes)!==item.sha256)throw Error('备份内容校验失败');
   return {item,bytes};
  });
+ return {manifest,files};
+}
+function verifyEncrypted(input,password){
+ const {files}=readEncrypted(input,password);
+ return {verified:true,files:files.length};
+}
+function decrypt(input,destination,password){
+ const dest=path.resolve(destination);unused(dest);
+ const {manifest,files}=readEncrypted(input,password);
  const parent=privateParent(path.dirname(dest)),target=parent.path(path.basename(dest));let owned=null,directory;
  const check=()=>{parent.check();noSymlinkAncestors(dest);if(!owned||!sameEntry(dest,owned))throw Error('恢复目标目录已变化');};
  try{
@@ -86,5 +101,14 @@ function decrypt(input,destination,password){
   throw error;
  }finally{if(directory)directory.close();parent.close();}
 }
-if(require.main===module){try{const [action,source,dest]=process.argv.slice(2);if(!source||!dest||!['encrypt','decrypt'].includes(action))throw Error('用法: secure-backup.js encrypt|decrypt <源> <目标>；口令通过V6_BACKUP_PASSWORD');console.log(JSON.stringify((action==='encrypt'?encrypt:decrypt)(source,dest,process.env.V6_BACKUP_PASSWORD)));}catch{console.error('备份操作失败：请检查口令、完整性、路径和权限');process.exitCode=1;}}
-module.exports={encrypt,decrypt};
+if(require.main===module){
+ try{
+  const [action,source,dest,...extra]=process.argv.slice(2),password=process.env.V6_BACKUP_PASSWORD;
+  let result;
+  if(action==='verify'&&source&&dest===undefined)result=verifyEncrypted(source,password);
+  else if(source&&dest&&!extra.length&&['encrypt','decrypt'].includes(action))result=(action==='encrypt'?encrypt:decrypt)(source,dest,password);
+  else throw Error('用法错误');
+  console.log(JSON.stringify(result));
+ }catch{console.error('备份操作失败：请检查口令、完整性、路径和权限');process.exitCode=1;}
+}
+module.exports={encrypt,decrypt,verifyEncrypted};

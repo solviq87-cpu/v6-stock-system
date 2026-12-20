@@ -16,6 +16,18 @@ test('native plan and score routes retain editor and same-origin controls; HTTP 
   const read=await f.request(endpoint);assert.equal(read.status,200,JSON.stringify(read.body));
   assert.match(read.headers['cache-control'],/no-store/);assert.equal(read.body.paper.pool.score,null);assert.equal(read.body.paper.pool.status,'待收盘');
   assert.notEqual((await f.request('/api/paper/execution-score?date=2026-11-15')).body?.ok,true);
+  for(const path of ['/api/paper/execution-report','/api/paper/execution-score']){
+    for(const suffix of ['?date=','?date=2026-11-16&date=2026-11-16','?date=2026-11-16&account=pre','?date=2026-02-30']){
+      const bad=await f.request(path+suffix);
+      assert.equal(bad.body.ok,false);
+      for(const key of ['dailyReport','reportHistory','paper','day'])assert.equal(bad.body[key],undefined);
+    }
+    const method=await f.request(path,'POST',{});
+    assert.equal(method.status,405);assert.equal(method.headers.allow,'GET');
+    assert.match(method.headers['cache-control'],/no-store/);
+    const recovered=await f.request(path+'?date=2026-11-16');
+    assert.equal(recovered.body.day,'2026-11-16');assert.equal(recovered.body.dailyReport.day,'2026-11-16');
+  }
   const input={action:'preparePlan',account:'pool',code:'600000',day:'2026-11-16',decisionId:'a'.repeat(64),price:1};
   const rejected=await f.request('/api/paper','POST',input);assert.equal(rejected.body.ok,false);assert.match(rejected.body.error,/只接受股票/);
   const cross=await new Promise((resolve,reject)=>{

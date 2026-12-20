@@ -60,6 +60,20 @@ test('FAYO endpoint denies viewer, replica or cross-site writes, rejects unknown
  let allowed=true;assert.equal((await call({authorize:()=>allowed,job:async()=>{allowed=false;return {ok:true,result:{private:true}};}})).status,403);
   let primary=true;assert.equal((await call({method:'POST',url:'',body:'{"action":"explain"}',primary:()=>primary,
    job:async()=>{primary=false;return {ok:true,result:{private:true}};}})).status,403);
+ const busy={ok:false,code:'WORKSPACE_BUSY',httpStatus:503};
+ let attempts=0;
+ const recovered=await call({job:async(p,g)=>{
+   assert.equal(Object.hasOwn(p,'input'),false);assert.equal(g.connected(),true);
+   return ++attempts===1?busy:{ok:true,result:{templates:[],canTrade:false}};
+ }});
+ assert.equal(recovered.status,200);assert.equal(attempts,2);
+ for(const options of [{method:'POST',url:'',body:'{"action":"save-template"}'},{url:'?mode=discipline'}]){
+   attempts=0;assert.equal((await call({...options,job:async()=>{attempts++;return busy;}})).status,503);
+   assert.equal(attempts,1);
+ }
+ let authorized=true;attempts=0;
+ const revoked=await call({authorize:()=>authorized,job:async()=>{authorized=false;attempts++;return busy;}});
+ assert.equal(revoked.status,403);assert.equal(attempts,1);
  const read=await call();assert.equal(read.status,200);assert.match(read.headers['Cache-Control'],/no-store/);
 });
 test('shared template commit rechecks authorization inside the original journal lock',async t=>{

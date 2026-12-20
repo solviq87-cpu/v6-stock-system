@@ -7,9 +7,9 @@ const {projectPaperAccount} = require('../core/paper-unified-view');
 // checkedAt is the first successful check of this daily cash snapshot.
 // Revalidate on both GETs, never cache account data or use this for execution.
 const checks = new Map();
-function paperReadEvidence({key, snapshot, account, replica, book, revision, ledger, now}) {
+function paperReadEvidence({key, snapshot, account, replica, book, revision, ledger, now, cashContext}) {
   const view = ledger ? projectPaperAccount(account, {
-    accountId:key, initialCash:snapshot.initial, audit:snapshot.audit, replica
+    accountId:key, initialCash:snapshot.initial, audit:snapshot.audit, replica, cashContext
   }) : snapshot;
   const accounting = view.accounting || {cash:snapshot.cash};
   const day = aShareCalendarDate(now);

@@ -391,6 +391,73 @@ export function evaluateSelectionCommand(command, {state = {}, flowContext = nul
     scope: '当前已接收候选池，非全市场排名', canTrade: false};
 }
 
+// Reads a bounded, independently dated cache. Never feed this selection back
+// into state.pool, a live strategy, a paper account, or a notification.
+export function closedDailyRows(data,day,now=Date.now()){
+ const allowed=r=>r?.canTrade===false&&r.canNotify===false&&r.canTrain===false;
+ const valid=n=>Number.isSafeInteger(n)&&n>=0;
+ if(!dayOf(day)||dayOf(day)!==day||data?.ok!==true||data.day!==day||!allowed(data)||
+    data.scope!=='closed-daily-cache'||data.retrospective!==true||!valid(data.asOf)||data.asOf>now||
+    ![data.listed,data.stored,data.reviewed].every(valid)||data.stored>data.listed||data.reviewed>data.stored||
+    !Array.isArray(data.items)||data.items.length>data.reviewed||
+    new Set(data.items.map(x=>x?.code)).size!==data.items.length)throw Error('日线范围或日期未核对，未显示筛选结果。');
+ const reasons=['history','identity','session','excluded'].map(k=>data.gaps?.[k]);
+ if(!reasons.every(valid)||reasons.reduce((a,b)=>a+b,0)+data.items.length!==data.reviewed)
+  throw Error('缺项与可判数量不一致。');
+ return data.items.map(x=>{
+   const r=x.risk,provider={tx:'腾讯',em:'东财',ths:'同花顺'}[x.src];
+   if(!allowed(x)||!eligiblePick(x)||!provider||x.tradeDate!==day||x.priceBasis!=='qfq'||
+      !valid(x.receivedAt)||x.receivedAt>Date.parse(day+'T23:59:59.999+08:00')||
+      x.receivedAt<Date.parse(day+'T15:10:00+08:00')||x.receivedAt>data.asOf||
+      ![x.price,x.ma5,x.ma10,x.ma20,x.priorMa20].every(v=>finite(v)&&v>0)||
+      r?.through!==day||!dayOf(r.from)||r.from>=day||![r.amp20,r.maxUp,r.maxDown].every(finite)||
+      r.amp20<0||r.maxDown>r.maxUp||!valid(r.swingDays)||r.swingDays>20||
+      typeof r.gentle!=='boolean'||typeof r.strong!=='boolean')
+     throw Error('证券、价格口径或波动依据不一致，未采用该批结果。');
+   const above5=x.price>x.ma5,above10=x.price>x.ma10,rising=x.ma20>x.priorMa20;
+   const direction='前复权收盘 '+x.price+' 元 · '+(above5?'高于':'不高于')+' MA5 '+x.ma5+' · '+
+      (above10?'高于':'不高于')+' MA10 '+x.ma10+' · MA20 '+x.priorMa20+' → '+x.ma20+'（'+(rising?'上行':'未上行')+'）';
+   const risk='近20日风险 · 日均振幅 '+r.amp20+'% · 单日最低涨跌幅 '+r.maxDown+'% · 涨跌幅绝对值达 5% 的有 '+r.swingDays+' 天。温和通道'+
+      (r.gentle?'触发':'未触发')+'波动排除，强势及 V 反通道'+(r.strong?'触发':'未触发')+'波动排除。';
+   return {...x,above5,above10,rising,direction,riskText:risk,commandDay:day,commandObservation:true,
+    poolDay:day,src:provider+'前复权日线',selectionWhy:day+' 收盘初筛 · '+provider+'接收于 '+dateTime(x.receivedAt)+'。'+direction+'。'+risk+'仅供历史观察，未核对账户风险，不代表正式入池。'};
+ });
+}
+function dailyFilter(ctx){
+ const status=h('div',{class:'fy-stack','aria-live':'polite'}),panel=h('details',{class:'fy-details','data-closed-daily':true},
+   h('summary',{},'收盘选股与风险'),note('只读已有日线。筛选范围与正式候选池分开，不触发买卖。'),status);
+ let turn=0;
+ panel.addEventListener('toggle',async()=>{
+   const current=++turn;
+   if(!panel.open){status.replaceChildren();return;}
+   const day=selectionCommandDay(ctx.state),active=()=>current===turn&&!ctx.signal?.aborted&&day===selectionCommandDay(ctx.state);
+   if(!day){status.replaceChildren(note('未取得交易日。'));return;}
+   status.replaceChildren(note('正在核对 '+day+' 的日线和证券名册…'));
+   try{
+     const data=await ctx.api('/api/selection-command/context?view=closed-daily&day='+day,{signal:ctx.signal});
+     if(!active())return;
+     const rows=closedDailyRows(data,day),list=h('div',{class:'fy-stack'});
+     const g=data.gaps;
+     const apply=(label,filter)=>{
+       if(!active())return;
+       const subset=rows.filter(filter);
+       list.replaceChildren(note(label+' · '+subset.length+' / '+rows.length+' 只可核股票。'+(!rows.length?'缺少可核日线，无法判断。':'')),
+        ...subset.map(row=>h('button',{type:'button',class:'fy-stock-card fy-command-stock','data-code':row.code,
+          onClick:event=>{if(active())ctx.selectStock(row.code,row,event.currentTarget);}},
+          h('strong',{},row.name+' · '+row.code),h('span',{},row.direction),h('span',{},row.riskText),
+          h('small',{},row.src+' · 接收 '+dateTime(row.receivedAt)+' · 查看 K 线及条件'))));
+     };
+     const choices=[['全部可核',()=>true],['高于 MA5',r=>r.above5],['高于 MA10',r=>r.above10],['MA20 上行',r=>r.rising],['温和通道波动排除',r=>r.risk.gentle]];
+     status.replaceChildren(note(day+' · 名册 '+data.listed+' 只，日线缓存 '+data.stored+' 只，本批核对 '+data.reviewed+' 只。仅限缓存样本。'),
+       note('日期或历史不足 '+g.history+' · 身份待核 '+g.identity+' · 连续性或数据异常 '+g.session+' · 范围排除 '+g.excluded+'。'),
+       h('div',{class:'fy-inline'},...choices.map(([label,fn])=>button(label,()=>apply(label,fn)))),
+       h('details',{},h('summary',{},'风险判据与计算时点'),note('计算于 '+dateTime(data.asOf)+'。近 20 个交易日按每日高低差除以前收计算振幅。温和通道在日均振幅超过 5.5%、至少 4 日涨跌幅绝对值达 5%、或同时出现单日涨幅至少 7% 与跌幅至少 7% 时排除。强势及 V 反通道在单日跌幅达 7% 时排除。未触发不代表安全。')),list);
+     apply(...choices[0]);
+   }catch(error){if(active())status.replaceChildren(note(error.message||'日线核对暂不可用，请收起后重试。'));}
+ });
+ return panel;
+}
+
 export function createCommandSelection(ctx) {
   const result = h('div', {class: 'fy-command-results', 'aria-live': 'polite'});
   const input = h('input', {type: 'text', maxlength: '160', placeholder: '近5日主力净流入前5的芯片股，评分至少80且涨幅小于5%', 'aria-label': '一句话选股指令'});
@@ -580,6 +647,7 @@ export function createCommandSelection(ctx) {
   const host = h('details', {class: 'fy-details fy-command-selection'}, h('summary', {}, '一句话选股'),
     h('p', {class: 'fy-muted'}, '在已接收候选中排序，可用“且”连接评分、共振、涨幅、换手率、股价、成交额、市值及排除ST/停牌条件。图形化条件可分组、按项数判断或取反。取反后缺失依据仍为未知，排除条件作用于整个组合。'), form, builder,
     h('div', {class: 'fy-inline'}, ...['近5日主力净流入前5的芯片股', '精选评分前3且涨幅小于5%', '共振分前3且评分至少80'].map(example => button(example, () => setCommand(example), 'quiet')),readTemplates,save),sharedStatus,saved, preview, result);
+  if(ctx.api&&ctx.selectStock)host.append(dailyFilter(ctx));
   let generation = 0, lastQuery = null, history = null, historyAt = 0, frame=null, context=null;
   const alive = () => !ctx.signal?.aborted;
   input.addEventListener('input',invalidateCommand);paintSaved();

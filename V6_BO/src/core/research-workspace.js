@@ -276,11 +276,18 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
 }
 // The archive card is a receipt for a committed analysis. Unlike the full
 // workbook, its contract does not ask the user to have enabled messaging.
-function archiveReceipt(view){
+function archiveReceipt(view,symbol){
  const r=view.selectedRun,notice=view.dailyResearchNotice?.delivery;
  const hash=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
  const entry=view.runs?.rows?.find(x=>x.id===r?.id);
  const flags=x=>x?.researchOnly===true&&x.canTrade===false&&x.canNotify===false&&x.productionWeightsChanged===false;
+ // A verified empty query has no run, no price and no delivery receipt.
+ // Never mask an unreadable store, a missing requested version or a damaged row.
+ if(flags(view)&&view.selectedRun===null&&view.runs?.total===0&&Array.isArray(view.runs.rows)&&
+    view.runs.rows.length===0&&['not-present','verified'].includes(view.storageReview?.availability)&&
+    typeof symbol==='string'&&/^\d{6}$/.test(symbol)&&Number.isSafeInteger(view.asOf)&&view.asOf>0)
+  return {schemaVersion:1,mode:'research-workspace',view:'archive',...store.FLAGS,
+    status:'empty',symbol,asOf:view.asOf,total:0,availability:view.storageReview.availability};
  if(!flags(view)||!flags(r)||view.storageReview?.availability!=='verified'||!entry||
     entry.readCompatibility?.numericalEvaluation!=='available'||entry.recordedAt!==r.recordedAt||
     entry.symbol!==r.symbol||entry.provider!==r.provider||entry.tradeDate!==r.tradeDate||

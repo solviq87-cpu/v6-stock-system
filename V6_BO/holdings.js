@@ -1043,11 +1043,11 @@ module.exports = function createHoldings(dep) {
     };
   }
 
-  async function readForDisplay() {
+  async function readForDisplay({waitForValuation=false}={}) {
     const generation = _gen;
     let timer;
     try {
-      const result = await Promise.race([
+      const result = waitForValuation ? await compute() : await Promise.race([
         compute(),
         new Promise(resolve => { timer = setTimeout(resolve, 750); })
       ]);
@@ -1055,7 +1055,10 @@ module.exports = function createHoldings(dep) {
       // The legacy calculation uses zero as a numeric accumulator. A missing
       // mark cannot value a private row or establish the portfolio denominator.
       const priced = row => Number.isFinite(row.price) && row.price > 0;
-      if (result.items.every(priced)) return result;
+      if (!result.items.length) return result;
+      // Valued describes the declared book only. It cannot upgrade quote
+      // eligibility, broker verification or the authority to trade.
+      if (result.items.every(priced)) return {...result,valuationStatus:'valued'};
       return {
         ...result, valuationStatus:'incomplete',
         items:result.items.map(row => priced(row) ? {...row,weight:null} : {
@@ -1127,7 +1130,7 @@ module.exports = function createHoldings(dep) {
     if (!items.length) {
       const empty = {
         ...DECLARED_RECORD,
-        items: [], level: 'empty', time: new Date().toLocaleTimeString('zh-CN'), allTags: [],
+        items: [], level: 'empty', valuationStatus:'empty', time: new Date().toLocaleTimeString('zh-CN'), allTags: [],
         summary: { ...DECLARED_RECORD, market: 0, cost: 0, profit: 0, floatPct: 0, dayPnl: 0, capital: HOLD.capital || 0, positionPct: 0, count: 0 },
         cfg: { stopPct: HOLD.stopPct, reducePct: HOLD.reducePct, takePct: HOLD.takePct, maxPosPct: HOLD.maxPosPct }
       };

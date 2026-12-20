@@ -4,8 +4,8 @@
   "day": "2026-12-18",
   "snapshot": "a1e815f9c3c8484ecbfec5d5",
   "totals": {
-    "read": 49,
-    "exactFields": 202
+    "read": 56,
+    "exactFields": 213
   },
   "routes": {
     "/api/state": "已读取",
@@ -24,7 +24,7 @@
     "/api/search": "已读取",
     "/api/analyze": "已读取",
     "/api/kline": "已读取",
-    "/api/kline-marks": "业务条件未满足",
+    "/api/kline-marks": "已读取",
     "/api/stock-news-risk": "回包未通过",
     "/api/config": "已读取",
     "/api/holdings": "已读取",
@@ -34,8 +34,8 @@
     "/api/risk-workbench": "回包未通过",
     "/api/paper": "已读取",
     "/api/paper/ledger": "已读取",
-    "/api/paper/execution-score": "回包未通过",
-    "/api/paper/execution-report": "回包未通过",
+    "/api/paper/execution-score": "已读取",
+    "/api/paper/execution-report": "已读取",
     "/api/push-log": "已读取",
     "/api/investment-assistant/history": "已读取",
     "/api/lock/status": "已读取",
@@ -43,20 +43,20 @@
     "/api/lock/pending-list": "已读取",
     "/api/lock/phone": "已读取",
     "/api/decision-sector-context": "已读取",
-    "/api/reference-indexes": "业务条件未满足",
+    "/api/reference-indexes": "已读取",
     "/api/research/deep/capital-policy": "已读取",
     "/api/research/news-evidence": "回包未通过",
     "/api/strategy/dashboard": "已读取",
-    "/api/reference-strategy-stats": "回包未通过",
+    "/api/reference-strategy-stats": "业务条件未满足",
     "/api/research/agent-status": "已读取",
-    "/api/research/learning-runtime": "回包未通过",
+    "/api/research/learning-runtime": "业务条件未满足",
     "/api/backtest/result": "已读取",
     "/api/decision-center/pick-review": "已读取",
     "/api/learn-status": "已读取",
     "/api/learnall-status": "已读取",
-    "/api/learn-fused": "回包未通过",
-    "/api/research/workspace": "HTTP 422",
-    "/api/research/shortline": "回包未通过",
+    "/api/learn-fused": "业务条件未满足",
+    "/api/research/workspace": "已读取",
+    "/api/research/shortline": "已读取",
     "/api/research/evidence-workbench": "已读取",
     "/api/research/stock-observation-status": "已读取",
     "/api/research/stock-observations": "已读取",
@@ -71,10 +71,10 @@
     "/api/decision-center/account-summary": "已读取",
     "/api/opportunity-radar": "已读取",
     "/api/opportunity-radar/receiver": "已读取",
-    "/api/fast-stock-moves": "回包未通过",
+    "/api/fast-stock-moves": "业务条件未满足",
     "/api/signals/evidence": "已读取",
     "/api/close-review-evidence": "已读取",
-    "/api/research/automatic-evidence": "HTTP 422",
+    "/api/research/automatic-evidence": "已读取",
     "/api/research/deep": "回包未通过"
   },
   "fields": [
@@ -118,7 +118,7 @@
       "C01",
       "/api/state",
       "dashboard.indices[]",
-      "missing"
+      "ok"
     ],
     [
       "C01",
@@ -196,7 +196,7 @@
       "C01",
       "/api/state",
       "configRevisionHint",
-      "ok-null"
+      "ok"
     ],
     [
       "C01",
@@ -280,7 +280,7 @@
       "C02",
       "/api/state",
       "dashboard.indices[]",
-      "missing"
+      "ok"
     ],
     [
       "C02",
@@ -358,7 +358,7 @@
       "C02",
       "/api/state",
       "configRevisionHint",
-      "ok-null"
+      "ok"
     ],
     [
       "C03",
@@ -970,7 +970,7 @@
       "C07",
       "/api/holdings",
       "valuationStatus",
-      "missing"
+      "ok"
     ],
     [
       "C07",
@@ -1066,7 +1066,7 @@
       "C08",
       "/api/holdings",
       "valuationStatus",
-      "missing"
+      "ok"
     ],
     [
       "C08",
@@ -1138,7 +1138,7 @@
       "C09",
       "/api/holdings",
       "valuationStatus",
-      "missing"
+      "ok"
     ],
     [
       "C09",
@@ -1396,7 +1396,7 @@
       "C17",
       "/api/state",
       "dashboard.indices[]",
-      "missing"
+      "ok"
     ],
     [
       "C17",
@@ -1474,7 +1474,7 @@
       "C17",
       "/api/state",
       "configRevisionHint",
-      "ok-null"
+      "ok"
     ],
     [
       "C18",
@@ -1714,7 +1714,7 @@
       "C38",
       "/api/state",
       "dashboard.indices[]",
-      "missing"
+      "ok"
     ],
     [
       "C38",
@@ -1792,7 +1792,7 @@
       "C38",
       "/api/state",
       "configRevisionHint",
-      "ok-null"
+      "ok"
     ],
     [
       "C38",

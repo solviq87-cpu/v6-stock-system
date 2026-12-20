@@ -75,6 +75,14 @@ def check(browser, base, password):
         button('读取分析').click()
     assert search.value.json()['fourteenReview']['quoteRecordId']==review['quoteRecordId']
     expect(page.get_by_text('查看同批策略与证据',exact=True)).to_be_visible()
+    page.locator('[data-detail-tab=marks]').click()
+    page.get_by_label('标记交易日').fill(day)
+    with page.expect_response(lambda r:'/api/kline-marks?' in r.url and 'snapshot=' in r.url) as marked:
+        button('读取原始标记').click()
+    marks=marked.value.json()
+    assert marks['ok'] and marks['code']==code and marks['asOf']==day and marks['closeSnapshotId']==snapshot
+    assert marks['canTrade'] is False and marks['historicalOnly'] is True and marks.get('focus')
+    report['marks']=dict(code=code,day=day,snapshot=snapshot,historicalOnly=True)
     page.locator('[data-detail-tab=evidence]').click()
     with page.expect_response(lambda r:'/fast-stock-moves/watch' in r.url and r.request.method=='POST') as watch:
         button('加入自选监控').click()
@@ -85,6 +93,10 @@ def check(browser, base, password):
     report['watch']=code
     # A declaration in a blank local book tests persistence, not a transaction.
     go('assets/holdings')
+    expect(page.locator('.fy-signal-declared-book').first).to_contain_text('暂无手工申报持仓')
+    book=get('holdings?view=declared')
+    assert book['items']==[] and book['valuationStatus']=='empty' and book['brokerVerified'] is False
+    report['initialBook']=dict(records=0,valuationStatus='empty')
     button('记录持仓').click()
     form=page.locator('form').filter(has_text='记录一笔持仓')
     for field,value in [('code',code),('name',first['name']),('cost',first['price']),('shares',100)]:

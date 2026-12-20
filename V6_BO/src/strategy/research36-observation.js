@@ -124,4 +124,127 @@ function compileObservation(observation,{tradingDates=[],config={},publicHistory
   limitations:['未复权价格可能受公司行为影响；缺状态不能认证可成交性','收盘时刻表示日线覆盖期终点，不是供应商发布时间；本次已知时点保留实际记录时间','资金按供应商订单大小估算，不表示机构真实身份','相对强弱基准为上证指数；不等于行业或全市场超额收益']};
  return {input,result};
 }
-module.exports={compileObservation};
+// The existing volume-ratio-prior5 formula needs *shares*, not a historical
+// cash price series. Keep its six dated inputs separate from the cash quote.
+function closeVolumeEvidence(row,receipt,{history,session}={}){
+ const {code,tradeDate,checkedAt,historyReceivedAt,quoteRecordId}=receipt;
+ if(!Array.isArray(history?.rows)||history.rows.length<6||history.receivedAt!==historyReceivedAt||
+    history.src!=='tx'||receipt.historySource!=='tx'||history.adjust!=='qfq'||history.frequency!=='1d'||
+    history.complete===false||typeof session!=='function'||!usableRow(history,code,historyReceivedAt))return null;
+ const {stockMeasurements,dailyBar,quoteNumbers}=require('../core/stock-measurements');
+ const view=stockMeasurements(row,history,{now:checkedAt,session});
+ const stats=view.closeReview?.volumeStats??view.volumeStats;
+ if(view.quoteRecordId!==quoteRecordId||stats.status!=='close'||stats.tradeDate!==tradeDate||
+    stats.historyReceivedAt!==historyReceivedAt||!finite(stats.dayVolumeMultiple))return null;
+ const tail=history.rows.slice(-6);
+ if(tail.at(-1).date!==tradeDate||tail.at(-2).date!==stats.historyThrough||
+    tail.some(b=>!usableRow(b,code,historyReceivedAt)||!session(b.date)||b.suspended||b.halt||b.tradable===false||
+      b.corporateAction||b.complete===false||b.volumeUnitConflict||b.src!=null&&b.src!=='tx'||
+      b.source!=null&&!['tx','tencent'].includes(b.source)))return null;
+ const bars=tail.map(b=>dailyBar(b,history)),last=bars.at(-1);
+ if(bars.some(b=>b.volumeStatus!=='reported'||!Number.isSafeInteger(b.volumeShares)||b.volumeShares<=0)||
+    last.volumeShares!==receipt.volumeShares||last.volumeShares!==quoteNumbers(row).volumeShares||
+    last.close!==row.price||last.open!==row.open||last.low!==row.low||last.high!==row.high||
+    bars.at(-2).close!==row.preClose)return null;
+ // Only the volume node is consumed. No adjusted price feature is exported.
+ const total=bars.slice(0,-1).reduce((n,b)=>n+b.volumeShares,0);
+ if(!Number.isSafeInteger(total)||stats.avgVolume5!==total/5)return null;
+ const {volumeRatio:value}=require('./historical-indicators').barsToIndicators(bars.map(b=>({...b,volume:b.volumeShares})));
+ if(!finite(value))return null;
+ const observations=bars.map(({date,volumeShares})=>({date,volumeShares}));
+ const evidence={code,tradeDate,source:'tencent',unit:'shares',formula:'fayo.volume-ratio.prior5.v1',
+  quoteRecordId,historyReceivedAt,observations,value};
+ return {...evidence,evidenceId:'volume-prior5:'+require('node:crypto').createHash('sha256').update(JSON.stringify(evidence)).digest('hex')};
+}
+// A cash quote checked against the same final daily bar is enough for a
+// few individual predicates. It is never a 27-day unadjusted price series.
+function compileMarketClose(row,receipt,asOf,context){
+ const {quoteRecordId,closePublicationWindow}=require('../core/quote-observation-view');
+ const id=quoteRecordId(row),date=receipt?.tradeDate;
+ if(!clock(asOf)||!id||!day(date)||receipt.scope!=='market-close'||receipt.retrospective!==true||
+    receipt.canTrade!==false||receipt.canNotify!==false||receipt.canTrain!==false||
+    row.code!==receipt.code||row.tradeDate!==date||row.priceBasis!=='unadjusted'||row.price!==receipt.price||
+    row.quoteSource!=='tencent'||row.quoteSource!==receipt.source||id!==receipt.quoteRecordId||
+    row.quoteAt!==receipt.quoteAt||row.receivedAt!==receipt.receivedAt||!hash(receipt.snapshotVersion)||
+    ![row.quoteAt,row.receivedAt,receipt.publishedAt,receipt.historyReceivedAt,receipt.availableAt,receipt.checkedAt].every(clock)||
+    row.quoteAt<close(date)||row.quoteAt>=close(date)+9*3600000||row.receivedAt<row.quoteAt||
+    receipt.publishedAt<row.receivedAt||receipt.historyReceivedAt<close(date)+600000||
+    receipt.availableAt!==Math.max(receipt.publishedAt,receipt.historyReceivedAt)||
+    receipt.checkedAt<receipt.availableAt||receipt.checkedAt>asOf||receipt.historyReceivedAt>=close(date)+9*3600000||
+    !finite(row.preClose)||row.preClose<=0||!finite(row.low)||!finite(row.high)||row.low<=0||
+    row.low>row.price||row.high<row.price)return null;
+ const publication=closePublicationWindow(row,receipt.publishedAt);
+ if(!publication)return null;
+ // The ID binds a price, not its volume, prior close or publication clock.
+ // An instant timeout can only be reviewed with the original complete batch
+ // and the same final daily bar. A caller-supplied receipt cannot grant this.
+ if(publication.instantAtPublication==='stale'){
+  const {batch,history,session}=context||{};
+  if(!Array.isArray(batch?.rows)||batch.at!==receipt.publishedAt||batch.snapshotVersion!==receipt.snapshotVersion||
+     !usableRow(batch,undefined,asOf)||!batch.rows.includes(row)||!Array.isArray(history?.rows)||
+     typeof session!=='function'||require('../server/market-snapshot-runtime').snapshotVersionOf(batch)!==receipt.snapshotVersion)return null;
+  const bar=require('../core/stock-measurements').chartSeries(history,{code:row.code,session,now:receipt.checkedAt}).rows.at(-1);
+  const original=require('../core/live-fourteen-evidence').marketCloseMeasures(row.code,history,bar,batch,receipt.checkedAt,session);
+  if(!original||Object.keys(original).some(k=>original[k]!==receipt[k]))return null;
+ }
+ return evaluateCloseInputs(row,{...receipt,publication},asOf,id,date,context);
+}
+
+// Separate, opt-in retrospective path. A missing daily bar cannot qualify
+// for compileMarketClose. An original published tick can still evidence
+// individual predicates when the reported turnover matches official capital.
+function compileSzseTurnover(code,date,batch,roster,asOf){
+ return compileExchangeTurnover('szse',code,date,batch,roster,asOf);
+}
+function compileExchangeTurnover(exchange,code,date,batch,roster,asOf){
+ if(typeof code!=='string'||!(exchange==='szse'?/^[03]\d{5}$/.test(code):exchange==='bse'&&/^92\d{4}$/.test(code)))return null;
+ if(!day(date)||!clock(asOf)||!clock(batch?.at)||batch.at>asOf||batch.at<close(date)+600000||
+    batch.at>=close(date)+9*3600000||!hash(batch.snapshotVersion)||roster?.day!==date||
+    !Array.isArray(batch.rows)||!usableRow(batch,undefined,asOf))return null;
+ const matches=batch.rows.filter(r=>r?.code===code);
+ if(matches.length!==1)return null;
+ const row=matches[0],{quoteRecordId,closePublicationWindow}=require('../core/quote-observation-view');
+ const id=quoteRecordId(row),publication=closePublicationWindow(row,batch.at);
+ if(!id||!publication||row.quoteRecordId!=null&&row.quoteRecordId!==id||
+    row.tradeDate!==date||!clock(row.quoteAt)||row.quoteAt<close(date)+600000||
+    !clock(row.receivedAt)||row.receivedAt<row.quoteAt||row.receivedAt>batch.at||
+    ![row.preClose,row.price,row.low,row.high].every(x=>finite(x)&&x>0)||row.low>row.price||row.price>row.high||
+    !finite(row.pct)||Math.abs((row.price/row.preClose-1)*100-row.pct)>0.005001)return null;
+ const capital=require('../server/exchange-roster').quoteTurnover(roster,row,batch.at);
+ if(capital?.source!==exchange||capital.comparison!=='consistent'||!hash(capital.sourceHash))return null;
+ // The publication clock is part of the signed-off field lineage. Changing
+ // it or any row cannot make an instant timeout a valid historical sample.
+ if((exchange==='bse'||publication.instantAtPublication==='stale')&&
+    require('../server/market-snapshot-runtime').snapshotVersionOf(batch)!==batch.snapshotVersion)return null;
+ return evaluateCloseInputs(row,{publishedAt:batch.at,availableAt:capital.availableAt,checkedAt:asOf,
+   publication,snapshotVersion:batch.snapshotVersion,turnoverStatus:capital.comparison,turnoverUnit:'percent',
+   turnover:row.turnover},asOf,id,date,null,capital);
+}
+function evaluateCloseInputs(row,receipt,asOf,id,date,context,capital){
+ const proof={code:row.code,source:row.quoteSource,evidenceId:id,observedAt:row.quoteAt,
+  receivedAt:row.receivedAt,availableAt:receipt.availableAt,recordedAt:receipt.checkedAt,observedThrough:date};
+ const original={observedAt:row.quoteAt,availableAt:row.receivedAt,recordedAt:receipt.publishedAt,...row};
+ // For the verified close-only path the instant TTL is retained separately
+ // in the output. All other negative declarations still reach usableRow.
+ if(receipt.publication.instantAtPublication==='stale'){
+  delete original.quoteFreshness;
+  if(original.quoteMissingReason==='stale')delete original.quoteMissingReason;
+ }
+ if(!usableRow(original,row.code,receipt.publishedAt)||declaredProofProblem(proof,row.code,asOf))return null;
+ const features={dailyReturnPct:{...proof,unit:'percent',value:(row.price/row.preClose-1)*100}};
+ if(row.high>row.low)features.closeLocation={...proof,unit:'ratio',value:(row.price-row.low)/(row.high-row.low)};
+ if(receipt.turnoverStatus==='consistent'&&receipt.turnoverUnit==='percent'&&finite(receipt.turnover)&&
+    receipt.turnover>=0&&row.turnover===receipt.turnover&&!row.turnoverConflict)
+   features.turnoverPct={...proof,unit:'percent',value:receipt.turnover};
+ const dailyVolume=capital?null:closeVolumeEvidence(row,receipt,context);
+ if(dailyVolume)features.volumeRatio={...proof,unit:'ratio',value:dailyVolume.value,evidenceId:dailyVolume.evidenceId};
+ const result=evaluateResearch36({stock:{code:row.code,features},asOf});
+ return {...result,retrospective:true,canTrain:false,tradeDate:date,quoteRecordId:id,
+  evidence:{...proof,priceBasis:row.priceBasis,snapshotVersion:receipt.snapshotVersion,historyReceivedAt:receipt.historyReceivedAt,
+   price:row.price,preClose:row.preClose,high:row.high,low:row.low,turnoverStatus:receipt.turnoverStatus,
+   turnoverPct:features.turnoverPct?.value??null,dailyVolume,
+   publication:receipt.publication,publishedAt:receipt.publishedAt,
+   ...(capital?{capital}:{reportedTurnoverPct:receipt.turnover??null,impliedTurnoverPct:receipt.recomputedTurnover??null})},scope:capital?capital.source+'-turnover':'market-close',
+  limitation:capital?'仅按归档报价核对三个研究字段。'+(capital.source==='bse'?'北交所':'深交所')+'股本仅复核换手率，价格来自腾讯单源。未核对日线，不用于即时信号。':'仅核对收盘研究条件。历史成交股数仅用于日量比，不以复权价格替代未复权历史。缺少输入的规则未判定。'};
+}
+module.exports={compileObservation,compileMarketClose,compileSzseTurnover,compileExchangeTurnover};

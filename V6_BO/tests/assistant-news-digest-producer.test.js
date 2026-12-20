@@ -109,6 +109,22 @@ function fixture(t,{preferences,kind='daily'}={}){
 }
 function blocked(f){assert.equal(f.sent.length,0);assert.equal(f.publicCalls,0);assert.equal(f.queue.stats().retried,0);}
 
+for(const kind of ['daily','manual','holiday','manual-holiday']){
+ test(kind+' uses bound publication day for ISO and millisecond events at China midnight',async t=>{
+  const f=fixture(t,{kind}),start=f.now-21*3600000;
+  f.load([f.raw({code:'iso',title:'甲中标重大订单',showTime:new Date(start).toISOString()}),
+   f.raw({code:'epoch',title:'乙中标重大订单',showTime:start+1}),
+   f.raw({code:'undated',title:'丙中标重大订单',showTime:null})]);
+  const result=f.invoke();await f.dispatch();
+  if(kind.startsWith('manual'))assert.equal(result.ok,true);
+  assert.equal(f.sent.length,1);
+  assert.match(f.sent[0],/甲中标重大订单/);
+  assert.match(f.sent[0],/乙中标重大订单/);
+  assert.doesNotMatch(f.sent[0],/丙中标重大订单/);
+  assert.equal(f.publicCalls,0);
+ });
+}
+
 for(const kind of ['daily','weekend','holiday','manual','manual-holiday']){
  test('P17 original '+kind+' entry preserves private legacy delivery and its original selected body',async t=>{
   const f=fixture(t,{kind}),before=Object.values(f.files).map(file=>fs.readFileSync(file));

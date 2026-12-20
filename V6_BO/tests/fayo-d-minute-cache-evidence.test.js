@@ -25,3 +25,25 @@ test('noninteger shares cannot become a valid minute',async()=>{const api=create
 test('observed rollback aborts remaining fallback attempts',async()=>{let calls=0,at=now;const api=createShortlineQuoteFallback({clock:()=>at,request:async()=>{calls++;at=now-1;return {status:200,raw:raw(em(series()))};}});assert.equal((await api.readIntraday(stock)).bars.length,0);assert.equal(calls,1);});
 test('same-day unfinished reference cannot certify collected minutes',async()=>{const reference={date:day,code,name:'Stock',priceBasis:'unadjusted',source:'V6/eastmoney',knownAt:Date.parse(day+'T15:05:00+08:00'),open:10,high:11,low:9,close:10};const api=createShortlineQuoteFallback({clock:()=>now,request:async()=>({status:200,raw:raw(em(series()))})});assert.equal((await api.readIntraday({...stock,reference})).bars.length,0);});
 test('valid original 1-minute sequence remains independent of 5-minute fallback',async()=>{const api=createShortlineQuoteFallback({clock:()=>now,request:async()=>({status:200,raw:raw(em(series()))})});const r=await api.readIntraday(stock);assert.equal(r.period,'1m');assert.equal(r.bars.length,240);assert.equal(r.bars[0].priceBasis,'unadjusted');assert.equal(r.bars[0].knownAt,now);});
+
+test('minute drawer checks the trading calendar before both supplier dispatch and cache reuse',async()=>{
+ let calls=0,open=true;
+ const read=createDrawerMinutes({clock:()=>now,session:date=>{
+  if(date==='2026-11-18')throw Error('unknown calendar');
+  return date===day&&open;
+ },reader:{readIntraday:async()=>{calls++;return {bars:[bar()]};}}});
+ for(const d of ['2026-11-15','2026-10-01','2026-11-18'])
+  assert.equal((await read(code,d)).status,'no-closed-session');
+ assert.equal(calls,0);
+ assert.equal((await read(code,day)).status,'observed');
+ open=false;
+ assert.equal((await read(code,day)).status,'no-closed-session');
+ assert.equal(calls,1);
+});
+test('rejected and conflicting minutes do not masquerade as a confirmed empty series',async()=>{
+ for(const packet of [{},{bars:[bar({code:'600001'})]},{bars:[bar(),bar({close:10.5})]}]){
+  const result=await drawer(packet)(code,day);
+  assert.equal(result.status,'unavailable');assert.deepEqual(result.minuteBars,[]);
+ }
+ assert.equal((await drawer({bars:[]})(code,day)).status,'empty');
+});

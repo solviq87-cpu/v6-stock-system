@@ -51,7 +51,17 @@
       }
     }
   ],
+  "marks": {
+    "code": "002077",
+    "day": "2026-12-18",
+    "snapshot": "a1e815f9c3c8484ecbfec5d5",
+    "historicalOnly": true
+  },
   "watch": "002077",
+  "initialBook": {
+    "records": 0,
+    "valuationStatus": "empty"
+  },
   "book": {
     "code": "002077",
     "shares": 100,

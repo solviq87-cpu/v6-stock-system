@@ -139,3 +139,22 @@ test('selection does not inherit a different close receipt, timestamp or measure
  assert.equal(picked.closeObservation.quoteRecordId,observation.quoteRecordId);
  assert.equal(picked.closeObservation.turnover,9);
 });
+
+test('closing measurements retain non-tradable candidate statuses separately from matches',()=>{
+ const day='2026-12-18',symbol='002077',at=Date.parse(day+'T16:00:00+08:00');
+ const bars=Array.from({length:20},(_,i)=>{
+  const t=at-(19-i)*86400000;
+  return {date:new Date(t).toISOString().slice(0,10),knownAt:t,close:10,volume:100,provider:'tencent',priceBasis:'unadjusted'};
+ });
+ const stock={symbol,code:symbol,provider:'tencent',observedAt:at,priceBasis:'unadjusted',bars};
+ const evaluations=Array.from({length:36},(_,i)=>({id:'r'+i,productionEnabled:false,canTrade:false,status:i===0?'research_candidate':'insufficient_data'}));
+ const data={stock,symbol,provider:'tencent',asOf:at,canTrade:false,tradeDate:day,requestedDay:day,
+  research36:{code:symbol,asOf:at,researchOnly:true,canTrade:false,canNotify:false,productionWeightsChanged:false,
+    evaluations,inputHash:'a'.repeat(64),configHash:'b'.repeat(64)}};
+ const {closeMeasurements}=require('../src/research/automatic-research');
+ const read=()=>closeMeasurements(data,symbol,day,at);
+ assert.deepEqual(read().byRule.research_candidate,['r0']);
+ assert.deepEqual(read().byRule.matched,[]);
+ evaluations[0].canTrade=true;
+ assert.equal(read(),null);
+});

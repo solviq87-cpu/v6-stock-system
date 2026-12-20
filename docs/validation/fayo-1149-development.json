@@ -11,23 +11,23 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 661,
-    "已完成开发、等待集成": 239,
+    "已完成开发及验证": 663,
+    "已完成开发、等待集成": 238,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 257,
+    "仍需实际开发": 256,
     "外部条件阻断": 64
   },
   "candidateRun": {
-    "read": 49,
-    "exactFields": 202
+    "read": 56,
+    "exactFields": 213
   },
-  "candidateVerified": 208,
+  "candidateVerified": 210,
   "totals": {
-    "read": 57,
-    "outstandingRoutes": 11,
-    "exactFields": 239,
-    "outstandingFields": 58,
-    "distinctFieldGaps": 40
+    "read": 59,
+    "outstandingRoutes": 9,
+    "exactFields": 242,
+    "outstandingFields": 55,
+    "distinctFieldGaps": 39
   },
   "tasks": [
     {
@@ -3081,8 +3081,9 @@
     {
       "id": "FN015",
       "signed": false,
-      "state": 2,
-      "basis": "滚动转出待集成"
+      "proof": "fayo-1149-integrated.json",
+      "state": 1,
+      "basis": "原抽屉指定日标记、同股同批及历史只读边界，空信号不推断命中"
     },
     {
       "id": "FN016",
@@ -4631,18 +4632,14 @@
     {
       "id": "FD102",
       "signed": false,
+      "proof": "fayo-1149-candidate-cards.json",
       "fields": {
-        "C07": "missing",
-        "C08": "missing",
-        "C09": "missing"
+        "C07": "ok",
+        "C08": "ok",
+        "C09": "ok"
       },
-      "state": 4,
-      "basis": "集成复核缺口",
-      "checks": [
-        "C07 missing",
-        "C08 missing",
-        "C09 missing"
-      ]
+      "state": 1,
+      "basis": "三张卡空仓状态及申报簿加载、估值、缺价分支，不证明真实持仓或盈亏"
     },
     {
       "id": "FD103",
@@ -5015,8 +5012,8 @@
       "fields": {
         "C38": "ok",
         "C17": "ok",
-        "C01": "ok",
-        "C02": "ok"
+        "C02": "ok",
+        "C01": "ok"
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合"
@@ -6600,23 +6597,21 @@
     {
       "id": "RT044",
       "signed": true,
-      "read": "回包未通过",
+      "proof": "fayo-1149-candidate-cards.json",
+      "read": "已读取",
       "state": 1,
       "basis": "#168 已签范围",
       "checks": [
-        "休市上午允许复查历史执行日报，真实账户凭据另核",
-        "回包未通过"
+        "休市上午允许复查历史执行日报，真实账户凭据另核"
       ]
     },
     {
       "id": "RT045",
       "signed": true,
-      "read": "回包未通过",
+      "proof": "fayo-1149-candidate-cards.json",
+      "read": "已读取",
       "state": 1,
-      "basis": "#168 已签范围",
-      "checks": [
-        "回包未通过"
-      ]
+      "basis": "#168 已签范围"
     },
     {
       "id": "RT046",

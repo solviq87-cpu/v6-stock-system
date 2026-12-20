@@ -129,4 +129,50 @@ function commandConditionContext(state,{day,now,isTradingDay,financials}){
   }
   return {ok:true,day,until:cutoff,byCode,financialByCode,researchOnly:true,canTrade:false};
 }
-module.exports = {commandSelectionContext,commandConditionContext};
+// Explicit historical filter, separate from the original live candidate pool.
+// Work only from the bounded local daily cache. Do not fetch missing history,
+// score a stock, or reuse the current market price as its prior close.
+async function closedDailyContext({day,now,roster,codes,read,isTradingDay,averages}){
+  if(dayOf(day)!==day||!day||!observedAt(now,now)||Date.parse(day+'T15:10:00+08:00')>now||
+    !isTradingDay(day)||roster?.day!==day||!roster.identity?.verifiedMembership||
+    !observedAt(roster.receivedAt,now)||!(roster.codes instanceof Set))
+    return {ok:false,error:'缺少已收盘的同日交易日或交易所名册'};
+  const window=expectedWindow(day,21,isTradingDay);
+  if(window.length!==21||window.at(-1)!==day)return {ok:false,error:'未核齐连续交易日历'};
+  const {klineObservation}=require('./quote-observation-view');
+  const {trendHygiene,trendVerdict,isJunkName}=require('../../analysis');
+  const available=[...new Set(codes)].filter(code=>roster.codes.has(code)).sort();
+  const items=[],gaps={identity:0,history:0,session:0,excluded:0};
+  for(const code of available.slice(0,LIMIT)){
+    try{
+      const h=await read(code),rows=h?.rows;
+      if(!Array.isArray(rows)||rows.length<21||rows.at(-1)?.date!==day){gaps.history++;continue;}
+      const v=klineObservation(h,rows,{expectedCode:code,session:isTradingDay,now});
+      if(v.securityIdentity!=='matched'){gaps.identity++;continue;}
+      const name=roster.names?.get(code);
+      if(!name||isJunkName(name)){gaps.excluded++;continue;}
+      if(!v.learningEligible||!v.dailyBarFinalityUsable||v.priceBasis!=='qfq'||
+        !['tx','em','ths'].includes(v.source)||!observedAt(v.receivedAt,now)||
+        v.receivedAt<Date.parse(day+'T15:10:00+08:00')||v.receivedAt>=Date.parse(day+'T00:00:00+08:00')+86400000||
+        [h,...rows].some(x=>x.conflict||x.withdrawn||x.retracted||x.mock||x.simulated||x.synthetic||x.fixture)){
+        gaps.history++;continue;
+      }
+      const sample=rows.slice(-21);
+      if(sample.some((r,i)=>r.date!==window[i]||![r.close,r.high,r.low].every(x=>finite(x)&&x>0)||
+        r.close<r.low||r.close>r.high||r.suspended||r.halt||r.tradable===false||
+        i>0&&(!finite(r.pct)||Math.abs((r.close/sample[i-1].close-1)*100-r.pct)>0.00501))){
+        gaps.session++;continue;
+      }
+      const close=sample.at(-1).close,ma=averages(sample);
+      const risk=trendHygiene(sample,close,null),gentle=trendVerdict(risk,'温和'),strong=trendVerdict(risk,'强势');
+      items.push({code,name,tradeDate:day,src:v.source,receivedAt:v.receivedAt,priceBasis:'qfq',price:close,
+        ma5:ma.ma5.at(-1),ma10:ma.ma10.at(-1),ma20:ma.ma20.at(-1),priorMa20:ma.ma20.at(-2),
+        risk:{from:sample[1].date,through:day,amp20:risk.amp20,maxUp:risk.maxUp,maxDown:risk.maxDown,
+          swingDays:risk.swingDays,gentle:gentle.jumpy,strong:strong.jumpy},
+        canTrade:false,canNotify:false,canTrain:false});
+    }catch{gaps.history++;}
+  }
+  return {ok:true,scope:'closed-daily-cache',day,asOf:now,listed:roster.codes.size,stored:available.length,
+    reviewed:Math.min(LIMIT,available.length),gaps,items,retrospective:true,canTrade:false,canNotify:false,canTrain:false};
+}
+module.exports = {closedDailyContext,commandSelectionContext,commandConditionContext};

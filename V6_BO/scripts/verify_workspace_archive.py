@@ -31,7 +31,10 @@ def check(page,base,password,token):
     assert req.get(url+'?view=archive&symbol=600519&symbol=002077',headers=headers).status==422
     assert req.get(url+'?view=archive&export=1&symbol=600519',headers=headers).status==422
     empty=req.get(url+'?view=archive&symbol=600519',headers=headers)
-    assert empty.status==422 and not empty.json()['ok'] and 'result' not in empty.json()
+    assert empty.status==200 and empty.json()['ok']
+    blank=empty.json()['result']
+    assert blank['symbol']=='600519' and blank['status']=='empty' and blank['total']==0
+    assert not {'runId','lastBar','tradeDate','observationHash'}.intersection(blank)
     runs={}
     for symbol in ['600519','002077']:
         body=review(symbol)
@@ -89,6 +92,6 @@ def check(page,base,password,token):
     assert run['priceBasis']=='unadjusted' and run['bars'][-1]['date']==run['tradeDate']
     assert len(run['bars'])>=60 and run['tradeDate']==card['receipt']['tradeDate']
     return dict(day=run['tradeDate'],routes={route:card['reason']},fields=[],card=card,ordered=ordered,
-        cutoff=cutoff,priorAt=older['recordedAt'],priorCount=1,denied=['anonymous','viewer','duplicate','mixed-export','future','conflict','empty'],
+        cutoff=cutoff,priorAt=older['recordedAt'],priorCount=1,empty=blank,denied=['anonymous','viewer','duplicate','mixed-export','future','conflict'],
         reused=retry['runId'],export=dict(runId=run['id'],symbol=run['symbol'],asOf=export['asOf'],sha256=hashlib.sha256(raw).hexdigest(),
         observationHash=run['observationHash'],bars=len(run['bars']),lastClose=run['bars'][-1]['close'],canTrade=export['canTrade']))

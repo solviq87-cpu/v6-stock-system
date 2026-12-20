@@ -173,15 +173,22 @@ function levelsAt(prior,price,reference,aligned){
 }
 // The analysis price may be the dated bar being analysed. It never acquires
 // a tick time, an execution permission, or an intraday measurement by inference.
-function analysisBarPrice(code,history,now){
+function analysisBarPrice(code,history,now,session){
  const row=history?.rows?.at(-1);
- const quality=require('./quote-observation-view').klineObservation(history,history?.rows,{now,expectedCode:code});
+ const quality=require('./quote-observation-view').klineObservation(history,history?.rows,{now,expectedCode:code,session});
  const usable=quality.securityIdentity==='matched'&&quality.tradeDate&&rawDay(quality.receivedAt)&&rawDay(quality.receivedAt)>=quality.tradeDate&&
   dailyEvidenceAvailable(history,quality.receivedAt)&&dailyEvidenceAvailable(row,quality.receivedAt)&&
   !contaminated(history,code,now)&&!contaminated(row,code,now)&&hasPrices(row)&&
   dailyKlineMetadataValid(history,{expectedBasis:'qfq'});
- return {price:usable?row.close:null,pct:usable&&finite(row.pct)?row.pct:null,
-  priceAsOf:usable?quality.tradeDate:null,priceSource:usable?'daily-bar':null,priceBasis:quality.priceBasis,
+ // Reuse the chart's previous-session test. A provider's cached percentage
+ // alone cannot establish the date or adjustment of its denominator.
+ const dated=usable&&quality.dailyFinality!=='non-trading-session';
+ const last=dated&&quality.dailyBarFinalityUsable&&typeof session==='function'?
+  chartSeries({...history,rows:history.rows.slice(-2)},{code,session,now}).rows.at(-1):null;
+ const pct=last?.changeBasis==='qfq-adjacent-session'?last.pct:null;
+ return {price:dated?row.close:null,pct,pctBasis:pct==null?null:last.changeBasis,
+  adjustedPreviousClose:pct==null?null:last.adjustedPreviousClose,
+  priceAsOf:dated?quality.tradeDate:null,priceSource:dated?'daily-bar':null,priceBasis:quality.priceBasis,
   mode:quality.mode,dailyFinality:quality.dailyFinality,quoteAt:null,quoteStatus:'unavailable',
   canNotify:false,canTrade:false,verifiedLive:false,volRatio:null,volumeRatio:null,levels:null,
   missingReason:'缺少同股、同一原始时点的有效行情'};

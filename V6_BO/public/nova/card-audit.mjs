@@ -33,6 +33,20 @@ function routeUrl({path,url},code,date){
  if(path==='/api/research/stock-observations'){query.set('provider','tencent');query.set('view','bars');}
  return path+(query.size?'?'+query:'');
 }
+// Explain expected absences without converting a gated response to evidence.
+function unavailableReason(path,value){
+ if(path==='/api/fast-stock-moves'&&value?.trading===false&&value.isSnapshot===true&&value.fastStockMoves===null)
+  return '非交易时段，暂无异动快照';
+ if(value?.ok!==true||value.error)return null;
+ const r=value.result;
+ if(path==='/api/research/learning-runtime'&&r?.overall==='unconfigured'&&r.model?.status==='disabled'&&
+    r.readOnly===true&&r.researchOnly===true&&r.canTrade===false)return '尚未配置研究模型，未执行学习';
+ if(path==='/api/learn-fused'&&value.report?.ready===false&&value.report.fusedN===0&&
+    value.report.rows?.every?.(x=>x.rawN===0&&x.fusedN===0))return '尚无历史学习样本，未计算命中率';
+ if(path==='/api/reference-strategy-stats'&&value.items&&Object.keys(value.items).length&&
+    Object.values(value.items).every(x=>x?.status==='unavailable'))return '暂无可核验的策略统计';
+ return null;
+}
 function validDay(value,limit){
  return typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&isStrictDateString(value)&&value<=limit?value:null;
 }
@@ -78,7 +92,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
  const requests=[...pending.values()];
  const queue=requests.filter(r=>r.path==='/api/kline');
  let binding;
- const scopedPaths=new Set(['/api/kline','/api/analyze','/api/research/strategy36']);
+ const scopedPaths=new Set(['/api/kline','/api/analyze','/api/kline-marks','/api/research/strategy36']);
  let done=0;
  async function worker(){
   while(queue.length){
@@ -120,8 +134,11 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
      progress(++done,total);
      continue;
     }
+    if(['/api/paper/execution-score','/api/paper/execution-report'].includes(path)&&value?.day!==date)
+      throw Error('模拟执行日期不符');
     const rejection=cardReadIssue(path,value);
-    if(value==null||rejection)failures.set(path,'回包未通过 · '+(rejection||'缺失'));
+    const reason=unavailableReason(path,value);
+    if(value==null||rejection)failures.set(path,reason?'业务条件未满足 · '+reason:'回包未通过 · '+(rejection||'缺失'));
     else results.set(path,value);
    }catch(error){
     active.throwIfAborted();
@@ -159,7 +176,12 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
    const value=results.get(path);
    if(diagnostics.has(path))raw[path]=diagnostics.get(path);
    if(value!=null)table[path]=value;
-   const omitted=value?.result?.scope==='closing-measurements'?' · 收盘量价与规则覆盖，不含知识库':
+   const empty=path==='/api/research/workspace'&&value?.result?.status==='empty'?'暂无该证券的封存研究':
+    path==='/api/holdings'&&value?.valuationStatus==='empty'&&value.items?.length===0?'暂无手工申报持仓':
+    path==='/api/fast-stock-moves/watch'&&value?.items?.length===0?'尚未设置异动关注':
+    path==='/api/push-log'&&value?.log?.length===0?'暂无推送记录':
+    path.startsWith('/api/paper/execution-')&&value?.dailyReport?.report?.score?.status==='无冻结计划'?'模拟账户无冻结计划，不计算评分':'';
+   const omitted=empty?' · '+empty:value?.result?.scope==='closing-measurements'?' · 收盘量价与规则覆盖，不含知识库':
     value?.result?.source==='eastmoney+tencent'&&path==='/api/close-review-evidence'?' · 收盘两池逐股核对':
     ['dated-close-scan','dated-close-digest','dated-close-labels','dated-close-sectors'].includes(value?.source)?' · 历史收盘复算':path==='/api/reference-indexes'&&value?.historicalOnly?' · 原时点收盘参考，不可交易':path==='/api/state'&&excluded.length?' · 未采信 '+excluded.map(x=>x.key+'('+x.reason+')').join('、'):'';
    routes.push({path,reason:failures.get(path)??(table[path]?'已读取'+omitted:'回包未通过')});
@@ -183,7 +205,15 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
   }catch{
    facts=['本卡证据结构无法核对，未展示结论。'];
   }
-  return {cardId,name:check.name,routes,facts,fields:check.fieldStates??[],issues:check.issueCount??0,
+  const fields=(check.fieldStates??[]).map(f=>{
+   const data=table[f.route];
+   if(f.state==='ok'||!data)return f;
+   const empty=f.route==='/api/holdings'&&data.valuationStatus==='empty'&&data.items?.length===0&&f.field==='items[]'||
+    f.route==='/api/fast-stock-moves/watch'&&data.items?.length===0&&f.field.startsWith('items[]')||
+    f.route==='/api/push-log'&&data.log?.length===0&&['log[]','result'].includes(f.field);
+   return empty?{...f,empty:true}:f;
+  });
+  return {cardId,name:check.name,routes,facts,fields,issues:check.issueCount??0,
    absent:check.noteFieldsAbsent,present:check.noteFieldsPresent};
  });
  return {day,date,code,cards};
@@ -209,10 +239,10 @@ export function cardAuditPanel(ctx){
     const ok=card.fields.filter(f=>f.state==='ok').length;
     const summary=card.fields.length?'字段符合 '+ok+'/'+card.fields.length:card.cardId==='C36'?'本机偏好':card.facts.length?'查看专项核验':'无逐字段契约';
     list.append(h('details',{class:'fy-details',dataset:{cardAudit:card.cardId}},
-     h('summary',{},card.cardId+' '+card.name+' · '+summary+(card.issues?' · 问题 '+card.issues:'')),
+     h('summary',{},card.cardId+' '+card.name+' · '+summary+(card.issues?' · 待核对 '+card.issues:'')),
      card.facts.map(line=>h('p',{},line)),
      card.routes.map(r=>h('p',{},r.path+' · '+r.reason)),
-     card.fields.map(f=>h('p',{},f.route+' · '+f.field+' · '+f.state)),
+     card.fields.map(f=>h('p',{},f.route+' · '+f.field+' · '+f.state+(f.empty?' · 暂无个人记录，不计实值':''))),
      card.present?.length?h('p',{},'已见字段 '+card.present.join('、')):null,
      card.absent?.length?h('p',{},'未见字段 '+card.absent.join('、')):null));
    }

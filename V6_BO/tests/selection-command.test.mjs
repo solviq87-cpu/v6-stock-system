@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {parseSelectionCommand, evaluateSelectionCommand, selectionCommandDay, createCommandSelection} from '../public/nova/command-selection.mjs';
+import {closedDailyRows, parseSelectionCommand, evaluateSelectionCommand, selectionCommandDay, createCommandSelection} from '../public/nova/command-selection.mjs';
 const require = createRequire(import.meta.url);
-const {commandSelectionContext} = require('../src/core/command-selection-view.js');
+const {closedDailyContext, commandSelectionContext} = require('../src/core/command-selection-view.js');
 const now = Date.parse('2026-11-25T14:00:00+08:00'), day = '2026-11-25';
 const dates = ['2026-11-19','2026-11-20','2026-11-23','2026-11-24','2026-11-25'];
 const isTradingDay = value => ![0, 6].includes(new Date(value + 'T12:00:00Z').getUTCDay());
@@ -411,4 +411,38 @@ test('no verifiable candidate rows cannot be described as a checked negative res
  assert.equal(commandSelectionContext({candidatePool:[]},{day,days:5,now,isTradingDay}).status,'data-missing');
  assert.match(result.message,/无法判断命中/);
  assert.deepEqual(result.items,[]);
+});
+
+test('closed daily stays retrospective and rejects mixed dates, stale receipts, inconsistent gaps and unsafe flags', () => {
+  const receipt = Date.parse(day+'T15:16:00+08:00');
+  const flags = {canTrade:false, canNotify:false, canTrain:false};
+  const item = {code:'600001', name:'单元校验', tradeDate:day, src:'tx', priceBasis:'qfq',
+    receivedAt:receipt, price:10, ma5:9, ma10:10, ma20:10, priorMa20:9,
+    risk:{through:day, from:'2026-10-29', amp20:3, maxUp:4, maxDown:-2, swingDays:0, gentle:false, strong:false}, ...flags};
+  const response = {day, asOf:receipt, scope:'closed-daily-cache', retrospective:true, ok:true,
+    listed:2, stored:1, reviewed:1, gaps:{identity:0,history:0,session:0,excluded:0}, items:[item], ...flags};
+  const show = change => closedDailyRows({...response,...change},day,receipt);
+  const [row]=show({});
+  assert.equal(row.above5,true);
+  assert.equal(row.above10,false);
+  assert.equal(row.rising,true);
+  assert.equal(row.canTrade,false);
+  for(const change of [{day:'2026-11-24'}, {canNotify:true}, {retrospective:false}, {asOf:receipt+1}, {reviewed:0},
+    {gaps:{...response.gaps,history:1}}, {items:[item,item]}]) assert.throws(()=>show(change));
+  for(const change of [{receivedAt:now}, {tradeDate:'2026-11-24'}, {priceBasis:'raw'}, {canTrain:true},
+    {risk:{...item.risk,through:'2026-11-24'}}, {ma5:null}, {name:'*ST 单元校验'}, {src:'unknown'}])
+    assert.throws(()=>show({items:[{...item,...change}]}));
+});
+
+test('closed daily never queries a nonmember or starts collection and requires the same verified trading day', async () => {
+  const codes = ['600001','600001','600002','600003'], reads=[];
+  const roster={day, receivedAt:now, codes:new Set(['600001','600002']), identity:{verifiedMembership:true}};
+  const input={day,now:now+7200000,isTradingDay,codes,roster,read:async code=>{reads.push(code);return {rows:[]};}};
+  for(const bad of [{now},{roster:{...roster,day:'2026-11-24'}},{roster:{...roster,identity:{}}}])
+    assert.equal((await closedDailyContext({...input,...bad})).ok,false);
+  assert.deepEqual(reads,[]);
+  const result=await closedDailyContext(input);
+  assert.deepEqual(reads,['600001','600002']);
+  assert.equal(result.gaps.history,2);
+  assert.deepEqual(closedDailyRows(result,day,input.now),[]);
 });

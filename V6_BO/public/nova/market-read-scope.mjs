@@ -91,7 +91,14 @@ export function projectStateRead(raw){
 // separate and never present scored candidates as the live strategy rows.
 export function historicalDisplay(state){
  const d=state?.reviewDashboard,b=state?.localCloseBreadth;
- if(state?.dashboard||state?.snapshotDay||state?.marketClock?.trading!==false||
+ const current=state?.dashboard;
+ // Normal startup has an explicit no-observation dashboard. Never replace
+ // a retained quote or an observed index, even if the other rows are empty.
+ const blank=current?.trading===false&&current.verifiedLive===false&&current.canTrade===false&&
+   current.snapshotRetained===false&&current.isSnapshot===true&&current.snapshotDay===''&&
+   current.observedAt===null&&current.indexObservedAt==null&&
+   [current.rows,current.indices].every(rows=>Array.isArray(rows)&&rows.length===0);
+ if((current&&!blank)||state?.snapshotDay||state?.marketClock?.trading!==false||
    !d||d.historicalOnly!==true||d.canTrade!==false||d.canNotify!==false||d.decisionUsable!==false||
    !b||b.kind!=='local-close-breadth'||d.snapshotDay!==b.day||d.snapshotId!==state.closeScan?.snapshotId||
    d.observedAt!==b.quoteAt||d.knownAt!==state.closeScan.knownAt||d.knownAt>Date.now()||

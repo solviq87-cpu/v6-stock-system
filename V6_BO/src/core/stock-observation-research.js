@@ -263,4 +263,4 @@ function readStockObservationResearch({symbol,provider},dependencies={}){
  result.decisionReview=buildDecisionReview(result);
  return result;
 }
-module.exports={observeStock,readStockObservationResearch,buildObservationResearch,archiveRawEvidence,sectorCaptureResearch,researchPaths};
+module.exports={validateOptions,observeStock,readStockObservationResearch,buildObservationResearch,archiveRawEvidence,sectorCaptureResearch,researchPaths};

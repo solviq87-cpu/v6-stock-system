@@ -29,7 +29,9 @@ const WIRING=Object.freeze({
  "easyquotation-sina":["conditional-readonly-quote-fallback","V6_BO/scripts/six-photo-sources.py","V6_BO/src/core/six-photo-backups.js","V6_BO/em.js"],
  "efinance-fund":["optional-bank-only","V6_BO/scripts/six-photo-sources.py","V6_BO/src/core/six-photo-backups.js","V6_BO/src/core/dashboard-view.js"],
  "eastmoney-public-history":["manual-research-comparison","V6_BO/src/core/eastmoney-historical-feed.js","V6_BO/scripts/eastmoney-historical-import.js","V6_BO/scripts/research-cross-source-history.js"],
- "ifind":["generic-gateway-contract","V6_BO/src/core/parallel-market.js","V6_BO/scripts/parallel-market.js"],
+ "ifind":["conditional-diagnostic-only","V6_BO/server.js","V6_BO/src/core/quote-cross-check.js",
+  "V6_BO/src/core/ifind-stock-quote.js","V6_BO/src/core/ifind-free-budget.js","V6_BO/scripts/multi-source-quote.js",
+  "V6_BO/src/core/parallel-market.js","V6_BO/scripts/parallel-market.js"],
  "choice":["generic-gateway-contract","V6_BO/src/core/parallel-market.js","V6_BO/scripts/parallel-market.js"],
  "sec-edgar":["manual-background-archive","V6_BO/src/core/sec-companyfacts.js","V6_BO/scripts/collect-sec-companyfact.js","V6_BO/src/core/market-data-evidence.js"],
  "worldbank":["manual-background-archive","V6_BO/src/core/worldbank-indicators.js","V6_BO/scripts/collect-worldbank-indicator.js","V6_BO/src/core/market-data-evidence.js"],
@@ -41,8 +43,11 @@ const WIRING=Object.freeze({
 });
 function integrationStage(source){
  const reviewed=Object.hasOwn(WIRING,source.id)?WIRING[source.id]:null;
+ // A registered gateway may also have a separately reviewed diagnostic.
+ // Keep both paths and the original declaration, counting the route once.
+ const gatewayOnly=source.adapter==='authorized-gateway'&&reviewed?.[0]!=='conditional-diagnostic-only';
  const adapterStage=source.adapter==='candidate'?'candidate-registration-only':source.adapter==='operator-import'?'manual-import-contract':
-  source.adapter==='authorized-gateway'?'generic-gateway-contract':reviewed?'named-adapter-code-reviewed':'named-adapter-not-reviewed';
+  gatewayOnly?'generic-gateway-contract':reviewed?'named-adapter-code-reviewed':'named-adapter-not-reviewed';
  const scope=reviewed?.[0]??(adapterStage==='manual-import-contract'?'manual-import-contract':'not-reviewed');
  return {declaredAdapter:source.adapter,adapterStage,staticWiringScope:scope,sourcePaths:reviewed?reviewed.slice(1):[],
   businessAnalysisPathReviewed:['mainline-quote','conditional-announcement-research'].includes(scope),

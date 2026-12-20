@@ -28,7 +28,7 @@ export function closeStockUrl(url,binding){
  if(!binding)return url;
  const [path,query]=url.split('?'),params=new URLSearchParams(query);
  if(params.get('code')!==binding.code||params.getAll('code').length!==1||
-    !['/api/kline','/api/analyze'].includes(path))throw Error('复盘查询范围不一致');
+    !['/api/kline','/api/analyze','/api/kline-marks'].includes(path))throw Error('复盘查询范围不一致');
  params.set('day',binding.day);
  params.set('snapshot',binding.snapshot);
  if(path==='/api/kline')params.set('prefer','reported');

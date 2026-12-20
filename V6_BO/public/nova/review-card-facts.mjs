@@ -18,6 +18,15 @@ function result(raw,path){
 }
 export function verifyArchiveReceipt(raw,code){
  const a=raw?.result,b=a?.lastBar;
+ if(a?.status==='empty'){
+  if(raw.ok!==true||a.schemaVersion!==1||a.mode!=='research-workspace'||a.view!=='archive'||
+     a.symbol!==code||!/^\d{6}$/.test(code)||a.total!==0||a.researchOnly!==true||a.canTrade!==false||
+     a.canNotify!==false||a.productionWeightsChanged!==false||!Number.isSafeInteger(a.asOf)||a.asOf<=0||
+     a.asOf>Date.now()||!['not-present','verified'].includes(a.availability)||
+     ['lastBar','runId','tradeDate','observationHash','recordedAt','deliveryStage'].some(k=>k in a))
+   throw Error('研究档案空状态与请求不一致');
+  return a;
+ }
  if(raw?.ok!==true||a?.schemaVersion!==1||a.mode!=='research-workspace'||a.view!=='archive'||a.symbol!==code||
     a.researchOnly!==true||a.canTrade!==false||a.canNotify!==false||a.productionWeightsChanged!==false||
     ![a.runId,a.version,a.observationHash].every(v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v))||
@@ -143,10 +152,10 @@ export function reviewCardFacts(id,table,raw,{code,date,scan}){
   const measured=table['/api/research/automatic-evidence']?.result;
   if(measured?.scope==='closing-measurements'&&measured.day===date&&measured.symbol===code&&
      measured.canTrade===false&&measured.canNotify===false&&measured.researchOnly===true){
-   const {matched,not_matched:miss,insufficient_data:gap}=measured.byRule;
+   const {matched,research_candidate:candidates=[],not_matched:miss,insufficient_data:gap}=measured.byRule;
    facts.push(date+' '+code+' · '+measured.provider+' 未复权日线 '+measured.barCount+' 根 · '+
      measured.observations.map(x=>x.name+' '+x.value+x.unit).join(' · '),
-     '36 条规则命中 '+matched.length+'，未命中 '+miss.length+'，资料不足 '+gap.length+' · 未纳入知识库，非生产决策');
+     '36 条规则研究候选 '+candidates.length+'，命中 '+matched.length+'，未命中 '+miss.length+'，资料不足 '+gap.length+' · 未纳入知识库，非生产决策');
   }
   const r=table['/api/close-review-evidence']?.result;
   if(r?.day===date&&r.source==='eastmoney+tencent'&&r.historicalOnly===true&&r.canTrade===false&&r.canNotify===false&&
@@ -156,11 +165,14 @@ export function reviewCardFacts(id,table,raw,{code,date,scan}){
  }
  if(id==='C24'&&table['/api/research/workspace']){
   const a=verifyArchiveReceipt(table['/api/research/workspace'],code);
+  if(a.status==='empty')facts.push(a.symbol+' 暂无已封存的研究记录，未生成价格或通知凭证。');
+  else {
   facts.push(a.symbol+' · '+(a.provider==='tencent'?'腾讯':'东方财富')+' · '+a.tradeDate+' 未复权收盘 '+a.lastBar.close+' 元 · '+a.bars+
     ' 根日线 · 已封存 '+a.total+' 版 · 版本 '+a.runId.slice(0,12)+' · 原始证据 '+a.observationHash.slice(0,12));
   const stateLabel=x=>!x||x==='unknown'?'证据不足':x==='available'?'可核对':x;
   facts.push('行业归因 '+stateLabel(a.attributionState)+' · 主线对照 '+stateLabel(a.comparisonState)+
     ' · 通知 '+(a.deliveryStage==='awaiting-original-admission'?'等待原规则准入':a.deliveryStage)+' · '+(a.receiverConfirmed?'已确认实收':'未确认实收'));
+  }
  }
  if(id==='C24'||id==='C40'){
   const t=table['/api/research/evidence-workbench']?.result;

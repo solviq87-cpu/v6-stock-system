@@ -320,7 +320,7 @@ function closeMeasurements(result,symbol,day,now=Date.now()){
     r?.code!==symbol||r.asOf!==result.asOf||r.researchOnly!==true||r.canTrade!==false||
     r.canNotify!==false||r.productionWeightsChanged!==false||!Array.isArray(r.evaluations)||r.evaluations.length!==36||
     ![r.inputHash,r.configHash].every(hash=>/^[a-f0-9]{64}$/.test(hash)))return null;
- const byRule={matched:[],not_matched:[],insufficient_data:[]},seen=new Set();
+ const byRule={matched:[],research_candidate:[],not_matched:[],insufficient_data:[]},seen=new Set();
  for(const rule of r.evaluations){
   if(!Object.hasOwn(byRule,rule?.status)||rule.productionEnabled!==false||rule.canTrade!==false||
     typeof rule.id!=='string'||!rule.id||seen.has(rule.id))return null;

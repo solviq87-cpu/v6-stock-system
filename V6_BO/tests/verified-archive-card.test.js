@@ -25,3 +25,19 @@ test('archive card binds a readable run, symbol, chronological prices, permissio
  for(const marker of [{mock:true},{locked:true},{ok:false}])
   assert.ok(cardReadIssue('/api/research/workspace',{ok:true,result:{...raw.result,...marker}}));
 });
+
+test('a never-used book returns no fabricated run and corrupt or cross-stock receipts remain rejected',async()=>{
+ const {verifyArchiveReceipt}=await import('../public/nova/review-card-facts.mjs');
+ const view={researchOnly:true,canTrade:false,canNotify:false,productionWeightsChanged:false,
+  selectedRun:null,runs:{rows:[],total:0},storageReview:{availability:'not-present'},asOf:Date.now()};
+ const result=archiveReceipt(view,'002077');
+ assert.equal(verifyArchiveReceipt({ok:true,result},'002077').status,'empty');
+ assert.equal(result.total,0);
+ assert.throws(()=>verifyArchiveReceipt({ok:true,result},'600519'));
+ for(const key of ['lastBar','observationHash','runId','tradeDate']) {
+  assert.ok(!Object.hasOwn(result,key));
+  assert.throws(()=>verifyArchiveReceipt({ok:true,result:{...result,[key]:'unexpected'}},'002077'));
+ }
+ for(const patch of [{selectedRun:{}},{runs:{rows:[],total:1}},{storageReview:{availability:'corrupt'}},{canTrade:true}])
+  assert.throws(()=>archiveReceipt({...view,...patch},'002077'));
+});
