@@ -270,16 +270,22 @@ async function fetchMargin() {
 }
 // T+1 日频降频：每小时至多真实抓取一次；间隔内复用上次结果（receivedAt 不刷新，
 // 不冒充新抓取）或重抛上次错误（mergeExt 保留旧值+stale），不再 60 秒一轮打交易所。
-let _marginAttempt = { at:0, result:null, error:null };
+let marginAttempt;
 async function fetchMarginThrottled() {
   const now = Date.now();
-  if (_marginAttempt.at && now - _marginAttempt.at < MARGIN_MIN_INTERVAL_MS) {
-    if (_marginAttempt.result) return _marginAttempt.result;
-    throw _marginAttempt.error;
+  if (!extClock(now) || (marginAttempt && now < marginAttempt.at)) throw Error('两融采集时钟无效或倒退');
+  // 缓存同一轮的 Promise，进行中、成功、失败都只占一次额度。
+  if (!marginAttempt || (!marginAttempt.pending && now - marginAttempt.at >= MARGIN_MIN_INTERVAL_MS)) {
+    const attempt = {at:now, pending:true};
+    attempt.read = Promise.resolve().then(fetchMargin).finally(() => { attempt.pending = false; });
+    marginAttempt = attempt;
   }
-  _marginAttempt = { at:now, result:null, error:null };
-  try { const result = await fetchMargin(); _marginAttempt.result = result; return result; }
-  catch (e) { _marginAttempt.error = e; throw e; }
+  const attempt = marginAttempt;
+  const result = await attempt.read;
+  const end = Date.now();
+  if (!extClock(end) || !extClock(result.receivedAt) || result.receivedAt < attempt.at ||
+      end < result.receivedAt || end < now) throw Error('两融采集时钟无效或倒退');
+  return structuredClone(result);
 }
 
 // ── 财报（业绩预告/财报季，A股年报季报）── datacenter-web RPT_LICO_FN_CPD（2026-10-13 实测可用）
@@ -362,7 +368,7 @@ async function fetchAll(previous,readFinancials=fetchFinancials) {
   const tasks = [['north',()=>fetchNorth(sharedConnect())], ['south',()=>fetchSouth(sharedConnect())], ['commodities', fetchCommodities], ['margin', fetchMarginThrottled], ['financials', ()=>retained||readFinancials()]];
   for (const [k, fn] of tasks) {
     try { snap.items[k] = await fn(); snap.ok[k] = true; }
-    catch (e) { snap.fail[k] = e.message; }
+    catch (e) { snap.fail[k] = e?.message || k + ' 采集失败'; }
   }
   return snap;
 }

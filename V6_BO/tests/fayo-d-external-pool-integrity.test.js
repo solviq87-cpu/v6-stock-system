@@ -153,3 +153,43 @@ test('a verified disclosure page reuses its receipt without a second request or 
   assert.equal(retainedFinancialPage({...previous,items:{financials:{...page,...patch}}},now),null);
  assert.equal(retainedFinancialPage({...previous,fail:{financials:'rejected'}},now),null);
 });
+
+test('MD10 concurrent fetchAll shares one exchange round and isolates cached disclosures',async()=>{
+ let sh=0,sz=0;
+ const e=external(async url=>{
+  if(url.includes('query.sse.com.cn')){
+   sh++;
+   await new Promise(resolve=>setImmediate(resolve));
+   return wire({pageHelp:{data:[{opDate:day.replace(/-/g,''),stockCode:null,rzye:1153535532551,rqylje:18970250426,rzrqjyzl:1172505782977}]}});
+  }
+  if(url.includes('szse.cn')){sz++;return wire([]);}
+  throw Error('offline');
+ });
+ const snaps=await Promise.all(Array.from({length:8},()=>e.fetchAll()));
+ for(const snap of snaps){
+  assert.equal(snap.items.margin.partial,true);
+  assert.equal(snap.items.margin.exchanges.sse.rzBalance,1153535532551);
+  snap.items.margin.exchanges.sse.rzBalance=0;
+ }
+ assert.equal((await e.fetchAll()).items.margin.exchanges.sse.rzBalance,1153535532551);
+ assert.deepEqual([sh,sz],[1,1]);
+});
+test('MD10 restriction is replayed for every consumer until hour boundary, rollback fails closed',async t=>{
+ let at=now,requests=0;
+ t.mock.method(Clock,'now',()=>at);
+ const e=external(async url=>{
+  if(!url.includes('query.sse.com.cn'))throw Error('offline');
+  requests++;
+  await new Promise(resolve=>setImmediate(resolve));
+  return wire({},429);
+ });
+ const snaps=await Promise.all(Array.from({length:8},()=>e.fetchAll()));
+ for(const snap of snaps)assert.match(snap.fail.margin,/429/);
+ for(at of [NaN,now-1])assert.match((await e.fetchAll()).fail.margin,/时钟/);
+ at=now+3599999;
+ assert.match((await e.fetchAll()).fail.margin,/429/);
+ assert.equal(requests,1);
+ at++;
+ assert.match((await e.fetchAll()).fail.margin,/429/);
+ assert.equal(requests,2);
+});

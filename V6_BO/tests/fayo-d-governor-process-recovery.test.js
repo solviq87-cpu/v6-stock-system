@@ -71,3 +71,38 @@ test('a state file corrupted by another process fences the active result and sub
  await assert.rejects(g.run(TX,()=>{calls++;}),e=>e.code==='MARKET_RESTRICTED'&&e.stateUnavailable===true);
  assert.equal(calls,1);
 });
+
+test('MD10 production singleton spaces independent processes sharing a private directory',async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'v6-start-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const child=require('node:util').promisify(require('node:child_process').execFile);
+ const script=`const {marketRequests:g}=require(process.argv[1]);
+ g.run(process.argv[2],()=>console.log(Date.now(),g.measure(process.argv[2]).crossProcessStartBudget));`;
+ const marks=await Promise.all([TX,'https://stock.qq.com/',TX].map(async target=>{
+  const {stdout}=await child(process.execPath,['-e',script,modulePath,target],{
+   timeout:12000,env:{...process.env,V6_MARKET_REQUEST_STATE_DIR:dir}});
+  assert.match(stdout,/^\d+ true\n$/);
+  return Number(stdout.split(' ')[0]);
+ }));
+ marks.sort((a,b)=>a-b);
+ assert.ok(marks[1]-marks[0]>=1000&&marks[2]-marks[1]>=1000,marks.join(','));
+ assert.deepEqual(fs.readdirSync(dir),['cooldown.json.tencent.start']);
+});
+test('MD10 shared start contention preserves abort and deadline, broken journal isolates one family',async t=>{
+ const {file}=fixture(t);
+ const g=createMarketRequestGovernor({stateFile:file,sharedStarts:true,maxWaitMs:80});
+ const stamp=file+'.tencent.start',lock=stamp+'.lock';
+ fs.writeFileSync(lock,'',{mode:0o600});
+ const c=new AbortController();
+ let starts=0;
+ const pending=g.run(TX,()=>++starts,{signal:c.signal});
+ c.abort();
+ await assert.rejects(pending,{code:'MARKET_QUEUE_ABORTED'});
+ await assert.rejects(g.run(TX,()=>++starts),{code:'MARKET_QUEUE_TIMEOUT'});
+ fs.unlinkSync(lock);
+ fs.writeFileSync(stamp,'bad',{mode:0o600});
+ await assert.rejects(g.run(TX,()=>++starts),{stateUnavailable:true});
+ assert.equal(starts,0);
+ assert.equal(g.state(TX).stateUnavailable,true);
+ assert.equal(await g.run(EM,()=>++starts),1);
+});

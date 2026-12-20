@@ -200,8 +200,9 @@ function createMarketRequestGovernor({
   clearTimeout: clearTimer = global.clearTimeout,
   minIntervalMs = 1000, maxActive = 1, maxQueue = 100, maxWaitMs = 30000,
   cooldown429Ms = 60000, cooldown403Ms = 15 * 60 * 1000,
-  stateFile = null
+  stateFile = null, sharedStarts = false
 } = {}) {
+  if (typeof sharedStarts !== 'boolean' || (sharedStarts && !stateFile)) throw TypeError('Invalid shared start configuration');
   if (typeof stateFile === 'string') stateFile = path.normalize(stateFile);
   if ([now, setTimer, clearTimer].some(fn => typeof fn !== 'function')) throw new TypeError('Invalid market request clock');
   for (const [name, value, minimum] of [
@@ -284,7 +285,7 @@ function createMarketRequestGovernor({
     bucket.timer = null;
   }
   function startsAt(bucket) {
-    return bucket.lastStartAt === null ? -Infinity : bucket.lastStartAt + minIntervalMs;
+    return Math.max(bucket.sharedWake ?? -Infinity, bucket.lastStartAt === null ? -Infinity : bucket.lastStartAt + minIntervalMs);
   }
   function rejectRestrictedQueue(bucket) {
     cancelTimer(bucket);
@@ -368,6 +369,66 @@ function createMarketRequestGovernor({
       } catch { failClosed(); }
     }
   }
+  // All production transports enter here. Hold the family lock only across
+  // synchronous dispatch, never during the HTTP wait. Publish the timestamp
+  // by renaming the lock itself. A killed writer leaves a closed gate, never
+  // permission to retry. Other families and the cooldown schema are untouched.
+  function tryStart(bucket, item, at) {
+    if (!sharedStarts || !minIntervalMs) {
+      start(bucket, item, at);
+      return true;
+    }
+    const file = stateFile + '.' + bucket.provider + '.start';
+    const lock = file + '.lock';
+    let fd;
+    try {
+      checkStateDirectory(stateFile, true);
+      try { fd = fs.openSync(lock, 'wx', 0o600); }
+      catch (error) {
+        if (error.code !== 'EEXIST') throw error;
+        bucket.sharedWake = at + Math.min(50, minIntervalMs);
+        return false;
+      }
+      const prior = fs.lstatSync(file, {throwIfNoEntry:false});
+      if (prior) {
+        const {raw,stat} = readBoundedEvidenceBytes(file,{maxBytes:16,requireMode600:true});
+        checkOwner(stat);
+        const stamp = raw.toString('utf8'), last = Number(stamp);
+        if (stat.nlink !== 1n || !Number.isSafeInteger(last) || last < 0 ||
+            String(last) !== stamp || last > Number.MAX_SAFE_INTEGER - minIntervalMs)
+          throw Error('Invalid shared market start');
+        bucket.sharedWake = last + minIntervalMs;
+        if (at < bucket.sharedWake) {
+          fs.closeSync(fd); fd = undefined;
+          fs.unlinkSync(lock);
+          return false;
+        }
+      }
+      start(bucket, item, at);
+      if (!item.dispatched) {
+        fs.closeSync(fd); fd = undefined;
+        fs.unlinkSync(lock);
+        return true;
+      }
+      const dispatchedAt = readClock();
+      if (dispatchedAt === null) throw Error('Invalid market dispatch clock');
+      fs.writeFileSync(fd, String(dispatchedAt));
+      fs.fsyncSync(fd);
+      fs.closeSync(fd); fd = undefined;
+      fs.renameSync(lock, file);
+      bucket.sharedWake = dispatchedAt + minIntervalMs;
+      return true;
+    } catch {
+      // A broken family journal must not disable unrelated suppliers.
+      bucket.startUnavailable = true;
+      cancelTimer(bucket);
+      for (const queued of bucket.queue.splice(0)) queued.reject(unavailableError(bucket.provider));
+      if (!item.dispatched) item.reject(unavailableError(bucket.provider));
+      return true;
+    } finally {
+      if (fd !== undefined) fs.closeSync(fd);
+    }
+  }
   function start(bucket, item, at) {
     item.detach();
     if(item.signal?.aborted){item.cancel();return;}
@@ -445,7 +506,7 @@ function createMarketRequestGovernor({
         bucket.active--;
         // Successful wire completion is not publishable if the common clock
         // or persisted restriction state failed while this request was active.
-        if(readClock()===null||!refreshState()){complete(false);item.reject(unavailableError(bucket.provider));}
+        if(bucket.startUnavailable||readClock()===null||!refreshState()){complete(false);item.reject(unavailableError(bucket.provider));}
         else {complete(true);item.resolve(value);}
         pump(bucket);
       },
@@ -456,7 +517,7 @@ function createMarketRequestGovernor({
         // fallback when the common state became unavailable or this family
         // entered cooldown while the request was in flight.
         const completedAt = refreshState() ? readClock() : null;
-        if (completedAt === null) item.reject(unavailableError(bucket.provider));
+        if (bucket.startUnavailable || completedAt === null) item.reject(unavailableError(bucket.provider));
         else if (isMarketRestrictionError(error)) item.reject(error);
         else if (completedAt < effectiveRestriction(bucket, item.legacyOtherEligible).resumeAt)
           item.reject(requestRestrictionError(bucket.provider, effectiveRestriction(bucket, item.legacyOtherEligible)));
@@ -480,7 +541,8 @@ function createMarketRequestGovernor({
       else i++;
     }
     while (bucket.queue.length && bucket.active < maxActive && at >= startsAt(bucket)) {
-      start(bucket, bucket.queue.shift(), at);
+      const item = bucket.queue.shift();
+      if (!tryStart(bucket, item, at)) { bucket.queue.unshift(item); break; }
       at = readClock();
       if (at === null || stateUnavailable) return;
       // A task can synchronously discover a restriction in checkResponse().
@@ -521,15 +583,16 @@ function createMarketRequestGovernor({
       }};
       if(signal?.aborted){item.cancel();return;}
       const at=readClock();
-      if(at===null||!refreshState()){item.reject(unavailableError(provider));return;}
+      if(bucket.startUnavailable||at===null||!refreshState()){item.reject(unavailableError(provider));return;}
       const restriction=effectiveRestriction(bucket,legacyOtherEligible);
       if(at<restriction.resumeAt){item.reject(requestRestrictionError(provider,restriction));return;}
       const held=circuitRefusal(bucket,at);
       if(held){item.reject(held);return;}
       item.deadline=at+maxWaitMs;
       if (!bucket.queue.length && bucket.active < maxActive && at >= startsAt(bucket)) {
-        start(bucket, item, at);
-      } else if (bucket.queue.length >= maxQueue) item.reject(queueError('MARKET_QUEUE_FULL'));
+        if (tryStart(bucket, item, at)) return;
+      }
+      if (bucket.queue.length >= maxQueue) item.reject(queueError('MARKET_QUEUE_FULL'));
       else {
         if(signal)listener=require('node:events').addAbortListener(signal,()=>{
           const index=bucket.queue.indexOf(item);
@@ -570,15 +633,16 @@ function createMarketRequestGovernor({
     refreshState();
     const at = readClock(), bucket = buckets.get(provider);
     const restriction = effectiveRestriction(bucket, legacyOtherEligible);
+    const unavailable = stateUnavailable || !!bucket?.startUnavailable;
     // A detached, frozen snapshot contains no URL, query, credentials or headers.
     return Object.freeze({
       provider, active: bucket ? bucket.active : 0, queued: bucket ? bucket.queue.length : 0,
-      cooldownUntil: stateUnavailable ? Number.MAX_SAFE_INTEGER : restriction.resumeAt,
-      cooldownLeftMs: stateUnavailable ? Number.MAX_SAFE_INTEGER : Math.max(0, restriction.resumeAt - at),
+      cooldownUntil: unavailable ? Number.MAX_SAFE_INTEGER : restriction.resumeAt,
+      cooldownLeftMs: unavailable ? Number.MAX_SAFE_INTEGER : Math.max(0, restriction.resumeAt - at),
       restrictionStatus: restriction.status,
-      restrictionOrigin: stateUnavailable ? 'state-unavailable' : restriction.origin,
+      restrictionOrigin: unavailable ? 'state-unavailable' : restriction.origin,
       responses403: bucket?.responses403 ?? 0, responses429: bucket?.responses429 ?? 0,
-      lastStartAt: bucket ? bucket.lastStartAt : null, stateUnavailable
+      lastStartAt: bucket ? bucket.lastStartAt : null, stateUnavailable:unavailable
     });
   }
   function measure(target){
@@ -593,7 +657,7 @@ function createMarketRequestGovernor({
         transports:Object.freeze(Object.fromEntries(['node-https','curl'].map(kind=>[kind,Object.freeze({...bucket?.measurement.transports[kind]??emptyTransport()})]))),
         unobservedDispatches:(bucket?.measurement.dispatched??0)-observedAttempts,
         observedConsumers:Object.freeze(['em.nodeGetBytes','em.curlGet']),businessSuccessObserved:false,
-        crossProcessStartBudget:false,providerEntitlementVerified:false
+        crossProcessStartBudget:sharedStarts && minIntervalMs > 0,providerEntitlementVerified:false
     });
   }
   refreshState();
@@ -604,5 +668,5 @@ const configuredDirectory = process.env.V6_MARKET_REQUEST_STATE_DIR;
 const singletonStateFile = configuredDirectory
   ? path.isAbsolute(configuredDirectory) ? path.join(configuredDirectory, 'cooldown.json') : 'invalid-state-directory'
   : path.join(os.homedir(), '.v6-private', 'market-requests', 'cooldown.json');
-const marketRequests = createMarketRequestGovernor({stateFile: singletonStateFile});
+const marketRequests = createMarketRequestGovernor({stateFile: singletonStateFile, sharedStarts:true});
 module.exports = {marketRequests, createMarketRequestGovernor, isMarketRestrictionError};
