@@ -71,7 +71,7 @@ def check_scan(page, base, day, quotes):
     return dict(day=day, sample=len(quotes), components=scored)
 
 
-def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False, pools=False, financial=False, links=False, access_ui=False, workload=False, scratch=None, book=False, book_risk=False, observe=False, devices=False):
+def verify(browser, base, password, quotes, breadth, scan=False, delta=False, business=False, pools=False, financial=False, links=False, access_ui=False, workload=False, scratch=None, book=False, book_risk=False, observe=False, devices=False, preferences=False):
     page = browser.new_page(service_workers='block')
     page.set_default_timeout(60000)
     errors = []
@@ -143,6 +143,90 @@ def verify(browser, base, password, quotes, breadth, scan=False, delta=False, bu
     token = login.json()['token']
     page.add_init_script("localStorage.setItem('qd_device'," + json.dumps(token) +
                          ");localStorage.setItem('qd_role','edit')")
+    if preferences:
+        url=base+'/api/config'
+        headers={'Origin':base,'Authorization':'Bearer '+token}
+        viewer=secrets.token_hex(18)
+        assert page.request.post(base+'/api/lock/setup',headers=headers,
+            data=dict(role='view',password=viewer,currentPassword=password)).json()['ok']
+        pending=page.request.post(base+'/api/lock/unlock',data=dict(role='view',password=viewer,fp='FAYO_QA_CONFIG')).json()
+        assert page.request.post(base+'/api/lock/pending-approve',headers=headers,data=dict(req=pending['req'],allow=True)).json()['ok']
+        visitor=page.request.get(base+'/api/lock/pending-status?req='+pending['req']).json()['token']
+        def read():
+            data=page.request.get(url,headers=headers).json()
+            assert data['ok'] and data['writable']
+            return data
+        keys=['revision','writable','investmentAssistant','cfgSet','cfgRange']
+        initial=read()
+        def projection(data):
+            return {k:data[k] for k in keys}
+        for auth in ({'Origin':base},{'Origin':base,'Authorization':'Bearer '+visitor}):
+            for method in ['GET','POST']:
+                d=page.request.fetch(url,method=method,headers=auth,data=dict(expectedRevision=initial['revision'],probThreshold=.71) if method=='POST' else None).json()
+                assert d.get('ok') is not True and not set(keys).intersection(d)
+        assert not page.request.post(url,headers=headers,data=dict(expectedRevision=initial['revision'],probThreshold=82,auctionPreview=False)).json()['ok']
+        assert projection(read())==projection(initial)
+        receipts=[]
+        for path,title,width in [('settings/preferences','自动化偏好',390),('settings/channels','邮件路由',1440),('inbox/assistant','助理订阅设置',960)]:
+            before=read()
+            page.set_viewport_size(dict(width=width,height=960))
+            page.goto(base+'/nova/index.html#/'+path)
+            form=page.locator('form[data-setting-form]').filter(has_text=title)
+            expect(form).to_be_visible(timeout=12000)
+            if width==390:
+                switch=form.locator('input[name=auctionPreview]')
+                assert switch.is_checked()==before['cfgSet']['auctionPreview']['value']
+                switch.set_checked(not switch.is_checked())
+                form.locator('[name=probThreshold]').fill('0.71')
+            elif width==1440:
+                secret=secrets.token_hex(16)
+                for key,v in dict(user='sender@example.invalid',to='recipient@example.invalid',authCode=secret,password=password).items():
+                    form.locator(f'input[name="{key}"]').fill(v)
+            else:
+                flag=form.get_by_label('周末研究总结偏好',exact=True)
+                original=flag.is_checked()
+                assert original==before['investmentAssistant']['schedule']['weekendSummary']
+                flag.set_checked(not original)
+            form.get_by_role('button',name='保存',exact=True).click()
+            with page.expect_response(lambda r:r.url==url and r.request.method=='POST') as resp:
+                form.get_by_role('button',name='确认保存',exact=True).click()
+            result=resp.value.json()
+            assert result.get('ok') and result['revision']==before['revision']+1, (resp.value.status,result.get('error'))
+            current=read()
+            assert projection(result)==projection(current)
+            if width==390:
+                assert result['cfgSet']['auctionPreview']['value']!=before['cfgSet']['auctionPreview']['value']
+                assert result['cfgRange']['probThreshold']['cur']==.71
+            elif width==1440:
+                assert result['mailReady'] and current['mailReady']
+                for doc in [result,current]:
+                    assert not any(v in json.dumps(doc) for v in [secret,password,'@example.invalid'])
+                assert all(current[k]==before[k] for k in keys[1:])
+            else:
+                assert result['investmentAssistant']['schedule']['weekendSummary']!=original
+                assert result['cfgSet']['auctionPreview']==before['cfgSet']['auctionPreview']
+                assert result['cfgRange']['probThreshold']==before['cfgRange']['probThreshold']
+                for group in ['cfgRange','cfgSet']:
+                    for key,value in before[group].items():
+                        if result[group][key]!=value:
+                            assert key in ['quietStart','quietEnd','pushDailyMsgs','pushCooldownMin'], key
+                            assert result[group][key].get('using')==value.get('using')
+            expect(page.get_by_text(('自动化偏好' if width==390 else '邮件路由' if width==1440 else '投资助理设置')+'已保存并读回。',exact=True).last).to_be_visible()
+            page.reload()
+            expect(form).to_be_visible()
+            if width==390:
+                assert switch.is_checked()==result['cfgSet']['auctionPreview']['value']
+                assert float(form.locator('[name=probThreshold]').input_value())==.71
+            elif width==1440:
+                expect(form).to_contain_text('已配置邮件通道')
+                assert not form.locator('[name=authCode]').input_value()
+            else:
+                assert flag.is_checked()!=original
+            conflict=page.request.post(url,headers=headers,data=dict(expectedRevision=before['revision'],probThreshold=.62))
+            assert conflict.status==409 and projection(read())==projection(current)
+            receipts.append(dict(path=path,revision=result['revision'],fields=keys,readBack=True,staleDenied=True))
+        assert not errors,errors
+        return dict(receipts=receipts,denied=['anonymous','viewer','out-of-range'],unchanged=True)
     if observe:
         url=base+'/api/research/strategy36/observe'
         headers={'Authorization':'Bearer '+token,'Origin':base}
@@ -832,6 +916,7 @@ def main():
     modes.add_argument('--book-risk', action='store_true', help='Verify account boundaries and maintenance on a new disposable instance')
     modes.add_argument('--book', action='store_true', help='Check manual declarations in a new disposable instance')
     modes.add_argument('--workload', action='store_true', help='Reconcile original local queue and follow-up counts')
+    modes.add_argument('--preferences', action='store_true', help='Verify assistant and automation settings in a temporary instance')
     modes.add_argument('--devices', action='store_true', help='Check two independent device registrations and authorized cleanup')
     modes.add_argument('--access-ui', action='store_true', help='Verify C15 permissions and both decisions on the device page')
     modes.add_argument('--links', action='store_true', help='Check scan to analysis, candle and 36-rule links')
@@ -868,7 +953,7 @@ def main():
                 raise TimeoutError('Temporary server did not start')
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=shutil.which('chromium'))
-                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools, args.financial, args.links, args.access_ui, args.workload, Path(temp), args.book, args.book_risk, args.observe, args.devices)
+                report = verify(browser, base, password, quotes, args.breadth, args.scan, args.delta, args.business, args.pools, args.financial, args.links, args.access_ui, args.workload, Path(temp), args.book, args.book_risk, args.observe, args.devices, args.preferences)
                 browser.close()
             with args.report.open('x') as output:
                 json.dump(report, output, ensure_ascii=False, indent=2)

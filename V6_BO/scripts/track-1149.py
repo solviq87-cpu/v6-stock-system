@@ -197,6 +197,18 @@ def build():
                 history['priceBasis'] == 'unadjusted' and history['bars'] >= 120 and
                 re.fullmatch('[a-f0-9]{64}', history['hash']) and sample['quoteRecordId'] and
                 sample['code'] in sample['chart'] and scan['day'] in sample['chart'], '收盘个股证据缺失')
+    config_file = 'fayo-1149-preferences.json'
+    config = json.loads(read(config_file))
+    config_tasks = {'FN062','RT009'} | {f'FD{i}' for i in range(264,269)}
+    expected_keys = ['revision','writable','investmentAssistant','cfgSet','cfgRange']
+    require(config_tasks <= tasks.keys()-signed and config_tasks.isdisjoint(fields)
+            and routes['RT009']=='已读取' and config['unchanged'] is True
+            and config['denied']==['anonymous','viewer','out-of-range']
+            and config['receipts']==[dict(path=page,revision=i,fields=expected_keys,
+                 readBack=True,staleDenied=True) for i,page in enumerate(
+                 ['settings/preferences','settings/channels','inbox/assistant'],1)],
+            '设置回读、权限、越界或旧版本冲突未核验')
+    proofs.update(dict.fromkeys(config_tasks, config_file))
     device_file = 'fayo-1149-devices.json'
     devices = json.loads(read(device_file))
     device_fields, device_routes, changed = evidence(tasks, report, devices)
@@ -353,6 +365,8 @@ def build():
             status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
         elif k in book_tasks:
             status, reason = 0, 'C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据'
+        elif k in config_tasks:
+            status, reason = 0, 'C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功'
         elif k in device_tasks:
             status, reason = 0, 'C15 双会话授权与期限核对，拒绝越权，页面清理两次均为零且保留活跃授权；过期、重复及回滚为专项用例'
         elif k in observe_tasks:

@@ -11,13 +11,13 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 611,
+    "已完成开发及验证": 618,
     "已完成开发、等待集成": 279,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 267,
+    "仍需实际开发": 260,
     "外部条件阻断": 64
   },
-  "candidateVerified": 158,
+  "candidateVerified": 165,
   "totals": {
     "read": 56,
     "outstandingRoutes": 12,
@@ -3370,8 +3370,9 @@
     {
       "id": "FN062",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-preferences.json",
+      "state": 1,
+      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功"
     },
     {
       "id": "FN063",
@@ -6213,32 +6214,37 @@
     {
       "id": "FD264",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-preferences.json",
+      "state": 1,
+      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功"
     },
     {
       "id": "FD265",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-preferences.json",
+      "state": 1,
+      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功"
     },
     {
       "id": "FD266",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-preferences.json",
+      "state": 1,
+      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功"
     },
     {
       "id": "FD267",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-preferences.json",
+      "state": 1,
+      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功"
     },
     {
       "id": "FD268",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-preferences.json",
+      "state": 1,
+      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功"
     },
     {
       "id": "RT001",
@@ -6302,9 +6308,10 @@
     {
       "id": "RT009",
       "signed": false,
+      "proof": "fayo-1149-preferences.json",
       "read": "已读取",
-      "state": 4,
-      "basis": "307 原号"
+      "state": 1,
+      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功"
     },
     {
       "id": "RT010",
