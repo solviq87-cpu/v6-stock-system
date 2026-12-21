@@ -84,6 +84,44 @@ export function reviewWindowText(row,saved){
      corporateActionDatesText(w)+(o?' · 开 '+format(o.open,2)+' 高 '+format(o.high,2)+' 低 '+format(o.low,2)+' 收 '+format(o.close,2):'')+
      (Number.isFinite(w.rawChangePct)?' · 原价变动 '+format(w.rawChangePct,2)+'%（未扣费）':'')+(w.benchmark?.status==='observed'?' · 同起点指数变动 '+format(w.benchmark.changePct,2)+'%':' · 同起点指数待核对')+(w.order?' · 同日触及目标与止损，先后未知':'');
 }
+// Project only the server's first selected row per symbol. Retain each
+// denominator even when its stored result is withdrawn or no longer provable.
+export function selectedCardRows(result,requested){
+ const day=result?.day,rows=result?.rows;
+ if(!Array.isArray(rows)||!/^\d{4}-\d{2}-\d{2}$/.test(day)||
+    !Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day||
+    requested&&String(requested).replaceAll('-','')!==day.replaceAll('-',''))return null;
+ const selected=rows.filter(row=>row?.role==='selected');
+ if(!selected.length)return result.status==='selected'||result.counts?.selected>0?null:[];
+ if(result.status!=='selected'||result.counts?.selected!==selected.length||
+    new Set(selected.map(row=>row.code)).size!==selected.length||
+    selected.some(row=>typeof row.code!=='string'||!/^\d{6}$/.test(row.code)||
+      row.day!=null&&row.day!==day||!validFreeze(row.freezeHash)||
+      !Array.isArray(row.versions)||row.versions[0]!==row.freezeHash))return null;
+ return selected.map(row=>{
+  const price=Number.isFinite(row.price)&&row.price>0?row.price:null;
+  const windows=reviewDays.map(days=>{
+   const w=visibleWindow(row,byDays(row,days));
+   let status=w.status;
+   if(status==='observed'){
+    if(!Array.isArray(row.reviewPaths))status='source-unavailable';
+    else if(row.priceBasis!=='unadjusted')status='basis-unknown';
+    else if(!price||!Number.isFinite(w.changePct)||!Number.isFinite(w.ohlc?.close)||w.ohlc.close<=0||
+         !validFreeze(w.archiveHash)||!/^\d{4}-\d{2}-\d{2}$/.test(w.target)||w.target<=day||
+         !Number.isFinite(Date.parse(w.target))||new Date(w.target).toISOString().slice(0,10)!==w.target||
+         Math.abs((w.ohlc.close/price-1)*100-w.changePct)>1e-8)status='invalid-return';
+   }
+   return {days,status,label:reviewWindowLabel({status}),value:status==='observed'?w.changePct:null};
+  });
+  return {row,price,windows};
+ });
+}
+function validFreeze(value){return typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);}
+export function matchingRevision(result,day,row,revision){
+ return result?.status==='observed'&&result.day===day&&result.code===row.code&&result.role===row.role&&
+   validFreeze(revision)&&result.revision===revision&&row.versions.includes(revision)&&
+   Number.isFinite(result.price)&&result.price>0;
+}
 export function firstReviewWindowState(row){
  const w=visibleWindow(row,byDays(row,1));
  if(w?.days!==1)return 'unknown';
@@ -433,7 +471,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
       const query=new URLSearchParams({day:data.day,code:row.code,revision:list.value});
       const result=(await ctx.api('/api/decision-center/pick-review?'+query,{signal:ctx.signal}))?.result;
       if(ctx.signal?.aborted||visibleSequence!==sequence||ticket!==selected)return;
-      receipt.textContent=result?.status==='observed'&&result.revision===list.value?dateTime(result.at)+' · '+result.reason+
+      receipt.textContent=matchingRevision(result,data.day,row,list.value)?dateTime(result.at)+' · '+result.reason+
        ' · 原价 '+format(result.price,2)+' · '+result.source+' · 规则 '+result.rule:'该版本证据无法核对';
      }catch{if(ticket===selected&&!ctx.signal?.aborted)receipt.textContent='原记录读取失败';}
     }

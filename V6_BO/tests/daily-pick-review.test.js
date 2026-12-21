@@ -524,6 +524,24 @@ test('private five-window path rechecks the full archive, orders touches by date
  assert.equal(later.reviewPaths[1].status,'conflict');assert.equal(later.reviewPaths[1].mfePct,undefined);
  assert.equal(later.windows[1].archiveHash,three.archiveHash);
  assert.equal(later.reviewPaths[0].status,'observed');
+ const {selectedCardRows,matchingRevision}=await import('../public/nova/daily-pick-review.mjs');
+ const card=(item,requested=day)=>selectedCardRows({status:'selected',day,counts:{selected:1},rows:[item]},requested);
+ const visible=card(row)[0];
+ assert.deepEqual(visible.windows.map(w=>w.value),[0,0,null,null,null]);
+ assert.equal(visible.price,10);
+ assert.equal(card(later)[0].windows[1].status,'conflict');
+ assert.equal(card(later)[0].windows[1].value,null);
+ assert.equal(card(row,target),null);
+ assert.equal(card({...row,freezeHash:'b'.repeat(64)}),null);
+ assert.equal(card({...row,price:null})[0].windows[0].value,null);
+ assert.equal(card({...row,price:11})[0].windows[0].value,null);
+ assert.equal(card({...row,windows:row.windows.slice(1)})[0].windows[0].status,'source-unavailable');
+ assert.equal(card({...row,windows:[...row.windows,row.windows[0]]})[0].windows[0].status,'conflict');
+ assert.equal(card({...row,windows:row.windows.slice().reverse()})[0].windows[0].value,0);
+ const revision={...row,status:'observed',day,revision:row.freezeHash};
+ assert.equal(matchingRevision(revision,day,row,row.freezeHash),true);
+ for(const patch of [{role:'blocked'},{day:target},{code:'000001'},{price:null}])
+  assert.equal(matchingRevision({...revision,...patch},day,row,row.freezeHash),false);
  const {reviewWindowText}=await import('../public/nova/daily-pick-review.mjs');
  assert.match(reviewWindowText(row,row.windows[1]),/^T\+3 2026-11-25 · 已回验 .* 收 10/);
  assert.match(reviewWindowText(later,later.windows[1]),/^T\+3 2026-11-25 · 多个原始版本冲突$/);

@@ -3189,34 +3189,25 @@ window.TIANSHU_CLUES = [
           liveGet(CFG.endpoints.accountSummary,"accountSummary()"),
           liveGet(CFG.endpoints.learnStatus,"learnStatus()"),
           liveGet(CFG.endpoints.learnallStatus,"learnallStatus()"),
-          liveGet(CFG.endpoints.learnFused,"learnFused()")
+          liveGet(CFG.endpoints.learnFused,"learnFused()"),
+          import("/nova/daily-pick-review.mjs")
         ]).then(function(r){
           if(r[0].status==="error")return r[0];
           var d=r[0].data,res=d.result||d;
-          var allRows=arr(res.rows||res.cases||res.items);
-          var rows=allRows.filter(function(x){
-            return !x.role||x.role==="selected"||x.role==="pick"});
-          var byDay={};
-          rows.forEach(function(x){
-            var day=String(x.day||x.date||x.pickDay||res.day||date||"最近").slice(0,10);
-            (byDay[day]=byDay[day]||[]).push(x);
-          });
-          var days=Object.keys(byDay).sort().reverse().map(function(day){
-            var list=byDay[day];
-            var mapped=list.map(function(x){
-              var i=regStock({code:x.code||x.symbol,name:x.name},"复盘索引");
-              var win={};
-              arr(x.windows).forEach(function(w){
-                var dn=num(w.days!=null?w.days:w.horizonDays!=null?w.horizonDays:w.horizon);
-                if(dn!=null)win[dn]=w.status==="observed"?num(w.changePct):null;
-              });
+          var rows=r[6].selectedCardRows(res,date);
+          if(!rows)return envelope(null,"error",{code:"IDENTITY",message:"复盘日期、入选名单或冻结记录未能核对"});
+          var days=rows.length?[res.day].map(function(day){
+            var mapped=rows.map(function(entry){
+              var x=entry.row,i=regStock({code:x.code,name:x.name},"复盘索引");
+              var win={},states={};
+              entry.windows.forEach(function(w){win[w.days]=w.value;states[w.days]=w.label});
               function wv(n){return win[n]??null}
               var mature=[1,3,5,10,20].filter(function(n){return wv(n)!=null});
               return {si:i,frozenWhy:evidenceText(x).join("；"),frozenInvalid:arr(x.opposition).map(function(o){return o.label}).join("；"),pool:firstStr(x,["pool","poolName","source"])||"复盘",
-                sel:num(x.sel!=null?x.sel:x.pickPrice!=null?x.pickPrice:x.price),
+                sel:entry.price,states:states,freezeHash:x.freezeHash,
                 t1:wv(1),t3:wv(3),t5:wv(5),t10:wv(10),t20:wv(20),
-                st:firstStr(x,["status","state"])||
-                  (mature.length?"T+"+Math.max.apply(null,mature)+" 已成熟":"尚未到期"),
+                st:mature.length?"T+"+Math.max.apply(null,mature)+" 已成熟":
+                  entry.windows.every(function(w){return w.status==="pending-close"})?"尚未到期":"待核对",
                 tag:mature.length?"green":"amber",
                 sig:firstStr(x,["signal","sig","strategyVersion"])||"冻结信号以后端为准",
                 note:firstStr(x,["note","notice","delivery"])||"",raw:x};
@@ -3225,20 +3216,20 @@ window.TIANSHU_CLUES = [
             var avg=t1.length?t1.reduce(function(a,x){return a+x.t1},0)/t1.length:null;
             return {date:day,label:day+" 入选",
               note:"真实接口 /api/decision-center/pick-review · 状态 "+(res.status||"未知")+
-                " · 对照行 "+(allRows.length-rows.length)+" 只不进分母",
+                " · 对照行 "+(res.rows.length-rows.length)+" 只不进分母",
               stats:[["入选总数",mapped.length+" 只","含缺价 / 未到期"],
                 ["T+1 已成熟",t1.length+" / "+mapped.length,"分母含未成熟"],
                 ["T+1 上涨",t1.filter(function(x){return x.t1>0}).length+" / "+t1.length,"毛价格变化"],
                 ["平均 T+1",avg!=null?fmtPct(avg,2):"未知","分母 "+t1.length+" 只成熟样本 · 未扣费用"]],
               rows:mapped};
-          });
+          }):[];
           return envelope({days:days,raw:d,
             decisionCenter:r[1].status!=="error"?r[1].data:null,
             accountSummary:r[2].status!=="error"?r[2].data:null,
             learn:{status:r[3].status!=="error"?r[3].data:null,
               learnall:r[4].status!=="error"?r[4].data:null,
               fused:r[5].status!=="error"?r[5].data:null},
-            partialErrors:r.slice(1).filter(function(e){return e.status==="error"})
+            partialErrors:r.slice(1,6).filter(function(e){return e.status==="error"})
               .map(function(e){return e.error&&e.error.message})},
             days.length?"ok":"empty",null,sourceAtOf(res));
         });
@@ -6103,6 +6094,11 @@ document.addEventListener("click",async function(e){
   if(isLive()&&cardId==="C26"&&editorMenu()){
     captureScope=new AbortController();
     const signal=captureScope.signal,output=$("#cardData-C26");
+    // Separate workbenches remain usable when the single-stock panel fails to load.
+    [["板块目录与关联采集","sources"],["市场宽度与决策链","desk"]].forEach(function(link){
+      var a=document.createElement("a");a.className="btn small";
+      a.href="/nova/index.html#/lab/"+link[1];a.textContent=link[0];output.append(a);
+    });
     try{
       const panel=await TianShuAPI.research.stockPanel(signal);
       if(panel&&!signal.aborted&&editorMenu()){
@@ -6110,10 +6106,6 @@ document.addEventListener("click",async function(e){
         panel.querySelectorAll("button").forEach(button=>button.classList.add("btn","small"));
         output.prepend(panel);
         output.style.overflowWrap="anywhere";
-        [["板块目录与关联采集","sources"],["市场宽度与决策链","desk"]].forEach(function(link){
-          var a=document.createElement("a");a.className="btn small";
-          a.href="/nova/index.html#/lab/"+link[1];a.textContent=link[0];output.append(a);
-        });
       }
     }catch{if(!signal.aborted)toast("逐股证据包未载入，请重新读取。")}
   }
@@ -6377,7 +6369,8 @@ async function loadReviewDay(selected){
     output.innerHTML=lines.filter(Boolean).map(function(x){return "<div class='list-item'>"+esc(x)+"</div>"}).join("");
   }catch(error){if(seq===reviewSeq)output.textContent="复盘读取失败，未取得同日证据"}
 }
-function horizonState(r,v){
+function horizonState(r,v,days){
+  if(r.states&&r.states[days])return r.states[days];
   if(v!==null&&v!==undefined)return "到期";
   var st=r.st||"";
   if(st.indexOf("缺价")>=0)return "缺价";
@@ -6385,20 +6378,20 @@ function horizonState(r,v){
   if(st.indexOf("无效")>=0)return "无效 · 缺价";
   return isLive()?"未取得到期结果":"未到期";
 }
-function pctCell(r,v,hide){
+function pctCell(r,v,hide,days){
   var cls="r num"+(hide?" hide-m":"");
-  if(v===null||v===undefined)return "<td class='"+cls+" muted' style='font-size:12px'>"+horizonState(r,v)+"</td>";
+  if(v===null||v===undefined)return "<td class='"+cls+" muted' style='font-size:12px'>"+horizonState(r,v,days)+"</td>";
   return "<td class='"+cls+" "+(v>=0?"up":"down")+"'>"+(v>=0?"+":"")+v.toFixed(1)+"%</td>";
 }
 function horizonLine(r){
   return [["T+1",r.t1],["T+3",r.t3],["T+5",r.t5],["T+10",r.t10],["T+20",r.t20]].map(function(h){
-    return h[0]+" "+(h[1]!=null?fmtPct(h[1]):horizonState(r,h[1]));
+    return h[0]+" "+(h[1]!=null?fmtPct(h[1]):horizonState(r,h[1],Number(h[0].slice(2))));
   }).join(" · ");
 }
 function renderReview(){
   $("#reviewTabs").innerHTML=REVIEW_DAYS.map(function(d,i){
-    return "<button role='tab' data-review='"+i+"' class='"+(i===curReview?"active":"")+"'>"+d.label+
-      "<span class='fresh'>"+d.note+"</span></button>";
+    return "<button role='tab' data-review='"+i+"' class='"+(i===curReview?"active":"")+"'>"+esc(d.label)+
+      "<span class='fresh'>"+esc(d.note)+"</span></button>";
   }).join("");
   var d=REVIEW_DAYS[curReview];
   if(!d){
@@ -6416,8 +6409,8 @@ function renderReview(){
     return "<tr class='rowlink' data-review-row='"+i+"'><td><b>"+esc(st.name)+"</b> <span class='muted num'>"+st.code+
       "</span><div class='small muted'>"+esc(r.pool)+" · "+esc(isLive()?r.sig:STOCK_STATUS[r.si]||"复盘")+"</div>"+
       "<div class='small muted'>"+horizonLine(r)+"</div></td>"+
-      "<td class='r num'>"+fmtPrice(r.sel)+"</td>"+pctCell(r,r.t1,false)+
-      pctCell(r,r.t3,true)+pctCell(r,r.t5,true)+pctCell(r,r.t10,true)+pctCell(r,r.t20,true)+
+      "<td class='r num'>"+fmtPrice(r.sel)+"</td>"+pctCell(r,r.t1,false,1)+
+      pctCell(r,r.t3,true,3)+pctCell(r,r.t5,true,5)+pctCell(r,r.t10,true,10)+pctCell(r,r.t20,true,20)+
       "<td><span class='tag "+r.tag+"'>"+esc(r.st)+"</span></td></tr>";
   }).join(""):"<tr><td colspan='8' class='muted'>该入选日暂无真实复盘行。</td></tr>";
   $("#reviewDetail").innerHTML="<p class='small muted'>点任意一行，查看冻结的原始信号、证据与对应通知状态。</p>";
@@ -6429,9 +6422,10 @@ $("#reviewTabs").addEventListener("click",function(e){
 $("#reviewRows").addEventListener("click",function(e){
   var tr=e.target.closest("[data-review-row]");if(!tr)return;
   var d=REVIEW_DAYS[curReview],r=d.rows[+tr.getAttribute("data-review-row")],st=STOCKS[r.si];
-  $("#reviewDetail").innerHTML="<div class='notice mint'><b>"+st.name+" · "+d.date+" 入选记录</b>"+
+  $("#reviewDetail").innerHTML="<div class='notice mint'><b>"+esc(st.name)+" · "+esc(d.date)+" 入选记录</b>"+
+   (r.freezeHash?"<br>冻结记录 <span style='overflow-wrap:anywhere'>"+esc(r.freezeHash)+"</span>":"")+
    "<div class='small' style='margin-top:6px'>原始信号："+esc(r.sig)+"<br>选中价（冻结）"+fmtPrice(r.sel)+
-   " 元 · 当前"+(isLive()?"真实":"演示")+"价 "+fmtPrice(st.price)+" 元（不回写历史）<br>命中依据："+esc(isLive()?r.frozenWhy||"原始依据缺失":(st.rules||[]).join("；"))+
+   " 元 · "+(isLive()?"另列行情观察价":"当前演示价")+" "+fmtPrice(st.price)+" 元（不回写历史）<br>命中依据："+esc(isLive()?r.frozenWhy||"原始依据缺失":(st.rules||[]).join("；"))+
    "<br>失效条件 / 反证："+esc(isLive()?r.frozenInvalid||"档案未提供":st.invalid)+"<br>对应通知 / 证据："+esc(r.note||"以后端记录为准")+
    "<br><button class='btn small' data-stock='"+r.si+"' style='margin-top:8px'>看当前个股</button></div></div>";
 });

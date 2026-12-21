@@ -3416,7 +3416,8 @@
       ],
       "reviewProof": "fayo-1149-scope221.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "isolatedReviewEntryProof": "fayo-1149-review-entry.json"
     },
     {
       "id": "C24",
@@ -3450,7 +3451,8 @@
       ],
       "reviewProof": "fayo-1149-archive214.json",
       "state": 2,
-      "basis": "原卡采集和只读回读已核，切换来源空档、混源拒绝、查看身份隔离通过。复用 FN078 及 FN117 导入预览证据，待整卡实体设备集成核验。"
+      "basis": "原卡采集和只读回读已核，切换来源空档、混源拒绝、查看身份隔离通过。复用 FN078 及 FN117 导入预览证据，待整卡实体设备集成核验。",
+      "isolatedNavigationProof": "fayo-1149-c26-entry.json"
     },
     {
       "id": "C27",
@@ -3580,7 +3582,8 @@
       ],
       "reviewProof": "fayo-1149-close232.json",
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "isolatedReviewEntryProof": "fayo-1149-review-entry.json"
     },
     {
       "id": "C38",
@@ -6006,7 +6009,8 @@
       "checks": [
         "C23 missing",
         "C37 missing"
-      ]
+      ],
+      "isolatedReviewEntryProof": "fayo-1149-review-entry.json"
     },
     {
       "id": "FD156",
@@ -6021,7 +6025,8 @@
       "checks": [
         "C23 missing",
         "C37 missing"
-      ]
+      ],
+      "isolatedReviewEntryProof": "fayo-1149-review-entry.json"
     },
     {
       "id": "FD157",
@@ -6036,7 +6041,8 @@
       "checks": [
         "C23 missing",
         "C37 missing"
-      ]
+      ],
+      "isolatedReviewEntryProof": "fayo-1149-review-entry.json"
     },
     {
       "id": "FD158",
@@ -6051,7 +6057,8 @@
       "checks": [
         "C23 missing",
         "C37 missing"
-      ]
+      ],
+      "isolatedReviewEntryProof": "fayo-1149-review-entry.json"
     },
     {
       "id": "FD159",

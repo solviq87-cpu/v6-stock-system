@@ -72,15 +72,39 @@ test('live-data special: 40 cards / 105 routes registered and every endpoint con
   assert.deepEqual(present, wanted, 'adapter endpoints exactly cover card routes');
   const adapter = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
   const body = adapter.slice(adapter.indexOf('演示数据（mock 专用'));
-  for (const m of block.matchAll(/(\w+):\s*"\/api\/[^"]+"/g))
-    assert.ok(body.includes('CFG.endpoints.' + m[1]), 'endpoint consumed: ' + m[1]);
+  // C26 delegates three explicit editor actions to the original workbench.
+  // Check the full navigation and request chain, not a registry or unused key.
+  const nova=name=>fs.readFileSync(path.join(root,'public/nova',name),'utf8');
+  const research=nova('research.js'),extensions=nova('research-extensions.js');
+  const c26=page.slice(page.indexOf('if(isLive()&&cardId==="C26"&&editorMenu())'),page.indexOf('if(env.status==="error")toast(env.error.message);',page.indexOf('captureScope=new AbortController')));
+  assert.ok(c26.includes('a.href="/nova/index.html#/lab/"+link[1]'));
+  assert.match(research,/const renders=\{desk,.*sources,/);
+  const delegates={decisionPipeline:'desk',eastmoneyBreadth:'desk',sectorCapture:'sources'};
+  for (const m of block.matchAll(/(\w+):\s*"(\/api\/[^"]+)"/g)){
+    const [,key,route]=m;
+    if(!Object.hasOwn(delegates,key)){
+      assert.ok(body.includes('CFG.endpoints.' + key), 'endpoint consumed: ' + key);
+      continue;
+    }
+    assert.ok(c26.includes(',"'+delegates[key]+'"]'));
+    if(key==='sectorCapture'){
+      assert.match(nova('app.js'),/route.view==='lab'.*extra.appendResearchExtensions/);
+      assert.match(extensions,/route.sub==='sources'.*sectorRelations\(ctx\)/);
+      assert.ok(extensions.slice(extensions.indexOf('function sectorRelations(')).includes("ctx.api('"+route+"'"));
+    }else{
+      const desk=research.slice(research.indexOf('function desk(ctx)'),research.indexOf('function learning(ctx)'));
+      assert.ok(desk.includes("request(ctx,'"+route+"'"),key);
+    }
+  }
 });
 
 test('live-data special: deterministic mapping errors stay fixed, no demo residue in live paths', () => {
   const mapMarket = page.slice(page.indexOf('function mapMarket'), page.indexOf('market: function'));
   assert.ok(!/MOCK\.forms/.test(mapMarket), 'live mapMarket forms never from mock');
   assert.ok(!/sim:\s*null/.test(page), 'paper not hard-coded null');
-  assert.match(page, /arr\(d\.log\|\|/, 'push log reads backend log[]');
+  assert.match(page,/import\("\/nova\/push-log-readout.mjs"\)[\s\S]*reader.projectReceiptList\(d\)/);
+  const log=fs.readFileSync(path.join(root,'public/nova/push-log-readout.mjs'),'utf8');
+  assert.match(log,/function projectReceiptList\(data\)[\s\S]*validHistoryResponse\(data\)[\s\S]*return data.log.map/, 'push log reads only validated backend log[]');
   assert.match(page, /windows/, 'review reads windows[]');
   assert.match(page, /var sum=d\.summary\|\|\{\}/, 'risk reads holdings summary');
   assert.match(page, /cfg\.maxPosPct|maxPosPct/, 'risk reads cfg cap');
@@ -102,7 +126,9 @@ test('live-data special: backend shape corrections (no navigation-triggered comp
   assert.ok(page.includes('sectorContext+"?date="'), 'sector context sends required date');
   assert.match(page, /action:"risk-evidence-status"/, 'order-account POST action');
   assert.match(page, /brief\.brief/, 'analyze brief path');
-  assert.match(page, /role==="selected"/, 'review controls excluded from denominator');
+  assert.match(page,/import\("\/nova\/daily-pick-review.mjs"\)[\s\S]*selectedCardRows\(res,date\)/);
+  const review=fs.readFileSync(path.join(root,'public/nova/daily-pick-review.mjs'),'utf8');
+  assert.match(review,/const selected=rows.filter\(row=>row\?\.role==='selected'\)/,'review controls excluded from denominator');
   assert.ok(!/liveGet\(CFG\.endpoints\.backtest,/.test(page),
     'backtest read never triggers GET /api/backtest');
   assert.ok(!/liveGet\(CFG\.endpoints\.publicFactors/.test(page),

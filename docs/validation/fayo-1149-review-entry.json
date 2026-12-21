@@ -1,0 +1,47 @@
+{
+  "synthetic": true,
+  "externalNotifications": 0,
+  "viewerDenied": true,
+  "views": [
+    {
+      "route": "/",
+      "width": 1440,
+      "conflict": false,
+      "detailFits": true,
+      "originalZeroPreserved": true,
+      "freezeMatched": true,
+      "mature": 1,
+      "selected": 1
+    },
+    {
+      "route": "/m",
+      "width": 390,
+      "conflict": false,
+      "detailFits": true,
+      "originalZeroPreserved": true,
+      "freezeMatched": true,
+      "mature": 1,
+      "selected": 1
+    },
+    {
+      "route": "/",
+      "width": 1440,
+      "conflict": true,
+      "detailFits": true,
+      "originalZeroPreserved": true,
+      "freezeMatched": true,
+      "mature": 0,
+      "selected": 1
+    },
+    {
+      "route": "/m",
+      "width": 390,
+      "conflict": true,
+      "detailFits": true,
+      "originalZeroPreserved": true,
+      "freezeMatched": true,
+      "mature": 0,
+      "selected": 1
+    }
+  ]
+}

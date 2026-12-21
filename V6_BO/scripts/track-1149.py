@@ -3494,6 +3494,23 @@ def build():
     for item in result:
         if item['id'] in ('SYS10','SYS11'):
             item['detachedResearchProof']=detached_file
+    review_entry_file,review_entry=receipt('review-entry')
+    require(review_entry['synthetic'] and review_entry['viewerDenied'] and not review_entry['externalNotifications']
+            and {(v['route'],v['width'],v['conflict'],v['mature']) for v in review_entry['views']
+                 if v['selected']==1 and v['originalZeroPreserved'] and v['freezeMatched'] and v['detailFits']}
+                =={(path,width,conflict,int(not conflict)) for path,width in (('/',1440),('/m',390))
+                   for conflict in (False,True)},'主入口复盘原记录与冲突分母不符')
+    c26_file,c26_entry=receipt('c26-entry')
+    require(c26_entry['isolated'] and c26_entry['navigationTriggeredJobs']==0 and
+            {(v['route'],v['width'],v['destination'],tuple(v['actions'])) for v in c26_entry['views']
+             if v['links']==2 and v['stockModuleFailureInjected']}==
+            {('/',1440,'desk',('运行决策链','读取市场宽度')),('/m',390,'sources',('分析所选冻结板块',))},
+            'C26 独立研究入口或导航只读约束失效')
+    for item in result:
+        if item['id'] in ('C23','C37','FD155','FD156','FD157','FD158'):
+            item['isolatedReviewEntryProof']=review_entry_file
+        if item['id']=='C26':
+            item['isolatedNavigationProof']=c26_file
     cache_file,inheritance=receipt('cache-inheritance')
     source_cache=inheritance['source']
     require(not inheritance['live'] and inheritance['repeatCopies']==0 and len(inheritance['runs'])==2

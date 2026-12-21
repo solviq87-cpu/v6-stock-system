@@ -1,0 +1,73 @@
+'use strict';
+// Synthetic decisions and events only. Exercise real worker, journal, HTTP and
+// both default product routes. No response replacement or live notifications.
+const {createFixture}=require('../tests/helpers/v6-studio-fixture');
+const {freezeBoard,dailyReview}=require('../src/core/daily-pick-review');
+const {appendEvent}=require('../src/core/research-workspace-store');
+const {chromium}=require('playwright');
+const path=require('node:path'),assert=require('node:assert/strict');
+const day='2026-11-20',at=Date.parse(day+'T10:10:00+08:00'),target='2026-11-23',after=Date.parse(target+'T16:10:00+08:00');
+const authorize=()=>true;
+function board(now=at){
+ const decisionId='a'.repeat(64);
+ return {authority:'fayo-decision-center',schemaVersion:1,day,calculatedAt:now,sessionOpen:true,ruleVersion:'native-test-rule',
+  scan:{status:'finished',validQuotes:1,examined:1},weather:{status:'green',canConsider:true},reasons:[],reviewControls:[],
+  cards:[{code:'600000',authority:'fayo-decision-center',day,decisionId,reason:'原量价',priceBasis:'unadjusted',
+   plan:{decisionId,buyLow:9.8,buyHigh:10,target:12,stop:9},quoteBasis:{code:'600000',price:10,source:'tencent',quoteAt:now-500,receivedAt:now-200},
+   resonanceStrategies:[{id:'volume',label:'量价'}],conclusion:{evidence:[]}}]};
+}
+function observe(root,bar,now=after){
+ const b={date:target,open:9,high:12,low:8,close:9.5,volume:9000,knownAt:after-3000,corporateAction:false,corporateActionKnownAt:after-4000,...bar};
+ return appendEvent(root,'analysis',{asOf:now-2000,symbol:'600000',provider:'tencent',observationHash:'f'.repeat(64),priceBasis:'unadjusted',bars:[b]},
+  {requestId:'source_'+now,now});
+}
+async function run(){
+ const f=await createFixture({count:0});
+ const root=path.join(f.tmp,'data/daily-pick-research'),workspaceRoot=path.join(f.tmp,'data/research-workspace');
+ const cfg={day,root,workspaceRoot,authorize};
+ let browser;
+ try{
+  const freeze=freezeBoard(root,board(),{now:at,authorize});
+  observe(workspaceRoot,{close:10});
+  dailyReview({...cfg,save:true,now:after+1000});
+  const endpoint='/api/decision-center/pick-review?day='+day;
+  assert.equal((await f.request(endpoint,'GET',null,f.viewerToken)).body.result,undefined);
+  const origin='http://127.0.0.1:'+f.port;
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
+  const views=[],errors=[],pages=[];
+  for(const [route,width] of [['/',1440],['/m',390]]){
+   const page=await browser.newPage({serviceWorkers:'block',viewport:{width,height:900},hasTouch:width===390});
+   page.setDefaultTimeout(10000);
+   page.on('pageerror',e=>errors.push(e.name));
+   await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+   await page.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');},f.token);
+   await page.goto(origin+route,{waitUntil:'domcontentloaded'});
+   await page.locator('[data-go="review"]:visible').first().click();
+   await page.locator('#reviewDay').fill(day);
+   pages.push({page,route,width});
+  }
+  for(const conflict of [false,true]){
+   if(conflict)observe(workspaceRoot,{close:9.5},after+5000);
+   for(const {page,route,width} of pages){
+    const [response]=await Promise.all([page.waitForResponse(r=>r.url().startsWith(origin+endpoint)),page.locator('#readReview').click()]);
+    const result=(await response.json()).result;
+    const original=result.rows.find(row=>row.code==='600000');
+    assert.equal(original.freezeHash,freeze.hash);
+    assert.equal(original.windows.find(w=>w.days===1).changePct,0);
+    assert.equal(original.reviewPaths.find(w=>w.days===1).status,conflict?'conflict':'observed');
+    const row=page.locator('#reviewRows [data-review-row]').first();
+    await row.getByText(conflict?'多个原始版本冲突':'+0.0%',{exact:true}).first().waitFor();
+    assert.match(await row.innerText(),/600000/);
+    assert.match(await row.innerText(),/10\.00/);
+    assert.match(await page.locator('#reviewStats').innerText(),conflict?/0 \/ 1/:/1 \/ 1/);
+    await row.click();
+    assert.ok((await page.locator('#reviewDetail').innerText()).includes(freeze.hash));
+    assert.ok(await page.locator('#reviewDetail').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    views.push({route,width,conflict,detailFits:true,originalZeroPreserved:true,freezeMatched:true,mature:conflict?0:1,selected:1});
+   }
+  }
+  assert.deepEqual(errors,[]);
+  console.log(JSON.stringify({synthetic:true,externalNotifications:0,viewerDenied:true,views}));
+ }finally{await browser?.close();await f.close();}
+}
+run().catch(e=>{console.error(e.stack);process.exitCode=1;});
