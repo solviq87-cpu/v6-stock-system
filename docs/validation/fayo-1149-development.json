@@ -40,9 +40,9 @@
   "exclusiveCounts": {
     "正式签收": 633,
     "候选完成": 318,
-    "已完成开发、等待集成": 105,
+    "已完成开发、等待集成": 106,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 101,
+    "仍需实际开发": 100,
     "外部条件阻断": 64
   },
   "states": {
@@ -54,9 +54,9 @@
   },
   "counts": {
     "已完成开发及验证": 951,
-    "已完成开发、等待集成": 105,
+    "已完成开发、等待集成": 106,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 101,
+    "仍需实际开发": 100,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -68,6 +68,7 @@
         "FN104",
         "FN106",
         "FN109",
+        "FN111",
         "FN117",
         "REVIEW10",
         "SYS40",
@@ -108,7 +109,6 @@
         "FN096",
         "FN099",
         "FN101",
-        "FN111",
         "FN113",
         "FN114",
         "FN116",
@@ -4899,8 +4899,9 @@
     {
       "id": "FN111",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "state": 2,
+      "basis": "观测市场环境原入口双宽核对真实收盘档与显式导入。时点变更与混传拒绝，过期判定为零合格。待自然盘同名册、独立评分、源时点和真机集成。",
+      "marketObservationProof": "fayo-1149-market-observation.json"
     },
     {
       "id": "FN112",
@@ -4909,6 +4910,7 @@
       "reviewProof": "fayo-1149-breadth156.json",
       "state": 2,
       "basis": "原台主源 HTTP 502 时可独立读取 5574 条历史收盘观测，不依赖扫描。待自然盘中真实主源、候选与独立评分同批核对。",
+      "marketFallbackProof": "fayo-1149-market-fallback.json",
       "sharedMarketProof": "fayo-1149-shared-market.json"
     },
     {
@@ -4916,6 +4918,7 @@
       "signed": false,
       "state": 4,
       "basis": "307 原号",
+      "marketFallbackProof": "fayo-1149-market-fallback.json",
       "sharedMarketProof": "fayo-1149-shared-market.json"
     },
     {
@@ -4923,6 +4926,7 @@
       "signed": false,
       "state": 4,
       "basis": "307 原号",
+      "marketFallbackProof": "fayo-1149-market-fallback.json",
       "sharedMarketProof": "fayo-1149-shared-market.json"
     },
     {
@@ -8283,6 +8287,7 @@
       "reviewProof": "fayo-1149-decision-source.json",
       "state": 4,
       "basis": "307 原号",
+      "marketFallbackProof": "fayo-1149-market-fallback.json",
       "sharedMarketProof": "fayo-1149-shared-market.json"
     },
     {
@@ -8335,6 +8340,7 @@
       "reviewProof": "fayo-1149-breadth-retry.json",
       "state": 2,
       "basis": "固定范围并发读合并、撤权隔离、断网清旧与重试已核。真实源未取得，待集成复验有效原始分页。",
+      "marketFallbackProof": "fayo-1149-market-fallback.json",
       "sharedMarketProof": "fayo-1149-shared-market.json"
     },
     {

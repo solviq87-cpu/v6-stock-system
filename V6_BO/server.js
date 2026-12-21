@@ -30634,6 +30634,12 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     let payload;
     try { payload=JSON.parse(body||'{}'); }
     catch { return json(res,{ok:false,error:'JSON格式错误'}); }
+    if(payload&&Object.hasOwn(payload,'closeReceipt')){
+      const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
+      const result=require('./src/core/local-close-breadth').observeCloseRegime(
+        sharedMarketRead('state',true),process.env.V6_LOCAL_BREADTH_DIR,payload);
+      return result?reply(200,result):reply(409,{ok:false,error:'收盘观测与当前档案不一致，请刷新后再核对'});
+    }
     const snap=payload?.snapshot;
     if (!snap || !Array.isArray(snap.stocks) || snap.stocks.length>6000)
       return json(res,{ok:false,error:'市场快照缺失或股票数量超过6000'});

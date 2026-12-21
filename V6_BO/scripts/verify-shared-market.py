@@ -1,5 +1,5 @@
 """Observe concurrent editor actions on three original workbench pages. No response substitution."""
-import json,os,subprocess
+import json,os,subprocess,sys
 from pathlib import Path
 from unittest.mock import patch
 from contextlib import ExitStack
@@ -62,9 +62,12 @@ def verify(browser,base,password,root):
         if not data['ok']:
             assert data['verifiedLive'] is False and 'ranked' not in data and 'candidateInputScope' not in data
             row.update(sourceFailed=data['sourceFailed'],error=data['error'])
+            expect(bench).to_contain_text('历史收盘宽度')
+            expect(bench).to_contain_text('不参与盘中判断')
+            receipt=bench.locator('.fy-research-facts').first
+            row['archive']=receipt.evaluate('dl=>Object.fromEntries([...dl.querySelectorAll("dt")].map(x=>[x.textContent,x.nextElementSibling.textContent]))')
+            assert int(row['archive']['名册'])==int(row['archive']['有量样本'])+int(row['archive']['名册未覆盖'])
             if ep=='eastmoney-breadth':
-                expect(bench).to_contain_text('历史收盘宽度')
-                expect(bench).to_contain_text('不参与盘中判断')
                 row['historicalOnly']=True
             else:
                 expect(bench).to_contain_text('当前决策未判定')
@@ -73,6 +76,11 @@ def verify(browser,base,password,root):
             row['metadata']=data.get('market',data)['snapshotMetadata']
             assert row['metadata']['verifiedLive'] is False
         rows.append(row)
+    if '--check-fallback' in sys.argv:
+        assert all('archive' in r and not r['ok'] for r in rows)
+        assert rows[0]['archive']==rows[1]['archive']==rows[2]['archive']
+        assert not events.read_text()
+        return dict(views=rows,notifications=0,scope='authenticated historical fallback only, no supplier call count inferred')
     pages=[json.loads(line) for line in (root/'pages.ndjson').read_text().splitlines()]
     print(pages,flush=True)
     assert pages and [int(r['pn']) for r in pages]==list(range(1,len(pages)+1))

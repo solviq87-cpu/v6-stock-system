@@ -101,4 +101,26 @@ function localReviewContext(state, directory) {
       'priceBasis','turnover','floatCap'].every(field=>row[field]===original[field]);
   }};
 }
-module.exports = {auditClose,localCloseBreadth,localReviewContext};
+// Resolve only the server's active closed session. The client can bind a
+// prior receipt, never supply prices, advance the clock or select a file.
+function observeCloseRegime(state,directory,payload){
+  const clock=state?.marketClock,now=Date.now();
+  if(!payload?.closeReceipt||Object.keys(payload).length!==1||
+     clock?.nextOpenAt!=null&&(!Number.isSafeInteger(clock.nextOpenAt)||now>=clock.nextOpenAt))return null;
+  const ctx=localReviewContext(state,directory);
+  if(!ctx)return null;
+  const b=ctx.breadth;
+  const keys=['day','quoteAt','knownAt','total','observed','adv','dec','flat'];
+  if(keys.some(k=>payload.closeReceipt[k]!==b[k])||Object.keys(payload.closeReceipt).length!==keys.length||
+     b.knownAt>now||b.quoteAt>b.knownAt)return null;
+  const snapshot={date:b.day,source:'tencent',universeSize:b.total,stocks:Array.from(ctx.observations())};
+  const analysis=require('./observed-market-regime').classifyObservedMarket(snapshot,{asOf:now});
+  const r=analysis.breadth;
+  if(!r||r.observed!==b.observed||r.up!==b.adv||r.down!==b.dec||r.flat!==b.flat)return null;
+  // A historical observation is never a live decision, even at the closing bell.
+  return {ok:true,verifiedLive:false,historicalOnly:true,canTrade:false,canNotify:false,canTrain:false,
+    closeReceipt:payload.closeReceipt,asOf:now,analysis:{usable:false,regime:null,weights:null,
+      reason:'仅核对历史收盘宽度，不参与盘中判断',breadth:{...r,limitUp:b.upLimit,limitDown:b.downLimit,
+        decisionUsable:false,decisionBreadthScore:null,decisionMissingReason:'historical-close-only'}}};
+}
+module.exports = {auditClose,localCloseBreadth,localReviewContext,observeCloseRegime};

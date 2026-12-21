@@ -3683,6 +3683,8 @@ def build():
             status, reason = 0, '编辑刷新后同股扫描。腾讯新取与重试、同花顺长窗复用、杉杉股份末日对照独立新浪不复权原档，差异阻断发布。仅核本动作，无实时或全量持久化承诺。'
         elif k in ('51.a','51.b','51.c','51.d','FN096'):
             status,reason=3,'原完整实验双宽逐项展示 54 个策略。600884 新浪未复权 120 日均为后取，缺共同可判窗口、历史状态、同基准及可成交依据，禁止用自报条件排名。'
+        elif k=='FN111':
+            status,reason=1,'观测市场环境原入口双宽核对真实收盘档与显式导入。时点变更与混传拒绝，过期判定为零合格。待自然盘同名册、独立评分、源时点和真机集成。'
         elif k=='FN112':
             status,reason=1,'原台主源 HTTP 502 时可独立读取 5574 条历史收盘观测，不依赖扫描。待自然盘中真实主源、候选与独立评分同批核对。'
         elif k=='RT071':
@@ -4363,6 +4365,29 @@ def build():
             and [(r['role'],r['path'],r['calls']) for r in short_access['pages']]==[('edit','/',['GET']),('view','/m',[])]
             and '未判定' in short_access['pages'][0]['text'] and '编辑权限' in short_access['pages'][1]['text'],
             '短线池隔夜档案与只读权限回执不符')
+    observation55_file,observation55=receipt('market-observation')
+    fallback55_file,fallback55=receipt('market-fallback')
+    bound55=observation55['receipt']
+    require(observation55['archiveHash']==standalone['archiveSHA256'] and
+            all(standalone['breadth'][k]==v for k,v in bound55.items()) and
+            all(observation55[k] for k in ('viewerDenied','changedDenied','mixedDenied')) and
+            not observation55['notifications'] and not observation55['physicalDevice'] and
+            [(r['width'],r['mode']) for r in observation55['paths']]==[(w,m) for w in (1440,390) for m in ('archive','upload')]
+            and all(r['qualified']==r['invalid']==0 and r['observed']==5574 and r['missing']==8
+                    and not r['decisionUsable'] for r in observation55['paths']),'市场观测与原名册、真实双宽读数不一致')
+    views55=fallback55['views']
+    require(not fallback55['notifications'] and
+            [(r['endpoint'],r['status']) for r in views55]==[('decision-pipeline',503),('live-market',200),('eastmoney-breadth',200)]
+            and all(not r['ok'] and r['archive']==views55[0]['archive'] and
+                    r.get('undetermined',r.get('historicalOnly')) is True for r in views55)
+            and all(int(views55[0]['archive'][key])==bound55[field] for key,field in
+                    [('名册','total'),('有量样本','observed'),('上涨','adv'),('下跌','dec'),('平盘','flat')])
+            and views55[0]['archive']['名册未覆盖']=='8','研究主链、交集与宽度历史回执未对齐')
+    for item in result:
+        if item['id']=='FN111':
+            item['marketObservationProof']=observation55_file
+        if item['id'] in ('FN112','FN113','FN114','RT065','RT071'):
+            item['marketFallbackProof']=fallback55_file
     shared_file,shared=receipt('shared-market')
     require(shared['notifications']==0 and len(shared['pages'])==1 and shared['pages'][0]['pn']=='1'
             and shared['pages'][0]['status']==502 and shared['pages'][0]['at']<=shared['pages'][0]['end']

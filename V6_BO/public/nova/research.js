@@ -238,7 +238,7 @@ function renderReport(result,ctx,includeRules=true){
       facts([['判断合格数',val(b.qualifiedObserved)+' / '+val(b.universeSize)],['判断覆盖率',finite(b.decisionCoverage)?number(b.decisionCoverage*100)+'%':'未知'],
         ['剔除证券',b.rejectedDecisionSymbols],['宽度门禁',b.decisionUsable===true?'仅满足宽度条件':'未通过，暂停判断']])));
   }
-  if(breadth)el.append(metrics([['记录覆盖率',finite(breadth.coverage)?number(breadth.coverage*100)+'%':'未知'],['平盘',val(breadth.flat)],['未纳入记录',val(breadth.invalid)],['上涨 / 下跌',val(breadth.up)+' / '+val(breadth.down)],['上涨占比',finite(breadth.breadthScore)?number(breadth.breadthScore)+'%':'未知'],['市场环境',typeof r.regime==='string'?r.regime:r.regime?.regime||r.market?.regime?.regime||'待证据']]));
+  if(breadth)el.append(metrics([['记录覆盖率',finite(breadth.coverage)?number(breadth.coverage*100)+'%':'未知'],['平盘',val(breadth.flat)],['名册未覆盖',Number.isSafeInteger(breadth.universeSize)&&Number.isSafeInteger(breadth.observed)&&breadth.observed<=breadth.universeSize?val(breadth.universeSize-breadth.observed):'未知'],['无效记录',val(breadth.invalid)],['上涨 / 下跌',val(breadth.up)+' / '+val(breadth.down)],['上涨占比',finite(breadth.breadthScore)?number(breadth.breadthScore)+'%':'未知'],['市场环境',typeof r.regime==='string'?r.regime:r.regime?.regime||r.market?.regime?.regime||'待证据']]));
   const structure=r.recentStructure||r.market?.recentStructure;
   if(structure){
     const sample=val(structure.observed)+' / '+val(structure.universeSize)+' 只 · '+val(structure.source)+' · 采样截至 '+clock(structure.asOf);
@@ -526,12 +526,24 @@ function symbolInput(ctx){return input('text',researchCode(ctx),{inputmode:'nume
 function symbolValue(el,optional=false){const value=el.value.trim();if(optional&&!value)return '';if(!/^\d{6}$/.test(value))throw Error('请输入六位证券代码。');return value;}
 function request(ctx,path,body,signal=ctx.signal){return ctx.api(path,body===undefined?{signal}:{method:'POST',body,signal});}
 
-function automaticMarket(ctx){
+async function automaticMarket(ctx,signal){
+ const scope=researchBreadthScope(ctx.state);
+ if(scope){
+  const closeReceipt=Object.fromEntries(['day','quoteAt','knownAt','total','observed','adv','dec','flat'].map(k=>[k,scope.close[k]]));
+  const data=await request(ctx,'/api/research/observed-regime',{closeReceipt},signal);
+  const b=data.analysis?.breadth;
+  if(researchBreadthScope(ctx.state)?.key!==scope.key||data.historicalOnly!==true||data.verifiedLive!==false||
+    data.analysis?.usable!==false||b?.decisionUsable!==false||b.date!==closeReceipt.day||
+    Object.keys(closeReceipt).some(k=>data.closeReceipt?.[k]!==closeReceipt[k])||
+    b.universeSize!==closeReceipt.total||b.observed!==closeReceipt.observed||b.up!==closeReceipt.adv||
+    b.down!==closeReceipt.dec||b.flat!==closeReceipt.flat)throw Error('收盘观测已变化，请刷新后再核对');
+  return data;
+ }
  const recovery=ctx.state?.marketRecovery,day=recovery?.referenceDay,points=recovery?.metrics||{};
  const values=[['adv','上涨家数','家'],['dec','下跌家数','家'],['upLimit','涨停','家'],['downLimit','跌停','家'],['breakRate','炸板率','%']];
  const observations=values.flatMap(([key,name,unit])=>day&&points[key]?.date===day&&Number.isFinite(points[key].value)?[{name,value:points[key].value,unit}]:[]);
  if(observations.length)return {result:{tradeDate:day,source:'V6 收盘盘面',observations}};
- return request(ctx,'/api/research/live-market',{});
+ return request(ctx,'/api/research/live-market',{},signal);
 }
 function desk(ctx){
   const root=n('div',undefined,'fy-stack');
@@ -541,32 +553,45 @@ function desk(ctx){
   const coverage=input('number','',{min:'1',max:'100',step:'1',placeholder:'使用服务端默认值'}),scores=importEvidence('可选：独立市场评分证据',1024*1024);
   const w=workbench(ctx,'从市场到候选，一次串联','读取现有候选池，保留原排名；按行情、策略、风险与历史检验展开证据。',[field('最小覆盖率 %',coverage),detail('独立评分输入',scores.element)]);
   async function decisionPayload(){let payload={};if(scores.file.files?.length||scores.text.value.trim()){const input=await scores.read();for(const key of ['scores','scoreSource','scoreDate','minCoverage'])if(Object.hasOwn(input,key))payload[key]=input[key];}if(coverage.value!=='')payload.minCoverage=Number(coverage.value)/100;return payload;}
-  w.action('运行决策链',async()=>request(ctx,'/api/research/decision-pipeline',await decisionPayload()),{kind:'primary',archive:'decision',clearOnRead:true});
-  w.action('只看公开市场交集',async()=>request(ctx,'/api/research/live-market',await decisionPayload()),{clearOnRead:true});
-  w.action('读取市场宽度',async({signal})=>{
-    const initial=researchBreadthScope(ctx.state)?.key;
-    try{return await request(ctx,'/api/research/eastmoney-breadth',{},signal);}
-    catch(error){
-      const meta=researchBreadthScope(ctx.state);
-      if(error?.body?.sourceFailed!=='eastmoney-breadth'||error.status!==200||
-         !ctx.canEdit||!initial||meta?.key!==initial)throw error;
-      return {issue:error.message,close:meta.close,snapshotId:meta.snapshotId};
-    }
-  },{clearOnRead:true,scopeKey:()=>{
-    return ctx.canEdit?researchBreadthScope(ctx.state)?.key:null;
-  },resultIssue:r=>r.issue||null,render:r=>{
-    if(!r.close)return renderReport(r,ctx);
+  function marketRead(path,status,source){
+    return async({signal})=>{
+      const initial=researchBreadthScope(ctx.state)?.key;
+      const payload=path==='/api/research/eastmoney-breadth'?{}:await decisionPayload();
+      try{return await request(ctx,path,payload,signal);}
+      catch(error){
+        const meta=researchBreadthScope(ctx.state);
+        if(error?.body?.sourceFailed!==source||error.status!==status||error.body.ok!==false||
+           !ctx.canEdit||!initial||meta?.key!==initial)throw error;
+        return {archiveFallback:true,issue:error.message,close:meta.close,snapshotId:meta.snapshotId};
+      }
+    };
+  }
+  const marketOptions={clearOnRead:true,scopeKey:()=>ctx.canEdit?researchBreadthScope(ctx.state)?.key:null,
+    resultIssue:r=>r.archiveFallback?r.issue:null,render:r=>{
+    if(!r.archiveFallback)return renderReport(r,ctx);
     const b=r.close;
     return append(n('div',undefined,'fy-stack'),n('h4','历史收盘宽度 · '+b.day),
       n('p','仅供历史核对，未取得本次东方财富快照，不参与盘中判断。','fy-note'),
-      facts([['来源',b.source],['范围',b.scope],['名册',b.total],['有量样本',b.observed],
+      facts([['来源',b.source],['范围',b.scope],['名册',b.total],['有量样本',b.observed],['名册未覆盖',b.total-b.observed],
         ['上涨',b.adv],['平盘',b.flat],['下跌',b.dec],['行情时间',clock(b.quoteAt)],
         ['证据可知时间',clock(b.knownAt)],['收盘批次',r.snapshotId??'尚无策略扫描批次']]));
-  }});
+  }};
+  w.action('运行决策链',marketRead('/api/research/decision-pipeline',503,'eastmoney-market-snapshot'),{...marketOptions,kind:'primary',archive:'decision'});
+  w.action('只看公开市场交集',marketRead('/api/research/live-market',200,'eastmoney-market-snapshot'),marketOptions);
+  w.action('读取市场宽度',marketRead('/api/research/eastmoney-breadth',200,'eastmoney-breadth'),marketOptions);
   root.append(w.body);
   const observed=importEvidence('市场观测证据',1024*1024);
   const o=workbench(ctx,'观测市场环境','自动读取盘面宽度，核对交易日、覆盖范围及来源。',[observed.element]);
-  o.action('验证市场观测',async()=>observed.chosen()?request(ctx,'/api/research/observed-regime',await observed.read()):automaticMarket(ctx),{archive:'market'});root.append(o.body);
+  o.action('验证市场观测',async({signal})=>observed.chosen()?request(ctx,'/api/research/observed-regime',await observed.read(),signal):automaticMarket(ctx,signal),{
+    archive:'market',clearOnRead:true,isIndependentInput:()=>observed.chosen(),
+    scopeKey:()=>observed.chosen()?null:researchBreadthScope(ctx.state)?.key,
+    resultIssue:data=>data.analysis?.usable===false?data.analysis.reason:null,
+    render:data=>{
+      const report=renderReport(data,ctx);
+      if(data.historicalOnly&&data.closeReceipt)report.prepend(n('p','腾讯收盘行情 · 新浪名册 · 行情时间 '+clock(data.closeReceipt.quoteAt)+' · 证据可知时间 '+clock(data.closeReceipt.knownAt),'fy-note'));
+      return report;
+    }
+  });root.append(o.body);
   return root;
 }
 // A requested close is a separate observation. Never show a catalog, the
