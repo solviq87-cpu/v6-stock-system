@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-49.json': '4967a2fb6b2f6eccfdd9494379f06e420f751750bae9dcfe6142d539b8934b7e',
     'fayo-1149-signoff-48.json': 'dbb65303a42f67047ff4ba865e08d82c42a0e3f39d0b6612af369deb1494e968',
     'fayo-1149-signoff-47.json': '496371fa595432cab7b65a4e8561163fd4e46576130885d85eb257bc67077e0e',
     'fayo-1149-signoff-46.json': 'f4208408c8d75d8500a532ab690985d798f19e5bcde4e6df374cfa469e6f2064',
@@ -3626,6 +3627,9 @@ def build():
                 'UI11':'原生收盘归档双角色翻页、错批重试、跳股返回、切池迟到和跨开盘撤回。',
                 'C22':'历史评分双角色核对启动、停止等待、任务身份、版本及重启恢复。未签历史可成交。'
             }[k]+' 移动为触控浏览器，按授权免实机。'
+        elif k=='SYS28':
+            entry['proof']='fayo-1149-authority-isolation.json'
+            status,reason=0,'真实历史报价隔离静默申报不影响双模拟账、通知或发布，双入口切换后只读拒绝四类私密读取。未连接券商。'
         elif k=='C26':
             status, reason = 1, '原卡采集和只读回读已核，切换来源空档、混源拒绝、查看身份隔离通过。复用 FN078 及 FN117 导入预览证据，已按授权免手机实机，双宽核对 600884 新浪原档及记忆错股恢复。板块关联和决策链尚缺真实成功回包，保留待集成。'
         elif k in ('FN105','FN108'):
@@ -5075,6 +5079,17 @@ def build():
             item['boardHoldProof']=hold_file
             if item['id']!='MD26':
                 item['basis']='上轮名单隔离、未判定与恢复已核。待真实同批候选及排除、风险依据，未以空档或负控签收。'
+    iso_file,isolation=receipt('authority-isolation')
+    require(isolation['viewerDenied']==['holdings?view=declared','paper','push-log?n=200','release/command']
+            and set(isolation['unchangedBooks'])=={'pool','pre'} and isolation['localMutedDeclaration']==100
+            and isolation['paperTrades']==isolation['pushCalls']==isolation['releaseQueue']==0
+            and [(v['entry'],v['width'],v['privateRowsRemoved'],v['role'],v['writes']) for v in isolation['views']]
+            ==[('/',1440,True,'view',0),('/m',390,True,'view',0)],'账户与发布隔离回读不符')
+    for item in result:
+        if item['id'] in ('C13','C35','SYS28'):
+            item['authorityIsolationProof']=iso_file
+        if item['id']=='C13':
+            item['basis']='双端跨页身份切换清旧、撤权、退出与迟到回包隔离。FD052 另核临时标识脱敏，不验证真实号码归属。'
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

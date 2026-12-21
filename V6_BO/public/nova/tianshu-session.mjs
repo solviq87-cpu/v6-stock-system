@@ -15,7 +15,21 @@ export function createTianshuSession({onExpired, ...options}={}){
   if(typeof document!=='undefined'&&document.body)document.body.textContent='登录状态已结束，正在打开安全验证…';
   location.replace(TIANSHU_AUTH_ENTRY);
  };
- client=createClient({...options,onUnauthorized:expire});
+ const retire=()=>{
+  if(retired)return;
+  retired=true;
+  client.invalidate();
+  // Preserve the new session. Require a fresh bootstrap, without replaying
+  // a pending write or looping reloads on conflicting authority snapshots.
+  if(typeof document!=='undefined'&&document.body){
+   document.body.textContent='当前权限已变化，请重新读取。';
+   const retry=document.createElement('button');
+   retry.type='button';retry.textContent='重新读取';
+   retry.onclick=()=>location.reload();
+   document.body.append(retry);
+  }
+ };
+ client=createClient({onReplacement:retire,...options,onUnauthorized:expire});
  // Refreshes may return an authoritative role even when price evidence
  // cannot be accepted. Retire the entire old view before any projection.
  async function api(path,options){
@@ -26,17 +40,7 @@ export function createTianshuSession({onExpired, ...options}={}){
   const next=route==='/api/state'?result?.sessionRole:route==='/api/lock/status'?result?.role:null;
   if(next==='edit'||next==='view'){
    if(role&&role!==next){
-    retired=true;
-    client.invalidate();
-    // Preserve the new session. Require a fresh bootstrap, without replaying
-    // a pending write or looping reloads on conflicting authority snapshots.
-    if(typeof document!=='undefined'&&document.body){
-     document.body.textContent='当前权限已变化，请重新读取。';
-     const retry=document.createElement('button');
-     retry.type='button';retry.textContent='重新读取';
-     retry.onclick=()=>location.reload();
-     document.body.append(retry);
-    }
+    retire();
     throw new DOMException('当前权限已变化','AbortError');
    }
    role=next;
