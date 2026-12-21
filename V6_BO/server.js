@@ -27558,7 +27558,11 @@ function handle(req, res, u, body) {
            ['snapshot','day'].some(k=>params.getAll(k).length!==1)||params.get('day').replace(/-/g,'')<focusDate))
           throw Error('请选择包含该日的收盘批次');
         const archived=params.has('snapshot')?closeScanRuntime.chart(code,params.get('day'),params.get('snapshot')):null;
+        if(params.has('snapshot')&&(!archived||archived.snapshotId!==params.get('snapshot')||
+           archived.quote?.code!==code||archived.quote.tradeDate!==params.get('day')))
+          throw Error('收盘批次已变更，请重新选择');
         const {rows,history}=archived||await detailBars(code);
+        const displayName=archived?(archived.quote.name||code):stockNameOf(code);
         if (!rows.length) return json(res, { ok: false, error: '暂无K线数据', code });
         if(require('./src/core/kline-source-continuity').dailySecurityIdentity(history,code)!=='matched')
           return json(res,{ok:false,code,error:'日线证券标识缺失或冲突，不能核对个股标注'});
@@ -27575,7 +27579,7 @@ function handle(req, res, u, body) {
         //    本次返回仍用本地已同步的数据（拉取要几秒，下次打开/刷新即最新）——
         //    面板上显示 syncedAt，让"数据是哪一刻的"看得见，不拿旧数据冒充实时。
         const canPaper = isEditorReq(req, mkTok);
-        if (canPaper && isReplica()) { try { pullPaperDownstream().catch(() => {}); } catch {} }
+        if (!archived && canPaper && isReplica()) { try { pullPaperDownstream().catch(() => {}); } catch {} }
         const mk = canPaper ? klineMarksOf(code, tail, true) : klineMarksOf(code, tail);
         // 用户 2026-10-14 要求「大单情况、洗盘还是出货都要显示」：拉当日四级资金流 + 量价判定
         // （klineFlowOf 自带 30s 节流缓存；失败只降级不阻断 K 线面板）
@@ -27589,12 +27593,12 @@ function handle(req, res, u, body) {
         let focus = null;
         if (focusDate) {
           const fi = tail.findIndex(r => String(r.date).replace(/-/g, '') === focusDate);
-          if (fi >= 0) focus = briefOfDay(tail, fi, mk, code, stockNameOf(code));
+          if (fi >= 0) focus = briefOfDay(tail, fi, mk, code, displayName);
         }
         const out = {
-          ok: true, code, name: archived?.quote?.name||stockNameOf(code), asOf: tail[tail.length - 1].date,
+          ok: true, code, name: displayName, asOf: tail[tail.length - 1].date,
           ...(archived?{closeSnapshotId:archived.snapshotId,historicalOnly:true,canTrade:false,canNotify:false}:{}),
-          ...chartFocus(history,tail.at(-1).date,code),
+          ...chartFocus(history,tail.at(-1).date,code,archived),
           ...(!focusDate?{currentQuote:detailQuote(code,history,Date.now())}:{}),
           replica: isReplica(), canSeePaper: !!canPaper,
           syncedAt: canPaper && isReplica() ? (_pullPaper.lastOkAt || null) : null,
@@ -27660,11 +27664,21 @@ function handle(req, res, u, body) {
     }
     return json(res, { ok: true, items }, req);
   }
-  function chartFocus(history,day,code){
+  function chartFocus(history,day,code,archive=null){
     const rows=history.rows.filter(r=>r.date<=day);
     const view=require('./src/core/stock-measurements').chartSeries({...history,rows},{code,session:measureSession});
     const focusBar=view.rows.at(-1);
     const checks=require('./src/core/live-fourteen-evidence'),now=Date.now();
+    // A retained chart owns its quote and bar hash. Neither a current
+    // publication nor a later cached supplement belongs to that generation.
+    if(archive){
+      const {quote,turnoverCheck,snapshotId}=archive;
+      const measured=quote?.code===code&&quote.tradeDate===day&&focusBar?.date===day
+        ?checks.delayedCloseMeasures(code,history,focusBar,[quote],now,measureSession,turnoverCheck):null;
+      return {levels:view.levels,levelReason:view.levelReason,focusBar,priceBasis:view.priceBasis,
+        ...(measured?{closeMeasures:{...measured,closeSnapshotId:snapshotId}}:{}),
+        historySource:history.src??history.source??null,historyReceivedAt:history.receivedAt??null};
+    }
     const poolMeasures=checks.archivedDailyMeasures(code,history,focusBar,
       {meta:S.ztReviewPoolMeta,rows:S.ztReviewPool},now);
     const closeMeasures=checks.marketCloseMeasures(code,history,focusBar,
@@ -29314,12 +29328,13 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         if(!query.snapshot)return detailBars(query.code);
         if(!closeScanRuntime)throw Error('收盘批次不可用');
         return closeScanRuntime.chart(query.code,query.date,query.snapshot);
-      }).then(({history,quote,benchmark,marketContext,turnoverCheck})=>{
+      }).then(chart=>{
         const {date,code}=query;
-        if(history?.rows?.at(-1)?.date!==date)return unavailable();
-        const focus=chartFocus(history,date,code);
-        if(quote||!focus.closeMeasures)focus.closeMeasures=require('./src/core/live-fourteen-evidence')
-          .delayedCloseMeasures(code,history,focus.focusBar,quote?[quote]:detailQuoteRows(code),Date.now(),measureSession,query.snapshot?turnoverCheck:undefined);
+        const {history,benchmark,marketContext}=chart;
+        if(history?.rows?.at(-1)?.date!==date||query.snapshot&&chart.snapshotId!==query.snapshot)return unavailable();
+        const focus=chartFocus(history,date,code,query.snapshot?chart:null);
+        if(!query.snapshot&&!focus.closeMeasures)focus.closeMeasures=require('./src/core/live-fourteen-evidence')
+          .delayedCloseMeasures(code,history,focus.focusBar,detailQuoteRows(code),Date.now(),measureSession);
         const reader=query.snapshot ? require('./src/server/repair-pattern-observation-reader').createRepairObservationReader({
           root:stockObservationOptions().observationRoot,closeReview:true
         }) : getRepairObservationReader();

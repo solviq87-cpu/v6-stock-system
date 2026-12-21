@@ -50,6 +50,24 @@ export function checkStockMarks(value,code,date,binding,editor){
  if(binding&&(binding.code!==code||date>binding.day||value.closeSnapshotId!==binding.snapshot||
     value.historicalOnly!==true||value.canTrade!==false||value.canNotify!==false))
   throw Error('标记与所选收盘批次不一致');
+ if(binding){
+  const m=value.closeMeasures;
+  // THS preserves original shares. Tencent may only report whole lots.
+  // Compare the candle to its own source, retaining both measurements.
+  const shares=m?.historySource==='ths'?m.historyVolumeShares:m?.volumeShares;
+  if(value.currentQuote!=null||value.flow!=null||value.flowObservation!=null||
+     value.poolMeasures!=null||value.dailyReview!=null||m!=null&&(
+      m.closeSnapshotId!==binding.snapshot||m.tradeDate!==date||date!==binding.day||
+      m.code!==code||m.historySource!==value.historySource||m.historyReceivedAt!==value.historyReceivedAt||
+      m.price!==value.focusBar.close||!Number.isSafeInteger(shares)||shares<=0||shares!==value.focusBar.volumeShares||
+      m.source!=='tencent'||m.scope!=='market-close'||!Number.isSafeInteger(m.volumeShares)||m.volumeShares<=0||
+      !['ths','tx'].includes(m.historySource)||
+      m.historySource==='ths'&&(m.volumeComparison!==(shares===m.volumeShares?'exact':'rounded-lots')||
+        shares!==m.volumeShares&&(m.volumeShares%100!==0||Math.abs(shares-m.volumeShares)>50||
+          shares===m.volumeShares+50&&(!(m.historyAmountYuan>0)||m.amountYuan!==Math.round(m.historyAmountYuan/10000)*10000)))||
+      m.delayedReceipt!==true||m.retrospective!==true||m.canTrade!==false||m.canNotify!==false||m.canTrain!==false))
+   throw Error('标记补充数据与所选收盘批次不一致');
+ }
  if(!editor&&(value.canSeePaper!==false||Object.hasOwn(value,'paper')))
   throw Error('标记读取权限已变化，请重新打开');
  return value;

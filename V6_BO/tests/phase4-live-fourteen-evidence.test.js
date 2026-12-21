@@ -651,3 +651,42 @@ test('only the original same-day recovered limit pool can support the research s
  pair[0].sector='其他';
  assert.equal(read(pair),null);
 });
+
+test('bound historical marks never borrow newer market, daily supplements or pool fields',async()=>{
+ const server=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
+ const source=server.slice(server.indexOf('  function chartFocus('),server.indexOf('  async function analyzeStock('));
+ const live=new Proxy({},{get(){throw Error('read from live generation');}});
+ const late=now+86400000;
+ const read=require('node:vm').runInNewContext(source+'\nchartFocus',{
+  require:require('node:module').createRequire(require.resolve('../server.js')),
+  S:live,em:live,measureSession:()=>true,Date:{now:()=>late}
+ });
+ const {history,row}=settledPair(),snapshot='a'.repeat(24);
+ const h={...history,receivedAt:late},quote={...row,receivedAt:late-1,canTrade:false,canNotify:false};
+ const archive={snapshotId:snapshot,quote};
+ const focus=read(h,date,code,archive);
+ assert.equal(focus.closeMeasures.closeSnapshotId,snapshot);
+ assert.equal(focus.closeMeasures.availableAt,late);
+ assert.equal(read(h,'2026-11-25',code,archive).closeMeasures,undefined);
+ assert.equal(read(h,date,code,{...archive,quote:{...quote,price:1}}).closeMeasures,undefined);
+ assert.equal(read(history,date,code,{...archive,quote:row}).closeMeasures,undefined);
+ const {checkStockMarks}=await import('../public/nova/stock-close-binding.mjs');
+ const accept=patch=>checkStockMarks({ok:true,code,asOf:date,closeSnapshotId:snapshot,canSeePaper:false,
+   historicalOnly:true,canTrade:false,canNotify:false,...focus,...patch},code,date,{code,day:date,snapshot},false);
+ assert.equal(accept({}).closeMeasures.price,10);
+ const ths={...focus.closeMeasures,historySource:'ths',volumeComparison:'rounded-lots',
+  historyVolumeShares:focus.focusBar.volumeShares+40};
+ const thsPage={historySource:'ths',closeMeasures:ths,focusBar:{...focus.focusBar,volumeShares:ths.historyVolumeShares}};
+ assert.equal(accept(thsPage).closeMeasures.historyVolumeShares,ths.historyVolumeShares);
+ assert.throws(()=>accept({...thsPage,focusBar:focus.focusBar}),/补充数据/);
+ assert.throws(()=>accept({...thsPage,closeMeasures:{...ths,volumeShares:ths.volumeShares+100}}),/补充数据/);
+ const half={...ths,historyVolumeShares:ths.volumeShares+50,historyAmountYuan:ths.amountYuan+100};
+ const halfPage={...thsPage,focusBar:{...focus.focusBar,volumeShares:half.historyVolumeShares},closeMeasures:half};
+ assert.equal(accept(halfPage).closeMeasures.historyVolumeShares,half.historyVolumeShares);
+ assert.throws(()=>accept({...halfPage,closeMeasures:{...half,historyAmountYuan:null}}),/补充数据/);
+ assert.throws(()=>accept({...thsPage,closeMeasures:{...ths,volumeComparison:'exact'}}),/补充数据/);
+ for(const field of ['flow','flowObservation','currentQuote','dailyReview','poolMeasures'])
+  assert.throws(()=>accept({[field]:{}}),/补充数据/);
+ for(const patch of [{closeSnapshotId:'b'.repeat(24)},{price:9},{historyReceivedAt:late+1},{canTrain:true},{code:'000586'}])
+  assert.throws(()=>accept({closeMeasures:{...focus.closeMeasures,...patch}}),/补充数据/);
+});

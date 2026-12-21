@@ -3341,6 +3341,31 @@ def build():
     for item in result:
         if item['id'] in ('C03','FD176'):
             item['extendedScanProof']=extended_file
+    retained_file,retained=receipt('retained-rules')
+    decisions=retained['decisions']
+    require(retained['snapshot']==extended['snapshot'] and retained['rawHash']==extended['rawHash']
+            and retained['day']==extended['day'] and retained['historicalOnly'] is True
+            and retained['completeForScope'] is False and retained['pushCalls']==0
+            and retained['excluded']==['000586'] and set(decisions)==set(extended['historyFiles'])-{'000586'}
+            and all(len(states)==6 and all(v is None or type(v) is bool for v in states) for states in decisions.values())
+            and retained['rules']==extended['rules']==[dict(id=i+1,hits=sum(r[i] is True for r in decisions.values()),
+                    misses=sum(r[i] is False for r in decisions.values()),unknown=sum(r[i] is None for r in decisions.values()))
+                    for i in range(6)],'独立六条件样本与原始输入或分母不符')
+    matches=sorted(c for c,r in decisions.items() if any(r))
+    for view in extended['views']:
+        require(view['kind']!='matches' or sorted(r['code'] for r in view['rows'])==matches==retained['matches'],
+                '独立复算与产品命中集合不符')
+        for r in view['rows']:
+            states=decisions[r['code']]
+            require(r['hit']==[i+1 for i,v in enumerate(states) if v is True] and
+                    r['unknown']==[i+1 for i,v in enumerate(states) if v is None],'逐股命中或未判定与页面不符')
+    require(retained['estimatedAmountCode'] in matches and
+            {(r['role'],r['route'],r['status'],r['locked']) for r in retained['readDenials']}==
+            {('edit','kline-marks',200,False),('view','kline-marks',200,False),
+             ('edit','research/strategy36',422,False),('view','research/strategy36',200,True)},'估算成交额越过实报门禁')
+    for item in result:
+        if item['id'] in ('C03','C06','FN015','STR01'):
+            item['retainedRulesProof']=retained_file
     board_file,board_case=receipt('pool-receipts')
     require(board_case['roster']==capital_case['roster'] and board_case['sourceDay']==capital_case['day']
             and board_case['physicalDevice'] is False and board_case['pushCalls']==0

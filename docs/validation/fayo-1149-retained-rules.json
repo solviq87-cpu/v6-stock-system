@@ -1,0 +1,334 @@
+{
+  "day": "2026-12-21",
+  "snapshot": "77ffbe63516d384061f9301d",
+  "rawHash": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+  "excluded": [
+    "000586"
+  ],
+  "rules": [
+    {
+      "id": 1,
+      "hits": 0,
+      "unknown": 6,
+      "misses": 24
+    },
+    {
+      "id": 2,
+      "hits": 5,
+      "unknown": 0,
+      "misses": 25
+    },
+    {
+      "id": 3,
+      "hits": 0,
+      "unknown": 30,
+      "misses": 0
+    },
+    {
+      "id": 4,
+      "hits": 0,
+      "unknown": 30,
+      "misses": 0
+    },
+    {
+      "id": 5,
+      "hits": 0,
+      "unknown": 20,
+      "misses": 10
+    },
+    {
+      "id": 6,
+      "hits": 9,
+      "unknown": 0,
+      "misses": 21
+    }
+  ],
+  "decisions": {
+    "000158": [
+      false,
+      false,
+      null,
+      null,
+      false,
+      false
+    ],
+    "000521": [
+      false,
+      false,
+      null,
+      null,
+      false,
+      false
+    ],
+    "000525": [
+      false,
+      false,
+      null,
+      null,
+      false,
+      false
+    ],
+    "000530": [
+      false,
+      false,
+      null,
+      null,
+      false,
+      false
+    ],
+    "000572": [
+      false,
+      false,
+      null,
+      null,
+      null,
+      true
+    ],
+    "000678": [
+      null,
+      true,
+      null,
+      null,
+      null,
+      false
+    ],
+    "000721": [
+      null,
+      false,
+      null,
+      null,
+      null,
+      true
+    ],
+    "000818": [
+      false,
+      false,
+      null,
+      null,
+      null,
+      false
+    ],
+    "002017": [
+      null,
+      false,
+      null,
+      null,
+      null,
+      true
+    ],
+    "002031": [
+      false,
+      false,
+      null,
+      null,
+      null,
+      true
+    ],
+    "002045": [
+      false,
+      false,
+      null,
+      null,
+      null,
+      true
+    ],
+    "002086": [
+      false,
+      false,
+      null,
+      null,
+      false,
+      false
+    ],
+    "002104": [
+      false,
+      false,
+      null,
+      null,
+      false,
+      false
+    ],
+    "002119": [
+      false,
+      false,
+      null,
+      null,
+      null,
+      true
+    ],
+    "002163": [
+      false,
+      false,
+      null,
+      null,
+      null,
+      true
+    ],
+    "002197": [
+      false,
+      true,
+      null,
+      null,
+      null,
+      false
+    ],
+    "002242": [
+      null,
+      false,
+      null,
+      null,
+      null,
+      false
+    ],
+    "002268": [
+      false,
+      false,
+      null,
+      null,
+      null,
+      true
+    ],
+    "002467": [
+      null,
+      true,
+      null,
+      null,
+      null,
+      false
+    ],
+    "002565": [
+      null,
+      false,
+      null,
+      null,
+      null,
+      false
+    ],
+    "002642": [
+      false,
+      true,
+      null,
+      null,
+      null,
+      false
+    ],
+    "002685": [
+      false,
+      false,
+      null,
+      null,
+      null,
+      false
+    ],
+    "002724": [
+      false,
+      false,
+      null,
+      null,
+      null,
+      true
+    ],
+    "600276": [
+      false,
+      false,
+      null,
+      null,
+      false,
+      false
+    ],
+    "600376": [
+      false,
+      false,
+      null,
+      null,
+      null,
+      false
+    ],
+    "600410": [
+      false,
+      false,
+      null,
+      null,
+      false,
+      false
+    ],
+    "600797": [
+      false,
+      true,
+      null,
+      null,
+      null,
+      false
+    ],
+    "600884": [
+      false,
+      false,
+      null,
+      null,
+      false,
+      false
+    ],
+    "603278": [
+      false,
+      false,
+      null,
+      null,
+      false,
+      false
+    ],
+    "603690": [
+      false,
+      false,
+      null,
+      null,
+      null,
+      false
+    ]
+  },
+  "matches": [
+    "000572",
+    "000678",
+    "000721",
+    "002017",
+    "002031",
+    "002045",
+    "002119",
+    "002163",
+    "002197",
+    "002268",
+    "002467",
+    "002642",
+    "002724",
+    "600797"
+  ],
+  "readDenials": [
+    {
+      "role": "edit",
+      "route": "kline-marks",
+      "status": 200,
+      "locked": false
+    },
+    {
+      "role": "edit",
+      "route": "research/strategy36",
+      "status": 422,
+      "locked": false
+    },
+    {
+      "role": "view",
+      "route": "kline-marks",
+      "status": 200,
+      "locked": false
+    },
+    {
+      "role": "view",
+      "route": "research/strategy36",
+      "status": 200,
+      "locked": true
+    }
+  ],
+  "estimatedAmountCode": "002045",
+  "historicalOnly": true,
+  "completeForScope": false,
+  "pushCalls": 0
+}

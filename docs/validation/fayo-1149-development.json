@@ -3183,6 +3183,7 @@
       "closeInputGapProof": "fayo-1149-close-input-gap.json",
       "partialScanProof": "fayo-1149-close-partial.json",
       "extendedScanProof": "fayo-1149-close-extended.json",
+      "retainedRulesProof": "fayo-1149-retained-rules.json",
       "poolReceiptProof": "fayo-1149-pool-receipts.json"
     },
     {
@@ -3218,6 +3219,7 @@
       "proof": "fayo-1149-stock-marks.json",
       "state": 1,
       "basis": "双端按真实回包逆序核对搜索和前导零，同股两日标注与日线逐日同批，观看无私有成交，结合原图表及逐根量价核验。历史报价时点按契约保留空值。",
+      "retainedRulesProof": "fayo-1149-retained-rules.json",
       "issuerPeriodProof": "fayo-1149-issuer-period.json"
     },
     {
@@ -3716,7 +3718,8 @@
       "signed": false,
       "proof": "fayo-1149-integrated.json",
       "state": 1,
-      "basis": "原抽屉指定日标记、同股同批及历史只读边界，空信号不推断命中"
+      "basis": "原抽屉指定日标记、同股同批及历史只读边界，空信号不推断命中",
+      "retainedRulesProof": "fayo-1149-retained-rules.json"
     },
     {
       "id": "FN016",
@@ -9203,7 +9206,8 @@
       "signed": false,
       "reviewProof": "fayo-1149-groups226.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "retainedRulesProof": "fayo-1149-retained-rules.json"
     },
     {
       "id": "STR02",
