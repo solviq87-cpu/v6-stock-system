@@ -25835,6 +25835,7 @@ function json(res, obj, req) {
       return;
     } catch { /* 落到下面的明文分支 */ }
   }
+  if (res.stockReadDenied?.()) return;
   res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
   res.end(s);
 }
@@ -27400,6 +27401,7 @@ function handle(req, res, u, body) {
     if([...u.searchParams.keys()].some(k=>u.searchParams.getAll(k).length!==1||
        (k==='token'?u.searchParams.get(k)!==req.__tok:!selectors.includes(k))))
       return rejectRead(400,'查询参数不明确或与当前会话不一致');
+    bindReadRole(req.__tok);
   }
   if (p === '/api/stock-news-risk' && req.method === 'GET') {
     res.setHeader('Cache-Control','no-store');
@@ -30118,7 +30120,9 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         sourceRows:Array.isArray(S.candidatePool)?S.candidatePool.length:null,
         truncated:Array.isArray(S.candidatePool)&&S.candidatePool.length>rows.length});
     } catch (e) {
-      return json(res, { ok:false, error:'策略归属统计暂不可用', items:{} }, 500);
+      if(res.stockReadDenied?.())return;
+      res.writeHead(500,{'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'策略归属统计暂不可用',items:{}}));
     }
   }
 

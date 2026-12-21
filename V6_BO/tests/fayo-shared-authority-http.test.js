@@ -227,3 +227,33 @@ test('original evidence reads reject mixed sessions and ambiguous identities wit
  assert.equal((await f.request(signal,'GET',null,f.viewerToken)).body.records,undefined);
  assert.equal((await f.request(signal)).body.ok,true);
 });
+
+test('RT024 RT052 recheck the original device before returning even small reports or delayed compression',async t=>{
+ const source=require('node:fs').readFileSync(require.resolve('../server.js'),'utf8');
+ const anchor="if (_gzipOn && s.length > 1024 &&";
+ const gzip="zlib.gzip(Buffer.from(s, 'utf8'), (err, buf) => {";
+ const serverSource=source.replace(anchor,`
+   if(_r?.headers?.['x-expire-test']==='plain')_tokens.delete(_r.__tok);
+   if(_r?.headers?.['x-expire-test']==='gzip')s+=' '.repeat(1200);
+   `+anchor).replace(gzip,gzip+`
+   if(_r?.headers?.['x-expire-test']==='gzip')_tokens.delete(_r.__tok);
+ `);
+ const f=await createOpenFixture({serverSource,count:0});
+ t.after(()=>f.close());
+ for(const url of ['/api/reference-strategy-stats','/api/learn-fused']){
+  for(const when of ['plain','gzip']){
+   const login=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'studio-fixture-admin',name:'fixture-admin'},'');
+   assert.ok(login.body.token);
+   const response=await fetch('http://127.0.0.1:'+f.port+url,{headers:{
+    Authorization:'Bearer '+login.body.token,'Accept-Encoding':when==='plain'?'identity':'gzip','X-Expire-Test':when
+   }});
+   const result=await response.json();
+   assert.equal(response.status,401);
+   assert.equal(result.locked,true);
+   for(const key of ['items','report','emp','la','closeReview'])assert.equal(result[key],undefined);
+  }
+  const retry=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'studio-fixture-admin',name:'fixture-admin'},'');
+  assert.ok(retry.body.token);
+  assert.equal((await f.request(url,'GET',null,retry.body.token)).body.ok,true);
+ }
+});
