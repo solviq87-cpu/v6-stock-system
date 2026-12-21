@@ -1,6 +1,6 @@
 import {deviceTiming} from './device-timing.mjs';
 import {paperMaintenanceMatches} from './paper-maintenance.mjs';
-import {accountReadbackRoute,writeAccount} from './account-write.mjs';
+import {accountReadbackRoute,writeAccount,holdingCheckLine} from './account-write.mjs';
 import {createStateRefreshQueue} from './client.js';
 import {privateChallenge,createLocalRenderQueue} from './ui.js';
 import {paperAuthorityResult,checkedRiskCoverage,checkedSettlement,declaredBookForReview,accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout,accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel,paperTrackingConfirmed} from './account-readout.mjs';
@@ -223,9 +223,7 @@ function holdings(ctx,risk=false) {
         try {
           const response=await mutation(ctx,'/api/holdings',{action:'check'},reload);
           if(ctx.signal?.aborted||session?.aborted||!editor(ctx))return;
-          if(response.ok!==true||!Number.isSafeInteger(response.fired)||response.fired<0||typeof response.time!=='string'||!/^([01]?\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(response.time))
-            throw new Error('巡检时间或触发数无效，请核对服务记录');
-          receipt.textContent='本次会话最近一次手工巡检 · 服务端时间 '+response.time+' · 触发 '+response.fired+' 项。仅统计符合提醒条件且未被静音或抑制的动作。零触发不能证明行情完整或没有风险。送达情况请查看投递追踪。';
+          receipt.textContent=holdingCheckLine(response);
           if(session)manualChecks.set(session,receipt.textContent);
           return {msg:'巡检完成 · 触发 '+response.fired+' 项'};
         } catch(error) {

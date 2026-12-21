@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-56.json': 'ee2a6f3cf5ffb779f368ef92eeed9594f77c7c474650b9c24010ad547e2f7aa4',
     'fayo-1149-signoff-55.json': 'ecbd961fd4e26a37ac7a5a2351b3a0e59090b68a471a32dd6aff579f837f50a3',
     'fayo-1149-signoff-54.json': 'e33c1bf6ee4a75dc2c5dd06fa70a16aa32ad2ac36dadcbb40c0ff71f792696fd',
     'fayo-1149-signoff-53.json': '962c3a0eec6e3c272bc1632d94d86cbe404f8cf817463655a046a604d41268fb',
@@ -5303,6 +5304,23 @@ def build():
         if item['id'] in ('POOL01','POOL10'):
             item['withdrawalProof']=withdrawal_file
             item['basis']='真实收盘行受控入池、单股撤回与恢复双端核对。仍需自然盘中同批入池、排除与风险原证据。'
+    inspection_file,inspection=receipt('frozen-inspection')
+    detail_file,detail=receipt('detail-inspection')
+    require(inspection['empty'] and inspection['viewerDenied'] and inspection['configUnchanged']
+            and inspection['privateChannel']==detail['privateChannel']=='unconfigured'
+            and not inspection['notifications'] and not detail['delivered'] and detail['posts']==2
+            and [(v['entry'],v['width'],v['interceptedMissing']) for v in inspection['checks']]==
+                [('/',1440,'fired'),('/m',390,'time')]
+            and all(v['serverWrites']==1 and v['canceledWrites']==0 for v in inspection['checks'])
+            and [(v['width'],v['missingRejected']) for v in detail['rows']]==[(390,'fired'),(1440,'time')]
+            and all(v['cards']==['C09','C08','C07'] and v['priorCleared'] and type(v['fired']) is int
+                    and v['fired']==0 and re.fullmatch(r'([01]?[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]',v['time'])
+                    for v in inspection['checks']+detail['rows'])
+            and all(v['time'] in v['display'] and '触发 0 项' in v['display'] for v in detail['rows']),
+            '巡检回执及跨卡展示证据不完整')
+    for item in result:
+        if item['id'] in ('C07','C08','C09','FN032','FD114','FD115','UI12'):
+            item['manualInspectionProof']=[inspection_file,detail_file]
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

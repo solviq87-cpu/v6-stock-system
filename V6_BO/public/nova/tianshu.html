@@ -1184,6 +1184,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
       <article class="card">
         <div class="card-head"><span class="card-id p0">C07</span><span class="card-title">自动推送偏好</span>
           <span class="stamp" id="prefStamp">设置未读取</span></div>
+        <p class="small muted" role="status" id="riskReceipt07" hidden></p>
 
         <div class="switch-row">
           <div class="grow"><b>自动推送总开关</b>
@@ -1316,6 +1317,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
       <article class="card">
         <div class="card-head"><span class="card-id p0">C08</span><span class="card-title">持仓资产簿</span>
           <span class="stamp warn">演示持仓</span></div>
+        <p class="small muted" role="status" id="riskReceipt08" hidden></p>
         <div style="overflow-x:auto">
         <table><thead><tr><th>持仓（演示）</th><th class="r">成本价</th><th class="r hide-m">选中价</th><th class="r">现价</th><th class="r">浮动盈亏</th><th>状态</th></tr></thead>
         <tbody id="holdingRows"></tbody></table>
@@ -1339,7 +1341,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
             <dt>当前总仓位</dt><dd class="warn" id="riskExposure">—</dd>
           </dl>
           <button class="btn primary" id="riskCheck" style="margin-top:14px">立即巡检并提醒</button>
-          <p class="small muted" style="margin-top:10px" id="riskResult">巡检结果与检测中心联动；触发风险走飞书 P0 优先通道。</p>
+          <p class="small muted" style="margin-top:10px" id="riskResult" role="status">巡检结果与检测中心联动；触发风险走飞书 P0 优先通道。</p>
           <div id="riskAlerts" style="margin-top:10px"></div>
           <div class="card-src">数据入口：TianShuAPI.risk() · 后端路径待核 · nova 映射 assets/risk</div>
         </article>
@@ -3833,14 +3835,16 @@ window.TIANSHU_CLUES = [
         return envelope({ warnings:env.data.risk.warnings, alerts:env.data.risk.alerts,
           note:"已读取真实风控状态；未触发巡检提醒（需确认后才执行 check）", raw:env.data.raw }, "ok");
       });
+      if(watchContext.role!=="edit")return Promise.resolve(envelope(null,"error",{code:"READ_ONLY",message:"巡检需要编辑权限"}));
       return livePost(CFG.endpoints.holdings,{action:"check"},"riskCheck()")
         .then(function(r){
           if(r.status==="error")return r;
-          return API.risk().then(function(env){
-            if(env.status==="error")return env;
-            return envelope({ warnings:env.data.risk.warnings, alerts:env.data.risk.alerts,
-              note:"巡检已执行，警告数与提醒以后端风控为准", check:r.data, raw:env.data.raw },"ok");
-          });
+          try{
+            var line=watchContract.holdingCheckLine(r.data);
+            return envelope({check:r.data,note:line},"ok");
+          }catch{
+            return envelope(null,"error",{code:"UNCONFIRMED",message:"巡检回执不完整，请先核对投递追踪，勿重复提交"});
+          }
         });
     },
     diagnosticsRun: function(i){
@@ -5050,6 +5054,7 @@ function openPaperBook(maintenance){
 function applyQuoteData(data){
   if(!data)return;
   if(isLive()){
+    if(data.raw?.sessionRole!=="edit")showHoldingCheck("");
     if(data.raw?.sessionRole!=="edit"&&_mkt.raw?.sessionRole!==data.raw?.sessionRole){resetReads(["C24","C26"]);SIM=null;renderPaperSummary(null);
       RISK=null;_risk={};HOLDINGS=[];
       for(const id of ["holdingRows","homeHoldings","riskAlerts","riskResult","riskCapital","riskSingleCap","riskTotalCap","riskExposure"])$("#"+id).textContent="";
@@ -6083,24 +6088,39 @@ $("#homeHoldings").innerHTML=HOLDINGS.length?HOLDINGS.map(function(h){
   });
 }).join(""):"<div class='state-box'>持仓为空或未接通：暂无数据，不以演示持仓填充。</div>";
 fitAllTracks();
+function showHoldingCheck(line){
+  for(const id of ["riskResult","riskReceipt07","riskReceipt08"]){
+    var node=$("#"+id);
+    node.textContent=line;
+    node.hidden=!line;
+  }
+}
 $("#riskCheck").addEventListener("click",function(){
+  if(isLive()&&!editorMenu()){showHoldingCheck("");toast("巡检需要编辑权限");return}
   var btn=this;
   openModal("立即巡检并提醒","<p>"+(isLive()?
     "将调用真实持仓巡检（/api/holdings action=check），触发条件时可能按原规则发送飞书提醒。确认执行？":
     "演示模式只模拟巡检，不发送。")+"</p>",
     isLive()?"确认巡检（live）":"确认巡检（模拟）",async function(){
+    if(btn.disabled)return;
     btn.disabled=true;btn.textContent="巡检中…";
-    var env=await TianShuAPI.riskCheck(true);
-    btn.disabled=false;btn.textContent="立即巡检并提醒";
-    if(env.status==="error"){
-      $("#riskResult").innerHTML="<span class='warn'>巡检未接通</span>："+esc(env.error.message);
-      toast(env.error.message);return;
+    if(isLive())showHoldingCheck("正在巡检申报持仓…");
+    try{
+      var env=await TianShuAPI.riskCheck(true);
+      if(isLive()){
+        if(!editorMenu()){showHoldingCheck("");return}
+        if(env.status==="error"){
+          showHoldingCheck("巡检结果未确认，请先核对投递追踪，勿重复提交。");
+          toast(env.error.message);return;
+        }
+        showHoldingCheck(env.data.note);
+        toast("巡检完成 · 触发 "+env.data.check.fired+" 项");
+      }else{
+        $("#riskResult").textContent="模拟巡检 · "+env.data.warnings+" 项警告（未发送）";
+      }
+    }finally{
+      btn.disabled=false;btn.textContent="立即巡检并提醒";
     }
-    var w=env.data.warnings;
-    $("#riskResult").innerHTML="巡检完成（"+(isLive()?"真实接口":"模拟")+" · "+clock(new Date())+"）："+
-      (typeof w==="number"?"<span class='warn'>"+w+" 项警告</span>":"警告数未知")+
-      "。"+esc(env.data.note||"结果以后端风控为准。");
-    toast("风控巡检完成："+(typeof w==="number"?w+" 项警告":"警告数未知")+(isLive()?"":"（模拟）"));
   },true);
 });
 

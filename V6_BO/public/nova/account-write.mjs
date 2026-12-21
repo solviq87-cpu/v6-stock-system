@@ -11,6 +11,13 @@ function rejected(data, toggle = false) {
   return Boolean(payloadRejection(envelope));
 }
 
+export function holdingCheckLine(response){
+  if(response?.ok!==true||rejected(response)||response.partial||response.hidden||response.readOnly||response.needPassword||
+     !Number.isSafeInteger(response.fired)||response.fired<0||typeof response.time!=='string'||!/^([01]?\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(response.time))
+    throw new Error('巡检时间或触发数无效，请核对服务记录');
+  return '本次会话最近一次手工巡检 · 服务端时间 '+response.time+' · 触发 '+response.fired+' 项。仅统计符合提醒条件且未被静音或抑制的动作。零触发不能证明行情完整或没有风险。送达情况请查看投递追踪。';
+}
+
 // Native routes accept nested holdings and pool/pre accounts. Check the
 // authoritative GET independently of the mutation receipt and UI refresh.
 const holdings = '/api/holdings';

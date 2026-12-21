@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 729,
+  "signed": 732,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-56.json": "ee2a6f3cf5ffb779f368ef92eeed9594f77c7c474650b9c24010ad547e2f7aa4",
     "fayo-1149-signoff-55.json": "ecbd961fd4e26a37ac7a5a2351b3a0e59090b68a471a32dd6aff579f837f50a3",
     "fayo-1149-signoff-54.json": "e33c1bf6ee4a75dc2c5dd06fa70a16aa32ad2ac36dadcbb40c0ff71f792696fd",
     "fayo-1149-signoff-53.json": "962c3a0eec6e3c272bc1632d94d86cbe404f8cf817463655a046a604d41268fb",
@@ -60,8 +61,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 729,
-    "候选完成": 229,
+    "正式签收": 732,
+    "候选完成": 226,
     "已完成开发、等待集成": 112,
     "已完成开发、等待交易时段验证": 15,
     "仍需实际开发": 80,
@@ -640,7 +641,7 @@
       ]
     }
   },
-  "candidateVerified": 229,
+  "candidateVerified": 226,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3635,7 +3636,11 @@
       "state": 2,
       "basis": "原代码完整待集成",
       "isolatedSessionTransitionProof": "fayo-1149-session-transition.json",
-      "watchCapacityProof": "fayo-1149-watch-capacity.json"
+      "watchCapacityProof": "fayo-1149-watch-capacity.json",
+      "manualInspectionProof": [
+        "fayo-1149-frozen-inspection.json",
+        "fayo-1149-detail-inspection.json"
+      ]
     },
     {
       "id": "C08",
@@ -3649,7 +3654,11 @@
       "state": 1,
       "basis": "临时双端以真实历史价申报，跨页更改资本后拒绝旧草稿，暂停与恢复按布尔回读。缺价不报安全，巡检零触发，两模拟账不变，无券商操作或实发。",
       "isolatedSessionTransitionProof": "fayo-1149-session-transition.json",
-      "isolatedDeclaredEntryProof": "fayo-1149-declared-entry.json"
+      "isolatedDeclaredEntryProof": "fayo-1149-declared-entry.json",
+      "manualInspectionProof": [
+        "fayo-1149-frozen-inspection.json",
+        "fayo-1149-detail-inspection.json"
+      ]
     },
     {
       "id": "C09",
@@ -3663,7 +3672,11 @@
       "state": 1,
       "basis": "临时双端以真实历史价申报，跨页更改资本后拒绝旧草稿，暂停与恢复按布尔回读。缺价不报安全，巡检零触发，两模拟账不变，无券商操作或实发。",
       "isolatedSessionTransitionProof": "fayo-1149-session-transition.json",
-      "isolatedDeclaredEntryProof": "fayo-1149-declared-entry.json"
+      "isolatedDeclaredEntryProof": "fayo-1149-declared-entry.json",
+      "manualInspectionProof": [
+        "fayo-1149-frozen-inspection.json",
+        "fayo-1149-detail-inspection.json"
+      ]
     },
     {
       "id": "C10",
@@ -4374,10 +4387,15 @@
     },
     {
       "id": "FN032",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-risk-workflow.json",
       "state": 1,
-      "basis": "双宽原巡检取消、确认与零触发，三条历史报价不作实时判断，不证明通知送达"
+      "basis": "双宽原巡检取消、确认与零触发，三条历史报价不作实时判断，不证明通知送达",
+      "manualInspectionProof": [
+        "fayo-1149-frozen-inspection.json",
+        "fayo-1149-detail-inspection.json"
+      ],
+      "signoff": "fayo-1149-signoff-56.json"
     },
     {
       "id": "FN033",
@@ -6311,17 +6329,27 @@
     },
     {
       "id": "FD114",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-holding-check.json",
       "state": 1,
-      "basis": "空申报原巡检双宽实读，三卡共用服务端时间与整数零，缺字段清旧值，未发送通知"
+      "basis": "空申报原巡检双宽实读，三卡共用服务端时间与整数零，缺字段清旧值，未发送通知",
+      "manualInspectionProof": [
+        "fayo-1149-frozen-inspection.json",
+        "fayo-1149-detail-inspection.json"
+      ],
+      "signoff": "fayo-1149-signoff-56.json"
     },
     {
       "id": "FD115",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-holding-check.json",
       "state": 1,
-      "basis": "空申报原巡检双宽实读，三卡共用服务端时间与整数零，缺字段清旧值，未发送通知"
+      "basis": "空申报原巡检双宽实读，三卡共用服务端时间与整数零，缺字段清旧值，未发送通知",
+      "manualInspectionProof": [
+        "fayo-1149-frozen-inspection.json",
+        "fayo-1149-detail-inspection.json"
+      ],
+      "signoff": "fayo-1149-signoff-56.json"
     },
     {
       "id": "FD116",
@@ -10826,7 +10854,11 @@
       "id": "UI12",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "manualInspectionProof": [
+        "fayo-1149-frozen-inspection.json",
+        "fayo-1149-detail-inspection.json"
+      ]
     },
     {
       "id": "UI13",

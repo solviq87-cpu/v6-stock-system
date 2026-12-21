@@ -22,7 +22,11 @@ def check(browser,base,password,root):
     def manual():
         box=page.locator('#fy-manual-risk-original')
         expect(box).to_have_count(1)
+        # Wait for the original book before expanding the asynchronously mounted workbench.
+        button=box.get_by_role('button',name='立即巡检',exact=True,include_hidden=True)
+        expect(button).to_be_attached()
         if box.get_attribute('open') is None:box.locator('summary').first.click()
+        expect(button).to_be_visible(timeout=5000)
         return box
     def initiate(box):
         box.get_by_role('button',name='立即巡检',exact=True).click()
