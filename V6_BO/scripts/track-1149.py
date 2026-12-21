@@ -2760,6 +2760,12 @@ def build():
             and all(r['recovered'] and r['invalidJournalRejected'] and r['digest']==state['eventFingerprint']
                     if r['role']=='edit' else not r['requests'] for r in shadow['browser']),'晚到行情与影子研究边界不符')
     partial['SYS40']=shadow_file
+    file218,d218=receipt('runtime218')
+    require(d218['live'] is False and d218['pushCalls']==d218['writes']==0
+            and d218['denied']==['anonymous','view']
+            and d218['receipts']==[dict(method=method,overall='needs-data',model='disabled',
+                current=dict(status='needs-data',sourceDay=None,captureDays=0,nextAction='provide-current-day-authorized-source'))
+                for method in ('GET','POST')],'RT075 空档案被误报为就绪或权限失效')
     file217,d217=receipt('fusion217')
     c217,r217=d217['counts'],d217['report']
     a217=r217['audit']
@@ -3008,7 +3014,9 @@ def build():
             entry['reviewProof']=risk_file
         elif k=='RT052':
             entry['reviewProof']=file215
-        elif k in ('FN011','FN099','FN101','C32','RT075'):
+        elif k=='RT075':
+            entry['reviewProof']=file218
+        elif k in ('FN011','FN099','FN101','C32'):
             entry['reviewProof']=learning_file
         elif k in ('STR04','STR05','STR09'):
             entry['reviewProof']='fayo-1149-strategy-scope.json'

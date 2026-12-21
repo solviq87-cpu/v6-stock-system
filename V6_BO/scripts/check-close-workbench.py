@@ -19,7 +19,7 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def launch(directory, quotes, observations, breadth, port, financial=False, *, intraday=False, integrated=False, measure_wash=False, restored=False, radar_input=False):
+def launch(directory, quotes, observations, breadth, port, financial=False, *, intraday=False, integrated=False, measure_wash=False, restored=False, radar_input=False, research_preflight=False):
     for name in ['public', 'src', 'config', 'scripts', 'strategies', 'server']:
         shutil.copytree(ROOT / name, directory / name)
     for source in [*ROOT.glob('*.js'), ROOT / 'package.json', ROOT / 'package-lock.json']:
@@ -39,6 +39,9 @@ def launch(directory, quotes, observations, breadth, port, financial=False, *, i
                TZ='Asia/Shanghai', V6_ISOLATED_BOOT_SMOKE='1',
                V6_STOCK_OBSERVATIONS_DIR=str(directory / 'observations'),
                V6_ORDER_ACCOUNTS_DIR=str(directory / 'accounts'))
+    if research_preflight:
+        assert measure_wash and not (integrated or intraday or restored)
+        env['V6_FACTOR_AGENT_CONFIG_FILE']=str(directory/'private-research'/'agent.json')
     if quotes is not None:
         env.update(V6_REVIEW_QUOTES_FILE=str(quotes / 'quotes.json'), V6_LOCAL_BREADTH_DIR=str(breadth))
         shutil.copytree(observations, directory / 'observations')

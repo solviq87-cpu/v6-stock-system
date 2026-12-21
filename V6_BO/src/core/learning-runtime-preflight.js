@@ -88,8 +88,17 @@ async function inspectLearningRuntime({probeModel=false,now=Date.now(),env=proce
    ['preview-ready','needs-data','unchanged'].includes(preview.status)?preview.status:'blocked';
   let nextAction=actions.has(preview.nextAction)?preview.nextAction:'audit-private-research-artifacts-before-retry';
   if(status==='unchanged'){
+   // The agent validated the frozen receipts under its journal guard.
+   // Once today is frozen only observation can proceed. Capture readiness
+   // does not check historical provider, dataset or price-basis continuity.
+   const today=new Date(now+8*3600000).toISOString().slice(0,10);
+   const frozen=fs.existsSync(safeNew(path.join(config.cycle.captureDir,'receipt-'+today+'.json')));
    let ready=false;
-   for(const mode of ['capture','observe'])try{if(checkSource(config.cycle,mode,now).status==='ready')ready=true;}catch{}
+   if(!frozen){
+    try{ready=checkSource(config.cycle,'capture',now).status==='ready';}
+    catch{/* Missing picks can still allow observation of earlier captures. */}
+   }
+   if(!ready&&fs.existsSync(config.cycle.historyFile))ready=checkSource(config.cycle,'observe',now).status==='ready';
    if(!ready){status='needs-data';nextAction='provide-current-day-authorized-source';}
   }
   report.current={status,nextAction,sourceDay:typeof preview.sourceDay==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(preview.sourceDay)?preview.sourceDay:null,captureDays:Number.isSafeInteger(preview.captureDays)&&preview.captureDays>=0?preview.captureDays:null};

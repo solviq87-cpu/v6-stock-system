@@ -57,6 +57,12 @@ export function projectLearningRuntime(data,clock,probe=false){
   '最近研究周期 · '+(lastCompleted?clock(r.lastRun.checkTime)+' · 研究周期已记录，尚未认证':r.lastRun?'最近记录未确认周期完成':'无记录'),
   priorCheck(r.lastSuccessfulCheck,clock),...capacityFacts(r.capacity)
  ];
+ if(r.configuration?.status==='configured'){
+  const {sourceDay,captureDays,status}=r.current??{};
+  evidence.push('来源交易日 · '+(typeof sourceDay==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(sourceDay)?sourceDay:'未核实'),
+   '冻结信号天数 · '+(count(captureDays)?captureDays:'未核实'));
+  if(status==='unchanged')evidence.push('计划未变化 · 未重复执行');
+ }
  if(actions.has(r.nextAction))evidence.push('下一步 · '+actions.get(r.nextAction));
  const insufficient=r.overall!=='ready-for-research'||(probe&&r.model.status!=='verified');
  return {evidence,issue:insufficient?(probe?model+' · '+label:label):null};
