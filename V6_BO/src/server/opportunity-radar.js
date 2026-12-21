@@ -6,7 +6,7 @@ const {createHash} = require('node:crypto');
 const {discoveryRuleFacts}=require('../core/discovery-rule-facts');
 const journal = require('../core/production-signal-journal');
 const evidence = require('../core/signal-evidence-chain');
-const {quoteUseEligibility,quoteSourceIsLiveObservation,fundsObservationView} = require('../core/quote-observation-view');
+const {quoteUseEligibility,baseQuoteEligibility,quoteSourceIsLiveObservation,fundsObservationView} = require('../core/quote-observation-view');
 const {publicSignals} = require('../core/intraday-discoveries');
 const {projectRadarScan,createRadarRunLog}=require('../core/radar-scan-readout');
 const {projectPublicStrategyReview}=require('../core/radar-public-strategy-review');
@@ -179,7 +179,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
     entries.set(entryKey(next),{...next,stateEvidenceId:row.signalId});
     return true;
   }
-  function observe({signals=[],candidates=[],observations=[],quotes=[],publicOnly=false,newsReview=()=>({status:'unknown'}),now=clock(),ruleExecution=null,scanEvidence=null}={}) {
+  function observe({signals=[],candidates=[],observations=[],quotes=[],publicOnly=false,newsReview=()=>({status:'unknown'}),now=clock(),ruleExecution=null,scanEvidence=null,baseCodes=null}={}) {
     const day=dayOf(now);restore(day);let changed=false;
     const byQuote=new Map(),duplicates=new Set();
     for(const quote of quotes){
@@ -349,9 +349,15 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
         }
       }catch{failures.add(code);}
     }
-    let qualified=0,firstQuoteAt=null,lastQuoteAt=null;
+    let qualified=0,baseOnly=0,firstQuoteAt=null,lastQuoteAt=null;
     for(const q of byQuote.values()){
-      if(!/^\d{6}$/.test(q?.code||'')||duplicates.has(q.code)||!quoteUseEligibility(q,now).canNotify)continue;
+      if(!/^\d{6}$/.test(q?.code||'')||duplicates.has(q.code))continue;
+      if(!quoteUseEligibility(q,now).canNotify){
+        // This count reconciles research computations only. Never feed the
+        // instant quote count, span, notification gate or valid-empty path.
+        if(publicOnly&&baseCodes?.has(q.code)&&baseQuoteEligibility(q,now).screeningEligible)baseOnly++;
+        continue;
+      }
       qualified++;
       firstQuoteAt=firstQuoteAt===null?q.quoteAt:Math.min(firstQuoteAt,q.quoteAt);
       lastQuoteAt=lastQuoteAt===null?q.quoteAt:Math.max(lastQuoteAt,q.quoteAt);
@@ -361,7 +367,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
     scanReceipt={day,checkedAt:now,received:quotes.length,qualified,scope:'original-monitor-input',fullMarketCertified:false,
       scanEvidence:scanEvidence&&typeof scanEvidence==='object'&&!Array.isArray(scanEvidence)?scanEvidence:null,
       ...(publicOnly?{firstQuoteAt,lastQuoteAt,spanMs:qualified?lastQuoteAt-firstQuoteAt:null}:{})};
-    if(publicOnly){publicScanReceipt={...scanReceipt,ruleExecution};try{runLog.recordBatch(publicScanReceipt);}catch{ /* optional readout never blocks observation */ }}
+    if(publicOnly){publicScanReceipt={...scanReceipt,ruleExecution,...(baseOnly?{baseOnly}:{})};try{runLog.recordBatch(publicScanReceipt);}catch{ /* optional readout never blocks observation */ }}
     return changed;
   }
   // Associate only exact original signal identities before public/private card merging.

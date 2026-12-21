@@ -7557,7 +7557,7 @@ function observePublicRadarQuotes(quotes,scope,publication=null,preparedBatch=nu
    for(const q of rows)counts.set(q.code,(counts.get(q.code)||0)+1);
    const {createRuleChecks,createRadarRuleBatch}=require('./src/core/radar-rule-execution');
    const ruleBatch=createRadarRuleBatch(rows.length),reportedDuplicates=new Set(),recordedModes=new Map();let ruleReceiptValid=true;
-   const recordRuleReceipt=(code,mode,checks)=>{try{ruleBatch.record(code,mode,checks);recordedModes.set(code,mode);}catch{ruleReceiptValid=false;}};
+   const recordRuleReceipt=(code,mode,checks)=>{try{ruleBatch.record(code,mode,checks);recordedModes.set(code,{mode,checks});}catch{ruleReceiptValid=false;}};
    for(const q of rows){if(counts.get(q.code)!==1){if(!reportedDuplicates.has(q.code)){reportedDuplicates.add(q.code);recordRuleReceipt(q.code,'duplicate');}continue;}
     if(q.sourceConflict===true&&radarQueueClock(q,now)&&
        q.quoteAt>=(_radarEvaluatedQuotes.get(q.code)?.quoteAt||0)){
@@ -7585,10 +7585,12 @@ function observePublicRadarQuotes(quotes,scope,publication=null,preparedBatch=nu
     const boardReason=boardRisk.blocked?'原硬风险：已知四连板及以上，排除正式推荐；保留市场研究观察':boardRisk.status==='unknown'?'连续板高证据待核验，未认证低板安全':null;
     _radarPublicObservations.set(q.code,{...q,boardRiskEvidence:boardRisk,ts:now,type:matches.map(m=>m.label).join(' / '),publicMarketDiscovery:true,logic:matches.map(m=>m.reason).join('；'),risk:[...matches.map(m=>m.risk),boardReason].filter(Boolean).join('；'),invalidWhen:matches.map(m=>m.invalidWhen).filter(Boolean).join('；'),matchedStrategies:matches.map(m=>({id:m.id,label:m.label,family:m.family})),observationSignature:matches.map(m=>m.id).sort().join('|')+'|board-risk:'+boardRisk.status+(boardRisk.blocked?':'+boardRisk.maximumKnownConsecutive:''),conditionEvidence:[],strategyVersion:productionSignalVersion()});
    }
-   const observations=selected.map(code=>_radarPublicObservations.get(code)).filter(Boolean),changed=opportunityRadar().observe({observations,quotes:rows,publicOnly:true,newsReview:reviewRecommendationNews,now,ruleExecution:ruleReceiptValid?ruleBatch.finish():null,scanEvidence:S.candidateScanReceipt?.scanEvidence??null});
+   const baseCodes=new Set(selected.filter(code=>selectedGroups.get(code)?.baseScan&&
+     ['evaluated','reused','older-quote'].includes(recordedModes.get(code)?.mode)));
+   const observations=selected.map(code=>_radarPublicObservations.get(code)).filter(Boolean),changed=opportunityRadar().observe({observations,quotes:rows,publicOnly:true,baseCodes,newsReview:reviewRecommendationNews,now,ruleExecution:ruleReceiptValid?ruleBatch.finish():null,scanEvidence:S.candidateScanReceipt?.scanEvidence??null});
    const finishedAt=Date.now();
    if(ruleReceiptValid&&recordedModes.size===selected.length){
-    for(const [code,mode] of recordedModes)_radarPublicationCoverage?.record(code,selectedGroups.get(code),mode,finishedAt);
+    for(const [code,{mode,checks}] of recordedModes)_radarPublicationCoverage?.record(code,selectedGroups.get(code),mode,finishedAt,checks);
    }else _radarPublicationCoverage?.abandon(finishedAt);
    // An overflow can interrupt this consumer while it yields. Enqueuing or
    // abandoning a retry is not recovery; a completed observation is.

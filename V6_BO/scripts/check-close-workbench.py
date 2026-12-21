@@ -19,7 +19,7 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def launch(directory, quotes, observations, breadth, port, financial=False, *, intraday=False, integrated=False, measure_wash=False, restored=False):
+def launch(directory, quotes, observations, breadth, port, financial=False, *, intraday=False, integrated=False, measure_wash=False, restored=False, radar_input=False):
     for name in ['public', 'src', 'config', 'scripts', 'strategies', 'server']:
         shutil.copytree(ROOT / name, directory / name)
     for source in [*ROOT.glob('*.js'), ROOT / 'package.json', ROOT / 'package-lock.json']:
@@ -75,6 +75,21 @@ def launch(directory, quotes, observations, breadth, port, financial=False, *, i
             assert code.count(signature)==1
             code=code.replace(signature, signature+"require('node:fs').appendFileSync('wash-events', '"+event+";');")
         source.write_text(code)
+    if radar_input:
+        # Only the temporary copy accepts this one original public receipt.
+        # Do not recommit, ingest prices, reset receipt clocks or restart a collector.
+        assert measure_wash and env['V6_ISOLATED_BOOT_SMOKE']=='1' and directory.resolve()!=ROOT.resolve()
+        with (directory/'server.js').open('a') as stream:
+            stream.write("""
+const readRadarBatch=setInterval(()=>{
+ if(!fs.existsSync('radar-input.json'))return;
+ clearInterval(readRadarBatch);
+ const x=JSON.parse(fs.readFileSync('radar-input.json','utf8')),age=Date.now()-x.at;
+ if(x.snapshotVersion!==require('./src/server/market-snapshot-runtime').snapshotVersionOf(x)||
+   !Number.isSafeInteger(x.at)||age<=15000||age>600000||x.rows.some(r=>r.quoteAt>x.at||r.receivedAt>x.at))return;
+ observePublicRadarQuotes(x.rows,'all-market-publication',{receivedAt:x.at,snapshotVersion:x.snapshotVersion});
+},100);
+""")
     process = subprocess.Popen(['node', 'server.js'], cwd=directory, env=env,
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return process, password

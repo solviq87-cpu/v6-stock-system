@@ -32,15 +32,16 @@ function createRadarRuleBatch(received){
 function projectRuleBatch(value,receipt){
  if(!value||value.scope!=='original-public-sub-batch-rule-execution'||!validCount(value.receivedRows)||value.receivedRows!==receipt?.received||!validCount(value.distinctSecurities)||value.distinctSecurities>value.receivedRows||!value.modes||!MODES.every(k=>validCount(value.modes[k]))||MODES.reduce((n,k)=>n+value.modes[k],0)!==value.distinctSecurities||!Array.isArray(value.rules)||value.rules.length!==RULES.length)return null;
  const evaluated=value.modes.evaluated,reused=value.modes.reused;
+ const baseOnly=Object.hasOwn(receipt,'baseOnly')?receipt.baseOnly:0;
  // Every original row must be represented. Duplicate securities consume two
  // rows and no qualified slot; older quotes passed the original quote gate.
- if(!validCount(receipt.qualified)||receipt.qualified>receipt.received||
+ if(!validCount(receipt.qualified)||!validCount(baseOnly)||receipt.qualified+baseOnly>receipt.received||
     value.distinctSecurities+value.modes.duplicate!==value.receivedRows||
-    evaluated+reused+value.modes['older-quote']!==receipt.qualified)return null;
+    evaluated+reused+value.modes['older-quote']!==receipt.qualified+baseOnly)return null;
  const keys=['matched','checkedNoHit','notChecked','reusedMatched','reusedCheckedNoHit','reusedNotChecked','reusedUnknown'];
  const rows=[];
  for(const id of RULES){const matches=value.rules.filter(r=>r?.id===id);const r=matches[0];if(matches.length!==1||!keys.every(k=>validCount(r[k]))||r.matched+r.checkedNoHit+r.notChecked!==evaluated||r.reusedMatched+r.reusedCheckedNoHit+r.reusedNotChecked+r.reusedUnknown!==reused)return null;rows.push({id,...Object.fromEntries(keys.map(k=>[k,r[k]]))});}
- return {scope:value.scope,receivedRows:value.receivedRows,distinctSecurities:value.distinctSecurities,modes:Object.fromEntries(MODES.map(k=>[k,value.modes[k]])),rules:rows,
+ return {scope:value.scope,...(baseOnly?{baseOnly}:{}),receivedRows:value.receivedRows,distinctSecurities:value.distinctSecurities,modes:Object.fromEntries(MODES.map(k=>[k,value.modes[k]])),rules:rows,
   patternExecution:projectPatternBatch(value.patternExecution,value.modes)};
 }
 module.exports={RULES,createRuleChecks,markRule,createRadarRuleBatch,projectRuleBatch};

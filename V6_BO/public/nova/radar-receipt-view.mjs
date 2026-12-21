@@ -71,8 +71,10 @@ function executionLines(b){
  const r=b.ruleExecution,m=r?.modes,ks=['evaluated','reused','duplicate','quote-blocked','older-quote'];
  const fields=['matched','checkedNoHit','notChecked','reusedMatched','reusedCheckedNoHit','reusedNotChecked','reusedUnknown'];
  const unknown=['逐策略原执行回执待核验'];
- if(r?.scope!=='original-public-sub-batch-rule-execution'||r.receivedRows!==b.received||!count(r.distinctSecurities)||!ks.every(k=>count(m?.[k]))||ks.reduce((s,k)=>s+m[k],0)!==r.distinctSecurities||r.distinctSecurities+m.duplicate!==b.received||m.evaluated+m.reused+m['older-quote']!==b.qualified||!Array.isArray(r.rules)||r.rules.length!==5)return unknown;
+ const baseOnly=r?.baseOnly===undefined?0:r.baseOnly;
+ if(!count(baseOnly)||baseOnly+b.qualified>b.received||r?.scope!=='original-public-sub-batch-rule-execution'||r.receivedRows!==b.received||!count(r.distinctSecurities)||!ks.every(k=>count(m?.[k]))||ks.reduce((s,k)=>s+m[k],0)!==r.distinctSecurities||r.distinctSecurities+m.duplicate!==b.received||m.evaluated+m.reused+m['older-quote']!==b.qualified+baseOnly||!Array.isArray(r.rules)||r.rules.length!==5)return unknown;
  const lines=['实算 '+m.evaluated+' 只 · 缓存 '+m.reused+' 只 · 重复 '+m.duplicate+' · 报价门禁 '+m['quote-blocked']+' · 旧报价 '+m['older-quote']];
+ if(baseOnly)lines.push('其中仅基础筛选 '+baseOnly+' 行，规则命中不表示即时确认。');
  for(const [id,name]of Object.entries(names)){
   const rows=r.rules.filter(x=>x?.id===id),x=rows[0];
   if(rows.length!==1||!fields.every(k=>count(x[k]))||x.matched+x.checkedNoHit+x.notChecked!==m.evaluated||x.reusedMatched+x.reusedCheckedNoHit+x.reusedNotChecked+x.reusedUnknown!==m.reused)return unknown;
@@ -95,10 +97,15 @@ function publicationCoverageLines(c,d,at,now){
  const ratio=n=>+(100*n/c.listed).toFixed(2),status=m.pending?'pending':accounted===c.listed?'settled-received-scope':'settled-with-gaps';
  if(c.processedListed!==processed||c.evaluatedListed!==evaluated||c.evaluationAccountedListed!==accounted||
    c.processedPct!==ratio(processed)||c.evaluatedPct!==ratio(evaluated)||c.evaluationAccountedPct!==ratio(accounted)||c.status!==status)return unknown;
+ const b=c.branches;
+ if(b!==undefined&&(!['checked','notChecked','missing','withMatch'].every(k=>count(b?.[k]))||
+    b.checked+b.notChecked+b.missing!==accounted||b.withMatch>b.checked))return unknown;
  const freshness=recent(c.receivedAt,now)?'本次行情发布批次':'上次行情发布批次（历史进度，非实时行情）';
  return [freshness+' · '+dateTime(c.receivedAt)+' · 批次 '+c.snapshotVersion.slice(0,12),
   '交易所挂牌名册 '+c.listed+' 只 · 本批收到 '+c.receivedListed+' 只 · 名册内未收到 '+c.missingListed+' 只 · 名册外 '+c.outsideRoster+' 只',
-  '名册实算覆盖 '+evaluated+'/'+c.listed+' · '+format(c.evaluatedPct,2)+'% · 原缓存复用 '+m.reused+' 只 · 实算或缓存覆盖 '+format(c.evaluationAccountedPct,2)+'%',
+  (b?'入口筛选实算覆盖 ':'名册实算覆盖 ')+evaluated+'/'+c.listed+' · '+format(c.evaluatedPct,2)+'% · 原缓存复用 '+m.reused+' 只 · 实算或缓存覆盖 '+format(c.evaluationAccountedPct,2)+'%',
+  ...(b?['五条公开规则中至少核对一条 '+b.checked+' 只 · 均未检查 '+b.notChecked+' 只 · 缺回执 '+b.missing+' 只',
+   '核对范围内至少一条匹配 '+b.withMatch+' 只 · 含缓存，不代表即时确认或全规则命中']:[]),
   '实际经过原队列处理 '+processed+'/'+c.listed+' · '+format(c.processedPct,2)+'% · 待处理 '+m.pending+' 只',
   '重复 '+m.duplicate+' · 报价门禁 '+m['quote-blocked']+' · 旧报价 '+m['older-quote']+' · 被新报价替换 '+m.superseded+' · 中止 '+m.abandoned,
   (status==='pending'?'原发布批次仍有待处理证券':status==='settled-with-gaps'?'原批次处理结束，仍有未评价缺口':'原挂牌成员均有实算或缓存记录')+' · '+dateTime(c.checkedAt),
@@ -117,7 +124,7 @@ export function scanReadout(radar,now){
  }
  const lines=[status,...publicationCoverageLines(p.publicationCoverage,d,at,now)],b=p.lastBatch;
  if(b?.scope==='last-public-observation-batch'&&same(b.checkedAt)&&count(b.received)&&count(b.qualified)&&b.qualified<=b.received){
-  lines.push('上次公开子批：'+b.qualified+'/'+b.received+' 行合格 · '+dateTime(b.checkedAt));
+  lines.push('上次公开子批：'+b.qualified+'/'+b.received+(b.ruleExecution?.baseOnly?' 行满足即时门槛 · ':' 行合格 · ')+dateTime(b.checkedAt));
   if(b.qualified>0&&same(b.firstQuoteAt)&&same(b.lastQuoteAt)&&b.firstQuoteAt<=b.lastQuoteAt&&b.lastQuoteAt<=b.checkedAt&&b.spanMs===b.lastQuoteAt-b.firstQuoteAt)lines.push('原报价 '+dateTime(b.firstQuoteAt)+' 至 '+dateTime(b.lastQuoteAt)+' · '+b.spanMs+' 毫秒');
   lines.push(...executionLines(b));
  }else lines.push('上次公开子批回执未知');
@@ -153,9 +160,10 @@ export function runtimeLogReadout(radar,now){
    }
    rows.push(line);
   }else if(e.kind==='public-batch'){
-   if(!count(e.received)||!count(e.qualified)||e.qualified>e.received||
-      !(e.evaluated===null&&e.reused===null||count(e.evaluated)&&count(e.reused)&&e.evaluated+e.reused<=e.qualified))return unavailable;
-   rows.push(dateTime(e.at)+' · 公开子批 '+e.qualified+'/'+e.received+' 行合格 · '+(e.evaluated===null?'实算/缓存待核验':'实算 '+e.evaluated+' · 缓存 '+e.reused));
+   const baseOnly=e.baseOnly===undefined?0:e.baseOnly;
+   if(!count(e.received)||!count(e.qualified)||!count(baseOnly)||baseOnly+e.qualified>e.received||
+      !(e.evaluated===null&&e.reused===null||count(e.evaluated)&&count(e.reused)&&e.evaluated+e.reused<=e.qualified+baseOnly))return unavailable;
+   rows.push(dateTime(e.at)+' · 公开子批 '+e.qualified+'/'+e.received+(baseOnly?' 行满足即时门槛 · 仅基础筛选 '+baseOnly+' 行 · ':' 行合格 · ')+(e.evaluated===null?'实算/缓存待核验':'实算 '+e.evaluated+' · 缓存 '+e.reused));
   }else return unavailable;
  }
  return ['仅本进程当日公开事件；'+(l.truncated?'已截断，仅最近48条。':'不代表完整历史。'),...(rows.length?rows.reverse():['本进程尚未记录公开事件。']),'原队列为空不等于全市场扫描完成。'];
@@ -164,7 +172,7 @@ export function publicationProgress(radar,now){
  const p=radar?.scanProgress,d=radar?.day,at=radar?.asOf,c=p?.publicationCoverage;
  if(!day(d)||!time(at)||!time(now)||at>now||p?.schemaVersion!==1||p.scope!=='original-public-radar-readout'||p.day!==d||
     p.fullMarketCertified!==false||p.progressPercent!==null||p.canTrade!==false||publicationCoverageLines(c,d,at,now).length<=1)return null;
- return {listed:c.listed,processed:c.processedListed,evaluated:c.evaluatedListed,historical:!recent(c.receivedAt,now)};
+ return {listed:c.listed,processed:c.processedListed,evaluated:c.evaluatedListed,...(c.branches?{checked:c.branches.checked}:{}),historical:!recent(c.receivedAt,now)};
 }
 // A receipt's channel and the original signal's visibility are separate facts.
 export function notificationReceiptLines(row,role,now){
@@ -363,7 +371,8 @@ export function createRadarReceiptPanel(ctx,{preview=false}={}){
   const progressKey=JSON.stringify([progress,unknown]);
   if(previousProgress!==progressKey){previousProgress=progressKey;
    progressRows.replaceChildren(...(progress?[h('p',{class:'fy-muted'},(progress.historical?'历史批次':'原发布批次')+' · 挂牌名册范围，非全市场策略认证'),
-    h('p',{class:'fy-muted'},'实算 '+progress.evaluated+'/'+progress.listed),
+    h('p',{class:'fy-muted'},(count(progress.checked)?'入口筛选实算 ':'实算 ')+progress.evaluated+'/'+progress.listed),
+    ...(count(progress.checked)?[h('p',{class:'fy-muted'},'至少核对一条公开规则（含缓存） '+progress.checked+'/'+progress.listed)]:[]),
     h('progress',{max:progress.listed,value:progress.evaluated,'aria-label':'名册实算覆盖'}),
     h('p',{class:'fy-muted'},'已处理 '+progress.processed+'/'+progress.listed),
     h('progress',{max:progress.listed,value:progress.processed,'aria-label':'名册原队列处理覆盖'})]:

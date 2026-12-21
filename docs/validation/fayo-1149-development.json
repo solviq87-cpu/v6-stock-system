@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 915,
-    "已完成开发、等待集成": 112,
+    "已完成开发及验证": 918,
+    "已完成开发、等待集成": 109,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 130,
     "外部条件阻断": 64
@@ -123,13 +123,10 @@
       "integration": [
         "FN017",
         "FN081",
-        "R03",
-        "R04",
         "R06",
         "R09",
         "R10",
         "R11",
-        "R12",
         "R13",
         "R16",
         "R19",
@@ -336,7 +333,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 462,
+  "candidateVerified": 465,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -8135,14 +8132,16 @@
     {
       "id": "R03",
       "signed": false,
-      "state": 2,
-      "basis": "滚动转出待集成"
+      "proof": "fayo-1149-queue194.json",
+      "state": 1,
+      "basis": "真实同日名册及含信号原档，保留时点重读 5582 行，原队列与双端公开统计核对。129 只至少检查一条，32 只有匹配，未计即时确认。"
     },
     {
       "id": "R04",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-queue194.json",
+      "state": 1,
+      "basis": "真实同日名册及含信号原档，保留时点重读 5582 行，原队列与双端公开统计核对。129 只至少检查一条，32 只有匹配，未计即时确认。"
     },
     {
       "id": "R05",
@@ -8196,12 +8195,14 @@
     {
       "id": "R12",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-queue194.json",
+      "state": 1,
+      "basis": "真实同日名册及含信号原档，保留时点重读 5582 行，原队列与双端公开统计核对。129 只至少检查一条，32 只有匹配，未计即时确认。"
     },
     {
       "id": "R13",
       "signed": false,
+      "reviewProof": "fayo-1149-queue194.json",
       "state": 2,
       "basis": "滚动转出待集成"
     },
@@ -8403,6 +8404,7 @@
     {
       "id": "REPORT05",
       "signed": false,
+      "reviewProof": "fayo-1149-queue194.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -8592,6 +8594,7 @@
     {
       "id": "MD13",
       "signed": false,
+      "reviewProof": "fayo-1149-queue194.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },

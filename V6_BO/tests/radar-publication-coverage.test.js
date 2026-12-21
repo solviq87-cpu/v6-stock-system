@@ -21,3 +21,18 @@ test('projection rejects forged count conservation, identity and permission chan
 test('mutating input roster or returned counts does not rewrite a frozen receipt',()=>{const r=roster(),{o}=setup({roster:r});r.codes.clear();const raw=o.receipt();raw.counts.pending=0;const v=view(o);a.equal(v.listed,8);a.equal(v.counts.pending,7);a.equal(Object.hasOwn(v,'codes'),false);});
 
 test('original duplicate mode must match the exact grouped row cardinality',()=>{const g=groups();g.get(codes[0]).push({...g.get(codes[0])[0]});const {o}=setup({groups:g});a.equal(o.record(codes[0],g.get(codes[0]),'evaluated',at+1),false);a.equal(o.record(codes[1],g.get(codes[1]),'duplicate',at+1),false);a.equal(view(o).counts.pending,7);});
+test('publication coverage separates producer work, branch evidence and unique matched symbols',()=>{
+ const {o,g}=setup();
+ const {createRuleChecks,markRule}=require('../src/core/radar-rule-execution');
+ const hit=createRuleChecks(),miss=createRuleChecks();
+ markRule(hit,'radar/prior-high',true);markRule(hit,'radar/small-up',true);
+ markRule(miss,'radar/limit-observation',false);
+ for(const [i,checks] of [hit,miss,createRuleChecks(),undefined].entries()){
+  a.ok(o.record(codes[i],g.get(codes[i]),i===1?'reused':'evaluated',at,checks));
+ }
+ const {branches}=view(o);
+ a.deepEqual(branches,{checked:2,notChecked:1,missing:1,withMatch:1});
+ for(const patch of [{checked:1},{notChecked:0},{withMatch:3},{missing:null}]){
+  a.equal(projectPublicationCoverage({...o.receipt(),branches:{...branches,...patch}},{day,now:at}),null);
+ }
+});

@@ -2081,8 +2081,34 @@ def build():
     fields['FD233']={'C03':'ok'}
     post193=['FD236','FD237','FD239','FD240','FD241','FD242']
     require(all('POST /api/intraday-strong' in tasks[k]['独立验收对象'] for k in post193),'盘中动量重算原号不符')
+    file194,d194=receipt('queue194')
+    require(not d194['live'] and not d194['pushCalls'] and d194['originalRoots']==13 and d194['inputRows']==5582
+            and d194['receivedAt']==1797822018697 and 15000<d194['startedAt']-d194['receivedAt']<600000 and
+            d194['agesAtPublication']==dict(min=2697,max=87697,median=12697,base=5582,instant=2900,sources=['tencent']),
+            '雷达批次、时效或用途不符')
+    pending194=[r['work']['pending'] for r in d194['reads']]
+    require(pending194[0]>0 and pending194[-1]==0 and sorted(pending194,reverse=True)==pending194,'队列未收敛')
+    for sample194 in d194['reads']:
+        c194=sample194['publicationCoverage']
+        b194=c194['branches']
+        require(c194['snapshotVersion']==d194['snapshot'] and c194['receivedAt']==d194['receivedAt']
+                and c194['rosterSha256']==d193['paths'][0]['data']['momentumScope']['rosterHash']
+                and c194['listed']==c194['receivedListed']==5582 and not c194['allRulesCertified']
+                and not c194['canTrade'] and not c194['fullMarketCertified']
+                and c194['evaluatedListed']==5582-sample194['work']['pending']==b194['checked']+b194['notChecked']+b194['missing']
+                and b194['withMatch']<=b194['checked'],'公开扫描统计与名册、队列不符')
+        sub194=sample194['lastBatch']
+        if sub194:
+            require(sub194['qualified']==0 and sub194['received']==sub194['ruleExecution']['baseOnly']
+                    and len(sub194['ruleExecution']['rules'])==5,'基础筛选与即时计数混用')
+    require(b194==dict(checked=129,notChecked=5453,missing=0,withMatch=32)
+            and [(x['role'],x['width']) for x in d194['panels']]==[('edit',1440),('view',390)]
+            and all('129/5582' in x['progress'] and '仅基础筛选' in x['example'] and
+                all(t in x['coverage'] for t in ('历史进度','至少一条匹配 32','均未检查 5453','待处理 0',
+                    '入口筛选实算覆盖 5582/5582',d194['snapshot'][:12])) for x in d194['panels']),'雷达双端逐层统计证据不足')
     batch={}
     for ids,file,reason in [
+        (['R03','R04','R12'],file194,'真实同日名册及含信号原档，保留时点重读 5582 行，原队列与双端公开统计核对。129 只至少检查一条，32 只有匹配，未计即时确认。'),
         (['FD233',*post193],file193,'盘中动量同批读取、主动重算核对日期、范围回退、说明及冻结状态。未判定 164 只，名单、命中数及当前报价未计完成。'),
         (['R05','R08'],file191,'按两个真实原档截面恢复，编辑及查看核对过期与失效、策略明细去重。688023 和 688489 各两规则共用单条报价，未计独立验证。未发送通知。'),
         (['POOL19'],file190,'涨停图谱目录及聚合入口两身份核对东财原批 36 只、排除 0、首封时刻与风险。仅核对接收时记录，未宣称当前仍封板。'),
@@ -2694,6 +2720,7 @@ def build():
     partial.update(dict.fromkeys(['FD191','POOL02'],file186))
     partial.update(dict.fromkeys(['FD243','FD244','FD251','FD252','POOL20'],file185))
     partial.update(dict.fromkeys(['FN005','POOL04','FD225','FD226','FD234','FD235','EV08'],file193))
+    partial.update(dict.fromkeys(['REPORT05','MD13','R13'],file194))
     partial['R09']=file191
     partial.update(dict.fromkeys(['POOL22','FD116'],file189))
     refs = reference_index(tasks)
