@@ -3117,6 +3117,15 @@ def build():
     partial['FN081']=directory_read_file
     partial['SYS06']=file224
     partial['STR01']=file226
+    decision_file,decision=receipt('decision-source')
+    require([x['endpoint'] for x in decision['checks']]==['live-market','decision-pipeline']
+            and all(x['denied']==['anonymous','view'] and x['wrongMethod']==405
+                    and x['rejected']==[400,400,400,422,400,400,400,422,422,422,413] for x in decision['checks'])
+            and decision['aborted'] and decision['retry']==503 and not decision['ok']
+            and decision['sourceFailed']=='eastmoney-market-snapshot' and decision['scope'] is None
+            and 'ranked' not in decision['keys'] and decision['pushCalls']==0 and not decision['live'],
+            '研究主链路供数失败不得产生排名或计真实成功')
+    partial['RT065']=decision_file
     partial['RT082']=file153
     partial.update(dict.fromkeys(['C34','RT041','RT097','RT098'],recover_file))
     partial.update(dict.fromkeys(['RT003','RT019','RT049'],action_file))

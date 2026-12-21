@@ -35,7 +35,13 @@ async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now=Date
  const expansion=expansionTracker??(fetchSnapshot===fetchEastmoneySnapshot?liveExpansion:createRecentMarketExpansion());
  let snapshot;
  try{snapshot=await fetchSnapshot({now,clock:sampleClock});}
- catch(error){expansion.markCounterGap?.(now);throw error;}
+ catch(error){
+  expansion.markCounterGap?.(now);
+  if(fetchSnapshot!==fetchEastmoneySnapshot)throw error;
+  const status=String(error?.message||'').match(/HTTP\s*([45]\d{2})\b/i)?.[1];
+  throw Object.assign(new Error('市场研究失败，未取得可核实的东方财富行情快照，当前决策未判定',{cause:error}),
+   {sourceFailed:'eastmoney-market-snapshot',upstreamStatus:status?Number(status):null});
+ }
  const decisionAt=sampleClock();
  if(!Number.isSafeInteger(decisionAt)||researchInstant(decisionAt)===null||decisionAt<now){
   expansion.markCounterGap?.(now);

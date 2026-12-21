@@ -30363,13 +30363,8 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
     if (req.method !== 'POST') return reply(405,{ok:false,error:'仅允许POST'});
     if (!requireEditor(res,req.__tok,req)) return;
-    if (Buffer.byteLength(body||'', 'utf8') > 8192)
-      return json(res,{ok:false,error:'研究请求超过8KB'});
-    let payload;
-    try { payload=JSON.parse(body||'{}'); }
-    catch { return json(res,{ok:false,error:'JSON格式错误'}); }
-    if (!payload || typeof payload!=='object' || Array.isArray(payload))
-      return json(res,{ok:false,error:'研究参数必须为对象'});
+    const payload=require('./src/server/market-research-input').marketResearchInput(u,body,req.__tok,reply,8192);
+    if(!payload)return;
     return (async()=>{try{
       const inputScope=require('./src/core/live-candidate-bridge').freezeCandidateInputScope(S.candidatePool||[]);
       const result=await require('./src/core/live-market-research').researchLiveMarket({
@@ -30377,7 +30372,12 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         minCoverage:payload.minCoverage,candidates:inputScope.candidates,...breadthDailyOptions()
       });
       return reply(200,{ok:true,...result,candidateInputScope:inputScope.coverage});
-    }catch(e){return reply(200,{ok:false,verifiedLive:false,error:'实时市场研究失败: '+String(e.message||e).slice(0,180)});}})();
+    }catch(e){
+      const failed=e?.sourceFailed==='eastmoney-market-snapshot';
+      return reply(200,{ok:false,verifiedLive:false,
+        ...(failed?{sourceFailed:e.sourceFailed,upstreamStatus:e.upstreamStatus}:{}),
+        error:failed?e.message:'实时市场研究失败，当前决策未判定'});
+    }})();
   }
   // Auditable vertical slice: quote -> regime -> independent strategy evidence -> risk -> release gate.
   // Historical data is deliberately not accepted through this public-facing route; use
@@ -30386,12 +30386,8 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
     if (req.method !== 'POST') return reply(405,{ok:false,error:'仅允许POST'});
     if (!requireEditor(res,req.__tok,req)) return;
-    if (Buffer.byteLength(body||'', 'utf8') > 8192)
-      return json(res,{ok:false,error:'研究请求超过8KB'});
-    let payload;
-    try {payload=JSON.parse(body||'{}');}catch {return json(res,{ok:false,error:'JSON格式错误'});}
-    if (!payload||typeof payload!=='object'||Array.isArray(payload))
-      return json(res,{ok:false,error:'研究参数必须为对象'});
+    const payload=require('./src/server/market-research-input').marketResearchInput(u,body,req.__tok,reply,8192);
+    if(!payload)return;
     return (async()=>{try{
       const inputScope=require('./src/core/live-candidate-bridge').freezeCandidateInputScope(S.candidatePool||[]);
       const result=await require('./src/core/decision-research-pipeline').buildDecisionResearch({
@@ -30400,7 +30396,12 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         minCoverage:payload.minCoverage,ruleInputs:{scores:payload.scores},...breadthDailyOptions()
       });
       return reply(200,{ok:true,...result,candidateInputScope:inputScope.coverage});
-    }catch(e){return reply(500,{ok:false,error:'研究主链路失败: '+String(e.message||e).slice(0,180)});}})();
+    }catch(e){
+      const failed=e?.sourceFailed==='eastmoney-market-snapshot';
+      return reply(failed?503:500,{ok:false,verifiedLive:false,
+        ...(failed?{sourceFailed:e.sourceFailed,upstreamStatus:e.upstreamStatus}:{}),
+        error:failed?e.message:'研究主链路失败，当前决策未判定'});
+    }})();
   }
   if(p==='/api/research/automatic-evidence'){
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));

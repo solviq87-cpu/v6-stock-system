@@ -518,8 +518,8 @@ function desk(ctx){
   const coverage=input('number','',{min:'1',max:'100',step:'1',placeholder:'使用服务端默认值'}),scores=importEvidence('可选：独立市场评分证据',1024*1024);
   const w=workbench(ctx,'从市场到候选，一次串联','读取现有候选池，保留原排名；按行情、策略、风险与历史检验展开证据。',[field('最小覆盖率 %',coverage),detail('独立评分输入',scores.element)]);
   async function decisionPayload(){let payload={};if(scores.file.files?.length||scores.text.value.trim()){const input=await scores.read();for(const key of ['scores','scoreSource','scoreDate','minCoverage'])if(Object.hasOwn(input,key))payload[key]=input[key];}if(coverage.value!=='')payload.minCoverage=Number(coverage.value)/100;return payload;}
-  w.action('运行决策链',async()=>request(ctx,'/api/research/decision-pipeline',await decisionPayload()),{kind:'primary',archive:'decision'});
-  w.action('只看公开市场交集',async()=>request(ctx,'/api/research/live-market',await decisionPayload()));
+  w.action('运行决策链',async()=>request(ctx,'/api/research/decision-pipeline',await decisionPayload()),{kind:'primary',archive:'decision',clearOnRead:true});
+  w.action('只看公开市场交集',async()=>request(ctx,'/api/research/live-market',await decisionPayload()),{clearOnRead:true});
   w.action('读取市场宽度',async({signal})=>{
     const initial=matchedCloseMarket(ctx.state)?.snapshotId;
     try{return await request(ctx,'/api/research/eastmoney-breadth',{},signal);}
