@@ -12,11 +12,14 @@ export function ruleCard(row,r){
 }
 export function originalMovement(p,now=Date.now()){
  const c=p?.scanCoverage;
+ const unknown=c?.reportedHits===null&&p.total===null&&p.count===null&&p.items?.length===0&&
+   c.completeForEligible===false&&(p.status==='unavailable'&&c.evaluated===0||
+   p.status==='partial'&&c.evaluated>0&&(c.missingHistory>0||c.unprocessed>0));
  if(!safe(p)||!c||!stamp(p.asOf)||p.asOf>now||!stamp(p.stockSnapshotAt)||p.stockSnapshotAt>p.asOf||
    !/^[a-f0-9]{64}$/.test(p.stockSnapshotVersion)||!unique(p.items)||p.items.length>100||
-   ![c.receivedRows,c.eligible,c.evaluated,c.excludedRows,c.missingHistory,c.unprocessed,c.reportedHits].every(n)||
+   ![c.receivedRows,c.eligible,c.evaluated,c.excludedRows,c.missingHistory,c.unprocessed].every(n)||(!unknown&&!n(c.reportedHits))||
    c.receivedRows!==c.eligible+c.excludedRows||c.eligible!==c.evaluated+c.missingHistory+c.unprocessed||
-   c.evaluated!==p.totalScanned||c.reportedHits!==p.total||p.items.length>p.total||p.total>c.evaluated||
+   c.evaluated!==p.totalScanned||c.reportedHits!==p.total||(!unknown&&(p.items.length>p.total||p.total>c.evaluated))||
    c.fullMarketCertified!==false||c.zeroHitsVerified!==false)return null;
  for(const r of p.items){
   const b=r.historyEvidence;
@@ -61,7 +64,7 @@ function movementDetail(envelope){
  const c=p.scanCoverage;
  const archived=previous||p.validThrough!=null&&Date.now()>p.validThrough;
  const panel=h('details',{class:'fy-details','data-move-record':p.stockSnapshotVersion},
-  h('summary',{},(archived?'历史异动记录':'异动扫描原记录')+' · 实评 '+c.evaluated+' 只 · 原命中 '+c.reportedHits+' 只'),
+  h('summary',{},(archived?'历史异动记录':'异动扫描原记录')+' · 实评 '+c.evaluated+' 只 · '+(c.reportedHits===null?'命中数未判定':'原命中 '+c.reportedHits+' 只')),
   h('p',{},'行情 '+dateTime(p.stockSnapshotAt)+' · 扫描 '+dateTime(p.asOf)+' · 批次 '+p.stockSnapshotVersion.slice(0,12)),
   h('p',{},'收到 '+c.receivedRows+' 行 · 排除 '+c.excludedRows+' 行 · 候选 '+c.eligible+' 只 · 缺日线 '+c.missingHistory+' 只 · 未处理 '+c.unprocessed+' 只'),
   h('p',{},'留存 '+p.items.length+' 条。仅回查原判，日线末值可能尚未定稿。观察阈值不代表交易所异动认定或当前信号。'));

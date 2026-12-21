@@ -1,0 +1,43 @@
+{
+  "batch": "1149-08",
+  "reviewedCommit": "73824deb0e622f760fa94fd4ebb311e458f0853f",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-move-revision.cjs": "9d652a0ce9404651c120dc25f7f2e667ee32467ff29052032028a96fa3f769e1",
+    "V6_BO/public/nova/pool-evidence.mjs": "7daf8ba0204a774d84d1f13d2520189466b56fa5f0c36213479a1bda46219cc1",
+    "V6_BO/server.js": "2fdcbaf5a097b189129497e5a793efb69d4de29612d72c4576731168cfe1b5ac",
+    "V6_BO/tests/pool-evidence.test.mjs": "cb458550dd3e604e7b2af1580d758870f297aca75b47fb00fdf79675c4c5f12f",
+    "V6_BO/tests/quant-scan-coverage-http.test.js": "3915a3fe74d8294a7b87c9978b67dbea38c63882d21f874ae2b2bdcdc8dcc5dd"
+  },
+  "reviewedAt": "2026-12-21T22:43:48+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "仅来源异常、缓存复用与后台版本变化复查。390 是模拟。600036 原行情和日线在隔离进程回放，测试脚本将 GET 结果交给原定时任务使用的状态字段，控制淘汰时机，未改变生产 GET 行为。不作为行情覆盖或实盘证据。",
+  "impactReview": "核对现有交易日跨界、盘后落盘恢复和供应端异常证据。新增日线淘汰失效与异动原记录缺项展示，只改变内存失效和只读展示。8 项相关服务端测试与 3 项页面契约测试通过，回放复核原始散列、读取次数及冻结后的双宽页面。",
+  "evidenceSHA256": {
+    "fayo-1149-boundary178.json": "82940c8015521629cfb6b67b5661e6529ee2d7c785d070562366c8cd2daf44aa",
+    "fayo-1149-close-supplier-budget.json": "5569de40a4f6b8efd650c0b89c8d0695f8e1a68814a5e1cecafb8603223d596a",
+    "fayo-1149-closing-reference.json": "444cd87507de6015e7183fc7b732a479f0d62ba99b6a25364918699cdc6a4971",
+    "fayo-1149-move-pages.json": "ad572066e1cee6684fe29768203b4602726e524033cf3d4a682dc745da472644",
+    "fayo-1149-pool198.json": "6e6d2003d9727ae30869e5d53b014929cd00295785a6366af4d7eaa08f473144",
+    "fayo-1149-settle-drawer.json": "2c77a4fbcca429520ef07ffd8a0743d164e14f4e53ff564683ba1efd13074aaf",
+    "fayo-1149-settle-recovery.json": "6ed6ca954ea4178d3f477bed2691af559a891b5a98d35eeee51ffc32378f135e"
+  },
+  "items": [
+    {
+      "id": "SYS38",
+      "subject": "来源异常、缓存重用及后台版本变化复查",
+      "group": "行情数据中心",
+      "decision": "正式验收",
+      "finding": "来源排队超时不发布，日线落盘失败保留旧档，重试独立回读。600036 同批异动重复读不重算，淘汰后未判定，恢复后重算，冻结页不追改。开市后旧批次及游标已失效。",
+      "evidence": [
+        "fayo-1149-boundary178.json",
+        "fayo-1149-close-supplier-budget.json",
+        "fayo-1149-settle-recovery.json",
+        "fayo-1149-settle-drawer.json",
+        "fayo-1149-closing-reference.json",
+        "fayo-1149-pool198.json",
+        "fayo-1149-move-pages.json"
+      ]
+    }
+  ]
+}

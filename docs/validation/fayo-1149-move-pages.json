@@ -1,0 +1,100 @@
+{
+  "scope": "isolated historical HTTP, controlled memory eviction, no live signal",
+  "reads": [
+    1,
+    1,
+    2,
+    3
+  ],
+  "screens": [
+    {
+      "step": "evict",
+      "width": 390,
+      "text": "异动扫描原记录 · 实评 0 只 · 命中数未判定\n\n行情 2026/12/21 16:09:30 · 扫描 2026/12/21 19:39:51 · 批次 754ff50eb15d\n\n收到 1 行 · 排除 0 行 · 候选 1 只 · 缺日线 1 只 · 未处理 0 只\n\n留存 0 条。仅回查原判，日线末值可能尚未定稿。观察阈值不代表交易所异动认定或当前信号。",
+      "frozen": true,
+      "displayVersion": 2
+    },
+    {
+      "step": "restore",
+      "width": 1440,
+      "text": "异动扫描原记录 · 实评 0 只 · 命中数未判定\n\n行情 2026/12/21 16:09:30 · 扫描 2026/12/21 19:39:51 · 批次 754ff50eb15d\n\n收到 1 行 · 排除 0 行 · 候选 1 只 · 缺日线 1 只 · 未处理 0 只\n\n留存 0 条。仅回查原判，日线末值可能尚未定稿。观察阈值不代表交易所异动认定或当前信号。",
+      "frozen": true,
+      "displayVersion": 2
+    },
+    {
+      "step": "fresh",
+      "width": 1440,
+      "text": "异动扫描原记录 · 实评 1 只 · 原命中 0 只\n\n行情 2026/12/21 16:09:30 · 扫描 2026/12/21 19:40:01 · 批次 754ff50eb15d\n\n收到 1 行 · 排除 0 行 · 候选 1 只 · 缺日线 0 只 · 未处理 0 只\n\n留存 0 条。仅回查原判，日线末值可能尚未定稿。观察阈值不代表交易所异动认定或当前信号。",
+      "frozen": true,
+      "displayVersion": 1
+    }
+  ],
+  "fresh": {
+    "asOf": 1797853201988,
+    "status": "ok",
+    "barsVersion": 1,
+    "evaluated": 1,
+    "missing": 0,
+    "byLayer": {
+      "memory": 1,
+      "disk": 0,
+      "source": 0
+    },
+    "total": 0
+  },
+  "code": "600036",
+  "marketHash": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+  "historyHash": "3820f72d6f5397e8b98c55aebc252f9a4022c3689631ce124c5999cd7882e63e",
+  "before": {
+    "asOf": 1797853191988,
+    "status": "ok",
+    "barsVersion": 1,
+    "evaluated": 1,
+    "missing": 0,
+    "byLayer": {
+      "memory": 1,
+      "disk": 0,
+      "source": 0
+    },
+    "total": 0
+  },
+  "repeat": {
+    "asOf": 1797853191988,
+    "status": "ok",
+    "barsVersion": 1,
+    "evaluated": 1,
+    "missing": 0,
+    "byLayer": {
+      "memory": 1,
+      "disk": 0,
+      "source": 0
+    },
+    "total": 0
+  },
+  "evicted": {
+    "asOf": 1797853191988,
+    "status": "unavailable",
+    "barsVersion": 2,
+    "evaluated": 0,
+    "missing": 1,
+    "byLayer": {
+      "memory": 0,
+      "disk": 0,
+      "source": 0
+    },
+    "total": null
+  },
+  "recovered": {
+    "asOf": 1797853201988,
+    "status": "ok",
+    "barsVersion": 3,
+    "evaluated": 1,
+    "missing": 0,
+    "byLayer": {
+      "memory": 1,
+      "disk": 0,
+      "source": 0
+    },
+    "total": 0
+  }
+}

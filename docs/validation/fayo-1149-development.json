@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 520,
+  "signed": 521,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-08.json": "4590e06681eee27d42219410e7174372b1232a0ffe6d1efe3b959f1c115204b6",
     "fayo-1149-signoff-07.json": "c33d9453e6eadc47b06e00f3553cf27d4f2ec7050ee21f708adaabff7741c548",
     "fayo-1149-signoff-06.json": "18abe568968038f29c4c34393f01e012da74bbc9c5a6d95533ae7b49fa20580d",
     "fayo-1149-signoff-05.json": "5481a4e6b4971d44a7e17aa8d3f77b74353a26916880f42a851cffc42c384fdc",
@@ -13,9 +14,9 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 520,
+    "正式签收": 521,
     "候选完成": 421,
-    "已完成开发、等待集成": 99,
+    "已完成开发、等待集成": 98,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 117,
     "外部条件阻断": 64
@@ -28,8 +29,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 941,
-    "已完成开发、等待集成": 99,
+    "已完成开发及验证": 942,
+    "已完成开发、等待集成": 98,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 117,
     "外部条件阻断": 64
@@ -274,8 +275,7 @@
         "MD18",
         "MD26",
         "SYS03",
-        "SYS13",
-        "SYS38"
+        "SYS13"
       ],
       "development": [
         "MD17"
@@ -8441,7 +8441,8 @@
       ],
       "proof": "fayo-1149-pool198.json",
       "state": 1,
-      "basis": "双角色目录和聚合实操，核对原扫描 5582 行、61 只实评及 11 条历史异动依据与风险，2969 只缺日线未作排除。回放补基准不计实时信号。"
+      "basis": "双角色目录和聚合实操，核对原扫描 5582 行、61 只实评及 11 条历史异动依据与风险，2969 只缺日线未作排除。回放补基准不计实时信号。",
+      "movementRevisionProof": "fayo-1149-move-pages.json"
     },
     {
       "id": "POOL09",
@@ -9637,10 +9638,11 @@
     },
     {
       "id": "SYS38",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-boundary178.json",
-      "state": 2,
-      "basis": "原代码完整待集成",
+      "proof": "fayo-1149-move-pages.json",
+      "state": 1,
+      "basis": "来源异常、日线重用及后台版本更替经原档核对，过期隐藏，冻结记录不追改。仅核治理行为。",
       "partialCloseEvidence": [
         "fayo-1149-ths-integrated.json",
         "fayo-1149-ths-guards.json"
@@ -9650,7 +9652,9 @@
         "fayo-1149-settle-drawer.json"
       ],
       "closingLookupEvidence": "fayo-1149-closing-reference.json",
-      "supplierWaitEvidence": "fayo-1149-close-supplier-budget.json"
+      "supplierWaitEvidence": "fayo-1149-close-supplier-budget.json",
+      "movementRevisionProof": "fayo-1149-move-pages.json",
+      "signoff": "fayo-1149-signoff-08.json"
     },
     {
       "id": "SYS39",

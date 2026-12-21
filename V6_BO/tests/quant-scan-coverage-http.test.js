@@ -356,7 +356,44 @@ test('pool 08 and mobile project the same bounded move cache without advancing t
  const mobile=(await f.request('/api/mobile-digest','GET',null,f.viewerToken)).body.abMove;
  assert.equal(mobile.count,3);
  assert.equal(mobile.validThrough,first.validThrough);
+ assert.ok(first.barsVersion>0);
+ assert.equal(state.barsVersion,first.barsVersion);
+ assert.equal(mobile.barsVersion,first.barsVersion);
  assert.deepEqual(mobile.top.map(row=>row.code),all.items.map(row=>row.code));
+});
+
+test('daily eviction invalidates live movement projections without mutating historical snapshots',()=>{
+ const vm=require('node:vm');
+ const S={klines:new Map(),stocks:[],stocksAt:10,stocksVersion:'v1'};
+ const cache={};
+ const methods=source.slice(source.indexOf('const KLINE_MEM_TTL ='),source.indexOf('let _sweepDay ='))+
+   source.slice(source.indexOf('function mobileAbnormalMove('),source.indexOf('// jz 轮：盘中强势票扫描'));
+ const {klineSet,sweepKlineMemory,abnormalMoveView:project,mobileAbnormalMove:mobile}=vm.runInNewContext(
+   methods+'\n({klineSet,sweepKlineMemory,abnormalMoveView,mobileAbnormalMove})',
+   {S,Date:{now:()=>10},_abMoveCache:cache,ABMOVE_CACHE_MS:60000});
+ klineSet('600001',{});
+ const row={asOf:11,barsVersion:S.klineRevision,stockSnapshotVersion:'v1',items:[{code:'600001'}],total:1,count:1};
+ Object.assign(cache,{ts:11,data:row,batch:S.stocks,batchAt:10,batchVersion:'v1',barsVersion:S.klineRevision});
+ sweepKlineMemory(10+1800000);
+ assert.equal(project(row,'state',true,12).count,1);
+ sweepKlineMemory(11+1800000);
+ assert.equal(S.klines.size,0);
+ for(const kind of ['state','mobile']){
+   const original=kind==='state'?row:mobile(row);
+   const view=project(original,kind,true,13);
+   assert.equal(view.status,'stale');
+   assert.equal(view.count,null);
+   assert.equal(view.previousObservation,original);
+   assert.equal(project(original,kind,false,13),original);
+ }
+ for(let i=0;i<1501;i++)klineSet(String(i),{});
+ const revision=S.klineRevision;
+ sweepKlineMemory(11);
+ assert.equal(S.klines.size,1000);
+ assert.ok(S.klineRevision>revision);
+ const after=S.klineRevision;
+ sweepKlineMemory(11);
+ assert.equal(S.klineRevision,after);
 });
 
 test('an expired or superseded movement record stays historical for both projections',()=>{

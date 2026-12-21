@@ -28,3 +28,12 @@ test('the historical movement panel never certifies stale, inconsistent or synth
   assert.equal(originalMovement({...p,...patch},at),null);
  }
 });
+
+test('missing movement baselines preserve coverage without implying zero hits',()=>{
+ const p={asOf:at,stockSnapshotAt:at-3,stockSnapshotVersion:'a'.repeat(64),totalScanned:0,items:[],
+  status:'unavailable',count:null,total:null,scanCoverage:{receivedRows:1,eligible:1,excludedRows:0,evaluated:0,
+  missingHistory:1,unprocessed:0,reportedHits:null,completeForEligible:false,fullMarketCertified:false,zeroHitsVerified:false}};
+ assert.equal(originalMovement(p,at),p);
+ for(const patch of [{count:0},{total:0},{status:'ok'},{scanCoverage:{...p.scanCoverage,reportedHits:0}},
+  {scanCoverage:{...p.scanCoverage,completeForEligible:true}}])assert.equal(originalMovement({...p,...patch},at),null);
+});

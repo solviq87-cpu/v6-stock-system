@@ -660,17 +660,24 @@ function klineSet(code, k) {
   S.klineRevision=(S.klineRevision||0)+1;
   S.klines.set(code, k); _klineAt.set(code, Date.now());
 }
+function sweepKlineMemory(now) {
+    function evict(code) {
+      _klineAt.delete(code);
+      if (S.klines.delete(code)) S.klineRevision=(S.klineRevision||0)+1;
+    }
+    for (const [code, at] of _klineAt) if (now - at > KLINE_MEM_TTL) { evict(code); }
+    // 未登记时间的条目：给个观察期，下轮起按 TTL 逐出
+    for (const code of S.klines.keys()) if (!_klineAt.has(code)) _klineAt.set(code, now);
+    if (S.klines.size > 1500) {          // 硬上限：全市场票也就 5000+，留 1500 足够热区
+      const ks = [...S.klines.keys()].slice(0, S.klines.size - 1000);
+      for (const c of ks) { evict(c); }
+    }
+}
 let _sweepDay = '';   // 上次清扫日期（跨日清一次当日去重表）
 setInterval(() => {
   const now = Date.now();
   try {
-    for (const [code, at] of _klineAt) if (now - at > KLINE_MEM_TTL) { _klineAt.delete(code); S.klines.delete(code); }
-    // 未登记时间的条目（如 holdings.js 直接 set 的）：给个观察期，下轮起按 TTL 逐出
-    for (const code of S.klines.keys()) if (!_klineAt.has(code)) _klineAt.set(code, now);
-    if (S.klines.size > 1500) {          // 硬上限：全市场票也就 5000+，留 1500 足够热区
-      const ks = [...S.klines.keys()].slice(0, S.klines.size - 1000);
-      for (const c of ks) { S.klines.delete(c); _klineAt.delete(c); }
-    }
+    sweepKlineMemory(now);
   } catch {}
   clientJournal.sweep();
   // ── 只增不删的常驻表清扫（2026-10-06 补）─────────────────────────────
@@ -16661,7 +16668,7 @@ async function scanAbnormalMove(opts = {}) {
     const complete=evaluated>0&&!missingHistory&&!unprocessed;
     const unknown=!complete&&!items.length;
     const data={
-      asOf:now,status:complete?'ok':evaluated?'partial':'unavailable',totalScanned:evaluated,
+      asOf:now,barsVersion:S.klineRevision??0,status:complete?'ok':evaluated?'partial':'unavailable',totalScanned:evaluated,
       validThrough,hasIntradayEndpoints:!!(aligned.wrongSession+aligned.expired),
       scanCoverage:{receivedRows:universe.length,excludedRows:universe.length-stocks.length,
         eligible:stocks.length,evaluated,missingHistory,unprocessed,retried,failedWithinMissing:failed,
@@ -16689,7 +16696,7 @@ async function scanAbnormalMove(opts = {}) {
 function mobileAbnormalMove(data){
   const items=data?.items||[];
   return {asOf:data?.asOf??null,status:data?.status??'unavailable',
-    stockSnapshotVersion:data?.stockSnapshotVersion??null,validThrough:data?.validThrough??null,
+    barsVersion:data?.barsVersion??null,stockSnapshotVersion:data?.stockSnapshotVersion??null,validThrough:data?.validThrough??null,
     hasIntradayEndpoints:data?.hasIntradayEndpoints===true,
     count:data?.count==null&&!items.length?null:items.length,
     top:items.slice(0,5).map(({name,code,gain,status})=>({name,code,gain,status}))};
@@ -16706,7 +16713,9 @@ function abnormalMoveView(original,kind,live,now=Date.now()){
     const page={...latest,items,count:latest.total==null?null:items.length};
     return kind==='state'?page:mobileAbnormalMove(page);
   }
-  if(!expired(original)&&!(live&&original?.stockSnapshotVersion&&original.stockSnapshotVersion!==S.stocksVersion))
+  // A scheduled observation may outlive its inputs in the cached state response.
+  const revised=live&&original?.barsVersion!=null&&original.barsVersion!==(S.klineRevision??0);
+  if(!expired(original)&&!revised&&!(live&&original?.stockSnapshotVersion&&original.stockSnapshotVersion!==S.stocksVersion))
     return original;
   const stale={asOf:original.asOf,count:null,status:'stale',note:'异动观察已过期或行情批次已变更，保留原时点记录'};
   return kind==='state'?{...stale,total:null,items:[],previousObservation:original}:

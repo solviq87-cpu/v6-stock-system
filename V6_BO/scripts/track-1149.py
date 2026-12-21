@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-08.json': '4590e06681eee27d42219410e7174372b1232a0ffe6d1efe3b959f1c115204b6',
     'fayo-1149-signoff-07.json': 'c33d9453e6eadc47b06e00f3553cf27d4f2ec7050ee21f708adaabff7741c548',
     'fayo-1149-signoff-06.json': '18abe568968038f29c4c34393f01e012da74bbc9c5a6d95533ae7b49fa20580d',
     'fayo-1149-signoff-05.json': '5481a4e6b4971d44a7e17aa8d3f77b74353a26916880f42a851cffc42c384fdc',
@@ -3255,6 +3256,8 @@ def build():
                     and all(text in v['display'] for text in v['missing']) for v in native['pages']),
             'C21 冻结入口、原档或逐股缺项不一致')
     proofs['C21']=native_file
+    move_file,movement=receipt('move-pages')
+    proofs['SYS38']=move_file
     refs = reference_index(tasks)
     original_fields, original_routes, _ = evidence(tasks, report, dict(day=report['closeScan']['day'],routes={},fields=[]))
     result = []
@@ -3381,6 +3384,8 @@ def build():
             status, reason = 0, '原表 L151 要求 null。沪深同日原披露与双端四卡逐值核对，明确无源报价时点，不计实时或实值。'
         elif k in fields and all(x == 'ok' for x in fields[k].values()):
             status, reason = 0, '全部关联卡片字段严格符合'
+        elif k=='SYS38':
+            status,reason=0,'来源异常、日线重用及后台版本更替经原档核对，过期隐藏，冻结记录不追改。仅核治理行为。'
         elif k=='C21':
             status,reason=0,'冻结双宽进入工作台，编辑显式计算两股，逐股列出八项缺失。模型未启用，无样本外报告。观看隐藏操作，真机另验。'
         elif k=='FN005':
@@ -3952,6 +3957,20 @@ def build():
     for item in result:
         if item['id'] in ('MD10','SYS38','REVIEW04'):
             item['supplierWaitEvidence']=budget_file
+    first,gap,last=[movement[key] for key in ('before','evicted','recovered')]
+    require(movement['marketHash']==repair['marketHash'] and movement['historyHash']==repair['historyHash']
+            and movement['code']==repair['code'] and movement['reads']==[1,1,2,3]
+            and movement['repeat']==first and first['barsVersion']<gap['barsVersion']<last['barsVersion']
+            and first['total']==last['total']==0 and first['byLayer']['memory']==last['byLayer']['memory']==1
+            and gap['total'] is None and gap['missing']==1 and gap['evaluated']==0
+            and movement['fresh']==dict(last,barsVersion=1)
+            and [(v['step'],v['width'],v['displayVersion']) for v in movement['screens']]
+                ==[('evict',390,2),('restore',1440,2),('fresh',1440,1)]
+            and all(v['frozen'] and ('原命中 0 只' if v['step']=='fresh' else '命中数未判定') in v['text']
+                    for v in movement['screens']),'异动缺失、恢复或冻结快照与行情原档不一致')
+    for item in result:
+        if item['id'] in ('SYS38','POOL08'):
+            item['movementRevisionProof']=move_file
     whole=dict(read=sum(v=='已读取' for v in observed['routes'].values()),
                exactFields=sum(r[3]=='ok' for r in observed['fields']))
     require(whole==observed['totals'],'单次总计与页面不符')
