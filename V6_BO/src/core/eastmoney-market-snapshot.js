@@ -57,7 +57,15 @@ function toStock(item){
   speed:sourceNumber(item?.f22)??null,
   vendorQuoteAt:sourceQuoteTimeSeconds(item?.f124)};
 }
-async function fetchEastmoneySnapshot(options={}){
+// Only the unparameterized production read has identical scope, transport
+// and wall clock across the three workbench actions. Never share a replay,
+// custom universe, or tracker output. Each consumer owns its mutable rows.
+const readDefaultSnapshot=singleFlight(()=>collectEastmoneySnapshot({}));
+async function fetchEastmoneySnapshot(options){
+ if(options!==undefined)return collectEastmoneySnapshot(options);
+ return structuredClone(await readDefaultSnapshot());
+}
+async function collectEastmoneySnapshot(options){
  const {fetchImpl=globalThis.fetch,now=Date.now(),pageSize=500,maxPages=15,timeoutMs=7000,maxSamplingMs=120000}=options;
  // Keep the request identity canonical before transport: a trusted caller may
  // select the existing full-A scope, never rewrite fs behind redirect checks.
@@ -149,16 +157,19 @@ async function fetchEastmoneySnapshot(options={}){
   sourceCoverage,
   startedAt:new Date(now).toISOString(),retrievedAt:new Date(completedAt).toISOString(),samplingDurationMs:completedAt-now,warning:'来源为东方财富公开接口，未认证交易所实时性；行情日期为请求日，非逐笔交易日期；不推断涨跌停'};
 }
-async function fetchEastmoneyBreadth(options={}){
+async function fetchEastmoneyBreadth(options){
  const snapshot=await fetchEastmoneySnapshot(options);
+ if(options===undefined)options={};
  return {snapshotMetadata:{date:snapshot.date,source:snapshot.source,universeSize:snapshot.universeSize,pages:snapshot.pages,
   verifiedLive:snapshot.verifiedLive,startedAt:snapshot.startedAt,retrievedAt:snapshot.retrievedAt,samplingDurationMs:snapshot.samplingDurationMs,sourceCoverage:snapshot.sourceCoverage,warning:snapshot.warning},
   recentStructure:summarizeRecentStructure(snapshot,options.minCoverage??0.8),
   breadth:analyzeMarketBreadth(snapshot,{asOf:options.now??Date.now(),minCoverage:options.minCoverage??0.8})};
 }
-// Only POST /research/eastmoney-breadth has this fixed universe. Share the
-// in-flight public read, never an HTTP response, session or settled snapshot.
+// Do not cache a settled value, rejection or user session.
 function createDefaultBreadthReader(load=fetchEastmoneyBreadth){
+ return singleFlight(load);
+}
+function singleFlight(load){
  let pending=null;
  return function read(){
   if(!pending)pending=Promise.resolve().then(()=>load()).finally(()=>{pending=null;});

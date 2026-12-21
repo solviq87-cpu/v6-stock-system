@@ -4067,7 +4067,18 @@ def build():
             and '共享限频等待' not in released['text'] and '冷却 0 毫秒' in held['text']
             and after_hold['log']['2026-12-21broken'][3]==earliest<=recovered['poolReceivedAt']==continued['poolReceivedAt'],
             '本地预约、原页恢复或真实收盘接收时序不符')
+    shared_file,shared=receipt('shared-market')
+    require(shared['notifications']==0 and len(shared['pages'])==1 and shared['pages'][0]['pn']=='1'
+            and shared['pages'][0]['status']==502 and shared['pages'][0]['at']<=shared['pages'][0]['end']
+            and [(x['endpoint'],x['width'],x['status'],x['sourceFailed']) for x in shared['views']]==[
+                ('decision-pipeline',1440,503,'eastmoney-market-snapshot'),
+                ('live-market',390,200,'eastmoney-market-snapshot'),
+                ('eastmoney-breadth',1440,200,'eastmoney-breadth')]
+            and all(x['ok'] is False and x.get('undetermined',x.get('historicalOnly')) is True for x in shared['views']),
+            '三入口原工作台并发读与主源异常隔离不符')
     for item in result:
+        if item['id'] in ('MD11','FN112','FN113','FN114','RT065','RT071'):
+            item['sharedMarketProof']=shared_file
         if item['id']=='MD10':
             item.update(sharedWaitProof=wait_file,postWaitProof=recovered_file,
                         basis='共享预约拒发与到期恢复已核。真实两池回执在预约时间后收到，无法据接收时间倒推发起时间。待逐源许可与额度核实。')

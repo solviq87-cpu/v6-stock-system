@@ -4832,19 +4832,22 @@
       "archiveBreadthProof": "fayo-1149-breadth-archive.json",
       "reviewProof": "fayo-1149-breadth156.json",
       "state": 2,
-      "basis": "原台主源 HTTP 502 时可独立读取 5574 条历史收盘观测，不依赖扫描。待自然盘中真实主源、候选与独立评分同批核对。"
+      "basis": "原台主源 HTTP 502 时可独立读取 5574 条历史收盘观测，不依赖扫描。待自然盘中真实主源、候选与独立评分同批核对。",
+      "sharedMarketProof": "fayo-1149-shared-market.json"
     },
     {
       "id": "FN113",
       "signed": false,
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "sharedMarketProof": "fayo-1149-shared-market.json"
     },
     {
       "id": "FN114",
       "signed": false,
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "sharedMarketProof": "fayo-1149-shared-market.json"
     },
     {
       "id": "FN115",
@@ -8102,7 +8105,8 @@
       "signed": false,
       "reviewProof": "fayo-1149-decision-source.json",
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "sharedMarketProof": "fayo-1149-shared-market.json"
     },
     {
       "id": "RT066",
@@ -8153,7 +8157,8 @@
       "archiveBreadthProof": "fayo-1149-breadth-archive.json",
       "reviewProof": "fayo-1149-breadth-retry.json",
       "state": 2,
-      "basis": "固定范围并发读合并、撤权隔离、断网清旧与重试已核。真实源未取得，待集成复验有效原始分页。"
+      "basis": "固定范围并发读合并、撤权隔离、断网清旧与重试已核。真实源未取得，待集成复验有效原始分页。",
+      "sharedMarketProof": "fayo-1149-shared-market.json"
     },
     {
       "id": "RT072",
@@ -9172,7 +9177,8 @@
         "fayo-1149-linked-observation.json",
         "fayo-1149-volume-pass.json"
       ],
-      "closingLookupEvidence": "fayo-1149-closing-reference.json"
+      "closingLookupEvidence": "fayo-1149-closing-reference.json",
+      "sharedMarketProof": "fayo-1149-shared-market.json"
     },
     {
       "id": "MD12",
