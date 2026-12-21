@@ -690,3 +690,22 @@ test('bound historical marks never borrow newer market, daily supplements or poo
  for(const patch of [{closeSnapshotId:'b'.repeat(24)},{price:9},{historyReceivedAt:late+1},{canTrain:true},{code:'000586'}])
   assert.throws(()=>accept({closeMeasures:{...focus.closeMeasures,...patch}}),/补充数据/);
 });
+
+test('frozen chart binds algorithm marks to the selected stock, daily source and generation',async()=>{
+ const {stockReceiptMatches,chartAlgorithmMarks}=await import('../public/nova/stock-close-binding.mjs');
+ const bar={date,open:10,high:11,low:9,close:10};
+ const chart={ok:true,code,rows:[bar],dataQuality:{securityIdentity:'matched',source:'ths',priceBasis:'qfq',receivedAt:now}};
+ const day=date.replaceAll('-','');
+ const marks={ok:true,code,historySource:'ths',historyReceivedAt:now,priceBasis:'qfq',asOf:date,focusBar:bar,
+  algo:{buy:[{date:day,label:'突破'},{date:day,type:'histzt',label:'事后'}],t:[{date:day,high:11,low:9,amp:20}],
+   lock:[{date:day,note:'趋势未破'}]},paper:{trades:[{date:day,label:'私密'}]}};
+ const check=patch=>chartAlgorithmMarks(chart,{...marks,...patch},code);
+ assert.equal(check({}).get(date).label,'突破、做T区间 9–11 元 · 振幅 20%、趋势未破');
+ for(const patch of [{code:undefined},{ok:false},{symbol:'600001'},{currentQuote:{code:'600001'}}]){
+  assert.equal(stockReceiptMatches({...marks,...patch},code),false);
+  assert.equal(check(patch),null);
+ }
+ for(const patch of [{priceBasis:'hfq'},{historySource:'tx'},{historyReceivedAt:now-1},
+  {closeSnapshotId:'other'},{focusBar:{...bar,close:9}}])assert.equal(check(patch),null);
+ assert.equal(check({algo:{buy:[],lock:[],t:[{date:day,high:11,low:9,amp:21}]}}).size,0);
+});

@@ -203,6 +203,66 @@ def recompute_screen(page,base,token,width,name,path,stamp):
         view.close()
 
 
+def switch_sample(code,analysis,chart,marks,screen,now):
+    """Read-only natural switch. Never admit close replays or a mixed chart."""
+    window=session(now)
+    if not window or any(v.get('ok') is not True or v.get('code')!=code or v.get('historicalOnly')
+                         or v.get('closeSnapshotId') or v.get('quoteReview',{}).get('status')=='conflict'
+                         for v in (analysis,chart,marks)):return
+    q=analysis.get('currentQuote') or {}
+    if (q.get('code')!=code or not q.get('quoteSource') or q.get('tradeDate')!=window[0] or
+            q.get('quoteStatus')!='recent-unverified' or q.get('missingReason') or q.get('priceBasis')!='unadjusted' or
+            not counts(q.get('quoteAt'),q.get('receivedAt')) or
+            not q['quoteAt']<=q['receivedAt']<=now or session(q['quoteAt'])!=window or now-q['quoteAt']>15000 or
+            not isinstance(q.get('price'),(float,int)) or q['price']<=0 or screen['code']!=code or
+            screen['price']!='%.2f'%q['price']):return
+    rows=chart.get('rows')
+    quality=chart.get('dataQuality') or {}
+    if (not rows or quality.get('securityIdentity')!='matched' or not quality.get('source') or
+            quality['source']!=marks.get('historySource') or not quality.get('receivedAt') or
+            quality['receivedAt']!=marks.get('historyReceivedAt') or not quality.get('priceBasis') or
+            quality['priceBasis']!=marks.get('priceBasis') or screen['pending']):return
+    last=rows[-1]
+    if (last['date']!=marks.get('asOf') or last['date'] not in screen['bar'] or
+            '收 %.2f'%last['close'] not in screen['bar'] or
+            any(last[k]!=marks['focusBar'].get(k) for k in ('date','open','high','low','close'))):return
+    return dict(screen,checkedAt=now,quoteAt=q['quoteAt'],receivedAt=q['receivedAt'],source=q['quoteSource'],
+                historySource=quality['source'],historyAt=quality['receivedAt'],basis=quality['priceBasis'])
+
+
+def switch_view(page,base,token,width,window):
+    mobile=width==390
+    view=page.context.browser.new_page(service_workers='block',viewport=dict(width=width,height=920),
+                                       has_touch=mobile,is_mobile=mobile)
+    try:
+        view.set_default_timeout(15000)
+        view.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
+        view.goto(base+('/m' if mobile else '/'),wait_until='domcontentloaded')
+        view.locator('#identityName').filter(has_text='当前会话').wait_for()
+        def click(node):
+            node.tap() if mobile else node.click()
+        click(view.locator('#searchBtn'))
+        cases=[]
+        for code in ('600276','601777','600877'):
+            if session(clock())!=window:return
+            view.locator('#searchInput').fill(code)
+            def response(path):
+                return view.expect_response(lambda r:r.url.startswith(base+'/api/'+path+'?code='+code))
+            with response('analyze') as a,response('kline') as k,response('kline-marks') as m:
+                click(view.locator('#searchResults [data-stock]').filter(has_text=code).first)
+            view.locator('#stockCode').filter(has_text=code).wait_for()
+            view.locator('#kline [data-candle]').first.wait_for()
+            screen=view.evaluate("""()=>({code:document.querySelector('#stockCode').textContent,
+                price:document.querySelector('#stockPrice').textContent,bar:document.querySelector('#chartReadout').textContent,
+                pending:document.querySelector('#kMeta').textContent.includes('标记待核')})""")
+            row=switch_sample(code,a.value.json(),k.value.json(),m.value.json(),screen,clock())
+            if not row or session(row['checkedAt'])!=window:return
+            cases.append(row)
+        return dict(width=width,role='edit',cases=cases)
+    finally:
+        view.close()
+
+
 def lock_once(page,root,base,code):
     # Authority to write is scoped to an empty, throwaway instance created below.
     path=root/'holdings.json'
@@ -228,7 +288,7 @@ def lock_once(page,root,base,code):
         return dict(scope='temporary-manual-declaration',costObservation=obs,cost=row['cost'])
 
 
-def collect(page,root,base,password,live,seconds,*,recompute=False):
+def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False):
     login=page.request.post(base+'/api/lock/unlock',data={'password':password,'role':'edit','fp':'local-market-verification'})
     token=login.json()['token']
     page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
@@ -242,6 +302,8 @@ def collect(page,root,base,password,live,seconds,*,recompute=False):
     start=clock()
     ids=IDS+list(RECOMPUTE) if recompute else IDS
     pending=[(key,width) for width in (1440,390) for key in RECOMPUTE] if recompute else []
+    widths=[1440,390] if switch else []
+    if switch:ids=ids+["ACT13"]
     result=dict(start=start,live=live,session=session(start),evidence={},errors={},ids=ids)
     if recompute:result['recomputeScreens']={}
     found=result['evidence']
@@ -300,6 +362,15 @@ def collect(page,root,base,password,live,seconds,*,recompute=False):
                                 if [x['width'] for x in screens]==[1440,390]:
                                     found[key]=dict(verifiedWidths=[1440,390],versions=[x['version'] for x in screens])
                         except Exception as error:issue(key+'-'+str(width),error)
+            if widths and 'FD137' in batch and before.get('marketClock',{}).get('trading') and diag['focusRuntime']['isolated'] is False:
+                width=widths.pop(0)
+                try:
+                    view=switch_view(page,base,token,width,session(start))
+                    if view:
+                        views=result.setdefault('switchViews',[])
+                        views.append(view)
+                        if len(views)==2:found['ACT13']=dict(widths=[1440,390],session=session(start))
+                except Exception as error:issue('ACT13-'+str(width),error)
             if not attempted and before.get('marketClock',{}).get('openDay') and before['marketClock'].get('trading') and diag['focusRuntime']['isolated'] is False:
                 attempted=True
                 try:
@@ -321,7 +392,9 @@ def main():
     parser.add_argument('--live',action='store_true')
     parser.add_argument('--seconds',type=int,default=1350)
     parser.add_argument('--pool-post',action='store_true',help='连续竞价隔离实例额外核对三池双宽重算')
+    parser.add_argument('--switch',action='store_true',help='自然连续竞价双宽切股，各执行一次，不延迟原响应')
     args=parser.parse_args()
+    if args.switch and not args.live:parser.error('--switch 仅可配合 --live')
     if args.pool_post and not args.live:parser.error('--pool-post 仅可配合 --live')
     if args.output.exists() or not 30<=args.seconds<=2400:parser.error('请使用新文件及 30 至 2400 秒窗口')
     if args.live and not session(clock()):parser.error('仅限北京时间工作日连续竞价，另核服务端交易日')
@@ -342,7 +415,7 @@ def main():
             with sync_playwright() as pw:
                 browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
                 page=browser.new_page(service_workers='block')
-                report=collect(page,root,base,password,args.live,args.seconds,recompute=args.pool_post)
+                report=collect(page,root,base,password,args.live,args.seconds,recompute=args.pool_post,switch=args.switch)
                 browser.close()
             with os.fdopen(os.open(args.output,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600),'w') as file:
                 json.dump(report,file,indent=2,ensure_ascii=False)

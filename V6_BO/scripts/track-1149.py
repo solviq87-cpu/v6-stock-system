@@ -3617,15 +3617,17 @@ def build():
             status,reason=2,'研究档案待读、工作线程和逐批时点已接入。历史过期门禁及隔离风险专位已验证，待同名册自然连续竞价有实际积压时复核扫描耗时、排队与饥饿。'
         elif k=='MD14':
             status,reason=2,'增量历史、缺页补采和去重已集成。5574 条原始历史回放仅补 3 页，重启后相同收盘快照。待自然盘中同一名册实测断档、补回和发布时效。'
+        elif k=='ACT13':
+            entry['frozenSwitchProof']=[native_switch_file,switch_guard_file]
+            status,reason=2,'原抽屉三股双角色及冻结首页切换已核，回放两端逐点对照 82 个做T区间，拒绝迟到、错股并验证重试。按授权免手机实机，待自然盘中连续切换。'
+        elif k=='EV06':
+            status,reason=1,'双端同批 3 股各 60 日 OHLC、82 个做T区间已逐值复核。未覆盖全部复盘结论与图表。'
         elif k in trading:
             status, reason = 2, '待自然盘中时效或同批报价'
         elif k in external or k in outside:
             status, reason = 4, 'D24' if k in external else 'E43'
         elif k == 'FN029':
             status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
-        elif k=='ACT13':
-            entry['frozenSwitchProof']=[native_switch_file,switch_guard_file]
-            status,reason=1,'原抽屉医药、科技、半导体回执及冻结首页双角色双宽切换已核。切换立即撤旧图，拒绝迟到和错股回执，重试恢复。待真机和自然盘中持续切换。'
         elif k in ('FN117','ACT05','UI11','C22'):
             entry['proof']={'C22':'fayo-1149-score-close-identity.json','FN117':'fayo-1149-native-workbook.json',
                             'UI11':pages129_file,'ACT05':pages129_file}[k]
@@ -5223,6 +5225,18 @@ def build():
                     and r['snapshotAt']<=r['publishedAt'] for r in views),'扫描压力、过期隔离或双端分批回执不一致')
     for item in result:
         if item['id'] in ('SYS08','SYS12','FD137'):item['pressureProof']=pressure_file
+    marks_file,marks86=receipt('chart-marks')
+    retry_file,retry86=receipt('chart-retry')
+    screens=marks86['views']
+    require(marks86['snapshot']==retry86['snapshot'] and marks86['live'] is False and marks86['notifications']==0
+            and [(v['width'],v['role']) for v in screens]==[(1440,'edit'),(390,'view')]
+            and screens[0]['cases']==screens[1]['cases']
+            and [(r['code'],r['bars'],len(r['checked'])) for r in screens[0]['cases']]==
+                [('600276',60,7),('600410',60,47),('600797',60,28)]
+            and len(retry86['results'])==2 and all(r['wrongChartRejected'] and r['stayedAway'] and
+                r['lateSearchIgnored'] and r['retry']=='600797' for r in retry86['results']),'冻结图表逐日标记或切换恢复不一致')
+    for item in result:
+        if item['id'] in ('ACT13','EV06'):item['chartProof']=[marks_file,retry_file]
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

@@ -11,6 +11,26 @@ def at(hour):
 
 
 class SessionEvidence(unittest.TestCase):
+    def test_switch_requires_current_identity_and_original_source_time(self):
+        code='600276'
+        now=at('10:01')
+        quote=dict(code=code,tradeDate=day,quoteStatus='recent-unverified',quoteSource='tencent',
+                   price=10,priceBasis='unadjusted',quoteAt=now-15000,receivedAt=now-5000)
+        bar=dict(date=day,open=10,high=10,low=10,close=10)
+        chart=dict(ok=True,code=code,rows=[bar],dataQuality=dict(securityIdentity='matched',
+                   source='ths',receivedAt=now,priceBasis='qfq'))
+        marks=dict(ok=True,code=code,historySource='ths',historyReceivedAt=now,priceBasis='qfq',asOf=day,focusBar=bar)
+        screen=dict(code=code,price='10.00',bar=day+' 收 10.00',pending=False)
+        def check(**patch):
+            return m['switch_sample'](code,dict(ok=True,code=code,currentQuote=quote,**patch),chart,marks,screen,now)
+        self.assertTrue(check())
+        self.assertIsNone(check(historicalOnly=True))
+        marks['code']='600410'
+        self.assertIsNone(check())
+        marks['code']=code
+        quote['quoteAt']-=1
+        self.assertIsNone(check())
+
     def test_windows(self):
         for stamp in ['09:29','11:30','12:59','14:57','15:01']:
             self.assertIsNone(m['session'](at(stamp)))

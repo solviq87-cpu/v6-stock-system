@@ -3065,7 +3065,7 @@ window.TIANSHU_CLUES = [
           var d=r[0].data;
           if(!d||typeof d!=="object")return envelope(null,"error",{code:"SHAPE_TODO",
             message:"stock() 已连通但返回形状不符，暂不渲染"});
-          if((d.code!=null&&String(d.code)!==code)||(d.symbol!=null&&String(d.symbol)!==code))
+          if(!closeStock.stockReceiptMatches(d,code))
             return envelope(null,"error",{code:"IDENTITY",message:"分析返回股票与所选股票不一致"});
           if(binding)try{
             if(readSelection().market?.raw?.closeScan?.snapshotId!==binding.snapshot)throw Error("收盘批次已变更");
@@ -3086,7 +3086,7 @@ window.TIANSHU_CLUES = [
             if(ft)riskParts.push("资金："+ft);
           }
           if(washText)riskParts.push("洗盘/出货："+(d.wash.verdict||"")+" "+washText);
-          var news=r[2].status!=="error"?r[2].data:null;
+          var news=r[2].status!=="error"&&closeStock.stockReceiptMatches(r[2].data,code)?r[2].data:null;
           if(news){
             var nt=news.reason||firstStr(news,["verdict","summary","risk","note"])||
               evidenceText(news).join("；");
@@ -3104,7 +3104,10 @@ window.TIANSHU_CLUES = [
           var st=binding?i:LIVE_STOCKS[i];
           if(binding)i=-1;
           st.ma=ma;st.flowWhy=flow;st.asOf=d.asOf||null;
-          st.marks=r[1].status!=="error"?r[1].data:null;
+          st.marks=r[1].status!=="error"&&closeStock.stockReceiptMatches(r[1].data,code)?r[1].data:null;
+          if(!binding&&st.marks)try{
+            closeStock.checkStockMarks(st.marks,code,st.marks.asOf,null,state?.sessionRole==="edit");
+          }catch{st.marks=null}
           st.newsRisk=news;
           return envelope({index:i,stock:st,status:LIVE_STATUS[i]||"真实接口 · /api/analyze",
             fresh:"asOf "+timeText(d.asOf),raw:d,
@@ -3123,11 +3126,11 @@ window.TIANSHU_CLUES = [
         return Promise.all([
           liveGet(closeStock.closeStockUrl(CFG.endpoints.kline+"?code="+encodeURIComponent(code)+"&n=600",binding),
             "kline("+code+","+period+")"),
-          binding?Promise.resolve(envelope(selectedMarks,"ok")):liveGet(CFG.endpoints.klineMarks+"?code="+encodeURIComponent(code),"klineMarks()")
+          binding||selectedMarks!==undefined?Promise.resolve(envelope(selectedMarks,"ok")):liveGet(CFG.endpoints.klineMarks+"?code="+encodeURIComponent(code),"klineMarks()")
         ]).then(function(r){
           if(r[0].status==="error")return r[0];
           var d=r[0].data;
-          if(d&&((d.code!=null&&String(d.code)!==code)||(d.symbol!=null&&String(d.symbol)!==code)))
+          if(!closeStock.stockReceiptMatches(d,code))
             return envelope(null,"error",{code:"IDENTITY",message:"K线返回股票与所选股票不一致"});
           if(binding)try{
             closeStock.checkCloseStock(d,binding);
@@ -3138,13 +3141,7 @@ window.TIANSHU_CLUES = [
             return envelope({code:code,period:period||"day",candles:[],
               adjust:(d&&d.dataQuality&&d.dataQuality.adjust)||"后端日K口径",unit:"元",raw:d},
               "empty",null,sourceAtOf(d));
-          var marks={};
-          var markList=r[1].status!=="error"?
-            arr(r[1].data&&(r[1].data.marks||r[1].data.items||r[1].data.rows)):[];
-          markList.forEach(function(m){
-            var day=String(m.date||m.day||m.tradeDate||"").slice(0,10);
-            if(day)marks[day]=m;
-          });
+          var marks=closeStock.chartAlgorithmMarks(d,r[1].data,code);
           var rows=d.rows.filter(function(x){return x&&(x.date||x.day)});
           var key=function(x){var dt=String(x.date||x.day);
             return period==="year"?dt.slice(0,4):period==="month"?dt.slice(0,7):dt.slice(0,10)};
@@ -3157,9 +3154,9 @@ window.TIANSHU_CLUES = [
             var hs=g.map(function(x){return num(x.high!=null?x.high:x.h)}).filter(function(v){return v!=null});
             var ls=g.map(function(x){return num(x.low!=null?x.low:x.l)}).filter(function(v){return v!=null});
             var vol=g.reduce(function(a,x){return a+(num(x.volume!=null?x.volume:x.v)||0)},0);
-            var mark=null;
-            g.forEach(function(x){var day=String(x.date||x.day).slice(0,10);
-              if(marks[day])mark=marks[day];});
+            var points=g.map(function(x){return marks?.get(x.date)}).filter(Boolean);
+            var mark=points.length<2?points[0]:{at:points[0].at+" 至 "+points.at(-1).at,
+              label:points.map(function(m){return m.at+" "+m.label}).join("；")};
             return {label:k,o:o,h:hs.length?Math.max.apply(null,hs):null,
               l:ls.length?Math.min.apply(null,ls):null,c:c,volume:vol,v:vol,
               pct:(o&&c)?+((c-o)/o*100).toFixed(2):null,
@@ -3173,7 +3170,7 @@ window.TIANSHU_CLUES = [
           var basisLabel=({qfq:"前复权",hfq:"后复权",unadjusted:"未复权"})[basis]||"复权口径待核实";
           return envelope({code:code,period:period||"day",
             adjust:basisLabel+(dq.source?" · "+dq.source:""),unit:"元",candles:candles,
-            dataQuality:dq,marks:markList,raw:d},"ok",null,sourceAtOf(d));
+            dataQuality:dq,marks:marks?Array.from(marks.values()):null,raw:d},"ok",null,sourceAtOf(d));
         });
       }
       return mockEnv(mockKline(code, period || "day"));
@@ -5642,6 +5639,7 @@ async function drawKline(){
     " 低 "+last.l.toFixed(2)+" 收 "+last.c.toFixed(2)+" "+env.data.unit+"（"+pname+" · "+env.data.adjust+
     (TIANSHU_CONFIG.mode==="live"?"":" · 演示")+"）";
   $("#kMeta").textContent=pname+" · "+env.data.adjust+" · 单位："+env.data.unit+
+    (env.data.marks===null?" · 策略标记待核":"")+
     (env.data.raw?.rows?.at(-1)?.sourceKind==="ths-realhead-close"?" · 末根为同花顺盘后快照，腾讯核对，仅供研究":"")+
     (TIANSHU_CONFIG.mode==="live"?"":" · 演示");
 }

@@ -123,3 +123,40 @@ export function checkStockMarks(value,code,date,binding,editor){
   throw Error('标记读取权限已变化，请重新打开');
  return value;
 }
+
+// The chart, analysis and supplemental reads may finish in any order.
+export function stockReceiptMatches(value,code){
+ return /^\d{6}$/.test(code)&&receiptOk(value)===true&&value.code===code&&
+  (value.symbol==null||value.symbol===code)&&
+  (value.currentQuote?.code==null||value.currentQuote.code===code);
+}
+
+// Attach the service's algorithm layer only to the daily series it used.
+// The private paper layer never supplies an algorithm marker.
+export function chartAlgorithmMarks(chart,marks,code){
+ const q=chart?.dataQuality,last=chart?.rows?.at(-1),algo=marks?.algo;
+ if(!stockReceiptMatches(chart,code)||!stockReceiptMatches(marks,code)||!last||
+    q?.securityIdentity!=='matched'||!q.source||q.source!==marks.historySource||
+    !q.priceBasis||q.priceBasis!==marks.priceBasis||
+    !Number.isSafeInteger(q.receivedAt)||q.receivedAt!==marks.historyReceivedAt||
+    chart.closeSnapshotId!==marks.closeSnapshotId||marks.asOf!==last.date||
+    !['date','open','high','low','close'].every(k=>last[k]===marks.focusBar?.[k])||
+    !['buy','t','lock'].every(k=>Array.isArray(algo?.[k])))return null;
+ const bars=new Map(chart.rows.slice(-60).map(x=>[x.date.replaceAll('-',''),x]));
+ const byDay=new Map();
+ for(const kind of ['buy','t','lock'])for(const item of algo[kind]){
+  const bar=bars.get(item?.date);
+  if(!bar||item.code!=null&&item.code!==code||item.type==='histzt')continue;
+  let label;
+  if(kind==='t'){
+   if(![bar.high,bar.low,bar.close].every(Number.isFinite)||item.high!==+bar.high.toFixed(3)||item.low!==+bar.low.toFixed(3)||!(bar.close>0)||
+      item.amp!==+((bar.high-bar.low)/bar.close*100).toFixed(1))continue;
+   label='做T区间 '+item.low+'–'+item.high+' 元 · 振幅 '+item.amp+'%';
+  }else if(kind==='buy')label=item.label||item.type;
+  else label=item.note;
+  if(typeof label!=='string'||!label.trim())continue;
+  const prev=byDay.get(bar.date);
+  byDay.set(bar.date,{at:bar.date,label:prev?prev.label+'、'+label:label});
+ }
+ return byDay;
+}
