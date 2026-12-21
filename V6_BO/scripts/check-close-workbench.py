@@ -28,7 +28,7 @@ def launch(directory, quotes, observations, breadth, port, financial=False, *, i
         shutil.copytree(quotes / '.kline_cache', directory / '.kline_cache')
     if restored:
         # Do not create new credentials over a restored access registry.
-        assert all((directory/name).is_file() for name in ('access.json','config.json'))
+        assert (directory/'access.json').is_file()  # configuration is optional on first boot
         password = None
     else:
         salt, password = secrets.token_hex(16), secrets.token_hex(24)

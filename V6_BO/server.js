@@ -30124,15 +30124,32 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   }
   // ---------------- 我的持仓（私密）----------------
   // 查看权限：仅「本机」或「开发者密码」登录的设备；观看密码（只读）一律看不到持仓一栏
+  if (['/api/holdings','/api/holdings/ops','/api/holdings/restore'].includes(p)) {
+    res.setHeader('Cache-Control','private, no-store');
+    const allowed=p.endsWith('/ops')?['GET']:p.endsWith('/restore')?['POST']:['GET','POST'];
+    if(!allowed.includes(req.method)){
+      res.setHeader('Allow',allowed.join(', '));
+      res.writeHead(405,{'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'不支持的资产簿操作'}));
+    }
+  }
   if (p === '/api/holdings' && req.method === 'GET') {
     const tok = req.__tok || (u.searchParams && u.searchParams.get('token')) || '';
     if (!isLocalReq(req) && roleOf(tok || req.__tok, clientIp(req)) !== 'edit')
       return json(res, { ok: false, error: '持仓属私密数据，只读（观看）权限不可查看', hidden: true });
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,()=>isLocalReq(req)||roleOf(tok||req.__tok,clientIp(req))==='edit');
+    const views=u.searchParams.getAll('view');
+    if(views.length>1 || views.length===1 && views[0]!=='declared')
+      return reply(400,{ok:false,error:'资产簿视图无效'});
     const version=HD.declarationRevision();
     const holdingsRead = HD.readForDisplay({waitForValuation:u.searchParams.get('view')!=='declared'});
     holdingsRead.then(r=>{
-      if(version!==HD.declarationRevision())
+      const current=HD.declarationRevision();
+      // An editor can still read the new declaration while the old valuation
+      // is in flight. Never attach an older mark to the replacement book.
+      if(version!==current && views[0]==='declared')
+        return reply(200,{ok:true,...HD.pendingDeclaration(),declarationRevision:current});
+      if(version!==current)
         return reply(409,{ok:false,code:'DECLARATION_CHANGED',error:'申报资产簿已变化，请重新读取后再操作'});
       return reply(200,{ok:true,...r,declarationRevision:version});
     })
@@ -30221,19 +30238,29 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if (p === '/api/holdings/ops' && req.method === 'GET') {
     const tok = (u.searchParams && u.searchParams.get('token')) || '';
     if (!requireEditor(res, tok, req)) return;
-    const n = _clampInt((u.searchParams && u.searchParams.get('n')) || 30, 1, 500, 30);
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,()=>isEditorReq(req,tok));
+    const limits=u.searchParams.getAll('n');
+    if(limits.length>1 || limits.length===1 && (!/^[1-9]\d{0,2}$/.test(limits[0]) || Number(limits[0])>500))
+      return reply(400,{ok:false,error:'变更记录条数无效'});
     try {
-      return json(res, { ok: true, ops: HD.ops(n), snapshots: HD.snapshots(), count: (HD.raw.items || []).length });
-    } catch (e) { return json(res, { ok: false, error: (e && e.message) || '读取变更记录失败' }); }
+      return reply(200, {ok:true,ops:HD.ops(Number(limits[0]||30)),snapshots:HD.snapshots(),
+        count:(HD.raw.items||[]).length,declarationRevision:HD.declarationRevision()});
+    } catch { return reply(200, {ok:false,error:'读取变更记录失败'}); }
   }
   if (p === '/api/holdings/restore' && req.method === 'POST') {
-    let file = '', tok = '';
-    try { const b = JSON.parse(body || '{}'); file = String(b.file || ''); tok = b.token || ''; } catch {}
-    if (!requireEditor(res, tok, req)) return;
-    if (!file) return json(res, { ok: false, error: '未指定备份文件' });
-    const r = HD.restore(file);
+    let draft;
+    try { draft = JSON.parse(body || '{}'); } catch {}
+    if (!requireEditor(res, draft?.token || '', req)) return;
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,()=>isEditorReq(req,draft?.token||''));
+    if (typeof draft?.file!=='string'||!draft.file)
+      return reply(400,{ok:false,error:'未指定备份文件'});
+    // The confirmation belongs to the book shown when history was opened.
+    if(draft.expectedDeclaration!==HD.declarationRevision())
+      return reply(409,{ok:false,code:'DECLARATION_CHANGED',error:'申报资产簿已变化，请刷新后重新确认恢复'});
+    const r = HD.restore(draft.file);
+    if(r.ok) r.declarationRevision=HD.declarationRevision();
     if (r && r.ok) kick();
-    return json(res, r);
+    return reply(200, r);
   }
   if(p==='/api/source'||p==='/api/source-all'){
     res.setHeader('Cache-Control','private, no-store');

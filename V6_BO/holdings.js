@@ -1416,7 +1416,7 @@ module.exports = function createHoldings(dep) {
     applyRemoteRemoval, addRemoteItem, lastAddAt, lastRemoveAt,   // 线上→本地对账（治「删不干净」）
     add: addItem, update: updateItem, remove: removeItem, removeMany, clearAll,
     lock: lockItem, setLocked, setMute, setTags, PRESET_TAGS, normTags,
-    setCapital, setThresholds, compute, readForDisplay, declarationRevision, watch, checkNow, verdict,
+    setCapital, setThresholds, compute, readForDisplay, pendingDeclaration, declarationRevision, watch, checkNow, verdict,
     reserveFocus, collectFocus,
     get raw() { return HOLD; }
   };

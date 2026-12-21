@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 538,
+  "signed": 550,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-13.json": "36cf5ee5c8fe036138b2a1946a1f54b8e2ad508a37d40226794c9d4998795470",
     "fayo-1149-signoff-12.json": "83aea0062c4b16ecb6fa2369f5ffc493fc3d5a930ec0ddbd86ca1d17db8f708f",
     "fayo-1149-signoff-10.json": "1f8add360b2c5037d38a28071e0269fa42af697457321932bc756792fc27b6e7",
     "fayo-1149-signoff-09.json": "44f1bb8b574761291b9b58b3c0bde9c3af5e364db454fb0a70a202a698017a3c",
@@ -17,8 +18,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 538,
-    "候选完成": 404,
+    "正式签收": 550,
+    "候选完成": 392,
     "已完成开发、等待集成": 101,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 114,
@@ -621,7 +622,7 @@
       ]
     }
   },
-  "candidateVerified": 404,
+  "candidateVerified": 392,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -4109,59 +4110,67 @@
     },
     {
       "id": "FN021",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-integrated.json",
       "state": 1,
-      "basis": "原资产簿编辑身份申报、刷新回读与自选同股核验，非真实账户持仓"
+      "basis": "原资产簿编辑身份申报、刷新回读与自选同股核验，非真实账户持仓",
+      "signoff": "fayo-1149-signoff-13.json"
     },
     {
       "id": "FN022",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-book.json",
       "state": 1,
-      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据"
+      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据",
+      "signoff": "fayo-1149-signoff-13.json"
     },
     {
       "id": "FN023",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-book.json",
       "state": 1,
-      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据"
+      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据",
+      "signoff": "fayo-1149-signoff-13.json"
     },
     {
       "id": "FN024",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-book.json",
       "state": 1,
-      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据"
+      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据",
+      "signoff": "fayo-1149-signoff-13.json"
     },
     {
       "id": "FN025",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-book.json",
       "state": 1,
-      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据"
+      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据",
+      "signoff": "fayo-1149-signoff-13.json"
     },
     {
       "id": "FN026",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-book-risk.json",
       "state": 1,
-      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据"
+      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据",
+      "signoff": "fayo-1149-signoff-13.json"
     },
     {
       "id": "FN027",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-book.json",
       "state": 1,
-      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据"
+      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据",
+      "signoff": "fayo-1149-signoff-13.json"
     },
     {
       "id": "FN028",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-book.json",
       "state": 1,
-      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据"
+      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据",
+      "signoff": "fayo-1149-signoff-13.json"
     },
     {
       "id": "FN029",
@@ -4172,17 +4181,19 @@
     },
     {
       "id": "FN030",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-book-risk.json",
       "state": 1,
-      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据"
+      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据",
+      "signoff": "fayo-1149-signoff-13.json"
     },
     {
       "id": "FN031",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-book-risk.json",
       "state": 1,
-      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据"
+      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据",
+      "signoff": "fayo-1149-signoff-13.json"
     },
     {
       "id": "FN032",
@@ -7654,19 +7665,21 @@
     },
     {
       "id": "RT017",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-book-risk.json",
       "read": "已读取",
       "state": 1,
-      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据"
+      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据",
+      "signoff": "fayo-1149-signoff-13.json"
     },
     {
       "id": "RT018",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-book-risk.json",
       "read": "已读取",
       "state": 1,
-      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据"
+      "basis": "C08/C09 临时申报簿真实页面写入、持久化及恢复，非券商持仓证据",
+      "signoff": "fayo-1149-signoff-13.json"
     },
     {
       "id": "RT019",
