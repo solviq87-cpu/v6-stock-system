@@ -561,3 +561,22 @@ test('settled reference comparison separates later adjusted evidence from signal
  for(const patch of [{src:'em'},{code:'600001'},{adjust:'unadjusted'},{mock:true},{complete:false},
   {rows:[{...k.rows[0],date:'2026-11-12'},k.rows[1]]},{rows:[k.rows[0],{...k.rows[1],volume:null}]}])assert.equal(read({},patch),null);
 });
+test('closed position omits partial, future and nonconsecutive bars and excludes focus from box',()=>{
+ const read=require('../src/core/stock-measurements').closedPosition;
+ const history=series(),after=at('17:00:00'),get=()=>read(history,'600000',after,session);
+ assert.equal(get(),null);
+ history.receivedAt=after+1;
+ assert.equal(get(),null);
+ history.receivedAt=after-1;
+ Object.assign(history.rows.at(-1),{high:14,close:13});
+ const result=get();
+ assert.equal(result.box.upper,12);
+ assert.equal(result.periods[3].changePct,30);
+ assert.match(result.box.stage,/待确认/);
+ assert.equal(result.volumes.at(-1).shares,80000);
+ history.rows.splice(-7,1);
+ assert.equal(get().periods[1].changePct,null);
+ assert.equal(get().box,null);
+ history.mock=true;
+ assert.equal(get(),null);
+});

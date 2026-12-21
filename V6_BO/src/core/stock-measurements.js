@@ -404,3 +404,32 @@ function profitEvidence(stock,rows){
  return {profitRatio:value,profitRatioBasis:!supplied?'turnover-model':unit==='ratio'?'snapshot-ratio':'snapshot-percent'};
 }
 module.exports={closingBasisReview,profitEvidence,dailyBar,analysisBarPrice,stockMeasurements,latestQuote,comparableConflict,providerWitness,comparisonWitnesses,quoteNumbers,tradingMinutes,chartSeries};
+
+// Research only. An N-session return needs N+1 closes. The candle under
+// review must never help set its own breakout level or its volume baseline.
+function closedPosition(history,code,now,session){
+ const rows=history?.rows;
+ if(!Array.isArray(rows)||!rows.length||typeof session!=='function')return null;
+ const q=require('./quote-observation-view').klineObservation(history,rows,{expectedCode:code,now,session});
+ if(!q.learningEligible||q.receivedAt>now||q.priceBasis!=='qfq')return null;
+ const tail=rows.slice(-121),last=tail.at(-1);
+ if(!tail.every(hasPrices))return null;
+ let start=tail.length-1;
+ while(start>0&&shiftSession(tail[start].date,-1,session)===tail[start-1].date)start--;
+ const bars=tail.slice(start);
+ const periods=[5,20,60,120].map(n=>{
+  const from=bars.at(-n-1);
+  if(!from)return {n,changePct:null};
+  return {n,from:from.date,base:from.close,changePct:rounded((last.close/from.close-1)*100)};
+ });
+ const volumes=bars.slice(-6).map(r=>({date:r.date,shares:dailyBar(r,history).volumeShares??null}));
+ const prior=bars.slice(-21,-1);
+ const upper=prior.length===20?Math.max(...prior.map(r=>r.high)):null;
+ const lower=prior.length===20?Math.min(...prior.map(r=>r.low)):null;
+ const box=upper===null?null:{upper,lower,from:prior[0].date,to:prior.at(-1).date,
+  stage:last.close>upper?'收盘越过前高，承接待确认':last.close<lower?'收盘跌破前低':
+   last.high>upper?'盘中越过前高，收盘未站上':last.low<lower?'跌破前低后收回区间':'收盘仍在区间内'};
+ return {source:q.source,receivedAt:q.receivedAt,day:last.date,close:last.close,high:last.high,low:last.low,
+  consecutive:bars.length,periods,box,volumes};
+}
+module.exports.closedPosition=closedPosition;

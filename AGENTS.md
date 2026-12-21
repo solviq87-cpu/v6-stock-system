@@ -1,5 +1,9 @@
 # V6 AI 开发总准则（所有 AI 编程助手先读）
 
+## 绯曜 #1149 接续必读规范
+
+任何账号或 AI 接手个股、自动研究、策略证据、风险及卡片工作前，必须读取并继承[个股深度分析与策略证据](docs/requirements/fayo-stock-deep-analysis.md)、[内部量化与联网AI联合分析、统一集成及自动分发](docs/requirements/fayo-online-ai-integration.md)和[最新跨账号交接](docs/validation/fayo-1149-handoff-latest.md)。不得遗漏、擅改或重复开发。两份要求归入[原1229项](docs/validation/fayo-168-20261217/items.csv)，推进按[五类状态](docs/validation/fayo-1149-development.json)，不扩项、不改正式签收、冻结UI及策略阈值。一次异步研究供现有卡片复用，严格区分量化、外部事实、推断与未核实内容。延续下方运行和费用边界。
+
 <!-- FAYO-RELEASE-COMPAT -->
 ## FAYO 发布能力保护规范（永久生效）
 

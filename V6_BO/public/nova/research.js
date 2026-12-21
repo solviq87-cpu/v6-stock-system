@@ -101,6 +101,36 @@ function stockRows(rows,ctx){return dataTable([
   ['依据',row=>row.reason||arr(row.hit).map(x=>x.text||x).join(' · ')||arr(row.signals).join(' · ')||arr(row.patterns?(hasPatternBasis(row)?row.patterns.matched:[]):row.matched).map(x=>typeof x==='string'?x:x?.label).filter(Boolean).join(' · ')],
   ['来源日',row=>row.tradeDate||row.quoteDate||row.quality?.barDate||(row.quoteAt?clock(row.quoteAt):'未知')]
 ],rows);}
+// Bind the readout to the active receipt. Never derive verdicts from displayed
+// prices, sum related conditions, or treat an archived observation as live.
+function synthesisPanel(r){
+  const s=r.synthesis,a=s?.assessment,p=r.patternReadout;
+  if(s?.scope!=='automatic-close-evidence'||s.symbol!==r.symbol||s.provider!==r.provider||
+     s.tradeDate!==r.tradeDate||s.asOf!==r.asOf||p?.asOf!==s.asOf||p.symbol!==s.symbol||
+     p.provider!==s.provider||p.tradeDate!==s.tradeDate||s.priceBasis!=='unadjusted'||
+     s.researchOnly!==true||s.canTrade!==false||s.canNotify!==false||s.verifiedLive!==false||
+     a?.agreementIsIndependent!==false||a.probability!==null||a.canTrade!==false||
+     !Number.isSafeInteger(s.asOf)||s.asOf>Date.now()||!Number.isSafeInteger(s.knownAt)||s.knownAt>s.asOf||
+     s.inputHash!==r.inputHash||s.configHash!==r.configHash)return null;
+  const shown=arr(s.representatives),b=s.basis,join=xs=>arr(xs).join('、')||'无明确结论';
+  const status=({'strategy-disagreement':'原策略存在分歧','opposition-present':'有策略未通过',
+    'insufficient-evidence':'交叉确认依据不足','aligned-research-only':'四套策略同向，限研究观察'})[a.status];
+  const risk=shown.map(v=>v.name+' · '+v.invalidation);
+  const fields=arr(s.disclosures).map(d=>[d.label,number(d.value)+d.displayUnit+' · '+d.reportDate+' 报表，披露 '+d.publicationDate+'，接收 '+clock(d.recordedAt)+' · '+d.source]);
+  const title=s.symbol+' · '+s.tradeDate+(s.tradeDate!==s.requestedDay?'，未取得 '+s.requestedDay+' 收盘记录':'');
+  return box('收盘研究解释 · '+title,s.provider+' 未复权日线，收盘 '+number(s.close)+' 元，记录 '+clock(s.knownAt)+'，研究 '+clock(s.asOf),
+    readingLayer(n('p',(status||'未判定')+'。'+(shown.length?
+      '满足研究条件的代表策略为'+shown.map(x=>x.label+'中的「'+x.name+'」').join('、')+'。':
+      '本批没有可列出的代表策略，证据不足的规则仍待核验。')+'同类仅列一项，不据此认定独立票数、成功率或正式入选。'),'conclusion'),
+    facts([['均线位置',b?'收盘相对 MA20（'+number(b.ma20)+' 元）偏离 '+number(b.distancePct)+'%，MA5 为 '+number(b.ma5)+' 元，MA10 为 '+number(b.ma10)+' 元。':'连续日线或交易状态不足，未判定'],
+      ['支持体系',join(s.support)],['未通过体系',join(s.opposition)],['需核实或观察',join(s.unresolved)],
+      ['判断限制',join(a.blockers)],['失效依据',risk.join('。')||'无已满足的代表策略可复查'],
+      ['确认条件','突破后需站稳压力上方，或回踩守住后重新抬起。未取得后续承接证据前保持待确认，均线不作目标价。']]),
+    fields.length?detail('财报观察 · 具体规则另核时效',facts(fields)):n('p','缺少同股且披露日可核对的财报，基本面支持程度未判定。'),
+    detail('核对原规则与证据时点',facts([['未满足的规则',join(arr(s.unmet).map(v=>v.name))],
+      ['输入不足的规则',join(arr(s.insufficient).map(v=>v.name))]]),
+      evidenceTree({代表策略:s.representatives,财报:s.disclosures,条件证据:s.evidence,行情摘要:s.observationHash,输入摘要:s.inputHash,配置摘要:s.configHash})));
+}
 function renderReport(result,ctx,includeRules=true){
   let r=result?.result??result?.analysis??result?.research??result;
   // Only unwrap a rules-only envelope. A captured stock observation also
@@ -164,6 +194,7 @@ function renderReport(result,ctx,includeRules=true){
         ['原阈值',x=>x.threshold&&typeof x.threshold==='object'?evidenceTree(x.threshold):x.threshold??'未提供'],['依据',x=>x.reason]],fourteen.rules),
       detail('GPT 各策略规则',evidenceTree(gpt)),detail('原始四体系证据',evidenceTree(r.systems))));
   }
+  if(r.synthesis)append(el,synthesisPanel(r));
   if(Array.isArray(r.systems))for(const sys of r.systems){
     const support=arr(sys.support).map(v=>v?.label||v?.reason).filter(Boolean),opposition=arr(sys.opposition).map(v=>v?.label||v?.reason).filter(Boolean);
     const known=Number.isSafeInteger(sys.known)&&sys.known>=0?sys.known:'未知',total=Number.isSafeInteger(sys.total)&&sys.total>=0?sys.total:'未知';
@@ -333,7 +364,7 @@ function renderReport(result,ctx,includeRules=true){
   }
   if(r.holdingPeriodComparison)el.append(renderHoldingPeriodComparison(r.holdingPeriodComparison));
   if(includeRules&&r.research36)el.append(box('36项规则观察','沿用本次证据的原规则结果，未补齐的条件仍保持未知。',renderReport({result:r.research36},ctx,false)));
-  const used=new Set(['ranked','items','stocks','stock','systems','evaluations','releaseGate','patternPools','metrics','strategyComparison','holdingPeriodComparison','patternReadout']);
+  const used=new Set(['synthesis','ranked','items','stocks','stock','systems','evaluations','releaseGate','patternPools','metrics','strategyComparison','holdingPeriodComparison','patternReadout']);
   if(includeRules&&r.research36)used.add('research36');
   if(observations.length)used.add('observations');
   const summary=Object.fromEntries(Object.entries(r).filter(([key])=>!used.has(key)));
@@ -610,7 +641,7 @@ function validateRuleClose(data,symbol,date,scope='market-close'){
 function strategies(ctx){
   const root=n('div',undefined,'fy-stack fy-strategy-workbenches'),imported=importEvidence('四套策略的独立输入',256*1024);
   const four=workbench(ctx,'规则交叉检验','打开后显示最近封存的四套规则依据，可重新对照。',[imported.element]);
-  four.action('对照四套规则',async()=>{if(imported.chosen())return request(ctx,'/api/research/rule-comparison',await imported.read());const x=await readAutomatic(ctx);return {result:{...automaticSummary(x),systems:x.systems}};},{kind:'primary',archive:'systems'});
+  four.action('对照四套规则',async()=>{if(imported.chosen())return request(ctx,'/api/research/rule-comparison',await imported.read());const x=await readAutomatic(ctx);return {result:{...automaticSummary(x),systems:x.systems,asOf:x.asOf,synthesis:x.synthesis,inputHash:x.research36.inputHash,configHash:x.research36.configHash}};},{kind:'primary',archive:'systems'});
   root.append(four.body);
   const code=symbolInput(ctx),file=importEvidence('可选：36 项规则证据',256*1024),catalog=n('div',undefined,'fy-grid');let config={};
   const closeDate=ctx.readOnlyPreview&&ctx.canEdit?input('date',String(ctx.state?.snapshotDay||'').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3')):null;
@@ -621,7 +652,7 @@ function strategies(ctx){
     '按原规则只读核对。需导入证据或自定义参数时，请在编辑工作区重新选择标的和资料。':
     '修改本次研究阈值与权重，保留生产参数。缺少证据的条件保持未知。',inputs);
   study.body.insertBefore(catalog,study.actions);
-  study.action('当前标的规则结果',async()=>{const x=await readAutomatic(ctx,symbolValue(code,true)||undefined);return {result:x.research36};},{archive:'rules36'});
+  study.action('当前标的规则结果',async()=>{const x=await readAutomatic(ctx,symbolValue(code,true)||undefined);return {result:{...x.research36,symbol:x.symbol,provider:x.provider,tradeDate:x.tradeDate,patternReadout:x.patternReadout,synthesis:x.synthesis}};},{archive:'rules36'});
   if(closeDate)study.action('核对收盘规则',async()=>{
     const symbol=symbolValue(code),date=closeDate.value;
     if(!date)throw Error('请选择已收盘的交易日。');

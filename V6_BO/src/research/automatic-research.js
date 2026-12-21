@@ -136,6 +136,45 @@ function currentMeasures(stock){
  if(bars.length>=20)values.push({name:'最近20根收盘均价',value:+(bars.slice(-20).reduce((s,b)=>s+b.close,0)/20).toFixed(2),unit:'元'});
  return values;
 }
+// Preserve both sets of native verdicts. A family representative is chosen by
+// research36 itself, never re-ranked or added to the four-system assessment.
+function automaticSynthesis(decision,research36,features,requestedDay){
+ const {symbol,tradeDate,asOf,provider,priceBasis,systems,decisionAssessment:assessment,evidence}=decision;
+ const {families,evaluations,inputHash,configHash,pipeline,labClose}=research36;
+ const last=decision.bars.at(-1);
+ if(research36.code!==symbol||research36.asOf!==asOf||last?.date!==tradeDate||
+    assessment.canTrade!==false||research36.canTrade!==false||research36.canNotify!==false||
+    priceBasis!=='unadjusted'||!timeOK(last.knownAt)||last.knownAt>asOf)return null;
+ const labels=require('../../strategies/research36.json').families;
+ const representatives=families.filter(f=>f.selected).map(f=>{
+  const selected=evaluations.find(r=>r.id===f.selected&&r.family===f.family&&r.status==='research_candidate');
+  return {family:f.family,label:labels[f.family],id:selected.id,name:selected.name,
+   invalidation:selected.invalidation,redundant:f.redundant,checks:selected.checks};
+ });
+ const describe=ids=>systems.filter(s=>ids.includes(s.id)).map(s=>s.label);
+ const basis=labClose?.code===symbol&&labClose.day===tradeDate&&labClose.asOf===asOf&&
+  labClose.source===provider&&labClose.observationHash===pipeline.observationHash&&labClose.close===last.close&&
+  timeOK(labClose.knownAt)&&labClose.knownAt<=asOf?labClose:null;
+ // Report observations by period, even when stale for a specific rule. The
+ // rule's original missing/staleness gate is the only authority for a match.
+ const disclosures=[];
+ for(const [field,label,unit] of [['revenueGrowthPct','单季营收同比','%'],['earningsGrowthPct','单季归母净利润同比','%'],
+    ['operatingCashPerShare','每股经营现金流','元'],['debtAssetsPct','资产负债率','%'],['roePct','加权净资产收益率','%']]){
+  const v=features[field];
+  if(v?.code===symbol&&v.source==='eastmoney-financials'&&Number.isFinite(v.value)&&
+    dayOK(v.publicationDate)&&v.publicationDate<=tradeDate&&dayOK(v.updatedDate)&&v.updatedDate<=tradeDate&&
+    timeOK(v.recordedAt)&&v.recordedAt<=asOf)disclosures.push({field,label,displayUnit:unit,...v});
+ }
+ return {scope:'automatic-close-evidence',symbol,tradeDate,requestedDay,asOf,provider,priceBasis,
+  close:last.close,knownAt:last.knownAt,basis,disclosures,representatives,assessment,
+  support:describe(assessment.support),opposition:describe(assessment.opposition),unresolved:describe(assessment.unresolved),
+  // These are unmet predicates, not sell signals. Preserve rule IDs so the
+  // reader can locate the original numeric comparison and source timestamp.
+  unmet:evaluations.filter(r=>r.status==='not_matched').map(({id,name})=>({id,name})),
+  insufficient:evaluations.filter(r=>r.status==='insufficient_data').map(({id,name})=>({id,name})),
+  evidence,observationHash:pipeline.observationHash,inputHash,configHash,
+  researchOnly:true,canTrade:false,canNotify:false,canTrain:false,verifiedLive:false};
+}
 function createAutomaticResearch({paths,getDay,defaultSymbol,closeInputs,closeMember,publicReview,canPersist=()=>true,clock=Date.now,fetchHistory=fetchResearchHistory,
  readStored=readObservedStock,retain=retainStockObservation,calendar=readResearchCalendar,
  readBundle=readResearchEvidenceBundle,readWorkspace=workspaceView}){
@@ -279,13 +318,15 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeInputs,closeMe
    if(Object.keys(fields).length)inputs.fourteenEvidence={symbol,date,knownAt:member.knownAt,source:'v6.close-watch',stock:fields};
   }
   reuse.decisionComputations++;
-  const decision=buildWorkspaceDecision({stock,asOf,marketContext},inputs,{publicHistory:true,includePatternReadout:true});
   const observationHash=record?.observationHash||record?.observations?.at(-1)?.observationHash;
+  const decision=buildWorkspaceDecision({stock,asOf,marketContext,observation:{observationHash},
+   evidenceBundle:bundle?.observationHash===observationHash?bundle:null},inputs,{publicHistory:true,includePatternReadout:true});
   reuse.patternComputations++;
-  const research36=compileObservation({stock,asOf,marketContext,observation:{observationHash}},{tradingDates:tradeDates,publicHistory:true,
-   closeIndex:paired&&!marketContext?.indices?retained.benchmark:null}).result;
+  const {result:research36,input}=compileObservation({stock,asOf,marketContext,observation:{observationHash}},{tradingDates:tradeDates,publicHistory:true,
+   closeIndex:paired&&!marketContext?.indices?retained.benchmark:null});
   if(statements)research36.pipeline.statements=statements;
-  return {revision:snapshot.revision,raw:{symbol,name:stock.name||symbol,source,provider:stock.provider,tradeDate:date,requestedDay:day,asOf,stock,
+  const synthesis=automaticSynthesis(decision,research36,input.stock.features,day);
+  return {revision:snapshot.revision,raw:{synthesis,symbol,name:stock.name||symbol,source,provider:stock.provider,tradeDate:date,requestedDay:day,asOf,stock,
    observations:currentMeasures(stock),publicReview:publicReview?.(symbol,date,clock())||null,history,tradeDates,publicContext,systems:decision.systems,patternReadout:decision.patternReadout,research36,
    knowledgeContext:{...(workspace?.knowledge??workspaceKnowledge(null,{symbol,provider:stock.provider,date,asOf})),asOf:snapshot.capturedAt,scope:'original-index-known-at-original-decision-and-valid-at-snapshot-cutoff'},canTrade:false}};
  }

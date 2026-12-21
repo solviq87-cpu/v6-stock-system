@@ -94,7 +94,7 @@ test('L35 original automatic HTTP exposes knowledge only through the existing ed
  const paths={workspaceRoot:path.join(app.tmp,'data/research-workspace'),observationRoot:path.join(app.tmp,'data/stock-observations')},root=paths.workspaceRoot;
  const source=analysis(root,70),record=register(root,source,at(70)+1000);analysis(root,72);observe(paths);
  const url='/api/research/automatic-evidence?symbol=600000',first=await app.request(url);
- assert.equal(first.status,200,JSON.stringify(first.body));assert.equal(first.headers['cache-control'],'no-store');
+ assert.equal(first.status,200,JSON.stringify(first.body));assert.equal(first.headers['cache-control'],'private, no-store');
  assert.equal(first.body.result.knowledgeContext.rows[0].recordId,record.hash);assert.equal(first.body.reuse.historyAdapterCalls,0);
  for(const token of ['',app.viewerToken]){const denied=await app.request(url,'GET',null,token);assert.ok(denied.status===403||denied.body.locked);assert.equal(denied.body.result,undefined);assert.equal(denied.body.reuse,undefined);}
  const before=S.readEvents(root);fs.writeFileSync(clockFile,String(at(72)+1000));withdraw(root,record,at(72)+1000);
