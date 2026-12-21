@@ -1,0 +1,168 @@
+{
+  "sha": "2f13199a05611161da944d010d752a42f1f7700b",
+  "sha256": "0c9f31efbc36e916fb4a7c1c0851430474d460bc2df65b5c5e90c21eef3a52b7",
+  "files": 2398,
+  "controls": 26,
+  "controlsTree": "9b18ba29b4f1455cb2f75ddb977e099abc2cdaa8",
+  "node": "v24.22.3",
+  "production": false,
+  "signed": false,
+  "chromium": "156.0.8078.79",
+  "market": {
+    "day": "2026-12-21",
+    "now": 1797837363513,
+    "scope": "retained-close-only",
+    "fullMarketVerified": false,
+    "canTrade": false,
+    "canNotify": false,
+    "sourceSha256": "b14d564ab4a3501f33410ab1f53cffa49ce87e8421c57f27a4b74daf1cdf2798",
+    "snapshotVersion": "d56ed71f0c4a76ff612c8ba4c4a4e076ce9c079aac1cdcc65e9b89df5c3c4400",
+    "publicationAt": 1797836430419,
+    "packetSha256": "03c2a804eb28edfec13daed3bd6c2f964d583bfd809d0400df3eb5982f16310e",
+    "exchange": {
+      "day": "2026-12-21",
+      "receivedAt": 1797814090481,
+      "sha256": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+      "byBoard": {
+        "创业板": 1412,
+        "沪市主板": 1700,
+        "科创板": 617,
+        "北交所": 360,
+        "深市主板": 1493
+      },
+      "listed": 5582,
+      "matched": 5582,
+      "missing": [],
+      "outside": []
+    },
+    "observed": 5574,
+    "up": 4713,
+    "down": 776,
+    "flat": 85,
+    "omitted": {
+      "301073": "no-volume",
+      "301611": "no-volume",
+      "600180": "no-volume",
+      "600491": "no-volume",
+      "603159": "no-volume",
+      "603213": "no-volume",
+      "603359": "no-volume",
+      "688311": "no-volume"
+    },
+    "prescreened": 566,
+    "prescreenMs": 19.294702000000143,
+    "earliestQuote": 1797836400000,
+    "lastQuote": 1797836417000,
+    "rejectedEarly": {
+      "receivedAt": 1797836581347,
+      "day": "2026-12-21",
+      "code": "600884",
+      "source": "tx"
+    },
+    "scan": {
+      "snapshotId": "89a5c9882c3706d295e09516",
+      "knownAt": 1797837252926,
+      "counts": {
+        "roster": 5582,
+        "observed": 5574,
+        "unobserved": 8,
+        "outsideBoard": 0,
+        "excludedByPolicy": 2543,
+        "missingCapital": 0,
+        "missingHistory": 2792,
+        "invalidHistory": 0,
+        "evaluated": 239,
+        "prescreened": 566,
+        "scored": 238,
+        "rankingCut": 1458,
+        "matched": 97,
+        "marketTurnoverInputs": 0,
+        "turnoverInputs": 0
+      },
+      "ruleCoverage": [
+        {
+          "id": 1,
+          "hits": 0,
+          "misses": 224,
+          "unknown": 15
+        },
+        {
+          "id": 2,
+          "hits": 68,
+          "misses": 171,
+          "unknown": 0
+        },
+        {
+          "id": 3,
+          "hits": 0,
+          "misses": 0,
+          "unknown": 239
+        },
+        {
+          "id": 4,
+          "hits": 0,
+          "misses": 0,
+          "unknown": 239
+        },
+        {
+          "id": 5,
+          "hits": 0,
+          "misses": 145,
+          "unknown": 94
+        },
+        {
+          "id": 6,
+          "hits": 31,
+          "misses": 208,
+          "unknown": 0
+        }
+      ],
+      "sources": {
+        "tx": 239
+      },
+      "settled": {
+        "code": "600884",
+        "day": "2026-12-21",
+        "provider": "tx",
+        "receivedAt": 1797837004642,
+        "close": 9.84,
+        "quote": 9.84,
+        "amountMethod": "close-times-volume-estimate"
+      },
+      "elapsedMs": 684.1851730000001,
+      "cpuMicroseconds": {
+        "user": 991691,
+        "system": 68276
+      },
+      "peakRssKiB": 166860
+    }
+  },
+  "displayedCode": "600776",
+  "batch": "89a5c9882c3706d295e09516",
+  "route": "/opportunities/matches",
+  "returned": 50,
+  "notificationInstrumentation": false,
+  "originalTasks": [
+    "MD02",
+    "MD18",
+    "STR01"
+  ],
+  "intake": {
+    "provider": "tx",
+    "requested": 5574,
+    "priorSingle": 1,
+    "received": 238,
+    "missing": 12,
+    "remaining": 5324,
+    "paused": true,
+    "pauseReason": null,
+    "offlineRetained": 239,
+    "offlineOutstanding": 5335,
+    "thsSample": {
+      "code": "002212",
+      "last": "2026-12-18",
+      "accepted": false
+    }
+  },
+  "limits": "旧采集暂停原因未记录。无完整前五日换手率，条件3、4未判定。估算金额不作为实报。页面用上批独立包，未验证盘中或全市场策略覆盖。"
+}

@@ -14,7 +14,7 @@ function completedHistory(k,code,provider,day,now=Date.now()){
   k.adjust==='qfq'&&dailySecurityIdentity(k,code)==='matched'&&dailyKlineMetadataValid(k,{expectedBasis:'qfq'})&&
   dailyProviderRowsValid(k.rows,now)&&dailyKlineResearchEvidenceValid(k,{observedAt:k.receivedAt,now}));
 }
-async function prepare(directory,day,dest,provider='ths',scope='all',em=require('../em')){
+async function prepare(directory,day,dest,provider='ths',scope='all',em=require('../em'),inspect=false){
  if(!['all','eligible'].includes(scope)||!isAShareCalendarDate(day)||!['ths','tx','em'].includes(provider))throw Error('日期或日线供应商无效');
  const now=Date.now();
  if(!assessDailyBarFinality(day,{observedAt:now,now}).usable)throw Error('不能提前采集尚未完成的交易日日线');
@@ -26,35 +26,57 @@ async function prepare(directory,day,dest,provider='ths',scope='all',em=require(
  const codes=new Set([...set.keys(),...snapshot.stocks.filter(q=>q.floatCap>=40e8&&!A.isJunkName(q.name)).map(q=>q.code)]);
  if(scope==='all')for(const q of snapshot.stocks)codes.add(q.code);
  if(path.resolve(dest).toLowerCase().split(path.sep).some(p=>['public','www','htdocs'].includes(p)))throw Error('禁止归档到公开目录');
- if(!fs.existsSync(dest))fs.mkdirSync(dest,{mode:0o700});
+ if(!inspect&&!fs.existsSync(dest))fs.mkdirSync(dest,{mode:0o700});
  if(!fs.lstatSync(dest).isDirectory()||(fs.statSync(dest).mode&0o077)!==0||fs.realpathSync(dest).toLowerCase().split(path.sep).some(p=>['public','www','htdocs'].includes(p)))throw Error('需要独立私有归档目录');
  const get={tx:em.fetchKlineTx,em:em.fetchKlineEM,ths:em.fetchKlineThs}[provider];
- const queue=[...codes],result={day,provider,requested:queue.length,retained:0,received:0,missing:0,paused:false};
+ const queue=[],result={day,provider,requested:codes.size,retained:0,received:0,missing:0,paused:false,
+  pauseReason:null,failures:{},examples:[]};
+ // Validate the entire retained set before dispatch. A late bad receipt must
+ // not leave earlier workers running after the caller has seen a rejection.
+ for(const code of codes){
+  const file=path.join(dest,code+'.json');
+  if(!fs.lstatSync(file,{throwIfNoEntry:false})){queue.push(code);continue;}
+  const previous=readBoundedJson(file,{maxBytes:2*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
+  if(!completedHistory(previous,code,provider,day,now))
+   throw Error(code+' 已有日线未通过身份、日期或收盘时点核对，请保留原件并换独立目录');
+  result.retained++;
+ }
+ if(inspect)return {...result,inspect:true,remaining:queue.length};
  let streak=0;
  async function worker(){
   while(queue.length&&!result.paused){
    const code=queue.shift(),file=path.join(dest,code+'.json');
-   if(fs.existsSync(file)){
-    const previous=readBoundedJson(file,{maxBytes:2*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
-    if(!completedHistory(previous,code,provider,day)){
-     result.paused=true;
-     throw Error(code+' 已有日线未通过身份、日期或收盘时点核对，请保留原件并换独立目录');
-    }
-    result.retained++;continue;
-   }
-   let k;
+   let k,reason;
    try{k=await get(code,100);}
-   catch(e){if(e.code==='MARKET_RESTRICTED'||[401,403,429].includes(e.status))result.paused=true;}
+   catch(e){
+    const status=Number(e?.status??e?.statusCode??/^market HTTP ([1-5][0-9]{2})$/.exec(e?.message)?.[1]);
+    if(e?.code==='MARKET_RESTRICTED'||[401,403,429].includes(status)){
+     reason=e?.stateUnavailable?'governor-unavailable':'restricted';
+     result.paused=true;result.pauseReason=reason;
+    }else reason=status>=500&&status<=599?'upstream-5xx':
+     e?.message==='market timeout'||['ECONNRESET','ETIMEDOUT','ENOTFOUND','ECONNREFUSED'].includes(e?.code)?'network':'provider-error';
+   }
    if(completedHistory(k,code,provider,day)){
     const tmp=path.join(dest,'.'+randomUUID()+'.partial');
     fs.writeFileSync(tmp,JSON.stringify(k),{mode:0o600,flag:'wx',flush:true});
     try{fs.linkSync(tmp,file);}finally{fs.unlinkSync(tmp);}
     result.received++;streak=0;
-   }else{result.missing++;if(++streak>=8)result.paused=true;}
+   }else{
+    reason??=!k?'no-series':k.code!==code||k.src!==provider?'identity':
+     Array.isArray(k.rows)&&k.rows.at(-1)?.date!==day?'wrong-day':'invalid-evidence';
+    result.missing++;
+    result.failures[reason]=(result.failures[reason]||0)+1;
+    if(result.examples.length<12)result.examples.push({code,reason});
+    if(++streak>=8){result.paused=true;result.pauseReason??='consecutive-failures';}
+   }
    await new Promise(resolve=>setTimeout(resolve,200));
   }
  }
- await Promise.all(Array.from({length:4},worker));
+ const jobs=await Promise.allSettled(Array.from({length:4},async()=>{
+  try{await worker();}catch(error){result.paused=true;throw error;}
+ }));
+ const failure=jobs.find(job=>job.status==='rejected');
+ if(failure)throw failure.reason;
  return {...result,remaining:queue.length};
 }
 module.exports={prescreen,prepare,completedHistory};
@@ -64,7 +86,9 @@ async function collectTurnover(directory,day,dest,...symbols){
  if(!context||!symbols.length||symbols.length>50||new Set(symbols).size!==symbols.length)throw Error('请提供收盘名册和 1 至 50 个冲突代码');
  return require('../src/core/close-turnover-check').collect(dest,day,context.rosterCodes,symbols);
 }
-if(require.main===module)(process.argv[2]==='--context'?
+if(require.main===module)(process.argv[2]==='--inspect'?
+ prepare(process.argv[3],process.argv[4],process.argv[5],process.argv[6],process.argv[7],{},true):
+ process.argv[2]==='--context'?
  require('../src/core/close-stock-context').collectContext(...process.argv.slice(3)):
  process.argv[2]==='--turnover'?collectTurnover(...process.argv.slice(3)):
  process.argv[2]==='--index' ?
