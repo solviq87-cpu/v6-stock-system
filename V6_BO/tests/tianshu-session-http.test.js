@@ -86,3 +86,22 @@ test('a nested URL parameter cannot accidentally select demonstration mode',asyn
  const a=await adapter(t,{search:'?next=/foo?mode=mock'});assert.equal(a.config.mode,'live');
  const result=await a.api.auth.me();assert.equal(result.status,'ok');assert.equal(result.data.identity.name,'当前会话');
 });
+test('C13 keeps missing configuration unknown and never copies recovery identifiers into its summary',async t=>{
+ const a=await adapter(t);
+ let fields={};
+ global.fetch=async url=>{
+  assert.equal(new URL(url).pathname,'/api/lock/status');
+  return {ok:true,status:200,json:async()=>({role:'edit',local:false,...fields})};
+ };
+ for(const bad of [{},{hasPassword:'false',hasViewPassword:0,appVer:[],hasBoundPhone:true,boundPhone:'unmasked'},
+                   {hasBoundPhone:false,boundPhone:'120******23'}]){
+  fields=bad;
+  const r=await a.api.auth.me();
+  assert.equal(r.status,'ok');
+  assert.deepEqual(Array.from(r.data.rows,row=>row[1]),['编辑身份','待核对','待核对','待核对','未知']);
+  assert.doesNotMatch(JSON.stringify(r.data),/unmasked|120\*+/);
+ }
+ fields={hasPassword:false,hasViewPassword:false,hasBoundPhone:false,boundPhone:null,appVer:'test'};
+ const r=await a.api.auth.me();
+ assert.deepEqual(Array.from(r.data.rows,row=>row[1]),['编辑身份','未设置','未设置','未配置','test']);
+});

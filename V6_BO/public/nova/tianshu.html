@@ -832,8 +832,8 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
       <button data-mode="mobile" aria-pressed="false">手机</button>
       <button data-mode="desktop" aria-pressed="false">桌面</button>
     </div>
-    <button class="desk-identity" id="deskIdentity" aria-label="李保 · 编辑身份，打开账户与安全">
-      <span class="avatar">李</span>李保 · 编辑身份
+    <button class="desk-identity" id="deskIdentity" aria-label="身份核对中，打开账户与安全">
+      <span class="avatar">当</span>身份核对中
       <span class="demo-seg"><i></i>演示数据</span>
     </button>
     <button class="mode-pill" id="modePill" data-go="api" aria-label="当前数据模式：演示数据，点开接口对接页"><i></i><span class="mp-text" id="modePillText">演示数据 · mock</span></button>
@@ -1433,11 +1433,8 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 
         <article class="card">
           <div class="card-head"><span class="card-id p0">C13</span><span class="card-title">身份与访问</span>
-            <span class="stamp ready">编辑身份</span></div>
-          <div class="list">
-            <div class="list-item"><span class="dot ok"></span><div><b>当前会话</b><div class="small muted">编辑身份 · 本机受信 · 撤权会立即清理私有视图。</div></div></div>
-            <div class="list-item"><span class="dot ok"></span><div><b>登录链齐全</b><div class="small muted">首次设置、密码登录、设备授权码、等待批准、信任本设备、找回重置。</div></div></div>
-          </div>
+            <span class="stamp" id="sessionStamp">身份核对中</span></div>
+          <dl class="kv" id="sessionFacts"></dl>
           <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
             <button class="btn small" id="switchIdentity2">切换登录身份</button>
             <button class="btn small danger" id="logoutBtn2">退出当前会话</button>
@@ -1792,7 +1789,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
       <span class="avatar">李</span>
       <div style="flex:1;min-width:0">
         <div style="font-weight:700" id="identityName">身份核对中</div>
-        <div class="small muted">本机受信设备</div>
+        <div class="small muted">设备授权请在设备管理核对</div>
       </div>
       <button class="drawer-close" id="sideClose" aria-label="关闭菜单">✕</button>
     </div>
@@ -2590,6 +2587,23 @@ window.TIANSHU_CLUES = [
   function fmtPct(v,digits){
     var n=num(v);if(n==null)return "未知";
     return (n>=0?"+":"")+n.toFixed(digits==null?2:digits)+"%";
+  }
+  // Only return configuration flags. Never forward a phone number or private
+  // editor diagnostics to the card summary, even when the receipt is malformed.
+  function sessionFacts(d){
+    const role=d?.role==="edit"?"编辑身份":d?.role==="view"?"只读身份":"身份未确认";
+    const flag=v=>typeof v==="boolean"?v:null;
+    const phone=d?.boundPhone,bound=flag(d?.hasBoundPhone);
+    const consistent=bound===true&&d.role==="edit"?
+      typeof phone==="string"&&/^\d{3}\*{2,10}\d{2}$/.test(phone):phone===null;
+    const appVer=typeof d?.appVer==="string"&&d.appVer.trim()?d.appVer:null;
+    const set=v=>v===true?"已设置":v===false?"未设置":"待核对";
+    const hasBoundPhone=consistent?bound:null;
+    return {identity:{name:"当前会话",role,trusted:d?.role==="edit"},
+      hasPassword:flag(d?.hasPassword),hasViewPassword:flag(d?.hasViewPassword),
+      hasBoundPhone,appVer,rows:[["当前会话",role],["编辑口令",set(d?.hasPassword)],
+        ["只读口令",set(d?.hasViewPassword)],["找回手机",hasBoundPhone===true?"已配置，归属未验证":hasBoundPhone===false?"未配置":"待核对"],
+        ["服务端版本",appVer||"未知"]]};
   }
   function summarizeRaw(d,maxRows){
     /* 研究/高级卡通用真实摘要：只呈现后端实际返回的标量与数组计数，不编造 */
@@ -3726,11 +3740,7 @@ window.TIANSHU_CLUES = [
       me: function(){
         if (CFG.mode === "live") return liveGet(CFG.endpoints.auth, "auth.me()", function(d){
           if(!d||typeof d!=="object")return null;
-          return { identity:{ name:"当前会话", role:d.role==="edit"?"编辑身份":d.role==="view"?"只读身份":"身份未确认",
-              trusted:d.role==="edit" },
-            hasPassword:!!d.hasPassword, hasViewPassword:!!d.hasViewPassword,
-            boundPhone:d.boundPhone||null, hasBoundPhone:!!d.hasBoundPhone,
-            feishuReady:!!d.feishuReady, appVer:d.appVer||null, devices:[] };
+          return {...sessionFacts(d),feishuReady:d.feishuReady===true,devices:[]};
         });
         return mockEnv({ identity: MOCK.identity, devices: MOCK.devices });
       },
@@ -4116,6 +4126,14 @@ window.TIANSHU_CLUES = [
     system: {
       readiness: function(){
         if(CFG.mode!=="live")return mockEnv({note:"演示"});
+        const selection=readSelection();
+        if(selection.market?.raw?.sessionRole==="view"||selection.identity?.role==="只读身份"){
+          return liveGet(CFG.endpoints.auth,"lockStatus()").then(function(status){
+            if(status.status==="error")return status;
+            const message="只读会话仅核对身份与版本，系统就绪诊断需要编辑权限";
+            return envelope({session:status.data,partialErrors:[message]},"stale",{code:"INCOMPLETE",message});
+          });
+        }
         return Promise.all([
           liveGet(CFG.endpoints.readiness,"readiness()"),
           liveGet(CFG.endpoints.auth,"lockStatus()")
@@ -4344,6 +4362,11 @@ window.TIANSHU_CLUES = [
               ["磁盘证券文件",cap.diskError||!Number.isSafeInteger(disk)||disk<0||disk>100?"未知":disk===100?"至少 100":disk]);
           }
           if(env.data.agent?.agent)rows=rows.concat(summarizeRaw({agent:env.data.agent.agent},8));
+        }else if(cardId==="C33"){
+          const session=env.data.session,expected=readSelection().market?.raw?.sessionRole;
+          if(expected&&session&&session.role!==expected)
+            return envelope(null,"error",{code:"IDENTITY",message:"会话身份发生变化，请刷新后核对"});
+          rows=sessionFacts(session).rows.concat(summarizeRaw({readiness:env.data.readiness},28));
         }else if(["C17","C22","C24","C26","C38","C40"].includes(cardId)){
           var keys=Object.keys(env.data).filter(function(k){return k!=="partialErrors"});
           keys.forEach(function(k){
@@ -4443,6 +4466,12 @@ var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelect
 {
   var liveIdentity=bootData(boot.auth,{}).identity;
   $("#identityName").textContent=liveIdentity?liveIdentity.name+" · "+liveIdentity.role:"身份未确认";
+  if(isLive()){
+    $("#sessionStamp").textContent=liveIdentity?.role||"身份未确认";
+    $("#sessionFacts").innerHTML=(BOOT_AUTH.rows||[]).map(function(row){
+      return "<dt>"+esc(row[0])+"</dt><dd>"+esc(row[1])+"</dd>";
+    }).join("");
+  }
 }
 function pad(n){return (n<10?"0":"")+n}
 function clock(d){return pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())}

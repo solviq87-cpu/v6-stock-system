@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-34.json': '3d7d605f63c1d7ba8a9c372a9c494dd3b4392d9f75d3d9d0ab06107a741a05c6',
     'fayo-1149-signoff-33.json': 'ed294d904bdd18c412843142add1b81ce0e6f04fd22c51ae33e396dd67fe8bd1',
     'fayo-1149-signoff-32.json': 'c377ebb0021dd855bd51e4a9cfa3cedddbab006e38de9cca964dffed111a8fb4',
     'fayo-1149-signoff-31.json': '324e0ca2a01f45867e19aae4059b483449f11f27a36de08e0e525f269c447b40',
@@ -4706,6 +4707,23 @@ def build():
     for item in result:
         if item['id'] in ('C21','FN093','FN115'):
             item['sharedObservationProof']=shared_file
+    session_facts_file,facts57=receipt('session-facts')
+    cases57=[(1440,'edit',False,False),(1440,'view',True,False),(390,'view',True,False)]
+    cases57.extend((width,role,True,True) for width in (1440,390) for role in ('edit','view'))
+    require(facts57['ownershipVerified'] is False and facts57['physicalDevice'] is False
+            and [(v['card'],v['width'],v['role'],v['hasViewPassword'],v['hasBoundPhone']) for v in facts57['results']]
+            ==[(card,*case) for case in cases57 for card in ('C13','C33')], '身份卡双宽及角色组合不符')
+    for v in facts57['results']:
+        edit=v['role']=='edit'
+        require(v['hasPassword'] is True and v['appVer']=='20261217ao'
+                and v['diagnosticReads']==(int(edit) if v['card']=='C33' else None)
+                and v['rows']=={'当前会话':'编辑身份' if edit else '只读身份','编辑口令':'已设置',
+                  '只读口令':'已设置' if v['hasViewPassword'] else '未设置',
+                  '找回手机':'已配置，归属未验证' if v['hasBoundPhone'] else '未配置','服务端版本':v['appVer']},
+                '身份字段或只读诊断隔离不符')
+    for item in result:
+        if item['id'] in ('C13','C33','FD048','FD049','FD050','FD051','FD053'):
+            item['sessionFactsProof']=session_facts_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

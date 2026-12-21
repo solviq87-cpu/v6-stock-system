@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 633,
+  "signed": 638,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-34.json": "3d7d605f63c1d7ba8a9c372a9c494dd3b4392d9f75d3d9d0ab06107a741a05c6",
     "fayo-1149-signoff-33.json": "ed294d904bdd18c412843142add1b81ce0e6f04fd22c51ae33e396dd67fe8bd1",
     "fayo-1149-signoff-32.json": "c377ebb0021dd855bd51e4a9cfa3cedddbab006e38de9cca964dffed111a8fb4",
     "fayo-1149-signoff-31.json": "324e0ca2a01f45867e19aae4059b483449f11f27a36de08e0e525f269c447b40",
@@ -38,8 +39,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 633,
-    "候选完成": 318,
+    "正式签收": 638,
+    "候选完成": 313,
     "已完成开发、等待集成": 108,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 98,
@@ -632,7 +633,7 @@
       ]
     }
   },
-  "candidateVerified": 318,
+  "candidateVerified": 313,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3649,7 +3650,8 @@
       "reviewProof": "fayo-1149-access-workflow.json",
       "proof": "fayo-1149-browser-session.json",
       "state": 1,
-      "basis": "同一浏览器双页编辑转为已授权观看，扣留的真实深度报告返回后不可见，两页退出清空。另有原撤权回读。未绑定号码，FD052 未计实值。"
+      "basis": "同一浏览器双页编辑转为已授权观看，扣留的真实深度报告返回后不可见，两页退出清空。另有原撤权回读。未绑定号码，FD052 未计实值。",
+      "sessionFactsProof": "fayo-1149-session-facts.json"
     },
     {
       "id": "C14",
@@ -3919,7 +3921,8 @@
       "reviewProof": "fayo-1149-settings-readback.json",
       "proof": "fayo-1149-settings-visibility.json",
       "state": 1,
-      "basis": "双宽诊断及本次标签核对。安装提交未知保持未知，不用版本标签替代部署证据。未绑定号码无实值。"
+      "basis": "双宽诊断及本次标签核对。安装提交未知保持未知，不用版本标签替代部署证据。未绑定号码无实值。",
+      "sessionFactsProof": "fayo-1149-session-facts.json"
     },
     {
       "id": "C34",
@@ -5471,47 +5474,55 @@
     },
     {
       "id": "FD048",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C13": "ok",
         "C33": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "sessionFactsProof": "fayo-1149-session-facts.json",
+      "signoff": "fayo-1149-signoff-34.json"
     },
     {
       "id": "FD049",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C13": "ok",
         "C33": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "sessionFactsProof": "fayo-1149-session-facts.json",
+      "signoff": "fayo-1149-signoff-34.json"
     },
     {
       "id": "FD050",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C13": "ok",
         "C33": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "sessionFactsProof": "fayo-1149-session-facts.json",
+      "signoff": "fayo-1149-signoff-34.json"
     },
     {
       "id": "FD051",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C13": "ok",
         "C33": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "sessionFactsProof": "fayo-1149-session-facts.json",
+      "signoff": "fayo-1149-signoff-34.json"
     },
     {
       "id": "FD052",
@@ -5527,14 +5538,16 @@
     },
     {
       "id": "FD053",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C13": "ok",
         "C33": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "sessionFactsProof": "fayo-1149-session-facts.json",
+      "signoff": "fayo-1149-signoff-34.json"
     },
     {
       "id": "FD054",
