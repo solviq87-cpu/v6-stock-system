@@ -27255,7 +27255,7 @@ function handle(req, res, u, body) {
     return;
   }
   if (p === '/api/auction-review' && req.method === 'GET') {
-    const {auctionReviewQuery,readAuctionArchive,selectAuctionReview}=require('./src/core/auction-review-read');
+    const {auctionReviewQuery,readAuctionArchive,selectAuctionReview,auctionReviewProjection}=require('./src/core/auction-review-read');
     const query=auctionReviewQuery(u.searchParams,req.__tok,day=>isTradeDay(new Date(day+'T12:00:00+08:00')));
     if(!query)return json(res,{ok:false,error:'请指定唯一的六位代码和有效交易日期'});
     (async () => {
@@ -27268,7 +27268,7 @@ function handle(req, res, u, body) {
         // Both projections use the same checked K-line receipt; never refetch
         // a second snapshot or display an unfinished day as a completed bar.
         const sigDay = outcome.signalDay || null;
-        json(res, { ...selected, reviewScope:require('./src/core/auction-review-read').auctionReviewScope(rec), outcome, sigDay });
+        json(res, { ...selected, ...auctionReviewProjection(rec), outcome, sigDay });
       } catch (e) { json(res, { ok: false, error: (e && e.message) || String(e) }); }
     })();
     return;

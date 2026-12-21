@@ -75,4 +75,31 @@ function auctionReviewScope(row,now=Date.now()){
    e.observedAt-e.quoteAt<=120000?'indicative':'unknown';
 }
 
-module.exports={auctionReviewScope,auctionReviewQuery,readAuctionArchive,selectAuctionReview};
+// Historical minute buckets have no independent receipt clock. Never feed
+// them into the first-observation signal, the next-day sample or scoring.
+function auctionReviewProjection(row,now=Date.now()){
+ const reviewScope=auctionReviewScope(row,now);
+ const result=(status,extra={})=>({reviewScope,minuteArchive:{status,...extra}});
+ const ticks=row?.ticks;
+ if(ticks==null)return result('missing');
+ const bars=ticks.bars,day=auctionDay(row.date);
+ if(reviewScope==='unknown'||!Array.isArray(bars)||!bars.length||bars.length>11)return result('invalid');
+ const {retainableQuote}=require('./quote-observation-view');
+ const belongs=x=>x&&retainableQuote(x)&&(x.code==null||x.code===row.code)&&
+  (x.tradeDate==null||x.tradeDate===day.iso)&&(x.date==null||auctionDay(x.date)?.iso===day.iso);
+ if(!belongs(ticks))return result('invalid');
+ const cutoff=row.auctionSignalEvidence.recordedAt;
+ let last='',gaps=0;
+ const minutes=[];
+ for(const b of bars){
+  if(!belongs(b)||typeof b.t!=='string'||!/^09:(1[5-9]|2[0-5])$/.test(b.t)||b.t<=last||
+     Date.parse(day.iso+'T'+b.t+':00+08:00')>cutoff||
+     ![b.price,b.low,b.high].every(v=>Number.isFinite(v)&&v>0)||b.low>b.price||b.price>b.high)return result('invalid');
+  if(last)gaps+=Number(b.t.slice(3))-Number(last.slice(3))-1;
+  last=b.t;
+  minutes.push({t:b.t,price:b.price,low:b.low,high:b.high});
+ }
+ return result('archived',{minutes,gaps,preClose:Number.isFinite(ticks.preClose)&&ticks.preClose>0?ticks.preClose:null});
+}
+
+module.exports={auctionReviewProjection,auctionReviewScope,auctionReviewQuery,readAuctionArchive,selectAuctionReview};

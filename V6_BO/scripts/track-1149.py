@@ -2211,6 +2211,12 @@ def build():
             require(len(lines198)==14 and all(t.startswith(str(i)+' · ') for i,t in enumerate(lines198,1))
                     and hashlib.sha256(json.dumps(lines198).encode()).hexdigest()==row198['digest']
                     and (row198['verdict']!='fail' or '4连板' in lines198[10]),'十四条件逐条读屏凭据不符')
+    file199,d199=receipt('auction199')
+    counts199={r['code']:len((r['ticks'] or {}).get('bars',[])) for r in d199['rows']}
+    require(d199['total']==43 and not d199['finalOutcomeVerified'] and sorted(counts199.values())==[0,9,9]+[11]*8
+            and all(r['date']=='20261221' and r['auctionSignalEvidence']['recordedAt']<=d199['roles']['edit']['at']
+                    for r in d199['rows']) and all(x['width']==w and x['unchanged'] and x['pending'] and x['counts']==counts199
+                    for x,w in [(d199['roles']['edit'],1440),(d199['roles']['view'],390)]),'竞价分时原档与双端回读不符')
     batch={}
     for ids,file,reason in [
         (['POOL08'],file198,'双角色目录和聚合实操，核对原扫描 5582 行、61 只实评及 11 条历史异动依据与风险，2969 只缺日线未作排除。回放补基准不计实时信号。'),
@@ -2343,7 +2349,7 @@ def build():
         proofs.update(dict.fromkeys(ids,file))
     partial={'C33':settings_file,'C35':settings_file,'RT055':settings_file,
              'ACT05':navigation_file,'UI11':navigation_file,'STATE05':offline_file,'STATE08':offline_file,
-             'C36':appearance_file,'RT004':auction_file,'POOL03':auction_file,'FN017':file181,
+             'C36':appearance_file,'RT004':auction_file,'POOL03':auction_file,'FN017':file199,'REVIEW08':file199,
              'C09':risk_archive_file,'RT091':risk_archive_file,'RT024':cache_file,'FN099':cache_file,
              'C06':focus_file,'C19':news_file,'C05':charts_file,'ACT13':charts_file,
              'C24':study_file,'C40':study_file,'FN087':study_file,'C30':links_file}

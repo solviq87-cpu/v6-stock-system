@@ -103,3 +103,48 @@ function arAggregate(items) {
 }
 
 export {arAggregate,arOutcomeBadges};
+
+export function arMinutes(h,{signal,reviewScope,minuteArchive:a},dateTime){
+  const box=h('section',{'data-auction-minutes':a?.status||'missing'},h('h3',{},'竞价留档分时'));
+  if(['indicative','opening'].includes(reviewScope)){
+    const e=signal.auctionSignalEvidence;
+    box.append(h('p',{},'接收 '+dateTime(e.receivedAt)+' · 观察 '+dateTime(e.observedAt)+' · 未独立核价'));
+    for(const [label,list] of [['入选依据',signal.why],['风险提示',signal.risk]]){
+      const items=Array.isArray(list)?list.filter(x=>typeof x==='string'&&x.trim()):[];
+      if(items.length)box.append(h('p',{},label+' · '+items.join('，')));
+    }
+  }
+  if(a?.status!=='archived'){
+    box.append(h('p',{},a?.status==='invalid'?'分时时序、归属或价格待核对':'未留存该股竞价分时'));
+    return box;
+  }
+  const rows=a.minutes;
+  box.append(h('p',{},rows.length+' 个分钟点'+(a.preClose==null?'':' · 昨收 '+a.preClose+' 元')+
+    (a.gaps?' · 中间缺 '+a.gaps+' 分钟':'')+' · 仅供历史复盘，分时未单独记录来源和接收时间'));
+  const svg=(tag,attrs,text)=>{
+    const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+    if(text!=null)node.textContent=text;
+    return node;
+  };
+  const chart=svg('svg',{viewBox:'0 0 340 126',width:'100%',role:'img','aria-label':'竞价分钟价格及高低范围（元）'});
+  const lo=Math.min(...rows.map(b=>b.low)),hi=Math.max(...rows.map(b=>b.high));
+  const y=p=>hi===lo?53:94-82*(p-lo)/(hi-lo);
+  const x=b=>55+26*(Number(b.t.slice(3))-15);
+  const label=(x,y,text)=>svg('text',{x,y,fill:'currentColor','font-size':11},text);
+  for(const p of new Set([lo,hi]))chart.append(label(1,y(p)+4,p));
+  for(let i=0;i<rows.length;i++){
+    const b=rows[i],prev=rows[i-1];
+    if(prev&&x(b)-x(prev)===26)chart.append(svg('line',{x1:x(prev),y1:y(prev.price),x2:x(b),y2:y(b.price),stroke:'currentColor'}));
+    chart.append(svg('line',{x1:x(b),x2:x(b),y1:y(b.low),y2:y(b.high),stroke:'currentColor','stroke-width':2}));
+    const dot=svg('circle',{cx:x(b),cy:y(b.price),r:3,fill:'currentColor'});
+    dot.append(svg('title',{},b.t+' · '+b.price+' 元 · '+b.low+' 至 '+b.high));
+    chart.append(dot);
+  }
+  for(const t of ['09:15','09:20','09:25'])chart.append(label(x({t})-15,118,t));
+  const tr=(tag,values)=>h('tr',{},values.map(v=>h(tag,{},v)));
+  box.append(chart,h('details',{},h('summary',{},'逐分钟核对（元）'),h('table',{},
+    h('thead',{},tr('th',['时间','价格','最高','最低'])),
+    h('tbody',{},rows.map(b=>tr('td',[b.t,b.price,b.high,b.low]))))));
+  return box;
+}

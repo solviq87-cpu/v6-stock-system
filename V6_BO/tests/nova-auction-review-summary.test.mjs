@@ -38,3 +38,23 @@ test('archive classification requires the original matching phase, clock, source
  }
  assert.equal(check({},{date:'20261220'}),'unknown');
 });
+
+import projection from '../src/core/auction-review-read.js';
+test('minute replay rejects conflicting buckets without changing the signal',()=>{
+ const at=Date.parse('2026-12-21T09:23:13+08:00');
+ const e={status:'observed-unverified',phase:2,kind:'indicative-reference',observedAt:at,
+  recordedAt:at+5000,quoteAt:at-73000,receivedAt:at-60000,source:'eastmoney-auction',price:12.96};
+ const b={t:'09:15',price:11.78,high:11.78,low:11.78};
+ const read=(bars,extra={})=>projection.auctionReviewProjection({code:'603069',date:'20261221',
+  auctionSignalEvidence:e,ticks:{bars,...extra}},at+5000);
+ const valid=read([b,{...b,t:'09:23'}]);
+ assert.equal(valid.minuteArchive.gaps,7);
+ assert.equal(valid.reviewScope,'indicative');
+ for(const patch of [{},{t:'09:24'},{t:'09:14'},...[
+  {low:12},{price:NaN},{code:'000001'},{date:'20261218'},{mock:true}
+ ].map(item=>({t:'09:16',...item}))]){
+  const r=read([b,{...b,...patch}]);
+  assert.deepEqual(r,{reviewScope:'indicative',minuteArchive:{status:'invalid'}},JSON.stringify(patch));
+ }
+ assert.equal(read([b],{tradeDate:'2026-12-18'}).minuteArchive.status,'invalid');
+});

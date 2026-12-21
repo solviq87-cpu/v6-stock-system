@@ -3723,7 +3723,7 @@
     {
       "id": "FN017",
       "signed": false,
-      "reviewProof": "fayo-1149-review181.json",
+      "reviewProof": "fayo-1149-auction199.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -8328,6 +8328,7 @@
     {
       "id": "REVIEW08",
       "signed": false,
+      "reviewProof": "fayo-1149-auction199.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
