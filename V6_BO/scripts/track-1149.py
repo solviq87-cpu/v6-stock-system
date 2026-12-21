@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-39.json': '5fbbfdec4c0667e19deb7e62eadc626e2a075052a4de8f0ed7ed4879e3625e62',
     'fayo-1149-signoff-38.json': '3a7db0511cfd14dda505900f8a81f5631ac0168eed73894497fec2fdccceeb1b',
     'fayo-1149-signoff-37.json': '72c2a40a655aa560c775b827e74415ca44881c6018727fb4413fbc47d50a7ebb',
     'fayo-1149-signoff-36.json': '2730b4d0fa7f85123dbd3a08f63c8e76f8b20fa1eabd3c0dbcb20a985dd55551',
@@ -3691,6 +3692,8 @@ def build():
             status,reason=3,'原完整实验双宽逐项展示 54 个策略。600884 新浪未复权 120 日均为后取，缺共同可判窗口、历史状态、同基准及可成交依据，禁止用自报条件排名。'
         elif k=='20.a':
             status,reason=3,'同花顺同窗封板题材逐组新增、退出、延续已接复盘。旧档未列前日独有。待连续多日同源成员、真实资金迁移及策略滞后研究。'
+        elif k=='FN099':
+            status,reason=1,'冻结双端已接确认处理和回执。原历史副本仅核补齐机制，待事前真实信号和独立目标日证据，不以空库或历史回测代签。'
         elif k=='45.a':
             status,reason=1,'C37 接通冻结门禁逐股后效。真实独立扫描未混入中央选股，隔离工程样本验证后效与冲突撤回。待真实事前冻结样本、成熟收盘和同起点基准集成，不认定过滤价值。'
         elif k=='FN093':
@@ -4883,6 +4886,16 @@ def build():
     for item in result:
         if item['id'] in ('C22','FN019'):
             item['scoreIdentityProof']=identity_files
+    entry_file,learning_entry=receipt('learning-entry')
+    runs=learning_entry['runs']
+    require([r['width'] for r in runs]==[1440,390] and learning_entry['viewerAction'] is False
+            and all(r['C23']['day']==r['C37']['day'] and r['C23']['status']==r['C37']['status']=='no-freeze'
+                    and 0<r['C23']['asOf']<=r['C37']['asOf'] and r['cancelledPosts']==0 and r['confirmedPosts']==1
+                    and r['newOutcomes']==0 and not any(r['receipt'].values())
+                    and r['recovered']==['pick-review','learnall-status'] for r in runs),'学习与复盘同日入口证据不符')
+    for item in result:
+        if item['id'] in ('C23','C37','FN099','FD152','FD153','FD154','RT012','RT026'):
+            item['learningEntryProof']=entry_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

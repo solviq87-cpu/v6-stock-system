@@ -3293,10 +3293,12 @@ window.TIANSHU_CLUES = [
               rows:mapped};
           }):[];
           const counts=r[6].frozenReviewCounts(res);
-          const empty=res.status==="no-freeze"&&!res.rows.length&&res.counts==null?"当日没有冻结名单，入选数量未知":
+          const empty=res.status==="calendar-unknown"?"交易日历缺失，入选数量未知":
+            res.status==="no-freeze"&&!res.rows.length&&res.counts==null?"当日没有冻结名单，入选数量未知":
             !counts?"冻结分母待核对":res.status==="coverage-incomplete"?"覆盖不足，入选数量未知":
             res.status==="risk-blocked"?"风险门禁阻断，入选 0 只":res.status==="screened-empty"?"筛选完成，入选 0 只":null;
-          const cases={day:res.day,empty,lines:[...r[6].coverageGapText(res),...r[6].reviewCaseLines(res)]};
+          const identity=r[6].reviewIdentityLines(res);
+          const cases={day:res.day,empty,identity,lines:[...identity,...r[6].coverageGapText(res),...r[6].reviewCaseLines(res)]};
           return envelope({days:days,cases:cases,raw:d,
             decisionCenter:r[1].status!=="error"?r[1].data:null,
             accountSummary:r[2].status!=="error"?r[2].data:null,
@@ -4348,7 +4350,7 @@ window.TIANSHU_CLUES = [
       if(!fn)return Promise.resolve(envelope(null,"error",
         {code:"NOT_WIRED",message:cardId+" 无对应数据入口"}));
       if(CFG.mode!=="live")return mockEnv({note:"演示模式："+cardId+" 卡片数据为演示"});
-      return fn().then(function(env){
+      return fn().then(async function(env){
         if(env.status==="error")return env;
         var partialErrors=(env.data&&env.data.partialErrors)||[];
         if(!Array.isArray(partialErrors))partialErrors=[partialErrors];
@@ -4356,6 +4358,23 @@ window.TIANSHU_CLUES = [
           partialErrors=[env.error.message||String(env.error)];
         var rows=[];
         if(cardId==="C17"||cardId==="C20"||cardId==="C27"&&env.data?.card==="C27")return env;
+        if((cardId==="C23"||cardId==="C37")&&env.data?.cases){
+          const {cases,learn,days}=env.data;
+          rows=cases.identity.map(line=>["原始复盘",line]);
+          rows.push(["入选",cases.empty||days[0].rows.length+" 只"]);
+          if(cardId==="C23"&&learn.status){
+            try{
+              const {projectLearningProgress}=await import("/nova/learning-readout.mjs");
+              const {counts:c,issue,operation}=projectLearningProgress(learn.status);
+              rows.push(["学习进度",issue||operation.state],["总记录",c.total],["待回验",c.pending],
+                ["已成熟记录",c.matured],["无效证据",c.invalid],["历史回测",c.backtest],
+                ["事后样本",c.posthoc],["统计范围","成熟标签不代表实际收益或交易依据"]);
+            }catch{partialErrors.push("学习进度待核对")}
+          }
+          rows=rows.concat(summarizeRaw({days,decisionCenter:env.data.decisionCenter,
+            accountSummary:env.data.accountSummary,learnall:learn.learnall,fused:learn.fused},28));
+          return envelope({card:cardId,rows,raw:env.data,partialErrors},partialErrors.length?"stale":"ok",null,env.sourceAt);
+        }
         if(cardId==="C29"&&env.status==="ok"&&env.data?.lines){
           var lines=env.data.lines;
           rows=[["收盘观察",lines[0]],["正式选股","未执行。研究候选不写入正式选股、训练或通知。"],
@@ -4581,6 +4600,10 @@ document.addEventListener("click",function(e){
   if(b&&isLive()&&/^REVIEW0[1-7]$/.test(b.getAttribute("data-pool-review"))){
     location.assign("/nova/index.html#/pulse/review-details?focus="+b.getAttribute("data-pool-review"));
     return;
+  }
+  if(isLive()&&b?.matches("#card-C23 [data-go=review]")){
+    const day=$("#cardData-C23").dataset.reviewDay;
+    if(day)loadReviewDay(day);
   }
   if(b){go(b.getAttribute("data-go"),b.getAttribute("data-anchor"))}
 });
@@ -6188,6 +6211,8 @@ $("#researchGrid").innerHTML=RESEARCH.map(function(r){
    (isLive()&&r[0]==="C22"&&editorMenu()?"<label class='small'>研究账户 ID <input class='input' id='researchAccountId' maxlength='40' value='research' autocomplete='off'></label>":"")+
    (isLive()&&["C24","C26","C40"].includes(r[0])?"<div class='small muted' style='width:100%' data-research-target='"+r[0]+"'></div>":"")+
    "<button class='btn small primary' data-card-load='"+r[0]+"'>"+(isLive()?"读取真实数据":"读取演示摘要")+"</button>"+
+   (isLive()&&r[0]==="C23"&&editorMenu()?
+    "<a class='btn small' href='/nova/index.html#/lab/learning?focus=progress'>查看学习进度与处理到期证据</a>":"")+
    (r[0]==="C23"?"<button class='btn small' data-go='review'>打开次日成绩单</button>":"")+"</div>"+
    "<div id='cardData-"+r[0]+"' style='margin-top:10px'></div>"+
    "<div class='card-src'>数据入口："+r[4]+"</div></article>";
@@ -6264,6 +6289,7 @@ if(isLive()){
 function renderCardRows(cardId,env){
   var box=document.getElementById("cardData-"+cardId),stamp=document.getElementById("stamp-"+cardId);
   if(!box)return;
+  if(cardId==="C23")box.dataset.reviewDay=env.data?.raw?.cases?.day||"";
   var isEmpty=env.status==="empty";
   if(env.status==="error"){
     box.innerHTML="<div class='state-box'>"+esc(env.error.message)+"</div>";

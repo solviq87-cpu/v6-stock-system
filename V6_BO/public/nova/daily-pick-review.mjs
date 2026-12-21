@@ -92,8 +92,14 @@ function verifiedChange(w,price,day){
 }
 // Project only the server's first selected row per symbol. Retain each
 // denominator even when its stored result is withdrawn or no longer provable.
+export function reviewIdentityLines({day,status,asOf}){
+ const valid=Number.isSafeInteger(asOf)&&asOf>0&&asOf<=Date.now();
+ return ['复盘日 '+(day??'未知'),'冻结状态 '+(status||'未知'),
+  '查阅截至 '+(valid?dateTime(asOf)+'（北京时间 · '+asOf+'）':'待核对')];
+}
 export function selectedCardRows(result,requested){
  const day=result?.day,rows=result?.rows;
+ if(!requested&&day===null&&result.status==='calendar-unknown'&&result.counts===null&&Array.isArray(rows)&&!rows.length)return [];
  if(!Array.isArray(rows)||!/^\d{4}-\d{2}-\d{2}$/.test(day)||
     !Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day||
     requested&&String(requested).replaceAll('-','')!==day.replaceAll('-',''))return null;

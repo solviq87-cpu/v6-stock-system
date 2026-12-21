@@ -744,3 +744,14 @@ test('selected distributions retain flat prices and separate immature and disput
  assert.equal(three.upPct,null);
  assert.equal(three.quartiles,null);
 });
+
+test('C23 and C37 retain an unknown default day without accepting it for a dated request',async()=>{
+ const {selectedCardRows,reviewIdentityLines}=await import('../public/nova/daily-pick-review.mjs');
+ const absent={day:null,status:'calendar-unknown',rows:[],counts:null};
+ assert.deepEqual(selectedCardRows(absent),[]);
+ assert.equal(selectedCardRows(absent,'2026-12-21'),null);
+ assert.equal(selectedCardRows({...absent,rows:[{}]}),null);
+ assert.deepEqual(reviewIdentityLines(absent),['复盘日 未知','冻结状态 calendar-unknown','查阅截至 待核对']);
+ for(const asOf of [0,Date.now()+60000,'123'])
+  assert.equal(reviewIdentityLines({...absent,asOf})[2],'查阅截至 待核对');
+});

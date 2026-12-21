@@ -1522,7 +1522,7 @@ function learning(ctx){
   root.append(box('战法验证与智能学习中心','授权后自动读取 V6 同步行情。已核对的人工成交回流到短线样本和复盘；本地 CSV 可在当前浏览器分析。',
     n('p','先选择要看的内容：历史行情用于回放，人工成交用于复盘，战法校验用于验证，学习进度用于核对到期和证据状态。','fy-note'),
     n('p','历史观察结果、模拟研究及未来真实验证独立呈现；未验证的效果不作为模型晋级或交易依据。','fy-note')),tabs,content);
-  choose('history');return root;
+  choose(globalThis.location?.hash==='#/lab/learning?focus=progress'?'progress':'history');return root;
 }
 // Directory selection status only; no new collection or provider request.
 export function directoryScopeReadout(rows,chosen){
