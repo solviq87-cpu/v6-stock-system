@@ -9,7 +9,7 @@ import {createExpiryRepaint} from './ui.js';
 import {groupRoles} from './stock-roles.js';
 import {projectCardPrices,projectForwardTracking,requirePoolReady,firstSealTime,limitReasonEvidence,reviewSupplier} from './market-evidence.js';
 import {createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,assertAuthoritySnapshot,createClient,createWorkspaceReader} from './client.js';
-import {poolReportedCount,poolMatchFirst,poolMatchAppend,poolMatchUrl,independentCardQuote,independentCardBaseQuote,forwardObservationPanel,marketOverviewCards,nextPlanCards,closingWatch,closingWatchPanel,fastMovesPanel,renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,emptyPoolOutcome,systemPicks} from './market.js';
+import {shortlineScope,poolReportedCount,poolMatchFirst,poolMatchAppend,poolMatchUrl,independentCardQuote,independentCardBaseQuote,forwardObservationPanel,marketOverviewCards,nextPlanCards,closingWatch,closingWatchPanel,fastMovesPanel,renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,emptyPoolOutcome,systemPicks} from './market.js';
 const {api}=createClient({onUnauthorized:()=>{retireNavigation();document.body.replaceChildren();location.replace('/nova/index.html')}});
 const main=$('#main'), num=(n,u='')=>Number.isFinite(n)?n.toLocaleString('zh-CN',{maximumFractionDigits:4})+u:'未知';
 const stamp=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15?new Date(t+28800000).toISOString().slice(0,19).replace('T',' '):'时点未知';
@@ -992,7 +992,7 @@ function poolReceipt(data,def,box){
    ['取得行情',num(data.scan.counts.observed)],['缺历史',num(data.scan.counts.missingHistory)]);
  }
  if(def[0]==='preseal')items.push(['交易日',text(dateOf(data.day))],['封板数',num(data.sealedN)],['封板前发现',num(data.preN)],['占在池比例',num(data.preRate,'%')]);
- if(def[0]==='shortline')items.push(['原批次',stamp(data.screening?.stockSnapshotAt)],
+ if(def[0]==='shortline')items.push(['原池范围',text(shortlineScope(data))],['原批次',stamp(data.screening?.stockSnapshotAt)],
   ['候选来源',text(data.screening?.source)],['同批绑定',flag(data.screening?.bound)],
   ['规则排除',num(data.screening?.excluded)],['未判定',num(data.screening?.unjudged)],['生成时间',stamp(data.generatedAt)],['择时',text(data.timing?.label||data.timing?.status)],['周期',text(data.cycle?.label||data.cycle?.stage)]);
  const detail=document.createElement('details');detail.id='poolReceipt';

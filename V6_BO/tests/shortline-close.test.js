@@ -97,3 +97,67 @@ test('shortline ties quotes and board heights to a published shortlist and rejec
  state.candidatePool[0].boards=null;assert.equal(read().screening.unjudged,1);
  state.stocksVersion='c'.repeat(64);assert.equal(read().screening.bound,false);
 });
+
+function originalBatch(n){
+ const at=Date.parse(day+'T10:10:00+08:00'),version='b'.repeat(64);
+ const stocks=Array.from({length:n},(_,i)=>({code:String(600000+i),price:10,name:'sample',pct:3,
+  quoteAt:at-1000,receivedAt:at-500,tradeDate:day,quoteSource:'tencent',quoteMode:'public-live-unverified',canTrade:true}));
+ const state={stocks,stocksAt:at-400,stocksVersion:version,
+   candidatePool:stocks.map(q=>({...q,boards:1,paths:['温和连阳']})),
+   candidateScanReceipt:{day,published:n,receivedAt:at-400,finishedAt:at-200,snapshotVersion:version}};
+ return {at,state,read:()=>require('../_shortline').shortlineResult(state,day,null,null,at)};
+}
+test('shortline isolates all occurrences of a duplicate and keeps the pre-limit denominator',async()=>{
+ const {shortlineScope}=await import('../public/nova/market.js');
+ const {state,read,at}=originalBatch(16);
+ const pool=state.candidatePool;
+ pool[1]={...pool[0],score:30};
+ pool[2].sourceConflict=true;
+ pool[3].quoteAt--;
+ pool[4].price=9;
+ const result=read(),s=result.screening;
+ assert.equal(s.qualified,11);assert.equal(s.unjudged,5);assert.equal(s.excluded,0);
+ assert.equal(s.truncated,1);assert.equal(result.candidates.length,10);
+ assert.equal(result.candidates[0].code,'600005');
+ assert.equal(result.candidates[0].reason,'温和连阳');
+ assert.equal(result.candidates[0].evidenceAt,at-200);
+ assert.match(shortlineScope(result),/符合 11 条.*未判定 5 条.*另有 1 条未展示/);
+ s.qualified++;
+ assert.equal(shortlineScope(result),null);
+ state.candidateScanReceipt.published--;
+ assert.equal(read().screening.bound,false);
+});
+test('shortline reuses only reviewed board evidence from the exact published quote',()=>{
+ const {state,read,at}=originalBatch(1);
+ const row=state.candidatePool[0],q=state.stocks[0];
+ delete row.boards;
+ q.limitUpCount=1;
+ const {assessRecommendationBoardRisk}=require('../src/core/recommendation-board-risk');
+ row.boardRiskEvidence=assessRecommendationBoardRisk(q,{now:at-300});
+ assert.equal(read().candidates[0]?.boards,1);
+ row.lianban=4;assert.equal(read().screening.unjudged,1);
+ delete row.lianban;
+ q.quoteAt--;row.quoteAt--;
+ assert.equal(read().screening.unjudged,1);
+ state.candidateScanReceipt.day=priorDay;
+ assert.equal(read().screening.bound,false);
+});
+
+test('implicit overnight and explicit shortline archives both require the editor',async t=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'shortline-close-'));
+ const clockFile=path.join(dir,'clock');
+ fs.writeFileSync(clockFile,String(now));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const f=await require('./helpers/v6-studio-fixture').createFixture({clockFile,count:2});
+ t.after(f.close);
+ for(const query of ['','?archiveOnly=1','?scope=close']){
+  const r=await f.request('/api/shortline'+query,'GET',null,f.viewerToken);
+  assert.equal(r.body.locked,true);
+  assert.equal(r.body.candidates,undefined);
+  assert.match(r.headers['cache-control'],/no-store/);
+ }
+ const editor=await f.request('/api/shortline');
+ assert.equal(editor.body.freezeUnavailable,true);
+ assert.equal(editor.body.snapshotRetained,false);
+});

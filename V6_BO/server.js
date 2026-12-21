@@ -30436,8 +30436,9 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     }
     // 短线速览：情绪周期 + 趋势择时 + 短线候选股（2026-11-02 合并自短线系统）
     // handle() 非 async，用 Promise 链
+    // The implicit closed-session read returns the same private archive as archiveOnly.
+    if(!requireEditor(res,req.__tok,req))return;
     if(u.searchParams.has('scope')){
-      if(!requireEditor(res,req.__tok,req))return;
       const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok),{preserveConflictStatus:true});
       const query=u.searchParams;
       if(query.get('scope')!=='close'||['scope','day','snapshot'].some(k=>query.getAll(k).length!==1)||
@@ -30458,7 +30459,6 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     }
     if(archiveOnly)return replyArchive('shortline');
     if(retainMarketCardResponse(res,'shortline'))return json(res,closedMarketCard('shortline','all'));
-    if(!requireEditor(res,req.__tok,req))return;
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
     return readShortlineOverview().then(result=>reply(200,result))
       .catch(()=>reply(503,{ok:false,error:'短线研究回执暂不可核实'}));

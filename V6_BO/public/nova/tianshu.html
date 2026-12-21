@@ -2884,6 +2884,8 @@ window.TIANSHU_CLUES = [
           });
         }
         var id=POOL_ROUTES[poolId]?poolId:"quant";
+        if(sharedState?.sessionRole==="view"&&poolMeta(id).role==="edit")
+          return envelope(null,"error",{code:"READ_ONLY",message:"该池需要编辑权限"});
         var fetchPage=function(cursor){
           var path=POOL_ROUTES[id]+(id==="matches"?"?limit=50"+(cursor?"&cursor="+encodeURIComponent(cursor):""):"?board=all&max=50");
           return liveGet(path,"opportunities("+id+")").then(function(env){
@@ -2913,6 +2915,10 @@ window.TIANSHU_CLUES = [
               }catch(error){return envelope(null,"error",{code:"SNAPSHOT",message:error.message})}
             }
             pool.snapshotId=base.snapshotId;pool.nextCursor=next;
+            if(id==="shortline"){
+              var scopeText=nativeMarket.shortlineScope(base);
+              if(scopeText)pool.fresh+=" · "+scopeText;
+            }
             pool.scanned=num(base.totalScanned);
             pool.scope=base.scope;
             pool.snapshotDay=base.snapshotDay||base.tradeDate||base.day||null;
@@ -5191,7 +5197,7 @@ async function renderPools(append){
   var env=await TianShuAPI.opportunities(p.id,state,prior&&prior.nextCursor,current,prior?.receipt);
   if(!current())return; /* 晚响应不得覆盖新选择 */
   if(env.status==="error"){
-    $("#poolStamp").textContent="读取失败";if(!prior)$("#poolList").textContent=env.error.message;
+    $("#poolStamp").textContent=env.error.code==="READ_ONLY"?"仅编辑可见":"读取失败";if(!prior)$("#poolList").textContent=env.error.message;
     $("#poolStamp").className="stamp error";
     $("#poolSrc").textContent="数据入口 TianShuAPI.opportunities('"+p.id+"') · "+env.error.message;
     toast(env.error.message);

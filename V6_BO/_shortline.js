@@ -79,6 +79,22 @@ function trendTiming(idxKlines) {
  * @param {Object} S 全局状态
  * @param {string} stage 情绪周期阶段
  */
+function shortlineBoards(row,q,day,finishedAt){
+  // Use only this quote's reviewed count. A previous close or a rolling
+  // N-day statistic cannot establish the current consecutive-board height.
+  const proof=row.boardRiskEvidence;
+  const values=[row.boards,row.lianban].filter(v=>v!=null);
+  if(proof?.schemaVersion===1&&proof.code===q.code&&Array.isArray(proof.evidence)&&
+     Number.isSafeInteger(proof.reviewedAt)&&proof.reviewedAt>=q.receivedAt&&proof.reviewedAt<=finishedAt){
+    for(const e of proof.evidence){
+      if(e?.basis==='same-original-quote-limitUpCount'&&e.tradeDate===day&&e.source===q.quoteSource&&
+        e.sourceObservedAt===q.quoteAt&&e.knownAt===q.receivedAt&&e.atLeast===false&&
+        q.streakCont!==false&&e.consecutiveLimitUps===q.limitUpCount)values.push(e.consecutiveLimitUps);
+    }
+  }
+  const value=values[0];
+  return Number.isSafeInteger(value)&&value>=0&&values.every(v=>v===value)?value:null;
+}
 function shortlineCandidates(S,stage,day,now){
   const receipt=S.candidateScanReceipt;
   const primary=Array.isArray(S.candidatePool)&&S.candidatePool.length;
@@ -86,34 +102,42 @@ function shortlineCandidates(S,stage,day,now){
   const binding=primary?receipt:S.preselect;
   const result={candidates:[],excluded:null,unjudged:null,source:null,bound:false};
   if(!Array.isArray(pool)||!pool.length||!binding||!Number.isSafeInteger(binding.finishedAt)||
+    binding.day!=null&&binding.day!==day||primary&&binding.published!=null&&binding.published!==pool.length||
     binding.finishedAt>now||binding.finishedAt<S.stocksAt||binding.receivedAt!==S.stocksAt||
     !Number.isSafeInteger(S.stocksAt)||aShareCalendarDate(S.stocksAt)!==day||now-S.stocksAt>BASE_QUOTE_MAX_AGE_MS||
     binding.snapshotVersion!==S.stocksVersion||!/^[a-f0-9]{64}$/.test(S.stocksVersion||'')||
     !Array.isArray(S.stocks))return result;
   const quotes=new Map();
   for(const q of S.stocks)if(q?.code)quotes.set(q.code,quotes.has(q.code)?null:q);
-  const {baseQuoteEligibility}=require('./src/core/quote-observation-view');
-  const seen=new Set();
-  Object.assign(result,{bound:true,excluded:0,unjudged:0,source:primary?'candidatePool':'preselect'});
+  const {baseQuoteEligibility,snapshotSourceConflict,negativeQuoteDeclaration}=require('./src/core/quote-observation-view');
+  const seen=new Set(),duplicates=new Set();
+  for(const row of pool){
+    if(seen.has(row?.code))duplicates.add(row?.code);
+    seen.add(row?.code);
+  }
+  Object.assign(result,{bound:true,submitted:pool.length,qualified:0,truncated:0,excluded:0,unjudged:0,source:primary?'candidatePool':'preselect'});
   result.snapshotVersion=S.stocksVersion;
   result.stockSnapshotAt=S.stocksAt;
   for(const row of pool){
     const q=quotes.get(row?.code);
-    if(!q||!/^\d{6}$/.test(q.code)||seen.has(q.code)||!baseQuoteEligibility(q,now).screeningEligible||
-       q.receivedAt>S.stocksAt||row.blocked===true||row.suspended===true||q.suspended===true){
+    if(!q||!/^\d{6}$/.test(q.code)||duplicates.has(q.code)||!baseQuoteEligibility(q,now).screeningEligible||
+       q.receivedAt>S.stocksAt||row.blocked===true||row.suspended===true||row.heldRecord||
+       row.currentSourceConfirmed===false||snapshotSourceConflict(row)||negativeQuoteDeclaration(row,{expiredInstant:true})||
+       row.tradeDate!=null&&row.tradeDate!==day||row.snapshotVersion!=null&&row.snapshotVersion!==S.stocksVersion||
+       ['quoteAt','receivedAt','quoteSource','price','pct'].some(k=>Object.hasOwn(row,k)&&row[k]!==q[k])){
       result.unjudged++;continue;
     }
-    seen.add(q.code);
-    const value=row.boards??row.lianban;
-    const boards=Number.isSafeInteger(value)&&value>=0?value:null;
+    const boards=shortlineBoards(row,q,day,binding.finishedAt);
     if(stage==='亢奋期'||stage==null){
       if(boards==null||stage==null&&boards>=3){result.unjudged++;continue;}
       if(boards>=3){result.excluded++;continue;}
     }
-    if(result.candidates.length<10)result.candidates.push({code:q.code,name:q.name,price:q.price,pct:q.pct,
+    result.qualified++;
+    if(result.candidates.length>=10){result.truncated++;continue;}
+    result.candidates.push({evidenceAt:binding.finishedAt,code:q.code,name:q.name,price:q.price,pct:q.pct,
       quoteAt:q.quoteAt,receivedAt:q.receivedAt,quoteSource:q.quoteSource,tradeDate:day,boards,
       score:Number.isFinite(row.score)?row.score:null,prob:Number.isFinite(row.prob)?row.prob:null,
-      sector:row.sector||row.industry||'',reason:row.reason||row.why||'',
+      sector:row.sector||row.industry||'',reason:row.reason||row.why||(Array.isArray(row.paths)?row.paths.filter(x=>typeof x==='string').join('、'):''),
       canNotify:false,canTrade:false,selectionRisk:'短线研究观察，需独立核价和风险复核。'});
   }
   return result;

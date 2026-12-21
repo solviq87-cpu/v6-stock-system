@@ -4067,6 +4067,15 @@ def build():
             and '共享限频等待' not in released['text'] and '冷却 0 毫秒' in held['text']
             and after_hold['log']['2026-12-21broken'][3]==earliest<=recovered['poolReceivedAt']==continued['poolReceivedAt'],
             '本地预约、原页恢复或真实收盘接收时序不符')
+    short_access_file,short_access=receipt('shortline-access')
+    require(short_access['observed']==standalone['breadth']['observed'] and short_access['day']==standalone['breadth']['day'] and short_access['notifications']==0
+            and short_access['positiveCandidatesVerified'] is False
+            and [(r['role'],r['query']) for r in short_access['checks'] if r['locked'] and
+                not set(r['fields']).intersection(('candidates','screening','items','snapshotDay','evidence'))]
+                ==[(role,q) for role in ('anonymous','view') for q in ('','?archiveOnly=1','?scope=close')]
+            and [(r['role'],r['path'],r['calls']) for r in short_access['pages']]==[('edit','/',['GET']),('view','/m',[])]
+            and '未判定' in short_access['pages'][0]['text'] and '编辑权限' in short_access['pages'][1]['text'],
+            '短线池隔夜档案与只读权限回执不符')
     shared_file,shared=receipt('shared-market')
     require(shared['notifications']==0 and len(shared['pages'])==1 and shared['pages'][0]['pn']=='1'
             and shared['pages'][0]['status']==502 and shared['pages'][0]['at']<=shared['pages'][0]['end']
@@ -4077,6 +4086,8 @@ def build():
             and all(x['ok'] is False and x.get('undetermined',x.get('historicalOnly')) is True for x in shared['views']),
             '三入口原工作台并发读与主源异常隔离不符')
     for item in result:
+        if item['id'] in ('RT095','POOL22','FD116'):
+            item['shortlineAccessProof']=short_access_file
         if item['id'] in ('MD11','FN112','FN113','FN114','RT065','RT071'):
             item['sharedMarketProof']=shared_file
         if item['id']=='MD10':

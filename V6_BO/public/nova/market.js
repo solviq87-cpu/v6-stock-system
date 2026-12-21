@@ -59,6 +59,15 @@ export const POOLS=[
  ['preseal','封板前哨','封板前预警','/api/preseal','edit'],
  ['shortline','短线信号','短线速览','/api/shortline','edit']
 ];
+export function shortlineScope(data){
+ const s=data?.screening;
+ if(!s?.bound||!Array.isArray(data.candidates)||
+    ![s.submitted,s.qualified,s.excluded,s.unjudged,s.truncated].every(n=>Number.isSafeInteger(n)&&n>=0)||
+    !s.submitted||s.submitted!==s.qualified+s.excluded+s.unjudged||
+    data.candidates.length!==Math.min(10,s.qualified)||s.qualified!==data.candidates.length+s.truncated)return null;
+ return '原池送评 '+s.submitted+' 条 · 符合 '+s.qualified+' 条 · 排除 '+s.excluded+' 条 · 未判定 '+s.unjudged+' 条'+
+  (s.truncated?' · 仅列前 10 条，另有 '+s.truncated+' 条未展示':'');
+}
 export function rowsFrom(value,depth=0) {
  if(depth>4||!value)return [];
  if(Array.isArray(value))return value.flatMap(row=>row&&typeof row==='object'&&/^\d{6}$/.test(String(row.code||row.symbol||''))?[{...row,code:String(row.code||row.symbol)}]:rowsFrom(row,depth+1));
@@ -1646,7 +1655,7 @@ export function renderOpportunities(route,ctx) {
        h('p',{},'缺少连续两日同口径封板池，正反馈率待核验。'),
       e&&h('p',{},'上期档案 '+dateTime(e.priorKnownAt)+' · 本次取得 '+dateTime(e.receivedAt)+' · 连续封板 '+(e.continued.join('、')||'无')),
       h('p',{},data.timing.note+(data.timing.through?' · '+data.timing.source+' '+data.timing.through+' 未收盘日线 · 取得 '+dateTime(data.timing.receivedAt):'')),
-      h('p',{},data.note+(data.screening.bound?' 排除 '+data.screening.excluded+' 只，未判定 '+data.screening.unjudged+' 只。':'')+'仅供研究。')));
+      h('p',{},data.note+(data.screening.bound?' '+(shortlineScope(data)||'原池数量待核验')+'。':'')+'仅供研究。')));
    }
    if(['quant','matches'].includes(active[0]))setResearchBatch(outsideSession?null:data);
    if(!outsideSession&&['quant','matches'].includes(active[0])&&data.scanCoverage){
