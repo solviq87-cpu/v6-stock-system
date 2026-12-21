@@ -4,11 +4,12 @@ from pathlib import Path
 from playwright.sync_api import expect,sync_playwright
 from verify_external50 import server,request,inbox,ROOT,LOCK,PHONE,TRANSPORT,MASK
 
-def verify(browser,width,directory,bind=False):
-    for name in ('public','src','config','scripts','strategies','server'):
-        shutil.copytree(ROOT/name,directory/name)
-    for source in (*ROOT.glob('*.js'),ROOT/'package.json'):
-        shutil.copyfile(source,directory/source.name)
+def verify(browser,width,directory,bind=False,*,card=None,installed=False):
+    if not installed:
+        for name in ('public','src','config','scripts','strategies','server'):
+            shutil.copytree(ROOT/name,directory/name)
+        for source in (*ROOT.glob('*.js'),ROOT/'package.json'):
+            shutil.copyfile(source,directory/source.name)
     (directory/'fixture.cjs').write_text(TRANSPORT)
     (directory/'fixture-mode').write_text('accept')
     setup,password,new=(secrets.token_hex(18) for _ in range(3))
@@ -25,6 +26,8 @@ def verify(browser,width,directory,bind=False):
         if bind:
             page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
             page.clock.install()
+        if card:
+            return card(page,base,password,directory,width)
         page.goto(base+'/nova/index.html#/settings/security',wait_until='domcontentloaded')
         if not bind:page.get_by_text('找回访问口令',exact=True).click()
         widget=page.locator('[data-auth-purpose=bind-phone]' if bind else '[data-auth-purpose=reset-password]')

@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 929,
-    "已完成开发、等待集成": 102,
+    "已完成开发及验证": 931,
+    "已完成开发、等待集成": 101,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 126,
+    "仍需实际开发": 125,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -244,26 +244,6 @@
         "RT103"
       ]
     },
-    "11 系统稳定性、安全权限、备份恢复及部署": {
-      "integration": [
-        "C16",
-        "SYS10",
-        "SYS12",
-        "SYS16",
-        "SYS21",
-        "SYS22",
-        "SYS28",
-        "SYS30",
-        "SYS32",
-        "SYS34",
-        "SYS44",
-        "SYS49"
-      ],
-      "development": [
-        "FN061",
-        "SYS11"
-      ]
-    },
     "01 行情数据中心及多源治理": {
       "integration": [
         "C26",
@@ -303,6 +283,24 @@
         "FN086"
       ]
     },
+    "11 系统稳定性、安全权限、备份恢复及部署": {
+      "integration": [
+        "SYS10",
+        "SYS12",
+        "SYS16",
+        "SYS21",
+        "SYS22",
+        "SYS28",
+        "SYS30",
+        "SYS32",
+        "SYS34",
+        "SYS44",
+        "SYS49"
+      ],
+      "development": [
+        "SYS11"
+      ]
+    },
     "10 Muse新版UI及双端交互": {
       "integration": [
         "UI03",
@@ -322,7 +320,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 476,
+  "candidateVerified": 478,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3328,9 +3326,10 @@
         "Muse-C16",
         "补充03"
       ],
-      "reviewProof": "fayo-1149-recovery-ui.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "reviewProof": "fayo-1149-masked-read.json",
+      "proof": "fayo-1149-phone220.json",
+      "state": 1,
+      "basis": "冻结首页与移动入口均走临时账户原换绑服务，核对取消、错码、浏览器过期、正确核验、换绑和重载脱敏读回。复用原设置页和只读证据。禁外连，未验真实设备、号码归属或实际投递。"
     },
     {
       "id": "C17",
@@ -4029,8 +4028,9 @@
       "id": "FN061",
       "signed": false,
       "reviewProof": "fayo-1149-recovery-ui.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-phone220.json",
+      "state": 1,
+      "basis": "冻结首页与移动入口均走临时账户原换绑服务，核对取消、错码、浏览器过期、正确核验、换绑和重载脱敏读回。复用原设置页和只读证据。禁外连，未验真实设备、号码归属或实际投递。"
     },
     {
       "id": "FN062",
@@ -7771,7 +7771,7 @@
     {
       "id": "RT091",
       "signed": false,
-      "reviewProof": "fayo-1149-risk-archives.json",
+      "reviewProof": "fayo-1149-reader219.json",
       "proof": "fayo-1149-close-audit.json",
       "read": "回包未通过",
       "state": 4,

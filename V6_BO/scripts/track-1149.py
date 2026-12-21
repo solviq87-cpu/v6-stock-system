@@ -1720,6 +1720,11 @@ def build():
         dict(width=w,role='view',initialEmpty=True,matched=True,redeemed=True,changedRoleCleared=True,
              changedConfirmationCancelled=True,hidden=True,expiredWithBrowserClock=True) for w in (1440,390)]),
         '授权显示、切换身份、兑换或清除不符，禁止存档实际授权码')
+    file220,d220=receipt('phone220')
+    require(d220==dict(phone=[dict(width=w,masked=True,cancelled=True,expired=True,wrongRejected=True,externalDelivery=False)
+                              for w in (1440,390)],
+                       change=[dict(width=w,changed=True,maskedReadback=True,reload=True,externalDelivery=False)
+                               for w in (1440,390)]),'C16 原始双入口找回标识、取消、错码、过期或提交回读缺失')
     file141,d141=receipt('recovery-ui')
     require(d141=={mode:dict(outboundSockets=False,pages=[
         dict(width=w,wrongRejected=True,ticketMatched=True,replayRejected=True,masked=True,**details)
@@ -2348,6 +2353,7 @@ def build():
         (['RT081'],file153,'仅核板块 GET、POST 路由权限及异常边界。沿用收盘成功读回，匿名只读锁定，错误范围无副作用，编辑断线重试、归档及双宽回读真实 503。完整目录和成员采集仍由 FN081、FN082 单列。'),
         (['RT073'],file152,'历史刷新拒绝匿名、只读、错误方法与六类错误参数。双端断线后重试，核对冷启动磁盘复用、再次内存复用与真实联网取数，内存形态扫描保持同一证券、原始时点及根数。'),
         (['MD19'],file150,'腾讯 600519 XD 样本，双宽双身份实际核对前收与前复权日线，独立读回未复权原档。仅历史价格口径，不据价差推断派息或产生信号。'),
+        (['C16','FN061'],file220,'冻结首页与移动入口均走临时账户原换绑服务，核对取消、错码、浏览器过期、正确核验、换绑和重载脱敏读回。复用原设置页和只读证据。禁外连，未验真实设备、号码归属或实际投递。'),
         (['FD052','FD078'],file143,'原卡片链接双宽实际读取临时账户，核对状态和绑定两个 GET 与页面脱敏值一致，未绑定为空，只读不请求私密标识。未验证真实号码归属或送达。'),
         (['FN073','FN074','FN075','FD066','FD071','FD072'],file141,'双宽登录门实际请求找回、核验和改密，临时实例原后台签发，本地截收且禁外连。核对票据、一次性凭证和重置凭证，拒绝错码及重复消费。换绑凭证无重置用途。未验证真实送达或号码归属。'),
         (['FD087'],file140,'临时实例双宽浏览器逐值核对六位授权码，另一会话实际兑换为只读。切换身份、取消旧确认、手动隐藏与浏览器时钟过期均清除。未保存授权码。POST 不计入297项读取字段。'),
@@ -2827,7 +2833,7 @@ def build():
             and all(d154[w]['intervalDisplayed'] and not d154[w]['liveFused'] and d154[w]['counts']['backtest']==475
                     and not d154[w]['counts']['matured'] for w in ('1440','390')), '历史补录、去重归档、区间或实盘隔离不符')
     partial['STR07']=file154
-    partial.update(dict.fromkeys(['C16','FN061'],file141))
+    partial.update({'C16':file143,'FN061':file141,'RT091':file219})
     file149,d149=receipt('pool149')
     require(d149['mode']=='archive-turnover-stage-only' and d149['tradeKey']=='2026-12-18'
             and d149['previousSession']=='2026-12-17' and d149['roster']==5582
@@ -3017,8 +3023,6 @@ def build():
         issues = list(problems.get(k, []))
         if k in ('C13','C14'):
             entry['reviewProof']=access_file
-        elif k=='RT091':
-            entry['reviewProof']=file219
         elif k=='C09':
             entry['reviewProof']=risk_file
         elif k=='RT052':

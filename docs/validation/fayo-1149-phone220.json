@@ -1,0 +1,36 @@
+{
+  "phone": [
+    {
+      "width": 1440,
+      "masked": true,
+      "cancelled": true,
+      "expired": true,
+      "wrongRejected": true,
+      "externalDelivery": false
+    },
+    {
+      "width": 390,
+      "masked": true,
+      "cancelled": true,
+      "expired": true,
+      "wrongRejected": true,
+      "externalDelivery": false
+    }
+  ],
+  "change": [
+    {
+      "width": 1440,
+      "changed": true,
+      "maskedReadback": true,
+      "reload": true,
+      "externalDelivery": false
+    },
+    {
+      "width": 390,
+      "changed": true,
+      "maskedReadback": true,
+      "reload": true,
+      "externalDelivery": false
+    }
+  ]
+}
