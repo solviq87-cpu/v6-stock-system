@@ -6,7 +6,7 @@ import {turnoverDetails} from './exchange-turnover.mjs';
 import {verifyPairedPools,checkedSupplement,rankedReview} from './review-pool-contract.mjs';
 import {indexReceiptRows} from './reference-index-read.mjs';
 import {issuerNote,stockResearchLines,newsRiskFacts} from './news-risk-receipt.mjs';
-import {stockChartPeriods,isMinuteChart,historicalStockPeriod,stockMinutePeriod,dailyCandleReceipt,dailyPageReceipt,dailyPageLabel} from './stock-chart-periods.mjs';
+import {stockChartPeriods,isMinuteChart,historicalStockPeriod,stockMinutePeriod,dailyCandleReceipt,dailyAmount,dailyPageReceipt,dailyPageLabel} from './stock-chart-periods.mjs';
 import {computeOscillators} from './muse-oscillators.mjs';
 import {stockCloseBinding,closeStockUrl,checkCloseStock,checkStockMarks} from './stock-close-binding.mjs';
 import {createPoolEvidence,originalRules,ruleCard} from './pool-evidence.mjs';
@@ -3261,8 +3261,10 @@ export function createStockDrawer(ctx) {
     if(quality?.securityIdentity==='conflict')throw Error('返回日线证券标识冲突');
     if(daily.length&&(historyBasis!==(quality?.priceBasis||'unverified')||historySource!==(quality?.source||result.source||historySource)))
      throw Error('更早记录的来源或复权口径与当前日线不一致');
-    if(quality?.amountUnit==='CNY'&&['reported','close-times-volume-estimate'].includes(quality.amountMethod))
-     for(const bar of rows)if(Number.isFinite(bar.amount)&&bar.amount>=0)amounts.set(bar.date,{amount:bar.amount,amountMode:quality.amountMethod==='reported'?'供应商成交额':'收盘价乘量估算成交额'});
+    for(const bar of rows){
+     const value=dailyAmount(bar,quality);
+     if(value)amounts.set(bar.date,value);
+    }
     const unit=rows[0]?.volumeUnit;
     const sameUnit=['shares','lots'].includes(unit)&&rows.every(r=>r.volumeUnit===unit);
     if(daily.length&&historyVolumeUnit!==(sameUnit?unit:''))throw Error('更早记录的成交量单位不一致');

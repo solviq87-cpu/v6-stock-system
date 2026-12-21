@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-54.json': 'e33c1bf6ee4a75dc2c5dd06fa70a16aa32ad2ac36dadcbb40c0ff71f792696fd',
     'fayo-1149-signoff-53.json': '962c3a0eec6e3c272bc1632d94d86cbe404f8cf817463655a046a604d41268fb',
     'fayo-1149-signoff-52.json': 'cc86930d9a3676a8425e7b53dcae5f43ebb09e34af3929561ba0a560398d5616',
     'fayo-1149-signoff-51.json': '9d5560786d269a84886edaa0dc6043ae9e806e27d11408c3a0bf7f02e1de2214',
@@ -5253,6 +5254,23 @@ def build():
                     for r in volume_views[0]['cases']),'五日成交量或换手基准与冻结图表不一致')
     for item in result:
         if item['id'] in ('MD21','MD24','EV06'):item['volumeReadoutProof']=volume_file
+    pages_file,pages88=receipt('daily-cursor')
+    negative_file,negative88=receipt('daily-rejections')
+    page_views=pages88['views']
+    require(pages88['notifications']==negative88['notifications']==0 and negative88['negativeControlsOnly']
+            and [(v['role'],v['width'],v['code'],v['points']) for v in page_views]==
+                [(role,width,code,n) for role,width in [('edit',1440),('view',390)] for code,n in [('688008',250),('600276',140)]]
+            and all(a['checked']==b['checked'] and a['sha256']==b['sha256'] for a,b in zip(page_views[:2],page_views[2:]))
+            and all('已到当前档案起点' in v['last'] for v in page_views)
+            and all(v['pages']==[240,10] and v['cursor']=='20251224' and v['cursor'] in v['first'] and
+                    v['faults']==['offline','badCursor','missingFlag','version'] for v in page_views[::2])
+            and [(v['role'],v['volume'],v['amount']) for v in negative88['checks']]==
+                [(role,label,'未知') for role in ('edit','view') for label in ('未知','单位或数量冲突')],
+            '日线分页、分源逐根核验或故障对照不完整')
+    for item in result:
+        if item['id'] in ('C06','FD024','FD025','FD027','FD028','FD032','MD21'):
+            item['dailyPageProof']=[pages_file,negative_file]
+        if item['id']=='FD025':item['basis']='已核带身份原始同花顺 140 根实报额、腾讯估算分列。仍缺有证券标识的真实零成交额，故障对照不替代。'
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

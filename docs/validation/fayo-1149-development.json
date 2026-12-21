@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 716,
+  "signed": 720,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-54.json": "e33c1bf6ee4a75dc2c5dd06fa70a16aa32ad2ac36dadcbb40c0ff71f792696fd",
     "fayo-1149-signoff-53.json": "962c3a0eec6e3c272bc1632d94d86cbe404f8cf817463655a046a604d41268fb",
     "fayo-1149-signoff-52.json": "cc86930d9a3676a8425e7b53dcae5f43ebb09e34af3929561ba0a560398d5616",
     "fayo-1149-signoff-51.json": "9d5560786d269a84886edaa0dc6043ae9e806e27d11408c3a0bf7f02e1de2214",
@@ -58,8 +59,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 716,
-    "候选完成": 242,
+    "正式签收": 720,
+    "候选完成": 238,
     "已完成开发、等待集成": 112,
     "已完成开发、等待交易时段验证": 15,
     "仍需实际开发": 80,
@@ -638,7 +639,7 @@
       ]
     }
   },
-  "candidateVerified": 242,
+  "candidateVerified": 238,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3616,7 +3617,11 @@
         "fayo-1149-close-order.json",
         "fayo-1149-close-order-pages.json"
       ],
-      "historicalChainProof": "fayo-1149-scan-detail-chain.json"
+      "historicalChainProof": "fayo-1149-scan-detail-chain.json",
+      "dailyPageProof": [
+        "fayo-1149-daily-cursor.json",
+        "fayo-1149-daily-rejections.json"
+      ]
     },
     {
       "id": "C07",
@@ -5379,13 +5384,18 @@
     },
     {
       "id": "FD024",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-delta.json",
       "fields": {
         "C06": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "dailyPageProof": [
+        "fayo-1149-daily-cursor.json",
+        "fayo-1149-daily-rejections.json"
+      ],
+      "signoff": "fayo-1149-signoff-54.json"
     },
     {
       "id": "FD025",
@@ -5395,10 +5405,14 @@
         "C06": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合",
+      "basis": "已核带身份原始同花顺 140 根实报额、腾讯估算分列。仍缺有证券标识的真实零成交额，故障对照不替代。",
       "closeOrderProof": [
         "fayo-1149-close-order.json",
         "fayo-1149-close-order-pages.json"
+      ],
+      "dailyPageProof": [
+        "fayo-1149-daily-cursor.json",
+        "fayo-1149-daily-rejections.json"
       ]
     },
     {
@@ -5413,25 +5427,35 @@
     },
     {
       "id": "FD027",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-delta.json",
       "fields": {
         "C06": "ok"
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
-      "chartLearningProof": "fayo-1149-chart-learning.json"
+      "chartLearningProof": "fayo-1149-chart-learning.json",
+      "dailyPageProof": [
+        "fayo-1149-daily-cursor.json",
+        "fayo-1149-daily-rejections.json"
+      ],
+      "signoff": "fayo-1149-signoff-54.json"
     },
     {
       "id": "FD028",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-delta.json",
       "fields": {
         "C06": "ok"
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
-      "chartLearningProof": "fayo-1149-chart-learning.json"
+      "chartLearningProof": "fayo-1149-chart-learning.json",
+      "dailyPageProof": [
+        "fayo-1149-daily-cursor.json",
+        "fayo-1149-daily-rejections.json"
+      ],
+      "signoff": "fayo-1149-signoff-54.json"
     },
     {
       "id": "FD029",
@@ -5471,14 +5495,19 @@
     },
     {
       "id": "FD032",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-delta.json",
       "fields": {
         "C06": "ok"
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
-      "chartLearningProof": "fayo-1149-chart-learning.json"
+      "chartLearningProof": "fayo-1149-chart-learning.json",
+      "dailyPageProof": [
+        "fayo-1149-daily-cursor.json",
+        "fayo-1149-daily-rejections.json"
+      ],
+      "signoff": "fayo-1149-signoff-54.json"
     },
     {
       "id": "FD033",
@@ -9883,7 +9912,11 @@
         "fayo-1149-close-order.json",
         "fayo-1149-close-order-pages.json"
       ],
-      "volumeReadoutProof": "fayo-1149-volume-readout.json"
+      "volumeReadoutProof": "fayo-1149-volume-readout.json",
+      "dailyPageProof": [
+        "fayo-1149-daily-cursor.json",
+        "fayo-1149-daily-rejections.json"
+      ]
     },
     {
       "id": "MD22",

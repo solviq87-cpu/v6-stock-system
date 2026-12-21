@@ -120,6 +120,7 @@ export function createCandleInspector(rows,{readDailyReceipt,volumeUnit,selected
    receiptLine.textContent=receipt?[receipt.source,basis[receipt.basis],'原取得 '+dateTime(receipt.receivedAt),
     receipt.comparable?'前收取同口径上一交易日收盘':'同口径前收未核实'].join(' · '):'证券、复权口径或原取得时点待核实';
    const exact=value=>value.toLocaleString('zh-CN',{maximumFractionDigits:6});
+   if(receipt)receiptLine.append(receipt.amount?' · '+receipt.amount.amountMode+' '+exact(receipt.amount.amount)+' 元':' · 成交额未知');
    for(const {key,node} of receiptValues){
     const value=receipt?.[key];
     if(key==='shares'){

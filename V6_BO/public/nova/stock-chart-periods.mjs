@@ -78,15 +78,33 @@ export function dailyCandleReceipt(row,quality,{code,now=Date.now()}={}){
     !Number.isSafeInteger(receivedAt)||receivedAt<=0||receivedAt>now)return null;
  const comparable=basis==='qfq'&&row.periodComplete===true&&row.changeBasis==='qfq-adjacent-session'&&
   Number.isFinite(row.adjustedPreviousClose)&&row.adjustedPreviousClose>0;
- const shares=row.volumeStatus==='reported'&&Number.isSafeInteger(row.volumeShares)&&row.volumeShares>=0?row.volumeShares:null;
+ let shares=row.volumeStatus==='reported'&&Number.isSafeInteger(row.volumeShares)&&row.volumeShares>=0?row.volumeShares:null;
  const unit={shares:'股',share:'股','股':'股',lots:'手',lot:'手','手':'手'}[row.volumeUnit];
+ const consistent=shares!==null&&Number.isFinite(row.volume)&&row.volume>=0&&
+  (unit==='股'?row.volume===shares:unit==='手'&&(row.sharesPerLot==null||row.sharesPerLot===100)&&
+   (row.volume===shares/100||row.reportedVolumeShares===shares&&Math.round(shares/100)===row.volume))&&
+  (row.reportedVolumeShares==null||row.reportedVolumeShares===shares);
+ const conflict=shares!==null&&!consistent&&row.volume!=null;
+ if(!consistent)shares=null;
  const originalShares=shares!==null&&(unit==='股'&&row.volume===shares||row.reportedVolumeShares===shares);
- const originalLots=shares!==null&&!originalShares&&unit==='手'&&Number.isFinite(row.volume)&&row.volume>=0&&row.volume*100===shares;
+ const originalLots=shares!==null&&!originalShares&&unit==='手'&&Number.isFinite(row.volume)&&row.volume>=0&&row.volume===shares/100;
  return {source,basis,receivedAt,comparable,previous:comparable?row.adjustedPreviousClose:null,
   change:comparable&&Number.isFinite(row.chg)?row.chg:null,
   changePct:comparable&&Number.isFinite(row.pct)?row.pct:null,
   amplitude:comparable&&Number.isFinite(row.amp)?row.amp:null,
-  shares,originalShares,originalLots:originalLots?row.volume:null,volumeStatus:row.volumeStatus};
+  shares,originalShares,originalLots:originalLots?row.volume:null,volumeStatus:conflict?'conflict':row.volumeStatus,
+  amount:dailyAmount(row,quality)};
+}
+
+export function dailyAmount(row,quality){
+ if(quality?.securityIdentity!=='matched'||quality.amountUnit!=='CNY'||row.amountUnit!=='CNY'||
+    quality.amountMethod!==row.amountMethod||!Number.isFinite(row.amount)||row.amount<0)return null;
+ if(row.amountMethod==='reported'&&row.amountStatus==='reported'&&row.amountYuan===row.amount&&
+    (row.amount>0?row.volumeShares!==0:row.volumeShares===0))
+  return {amount:row.amount,amountMode:'供应商成交额'};
+ if(row.amountMethod==='close-times-volume-estimate'&&row.amountStatus==='estimate'&&row.amountYuan==null)
+  return {amount:row.amount,amountMode:'收盘价乘量估算成交额'};
+ return null;
 }
 
 // Only a confirmed exclusive cursor can extend this chart. The original
@@ -95,7 +113,9 @@ export function dailyPageReceipt(result,rows,previous=null,now=Date.now()){
  const quality=result.dataQuality,first=rows[0]?.date?.replaceAll('-',''),last=rows.at(-1)?.date;
  const more=result.hasMore;
  const cursor=more===true?result.nextEnd:null;
- if(more===true&&(!/^\d{8}$/.test(cursor)||cursor!==first||!/^[a-f0-9]{64}$/.test(result.continuity?.preceding))||
+ const linked=result.continuity!=null||previous!=null;
+ if(linked&&(typeof more!=='boolean'||!more&&(result.nextEnd!==null||result.continuity?.preceding!==null))||
+    more===true&&(!/^\d{8}$/.test(cursor)||cursor!==first||!/^[a-f0-9]{64}$/.test(result.continuity?.preceding))||
     more!==true&&result.nextEnd!=null)throw Error('历史日线分页游标与当前记录不一致');
  const value=quality?.learningEligible;
  const verified=quality?.securityIdentity==='matched'&&quality.dailyBarFinalityUsable===true&&
@@ -105,7 +125,8 @@ export function dailyPageReceipt(result,rows,previous=null,now=Date.now()){
  const learning=previous===null?eligible:previous.learning===false||eligible===false?false:
   previous.learning===true&&eligible===true?true:null;
  const amount=quality?.amountUnit==='CNY'?quality.amountMethod:null;
- const method=previous&&previous.method!==amount?null:amount;
+ const method=previous&&previous.method!==amount||rows.some(r=>r.amountMethod!=null&&r.amountMethod!==amount||
+  r.amountUnit!=null&&r.amountUnit!=='CNY'||r.amountStatus==='conflict')?null:amount;
  return {cursor,learning,method,more:typeof more==='boolean'?more:null};
 }
 

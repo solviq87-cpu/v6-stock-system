@@ -299,3 +299,35 @@ test('MD19 adjusted chart continuity includes the entire earlier history and exc
  series[0].close+=1;
  assert.notEqual(stamp(before).through,first.preceding);
 });
+
+test('drawer requires a complete linked page, including explicit terminal nulls',async()=>{
+ const {dailyPageReceipt}=await import('../public/nova/stock-chart-periods.mjs');
+ const rows=[{date:'2026-12-21'}],link='1'.repeat(64);
+ const page={hasMore:true,nextEnd:'20261221',continuity:{preceding:link}};
+ const first=dailyPageReceipt(page,rows);
+ assert.equal(first.cursor,'20261221');
+ for(const patch of [{hasMore:'true'},{nextEnd:20261221},{nextEnd:'20261220'},{continuity:{}},
+   {hasMore:false,nextEnd:null},{hasMore:false,nextEnd:undefined,continuity:{preceding:null}}])
+  assert.throws(()=>dailyPageReceipt({...page,...patch},rows),/游标/);
+ const last={hasMore:false,nextEnd:null,continuity:{preceding:null}};
+ assert.equal(dailyPageReceipt(last,rows,first).more,false);
+ assert.throws(()=>dailyPageReceipt({},rows,first),/游标/);
+});
+
+test('daily bar does not invent original shares, cash or reporting method',async()=>{
+ const {dailyCandleReceipt,dailyPageReceipt}=await import('../public/nova/stock-chart-periods.mjs');
+ const quality={securityIdentity:'matched',source:'ths',receivedAt:1,amountMethod:'reported',amountUnit:'CNY',priceBasis:'qfq'};
+ const row={date:'2026-12-21',volume:12.34,volumeShares:1234,volumeStatus:'reported',volumeUnit:'lots',
+  reportedVolumeShares:1234,amount:12340,amountYuan:12340,amountUnit:'CNY',amountMethod:'reported',amountStatus:'reported'};
+ const read=patch=>dailyCandleReceipt({...row,...patch},quality,{code:'600276'});
+ assert.equal(read({}).shares,1234);
+ assert.equal(read({volume:null}).shares,null);
+ assert.equal(read({volume:13}).volumeStatus,'conflict');
+ assert.equal(read({volumeUnit:'shares'}).shares,null);
+ assert.equal(read({amountStatus:'conflict'}).amount,null);
+ assert.equal(read({amount:null}).amount,null);
+ assert.equal(read({amount:0,amountYuan:0}).amount,null);
+ const zero=read({volume:0,volumeShares:0,reportedVolumeShares:0,amount:0,amountYuan:0});
+ assert.equal(zero.shares,0);assert.equal(zero.amount.amount,0);
+ assert.equal(dailyPageReceipt({dataQuality:quality},[{...row,amountMethod:'close-times-volume-estimate'}]).method,null);
+});
