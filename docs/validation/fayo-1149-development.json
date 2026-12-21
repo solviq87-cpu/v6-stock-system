@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 602,
+  "signed": 608,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-26.json": "bb3137019a6855a07d4632f706d879118708e59929a45b78d5da1bceaa802439",
     "fayo-1149-signoff-25.json": "95dd2bfdbb256a7cdc0f19c3ffe5bb513bb3ce39ae225fd5df4dd42ba7714f88",
     "fayo-1149-signoff-24.json": "20d6faa5f113e12d9c5bc91a7a1425e94741495c56537a7714f46a84326c9f40",
     "fayo-1149-signoff-23.json": "1b3af83c1457d160b61c3215d01413777abacf35c93dcc33a84d19ba0455c299",
@@ -30,8 +31,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 602,
-    "候选完成": 345,
+    "正式签收": 608,
+    "候选完成": 339,
     "已完成开发、等待集成": 109,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 101,
@@ -628,7 +629,7 @@
       ]
     }
   },
-  "candidateVerified": 345,
+  "candidateVerified": 339,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -4360,10 +4361,11 @@
     },
     {
       "id": "FN050",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-log-scope.json",
       "state": 1,
-      "basis": "原留档未外发流水双宽页面，全部分类与后台记录逐条核对，外发筛选为空，断线重读；无计划明细样本"
+      "basis": "原留档未外发流水双宽页面，全部分类与后台记录逐条核对，外发筛选为空，断线重读；无计划明细样本",
+      "signoff": "fayo-1149-signoff-26.json"
     },
     {
       "id": "FN051",
@@ -5026,43 +5028,47 @@
     },
     {
       "id": "FD013",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-log-scope.json",
       "fields": {
         "C11": "ok"
       },
       "state": 1,
-      "basis": "原留档未外发流水双宽页面，全部分类与后台记录逐条核对，外发筛选为空，断线重读；无计划明细样本"
+      "basis": "原留档未外发流水双宽页面，全部分类与后台记录逐条核对，外发筛选为空，断线重读；无计划明细样本",
+      "signoff": "fayo-1149-signoff-26.json"
     },
     {
       "id": "FD014",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C11": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "signoff": "fayo-1149-signoff-26.json"
     },
     {
       "id": "FD015",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C11": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "signoff": "fayo-1149-signoff-26.json"
     },
     {
       "id": "FD016",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C11": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "signoff": "fayo-1149-signoff-26.json"
     },
     {
       "id": "FD017",
@@ -8025,12 +8031,13 @@
     },
     {
       "id": "RT048",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
       "state": 1,
       "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
-      "isolatedSessionTransitionProof": "fayo-1149-session-transition.json"
+      "isolatedSessionTransitionProof": "fayo-1149-session-transition.json",
+      "signoff": "fayo-1149-signoff-26.json"
     },
     {
       "id": "RT049",

@@ -1288,6 +1288,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
     <article class="card" id="logCard" style="margin-top:16px">
       <div class="card-head"><span class="card-id p0">C11</span><span class="card-title">推送记录与回执</span>
         <span class="stamp ready">自动触发 · 投递追踪</span></div>
+      <div class="small muted" id="logReadCounts" role="status" hidden></div>
       <div class="tabs" id="logTabs">
         <button class="active" data-f="all">全部</button><button data-f="ok">已接收</button>
         <button data-f="fail">明确失败 / 重试</button><button data-f="unknown">结果未知</button><button data-f="queue">排队中</button>
@@ -5616,7 +5617,14 @@ if(isLive()){
  $("#logTabs [data-f='ok']").textContent="网关受理";
  $("#logTabs [data-f='fail']").textContent="失败或未发";
 }
-function renderLogs(f,visible=logs,error){
+function renderLogs(f,visible=logs,error,receipt=BOOT_PUSHLOG){
+if(isLive()){
+ const summary=$("#logReadCounts");
+ const raw=!error&&receipt?.raw;
+ const known=Number.isSafeInteger(raw?.shown)&&raw.shown===visible.length;
+ summary.hidden=false;
+ summary.textContent=known?"流水总数 "+raw.count+" · 本次读取 "+raw.shown+" · 今日外发 "+raw.sentToday+"（含结果未知，不代表送达）":"流水计数未核实";
+}
 f=f||"all";
 var rows=visible.filter(function(l){return f==="all"||l.st===f}).map(function(l,i){
 var tag=l.st==="ok"?"green":l.st==="fail"?"red":"amber";
@@ -5656,7 +5664,7 @@ if(isLive()&&filter==="ok"){
  renderLogs(filter,[],"正在核对网关受理记录…");
  const fresh=await TianShuAPI.pushLog(true);
  if(version!==logReadVersion||!b.isConnected)return;
- renderLogs(filter,fresh.data?.logs||[],fresh.error?.message);return;
+ renderLogs(filter,fresh.data?.logs||[],fresh.error?.message,fresh.data??null);return;
 }
 renderLogs(filter,logs,boot.pushLog?.error?.message);
 });
