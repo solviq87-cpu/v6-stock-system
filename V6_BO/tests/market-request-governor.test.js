@@ -819,6 +819,11 @@ test('future shared start refuses impossible jobs immediately, keeps the marker 
   assert.equal(error.reason,'shared-start-in-future');
   assert.equal(error.rejectedBeforeStart,true);
   assert.equal(error.earliestStartAt,future+1000);
+  const status=governor.state(target);
+  assert.equal(status.sharedStartDeferredUntil,error.earliestStartAt);
+  assert.equal(status.sharedStartWaitMs,7201000);
+  assert.equal(status.cooldownLeftMs,0);
+  assert.equal(governor.state(TX).sharedStartWaitMs,undefined);
  }
  assert.equal(clock.timerCount(),0);assert.equal(calls,0);
  assert.equal(fs.readFileSync(file,'utf8'),String(future));
@@ -826,5 +831,7 @@ test('future shared start refuses impossible jobs immediately, keeps the marker 
  await clock.advance(7200000);
  const next=governor.run(EM,()=>++calls);
  await clock.advance(999);assert.equal(calls,0);
+ assert.equal(governor.state(EM).sharedStartWaitMs,1);
  await clock.advance(1);assert.equal(await next,1);
+ assert.equal(governor.state(EM).sharedStartWaitMs,undefined);
 });

@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 565,
+  "signed": 569,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-20.json": "bd0dc9cd41a02db4dbca68239640edac85098e8dba0f30ad6b04934a331b9fa2",
     "fayo-1149-signoff-19.json": "dde9188df148576b2266f15c4e7ac8876b5bda69046762816c57aa02af620b3e",
     "fayo-1149-signoff-18.json": "0521569135d1052a6c96f47c1c6ab01005ea48b937eee089e3be5718d02fdc0e",
     "fayo-1149-signoff-17.json": "b228ea2af2567b6d94c2de9e671b9382ec5ab7c4f9fde5e1d80a81c6db2f49c3",
@@ -24,8 +25,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 565,
-    "候选完成": 380,
+    "正式签收": 569,
+    "候选完成": 376,
     "已完成开发、等待集成": 98,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 114,
@@ -625,7 +626,7 @@
       ]
     }
   },
-  "candidateVerified": 380,
+  "candidateVerified": 376,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -7558,11 +7559,12 @@
     },
     {
       "id": "RT002",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
       "state": 1,
-      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
+      "signoff": "fayo-1149-signoff-20.json"
     },
     {
       "id": "RT003",
@@ -7577,12 +7579,13 @@
     },
     {
       "id": "RT004",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-auction-archives.json",
       "proof": "fayo-1149-review181.json",
       "read": "已读取",
       "state": 1,
-      "basis": "双角色实读 25 条竞价留档，撮合前 7 条与开盘 18 条分列。逐股复盘拒绝匿名、重参和错方法，主备损坏后恢复无改档。未验次日。"
+      "basis": "双角色实读 25 条竞价留档，撮合前 7 条与开盘 18 条分列。逐股复盘拒绝匿名、重参和错方法，主备损坏后恢复无改档。未验次日。",
+      "signoff": "fayo-1149-signoff-20.json"
     },
     {
       "id": "RT005",
@@ -7608,11 +7611,12 @@
     },
     {
       "id": "RT008",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-recovery.json",
       "read": "已读取",
       "state": 1,
-      "basis": "同源盘后两池 50 封板和 17 炸板、双角色日历及详情断线恢复，保留已授权公开读取边界"
+      "basis": "同源盘后两池 50 封板和 17 炸板、双角色日历及详情断线恢复，保留已授权公开读取边界",
+      "signoff": "fayo-1149-signoff-20.json"
     },
     {
       "id": "RT009",
@@ -7632,11 +7636,12 @@
     },
     {
       "id": "RT011",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-brief-recovery.json",
       "read": "已读取",
       "state": 1,
-      "basis": "首页空账户双宽度断线后原入口重读，四种空状态，匿名及观看拒绝"
+      "basis": "首页空账户双宽度断线后原入口重读，四种空状态，匿名及观看拒绝",
+      "signoff": "fayo-1149-signoff-20.json"
     },
     {
       "id": "RT012",
@@ -9143,7 +9148,9 @@
       ],
       "reviewProof": "fayo-1149-start176.json",
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "共享预约拒发与到期恢复已核。真实两池回执在预约时间后收到，无法据接收时间倒推发起时间。待逐源许可与额度核实。",
+      "sharedWaitProof": "fayo-1149-shared-wait.json",
+      "postWaitProof": "fayo-1149-pool-recovered.json",
       "supplierWaitEvidence": "fayo-1149-close-supplier-budget.json"
     },
     {

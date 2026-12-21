@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-20.json': 'bd0dc9cd41a02db4dbca68239640edac85098e8dba0f30ad6b04934a331b9fa2',
     'fayo-1149-signoff-19.json': 'dde9188df148576b2266f15c4e7ac8876b5bda69046762816c57aa02af620b3e',
     'fayo-1149-signoff-18.json': '0521569135d1052a6c96f47c1c6ab01005ea48b937eee089e3be5718d02fdc0e',
     'fayo-1149-signoff-17.json': 'b228ea2af2567b6d94c2de9e671b9382ec5ab7c4f9fde5e1d80a81c6db2f49c3',
@@ -4054,7 +4055,22 @@ def build():
                 after_hold['log'][key][3]>after_hold['receivedAt']
                 for key in ('2026-12-21sealed','2026-12-21broken','2026-12-18sealed')),
             '复盘限频不得绕过预约时点或将未获响应标为有效两池')
+    wait_file,wait=receipt('shared-wait')
+    held,released=wait['checks']
+    gate=wait['before']
+    earliest=after_hold['log']['2026-12-21sealed'][3]
+    require(gate['calls']==wait['notifications']==wait['upstreamRequests']==0 and
+            gate['code']=='MARKET_QUEUE_TIMEOUT' and gate['reason']=='shared-start-in-future' and
+            gate['until']==gate['future']+1000 and wait['after']['original']==gate['future'] and
+            held['at']<gate['until']<=wait['after']['at']<=released['at'] and wait['after']['calls']==1 and
+            held['remaining']>0 and released['remaining'] is None and '共享限频等待至 UTC' in held['text']
+            and '共享限频等待' not in released['text'] and '冷却 0 毫秒' in held['text']
+            and after_hold['log']['2026-12-21broken'][3]==earliest<=recovered['poolReceivedAt']==continued['poolReceivedAt'],
+            '本地预约、原页恢复或真实收盘接收时序不符')
     for item in result:
+        if item['id']=='MD10':
+            item.update(sharedWaitProof=wait_file,postWaitProof=recovered_file,
+                        basis='共享预约拒发与到期恢复已核。真实两池回执在预约时间后收到，无法据接收时间倒推发起时间。待逐源许可与额度核实。')
         if item['id'] in ('MD10','SYS38','REVIEW04'):
             item['supplierWaitEvidence']=budget_file
     first,gap,last=[movement[key] for key in ('before','evicted','recovered')]

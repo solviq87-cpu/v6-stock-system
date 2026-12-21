@@ -245,7 +245,8 @@ async function diagnostics(host,signal){
     ['受限后等待收尾',num(d.backoff?.batchWork?.draining)],['因受限停止派发',num(d.backoff?.batchWork?.restricted)],
     ['日线批内重复代码',num(d.backoff?.batchWork?.historyDuplicates)],['共用在途请求次数',num(d.backoff?.logicalInflight?.reused)]])+
    '<p>轮次仅统计进入并发池的批次，排除首页预探和串行补漏。活动与受限状态也仅统计并发阶段。共用次数按本进程全部合并调用统计，不等于节省的网络请求数。</p>'+
-   sources.map(s=>'<details><summary>'+text(s.provider)+' · 排队 '+num(s.queued)+' · 冷却 '+num(s.cooldownLeftMs,' 毫秒')+'</summary>'+
+   sources.map(s=>'<details><summary>'+text(s.provider)+' · 排队 '+num(s.queued)+' · 冷却 '+num(s.cooldownLeftMs,' 毫秒')+
+     (s.sharedStartWaitMs>0?' · 共享限频等待 '+num(s.sharedStartWaitMs,' 毫秒'):'')+'</summary>'+
     kv([['运行中',num(s.active)],['最近发起',stamp(s.lastStartAt)],['HTTP 403',num(s.responses403)],['HTTP 429',num(s.responses429)],['累计提交',num(s.measurement?.submitted)],['累计入队',num(s.measurement?.queued)],['调度',num(s.measurement?.dispatched)],
      ['队满或等待超时',num(s.measurement?.queueRejected)],['来源受限拦截',num(s.measurement?.cooldownRejected)],['治理状态异常拦截',num(s.measurement?.stateRejected)],['启动前拒绝',num(s.measurement?.rejectedBeforeStart)],['启动后拒绝',num(s.measurement?.rejectedAfterStart)],
      ['近期传输样本（最多128）',num(s.measurement?.recent?.count)],['传输任务完成率',num(s.measurement?.recent?.completionPct,'%')],

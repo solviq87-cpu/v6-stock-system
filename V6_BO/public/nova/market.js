@@ -965,7 +965,8 @@ export function fastMovesPanel(state,ctx,auctionOnly,expanded){
   (valid(row.overTargetRounds)&&valid(row.withinTarget)&&row.withinTarget<=row.observed&&row.overTargetRounds<row.rounds?
    ' · 超过 5 秒的完成间隔 '+row.overTargetRounds+' 次 · 符合本轮条件累计 '+row.withinTarget+' 股次':'')));
  const limits=(state.providerLimits||[]).map(row=>h('li',{},reviewSupplier(row.provider)+' · HTTP 403 '+row.responses403+' 次 · HTTP 429 '+row.responses429+' 次'+
-   (row.stateUnavailable?' · 限流状态不可读':row.cooldownLeftMs>0?' · 退避剩余 '+seconds(row.cooldownLeftMs):'')));
+   (row.stateUnavailable?' · 限流状态不可读':row.cooldownLeftMs>0?' · 退避剩余 '+seconds(row.cooldownLeftMs):'')+
+   (row.sharedStartWaitMs>0?' · 共享限频等待 '+seconds(row.sharedStartWaitMs):'')));
  return h('div',{class:'fy-stack'},h('p',{class:'fy-muted'},(auction?'集合竞价虚拟匹配价 · ':'盘中报价 · ')+status),
   h('p',{class:'fy-muted'},'有效报价 '+data.observed+' / '+data.requested+' 只 · 可比较 '+data.comparable+' 只 · '+(judged?'可比较样本中达到 '+data.thresholdPct+'% '+data.count+' 只':'达标数未知')),
   timing,caption&&h('small',{class:'fy-muted','data-fast-read-time':''},caption),

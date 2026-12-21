@@ -467,6 +467,8 @@ function createMarketRequestGovernor({
       const last=priorStart(file,minIntervalMs);
       if (last!==null) {
         bucket.sharedWake = last + minIntervalMs;
+        // Only flag a future journal clock, not routine request spacing.
+        if(last>at)bucket.deferredUntil=bucket.sharedWake;
         if (at < bucket.sharedWake) {
           fs.closeSync(fd); fd = undefined;
           fs.unlinkSync(lock);
@@ -714,6 +716,8 @@ function createMarketRequestGovernor({
     // A detached, frozen snapshot contains no URL, query, credentials or headers.
     return Object.freeze({
       provider, active: bucket ? bucket.active : 0, queued: bucket ? bucket.queue.length : 0,
+      ...(!unavailable && at!==null && bucket?.deferredUntil>at
+        ? {sharedStartDeferredUntil:bucket.deferredUntil,sharedStartWaitMs:bucket.deferredUntil-at} : {}),
       cooldownUntil: unavailable ? Number.MAX_SAFE_INTEGER : restriction.resumeAt,
       cooldownLeftMs: unavailable ? Number.MAX_SAFE_INTEGER : Math.max(0, restriction.resumeAt - at),
       restrictionStatus: restriction.status,
