@@ -1,6 +1,6 @@
 """15.a and 18.a candidate entry controls. Engineering examples, never market samples."""
 from verify_pages85 import main,local_pair,expect
-import json
+import json,sys
 
 def verify(browser,base,password,root):
     editor,viewer,token,visitor,*_=local_pair(browser,base,password)
@@ -23,7 +23,8 @@ def verify(browser,base,password,root):
     for page,key,width in [(editor,token,1440),(viewer,visitor,390)]:
         page.set_viewport_size(dict(width=width,height=900))
         page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(key)+")")
-        page.goto(base+'/nova/muse-candidate.html',wait_until='networkidle',timeout=45000)
+        entry='muse-live' if '--live' in sys.argv else 'muse-candidate'
+        page.goto(base+'/nova/'+entry+'.html',wait_until='networkidle',timeout=45000)
         for task,body,expected in cases:
             page.locator('#in423Id').fill(task)
             page.locator('#in423Payload').fill(json.dumps(body))

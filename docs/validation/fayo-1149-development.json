@@ -32,9 +32,9 @@
   "exclusiveCounts": {
     "正式签收": 602,
     "候选完成": 345,
-    "已完成开发、等待集成": 105,
+    "已完成开发、等待集成": 109,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 105,
+    "仍需实际开发": 101,
     "外部条件阻断": 64
   },
   "states": {
@@ -46,9 +46,9 @@
   },
   "counts": {
     "已完成开发及验证": 947,
-    "已完成开发、等待集成": 105,
+    "已完成开发、等待集成": 109,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 105,
+    "仍需实际开发": 101,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -197,6 +197,10 @@
         "REPORT05",
         "REPORT13",
         "REPORT14",
+        "STATE05",
+        "STATE06",
+        "STATE07",
+        "STATE08",
         "SYS50"
       ],
       "development": [
@@ -210,11 +214,7 @@
         "STATE01",
         "STATE02",
         "STATE03",
-        "STATE04",
-        "STATE05",
-        "STATE06",
-        "STATE07",
-        "STATE08"
+        "STATE04"
       ]
     },
     "03 全市场扫描、策略筛选及22个股票池": {
@@ -10412,27 +10412,31 @@
       "id": "STATE05",
       "signed": false,
       "reviewProof": "fayo-1149-offline-recovery.json",
-      "state": 4,
-      "basis": "307 原号"
+      "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
+      "state": 2,
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。"
     },
     {
       "id": "STATE06",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
+      "state": 2,
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。"
     },
     {
       "id": "STATE07",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
+      "state": 2,
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。"
     },
     {
       "id": "STATE08",
       "signed": false,
       "reviewProof": "fayo-1149-offline-recovery.json",
-      "state": 4,
-      "basis": "307 原号"
+      "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
+      "state": 2,
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。"
     },
     {
       "id": "FLOW01",

@@ -790,6 +790,17 @@ def build():
                     and r['loaded']==150 and r['filtered']==90
                     and r['restored']==['browser-back','forward','in-page-back'] for r in roles.values()),
             '筛选、翻页或返回时同批状态不一致')
+    interruption_file,interruption=receipt('snapshot-interruption')
+    require(interruption['day']=='2026-12-21' and interruption['code']=='600797'
+            and interruption['physicalDevice'] is False and interruption['pushCalls']==0
+            and len(interruption['views'])==2
+            and {(v['role'],v['width']) for v in interruption['views']}=={('edit',1440),('view',390)}
+            and all(v['original']==interruption['views'][0]['original'] and v['original']['close']==9.45
+                    and v['original']['bars']==60 and len(v['original']['id'])==64
+                    and v['recoveredSameQuoteTwice'] is True
+                    and [f['mode'] for f in v['failures']]==['offline','503','denied']
+                    and all(f['cleared'] and ('授权失效' if f['mode']=='denied' else '旧图表已清空') in f['chart']
+                            for f in v['failures']) for v in interruption['views']), '市场失败清旧与恢复核对不符')
     offline_file,offline=receipt('offline-recovery')
     require({(r['width'],r['role']) for r in offline}=={(390,'view'),(1440,'edit')}
             and all(r['offlineRead']==503 and r['apiCached'] is False and r['offlineGate'] and r['reconnected']
@@ -3604,6 +3615,9 @@ def build():
                     and attempt['isolatedTest']['upstreamCallsBeforeRetry']==1,'市场宽度断网、权限或并发回执不符')
             entry['reviewProof']=filename
             status, reason = 1, '固定范围并发读合并、撤权隔离、断网清旧与重试已核。真实源未取得，待集成复验有效原始分页。'
+        elif k in ('STATE05','STATE06','STATE07','STATE08'):
+            entry['marketRecoveryProof']=interruption_file
+            status, reason = 1, 'Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。'
         elif k in ('FN103','FN104'):
             entry['frozenLedgerProof']=frozen_import_file
             if k=='FN103':
@@ -3670,6 +3684,7 @@ def build():
         if item['id']=='C03':
             item['closeInputGapProof']=gap_file
     partial_file,positive=receipt('close-partial')
+    require(interruption['rawHash']==gap_case['rawHash'],'恢复证据行情原件不符')
     coverage=positive['counts']
     require(positive['rawHash']==gap_case['rawHash'] and positive['day']==gap['day']
             and positive['historicalOnly'] is True and positive['completeForScope'] is False

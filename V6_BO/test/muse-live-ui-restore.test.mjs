@@ -56,6 +56,7 @@ class FakeEl {
       toggle: (c, force) => (force ?? !set.has(c)) ? set.add(c) : set.delete(c),
       contains: (c) => set.has(c) };
   }
+  replaceChildren(...nodes) { this.innerHTML = ""; this.textContent = ""; this.children = nodes; }
   set innerHTML(v) { this._html = v; this._btns.clear(); }
   get innerHTML() { return this._html; }
   addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }

@@ -104,7 +104,7 @@ section,[id^=REVIEW],[id^=R0]{scroll-margin-top:80px}
 
   <div id="identity" aria-live="polite">
     <span class="pill warn" id="pillRole">身份：未确认</span>
-    <span class="pill" id="pillDay">交易日：—</span>
+    <span class="pill" id="pillDay">服务端日期：—</span>
     <span class="pill" id="pillMode">连接：检测中</span>
   </div>
   <p class="meta" id="globalMeta">身份由服务端登录会话决定，本页不自报角色、不造数据；接口失败或字段缺失一律如实显示。</p>
@@ -268,6 +268,7 @@ import { deriveFocusRoster } from './muse-focus-roster.mjs';
 import { normalizeStockCode } from './muse-code-normalize.mjs';
 import { runRoutedCoreChain } from './muse-source-core-bridge.mjs'; // 多源并行桥真进候选核心链调用
 import { redactText, stripSensitive } from './muse-wiring-sensitive.mjs';
+import {issuerNote,stockResearchLines,historicalStudy} from './news-risk-receipt.mjs';
 import { payloadRejection, observationSimulated, simulatedMarker } from './muse-wiring-state.mjs';
 import { deriveCoreInputs } from './muse-core-chain.mjs'; // 核心链经多源桥 runRoutedCoreChain 调用
 import { linkFourDomainCore } from './muse-radar-review-paper-risk-core.mjs';
@@ -315,6 +316,7 @@ let selectedCode = null, selectedCloseScan = null;
 let lastKlineRows = [];
 let lastKlineCode = null;
 let fetchedDayBars = null;
+let closeChartPair = null;
 let lastKlinePeriod = null;
 let lastAnalyzePayload = null;
 let lastAnalyzeCode = null;
@@ -326,6 +328,7 @@ const p3a69LocalBackend = createP3a69LocalBackend(); // 任务G:隔离账号本�
 let lastPickReview = null;
 const reviewVersion={outReviewClosure:0,outReviewPerf:0};
 function invalidateDerived() {
+  closeChartPair=null;
   lastPickReview = null;reviewVersion.outReviewClosure++;reviewVersion.outReviewPerf++;
   $('outReviewPerf').textContent='';$('outReviewClosure').textContent='';
   delete window.__FAYO_REVIEW_SUPPLY__;
@@ -688,7 +691,11 @@ function setIdentity() {
   if (sessionRole === 'edit') { pill.textContent = '身份：编辑（服务端会话）'; pill.className = 'pill ok'; }
   else if (sessionRole === 'view') { pill.textContent = '身份：查看（服务端会话）'; pill.className = 'pill ok'; }
   else { pill.textContent = '身份：未确认（未登录或接口未返回角色）'; pill.className = 'pill warn'; }
-  $('pillDay').textContent = '交易日：' + fmt(tradeDay);
+  const openDay = statePayload?.marketClock?.openDay;
+  // An uncovered calendar date can also be blocked. Keep the server date
+  // separate from both an asserted trading day and a retained quote date.
+  const dayLabel = openDay === true ? '交易日' : openDay === false ? '服务端日期（非交易时段）' : '服务端日期（开市未核实）';
+  $('pillDay').textContent = dayLabel + '：' + fmt(tradeDay);
 }
 
 function businessRejected(d) {
@@ -702,6 +709,7 @@ function errText(e) {
 
 // 统一只读请求：权限守卫（未知角色仅以 view 最小口径探 /api/state 等查看路由，
 // 编辑路由不发请求）+ 超时 + 401 清空 + 业务拒绝判定。服务端仍做真实身份校验。
+const historyOnly=Symbol('historyOnly');
 async function apiGet(route) {
   const requestIdentity = gen.identity;
   const probePath = route.split('?')[0];
@@ -743,6 +751,10 @@ async function apiGet(route) {
       if (parsed === null) throw new Error('接口未返回 JSON');
       data = parsed;
     } finally { clearTimeout(timer); }
+  }
+  if (probePath === '/api/analyze' && /^\/api\/analyze\?code=\d{6}$/.test(route)) {
+    const study=historicalStudy(data,route.slice(-6));
+    if(study)return {[historyOnly]:study};
   }
   if (probePath === '/api/state') data = historicalDisplay(projectStateRead(data).state);
   if (probePath === '/api/analyze' && data?.ok === true && !simulatedMarker(data)) {
@@ -866,6 +878,12 @@ async function loadMarket() {
   } catch (e) {
     if (g !== gen.market) return false;
     centerShell.reset();
+    // Keep the security and its pinned batch for an explicit retry. A late
+    // response or resize must not restore the previous chart after failure.
+    gen.pools++;
+    clearStockResult();
+    $('metaStock').textContent = '市场核验失败，个股分析已清空，请刷新重试。';
+    $('metaKline').textContent = '市场核验失败，旧图表已清空。';
     statePayload = null; sessionRole = null; tradeDay = null;
     renderFeishu();
     gen.identity++; resetScan(); invalidateDerived(); setIdentity();
@@ -917,7 +935,10 @@ async function loadPools() {
       // 失败如实：不写入 payload，poolBoard 显示「未取数/缺档」，不计 0
       if (route === '/api/v6/matches') {
         matchesPayload = null;
-        if(e.status===200&&e.body?.status==='not-ready')closeScan=e.body.closeReview;
+        if(e.status===200&&e.body?.status==='not-ready'){
+          closeScan=e.body.closeReview;
+          payload[route]={status:'not-ready'};
+        }
       }
     }
   }
@@ -933,6 +954,7 @@ async function loadPools() {
     const clickable = Array.isArray(p.rows) && p.rows.length > 0;
     return `<button type="button" class="pool${selectedPool === p.pool ? ' sel' : ''}" data-pool="${escapeHtml(p.pool)}" ${clickable ? '' : 'disabled'}>` +
       `<b>${escapeHtml(p.pool)}</b><span class="st">${escapeHtml(p.label)} · 行数 ${fmt(p.count)}` +
+      `${Number.isSafeInteger(p.meta?.reportedCount)&&p.meta.reportedCount>p.count ? ' · 发布列表 '+p.meta.reportedCount+' 行' : ''}` +
       `${p.tradeDate ? ' · ' + escapeHtml(fmt(p.tradeDate)) : ''}<br>来源 ${escapeHtml(p.source || '—')}</span></button>`;
   }).join('');
   if(closeScan&&statePayload?.marketClock?.trading===false){
@@ -1031,6 +1053,7 @@ function drawKline(rows,canvas=$('chart')) {
   ctx.fillText(`${valid[0].date} ~ ${valid[valid.length - 1].date} · ${valid.length} 根 · 高 ${hi} 低 ${lo}`, 10, 16);
 }
 
+import {focusTurnoverText} from './exchange-turnover.mjs';
 import {stockCloseBinding} from './stock-close-binding.mjs';
 function clearChartFocus() {
   $('chartFocus').hidden = true;
@@ -1067,6 +1090,7 @@ function mountChartFocus(code, data, snapshot, active) {
         throw Error('日线与标记回执不一致');
       const flow=marks.flowObservation||marks.flow?'有同日资金流记录':(marks.flowWhy||'资金流未知');
       output.textContent=base+' · '+flow+(typeof marks.focus.brief==='string'?' · '+marks.focus.brief:'');
+      output.textContent+=focusTurnoverText(marks.closeMeasures,code,bar,quality);
     }catch{
       if(active()&&turn===request&&field.value===date)
         output.textContent=base+' · 同日标记待核对 · 资金流未知';
@@ -1075,6 +1099,11 @@ function mountChartFocus(code, data, snapshot, active) {
 }
 
 async function selectStock(code, source) {
+  // Switching period reprojects the same authorised historical pair.
+  // A retry, refresh, changed identity, batch or security must read anew.
+  const retained=source==='period-change'&&closeChartPair?.code===code&&
+    closeChartPair.identity===gen.identity&&closeChartPair.market===gen.market&&
+    closeChartPair.snapshot===selectedCloseScan?closeChartPair:null;
   $('btnKRetry').hidden=true;clearChartFocus();
   invalidateDerived(); // H5: 换股/重查先清流程/核心链/校验区并递增代际
   // H6: 同步清 lastKline 三件套+analyze(含无效代码路径),等待期
@@ -1090,7 +1119,7 @@ async function selectStock(code, source) {
     return;
   }
   if(source==='pool:close')selectedCloseScan=statePayload?.closeScan?.snapshotId;
-  else if(source!=='refresh'&&source!=='period-change')selectedCloseScan=null;
+  else if(source!=='refresh'&&source!=='period-change'&&source!=='chart-retry')selectedCloseScan=null;
   selectedCode = code;
   updateHash();
   const gStock = ++gen.stock;
@@ -1127,6 +1156,7 @@ async function selectStock(code, source) {
     if(snapshot&&(!preferReported||snapshot!==statePayload.closeScan.snapshotId))
       throw Error('收盘批次已更新，请从候选池重新选择');
     const chart=path==='/api/kline';
+    if(retained&&snapshot&&retained.day===archivedDay)return chart?retained.chart:retained.analysis;
     const data=await apiGet(path+'?code='+encodeURIComponent(code)+
       (chart&&preferReported?'&prefer=reported':'')+((chart&&preferReported)||snapshot?'&day='+encodeURIComponent(archivedDay):'')+
       (snapshot?'&snapshot='+encodeURIComponent(snapshot):''));
@@ -1139,12 +1169,32 @@ async function selectStock(code, source) {
   const [aRes, kRes] = await Promise.all([analyzeP, klineP]);
   if (stale()||requestedIdentity!==gen.identity||requestedMarket!==gen.market) return;
 
+  if(snapshot&&aRes.ok&&kRes.ok){
+    const q=aRes.d.currentQuote,k=kRes.d.currentQuote;
+    if(!/^[a-f0-9]{64}$/.test(q?.quoteRecordId)||q.quoteRecordId!==k?.quoteRecordId||
+       q.price!==k.price||q.price!==kRes.d.rows.at(-1).close){
+      $('metaStock').textContent='分析与日线的原始报价不一致，请返回扫描列表重新选择。';
+      $('metaKline').textContent='同批报价无法核对，未绘制。';
+      setStep(3,'','未核对');setStep(4,'','未核对');
+      return;
+    }
+  }
   // --- 个股区 ---
   let fourteen = null;
   let analyzeDay = null, analyzeFresh = 'unknown';
   if (!aRes.ok) {
     $('metaStock').innerHTML = '<span class="err">个股分析查询失败：' + escapeHtml(errText(aRes.e)) + '</span>';
     setStep(3, '', code + ' 查询失败');
+  } else if(aRes.d[historyOnly] && !snapshot && aRes.d[historyOnly].code===code) {
+    const study=aRes.d[historyOnly];
+    lastAnalyzePayload=null;lastAnalyzeCode=null;
+    $('metaStock').textContent=code+' · 历史研究截至 '+study.day+(study.provisional?'（盘后日线，来源未认证终值）':'')+'，无实时报价，十四条件未判定';
+    $('outStock').replaceChildren();
+    for(const line of study.lines){
+      const p=document.createElement('p');p.textContent=line;p.dataset.stockResearch=code;$('outStock').append(p);
+    }
+    $('outStock').append(issuerNote(apiGet,code,{day:study.day}));
+    setStep(3,'','历史回看');
   } else {
     const av = analyzeView(aRes.d, { code, date: day10(tradeDay) ?? undefined });
     fourteen = fourteenEvidenceView(aRes.d, { code });
@@ -1154,15 +1204,19 @@ async function selectStock(code, source) {
       setStep(3, '', code + ' 身份不一致');
       fourteen = null; lastAnalyzePayload = null; lastAnalyzeCode = null;
     } else {
-      analyzeDay = day10(aRes.d?.asOf); analyzeFresh = freshness(analyzeDay);
+      analyzeDay = day10(aRes.d?.asOf); analyzeFresh = snapshot ? '收盘复盘' : freshness(analyzeDay);
       $('metaStock').textContent = `个股 ${code} · 状态=${av.state} · 时点=${fmt(av.asOf ?? analyzeDay)} · 交易日=${fmt(tradeDay)} · 新鲜度=${analyzeFresh}${analyzeFresh !== 'fresh' ? '（降级，不计当日依据）' : ''}`;
       $('outStock').innerHTML = '<div class="kv">' +
-        [['代码', av.code], ['名称', av.name], ['现价', av.price], ['涨幅', av.pct],
+        [['代码', av.code], ['名称', av.name], [snapshot?'收盘价':'现价', av.price], ['涨幅', av.pct],
          ['时点 asOf', av.asOf], ['均线 ma', av.ma && typeof av.ma === 'object'
            ? Object.entries(av.ma).filter(([, v]) => v == null || typeof v !== 'object')
                .map(([k, v]) => `${k}=${fmt(v)}`).join(' · ') || '—' : av.ma]]
           .map(([k, v]) => `<div><span>${escapeHtml(k)}</span>${esc(v)}</div>`).join('') +
         '</div>';
+      for(const line of stockResearchLines(aRes.d,code)){
+        const p=document.createElement('p');p.textContent=line;p.dataset.stockResearch=code;$('outStock').append(p);
+      }
+      $('outStock').append(issuerNote(apiGet,code,{day:analyzeDay,snapshot,quoteId:aRes.d.currentQuote?.quoteRecordId}));
       if(aRes.d.reviewUnavailableReason) $('metaStock').textContent+=' · 十四条件不可用（'+aRes.d.reviewUnavailableReason+'），仅供回看';
       setStep(3, 'done', code + ' ' + fmt(av.name));
     }
@@ -1201,7 +1255,11 @@ async function selectStock(code, source) {
           && trustedTradeDay() && kRes.d.code === code && !observationSimulated('/api/kline', kRes.d))
         fetchedDayBars = kRes.d;
       klineLastDay = (kRes.d.rows || []).map((r) => day10(r?.date)).filter(Boolean).sort().at(-1) ?? null;
-      klineFresh = freshness(klineLastDay);
+      klineFresh = snapshot ? '收盘复盘' : freshness(klineLastDay);
+      if(snapshot&&lastAnalyzeCode===code&&lastAnalyzePayload===aRes.d&&agg.rows.length&&!agg.skipped&&
+         !observationSimulated('/api/kline',kRes.d)&&!observationSimulated('/api/analyze',aRes.d))
+        closeChartPair={code,snapshot,day:archivedDay,identity:requestedIdentity,market:requestedMarket,
+          analysis:aRes.d,chart:kRes.d};
       centerShell.chart(code,kRes.d.rows || []);
       drawKline(agg.rows);
       $('metaKline').textContent =
@@ -1212,6 +1270,8 @@ async function selectStock(code, source) {
       if(period==='day')mountChartFocus(code,kRes.d,snapshot,
         ()=>!stale()&&requestedIdentity===gen.identity&&requestedMarket===gen.market);
       const tailBar = fetchedDayBars?.rows?.at(-1), quality = fetchedDayBars?.dataQuality;
+      if(snapshot&&tailBar?.sourceKind==='ths-realhead-close')
+        $('metaKline').textContent+=' · 末根为同花顺盘后快照，腾讯核对，仅供研究';
       if (period === 'day' && tailBar?.date === klineLastDay && klineLastDay === (preferReported ? archivedDay : tradeDay) &&
           quality?.amountMethod === 'reported' && quality.amountUnit === 'CNY' &&
           Number.isFinite(tailBar?.amount) && tailBar.amount >= 0) {
@@ -1327,6 +1387,22 @@ async function doSearch() {
 }
 
 // ---- 导航 / hash / 事件 ----
+// Following a second deep link within this document does not repeat boot.
+// Clear old results synchronously via the normal selection generation.
+window.addEventListener?.('hashchange', () => {
+  const target=new URLSearchParams(location.hash.slice(1));
+  const codes=target.getAll('code'),scans=target.getAll('scan');
+  if(!codes.length&&!scans.length&&!selectedCloseScan)return;
+  const valid=codes.length===1&&/^\d{6}$/.test(codes[0])&&
+    (!scans.length||scans.length===1&&/^[a-f0-9]{24}$/.test(scans[0]));
+  selectedCloseScan=valid&&scans.length?scans[0]:null;
+  $('inCode').value=valid?codes[0]:'';
+  if(!valid||!sessionRole){
+    selectStock('', 'refresh');
+    return;
+  }
+  selectStock(codes[0], 'refresh');
+});
 function updateHash() {
   const parts = [];
   if (selectedPool) parts.push('pool=' + encodeURIComponent(selectedPool));
@@ -1595,19 +1671,23 @@ $('btnScanFull').onclick = () => {
     { fallbackCodes: Object.keys(rosterFromFetched().roster ?? {}) }));
 };
 $('btnStock').onclick = () => selectStock($('inCode').value.trim(), 'manual');
-$('btnKRetry').onclick = () => { if (selectedCode) void selectStock(selectedCode, 'period-change'); };
+$('btnKRetry').onclick = () => { if (selectedCode) void selectStock(selectedCode, 'chart-retry'); };
 $('inCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btnStock').click(); });
+function clearStockResult() {
+  gen.stock++; gen.kline++;
+  $('btnKRetry').hidden=true;clearChartFocus();
+  $('outStock').replaceChildren(); $('outBasis').replaceChildren();
+  drawKline([]); lastKlineRows = []; lastKlineCode = null; lastKlinePeriod = null;
+  lastAnalyzePayload = null; lastAnalyzeCode = null;
+  setStep(3, '', '未选择'); setStep(4, '', '未查询');
+}
 $('inCode').addEventListener('input', () => {
   if ($('inCode').value.trim() !== selectedCode) {
     selectedCode = null;
-    $('btnKRetry').hidden=true;clearChartFocus();
-    gen.stock++; gen.kline++;
+    clearStockResult();
     invalidateDerived(); updateHash();
     $('metaStock').textContent = '输入已变化，旧股结果失效，请重新查询。';
-    $('outStock').innerHTML = ''; $('outBasis').innerHTML = '';
     $('metaKline').textContent = '输入已变化，旧图表已清空。';
-    drawKline([]); lastKlineRows = []; lastKlineCode = null; lastKlinePeriod = null; lastAnalyzePayload = null; lastAnalyzeCode = null;
-    setStep(3, '', '未选择'); setStep(4, '', '未查询');
   }
 });
 $('selPeriod').onchange = () => { if (selectedCode) selectStock(selectedCode, 'period-change'); else invalidateDerived(); };
