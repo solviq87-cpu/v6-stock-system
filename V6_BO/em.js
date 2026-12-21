@@ -1312,43 +1312,11 @@ function _emKlineBad(generation = _emKlineGeneration) {
 //   重建前置「口径校验」：末二行 close 必须等于快照 preClose（≤0.2%）—— 前复权/除权票的
 //   复权价与快照不复权价天然不同，此时一律不重建，退回原来的丢弃（宁可无行也不写错价）。
 const _dayGuard = { dayKey: '', dropped: 0, rebuilt: 0, adjMismatch: 0, unverified: 0, noSnap: 0, appended: 0, lastDropped: [], lastRebuilt: [], lastAppended: [], lastAt: 0 };
-const _snapRef = { mtime: 0, map: null };
+let readClosingSnapshot;
 function _snapRefMap() {
-  try {
-    const f = path.join(__dirname, 'stocks_snapshot.json');
-    const mt = fs.statSync(f).mtimeMs;
-    if (mt !== _snapRef.mtime) {
-      const j = JSON.parse(fs.readFileSync(f, 'utf8'));
-      const rows = j && j.rows ? j.rows : [];
-      const m = new Map(), conflicted = new Set();
-      // le 轮：存整行（不只 price）—— 重建当日行需要 open/high/low/volume/amount/turnover/preClose
-      // 数据闭环整改：重复 code 价格冲突整票剔除，不后写覆盖先写。
-      for (const r of rows) {
-        if (!r || !r.code || !(Number(r.price) > 0)) continue;
-        const code = String(r.code).slice(0, 6), prior = m.get(code);
-        if (prior && Number(prior.price) !== Number(r.price)) { conflicted.add(code); m.delete(code); continue; }
-        if (!conflicted.has(code)) m.set(code, r);
-      }
-      _snapRef.mtime = mt; _snapRef.map = m; _snapRef.at = (j && j.at) || mt;
-    }
-    // 尺子必须「今天收盘后拉的」：以快照 at 的上海日期/分钟为准（不靠文件 mtime 与本地时区），
-    // 且逐行交易日必须是今天、无冲突/陈旧标记；无日期行（新浪）不得作重建尺子。
-    const { aShareCalendarDate } = require('./src/core/a-share-calendar');
-    const now = Date.now(), today = aShareCalendarDate(now);
-    const at = Number(_snapRef.at);
-    if (!Number.isFinite(at) || aShareCalendarDate(at) !== today) return null;
-    const shanghaiMinute = t => { const d = new Date(t + 28800000); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
-    if (shanghaiMinute(at) < 15 * 60 + 5) return null;
-    const usable = new Map();
-    for (const [code, r] of _snapRef.map) {
-      const rowDay = typeof r.tradeDate === 'string' ? r.tradeDate
-        : Number.isFinite(r.quoteAt) ? aShareCalendarDate(r.quoteAt) : null;
-      if (rowDay !== today) continue;
-      if (r.quoteFreshness === 'stale' || r.sourceConflict === true || r.quoteSourceConflict === true || r.conflict === true) continue;
-      usable.set(code, r);
-    }
-    return usable.size ? usable : null;
-  } catch (e) { return null; }
+  readClosingSnapshot ??= require('./src/server/closing-snapshot-reference')
+    .closingReference(path.join(__dirname,'stocks_snapshot.json'));
+  return readClosingSnapshot();
 }
 // 快照 volume 单位换算到 K线行单位。东财快照是手、新浪及腾讯科创板是股；
 // 无 volumeUnit 且来源未知时拒绝（返回 null），不猜单位写错 100 倍量能。

@@ -8908,7 +8908,8 @@
       ],
       "reviewProof": "fayo-1149-batch206.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "closingLookupEvidence": "fayo-1149-closing-reference.json"
     },
     {
       "id": "MD08",
@@ -8959,7 +8960,8 @@
         "fayo-1149-three-rules.json",
         "fayo-1149-linked-observation.json",
         "fayo-1149-volume-pass.json"
-      ]
+      ],
+      "closingLookupEvidence": "fayo-1149-closing-reference.json"
     },
     {
       "id": "MD12",
@@ -8975,7 +8977,8 @@
         "fayo-1149-three-rules.json",
         "fayo-1149-linked-observation.json",
         "fayo-1149-volume-pass.json"
-      ]
+      ],
+      "closingLookupEvidence": "fayo-1149-closing-reference.json"
     },
     {
       "id": "MD13",
@@ -8997,7 +9000,8 @@
       "partialDailyRecovery": [
         "fayo-1149-settle-recovery.json",
         "fayo-1149-settle-drawer.json"
-      ]
+      ],
+      "closingLookupEvidence": "fayo-1149-closing-reference.json"
     },
     {
       "id": "MD15",
@@ -9521,7 +9525,8 @@
       "partialDailyRecovery": [
         "fayo-1149-settle-recovery.json",
         "fayo-1149-settle-drawer.json"
-      ]
+      ],
+      "closingLookupEvidence": "fayo-1149-closing-reference.json"
     },
     {
       "id": "SYS39",
