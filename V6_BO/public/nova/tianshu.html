@@ -2955,7 +2955,7 @@ window.TIANSHU_CLUES = [
       return mockEnv({ pools: MOCK.pools, pool: pool, stocks: MOCK.stocks,
         stockStatus: MOCK.stockStatus, stockFresh: MOCK.stockFresh });
     },
-    stock: async function(code,member){
+    stock: async function(code,member,current){
       if (CFG.mode === "live") {
         var binding=null,state=readSelection().market?.raw;
         if(member){
@@ -2980,6 +2980,7 @@ window.TIANSHU_CLUES = [
             if(!d.historicalOnly||d.canTrade!==false||d.canNotify!==false)throw Error("收盘分析权限不符");
             closeStock.checkStockMarks(r[1].data,code,binding.day,binding,state.sessionRole==="edit");
           }catch(error){return envelope(null,"error",{code:"IDENTITY",message:error.message})}
+          if(current&&!current())return envelope(null,"empty");
           var ma=d.ma||{},flow=d.flowWhy||d.flow||{};
           var briefText=(d.brief&&(d.brief.brief||d.brief.text))||null;
           var washText=d.wash?arr(d.wash.reasons).map(function(x){
@@ -3033,6 +3034,8 @@ window.TIANSHU_CLUES = [
         ]).then(function(r){
           if(r[0].status==="error")return r[0];
           var d=r[0].data;
+          if(d&&((d.code!=null&&String(d.code)!==code)||(d.symbol!=null&&String(d.symbol)!==code)))
+            return envelope(null,"error",{code:"IDENTITY",message:"K线返回股票与所选股票不一致"});
           if(binding)try{
             closeStock.checkCloseStock(d,binding);
             if(d.rows?.at(-1)?.date!==binding.day||d.historicalOnly!==true||d.canTrade!==false||d.canNotify!==false)
@@ -3082,12 +3085,13 @@ window.TIANSHU_CLUES = [
       }
       return mockEnv(mockKline(code, period || "day"));
     },
-    search: function(q){
+    search: function(q,current){
       if (CFG.mode === "live") {
         if(!(q||"").trim())return Promise.resolve(envelope({hits:[]},"ok"));
         return liveGet(CFG.endpoints.search+"?q="+encodeURIComponent(q),"search()")
           .then(function(env){
             if(env.status==="error")return env;
+            if(current&&!current())return envelope(null,"empty");
             var d=env.data,list=poolItems(d)||arr(d&&d.results);
             if(!Array.isArray(list))return envelope(null,"error",{code:"SHAPE_TODO",
               message:"search() 已连通但无 items 数组，暂不渲染"});
@@ -4508,6 +4512,7 @@ function leaveExperiments(){
 window.addEventListener("pagehide",leaveExperiments);
 window.addEventListener("pagehide",function(){if(scoreScope)resetReads(["C22"])});
 function go(view,anchor){
+  if(view!=="stock"&&Number.isInteger(stockReqSeq))stockReqSeq++;
   if(view!=="advanced")leaveExperiments();
   if(view!=="research"&&scoreScope)resetReads(["C22"]);
   $$(".view").forEach(function(v){v.classList.toggle("active",v.id==="view-"+view)});
@@ -5293,7 +5298,8 @@ var searchSeq=0,searchMembers=new WeakMap();
 async function renderSearch(q){
   var seq=++searchSeq;
   q=(q||"").trim();
-  var env=await TianShuAPI.search(q);
+  $("#searchResults").replaceChildren();
+  var env=await TianShuAPI.search(q,function(){return seq===searchSeq});
   if(seq!==searchSeq)return;
   var rows=[];
   if(env.status==="error"){
@@ -5315,13 +5321,18 @@ async function renderSearch(q){
     if(member)searchMembers.set(row,member);
   });
 }
-$("#searchInput").addEventListener("input",function(){renderSearch(this.value)});
+$("#searchInput").addEventListener("input",function(){stockReqSeq++;renderSearch(this.value)});
 renderSearch("");
 
 var kPeriod="day",kCandles=[],kReqSeq=0;
 async function drawKline(){
+  var seq=++kReqSeq;
+  kCandles=[];
+  $("#kline").replaceChildren();
+  $("#kMeta").textContent="";
   if(!currentStock){$("#chartReadout").textContent="个股未接通：暂无K线数据。";return}
-  var seq=++kReqSeq,code=currentStock.code,period=kPeriod;
+  var code=currentStock.code,period=kPeriod;
+  $("#chartReadout").textContent="正在读取 "+code+" 的K线…";
   var env=await TianShuAPI.kline(code,period,currentStock.binding,currentStock.marks);
   if(seq!==kReqSeq||!currentStock||currentStock.code!==code)return; /* 晚响应不覆盖新选择 */
   var svg=$("#kline");
@@ -5397,7 +5408,7 @@ var returnCtx=null,stockReqSeq=0;
 async function openStock(i,member,signal){
   var target=member||STOCKS[i];if(!target)return;
   var seq=++stockReqSeq;
-  var env=await TianShuAPI.stock(target.code,member);
+  var env=await TianShuAPI.stock(target.code,member,function(){return seq===stockReqSeq&&!signal?.aborted});
   if(seq!==stockReqSeq||signal?.aborted)return;
   if(env.status==="error"){toast(env.error.message+"，保留当前页面");return}
   var cur=document.querySelector(".view.active");

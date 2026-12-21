@@ -29,9 +29,9 @@
   "exclusiveCounts": {
     "正式签收": 588,
     "候选完成": 357,
-    "已完成开发、等待集成": 98,
+    "已完成开发、等待集成": 99,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 114,
+    "仍需实际开发": 113,
     "外部条件阻断": 64
   },
   "states": {
@@ -43,9 +43,9 @@
   },
   "counts": {
     "已完成开发及验证": 945,
-    "已完成开发、等待集成": 98,
+    "已完成开发、等待集成": 99,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 114,
+    "仍需实际开发": 113,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -326,11 +326,10 @@
         "UI11",
         "UI12",
         "UI13",
-        "ACT05"
-      ],
-      "development": [
+        "ACT05",
         "ACT13"
-      ]
+      ],
+      "development": []
     }
   },
   "candidateRun": {
@@ -10270,8 +10269,12 @@
       "id": "ACT13",
       "signed": false,
       "reviewProof": "fayo-1149-switch-receipts.json",
-      "state": 4,
-      "basis": "307 原号"
+      "frozenSwitchProof": [
+        "fayo-1149-frozen-switch.json",
+        "fayo-1149-frozen-switch-boundaries.json"
+      ],
+      "state": 2,
+      "basis": "原抽屉医药、科技、半导体回执及冻结首页双角色双宽切换已核。切换立即撤旧图，拒绝迟到和错股回执，重试恢复。待真机和自然盘中持续切换。"
     },
     {
       "id": "ACT14",

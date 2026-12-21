@@ -2691,6 +2691,18 @@ def build():
             '风险导入源记录、双账预检或回读拦截证据不全')
     partial.update(dict.fromkeys(['C26','FN117'],workbook_file))
     partial['ACT13']=switch_file
+    native_switch_file,native_switch=receipt('frozen-switch')
+    switch_guard_file,switch_guard=receipt('frozen-switch-boundaries')
+    require(native_switch['snapshot']==switch_guard['snapshot']=='bec29fb45c21c39f33df5a02'
+            and native_switch['day']=='2026-12-21' and native_switch['notifications']==0
+            and [(v['width'],v['entry'],v['role']) for v in native_switch['views']]==[
+                (w,path,role) for w,path in [(1440,'/'),(390,'/m')] for role in ('edit','view')]
+            and all(v['close']=={'600276':45.17,'600410':21,'600797':9.45}
+                    and v['cleared']==3 and v['late']=='600410' and v['selected']=='600797'
+                    and '2026-12-21' in v['readout'] and '收 9.45 元' in v['readout'] for v in native_switch['views'])
+            and switch_guard['results']==[dict(role=r,width=w,lateSearchIgnored=True,stayedAway=True,
+                wrongChartRejected=True,retry='600797') for r,w in [('edit',1440),('view',390)]],
+            '冻结入口切股、迟到回执隔离或错股重试未核实')
     partial['POOL20']=action_file
     partial.update(dict.fromkeys(['R14','R15'],file202))
     replica_file,replica=receipt('paper-replica')
@@ -3405,6 +3417,9 @@ def build():
             status, reason = 4, 'D24' if k in external else 'E43'
         elif k == 'FN029':
             status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
+        elif k=='ACT13':
+            entry['frozenSwitchProof']=[native_switch_file,switch_guard_file]
+            status,reason=1,'原抽屉医药、科技、半导体回执及冻结首页双角色双宽切换已核。切换立即撤旧图，拒绝迟到和错股回执，重试恢复。待真机和自然盘中持续切换。'
         elif k=='FN117':
             status,reason=1,'冻结首页双宽直达清单预览，历史双股切表、旧回执拒绝、研究抽屉及观看隔离通过。原异常格式证据保留，真机未验。'
         elif k=='C26':
