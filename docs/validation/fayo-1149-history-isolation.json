@@ -1,0 +1,51 @@
+{
+  "requests": [
+    {
+      "provider": "tencent",
+      "retrievedAt": 1797844082448,
+      "rawHash": "c714d0110dadd8d17c25fa6d15f1841324dc0fc1d1550ec4c13ad2c2bdad1f42",
+      "errors": [
+        {
+          "provider": "tencent",
+          "code": "http-error",
+          "message": "行情网关HTTP状态非200"
+        }
+      ],
+      "priceBasis": "unadjusted",
+      "status": "unknown",
+      "canTrade": false,
+      "canNotify": false,
+      "symbol": "000586",
+      "closedBars": 0
+    },
+    {
+      "provider": "eastmoney",
+      "retrievedAt": 1797844084629,
+      "rawHash": "9deff96f9b5925fa5081257849ace321304b382d64cfb67d90a21a3c7cbf2925",
+      "errors": [
+        {
+          "provider": "eastmoney",
+          "code": "http-error",
+          "message": "行情网关HTTP状态非200"
+        }
+      ],
+      "priceBasis": "unadjusted",
+      "status": "unknown",
+      "canTrade": false,
+      "canNotify": false,
+      "symbol": "000586",
+      "closedBars": 0
+    }
+  ],
+  "replay": {
+    "source": "fayo-strategy-comparison-20261128/source-receipt.json",
+    "symbol": "600000",
+    "provider": "sina",
+    "bars": 120,
+    "volumeShares": 8988862907,
+    "amountMissing": 120,
+    "closedWeeks": 25,
+    "closedMonths": 4,
+    "independentProviderConfirmed": false
+  }
+}

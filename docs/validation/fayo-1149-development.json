@@ -4392,7 +4392,8 @@
       "signed": false,
       "reviewProof": "fayo-1149-refresh152.json",
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "historyIsolationProof": "fayo-1149-history-isolation.json"
     },
     {
       "id": "FN111",

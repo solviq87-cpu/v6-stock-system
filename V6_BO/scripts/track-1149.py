@@ -3276,6 +3276,21 @@ def build():
     for item in result:
         if item['id'] in ('MD23','C02'):
             item['capitalReviewProof']=capital_file
+    history_file,history_case=receipt('history-isolation')
+    replay=history_case['replay']
+    original=(DOCS / 'fayo-strategy-comparison-20261128/source-receipt.json').read_bytes()
+    bars=json.loads(original)['stock']['bars']
+    require(hashlib.sha256(original).hexdigest()=='042fd41c068be02d11110510239b1e507fc8385e65c13619867fb760dd490e5a'
+            and len(bars)==replay['bars']==replay['amountMissing']==120
+            and sum(b['volume'] for b in bars)==replay['volumeShares'] and replay['symbol']=='600000'
+            and replay['independentProviderConfirmed'] is False
+            and {r['provider'] for r in history_case['requests']}=={'eastmoney','tencent'}
+            and all(r['symbol']=='000586' and r['status']=='unknown' and r['closedBars']==0
+                    and r['errors'][0]['code']=='http-error' for r in history_case['requests']),
+            '未复权旧档回放不能追认其他标的刷新成功')
+    for item in result:
+        if item['id']=='FN110':
+            item['historyIsolationProof']=history_file
     isolation_file,isolation=receipt('context-isolation')
     stock=isolation['stockFlow']
     require(stock['symbol']=='600276' and stock['status']=='unknown' and stock['records']==[]
