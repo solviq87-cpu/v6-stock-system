@@ -19418,7 +19418,7 @@ function paperRepairPositions(key,book) {
 //   时才落盘，否则整体回滚 —— 判不出不硬判，宁可不动也不造账。
 function paperArchivePhantomTrades(key) {
   const acc = PAPER[key];
-  if (!acc || !Array.isArray(acc.trades)) return { changed: 0, notes: ['账户不存在或无流水，未动'] };
+  if (!acc || !Array.isArray(acc.trades)) return { blocked: true, changed: 0, notes: ['账户不存在或无流水，未动'] };
   const notes = [];
   const isBuy = t => String((t && t.side) || '').indexOf('买') >= 0;
   const settlement=paperMaintenanceSettlement(acc);
@@ -19434,11 +19434,11 @@ function paperArchivePhantomTrades(key) {
   const pos = acc.positions || {};
   const net = netOf(acc.trades);
   const archive = [];
-  for (const code of Object.keys(net)) {
+  for (const code of new Set([...Object.keys(net), ...Object.keys(pos)])) {
     const target = (pos[code] && pos[code].shares) || 0;
     const excess = (net[code] || 0) - target;
     if (excess === 0) continue;
-    if (excess < 0) { notes.push(`${code}: 流水净 ${net[code]} 股 < 账户 ${target} 股（缺口方向相反，判不出哪笔漏记，不动）`); continue; }
+    if (excess < 0) { notes.push(`${code}: 流水净 ${net[code] || 0} 股 < 账户 ${target} 股（缺口方向相反，判不出哪笔漏记，不动）`); continue; }
     const p = pos[code];
     // 与持仓（buyPrice / buyTs / shares）对得上的买入是「真实来源」，优先保留；
     // 对不上或重复的先归档 —— 这正是幽灵流水的形态（重复买入、被回拉抹掉后又买）
@@ -19458,7 +19458,6 @@ function paperArchivePhantomTrades(key) {
     archive.push(...picked);
     notes.push(`${code}: 归档 ${picked.map(t => `${t.shares}股@${t.price}`).join('、')}（多余 ${excess} 股）`);
   }
-  if (!archive.length) return { changed: 0, notes: notes.length ? notes : ['流水与账户一致，无需归档'] };
   // 试算：归档后两条链必须都对得上才落盘；对不上整体回滚（绝不留下"修了一半"的状态）
   const aset = new Set(archive);
   const keep = acc.trades.filter(t => !aset.has(t));
@@ -19475,9 +19474,10 @@ function paperArchivePhantomTrades(key) {
   }
   const cashDiff = Math.abs(+(cash - (Number(acc.cash) || 0)).toFixed(2));
   const tol = paperTol(keep.length);
-  if (badPos.length || cashDiff > tol) {
-    return { changed: 0, notes: [`⛔ 归档试算后仍对不上（持仓:${badPos.join(' ') || '平'}；现金差 ${cashDiff.toFixed(2)} > 容差 ${tol}），已整体回滚、一个字没动`] };
+  if (badPos.length || !Number.isFinite(cashDiff) || cashDiff > tol) {
+    return { blocked: true, changed: 0, notes: [`⛔ 归档试算后仍对不上（持仓:${badPos.join(' ') || '平'}；现金差 ${cashDiff.toFixed(2)}，容差 ${tol}），已整体回滚、一个字没动`] };
   }
+  if (!archive.length) return { changed: 0, notes: ['流水与账户一致，无需归档'] };
   acc.trades = keep;
   const stamp = Date.now();
   acc.tradesArchive = (Array.isArray(acc.tradesArchive) ? acc.tradesArchive : [])
@@ -31565,7 +31565,15 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
             return json(res,{ok:false,error:'模拟账户或实例已变化，请重新读取后确认'},req);
         }
       }
-      const maintenanceReceipt=()=>({accountId:key,replica:isReplica(),revision:isReplica()?null:_paperAuthorityRevision[key]});
+      if (c.action==='repairPositions'||c.action==='archivePhantomTrades') {
+        const audit=paperAudit(key);
+        if (!audit||audit.truncated||audit.missingFee||audit.badSide||
+            !Array.isArray(PAPER[key].trades)||PAPER[key].trades.some(t=>
+              !t||!t.code||!Number.isSafeInteger(Number(t.shares))||Number(t.shares)<=0||
+              t.fee==null||String(t.fee).trim()===''||String(t.side).includes('买')===String(t.side).includes('卖')))
+          return json(res,{ok:false,error:'流水不完整或方向不明，未执行维护，请先核对原始成交和费用'},req);
+      }
+      const maintenanceReceipt=()=>({accountId:key,replica:isReplica(),revision:isReplica()?null:_paperAuthorityRevision[key],fingerprint:isReplica()?null:_paperAuthorityFingerprint[key]});
       if(c.action==='queuePlan'||c.action==='cancelConditionalOrder'){
         return (async()=>{try{
           if(isReplica())throw Error('副本不能创建或撤销主实例条件单');
@@ -31716,6 +31724,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       if (c.action === 'archivePhantomTrades') {
         if (!requireEditor(res, c.token, req)) return;
         const r = paperArchivePhantomTrades(key);
+        if (r.blocked) return json(res,{ok:false,error:'归档未执行，无法同时核平持仓和现金，请检查原始流水及结算记录'},req);
         if (r.changed > 0) {
           if (!savePaper(c.action,key)) throw new Error('流水归档未获权威账本确认，请回读原始交易记录');
         }

@@ -3494,6 +3494,27 @@ def build():
     for item in result:
         if item['id'] in ('SYS10','SYS11'):
             item['detachedResearchProof']=detached_file
+    maintenance_file,maintenance=receipt('maintenance-guard')
+    require(maintenance['completed'] and not maintenance['actualDevice'] and not maintenance['productionVerified']
+            and not maintenance['pageErrors'] and not maintenance['externalRequests']
+            and maintenance['realTrades']==maintenance['realExternalMessages']==0,
+            '模拟盘维护隔离证据不符')
+    for width in (1366,390):
+        checks=[row for row in maintenance['results'] if row['width']==width]
+        for action in ('repairPositions','archivePhantomTrades'):
+            refused={'unknown-side','truncated-history'}
+            if action=='archivePhantomTrades':
+                refused.update(('missing-trades','trial-cash-mismatch'))
+            rows=[r for r in checks if r['id']=='paper.'+action]
+            require(refused=={r['scenario'] for r in rows if r.get('nativeRejection')
+                    and r['businessAccepted'] is False and r['authorityAndCompatibilityBytesUnchanged']}
+                    and {0,1}=={r['changed'] for r in rows if r.get('businessAccepted') and r.get('nativeConfirmation')},
+                    '模拟盘维护拒绝、变更或零变更证据缺失')
+        require(any(r['id']=='paper.maintenance.restart' and r['originalArchiveAndTradesPersisted']
+                    and r['nativeHoldingsVisible'] for r in checks),'模拟盘重启证据缺失')
+    for item in result:
+        if item['id'] in ('FN038','FN039'):
+            item['maintenanceGuardProof']=maintenance_file
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())

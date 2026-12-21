@@ -1,16 +1,35 @@
 const sameRows = (left, right) => Array.isArray(left) && Array.isArray(right) &&
   JSON.stringify(left) === JSON.stringify(right);
 const sameTrades = (left,right) => left.tradesTotal === right.tradesTotal && sameRows(left.trades,right.trades);
-const samePositions = (left,right) => {
-  // Market marks may move during readback. Compare only booked position terms.
-  const booked = rows => Array.isArray(rows) ? rows.map(row=>[row.code,row.shares,row.buyPrice,row.basis])
-    .sort((a,b)=>String(a[0]).localeCompare(String(b[0]))) : null;
-  return sameRows(booked(left.positions),booked(right.positions));
-};
+// Ignore changing market marks when comparing booked terms.
+const samePositions = (left,right) => changedPositions(left.positions,right.positions)===0;
+
+function changedPositions(before,after) {
+  const index=rows=>new Map(rows.map(row=>[row.code,[row.shares,row.buyPrice,row.basis]]));
+  if(!Array.isArray(before)||!Array.isArray(after)) return null;
+  const a=index(before),b=index(after);
+  if(a.size!==before.length||b.size!==after.length) return null;
+  return [...new Set([...a.keys(),...b.keys()])].filter(code=>!sameRows(a.get(code),b.get(code))).length;
+}
+
+function retainedTrades(before,after,removed) {
+  // The API exposes the newest 30. Deletions may reveal previously hidden older rows.
+  for(const view of [before,after]){
+    if(!Number.isSafeInteger(view.tradesTotal)||!Array.isArray(view.trades)||
+       view.trades.length!==Math.min(view.tradesTotal,30)) return false;
+  }
+  if(before.tradesTotal-after.tradesTotal!==removed) return false;
+  let matched=0;
+  for(const row of before.trades){
+    if(matched<after.trades.length&&JSON.stringify(row)===JSON.stringify(after.trades[matched])) matched++;
+  }
+  return before.trades.length-matched<=removed;
+}
 
 export function paperMaintenanceMatches(kind,key,amount,before,receipt,after) {
   if (receipt?.ok!==true||before?.accountId!==key||after?.accountId!==key||
       receipt.accountId!==key||receipt.replica!==false||
+      !/^[a-f0-9]{64}$/.test(receipt.fingerprint||'')||receipt.fingerprint!==after.trackingFingerprint||
       !Number.isSafeInteger(receipt.revision)||receipt.revision!==after.trackingRevision||
       typeof before.enabled!=='boolean'||before.enabled!==after.enabled) return false;
   if (kind==='reset'||kind==='setInitial') {
@@ -22,10 +41,13 @@ export function paperMaintenanceMatches(kind,key,amount,before,receipt,after) {
   if (kind==='setInitialKeep')
     return after.initial===amount&&sameTrades(before,after)&&samePositions(before,after);
   if (after.initial!==before.initial||!Number.isSafeInteger(receipt.changed)||receipt.changed<0) return false;
+  if (!Number.isSafeInteger(before.trackingRevision)) return false;
+  if (receipt.changed===0) {
+    if(receipt.revision!==before.trackingRevision||receipt.fingerprint!==before.trackingFingerprint) return false;
+  } else if(receipt.revision!==before.trackingRevision+1) return false;
   if (kind==='repairPositions')
-    return sameTrades(before,after)&&(receipt.changed>0||samePositions(before,after));
+    return sameTrades(before,after)&&changedPositions(before.positions,after.positions)===receipt.changed;
   if (kind==='archivePhantomTrades')
-    return samePositions(before,after)&&before.tradesTotal-after.tradesTotal===receipt.changed&&
-      (receipt.changed>0||sameTrades(before,after));
+    return samePositions(before,after)&&retainedTrades(before,after,receipt.changed);
   return false;
 }
