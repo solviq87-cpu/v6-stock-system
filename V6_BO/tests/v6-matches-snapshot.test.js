@@ -256,3 +256,17 @@ test('SYS42 a stale writer never replaces an external revision discovered after 
  assert.equal(createV6MatchesSnapshotStore({file}).page().asOf,args.asOf+300);
  assert.deepEqual(fs.readdirSync(dir),['display.json']);
 });
+test('rank duration is inclusive, never renewed by page load or a contradictory receipt',async()=>{
+ const {quantResearchClock,matchScopeText}=await import('../public/nova/close-scan-panel.mjs');
+ const at=1794299400000,c={stockSnapshotAt:at,stockSnapshotVersion:'c'.repeat(64),baseResearchUntil:at+400000,
+  quoteUse:'base-research-only',canTrade:false,canNotify:false,completeForScope:false};
+ const p={scanCoverage:c,asOf:at+1000,completeForScope:true};
+ assert.match(matchScopeText(p),/范围待核验/);
+ assert.equal(quantResearchClock(p,c.baseResearchUntil).deadline,c.baseResearchUntil+1);
+ assert.equal(quantResearchClock(p,c.baseResearchUntil+1).state,'expired');
+ for(const patch of [{canTrade:true},{canNotify:true},{baseResearchUntil:at+600001},{stockSnapshotAt:null},{baseResearchUntil:null}]){
+  assert.equal(quantResearchClock({...p,scanCoverage:{...c,...patch}},at+1001).state,'unknown');
+ }
+ assert.equal(quantResearchClock(p,at).state,'unknown');
+ assert.equal(quantResearchClock({scanCoverage:{}},at),null);
+});

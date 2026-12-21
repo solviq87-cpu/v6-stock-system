@@ -2149,8 +2149,42 @@ def build():
                 and r196['readAfterReload'] and r196['separate']==[p['code'] for p in d196['paths'][:idx196]]
                 and r196['code'] not in r196['separate'] and re.fullmatch('[a-f0-9]{64}',mark196['id'])
                 and mark196['version']==mark196['id']+':'+str(2+idx196),'已读与角色、版本、重载证据不符')
+    file197,d197=receipt('rank197')
+    for key197,at197,expired197,count197,eval197 in [('older',1797822616553,5582,None,0),('later',1797823236973,0,362,3026)]:
+        stage197=d197[key197]
+        require(not stage197['pushCalls'] and not stage197['live'] and not stage197['clockAdjusted'] and
+                [(p['role'],p['width']) for p in stage197['paths']]==[('view',390),('edit',1440)],'量化原时点双端证据缺失')
+        for x197 in stage197['paths']:
+            c197=x197['coverage']
+            require(c197['receivedRows']==5582 and c197['invalidBatchClock']==0 and c197['stockSnapshotAt']==at197
+                    and c197['evaluated']==eval197 and x197['count']==count197 and x197['expired']==expired197
+                    and x197['oldest']<=x197['newest']<=at197<=x197['at'] and not c197['completeForScope'],
+                    '原批次行情与量化结果不符')
+            if expired197:
+                require(x197['at']-x197['newest']>600000 and c197['invalidQuote']==5582 and
+                        '暂无可判定的量化样本' in x197['status'] and c197['stockSnapshotVersion']==d195['snapshot'],'过期报价误入排名')
+            else:
+                require(x197['at']<=c197['baseResearchUntil']==x197['oldest']+600000 and not c197['canTrade']
+                        and not c197['canNotify'] and '报价或接收时点与批次不符 0 只' in x197['status'],'基础排名期限或权限异常')
+    for section197 in ['expiry','aggregate']:
+        r197=d197[section197]
+        require(not r197['clockAdjusted'] and not r197['live'] and not r197['pushCalls'] and
+                [(x['role'],x['width']) for x in r197['paths']]==[('edit',1440),('view',390)],'到期验证角色不符')
+        for x197 in r197['paths']:
+            expiry197=c197['baseResearchUntil']
+            if section197=='expiry':
+                require(x197['coverage']['stockSnapshotVersion']==c197['stockSnapshotVersion']
+                        and x197['coverage']['baseResearchUntil']==expiry197 and x197['count']==362
+                        and x197['seen']<=expiry197<x197['changedAt'] and '已到期' in x197['after']
+                        and '不可用于即时确认' in x197['first'] and not x197['complete']
+                        and '扫描范围未齐' in x197['detail'],'双端范围或到期标记缺失')
+            else:
+                require(r197['deadline']==expiry197 and r197['snapshot']==c197['stockSnapshotVersion']
+                        and x197['before']>0 and x197['after']==0 and x197['seen']<=expiry197<x197['seenAfter']
+                        and '已移出当前汇总' in x197['note'] and x197['label']==x197['retained'],'聚合到期后错误保留或切换来源')
     batch={}
     for ids,file,reason in [
+        (['MD29'],file197,'按接收时点和报价原时钟在读盘及排名前拦截。双端同日两批各 5582 行，旧批全过期显示未知，新批实评 3026 只、362 只命中，自然到期退出汇总。无时钟拒绝另见定向边界测试。'),
         (['R11'],file196,'245 条原雷达公开记录恢复，双端操作两只不同证券，按信号版本核对已读写入、回读、页面重载、角色隔离及旧版拒绝。未写原档，未验证私密信号。'),
         (['EV01','R13'],file195,'同批 5582 只雷达原队列及 13 只公开信号原档，双端独立核对六形态与量化六条件。143 只有日线，短窗分列。量化 366 只、367 条，条件5未判，不计即时信号。'),
         (['R03','R04','R12'],file194,'真实同日名册及含信号原档，保留时点重读 5582 行，原队列与双端公开统计核对。129 只至少检查一条，32 只有匹配，未计即时确认。'),
@@ -2720,7 +2754,7 @@ def build():
             and scope['novaFirstPage']==50 and scope['sequenceHash']==matches71['roles']['view']['sha256'] and scope['matchListComplete'] is True
             and scope['scanCoverage'] is None and scope['completeForScope'] is False and scope['liveCertified'] is False
             and scope['pages']==['legacy/v6-matches','legacy/v6-validation'],'旧档命中列表完整性不可替代扫描范围')
-    partial['FD176']=scope_file
+    partial['FD176']=file197
     review_file,review70=receipt('source-review')
     require(review70['day']=='2026-12-18' and review70['scope']=='retained-provider-union'
             and review70['wholeMarketCertified'] is False and review70['live'] is False
@@ -2738,7 +2772,7 @@ def build():
             and dispatch['sourceDate']=='2026-12-18' and dispatch['live'] is False
             and dispatch['panel']==dict(archive=True,controlled=True,inconsistent=True,unrelated=True),
             '异动复核跨日回放或页面口径不符')
-    partial.update(dict.fromkeys(['MD29','MD30'],dispatch_file))
+    partial['MD30']=file197
     partial.update(dict.fromkeys(['FN008','POOL22','FD116'],short_close_file))
     partial['C26']=file131
     failure_file,failure90=receipt('directory-failure')

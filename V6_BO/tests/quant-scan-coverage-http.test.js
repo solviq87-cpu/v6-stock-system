@@ -37,14 +37,15 @@ test('quant HTTP keeps live zero and missing distinct from prior K bars and reco
  assert.equal(zero.turnover,0);assert.equal(zero.turnoverRatio,0);assert.equal(zero.volRatio,null);
  assert.deepEqual(zero.hitIds,[2]);
  const coverage=reply.scanCoverage;
- assert.equal(reply.totalScanned,5);
+ assert.equal(reply.totalScanned,4);
  assert.equal(coverage.receivedRows,11);
  assert.equal(coverage.duplicateRows,1);
  assert.equal(coverage.ambiguousSymbols,1);
  assert.equal(coverage.missingHistory,1);
- assert.equal(coverage.invalidQuote,2);
+ assert.equal(coverage.invalidQuote,3);
+ assert.equal(coverage.invalidBatchClock,2);
  assert.equal(coverage.excludedByPolicy,1);
- assert.equal(coverage.missingReceiptTime,1);
+ assert.equal(coverage.missingReceiptTime,0); // late wire rows never enter evaluated
  assert.equal(coverage.missingPct,1);
  assert.equal(coverage.missingTurnover,1);
  assert.equal(coverage.evaluated,reply.totalScanned);
@@ -52,7 +53,7 @@ test('quant HTTP keeps live zero and missing distinct from prior K bars and reco
  assert.equal(coverage.zeroHitsVerified,false);
  assert.equal(reply.completeForScope,false);
  const matches=(await f.request('/api/v6/matches?limit=1')).body;
- assert.equal(matches.totalScanned,5);assert.equal(matches.totalStocks,3);
+ assert.equal(matches.totalScanned,4);assert.equal(matches.totalStocks,3);
  assert.equal(matches.completeForScope,false);
  assert.deepEqual(matches.scanCoverage,coverage);
  const file=path.join(f.tmp,'data','v6-matches-display-snapshot.json');

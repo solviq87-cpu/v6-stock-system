@@ -15763,7 +15763,7 @@ async function quantPicksScan(opts = {}) {
   // cached or in-flight rank if its roster is replaced, even on unchanged ticks.
   const rosterDay=new Date(now+28800000).toISOString().slice(0,10);
   const roster=exchangeRoster.forDay(rosterDay),rosterVersion=roster?.sha256??null;
-  let validUntil=Infinity,archiveUntil=Infinity;
+  let validUntil=baseResearch?require('./src/core/market-snapshot-quote-time').continuousDeadline(now):Infinity,archiveUntil=Infinity;
   const sameSession=at=>{
     const next=marketDisplaySession(at);
     return at>=now&&at<=validUntil&&next.day===session.day&&next.trading===session.trading&&
@@ -15801,7 +15801,7 @@ async function quantPicksScan(opts = {}) {
     const {quantUniverse,quantCoverage,twoDayTurnover}=require('./src/core/candidate-scan-coverage');
     const universe=Array.isArray(sourceBatch)?sourceBatch:[];
     const listing=require('./src/server/exchange-roster').reconcile(roster,universe,rosterDay,sourceAt);
-    const {stocks,counts,day}=quantUniverse(universe,now,{live:session.trading,baseResearch,outside:listing?new Set(listing.outside):null});
+    const {stocks,counts,day}=quantUniverse(universe,now,{publicationAt:sourceAt,live:session.trading,baseResearch,outside:listing?new Set(listing.outside):null});
     // Cross-sectional ranks depend on every admitted input, even non-winners.
     if(session.trading){
       for(const stock of stocks){
@@ -15992,7 +15992,7 @@ async function quantPicksScan(opts = {}) {
      }
     }
     if(!batchCurrent())return awaitingBatch();
-    if(baseResearch&&Number.isFinite(validUntil))counts.baseResearchUntil=validUntil;
+    if(baseResearch&&stocks.length&&Number.isFinite(validUntil))counts.baseResearchUntil=validUntil;
     t2List.sort((a,b)=>b.t2d-a.t2d);
     const top100=new Set(t2List.slice(0,100).map(x=>x.code));
     const out=[];
@@ -16121,7 +16121,7 @@ async function auctionResonanceScan(opts = {}) {
   const {BASE_QUOTE_MAX_AGE_MS,QUOTE_NOTIFY_MAX_AGE_MS,quoteUseEligibility}=require('./src/core/quote-observation-view');
   const marketWindow=chinaMarketWindowHint(now);
   const baseResearch=!internal&&marketWindow.continuousTradingWindowHint&&isTradingTime();
-  let validUntil=Infinity,archiveUntil=Infinity;
+  let validUntil=baseResearch?require('./src/core/market-snapshot-quote-time').continuousDeadline(now):Infinity,archiveUntil=Infinity;
   const batchCurrent=()=>{
     if(opts.requestCurrent && !opts.requestCurrent())return false;
     const at=Date.now();
@@ -16140,7 +16140,7 @@ async function auctionResonanceScan(opts = {}) {
   _auctionResonanceCache.set(board, cache);
   try {
     const inputs=Array.isArray(sourceBatch)?sourceBatch:[];
-    const researchInputs=baseResearch?require('./src/core/candidate-scan-coverage').quantUniverse(inputs,now,{baseResearch}).stocks:inputs;
+    const researchInputs=baseResearch?require('./src/core/candidate-scan-coverage').quantUniverse(inputs,now,{publicationAt:sourceAt,baseResearch}).stocks:inputs;
     const stocks = researchInputs.filter(s => {
       if (!s || !s.code || !s.name || !Number.isFinite(s.price) || s.price <= 0) return false;
       if (board === 'main') return A.isMainBoard(s.code);
@@ -16706,14 +16706,14 @@ async function intradayStrongScan(opts = {}) {
   if(!force&&sameBatch&&cache.data&&(!internal||cache.internal)&&now-cache.ts<INTRADAY_STRONG_CACHE_MS)return cache.data;
   cache.busy=true;
   try {
-    let inputs=sourceBatch||[],validUntil=Infinity,rejected=0,momentumScope=null;
+    let inputs=sourceBatch||[],validUntil=baseResearch?require('./src/core/market-snapshot-quote-time').continuousDeadline(now):Infinity,rejected=0,momentumScope=null;
     if(session.trading){
       const {quantUniverse}=require('./src/core/candidate-scan-coverage');
       const listing=require('./src/server/exchange-roster').reconcile(roster,inputs,day,sourceAt);
       const outside=listing?new Set(listing.outside):null;
       // The roster is a set of securities, while receivedRows counts every wire row.
       const outsideRows=outside?.size?inputs.reduce((n,r)=>n+Number(outside.has(r?.code)),0):0;
-      const universe=quantUniverse(inputs,now,{live:true,baseResearch,outside});
+      const universe=quantUniverse(inputs,now,{publicationAt:sourceAt,live:true,baseResearch,outside});
       inputs=universe.stocks;
       rejected=universe.counts.receivedRows-inputs.length-outsideRows;
       momentumScope={day,rosterHash:listing?.sha256??null,expectedListed:listing?.listed??null,
@@ -17917,8 +17917,8 @@ async function washTrendScan(opts = {}) {
   const now = Date.now();
   const sourceBatch=S.stocks, sourceAt=S.stocksAt, sourceVersion=S.stocksVersion;
   let validUntil=Infinity;
-  const batchCurrent=()=>Date.now()<=validUntil&&(!opts.requestCurrent||opts.requestCurrent())&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
-  const cacheMatches=(cache.data?.baseResearchUntil==null||now<=cache.data.baseResearchUntil)&&cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion;
+  const batchCurrent=()=>Date.now()>=now&&Date.now()<=validUntil&&(!opts.requestCurrent||opts.requestCurrent())&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
+  const cacheMatches=now>=cache.ts&&(cache.data?.baseResearchUntil==null||now<=cache.data.baseResearchUntil)&&cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion;
   const sourceIdentity={
     stockSnapshotAt:Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now?sourceAt:null,
     stockSnapshotVersion:Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now&&typeof sourceVersion==='string'&&/^[a-f0-9]{64}$/.test(sourceVersion)?sourceVersion:null
@@ -18057,6 +18057,7 @@ async function washTrendScan(opts = {}) {
     const continuous=inTrade&&require('./src/core/market-snapshot-quote-time').chinaMarketWindowHint(now).continuousTradingWindowHint;
     const {baseQuoteEligibility,BASE_QUOTE_MAX_AGE_MS}=require('./src/core/quote-observation-view');
     const stale=new Set();
+    if(continuous)validUntil=require('./src/core/market-snapshot-quote-time').continuousDeadline(now);
     if(continuous)for(const s of stocks){
       if(!baseQuoteEligibility(s,now).eligible||s.receivedAt>sourceAt)stale.add(s.code);
       else validUntil=Math.min(validUntil,s.quoteAt+BASE_QUOTE_MAX_AGE_MS);

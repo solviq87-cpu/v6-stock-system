@@ -149,7 +149,14 @@ test('aggregate pages the original six-rule snapshot without rescanning or mixin
  const {renderAllOpportunities}=await api;
  const {createV6MatchesSnapshotStore}=require('../src/core/v6-matches-snapshot');
  const store=createV6MatchesSnapshotStore();
- const publish=(base)=>store.publish({board:'all',totalScanned:120,asOf:Date.now(),items:Array.from({length:58},(_,i)=>({code:String(base+i),name:'分页证券'+i,hit:[{id:'2',text:'分页测试'}]}))});
+ const publish=base=>{
+  const asOf=Date.now(),{counts}=require('../src/core/candidate-scan-coverage').quantUniverse([],asOf);
+  Object.assign(counts,{receivedRows:120,evaluated:120,stockSnapshotAt:asOf,stockSnapshotVersion:'e'.repeat(64)});
+  const result=store.publish({board:'all',totalScanned:120,asOf,evidence:{scanCoverage:counts,hotSectorsReady:true},
+   items:Array.from({length:58},(_,i)=>({code:String(base+i),name:'分页证券'+i,quoteAt:asOf-2,receivedAt:asOf-1,
+     quoteSource:'tencent',hit:[{id:'2',text:'分页测试'}]}))});
+  assert.equal(result.ok,true);
+ };
  publish(600000);
  const ctx=context({trading:true}),calls=[];
  ctx.api=async url=>{
@@ -161,11 +168,14 @@ test('aggregate pages the original six-rule snapshot without rescanning or mixin
   return page;
  };
  const view=renderAllOpportunities(ctx);await tick();
+ const choices=find(view,e=>e['aria-label']==='候选来源');
+ assert.ok(choices.children.every(e=>e.tag==='option'));
+ assert.ok(choices.children.some(e=>text(e).trim()==='全部命中'));
  const next=find(view,e=>e.tag==='button'&&text(e).includes('读取更多命中'));
  assert.ok(next);assert.equal(next.hidden,false);
  await next.listeners.click();
  assert.equal(next.hidden,true);assert.match(text(view),/已汇总 58 只候选/);
- assert.match(text(view),/已扫描 120 只/);
+ assert.match(text(view),/收到 120 行，已评估 120 只，本批输入齐全/);
  const search=find(view,e=>e['aria-label']==='筛选全部候选');search.value='600057';search.listeners.input();
  assert.match(text(view),/分页证券57/);
  publish(601000);await find(view,e=>e.tag==='button'&&text(e).trim()==='刷新结果').listeners.click();

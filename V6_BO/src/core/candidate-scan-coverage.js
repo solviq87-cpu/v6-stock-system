@@ -343,12 +343,13 @@ const quantFields=['missingPct','missingTurnover','missingQuoteTime','missingQuo
 // counters in pre-upgrade snapshots remain unknown, never reconstructed as zero.
 const quantInputGaps=['missingProfitRatio','missingTurnoverRatio','missingFloatCap',
  'missingSector','missingVolumeHistory','missingLimitHistory','missingReceiptTime'];
-function quantUniverse(rows,now,{live=false,baseResearch=false,outside=null}={}){
+function quantUniverse(rows,now,{live=false,baseResearch=false,outside=null,publicationAt=null}={}){
  const {baseQuoteEligibility,quoteObservationView,quoteSourceIsLiveObservation,quoteSourceAllowsUse}=require('./quote-observation-view');
  const day=new Date(now+28800000).toISOString().slice(0,10);
  const counts=Object.fromEntries([...quantStages,...quantFields,...quantInputGaps].map(k=>[k,0]));
  counts.receivedRows=rows.length;counts.diskHistory=0;
  const unique=new Map(),stocks=[];
+ if(live||baseResearch)counts.invalidBatchClock=0;
  for(const row of rows){
   if(!codeOK(row?.code)){counts.invalidIdentifiers++;continue;}
   if(unique.has(row.code)){counts.duplicateRows++;unique.set(row.code,null);}
@@ -360,6 +361,13 @@ function quantUniverse(rows,now,{live=false,baseResearch=false,outside=null}={})
   if(!row){counts.ambiguousSymbols++;continue;}
   const price=row.price;
   if(!positive(price)||typeof row.name!=='string'||!row.name.trim()){counts.invalidQuote++;continue;}
+  // An observation received after publication was not an input to that
+  // ranking. Reject it before two-day turnover, history reads or scoring.
+  if((live||baseResearch)&&(!Number.isSafeInteger(publicationAt)||publicationAt<=0||publicationAt>now||
+      !Number.isSafeInteger(row.receivedAt)||row.receivedAt>publicationAt||!Number.isSafeInteger(row.quoteAt)||
+      row.quoteAt<=0||row.quoteAt>row.receivedAt)){
+   counts.invalidQuote++;counts.invalidBatchClock++;continue;
+  }
   if(baseResearch){
    if(!baseQuoteEligibility(row,now).screeningEligible){counts.invalidQuote++;continue;}
   }else{
@@ -386,6 +394,10 @@ function quantCoverage(counts,evaluated,hotSectorsReady,hitCount){
   const n=counts[key];
   if(!Number.isSafeInteger(n)||n<0||n>counts.receivedRows||quantFields.includes(key)&&n>evaluated)return null;
   clean[key]=n;
+ }
+ if(counts.invalidBatchClock!=null){
+  if(!Number.isSafeInteger(counts.invalidBatchClock)||counts.invalidBatchClock<0||counts.invalidBatchClock>clean.invalidQuote)return null;
+  clean.invalidBatchClock=counts.invalidBatchClock;
  }
  if(counts.diskHistory!=null&&(!Number.isSafeInteger(counts.diskHistory)||counts.diskHistory<0||counts.diskHistory>evaluated))return null;
  clean.diskHistory=counts.diskHistory??null;

@@ -46,6 +46,16 @@ export function checkRuleWindow(page,items){
    r.hits+r.misses+r.unknown!==page.totalScanned||r.hits<counts[i]||r.hits>counts[i]+remaining)||
    page.totalSignals!==rules.reduce((n,r)=>n+r.hits,0))throw Error('历史信号条数与逐条件命中不符');
 }
+export function quantResearchClock(p,now=Date.now()){
+  const c=p?.scanCoverage,until=c?.baseResearchUntil;
+  if(!c||until==null&&c.quoteUse!=='base-research-only')return null;
+  if(c.quoteUse!=='base-research-only'||c.canNotify!==false||c.canTrade!==false||
+     ![c.stockSnapshotAt,p.asOf,until,now].every(t=>Number.isSafeInteger(t)&&t>0&&t<8e15)||
+     c.stockSnapshotAt>p.asOf||p.asOf>now||until<p.asOf||until>c.stockSnapshotAt+600000||
+     !/^[a-f0-9]{64}$/.test(c.stockSnapshotVersion))return {state:'unknown',text:'基础研究时效待核验，仅供历史核对'};
+  return now>until?{state:'expired',text:'本批基础研究已到期，仅供历史核对'}:
+    {state:'research',deadline:until+1,text:'本批仅供基础研究，不可用于即时确认'};
+}
 export function matchScopeText(p){
   const c=p.scanCoverage;
   const archive=({'saved':'已保存','restored':'重启后已核对原档','restored-legacy':'旧档恢复，未带校验摘要',
@@ -53,7 +63,8 @@ export function matchScopeText(p){
   const suffix=typeof archive==='string'?' · '+archive:'';
   if(!c)return '未取得扫描分母'+suffix;
   return '收到 '+c.receivedRows+' 行，已评估 '+c.evaluated+' 只'+
-    (p.completeForScope?'，本批输入齐全':'，扫描范围未齐')+
+    (p.completeForScope===true&&c.completeForScope===true&&reconciledQuantStages(c)&&completeQuantInputs(c)?'，本批输入齐全':
+      p.completeForScope===false&&c.completeForScope===false?'，扫描范围未齐':'，扫描范围待核验')+
     (c.rule5==='not-evaluated'?'，条件5未参与判定':'')+suffix;
 }
 export function reconciledQuantStages(c){
