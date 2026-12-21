@@ -15608,6 +15608,12 @@ let referenceCloseRows=null;
 // Bounded to the four fixed Tencent symbols. Keep source clocks even when
 // a partial or contradictory packet cannot be published as a closing set.
 const referenceTicks=new Map();
+// Midday recess has no closed session for today. Both the producer and
+// historical score consumer must use the same calendar decision.
+function requiredCloseScanDay(now=Date.now()){
+  const session=marketDisplaySession(now);
+  return session.trading?null:require('./src/core/closing-card-snapshot').closeDisplayDay(session,previousResearchDay);
+}
 const closeScanRuntime=process.env.V6_CLOSE_HISTORY_DIR&&process.env.V6_LOCAL_BREADTH_DIR?
   require('./src/server/close-scan-runtime').createCloseScanRuntime({
     directory:process.env.V6_LOCAL_BREADTH_DIR,
@@ -15619,10 +15625,7 @@ const closeScanRuntime=process.env.V6_CLOSE_HISTORY_DIR&&process.env.V6_LOCAL_BR
     },
     priorDayOf:previousResearchDay,
     histories:process.env.V6_CLOSE_HISTORY_DIR.split(path.delimiter).filter(Boolean),
-    dayOf:()=>{
-      const session=marketDisplaySession();
-      return session.trading?null:require('./src/core/closing-card-snapshot').closeDisplayDay(session,previousResearchDay);
-    },warn:reason=>console.warn('[close-scan] 收盘归档缺失或无法核实',reason)
+    dayOf:requiredCloseScanDay,warn:reason=>console.warn('[close-scan] 收盘归档缺失或无法核实',reason)
   }):null;
 let _quantPicksCache = { ts: 0, data: null, busy: false };
 let lastQuantWarmAt=null;
@@ -31758,7 +31761,8 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     (async () => {
       try {
         const nameOf = new Map();
-        for (const st of S.stocks) nameOf.set(st.code, st.name);
+        const rosterAtStart=S.stocks.slice();
+        for (const st of rosterAtStart) nameOf.set(st.code, st.name);
         const universe = [];
         const _seen = new Set();
         const inputAsOf=Date.now();
@@ -31774,7 +31778,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
           universe.push({code,name,rows,source:label(snapshot.src||snapshot.provider),adjust:label(snapshot.adjust||snapshot.priceBasis),
             observedAt:snapshot.receivedAt??snapshot.observedAt??null});_seen.add(code);return true;
         };
+        const closeDay=closeScanRuntime?requiredCloseScanDay(inputAsOf):null;
         const scan=closeScanRuntime?.read();
+        if((scan?.day??null)!==closeDay)
+          throw Error('收盘档案尚未完成核对，请稍后重试');
         let archive;
         if(scan){
           // One verified batch only. Never mix the closed roster with the current watch cache.
@@ -31794,8 +31801,8 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
           archive={day:scan.day,snapshotId:scan.snapshotId,roster:scan.counts.roster,
             observed:scan.counts.observed,verifiedHistories:inspected,insufficient:inspected-universe.length};
         }else{
-          if(closeScanRuntime&&!marketDisplaySession().trading)
-            throw Error('收盘档案尚未完成核对，请稍后重试');
+          if(closeScanRuntime&&!nameOf.size)
+            throw Error('尚无可核对的市场名册，无法计算历史评分');
           let examined=0;
           for (const [code, k] of S.klines) {
             if(++examined%32===0)await new Promise(resolve=>setImmediate(resolve));
@@ -31806,7 +31813,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
           //    rows<45 全部被跳过 → 81只×0日=0样本）。磁盘 .kline_cache 有 5500+ 只完整历史 K 线，
           //    才是回测的真正数据源。内存优先（含最新），磁盘补齐（历史主体）。
           let _diskN = 0;
-          for (const st of S.stocks) {
+          for (const st of rosterAtStart) {
             if(++examined%32===0)await new Promise(resolve=>setImmediate(resolve));
             if (_seen.has(st.code)) continue;
             try {
@@ -31826,6 +31833,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         // Commit before exposing the new identity. Failed writes leave the last receipt intact.
         try {
           scoreReceipt.save(scoreReceiptRoot,{runId,recordedAt,result},()=>{
+            if(closeScanRuntime&&requiredCloseScanDay()!==closeDay)throw Error('收盘日期已变化');
             if(archive&&closeScanRuntime.read()?.snapshotId!==archive.snapshotId)throw Error('收盘批次已变化');
             if(S.backtestPendingId!==runId||!isEditorReq(req,_btTok))throw Error('回测编辑授权或任务已变更');
           });

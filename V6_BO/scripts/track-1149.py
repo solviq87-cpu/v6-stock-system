@@ -2646,7 +2646,19 @@ def build():
                 and p['funnel']['total']==1 and p['funnel']['remaining']==0 for p in observation_run['pages']),
             '收盘观察复核与历史回测边界不符')
     partial.update(dict.fromkeys(['FN103','FN104'],observation_file))
-    partial['C22']=score_file
+    file213,d213=receipt('recess213')
+    require(d213['live'] is False and d213['archive'] is None and d213['recovered']==c197['stockSnapshotVersion']
+            and d213['runId']==d213['pendingRead']==d213['restored'] and d213['runId']!=score_run['runId']
+            and d213['viewerDenied'] and d213['viewerRead'] and d213['desktopWaitStopped'] and d213['mobileReused']
+            and d213['conflictingIdentityRejected'] and d213['posts']==[[1440,'edit'],[390,'edit']]
+            and d213['pushCalls']==0 and not d213['historicalUniverseVerified'] and not d213['executionSimulated']
+            and re.fullmatch('[0-9a-f]{64}',d213['scoreVersion'])
+            and d213['eligible']==5563 and d213['eligible']*39==d213['samples']+d213['unknown']
+            and sum(b['样本数'] for b in d213['bands'].values())==d213['samples']==216957
+            and d213['detailsChecked']==len(d213['details'])==30
+            and all(x['date']<x['nextDate']<'2026-12-21' and x['source']=='ths'
+                    and x['hit']==(x['nextPct']>=5) for x in d213['details']),'C22 午休回测任务归属、重读或数据范围异常')
+    partial['C22']=file213
     partial.update(dict.fromkeys(['MD03','C12'],timing_file))
     quality_file,quality=receipt('focus-quality')
     comparison_file,comparison=receipt('public-comparisons')
@@ -2991,6 +3003,8 @@ def build():
             status, reason = 4, 'D24' if k in external else 'E43'
         elif k == 'FN029':
             status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
+        elif k=='C22':
+            status, reason = 1, '历史回测已接入真实行情与已完成日线，双角色核对任务、取消等待、结果版本和重启读回。保留原收盘证据及 FN097 账户验证，待整卡实体设备集成核验。'
         elif k in ('FN038','FN039'):
             status, reason = 1, '已接原模拟盘，非空故障注入及重启核对完成，待集成实际异常历史副本复核，不以构造流水计完成'
         elif k in batch:

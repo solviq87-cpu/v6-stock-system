@@ -3,11 +3,13 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {createFixture}=require('./helpers/v6-studio-fixture');
 const source=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8'),anchor='let _quantPicksCache = { ts: 0, data: null, busy: false };';
 const at=time=>Date.parse('2026-12-01T'+time+':00+08:00');
-async function fixture(t,{time='10:30',receivedAt=at('10:30'),disk=false}={}){
+async function fixture(t,{time='10:30',receivedAt=at('10:30'),disk=false,closeEnabled=false}={}){
  const bars=Array.from({length:60},(_,i)=>({date:new Date(Date.parse('2026-12-01T00:00:00Z')-(59-i)*86400000).toISOString().slice(0,10),open:10,high:i===59?11:10.2,low:9.8,close:i===59?10.8:10,volume:100000,amount:1000000,pct:i===59?8:0,turnover:4}));
  const snapshot={code:'600000',rows:bars,...(receivedAt!==null?{receivedAt}:{})};
  const seed=disk?`S.klines.clear();`:`S.klines.clear();klineSet('600000',${JSON.stringify(snapshot)});`;
- const f=await createFixture({count:1,clockOffsetMs:at(time)-Date.now(),serverSource:source.replace(anchor,anchor+seed)});t.after(()=>f.close());
+ const configured=closeEnabled?source.replace('const closeScanRuntime=process.env.V6_CLOSE_HISTORY_DIR',
+  "process.env.V6_CLOSE_HISTORY_DIR=process.env.V6_LOCAL_BREADTH_DIR=path.join(__dirname,'no-close-batch');const closeScanRuntime=process.env.V6_CLOSE_HISTORY_DIR"):source;
+ const f=await createFixture({count:1,clockOffsetMs:at(time)-Date.now(),serverSource:configured.replace(anchor,anchor+seed)});t.after(()=>f.close());
  if(disk){const dir=path.join(f.tmp,'.kline_cache');fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'600000.json'),JSON.stringify(snapshot));}
  return f;
 }
@@ -124,4 +126,18 @@ test('C22 receipt rejects future, inflated or public research and rechecks autho
  assert.throws(()=>store.save(path.join(f.tmp,'public','scores'),original));
  assert.throws(()=>store.save(root,{...original,runId:require('node:crypto').randomUUID()},()=>{throw Error('revoked');}),/revoked/);
  assert.deepEqual(store.restore(root,at('16:02')),original);
+});
+
+test('C22 midday recess uses settled history without borrowing the unfinished close; a required close still blocks',async t=>{
+ const midday=await fixture(t,{time:'12:05',closeEnabled:true});
+ const result=await run(midday);
+ assert.equal(result.inputQuality.eligibleStocks,1);
+ assert.equal(result.inputQuality.archive,undefined);
+ assert.equal(hits(result),0);
+ const evening=await fixture(t,{time:'16:00',closeEnabled:true});
+ const failure=await run(evening);
+ assert.equal(failure.empty,true);
+ assert.equal(failure.runId,null);
+ assert.match(failure.failedRunId,/^[a-f0-9-]{36}$/);
+ assert.match(failure.error,/收盘档案/);
 });

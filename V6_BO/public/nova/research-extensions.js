@@ -129,12 +129,31 @@ export function riskCenter(ctx){
   return h('div',{class:'fy-stack'},summary,...riskCloseCoverageFacts(r.historicalQuoteCoverage,r.generatedAt).map(text=>note(text)),items,renderDeepRiskObservations(r.deepResearch),renderAdvancedAccountRisk(ctx,r.advancedAccounts,{onChanged:message=>p.invalidate(message)}),section('手工持仓观察','成本和权重来自手工申报，不表示已读取真实账户。',table([{label:'代码',value:x=>x.symbol},{label:'成本涨跌',value:x=>finite(x.drawdownFromCostPct)?format(x.drawdownFromCostPct)+'%':'未知'},{label:'申报仓位',value:x=>finite(x.weightPct)?format(x.weightPct)+'%':'未知'}],arr(holdings.positions))),section('新闻证据修订','撤稿和已替代版本不能继续作为支持依据。',facts([['当前事件',news.summary?.currentEvents],['已撤稿',news.summary?.retractedEvents],['未知事件',news.summary?.unknownEvents]]),...arr(news.rows).map(row=>h('article',{class:'fy-item'},h('strong',{},row.title||'标题未知'),h('p',{},val(row.source)+' · '+(row.current?'当前版本':'已被后续替代')+' · '+dateTime(row.publishedAt)),row.url&&safeLink(row.url,'原始来源')))),facts([['研究代理',r.researchAgent?.status],['代理资料日',r.researchAgent?.sourceDay],['策略衰减',r.strategyDecay?.reason||'证据不足，保持未知'],['生成',dateTime(r.generatedAt)]]));
  },{needEdit:true});return p.root;
 }
+// The latest saved result and the job currently consuming the worker
+// are separate identities. A cancelled HTTP wait does not stop that job.
+const scoreJobId=id=>typeof id==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id);
+function scoreJobStatus(r){
+ const invalid=()=>{throw Error('回测任务编号或结果归属无法核对，请重新读取。');};
+ if(!r||r.ok===false||typeof r.pending!=='boolean'||
+    (r.pending?!scoreJobId(r.pendingRunId):r.pendingRunId!==null))invalid();
+ if(r.error){
+  if(r.pending||r.runId!=null||r.failedRunId!=null&&!scoreJobId(r.failedRunId))invalid();
+  throw Error((r.failedRunId?'失败任务 '+r.failedRunId+' · ':'')+r.error);
+ }
+ if(r.failedRunId!=null)invalid();
+ if(r.empty===true){
+  if(r.runId!==null||r.recordedAt!=null||r.inputQuality!=null)invalid();
+ }else if(!scoreJobId(r.runId)||r.runId===r.pendingRunId||!Number.isSafeInteger(r.recordedAt)||
+          !Number.isSafeInteger(r.inputQuality?.asOf)||r.inputQuality.asOf<=0||r.recordedAt<r.inputQuality.asOf||
+          !/^([a-f0-9]{64})$/.test(r.inputQuality.scoreVersion)||r.kind!=='historical-event-frequency'||!Number.isSafeInteger(r.总样本)||r.总样本<0)invalid();
+ return r.pending?'后台运行中 · '+r.pendingRunId:'';
+}
 export function legacyBacktest(ctx){
  const root=section('全市场历史评分检验','沿用已有日K与评分后端，明确区分保存结果和本次任务。只读身份可以读取已存结果。'),status=note('尚未读取结果。'),output=h('div',{class:'fy-stack'});let generation=0,controller=null,running=false;
  function stop(message){generation++;controller?.abort();controller=null;running=false;read.disabled=false;start.disabled=!editor(ctx);cancel.disabled=true;if(message)status.textContent=message;}
  ctx.signal?.addEventListener('abort',()=>{stop();output.replaceChildren();},{once:true});
  function display(r,label){
-  output.replaceChildren(section(label,'统计下一根日K收盘涨停或涨幅≥5%的历史频率，不是可成交收益。',metric([['当前股票',r.股票数??'未知'],['观测交易日',r.交易日数??'未知'],['有效样本',r.总样本??'未知'],['后续涨幅未知',r.unknownOutcomeCount??'未知'],['高分样本',r.高分样本数??'未知'],...(r.inputQuality?[['排除的未合格日线观察',r.inputQuality.excludedBars??'未知']]:[])]),table([{label:'评分段',value:x=>x.band},{label:'样本数',value:x=>x.样本数},{label:'事件数',value:x=>x.事件数??'未知'},{label:'历史事件频率',value:x=>x.历史事件频率??x.次日涨停或涨5pct概率??'未知'}],Object.entries(r.分数段命中率||{}).map(([band,row])=>({band,...row}))),facts([['高分段历史频率（≥70分）',r.高分事件频率??r.高分胜率??'未知'],['结果生成时间',Number.isFinite(r.recordedAt)?dateTime(r.recordedAt):'历史时间未知'],['任务身份', r.runId||'旧结果缺少运行编号'],...(r.inputQuality?[['输入截止',dateTime(r.inputQuality.asOf)],['日线完成性','仅按原始采集时点筛选，未认证供应商最终值']]:[])]),button('导出此结果',()=>exportResult(r,'fayo-score-backtest.json'))));
+  output.replaceChildren(section(label,'统计下一根日K收盘涨停或涨幅≥5%的历史频率，不是可成交收益。',metric([['当前股票',r.股票数??'未知'],['观测交易日',r.交易日数??'未知'],['有效样本',r.总样本??'未知'],['后续涨幅未知',r.unknownOutcomeCount??'未知'],['高分样本',r.高分样本数??'未知'],...(r.inputQuality?[['排除的未合格日线观察',r.inputQuality.excludedBars??'未知']]:[])]),table([{label:'评分段',value:x=>x.band},{label:'样本数',value:x=>x.样本数},{label:'事件数',value:x=>x.事件数??'未知'},{label:'历史事件频率',value:x=>x.历史事件频率??x.次日涨停或涨5pct概率??'未知'}],Object.entries(r.分数段命中率||{}).map(([band,row])=>({band,...row}))),facts([['高分段历史频率（≥70分）',r.高分事件频率??r.高分胜率??'未知'],['结果生成时间',Number.isFinite(r.recordedAt)?dateTime(r.recordedAt):'历史时间未知'],['任务身份', r.runId||'旧结果缺少运行编号'],...(r.inputQuality?[['输入截止',dateTime(r.inputQuality.asOf)],['评分版本',r.inputQuality.scoreVersion],['日线完成性','仅按原始采集时点筛选，未认证供应商最终值']]:[])]),button('导出此结果',()=>exportResult(r,'fayo-score-backtest.json'))));
   const archive=r.inputQuality?.archive;
   if(archive)output.append(section('收盘日线覆盖',archive.day+' · '+archive.snapshotId,
     metric([['当日名册',archive.roster],['未取得行情',archive.roster-archive.observed],
@@ -166,10 +185,10 @@ export function legacyBacktest(ctx){
   try{
    const result=await ctx.api('/api/backtest/result',{signal:local.signal});
    if(turn!==generation||ctx.signal?.aborted)return;
-   if(result.error)throw Error(result.error);
-   if(result.empty){status.textContent=result.pending?'服务端任务尚在运行。':'服务端本次未返回已保存结果。';return;}
+   const pending=scoreJobStatus(result);
+   if(result.empty){status.textContent=pending||'服务端本次未返回已保存结果。';return;}
    display(result,'服务端已保存的评分研究');
-   status.textContent=result.pending?'显示上一次结果，当前任务仍在运行。':'已读取服务端最近结果。';
+   status.textContent=pending?'显示上一次结果。'+pending:'已读取服务端最近结果。';
   }catch(error){if(turn===generation&&!ctx.signal?.aborted)status.textContent=error.message;}
   finally{if(turn===generation&&!ctx.signal?.aborted)stop();}
  },'quiet');
@@ -180,7 +199,7 @@ export function legacyBacktest(ctx){
    const receipt=await ctx.api('/api/backtest',{method:'POST',body:{},signal:local.signal});
    if(turn!==generation||ctx.signal?.aborted)return;
    const id=receipt?.runId;
-   if(!/^[0-9a-f-]{36}$/.test(id||'')||receipt.pending!==true||typeof receipt.reused!=='boolean')
+   if(!scoreJobId(id)||receipt.ok===false||receipt.error||receipt.pending!==true||typeof receipt.reused!=='boolean')
      throw Error('未取得有效任务编号，请读取服务端已保存结果。');
    const label=receipt.reused?'已接续正在运行的任务':'已启动评分任务';
    for(let attempt=1;attempt<=30;attempt++){
@@ -188,10 +207,10 @@ export function legacyBacktest(ctx){
     status.textContent=label+' '+id+' · '+attempt+' / 30';await wait(3000,local.signal);
     const result=await ctx.api('/api/backtest/result',{signal:local.signal});
     if(turn!==generation||ctx.signal?.aborted)return;
-    if(result?.failedRunId===id)throw Error(result.error||'本次回测失败');
+    const pending=scoreJobStatus(result);
     if(result?.runId===id&&!result.empty&&!result.error){
       display(result,receipt.reused?'接续任务的评分结果':'本次任务的评分结果');
-      status.textContent='已核对任务编号 '+id+(result.pending?' · 另有新任务在运行':'');return;
+      status.textContent='已核对任务编号 '+id+(pending?' · '+pending:'');return;
     }
     if(result?.pending!==true||result.pendingRunId!==id)
       throw Error('未找到编号 '+id+' 对应的结果。请单独核对已保存结果。');
