@@ -27275,7 +27275,7 @@ function handle(req, res, u, body) {
     if([...params.keys()].some(k=>!['token','n','only','planNotice'].includes(k)||params.getAll(k).length!==1)||
        params.has('token')&&lTok!==req.__tok||
        params.has('planNotice')&&(params.has('only')||params.has('n'))||
-       params.has('only')&&params.get('only').toLowerCase()!=='sent'||
+       params.has('only')&&!['sent','accepted'].includes(params.get('only').toLowerCase())||
        params.has('n')&&!/^\d{1,9}$/.test(params.get('n'))){
       res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
       return res.end(JSON.stringify({ok:false,error:'请核对投递列表范围或单条计划凭据'}));
@@ -27298,13 +27298,19 @@ function handle(req, res, u, body) {
     //    大单拦截 60 秒一条，30 条窗口**不到半小时就被噪音铺满**，早上 9:25 的竞价记录
     //    明明在内存里，接口却永远看不到。用户只能得到"没看到"而非"没发过"，
     //    这正是"推送到底推没推"反复说不清的接口层根因。
-    //    现在：默认给 200 条（?n= 可调，上限 500）、?only=sent 只看真送达、
-    //    并直接返回 sentToday（今天真送达条数）—— 一眼就能回答"今天到底发了没有"。
+    // sent 与 sentToday 保持防重口径（含结果未知）。网关受理须在分页前独立核验。
     const _pn = parseInt((u.searchParams && u.searchParams.get('n')) || '', 10);
     const _n = Math.max(1, Math.min(500, (typeof _pn === 'number' && isFinite(_pn)) ? _pn : 200));
     const _only = String((u.searchParams && u.searchParams.get('only')) || '').toLowerCase();
-    let _log = PUSH_LOG;
-    if (_only === 'sent') _log = PUSH_LOG.filter(r => pushIsOutStatus(r && r.status));
+    const {projectPushLogDelivery}=require('./src/core/notification-delivery-view');
+    const log=[];
+    for (const row of PUSH_LOG) {
+      if (_only==='sent' && !pushIsOutStatus(row?.status)) continue;
+      const view=projectPushLogDelivery(row);
+      if (_only==='accepted' && view.deliveryStatus!=='gateway-accepted') continue;
+      log.push(view);
+      if (log.length===_n) break;
+    }
     let _sentToday = 0;
     try {
       const _ds = todayStr();
@@ -27314,7 +27320,7 @@ function handle(req, res, u, body) {
       }
     } catch {}
     return json(res, { ok: true, replica: isReplica(), count: PUSH_LOG.length, sentToday: _sentToday,
-      shown: Math.min(_log.length, _n), log: _log.slice(0, _n).map(require('./src/core/notification-delivery-view').projectPushLogDelivery), gov: pushGovStat() });
+      shown: log.length, log, gov: pushGovStat() });
   }
   // 次日作战计划：GET 看计划，POST 立即重算（手动补发/验证用）
   if (p === '/api/nextplan' && (req.method === 'GET' || req.method === 'POST')) {

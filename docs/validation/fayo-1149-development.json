@@ -3681,8 +3681,9 @@
         "补充03"
       ],
       "state": 2,
-      "basis": "原代码完整待集成",
-      "isolatedSessionTransitionProof": "fayo-1149-session-transition.json"
+      "basis": "冻结页双宽已接服务端先核受理再分页。隔离样本区分拒绝、失败、超时与受理。无真实单条计划通知或设备实收凭据，未签。",
+      "isolatedSessionTransitionProof": "fayo-1149-session-transition.json",
+      "receiptWindowProof": "fayo-1149-accepted-window.json"
     },
     {
       "id": "C12",
@@ -4498,6 +4499,7 @@
       "proof": "fayo-1149-log-scope.json",
       "state": 1,
       "basis": "原留档未外发流水双宽页面，全部分类与后台记录逐条核对，外发筛选为空，断线重读；无计划明细样本",
+      "receiptWindowProof": "fayo-1149-accepted-window.json",
       "signoff": "fayo-1149-signoff-26.json"
     },
     {
@@ -5256,6 +5258,7 @@
       },
       "state": 1,
       "basis": "原留档未外发流水双宽页面，全部分类与后台记录逐条核对，外发筛选为空，断线重读；无计划明细样本",
+      "receiptWindowProof": "fayo-1149-accepted-window.json",
       "signoff": "fayo-1149-signoff-26.json"
     },
     {
@@ -5267,6 +5270,7 @@
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
+      "receiptWindowProof": "fayo-1149-accepted-window.json",
       "signoff": "fayo-1149-signoff-26.json"
     },
     {
@@ -5278,6 +5282,7 @@
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
+      "receiptWindowProof": "fayo-1149-accepted-window.json",
       "signoff": "fayo-1149-signoff-26.json"
     },
     {
@@ -5289,6 +5294,7 @@
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
+      "receiptWindowProof": "fayo-1149-accepted-window.json",
       "signoff": "fayo-1149-signoff-26.json"
     },
     {
@@ -5300,10 +5306,11 @@
         "C11": "missing"
       },
       "state": 4,
-      "basis": "307 原号",
+      "basis": "仅缺失原计划的隔离拒绝路径已核。待可追溯的真实投递及对应原触发归档，未计实值。",
       "checks": [
         "C11 missing"
-      ]
+      ],
+      "receiptWindowProof": "fayo-1149-accepted-window.json"
     },
     {
       "id": "FD018",
@@ -8417,6 +8424,7 @@
       "state": 1,
       "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
       "isolatedSessionTransitionProof": "fayo-1149-session-transition.json",
+      "receiptWindowProof": "fayo-1149-accepted-window.json",
       "signoff": "fayo-1149-signoff-26.json"
     },
     {
@@ -10199,7 +10207,8 @@
       "id": "SYS24",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "冻结页双宽已接服务端先核受理再分页。隔离样本区分拒绝、失败、超时与受理。无真实单条计划通知或设备实收凭据，未签。",
+      "receiptWindowProof": "fayo-1149-accepted-window.json"
     },
     {
       "id": "SYS25",

@@ -1,0 +1,123 @@
+{
+  "window": {
+    "scope": "synthetic window, isolated HTTP, no actual gateway or device",
+    "views": [
+      {
+        "entry": "/",
+        "width": 1440,
+        "accepted": 1,
+        "deviceConfirmed": false,
+        "writes": 0
+      },
+      {
+        "entry": "/m",
+        "width": 390,
+        "accepted": 1,
+        "deviceConfirmed": false,
+        "writes": 0
+      }
+    ],
+    "outboundShown": 200,
+    "acceptedShown": 1,
+    "conflict": "unknown",
+    "viewerDenied": true,
+    "pushCalls": 0
+  },
+  "localPairing": {
+    "scope": "isolated pairing, no channels, no external delivery",
+    "setupCalls": 2,
+    "readCallsToPush": 0,
+    "count": 4,
+    "rowsDigest": "97a31a38146e2a7590807e7a2f164be342470ede3f23ee8b1665406348d968ca",
+    "anonymousDenied": true,
+    "viewerDenied": true,
+    "duplicate": 400,
+    "post": 405,
+    "unchangedAfterRecovery": true,
+    "views": [
+      {
+        "width": 390,
+        "all": "流水总数 4 · 本次读取 4 · 今日外发 0（含结果未知，不代表送达）",
+        "filtered": "流水总数 4 · 本次读取 0 · 今日外发 0（含结果未知，不代表送达）",
+        "omissionsRejected": [
+          "count",
+          "shown",
+          "sentToday",
+          "log"
+        ],
+        "beijingTimesMatched": 4,
+        "titlesMatched": 4
+      },
+      {
+        "width": 1440,
+        "all": "流水总数 4 · 本次读取 4 · 今日外发 0（含结果未知，不代表送达）",
+        "filtered": "流水总数 4 · 本次读取 0 · 今日外发 0（含结果未知，不代表送达）",
+        "omissionsRejected": [
+          "count",
+          "shown",
+          "sentToday",
+          "log"
+        ],
+        "beijingTimesMatched": 4,
+        "titlesMatched": 4
+      }
+    ],
+    "physicalDevice": false
+  },
+  "private": {
+    "scope": "isolated push-log fixtures on real HTTP and browser, no channel configured",
+    "rows": [
+      {
+        "width": 390,
+        "role": "view",
+        "privateReads": 0,
+        "writes": 0,
+        "errors": 0
+      },
+      {
+        "width": 390,
+        "role": "edit",
+        "privateReads": 3,
+        "writes": 0,
+        "errors": 0
+      },
+      {
+        "width": 1440,
+        "role": "edit",
+        "privateReads": 3,
+        "writes": 0,
+        "errors": 0
+      }
+    ],
+    "denialMatrix": {
+      "anonymous": {
+        "http": 200,
+        "denied": true
+      },
+      "viewer": {
+        "http": 200,
+        "denied": true
+      },
+      "expired": {
+        "http": 200,
+        "denied": true
+      },
+      "declined": {
+        "http": 200,
+        "denied": true
+      },
+      "override": {
+        "http": 200,
+        "denied": true
+      },
+      "unconfigured": {
+        "http": 200,
+        "denied": true
+      }
+    },
+    "historyUnchanged": true,
+    "originalReceiptVerified": false,
+    "pushCalls": 0,
+    "syntheticRows": 112
+  }
+}

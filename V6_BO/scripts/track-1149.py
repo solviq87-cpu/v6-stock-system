@@ -5090,6 +5090,20 @@ def build():
             item['authorityIsolationProof']=iso_file
         if item['id']=='C13':
             item['basis']='双端跨页身份切换清旧、撤权、退出与迟到回包隔离。FD052 另核临时标识脱敏，不验证真实号码归属。'
+    window_file,logs78=receipt('accepted-window')
+    window78=logs78['window']
+    require(window78['outboundShown']==200 and window78['acceptedShown']==1 and window78['viewerDenied']
+            and window78['pushCalls']==logs78['localPairing']['readCallsToPush']==logs78['private']['pushCalls']==0
+            and logs78['localPairing']['unchangedAfterRecovery'] and not logs78['private']['originalReceiptVerified']
+            and [(v['entry'],v['width'],v['accepted'],v['deviceConfirmed'],v['writes']) for v in window78['views']]
+            ==[('/',1440,1,False,0),('/m',390,1,False,0)], '网关受理窗口证据有误')
+    for item in result:
+        if item['id'] in ('C11','SYS24','FD017','RT048','FN050','FD013','FD014','FD015','FD016'):
+            item['receiptWindowProof']=window_file
+        if item['id'] in ('C11','SYS24'):
+            item['basis']='冻结页双宽已接服务端先核受理再分页。隔离样本区分拒绝、失败、超时与受理。无真实单条计划通知或设备实收凭据，未签。'
+        if item['id']=='FD017':
+            item['basis']='仅缺失原计划的隔离拒绝路径已核。待可追溯的真实投递及对应原触发归档，未计实值。'
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

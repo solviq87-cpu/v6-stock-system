@@ -35,6 +35,8 @@ def verify(browser, base, password, root):
     def history():
         return edit.request.get(base+'/api/push-log?n=200',headers=headers).json()['log']
     before = history()
+    outbound = edit.request.get(base+'/api/push-log?n=200&only=sent', headers=headers).json()['log']
+    assert len(outbound)==2 and {r['deliveryStatus'] for r in outbound}=={'unconfirmed','gateway-accepted'}
     matrix = {}
     for name,auth,body in [('anonymous',origin,{}),('viewer',dict(origin,Authorization='Bearer '+visitor),{}),
                            ('expired',dict(origin,Authorization='Bearer isolated-expired'),{}),
@@ -88,12 +90,12 @@ def verify(browser, base, password, root):
             expect(page.locator('#modalBody')).not_to_contain_text('原触发价')
             if page.locator('#modalBack.open').count():
                 page.locator('#modalOk').click()
-            with page.expect_response(lambda r:'&only=sent' in r.url) as response:
+            with page.expect_response(lambda r:'&only=accepted' in r.url) as response:
                 page.locator('#logTabs [data-f=ok]').click()
-            assert len(response.value.json()['log'])==2
+            assert len(response.value.json()['log'])==1
             expect(table.locator('tr')).to_have_count(1)
             expect(table).to_contain_text('隔离记录111')
-            assert calls==['n=200','planNotice='+'a'*64,'n=200&only=sent'],calls
+            assert calls==['n=200','planNotice='+'a'*64,'n=200&only=accepted'],calls
         assert not errors and not blocked,(errors,blocked)
         result.append(dict(width=width,role=role,privateReads=len(calls),writes=len(blocked),errors=len(errors)))
         page.close()

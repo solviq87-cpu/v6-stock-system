@@ -57,7 +57,7 @@ def verify(browser,base,password,root):
             expect(summary).to_contain_text(f"流水总数 {len(rows)} · 本次读取 {len(rows)} · 今日外发 0")
         compare()
         sent=p.locator('#logTabs [data-f="ok"]')
-        only=endpoint+'?n=200&only=sent'
+        only=endpoint+'?n=200&only=accepted'
         def omit(route):
             reply=route.fetch()
             partial=reply.json()
@@ -82,7 +82,9 @@ def verify(browser,base,password,root):
         compare()
         views.append(dict(width=width,all=summary.inner_text(),filtered=empty,omissionsRejected=rejected,beijingTimesMatched=len(rows),titlesMatched=len(rows)))
         p.close()
-    assert rows==read()['log'] and not events.read_text()
+    final=read()['log']
+    assert rows==final, (len(rows), len(final), [r.get('deliveryStatus') for r in final if r not in rows])
+    assert not events.read_text(), events.read_text()
     return dict(scope='isolated pairing, no channels, no external delivery',setupCalls=setup,readCallsToPush=0,
                 count=len(rows),rowsDigest=hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest(),
                 anonymousDenied=True,viewerDenied=True,duplicate=400,post=405,unchangedAfterRecovery=True,views=views,physicalDevice=False)

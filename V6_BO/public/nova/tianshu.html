@@ -3400,17 +3400,17 @@ window.TIANSHU_CLUES = [
       finally{riskMutationBusy=false}
       return envelope(null,"error",{code:"UNCONFIRMED",message:"静音未核实，请刷新回读，勿重复提交"});
     },
-    pushLog: async function(onlySent){
+    pushLog: async function(onlyAccepted){
       if(CFG.mode!=="live")return mockEnv({logs:MOCK.logs});
       try{
         const [reply,history,reader]=await Promise.all([
-          liveGet(CFG.endpoints.pushLog+"?n=200"+(onlySent===true?"&only=sent":""),"pushLog()"),
-          onlySent===true?null:liveGet(CFG.endpoints.assistantHistory,"assistantHistory()"),
+          liveGet(CFG.endpoints.pushLog+"?n=200"+(onlyAccepted===true?"&only=accepted":""),"pushLog()"),
+          onlyAccepted===true?null:liveGet(CFG.endpoints.assistantHistory,"assistantHistory()"),
           import("/nova/push-log-readout.mjs")
         ]);
         if(reply.status==="error")return reply;
         const d=reply.data,rows=reader.projectReceiptList(d);
-        if(!rows)return envelope(null,"error",{code:"BAD_RECEIPT",message:"推送流水或计数无法核验"});
+        if(!rows||onlyAccepted===true&&rows.some(row=>row.st!=="ok"))return envelope(null,"error",{code:"BAD_RECEIPT",message:"推送流水或计数无法核验"});
         const logs=rows.map(function(row){
           const x=row.raw;
           return {...row,t:row.recordedAt?timeText(row.recordedAt):"未知",
