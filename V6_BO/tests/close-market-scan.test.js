@@ -236,3 +236,32 @@ test('paired reviews retain exact provider levels, isolate missing levels and re
  assert.equal(verifyPairedPools(pairedPoolReview(r,ctx,day),day),null);
  assert.equal(relayCloseReview(r,ctx,day).unknownLevel,1);
 });
+
+test('FD142–148 an exact-day disclosure completes a delayed pair once without replacing its original or borrowing a clock',async t=>{
+ const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'margin-day-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const {savePair}=require('../scripts/prepare-margin-day');
+ const {readPair,withMatchedMargin}=require('../src/core/dated-margin-pair');
+ const file=path.join(dir,'pair-'+day+'.json');
+ const exact={...receipt,date:day,sz:{...receipt.sz,result:{data:[{...sz,DIM_DATE:day+' 00:00:00'}]}},
+  sse:{pageHelp:{data:[{...receipt.sse.pageHelp.data[0],opDate:day.replaceAll('-','')}]}}};
+ assert.throws(()=>savePair(dir,day,exact,true));
+ savePair(dir,day,receipt,false);
+ const before=fs.readFileSync(file);
+ assert.equal(readPair(dir,day).date,prior);
+ assert.throws(()=>savePair(dir,day,receipt,true));
+ assert.throws(()=>savePair(dir,day,{...exact,sseAt:at-1,szAt:at-1},true));
+ savePair(dir,day,exact,true);
+ assert.deepEqual(fs.readFileSync(file),before);
+ assert.throws(()=>savePair(dir,day,exact,true));
+ const pair=readPair(dir,day);
+ assert.equal(pair.date,day);assert.equal(pair.sourceQuoteAt,null);
+ const state={closeSession:{archiveOnlyRead:true,day},marketClock:{trading:false}};
+ const single={items:{margin:{partial:true,date:day,exchanges:{sse:{rzBalance:1}}}}};
+ assert.equal(withMatchedMargin(state,dir,single),single);
+ assert.equal(withMatchedMargin({...state,marketClock:{trading:true}},dir,{}).items,undefined);
+ assert.equal(withMatchedMargin(state,dir,{}).items.margin.date,day);
+ fs.writeFileSync(file,'{}');
+ assert.equal(readPair(dir,day),null);
+});

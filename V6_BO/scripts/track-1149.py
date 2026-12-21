@@ -2039,6 +2039,13 @@ def build():
             and all('未判定' in r['message'] and '零命中' not in r['message'] for r in native128['rows']),
             '冻结页面空池日期、身份或未判定状态不符')
     partial['EV08']=file128
+    partial['FD148'],m175=receipt('margin175')
+    require(m175['sourceQuoteAt'] is None and m175['day']=='2026-12-18' and not m175['live']
+            and m175['sse']+m175['szse']==m175['amounts']['totalBalance']==2218660886407
+            and m175['amounts']['rzBalance']+m175['amounts']['rqBalance']==2218660886407
+            and [(r['role'],r['width']) for r in m175['roles']]==[('edit',1440),('view',390)]
+            and all('10477.90' in r['label'] and '非实时行情' in r['label'] for r in m175['roles']),
+            '两融配对披露、金额或时钟不符')
     partial['FD017']=log_file
     review_file,review88=receipt('rules-turnover')
     receipts88={w['code']:w for w in scan['turnoverChecks']}

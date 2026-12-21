@@ -1,5 +1,5 @@
 'use strict';
-const path=require('node:path');
+const path=require('node:path'),fs=require('node:fs');
 const {readBoundedJson}=require('./bounded-evidence-json');
 const {marketEvidenceAdverse}=require('./market-evidence-quality');
 const {aShareCalendarDate,isAShareCalendarDate}=require('./a-share-calendar');
@@ -47,22 +47,36 @@ async function read(url){
  if(response.status!==200)throw Error('两融数据源 HTTP '+response.status);
  return JSON.parse(response.raw.toString('utf8'));
 }
-async function collectPair(day,fetchJson=read){
+async function collectPair(day,fetchJson=read,{exact=false}={}){
  if(!dayOK(day,aShareCalendarDate(Date.now())))throw Error('查询日期不在近七日内');
  const sz=await fetchJson(url),szAt=Date.now(),date=shenzhenRows(sz,day)[0]?.date;
- if(!date)throw Error('没有同口径深市披露');
+ if(!date||exact&&date!==day)throw Error('没有同口径深市披露');
  const d=date.replaceAll('-','');
  const sse=await fetchJson('https://query.sse.com.cn/marketdata/tradedata/queryMargin.do?isPagination=true&pageHelp.pageSize=10&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=5&stockCode=&beginDate='+d+'&endDate='+d+'&tabType=');
  const record={day,date,sz,szAt,sse,sseAt:Date.now()};
  if(!projectPair(record,day))throw Error('两融跨所日期或分项不一致');
  return record;
 }
+// An earlier pair is immutable. A later exact-day disclosure can complete
+// that archive once, but must never conceal a damaged or conflicting record.
+function pairTarget(directory,day){
+ if(!isAShareCalendarDate(day))throw Error('两融归档日期无效');
+ const base=path.join(directory,'pair-'+day+'.json'),exact=path.join(directory,'pair-'+day+'.exact.json');
+ const load=file=>projectPair(readBoundedJson(file,
+    {maxBytes:1024*1024,localOnly:true,rejectPublic:true,requireMode600:true}),day);
+ const previous=fs.lstatSync(base,{throwIfNoEntry:false})?load(base):undefined;
+ if(previous===null)throw Error('两融原始档案无效');
+ if(!fs.lstatSync(exact,{throwIfNoEntry:false}))return {pair:previous,target:previous?exact:base};
+ const pair=load(exact);
+ if(!previous||previous.date>=day||pair?.date!==day||pair.receivedAt<previous.receivedAt)
+   throw Error('两融补录与原档不一致');
+ return {pair,target:null};
+}
 function readPair(directory,day){
  if(!directory||!isAShareCalendarDate(day))return null;
- try{return projectPair(readBoundedJson(path.join(directory,'pair-'+day+'.json'),
-    {maxBytes:1024*1024,localOnly:true,rejectPublic:true,requireMode600:true}),day);}catch{return null;}
+ try{return pairTarget(directory,day).pair??null;}catch{return null;}
 }
-module.exports={shenzhenRows,projectPair,collectPair,readPair};
+module.exports={shenzhenRows,projectPair,collectPair,readPair,pairTarget};
 
 // A later one-exchange receipt belongs beside the last matched pair.
 // Never use that receipt to refresh the pair's amount or publication date.
