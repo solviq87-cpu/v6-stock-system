@@ -121,6 +121,18 @@ export function createClient({onUnauthorized=()=>{},onReplacement,getToken=getSe
       }
       if(parseFailed)throw new ApiError('服务暂未返回有效数据，请稍后重试',response.status);
       if(!response.ok||data?.ok===false){outcome=response.ok?'business':'http';throw new ApiError(data?.error||data?.message||data?.note||'操作未完成',response.status,data);}
+      // All workbenches, including the frozen mobile shell, share this read.
+      // Never expose a conflicting model as a valid research-only receipt.
+      if(url.pathname==='/api/research/agent-status'){
+        const agent=data?.agent;
+        if(data?.ok!==true||!record(agent)||agent.researchOnly!==true||
+           ['canTrade','canNotify','autoPromotion','eligibleForPromotion','productionWeightsChanged']
+             .some(key=>agent[key]!==false)||
+           ['productionStrategyChanged','verifiedLive'].some(key=>Object.hasOwn(agent,key)&&agent[key]!==false)||
+           Object.hasOwn(agent,'shadowOnly')&&agent.shadowOnly!==true){
+          outcome='business';throw new ApiError('研究代理权限声明冲突，已隔离本次结果。',response.status);
+        }
+      }
       outcome='ok';return data;
     } catch(error){if(controller.signal.reason?.name==='TimeoutError'||error?.name==='TimeoutError')outcome='timeout';else if(controller.signal.aborted||error?.name==='AbortError')outcome='cancelled';throw error;
     } finally {clearTimeout(timeout);signal?.removeEventListener('abort',abort);pending.delete(controller);finish?.(outcome,httpStatus);}

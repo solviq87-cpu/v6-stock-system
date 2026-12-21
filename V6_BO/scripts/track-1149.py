@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-07.json': 'c33d9453e6eadc47b06e00f3553cf27d4f2ec7050ee21f708adaabff7741c548',
     'fayo-1149-signoff-06.json': '18abe568968038f29c4c34393f01e012da74bbc9c5a6d95533ae7b49fa20580d',
     'fayo-1149-signoff-05.json': '5481a4e6b4971d44a7e17aa8d3f77b74353a26916880f42a851cffc42c384fdc',
     'fayo-1149-signoff-04.json': '584473761682bd7b4ff2ed1346f12d5505077a796a0e1675b8c728e42e778644',
@@ -3243,6 +3244,17 @@ def build():
                     and '条件排除 4259 只 · 未判定 164 只' in r['summary'] and '零命中' not in r['summary']
                     for r in native_momentum['views']), '动量原入口、角色、缺项及过期回放不符')
     proofs['FN005']=native_momentum_file
+    native_file,native=receipt('native-factors')
+    _,archives=receipt('history-conflict')
+    require(native['inputs']==archives['inputs'] and native['day']=='2026-12-21'
+            and native['viewerLinkHidden'] and native['notifications']==0
+            and [v['width'] for v in native['pages']]==[390,1440]
+            and len({v['digest'] for v in native['pages']})==1
+            and all(v['requests']==['POST'] and len(set(v['missing']))==8
+                    and all(text in v['card'] for text in ['本地模型 · 未启用','样本外验证','未执行计算','禁止自动晋级和交易'])
+                    and all(text in v['display'] for text in v['missing']) for v in native['pages']),
+            'C21 冻结入口、原档或逐股缺项不一致')
+    proofs['C21']=native_file
     refs = reference_index(tasks)
     original_fields, original_routes, _ = evidence(tasks, report, dict(day=report['closeScan']['day'],routes={},fields=[]))
     result = []
@@ -3369,6 +3381,8 @@ def build():
             status, reason = 0, '原表 L151 要求 null。沪深同日原披露与双端四卡逐值核对，明确无源报价时点，不计实时或实值。'
         elif k in fields and all(x == 'ok' for x in fields[k].values()):
             status, reason = 0, '全部关联卡片字段严格符合'
+        elif k=='C21':
+            status,reason=0,'冻结双宽进入工作台，编辑显式计算两股，逐股列出八项缺失。模型未启用，无样本外报告。观看隐藏操作，真机另验。'
         elif k=='FN005':
             status, reason = 0, '原 GET 编辑与观看实读，原批次在冻结入口及指定详情页回放。164 只缺涨速未判，过期隐藏，观看无重算入口。仅核读取动作，不认定动量入池或实际命中。'
         elif k=='FN110':
@@ -4020,6 +4034,15 @@ def build():
     for item in result:
         if item['id'] in ('FN064','RT097','RT053','RT054','RT056'):
             item['settingsRecoveryProof']=settings_recovery_file
+    authority_file,authority=receipt('agent-authority')
+    require(authority['journalUnchanged'] and authority['notifications']==0
+            and authority['status']=='needs-data' and len(authority['fingerprint'])==64
+            and authority['views']==[dict(width=w,route=r,negativeFlag=f,cleared=True,recovered=True)
+                for w,r,f in [(1440,'strategies','productionStrategyChanged'),(390,'learning','shadowOnly')]],
+            '代理权限冲突未隔离或未恢复')
+    for item in result:
+        if item['id'] in ('FN092','RT059','C21','C32','SYS39'):
+            item['agentAuthorityProof']=authority_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

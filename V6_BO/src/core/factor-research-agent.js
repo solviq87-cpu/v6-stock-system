@@ -63,7 +63,10 @@ function lineage(dir){
    `shadow-${item.trainingEnd}-${fingerprint?.slice(0,12)}.json`;
   if(item.schemaVersion!==1||!sealed(fingerprint)||hash(body)!==fingerprint||name!==expected||
      (!prereg&&item.mode!=='v6-factor-shadow-evolution-v1')||
-     item.canTrade!==false||item.productionWeightsChanged!==false)
+     item.canTrade!==false||item.productionWeightsChanged!==false||
+     ['autoPromotion','eligibleForPromotion','productionStrategyChanged','canNotify','verifiedLive']
+       .some(key=>Object.hasOwn(item,key)&&item[key]!==false)||
+     ['shadowOnly','researchOnly'].some(key=>Object.hasOwn(item,key)&&item[key]!==true))
    throw Error('agent-lineage-integrity-rejected');
   if(seed)verifySeedRegistrationMetadata(item);
   if(prereg&&!seed&&(!sealed(item.packFingerprint)||!sealed(item.algorithmFingerprint)||

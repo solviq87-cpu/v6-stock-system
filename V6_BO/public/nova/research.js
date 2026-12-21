@@ -795,6 +795,11 @@ function strategies(ctx){
     resultIssue:data=>!data.runtime?'运行预检不可用，因子结果独立展示。':data.result.observations.some(row=>row.factors&&row.status!=='available')?
       '因子证据不完整，请核对逐项缺失原因。':null});
   root.append(factor.body);
+  if(ctx.canEdit&&!ctx.readOnlyPreview&&globalThis.location?.hash==='#/lab/strategies?focus=factors'){
+    requestAnimationFrame(()=>{
+      if(!ctx.signal?.aborted&&factor.body.isConnected)factor.body.scrollIntoView({block:'start'});
+    });
+  }
   root.append(adaptiveStudy(ctx));
   return root;
 }

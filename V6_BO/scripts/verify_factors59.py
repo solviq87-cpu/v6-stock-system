@@ -18,11 +18,11 @@ PATH='/api/research/public-factors'
 CODES=['002045','600519']
 
 
-def original(directory):
+def original(directory,codes=CODES,as_of='2026-12-18'):
     dates=[x['date'] for x in json.loads((ROOT/'config/research-calendar-2026.json').read_text())['sessions']
-           if x['open'] and x['date']<='2026-12-18'][-21:]
+           if x['open'] and x['date']<=as_of][-21:]
     stocks=[]
-    for code in CODES:
+    for code in codes:
         raw=(directory/(code+'.json')).read_bytes()
         sample=json.loads(raw)
         rows=sample['rows'][-21:]

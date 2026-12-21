@@ -322,3 +322,23 @@ test('late history needs a timely source before asking for frozen picks',t=>{
  assert.equal(readAgentStatus(config.outputDir).status,'needs-data');
  assert.equal(fs.existsSync(config.cycle.modelDir),false);
 });
+
+test('sealed shadow evidence cannot claim production authority or change the agent journal',t=>{
+ const {config}=setup(t);
+ runAgent(config,{apply:true,now});
+ const status=readAgentStatus(config.outputDir),dir=config.cycle.modelDir;
+ fs.mkdirSync(dir,{recursive:true});
+ for(const flag of ['autoPromotion','eligibleForPromotion','productionStrategyChanged','canNotify',
+                    'verifiedLive','shadowOnly','researchOnly']){
+  const record={schemaVersion:1,mode:'v6-factor-shadow-evolution-v1',trainingEnd:'2026-09-18',
+   canTrade:false,productionWeightsChanged:false,[flag]:!flag.endsWith('Only')};
+  const fingerprint=hash(record);
+  const file=path.join(dir,'shadow-'+record.trainingEnd+'-'+fingerprint.slice(0,12)+'.json');
+  fs.writeFileSync(file,JSON.stringify({...record,fingerprint}),{mode:0o600});
+  assert.throws(()=>runAgent(config,{apply:true,now:now+1}),/stopped-check-private/,flag);
+  assert.deepEqual(readAgentStatus(config.outputDir),status);
+  assert.deepEqual(fs.readdirSync(dir),[path.basename(file)]);
+  fs.unlinkSync(file);
+ }
+ assert.equal(runAgent(config,{apply:true,now:now+2}).eventFingerprint,status.eventFingerprint);
+});

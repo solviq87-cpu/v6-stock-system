@@ -85,7 +85,7 @@ export function learningRuntimeRefusal(data,clock){
  return receiptOk(data)===false&&label?[label,priorCheck(data.lastSuccessfulCheck,clock),...capacityFacts(data.capacity)]:null;
 }
 export function learningCardFacts(id,table,clock=value=>new Date(value).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})){
- if(id!=='C32')return [];
+ if(id!=='C32'&&id!=='C21')return [];
  const raw=table['/api/research/learning-runtime'];
  if(receiptOk(raw)===false)return learningRuntimeRefusal(raw,clock)??[];
  if(receiptOk(raw)!==true||!isRuntime(raw?.result))return [];

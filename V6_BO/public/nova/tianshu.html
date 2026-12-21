@@ -3871,9 +3871,12 @@ window.TIANSHU_CLUES = [
           liveGet(CFG.endpoints.agentStatus,"agentStatus()"),
           liveGet(CFG.endpoints.learningRuntime,"learningRuntime()"),
           liveGet(CFG.endpoints.capabilities,"capabilities()")
-        ]).then(function(r){
+        ]).then(async function(r){
           if(r.every(function(e){return e.status==="error"}))return r[0];
-          return partialEnvelope({factors:null,
+          const {learningCardFacts}=await import("/nova/learning-readout.mjs");
+          const runtimeFacts=learningCardFacts("C21",{[CFG.endpoints.learningRuntime]:r[1].data});
+          if(!runtimeFacts.length&&r[1].status!=="error")r[1]=envelope(null,"error",{message:"运行预检回执不完整"});
+          return partialEnvelope({factors:null,runtimeFacts,
             factorsNote:"公共因子为显式计算（POST /api/research/public-factors），导航不自动触发",
             agent:r[0].status!=="error"?r[0].data:null,
             learning:r[1].status!=="error"?r[1].data:null,
@@ -4315,7 +4318,16 @@ window.TIANSHU_CLUES = [
           return envelope({card:cardId,rows:rows},"ok",null,env.sourceAt);
         }
         // A large first child must not crowd all remaining receipts out of a 28-row summary.
-        if(cardId==="C32"&&env.data.runtimeFacts){
+        if(cardId==="C21"&&env.data.runtimeFacts){
+          const a=env.data.agent?.agent;
+          rows=env.data.runtimeFacts.map(function(line){return ["研究预检",line]});
+          if(!rows.length)rows.push(["本地模型","当前模型状态未知"]);
+          rows.push(["样本外验证","未取得与本次输入和模型对应的验证报告"],
+            ["公开因子","未执行计算，请在因子工作台核对逐股缺项"],
+            ["研究权限","禁止自动晋级和交易"],
+            ["研究记录",a?.eventFingerprint||"未取得可核对的研究记录"]);
+          if(a?.eventFingerprint)rows.push(["采集天数",a.captureDays],["原数据日期",a.sourceDay||"未取得"]);
+        }else if(cardId==="C32"&&env.data.runtimeFacts){
           rows=env.data.runtimeFacts.map(function(line){return ["运行预检",line]});
           var cap=env.data.capabilities;
           if(cap){
@@ -6011,6 +6023,8 @@ $("#researchGrid").innerHTML=RESEARCH.map(function(r){
    "<span class='card-title'>"+r[2]+"</span><span class='stamp "+(r[5]==="warn"?"warn":"ready")+"' id='stamp-"+r[0]+"'>"+
    (isLive()?"待读取":"ready · 演示")+"</span></div><p class='small muted'>"+r[3]+"</p>"+
    "<div style='margin-top:12px;display:flex;gap:8px;flex-wrap:wrap'>"+
+   (isLive()&&r[0]==="C21"&&editorMenu()?
+    "<a class='btn small' href='/nova/index.html#/lab/strategies?focus=factors'>打开因子工作台</a>":"")+
    (isLive()&&r[0]==="C22"&&editorMenu()?
     "<a class='btn small' href='/nova/index.html#/lab/backtest?focus=paper'>历史研究账户追加与对账</a>":"")+
    (isLive()&&r[0]==="C22"&&editorMenu()?"<label class='small'>研究账户 ID <input class='input' id='researchAccountId' maxlength='40' value='research' autocomplete='off'></label>":"")+
