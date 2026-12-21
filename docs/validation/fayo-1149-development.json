@@ -1,14 +1,15 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 494,
+  "signed": 502,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-02.json": "ba2f1476006c37daf5fd2e01b7e450a5067ad1ad812d292c3a8436630f072c52",
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 494,
-    "候选完成": 444,
+    "正式签收": 502,
+    "候选完成": 436,
     "已完成开发、等待集成": 101,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 118,
@@ -615,7 +616,7 @@
       ]
     }
   },
-  "candidateVerified": 444,
+  "candidateVerified": 436,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -5322,38 +5323,48 @@
     },
     {
       "id": "FD054",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access-workflow.json",
       "state": 1,
-      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递"
+      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递",
+      "negativePageProof": "fayo-1149-access-field-denials.json",
+      "signoff": "fayo-1149-signoff-02.json"
     },
     {
       "id": "FD055",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access-workflow.json",
       "state": 1,
-      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递"
+      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递",
+      "negativePageProof": "fayo-1149-access-field-denials.json",
+      "signoff": "fayo-1149-signoff-02.json"
     },
     {
       "id": "FD056",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access-workflow.json",
       "state": 1,
-      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递"
+      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递",
+      "negativePageProof": "fayo-1149-access-field-denials.json",
+      "signoff": "fayo-1149-signoff-02.json"
     },
     {
       "id": "FD057",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access-workflow.json",
       "state": 1,
-      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递"
+      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递",
+      "negativePageProof": "fayo-1149-access-field-denials.json",
+      "signoff": "fayo-1149-signoff-02.json"
     },
     {
       "id": "FD058",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access-workflow.json",
       "state": 1,
-      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递"
+      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递",
+      "negativePageProof": "fayo-1149-access-field-denials.json",
+      "signoff": "fayo-1149-signoff-02.json"
     },
     {
       "id": "FD059",
@@ -5585,10 +5596,13 @@
     },
     {
       "id": "FD086",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access-workflow.json",
       "state": 1,
-      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递"
+      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递",
+      "negativePageProof": "fayo-1149-access-field-denials.json",
+      "grantPageProof": "fayo-1149-editor-grant.json",
+      "signoff": "fayo-1149-signoff-02.json"
     },
     {
       "id": "FD087",
@@ -5599,17 +5613,23 @@
     },
     {
       "id": "FD088",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access-workflow.json",
       "state": 1,
-      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递"
+      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递",
+      "negativePageProof": "fayo-1149-access-field-denials.json",
+      "grantPageProof": "fayo-1149-editor-grant.json",
+      "signoff": "fayo-1149-signoff-02.json"
     },
     {
       "id": "FD089",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access-workflow.json",
       "state": 1,
-      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递"
+      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递",
+      "negativePageProof": "fayo-1149-access-field-denials.json",
+      "grantPageProof": "fayo-1149-editor-grant.json",
+      "signoff": "fayo-1149-signoff-02.json"
     },
     {
       "id": "FD090",

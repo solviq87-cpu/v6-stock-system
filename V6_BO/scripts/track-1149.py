@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-02.json': 'ba2f1476006c37daf5fd2e01b7e450a5067ad1ad812d292c3a8436630f072c52',
     'fayo-1149-signoff-01.json': 'ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc',
 }
 
@@ -3928,6 +3929,22 @@ def build():
             group['integration' if item['state']==2 else 'development'].append(item['id'])
     require(sum(len(ids) for module in pending.values() for ids in module.values())==
             counts[STATES[1]]+counts[STATES[3]],'待办按原模块核算不平')
+    denial_file,denial=receipt('access-field-denials')
+    grant_file,grant=receipt('editor-grant')
+    cases=[('FD054','missing'),('FD055','mismatch'),('FD056','missing'),('FD057','missing'),
+           ('FD058','mismatch'),('FD088','mismatch'),('FD089','missing'),('FD089','zero'),
+           ('FD086','missing'),('FD086','zero')]
+    require(denial['devicesUnchanged'] is True and denial['pushCalls']==0 and
+            denial['checks']==[dict(width=w,id=k,case=c,rejected=True) for w in (1440,390) for k,c in cases]
+            and grant==dict(isolated=True,grantWidth=1440,redeemTouchWidth=390,role='edit',expMin=5,
+                displayedCodeMatched=True,redeemedRole='edit',revoked=1,countVisible=True,
+                originalDevicesPreserved=True,revokedSessionDenied=True,pushCalls=0),
+            '改密和设备字段的拒绝、兑换或撤权未闭环')
+    for item in result:
+        if item['id'] in access_fields:
+            item['negativePageProof']=denial_file
+        if item['id'] in ('FD086','FD088','FD089'):
+            item['grantPageProof']=grant_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

@@ -1,0 +1,111 @@
+{
+  "batch": "1149-02",
+  "reviewedCommit": "04c9d6583b3732b4a6c5c913061e151787919f6d",
+  "reviewedAt": "2026-12-21T21:52:21+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。原字段验收，非用户亲签。",
+  "scope": "原安全和设备面板，临时隔离账户。真实 POST 回执与独立回读支撑成功分支，20 次浏览器响应拦截仅证明拒绝异常，未计为服务端原始回执。未签整卡、实体手机或消息投递。",
+  "impactReview": "核对 operations.js、app.js 和 access-receipts.mjs 的改密、撤权与签码路径。沿用只读签码与前批复验的双身份改密原件，补齐编辑身份兑换撤销、原设备保留及缺值拒绝。",
+  "evidenceSHA256": {
+    "fayo-1149-access-workflow.json": "3558e7cd3bee63ff69bed166d728a60477d1b6b28fd304cc586761b92d5f83f4",
+    "fayo-1149-access-field-denials.json": "ed4c9b12c8ea0272a308302db84f504c8ed9129bc63f8541bf3fd7a80f15ed67",
+    "fayo-1149-editor-grant.json": "449347bf11a9beb0c8895779fd86eda5b1ba64f1ec259c19eb10617e7368a2a6",
+    "fayo-1149-device-grant.json": "95539095f077a3aa75ec59e5e44166b58c3a1c6039467a1ede754c280acc042b"
+  },
+  "items": [
+    {
+      "id": "FD054",
+      "subject": "C14 POST /api/lock/change ok",
+      "group": "C14",
+      "decision": "正式验收",
+      "finding": "原表单成功更新及独立读取已设置状态，缺成功标识不显示成功。",
+      "evidence": [
+        "fayo-1149-access-workflow.json",
+        "fayo-1149-access-field-denials.json"
+      ]
+    },
+    {
+      "id": "FD055",
+      "subject": "C14 POST /api/lock/change role",
+      "group": "C14",
+      "decision": "正式验收",
+      "finding": "编辑、只读两角色分别改密并回读，返回错误角色时拒绝。",
+      "evidence": [
+        "fayo-1149-access-workflow.json",
+        "fayo-1149-access-field-denials.json"
+      ]
+    },
+    {
+      "id": "FD056",
+      "subject": "C14 POST /api/lock/change unchanged",
+      "group": "C14",
+      "decision": "正式验收",
+      "finding": "只读口令更新与重复保存分别回显已更新和一致，布尔值缺失不替代为否。",
+      "evidence": [
+        "fayo-1149-access-workflow.json",
+        "fayo-1149-access-field-denials.json"
+      ]
+    },
+    {
+      "id": "FD057",
+      "subject": "C14 POST /api/lock/change token",
+      "group": "C14",
+      "decision": "正式验收",
+      "finding": "编辑改密回执令牌用于独立身份查询成功，旧会话失效。只读不返回凭证。缺编辑令牌拒绝，未存储或展示令牌。",
+      "evidence": [
+        "fayo-1149-access-workflow.json",
+        "fayo-1149-access-field-denials.json"
+      ]
+    },
+    {
+      "id": "FD058",
+      "subject": "C14 POST /api/lock/change purpose",
+      "group": "C14",
+      "decision": "正式验收",
+      "finding": "两角色回执目的均为 change-password，混入新设备用途被拒。",
+      "evidence": [
+        "fayo-1149-access-workflow.json",
+        "fayo-1149-access-field-denials.json"
+      ]
+    },
+    {
+      "id": "FD086",
+      "subject": "C15 POST /api/lock/revoke revoked",
+      "group": "C15",
+      "decision": "正式验收",
+      "finding": "撤销新增的单一编辑设备，核对撤销 1 台的页面提示、列表及原会话失效，另两台不变。零或缺失不能确认成功。",
+      "evidence": [
+        "fayo-1149-access-workflow.json",
+        "fayo-1149-access-field-denials.json",
+        "fayo-1149-editor-grant.json",
+        "fayo-1149-device-grant.json"
+      ]
+    },
+    {
+      "id": "FD088",
+      "subject": "C15 POST /api/auth/code role",
+      "group": "C15",
+      "decision": "正式验收",
+      "finding": "只读与编辑授权码分别核对申请、显示、兑换和新设备实际权限，身份错配不展示。",
+      "evidence": [
+        "fayo-1149-access-workflow.json",
+        "fayo-1149-access-field-denials.json",
+        "fayo-1149-editor-grant.json",
+        "fayo-1149-device-grant.json"
+      ]
+    },
+    {
+      "id": "FD089",
+      "subject": "C15 POST /api/auth/code expMin",
+      "group": "C15",
+      "decision": "正式验收",
+      "finding": "两角色的 5 分钟有效期与页面一致，切换身份清除，浏览器时钟到期隐藏，零或缺失不展示。未将模拟时间作为服务端自然到期。",
+      "evidence": [
+        "fayo-1149-access-workflow.json",
+        "fayo-1149-access-field-denials.json",
+        "fayo-1149-editor-grant.json",
+        "fayo-1149-device-grant.json"
+      ]
+    }
+  ]
+}
