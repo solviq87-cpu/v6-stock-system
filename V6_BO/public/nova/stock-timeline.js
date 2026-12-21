@@ -12,6 +12,20 @@ export function minutePoint(row, day, now=Date.now()){
 
 export function createQuoteTrail(){
  const series=new Map();
+ function bucket(key){
+  if(!series.has(key)){
+   if(series.size>=240)series.delete(series.keys().next().value);
+   series.set(key,{groups:new Map(),blocked:new Map()});
+  }
+  return series.get(key);
+ }
+ function quarantine(code,at){
+  if(!/^\d{6}$/.test(code)||!Number.isSafeInteger(at)||at<=0||at>8e15)return;
+  const stamp=new Date(at+28800000).toISOString(),minute=stamp.slice(11,16);
+  const {groups,blocked}=bucket(stamp.slice(0,10)+'/'+code);
+  blocked.set(minute,Math.max(blocked.get(minute)||0,at));
+  for(const rows of groups.values())if(rows.get(minute)?.at<=at)rows.delete(minute);
+ }
  function add(row,now=Date.now()){
   if(!/^\d{6}$/.test(row?.code))return;
   const at=row.vendorQuoteAt??row.quoteAt??row.quoteTimestamp;
@@ -19,13 +33,15 @@ export function createQuoteTrail(){
   const day=new Date(at+28800000).toISOString().slice(0,10),point=minutePoint(row,day,now);
   if(!point)return;
   const key=day+'/'+row.code;
-  if(!series.has(key)){if(series.size>=240)series.delete(series.keys().next().value);series.set(key,new Map());}
-  const groups=series.get(key);
+  const {groups,blocked}=bucket(key);
+  if(at<=blocked.get(point.minute))return;
+  if(row.sourceConflict===true||row.quoteSourceConflict===true||row.quoteStatus==='conflict')return quarantine(row.code,at);
   if(!groups.has(point.source)){if(groups.size>=4)return;groups.set(point.source,new Map());}
   const minutes=groups.get(point.source),previous=minutes.get(point.minute);
+  if(previous?.at===at&&previous.value!==point.value)return quarantine(row.code,at);
   if(!previous||point.at>previous.at)minutes.set(point.minute,point);
  }
- return {add,read:(code,day)=>new Map([...(series.get(day+'/'+code)||[])].map(([src,rows])=>[src,new Map(rows)])),clear:()=>series.clear()};
+ return {add,quarantine,read:(code,day)=>new Map([...(series.get(day+'/'+code)?.groups||[])].map(([src,rows])=>[src,new Map(rows)])),clear:()=>series.clear()};
 }
 
 export function archivePoints(bars,code,day,now=Date.now()){

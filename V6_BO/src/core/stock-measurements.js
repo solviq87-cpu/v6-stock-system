@@ -134,7 +134,7 @@ function latestQuote(rows,code,now,review){
   if(row.receivedAt>chosen.receivedAt)chosen=row;
  }
  if(review&&chosen&&(conflict||chosen.sourceConflict===true||chosen.quoteSourceConflict===true)){
-  review.status='conflict';
+  review.status='conflict';review.code=code;review.quoteAt=chosen.quoteAt;
   const pair=pairEvidence||(Array.isArray(chosen.quoteConflictEvidence)?chosen.quoteConflictEvidence:rows);
   review.observations=pair.filter(r=>r?.code===code&&r.quoteAt===chosen.quoteAt&&positive(r.price)&&
    rawDay(r.receivedAt)&&r.quoteAt<=r.receivedAt&&r.receivedAt<=now&&typeof r.quoteSource==='string')

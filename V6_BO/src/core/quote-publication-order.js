@@ -1,38 +1,55 @@
 'use strict';
+const {executionVolume}=require('./paper-input-provenance');
 
+// Bounded comparison witnesses only. Never complete an order input with
+// another packet's values, even when both prices and clocks agree.
+function executionFacts(row,prior){
+ const volumeShares=row?.volume===0?0:executionVolume(row||{})?.value;
+ return {preClose:Number.isFinite(row?.preClose)&&row.preClose>0?row.preClose:prior?.preClose,
+   volumeShares:volumeShares??prior?.volumeShares};
+}
+function contradicts(facts,next){
+ if(!facts||!next)return false;
+ return ['preClose','volumeShares'].some(k=>facts[k]!=null&&next[k]!=null&&facts[k]!==next[k]);
+}
 // Decide on provider time before asking whether the chosen row can fill.
 // Equal-clock contradictions survive retries until a strictly newer quote.
 function decision(prior,row){
  if(!prior||row.quoteAt>prior.quoteAt)return 'replace';
  if(row.quoteAt<prior.quoteAt||prior.conflict)return 'hold';
- if(prior.price!==row.price)return 'conflict';
+ if(prior.price!==row.price||prior.facts&&contradicts(prior.facts,executionFacts(row)))return 'conflict';
  return 'same';
 }
 function complete(q){
  return Number.isFinite(Number(q.preClose))&&Number(q.preClose)>0&&
-   require('./paper-input-provenance').executionVolume(q)!==null;
+   executionVolume(q)!==null;
 }
 function select(state,now,eligible,onlyCode){
  const rows=new Map();
- function consider(row,origin){
+ function consider(row,origin,witness){
   if(row?.canTrade!==true||typeof row.code!=='string'||!/^\d{6}$/.test(row.code)||!eligible(row,now).canTrade)return;
   const prior=rows.get(row.code);
   const action=decision(prior,row);
-  if(action==='hold'||action==='same'&&(complete(prior.row)||!complete(row)))return;
-  if(action==='conflict')rows.set(row.code,{quoteAt:row.quoteAt,conflict:true});
-  else rows.set(row.code,{quoteAt:row.quoteAt,price:row.price,row,origin});
+  if(action==='hold')return;
+  if(action==='conflict'){
+   rows.set(row.code,{quoteAt:row.quoteAt,conflict:true});
+   return;
+  }
+  const facts=witness||executionFacts(row,action==='same'?prior.facts:null);
+  if(action==='same'&&(complete(prior.row)||!complete(row)))prior.facts=facts;
+  else rows.set(row.code,{quoteAt:row.quoteAt,price:row.price,row,origin,facts});
  }
  const cache=onlyCode?[[onlyCode,state.lastPx?.get(onlyCode)]]:state.lastPx||[];
  for(const [code,tick] of cache){
   if(tick?.priceConflict===true||tick?.incompleteWire===true)
    rows.set(code,{quoteAt:tick.quoteAt,conflict:true});
-  else if(tick?.wireQuote?.code===code)consider(tick.wireQuote,'S.lastPx.wireQuote');
+  else if(tick?.wireQuote?.code===code)consider(tick.wireQuote,'S.lastPx.wireQuote',tick.executionFacts);
  }
  for(const row of state.stocks||[])if(!onlyCode||row?.code===onlyCode)consider(row,'S.stocks');
  return rows;
 }
 function cacheAction(previous,row){
- return decision(previous&&{quoteAt:previous.quoteAt,price:previous.p,conflict:previous.priceConflict},row);
+ return decision(previous&&{quoteAt:previous.quoteAt,price:previous.p,conflict:previous.priceConflict,facts:previous.executionFacts},row);
 }
 function quarantine(cache,previous,row,t){
  cache.set(row.code,{t,quoteAt:row.quoteAt,priceConflict:true,canNotify:false,wireQuote:null,
@@ -73,4 +90,4 @@ function guardFocus(cache,rows,now,rejected,ticks){
   return false;
  });
 }
-module.exports={cacheAction,quarantine,guardFocus,complete,select};
+module.exports={executionFacts,contradicts,cacheAction,quarantine,guardFocus,complete,select};

@@ -19354,7 +19354,7 @@ S.ztCodes = new Set(); // 涨停票代码集（refreshSectorsZT 每30秒刷新�
 function ingestPx(rows) {
   if (!rows || !rows.length) return;
   const t = Date.now();
-  const {cacheAction,quarantine}=require('./src/core/quote-publication-order');
+  const {cacheAction,quarantine,executionFacts}=require('./src/core/quote-publication-order');
   for (const s of rows) {
     // 全 A 列表只有接收时刻的行仍可展示，但不能进入模拟盘成交价缓存。
     if (!s || s.canTrade !== true || !/^\d{6}$/.test(s.code) || typeof s.price !== 'number' || !Number.isFinite(s.price) || s.price <= 0) continue;
@@ -19377,7 +19377,8 @@ function ingestPx(rows) {
       if(value===null||typeof value==='boolean'||typeof value==='number'&&Number.isFinite(value)||typeof value==='string'&&value.length<=240)wireQuote[key]=value;
       else {bounded=false;break;}
     }
-    S.lastPx.set(s.code, { p: Number(s.price), t, quoteAt: s.quoteAt, quoteSource: s.quoteSource,wireQuote:bounded?wireQuote:null,incompleteWire:!bounded,
+    S.lastPx.set(s.code, { p: Number(s.price), t, quoteAt: s.quoteAt, quoteSource: s.quoteSource,
+      executionFacts:executionFacts(s,action==='same'?previous.executionFacts:null),wireQuote:bounded?wireQuote:null,incompleteWire:!bounded,
       receivedAt:Number.isSafeInteger(s.receivedAt)&&s.receivedAt>0?s.receivedAt:null,
       mode:typeof (s.quoteMode||s.mode)==='string'?(s.quoteMode||s.mode):null,canNotify:s.canNotify!==false,
       simulated:s.simulated===true,readOnlyBackup:s.readOnlyBackup===true,imported:s.imported===true,
@@ -19388,9 +19389,10 @@ function paperPrices() {
   const m = new Map(), observations = new Map(), rejected = new Map(), t = Date.now();
   const contract = require('./src/core/quote-observation-view');
   const basis = require('./src/core/historical-execution-price-basis').assertUnadjustedExecutionPriceBasis;
-  const conflicts=new Map();
+  const {executionFacts,contradicts}=require('./src/core/quote-publication-order');
+  const conflicts=new Map(),facts=new Map();
   for(const [code,tick] of S.lastPx||[])if(tick?.priceConflict)conflicts.set(code,tick.quoteAt);
-  const add = (row, origin) => {
+  const add = (row, origin, witness) => {
     if (!row || !/^\d{6}$/.test(row.code) || typeof row.price !== 'number' || !Number.isFinite(row.price) || row.price <= 0) return;
     let declared, reason = null;
     if(conflicts.has(row.code)&&(row.quoteAt||0)<=conflicts.get(row.code))reason='conflicting-quote-evidence';
@@ -19411,12 +19413,15 @@ function paperPrices() {
     // A frozen pool row cannot replace a newer original quote merely because
     // the pool is iterated last. Missing legacy clocks remain explicitly unknown.
     if (previous && at < (previous.row.quoteAt || 0)) return;
-    if(at&&previous?.row.quoteAt===at&&previous.price!==row.price){
+    const same=at&&previous?.row.quoteAt===at;
+    const nextFacts=witness||executionFacts(row,same?facts.get(row.code):null);
+    if(same&&(previous.price!==row.price||contradicts(facts.get(row.code),nextFacts))){
       conflicts.set(row.code,at);
       m.delete(row.code);observations.delete(row.code);
       rejected.set(row.code,[{origin,reason:'conflicting-quote-evidence'}]);
       return;
     }
+    facts.set(row.code,nextFacts);
     m.set(row.code, row.price);
     observations.set(row.code, {price:row.price, origin,
       priceBasis:declared.basis === 'declared-unadjusted-unverified' ? 'unadjusted' : null,
@@ -19427,7 +19432,7 @@ function paperPrices() {
   for (const row of S.candidatePool || []) add(row, 'candidate-pool');
   for (const [code, e] of S.lastPx || []) if (e && e.p > 0 && e.t <= t && t - e.t < 180000 && Number.isSafeInteger(e.quoteAt) && e.quoteAt <= t && t - e.quoteAt <= 15000) {
     const row = e.wireQuote || {...e, code, price:e.p};
-    if (row.code === code && row.price === e.p) add(row, 'last-price-observation');
+    if (row.code === code && row.price === e.p) add(row, 'last-price-observation',e.executionFacts);
   }
   // Private, detached provenance travels with this exact price map. Equal
   // numbers from a different historical/adjusted row cannot relabel the mark.
@@ -27117,13 +27122,15 @@ function handle(req, res, u, body) {
         const page = require('./src/core/kline-read-pagination').paginateKlineRows(
           series, { n: u.searchParams.get('n'), end: cursor }
         );
+        const review={};
+        const current=!cursor&&period==='day'?{currentQuote:detailQuote(code,history,Date.now(),review,archived?[archived.quote]:undefined)}:{};
         const dataQuality=require('./src/core/quote-observation-view').klineObservation(
           history,cursor?rows.filter(row=>row.date.replaceAll('-','')<cursor):rows,{...meta,now:Date.now(),expectedCode:code,session:measureSession});
         json(res, {
           ok: true, code, name: archived?.quote?.name||stockNameOf(code), ...page,...metrics,
           continuity:require('./src/core/kline-read-pagination').pageContinuity(series,page,code,period,history),
           ...(archived?{closeSnapshotId:archived.snapshotId,historicalOnly:true,canTrade:false,canNotify:false}:{}),
-          ...(!cursor&&period==='day'?{currentQuote:detailQuote(code,history,Date.now(),undefined,archived?[archived.quote]:undefined)}:{}),
+          ...current,...(review.status?{quoteReview:review}:{}),
           offlineTheme:typeof S.themeMap?.[code]==='string'?S.themeMap[code]:null,
           ma: dataQuality.securityIdentity==='matched'&&page.rows.length ?
             require('./src/core/kline-read-pagination').pageAverages(series,page.rows,klineMaOf) : null,

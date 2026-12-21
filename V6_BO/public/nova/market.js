@@ -2566,6 +2566,7 @@ export function createStockDrawer(ctx) {
   expiry.watch(dates);
  }
  function refreshQuoteLabel(){if(displayedObservation&&!meta.hidden)meta.textContent=quotePrefix+quoteLabel(displayedObservation);}
+ const conflictProof=h('details',{class:'fy-details',hidden:true,'data-stock-conflict':true});
  const shortline=h('section',{class:'fy-drawer-shortline',hidden:true,'aria-live':'polite','aria-label':'短线校验'});
  let newsExpiry;
  const sectorChip=h('div',{class:'fy-stock-role-summary',hidden:true});
@@ -2595,7 +2596,7 @@ export function createStockDrawer(ctx) {
   button('查看同股冻结复盘',()=>ctx.navigateResearch?.('assets/daily-review',{code,day:chartDay}),'quiet'),
   button('五维历史相似研究',()=>ctx.navigateResearch?.('lab/evolution',{code,day:chartDay}),'quiet'));
  const researchScope=h('small',{class:'fy-muted'});
- drawer.append(h('header',{class:'fy-drawer-header'},h('div',{},h('span',{class:'fy-eyebrow'},'FAYO / STOCK LENS'),title,sectorChip),closeButton),quote,meta,overview,decisionLinks,stockRisk,decisionRadar,tabNav,body,shortline,h('footer',{class:'fy-drawer-footer fy-stock-research-footer'},researchScope,researchActions));
+ drawer.append(h('header',{class:'fy-drawer-header'},h('div',{},h('span',{class:'fy-eyebrow'},'FAYO / STOCK LENS'),title,sectorChip),closeButton),quote,meta,conflictProof,overview,decisionLinks,stockRisk,decisionRadar,tabNav,body,shortline,h('footer',{class:'fy-drawer-footer fy-stock-research-footer'},researchScope,researchActions));
  overlay.addEventListener('click',close);
  drawer.addEventListener('keydown',event=>{
   if(event.key==='Escape'){event.preventDefault();close();}
@@ -2869,6 +2870,12 @@ export function createStockDrawer(ctx) {
     if(binding&&!older&&result.rows?.at(-1)?.date!==binding.day)throw Error('收盘日线未覆盖本批日期');
     if(turn!==generation||currentController.signal.aborted)return;
     if(result.code!==params.get('code'))throw Error('返回K线与所选股票代码不一致');
+    if(!older&&!cutoff&&!binding&&result.quoteReview?.status==='conflict'){
+     const review=result.quoteReview;
+     if(review.code!==code||!Number.isSafeInteger(review.quoteAt)||review.quoteAt<=0||review.quoteAt>Date.now())
+      throw Error('报价冲突回执无法关联当前证券和时点');
+     quarantineQuote(review.quoteAt,review);
+    }
     const rows=Array.isArray(result.rows)?result.rows:Array.isArray(result.data)?result.data:[];
     if(typeof result.offlineTheme==='string'){offlineTheme=result.offlineTheme;paintSummary();}
     const continuity=result.continuity;
@@ -2939,14 +2946,37 @@ export function createStockDrawer(ctx) {
   }catch(error){if(turn!==generation||error.name==='AbortError')return;historyPending=false;historyError=error.message||'历史数据暂时未能读取';if(tab==='chart')paint();}
   finally{if(turn===generation){historyLoading=false;if(loadQueued){loadQueued=false;loadHistory(true);}}}
  }
+ function quarantineQuote(stamp,review){
+  if(displayedQuoteAt>stamp)return;
+  displayedQuoteAt=stamp;displayedObservation=null;
+  ctx.quoteTrail?.quarantine?.(code,stamp);
+  const slot=new Date(stamp+28800000).toISOString();
+  if(slot.slice(0,10)===chartDay)for(const points of livePoints.values()){
+   const minute=slot.slice(11,16);
+   if(points.get(minute)?.at<=stamp)points.delete(minute);
+  }
+  quote.hidden=false;meta.hidden=false;
+  quote.replaceChildren(h('small',{},'同一报价时点冲突 · 当前不可用'));
+  meta.textContent=dateTime(stamp)+' · 冲突报价不参与判断';
+  const labels={price:'价格（元）',preClose:'前收（元）',volumeShares:'成交量（股）',amountYuan:'成交额（元）',pct:'涨跌幅（%）',
+   high:'最高价',low:'最低价',open:'开盘价',volumeRatio:'量比',speed:'涨速',fiveMinuteChangePct:'五分钟涨跌幅',
+   turnover:'换手率',floatCap:'流通市值',mktcap:'总市值',priceBasis:'复权口径'};
+  const fields=Object.keys(labels).filter(k=>Array.isArray(review?.conflictFields)&&review.conflictFields.includes(k));
+  const records=(Array.isArray(review?.observations)?review.observations:[]).slice(0,2).filter(r=>
+    r?.quoteAt===stamp&&Number.isSafeInteger(r.receivedAt)&&r.receivedAt>=stamp&&r.receivedAt<=Date.now()&&typeof r.quoteSource==='string');
+  conflictProof.hidden=!records.length;
+  conflictProof.replaceChildren(h('summary',{},'核对冲突原值'),...records.map(r=>h('p',{},
+   [r.quoteSource,'接收 '+dateTime(r.receivedAt),...fields.map(k=>labels[k]+' '+(r[k]??'未知'))].join(' · '))));
+ }
  function displayQuote(observation) {
   const stamp=quoteAt(observation);
   if(!Number.isFinite(observation?.price)||observation.price<=0||!Number.isFinite(stamp)||stamp<=0||stamp>Date.now()||!(observation.quoteSource||observation.source||observation.quoteProvider))return;
   if(Number.isFinite(displayedQuoteAt)&&stamp<displayedQuoteAt)return;
   if(stamp===displayedQuoteAt&&displayedObservation?.price!==undefined&&displayedObservation.price!==observation.price){
-   quote.replaceChildren(h('small',{},'同一报价时点冲突 · 当前不可用'));meta.textContent=dateTime(stamp)+' · 来源价格冲突';displayedObservation=null;return;
+   quarantineQuote(stamp);return;
   }
   if(stamp===displayedQuoteAt&&displayedObservation===null)return;
+  conflictProof.hidden=true;conflictProof.replaceChildren();
   const point=minutePoint(observation,chartDay);
   if(point&&!row?.historicalClose){
    if(!livePoints.has(point.source))livePoints.set(point.source,new Map());
@@ -3078,6 +3108,7 @@ export function createStockDrawer(ctx) {
   paintResearchActions();expiry.watch([]);displayedQuoteAt=null;displayedObservation=null;quotePrefix='';
   historyPending=true;historyError='';historyIdentity='';historyMore=false;minutesPending=false;minuteRows=[];minutesError='';offlineTheme='';themes=[];archived=new Map();livePoints=ctx.quoteTrail?.read(nextCode,chartDay)||new Map();paintSummary();
   marketQuoteAtOpen=Number.isFinite(baseline?.price)&&baseline.price>0&&Number.isFinite(baselineAt)&&baselineAt>0&&baselineAt<=Date.now()?baselineAt:null;
+  conflictProof.hidden=true;conflictProof.open=false;conflictProof.replaceChildren();
   title.textContent=symbolName(row)+' / '+nextCode;displayedQuoteAt=null;displayedObservation=null;quotePrefix='';quote.replaceChildren();meta.textContent='';quote.hidden=true;meta.hidden=true;displayQuote(row);
   const valuation=row.valuationQuote;
   if(!row.historicalClose&&quote.hidden&&valuation?.valuationKind==='observed-price'){

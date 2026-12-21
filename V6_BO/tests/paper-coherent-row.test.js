@@ -171,3 +171,28 @@ test('MD21 preserve raw shares across cache, fills and ledger replay; reject con
   assert.equal(x.c.paperAuthorityQuotes()['600000'],undefined);
  }
 });
+test('MD12 equal price cannot hide conflicting limits or volume behind sparse repeats',t=>{
+ const first=wire({volumeUnit:'lots'}),same=wire({volume:10000000,volumeUnit:'shares'});
+ for(const change of [{preClose:10.01},{volume:9999999},{volume:0}]){
+  const other={...same,...change},sparse=wire({preClose:null,volume:undefined});
+  for(const cacheOnly of [true,false]){
+   const x=harness(t,{stocks:cacheOnly?[]:[first,sparse,other]});
+   x.c.ingestPx([first,same]);
+   assert.equal(x.c.S.lastPx.get(first.code).p,10);
+   if(cacheOnly)x.c.ingestPx([sparse,other,first]);
+   assert.equal(x.c.paperPxFresh(first.code),0);
+   assert.equal(x.c.paperAuthorityQuotes()[first.code],undefined);
+   assert.equal(x.c.paperPrices().has(first.code),false);
+   x.c.ingestPx([{...first,quoteAt:now-1,receivedAt:now}]);
+   assert.equal(x.c.paperPxFresh(first.code),10);
+   assert.equal(x.c.paperPrices().get(first.code),10);
+  }
+ }
+});
+test('MD12 sparse cache cannot mask a same-clock contradiction against the full market',t=>{
+ const x=harness(t,{stocks:[wire({preClose:11})]});
+ x.c.ingestPx([wire(),wire({preClose:null})]);
+ assert.equal(x.c.paperPrices().has('600000'),false);
+ assert.equal(x.c.paperPxFresh('600000'),0);
+ assert.equal(x.c.paperAuthorityQuotes()['600000'],undefined);
+});

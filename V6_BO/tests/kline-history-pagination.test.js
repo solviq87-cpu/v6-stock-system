@@ -2,7 +2,7 @@
 
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const {paginateKlineRows}=require('../src/core/kline-read-pagination');
+const {paginateKlineRows,pageContinuity}=require('../src/core/kline-read-pagination');
 const {klineObservation}=require('../src/core/quote-observation-view');
 const periods=require('../public/assets/picks-periods');
 const root=path.join(__dirname,'..');
@@ -105,7 +105,10 @@ test('month/year lazy loading asks for more real pages while day-only selection 
   requests.push(url);
   const u=new URL(url,'http://localhost');
   const page=paginateKlineRows(data,{n:u.searchParams.get('n'),end:u.searchParams.get('end')||''});
-  return {ok:true,json:async()=>({ok:true,code:u.searchParams.get('code'),...page})};
+  const code=u.searchParams.get('code');
+  const series=data.filter(r=>r.date<=page.rows.at(-1).date);
+  const continuity=pageContinuity(series,page,code,'day',{src:'tx',adjust:'qfq'});
+  return {ok:true,json:async()=>({ok:true,code,...page,continuity})};
  };
  const context={
   window:{V6PicksPeriods:periods},

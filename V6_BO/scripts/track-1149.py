@@ -2133,7 +2133,16 @@ def build():
             and [x['publishedAt'] for x in o123]==[initial123]*4+[None,None,later123]
             and [x['rejected'].get('sh') for x in o123[3:]]==['older-observation','clock-conflict','clock-conflict',None],
             '指数跨批回退、缺项或同刻争议隔离不符')
-    partial.update(dict.fromkeys(['MD07','MD12'],order_file))
+    partial['MD07']=order_file
+    file160,d160=receipt('duplicates160')
+    require(d160['live'] is False and not d160['marks'] and not d160['pushCalls']
+            and {r['code'] for r in d160['receipt']}=={'600519','000001','600000'}
+            and all(r['quoteAt']<r['received'][0]<r['received'][1] for r in d160['receipt'])
+            and {r['role'] for r in d160['checks']}=={'edit','view'}
+            and all(r['controlledCode']=='600519' and r['duplicatePrice']==11.7 and r['switched']=='000001'
+                    and all(k in r['display'] for k in ('3347100','3347000')) for r in d160['checks']),
+            '同一时点冲突拒绝或切股回执缺失')
+    partial['MD12']=file160
     partial['MD10']=governor_file
     partial['MD05']=quality_file
     order_file,order_run=receipt('focus-route')
