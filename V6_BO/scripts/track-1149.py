@@ -3294,6 +3294,30 @@ def build():
     for item in result:
         if item['id']=='C03':
             item['closeInputGapProof']=gap_file
+    partial_file,positive=receipt('close-partial')
+    coverage=positive['counts']
+    require(positive['rawHash']==gap_case['rawHash'] and positive['day']==gap['day']
+            and positive['historicalOnly'] is True and positive['completeForScope'] is False
+            and positive['pushCalls']==0 and positive['physicalDevice'] is False
+            and coverage['observed']==gcounts['observed'] and coverage['missingHistory']==3005
+            and coverage['evaluated']==26 and coverage['matched']==13 and coverage['scored']==25
+            and len(positive['historyFiles'])==27
+            and all(re.fullmatch('[0-9]{6}',code) and re.fullmatch('[a-f0-9]{64}',digest)
+                    for code,digest in positive['historyFiles'].items())
+            and {r['id'] for r in positive['rules']}==set(range(1,7))
+            and all(r['hits']+r['misses']+r['unknown']==26 for r in positive['rules']),
+            '同日实报行情与部分日线盘后复算不符')
+    for kind,total in [('scores',25),('matches',13)]:
+        samples=[v for v in positive['views'] if v['kind']==kind]
+        require(len(samples)==2 and {(v['role'],v['width']) for v in samples}=={('edit',1440),('view',390)}
+                and samples[0]['rows']==samples[1]['rows'] and len(samples[0]['rows'])==total
+                and len({r['code'] for r in samples[0]['rows']})==total
+                and all(r['historyHash']==positive['historyFiles'][r['code']] and not set(r['hit']).intersection(r['unknown'])
+                        and (kind!='matches' or r['hit']) for r in samples[0]['rows']),
+                '真实日线部分复算双角色页面不一致')
+    for item in result:
+        if item['id'] in ('C03','FD176'):
+            item['partialScanProof']=partial_file
     board_file,board_case=receipt('pool-receipts')
     require(board_case['roster']==capital_case['roster'] and board_case['sourceDay']==capital_case['day']
             and board_case['physicalDevice'] is False and board_case['pushCalls']==0
