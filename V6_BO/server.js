@@ -3148,6 +3148,18 @@ const SCAN_YIELD_EVERY = 10;
 // A cache file is not a judgement. Keep the last successful board when
 // no security can be evaluated and never rank an undated or future close.
 // Count every file exactly once. Missing inputs cannot certify an empty board.
+// Only report the current process run. Never infer a run from an empty array
+// or upgrade an old display snapshot with a newer live task's status.
+function dailyPoolRun(display,key,task,busy) {
+  const basis=display[key+'Basis'],current=S[key+'Basis'];
+  if(busy)return 'computing';
+  if(!task&&!basis&&!current&&!display[key]?.length&&!S[key]?.length)return 'not-run';
+  const at=basis?.publication?.scannedAt;
+  if(task?.ok===true&&task.n===0&&task.done==='empty'&&at>0&&at<=task.t&&
+     current?.publication?.scannedAt===at&&current.day===basis.day&&
+     Array.isArray(S[key])&&!S[key].length&&Array.isArray(display[key])&&!display[key].length)return 'empty';
+  return 'unconfirmed';
+}
 function dailyScanReceipt(scanned) {
   const skipped={};
   const unknown=new Set(['ztNoCache','ztNoKline','ztBadKline','ztNoFeat','ztNoPred',
@@ -3828,6 +3840,9 @@ async function scanTrendUniverse(topN) {
 // 判据（"台阶式往上抬"而不是"一根大阳拉起来"）：① 连涨≥3天且收盘一天比一天高；
 // ② 每天涨幅 0~7%；③ 累计 2%~25%；④ 期间无单日<-3% 大阴；⑤ 站上向上的20日线；⑥ 排除已封板与4连板以上。
 async function scanSteadyUp(topN) {
+  if (scanSteadyUp.running) return {ok:false,running:true};
+  scanSteadyUp.running=true;
+  try {
   const scanObservationAuthority=stockPoolObservationAuthority(true);
   const files = fs.existsSync(KLINE_CACHE) ? fs.readdirSync(KLINE_CACHE).filter(f => /^\d{6}\.json$/.test(f)) : [];
   const out = [];
@@ -3937,6 +3952,10 @@ async function scanSteadyUp(topN) {
   taskSet('steadyUp', { ok: true, error: '', n: outN('steadyUp', out.length), empty: outWhy(out.length) });
   try{sseSend('strategy',{module:'steadyUp'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
   return { ok: true, total: out.length, items: S.steadyUp };
+  } catch (error) {
+    taskSet('steadyUp',{ok:false,error:'连续收涨扫描异常',n:null,ms:null});
+    throw error;
+  } finally { scanSteadyUp.running=false; }
 }
 // 连续收涨的推送文案
 function pushSteadyUp() {
@@ -18690,6 +18709,11 @@ function buildDashboardState(_stEdit = false) {
       trendScanProg: _tsProg,
       trendScanBasis: D.trendScanBasis || null,   // 基准日（同上，见 ztPreBasis 注释）
       steadyUp: (D.steadyUp || []).slice(0, 12),
+      dailyPoolRuns: {
+        steadyUp:dailyPoolRun(D,'steadyUp',_taskState.steadyUp,scanSteadyUp.running),
+        trendScan:dailyPoolRun(D,'trendScan',_taskState.trendScan,_tsBusy),
+        ztPre:dailyPoolRun(D,'ztPre',_taskState.ztpre,_zpBusy)
+      },
       steadyUpBasis: D.steadyUpBasis || null,     // 基准日（同上）
       modDay: modDayStat(),
       ztReasonHit: D.ztReasonHit || '',          // "50/52"：区分"今天没题材"还是"没取到"

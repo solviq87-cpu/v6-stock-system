@@ -2876,6 +2876,7 @@ window.TIANSHU_CLUES = [
               if(i>=0&&!seen[i]){seen[i]=1;pool.idx.push(i);}
             });
             pool.count=rows.length;
+            pool.scanned=num(result.totalScanned);
             poolOutcome(pool,result,d);
             var out={pools:livePools(),pool:pool,raw:d};
             Object.assign(out,liveStockArrays());

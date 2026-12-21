@@ -1,0 +1,34 @@
+{
+  "batch": "1149-19",
+  "reviewedCommit": "d7707f9d8f14630d120204ef96636bde5f1fb303",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-daily-empty.py": "d71d47c6fa2f78dba2efa63308415a620ee0d2e35b5894bffa0ac966efea807d",
+    "V6_BO/tests/daily-empty.test.mjs": "92f24f52122580606088964fb31b415423ba7c09ea12d7efc3fe9d641df83923",
+    "V6_BO/public/nova/market.js": "70dc822a4610403dd49de7cbd65994b804fc7fe63bfb0649ce09621962740be2",
+    "V6_BO/public/nova/pool-receipt.mjs": "285764dce616b17de9ca01eaa8f83dfe0334c6935f5d91f2ba2f74aaef0a4e22",
+    "V6_BO/public/nova/tianshu.html": "b44a47c5a520fcc306112cd0341d73a320a70f92c4e733f8d3da79ec48c07b14",
+    "V6_BO/server.js": "0f37e014f4612d63a7a830966eda523d52c2f59b9eca56b9d1d125c7243eb498"
+  },
+  "reviewedAt": "2026-12-21T23:47:41+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "只签无行池三态展示。零命中限本次有回执的扫描范围。移动宽度浏览器，不认证手机实机、全市场覆盖或盘中时效。",
+  "impactReview": "复用此前历史空池未判定证据。新增双角色六次原页操作核实状态切换。25 项扫描及发布回归、2 项三态反例通过。",
+  "evidenceSHA256": {
+    "fayo-1149-daily-empty.json": "b5f75536ee3d0ce1d57e4dc4669ef756e909aa7c72a077f53edc6ca492719a9f",
+    "fayo-1149-native-empty-pools.json": "9b8641781a84f3e24f61e0e7af705cab33ab950a5e6024191aae9546dcd1d07f"
+  },
+  "items": [
+    {
+      "id": "EV08",
+      "subject": "无行池区分没运行、未判及有效零命中",
+      "group": "P0-02",
+      "decision": "正式验收",
+      "finding": "原机会池 / 和 /m 实操。本进程未运行、当日 6 只日线全部明确排除、移除临时副本复扫失败后保留原榜改报未判定。对照同日腾讯快照和日线复核六只的收盘价、涨幅及排除理由。",
+      "evidence": [
+        "fayo-1149-native-empty-pools.json",
+        "fayo-1149-daily-empty.json"
+      ]
+    }
+  ]
+}

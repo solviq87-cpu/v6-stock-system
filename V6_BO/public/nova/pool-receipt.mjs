@@ -68,6 +68,25 @@ export function poolReportedCount(data,key,archive){
  if(matched!=null&&(!Number.isSafeInteger(matched)||matched<count))return null;
  return count;
 }
+// screened is the number selected before truncation, not the input count.
+// Steady-up uses the model only to order hits, never to reject a symbol.
+export function dailyEmptyReceipt(state,key,now=Date.now()){
+ const run=state.dailyPoolRuns?.[key],basis=state[key+'Basis'];
+ if(!Array.isArray(state[key])||state[key].length)return null;
+ if(run==='not-run'&&!basis)return {ran:false,status:'not-run',processScope:true};
+ if(run==='computing')return {status:'computing'};
+ const p=basis?.publication,day=poolArchiveDate(basis?.day);
+ if(run!=='empty'||!day||basis.stale!==false||poolArchiveDate(basis.expect)!==day||
+    !Number.isSafeInteger(p?.scannedAt)||p.scannedAt<=0||p.scannedAt>now||
+    !Number.isSafeInteger(p.scanned)||p.scanned<=0||basis.freshN!==p.scanned||basis.totalN!==p.scanned||
+    p.unjudged!==0||p.excluded!==p.scanned||p.screened!==0||!Array.isArray(p.codes)||p.codes.length||
+    !Array.isArray(p.reasons)||!p.skipped||p.reasons.length!==Object.keys(p.skipped).length||
+    !p.reasons.every(r=>r?.label&&Number.isSafeInteger(r.count)&&r.count>0&&p.skipped[r.key]===r.count)||
+    new Set(p.reasons.map(r=>r.key)).size!==p.reasons.length||
+    p.reasons.reduce((n,r)=>n+r.count,0)!==p.scanned)return null;
+ if(key!=='steadyUp'&&!(Number.isSafeInteger(p.n)&&p.n>0&&Number.isSafeInteger(p.ver)&&p.ver>0&&/^[a-f0-9]{64}$/.test(p.model)))return null;
+ return {ran:true,judged:true,count:0,completeForScope:true,snapshotDay:day,totalScanned:p.scanned,asOf:p.scannedAt};
+}
 export function emptyPoolOutcome(data,key,archive){
  if(verifiedEmptyPool(data,key,archive))return {state:'zero-hit',label:'本次已完成范围内零命中'};
  const unknown=label=>({state:'unjudged',label:'未判定 · '+label});
@@ -82,7 +101,7 @@ export function emptyPoolOutcome(data,key,archive){
     !data.zeroHitsVerified&&!data.totalStocks&&!data.totalSignals&&!data.reportedHits&&
     !data.momentumScope&&!data.washCoverage&&!data.undetermined&&!data.unjudged&&!data.retracted&&!data.revoked&&
     !data.totalScanned&&!data.scanned&&!data.evaluated&&!data.completeForScope&&!data.scanCoverage&&!data.hasMore&&!data.nextCursor)
-  return {state:'not-run',label:'本批次未运行'};
+  return {state:'not-run',label:data.processScope?'本批次未运行（本次服务启动后）':'本批次未运行'};
  if(data.status==='not-ready')return unknown('本批次尚未发布');
  return unknown(data.ran===true||data.totalScanned>0?'已运行，判定范围或输入不完整':'未取得完整扫描回执');
 }

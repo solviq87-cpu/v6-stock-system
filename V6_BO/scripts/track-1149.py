@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-19.json': 'dde9188df148576b2266f15c4e7ac8876b5bda69046762816c57aa02af620b3e',
     'fayo-1149-signoff-18.json': '0521569135d1052a6c96f47c1c6ab01005ea48b937eee089e3be5718d02fdc0e',
     'fayo-1149-signoff-17.json': 'b228ea2af2567b6d94c2de9e671b9382ec5ab7c4f9fde5e1d80a81c6db2f49c3',
     'fayo-1149-signoff-16.json': '0c98acb2fc7b033068139fe890f14b7d5dbf2474a4c1f884be0ef4081f3bb667',
@@ -3321,6 +3322,20 @@ def build():
                 for w,m,f in [(1440,'GET','autoPromotion'),(390,'POST','productionStrategyChanged')]],
             '学习预检与代理日志未隔离或恢复')
     proofs['SYS39']=boundary_file
+    daily_file,daily=receipt('daily-empty')
+    pub=daily['basis']['publication']
+    require(len({r['code'] for r in daily['sources']})==len(daily['sources'])==daily['basis']['totalN']
+            ==daily['basis']['freshN']==pub['scanned']==pub['excluded']==6
+            and all(r['day']==daily['basis']['day']==daily['basis']['expect'] and r['receivedAt']<=pub['scannedAt']
+                    and re.fullmatch('[a-f0-9]{64}',r['sha256']) for r in daily['sources'])
+            and pub['skipped']==dict(suRun=4,trSealed=1,suGentle=1)
+            and all(sum(r['review']==key for r in daily['sources'])==n for key,n in pub['skipped'].items())
+            and pub['screened']==pub['unjudged']==daily['pushCalls']==0 and not pub['codes']
+            and daily['retry']['ok'] is False and daily['retry']['t']>pub['scannedAt']
+            and [(c['run'],c['stamp'],c['route'],c['role']) for c in daily['checks']]==[
+                (run,label,route,role) for run,label in [('not-run','未运行'),('empty','零命中'),('unconfirmed','未判定')]
+                for route,role in [('/','edit'),('/m','view')]],'原池扫描三态或排除依据不符')
+    proofs['EV08']=daily_file
     refs = reference_index(tasks)
     original_fields, original_routes, _ = evidence(tasks, report, dict(day=report['closeScan']['day'],routes={},fields=[]))
     result = []
@@ -3459,6 +3474,8 @@ def build():
             status, reason = 0, '原表 L151 要求 null。沪深同日原披露与双端四卡逐值核对，明确无源报价时点，不计实时或实值。'
         elif k in fields and all(x == 'ok' for x in fields[k].values()):
             status, reason = 0, '全部关联卡片字段严格符合'
+        elif k=='EV08':
+            status,reason=0,'原池双角色实操，区分未运行、扫描范围内有效零命中和复扫失败未判定。'
         elif k=='SYS39':
             status,reason=0,'原学习页历史处理与影子代理隔离，正式模型及门槛不变。预检拒绝当前或上次研究权限冲突，未证明实盘效果。'
         elif k=='REVIEW04':

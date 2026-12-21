@@ -1,4 +1,4 @@
-import {poolArchiveDate,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,emptyPoolOutcome} from './pool-receipt.mjs';
+import {dailyEmptyReceipt,poolArchiveDate,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,emptyPoolOutcome} from './pool-receipt.mjs';
 export {closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,emptyPoolOutcome};
 import {turnoverDetails} from './exchange-turnover.mjs';
 import {verifyPairedPools,checkedSupplement,rankedReview} from './review-pool-contract.mjs';
@@ -1681,6 +1681,7 @@ export function renderOpportunities(route,ctx) {
      h('p',{},p.reasons.map(r=>r.label+' '+r.count+' 只').join(' · ')),
      h('small',{},'扫描于 '+dateTime(p.scannedAt)+' · 模型 v'+p.ver+' · '+p.n+' 个训练样本 · 仅供研究，未经样本外校准'),
      h('small',{},'模型指纹 '+p.model.slice(0,16)+(active[0]==='ztpre'?'':' · 流通市值缺失时未执行市值过滤'))));
+    else if(data.completeForScope)summaryView.append(h('p',{class:'fy-note'},'已核对本批日线 '+data.totalScanned+' 只，仅限本次扫描范围。'));
     else summaryView.append(h('p',{class:'fy-note'},'未取得可与榜单核对的日线扫描回执，批次与入选数量待核验。'));
     if(prog?.ok===false&&prog.t>(p?.scannedAt||0))
      summaryView.append(h('p',{class:'fy-note'},'最近一次扫描失败，保留原榜。'));
@@ -1765,6 +1766,10 @@ export function poolStateResult(pool,state) {
  const isSnapshot=state.isSnapshot||state.dashboard?.isSnapshot;
  if(['trendScan','steadyUp','ztPre'].includes(key)){
   const basis=state[key+'Basis'],p=trendPublication(basis,items);
+  if(!items.length){
+   const receipt=dailyEmptyReceipt(state,key);
+   return {items,isSnapshot,snapshotDay:basis?.day||null,...receipt,...(p?{trendPublication:p}:{})};
+  }
   if(p)return {items:items.map(r=>({...r,poolDay:basis.day,trendProof:key})),snapshotDay:basis.day,isSnapshot,trendPublication:p};
  }
  if(key==='myrules'){
