@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 934,
+    "已完成开发及验证": 938,
     "已完成开发、等待集成": 101,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 122,
+    "仍需实际开发": 118,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -78,9 +78,7 @@
         "FD156",
         "FD157",
         "FD158",
-        "RT024",
         "RT065",
-        "RT075",
         "REVIEW09",
         "REVIEW11",
         "REVIEW12",
@@ -107,8 +105,7 @@
         "30.d",
         "30.f",
         "30.g",
-        "40.a",
-        "RT091"
+        "40.a"
       ]
     },
     "02 实时异动及重点股票监控": {
@@ -159,7 +156,6 @@
         "31.b",
         "32.j",
         "FN115",
-        "RT052",
         "STR05"
       ]
     },
@@ -608,7 +604,7 @@
       ]
     }
   },
-  "candidateVerified": 481,
+  "candidateVerified": 485,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -7610,10 +7606,10 @@
       "id": "RT024",
       "signed": false,
       "reviewProof": "fayo-1149-fusion217.json",
-      "proof": "fayo-1149-close-audit.json",
+      "proof": "fayo-1149-read-recovery.json",
       "read": "回包未通过",
-      "state": 4,
-      "basis": "集成复核缺口",
+      "state": 1,
+      "basis": "仅路由权限及异常边界。原角色、拒绝、断网重试恢复及受监测存储不变已核，原卡业务缺口保留",
       "checks": [
         "回包未通过"
       ]
@@ -7833,10 +7829,10 @@
       "id": "RT052",
       "signed": false,
       "reviewProof": "fayo-1149-rule215.json",
-      "proof": "fayo-1149-close-audit.json",
+      "proof": "fayo-1149-read-recovery.json",
       "read": "回包未通过",
-      "state": 4,
-      "basis": "集成复核缺口",
+      "state": 1,
+      "basis": "仅路由权限及异常边界。原角色、拒绝、断网重试恢复及受监测存储不变已核，原卡业务缺口保留",
       "checks": [
         "回包未通过"
       ]
@@ -8011,10 +8007,10 @@
       "id": "RT075",
       "signed": false,
       "reviewProof": "fayo-1149-runtime218.json",
-      "proof": "fayo-1149-close-audit.json",
+      "proof": "fayo-1149-read-recovery.json",
       "read": "回包未通过",
-      "state": 4,
-      "basis": "集成复核缺口",
+      "state": 1,
+      "basis": "仅路由权限及异常边界。原角色、拒绝、断网重试恢复及受监测存储不变已核，原卡业务缺口保留",
       "checks": [
         "回包未通过"
       ]
@@ -8137,10 +8133,10 @@
       "id": "RT091",
       "signed": false,
       "reviewProof": "fayo-1149-reader219.json",
-      "proof": "fayo-1149-close-audit.json",
+      "proof": "fayo-1149-read-recovery.json",
       "read": "回包未通过",
-      "state": 4,
-      "basis": "307 原号",
+      "state": 1,
+      "basis": "仅路由权限及异常边界。原角色、拒绝、断网重试恢复及受监测存储不变已核，原卡业务缺口保留",
       "checks": [
         "回包未通过"
       ],

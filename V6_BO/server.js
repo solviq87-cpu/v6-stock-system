@@ -27780,7 +27780,12 @@ function handle(req, res, u, body) {
     res.setHeader('Cache-Control','private, no-store');
     const selectors=p==='/api/system/readiness'?['view']:p==='/api/stock-news-risk'?['code']:p==='/api/risk-workbench'?['account','code']:[];
     const rejectRead=(status,error)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify({ok:false,error}));};
-    if(req.method!=='GET')return rejectRead(405,'只允许 GET 读取');
+    if(req.method!=='GET'){
+      res.setHeader('Allow','GET');
+      return rejectRead(405,'只允许 GET 读取');
+    }
+    if(body||Number(req.headers['content-length'])>0||req.headers['transfer-encoding'])
+      return rejectRead(400,'读取请求不接受正文');
     if([...u.searchParams.keys()].some(k=>u.searchParams.getAll(k).length!==1||
        (k==='token'?u.searchParams.get(k)!==req.__tok:!selectors.includes(k))))
       return rejectRead(400,'查询参数不明确或与当前会话不一致');
@@ -29694,11 +29699,14 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const bearer=sessionHeaderToken(req);
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,()=>roleOf(bearer,clientIp(req))==='edit');
     if(roleOf(bearer,clientIp(req))!=='edit')return reply(403,{ok:false,locked:true,readOnly:true,error:'需要编辑者身份才能检查私有研究运行条件'});
-    if(!['GET','POST'].includes(req.method))return reply(405,{ok:false,error:'仅允许GET或POST'});
+    if(!['GET','POST'].includes(req.method)){
+      res.setHeader('Allow','GET, POST');
+      return reply(405,{ok:false,error:'仅允许GET或POST'});
+    }
     if([...u.searchParams].length)return reply(400,{ok:false,error:'运行检查不接受查询参数'});
     let probeModel=false;
     if(req.method==='GET'){
-      if(body)return reply(400,{ok:false,error:'只读检查不接受请求数据'});
+      if(body||Number(req.headers['content-length'])>0||req.headers['transfer-encoding'])return reply(400,{ok:false,error:'只读检查不接受请求数据'});
     }else{
       if(Buffer.byteLength(body||'','utf8')>256)return reply(413,{ok:false,error:'运行检查参数过大'});
       let input;try{input=JSON.parse(body||'');}catch{return reply(400,{ok:false,error:'运行检查参数无效'});}

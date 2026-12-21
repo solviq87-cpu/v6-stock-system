@@ -3137,6 +3137,21 @@ def build():
     partial.update(dict.fromkeys(['R06','R09'],file205))
     partial['R16']=file203
     partial.update(dict.fromkeys(['POOL22','FD116'],file189))
+    recovery_file,recovery=receipt('read-recovery')
+    read_boundaries={'RT024':('GET E','no-samples'),'RT052':('GET V','unavailable-counts'),
+                     'RT075':('GET E、POST E','needs-data'),'RT091':('GET E','incomplete-evidence')}
+    require(not recovery['live'] and recovery['pushCalls']==0 and len(recovery['checks'])==5
+            and not signed.intersection(read_boundaries),'隔离权限核验范围错误')
+    for key,(contract,expected) in read_boundaries.items():
+        rows=[r for r in recovery['checks'] if r['task']==key]
+        require('、'.join(r['method']+' '+r['role'] for r in rows)==contract and all(
+            tasks[key]['独立验收对象']==r['path']+' 路由权限及异常边界 '+contract
+            and r['anonymous']=='denied' and r['viewer']==('denied' if r['role']=='E' else 'restricted-read')
+            and r['noStore'] and r['trackedStoresUnchanged'] and r['recovered']==expected
+            and (r['unsupported'],r['duplicate'],r['badBody'])==(405,400,400)
+            and r['offline']==dict(error='TypeError') and r['online']==dict(status=200,ok=True)
+            for r in rows),'权限、拒绝与断网恢复不完整 '+key)
+        proofs[key]=recovery_file
     refs = reference_index(tasks)
     original_fields, original_routes, _ = evidence(tasks, report, dict(day=report['closeScan']['day'],routes={},fields=[]))
     result = []
@@ -3234,6 +3249,8 @@ def build():
             status, reason = 0, '原指数雷达双角色四项回执、失败清空与重试恢复，限历史参考'
         elif k in archive_tasks:
             status, reason = 0, 'C24 真实封存日线、分页、版本回放及导出一致，重复提交复用原件，消息未获准入'
+        elif k in read_boundaries:
+            status, reason = 0, '仅路由权限及异常边界。原角色、拒绝、断网重试恢复及受监测存储不变已核，原卡业务缺口保留'
         elif k in role_tasks:
             status, reason = 0, '只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功'
         elif k in receiver_tasks:
