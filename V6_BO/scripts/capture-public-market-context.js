@@ -32,9 +32,15 @@ async function capturePublicContext(outputDir,options={},dependencies=physical){
 async function archiveContext(outputDir,options,dependencies){
  const root=privatePath(outputDir),report=await fetchPublicContext(options,dependencies),raw=JSON.stringify(report)+'\n',hash=crypto.createHash('sha256').update(raw).digest('hex');
  if(Buffer.byteLength(raw)>8*1024*1024)throw Error('报告超过8MiB');
- const file=path.join(root,(report.tradeDate||report.requestedDate)+'-'+hash+'.json'),temp=file+'.'+process.pid+'.tmp';let fd;
+ const file=path.join(root,(report.tradeDate||report.requestedDate)+'-'+hash+'.json'),temp=file+'.'+crypto.randomUUID()+'.tmp';
  if(fs.existsSync(file)){if(fs.lstatSync(file).isSymbolicLink()||fs.readFileSync(file,'utf8')!==raw)throw Error('已存在快照不一致');return {file,hash,reused:true,report};}
- try{fd=fs.openSync(temp,'wx',0o600);fs.writeFileSync(fd,raw);fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;fs.linkSync(temp,file);}finally{if(fd!==undefined)fs.closeSync(fd);try{fs.unlinkSync(temp);}catch{}}
+ // A failed exclusive open does not confer ownership of the staging path.
+ const fd=fs.openSync(temp,'wx',0o600);
+ try{
+  try{fs.writeFileSync(fd,raw);fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+  if(fs.readFileSync(temp,'utf8')!==raw)throw Error('公共市场研究暂存读回不一致');
+  fs.linkSync(temp,file);
+ }finally{fs.unlinkSync(temp);}
  const dir=fs.openSync(root,'r');try{fs.fsyncSync(dir);}finally{fs.closeSync(dir);}
  return {file,hash,reused:false,report};
 }

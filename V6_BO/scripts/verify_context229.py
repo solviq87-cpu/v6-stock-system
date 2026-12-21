@@ -23,11 +23,14 @@ def verify(browser,base,password,root):
     assert sorted(r['archive']['reused'] for r in replies)==[False,True]
     files=list((root/'data/public-market-context').glob('*.json'))
     assert len(files)==1 and hashlib.sha256(files[0].read_bytes()).hexdigest()==a['archive']['hash']
+    assert not list(files[0].parent.glob('*.tmp')) and files[0].stat().st_mode&0o077==0
     r=a['result']
+    assert json.loads(files[0].read_bytes())==r
+    assert r['verifiedLive'] is False and r['researchOnly'] is True
     assert r['stockFlow']['symbol']==payload['symbol'] and not r['canTrade'] and not r['canNotify']
     assert not events.read_text()
     return dict(scope='FN086',request=payload,viewerDenied=True,ambiguousStatus=wrong.status,
-        joined=2,archives=1,hash=a['archive']['hash'],tradeDate=r['tradeDate'],retrievedAt=r['retrievedAt'],
+        joined=len(replies),archives=len(files),stagedFiles=len(list(files[0].parent.glob('*.tmp'))),verifiedLive=r['verifiedLive'],hash=a['archive']['hash'],tradeDate=r['tradeDate'],retrievedAt=r['retrievedAt'],
         evidence={k:dict(method=r[k]['fundsMethod'],source=r[k]['source'],records=len(r[k]['records']),
             exact=[x['mainNetInflow'] for x in r[k]['records'] if x['tradeDate']==payload['date']]) for k in ('marketFlow','stockFlow')},
         gaps=[dict(source=e['source'],code=e['code']) for e in r['errors']],pushCalls=0)

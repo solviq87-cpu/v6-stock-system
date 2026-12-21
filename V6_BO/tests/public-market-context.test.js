@@ -115,3 +115,37 @@ test('stock and sector funds cannot inherit identity from the URL or lose advers
   assert.equal(result.marketFlow.records.length,2);assert.equal(result.limitPools.complete,true);
  }
 });
+
+test('exclusive archive staging never removes another writer’s temporary file',async t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'public-context-stage-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const open=fs.openSync;
+ let collision;
+ t.mock.method(fs,'openSync',function(file,flags,...args){
+  if(flags==='wx'&&path.dirname(file)===root&&!collision){
+   collision=file;
+   fs.writeFileSync(file,'retained',{mode:0o600});
+  }
+  return open.call(this,file,flags,...args);
+ });
+ const deps={now:()=>NOW,requestJson:source()};
+ await assert.rejects(capturePublicContext(root,{date:'2026-11-12'},deps),{code:'EEXIST'});
+ assert.equal(fs.readFileSync(collision,'utf8'),'retained');
+ const retry=await capturePublicContext(root,{date:'2026-11-12'},deps);
+ assert.equal(retry.reused,false);assert.equal(fs.readFileSync(collision,'utf8'),'retained');
+});
+
+test('archive rejects a truncated write before publication and releases the pending request',async t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'public-context-short-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const write=fs.writeFileSync;
+ const mock=t.mock.method(fs,'writeFileSync',function(file,data,...args){
+  return write.call(this,file,typeof file==='number'?data.slice(0,-1):data,...args);
+ });
+ const deps={now:()=>NOW,requestJson:source()};
+ await assert.rejects(capturePublicContext(root,{date:'2026-11-12'},deps),/暂存读回/);
+ assert.deepEqual(fs.readdirSync(root),[]);
+ mock.mock.restore();
+ const retry=await capturePublicContext(root,{date:'2026-11-12'},deps);
+ assert.equal(fs.readFileSync(retry.file,'utf8'),JSON.stringify(retry.report)+'\n');
+});

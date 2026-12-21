@@ -4212,6 +4212,7 @@
       "state": 4,
       "basis": "307 原号",
       "contextIsolationProof": "fayo-1149-context-isolation.json",
+      "publicArchiveProof": "fayo-1149-public-archive.json",
       "flowConflictProof": "fayo-1149-close-flow-conflict.json"
     },
     {

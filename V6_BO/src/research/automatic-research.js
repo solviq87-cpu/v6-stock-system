@@ -349,7 +349,11 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeInputs,closeMe
    if(at<flight.startedAt)throw Error('研究时钟发生倒退');
    if(flight.superseded){
     // Drain a pre-capture load before re-reading its archived inputs.
-    await flight.work;
+    // Earlier readers still receive the original failure. The new generation
+    // waits for settlement only, then revalidates the clock and all inputs.
+    await flight.work.catch(()=>undefined);
+    const resumed=clock();
+    if(!timeOK(resumed)||resumed<at)throw Error('研究时钟发生倒退');
     return automatic(symbol);
    }
    reuse.inFlightJoins++;

@@ -4,10 +4,10 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {createAutomaticResearch}=require('../src/research/automatic-research');
 const {fixture,at,dates}=require('./helpers/research-workspace-fixtures');
 
-function setup({day=70,linked=false,clock=()=>at(day)}={}){
+function setup({day=70,linked=false,publicReview,clock=()=>at(day)}={}){
  const {stock,observation}=fixture();
  const record={stock,...observation};
- const run=createAutomaticResearch({paths:()=>({}),getDay:()=>dates[day],clock,defaultSymbol:()=>stock.symbol,
+ const run=createAutomaticResearch({publicReview,paths:()=>({}),getDay:()=>dates[day],clock,defaultSymbol:()=>stock.symbol,
   calendar:()=>({tradeDates:dates}),readStored:(_root,_symbol,{provider})=>provider===stock.provider?record:null,
   readWorkspace:()=>null,fetchHistory:async()=>null,
   readBundle:()=>({hash:'f'.repeat(64),provider:stock.provider,symbol:stock.symbol,priceBasis:stock.priceBasis,
@@ -83,4 +83,22 @@ test('context arriving while loading does not let a late completion replace the 
  assert.equal(fresh.asOf,now);
  assert.equal(run.reuseStats().loads,2);
  assert.equal(await run(record.stock.symbol),fresh);
+});
+
+test('an archived update isolates a failed previous load from all subsequent card readers',async()=>{
+ let now=at(70),reads=0;
+ const {run,record}=setup({clock:()=>now,publicReview:()=>{
+  if(++reads===1)throw Error('old context unavailable');
+  return null;
+ }});
+ const code=record.stock.symbol,old=run(code);
+ const rejected=assert.rejects(old,/old context unavailable/);
+ run.afterPublicCapture({source:'eastmoney',researchOnly:true,canTrade:false,canNotify:false,
+  tradeDate:dates[70],retrievedAt:++now,stockFlow:{symbol:code}});
+ const [a,b,c]=await Promise.all([run(code),run(code),run(code)]);
+ await rejected;
+ assert.equal(a,b);assert.equal(b,c);assert.equal(a.asOf,now);
+ const stats=run.reuseStats();
+ assert.equal(stats.loads,2);assert.equal(stats.loadFailures,1);assert.equal(stats.activeLoads,0);
+ assert.equal(stats.historyAdapterCalls,0);assert.equal(stats.cachedResults,1);
 });

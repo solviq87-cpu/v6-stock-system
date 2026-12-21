@@ -3391,6 +3391,18 @@ def build():
     for item in result:
         if item['id']=='FN086':
             item['contextIsolationProof']=isolation_file
+    archive_file,capture=receipt('public-archive')
+    require(capture['scope']=='FN086' and capture['request']['symbol']=='600884'
+            and capture['request']['date']==capture['tradeDate']=='2026-12-21'
+            and capture['viewerDenied'] is True and capture['ambiguousStatus']==400
+            and capture['joined']==2 and capture['archives']==1 and capture['stagedFiles']==0
+            and re.fullmatch('[a-f0-9]{64}',capture['hash']) and capture['verifiedLive'] is False
+            and capture['pushCalls']==0 and {e['source'] for e in capture['gaps']}=={'stockFlow','marketFlow'}
+            and all(capture['evidence'][k]['records']==0 and not capture['evidence'][k]['exact']
+                    for k in ('stockFlow','marketFlow')),'公共上下文归档或缺失回执不符')
+    for item in result:
+        if item['id']=='FN086':
+            item['publicArchiveProof']=archive_file
     flow_file,flow_case=receipt('close-flow-conflict')
     conflict,ctx=flow_case['conflict'],flow_case['context']
     require(ctx['request']['symbol']==conflict['code']==conflict['observed']['requestCode']=='600884'
