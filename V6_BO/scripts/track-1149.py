@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-40.json': '9f09e4e9252b69fc7f3ec82a19619f3154a7fba36e40dbd3efc3160dcef54f90',
     'fayo-1149-signoff-39.json': '5fbbfdec4c0667e19deb7e62eadc626e2a075052a4de8f0ed7ed4879e3625e62',
     'fayo-1149-signoff-38.json': '3a7db0511cfd14dda505900f8a81f5631ac0168eed73894497fec2fdccceeb1b',
     'fayo-1149-signoff-37.json': '72c2a40a655aa560c775b827e74415ca44881c6018727fb4413fbc47d50a7ebb',
@@ -4896,6 +4897,17 @@ def build():
     for item in result:
         if item['id'] in ('C23','C37','FN099','FD152','FD153','FD154','RT012','RT026'):
             item['learningEntryProof']=entry_file
+    restored_file,restored_matches=receipt('restored-matches')
+    restored_views=restored_matches['views']
+    require([(x['role'],x['width']) for x in restored_views]==[('edit',1440),('view',390)]
+            and len(set(restored_matches['codes']))==13 and restored_matches['pushCalls']==0
+            and all(x['verified']==13 and x['status']=='restored-legacy' and x['stamp']=='历史快照'
+                    and x['liveCertified'] is False and x['quantRows']==len(d186['rows'][0]['items'])==50
+                    and x['expiredAt']==x['until']+1==d186['rows'][0]['data']['scanCoverage']['baseResearchUntil']+1
+                    for x in restored_views),'旧档恢复、双端原价或基础研究到期回放不符')
+    for item in result:
+        if item['id'] in ('C03','SYS42','MD30','FN003','POOL02','POOL11','FD176','FD177'):
+            item['restoredMatchProof']=restored_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

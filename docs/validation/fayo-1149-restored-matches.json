@@ -1,0 +1,46 @@
+{
+  "day": "2026-12-21",
+  "scope": "partial close scan replayed in legacy format",
+  "views": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "stamp": "历史快照",
+      "quantRows": 50,
+      "until": 1797818696347,
+      "expiredAt": 1797818696348,
+      "status": "restored-legacy",
+      "verified": 13,
+      "liveCertified": false
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "stamp": "历史快照",
+      "quantRows": 50,
+      "until": 1797818696347,
+      "expiredAt": 1797818696348,
+      "status": "restored-legacy",
+      "verified": 13,
+      "liveCertified": false
+    }
+  ],
+  "asOf": 1797845530555,
+  "codes": [
+    "002045",
+    "002724",
+    "600797",
+    "002268",
+    "002467",
+    "002642",
+    "002197",
+    "002119",
+    "002017",
+    "000721",
+    "000572",
+    "002031",
+    "000678"
+  ],
+  "sha256": "e6c5078ece98ca5e51221ff27dbcf99621f5e4f923f00e1b526aac6357eba41f",
+  "pushCalls": 0
+}

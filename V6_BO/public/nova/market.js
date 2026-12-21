@@ -9,7 +9,7 @@ import {computeOscillators} from './muse-oscillators.mjs';
 import {stockCloseBinding,closeStockUrl,checkCloseStock,checkStockMarks} from './stock-close-binding.mjs';
 import {createPoolEvidence,originalRules,ruleCard} from './pool-evidence.mjs';
 import {mountFourteen} from './close-fourteen.mjs';
-import {verifiedArchiveBreadth,retainedReviewUrl,checkedPage,closeUrl,digestUrl,digestFacts,bindScan,quantResearchClock,matchScopeText,reconciledQuantStages,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,sectorFacts,scanFacts,scanOmissionFacts} from './close-scan-panel.mjs';
+import {verifiedArchiveBreadth,retainedReviewUrl,checkedPage,closeUrl,digestUrl,digestFacts,bindScan,quantResearchClock,matchScopeText,reconciledQuantStages,completeQuantInputs,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,sectorFacts,scanFacts,scanOmissionFacts} from './close-scan-panel.mjs';
 import {writeWatch,validWatchList} from './account-write.mjs';
 import {SCAN_STAGE_LABELS as stages} from './producer-review-contract.mjs';
 import {historicalCandleChart as chart} from './historical-candle-chart.mjs';
@@ -2145,6 +2145,21 @@ function aggregatePoolFacts(entry,target,closeSnapshot,now){
   data.hasMore?'还有后续页':null].filter(Boolean).join(' · ')+day;
 }
 
+// A paged publication is evidence of an earlier scan. Its quotes and receipt
+// belong together even when the shared stock detail has advanced.
+export function matchSnapshotFacts(data,now=Date.now()){
+ const clock=quantResearchClock(data,now);
+ const restored=['restored','restored-legacy'].includes(data.archiveStatus);
+ const historical=restored||data.marketFrozen===true||data.isSnapshot===true||data.snapshotRetained===true||data.stale===true||clock?.state==='expired';
+ const label=historical?'历史快照':'研究快照';
+ const cutoff=Number.isSafeInteger(data.asOf)&&data.asOf>0&&data.asOf<=now?dateTime(data.asOf):'待核对';
+ return {label,historical,lines:[
+  '六条件 · '+label+' · '+matchScopeText(data),
+  '批次 '+(data.snapshotId||data.stockSnapshotVersion||'待核验')+' · 扫描时间 '+cutoff+' · 原交易日 '+(data.snapshotDay||'待核验'),
+  '扫描范围完整 '+(data.completeForScope===false?'否':data.completeForScope===true&&data.scanCoverage?.completeForScope===true&&reconciledQuantStages(data.scanCoverage)&&completeQuantInputs(data.scanCoverage)?'是（限六条件）':'待核验'),
+  (historical?'历史记录仅供核对':clock?.text||'未核实即时性')+'。命中价来自原快照，个股详情可能已有更新。不可用于即时确认。'
+ ],expiry:!historical&&clock?.state==='research'?{deadline:clock.deadline,message:'命中快照研究期限已到，请重新读取。'}:null};
+}
 export function checkMatchPage(data,offset){
  const issue=liveMatchPageIssue(data);
  if(data.ok!==true||issue||data.offset!==offset||data.limit!==50)throw Error(issue?.issue||'命中页位置与本次请求不符');

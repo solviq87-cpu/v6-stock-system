@@ -2970,6 +2970,13 @@ window.TIANSHU_CLUES = [
               if(i>=0&&!seen[i]){seen[i]=1;pool.idx.push(i);}
             });
             poolOutcome(pool,base,sharedState);
+            if(pool.receipt||id==="quant"&&base.scanCoverage){
+              pool.match=nativeMarket.matchSnapshotFacts(base);
+              pool.readout=pool.match.lines.concat(pool.readout||[]);
+              pool.fresh=pool.match.label;
+              pool.stale=pool.match.historical;
+              expiry=pool.match.expiry;
+            }
             pool.expiry=expiry;
             if(pending){
               pool.missingReasons=nativeMarket.momentumReasons(pending);
@@ -5278,6 +5285,7 @@ async function renderPools(append){
   var env=await TianShuAPI.opportunities(p.id,state,prior&&prior.nextCursor,current,prior?.receipt);
   if(!current())return; /* 晚响应不得覆盖新选择 */
   if(env.status==="error"){
+    if(prior&&env.data?.status==="snapshot-changed")return renderPools();
     $("#poolStamp").textContent=env.error.code==="READ_ONLY"?"仅编辑可见":"读取失败";if(!prior)$("#poolList").textContent=env.error.message;
     $("#poolStamp").className="stamp error";
     $("#poolSrc").textContent="数据入口 TianShuAPI.opportunities('"+p.id+"') · "+env.error.message;
@@ -5295,9 +5303,10 @@ async function renderPools(append){
     (pool.note&&!pool.verifiedEmpty?" · "+pool.note:""):pool.note||"暂无可核实结果，缺少完整扫描范围或完成回执";
   $("#poolList").innerHTML=pool.idx.length?pool.idx.map(function(si){
     var ev=pool.evidence&&pool.evidence[si],quote=STOCKS[si];
-    var row=ev&&Object.assign({},ev,{price:quote.price,pct:quote.pct,quoteAt:quote.quoteAt,
+    var row=pool.match?ev:ev&&Object.assign({},ev,{price:quote.price,pct:quote.pct,quoteAt:quote.quoteAt,
       quoteSource:quote.quoteSource,quoteConflict:quote.quoteConflict});
-    return swipeCard(si,{row:row,poolName:pool.name+"池",extraTag:pool.stale?"<span class='tag red'>结果已过期</span>":""});
+    return swipeCard(si,{row:row,poolName:pool.name+"池",extraTag:pool.match?
+      "<span class='tag amber'>"+(pool.match.historical?"历史命中":"研究命中")+" · 非即时确认</span>":pool.stale?"<span class='tag red'>结果已过期</span>":""});
   }).join(""):"<div class='state-box'>"+esc(emptyReason)+"</div>";
   if(pool.observations?.length){
     var observations=document.createElement("section");
@@ -5334,7 +5343,10 @@ async function renderPools(append){
   }
   if(pool.nextCursor){
     var more=document.createElement("button");more.className="btn";more.textContent="继续加载 "+pool.idx.length+" / "+pool.count;
-    more.onclick=function(){renderPools(true)};$("#poolList").appendChild(more);
+    more.onclick=async function(){
+      more.disabled=true;
+      try{await renderPools(true)}finally{if(more.isConnected)more.disabled=false}
+    };$("#poolList").appendChild(more);
   }
   $("#poolStamp").textContent=!pool.idx.length?(pool.verifiedEmpty?"零命中":pool.outcome?.state==="not-run"?"未运行":"未判定"):pool.stale?"历史快照":
     (TIANSHU_CONFIG.mode==="live"?"ready · live":"ready · 演示");
@@ -5343,15 +5355,21 @@ async function renderPools(append){
   $("#poolSrc").textContent="数据入口 TianShuAPI.opportunities('"+pool.id+"') · 池："+pool.name+
     " · 角色 "+pool.role+" · 新鲜度 "+pool.fresh+" · 已显示 "+pool.idx.length+" · 扫描 "+(pool.scanned??"范围未提供")+" · 来源时点 "+(env.sourceAt||"未提供")+
     (pool.preseal?" · "+pool.preseal:"")+(pool.stale?" · 过期结果仅供参考，不作实时依据":"")+" · 左右滑动看选中证据，点行情面看个股详情";
+  if(pool.match&&pool.idx.length){
+    $("#poolStamp").textContent=pool.match.label;
+    $("#poolStamp").className="stamp warn";
+  }
   if(pool.missingReasons&&pool.idx.length){
     $("#poolStamp").textContent="部分未判定";
     $("#poolStamp").className="stamp warn";
   }
+  if(prior)signal=poolController.signal;
   if(pool.expiry&&signal){
     const {createExpiryRepaint}=await import("/nova/ui.js");
     if(!current()||signal.aborted)return;
     const expire=()=>{
-      if(!current()||signal.aborted)return;
+      if(lastPool!==pool||signal.aborted)return;
+      ++poolReqSeq;
       lastPool=null;
       $("#poolList").textContent=pool.expiry.message;
       $("#poolSrc").textContent=pool.name+" · 本批已过期";

@@ -14,3 +14,23 @@ for(const key of ['intraday','wash']){
   assert.equal(poolExpiry(key,{},until),null);
  });
 }
+
+test('six-rule receipts distinguish a dated archive from a current research window',async()=>{
+ const {matchSnapshotFacts}=await import('../public/nova/market.js');
+ const scanCoverage={stockSnapshotAt:at,stockSnapshotVersion:'b'.repeat(64),baseResearchUntil:until,
+  quoteUse:'base-research-only',canTrade:false,canNotify:false,completeForScope:false};
+ const batch={asOf:at+1,scanCoverage,completeForScope:false};
+ const active=matchSnapshotFacts(batch,until);
+ assert.equal(active.label,'研究快照');
+ assert.equal(active.expiry.deadline,until+1);
+ assert.match(active.lines.join(' '),/扫描范围完整 否/);
+ for(const archiveStatus of ['restored','restored-legacy']){
+  const saved=matchSnapshotFacts({...batch,archiveStatus},until);
+  assert.equal(saved.label,'历史快照');
+  assert.equal(saved.expiry,null);
+ }
+ assert.equal(matchSnapshotFacts(batch,until+1).historical,true);
+ const partial=matchSnapshotFacts({...batch,completeForScope:true},until);
+ assert.match(partial.lines.join(' '),/扫描范围完整 待核验/);
+ assert.equal(matchSnapshotFacts({...batch,asOf:until+1},until).expiry,null);
+});
