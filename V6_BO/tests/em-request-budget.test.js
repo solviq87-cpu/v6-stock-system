@@ -1018,3 +1018,39 @@ test('focus dispatch witness follows the selected Tencent or curl response after
   assert.equal(dispatches.get(row),epoch+h.starts[1].at);
  }
 });
+
+test('a drifting repair window preserves displaced quotes and never reopens the intact tail',async()=>{
+ for(const variant of ['shift','shorter','conflict']){
+  const requests=[];
+  const h=fixture({respond:url=>{
+   const page=Number(new URL(url).searchParams.get('pn'));
+   requests.push(page);
+   const repair=page===1&&requests.length>1;
+   const start=page===2?101:repair?(variant==='shorter'?99:2):1;
+   const end=page===2?101:repair?(variant==='shorter'?100:101):99;
+   const diff=Array.from({length:end-start+1},(_,i)=>({
+    f12:String(start+i).padStart(6,'0'),f14:'fixture',f124:epoch/1000,
+    f2:variant==='conflict'&&repair&&start+i===2?12:10
+   }));
+   return {body:JSON.stringify({data:{total:101,diff}})};
+  }});
+  const repairs=[];
+  const job=h.api.fetchAllStocksEM({probeFirst:true,scope:new Set(['000001','000002','000100','000101']),
+   onBatch:(_,m)=>{if(m.repairRound)repairs.push([m.repairRound,...m.newCodes]);}});
+  await h.advance(30000);
+  assert.deepEqual(repairs,[[1,'000100']]);
+  const rows=await job,byCode=new Map(rows.map(r=>[r.code,r]));
+  assert.equal(rows.length,101,variant);
+  assert.equal(byCode.size,101);
+  assert.deepEqual(requests,[1,2,1]);
+  assert.equal(byCode.get('000001').receivedAt,epoch);
+  assert.equal(byCode.get('000101').receivedAt,epoch+1000);
+  assert.equal(byCode.get('000100').receivedAt,epoch+2000);
+  if(variant==='conflict'){
+   const disputed=byCode.get('000002');
+   assert.equal(disputed.sourceConflict,true);
+   assert.equal(disputed.canNotify,false);
+   assert.deepEqual(Array.from(disputed.quoteConflictEvidence,r=>r.price),[10,12]);
+  }
+ }
+});

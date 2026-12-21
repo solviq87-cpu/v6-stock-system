@@ -519,7 +519,7 @@ def build():
     proofs.update(dict.fromkeys(observe_tasks, observe_file))
     # IDs in the old 390 but in neither 307 nor E43 have already left the
     # development queue. Carry them as integration candidates until verified.
-    trading = {'MD15', 'MD16', 'MD36', 'FD137', 'FD182', 'FD200', 'FD229'}
+    trading = {'MD14', 'MD15', 'MD16', 'MD36', 'FD137', 'FD182', 'FD200', 'FD229'}
     require(trading <= (external | (tasks.keys() - signed - todo)), '交易时段候选缺乏开发记录')
     problems = {'RT033': ['GET 诊断与 POST 权限分开核验，见 access'],
                 'RT046': ['模拟账本只核对原双账只读回包，不作为实盘'],
@@ -3613,6 +3613,8 @@ def build():
             status,reason=1,'洗盘读取与重算已接同批板块校验、候选行及未判定数量。12/21 全批 5574 只回放，量价初选 574 只，按原值剔除市值不足 75 只，499 只缺板块归属。待同日热度和真实入选行、数量逐值集成。'
         elif k=='FD238':
             status,reason=1,'双宽编辑重算与分价已接，真实动量批缺原生涨速，无可核对的入选行。待接入有效涨速并实测同批独立报价。'
+        elif k=='MD14':
+            status,reason=2,'增量历史、缺页补采和去重已集成。5574 条原始历史回放仅补 3 页，重启后相同收盘快照。待自然盘中同一名册实测断档、补回和发布时效。'
         elif k in trading:
             status, reason = 2, '待自然盘中时效或同批报价'
         elif k in external or k in outside:
@@ -5196,6 +5198,17 @@ def build():
     for item in result:
         if item['id'] in ('C03','POOL04','POOL20','FD225','FD226','FD234','FD235','FD238','FD243','FD244','FD251','FD252'):
             item['capitalBoundaryProof']=cap_file
+    _,shared_page=receipt('shared-history')
+    repair_page_file,repair_page=receipt('page-repair')
+    require(repair_page['inputHash']==lookup['inputHash'] and repair_page['source']=='tencent'
+            and repair_page['live'] is False and repair_page['state']=='historical-snapshot'
+            and repair_page['pages']==56 and repair_page['requests']==59 and repair_page['repeated']==[7,24,44]
+            and repair_page['affected']==[[7,'returned',99],[24,'empty',0],[44,'no-winner',0],
+                                         [7,'returned',1],[24,'returned',100],[44,'returned',100]]
+            and repair_page['publications']==1 and repair_page['recovered']==5574
+            and repair_page['snapshot']==shared_page['snapshot'] and repair_page['counts']==shared_page['counts'],
+            '补页去重、重启回读与原双端扫描不一致')
+    next(x for x in result if x['id']=='MD14')['pageRepairProof']=repair_page_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

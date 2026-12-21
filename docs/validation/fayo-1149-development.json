@@ -60,8 +60,8 @@
   "exclusiveCounts": {
     "正式签收": 716,
     "候选完成": 242,
-    "已完成开发、等待集成": 117,
-    "已完成开发、等待交易时段验证": 10,
+    "已完成开发、等待集成": 116,
+    "已完成开发、等待交易时段验证": 11,
     "仍需实际开发": 80,
     "外部条件阻断": 64
   },
@@ -74,8 +74,8 @@
   },
   "counts": {
     "已完成开发及验证": 958,
-    "已完成开发、等待集成": 117,
-    "已完成开发、等待交易时段验证": 10,
+    "已完成开发、等待集成": 116,
+    "已完成开发、等待交易时段验证": 11,
     "仍需实际开发": 80,
     "外部条件阻断": 64
   },
@@ -303,7 +303,6 @@
         "MD08",
         "MD10",
         "MD13",
-        "MD14",
         "MD18",
         "MD26",
         "SYS03",
@@ -9775,8 +9774,8 @@
     {
       "id": "MD14",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成",
+      "state": 3,
+      "basis": "增量历史、缺页补采和去重已集成。5574 条原始历史回放仅补 3 页，重启后相同收盘快照。待自然盘中同一名册实测断档、补回和发布时效。",
       "sharedHistoryProof": [
         "fayo-1149-shared-intake.json",
         "fayo-1149-shared-history.json"
@@ -9794,7 +9793,8 @@
       "historyWindowProof": "fayo-1149-history-window.json",
       "historyConflictProof": "fayo-1149-history-conflict.json",
       "historyVolumeProof": "fayo-1149-history-volume.json",
-      "historyClockConflictProof": "fayo-1149-history-observation-conflict.json"
+      "historyClockConflictProof": "fayo-1149-history-observation-conflict.json",
+      "pageRepairProof": "fayo-1149-page-repair.json"
     },
     {
       "id": "MD15",

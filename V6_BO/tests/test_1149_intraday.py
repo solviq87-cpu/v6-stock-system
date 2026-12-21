@@ -69,6 +69,15 @@ class SessionEvidence(unittest.TestCase):
         diag=dict(focusRuntime=dict(isolated=False,readAt=now),backoff=dict(focusQuotes=dict(tencent=dict(asOf=now,currentSession=period))))
         inspect=m['inspect_market']
         self.assertEqual(set(inspect(state,diag,now)),{'MD15','MD16','MD36','FD137'})
+        initial=dict(provider='eastmoney',page=7,startedAt=now-1900,attemptEndedAt=now-1600,outcome='empty')
+        repair=dict(initial,startedAt=now-1500,attemptEndedAt=now-1100,outcome='returned',
+                    repairRound=1,returned=2,newSymbols=1,recoveredAtPublication=1)
+        a['batchTimings']=[initial,repair]
+        self.assertEqual(inspect(state,diag,now)['MD14']['pages'][0]['repair'],repair)
+        for error in [dict(page=8),dict(recoveredAtPublication=0),dict(newSymbols=0),
+                      dict(startedAt=now-1700),dict(attemptEndedAt=now)]:
+            a['batchTimings']=[initial,dict(repair,**error)]
+            self.assertNotIn('MD14',inspect(state,diag,now))
         timing['advancedReceived5To10']=0
         a['base10m']['backupRecovered']=2
         self.assertEqual(set(inspect(state,diag,now)),{'MD16','FD137'})

@@ -21,7 +21,7 @@ ZONE=ZoneInfo('Asia/Shanghai')
 POOLS={'FD182':'quant-picks','FD200':'auction-resonance','FD229':'intraday-strong'}
 RECOMPUTE={'FD191':('quant','quant-picks'),'FD209':('auction','auction-resonance'),
            'FD238':('intraday','intraday-strong')}
-IDS=['FN029','FD137',*POOLS,'MD15','MD16','MD36']
+IDS=['FN029','FD137',*POOLS,'MD14','MD15','MD16','MD36']
 
 
 def session(at):
@@ -90,6 +90,24 @@ def inspect_market(state,diag,now):
     if (s and counts(s['absent'],s['returned'],b['primaryEligible'],b['backupRecovered']) and
         s['absent']+s['returned']==n and b['primaryEligible']+b['backupRecovered']<=b['eligible']):
         found['MD15']=dict(ref,expected=n,source=s,base10m=b)
+        pages={}
+        repaired=[]
+        for t in a.get('batchTimings') or []:
+            page=t.get('page')
+            if t.get('provider')!='eastmoney' or not counts(page) or not 1<=page<=60: continue
+            start,end=t.get('startedAt'),t.get('attemptEndedAt')
+            if not counts(start,end) or not a['startedAt']<=start<=end<=a['publishedAt']: continue
+            if not t.get('repairRound'):
+                pages[page]=t
+                continue
+            prior=pages.get(page)
+            new,used=t.get('newSymbols'),t.get('recoveredAtPublication')
+            if (prior and prior['attemptEndedAt']<=start and t['repairRound'] in (1,2) and
+                    t.get('outcome')=='returned' and counts(new,used,t.get('returned')) and
+                    0<used<=new<=t['returned']<=100):
+                repaired.append(dict(initial=prior,repair=t))
+        if repaired and sum(r['repair']['recoveredAtPublication'] for r in repaired)<=b['primaryEligible']:
+            found['MD14']=dict(ref,expected=n,source=s,base10m=b,pages=repaired)
     return found
 
 
@@ -215,6 +233,8 @@ def collect(page,root,base,password,live,seconds,*,recompute=False):
             if 'FD137' in batch and a['snapshotVersion']!=version:
                 version=a['snapshotVersion']
                 # Capture whole receipts; never combine counts from two roster versions.
+                # Preserve the first successful repair with its own snapshot and roster.
+                if 'MD14' in batch and 'MD14' not in found:found['MD14']=batch['MD14']
                 if 'MD15' in batch or 'MD15' not in found:
                     for key in ['MD15','MD16','FD137']:
                         if key in batch:found[key]=batch[key]

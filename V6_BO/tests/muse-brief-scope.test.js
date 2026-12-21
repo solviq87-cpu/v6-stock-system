@@ -289,6 +289,10 @@ test('Muse batch receipts show local timing differences, preserve raw clocks and
  const queue='计算排队耗时',first='开始读日线至首条有日线的判定',comparison='首条有日线的判定与末组返回相比';
  const positive=read();
  assert.match(positive,/第 1 批 · eastmoney 第 2 页 · 有返回 · 提交 12 条/);
+ const repaired=read({repairRound:1,newSymbols:4,recoveredAtPublication:3});
+ match(repaired,'补页新增证券','4');
+ match(repaired,'同名册发布时初筛有效','3');
+ assert.doesNotMatch(positive,/补页新增证券/);
  match(positive,'首条有日线的判定','10:00:00.130');
  match(positive,'末组日线返回','10:00:00.430');
  match(positive,queue,'15 毫秒');

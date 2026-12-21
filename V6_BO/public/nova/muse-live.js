@@ -2267,7 +2267,8 @@ function acquisitionPanel(){
  const timing=Array.isArray(a.batchTimings)&&a.batchTimings.length?
   '<details id="batchTiming"><summary>逐批时点 · 北京时间</summary><p>批次开始含排队，收到时点取本批最晚接收记录。整轮发布前等待包含其他批次的取数和处理，不等于策略排队。整轮发布 '+instant(a.publishedAt)+'。</p>'+
   a.batchTimings.map((t,i)=>'<h4>第 '+(i+1)+' 批 · '+text(t.provider)+(t.page?' 第 '+num(t.page)+' 页':'')+' · '+(outcomes[t.outcome]||'')+' · 提交 '+num(t.returned)+' 条'+(t.failed?' · 计算异常':'')+'</h4>'+
-   kv([['批次开始',instant(t.startedAt)],['请求结束',instant(t.attemptEndedAt)],['原响应记录数',num(t.sourceRows)],['原报价范围',instant(t.firstQuoteAt)+' 至 '+instant(t.lastQuoteAt)],['收到',instant(t.receivedAt)],
+   kv([...(t.repairRound?[['补页轮次',num(t.repairRound)],['补页新增证券',num(t.newSymbols)],['同名册发布时初筛有效',num(t.recoveredAtPublication)]]:[]),
+       ['批次开始',instant(t.startedAt)],['请求结束',instant(t.attemptEndedAt)],['原响应记录数',num(t.sourceRows)],['原报价范围',instant(t.firstQuoteAt)+' 至 '+instant(t.lastQuoteAt)],['收到',instant(t.receivedAt)],
        ['进入计算队列',instant(t.enqueuedAt)],['开始处理',instant(t.workStartedAt)],['计算排队耗时',elapsed(t.enqueuedAt,t.workStartedAt)],
        ['日线开始读取',instant(t.historyStartedAt)],['日线读取组数',num(t.historyGroups)],['末组日线返回',instant(t.historyCompletedAt)],
        ['批内初筛状态',({inactive:'本轮未启用批内判定',pending:'未取得读取证据','quote-blocked':'报价用途或时效未通过',read:'已有策略读取时点',failed:'计算异常'})[t.screening]||'未记录'],

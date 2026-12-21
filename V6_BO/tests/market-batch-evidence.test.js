@@ -716,3 +716,19 @@ test('MD07 MD12 duplicate primary receipts retain the newest clock and all same-
   assert.equal(prepared.has(q.code),!blocked);
  }
 });
+
+test('page repair credit follows only the matching primary tick through same-roster publication',async()=>{
+ const rows=[0,1,2,3].map(n=>quote('60000'+n,{quoteSource:'eastmoney'}));
+ const codes=rows.map(x=>x.code),roster={codes:new Set(codes),day:'2026-11-16',sha256:version,receivedAt:at};
+ const work=stage({sessionAt:()=>({day:"20261116",openDay:true})});
+ await work.onBatch(rows,{provider:'eastmoney',page:2,repairRound:1,newCodes:codes.slice(1),startedAt:at,attemptEndedAt:at});
+ await work.finish();
+ work.onPrimary(rows,roster,at,at,'returned');
+ const final=[rows[0],rows[1],{...rows[2],sourceConflict:true},{...rows[3],quoteSource:'tencent'}];
+ const timing=(target,time=at)=>work.commit(final,version,time,target).result.batchTimings[0];
+ assert.equal(timing(roster).newSymbols,3);
+ assert.equal(timing(roster).recoveredAtPublication,1);
+ assert.equal(timing({...roster}).recoveredAtPublication,undefined);
+ assert.equal(timing(roster,at+600001).recoveredAtPublication,0);
+ assert.equal(timing(roster).newCodes,undefined);
+});

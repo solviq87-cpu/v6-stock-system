@@ -191,7 +191,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
  const staged=new Map(),startedAt=clock();
  let batches=0,errors=0,firstReceivedAt=null,lastReceivedAt=null;
  let attempt=null;
- const batchTimings=[];
+ const batchTimings=[],repairs=new Map();
  function onPrimary(rows,roster,start,end,outcome){
   if(!Array.isArray(rows)||!(roster?.codes instanceof Set)||!Number.isSafeInteger(start)||start<startedAt||
     !Number.isSafeInteger(end)||end<start||!['failed','returned','circuit-held','admission-held'].includes(outcome)||
@@ -309,6 +309,15 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    startedAt:meta.startedAt??null,receivedAt:receipts.length?Math.max(...receipts):meta.receivedAt??null,enqueuedAt,
    workStartedAt:null,historyStartedAt:null,historyCompletedAt:null,historyGroups:0,
    strategyReadAt:null,firstDecisionAt:null,firstHistoryDecisionAt:null,completedAt:null};
+  if(meta.provider==='eastmoney'&&[1,2].includes(meta.repairRound)&&Array.isArray(meta.newCodes)){
+   const added=new Set(meta.newCodes);
+   timing.repairRound=meta.repairRound;
+   timing.newSymbols=0;
+   for(const q of snapshot)if(added.has(q.code)&&q.quoteSource==='eastmoney'&&!repairs.has(q.code)){
+    repairs.set(q.code,{q,index:batchTimings.length});
+    timing.newSymbols++;
+   }
+  }
   batchTimings.push(timing);
   if(!snapshot.length){timing.enqueuedAt=null;return;}
   const previous=pending;
@@ -391,6 +400,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    expected:roster.codes.size,checkedAt:at,maxAgeMs:BASE_QUOTE_MAX_AGE_MS,
    eligible:0,expired:0,unverified:0,missingPct:0,priorReceipt:0,
    primaryEligible:primary?0:null,backupRecovered:primary?0:null};
+  if(base&&primary)for(const t of result.batchTimings)if(t.repairRound)t.recoveredAtPublication=0;
   const disputedSpeeds=new Set();
   const inputs=result.baseInputs=result.listings?{sameRound:0,complete:0,missingSpeed:0}:null;
   const {completeDiscoveryFields}=require('./monitor-capacity');
@@ -430,7 +440,15 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
      else{
       base.eligible++;
       if(!Number.isFinite(row.pct))base.missingPct++;
-      if(primary&&row.quoteSource==='eastmoney')base.primaryEligible++;
+      if(primary&&row.quoteSource==='eastmoney'){
+       base.primaryEligible++;
+       const repair=repairs.get(code);
+       if(repair&&sameTick(repair.q,row)&&sameTick(first,row)&&Number.isFinite(row.pct)){
+        const t=result.batchTimings[repair.index];
+        if(t.startedAt>=primary.start&&t.startedAt<=row.receivedAt&&row.receivedAt<=t.attemptEndedAt&&t.attemptEndedAt<=primary.end)
+         t.recoveredAtPublication++;
+       }
+      }
       if(primary&&row.quoteSource==='tencent'&&row.receivedAt>=primary.end&&first!==null&&
         !(first?.quoteSource==='eastmoney'&&baseQuoteEligibility(first,primary.end).eligible&&Number.isFinite(first.pct)))
         base.backupRecovered++;

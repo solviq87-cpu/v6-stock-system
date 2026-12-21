@@ -406,7 +406,7 @@ async function fetchAllStocksEM() {
   let total = 0, cursor = 0, consecutiveFailures = 0, stopped = false;
   // A local outage stops this sweep, retaining earlier receipts for the
   // fallback. Supplier denials and unavailable cooldown state still propagate.
-  async function loadPage(i,timeout,attempts,probe=false){
+  async function loadPage(i,timeout,attempts,probe=false,repairRound=0){
     const startedAt=Date.now();
     let data;
     try{data=await getPaged(EM_PAGE_URL(i+1),timeout,attempts);}
@@ -419,13 +419,13 @@ async function fetchAllStocksEM() {
         e?.rejectedBeforeStart===true?'admission-held':null;
       if(held&&stream?.partial)stream.partial.probeHeld=held;
       if(stream?.scope&&stream.onBatch)await stream.onBatch([],{provider:'eastmoney',page:i+1,startedAt,
-        receivedAt:null,attemptEndedAt:Date.now(),outcome:held||(e?.code==='MARKET_RESTRICTED'?'restricted':'failed')});
+        ...(repairRound?{repairRound,newCodes:[]}:{}),receivedAt:null,attemptEndedAt:Date.now(),outcome:held||(e?.code==='MARKET_RESTRICTED'?'restricted':'failed')});
       if(e?.restrictionOrigin==='transport-circuit'){stopped=true;return;}
       if(probe||e?.code==='MARKET_RESTRICTED')throw e;
       if((!total||i<Math.ceil(total/100))&&++consecutiveFailures>=4)stopped=true;
       return;
     }
-    return recordPage(i,data,startedAt);
+    return recordPage(i,data,startedAt,repairRound);
   }
   const validCode=c=>typeof c==='string'&&/^\d{6}$/.test(c);
   const observed=new Map(),witnesses=new Map();
@@ -441,10 +441,12 @@ async function fetchAllStocksEM() {
     }
     throw error;
   }
-  const recordPage = (i, j, startedAt) => {
+  const recordPage = (i, j, startedAt, repairRound) => {
+    const added=repairRound?new Set():null;
     const receivedAt=Date.now();
     const receipt=(rows,outcome)=>stream?.scope&&stream.onBatch?
       stream.onBatch(rows,{provider:'eastmoney',startedAt,receivedAt,page:i+1,attemptEndedAt:receivedAt,outcome,
+        ...(added?{repairRound,newCodes:rows.filter(r=>added.has(r.code)).map(r=>r.code)}:{}),
         sourceRows:Array.isArray(j?.data?.diff)?j.data.diff.length:null}):undefined;
     if (j && (invalidSpotPayload(j)||invalidSpotPayload(j.data))) {
       if(++consecutiveFailures>=4)stopped=true;
@@ -459,6 +461,7 @@ async function fetchAllStocksEM() {
       const changed=new Set();
       for(const row of batch){
         const previous=observed.get(row.code);
+        if(!previous)added?.add(row.code);
         if(!previous||tick(row)>tick(previous)){witnesses.delete(row.code);observed.set(row.code,row);}
         else if(tick(row)===tick(previous)&&!previous.sourceConflict){
           const pair=duplicateEvidence(witnesses,previous,row);
@@ -469,8 +472,11 @@ async function fetchAllStocksEM() {
         }
         if(previous!==observed.get(row.code))changed.add(row.code);
       }
-      const ids=new Set(batch.map(x=>x.code));
-      if(!pages[i]||ids.size>=pages[i].size)pages[i]=ids;
+      // Sorted pages can shift between attempts. Keep every observed identity,
+      // including rows displaced by a shorter repair. The per-code book above
+      // still owns timestamps, supplements and conflict resolution.
+      const ids=pages[i]??=new Set();
+      for(const row of batch)ids.add(row.code);
       consecutiveFailures = 0;
       if(stream?.scope&&stream.onBatch){
         // Only new winners from this page. A repair may supersede an
@@ -499,6 +505,11 @@ async function fetchAllStocksEM() {
     i=>loadPage(i,5000,2),CONC,{singleAttempt:true,observe:_batchObserved,
       admit:i=>!stopped&&(!total||i<Math.ceil(total/100))&&left()>=2000}).catch(restricted);
 
+  // A cross-page overlap after repair is harmless only when the unique
+  // count agrees and every expected page contributed its required scope.
+  const covered=()=>total>0&&total<=EM_PAGES*100&&observed.size===total&&
+    pages.slice(0,Math.ceil(total/100)).every((ids,i)=>ids&&ids.size>=Math.min(100,total-i*100));
+
   // ② 串行补漏（最多 2 轮，只补真正需要的页，超预算就收工）
   for (let round = 0; round < 2 && left() > 2000 && !stopped; round++) {
     const needPages = total ? Math.min(EM_PAGES, Math.ceil(total / 100)) : EM_PAGES;
@@ -511,10 +522,10 @@ async function fetchAllStocksEM() {
       if((expected!==null&&ids.size<expected)||Array.from(ids).some(code=>assigned.has(code)))miss.push(i);
       for(const code of ids)assigned.add(code);
     }
-    if (!miss.length) break;
+    if (!miss.length || covered()) break;
     for (const i of miss) {
-      if (left() < 1500 || stopped) break;
-      await loadPage(i,6000,3).catch(restricted);
+      if (left() < 1500 || stopped || covered()) break;
+      await loadPage(i,6000,3,false,round+1).catch(restricted);
       await delay(60);
     }
   }
@@ -525,7 +536,7 @@ async function fetchAllStocksEM() {
   const now=Date.now();
   const rows = out.map(row=>batchQuoteAtPublication(row,now));
   console.error('[em] 东财全A分页：拿到 ' + rows.length + '/' + (total || '?') + ' 条');
-  if (rows.length >= FULL_MIN_OK && total===rows.length && !stopped) saveUniverse(rows.map(x => x.code));
+  if (rows.length >= FULL_MIN_OK && covered() && !stopped) saveUniverse(rows.map(x => x.code));
   return rows;
 }
 
