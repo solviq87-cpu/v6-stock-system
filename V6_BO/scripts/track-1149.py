@@ -2274,6 +2274,23 @@ def build():
             day='2026-12-21',evaluatedAt=1797832765956,minHits=6,candidates=59,withoutInputs=58,evaluated=1,
             undecided=1,reported=0,retained=1,passed=[],unresolved=[dict(code='002583',missing=[6,7,8,12,14])],
             canTrade=False,canNotify=False,canTrain=False),'十四条件缺数不得判为排除或归入精选池')
+    file225,d225=receipt('inputs225')
+    r225=d225['publication']
+    h225=d225['history']
+    require(d225['rawHash']=='c557dd7d79afb9dee44b39c225a40f6e507c22bb074845cd7d4e3efac49c5df4'
+        and d225['live'] is False and d225['pushCalls']==0 and d225['overlappingPosts']==4 and d225['scans']==1
+        and d225['roles']==['edit','view'] and d225['itemsPerPage']==434
+        and r225['source']=='myrules' and r225['day']=='2026-12-21' and r225['evaluatedAt']==1797834216586
+        and r225['candidates']==59 and r225['evaluated']==r225['retained']==len(h225)==31
+        and r225['withoutInputs']==len(r225['inputGaps'])==28 and r225['undecided']==len(r225['unresolved'])==27
+        and r225['reported']==4 and r225['minHits']==6 and all(r225[k] is False for k in ('canTrade','canNotify','canTrain'))
+        and r225['passed']==[dict(code=c,hits=6,known=8) for c in ('300674','600571','603232','688225')]
+        and len({r['code'] for r in h225+r225['inputGaps']})==59
+        and {r['code'] for r in h225}=={r['code'] for r in r225['passed']+r225['unresolved']}
+        and all(r['src']=='tx' and r['bars']>=60 and 0<r['at']<=r225['evaluatedAt']
+                and re.fullmatch('[a-f0-9]{64}',r['hash']) for r in h225)
+        and collections.Counter(r['reason'] for r in r225['inputGaps'])==d225['reasons']==dict(held=26,session=1,absent=1),
+        '重叠请求、日线来源、十四条件分母或缺口不符')
     file199,d199=receipt('auction199')
     counts199={r['code']:len((r['ticks'] or {}).get('bars',[])) for r in d199['rows']}
     require(d199['total']==43 and not d199['finalOutcomeVerified'] and sorted(counts199.values())==[0,9,9]+[11]*8
@@ -3037,7 +3054,8 @@ def build():
                     for r in failure90['rows']),'板块来源异常和归档读取未分列')
     partial['FN082']=failure_file
     partial['FN081']=directory_read_file
-    partial.update(dict.fromkeys(['SYS06','STR01'],file224))
+    partial['SYS06']=file224
+    partial['STR01']=file225
     partial['RT082']=file153
     partial.update(dict.fromkeys(['C34','RT041','RT097','RT098'],recover_file))
     partial.update(dict.fromkeys(['RT003','RT019','RT049'],action_file))

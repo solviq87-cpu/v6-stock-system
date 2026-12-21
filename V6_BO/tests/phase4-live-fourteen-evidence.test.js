@@ -594,3 +594,34 @@ test('dated statement supplements are bound to their original revision, without 
  result.statementEvidence.roePct.updatedDate='2026-11-27';
  assert.match(display()[0],/未采信/);
 });
+
+test('the same fourteen-rule board shares in-flight work and releases on failure',async()=>{
+ const state={},other={};
+ let runs=0;
+ const start=async()=>{runs++;throw Error('provider unavailable')};
+ const first=gate.sharedScan(state,start);
+ assert.equal(gate.sharedScan(state,start),first);
+ assert.equal(await gate.sharedScan(other,async()=>42),42);
+ await assert.rejects(first,/provider unavailable/);
+ assert.equal(runs,1);
+ assert.equal(await gate.sharedScan(state,async()=>7),7);
+});
+
+test('fourteen-rule gaps preserve the daily evidence gate and cannot overlap evaluated securities',async()=>{
+ const {ruleGapLines}=await import('../public/nova/fourteen-receipt.mjs');
+ const check=(bars,m)=>gate.historyGap(code,bars,m,date,now);
+ assert.equal(check(rows,meta()),null);
+ assert.equal(check([],meta()),'absent');
+ assert.equal(check(rows.slice(-55),meta()),'short');
+ assert.equal(check(rows.slice(0,-1),meta()),'session');
+ assert.equal(check(rows,meta({cacheLayer:'held-after-source-failure'})),'held');
+ assert.equal(check(rows,meta({cacheLayer:'partial-source'})),'partial');
+ assert.equal(check(rows,meta({snapshot:{code:'600002'}})),'identity');
+ assert.equal(check(rows,meta({snapshot:{receivedAt:now+1}})),'invalid');
+ const gap={code,reason:'held'};
+ assert.equal(ruleGapLines([gap],1,[]).length,1);
+ assert.equal(ruleGapLines([gap],1,[code]),null);
+ assert.equal(ruleGapLines([gap,gap],2,[]),null);
+ assert.equal(ruleGapLines([{...gap,reason:'unverified'}],1,[]),null);
+ assert.equal(ruleGapLines([],1,[]),null);
+});

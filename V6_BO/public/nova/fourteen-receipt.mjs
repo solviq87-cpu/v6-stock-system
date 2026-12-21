@@ -16,6 +16,21 @@ export function ruleCoverage({candidates,evaluated,withoutInputs,undecided,count
     evaluated+withoutInputs!==candidates||undecided+count>evaluated)return null;
  return {excluded:evaluated-undecided-count,pending:withoutInputs+undecided};
 }
+const reasons={identity:'证券标识冲突',absent:'未取得日线',session:'日线交易日不符',short:'日线不足 60 根',
+ partial:'回源窗口缩短',held:'仅有保留值',invalid:'日线证据校验失败',worker:'输入任务未返回'};
+export function ruleGapLines(gaps,total,knownCodes){
+ if(gaps===undefined)return total?['原批次未留存逐股缺口原因']:[]; // legacy publication
+ if(!Array.isArray(gaps)||gaps.length!==total||gaps.length>120)return null;
+ const seen=new Set(knownCodes),groups=new Map();
+ for(const gap of gaps){
+  if(typeof gap?.code!=='string'||!/^\d{6}$/.test(gap.code)||seen.has(gap.code)||
+     typeof gap.reason!=='string'||!Object.hasOwn(reasons,gap.reason))return null;
+  seen.add(gap.code);
+  if(!groups.has(gap.reason))groups.set(gap.reason,[]);
+  groups.get(gap.reason).push(gap.code);
+ }
+ return [...groups].map(([reason,codes])=>reasons[reason]+' · '+codes.length+' 只 · '+codes.join('、'));
+}
 export function originalRules(p,now=Date.now()){
  if(!safe(p)||p.error||p.pending||p.ok===false||p.retrospective||!dated(p.date)||!stamp(p.evaluatedAt)||p.evaluatedAt>now||day(p.evaluatedAt)!==p.date||
     p.canTrade!==false||p.canNotify!==false||!unique(p.all)||!unique(p.items)||p.all.length>120||
@@ -45,6 +60,7 @@ export function originalRules(p,now=Date.now()){
  }
  if(seen.pass>p.count||seen.unknown>p.undecided||seen.fail>p.evaluated-p.count-p.undecided)return null;
  const records=new Map(p.all.map(r=>[r.code,r]));
+ if(!ruleGapLines(p.inputGaps,p.withoutInputs,records.keys()))return null;
  if(p.items.some(x=>{
   const r=records.get(x.code);
   return !safe(x)||!r?.pass||x.pass!==true||['name','price','evaluatedAt','tradeDate','hits','known','unknown','inputSource','quoteAt','receivedAt','verdict']

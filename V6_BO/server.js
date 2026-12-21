@@ -13884,6 +13884,10 @@ async function lhbMapCached() {
 }
 
 async function computeMyRules(limitN) {
+  return require('./src/core/live-fourteen-evidence').sharedScan(S,()=>runFourteenScan(limitN));
+}
+
+async function runFourteenScan(limitN) {
   const inputGate = require('./src/core/live-fourteen-evidence');
   const targetDate = latestTradeDate();
   const phase=at=>at<Date.parse(targetDate+'T15:00:00+08:00')?0:at<Date.parse(targetDate+'T15:10:00+08:00')?1:2;
@@ -13909,8 +13913,8 @@ async function computeMyRules(limitN) {
     const receipt={};
     const rows = await klineRows(c.code,60,{receipt});
     const meta=receipt.meta,bar=meta?.snapshot;
-    if (!inputGate.usableKline(rows,meta,targetDate,Date.now(),measureSession)||
-        [bar?.code,bar?.symbol].some(code=>code!=null&&code!==c.code)) return null;
+    const gap=inputGate.historyGap(c.code,rows,meta,targetDate,Date.now(),measureSession);
+    if(gap)return {gap};
     const secName = (c.sector && c.sector !== '未知') ? c.sector : sectorOfStock({ code: c.code, name: c.name });
     const sector = inputGate.projectSector(secName, S.sectors, S.ztBySector, S.ztDay,
       S.ztReviewPoolMeta, targetDate, Date.now(), MYRULES.DEFAULTS.secZtMin);
@@ -13936,13 +13940,21 @@ async function computeMyRules(limitN) {
       aucTicks: inputGate.projectTicks(ticks, c.code, targetDate, Date.now()),
     };
   }, 8);
-  const list = built.filter(Boolean);
+  const list=[],inputGaps=[];
+  for(const [index,c] of cands.entries()){
+    const result=built[index];
+    if(result?.stock)list.push(result);
+    else inputGaps.push({code:c.code,reason:result?.gap||'worker'});
+  }
   // A failed/lagging K-line read or a new session is not a confirmed empty scan.
   if (!list.length || latestTradeDate() !== targetDate) {
     staleMark('myrules', 'held');
     return S.myrules;
   }
   const r = MYRULES.scan(list, {});
+  if(r.all.length!==list.length){
+    staleMark('myrules','held');return S.myrules;
+  }
   const evaluatedAt=Date.now(),inputs=new Map();
   // Never publish rows read across a closing auction or finality boundary.
   if(phase(evaluatedAt)!==started||latestTradeDate()!==targetDate){
@@ -13956,7 +13968,7 @@ async function computeMyRules(limitN) {
   }
   S.myrules = {
     evaluatedAt,evaluated:r.all.length,undecided:r.all.filter(x=>x.verdict==='unknown').length,
-    candidates:cands.length,withoutInputs:cands.length-list.length,
+    candidates:cands.length,withoutInputs:inputGaps.length,inputGaps,
     date: targetDate, generatedDate: NP.localDate(), time: new Date().toLocaleTimeString('zh-CN'),
     observationMode: evaluatedAt < Date.parse(targetDate+'T15:10:00+08:00') ? 'intraday-research' : 'dated-research',
     canTrade: false, canNotify: false,
@@ -27150,15 +27162,21 @@ function handle(req, res, u, body) {
     let mrTok = '';
     try { mrTok = req.method === 'POST' ? ((JSON.parse(body || '{}') || {}).token || '') : ((u.searchParams && u.searchParams.get('token')) || ''); } catch {}
     if (!requireEditor(res, mrTok, req)) return;
-    const _send = () => json(res, { ok: true, date: S.myrules.date, time: S.myrules.time, count: S.myrules.count || 0, scanned: S.myrules.scanned || 0, items: S.myrules.items || [], all: S.myrules.all || [] });
-    if (req.method === 'POST') {
-      (async () => {
-        try { await computeMyRules(120); } catch (e) { console.error('[myrules] 扫描失败:', e && e.message); }
-        _send();
-      })();
-      return;
-    }
-    return _send();
+    res.setHeader('Cache-Control','private, no-store');
+    const send=record=>{
+      if(res.destroyed||res.writableEnded||!requireEditor(res,mrTok,req))return;
+      if(!record?.evaluatedAt||record!==S.myrules)
+        return json(res,{ok:false,error:'未取得可核对的十四条件批次',count:null,scanned:null,items:[],all:[]},req);
+      const {date,time,count,scanned,items,all,evaluatedAt,evaluated,undecided,candidates,withoutInputs,inputGaps}=record;
+      return json(res,{ok:true,date,time,count,scanned,items,all,evaluatedAt,evaluated,undecided,candidates,withoutInputs,inputGaps,
+        canTrade:false,canNotify:false},req);
+    };
+    if(req.method==='GET')return send(S.myrules);
+    const before=S.myrules;
+    return computeMyRules(120).then(record=>send(record===before?null:record),error=>{
+      console.error('[myrules] 扫描失败:',error?.message);
+      send(null);
+    });
   }
   // 手动触发全市场K线补齐（日常由定时任务自己跑，这是万一没跑到时的兜底入口）
   // 全市场趋势扫描：手动触发，看学习模型在全市场挑出来的都是些什么票

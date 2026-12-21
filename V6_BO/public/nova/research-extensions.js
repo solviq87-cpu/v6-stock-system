@@ -1,4 +1,4 @@
-import {ruleCoverage} from './fourteen-receipt.mjs';
+import {ruleCoverage,ruleGapLines} from './fourteen-receipt.mjs';
 import {riskCloseCoverageFacts} from './risk-audit.mjs';
 import {bindScan,matchedCloseMarket} from './close-scan-panel.mjs';
 import {scanScoreLines} from './scan-score-readout.mjs';
@@ -92,12 +92,15 @@ function publishedFourteen(r,readAt){
       !x.missing.length||x.missing.some((v,i)=>!count(v)||v<1||v>14||i>0&&v<=x.missing[i-1]))||
     new Set([...unresolved,...r.passed].map(x=>x.code)).size!==unresolved.length+r.passed.length))
    return note('十四条件未判定明细与原批次不一致，已隐藏该批统计。');
+ const gaps=ruleGapLines(r.inputGaps,r.withoutInputs,[...r.passed,...(unresolved||[])].map(x=>x.code));
+ if(!gaps)return note('十四条件缺输入明细与原批次不一致，已隐藏该批统计。');
  return h('details',{class:'fy-details','data-rule-publication':r.day},
   h('summary',{},'十四条件独立研究批次 · '+r.day+' · 逐股核对通过 '+r.passed.length+' 只 · 待核 '+coverage.pending+' 只'),
   facts([['原始计算',dateTime(r.evaluatedAt)],['原始候选',r.candidates],['缺输入',r.withoutInputs],
    ['已评估',r.evaluated],['原判通过',r.reported],['原判排除',coverage.excluded],['未判定',r.undecided],['留存明细',r.retained],
    ['未留存明细',r.evaluated-r.retained],['最低命中项数',r.minHits],['计算版本',r.evaluatorVersion]]),
   note('此批独立于精选池。缺输入和评估未判定均不计入排除。仅列保留明细，不用于即时确认、收益或训练。'),
+  ...gaps.map(line=>h('p',{'data-rule-gap':'true'},line)),
   ...(unresolved||[]).map(x=>h('p',{'data-rule-unresolved':x.code},x.code+' · 未判定 · 缺条件 '+x.missing.join('、'))),
   ...r.passed.map(x=>h('p',{'data-rule-pass':x.code},x.code+' · 命中 '+x.hits+' / 可判 '+x.known)),
   h('a',{href:'/nova/index.html#/opportunities/conditions'},'打开十四条件，按计算时间核对原始判据'));

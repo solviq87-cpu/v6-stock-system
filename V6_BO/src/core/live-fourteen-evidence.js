@@ -82,6 +82,28 @@ function projectAuction(snapshot,code,date,now){
  if(e.quoteAt<open||e.quoteAt>=end)return null;
  return {auctionAmount:e.amount,auctionPct:e.pct};
 }
+// All producers publish to the same board. A timer and a manual read
+// must see the same in-flight batch; release its slot even on rejection.
+const activeScans=new WeakMap();
+function sharedScan(state,start){
+ const pending=activeScans.get(state);
+ if(pending)return pending;
+ const task=Promise.resolve().then(start).finally(()=>activeScans.delete(state));
+ activeScans.set(state,task);
+ return task;
+}
+
+function historyGap(code,rows,meta,date,now,session){
+ const snapshot=meta?.snapshot;
+ if([snapshot?.code,snapshot?.symbol].some(id=>id!=null&&id!==code))return 'identity';
+ if(!Array.isArray(rows)||!rows.length)return 'absent';
+ if(rows.at(-1)?.date!==date||meta?.targetDate!==date)return 'session';
+ if(rows.length<60)return 'short';
+ if(meta.cacheLayer==='partial-source')return 'partial';
+ if(!['memory','disk','source'].includes(meta.cacheLayer))return 'held';
+ return usableKline(rows,meta,date,now,session)?null:'invalid';
+}
+
 function usableKline(rows,meta,date,now,session){
  if(!bounds(date,now)||!Array.isArray(rows)||rows.length<60||rows.at(-1)?.date!==date||meta?.targetDate!==date||
   !['memory','disk','source'].includes(meta.cacheLayer))return false;
@@ -516,4 +538,4 @@ function usableBoardReceipt(value,cutoff){
    dailyEvidenceAvailable(x,cutoff)&&!rejected(x)&&
    (x.receivedAt==null||stamp(x.receivedAt)&&x.receivedAt<=cutoff));
 }
-module.exports={retainedPoolRow,usableBoardReceipt,delayedCloseMeasures,marketCloseMeasures,archivedDailyMeasures,supplementalDailyReview,closeReview,seatEvidence,projectStock,projectSector,projectAuction,usableKline,projectTicks};
+module.exports={sharedScan,historyGap,retainedPoolRow,usableBoardReceipt,delayedCloseMeasures,marketCloseMeasures,archivedDailyMeasures,supplementalDailyReview,closeReview,seatEvidence,projectStock,projectSector,projectAuction,usableKline,projectTicks};
