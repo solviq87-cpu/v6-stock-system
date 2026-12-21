@@ -578,7 +578,7 @@ function paperMaintenance(ctx,host,key,account,reload,focusMaintenance){
       let receipt;
       try{receipt=await request(ctx,'/api/paper',{method:'POST',body});}
       catch(error){
-        if(kind!=='repairPositions'&&kind!=='archivePhantomTrades')throw error;
+        // Any maintenance action may already have committed before transport failed.
         if(!ctx.signal?.aborted)await reload();
         // Account readback remounts the tab and removes its review dialog.
         return {tone:'error',msg:scope+' · '+(error.message||'未取得维护回执')+'。请核对最新账本，勿重复提交。'};

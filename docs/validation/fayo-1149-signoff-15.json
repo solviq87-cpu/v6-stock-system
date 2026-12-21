@@ -1,0 +1,52 @@
+{
+  "batch": "1149-15",
+  "reviewedCommit": "280713fefa83172b5a14513b79ec89a23deecbf7",
+  "reviewedChangesSHA256": {
+    "V6_BO/public/nova/operations.js": "0f1f25ce731ea7effd98fe69fe3d56f6612cac6f51e9982bf6f0200cc1b1e979",
+    "V6_BO/scripts/verify_paper50.py": "ac1675e8470eac203c5d19b0e54c16f34d8f1ebb704bd8a4c5c65c5a907facaa"
+  },
+  "reviewedAt": "2026-12-21T23:21:54+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "原模拟账户维护，隔离服务初始空账本，未接券商。1440 正常确认，390 模拟触控拦截真实提交响应。非真机，未验证已有异常交易的修复归档。",
+  "impactReview": "核查新版账户回读，模拟盘 B 逐次核对账号、资金、跟踪状态、版本及指纹，A 盘不变。三个动作各只提交一次，显式旧版请求被拒绝。无自动重复提交。",
+  "evidenceSHA256": {
+    "fayo-1149-paper-maintenance.json": "fa00726d8231763c691dc3fbaddabf0a2315f7a96751ad372e80898b21fa988b",
+    "fayo-1149-principal.json": "40978646b85e6cf9e507ae1fcc544a97f4d3f2afe9656c375a32eab66ce0a5d6"
+  },
+  "items": [
+    {
+      "id": "FN035",
+      "subject": "paper.reset · 重置账户 POST /api/paper",
+      "group": "C10",
+      "decision": "正式验收",
+      "finding": "重置 B 盘后现金分别回到 121440、120390，持仓和交易记录为空，策略跟踪开关未变。版本 4 确认，旧指令拒绝。",
+      "evidence": [
+        "fayo-1149-paper-maintenance.json",
+        "fayo-1149-principal.json"
+      ]
+    },
+    {
+      "id": "FN036",
+      "subject": "paper.setInitial · 改本金并清空 POST /api/paper",
+      "group": "C10",
+      "decision": "正式验收",
+      "finding": "变更本金并重新开始，B 盘现金和本金同为 131440、130390，版本 5 和指纹读回一致，回包丢失未重发。",
+      "evidence": [
+        "fayo-1149-paper-maintenance.json",
+        "fayo-1149-principal.json"
+      ]
+    },
+    {
+      "id": "FN037",
+      "subject": "paper.setInitialKeep · 只改本金 POST /api/paper",
+      "group": "C10",
+      "decision": "正式验收",
+      "finding": "保留式修改本金为 121440、120390，现金仍为 500000，版本 3 与指纹一致。另一模拟账户不变。",
+      "evidence": [
+        "fayo-1149-paper-maintenance.json",
+        "fayo-1149-principal.json"
+      ]
+    }
+  ]
+}

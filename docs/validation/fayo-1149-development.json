@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 551,
+  "signed": 554,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-15.json": "3ec42ea8365a2516dc2682efae1c49c82e2711aa717c92d5ddecfc6d76edba1b",
     "fayo-1149-signoff-14.json": "db22797033dfeded3c36c6f9e915c0bc42c8f9fda956de7dfab03d504dfef5bc",
     "fayo-1149-signoff-13.json": "36cf5ee5c8fe036138b2a1946a1f54b8e2ad508a37d40226794c9d4998795470",
     "fayo-1149-signoff-12.json": "83aea0062c4b16ecb6fa2369f5ffc493fc3d5a930ec0ddbd86ca1d17db8f708f",
@@ -19,8 +20,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 551,
-    "候选完成": 392,
+    "正式签收": 554,
+    "候选完成": 389,
     "已完成开发、等待集成": 100,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 114,
@@ -622,7 +623,7 @@
       ]
     }
   },
-  "candidateVerified": 392,
+  "candidateVerified": 389,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -4216,24 +4217,27 @@
     },
     {
       "id": "FN035",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-paper-maintenance.json",
       "state": 1,
-      "basis": "临时原模拟盘双宽编辑、拒绝及版本回读，未连接券商"
+      "basis": "临时原模拟盘双宽编辑、拒绝及版本回读，未连接券商",
+      "signoff": "fayo-1149-signoff-15.json"
     },
     {
       "id": "FN036",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-paper-maintenance.json",
       "state": 1,
-      "basis": "临时原模拟盘双宽编辑、拒绝及版本回读，未连接券商"
+      "basis": "临时原模拟盘双宽编辑、拒绝及版本回读，未连接券商",
+      "signoff": "fayo-1149-signoff-15.json"
     },
     {
       "id": "FN037",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-paper-maintenance.json",
       "state": 1,
-      "basis": "临时原模拟盘双宽编辑、拒绝及版本回读，未连接券商"
+      "basis": "临时原模拟盘双宽编辑、拒绝及版本回读，未连接券商",
+      "signoff": "fayo-1149-signoff-15.json"
     },
     {
       "id": "FN038",

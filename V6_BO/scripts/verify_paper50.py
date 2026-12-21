@@ -20,7 +20,7 @@ AUTHORITY = '/api/research/order-account'
 NOVA = '/nova/index.html#/assets/'
 
 
-def operate(browser, base, password, width, skip_dated_reads=False):
+def operate(browser, base, password, width, skip_dated_reads=False, principal_only=False):
     print('browser width', width, flush=True)
     touch = width < 500
     page = browser.new_page(viewport={'width': width, 'height': 900}, has_touch=touch, service_workers='block')
@@ -116,19 +116,51 @@ def operate(browser, base, password, width, skip_dated_reads=False):
         ('repairPositions','核对并修复仓位',clear_amount,clear_amount),
         ('archivePhantomTrades','归档多余流水',clear_amount,clear_amount),
     ]:
+        if principal_only and action=='repairPositions':
+            assert not errors and len(result)==3
+            return dict(width=width,touch=touch,actions=result,unchanged_other=True,
+                        viewer_anonymous_mutations='rejected',lostReplies=3 if touch else 0,brokerConnected=False)
         if label in ['预览本金调整','改本金并清空记录']:
             controls.locator('input[name=amount]').fill(str(amount))
         hit(controls.get_by_role('button', name=label))
         dialog = page.get_by_role('alertdialog')
-        with page.expect_response(lambda r: r.url==base+PAPER and r.request.method=='POST') as response:
-            hit(dialog.get_by_role('button', name='确认执行'))
-        receipt = response.value.json()
+        count=len(writes)
+        old=check_account(read(),'pre') if principal_only else None
+        if principal_only and touch:
+            # Lose the actual POST response after the isolated server commits.
+            committed=[]
+            def intercept(route):
+                if route.request.method!='POST':
+                    return route.continue_()
+                committed.append(route.fetch().json())
+                route.abort()
+            page.route(base+PAPER,intercept)
+            with page.expect_response(lambda r:r.url==base+PAPER and r.request.method=='GET' and bool(committed)) as fresh:
+                hit(dialog.get_by_role('button',name='确认执行'))
+            page.unroute(base+PAPER,intercept)
+            receipt,=committed
+            assert fresh.value.json()['paper']['pre']['trackingRevision']==receipt['revision']
+            expect(page.get_by_text('请核对最新账本，勿重复提交。',exact=False).first).to_be_visible()
+        else:
+            with page.expect_response(lambda r: r.url==base+PAPER and r.request.method=='POST') as response:
+                hit(dialog.get_by_role('button', name='确认执行'))
+            receipt = response.value.json()
+        if principal_only:
+            assert len(writes)==count+1 and writes[-1]['action']==action
+            assert writes[-1]['expectedRevision']==old['trackingRevision']
+            assert writes[-1]['expectedFingerprint']==old['trackingFingerprint']
+            assert receipt['revision']==old['trackingRevision']+1
         assert receipt['ok'], receipt
         expect(dialog).to_have_count(0)
         data = read()
         current = check_account(data, account_id)
         assert current['cash']==cash and current['initial']==amount and current['enabled'] is False
         assert check_account(data,'pool')==check_account(original,'pool')
+        if principal_only:
+            assert receipt['fingerprint']==current['trackingFingerprint']
+            assert receipt['revision']==current['trackingRevision']
+            assert page.request.post(base+PAPER,headers=auth,data=writes[-1]).json()['ok'] is False
+            assert check_account(read(),'pre')==current
         result[action] = {'receipt':receipt, 'readback':current}
     print('maintenance checked', {k:(v['readback']['cash'],v['readback']['initial']) for k,v in result.items()}, flush=True)
     assert result['repairPositions']['receipt']['changed']==result['archivePhantomTrades']['receipt']['changed']==0
@@ -205,6 +237,7 @@ def main():
     args.add_argument('--out', type=Path, required=True)
     args.add_argument('--width', type=int, action='append')
     args.add_argument('--skip-dated-reads', action='store_true')
+    args.add_argument('--principal-only',action='store_true')
     parsed=args.parse_args()
     results=[]
     for width in (parsed.width or [1440,390]):
@@ -224,7 +257,7 @@ def main():
                                 break
                         except Exception:
                             time.sleep(.25)
-                    results.append(operate(browser,base,password,width,parsed.skip_dated_reads))
+                    results.append(operate(browser,base,password,width,parsed.skip_dated_reads,parsed.principal_only))
                     parsed.out.write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n')
             finally:
                 process.terminate()
