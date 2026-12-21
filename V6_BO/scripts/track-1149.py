@@ -2329,6 +2329,15 @@ def build():
             and path177['classification']=='unknown' and path177['volumeRatio'] is None and not path177['canTrade']
             and round(path177['quantityRatio'],2)==0.84 and round(path177['declineFromPeakPct'],2)==-11.98
             and round(path177['reboundFromTroughPct'],2)==4.12,'原指数窗口、成交量口径或分类状态不一致')
+    partial['SYS30'],soak162=receipt('soak162')
+    for mode,n in [('session',120),('device',140)]:
+        run=soak162[mode]
+        require(soak162['completed'] is False and run['timeout'] and len(run['rows'])==run['samples']==n
+                and run['elapsedSeconds']==run['rows'][-1]['elapsed'] and all(
+                    row['sequence']==i and row['role']==('view' if i%2 else 'edit')
+                    and abs(row['elapsed']-30*i)<5 and row['pageBytes']>0
+                    and all(row[key]==run[key] for key in ('digest','snapshot','sha','pageBytes'))
+                    for i,row in enumerate(run['rows'])),'持续观测缺样或批次变化')
     partial['SYS38'],b178=receipt('boundary178')
     require(b178['before']['roles'][0]['stillVisible'] and
             all(v['prior']=='2026-12-18' and v['snapshot']==d174['historicalOnly']['snapshotId']
