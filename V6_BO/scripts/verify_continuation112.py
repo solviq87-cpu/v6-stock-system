@@ -1,5 +1,5 @@
 """REVIEW04 and REVIEW05. Read preserved native pools without initiating another capture."""
-import json,os,shutil,re
+import hashlib,json,os,shutil,re,sys
 from pathlib import Path
 from verify_pages85 import prepare,wait_for_scan,local_pair,main,expect
 
@@ -7,17 +7,23 @@ def verify(browser,base,password,root):
     editor,viewer,token,visitor,*_=local_pair(browser,base,password)
     events=root/'wash-events'
     events.write_text('')
-    scan=wait_for_scan(editor,base,token)['closeScan']
-    day=scan['day']
+    report=json.loads(Path(os.environ['V6_REVIEW_POOL_FILE']).read_text())['result']
+    archive_only='--archive-only' in sys.argv
+    scan=None if archive_only else wait_for_scan(editor,base,token)['closeScan']
+    day=report['day'] if archive_only else scan['day']
     raw={}
     for kind in ['down','yesterday']:
         source=Path(os.environ['FAYO_REVIEW_PACKETS'])/(day+'.'+kind+'.json')
         raw[kind]=json.loads(source.read_text())
         shutil.copy(source,root/'data/close-review-reports'/source.name)
-    report=json.loads(Path(os.environ['V6_REVIEW_POOL_FILE']).read_text())['result']
     levels={x['symbol']:x['consecutiveLimits'] for x in report['sealed']['records']}
     rows=json.loads((Path(os.environ['FAYO_DATA_ROOT'])/'fayo-history'/(day+'.json')).read_text())['snapshot']['stocks']
     quotes={q['code']:q for q in rows}
+    if archive_only:
+        sessions=json.loads((root/'config/research-calendar-2026.json').read_text())['sessions']
+        prior=max(r['date'] for r in sessions if r['open'] and r['date']<day)
+    else:
+        prior=scan['priorDay']
     paths=[]
     errors=[]
     expect.set_options(timeout=15000)
@@ -30,7 +36,13 @@ def verify(browser,base,password,root):
             p.locator('#view-review [data-pool-review='+target+']').click()
         pair=res.value.json()['result']
         s=pair['supplement']
-        assert pair['day']==day and s['yesterday']['promotion']['previousDay']==scan['priorDay']
+        assert pair['day']==day and s['yesterday']['promotion']['previousDay']==prior
+        assert pair['historicalOnly'] and not pair['canTrade'] and not pair['canNotify']
+        assert pair['sealed']==len(levels) and pair['broken']==len(report['broken']['records'])
+        assert len(pair['items'])==pair['sealed']+pair['broken']
+        for row in pair['items']:
+            q=quotes[row['code']]
+            assert row['price']==q['price'] and row['quoteAt']==q['quoteAt'] and row['name']==q['name']
         panel=p.get_by_role('region',name='原涨停池收盘核对')
         expect(panel.locator('[data-review-pool='+target+']')).to_have_attribute('open','')
         for kind,tag in [('down','REVIEW04'),('yesterday','REVIEW05')]:
@@ -60,10 +72,19 @@ def verify(browser,base,password,root):
                 else:
                     assert ('未晋级' in text)==(x['p']!=x['ztp'])
         code='000656' if role=='edit' else '002045'
+        if archive_only:
+            code=raw['down' if role=='edit' else 'yesterday']['packet']['j']['data']['pool'][0]['c']
         panel.locator(('[data-down-code' if role=='edit' else '[data-prior-code')+'="'+code+'"] button').click()
         expect(p.get_by_role('heading',name=re.compile(code+'$')).first).to_be_visible()
         paths.append(dict(role=role,width=p.viewport_size['width'],target=target,opened=code))
     assert not errors and not events.read_text(),errors
+    if archive_only:
+        def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        return dict(day=day,prior=prior,paths=paths,marketSHA256=sha(Path(os.environ['FAYO_DATA_ROOT'])/'fayo-history'/(day+'.json')),
+            reportSHA256=sha(os.environ['V6_REVIEW_POOL_FILE']),poolReceivedAt=pair['poolReceivedAt'],
+            sealed=pair['sealed'],broken=pair['broken'],checked=len(pair['items']),
+            down=s['down']['count'],priorCount=s['yesterday']['count'],stages=s['yesterday']['promotion']['stages'],
+            packetHashes={k:s[k]['packetHash'] for k in raw},historicalOnly=True,notifications=0)
     return dict(snapshot=scan['snapshotId'],day=day,paths=paths,supplement=s,notifications=0)
 
 if __name__=='__main__':main(verify,prepare)

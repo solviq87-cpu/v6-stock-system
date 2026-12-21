@@ -1,5 +1,5 @@
 """REVIEW02/03/05. Verify the same provider pair from both historical entry points."""
-import json,os,re
+import hashlib,json,os,re,sys
 from pathlib import Path
 from verify_pages85 import prepare,wait_for_scan,local_pair,main,expect
 
@@ -7,9 +7,9 @@ def verify(browser,base,password,root):
     editor,viewer,token,visitor,*_=local_pair(browser,base,password)
     events=root/'wash-events'
     events.write_text('')
-    scan=wait_for_scan(editor,base,token)['closeScan']
+    scan=None if '--archive-only' in sys.argv else wait_for_scan(editor,base,token)['closeScan']
     original=json.loads(Path(os.environ['V6_REVIEW_POOL_FILE']).read_text())['result']
-    day=scan['day']
+    day=scan['day'] if scan else original['day']
     assert original['day']==day and original['poolPair']['compatible']
     source={r['symbol']:r for k in ['sealed','broken'] for r in original[k]['records']}
     rows=json.loads((Path(os.environ['FAYO_DATA_ROOT'])/'fayo-history'/(day+'.json')).read_text())['snapshot']['stocks']
@@ -33,8 +33,10 @@ def verify(browser,base,password,root):
         panel.locator('[data-review-pool='+target+'] summary').click()
         pair=res.value.json()['result']
         assert pair['day']==day and pair['historicalOnly'] and not any(pair[k] for k in ('canTrade','canNotify','decisionUsable','intradayTimeVerified','fullMarketVerified'))
-        expect(panel).to_contain_text('封板率 50/67')
-        assert len(pair['items'])==len(source)==67
+        assert pair['sealed']==len(original['sealed']['records']) and pair['broken']==len(original['broken']['records'])
+        assert pair['sealRate']==pair['sealed']/len(source)
+        expect(panel).to_contain_text(f"封板率 {pair['sealed']}/{len(source)}")
+        assert len(pair['items'])==len(source)
         reasons={r['code']:r for r in original['reasons']}
         for x in pair['items']:
             code=x['code']
@@ -75,6 +77,11 @@ def verify(browser,base,password,root):
         paths.append(dict(role=role,entry='/' if role=='edit' else '/m',focus=target,ladderLink=role=='view',width=p.viewport_size['width'],opened=code))
         print(paths[-1],flush=True)
     assert not errors and not events.read_text(),errors
+    if not scan:
+        return dict(day=day,reportSHA256=hashlib.sha256(Path(os.environ['V6_REVIEW_POOL_FILE']).read_bytes()).hexdigest(),
+                    poolReceivedAt=pair['poolReceivedAt'],sealed=pair['sealed'],broken=pair['broken'],
+                    tiers=pair['tiers'],brokenRows=[x for x in pair['items'] if x['broken']],
+                    historicalOnly=True,paths=paths,notifications=0)
     return dict(snapshot=scan['snapshotId'],pair=pair,paths=paths,notifications=0)
 
 if __name__=='__main__':main(verify,prepare)

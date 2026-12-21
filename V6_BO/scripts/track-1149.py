@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-16.json': '0c98acb2fc7b033068139fe890f14b7d5dbf2474a4c1f884be0ef4081f3bb667',
     'fayo-1149-signoff-15.json': '3ec42ea8365a2516dc2682efae1c49c82e2711aa717c92d5ddecfc6d76edba1b',
     'fayo-1149-signoff-14.json': 'db22797033dfeded3c36c6f9e915c0bc42c8f9fda956de7dfab03d504dfef5bc',
     'fayo-1149-signoff-13.json': '36cf5ee5c8fe036138b2a1946a1f54b8e2ad508a37d40226794c9d4998795470',
@@ -3264,6 +3265,33 @@ def build():
     proofs['C21']=native_file
     move_file,movement=receipt('move-pages')
     proofs['SYS38']=move_file
+    recovered_file,recovered=receipt('pool-recovered')
+    continuation_live_file,continued=receipt('continuation-recovered')
+    decline_file,decline=receipt('down-archive')
+    require(continued['day']==recovered['day']==decline['day']=='2026-12-21' and continued['prior']==pool['day']
+            and continued['historicalOnly'] and recovered['historicalOnly']
+            and continued['reportSHA256']==recovered['reportSHA256']
+            and continued['poolReceivedAt']==recovered['poolReceivedAt']>1797866500240
+            and continued['checked']==117 and continued['sealed']==recovered['sealed']==86
+            and continued['broken']==recovered['broken']==len(recovered['brokenRows'])==31
+            and len({r['code'] for r in recovered['brokenRows']})==31
+            and all(r['day']==continued['day'] and r['broken'] and not r['limitUp'] and r['firstSealTime']
+                    and r['limitUpPrice']>r['price']>0 and abs(r['reportedPct']-r['pct'])<=.011
+                    for r in recovered['brokenRows'])
+            and continued['priorCount']==50 and [(x['level'],x['total'],x['promoted']) for x in continued['stages']]
+                ==[(3,2,1),(2,8,5),(1,40,3)]
+            and continued['notifications']==recovered['notifications']==0
+            and [(x['width'],x['role'],x.get('target',x.get('focus'))) for x in recovered['paths']+continued['paths']]
+                ==[(1440,'edit','REVIEW02'),(390,'view','REVIEW03'),(1440,'edit','REVIEW04'),(390,'view','REVIEW05')],
+            '恢复后的收盘池、逐股原件或晋级人数不符')
+    require(continued['packetHashes']['down']==decline['packetHash'] and not decline['reasonVerified']
+            and len({r['source']['c'] for r in decline['rows']})==len(decline['rows'])==continued['down']==10
+            and all(x['c']==q['code'] and q['quoteSource']=='tencent' and q['tradeDate']==decline['day']
+                and x['p']/1000==q['price'] and abs(q['pct']-x['zdp'])<=.011 and x['days']>0 and x['oc']>=0
+                and x['hybk'] and x['lbt'] and q['quoteAt']<=q['receivedAt']<=decline['knownAt']
+                for r in decline['rows'] for x,q in [(r['source'],r['independent'])]),
+            '跌停归档与独立收盘核对不符')
+    proofs['REVIEW04']=decline_file
     boundary_file,boundary=receipt('runtime-authority')
     require(boundary['status']=='needs-data' and boundary['unchanged'] and boundary['protectedFiles']==23
             and not boundary['modelEnabled'] and boundary['notifications']==0
@@ -3302,6 +3330,9 @@ def build():
             entry['reviewProof'] = link_file
         if k in ('FN005','POOL04','EV08'):
             entry['momentumReadProof']=[file193,file200,native_momentum_file]
+        if k in ('REVIEW02','REVIEW03','REVIEW04','REVIEW05'):
+            entry['recoveredPoolProof']=recovered_file
+            entry['recoveredSupplementProof']=continuation_live_file
         if k in partial:
             entry['reviewProof']=partial[k]
         if k in cache_business:
@@ -3404,6 +3435,8 @@ def build():
             status, reason = 0, '全部关联卡片字段严格符合'
         elif k=='SYS39':
             status,reason=0,'原学习页历史处理与影子代理隔离，正式模型及门槛不变。预检拒绝当前或上次研究权限冲突，未证明实盘效果。'
+        elif k=='REVIEW04':
+            status,reason=0,'两日归档分别 12、10 只。原复盘双入口逐股核对跌停天数、行业、收盘价与开板记录。来源未给出已核实的跌停原因，保留待核，未签收。'
         elif k=='SYS38':
             status,reason=0,'来源异常、日线重用及后台版本更替经原档核对，过期隐藏，冻结记录不追改。仅核治理行为。'
         elif k=='C21':

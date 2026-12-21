@@ -128,7 +128,10 @@ export function checkedSupplement(pair,kind){
   if(!code6(r?.code)||r.day!==day||!Number.isFinite(r.price)||r.price<=0||
      !Number.isFinite(r.pct)||!Number.isFinite(r.reportedPct)||Math.abs(r.pct-r.reportedPct)>.011||
      !Number.isSafeInteger(r.quoteAt)||!Number.isSafeInteger(r.receivedAt)||r.quoteAt>r.receivedAt||
-     r.receivedAt>data.knownAt||r.quoteAt<Date.parse(day+'T15:00:00+08:00'))return failed;
+     // The supplement may arrive later, but its quote must already belong
+     // to the independently checked closing snapshot.
+     r.receivedAt>pair.knownAt||r.quoteAt<Date.parse(day+'T15:00:00+08:00')||
+     r.quoteAt>=Date.parse(day+'T00:00:00+08:00')+86400000)return failed;
  }
  if(kind==='down'){
   const audit=checkPool('REVIEW04',data,day);

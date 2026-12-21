@@ -1,0 +1,49 @@
+{
+  "day": "2026-12-21",
+  "prior": "2026-12-18",
+  "paths": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "target": "REVIEW04",
+      "opened": "603580"
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "target": "REVIEW05",
+      "opened": "000566"
+    }
+  ],
+  "marketSHA256": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+  "reportSHA256": "2cc353053b192cc41f99e9a43c2a763f3dc8e9dd0ef909dd34beb76a3a7bfec4",
+  "poolReceivedAt": 1797866508294,
+  "sealed": 86,
+  "broken": 31,
+  "checked": 117,
+  "down": 10,
+  "priorCount": 50,
+  "stages": [
+    {
+      "level": 3,
+      "total": 2,
+      "promoted": 1
+    },
+    {
+      "level": 2,
+      "total": 8,
+      "promoted": 5
+    },
+    {
+      "level": 1,
+      "total": 40,
+      "promoted": 3
+    }
+  ],
+  "packetHashes": {
+    "down": "f5bbd7bec20d615b93066a60289c1020cfacc0d355c8ee12227467d8e4bd282c",
+    "yesterday": "0a38530d28e2aa52339867af0d99753752523217ac8daa3207d0674ae629d939"
+  },
+  "historicalOnly": true,
+  "notifications": 0
+}

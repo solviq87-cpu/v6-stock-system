@@ -48,6 +48,15 @@ test('one damaged pool cannot erase another or turn absent inputs into zero',asy
  pair.supplement=read();
  assert.equal(checkedSupplement(pair,'down').count,1);
  assert.equal(checkedSupplement(pair,'yesterday').promotion.stages[0].promoted,1);
+ const late=structuredClone(pair);
+ const extra=late.supplement.down;
+ extra.receivedAt=extra.knownAt=at+5000;
+ assert.equal(checkedSupplement(late,'down').count,1);
+ extra.items[0].receivedAt=at+1;
+ assert.ok(checkedSupplement(late,'down').issue);
+ assert.equal(checkedSupplement(late,'yesterday').count,1);
+ late.knownAt=extra.knownAt=extra.items[0].receivedAt=extra.items[0].quoteAt=Date.parse('2026-12-19T00:00:00+08:00');
+ assert.ok(checkedSupplement(late,'down').issue);
  pair.supplement.yesterday.promotion.stages[0].promoted=0;
  assert.ok(checkedSupplement(pair,'yesterday').issue);
  rows[0].price++;

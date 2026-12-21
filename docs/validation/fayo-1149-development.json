@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 554,
+  "signed": 555,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-16.json": "0c98acb2fc7b033068139fe890f14b7d5dbf2474a4c1f884be0ef4081f3bb667",
     "fayo-1149-signoff-15.json": "3ec42ea8365a2516dc2682efae1c49c82e2711aa717c92d5ddecfc6d76edba1b",
     "fayo-1149-signoff-14.json": "db22797033dfeded3c36c6f9e915c0bc42c8f9fda956de7dfab03d504dfef5bc",
     "fayo-1149-signoff-13.json": "36cf5ee5c8fe036138b2a1946a1f54b8e2ad508a37d40226794c9d4998795470",
@@ -20,9 +21,9 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 554,
+    "正式签收": 555,
     "候选完成": 389,
-    "已完成开发、等待集成": 100,
+    "已完成开发、等待集成": 99,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 114,
     "外部条件阻断": 64
@@ -35,8 +36,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 943,
-    "已完成开发、等待集成": 100,
+    "已完成开发及验证": 944,
+    "已完成开发、等待集成": 99,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 114,
     "外部条件阻断": 64
@@ -144,7 +145,6 @@
         "R16",
         "R19",
         "R23",
-        "REVIEW04",
         "REVIEW08",
         "MD25",
         "EV15"
@@ -8826,6 +8826,8 @@
     {
       "id": "REVIEW02",
       "signed": false,
+      "recoveredPoolProof": "fayo-1149-pool-recovered.json",
+      "recoveredSupplementProof": "fayo-1149-continuation-recovered.json",
       "reviewProof": "fayo-1149-source-review.json",
       "proof": "fayo-1149-pool-review.json",
       "state": 1,
@@ -8833,22 +8835,30 @@
     },
     {
       "id": "REVIEW03",
-      "signed": false,
+      "signed": true,
+      "recoveredPoolProof": "fayo-1149-pool-recovered.json",
+      "recoveredSupplementProof": "fayo-1149-continuation-recovered.json",
       "proof": "fayo-1149-pool-review.json",
       "state": 1,
-      "basis": "原复盘中心双入口，东财封板50只、炸板17只均与腾讯同日收盘逐股核对。涨停原因单列同花顺，首末封与开板按厂商原报。限专题池及历史口径，不认证盘中时点或全市场覆盖。"
+      "basis": "原复盘中心双入口，东财封板50只、炸板17只均与腾讯同日收盘逐股核对。涨停原因单列同花顺，首末封与开板按厂商原报。限专题池及历史口径，不认证盘中时点或全市场覆盖。",
+      "signoff": "fayo-1149-signoff-16.json"
     },
     {
       "id": "REVIEW04",
       "signed": false,
+      "recoveredPoolProof": "fayo-1149-pool-recovered.json",
+      "recoveredSupplementProof": "fayo-1149-continuation-recovered.json",
       "reviewProof": "fayo-1149-closing-continuation.json",
-      "state": 2,
-      "basis": "原代码完整待集成",
+      "proof": "fayo-1149-down-archive.json",
+      "state": 1,
+      "basis": "两日归档分别 12、10 只。原复盘双入口逐股核对跌停天数、行业、收盘价与开板记录。来源未给出已核实的跌停原因，保留待核，未签收。",
       "supplierWaitEvidence": "fayo-1149-close-supplier-budget.json"
     },
     {
       "id": "REVIEW05",
       "signed": false,
+      "recoveredPoolProof": "fayo-1149-pool-recovered.json",
+      "recoveredSupplementProof": "fayo-1149-continuation-recovered.json",
       "reviewProof": "fayo-1149-pool-review.json",
       "proof": "fayo-1149-closing-continuation.json",
       "state": 1,
