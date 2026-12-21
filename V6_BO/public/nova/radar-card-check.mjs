@@ -239,3 +239,22 @@ export function radarItemFacts(r,date){
   ...r.items.map(x=>x.code+' · 首次发现 '+at(x.firstDiscoveredAt)+' · 记录 '+at(x.observedAt)+' · 修订 '+x.revision+' · '+
     ({unknown:'待核验',invalid:'已失效',waiting:'等待确认',conflict:'来源冲突',observed:'原条件确认'}[x.kind]||'待核验'))];
 }
+
+// Only a contiguous pair of recorded changes for the same signal proves
+// confirmation followed by invalidation. This does not attribute a cause.
+export function recordedInvalidation(row,date,asOf,from=0){
+ if(!row||!symbol(row.code)||!hash(row.rootSignalId)||!hash(row.stateEvidenceId)||
+    row.canTrade!==false||!stamp(asOf)||!Number.isSafeInteger(row.revision)||!stamp(row.observedAt)||row.observedAt>asOf||!Array.isArray(row.history))return null;
+ const valid=e=>stamp(e?.at)&&stamp(e.quoteAt)&&e.quoteAt>=from&&e.quoteAt<=e.at&&
+    e.at-e.quoteAt<=15000&&e.at<=row.observedAt&&chinaDay(e.quoteAt)===date&&chinaDay(e.at)===date&&
+    Number.isSafeInteger(e.revision)&&e.revision>0&&e.revision<=row.revision&&
+    Number.isFinite(e.price)&&e.price>0&&hash(e.signalId)&&!rejected(e);
+ for(let i=row.history.length-1;i>0;i--){
+  const a=row.history[i-1],b=row.history[i];
+  if(a?.kind==='observed'&&b?.kind==='invalid'&&valid(a)&&valid(b)&&a.signalId===b.signalId&&
+     b.at>a.at&&b.quoteAt>a.quoteAt&&b.revision===a.revision+1&&
+     Array.isArray(b.eventTypes)&&b.eventTypes.includes('invalidated'))
+    return {confirmedAt:a.at,invalidAt:b.at,elapsedMs:b.at-a.at,fromQuoteAt:a.quoteAt,toQuoteAt:b.quoteAt,fromPrice:a.price,toPrice:b.price};
+ }
+ return null;
+}

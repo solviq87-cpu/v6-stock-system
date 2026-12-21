@@ -633,3 +633,30 @@ test('R10 user price conditions override an inconsistent public flag in streams,
   assert.equal(rows[0].publicMarketDiscovery,false);
  }
 });
+
+test('18.a links confirmed and invalidated revisions only to the matching quote path',async t=>{
+ const {recordedInvalidation}=await import('../public/nova/radar-card-check.mjs');
+ const {dispatchIntegrated}=await import('../public/nova/muse-integration-hub.mjs');
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ r.observe({signals:[signal(base)],quotes:[quote(base)]});
+ f.advance(1000);
+ const last={...quote(f.clock()),price:9};
+ r.observe({signals:[signal(base)],quotes:[last],newsReview:()=>({status:'blocked'})});
+ const restored=createOpportunityRadar({...f,canWrite:()=>false});
+ const row=restored.view({day,quotes:[last]}).items[0];
+ const check=x=>recordedInvalidation(x,day,f.clock());
+ assert.equal(check(row)?.elapsedMs,1000);
+ for(const patch of [{revision:4},{quoteAt:base-17000},{signalId:'f'.repeat(64)},{eventTypes:[]}])
+  assert.equal(check({...row,history:[row.history[0],{...row.history[1],...patch}]}),null);
+ const p={pattern:'limit-reversal',source:'journal',code:row.code,day,firstKnownAt:f.clock(),decisionAt:f.clock(),
+  limitUpPrice:11,limitDownPrice:9,claimedType:'sky-to-floor',radarRow:Object.fromEntries(['code','revision','rootSignalId','stateEvidenceId','observedAt','history','canTrade'].map(k=>[k,row[k]])),
+  path:[{at:base-3000,price:11},{at:base-500,price:10},{at:base+500,price:9}]};
+ const review=patch=>dispatchIntegrated('18.A',{...p,...patch});
+ const result=review({});
+ assert.equal(result.state,'partial');assert.equal(result.canTrade,false);
+ assert.equal(result.evidence.signalFlip,true);
+ assert.equal(result.evidence.transition.elapsedMs,1000);
+ for(const patch of [{radarRow:null},{radarRow:{...p.radarRow,code:'600002'}},
+    {path:p.path.map((x,i)=>i===1?{...x,price:10.01}:x)}])
+  assert.equal(review(patch).evidence.signalFlip,null);
+});

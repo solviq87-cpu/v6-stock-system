@@ -3753,6 +3753,20 @@ def build():
     for item in result:
         if item['id']=='C38':
             item['receiverSettingsEvidence']=[receiver_file,pass_file]
+    path_file,path_controls=receipt('path-controls')
+    require(path_controls['scope']=='manual-engineering-example' and path_controls['realMarket'] is False
+            and path_controls['pushCalls']==0 and len(path_controls['views'])==10,
+            '盘中工程对照不得计作真实行情')
+    for width in (1440,390):
+        examples=[x for x in path_controls['views'] if x['width']==width]
+        require([x['task'] for x in examples]==['15.A','15.A','18.A','18.A','18.A']
+                and '范围为指数、个股' in examples[0]['text']
+                and all('未判定' in examples[i]['text'] for i in (1,2,4))
+                and '先触涨停后触跌停' in examples[3]['text'] and '信号状态变化未判定' in examples[3]['text'],
+                '分时窗口或触板顺序复算有误')
+    for item in result:
+        if item['id'] in ('15.a','18.a'):
+            item['engineeringControls']=path_file
     whole=dict(read=sum(v=='已读取' for v in observed['routes'].values()),
                exactFields=sum(r[3]=='ok' for r in observed['fields']))
     require(whole==observed['totals'],'单次总计与页面不符')

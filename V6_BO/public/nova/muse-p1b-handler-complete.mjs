@@ -4,9 +4,10 @@
 // codeComplete=true 只表示给定结构化输入时标题语义可由本代码完全判定；
 // acceptance 恒 not-formally-accepted，真实回包/后端执行/真机/签收归外部。
 import {payloadRejection} from './muse-wiring-state.mjs';
+import {MOD060302_SPECS} from './muse-semantics-mod060302.mjs';
 import {quotaGate} from './takeover-01.mjs';
 import {validateBars,receiptTransition} from './takeover-02.mjs';
-import {screenSources,cacheGet,sectorMove,calcSpeed,scheduleDue} from './takeover-03.mjs';
+import {screenSources,cacheGet,sectorMove,scheduleDue} from './takeover-03.mjs';
 import {concentration,sellableQty,tradeCost,regressionVerdict} from './takeover-04.mjs';
 import {noLookahead} from './takeover-05.mjs';
 import {maskSensitive,auditRecord,backupManifest,configConflict,idempotency} from './takeover-06.mjs';
@@ -24,6 +25,18 @@ function out(id,state,evidence={},missing=[]){
 const ok=(id,ev)=>out(id,'code-complete',ev);
 const bad=(id,ev,missing)=>out(id,'rejected',ev,missing);
 const unk=(id,missing,ev={})=>out(id,'unknown',ev,missing);
+
+// Both the candidate hub and the research review must use the same
+// time-ordered evidence. Offline review cannot certify a trading signal.
+function intradayReview(id,p){
+  const check=MOD060302_SPECS[id].check({id},p);
+  if(check.state==='missing'){
+    if(id==='15.a'&&!Object.keys(p).length)return bad(id,{},['index','sector','stock']);
+    return unk(id,check.computed?.missingFields??[check.reason]);
+  }
+  if(check.state!=='partial')return bad(id,{},[check.reason]);
+  return {...out(id,'partial',check.computed),codeComplete:false,level:'partial',canTrade:false,canNotify:false};
+}
 
 // FLOW 全链标识：逐编号阶段对写死，样本/代码/冻结哈希三键同源、时序不倒退
 const FLOW_STAGES={
@@ -312,14 +325,7 @@ const HANDLERS={
     return ok('FN112',{advancers,decliners,flat,
       breadth:advancers+decliners?advancers/(advancers+decliners):null});
   },
-  '15.a'(p){ const miss=[];const drops={};
-    for(const k of ['index','sector','stock']){
-      const s=arr(p?.[k]);if(!s||s.length<2){miss.push(k);continue;}
-      const speed=calcSpeed(s,p.windowMs??60000,p.now);
-      if(speed.kind==='missing')miss.push(k+'-series');else drops[k]=speed.value;}
-    const plunge=Object.values(drops).length===3&&Object.values(drops).every(v=>v<0);
-    return miss.length?bad('15.a',{drops},miss):ok('15.a',{drops,plunge});
-  },
+  '15.a'(p){return intradayReview('15.a',p);},
   MD33(p){ const r=validateBars(p?.bars,p?.code);const miss=[];
     if(!r.ok)miss.push('bars');
     if(!str(p?.source)||!str(p?.asOfDate))miss.push('source-date');
@@ -393,15 +399,7 @@ const HANDLERS={
     if(p?.fieldsComplete!==true)miss.push('fields-complete');
     return miss.length?bad('MD13',{due,coverage},miss):ok('MD13',{due,coverage});
   },
-  '18.a'(p){ const {open,high,low,close,limitUp,limitDown}=p??{};
-    if(![open,high,low,close,limitUp,limitDown].every(v=>fin(v)&&v>0))
-      return unk('18.a',['ohlc-limits']);
-    const near=(a,b)=>Math.abs(a-b)/b<=0.001;
-    const kind=near(high,limitUp)&&near(close,limitDown)?'tian-di-ban'
-      :near(low,limitDown)&&near(close,limitUp)?'di-tian-ban':'none';
-    const rangePct=(high-low)/open*100;
-    return ok('18.a',{kind,rangePct,signalFlip:kind!=='none'});
-  },
+  '18.a'(p){return intradayReview('18.a',p);},
   SYS41(p){ const r=concentration(p?.positions,p?.netAssets);const miss=[];
     if(r.kind==='missing')miss.push('concentration-input');
     if(fin(p?.hedgeWeightPct)&&(p.hedgeWeightPct<0||p.hedgeWeightPct>100))miss.push('hedge-weight');

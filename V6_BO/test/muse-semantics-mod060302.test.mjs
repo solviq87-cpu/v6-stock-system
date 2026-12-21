@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { MOD060302_SPECS } from '../public/nova/muse-semantics-mod060302.mjs';
 import { C329_BINDINGS } from '../public/nova/muse-wiring-runtime.mjs';
 
+const INTRADAY = Date.parse("2026-12-18T10:00:00+08:00");
 const NOW = 1797600000000;
 const study = pattern => ({ pattern, source: 'hist', firstKnownAt: NOW - 1000, decisionAt: NOW });
 
@@ -263,18 +264,18 @@ const CASES = {
       { stage: 'pool-entry', sampleId: 'smp1', code: '600000', at: NOW }] },
   ],
   '15.a': [
-    { ...study('intraday-plunge'), windowMs: 60000, now: NOW, dropThresholdPct: 2,
+    { ...study('intraday-plunge'), windowMs: 60000, now: INTRADAY, dropThresholdPct: 2,
       claimedDownScopes: ['index', 'stock'], series: [
-        { scope: 'index', points: [{ at: NOW - 30000, price: 100 }, { at: NOW, price: 97 }] },
-        { scope: 'sector', points: [{ at: NOW - 30000, price: 100 }, { at: NOW, price: 99.5 }] },
+        { scope: 'index', points: [{ at: INTRADAY - 30000, price: 100 }, { at: INTRADAY, price: 97 }] },
+        { scope: 'sector', points: [{ at: INTRADAY - 30000, price: 100 }, { at: INTRADAY, price: 99.5 }] },
         { scope: 'stock', code: '600000', points: [
-          { code: '600000', at: NOW - 30000, price: 10 }, { code: '600000', at: NOW, price: 9.6 }] }] },
-    { ...study('intraday-plunge'), windowMs: 60000, now: NOW, dropThresholdPct: 2,
+          { code: '600000', at: INTRADAY - 30000, price: 10 }, { code: '600000', at: INTRADAY, price: 9.6 }] }] },
+    { ...study('intraday-plunge'), windowMs: 60000, now: INTRADAY, dropThresholdPct: 2,
       claimedDownScopes: ['sector'], series: [
-        { scope: 'index', points: [{ at: NOW - 30000, price: 100 }, { at: NOW, price: 97 }] },
-        { scope: 'sector', points: [{ at: NOW - 30000, price: 100 }, { at: NOW, price: 99.5 }] },
+        { scope: 'index', points: [{ at: INTRADAY - 30000, price: 100 }, { at: INTRADAY, price: 97 }] },
+        { scope: 'sector', points: [{ at: INTRADAY - 30000, price: 100 }, { at: INTRADAY, price: 99.5 }] },
         { scope: 'stock', code: '600000', points: [
-          { code: '600000', at: NOW - 30000, price: 10 }, { code: '600000', at: NOW, price: 9.6 }] }] },
+          { code: '600000', at: INTRADAY - 30000, price: 10 }, { code: '600000', at: INTRADAY, price: 9.6 }] }] },
   ],
   '15.b': [
     { claimedWithinBudget: true,
@@ -290,10 +291,10 @@ const CASES = {
   '18.a': [
     { ...study('limit-reversal'), code: '600000', day: '2026-12-18',
       limitUpPrice: 11, limitDownPrice: 9, claimedType: 'sky-to-floor',
-      path: [{ at: NOW, price: 11 }, { at: NOW + 60000, price: 10 }, { at: NOW + 120000, price: 9 }] },
+      path: [{ at: INTRADAY, price: 11 }, { at: INTRADAY + 60000, price: 10 }, { at: INTRADAY + 120000, price: 9 }] },
     { ...study('limit-reversal'), code: '600000', day: '2026-12-18',
       limitUpPrice: 11, limitDownPrice: 9, claimedType: 'floor-to-sky',
-      path: [{ at: NOW, price: 11 }, { at: NOW + 60000, price: 10 }, { at: NOW + 120000, price: 9 }] },
+      path: [{ at: INTRADAY, price: 11 }, { at: INTRADAY + 60000, price: 10 }, { at: INTRADAY + 120000, price: 9 }] },
   ],
   RT016: [{ role: 'edit', method: 'POST' }, { role: 'view', method: 'GET' }],
 };
@@ -371,4 +372,46 @@ test('计算复核抽核:R12覆盖率/MD30缓存分段/15.b延迟/R16增强', ()
   assert.equal(MOD060302_SPECS.RT016.check({ id: 'RT016' }, { role: 'edit', method: 'POST' }, {}).state, 'partial'); // batch70:仅矩阵审计
   assert.equal(MOD060302_SPECS.RT041.check({ id: 'RT041' }, { role: 'edit', method: 'GET' }, {}).state, 'partial');
   assert.equal(MOD060302_SPECS.RT042.check({ id: 'RT042' }, { audit: true }, {}).state, 'partial'); // 前端严于 V
+});
+
+test('15.a rejects mismatched windows, repeated scopes, late arrivals and cross-stock points',()=>{
+ const verify=p=>MOD060302_SPECS['15.a'].check({id:'15.a'},p);
+ for(const modify of [
+  p=>p.series.push(p.series[0]),
+  p=>p.series[0].points[0].at++,
+  p=>p.series[2].points.forEach(x=>x.code='600001'),
+  p=>p.series[1].points[0].knownAt=p.now+1,
+  p=>p.series[1].points[0].at-=86400000,
+  p=>p.series[0].points[1].sourceConflict=true,
+  p=>p.decisionAt=p.now-1
+ ]){
+  const p=structuredClone(CASES['15.a'][0]);modify(p);
+  assert.equal(verify(p).state,'rejected');
+ }
+ const tiny=structuredClone(CASES['15.a'][0]);
+ tiny.series.forEach(s=>s.points[1].price=s.points[0].price*.9999);
+ tiny.claimedDownScopes=[];
+ assert.equal(verify(tiny).computed.plunge,false);
+});
+
+test('18.a keeps observed direction and signal history separate, with no cross-day or future touch',()=>{
+ const verify=p=>MOD060302_SPECS['18.a'].check({id:'18.a'},p);
+ for(const modify of [
+  p=>p.path[0].at-=86400000,
+  p=>p.path[1].at=p.path[0].at,
+  p=>p.path[1].knownAt=p.decisionAt+1,
+  p=>p.path[2].at=p.decisionAt+1,
+  p=>p.path[0].price-=.001,
+  p=>p.path[1].suspended=true,
+  p=>p.path[2].code='600001'
+ ]){
+  const p=structuredClone(CASES['18.a'][0]);modify(p);
+  assert.equal(verify(p).state,'rejected');
+ }
+ const p=structuredClone(CASES['18.a'][1]);
+ p.path[0].price=9;p.path[2].price=11;
+ const facts=verify(p).computed;
+ assert.equal(facts.type,'floor-to-sky');
+ assert.equal(facts.firstObservedAwayAt,p.path[1].at);
+ assert.equal(facts.signalFlip,null);
 });

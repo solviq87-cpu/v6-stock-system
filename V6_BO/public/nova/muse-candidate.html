@@ -1699,6 +1699,23 @@ function run423Check() {
     '，验收 not-formally-accepted。</p>';
   if (integrated) {
     html += '<p class="meta">集成hub ' + esc(integrated.id ?? id) + ' 状态 ' + esc(integrated.state) + (integrated.tier ? (integrated.route === 'p3a-write-isolated' ? ' · P3-A分档 ' + esc(integrated.tier) + (integrated.writeTier ? '/' + esc(integrated.writeTier) : '') : ' · P1-A分档 ' + esc(integrated.tier) + ' · 剩余 ' + esc(integrated.remaining ?? '')) : '') + (integrated.p2bClass ? ' · P2-B ' + esc(integrated.p2bClass) + '：' + esc(integrated.reason ?? '') : '') + (integrated.route?.startsWith('p2a') ? ' · ' + esc(integrated.route) + (integrated.verdict ? ' 本项verdict ' + esc(integrated.verdict) : '') + (integrated.candidateVerdict ? ' 候选全域（非本项结论） ' + esc(integrated.candidateVerdict) : '') : '') + '，验收 not-formally-accepted。</p>';
+    if (['15.a','18.a'].includes(id) && integrated.route==='p1b-handler169') {
+      const e=integrated.evidence;
+      const time=ms=>new Date(ms).toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});
+      let text='未判定 · '+(integrated.missing?.join('、')||'分时证据不足');
+      if(integrated.state==='partial' && id==='15.a' && e?.speeds){
+        const names={index:'指数',sector:'板块',stock:'个股'};
+        text=time(e.fromAt)+' 至 '+time(e.toAt)+' · '+
+          Object.entries(names).map(([k,label])=>label+' '+e.speeds[k].toFixed(3)+'%').join(' · ')+
+          ' · 达到所给跌幅阈值的范围为'+(e.downScopes.map(k=>names[k]).join('、')||'无');
+      }
+      if(integrated.state==='partial' && id==='18.a' && e?.type){
+        text=e.code+' · '+e.day+' · '+({ 'sky-to-floor':'先触涨停后触跌停','floor-to-sky':'先触跌停后触涨停',none:'样本未观察到双向触限' })[e.type]+
+          (e.firstObservedAwayAt?' · 首次观察到离开原限价 '+time(e.firstObservedAwayAt):'')+
+          (e.transition?' · 同一信号确认至失效 '+e.transition.elapsedMs+' 毫秒':' · 信号状态变化未判定');
+      }
+      html += '<p class="meta" data-intraday-study>'+esc(text)+' · 仅复核所给样本，不能触发交易或通知。</p>';
+    }
     // D2：p2a项附ctx口径；roster未提供且判consumed时入口层降级未判定
     if (integrated.route?.startsWith('p2a'))
       html += '<p class="meta">' + esc(ctxNote(ctx423)) +

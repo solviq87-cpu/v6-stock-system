@@ -1254,7 +1254,8 @@
       "id": "15.a",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "engineeringControls": "fayo-1149-path-controls.json"
     },
     {
       "id": "15.b",
@@ -1286,7 +1287,8 @@
       "id": "18.a",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "engineeringControls": "fayo-1149-path-controls.json"
     },
     {
       "id": "18.b",

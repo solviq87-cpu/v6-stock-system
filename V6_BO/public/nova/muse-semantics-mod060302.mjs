@@ -10,6 +10,9 @@
 import { permissionFor as permDefault, normalizeRole as normDefault } from './muse-wiring-permissions.mjs';
 import { stripSensitive, isSensitiveKey } from './muse-wiring-sensitive.mjs';
 import { radarEvents, sectorMove, calcSpeed, cacheGet, FRESH } from './takeover-03.mjs';
+import { recordedInvalidation } from './radar-card-check.mjs';
+import { sessionOf, shanghaiTradeDay } from './muse-source-speed-anomaly.mjs';
+import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
 import { poolState, uiState } from './takeover-02.mjs';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -891,6 +894,15 @@ const MOD03 = {
 };
 
 // ================= 模块02 异动（4） =================
+// A sampled path can establish observation order, not the exact instant
+// of a trade or a change of signal. Never derive signal state from prices.
+function observedPoint(x, day, cutoff, code) {
+  return isObj(x) && Number.isSafeInteger(x.at) && x.at <= cutoff &&
+    shanghaiTradeDay(x.at) === day && ['morning','afternoon'].includes(sessionOf(x.at)) &&
+    (x.knownAt == null || Number.isSafeInteger(x.knownAt) && x.knownAt >= x.at && x.knownAt <= cutoff) &&
+    (x.code === undefined || x.code === code) && !x.suspended && !x.sourceConflict &&
+    !payloadRejection(x) && !simulatedMarker(x) && fin(x.price) && x.price > 0;
+}
 const MOD02 = {
   // 盘中突然跳水研究：指数/板块/个股三层涨速复算，跳水层声称复核。
   '15.a': { level: 'partial', check(spec, p) {
@@ -904,13 +916,26 @@ const MOD02 = {
       return rejected(id, level, 'series/windowMs/now/阈值参数域异常');
     const scopes = ['index', 'sector', 'stock'];
     const byScope = new Map(p.series.map(s => [s?.scope, s]));
-    if (scopes.some(sc => !byScope.has(sc)) || p.series.some(s => !scopes.includes(s?.scope)))
+    if (p.series.length !== scopes.length || scopes.some(sc => !byScope.has(sc)) || p.series.some(s => !scopes.includes(s?.scope)))
       return rejected(id, level, 'series 须恰含 index/sector/stock 三层');
+    const tradeDay = shanghaiTradeDay(p.now);
+    if (!Number.isSafeInteger(p.now) || p.now > p.decisionAt || (p.day != null && p.day !== tradeDay))
+      return rejected(id, level, '观察时点超过决策或不在所选交易日');
     const speeds = {};
+    let fromAt, toAt;
     for (const sc of scopes) {
       const s = byScope.get(sc);
       if (sc === 'stock' && !code6(s.code)) return rejected(id, level, '个股层须六位 code');
-      const r = calcSpeed(s.points, p.windowMs, p.now);
+      if (!Array.isArray(s.points) || s.points.length < 2 ||
+          s.points.some((x,i) => !observedPoint(x,tradeDay,p.now,s.code) || (i && x.at <= s.points[i-1].at)))
+        return rejected(id,level,'分时序列标的、时点或原值无效');
+      const points = s.points.filter(x => p.now-x.at <= p.windowMs);
+      const start = points[0]?.at, end = points.at(-1)?.at;
+      if (points.length < 2 || sessionOf(start) !== sessionOf(end) ||
+          (fromAt !== undefined && (fromAt !== start || toAt !== end)))
+        return rejected(id,level,'三层涨速实际观察窗口不一致或跨休市');
+      fromAt=start; toAt=end;
+      const r = calcSpeed(points, p.windowMs, p.now);
       if (r.kind === 'missing') return rejected(id, level, `${sc} 涨速不可算：${r.reason}`, { scope: sc });
       if (fin(s.claimedSpeedPct) && !near(s.claimedSpeedPct, r.value, 0.01))
         return rejected(id, level, `${sc} 声称涨速与复核不符`, { scope: sc, speedPct: r.value });
@@ -919,7 +944,7 @@ const MOD02 = {
     const downScopes = scopes.filter(sc => speeds[sc] <= -p.dropThresholdPct).sort();
     if (JSON.stringify([...p.claimedDownScopes].sort()) !== JSON.stringify(downScopes))
       return rejected(id, level, '声称跳水层与复核不符', { speeds, downScopes });
-    return studyPass(id, level, { speeds, downScopes }, [{ name: 'speed-recompute', ok: true }]);
+    return studyPass(id, level, { speeds, downScopes, fromAt, toAt, plunge:downScopes.length===3 }, [{ name: 'speed-recompute', ok: true }]);
   } },
   // 跳水响应延迟验证：事件→识别→数据更新→策略响应→通知各段延迟与预算复核。
   '15.b': { level: 'partial', check(spec, p) {
@@ -965,15 +990,13 @@ const MOD02 = {
         p.limitUpPrice <= p.limitDownPrice || p.limitDownPrice <= 0)
       return rejected(id, level, 'code/day/涨跌停价参数域异常');
     if (!Array.isArray(p.path) || p.path.length < 2) return rejected(id, level, 'path 须至少两点');
-    const bad = p.path.filter(x => !fin(x?.at) || !fin(x?.price) ||
-      x.price < p.limitDownPrice - 0.005 || x.price > p.limitUpPrice + 0.005 ||
-      (x.code !== undefined && x.code !== p.code));
+    const bad = p.path.filter(x => !observedPoint(x,p.day,p.decisionAt,p.code) ||
+      x.price < p.limitDownPrice || x.price > p.limitUpPrice);
     if (bad.length) return rejected(id, level, '路径点须 at+price(涨跌停区间内)且同股');
     for (let i = 1; i < p.path.length; i++)
       if (p.path[i].at <= p.path[i - 1].at) return rejected(id, level, '路径时点须严格递增');
-    const tol = 0.005;
-    const firstUp = p.path.findIndex(x => x.price >= p.limitUpPrice - tol);
-    const firstDown = p.path.findIndex(x => x.price <= p.limitDownPrice + tol);
+    const firstUp = p.path.findIndex(x => x.price === p.limitUpPrice);
+    const firstDown = p.path.findIndex(x => x.price === p.limitDownPrice);
     let type = 'none';
     if (firstUp >= 0 && firstDown > firstUp) type = 'sky-to-floor';
     else if (firstDown >= 0 && firstUp > firstDown) type = 'floor-to-sky';
@@ -982,7 +1005,16 @@ const MOD02 = {
     if (p.claimedType !== type)
       return rejected(id, level, `声称类型 ${p.claimedType}≠路径复算 ${type}`, { type, firstUp, firstDown });
     const ui = p.ui !== undefined ? uiState(p.ui) : null;
-    return studyPass(id, level, { code: p.code, day: p.day, type, firstUp, firstDown, uiState: ui },
+    const first = type==='none' ? -1 : Math.min(firstUp,firstDown);
+    const departure = first<0 ? -1 : p.path.findIndex((x,i)=>i>first && x.price!==p.path[first].price);
+    const pair = first>=0 && p.radarRow?.code===p.code && p.radarRow.observedAt<=p.decisionAt
+      ? recordedInvalidation(p.radarRow,p.day,p.decisionAt,p.path[first].at) : null;
+    const transition = pair && pair.toQuoteAt<=p.path[Math.max(firstUp,firstDown)].at &&
+      p.path.some(x=>x.at===pair.fromQuoteAt && x.price===pair.fromPrice) &&
+      p.path.some(x=>x.at===pair.toQuoteAt && x.price===pair.toPrice) ? pair : null;
+    return studyPass(id, level, { code:p.code, day:p.day, type, firstUp, firstDown, uiState:ui,
+      firstUpAt:p.path[firstUp]?.at??null, firstDownAt:p.path[firstDown]?.at??null,
+      firstObservedAwayAt:p.path[departure]?.at??null, signalFlip:transition?true:null, transition },
       [{ name: 'limit-path-recompute', ok: true }]);
   } },
   RT016: routeSpec('RT016', '/api/fast-stock-moves/watch', [{ method: 'GET', letter: 'E' }, { method: 'POST', letter: 'E' }]),
