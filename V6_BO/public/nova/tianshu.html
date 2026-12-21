@@ -2163,7 +2163,7 @@ window.TIANSHU_CLUES = [
     return envelope(null, "error", { code: "NOT_WIRED",
       message: what + " 未接通：后端路径待与仓库核对（endpoints 未填），不回退演示数据" });
   }
-  var sessionPromise=null,nativeMarket,marketEvidence,matchedCloseMarket,closeGapFacts,mountClosePool,mountFourteen;
+  var sessionPromise=null,marginDisclosure,nativeMarket,marketEvidence,matchedCloseMarket,closeGapFacts,mountClosePool,mountFourteen;
   var closeStock,receiptOk;
   var paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,projectSectorFlows,turnoverDetails;
   async function prepareMarket(){
@@ -2172,6 +2172,7 @@ window.TIANSHU_CLUES = [
     ({receiptOk}=await import("/nova/muse-wiring-state.mjs"));
     closeStock=await import("/nova/stock-close-binding.mjs");
     paperBalances=(await import("/nova/paper-card-check.mjs")).balances;
+    ({marginDisclosure}=await import("/nova/margin-disclosure.mjs"));
     marketEvidence=await import("/nova/market-evidence.js");
     nativeMarket=await import("/nova/market.js");
     ({turnoverDetails}=await import("/nova/exchange-turnover.mjs"));
@@ -2695,7 +2696,7 @@ window.TIANSHU_CLUES = [
     var dated=indices.filter(function(x){return !x.reason});
     var at=dated.length?Math.min.apply(null,dated.map(function(x){return x.quoteAt})):null;
     var retained=matchedCloseMarket(d)||(d.closeInputGap&&closeGapFacts(d,"/api/v6/matches")?d.localCloseBreadth:null);
-    if(!retained&&!turnoverDetails?.(d)&&!indices.some(function(x){return x.val>0})&&!sectorsRaw.some(function(x){return x&&x.name&&num(x.pct)!=null})&&num(mood.upN)==null)return null;
+    if(!retained&&!marginDisclosure?.(d,d.closeSession?.day||d.marketClock?.day)&&!turnoverDetails?.(d)&&!indices.some(function(x){return x.val>0})&&!sectorsRaw.some(function(x){return x&&x.name&&num(x.pct)!=null})&&num(mood.upN)==null)return null;
     sectorsRaw=sectorsRaw.filter(function(x){return x&&x.name});
     var tradeDate=nativeMarket.reviewDate(d.snapshotDay||dash.snapshotDay)||(at?dayAt(at):null);
     var closedDay=nativeMarket.closeSessionDay(d)||(trading===false?tradeDate:null);
@@ -2813,6 +2814,7 @@ window.TIANSHU_CLUES = [
     config: CFG,
     timeText: timeText,
     turnoverFacts:function(state){return turnoverDetails?.(state)||""},
+    marginFacts:function(state){return marginDisclosure(state,state?.closeSession?.day||state?.marketClock?.day)},
     closingFacts:function(state){
       return matchedCloseMarket(state)?nativeMarket.dailyMarketDetails(state):null;
     },
@@ -4831,6 +4833,9 @@ async function fetchChan(c,manual){
   try{
     var env=await TianShuAPI.refresh(c.layer,{code:currentStock?currentStock.code:null,strategy:_mkt.strategy});
     if(!bootView.isConnected)return;
+    // A day disclosure has its own clock. Reconcile it even if the index
+    // tick cannot advance; do not keep an older value after withdrawal.
+    if(isLive()&&c===chKey)renderMarginDisclosure(env.status==="error"?null:env.data?.raw);
     if(env.status==="error")throw Error(env.error&&env.error.message||"接口读取失败");
     var data=env.data;
     if(isLive()&&c===chSector&&(!data.sectors.length||data.tradeDate!==_mkt.tradeDate)){
@@ -6707,8 +6712,26 @@ $("#apiCopyConfig").addEventListener("click",function(){
   });
 })();
 /* 情绪 / 竞价 / 风控 / 模拟盘 / 复盘 teaser：全部来自 boot 信封 */
+function renderMarginDisclosure(state){
+  var row=TianShuAPI.marginFacts(state);
+  for(const [card,selector] of [["C01","#refreshDrawer .refresh-actions"],["C02","#sentScope"],["C02","#deskDash .donut-wrap"],["C38","#dashStatusRows"],["C17","#sectorList"],["C38","#radarList"]]){
+    var anchor=$(selector),box=anchor.parentElement.querySelector('[data-margin-card="'+card+'"]');
+    if(!row){box?.remove();continue}
+    if(!box){
+      box=document.createElement("details");
+      box.className="small muted";box.dataset.marginCard=card;
+      anchor.insertAdjacentElement(card==="C01"?"beforebegin":"afterend",box);
+    }
+    if(box.textContent===row.label+row.details.join(""))continue;
+    box.replaceChildren();
+    for(const [i,line] of [row.label,...row.details].entries()){
+      var node=document.createElement(i?"div":"summary");node.textContent=line;box.append(node);
+    }
+  }
+}
 function renderCloseFacts(){
   if(!isLive())return;
+  renderMarginDisclosure(_mkt.raw);
   var facts=TianShuAPI.closingFacts(_mkt.raw);
   var turnover=chKey.fails?"":TianShuAPI.turnoverFacts(_mkt.raw);
   ["#donutLegend","#sentJudge"].forEach(function(selector){

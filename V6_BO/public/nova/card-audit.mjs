@@ -1,3 +1,4 @@
+import {marginDisclosure} from './margin-disclosure.mjs';
 import {fieldDependencies} from './field-dependencies.mjs';
 import {declaredBookForReview,declarationCardFacts} from './account-readout.mjs';
 import {checkedNoticeReview} from './push-log-readout.mjs';
@@ -244,6 +245,10 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
    if(check.fieldStates?.some(f=>f.route==='/api/state'&&f.field==='opportunityRadar.items[]'&&f.state==='ok'))
     radarFacts=radarItemFacts(table['/api/state']?.opportunityRadar,date);
    if(radarFacts)facts.push(...radarFacts);
+   if(check.fieldStates?.some(f=>f.route==='/api/state'&&f.field==='external.items.margin.sourceQuoteAt'&&f.state==='ok-null')){
+    const disclosure=marginDisclosure(table['/api/state'],date);
+    if(disclosure)facts.push(disclosure.label,...disclosure.details);
+   }
    if(cardId==='C06'&&raw['/api/analyze']?.asOf===date)facts.push(...stockResearchLines(raw['/api/analyze'],code));
    if(raw['/api/stock-news-risk'])facts.push(...newsRiskFacts(raw['/api/stock-news-risk'],code));
    if(role==='edit')facts.push(...declarationCardFacts(cardId,table['/api/holdings'],code));

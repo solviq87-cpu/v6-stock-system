@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 933,
-    "已完成开发、等待集成": 102,
+    "已完成开发及验证": 934,
+    "已完成开发、等待集成": 101,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 122,
     "外部条件阻断": 64
@@ -247,7 +247,6 @@
       "integration": [
         "C26",
         "FN112",
-        "FD148",
         "RT071",
         "MD01",
         "MD02",
@@ -318,7 +317,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 480,
+  "candidateVerified": 481,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -5908,15 +5907,15 @@
       "id": "FD148",
       "signed": false,
       "reviewProof": "fayo-1149-margin175.json",
-      "proof": "fayo-1149-market-close.json",
+      "proof": "fayo-1149-margin-entry.json",
       "fields": {
         "C01": "ok-null",
         "C02": "ok-null",
         "C17": "ok-null",
         "C38": "ok-null"
       },
-      "state": 2,
-      "basis": "原代码完整待集成",
+      "state": 1,
+      "basis": "原表 L151 要求 null。沪深同日原披露与双端四卡逐值核对，明确无源报价时点，不计实时或实值。",
       "checks": [
         "C01 ok-null",
         "C02 ok-null",

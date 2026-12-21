@@ -2647,6 +2647,27 @@ def build():
             and [(r['role'],r['width']) for r in m175['roles']]==[('edit',1440),('view',390)]
             and all('10477.90' in r['label'] and '非实时行情' in r['label'] for r in m175['roles']),
             '两融配对披露、金额或时钟不符')
+    margin_file,paired=receipt('margin-entry')
+    m=paired['margin']
+    margin_cards={'C01','C02','C17','C38'}
+    require(tasks['FD148']['原要求定位']=='FAYO.xlsx 页面字段 L151 null M' and
+            fields['FD148']==dict.fromkeys(margin_cards,'ok-null') and
+            paired['day']=='2026-12-21' and m['date']==m175['day'] and m['source']=='sse+eastmoney-szse'
+            and m['receivedAt']==max(paired['sseAt'],paired['szAt']) and paired['notifications']==0
+            and re.fullmatch('[0-9a-f]{64}',paired['sha256']) and m['partial'] is False and m['sourceQuoteAt'] is None
+            and all(paired[k]==m175[k] for k in ('sse','szse'))
+            and all(m[k]==v for k,v in m175['amounts'].items())
+            and [(x['role'],x['route'],x['width']) for x in paired['views']]==[('edit','/',1440),('view','/m',390)],
+            '两融原契约、分所配对或采集时间不符')
+    for view in paired['views']:
+        require(view['drops']==['missing','zero','receipt','partial','mismatch','stale','conflict','live','note']
+                and set(view['cards'])==margin_cards and len(view['checks'])==4
+                and {x['id'] for x in view['checks'] if x['shown'] and x['fields']==
+                     dict(dict.fromkeys(['note','rzBalance','rqBalance','totalBalance','date','partial'],'ok'),sourceQuoteAt='ok-null')}==margin_cards
+                and all(all(token in line for token in [m['note'],'滞后披露','源报价时间为空','非实时行情','沪深同日完整披露',
+                      *[str(v) for v in m175['amounts'].values()]]) for line in view['cards'].values()),
+                '两融双端四卡原值、空时点或拒绝边界不符')
+    proofs['FD148']=margin_file
     partial['FD017']=log_file
     review_file,review88=receipt('rules-turnover')
     receipts88={w['code']:w for w in scan['turnoverChecks']}
@@ -3232,6 +3253,10 @@ def build():
                 entry['writeProof'] = business_file
         elif k in permission:
             status, reason = 0, 'C15 原页面证据及临时实例真实双角色 POST、拒绝和回读'
+        elif k=='FD148':
+            # The original workbook explicitly requires null. Keep all four
+            # ok-null positions outside the non-null exactFields numerator.
+            status, reason = 0, '原表 L151 要求 null。沪深同日原披露与双端四卡逐值核对，明确无源报价时点，不计实时或实值。'
         elif k in fields and all(x == 'ok' for x in fields[k].values()):
             status, reason = 0, '全部关联卡片字段严格符合'
         elif k=='RT071':
