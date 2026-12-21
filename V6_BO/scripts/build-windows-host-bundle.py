@@ -228,7 +228,23 @@ def build_bundle(repo, sha, controls, output, ci_url=None):
         raise ValueError('controls-must-use-source-commit')
     if output.exists() or output.is_symlink():
         raise ValueError('output-already-exists')
-    archive = git(repo, 'archive', '--format=tar', sha + ':V6_BO')
+    # Apply the existing allowlist before materializing the tar. Evidence,
+    # documentation and tests share the Git tree but are not host payload.
+    # Keep path validation for the entire source and all existing byte caps.
+    tree = sha + ':V6_BO'
+    names = git(repo, 'ls-tree', '-rz', '--name-only', tree).split(b'\0')
+    paths = set()
+    for raw in names:
+        if not raw:
+            continue
+        name = str(safe_path(raw.decode('utf-8')))
+        if name.startswith(CONTROL_DIR + '/'):
+            paths.add(CONTROL_DIR)
+        elif selected(name):
+            paths.add(PurePosixPath(name).parts[0])
+    if CONTROL_DIR not in paths or 'server.js' not in paths:
+        raise ValueError('required-runtime-source-missing')
+    archive = git(repo, '--literal-pathspecs', 'archive', '--format=tar', tree, '--', *sorted(paths))
     if len(archive) > 128 * 1024 * 1024:
         raise ValueError('source-archive-too-large')
     payload, launchers = {}, {}
