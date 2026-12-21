@@ -4594,7 +4594,9 @@ function marketSnapshotRuntime() {
         prior:code=>_radarEvaluatedQuotes.get(code),
         readHistory:(stocks,at)=>{
           const priorDay=prevTradeDay(day+'T12:00:00+08:00');
-          return quantHistoryBatches(stocks,day,priorDay,at,true);
+          // Only the admitted fresh rows request a historical baseline. The
+          // original observer rechecks each endpoint after the bounded read.
+          return quantHistoryBatches(stocks,day,priorDay,at,true,null,new Set(stocks));
         }
       });
       let supplementBlocked=false;
@@ -8806,6 +8808,20 @@ async function klineRows(code) {
     }
   } catch (error) {
     if(audit&&error.code!=='ENOENT')audit.reason='cacheReadFailed';
+  }
+  // Abnormal moves may use the same settled prior-session receipt as
+  // the batch observer, only on a true miss and for a still fresh endpoint.
+  // Keep it out of the daily chart cache and never synthesize today's bar.
+  if(cacheOnly&&audit?.reason==='cacheMiss'&&audit.quote?.code===code&&!memoryCandidate&&!disk&&
+     typeof quantHistoryBatches==='function'&&typeof process==='object'&&process.env?.V6_CLOSE_HISTORY_DIR&&
+     typeof isContinuousTrading==='function'&&isContinuousTrading(new Date(requestNow))&&
+     require('./src/core/quote-observation-view').quoteUseEligibility(audit.quote,requestNow).canNotify){
+    const prior=prevTradeDay(target+'T12:00:00+08:00'),stocks=[audit.quote];
+    for await(const group of quantHistoryBatches(stocks,target,prior,requestNow,true,null,new Set(stocks))){
+      const receipt=group[0];
+      if(receipt?.priorArchive&&receipt.k)disk=receipt.k;
+      else if(receipt?.invalid)audit.reason='invalidHistory';
+    }
   }
   // Read-only screens must not trigger provider calls, writes or refill the chart cache.
   if(cacheOnly){
@@ -13916,7 +13932,7 @@ async function computeMyRules(limitN) {
     canTrade: false, canNotify: false,
     count: r.count, scanned: list.length,
     items: r.all.filter(x => x.pass).slice(0, 12),
-    all: r.all.slice(0, 30),
+    all: r.all.slice(0, 120),
   };
   staleMark('myrules', 'fresh');
   console.log(`[myrules] 扫描 ${cands.length} → K线充足 ${list.length} → 符合十四条 ${r.count} 只`);

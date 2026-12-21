@@ -2182,8 +2182,39 @@ def build():
                 require(r197['deadline']==expiry197 and r197['snapshot']==c197['stockSnapshotVersion']
                         and x197['before']>0 and x197['after']==0 and x197['seen']<=expiry197<x197['seenAfter']
                         and '已移出当前汇总' in x197['note'] and x197['label']==x197['retained'],'聚合到期后错误保留或切换来源')
+    file198,d198=receipt('pool198')
+    movement198=d198['replay']
+    require(not d198['live'] and not d198['pushCalls'] and d198['snapshot']==c197['stockSnapshotVersion']
+            and movement198['snapshot']==d198['snapshot'] and not movement198['live']
+            and movement198['replayAt']==c197['stockSnapshotAt'] and movement198['received']==5582
+            and movement198['candidates']==3030 and movement198['fresh']==617 and movement198['additionalBaselines']==573
+            and len(movement198['samples'])==8 and all(x['through']=='2026-12-18' and
+            x['at']<=x['quoteAt']<=movement198['replayAt']<=x['quoteAt']+15000 for x in movement198['samples']),
+            '三日异动历史基准、时点或用途不符')
+    m198=d198['coverage']
+    require(m198['receivedRows']==5582 and m198['eligible']==3030==m198['evaluated']+m198['missingHistory']
+            and m198['excludedRows']==2552 and m198['evaluated']==61 and m198['reportedHits']==11
+            and [(p['role'],p['width']) for p in d198['paths']]==[('edit',1440),('view',390)],
+            '原异动扫描口径或角色缺失')
+    for path198 in d198['paths']:
+        require([r['source'] for r in path198['movement']]==['directory','aggregate'] and
+                all(r['lines']==d198['paths'][0]['movement'][0]['lines'] and len(r['lines'])==11 and
+                    all('临近门槛' in t and '起点' in t and '日线末值' in t and '确认' in t for t in r['lines'])
+                    for r in path198['movement']),'目录或聚合原始异动依据缺失')
+        rows198=path198['rules']
+        require(len(rows198)==len({r['code'] for r in rows198})==30 and path198['cardCount']==12 and
+                '未留存明细 27 只' in path198['summary'] and
+                [sum(r['verdict']==v for r in rows198) for v in ('pass','unknown','fail')]==[16,13,1],
+                '十四条件原始清单、未判或排除不符')
+        for row198 in rows198:
+            lines198=d198['lines'][row198['code']]
+            require(len(lines198)==14 and all(t.startswith(str(i)+' · ') for i,t in enumerate(lines198,1))
+                    and hashlib.sha256(json.dumps(lines198).encode()).hexdigest()==row198['digest']
+                    and (row198['verdict']!='fail' or '4连板' in lines198[10]),'十四条件逐条读屏凭据不符')
     batch={}
     for ids,file,reason in [
+        (['POOL08'],file198,'双角色目录和聚合实操，核对原扫描 5582 行、61 只实评及 11 条历史异动依据与风险，2969 只缺日线未作排除。回放补基准不计实时信号。'),
+        (['EV02'],file198,'承接收盘逐条核验，双端另核同日盘中原档 30 只各 14 条，16 只通过、13 只待判、002045 四连板排除。原快照另有 27 只无明细，不倒填。'),
         (['MD29'],file197,'按接收时点和报价原时钟在读盘及排名前拦截。双端同日两批各 5582 行，旧批全过期显示未知，新批实评 3026 只、362 只命中，自然到期退出汇总。无时钟拒绝另见定向边界测试。'),
         (['R11'],file196,'245 条原雷达公开记录恢复，双端操作两只不同证券，按信号版本核对已读写入、回读、页面重载、角色隔离及旧版拒绝。未写原档，未验证私密信号。'),
         (['EV01','R13'],file195,'同批 5582 只雷达原队列及 13 只公开信号原档，双端独立核对六形态与量化六条件。143 只有日线，短窗分列。量化 366 只、367 条，条件5未判，不计即时信号。'),
@@ -2456,7 +2487,6 @@ def build():
             and all(rules129[k]==comparison96[k] for k in ('counts','version','viewerDenied','rows')),
             '冻结页翻页、错批重试、两池个股跳转返回或十四条件逐项核对不符')
     partial.update(dict.fromkeys(['ACT05','UI11'],pages129_file))
-    partial['EV02']=rules129_file
     conflict_file,conflict83=receipt('radar-conflict')
     require(conflict83['scope']=='controlled-archive-only' and conflict83['conditions']=='test-only'
             and conflict83['live'] is False and conflict83['pushCalls']==0
