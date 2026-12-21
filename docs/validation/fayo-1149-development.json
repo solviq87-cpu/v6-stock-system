@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 508,
+  "signed": 518,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-06.json": "18abe568968038f29c4c34393f01e012da74bbc9c5a6d95533ae7b49fa20580d",
     "fayo-1149-signoff-05.json": "5481a4e6b4971d44a7e17aa8d3f77b74353a26916880f42a851cffc42c384fdc",
     "fayo-1149-signoff-04.json": "584473761682bd7b4ff2ed1346f12d5505077a796a0e1675b8c728e42e778644",
     "fayo-1149-signoff-03.json": "bc5ad13e28294f06dc8e6ebeaed161b696bf7524f8db2532a1caca54602d7a63",
@@ -11,8 +12,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 508,
-    "候选完成": 432,
+    "正式签收": 518,
+    "候选完成": 422,
     "已完成开发、等待集成": 100,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 117,
@@ -617,7 +618,7 @@
       ]
     }
   },
-  "candidateVerified": 432,
+  "candidateVerified": 422,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -4308,24 +4309,27 @@
     },
     {
       "id": "FN051",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-boundaries-access.json",
       "state": 1,
-      "basis": "临时编辑端两宽度原主题文件和完整汇总下载、空白字符保存及备份回读，拒绝无效及旧版，断线恢复另附"
+      "basis": "临时编辑端两宽度原主题文件和完整汇总下载、空白字符保存及备份回读，拒绝无效及旧版，断线恢复另附",
+      "signoff": "fayo-1149-signoff-06.json"
     },
     {
       "id": "FN052",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-boundaries-access.json",
       "state": 1,
-      "basis": "临时编辑端两宽度原主题文件和完整汇总下载、空白字符保存及备份回读，拒绝无效及旧版，断线恢复另附"
+      "basis": "临时编辑端两宽度原主题文件和完整汇总下载、空白字符保存及备份回读，拒绝无效及旧版，断线恢复另附",
+      "signoff": "fayo-1149-signoff-06.json"
     },
     {
       "id": "FN053",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-settings-readback.json",
       "state": 1,
-      "basis": "双宽编辑界面读取当前在线设备、未绑定标识和收件箱，空同步和损坏仅临时实例演练，未发布"
+      "basis": "双宽编辑界面读取当前在线设备、未绑定标识和收件箱，空同步和损坏仅临时实例演练，未发布",
+      "signoff": "fayo-1149-signoff-06.json"
     },
     {
       "id": "FN054",
@@ -4403,10 +4407,12 @@
     },
     {
       "id": "FN064",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-boundaries-access.json",
       "state": 1,
-      "basis": "临时编辑端两宽度原主题文件和完整汇总下载、空白字符保存及备份回读，拒绝无效及旧版，断线恢复另附"
+      "basis": "临时编辑端两宽度原主题文件和完整汇总下载、空白字符保存及备份回读，拒绝无效及旧版，断线恢复另附",
+      "settingsRecoveryProof": "fayo-1149-settings-recovery.json",
+      "signoff": "fayo-1149-signoff-06.json"
     },
     {
       "id": "FN065",
@@ -7913,36 +7919,43 @@
     },
     {
       "id": "RT053",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-release-reconnect.json",
       "proof": "fayo-1149-release-inbox.json",
       "state": 1,
-      "basis": "原范围仅核权限与流程边界。隔离实例双端读取空箱、损坏与恢复，核对观看拒绝、方法及身份冲突、非法提交拒绝。未创建指令、发布或通知。"
+      "basis": "原范围仅核权限与流程边界。隔离实例双端读取空箱、损坏与恢复，核对观看拒绝、方法及身份冲突、非法提交拒绝。未创建指令、发布或通知。",
+      "settingsRecoveryProof": "fayo-1149-settings-recovery.json",
+      "signoff": "fayo-1149-signoff-06.json"
     },
     {
       "id": "RT054",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-release-reconnect.json",
       "proof": "fayo-1149-release-inbox.json",
       "state": 1,
-      "basis": "原范围仅核权限与流程边界。隔离实例双端读取空箱、损坏与恢复，核对观看拒绝、方法及身份冲突、非法提交拒绝。未创建指令、发布或通知。"
+      "basis": "原范围仅核权限与流程边界。隔离实例双端读取空箱、损坏与恢复，核对观看拒绝、方法及身份冲突、非法提交拒绝。未创建指令、发布或通知。",
+      "settingsRecoveryProof": "fayo-1149-settings-recovery.json",
+      "signoff": "fayo-1149-signoff-06.json"
     },
     {
       "id": "RT055",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-release-reconnect.json",
       "proof": "fayo-1149-release-inbox.json",
       "read": "已读取",
       "state": 1,
-      "basis": "原范围仅核权限与流程边界。隔离实例双端读取空箱、损坏与恢复，核对观看拒绝、方法及身份冲突、非法提交拒绝。未创建指令、发布或通知。"
+      "basis": "原范围仅核权限与流程边界。隔离实例双端读取空箱、损坏与恢复，核对观看拒绝、方法及身份冲突、非法提交拒绝。未创建指令、发布或通知。",
+      "signoff": "fayo-1149-signoff-06.json"
     },
     {
       "id": "RT056",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-release-reconnect.json",
       "proof": "fayo-1149-release-inbox.json",
       "state": 1,
-      "basis": "原范围仅核权限与流程边界。隔离实例双端读取空箱、损坏与恢复，核对观看拒绝、方法及身份冲突、非法提交拒绝。未创建指令、发布或通知。"
+      "basis": "原范围仅核权限与流程边界。隔离实例双端读取空箱、损坏与恢复，核对观看拒绝、方法及身份冲突、非法提交拒绝。未创建指令、发布或通知。",
+      "settingsRecoveryProof": "fayo-1149-settings-recovery.json",
+      "signoff": "fayo-1149-signoff-06.json"
     },
     {
       "id": "RT057",
@@ -8262,19 +8275,22 @@
     },
     {
       "id": "RT097",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-recovery-access.json",
       "proof": "fayo-1149-boundaries-access.json",
       "state": 1,
-      "basis": "临时编辑端两宽度原主题文件和完整汇总下载、空白字符保存及备份回读，拒绝无效及旧版，断线恢复另附"
+      "basis": "临时编辑端两宽度原主题文件和完整汇总下载、空白字符保存及备份回读，拒绝无效及旧版，断线恢复另附",
+      "settingsRecoveryProof": "fayo-1149-settings-recovery.json",
+      "signoff": "fayo-1149-signoff-06.json"
     },
     {
       "id": "RT098",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-recovery-access.json",
       "proof": "fayo-1149-boundaries-access.json",
       "state": 1,
-      "basis": "临时编辑端两宽度原主题文件和完整汇总下载、空白字符保存及备份回读，拒绝无效及旧版，断线恢复另附"
+      "basis": "临时编辑端两宽度原主题文件和完整汇总下载、空白字符保存及备份回读，拒绝无效及旧版，断线恢复另附",
+      "signoff": "fayo-1149-signoff-06.json"
     },
     {
       "id": "RT099",

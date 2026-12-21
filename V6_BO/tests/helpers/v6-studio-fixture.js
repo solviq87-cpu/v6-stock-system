@@ -97,7 +97,13 @@ for (const stock of S.stocks) klineSet(stock.code,{code:stock.code,rows:studioFi
  if(clockOffsetMs)fs.appendFileSync(guard,`\nconst ShiftDate=global.Date;global.Date=class extends ShiftDate{constructor(...args){super(...(args.length?args:[ShiftDate.now()+${clockOffsetMs}]));}static now(){return ShiftDate.now()+${clockOffsetMs};}};`);
  // The fixture may advance its clock by hours. Its simulated attempts
  // must never reserve supplier slots in the developer's real HOME.
- const sandbox={V6_MARKET_REQUEST_STATE_DIR:path.join(tmp,'market-requests'),PATH:tmp};
+ // Permit the real kernel account lock without exposing curl or other
+ // host tools to the network-isolated child.
+ const tools=path.join(tmp,'fixture-bin');
+ fs.mkdirSync(tools,{mode:0o700});
+ const flock=['/usr/bin/flock','/bin/flock'].find(file=>fs.existsSync(file));
+ if(flock)fs.symlinkSync(flock,path.join(tools,'flock'));
+ const sandbox={V6_MARKET_REQUEST_STATE_DIR:path.join(tmp,'market-requests'),PATH:tools};
  const child=spawn(process.execPath,['--require',guard,'server.js'],{cwd:tmp,env:{...process.env,...sandbox,V6_USER_SETTINGS_DIR:privateSettingsDir || tmp,QD_BOUND_PHONE:defaultPhone || '',V6_FEISHU_PRIVATE_WEBHOOK:'',V6_FEISHU_PRIVATE_SECRET:'',PORT:String(port),HOST:'127.0.0.1',QD_CLOUD:'1',V6_ISOLATED_BOOT_SMOKE:'1',V6_OPTIONAL_RESEARCH_FILE:'',V6_SIX_PHOTO_FILE:'',...(bootstrap?{QD_REQUIRE_SETUP_TOKEN:'1',QD_SETUP_TOKEN:setupToken}:{})},stdio:['ignore','pipe','pipe']});
  let logs='';child.stdout.on('data',b=>logs+=b);child.stderr.on('data',b=>logs+=b);
  async function close(){child.kill('SIGTERM');if(child.exitCode===null&&child.signalCode===null)await Promise.race([new Promise(resolve=>child.once('exit',resolve)),wait(1200)]);if(child.exitCode===null&&child.signalCode===null)child.kill('SIGKILL');fs.rmSync(tmp,{recursive:true,force:true});}

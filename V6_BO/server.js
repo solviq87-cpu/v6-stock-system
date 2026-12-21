@@ -26748,6 +26748,7 @@ function handle(req, res, u, body) {
     checkedInbox(snap.requests);
     return snap;
   }
+  let releaseInput;
   if(['/api/release/publish','/api/release/update','/api/release/command'].includes(p)){
     res.setHeader('Cache-Control','private, no-store');
     const allowed=p==='/api/release/command'?'GET':'POST';
@@ -26755,11 +26756,22 @@ function handle(req, res, u, body) {
       res.writeHead(405,{'Allow':allowed,'Content-Type':'application/json; charset=utf-8'});
       return res.end(JSON.stringify({ok:false,error:'请求方法不符'}));
     }
-    const tokens=u.searchParams.getAll('token');
-    if(tokens.length>1||tokens.length&&tokens[0]!==req.__tok)
-      return json(res,{ok:false,error:'会话标识重复或不一致'});
+    const params=u.searchParams;
+    if([...params.keys()].some(k=>!['token','_'].includes(k)||params.getAll(k).length!==1)||
+       params.has('token')&&params.get('token')!==req.__tok||
+       params.has('_')&&!/^[0-9]{13}$/.test(params.get('_')))
+      return json(res,{ok:false,error:'发布参数重复或会话不一致'});
     if(!requireEditor(res,req.__tok,req))return;
     if(allowed==='GET')bindReadRole(req.__tok);
+    else {
+      try { releaseInput=JSON.parse(body||'{}'); } catch {}
+      const fields=p==='/api/release/update'?['file','stage','detail','token']:['files','force','token'];
+      if(!releaseInput||typeof releaseInput!=='object'||Array.isArray(releaseInput)||
+         Object.keys(releaseInput).some(k=>!fields.includes(k))||
+         Object.hasOwn(releaseInput,'token')&&releaseInput.token!==req.__tok||
+         Object.hasOwn(releaseInput,'detail')&&typeof releaseInput.detail!=='string')
+        return json(res,{ok:false,error:'发布请求格式或会话不一致，未提交'});
+    }
   }
   if (p === '/api/release/sync-box' && req.method === 'POST') {
     // 鉴权：syncUpstream token（本地收箱器持有）或开发者
@@ -26817,13 +26829,7 @@ function handle(req, res, u, body) {
     }
   }
   if (p === '/api/release/update' && req.method === 'POST') {
-    let rTok = '', rBody = {};
-    try {
-      rBody = JSON.parse(body || '{}');
-      rTok = rBody.token || '';
-    } catch {}
-    if (!rTok) rTok = (u.searchParams && u.searchParams.get('token')) || '';
-    if (!requireEditor(res, rTok, req)) return;
+    const rBody=releaseInput;
     try {
       const releaseApi = require('./_release_api.js');
       const r = releaseApi.updateRequest(rBody.file, rBody.stage, rBody.detail || '');
@@ -26848,13 +26854,7 @@ function handle(req, res, u, body) {
     }
   }
   if (p === '/api/release/publish' && req.method === 'POST') {
-    let rTok = '', rBody = {};
-    try {
-      rBody = JSON.parse(body || '{}');
-      rTok = rBody.token || '';
-    } catch {}
-    if (!rTok) rTok = (u.searchParams && u.searchParams.get('token')) || '';
-    if (!requireEditor(res, rTok, req)) return;
+    const rBody=releaseInput;
     // A missing or malformed selection must never become a batch release.
     const releaseApi = require('./_release_api.js');
     const files = rBody?.files;

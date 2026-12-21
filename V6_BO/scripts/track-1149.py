@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-06.json': '18abe568968038f29c4c34393f01e012da74bbc9c5a6d95533ae7b49fa20580d',
     'fayo-1149-signoff-05.json': '5481a4e6b4971d44a7e17aa8d3f77b74353a26916880f42a851cffc42c384fdc',
     'fayo-1149-signoff-04.json': '584473761682bd7b4ff2ed1346f12d5505077a796a0e1675b8c728e42e778644',
     'fayo-1149-signoff-03.json': 'bc5ad13e28294f06dc8e6ebeaed161b696bf7524f8db2532a1caca54602d7a63',
@@ -4009,6 +4010,16 @@ def build():
     for item in result:
         if item['id'] in ('RT003','RT019','RT049','RT105'):
             item['reconnectProof']=wash_retry_file if item['id']=='RT105' else recovery_file
+    settings_recovery_file,settings_retry=receipt('settings-recovery')
+    require(settings_retry['release']=={name:dict(anonymousDenied=True,queryRejected=3,
+                bodyRejected=0 if name=='command' else 5) for name in ('command','publish','update')}
+            and settings_retry['emptyCommand'] and not settings_retry['queueCreated']
+            and settings_retry['lostAck'] and settings_retry['retry']=='SOURCE_CHANGED'
+            and settings_retry['backupPreserved'] and settings_retry['reloadedRevisionMatches']
+            and settings_retry['notifications']==0,'设置保存或发布拒绝恢复不完整')
+    for item in result:
+        if item['id'] in ('FN064','RT097','RT053','RT054','RT056'):
+            item['settingsRecoveryProof']=settings_recovery_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,
