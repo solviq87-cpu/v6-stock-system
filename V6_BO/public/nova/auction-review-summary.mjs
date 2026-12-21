@@ -30,7 +30,10 @@ function arOutcomeBadges(o) {
 // 文件内其他符号，沙箱没有它们，一引就整段 ReferenceError）。
 function arAggregate(items) {
   const rows = Array.isArray(items) ? items : [];
-  const list = rows.filter(x=>x?.outcome && x.tier!=='sub');
+  const primary=rows.filter(x=>x?.outcome&&x.tier!=='sub');
+  const list=primary.filter(x=>x.reviewScope==='opening');
+  const indicative=primary.filter(x=>x.reviewScope==='indicative').length;
+  const unknown=primary.length-indicative-list.length;
   const secondary = rows.filter(x=>x?.tier==='sub').length;
   const rs = list.filter(x => !x.outcome.pending).filter(({outcome:o})=>
     o.pending===false && typeof o.nd_limit==='boolean' && typeof o.nd_p3==='boolean' &&
@@ -42,11 +45,12 @@ function arAggregate(items) {
   let h = '<div style="border:1px solid var(--line,#e5e8ec);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--surface2,var(--card,#fff))">';
   h += '<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px"><b>🎯 聚合口径</b><span style="font-size:12px;color:#c92a2a">日内型信号 · 冲高兑现，非次日持股依据</span></div>';
   h += '<div class="muted" style="font-size:11.5px;margin:3px 0 8px">窗口 ' + win + ' 共 ' + list.length + ' 条留档，其中 ' + n + ' 条已出次日结果（T+1 收盘后可见；未出结果的不计入、不按 0 命中算）' + (n > 0 && n < 10 ? ' · ⚠ 样本 &lt;10，比率噪声大' : '') + '</div>';
+  if(indicative||unknown)h+='<p>撮合前指示价 '+indicative+' 条，时点待核 '+unknown+' 条，均不计入开盘样本。</p>';
   if(secondary)h+='<p>次强档另列 '+secondary+' 条，不进入强势池分母。</p>';
   if(!rows.length)h+='<p>未取得竞价留档，不能判断当天是否有命中。</p>';
   // ⛔ dz+ 轮（决策表 D9）：必须写明样本来源 —— 这些票是「每日 09:25 竞价强势池」，
   //    不是全市场。不写这一句，读者会把「强势池命中率」当成「全市场竞价命中率」放大解读。
-  h += '<div class="muted" style="font-size:11.5px;margin:-4px 0 8px">样本来源：每日 09:25 竞价强势池，<b>不是全市场基线</b> —— 比率只在这批票内部可比。</div>';
+  h += '<div class="muted" style="font-size:11.5px;margin:-4px 0 8px">样本来源为 09:25 撮合后、连续交易前记录的竞价强势池，<b>不是全市场基线</b> —— 比率只在这批票内部可比。</div>';
   // ⛔ dz+ 轮（决策表 D3）：prob 档小表改成「prob 档 vs 当日封板率」。
   //    原因：prob 预测的是**信号日当天封板**（§8bis），而次日结果 T+1 才有 ——
   //    原来把「次日最高≥3% / 收盘中位」摆在 prob 档旁边，两个不同语义并排，

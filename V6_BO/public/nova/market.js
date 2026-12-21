@@ -797,7 +797,16 @@ export function renderMarket(route,ctx) {
     }
     const summary=h('div');
     summary.innerHTML=log?arAggregate(r.items):arOutcomeBadges(r.outcome);
-    output.replaceChildren(summary,renderEvidence(r));
+    const description=scope=>scope==='opening'?'撮合后开盘观察':scope==='indicative'?'撮合前指示价':'竞价时点待核';
+    const facts=(row,scope)=>{
+     const e=row.auctionSignalEvidence;
+     return h('p',{},description(scope)+' · '+row.code+' '+(row.name||'')+' · '+poolArchiveDate(row.date),
+      scope==='opening'||scope==='indicative'?' · '+e.source+' · '+format(e.price)+' 元 · 报价 '+dateTime(e.quoteAt)+' · 留档 '+dateTime(e.recordedAt):'');
+    };
+    const details=log?h('div',{class:'fy-list'},r.items.map(row=>h('div',{class:'fy-item','data-auction-log':row.code},
+     facts(row,row.reviewScope),button('复盘 '+row.code,()=>{code.value=row.code;date.value=poolArchiveDate(row.date);readAuction(false)},'quiet')))):
+     facts(r.signal,r.reviewScope);
+    output.replaceChildren(summary,details,renderEvidence(r));
    }catch(error){if(current())output.textContent=error.message}
   }
   const logButton=button('读取最近竞价流水',async()=>{

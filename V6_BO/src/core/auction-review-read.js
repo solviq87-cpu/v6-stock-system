@@ -58,4 +58,21 @@ function selectAuctionReview(archive,{code,date}){
  return {ok:true,code,date,signal,...(archive.unavailableArchives?{archiveCoverage:'partial'}:{})};
 }
 
-module.exports={auctionReviewQuery,readAuctionArchive,selectAuctionReview};
+// Distinguish the first archived indication from a post-match observation.
+// A later opening cannot retroactively change the first signal's evidence.
+function auctionReviewScope(row,now=Date.now()){
+ const day=auctionDay(row?.date),e=row?.auctionSignalEvidence;
+ if(!day||typeof row.code!=='string'||!/^\d{6}$/.test(row.code)||e?.status!=='observed-unverified'||
+    ![1,2,3].includes(e.phase)||![now,e.quoteAt,e.receivedAt,e.observedAt,e.recordedAt].every(Number.isSafeInteger)||
+    !(e.price>0&&Number.isFinite(e.price))||e.quoteAt>e.receivedAt||e.receivedAt>e.observedAt||
+    e.observedAt>e.recordedAt||e.recordedAt>now||e.code!=null&&e.code!==row.code)return 'unknown';
+ const {retainableQuote}=require('./quote-observation-view');
+ const cutoff=Date.parse(day.iso+'T09:25:00+08:00'),start=cutoff+(e.phase-3)*300000;
+ if(e.quoteAt<start||e.observedAt>=start+300000||e.recordedAt>=Date.parse(day.iso+'T00:00:00+08:00')+86400000||
+    ![row,e].every(x=>retainableQuote(x)&&(x.tradeDate==null||x.tradeDate===day.iso)))return 'unknown';
+ if(e.phase===3)return e.kind==='provider-opening-field-before-continuous'&&['tencent','eastmoney'].includes(e.source)?'opening':'unknown';
+ return e.kind==='indicative-reference'&&['eastmoney-auction','tencent-auction'].includes(e.source)&&
+   e.observedAt-e.quoteAt<=120000?'indicative':'unknown';
+}
+
+module.exports={auctionReviewScope,auctionReviewQuery,readAuctionArchive,selectAuctionReview};

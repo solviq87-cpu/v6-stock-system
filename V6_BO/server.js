@@ -27026,7 +27026,7 @@ function handle(req, res, u, body) {
         const items = [];
         for (const r of base) {
           const o = await auctionNextDayOutcome(r.code, r.name, r.date);
-          items.push(Object.assign({}, r, { outcome: o }));
+          items.push({...r,reviewScope:require('./src/core/auction-review-read').auctionReviewScope(r),outcome:o});
         }
         json(res, { ok: true, count: items.length, conflictCount:conflicts.size, unavailableArchives, items });
       } catch (e) { json(res, { ok: false, error: (e && e.message) || String(e) }); }
@@ -27047,7 +27047,7 @@ function handle(req, res, u, body) {
         // Both projections use the same checked K-line receipt; never refetch
         // a second snapshot or display an unfinished day as a completed bar.
         const sigDay = outcome.signalDay || null;
-        json(res, { ...selected, outcome, sigDay });
+        json(res, { ...selected, reviewScope:require('./src/core/auction-review-read').auctionReviewScope(rec), outcome, sigDay });
       } catch (e) { json(res, { ok: false, error: (e && e.message) || String(e) }); }
     })();
     return;

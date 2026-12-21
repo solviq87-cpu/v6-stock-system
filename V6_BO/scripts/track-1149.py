@@ -1825,8 +1825,22 @@ def build():
             and d170['scopes']=={'历史取样有返回':14,'原请求失败或无返回':6,'无匹配回执':100,'部分范围或关联原件':5,'仅文档':1}
             and d170['live'] is d170['production'] is d170['independenceVerified'] is False
             and d170['supplements']==['eastmoney','tencent','sina'],'逐源核对范围、证据或限制不一致')
+    file181,d181=receipt('review181')
+    rows181=d181['rows']
+    require(d181['anonymousLocked'] and not d181['finalOutcomeVerified']
+            and len(rows181)==len({r['code'] for r in rows181})==25
+            and sum(r['auctionSignalEvidence']['phase']==3 for r in rows181)==18
+            and all(r['date']=='20261221' and e['quoteAt']<=e['receivedAt']<=e['observedAt']<=e['recordedAt']
+                    and (e['quoteAt']>=1797816300000)==(e['phase']==3) and e['observedAt']<1797816600000
+                    for r in rows181 for e in [r['auctionSignalEvidence']])
+            and all(x['width']==w and x['total']==25 and x['opening']==18 and x['indicative']==7 and x['methodDenied']==405
+                    and x['duplicateDenied'] and x['partial'] and x['corruptRejected'] and x['restored'] and x['unchanged']
+                    and x['pending'] and x['selected'] in {r['code'] for r in rows181 if r['auctionSignalEvidence']['phase']==3}
+                    for x,w in [(d181['roles']['edit'],1440),(d181['roles']['view'],390)]),'竞价原生信号分组或恢复不符')
+    routes['RT004']='已读取'
     batch={}
     for ids,file,reason in [
+        (['RT004','FN016'],file181,'双角色实读 25 条竞价留档，撮合前 7 条与开盘 18 条分列。逐股复盘拒绝匿名、重参和错方法，主备损坏后恢复无改档。未验次日。'),
         (['SYS33'],file174,'候选包自动复验双角色实际页面、权限及市场至个股评分流程，七组同批历史结果与原包一致。未代替全系统终验。'),
         (['OUT02'],file170,'126 路按登记身份交叉核对覆盖、证据范围、用途限制及处理方式，重点报价与收盘样本分列。仅计逐源清单交付，未认证持续可用或多源独立。'),
         (['OUT01'],file164,'候选包 a26cdc29 已按 Git 原件和摘要核验，解包后双身份历史页面实跑，附受测步骤与回退说明。未签发、未部署。'),
@@ -1939,7 +1953,7 @@ def build():
         proofs.update(dict.fromkeys(ids,file))
     partial={'C33':settings_file,'C35':settings_file,'RT055':settings_file,
              'ACT05':navigation_file,'UI11':navigation_file,'STATE05':offline_file,'STATE08':offline_file,
-             'C36':appearance_file,'RT004':auction_file,'POOL03':auction_file,'FN017':auction_file,
+             'C36':appearance_file,'RT004':auction_file,'POOL03':auction_file,'FN017':file181,
              'C09':risk_archive_file,'RT091':risk_archive_file,'RT024':cache_file,'FN099':cache_file,
              'C06':focus_file,'C19':news_file,'C05':charts_file,'ACT13':charts_file,
              'C24':study_file,'C40':study_file,'FN087':study_file,'C30':links_file}
