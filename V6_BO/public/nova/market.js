@@ -60,6 +60,38 @@ export const POOLS=[
  ['preseal','封板前哨','封板前预警','/api/preseal','edit'],
  ['shortline','短线信号','短线速览','/api/shortline','edit']
 ];
+function openingLabel(e){
+ return '开盘观察 '+format(e.price)+' 元 · '+e.source+' · 原报价 '+dateTime(e.quoteAt)+
+  ' · 接收 '+dateTime(e.receivedAt)+' · 非即时确认';
+}
+// A restored save can cross 09:30. Never use its timestamp as the observation.
+export function auctionReceipt(data,archive,includeRows=false){
+ const a=data.auctionEvidence,day=archive.day;
+ if(data.freezeUnavailable||!a)return [];
+ const start=Date.parse(day+'T00:00:00+08:00');
+ if(!day||a.stale||a.eligibleForAuctionEvidence!==true||archive.state==='date-conflict'||poolArchiveDate(a.auctionDay)!==day||
+    poolArchiveDate(a.stockSnapshotDay)!==day||!Number.isSafeInteger(a.capturedAt)||
+    !Number.isSafeInteger(a.publishedAt)||a.capturedAt<start||a.capturedAt>a.publishedAt||
+    a.publishedAt>=start+86400000||a.publishedAt>Date.now())return ['竞价观察时间待核验'];
+ const lines=['竞价观察 '+dateTime(a.capturedAt)+' · '+(a.restoredTiming?'原档保存 ':'结果发布 ')+dateTime(a.publishedAt)];
+ if(!includeRows||!Array.isArray(data.items))return lines;
+ const codes=new Set(),duplicates=new Set();
+ for(const row of data.items){
+  if(codes.has(row?.code))duplicates.add(row?.code);
+  codes.add(row?.code);
+ }
+ const match=start+565*60000;
+ for(const row of data.items){
+  const e=row?.openingEvidence,code=row?.code;
+  if(typeof code!=='string'||!/^\d{6}$/.test(code))continue;
+  const valid=a.phase===3&&!duplicates.has(code)&&!row.sourceConflict&&!row.quoteSourceConflict&&!row.conflict&&!row.withdrawn&&
+   e?.code===code&&['eastmoney','tencent'].includes(e.source)&&Number.isFinite(e.price)&&e.price>0&&
+   Number.isFinite(e.amount)&&e.amount>0&&Number.isSafeInteger(e.quoteAt)&&Number.isSafeInteger(e.receivedAt)&&
+   e.quoteAt>=match&&e.receivedAt<match+300000&&e.quoteAt<=e.receivedAt&&e.receivedAt<=a.capturedAt;
+  lines.push(code+' · '+(valid?openingLabel(e):'开盘依据待核验'));
+ }
+ return lines;
+}
 export function shortlineScope(data){
  const s=data?.screening;
  if(!s?.bound||!Array.isArray(data.candidates)||
@@ -282,8 +314,7 @@ export function stockCard(row,ctx,showBase=false) {
    '带动性 · '+sectorLeadershipLabel(row.sectorLeadership)),
   h('div',{class:'fy-reason-tags'},matched.slice(0,3).map(reason=>h('span',{class:'fy-tag'},reason))),
   row.openingEvidence?.code===row.code&&row.openingEvidence&&h('small',{class:'fy-muted','data-opening-code':row.code},
-    '开盘观察 '+format(row.openingEvidence.price)+' 元 · '+row.openingEvidence.source+' · 原报价 '+dateTime(row.openingEvidence.quoteAt)+
-    ' · 接收 '+dateTime(row.openingEvidence.receivedAt)+' · 非即时确认'),
+    openingLabel(row.openingEvidence)),
   row.auctionPct!=null&&h('small',{class:'fy-muted'},'竞价涨幅 '+percent(row.auctionPct)),
   !row.presealEvent&&row.at&&h('small',{class:'fy-muted'},'原信号 '+dateTime(row.at)),
   row.closeObservation&&h('small',{class:'fy-quote-time'},['独立收盘观察',row.poolDay,
@@ -1736,8 +1767,7 @@ export function renderOpportunities(route,ctx) {
     const [heading,...lines]=poolReceiptLines(data,active[0],archive);
     summaryView.append(h('details',{class:'fy-details','data-pool-receipt':active[0]},
      h('summary',{},(recalculate?'主动重算':'读取结果')+' · '+heading),
-     data.auctionEvidence?.capturedAt&&h('p',{},'竞价观察 '+dateTime(data.auctionEvidence.capturedAt)+' · '+
-       (data.auctionEvidence.restoredTiming?'原档保存 ':'结果发布 ')+dateTime(data.auctionEvidence.publishedAt)),
+     ...auctionReceipt(data,archive).map(line=>h('p',{},line)),
      ...lines.map(line=>h('p',{},line))));
    }
    emptyReceipt=!current.length&&completeEmpty?[day?'原始交易日 '+day:'',active[1]+' · 当前范围已完成筛选，0只'].filter(Boolean).join(' · '):'';

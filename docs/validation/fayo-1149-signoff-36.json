@@ -1,0 +1,75 @@
+{
+  "batch": "1149-36",
+  "reviewedCommit": "d870aba2166b2b2d34e4a6410e7ce3982c40dc9e",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-auction-readout.py": "d20fd5d4c386db16dbb2f220aa89381a7a50ed6e49af41c330530e5d481bd808",
+    "V6_BO/tests/auction-readout.test.mjs": "9bb17743e8c94f2e4a8227f89b0d9416beecbf5d99757813f6603f197252672c",
+    "V6_BO/public/nova/market.js": "335f6bfe70c8d76ab3b121f0e12617e8ed113b6f48ebfb8206655f4dc5684e34",
+    "V6_BO/public/nova/tianshu.html": "77d4cacfcaf2d537eb545982667c0ec98bd33dd0064c2da6d2680c956281a089"
+  },
+  "reviewedAt": "2026-12-22T03:54:33+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "仅签 GET 四个字段。未签数量真零、即时行情、自然盘中重算、整卡或实机。",
+  "impactReview": "原产品 verify_pool183.py 同批原件比对开盘字段与后续价格。原后端取数沿用。verify-auction-readout.py 新入口双宽回放留存投影并回到隔离服务实际无档 GET。异常时间和冲突使用独立工程检查，不计作新行情。",
+  "evidenceSHA256": {
+    "fayo-1149-pool183.json": "b2b3786288e76d9b1ca882f62d97a90c6d58a2a2a5e86f51909544583d7191c5",
+    "fayo-1149-auction-readout.json": "493fc7ae7f24963523b29b4bfa89d0c4ebdf2de5a6f71bb3b665cb7dc2d91f6a",
+    "fayo-1149-pool-readout.json": "088191b3ce4d4cd87834a71d7d11e2e342f91c769517fbc7e1cd2879c18c046a",
+    "fayo-1149-pool-reconnect.json": "038c398870de4b7127e81ef513c059788a866f1fb39d5ef41e28287ec3bb86e6"
+  },
+  "items": [
+    {
+      "id": "FD196",
+      "subject": "C03 GET /api/auction-resonance items[]",
+      "group": "C03 竞价引力 GET",
+      "decision": "正式验收",
+      "finding": "items[] 原批 4605 只筛出 16 只。原产品逐只与原始竞价和行情核对，双宽新回执按相同代码顺序核价、来源、报价与接收时间。开盘观察不替代后续报价。切池后无档空列表未判定。",
+      "evidence": [
+        "fayo-1149-pool183.json",
+        "fayo-1149-auction-readout.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json"
+      ]
+    },
+    {
+      "id": "FD198",
+      "subject": "C03 GET /api/auction-resonance boardFallback",
+      "group": "C03 竞价引力 GET",
+      "decision": "正式验收",
+      "finding": "boardFallback 原批读取全部市场及新装缺档均明确为 false，页面显示范围回退否。保留主板和创业板实际扫描范围说明。未主张真实发生回退。",
+      "evidence": [
+        "fayo-1149-pool183.json",
+        "fayo-1149-auction-readout.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json"
+      ]
+    },
+    {
+      "id": "FD199",
+      "subject": "C03 GET /api/auction-resonance note",
+      "group": "C03 竞价引力 GET",
+      "decision": "正式验收",
+      "finding": "note 原批主板与创业板扫描数量、评分依据及仅供观察说明逐字核验。缺档后恢复服务端缺档说明，旧股已撤下。",
+      "evidence": [
+        "fayo-1149-pool183.json",
+        "fayo-1149-auction-readout.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json"
+      ]
+    },
+    {
+      "id": "FD203",
+      "subject": "C03 GET /api/auction-resonance snapshotRetained",
+      "group": "C03 竞价引力 GET",
+      "decision": "正式验收",
+      "finding": "snapshotRetained 原批与无档均明确为 false。冻结标志变化不改变保留标志，原档保存时间不作已保留回执。未主张有真实留档正例。",
+      "evidence": [
+        "fayo-1149-pool183.json",
+        "fayo-1149-auction-readout.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json"
+      ]
+    }
+  ]
+}

@@ -2567,6 +2567,11 @@ window.TIANSHU_CLUES = [
     var archive=nativeMarket.closedPoolArchiveState(receipt,day);
     if(["quant","auction","intraday","wash"].includes(pool.id))
       pool.readout=nativeMarket.poolReceiptLines(receipt,pool.id,archive);
+    if(pool.id==="auction"){
+      const [timing,...openings]=nativeMarket.auctionReceipt(receipt,archive,true);
+      if(timing)pool.readout.splice(1,0,timing);
+      pool.readout.push(...openings);
+    }
     if(pool.idx.length)return;
     var outcome=nativeMarket.emptyPoolOutcome(receipt,pool.id,archive);
     if(outcome.state==="zero-hit"&&!day)outcome={state:"unjudged",label:"未判定 · 交易日待核对"};

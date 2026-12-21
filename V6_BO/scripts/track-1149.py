@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-36.json': '2730b4d0fa7f85123dbd3a08f63c8e76f8b20fa1eabd3c0dbcb20a985dd55551',
     'fayo-1149-signoff-35.json': 'f9def3920e03e5f2a34e57c5ba24353c9181b78f1ea4d760ccacbbd16689a31c',
     'fayo-1149-signoff-34.json': '3d7d605f63c1d7ba8a9c372a9c494dd3b4392d9f75d3d9d0ab06107a741a05c6',
     'fayo-1149-signoff-33.json': 'ed294d904bdd18c412843142add1b81ce0e6f04fd22c51ae33e396dd67fe8bd1',
@@ -4820,6 +4821,22 @@ def build():
     for item in result:
         if item['id']=='20.a':
             item['themeTurnoverProof']=[themes113_file,turnover_file]
+    auction_read_file,auction_read=receipt('auction-readout')
+    require(auction_read['projection']==file183 and auction_read['live'] is False
+            and auction_read['physicalDevice'] is False and auction_read['pushCalls']==0
+            and [(v['role'],v['width'],v['projectionReplay']) for v in auction_read['rows']]==
+            [(role,width,replay) for role,width in [('edit',1440),('view',390)] for replay in (True,False)],
+            '竞价回放入口或来源不符')
+    for v in auction_read['rows']:
+        if v['projectionReplay']:
+            original=next(r for r in d183['rows'] if r['method']=='GET' and r['role']==v['role'] and r['width']==v['width'])
+            expected=original['text'].split('\n\n')+[r['code']+' · '+r['text'] for r in checked183]
+        else:
+            expected=next(r['lines'] for r in readout['rows'] if r['role']==v['role'] and r['pool']=='auction')
+        require(v['lines']==expected,'竞价逐股原件或切池撤回不符')
+    for item in result:
+        if item['id'] in ('C03','FD196','FD197','FD198','FD199','FD203'):
+            item['auctionReadoutProof']=[file183,auction_read_file]
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,
