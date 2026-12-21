@@ -30374,23 +30374,31 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
 
   // 参考图首页四套策略独立计数：只按候选记录中显式标注的来源归属，禁止从综合候选池推测策略命中。
   if (p === '/api/reference-strategy-stats') {
-    try {
-      const rows = Array.isArray(S.candidatePool) ? S.candidatePool.slice(0, 6000) : [];
-      let closeReview=null;
-      if(roleOf(req.__tok,clientIp(req))==='edit'&&closeScanRuntime){
+    return (async()=>{
+      try {
+        let rulePublication=null;
         try{
-          closeReview=require('./src/server/close-fourteen-page').reviewedScope(closeScanRuntime.read(),retainedFourteenBoards);
-        }catch{console.warn('[reference-strategy-stats] 收盘档案暂时无法核对');}
+          rulePublication=await require('./src/ui/reference-strategy-stats').readRulePublication(marketDisplayState(),Date.now());
+        }catch{console.warn('[reference-strategy-stats] 十四条件原始批次无法核对');}
+        if(res.stockReadDenied?.())return;
+        const rows = Array.isArray(S.candidatePool) ? S.candidatePool.slice(0, 6000) : [];
+        let closeReview=null;
+        if(roleOf(req.__tok,clientIp(req))==='edit'&&closeScanRuntime){
+          try{
+            closeReview=require('./src/server/close-fourteen-page').reviewedScope(closeScanRuntime.read(),retainedFourteenBoards);
+          }catch{console.warn('[reference-strategy-stats] 收盘档案暂时无法核对');}
+        }
+        return json(res, {...V6ReferenceStrategyStats(rows, Date.now(), {scan:S.candidateScanReceipt,sourceRows:S.candidatePool?.length}),
+          ...(rulePublication?{rulePublication}:{}),
+          ...(closeReview?{closeReview}:{}),
+          sourceRows:Array.isArray(S.candidatePool)?S.candidatePool.length:null,
+          truncated:Array.isArray(S.candidatePool)&&S.candidatePool.length>rows.length});
+      } catch (e) {
+        if(res.stockReadDenied?.())return;
+        res.writeHead(500,{'Content-Type':'application/json; charset=utf-8'});
+        return res.end(JSON.stringify({ok:false,error:'策略归属统计暂不可用',items:{}}));
       }
-      return json(res, {...V6ReferenceStrategyStats(rows, Date.now(), {scan:S.candidateScanReceipt,sourceRows:S.candidatePool?.length}),
-        ...(closeReview?{closeReview}:{}),
-        sourceRows:Array.isArray(S.candidatePool)?S.candidatePool.length:null,
-        truncated:Array.isArray(S.candidatePool)&&S.candidatePool.length>rows.length});
-    } catch (e) {
-      if(res.stockReadDenied?.())return;
-      res.writeHead(500,{'Content-Type':'application/json; charset=utf-8'});
-      return res.end(JSON.stringify({ok:false,error:'策略归属统计暂不可用',items:{}}));
-    }
+    })();
   }
 
   // 多策略可视化数据：把原候选池接入新策略引擎，供前端展示评分、市场状态与命中原因。

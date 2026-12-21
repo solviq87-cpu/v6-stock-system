@@ -2211,6 +2211,22 @@ def build():
             require(len(lines198)==14 and all(t.startswith(str(i)+' · ') for i,t in enumerate(lines198,1))
                     and hashlib.sha256(json.dumps(lines198).encode()).hexdigest()==row198['digest']
                     and (row198['verdict']!='fail' or '4连板' in lines198[10]),'十四条件逐条读屏凭据不符')
+    file215,d215=receipt('rule215')
+    r215=d215['publication']
+    require(d215['sha256']==d198['hash'] and d215['live'] is False and d215['anonymousDenied']
+            and not d215['pushCalls'] and d215['poolAttribution'] is None
+            and [(x['role'],x['width'],x['verified'],x['items']) for x in d215['paths']]==[('edit',1440,16,224),('view',390,16,224)]
+            and r215['day']==d198['rules']['date'] and r215['reported']==d198['rules']['count']
+            and all(r215[k]==d198['rules'][k] for k in ('evaluatedAt','candidates','evaluated','undecided','withoutInputs'))
+            and r215['source']=='myrules' and r215['strategy']=='rule14' and r215['retained']==30
+            and all(r215[k] is False for k in ('canTrade','canTrain','canNotify'))
+            and [r['code'] for r in r215['passed']]==[r['code'] for r in rows198 if r['verdict']=='pass'],
+            'RT052 原始十四条件批次、权限或范围异常')
+    for item215 in r215['passed']:
+        lines215=d198['lines'][item215['code']]
+        require(item215['hits']==sum(' · 命中 · ' in line for line in lines215)
+                and item215['known']==sum(' · 缺数未判 · ' not in line for line in lines215),
+                'RT052 原判分子或可判分母与原明细不一致')
     file199,d199=receipt('auction199')
     counts199={r['code']:len((r['ticks'] or {}).get('bars',[])) for r in d199['rows']}
     require(d199['total']==43 and not d199['finalOutcomeVerified'] and sorted(counts199.values())==[0,9,9]+[11]*8
@@ -2969,7 +2985,9 @@ def build():
             entry['reviewProof']=access_file
         elif k in ('C09','RT091'):
             entry['reviewProof']=risk_file
-        elif k in ('FN011','FN099','FN101','C32','RT024','RT052','RT075'):
+        elif k=='RT052':
+            entry['reviewProof']=file215
+        elif k in ('FN011','FN099','FN101','C32','RT024','RT075'):
             entry['reviewProof']=learning_file
         elif k in ('STR04','STR05','STR09'):
             entry['reviewProof']='fayo-1149-strategy-scope.json'

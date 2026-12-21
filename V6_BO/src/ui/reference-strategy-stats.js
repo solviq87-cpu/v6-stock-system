@@ -81,4 +81,29 @@ function buildReferenceStrategyStats(rows, asOf = Date.now(), {scan, sourceRows}
   };
 }
 
-module.exports = { buildReferenceStrategyStats, DEFINITIONS };
+// The native fourteen-rule board has its own universe. Never assign its
+// declarations to candidatePool by symbol, or extrapolate omitted records.
+async function readRulePublication(display, now) {
+  const p=display?.state?.myrules;
+  if (!p?.evaluatedAt) return null;
+  const day=p.date?.replaceAll('-', '');
+  const fieldDay=display.meta?.snapshotFieldDays?.myrules;
+  if (!isAShareCalendarDate(p.date)||fieldDay!=null&&fieldDay!==day) return null;
+  const {originalRules}=await import('../../public/nova/fourteen-receipt.mjs');
+  const records=originalRules(p,now);
+  if (!records?.size||p.items.length!==Math.min(p.count,12)) return null;
+  const minHits=require('../../myrules').DEFAULTS.minHits;
+  const passed=[];
+  for (const row of records.values()) {
+    if (stockCode(row.code)!==row.code||row.minHits!==minHits||
+        row.canTrade!==false||row.canNotify!==false) return null;
+    if (row.pass) passed.push({code:row.code,hits:row.hits,known:row.known});
+  }
+  if (p.items.some((item,i)=>item.code!==passed[i]?.code)) return null;
+  return {source:'myrules',strategy:'rule14',evaluatorVersion:'v6-fourteen-native-2',
+    day:p.date,evaluatedAt:p.evaluatedAt,minHits,candidates:p.candidates,withoutInputs:p.withoutInputs,
+    evaluated:p.evaluated,undecided:p.undecided,reported:p.count,retained:records.size,passed,
+    canTrade:false,canNotify:false,canTrain:false};
+}
+
+module.exports = { buildReferenceStrategyStats, DEFINITIONS, readRulePublication };

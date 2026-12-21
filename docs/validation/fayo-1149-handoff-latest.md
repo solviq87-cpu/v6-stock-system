@@ -2,7 +2,13 @@
 
 2026-12-21 北京时间午间交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。此文件是接续入口，正式签收权不转移。
 
-## 最新进展 · C26 逐股档案核对
+## 最新进展 · RT052 十四条件原始归属
+
+上批 b557b930db952f806dade5088eb48674bb989db9 已推送，适用检查通过。沿用[原始十四条件档案](fayo-1149-pool198.json)，[本批页面回执](fayo-1149-rule215.json)核对原快照摘要、计算时间、双角色和逐股判据。[原权限和空池回执](fayo-1149-learn-workflow.json)保留。运行 scripts/verify_rule215.py 时依次传入新输出路径及有权使用的三份公开快照所在目录。
+
+marketDisplayState 选择原板 → src/ui/reference-strategy-stats.js 读取 myrules → 与原池共用 public/nova/fourteen-receipt.mjs → /api/reference-strategy-stats 的 rulePublication → C20 与策略研究页 → 十四条件原板。11:25:18 原始研究批次 58 只，缺输入 1，评估 57，未判定 40，原判通过 16，排除 1。留存 30 只明细，16 只通过股各 14 条逐项回读。历史回放不构成盘中实测。独立板通过与精选池来源不同，严禁按同股、八字评分或筛选门槛推断归属。RT052 仍需原精选池明确策略记录。上批运行包不含本次改动。后续推进学习样本与风险证据。
+
+## C26 逐股档案核对
 
 从 870aaf1d4211abdf6a715ebffab81a43433e2c2f 接续。旧运行包不含本批。原卡与诊断共用 public/nova/observation-archive.mjs，回读核对各根价格、量、时间、来源与口径。server.js 限定唯一参数和身份，src/core/stock-observation-research.js 返回空档归属。沿用 FN078 真实采集及 FN117 工作簿预览，未扩大导入权限。
 

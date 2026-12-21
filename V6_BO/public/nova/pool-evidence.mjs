@@ -1,51 +1,10 @@
 // Read only the original producer's dated observations. Never promote a
 // historical price, a missing quote clock or a partial list into a live row.
 import {h,dateTime} from './ui.js';
-const n=x=>Number.isSafeInteger(x)&&x>=0;
+import {originalRules,n,stamp,day,dated,text,unique,safe,label,state} from './fourteen-receipt.mjs';
+export {originalRules};
 const pos=x=>Number.isFinite(x)&&x>0;
-const stamp=x=>n(x)&&x>0&&x<8e15;
-const day=x=>stamp(x)?new Date(x+28800000).toISOString().slice(0,10):null;
-const dated=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
-const text=x=>typeof x==='string'&&!!x.trim();
-const identity=x=>typeof x?.code==='string'&&/^\d{6}$/.test(x.code)&&text(x.name);
-const unique=rows=>Array.isArray(rows)&&rows.every(identity)&&new Set(rows.map(r=>r.code)).size===rows.length;
-const safe=x=>x&&![x.simulated,x.synthetic,x.mock,x.fixture,x.retracted,x.superseded].some(Boolean);
 const provider=s=>({tx:'腾讯',em:'东方财富',ths:'同花顺'})[s]||s;
-const label={pass:'原判通过',fail:'原判排除',unknown:'未判定'};
-const state=i=>i.unknown?'缺数未判':i.ok?'命中':'未命中';
-export function originalRules(p,now=Date.now()){
- if(!safe(p)||!dated(p.date)||!stamp(p.evaluatedAt)||p.evaluatedAt>now||day(p.evaluatedAt)!==p.date||
-    p.canTrade!==false||p.canNotify!==false||!unique(p.all)||!unique(p.items)||p.all.length>120||
-    ![p.evaluated,p.candidates,p.withoutInputs,p.undecided,p.count].every(n)||p.scanned!==p.evaluated||
-    p.evaluated+p.withoutInputs!==p.candidates||p.undecided+p.count>p.evaluated||p.all.length>p.evaluated)return null;
- const seen={pass:0,fail:0,unknown:0};
- for(const r of p.all){
-  if(!safe(r)||r.evaluatorVersion!=='v6-fourteen-native-2'||r.tradeDate!==p.date||r.evaluatedAt!==p.evaluatedAt||
-     !Object.hasOwn(label,r.verdict)||r.pass!==(r.verdict==='pass')||!n(r.minHits)||r.minHits<1||r.minHits>14||
-     ![r.receivedAt,r.historyReceivedAt].every(t=>stamp(t)&&t<=r.evaluatedAt)||
-     r.quoteAt!=null&&(!stamp(r.quoteAt)||day(r.quoteAt)!==p.date||r.quoteAt>r.receivedAt)||
-     !text(r.inputSource)||!text(r.historySource)||!dated(r.historyThrough)||r.historyThrough>p.date||
-     !Array.isArray(r.items)||r.items.length!==14||r.items.some((v,i)=>v?.i!==i+1||!text(v.name)||!text(v.note)||
-      typeof v.ok!=='boolean'||v.unknown!=null&&typeof v.unknown!=='boolean'||v.unknown&&v.ok))return null;
-  for(const [key,kind] of [['hitList','命中'],['missList','未命中'],['unknownList','缺数未判']]){
-   const ids=r.items.filter(v=>state(v)===kind).map(v=>v.i);
-   if(!Array.isArray(r[key])||r[key].length!==ids.length||ids.some((id,i)=>id!==r[key][i]))return null;
-  }
-  const gate=r.items[10];
-  if(r.hits!==r.hitList.length||r.known!==r.hits+r.missList.length||r.unknown!==r.unknownList.length||
-     r.exclusionPending!==!!gate.unknown||!Array.isArray(r.excluded)||r.excluded.length!==Number(!gate.ok&&!gate.unknown)||
-     r.excluded.length&&(r.excluded[0]!==gate.note||r.verdict!=='fail')||gate.unknown&&r.verdict!=='unknown')return null;
-  seen[r.verdict]++;
- }
- if(seen.pass>p.count||seen.unknown>p.undecided||seen.fail>p.evaluated-p.count-p.undecided)return null;
- const records=new Map(p.all.map(r=>[r.code,r]));
- if(p.items.some(x=>{
-  const r=records.get(x.code);
-  return !r?.pass||!x.pass||['name','price','evaluatedAt','tradeDate','hits','known','unknown','inputSource','quoteAt','receivedAt','verdict']
-    .some(k=>r[k]!==x[k])||JSON.stringify(r.items)!==JSON.stringify(x.items);
- }))return null;
- return records;
-}
 export function ruleCard(row,r){
  return {...row,selectionWhy:'十四条件 · 命中 '+r.hits+' 项，未命中 '+r.missList.length+' 项，缺数 '+r.unknown+
   ' 项 · '+r.items.filter(i=>i.ok).map(i=>i.name).join('、'),
