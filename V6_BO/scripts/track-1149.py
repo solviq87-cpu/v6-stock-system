@@ -2248,8 +2248,27 @@ def build():
                   for k,x in pts201.items()),'竞价后续原始快照及逐股时点不符')
     require(d201['batches'][0]['points']['000888']['availableAt']>d201['batches'][0]['at'],
             '迟到的逐笔成交不能前移至开盘时点')
+    file202,d202=receipt('radar202')
+    c202=d202['coverage']
+    require(not d202['live'] and not d202['pushCalls'] and d202['archivedRoots']==d194['originalRoots']
+            and d202['replayAt']==d194['receivedAt']+300000
+            and all(c202[k]==d194['reads'][-1]['publicationCoverage'][k] for k in
+              ('day','receivedAt','snapshotVersion','rosterSha256','listed','counts','branches','processedListed','evaluatedListed'))
+            and not c202['fullMarketCertified'] and not c202['canTrade']
+            and [(x['role'],x['width']) for x in d202['paths']]==[('edit',1440),('view',390)],'雷达队列复用的原批次与实际日志不一致')
+    for path202 in d202['paths']:
+        frames202=path202['states']
+        require(len(frames202)>=2 and all(x['version']==d194['snapshot'] and len(x['levels'])==2
+                and all(0<=n<=5582 and limit==5582 for n,limit in x['levels']) for x in frames202)
+                and any('处理中' in x['queue'] and x['levels'][1][0]<5582 for x in frames202)
+                and all(a['levels'][1][0]<=b['levels'][1][0] for a,b in zip(frames202,frames202[1:]))
+                and '待处理已清空' in frames202[-1]['queue'] and frames202[-1]['levels']==[[5582,5582]]*2
+                and any('仅基础筛选' in line for line in frames202[-1]['lines'])
+                and any(d194['snapshot'][:12] in line and '已处理 5582/5582' in line for line in frames202[-1]['lines']),
+                '未取得同页公开运行事件与处理前后读屏')
     batch={}
     for ids,file,reason in [
+        (['R14','R15'],file202,'承接原盘中队列与 13 只含信号档案，双端在同页通过原事件流观察处理中和清空，分列入口实算、规则核对和处理数量。历史批次重读，未计即时确认、盘中八项或通知送达。'),
         (['POOL08'],file198,'双角色目录和聚合实操，核对原扫描 5582 行、61 只实评及 11 条历史异动依据与风险，2969 只缺日线未作排除。回放补基准不计实时信号。'),
         (['EV02'],file198,'承接收盘逐条核验，双端另核同日盘中原档 30 只各 14 条，16 只通过、13 只待判、002045 四连板排除。原快照另有 27 只无明细，不倒填。'),
         (['MD29'],file197,'按接收时点和报价原时钟在读盘及排名前拦截。双端同日两批各 5582 行，旧批全过期显示未知，新批实评 3026 只、362 只命中，自然到期退出汇总。无时钟拒绝另见定向边界测试。'),
@@ -2450,7 +2469,7 @@ def build():
     partial.update(dict.fromkeys(['C26','FN117'],workbook_file))
     partial['ACT13']=switch_file
     partial['POOL20']=action_file
-    partial.update(dict.fromkeys(['R14','R15'],radar_access))
+    partial.update(dict.fromkeys(['R14','R15'],file202))
     replica_file,replica=receipt('paper-replica')
     require(replica['upstreamConnections']==0 and not replica['nonemptyAnomaliesVerified']
             and {(r['replica'],r['width']) for r in replica['rows']}=={(b,w) for b in (True,False) for w in (1440,390)}

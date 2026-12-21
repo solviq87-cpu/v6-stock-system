@@ -7464,6 +7464,11 @@ function replaceQueuedWatchObservation(row) {
 }
 let _radarEvaluatedQuotes=new Map(),_radarPublicObservations=new Map(),_radarPendingQuotes=new Map(),_radarObserving=false;
 let _radarPublicationCoverage=null,_radarQueueFailure=null;
+function invalidateRadarProgress(){
+ // Failure to refresh a client must not abort the scanner or discard a quote.
+ try{sseSend('signal',{opportunityRadarChanged:true});}
+ catch{console.warn('[opportunity-radar] 页面更新提示未送达，等待状态回读');}
+}
 function reportRadarWork(work){
  opportunityRadar().setWork({...work,...(_radarQueueFailure||{}),publicationCoverage:_radarPublicationCoverage?.receipt()??null});
 }
@@ -7519,12 +7524,16 @@ function observePublicRadarQuotes(quotes,scope,publication=null,preparedBatch=nu
  }
  if(_radarPendingQuotes.size>6500){_radarQueueFailure={failed:'capacity-exceeded',dropped:_radarPendingQuotes.size};_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();try{reportRadarWork({pending:0});sseSend('signal',{opportunityRadarChanged:true});}catch{}return;}
  try{reportRadarWork({pending:_radarPendingQuotes.size,scope:'coalesced-original-public-input',source:scope});}catch{_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();return;}
+ // Short batches can finish between two ordinary page reads. Invalidate
+ // once on admission of a dated publication, never once per security.
+ if(scope==='all-market-publication'&&_radarPublicationCoverage&&_radarPendingQuotes.size)
+  invalidateRadarProgress();
  if(_radarObserving||!_radarPendingQuotes.size)return;_radarObserving=true;
  // The same macro-task yielding used by the original scanners. One bounded,
  // input-triggered consumer; no timer, provider loop, worker or duplicate store.
- setImmediate(async()=>{try{
+ setImmediate(async()=>{let interrupted=false;try{
   while(_radarPendingQuotes.size){
-   if(isReplica()||!isContinuousTrading()){_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();break;}
+   if(isReplica()||!isContinuousTrading()){interrupted=true;_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();break;}
    const selected=[..._radarPendingQuotes.keys()].slice(0,SCAN_YIELD_EVERY),selectedGroups=new Map(),rows=selected.flatMap(code=>{
     const value=_radarPendingQuotes.get(code);selectedGroups.set(code,value);_radarPendingQuotes.delete(code);return value;});
    // Restore evicted daily evidence only for admitted quotes in this bounded
@@ -7551,7 +7560,7 @@ function observePublicRadarQuotes(quotes,scope,publication=null,preparedBatch=nu
     for await(const group of quantHistoryBatches(pending,day,previous,started,true,null,baseResearch)){
      for(const {s,k} of group)if(k)cold.set(s.code,k);
     }
-    if(isReplica()||!isContinuousTrading()){_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();break;}
+    if(isReplica()||!isContinuousTrading()){interrupted=true;_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();break;}
    }
    // A second packet may have arrived while this batch awaited disk.
    // Do not issue a transient match on a now-superseded observation.
@@ -7608,11 +7617,11 @@ function observePublicRadarQuotes(quotes,scope,publication=null,preparedBatch=nu
    // abandoning a retry is not recovery; a completed observation is.
    _radarQueueFailure=null;
    reportRadarWork({pending:_radarPendingQuotes.size,scope:'coalesced-original-public-input'});
-   if(changed||!_radarPendingQuotes.size)sseSend('signal',{opportunityRadarChanged:true});
+   if(changed||!_radarPendingQuotes.size)invalidateRadarProgress();
    await new Promise(resolve=>setImmediate(resolve));
   }
- }catch{_radarQueueFailure={failed:'observation-failed'};_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();console.warn?.('[opportunity-radar] 可选观察待核验，保留原行情及独立风控');}
- finally{_radarObserving=false;try{reportRadarWork({pending:_radarPendingQuotes.size,scope:'coalesced-original-public-input'});}catch{}if(_radarEvaluatedQuotes.size>6500)_radarEvaluatedQuotes.clear();if(_radarPublicObservations.size>6500)_radarPublicObservations.clear();}
+ }catch{interrupted=true;_radarQueueFailure={failed:'observation-failed'};_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();console.warn?.('[opportunity-radar] 可选观察待核验，保留原行情及独立风控');}
+ finally{_radarObserving=false;try{reportRadarWork({pending:_radarPendingQuotes.size,scope:'coalesced-original-public-input'});}catch{}if(interrupted)invalidateRadarProgress();if(_radarEvaluatedQuotes.size>6500)_radarEvaluatedQuotes.clear();if(_radarPublicObservations.size>6500)_radarPublicObservations.clear();}
  });
 }
 function observeOpportunityRadar(now, watchQuotes=[]) {

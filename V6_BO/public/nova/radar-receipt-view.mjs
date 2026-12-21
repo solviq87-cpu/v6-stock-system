@@ -376,9 +376,14 @@ export function createRadarReceiptPanel(ctx,{preview=false}={}){
   const progress=loading?null:publicationProgress(radar,now);
   const unknown=loading?'正在核对目标日期的扫描回执':radar?.scanProgress?.currentDay===false?
    '该归档日期未保留扫描进度回执。':'挂牌名册批次进度未知，待原回执。';
-  const progressKey=JSON.stringify([progress,unknown]);
+  const batch=progress&&radar.scanProgress.publicationCoverage;
+  const queue=batch?.counts;
+  const progressKey=JSON.stringify([progress,unknown,batch?.snapshotVersion,queue]);
   if(previousProgress!==progressKey){previousProgress=progressKey;
    progressRows.replaceChildren(...(progress?[h('p',{class:'fy-muted'},(progress.historical?'历史批次':'原发布批次')+' · 挂牌名册范围，非全市场策略认证'),
+    h('p',{'data-radar-queue':batch.snapshotVersion,role:'status'},
+     '批次 '+batch.snapshotVersion.slice(0,12)+' · '+(queue.pending?'处理中':'本批待处理已清空')+
+     ' · 待处理 '+queue.pending+' 只 · 替换 '+queue.superseded+' 只 · 中止 '+queue.abandoned+' 只'),
     h('p',{class:'fy-muted'},(count(progress.checked)?'入口筛选实算 ':'实算 ')+progress.evaluated+'/'+progress.listed),
     ...(count(progress.checked)?[h('p',{class:'fy-muted'},'至少核对一条公开规则（含缓存） '+progress.checked+'/'+progress.listed)]:[]),
     h('progress',{max:progress.listed,value:progress.evaluated,'aria-label':'名册实算覆盖'}),

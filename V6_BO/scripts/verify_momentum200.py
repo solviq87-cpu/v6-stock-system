@@ -5,7 +5,7 @@ from unittest.mock import patch
 from verify_momentum193 import main,verify,prepare
 from playwright.sync_api import expect
 
-def replay(original):
+def replay_at(original,at,configure):
     def launch(root,*a,**kw):
         clock=root/'replay.cjs'
         clock.write_text("""const Native=Date, start=Native.now();
@@ -19,7 +19,7 @@ global.Date=class extends Native {
             assert command==['node','server.js'] and kwargs['cwd']==root and kwargs['env']['V6_ISOLATED_BOOT_SMOKE']=='1'
             return popen(['node','--require',str(clock),'server.js'],*args,**kwargs)
         with patch.object(subprocess,'Popen',shift):
-            return prepare(original)(root,*a,**kw)
+            return configure(original)(root,*a,**kw)
     return launch
 
 def check(page,panel,c,r):
@@ -61,4 +61,4 @@ if __name__=='__main__':
     batch=json.loads((Path(sys.argv[2])/'stocks_snapshot.json').read_text())
     at=batch['at']
     rows={r['code']:r for r in batch['rows']}
-    main(run,replay)
+    main(run,lambda original:replay_at(original,at,prepare))

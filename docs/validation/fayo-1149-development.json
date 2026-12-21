@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 924,
+    "已完成开发及验证": 926,
     "已完成开发、等待集成": 103,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 130,
+    "仍需实际开发": 128,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -146,8 +146,6 @@
         "FN082",
         "FN083",
         "RT082",
-        "R14",
-        "R15",
         "R18",
         "R20"
       ]
@@ -327,7 +325,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 471,
+  "candidateVerified": 473,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -8207,16 +8205,18 @@
     {
       "id": "R14",
       "signed": false,
-      "reviewProof": "fayo-1149-radar-access.json",
-      "state": 4,
-      "basis": "307 原号"
+      "reviewProof": "fayo-1149-radar202.json",
+      "proof": "fayo-1149-radar202.json",
+      "state": 1,
+      "basis": "承接原盘中队列与 13 只含信号档案，双端在同页通过原事件流观察处理中和清空，分列入口实算、规则核对和处理数量。历史批次重读，未计即时确认、盘中八项或通知送达。"
     },
     {
       "id": "R15",
       "signed": false,
-      "reviewProof": "fayo-1149-radar-access.json",
-      "state": 4,
-      "basis": "307 原号"
+      "reviewProof": "fayo-1149-radar202.json",
+      "proof": "fayo-1149-radar202.json",
+      "state": 1,
+      "basis": "承接原盘中队列与 13 只含信号档案，双端在同页通过原事件流观察处理中和清空，分列入口实算、规则核对和处理数量。历史批次重读，未计即时确认、盘中八项或通知送达。"
     },
     {
       "id": "R16",
