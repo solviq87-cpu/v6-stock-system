@@ -24,7 +24,7 @@ function snapshotMetadata(snapshot){
   const metadata={};
   for(const flag of ['isST','suspended','tradable'])
     if(snapshot[flag]!==undefined&&typeof snapshot[flag]!=='boolean')throw Error('缓存证券状态无效');
-  for(const key of ['adjust','adjustment','priceBasis','frequency','period','volumeUnit','sharesPerLot','volumeStatus','volumeUnitConflict','isST','suspended','tradable','provider','complete','finalized','observedAt','receivedAt']){
+  for(const key of ['adjust','adjustment','priceBasis','frequency','period','volumeUnit','sharesPerLot','volumeStatus','volumeUnitConflict','isST','suspended','tradable','provider','originalArchive','observationHash','complete','finalized','observedAt','receivedAt']){
     if(snapshot[key]!=null)metadata[key]=snapshot[key];
   }
   if(snapshot.priceAdjustment!=null)metadata.priceAdjustment={mode:snapshot.priceAdjustment?.mode};
@@ -160,6 +160,9 @@ function createPersistentResearchCache(adapt) {
         const current=existing(file,code);
         if(!current)throw Error('缓存已变化，请重试');
         if(current.hash===hash)return confirmExisting(receipt);
+        if((payload.originalArchive===true||current.payload.originalArchive===true)&&
+           (payload.originalArchive!==current.payload.originalArchive||current.payload.src!==payload.src))
+          throw Error('自动研究原档不覆盖其他来源或口径的磁盘缓存');
         const currentAt=current.payload.receivedAt??current.payload.cachedAt;
         const incomingAt=payload.receivedAt??cachedAt;
         if(current.payload.cachedAt>cachedAt||currentAt>incomingAt)throw Error('拒绝以旧回执覆盖较新缓存');

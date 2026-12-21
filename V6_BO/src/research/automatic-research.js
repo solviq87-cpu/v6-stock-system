@@ -326,7 +326,7 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeInputs,closeMe
    closeIndex:paired&&!marketContext?.indices?retained.benchmark:null});
   if(statements)research36.pipeline.statements=statements;
   const synthesis=automaticSynthesis(decision,research36,input.stock.features,day);
-  return {revision:snapshot.revision,raw:{synthesis,symbol,name:stock.name||symbol,source,provider:stock.provider,tradeDate:date,requestedDay:day,asOf,stock,
+  return {revision:snapshot.revision,observationHash,raw:{synthesis,symbol,name:stock.name||symbol,source,provider:stock.provider,tradeDate:date,requestedDay:day,asOf,stock,
    observations:currentMeasures(stock),publicReview:publicReview?.(symbol,date,clock())||null,history,tradeDates,publicContext,systems:decision.systems,patternReadout:decision.patternReadout,research36,
    knowledgeContext:{...(workspace?.knowledge??workspaceKnowledge(null,{symbol,provider:stock.provider,date,asOf})),asOf:snapshot.capturedAt,scope:'original-index-known-at-original-decision-and-valid-at-snapshot-cutoff'},canTrade:false}};
  }
@@ -365,16 +365,35 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeInputs,closeMe
   reuse.loads++;
   // Publish a shared flight before the load starts, even if an injected reader throws.
   const job={startedAt:at,symbol};
-  const work=Promise.resolve().then(()=>load(symbol,day,options,at,snapshot)).then(({raw,revision})=>{
+  const work=Promise.resolve().then(()=>load(symbol,day,options,at,snapshot)).then(({raw,revision,observationHash})=>{
    const completedAt=clock();if(!timeOK(completedAt)||completedAt<raw.asOf)throw Error('研究时钟发生倒退');
    const value=immutableResult(raw);
    // Bind reuse to the exact snapshot consumed by the local computations.
-   if(!job.superseded)cache.set(JSON.stringify([scope,revision]),{value,completedAt,until:completedAt+(value.tradeDate===day?300000:30000)});
+   if(!job.superseded)cache.set(JSON.stringify([scope,revision]),{value,observationHash,completedAt,until:completedAt+(value.tradeDate===day?300000:30000)});
    if(cache.size>48)cache.delete(cache.keys().next().value);
    return value;
   }).catch(error=>{reuse.loadFailures++;throw error;}).finally(()=>pending.delete(key));
   job.work=work;pending.set(key,job);return work;
  }
+ // Reuse only a warm, explicitly requested research result. No fetch,
+ // chart publication, TTL extension or fallback to a different revision.
+ automatic.cachedDaily=symbol=>{
+  try{
+   if(!codeOK(symbol)||!cache.size)return null;
+   const now=clock(),day=getDay(),options=paths(),scope=scopedKey(symbol,day,options);
+   if(!timeOK(now)||!dayOK(day))return null;
+   const hit=Array.from(cache.entries()).reverse().find(([key,entry])=>
+    entry.value.symbol===symbol&&entry.value.tradeDate===day&&JSON.parse(key)[0]===scope)?.[1];
+   if(!hit?.observationHash||hit.completedAt>now||hit.until<=now)return null;
+   // The admitted worker rechecks these rows against retained source bytes.
+   const stock=hit.value.stock;
+   const src={eastmoney:'em',tencent:'tx',sina:'sina'}[stock.provider];
+   if(!src||stock.priceBasis!=='unadjusted'||stock.bars.at(-1)?.date!==day)return null;
+   return {originalArchive:true,cachedAt:hit.completedAt,observationHash:hit.observationHash,volumeUnit:'shares',
+    code:symbol,name:stock.name,src,provider:stock.provider,frequency:'1d',receivedAt:stock.observedAt,
+    priceBasis:stock.priceBasis,rows:stock.bars};
+  }catch{return null;}
+ };
  // A newly archived supplier report may post-date a cached analysis. Never
  // move the old decision clock forward or mutate a result being reviewed.
  automatic.afterPublicCapture=report=>{

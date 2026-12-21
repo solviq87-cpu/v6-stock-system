@@ -163,6 +163,13 @@ test('scan retains exact share counts across memory and disk without re-rounding
  const stock=run(k,false).stock;
  assert.equal(stock.bars.at(-1).volumeShares,99997);
  assert.equal(stock.bars.at(-1).volume,999.97);
+ const patterns=bars=>require('../src/strategy/a-share-patterns').detectPatterns({...stock,bars});
+ assert.equal(patterns(stock.bars).checks.length,17);
+ for(const change of [{volumeShares:99998},{volumeShares:null},{volumeUnit:'shares'},{sharesPerLot:10},{volume:1000}]){
+  const bars=structuredClone(stock.bars);
+  Object.assign(bars.at(-1),change);
+  assert.equal(patterns(bars).usable,false);
+ }
  assert.equal(cacheInputs([stock])[0].lastVolumeShares,99997);
  const [item]=snapshotInputs([k.code],new Map([[k.code,k]]),new Map([[k.code,now]]));
  assert.equal(item.snapshot.volumeUnit,'lots');
@@ -226,4 +233,26 @@ test('disk projection preserves latest safety flags and rejects contradictory pr
  assert.equal(memory.blockedBySafety,true);
  assert.equal(disk.blockedBySafety,memory.blockedBySafety);
  assert.equal(disk.tradable,false);
+});
+
+test('archive and chart receipts cannot overwrite each other or displace a selected chart',t=>{
+ t.mock.method(Date,'now',()=>now);
+ const fs=require('node:fs'),path=require('node:path');
+ const {snapshotInputs}=require('../src/server/research-disk-operations');
+ const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'cache-basis-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const cache=require('../src/strategy/persistent-research-cache').createPersistentResearchCache(adaptMemoryResearch);
+ const chart={...sample(),adjust:'qfq'},archive={...sample(),originalArchive:true,observationHash:'a'.repeat(64),volumeUnit:'shares'};
+ const code=chart.code;
+ const selected=snapshotInputs([code],new Map([[code,chart]]),new Map([[code,now]]),{cachedDaily:()=>assert.fail()});
+ assert.equal(selected[0].snapshot.adjust,'qfq');
+ for(const [a,b] of [[chart,archive],[archive,chart]]){
+  const file=path.join(root,code+'.json');
+  const put=snapshot=>cache.store(root,{code,snapshot,cachedAt:snapshot.receivedAt,origin:'imported'},{now});
+  put(a);
+  const bytes=fs.readFileSync(file);
+  assert.throws(()=>put({...b,receivedAt:now}),/不覆盖/);
+  assert.deepEqual(fs.readFileSync(file),bytes);
+  fs.unlinkSync(file);
+ }
 });

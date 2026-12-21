@@ -282,7 +282,7 @@ function renderReport(result,ctx,includeRules=true){
   if(result.cacheEvidence&&r.strategyBinding)el.append(strategyParameters(r.strategyBinding));
   if(result.archiveScan)el.append(box('收盘形态复核',result.archiveScan.provider+' · '+result.archiveScan.symbol+' · '+result.archiveScan.day+' · 原档接收 '+clock(result.archiveScan.observedAt)+'。仅按收到时可见的价格复核，不代表历史当日已知或可成交。'));
   if(Array.isArray(result.cacheEvidence))el.append(box(result.provenance==='user-uploaded-unverified'?'导入日线输入':'日线输入','来源、接收时间按原输入声明列示，未认证实时性和历史首次可知时间。前复权和后复权日线可研究形态，不能作为模拟成交价。',
-    dataTable([['证券',x=>x.symbol],['原来源',x=>x.provider],['复权口径',x=>x.priceBasis==='qfq'?'前复权 (qfq)':x.priceBasis??'未声明'],['接收时间',x=>clock(x.observedAt)],['起止日',x=>x.from+' 至 '+x.to],['根数',x=>x.bars],['末日成交量（股）',x=>x.lastVolumeShares??'待核验'],['逐日首次观测声明',observationSummary]],result.cacheEvidence)));
+    dataTable([['证券',x=>x.symbol],['原来源',x=>x.observationHash?x.provider+' · 自动研究原档 '+x.observationHash:x.provider],['复权口径',x=>x.priceBasis==='qfq'?'前复权 (qfq)':x.priceBasis??'未声明'],['接收时间',x=>clock(x.observedAt)],['起止日',x=>x.from+' 至 '+x.to],['根数',x=>x.bars],['末日成交量（股）',x=>x.lastVolumeShares??'待核验'],['逐日首次观测声明',observationSummary]],result.cacheEvidence)));
   if(result.cacheEvidence&&r.screeningFunnel)el.append(box('形态筛选','只统计本次进入扫描的历史样本',
     facts([['输入证券',r.screeningFunnel.total],['最终保留',r.screeningFunnel.remaining]]),
     dataTable([['环节',x=>x.label],['进入',x=>x.before],['保留',x=>x.after],['排除',x=>x.removed],['未知',x=>x.unknown]],r.screeningFunnel.steps)));
@@ -1141,7 +1141,7 @@ function backtestBench(ctx,experimentsOnly){
   root.append(w.body);
   if(experimentsOnly)return root;
   const common=input('checkbox');
-  const cache=workbench(ctx,'服务端历史库','内存和磁盘均按指定代码研究，留空读取各自缓存前50只。保存和更新必须指定代码。每个来源的缺失、陈旧与拒绝原因分别保留。',[field('股票代码（逗号分隔）',codes),field('磁盘账本按共同交易日回测（仅裁前段，缺日拒绝）',common)]);
+  const cache=workbench(ctx,'服务端历史库','内存和磁盘均按指定代码研究，留空读取各自缓存前50只。指定代码缺图表缓存时，形态扫描和保存可复用刚读取的同日自动研究不复权原档，仅供研究。保存和更新必须指定代码。每个来源的缺失、陈旧与拒绝原因分别保留。',[field('股票代码（逗号分隔）',codes),field('磁盘账本按共同交易日回测（仅裁前段，缺日拒绝）',common)]);
   const codesValue=()=>codes.value.split(/[\s,，]+/).map(x=>x.trim()).filter(Boolean);
   const cacheScope=required=>{
     const values=codesValue();

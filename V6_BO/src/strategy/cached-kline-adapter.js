@@ -66,7 +66,12 @@ function adaptMemoryResearch(code,k,{cachedAt=0,now=Date.now(),ledger=false}={})
  const provider=k.src;
  if([k,...rows].some(row=>row.src!=null&&row.src!==provider||
    row.provider!=null&&provider!=null&&providerCode(row.provider)!==provider))return reject('缓存K线存在不同来源，无法按单个供应商核验');
- if(['em','tx','ths'].includes(provider))stock.dataAudit.provider=provider;
+ if(['em','tx','ths','sina'].includes(provider))stock.dataAudit.provider=provider;
+ if(k.originalArchive===true){
+  if(ledger||basis!=='unadjusted'||k.volumeUnit!=='shares'||!/^[a-f0-9]{64}$/.test(k.observationHash))
+   return reject('自动研究原档仅供形态扫描，不作逐日成交依据');
+  stock.dataAudit.observationHash=k.observationHash;
+ }
  // The chart stores lots rounded for display. Preserve the source row and
  // use the original shares for research, in the strategy's existing lot scale.
  const {dailyMeasureFields}=require('../core/quote-observation-view');
@@ -82,6 +87,7 @@ function adaptMemoryResearch(code,k,{cachedAt=0,now=Date.now(),ledger=false}={})
    if(m.volumeStatus!=='reported'||!Number.isSafeInteger(m.volumeShares)||
       row.volumeShares!=null&&row.volumeShares!==m.volumeShares)
     return reject('缓存日线成交量单位或原始股数冲突');
+   bar.volumeUnit='lots';bar.sharesPerLot=100;
    bar.volumeShares=m.volumeShares;
    bar.volume=m.volumeShares/100;
   }

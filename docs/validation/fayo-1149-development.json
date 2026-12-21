@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 625,
+  "signed": 627,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-31.json": "324e0ca2a01f45867e19aae4059b483449f11f27a36de08e0e525f269c447b40",
     "fayo-1149-signoff-30.json": "6de87d199b6ab5e59ccce195402228d01d06cafe231ac90dd280e1a3ad2f9ef8",
     "fayo-1149-signoff-29.json": "179f015ce633131eb3b6fd59fbf332ce2d44929e31de4bda6eb083de2c62b991",
     "fayo-1149-signoff-28.json": "51e7a3148aa511c629fa2935888b1d8935c8dcd3fed7890bd813b2dcfc7befcd",
@@ -35,9 +36,9 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 625,
+    "正式签收": 627,
     "候选完成": 324,
-    "已完成开发、等待集成": 107,
+    "已完成开发、等待集成": 105,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 101,
     "外部条件阻断": 64
@@ -50,8 +51,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 949,
-    "已完成开发、等待集成": 107,
+    "已完成开发及验证": 951,
+    "已完成开发、等待集成": 105,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 101,
     "外部条件阻断": 64
@@ -63,9 +64,7 @@
         "C23",
         "FN103",
         "FN104",
-        "FN105",
         "FN106",
-        "FN108",
         "FN109",
         "FN117",
         "REVIEW10",
@@ -4800,20 +4799,19 @@
     },
     {
       "id": "FN105",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-backtest-access.json",
-      "proof": "fayo-1149-cache-chain.json",
-      "state": 2,
-      "basis": "原工作台内存与磁盘双股扫描一致，逐股复算十项并核十七条判据。拒绝用缓存写入时间冒充采集。待集成逐日首次可知证据，不计历史当日可得。",
-      "checks": [
-        "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
-      ],
+      "proof": "fayo-1149-observation-cache.json",
+      "priorCacheProof": "fayo-1149-update-chain.json",
+      "state": 1,
+      "basis": "C31 双宽编辑实操。600884 校验原响应全部 120 根，保留 1 根收盘当日、119 根补录时点。内存和磁盘复算十项、逐条核对十七条判据，原档失效拒绝。限接收后形态扫描。",
       "historyVolumeProof": "fayo-1149-history-volume.json",
       "historyClockConflictProof": "fayo-1149-history-observation-conflict.json",
       "workerScopeProof": "fayo-1149-cache-workers.json",
       "frozenLedgerProof": "fayo-1149-frozen-cache-ledger.json",
       "scanClockProof": "fayo-1149-scan-clocks.json",
-      "firstObservationProof": "fayo-1149-scan-observations.json"
+      "firstObservationProof": "fayo-1149-scan-observations.json",
+      "signoff": "fayo-1149-signoff-31.json"
     },
     {
       "id": "FN106",
@@ -4842,20 +4840,19 @@
     },
     {
       "id": "FN108",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-backtest-access.json",
-      "proof": "fayo-1149-cache-chain.json",
-      "state": 2,
-      "basis": "原工作台内存与磁盘双股扫描一致，逐股复算十项并核十七条判据。拒绝用缓存写入时间冒充采集。待集成逐日首次可知证据，不计历史当日可得。",
-      "checks": [
-        "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
-      ],
+      "proof": "fayo-1149-observation-cache.json",
+      "priorCacheProof": "fayo-1149-update-chain.json",
+      "state": 1,
+      "basis": "C31 双宽编辑实操。600884 校验原响应全部 120 根，保留 1 根收盘当日、119 根补录时点。内存和磁盘复算十项、逐条核对十七条判据，原档失效拒绝。限接收后形态扫描。",
       "historyVolumeProof": "fayo-1149-history-volume.json",
       "historyClockConflictProof": "fayo-1149-history-observation-conflict.json",
       "workerScopeProof": "fayo-1149-cache-workers.json",
       "frozenLedgerProof": "fayo-1149-frozen-cache-ledger.json",
       "scanClockProof": "fayo-1149-scan-clocks.json",
-      "firstObservationProof": "fayo-1149-scan-observations.json"
+      "firstObservationProof": "fayo-1149-scan-observations.json",
+      "signoff": "fayo-1149-signoff-31.json"
     },
     {
       "id": "FN109",

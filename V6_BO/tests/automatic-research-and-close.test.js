@@ -172,3 +172,26 @@ test('a vendor flow cannot attach to a conflicting close or rely on the URL alon
  assert.equal(await fetchCloseFlow(symbol,friday,{clock:()=>close(friday),
   request:async()=>({raw:Buffer.from(JSON.stringify([row]))})}),null);
 });
+
+test('memory history is bounded to the warm research scope and does not fetch on miss',async t=>{
+ const paths=readerPaths(t);
+ let time=close(friday),options=paths,requests=0;
+ t.mock.method(Date,'now',()=>time);
+ const run=createAutomaticResearch({paths:()=>options,getDay:()=>friday,clock:()=>time,
+  calendar:()=>({tradeDates:calendar}),fetchHistory:async()=>{
+   requests++;
+   return {status:'observed-unverified',priceBasis:'unadjusted',units:{volume:'shares'},retrievedAt:time,
+    stock:{symbol,source:'sina',provider:'sina',priceBasis:'unadjusted',bars:calendar.filter(d=>d<=friday).map(d=>bar(d,time))},
+    provenance:{source:'sina'}};
+  }});
+ assert.equal(run.cachedDaily(symbol),null);
+ await run(symbol);
+ assert.equal(run.cachedDaily(symbol).src,'sina');
+ assert.equal(run.cachedDaily('600002'),null);
+ options=readerPaths(t);
+ assert.equal(run.cachedDaily(symbol),null);
+ options=paths;
+ time+=300000;
+ assert.equal(run.cachedDaily(symbol),null);
+ assert.equal(requests,1);
+});

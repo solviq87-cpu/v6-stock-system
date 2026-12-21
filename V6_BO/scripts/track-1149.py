@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-31.json': '324e0ca2a01f45867e19aae4059b483449f11f27a36de08e0e525f269c447b40',
     'fayo-1149-signoff-30.json': '6de87d199b6ab5e59ccce195402228d01d06cafe231ac90dd280e1a3ad2f9ef8',
     'fayo-1149-signoff-29.json': '179f015ce633131eb3b6fd59fbf332ce2d44929e31de4bda6eb083de2c62b991',
     'fayo-1149-signoff-28.json': '51e7a3148aa511c629fa2935888b1d8935c8dcd3fed7890bd813b2dcfc7befcd',
@@ -3012,6 +3013,23 @@ def build():
                 and math.isclose(v['measures']['ma20'],9.4645) for v in uploads),
             '导入扫描范围、价格、日期、接收时点、权限与重试恢复不符')
     frozen_import_file,frozen_import=receipt('frozen-import-ledger')
+    archive_scan_file,archive_scan=receipt('observation-cache')
+    cache_views=archive_scan['views']
+    sample=cache_views[0]['evidence']
+    require(archive_scan['entry']=='C31' and archive_scan['rawRowsChecked']==sample['bars']==120
+            and archive_scan['code']==sample['symbol']=='600884' and sample['provider']=='sina'
+            and sample['priceBasis']=='unadjusted' and sample['to']==archive_scan['day']=='2026-12-21'
+            and archive_scan['saved']['observedAt']==sample['observedAt']==1797854507253<archive_scan['saved']['cachedAt']
+            and sample['firstObservations']==dict(sameDay=1,late=119,missing=0)
+            and sample['lastVolumeShares']==22578198 and sample['lastClose']==archive_scan['inputs']['close']==9.84
+            and len(archive_scan['inputs'])==10 and math.isclose(archive_scan['inputs']['vol20'],273830.518)
+            and sample['observationHash']==archive_scan['observationHash']=='088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60'
+            and archive_scan['rawHash']=='53ceded9c8afecbc32254a93dad8e00da491bbb02e3671d995b13e1ba8a7eb61'
+            and archive_scan['notifications']==0 and not archive_scan['physicalDevice']
+            and all(archive_scan[k] for k in ['chartUntouched','rawRemovalRejected','ledgerDenied','viewerDenied'])
+            and [(v['width'],v['kind']) for v in cache_views]==[(w,k) for w in [1440,390] for k in ['cache','disk']]
+            and all(v['checks']==17 and v['funnel']['total']==1 and v==dict(cache_views[0],width=v['width'],kind=v['kind'])
+                    for v in cache_views),'C31 自动研究原档内存或磁盘回读与实际观测不一致')
     frozen_cache_file,frozen_cache=receipt('frozen-cache-ledger')
     require({**frozen_import,'views':uploads}==import_run and len(frozen_import['views'])==2
             and all(v==dict(original,entry='C30',ledgerDenied='600884 2026-06-29 逐日ST、停牌及可交易状态缺失或冲突')
@@ -3536,7 +3554,7 @@ def build():
             entry['reviewProof']=partial[k]
         if k in ('C04','FN017','REVIEW08','RT090'):
             entry['auctionEntryEvidence']=[file199,frozen_file,switched_file,next_bar_file]
-        if k in cache_business:
+        if k in cache_business-{'FN105','FN108'}:
             issues.append('双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间')
         if k == 'FD031':
             require(fields[k] == {'C06':'ok-null'}, '历史日线不得带入实时报价时点')
@@ -3572,7 +3590,9 @@ def build():
         elif k=='C22':
             status, reason = 1, '历史回测已接入真实行情与已完成日线，双角色核对任务、取消等待、结果版本和重启读回。保留原收盘证据及 FN097 账户验证，待整卡实体设备集成核验。'
         elif k in ('FN105','FN108'):
-            status,reason=1,'原工作台内存与磁盘双股扫描一致，逐股复算十项并核十七条判据。拒绝用缓存写入时间冒充采集。待集成逐日首次可知证据，不计历史当日可得。'
+            entry['proof']=archive_scan_file
+            entry['priorCacheProof']=chain_file
+            status,reason=0,'C31 双宽编辑实操。600884 校验原响应全部 120 根，保留 1 根收盘当日、119 根补录时点。内存和磁盘复算十项、逐条核对十七条判据，原档失效拒绝。限接收后形态扫描。'
         elif k in ('FN038','FN039'):
             status, reason = 1, '已接原模拟盘，非空故障注入及重启核对完成，待集成实际异常历史副本复核，不以构造流水计完成'
         elif k in batch:

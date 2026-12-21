@@ -14,9 +14,10 @@ function authorize(beforeCommit){
  if(typeof beforeCommit!=='function'||beforeCommit()!==true)
   throw Object.assign(Error('研究编辑授权已变化，未继续保存'),{code:'WORKSPACE_AUTHORIZATION'});
 }
-function snapshotInputs(codes,klines,receipts){
+function snapshotInputs(codes,klines,receipts,research){
  return [...new Set(codes.map(String))].map(code=>{
-  const k=klines.get(code);
+  const chart=klines.get(code);
+  const k=chart??research?.cachedDaily?.(code);
   if(!k)return {code,missing:true};
   // Do not copy arbitrary in-memory attachments or unbounded histories into a
   // worker. The original adapter still validates every retained row and clock.
@@ -29,12 +30,29 @@ function snapshotInputs(codes,klines,receipts){
   if(!dailyEvidenceAvailable(k,k.receivedAt??k.observedAt))return {code,invalid:true};
   const snapshot={};
   for(const key of ['code','symbol','market','exchange','name','rows','adjust','adjustment','priceBasis','frequency','period','volumeUnit','sharesPerLot','volumeStatus','volumeUnitConflict','isST','suspended','tradable','provider',
-   'complete','finalized','observedAt','receivedAt','source','src','origin'])if(k[key]!==undefined)snapshot[key]=k[key];
+   'originalArchive','observationHash','complete','finalized','observedAt','receivedAt','source','src','origin'])if(k[key]!==undefined)snapshot[key]=k[key];
   if(k.priceAdjustment!==undefined)snapshot.priceAdjustment={mode:k.priceAdjustment?.mode};
   if(k.feed!==undefined)snapshot.feed=Object.fromEntries(['source','symbol','code','market','exchange'].filter(key=>k.feed?.[key]!==undefined).map(key=>[key,k.feed[key]]));
-  return {code,snapshot,cachedAt:receipts.get(code)||0};
+  return {code,snapshot,cachedAt:chart?(receipts.get(code)||0):k.cachedAt};
  });
 }
+// Research snapshots do not become independent trusted archives on save.
+// Resolve the current original again in the worker, never in the HTTP loop.
+function matchesArchive(root,code,hash,at,bars){
+ if(!root||!hash)return false;
+ const current=require('./repair-pattern-observation-reader').createRepairObservationReader({root,closeReview:true}).read(code);
+ return current?.observationHash===hash&&current.readMeta.snapshot.receivedAt===at&&
+  current.rows.length===bars.length&&current.rows.every((row,i)=>{
+   const b=bars[i];
+   return (b.volumeShares??b.volume)===row.volume&&
+    ['date','open','high','low','close','provider','priceBasis','knownAt','firstObservedAt','priceKnownAt'].every(k=>row[k]===b[k]);
+  });
+}
+function currentArchive(stock,root){
+ const audit=stock.dataAudit;
+ return !audit?.observationHash||matchesArchive(root,stock.symbol,audit.observationHash,audit.observedAt,stock.bars);
+}
+const archiveError='原观察版本、逐日时间或行情已变化，请重新读取';
 function runDiskOperation(p,{beforeCommit,storage=p.operation==='ledger'?ledgerCache:researchCache,saveScreen,now=Date.now()}={}){
  if(!['save','scan','ledger'].includes(p.operation)||p.codes!==undefined&&!validCodes(p.codes))throw Error('磁盘研究参数无效');
  if(p.operation==='save'){
@@ -47,6 +65,10 @@ function runDiskOperation(p,{beforeCommit,storage=p.operation==='ledger'?ledgerC
    authorize(beforeCommit);
    if(item.missing){skipped.push({code:item.code,reason:'内存K线不存在'});continue;}
    if(item.invalid){skipped.push({code:item.code,reason:'内存K线长度或结构无效'});continue;}
+   const k=item.snapshot;
+   if(k?.originalArchive&&!matchesArchive(p.observationRoot,item.code,k.observationHash,k.receivedAt,k.rows)){
+    skipped.push({code:item.code,reason:archiveError});continue;
+   }
    try{saved.push(storage.store(p.root,{code:item.code,snapshot:item.snapshot,cachedAt:item.cachedAt,origin:'imported'},{beforeCommit}));}
    catch(error){
     if(error.code==='WORKSPACE_AUTHORIZATION')throw error;
@@ -70,6 +92,7 @@ function runDiskOperation(p,{beforeCommit,storage=p.operation==='ledger'?ledgerC
  for(const code of [...new Set(codes.map(String))]){
   authorize(beforeCommit);
   const item=storage.read(p.root,code,{now});
+  if(item.stock&&!currentArchive(item.stock,p.observationRoot)){skipped.push({code,reason:archiveError});continue;}
   if(item.stock)stocks.push(item.stock);else skipped.push({code,reason:item.error});
  }
  if(p.operation==='ledger'&&skipped.length)return {ok:false,error:'历史样本不完整，拒绝回测。'+skipped[0].code+' '+skipped[0].reason,skipped};
@@ -116,10 +139,19 @@ function calculate(operation,options,root,provenance,beforeCommit,saveScreen){
  if(operation==='scan')result.workspace=saveScreen(root,result,provenance,{beforeCommit});
  return result;
 }
-function runInputOperation({operation,options,workspaceRoot,metadata},{beforeCommit,saveScreen}){
+function runInputOperation({operation,options,workspaceRoot,metadata,observationRoot},{beforeCommit,saveScreen}){
  if(!['scan','ledger'].includes(operation)||!['server-memory-cache-unverified','user-uploaded-unverified'].includes(metadata.provenance))
   throw Error('研究范围无效');
  try{
+  if(metadata.provenance==='server-memory-cache-unverified'&&operation==='scan'){
+   const stocks=options.stocks.filter(stock=>currentArchive(stock,observationRoot));
+   if(stocks.length!==options.stocks.length){
+    const skipped=metadata.skipped.concat(options.stocks.filter(s=>!stocks.includes(s)).map(s=>({code:s.symbol,reason:archiveError})));
+    if(!stocks.length)return {ok:false,error:archiveError,skipped};
+    options={...options,stocks};
+    metadata={...metadata,skipped,accepted:stocks.length,cacheEvidence:cacheInputs(stocks)};
+   }
+  }
   const cacheEvidence=metadata.cacheEvidence&&withObservationCounts(metadata.cacheEvidence,options.stocks);
   const result=calculate(operation,options,workspaceRoot,metadata.provenance,beforeCommit,saveScreen);
   return {...metadata,...(cacheEvidence?{cacheEvidence}:{}),
@@ -143,7 +175,7 @@ function withObservationCounts(inputs,stocks){
  });
 }
 function cacheInputs(stocks){
- return stocks.map(s=>({symbol:s.symbol,lastClose:s.bars.at(-1).close,
+ return stocks.map(s=>({symbol:s.symbol,...(s.dataAudit?.observationHash?{observationHash:s.dataAudit.observationHash}:{}),lastClose:s.bars.at(-1).close,
   priceBasis:s.priceBasis??(s.bars.every(b=>b.priceBasis==='unadjusted')?'unadjusted':null),provider:s.dataAudit?.provider??null,observedAt:s.dataAudit?.observedAt??null,
   ...(s.bars.at(-1).volumeShares!=null?{lastVolumeShares:s.bars.at(-1).volumeShares}:{}),
   from:s.bars[0].date,to:s.bars.at(-1).date,bars:s.bars.length}));

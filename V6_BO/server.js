@@ -29975,9 +29975,9 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,authorize);
     // Collection/strategy timers retain the main event loop. Use the original
     // shared research admission, deadline and per-commit authority protocol.
-    return require('./src/server/research-workspace-job').runWorkspaceJob({action:'research-disk',operation,root,commonWindow:b.commonWindow===true,calendarFile:stockObservationOptions().calendarFile,
+    return require('./src/server/research-workspace-job').runWorkspaceJob({action:'research-disk',operation,root,observationRoot:stockObservationOptions().observationRoot,commonWindow:b.commonWindow===true,calendarFile:stockObservationOptions().calendarFile,
       workspaceRoot:stockObservationOptions().workspaceRoot,codes,
-      ...(operation==='save'?{entries:disk.snapshotInputs(codes,S.klines,_klineAt)}:{})}, {authorize})
+      ...(operation==='save'?{entries:disk.snapshotInputs(codes,S.klines,_klineAt,typeof automaticResearch==='function'?automaticResearch:null)}:{})}, {authorize})
       .then(result=>reply(result.httpStatus||200,result))
       .catch(()=>reply(503,{ok:false,error:'磁盘研究未完成，原档案保留'}));
   }
@@ -30095,7 +30095,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const authorize=()=>!res.destroyed&&isEditorReq(req,req.__tok);
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,authorize);
     return require('./src/server/research-workspace-job').runWorkspaceJob({
-      action:'research-input',operation,options,metadata,workspaceRoot:stockObservationOptions().workspaceRoot
+      action:'research-input',operation,options,metadata,observationRoot:stockObservationOptions().observationRoot,workspaceRoot:stockObservationOptions().workspaceRoot
     },{authorize}).then(result=>reply(result.httpStatus||200,result))
       .catch(()=>reply(503,{ok:false,error:'研究计算未完成，原档案保留'}));
   }
@@ -30113,9 +30113,11 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if(selected.length>(args.limit??100))return json(res,{ok:false,error:'研究范围无效，指定证券超出数量上限，未截取部分样本'});
     const stocks=[],skipped=[];
     for(const code of selected){
-      const k=S.klines.get(code);
+      const chart=S.klines.get(code);
+      const k=chart??(args.codes&&p.endsWith('cache-scan')&&typeof automaticResearch==='function'
+        ?automaticResearch.cachedDaily?.(code):null);
       if(!k){skipped.push({code,reason:'内存缓存未命中'});continue;}
-      const r=V6MemoryResearch(code,k,{cachedAt:_klineAt.get(code)||0,now:Date.now(),ledger:p.endsWith('cache-ledger')});
+      const r=V6MemoryResearch(code,k,{cachedAt:chart?(_klineAt.get(code)||0):k.cachedAt,now:Date.now(),ledger:p.endsWith('cache-ledger')});
       if(r.stock){
         stocks.push(r.stock);
       }else skipped.push({code,reason:r.error});
