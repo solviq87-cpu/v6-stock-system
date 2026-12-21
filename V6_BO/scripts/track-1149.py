@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-14.json': 'db22797033dfeded3c36c6f9e915c0bc42c8f9fda956de7dfab03d504dfef5bc',
     'fayo-1149-signoff-13.json': '36cf5ee5c8fe036138b2a1946a1f54b8e2ad508a37d40226794c9d4998795470',
     'fayo-1149-signoff-12.json': '83aea0062c4b16ecb6fa2369f5ffc493fc3d5a930ec0ddbd86ca1d17db8f708f',
     'fayo-1149-signoff-10.json': '1f8add360b2c5037d38a28071e0269fa42af697457321932bc756792fc27b6e7',
@@ -3262,6 +3263,14 @@ def build():
     proofs['C21']=native_file
     move_file,movement=receipt('move-pages')
     proofs['SYS38']=move_file
+    boundary_file,boundary=receipt('runtime-authority')
+    require(boundary['status']=='needs-data' and boundary['unchanged'] and boundary['protectedFiles']==23
+            and not boundary['modelEnabled'] and boundary['notifications']==0
+            and re.fullmatch('[a-f0-9]{64}',boundary['fingerprint'])
+            and boundary['views']==[dict(width=w,method=m,negative=f,cleared=True,recovered=True)
+                for w,m,f in [(1440,'GET','autoPromotion'),(390,'POST','productionStrategyChanged')]],
+            '学习预检与代理日志未隔离或恢复')
+    proofs['SYS39']=boundary_file
     refs = reference_index(tasks)
     original_fields, original_routes, _ = evidence(tasks, report, dict(day=report['closeScan']['day'],routes={},fields=[]))
     result = []
@@ -3392,6 +3401,8 @@ def build():
             status, reason = 0, '原表 L151 要求 null。沪深同日原披露与双端四卡逐值核对，明确无源报价时点，不计实时或实值。'
         elif k in fields and all(x == 'ok' for x in fields[k].values()):
             status, reason = 0, '全部关联卡片字段严格符合'
+        elif k=='SYS39':
+            status,reason=0,'原学习页历史处理与影子代理隔离，正式模型及门槛不变。预检拒绝当前或上次研究权限冲突，未证明实盘效果。'
         elif k=='SYS38':
             status,reason=0,'来源异常、日线重用及后台版本更替经原档核对，过期隐藏，冻结记录不追改。仅核治理行为。'
         elif k=='C21':

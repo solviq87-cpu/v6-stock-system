@@ -73,7 +73,9 @@ async function inspectLearningRuntime({probeModel=false,now=Date.now(),env=proce
  const model=modelConfig(env||{});
  if(probeModel===true&&model.status==='not-probed'){model.status=await probe(model);model.checkedAt=time;}
  delete model.url;
- const report={schemaVersion:1,mode:'v6-learning-runtime-preflight',checkedAt:time,readOnly:true,researchOnly:true,canTrade:false,productionWeightsChanged:false,overall:'unconfigured',nextAction:'configure-private-research-agent',configuration:{status:'unconfigured'},model,current:{status:'unconfigured',nextAction:null,sourceDay:null,captureDays:null},lastRun:null};
+ const report={schemaVersion:1,mode:'v6-learning-runtime-preflight',checkedAt:time,readOnly:true,researchOnly:true,canTrade:false,productionWeightsChanged:false,
+  shadowOnly:true,autoPromotion:false,eligibleForPromotion:false,productionStrategyChanged:false,canNotify:false,
+  overall:'unconfigured',nextAction:'configure-private-research-agent',configuration:{status:'unconfigured'},model,current:{status:'unconfigured',nextAction:null,sourceDay:null,captureDays:null},lastRun:null};
  const file=env?.V6_FACTOR_AGENT_CONFIG_FILE;
  if(!file)return report;
  report.configuration.status='invalid';report.current.status='not-checked';

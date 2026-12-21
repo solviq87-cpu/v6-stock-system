@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 550,
+  "signed": 551,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-14.json": "db22797033dfeded3c36c6f9e915c0bc42c8f9fda956de7dfab03d504dfef5bc",
     "fayo-1149-signoff-13.json": "36cf5ee5c8fe036138b2a1946a1f54b8e2ad508a37d40226794c9d4998795470",
     "fayo-1149-signoff-12.json": "83aea0062c4b16ecb6fa2369f5ffc493fc3d5a930ec0ddbd86ca1d17db8f708f",
     "fayo-1149-signoff-10.json": "1f8add360b2c5037d38a28071e0269fa42af697457321932bc756792fc27b6e7",
@@ -18,9 +19,9 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 550,
+    "正式签收": 551,
     "候选完成": 392,
-    "已完成开发、等待集成": 101,
+    "已完成开发、等待集成": 100,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 114,
     "外部条件阻断": 64
@@ -33,8 +34,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 942,
-    "已完成开发、等待集成": 101,
+    "已完成开发及验证": 943,
+    "已完成开发、等待集成": 100,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 114,
     "外部条件阻断": 64
@@ -48,7 +49,6 @@
         "FN108",
         "FN117",
         "REVIEW10",
-        "SYS39",
         "SYS40",
         "STR02",
         "STR07",
@@ -9717,11 +9717,13 @@
     },
     {
       "id": "SYS39",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-learning155.json",
-      "state": 2,
-      "basis": "原代码完整待集成",
-      "agentAuthorityProof": "fayo-1149-agent-authority.json"
+      "proof": "fayo-1149-runtime-authority.json",
+      "state": 1,
+      "basis": "原学习页历史处理与影子代理隔离，正式模型及门槛不变。预检拒绝当前或上次研究权限冲突，未证明实盘效果。",
+      "agentAuthorityProof": "fayo-1149-agent-authority.json",
+      "signoff": "fayo-1149-signoff-14.json"
     },
     {
       "id": "SYS40",

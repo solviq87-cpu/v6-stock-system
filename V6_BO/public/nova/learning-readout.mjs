@@ -42,6 +42,14 @@ function priorCheck(check,clock){
   ?clock(check.checkedAt)+(check.kind==='model-digest'?' · 模型摘要':' · 研究条件'):'无记录');
 }
 const inputs=new Map([['history','授权历史行情'],['picks','原始选股记录'],['factors','信号时点因子']]);
+// Older receipts omit optional flags. Never let a current summary hide a
+// conflicting declaration from the previous sealed research cycle.
+function isolatedResearch(value){
+ return value?.researchOnly===true&&value.canTrade===false&&value.productionWeightsChanged===false&&
+  (!Object.hasOwn(value,'shadowOnly')||value.shadowOnly===true)&&
+  ['canNotify','autoPromotion','eligibleForPromotion','productionStrategyChanged','verifiedLive']
+   .every(key=>!Object.hasOwn(value,key)||value[key]===false);
+}
 function isRuntime(r){
  const missing=r?.current?.missingInputs;
  if(missing!==undefined&&(!Array.isArray(missing)||missing.length>inputs.size||
@@ -51,7 +59,7 @@ function isRuntime(r){
   (r.model?.checkedAt==null||r.model.checkedAt===r.checkedAt)&&
   (r.model?.status!=='verified'||r.model.checkedAt===r.checkedAt)&&
   (r.lastRun?.checkTime==null||time(r.lastRun.checkTime)&&r.lastRun.checkTime<=r.checkedAt)&&
-  r.readOnly===true&&r.researchOnly===true&&r.canTrade===false&&r.productionWeightsChanged===false&&
+  r.readOnly===true&&isolatedResearch(r)&&(r.lastRun==null||isolatedResearch(r.lastRun))&&
   states.has(r.overall)&&modelStates.has(r.model?.status)&&r.model.inferenceVerified===false&&
   (r.productionReady===null||r.productionReady===undefined);
 }

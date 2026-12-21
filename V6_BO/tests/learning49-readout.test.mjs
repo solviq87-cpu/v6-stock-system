@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {projectLearningFusion,projectLearningProgress,projectLearningRuntime,learningRuntimeRefusal} from '../public/nova/learning-readout.mjs';
+import {learningCardFacts,projectLearningFusion,projectLearningProgress,projectLearningRuntime,learningRuntimeRefusal} from '../public/nova/learning-readout.mjs';
 import integrity from '../src/core/learning-outcome-integrity.js';
 
 test('empty learning and fusion reads preserve unknown metrics and do not describe an empty update as a result',()=>{
@@ -24,6 +24,16 @@ test('private capacity and last successful preflight are available without promo
  const result={schemaVersion:1,mode:'v6-learning-runtime-preflight',checkedAt,readOnly:true,researchOnly:true,
   canTrade:false,productionWeightsChanged:false,productionReady:null,overall:'unconfigured',
   model:{status:'disabled',inferenceVerified:false},capacity,lastSuccessfulCheck:null};
+ const lastRun={researchOnly:true,canTrade:false,productionWeightsChanged:false,checkTime:checkedAt};
+ const cards=value=>['C21','C32'].map(id=>learningCardFacts(id,{'/api/research/learning-runtime':{ok:true,result:value}},clock));
+ assert.ok(cards({...result,lastRun}).every(lines=>lines.length));
+ for(const flag of ['canTrade','canNotify','autoPromotion','eligibleForPromotion','productionWeightsChanged','productionStrategyChanged','verifiedLive','shadowOnly']){
+  const conflict={[flag]:flag!=='shadowOnly'};
+  for(const value of [{...result,...conflict},{...result,lastRun:{...lastRun,...conflict}}]){
+   assert.throws(()=>projectLearningRuntime({ok:true,result:value},clock),/回执/);
+   assert.deepEqual(cards(value),[[],[]]);
+  }
+ }
  const read=projectLearningRuntime({ok:true,result},clock,true);
  assert.match(read.issue,/未启用/);
  assert.ok(read.evidence.includes('生产就绪 · 未验证'));

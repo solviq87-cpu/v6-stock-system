@@ -1378,6 +1378,7 @@ function learningStatus(ctx){
   root.append(fusion.body);
   const runtime=workbench(ctx,'本地研究运行条件','当前预检、模型摘要与上次运行记录分别呈现，不把历史成功当作后台仍在运行。');
   const runtimeOptions=probe=>({
+    clearOnRead:true,
     render:data=>box('运行预检',null,...projectLearningRuntime(data,clock,probe).evidence.map(line=>n('p',line))),
     resultIssue:data=>projectLearningRuntime(data,clock,probe).issue,
     renderRefusal:data=>{
