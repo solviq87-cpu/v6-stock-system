@@ -8221,19 +8221,19 @@ function sectorZTCountFor(stock) {
   const sec = sectorOfStock(stock);
   return sec && S.ztBySector[sec] ? S.ztBySector[sec].length : 0;
 }
-function sectorOfStock(stock) {
+function sectorOfStock(stock, evidence) {
   // mj·第〇层：全 A 官方行业表（东财 f100，线上 enrich 任务产出 stock_industry.json）——官方优先于一切猜测。
   try {
-    const _ind = officialIndustry();
+    const _ind = evidence?.groups ? evidence.industry : officialIndustry();
     if (_ind && stock.code && _ind[stock.code]) return _ind[stock.code];
   } catch (e) {}
   // 优先用涨停池的行业，否则查板块领涨股
   // ⚠️ 2026-10-02 修：原来是 `if (zt) return zt.sector` —— 涨停池里 sector 为空的票
   //    （同花顺兜底源没有行业字段，东财偶尔也会缺 hybk）会被判死在第一层直接返回空，
   //    后面三层（板块龙头 / 成分股反查 / 个股题材）根本没机会跑。
-  const zt = S.ztPool.find(z => z.code === stock.code);
+  const zt = evidence?.groups ? evidence.limits.get(stock.code) : S.ztPool.find(z => z.code === stock.code);
   if (zt && zt.sector) return zt.sector;
-  const sec = S.sectors.find(x => x.leaderCode === stock.code);
+  const sec = evidence?.groups ? evidence.leaders.get(stock.code) : S.sectors.find(x => x.leaderCode === stock.code);
   if (sec) return sec.name;
   // 2026-09-30 补第三层：反查已缓存的板块成分股。
   // 前两层只有「涨停股」和「板块龙头」才命中，所以趋势池 41 只票清一色显示"未知"——
@@ -8247,7 +8247,7 @@ function sectorOfStock(stock) {
       // ⛔ 2026-10-07 修：原来是"命中就 return"—— 取的是**缓存写入顺序**的第一个，
       //    而 Map 的迭代顺序跟板块强弱无关。一只票同属 3 个板块时，可能把最强的那个让给
       //    最先被缓存进来的冷门板块。改为按当日板块榜挑最强的，挑不出来才退回第一个。
-      const top = pickTopSector(hits);
+      const top = pickTopSector(hits, evidence);
       if (top) return top;
       if (hits.length) return hits[0];
     }
@@ -8265,7 +8265,7 @@ function sectorOfStock(stock) {
       //    命中多个时取的是 boardsOf 返回顺序的第一个，而不是**榜上最强**的那个。
       //    同一只票挂着第 3 名和第 28 名两个板块时，会被判成第 28 名那个。
       const inRank = bs.map(b => b && b.name).filter(n => n && rk.has(n));
-      const known = pickTopSector(inRank) || inRank[0] || null;
+      const known = pickTopSector(inRank, evidence) || inRank[0] || null;
       const good = bs.find(b => b.name && !GEO_BOARD_RE.test(b.name));
       const nm = known || (good && good.name) || null;
       if (nm) return nm;
@@ -8323,7 +8323,7 @@ function sectorRankMap(){
 //    于是板块冷热、主线归属、文案里的"板块:X（N只涨停）"全部跟着偏 ——
 //    而用户看到的表象是"怎么推的都是冷门板块"（这句吐槽已经提过两次）。
 //    现在统一按【当日板块榜排名】挑最强的：排名越小 = 主力净流入越强。
-function pickTopSector(names) {
+function pickTopSector(names, evidence) {
   if (!Array.isArray(names) || !names.length) return null;
   const rk = sectorRankMap();
   // ⛔ 排序口径要与「涨停池板块归类」那处（L6843 的 heatOf = 涨停家数×10 + 涨幅）保持一致：
@@ -8334,7 +8334,7 @@ function pickTopSector(names) {
   let best = null, bz = -1, br = Infinity;
   for (const nm of names) {
     if (!nm) continue;
-    const ztN = (S.ztBySector && S.ztBySector[nm]) ? S.ztBySector[nm].length : 0;
+    const ztN = evidence?.groups ? (evidence.groups.get(nm) || 0) : (S.ztBySector && S.ztBySector[nm]) ? S.ztBySector[nm].length : 0;
     const r = rk.get(nm);
     const rr = (r == null ? Infinity : r);
     if (ztN > bz || (ztN === bz && rr < br)) { best = nm; bz = ztN; br = rr; }
@@ -8343,9 +8343,9 @@ function pickTopSector(names) {
   if (bz <= 0 && br === Infinity) return null;
   return best;
 }
-function sectorHeat(sec) {
+function sectorHeat(sec, evidence) {
   if (!sec || sec === '未知') return { hot: false, cold: true, unknown: true, ztN: 0, rank: null, label: '❄️ 冷门·板块未知', short: '❄️冷门' };
-  const n = (S.ztBySector && S.ztBySector[sec] ? S.ztBySector[sec].length : 0);
+  const n = evidence?.groups ? (evidence.groups.get(sec) || 0) : (S.ztBySector && S.ztBySector[sec] ? S.ztBySector[sec].length : 0);
   const rank = sectorRankMap().get(sec) || null;
   const hot = n > 0 || (rank != null && rank <= 25);
   if (hot) return { hot: true, cold: false, unknown: false, ztN: n, rank, label: n > 0 ? `🔥 ${sec}·${n}只涨停` : `🔥 ${sec}·资金第${rank}`, short: n > 0 ? `🔥主线·${n}只涨停` : `🔥热门·资金第${rank}` };
@@ -18092,7 +18092,7 @@ async function washTrendScan(opts = {}) {
   const sourceBatch=S.stocks, sourceAt=S.stocksAt, sourceVersion=S.stocksVersion;
   let validUntil=Infinity;
   const batchCurrent=()=>Date.now()>=now&&Date.now()<=validUntil&&(!opts.requestCurrent||opts.requestCurrent())&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
-  const cacheMatches=now>=cache.ts&&(cache.data?.baseResearchUntil==null||now<=cache.data.baseResearchUntil)&&cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion;
+  const cacheMatches=now>=cache.ts&&(cache.data?.baseResearchUntil==null||now<=cache.data.baseResearchUntil)&&cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion&&(!cache.sectorsCurrent||cache.sectorsCurrent());
   const sourceIdentity={
     stockSnapshotAt:Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now?sourceAt:null,
     stockSnapshotVersion:Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now&&typeof sourceVersion==='string'&&/^[a-f0-9]{64}$/.test(sourceVersion)?sourceVersion:null
@@ -18210,6 +18210,7 @@ async function washTrendScan(opts = {}) {
       if (S.nextplan?.plan?.repairResearch) S.nextplan.plan.repairResearch = RepairPlans.reconcileRepairPlans(
         S.nextplan.plan.repairResearch, missing.signals, {now});
       flushRepairChanges(missing.changes);
+      cache.sectorsCurrent=null;
       cache.ts = now;
       cache.data = {...(preserveFrozen || {asOf: now, ...sourceIdentity, status:'unavailable', completeForScope:false, items: [], day, frozen: afterClose, board}),
         repairSignals: missing.signals, repairChanges: missing.changes,
@@ -18245,13 +18246,54 @@ async function washTrendScan(opts = {}) {
     const panicDay = Number.isFinite(mktAvgPct) && mktAvgPct <= -2;      // kt：情绪极端（恐慌）日——板块闸放开让避险股可进池
     const items = [];
     let judged = 0, keptFlow = 0, nHeatTight = 0, nBroker = 0;
+    // Read the same sector facts for both screens and deep analysis. A limit
+    // group belongs to this publication only while its actual rows still do.
+    const readSectors=()=>{
+      const groups=new Map(),limits=new Map(),leaders=new Map();
+      const sameDay=value=>String(value||'').replace(/-/g,'')===day.replace(/-/g,'');
+      if(sameDay(S.ztDay)){
+        const pool=new Set(S.ztPool);
+        for(const row of pool)if(row?.code&&row.sector&&row.sector!=='未知')limits.set(row.code,row);
+        for(const [name,rows] of Object.entries(S.ztBySector||{})){
+          if(!Array.isArray(rows)||!rows.length||!rows.every(r=>pool.has(r)&&r?.sector===name))continue;
+          groups.set(name,rows.length);
+        }
+      }
+      if(sameDay(S.sectorsDay))for(const row of S.sectors||[]){
+        if(row.leaderCode&&!leaders.has(row.leaderCode))leaders.set(row.leaderCode,row);
+      }
+      const evidence={groups,limits,leaders,industry:typeof officialIndustry==='function'?officialIndustry():null};
+      const heats=new Map();
+      return s=>{
+        const sec=sectorOfStock(s,evidence)||'未知';
+        if(!heats.has(sec))heats.set(sec,sectorHeat(sec,evidence));
+        return {sec,h:heats.get(sec)};
+      };
+    };
+    const facts=new Map(),readSector=readSectors(),sectorReasons=new Map();
+    const sectorFor=s=>{
+      if(!facts.has(s))facts.set(s,readSector(s));
+      return facts.get(s);
+    };
+    const sectorsCurrent=()=>{
+      if(!facts.size)return true;
+      const current=readSectors();
+      for(const [s,prior] of facts){
+        const {sec,h}=current(s);
+        if(sec!==prior.sec||h?.rank!==prior.h?.rank||h?.ztN!==prior.h?.ztN||
+           h?.hot!==prior.h?.hot||h?.unknown!==prior.h?.unknown)return false;
+      }
+      return true;
+    };
     const _hotEnough = s => {
-      const sec = sectorOfStock(s) || s.sector || '';
+      const {sec,h}=sectorFor(s);
       if (/证券|券商|期货|多元金融/.test(sec)) return false;    // ks：证券类恒排除（恐慌日也不放行）
       if (panicDay) return true;                                  // kt：恐慌日板块闸放开（避险板块可进池）
-      const h = sectorHeat(sec);
       if(h?.hot||Number.isFinite(h?.rank)&&h.rank<=50)return true;
-      if(!h||h.unknown||!Number.isFinite(h.rank)||mktAvgPct==null)missing(s,'sector');
+      if(!h||h.unknown||!Number.isFinite(h.rank)||mktAvgPct==null){
+        missing(s,'sector');
+        sectorReasons.set(s.code,sec==='未知'?'membership':!Number.isFinite(h?.rank)?'heat':'market');
+      }
       else coldCodes.add(s.code);
       return false;   // ko/kp：前50/有涨停
     };
@@ -18271,7 +18313,7 @@ async function washTrendScan(opts = {}) {
       if (amount < 1e8) continue;                             // 成交活跃才有参考性
       if (turnover < 1.5 || turnover > 18) continue;          // 换手率温和（放量砸盘更像出货）
       if (capYi && capYi < 40) continue;                      // kt：地板 15→40 亿（用户：小市值不能小于40亿），流动性由成交额闸把关
-      { const sec0 = sectorOfStock(s) || s.sector || '';
+      { const sec0 = sectorFor(s).sec;
         if (/证券|券商|期货|多元金融/.test(sec0)) { nBroker++; continue; }   // ks：证券类单独计数
         if (!_hotEnough(s)) continue; }          // kw：板块闸前移，深判位不浪费在冷门票上
       candidates.push(s);
@@ -18312,8 +18354,7 @@ async function washTrendScan(opts = {}) {
     const judgeOne = async s => {
       try {
         const negativeNews = newsWarnsCode(String(s.code));
-        const _sec = sectorOfStock(s) || s.sector || '';
-        const _heat = sectorHeat(_sec);
+        const {sec:_sec,h:_heat}=sectorFor(s);
         const rows = await klineRows(s.code, 80);
         if(!batchCurrent())return null;
         const evaluatedAt = Date.now();
@@ -18407,7 +18448,7 @@ async function washTrendScan(opts = {}) {
     const _worker = async () => { while (batchCurrent() && _next < deepList.length) { const i = _next++; _results[i] = await judgeOne(deepList[i]); } };
     await Promise.all(Array.from({ length: WASH_TREND_CONC }, _worker));
     // A changed publication cannot commit a research record or dispatch an old quotation.
-    if(!batchCurrent())return preserveFrozen || awaitingBatch();
+    if(!sectorsCurrent()||!batchCurrent())return preserveFrozen || awaitingBatch();
     const eligibleCodes = [...new Set(candidates.concat(accCands).map(s => s.code))].sort();
     const assessedCodes = [...repairEvaluations.keys()].sort();
     const captured = repairRuntime.capture({signals: [...repairEvaluations.values()].sort((a, b) => a.code.localeCompare(b.code)),
@@ -18436,7 +18477,9 @@ async function washTrendScan(opts = {}) {
     const reasons={quote:0,sector:0,history:0,funds:0,deferred:0,error:0};
     for(const item of items)gaps.delete(item.code);
     for(const key of gaps.values())reasons[key]++;
-    const washCoverage={unjudged:gaps.size,reasons,deep:deepList.length,judged,matched:items.length};
+    const sectorGaps={membership:0,heat:0,market:0};
+    for(const [code,reason] of sectorReasons)if(gaps.get(code)==='sector')sectorGaps[reason]++;
+    const washCoverage={sectorGaps,unjudged:gaps.size,reasons,deep:deepList.length,judged,matched:items.length};
     let data = {
       washCoverage,baseResearchUntil:Number.isFinite(validUntil)?validUntil:null,...(gaps.size?{completeForScope:false,status:'partial'}:{}),
       asOf: now, ...sourceIdentity, count: top.length||(!gaps.size?0:null), total: candidates.length, scanned: judged, keptFlow, nWash, nAcc, nBreak, nCold, nHeatTight, items: top, day, frozen: afterClose, board,
@@ -18461,6 +18504,7 @@ async function washTrendScan(opts = {}) {
     S.washTrend = data;
     if (S.nextplan?.plan?.repairResearch) S.nextplan.plan.repairResearch = RepairPlans.reconcileRepairPlans(
       S.nextplan.plan.repairResearch, captured.signals, {now: Date.now()});
+    cache.sectorsCurrent=data.frozen?null:sectorsCurrent;
     cache.ts = now; cache.data = data; cache.awaitingProducer=interactive;
     cache.batch=sourceBatch; cache.batchAt=sourceAt; cache.batchVersion=sourceVersion;   // busy 释放走外层 finally（锁配对守门只认 finally）
     if (data.frozen) _washTrendPersist();   // kj：收盘后冷启动补算的冻结结果直接落盘
@@ -31408,6 +31452,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         typeof d.stockSnapshotVersion!=='string'||!/^[a-f0-9]{64}$/.test(d.stockSnapshotVersion)||
         d.stockSnapshotVersion!==S.stocksVersion||d.stockSnapshotAt!==S.stocksAt||
         !boardQuotePublicationCurrent({rows:cache.batch,at:cache.batchAt,version:cache.batchVersion})||
+        (cache.sectorsCurrent&&!cache.sectorsCurrent())||
         !Array.isArray(d.items)||d.items.length!==d.count&&
           !(d.status==='partial'&&d.completeForScope===false&&d.count===null&&!d.items.length&&
             Number.isSafeInteger(d.washCoverage?.unjudged)&&d.washCoverage.unjudged>0)||

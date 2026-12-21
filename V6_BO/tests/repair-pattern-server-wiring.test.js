@@ -826,3 +826,51 @@ test('expired base quote never enters wash ranking or depresses the market avera
  assert.equal(d.washCoverage.reasons.quote,1);
  assert.equal(d.count,null);assert.equal(x.calls.klines.length,0);
 });
+
+test('wash rechecks missing sector evidence without a new quote and rejects detached limit groups',async()=>{
+  const row={code:'600003',sector:'电子'};
+  const x=fixture({stocks:[stock(),stock({code:'600002'})],extra:{
+    sectorRankMap:()=>new Map(),sectorOfStock:s=>s.code==='600002'?'未知':'电子'
+  }});
+  vm.runInContext(productionFunction('sectorHeat'),x.context);
+  Object.assign(x.state,{ztDay:'20200101',ztPool:[row],ztBySector:{电子:[row]}});
+  const first=await x.scan();
+  assert.equal(first.washCoverage.reasons.sector,2);
+  assert.deepEqual({...first.washCoverage.sectorGaps},{membership:1,heat:1,market:0});
+  x.state.ztDay=x.context.todayStr();
+  x.state.ztPool=[{...row}];
+  assert.equal(await x.context.washTrendScan(),first);
+  x.state.ztBySector={电子:x.state.ztPool};
+  const ready=await x.context.washTrendScan();
+  assert.equal(ready.washCoverage.reasons.sector,1);
+  assert.equal(ready.items.length,1);
+  x.state.ztPool=[];
+  assert.equal((await x.context.washTrendScan()).items.length,0);
+});
+
+test('wash drops delayed analysis if sector membership changes before commit',async()=>{
+  let name='电子';
+  const x=fixture({extra:{sectorOfStock:()=>name}});
+  x.context.klineRows=async()=>{name='证券';return x.bars;};
+  assert.equal((await x.scan()).status,'computing');
+  assert.equal(x.calls.captures.length,0);
+  assert.equal(x.calls.registeredPlans.length,0);
+  assert.equal((await x.scan()).items.length,0);
+});
+
+test('wash cannot pick a theme using yesterday’s limit group or reuse an expired rank',async()=>{
+  let ranks=new Map([['电子',5],['化工',80]]);
+  const x=fixture({extra:{sectorRankMap:()=>ranks}});
+  for(const name of ['sectorOfStock','pickTopSector','sectorHeat'])
+    vm.runInContext(productionFunction(name),x.context);
+  const member={code:x.state.stocks[0].code},other={code:'600003',sector:'化工'};
+  Object.assign(x.state,{ztDay:'20200101',ztPool:[other],ztBySector:{化工:[other]},
+    sectorsDay:'20200101',sectors:[{leaderCode:member.code,name:'证券'}],
+    secStocks:new Map(['化工','电子'].map(name=>[name,{list:[member]}]))});
+  assert.equal((await x.scan()).items[0].sector,'电子');
+  ranks=new Map();
+  const expired=await x.context.washTrendScan();
+  assert.equal(expired.count,null);
+  assert.equal(expired.washCoverage.sectorGaps.heat,1);
+  assert.equal(expired.nCold,0);
+});

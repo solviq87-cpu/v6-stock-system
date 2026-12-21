@@ -110,11 +110,15 @@ export function emptyPoolOutcome(data,key,archive){
 export function poolReceiptLines(data,key,archive){
  const flag=v=>v===true?'是':v===false?'否':'未知';
  const count=poolReportedCount(data,key,archive);
+ const gaps=key==='wash'&&data.washCoverage?.sectorGaps;
+ const showGaps=gaps&&[gaps.membership,gaps.heat,gaps.market].every(n=>Number.isSafeInteger(n)&&n>=0)&&
+   data.washCoverage.reasons?.sector>0&&gaps.membership+gaps.heat+gaps.market===data.washCoverage.reasons.sector;
  const scope=['all','main','gem'].includes(data.board)?({all:'全部市场',main:'主板',gem:'创业板'})[data.board]:'未核实';
  return [
   scope+' · '+(archive.state==='date-conflict'?'归档日期冲突':archive.day||'交易日待核验'),
   '接口报告数量 '+(count==null?'待核验':count+' 只')+' · 返回 '+(Array.isArray(data.items)?data.items.length+' 行':'未知')+' · 范围回退 '+flag(data.boardFallback),
   '收盘冻结 '+flag(data.marketFrozen)+' · 归档缺失 '+flag(data.freezeUnavailable)+' · 保留快照 '+flag(data.snapshotRetained),
-  typeof data.note==='string'&&data.note.trim()?data.note:'未附策略说明'
+  typeof data.note==='string'&&data.note.trim()?data.note:'未附策略说明',
+  ...(showGaps?['板块未判定中，缺归属 '+gaps.membership+'、缺热度 '+gaps.heat+'、市场均幅不完整 '+gaps.market+'。']:[])
  ];
 }

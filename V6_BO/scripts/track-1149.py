@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-42.json': '6928421ee39046103d990f7ba360bfe2824ca670867fdb35a1805ce5a44f2226',
     'fayo-1149-signoff-41.json': 'ec32efd9898833ecb4eea1aa7de3bf698f18db96d59d8af29e628534fff1a232',
     'fayo-1149-signoff-40.json': '9f09e4e9252b69fc7f3ec82a19619f3154a7fba36e40dbd3efc3160dcef54f90',
     'fayo-1149-signoff-39.json': '5fbbfdec4c0667e19deb7e62eadc626e2a075052a4de8f0ed7ed4879e3625e62',
@@ -3597,6 +3598,8 @@ def build():
             status,reason=2,'双宽重算与逐值取证已接。旧真实重算有入选行但无有效即时价。隔离样本仅核原价分列及过期，待自然盘中同批报价与页面核对。'
         elif k in ('FD225','FD226','FD234','FD235'):
             status,reason=1,'原生涨速的原价、来源、独立时间与批次截止已接入扫描和两端读取、编辑重算。隔离样本只验名单和数量机制。真实 164 只缺 f22，待真实入选行及分母核对。'
+        elif k in ('FD243','FD244','FD251','FD252'):
+            status,reason=1,'洗盘读取与重算已接同批板块校验、候选行及未判定数量。真实 128 只缺板块证据，待同日热度和真实入选行、数量逐值集成。'
         elif k=='FD238':
             status,reason=1,'双宽编辑重算与分价已接，真实动量批缺原生涨速，无可核对的入选行。待接入有效涨速并实测同批独立报价。'
         elif k in trading:
@@ -4938,6 +4941,15 @@ def build():
     for item in result:
         if item['id'] in ('C03','POOL04','FD225','FD226','FD234','FD235','FD238','MD07','MD12'):
             item['momentumSpeedControl']=speed_file
+    sector_file,sector_control=receipt('wash-sectors')
+    require(sector_control['synthetic'] is True and sector_control['liveCertified'] is False
+            and sector_control['changedMembership']=='not-ready'
+            and [x['width'] for x in sector_control['views']]==[1440,390]
+            and all(x['role']=='edit' and x['postAndPublishedGet'] is True and x['count'] is None
+                    and x['label']=='缺归属 3、缺热度 1' for x in sector_control['views']),'洗盘板块证据变更或缺项回执不符')
+    for item in result:
+        if item['id'] in ('C03','POOL20','FN006','FD243','FD244','FD251','FD252','MD25','SYS13'):
+            item['washSectorControl']=sector_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,
