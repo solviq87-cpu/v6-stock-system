@@ -252,3 +252,41 @@ test('preseal requires a timed prior observation, excludes ties, and uses the ea
  delete row.auctionSignalEvidence.withdrawn;row.tier='sub';
  assert.equal(c.presealAggregate().preN,0);
 });
+
+test('withdrawn and mismatched sentinel receipts cannot establish preseal or learning discovery',t=>{
+ const h=harness(t),{S}=h.c;
+ const code='600000',rush={code,type:'rush',at:stamp('09:31')};
+ const seal={code,type:'seal',at:stamp('09:35')};
+ for(const fault of [{withdrawnAt:stamp('11:00')},{sourceConflict:true},{symbol:'600001'},{tradeDate:'2026-11-11'}]){
+  S.ztSentLog=[{...rush,...fault},seal];
+  assert.equal(h.c.presealAggregate().preN,0,JSON.stringify(fault));
+  S.ztSentLog=[rush,{...seal,...fault}];
+  assert.equal(h.c.presealAggregate().preN,0);
+ }
+ h.c.loadAuctionLog=()=>[{date,code,withdrawnAt:stamp('10:30')},{date,code,auctionSignalEvidence:{revoked:true}}];
+ S.ztSentLog=[{...rush,withdrawn:true},{...seal,sourceConflict:true}];
+ h.run('missed');
+ const result=JSON.parse(fs.readFileSync(h.file('missed'),'utf8')).days[0];
+ assert.equal(result.discovered,0);
+ assert.deepEqual(result.discovery.sentinel,[]);
+});
+
+
+test('retain same-session archived sentinel clocks and reject withdrawn provider seals',t=>{
+ const h=harness(t),{S}=h.c;
+ const history=require('../../docs/validation/fayo-1149-preseal182.json');
+ for(const event of history.sentinel){
+  assert.equal(h.c.retainedSentinelEvent(event,'20261221',event.at),true);
+  assert.equal(h.c.retainedSentinelEvent({...event,quality:{withdrawn:true}},'20261221',event.at),false);
+ }
+ const z=S.ztPool[0];
+ z.firstSeal='094000';
+ const fact={kind:'provider-limit-up-pool-record',source:'em',tradeDate:'2026-11-12',observedAt:stamp('09:41')};
+ S.ztSentLog=[{code:z.code,type:'rush',at:stamp('09:31')}];
+ z.factEvidence=fact;
+ assert.equal(h.c.presealAggregate().preN,1);
+ for(const bad of [{withdrawn:true},{code:'600001'},{sourceConflict:true}]){
+  z.factEvidence={...fact,...bad};
+  assert.equal(h.c.presealAggregate().preN,0);
+ }
+});

@@ -47,5 +47,7 @@ assert.equal(earlier,later.data.preN);
 const boundary=[ [null,null,null], [0,0,null], [1,0,0] ].map(([sealedN,preN,preRate])=>
  presealFacts({sealedN,preN,preRate}).summary);
 assert.deepEqual(boundary,['当日涨停池待确认','在池 0 只 · 封板前发现 0 只 · 占比 暂无分母','在池 1 只 · 封板前发现 0 只 · 占比 0%']);
+for(const [sealedN,preN,preRate] of [[0,0,0],[1,2,200],[11,5,50],[1,-1,-100],[11,5,null]])
+ assert.equal(presealFacts({sealedN,preN,preRate}).summary,'当日涨停池待确认');
 console.log(JSON.stringify({findings,firstCodes:rows.map(x=>x.code),laterVisible:Object.keys(later.text).length,
  laterEarlier:earlier,displayBoundaryOnly:boundary},null,2));

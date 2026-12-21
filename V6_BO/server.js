@@ -17515,6 +17515,7 @@ function presealAggregate() {
   const {auctionReviewScope}=require('./src/core/auction-review-read');
   const {sealTime}=require('./src/core/shortline-structure');
   const fmt=ts=>new Date(ts+28800000).toISOString().slice(11,19);
+  const events=(S.ztSentLog||[]).filter(e=>retainedSentinelEvent(e,day,now));
   const seen=new Map(),firstSeal=new Map(),prior=new Map(),sources=new Set();
   let asOf=null;
   // Only original, same-day provider clocks establish the exchange seal.
@@ -17523,12 +17524,13 @@ function presealAggregate() {
     const fact=r.factEvidence,t=sealTime(r.firstSeal);
     if(!fact||fact.kind!=='provider-limit-up-pool-record'||fact.tradeDate!==iso||
       !Number.isSafeInteger(fact.observedAt)||fact.observedAt>now||
-      !retainedSentinelEvent({code,at:fact.observedAt},day,now))continue;
+      fact.code!=null&&fact.code!==code||
+      !retainedSentinelEvent({...fact,code,at:fact.observedAt},day,now))continue;
     sources.add(fact.source);asOf=Math.max(asOf||0,fact.observedAt);
     const at=t?Date.parse(iso+'T'+t+'+08:00'):NaN;
     if(at<=fact.observedAt)firstSeal.set(code,at);
   }
-  for(const e of S.ztSentLog||[])if(e?.type==='seal'&&retainedSentinelEvent(e,day,now))
+  for(const e of events)if(e.type==='seal')
     firstSeal.set(e.code,Math.min(firstSeal.get(e.code)??Infinity,e.at));
   function discovered(code,at,via){
     if(zt.has(code)&&at<firstSeal.get(code)&&at<(prior.get(code)?.at??Infinity))prior.set(code,{at,via});
@@ -17543,8 +17545,7 @@ function presealAggregate() {
       auctionPct:r.auctionPct??null,result:'封板',sealed:true});
   }
   // ② 哨兵事件（S.ztSentLog 内存流水）
-  for (const e of (S.ztSentLog || [])) {
-    if (!retainedSentinelEvent(e,day,now)) continue;
+  for (const e of events) {
     const inZt = zt.get(e.code);
     if (e.type === 'surge') {
       if (!seen.has(e.code)) seen.set(e.code, { code: e.code, name: e.name || '', via: '起涨', at: fmt(e.at), result: inZt ? '封板' : '未封' });
@@ -17559,7 +17560,7 @@ function presealAggregate() {
       seen.set(e.code, it);
     }
   }
-  for(const e of S.ztSentLog||[])if(retainedSentinelEvent(e,day,now)&&(e.type==='rush'||e.type==='surge'))
+  for(const e of events)if(e.type==='rush'||e.type==='surge')
     discovered(e.code,e.at,e.type==='rush'?'冲板':'起涨');
   const items=[...seen.values()].map(row=>({...row,firstSealAt:firstSeal.get(row.code)??null,
     priorAt:prior.get(row.code)?.at??null,priorVia:prior.get(row.code)?.via??null}));
@@ -17575,8 +17576,13 @@ function presealAggregate() {
 const LEARN_MISSED_FILE = path.join(__dirname, 'learn_missed_seals.json');
 let _lastMissLearnDay = '';
 function retainedSentinelEvent(e,day,now) {
-  return !!e?.code && Number.isSafeInteger(e.at) && e.at > 0 && e.at <= now &&
-    new Date(e.at + 28800000).toISOString().slice(0,10).replace(/-/g,'') === day;
+  if(typeof e?.code!=='string'||!/^\d{6}$/.test(e.code)||e.symbol!=null&&e.symbol!==e.code||
+     !Number.isSafeInteger(e.at)||e.at<=0||e.at>now)return false;
+  const {marketEvidenceAdverse}=require('./src/core/market-evidence-quality');
+  return new Date(e.at+28800000).toISOString().slice(0,10).replace(/-/g,'')===day&&
+    (e.tradeDate==null||e.tradeDate===day||e.tradeDate===day.slice(0,4)+'-'+day.slice(4,6)+'-'+day.slice(6))&&
+    !marketEvidenceAdverse(e)&&!marketEvidenceAdverse(e.quality)&&
+    !marketEvidenceAdverse({evidenceStatus:e.status});
 }
 function _median(a) { const s = [...a].sort((x, y) => x - y); const m = s.length; return m ? (m % 2 ? s[(m - 1) / 2] : (s[m / 2 - 1] + s[m / 2]) / 2) : null; }
 function learnMissedSeals() {
@@ -17590,7 +17596,14 @@ function learnMissedSeals() {
     const ztItems = S.ztPool;
     const ztSet = new Set(ztItems.map(z => z.code));
     const aucSet = new Set();
-    for (const r of (loadAuctionLog() || [])) if (String(r.date || '').replace(/-/g, '') === day && r.code && r.tier !== 'sub') aucSet.add(r.code);
+    // Older archives record membership only. When a signal receipt exists,
+    // apply the same withdrawal and identity rules as the preseal panel.
+    const {auctionReviewScope}=require('./src/core/auction-review-read');
+    const {marketEvidenceAdverse}=require('./src/core/market-evidence-quality');
+    const auctionRows=(loadAuctionLog()||[]).filter(r=>r?.code&&String(r.date||'').replace(/-/g,'')===day&&
+      !marketEvidenceAdverse(r)&&!marketEvidenceAdverse(r.quality)&&
+      (r.auctionSignalEvidence==null||auctionReviewScope(r,now)!=='unknown'));
+    for(const r of auctionRows)if(r.tier!=='sub')aucSet.add(r.code);
     const sentSet = new Set();
     // The retained sentinel tail spans restarts and can include yesterday.
     for (const e of (S.ztSentLog || [])) {
@@ -17612,7 +17625,7 @@ function learnMissedSeals() {
     const _dayKey = day.replace(/-/g, '');
     const firedSecs = new Set([..._secSurgeFired].filter(k => k.indexOf(_dayKey + '|') === 0).map(k => k.slice(k.indexOf('|') + 1)));
     const subSet = new Set();
-    for (const r of (loadAuctionLog() || [])) if (String(r.date || '').replace(/-/g, '') === _dayKey && r.code && r.tier === 'sub') subSet.add(r.code);
+    for(const r of auctionRows)if(r.tier==='sub')subSet.add(r.code);
     const missF = ztItems.filter(z => !disc.has(z.code)).map(z => {
       const f = featOf(z);
       const sec = sectorOfStock({ code: z.code, name: z.name });

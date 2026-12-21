@@ -234,7 +234,9 @@ function trendEvidence(row){
    (row.trendProof==='trendScan'?' · 60 日回撤 '+metric(row.dd60,'%'):'')));
 }
 export function presealFacts(data){
- const ready=Number.isSafeInteger(data.sealedN)&&Number.isSafeInteger(data.preN);
+ const ready=Number.isSafeInteger(data.sealedN)&&data.sealedN>=0&&Number.isSafeInteger(data.preN)&&
+   data.preN>=0&&data.preN<=data.sealedN&&(data.sealedN===0?data.preRate==null:
+     data.preRate===+(data.preN/data.sealedN*100).toFixed(1));
  return {day:poolArchiveDate(data.day)||'日期待核',
   summary:ready?'在池 '+data.sealedN+' 只 · 封板前发现 '+data.preN+' 只 · 占比 '+(Number.isFinite(data.preRate)?data.preRate+'%':'暂无分母'):'当日涨停池待确认',
   source:'按全池去重统计，列表筛选不改变分母。'+(data.sources?.length?' 来源 '+data.sources.join('、'):'')+
