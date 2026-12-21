@@ -26,6 +26,11 @@ function display(state,breadth,scan){
    scan.day!==breadth.day||state.closeSession.day!==scan.day||state.snapshotDay&&state.snapshotDay!==scan.day||
    !scan.market||Object.entries(scan.market).some(([key,value])=>breadth[key]!==value)||
    breadth.observed!==scan.counts.observed||breadth.observed!==breadth.adv+breadth.dec+breadth.flat)return {};
+ if(scan.kind==='close-input-gap'){
+  const {day,knownAt,market,counts}=scan;
+  if(counts.evaluated!==0||knownAt>Date.now()||counts.roster!==breadth.total)return {};
+  return {closeInputGap:{kind:scan.kind,day,knownAt,market,counts,...flags}};
+ }
  const closeScan=summary(scan),session=state.closeSession,cards=session.cards;
  const result={closeScan};
  if(scan.trendBoards)result.closeTrendBoards={...flags,...scan.trendBoards,
@@ -45,7 +50,7 @@ function display(state,breadth,scan){
 }
 function page(scan,kind,limit=50,cursor='',frozen=null){
  const fail=error=>({ok:false,error,...flags});
- if(!scan||!['matches','quant','scores'].includes(kind))return fail('暂无该日收盘计算');
+ if(!scan||scan.kind==='close-input-gap'||!['matches','quant','scores'].includes(kind))return fail('暂无该日收盘计算');
  if(!Number.isSafeInteger(limit)||limit<1||limit>100)return fail('分页数应为 1 至 100');
  const ranked=kind==='scores',list=ranked?scan.candidates:scan.items;
  const prefix=kind+'-'+scan.snapshotId+'-';
@@ -112,7 +117,7 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
   }
   return day;
  }
- function read(){
+ function current(){
   if(closed)return null;
   try{
    const before=epoch,day=currentDay();
@@ -121,13 +126,18 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
   }catch{schedule();}
   return null;
  }
+ // A diagnostic is never visible to strategy, paging, learning or chart readers.
+ function read(){
+  const value=current();
+  return value?.kind==='close-input-gap'?null:value;
+ }
  function refresh(){
   if(closed)return;
   try{
    const day=currentDay(),ticket=epoch;
    if(!day||pending)return;
    const key=generation(day);
-   if(key===lastKey&&active)return;
+   if(key===lastKey&&active&&active.kind!=='close-input-gap')return;
    const task=startCloseRead(__filename,{kind:'close-market',directory,histories,day,priorDay:priorDayOf(day),sectors:retained.sectors},120000);
    pending=task;
    task.result.then(scan=>{
@@ -159,10 +169,15 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
   if(!scan||scan.day!==day)return null;
   return require('../core/close-market-scan').reportedHistory(scan,histories,code);
  }
- return {read,refresh,chart,close:()=>{closed=true;active=null;pending?.cancel();clearInterval(timer);clearTimeout(retry);}};
+ return {read,refresh,chart,display:(state,breadth)=>display(state,breadth,current()),close:()=>{closed=true;active=null;pending?.cancel();clearInterval(timer);clearTimeout(retry);}};
 }
 if(!isMainThread&&workerData?.kind==='close-market'){
  const {directory,histories,day}=workerData;
- parentPort.postMessage(buildCloseScan(directory,histories,day,Date.now(),workerData.sectors,workerData.priorDay));
+ try{
+  parentPort.postMessage(buildCloseScan(directory,histories,day,Date.now(),workerData.sectors,workerData.priorDay));
+ }catch(e){
+  if(e.code!=='CLOSE_NO_INPUTS'||!e.gap)throw e;
+  parentPort.postMessage({kind:'close-input-gap',...e.gap});
+ }
 }
 module.exports={createCloseScanRuntime,summary,page,display};

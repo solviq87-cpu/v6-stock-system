@@ -319,7 +319,16 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
  }
  counts.matched=items.length;counts.scored=candidates.length;
  if(counts.outsideBoard+counts.excludedByPolicy+counts.missingCapital+counts.missingHistory+
-    counts.invalidHistory+counts.evaluated!==counts.observed||!counts.evaluated||knownAt>now)throw Error('扫描分母或证据时点无法核对');
+    counts.invalidHistory+counts.evaluated!==counts.observed||knownAt>now)throw Error('扫描分母或证据时点无法核对');
+ const market={day,source:breadth.source,quoteAt:breadth.quoteAt,knownAt:breadth.knownAt,
+  observed:breadth.observed,total:breadth.total,adv:breadth.adv,dec:breadth.dec,flat:breadth.flat};
+ if(!counts.evaluated){
+  // Never return a zero-hit scan, even when all exclusions reconcile.
+  const {roster,observed,unobserved,outsideBoard,excludedByPolicy,missingCapital,missingHistory,invalidHistory}=counts;
+  const gap={day,knownAt,market,counts:{roster,observed,unobserved,outsideBoard,excludedByPolicy,
+   missingCapital,missingHistory,invalidHistory,evaluated:0}};
+  throw Object.assign(Error('收盘复算没有可判定的日线'),{code:'CLOSE_NO_INPUTS',gap});
+ }
  items.sort((a,b)=>b.hit.length-a.hit.length||b.pct-a.pct||a.code.localeCompare(b.code));
  candidates.sort((a,b)=>b.score-a.score||b.basis.avail-a.basis.avail||a.code.localeCompare(b.code));
  const totalSignals=items.reduce((sum,x)=>sum+x.hit.length,0);
@@ -337,8 +346,6 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
    knownAt=Math.max(knownAt,at);
   }
  }
- const market={day,source:breadth.source,quoteAt:breadth.quoteAt,knownAt:breadth.knownAt,
-  observed:breadth.observed,total:breadth.total,adv:breadth.adv,dec:breadth.dec,flat:breadth.flat};
  const snapshotId=createHash('sha256').update(JSON.stringify({day,knownAt,market,priorDay,excluded,shortBars,counts,items,candidates,ruleCoverage,sources,learning,sectors,receipts:receipts.length?receipts:undefined,reconciled:reconciled.length?reconciled:undefined,benchmark:benchmark||undefined,reportedBars:[...reportedBars]})).digest('hex').slice(0,24);
  // The display projection is derived from the same batch. It must not
  // alter the persisted identity of scores, quote records, or chart links.

@@ -3276,6 +3276,24 @@ def build():
     for item in result:
         if item['id'] in ('MD23','C02'):
             item['capitalReviewProof']=capital_file
+    gap_file,gap_case=receipt('close-input-gap')
+    gap=gap_case['gap']
+    gcounts=gap['counts']
+    require(gap_case['isolatedEmptyHistory'] is True and gap_case['physicalDevice'] is False and gap_case['pushCalls']==0
+            and gap['kind']=='close-input-gap' and gap['historicalOnly'] is True
+            and all(gap[k] is False for k in ('canTrade','canNotify','liveCertified','decisionUsable','completeForScope','fullMarketVerified'))
+            and gcounts['roster']==gap['market']['total']==5582 and gcounts['observed']==gap['market']['observed']==5574
+            and gcounts['unobserved']==8 and gcounts['excludedByPolicy']==2543 and gcounts['missingHistory']==3031
+            and gcounts['evaluated']==gcounts['invalidHistory']==gcounts['missingCapital']==gcounts['outsideBoard']==0
+            and not {'matched','scored'}.intersection(gcounts) and not {'items','candidates','snapshotId'}.intersection(gap)
+            and {(v['role'],v['width']) for v in gap_case['views']}=={('edit',1440),('view',390)}
+            and all({p['route'] for p in v['paths']}=={'/' if v['role']=='edit' else '/m',
+                     '/nova/index.html#/opportunities/matches','/nova/muse-live.html'}
+                    and all(p['visible'] and '未判定' in p['text'] and '缺日线 3031' in p['text']
+                            for p in v['paths']) for v in gap_case['views']), '盘后缺日线不得发布空命中或评分')
+    for item in result:
+        if item['id']=='C03':
+            item['closeInputGapProof']=gap_file
     board_file,board_case=receipt('pool-receipts')
     require(board_case['roster']==capital_case['roster'] and board_case['sourceDay']==capital_case['day']
             and board_case['physicalDevice'] is False and board_case['pushCalls']==0

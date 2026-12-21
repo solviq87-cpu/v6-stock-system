@@ -2163,7 +2163,7 @@ window.TIANSHU_CLUES = [
     return envelope(null, "error", { code: "NOT_WIRED",
       message: what + " 未接通：后端路径待与仓库核对（endpoints 未填），不回退演示数据" });
   }
-  var sessionPromise=null,nativeMarket,marketEvidence,matchedCloseMarket,mountClosePool,mountFourteen;
+  var sessionPromise=null,nativeMarket,marketEvidence,matchedCloseMarket,closeGapFacts,mountClosePool,mountFourteen;
   var closeStock,receiptOk;
   var paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,projectSectorFlows,turnoverDetails;
   async function prepareMarket(){
@@ -2176,7 +2176,7 @@ window.TIANSHU_CLUES = [
     nativeMarket=await import("/nova/market.js");
     ({turnoverDetails}=await import("/nova/exchange-turnover.mjs"));
     ({mountFourteen}=await import("/nova/close-fourteen.mjs"));
-    ({matchedCloseMarket,sectorFacts,checkSectorPage,mountScan:mountClosePool}=await import("/nova/close-scan-panel.mjs"));
+    ({matchedCloseMarket,closeGapFacts,sectorFacts,checkSectorPage,mountScan:mountClosePool}=await import("/nova/close-scan-panel.mjs"));
     ({indexReceiptRows}=await import("/nova/reference-index-read.mjs"));
     ({projectSectorFlows}=await import("/nova/decision-sector-context.mjs"));
   }
@@ -2694,7 +2694,7 @@ window.TIANSHU_CLUES = [
     var indices=idx.map(indexObservation);
     var dated=indices.filter(function(x){return !x.reason});
     var at=dated.length?Math.min.apply(null,dated.map(function(x){return x.quoteAt})):null;
-    var retained=matchedCloseMarket(d);
+    var retained=matchedCloseMarket(d)||(d.closeInputGap&&closeGapFacts(d,"/api/v6/matches")?d.localCloseBreadth:null);
     if(!retained&&!turnoverDetails?.(d)&&!indices.some(function(x){return x.val>0})&&!sectorsRaw.some(function(x){return x&&x.name&&num(x.pct)!=null})&&num(mood.upN)==null)return null;
     sectorsRaw=sectorsRaw.filter(function(x){return x&&x.name});
     var tradeDate=nativeMarket.reviewDate(d.snapshotDay||dash.snapshotDay)||(at?dayAt(at):null);
@@ -2847,7 +2847,7 @@ window.TIANSHU_CLUES = [
         sentiment: MOCK.sentiment, dashboard: MOCK.dashboard, auction: MOCK.auction, forms: MOCK.forms });
     },
     closePool: function(host,id,state,select,signal){
-      if(CFG.mode!=="live"||!matchedCloseMarket(state))return;
+      if(CFG.mode!=="live"||(!matchedCloseMarket(state)&&!(state?.closeInputGap&&["quant","matches"].includes(id))))return;
       if(id==="conditions"&&state.sessionRole==="edit"){
         mountFourteen(host,{state:state,role:state.sessionRole,api:sessionRequest,signal:signal,select:select});
       }else if(["quant","matches"].includes(id)){
@@ -5096,7 +5096,7 @@ renderRadar();
 var curPool=0,poolReqSeq=0,lastPool=null,poolController=null;
 function poolGeneration(state){
   return JSON.stringify([state?.sessionRole,state?.marketClock?.trading,state?.marketClock?.day,
-    state?.closeScan?.day,state?.closeScan?.snapshotId]);
+    state?.closeScan?.day,state?.closeScan?.snapshotId,state?.closeInputGap]);
 }
 async function renderPools(append){
   var seq=++poolReqSeq;

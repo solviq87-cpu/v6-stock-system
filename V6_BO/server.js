@@ -30760,8 +30760,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       ? require('./src/core/local-close-breadth').localCloseBreadth(state,process.env.V6_LOCAL_BREADTH_DIR) : null;
     const external=require('./src/core/dated-margin-pair').withMatchedMargin(state,process.env.V6_LOCAL_BREADTH_DIR,
       extData.archivedMargin(state,process.env.V6_LOCAL_BREADTH_DIR));
-    const scan=breadth&&closeScanRuntime?.read();
-    const review=scan?require('./src/server/close-scan-runtime').display(state,breadth,scan):{};
+    const review=breadth&&closeScanRuntime?closeScanRuntime.display(state,breadth):{};
     if(review.reviewDashboard&&referenceCloseRows?.[0].date===review.reviewDashboard.snapshotDay){
       review.reviewDashboard={...review.reviewDashboard,indices:referenceCloseRows,
         indexObservedAt:referenceCloseRows[0].receivedAt};

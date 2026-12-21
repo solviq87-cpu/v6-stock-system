@@ -3180,6 +3180,7 @@
       "checks": [
         "科创板按原始股数核量后换手，保留批次游标与分母"
       ],
+      "closeInputGapProof": "fayo-1149-close-input-gap.json",
       "poolReceiptProof": "fayo-1149-pool-receipts.json"
     },
     {

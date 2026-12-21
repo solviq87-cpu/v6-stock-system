@@ -5,7 +5,10 @@ const closed=state=>{
  return clock?.trading===false&&(until==null||Number.isSafeInteger(until)&&Date.now()<until);
 };
 export function matchedCloseMarket(state, market=state?.localCloseBreadth){
- const meta=state?.closeScan,m=meta?.market;
+ return matchedMarket(state,market,state?.closeScan);
+}
+function matchedMarket(state,market,meta){
+ const m=meta?.market;
  return safe(meta)&&m&&market?.kind==='local-close-breadth'&&closed(state)&&
    market.canTrade===false&&market.canNotify===false&&m.day===meta.day&&
    ['day','source','quoteAt','knownAt','observed','total','adv','dec','flat'].every(key=>m[key]===market[key])&&
@@ -202,8 +205,29 @@ export function scanFacts(meta){
 function element(tag,text){
  const node=document.createElement(tag);node.textContent=text;return node;
 }
+export function closeGapFacts(state,path){
+ const gap=state?.closeInputGap,c=gap?.counts;
+ if(!routes.has(path)||state?.closeScan||gap?.kind!=='close-input-gap'||!matchedMarket(state,state.localCloseBreadth,gap)||
+    gap.completeForScope!==false||gap.fullMarketVerified!==false||gap.snapshotId||gap.items||gap.candidates||
+    !c||c.evaluated!==0||!c.observed||c.matched!=null||c.scored!=null||
+    !['roster','observed','unobserved','outsideBoard','excludedByPolicy','missingCapital','missingHistory','invalidHistory']
+      .every(k=>Number.isSafeInteger(c[k])&&c[k]>=0)||
+    c.roster!==c.observed+c.unobserved||
+    c.observed!==c.outsideBoard+c.excludedByPolicy+c.missingCapital+c.missingHistory+c.invalidHistory)return null;
+ return gap.day+' 盘后复算未判定 · 行情 '+c.observed+'/'+c.roster+' · 未观测 '+c.unobserved+
+  ' · 范围外 '+c.outsideBoard+' · 规则排除 '+c.excludedByPolicy+' · 缺市值 '+c.missingCapital+
+  ' · 缺日线 '+c.missingHistory+' · 日线不符 '+c.invalidHistory+' · 无可判定样本，未发布命中或评分';
+}
+function showGap(root,text){
+ const note=element('p',text);
+ note.dataset.closeInputGap='';
+ note.setAttribute('role','status');
+ root.append(note);
+}
 export function mountScan(root,state,path,read,select,restore=null,signal=null){
  const meta=state?.closeScan;
+ const gap=closeGapFacts(state,path);
+ if(gap)return showGap(root,gap);
  if(!closeUrl(path,state,meta?.day))return;
  const panel=element('section',''),list=element('div',''),more=element('button',''),status=element('p','');
  const ranked=routes.get(path)==='scores',seen=new Set();
@@ -435,9 +459,10 @@ export function bindScan(root,ctx,path){
   clearTimeout(expiry);
   const state=ctx.state,meta=state?.closeScan;
   const until=state?.marketClock?.nextOpenAt;
-  if(meta&&!ctx.signal?.aborted&&Number.isSafeInteger(until)&&until>Date.now())
+  const gap=closeGapFacts(state,path);
+  if((meta||gap)&&!ctx.signal?.aborted&&Number.isSafeInteger(until)&&until>Date.now())
    expiry=setTimeout(sync,Math.min(2147483647,until-Date.now()));
-  const key=closeUrl(path,state,meta?.day)&&meta.snapshotId&&[meta.day,meta.snapshotId,meta.knownAt].join('|');
+  const key=gap||closeUrl(path,state,meta?.day)&&meta.snapshotId&&[meta.day,meta.snapshotId,meta.knownAt].join('|');
   if(key===generation){
    const note=host.querySelector('[data-close-omissions]');
    if(note)note.textContent=scanOmissionFacts(state);
@@ -447,9 +472,10 @@ export function bindScan(root,ctx,path){
   generation=key;
   host.replaceChildren();
   if(!key||ctx.signal?.aborted){host.remove();return;}
+  root.append(host);
+  if(gap)return showGap(host,gap);
   controller=new AbortController();
   const {signal}=controller;
-  root.append(host);
   mountScan(host,state,path,url=>ctx.api(url,{signal}),(code,selection)=>{
    if(!signal.aborted&&generation===key&&ctx.state?.closeScan?.snapshotId===meta.snapshotId&&
       closeUrl(path,ctx.state,meta.day)){

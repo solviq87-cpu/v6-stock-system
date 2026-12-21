@@ -164,3 +164,47 @@ test('a partial five-session turnover window stays unknown without suppressing i
  assert.equal(quantHistoryConditions(rows,4,0).turnoverRatio,0);
  assert.equal(quantHistoryConditions(rows.slice(-5),4,6).turnoverRatio,null);
 });
+
+test('a balanced empty daily directory produces diagnostics only and recovers on the next generation',async t=>{
+ const {createCloseScanRuntime,page}=require('../src/server/close-scan-runtime');
+ const {localCloseBreadth}=require('../src/core/local-close-breadth');
+ const {closeGapFacts,closeUrl}=await import('../public/nova/close-scan-panel.mjs');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'empty-daily-'));
+ const entries=Array.from({length:4000},(_,i)=>({code:String(600000+i)}));
+ const roster={source:'sina-hs_a',entries,coverage:{expectedTotal:entries.length},rosterComplete:true,fetchedAt:at+10};
+ const stocks=entries.map((e,i)=>({...q,...e,open:104,high:104,low:104,floatCap:i<2?42e8:20e8}));
+ fs.writeFileSync(path.join(dir,day+'.json'),JSON.stringify({...auditClose(roster,stocks,day),roster}));
+ const state={marketClock:{trading:false},closeSession:{day,archiveOnlyRead:true}};
+ const breadth=localCloseBreadth(state,dir),warnings=[];
+ const runtime=createCloseScanRuntime({directory:dir,histories:[dir],dayOf:()=>day,warn:r=>warnings.push(r)});
+ t.after(()=>{runtime.close();fs.rmSync(dir,{recursive:true,force:true});});
+ async function wait(read){
+  const end=Date.now()+20000;
+  while(Date.now()<end){
+   const result=read();
+   if(result)return result;
+   await new Promise(resolve=>setTimeout(resolve,50));
+  }
+  assert.fail('generation timed out '+JSON.stringify(warnings));
+ }
+ const gap=await wait(()=>runtime.display(state,breadth).closeInputGap);
+ assert.equal(gap.counts.missingHistory,2);
+ assert.equal(runtime.read(),null);assert.equal(runtime.chart(q.code,day),null);
+ assert.equal(page(gap,'matches').ok,false);
+ assert.deepEqual(runtime.display(state,{...breadth,adv:1}),{});
+ const route='/api/v6/matches',input={...state,localCloseBreadth:breadth,closeInputGap:gap};
+ assert.match(closeGapFacts(input,route),/缺日线 2/);
+ assert.equal(closeUrl(route,input,day),null);
+ for(const change of [{counts:{...gap.counts,matched:0}},{counts:{...gap.counts,observed:1}},
+   {canNotify:true},{canTrade:true},{items:[]},{knownAt:Date.now()+60000}])
+  assert.equal(closeGapFacts({...input,closeInputGap:{...gap,...change}},route),null);
+ assert.equal(closeGapFacts({...input,marketClock:{trading:true}},route),null);
+ const bars=rows.map((r,i)=>({...r,amount:r.volume*r.close*100,turnover:i===20?6:4}));
+ fs.writeFileSync(path.join(dir,q.code+'.json'),JSON.stringify({...k,amountUnit:'CNY',amountMethod:'reported',rows:bars}),{mode:0o600});
+ assert.deepEqual(runtime.display(state,breadth),{});
+ runtime.refresh();
+ const scan=await wait(()=>runtime.read());
+ assert.equal(scan.counts.evaluated,1);assert.equal(scan.counts.missingHistory,1);
+ assert.equal(runtime.display(state,breadth).closeInputGap,undefined);
+ assert.deepEqual(warnings,[]);
+});
