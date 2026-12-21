@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-50.json': 'b0c26e1e65a6f24e48f9f8dbaf625be23da7ff69f581cd2b79c12709c7b905f6',
     'fayo-1149-signoff-49.json': '4967a2fb6b2f6eccfdd9494379f06e420f751750bae9dcfe6142d539b8934b7e',
     'fayo-1149-signoff-48.json': 'dbb65303a42f67047ff4ba865e08d82c42a0e3f39d0b6612af369deb1494e968',
     'fayo-1149-signoff-47.json': '496371fa595432cab7b65a4e8561163fd4e46576130885d85eb257bc67077e0e',
@@ -3630,6 +3631,9 @@ def build():
         elif k=='SYS28':
             entry['proof']='fayo-1149-authority-isolation.json'
             status,reason=0,'真实历史报价隔离静默申报不影响双模拟账、通知或发布，双入口切换后只读拒绝四类私密读取。未连接券商。'
+        elif k=='MD11':
+            entry['proof']='fayo-1149-bound-rules.json'
+            status,reason=0,'同股跨端分析、日线及规则凭据与同批命中、评分和十四条件一致。验证收盘共享，未计盘中时效。'
         elif k=='C26':
             status, reason = 1, '原卡采集和只读回读已核，切换来源空档、混源拒绝、查看身份隔离通过。复用 FN078 及 FN117 导入预览证据，已按授权免手机实机，双宽核对 600884 新浪原档及记忆错股恢复。板块关联和决策链尚缺真实成功回包，保留待集成。'
         elif k in ('FN105','FN108'):
@@ -5104,6 +5108,19 @@ def build():
             item['basis']='冻结页双宽已接服务端先核受理再分页。隔离样本区分拒绝、失败、超时与受理。无真实单条计划通知或设备实收凭据，未签。'
         if item['id']=='FD017':
             item['basis']='仅缺失原计划的隔离拒绝路径已核。待可追溯的真实投递及对应原触发归档，未计实值。'
+    bound_file,bound=receipt('bound-rules')
+    require(bound['snapshot']==detail_chain['snapshot']==bound['switch']['snapshot']
+            and all(detail_chain['sample'][k]==v for k,v in bound['original'].items())
+            and bound['notifications']==bound['switch']['notifications']==0 and bound['historicalOnly']
+            and {(v['width'],v['role']) for v in bound['switch']['views'] if v['cleared']==3 and v['selected']==bound['original']['code']}
+            =={(w,r) for w in (390,1440) for r in ('edit','view')}
+            and [(v['width'],v['rules'],v['criteria'],v['rejectedControl'],v['restored']) for v in bound['views']]
+            ==[(1440,36,100,'price',True),(390,36,100,'receivedAt',True)]
+            and all(v['receipt']==row['receipt']['quoteRecordId'] for v in bound['views'] for row in detail_chain['views']),
+            '个股、日线、池与规则跨端凭据不符')
+    for item in result:
+        if item['id'] in ('MD11','C29','EV03'):
+            item['boundQuoteProof']=bound_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

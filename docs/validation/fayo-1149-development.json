@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 708,
+  "signed": 711,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-50.json": "b0c26e1e65a6f24e48f9f8dbaf625be23da7ff69f581cd2b79c12709c7b905f6",
     "fayo-1149-signoff-49.json": "4967a2fb6b2f6eccfdd9494379f06e420f751750bae9dcfe6142d539b8934b7e",
     "fayo-1149-signoff-48.json": "dbb65303a42f67047ff4ba865e08d82c42a0e3f39d0b6612af369deb1494e968",
     "fayo-1149-signoff-47.json": "496371fa595432cab7b65a4e8561163fd4e46576130885d85eb257bc67077e0e",
@@ -54,9 +55,9 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 708,
-    "候选完成": 248,
-    "已完成开发、等待集成": 119,
+    "正式签收": 711,
+    "候选完成": 246,
+    "已完成开发、等待集成": 118,
     "已完成开发、等待交易时段验证": 10,
     "仍需实际开发": 80,
     "外部条件阻断": 64
@@ -69,8 +70,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 956,
-    "已完成开发、等待集成": 119,
+    "已完成开发及验证": 957,
+    "已完成开发、等待集成": 118,
     "已完成开发、等待交易时段验证": 10,
     "仍需实际开发": 80,
     "外部条件阻断": 64
@@ -298,7 +299,6 @@
         "MD07",
         "MD08",
         "MD10",
-        "MD11",
         "MD12",
         "MD13",
         "MD14",
@@ -641,7 +641,7 @@
       ]
     }
   },
-  "candidateVerified": 248,
+  "candidateVerified": 246,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3937,7 +3937,7 @@
     },
     {
       "id": "C29",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C29",
         "补充03"
@@ -3951,7 +3951,9 @@
         "fayo-1149-three-rules.json",
         "fayo-1149-linked-observation.json",
         "fayo-1149-volume-pass.json"
-      ]
+      ],
+      "boundQuoteProof": "fayo-1149-bound-rules.json",
+      "signoff": "fayo-1149-signoff-50.json"
     },
     {
       "id": "C30",
@@ -9694,12 +9696,13 @@
     },
     {
       "id": "MD11",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构1"
       ],
-      "state": 2,
-      "basis": "原代码完整待集成",
+      "proof": "fayo-1149-bound-rules.json",
+      "state": 1,
+      "basis": "同股跨端分析、日线及规则凭据与同批命中、评分和十四条件一致。验证收盘共享，未计盘中时效。",
       "partialCloseEvidence": [
         "fayo-1149-ths-integrated.json",
         "fayo-1149-ths-guards.json"
@@ -9712,7 +9715,9 @@
         "fayo-1149-volume-pass.json"
       ],
       "closingLookupEvidence": "fayo-1149-closing-reference.json",
-      "sharedMarketProof": "fayo-1149-shared-market.json"
+      "sharedMarketProof": "fayo-1149-shared-market.json",
+      "boundQuoteProof": "fayo-1149-bound-rules.json",
+      "signoff": "fayo-1149-signoff-50.json"
     },
     {
       "id": "MD12",
@@ -10538,7 +10543,7 @@
     },
     {
       "id": "EV03",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构7"
       ],
@@ -10551,7 +10556,9 @@
         "fayo-1149-three-rules.json",
         "fayo-1149-linked-observation.json",
         "fayo-1149-volume-pass.json"
-      ]
+      ],
+      "boundQuoteProof": "fayo-1149-bound-rules.json",
+      "signoff": "fayo-1149-signoff-50.json"
     },
     {
       "id": "EV04",

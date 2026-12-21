@@ -3036,7 +3036,7 @@ window.TIANSHU_CLUES = [
             return envelope(null,"error",{code:"IDENTITY",message:"分析返回股票与所选股票不一致"});
           if(binding)try{
             if(readSelection().market?.raw?.closeScan?.snapshotId!==binding.snapshot)throw Error("收盘批次已变更");
-            closeStock.checkCloseStock(d,binding);
+            binding=closeStock.bindCloseQuote(binding,d);
             if(!d.historicalOnly||d.canTrade!==false||d.canNotify!==false)throw Error("收盘分析权限不符");
             closeStock.checkStockMarks(r[1].data,code,binding.day,binding,state.sessionRole==="edit");
           }catch(error){return envelope(null,"error",{code:"IDENTITY",message:error.message})}
@@ -4362,6 +4362,9 @@ window.TIANSHU_CLUES = [
           if(reply.status==="error")return reply;
           var data=reply.data,check=await import("/nova/close-card-check.mjs");
           if(data.closeSnapshotId!==scan.snapshotId)return envelope(null,"error",{message:"收盘批次不一致，未采用结果。"});
+          var selected=selection.closeBinding;
+          if(selected?.code===code&&(selected.snapshot!==scan.snapshotId||!closeStock.matchesCloseQuote(selected,data.result?.evidence)))
+            return envelope(null,"error",{message:"规则与所选个股的报价凭据不一致，请重新读取个股。"});
           var lines=check.closeCardCheck("C29",{[path]:data},{code:code,date:scan.day});
           if(lines.length<37)return envelope(null,"error",{message:lines[0]||"规则证据缺失"});
           return envelope({lines:lines,snapshot:scan.snapshotId,quote:data.result.quoteRecordId},"ok",null,data.result.asOf);
@@ -4605,7 +4608,7 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",appl
 var currentStock=STOCKS[homeIndices()[0]];
 function selectedResearch(){
   var input=$("#researchAccountId");
-  return {identity:BOOT_AUTH.identity,symbol:currentStock&&currentStock.code,ruleCode:$("#ruleSymbol")?.value.trim(),market:_mkt,accountId:input?input.value.trim():"research"};
+  return {identity:BOOT_AUTH.identity,symbol:currentStock&&currentStock.code,closeBinding:currentStock?.binding,ruleCode:$("#ruleSymbol")?.value.trim(),market:_mkt,accountId:input?input.value.trim():"research"};
 }
 TianShuAPI.bindResearchSelection(selectedResearch);
 // Invalidate displayed AND in-flight reads, including A → B → A while a request is pending.
@@ -5629,7 +5632,7 @@ async function openStock(i,member,signal,researchCode){
   if(env.status==="error"){toast(env.error.message+"，保留当前页面");return}
   var cur=document.querySelector(".view.active");
   if(cur&&cur.id!=="view-stock")returnCtx={view:cur.id.replace("view-",""),y:window.scrollY};
-  if(!currentStock||currentStock.code!==env.data.stock.code)resetReads(["C17","C24","C26","C28","C29","C40"]);
+  if(!currentStock||currentStock.code!==env.data.stock.code||currentStock.binding?.quote?.quoteRecordId!==env.data.stock.binding?.quote?.quoteRecordId)resetReads(["C17","C24","C26","C28","C29","C40"]);
   currentStock=env.data.stock;i=env.data.index;
   showResearchTarget();
   $("#stockName").textContent=currentStock.name;

@@ -36,10 +36,35 @@ export function closeStockUrl(url,binding){
  return path+'?'+params;
 }
 
+// The same immutable quote must back a selected stock, its chart and rule review.
+// A matching date and scan alone cannot identify an individual observation.
+export function bindCloseQuote(binding,analysis){
+ checkCloseStock(analysis,binding);
+ const q=analysis.currentQuote;
+ if(!q||q.code!==binding.code||q.tradeDate!==binding.day||!/^[a-f0-9]{64}$/.test(q.quoteRecordId)||
+    !Number.isFinite(q.price)||q.price<=0||!Number.isSafeInteger(q.quoteAt)||
+    !Number.isSafeInteger(q.receivedAt)||q.quoteAt>q.receivedAt||q.receivedAt>Date.now()||
+    analysis.tradeDate!==binding.day||!sameCloseQuote(q,analysis))throw Error('收盘分析与报价凭据不一致');
+ const {quoteRecordId,price,quoteAt,receivedAt}=q;
+ return {...binding,quote:{quoteRecordId,price,quoteAt,receivedAt}};
+}
+
+function sameCloseQuote(q,other){
+ return q.quoteRecordId===other?.quoteRecordId&&q.price===other.price&&
+   q.quoteAt===other.quoteAt&&q.receivedAt===other.receivedAt;
+}
+
+export function matchesCloseQuote(binding,q){
+ return q?.code===binding.code&&q.tradeDate===binding.day&&
+   !!binding.quote&&sameCloseQuote(binding.quote,q);
+}
+
 export function checkCloseStock(value,binding){
  if(binding&&(value?.code!==binding.code||value.closeSnapshotId!==binding.snapshot||
     (Array.isArray(value.rows)?value.rows.some(b=>!b.date||b.date>binding.day):value.asOf!==binding.day)))
   throw Error('复盘证券、日期或批次不一致');
+ if(binding?.quote&&Array.isArray(value.rows)&&!matchesCloseQuote(binding,value.currentQuote))
+  throw Error('日线与所选个股的报价凭据不一致');
  return value;
 }
 

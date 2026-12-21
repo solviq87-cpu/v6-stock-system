@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {validateEnvelope} from '../public/nova/muse-wiring-envelope.mjs';
-import {sameSessionArchive} from '../public/nova/stock-close-binding.mjs';
+import {sameSessionArchive,bindCloseQuote,checkCloseStock,matchesCloseQuote} from '../public/nova/stock-close-binding.mjs';
 const date='2026-12-21',code='600884',snapshot='a'.repeat(24);
 const at=Date.parse(date+'T15:30:00+08:00');
 const readOnly={canTrade:false,canNotify:false};
@@ -22,4 +22,22 @@ test('same-day receipts cannot use a live publication or next-day clock',()=>{
  for(const patch of [{quoteAt:at-3600000},{receivedAt:at-1},{publishedAt:at+1},{delayedReceipt:true},
    {historyReceivedAt:at+86400000},{availableAt:at+1},{snapshotVersion:'a'.repeat(64)},{turnoverCheck:{}}])
   assert.equal(sameSessionArchive({...m,...patch},date),false);
+});
+
+test('a matching scan cannot substitute another receipt for the selected stock',()=>{
+ const quote={code,tradeDate:date,price:9.84,quoteAt:at-2000,receivedAt:at,quoteRecordId:'b'.repeat(64)};
+ const base={code,day:date,snapshot};
+ const analysis={...quote,currentQuote:quote,asOf:date,closeSnapshotId:snapshot};
+ const binding=bindCloseQuote(base,analysis);
+ const chart={code,closeSnapshotId:snapshot,rows:[{date}],currentQuote:quote};
+ assert.equal(checkCloseStock(chart,binding),chart);
+ for(const patch of [{code:'600797'},{tradeDate:'2026-12-18'},{price:9.85},
+    {quoteAt:at-1000},{receivedAt:at+1},{quoteRecordId:'c'.repeat(64)}]){
+  const changed={...quote,...patch};
+  assert.throws(()=>bindCloseQuote(base,{...analysis,currentQuote:changed}));
+  assert.throws(()=>checkCloseStock({...chart,currentQuote:changed},binding));
+  assert.equal(matchesCloseQuote(binding,changed),false);
+ }
+ assert.throws(()=>checkCloseStock({...chart,currentQuote:null},binding));
+ assert.equal(matchesCloseQuote(binding,quote),true);
 });
