@@ -68,12 +68,16 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const secure=require('./secure-backup'),recovery=require('./disaster-recovery');
 const work=process.argv[1],dir=name=>path.join(work,name);
 const names=['config.json','access.json','pushgov.json','pushlog.json'];
+const archiveFile=base=>dir(base+'/durable/pushlog-original-audit.json');
+const archive=require('../src/server/pushlog-original-archive');
+const state=archive.createPushLogArchive(archiveFile('original')).scanRecords(()=>{});
+const count=names.length+state.files.length;
 const password=process.env.V6_BACKUP_PASSWORD;
 const artifacts=fs.readdirSync(dir('rotation')).filter(n=>n.endsWith('.v6backup')).sort();
 assert.equal(artifacts.length,2);
-for(const file of artifacts)assert.equal(secure.verifyEncrypted(dir('rotation/'+file),password).files,names.length);
+for(const file of artifacts)assert.equal(secure.verifyEncrypted(dir('rotation/'+file),password).files,count);
 const pack=dir('rotation/'+artifacts.at(-1));
-assert.equal(secure.verifyEncrypted(pack,password).files,names.length);
+assert.equal(secure.verifyEncrypted(pack,password).files,count);
 secure.decrypt(pack,dir('verified'),password);
 const target=dir('restored');
 fs.mkdirSync(target,{mode:0o700});
@@ -84,8 +88,16 @@ for(const name of names){
  assert.ok(fs.readFileSync(file).equals(fs.readFileSync(dir('original/'+name))));
  assert.equal(fs.statSync(file).mode&0o077,0);
 }
+const reopened=archive.createPushLogArchive(archiveFile('restored')).scanRecords(()=>{});
+assert.equal(reopened.total,state.total);
+assert.equal(reopened.head,state.head);
+for(const file of state.files){
+ const copy=path.join(target,path.relative(dir('original'),file));
+ assert.ok(fs.readFileSync(file).equals(fs.readFileSync(copy)));
+ assert.equal(fs.statSync(copy).mode&0o077,0);
+}
 assert.throws(()=>recovery.restore(dir('verified'),target,{apply:true}));
-console.log(JSON.stringify({encrypted:true,verified:true,emptyTarget:true,identical:names,overwriteRefused:true}));
+console.log(JSON.stringify({encrypted:true,verified:true,emptyTarget:true,originalEvents:state.total,originalFiles:state.files.length,archiveHeadMatched:true,identical:names,overwriteRefused:true}));
 """
     proof=json.loads(subprocess.check_output(['node','-e',code,str(work)],cwd=HERE,text=True,env=env))
     proof['automaticRotation']=ticks

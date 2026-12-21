@@ -1036,6 +1036,18 @@ def build():
             and rotation[0]['createdAt']<rotation[1]['createdAt']<rotation[2]['createdAt']
             and all(tick['encrypted'] and tick['verified'] and tick['files']==4 for tick in rotation),
             '加密定时轮换或保留份数不符')
+    notification_file,notification=receipt('notification-restore')
+    keys=notification['keys']
+    require(all(notification[k] is True for k in ('encrypted','verified','emptyTarget','archiveHeadMatched','overwriteRefused'))
+            and notification['identical']==recovered_devices['identical']
+            and notification['sourceCount']==keys['keyCount']==notification['originalEvents']==4
+            and notification['originalFiles']==1 and [(r['retained'],r['removed']) for r in notification['automaticRotation']
+                if r['encrypted'] and r['verified'] and r['files']==5]==[(1,0),(2,0),(2,1)]
+            and keys['source']==keys['restored']==keys['afterRetry'] and re.fullmatch('[0-9a-f]{64}',keys['source'])
+            and keys['headUnchanged'] and keys['added']==notification['recoveryCalls']==notification['indexEntries']==0
+            and notification['views']==[dict(width=w,matched=4,sent=0) for w in [390,1440]]
+            and notification['externalDelivery'] is notification['physicalDevice'] is False,
+            '通知原件、空目录恢复、重启读回或重复采集键不一致')
     hist_file,hist=receipt('history-restore')
     require(set(hist['emptyRestore'])=={'stats.json','learn_history.json','learnall.json','ztpre.json','ztPool_snapshot.json'}
             and hist['historyOnly'] and hist['strategy']=='histzt' and hist['code']=='002077'
@@ -2632,6 +2644,7 @@ def build():
         (['FN094'],latest_file,'双身份与双宽度实页回读一份腾讯原档生成的单股报告，未入选、缺四指数、成熟样本为零，拒绝坏档及断线重读'),
         (['RT077'],capture_file,'仅核原采集权限及异常。真实腾讯回包按原接收时点重放，匿名、只读、错误参数、丢包回读与换股清空，联网取新失败另保留'),
         (['FN019'],score_file,'编辑从正式回测页启动收盘样本评分，停止桌面等待后触摸端接续同一任务，观看端禁写及结果回读，独立进程恢复同编号'),
+        (['SYS21'],notification_file,'隔离设备配对产生四条真实未外发流水。定时加密、空目录恢复并重启，双宽读回，四组原件摘要和发生序号一致，重复归档新增零。助理派发索引为空，不外推实际送达或非空派发键。'),
         (['SYS20'],hist_file,'五份原档加密后空目录恢复，002077 五个历史涨停样本原评分重算，腾讯同花顺次日行情交叉核对；实盘成熟为零'),
         (['FN102'],research_capacity_file,'双宽度编辑读取两份腾讯档案容量，断线标旧，磁盘不可读显示未知，恢复重读，只读端无请求'),
         (['RT074'],book_file,'真实历史双工作表导入，双身份拒绝、方法、格式、大小、工作表异常及断线恢复核对'),
@@ -2765,7 +2778,6 @@ def build():
     partial.update(dict.fromkeys(['FN038','FN039'],file126))
     partial['MD25']=file127
     partial['FN117']=book_file
-    partial['SYS21']=restore_file
     empty_file,empty89=receipt('empty-pools')
     expected89={(role,key) for role in ('view','edit') for key in
                 ('conditions','trend','scan','steady','smallyang','pre','buzhang')}|{('edit','wash')}

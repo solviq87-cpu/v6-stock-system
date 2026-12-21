@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const {verify,readBackupManifest,validateBackupManifest,checkBackupContents,captureBytes}=require('./disaster-recovery');
+const {checkNotificationState,verify,readBackupManifest,validateBackupManifest,checkBackupContents,captureBytes}=require('./disaster-recovery');
 const {entry,sameEntry,noSymlinkAncestors,directoryHandle,privateParent}=require('../src/core/private-output-directory');
 const PAYLOAD_LIMIT=64*1024*1024,ENVELOPE_LIMIT=100*1024*1024;
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
@@ -106,7 +106,8 @@ function decrypt(input,destination,password){
 }
 // A separately launched local timer keeps the backup password outside
 // the HTTP server. No live account files or external transport are used.
-const settingsFiles=['access.json','config.json','pushgov.json','pushlog.json'];
+const notifications=require('./notification-backup');
+const settingsFiles=notifications.settings;
 const managed=/^fayo-settings-(\d{13})-([a-f0-9]{32})\.v6backup$/;
 function rotateSettings(source,destination,password,keep){
  if(!Number.isSafeInteger(keep)||keep<2||keep>30||typeof password!=='string'||password.length<16)
@@ -123,6 +124,7 @@ function rotateSettings(source,destination,password,keep){
    parent.check();
    const existing=fs.readdirSync(root).filter(n=>managed.test(n)).sort();
    if(existing.length>60)throw Error('备份数量异常，须人工核对');
+   let prior;
    const validate=name=>{
     parent.check();
     const file=path.join(root,name),before=fs.lstatSync(file);
@@ -131,22 +133,25 @@ function rotateSettings(source,destination,password,keep){
     const after=fs.lstatSync(file);
     if(!sameEntry(file,before)||before.ctimeMs!==after.ctimeMs||
        manifest.scheduledArtifact!==name||manifest.settingsSource!==sourceId||
-       Date.parse(manifest.createdAt)!==Number(managed.exec(name)[1])||
-       JSON.stringify(manifest.files.map(f=>f.name))!==JSON.stringify(settingsFiles))throw Error('备份范围不符');
+       Date.parse(manifest.createdAt)!==Number(managed.exec(name)[1]))throw Error('备份范围不符');
+    const plan=notifications.layout(manifest);
+    if(plan)prior=plan.meta;
     return before;
    };
    const timestamp=Date.now();
    if(existing.length&&Number(managed.exec(existing.at(-1))[1])>=timestamp)throw Error('系统时钟待核验');
    // No plaintext staging. Validate retained copies before any pruning.
    const verified=existing.map(validate);
-   const {records,contents}=require('./disaster-recovery').captureBundle(
-     settingsFiles.map(n=>path.join(input,n)),{maxTotalBytes:47*1024*1024});
-   for(const [i,bytes] of contents.entries()){
+   const {records,contents,notificationArchive}=notifications.capture(input,prior,files=>
+     require('./disaster-recovery').captureBundle(files,{maxTotalBytes:47*1024*1024}));
+   for(const [i,bytes] of contents.slice(0,settingsFiles.length).entries()){
     const data=JSON.parse(bytes.toString('utf8'));
+    if(settingsFiles[i]==='pushgov.json')checkNotificationState(data);
     if(!data||typeof data!=='object'||Array.isArray(data)!==(settingsFiles[i]==='pushlog.json'))throw Error('源档案格式无效');
    }
    const name='fayo-settings-'+timestamp+'-'+crypto.randomBytes(16).toString('hex')+'.v6backup';
    const manifest={schema:1,createdAt:new Date(timestamp).toISOString(),scheduledArtifact:name,settingsSource:sourceId,files:records};
+   if(notificationArchive)manifest.notificationArchive=notificationArchive;
    parent.check();
    seal(manifest,records.map((r,i)=>({name:r.name,data:contents[i].toString('base64')})),path.join(root,name),password);
    const published=validate(name);
