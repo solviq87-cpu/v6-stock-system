@@ -811,10 +811,12 @@ export function renderMarket(route,ctx) {
    const live=state.auction;
    const target=closeSessionDay(state)||state.marketClock?.day,day=items.length?reviewDate(card.snapshotDay):reviewDate(live?.date);
    const rows=target===day?(items.length?items:[1,2,3].includes(live?.phase)?rowsFrom(live?.strong):[]):[];
+   archiveExpiry.watch(auctionDeadlines(state.auctionObservations));
    const opening=state.auctionObservations?.day===target?auctionOpeningPanel(state.auctionObservations,ctx):null;
    updateReadout(archive,...(opening?[opening]:[]),...(rows.length?[section('竞价策略归档',day,renderEvidence(rows,ctx))]:
     [h('p',{class:'fy-muted'},'尚未取得当日策略归档。可按股票和交易日查询原竞价信号。')]));
   };
+  const archiveExpiry=createExpiryRepaint({signal:ctx.signal,repaint:paintAuction});
   paintAuction();ctx.onState?.(paintAuction);
   view.append(section('开盘前发生了什么','竞价原始记录与逐股复盘',archive,h('form',{class:'fy-form',onSubmit:e=>{e.preventDefault();return readAuction(false)}},h('div',{class:'fy-grid two'},field('股票代码',code),field('交易日',date)),h('button',{type:'submit',class:'fy-button primary'},'读取竞价复盘')),logButton,output));
   return view;
@@ -965,16 +967,29 @@ function fastWatchPanel(ctx){
  return panel;
 }
 
+export function auctionDeadlines(tape){
+ if(tape?.phase!=='before-match')return [];
+ return [tape.matchAt,...(Array.isArray(tape.indicative)?tape.indicative:[]).map(r=>r?.quoteAt+120001)];
+}
+export function indicativeCurrent(tape,row,now){
+ return Number.isSafeInteger(tape.matchAt)&&now<tape.matchAt&&Number.isSafeInteger(row.quoteAt)&&
+  row.quoteAt>=tape.matchAt-600000&&row.quoteAt<=now&&now-row.quoteAt<=120000;
+}
 function auctionOpeningPanel(tape,ctx,{board='all',query=''}={}){
  if(!tape?.day)return null;
- const indicative=tape.phase==='before-match';
- const rows=((indicative?tape.indicative:tape.items)||[]).filter(r=>r.day===tape.day&&r.quoteAt<=r.knownAt&&r.knownAt<=Date.now()&&
+ const indicative=tape.phase==='before-match',now=Date.now();
+ if(indicative&&!(now<tape.matchAt))return h('section',{class:'fy-panel fy-stack','aria-label':'开盘集合竞价观察'},
+  h('h2',{},'09:25 集合竞价观察'),h('p',{},'指示价已结束，等待同日撮合回执。'));
+ const batch=indicative?tape.channels?.indicative:null;
+ const rows=((indicative?tape.indicative:tape.items)||[]).filter(r=>(!indicative||indicativeCurrent(tape,r,now))&&r.day===tape.day&&r.quoteAt<=r.knownAt&&r.knownAt<=Date.now()&&
   (board==='all'||(board==='gem'?/^30/:/^(00|60)/).test(r.code))&&(!query||(r.name+' '+r.code).toLowerCase().includes(query)));
  const shown=rows.slice(0,5);
  const last=tape.channels?.print;
  const failed=last?.failed>0;
  return h('section',{class:'fy-panel fy-stack','aria-label':'开盘集合竞价观察'},h('h2',{},indicative?'集合竞价指示价':'09:25 集合竞价观察'),
   h('p',{class:'fy-muted'},tape.day+' · '+tape.scope+(shown.length?' · 展示 '+shown.length+' / '+rows.length+' 只':'')),
+  batch?h('p',{class:'fy-muted'},'本轮指示价 · 请求 '+batch.requested+' 只 · 有效 '+batch.count+' 只 · 缺少有效报价 '+batch.missing+' 只 · 取数失败 '+batch.failed+' 只',
+   batch.reasons?.length?'（'+batch.reasons.join('、')+'）':'',' · '+dateTime(batch.checkedAt)):null,
   !indicative?h('p',{class:'fy-muted'},tape.cutoffReceipt?'09:25 截止回执 · 已知最终证据 '+tape.cutoffReceipt.finalEvidenceCount+' 只 · 指示价记录 '+tape.cutoffReceipt.indicativeRecords+' 条 · 挂牌分母 '+(tape.cutoffReceipt.expectedListed??'未知')+' · 实际归档 '+dateTime(tape.cutoffReceipt.recordedAt):'09:25 当时的冻结回执待核验。后到的记录按实际取得时间展示。'):null,
   shown.length?h('div',{class:'fy-stock-grid'},shown.map(r=>h('article',{class:'fy-stock-card','data-auction-code':r.code},
    h('div',{class:'fy-stock-head'},h('button',{type:'button',class:'fy-button quiet',onClick:e=>ctx.selectStock(r.code,r,e.currentTarget)},r.name+' '+r.code),
@@ -982,7 +997,7 @@ function auctionOpeningPanel(tape,ctx,{board='all',query=''}={}){
    indicative?h('p',{},'指示价 '+format(r.price)+' 元'):r.source?h('p',{},'成交 '+format(r.price)+' 元 · '+percent(r.openPct)+' · '+money(r.amountYuan)+'元'):null,
    h('div',{class:'fy-muted'},[r.sealSource,r.source].filter(Boolean).join(' / ')),
    h('small',{class:'fy-muted'},(indicative?'指示报价 ':r.source?'撮合成交 ':'封板 ')+dateTime(r.quoteAt)+' · 回执 '+dateTime(r.knownAt))))):
-   indicative?h('p',{class:'fy-muted'},'09:25 撮合后自动显示开盘结果。'):
+   indicative?h('p',{class:'fy-muted'},tape.indicativeObserved?.length?'本范围暂无符合展示条件的指示价。':'尚无有效指示价，不能判定是否命中。'):
     query||board!=='all'?h('p',{class:'fy-muted'},'已取得的记录中，此范围暂无匹配。'):
     tape.printCount?h('p',{class:'fy-muted'},'已核对 '+tape.printCount+' 只开盘成交，本范围暂未出现封板或高开 2% 的记录。'):
     failed?null:h('p',{class:'fy-muted'},'正在核对同日逐笔成交与竞价封板回执。'),
@@ -1348,6 +1363,7 @@ export function renderOpportunities(route,ctx) {
  let active=POOLS.find(x=>x[0]===route.sub)||POOLS.find(x=>x[0]==='quant'),current=[],query='',board='all',sort='score',cursor='',max=50,loadGeneration=0,matchReceipt=null,closeWatch=null,unarchived=false,emptyReceipt='',archiveState='live',archiveDay=null;
  const curated=active[0]==='ranked';
  const auctionHost=active[0]==='auction'?h('div',{'data-auction-observations':''}):null;
+ const openingExpiry=auctionHost?createExpiryRepaint({signal:ctx.signal,repaint:paintOpening}):null;
  let endpointAuction=null,readingBoard=null,strategyIssue='';
  const fastMoves=['movement','auction'].includes(active[0])?h('div',{'data-fast-stock-moves':''}):null;
  const fastMovesCard=fastMoves?h('details',{class:'fy-details fy-panel',open:true},h('summary',{},'重点股 · 近一分钟涨速'),
@@ -1420,7 +1436,9 @@ export function renderOpportunities(route,ctx) {
  function paintOpening(){
   if(!auctionHost)return;
   const state=ctx.state||{},day=closeSessionDay(state)||state.marketClock?.day;
-  const tape=[state.auctionObservations,endpointAuction].filter(t=>t&&t.day===day).sort((a,b)=>b.items.length-a.items.length||b.printCount-a.printCount)[0];
+  const tape=[state.auctionObservations,endpointAuction].filter(t=>t&&t.day===day).sort((a,b)=>
+   (b.asOf||0)-(a.asOf||0)||b.items.length-a.items.length||b.printCount-a.printCount)[0];
+  openingExpiry.watch(auctionDeadlines(tape));
   const panel=auctionOpeningPanel(tape,ctx,{board,query});
   updateReadout(auctionHost,...(panel?[panel]:[]));
  }

@@ -3694,6 +3694,7 @@
     {
       "id": "FN004",
       "signed": false,
+      "reviewProof": "fayo-1149-indicative179.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -7986,7 +7987,7 @@
       "references": [
         "复核池03"
       ],
-      "reviewProof": "fayo-1149-auction-archives.json",
+      "reviewProof": "fayo-1149-opening180.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },

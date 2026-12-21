@@ -390,3 +390,18 @@ test('source counts keep 10-minute eligibility separate from immediate age, wait
  assert.equal(fields.fiveMinuteChangePct.present,1);
  for(const counts of Object.values(fields))assert.equal(Object.values(counts).reduce((n,v)=>n+v,0),5);
 });
+test('09:25 opening observation survives the instant TTL without reviving trading eligibility',()=>{
+ const {auctionSourceRows}=require('../src/core/auction-source-rows');
+ const {quoteUseEligibility}=require('../src/core/quote-observation-view');
+ const good=row('002045',{quoteAt:at,receivedAt:at+15594,quoteSource:'tencent',price:14.40,preClose:13.46,open:14.40,
+  priceBasis:'unadjusted',tradeDate:day,baseAnalysisAllowed:true,quoteFreshness:'stale',canTrade:false,canNotify:false});
+ const read=(over={},now=at+15600)=>auctionSourceRows([{...good,...over}],3,now);
+ const [r]=read();
+ assert.equal(r.quoteAt,at);assert.equal(r.canTrade,false);assert.equal(r.canNotify,false);
+ assert.equal(quoteUseEligibility(r,at+15600).canTrade,false);
+ for(const invalid of [{baseAnalysisAllowed:false},{replay:true},{quoteStatus:'withdrawn'},{tradeDate:'2026-12-01'},
+   {halt:true},{imported:true},{quoteMode:'delayed'},{quoteSourceConflict:true},{priceBasis:'hfq'},{receivedAt:at-1}]){
+  assert.deepEqual(read(invalid),[],JSON.stringify(invalid));
+ }
+ assert.deepEqual(read({},at+300000),[]);
+});

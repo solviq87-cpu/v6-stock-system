@@ -2,6 +2,7 @@
 // The legacy auction snapshot is NOT an original provider quote; its day is
 // calculated at receipt/capture time. Never fabricate quoteAt or "live" status.
 // Keep this projection independent of data fetching, sending and learning.
+const {retainableQuote}=require('./quote-observation-view');
 const DAY=/^\d{8}$/;
 const validTime=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15;
 const isoDay=s=>s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8);
@@ -61,6 +62,11 @@ function finalOpeningEvidence(row,day,now){
  const cutoff=Date.parse(isoDay(day)+'T09:25:00+08:00'),continuous=cutoff+300000;
  if(row.quoteAt<cutoff||row.quoteAt>row.receivedAt||row.receivedAt>=continuous||row.receivedAt>now)return null;
  const original=row.fourteenAuctionEvidence;
+ // This is an opening observation only. Both the stored projection and
+ // underlying receipt must still describe the same admissible market tick.
+ if(!original||![row,original].every(tick=>retainableQuote(tick)&&
+    (tick.tradeDate==null||tick.tradeDate===isoDay(day))&&
+    (tick.halt===undefined||tick.halt===false)&&(tick.suspended===undefined||tick.suspended===false)))return null;
  if(original.quoteAt!==row.quoteAt||original.receivedAt!==row.receivedAt||original.quoteSource!==row.quoteSource||
     original.price!==row.price||original.amount!==row.auctionAmount||original.pct!==row.auctionPct||
     /mock|synthetic|fixture|simulat|histor|import/i.test(original.quoteMode||''))return null;

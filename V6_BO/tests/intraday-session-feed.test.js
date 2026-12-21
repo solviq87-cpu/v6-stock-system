@@ -94,3 +94,29 @@ test('one closing observation is collected after 15:00 and weekends start no quo
  now+=61000;feed.read({...closed,minute:901});await flush();assert.equal(calls,1);
  now=at('10:00:00','2026-11-28');feed.read({...closed,day:'20261128',minute:600,openDay:false});await flush();assert.equal(calls,1);
 });
+test('indicative batches separate absent, failed, inadmissible and sub-threshold price before the opening print',async()=>{
+ let now=at('09:22:00'),n=0;
+ const previousDay='2026-11-20',previousWatch={day:previousDay,knownAt:at('15:01:00',previousDay),items:[{code,name},{code:'600000',name}]};
+ const read=createAuctionDisplay({clock:()=>now,readSeals:async()=>[],readIndicative:async id=>{
+  if(id===code){
+   if(!n)throw Error('market HTTP 503');
+   if(n===1)throw Error('sensitive token text');
+   if(n===2)return null;
+  }
+  return {code:id,tradeDate:day,receivedAt:now,preClose:10,quoteSource:'eastmoney-auction',
+    ...(n===1?{withdrawn:true}:{}),bars:[{quoteAt:now,price:10.05,...(n===2?{replay:true}:{})}]};
+ }});
+ const input={day,session:{...session,minute:562},previousDay,previousWatch};
+ const observe=async()=>{read(input);await flush();return read(input);};
+ const first=await observe();
+ assert.deepEqual(first.channels.indicative,{requested:2,failed:1,count:1,missing:0,reasons:['HTTP 503'],checkedAt:now});
+ assert.equal(first.indicativeObserved.length,1);assert.equal(first.indicative.length,0);
+ assert.equal(first.matchAt,tick);
+ n++;now+=5000;
+ const second=await observe();
+ assert.deepEqual(second.channels.indicative,{requested:2,failed:1,count:0,missing:1,reasons:['transport-error'],checkedAt:now});
+ assert.equal(JSON.stringify(second).includes('sensitive'),false);
+ n++;now+=5000;assert.equal((await observe()).channels.indicative.missing,2);
+ n++;now+=5000;assert.equal((await observe()).channels.indicative.count,2);
+ now=tick;assert.deepEqual(read({...input,session:{...session,minute:565}}).indicativeObserved,[]);
+});

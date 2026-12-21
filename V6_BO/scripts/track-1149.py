@@ -2329,6 +2329,33 @@ def build():
             and path177['classification']=='unknown' and path177['volumeRatio'] is None and not path177['canTrade']
             and round(path177['quantityRatio'],2)==0.84 and round(path177['declineFromPeakPct'],2)==-11.98
             and round(path177['reboundFromTroughPct'],2)==4.12,'原指数窗口、成交量口径或分类状态不一致')
+    partial['FN004'],ind179=receipt('indicative179')
+    for key,pre in ind179.items():
+        ch=pre['channel']
+        require(pre['day']=='2026-12-21' and pre['observed']<pre['matchAt']==1797816300000 and not pre['events']
+                and ch['checkedAt']<=pre['observed'] and ch['requested']==len(set(pre['codes']))==2
+                and ch['count']+ch['missing']+ch['failed']==ch['requested']
+                and all(pre['observed']<=r['at']<pre['matchAt'] and r['width']==width
+                    and '取数失败 '+str(ch['failed'])+' 只' in r['text'] and '有效 '+str(ch['count'])+' 只' in r['text']
+                    for r,width in [(pre['roles']['edit'],1440),(pre['roles']['view'],390)]),'竞价指示价批次与双端回显不符')
+    require(all('603668' in r['text'] and 'HTTP 503' in r['text'] and '指示价 5.50 元' in r['text']
+                for r in ind179['mixed']['roles'].values()),'竞价可用与失败未分开')
+    transition=ind179['transition']
+    require(all(transition['after'][role]['at']>=transition['matchAt'] and '指示报价' not in transition['after'][role]['text']
+                and '09:25 集合竞价观察' in transition['after'][role]['text'] for role in ('edit','view')),'撮合后指示价仍在展示')
+    partial['POOL03'],opening180=receipt('opening180')
+    cutoff=opening180['liveCutoff']
+    before180,after180=opening180['before'],opening180['after']
+    require(cutoff['day']=='2026-12-21' and len(cutoff['indicative'])==16 and cutoff['listing']['listed']==5582
+            and cutoff['qualifiedCandidates'] is None and not cutoff['finalEvidence']
+            and all(r['quoteAt']<=r['receivedAt']<=r['knownAt']<cutoff['cutoffAt'] for r in cutoff['indicative'])
+            and len(before180['results'])==50 and len(before180['accepted'])==13
+            and not set(before180['codes'])&set(after180['codes'])
+            and len(after180['rows'])==len(set(after180['accepted']))==60 and after180['stale']==44
+            and all(r['price']==r['open']>0 and r['volume']>0 and r['amount']>0
+                and cutoff['cutoffAt']<=r['quoteAt']<=r['receivedAt']<=after180['end']<cutoff['cutoffAt']+300000
+                and (r['quoteFreshness']!='stale' or (not r['canNotify'] and not r['canTrade'] and r['code'] not in after180['instant']))
+                for r in after180['rows']),'开盘价证据或即时权限未隔离')
     partial['SYS30'],soak162=receipt('soak162')
     for mode,n in [('session',120),('device',140)]:
         run=soak162[mode]
