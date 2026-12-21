@@ -47,9 +47,9 @@
   "exclusiveCounts": {
     "正式签收": 672,
     "候选完成": 279,
-    "已完成开发、等待集成": 114,
-    "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 92,
+    "已完成开发、等待集成": 115,
+    "已完成开发、等待交易时段验证": 10,
+    "仍需实际开发": 89,
     "外部条件阻断": 64
   },
   "states": {
@@ -61,9 +61,9 @@
   },
   "counts": {
     "已完成开发及验证": 951,
-    "已完成开发、等待集成": 114,
-    "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 92,
+    "已完成开发、等待集成": 115,
+    "已完成开发、等待交易时段验证": 10,
+    "仍需实际开发": 89,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -232,6 +232,7 @@
     },
     "03 全市场扫描、策略筛选及22个股票池": {
       "integration": [
+        "FD238",
         "POOL01",
         "POOL04",
         "POOL10",
@@ -249,13 +250,10 @@
         "C03",
         "FD116",
         "FD176",
-        "FD191",
-        "FD209",
         "FD225",
         "FD226",
         "FD234",
         "FD235",
-        "FD238",
         "FD243",
         "FD244",
         "FD251",
@@ -3559,7 +3557,8 @@
         "fayo-1149-auction-readout.json"
       ],
       "poolExpiryProof": "fayo-1149-pool-expiry.json",
-      "restoredMatchProof": "fayo-1149-restored-matches.json"
+      "restoredMatchProof": "fayo-1149-restored-matches.json",
+      "poolPriceSplitControl": "fayo-1149-pool-price-split.json"
     },
     {
       "id": "C04",
@@ -7025,7 +7024,8 @@
       "basis": "待自然盘中时效或同批报价",
       "checks": [
         "C03 missing"
-      ]
+      ],
+      "poolPriceSplitControl": "fayo-1149-pool-price-split.json"
     },
     {
       "id": "FD183",
@@ -7123,8 +7123,9 @@
       "id": "FD191",
       "signed": false,
       "reviewProof": "fayo-1149-quant186.json",
-      "state": 4,
-      "basis": "307 原号"
+      "state": 3,
+      "basis": "双宽重算与逐值取证已接。旧真实重算有入选行但无有效即时价。隔离样本仅核原价分列及过期，待自然盘中同批报价与页面核对。",
+      "poolPriceSplitControl": "fayo-1149-pool-price-split.json"
     },
     {
       "id": "FD192",
@@ -7228,7 +7229,8 @@
       "basis": "待自然盘中时效或同批报价",
       "checks": [
         "C03 missing"
-      ]
+      ],
+      "poolPriceSplitControl": "fayo-1149-pool-price-split.json"
     },
     {
       "id": "FD201",
@@ -7314,8 +7316,9 @@
       "id": "FD209",
       "signed": false,
       "reviewProof": "fayo-1149-pool183.json",
-      "state": 4,
-      "basis": "307 原号"
+      "state": 3,
+      "basis": "双宽重算与逐值取证已接。旧真实重算有入选行但无有效即时价。隔离样本仅核原价分列及过期，待自然盘中同批报价与页面核对。",
+      "poolPriceSplitControl": "fayo-1149-pool-price-split.json"
     },
     {
       "id": "FD210",
@@ -7535,7 +7538,8 @@
       "basis": "待自然盘中时效或同批报价",
       "checks": [
         "C03 missing"
-      ]
+      ],
+      "poolPriceSplitControl": "fayo-1149-pool-price-split.json"
     },
     {
       "id": "FD230",
@@ -7619,8 +7623,9 @@
       "id": "FD238",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "state": 2,
+      "basis": "双宽编辑重算与分价已接，真实动量批缺原生涨速，无可核对的入选行。待接入有效涨速并实测同批独立报价。",
+      "poolPriceSplitControl": "fayo-1149-pool-price-split.json"
     },
     {
       "id": "FD239",

@@ -1,4 +1,4 @@
-"""Collect the eight original trading-session checks in a new local instance only.
+"""Collect original trading-session checks in a new local instance only.
 No upstream account, snapshot import, alert destination or broker. Output is evidence, never sign-off.
 """
 import argparse
@@ -19,6 +19,8 @@ from playwright.sync_api import sync_playwright
 launch=runpy.run_path(str(Path(__file__).with_name('check-close-workbench.py')))['launch']
 ZONE=ZoneInfo('Asia/Shanghai')
 POOLS={'FD182':'quant-picks','FD200':'auction-resonance','FD229':'intraday-strong'}
+RECOMPUTE={'FD191':('quant','quant-picks'),'FD209':('auction','auction-resonance'),
+           'FD238':('intraday','intraday-strong')}
 IDS=['FN029','FD137',*POOLS,'MD15','MD16','MD36']
 
 
@@ -107,6 +109,46 @@ def pool_sample(payload,stamp,now):
         quotes=[r['currentCardObservation']['quote'] for r in rows])
 
 
+def matched_recompute(data,stamp,now,cards):
+    """A partial, duplicated or expired screen is not proof of a matching batch."""
+    sample=pool_sample(data,stamp,now)
+    if not sample or len(cards)!=sample['rows'] or len({c['code'] for c in cards})!=len(cards):
+        return None
+    by_code={c['code']:c for c in cards}
+    for row,q in zip(data['items'],sample['quotes']):
+        card=by_code.get(row['code'])
+        if (not card or q.get('verifiedLive') is not False or q.get('priceBasis') not in (None,'unadjusted')
+                or not isinstance(row.get('price'),(float,int)) or row['price']<=0
+                or card['current']!=q['price'] or card['record']!=row['price']):
+            return None
+    return dict(sample,cards=cards)
+
+
+def recompute_screen(page,base,token,width,name,path,stamp):
+    mobile=width==390
+    view=page.context.browser.new_page(service_workers='block',viewport=dict(width=width,height=900),
+                                       has_touch=mobile,is_mobile=mobile)
+    try:
+        view.set_default_timeout(15000)
+        view.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
+        view.goto(base+'/nova/index.html#/opportunities/'+name,wait_until='domcontentloaded')
+        panel=view.locator('[data-pool-receipt="'+name+'"]')
+        panel.filter(has_text='读取结果').wait_for()
+        if session(clock())!=session(stamp['publishedAt']):return None
+        with view.expect_response(lambda r:r.request.method=='POST' and r.url.split('?')[0]==base+'/api/'+path) as ack:
+            view.get_by_role('button',name='盘中重算本池',exact=True).click()
+        data=ack.value.json()
+        panel.filter(has_text='主动重算').wait_for()
+        cards=view.locator('.fy-stock-card[data-code]').evaluate_all("""els=>els.map(el=>{
+            const price=role=>Number(el.querySelector('[data-price-role='+role+'] strong')?.textContent.replaceAll(',',''));
+            return {code:el.dataset.code,current:price('current'),record:price('record')};
+        })""")
+        sample=matched_recompute(data,stamp,clock(),cards)
+        return dict(sample,width=width) if sample else None
+    finally:
+        view.close()
+
+
 def lock_once(page,root,base,code):
     # Authority to write is scoped to an empty, throwaway instance created below.
     path=root/'holdings.json'
@@ -132,7 +174,7 @@ def lock_once(page,root,base,code):
         return dict(scope='temporary-manual-declaration',costObservation=obs,cost=row['cost'])
 
 
-def collect(page,root,base,password,live,seconds):
+def collect(page,root,base,password,live,seconds,*,recompute=False):
     login=page.request.post(base+'/api/lock/unlock',data={'password':password,'role':'edit','fp':'local-market-verification'})
     token=login.json()['token']
     page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
@@ -144,7 +186,10 @@ def collect(page,root,base,password,live,seconds):
         if data.get('locked') or data.get('needPassword'):raise ValueError('未获编辑权限')
         return data
     start=clock()
-    result=dict(start=start,live=live,session=session(start),evidence={},errors={},ids=IDS)
+    ids=IDS+list(RECOMPUTE) if recompute else IDS
+    pending=[(key,width) for width in (1440,390) for key in RECOMPUTE] if recompute else []
+    result=dict(start=start,live=live,session=session(start),evidence={},errors={},ids=ids)
+    if recompute:result['recomputeScreens']={}
     found=result['evidence']
     version=None
     attempted=False
@@ -184,6 +229,19 @@ def collect(page,root,base,password,live,seconds):
                 after=read('state')
                 if (after.get('marketAcquisition') or {}).get('snapshotVersion')==version:
                     found.update(cards)
+                    # One explicit click per pool and width, at most one per generation.
+                    # Do not retry writes on timeout or combine values across screens.
+                    if pending and session(clock())==session(start) and clock()-start<seconds*1000:
+                        key,width=pending.pop(0)
+                        try:
+                            sample=recompute_screen(page,base,token,width,*RECOMPUTE[key],a)
+                            latest=read('state').get('marketAcquisition') or {}
+                            if sample and latest.get('snapshotVersion')==version:
+                                screens=result['recomputeScreens'].setdefault(key,[])
+                                screens.append(sample)
+                                if [x['width'] for x in screens]==[1440,390]:
+                                    found[key]=dict(verifiedWidths=[1440,390],versions=[x['version'] for x in screens])
+                        except Exception as error:issue(key+'-'+str(width),error)
             if not attempted and before.get('marketClock',{}).get('openDay') and before['marketClock'].get('trading') and diag['focusRuntime']['isolated'] is False:
                 attempted=True
                 try:
@@ -193,9 +251,9 @@ def collect(page,root,base,password,live,seconds):
         except Exception as error:
             if not live:raise
             issue('market',error)
-        if len(found)==len(IDS) or clock()-start>=seconds*1000 or session(clock())!=session(start):break
+        if len(found)==len(ids) or clock()-start>=seconds*1000 or session(clock())!=session(start):break
         time.sleep(5)
-    result.update(end=clock(),unverified=sorted(set(IDS)-found.keys()))
+    result.update(end=clock(),unverified=sorted(set(ids)-found.keys()))
     return result
 
 
@@ -204,7 +262,9 @@ def main():
     parser.add_argument('output',type=Path)
     parser.add_argument('--live',action='store_true')
     parser.add_argument('--seconds',type=int,default=1350)
+    parser.add_argument('--pool-post',action='store_true',help='连续竞价隔离实例额外核对三池双宽重算')
     args=parser.parse_args()
+    if args.pool_post and not args.live:parser.error('--pool-post 仅可配合 --live')
     if args.output.exists() or not 30<=args.seconds<=2400:parser.error('请使用新文件及 30 至 2400 秒窗口')
     if args.live and not session(clock()):parser.error('仅限北京时间工作日连续竞价，另核服务端交易日')
     with tempfile.TemporaryDirectory() as folder,socket.socket() as sock:
@@ -224,7 +284,7 @@ def main():
             with sync_playwright() as pw:
                 browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
                 page=browser.new_page(service_workers='block')
-                report=collect(page,root,base,password,args.live,args.seconds)
+                report=collect(page,root,base,password,args.live,args.seconds,recompute=args.pool_post)
                 browser.close()
             with os.fdopen(os.open(args.output,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600),'w') as file:
                 json.dump(report,file,indent=2,ensure_ascii=False)

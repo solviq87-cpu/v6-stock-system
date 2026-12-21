@@ -3592,6 +3592,10 @@ def build():
                 issues.append(routes[k])
         if k in signed:
             status, reason = 0, '#168 已签范围'
+        elif k in ('FD191','FD209'):
+            status,reason=2,'双宽重算与逐值取证已接。旧真实重算有入选行但无有效即时价。隔离样本仅核原价分列及过期，待自然盘中同批报价与页面核对。'
+        elif k=='FD238':
+            status,reason=1,'双宽编辑重算与分价已接，真实动量批缺原生涨速，无可核对的入选行。待接入有效涨速并实测同批独立报价。'
         elif k in trading:
             status, reason = 2, '待自然盘中时效或同批报价'
         elif k in external or k in outside:
@@ -4908,6 +4912,18 @@ def build():
     for item in result:
         if item['id'] in ('C03','SYS42','MD30','FN003','POOL02','POOL11','FD176','FD177'):
             item['restoredMatchProof']=restored_file
+    split_file,split_prices=receipt('pool-price-split')
+    split_views=split_prices['views']
+    require(split_prices['synthetic'] is True and split_prices['liveCertified'] is False
+            and [(x['role'],x['width'],x['name'],x['price']) for x in split_views]==[
+                (role,width,name,price) for role,width in [('edit',1440),('edit',390),('view',390)]
+                for name,price in [('quant',8.25),('auction',8.5),('intraday',8.75)]]
+            and all(x['post']==(x['role']=='edit') and x['independent']==14.56
+                    and x['visibleAtMs']==15000 and x['hiddenAtMs']==15001 for x in split_views),
+            '三池原记录与独立报价分列、时效或权限控制不符')
+    for item in result:
+        if item['id'] in ('C03','FD182','FD191','FD200','FD209','FD229','FD238'):
+            item['poolPriceSplitControl']=split_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

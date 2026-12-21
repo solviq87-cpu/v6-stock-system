@@ -2380,7 +2380,6 @@ window.TIANSHU_CLUES = [
   function quoteOf(raw){
     if(!raw||typeof raw!=="object")return {};
     var q=raw.currentQuote||raw.quote||raw.valuationQuote||
-      (raw.currentCardObservation&&raw.currentCardObservation.quote)||
       (raw.observation&&raw.observation.quote)||{};
     return (q&&typeof q==="object")?q:{};
   }
@@ -2963,6 +2962,8 @@ window.TIANSHU_CLUES = [
               pool.priorSummary=facts.summary;
               if(base.sourceRecheckPending)pool.stale=true;
             }
+            pool.splitQuotes=["quant","auction","intraday"].includes(id);
+            if(pool.splitQuotes&&base.snapshotRetained)pool.stale=true;
             var seen={};
             acc.forEach(function(raw){
               if(id==="preseal")raw=Object.assign({},raw,{why:nativeMarket.presealEventText(raw)});
@@ -4463,6 +4464,14 @@ window.TIANSHU_CLUES = [
   API._test = { mapMarket:mapMarket, mapForms:mapForms, regStock:regStock,
     poolItems:poolItems, summarizeRaw:summarizeRaw, sourceAtOf:sourceAtOf,
     liveStocks:function(){return LIVE_STOCKS} };
+  API.poolObservation=function(raw,state,historical,now){
+    if(historical)return {text:"归档记录不叠加当前行情"};
+    const observation=nativeMarket.independentCardQuote(state,raw,now);
+    const {current:q,reason}=marketEvidence.projectCardPrices(raw,observation,now);
+    if(!q)return {text:reason||"独立报价待核对"};
+    return {text:"独立观察 "+q.price.toFixed(2)+" · "+q.source+" · "+timeText(q.quoteAt)+" · 未完成多源核验",
+      deadline:q.quoteAt+15001};
+  };
   window.TianShuAPI = API;
 })();
 </script>
@@ -4922,6 +4931,7 @@ function applyQuoteData(data){
     var poolChanged=poolGeneration(_mkt.raw)!==poolGeneration(data.raw);
     data.strategy=_mkt.strategy;_mkt=data;INDICES=data.indices;SENTIMENT=data.sentiment;DASH=data.dashboard;
     if(poolChanged&&poolController)renderPools();
+    else lastPool?.repaintQuotes?.();
     showResearchTarget();
     RADAR=data.radar;SECTORS=data.sectors;
     renderIndices();renderSentiment();renderSectors();renderDashboard();renderRadar();
@@ -5099,6 +5109,7 @@ function swipeCard(si,opts){
     "<span class='tag'>入选 "+esc(pool)+"</span><span class='tag'>量比 "+esc(s.vol||"未知")+"</span>"+
     "<span class='tag amber'>证据分 "+fmtScore(s.score)+"</span><span class='tag'>"+esc(freshTxt)+"</span>"+(opts.extraTag||"")+
     (isLive()?"<span class='tag'>"+esc(s.quoteConflict?"同一时点报价冲突":timeText(s.quoteAt)+" · "+(s.quoteSource||"报价来源未知"))+"</span>":"")+
+    (opts.splitQuotes?"<span class='tag'>原记录价 · 非即时确认</span><span class='tag' data-pool-observation></span>":"")+
     "<span class='sf-hint'>左滑看选中证据 ›</span></div></section>";
   var faceEvidence="<section class='swipe-face' aria-label='选中证据面'>"+
     "<div class='sf-head'><b>选中证据</b><span class='tag'>入选 "+pool+"</span>"+
@@ -5303,9 +5314,9 @@ async function renderPools(append){
     (pool.note&&!pool.verifiedEmpty?" · "+pool.note:""):pool.note||"暂无可核实结果，缺少完整扫描范围或完成回执";
   $("#poolList").innerHTML=pool.idx.length?pool.idx.map(function(si){
     var ev=pool.evidence&&pool.evidence[si],quote=STOCKS[si];
-    var row=pool.match?ev:ev&&Object.assign({},ev,{price:quote.price,pct:quote.pct,quoteAt:quote.quoteAt,
+    var row=(pool.match||pool.splitQuotes)?ev:ev&&Object.assign({},ev,{price:quote.price,pct:quote.pct,quoteAt:quote.quoteAt,
       quoteSource:quote.quoteSource,quoteConflict:quote.quoteConflict});
-    return swipeCard(si,{row:row,poolName:pool.name+"池",extraTag:pool.match?
+    return swipeCard(si,{row:row,poolName:pool.name+"池",splitQuotes:pool.splitQuotes,extraTag:pool.match?
       "<span class='tag amber'>"+(pool.match.historical?"历史命中":"研究命中")+" · 非即时确认</span>":pool.stale?"<span class='tag red'>结果已过期</span>":""});
   }).join(""):"<div class='state-box'>"+esc(emptyReason)+"</div>";
   if(pool.observations?.length){
@@ -5362,6 +5373,27 @@ async function renderPools(append){
   if(pool.missingReasons&&pool.idx.length){
     $("#poolStamp").textContent="部分未判定";
     $("#poolStamp").className="stamp warn";
+  }
+  if(pool.splitQuotes&&pool.idx.length&&signal&&!signal.aborted){
+    const targets=Array.from($("#poolList").querySelectorAll("[data-pool-observation]"));
+    const {createExpiryRepaint}=await import("/nova/ui.js");
+    if(!current()||signal.aborted)return;
+    const expiry=createExpiryRepaint({signal,repaint:paint});
+    function paint(){
+      if(lastPool!==pool||signal.aborted)return;
+      const deadlines=[],now=Date.now();
+      let changed=false;
+      targets.forEach(function(node,i){
+        const raw=pool.evidence[pool.idx[i]].raw;
+        const reading=TianShuAPI.poolObservation(raw,_mkt.raw,pool.stale,now);
+        if(reading.deadline)deadlines.push(reading.deadline);
+        if(node.textContent!==reading.text){node.textContent=reading.text;changed=true}
+      });
+      expiry.watch(deadlines);
+      if(changed)fitAllTracks();
+    }
+    pool.repaintQuotes=paint;
+    paint();
   }
   if(prior)signal=poolController.signal;
   if(pool.expiry&&signal){

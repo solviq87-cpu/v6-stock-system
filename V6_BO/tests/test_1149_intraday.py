@@ -32,6 +32,25 @@ class SessionEvidence(unittest.TestCase):
         q['code']='002077'
         self.assertFalse(check(p,ref,now))
 
+    def test_recompute_requires_both_prices_and_exact_membership(self):
+        now=at('10:10')
+        stamp=dict(snapshotVersion='b'*64,publishedAt=now-100)
+        quote=dict(code='600519',quoteSource='tencent',price=100.25,quoteAt=now-15000,receivedAt=now-500,
+                   publishedAt=stamp['publishedAt'],tradeDate=day,quoteStatus='recent-unverified',
+                   canTrade=False,canNotify=False,verifiedLive=False,priceBasis='unadjusted')
+        row=dict(code=quote['code'],price=92.30,currentCardObservation=dict(**stamp,quote=quote))
+        payload=dict(items=[row])
+        card=dict(code=quote['code'],record=row['price'],current=quote['price'])
+        check=m['matched_recompute']
+        self.assertTrue(check(payload,stamp,now,[card]))
+        for cards in ([],[card,card],[dict(card,code='600520')],[dict(card,record=100.25)],[dict(card,current=92.3)]):
+            self.assertIsNone(check(payload,stamp,now,cards))
+        self.assertIsNone(check(payload,stamp,now+1,[card]))
+        self.assertIsNone(check(payload,dict(stamp,snapshotVersion='a'*64),now,[card]))
+        self.assertIsNone(check(dict(items=[row,row]),stamp,now,[card,card]))
+        quote['verifiedLive']=True
+        self.assertIsNone(check(payload,stamp,now,[card]))
+
     def test_roster_and_timing(self):
         now=at('10:01')
         day,window=m['session'](now)
