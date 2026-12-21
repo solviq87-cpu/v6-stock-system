@@ -5,7 +5,8 @@ const {capturePublicContext}=require('../scripts/capture-public-market-context')
 const NOW=Date.parse('2026-11-12T16:00:00+08:00');
 const flow={rc:0,data:{klines:['2026-11-11,100,-20,-30,40,60,1,-2,-3,4,6,3200,0.5,10000,0.6','2026-11-12,-,0,null, ,50,1,2,3,4,5,3300,0.2,11000,0.3']}};
 function pool(symbol,tc=1,qdate=20261112){return {rc:0,data:{tc,qdate,pool:[{c:symbol,n:'样本',p:12340,ztp:13500,zdp:9.99,amount:10000,fbt:92500,lbt:150000,zbc:2,lbc:1,fund:3000,hybk:'行业'}]}};}
-function source(overrides={}){return async target=>{const u=new URL(target);if(u.pathname.endsWith('getTopicZTPool'))return overrides.sealed??pool('600001');if(u.pathname.endsWith('getTopicZBPool'))return overrides.broken??pool('600002');return overrides.flow??flow;};}
+function source(overrides={}){return async target=>{const u=new URL(target);if(u.pathname.endsWith('getTopicZTPool'))return overrides.sealed??pool('600001');if(u.pathname.endsWith('getTopicZBPool'))return overrides.broken??pool('600002');const [market,code]=u.searchParams.get('secid').split('.');
+ return overrides.flow??{...flow,data:{...flow.data,market,code}};};}
 test('actual source field order/units and pool scale are parsed, missing numbers stay null',async()=>{
  const targets=[],request=source(),report=await fetchPublicContext({date:'2026-11-12',sectorCode:'BK1034',symbol:'600000',historyDays:2},{now:()=>NOW,requestJson:target=>{targets.push(target);return request(target);}});
  assert.equal(targets.length,5);assert.ok(targets.some(u=>new URL(u).searchParams.get('secid')==='90.BK1034'));assert.ok(targets.some(u=>new URL(u).searchParams.get('secid2')==='0.399001'));
@@ -63,7 +64,7 @@ test('market 503 falls back to actual optional-flow dates; entirely missing data
  const weekend=Date.parse('2026-11-15T08:00:00+08:00');
  const result=await fetchPublicContext({sectorCode:'BK1034'}, {now:()=>weekend,requestJson:async target=>{
   const u=new URL(target);if(u.searchParams.get('secid')==='1.000001')throw Error('HTTP 503');
-  if(u.pathname.includes('daykline'))return {rc:0,data:{klines:['2026-11-12,1,2,3,4,5,6,7,8,9,10,11,12,13,14']}};
+  if(u.pathname.includes('daykline'))return {rc:0,data:{market:90,code:'BK1034',klines:['2026-11-12,1,2,3,4,5,6,7,8,9,10,11,12,13,14']}};
   assert.equal(u.searchParams.get('date'),'20261112');return pool(u.pathname.includes('ZTPool')?'600001':'600002',1,20261112);
  }});assert.equal(result.tradeDate,'2026-11-12');assert.equal(result.requestedDate,'2026-11-15');assert.equal(result.limitPools.complete,true);assert.equal(result.errors[0].source,'marketFlow');
  const missing=await fetchPublicContext({}, {now:()=>weekend,requestJson:async()=>{throw Error('HTTP 503');}});assert.equal(missing.tradeDate,null);assert.equal(missing.requestedDate,'2026-11-15');
@@ -96,4 +97,21 @@ test('same public request shares only its own in-flight archive and retries afte
  await assert.rejects(capturePublicContext(root,{...options,historyDays:-1},deps));
  await capturePublicContext(root,options,deps);
  assert.equal(calls,10);
+});
+test('stock and sector funds cannot inherit identity from the URL or lose adverse flags',async()=>{
+ for(const patch of [{code:undefined},{market:undefined},{code:['600000']},{market:[1]},{code:600000},
+   {code:'600001'},{market:0},{withdrawn:true},{feedStatus:'conflict'},{synthetic:true}]){
+  const result=await fetchPublicContext({symbol:'600000',sectorCode:'BK1034',date:'2026-11-12'},{
+   now:()=>NOW,retainRawEvidence:true,requestJson:async target=>{
+    const id=new URL(target).searchParams.get('secid');
+    if(id==='1.600000')return {raw:JSON.stringify({rc:0,data:{...flow.data,market:1,code:'600000',...patch}})};
+    if(id==='90.BK1034')return {raw:JSON.stringify({rc:0,data:{...flow.data,market:90,code:'BK1034'},retracted:true})};
+    return source()(target);
+   }});
+  for(const series of [result.stockFlow,result.sectorFlow]){
+   assert.equal(series.status,'unknown',JSON.stringify(patch));assert.deepEqual(series.records,[]);
+  }
+  assert.equal(result.errors.length,2);assert.equal(result.rawEvidence.length,2);
+  assert.equal(result.marketFlow.records.length,2);assert.equal(result.limitPools.complete,true);
+ }
 });

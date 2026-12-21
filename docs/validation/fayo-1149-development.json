@@ -4207,6 +4207,7 @@
       "reviewProof": "fayo-1149-sectors-receipts.json",
       "state": 4,
       "basis": "307 原号",
+      "contextIsolationProof": "fayo-1149-context-isolation.json",
       "flowConflictProof": "fayo-1149-close-flow-conflict.json"
     },
     {

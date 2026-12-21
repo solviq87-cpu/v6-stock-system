@@ -89,7 +89,7 @@ test('public collector quarantines repeated sessions instead of retaining first 
  const row=d=>[d,100,-20,-30,40,60,1,-2,-3,4,6,3200,.5,10000,.6].join(',');
  const flow={rc:0,data:{klines:[row('2025-11-11'),row('2025-11-11').replace(',100,',',999,'),row(date)]}};
  const result=await fetchPublicContext({date,symbol:'600001',historyDays:5},{now:()=>now,requestJson:async target=>
-   target.includes('/daykline/')?flow:{rc:0,data:{tc:0,qdate:20251112,pool:[]}}});
+   target.includes('/daykline/')?{...flow,data:{...flow.data,market:1,code:new URL(target).searchParams.get('secid').split('.')[1]}}:{rc:0,data:{tc:0,qdate:20251112,pool:[]}}});
  for(const x of [result.marketFlow,result.stockFlow]){
   assert.equal(x.partial,true);assert.deepEqual(x.duplicateTradeDates,['2025-11-11']);
   assert.deepEqual(x.records.map(r=>r.tradeDate),[date]);assert.equal(x.records[0].mainNetInflow,100);

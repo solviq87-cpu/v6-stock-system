@@ -78,10 +78,9 @@ function readCash(dirs,code,day,now,financials){
 }
 function funds(ref,q,k,day,asOf){
  const code=q.code;
- const data=JSON.parse(bytes(ref,stockFlowUrl(code),'eastmoney',day,asOf));
- if(data.data?.code!==code||String(data.data.market)!==(code.startsWith('6')?'1':'0')||
-    marketEvidenceAdverse(data)||marketEvidenceAdverse(data.data))throw Error('资金标的或状态不符');
- const flow=parseFlow(data,{date:day,historyDays:120,kind:'stock'});
+ const target=stockFlowUrl(code);
+ const data=JSON.parse(bytes(ref,target,'eastmoney',day,asOf));
+ const flow=parseFlow(data,{date:day,historyDays:120,kind:'stock',secid:new URL(target).searchParams.get('secid')});
  const last=flow.records.at(-1),bar=k?.rows?.at(-1);
  if(!flow.matchesRequestedDate||flow.invalidCount||flow.fetchedCount!==flow.records.length||
     q.tradeDate!==day||k.code!==code||bar?.date!==day||bar.close!==q.price||last.close!==q.price||

@@ -3276,6 +3276,18 @@ def build():
     for item in result:
         if item['id'] in ('MD23','C02'):
             item['capitalReviewProof']=capital_file
+    isolation_file,isolation=receipt('context-isolation')
+    stock=isolation['stockFlow']
+    require(stock['symbol']=='600276' and stock['status']=='unknown' and stock['records']==[]
+            and {e['source'] for e in isolation['errors'] if '503' in e['message']}=={'stockFlow','marketFlow'}
+            and set(isolation['pools'])=={'sealed','broken'}
+            and all(r['tradeDate']==isolation['requestedDate']=='2026-12-21' and len(r['rawHash'])==64
+                    and r['fetchedCount']==r['totalCount'] for r in isolation['pools'].values())
+            and isolation['verifiedLive'] is isolation['canTrade'] is isolation['canNotify'] is False,
+            '公共研究资金缺失不得借用涨停池日期确认')
+    for item in result:
+        if item['id']=='FN086':
+            item['contextIsolationProof']=isolation_file
     flow_file,flow_case=receipt('close-flow-conflict')
     conflict,ctx=flow_case['conflict'],flow_case['context']
     require(ctx['request']['symbol']==conflict['code']==conflict['observed']['requestCode']=='600884'

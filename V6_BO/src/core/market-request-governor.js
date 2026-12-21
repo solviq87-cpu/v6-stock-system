@@ -634,7 +634,7 @@ function createMarketRequestGovernor({
       let listener;
       const item={task,resolve,signal,
         detach(){listener?.[Symbol.dispose]();listener=null;},
-        cancel(){item.reject(Object.assign(Error('Market request cancelled before dispatch'),
+        cancel(){item.reject(Object.assign(Error('行情请求在发送前已取消'),
           {name:'AbortError',code:'MARKET_QUEUE_ABORTED'}));},
         submittedAt:elapsedClock.now(),legacyOtherEligible,dispatched:false,reject(error){
         item.detach();
