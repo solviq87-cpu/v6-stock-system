@@ -2222,6 +2222,15 @@ def build():
             '历史精选池换手阶段证据有变')
     partial['MD18']=file149
     partial['FN110']=file152
+    file161,d161=receipt('commit161')
+    require(d161['symbol']=='002077' and d161['powerLossTested'] is False and len(d161['rows'])==5
+            and {r['phase']:r['resolvedAfter'] for r in d161['rows']}==
+                {'io-error':2,'staged':2,'file-sync':2,'rename':0,'directory-sync':0}
+            and all((r['before']==r['recovered'])==(r['resolvedAfter']==2)
+                    and r['childStopped']==(r['phase']!='io-error') and r['count']==2
+                    and r['repeatResolved']==r['matured']==r['pushCalls']==0 for r in d161['rows']),
+            '写入中断恢复、已保存结果或幂等重试不符')
+    partial['SYS22']=file161
     partial['SYS42']=matches_file
     scope_file,scope=receipt('match-scope')
     require(scope['totalStocks']==m71['matched'] and scope['totalSignals']==matches71['roles']['view']['totalSignals']

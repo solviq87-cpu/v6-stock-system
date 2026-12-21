@@ -1277,15 +1277,14 @@ async function sectorSurgeScan() {
 //   ② 解析失败时把坏文件改名留档 + 明确告警，绝不静默当成"还没有数据"。
 // 可选第三参只回传失败原因，既有两参调用仍使用原布尔返回合同。
 function atomicWrite(file, text, onFailure) {
-  const tmp = file + '.tmp';
   try {
-    fs.writeFileSync(tmp, text);
-    fs.renameSync(tmp, file);
+    // Share the private snapshot writer's exclusive staging, fsync, rollback
+    // and byte-for-byte verification. Never truncate a stale or foreign .tmp.
+    require('./src/server/settings-paths').writePrivateSettings(file,text,{io:fs,temporary:file+'.tmp'});
     return true;
   } catch (e) {
     if(typeof onFailure==='function')try{onFailure(e);}catch{}
     console.error('[atomicWrite] 落盘失败:', file, (e && e.message) || e);
-    try { fs.unlinkSync(tmp); } catch {}
     return false;
   }
 }
@@ -1840,6 +1839,7 @@ function logSignal(type, code, name, price, prob, extra = {}) {
   if (_old) return result;
   const sampleExtra={...extra};
   delete sampleExtra.quoteEvidence; delete sampleExtra.conditionEvidence; delete sampleExtra.conditionCoverage; delete sampleExtra.governanceEvidence; delete sampleExtra.sourceRecord;
+  const previousSignals=S.learn.signals.slice();
   S.learn.signals.push({
     ...JSON.parse(JSON.stringify(sampleExtra)),
     date: todayStr(), ts: observation.ts, type, code, name, price,
@@ -1853,7 +1853,10 @@ function logSignal(type, code, name, price, prob, extra = {}) {
   //    两天就能把 7~9 月的历史样本清空 → 学习库只剩两三天 → 又回到「拿一天下结论」的死循环。
   //    现在按「交易日配额」剪：每天最多留 quota 条，保住日期多样性。
   pruneSignals();
-  saveLearn();
+  if(saveLearn()===false){
+    S.learn.signals=previousSignals;
+    throw Error('信号样本保存失败，未加入学习库');
+  }
   return result;
 }
 // 样本库剪枝：体积要控，但「独立交易日数」更要保住 —— 它是所有学习结论的证据厚度。
@@ -2155,19 +2158,47 @@ function resolveNextDay(sig, k) {
   return true;
 }
 // 用K线回验信号：涨幅≥HIT_THR%算命中，涨停算强命中
+// Keep outcomes private while fetching history. Publish against the same
+// records, preserving unrelated signals registered while the request ran.
+function publishReviewedSignals(originals,staged){
+  const previous=S.learn,updates=new Map(),notes=[];
+  const before=uniqueMaturedLearning();
+  originals.forEach((original,i)=>{
+    const next=staged[i];
+    if(original.nd!==next.nd||original.resolved!==next.resolved)updates.set(original,next);
+  });
+  const signals=previous.signals.map(row=>{
+    const next=updates.get(row);
+    if(!next)return row;
+    updates.delete(row);
+    return next;
+  });
+  if(updates.size)throw Error('回验期间原始样本已变化，请重新核对');
+  let newlyMatured;
+  try{
+    S.learn={...previous,signals};
+    newlyMatured=uniqueMaturedLearning()>before;
+    recomputeBuckets({allowAdjust:newlyMatured,record:(...args)=>notes.push(args)});
+    if(!saveLearn())throw Error('学习结果保存失败');
+  }catch(error){
+    S.learn=previous;
+    throw error;
+  }
+  _empCache.t=0;
+  invalidatePushLearnCache();
+  for(const args of notes)noteLearnChange(...args);
+  if(newlyMatured)similarSelfOptimize();
+  return newlyMatured;
+}
 function resolveSignals() {
   if (learningOperation.state === 'running') return false;
-  let changed = false;
-  const before=uniqueMaturedLearning();
-  for (const sig of S.learn.signals) {
+  const originals=S.learn.signals,staged=originals.map(s=>({...s}));
+  let changed=false;
+  for (const sig of staged) {
     if (resolveWithKline(sig, S.klines.get(sig.code))) changed = true;
     if (resolveNextDay(sig, S.klines.get(sig.code))) changed = true;
   }
-  // ⚠️ 回验一落地就必须让标定缓存失效：否则新证据要等满 5 分钟缓存才生效，
-  //    而"学完立刻改推送"正是这条链路存在的意义 —— 延迟 5 分钟等于白学。
-  const newlyMatured=changed && uniqueMaturedLearning()>before;
-  if (changed) { _empCache.t = 0; invalidatePushLearnCache(); recomputeBuckets({allowAdjust:newlyMatured}); if (!saveLearn()) throw Error('学习结果保存失败'); }
-  return newlyMatured;
+  return changed&&publishReviewedSignals(originals,staged);
 }
 // ---------------- 趋势票自学习：失败率自动控制 ----------------
 // 依据K线回验结果统计近40条趋势/池/概率信号命中率：
@@ -2993,7 +3024,8 @@ async function resolveSignalsDeepImpl(limit = 30) {
   // ⛔ 口径：仅 auczt 走 resolved（当日），其余类型一律以 nd 为准；void 不参与。
   const needsOutcome = s => !LearningIntegrity.hasOutcome(s);
   const checkedAt = Date.now();
-  const pend = (S.learn.signals || []).filter(s => LearningIntegrity.dueForDeepReview(s,checkedAt));
+  const originals=(S.learn.signals||[]).filter(s=>LearningIntegrity.dueForDeepReview(s,checkedAt));
+  const pend=originals.map(s=>({...s}));
   let changed = 0;
   // 第一轮：先用已有K线白捡一批，不消耗网络（次日口径 resolveNextDay 一并跑，它才是标定证据）
   for (const sig of pend) {
@@ -3022,7 +3054,7 @@ async function resolveSignalsDeepImpl(limit = 30) {
       } catch {}
     }, 8);
     if (!fetchedSuccess) {
-      if (changed) { _empCache.t=0; invalidatePushLearnCache(); recomputeBuckets({allowAdjust:uniqueMaturedLearning()>learningOperation.beforeMatured}); if (!saveLearn()) throw Error('学习结果保存失败'); }
+      if (changed) publishReviewedSignals(originals,pend);
       const error=Error('回验数据暂不可用');error.attempted=codes.length;error.fetched=0;throw error;
     }
     for (const sig of pend) {
@@ -3031,7 +3063,7 @@ async function resolveSignalsDeepImpl(limit = 30) {
       if (resolveNextDay(sig, S.klines.get(sig.code))) changed++;
     }
   }
-  if (changed) { _empCache.t = 0; invalidatePushLearnCache(); recomputeBuckets({allowAdjust:uniqueMaturedLearning()>learningOperation.beforeMatured}); if (!saveLearn()) throw Error('学习结果保存失败'); }
+  if (changed) publishReviewedSignals(originals,pend);
   return { pending: pend.length, attempted: codes.length, fetched: fetchedSuccess, resolved: changed };
 }
 
@@ -4027,7 +4059,7 @@ function learnRate(list) {
 //   比"用被污染的 61% 算出 corr≈1"还要激进 —— 修完偏差反而放松闸门，等于白修。
 //   所以在天数不够但**样本够厚且实测远低于期望**时，依然照实测打折。
 const CORR_REFU_N = 80, CORR_REFU_GAP = 15;
-function recomputeBuckets({allowAdjust=false,historyOnly=false}={}) {
+function recomputeBuckets({allowAdjust=false,historyOnly=false,record=noteLearnChange}={}) {
   const all = S.learn.signals.filter(s => !s.void && (s.resolved || LearningIntegrity.validNext(s)));
 
   // —— 口径分离（2026-09-29 复盘，正面回答「命中率为什么那么低」）——
@@ -4144,7 +4176,7 @@ function recomputeBuckets({allowAdjust=false,historyOnly=false}={}) {
     const oldTh = S.learn.scoreThreshold;
     if (rate < 0.45 && S.learn.scoreThreshold < 82) S.learn.scoreThreshold += 3;
     else if (rate > 0.7 && S.learn.scoreThreshold > 65) S.learn.scoreThreshold -= 3;
-    if (S.learn.scoreThreshold !== oldTh) noteLearnChange('推送阈值', `评分线 ${oldTh} → ${S.learn.scoreThreshold}`, {
+    if (S.learn.scoreThreshold !== oldTh) record('推送阈值', `评分线 ${oldTh} → ${S.learn.scoreThreshold}`, {
       // ⛔ 留档里的 hit 必须与上面判定用的 rate 同源（cy 轮：判据改 nd，这里就得跟着改，
       //    否则"命中 N 条 / 共 M 条"与"命中率 R%"对不上，是两份数）
       n: poolRes.length, hit: poolRes.filter(s => s.type === 'auczt' ? !!(s.resolved && s.resolved.limitUp) : !!(s.nd && s.nd.hit)).length, rate: Math.round(rate * 100),
@@ -4189,24 +4221,22 @@ function recomputeBuckets({allowAdjust=false,historyOnly=false}={}) {
   }));
   // 修正留档：条件评分首次生效或发生变化时，记一条改善日志
   bigMoneyStatsRefresh();           // 大单统计刷新（概率门槛自适应已退役，见函数注释）
-  if (allowAdjust) similarSelfOptimize(); // 启动重算仅隔离证据，不改变阈值
   for (const [pp, v] of Object.entries(S.learn.paths)) {
     const old = prevPaths[pp];
     if (old && (old.adj !== v.adj || old.verdict !== v.verdict)) {
-      noteLearnChange('条件修正', pp, {
+      record('条件修正', pp, {
         n: v.n, hit: v.hit, rate: v.rate, oldAdj: old.adj, newAdj: v.adj,
         verdict: v.verdict,
         note: `${pp} 命中率${v.rate}%（${v.n}个样本${v.hit}个命中）→ 评分修正 ${old.adj >= 0 ? '+' : ''}${old.adj} 改为 ${v.adj >= 0 ? '+' : ''}${v.adj}，判定「${v.verdict}」`
       });
     } else if (!old && v.adj !== 0) {
-      noteLearnChange('条件修正', pp, {
+      record('条件修正', pp, {
         n: v.n, hit: v.hit, rate: v.rate, oldAdj: 0, newAdj: v.adj,
         verdict: v.verdict,
         note: `${pp} 样本攒够${v.n}个（命中${v.rate}%）→ 首次自动修正评分 ${signNum(v.adj)}，判定「${v.verdict}」`
       });
     }
   }
-  saveLearn();
 }
 function calibratedProb(p) {
   // Legacy buckets mix next-day outcomes and have no independent calibration
@@ -5494,7 +5524,7 @@ try {
   }
 } catch (e) { console.error('[learn] 参数回滚失败:', e && e.message); }
 // 已持久化的旧统计也必须在启动时隔离无证明的历史次日结果。
-if (!_dirty) { try { recomputeBuckets({allowAdjust:false}); } catch { console.error('[learn] 学习证据重算失败'); } }
+if (!_dirty) { try { recomputeBuckets({allowAdjust:false}); saveLearn(); } catch { console.error('[learn] 学习证据重算失败'); } }
 // 统一落地：清洗/去重/升级任意一项发生都重算 + 落盘（只留一条汇总留档，不刷屏）
 try {
   if (_dirty) {

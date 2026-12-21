@@ -176,3 +176,25 @@ test('historical seeding keeps failed writes retryable and does not count the sa
  assert.equal((await ctx.seed()).capacityReached,true);
  assert.equal(writes,2);
 });
+
+test('reviewed outcomes publish exactly once after save, retaining concurrent signals and refusing removed inputs',()=>{
+ const src=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const start=src.indexOf('function publishReviewedSignals('),end=src.indexOf('function resolveSignals()',start);
+ const original={code:'002077'},addition={code:'600519'},review={...original,nd:{hit:true}};
+ const state={signals:[original,addition],scoreThreshold:75},events=[];
+ const ctx={S:{learn:state},_empCache:{t:1},uniqueMaturedLearning:()=>ctx.S.learn.signals.filter(s=>s.nd).length,
+  recomputeBuckets({record}){ctx.S.learn.scoreThreshold=76;record('outcome');},
+  saveLearn(){events.push('save');return false;},noteLearnChange:k=>events.push(k),
+  invalidatePushLearnCache(){events.push('invalidate');},similarSelfOptimize(){events.push('adjust');}};
+ vm.runInNewContext(src.slice(start,end),ctx);
+ const run=()=>ctx.publishReviewedSignals([original],[review]);
+ assert.throws(run,/保存失败/);
+ assert.equal(ctx.S.learn,state);assert.equal(state.scoreThreshold,75);
+ assert.equal(ctx._empCache.t,1);assert.deepEqual(events,['save']);
+ ctx.saveLearn=()=>{events.push('saved');return true;};
+ assert.equal(run(),true);
+ assert.equal(ctx.S.learn.signals[1],addition);
+ assert.deepEqual(events,['save','saved','invalidate','outcome','adjust']);
+ assert.throws(run,/原始样本已变化/);
+ assert.equal(events.length,5);
+});
