@@ -1,15 +1,16 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 502,
+  "signed": 503,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-03.json": "bc5ad13e28294f06dc8e6ebeaed161b696bf7524f8db2532a1caca54602d7a63",
     "fayo-1149-signoff-02.json": "ba2f1476006c37daf5fd2e01b7e450a5067ad1ad812d292c3a8436630f072c52",
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 502,
-    "候选完成": 436,
+    "正式签收": 503,
+    "候选完成": 435,
     "已完成开发、等待集成": 101,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 118,
@@ -616,7 +617,7 @@
       ]
     }
   },
-  "candidateVerified": 436,
+  "candidateVerified": 435,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -8051,12 +8052,13 @@
     },
     {
       "id": "RT073",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-refresh152.json",
       "state": 1,
       "basis": "历史刷新拒绝匿名、只读、错误方法与六类错误参数。双端断线后重试，核对冷启动磁盘复用、再次内存复用与真实联网取数，内存形态扫描保持同一证券、原始时点及根数。",
       "historyWindowProof": "fayo-1149-history-window.json",
-      "historyConflictProof": "fayo-1149-history-conflict.json"
+      "historyConflictProof": "fayo-1149-history-conflict.json",
+      "signoff": "fayo-1149-signoff-03.json"
     },
     {
       "id": "RT074",

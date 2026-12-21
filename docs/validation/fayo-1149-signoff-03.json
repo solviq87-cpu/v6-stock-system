@@ -1,0 +1,28 @@
+{
+  "batch": "1149-03",
+  "reviewedCommit": "6886cc61c56af92901c2498fb7237b7a946fb896",
+  "reviewedAt": "2026-12-21T22:01:15+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。原路由边界，非用户亲签。",
+  "scope": "仅核验编辑 POST 历史刷新及下游扫描，不外推 FN110、不复权来源或实机兼容性。",
+  "impactReview": "沿用 refresh152 的匿名、观看、方法、请求体、双宽离线重试及腾讯新取后扫描。核对 server.js 的原授权、请求体与上游调用仍保留。新增查询拒绝、磁盘长窗选择与并发保护由临时产品实例及 historical-refresh.test.js 补验。",
+  "evidenceSHA256": {
+    "fayo-1149-refresh152.json": "8e22b3766cb6e3c2479c55b7c32ab8a56afb612b2d64eaeda8470bcb9627ccdc",
+    "fayo-1149-history-window.json": "715c2087e7f87aaf75dfdd01ea248ef61da338c90418a7b664e48b04ebb90496",
+    "fayo-1149-history-conflict.json": "a466f03aacb9f006b3f258ec90ea7c45e9eb0f7c68cf707a285471eede0ab03d"
+  },
+  "items": [
+    {
+      "id": "RT073",
+      "subject": "/api/research/history-refresh 路由权限及异常边界 POST E",
+      "group": "C31",
+      "decision": "正式验收",
+      "finding": "编辑刷新后同票同采集时点扫描。匿名和观看锁定，错误方法405，六类请求体及三类查询拒绝。桌面和触控模拟断线重试可恢复，600036 跨端补长至140根，临时副本冲突仅拒绝该票，600410可用，恢复后双票复用且无通知。",
+      "evidence": [
+        "fayo-1149-refresh152.json",
+        "fayo-1149-history-window.json",
+        "fayo-1149-history-conflict.json"
+      ]
+    }
+  ]
+}
