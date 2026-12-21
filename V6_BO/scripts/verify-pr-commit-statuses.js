@@ -90,17 +90,65 @@ async function auditOnce({github,owner,repo,pr},previous,waitForPush=false){
  if(result.ok)ensure((await current()).commits===n,'pr-commit-count-changed');
  return {...result,head:pr.head.sha};
 }
+// GitHub's Status.context returns the current value for the named context.
+// Resolve by immutable OID, never by branch or by searching for a green run.
+async function bulkReceipts(github,owner,repo,shas){
+ const records=new Map(),runs=new Map(),needed=new Set();
+ for(let start=0;start<shas.length;start+=50){
+  const batch=shas.slice(start,start+50);
+  const fields=batch.map((sha,i)=>{
+   ensure(HASH.test(sha),'invalid-commit-oid');
+   return `c${i}:object(oid:"${sha}"){...on Commit{oid status{context(name:"${CONTEXT}"){
+    context state targetUrl creator{__typename login ...on Bot{databaseId}}
+   }}}}`;
+  });
+  const {repository}=await github.graphql(`query($owner:String!,$repo:String!){
+    repository(owner:$owner,name:$repo){${fields.join('\n')}}
+  }`,{owner,repo});
+  batch.forEach((sha,i)=>{
+   const node=repository?.['c'+i];
+   ensure(node?.oid===sha,'unexpected-smoke-commit');
+   const row=node.status?.context;
+   if(!row){records.set(sha,null);return;}
+   ensure(row.context===CONTEXT,'unexpected-smoke-context');
+   const actor=row.creator;
+   const trusted=actor?.__typename==='Bot'&&actor.databaseId===41898282&&actor.login==='github-actions';
+   const ref=parseRunUrl(row.targetUrl);
+   if(trusted&&ref&&row.state==='SUCCESS')needed.add(ref.run_id);
+   records.set(sha,{state:row.state?.toLowerCase(),target_url:row.targetUrl,
+    creator:{login:trusted?'github-actions[bot]':null}});
+  });
+ }
+ // This index only saves per-run metadata requests. Missing older runs are
+ // read individually. Jobs are always fetched for the precise run attempt.
+ for(let page=1;needed.size&&page<=10;page++){
+  const {data}=await github.rest.actions.listWorkflowRuns({owner,repo,workflow_id:'v6-per-commit-smoke.yml',
+    event:'push',per_page:PAGE_SIZE,page});
+  for(const run of data.workflow_runs)if(needed.delete(run.id))runs.set(run.id,run);
+  if(data.workflow_runs.length<PAGE_SIZE)break;
+ }
+ return {records,runs};
+}
+async function currentStatus(github,owner,repo,sha){
+ const raw=await github.rest.repos.listCommitStatusesForRef({owner,repo,ref:sha,per_page:100,page:1});
+ ensure(raw.data.length<100,'status-pagination-not-covered:'+sha.slice(0,12));
+ return statusCandidate(raw.data);
+}
 async function auditReceipts({github,owner,repo,shas}){
  const failures=[];
  const cache=new Map();
- let cursor=0;
+ const bulk=shas.length>250&&typeof github.graphql==='function'?
+   await bulkReceipts(github,owner,repo,shas):null;
+ let cursor=0,limited=false;
  async function worker(){
   while(cursor<shas.length){
    const index=cursor++,sha=shas[index];
+   if(limited){
+     failures[index]={sha:sha.slice(0,12),reason:'api-rate-limit-unverified',retryable:false};
+     continue;
+   }
    try{
-     const raw=await github.rest.repos.listCommitStatusesForRef({owner,repo,ref:sha,per_page:100,page:1});
-     ensure(raw.data.length<100,'status-pagination-not-covered:'+sha.slice(0,12));
-     const record=statusCandidate(raw.data);
+     const record=bulk?bulk.records.get(sha):await currentStatus(github,owner,repo,sha);
      if(!record)pending('missing-smoke-status');
      ensure(record.creator?.login==='github-actions[bot]','unexpected-status-source');
      const runRef=parseRunUrl(record.target_url);
@@ -111,7 +159,7 @@ async function auditReceipts({github,owner,repo,shas}){
      let saved=cache.get(key);
      if(!saved){
        saved=(async()=>{
-         const run=(await github.rest.actions.getWorkflowRun({owner,repo,run_id:runRef.run_id})).data;
+         const run=bulk?.runs.get(runRef.run_id)??(await github.rest.actions.getWorkflowRun({owner,repo,run_id:runRef.run_id})).data;
          ensure(run.name==='V6 Per-Commit Smoke'&&run.head_repository?.full_name===REPO&&
            run.path==='.github/workflows/v6-per-commit-smoke.yml'&&run.event==='push','unverified-smoke-run');
          if(['queued','in_progress','waiting','pending','requested'].includes(run.status))pending('smoke-run-pending');
@@ -126,7 +174,11 @@ async function auditReceipts({github,owner,repo,shas}){
      const evidence=jobs.filter(j=>j.name==='per-commit-evidence');
      ensure(matching.length===1&&matching[0].status==='completed'&&matching[0].conclusion==='success'&&
             evidence.length===1&&evidence[0].conclusion==='success','specific-sha-job-unverified');
-   }catch(err){failures[index]={sha:sha.slice(0,12),reason:String(err.message||err).slice(0,160),retryable:err.retryable===true};}
+   }catch(err){
+     if(err.status===429||err.status===403&&(err.response?.headers?.['x-ratelimit-remaining']==='0'||
+       /rate limit/i.test(err.message)))limited=true;
+     failures[index]={sha:sha.slice(0,12),reason:String(err.message||err).slice(0,160),retryable:err.retryable===true};
+   }
  }
  }
  // Limit concurrent REST requests, not the number of commits in a PR.

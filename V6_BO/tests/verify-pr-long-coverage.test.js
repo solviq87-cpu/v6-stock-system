@@ -106,3 +106,65 @@ test('long PR defers expensive reads until the push completes, then rechecks eve
   }
  }
 });
+
+function batched(options={}){
+ const f=fixture(406,options);
+ const {actions}=f.github.rest,lookup=actions.getWorkflowRun;
+ const calls={queries:0,lists:0,individual:0};
+ f.github.graphql=async(query,params)=>{
+  calls.queries++;
+  assert.deepEqual(params,{owner,repo});
+  assert.match(query,/context\(name:"v6\/per-commit-smoke"\)/);
+  const repository={};
+  for(const [,alias,oid] of query.matchAll(/(c\d+):object\(oid:"([a-f0-9]{40})"\)/g)){
+   const index=f.commits.indexOf(oid);
+   assert.ok(index>=0);
+   const context={context:'v6/per-commit-smoke',state:'SUCCESS',
+    targetUrl:`https://github.com/${owner}/${repo}/actions/runs/${1000+index}/attempts/1`,
+    creator:{__typename:'Bot',login:'github-actions',databaseId:41898282}};
+   repository[alias]={oid,status:{context}};
+   if(index===32)options.change?.(repository[alias],context);
+  }
+  return {repository};
+ };
+ actions.listWorkflowRuns=async({page,per_page,workflow_id,event})=>{
+  calls.lists++;
+  assert.equal(workflow_id,'v6-per-commit-smoke.yml');assert.equal(event,'push');
+  const row=(await lookup()).data;
+  return {data:{workflow_runs:f.commits.slice((page-1)*per_page,page*per_page)
+   .map((_,i)=>({...row,id:1000+(page-1)*per_page+i})).filter(r=>r.id!==1405)}};
+ };
+ actions.getWorkflowRun=async args=>{calls.individual++;return lookup(args);};
+ return {...f,calls};
+}
+test('batched statuses retain 406 exact attempt job checks and individually read absent run metadata',async()=>{
+ const f=batched(),result=await f.run();
+ assert.equal(result.passed,406);
+ assert.deepEqual(f.calls,{queries:9,lists:5,individual:1});
+ assert.equal(f.read.length,0);
+ assert.deepEqual(f.jobsRead.sort((a,b)=>a-b),f.commits.map((_,i)=>i));
+});
+test('bulk coverage cannot replace missing, failed, spoofed or different-commit evidence',async()=>{
+ for(const options of [{missingJob:32},{change:n=>n.status=null},{change:(_,r)=>r.state='FAILURE'},
+  {change:(_,r)=>r.creator.databaseId=1},{change:(_,r)=>r.creator.__typename='User'},
+  {change:(_,r)=>r.targetUrl=r.targetUrl.replace('/1032/','/1033/')}]){
+  const f=batched(options),result=await f.run();
+  assert.equal(result.ok,false);assert.equal(result.passed,405);
+  assert.equal(result.failures[0].sha,f.commits[32].slice(0,12));
+ }
+ await assert.rejects(batched({change:n=>n.oid='0'.repeat(40)}).run(),/unexpected-smoke-commit/);
+});
+test('a depleted jobs quota stops further requests without granting unchecked SHAs',async()=>{
+ const f=batched();
+ let calls=0;
+ f.github.rest.actions.listJobsForWorkflowRunAttempt=async()=>{
+  calls++;
+  throw Object.assign(Error('API rate limit exceeded'),{status:403});
+ };
+ const result=await f.run();
+ assert.ok(calls>=1&&calls<=4);
+ assert.equal(result.ok,false);
+ assert.equal(result.passed,0);
+ assert.equal(result.failures.length,406);
+ assert.equal(result.failures.at(-1).reason,'api-rate-limit-unverified');
+});
