@@ -10,6 +10,11 @@ export function projectStateRead(raw){
  if(raw?.snapshotSchemaVersion!==1)return {state:raw,excluded:[]};
  assertAuthoritySnapshot(raw);
  const state={...raw,dashboard:{...raw.dashboard}},excluded=[];
+ // The diagnostics envelope is screened separately. Carry its veto forward
+ // without copying held candidates into the projected state.
+ for(const key of ['pre','buzhang']){
+  if(raw.staleState?.[key]?.kind==='held')state[key]={items:[],boardHeld:true};
+ }
  if(Object.hasOwn(raw,'opportunityRadar')){
   const date=(raw.snapshotDay||raw.localCloseBreadth?.day||raw.marketClock?.day||'');
   const radar=radarItemReceipt(raw.opportunityRadar,String(date).replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'));

@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-48.json': 'dbb65303a42f67047ff4ba865e08d82c42a0e3f39d0b6612af369deb1494e968',
     'fayo-1149-signoff-47.json': '496371fa595432cab7b65a4e8561163fd4e46576130885d85eb257bc67077e0e',
     'fayo-1149-signoff-46.json': 'f4208408c8d75d8500a532ab690985d798f19e5bcde4e6df374cfa469e6f2064',
     'fayo-1149-signoff-45.json': 'ba88c16cc22805a2f0460735e8d048096a4825797ae7f0180929ac9cccf8ed8f',
@@ -5043,6 +5044,37 @@ def build():
             item['closeOrderProof']=[order_file,pages_file]
         if item['id'] in ('C26','RT084'):
             item['collectScopeProof']=collect_file
+    chain_file,detail_chain=receipt('scan-detail-chain')
+    hold_file,board_hold=receipt('board-hold')
+    views=detail_chain['views']
+    sample=detail_chain['sample']
+    identity=views[0]['identity']
+    require(detail_chain['historicalOnly'] and not detail_chain['notifications']
+            and detail_chain['snapshot']==order['reversed']==board_hold['snapshot']
+            and detail_chain['counts']==order['counts'] and detail_chain['market']['observed']==order['counts']['observed']
+            and sample['code']=='600797' and sample['price']==9.45 and sample['tradeDate']==detail_chain['day']==board_hold['day']
+            and sample['quoteAt']<=sample['receivedAt']<=detail_chain['market']['knownAt']
+            and identity['historySource']=='ths' and identity['barCount']==141 and identity['historyThrough']==sample['tradeDate']
+            and [h['id'] for h in identity['hit']]==['2'] and identity['unknown']==[5]
+            and re.fullmatch('[a-f0-9]{64}',identity['quoteRecordId'])
+            and [(v['role'],v['width'],v['pool'],v['ruleReads']) for v in views]==[
+                ('edit',1440,'matches',1),('edit',1440,'scores',2),('view',390,'matches',0),('view',390,'scores',0)]
+            and all(v['receipt']==dict(code=sample['code'],day=sample['tradeDate'],snapshotId=detail_chain['snapshot'],
+                       quoteRecordId=identity['quoteRecordId'],reportedBarsVisible=True) and v['identity']==identity
+                    and v['fourteen']==14 and v['known']==6 and v['rules']==(
+                        {'insufficient_data':35,'not_matched':1} if v['role']=='edit' else None) for v in views),
+            '市场、扫描、选股、详情及规则的同股证据不一致')
+    require(not board_hold['notifications'] and [(v['role'],v['width'],v['pool']) for v in board_hold['views']]==[
+                (role,width,key) for role,width in [('edit',1440),('view',390)] for key in ('pre','buzhang')]
+            and all('未判定' in v['original'] and v['heldWithoutRetap'] and v['recovered'] for v in board_hold['views']),
+            '板块池缺证切换异常')
+    for item in result:
+        if item['id'] in ('FLOW01','FLOW02','FLOW03','FLOW04','FLOW05','C06'):
+            item['historicalChainProof']=chain_file
+        if item['id'] in ('POOL17','POOL18','MD26'):
+            item['boardHoldProof']=hold_file
+            if item['id']!='MD26':
+                item['basis']='上轮名单隔离、未判定与恢复已核。待真实同批候选及排除、风险依据，未以空档或负控签收。'
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

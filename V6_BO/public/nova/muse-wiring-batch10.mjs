@@ -1,7 +1,7 @@
 // 第十批专用读数 + 423条首轮审查整改（C10/C12/C29/EV02/EV03/FD006/UI07）。
 // 纯函数：不发请求、不造数据，缺失如实（null/unknown），unknown 优先于 ok。
 import { safeDisplay, classifyRequestError } from './muse-wiring-batch12.mjs';
-import { payloadRejection, simulatedMarker, rowRejection, hasRevokedRow, nativeFourteenReview, fourteenAvailableAt } from './muse-wiring-state.mjs';
+import { payloadRejection, observationSimulated, simulatedMarker, rowRejection, hasRevokedRow, nativeFourteenReview, fourteenAvailableAt } from './muse-wiring-state.mjs';
 import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -184,7 +184,7 @@ export function nativeComparison(x,r) {
 
 export function fourteenView(p, expect = {}) {
   // batch23 H5：模拟/吊销十四条件不 ready、清判定项
-  if (isObj(p) && simulatedMarker(p))
+  if (isObj(p) && observationSimulated('/api/analyze',p))
     return { state: 'simulated', status: null, tradeDate: null,
       quoteRecordId: null, quoteAt: null, receivedAt: null, evaluatedAt: null,
       evaluatorVersion: null, items: [], judged: 0, total: 0,

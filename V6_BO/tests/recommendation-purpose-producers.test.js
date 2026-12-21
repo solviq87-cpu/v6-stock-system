@@ -309,3 +309,32 @@ test('archived trend rows never become fresh board picks on replay',async()=>{
   assert.equal(marks.pre,'held');
   assert.equal(marks.buzhang,'held');
 });
+
+test('board pools retain prior results while the source or sector grouping is unresolved',async()=>{
+ const f=boardCardFixture(source,(code,globals)=>vm.runInNewContext(code+';this',globals));
+ const {S,engine:c,marks}=f;
+ S.ztGroupingSource=S.ztPoolSourceStatus={status:'ready'};
+ await c.scanPreBreakout(true);await c.computeBuZhang();
+ const {pre,buzhang}=S,reads=f.boardCalls();
+ assert.ok(pre.items.length&&buzhang.items.length);
+ for(const status of ['unavailable','ready']){
+  S.ztPoolSourceStatus={status};
+  c.boardQuotePublicationChanged();
+  await c.scanPreBreakout(true);await c.computeBuZhang();
+  assert.equal(f.boardCalls(),reads);
+  assert.equal(S.pre,pre);assert.equal(S.buzhang,buzhang);
+  assert.equal(marks.pre,'held');assert.equal(marks.buzhang,'held');
+ }
+ S.ztGroupingSource=S.ztPoolSourceStatus;
+ await c.scanPreBreakout(true);await c.computeBuZhang();
+ assert.equal(marks.pre,'fresh');assert.equal(marks.buzhang,'fresh');
+ const previous=[S.pre,S.buzhang];
+ S.ztPool=[];S.ztBySector={};S.ztPoolFetchOk=false;
+ await c.scanPreBreakout(true);await c.computeBuZhang();
+ assert.equal(marks.pre,'held');assert.equal(marks.buzhang,'held');
+ assert.equal(S.pre,previous[0]);assert.equal(S.buzhang,previous[1]);
+ S.ztPoolFetchOk=true;c.poolConfirmedEmpty=()=>true;
+ S.sectors=[{name:'板块',pct:0}];
+ await c.scanPreBreakout(true);await c.computeBuZhang();
+ assert.equal(marks.pre,'empty');assert.equal(marks.buzhang,'empty');
+});

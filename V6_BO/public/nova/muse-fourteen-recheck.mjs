@@ -8,7 +8,7 @@
 // 不改策略阈值（op/threshold 仍由主工程回包传入）、不升级裁决。
 // API sol 核对清单：恰好14条无缺号、必填字段类型、op 白名单、
 // val/threshold 有限可比、时区与边界统一。
-import { payloadRejection, simulatedMarker, nativeFourteenReview } from './muse-wiring-state.mjs';
+import { payloadRejection, observationSimulated, simulatedMarker, nativeFourteenReview } from './muse-wiring-state.mjs';
 import { fourteenView, nativeComparison, lateReviewClock } from './muse-wiring-batch10.mjs';
 
 const OPS = {
@@ -51,7 +51,7 @@ export function recheckFourteen(payload, expect = {}) {
   if (typeof code !== 'string' || !/^\d{6}$/.test(code))
     return { ...base('invalid', code), issues: ['expect-code-invalid'] };
   if (!isObj(payload)) return { ...base('missing', code), issues: ['payload-missing'] };
-  if (simulatedMarker(payload))
+  if (observationSimulated('/api/analyze',payload))
     return { ...base('simulated', code), issues: ['simulated-payload'] };
   if (payloadRejection(payload))
     return { ...base('invalid', code), issues: ['payload-rejected'] };

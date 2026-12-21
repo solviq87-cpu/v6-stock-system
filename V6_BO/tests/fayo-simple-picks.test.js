@@ -339,3 +339,25 @@ test('ranked and focused pools keep conflicting receipts out without erasing val
  assert.equal(partitionResearchPicks(selectResearchPicks(state)).count,null);
  assert.deepEqual(focus(),[]);
 });
+
+test('held board candidates are neither current picks nor a completed empty pool',async()=>{
+ const {poolStateResult,POOLS,emptyPoolOutcome}=await api;
+ const {poolBoard}=await import('../public/nova/muse-wiring-shell.mjs');
+ const {projectStateRead}=await import('../public/nova/market-read-scope.mjs');
+ for(const key of ['pre','buzhang']){
+  const state={staleState:{[key]:{kind:'held'}},[key]:{items:[{code:'600884',name:'杉杉股份',price:9.84}]}};
+  const definition=POOLS.find(p=>p[0]===key);
+  for(const role of ['edit','view']){
+   const result=poolStateResult(definition,state);
+   assert.deepEqual(result.items,[]);
+   assert.equal(emptyPoolOutcome(result,key).state,'unjudged');
+   const projected=projectStateRead({...state,sessionRole:role,snapshotSchemaVersion:1,
+    marketClock:{day:'2026-12-21',trading:false},dashboard:{}}).state;
+   assert.deepEqual(projected[key].items,[]);
+   const panel=poolBoard({'/api/state':projected},role).find(p=>p.id===key);
+   assert.equal(panel.count,null);assert.match(panel.label,/未判定/);
+  }
+  state.staleState[key].kind='fresh';
+  assert.equal(poolStateResult(definition,state).items.length,1);
+ }
+});

@@ -34,3 +34,18 @@ for(const route of ['/api/kline','/api/analyze']){
   }
  });
 }
+
+test('both fourteen readers recognize native level reasons and reject forged provenance',async()=>{
+ const {fourteenView}=await import('../public/nova/muse-wiring-batch10.mjs');
+ const {recheckFourteen}=await import('../public/nova/muse-fourteen-recheck.mjs');
+ for(const read of [p=>fourteenView(p).state,p=>recheckFourteen(p,{code:p.code}).status]){
+  const original=response();
+  assert.equal(read(original),'missing'); // no review, no invented decisions
+  for(const modify of [p=>p.currentQuote.closeReview.levels.supports[0].reasons[0].kind='mock',
+   p=>p.currentQuote.closeReview.quoteRecordId='c'.repeat(64),p=>p.canNotify=true,
+   p=>p.fourteenReview={simulated:true},p=>p.currentQuote.closeReview.simulated=true]){
+   const changed=response();modify(changed);
+   assert.equal(read(changed),'simulated');
+  }
+ }
+});

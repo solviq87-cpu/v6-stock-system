@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 701,
+  "signed": 705,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-48.json": "dbb65303a42f67047ff4ba865e08d82c42a0e3f39d0b6612af369deb1494e968",
     "fayo-1149-signoff-47.json": "496371fa595432cab7b65a4e8561163fd4e46576130885d85eb257bc67077e0e",
     "fayo-1149-signoff-46.json": "f4208408c8d75d8500a532ab690985d798f19e5bcde4e6df374cfa469e6f2064",
     "fayo-1149-signoff-45.json": "ba88c16cc22805a2f0460735e8d048096a4825797ae7f0180929ac9cccf8ed8f",
@@ -52,8 +53,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 701,
-    "候选完成": 254,
+    "正式签收": 705,
+    "候选完成": 250,
     "已完成开发、等待集成": 120,
     "已完成开发、等待交易时段验证": 10,
     "仍需实际开发": 80,
@@ -640,7 +641,7 @@
       ]
     }
   },
-  "candidateVerified": 254,
+  "candidateVerified": 250,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3616,7 +3617,8 @@
       "closeOrderProof": [
         "fayo-1149-close-order.json",
         "fayo-1149-close-order-pages.json"
-      ]
+      ],
+      "historicalChainProof": "fayo-1149-scan-detail-chain.json"
     },
     {
       "id": "C07",
@@ -9119,7 +9121,8 @@
         "复核池17"
       ],
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "上轮名单隔离、未判定与恢复已核。待真实同批候选及排除、风险依据，未以空档或负控签收。",
+      "boardHoldProof": "fayo-1149-board-hold.json"
     },
     {
       "id": "POOL18",
@@ -9128,7 +9131,8 @@
         "复核池18"
       ],
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "上轮名单隔离、未判定与恢复已核。待真实同批候选及排除、风险依据，未以空档或负控签收。",
+      "boardHoldProof": "fayo-1149-board-hold.json"
     },
     {
       "id": "POOL19",
@@ -9893,7 +9897,8 @@
         "架构3"
       ],
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "boardHoldProof": "fayo-1149-board-hold.json"
     },
     {
       "id": "MD27",
@@ -10909,19 +10914,23 @@
     },
     {
       "id": "FLOW01",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-pool-workspaces.json",
       "proof": "fayo-1149-flow-receipts.json",
       "state": 1,
-      "basis": "双身份同批真实收盘样本002432从市场概览到扫描、六条件与独立评分，原报价与日线一致。仅核这两段样本标识，不证明全市场认证或盘中信号"
+      "basis": "双身份同批真实收盘样本002432从市场概览到扫描、六条件与独立评分，原报价与日线一致。仅核这两段样本标识，不证明全市场认证或盘中信号",
+      "historicalChainProof": "fayo-1149-scan-detail-chain.json",
+      "signoff": "fayo-1149-signoff-48.json"
     },
     {
       "id": "FLOW02",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-pool-workspaces.json",
       "proof": "fayo-1149-flow-receipts.json",
       "state": 1,
-      "basis": "双身份同批真实收盘样本002432从市场概览到扫描、六条件与独立评分，原报价与日线一致。仅核这两段样本标识，不证明全市场认证或盘中信号"
+      "basis": "双身份同批真实收盘样本002432从市场概览到扫描、六条件与独立评分，原报价与日线一致。仅核这两段样本标识，不证明全市场认证或盘中信号",
+      "historicalChainProof": "fayo-1149-scan-detail-chain.json",
+      "signoff": "fayo-1149-signoff-48.json"
     },
     {
       "id": "FLOW03",
@@ -10933,21 +10942,26 @@
         "fayo-1149-scan-reasons.json",
         "fayo-1149-pool-workspaces.json"
       ],
-      "engineeringPublication": "fayo-1149-match-publication.json"
+      "engineeringPublication": "fayo-1149-match-publication.json",
+      "historicalChainProof": "fayo-1149-scan-detail-chain.json"
     },
     {
       "id": "FLOW04",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-integrated.json",
       "state": 1,
-      "basis": "正常启动双宽度原池进入详情及十四条件、36条规则，同一批次和报价凭证"
+      "basis": "正常启动双宽度原池进入详情及十四条件、36条规则，同一批次和报价凭证",
+      "historicalChainProof": "fayo-1149-scan-detail-chain.json",
+      "signoff": "fayo-1149-signoff-48.json"
     },
     {
       "id": "FLOW05",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-integrated.json",
       "state": 1,
-      "basis": "正常启动双宽度原池进入详情及十四条件、36条规则，同一批次和报价凭证"
+      "basis": "正常启动双宽度原池进入详情及十四条件、36条规则，同一批次和报价凭证",
+      "historicalChainProof": "fayo-1149-scan-detail-chain.json",
+      "signoff": "fayo-1149-signoff-48.json"
     },
     {
       "id": "FLOW06",

@@ -1,0 +1,178 @@
+{
+  "day": "2026-12-21",
+  "snapshot": "fdd46116e962bd20b5267714",
+  "market": {
+    "day": "2026-12-21",
+    "source": "腾讯收盘行情 · 新浪名册",
+    "quoteAt": 1797840573000,
+    "knownAt": 1797840575701,
+    "observed": 5574,
+    "total": 5582,
+    "adv": 4713,
+    "dec": 776,
+    "flat": 85
+  },
+  "sample": {
+    "code": "600797",
+    "tradeDate": "2026-12-21",
+    "price": 9.45,
+    "quoteAt": 1797840543000,
+    "receivedAt": 1797840570944,
+    "quoteSource": "tencent"
+  },
+  "views": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "pool": "matches",
+      "receipt": {
+        "code": "600797",
+        "day": "2026-12-21",
+        "snapshotId": "fdd46116e962bd20b5267714",
+        "quoteRecordId": "be4f3e324ad135374e84f0c41ce0cf1366fcef149f0149a5bbcc60903d485fcc",
+        "reportedBarsVisible": true
+      },
+      "identity": {
+        "quoteRecordId": "be4f3e324ad135374e84f0c41ce0cf1366fcef149f0149a5bbcc60903d485fcc",
+        "historyThrough": "2026-12-21",
+        "historyReceivedAt": 1797853172927,
+        "historySource": "ths",
+        "barCount": 141,
+        "hit": [
+          {
+            "id": "2",
+            "text": "涨幅为正、量低于前日、收盘不低于五日均线的99.5%"
+          }
+        ],
+        "unknown": [
+          5
+        ]
+      },
+      "fourteen": 14,
+      "known": 6,
+      "rules": {
+        "insufficient_data": 35,
+        "not_matched": 1
+      },
+      "ruleReads": 1
+    },
+    {
+      "role": "edit",
+      "width": 1440,
+      "pool": "scores",
+      "receipt": {
+        "code": "600797",
+        "day": "2026-12-21",
+        "snapshotId": "fdd46116e962bd20b5267714",
+        "quoteRecordId": "be4f3e324ad135374e84f0c41ce0cf1366fcef149f0149a5bbcc60903d485fcc",
+        "reportedBarsVisible": true
+      },
+      "identity": {
+        "quoteRecordId": "be4f3e324ad135374e84f0c41ce0cf1366fcef149f0149a5bbcc60903d485fcc",
+        "historyThrough": "2026-12-21",
+        "historyReceivedAt": 1797853172927,
+        "historySource": "ths",
+        "barCount": 141,
+        "hit": [
+          {
+            "id": "2",
+            "text": "涨幅为正、量低于前日、收盘不低于五日均线的99.5%"
+          }
+        ],
+        "unknown": [
+          5
+        ]
+      },
+      "fourteen": 14,
+      "known": 6,
+      "rules": {
+        "insufficient_data": 35,
+        "not_matched": 1
+      },
+      "ruleReads": 2
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "pool": "matches",
+      "receipt": {
+        "code": "600797",
+        "day": "2026-12-21",
+        "snapshotId": "fdd46116e962bd20b5267714",
+        "quoteRecordId": "be4f3e324ad135374e84f0c41ce0cf1366fcef149f0149a5bbcc60903d485fcc",
+        "reportedBarsVisible": true
+      },
+      "identity": {
+        "quoteRecordId": "be4f3e324ad135374e84f0c41ce0cf1366fcef149f0149a5bbcc60903d485fcc",
+        "historyThrough": "2026-12-21",
+        "historyReceivedAt": 1797853172927,
+        "historySource": "ths",
+        "barCount": 141,
+        "hit": [
+          {
+            "id": "2",
+            "text": "涨幅为正、量低于前日、收盘不低于五日均线的99.5%"
+          }
+        ],
+        "unknown": [
+          5
+        ]
+      },
+      "fourteen": 14,
+      "known": 6,
+      "rules": null,
+      "ruleReads": 0
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "pool": "scores",
+      "receipt": {
+        "code": "600797",
+        "day": "2026-12-21",
+        "snapshotId": "fdd46116e962bd20b5267714",
+        "quoteRecordId": "be4f3e324ad135374e84f0c41ce0cf1366fcef149f0149a5bbcc60903d485fcc",
+        "reportedBarsVisible": true
+      },
+      "identity": {
+        "quoteRecordId": "be4f3e324ad135374e84f0c41ce0cf1366fcef149f0149a5bbcc60903d485fcc",
+        "historyThrough": "2026-12-21",
+        "historyReceivedAt": 1797853172927,
+        "historySource": "ths",
+        "barCount": 141,
+        "hit": [
+          {
+            "id": "2",
+            "text": "涨幅为正、量低于前日、收盘不低于五日均线的99.5%"
+          }
+        ],
+        "unknown": [
+          5
+        ]
+      },
+      "fourteen": 14,
+      "known": 6,
+      "rules": null,
+      "ruleReads": 0
+    }
+  ],
+  "counts": {
+    "roster": 5582,
+    "observed": 5574,
+    "unobserved": 8,
+    "outsideBoard": 0,
+    "excludedByPolicy": 2543,
+    "missingCapital": 0,
+    "missingHistory": 3001,
+    "invalidHistory": 0,
+    "evaluated": 30,
+    "prescreened": 566,
+    "scored": 26,
+    "rankingCut": 1458,
+    "matched": 15,
+    "marketTurnoverInputs": 9,
+    "turnoverInputs": 5
+  },
+  "historicalOnly": true,
+  "notifications": 0
+}

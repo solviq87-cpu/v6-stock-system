@@ -4972,7 +4972,7 @@ function openPaperBook(maintenance){
 function applyQuoteData(data){
   if(!data)return;
   if(isLive()){
-    if(data.raw?.sessionRole!=="edit"&&_mkt.raw?.sessionRole!==data.raw?.sessionRole){resetReads(["C26"]);SIM=null;renderPaperSummary(null);
+    if(data.raw?.sessionRole!=="edit"&&_mkt.raw?.sessionRole!==data.raw?.sessionRole){resetReads(["C24","C26"]);SIM=null;renderPaperSummary(null);
       RISK=null;_risk={};HOLDINGS=[];
       for(const id of ["holdingRows","homeHoldings","riskAlerts","riskResult","riskCapital","riskSingleCap","riskTotalCap","riskExposure"])$("#"+id).textContent="";
     }
@@ -5310,6 +5310,10 @@ renderRadar();
 var curPool=0,poolReqSeq=0,lastPool=null,poolController=null;
 function poolGeneration(state){
   var key=POOLS[curPool]?.id,inputs=null;
+  if(state&&(key==="pre"||key==="buzhang")){
+    const pool=state[key],status=state.staleState?.[key];
+    inputs=[status?.kind,status?.t,pool?.boardHeld,pool?.time,pool?.items?.map?.(r=>[r?.code,r?.quoteAt,r?.prob])];
+  }
   if(state&&(key==="ranked"||key==="focused")){
     var rows=Array.isArray(state.dashboard?.rows)&&state.dashboard.rows.length?state.dashboard.rows:state.pool;
     inputs=[state.snapshotFieldDays?.dashboard,state.snapshotFieldDays?.candidatePool,state.dashboard?.snapshotDay,

@@ -1,4 +1,4 @@
-import {closedPoolArchiveState,emptyPoolOutcome,poolReportedCount} from './pool-receipt.mjs';
+import {boardPoolHeld,closedPoolArchiveState,emptyPoolOutcome,poolReportedCount} from './pool-receipt.mjs';
 import { registry } from "./muse-wiring-registry.mjs";
 import { payloadRejection, simulatedMarker, rowRejection, todayShanghai, isStrictDateString } from './muse-wiring-state.mjs';
 import {
@@ -502,6 +502,8 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
       return poolResult(def, rows.length ? "ready" : "empty", rows.length ? "正常" : "真实空池",
         rows, { tradeDate: metaDay ?? stateDay });
     }
+    if(boardPoolHeld(state,def.key))
+      return poolResult(def,"missing",emptyPoolOutcome({boardHeld:true},def.key).label,null);
     const raw = state[def.key];
     if (raw == null) return poolResult(def, "missing", `缺档（state.${def.key} 无）`, null);
     if (simulatedMarker(raw)) return simResult(def);

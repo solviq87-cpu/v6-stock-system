@@ -21505,6 +21505,8 @@ async function refreshSectorsZT() {
       factEvidence:null,researchEvidence:null,canTrade:false,canNotify:false}));
     if (!r3.reused) console.warn('[ztPool] 源交易日未知、错日或数据未确认 → 不判定「今日无涨停」，沿用上次有效池/复盘');
   }
+  // A grouping belongs to this source attempt, including a dated reconstruction.
+  const groupingSource=S.ztPoolSourceStatus;
   // Snapshot reconstruction also needs the same original stock row's date.
   // Missing-date Sina lists cannot acquire a date from this request.
   const _datedStockByCode = new Map(), _repeatedQuoteCodes = new Set();
@@ -21671,6 +21673,7 @@ async function refreshSectorsZT() {
       } else S.ztNameClanScans = {};
     }
     catch (e) { S.ztNameClans = []; S.ztNameClanScans = {}; console.error('[zt] 玄学字辈检测失败:', (e && e.message) || e); }
+    if(S.ztPoolSourceStatus!==groupingSource)return;
     S.ztPool = zt;
     // ⛔ 归属日与池子【同一个 tick】写：晚一步写，中间那几秒里「板块 N 只涨停」说的就不是这份池子。
     S.ztDayProbed = ztDayProbed;
@@ -21848,7 +21851,9 @@ async function refreshSectorsZT() {
     }
     // Enrichment awaited several sources. Never attach an old grouping to a newer pool.
     if(S.ztPool!==zt||S.ztDay!==_ztDay)return;
+    if(S.ztPoolSourceStatus!==groupingSource)return;
     S.ztBySector = bySec;
+    S.ztGroupingSource = groupingSource;
     // 涨停板块成分股预取：角色扩展(题材强未涨停参评龙一/龙二/中军) + 新闻间接关联个股 共用缓存
     ensureSectorStocks(Object.keys(bySec)).catch(() => {});
     S.mainline = computeMainline();
@@ -22894,11 +22899,14 @@ let _preBusy = false, _preTs = 0, _prePublished = null, _buzhangPublished = null
 function boardQuotePublication(includeSectors=false) {
   const batch={rows:S.stocks,at:S.stocksAt,version:S.stocksVersion};
   if(includeSectors){
-    const {ztDay,ztPool,ztBySector,sectors}=S;
+    const {ztDay,ztPool,ztBySector,sectors,ztPoolSourceStatus}=S;
+    // An old grouping can survive a failed source or the await between pool and roles.
+    const aligned=()=>!ztPool?.length||S.ztGroupingSource===ztPoolSourceStatus&&
+      (ztPoolSourceStatus!=null||S.ztDayProbed!==false);
     const boardKey=()=>JSON.stringify(Object.entries(ztBySector||{}).map(([name,rows])=>
       [name,Array.isArray(rows)?rows.map(x=>[x?.code,x?.limitUpCount,x?.streakCont,x?.amount]):null]));
     const key=boardKey();
-    batch.currentBoards=()=>ztDay===S.ztDay&&ztPool===S.ztPool&&ztBySector===S.ztBySector&&
+    batch.currentBoards=()=>ztPoolSourceStatus===S.ztPoolSourceStatus&&aligned()&&ztDay===S.ztDay&&ztPool===S.ztPool&&ztBySector===S.ztBySector&&
       sectors===S.sectors&&key===boardKey();
   }
   return batch;
@@ -22970,9 +22978,9 @@ async function scanPreBreakout(force) {
 async function preBreakoutInner(publication=boardQuotePublication(true)) {
   const index=boardQuoteIndex(publication);
   const requireCurrent=()=>{if(!boardQuotePublicationCurrent(publication))throw new Error('PRE_MARKET_PUBLICATION_CHANGED');};
-  if (!index.size) { staleMark('pre','held'); return []; }
+  if (!index.size||!boardQuotePublicationCurrent(publication)) { staleMark('pre','held'); return []; }
   const {baseMainFlowAtTick}=require('./src/core/quote-observation-view');
-  const {sectorFlowReceipt,currentSectorReceipt}=require('./src/core/candidate-fund-evidence');
+  const {sectorFlowReading,currentSectorReceipt}=require('./src/core/candidate-fund-evidence');
   const sectorFlowCurrent=(receipt,at)=>currentSectorReceipt(receipt,S.sectors,at);
   const coverage={members:0,matched:0,missing:0,unavailableBoards:0,unjudged:0};
   const time = new Date().toLocaleTimeString('zh-CN');
@@ -22980,7 +22988,7 @@ async function preBreakoutInner(publication=boardQuotePublication(true)) {
   const isEarlyWindow = nowMin >= 570 && nowMin < 600; // 9:30–10:00 早盘起爆窗口
   // ① 热点板块：当日涨停家数≥2 的题材优先；没有涨停池时退回「板块涨幅≥2.5% 且资金净流入」的强势板块
   const hot = [];
-  const _bPct = new Map((S.sectors || []).map(x => [x.name, +x.pct || 0]));
+  const _bPct = new Map((S.sectors || []).map(x => [x.name, x.pct]));
   if (S.ztBySector && Object.keys(S.ztBySector).length) {
     for (const [sec, arr] of Object.entries(S.ztBySector)) {
       const n = (arr || []).length;
@@ -22992,6 +23000,7 @@ async function preBreakoutInner(publication=boardQuotePublication(true)) {
       //   26/33 是首板 —— 第一批跟风的票在第 2 只封板前就已经启动了，等于白等。
       //   现在：1 只涨停也算起爆信号，前提是真有赚钱效应 —— 它是 ≥2 连板，
       //   或板块整体已涨 ≥2%（资金在往整个板块铺）。但权重压低，排在扎堆涨停的板块之后。
+      if(n===1&&lb<2&&!Number.isFinite(_bPct.get(sec))){coverage.unavailableBoards++;continue;}
       const early = n >= 2 || (n === 1 && (lb >= 2 || (_bPct.get(sec) || 0) >= 2));
       if (!early) continue;
       hot.push({ sec, ztN: n, lb, ztCodes: new Set(arr.map(z => z.code)), score: n * 10 + lb * 8 + (n >= 2 ? 0 : -6) });
@@ -23001,17 +23010,19 @@ async function preBreakoutInner(publication=boardQuotePublication(true)) {
     const checkedAt=Date.now();
     for (const s of (S.sectors || [])) {
       if (hot.length >= 8) break;
-      const sectorFlow=sectorFlowReceipt(s,checkedAt);
-      if (!(s.pct >= 2.5) || !sectorFlow) continue;
-      // A fallback sector must not duplicate a qualified limit-up sector or its members.
-      if (hot.some(item => item.sec === s.name)) continue;
+      if (!Number.isFinite(s.pct)) {coverage.unavailableBoards++;continue;}
+      if (s.pct < 2.5 || hot.some(item=>item.sec===s.name)) continue;
+      const sectorFlow=sectorFlowReading(s,checkedAt);
+      if (!sectorFlow) {coverage.unavailableBoards++;continue;}
+      if (sectorFlow.value<=0)continue;
       hot.push({ sec: s.name, ztN: 0, lb: 0, ztCodes: new Set(), score: +(s.pct * 6).toFixed(0), sectorFlow });
     }
   }
   hot.sort((a, b) => b.score - a.score);
   const cands = hot.slice(0, 6);
   if (!cands.length) {
-    if (marketReady()&&!coverage.unavailableBoards) { S.pre = { time, items: [], empty: emptyWhyOf('noCand') }; staleMark('pre', 'empty'); }
+    if (S.ztPoolFetchOk===true&&poolConfirmedEmpty()&&S.sectors?.length&&!coverage.unavailableBoards&&
+        (!S.ztPool.length||Object.keys(S.ztBySector||{}).length)) { S.pre = { time, items: [], empty: emptyWhyOf('noCand') }; staleMark('pre', 'empty'); }
     else staleMark('pre', 'held');
     return [];
   }
@@ -23286,11 +23297,11 @@ async function scanPrePush() {
 //   个股净占比→抢筹迹象；涨幅2~6%为补涨黄金区；板块主力净流入>0→资金承接。
 async function computeBuZhang() {
   const publication=boardQuotePublication(true),index=boardQuoteIndex(publication);
-  if (!index.size) { staleMark('buzhang','held'); return; }
+  if (!index.size||!boardQuotePublicationCurrent(publication)) { _buzhangPublished=null; staleMark('buzhang','held'); return; }
   const coverage={members:0,matched:0,missing:0,unavailableBoards:0,unjudged:0};
   if (!S.ztPool.length) {
-    if (marketReady()) { S.buzhang = { time: new Date().toLocaleTimeString('zh-CN'), items: [], empty: emptyWhyOf('justNone') }; _buzhangPublished=publication; staleMark('buzhang', 'empty'); }
-    else staleMark('buzhang', 'held');
+    if (S.ztPoolFetchOk===true&&poolConfirmedEmpty()) { S.buzhang = { time: new Date().toLocaleTimeString('zh-CN'), items: [], empty: emptyWhyOf('justNone') }; _buzhangPublished=publication; staleMark('buzhang', 'empty'); }
+    else { _buzhangPublished=null; staleMark('buzhang', 'held'); }
     return;
   }
   const cands = Object.entries(S.ztBySector).map(([sec, arr]) => {
@@ -23305,7 +23316,7 @@ async function computeBuZhang() {
   }).filter(x => x.lb >= 1).sort((a, b) => b.score - a.score).slice(0, 8);
   if (!cands.length) {
     if (marketReady()&&!coverage.unavailableBoards&&Object.keys(S.ztBySector).length) { S.buzhang = { time: new Date().toLocaleTimeString('zh-CN'), items: [], empty: emptyWhyOf('gate') }; _buzhangPublished=publication; staleMark('buzhang', 'empty'); }
-    else staleMark('buzhang', 'held');
+    else { _buzhangPublished=null; staleMark('buzhang', 'held'); }
     return;
   }
   const out = [], boards=[];

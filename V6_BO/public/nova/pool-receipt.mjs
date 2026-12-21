@@ -87,7 +87,11 @@ export function dailyEmptyReceipt(state,key,now=Date.now()){
  if(key!=='steadyUp'&&!(Number.isSafeInteger(p.n)&&p.n>0&&Number.isSafeInteger(p.ver)&&p.ver>0&&/^[a-f0-9]{64}$/.test(p.model)))return null;
  return {ran:true,judged:true,count:0,completeForScope:true,snapshotDay:day,totalScanned:p.scanned,asOf:p.scannedAt};
 }
+export function boardPoolHeld(state,key){
+ return (key==='pre'||key==='buzhang')&&(state?.staleState?.[key]?.kind==='held'||state?.[key]?.boardHeld===true);
+}
 export function emptyPoolOutcome(data,key,archive){
+ if(data?.boardHeld)return {state:'unjudged',label:'未判定 · 板块或行情证据未就绪，暂不展示上轮候选'};
  if(verifiedEmptyPool(data,key,archive))return {state:'zero-hit',label:'本次已完成范围内零命中'};
  const unknown=label=>({state:'unjudged',label:'未判定 · '+label});
  if(archive?.state==='date-conflict')return unknown('归档日期冲突');

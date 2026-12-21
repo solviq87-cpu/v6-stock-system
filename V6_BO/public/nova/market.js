@@ -1,4 +1,4 @@
-import {dailyEmptyReceipt,poolArchiveDate,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome} from './pool-receipt.mjs';
+import {boardPoolHeld,dailyEmptyReceipt,poolArchiveDate,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome} from './pool-receipt.mjs';
 export {closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome};
 import {turnoverDetails} from './exchange-turnover.mjs';
 import {verifyPairedPools,checkedSupplement,rankedReview} from './review-pool-contract.mjs';
@@ -1859,6 +1859,7 @@ function trendPublication(basis,items){
 
 export function poolStateResult(pool,state) {
  const key=pool[3].slice(6);
+ if(boardPoolHeld(state,key))return {items:[],snapshotDay:null,boardHeld:true};
  let items=rowsFrom(key==='focused'?state.dashboard?.rows:state[key]);
  if(key==='focused'){
   const target=closeSessionDay(state)||(state.trading===true?new Date(Date.now()+28800000).toISOString().slice(0,10):null);
