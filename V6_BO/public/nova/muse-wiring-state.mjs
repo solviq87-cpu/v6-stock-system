@@ -349,7 +349,8 @@ function simBoolHit(nk, v) {
 // Only the dated chart and index evidence readers understand these producer
 // labels. Keep generic/live consumers strict, including nested look-alikes.
 export function observationSimulated(route, payload) {
-  const scope = route === '/api/kline' ? 'chart' : route === '/api/state' ? 'market' : null;
+  const scope = route === '/api/kline' ? 'chart' : route === '/api/state' ? 'market'
+    : route === '/api/analyze' ? 'analysis' : null;
   if (simulatedMarker(payload, 0, new WeakSet(), scope)) return true;
   if (!payload || typeof payload !== 'object') return false;
   // An explicit replay flag in the producer or its rows vetoes observation,
@@ -361,6 +362,29 @@ export function observationSimulated(route, payload) {
   return !!(flagged(payload) || (scope && flagged(scope === 'chart' ? payload.dataQuality : payload.dashboard))
     || (Array.isArray(rows) && rows.some(flagged)));
 }
+// analysis.js emits level reasons seven containers below the root. Only the
+// native reason enum is a technical label. Keep the depth guard on all sources.
+function closeLevelChild(scope, p, k, v) {
+  if ((scope === 'chart' || scope === 'analysis') && k === 'currentQuote' &&
+      p.ok === true && p.historicalOnly === true && p.canTrade === false && p.canNotify === false &&
+      typeof p.closeSnapshotId === 'string' && /^[a-f0-9]{24}$/.test(p.closeSnapshotId) &&
+      typeof p.code === 'string' && /^\d{6}$/.test(p.code) && p.code === v.code &&
+      typeof p.asOf === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.asOf) && p.asOf === v.tradeDate &&
+      v.verifiedLive === false && v.canTrade === false && v.canNotify === false &&
+      v.source === 'tencent' && v.quoteSource === 'tencent') return 'close-quote';
+  if (scope === 'close-quote' && k === 'closeReview' && p.code === v.code &&
+      p.tradeDate === v.tradeDate && Number.isSafeInteger(p.quoteAt) && p.quoteAt === v.quoteAt &&
+      typeof p.quoteRecordId === 'string' && /^[a-f0-9]{64}$/.test(p.quoteRecordId) &&
+      p.quoteRecordId === v.quoteRecordId && v.retrospective === true &&
+      v.canTrade === false && v.canNotify === false) return 'close-review';
+  if (scope === 'close-review' && k === 'levels' && v.period === 'day' &&
+      v.priceBasis === 'qfq' && typeof v.throughDay === 'string' && v.throughDay < p.tradeDate) return 'levels';
+  if (scope === 'levels' && (k === 'supports' || k === 'resistances') && Array.isArray(v)) return 'level-list';
+  if (scope === 'level' && k === 'reasons' && Array.isArray(v)) return 'reason-list';
+  return null;
+}
+const levelKinds = new Set(['ma','platform-high','platform-low','swing-high','swing-low','range-high','range-low']);
+
 export function simulatedMarker(p, depth = 0, seen = new WeakSet(), scope = null) {
   if (depth === 0 && p && typeof p === 'object' && hasAccessorProperty(p))
     return true;
@@ -381,7 +405,8 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet(), scope = null
         if (SIM_STRONG_PROVENANCE_KEYS.has(nk) && provenanceSimulated(v, depth, true)) return true;
         if (v && typeof v === 'object' && simulatedMarker(v, depth + 1, seen)) return true;
       }
-      return p.some((x) => simulatedMarker(x, depth + 1, seen));
+      const elementScope = scope === 'level-list' ? 'level' : scope === 'reason-list' ? 'level-reason' : null;
+      return p.some((x) => simulatedMarker(x, depth + 1, seen, elementScope));
     }
     // Map/Set 载荷同口径（中风险）：键位模拟标志/值内模拟不因容器形态绕过
     if (p instanceof Map) {
@@ -417,6 +442,7 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet(), scope = null
     for (const k of probeKeys) {
       let v; try { v = p[k]; } catch { return true; }
       const nk = normKey(typeof k === 'symbol' ? (k.description ?? '') : k);
+      if (scope === 'level-reason' && depth === 7 && k === 'kind' && levelKinds.has(v)) continue;
       if (scope === 'quality' && k === 'mode' && v === 'historical-bars'
           && p.frequency === '1d' && p.verifiedLive === false
           && p.canTrade === false && p.canNotify === false) continue;
@@ -431,7 +457,7 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet(), scope = null
       const child = scope === 'chart' && k === 'dataQuality' ? 'quality'
         : scope === 'market' && k === 'dashboard' ? 'dashboard'
         : scope === 'dashboard' && k === 'riskEvidence' ? 'risk' : null;
-      if (v && typeof v === 'object' && simulatedMarker(v, depth + 1, seen, child)) return true;
+      if (v && typeof v === 'object' && simulatedMarker(v, depth + 1, seen, child || closeLevelChild(scope, p, k, v))) return true;
     }
     return false;
   } finally { seen.delete(p); }

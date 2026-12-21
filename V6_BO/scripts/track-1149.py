@@ -3651,6 +3651,23 @@ def build():
             and paired_read['calls']==[['/api/close-review-evidence?view=paired&retained=1&date='+observed['day'],503]]
             and paired_read['rejected']==3 and paired_read['views']==[['C40','HTTP 503']]
             and paired_read['notifications']==0,'复盘档案只读请求与无档案状态不符')
+    previous_file,previous=pass_file,observed
+    input_file,prior_level=receipt('ths-pass')
+    pass_file,observed=receipt('ths-level-pass')
+    require(prior_level['version']==observed['baseVersion']=='4440601c04e6c8e1a495fac26568db7332a56ec6'
+            and observed['changes']['public/nova/muse-wiring-state.mjs']=='f128cdea1c55cf4cde54b62f0264638db0a940495e643b11610ad18fabd6873f',
+            '层级标识核对缺少受测版本')
+    for run,expected in [(previous,(50,194)),(prior_level,(52,197)),(observed,(54,220))]:
+        require(run['cards']==40 and run['scope']==previous['scope'] and run['code']==previous['code']
+                and run['day']==previous['day'] and run['pushCalls']==0
+                and (run is previous or run['snapshot']==ca['snapshotId'])
+                and run['routes'].keys()==previous['routes'].keys() and len(run['fields'])==297
+                and {tuple(r[:3]) for r in run['fields']}=={tuple(r[:3]) for r in previous['fields']}
+                and (sum(v=='已读取' for v in run['routes'].values()),sum(r[3]=='ok' for r in run['fields']))==expected
+                and run['totals']==dict(read=expected[0],exactFields=expected[1]),'归档核验必须保留同一轮分母和来源')
+    require({path for path,v in observed['routes'].items() if v!=prior_level['routes'][path]}=={'/api/analyze','/api/kline'}
+            and all(r[0]=='C06' and r[1] in ('/api/analyze','/api/kline') for r in observed['fields'] if r not in prior_level['fields']),
+            '层级修正影响了其他卡片')
     whole=dict(read=sum(v=='已读取' for v in observed['routes'].values()),
                exactFields=sum(r[3]=='ok' for r in observed['fields']))
     require(whole==observed['totals'],'单次总计与页面不符')
@@ -3663,7 +3680,8 @@ def build():
         if state!='ok' and fields[fid][card]=='ok':
             missing_now[path].append([card,fid,state])
     isolated_pass=dict(proof=pass_file,day=observed['day'],code=observed['code'],scope=observed['scope'],
-                       totals=whole,pairedReadAfterFix=paired_file,
+                       totals=whole,pairedReadAfterFix=paired_file,snapshot=observed['snapshot'],
+                       priorPasses=[previous_file,input_file],
                        previouslyReadNowUnavailable=[path for path,value in observed['routes'].items()
                             if value!='已读取' and routes[route_ids[path]]=='已读取'],
                        previouslyExactNowUnavailable=dict(missing_now))

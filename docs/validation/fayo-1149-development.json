@@ -318,20 +318,22 @@
     "exactFields": 213
   },
   "latestArchivePass": {
-    "proof": "fayo-1149-card-pass.json",
+    "proof": "fayo-1149-ths-level-pass.json",
     "day": "2026-12-21",
     "code": "600884",
     "scope": "isolated-original-browser-archive",
     "totals": {
-      "read": 50,
-      "exactFields": 194
+      "read": 54,
+      "exactFields": 220
     },
     "pairedReadAfterFix": "fayo-1149-paired-read.json",
+    "snapshot": "d5826a23dff4fa679b4b03e6",
+    "priorPasses": [
+      "fayo-1149-card-pass.json",
+      "fayo-1149-ths-pass.json"
+    ],
     "previouslyReadNowUnavailable": [
       "/api/auction-review",
-      "/api/analyze",
-      "/api/kline",
-      "/api/kline-marks",
       "/api/stock-news-risk",
       "/api/paper/execution-score",
       "/api/paper/execution-report",
@@ -340,7 +342,6 @@
       "/api/research/public-sectors",
       "/api/research/strategy36",
       "/api/opportunity-radar/receiver",
-      "/api/fast-stock-moves",
       "/api/close-review-evidence"
     ],
     "previouslyExactNowUnavailable": {
@@ -483,151 +484,19 @@
       "/api/search": [
         [
           "C05",
-          "FD033",
-          "missing"
-        ],
-        [
-          "C05",
-          "FD034",
-          "missing"
-        ],
-        [
-          "C05",
-          "FD035",
-          "missing"
-        ],
-        [
-          "C05",
           "FD036",
-          "missing"
+          "ok-null"
         ],
         [
           "C05",
           "FD037",
-          "missing"
+          "ok-null"
         ]
       ],
       "/api/analyze": [
         [
           "C06",
-          "FD038",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD039",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD040",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD041",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD042",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD043",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD044",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD045",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD046",
-          "missing"
-        ],
-        [
-          "C06",
           "FD047",
-          "missing"
-        ]
-      ],
-      "/api/kline": [
-        [
-          "C06",
-          "FD018",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD019",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD020",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD021",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD022",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD023",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD024",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD025",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD026",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD027",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD028",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD029",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD030",
-          "missing"
-        ],
-        [
-          "C06",
-          "FD032",
           "missing"
         ]
       ],

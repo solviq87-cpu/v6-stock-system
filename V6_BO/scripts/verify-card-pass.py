@@ -1,10 +1,22 @@
 """One read-only pass over the frozen browser matrix. No cross-run fills."""
 from verify_pages85 import prepare,wait_for_scan,main,local_pair,expect
-import json,re,subprocess
+import hashlib,json,re,subprocess
 from pathlib import Path
 from collections import Counter
 
+def build_identity():
+    cwd=Path(__file__).resolve().parents[1]
+    def git(*args):
+        return subprocess.check_output(['git',*args],cwd=cwd,text=True).strip()
+    sha=git('rev-parse','HEAD')
+    paths=git('diff','--relative','--name-only','HEAD','--','.').splitlines()
+    paths+=git('ls-files','--others','--exclude-standard','--','.').splitlines()
+    if not paths:return dict(version=sha)
+    assert all((cwd/name).is_file() for name in paths)
+    return dict(baseVersion=sha,changes={name:hashlib.sha256((cwd/name).read_bytes()).hexdigest() for name in sorted(paths)})
+
 def verify(browser,base,password,root):
+    build=build_identity()
     editor,viewer,token,visitor,*_=local_pair(browser,base,password)
     events=root/'wash-events'
     events.write_text('')
@@ -47,8 +59,9 @@ def verify(browser,base,password,root):
         editor.wait_for_function('document.documentElement.scrollWidth <= innerWidth')
     current=editor.request.get(base+'/api/state',headers={'Origin':base,'Authorization':'Bearer '+token}).json()
     assert current['closeScan']['snapshotId']==meta['snapshotId']
+    assert build==build_identity()
     return dict(scope='isolated-original-browser-archive',code=code,day=meta['day'],snapshot=meta['snapshotId'],
-                version=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),cards=len(cards),pushCalls=0,
+                **build,cards=len(cards),pushCalls=0,
                 totals=dict(read=list(routes.values()).count('已读取'),exactFields=list(fields.values()).count('ok')),
                 routes=routes,fields=[[*k,v] for k,v in fields.items()])
 
