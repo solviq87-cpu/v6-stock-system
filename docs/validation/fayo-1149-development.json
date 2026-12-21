@@ -9593,13 +9593,15 @@
       "id": "STR02",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "historicalScanCoverageOnly": "fayo-1149-holding-history.json"
     },
     {
       "id": "STR03",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "historicalScanCoverageOnly": "fayo-1149-holding-history.json"
     },
     {
       "id": "STR04",
@@ -9626,7 +9628,8 @@
       "signed": false,
       "reviewProof": "fayo-1149-sample154.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "historicalScanCoverageOnly": "fayo-1149-holding-history.json"
     },
     {
       "id": "STR08",

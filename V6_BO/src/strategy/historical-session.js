@@ -184,6 +184,11 @@ function visibleCloseFactors(bar) {
   return Date.parse(published) <= close ? bar.factors : undefined;
 }
 
+// The legacy ordinal clock is only for undated research inputs.
+function historicalCloseClock(date, day) {
+  return date === undefined ? Date.UTC(2020, 0, 1) + day * 86400000 : Date.parse(date + 'T15:00:00+08:00');
+}
+
 function historicalStock(stock, day, source, timestamp) {
   // The selector receives both top-level scores and the underlying candles.
   // Apply the same publication cutoff to each candle's embedded factors.
@@ -218,4 +223,4 @@ function assertAligned(stocks, stop, tradingDates) {
     }
   }
 }
-module.exports = {HISTORICAL_STATUS_POLICY,invalidHistoricalStatus,historicalSecurityState,researchMarket,limitPct, atLockedLimit, historicalStock, assertAligned, visibleCloseFactors,historicalLimitEvidence};
+module.exports = {historicalCloseClock,HISTORICAL_STATUS_POLICY,invalidHistoricalStatus,historicalSecurityState,researchMarket,limitPct, atLockedLimit, historicalStock, assertAligned, visibleCloseFactors,historicalLimitEvidence};

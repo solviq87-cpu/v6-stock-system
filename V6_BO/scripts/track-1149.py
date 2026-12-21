@@ -3767,6 +3767,18 @@ def build():
     for item in result:
         if item['id'] in ('15.a','18.a'):
             item['engineeringControls']=path_file
+    holding_file,holding=receipt('holding-history')
+    require(holding['bars']==900 and len(set(holding['codes']))==10
+            and [row['days'] for row in holding['rows']]==[1,3,5,10,20]
+            and all(row['coverage']==dict(sessions=62,observations=620,unusable=0,stale=0)
+                    and row['ranked']==row['fills']==0 and row['status']=='no-buy-fills'
+                    for row in holding['rows'])
+            and [p['width'] for p in holding['panels']]==[1440,390]
+            and all(p['visible']==5 and '不评价' in p['first'] for p in holding['panels']),
+            '原研究回测零成交不得作为收益或实盘证据')
+    for item in result:
+        if item['id'] in ('STR02','STR03','STR07'):
+            item['historicalScanCoverageOnly']=holding_file
     whole=dict(read=sum(v=='已读取' for v in observed['routes'].values()),
                exactFields=sum(r[3]=='ok' for r in observed['fields']))
     require(whole==observed['totals'],'单次总计与页面不符')

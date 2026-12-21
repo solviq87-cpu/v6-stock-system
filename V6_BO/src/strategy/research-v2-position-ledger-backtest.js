@@ -1,6 +1,6 @@
 'use strict';
 const {scanUniverse}=require('./research-v2-universe-scanner');
-const {HISTORICAL_STATUS_POLICY,invalidHistoricalStatus,atLockedLimit,historicalStock,assertAligned,historicalLimitEvidence}=require('./historical-session');
+const {historicalCloseClock,HISTORICAL_STATUS_POLICY,invalidHistoricalStatus,atLockedLimit,historicalStock,assertAligned,historicalLimitEvidence}=require('./historical-session');
 const {validateRiskLimits,evaluatePreviousCloseRisk}=require('../core/portfolio-risk-gate');
 const {validateExecutionRisk,executionCapacity}=require('../core/execution-risk');
 const {performanceStatistics}=require('../core/performance-statistics');
@@ -38,6 +38,7 @@ function ledgerBacktest({stocks=[],start=27,end,initialCash=100000,topN=3,holdDa
  // F20.4: observe the existing scanner and original paper execution, without
  // adding orders or changing any selection, risk, price or accounting rule.
  // Memory is bounded by active entry cohorts, not all historical signals.
+ const scanCoverage=typeof selectCandidates==='function'?null:{sessions:0,observations:0,unusable:0,stale:0};
  const executionCounts={rankedSignals:0,invalidRanked:0,alreadyHeldAtSignal:0,ineligibleAtSignal:0,slotExcluded:0,
   scheduledBuySignals:0,blockedBuySignals:0,riskPausedBuySignals:0,alreadyHeldAtExecution:0,
   fullEntryCohorts:0,partialEntryCohorts:0,fullyExitedCohorts:0,fullyRequestedEntryAndExitCohorts:0,
@@ -158,10 +159,19 @@ function ledgerBacktest({stocks=[],start=27,end,initialCash=100000,topN=3,holdDa
   // Every blocked sale is retried next trading day; no overlapping buy of held names.
   for(const [symbol,p] of positions)if(p.sellPending)pending.push({side:'sell',symbol});
   // Scan at day close using only bars <= day; orders cannot execute until day+1.
-  const now=Date.UTC(2020,0,1)+day*86400000;
+  const now=historicalCloseClock(date,day);
   const input=stocks.filter(s=>universeObservation(universeHistory,String(s.symbol||s.code),s.bars[day].date).eligible).map(s=>historicalStock(s,day,source,now));
-  const ranked=typeof selectCandidates==='function'?selectCandidates(input,day).map(symbol=>({symbol:String(symbol)})):
-   scanUniverse({stocks:input,now,maxAgeMs}).items.filter(x=>x.tradable);
+  let ranked;
+  if(scanCoverage){
+   const {items}=scanUniverse({stocks:input,now,maxAgeMs});
+   scanCoverage.sessions++;
+   for(const item of items){
+    scanCoverage.observations++;
+    if(!item.quality?.usable)scanCoverage.unusable++;
+    else if(!item.quality.fresh)scanCoverage.stale++;
+   }
+   ranked=items.filter(x=>x.tradable);
+  }else ranked=selectCandidates(input,day).map(symbol=>({symbol:String(symbol)}));
   const slots=Math.max(0,topN-positions.size);
   const eligible=new Set(input.filter(s=>!invalidHistoricalStatus(s)&&!s.isST&&!s.suspended&&s.tradable!==false).map(s=>String(s.symbol)));
   const rankedSymbols=[...new Set(ranked.map(x=>x.symbol))];
@@ -186,7 +196,7 @@ function ledgerBacktest({stocks=[],start=27,end,initialCash=100000,topN=3,holdDa
   c.scheduledBuySignals===c.blockedBuySignals+c.riskPausedBuySignals+c.alreadyHeldAtExecution+entered&&
   entered===c.fullyExitedCohorts+c.unknownExitCohorts+openEntryCohorts;
  const pct=(n,d)=>complete&&d>0?Number((100*n/d).toFixed(6)):null;
- const signalExecution={schemaVersion:1,status:complete?'descriptive-only':'unavailable',...c,
+ const signalExecution={schemaVersion:1,scanCoverage,status:complete?'descriptive-only':'unavailable',...c,
   enteredCohorts:entered,openEntryCohorts,
   openPartiallyExitedCohorts:[...entryCohorts.values()].filter(x=>x.hadPartialExit).length,
   allRankedEntryPct:pct(entered,c.rankedSignals),

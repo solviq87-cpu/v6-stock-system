@@ -9,3 +9,15 @@ test('original ledger path preserves all observed day indices and computes origi
 test('missing, discontinuous, unpriced or inconsistent ledger is not drawn',async()=>{const {projectHoldingEquityPath:f}=await holding;for(const mutate of [p=>p.report.equity[1].day++,p=>p.report.equity[1].unpriced=['600001'],p=>p.report.equity[1].value=81,p=>p.report.equity.pop(),p=>p.report.metrics.maxDrawdownPct=0,p=>p.report.cashFlows.push({kind:'deposit'}),p=>p.report.equity=null]){const p=period();mutate(p);assert.equal(f(p,100),null);}});
 test('no buy fills, wrong cash basis, missing fingerprint or contradictory summary do not produce curves',async()=>{const {projectHoldingEquityPath:f}=await holding;for(const mutate of [p=>p.status='no-buy-fills',p=>p.buyFills=0,p=>p.evidenceFingerprint=null,p=>p.markedAccountReturnPct=99,p=>p.report.orders=[]]){const p=period();mutate(p);assert.equal(f(p,100),null);}assert.equal(f(period(),200),null);});
  test('all missing metrics have unknown scales, not zero scales',async()=>{const {projectPaperComparisonBars:f}=await comparison;const r=f(systems.map(s=>({...s,status:'not-evaluated'})),true);assert.equal(r.maxReturn,null);assert.equal(r.maxDrawdown,null);assert.ok(r.rows.every(x=>x.returnWidth===null&&x.drawdownWidth===null));const z=f(systems.map(s=>({...s,status:'paper-estimate',paperReturnPct:0,paperDrawdownPct:0})),true);assert.equal(z.maxReturn,0);assert.equal(z.maxDrawdown,0);});
+test('largest decline tracks original peak, trough and recovery only within the aligned calendar',async()=>{
+ const {projectHoldingEquityPath:f,describeEpisode}=await holding;
+ const p=period(),path=f(p,100);
+ const sessionDates=Array.from({length:30},(_,i)=>new Date(Date.UTC(2025,0,i+1)).toISOString().slice(0,10));
+ const data={sessionDates,dataset:{barsPerStock:30,firstDate:sessionDates[0],lastDate:sessionDates.at(-1)}};
+ assert.equal(describeEpisode(path,data),'峰值 2025-01-28 · 谷底 2025-01-29 · 收复 2025-01-30');
+ sessionDates.pop();
+ assert.equal(describeEpisode(path,data),'峰值 日序 27 · 谷底 日序 28 · 收复 日序 29');
+ p.report.equity.pop();p.report.metrics.finalEquity=80;
+ p.markedAccountReturnPct=p.report.metrics.returnPct=-20;
+ assert.match(describeEpisode(f(p,100),{}),/期末尚未收复/);
+});
