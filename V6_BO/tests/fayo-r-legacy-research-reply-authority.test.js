@@ -103,7 +103,7 @@ test('public-sectors legacy directory and selected capture remain separate and r
 });
 
 test('sector-capture-relations refuses implicit all-sector selection and never starts a worker for malformed scopes',async()=>{
- for(const body of [{},{sectorIds:[]},{sectorIds:['concept|A1','concept|A1']},{sectorIds:['industry|X1'],asOf:123}]){
+ for(const body of [{},{directoryOnly:false},{directoryOnly:true,sectorIds:['industry|BS_A']},{sectorIds:[]},{sectorIds:['concept|A1','concept|A1']},{sectorIds:['industry|X1'],asOf:123}]){
   const h=harness(['sector-capture-relations','stock-observation-job','runStockObservationJob','POST']);
   h.context.body=JSON.stringify(body);
   h.finish();await h.run();

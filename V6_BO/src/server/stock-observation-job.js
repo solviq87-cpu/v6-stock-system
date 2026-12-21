@@ -82,7 +82,7 @@ if(!isMainThread&&workerData?.__v6StockObservationJob===true){
   :options.action==='capture-public-sectors'
   ?require('../core/public-sector-research').capturePublicSectorResearch(options.publicSectorRoot,payload,{assertCurrent})
   :options.action==='sector'
-  ?require('../core/stock-observation-research').sectorCaptureResearch({captureRoot:options.sectorCaptureRoot,calendarFile:options.calendarFile,asOf:Date.now(),sectorIds:payload.sectorIds})
+  ?require('../core/stock-observation-research').sectorCaptureResearch({captureRoot:options.sectorCaptureRoot,calendarFile:options.calendarFile,asOf:Date.now(),sectorIds:payload.sectorIds,directoryOnly:payload.directoryOnly===true})
   :options.action==='read'
   ?require('../core/stock-observation-research').readStockObservationResearch(payload,payload.provider==='sina'?
      {...options,verifiedSinaBars:require('./repair-pattern-observation-reader').verifiedSinaBars}:options)

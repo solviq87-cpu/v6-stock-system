@@ -88,11 +88,12 @@ function observedLinkage(result){
   patternIds:result.currentFormation?.patterns?.matched?.map(p=>p.id)||[],
   limitation:'同日共现与当前成员归属用于解释；不证明指数导致个股涨跌，不作为过去样本特征或策略权重',...flags};
 }
-function sectorCaptureResearch({captureRoot,calendarFile,asOf,sectorIds}={}){
+function sectorCaptureResearch({captureRoot,calendarFile,asOf,sectorIds,directoryOnly=false}={}){
  if(!captureRoot)return {status:'unconfigured',reason:'尚未配置同时冻结的板块成员和行情档案',...flags};
  try{
   const input=require('./sector-relations-capture-bridge').readSectorRelationsCaptureInput({captureRoot,
-   calendarFile:calendarFile||path.resolve(__dirname,'../../config/research-calendar-2026.json'),asOf,sectorIds});
+   calendarFile:calendarFile||path.resolve(__dirname,'../../config/research-calendar-2026.json'),asOf,sectorIds,directoryOnly});
+  if(directoryOnly)return {...input,...flags};
   const report=require('../strategy/sector-relations').analyzeSectorRelations({asOf,tradeDates:input.tradeDates,history:input.sectorHistory,current:input.sectorCurrent});
   return {status:input.status,report,provenance:input.provenance,limitations:input.limitations,...flags};
  }catch{return {status:'unavailable',reason:'冻结板块档案、日历或明确成员选择未通过校验',...flags};}

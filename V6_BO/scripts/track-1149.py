@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-43.json': 'c875f9e4553761337f62322158f9f40d40e57bac1e9268439491cdc2a032daec',
     'fayo-1149-signoff-42.json': '6928421ee39046103d990f7ba360bfe2824ca670867fdb35a1805ce5a44f2226',
     'fayo-1149-signoff-41.json': 'ec32efd9898833ecb4eea1aa7de3bf698f18db96d59d8af29e628534fff1a232',
     'fayo-1149-signoff-40.json': '9f09e4e9252b69fc7f3ec82a19619f3154a7fba36e40dbd3efc3160dcef54f90',
@@ -3717,6 +3718,8 @@ def build():
             status,reason=1,'双入口共用评分输入。无关文件本地拒绝，覆盖率越界拒绝，断线后重试主源仍不可用。历史宽度只读。待盘中真实快照与原候选、同日独立评分集成及真机。'
         elif k=='RT065':
             status,reason=1,'决策链匿名和观看锁定，原工作台错误输入、断线、重试与历史降级已核。待真实主源恢复后核对同批原候选与独立评分。'
+        elif k=='FN083':
+            status,reason=1,'原 C26 已接同日冻结目录、手动选择、重叠与相关读回及变更撤回。受控输入只验工程，待真实同刻成员和行情档案核对。'
         elif k=='RT082':
             status,reason=1,'双宽从 C26 进入板块关系实验，锁定、参数、断线和目录异常恢复已核，空档不导出关系。待真实同期冻结成员与行情档案集成。'
         elif k=='FN112':
@@ -4950,6 +4953,15 @@ def build():
     for item in result:
         if item['id'] in ('C03','POOL20','FN006','FD243','FD244','FD251','FD252','MD25','SYS13'):
             item['washSectorControl']=sector_file
+    picker_file,picker=receipt('sector-picker')
+    require(picker['synthetic'] is True and picker['liveCertified'] is False and picker['anonymousAndViewerLocked'] is True
+            and [(x['entry'],x['width']) for x in picker['evidence']]==[('/',1440),('/m',390)]
+            and all(x['ids']==['industry|BS_GROUP_0','industry|BS_GROUP_1'] and x['withdrawn'] is True
+                    and x['displayed'].split()==[x['ids'][0],'/',x['ids'][1],'0','24','0.5770'] for x in picker['evidence']),
+            '冻结目录双宽选择、权限或撤回异常')
+    for item in result:
+        if item['id'] in ('C26','FN083','RT082'):
+            item['sectorPickerControl']=picker_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

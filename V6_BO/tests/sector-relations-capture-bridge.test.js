@@ -8,33 +8,7 @@ const { freezeSectorMemberIdentity } = require('../src/core/sector-member-identi
 const { analyzeSectorRelations } = require('../src/strategy/sector-relations');
 const { main } = require('../scripts/sector-relations-capture-report');
 const clone = x => JSON.parse(JSON.stringify(x));
-function fixture(count = 24, groups = 3) {
-  const tradeDates = [];
-  for (let ms = Date.parse('2026-09-01T00:00:00Z'); tradeDates.length < count; ms += 86400000) {
-    const d = new Date(ms);
-    if (![0, 6].includes(d.getUTCDay())) tradeDates.push(d.toISOString().slice(0, 10));
-  }
-  const entries = tradeDates.map((date, index) => {
-    const end = Date.parse(date + 'T10:03:00+08:00');
-    const sectors = Array.from({ length: groups }, (_, j) => ({ category: 'industry', code: 'BS_GROUP_' + j,
-      name: '行业' + j, memberCount: 5, members: Array.from({ length: 5 }, (_, i) => String(600001 + j * 100 + i)) }));
-    const membership = { schemaVersion: 1, source: 'imported', provider: 'baostock:query_stock_industry',
-      classificationVersion: 'baostock-csrc-frozen-v1', tradeDate: date, observedAt: end - 120000,
-      sectors, provenance: { classificationDate: '2026-08-31', collectionMode: 'current-provider-snapshot',
-        historicalMembershipVerified: false }, canTrade: false };
-    const snapshot = { source: 'eastmoney-clist-unverified-live', date, universeSize: groups * 5,
-      startedAt: new Date(end - 60000).toISOString(), retrievedAt: new Date(end).toISOString(), verifiedLive: false,
-      stocks: sectors.flatMap((s, j) => s.members.map((code, i) => ({ code, vendorQuoteAt: end - 5000,
-        pctChange: Math.sin(index * .4 + j) * 3 + Math.cos(index * .7) + i * .1 }))) };
-    const data = bridgeExistingMarketSector(snapshot, membership, { asOf: end });
-    assert.equal(data.status, 'imported-unverified');
-    const archive = { schemaVersion: 1, mode: 'dated-sector-research-only', status: data.status,
-      reason: null, tradeDate: date, observedAt: end, data,
-      memberIdentity: freezeSectorMemberIdentity(membership), verifiedLive: false, canTrade: false, weightsChanged: false };
-    return { snapshot, membership, archive };
-  });
-  return { entries, calendar: { source: 'imported', tradeDates }, asOf: entries.at(-1).archive.observedAt + 60000 };
-}
+const {fixture,disk}=require('./helpers/sector-replay-fixture');
 function report(input) { return analyzeSectorRelations({ asOf: input.asOf, tradeDates: input.tradeDates, history: input.sectorHistory, current: input.sectorCurrent }); }
 test('replays actual protocol, preserves identities and proxy scope without inventing flows', () => {
   const f = fixture(), before = clone(f), result = build(f.entries, f), r = report(result);
@@ -136,15 +110,6 @@ test('calendar ISO and numeric clocks preserve actual values and reject either f
   }
   assert.throws(() => build(f.entries, { ...f, calendar: { ...f.calendar, observedAt: stamp, firstObservedAt: f.asOf + 1 } }), /观测时间/);
 });
-function disk(f) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sector-relation-capture-')), captureRoot = path.join(dir, 'captures'), calendarFile = path.join(dir, 'calendar.json');
-  fs.writeFileSync(calendarFile, JSON.stringify(f.calendar));
-  for (const e of f.entries) for (const [folder, value] of [['snapshots', e.snapshot], ['members', e.membership], ['sector-archive', e.archive]]) {
-    const directory = path.join(captureRoot, folder, e.archive.tradeDate);
-    fs.mkdirSync(directory, { recursive: true }); fs.writeFileSync(path.join(directory, e.archive.observedAt + '.json'), JSON.stringify(value));
-  }
-  return { dir, captureRoot, calendarFile, asOf: f.asOf };
-}
 test('IO validates the full bundled calendar and explicitly records a bounded selected history window', () => {
   const f = fixture(3), conf = disk(f);
   try {
@@ -315,4 +280,24 @@ test('C26 binds projected pairs to the frozen scope, including partial and absen
    const copy=clone(r);change(copy);
    assert.throws(()=>sectorRelationReadout(copy,ids),/不一致/);
  }
+});
+
+test('FN083 directory verifies only the final session and never exposes unselected members',()=>{
+ const f=fixture(2,31),conf=disk(f);
+ try{
+  const query={...conf,directoryOnly:true},result=read(query);
+  assert.equal(result.status,'directory');
+  assert.equal(result.choices.length,31);
+  assert.deepEqual(Object.keys(result.choices[0]),['id','name']);
+  assert.equal(result.observedAt,f.entries.at(-1).archive.observedAt);
+  assert.equal(result.sectorCurrent,undefined);
+  assert.throws(()=>read({...query,sectorIds:['industry|BS_GROUP_0']}),/不能同时/);
+  const selected=read({...conf,sectorIds:[result.choices[0].id]});
+  assert.equal(selected.provenance.dailyEvidence.at(-1).inputSha256.membership,result.membershipSha256);
+  const end=f.entries.at(-1);
+  end.membership.sectors[0].members[0]='600099';
+  fs.writeFileSync(path.join(conf.captureRoot,'members',end.archive.tradeDate,end.archive.observedAt+'.json'),JSON.stringify(end.membership));
+  assert.deepEqual(read(query).choices,[]);
+  assert.equal(read(query).status,'unknown');
+ }finally{fs.rmSync(conf.dir,{recursive:true,force:true});}
 });
