@@ -24,7 +24,7 @@ function snapshotMetadata(snapshot){
   const metadata={};
   for(const flag of ['isST','suspended','tradable'])
     if(snapshot[flag]!==undefined&&typeof snapshot[flag]!=='boolean')throw Error('缓存证券状态无效');
-  for(const key of ['adjust','adjustment','priceBasis','frequency','period','volumeUnit','sharesPerLot','volumeStatus','volumeUnitConflict','isST','suspended','tradable','provider','originalArchive','observationHash','complete','finalized','observedAt','receivedAt']){
+  for(const key of ['adjust','adjustment','priceBasis','frequency','period','volumeUnit','sharesPerLot','amountUnit','amountMethod','volumeStatus','volumeUnitConflict','isST','suspended','tradable','provider','originalArchive','observationHash','complete','finalized','observedAt','receivedAt']){
     if(snapshot[key]!=null)metadata[key]=snapshot[key];
   }
   if(snapshot.priceAdjustment!=null)metadata.priceAdjustment={mode:snapshot.priceAdjustment?.mode};
@@ -172,8 +172,20 @@ function createPersistentResearchCache(adapt) {
           // The same provider receipt may have been loaded as a shorter
           // trailing window. Only prepend dates, never replace a single field.
           const n=current.payload.rows.length;
-          if(!payload.receivedAt||!payload.src||rows.length<=n||
-             JSON.stringify({...payload,cachedAt:current.payload.cachedAt,rows:rows.slice(-n)})!==JSON.stringify(current.payload))
+          // Older packets omitted amount metadata. Permit only an additive
+          // declaration on otherwise byte-identical source receipts and rows.
+          const prior={...payload,cachedAt:current.payload.cachedAt,rows:rows.slice(-n)};
+          let enriched=false;
+          if(current.payload.amountUnit===undefined&&current.payload.amountMethod===undefined&&
+             payload.amountUnit==='CNY'&&['reported','close-times-volume-estimate'].includes(payload.amountMethod)&&
+             rows.every(row=>(row.amountUnit==null||row.amountUnit===payload.amountUnit)&&
+               (row.amountMethod==null||row.amountMethod===payload.amountMethod))){
+            delete prior.amountUnit;
+            delete prior.amountMethod;
+            enriched=true;
+          }
+          if(!payload.receivedAt||!payload.src||rows.length<n||rows.length===n&&!enriched||
+             JSON.stringify(prior)!==JSON.stringify(current.payload))
             throw Error('同一时点缓存证据冲突，保留原文件');
         }else if(current.payload.cachedAt===cachedAt)throw Error('同一时点缓存证据冲突，保留原文件');
         if(current.payload.rows.at(-1)?.date>rows.at(-1).date)throw Error('拒绝以较旧交易日覆盖较新缓存');

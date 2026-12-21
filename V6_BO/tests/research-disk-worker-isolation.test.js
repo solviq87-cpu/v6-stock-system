@@ -144,3 +144,50 @@ test('after publication, a mismatched final file stops the batch without rewriti
  assert.equal(fs.readFileSync(file,'utf8'),'{}');
  assert.equal(fs.existsSync(path.join(p.root,'600001.json')),false);
 });
+
+test('C31 amount receipts retain CNY and distinguish a source report from a close estimate across disk',t=>{
+ const p=setup(t),code=p.codes[0],input=p.entries[0],cachedAt=input.cachedAt;
+ const {adaptMemoryResearch}=require('../src/strategy/cached-kline-adapter');
+ const {cacheInputs}=require('../src/server/research-disk-operations');
+ const k={...input.snapshot,src:'tx',volumeUnit:'lots',sharesPerLot:100,amountUnit:'CNY',
+  amountMethod:'close-times-volume-estimate'};
+ for(const r of k.rows)r.amount=1100000;
+ const project=s=>cacheInputs([adaptMemoryResearch(code,s,{cachedAt}).stock])[0].lastAmount;
+ const entry=snapshotInputs([code],new Map([[code,k]]),new Map([[code,cachedAt]]))[0];
+ assert.deepEqual(project(k),{status:'estimate',method:k.amountMethod,yuan:null});
+ const store=cache.createPersistentResearchCache(adaptMemoryResearch);
+ store.store(p.root,{code,cachedAt,snapshot:entry.snapshot,origin:'imported'});
+ const saved=JSON.parse(fs.readFileSync(path.join(p.root,code+'.json'))).payload;
+ assert.equal(saved.amountUnit,'CNY');
+ assert.deepEqual(project(saved),project(k));
+ saved.rows.at(-1).amount++;
+ assert.equal(project(saved).status,'conflict');
+ assert.equal(project(saved).yuan,null);
+ saved.src='em';saved.amountMethod='reported';
+ assert.equal(project(saved).yuan,1100001);
+ delete saved.amountUnit;
+ assert.equal(project(saved).status,'unknown-unit');
+ assert.equal(project(saved).yuan,null);
+});
+
+test('C31 older receipts accept recovered amount metadata without replacing any original row',t=>{
+ const p=setup(t),entry=p.entries[0],code=entry.code;
+ const store=cache.createPersistentResearchCache(require('../src/strategy/cached-kline-adapter').adaptMemoryResearch);
+ const k=entry.snapshot;
+ Object.assign(k,{src:'tx',volumeUnit:'lots',sharesPerLot:100});
+ for(const r of k.rows)Object.assign(r,{amountMethod:'close-times-volume-estimate',amount:1100000});
+ const write=()=>store.store(p.root,{...entry,origin:'imported'});
+ const first=write();
+ Object.assign(k,{amountUnit:'CNY',amountMethod:'reported'});
+ assert.throws(write,/冲突/);
+ k.amountMethod='close-times-volume-estimate';
+ k.rows[0].amount++;
+ assert.throws(write,/冲突/);
+ k.rows[0].amount--;
+ const upgraded=write();
+ assert.notEqual(first.hash,upgraded.hash);
+ assert.equal(write().hash,upgraded.hash);
+ k.amountMethod='reported';
+ assert.throws(write,/冲突/);
+ assert.equal(store.read(p.root,code).stock.dataAudit.lastAmountStatus,'estimate');
+});

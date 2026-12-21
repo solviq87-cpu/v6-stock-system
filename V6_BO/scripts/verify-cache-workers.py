@@ -1,10 +1,11 @@
-"""Read original Tencent archives through the existing memory and disk workbench."""
-import sys, json, shutil, hashlib
+"""Read original Tencent and optional THS archives through the existing memory and disk workbench."""
+import sys, json, shutil, hashlib, subprocess
 from pathlib import Path
 from verify_cache58 import open_research_card
 from verify_brief58 import main, local_pair, expect
 
-codes=['000586','002045']
+mixed=__name__=='__main__' and len(sys.argv)>3
+codes=['000586','600884' if mixed else '002045']
 actions={'cache-scan':'内存形态扫描','cache-ledger':'内存账本实验','disk-save':'保存指定历史到磁盘',
          'disk-scan':'磁盘形态扫描','disk-ledger':'磁盘账本实验'}
 
@@ -16,7 +17,19 @@ def seed(launch):
         cache=root/'.kline_cache'
         cache.mkdir()
         for code in codes:
-            shutil.copy2(Path(sys.argv[2])/(code+'.json'),cache)
+            if code=='600884':
+                # Reuse the original same-day cross-check, including the exact share count.
+                raw=subprocess.check_output(['node','-e',"""
+const {buildCloseScan,reportedHistory}=require('./src/core/close-market-scan');
+const root=process.argv[1],dirs=[root+'/ths-close',root+'/tx'];
+const scan=buildCloseScan(root+'/fayo-history',dirs,'2026-12-21',Date.now(),null,'2026-12-18');
+const {history}=reportedHistory(scan,dirs,'600884');
+if(!history.historicalOnly||history.canTrade!==false||history.canNotify!==false)throw Error('unsafe archive');
+process.stdout.write(JSON.stringify(history));
+""",str(Path(sys.argv[3]).resolve())],cwd=Path(__file__).resolve().parents[1])
+                (cache/(code+'.json')).write_bytes(raw)
+            else:
+                shutil.copy2(Path(sys.argv[2])/(code+'.json'),cache)
         return launch(root,*args,**kwargs)
     return start
 
@@ -26,11 +39,11 @@ def verify(browser,base,password,root):
     events.write_text('')
     url=base+'/api/research/'
     view=dict(origin,Authorization='Bearer '+visitor)
-    report=dict(inputs={},boundaries={},pages=[],scope='isolated research workspace, original Tencent qfq, no trading')
+    report=dict(inputs={},boundaries={},pages=[],scope='isolated historical research, Tencent and THS qfq, no trading' if mixed else 'isolated research workspace, original Tencent qfq, no trading')
     for code in codes:
         raw=(root/'.kline_cache'/(code+'.json')).read_bytes()
         d=json.loads(raw)
-        assert d['code']==code and d['src']=='tx' and d['adjust']=='qfq'
+        assert d['code']==code and d['src']==('ths' if code=='600884' else 'tx') and d['adjust']=='qfq'
         line=editor.request.get(base+'/api/kline',headers=headers,params=dict(code=code,n=60)).json()
         assert line['ok'] and line['dataQuality']['receivedAt']==d['receivedAt']
         report['inputs'][code]=dict(hash=sha(raw),receivedAt=d['receivedAt'],bars=len(d['rows']),last=d['rows'][-1]['date'])
@@ -89,14 +102,25 @@ def verify(browser,base,password,root):
                     payload=raw.split(b'"payload":',1)[1][:-1]
                     assert sha(payload)==json.loads(raw)['hash']==entry['hash']
                     assert json.loads(payload)['receivedAt']==report['inputs'][code]['receivedAt']
+                    saved=json.loads(payload)
+                    assert saved['amountUnit']=='CNY' and saved['amountMethod']==('reported' if code=='600884' else 'close-times-volume-estimate')
                     expect(output).to_contain_text(entry['hash'])
                 results[route]=[entry['hash'] for entry in d['saved']]
                 continue
             assert d['selected']==d['accepted']==2 and [x['symbol'] for x in d['cacheEvidence']]==codes
             for x in d['cacheEvidence']:
                 src=report['inputs'][x['symbol']]
-                assert x['provider']=='tx' and x['priceBasis']=='qfq' and x['observedAt']==src['receivedAt']
+                assert x['provider']==('ths' if x['symbol']=='600884' else 'tx') and x['priceBasis']=='qfq' and x['observedAt']==src['receivedAt']
                 assert x['bars']==src['bars'] and x['to']==src['last']
+                if x['symbol']=='600884':
+                    assert x['lastAmount']==dict(status='reported',method='reported',yuan=221017650),x
+                    assert x['lastVolumeShares']==22578198
+                    expect(output).to_contain_text('221017650 元（实报）')
+                    continue
+                assert x['lastAmount']==dict(status='estimate',method='close-times-volume-estimate',yuan=None),x
+                last=json.loads((root/'.kline_cache'/(x['symbol']+'.json')).read_bytes())['rows'][-1]
+                assert abs(last['close']*x['lastVolumeShares']-last['amount'])<0.005
+            expect(output).to_contain_text('收盘价乘股数估算，非实报')
             result=d['result']
             assert result['screeningFunnel']['total']==2
             # Separate execution clocks differ. Preserve original source timestamps,

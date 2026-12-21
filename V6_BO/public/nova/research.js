@@ -283,7 +283,7 @@ function renderReport(result,ctx,includeRules=true){
   if(result.cacheEvidence&&r.strategyBinding)el.append(strategyParameters(r.strategyBinding));
   if(result.archiveScan)el.append(box('收盘形态复核',result.archiveScan.provider+' · '+result.archiveScan.symbol+' · '+result.archiveScan.day+' · 原档接收 '+clock(result.archiveScan.observedAt)+'。仅按收到时可见的价格复核，不代表历史当日已知或可成交。'));
   if(Array.isArray(result.cacheEvidence))el.append(box(result.provenance==='user-uploaded-unverified'?'导入日线输入':'日线输入','来源、接收时间按原输入声明列示，未认证实时性和历史首次可知时间。前复权和后复权日线可研究形态，不能作为模拟成交价。',
-    dataTable([['证券',x=>x.symbol],['原来源',x=>x.observationHash?x.provider+' · 自动研究原档 '+x.observationHash:x.provider],['复权口径',x=>x.priceBasis==='qfq'?'前复权 (qfq)':x.priceBasis??'未声明'],['接收时间',x=>clock(x.observedAt)],['起止日',x=>x.from+' 至 '+x.to],['根数',x=>x.bars],['末日成交量（股）',x=>x.lastVolumeShares??'待核验'],['逐日首次观测声明',observationSummary]],result.cacheEvidence)));
+    dataTable([['证券',x=>x.symbol],['原来源',x=>x.observationHash?x.provider+' · 自动研究原档 '+x.observationHash:x.provider],['复权口径',x=>x.priceBasis==='qfq'?'前复权 (qfq)':x.priceBasis??'未声明'],['接收时间',x=>clock(x.observedAt)],['起止日',x=>x.from+' 至 '+x.to],['根数',x=>x.bars],['末日成交量（股）',x=>x.lastVolumeShares??'待核验'],['末日成交额',historicalAmount],['逐日首次观测声明',observationSummary]],result.cacheEvidence)));
   if(result.cacheEvidence&&r.screeningFunnel)el.append(box('形态筛选','只统计本次进入扫描的历史样本',
     facts([['输入证券',r.screeningFunnel.total],['最终保留',r.screeningFunnel.remaining]]),
     dataTable([['环节',x=>x.label],['进入',x=>x.before],['保留',x=>x.after],['排除',x=>x.removed],['未知',x=>x.unknown]],r.screeningFunnel.steps)));
@@ -1083,6 +1083,15 @@ function renderBacktestScopeReview(report){
 }
 function backtest(ctx,experimentsOnly=false){
   return monitoredStudy(ctx,'/api/research/complete-run','完整实验任务',scoped=>backtestBench(scoped,experimentsOnly));
+}
+function historicalAmount(input){
+  const a=input.lastAmount;
+  if(a?.status==='reported'&&a.method==='reported'&&Number.isFinite(a.yuan)&&a.yuan>=0&&
+     Number.isSafeInteger(input.lastVolumeShares)&&input.lastVolumeShares>=0&&
+     (a.yuan===0)===(input.lastVolumeShares===0))return a.yuan+' 元（实报）';
+  if(a?.status==='estimate'&&a.yuan===null&&a.method==='close-times-volume-estimate')
+    return '收盘价乘股数估算，非实报';
+  return a?.status==='conflict'?'口径冲突，未采用':'待核验';
 }
 function observationSummary(input){
   const c=input?.firstObservations;

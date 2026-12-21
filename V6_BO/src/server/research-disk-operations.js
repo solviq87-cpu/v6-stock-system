@@ -29,7 +29,7 @@ function snapshotInputs(codes,klines,receipts,research){
   }
   if(!dailyEvidenceAvailable(k,k.receivedAt??k.observedAt))return {code,invalid:true};
   const snapshot={};
-  for(const key of ['code','symbol','market','exchange','name','rows','adjust','adjustment','priceBasis','frequency','period','volumeUnit','sharesPerLot','volumeStatus','volumeUnitConflict','isST','suspended','tradable','provider',
+  for(const key of ['code','symbol','market','exchange','name','rows','adjust','adjustment','priceBasis','frequency','period','volumeUnit','sharesPerLot','amountUnit','amountMethod','volumeStatus','volumeUnitConflict','isST','suspended','tradable','provider',
    'originalArchive','observationHash','complete','finalized','observedAt','receivedAt','source','src','origin'])if(k[key]!==undefined)snapshot[key]=k[key];
   if(k.priceAdjustment!==undefined)snapshot.priceAdjustment={mode:k.priceAdjustment?.mode};
   if(k.feed!==undefined)snapshot.feed=Object.fromEntries(['source','symbol','code','market','exchange'].filter(key=>k.feed?.[key]!==undefined).map(key=>[key,k.feed[key]]));
@@ -38,19 +38,21 @@ function snapshotInputs(codes,klines,receipts,research){
 }
 // Research snapshots do not become independent trusted archives on save.
 // Resolve the current original again in the worker, never in the HTTP loop.
-function matchesArchive(root,code,hash,at,bars){
+function matchesArchive(root,code,hash,at,bars,audit){
  if(!root||!hash)return false;
  const current=require('./repair-pattern-observation-reader').createRepairObservationReader({root,closeReview:true}).read(code);
  return current?.observationHash===hash&&current.readMeta.snapshot.receivedAt===at&&
+  (audit?.lastAmountStatus!=='reported'||current.readMeta.snapshot.amountMethod==='reported'&&
+    current.rows.at(-1).amount===audit.lastAmountYuan)&&
   current.rows.length===bars.length&&current.rows.every((row,i)=>{
    const b=bars[i];
-   return (b.volumeShares??b.volume)===row.volume&&
+   return (b.volumeShares??b.volume)===row.volume&&(!Object.hasOwn(b,'amount')||b.amount===row.amount)&&
     ['date','open','high','low','close','provider','priceBasis','knownAt','firstObservedAt','priceKnownAt'].every(k=>row[k]===b[k]);
   });
 }
 function currentArchive(stock,root){
  const audit=stock.dataAudit;
- return !audit?.observationHash||matchesArchive(root,stock.symbol,audit.observationHash,audit.observedAt,stock.bars);
+ return !audit?.observationHash||matchesArchive(root,stock.symbol,audit.observationHash,audit.observedAt,stock.bars,audit);
 }
 const archiveError='原观察版本、逐日时间或行情已变化，请重新读取';
 function runDiskOperation(p,{beforeCommit,storage=p.operation==='ledger'?ledgerCache:researchCache,saveScreen,now=Date.now()}={}){
@@ -177,6 +179,8 @@ function withObservationCounts(inputs,stocks){
 function cacheInputs(stocks){
  return stocks.map(s=>({symbol:s.symbol,...(s.dataAudit?.observationHash?{observationHash:s.dataAudit.observationHash}:{}),lastClose:s.bars.at(-1).close,
   priceBasis:s.priceBasis??(s.bars.every(b=>b.priceBasis==='unadjusted')?'unadjusted':null),provider:s.dataAudit?.provider??null,observedAt:s.dataAudit?.observedAt??null,
+  ...(s.dataAudit?.lastAmountStatus?{lastAmount:{status:s.dataAudit.lastAmountStatus,
+   method:s.dataAudit.lastAmountMethod,yuan:s.dataAudit.lastAmountYuan}}:{}),
   ...(s.bars.at(-1).volumeShares!=null?{lastVolumeShares:s.bars.at(-1).volumeShares}:{}),
   from:s.bars[0].date,to:s.bars.at(-1).date,bars:s.bars.length}));
 }

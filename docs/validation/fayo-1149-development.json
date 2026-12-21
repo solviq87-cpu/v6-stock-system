@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 687,
+  "signed": 689,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-44.json": "c6e4426959614fb0d19301044563d6dbd0d6e41fcdd034be5717927220c81378",
     "fayo-1149-signoff-43.json": "c875f9e4553761337f62322158f9f40d40e57bac1e9268439491cdc2a032daec",
     "fayo-1149-signoff-42.json": "6928421ee39046103d990f7ba360bfe2824ca670867fdb35a1805ce5a44f2226",
     "fayo-1149-signoff-41.json": "ec32efd9898833ecb4eea1aa7de3bf698f18db96d59d8af29e628534fff1a232",
@@ -48,8 +49,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 687,
-    "候选完成": 264,
+    "正式签收": 689,
+    "候选完成": 262,
     "已完成开发、等待集成": 124,
     "已完成开发、等待交易时段验证": 10,
     "仍需实际开发": 80,
@@ -640,7 +641,7 @@
       ]
     }
   },
-  "candidateVerified": 264,
+  "candidateVerified": 262,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3959,7 +3960,11 @@
       "workerScopeProof": "fayo-1149-cache-workers.json",
       "frozenLedgerProof": "fayo-1149-frozen-cache-ledger.json",
       "scanClockProof": "fayo-1149-scan-clocks.json",
-      "firstObservationProof": "fayo-1149-scan-observations.json"
+      "firstObservationProof": "fayo-1149-scan-observations.json",
+      "amountCacheProof": [
+        "fayo-1149-cache-amounts.json",
+        "fayo-1149-cache-raw-check.json"
+      ]
     },
     {
       "id": "C32",
@@ -4913,6 +4918,10 @@
       "frozenLedgerProof": "fayo-1149-frozen-cache-ledger.json",
       "scanClockProof": "fayo-1149-scan-clocks.json",
       "firstObservationProof": "fayo-1149-scan-observations.json",
+      "amountCacheProof": [
+        "fayo-1149-cache-amounts.json",
+        "fayo-1149-cache-raw-check.json"
+      ],
       "signoff": "fayo-1149-signoff-31.json"
     },
     {
@@ -4927,7 +4936,11 @@
       ],
       "workerScopeProof": "fayo-1149-cache-workers.json",
       "frozenLedgerProof": "fayo-1149-frozen-cache-ledger.json",
-      "openingLimitProof": "fayo-1149-opening-receipts.json"
+      "openingLimitProof": "fayo-1149-opening-receipts.json",
+      "amountCacheProof": [
+        "fayo-1149-cache-amounts.json",
+        "fayo-1149-cache-raw-check.json"
+      ]
     },
     {
       "id": "FN107",
@@ -4939,6 +4952,10 @@
         "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
       ],
       "workerScopeProof": "fayo-1149-cache-workers.json",
+      "amountCacheProof": [
+        "fayo-1149-cache-amounts.json",
+        "fayo-1149-cache-raw-check.json"
+      ],
       "signoff": "fayo-1149-signoff-10.json"
     },
     {
@@ -4955,6 +4972,10 @@
       "frozenLedgerProof": "fayo-1149-frozen-cache-ledger.json",
       "scanClockProof": "fayo-1149-scan-clocks.json",
       "firstObservationProof": "fayo-1149-scan-observations.json",
+      "amountCacheProof": [
+        "fayo-1149-cache-amounts.json",
+        "fayo-1149-cache-raw-check.json"
+      ],
       "signoff": "fayo-1149-signoff-31.json"
     },
     {
@@ -4969,7 +4990,11 @@
       ],
       "workerScopeProof": "fayo-1149-cache-workers.json",
       "frozenLedgerProof": "fayo-1149-frozen-cache-ledger.json",
-      "openingLimitProof": "fayo-1149-opening-receipts.json"
+      "openingLimitProof": "fayo-1149-opening-receipts.json",
+      "amountCacheProof": [
+        "fayo-1149-cache-amounts.json",
+        "fayo-1149-cache-raw-check.json"
+      ]
     },
     {
       "id": "FN110",
@@ -9582,7 +9607,11 @@
       "basis": "原代码完整待集成",
       "closingLookupEvidence": "fayo-1149-closing-reference.json",
       "paperQuoteOrderProof": "fayo-1149-paper-quote-order.json",
-      "momentumSpeedControl": "fayo-1149-momentum-speed.json"
+      "momentumSpeedControl": "fayo-1149-momentum-speed.json",
+      "amountCacheProof": [
+        "fayo-1149-cache-amounts.json",
+        "fayo-1149-cache-raw-check.json"
+      ]
     },
     {
       "id": "MD08",
@@ -9657,7 +9686,11 @@
       ],
       "closingLookupEvidence": "fayo-1149-closing-reference.json",
       "paperQuoteOrderProof": "fayo-1149-paper-quote-order.json",
-      "momentumSpeedControl": "fayo-1149-momentum-speed.json"
+      "momentumSpeedControl": "fayo-1149-momentum-speed.json",
+      "amountCacheProof": [
+        "fayo-1149-cache-amounts.json",
+        "fayo-1149-cache-raw-check.json"
+      ]
     },
     {
       "id": "MD13",
@@ -9745,13 +9778,15 @@
     },
     {
       "id": "MD20",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构2"
       ],
       "proof": "fayo-1149-price-receipts.json",
       "state": 1,
-      "basis": "双身份三股旧档与原报日线核对前收、涨跌额、涨幅、振幅、交易日与来源，首根无前收显示未知"
+      "basis": "双身份三股旧档与原报日线核对前收、涨跌额、涨幅、振幅、交易日与来源，首根无前收显示未知",
+      "dailyReferenceProof": "fayo-1149-daily-reference.json",
+      "signoff": "fayo-1149-signoff-44.json"
     },
     {
       "id": "MD21",
@@ -9871,10 +9906,12 @@
     },
     {
       "id": "MD33",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-price-receipts.json",
       "state": 1,
-      "basis": "双身份三股旧档与原报日线核对前收、涨跌额、涨幅、振幅、交易日与来源，首根无前收显示未知"
+      "basis": "双身份三股旧档与原报日线核对前收、涨跌额、涨幅、振幅、交易日与来源，首根无前收显示未知",
+      "dailyReferenceProof": "fayo-1149-daily-reference.json",
+      "signoff": "fayo-1149-signoff-44.json"
     },
     {
       "id": "SYS01",

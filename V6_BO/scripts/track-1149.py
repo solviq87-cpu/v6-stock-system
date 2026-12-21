@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-44.json': 'c6e4426959614fb0d19301044563d6dbd0d6e41fcdd034be5717927220c81378',
     'fayo-1149-signoff-43.json': 'c875f9e4553761337f62322158f9f40d40e57bac1e9268439491cdc2a032daec',
     'fayo-1149-signoff-42.json': '6928421ee39046103d990f7ba360bfe2824ca670867fdb35a1805ce5a44f2226',
     'fayo-1149-signoff-41.json': 'ec32efd9898833ecb4eea1aa7de3bf698f18db96d59d8af29e628534fff1a232',
@@ -4962,6 +4963,31 @@ def build():
     for item in result:
         if item['id'] in ('C26','FN083','RT082'):
             item['sectorPickerControl']=picker_file
+    daily_file,daily_check=receipt('daily-reference')
+    daily_files=daily_check['files']
+    require(len(daily_files)==36 and len({x['code'] for x in daily_files})==31
+            and sum(x['comparisons'] for x in daily_files)==3951 and all(x['noAdjacentReference']==1 for x in daily_files),
+            '日线前收独立复算范围变化')
+    amounts_file,amounts_check=receipt('cache-amounts')
+    raw_file,raw_check=receipt('cache-raw-check')
+    require(raw_check['rawRemovalRejected'] and raw_check['ledgerDenied'] and raw_check['rawRowsChecked']==120
+            and [(x['width'],x['kind']) for x in raw_check['views']]==[(w,k) for w in (1440,390) for k in ('cache','disk')]
+            and all(x['evidence']['lastClose']==9.84 and x['evidence']['firstObservations']==dict(sameDay=1,late=119,missing=0)
+                    for x in raw_check['views']),'未复权原档核对异常')
+    require([v['width'] for v in amounts_check['pages']]==[390,1440] and amounts_check['notifications']==0,'成交额验证范围变化')
+    for page in amounts_check['pages']:
+        outcomes=page['results']
+        tx,ths=outcomes['cache-scan']['inputs']
+        require(outcomes['cache-scan']==outcomes['disk-scan'] and tx['symbol']=='000586' and ths['symbol']=='600884'
+                and tx['lastAmount']==dict(status='estimate',method='close-times-volume-estimate',yuan=None)
+                and ths['lastVolumeShares']==22578198 and ths['lastAmount']==dict(status='reported',method='reported',yuan=221017650)
+                and all(outcomes[k]['cleared'] and len(outcomes[k]['denied'])==2 for k in ['cache-ledger','disk-ledger']),
+                '日线实报和估算混用或前复权误入账本')
+    for item in result:
+        if item['id'] in cache_business|{'C31','MD07','MD12'}:
+            item['amountCacheProof']=[amounts_file,raw_file]
+        if item['id'] in ('MD20','MD33'):
+            item['dailyReferenceProof']=daily_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

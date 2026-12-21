@@ -90,6 +90,12 @@ function adaptMemoryResearch(code,k,{cachedAt=0,now=Date.now(),ledger=false}={})
    bar.volumeUnit='lots';bar.sharesPerLot=100;
    bar.volumeShares=m.volumeShares;
    bar.volume=m.volumeShares/100;
+   // Research receipts only. Never feed a reconstructed turnover into the strategy.
+   if(i===rows.length-1&&row.amount!=null){
+    stock.dataAudit.lastAmountStatus=m.amountStatus;
+    stock.dataAudit.lastAmountMethod=typeof m.amountMethod==='string'?m.amountMethod:null;
+    stock.dataAudit.lastAmountYuan=m.amountYuan;
+   }
   }
   if(row.suspended&&(bar.volume!==0||row.tradable))return reject('停牌状态与成交或可交易状态矛盾');
   if(['priceKnownAt','amountKnownAt','statusKnownAt','limitKnownAt','corporateActionKnownAt'].some(key=>
