@@ -69,3 +69,7 @@ V6_BO/data/fast-stock-watch.json*
 /V6_BO/.stocks_snapshot.json.*.bak
 
 /V6_BO/data/exchange-roster/
+
+# Private runtime K-lines, never source or release payloads.
+**/.kline_cache/
+**/research-kline-cache/

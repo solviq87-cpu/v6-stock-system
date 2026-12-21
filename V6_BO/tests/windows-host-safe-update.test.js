@@ -200,6 +200,7 @@ async function realHttpFixture(t){
  for(const[file,value]of Object.entries(source))write(path.join(baseBundle,'payload',file),value);
  write(path.join(baseBundle,'manifest.json'),manifest(OLD,source));
  await runtime.initialize({root,bundle:baseBundle});
+ write(path.join(root,'app/.kline_cache/600000.json'),{fixture:'private-daily-cache'});
  write(path.join(root,'app/private-ledger-fixture.json'),{events:[{id:'synthetic-preserved-event',balance:10000}]});
  const port=await new Promise(resolve=>{const probe=net.createServer();probe.listen(0,'127.0.0.1',()=>{const p=probe.address().port;probe.close(()=>resolve(p));});});
  const host={...runtime,start:(options,control)=>runtime.start(options,{...control,port})};
@@ -214,6 +215,7 @@ test('real Linux runtime performs cold stop, HTTP-verified source switch, preser
  const result=await updater.update({root:f.root,action:'apply'},f.deps);
  assert.equal(result.code,'local-update-installed',JSON.stringify(result));assert.equal(result.verifiedAssets,2);
  assert.equal((await runtime.checkHost({root:f.root})).sourceSha,NEW);
+ assert.deepEqual(json(path.join(f.root,'app/.kline_cache/600000.json')),{fixture:'private-daily-cache'});
  assert.equal(await (await fetch('http://127.0.0.1:'+f.port+'/assets/app.css')).text(),'body{color:cyan}');
  assert.deepEqual(fs.readFileSync(path.join(f.root,'app/private-ledger-fixture.json')),ledger);
 });
@@ -222,6 +224,7 @@ test('real Linux runtime restores the old executable and HTTP resources after po
  const result=await updater.update({root:f.root,action:'apply'},f.deps);
  assert.equal(result.rollback,'restored-previous-executable',JSON.stringify(result));
  assert.equal((await runtime.checkHost({root:f.root})).sourceSha,OLD);
+ assert.deepEqual(json(path.join(f.root,'app/.kline_cache/600000.json')),{fixture:'private-daily-cache'});
  assert.equal(await (await fetch('http://127.0.0.1:'+f.port+'/assets/app.css')).text(),'body{color:blue}');
  assert.equal(json(path.join(f.root,'app/private-ledger-fixture.json')).events[0].id,'synthetic-preserved-event');
 });

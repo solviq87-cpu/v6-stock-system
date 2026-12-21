@@ -3494,6 +3494,16 @@ def build():
     for item in result:
         if item['id'] in ('SYS10','SYS11'):
             item['detachedResearchProof']=detached_file
+    cache_file,inheritance=receipt('cache-inheritance')
+    source_cache=inheritance['source']
+    require(not inheritance['live'] and inheritance['repeatCopies']==0 and len(inheritance['runs'])==2
+            and source_cache['manifestSha256']=='264209170ef88ce2ed3d25c619389c054a0b28a207b878100121afb8255b9725'
+            and source_cache['files']==31 and source_cache['bars']==3131 and source_cache['bytes']==755690
+            and all(r['disk']==r['memory']==31 and not r['providerFetches'] and r['datesAndOhlcMatched']
+                    for r in inheritance['runs']),'日线换目录回读或重复取数不符')
+    for item in result:
+        if item['id'] in ('MD11','MD14','SYS34'):
+            item['cacheInheritanceProof']=cache_file
     pending_file,approval=receipt('pending-fields')
     require(approval['isolatedAccounts'] and not approval['physicalDevice'] and approval['realNotifications']==0
             and approval['staleApplicationRejected'] and approval['anonymousAndViewerDenied']

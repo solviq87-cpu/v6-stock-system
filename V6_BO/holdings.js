@@ -591,24 +591,14 @@ module.exports = function createHoldings(dep) {
   }
 
   // ---------- 行情快照：东财优先，缺资金字段时用同花顺外盘/内盘兜底 ----------
-  // K线：优先用服务端内存/磁盘缓存，没有才现拉一次（30天足够算5日线），拿回来后回填缓存
+  // The host owns persistence. Standalone adapters may only fill memory.
   async function klineOf(code) {
-    const cur = S.klines.get(code);
-    if (cur && cur.rows && cur.rows.length) return cur.rows;
-    const cf = path.join(dir, '.kline_cache', code + '.json');
     try {
-      const k = JSON.parse(fs.readFileSync(cf, 'utf8'));
-      if (k && k.rows && k.rows.length && Date.now() - fs.statSync(cf).mtimeMs < 30 * 60 * 1000) {
-        S.klines.set(code, k); return k.rows;
-      }
-    } catch {}
-    try {
+      if (dep.sharedDailyRows) return await dep.sharedDailyRows(code);
+      const cur = S.klines.get(code);
+      if (cur?.rows?.length) return cur.rows;
       const k = await em.fetchKline(code, 30);
-      if (k && k.rows && k.rows.length) {
-        S.klines.set(code, k);
-        try { fs.writeFileSync(cf, JSON.stringify(k)); } catch {}
-        return k.rows;
-      }
+      if (k?.rows?.length) { S.klines.set(code, k); return k.rows; }
     } catch {}
     return [];
   }

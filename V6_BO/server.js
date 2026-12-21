@@ -546,8 +546,9 @@ const {createInvestmentAssistantRuntime} = require('./src/server/investment-assi
 const {buildAssistantCenter,buildAssistantScheduledReport} = require('./src/core/investment-assistant-center');
 const {DEFAULT_INVESTMENT_ASSISTANT} = require('./src/core/investment-assistant-preferences');
 const CFG_FILE = userSettingsFile(__dirname, 'config.json');
-const KLINE_CACHE = path.join(__dirname, '.kline_cache');
-if (!fs.existsSync(KLINE_CACHE)) fs.mkdirSync(KLINE_CACHE);
+// An explicit volume must already be mounted. Never create an empty replacement
+// on a missing mount or expose market files from the browser's public root.
+const KLINE_CACHE = require('./src/core/kline-directory').cacheDirectory(__dirname,process.env.V6_KLINE_CACHE_DIR);
 // ⛔ 铁律③ 落盘失败不许静默（2026-10-28 数据源轮）：.kline_cache 是全项目 K 线的唯一磁盘落点，
 //    写失败 = 该票 K 线永久停在旧版本，且**没有任何一行日志** —— 运维只看到「K线陈旧」却查不到原因，
 //    正是 at 轮扫过的「空 catch 包着写操作」那一类静默失败（同类已修 6 处，这 4 处是漏网的）。
@@ -10119,25 +10120,15 @@ function bmHist() {
 S.simPushed = S.simPushed || new Map();     // code -> ts（60分钟去重）
 // 取K线：内存 → 磁盘缓存（与精选池共用 .kline_cache）→ 才打接口。
 // 直接用 em.fetchKline 会在限流时把相似股扫描拖死，这里必须走缓存。
+// Both consumers used to write independent 30-row responses over longer files.
+// Keep similarity reads cache-first and leave refresh/retention to klineRows.
+const sharedDailyRows = code => /^\d{6}$/.test(code) && typeof code==='string'
+  ? em.dedup('shared-daily-rows:'+code,()=>klineRows(code))
+  : Promise.resolve([]);
 const _simRows = async code => {
-  const c = S.klines.get(code);
-  if (c && c.rows && c.rows.length) return c.rows;
-  try {
-    const cf = path.join(KLINE_CACHE, code + '.json');
-    if (fs.existsSync(cf)) {
-      const k = JSON.parse(fs.readFileSync(cf, 'utf8'));
-      if (k && k.rows && k.rows.length) { klineSet(code, k); return k.rows; }
-    }
-  } catch {}
-  try {
-    const k = await em.fetchKline(code, 30);
-    if (k && k.rows && k.rows.length) {
-      klineSet(code, k);
-      try { fs.writeFileSync(path.join(KLINE_CACHE, code + '.json'), JSON.stringify(k)); } catch (e) { _klineWriteErr(code, e); }
-      return k.rows;
-    }
-  } catch {}
-  return [];
+  if(typeof code!=='string'||!/^\d{6}$/.test(code))return [];
+  const retained=await klineRows(code,1,{cacheOnly:true,retainDated:true});
+  return retained.length?retained:sharedDailyRows(code);
 };
 // 小并发池：串行拉K线太慢，全并发又容易触发限流
 async function _mapLimit(arr, n, fn) {
@@ -25120,7 +25111,7 @@ function sseSendEdit(evt, data) { _write(SSE_EDIT, evt, data); }
 // privReady 注入：持仓模块据此决定推送里要不要写金额（私密机器人已配 → 写；否则抹掉）
 // isReplica 注入给持仓模块：清空这类"最重操作"的提醒【只由线上实例发】，
 // 副本那一份必须闭嘴（2026-10-06：副本连发导致手机一次操作收到两条）。
-const HD = createHoldings({ fs, path, dir: __dirname, S, em, sseSend, sseSendEdit, pushAll, privReady, isReplica, dataWindow: isDataWindow, isTradingTime, isContinuousTrading,
+const HD = createHoldings({ fs, path, dir: __dirname, S, em, sharedDailyRows, sseSend, sseSendEdit, pushAll, privReady, isReplica, dataWindow: isDataWindow, isTradingTime, isContinuousTrading,
   confirmedPositionContext:()=>({status:'available',positions:require('./src/core/manual-decision-loop').view(manualResearchLedgerDir()).activePositions}),
   newsContext: () => ({...newsEvidenceVisibleState(S).news,evidenceStatus:newsRiskSnapshotView().status}) });
 // ⛔ lc 轮（2026-10-27）：上一行 dataWindow 注入是风控"盘外不推送"闸的唯一开关 —— la/lb 发布时
