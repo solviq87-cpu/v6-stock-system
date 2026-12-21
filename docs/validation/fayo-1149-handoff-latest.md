@@ -4,13 +4,13 @@
 
 ## 交接后增量 · MD07、MD12
 
-首版交接 c754172964e0a685383a311dd19e5e8bcd83facf 之后，修复主源重复时仅保留空标记造成的冲突信息丢失。重复仍不得记为净救回，同时逐条约束较旧、同刻改价、稀疏字段和显式冲突。严格更新且合格的报价可恢复评估。源码和测试仍为下述 market-batch-evidence 两文件。运行 `node scripts/verify_duplicate208.cjs` 可从仓内脱敏数据复核。[14 组顺序、14 组逆序、28 组隔离改价](fayo-1149-duplicate208.json)全部符合预期。腾讯原收包仅注入消费角色测试，未冒充真实主源，保留待集成和五类数字。下一步查新到的真实异源同名册证据，无则直接转研究与风险同批供数。下文 82eba211 包不含本段增量。
+首版交接 c754172964e0a685383a311dd19e5e8bcd83facf 之后，修复主源重复时仅保留空标记造成的冲突信息丢失。重复仍不得记为净救回，同时逐条约束较旧、同刻改价、稀疏字段和显式冲突。严格更新且合格的报价可恢复评估。源码和测试仍为下述 market-batch-evidence 两文件。运行 `node scripts/verify_duplicate208.cjs` 可从仓内脱敏数据复核。[14 组顺序、14 组逆序、28 组隔离改价](fayo-1149-duplicate208.json)全部符合预期。腾讯原收包仅注入消费角色测试，未冒充真实主源，保留待集成和五类数字。下一步查新到的真实异源同名册证据，无则直接转研究与风险同批供数。下文 5091de79 包已包含本段增量，提交后工作树干净，无待回收代码。
 
 ## 直接交给下一账号
 
 > 在 solviq87-cpu/v6-stock-system 的 feat/muse-frontend-wiring-20261218 继续 #1149。先读 AGENTS.md、docs/validation/fayo-1149-handoff-latest.md，核对远端 SHA 和工作树，用 V6_BO/scripts/track-1149.py 核验最新台账。承接下列全部约束。从 MD07、MD12 的剩余真实供数验证和共同研究、风控输入开始，可并行的先做。按原编号和文件划界，整批接入正式产品，真实数据走完双端页面并留证，再更新候选、交接记录和提交。遇到外部条件立即切换其他自主项，不停下来等逐项确认。不要重复启动采集、盘中任务、全套回归或蒸馏。不得合并、部署、交易、真实通知、增加费用、改变正式签收或泄露凭证。
 
-[草稿 PR](https://github.com/solviq87-cpu/v6-stock-system/pull/1149) · [代码与台账锚点 82eba211d1b5cdd8cdbbf8939c70af4a8204df03](https://github.com/solviq87-cpu/v6-stock-system/commit/82eba211d1b5cdd8cdbbf8939c70af4a8204df03) · [上批 f91c10887e05be32b93425b591891b435357466f](https://github.com/solviq87-cpu/v6-stock-system/commit/f91c10887e05be32b93425b591891b435357466f)。本交接提交另附文档及包回执。完整分支头用下列命令读，避免自引用 SHA。82eba211 推送后工作区干净，之前未提交的行情源码、测试、核验器、回执和台账均已入库。无另存待打补丁。原机临时资料见后文。
+[草稿 PR](https://github.com/solviq87-cpu/v6-stock-system/pull/1149) · [代码与台账锚点 82eba211d1b5cdd8cdbbf8939c70af4a8204df03](https://github.com/solviq87-cpu/v6-stock-system/commit/82eba211d1b5cdd8cdbbf8939c70af4a8204df03) · [上批 f91c10887e05be32b93425b591891b435357466f](https://github.com/solviq87-cpu/v6-stock-system/commit/f91c10887e05be32b93425b591891b435357466f)。最新运行代码及台账锚点为 [5091de791c8adde79f4316ec35f054af505dd650](https://github.com/solviq87-cpu/v6-stock-system/commit/5091de791c8adde79f4316ec35f054af505dd650)。本交接提交另附文档及包回执。完整分支头用下列命令读，避免自引用 SHA。82eba211 推送后工作区干净，之前未提交的行情源码、测试、核验器、回执和台账均已入库。无另存待打补丁。原机临时资料见后文。
 
 已有副本先查状态，脏工作区原样保留。新账号需原仓合法读取与该分支推送权限，使用自身 GitHub 认证。若工作区不同，可在新目录执行下列命令。已有副本跳过前两行。
 
@@ -21,7 +21,7 @@ git status --short --branch
 git fetch origin feat/muse-frontend-wiring-20261218
 git rev-parse HEAD FETCH_HEAD
 git log -1 --format=%H -- docs/validation/fayo-1149-handoff-latest.md
-git merge-base --is-ancestor 82eba211d1b5cdd8cdbbf8939c70af4a8204df03 HEAD
+git merge-base --is-ancestor 5091de791c8adde79f4316ec35f054af505dd650 HEAD
 cd V6_BO
 python scripts/track-1149.py
 python scripts/export-1149.py /tmp/fayo1149-export
@@ -103,25 +103,25 @@ python scripts/export-1149.py /tmp/fayo1149-export
 
 ## 运行、验证与回滚
 
-当前包 FAYO-1149-82eba211.zip，SHA256 `9aac0419b591684f580ef8c87134e6f56d96a57db8055f1f280bd43aa377c73f`。[包运行回执](fayo-1149-package206.json)与[原源码隔离回执](fayo-1149-scope205.json)。Linux Node v24.22.3，Chromium 156.0.8078.79。2376 个运行文件和 26 个控制文件。跨机没有附件时在仓库 V6_BO 下执行第一行重建并核新摘要。已有附件从第二行起，核验下载包摘要。仅绑定回环，空闲端口，独立目录。
+当前包 FAYO-1149-5091de79.zip，SHA256 `58ea7208736218259b79a718ac43de738633cf38c5fd0fbccbf763e4c0f93ae2`。[包运行回执](fayo-1149-package208.json)、[上一包](fayo-1149-package206.json)与[原源码隔离回执](fayo-1149-scope205.json)。Linux Node v24.22.3，Chromium 156.0.8078.79。2377 个运行文件和 26 个控制文件。跨机没有附件时在仓库 V6_BO 下执行第一行重建并核新摘要。已有附件从第二行起，核验下载包摘要。仅绑定回环，空闲端口，独立目录。
 
 ```sh
-python scripts/build-windows-host-bundle.py --sha 82eba211d1b5cdd8cdbbf8939c70af4a8204df03 --output /tmp/fayo-rebuilt.zip
-sha256sum -c FAYO-1149-82eba211.sha256
-unzip FAYO-1149-82eba211.zip -d fayo-82eba211
-cd fayo-82eba211/tian-shu-windows-host/payload
+python scripts/build-windows-host-bundle.py --sha 5091de791c8adde79f4316ec35f054af505dd650 --output /tmp/fayo-rebuilt.zip
+sha256sum -c FAYO-1149-5091de79.sha256
+unzip FAYO-1149-5091de79.zip -d fayo-5091de79
+cd fayo-5091de79/tian-shu-windows-host/payload
 TZ=Asia/Shanghai HOST=127.0.0.1 PORT=31149 V6_ISOLATED_BOOT_SMOKE=1 node server.js
 ```
 
-打开 http://127.0.0.1:31149/nova/index.html 或根目录，按首次流程创建隔离身份。烟测模式不启动常驻采集。包不含市场原档、私有账户或口令。未签发，未做 Windows 安装或生产部署。回滚仅停止自己启动的隔离实例，保留配套数据副本，切回独立旧目录和对应数据。上一已核包 6c58159d58d5e7765fcc311975ba3b9be56bcd3a，代码上一版 f91c1088。禁止清库、覆盖在跑实例或重写历史。
+打开 http://127.0.0.1:31149/nova/index.html 或根目录，按首次流程创建隔离身份。烟测模式不启动常驻采集。包不含市场原档、私有账户或口令。未签发，未做 Windows 安装或生产部署。回滚仅停止自己启动的隔离实例，保留配套数据副本，切回独立旧目录和对应数据。上一已核包 82eba211d1b5cdd8cdbbf8939c70af4a8204df03。禁止清库、覆盖在跑实例或重写历史。
 
-* 测试索引见[代码提交检查](https://github.com/solviq87-cpu/v6-stock-system/commit/82eba211d1b5cdd8cdbbf8939c70af4a8204df03/checks)、[历次提交](https://github.com/solviq87-cpu/v6-stock-system/pull/1149/commits)、[回执断言和原号映射](../../V6_BO/scripts/track-1149.py)。82eba211 适用的逐提交证据、逐 SHA、静态门禁、quiescence 工作流、select、smoke 检查通过，merge-history 跳过。CI 条件项按实际执行范围，不能推定全天运行。已有本地测试按根记录及导出包索引继承，未存原始日志的项目不补造。
+* 测试索引见[最新代码检查](https://github.com/solviq87-cpu/v6-stock-system/commit/5091de791c8adde79f4316ec35f054af505dd650/checks)、[代码提交检查](https://github.com/solviq87-cpu/v6-stock-system/commit/82eba211d1b5cdd8cdbbf8939c70af4a8204df03/checks)、[历次提交](https://github.com/solviq87-cpu/v6-stock-system/pull/1149/commits)、[回执断言和原号映射](../../V6_BO/scripts/track-1149.py)。5091de79、82eba211 适用的逐提交证据、逐 SHA、静态门禁、quiescence 工作流、select、smoke 检查通过，merge-history 跳过。CI 条件项按实际执行范围，不能推定全天运行。已有本地测试按根记录及导出包索引继承，未存原始日志的项目不补造。
 * [双端历史核验](fayo-1149-browser-review.md)、[行情覆盖](fayo-1149-rank197.json)、[竞价跟踪](fayo-1149-followup201.json)、[证据回读](fayo-1149-receiver196.json)。本次解包编辑端 1440 和查看端 390，936 条公开原档、34 股、翻页 24 → 34、21 日查档、18 日空、19 日拒绝、迟到响应隔离。早期 check-close-workbench.py 的 measure_wash 在临时 server.js 插桩，版本 37191154dc76。原包未插桩，按 productionSignalVersion 用源码清单及 tick、logSignal、fusedProb 函数独立复算 142c47519ce2，两端一致。除运行版本外回执逐项一致。留档版本不同仅供查阅。
 * 最后统一回归全市场读取、实际评估、正常排除、未判定，故障切源、乱序过期、并发和积压，CPU、内存、存储、网络、长稳、断网与重启、权限和资金安全。真实页面从首次安装、查股、行情、扫描、策略、异动、持仓自选、模拟盘和风控到研究、回测、学习，逐卡对齐指标、评分、证据及原号。最终交付运行包、架构与调用链、继承清单、逐项验收、性能稳定性证据、阻断解除条件、推送 SHA 和回滚记录。未满足前不宣称全绿。
 
 ## 五类完整原号索引
 
-按 82eba211 的原始顺序分组。括号内为该组条数。后续变更从最新已提交台账导出，保持正式签收独立。
+按 5091de79 的原始顺序分组。括号内为该组条数。后续变更从最新已提交台账导出，保持正式签收独立。
 
 ### 1 · 已完成开发及验证（928）
 
