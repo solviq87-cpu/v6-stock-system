@@ -135,9 +135,11 @@ export function liveMatchPageIssue(p){
     return invalid('nextCursor', '游标与本快照或分页位置不符');
   return null;
 }
-function boundRules(x,meta){
+function boundRules(x,meta,ranked){
  const e=x.ruleEvidence;
  if(meta.ruleEvidenceVersion==null)return e==null;
+ // Ranked rows intentionally have a separate scoreStock result.
+ if(!ranked&&x.score!==x.rawScore)return false;
  if(meta.ruleEvidenceVersion!==1||e?.snapshotId!==meta.snapshotId||e.code!==x.code||e.quoteRecordId!==x.quoteRecordId||
    typeof e.risk!=='string'||!e.risk.trim()||typeof e.chip!=='boolean'||typeof e.volume!=='boolean'||
    !Number.isFinite(e.adjustment)||e.adjustment!==x.adjustment||!Number.isFinite(e.cap)||e.cap<=0||
@@ -175,7 +177,7 @@ export function checkedPage(path,meta,p,offset=0){
      !Array.isArray(x.hit)||new Set(x.hit.map(h=>Number(h.id))).size!==x.hit.length||
      x.hit.some(h=>!(/^[1-6]$/.test(h.id)&&h.text)||x.unknown.includes(Number(h.id)))))
   throw Error('收盘扫描证据或分页不一致');
- if(p.scan.ruleEvidenceVersion!==meta.ruleEvidenceVersion||p.items.some(x=>!boundRules(x,meta)))
+ if(p.scan.ruleEvidenceVersion!==meta.ruleEvidenceVersion||p.items.some(x=>!boundRules(x,meta,ranked)))
   throw Object.assign(Error('量化判据与证券、报价或批次不符'),{code:'CLOSE_RULE_EVIDENCE'});
  if(!ranked){
   checkRuleWindow(p,p.items);

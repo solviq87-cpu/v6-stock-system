@@ -196,6 +196,12 @@ test('six-rule reasons require the original security, batch, quote, verdict and 
    excludedByPolicy:0,invalidHistory:0,missingHistory:0,missingCapital:0}};
  const meta=summary(scan),path='/api/v6/matches',receipt=page(scan,'matches');
  assert.equal(checkedPage(path,meta,receipt).items[0].ruleEvidence.code,item.code);
+ const mixed=structuredClone(receipt);
+ mixed.items[0].score++;
+ assert.throws(()=>checkedPage(path,meta,mixed),{code:'CLOSE_RULE_EVIDENCE'});
+ const independent=page(scan,'scores');
+ independent.items[0].score++;
+ assert.equal(checkedPage('/api/strategy/dashboard',meta,independent).items[0].score,independent.items[0].score);
  for(const change of [r=>{r.snapshotId='b'.repeat(24);},r=>{r.code='000000';},r=>{r.quoteRecordId='f'.repeat(64);},
   r=>r.reasons.pop(),r=>{r.reasons.find(x=>x.state==='unknown').state='miss';},
   r=>{r.reasons.find(x=>x.state==='hit').reason='changed';},r=>{r.risk='';},r=>r.adjustment++]){

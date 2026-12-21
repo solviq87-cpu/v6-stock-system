@@ -20,7 +20,15 @@ def verify(browser,base,password,root):
             p.goto(base+'/nova/index.html#/opportunities/quant',wait_until='domcontentloaded')
         quant=q.value.json()
         print(role,quant.get('count'),quant.get('status'),flush=True)
-        expect(p.locator('[data-quant-coverage="quant"]')).to_be_visible()
+        panel=p.locator('[data-quant-coverage="quant"]')
+        expect(panel).to_be_visible()
+        expect(panel).to_contain_text(quant['snapshotId'])
+        checksum=quant.get('matchArchiveChecksum')
+        if quant['archiveStatus']=='saved':
+            assert checksum and len(checksum)==64
+            expect(panel).to_contain_text(checksum)
+        else:
+            assert checksum is None
         p.goto(base+'/nova/index.html#/opportunities/all',wait_until='domcontentloaded')
         directory=p.locator('.fy-signal-directory').first
         directory.locator('summary').first.click()
@@ -39,7 +47,8 @@ def verify(browser,base,password,root):
         button=p.get_by_role('button',name='加载下一页',exact=True)
         cards=p.locator('.fy-pool-board .fy-stock-card[data-code]')
         while True:
-            assert data['snapshotId']==first['snapshotId'] and data['offset']==len(items)
+            assert data.get('matchArchiveChecksum')==checksum
+            assert data['snapshotId']==quant['snapshotId']==first['snapshotId'] and data['offset']==len(items)
             assert data['scanCoverage']==c and data['items'] and data['totalStocks']==first['totalStocks']
             items.extend(data['items'])
             pages.append(len(data['items']))
@@ -73,7 +82,7 @@ def verify(browser,base,password,root):
         expect(p.locator('[data-quant-coverage="matches"]')).to_contain_text(first['snapshotId'])
         sample=items[0]['code']
         paths.append(dict(role=role,width=p.viewport_size['width'],at=int(time.time()*1000),directory=True,aggregate=True,
-            pages=pages,snapshot=first['snapshotId'],asOf=first['asOf'],coverage=c,count=len(items),signals=first['totalSignals'],
+            pages=pages,archiveStatus=quant['archiveStatus'],matchArchiveChecksum=checksum,snapshot=first['snapshotId'],asOf=first['asOf'],coverage=c,count=len(items),signals=first['totalSignals'],
             text=text,example=rendered[sample],codes=[x['code'] for x in items],
             digest=hashlib.sha256(json.dumps([[x['code'],x['price'],x['quoteAt'],x['hit']] for x in items],sort_keys=True).encode()).hexdigest()))
     assert not events.read_text()

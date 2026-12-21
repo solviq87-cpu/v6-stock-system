@@ -16119,6 +16119,7 @@ async function quantPicksScan(opts = {}) {
       if(persist&&Date.now()>archiveUntil)return false;
       return staged?.size?commitScanScores(staged,batchCurrent):batchCurrent();
     };
+    let matchPublication;
     if (board === 'all' && session.trading) {
       const published = v6MatchesSnapshotStore.publish({ items: uniq, asOf: now,
         totalScanned, board, persist, evidence: { hotSectorsReady,scanCoverage } },activate);
@@ -16127,8 +16128,11 @@ async function quantPicksScan(opts = {}) {
         throw Error(published.error);
       }
       if(!batchCurrent())return awaitingBatch();
+      matchPublication={snapshotId:published.snapshotId,archiveStatus:published.archiveStatus,
+        ...(published.matchArchiveChecksum?{matchArchiveChecksum:published.matchArchiveChecksum}:{})};
     }else if(!activate())return awaitingBatch();
     const data = {
+      ...matchPublication,
       asOf: now,
       stockSnapshotAt:scanCoverage.stockSnapshotAt,stockSnapshotVersion:scanCoverage.stockSnapshotVersion,
       board,

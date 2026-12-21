@@ -222,6 +222,7 @@ test('SYS42 store rejects modified rows and preserves unreadable files across a 
  const errors=[],held=createV6MatchesSnapshotStore({file,onError:e=>errors.push(e)});
  assert.equal(held.page().archiveStatus,'read-failed');
  assert.equal(held.publish(args).ok,true);
+ assert.equal(held.page().matchArchiveChecksum,undefined);
  assert.match(matchScopeText(held.page()),/保存失败/);
  assert.equal(fs.readFileSync(file,'utf8'),bad);
  assert.deepEqual(errors,['v6-matches-display-snapshot-read','v6-matches-display-snapshot-write']);
@@ -269,4 +270,31 @@ test('rank duration is inclusive, never renewed by page load or a contradictory 
  }
  assert.equal(quantResearchClock(p,at).state,'unknown');
  assert.equal(quantResearchClock({scanCoverage:{}},at),null);
+});
+
+test('FLOW03 saved list checksum survives restart without reviving the old cursor or leaking into a new scan',t=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'matches-id-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const file=path.join(root,'matches.json');
+ const store=createV6MatchesSnapshotStore({file});
+ const args={items:mk(3),asOf:1794299400000,totalScanned:3,board:'all'};
+ const published=store.publish(args),first=store.page({limit:1});
+ const {checksum,...body}=JSON.parse(fs.readFileSync(file));
+ assert.equal(checksum,crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex'));
+ assert.equal(first.snapshotId,published.snapshotId);
+ for(const r of [published,first,store.page({limit:1,cursor:first.nextCursor})]){
+  assert.equal(r.matchArchiveChecksum,checksum);
+  assert.equal(r.archiveStatus,'saved');
+ }
+ const restored=createV6MatchesSnapshotStore({file});
+ assert.equal(restored.page().matchArchiveChecksum,checksum);
+ assert.equal(restored.page({cursor:first.nextCursor}).status,'snapshot-changed');
+ assert.equal(restored.publish(args,()=>false).status,'withdrawn');
+ assert.equal(restored.page().matchArchiveChecksum,checksum);
+ const memory=restored.publish({...args,persist:false,asOf:args.asOf+1});
+ assert.equal(memory.archiveStatus,'memory-only');
+ assert.equal(memory.matchArchiveChecksum,undefined);
+ assert.equal(restored.page().matchArchiveChecksum,undefined);
+ assert.equal(createV6MatchesSnapshotStore({file}).page().matchArchiveChecksum,checksum);
 });

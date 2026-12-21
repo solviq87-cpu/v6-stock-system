@@ -1658,11 +1658,13 @@ export function renderOpportunities(route,ctx) {
     const c=data.scanCoverage;
     const reconciled=reconciledQuantStages(c)&&c.evaluated===data.totalScanned;
     const identity=typeof c.stockSnapshotVersion==='string'&&/^[a-f0-9]{64}$/.test(c.stockSnapshotVersion)?c.stockSnapshotVersion:null;
-    summaryView.append(h('details',{class:'fy-details','data-quant-coverage':active[0]},
+    summaryView.append(h('details',{class:'fy-details','data-quant-coverage':active[0],style:'overflow-wrap:anywhere'},
      h('summary',{},'六条件扫描依据与排除 · '+(reconciled?'已评估 '+c.evaluated+' 只':'分母待核对')),
      h('p',{},'行情批次 '+(identity||'待核验')+' · 取得 '+dateTime(c.stockSnapshotAt)),
      Number.isSafeInteger(c.baseResearchUntil)&&h('p',{},'本批基础研究有效至 '+dateTime(c.baseResearchUntil)+'，到期后仅供历史核对。'),
      data.snapshotId&&h('p',{},'扫描快照 '+data.snapshotId+' · 计算 '+dateTime(data.asOf)),
+     ['saved','restored'].includes(data.archiveStatus)&&/^[a-f0-9]{64}$/.test(data.matchArchiveChecksum)&&
+      h('p',{},'六条件名单归档摘要 '+data.matchArchiveChecksum),
      reconciled&&h('p',{},'收到 '+c.receivedRows+' 行 · 规则排除 '+c.excludedByPolicy+' · 板块范围外 '+c.outsideBoard+
       ' · 名册外 '+c.excludedOutsideListing+' · 缺日线 '+c.missingHistory+' · 日线校验未通过 '+c.invalidHistory),
      reconciled&&h('p',{},'标识无效 '+c.invalidIdentifiers+' · 重复 '+c.duplicateRows+' · 代码冲突 '+c.ambiguousSymbols+' · 行情无效 '+c.invalidQuote),
@@ -2059,7 +2061,7 @@ export function checkMatchPage(data,offset){
 }
 function sameScan(previous,next){
  return !!previous?.snapshotId&&['source','scope','kind','snapshotId','snapshotDay','asOf','totalScanned','totalStocks',
-  'totalSignals','matchListComplete','completeForScope','limit'].every(key=>previous[key]===next[key])&&
+  'totalSignals','matchListComplete','completeForScope','limit','matchArchiveChecksum'].every(key=>previous[key]===next[key])&&
   JSON.stringify(previous.coverage)===JSON.stringify(next.coverage)&&
   JSON.stringify(previous.scanCoverage)===JSON.stringify(next.scanCoverage)&&
   JSON.stringify(previous.scan?.ruleCoverage)===JSON.stringify(next.scan?.ruleCoverage);

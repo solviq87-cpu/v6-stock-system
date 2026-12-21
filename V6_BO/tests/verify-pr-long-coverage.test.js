@@ -75,3 +75,34 @@ test('matrix overflow requires an identical full merge range and official exact 
   assert.deepEqual(read.sort(),commits);assert.equal(result.passed,mode==='ok'?count:count-1);
  }
 });
+
+test('long PR defers expensive reads until the push completes, then rechecks every SHA including the head',async()=>{
+ const {auditUntilReady}=require('../scripts/verify-pr-commit-statuses');
+ for(const failure of ['none','old','changed-head-status','timeout']){
+  const {github,read,commits}=fixture(394,{failed:failure==='old'?41:undefined});
+  const pr=(await github.rest.pulls.get()).data;
+  const original=github.rest.repos.listCommitStatusesForRef;
+  let probes=0;
+  github.rest.repos.listCommitStatusesForRef=async args=>{
+   const result=await original(args);
+   if(args.ref===pr.head.sha){
+    probes++;
+    if(probes<=2||failure==='timeout')return {data:[]};
+    if(probes>3&&failure==='changed-head-status')result.data[0].state='failure';
+   }
+   return result;
+  };
+  const r=await auditUntilReady({github,owner,repo,pr,maxAttempts:3,wait:async()=>{
+   assert.deepEqual(read,Array(probes).fill(pr.head.sha));
+  }});
+  assert.equal(r.ok,failure==='none');
+  if(failure==='timeout'){
+   assert.ok(r.timedOut);assert.equal(r.checked,1);assert.equal(r.passed,0);assert.equal(r.total,394);
+   assert.equal(read.length,3);
+  }else{
+   assert.equal(r.checked,394);assert.equal(probes,4);
+   assert.deepEqual(read.slice(3).sort(),commits);
+   if(!r.ok)assert.equal(r.failures[0].reason,'failed-smoke-status');
+  }
+ }
+});

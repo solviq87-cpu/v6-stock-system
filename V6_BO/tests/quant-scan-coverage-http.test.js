@@ -581,6 +581,18 @@ test('six-rule profit evidence retains precise units, zero and missing after res
  `,9);
  const reply=(await f.request('/api/quant-picks?board=all&max=50','POST',{})).body;
  const stored=createV6MatchesSnapshotStore({file:path.join(f.tmp,'data','v6-matches-display-snapshot.json')}).page({limit:50});
+ const matches=(await f.request('/api/v6/matches')).body;
+ assert.equal(reply.archiveStatus,'saved');
+ assert.match(reply.matchArchiveChecksum,/^[a-f0-9]{64}$/);
+ assert.equal(reply.snapshotId,matches.snapshotId);
+ assert.notEqual(reply.snapshotId,stored.snapshotId);
+ for(const publication of [matches,stored]){
+  assert.equal(publication.matchArchiveChecksum,reply.matchArchiveChecksum);
+  assert.equal(publication.asOf,reply.asOf);
+  assert.deepEqual(publication.scanCoverage,reply.scanCoverage);
+  const decisions=data=>data.items.map(x=>[x.code,x.quoteAt,x.price,x.score,x.hit.map(h=>[String(h.id),h.text])]);
+  assert.deepEqual(decisions(publication),decisions(reply));
+ }
  for(const output of [reply,stored]){
   const rows=output.items.slice().sort((a,b)=>a.code.localeCompare(b.code));
   assert.equal(rows.length,9);

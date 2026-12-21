@@ -1271,6 +1271,25 @@ def build():
             and any(r['state']=='unknown' and r['reason'] for r in reason97['sample']['ruleEvidence']['reasons'])
             and [(r['role'],r['kind'],r['retained'],r['restored']) for r in reason97['recovery']]==
                 [('edit','matches',50,100),('view','quant',50,100)],'六条件、风险调整、跨池凭证或中断续读不符')
+    publication_file,publication=receipt('match-publication')
+    sample=reason97['sample']
+    rules=sample['ruleEvidence']
+    require(reason97['day']==pool['day']==sample['tradeDate']
+            and rules['snapshotId']==reason97['snapshot']==pool['snapshotId']
+            and reason97['counts']==pool['counts'] and rules['code']==sample['code']=='688049'
+            and sample['historicalOnly'] and not sample['decisionUsable']
+            and [(str(r['id']),r['reason']) for r in rules['reasons'] if r['state']=='hit']
+                ==[(h['id'],h['text']) for h in sample['hit']]
+            and [r['id'] for r in rules['reasons'] if r['state']=='unknown']==sample['unknown']
+            and sample['rawScore']==sample['score']==20*len(sample['hit'])+sample['pct']+rules['adjustment']
+            and all(r['crossPoolIdentity'] and r['mismatchedCursorRejected']
+                    and all(sample[k]==r['sample'][k] for k in ('code','price','quoteSource','quoteAt',
+                            'receivedAt','quoteRecordId','hit','unknown')) for r in pool['roles'].values()),
+            'FLOW03 真实收盘判断与入池原件不同批或口径不一致')
+    require(publication['realMarket'] is False and publication['scope']=='engineering-fixture'
+            and [(r['role'],r['width'],r['route'],r['matched']) for r in publication['views']]==[
+                (role,width,route,True) for role,width in [('edit',1440),('view',390)] for route in ('quant','matches')],
+            'FLOW03 重启归档对照不可替代真实盘中冻结凭据')
     trend_file,trend98=receipt('trend-scan')
     tr=trend98['record']
     pub=tr['basis']['publication']
@@ -3805,6 +3824,11 @@ def build():
     for item in result:
         if item['id'] in ('STR02','STR03','STR07'):
             item['historicalScanCoverageOnly']=holding_file
+    for item in result:
+        if item['id']=='FLOW03':
+            item['historicalDecisionToPool']=[reasons_file,pool_file]
+            item['engineeringPublication']=publication_file
+            item['basis']='688049 收盘判断与两池同批同凭证。原发布编号、归档摘要及重启已做工程核验，仍需自然盘中冻结原件'
     whole=dict(read=sum(v=='已读取' for v in observed['routes'].values()),
                exactFields=sum(r[3]=='ok' for r in observed['fields']))
     require(whole==observed['totals'],'单次总计与页面不符')

@@ -10067,7 +10067,12 @@
       "signed": false,
       "reviewProof": "fayo-1149-pool-workspaces.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "688049 收盘判断与两池同批同凭证。原发布编号、归档摘要及重启已做工程核验，仍需自然盘中冻结原件",
+      "historicalDecisionToPool": [
+        "fayo-1149-scan-reasons.json",
+        "fayo-1149-pool-workspaces.json"
+      ],
+      "engineeringPublication": "fayo-1149-match-publication.json"
     },
     {
       "id": "FLOW04",

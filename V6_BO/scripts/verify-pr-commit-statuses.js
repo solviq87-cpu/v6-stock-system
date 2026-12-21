@@ -40,7 +40,7 @@ async function getJobs(github,args){
  return jobs;
 }
 async function audit(options){return auditOnce(options);}
-async function auditOnce({github,owner,repo,pr},previous){
+async function auditOnce({github,owner,repo,pr},previous,waitForPush=false){
  ensure(github&&github.rest,'github-read-client-missing');
  ensure(owner==='solviq87-cpu'&&repo==='v6-stock-system','repository-mismatch');
  ensure(pr&&Number.isSafeInteger(pr.number)&&pr.number>0&&HASH.test(pr.head?.sha||'')&&HASH.test(pr.base?.sha||''),'invalid-pr-identity');
@@ -53,6 +53,15 @@ async function auditOnce({github,owner,repo,pr},previous){
  }
  const live=await current(), n=live.commits;
  ensure(Number.isSafeInteger(n)&&n>0,'invalid-pr-commit-count');
+ // A long PR can spend most of its REST allowance before reaching the
+ // concurrently launched push. While it is pending check only that head.
+ // The probe cannot grant coverage. Once ready, start a fresh full audit
+ // including the head, and check both refs again before reporting success.
+ if(waitForPush&&n>250&&(!previous||previous.waitingForHead)){
+   const probe=await auditReceipts({github,owner,repo,shas:[pr.head.sha]});
+   if(!probe.ok)return {...probe,total:n,waitingForHead:true};
+   previous=undefined;
+ }
  const commits=await readPages(async page=>{
    if(n<=250){
      const {data}=await github.rest.pulls.listCommits({...params,per_page:PAGE_SIZE,page});
@@ -133,7 +142,7 @@ async function auditUntilReady({maxAttempts=21,pollIntervalMs=15000,wait=ms=>new
  ensure(Number.isSafeInteger(pollIntervalMs)&&pollIntervalMs>=0&&pollIntervalMs<=15000&&typeof wait==='function','invalid-coverage-wait');
  let previous;
  for(let attempt=1;attempt<=maxAttempts;attempt++){
-   const result=await auditOnce(options,previous);
+   const result=await auditOnce(options,previous,true);
    previous=result;
    if(result.ok||result.failures.some(failure=>!failure.retryable))return {...result,attempts:attempt};
    if(attempt===maxAttempts)return {...result,attempts:attempt,timedOut:true};

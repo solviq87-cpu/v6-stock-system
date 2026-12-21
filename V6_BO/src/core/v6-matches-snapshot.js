@@ -92,7 +92,10 @@ function frozenScanDay(coverage,asOf,rows){
 }
 function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
   let active=null,restoring=false,archiveStatus='memory-only',readFailed=false;
-  let priorDigest=null;
+  // Cursor IDs rotate on restart. Only a successfully persisted or verified
+  // v2 body can link a pool publication across process lifetimes.
+  let priorDigest=null,archiveChecksum=null;
+  const archiveReceipt=()=>({archiveStatus,...(archiveChecksum?{matchArchiveChecksum:archiveChecksum}:{})});
   function guardArchive(){
     // writePrivateSettings links a verified rollback copy before this hook.
     // Refuse to replace a file modified outside the active store.
@@ -151,24 +154,25 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
     if(beforeActivate!==undefined&&beforeActivate()!==true)
       return {ok:false,status:'withdrawn',error:'行情已更新，保留上一批快照'};
     active=snapshot;
-    if(!restoring)archiveStatus='memory-only';
+    if(!restoring){archiveStatus='memory-only';archiveChecksum=null;}
     if(file&&!restoring&&persist){
       try{
         if(readFailed)throw Error('preserve unreadable snapshot');
         const body={schemaVersion:2,asOf,totalScanned,rows,
           evidence:{hotSectorsReady:evidence.hotSectorsReady===true,scanCoverage}};
-        const text=JSON.stringify({...body,checksum:archiveDigest(body)});
+        const checksum=archiveDigest(body),text=JSON.stringify({...body,checksum});
         if(Buffer.byteLength(text)>MAX_ARCHIVE_BYTES)throw Error('snapshot too large');
         fs.mkdirSync(path.dirname(file),{recursive:true});
         require('../server/settings-paths').writePrivateSettings(file,text,{beforeRename:guardArchive});
         priorDigest=digest(text);
+        archiveChecksum=checksum;
         archiveStatus='saved';
       }catch{
         archiveStatus='save-failed';
         onError('v6-matches-display-snapshot-write');
       }
     }
-    return {ok:true,snapshotId:snapshot.id,totalStocks:rows.length,totalSignals:snapshot.totalSignals};
+    return {ok:true,snapshotId:snapshot.id,...archiveReceipt(),totalStocks:rows.length,totalSignals:snapshot.totalSignals};
   }
   function page({limit=50,cursor=''}={}){
     const readAt=Date.now();
@@ -196,7 +200,7 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
     const hasMore=end<active.rows.length;
     const nextCursor=hasMore?Buffer.from(active.id+':'+end).toString('base64url'):null;
     return {
-      ok:true,source:'quant-picks-scan',scope:active.scope,archiveStatus,
+      ok:true,source:'quant-picks-scan',scope:active.scope,...archiveReceipt(),
       matchListComplete:true,completeForScope:active.scanCoverage?.completeForScope===true,liveCertified:false,
       scanCoverage:active.scanCoverage,
       coverage:active.coverage,
@@ -218,6 +222,7 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
       restoring=true;
       const result=publish({items:data.rows,asOf:data.asOf,totalScanned:data.totalScanned,board:'all',evidence:data.evidence||{}});
       if(!result.ok)throw Error('invalid snapshot records');
+      if(data.schemaVersion===2)archiveChecksum=checksum;
     }catch(error){
       if(error.code!=='ENOENT'){
         readFailed=true;
