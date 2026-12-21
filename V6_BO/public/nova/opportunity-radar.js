@@ -102,6 +102,14 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
  const historyDate=h('input',{type:'date','aria-label':'雷达历史日期'});
  const receiverUrl=day=>'/api/opportunity-radar/receiver'+(day?'?day='+encodeURIComponent(day):'');
  const receipt=h('p',{class:'fy-muted',role:'status'});
+ // Editing the date invalidates a pending history read even before
+ // the next submit. Save only the date actually displayed for restoration.
+ historyDate.addEventListener('input',()=>{
+  if(!loadingHistory)return;
+  historyRequest++;loadingHistory=false;
+  receipt.textContent='日期选择已变化，仍显示 '+(historyData?.day||ctx.state?.opportunityRadar?.day||'原快照');
+  paint();
+ });
  function returnToday(){
   pinned=false;historyRequest++;loadingHistory=false;historyDate.value='';historyData=null;
   remember();receipt.textContent='';paint();syncArchiveDay?.();
@@ -116,7 +124,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
    if(ticket!==historyRequest||ctx.signal?.aborted)return;
    const result=checkedRadarResult(reply,day);
    if(!result)throw Error('归档日期、记录或接收设置无法核对。');
-   historyData=result;receipt.textContent='';syncArchiveDay?.();return true;
+   historyData=result;remember();receipt.textContent='';syncArchiveDay?.();return true;
   }catch(e){if(ticket===historyRequest&&!ctx.signal?.aborted){
     historyDate.value=historyData?.day||'';remember();
     receipt.textContent=day+' 查询失败，仍显示 '+(historyData?.day||ctx.state?.opportunityRadar?.day||'原快照')+' · '+e.message;
@@ -276,7 +284,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
  function remember(){
   // Route-local UI preferences only. Original evidence is always read again
   // through the authorized API; logout clears the existing shared view memory.
-  if(viewMemory&&!pinned)viewMemory.opportunityRadar={search,category:selected,order:order.value,shown,day:historyDate.value};
+  if(viewMemory&&!pinned)viewMemory.opportunityRadar={search,category:selected,order:order.value,shown,day:historyData?.day||''};
  }
  const more=button('显示更多雷达记录',()=>{shown+=24;remember();paint();});(preview?content:host).append(more);
  category.addEventListener('change',()=>{selected=category.value;remember();paint();});order.addEventListener('change',()=>{remember();paint();});

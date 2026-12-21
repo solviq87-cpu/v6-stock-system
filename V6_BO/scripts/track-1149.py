@@ -2278,8 +2278,22 @@ def build():
               pairs203[x['digest']]['recordedAt']<=d203['cutoff'] and '1 类策略 · 同类不重复计票' in x['display']
               and all(x[k]==pairs203[x['digest']][k] for k in ['rules','revision','code'])
               for x in p['evidence']) for p in d203['paths']),'原雷达同类分组与双端复核不符')
+    file205,d205=receipt('scope205')
+    require(d205['day']=='2026-12-21' and d205['records']==936 and d205['unchanged']
+            and not d205['live'] and not d205['pushCalls'] and re.fullmatch('[a-f0-9]{64}',d205['digest'])
+            and [(p['role'],p['width']) for p in d205['paths']]==[('edit',1440),('view',390)],
+            '雷达两端真实记录及只读范围不符')
+    for path205 in d205['paths']:
+        require(path205['original']!=path205['active'] and all(
+                 re.fullmatch('live-signal-v3:complete:[a-f0-9]{64}',path205[k]) for k in ('active','original'))
+                and path205['prior']=='2026-12-18' and path205['priorRows']==0 and path205['holiday']==400 and path205['lateRejected']
+                and len(path205['rows'])==len({r['code'] for r in path205['rows']})==34 and
+                all(re.fullmatch('[a-f0-9]{64}',r['root']) and r['revision']>0 for r in path205['rows'])
+                and all(path205[k]==d205['paths'][0][k] for k in ('active','original','rows')),
+                '雷达日期隔离、原版本及运行版本读回不符')
     batch={}
     for ids,file,reason in [
+        (['R06','R09'],file205,'双身份读取原公开档案 936 条、34 只，分页核对留档和运行策略版本不同，旧版不作当前确认。交易日切换、周末拒绝、返回原页和迟到回包隔离实测。未计盘中八项。'),
         (['R14','R15'],file202,'承接原盘中队列与 13 只含信号档案，双端在同页通过原事件流观察处理中和清空，分列入口实算、规则核对和处理数量。历史批次重读，未计即时确认、盘中八项或通知送达。'),
         (['POOL08'],file198,'双角色目录和聚合实操，核对原扫描 5582 行、61 只实评及 11 条历史异动依据与风险，2969 只缺日线未作排除。回放补基准不计实时信号。'),
         (['EV02'],file198,'承接收盘逐条核验，双端另核同日盘中原档 30 只各 14 条，16 只通过、13 只待判、002045 四连板排除。原快照另有 27 只无明细，不倒填。'),
@@ -2900,7 +2914,7 @@ def build():
     partial.update(dict.fromkeys(['FD225','FD226','FD234','FD235','EV08'],file193))
     partial.update(dict.fromkeys(['FN005','POOL04'],file200))
     partial.update(dict.fromkeys(['REPORT05','MD13'],file194))
-    partial['R09']=file191
+    partial.update(dict.fromkeys(['R06','R09'],file205))
     partial['R16']=file203
     partial.update(dict.fromkeys(['POOL22','FD116'],file189))
     refs = reference_index(tasks)

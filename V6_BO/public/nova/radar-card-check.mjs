@@ -53,6 +53,12 @@ function validRadar(data){
 // A blocked same-price review describes the rule result, not the archive
 // request. Keep every other status and all simulation checks intact.
 function acceptedRadarRow(row,selectedDay){
+ // The envelope day is insufficient if the row belongs to another session.
+ const sameDay=t=>t==null||stamp(t)&&chinaDay(t)===selectedDay;
+ if(![row.firstDiscoveredAt,row.firstQuoteAt,row.observedAt,row.currentQuoteAt,row.lastConfirmedAt,
+       row.confirmedQuote?.quoteAt].every(sameDay)||
+    row.sourceConclusions!=null&&(!Array.isArray(row.sourceConclusions)||row.sourceConclusions.some(x=>
+     !record(x)||![x.firstDiscoveredAt,x.firstQuoteAt,x.observedAt].every(sameDay))))return false;
  const review=row.publicStrategyReview,c=review?.confluence;
  if(c?.status!=='blocked')return !rejected(row);
  if(review.schemaVersion!==1||review.scope!=='original-public-journal-strategy-review'||

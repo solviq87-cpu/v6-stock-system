@@ -454,6 +454,8 @@ test('receiver readback validates the dated archive, nonempty and unknown rows a
  const result=read();
  assert.equal(result.total,1);
  assert.equal(check(result),result);
+ for(const field of ['observedAt','firstQuoteAt','firstDiscoveredAt','currentQuoteAt','lastConfirmedAt'])
+  assert.equal(check({...result,items:[{...result.items[0],[field]:base-86400000}]}),null);
  assert.ok(check({...empty,revision:'0|'}));
  const frame=base+'|'+result.items.map(x=>x.rootSignalId+'/'+x.revision).join(',');
  assert.ok(check({...result,revision:frame}));
@@ -537,7 +539,7 @@ test('R06 previous close on the dashboard never evicts an active confirmation or
  const source=fs.readFileSync(require.resolve('../server.js'),'utf8');
  const functions=source.slice(source.indexOf('let _opportunityRadar ='),source.indexOf('let _opportunityStudy,'));
  const context={require:require('node:module').createRequire(require.resolve('../server.js')),process:{env:{V6_SIGNAL_EVIDENCE_DIR:f.root}},
-  isReplica:()=>false,PUSH_LOG:[],S:{loop:{monitor:{checkedAt:base}}},INTRADAY:{buf:new Map(),parts:[]},
+  productionSignalVersion:()=>'live-signal-v3:complete:'+'b'.repeat(64),isReplica:()=>false,PUSH_LOG:[],S:{loop:{monitor:{checkedAt:base}}},INTRADAY:{buf:new Map(),parts:[]},
   participationQuotes:()=>({stock:quote(base)})};
  require('node:vm').runInNewContext(functions,context);
  const writer=createOpportunityRadar({...f,canWrite:()=>true});
@@ -586,4 +588,18 @@ test('read acknowledgement binds every requested signal version independently of
   [{...row,readVersion:id+':4'}],[{...row,rootSignalId:'b'.repeat(64)}]])assert.equal(check(items),false);
  assert.equal(check([row],[]),false);
  assert.equal(check([row],[mark,{...mark,id:'b'.repeat(64)}]),false);
+});
+test('R09 only the loaded complete strategy version can confirm a public rule',t=>{
+ const active='live-signal-v3:complete:'+'a'.repeat(64);
+ for(const version of [active,active.replace(/a+$/,'b'.repeat(64)),active.replace('complete','partial')]){
+  const f=fixture(t),radar=createOpportunityRadar({...f,canWrite:()=>true,activeVersion:active});
+  const q=quote(base);
+  radar.observe({observations:[{...q,ts:base,type:'市场观察',publicMarketDiscovery:true,
+   strategyVersion:version,matchedStrategies:[{id:'radar/market-discovery',label:'市场观察'}]}],quotes:[q]});
+  const row=radar.view({day,quotes:[q]}).items[0];
+  assert.equal(row.currentValid,version===active);
+  assert.equal(row.publicStrategyReview.currentAlignedRuleCount,Number(version===active));
+  assert.equal(row.strategyVersion,version);
+  assert.equal(row.publicStrategyReview.activeVersion,active);
+ }
 });

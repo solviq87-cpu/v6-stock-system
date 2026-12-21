@@ -258,6 +258,16 @@ export function strategyReadout(row,d,now){
  }
  const f=r.familyReview;
  const lines=[];
+ if(Object.hasOwn(r,'versionState')){
+  const source=row.sourceConclusions.find(x=>x.scope==='public');
+  const full=v=>typeof v==='string'&&/^live-signal-v3:complete:[a-f0-9]{64}$/.test(v);
+  const original=source?.strategyVersion,loaded=r.activeVersion;
+  const same=full(original)&&full(loaded)?(original===loaded?'same':'different'):'unknown';
+  if(r.versionState!==same||same!=='same'&&aligned.length)return unknown;
+  const tag=v=>full(v)?v.slice(-64,-52):'待核验';
+  lines.push('留档策略 '+tag(original)+' · 运行策略 '+tag(loaded)+' · '+
+    (same==='same'?'版本一致':same==='different'?'版本不同，仅查原档':'版本待核验'));
+ }
  if(f!=null){
   const first=r.rules[0];
   if(f.rankingModified!==false||f.ruleCount!==r.rules.length||f.ruleCount<2||!count(f.distinctFamilies)||

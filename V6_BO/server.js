@@ -7416,6 +7416,7 @@ function publishFastStockMoves(plan, rows, now, timing) {
 let _opportunityRadar = null, _closingRadar = null;
 function createRadarReader(canWrite=()=>false) {
   return require('./src/server/opportunity-radar').createOpportunityRadar({
+    activeVersion:productionSignalVersion(),
     root:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence'),canWrite});
 }
 function opportunityRadar() {
@@ -30553,7 +30554,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       if([...params.keys()].some(k=>!['token','_','day'].includes(k)||params.getAll(k).length!==1)||
          params.has('token')&&params.get('token')!==req.__tok||
          params.has('_')&&!/^\d{13}$/.test(params.get('_'))||
-         day!==null&&(!require('./src/core/a-share-calendar').isAShareCalendarDate(day)||day>today))
+         day!==null&&(!require('./src/core/a-share-calendar').isAShareCalendarDate(day)||day>today||!isTradeDay(new Date(day+'T12:00:00+08:00'))))
         throw Error('雷达接收范围无效');
       const history=day&&day!==today?createRadarReader():null;
       const read=()=>{

@@ -56,7 +56,12 @@ function conditionView(condition, now) {
 
 // This is a view of the original signal journal. State changes append observations
 // to that same journal and retain the original trigger and signal identity.
-function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
+function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false, activeVersion}={}) {
+  const completeVersion=v=>typeof v==='string'&&/^live-signal-v3:complete:[a-f0-9]{64}$/.test(v);
+  function versionState(row){
+    if(!completeVersion(activeVersion)||!completeVersion(row.strategyVersion))return 'unknown';
+    return row.strategyVersion===activeVersion?'same':'different';
+  }
   let loadedDay=null, entries=new Map(), latestQuotes=new Map(), error=null,scanReceipt=null,publicScanReceipt=null;const confirmations=new Map();let publicWork=null;
   // Codes whose journal could not be fully restored today. Creating a fresh
   // root for them would flip history (new first price/identity over an
@@ -157,13 +162,22 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       for(const code of codes) {
         try {
           const records=journal.readRadarHistory(root,day,code).reverse();
+          const staged=new Map();
           for(const record of records) {
             const saved=record.evidence.inputs?.metrics?.opportunityRadar;
-            if(saved?.version===1 && saved.code===code && saved.observedAt<=clock() && saved.rootSignalId){
-              const old=entries.get(entryKey(saved));
-              if(!old||(saved.revision||0)>(old.revision||0))entries.set(entryKey(saved),{...saved,stateEvidenceId:record.evidence.signalId});
+            if(saved?.version===1 && saved.code===code && saved.rootSignalId){
+              if(!validInstant(saved.observedAt)||dayOf(saved.observedAt)!==day||
+                 !validInstant(saved.firstDiscoveredAt)||dayOf(saved.firstDiscoveredAt)!==day||
+                 !validInstant(record.evidence.capturedAt)||!validInstant(record.recordedAt)||
+                 saved.firstDiscoveredAt>saved.observedAt||saved.observedAt>record.evidence.capturedAt||
+                 record.evidence.capturedAt>record.recordedAt||record.recordedAt>clock()||
+                 saved.strategyVersion!=null&&saved.strategyVersion!==record.evidence.strategyVersion)
+                throw Error('雷达原记录日期或版本不符');
+              const old=staged.get(entryKey(saved));
+              if(!old||(saved.revision||0)>(old.revision||0))staged.set(entryKey(saved),{...saved,stateEvidenceId:record.evidence.signalId});
             }
           }
+          for(const [key,value] of staged)entries.set(key,value);
         } catch { restoreFailed.add(code); error='原信号档案部分不可读，覆盖待核验'; }
       }
     } catch { restoreFailedAll=true; error='原信号档案部分不可读，覆盖待核验'; }
@@ -461,7 +475,8 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
         (watch.direction==='above'?price>=watch.price:price<=watch.price);
       const proof=confirmations.get(entryKey(row));
       const failures=row.publicMarketDiscovery===true?failedWrites.public:failedWrites.private;
-      const currentConfirmed=!failures.has(row.code)&&(watch?watchConfirmed:proof&&now-proof.quoteAt<=15000&&proof.quoteAt===use.quoteAt&&proof.price===price&&proof.source===use.quoteSource);
+      const versionEligible=activeVersion===undefined||!row.publicMarketDiscovery||versionState(row)==='same';
+      const currentConfirmed=versionEligible&&!failures.has(row.code)&&(watch?watchConfirmed:proof&&now-proof.quoteAt<=15000&&proof.quoteAt===use.quoteAt&&proof.price===price&&proof.source===use.quoteSource);
       const conditions=row.conditions.map(c=>watch&&fresh&&c.id==='user-price'?{...c,value:price,updatedAt:use.quoteAt,source:use.quoteSource,gap:Number((price-watch.price).toFixed(6)),satisfied:watch.direction==='above'?price>=watch.price:price<=watch.price}:c);
       const kind=row.kind==='invalid'||watch&&watch.expiresAt<=now?'invalid':conflict?'conflict':fresh?(row.kind==='observed'&&!currentConfirmed?'waiting':row.kind):'unknown';
       const sourceConclusions=[{rootSignalId:row.rootSignalId,stateEvidenceId:row.stateEvidenceId||null,kind,revision:row.revision,scope:row.publicMarketDiscovery?'public':'private',
@@ -475,7 +490,8 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
     }).sort((a,b)=>(b.kind==='invalid')-(a.kind==='invalid')||b.observedAt-a.observedAt);
     // Review the original public projection before any public/private card merge.
     const publicReviews=new Map(projected.filter(row=>row.publicMarketDiscovery===true).map(row=>[row.code,
-      projectPublicStrategyReview(row,{day,now,archiveAvailable:!error&&!failedWrites.public.size,quoteConflict:conflicts.has(row.code)})]));
+      {...projectPublicStrategyReview(row,{day,now,archiveAvailable:!error&&!failedWrites.public.size,quoteConflict:conflicts.has(row.code)}),
+        ...(activeVersion===undefined?{}:{versionState:versionState(row),activeVersion:completeVersion(activeVersion)?activeVersion:null})}]));
     const merged=new Map();
     for(const row of projected){
       const old=merged.get(row.code);
