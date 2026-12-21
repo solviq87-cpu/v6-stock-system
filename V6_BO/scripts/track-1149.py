@@ -3494,6 +3494,19 @@ def build():
     for item in result:
         if item['id'] in ('SYS10','SYS11'):
             item['detachedResearchProof']=detached_file
+    pending_file,approval=receipt('pending-fields')
+    require(approval['isolatedAccounts'] and not approval['physicalDevice'] and approval['realNotifications']==0
+            and approval['staleApplicationRejected'] and approval['anonymousAndViewerDenied']
+            and set(approval['isolatedResponseCases'])=={'req','name','ts','duplicate','pending','recent','ack.name','ack.state'}
+            and {(v['width'],v['pending'],v['recent']) for v in approval['views']
+                 if v['namesAndShanghaiTimesMatched'] and v['countsMatched'] and v['requestSecretsHidden']}
+                =={(1440,2,0),(390,1,1),(1440,0,2),(390,0,2)}
+            and [(d['width'],d['state'],d['pendingAfter']) for d in approval['decisions']
+                 if d['submittedRequestMatched'] and d['receiptNameMatched'] and d['recentMatched']]
+                ==[(1440,'allowed',1),(390,'denied',0)],'C15 申请和审批回读证据错误')
+    for item in result:
+        if item['id'] in ('FD059','FD060','FD061','FD062','FD063','FD064','FD065'):
+            item['pendingPageProof']=pending_file
     maintenance_file,maintenance=receipt('maintenance-guard')
     require(maintenance['completed'] and not maintenance['actualDevice'] and not maintenance['productionVerified']
             and not maintenance['pageErrors'] and not maintenance['externalRequests']

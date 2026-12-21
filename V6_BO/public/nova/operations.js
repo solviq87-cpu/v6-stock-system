@@ -1426,7 +1426,7 @@ function devices(ctx) {
         table([['设备',d=>text(d.name||d.dev)],['身份',d=>text(d.role)],['活跃时刻',d=>date(d.at||d.ts)],['设备ID',d=>text(d.id)]],online)));
     const decide=(d,allow)=>review(ctx,host,allow?'允许只读访问':'拒绝访问申请',
       text(d.name||d.ip)+' · '+date(d.ts)+(allow?' 将可访问公开行情与研究结果，不能查看私人资产或修改配置。':' 的本次访问申请将被拒绝。'),async()=>{
-        const r=await mutation(ctx,'/api/lock/pending-approve',{req:d.req,allow});
+        const r=await mutation(ctx,'/api/lock/pending-approve',{req:d.req,allow,expectedTs:d.ts,expectedName:d.name});
         if(r?.state!==(allow?'allowed':'denied')||r.name!==d.name)throw Error('审批结果与请求不符，请重新读取');
         const verified=await loadPending(d.req);
         if(!ctx.signal?.aborted)await reload();
@@ -1439,8 +1439,11 @@ function devices(ctx) {
         const r=await listPending(passive);if(ctx.signal?.aborted)return false;
         if(!Array.isArray(r.list)||!Array.isArray(r.recent)||r.stats?.pending!==r.list.length||
            new Set(r.list.map(d=>d?.req)).size!==r.list.length||
-           r.list.some(d=>typeof d?.req!=='string'||!d.req.trim()||typeof d.name!=='string'||
-             !Number.isSafeInteger(d.ts)||d.ts<=0))throw Error('申请统计与清单未能核对');
+           r.list.some(d=>typeof d?.req!=='string'||!/^[a-f0-9]{24}$/.test(d.req)||typeof d.name!=='string'||!d.name||
+             !Number.isSafeInteger(d.ts)||d.ts<=0||!Number.isFinite(new Date(d.ts).getTime()))||
+           Object.keys(stats).some(k=>!Number.isSafeInteger(r.stats[k])||r.stats[k]<0)||
+           r.recent.some(d=>!d||!Object.hasOwn(stats,d.state)||d.state==='pending'||
+             typeof d.name!=='string'||!d.name||typeof d.at!=='string'||!d.at.trim()))throw Error('申请统计与清单未能核对');
         pending.replaceChildren(
           notice(Object.entries(stats).map(([k,name])=>name+' '+(Number.isSafeInteger(r.stats[k])?r.stats[k]:'未知')).join(' · ')),
           r.list.length?el('div',{class:'fy-list'},r.list.map(d=>el('article',{class:'fy-item'},el('strong',{},d.name||'新设备'),

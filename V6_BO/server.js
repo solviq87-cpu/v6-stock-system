@@ -28614,6 +28614,11 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if (!requireEditor(res, b?.token, req)) return;
     const bag = _vpBag(), it = _vpGet(b?.req);
     if (!_vpLive(it) || it.state !== 'pending') return json(res, { ok: false, error: '申请不存在、已处理或已过期' });
+    // A retry from the same device keeps its request id but updates the application.
+    if (Object.hasOwn(b,'expectedTs')||Object.hasOwn(b,'expectedName')) {
+      if (!Number.isSafeInteger(b.expectedTs)||b.expectedTs!==it.ts||b.expectedName!==it.name)
+        return json(res,{ok:false,error:'申请已更新，请重新读取并核对设备后再决定'});
+    }
     if(typeof b.allow!=='boolean')return json(res,{ok:false,error:'请明确选择允许或拒绝，申请仍待处理'});
     if (b.allow === false) {
       const _pv = it.state, _pd = it.doneAt;
