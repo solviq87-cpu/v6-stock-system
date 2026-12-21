@@ -2681,7 +2681,7 @@ window.TIANSHU_CLUES = [
         " · 未检查 "+(notChecked==null?"未知":notChecked)+(note?" · "+note:"")];
     });
   }
-  function mapMarket(d,strat){
+  function mapMarket(d,strat,deferStocks){
     if(!d||typeof d!=="object")return null;
     var dash=d.dashboard||{};
     var idx=arr(dash.indices).filter(function(x){return x&&x.name});
@@ -2780,16 +2780,24 @@ window.TIANSHU_CLUES = [
       [checked.rows.length?"ok":"warn","板块资金","资金已核 "+checked.rows.length+" / "+sectors.length+" 个 · 板块日 "+(d.sectorsDay||"未知")+
         " · 年龄 "+fmtNum(d.sectorsAgeSec)+" 秒"]
     ];
-    /* 首页重点股：dashboard.rows / pool 真实候选注册进同一注册表 */
-    var home=[];
-    (arr(dash.rows).length?dash.rows:arr(d.pool)).forEach(function(x){
-      var i=regStock(x,"机会池重点股");if(i>=0&&home.indexOf(i)<0)home.push(i);
-    });
+    // Sector reads and rejected focus responses must not mutate the stock registry.
+    var home=[],radar=[];
+    function registerStocks(code){
+      (arr(dash.rows).length?dash.rows:arr(d.pool)).forEach(function(x){
+        var i=regStock(x,"机会池重点股");if(i>=0&&home.indexOf(i)<0)home.push(i);
+      });
+      radar=mapRadar(d);
+      var index=code&&LIVE_BY_CODE[code],stock=LIVE_STOCKS[index];
+      return stock?{code:code,price:stock.price,pct:stock.pct,quoteAt:stock.quoteAt}:null;
+    }
+    if(!deferStocks)registerStocks();
     return {indices:indices,home:home,quoteAt:at,turnover:turnover,
       closeBreadthAt:useClose?b.quoteAt:null,
       partial:!at||dated.length!==indices.length||dated.some(function(x){return dayAt(x.quoteAt)!==dayAt(at)}),
       sectorDay:d.sectorsDay||(d.snapshotFieldDays||{}).sectors||null,
-      sectors:sectors,radar:mapRadar(d),forms:mapForms(strat||dash,d),
+      sectors:sectors,radar:radar,acceptStocks:deferStocks?function(code){
+        this.quote=registerStocks(code);this.radar=radar;delete this.acceptStocks;
+      }:null,forms:mapForms(strat||dash,d),
       sentiment:sentiment,
       dashboard:{kpis:kpis,segs:segs,funds:funds,nav:nav,bench:[],
         strats:mapForms(strat||dash,d).map(function(f){
@@ -3470,16 +3478,9 @@ window.TIANSHU_CLUES = [
         var label=layer==="focus"?"重点行情刷新":layer==="sector"?"板块刷新":"全市场刷新";
         return liveGet(CFG.endpoints.state,label).then(function(env){
           if(env.status==="error")return env;
-          var mapped=mapMarket(env.data,opts.strategy);
+          var mapped=mapMarket(env.data,opts.strategy,true);
           if(!mapped)return envelope(null,"error",{code:"SHAPE_TODO",
             message:label+" 已连通但指数/板块/情绪均缺失，保留旧值标过期"},sourceAtOf(env.data));
-          var quote=null;
-          if(opts.code){
-            var i=LIVE_BY_CODE[opts.code];
-            if(i!=null&&LIVE_STOCKS[i].price!=null)
-              quote={code:opts.code,price:LIVE_STOCKS[i].price,pct:LIVE_STOCKS[i].pct};
-          }
-          mapped.quote=quote;
           return envelope(mapped,"ok",null,mapped.quoteAt);
         });
       }
@@ -4646,11 +4647,13 @@ function renderCapsule(){
   $("#capSector").textContent=chSector.fetching?"…":Math.ceil(chSector.left);
   $("#capMarket").textContent=chMarket.fetching?"…":Math.ceil(chMarket.left);
   var state="",cls="refresh-capsule"+(cap.classList.contains("open")?" open":"");
-  if(chKey.fails>0){cls+=" failed";state="拉取失败 · 重试";$("#capKeyLabel").textContent="重点重试"}
-  else if(isLive()&&_mkt.trading!==true){state="休市快照";$("#capKeyLabel").textContent="重点"}
-  else if(chKey.age>15){cls+=" failed";state="行情已过期 "+Math.floor(chKey.age)+" 秒";$("#capKeyLabel").textContent="重点"}
-  else if(paused){cls+=" warn";state="已暂停 · 年龄 "+Math.floor(chKey.age)+" 秒";$("#capKeyLabel").textContent="重点"}
-  else $("#capKeyLabel").textContent="重点";
+  $("#capKeyLabel").textContent=chKey.fails&&!paused?"重点重试":"重点";
+  if(chKey.fetching)state="读取中";
+  else if(chKey.fails){cls+=" failed";state=paused?"读取失败":"拉取失败 · 重试"}
+  else if(isLive()&&_mkt.trading===false)state="休市快照";
+  else if(isLive()&&(!_mkt.quoteAt||_mkt.partial||_mkt.trading!==true))state="行情待核验";
+  else if(chKey.age>15){cls+=" failed";state="行情已过期 "+Math.floor(chKey.age)+" 秒"}
+  if(paused){cls+=" warn";state="已暂停"+(state?" · "+state:"")}
   cap.className=cls;$("#capState").textContent=state;
 }
 function setDrawer(open){
@@ -4677,7 +4680,13 @@ function chanRender(c){
       renderPulseStatus();
     }
     var ageText=isLive()&&!_mkt.quoteAt?"指数时点未核实":"行情年龄 "+Math.floor(c.age)+" 秒";
-    if(paused)s="已暂停 · "+ageText;
+    $("#refreshNow").disabled=c.fetching;
+    if(c.fails&&c.failure){
+      var retry=paused?"自动重试已暂停":c.fetching?"正在重试":Math.ceil(c.left)+" 秒后重试";
+      var message=c.failure+" · 保留值已过期，"+retry;
+      if($("#degradeNote").textContent!==message)$("#degradeNote").textContent=message;
+    }
+    if(paused)s=(c.fetching?"本次读取中 · ":"")+"已暂停 · "+ageText;
     else if(c.fetching)s="拉取中…";
     else if(c.fails>0)s="拉取失败 · "+Math.ceil(c.left)+" 秒后重试 · "+ageText;
     else if(isLive())s="";
@@ -4697,7 +4706,7 @@ function chanRender(c){
     var stockAt=currentStock&&currentStock.quoteAt;
     $("#stockStamp").textContent=isLive()?(stockAt?"报价 "+timeText(stockAt)+(Date.now()-stockAt>15000?" · 历史":""):"原始报价时点未知"):"报价 "+Math.floor(c.age)+" 秒前"+(c.age>15?" · 已过期":"");
     var ss=$("#semSource"),sc2=$("#semCollect");
-    if(ss&&c.lastOk){ss.textContent=isLive()?timeText(_mkt.quoteAt):clock(c.lastOk)+"（演示原始时点）";sc2.textContent="成功 "+clock(c.lastOk)+(c.fails>0?" · 当前失败重试中":"")}
+    if(ss&&c.lastOk){ss.textContent=isLive()?timeText(_mkt.quoteAt):clock(c.lastOk)+"（演示原始时点）";sc2.textContent="成功 "+clock(c.lastOk)+(c.fails>0?(paused?" · 当前失败，重试已暂停":" · 当前失败重试中"):"")}
     $("#stockStamp").className="stamp "+(isLive()&&(!stockAt||Date.now()-stockAt>15000)?"warn":"ready");
     $("#radarStamp").textContent=paused?"本地展示已暂停":!isLive()?"盯盘中 · "+c.period+" 秒":
       c.fails?"读取失败 · 等待重试":_mkt.trading!==true?"非实时 · 仅供回看":"页面读取间隔 "+c.period+" 秒";
@@ -4766,6 +4775,7 @@ function applyQuoteData(data){
   }
   if(data.quote&&currentStock&&!currentStock.binding&&data.quote.code===currentStock.code){
     currentStock.price=data.quote.price;currentStock.pct=data.quote.pct;
+    if(isLive())currentStock.quoteAt=data.quote.quoteAt;
     $("#stockPrice").textContent=fmtPrice(currentStock.price);
     var sq=$("#stockPct");
     sq.textContent=fmtPct(currentStock.pct);
@@ -4775,7 +4785,7 @@ function applyQuoteData(data){
   var _qa=INDICES.map(function(x){return x.quoteAt}).filter(Boolean).sort()[0];$("#pulseTime").textContent=_qa?timeText(_qa):"未知（后端未提供报价时点）";
 }
 var homeKey="",lastTick=Date.now();
-async function fetchChan(c){
+async function fetchChan(c,manual){
   if(c.fetching)return;
   c.fetching=true;chanRender(c);
   try{
@@ -4795,7 +4805,10 @@ async function fetchChan(c){
       if(_mkt.quoteAt&&data.quoteAt<_mkt.quoteAt)throw Error("返回了更早的行情快照");
       if(data.trading===true&&(data.marketFrozen||Date.now()-data.quoteAt>15000))throw Error("盘中报价已过期");
     }
-    if(c===chKey)applyQuoteData(data);
+    if(c===chKey){
+      if(isLive())data.acceptStocks(currentStock?.code);
+      applyQuoteData(data);
+    }
     else if(c===chSector){SECTORS=data.sectors;renderSectors()}
     else if(!isLive())applyQuoteData(data);
     else if(!data.sentiment||data.sentiment.up==null)throw Error("市场宽度未返回");
@@ -4803,7 +4816,7 @@ async function fetchChan(c){
     if(c===chKey){
       c.period=c.basePeriod;$("#keyPeriod").textContent=c.period;
       $("#degradeNote").classList.remove("show");
-      if(degradeLevel>0)toast(data.trading===false?"最近交易日快照读取成功":"重点行情读取成功");
+      if(manual||degradeLevel>0)toast(!isLive()?"演示读取成功":data.trading===false?"已读取休市快照":"已读取后台快照，报价时点见详情");
       degradeLevel=0;
     }
   }catch(err){
@@ -4814,9 +4827,9 @@ async function fetchChan(c){
       c.period=c.basePeriod*[1,3,6][degradeLevel];
       $("#keyPeriod").textContent=c.period;
       var note=$("#degradeNote");
-      note.textContent=err.message+" · 保留值已过期，"+c.period+" 秒后重试";
+      c.failure=err.message||"读取失败";
       note.classList.add("show");
-      if(c.fails===1)toast(note.textContent);
+      if(manual||c.fails===1)toast(c.failure);
     }
   }finally{
     c.fetching=false;c.left=c.period;
@@ -4838,10 +4851,12 @@ var ticker=setInterval(function(){
     chanRender(c);
   });
 },250);
-$("#refreshNow").addEventListener("click",function(){if(paused){paused=false;$("#pauseBtn").textContent="暂停本地展示"}fetchChan(chKey);toast(TIANSHU_CONFIG.mode==="live"?"正在拉取重点行情（live）…":"正在拉取重点行情（演示）…")});
+if(isLive())$("#refreshNow").textContent="立即读取后台行情";
+$("#refreshNow").addEventListener("click",function(){fetchChan(chKey,true)});
 $("#pauseBtn").addEventListener("click",function(){
   paused=!paused;this.textContent=paused?"恢复本地展示":"暂停本地展示";
-  toast(paused?"已暂停本地展示拉取（后台采集/策略/推送不受影响），行情年龄继续累计":"已恢复本地展示，立即拉取一次");
+  chanRender(chKey);
+  toast(paused?"已暂停本地自动读取，后台采集不受影响":"已恢复本地自动读取");
   if(!paused)fetchChan(chKey);
 });
 $("#failSim").addEventListener("click",function(){

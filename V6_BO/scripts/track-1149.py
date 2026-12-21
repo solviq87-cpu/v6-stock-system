@@ -1720,6 +1720,13 @@ def build():
         dict(width=w,role='view',initialEmpty=True,matched=True,redeemed=True,changedRoleCleared=True,
              changedConfirmationCancelled=True,hidden=True,expiredWithBrowserClock=True) for w in (1440,390)]),
         '授权显示、切换身份、兑换或清除不符，禁止存档实际授权码')
+    file222,d222=receipt('refresh222')
+    require(d222==dict(day='2026-12-18',live=False,pushCalls=0,snapshot='db6e259d19bdcd0e42287638',
+            market=dict(day='2026-12-18',source='腾讯收盘行情 · 新浪名册',quoteAt=1797581700000,
+                        knownAt=1797722175957,observed=5577,total=5582,adv=1631,dec=3725,flat=221),
+            rows=[dict(role=r,width=w,failurePreservedClock=True,manualKeptPause=True,
+                       resumeRead=True,detailRead=True,stagingIsolated=True,writes=0,errors=0)
+                  for r,w in [('view',390),('edit',1440)]]),'双端刷新暂停、恢复、原时点或共享行情隔离不符')
     file221,d221=receipt('scope221')
     for key,received,excluded,pending in [('full',5582,4145,278),('partial',1800,738,59)]:
         m=d221[key]
@@ -2373,6 +2380,7 @@ def build():
         (['RT081'],file153,'仅核板块 GET、POST 路由权限及异常边界。沿用收盘成功读回，匿名只读锁定，错误范围无副作用，编辑断线重试、归档及双宽回读真实 503。完整目录和成员采集仍由 FN081、FN082 单列。'),
         (['RT073'],file152,'历史刷新拒绝匿名、只读、错误方法与六类错误参数。双端断线后重试，核对冷启动磁盘复用、再次内存复用与真实联网取数，内存形态扫描保持同一证券、原始时点及根数。'),
         (['MD19'],file150,'腾讯 600519 XD 样本，双宽双身份实际核对前收与前复权日线，独立读回未复权原档。仅历史价格口径，不据价差推断派息或产生信号。'),
+        (['ACT03'],file222,'冻结双入口及详情页实操刷新，暂停中断网、单次恢复及重新开启自动读取。原收盘宽度时点不变，未核实指数不补值。浏览器双宽，无真机或盘中签收。'),
         (['C16','FN061'],file220,'冻结首页与移动入口均走临时账户原换绑服务，核对取消、错码、浏览器过期、正确核验、换绑和重载脱敏读回。复用原设置页和只读证据。禁外连，未验真实设备、号码归属或实际投递。'),
         (['FD052','FD078'],file143,'原卡片链接双宽实际读取临时账户，核对状态和绑定两个 GET 与页面脱敏值一致，未绑定为空，只读不请求私密标识。未验证真实号码归属或送达。'),
         (['FN073','FN074','FN075','FD066','FD071','FD072'],file141,'双宽登录门实际请求找回、核验和改密，临时实例原后台签发，本地截收且禁外连。核对票据、一次性凭证和重置凭证，拒绝错码及重复消费。换绑凭证无重置用途。未验证真实送达或号码归属。'),

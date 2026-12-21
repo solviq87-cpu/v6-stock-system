@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 931,
+    "已完成开发及验证": 932,
     "已完成开发、等待集成": 101,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 125,
+    "仍需实际开发": 124,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -311,7 +311,6 @@
         "ACT05"
       ],
       "development": [
-        "ACT03",
         "ACT13"
       ]
     }
@@ -320,7 +319,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 478,
+  "candidateVerified": 479,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -9476,8 +9475,9 @@
     {
       "id": "ACT03",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-refresh222.json",
+      "state": 1,
+      "basis": "冻结双入口及详情页实操刷新，暂停中断网、单次恢复及重新开启自动读取。原收盘宽度时点不变，未核实指数不补值。浏览器双宽，无真机或盘中签收。"
     },
     {
       "id": "ACT04",
