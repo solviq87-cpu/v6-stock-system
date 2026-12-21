@@ -1,0 +1,322 @@
+{
+  "parent": "c95367713d6075c37865ee709989620c61a9300c",
+  "sha256": {
+    "V6_BO/public/nova/research.js": "6440cd1f669c2b430df60e401e07b9039d4493a5c28d0748b4990336c09e6f8a",
+    "V6_BO/server.js": "d00a31ef9c9e6224e44ab6769c4df372d17033d4183c7398bb5dc08675794f87",
+    "V6_BO/src/strategy/research36-observation.js": "88e243864a836772a7984e1aa93e667d886e968c3fe5c72a0876175dbc12d01e",
+    "V6_BO/tests/fayo-research-observation-render.test.js": "4680e8fd922abe9fb58cb033fcd06f92bab2a28101fb95a9bf21bd5a27c4144c"
+  },
+  "scope": "MD23/24/30/33、SYS05。恢复后的隔离服务使用原始收盘档案。编辑 C29 依次查 000586、600000 和缺失日，查看六日股数、缺失理由与实际规则，切日清空，触控模拟只读无研究查询。未改 Muse 文件或正式入口。",
+  "route": "GET /api/research/strategy36?symbol=000586&date=2026-12-18",
+  "before": [
+    {
+      "symbol": "000586",
+      "status": 422,
+      "error": "收盘报价、原始时点或同日核对证据不足，本次未运行"
+    },
+    {
+      "symbol": "600000",
+      "status": 200,
+      "volume": 0.8138,
+      "turnover": 0.15,
+      "fields": [
+        "closeLocation",
+        "dailyReturnPct",
+        "turnoverPct",
+        "volumeRatio"
+      ],
+      "evaluated": [
+        [
+          "price_volume",
+          "not_matched"
+        ],
+        [
+          "turnover",
+          "not_matched"
+        ]
+      ],
+      "checked": 13
+    }
+  ],
+  "after": [
+    {
+      "symbol": "000586",
+      "status": 200,
+      "volume": 6.0861,
+      "turnover": null,
+      "fields": [
+        "closeLocation",
+        "dailyReturnPct",
+        "volumeRatio"
+      ],
+      "evaluated": [
+        [
+          "price_volume",
+          "research_candidate"
+        ]
+      ],
+      "checked": 12
+    },
+    {
+      "symbol": "600000",
+      "status": 200,
+      "volume": 0.8138,
+      "turnover": 0.15,
+      "fields": [
+        "closeLocation",
+        "dailyReturnPct",
+        "turnoverPct",
+        "volumeRatio"
+      ],
+      "evaluated": [
+        [
+          "price_volume",
+          "not_matched"
+        ],
+        [
+          "turnover",
+          "not_matched"
+        ]
+      ],
+      "checked": 13
+    }
+  ],
+  "independent": "Python Decimal 按原档每手100股，12/11、14、15、16、17 五日均量比 12/18 当日量。核对前收、收盘、成交股数与源时钟。量价齐升按涨幅>0、收盘日量比>=1.5。六日股数摘要与页面逐项核对。未使用引擎复算本身。",
+  "decimal": {
+    "000586": {
+      "quoteAgeMs": 20742,
+      "deliveredAt": 1797578085669,
+      "publishedAt": 1797578096742,
+      "sourceAt": 1797578076000,
+      "historyReceived": 1797577983913,
+      "signedDates": [
+        "2026-12-11",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18"
+      ],
+      "volumesHash": "1157f613f00d6fd6a41d65537704cc439ab7268a3eff14b9067fa330165bfb78",
+      "ratio": "6.0861",
+      "returnPositive": true,
+      "verdict": "research_candidate"
+    },
+    "600000": {
+      "quoteAgeMs": 10742,
+      "deliveredAt": 1797578091004,
+      "publishedAt": 1797578096742,
+      "sourceAt": 1797578086000,
+      "historyReceived": 1797582242647,
+      "signedDates": [
+        "2026-12-11",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18"
+      ],
+      "volumesHash": "eccbe20b754c581933c6ccc13fee1d3cc11934fd8d3f4d161900a638c2842d41",
+      "ratio": "0.8138",
+      "returnPositive": false,
+      "verdict": "not_matched"
+    }
+  },
+  "actual": {
+    "start": 1797598919272,
+    "cases": [
+      {
+        "role": "edit",
+        "width": 1440,
+        "writes": 0,
+        "external": 0,
+        "errors": 0,
+        "ruleCalls": 3,
+        "evidence": [
+          {
+            "sym": "000586",
+            "quoteHash": "9a6141f415dd0004c709b49e6fda342ee14f96ab6e434874220282aedb39e430",
+            "scope": "market-close",
+            "observed": 1797578076000,
+            "received": 1797578085669,
+            "published": 1797578096742,
+            "history": 1797577983913,
+            "old": "stale",
+            "available": 1797578096742,
+            "day": "2026-12-18",
+            "version": "research36-20261113-v1-data1",
+            "config": "b03afbadf703c31ce157bf02b5e7521cd4b15cf750721694eb1552b49a239124",
+            "snapshot": "b402cfe32083a731ebf61d32fd7b1b39f4284f57b020f9c3d83212b4b95bd937",
+            "known": 12,
+            "priceVolume": "research_candidate",
+            "turnover": "different",
+            "canNotify": false,
+            "canTrain": false,
+            "canTrade": false,
+            "volumeRatio": 6.0861,
+            "volumesHash": "1157f613f00d6fd6a41d65537704cc439ab7268a3eff14b9067fa330165bfb78",
+            "overflow": 0,
+            "openedByRule": {
+              "platform": 2,
+              "pullback": 4,
+              "new_high": 2,
+              "restart": 3,
+              "price_volume": 2,
+              "turnover": 3,
+              "chip_breakout": 2,
+              "first_pullback": 3,
+              "engulfing": 3,
+              "oversold": 3
+            },
+            "controlChecks": 27,
+            "checksSha256": "28287b545badb01febab1cc60ef125cb748ea5e07f62798c5ea1e8b1e91b9861"
+          },
+          {
+            "sym": "600000",
+            "quoteHash": "47eae980f20e4d8eb7e0360bf69d54c69296b28dea208272fbe1638c253f84dc",
+            "scope": "market-close",
+            "observed": 1797578086000,
+            "received": 1797578091004,
+            "published": 1797578096742,
+            "history": 1797582242647,
+            "old": "recent-unverified",
+            "available": 1797582242647,
+            "day": "2026-12-18",
+            "version": "research36-20261113-v1-data1",
+            "config": "b03afbadf703c31ce157bf02b5e7521cd4b15cf750721694eb1552b49a239124",
+            "snapshot": "b402cfe32083a731ebf61d32fd7b1b39f4284f57b020f9c3d83212b4b95bd937",
+            "known": 13,
+            "priceVolume": "not_matched",
+            "turnover": "consistent",
+            "canNotify": false,
+            "canTrain": false,
+            "canTrade": false,
+            "volumeRatio": 0.8138,
+            "volumesHash": "eccbe20b754c581933c6ccc13fee1d3cc11934fd8d3f4d161900a638c2842d41",
+            "overflow": 0,
+            "openedByRule": {
+              "price_volume": 2,
+              "turnover": 3
+            },
+            "controlChecks": 5,
+            "checksSha256": "23391eb4b3337c734a9900973640c6f7af175c7f55cbfcdf0b3049126ad7f881"
+          }
+        ],
+        "dayMismatchRefused": true
+      },
+      {
+        "role": "edit",
+        "width": 390,
+        "writes": 0,
+        "external": 0,
+        "errors": 0,
+        "ruleCalls": 3,
+        "evidence": [
+          {
+            "sym": "000586",
+            "quoteHash": "9a6141f415dd0004c709b49e6fda342ee14f96ab6e434874220282aedb39e430",
+            "scope": "market-close",
+            "observed": 1797578076000,
+            "received": 1797578085669,
+            "published": 1797578096742,
+            "history": 1797577983913,
+            "old": "stale",
+            "available": 1797578096742,
+            "day": "2026-12-18",
+            "version": "research36-20261113-v1-data1",
+            "config": "b03afbadf703c31ce157bf02b5e7521cd4b15cf750721694eb1552b49a239124",
+            "snapshot": "b402cfe32083a731ebf61d32fd7b1b39f4284f57b020f9c3d83212b4b95bd937",
+            "known": 12,
+            "priceVolume": "research_candidate",
+            "turnover": "different",
+            "canNotify": false,
+            "canTrain": false,
+            "canTrade": false,
+            "volumeRatio": 6.0861,
+            "volumesHash": "1157f613f00d6fd6a41d65537704cc439ab7268a3eff14b9067fa330165bfb78",
+            "overflow": 0,
+            "openedByRule": {
+              "platform": 2,
+              "pullback": 4,
+              "new_high": 2,
+              "restart": 3,
+              "price_volume": 2,
+              "turnover": 3,
+              "chip_breakout": 2,
+              "first_pullback": 3,
+              "engulfing": 3,
+              "oversold": 3
+            },
+            "controlChecks": 27,
+            "checksSha256": "28287b545badb01febab1cc60ef125cb748ea5e07f62798c5ea1e8b1e91b9861"
+          },
+          {
+            "sym": "600000",
+            "quoteHash": "47eae980f20e4d8eb7e0360bf69d54c69296b28dea208272fbe1638c253f84dc",
+            "scope": "market-close",
+            "observed": 1797578086000,
+            "received": 1797578091004,
+            "published": 1797578096742,
+            "history": 1797582242647,
+            "old": "recent-unverified",
+            "available": 1797582242647,
+            "day": "2026-12-18",
+            "version": "research36-20261113-v1-data1",
+            "config": "b03afbadf703c31ce157bf02b5e7521cd4b15cf750721694eb1552b49a239124",
+            "snapshot": "b402cfe32083a731ebf61d32fd7b1b39f4284f57b020f9c3d83212b4b95bd937",
+            "known": 13,
+            "priceVolume": "not_matched",
+            "turnover": "consistent",
+            "canNotify": false,
+            "canTrain": false,
+            "canTrade": false,
+            "volumeRatio": 0.8138,
+            "volumesHash": "eccbe20b754c581933c6ccc13fee1d3cc11934fd8d3f4d161900a638c2842d41",
+            "overflow": 0,
+            "openedByRule": {
+              "price_volume": 2,
+              "turnover": 3
+            },
+            "controlChecks": 5,
+            "checksSha256": "23391eb4b3337c734a9900973640c6f7af175c7f55cbfcdf0b3049126ad7f881"
+          }
+        ],
+        "dayMismatchRefused": true
+      },
+      {
+        "role": "view",
+        "width": 390,
+        "writes": 0,
+        "external": 0,
+        "errors": 0,
+        "ruleCalls": 0,
+        "denied": true
+      }
+    ],
+    "end": 1797598947006
+  },
+  "tests": {
+    "close": {
+      "tests": 20,
+      "pass": 20,
+      "fail": 0,
+      "skipped": 0,
+      "sha256": "3e9eea16a6e8512fc3a43c9018d9b1f8bdefdaf9cec483c934364c841302660c"
+    },
+    "associated": {
+      "tests": 154,
+      "pass": 154,
+      "fail": 0,
+      "skipped": 0,
+      "sha256": "3d19b0f04e2dfd1f0f1306bb9e5f35bef319a42fda09ff0f057dcb477e6cda87"
+    },
+    "releaseCompatibility": {
+      "tests": 37,
+      "pass": 37,
+      "fail": 0,
+      "skipped": 0,
+      "sha256": "57045faf2fbb15b0250573fb4d79b5942a3d31894ae1a0044ef94ee4e53439e6"
+    }
+  },
+  "remaining": "000586 量价齐升仅为收盘研究。普通收盘的换手复算存在差异，原字段不参与判定。独立名册口径单列。两股非全市场，不是盘中量比、正式入池、实机、通知或完整签收。"
+}

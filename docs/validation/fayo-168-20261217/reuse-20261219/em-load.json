@@ -1,0 +1,6016 @@
+{
+  "scope": "offline simulated provider responses, no network, no trading or notification receipt",
+  "base": "ac685781c4f1c67c087f2943fe204d590b40b07f",
+  "intermediate": "3c949197cfbdcb76255617f95a01ee3d6e798ddb",
+  "head": "3c949197cfbdcb76255617f95a01ee3d6e798ddb",
+  "emSHA256": {
+    "baseline": "7d61239bb5ca4f004cbf46fa541bab9bc2912f226ea521eabc27036c06f88450",
+    "intermediate": "efc7a29f1bc88ab9dde29c0bb810f9db4d7e0debccc01995f0e6aeca7302d854",
+    "candidate": "0b1d37c4589fc61fcf1857fad8ea368930d557b7033271b3b434e96a1b015baa"
+  },
+  "quoteHelperSHA256": "dd646f9d70d2e012e8670dd56418ab861bc1081e87fc57d82d31ab836fdb7514",
+  "fixtureSHA256": "1f341b461b06a611e437b3816c4a5f534930d37d5eb1e85ab181f04fe15347a7",
+  "node": "v22.24.0",
+  "platform": "linux",
+  "arch": "x64",
+  "cpus": 4,
+  "reps": 9,
+  "clock": "virtual ms, epoch 2026-11-13 10:00:00 +08:00",
+  "cases": [
+    {
+      "mode": "broken",
+      "n": 1,
+      "shape": "burst",
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 1,
+          "tx": 1,
+          "ths": 0
+        },
+        "total": 2,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 1,
+        "unique": 1,
+        "result": {
+          "em": 0,
+          "tx": 1,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 300000,
+        "measurements": [
+          {
+            "wallMs": 3.6512,
+            "cpuMs": 3.654
+          },
+          {
+            "wallMs": 0.8964,
+            "cpuMs": 0.9
+          },
+          {
+            "wallMs": 0.6671,
+            "cpuMs": 0.67
+          },
+          {
+            "wallMs": 0.6406,
+            "cpuMs": 0.642
+          },
+          {
+            "wallMs": 4.7192,
+            "cpuMs": 4.727
+          },
+          {
+            "wallMs": 0.5674,
+            "cpuMs": 0.567
+          },
+          {
+            "wallMs": 0.6896,
+            "cpuMs": 0.692
+          },
+          {
+            "wallMs": 1.4159,
+            "cpuMs": 1.417
+          },
+          {
+            "wallMs": 0.555,
+            "cpuMs": 0.557
+          }
+        ],
+        "wallMs": {
+          "min": 0.555,
+          "p50": 0.6896,
+          "p95": 4.7192,
+          "max": 4.7192
+        },
+        "cpuMs": {
+          "min": 0.557,
+          "p50": 0.692,
+          "p95": 4.727,
+          "max": 4.727
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 1,
+          "tx": 1,
+          "ths": 0
+        },
+        "total": 2,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 1,
+        "unique": 1,
+        "result": {
+          "em": 0,
+          "tx": 1,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": false,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 0.6058,
+            "cpuMs": 0.624
+          },
+          {
+            "wallMs": 0.5532,
+            "cpuMs": 0.557
+          },
+          {
+            "wallMs": 1.3114,
+            "cpuMs": 0.812
+          },
+          {
+            "wallMs": 0.6286,
+            "cpuMs": 5.743
+          },
+          {
+            "wallMs": 7.6499,
+            "cpuMs": 7.654
+          },
+          {
+            "wallMs": 0.5048,
+            "cpuMs": 0.506
+          },
+          {
+            "wallMs": 0.5576,
+            "cpuMs": 0.558
+          },
+          {
+            "wallMs": 0.6607,
+            "cpuMs": 0.66
+          },
+          {
+            "wallMs": 0.4952,
+            "cpuMs": 0.496
+          }
+        ],
+        "wallMs": {
+          "min": 0.4952,
+          "p50": 0.6058,
+          "p95": 7.6499,
+          "max": 7.6499
+        },
+        "cpuMs": {
+          "min": 0.496,
+          "p50": 0.624,
+          "p95": 7.654,
+          "max": 7.654
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 1,
+          "tx": 1,
+          "ths": 0
+        },
+        "total": 2,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 1,
+        "unique": 1,
+        "result": {
+          "em": 0,
+          "tx": 1,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 300000,
+        "measurements": [
+          {
+            "wallMs": 1.2687,
+            "cpuMs": 1.277
+          },
+          {
+            "wallMs": 0.7347,
+            "cpuMs": 0.739
+          },
+          {
+            "wallMs": 0.6153,
+            "cpuMs": 0.617
+          },
+          {
+            "wallMs": 0.7649,
+            "cpuMs": 0.765
+          },
+          {
+            "wallMs": 0.6088,
+            "cpuMs": 0.61
+          },
+          {
+            "wallMs": 0.4476,
+            "cpuMs": 0.448
+          },
+          {
+            "wallMs": 0.5676,
+            "cpuMs": 0.568
+          },
+          {
+            "wallMs": 0.4451,
+            "cpuMs": 0.446
+          },
+          {
+            "wallMs": 1.5757,
+            "cpuMs": 1.577
+          }
+        ],
+        "wallMs": {
+          "min": 0.4451,
+          "p50": 0.6153,
+          "p95": 1.5757,
+          "max": 1.5757
+        },
+        "cpuMs": {
+          "min": 0.446,
+          "p50": 0.617,
+          "p95": 1.577,
+          "max": 1.577
+        }
+      }
+    },
+    {
+      "mode": "healthy",
+      "n": 1,
+      "shape": "burst",
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 1,
+          "tx": 0,
+          "ths": 0
+        },
+        "total": 1,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 1,
+        "unique": 1,
+        "result": {
+          "em": 1,
+          "tx": 0,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": true,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 3.967,
+            "cpuMs": 3.97
+          },
+          {
+            "wallMs": 0.8148,
+            "cpuMs": 0.647
+          },
+          {
+            "wallMs": 0.5234,
+            "cpuMs": 0.525
+          },
+          {
+            "wallMs": 29.0789,
+            "cpuMs": 3.13
+          },
+          {
+            "wallMs": 3.5561,
+            "cpuMs": 3.559
+          },
+          {
+            "wallMs": 0.4074,
+            "cpuMs": 0.409
+          },
+          {
+            "wallMs": 0.5143,
+            "cpuMs": 0.502
+          },
+          {
+            "wallMs": 0.4164,
+            "cpuMs": 0.418
+          },
+          {
+            "wallMs": 1.4824,
+            "cpuMs": 1.483
+          }
+        ],
+        "wallMs": {
+          "min": 0.4074,
+          "p50": 0.8148,
+          "p95": 29.0789,
+          "max": 29.0789
+        },
+        "cpuMs": {
+          "min": 0.409,
+          "p50": 0.647,
+          "p95": 3.97,
+          "max": 3.97
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 1,
+          "tx": 0,
+          "ths": 0
+        },
+        "total": 1,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 1,
+        "unique": 1,
+        "result": {
+          "em": 1,
+          "tx": 0,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": false,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 0.6328,
+            "cpuMs": 0.635
+          },
+          {
+            "wallMs": 17.9556,
+            "cpuMs": 3.804
+          },
+          {
+            "wallMs": 0.5789,
+            "cpuMs": 0.581
+          },
+          {
+            "wallMs": 1.4062,
+            "cpuMs": 1.409
+          },
+          {
+            "wallMs": 0.4769,
+            "cpuMs": 0.478
+          },
+          {
+            "wallMs": 3.2305,
+            "cpuMs": 3.232
+          },
+          {
+            "wallMs": 3.9752,
+            "cpuMs": 0.749
+          },
+          {
+            "wallMs": 26.6338,
+            "cpuMs": 3.941
+          },
+          {
+            "wallMs": 7.0033,
+            "cpuMs": 1.267
+          }
+        ],
+        "wallMs": {
+          "min": 0.4769,
+          "p50": 3.2305,
+          "p95": 26.6338,
+          "max": 26.6338
+        },
+        "cpuMs": {
+          "min": 0.478,
+          "p50": 1.267,
+          "p95": 3.941,
+          "max": 3.941
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 1,
+          "tx": 0,
+          "ths": 0
+        },
+        "total": 1,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 1,
+        "unique": 1,
+        "result": {
+          "em": 1,
+          "tx": 0,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": true,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 3.5427,
+            "cpuMs": 3.545
+          },
+          {
+            "wallMs": 0.4889,
+            "cpuMs": 0.491
+          },
+          {
+            "wallMs": 1.6711,
+            "cpuMs": 1.672
+          },
+          {
+            "wallMs": 0.5483,
+            "cpuMs": 0.551
+          },
+          {
+            "wallMs": 0.518,
+            "cpuMs": 0.52
+          },
+          {
+            "wallMs": 0.6608,
+            "cpuMs": 2.615
+          },
+          {
+            "wallMs": 0.4553,
+            "cpuMs": 0.457
+          },
+          {
+            "wallMs": 0.5539,
+            "cpuMs": 0.555
+          },
+          {
+            "wallMs": 2.1754,
+            "cpuMs": 2.181
+          }
+        ],
+        "wallMs": {
+          "min": 0.4553,
+          "p50": 0.5539,
+          "p95": 3.5427,
+          "max": 3.5427
+        },
+        "cpuMs": {
+          "min": 0.457,
+          "p50": 0.555,
+          "p95": 3.545,
+          "max": 3.545
+        }
+      }
+    },
+    {
+      "mode": "broken",
+      "shape": "same",
+      "n": 1,
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 1,
+          "tx": 1,
+          "ths": 0
+        },
+        "total": 2,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 1,
+        "unique": 1,
+        "result": {
+          "em": 0,
+          "tx": 1,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 300000,
+        "measurements": [
+          {
+            "wallMs": 0.4681,
+            "cpuMs": 0.469
+          },
+          {
+            "wallMs": 2.329,
+            "cpuMs": 2.332
+          },
+          {
+            "wallMs": 0.4185,
+            "cpuMs": 0.419
+          },
+          {
+            "wallMs": 3.5847,
+            "cpuMs": 3.586
+          },
+          {
+            "wallMs": 0.4875,
+            "cpuMs": 0.489
+          },
+          {
+            "wallMs": 0.5587,
+            "cpuMs": 0.561
+          },
+          {
+            "wallMs": 0.5734,
+            "cpuMs": 0.574
+          },
+          {
+            "wallMs": 24.7814,
+            "cpuMs": 3.27
+          },
+          {
+            "wallMs": 1.9936,
+            "cpuMs": 1.997
+          }
+        ],
+        "wallMs": {
+          "min": 0.4185,
+          "p50": 0.5734,
+          "p95": 24.7814,
+          "max": 24.7814
+        },
+        "cpuMs": {
+          "min": 0.419,
+          "p50": 0.574,
+          "p95": 3.586,
+          "max": 3.586
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 1,
+          "tx": 1,
+          "ths": 0
+        },
+        "total": 2,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 1,
+        "unique": 1,
+        "result": {
+          "em": 0,
+          "tx": 1,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": false,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 5.6489,
+            "cpuMs": 0.679
+          },
+          {
+            "wallMs": 2.4465,
+            "cpuMs": 2.448
+          },
+          {
+            "wallMs": 25.9073,
+            "cpuMs": 6
+          },
+          {
+            "wallMs": 0.4378,
+            "cpuMs": 0.439
+          },
+          {
+            "wallMs": 0.4615,
+            "cpuMs": 0.462
+          },
+          {
+            "wallMs": 2.6402,
+            "cpuMs": 2.644
+          },
+          {
+            "wallMs": 1.3494,
+            "cpuMs": 1.352
+          },
+          {
+            "wallMs": 2.8051,
+            "cpuMs": 2.806
+          },
+          {
+            "wallMs": 11.7226,
+            "cpuMs": 11.726
+          }
+        ],
+        "wallMs": {
+          "min": 0.4378,
+          "p50": 2.6402,
+          "p95": 25.9073,
+          "max": 25.9073
+        },
+        "cpuMs": {
+          "min": 0.439,
+          "p50": 2.448,
+          "p95": 11.726,
+          "max": 11.726
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 1,
+          "tx": 1,
+          "ths": 0
+        },
+        "total": 2,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 1,
+        "unique": 1,
+        "result": {
+          "em": 0,
+          "tx": 1,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 300000,
+        "measurements": [
+          {
+            "wallMs": 0.5959,
+            "cpuMs": 0.597
+          },
+          {
+            "wallMs": 0.4859,
+            "cpuMs": 0.487
+          },
+          {
+            "wallMs": 0.4484,
+            "cpuMs": 0.449
+          },
+          {
+            "wallMs": 0.4109,
+            "cpuMs": 0.413
+          },
+          {
+            "wallMs": 0.561,
+            "cpuMs": 0.563
+          },
+          {
+            "wallMs": 0.6039,
+            "cpuMs": 0.605
+          },
+          {
+            "wallMs": 3.8841,
+            "cpuMs": 0.951
+          },
+          {
+            "wallMs": 0.6029,
+            "cpuMs": 0.605
+          },
+          {
+            "wallMs": 24.2664,
+            "cpuMs": 6.744
+          }
+        ],
+        "wallMs": {
+          "min": 0.4109,
+          "p50": 0.5959,
+          "p95": 24.2664,
+          "max": 24.2664
+        },
+        "cpuMs": {
+          "min": 0.413,
+          "p50": 0.597,
+          "p95": 6.744,
+          "max": 6.744
+        }
+      }
+    },
+    {
+      "mode": "broken",
+      "n": 8,
+      "shape": "burst",
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 1,
+          "tx": 8,
+          "ths": 0
+        },
+        "total": 9,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 8,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 3000,
+          "p95": 7000,
+          "max": 7000
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 293000,
+        "measurements": [
+          {
+            "wallMs": 4.41,
+            "cpuMs": 6.217
+          },
+          {
+            "wallMs": 5.291,
+            "cpuMs": 5.065
+          },
+          {
+            "wallMs": 5.8543,
+            "cpuMs": 10.415
+          },
+          {
+            "wallMs": 5.2059,
+            "cpuMs": 5.343
+          },
+          {
+            "wallMs": 1.6335,
+            "cpuMs": 1.634
+          },
+          {
+            "wallMs": 3.6275,
+            "cpuMs": 3.629
+          },
+          {
+            "wallMs": 14.3501,
+            "cpuMs": 5.943
+          },
+          {
+            "wallMs": 3.8321,
+            "cpuMs": 3.834
+          },
+          {
+            "wallMs": 1.3945,
+            "cpuMs": 1.397
+          }
+        ],
+        "wallMs": {
+          "min": 1.3945,
+          "p50": 4.41,
+          "p95": 14.3501,
+          "max": 14.3501
+        },
+        "cpuMs": {
+          "min": 1.397,
+          "p50": 5.065,
+          "p95": 10.415,
+          "max": 10.415
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 8,
+          "tx": 8,
+          "ths": 0
+        },
+        "total": 16,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 8,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 3000,
+          "p95": 7000,
+          "max": 7000
+        },
+        "initialProbe": false,
+        "breakerDown": true,
+        "downLeftMs": 298000,
+        "measurements": [
+          {
+            "wallMs": 45.3151,
+            "cpuMs": 22.157
+          },
+          {
+            "wallMs": 20.3274,
+            "cpuMs": 4.157
+          },
+          {
+            "wallMs": 3.4103,
+            "cpuMs": 6.356
+          },
+          {
+            "wallMs": 5.44,
+            "cpuMs": 10.646
+          },
+          {
+            "wallMs": 4.973,
+            "cpuMs": 4.975
+          },
+          {
+            "wallMs": 8.6867,
+            "cpuMs": 15.515
+          },
+          {
+            "wallMs": 3.8212,
+            "cpuMs": 3.823
+          },
+          {
+            "wallMs": 1.4648,
+            "cpuMs": 1.466
+          },
+          {
+            "wallMs": 1.4437,
+            "cpuMs": 1.447
+          }
+        ],
+        "wallMs": {
+          "min": 1.4437,
+          "p50": 4.973,
+          "p95": 45.3151,
+          "max": 45.3151
+        },
+        "cpuMs": {
+          "min": 1.447,
+          "p50": 4.975,
+          "p95": 22.157,
+          "max": 22.157
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 1,
+          "tx": 8,
+          "ths": 0
+        },
+        "total": 9,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 8,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 3000,
+          "p95": 7000,
+          "max": 7000
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 293000,
+        "measurements": [
+          {
+            "wallMs": 4.7663,
+            "cpuMs": 4.826
+          },
+          {
+            "wallMs": 18.2552,
+            "cpuMs": 16.44
+          },
+          {
+            "wallMs": 3.2969,
+            "cpuMs": 6.768
+          },
+          {
+            "wallMs": 10.6688,
+            "cpuMs": 11.379
+          },
+          {
+            "wallMs": 1.5953,
+            "cpuMs": 1.599
+          },
+          {
+            "wallMs": 4.5788,
+            "cpuMs": 8.577
+          },
+          {
+            "wallMs": 1.3316,
+            "cpuMs": 1.333
+          },
+          {
+            "wallMs": 1.371,
+            "cpuMs": 1.374
+          },
+          {
+            "wallMs": 3.8917,
+            "cpuMs": 3.895
+          }
+        ],
+        "wallMs": {
+          "min": 1.3316,
+          "p50": 3.8917,
+          "p95": 18.2552,
+          "max": 18.2552
+        },
+        "cpuMs": {
+          "min": 1.333,
+          "p50": 4.826,
+          "p95": 16.44,
+          "max": 16.44
+        }
+      }
+    },
+    {
+      "mode": "healthy",
+      "n": 8,
+      "shape": "burst",
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 8,
+          "tx": 0,
+          "ths": 0
+        },
+        "total": 8,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 8,
+          "tx": 0,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 3000,
+          "p95": 7000,
+          "max": 7000
+        },
+        "initialProbe": true,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 3.5532,
+            "cpuMs": 3.556
+          },
+          {
+            "wallMs": 4.3131,
+            "cpuMs": 4.316
+          },
+          {
+            "wallMs": 5.428,
+            "cpuMs": 5.435
+          },
+          {
+            "wallMs": 2.4081,
+            "cpuMs": 2.828
+          },
+          {
+            "wallMs": 1.1796,
+            "cpuMs": 1.183
+          },
+          {
+            "wallMs": 1.2068,
+            "cpuMs": 1.21
+          },
+          {
+            "wallMs": 2.7449,
+            "cpuMs": 2.713
+          },
+          {
+            "wallMs": 3.4412,
+            "cpuMs": 3.444
+          },
+          {
+            "wallMs": 1.1802,
+            "cpuMs": 1.184
+          }
+        ],
+        "wallMs": {
+          "min": 1.1796,
+          "p50": 2.7449,
+          "p95": 5.428,
+          "max": 5.428
+        },
+        "cpuMs": {
+          "min": 1.183,
+          "p50": 2.828,
+          "p95": 5.435,
+          "max": 5.435
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 8,
+          "tx": 0,
+          "ths": 0
+        },
+        "total": 8,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 8,
+          "tx": 0,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 3000,
+          "p95": 7000,
+          "max": 7000
+        },
+        "initialProbe": false,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 4.6452,
+            "cpuMs": 4.648
+          },
+          {
+            "wallMs": 1.8827,
+            "cpuMs": 1.887
+          },
+          {
+            "wallMs": 2.1584,
+            "cpuMs": 2.16
+          },
+          {
+            "wallMs": 4.3299,
+            "cpuMs": 4.333
+          },
+          {
+            "wallMs": 4.1758,
+            "cpuMs": 4.18
+          },
+          {
+            "wallMs": 3.5835,
+            "cpuMs": 3.586
+          },
+          {
+            "wallMs": 4.654,
+            "cpuMs": 4.658
+          },
+          {
+            "wallMs": 1.1635,
+            "cpuMs": 1.166
+          },
+          {
+            "wallMs": 4.0566,
+            "cpuMs": 4.032
+          }
+        ],
+        "wallMs": {
+          "min": 1.1635,
+          "p50": 4.0566,
+          "p95": 4.654,
+          "max": 4.654
+        },
+        "cpuMs": {
+          "min": 1.166,
+          "p50": 4.032,
+          "p95": 4.658,
+          "max": 4.658
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 8,
+          "tx": 0,
+          "ths": 0
+        },
+        "total": 8,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 8,
+          "tx": 0,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 3000,
+          "p95": 7000,
+          "max": 7000
+        },
+        "initialProbe": true,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 1.2065,
+            "cpuMs": 1.209
+          },
+          {
+            "wallMs": 1.4013,
+            "cpuMs": 1.404
+          },
+          {
+            "wallMs": 3.5584,
+            "cpuMs": 3.562
+          },
+          {
+            "wallMs": 12.2612,
+            "cpuMs": 15.458
+          },
+          {
+            "wallMs": 2.922,
+            "cpuMs": 2.924
+          },
+          {
+            "wallMs": 1.135,
+            "cpuMs": 1.139
+          },
+          {
+            "wallMs": 1.1403,
+            "cpuMs": 1.142
+          },
+          {
+            "wallMs": 1.0889,
+            "cpuMs": 1.091
+          },
+          {
+            "wallMs": 1.1523,
+            "cpuMs": 1.155
+          }
+        ],
+        "wallMs": {
+          "min": 1.0889,
+          "p50": 1.2065,
+          "p95": 12.2612,
+          "max": 12.2612
+        },
+        "cpuMs": {
+          "min": 1.091,
+          "p50": 1.209,
+          "p95": 15.458,
+          "max": 15.458
+        }
+      }
+    },
+    {
+      "mode": "broken",
+      "shape": "same",
+      "n": 8,
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 1,
+          "tx": 1,
+          "ths": 0
+        },
+        "total": 2,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 1,
+        "result": {
+          "em": 0,
+          "tx": 8,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 300000,
+        "measurements": [
+          {
+            "wallMs": 0.4117,
+            "cpuMs": 0.413
+          },
+          {
+            "wallMs": 0.4388,
+            "cpuMs": 0.441
+          },
+          {
+            "wallMs": 1.6847,
+            "cpuMs": 1.691
+          },
+          {
+            "wallMs": 0.484,
+            "cpuMs": 0.486
+          },
+          {
+            "wallMs": 1.1459,
+            "cpuMs": 1.149
+          },
+          {
+            "wallMs": 0.4661,
+            "cpuMs": 0.469
+          },
+          {
+            "wallMs": 0.795,
+            "cpuMs": 0.798
+          },
+          {
+            "wallMs": 2.056,
+            "cpuMs": 5.789
+          },
+          {
+            "wallMs": 0.8222,
+            "cpuMs": 0.824
+          }
+        ],
+        "wallMs": {
+          "min": 0.4117,
+          "p50": 0.795,
+          "p95": 2.056,
+          "max": 2.056
+        },
+        "cpuMs": {
+          "min": 0.413,
+          "p50": 0.798,
+          "p95": 5.789,
+          "max": 5.789
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 1,
+          "tx": 1,
+          "ths": 0
+        },
+        "total": 2,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 1,
+        "result": {
+          "em": 0,
+          "tx": 8,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": false,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 0.5216,
+            "cpuMs": 0.524
+          },
+          {
+            "wallMs": 0.3702,
+            "cpuMs": 0.372
+          },
+          {
+            "wallMs": 2.0718,
+            "cpuMs": 2.074
+          },
+          {
+            "wallMs": 0.3984,
+            "cpuMs": 0.4
+          },
+          {
+            "wallMs": 0.4474,
+            "cpuMs": 0.449
+          },
+          {
+            "wallMs": 0.4621,
+            "cpuMs": 2.432
+          },
+          {
+            "wallMs": 0.6383,
+            "cpuMs": 0.64
+          },
+          {
+            "wallMs": 0.6349,
+            "cpuMs": 0.636
+          },
+          {
+            "wallMs": 0.5473,
+            "cpuMs": 0.645
+          }
+        ],
+        "wallMs": {
+          "min": 0.3702,
+          "p50": 0.5216,
+          "p95": 2.0718,
+          "max": 2.0718
+        },
+        "cpuMs": {
+          "min": 0.372,
+          "p50": 0.636,
+          "p95": 2.432,
+          "max": 2.432
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 1,
+          "tx": 1,
+          "ths": 0
+        },
+        "total": 2,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 1,
+        "result": {
+          "em": 0,
+          "tx": 8,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 300000,
+        "measurements": [
+          {
+            "wallMs": 0.6677,
+            "cpuMs": 0.67
+          },
+          {
+            "wallMs": 0.5111,
+            "cpuMs": 0.514
+          },
+          {
+            "wallMs": 1.7782,
+            "cpuMs": 1.786
+          },
+          {
+            "wallMs": 0.578,
+            "cpuMs": 0.581
+          },
+          {
+            "wallMs": 1.355,
+            "cpuMs": 1.357
+          },
+          {
+            "wallMs": 3.5844,
+            "cpuMs": 7.704
+          },
+          {
+            "wallMs": 0.9195,
+            "cpuMs": 0.926
+          },
+          {
+            "wallMs": 0.654,
+            "cpuMs": 0.655
+          },
+          {
+            "wallMs": 0.6275,
+            "cpuMs": 0.629
+          }
+        ],
+        "wallMs": {
+          "min": 0.5111,
+          "p50": 0.6677,
+          "p95": 3.5844,
+          "max": 3.5844
+        },
+        "cpuMs": {
+          "min": 0.514,
+          "p50": 0.67,
+          "p95": 7.704,
+          "max": 7.704
+        }
+      }
+    },
+    {
+      "mode": "broken",
+      "n": 32,
+      "shape": "burst",
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 1,
+          "tx": 30,
+          "ths": 2
+        },
+        "total": 33,
+        "queueRejected": {
+          "em": 0,
+          "tx": 2,
+          "ths": 0
+        },
+        "logical": 32,
+        "unique": 32,
+        "result": {
+          "em": 0,
+          "tx": 30,
+          "ths": 2,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 15000,
+          "p95": 30000,
+          "max": 31000
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 269000,
+        "measurements": [
+          {
+            "wallMs": 10.5763,
+            "cpuMs": 20.389
+          },
+          {
+            "wallMs": 12.8444,
+            "cpuMs": 15.611
+          },
+          {
+            "wallMs": 9.9325,
+            "cpuMs": 9.927
+          },
+          {
+            "wallMs": 11.9124,
+            "cpuMs": 11.869
+          },
+          {
+            "wallMs": 15.3398,
+            "cpuMs": 19.4
+          },
+          {
+            "wallMs": 7.7956,
+            "cpuMs": 22.216
+          },
+          {
+            "wallMs": 9.2847,
+            "cpuMs": 9.9
+          },
+          {
+            "wallMs": 6.0973,
+            "cpuMs": 6.1
+          },
+          {
+            "wallMs": 4.9575,
+            "cpuMs": 4.938
+          }
+        ],
+        "wallMs": {
+          "min": 4.9575,
+          "p50": 9.9325,
+          "p95": 15.3398,
+          "max": 15.3398
+        },
+        "cpuMs": {
+          "min": 4.938,
+          "p50": 11.869,
+          "p95": 22.216,
+          "max": 22.216
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 30,
+          "tx": 32,
+          "ths": 0
+        },
+        "total": 62,
+        "queueRejected": {
+          "em": 2,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 32,
+        "unique": 32,
+        "result": {
+          "em": 0,
+          "tx": 32,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 15000,
+          "p95": 30000,
+          "max": 31000
+        },
+        "initialProbe": false,
+        "breakerDown": true,
+        "downLeftMs": 298000,
+        "measurements": [
+          {
+            "wallMs": 13.062,
+            "cpuMs": 21.535
+          },
+          {
+            "wallMs": 9.817,
+            "cpuMs": 9.821
+          },
+          {
+            "wallMs": 10.0367,
+            "cpuMs": 10.039
+          },
+          {
+            "wallMs": 13.6176,
+            "cpuMs": 37
+          },
+          {
+            "wallMs": 13.4625,
+            "cpuMs": 19.833
+          },
+          {
+            "wallMs": 11.3834,
+            "cpuMs": 18.125
+          },
+          {
+            "wallMs": 24.9138,
+            "cpuMs": 38.65
+          },
+          {
+            "wallMs": 10.8439,
+            "cpuMs": 11.212
+          },
+          {
+            "wallMs": 22.1569,
+            "cpuMs": 24.775
+          }
+        ],
+        "wallMs": {
+          "min": 9.817,
+          "p50": 13.062,
+          "p95": 24.9138,
+          "max": 24.9138
+        },
+        "cpuMs": {
+          "min": 9.821,
+          "p50": 19.833,
+          "p95": 38.65,
+          "max": 38.65
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 1,
+          "tx": 30,
+          "ths": 2
+        },
+        "total": 33,
+        "queueRejected": {
+          "em": 0,
+          "tx": 2,
+          "ths": 0
+        },
+        "logical": 32,
+        "unique": 32,
+        "result": {
+          "em": 0,
+          "tx": 30,
+          "ths": 2,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 15000,
+          "p95": 30000,
+          "max": 31000
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 269000,
+        "measurements": [
+          {
+            "wallMs": 10.4659,
+            "cpuMs": 28.543
+          },
+          {
+            "wallMs": 6.73,
+            "cpuMs": 7.777
+          },
+          {
+            "wallMs": 16.687,
+            "cpuMs": 21.792
+          },
+          {
+            "wallMs": 7.567,
+            "cpuMs": 12.986
+          },
+          {
+            "wallMs": 7.7318,
+            "cpuMs": 7.736
+          },
+          {
+            "wallMs": 7.8685,
+            "cpuMs": 7.873
+          },
+          {
+            "wallMs": 10.0077,
+            "cpuMs": 27.395
+          },
+          {
+            "wallMs": 11.0757,
+            "cpuMs": 11.096
+          },
+          {
+            "wallMs": 7.8882,
+            "cpuMs": 7.891
+          }
+        ],
+        "wallMs": {
+          "min": 6.73,
+          "p50": 7.8882,
+          "p95": 16.687,
+          "max": 16.687
+        },
+        "cpuMs": {
+          "min": 7.736,
+          "p50": 11.096,
+          "p95": 28.543,
+          "max": 28.543
+        }
+      }
+    },
+    {
+      "mode": "healthy",
+      "n": 32,
+      "shape": "burst",
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 30,
+          "tx": 2,
+          "ths": 0
+        },
+        "total": 32,
+        "queueRejected": {
+          "em": 2,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 32,
+        "unique": 32,
+        "result": {
+          "em": 30,
+          "tx": 2,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 15000,
+          "p95": 30000,
+          "max": 31000
+        },
+        "initialProbe": true,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 6.6225,
+            "cpuMs": 6.627
+          },
+          {
+            "wallMs": 9.1509,
+            "cpuMs": 19.46
+          },
+          {
+            "wallMs": 8.8424,
+            "cpuMs": 8.846
+          },
+          {
+            "wallMs": 13.8335,
+            "cpuMs": 16.372
+          },
+          {
+            "wallMs": 7.9028,
+            "cpuMs": 13.383
+          },
+          {
+            "wallMs": 10.0723,
+            "cpuMs": 10.075
+          },
+          {
+            "wallMs": 8.7947,
+            "cpuMs": 8.798
+          },
+          {
+            "wallMs": 7.8923,
+            "cpuMs": 7.837
+          },
+          {
+            "wallMs": 6.564,
+            "cpuMs": 8.52
+          }
+        ],
+        "wallMs": {
+          "min": 6.564,
+          "p50": 8.7947,
+          "p95": 13.8335,
+          "max": 13.8335
+        },
+        "cpuMs": {
+          "min": 6.627,
+          "p50": 8.846,
+          "p95": 19.46,
+          "max": 19.46
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 30,
+          "tx": 2,
+          "ths": 0
+        },
+        "total": 32,
+        "queueRejected": {
+          "em": 2,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 32,
+        "unique": 32,
+        "result": {
+          "em": 30,
+          "tx": 2,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 15000,
+          "p95": 30000,
+          "max": 31000
+        },
+        "initialProbe": false,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 11.223,
+            "cpuMs": 11.225
+          },
+          {
+            "wallMs": 9.2572,
+            "cpuMs": 9.268
+          },
+          {
+            "wallMs": 8.8299,
+            "cpuMs": 13.655
+          },
+          {
+            "wallMs": 8.1594,
+            "cpuMs": 8.163
+          },
+          {
+            "wallMs": 19.1702,
+            "cpuMs": 26.73
+          },
+          {
+            "wallMs": 7.8274,
+            "cpuMs": 7.831
+          },
+          {
+            "wallMs": 6.5481,
+            "cpuMs": 6.552
+          },
+          {
+            "wallMs": 6.4683,
+            "cpuMs": 10.467
+          },
+          {
+            "wallMs": 20.6315,
+            "cpuMs": 23.623
+          }
+        ],
+        "wallMs": {
+          "min": 6.4683,
+          "p50": 8.8299,
+          "p95": 20.6315,
+          "max": 20.6315
+        },
+        "cpuMs": {
+          "min": 6.552,
+          "p50": 10.467,
+          "p95": 26.73,
+          "max": 26.73
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 30,
+          "tx": 2,
+          "ths": 0
+        },
+        "total": 32,
+        "queueRejected": {
+          "em": 2,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 32,
+        "unique": 32,
+        "result": {
+          "em": 30,
+          "tx": 2,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 15000,
+          "p95": 30000,
+          "max": 31000
+        },
+        "initialProbe": true,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 5.5087,
+            "cpuMs": 5.512
+          },
+          {
+            "wallMs": 15.4522,
+            "cpuMs": 24.359
+          },
+          {
+            "wallMs": 16.952,
+            "cpuMs": 25.412
+          },
+          {
+            "wallMs": 6.9467,
+            "cpuMs": 6.951
+          },
+          {
+            "wallMs": 20.9894,
+            "cpuMs": 35.218
+          },
+          {
+            "wallMs": 9.2423,
+            "cpuMs": 9.247
+          },
+          {
+            "wallMs": 7.4172,
+            "cpuMs": 7.421
+          },
+          {
+            "wallMs": 8.6559,
+            "cpuMs": 8.66
+          },
+          {
+            "wallMs": 6.3305,
+            "cpuMs": 6.313
+          }
+        ],
+        "wallMs": {
+          "min": 5.5087,
+          "p50": 8.6559,
+          "p95": 20.9894,
+          "max": 20.9894
+        },
+        "cpuMs": {
+          "min": 5.512,
+          "p50": 8.66,
+          "p95": 35.218,
+          "max": 35.218
+        }
+      }
+    },
+    {
+      "mode": "broken",
+      "shape": "same",
+      "n": 32,
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 1,
+          "tx": 1,
+          "ths": 0
+        },
+        "total": 2,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 32,
+        "unique": 1,
+        "result": {
+          "em": 0,
+          "tx": 32,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 300000,
+        "measurements": [
+          {
+            "wallMs": 0.4084,
+            "cpuMs": 0.41
+          },
+          {
+            "wallMs": 0.3767,
+            "cpuMs": 0.378
+          },
+          {
+            "wallMs": 0.572,
+            "cpuMs": 2.035
+          },
+          {
+            "wallMs": 0.3994,
+            "cpuMs": 0.401
+          },
+          {
+            "wallMs": 3.5597,
+            "cpuMs": 3.563
+          },
+          {
+            "wallMs": 0.3857,
+            "cpuMs": 0.388
+          },
+          {
+            "wallMs": 0.3691,
+            "cpuMs": 0.371
+          },
+          {
+            "wallMs": 0.4232,
+            "cpuMs": 0.425
+          },
+          {
+            "wallMs": 0.4537,
+            "cpuMs": 0.455
+          }
+        ],
+        "wallMs": {
+          "min": 0.3691,
+          "p50": 0.4084,
+          "p95": 3.5597,
+          "max": 3.5597
+        },
+        "cpuMs": {
+          "min": 0.371,
+          "p50": 0.41,
+          "p95": 3.563,
+          "max": 3.563
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 1,
+          "tx": 1,
+          "ths": 0
+        },
+        "total": 2,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 32,
+        "unique": 1,
+        "result": {
+          "em": 0,
+          "tx": 32,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": false,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 3.4655,
+            "cpuMs": 3.468
+          },
+          {
+            "wallMs": 2.8458,
+            "cpuMs": 4.022
+          },
+          {
+            "wallMs": 0.4859,
+            "cpuMs": 0.487
+          },
+          {
+            "wallMs": 0.4094,
+            "cpuMs": 0.411
+          },
+          {
+            "wallMs": 0.6016,
+            "cpuMs": 0.603
+          },
+          {
+            "wallMs": 0.5301,
+            "cpuMs": 0.533
+          },
+          {
+            "wallMs": 0.4117,
+            "cpuMs": 0.414
+          },
+          {
+            "wallMs": 0.3733,
+            "cpuMs": 0.375
+          },
+          {
+            "wallMs": 0.3963,
+            "cpuMs": 0.397
+          }
+        ],
+        "wallMs": {
+          "min": 0.3733,
+          "p50": 0.4859,
+          "p95": 3.4655,
+          "max": 3.4655
+        },
+        "cpuMs": {
+          "min": 0.375,
+          "p50": 0.487,
+          "p95": 4.022,
+          "max": 4.022
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 1,
+          "tx": 1,
+          "ths": 0
+        },
+        "total": 2,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 32,
+        "unique": 1,
+        "result": {
+          "em": 0,
+          "tx": 32,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 300000,
+        "measurements": [
+          {
+            "wallMs": 0.3882,
+            "cpuMs": 0.39
+          },
+          {
+            "wallMs": 0.4214,
+            "cpuMs": 0.423
+          },
+          {
+            "wallMs": 0.3743,
+            "cpuMs": 0.376
+          },
+          {
+            "wallMs": 0.3653,
+            "cpuMs": 0.367
+          },
+          {
+            "wallMs": 0.4411,
+            "cpuMs": 0.443
+          },
+          {
+            "wallMs": 0.3425,
+            "cpuMs": 0.344
+          },
+          {
+            "wallMs": 0.3551,
+            "cpuMs": 0.356
+          },
+          {
+            "wallMs": 0.4064,
+            "cpuMs": 0.408
+          },
+          {
+            "wallMs": 2.1453,
+            "cpuMs": 2.151
+          }
+        ],
+        "wallMs": {
+          "min": 0.3425,
+          "p50": 0.3882,
+          "p95": 2.1453,
+          "max": 2.1453
+        },
+        "cpuMs": {
+          "min": 0.344,
+          "p50": 0.39,
+          "p95": 2.151,
+          "max": 2.151
+        }
+      }
+    },
+    {
+      "mode": "broken",
+      "n": 128,
+      "shape": "burst",
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 1,
+          "tx": 30,
+          "ths": 57
+        },
+        "total": 88,
+        "queueRejected": {
+          "em": 0,
+          "tx": 98,
+          "ths": 41
+        },
+        "logical": 128,
+        "unique": 128,
+        "result": {
+          "em": 0,
+          "tx": 30,
+          "ths": 57,
+          "missing": 41,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 36000,
+          "p95": 60000,
+          "max": 60000
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 240000,
+        "measurements": [
+          {
+            "wallMs": 29.565,
+            "cpuMs": 30.382
+          },
+          {
+            "wallMs": 35.3599,
+            "cpuMs": 61.244
+          },
+          {
+            "wallMs": 31.2319,
+            "cpuMs": 34.516
+          },
+          {
+            "wallMs": 31.9388,
+            "cpuMs": 34.255
+          },
+          {
+            "wallMs": 35.3296,
+            "cpuMs": 35.259
+          },
+          {
+            "wallMs": 33.8352,
+            "cpuMs": 34.032
+          },
+          {
+            "wallMs": 50.0696,
+            "cpuMs": 41.628
+          },
+          {
+            "wallMs": 48.5226,
+            "cpuMs": 31.165
+          },
+          {
+            "wallMs": 41.5717,
+            "cpuMs": 33.067
+          }
+        ],
+        "wallMs": {
+          "min": 29.565,
+          "p50": 35.3296,
+          "p95": 50.0696,
+          "max": 50.0696
+        },
+        "cpuMs": {
+          "min": 30.382,
+          "p50": 34.255,
+          "p95": 61.244,
+          "max": 61.244
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 30,
+          "tx": 60,
+          "ths": 30
+        },
+        "total": 120,
+        "queueRejected": {
+          "em": 98,
+          "tx": 68,
+          "ths": 38
+        },
+        "logical": 128,
+        "unique": 128,
+        "result": {
+          "em": 0,
+          "tx": 60,
+          "ths": 30,
+          "missing": 38,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 63000,
+          "p95": 90000,
+          "max": 90000
+        },
+        "initialProbe": false,
+        "breakerDown": true,
+        "downLeftMs": 240000,
+        "measurements": [
+          {
+            "wallMs": 30.2453,
+            "cpuMs": 30.25
+          },
+          {
+            "wallMs": 34.6604,
+            "cpuMs": 35.161
+          },
+          {
+            "wallMs": 30.6614,
+            "cpuMs": 30.689
+          },
+          {
+            "wallMs": 47.1777,
+            "cpuMs": 49.686
+          },
+          {
+            "wallMs": 52.5969,
+            "cpuMs": 39.85
+          },
+          {
+            "wallMs": 50.505,
+            "cpuMs": 46.291
+          },
+          {
+            "wallMs": 61.9671,
+            "cpuMs": 45.751
+          },
+          {
+            "wallMs": 51.42,
+            "cpuMs": 45.667
+          },
+          {
+            "wallMs": 63.8914,
+            "cpuMs": 64.559
+          }
+        ],
+        "wallMs": {
+          "min": 30.2453,
+          "p50": 50.505,
+          "p95": 63.8914,
+          "max": 63.8914
+        },
+        "cpuMs": {
+          "min": 30.25,
+          "p50": 45.667,
+          "p95": 64.559,
+          "max": 64.559
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 1,
+          "tx": 30,
+          "ths": 57
+        },
+        "total": 88,
+        "queueRejected": {
+          "em": 0,
+          "tx": 98,
+          "ths": 41
+        },
+        "logical": 128,
+        "unique": 128,
+        "result": {
+          "em": 0,
+          "tx": 30,
+          "ths": 57,
+          "missing": 41,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 36000,
+          "p95": 60000,
+          "max": 60000
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 240000,
+        "measurements": [
+          {
+            "wallMs": 36.5652,
+            "cpuMs": 38.821
+          },
+          {
+            "wallMs": 29.2912,
+            "cpuMs": 59.263
+          },
+          {
+            "wallMs": 45.6175,
+            "cpuMs": 41.892
+          },
+          {
+            "wallMs": 26.65,
+            "cpuMs": 26.657
+          },
+          {
+            "wallMs": 29.578,
+            "cpuMs": 28.216
+          },
+          {
+            "wallMs": 27.2661,
+            "cpuMs": 27.27
+          },
+          {
+            "wallMs": 26.6055,
+            "cpuMs": 26.597
+          },
+          {
+            "wallMs": 24.5026,
+            "cpuMs": 24.296
+          },
+          {
+            "wallMs": 28.2486,
+            "cpuMs": 28.25
+          }
+        ],
+        "wallMs": {
+          "min": 24.5026,
+          "p50": 28.2486,
+          "p95": 45.6175,
+          "max": 45.6175
+        },
+        "cpuMs": {
+          "min": 24.296,
+          "p50": 28.216,
+          "p95": 59.263,
+          "max": 59.263
+        }
+      }
+    },
+    {
+      "mode": "healthy",
+      "n": 128,
+      "shape": "burst",
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 30,
+          "tx": 57,
+          "ths": 30
+        },
+        "total": 117,
+        "queueRejected": {
+          "em": 98,
+          "tx": 41,
+          "ths": 11
+        },
+        "logical": 128,
+        "unique": 128,
+        "result": {
+          "em": 30,
+          "tx": 57,
+          "ths": 30,
+          "missing": 11,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 36000,
+          "p95": 90000,
+          "max": 90000
+        },
+        "initialProbe": true,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 60.9727,
+            "cpuMs": 60.458
+          },
+          {
+            "wallMs": 78.6887,
+            "cpuMs": 77.252
+          },
+          {
+            "wallMs": 74.132,
+            "cpuMs": 71.77
+          },
+          {
+            "wallMs": 71.3673,
+            "cpuMs": 71.376
+          },
+          {
+            "wallMs": 63.5909,
+            "cpuMs": 64.752
+          },
+          {
+            "wallMs": 68.4562,
+            "cpuMs": 69.419
+          },
+          {
+            "wallMs": 68.3734,
+            "cpuMs": 68.38
+          },
+          {
+            "wallMs": 75.6313,
+            "cpuMs": 71.991
+          },
+          {
+            "wallMs": 65.6763,
+            "cpuMs": 59.62
+          }
+        ],
+        "wallMs": {
+          "min": 60.9727,
+          "p50": 68.4562,
+          "p95": 78.6887,
+          "max": 78.6887
+        },
+        "cpuMs": {
+          "min": 59.62,
+          "p50": 69.419,
+          "p95": 77.252,
+          "max": 77.252
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 30,
+          "tx": 57,
+          "ths": 30
+        },
+        "total": 117,
+        "queueRejected": {
+          "em": 98,
+          "tx": 41,
+          "ths": 11
+        },
+        "logical": 128,
+        "unique": 128,
+        "result": {
+          "em": 30,
+          "tx": 57,
+          "ths": 30,
+          "missing": 11,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 36000,
+          "p95": 90000,
+          "max": 90000
+        },
+        "initialProbe": false,
+        "breakerDown": true,
+        "downLeftMs": 240000,
+        "measurements": [
+          {
+            "wallMs": 111.8486,
+            "cpuMs": 81.304
+          },
+          {
+            "wallMs": 84.4967,
+            "cpuMs": 63.974
+          },
+          {
+            "wallMs": 96.3138,
+            "cpuMs": 70.908
+          },
+          {
+            "wallMs": 105.8689,
+            "cpuMs": 92.36
+          },
+          {
+            "wallMs": 70.9544,
+            "cpuMs": 70.964
+          },
+          {
+            "wallMs": 77.321,
+            "cpuMs": 79.656
+          },
+          {
+            "wallMs": 78.6287,
+            "cpuMs": 79.213
+          },
+          {
+            "wallMs": 64.4093,
+            "cpuMs": 64.413
+          },
+          {
+            "wallMs": 46.327,
+            "cpuMs": 45.279
+          }
+        ],
+        "wallMs": {
+          "min": 46.327,
+          "p50": 78.6287,
+          "p95": 111.8486,
+          "max": 111.8486
+        },
+        "cpuMs": {
+          "min": 45.279,
+          "p50": 70.964,
+          "p95": 92.36,
+          "max": 92.36
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 30,
+          "tx": 57,
+          "ths": 30
+        },
+        "total": 117,
+        "queueRejected": {
+          "em": 98,
+          "tx": 41,
+          "ths": 11
+        },
+        "logical": 128,
+        "unique": 128,
+        "result": {
+          "em": 30,
+          "tx": 57,
+          "ths": 30,
+          "missing": 11,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 36000,
+          "p95": 90000,
+          "max": 90000
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 210000,
+        "measurements": [
+          {
+            "wallMs": 85.784,
+            "cpuMs": 82.312
+          },
+          {
+            "wallMs": 85.723,
+            "cpuMs": 110.616
+          },
+          {
+            "wallMs": 66.2496,
+            "cpuMs": 57.261
+          },
+          {
+            "wallMs": 80.6963,
+            "cpuMs": 82.282
+          },
+          {
+            "wallMs": 82.7439,
+            "cpuMs": 85.474
+          },
+          {
+            "wallMs": 62.2698,
+            "cpuMs": 62.279
+          },
+          {
+            "wallMs": 80.6499,
+            "cpuMs": 83.779
+          },
+          {
+            "wallMs": 90.0451,
+            "cpuMs": 88.295
+          },
+          {
+            "wallMs": 62.9727,
+            "cpuMs": 109.937
+          }
+        ],
+        "wallMs": {
+          "min": 62.2698,
+          "p50": 80.6963,
+          "p95": 90.0451,
+          "max": 90.0451
+        },
+        "cpuMs": {
+          "min": 57.261,
+          "p50": 83.779,
+          "p95": 110.616,
+          "max": 110.616
+        }
+      }
+    },
+    {
+      "mode": "broken",
+      "shape": "same",
+      "n": 128,
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 1,
+          "tx": 1,
+          "ths": 0
+        },
+        "total": 2,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 128,
+        "unique": 1,
+        "result": {
+          "em": 0,
+          "tx": 128,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 300000,
+        "measurements": [
+          {
+            "wallMs": 2.4041,
+            "cpuMs": 2.408
+          },
+          {
+            "wallMs": 2.0499,
+            "cpuMs": 2.052
+          },
+          {
+            "wallMs": 0.8009,
+            "cpuMs": 0.804
+          },
+          {
+            "wallMs": 0.7583,
+            "cpuMs": 0.761
+          },
+          {
+            "wallMs": 0.8372,
+            "cpuMs": 0.84
+          },
+          {
+            "wallMs": 0.784,
+            "cpuMs": 0.787
+          },
+          {
+            "wallMs": 0.6649,
+            "cpuMs": 0.668
+          },
+          {
+            "wallMs": 2.6606,
+            "cpuMs": 2.667
+          },
+          {
+            "wallMs": 0.6484,
+            "cpuMs": 0.651
+          }
+        ],
+        "wallMs": {
+          "min": 0.6484,
+          "p50": 0.8009,
+          "p95": 2.6606,
+          "max": 2.6606
+        },
+        "cpuMs": {
+          "min": 0.651,
+          "p50": 0.804,
+          "p95": 2.667,
+          "max": 2.667
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 1,
+          "tx": 1,
+          "ths": 0
+        },
+        "total": 2,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 128,
+        "unique": 1,
+        "result": {
+          "em": 0,
+          "tx": 128,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": false,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 0.7227,
+            "cpuMs": 0.724
+          },
+          {
+            "wallMs": 0.7292,
+            "cpuMs": 0.732
+          },
+          {
+            "wallMs": 3.3204,
+            "cpuMs": 3.379
+          },
+          {
+            "wallMs": 4.3038,
+            "cpuMs": 4.316
+          },
+          {
+            "wallMs": 0.8105,
+            "cpuMs": 0.813
+          },
+          {
+            "wallMs": 0.5114,
+            "cpuMs": 0.513
+          },
+          {
+            "wallMs": 3.5158,
+            "cpuMs": 3.518
+          },
+          {
+            "wallMs": 0.4643,
+            "cpuMs": 0.466
+          },
+          {
+            "wallMs": 0.6616,
+            "cpuMs": 0.663
+          }
+        ],
+        "wallMs": {
+          "min": 0.4643,
+          "p50": 0.7292,
+          "p95": 4.3038,
+          "max": 4.3038
+        },
+        "cpuMs": {
+          "min": 0.466,
+          "p50": 0.732,
+          "p95": 4.316,
+          "max": 4.316
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 1,
+          "tx": 1,
+          "ths": 0
+        },
+        "total": 2,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 128,
+        "unique": 1,
+        "result": {
+          "em": 0,
+          "tx": 128,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 300000,
+        "measurements": [
+          {
+            "wallMs": 0.9046,
+            "cpuMs": 0.907
+          },
+          {
+            "wallMs": 0.6423,
+            "cpuMs": 0.645
+          },
+          {
+            "wallMs": 1.7817,
+            "cpuMs": 2.864
+          },
+          {
+            "wallMs": 0.6678,
+            "cpuMs": 0.67
+          },
+          {
+            "wallMs": 2.8103,
+            "cpuMs": 2.854
+          },
+          {
+            "wallMs": 3.585,
+            "cpuMs": 3.589
+          },
+          {
+            "wallMs": 0.7861,
+            "cpuMs": 0.79
+          },
+          {
+            "wallMs": 0.6434,
+            "cpuMs": 0.645
+          },
+          {
+            "wallMs": 1.6194,
+            "cpuMs": 1.622
+          }
+        ],
+        "wallMs": {
+          "min": 0.6423,
+          "p50": 0.9046,
+          "p95": 3.585,
+          "max": 3.585
+        },
+        "cpuMs": {
+          "min": 0.645,
+          "p50": 0.907,
+          "p95": 3.589,
+          "max": 3.589
+        }
+      }
+    },
+    {
+      "mode": "broken",
+      "n": 128,
+      "shape": "bulk10",
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 1,
+          "tx": 128,
+          "ths": 0
+        },
+        "total": 129,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 128,
+        "unique": 128,
+        "result": {
+          "em": 0,
+          "tx": 128,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 127000,
+          "p50": 127000,
+          "p95": 127000,
+          "max": 127000
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 173000,
+        "measurements": [
+          {
+            "wallMs": 67.5867,
+            "cpuMs": 71.385
+          },
+          {
+            "wallMs": 56.9502,
+            "cpuMs": 58.214
+          },
+          {
+            "wallMs": 135.285,
+            "cpuMs": 142.969
+          },
+          {
+            "wallMs": 41.193,
+            "cpuMs": 42.036
+          },
+          {
+            "wallMs": 56.136,
+            "cpuMs": 56.989
+          },
+          {
+            "wallMs": 56.765,
+            "cpuMs": 58.851
+          },
+          {
+            "wallMs": 54.6135,
+            "cpuMs": 57.783
+          },
+          {
+            "wallMs": 92.1322,
+            "cpuMs": 89.347
+          },
+          {
+            "wallMs": 104.4382,
+            "cpuMs": 81.509
+          }
+        ],
+        "wallMs": {
+          "min": 41.193,
+          "p50": 56.9502,
+          "p95": 135.285,
+          "max": 135.285
+        },
+        "cpuMs": {
+          "min": 42.036,
+          "p50": 58.851,
+          "p95": 142.969,
+          "max": 142.969
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 12,
+          "tx": 128,
+          "ths": 0
+        },
+        "total": 140,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 128,
+        "unique": 128,
+        "result": {
+          "em": 0,
+          "tx": 128,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 127000,
+          "p50": 127000,
+          "p95": 127000,
+          "max": 127000
+        },
+        "initialProbe": false,
+        "breakerDown": true,
+        "downLeftMs": 184000,
+        "measurements": [
+          {
+            "wallMs": 49.4174,
+            "cpuMs": 51.011
+          },
+          {
+            "wallMs": 52.9203,
+            "cpuMs": 58.988
+          },
+          {
+            "wallMs": 51.8393,
+            "cpuMs": 54.722
+          },
+          {
+            "wallMs": 60.4569,
+            "cpuMs": 63.54
+          },
+          {
+            "wallMs": 48.2874,
+            "cpuMs": 49.361
+          },
+          {
+            "wallMs": 55.5065,
+            "cpuMs": 58.663
+          },
+          {
+            "wallMs": 69.1066,
+            "cpuMs": 72.14
+          },
+          {
+            "wallMs": 82.7266,
+            "cpuMs": 71.26
+          },
+          {
+            "wallMs": 113.8487,
+            "cpuMs": 97.293
+          }
+        ],
+        "wallMs": {
+          "min": 48.2874,
+          "p50": 55.5065,
+          "p95": 113.8487,
+          "max": 113.8487
+        },
+        "cpuMs": {
+          "min": 49.361,
+          "p50": 58.988,
+          "p95": 97.293,
+          "max": 97.293
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 1,
+          "tx": 128,
+          "ths": 0
+        },
+        "total": 129,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 128,
+        "unique": 128,
+        "result": {
+          "em": 0,
+          "tx": 128,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 127000,
+          "p50": 127000,
+          "p95": 127000,
+          "max": 127000
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 173000,
+        "measurements": [
+          {
+            "wallMs": 53.5991,
+            "cpuMs": 61.622
+          },
+          {
+            "wallMs": 61.1432,
+            "cpuMs": 64.502
+          },
+          {
+            "wallMs": 50.2046,
+            "cpuMs": 52.498
+          },
+          {
+            "wallMs": 58.2293,
+            "cpuMs": 60.334
+          },
+          {
+            "wallMs": 55.3928,
+            "cpuMs": 57.753
+          },
+          {
+            "wallMs": 48.477,
+            "cpuMs": 49.364
+          },
+          {
+            "wallMs": 80.2079,
+            "cpuMs": 92.604
+          },
+          {
+            "wallMs": 69.5742,
+            "cpuMs": 73.417
+          },
+          {
+            "wallMs": 102.739,
+            "cpuMs": 78.116
+          }
+        ],
+        "wallMs": {
+          "min": 48.477,
+          "p50": 58.2293,
+          "p95": 102.739,
+          "max": 102.739
+        },
+        "cpuMs": {
+          "min": 49.364,
+          "p50": 61.622,
+          "p95": 92.604,
+          "max": 92.604
+        }
+      }
+    },
+    {
+      "mode": "healthy",
+      "n": 128,
+      "shape": "bulk10",
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 128,
+          "tx": 0,
+          "ths": 0
+        },
+        "total": 128,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 128,
+        "unique": 128,
+        "result": {
+          "em": 128,
+          "tx": 0,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 127000,
+          "p50": 127000,
+          "p95": 127000,
+          "max": 127000
+        },
+        "initialProbe": true,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 140.0564,
+            "cpuMs": 101.406
+          },
+          {
+            "wallMs": 98.8639,
+            "cpuMs": 65.129
+          },
+          {
+            "wallMs": 193.4223,
+            "cpuMs": 68.09
+          },
+          {
+            "wallMs": 168.9986,
+            "cpuMs": 64.197
+          },
+          {
+            "wallMs": 197.9418,
+            "cpuMs": 82.483
+          },
+          {
+            "wallMs": 109.8823,
+            "cpuMs": 78.201
+          },
+          {
+            "wallMs": 84.2253,
+            "cpuMs": 69.199
+          },
+          {
+            "wallMs": 91.8652,
+            "cpuMs": 74.936
+          },
+          {
+            "wallMs": 77.4239,
+            "cpuMs": 66.135
+          }
+        ],
+        "wallMs": {
+          "min": 77.4239,
+          "p50": 109.8823,
+          "p95": 197.9418,
+          "max": 197.9418
+        },
+        "cpuMs": {
+          "min": 64.197,
+          "p50": 69.199,
+          "p95": 101.406,
+          "max": 101.406
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 128,
+          "tx": 0,
+          "ths": 0
+        },
+        "total": 128,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 128,
+        "unique": 128,
+        "result": {
+          "em": 128,
+          "tx": 0,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 127000,
+          "p50": 127000,
+          "p95": 127000,
+          "max": 127000
+        },
+        "initialProbe": false,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 112.9865,
+            "cpuMs": 92.116
+          },
+          {
+            "wallMs": 289.7149,
+            "cpuMs": 101.068
+          },
+          {
+            "wallMs": 252.0557,
+            "cpuMs": 76.05
+          },
+          {
+            "wallMs": 198.6977,
+            "cpuMs": 80.449
+          },
+          {
+            "wallMs": 191.3028,
+            "cpuMs": 87.373
+          },
+          {
+            "wallMs": 197.0775,
+            "cpuMs": 137.683
+          },
+          {
+            "wallMs": 158.2054,
+            "cpuMs": 91.387
+          },
+          {
+            "wallMs": 89.5296,
+            "cpuMs": 72.948
+          },
+          {
+            "wallMs": 94.7435,
+            "cpuMs": 80.457
+          }
+        ],
+        "wallMs": {
+          "min": 89.5296,
+          "p50": 191.3028,
+          "p95": 289.7149,
+          "max": 289.7149
+        },
+        "cpuMs": {
+          "min": 72.948,
+          "p50": 87.373,
+          "p95": 137.683,
+          "max": 137.683
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 128,
+          "tx": 0,
+          "ths": 0
+        },
+        "total": 128,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 128,
+        "unique": 128,
+        "result": {
+          "em": 128,
+          "tx": 0,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 127000,
+          "p50": 127000,
+          "p95": 127000,
+          "max": 127000
+        },
+        "initialProbe": true,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 98.4493,
+            "cpuMs": 76.799
+          },
+          {
+            "wallMs": 114.3966,
+            "cpuMs": 94.499
+          },
+          {
+            "wallMs": 196.8779,
+            "cpuMs": 80.477
+          },
+          {
+            "wallMs": 179.9249,
+            "cpuMs": 72.617
+          },
+          {
+            "wallMs": 258.9497,
+            "cpuMs": 98.52
+          },
+          {
+            "wallMs": 134.8073,
+            "cpuMs": 90.776
+          },
+          {
+            "wallMs": 185.3592,
+            "cpuMs": 71.75
+          },
+          {
+            "wallMs": 85.6213,
+            "cpuMs": 61.225
+          },
+          {
+            "wallMs": 82.3192,
+            "cpuMs": 60.346
+          }
+        ],
+        "wallMs": {
+          "min": 82.3192,
+          "p50": 134.8073,
+          "p95": 258.9497,
+          "max": 258.9497
+        },
+        "cpuMs": {
+          "min": 60.346,
+          "p50": 76.799,
+          "p95": 98.52,
+          "max": 98.52
+        }
+      }
+    },
+    {
+      "mode": "broken",
+      "n": 128,
+      "shape": "pool20",
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 1,
+          "tx": 128,
+          "ths": 0
+        },
+        "total": 129,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 128,
+        "unique": 128,
+        "result": {
+          "em": 0,
+          "tx": 128,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 63000,
+          "p95": 121000,
+          "max": 127000
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 173000,
+        "measurements": [
+          {
+            "wallMs": 108.2834,
+            "cpuMs": 94.249
+          },
+          {
+            "wallMs": 145.5492,
+            "cpuMs": 108.133
+          },
+          {
+            "wallMs": 139.3371,
+            "cpuMs": 81.475
+          },
+          {
+            "wallMs": 115.8672,
+            "cpuMs": 94.462
+          },
+          {
+            "wallMs": 110.5464,
+            "cpuMs": 92.978
+          },
+          {
+            "wallMs": 150.7263,
+            "cpuMs": 75.3
+          },
+          {
+            "wallMs": 114.5775,
+            "cpuMs": 97.024
+          },
+          {
+            "wallMs": 101.6709,
+            "cpuMs": 71.563
+          },
+          {
+            "wallMs": 198.8422,
+            "cpuMs": 115.647
+          }
+        ],
+        "wallMs": {
+          "min": 101.6709,
+          "p50": 115.8672,
+          "p95": 198.8422,
+          "max": 198.8422
+        },
+        "cpuMs": {
+          "min": 71.563,
+          "p50": 94.249,
+          "p95": 115.647,
+          "max": 115.647
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 22,
+          "tx": 128,
+          "ths": 0
+        },
+        "total": 150,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 128,
+        "unique": 128,
+        "result": {
+          "em": 0,
+          "tx": 128,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 63000,
+          "p95": 121000,
+          "max": 127000
+        },
+        "initialProbe": false,
+        "breakerDown": true,
+        "downLeftMs": 193000,
+        "measurements": [
+          {
+            "wallMs": 112.2833,
+            "cpuMs": 84.367
+          },
+          {
+            "wallMs": 218.0281,
+            "cpuMs": 149.629
+          },
+          {
+            "wallMs": 134.3636,
+            "cpuMs": 100.432
+          },
+          {
+            "wallMs": 125.5514,
+            "cpuMs": 90.243
+          },
+          {
+            "wallMs": 185.3682,
+            "cpuMs": 110.102
+          },
+          {
+            "wallMs": 170.066,
+            "cpuMs": 118.165
+          },
+          {
+            "wallMs": 92.997,
+            "cpuMs": 75.593
+          },
+          {
+            "wallMs": 142.3594,
+            "cpuMs": 119.898
+          },
+          {
+            "wallMs": 143.3803,
+            "cpuMs": 106.773
+          }
+        ],
+        "wallMs": {
+          "min": 92.997,
+          "p50": 142.3594,
+          "p95": 218.0281,
+          "max": 218.0281
+        },
+        "cpuMs": {
+          "min": 75.593,
+          "p50": 106.773,
+          "p95": 149.629,
+          "max": 149.629
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 1,
+          "tx": 128,
+          "ths": 0
+        },
+        "total": 129,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 128,
+        "unique": 128,
+        "result": {
+          "em": 0,
+          "tx": 128,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 63000,
+          "p95": 121000,
+          "max": 127000
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 173000,
+        "measurements": [
+          {
+            "wallMs": 145.5008,
+            "cpuMs": 100.442
+          },
+          {
+            "wallMs": 94.3309,
+            "cpuMs": 76.048
+          },
+          {
+            "wallMs": 116.4402,
+            "cpuMs": 91.666
+          },
+          {
+            "wallMs": 88.7166,
+            "cpuMs": 67.307
+          },
+          {
+            "wallMs": 189.1599,
+            "cpuMs": 149.881
+          },
+          {
+            "wallMs": 208.6363,
+            "cpuMs": 156.694
+          },
+          {
+            "wallMs": 154.0174,
+            "cpuMs": 92.029
+          },
+          {
+            "wallMs": 149.0697,
+            "cpuMs": 86.14
+          },
+          {
+            "wallMs": 115.144,
+            "cpuMs": 97.648
+          }
+        ],
+        "wallMs": {
+          "min": 88.7166,
+          "p50": 145.5008,
+          "p95": 208.6363,
+          "max": 208.6363
+        },
+        "cpuMs": {
+          "min": 67.307,
+          "p50": 92.029,
+          "p95": 156.694,
+          "max": 156.694
+        }
+      }
+    },
+    {
+      "mode": "third",
+      "n": 8,
+      "shape": "burst",
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 1,
+          "tx": 8,
+          "ths": 8
+        },
+        "total": 17,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 0,
+          "ths": 8,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 3000,
+          "p95": 7000,
+          "max": 7000
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 293000,
+        "measurements": [
+          {
+            "wallMs": 10.9268,
+            "cpuMs": 10.931
+          },
+          {
+            "wallMs": 32.6265,
+            "cpuMs": 10.474
+          },
+          {
+            "wallMs": 8.5214,
+            "cpuMs": 8.358
+          },
+          {
+            "wallMs": 29.2868,
+            "cpuMs": 7.935
+          },
+          {
+            "wallMs": 10.4234,
+            "cpuMs": 10.426
+          },
+          {
+            "wallMs": 26.9264,
+            "cpuMs": 26.931
+          },
+          {
+            "wallMs": 22.6681,
+            "cpuMs": 12.284
+          },
+          {
+            "wallMs": 5.8184,
+            "cpuMs": 5.778
+          },
+          {
+            "wallMs": 8.556,
+            "cpuMs": 8.561
+          }
+        ],
+        "wallMs": {
+          "min": 5.8184,
+          "p50": 10.9268,
+          "p95": 32.6265,
+          "max": 32.6265
+        },
+        "cpuMs": {
+          "min": 5.778,
+          "p50": 10.426,
+          "p95": 26.931,
+          "max": 26.931
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 8,
+          "tx": 8,
+          "ths": 8
+        },
+        "total": 24,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 0,
+          "ths": 8,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 3000,
+          "p95": 7000,
+          "max": 7000
+        },
+        "initialProbe": false,
+        "breakerDown": true,
+        "downLeftMs": 298000,
+        "measurements": [
+          {
+            "wallMs": 9.1313,
+            "cpuMs": 9.116
+          },
+          {
+            "wallMs": 10.3383,
+            "cpuMs": 10.341
+          },
+          {
+            "wallMs": 11.9643,
+            "cpuMs": 11.97
+          },
+          {
+            "wallMs": 18.6866,
+            "cpuMs": 17.189
+          },
+          {
+            "wallMs": 11.0404,
+            "cpuMs": 11.044
+          },
+          {
+            "wallMs": 55.8653,
+            "cpuMs": 55.869
+          },
+          {
+            "wallMs": 27.9027,
+            "cpuMs": 27.908
+          },
+          {
+            "wallMs": 15.5779,
+            "cpuMs": 15.581
+          },
+          {
+            "wallMs": 11.1769,
+            "cpuMs": 10.088
+          }
+        ],
+        "wallMs": {
+          "min": 9.1313,
+          "p50": 11.9643,
+          "p95": 55.8653,
+          "max": 55.8653
+        },
+        "cpuMs": {
+          "min": 9.116,
+          "p50": 11.97,
+          "p95": 55.869,
+          "max": 55.869
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 1,
+          "tx": 8,
+          "ths": 8
+        },
+        "total": 17,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 0,
+          "ths": 8,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 3000,
+          "p95": 7000,
+          "max": 7000
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 293000,
+        "measurements": [
+          {
+            "wallMs": 17.8827,
+            "cpuMs": 11.516
+          },
+          {
+            "wallMs": 9.04,
+            "cpuMs": 9.044
+          },
+          {
+            "wallMs": 27.6405,
+            "cpuMs": 10.397
+          },
+          {
+            "wallMs": 16.0149,
+            "cpuMs": 14.303
+          },
+          {
+            "wallMs": 26.9463,
+            "cpuMs": 17.995
+          },
+          {
+            "wallMs": 9.2794,
+            "cpuMs": 9.284
+          },
+          {
+            "wallMs": 11.4091,
+            "cpuMs": 11.418
+          },
+          {
+            "wallMs": 49.0772,
+            "cpuMs": 15.565
+          },
+          {
+            "wallMs": 11.4133,
+            "cpuMs": 11.418
+          }
+        ],
+        "wallMs": {
+          "min": 9.04,
+          "p50": 16.0149,
+          "p95": 49.0772,
+          "max": 49.0772
+        },
+        "cpuMs": {
+          "min": 9.044,
+          "p50": 11.418,
+          "p95": 17.995,
+          "max": 17.995
+        }
+      }
+    },
+    {
+      "mode": "wrong",
+      "n": 8,
+      "shape": "burst",
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 1,
+          "tx": 8,
+          "ths": 0
+        },
+        "total": 9,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 8,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 3000,
+          "p95": 7000,
+          "max": 7000
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 293000,
+        "measurements": [
+          {
+            "wallMs": 2.6997,
+            "cpuMs": 2.703
+          },
+          {
+            "wallMs": 6.184,
+            "cpuMs": 6.188
+          },
+          {
+            "wallMs": 27.6532,
+            "cpuMs": 6.729
+          },
+          {
+            "wallMs": 4.8898,
+            "cpuMs": 4.893
+          },
+          {
+            "wallMs": 93.0114,
+            "cpuMs": 73.284
+          },
+          {
+            "wallMs": 5.0718,
+            "cpuMs": 5.075
+          },
+          {
+            "wallMs": 7.066,
+            "cpuMs": 7.071
+          },
+          {
+            "wallMs": 11.614,
+            "cpuMs": 6.734
+          },
+          {
+            "wallMs": 13.4044,
+            "cpuMs": 6.544
+          }
+        ],
+        "wallMs": {
+          "min": 2.6997,
+          "p50": 7.066,
+          "p95": 93.0114,
+          "max": 93.0114
+        },
+        "cpuMs": {
+          "min": 2.703,
+          "p50": 6.544,
+          "p95": 73.284,
+          "max": 73.284
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 8,
+          "tx": 8,
+          "ths": 0
+        },
+        "total": 16,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 8,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 3000,
+          "p95": 7000,
+          "max": 7000
+        },
+        "initialProbe": false,
+        "breakerDown": true,
+        "downLeftMs": 298000,
+        "measurements": [
+          {
+            "wallMs": 8.4547,
+            "cpuMs": 6.824
+          },
+          {
+            "wallMs": 22.6641,
+            "cpuMs": 22.668
+          },
+          {
+            "wallMs": 6.0765,
+            "cpuMs": 6.082
+          },
+          {
+            "wallMs": 7.5187,
+            "cpuMs": 4.726
+          },
+          {
+            "wallMs": 9.6015,
+            "cpuMs": 10.783
+          },
+          {
+            "wallMs": 31.4744,
+            "cpuMs": 5.318
+          },
+          {
+            "wallMs": 10.7945,
+            "cpuMs": 9.557
+          },
+          {
+            "wallMs": 20.9473,
+            "cpuMs": 10.395
+          },
+          {
+            "wallMs": 20.9985,
+            "cpuMs": 4.038
+          }
+        ],
+        "wallMs": {
+          "min": 6.0765,
+          "p50": 10.7945,
+          "p95": 31.4744,
+          "max": 31.4744
+        },
+        "cpuMs": {
+          "min": 4.038,
+          "p50": 6.824,
+          "p95": 22.668,
+          "max": 22.668
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 1,
+          "tx": 8,
+          "ths": 0
+        },
+        "total": 9,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 8,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 3000,
+          "p95": 7000,
+          "max": 7000
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 293000,
+        "measurements": [
+          {
+            "wallMs": 6.3744,
+            "cpuMs": 6.378
+          },
+          {
+            "wallMs": 1.9569,
+            "cpuMs": 1.96
+          },
+          {
+            "wallMs": 5.8762,
+            "cpuMs": 5.881
+          },
+          {
+            "wallMs": 4.6985,
+            "cpuMs": 4.701
+          },
+          {
+            "wallMs": 5.6851,
+            "cpuMs": 5.689
+          },
+          {
+            "wallMs": 16.2358,
+            "cpuMs": 6.055
+          },
+          {
+            "wallMs": 4.2728,
+            "cpuMs": 4.277
+          },
+          {
+            "wallMs": 1.9776,
+            "cpuMs": 1.983
+          },
+          {
+            "wallMs": 2.0105,
+            "cpuMs": 2.013
+          }
+        ],
+        "wallMs": {
+          "min": 1.9569,
+          "p50": 4.6985,
+          "p95": 16.2358,
+          "max": 16.2358
+        },
+        "cpuMs": {
+          "min": 1.96,
+          "p50": 4.701,
+          "p95": 6.378,
+          "max": 6.378
+        }
+      }
+    },
+    {
+      "mode": "old",
+      "n": 8,
+      "shape": "burst",
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 1,
+          "tx": 8,
+          "ths": 0
+        },
+        "total": 9,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 8,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 3000,
+          "p95": 7000,
+          "max": 7000
+        },
+        "initialProbe": true,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 20.9667,
+            "cpuMs": 9.504
+          },
+          {
+            "wallMs": 12.0204,
+            "cpuMs": 8.024
+          },
+          {
+            "wallMs": 5.6884,
+            "cpuMs": 5.689
+          },
+          {
+            "wallMs": 6.7333,
+            "cpuMs": 6.738
+          },
+          {
+            "wallMs": 2.6441,
+            "cpuMs": 2.647
+          },
+          {
+            "wallMs": 5.0751,
+            "cpuMs": 5.079
+          },
+          {
+            "wallMs": 5.7538,
+            "cpuMs": 5.759
+          },
+          {
+            "wallMs": 10.032,
+            "cpuMs": 10.03
+          },
+          {
+            "wallMs": 3.1874,
+            "cpuMs": 3.19
+          }
+        ],
+        "wallMs": {
+          "min": 2.6441,
+          "p50": 5.7538,
+          "p95": 20.9667,
+          "max": 20.9667
+        },
+        "cpuMs": {
+          "min": 2.647,
+          "p50": 5.759,
+          "p95": 10.03,
+          "max": 10.03
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 8,
+          "tx": 8,
+          "ths": 0
+        },
+        "total": 16,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 8,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 3000,
+          "p95": 7000,
+          "max": 7000
+        },
+        "initialProbe": false,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 21.2883,
+            "cpuMs": 10.913
+          },
+          {
+            "wallMs": 17.7327,
+            "cpuMs": 8.677
+          },
+          {
+            "wallMs": 14.2289,
+            "cpuMs": 14.239
+          },
+          {
+            "wallMs": 8.4911,
+            "cpuMs": 8.495
+          },
+          {
+            "wallMs": 11.9593,
+            "cpuMs": 11.967
+          },
+          {
+            "wallMs": 24.8547,
+            "cpuMs": 24.857
+          },
+          {
+            "wallMs": 9.7244,
+            "cpuMs": 9.73
+          },
+          {
+            "wallMs": 5.8638,
+            "cpuMs": 5.863
+          },
+          {
+            "wallMs": 15.427,
+            "cpuMs": 15.401
+          }
+        ],
+        "wallMs": {
+          "min": 5.8638,
+          "p50": 14.2289,
+          "p95": 24.8547,
+          "max": 24.8547
+        },
+        "cpuMs": {
+          "min": 5.863,
+          "p50": 10.913,
+          "p95": 24.857,
+          "max": 24.857
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 1,
+          "tx": 8,
+          "ths": 0
+        },
+        "total": 9,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 8,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 3000,
+          "p95": 7000,
+          "max": 7000
+        },
+        "initialProbe": true,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 8.9276,
+            "cpuMs": 4.931
+          },
+          {
+            "wallMs": 9.3049,
+            "cpuMs": 5.531
+          },
+          {
+            "wallMs": 6.5726,
+            "cpuMs": 6.577
+          },
+          {
+            "wallMs": 32.9516,
+            "cpuMs": 15.625
+          },
+          {
+            "wallMs": 2.2286,
+            "cpuMs": 2.232
+          },
+          {
+            "wallMs": 21.4647,
+            "cpuMs": 21.513
+          },
+          {
+            "wallMs": 3.1871,
+            "cpuMs": 3.177
+          },
+          {
+            "wallMs": 2.3488,
+            "cpuMs": 2.347
+          },
+          {
+            "wallMs": 3.2311,
+            "cpuMs": 3.235
+          }
+        ],
+        "wallMs": {
+          "min": 2.2286,
+          "p50": 6.5726,
+          "p95": 32.9516,
+          "max": 32.9516
+        },
+        "cpuMs": {
+          "min": 2.232,
+          "p50": 4.931,
+          "p95": 21.513,
+          "max": 21.513
+        }
+      }
+    },
+    {
+      "mode": "legacy",
+      "n": 8,
+      "shape": "burst",
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 1,
+          "tx": 7,
+          "ths": 0
+        },
+        "total": 8,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 7,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 1,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 2000,
+          "p95": 6000,
+          "max": 6000
+        },
+        "initialProbe": true,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 23.6465,
+            "cpuMs": 5.389
+          },
+          {
+            "wallMs": 4.8201,
+            "cpuMs": 4.818
+          },
+          {
+            "wallMs": 12.381,
+            "cpuMs": 12.361
+          },
+          {
+            "wallMs": 7.057,
+            "cpuMs": 7.057
+          },
+          {
+            "wallMs": 5.9498,
+            "cpuMs": 5.945
+          },
+          {
+            "wallMs": 4.6564,
+            "cpuMs": 4.652
+          },
+          {
+            "wallMs": 3.3504,
+            "cpuMs": 3.355
+          },
+          {
+            "wallMs": 39.3389,
+            "cpuMs": 12.579
+          },
+          {
+            "wallMs": 7.5138,
+            "cpuMs": 7.517
+          }
+        ],
+        "wallMs": {
+          "min": 3.3504,
+          "p50": 7.057,
+          "p95": 39.3389,
+          "max": 39.3389
+        },
+        "cpuMs": {
+          "min": 3.355,
+          "p50": 5.945,
+          "p95": 12.579,
+          "max": 12.579
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 8,
+          "tx": 0,
+          "ths": 0
+        },
+        "total": 8,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 8,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 3000,
+          "p95": 7000,
+          "max": 7000
+        },
+        "initialProbe": false,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 5.5361,
+            "cpuMs": 5.527
+          },
+          {
+            "wallMs": 5.4702,
+            "cpuMs": 5.46
+          },
+          {
+            "wallMs": 27.7023,
+            "cpuMs": 6.36
+          },
+          {
+            "wallMs": 10.7912,
+            "cpuMs": 10.783
+          },
+          {
+            "wallMs": 5.165,
+            "cpuMs": 5.169
+          },
+          {
+            "wallMs": 4.869,
+            "cpuMs": 4.867
+          },
+          {
+            "wallMs": 1.8274,
+            "cpuMs": 1.831
+          },
+          {
+            "wallMs": 29.2316,
+            "cpuMs": 26.008
+          },
+          {
+            "wallMs": 24.1121,
+            "cpuMs": 5.942
+          }
+        ],
+        "wallMs": {
+          "min": 1.8274,
+          "p50": 5.5361,
+          "p95": 29.2316,
+          "max": 29.2316
+        },
+        "cpuMs": {
+          "min": 1.831,
+          "p50": 5.527,
+          "p95": 26.008,
+          "max": 26.008
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 1,
+          "tx": 7,
+          "ths": 0
+        },
+        "total": 8,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 7,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 1,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 2000,
+          "p95": 6000,
+          "max": 6000
+        },
+        "initialProbe": true,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 11.2209,
+            "cpuMs": 11.209
+          },
+          {
+            "wallMs": 5.7211,
+            "cpuMs": 5.725
+          },
+          {
+            "wallMs": 23.05,
+            "cpuMs": 23.042
+          },
+          {
+            "wallMs": 5.8819,
+            "cpuMs": 5.865
+          },
+          {
+            "wallMs": 4.6633,
+            "cpuMs": 4.667
+          },
+          {
+            "wallMs": 5.4624,
+            "cpuMs": 5.46
+          },
+          {
+            "wallMs": 3.5173,
+            "cpuMs": 3.521
+          },
+          {
+            "wallMs": 10.5298,
+            "cpuMs": 7.688
+          },
+          {
+            "wallMs": 6.1419,
+            "cpuMs": 6.146
+          }
+        ],
+        "wallMs": {
+          "min": 3.5173,
+          "p50": 5.8819,
+          "p95": 23.05,
+          "max": 23.05
+        },
+        "cpuMs": {
+          "min": 3.521,
+          "p50": 5.865,
+          "p95": 23.042,
+          "max": 23.042
+        }
+      }
+    },
+    {
+      "mode": "blocked",
+      "n": 8,
+      "shape": "burst",
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 1,
+          "tx": 1,
+          "ths": 1
+        },
+        "total": 3,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 8
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": true,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 3.5476,
+            "cpuMs": 3.554
+          },
+          {
+            "wallMs": 1.2426,
+            "cpuMs": 1.249
+          },
+          {
+            "wallMs": 2.482,
+            "cpuMs": 2.487
+          },
+          {
+            "wallMs": 30.32,
+            "cpuMs": 5.611
+          },
+          {
+            "wallMs": 10.5779,
+            "cpuMs": 6.835
+          },
+          {
+            "wallMs": 53.0365,
+            "cpuMs": 29.849
+          },
+          {
+            "wallMs": 8.6209,
+            "cpuMs": 4.777
+          },
+          {
+            "wallMs": 1.2233,
+            "cpuMs": 1.231
+          },
+          {
+            "wallMs": 11.6988,
+            "cpuMs": 11.706
+          }
+        ],
+        "wallMs": {
+          "min": 1.2233,
+          "p50": 8.6209,
+          "p95": 53.0365,
+          "max": 53.0365
+        },
+        "cpuMs": {
+          "min": 1.231,
+          "p50": 4.777,
+          "p95": 29.849,
+          "max": 29.849
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 1,
+          "tx": 1,
+          "ths": 1
+        },
+        "total": 3,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 8
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": false,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 6.8259,
+            "cpuMs": 6.833
+          },
+          {
+            "wallMs": 4.1595,
+            "cpuMs": 4.166
+          },
+          {
+            "wallMs": 3.9215,
+            "cpuMs": 3.95
+          },
+          {
+            "wallMs": 5.0537,
+            "cpuMs": 5.06
+          },
+          {
+            "wallMs": 8.0153,
+            "cpuMs": 1.792
+          },
+          {
+            "wallMs": 16.2728,
+            "cpuMs": 12.481
+          },
+          {
+            "wallMs": 25.1082,
+            "cpuMs": 14.866
+          },
+          {
+            "wallMs": 5.6418,
+            "cpuMs": 5.649
+          },
+          {
+            "wallMs": 4.5627,
+            "cpuMs": 4.569
+          }
+        ],
+        "wallMs": {
+          "min": 3.9215,
+          "p50": 5.6418,
+          "p95": 25.1082,
+          "max": 25.1082
+        },
+        "cpuMs": {
+          "min": 1.792,
+          "p50": 5.06,
+          "p95": 14.866,
+          "max": 14.866
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 1,
+          "tx": 1,
+          "ths": 1
+        },
+        "total": 3,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0,
+          "missing": 0,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 8
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "initialProbe": true,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 6.2992,
+            "cpuMs": 5.633
+          },
+          {
+            "wallMs": 1.9829,
+            "cpuMs": 1.99
+          },
+          {
+            "wallMs": 2.067,
+            "cpuMs": 2.073
+          },
+          {
+            "wallMs": 3.8063,
+            "cpuMs": 3.799
+          },
+          {
+            "wallMs": 15.0126,
+            "cpuMs": 6.884
+          },
+          {
+            "wallMs": 10.4979,
+            "cpuMs": 6.507
+          },
+          {
+            "wallMs": 1.2269,
+            "cpuMs": 1.232
+          },
+          {
+            "wallMs": 11.9571,
+            "cpuMs": 8.318
+          },
+          {
+            "wallMs": 1.6268,
+            "cpuMs": 1.634
+          }
+        ],
+        "wallMs": {
+          "min": 1.2269,
+          "p50": 3.8063,
+          "p95": 15.0126,
+          "max": 15.0126
+        },
+        "cpuMs": {
+          "min": 1.232,
+          "p50": 3.799,
+          "p95": 8.318,
+          "max": 8.318
+        }
+      }
+    },
+    {
+      "mode": "none",
+      "n": 8,
+      "shape": "burst",
+      "half": true,
+      "candidate": {
+        "physical": {
+          "em": 1,
+          "tx": 8,
+          "ths": 8
+        },
+        "total": 17,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0,
+          "missing": 8,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 3000,
+          "p95": 7000,
+          "max": 7000
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 293000,
+        "measurements": [
+          {
+            "wallMs": 46.1034,
+            "cpuMs": 11.723
+          },
+          {
+            "wallMs": 11.3856,
+            "cpuMs": 7.449
+          },
+          {
+            "wallMs": 8.4551,
+            "cpuMs": 3.55
+          },
+          {
+            "wallMs": 23.4074,
+            "cpuMs": 3.433
+          },
+          {
+            "wallMs": 14.1578,
+            "cpuMs": 6.519
+          },
+          {
+            "wallMs": 2.3899,
+            "cpuMs": 2.397
+          },
+          {
+            "wallMs": 93.6332,
+            "cpuMs": 49.486
+          },
+          {
+            "wallMs": 7.9191,
+            "cpuMs": 1.635
+          },
+          {
+            "wallMs": 6.4893,
+            "cpuMs": 1.439
+          }
+        ],
+        "wallMs": {
+          "min": 2.3899,
+          "p50": 11.3856,
+          "p95": 93.6332,
+          "max": 93.6332
+        },
+        "cpuMs": {
+          "min": 1.439,
+          "p50": 3.55,
+          "p95": 49.486,
+          "max": 49.486
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 8,
+          "tx": 8,
+          "ths": 8
+        },
+        "total": 24,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0,
+          "missing": 8,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 3000,
+          "p95": 7000,
+          "max": 7000
+        },
+        "initialProbe": false,
+        "breakerDown": true,
+        "downLeftMs": 298000,
+        "measurements": [
+          {
+            "wallMs": 59.2291,
+            "cpuMs": 22.16
+          },
+          {
+            "wallMs": 31.5488,
+            "cpuMs": 5.173
+          },
+          {
+            "wallMs": 14.3459,
+            "cpuMs": 6.735
+          },
+          {
+            "wallMs": 71.667,
+            "cpuMs": 39.724
+          },
+          {
+            "wallMs": 7.3724,
+            "cpuMs": 4.122
+          },
+          {
+            "wallMs": 21.6391,
+            "cpuMs": 9.381
+          },
+          {
+            "wallMs": 6.179,
+            "cpuMs": 2.323
+          },
+          {
+            "wallMs": 9.6233,
+            "cpuMs": 5.623
+          },
+          {
+            "wallMs": 29.1341,
+            "cpuMs": 4.058
+          }
+        ],
+        "wallMs": {
+          "min": 6.179,
+          "p50": 21.6391,
+          "p95": 71.667,
+          "max": 71.667
+        },
+        "cpuMs": {
+          "min": 2.323,
+          "p50": 5.623,
+          "p95": 39.724,
+          "max": 39.724
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 1,
+          "tx": 8,
+          "ths": 8
+        },
+        "total": 17,
+        "queueRejected": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0
+        },
+        "logical": 8,
+        "unique": 8,
+        "result": {
+          "em": 0,
+          "tx": 0,
+          "ths": 0,
+          "missing": 8,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 3000,
+          "p95": 7000,
+          "max": 7000
+        },
+        "initialProbe": true,
+        "breakerDown": true,
+        "downLeftMs": 293000,
+        "measurements": [
+          {
+            "wallMs": 8.2299,
+            "cpuMs": 3.305
+          },
+          {
+            "wallMs": 1.1415,
+            "cpuMs": 1.146
+          },
+          {
+            "wallMs": 1.1957,
+            "cpuMs": 1.2
+          },
+          {
+            "wallMs": 9.0285,
+            "cpuMs": 3.107
+          },
+          {
+            "wallMs": 10.4391,
+            "cpuMs": 3.608
+          },
+          {
+            "wallMs": 9.8352,
+            "cpuMs": 6.263
+          },
+          {
+            "wallMs": 1.3575,
+            "cpuMs": 1.364
+          },
+          {
+            "wallMs": 8.4402,
+            "cpuMs": 4.108
+          },
+          {
+            "wallMs": 5.4269,
+            "cpuMs": 1.421
+          }
+        ],
+        "wallMs": {
+          "min": 1.1415,
+          "p50": 8.2299,
+          "p95": 10.4391,
+          "max": 10.4391
+        },
+        "cpuMs": {
+          "min": 1.146,
+          "p50": 3.107,
+          "p95": 6.263,
+          "max": 6.263
+        }
+      }
+    },
+    {
+      "mode": "healthy",
+      "n": 128,
+      "half": false,
+      "shape": "burst",
+      "candidate": {
+        "physical": {
+          "em": 30,
+          "tx": 57,
+          "ths": 30
+        },
+        "total": 117,
+        "queueRejected": {
+          "em": 98,
+          "tx": 41,
+          "ths": 11
+        },
+        "logical": 128,
+        "unique": 128,
+        "result": {
+          "em": 30,
+          "tx": 57,
+          "ths": 30,
+          "missing": 11,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 36000,
+          "p95": 90000,
+          "max": 90000
+        },
+        "initialProbe": false,
+        "breakerDown": false,
+        "downLeftMs": 0,
+        "measurements": [
+          {
+            "wallMs": 352.8347,
+            "cpuMs": 174.82
+          },
+          {
+            "wallMs": 215.7344,
+            "cpuMs": 83.593
+          },
+          {
+            "wallMs": 255.3421,
+            "cpuMs": 84.831
+          },
+          {
+            "wallMs": 92.2623,
+            "cpuMs": 75.432
+          },
+          {
+            "wallMs": 96.9594,
+            "cpuMs": 83.94
+          },
+          {
+            "wallMs": 102.1811,
+            "cpuMs": 94.006
+          },
+          {
+            "wallMs": 101.9164,
+            "cpuMs": 86.458
+          },
+          {
+            "wallMs": 78.3694,
+            "cpuMs": 78.207
+          },
+          {
+            "wallMs": 92.9151,
+            "cpuMs": 84.236
+          }
+        ],
+        "wallMs": {
+          "min": 78.3694,
+          "p50": 101.9164,
+          "p95": 352.8347,
+          "max": 352.8347
+        },
+        "cpuMs": {
+          "min": 75.432,
+          "p50": 84.236,
+          "p95": 174.82,
+          "max": 174.82
+        }
+      },
+      "baseline": {
+        "physical": {
+          "em": 30,
+          "tx": 57,
+          "ths": 30
+        },
+        "total": 117,
+        "queueRejected": {
+          "em": 98,
+          "tx": 41,
+          "ths": 11
+        },
+        "logical": 128,
+        "unique": 128,
+        "result": {
+          "em": 30,
+          "tx": 57,
+          "ths": 30,
+          "missing": 11,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 36000,
+          "p95": 90000,
+          "max": 90000
+        },
+        "initialProbe": false,
+        "breakerDown": true,
+        "downLeftMs": 240000,
+        "measurements": [
+          {
+            "wallMs": 261.9361,
+            "cpuMs": 130.357
+          },
+          {
+            "wallMs": 207.3685,
+            "cpuMs": 85.391
+          },
+          {
+            "wallMs": 234.6387,
+            "cpuMs": 87.816
+          },
+          {
+            "wallMs": 122.6669,
+            "cpuMs": 80.557
+          },
+          {
+            "wallMs": 106.6682,
+            "cpuMs": 99.575
+          },
+          {
+            "wallMs": 136.4841,
+            "cpuMs": 128.038
+          },
+          {
+            "wallMs": 108.7619,
+            "cpuMs": 85.217
+          },
+          {
+            "wallMs": 106.6632,
+            "cpuMs": 88.958
+          },
+          {
+            "wallMs": 126.7372,
+            "cpuMs": 100.794
+          }
+        ],
+        "wallMs": {
+          "min": 106.6632,
+          "p50": 126.7372,
+          "p95": 261.9361,
+          "max": 261.9361
+        },
+        "cpuMs": {
+          "min": 80.557,
+          "p50": 88.958,
+          "p95": 130.357,
+          "max": 130.357
+        }
+      },
+      "intermediate": {
+        "physical": {
+          "em": 30,
+          "tx": 57,
+          "ths": 30
+        },
+        "total": 117,
+        "queueRejected": {
+          "em": 98,
+          "tx": 41,
+          "ths": 11
+        },
+        "logical": 128,
+        "unique": 128,
+        "result": {
+          "em": 30,
+          "tx": 57,
+          "ths": 30,
+          "missing": 11,
+          "legacy": 0,
+          "incorrect": 0,
+          "restricted": 0
+        },
+        "virtualFinishMs": {
+          "min": 0,
+          "p50": 36000,
+          "p95": 90000,
+          "max": 90000
+        },
+        "initialProbe": false,
+        "breakerDown": true,
+        "downLeftMs": 210000,
+        "measurements": [
+          {
+            "wallMs": 193.5399,
+            "cpuMs": 81.898
+          },
+          {
+            "wallMs": 386.5893,
+            "cpuMs": 119.736
+          },
+          {
+            "wallMs": 235.2959,
+            "cpuMs": 103.078
+          },
+          {
+            "wallMs": 90.2645,
+            "cpuMs": 73.791
+          },
+          {
+            "wallMs": 96.9069,
+            "cpuMs": 82.46
+          },
+          {
+            "wallMs": 295.139,
+            "cpuMs": 190.824
+          },
+          {
+            "wallMs": 163.8633,
+            "cpuMs": 134.854
+          },
+          {
+            "wallMs": 104.8831,
+            "cpuMs": 85.849
+          },
+          {
+            "wallMs": 104.7081,
+            "cpuMs": 93.469
+          }
+        ],
+        "wallMs": {
+          "min": 90.2645,
+          "p50": 163.8633,
+          "p95": 386.5893,
+          "max": 386.5893
+        },
+        "cpuMs": {
+          "min": 73.791,
+          "p50": 93.469,
+          "p95": 190.824,
+          "max": 190.824
+        }
+      }
+    },
+    {
+      "mode": "healthy",
+      "shape": "sweep",
+      "n": 6000,
+      "half": false,
+      "candidate": {
+        "calls": 60,
+        "total": 6000,
+        "unique": 6000,
+        "virtualElapsedMs": 59000,
+        "ageMs": {
+          "min": 0,
+          "p50": 29000,
+          "p95": 56000,
+          "max": 59000
+        },
+        "fresh": 1600,
+        "stale": 4400,
+        "stalePermitted": 0,
+        "measurements": [
+          {
+            "wallMs": 908.2304,
+            "cpuMs": 615.623
+          },
+          {
+            "wallMs": 1356.417,
+            "cpuMs": 702.35
+          },
+          {
+            "wallMs": 891.9055,
+            "cpuMs": 630.193
+          },
+          {
+            "wallMs": 801.0126,
+            "cpuMs": 621.42
+          },
+          {
+            "wallMs": 1416.2162,
+            "cpuMs": 738.968
+          },
+          {
+            "wallMs": 1175.397,
+            "cpuMs": 808.862
+          },
+          {
+            "wallMs": 686.5368,
+            "cpuMs": 620.71
+          },
+          {
+            "wallMs": 681.9297,
+            "cpuMs": 616.421
+          },
+          {
+            "wallMs": 844.8692,
+            "cpuMs": 796.772
+          }
+        ],
+        "wallMs": {
+          "min": 681.9297,
+          "p50": 891.9055,
+          "p95": 1416.2162,
+          "max": 1416.2162
+        },
+        "cpuMs": {
+          "min": 615.623,
+          "p50": 630.193,
+          "p95": 808.862,
+          "max": 808.862
+        }
+      },
+      "baseline": {
+        "calls": 60,
+        "total": 6000,
+        "unique": 6000,
+        "virtualElapsedMs": 59000,
+        "ageMs": {
+          "min": 0,
+          "p50": 29000,
+          "p95": 56000,
+          "max": 59000
+        },
+        "fresh": 1600,
+        "stale": 4400,
+        "stalePermitted": 0,
+        "measurements": [
+          {
+            "wallMs": 608.5217,
+            "cpuMs": 637.664
+          },
+          {
+            "wallMs": 595.825,
+            "cpuMs": 588.501
+          },
+          {
+            "wallMs": 951.9089,
+            "cpuMs": 658.227
+          },
+          {
+            "wallMs": 993.8217,
+            "cpuMs": 623.057
+          },
+          {
+            "wallMs": 974.9289,
+            "cpuMs": 560.056
+          },
+          {
+            "wallMs": 547.0371,
+            "cpuMs": 514.677
+          },
+          {
+            "wallMs": 976.705,
+            "cpuMs": 618.565
+          },
+          {
+            "wallMs": 627.3641,
+            "cpuMs": 579.999
+          },
+          {
+            "wallMs": 613.6165,
+            "cpuMs": 563.426
+          }
+        ],
+        "wallMs": {
+          "min": 547.0371,
+          "p50": 627.3641,
+          "p95": 993.8217,
+          "max": 993.8217
+        },
+        "cpuMs": {
+          "min": 514.677,
+          "p50": 588.501,
+          "p95": 658.227,
+          "max": 658.227
+        }
+      },
+      "intermediate": {
+        "calls": 60,
+        "total": 6000,
+        "unique": 6000,
+        "virtualElapsedMs": 59000,
+        "ageMs": {
+          "min": 0,
+          "p50": 29000,
+          "p95": 56000,
+          "max": 59000
+        },
+        "fresh": 1600,
+        "stale": 4400,
+        "stalePermitted": 0,
+        "measurements": [
+          {
+            "wallMs": 599.8855,
+            "cpuMs": 601.705
+          },
+          {
+            "wallMs": 1115.5732,
+            "cpuMs": 741.253
+          },
+          {
+            "wallMs": 1128.2403,
+            "cpuMs": 561.826
+          },
+          {
+            "wallMs": 867.3668,
+            "cpuMs": 429.186
+          },
+          {
+            "wallMs": 1103.5438,
+            "cpuMs": 550.309
+          },
+          {
+            "wallMs": 632.6387,
+            "cpuMs": 541.911
+          },
+          {
+            "wallMs": 779.361,
+            "cpuMs": 543.073
+          },
+          {
+            "wallMs": 564.0077,
+            "cpuMs": 563.303
+          },
+          {
+            "wallMs": 580.6392,
+            "cpuMs": 517.607
+          }
+        ],
+        "wallMs": {
+          "min": 564.0077,
+          "p50": 779.361,
+          "p95": 1128.2403,
+          "max": 1128.2403
+        },
+        "cpuMs": {
+          "min": 429.186,
+          "p50": 550.309,
+          "p95": 741.253,
+          "max": 741.253
+        }
+      }
+    }
+  ],
+  "publication": {
+    "baseline": [
+      {
+        "delay": 14999,
+        "quoteAt": 1794535200000,
+        "receivedAt": 1794535200000,
+        "status": "recent-unverified",
+        "canNotify": true,
+        "canTrade": true
+      },
+      {
+        "delay": 15000,
+        "quoteAt": 1794535200000,
+        "receivedAt": 1794535200000,
+        "status": "recent-unverified",
+        "canNotify": true,
+        "canTrade": true
+      },
+      {
+        "delay": 15001,
+        "quoteAt": 1794535200000,
+        "receivedAt": 1794535200000,
+        "status": "stale",
+        "canNotify": false,
+        "canTrade": false
+      },
+      {
+        "delay": 30000,
+        "quoteAt": 1794535200000,
+        "receivedAt": 1794535200000,
+        "status": "stale",
+        "canNotify": false,
+        "canTrade": false
+      }
+    ],
+    "intermediate": [
+      {
+        "delay": 14999,
+        "quoteAt": 1794535200000,
+        "receivedAt": 1794535200000,
+        "status": "recent-unverified",
+        "canNotify": true,
+        "canTrade": true
+      },
+      {
+        "delay": 15000,
+        "quoteAt": 1794535200000,
+        "receivedAt": 1794535200000,
+        "status": "recent-unverified",
+        "canNotify": true,
+        "canTrade": true
+      },
+      {
+        "delay": 15001,
+        "quoteAt": 1794535200000,
+        "receivedAt": 1794535200000,
+        "status": "stale",
+        "canNotify": false,
+        "canTrade": false
+      },
+      {
+        "delay": 30000,
+        "quoteAt": 1794535200000,
+        "receivedAt": 1794535200000,
+        "status": "stale",
+        "canNotify": false,
+        "canTrade": false
+      }
+    ],
+    "candidate": [
+      {
+        "delay": 14999,
+        "quoteAt": 1794535200000,
+        "receivedAt": 1794535200000,
+        "status": "recent-unverified",
+        "canNotify": true,
+        "canTrade": true
+      },
+      {
+        "delay": 15000,
+        "quoteAt": 1794535200000,
+        "receivedAt": 1794535200000,
+        "status": "recent-unverified",
+        "canNotify": true,
+        "canTrade": true
+      },
+      {
+        "delay": 15001,
+        "quoteAt": 1794535200000,
+        "receivedAt": 1794535200000,
+        "status": "stale",
+        "canNotify": false,
+        "canTrade": false
+      },
+      {
+        "delay": 30000,
+        "quoteAt": 1794535200000,
+        "receivedAt": 1794535200000,
+        "status": "stale",
+        "canNotify": false,
+        "canTrade": false
+      }
+    ]
+  },
+  "localRejection": {
+    "baseline": [
+      {
+        "pressure": 30,
+        "rejectedAt": 8,
+        "downAtReject": 299999,
+        "txComplete": 8,
+        "next": "tx",
+        "requestsAfterTrip": {
+          "em": 0,
+          "tx": 9,
+          "ths": 0
+        }
+      },
+      {
+        "pressure": 101,
+        "rejectedAt": 8,
+        "downAtReject": 299999,
+        "txComplete": 8,
+        "next": "tx",
+        "requestsAfterTrip": {
+          "em": 0,
+          "tx": 9,
+          "ths": 0
+        }
+      }
+    ],
+    "intermediate": [
+      {
+        "pressure": 30,
+        "rejectedAt": 1,
+        "downAtReject": 299999,
+        "txComplete": 8,
+        "next": "tx",
+        "requestsAfterTrip": {
+          "em": 0,
+          "tx": 9,
+          "ths": 0
+        }
+      },
+      {
+        "pressure": 101,
+        "rejectedAt": 1,
+        "downAtReject": 299999,
+        "txComplete": 8,
+        "next": "tx",
+        "requestsAfterTrip": {
+          "em": 0,
+          "tx": 9,
+          "ths": 0
+        }
+      }
+    ],
+    "candidate": [
+      {
+        "pressure": 30,
+        "rejectedAt": 1,
+        "downAtReject": 0,
+        "txComplete": 8,
+        "next": "em",
+        "requestsAfterTrip": {
+          "em": 1,
+          "tx": 8,
+          "ths": 0
+        }
+      },
+      {
+        "pressure": 101,
+        "rejectedAt": 1,
+        "downAtReject": 0,
+        "txComplete": 8,
+        "next": "em",
+        "requestsAfterTrip": {
+          "em": 1,
+          "tx": 8,
+          "ths": 0
+        }
+      }
+    ]
+  }
+}

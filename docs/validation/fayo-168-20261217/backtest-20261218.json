@@ -1,0 +1,345 @@
+{
+  "base": "e9815c2d85f4ea8dd964feb727359515181d9d35",
+  "items": {
+    "FN020": "隔离编辑在 Muse C22 和 Nova #/lab/backtest 双宽手动读回。四档逐值、30 条样本标题、两股详情及导出与同编号服务端结果相符。最新任务重启后再核 Muse。独立按两股最后 39 个后继日各自数出 5、0 次事件。",
+    "RT006": "启动只接受编辑 POST。匿名、无效身份及只读均拒绝，混合身份不能提权。方法、畸形参数拒绝无写入。断线后恢复，原版编辑分别触控和鼠标启动，回读各自新任务。并发同号另有专项测试。",
+    "RT007": "仅 GET。实测修复前 POST/DELETE 也返回成绩，修复后双方 POST/PUT/DELETE 均 405。匿名及无效身份无成绩，两角色合法 GET 一致且禁止缓存。拒绝和重试不改文件及时间，停机不可读，恢复后完整结果一致。"
+  },
+  "scope": "北京时间 2026-12-18 盘后。隔离实例，原始采集日线，禁外网。390 为 Chromium 触控仿真，1440 为桌面 Chromium。未验 iOS 真机或整个 C22。仅保存摘要，时间为 Unix 毫秒，摘要为 SHA-256。",
+  "method": "两只普通主板股最近 40 根已收日线，各 39 个后继收盘涨幅，按原始 pct ≥ 5% 独立计数。逐条比对返回的 30 个样本与对应下一根日线日期、涨幅、事件、来源、复权、采集时点。未认证复权历史首次可知性，未证明盈利。页面请求含自动首读和手动重读。所有摘要均不含访问凭据或原始报价。",
+  "files": {
+    "server.js": "c04368b8668677cfb832001cae1b9fde19270379282717c1c534b0738ee011aa",
+    "analysis.js": "f4940b390733668b7dc5a5dabae0c42fba6b7f03a83b834cdfc54f13b9bba813",
+    "bazi.js": "cc4b8b5f4946fefe2615e098fb968f72c4a9ecdd7c8aac8228eb9fdeb5a2882c",
+    "src/server/score-backtest-receipt.js": "084496f2234cfa870aef1b068973cc77f463598d4d858badaaf2ff44e5fa1224",
+    "public/nova/research-extensions.js": "6c16bf057a3c01a90a81f692bd9b70fe728b1bcb3fd7bdbbcd6ab7515e149795",
+    "public/nova/muse-live.js": "ba7dafc27023ad15d020fbdafe050e162e1744154e14d37c5ce62954c915c4ba"
+  },
+  "firstRunBeforeMethodFix": {
+    "times": [
+      1797588430763,
+      1797588431364
+    ],
+    "roles": [
+      {
+        "tag": "Muse/390/edit",
+        "requests": 2,
+        "errors": 0,
+        "external": 0,
+        "writes": 0,
+        "overflow": false,
+        "visibleBands": 4,
+        "summaries": 30,
+        "details": 2,
+        "exportMatches": true
+      },
+      {
+        "tag": "Muse/1440/edit",
+        "requests": 2,
+        "errors": 0,
+        "external": 0,
+        "writes": 0,
+        "overflow": false,
+        "visibleBands": 4,
+        "summaries": 30,
+        "details": 2,
+        "exportMatches": true
+      },
+      {
+        "tag": "Muse/390/view",
+        "requests": 0,
+        "errors": 0,
+        "external": 0,
+        "writes": 0,
+        "privatePanelBlocked": true
+      },
+      {
+        "tag": "Muse/1440/view",
+        "requests": 0,
+        "errors": 0,
+        "external": 0,
+        "writes": 0,
+        "privatePanelBlocked": true
+      },
+      {
+        "tag": "Nova/390/edit",
+        "requests": 2,
+        "errors": 0,
+        "external": 0,
+        "writes": 0,
+        "overflow": false,
+        "visibleBands": 4,
+        "summaries": 30,
+        "details": 2,
+        "exportMatches": true
+      },
+      {
+        "tag": "Nova/1440/edit",
+        "requests": 2,
+        "errors": 0,
+        "external": 0,
+        "writes": 0,
+        "overflow": false,
+        "visibleBands": 4,
+        "summaries": 30,
+        "details": 2,
+        "exportMatches": true
+      },
+      {
+        "tag": "Nova/390/view",
+        "requests": 2,
+        "errors": 0,
+        "external": 0,
+        "writes": 0,
+        "overflow": false,
+        "visibleBands": 4,
+        "summaries": 30,
+        "details": 2,
+        "exportMatches": true
+      },
+      {
+        "tag": "Nova/1440/view",
+        "requests": 2,
+        "errors": 0,
+        "external": 0,
+        "writes": 0,
+        "overflow": false,
+        "visibleBands": 4,
+        "summaries": 30,
+        "details": 2,
+        "exportMatches": true
+      }
+    ],
+    "checks": [
+      "anonymous result withheld",
+      "viewer POST blocked",
+      "editor POST completed",
+      "independent next-bar outcome check",
+      "all returned details matched original observations",
+      "SIGKILL + full restart: complete result matched",
+      "GET no rewrite"
+    ],
+    "runId": "76b3c1f7-9464-4fb8-a04f-0e461c5d3b35",
+    "recordedAt": 1797588430710,
+    "scoreVersion": "98fb694c2e9d6fbb322cb7f7040dc08153725193fa5e2abb429cf1350fe252b9",
+    "sources": [
+      {
+        "code": "000586",
+        "source": "tx",
+        "adjust": "qfq",
+        "rows": 97,
+        "lastDate": "2026-12-18",
+        "receivedAt": 1797577983913,
+        "inputDigest": "68ca043539302ad1a3df9a637f8fbad862bb03a1250bf0708df4257dbfc9eea2"
+      },
+      {
+        "code": "600000",
+        "source": "tx",
+        "adjust": "qfq",
+        "rows": 123,
+        "lastDate": "2026-12-18",
+        "receivedAt": 1797582242647,
+        "inputDigest": "e22ac651316dcf9a3dd9af32d2a61d7f1fb711be90186426039d6cd24d3574d7"
+      }
+    ],
+    "samples": 78,
+    "events": 5,
+    "excluded": 0,
+    "hash": "d4aacfc5e91bb3ecd950aea265951faae20f4386b956e3c086a54789bf76284e"
+  },
+  "finalRouteChecks": {
+    "start": 1797588608137,
+    "requests": [
+      {
+        "role": "anonymous",
+        "path": "/api/backtest/result",
+        "method": "GET",
+        "status": 200,
+        "err": "locked"
+      },
+      {
+        "role": "anonymous",
+        "path": "/api/backtest",
+        "method": "POST",
+        "status": 200,
+        "err": "locked"
+      },
+      {
+        "role": "invalid",
+        "path": "/api/backtest/result",
+        "method": "GET",
+        "status": 200,
+        "err": "locked"
+      },
+      {
+        "role": "invalid",
+        "path": "/api/backtest",
+        "method": "POST",
+        "status": 200,
+        "err": "locked"
+      },
+      {
+        "role": "view",
+        "path": "/api/backtest",
+        "method": "POST",
+        "status": 200,
+        "err": "locked"
+      },
+      {
+        "role": "view",
+        "path": "/api/backtest",
+        "method": "POST",
+        "status": 200,
+        "err": "locked"
+      },
+      {
+        "role": "edit",
+        "path": "/api/backtest",
+        "method": "POST",
+        "status": 400,
+        "err": "identity mismatch"
+      },
+      {
+        "role": "edit",
+        "path": "/api/backtest",
+        "method": "POST",
+        "status": 400,
+        "err": "bad input"
+      },
+      {
+        "role": "edit",
+        "path": "/api/backtest",
+        "method": "POST",
+        "status": 400,
+        "err": "bad input"
+      },
+      {
+        "role": "view",
+        "path": "/api/backtest/result",
+        "method": "POST",
+        "status": 405,
+        "err": "wrong method"
+      },
+      {
+        "role": "view",
+        "path": "/api/backtest/result",
+        "method": "PUT",
+        "status": 405,
+        "err": "wrong method"
+      },
+      {
+        "role": "view",
+        "path": "/api/backtest/result",
+        "method": "DELETE",
+        "status": 405,
+        "err": "wrong method"
+      },
+      {
+        "role": "edit",
+        "path": "/api/backtest/result",
+        "method": "POST",
+        "status": 405,
+        "err": "wrong method"
+      },
+      {
+        "role": "edit",
+        "path": "/api/backtest/result",
+        "method": "PUT",
+        "status": 405,
+        "err": "wrong method"
+      },
+      {
+        "role": "edit",
+        "path": "/api/backtest/result",
+        "method": "DELETE",
+        "status": 405,
+        "err": "wrong method"
+      },
+      {
+        "role": "edit",
+        "path": "/api/backtest",
+        "method": "GET",
+        "status": 405,
+        "err": "wrong method"
+      }
+    ],
+    "checks": [
+      "read retries and refusals left private file, mtime, task and result unchanged",
+      "server offline GET and POST failed, restart recovered same result for both roles",
+      "latest completed job recovered after new forced restart, older result not substituted"
+    ],
+    "ui": [
+      {
+        "width": 390,
+        "runId": "bb4f5725-f29f-4b5e-8e7b-2be0fefb096d",
+        "recordedAt": 1797588611961,
+        "viewReadMatching": true,
+        "allBandsAndDetailsEqual": true,
+        "hash": "c5b8a0dde51c58553e554e23fa27b07fd93b9612357c505b71d5052e00ee10f7",
+        "writes": 1,
+        "errors": 0,
+        "action": "stop page wait, close tab, read again"
+      },
+      {
+        "width": 1440,
+        "runId": "c99b502d-ae3b-4314-800a-0d5f2c2ffa7a",
+        "recordedAt": 1797588613639,
+        "viewReadMatching": true,
+        "allBandsAndDetailsEqual": true,
+        "hash": "decc506b4cc0cb1bdc8f9a280727ec127b59c15a4f85a68269bae22df6795523",
+        "writes": 1,
+        "errors": 0,
+        "action": "wait for matching run ID"
+      }
+    ],
+    "end": 1797588617563
+  },
+  "lastReadAfterMethodFix": {
+    "times": [
+      1797588645743
+    ],
+    "roles": [
+      {
+        "tag": "Muse/390/edit",
+        "requests": 2,
+        "errors": 0,
+        "external": 0,
+        "writes": 0,
+        "overflow": false,
+        "visibleBands": 4,
+        "summaries": 30,
+        "details": 2,
+        "exportMatches": true
+      },
+      {
+        "tag": "Muse/1440/edit",
+        "requests": 2,
+        "errors": 0,
+        "external": 0,
+        "writes": 0,
+        "overflow": false,
+        "visibleBands": 4,
+        "summaries": 30,
+        "details": 2,
+        "exportMatches": true
+      }
+    ],
+    "checks": [
+      "last new job read after restart, viewer GET agrees, file mtime unchanged"
+    ],
+    "runId": "c99b502d-ae3b-4314-800a-0d5f2c2ffa7a",
+    "hash": "decc506b4cc0cb1bdc8f9a280727ec127b59c15a4f85a68269bae22df6795523"
+  },
+  "remaining": {
+    "FN019": "Nova 可启动，Muse 隔离工作区仍不放行写动作。",
+    "C22": "Muse 查看者私有工作区受限。真机、完整动作及其他历史研究分开核验。"
+  },
+  "tests": [
+    "tests/fayo-legacy-backtest-finality-http.test.js",
+    "tests/fayo-home-account-readout.test.js",
+    "_test_auth_matrix.js",
+    "_test_pending_promise.js",
+    "_test_backtest_yield.js",
+    "scripts/ci/release-compatibility.cjs"
+  ]
+}
