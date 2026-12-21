@@ -66,8 +66,8 @@ test('history refresh route reuses disk through repeated requests and retains a 
  const disk=new Map([[complete.code,complete],[longer.code,longer]]),memory=new Map(),calls=[];
  class FixtureDate extends Date {static now(){return now;}}
  const execute=new Function('p','req','res','body','json','requireEditor','require','path','KLINE_CACHE',
-  'S','_klineAt','configuredTradingCalendar','V6HistoricalRefresh','V6AdaptCache','V6MemoryResearch','klineSet','em','Date','isEditorReq','isReplica',code);
- const request=(codes,allowed=true)=>execute('/api/research/history-refresh',{method:'POST'},{},JSON.stringify({codes}),
+  'S','_klineAt','configuredTradingCalendar','V6HistoricalRefresh','V6AdaptCache','V6MemoryResearch','klineSet','em','Date','isEditorReq','isReplica','u',code);
+ const request=(codes,allowed=true,query='')=>execute('/api/research/history-refresh',{method:'POST'},{},JSON.stringify({codes}),
   (_res,result)=>result,()=>allowed!==false,name=>{
    if(name==='node:util')return require(name);
    if(name==='./src/research/shortline-notice-scheduler')return {noticeAuthorityVersion:()=>1};
@@ -78,7 +78,7 @@ test('history refresh route reuses disk through repeated requests and retains a 
   options=>refreshHistorical({...options,now}),
   (symbol,k,options)=>adaptCachedKline(symbol,k,{...options,now}),
   (symbol,k,options)=>require('../src/strategy/cached-kline-adapter').adaptMemoryResearch(symbol,k,{...options,now}),
-  (symbol,k)=>memory.set(symbol,k),{fetchKline:async (symbol,n)=>{calls.push([symbol,n]);return snapshot(symbol);}} ,FixtureDate,()=>typeof allowed==='function'?allowed():allowed,()=>false);
+  (symbol,k)=>memory.set(symbol,k),{fetchKline:async (symbol,n)=>{calls.push([symbol,n]);return snapshot(symbol);}} ,FixtureDate,()=>typeof allowed==='function'?allowed():allowed,()=>false,new URL('http://localhost/'+query));
  assert.equal(await request(['000001'],false),undefined);
  for(const bad of [[1],[['000001']],['000001','000001']])assert.equal((await request(bad)).ok,false);
  let grants=0;
@@ -99,12 +99,32 @@ test('history refresh route reuses disk through repeated requests and retains a 
   assert.equal(result.accepted[0].sourceReceivedAt,complete.receivedAt);
  }
  assert.deepEqual(calls,[]);
+ for(const query of ['?codes=000002','?token=a&token=b','?token=wrong'])
+  assert.equal((await request(['000001'],true,query)).ok,false);
+ const changed=snapshot('000001');
+ changed.rows.at(-1).volume+=1000;
+ disk.set('000001',changed);
+ disk.set('000004',snapshot('000004'));
+ const mixed=await request(['000001','000004']);
+ assert.equal(mixed.source,'existing-history-cache');
+ assert.deepEqual(mixed.accepted.map(x=>x.code),['000004']);
+ assert.match(mixed.rejected[0].reason,/历史缓存不一致/);
+ assert.equal(memory.get('000001'),complete);
+ assert.equal(disk.get('000001'),changed);
+ assert.deepEqual(calls,[]);
  const result=await request(['000002']);
  assert.deepEqual(calls,[['000002',120]]);
  assert.equal(result.success,0);
  assert.match(result.rejected[0].reason,/保留既有长窗/);
- assert.equal(memory.size,1);
+ assert.equal(memory.size,2);
  assert.equal(memory.get('000001'),complete);
+ grants=0;
+ const concurrent=await request(['000003'],()=>{
+  if(++grants===3)disk.set('000003',{...snapshot('000003'),receivedAt:complete.receivedAt+1});
+  return true;
+ });
+ assert.match(concurrent.rejected[0].reason,/已有更新的磁盘日线/);
+ assert.equal(memory.has('000003'),false);
  assert.equal(disk.get('000002'),longer);
 });
 
@@ -148,4 +168,22 @@ test('a verified same-source recent suffix fills only the missing sessions and r
   assert.equal(item.incremental,undefined);
   assert.equal(item.kline,full);
  }
+});
+
+test('complete memory does not hide a longer or later disk receipt, conflicts stay isolated',async()=>{
+ const code='000001',short=snapshot(code),long=snapshot(code,140);
+ let reads=0;
+ const run=async (...sources)=>(await refreshHistorical({codes:[code],now,isOpen,adapt:adaptCachedKline,
+  readCached:()=>sources,fetchKline:()=>{reads++;}})).items[0];
+ assert.equal((await run(short,long)).kline,long);
+ assert.equal((await run(long,short)).kline,long);
+ const newer={...long,receivedAt:long.receivedAt+1};
+ assert.equal((await run(short,newer)).kline,newer);
+ const conflict=structuredClone(long);
+ conflict.rows.at(-1).close=10.2;
+ assert.equal((await run(short,conflict)).cacheConflict,true);
+ assert.equal((await run(conflict,short)).cacheConflict,true);
+ assert.equal((await run(short,{...long,adjustmentVersion:"other"})).cacheConflict,true);
+ assert.equal((await run(short,{...long,code:'000002'})).kline,short);
+ assert.equal(reads,0);
 });

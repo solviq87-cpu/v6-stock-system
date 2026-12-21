@@ -29914,6 +29914,9 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,active);
     if(!active())return reply(403,{ok:false,error:'历史刷新仅在主实例开放'});
     if(req.method!=='POST'){res.setHeader('Allow','POST');return reply(405,{ok:false,error:'仅允许POST'});}
+    const tokens=u.searchParams.getAll('token');
+    if(tokens.length>1||tokens.some(t=>t!==req.__tok)||[...u.searchParams.keys()].some(k=>k!=='token'))
+      return reply(400,{ok:false,error:'历史刷新参数仅接受请求体中的股票代码'});
     let b;try{b=JSON.parse(body||'{}');}catch{return reply(400,{ok:false,error:'JSON格式错误'});}
     const codes=b?.codes;
     if(!Array.isArray(codes)||codes.length<1||codes.length>20||Object.keys(b).some(k=>k!=='codes')||
@@ -29943,7 +29946,8 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       const accepted=[],rejected=[];
       for(const x of batch.items){
         if(!x.ok){
-          const reason=/超时/.test(x.error)?'历史行情请求超时':/限流|受限/.test(x.error)?'历史行情来源暂时受限':'未取得可校验的历史行情';
+          const reason=x.cacheConflict?'同一接收时点的历史缓存不一致，未覆盖原缓存':
+            /超时/.test(x.error)?'历史行情请求超时':/限流|受限/.test(x.error)?'历史行情来源暂时受限':'未取得可校验的历史行情';
           rejected.push({code:x.code,reason});continue;
         }
         const {lastBarDate,observedAt:sourceReceived}=x.stock.dataAudit;
@@ -29959,6 +29963,12 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         if(!x.cacheHit||promote){
           const priorDay=prior?.rows?.at(-1)?.date;
           const [,disk]=readCached(x.code);
+          if(!promote&&disk&&Number.isSafeInteger(disk.receivedAt)&&disk.receivedAt<=Date.now()&&
+             (disk.rows?.at(-1)?.date>lastBarDate||
+              disk.rows?.at(-1)?.date===lastBarDate&&disk.receivedAt>sourceReceived)&&
+             V6AdaptCache(x.code,disk,{cachedAt:disk.receivedAt,now:Date.now()}).stock){
+            rejected.push({code:x.code,reason:'读取期间已有更新的磁盘日线，请重读'});continue;
+          }
           if(promote&&!require('node:util').isDeepStrictEqual(disk,x.kline)){
             rejected.push({code:x.code,reason:'读取期间磁盘历史变更，请重读'});continue;
           }

@@ -41,7 +41,7 @@ function hasShortWindowContract(k){
 }
 
 function inspectCachedHistory(code,snapshots,dates,adapt,now){
- let prefix=null;
+ let prefix=null,hit=null;
  for(const k of snapshots){
   if(!hasUsableDailySource(k,code)||k.receivedAt>now)continue;
   const covered=dates.indexOf(k.rows.at(-1)?.date)+1;
@@ -50,8 +50,22 @@ function inspectCachedHistory(code,snapshots,dates,adapt,now){
   if(!window.every((row,i)=>row?.date===dates[i]&&!row.rebuilt))continue;
   if(covered===dates.length){
    const {stock}=adapt(code,k,{cachedAt:k.receivedAt,now});
-   if(stock?.priceBasis==='qfq')return {hit:{code,ok:true,cacheHit:true,startedAt:null,receivedAt:k.receivedAt,
-    kline:k,stock,attempts:[]}};
+   if(stock?.priceBasis!=='qfq')continue;
+   const prior=hit?.kline;
+   if(prior){
+    if(k.receivedAt<prior.receivedAt)continue;
+    if(k.receivedAt===prior.receivedAt){
+     // A longer copy of one receipt must contain the same suffix. Never
+     // splice providers or hide a changed value behind a larger row count.
+     const size=Math.min(k.rows.length,prior.rows.length);
+     const fields=['date',...OVERLAP_FIELDS,'turnover','pct','rebuilt'];
+     if(['src','volumeUnit','sharesPerLot','amountUnit','amountMethod','adjustmentVersion'].some(key=>k[key]!==prior[key])||
+        !k.rows.slice(-size).every((r,i)=>fields.every(key=>r[key]===prior.rows.at(i-size)[key])))
+      return {conflict:true};
+     if(k.rows.length<=prior.rows.length)continue;
+    }
+   }
+   hit={code,ok:true,cacheHit:true,startedAt:null,receivedAt:k.receivedAt,kline:k,stock,attempts:[]};
    continue;
   }
   if(!hasShortWindowContract(k)||k.dayRowDropped||k.rows.length+dates.length-covered>500)continue;
@@ -60,7 +74,7 @@ function inspectCachedHistory(code,snapshots,dates,adapt,now){
   if(!adapt(code,k,{cachedAt:k.receivedAt,now:k.receivedAt}).stock)continue;
   if(!prefix||covered>prefix.covered||covered===prefix.covered&&k.rows.length>prefix.k.rows.length)prefix={k,covered};
  }
- return {prefix};
+ return {prefix,hit};
 }
 
 function mergeRecentHistory(code,{k:prior,covered},recent,dates,adapt,now){
@@ -112,6 +126,10 @@ async function refreshHistorical({codes,fetchKline,adapt,readCached,isOpen,now=D
    const attempts=[];
    try{
     const cached=dates?inspectCachedHistory(code,readCached(code),dates,adapt,now):{};
+    if(cached.conflict){
+     out[idx]={code,ok:false,cacheConflict:true,error:'同一接收时点的历史缓存不一致',attempts};
+     continue;
+    }
     if(cached.hit){out[idx]=cached.hit;continue;}
     let lastError;
     if(cached.prefix){
@@ -165,10 +183,10 @@ async function refreshHistorical({codes,fetchKline,adapt,readCached,isOpen,now=D
   }
  });
  await Promise.all(workers);
- const cacheHits=out.filter(x=>x.cacheHit).length;
+ const cacheOnly=out.filter(x=>x.cacheHit||x.cacheConflict).length;
  return {requested:unique.length,success:out.filter(x=>x.ok).length,items:out,
-  verifiedLive:false,source:cacheHits===unique.length?'existing-history-cache':
-   cacheHits?'existing-cache-and-external-history-fetch-unverified':'external-history-fetch-unverified',
+  verifiedLive:false,source:cacheOnly===unique.length?'existing-history-cache':
+   cacheOnly?'existing-cache-and-external-history-fetch-unverified':'external-history-fetch-unverified',
   startedAt:now,retrievedAt:Date.now(),
   warning:'联网历史K线可能延迟或复权不一致；未验证供应商真实性，不是交易所认证实时行情'};
 }

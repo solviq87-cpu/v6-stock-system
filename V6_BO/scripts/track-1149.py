@@ -3945,6 +3945,21 @@ def build():
             item['negativePageProof']=denial_file
         if item['id'] in ('FD086','FD088','FD089'):
             item['grantPageProof']=grant_file
+    history_file,history=receipt('history-window')
+    conflict_file,conflict=receipt('history-conflict')
+    require(history['sha256']==repair['historyHash']==conflict['inputs']['600036']
+            and history['unchanged'] and not history['live'] and not history['pushCalls']
+            and [(v['width'],v['rows'],v['scanRows'],v['promoted']) for v in history['views']]
+                ==[(1440,120,120,True),(390,140,140,True),(1440,140,140,False)]
+            and all(v['sourceAt']==1797853191988 and v['reused']==1 and not v['fetched'] for v in history['views'])
+            and conflict['denied']==[400]*3 and conflict['rejection']['code']=='600036'
+            and conflict['unaffected']=='600410' and conflict['recovered']==['600036','600410']
+            and not any(conflict[k] for k in ('republished','externalFetches','pushCalls')),
+            '历史长窗复用、冲突隔离或恢复不符')
+    for item in result:
+        if item['id'] in ('RT073','FN110','MD14'):
+            item['historyWindowProof']=history_file
+            item['historyConflictProof']=conflict_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

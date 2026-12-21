@@ -4744,7 +4744,9 @@
       "reviewProof": "fayo-1149-refresh152.json",
       "state": 4,
       "basis": "307 原号",
-      "historyIsolationProof": "fayo-1149-history-isolation.json"
+      "historyIsolationProof": "fayo-1149-history-isolation.json",
+      "historyWindowProof": "fayo-1149-history-window.json",
+      "historyConflictProof": "fayo-1149-history-conflict.json"
     },
     {
       "id": "FN111",
@@ -8052,7 +8054,9 @@
       "signed": false,
       "proof": "fayo-1149-refresh152.json",
       "state": 1,
-      "basis": "历史刷新拒绝匿名、只读、错误方法与六类错误参数。双端断线后重试，核对冷启动磁盘复用、再次内存复用与真实联网取数，内存形态扫描保持同一证券、原始时点及根数。"
+      "basis": "历史刷新拒绝匿名、只读、错误方法与六类错误参数。双端断线后重试，核对冷启动磁盘复用、再次内存复用与真实联网取数，内存形态扫描保持同一证券、原始时点及根数。",
+      "historyWindowProof": "fayo-1149-history-window.json",
+      "historyConflictProof": "fayo-1149-history-conflict.json"
     },
     {
       "id": "RT074",
@@ -9063,7 +9067,9 @@
         "fayo-1149-settle-recovery.json",
         "fayo-1149-settle-drawer.json"
       ],
-      "closingLookupEvidence": "fayo-1149-closing-reference.json"
+      "closingLookupEvidence": "fayo-1149-closing-reference.json",
+      "historyWindowProof": "fayo-1149-history-window.json",
+      "historyConflictProof": "fayo-1149-history-conflict.json"
     },
     {
       "id": "MD15",
