@@ -195,6 +195,72 @@ function timingWindow(bucket){
   transferSamples:timed,transferP95Ms:timed===n?p95('transfer'):null,
   consecutiveFailures:bucket?.consecutiveFailures??0,queueP95Ms:p95('queue'),transportP95Ms:p95('wire')});
 }
+// A PID alone is ambiguous across containers or a reboot. Unrecognized
+// and legacy markers remain closed for offline verification.
+function localStartScope() {
+  if (process.platform !== 'linux') return null;
+  try {
+    const boot = fs.readFileSync('/proc/sys/kernel/random/boot_id','utf8').trim();
+    const ns = fs.readlinkSync('/proc/self/ns/pid');
+    return /^[0-9a-f-]{36}$/.test(boot) && /^pid:\[\d+\]$/.test(ns) ? boot + ':' + ns : null;
+  } catch { return null; }
+}
+const startScope = localStartScope();
+function publishStart(fd, lock, file, at) {
+  const stamp = String(at);
+  if (fs.writeSync(fd, stamp, 0, 'utf8') !== stamp.length) throw Error('Incomplete shared start');
+  fs.ftruncateSync(fd, stamp.length);
+  fs.fsyncSync(fd);
+  const opened = fs.fstatSync(fd), named = fs.lstatSync(lock);
+  if (opened.dev !== named.dev || opened.ino !== named.ino || opened.nlink !== 1)
+    throw Error('Shared start marker changed');
+  fs.renameSync(lock, file);
+}
+function priorStart(file, interval) {
+  if (!fs.lstatSync(file, {throwIfNoEntry:false})) return null;
+  const {raw,stat} = readBoundedEvidenceBytes(file,{maxBytes:16,requireMode600:true});
+  checkOwner(stat);
+  const stamp = raw.toString('utf8'), last = Number(stamp);
+  if (stat.nlink !== 1n || !Number.isSafeInteger(last) || last < 0 ||
+      String(last) !== stamp || last > Number.MAX_SAFE_INTEGER - interval)
+    throw Error('Invalid shared market start');
+  return last;
+}
+function rearmAbandonedStart(lock, file, interval, clock) {
+  if (!startScope) return null;
+  let fd;
+  try {
+    const st = fs.lstatSync(lock,{bigint:true});
+    if (!st.isFile() || st.size===0n || st.size>128n || st.nlink!==1n || (st.mode&0o777n)!==0o600n) return null;
+    checkOwner(st);
+    // A live writer holds this marker only during synchronous dispatch.
+    // Age limits probe overhead. It is never proof of death.
+    if (Date.now()-Number(st.ctimeMs)<500) return null;
+    fd=fs.openSync(lock,fs.constants.O_RDWR|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK);
+    const bytes=Buffer.alloc(129);
+    if (fs.readSync(fd,bytes,0,bytes.length,0)!==Number(st.size)) return null;
+    const text=bytes.toString('utf8',0,Number(st.size));
+    const [version,owner,...scope]=text.split(':');
+    if (version!=='start-v1' || scope.join(':')!==startScope || !/^[1-9]\d{0,8}$/.test(owner)) return null;
+    try { process.kill(Number(owner),0); return null; }
+    catch (error) { if (error.code!=='ESRCH') return null; }
+    // Only competing recoverers need flock. No subprocess on the normal path.
+    const result=require('node:child_process').spawnSync('flock',['-n','3'],
+      {stdio:['ignore','ignore','ignore',fd],timeout:500});
+    if(result.error || result.status!==0) return null;
+    for (const current of [fs.fstatSync(fd,{bigint:true}),fs.lstatSync(lock,{bigint:true})])
+      if (current.dev!==st.dev || current.ino!==st.ino || current.ctimeNs!==st.ctimeNs) return null;
+    const last=priorStart(file,interval);
+    const now=clock();
+    if (now===null || now>Number.MAX_SAFE_INTEGER-interval) return null;
+    // Treat the unknown dispatch as if it just happened. Keep longer waits.
+    const at=Math.max(now,last??0);
+    publishStart(fd,lock,file,at);
+    return at+interval;
+  } catch { return null; }
+  finally { if(fd!==undefined) fs.closeSync(fd); }
+}
+
 function createMarketRequestGovernor({
   now = Date.now, setTimeout: setTimer = global.setTimeout,
   clearTimeout: clearTimer = global.clearTimeout,
@@ -371,8 +437,8 @@ function createMarketRequestGovernor({
   }
   // All production transports enter here. Hold the family lock only across
   // synchronous dispatch, never during the HTTP wait. Publish the timestamp
-  // by renaming the lock itself. A killed writer leaves a closed gate, never
-  // permission to retry. Other families and the cooldown schema are untouched.
+  // by renaming the lock itself. Recovery must re-arm the whole interval.
+  // Other families and the cooldown schema are untouched.
   function tryStart(bucket, item, at) {
     if (!sharedStarts || !minIntervalMs) {
       start(bucket, item, at);
@@ -386,17 +452,20 @@ function createMarketRequestGovernor({
       try { fd = fs.openSync(lock, 'wx', 0o600); }
       catch (error) {
         if (error.code !== 'EEXIST') throw error;
-        bucket.sharedWake = at + Math.min(50, minIntervalMs);
+        item.waitingForOwner=true;
+        let wake=null;
+        if (at >= (bucket.nextOwnerProbe??0)) {
+          bucket.nextOwnerProbe=at+500;
+          wake=rearmAbandonedStart(lock,file,minIntervalMs,readClock);
+        }
+        if (wake!==null) { item.waitingForOwner=false; bucket.rearmedStarts=(bucket.rearmedStarts||0)+1; }
+        bucket.sharedWake = wake ?? (at + Math.min(50, minIntervalMs));
         return false;
       }
-      const prior = fs.lstatSync(file, {throwIfNoEntry:false});
-      if (prior) {
-        const {raw,stat} = readBoundedEvidenceBytes(file,{maxBytes:16,requireMode600:true});
-        checkOwner(stat);
-        const stamp = raw.toString('utf8'), last = Number(stamp);
-        if (stat.nlink !== 1n || !Number.isSafeInteger(last) || last < 0 ||
-            String(last) !== stamp || last > Number.MAX_SAFE_INTEGER - minIntervalMs)
-          throw Error('Invalid shared market start');
+      item.waitingForOwner=false;
+      if (startScope) fs.writeFileSync(fd,'start-v1:'+process.pid+':'+startScope);
+      const last=priorStart(file,minIntervalMs);
+      if (last!==null) {
         bucket.sharedWake = last + minIntervalMs;
         if (at < bucket.sharedWake) {
           fs.closeSync(fd); fd = undefined;
@@ -412,10 +481,7 @@ function createMarketRequestGovernor({
       }
       const dispatchedAt = readClock();
       if (dispatchedAt === null) throw Error('Invalid market dispatch clock');
-      fs.writeFileSync(fd, String(dispatchedAt));
-      fs.fsyncSync(fd);
-      fs.closeSync(fd); fd = undefined;
-      fs.renameSync(lock, file);
+      publishStart(fd,lock,file,dispatchedAt);
       bucket.sharedWake = dispatchedAt + minIntervalMs;
       return true;
     } catch {
@@ -574,6 +640,7 @@ function createMarketRequestGovernor({
         item.detach();
         // A queued or locally refused task received no supplier response of
         // its own. A persisted HTTP status is not a new observation.
+        if(item.waitingForOwner && error?.code==='MARKET_QUEUE_TIMEOUT') bucket.ownerTimeouts=(bucket.ownerTimeouts||0)+1;
         if(!item.dispatched)Object.defineProperty(error,'rejectedBeforeStart',{value:true});
         bucket.measurement[item.dispatched?'rejectedAfterStart':'rejectedBeforeStart']++;
         if(error?.stateUnavailable)bucket.measurement.stateRejected++;
@@ -657,6 +724,7 @@ function createMarketRequestGovernor({
         transports:Object.freeze(Object.fromEntries(['node-https','curl'].map(kind=>[kind,Object.freeze({...bucket?.measurement.transports[kind]??emptyTransport()})]))),
         unobservedDispatches:(bucket?.measurement.dispatched??0)-observedAttempts,
         observedConsumers:Object.freeze(['em.nodeGetBytes','em.curlGet']),businessSuccessObserved:false,
+        rearmedStarts:bucket?.rearmedStarts??0,ownerTimeouts:bucket?.ownerTimeouts??0,
         crossProcessStartBudget:sharedStarts && minIntervalMs > 0,providerEntitlementVerified:false
     });
   }

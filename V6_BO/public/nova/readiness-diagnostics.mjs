@@ -104,6 +104,7 @@ export function marketTransportMetrics(s){
   ['发起至传输回调 P95',show(transfer?r.transferP95Ms:null,' 毫秒')],
   ['发起至结束 P95',show(timed?r.transportP95Ms:null,' 毫秒')],
   ['当前排队',show(count(s.queued))],['冷却剩余',show(s.stateUnavailable===false?count(s.cooldownLeftMs):null,' 毫秒')],
+  ['共享限频锁等待超时',show(count(m.ownerTimeouts),' 次')],['中断后重新计时',show(count(m.rearmedStarts),' 次')],
   ['来源受限拦截',show(count(m.cooldownRejected))],['熔断次数',show(count(m.circuit?.openings))]
  ];
 }

@@ -99,10 +99,73 @@ test('MD10 shared start contention preserves abort and deadline, broken journal 
  c.abort();
  await assert.rejects(pending,{code:'MARKET_QUEUE_ABORTED'});
  await assert.rejects(g.run(TX,()=>++starts),{code:'MARKET_QUEUE_TIMEOUT'});
+ assert.equal(g.measure(TX).ownerTimeouts,1);
  fs.unlinkSync(lock);
  fs.writeFileSync(stamp,'bad',{mode:0o600});
  await assert.rejects(g.run(TX,()=>++starts),{stateUnavailable:true});
  assert.equal(starts,0);
  assert.equal(g.state(TX).stateUnavailable,true);
  assert.equal(await g.run(EM,()=>++starts),1);
+});
+
+test('MD10 SYS10 interrupted dispatch re-arms one shared interval before either competing process may start',
+ {skip:process.platform!=='linux',timeout:12000},async t=>{
+ const {file}=fixture(t),lock=file+'.tencent.start.lock';
+ const cmd=`const {createMarketRequestGovernor}=require(process.argv[1]);
+ const g=createMarketRequestGovernor({stateFile:process.argv[2],sharedStarts:true,minIntervalMs:250,maxWaitMs:5000});
+ const url=process.argv[3];
+ g.run(url,()=>{
+   if(process.argv[4]==='exit')process.exit(19);
+   console.log(JSON.stringify({at:Date.now(),rearmed:g.measure(url).rearmedStarts}));
+ });`;
+ const args=['-e',cmd,modulePath,file,TX];
+ const stopped=spawnSync(process.execPath,[...args,'exit'],{timeout:3000});
+ assert.equal(stopped.status,19);
+ const marker=fs.readFileSync(lock,'utf8');
+ assert.match(marker,/^start-v1:/);
+ const child=require('node:util').promisify(require('node:child_process').execFile);
+ const end=Date.now();
+ const rows=await Promise.all([1,2].map(async()=>JSON.parse((await child(process.execPath,args,{timeout:8000})).stdout)));
+ rows.sort((a,b)=>a.at-b.at);
+ assert.equal(rows[0].rearmed+rows[1].rearmed,1);
+ assert.ok(rows[0].at>=end+250);
+ assert.ok(rows[1].at>=rows[0].at+250);
+ assert.equal(fs.existsSync(lock),false);
+ assert.ok(Number(fs.readFileSync(file+'.tencent.start','utf8'))>=rows[1].at);
+});
+
+test('MD10 live owners and unrelated PID namespaces never authorize stale-marker recovery',
+ {skip:process.platform!=='linux'},async t=>{
+ const {file}=fixture(t),lock=file+'.tencent.start.lock';
+ const scope=fs.readFileSync('/proc/sys/kernel/random/boot_id','utf8').trim()+':'+fs.readlinkSync('/proc/self/ns/pid');
+ const g=createMarketRequestGovernor({stateFile:file,sharedStarts:true,maxWaitMs:750});
+ for(const marker of ['start-v1:'+process.pid+':'+scope,'start-v1:99999999:'+scope+'1']){
+  fs.writeFileSync(lock,marker,{mode:0o600});
+  await assert.rejects(g.run(TX,()=>assert.fail('unexpected start')),{code:'MARKET_QUEUE_TIMEOUT'});
+  assert.equal(fs.readFileSync(lock,'utf8'),marker);
+  assert.equal(g.measure(TX).rearmedStarts,0);
+ }
+});
+
+test('MD10 recovery preserves future start budgets, saved restrictions and malformed journals',
+ {skip:process.platform!=='linux',timeout:6000},async t=>{
+ const {file}=fixture(t),stamp=file+'.tencent.start';
+ const stopped=spawnSync(process.execPath,['-e',`
+   const g=require(process.argv[1]).createMarketRequestGovernor({stateFile:process.argv[2],sharedStarts:true});
+   g.run(process.argv[3],()=>process.exit(19));`,modulePath,file,TX],{timeout:2000});
+ assert.equal(stopped.status,19);
+ const g=createMarketRequestGovernor({stateFile:file,sharedStarts:true,maxWaitMs:800,minIntervalMs:100});
+ assert.throws(()=>g.checkResponse(EM,429,{}),{status:429});
+ const saved=fs.readFileSync(file);
+ const never=()=>assert.fail('early start');
+ fs.writeFileSync(stamp,'bad',{mode:0o600});
+ await assert.rejects(g.run(TX,never),{code:'MARKET_QUEUE_TIMEOUT'});
+ assert.equal(fs.readFileSync(stamp,'utf8'),'bad');
+ const future=String(Date.now()+60000);
+ fs.writeFileSync(stamp,future);
+ await assert.rejects(g.run(TX,never),{code:'MARKET_QUEUE_TIMEOUT'});
+ assert.equal(g.measure(TX).rearmedStarts,1);
+ assert.equal(fs.readFileSync(stamp,'utf8'),future);
+ await assert.rejects(g.run(EM,never),{status:429});
+ assert.deepEqual(saved,fs.readFileSync(file));
 });

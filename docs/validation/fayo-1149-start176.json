@@ -1,0 +1,25 @@
+{
+  "previousLock": {
+    "legacyBytes": 0,
+    "exclusiveWriteLease": true,
+    "ageSeconds": 1802,
+    "preserved": true,
+    "cooldownUnchanged": true,
+    "restartAt": 1797814699356
+  },
+  "restart": {
+    "probe": {
+      "began": 1797815066775,
+      "at": 1797815068329,
+      "code": "000001",
+      "quoteAt": 1797581700000,
+      "price": 11.7
+    },
+    "rearmed": 1,
+    "timeouts": 0,
+    "scope": "isolated-local-read",
+    "upstreamRequests": 0,
+    "childExit": 19,
+    "visible": true
+  }
+}

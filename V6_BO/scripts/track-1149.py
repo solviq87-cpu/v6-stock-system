@@ -2191,7 +2191,14 @@ def build():
                     and all(k in r['display'] for k in ('3347100','3347000')) for r in d160['checks']),
             '同一时点冲突拒绝或切股回执缺失')
     partial['MD12']=file160
-    partial['MD10']=governor_file
+    partial['MD10'],start176=receipt('start176')
+    lock176,restart176=start176['previousLock'],start176['restart']
+    require(lock176['legacyBytes']==0 and lock176['exclusiveWriteLease'] and lock176['preserved']
+            and lock176['cooldownUnchanged'] and restart176['scope']=='isolated-local-read'
+            and restart176['rearmed']==1 and restart176['timeouts']==restart176['upstreamRequests']==0
+            and restart176['childExit']==19 and restart176['visible']
+            and restart176['probe']['at']-restart176['probe']['began']>=1000,
+            '行情跨进程恢复或限频间隔不符')
     partial['MD05']=quality_file
     order_file,order_run=receipt('focus-route')
     require(order_run['live'] is False and order_run['sourceDay']=='2026-12-18'
