@@ -24,6 +24,11 @@ export function verifiedEmptyPool(data,key,archive){
     data.freezeUnavailable||data.boardFallback||data.completeForBoard===false||
     isRejectedOk(data)||data.error||data.status&&data.status!=='ok'||
     ((!matches||data.count!=null)&&data.count!==0)||!Array.isArray(data.items)||data.items.length!==0||data.hasMore)return false;
+ // A generic completion flag cannot override the pool's own unresolved inputs.
+ const momentum=data.momentumScope,wash=data.washCoverage;
+ if(momentum&&(momentum.zeroHitsVerified!==true||momentum.undetermined!==0||
+    momentum.qualified!==0||momentum.missingInputs!==0||poolArchiveDate(momentum.day)!==archive.day))return false;
+ if(wash&&(wash.unjudged!==0||wash.matched!==0||!Number.isSafeInteger(wash.judged)||wash.judged<=0))return false;
  const coverage=data.scanCoverage;
  // Explicit negatives override a retained complete flag, including
  // contradictory results supplied by a previous board or page.
@@ -31,7 +36,7 @@ export function verifiedEmptyPool(data,key,archive){
   if(v===undefined)continue;
   if(!v||typeof v!=='object'||Array.isArray(v)||
      ['ran','judged','completeForScope','zeroHitsVerified'].some(k=>k in v&&v[k]!==true)||
-     ['undecided','unjudged','withoutInputs','unresolved','missingInputs','reportedHits','totalStocks','totalSignals']
+     ['undecided','undetermined','unjudged','withoutInputs','unresolved','missingInputs','reportedHits','totalStocks','totalSignals']
        .some(k=>k in v&&v[k]!==0)||
      v.retracted||v.revoked||v.sourceConflict||v.simulated||v.pending||v.stale||v.conflict||v.withdrawn||v.locked||v.partial||v.nextCursor||v.hasMore||
      v.error||isRejectedOk(v)||v.status&&v.status!=='ok'||v.boardFallback||v.completeForBoard===false||
@@ -75,6 +80,7 @@ export function emptyPoolOutcome(data,key,archive){
  if((data.ran===false||data.status==='not-run')&&[undefined,'not-run','ok'].includes(data.status)&&
     (data.ran===undefined||data.ran===false)&&(data.judged===undefined||data.judged===false)&&
     !data.zeroHitsVerified&&!data.totalStocks&&!data.totalSignals&&!data.reportedHits&&
+    !data.momentumScope&&!data.washCoverage&&!data.undetermined&&!data.unjudged&&!data.retracted&&!data.revoked&&
     !data.totalScanned&&!data.scanned&&!data.evaluated&&!data.completeForScope&&!data.scanCoverage&&!data.hasMore&&!data.nextCursor)
   return {state:'not-run',label:'本批次未运行'};
  if(data.status==='not-ready')return unknown('本批次尚未发布');

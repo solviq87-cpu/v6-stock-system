@@ -59,3 +59,20 @@ test('a missing pool, an incomplete scan and an explicitly evaluated zero remain
   assert.equal(classify({...zero,scanCoverage:change}),'unjudged');
  }
 });
+
+test('pool-specific unresolved counts override generic empty or idle summaries',()=>{
+ const classify=(key,patch)=>{
+  const data={snapshotDay:friday,items:[],count:0,...patch};
+  return emptyPoolOutcome(data,key,state(data,friday)).state;
+ };
+ const done={ran:true,judged:true,completeForScope:true};
+ for(const [key,detail] of [
+  ['intraday',{momentumScope:{undetermined:164,qualified:0,zeroHitsVerified:false}}],
+  ['wash',{washCoverage:{unjudged:2,matched:0,judged:3}}],
+  ['auction',{undetermined:1}]
+ ]){
+  assert.equal(classify(key,{...done,...detail}),'unjudged');
+  assert.equal(classify(key,{ran:false,...detail}),'unjudged');
+ }
+ assert.equal(classify('wash',{...done,washCoverage:{unjudged:0,matched:0,judged:3}}),'zero-hit');
+});

@@ -11,8 +11,8 @@
   },
   "exclusiveCounts": {
     "正式签收": 504,
-    "候选完成": 435,
-    "已完成开发、等待集成": 101,
+    "候选完成": 436,
+    "已完成开发、等待集成": 100,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 117,
     "外部条件阻断": 64
@@ -25,8 +25,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 939,
-    "已完成开发、等待集成": 101,
+    "已完成开发及验证": 940,
+    "已完成开发、等待集成": 100,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 117,
     "外部条件阻断": 64
@@ -203,7 +203,6 @@
     },
     "03 全市场扫描、策略筛选及22个股票池": {
       "integration": [
-        "FN005",
         "POOL01",
         "POOL04",
         "POOL10",
@@ -617,7 +616,7 @@
       ]
     }
   },
-  "candidateVerified": 435,
+  "candidateVerified": 436,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3979,9 +3978,15 @@
     {
       "id": "FN005",
       "signed": false,
+      "momentumReadProof": [
+        "fayo-1149-momentum193.json",
+        "fayo-1149-momentum200.json",
+        "fayo-1149-native-momentum.json"
+      ],
       "reviewProof": "fayo-1149-scope221.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-native-momentum.json",
+      "state": 1,
+      "basis": "原 GET 编辑与观看实读，原批次在冻结入口及指定详情页回放。164 只缺涨速未判，过期隐藏，观看无重算入口。仅核读取动作，不认定动量入池或实际命中。"
     },
     {
       "id": "FN006",
@@ -8357,6 +8362,11 @@
       "references": [
         "复核池04"
       ],
+      "momentumReadProof": [
+        "fayo-1149-momentum193.json",
+        "fayo-1149-momentum200.json",
+        "fayo-1149-native-momentum.json"
+      ],
       "reviewProof": "fayo-1149-scope221.json",
       "state": 2,
       "basis": "原代码完整待集成"
@@ -9837,6 +9847,11 @@
     {
       "id": "EV08",
       "signed": false,
+      "momentumReadProof": [
+        "fayo-1149-momentum193.json",
+        "fayo-1149-momentum200.json",
+        "fayo-1149-native-momentum.json"
+      ],
       "reviewProof": "fayo-1149-momentum193.json",
       "state": 2,
       "basis": "滚动转出待集成"

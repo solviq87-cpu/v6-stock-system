@@ -2890,7 +2890,9 @@ window.TIANSHU_CLUES = [
             // Discard superseded responses before regStock can mutate shared quotes.
             if(current&&!current())return envelope(null,"empty");
             var d=env.data,items=poolItems(d);
-            try{marketEvidence.requirePoolReady(d)}catch(err){return envelope(null,"error",{code:"NOT_READY",message:err.message})}
+            var pending=id==="intraday"&&d.status==="unavailable"&&!nativeMarket.closeSessionDay(sharedState||{})&&
+              nativeMarket.momentumDiagnostic(d,"all");
+            try{if(!pending)marketEvidence.requirePoolReady(d)}catch(err){return envelope(null,"error",{code:"NOT_READY",message:err.message})}
             if(items===null)return envelope(null,"error",{code:"SHAPE_TODO",
               message:"opportunities("+id+") 已连通但无 items/candidates 数组，暂不渲染"},sourceAtOf(d));
             var acc=items;
@@ -2927,6 +2929,13 @@ window.TIANSHU_CLUES = [
               if(i>=0&&!seen[i]){seen[i]=1;pool.idx.push(i);}
             });
             poolOutcome(pool,base,sharedState);
+            if(pending){
+              pool.momentumDeadline=pending.validUntil+1;
+              pool.outcome={state:"unjudged",label:"未判定 · 原批次 "+timeText(d.stockSnapshotAt)};
+              pool.note="名册 "+pending.expectedListed+" 只 · 未收到报价 "+pending.listedWithoutSource+
+                " 只 · 范围内 "+pending.inScope+" 只 · 条件排除 "+pending.ruleExcluded+
+                " 只 · 未判定 "+pending.undetermined+" 只，其中缺原生涨速 "+pending.missingSpeed+" 只。仅供观察。";
+            }
             var out={pools:livePools(),pool:pool,raw:base};
             Object.assign(out,liveStockArrays());
             return envelope(out,pool.idx.length?"ok":"empty",null,sourceAtOf(base));
@@ -5205,6 +5214,17 @@ async function renderPools(append){
   $("#poolSrc").textContent="数据入口 TianShuAPI.opportunities('"+pool.id+"') · 池："+pool.name+
     " · 角色 "+pool.role+" · 新鲜度 "+pool.fresh+" · 已显示 "+pool.idx.length+" · 扫描 "+(pool.scanned??"范围未提供")+" · 来源时点 "+(env.sourceAt||"未提供")+
     (pool.preseal?" · "+pool.preseal:"")+(pool.stale?" · 过期结果仅供参考，不作实时依据":"")+" · 左右滑动看选中证据，点行情面看个股详情";
+  if(pool.momentumDeadline&&signal){
+    const {createExpiryRepaint}=await import("/nova/ui.js");
+    if(!current()||signal.aborted)return;
+    const expire=()=>{
+      if(!current()||signal.aborted)return;
+      $("#poolList").textContent="本批动量初筛已过期，请读取最新结果。";
+      $("#poolStamp").textContent="已过期";
+    };
+    if(Date.now()>=pool.momentumDeadline)expire();
+    else createExpiryRepaint({signal,repaint:expire}).watch([pool.momentumDeadline]);
+  }
 }
 $("#poolTabs").addEventListener("click",function(e){
   var b=e.target.closest("[data-pool]");if(!b)return;

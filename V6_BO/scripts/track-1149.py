@@ -3231,6 +3231,16 @@ def build():
                     and v['check']['receivedAt']==1797854507253 for v in raw_close['views']),
             'FN110 历史刷新和原档核对不符')
     proofs['FN110']=raw_file
+    native_momentum_file,native_momentum=receipt('native-momentum')
+    require(tasks['FN005']['独立验收对象']=='intraday · 盘中强势 GET /api/intraday-strong'
+            and native_momentum['replaySHA256']==hashlib.sha256((DOCS/file200).read_bytes()).hexdigest()
+            and not any(native_momentum[k] for k in ('live','physicalDevice','pushCalls'))
+            and [(r['role'],r['width']) for r in native_momentum['views']]==[('edit',1440),('view',390)]
+            and all(r['expiredRejected'] and r['visibilityExpired'] and r['detailRows']==len(d200['pendingInputs'])==164
+                    and r['version']==d193['paths'][0]['data']['stockSnapshotVersion']
+                    and '条件排除 4259 只 · 未判定 164 只' in r['summary'] and '零命中' not in r['summary']
+                    for r in native_momentum['views']), '动量原入口、角色、缺项及过期回放不符')
+    proofs['FN005']=native_momentum_file
     refs = reference_index(tasks)
     original_fields, original_routes, _ = evidence(tasks, report, dict(day=report['closeScan']['day'],routes={},fields=[]))
     result = []
@@ -3259,6 +3269,8 @@ def build():
             entry['reviewProof']=authority_file
         if k in ('C03','C06','C20'):
             entry['reviewProof'] = link_file
+        if k in ('FN005','POOL04','EV08'):
+            entry['momentumReadProof']=[file193,file200,native_momentum_file]
         if k in partial:
             entry['reviewProof']=partial[k]
         if k in cache_business:
@@ -3355,6 +3367,8 @@ def build():
             status, reason = 0, '原表 L151 要求 null。沪深同日原披露与双端四卡逐值核对，明确无源报价时点，不计实时或实值。'
         elif k in fields and all(x == 'ok' for x in fields[k].values()):
             status, reason = 0, '全部关联卡片字段严格符合'
+        elif k=='FN005':
+            status, reason = 0, '原 GET 编辑与观看实读，原批次在冻结入口及指定详情页回放。164 只缺涨速未判，过期隐藏，观看无重算入口。仅核读取动作，不认定动量入池或实际命中。'
         elif k=='FN110':
             status, reason = 0, '编辑刷新后同股扫描。腾讯新取与重试、同花顺长窗复用、杉杉股份末日对照独立新浪不复权原档，差异阻断发布。仅核本动作，无实时或全量持久化承诺。'
         elif k=='RT071':
