@@ -3849,6 +3849,13 @@ def build():
     for item in result:
         if item['id'] in ('MD14','MD18','SYS10','SYS22','SYS38'):
             item['partialDailyRecovery']=[repair_file,drawer_file]
+    ref_file,lookup=receipt('closing-reference')
+    require(lookup['inputHash']==repair['marketHash'] and lookup['lookups']==5574 and
+            lookup['matched']==1520 and lookup['reads']==1 and lookup['exact'] is True,
+            '收盘逐股查找回放须保持源记录和缺失状态一致')
+    for item in result:
+        if item['id'] in ('MD07','MD11','MD12','MD14','SYS38'):
+            item['closingLookupEvidence']=ref_file
     whole=dict(read=sum(v=='已读取' for v in observed['routes'].values()),
                exactFields=sum(r[3]=='ok' for r in observed['fields']))
     require(whole==observed['totals'],'单次总计与页面不符')
