@@ -70,10 +70,17 @@ test('L32 contradictory corporate-action declarations cannot produce an observed
 test('L33 separate down, missing, conflict and invalid returns; bad coverage and fake observed null stay unknown',()=>{
  const frozen=[{hash:'a'.repeat(64),data:{day,at,rule:'fixture',status:'selected',scan:{status:'finished',examined:1,validQuotes:2},selected:[{code:'600000'}]}}];
  const rows=[['600000','observed',null],['000001','missing-bar',null],['000002','observed',-2],['000003','conflict',null]]
-  .map(([code,status,changePct])=>({code,role:'selected',freezeHash:frozen[0].hash,windows:[{target,status,changePct}]}));
+  .map(([code,status,changePct])=>({code,role:'selected',freezeHash:frozen[0].hash,windows:[{days:1,target,status,changePct}]}));
  const r=dailyDiagnostics(frozen,rows);
  assert.equal(r.recent.observed,1);assert.equal(r.recent.down,1);assert.equal(r.coverage.last,null);
  assert.deepEqual(r.recent.failureCounts,{down:1,missing:1,conflict:1,suspended:0,invalid:1,unknown:0,pending:0});
+ const reversed=rows.map(r=>({...r,windows:[{days:3,target,status:'observed',changePct:9},...r.windows]}));
+ assert.deepEqual(dailyDiagnostics(frozen,reversed).recent.failureCounts,r.recent.failureCounts);
+ for(const windows of [[{target,status:'observed',changePct:9}],[rows[2].windows[0],rows[2].windows[0]]]){
+  const disputed=dailyDiagnostics(frozen,[{...rows[2],windows}]);
+  assert.equal(disputed.recent.observed,0);
+  assert.equal(disputed.recent.failureCounts.unknown,1);
+ }
  assert.equal(r.failureCases.length,4);assert.equal(r.changesWeights,false);
 });
 

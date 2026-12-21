@@ -36,7 +36,24 @@ function visibleWindow(row,w){
  if(status==='observed')return w;
  return {days:w.days,target:w.target,status:Object.hasOwn(labels,status)&&status!=='pending-close'?status:'source-unavailable'};
 }
-// Only the original frozen selected sample and its first follow-up window.
+const reviewDays=[1,3,5,10,20];
+function byDays(row,days){
+ const matches=Array.isArray(row?.windows)?row.windows.filter(w=>w?.days===days):[];
+ return matches.length===1?matches[0]:{days,status:matches.length?'conflict':'source-unavailable'};
+}
+export function coverageGapText(result){
+ const gap=result?.coverageGap;
+ if(result?.status!=='coverage-incomplete'||!gap||gap.day!==result.day||
+    !Number.isSafeInteger(result.freezeCount)||!Number.isSafeInteger(gap.incomplete)||gap.incomplete<1||
+    gap.incomplete>result.freezeCount||typeof gap.freezeHash!=='string'||!/^[a-f0-9]{64}$/.test(gap.freezeHash)||
+    ![gap.at,gap.recordedAt,result.asOf].every(t=>Number.isSafeInteger(t)&&t>0&&t<8e15)||
+    gap.at>gap.recordedAt||gap.recordedAt>result.asOf||
+    new Date(gap.at+28800000).toISOString().slice(0,10)!==result.day||
+    !Array.isArray(gap.reasons)||gap.reasons.some(r=>typeof r!=='string'||!r.trim()))return [];
+ return ['当日冻结 '+result.freezeCount+' 批，其中 '+gap.incomplete+' 批覆盖不完整。最近一次缺口发生于 '+dateTime(gap.at)+
+  '，原记录 '+gap.freezeHash.slice(0,12)+'。',...gap.reasons];
+}
+// Only the original frozen selected sample and its T+1 follow-up window.
 export function frozenReviewCounts(result){
  const c=result?.counts,keys=['selected','observed','up','down','flat','unknown','pending'];
  if(!c||!['selected','coverage-incomplete','risk-blocked','screened-empty'].includes(result.status)||
@@ -47,7 +64,9 @@ export function frozenReviewCounts(result){
  // Never promote an unverified row or mutate the saved totals. Summary-only
  // reads have no row-level recheck; label that boundary in the panel below.
  for(const row of Array.isArray(result.rows)?result.rows:[]){
-  const w=row?.windows?.[0];
+  if(row?.role!=='selected'||!Array.isArray(row.windows))continue;
+  const w=byDays(row,1);
+  if(row.windows.filter(item=>item?.days===1).length!==1)return null;
   if(visibleWindow(row,w)===w)continue;
   const direction=w.changePct>0?'up':w.changePct<0?'down':'flat';
   if(!Number.isFinite(w.changePct)||resultCounts[direction]===0)return null;
@@ -64,7 +83,7 @@ export function reviewWindowText(row,saved){
      (Number.isFinite(w.rawChangePct)?' · 原价变动 '+format(w.rawChangePct,2)+'%（未扣费）':'')+(w.benchmark?.status==='observed'?' · 同起点指数变动 '+format(w.benchmark.changePct,2)+'%':' · 同起点指数待核对')+(w.order?' · 同日触及目标与止损，先后未知':'');
 }
 export function firstReviewWindowState(row){
- const w=Array.isArray(row?.windows)?visibleWindow(row,row.windows[0]):null;
+ const w=visibleWindow(row,byDays(row,1));
  if(w?.days!==1)return 'unknown';
  if(w.status==='pending-close')return 'pending';
  return w.status==='observed'&&typeof w.changePct==='number'&&Number.isFinite(w.changePct)?'observed':'unknown';
@@ -305,6 +324,9 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
   redrawQueue.cancel();
   body.replaceChildren();
   opportunities.update(fullRead?data:null,frozenReviewCounts(data));body.append(opportunities.node);
+  const gaps=fullRead?coverageGapText(data):[];
+  if(gaps.length)body.append(h('section',{'data-review-gap':data.coverageGap.freezeHash},
+   h('h3',{},'原决策覆盖不足 · 入选数未知'),...gaps.map(line=>h('p',{},line))));
   const account=accountReviewReadout(data?.accountReview,{limit:accountLimit,more:()=>{accountLimit+=15;redraw();}});
   if(account)body.append(account);
   producerEvaluation.update(data?.producerStrategyEvaluation,{asOf:data?.asOf});body.append(producerEvaluation.node);
@@ -421,7 +443,8 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
     const stayed=row.study.without.filter(x=>x.codes.includes(row.code)).length;
     section.append(h('p',{},'保留相同个股门禁，逐组移除策略投票后，仍入选 '+stayed+' / '+row.study.without.length+' 组。独立收益待验证。'));
    }
-   for(const saved of row.windows){
+   for(const days of reviewDays){
+    const saved=byDays(row,days);
     const w=visibleWindow(row,saved);
     section.append(h('p',{class:'fy-pick-review-window','data-review-status':Object.hasOwn(labels,w.status)?w.status:'unknown'},reviewWindowText(row,saved)));
    }
@@ -438,7 +461,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
     h('small',{},'冻结记录 '+row.freezeHash.slice(0,12)));
    body.append(section);
   }
-  if(!rows.length)body.append(h('p',{},filtered?'当前筛选没有匹配记录。已核对 '+data.rows.length+' 条冻结记录；其余股票当时是否扫描或未入选，缺少逐股证据。':'当日没有可展示的冻结记录。'));
+  if(!rows.length)body.append(h('p',{},filtered?'当前筛选没有匹配记录。已核对 '+data.rows.length+' 条冻结记录；其余股票当时是否扫描或未入选，缺少逐股证据。':data.status==='coverage-incomplete'?'当日扫描覆盖不足，无法确认入选记录。':'当日没有可展示的冻结记录。'));
   if(rows.length>limit)body.append(h('button',{type:'button',class:'fy-button quiet',onClick:()=>{limit+=15;redraw();}},'显示更多记录（'+Math.min(rows.length,limit)+'/'+rows.length+'）'));
  };
  const redrawQueue=createLocalRenderQueue(redraw,{signal:ctx.signal});

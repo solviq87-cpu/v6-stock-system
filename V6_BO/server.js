@@ -16983,12 +16983,19 @@ async function intradayStrongScan(opts = {}) {
     };
     if(!batchCurrent())return waiting();
     if(momentumScope){
+      // Optional score inputs may expire sooner than the base prices.
+      if(baseResearch)momentumScope.validUntil=validUntil;
       data.momentumScope=momentumScope;
       data.completeForScope=false;
       if(!rosterVersion)data.note+=' 缺同日名册，结果仅供观察。';
       if(!top.length&&(rejected||missingInputs||!rosterVersion||momentumScope.listedWithoutSource)){
-        return {...data,status:'unavailable',count:null,total:null,invalidQuote:rejected,
-          note:'行情、必需指标或名册覆盖不完整，未能确认命中数'};
+        // An incomplete but dated base scan is deterministic for this
+        // publication. Share its diagnostics under the same expiry gates.
+        Object.assign(data,{status:'unavailable',count:null,total:null,invalidQuote:rejected,
+          note:'行情、必需指标或名册覆盖不完整，未能确认命中数'});
+        if(!baseResearch||!rosterVersion||!sourceVersion||!undetermined)return data;
+      }else if(top.length&&undetermined){
+        data.note+=' 另有 '+undetermined+' 只未判定，当前仅展示已核对的候选。';
       }
     }
     if(staged?.size&&!commitScanScores(staged,batchCurrent))return waiting();
@@ -31078,8 +31085,11 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if(archiveOnly)return replyArchive('intraday',board,u.searchParams.has('max')?max:50);
     if(retainMarketCardResponse(res,'intraday',board,max))return json(res,closedMarketCard('intraday',board,max));
     (async () => {
-      try { const d = await intradayStrongScan({ force, max, board, requestCurrent }); if (d && !d.locked) d.sentinel = (S.ztSentLog || []).filter(x => isMainBoardCode(x.code)).slice(0, 12);  // 哨兵动态只留主板（60/000/001/002/003）
-        json(res, d); }
+      try {
+        const d=await intradayStrongScan({force,max,board,requestCurrent});
+        // Keep the per-request main-board sentinel out of cached scan data.
+        json(res,d&&!d.locked?{...d,sentinel:(S.ztSentLog||[]).filter(x=>isMainBoardCode(x.code)).slice(0,12)}:d);
+      }
       catch { json(res, {ok:false,status:'error',completeForScope:false,items:[],error:'股票池计算失败，命中数未知'}); }
     })();
     return;

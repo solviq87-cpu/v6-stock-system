@@ -1,0 +1,168 @@
+{
+  "full": {
+    "snapshot": "ea2016e8824e66c417b83c9b8bb81ac6d517af6732795422ad61caf011b36188",
+    "sha256": "91ba0770f22d440b72ba1ab2c5e0d084749fb4a8b9ad38c1d281c4d30532208d",
+    "live": false,
+    "pushCalls": 0,
+    "scope": {
+      "day": "2026-12-21",
+      "rosterHash": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+      "expectedListed": 5582,
+      "listedWithoutSource": 0,
+      "outsideListing": 0,
+      "outsideRows": 0,
+      "receivedRows": 5582,
+      "invalidQuote": 0,
+      "eligibleQuotes": 5582,
+      "missingInputs": 4423,
+      "fullMarketCertified": false,
+      "zeroHitsVerified": false,
+      "excludedBy": {
+        "pct": 2822,
+        "speed": 0,
+        "turnover": 882,
+        "amount": 421,
+        "floatCap": 20
+      },
+      "validUntil": 1797832143000,
+      "policyExcluded": 196,
+      "outsideBoard": 963,
+      "inScope": 4423,
+      "ruleExcluded": 4145,
+      "undetermined": 278,
+      "missingSpeed": 278,
+      "qualified": 0
+    },
+    "pendingDigest": "758d2ba9fb75cb36bcf2ce3f6d7e2375ac20cf1a4d5f4d636329ed35b2b1dd46",
+    "requests": [
+      [
+        "edit",
+        1440,
+        "GET"
+      ],
+      [
+        "edit",
+        1440,
+        "POST"
+      ],
+      [
+        "edit",
+        390,
+        "GET"
+      ],
+      [
+        "edit",
+        390,
+        "POST"
+      ],
+      [
+        "view",
+        390,
+        "GET"
+      ]
+    ],
+    "asOf": [
+      1797831637750,
+      1797831639647,
+      1797831639647,
+      1797831643582,
+      1797831643582
+    ]
+  },
+  "partial": {
+    "snapshot": "a36cd44af56f37b8e803ab6b11c8a04abbf6fe58a86c83d297078691550641f3",
+    "sha256": "ca35e2f3be8fc1c8ad8f027d4232bc227394bacfc06db4fb0eed06a99014fb90",
+    "live": false,
+    "pushCalls": 0,
+    "scope": {
+      "day": "2026-12-21",
+      "rosterHash": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+      "expectedListed": 5582,
+      "listedWithoutSource": 3782,
+      "outsideListing": 0,
+      "outsideRows": 0,
+      "receivedRows": 1800,
+      "invalidQuote": 0,
+      "eligibleQuotes": 1800,
+      "missingInputs": 797,
+      "fullMarketCertified": false,
+      "zeroHitsVerified": false,
+      "excludedBy": {
+        "pct": 530,
+        "speed": 0,
+        "turnover": 158,
+        "amount": 50,
+        "floatCap": 0
+      },
+      "validUntil": 1797832782000,
+      "policyExcluded": 40,
+      "outsideBoard": 963,
+      "inScope": 797,
+      "ruleExcluded": 738,
+      "undetermined": 59,
+      "missingSpeed": 59,
+      "qualified": 0
+    },
+    "pendingDigest": "3e28911e2e54ddc4be34e8bc67f1d389da0929263d64dda99a5114548985b060",
+    "requests": [
+      [
+        "edit",
+        1440,
+        "GET"
+      ],
+      [
+        "edit",
+        1440,
+        "POST"
+      ],
+      [
+        "edit",
+        390,
+        "GET"
+      ],
+      [
+        "edit",
+        390,
+        "POST"
+      ],
+      [
+        "view",
+        390,
+        "GET"
+      ]
+    ],
+    "asOf": [
+      1797832262251,
+      1797832263347,
+      1797832263347,
+      1797832265221,
+      1797832265221
+    ]
+  },
+  "review": {
+    "widths": [
+      1440,
+      390
+    ],
+    "gap": {
+      "day": "2026-12-21",
+      "freezeHash": "26d53b56af5ad5df1343ec7c09dd17e0a0a0863e58a4a39686524cf365b45667",
+      "at": 1797817230458,
+      "recordedAt": 1797817230583,
+      "incomplete": 3,
+      "reasons": [
+        "市场依据待核验：缺少同日市场宽度、同日同口径涨跌停家数、同日封板率，暂不形成买入候选。",
+        "当前没有源端策略候选。"
+      ]
+    },
+    "sourceHead": "82fcb0985b10e2ad10db84b259c5115623fe4014b33cc3cde789229fe9e5238a",
+    "selected": null,
+    "unchanged": true,
+    "denied": [
+      "anonymous",
+      "view"
+    ],
+    "pushCalls": 0,
+    "live": false
+  }
+}

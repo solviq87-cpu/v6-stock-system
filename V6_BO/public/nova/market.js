@@ -1138,10 +1138,18 @@ function momentumReasons(c){
 }
 export function momentumDiagnostic(data,board,now=Date.now()){
  const c=data?.momentumScope;
- if(!c||!['all','gem','main'].includes(board)||data.board!==board||data.status!=='unavailable'||data.count!==null||data.total!==null||
+ if(!c||!['all','gem','main'].includes(board)||data.board!==board||!Array.isArray(data.items))return null;
+ const mixed=data.status==='ready'&&c.qualified>0;
+ if(mixed){
+  if(data.total!==c.qualified||data.count!==data.items.length||!data.count||data.count>Math.min(50,data.total)||
+     data.items.some(r=>!r||r.quoteUse!=='base-research-only'||r.canTrade!==false||r.canNotify!==false||
+       typeof r.code!=='string'||!/^\d{6}$/.test(r.code))||
+     new Set(data.items.map(r=>r.code)).size!==data.count)return null;
+ }else if(data.status!=='unavailable'||data.count!==null||data.total!==null||data.items.length||c.qualified!==0)return null;
+ if(
     data.completeForScope!==false||data.ok===false||data.error||data.locked||data.stale||data.simulated||
     data.canTrade||data.canNotify||data.isSnapshot||data.conflict||data.withdrawn||data.mock||data.synthetic||
-    data.rows?.length||!Array.isArray(data.items)||data.items.length||typeof data.note!=='string'||!data.note.trim()||
+    data.rows?.length||typeof data.note!=='string'||!data.note.trim()||
     !/^[a-f0-9]{64}$/.test(c.rosterHash)||c.invalidQuote!==data.invalidQuote||
     ![data.marketFrozen,data.freezeUnavailable,data.snapshotRetained,data.boardFallback,c.fullMarketCertified,c.zeroHitsVerified].every(x=>x===false)||
     !Number.isSafeInteger(data.stockSnapshotAt)||!Number.isSafeInteger(data.asOf)||data.stockSnapshotAt<=0||
@@ -1149,11 +1157,13 @@ export function momentumDiagnostic(data,board,now=Date.now()){
     !/^[a-f0-9]{64}$/.test(data.stockSnapshotVersion)||!reviewDate(c.day)||reviewDate(data.snapshotDay)!==c.day||
     new Date(data.stockSnapshotAt+28800000).toISOString().slice(0,10)!==c.day||
     new Date(now+28800000).toISOString().slice(0,10)!==c.day||
-    ![c.receivedRows,c.invalidQuote,c.outsideRows,c.eligibleQuotes,c.policyExcluded,c.outsideBoard,c.inScope,
+    ![c.expectedListed,c.listedWithoutSource,c.outsideListing,c.receivedRows,c.invalidQuote,c.outsideRows,c.eligibleQuotes,c.policyExcluded,c.outsideBoard,c.inScope,
       c.ruleExcluded,c.undetermined,c.missingSpeed,c.qualified,c.missingInputs].every(n=>Number.isSafeInteger(n)&&n>=0)||
-    !c.undetermined||c.qualified||c.missingSpeed>c.undetermined||c.undetermined>c.missingInputs||c.missingInputs>c.inScope||
+    !c.undetermined||c.missingSpeed>c.undetermined||c.undetermined>c.missingInputs||c.missingInputs>c.inScope||
+    !c.expectedListed||c.outsideListing>c.outsideRows||c.expectedListed-c.listedWithoutSource<c.eligibleQuotes||
+    c.expectedListed-c.listedWithoutSource>c.receivedRows-c.outsideRows||
     c.receivedRows!==c.invalidQuote+c.outsideRows+c.eligibleQuotes||
-    c.eligibleQuotes!==c.policyExcluded+c.outsideBoard+c.inScope||c.inScope!==c.ruleExcluded+c.undetermined)return null;
+    c.eligibleQuotes!==c.policyExcluded+c.outsideBoard+c.inScope||c.inScope!==c.ruleExcluded+c.undetermined+c.qualified)return null;
  const gates=Object.keys(momentumFields);
  if(!Number.isSafeInteger(now)||!Number.isSafeInteger(c.validUntil)||now>c.validUntil||c.validUntil>data.stockSnapshotAt+600000||
     !gates.every(k=>Number.isSafeInteger(c.excludedBy?.[k])&&c.excludedBy[k]>=0)||
@@ -1165,6 +1175,7 @@ export function momentumDiagnostic(data,board,now=Date.now()){
      !Array.isArray(r.missing)||!r.missing.length||r.missing.some(k=>!gates.includes(k)||k==='floatCap')||
      new Set(r.missing).size!==r.missing.length)||
     new Set(c.pendingInputs.map(r=>r.code)).size!==c.undetermined||
+    data.items.some(item=>c.pendingInputs.some(r=>r.code===item.code))||
     c.pendingInputs.filter(r=>r.missing.includes('speed')).length!==c.missingSpeed)return null;
  return c;
 }
@@ -1638,7 +1649,7 @@ export function renderOpportunities(route,ctx) {
       throw Error('重算结果与请求的市场范围不一致。');
     }
     if(auctionHost&&data?.auctionObservations){endpointAuction=data.auctionObservations;paintOpening();}
-    if(!(active[0]==='intraday'&&!state.closeSession&&momentumDiagnostic(data,requestedBoard))&&!(state.closeSession&&data.status==='pending')&&!(state.closeSession&&data.status==='unknown'))requirePoolReady(data);
+    if(!(active[0]==='intraday'&&!state.closeSession&&data.status==='unavailable'&&momentumDiagnostic(data,requestedBoard))&&!(state.closeSession&&data.status==='pending')&&!(state.closeSession&&data.status==='unknown'))requirePoolReady(data);
     const matches=active[0]==='matches';
     if(matches&&(append||data.ok===true||data.items?.length||data.hasMore)){
      checkMatchPage(data,append?current.length:0);
@@ -1672,10 +1683,11 @@ export function renderOpportunities(route,ctx) {
    if(active[0]==='intraday'&&!outsideSession){
     const c=momentumDiagnostic(data,requestedBoard);
     if(c)summaryView.append(h('section',{class:'fy-panel fy-stack','data-momentum-scope':data.stockSnapshotVersion},
-     h('h2',{},'盘中动量 · 未判定'),
+     h('h2',{},c.qualified?'盘中动量 · 部分未判定':'盘中动量 · 未判定'),
      h('p',{},'原批次 '+dateTime(data.stockSnapshotAt)+' · 收到 '+c.receivedRows+' 行 · 名册外 '+c.outsideRows+' 行 · 无效报价 '+c.invalidQuote+' 行'),
+     h('p',{'data-momentum-roster':c.rosterHash},'同日名册 '+c.expectedListed+' 只 · 未收到报价 '+c.listedWithoutSource+' 只 · 有效初筛报价 '+c.eligibleQuotes+' 只。未收到报价的股票不计入条件排除。'),
      h('p',{},'规则范围外 '+c.policyExcluded+' 只 · 板块范围外 '+c.outsideBoard+' 只 · 范围内 '+c.inScope+' 只'),
-     h('p',{},'条件排除 '+c.ruleExcluded+' 只 · 未判定 '+c.undetermined+' 只，其中缺原生涨速 '+c.missingSpeed+' 只。不能据此认定零命中。'),momentumReasons(c)));
+     h('p',{},'条件排除 '+c.ruleExcluded+' 只 · 未判定 '+c.undetermined+' 只，其中缺原生涨速 '+c.missingSpeed+' 只。'+(c.qualified?'已筛出 '+c.qualified+' 只，当前展示 '+data.count+' 只。':'不能据此认定零命中。')),momentumReasons(c)));
     momentumExpiry?.watch(c?[c.validUntil+1]:[]);
     if(c&&Date.now()>c.validUntil)expireMomentum();
    }

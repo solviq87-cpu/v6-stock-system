@@ -21,7 +21,8 @@ function appendChanged(root,day,type,key,value,authorize,now,priorKey){
  const dir=dayDir(root,day),events=store.readEvents(dir),last=events.filter(e=>e.data.type===type).at(-1);
  // A visible link can survive an earlier directory-fsync failure. Replay the
  // existing request through the journal's locked readback and fsync boundary.
- const repeat=last?.data.key===key||Boolean(last&&priorKey&&last.data.inputKeyVersion===undefined&&
+ const repeat=last?.data.key===key||Boolean(last&&priorKey&&(last.data.inputKeyVersion===undefined||
+  (last.data.inputKeyVersion===2&&value.inputKeyVersion===3))&&
   Array.isArray(last.data.selected)&&Array.isArray(last.data.controls)&&priorKey(last.data)===key);
  return store.appendEvent(dir,'diagnostic',repeat?last.data:{type,day,key,...value},{
   requestId:repeat?last.requestId:store.digest([day,type,last?.hash||null,key]),now,beforeCommit:authorize,
@@ -57,11 +58,20 @@ function selectedInputs(row){
   row.code,row.exclusionKind??null,row.decisionStage??null,row.frozenWeather??null,row.score??null,q.price??null,q.source??null,row.priceBasis??null,q.quoteAt??null,
   plan.buyLow??null,plan.buyHigh??null,plan.target??null,plan.stop??null,plan.positionPct??null];
 }
+// Do not lose a changed exclusion when the scan receipt itself is unchanged.
+// Exclude request and refresh clocks from both admission and persistence.
+function decisionEvidence(input){
+ return {blockedCounts:input.blockedCounts||{},blockedKindCounts:input.blockedKindCounts||{},
+  ...((input.cards??input.selected)?.length===0?{
+   reasons:Array.isArray(input.reasons)?input.reasons:[],
+   missing:input.market?.missing??input.weather?.missing??[]
+  }:{})};
+}
 function freezeKey(value){
  return store.digest({status:value.status,protocol:value.protocol?.fingerprint||null,study:value.study,rule:value.rule,
   ruleFingerprint:value.ruleFingerprint||null,weather:value.weather,scanStatus:value.scan?.status,scanReceipt:value.scan?.receipt||null,
   selected:value.selected.map(selectedInputs),controls:value.controls.map(controlInputs),
-  blockedCounts:value.blockedCounts||{},blockedKindCounts:value.blockedKindCounts||{}});
+  ...decisionEvidence(value)});
 }
 function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
  if(typeof authorize!=='function'||!authorize())throw Error('主实例授权已失效');
@@ -91,7 +101,7 @@ function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
  const status=selected.length?'selected':completedEmptyScan(board.scan,day,at,board.scan.outcome)?board.scan.outcome:'unavailable';
  for(const row of [...selected,...controls])row.benchmarkAnchor=benchmark.forPick(board.reviewIndices||[],row.code,row.quoteAt);
  const protocol=board.reviewStudy?require('./pick-review-protocol').registration(day,at,board.ruleFingerprint,calendarFile):null;
- const value={at,inputKeyVersion:2,status,protocol,study:board.reviewStudy||null,rule:board.ruleVersion,ruleFingerprint:board.ruleFingerprint||null,
+ const value={at,inputKeyVersion:selected.length?2:3,status,protocol,study:board.reviewStudy||null,rule:board.ruleVersion,ruleFingerprint:board.ruleFingerprint||null,
   market:{day:board.day,metrics:board.weather.metrics||{},basis:board.weather.basis||[],missing:board.weather.missing||[]},scan:board.scan,blockedCounts:board.blockedCounts||{},blockedKindCounts:board.blockedKindCounts||{},reasons:board.reasons,weather:board.weather.status,selected,controls};
  // Preserve the first quote and append changed plans, membership, evidence or controls. Read time alone cannot create a revision.
  return appendChanged(root,day,'daily-pick-freeze',freezeKey(value),value,authorize,now,freezeKey);
@@ -444,9 +454,9 @@ function reviewDay({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeri
  const picked=rows.filter(r=>r.role==='selected'),last=frozen.at(-1);
  const counts={selected:picked.length,observed:0,up:0,down:0,flat:0,unknown:0,pending:0};
  for(const row of picked){
-  const w=row.windows[0];
-  if(w.status==='pending-close')counts.pending++;
-  else if(w.status!=='observed'||typeof w.changePct!=='number'||!Number.isFinite(w.changePct))counts.unknown++;
+  const w=savedWindow(row.windows,1);
+  if(w?.status==='pending-close')counts.pending++;
+  else if(w?.status!=='observed'||typeof w.changePct!=='number'||!Number.isFinite(w.changePct))counts.unknown++;
   else {counts.observed++;counts[w.changePct>0?'up':w.changePct<0?'down':'flat']++;}
  }
  const status=picked.length?'selected':frozen.some(e=>e.data.status==='unavailable')?'coverage-incomplete':frozen.every(e=>e.data.status==='risk-blocked')?'risk-blocked':'screened-empty';
@@ -454,6 +464,14 @@ function reviewDay({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeri
  const prior=save&&priorDay?store.readEvents(dayDir(root,priorDay),{asOf:now}).filter(e=>e.data.type==='daily-pick-outcomes').at(-1)?.data.health:null;
  const diagnostics=require('./pick-review-diagnostics').dailyDiagnostics(frozen,rows,save?prior:latest?.data.priorHealth,now);
  const result={day,status,counts,rows,diagnostics,freezeCount:frozen.length,lastFreezeHash:last.hash,fullSessionCertified:false,producerReview,...account};
+ // Keep unavailable decisions separate from independent strategy publications.
+ // Bind the explanation to the last incomplete event, even after a later empty scan.
+ if(status==='coverage-incomplete'){
+  const gaps=frozen.filter(e=>e.data.status==='unavailable'),event=gaps.at(-1);
+  result.coverageGap={day,freezeHash:event.hash,at:event.data.at,recordedAt:event.recordedAt,
+   incomplete:gaps.length,reasons:Array.isArray(event.data.reasons)?
+    event.data.reasons.filter(r=>typeof r==='string'&&r.trim()).slice(0,8).map(r=>r.slice(0,300)):[]};
+ }
  if(save){
   const facts=rows.map(r=>[r.freezeHash,r.code,r.role,r.windows]);
   const scenarios=rows.filter(r=>r.scenario).map(r=>({code:r.code,freezeHash:r.freezeHash,value:r.scenario}));
@@ -530,7 +548,7 @@ function readPickReviewResearch(options={}){
    const windows=researchWindows(row,day,sessions,events,now,options.indexSeries,
     {bounded,includePath:day===result.day});
    if(day===result.day){
-    const first=windows[0];
+    const first=savedWindow(windows,1);
     row.nextSession=require('./pick-close-scorecard').nextSessionComparison(row,day,first,events,now);
     row.reviewPaths=windows.map(w=>w.path||{days:w.days,target:w.target,
      status:w.status==='observed'?'invalid-return':w.status,issueDay:w.windowIssueDate||null});
@@ -722,4 +740,4 @@ function projectReviewDegradation(reviews,options,now){
   limitations:['原冻结窗口只给毛价变化；成本指纹声明不能产生同期限净收益，原执行往返结果保持独立口径',
    '环境来自冻结天气状态，定义指纹/QS阈值未声明时verdict恒unknown']};
 }
-module.exports={controlInputs,selectedInputs,freezeBoard,dailyReview,dateList,dueReviewDay,frozenRevision,reviewOriginalPriceWindow:stockWindow,readPickReviewResearch};
+module.exports={decisionEvidence,controlInputs,selectedInputs,freezeBoard,dailyReview,dateList,dueReviewDay,frozenRevision,reviewOriginalPriceWindow:stockWindow,readPickReviewResearch};

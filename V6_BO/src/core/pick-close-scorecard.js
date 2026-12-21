@@ -1,5 +1,6 @@
 'use strict';
 
+const {savedWindow}=require('./pick-review-horizons');
 const {digest,readEvents}=require('./research-workspace-store');
 const {readResearchCalendar}=require('./research-calendar-source');
 const {aShareCalendarDate}=require('./a-share-calendar');
@@ -65,7 +66,7 @@ function readCloseScorecard(options){
  }catch{groups.clear();}
  const counts={up:0,down:0,flat:0,unknown:0},lines=[],proof=[],changes=[];
  for(const row of rows){
-  const first=row.windows[0],events=groups.get(row.code);
+  const first=savedWindow(row.windows,1),events=groups.get(row.code);
   const w=first?.status==='conflict'?{status:'conflict'}:first?.days!==1||first.target!==closeDay?{status:'calendar-unknown'}:
    !events?{status:'source-unavailable'}:reviewOriginalPriceWindow(row,[closeDay],1,events,now);
   // Before the first outcome write, a read-only review can still be

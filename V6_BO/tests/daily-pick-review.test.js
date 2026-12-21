@@ -662,3 +662,28 @@ test('DTL control projection and diagnostics history enter readPickReviewResearc
  assert.equal(buildHypothesisDraft(byCode['000001'],{...draft,budget:{maxTrials:21}}).reason,
   'trial-budget-exceeds-cap');
 });
+
+test('changed coverage evidence is frozen once through both scheduler and journal while reads stay idle',async t=>{
+ const cfg=setup(t),b=board();
+ b.cards=[];b.scan.status='incomplete';b.reasons=['原市场依据不足'];
+ const {createDailyPickRuntime}=require('../src/server/daily-pick-runtime');
+ let tickAt=at,calls=0;
+ const runtime=createDailyPickRuntime({enabled:()=>true,now:()=>tickAt,session:()=>({openDay:true,minute:610}),
+  decision:()=>b,options:()=>({}),job:async()=>{
+   calls++;freezeBoard(cfg.root,b,{now:tickAt,authorize});return {ok:true};
+  }});
+ const tick=async()=>{b.calculatedAt=tickAt;await runtime.tick();tickAt+=500;};
+ await tick();await tick();assert.equal(calls,1);
+ b.reasons=['候选尚未发布'];await tick();await tick();
+ b.blockedCounts={weather:2};await tick();
+ b.weather.missing=['breadth'];await tick();await tick();
+ assert.equal(calls,4);
+ const review=dailyReview({...cfg,now:tickAt});
+ assert.equal(review.status,'coverage-incomplete');
+ assert.equal(review.freezeCount,4);
+ assert.deepEqual(review.coverageGap.reasons,b.reasons);
+ assert.equal(review.coverageGap.freezeHash,review.lastFreezeHash);
+ const {coverageGapText}=await import('../public/nova/daily-pick-review.mjs');
+ assert.deepEqual(coverageGapText({...review,asOf:at}),[]);
+ assert.deepEqual(coverageGapText({...review,asOf:tickAt}).slice(1),b.reasons);
+});

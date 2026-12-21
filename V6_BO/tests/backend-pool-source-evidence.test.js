@@ -481,3 +481,44 @@ test('momentum splits certain exclusions from unresolved missing speed, without 
  assert.equal(c.zeroHitsVerified,false);
  assert.deepEqual(a.reads,[]);
 });
+
+test('an unresolved momentum batch is shared only while its exact publication is current',async()=>{
+ const a=momentumFixture([momentumRow('000001',{speed:null})]);
+ a.set(['000001']);
+ const first=await a.scan();
+ assert.equal(first.count,null);
+ assert.equal(first.status,'unavailable');
+ a.advance(500);
+ assert.equal(await a.scan(),first);
+ const forced=await a.scan({force:true});
+ assert.notEqual(forced,first);
+ assert.equal(await a.scan(),forced);
+ a.c.S.stocksVersion='2'.repeat(64);
+ const next=await a.scan();
+ assert.notEqual(next,forced);
+ a.advance(30000);
+ assert.notEqual(await a.scan(),next);
+ assert.equal((await a.scan({internal:true})).momentumScope?.validUntil,undefined);
+});
+
+test('mixed momentum evidence identifies only unresolved symbols and keeps the known hit',async()=>{
+ const a=momentumFixture([momentumRow('000001'),momentumRow('000002',{speed:null})]);
+ a.set(['000001','000002']);
+ const r=await a.scan();
+ assert.equal(r.status,'ready');
+ assert.equal(r.total,1);
+ assert.equal(r.items[0].code,'000001');
+ assert.equal(r.items[0].canTrade,false);
+ assert.equal(r.momentumScope.pendingInputs[0].code,'000002');
+ assert.equal(r.momentumScope.undetermined,1);
+ assert.match(r.note,/另有 1 只未判定/);
+ const {momentumDiagnostic}=await import('../public/nova/market.js');
+ const reply={...r,snapshotDay:'20261116',marketFrozen:false,freezeUnavailable:false,
+  snapshotRetained:false,boardFallback:false};
+ assert.equal(momentumDiagnostic(reply,'all',now),r.momentumScope);
+ for(const patch of [{total:2},{count:null},{items:[{...r.items[0],code:'000002'}]},
+  {items:[{...r.items[0],canTrade:true}]},{marketFrozen:true}]){
+  assert.equal(momentumDiagnostic({...reply,...patch},'all',now),null);
+ }
+ assert.equal(r.completeForScope,false);
+});

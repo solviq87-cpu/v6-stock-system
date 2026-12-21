@@ -1720,6 +1720,26 @@ def build():
         dict(width=w,role='view',initialEmpty=True,matched=True,redeemed=True,changedRoleCleared=True,
              changedConfirmationCancelled=True,hidden=True,expiredWithBrowserClock=True) for w in (1440,390)]),
         '授权显示、切换身份、兑换或清除不符，禁止存档实际授权码')
+    file221,d221=receipt('scope221')
+    for key,received,excluded,pending in [('full',5582,4145,278),('partial',1800,738,59)]:
+        m=d221[key]
+        c=m['scope']
+        a,b,cached1,d,cached2=m['asOf']
+        require(m['live'] is False and m['pushCalls']==0 and a<b==cached1<d==cached2<=c['validUntil']
+                and m['requests']==[['edit',1440,'GET'],['edit',1440,'POST'],['edit',390,'GET'],['edit',390,'POST'],['view',390,'GET']]
+                and c['day']=='2026-12-21' and c['rosterHash']==d221['full']['scope']['rosterHash']
+                and c['expectedListed']==5582==c['listedWithoutSource']+received
+                and c['eligibleQuotes']==c['receivedRows']==received==c['inScope']+c['policyExcluded']+c['outsideBoard']
+                and c['missingSpeed']==c['undetermined']==pending and c['inScope']==pending+excluded
+                and c['ruleExcluded']==excluded==sum(c['excludedBy'].values())
+                and not c['qualified'] and not c['zeroHitsVerified'] and not c['fullMarketCertified']
+                and all(re.fullmatch('[0-9a-f]{64}',m[k]) for k in ['pendingDigest','snapshot','sha256']),
+                '盘中动量历史回放分母、未判定或重算时点不匹配')
+    r221=d221['review']
+    require(not r221['live'] and not r221['pushCalls'] and r221['widths']==[1440,390] and r221['unchanged']
+            and r221['denied']==['anonymous','view'] and r221['selected'] is None
+            and r221['gap']['freezeHash']=='26d53b56af5ad5df1343ec7c09dd17e0a0a0863e58a4a39686524cf365b45667'
+            and r221['gap']['incomplete']==3 and len(r221['gap']['reasons'])==2,'原始冻结缺口被当作零入选或记录发生变化')
     file220,d220=receipt('phone220')
     require(d220==dict(phone=[dict(width=w,masked=True,cancelled=True,expired=True,wrongRejected=True,externalDelivery=False)
                               for w in (1440,390)],
@@ -3008,7 +3028,7 @@ def build():
     partial.update(dict.fromkeys(['FD191','POOL02'],file186))
     partial.update(dict.fromkeys(['FD243','FD244','FD251','FD252','POOL20'],file185))
     partial.update(dict.fromkeys(['FD225','FD226','FD234','FD235','EV08'],file193))
-    partial.update(dict.fromkeys(['FN005','POOL04'],file200))
+    partial.update(dict.fromkeys(['FN005','POOL04','C23','REVIEW09'],file221))
     partial.update(dict.fromkeys(['REPORT05','MD13'],file194))
     partial.update(dict.fromkeys(['R06','R09'],file205))
     partial['R16']=file203
