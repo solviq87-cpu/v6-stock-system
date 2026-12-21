@@ -804,3 +804,27 @@ test('provider cooldown removes queued cancellation listeners without releasing 
  assert.equal(g.state(EM).active,1);
  gate.resolve(true);await task;
 });
+
+test('future shared start refuses impossible jobs immediately, keeps the marker and recovers only at the allowed time',async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'shared-start-skew-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const stateFile=path.join(dir,'cooldown.json'),file=stateFile+'.eastmoney.start';
+ const clock=fakeClock(),future=clock.now()+7200000;
+ fs.writeFileSync(file,String(future),{mode:0o600});
+ const governor=create(clock,{stateFile,sharedStarts:true});
+ let calls=0;
+ for(const target of [EM,EM_HISTORY]){
+  const error=await errorOf(governor.run(target,()=>++calls));
+  assert.equal(error.code,'MARKET_QUEUE_TIMEOUT');
+  assert.equal(error.reason,'shared-start-in-future');
+  assert.equal(error.rejectedBeforeStart,true);
+  assert.equal(error.earliestStartAt,future+1000);
+ }
+ assert.equal(clock.timerCount(),0);assert.equal(calls,0);
+ assert.equal(fs.readFileSync(file,'utf8'),String(future));
+ assert.equal(await governor.run(TX,()=>42),42);
+ await clock.advance(7200000);
+ const next=governor.run(EM,()=>++calls);
+ await clock.advance(999);assert.equal(calls,0);
+ await clock.advance(1);assert.equal(await next,1);
+});

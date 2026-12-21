@@ -615,6 +615,16 @@ function createMarketRequestGovernor({
       if (at < bucket.cooldownUntil) { rejectRestrictedQueue(bucket); return; }
     }
     if (!bucket.queue.length) return;
+    // A persisted start from a clock ahead of this process can put every
+    // queued request beyond its deadline. Never alter that reservation or
+    // bypass it. Refuse only jobs that cannot possibly start in time.
+    if (bucket.sharedWake > at + minIntervalMs) {
+      while (bucket.queue.length && bucket.sharedWake >= bucket.queue[0].deadline) {
+        bucket.queue.shift().reject(Object.assign(queueError('MARKET_QUEUE_TIMEOUT'),
+          {reason:'shared-start-in-future', earliestStartAt:bucket.sharedWake}));
+      }
+      if (!bucket.queue.length) return;
+    }
     const deadline = Math.min(...bucket.queue.map(item => item.deadline));
     const wakeAt = bucket.active < maxActive ? Math.min(deadline, startsAt(bucket)) : deadline;
     // Node caps long timer durations. Waking early is safe because pump rechecks.

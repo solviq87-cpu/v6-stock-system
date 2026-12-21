@@ -3856,6 +3856,19 @@ def build():
     for item in result:
         if item['id'] in ('MD07','MD11','MD12','MD14','SYS38'):
             item['closingLookupEvidence']=ref_file
+    budget_file,budget=receipt('close-supplier-budget')
+    before_hold,after_hold=budget['stagedBefore'],budget['after']
+    require(after_hold['dispatched']==0 and after_hold['rejectedBeforeStart']>0 and
+            after_hold['poolPair']['compatible'] is False and after_hold['poolPair']['originalPairReceivedAt'] is None and
+            after_hold['log']['fetchDTCount'][1] is False and after_hold['log']['fetchIdxRt'][1] is True and
+            all(before_hold['log'][key][1]=='MARKET_QUEUE_TIMEOUT' and
+                after_hold['log'][key][1:3]==['MARKET_QUEUE_TIMEOUT','shared-start-in-future'] and
+                after_hold['log'][key][3]>after_hold['receivedAt']
+                for key in ('2026-12-21sealed','2026-12-21broken','2026-12-18sealed')),
+            '复盘限频不得绕过预约时点或将未获响应标为有效两池')
+    for item in result:
+        if item['id'] in ('MD10','SYS38','REVIEW04'):
+            item['supplierWaitEvidence']=budget_file
     whole=dict(read=sum(v=='已读取' for v in observed['routes'].values()),
                exactFields=sum(r[3]=='ok' for r in observed['fields']))
     require(whole==observed['totals'],'单次总计与页面不符')

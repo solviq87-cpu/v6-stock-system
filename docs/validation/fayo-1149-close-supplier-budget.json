@@ -1,0 +1,95 @@
+{
+  "scope": "isolated public close reader, Eastmoney shared-start clock ahead, no upstream Eastmoney response",
+  "stagedBefore": {
+    "ms": 76082,
+    "log": {
+      "2026-12-21broken": [
+        30029,
+        "MARKET_QUEUE_TIMEOUT"
+      ],
+      "2026-12-21sealed": [
+        30029,
+        "MARKET_QUEUE_TIMEOUT"
+      ],
+      "2026-12-18sealed": [
+        60069,
+        "MARKET_QUEUE_TIMEOUT"
+      ],
+      "fetchZtReason": [
+        60081,
+        "MARKET_RESTRICTED"
+      ],
+      "brief": [
+        60083,
+        false
+      ],
+      "fetchIdxRt": [
+        61168,
+        true
+      ]
+    }
+  },
+  "after": {
+    "elapsed": 1368,
+    "log": {
+      "2026-12-21sealed": [
+        11,
+        "MARKET_QUEUE_TIMEOUT",
+        "shared-start-in-future",
+        1797866500240
+      ],
+      "2026-12-21broken": [
+        12,
+        "MARKET_QUEUE_TIMEOUT",
+        "shared-start-in-future",
+        1797866500240
+      ],
+      "2026-12-18sealed": [
+        14,
+        "MARKET_QUEUE_TIMEOUT",
+        "shared-start-in-future",
+        1797866500240
+      ],
+      "fetchZtReason": [
+        40,
+        "MARKET_RESTRICTED",
+        null,
+        null
+      ],
+      "get": [
+        42,
+        "MARKET_QUEUE_TIMEOUT",
+        "shared-start-in-future",
+        1797866500240
+      ],
+      "fetchDTCount": [
+        43,
+        false
+      ],
+      "fetchLhb": [
+        47,
+        "MARKET_QUEUE_TIMEOUT",
+        "shared-start-in-future",
+        1797866500240
+      ],
+      "brief": [
+        47,
+        false
+      ],
+      "fetchIdxRt": [
+        1366,
+        true
+      ]
+    },
+    "dispatched": 0,
+    "rejectedBeforeStart": 8,
+    "poolPair": {
+      "compatible": false,
+      "basis": "incomplete-conflicting-or-mixed-batch",
+      "originalPairReceivedAt": null,
+      "quoteTimeVerified": false,
+      "canTrade": false
+    },
+    "receivedAt": 1797860337869
+  }
+}
