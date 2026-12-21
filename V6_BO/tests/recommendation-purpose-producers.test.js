@@ -255,3 +255,57 @@ test('board rotation, ambiguous prices and unavailable history hold prior cards'
   }
  }
 });
+
+test('board ranking excludes expired prices before either shortlist is truncated',async()=>{
+  const f=boardCardFixture(source,(code,g)=>vm.runInNewContext(code+';globalThis',g));
+  const {S,engine:c,quote}=f;
+  for(let i=0;i<10;i++) S.stocks.push({...quote(11),code:String(600000+i),pct:4,
+    amount:9e10,quoteAt:c.Date.now()-600001,receivedAt:c.Date.now()-600000});
+  c.em.fetchBoardStocks=async()=>S.stocks;
+  const calls=[];
+  c.klineRows=async code=>{calls.push(code);return f.bars;};
+  await c.scanPreBreakout(true);
+  await c.computeBuZhang();
+  assert.deepEqual(calls,['000001']);
+  for(const pool of [S.pre,S.buzhang]){
+    assert.deepEqual(Array.from(pool.items,x=>x.code),['000001']);
+    assert.equal(pool.quoteCoverage.unjudged,10);
+  }
+});
+
+test('board prices expire across K-line waits and within the shortlist cache lifetime',async()=>{
+  for(const late of [true,false]){
+    const f=boardCardFixture(source,(code,g)=>vm.runInNewContext(code+';globalThis',g));
+    const {engine:c,S,marks}=f;
+    const now=c.Date.now();
+    S.stocks[0].quoteAt=now-600000;
+    S.stocks[0].receivedAt=now-599999;
+    const expire=()=>{c.Date.now=()=>now+1;};
+    await c.computeBuZhang();
+    assert.equal(S.buzhang.items.length,1);
+    if(late)c.klineRows=async()=>{expire();return f.bars;};
+    assert.equal((await c.scanPreBreakout(true)).length,late?0:1);
+    expire();
+    c.boardQuotePublicationChanged();
+    assert.equal(marks.buzhang,'held');
+    assert.equal((await c.scanPreBreakout()).length,0);
+    assert.equal(marks.pre,'held');
+  }
+});
+
+test('archived trend rows never become fresh board picks on replay',async()=>{
+  const rows=require('../../docs/validation/fayo-1149-trend-boards.json').boards.trend.items;
+  assert.equal(rows.length,50);
+  const f=boardCardFixture(source,(code,g)=>vm.runInNewContext(code+';globalThis',g));
+  const {engine:c,S,marks}=f;
+  S.stocks=rows;
+  c.Date.now=()=>Math.max(...rows.map(row=>row.receivedAt));
+  c.em.fetchBoardStocks=async()=>rows;
+  let reads=0;
+  c.klineRows=async()=>{reads++;return f.bars;};
+  assert.equal((await c.scanPreBreakout(true)).length,0);
+  await c.computeBuZhang();
+  assert.equal(reads,0);
+  assert.equal(marks.pre,'held');
+  assert.equal(marks.buzhang,'held');
+});

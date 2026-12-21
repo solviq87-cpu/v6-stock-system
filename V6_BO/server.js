@@ -22856,9 +22856,10 @@ function boardQuotePublication(includeSectors=false) {
   }
   return batch;
 }
-function boardQuotePublicationCurrent(batch) {
+function boardQuotePublicationCurrent(batch,at=Date.now()) {
   return !!batch && batch.rows === S.stocks && batch.at === S.stocksAt && batch.version === S.stocksVersion &&
-    (!batch.currentBoards||batch.currentBoards());
+    (!batch.currentBoards||batch.currentBoards()) && (!batch.selected||batch.selected.every(row=>
+      require('./src/core/quote-observation-view').baseQuoteEligibility(row,at).screeningEligible));
 }
 function boardQuotePublicationChanged() {
   if (S.pre?.time && !boardQuotePublicationCurrent(_prePublished) && staleOf('pre') !== 'held') staleMark('pre','held');
@@ -22876,7 +22877,8 @@ function boardQuoteIndex(batch) {
 }
 // Board responses determine membership only. Quote/funds fields come from the
 // exact original all-market publication; never upgrade a cached board quote.
-function boardQuoteRows(index, members, coverage) {
+function boardQuoteRows(index, members, coverage, rankedAt) {
+  const {baseQuoteEligibility}=rankedAt==null?{}:require('./src/core/quote-observation-view');
   const rows=[], seen=new Set();
   for (const member of members) {
     const code=member?.code;
@@ -22884,7 +22886,11 @@ function boardQuoteRows(index, members, coverage) {
     seen.add(code); coverage.members++;
     const row=index.get(code);
     if (!row) { coverage.missing++; continue; }
-    coverage.matched++; rows.push(row);
+    coverage.matched++;
+    if (rankedAt != null && !baseQuoteEligibility(row,rankedAt).screeningEligible) {
+      coverage.unjudged++; continue;
+    }
+    rows.push(row);
   }
   return rows;
 }
@@ -22900,7 +22906,7 @@ async function scanPreBreakout(force) {
   const publication=boardQuotePublication(true),previous=S.pre;
   _preBusy = true;
   try {
-    const _r = await preBreakoutInner();
+    const _r = await preBreakoutInner(publication);
     if (!boardQuotePublicationCurrent(publication)) throw new Error('PRE_MARKET_PUBLICATION_CHANGED');
     if (S.pre === previous) { _prePublished=null; taskSet('pre',{ok:false,error:'行情或成分证据未就绪'}); return []; }
     _prePublished=publication; _preTs=Date.now();
@@ -22914,8 +22920,8 @@ async function scanPreBreakout(force) {
     return [];
   } finally { _preBusy = false; }
 }
-async function preBreakoutInner() {
-  const publication=boardQuotePublication(true), index=boardQuoteIndex(publication);
+async function preBreakoutInner(publication=boardQuotePublication(true)) {
+  const index=boardQuoteIndex(publication);
   const requireCurrent=()=>{if(!boardQuotePublicationCurrent(publication))throw new Error('PRE_MARKET_PUBLICATION_CHANGED');};
   if (!index.size) { staleMark('pre','held'); return []; }
   const {baseMainFlowAtTick}=require('./src/core/quote-observation-view');
@@ -22979,11 +22985,11 @@ async function preBreakoutInner() {
       if (cc && cc.list && cc.list.length) { list = cc.list; staleBoard = true; console.log(`[pre] ${c.sec} 成分源退避中，沿用缓存 ${list.length} 只`); }
     }
     if (!list.length) { coverage.unavailableBoards++; console.log(`[pre] ${c.sec}(${bk}) 成分拉取失败`); continue; }
-    const liveMembers=boardQuoteRows(index,list,coverage);
     // ② 尚未启动：未涨停、当日涨幅 -1.5%~+4%（涨过了就不叫"启动前"）、非 ST/退市
     //    早盘 9:30–10:00 放宽到 6%，给低位起爆票留出被扫描到的空间
     const maxPct = isEarlyWindow ? 6 : 4;
     const rankedAt=Date.now();
+    const liveMembers=boardQuoteRows(index,list,coverage,rankedAt);
     if(c.sectorFlow&&!sectorFlowCurrent(c.sectorFlow,rankedAt)){coverage.unavailableBoards++;continue;}
     const wait = liveMembers.filter(s => !c.ztCodes.has(s.code) && s.pct != null && s.pct >= -1.5 && s.pct <= maxPct
       && !A.isJunkName(s.name) && s.price > 0).map(s=>({
@@ -23128,11 +23134,14 @@ async function preBreakoutInner() {
   }
   requireCurrent();
   const publishedAt=Date.now();
-  const current=out.filter(row=>!row.sectorFlowReceipt||sectorFlowCurrent(row.sectorFlowReceipt,publishedAt));
+  const {baseQuoteEligibility}=require('./src/core/quote-observation-view');
+  const current=out.filter(row=>baseQuoteEligibility(index.get(row.code),publishedAt).screeningEligible &&
+    (!row.sectorFlowReceipt||sectorFlowCurrent(row.sectorFlowReceipt,publishedAt)));
   coverage.unjudged+=out.length-current.length;
   current.sort((a, b) => b.prob - a.prob);
   if (!current.length && (coverage.missing || coverage.unavailableBoards || coverage.unjudged)) { staleMark('pre','held'); return []; }
   S.pre = { time, items: current.slice(0, 12), quoteCoverage:coverage };
+  publication.selected=S.pre.items.map(row=>index.get(row.code));
   staleMark('pre', current.length?'fresh':'empty');
   console.log(`[pre] 热点板块 ${cands.length} 个 → 启动前候选 ${current.length} 只`);
   return current;
@@ -23281,16 +23290,16 @@ async function computeBuZhang() {
       if (cc && cc.list && cc.list.length) { list = cc.list; staleBoard = true; }
     }
     if (!list.length) { coverage.unavailableBoards++; console.log(`[buzhang] ${c.sec}(${bk}) 成分股拉取失败`); continue; }
-    const liveMembers=boardQuoteRows(index,list,coverage);
     if (staleBoard) console.log(`[buzhang] ${c.sec} 成分源退避中，沿用缓存 ${list.length} 只（可能略旧）`);
-    boards.push({c,liveMembers,bk,staleBoard,secObj,memberCount:list.length});
+    boards.push({c,list,bk,staleBoard,secObj,memberCount:list.length});
   }
   // Recheck after the last asynchronous membership read. Every sector and
   // stock score shares the same decision time, not the board fetch time.
   const {baseMainFlowAtTick}=require('./src/core/quote-observation-view');
   const {sectorFlowReceipt,currentSectorReceipt}=require('./src/core/candidate-fund-evidence');
   const scoredAt=Date.now();
-  for(const {c,liveMembers,bk,staleBoard,secObj,memberCount} of boards){
+  for(const {c,list,bk,staleBoard,secObj,memberCount} of boards){
+    const liveMembers=boardQuoteRows(index,list,coverage,scoredAt);
     const receipt=sectorFlowReceipt(secObj,scoredAt);
     const sectorFlow=receipt&&currentSectorReceipt(receipt,S.sectors,scoredAt)?receipt:null;
     const ztCodes = new Set(c.arr.map(z => z.code));
@@ -23348,6 +23357,7 @@ async function computeBuZhang() {
   if (!boardQuotePublicationCurrent(publication)) { boardQuotePublicationChanged(); return; }
   if (!out.length && (coverage.missing || coverage.unavailableBoards || coverage.unjudged)) { _buzhangPublished=null; staleMark('buzhang','held'); return; }
   S.buzhang = { time: new Date().toLocaleTimeString('zh-CN'), items: out.slice(0, 12), quoteCoverage:coverage };
+  publication.selected=S.buzhang.items.map(row=>index.get(row.code));
   _buzhangPublished=publication;
   staleMark('buzhang', out.length?'fresh':'empty');
   // ══ 交易时段推送 ══════════════════════════════════════════════════
