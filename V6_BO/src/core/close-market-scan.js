@@ -125,19 +125,49 @@ function reportedHistory(scan,historyDirs,code){
 // a verified relay history. Do not alter the frozen quantitative ranking.
 function reconciledRelayHistory(scan,dirs,q,resolve){
  if(!q||!/^\d{6}$/.test(q.code)||q.tradeDate!==scan.day||!(q.floatCap>0&&q.floatCap<40e8))return null;
- for(const dir of dirs){
-  let k;
-  try{k=readBars(dir,q.code,q,scan.day);}catch(e){if(e.code==='ENOENT')continue;throw e;}
+ const selected=selectHistory(dirs,q,scan.day,Date.now());
+ if(selected){
+  const {k}=selected;
   const bars=comparableHistory(q,k,scan.day,Date.now(),supported);
-  if(!bars||bars.length<25||k.amountUnit!=='CNY'||k.amountMethod!=='reported'||
-     !bars.every(b=>Number.isFinite(b.amount)&&b.amount>=0&&b.volume>0&&
-       (b.amountMethod==null||b.amountMethod==='reported')&&(b.amountStatus==null||b.amountStatus==='reported'))||
+  if(!bars||bars.length<25||!reportedAmounts(k)||
      !matchingVolume(q,k,bars.at(-1)))return null;
   const turnoverCheck=resolve(q,k);
   if(!turnoverCheck)return null;
   return {quote:q,history:k,turnoverCheck,historyHash:barsHash(k)};
  }
  return null;
+}
+function reportedAmounts(k){
+ return k.amountUnit==='CNY'&&k.amountMethod==='reported'&&
+        k.rows.every(b=>Number.isFinite(b.amount)&&b.amount>=0&&b.volume>0&&
+          (b.amountMethod==null||b.amountMethod==='reported')&&(b.amountStatus==null||b.amountStatus==='reported'));
+}
+// Keep the configured order among equally trusted archives. A TX close ×
+// volume estimate must not hide an independently confirmed THS close.
+// Never skip a failed identity or conflict check to find a passing source.
+function selectHistory(dirs,q,day,now){
+ let estimate=null;
+ for(const dir of dirs){
+  let k;
+  try{k=readBars(dir,q.code,q,day,now);}
+  catch(e){if(e.code==='ENOENT')continue;throw e;}
+  if(dirs.length>1&&k?.src==='ths'&&k.amountMethod==='reported'){
+   // A short listing can still contribute turnover, but cannot replace a full series.
+   if(k.rows?.length<21){if(estimate)continue;return {dir,k};}
+   const last=k.rows?.at(-1);
+   if(!comparableHistory(q,k,day,now,['ths'])||!reportedAmounts(k)||
+      q.amountMethod!=='reported'||q.amountUnit!=='CNY'||q.amountConflict||
+      !(last.amount>0)||Math.round(last.amount/10000)*10000!==q.amount)
+    throw Error('实报日线与独立收盘凭据不一致');
+   return {dir,k};
+  }
+  if(estimate)continue;
+  if(dir===dirs.at(-1)||k?.src!=='tx'||k.amountMethod!=='close-times-volume-estimate'||
+     !comparableHistory(q,k,day,now,['tx'])||!matchingVolume(q,k,k.rows.at(-1))||
+     ['open','high','low'].some(f=>k.rows.at(-1)[f]!==q[f]))return {dir,k};
+  estimate={dir,k};
+ }
+ return estimate;
 }
 function readBars(dir,code,quote,day,now){
  const file=readBoundedJson(path.join(dir,code+'.json'),{maxBytes:2*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
@@ -210,10 +240,11 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
   if(!Number.isFinite(q.floatCap)||q.floatCap<=0)counts.missingCapital++;
   else if(!eligible)counts.excludedByPolicy++;
   let row,invalid=false;
-  for(const dir of historyDirs){
-   let k;
-   try{k=readBars(dir,q.code,q,day,now);}
-   catch(e){if(e.code==='ENOENT')continue;invalid=true;break;}
+  let selectedHistory;
+  try{selectedHistory=selectHistory(historyDirs,q,day,now);}
+  catch{invalid=true;}
+  if(selectedHistory){
+   const {dir,k}=selectedHistory;
    const record=(bars,selected=q,check=null)=>{
     const mean=twoDayTurnover(selected,bars,day),previous=bars.at(-2);
     if((priorDay!==null&&previous?.date!==priorDay)||mean==null||q.turnover>100||previous.turnover>100||previous.suspended===true)return;
@@ -223,9 +254,7 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
    // A capitalisation screen controls eligibility, never stock lookup.
    // Keep original bars and receipt hashes outside the score denominator.
    const retainChart=()=>{
-     if(k.amountUnit==='CNY'&&k.amountMethod==='reported'&&
-        k.rows.every(b=>Number.isFinite(b.amount)&&b.amount>=0&&b.volume>0&&
-          (b.amountMethod==null||b.amountMethod==='reported')&&(b.amountStatus==null||b.amountStatus==='reported')))
+     if(reportedAmounts(k))
       reportedBars.set(q.code,{index:historyDirs.indexOf(dir),hash:barsHash(k),quote:q});
    };
    if(eligible){
@@ -268,7 +297,6 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
         !turnoverConflict(last.turnover,q.turnover))retainChart();
     }
    }
-   break;
   }
   if(!eligible)continue;
   if(!row){counts[invalid?'invalidHistory':'missingHistory']++;continue;}

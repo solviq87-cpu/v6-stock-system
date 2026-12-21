@@ -4057,17 +4057,25 @@ window.TIANSHU_CLUES = [
               "stockMemory()").then(function(r){
                 if(r.status==="error")return r;
                 var memory=r.data.result;
-                if(!memory||memory.symbol!==symbol)return envelope(null,"error",{code:"IDENTITY",message:"股票记忆与所选股票不一致"});
+                if(r.data.ok!==true||memory?.symbol!==symbol||memory.mode!=="stock-intelligence-memory"||
+                   memory.schemaVersion!==1||memory.researchOnly!==true||memory.verifiedLive!==false||
+                   memory.canTrade!==false||memory.canNotify!==false||!Number.isSafeInteger(memory.asOf)||
+                   memory.asOf<=0||memory.asOf>Date.now()||!Number.isSafeInteger(memory.totalRevisions)||
+                   memory.totalRevisions<0||!Array.isArray(memory.revisions)||
+                   memory.revisions.length>memory.totalRevisions||!!memory.revisions.length!==!!memory.totalRevisions)
+                  return envelope(null,"error",{code:"IDENTITY",message:"股票记忆的证券、版本或权限未通过核对"});
                 return memory.totalRevisions>0?r:emptyRead(r,"该股暂无记忆档案");
               }):ctx,
             liveGet(CFG.endpoints.stockObsStatus,"stockObservationStatus()"),
             symbol?liveGet(CFG.endpoints.stockObservations+"?symbol="+
-              encodeURIComponent(symbol)+"&provider=eastmoney","stockObservations()").then(function(r){
+              encodeURIComponent(symbol)+"&provider=eastmoney","stockObservations()").then(async function(r){
                 if(r.status==="error")return r;
-                var data=r.data.result;
-                if(!data||!data.stock||data.status==="empty")return emptyRead(r,"该股暂无东方财富观察档案");
-                if(data.stock.symbol!==symbol||data.stock.provider!=="eastmoney")
-                  return envelope(null,"error",{code:"IDENTITY",message:"观察档案股票或来源不一致"});
+                const checks=await import("/nova/observation-archive.mjs");
+                const data=r.data.result;
+                if(r.data.ok===true&&checks.emptyArchiveMatches(data,symbol,"eastmoney"))
+                  return emptyRead(r,"该股暂无东方财富观察档案");
+                if(r.data.ok!==true||!checks.archiveMatches(data,symbol,"eastmoney"))
+                  return envelope(null,"error",{code:"IDENTITY",message:"观察档案的证券、来源或日线未通过核对"});
                 return r;
               }):ctx
           ]);
@@ -4456,6 +4464,13 @@ window.TIANSHU_CLUES = [
             var value=env.data[k];
             if(cardId==="C26"&&k==="sectors"&&value?.rows){rows=rows.concat(value.rows);return}
             if(value&&value.result&&typeof value.result==="object")value=value.result;
+            if(cardId==="C26"&&k==="memory"&&value){
+              rows.push(["股票记忆",value.symbol+" · "+value.totalRevisions+" 版"]);return;
+            }
+            if(cardId==="C26"&&k==="observations"&&value){
+              rows.push(["东方财富只读档案",(value.stock?.symbol||value.history.symbol)+" · "+(value.stock?
+                value.history.tradeDate+" · 未复权日线 "+value.stock.bars.length+" 根 · 版本 "+value.observation.revision:"暂无记录")]);return;
+            }
             var summary=summarizeRaw({[k]:value},Math.floor(28/keys.length));
             rows=rows.concat(summary.length?summary:[[k,"无可展示字段"]]);
           });

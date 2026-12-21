@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-47.json': '496371fa595432cab7b65a4e8561163fd4e46576130885d85eb257bc67077e0e',
     'fayo-1149-signoff-46.json': 'f4208408c8d75d8500a532ab690985d798f19e5bcde4e6df374cfa469e6f2064',
     'fayo-1149-signoff-45.json': 'ba88c16cc22805a2f0460735e8d048096a4825797ae7f0180929ac9cccf8ed8f',
     'fayo-1149-signoff-44.json': 'c6e4426959614fb0d19301044563d6dbd0d6e41fcdd034be5717927220c81378',
@@ -3625,7 +3626,7 @@ def build():
                 'C22':'历史评分双角色核对启动、停止等待、任务身份、版本及重启恢复。未签历史可成交。'
             }[k]+' 移动为触控浏览器，按授权免实机。'
         elif k=='C26':
-            status, reason = 1, '原卡采集和只读回读已核，切换来源空档、混源拒绝、查看身份隔离通过。复用 FN078 及 FN117 导入预览证据，待整卡实体设备集成核验。'
+            status, reason = 1, '原卡采集和只读回读已核，切换来源空档、混源拒绝、查看身份隔离通过。复用 FN078 及 FN117 导入预览证据，已按授权免手机实机，双宽核对 600884 新浪原档及记忆错股恢复。板块关联和决策链尚缺真实成功回包，保留待集成。'
         elif k in ('FN105','FN108'):
             entry['proof']=archive_scan_file
             entry['priorCacheProof']=chain_file
@@ -5017,6 +5018,31 @@ def build():
     for item in result:
         if item['id'] in ('C24','FN076','FN077','RT089'):
             item['archiveEntryProof']=entry_file
+    order_file,order=receipt('close-order')
+    pages_file,order_pages=receipt('close-order-pages')
+    collect_file,collect=receipt('collect-scope')
+    pairs=[(w,r) for w in (1440,390) for r in ('edit','view')]
+    require(order['day']==order_pages['day']=='2026-12-21' and
+            order['snapshot']==order_pages['snapshot']==collect['snapshot'] and order['reversed']!=order['snapshot']
+            and order['orderAgrees'] and order['changedRejected'] and order['conflictIsolated'] and order['historicalOnly']
+            and order['counts']['evaluated']==30 and order['chartable']==order['sources']['ths']==9
+            and [v['code'] for v in order['recovered']]==['600276','600376','600410','600797','600884']
+            and all(v['amount']>0 and v['amount']!=v['estimate'] and v['shares']>0 and re.fullmatch('[a-f0-9]{64}',v['hash'])
+                    for v in order['recovered']), '多来源日线优先级或冲突隔离异常')
+    require(all([(v['width'],v['role']) for v in group['views']]==pairs for group in (order_pages,collect))
+            and not order_pages['notifications'] and not collect['pushCalls']
+            and all(v['close']=={'600276':45.17,'600410':21,'600797':9.45} and v['cleared']==3
+                    and v['late']=='600410' and v['selected']=='600797' for v in order_pages['views'])
+            and all(v['privateReads']==0 for v in collect['views'][1::2])
+            and all(v['symbol']=='600884' and v['provider']=='sina' and v['bars']==120 and v['day']==order['day']
+                    and v['close']==9.84 and v['observationHash']==archive_scan['observationHash']
+                    and v['wrongSymbolRejected'] and v['wrongProviderRejected'] and v['providerCleared']
+                    and v['recovered'] and not v['writes'] for v in collect['views'][::2]), '双端切股或采集归属异常')
+    for item in result:
+        if item['id'] in ('C05','C06','ACT01','MD18','MD21','MD22','FD025'):
+            item['closeOrderProof']=[order_file,pages_file]
+        if item['id'] in ('C26','RT084'):
+            item['collectScopeProof']=collect_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

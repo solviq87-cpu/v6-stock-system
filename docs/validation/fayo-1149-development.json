@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 697,
+  "signed": 701,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-47.json": "496371fa595432cab7b65a4e8561163fd4e46576130885d85eb257bc67077e0e",
     "fayo-1149-signoff-46.json": "f4208408c8d75d8500a532ab690985d798f19e5bcde4e6df374cfa469e6f2064",
     "fayo-1149-signoff-45.json": "ba88c16cc22805a2f0460735e8d048096a4825797ae7f0180929ac9cccf8ed8f",
     "fayo-1149-signoff-44.json": "c6e4426959614fb0d19301044563d6dbd0d6e41fcdd034be5717927220c81378",
@@ -51,8 +52,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 697,
-    "候选完成": 258,
+    "正式签收": 701,
+    "候选完成": 254,
     "已完成开发、等待集成": 120,
     "已完成开发、等待交易时段验证": 10,
     "仍需实际开发": 80,
@@ -639,7 +640,7 @@
       ]
     }
   },
-  "candidateVerified": 258,
+  "candidateVerified": 254,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3583,7 +3584,7 @@
     },
     {
       "id": "C05",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C05",
         "补充03"
@@ -3591,7 +3592,12 @@
       "reviewProof": "fayo-1149-chart-workspaces.json",
       "proof": "fayo-1149-stock-marks.json",
       "state": 1,
-      "basis": "双端按真实回包逆序核对搜索和前导零，同股两日标注与日线逐日同批，观看无私有成交，结合原图表及逐根量价核验。历史报价时点按契约保留空值。"
+      "basis": "双端按真实回包逆序核对搜索和前导零，同股两日标注与日线逐日同批，观看无私有成交，结合原图表及逐根量价核验。历史报价时点按契约保留空值。",
+      "closeOrderProof": [
+        "fayo-1149-close-order.json",
+        "fayo-1149-close-order-pages.json"
+      ],
+      "signoff": "fayo-1149-signoff-47.json"
     },
     {
       "id": "C06",
@@ -3606,7 +3612,11 @@
       "basis": "双端按真实回包逆序核对搜索和前导零，同股两日标注与日线逐日同批，观看无私有成交，结合原图表及逐根量价核验。历史报价时点按契约保留空值。",
       "retainedRulesProof": "fayo-1149-retained-rules.json",
       "issuerPeriodProof": "fayo-1149-issuer-period.json",
-      "chartLearningProof": "fayo-1149-chart-learning.json"
+      "chartLearningProof": "fayo-1149-chart-learning.json",
+      "closeOrderProof": [
+        "fayo-1149-close-order.json",
+        "fayo-1149-close-order-pages.json"
+      ]
     },
     {
       "id": "C07",
@@ -3872,7 +3882,7 @@
       ],
       "reviewProof": "fayo-1149-archive214.json",
       "state": 2,
-      "basis": "原卡采集和只读回读已核，切换来源空档、混源拒绝、查看身份隔离通过。复用 FN078 及 FN117 导入预览证据，待整卡实体设备集成核验。",
+      "basis": "原卡采集和只读回读已核，切换来源空档、混源拒绝、查看身份隔离通过。复用 FN078 及 FN117 导入预览证据，已按授权免手机实机，双宽核对 600884 新浪原档及记忆错股恢复。板块关联和决策链尚缺真实成功回包，保留待集成。",
       "isolatedNavigationProof": "fayo-1149-c26-entry.json",
       "partialVolumeEvidence": [
         "fayo-1149-three-rules.json",
@@ -3892,7 +3902,8 @@
         "fayo-1149-sector-scope.json",
         "fayo-1149-sector153.json"
       ],
-      "sectorPickerControl": "fayo-1149-sector-picker.json"
+      "sectorPickerControl": "fayo-1149-sector-picker.json",
+      "collectScopeProof": "fayo-1149-collect-scope.json"
     },
     {
       "id": "C27",
@@ -4200,11 +4211,12 @@
     },
     {
       "id": "FN015",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-integrated.json",
       "state": 1,
       "basis": "原抽屉指定日标记、同股同批及历史只读边界，空信号不推断命中",
-      "retainedRulesProof": "fayo-1149-retained-rules.json"
+      "retainedRulesProof": "fayo-1149-retained-rules.json",
+      "signoff": "fayo-1149-signoff-47.json"
     },
     {
       "id": "FN016",
@@ -5365,7 +5377,11 @@
         "C06": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "closeOrderProof": [
+        "fayo-1149-close-order.json",
+        "fayo-1149-close-order-pages.json"
+      ]
     },
     {
       "id": "FD026",
@@ -8723,11 +8739,13 @@
     },
     {
       "id": "RT084",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
       "state": 1,
-      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
+      "collectScopeProof": "fayo-1149-collect-scope.json",
+      "signoff": "fayo-1149-signoff-47.json"
     },
     {
       "id": "RT085",
@@ -9775,6 +9793,10 @@
       "partialDailyRecovery": [
         "fayo-1149-settle-recovery.json",
         "fayo-1149-settle-drawer.json"
+      ],
+      "closeOrderProof": [
+        "fayo-1149-close-order.json",
+        "fayo-1149-close-order-pages.json"
       ]
     },
     {
@@ -9815,7 +9837,11 @@
       ],
       "historyVolumeProof": "fayo-1149-history-volume.json",
       "historyClockConflictProof": "fayo-1149-history-observation-conflict.json",
-      "paperQuoteOrderProof": "fayo-1149-paper-quote-order.json"
+      "paperQuoteOrderProof": "fayo-1149-paper-quote-order.json",
+      "closeOrderProof": [
+        "fayo-1149-close-order.json",
+        "fayo-1149-close-order-pages.json"
+      ]
     },
     {
       "id": "MD22",
@@ -9824,7 +9850,11 @@
         "架构2"
       ],
       "state": 1,
-      "basis": "#168 已签范围"
+      "basis": "#168 已签范围",
+      "closeOrderProof": [
+        "fayo-1149-close-order.json",
+        "fayo-1149-close-order-pages.json"
+      ]
     },
     {
       "id": "MD23",
@@ -10696,10 +10726,15 @@
     },
     {
       "id": "ACT01",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-chart-workspaces.json",
       "state": 1,
-      "basis": "双宽浏览器真实搜索、原入口跳转、周期切换与失败恢复，不替代真机"
+      "basis": "双宽浏览器真实搜索、原入口跳转、周期切换与失败恢复，不替代真机",
+      "closeOrderProof": [
+        "fayo-1149-close-order.json",
+        "fayo-1149-close-order-pages.json"
+      ],
+      "signoff": "fayo-1149-signoff-47.json"
     },
     {
       "id": "ACT02",
