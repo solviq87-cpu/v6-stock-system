@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-32.json': 'c377ebb0021dd855bd51e4a9cfa3cedddbab006e38de9cca964dffed111a8fb4',
     'fayo-1149-signoff-31.json': '324e0ca2a01f45867e19aae4059b483449f11f27a36de08e0e525f269c447b40',
     'fayo-1149-signoff-30.json': '6de87d199b6ab5e59ccce195402228d01d06cafe231ac90dd280e1a3ad2f9ef8',
     'fayo-1149-signoff-29.json': '179f015ce633131eb3b6fd59fbf332ce2d44929e31de4bda6eb083de2c62b991',
@@ -4607,6 +4608,37 @@ def build():
             item['nativeWorkbookProof']=[links12_file,book12_file]
         if item['id'] in ('C26','FN080','RT085'):
             item['queueRecoveryProof']=queue12_file
+    diagnostic_file,dual=receipt('diag-fields')
+    page_file,positive=receipt('diag-financial-page')
+    source_file,archive53=receipt('diag-financial-source')
+    fin53=archive53['items']['financials']
+    require(dual['clearedOnDisconnect'] and fin53['source']=='eastmoney'
+            and fin53['coverage']=='provider-limited-latest-report-page'
+            and positive['sample']['archiveSHA256']==hashlib.sha256((DOCS/source_file).read_bytes()).hexdigest()
+            and positive['sample']['symbols']==[x['code'] for x in fin53['top']]
+            and len(set(positive['sample']['symbols']))==fin53['total']==5
+            and all(x['reportdate']==fin53['reportSeason'] and x['receivedAt']==fin53['receivedAt'] for x in fin53['top']),
+            '诊断财报样本与原档不符')
+    for report53,phases in [(dual,['initial','source-error']),(positive,['financial'])]:
+        require(not report53['physicalDevice'] and not report53['notifications']
+                and [(r['role'],r['width'],r['phase']) for r in report53['rows']]==
+                [(role,width,phase) for role,width in [('edit',1440),('view',390)] for phase in phases],
+                '诊断字段缺少角色、视口或场景')
+        for row53 in report53['rows']:
+            f53=row53['fields']
+            expected53={'initial':None,'source-error':{'error':'financial-source-unavailable'},
+                        'financial':dict(season=fin53['reportSeason'],receivedAt=fin53['receivedAt'],
+                          source=fin53['source'],total=fin53['total'],updated=fin53['updated'],stale=False)}[row53['phase']]
+            require(row53['cards']==['C01','C12'] and row53['reads']==1
+                    and f53['ok'] is (row53['phase']!='source-error')
+                    and f53['ts']==datetime.fromtimestamp(f53['at']/1000,timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z')
+                    and f53['notificationArchive.receiverDeliveryCertified'] is False
+                    and len(f53['backoff']['marketRequests'])==4 and f53['dayGuard']['dropped']==0
+                    and f53['financial']==expected53 and (row53['phase']!='financial' or fin53['receivedAt']<=f53['at']),
+                    'C01、C12 同批诊断时点、来源或未认证状态异常')
+    for item in result:
+        if item['id'] in ('C01','C12','FD001','FD002','FD003','FD004','FD005','FD006','FD007'):
+            item['diagnosticFieldProof']=[diagnostic_file,page_file,source_file]
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

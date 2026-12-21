@@ -3511,7 +3511,7 @@ window.TIANSHU_CLUES = [
           });
           if(!detects.length)add("系统自检","/api/diag",checkStatus(d)==="bad"?"bad":"unk",
             "诊断接口已连通但无可展开检测项，不冒充通过");
-          return envelope({detects:detects,raw:d,readiness:ready,
+          return envelope({detects:detects,raw:r[0].status==="error"?null:d,readiness:ready,
             partialErrors:r.filter(function(e){return e.status==="error"})
               .map(function(e){return e.error&&e.error.message})},
             "ok",null,sourceAtOf(d));
@@ -5826,6 +5826,48 @@ $("#riskCheck").addEventListener("click",function(){
 
 /* ---------- C12 检测中心 ---------- */
 
+// Both views use the same diagnostic receipt. Never re-fetch on disclosure.
+function showDiagnosticReceipt(d){
+  if(!isLive())return;
+  var valid=Number.isSafeInteger(d?.at)&&d.at>0&&d.at<=8640000000000000;
+  var aligned=valid&&d.ts===new Date(d.at).toISOString();
+  var guard=d?.dayGuard,fin=d?.financial,sources=d?.backoff?.marketRequests;
+  function count(n){return Number.isSafeInteger(n)&&n>=0?n:"未知"}
+  var fields=[
+    ["ok","自检结果",d?.ok,d?.ok===true?"通过":d?.ok===false?"存在异常":"待核验"],
+    ["at","检测时点（毫秒）",d?.at],
+    ["ts","检测时间（UTC）",d?.ts,aligned?"与检测时点一致":"时点待核验"],
+    ["backoff","行情源退避",d?.backoff,Array.isArray(sources)?sources.length+" 个来源，冷却中 "+sources.filter(x=>x?.cooldownLeftMs>0).length+" 个":""],
+    ["dayGuard","交易日守卫",guard,guard&&!guard.error?"丢弃 "+count(guard.dropped)+"，重建 "+count(guard.rebuilt)+"，待核验 "+count(guard.unverified):""],
+    ["financial","财务数据",fin,fin&&!fin.error?"报告期 "+(fin.season??"未知")+" · 更新 "+(fin.updated??"未知")+" · 仅披露页样本 "+count(fin.total)+" 家":""],
+    ["notificationArchive.receiverDeliveryCertified","接收端交付认证",d?.notificationArchive?.receiverDeliveryCertified,"归档不证明设备实收"]
+  ];
+  for(const [card,selector] of [["C01","#refreshDrawer .refresh-actions"],["C12","#detectList"]]){
+    var anchor=$(selector),box=anchor.parentElement.querySelector('[data-diag-card="'+card+'"]');
+    if(!box){
+      box=document.createElement("details");
+      box.className="small muted";box.dataset.diagCard=card;box.style.overflowWrap="anywhere";
+      anchor.insertAdjacentElement("beforebegin",box);
+    }
+    var title=document.createElement("summary");
+    title.textContent=!d?"诊断快照暂不可用":"诊断明细 · "+(aligned?fields[0][3]:"时点待核验");
+    box.replaceChildren(title);
+    if(!d)continue;
+    for(const [key,label,value,hint] of fields){
+      var nested=value!==null&&typeof value==="object";
+      var row=document.createElement(nested?"details":"div");
+      row.dataset.diagField=key;
+      var caption=document.createElement(nested?"summary":"span");
+      caption.textContent=label+(hint?" · "+hint:"")+(value?.error?" · 异常":value?.stale?" · 已过期":"")+" ";
+      var detail=document.createElement(nested?"div":"span");
+      detail.dataset.diagValue="";
+      if(nested)detail.style.whiteSpace="pre-wrap";
+      detail.textContent=value==null?"未提供":nested?JSON.stringify(value,null,2):String(value);
+      row.append(caption,detail);box.append(row);
+    }
+  }
+}
+showDiagnosticReceipt(bootData(boot.diagnostics,{}).raw);
 var detectState=DETECTS.map(function(){return{st:"idle",time:"—",dur:"—"}});
 function detectDot(st){
   if(st==="running")return "<span class='spin'></span>";
@@ -5855,6 +5897,7 @@ var detecting=false;
 async function refreshDiagnostics(){
   if(detecting)return;
   detecting=true;
+  showDiagnosticReceipt(null);
   var t=Date.now(),btn=$("#runAllDetect");
   btn.disabled=true;
   $("#detectBar").style.width="0%";
@@ -5866,6 +5909,7 @@ async function refreshDiagnostics(){
     var env=await TianShuAPI.diagnosticsRun();
     if(env.status==="error"||!env.data.detects.length)throw Error("诊断快照不可用");
     DETECTS=env.data.detects;
+    showDiagnosticReceipt(env.data.raw);
     $("#detectBar").style.width="100%";
     $("#detectStamp").textContent=env.data.partialErrors.length?"部分接口不可用":"已读取 · 见逐项状态";
   }catch(err){

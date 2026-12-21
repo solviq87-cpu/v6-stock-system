@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 627,
+  "signed": 632,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-32.json": "c377ebb0021dd855bd51e4a9cfa3cedddbab006e38de9cca964dffed111a8fb4",
     "fayo-1149-signoff-31.json": "324e0ca2a01f45867e19aae4059b483449f11f27a36de08e0e525f269c447b40",
     "fayo-1149-signoff-30.json": "6de87d199b6ab5e59ccce195402228d01d06cafe231ac90dd280e1a3ad2f9ef8",
     "fayo-1149-signoff-29.json": "179f015ce633131eb3b6fd59fbf332ce2d44929e31de4bda6eb083de2c62b991",
@@ -36,8 +37,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 627,
-    "候选完成": 324,
+    "正式签收": 632,
+    "候选完成": 319,
     "已完成开发、等待集成": 105,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 101,
@@ -630,7 +631,7 @@
       ]
     }
   },
-  "candidateVerified": 324,
+  "candidateVerified": 319,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3471,7 +3472,12 @@
       ],
       "proof": "fayo-1149-refresh-visibility.json",
       "state": 1,
-      "basis": "双端原页面受控可见性切换，隐藏超过重点刷新周期无请求，恢复只读一次。交易日和收盘宽度时点不变，仅收件时间更新。指数原时点缺失仍未核实，不作为自然盘中时效或真机验证。"
+      "basis": "双端原页面受控可见性切换，隐藏超过重点刷新周期无请求，恢复只读一次。交易日和收盘宽度时点不变，仅收件时间更新。指数原时点缺失仍未核实，不作为自然盘中时效或真机验证。",
+      "diagnosticFieldProof": [
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json"
+      ]
     },
     {
       "id": "C02",
@@ -3624,7 +3630,12 @@
       "reviewProof": "fayo-1149-transport-clocks.json",
       "proof": "fayo-1149-diagnostics-batch.json",
       "state": 1,
-      "basis": "双身份原检测中心每批5个接口各一次。逐源核对冷却、排队、近期传输与连续失败，同批收盘5577/5582及通知归档成功时点逐值核对。断开诊断后清除旧覆盖，原位恢复。归档不证明送达。"
+      "basis": "双身份原检测中心每批5个接口各一次。逐源核对冷却、排队、近期传输与连续失败，同批收盘5577/5582及通知归档成功时点逐值核对。断开诊断后清除旧覆盖，原位恢复。归档不证明送达。",
+      "diagnosticFieldProof": [
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json"
+      ]
     },
     {
       "id": "C13",
@@ -4937,25 +4948,37 @@
     },
     {
       "id": "FD001",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-financial.json",
       "fields": {
         "C01": "ok",
         "C12": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "diagnosticFieldProof": [
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json"
+      ],
+      "signoff": "fayo-1149-signoff-32.json"
     },
     {
       "id": "FD002",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-financial.json",
       "fields": {
         "C01": "ok",
         "C12": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "diagnosticFieldProof": [
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json"
+      ],
+      "signoff": "fayo-1149-signoff-32.json"
     },
     {
       "id": "FD003",
@@ -4966,40 +4989,63 @@
         "C12": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "diagnosticFieldProof": [
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json"
+      ]
     },
     {
       "id": "FD004",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-financial.json",
       "fields": {
         "C01": "ok",
         "C12": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "diagnosticFieldProof": [
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json"
+      ],
+      "signoff": "fayo-1149-signoff-32.json"
     },
     {
       "id": "FD005",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-financial.json",
       "fields": {
         "C01": "ok",
         "C12": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "diagnosticFieldProof": [
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json"
+      ],
+      "signoff": "fayo-1149-signoff-32.json"
     },
     {
       "id": "FD006",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-financial.json",
       "fields": {
         "C01": "ok",
         "C12": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "diagnosticFieldProof": [
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json"
+      ],
+      "signoff": "fayo-1149-signoff-32.json"
     },
     {
       "id": "FD007",
@@ -5010,7 +5056,12 @@
         "C12": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "diagnosticFieldProof": [
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json"
+      ]
     },
     {
       "id": "FD008",
