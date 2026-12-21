@@ -10,7 +10,7 @@ const {createAutomaticInputProvenance}=require('../src/core/paper-input-provenan
 const {BASE,fixture}=require('./helpers/account-equity-fixture');
 const {aShareCalendarDate}=require('../src/core/a-share-calendar');
 
-async function harness(t,{onSend}={}){
+async function harness(t,{onSend,additionalQuotes}={}){
   const f=fixture(t),day=aShareCalendarDate(f.now),root=path.join(f.root,'risk');
   let primary=true,enabled=true,configured=true,price=10,conflict=false,quoteFields={},quotesMissing=false,classificationSnapshot=null,plansReadable=true,diagnostic=null,quoteReaderFailed=false;
   let currentBook=()=>f.service.read();
@@ -31,7 +31,7 @@ async function harness(t,{onSend}={}){
   const calendar={isOpen:()=>true},sent=[];
   const opts={root,clock:()=>f.now,isPrimary:()=>primary,planEnabled:()=>enabled,privateReady:()=>configured,
     readBook:()=>currentBook(),readQuotes:()=>{if(quoteReaderFailed)throw Error('isolated quote reader failure');
-      return quotesMissing?{}:({600000:quote(),600001:quote('600001')});},
+      return quotesMissing?{}:({600000:quote(),600001:quote('600001'),...additionalQuotes?.(f.now,quote)});},
     readPlans:async()=>{if(!plansReadable)throw Error('isolated plan archive unavailable');return {ok:true,state:{plans:[plan]}};},
     readObservations:input=>observationStore.read(input),readResearch:()=>({}),readAutomaticPolicy:()=>null,
     readOriginalExitChecks:()=>({[plan.id]:{allowed:true,reason:'原隔离退出检查已通过',checkedAt:f.now,quoteAt:f.now}}),
@@ -305,6 +305,23 @@ test('a proven quote-reader outage uses the original sender and rechecks the sam
  assert.equal(fs.readFileSync(path.join(h.f.root,'authority.json'),'utf8'),before);
 });
 
+test('reader recovery binds time to the latest usable mark, excluding conflict and future rows',async t=>{
+ const h=await harness(t,{additionalQuotes:(now,quote)=>({
+  600002:{...quote('600002'),sourceConflict:true,quoteAt:now,timestamp:now},
+  600003:{...quote('600003'),quoteAt:now+30000,timestamp:now+30000}
+ })});
+ const reader=async()=> (await h.runtime.read({accountId:'pool'})).risks.find(r=>r.rootCauseId==='system/quote-reader-failed');
+ h.quoteFields({quoteAt:h.f.now-2000});
+ const valid=await reader();
+ assert.equal(valid.status,'resolved');
+ assert.equal(valid.riskContract.dataAt,h.f.now-2000);
+ h.quoteFields({quoteAt:h.f.now-15001});
+ const missing=await reader();
+ assert.equal(missing.status,'unknown');
+ assert.equal(missing.riskContract.dataAt,null);
+ assert.equal(h.sent.length,0);
+});
+
 test('quote-reader recovery needs newer matching proof and current original quotes, with old outage records retained',async t=>{
  // Check actual transport admission against the exact retained snapshot.
  // Accounts can finish independent ordinary cooldowns on different ticks.
@@ -345,6 +362,8 @@ test('quote-reader recovery needs newer matching proof and current original quot
  }
  const latest=clearances.filter(r=>admissions.get(r.options).at===h.f.now);
  assert.ok(latest.length>0,'a current queued snapshot is required for a non-vacuous stale quote test');
+ h.quoteFields({quoteAt:h.f.now-1});
+ for(const row of latest)assert.equal(row.options.beforeSend().ok,false,'an older usable mark cannot confirm newer evidence');
  h.quoteFields({quoteAt:h.f.now-15001});
  for(const row of latest){
   const result=row.options.beforeSend();assert.equal(result.ok,false);assert.match(result.why,/完整有效恢复证据/);

@@ -2760,6 +2760,13 @@ def build():
             and all(r['recovered'] and r['invalidJournalRejected'] and r['digest']==state['eventFingerprint']
                     if r['role']=='edit' else not r['requests'] for r in shadow['browser']),'晚到行情与影子研究边界不符')
     partial['SYS40']=shadow_file
+    file219,d219=receipt('reader219')
+    require(d219['live'] is False and d219['pushCalls']==0 and d219['denied']==['anonymous','view']
+            and d219['sha256']=='1813dc5100ced75505740d07d9eff8ccdae8f84a54a8a8672945f68432d60b51'
+            and d219['rows']==5582 and d219['latest']==1797823233000
+            and d219['coverage']==dict(total=5582,stale=5582,recent=0,unknown=0,future=0,verifiedLive=False)
+            and set(d219['books'])=={'pool','pre'} and all(v['dataAt'] is None and v['recovered'] is False
+            and v['status']=='unknown' and v['facts'] for v in d219['books'].values()),'RT091 过期报价不得确认恢复')
     file218,d218=receipt('runtime218')
     require(d218['live'] is False and d218['pushCalls']==d218['writes']==0
             and d218['denied']==['anonymous','view']
@@ -3010,7 +3017,9 @@ def build():
         issues = list(problems.get(k, []))
         if k in ('C13','C14'):
             entry['reviewProof']=access_file
-        elif k in ('C09','RT091'):
+        elif k=='RT091':
+            entry['reviewProof']=file219
+        elif k=='C09':
             entry['reviewProof']=risk_file
         elif k=='RT052':
             entry['reviewProof']=file215
