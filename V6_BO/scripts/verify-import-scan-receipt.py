@@ -2,6 +2,7 @@
 import hashlib, json, shutil, sys, tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from verify_cache58 import open_research_card
 from verify_restore61 import instance, local_pair
 
 
@@ -24,7 +25,7 @@ def exercise(browser, base, password, raw, events):
                                 has_touch=width==390, is_mobile=width==390)
         page.set_default_timeout(7000)
         page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
-        page.goto(base+'/nova/index.html#/lab/backtest', wait_until='domcontentloaded')
+        open_research_card(page,base,width,'C30','原策略同条件回放')
         bench = page.locator('.fy-signal-research-bench').filter(has=page.get_by_role('heading', name='历史实验', exact=True))
         bench.get_by_text('补充自己的历史资料（可选）', exact=True).click()
         bench.get_by_text('或粘贴完整证据', exact=True).click()
@@ -69,7 +70,16 @@ def exercise(browser, base, password, raw, events):
             expect(out).not_to_contain_text('形态筛选')
             denied.append(field)
         assert run()['cacheEvidence'] == original['cacheEvidence']
-        views.append(dict(width=width, rejected=denied, recovered=True, input=original['cacheEvidence'][0],
+        with page.expect_response(base+'/api/research/ledger') as reply:
+            bench.get_by_role('button', name='仅重建研究账本', exact=True).click()
+        req = reply.value.request.post_data_json
+        assert req == dict(payload, strictLedgerEvidence=True, strictHistoricalStatus=True)
+        error = reply.value.json()
+        assert not error['ok'] and not error.get('result') and code in error['error']
+        expect(bench).to_contain_text(error['error'])
+        expect(out).to_be_empty()
+        views.append(dict(width=width, entry='C30', ledgerDenied=error['error'],
+                          rejected=denied, recovered=True, input=original['cacheEvidence'][0],
                           measures=original['result']['items'][0]['patterns']['inputs']))
         page.close()
     return dict(source='sina', sha256=hashlib.sha256(raw).hexdigest(), views=views,

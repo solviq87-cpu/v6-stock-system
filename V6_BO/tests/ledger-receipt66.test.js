@@ -77,3 +77,35 @@ test('核对期末持仓标价，缺少成交回执或价格与提交的日线�
   r.orders.length=0;
   assert.throws(()=>check(data,payload),/缺少对应记录/);
 });
+
+test('memory and disk ledgers reconcile daily balances, period, holdings and summary before display',async()=>{
+  const {checkCachedLedgerReceipt}=await import('data:text/javascript;base64,'+moduleSource);
+  const {cacheInputs}=require('../src/server/research-disk-operations');
+  const {stocks}=run().payload;
+  for(const stock of stocks)stock.dataAudit={provider:'tx',observedAt:stock.feed.timestamp};
+  const result=ledgerBacktest({stocks,start:27,topN:3,strictHistoricalStatus:true});
+  for(const path of ['cache-ledger','disk-ledger']){
+    const disk=path==='disk-ledger',codes=stocks.map(s=>s.symbol);
+    const data={result,ok:true,verifiedLive:false,selected:2,accepted:2,skipped:[],
+      provenance:disk?'persisted-unverified-cache':'server-memory-cache-unverified',cacheEvidence:cacheInputs(stocks)};
+    const scope={codes};
+    if(disk){
+      scope.commonWindow=true;
+      const {from,to,bars}=data.cacheEvidence[0];
+      data.window={from,to,sessions:bars};
+    }
+    assert.equal(checkCachedLedgerReceipt(data,path,scope),data);
+    for(const alter of [
+      d=>d.cacheEvidence[0].priceBasis='qfq',d=>d.cacheEvidence[0].lastClose=0,
+      d=>d.cacheEvidence[1].to='2025-04-01',d=>d.result.equity[0].cash+=1,
+      d=>d.result.equity.pop(),d=>d.result.metrics.finalEquity++,
+      d=>d.result.orders.push({symbol:'000001',status:'blocked',day:27}),
+      d=>d.result.metrics.winRatePct=0,d=>d.result.equity[1].unpriced.push('600000'),
+      d=>d.result.dataProvenance.verifiedExternal=true,
+      d=>d.provenance='user-uploaded-unverified',d=>d.skipped.push({code:'000001'})]){
+      const copy=structuredClone(data);
+      alter(copy);
+      assert.throws(()=>checkCachedLedgerReceipt(copy,path,scope),/账本/,String(alter));
+    }
+  }
+});

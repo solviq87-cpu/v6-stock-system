@@ -143,7 +143,8 @@ function withObservationCounts(inputs,stocks){
  });
 }
 function cacheInputs(stocks){
- return stocks.map(s=>({symbol:s.symbol,priceBasis:s.priceBasis??null,provider:s.dataAudit?.provider??null,observedAt:s.dataAudit?.observedAt??null,
+ return stocks.map(s=>({symbol:s.symbol,lastClose:s.bars.at(-1).close,
+  priceBasis:s.priceBasis??(s.bars.every(b=>b.priceBasis==='unadjusted')?'unadjusted':null),provider:s.dataAudit?.provider??null,observedAt:s.dataAudit?.observedAt??null,
   ...(s.bars.at(-1).volumeShares!=null?{lastVolumeShares:s.bars.at(-1).volumeShares}:{}),
   from:s.bars[0].date,to:s.bars.at(-1).date,bars:s.bars.length}));
 }

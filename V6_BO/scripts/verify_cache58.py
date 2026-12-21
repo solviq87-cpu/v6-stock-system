@@ -15,6 +15,18 @@ from verify_wash55 import local_pair
 CODES = ['002045','600519']
 
 
+def open_research_card(page,base,width,card='C31',label='内存扫描、磁盘保存与回读'):
+    page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else route.abort())
+    page.goto(base+('/m' if width==390 else '/'),wait_until='domcontentloaded')
+    if width==390:page.locator('#bottomMore').click()
+    target=page.locator(('#sideDrawer' if width==390 else '.desk-groups')+' [data-anchor=card-'+card+']').first
+    group=target.locator('xpath=../..')
+    if 'open' not in group.get_attribute('class'):group.locator('.dgroup-head').first.click()
+    target.click()
+    page.get_by_role('link',name=label,exact=True).click(timeout=6000)
+    expect(page).to_have_url(base+'/nova/index.html#/lab/backtest'+('?focus=cache' if card=='C31' else ''))
+
+
 def check(browser,base,password,root,history):
     editor,_,token,visitor,origin,headers=local_pair(browser,base,password)
     endpoint=base+'/api/research/disk-save'
@@ -30,14 +42,7 @@ def check(browser,base,password,root,history):
     for width in [1440,390]:
         page=browser.new_page(service_workers='block',viewport=dict(width=width,height=960),has_touch=width==390,is_mobile=width==390)
         page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
-        page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else route.abort())
-        page.goto(base+('/m' if width==390 else '/'),wait_until='domcontentloaded')
-        if width==390:page.locator('#bottomMore').click()
-        target=page.locator(('#sideDrawer' if width==390 else '.desk-groups')+' [data-anchor=card-C31]').first
-        group=target.locator('xpath=../..')
-        if 'open' not in group.get_attribute('class'):group.locator('.dgroup-head').first.click()
-        target.click()
-        page.get_by_role('link',name='内存扫描、磁盘保存与回读').click(timeout=6000)
+        open_research_card(page,base,width)
         cache=page.locator('[data-research-workspace="backtest"] .fy-signal-research-bench').filter(
             has=page.get_by_role('heading',name='服务端历史库',exact=True))
         code_field=cache.get_by_placeholder('600519,000001',exact=True)

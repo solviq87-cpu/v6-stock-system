@@ -2935,6 +2935,12 @@ def build():
                 and v['measures']['end']=='2026-12-21' and v['measures']['close']==9.84
                 and math.isclose(v['measures']['ma20'],9.4645) for v in uploads),
             '导入扫描范围、价格、日期、接收时点、权限与重试恢复不符')
+    frozen_import_file,frozen_import=receipt('frozen-import-ledger')
+    frozen_cache_file,frozen_cache=receipt('frozen-cache-ledger')
+    require({**frozen_import,'views':uploads}==import_run and len(frozen_import['views'])==2
+            and all(v==dict(original,entry='C30',ledgerDenied='600884 2026-06-29 逐日ST、停牌及可交易状态缺失或冲突')
+                    for v,original in zip(frozen_import['views'],uploads,strict=True)),
+            'C30 原入口、扫描恢复和严格账本拒绝不符')
     partial.update(dict.fromkeys(['FN103','FN104'],observation_file))
     file213,d213=receipt('recess213')
     require(d213['live'] is False and d213['archive'] is None and d213['recovered']==c197['stockSnapshotVersion']
@@ -3584,9 +3590,15 @@ def build():
                     and attempt['isolatedTest']['upstreamCallsBeforeRetry']==1,'市场宽度断网、权限或并发回执不符')
             entry['reviewProof']=filename
             status, reason = 1, '固定范围并发读合并、撤权隔离、断网清旧与重试已核。真实源未取得，待集成复验有效原始分页。'
-        elif k=='FN103':
-            entry['importScanProof']=import_file
-            status, reason = 1, '历史实验导入扫描已核 600884 未复权 120 根、双宽度四类错配拦截和重试。待冻结入口集成、逐日首次可知及历史证券状态，不外推历史可成交。'
+        elif k in ('FN103','FN104'):
+            entry['frozenLedgerProof']=frozen_import_file
+            if k=='FN103':
+                entry['importScanProof']=import_file
+                status, reason = 1, 'C30 双宽导入 600884 未复权 120 根，扫描核价、四类错配拦截和重试。待逐日首次可知及历史证券状态，不外推历史可成交。'
+            else:
+                status, reason = 1, 'C30 双宽导入账本已接逐日净值、订单、持仓与统计核对。600884 缺历史证券状态拒绝且清空旧结果。待具备原始逐日状态和可知时间的真实回测正例。'
+        elif k in ('FN106','FN109'):
+            status, reason = 1, 'C31 内存与磁盘复用账本明细及期末原价对账。双宽双股前复权样本拒绝成交，断网后重试。待未复权、历史状态和首次可知时间齐全的真实账本正例。'
         elif k in ('REPORT03','REPORT04'):
             entry['reviewProof']=export_file
             status, reason = 1, '已接原始卡片与读写字段、单轮和累计差异、正式批次及原件提交索引。待最终产品回归后按受测版本集成核对。'
@@ -4338,6 +4350,23 @@ def build():
     for item in result:
         if item['id'] in cache_routes.keys()|cache_business|{'C31'}:
             item['workerScopeProof']=worker_file
+    # Disk payloads include cachedAt. Compare the original input bytes across runs,
+    # and the two independently checked publication digests within this run.
+    frozen_pages=frozen_cache['pages']
+    published=frozen_pages[0]['results']['disk-save']
+    require(frozen_cache['inputs']==worker_check['inputs'] and frozen_cache['notifications']==0
+            and frozen_cache['boundaries']==worker_check['boundaries'] and len(frozen_cache['runs'])==4
+            and len(published)==len(set(published))==2 and all(re.fullmatch('[0-9a-f]{64}',h) for h in published)
+            and len(frozen_pages)==2 and frozen_pages[0]['results']==frozen_pages[1]['results']
+            and all(page['entry']=='C31' and page['width']==prior['width'] and page['retried']==prior['retried']
+                    and all(page['results'][key]==prior['results'][key] for key in ('cache-ledger','disk-ledger'))
+                    and page['results']['cache-scan']==page['results']['disk-scan']
+                    and [(r['symbol'],r['lastClose'],r['bars'],r['priceBasis'],r['observedAt']) for r in page['results']['cache-scan']['inputs']]
+                        ==[(code,close,101,'qfq',worker_check['inputs'][code]['receivedAt']) for code,close in [('000586',12.61),('002045',14.81)]]
+                    for page,prior in zip(frozen_pages,pages10,strict=True)), 'C31 两端缓存回执、账本拒绝或恢复与原档不一致')
+    for item in result:
+        if item['id'] in ('FN105','FN106','FN108','FN109','C31'):
+            item['frozenLedgerProof']=frozen_cache_file
     inplace_file,inplace=receipt('close-inplace')
     require(inplace['day']=='2026-12-21' and inplace['code']=='600797'
             and inplace['before']==inplace['recovered']!=inplace['invalidated']

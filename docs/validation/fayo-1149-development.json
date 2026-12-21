@@ -30,9 +30,9 @@
   "exclusiveCounts": {
     "正式签收": 594,
     "候选完成": 352,
-    "已完成开发、等待集成": 103,
+    "已完成开发、等待集成": 106,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 108,
+    "仍需实际开发": 105,
     "外部条件阻断": 64
   },
   "states": {
@@ -44,9 +44,9 @@
   },
   "counts": {
     "已完成开发及验证": 946,
-    "已完成开发、等待集成": 103,
+    "已完成开发、等待集成": 106,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 108,
+    "仍需实际开发": 105,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -55,8 +55,11 @@
         "C22",
         "C23",
         "FN103",
+        "FN104",
         "FN105",
+        "FN106",
         "FN108",
+        "FN109",
         "FN117",
         "REVIEW10",
         "SYS40",
@@ -97,9 +100,6 @@
         "FN096",
         "FN099",
         "FN101",
-        "FN104",
-        "FN106",
-        "FN109",
         "FN111",
         "FN113",
         "FN114",
@@ -3866,6 +3866,7 @@
       "state": 1,
       "basis": "双端原菜单进入缓存实验，取消无写请求，空缺跳过。临时目录确认写入腾讯前复权100和250根，核对发布文件再扫描回读。发布无法确认时暂停，不自动重写。",
       "workerScopeProof": "fayo-1149-cache-workers.json",
+      "frozenLedgerProof": "fayo-1149-frozen-cache-ledger.json",
       "scanClockProof": "fayo-1149-scan-clocks.json",
       "firstObservationProof": "fayo-1149-scan-observations.json"
     },
@@ -4757,16 +4758,18 @@
       "id": "FN103",
       "signed": false,
       "reviewProof": "fayo-1149-history-observation.json",
+      "frozenLedgerProof": "fayo-1149-frozen-import-ledger.json",
       "importScanProof": "fayo-1149-import-scan.json",
       "state": 2,
-      "basis": "历史实验导入扫描已核 600884 未复权 120 根、双宽度四类错配拦截和重试。待冻结入口集成、逐日首次可知及历史证券状态，不外推历史可成交。"
+      "basis": "C30 双宽导入 600884 未复权 120 根，扫描核价、四类错配拦截和重试。待逐日首次可知及历史证券状态，不外推历史可成交。"
     },
     {
       "id": "FN104",
       "signed": false,
       "reviewProof": "fayo-1149-history-observation.json",
-      "state": 4,
-      "basis": "307 原号"
+      "frozenLedgerProof": "fayo-1149-frozen-import-ledger.json",
+      "state": 2,
+      "basis": "C30 双宽导入账本已接逐日净值、订单、持仓与统计核对。600884 缺历史证券状态拒绝且清空旧结果。待具备原始逐日状态和可知时间的真实回测正例。"
     },
     {
       "id": "FN105",
@@ -4780,6 +4783,7 @@
       ],
       "historyVolumeProof": "fayo-1149-history-volume.json",
       "workerScopeProof": "fayo-1149-cache-workers.json",
+      "frozenLedgerProof": "fayo-1149-frozen-cache-ledger.json",
       "scanClockProof": "fayo-1149-scan-clocks.json",
       "firstObservationProof": "fayo-1149-scan-observations.json"
     },
@@ -4788,12 +4792,13 @@
       "signed": false,
       "reviewProof": "fayo-1149-cache-startup.json",
       "proof": "fayo-1149-cache-chain.json",
-      "state": 4,
-      "basis": "307 原号",
+      "state": 2,
+      "basis": "C31 内存与磁盘复用账本明细及期末原价对账。双宽双股前复权样本拒绝成交，断网后重试。待未复权、历史状态和首次可知时间齐全的真实账本正例。",
       "checks": [
         "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
       ],
-      "workerScopeProof": "fayo-1149-cache-workers.json"
+      "workerScopeProof": "fayo-1149-cache-workers.json",
+      "frozenLedgerProof": "fayo-1149-frozen-cache-ledger.json"
     },
     {
       "id": "FN107",
@@ -4819,6 +4824,7 @@
       ],
       "historyVolumeProof": "fayo-1149-history-volume.json",
       "workerScopeProof": "fayo-1149-cache-workers.json",
+      "frozenLedgerProof": "fayo-1149-frozen-cache-ledger.json",
       "scanClockProof": "fayo-1149-scan-clocks.json",
       "firstObservationProof": "fayo-1149-scan-observations.json"
     },
@@ -4827,12 +4833,13 @@
       "signed": false,
       "reviewProof": "fayo-1149-cache-startup.json",
       "proof": "fayo-1149-cache-chain.json",
-      "state": 4,
-      "basis": "307 原号",
+      "state": 2,
+      "basis": "C31 内存与磁盘复用账本明细及期末原价对账。双宽双股前复权样本拒绝成交，断网后重试。待未复权、历史状态和首次可知时间齐全的真实账本正例。",
       "checks": [
         "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
       ],
-      "workerScopeProof": "fayo-1149-cache-workers.json"
+      "workerScopeProof": "fayo-1149-cache-workers.json",
+      "frozenLedgerProof": "fayo-1149-frozen-cache-ledger.json"
     },
     {
       "id": "FN110",

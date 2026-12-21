@@ -6,15 +6,19 @@ const basis=row=>[row.priceBasis,row.adjust,row.adjustment,row.priceAdjustment?.
 const raw=value=>value==='unadjusted';
 const fail=reason=>{throw Error('研究账本回执'+reason+'，请重新核对。');};
 
-export function checkLedgerReceipt(data,payload){
+function checkSource(data,expected){
   const r=data?.result,source=r?.dataProvenance,h=source?.historicalEvidence;
-  if(data?.ok!==true||data.verifiedLive!==false||data.provenance!=='user-uploaded-unverified'||
+  if(data?.ok!==true||data.verifiedLive!==false||data.provenance!==expected||
      r?.executionModel!=='position-ledger'||r.researchOnly!==true||r.canTrade!==false||
      source?.source!=='imported'||source.mode!=='strategy-scanner'||source.syntheticOrImported!==true||
      source.verifiedExternal!==false||h?.dates!=='aligned-dated'||h.strictHistoricalStatus!==true||
      h.securityStatus!=='bar-declared-unverified'||h.priceBasis!=='declared-unadjusted')
     fail('来源、逐日证券状态或未复权口径不符');
 
+}
+
+export function checkLedgerReceipt(data,payload){
+  checkSource(data,'user-uploaded-unverified');
   const stocks=payload?.stocks,inputs=data.cacheEvidence;
   if(!Array.isArray(stocks)||!stocks.length||!Array.isArray(inputs)||inputs.length!==stocks.length||
      stocks.some(s=>!Array.isArray(s?.bars)||!s.bars.length))fail('缺少原始行情范围');
@@ -36,12 +40,39 @@ export function checkLedgerReceipt(data,payload){
         !/^\d{4}-\d{2}-\d{2}$/.test(bar.date)||bar.date!==stocks[0].bars[i].date||
         i>0&&bar.date<=bars[i-1].date||['isST','suspended','tradable'].some(key=>typeof bar[key]!=='boolean'));
     }))fail('与逐日状态、日期或价格声明不符');
-    symbols.set(code,stock);
+    symbols.set(code,bars[end].close);
   }
 
-  const {equity,orders,trades,openPositions,metrics:m}=r;
+  return reconcile(data,symbols,start,end,payload.initialCash??100000);
+}
+
+export function checkCachedLedgerReceipt(data,path,scope){
+  if(!['disk-ledger','cache-ledger'].includes(path))fail('路径无效');
+  checkSource(data,path==='disk-ledger'?'persisted-unverified-cache':'server-memory-cache-unverified');
+  const evidence=data.cacheEvidence,codes=scope.codes??[],common=scope.commonWindow===true;
+  if(!Array.isArray(data.skipped)||data.skipped.length||!Array.isArray(evidence)||!evidence.length||
+     evidence.length>100||data.accepted!==evidence.length||data.selected!==evidence.length||
+     (codes.length&&codes.length!==evidence.length)||(data.window!=null)!==common)fail('范围不符');
+  const symbols=new Map(),first=evidence[0];
+  for(const x of evidence){
+    if(typeof x?.symbol!=='string'||!/^\d{6}$/.test(x.symbol)||symbols.has(x.symbol)||
+       codes.length&&!codes.includes(x.symbol)||!Number.isSafeInteger(x.observedAt)||x.observedAt<=0||
+       !x.provider||!Number.isSafeInteger(x.bars)||x.bars<29||!raw(x.priceBasis)||
+       !finite(x.lastClose)||x.lastClose<=0||!/^\d{4}-\d{2}-\d{2}$/.test(x.from)||
+       !/^\d{4}-\d{2}-\d{2}$/.test(x.to)||x.from>=x.to||
+       x.from!==first.from||x.to!==first.to||x.bars!==first.bars||
+       common&&(x.from!==data.window.from||x.to!==data.window.to||x.bars!==data.window.sessions))
+      fail('历史区间、证券或原始价格不符');
+    symbols.set(x.symbol,x.lastClose);
+  }
+  // Both cache workers run the full aligned range with the engine defaults.
+  return reconcile(data,symbols,27,first.bars-1,100000);
+}
+
+function reconcile(data,symbols,start,end,initialCash){
+  const r=data.result,{equity,orders,trades,openPositions,metrics:m}=r;
   if(![equity,orders,trades,openPositions].every(Array.isArray)||equity.length!==end-start+1||
-     !finite(m?.initialCash)||m.initialCash<=0||m.initialCash!==(payload.initialCash??100000))
+     !finite(m?.initialCash)||m.initialCash<=0||m.initialCash!==initialCash)
     fail('账期、资金或明细缺失');
   const inRange=day=>Number.isInteger(day)&&day>=start&&day<=end;
   let peak=m.initialCash,drawdown=0;
@@ -78,7 +109,7 @@ export function checkLedgerReceipt(data,payload){
   for(const p of openPositions){
     if(!symbols.has(p?.symbol)||held.has(p.symbol)||!shares(p.shares)||!inRange(p.buyDay))fail('期末持仓不符');
     held.add(p.symbol);
-    marked+=p.shares*symbols.get(p.symbol).bars[end].close;
+    marked+=p.shares*symbols.get(p.symbol);
   }
   if(last.openPositions!==held.size||last.marketValue!==+marked.toFixed(2)||r.cash!==last.cash||
      m.finalEquity!==last.value||m.closedTrades!==trades.length||

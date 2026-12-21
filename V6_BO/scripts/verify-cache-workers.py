@@ -1,6 +1,7 @@
 """Read original Tencent archives through the existing memory and disk workbench."""
 import sys, json, shutil, hashlib
 from pathlib import Path
+from verify_cache58 import open_research_card
 from verify_brief58 import main, local_pair, expect
 
 codes=['000586','002045']
@@ -48,9 +49,9 @@ def verify(browser,base,password,root):
         report['boundaries'][route]=dict(denied=['anonymous','view'],method=405,invalidScopes=2,ambiguous=2)
     assert not list(disk.glob('*.json'))
     for width in [390,1440]:
-        page=browser.new_page(service_workers='block',viewport=dict(width=width,height=900),has_touch=width==390)
+        page=browser.new_page(service_workers='block',viewport=dict(width=width,height=900),has_touch=width==390,is_mobile=width==390)
         page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
-        page.goto(base+'/nova/index.html#/lab/backtest',wait_until='domcontentloaded')
+        open_research_card(page,base,width)
         panel=page.locator('.fy-signal-research-bench').filter(has=page.get_by_role('heading',name='服务端历史库',exact=True))
         expect(panel.get_by_role('heading',name='研究容量',exact=True)).to_be_visible()
         panel.get_by_placeholder('600519,000001',exact=True).fill(','.join(codes))
@@ -114,7 +115,7 @@ def verify(browser,base,password,root):
                     dict(symbol=row['symbol'],version=row['strategy']['configHash'],passed=row['strategy']['pass'],
                          evaluated=len(row['strategy']['strategies'])) for row in rows])
         assert results['cache-scan']==results['disk-scan']
-        report['pages'].append(dict(width=width,retried=list(actions) if width==390 else [],results=results))
+        report['pages'].append(dict(width=width,entry='C31',retried=list(actions) if width==390 else [],results=results))
         page.close()
     assert not events.read_text()
     return dict(report,notifications=0)
