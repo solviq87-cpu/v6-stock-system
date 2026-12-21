@@ -30,9 +30,19 @@ async function readPages(load,expected,message){
    if(rows.length===expected)return rows;
  }
 }
+// Repeat only the failed metadata read. A pending/failed check or an API
+// quota denial must never trigger another full sweep of historical receipts.
+async function readRunMetadata(read){
+ try{return await read();}
+ catch(error){
+   if(![500,502,503,504].includes(error?.status))throw error;
+   await new Promise(resolve=>setTimeout(resolve,500));
+   return read();
+ }
+}
 async function getJobs(github,args){
  const jobs=await readPages(async page=>{
-   const {data}=await github.rest.actions.listJobsForWorkflowRunAttempt({...args,per_page:PAGE_SIZE,page});
+   const {data}=await readRunMetadata(()=>github.rest.actions.listJobsForWorkflowRunAttempt({...args,per_page:PAGE_SIZE,page}));
    return {items:data.jobs,total:data.total_count};
  },null,'incomplete-smoke-jobs');
  const ids=jobs.filter(j=>j.id!=null).map(j=>j.id);
@@ -159,7 +169,7 @@ async function auditReceipts({github,owner,repo,shas}){
      let saved=cache.get(key);
      if(!saved){
        saved=(async()=>{
-         const run=bulk?.runs.get(runRef.run_id)??(await github.rest.actions.getWorkflowRun({owner,repo,run_id:runRef.run_id})).data;
+         const run=bulk?.runs.get(runRef.run_id)??(await readRunMetadata(()=>github.rest.actions.getWorkflowRun({owner,repo,run_id:runRef.run_id}))).data;
          ensure(run.name==='V6 Per-Commit Smoke'&&run.head_repository?.full_name===REPO&&
            run.path==='.github/workflows/v6-per-commit-smoke.yml'&&run.event==='push','unverified-smoke-run');
          if(['queued','in_progress','waiting','pending','requested'].includes(run.status))pending('smoke-run-pending');

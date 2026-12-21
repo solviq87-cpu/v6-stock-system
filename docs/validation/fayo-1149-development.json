@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 521,
+  "signed": 526,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-09.json": "44f1bb8b574761291b9b58b3c0bde9c3af5e364db454fb0a70a202a698017a3c",
     "fayo-1149-signoff-08.json": "4590e06681eee27d42219410e7174372b1232a0ffe6d1efe3b959f1c115204b6",
     "fayo-1149-signoff-07.json": "c33d9453e6eadc47b06e00f3553cf27d4f2ec7050ee21f708adaabff7741c548",
     "fayo-1149-signoff-06.json": "18abe568968038f29c4c34393f01e012da74bbc9c5a6d95533ae7b49fa20580d",
@@ -14,8 +15,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 521,
-    "候选完成": 421,
+    "正式签收": 526,
+    "候选完成": 416,
     "已完成开发、等待集成": 98,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 117,
@@ -618,7 +619,7 @@
       ]
     }
   },
-  "candidateVerified": 421,
+  "candidateVerified": 416,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3620,7 +3621,7 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-access-workflow.json",
-      "proof": "fayo-1149-refresh-visibility.json",
+      "proof": "fayo-1149-settings-visibility.json",
       "state": 1,
       "basis": "隔离原表单两种口令不一致阻断并取消清空，结合原双身份实际改密、编辑重新登录与观看口令回读。未验证外部验证码投递。"
     },
@@ -3862,7 +3863,7 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-settings-readback.json",
-      "proof": "fayo-1149-refresh-visibility.json",
+      "proof": "fayo-1149-settings-visibility.json",
       "state": 1,
       "basis": "双宽诊断及本次标签核对。安装提交未知保持未知，不用版本标签替代部署证据。未绑定号码无实值。"
     },
@@ -3874,7 +3875,7 @@
         "补充03"
       ],
       "reviewProof": "fayo-1149-recovery-access.json",
-      "proof": "fayo-1149-refresh-visibility.json",
+      "proof": "fayo-1149-settings-visibility.json",
       "state": 1,
       "basis": "服务端编辑授权清单与页面可选范围一致。观看无清单、无控件。按原范围只验授权与限制，不读文件内容。"
     },
@@ -4655,10 +4656,11 @@
     },
     {
       "id": "FN098",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-learn-workflow.json",
       "state": 1,
-      "basis": "原学习状态和运行条件双宽读取，空样本与未配置保留，不证明推理成功"
+      "basis": "原学习状态和运行条件双宽读取，空样本与未配置保留，不证明推理成功",
+      "signoff": "fayo-1149-signoff-09.json"
     },
     {
       "id": "FN099",
@@ -4669,10 +4671,11 @@
     },
     {
       "id": "FN100",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-learn-workflow.json",
       "state": 1,
-      "basis": "原学习状态和运行条件双宽读取，空样本与未配置保留，不证明推理成功"
+      "basis": "原学习状态和运行条件双宽读取，空样本与未配置保留，不证明推理成功",
+      "signoff": "fayo-1149-signoff-09.json"
     },
     {
       "id": "FN101",
@@ -4683,10 +4686,11 @@
     },
     {
       "id": "FN102",
-      "signed": false,
-      "proof": "fayo-1149-runtime-capacity.json",
+      "signed": true,
+      "proof": "fayo-1149-research-capacity.json",
       "state": 1,
-      "basis": "双宽度编辑读取两份腾讯档案容量，断线标旧，磁盘不可读显示未知，恢复重读，只读端无请求"
+      "basis": "双宽度编辑读取两份腾讯档案容量，断线标旧，磁盘不可读显示未知，恢复重读，只读端无请求",
+      "signoff": "fayo-1149-signoff-09.json"
     },
     {
       "id": "FN103",
@@ -7697,11 +7701,12 @@
     },
     {
       "id": "RT025",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-learn-recovery.json",
       "read": "已读取",
       "state": 1,
-      "basis": "历史两日回验，丢失回包后只读恢复、手动重试不改档，未产生真实成熟样本"
+      "basis": "历史两日回验，丢失回包后只读恢复、手动重试不改档，未产生真实成熟样本",
+      "signoff": "fayo-1149-signoff-09.json"
     },
     {
       "id": "RT026",
@@ -8011,11 +8016,12 @@
     },
     {
       "id": "RT063",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
       "state": 1,
-      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
+      "signoff": "fayo-1149-signoff-09.json"
     },
     {
       "id": "RT064",

@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-09.json': '44f1bb8b574761291b9b58b3c0bde9c3af5e364db454fb0a70a202a698017a3c',
     'fayo-1149-signoff-08.json': '4590e06681eee27d42219410e7174372b1232a0ffe6d1efe3b959f1c115204b6',
     'fayo-1149-signoff-07.json': 'c33d9453e6eadc47b06e00f3553cf27d4f2ec7050ee21f708adaabff7741c548',
     'fayo-1149-signoff-06.json': '18abe568968038f29c4c34393f01e012da74bbc9c5a6d95533ae7b49fa20580d',
@@ -1030,7 +1031,7 @@ def build():
             and all(r['signalDate']<r['date'] and r['prob']==r['reproducedScore'] for r in hist['decisions'])
             and hist['initialSeed']=={'added':45,'total':50} and hist['unchanged']
             and hist['repeated']=={'added':0,'total':50},'历史判断恢复或重复补录结果不符')
-    capacity_file,capacity=receipt('research-capacity')
+    research_capacity_file,capacity=receipt('research-capacity')
     book_file,imported=receipt('workbook-import')
     for visits in [capacity['browser'],imported['pages']]:
         require(len(visits)==4 and {(r['width'],r['role']) for r in visits}=={(w,k) for w in (390,1440) for k in ('view','edit')}
@@ -1408,7 +1409,7 @@ def build():
             and inbox103['queueRead']==['empty','unreadable','empty']
             and inbox103['invalidSnapshots']==4 and inbox103['invalidWritesDenied']==['publish','update']
             and inbox103['commandCreated'] is False and inbox103['pageWrites']==[],'发布边界缺失')
-    visibility_file,settings104=receipt('settings-visibility')
+    settings_visibility_file,settings104=receipt('settings-visibility')
     require([(r['role'],r['files'],r['sourceReads']) for r in settings104]==[('edit',20,0),('view',0,0)]
             and settings104[0]['frontend']==settings104[0]['backend']=='20261217ao'
             and settings104[0]['installed']=='unknown' and settings104[0]['mismatchBlocked']==2
@@ -2532,9 +2533,9 @@ def build():
         (['C24','C40'],archive_file,'双宽封存研究同版14日与新闻7日回放。600519新闻指纹与首次可知时间对齐，深度读取注入超时后旧结果清除，重读恢复。只验证页面及归属，六模块无可判定样本，供应商摘要非原文。'),
         (['FN087'],linked_file,'双宽编辑明确保存腾讯002077历史120根，跨端重复归档复用同一版本并读回，换股无记录。五条件一满足四待判。观看拒绝，错日不写，注入超时保留未知。仅研究，非真机或实时确认。'),
         (['C08','C09'],positions_file,'临时双端以真实历史价申报，跨页更改资本后拒绝旧草稿，暂停与恢复按布尔回读。缺价不报安全，巡检零触发，两模拟账不变，无券商操作或实发。'),
-        (['C14'],visibility_file,'隔离原表单两种口令不一致阻断并取消清空，结合原双身份实际改密、编辑重新登录与观看口令回读。未验证外部验证码投递。'),
-        (['C33'],visibility_file,'双宽诊断及本次标签核对。安装提交未知保持未知，不用版本标签替代部署证据。未绑定号码无实值。'),
-        (['C34'],visibility_file,'服务端编辑授权清单与页面可选范围一致。观看无清单、无控件。按原范围只验授权与限制，不读文件内容。'),
+        (['C14'],settings_visibility_file,'隔离原表单两种口令不一致阻断并取消清空，结合原双身份实际改密、编辑重新登录与观看口令回读。未验证外部验证码投递。'),
+        (['C33'],settings_visibility_file,'双宽诊断及本次标签核对。安装提交未知保持未知，不用版本标签替代部署证据。未绑定号码无实值。'),
+        (['C34'],settings_visibility_file,'服务端编辑授权清单与页面可选范围一致。观看无清单、无控件。按原范围只验授权与限制，不读文件内容。'),
         (['C35','RT053','RT054','RT055','RT056'],inbox_file,'原范围仅核权限与流程边界。隔离实例双端读取空箱、损坏与恢复，核对观看拒绝、方法及身份冲突、非法提交拒绝。未创建指令、发布或通知。'),
         (['C05','C06'],marks_file,'双端按真实回包逆序核对搜索和前导零，同股两日标注与日线逐日同批，观看无私有成交，结合原图表及逐根量价核验。历史报价时点按契约保留空值。'),
         (['POOL12','POOL16'],boards_file,'同批510只按原策略复算。两身份从目录和聚合页核对趋势轨道与小阳线排序、指标、风险及详情。量价代理仅供历史研究。'),
@@ -2562,7 +2563,7 @@ def build():
         (['RT077'],capture_file,'仅核原采集权限及异常。真实腾讯回包按原接收时点重放，匿名、只读、错误参数、丢包回读与换股清空，联网取新失败另保留'),
         (['FN019'],score_file,'编辑从正式回测页启动收盘样本评分，停止桌面等待后触摸端接续同一任务，观看端禁写及结果回读，独立进程恢复同编号'),
         (['SYS20'],hist_file,'五份原档加密后空目录恢复，002077 五个历史涨停样本原评分重算，腾讯同花顺次日行情交叉核对；实盘成熟为零'),
-        (['FN102'],capacity_file,'双宽度编辑读取两份腾讯档案容量，断线标旧，磁盘不可读显示未知，恢复重读，只读端无请求'),
+        (['FN102'],research_capacity_file,'双宽度编辑读取两份腾讯档案容量，断线标旧，磁盘不可读显示未知，恢复重读，只读端无请求'),
         (['RT074'],book_file,'真实历史双工作表导入，双身份拒绝、方法、格式、大小、工作表异常及断线恢复核对'),
         (['SYS18'],restore_file,'临时配置、访问授权和通知档案三轮定时加密，逐份校验后留二，最新包空目录恢复，未开启线上任务'),
         (['SYS19'],restore_file,'临时账户配置与两身份设备加密备份、空目录恢复、独立进程登录，旧短会话失效，私有接口观看端拒绝'),
@@ -4062,6 +4063,9 @@ def build():
     for item in result:
         if item['id'] in ('FN092','RT059','C21','C32','SYS39'):
             item['agentAuthorityProof']=authority_file
+    for key,source in {'C14':'settings-visibility','C33':'settings-visibility','C34':'settings-visibility',
+                       'C01':'refresh-visibility','C32':'runtime-capacity','FN102':'research-capacity'}.items():
+        require(proofs[key]=='fayo-1149-'+source+'.json','原任务主证据错配 '+key)
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,
