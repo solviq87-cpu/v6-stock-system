@@ -19,12 +19,14 @@ const rejected=row=>!!row&&(
  [row.quoteSource,row.source,row.quoteMode,row.mode].some(v=>typeof v==='string'&&/simulat|synthetic|fixture|mock|replay|backtest|demo|import|readOnlyBackup|(?:^|[-_.:/\s])test(?:$|[-_.:/\s])/i.test(v))
 );
 const closeTime=date=>Date.parse(date+'T15:00:00+08:00');
-function originalPoolRow(row,date,now){
+function retainedPoolRow(row,date,now){
  const f=row?.factEvidence;
  return bounds(date,now)&&!rejected(row)&&!rejected(f)&&row?.src==='em'&&row.sourceDateStatus==='matched'&&day(row.sourceTradeDate)===date&&
   day(row.tradeDate)===date&&f?.kind==='provider-limit-up-pool-record'&&f.source==='em'&&day(f.tradeDate)===date&&
-  stamp(row.receivedAt)&&row.receivedAt<=now&&chinaDay(row.receivedAt)>=date&&f.observedAt===row.receivedAt&&
-  (now<closeTime(date)||row.receivedAt>=closeTime(date));
+  stamp(row.receivedAt)&&row.receivedAt<=now&&chinaDay(row.receivedAt)>=date&&f.observedAt===row.receivedAt;
+}
+function originalPoolRow(row,date,now){
+ return retainedPoolRow(row,date,now)&&(now<closeTime(date)||row.receivedAt>=closeTime(date));
 }
 function originalQuote(row,date,now){
  return bounds(date,now)&&!rejected(row)&&typeof row?.quoteSource==='string'&&
@@ -514,4 +516,4 @@ function usableBoardReceipt(value,cutoff){
    dailyEvidenceAvailable(x,cutoff)&&!rejected(x)&&
    (x.receivedAt==null||stamp(x.receivedAt)&&x.receivedAt<=cutoff));
 }
-module.exports={usableBoardReceipt,delayedCloseMeasures,marketCloseMeasures,archivedDailyMeasures,supplementalDailyReview,closeReview,seatEvidence,projectStock,projectSector,projectAuction,usableKline,projectTicks};
+module.exports={retainedPoolRow,usableBoardReceipt,delayedCloseMeasures,marketCloseMeasures,archivedDailyMeasures,supplementalDailyReview,closeReview,seatEvidence,projectStock,projectSector,projectAuction,usableKline,projectTicks};

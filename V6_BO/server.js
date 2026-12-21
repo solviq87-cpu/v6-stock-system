@@ -14945,6 +14945,7 @@ function sharedMarketRead(kind,edit) {
     });
   }
   const today=require('./src/core/limit-reason-evidence').normalizeDay(session.day);
+  if(kind==='state')state.limitMapReceipt=require('./src/core/limit-review-pool').limitMapReceipt(state);
   state.opportunityRadar=dashboardRadar(day||today,today,edit,state.exchangeListing);
   try{state.opportunityRadar.revision=opportunityStudy().frameAt()+'|'+state.opportunityRadar.items.map(r=>r.rootSignalId+'/'+r.revision).join(',');if(edit){const info=opportunityStudy().settings();state.opportunityRadar.studyPreferences=info;}}catch{state.opportunityRadar.studyUnavailable=true;}
   state.dabanke=sharedDabanke(session,day);

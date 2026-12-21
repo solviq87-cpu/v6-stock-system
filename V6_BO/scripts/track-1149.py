@@ -1999,8 +1999,27 @@ def build():
                 and result189['timing']['pass'] is None and result189['canTrade'] is result189['canNotify'] is False
                 and all(v in r['text'] for v in [*e189['continued'],'连续 8 只','16.00%','修复期','入选数量待核验',
                     '未取得连续至今日的上证指数日线']),'短线读取不能以不同口径代替原档或以缺证作零值')
+    file190,d190=receipt('limits190')
+    rows190={r['code']:r for r in d190['rows']}
+    require(len(rows190)==len(d190['rows'])==36 and d190['writtenAt']==1797820235877
+            and [(r['role'],r['width'],r['route']) for r in d190['paths']]==[
+                (role,w,path) for role,w in [('edit',1440),('view',390)] for path in ('directory','aggregate')],'涨停图谱批次或入口缺失')
+    for path190 in d190['paths']:
+        proof190=path190['proof']
+        require(proof190==dict(tradeDate='2026-12-21',source='eastmoney',receivedAt=1797818154505,
+                reported=36,selected=36,excluded=[],sourceDayProbed=False,wholeMarketCertified=False,canTrade=False,canNotify=False)
+                and '09:55:54' in path190['summary'] and '来源待复核' in path190['summary']
+                and path190['text'].keys()==rows190.keys(),'来源日期、权限或接收时间误报')
+        for code190,row190 in rows190.items():
+            text190=path190['text'][code190]
+            seal190=row190['firstSeal']
+            require(row190['receivedAt']==proof190['receivedAt'] and row190['sourceTradeDate'].replace('-','')=='20261221'
+                    and '首封 '+':'.join((seal190[:2],seal190[2:4],seal190[4:])) in text190
+                    and all(t in text190 for t in ('东方财富涨停池','09:55:54','不能证明当前仍封板'))
+                    and '收盘记录' not in text190,'封板时刻、来源或风险证据不符')
     batch={}
     for ids,file,reason in [
+        (['POOL19'],file190,'涨停图谱目录及聚合入口两身份核对东财原批 36 只、排除 0、首封时刻与风险。仅核对接收时记录，未宣称当前仍封板。'),
         (['FN008'],file189,'短线速览双宽编辑实读并核对同花顺连续封板 8/50、当期 53、修复期、指数和名单缺证提示。查看端被拒。仅确认读操作，短线信号及名单另计。'),
         (['POOL03'],file188,'竞价双身份双路径同批 16 只逐只开盘证据、评分缺项和排除核对。727 只未判定，不计作已排除。'),
         (['POOL21'],file188,'封板前哨原批 36 只，首封前留档 6 只，21 条可见明细逐项核对风险，验证两个入口和查看端权限。结合原始首封时钟回执，仅确认留档展示。'),

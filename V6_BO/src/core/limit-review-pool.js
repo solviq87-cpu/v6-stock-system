@@ -173,3 +173,28 @@ function selectLimitReviewDisplay(current,display){
 }
 module.exports.mergeLimitReviewPools=mergeLimitReviewPools;
 module.exports.selectLimitReviewDisplay=selectLimitReviewDisplay;
+
+// A retained pool is an observation. Its file write time is not the EM receipt.
+function limitMapReceipt(state,now=Date.now()){
+ const rows=state?.ztPool,date=normalizeDay(state?.ztDay);
+ if(!Array.isArray(rows)||!rows.length||!date)return null;
+ const batch=rows[0]?.poolEvidence,at=batch?.receivedAt;
+ const {retainedPoolRow,usableBoardReceipt}=require('./live-fourteen-evidence');
+ const excluded=state.ztExcluded;
+ const removed=normalizeDay(excluded?.day)===date&&Array.isArray(excluded.items)&&
+    excluded.items.length===excluded.count?excluded.items:[];
+ const tally=auditLimitPoolRows(rows.concat(removed),{totalCount:batch?.reportedCount,tradeDate:date,receivedAt:at});
+ if(!tally.providerComplete||excluded?.count&&removed.length!==excluded.count)return null;
+ // A code-only exclusion cannot establish membership of the supplier batch.
+ for(const r of rows.concat(removed)){
+   const p=r.poolEvidence;
+   if(!retainedPoolRow(r,date,now)||r.receivedAt!==at||p?.source!=='em'||p.scope!=='eastmoney-limit-up-pool'||
+     p.receivedAt!==at||normalizeDay(p.requestedDay)!==date||normalizeDay(p.tradeDate)!==date||
+     p.reportedCount!==tally.totalCount||p.uniqueCount!==tally.uniqueCount||p.returnedCount!==tally.fetchedCount||
+     !usableBoardReceipt(r,now)||!usableBoardReceipt(p,now))return null;
+ }
+ return {tradeDate:date,source:'eastmoney',receivedAt:at,reported:tally.totalCount,selected:rows.length,
+   excluded:removed.map(r=>r.code),sourceDayProbed:state.ztDayProbed===true,
+   wholeMarketCertified:false,canTrade:false,canNotify:false};
+}
+module.exports.limitMapReceipt=limitMapReceipt;

@@ -157,3 +157,18 @@ test('retaining a CLS member after EM removes it never copies EM-only price, sec
  prior.rows[0].clsObservation.code='600009';
  assert.equal(retained(),undefined);
 });
+test('map requires a single complete original receipt, independent of file write time',async()=>{
+ const {limitMapReceipt}=require('../src/core/limit-review-pool');
+ const rows=await fetchPool(2,[raw(),raw('600001')]);
+ for(const row of rows)row.factEvidence={kind:'provider-limit-up-pool-record',source:row.src,tradeDate:row.sourceTradeDate,observedAt:row.receivedAt};
+ const state={ztPool:rows,ztDay:'20261113',ztDayProbed:false};
+ const receipt=limitMapReceipt(state);
+ assert.equal(receipt?.receivedAt,rows[0].receivedAt);
+ assert.equal(receipt?.selected,2);
+ assert.equal(receipt.canTrade,false);
+ assert.equal(limitMapReceipt(state,receipt.receivedAt-1),null);
+ for(const patch of [{receivedAt:receipt.receivedAt-1},{code:'600000'},{src:'ths'},{sourceTradeDate:'20261112'},{factEvidence:null},{mock:true}]){
+  assert.equal(limitMapReceipt({...state,ztPool:[rows[0],{...rows[1],...patch}]}),null);
+ }
+ assert.equal(limitMapReceipt({...state,ztPool:[rows[0]],ztExcluded:{day:state.ztDay,count:1,items:[{code:'600001'}]}}),null);
+});

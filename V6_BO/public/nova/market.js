@@ -168,7 +168,7 @@ export function stockPriceReadout(row,ctx,showBase=true){
  const observation=archived?null:independentCardQuote(ctx.state,row);
  const read=projectCardPrices(row,observation),r=read.record,q=read.current;
  const base=showBase&&!q?independentCardBaseQuote(ctx.state,row)?.quote:null;
- const proof=x=>[x.day||'交易日未知',x.quoteAt?dateTime(x.quoteAt):'源端报价时间未知',x.source||'来源未知',
+ const proof=x=>[x.day||'交易日未知',x.quoteAt?dateTime(x.quoteAt):'源端报价时间未知',x.source||(x===r&&row.limitMapRecord?'东方财富涨停池':'来源未知'),
   x.receivedAt?'取得 '+dateTime(x.receivedAt):'采集时间未知',
   ({unadjusted:'未复权口径',qfq:'前复权口径',hfq:'后复权口径',unknown:'价格口径待核验'})[x.priceBasis]||null,x.status].filter(Boolean).join(' · ');
  return h('div',{class:'fy-stock-prices'},
@@ -242,6 +242,9 @@ export function stockCard(row,ctx,showBase=false) {
   h('div',{class:'fy-stock-head'},h('div',{},h('strong',{},symbolName(row)),h('span',{class:'fy-muted'},row.code),roleBadge(roleInfo)),badge?h('span',{class:'fy-score-ring'},badge.value,h('small',{},badge.caption==='评分'?'评分（非上涨概率）':badge.caption)):null),
   stockPriceReadout(row,ctx,showBase),h('small',{class:'fy-muted'},row.sector||row.industry||'板块未知'),
   h('small',{class:'fy-muted fy-signal-card-kind','data-pick-readout':row.pickSource||'research'},researchLabel+' · 非执行计划'),
+  row.limitMapRecord&&h('small',{class:'fy-muted','data-limit-map-code':row.code},
+   '东方财富封板记录 · '+row.poolDay+' · 首封 '+(/^([01]\d|2[0-3])[0-5]\d[0-5]\d$/.test(row.firstSeal)?
+    row.firstSeal.replace(/^(..)(..)(..)$/,'$1:$2:$3'):'待核验')+' · 原始接收 '+dateTime(row.receivedAt)),
   row.historyScope==='forming-session'&&h('small',{class:'fy-muted','data-history-through':row.historyThrough},
    '未收盘日线 '+row.historyThrough+' · '+row.historySource+' · 取得 '+dateTime(row.historyReceivedAt)),
   row.historyScope==='previous-settled-session'&&h('small',{class:'fy-muted','data-history-through':row.historyThrough},
@@ -1595,6 +1598,16 @@ export function renderOpportunities(route,ctx) {
    archiveState=archive.state;archiveDay=day;
    const outsideSession=archiveState!=='live'&&archiveState!=='same-session';
    summaryView.replaceChildren(...(outsideSession?[]:['cycle','timing','feedback','sectorView']).filter(key=>data[key]).map(key=>h('details',{class:'fy-details'},h('summary',{},({cycle:'短线周期',timing:'时机反馈',feedback:'历史反馈',sectorView:'板块结构'})[key]),renderEvidence(data[key]))));
+   if(active[0]==='limits'&&!outsideSession){
+    const receipt=data.limitMapReceipt;
+    summaryView.append(receipt?h('section',{class:'fy-panel fy-stack','data-limit-map':receipt.tradeDate},
+      h('h2',{},'涨停图谱 · '+receipt.tradeDate),
+      h('p',{},'东方财富原池 '+receipt.reported+' 只 · 退市整理排除 '+receipt.excluded.length+' 只 · 展示 '+receipt.selected+' 只'),
+      receipt.excluded.length?h('p',{},'排除代码 '+receipt.excluded.join('、')):null,
+      h('p',{},'原始接收 '+dateTime(receipt.receivedAt)+' · '+(receipt.sourceDayProbed?'原档日期已探测':'保留记录，来源待复核')+
+       '。仅核对当批，不代表当前全市场。')):
+      h('p',{class:'fy-note'},'原始涨停池的同批数量或日期无法核对，不能据此判断全市场封板数量。'));
+   }
    if(!outsideSession&&active[0]==='shortline'&&data.screening){
     const e=data.evidence;
     summaryView.append(h('section',{class:'fy-panel fy-stack','data-shortline-batch':data.snapshotDay},
@@ -1730,6 +1743,14 @@ export function poolStateResult(pool,state) {
     [row.quoteAt,row.vendorQuoteAt,row.quoteTimestamp].every(at=>at==null||Number.isSafeInteger(at)&&at>0&&at<=now&&
      new Date(at+28800000).toISOString().slice(0,10)===day));
   return {items,snapshotDay:matches?day:null,isSnapshot};
+ }
+ if(key==='ztPool'&&state.limitMapReceipt){
+  const proof=state.limitMapReceipt;
+  if(proof.tradeDate===reviewDate(state.ztDay)&&proof.selected===items.length&&items.every(r=>
+    r.receivedAt===proof.receivedAt&&reviewDate(r.sourceTradeDate)===proof.tradeDate)){
+   return {items:items.map(r=>({...r,poolDay:proof.tradeDate,limitMapRecord:true,
+    selectionRisk:'封板记录不能证明当前仍封板或可以成交。'})),snapshotDay:proof.tradeDate,isSnapshot,limitMapReceipt:proof};
+  }
  }
  if(pool[0]==='relay-second')items=items.filter(isSecondBoard);
  if(['yierList','lianbanList'].includes(key)&&items.some(row=>row.sourceDateUnknown))
