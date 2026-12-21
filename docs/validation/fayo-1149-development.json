@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 532,
+  "signed": 538,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-12.json": "83aea0062c4b16ecb6fa2369f5ffc493fc3d5a930ec0ddbd86ca1d17db8f708f",
     "fayo-1149-signoff-10.json": "1f8add360b2c5037d38a28071e0269fa42af697457321932bc756792fc27b6e7",
     "fayo-1149-signoff-09.json": "44f1bb8b574761291b9b58b3c0bde9c3af5e364db454fb0a70a202a698017a3c",
     "fayo-1149-signoff-08.json": "4590e06681eee27d42219410e7174372b1232a0ffe6d1efe3b959f1c115204b6",
@@ -16,11 +17,11 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 532,
-    "候选完成": 410,
-    "已完成开发、等待集成": 100,
+    "正式签收": 538,
+    "候选完成": 404,
+    "已完成开发、等待集成": 101,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 115,
+    "仍需实际开发": 114,
     "外部条件阻断": 64
   },
   "states": {
@@ -32,9 +33,9 @@
   },
   "counts": {
     "已完成开发及验证": 942,
-    "已完成开发、等待集成": 100,
+    "已完成开发、等待集成": 101,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 115,
+    "仍需实际开发": 114,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -44,6 +45,7 @@
         "C23",
         "FN105",
         "FN108",
+        "FN117",
         "REVIEW10",
         "SYS39",
         "SYS40",
@@ -92,7 +94,6 @@
         "FN113",
         "FN114",
         "FN116",
-        "FN117",
         "FD155",
         "FD156",
         "FD157",
@@ -620,7 +621,7 @@
       ]
     }
   },
-  "candidateVerified": 410,
+  "candidateVerified": 404,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3775,7 +3776,12 @@
         "fayo-1149-three-rules.json",
         "fayo-1149-linked-observation.json",
         "fayo-1149-volume-pass.json"
-      ]
+      ],
+      "nativeWorkbookProof": [
+        "fayo-1149-c26-links.json",
+        "fayo-1149-native-workbook.json"
+      ],
+      "queueRecoveryProof": "fayo-1149-workload-recovery.json"
     },
     {
       "id": "C27",
@@ -4516,24 +4522,28 @@
     },
     {
       "id": "FN078",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-native-capture.json",
       "state": 1,
-      "basis": "C26 编辑实点腾讯 600519 未复权 120 根，确认后一次采集，工作区封存，逐根回读相符。取消、只读及换来源清空已验证。未取上下文，不计入即时核价。"
+      "basis": "C26 编辑实点腾讯 600519 未复权 120 根，确认后一次采集，工作区封存，逐根回读相符。取消、只读及换来源清空已验证。未取上下文，不计入即时核价。",
+      "signoff": "fayo-1149-signoff-12.json"
     },
     {
       "id": "FN079",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-research-workspaces.json",
       "state": 1,
-      "basis": "原研究双股日线、历史新闻、切股清空与同次回放，未验证外部推理"
+      "basis": "原研究双股日线、历史新闻、切股清空与同次回放，未验证外部推理",
+      "signoff": "fayo-1149-signoff-12.json"
     },
     {
       "id": "FN080",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-workload.json",
       "state": 1,
-      "basis": "本地队列与复访档案对账、页面回读、权限拒绝及损坏恢复，触发来源未认证"
+      "basis": "本地队列与复访档案对账、页面回读、权限拒绝及损坏恢复，触发来源未认证",
+      "queueRecoveryProof": "fayo-1149-workload-recovery.json",
+      "signoff": "fayo-1149-signoff-12.json"
     },
     {
       "id": "FN081",
@@ -4824,8 +4834,12 @@
       "id": "FN117",
       "signed": false,
       "reviewProof": "fayo-1149-workbook-import.json",
-      "state": 4,
-      "basis": "307 原号"
+      "state": 2,
+      "basis": "冻结首页双宽直达清单预览，历史双股切表、旧回执拒绝、研究抽屉及观看隔离通过。原异常格式证据保留，真机未验。",
+      "nativeWorkbookProof": [
+        "fayo-1149-c26-links.json",
+        "fayo-1149-native-workbook.json"
+      ]
     },
     {
       "id": "FD001",
@@ -8152,10 +8166,11 @@
     },
     {
       "id": "RT077",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-capture-archive.json",
       "state": 1,
-      "basis": "仅核原采集权限及异常。真实腾讯回包按原接收时点重放，匿名、只读、错误参数、丢包回读与换股清空，联网取新失败另保留"
+      "basis": "仅核原采集权限及异常。真实腾讯回包按原接收时点重放，匿名、只读、错误参数、丢包回读与换股清空，联网取新失败另保留",
+      "signoff": "fayo-1149-signoff-12.json"
     },
     {
       "id": "RT078",
@@ -8211,19 +8226,22 @@
     },
     {
       "id": "RT085",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-workload.json",
       "read": "已读取",
       "state": 1,
-      "basis": "本地队列与复访档案对账、页面回读、权限拒绝及损坏恢复，触发来源未认证"
+      "basis": "本地队列与复访档案对账、页面回读、权限拒绝及损坏恢复，触发来源未认证",
+      "queueRecoveryProof": "fayo-1149-workload-recovery.json",
+      "signoff": "fayo-1149-signoff-12.json"
     },
     {
       "id": "RT086",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
       "state": 1,
-      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
+      "signoff": "fayo-1149-signoff-12.json"
     },
     {
       "id": "RT087",

@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-12.json': '83aea0062c4b16ecb6fa2369f5ffc493fc3d5a930ec0ddbd86ca1d17db8f708f',
     'fayo-1149-signoff-10.json': '1f8add360b2c5037d38a28071e0269fa42af697457321932bc756792fc27b6e7',
     'fayo-1149-signoff-09.json': '44f1bb8b574761291b9b58b3c0bde9c3af5e364db454fb0a70a202a698017a3c',
     'fayo-1149-signoff-08.json': '4590e06681eee27d42219410e7174372b1232a0ffe6d1efe3b959f1c115204b6',
@@ -3318,6 +3319,8 @@ def build():
             status, reason = 4, 'D24' if k in external else 'E43'
         elif k == 'FN029':
             status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
+        elif k=='FN117':
+            status,reason=1,'冻结首页双宽直达清单预览，历史双股切表、旧回执拒绝、研究抽屉及观看隔离通过。原异常格式证据保留，真机未验。'
         elif k=='C26':
             status, reason = 1, '原卡采集和只读回读已核，切换来源空档、混源拒绝、查看身份隔离通过。复用 FN078 及 FN117 导入预览证据，待整卡实体设备集成核验。'
         elif k=='C22':
@@ -4108,6 +4111,27 @@ def build():
     for item in result:
         if item['id'] in ('FN105','FN108','C31','SYS38'):
             item['scanClockProof']=scan_clock_file
+    book12_file,book12=receipt('native-workbook')
+    links12_file,links12=receipt('c26-links')
+    queue12_file,queue12=receipt('workload-recovery')
+    require(book12['source']['archiveSha256']==repair['marketHash'] and book12['viewerDenied']
+            and book12['routes']==['/','/m'] and not book12['notifications']
+            and book12['widths']=={w:dict(c26Href='/nova/index.html#/lab/sources?focus=workbook',
+                openedForm=True,sheets=['600000','600519'],staleSheetRejected=True,selectedCode='600519',
+                importRequests=4,persisted=False,canTrade=False) for w in ('390','1440')}
+            and links12==dict(c26_entry,views=[dict(v,links=3) for v in c26_entry['views']]),
+            '原工作台清单预览或独立入口未核对')
+    restored12=queue12['restored']
+    require(queue12['denied']==['anonymous','viewer'] and queue12['wrongMethod']==405
+            and queue12['invalid']==4 and queue12['notifications']==0 and queue12['disconnectCleared']
+            and queue12['invalidDueCleared'] and queue12['rawMatched'] and restored12['ok']
+            and restored12['researchOnly'] and restored12['canTrade'] is restored12['canNotify'] is False
+            and restored12['total']==restored12['followups']['total']==0,'队列边界或恢复异常')
+    for item in result:
+        if item['id'] in ('C26','FN117'):
+            item['nativeWorkbookProof']=[links12_file,book12_file]
+        if item['id'] in ('C26','FN080','RT085'):
+            item['queueRecoveryProof']=queue12_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

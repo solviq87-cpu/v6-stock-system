@@ -1578,14 +1578,16 @@ function sources(ctx,stockOnly=false){
   observe(capture,'核对原始历史',()=>readObservation(symbolValue(code),provider.value),
     {clearOnRead:true,render:receiptView,onSettled:()=>{workloadButton.hidden=false;}});
   const workloadButton=observe(capture,'核对队列计数',()=>request(ctx,'/api/research/stock-observation-status?view=workload'),{
-    render:data=>{
+    clearOnRead:true,render:data=>{
       const f=data.followups;
-      if(data.scope!=='local-archive-counts'||data.triggerCertified!==false||data.canTrade!==false||
-         ![data.queued,data.running,data.done,data.failed,f?.pending,f?.completed,f?.unresolved,f?.due].every(x=>Number.isSafeInteger(x)&&x>=0)||
+      if(data.ok!==true||data.scope!=='local-archive-counts'||data.triggerCertified!==false||data.exactlyOnce!==false||
+         data.researchOnly!==true||data.canNotify!==false||data.canTrade!==false||
+         !Number.isSafeInteger(data.asOf)||data.asOf<=0||data.due>data.queued||
+         ![data.queued,data.running,data.done,data.failed,data.due,f?.pending,f?.completed,f?.unresolved,f?.due].every(x=>Number.isSafeInteger(x)&&x>=0)||
          data.total!==data.queued+data.running+data.done+data.failed||f.total!==f.pending+f.completed+f.unresolved||f.due>f.pending)
         throw Error('采集和复访计数未对齐');
       const block=n('div',undefined,'fy-stack');
-      block.append(n('p',`采集待办 ${data.queued} · 运行 ${data.running} · 完成 ${data.done} · 失败 ${data.failed}`),
+      block.append(n('p',`采集待办 ${data.queued} · 已到期 ${data.due} · 运行 ${data.running} · 完成 ${data.done} · 失败 ${data.failed}`),
         n('p',`复访待办 ${f.pending} · 已到期 ${f.due} · 完成 ${f.completed} · 未知 ${f.unresolved}`),
         n('p',`截至 ${new Date(data.asOf).toLocaleString('zh-CN')} · 仅本实例归档，触发来源未认证，不保证仅执行一次。监控${data.monitorRunning?'运行中':'未运行'}`));
       return block;
@@ -1594,7 +1596,7 @@ function sources(ctx,stockOnly=false){
   // sources workbench has no initial selection and can read counts immediately.
   workloadButton.hidden=stockOnly;
   capture.body.addEventListener('input',()=>{workloadButton.hidden=false;},{once:true});
-  observe(capture,'读取采集和复访队列',()=>request(ctx,'/api/research/stock-observation-status'));root.append(capture.body);
+  observe(capture,'读取采集和复访队列',()=>request(ctx,'/api/research/stock-observation-status'),{clearOnRead:true});root.append(capture.body);
   if(stockOnly)return capture.body;
   let catalogue=[],chosen=new Set();const category=select([['industry','行业'],['concept','概念']]),search=input('search','',{placeholder:'名称或BK代码'}),choices=n('div',undefined,'fy-grid fy-signal-source-directory'),selected=n('p','已选 0 / 6','fy-signal-collection-receipt');selected.setAttribute('role','status');
   const sectors=workbench(ctx,'行业与概念取证','先读取板块目录，再明确选择最多六个板块。成员归属只属于本次观测，不回填历史。',[field('目录类别',category),field('搜索目录',search)]);

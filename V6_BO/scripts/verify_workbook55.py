@@ -38,7 +38,7 @@ def build_workbook(retained, target):
             'workbookOrigin': 'isolated worksheet built from unmodified historical listing and price rows'}
 
 
-def run(browser, base, password, sample_path, source, output):
+def run(browser, base, password, sample_path, source, output, *, native=False, editor_token=None):
     auth = browser.new_page()
     for _ in range(120):
         try:
@@ -51,7 +51,7 @@ def run(browser, base, password, sample_path, source, output):
         page = browser.new_page(service_workers='block', viewport={'width':width,'height':960},
                                 has_touch=width==390, is_mobile=width==390)
         page.set_default_timeout(45000)
-        token = auth.request.post(base + '/api/lock/unlock', data={
+        token = editor_token or auth.request.post(base + '/api/lock/unlock', data={
             'password': password, 'role': 'edit', 'fp': 'FAYO_QA_BOOK55_' + str(width)
         }).json()['token']
         page.add_init_script("localStorage.setItem('qd_device'," + json.dumps(token) +
@@ -60,11 +60,21 @@ def run(browser, base, password, sample_path, source, output):
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.on('request', lambda req: api_posts.append(urlparse(req.url).path)
                 if req.method=='POST' and urlparse(req.url).path.startswith('/api/') else None)
-        page.goto(base + '/nova/muse-live.html', wait_until='domcontentloaded')
-        expect(page.locator('#pillRole')).to_contain_text('身份：编辑')
-        page.locator('#inCardId').fill('C26')
-        page.locator('#btnCard').click()
-        anchor = page.locator('#outCard a[data-original-card="C26"]')
+        if native:
+            page.goto(base+('/m' if width==390 else '/'),wait_until='domcontentloaded')
+            if width==390:page.locator('#menuBtn').click()
+            menu=page.locator('#sideDrawer' if width==390 else '.desk-groups')
+            group=menu.locator('.dgroup').filter(has=page.locator('[data-go="research"]')).first
+            if 'open' not in group.get_attribute('class'):group.locator('.dgroup-head').first.click()
+            group.locator('[data-go="research"]').first.click()
+            page.locator('[data-card-load="C26"]').click()
+            anchor=page.locator('#cardData-C26').get_by_role('link',name='预览股票清单')
+        else:
+            page.goto(base + '/nova/muse-live.html', wait_until='domcontentloaded')
+            expect(page.locator('#pillRole')).to_contain_text('身份：编辑')
+            page.locator('#inCardId').fill('C26')
+            page.locator('#btnCard').click()
+            anchor = page.locator('#outCard a[data-original-card="C26"]')
         expect(anchor).to_have_attribute('href', FOCUS)
         anchor.click()
         page.wait_for_url(base + FOCUS)

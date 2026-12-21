@@ -19,7 +19,7 @@ async function run(){
     const u=new URL(r.request().url());
     if(u.origin!==origin)return r.abort();
     if(u.pathname==='/nova/research.js'&&page.url()===origin+route){blocked++;return r.abort();}
-    if(['/api/research/decision-pipeline','/api/research/eastmoney-breadth','/api/research/sector-capture-relations'].includes(u.pathname)){
+    if(['/api/research/import-workbook','/api/research/decision-pipeline','/api/research/eastmoney-breadth','/api/research/sector-capture-relations'].includes(u.pathname)){
      jobs.push(u.pathname);return r.abort();
     }
     return r.continue();
@@ -34,13 +34,14 @@ async function run(){
    await page.locator('[data-card-load="C26"]').click();
    const links=page.locator('#cardData-C26 a[href^="/nova/index.html#/lab/"]');
    await links.first().waitFor();
-   assert.equal(await links.count(),2);
+   assert.equal(await links.count(),3);
+   assert.equal(await links.filter({hasText:'预览股票清单'}).getAttribute('href'),'/nova/index.html#/lab/sources?focus=workbook');
    assert.ok(blocked>0);
    await page.locator('#cardData-C26 a[href$="/lab/'+destination+'"]').click();
    const labels=destination==='desk'?['运行决策链','读取市场宽度']:['分析所选冻结板块'];
    for(const name of labels)await page.getByRole('button',{name,exact:true}).first().waitFor();
    assert.deepEqual(jobs,[]);
-   views.push({width,route,destination,stockModuleFailureInjected:true,links:2,actions:labels});
+   views.push({width,route,destination,stockModuleFailureInjected:true,links:3,actions:labels});
    await page.close();
   }
   console.log(JSON.stringify({isolated:true,views,navigationTriggeredJobs:jobs.length}));

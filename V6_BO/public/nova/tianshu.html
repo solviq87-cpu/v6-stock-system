@@ -6218,7 +6218,7 @@ document.addEventListener("click",async function(e){
     captureScope=new AbortController();
     const signal=captureScope.signal,output=$("#cardData-C26");
     // Separate workbenches remain usable when the single-stock panel fails to load.
-    [["板块目录与关联采集","sources"],["市场宽度与决策链","desk"]].forEach(function(link){
+    [["板块目录与关联采集","sources"],["市场宽度与决策链","desk"],["预览股票清单","sources?focus=workbook"]].forEach(function(link){
       var a=document.createElement("a");a.className="btn small";
       a.href="/nova/index.html#/lab/"+link[1];a.textContent=link[0];output.append(a);
     });

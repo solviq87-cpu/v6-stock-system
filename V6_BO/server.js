@@ -29481,8 +29481,13 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     res.setHeader('Cache-Control','no-store');
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
     if(req.method!=='GET')return reply(405,{ok:false,error:'仅允许GET'});
+    const query=u.searchParams;
+    const counts=query.get('view')==='workload';
+    if([...query.keys()].some(key=>key!=='token'&&key!=='view')||
+       query.getAll('view').length>1||query.has('view')&&!counts||
+       query.getAll('token').length>1||query.has('token')&&query.get('token')!==req.__tok)
+      return reply(400,{ok:false,error:'请核对队列视图和当前身份'});
     const monitor=getStockObservationMonitor();
-    const counts=u.searchParams.get('view')==='workload';
     const lifecycle=()=>monitor?.status({lifecycleOnly:true});
     const before=counts&&lifecycle();
     return require('./src/server/stock-observation-job').runStockObservationJob({}, {...stockObservationOptions(),queueRoot:process.env.V6_STOCK_OBSERVATION_QUEUE_DIR||path.join(__dirname,'data','stock-observation-queue'),action:'status'})

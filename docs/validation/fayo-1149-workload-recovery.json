@@ -1,0 +1,37 @@
+{
+  "scope": "isolated instance, browser-only invalid due count",
+  "denied": [
+    "anonymous",
+    "viewer"
+  ],
+  "wrongMethod": 405,
+  "invalid": 4,
+  "disconnectCleared": true,
+  "invalidDueCleared": true,
+  "rawMatched": true,
+  "restored": {
+    "ok": true,
+    "scope": "local-archive-counts",
+    "asOf": 1797865460234,
+    "monitorRunning": false,
+    "queued": 0,
+    "running": 0,
+    "done": 0,
+    "failed": 0,
+    "total": 0,
+    "due": 0,
+    "followups": {
+      "pending": 0,
+      "completed": 0,
+      "unresolved": 0,
+      "total": 0,
+      "due": 0
+    },
+    "triggerCertified": false,
+    "exactlyOnce": false,
+    "researchOnly": true,
+    "canTrade": false,
+    "canNotify": false
+  },
+  "notifications": 0
+}

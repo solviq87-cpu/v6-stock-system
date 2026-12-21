@@ -1,0 +1,104 @@
+{
+  "batch": "1149-12",
+  "reviewedCommit": "b9789bba688537f061f79960fbc1504eced7ccbe",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-native-workbook.py": "03949e2e751d16da168d9ce18e3736f8ff99208591d0b197c6f72faf7c19113f",
+    "V6_BO/scripts/verify-workload-recovery.py": "b911353901a5ddd927073f602b7a7cb2d0a63b91f5a89b971d46d034ff7f79c1",
+    "V6_BO/public/nova/research.js": "c63ad3720ad401fa32b86e0b543920d7018dfde361f8299fb65a9810a12d506c",
+    "V6_BO/public/nova/tianshu.html": "6e5000fa2e170d97430780fdf2296e5d79132f9f81e96b2515d7305bffadfe98",
+    "V6_BO/scripts/verify-c26-entry.cjs": "8cdd684854fbf50878d9b29b48083aab2a2629ae9b3503f0e4416386aa7aa627",
+    "V6_BO/scripts/verify_workbook55.py": "5efe4568151f844abd04d39c8dfaeb438d162eff2dc0039cd8a4d11596c30ba3",
+    "V6_BO/server.js": "f1a9b1b245b13533c65199622fa8bb5635982373048bda95c606d8accfa37952",
+    "V6_BO/tests/factor-agent-http.test.js": "1ab820ff149b244cccab46df7a11bc8851348a8b2e178b210393e6d44bcba204"
+  },
+  "reviewedAt": "2026-12-21T23:05:34+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "仅原逐股采集、回读、队列与三路权限恢复。使用留存腾讯真实响应按原时钟在隔离实例回放，在线请求未取得成功原件。未签实时采集可用性、真机、整卡或 FN117。",
+  "impactReview": "对照 b557b930 后的工作进程与查询变动，新增新浪只读分支不改变原腾讯全档路径。队列本次补核双视图、错误参数及断线清空，归档非空计数沿用原件。C26 新清单链接与原入口隔离，未触发采集。",
+  "evidenceSHA256": {
+    "fayo-1149-archive214.json": "db3863181af2221d00abc21ebed4df8d9f150c5e7b209511b0e715990584fd13",
+    "fayo-1149-capture-archive.json": "6ceb02b4658278f146b180bfc1d590ed745bce1638a8a8a388d399602fe39601",
+    "fayo-1149-native-capture.json": "f516c7c973da8ed09c6f12b0da481e1db7da19faa5d1e7ccfcca9a40df64f3f0",
+    "fayo-1149-read-roles.json": "b8e1b7f2d21b6a907df80b4c9da8308f425e71392e63a8d30178abd19002093d",
+    "fayo-1149-research-workspaces.json": "05ddf38bd2a68329551e1b03ba349d17128465aa48fcd49059fc2cf901863919",
+    "fayo-1149-workload-recovery.json": "bb70f025494636deeb162c71f2fa5a7191d7c5064bb767e1fe43dee2eb06512e",
+    "fayo-1149-workload.json": "4f662d45fd6deecf6f9b70f385a7257150af435a9fd613331eb56ef087a1b319"
+  },
+  "items": [
+    {
+      "id": "FN078",
+      "subject": "capture · 采集同股历史 POST /api/research/observe-stock",
+      "group": "C26",
+      "decision": "正式验收",
+      "finding": "编辑确认后经原采集入口重放腾讯未复权历史。600519 共 120 根原档逐根回读，工作区已封存，取消未写入，观看拒绝。不证明当前在线供应商可用。",
+      "evidence": [
+        "fayo-1149-capture-archive.json",
+        "fayo-1149-archive214.json",
+        "fayo-1149-native-capture.json"
+      ]
+    },
+    {
+      "id": "FN079",
+      "subject": "captureRead · 读取同股历史 GET /api/research/stock-observations",
+      "group": "C26",
+      "decision": "正式验收",
+      "finding": "原工作台核对两股各 120 根腾讯历史。切换来源清除旧档，空档案不补值，混源拒绝，恢复后读回原始版本。",
+      "evidence": [
+        "fayo-1149-capture-archive.json",
+        "fayo-1149-archive214.json",
+        "fayo-1149-native-capture.json",
+        "fayo-1149-read-roles.json",
+        "fayo-1149-research-workspaces.json"
+      ]
+    },
+    {
+      "id": "FN080",
+      "subject": "captureStatus · 采集队列状态 GET /api/research/stock-observation-status",
+      "group": "C26",
+      "decision": "正式验收",
+      "finding": "原页面读取本实例采集与复访状态，已有四条复访档案的分母可核对。空目录双视图一致，断线及到期计数异常清空，手动恢复成功。",
+      "evidence": [
+        "fayo-1149-workload.json",
+        "fayo-1149-workload-recovery.json"
+      ]
+    },
+    {
+      "id": "RT077",
+      "subject": "/api/research/observe-stock 路由权限及异常边界 POST E",
+      "group": "C26",
+      "decision": "正式验收",
+      "finding": "匿名、观看、非法方法及六个错误请求拒绝。桌面与模拟手机各一笔显式采集，丢失回包后只读恢复，无自动补写或通知。",
+      "evidence": [
+        "fayo-1149-capture-archive.json",
+        "fayo-1149-archive214.json",
+        "fayo-1149-native-capture.json"
+      ]
+    },
+    {
+      "id": "RT085",
+      "subject": "/api/research/stock-observation-status 路由权限及异常边界 GET E",
+      "group": "C26",
+      "decision": "正式验收",
+      "finding": "匿名和观看拒绝，POST 405。未知视图、重复视图、多余参数及身份冲突均为 400。断线及浏览器负控后重新核对原队列与分项，无通知。",
+      "evidence": [
+        "fayo-1149-workload.json",
+        "fayo-1149-workload-recovery.json"
+      ]
+    },
+    {
+      "id": "RT086",
+      "subject": "/api/research/stock-observations 路由权限及异常边界 GET E",
+      "group": "C26",
+      "decision": "正式验收",
+      "finding": "原观察档案匿名锁定、观看拒绝、错误方法 405、重复参数 400、恢复 200。六种非法查询与混源资料拒绝，切换时不显示旧结果。",
+      "evidence": [
+        "fayo-1149-capture-archive.json",
+        "fayo-1149-archive214.json",
+        "fayo-1149-native-capture.json",
+        "fayo-1149-read-roles.json",
+        "fayo-1149-research-workspaces.json"
+      ]
+    }
+  ]
+}
