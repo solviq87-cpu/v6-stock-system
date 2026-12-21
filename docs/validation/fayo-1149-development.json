@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 609,
+  "signed": 610,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-28.json": "51e7a3148aa511c629fa2935888b1d8935c8dcd3fed7890bd813b2dcfc7befcd",
     "fayo-1149-signoff-27.json": "986b8e86c407ba5f0645f48da3ec08aabd1401d5a08a14450f36cb0feef44507",
     "fayo-1149-signoff-26.json": "bb3137019a6855a07d4632f706d879118708e59929a45b78d5da1bceaa802439",
     "fayo-1149-signoff-25.json": "95dd2bfdbb256a7cdc0f19c3ffe5bb513bb3ce39ae225fd5df4dd42ba7714f88",
@@ -32,9 +33,9 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 609,
+    "正式签收": 610,
     "候选完成": 338,
-    "已完成开发、等待集成": 109,
+    "已完成开发、等待集成": 108,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 101,
     "外部条件阻断": 64
@@ -47,8 +48,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 947,
-    "已完成开发、等待集成": 109,
+    "已完成开发及验证": 948,
+    "已完成开发、等待集成": 108,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 101,
     "外部条件阻断": 64
@@ -313,7 +314,6 @@
         "SYS22",
         "SYS28",
         "SYS30",
-        "SYS32",
         "SYS34",
         "SYS44",
         "SYS49"
@@ -9814,19 +9814,20 @@
       "references": [
         "交付7"
       ],
-      "reviewProof": "fayo-1149-bundle174.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-upgrade-replay.json",
+      "state": 1,
+      "basis": "相邻候选包逐文件验源后隔离启动，按同批原件核对界面、字段、六条件和评分接口。仅原历史样本，未作全套最终回归。"
     },
     {
       "id": "SYS33",
-      "signed": false,
+      "signed": true,
       "references": [
         "交付7"
       ],
       "proof": "fayo-1149-bundle174.json",
       "state": 1,
-      "basis": "候选包自动复验双角色实际页面、权限及市场至个股评分流程，七组同批历史结果与原包一致。未代替全系统终验。"
+      "basis": "候选包自动复验双角色实际页面、权限及市场至个股评分流程，七组同批历史结果与原包一致。未代替全系统终验。",
+      "signoff": "fayo-1149-signoff-28.json"
     },
     {
       "id": "SYS34",

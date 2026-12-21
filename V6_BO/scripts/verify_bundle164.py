@@ -29,8 +29,9 @@ def git(*args):
     return subprocess.check_output(['git','-C',str(REPO),*args])
 
 
-def extract(package, target):
-    sha = git('rev-parse','HEAD').decode().strip()
+def extract(package, target, *, revision='HEAD'):
+    sha = git('rev-parse',revision+'^{commit}').decode().strip()
+    git('merge-base','--is-ancestor',sha,'HEAD')
     tree = sha+':V6_BO'
     entries = git('ls-tree','-rz',tree).decode().rstrip('\0').split('\0')
     selected = {}
@@ -104,7 +105,7 @@ def check_history(current):
     return {'baseline':prior['sha'],'matched':list(fields)}
 
 
-def smoke(directory, assets):
+def smoke(directory, assets, *, replay=verify, histories=None):
     salt,password=secrets.token_hex(16),secrets.token_hex(24)
     digest=hashlib.scrypt(password.encode(),salt=salt.encode(),n=16384,r=8,p=1,dklen=32)
     (directory/'access.json').write_text(json.dumps(dict(salt=salt,hash=digest.hex(),devices={})))
@@ -120,6 +121,12 @@ def smoke(directory, assets):
              V6_REVIEW_QUOTES_FILE=str(assets/'fayo-quotes/quotes.json'),
              V6_CLOSE_HISTORY_DIR=os.pathsep.join(str(assets/n) for n in ['ths1149','scan1149']),
              V6_STOCK_OBSERVATIONS_DIR=str(directory/'observations'),V6_ORDER_ACCOUNTS_DIR=str(directory/'accounts'))
+    if histories is not None:
+        env['V6_CLOSE_HISTORY_DIR']=str(histories)
+        # Use a disposable external preload, leaving the package bytes intact.
+        guard=directory.parent/'offline.cjs'
+        guard.write_text("require('node:net').Socket.prototype.connect=function(){throw Error('offline regression')};")
+        env['NODE_OPTIONS']='--require="'+str(guard)+'"'
     child=subprocess.Popen(['node','server.js'],cwd=directory,env=env,stdout=subprocess.DEVNULL)
     try:
         wait(child,base)
@@ -128,7 +135,7 @@ def smoke(directory, assets):
             roles={}
             def audit(page,base,role,auth):
                 roles[role]=check_role(page,base,role,auth)
-            result=verify(browser,base,password,breadth,role_check=audit)
+            result=replay(browser,base,password,breadth,role_check=audit)
             check(set(roles)=={'edit','view'},'missing role coverage')
             browser.close()
             return result,roles
