@@ -223,7 +223,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
    const now=Date.now();
    list.replaceChildren(...items.map(item=>{
     const c=item.condition;
-    return h('p',{},item.code+' '+(item.name||'')+' · '+(c?
+    return h('p',{},item.code+' '+(item.name||'名称待核')+' · '+(c?
      (c.expiresAt>now?'条件启用':'已到期')+' · '+(c.direction==='above'?'不低于 ':'不高于 ')+c.price+' 元 · 接近差值 '+c.approachDistance+' 元 · '+dateTime(c.expiresAt):'仅自选，未设价格条件'),
      c&&button('移除条件',()=>sync({code:item.code,enabled:true,condition:null}),'quiet'));
    }));
@@ -238,7 +238,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
     if(!validWatchList(data))throw Error('自选监控回执不完整');
     render(lastItems=data.items);
     result.textContent=(input?(input.condition?'已保存并读回价格条件。满足价格条件后仍需独立策略及风险核验。':'已移除条件，保留自选。'):'')+
-     (data.items.length?'编辑自选 '+data.items.length+' / '+data.limit+' 只':'暂无自选监控');
+     (data.items.length?'编辑自选 '+data.items.length+' / '+data.limit+' 只':'暂无自选监控 · 0 / '+data.limit+' 只');
    }catch(e){if(!ctx.signal?.aborted)result.textContent=e.message+'。请重新读取条件。';}
    finally{busy=false;}
   }

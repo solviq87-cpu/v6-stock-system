@@ -22,3 +22,21 @@ test('an invalid unrelated row prevents a successful write acknowledgement witho
  await assert.rejects(writeWatch(ctx,{code,enabled:true,condition}),/自选回读/);
  assert.deepEqual(calls,['POST','GET']);
 });
+
+test('a re-read must confirm the saved watch list, including unrelated rows and capacity',async()=>{
+ const receipt={...ok,items:[{code,name:'一',condition},{code:'600276',name:'二'}]};
+ for(const changed of [{limit:21},{items:receipt.items.slice(0,1)},
+     {items:[receipt.items[0],{...receipt.items[1],name:'三'}]},
+     {items:[{...receipt.items[0],condition:{...condition,price:5}},receipt.items[1]]}]){
+  const calls=[];
+  const ctx={role:'edit',api:async(_,options)=>{
+   calls.push(options.method);
+   return options.method==='POST'?receipt:{...receipt,...changed};
+  }};
+  await assert.rejects(writeWatch(ctx,{code,enabled:true}),/自选回读/);
+  assert.deepEqual(calls,['POST','GET']);
+ }
+ for(const patch of [{locked:true},{hidden:true},{partial:true},{items:[{code,name:0}]},
+   {items:[{code:'999999'}]},{items:[{code,condition:{...condition,expiresAt:8640000000000000}}]}])
+  assert.equal(validWatchList({...receipt,...patch}),false);
+});

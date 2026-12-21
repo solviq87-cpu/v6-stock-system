@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 720,
+  "signed": 729,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-55.json": "ecbd961fd4e26a37ac7a5a2351b3a0e59090b68a471a32dd6aff579f837f50a3",
     "fayo-1149-signoff-54.json": "e33c1bf6ee4a75dc2c5dd06fa70a16aa32ad2ac36dadcbb40c0ff71f792696fd",
     "fayo-1149-signoff-53.json": "962c3a0eec6e3c272bc1632d94d86cbe404f8cf817463655a046a604d41268fb",
     "fayo-1149-signoff-52.json": "cc86930d9a3676a8425e7b53dcae5f43ebb09e34af3929561ba0a560398d5616",
@@ -59,8 +60,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 720,
-    "候选完成": 238,
+    "正式签收": 729,
+    "候选完成": 229,
     "已完成开发、等待集成": 112,
     "已完成开发、等待交易时段验证": 15,
     "仍需实际开发": 80,
@@ -639,7 +640,7 @@
       ]
     }
   },
-  "candidateVerified": 238,
+  "candidateVerified": 229,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3633,7 +3634,8 @@
       "reviewProof": "fayo-1149-prefs216.json",
       "state": 2,
       "basis": "原代码完整待集成",
-      "isolatedSessionTransitionProof": "fayo-1149-session-transition.json"
+      "isolatedSessionTransitionProof": "fayo-1149-session-transition.json",
+      "watchCapacityProof": "fayo-1149-watch-capacity.json"
     },
     {
       "id": "C08",
@@ -4091,7 +4093,8 @@
       "receiverSettingsEvidence": [
         "fayo-1149-radar-settings.json",
         "fayo-1149-radar-pass.json"
-      ]
+      ],
+      "watchCapacityProof": "fayo-1149-watch-capacity.json"
     },
     {
       "id": "C39",
@@ -6860,75 +6863,91 @@
     },
     {
       "id": "FD159",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-business.json",
       "fields": {
         "C07": "ok",
         "C38": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "watchCapacityProof": "fayo-1149-watch-capacity.json",
+      "signoff": "fayo-1149-signoff-55.json"
     },
     {
       "id": "FD160",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-business.json",
       "fields": {
         "C07": "ok",
         "C38": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "watchCapacityProof": "fayo-1149-watch-capacity.json",
+      "signoff": "fayo-1149-signoff-55.json"
     },
     {
       "id": "FD161",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-business.json",
       "fields": {
         "C07": "ok",
         "C38": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "watchCapacityProof": "fayo-1149-watch-capacity.json",
+      "signoff": "fayo-1149-signoff-55.json"
     },
     {
       "id": "FD162",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-business.json",
       "fields": {
         "C07": "ok",
         "C38": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "watchCapacityProof": "fayo-1149-watch-capacity.json",
+      "signoff": "fayo-1149-signoff-55.json"
     },
     {
       "id": "FD163",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-business.json",
       "state": 1,
-      "basis": "模板及自选写入、重读、拒绝与保留验证"
+      "basis": "模板及自选写入、重读、拒绝与保留验证",
+      "watchCapacityProof": "fayo-1149-watch-capacity.json",
+      "signoff": "fayo-1149-signoff-55.json"
     },
     {
       "id": "FD164",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-business.json",
       "state": 1,
-      "basis": "模板及自选写入、重读、拒绝与保留验证"
+      "basis": "模板及自选写入、重读、拒绝与保留验证",
+      "watchCapacityProof": "fayo-1149-watch-capacity.json",
+      "signoff": "fayo-1149-signoff-55.json"
     },
     {
       "id": "FD165",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-business.json",
       "state": 1,
-      "basis": "模板及自选写入、重读、拒绝与保留验证"
+      "basis": "模板及自选写入、重读、拒绝与保留验证",
+      "watchCapacityProof": "fayo-1149-watch-capacity.json",
+      "signoff": "fayo-1149-signoff-55.json"
     },
     {
       "id": "FD166",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-business.json",
       "state": 1,
-      "basis": "模板及自选写入、重读、拒绝与保留验证"
+      "basis": "模板及自选写入、重读、拒绝与保留验证",
+      "watchCapacityProof": "fayo-1149-watch-capacity.json",
+      "signoff": "fayo-1149-signoff-55.json"
     },
     {
       "id": "FD167",
@@ -8189,12 +8208,14 @@
     },
     {
       "id": "RT016",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access.json",
       "read": "已读取",
       "writeProof": "fayo-1149-business.json",
       "state": 1,
-      "basis": "模板及自选写入、重读、拒绝与保留验证"
+      "basis": "模板及自选写入、重读、拒绝与保留验证",
+      "watchCapacityProof": "fayo-1149-watch-capacity.json",
+      "signoff": "fayo-1149-signoff-55.json"
     },
     {
       "id": "RT017",

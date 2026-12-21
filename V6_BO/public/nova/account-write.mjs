@@ -128,16 +128,17 @@ export async function writeAccount(ctx, path, input, request) {
 const watch = '/api/fast-stock-moves/watch';
 
 export function validWatchList(data) {
-  if (data?.ok !== true || data.partial || data.hidden || !Array.isArray(data.items) ||
+  if (data?.ok !== true || rejected(data) || data.partial || data.hidden || !Array.isArray(data.items) ||
       !Number.isSafeInteger(data.limit) || data.limit < data.items.length || data.limit <= 0 ||
       new Set(data.items.map(row => row?.code)).size !== data.items.length) return false;
   return data.items.every(row => {
-    if (typeof row?.code !== 'string' || !/^\d{6}$/.test(row.code)) return false;
+    if (typeof row?.code !== 'string' || !/^(?:00|30|60|68|43|83|87|88|92)\d{4}$/.test(row.code) ||
+        row.name !== undefined && (typeof row.name !== 'string' || row.name.length > 50)) return false;
     const c = row.condition;
     return c == null || (['above','below'].includes(c.direction) && Number.isFinite(c.price) &&
       c.price > 0 && Number.isFinite(c.approachDistance) && c.approachDistance >= 0 &&
       c.approachDistance < c.price && Number.isSafeInteger(c.expiresAt) && c.expiresAt > 0 &&
-      Number.isFinite(new Date(c.expiresAt).getTime()));
+      Number.isFinite(new Date(c.expiresAt+28800000).getTime()));
   });
 }
 
@@ -171,7 +172,12 @@ export async function writeWatch(ctx, input, signal = ctx.signal) {
     if (!matchesWatch(receipt, body)) throw Error(receipt?.error || '自选变更回执不符，请刷新核对');
     const data = await ctx.api(watch, {method:'GET', signal});
     check();
-    if (!matchesWatch(data, body)) throw Error('自选回读与提交不符，请刷新核对');
+    if (!matchesWatch(data, body) || data.limit !== receipt.limit ||
+        data.items.length !== receipt.items.length || receipt.items.some((saved,i) => {
+          const seen=data.items[i];
+          return saved.code!==seen.code || saved.name!==seen.name ||
+            ['price','direction','approachDistance','expiresAt'].some(k=>saved.condition?.[k]!==seen.condition?.[k]);
+        })) throw Error('自选回读与提交不符，请刷新核对');
     return data;
   } finally {
     busy.delete(watch);

@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-55.json': 'ecbd961fd4e26a37ac7a5a2351b3a0e59090b68a471a32dd6aff579f837f50a3',
     'fayo-1149-signoff-54.json': 'e33c1bf6ee4a75dc2c5dd06fa70a16aa32ad2ac36dadcbb40c0ff71f792696fd',
     'fayo-1149-signoff-53.json': '962c3a0eec6e3c272bc1632d94d86cbe404f8cf817463655a046a604d41268fb',
     'fayo-1149-signoff-52.json': 'cc86930d9a3676a8425e7b53dcae5f43ebb09e34af3929561ba0a560398d5616',
@@ -5271,6 +5272,17 @@ def build():
         if item['id'] in ('C06','FD024','FD025','FD027','FD028','FD032','MD21'):
             item['dailyPageProof']=[pages_file,negative_file]
         if item['id']=='FD025':item['basis']='已核带身份原始同花顺 140 根实报额、腾讯估算分列。仍缺有证券标识的真实零成交额，故障对照不替代。'
+    capacity_file,watch89=receipt('watch-capacity')
+    require(watch89['inputHash']==lookup['inputHash'] and watch89['notifications']==0
+            and watch89['capacityRejected'] and watch89['invalidConditionUnchanged']
+            and watch89['readbackMismatchCleared'] and watch89['manualRecovery']==[19,20]
+            and len({v['code'] for v in watch89['full']})==watch89['limit']==20
+            and watch89['removedConditionOnly']=={'code':'600276','name':'恒瑞医药'}
+            and watch89['saved'][0]['condition']['approachDistance']==0
+            and watch89['checks'][-2:]==[['/','editor',20],['/m','editor',20]], '自选配置或容量核验缺失')
+    for item in result:
+        if item['id'] in ('C07','C38','RT016',*(f'FD{i}' for i in range(159,167))):
+            item['watchCapacityProof']=capacity_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,
