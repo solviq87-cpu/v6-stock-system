@@ -1,0 +1,228 @@
+# 绯曜 FAYO #1149 跨账号接续开发总指令
+
+2026-12-21 北京时间午间交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。此文件是接续入口，正式签收权不转移。
+
+## 直接交给下一账号
+
+> 在 solviq87-cpu/v6-stock-system 的 feat/muse-frontend-wiring-20261218 继续 #1149。先读 AGENTS.md、docs/validation/fayo-1149-handoff-latest.md，核对远端 SHA 和工作树，用 V6_BO/scripts/track-1149.py 核验最新台账。承接下列全部约束。从 MD07、MD12 的剩余真实供数验证和共同研究、风控输入开始，可并行的先做。按原编号和文件划界，整批接入正式产品，真实数据走完双端页面并留证，再更新候选、交接记录和提交。遇到外部条件立即切换其他自主项，不停下来等逐项确认。不要重复启动采集、盘中任务、全套回归或蒸馏。不得合并、部署、交易、真实通知、增加费用、改变正式签收或泄露凭证。
+
+[草稿 PR](https://github.com/solviq87-cpu/v6-stock-system/pull/1149) · [代码与台账锚点 82eba211d1b5cdd8cdbbf8939c70af4a8204df03](https://github.com/solviq87-cpu/v6-stock-system/commit/82eba211d1b5cdd8cdbbf8939c70af4a8204df03) · [上批 f91c10887e05be32b93425b591891b435357466f](https://github.com/solviq87-cpu/v6-stock-system/commit/f91c10887e05be32b93425b591891b435357466f)。本交接提交另附文档及包回执。完整分支头用下列命令读，避免自引用 SHA。82eba211 推送后工作区干净，之前未提交的行情源码、测试、核验器、回执和台账均已入库。无另存待打补丁。原机临时资料见后文。
+
+已有副本先查状态，脏工作区原样保留。新账号需原仓合法读取与该分支推送权限，使用自身 GitHub 认证。若工作区不同，可在新目录执行下列命令。已有副本跳过前两行。
+
+```sh
+git clone --branch feat/muse-frontend-wiring-20261218 https://github.com/solviq87-cpu/v6-stock-system.git fayo1149
+cd fayo1149
+git status --short --branch
+git fetch origin feat/muse-frontend-wiring-20261218
+git rev-parse HEAD FETCH_HEAD
+git log -1 --format=%H -- docs/validation/fayo-1149-handoff-latest.md
+git merge-base --is-ancestor 82eba211d1b5cdd8cdbbf8939c70af4a8204df03 HEAD
+cd V6_BO
+python scripts/track-1149.py
+python scripts/export-1149.py /tmp/fayo1149-export
+```
+
+本地版本落后时另建干净 worktree 指向核实过的远端头，先核对新提交，禁止强推、清空旧目录或覆盖他人改动。导出读取已提交树，保留 Git 历史。输出 FAYO-1149.csv 按候选状态筛选全部编号、原要求、证据、复核缺口、外部条件及提交。另有 68-routes、40-cards、297-fields、64-external、126-sources、168-references 各 CSV 及 FAYO-1149-evidence.zip。导出文件留在仓外。
+
+## 进度与证据索引
+
+[原始唯一范围](fayo-168-20261217/items.csv) · [逐项状态及证据](fayo-1149-development.json) · [外部条件和解除路径](fayo-1149-external-conditions.json) · [原始业务核对](fayo-1149-close-audit.json) · [批次记录](../../HANDOFF.md) · [部署边界与回退](../../DEPLOYMENT.md)。末尾列出全部原号。旧报告 307、交叉表和历史分母仅供追溯。测试、提交、字段、分支差异和整改子项不能充抵原号。
+
+|互斥状态|数量|处理|
+|---|---:|---|
+|1 开发及验证完成|928|正式 453 加候选 475，未受影响不复测|
+|2 已开发待集成|101|先接正式调用链和页面|
+|3 等盘中验证|8|只认自然交易窗口的独立回执|
+|4 仍需开发|128|与同依赖的状态 2 一起处理|
+|5 外部条件|64|逐号按条件表解除|
+|合计|1229|自主 229，全部未完成 301|
+
+## 下一步，按共同依赖并批推进
+
+1. **公共底层**。MD07、MD12 已修主源缺字段未进预计算时的旧备价误救回、异步字段凭据改写和同刻冲突。入口 `em.js` → `server.js` 的 createMarketBatchEvidence → `src/core/market-batch-evidence.js`，与 stock-measurements、quote-observation-view 协作。onPrimary 留首包，onBatch 复制字段凭据，finish 后 commit 绑定名册、报价和版本。量比 f10、五分钟涨幅 f11 及速度补齐须同刻同价、原价 ID 及双回执，超 15 秒只可进入合格基础池。见 [首次重复](fayo-1149-duplicates160.json)、[乱序](fayo-1149-index-order.json)、[本批](fayo-1149-batch206.json)。5582 条原始快照均进入批次评估，非全部可交易。8 股 14 组同刻多次接收。隔离改价和重复各一，剩 5580。尚缺真实主备切换、同批冲突隔离的最终链路实证。优先查现有同一名册主源与发布回执，确认主源重复时归因、切源不倒退、队列和界面未采纳冲突。无自然样本保留待验，不制造冲突冒充现场。定向测试 `tests/market-batch-evidence.test.js`，核验器 `scripts/verify_batch206.cjs` 依次接公开档案目录和行情目录，切勿反复跑旧对照。
+2. **待集成**。按末尾模块号，行情 → 扫描与 Radar → 个股和股票池 → 模拟盘、双账与风控 → 复盘学习和卡片。相同批次、历史输入和账号权限合用一次实测。先处理下表跨卡缺口，验证生产入口、首次空账户、真实有记录两条路径。已完成的 R06/R09 及 R14–R16 保留。
+3. **开发**。128 项中模块 09 有 51 项，先沿研究样本、原发布冻结及合法历史数据解决三条研究接口，再复用同日快照和账户归属核验风险。模块 03 有 16 项、06 有 13 项、07 有 10 项。联动解决 22 池、六形态、十四条件、36 规则和 Radar 输入。检查七周期历史覆盖、同口径主力资金、深市两融原时点、板块、涨速原生值、复权、窗口成熟及样本外缺口。缺项明确返回原因和未判定。不把早期“22只异常”“36条不足”沿用为当前计数。见 [形态](fayo-1149-patterns195.json)、[条件](fayo-1149-fourteen-receipts.json)、[规则](fayo-1149-rule-criteria.json)、[池](fayo-1149-pool198.json)、[策略范围](fayo-1149-strategy-scope.json)、[涨速](fayo-1149-momentum200.json)。
+4. **真实运行和验收**。最后集中核对模块 12 及稳定性。完整验收门槛见下文。单项有真实证据就及时转候选，修改 track-1149.py 对应原号的证据断言并用 --write 生成，再无参核对。不得手改通过数、原 CSV 或签收。每批简报增量、五类、接口及字段、公共修复和确切阻断。仅验证受影响路径，遵循仓库提交约定更新根目录两份记录。前端改动同步 `node scripts/sw-cache-version.js --write`，检查差异后集中推送本分支并核对远端 SHA 和 CI。
+
+### 剩余接口与字段
+
+累计读取 64/68，尚未通过下列四项。权限 E 编辑、V 查看依原契约。严禁将 200、空数组或无权限当业务成功。以导出中的原接口、补充证据和实际响应为准。
+
+|原号|入口|接续定位|
+|---|---|---|
+|RT024|GET /api/learn-fused|[学习模型和成熟样本](fayo-1149-learning155.json)，核对融合分母及有效业务结果|
+|RT052|GET /api/reference-strategy-stats|src/ui/reference-strategy-stats.js，原始档案、观察窗口及真实可确认时点|
+|RT075|GET、POST /api/research/learning-runtime|src/server/learning-runtime-job.js，[学习流程](fayo-1149-learn-workflow.json)，核对隔离任务、权限、读回|
+|RT091|GET /api/risk-workbench|src/server/risk-workbench-runtime.js，[风险原档](fayo-1149-risk-archives.json)，区分空户、持仓和证据缺口|
+
+原卡逐项符合 270/297。下表 27 处，17 个不同原号，不能再次加到任务总数。逐卡原契约、实测及证据见 297-fields.csv。
+
+|卡片|缺口|
+|---|---|
+|C01、C02、C17、C38|FD137 观察时点过期，FD148 两融原时点为空|
+|C03|FD116、225、243 候选为空，FD176 范围完整性无效，FD182、200、229 当次报价缺失，FD226、244 计数缺失|
+|C06、C11|分别为 FD031 数据质量报价时点为空、FD017 通知结果缺失，禁止实发|
+|C23、C37|FD155–158 原发布证券、冻结哈希、原价、观察窗口缺失|
+
+### 今日盘中及现场状态
+
+2026-12-21 北京时间 12:19 查询“核验 #1149 盘中八项”。原定 10:30，状态 active，last_run_time 为空，可见历史为空，系统提示历史可能省略成功记录。本机 /tmp/1149-intraday-20261221.json 不存在。**可证通过 0/8，无法确认是否实际触发**。FN029 快捷锁仓，FD137 仪表盘，FD182 量化，FD200 竞价，FD229 盘中强势，MD15 同名册净救回，MD16 过期、名册外与冲突，MD36 重点刷新，逐项均无本次有效结果。保留 [原核验器](../../V6_BO/scripts/verify-1149-intraday.py)。原账号自动化不会随 Git 转移，先核对原任务会话和合法回执，禁止重排、重复运行或以历史代替。
+
+原机 /workspace/rc1149/candidate，PID 537057，node ../launch.cjs，端口 3000，旧版 a1a4d6d6，午间仍在运行。保持采集，不重启、不试登录已锁实例，不触碰账户文件。PID 仅供原机定位。无活跃子代理，无待收的子代理分支。构建及隔离浏览器已结束。新账号不要假定继承进程、自动化、临时目录或密钥。原机 /workspace/scratch/real203/data/signal-evidence 为公开档案，real197 下 stocks_snapshot.json 与 data/exchange-roster 为 11:20 批次，早盘快照见 real182、184、184b、187、189、193、194、195 各 real 前缀目录。原始缓存未入 Git，跨机只继承去敏回执。缺原档时等合法采集或授权迁移公开子集，不上传整个运行目录。
+
+## 继承边界和技术来源
+
+* [逐文件裁决](fayo-1149-1148-comparison.json)。#1148 远端核到 [561e41218c28b1032d0705973b34793f8095f057](https://github.com/solviq87-cpu/v6-stock-system/commit/561e41218c28b1032d0705973b34793f8095f057)，共同基线 e9815c2d85f4ea8dd964feb727359515181d9d35。当时 128 独有、12 分歧、1 相同。按原裁决沿用模块差量 61、改写交接 2、适配双方 9、等价 1、用例覆盖 1、保留来源资料 67。12 处为根目录两份交接、V6_BO 的 em.js、server.js、public/nova/{operations,research}.js、public/sw.js、src/core/stock-observation-research.js、src/server/research-workspace-job.js、src/strategy/research36-observation.js、两个分页与研究 HTTP 测试。逐文件看 reviewStatus 与 blob，避免恢复旧文件覆盖后续修复。尚需最终业务等价验证，尤其研究输入、真实资金、风险与双端显示。PR 对 integration/fayo-1147-delivery-20261218-276d6cb 仍显示 CONFLICTING，与 #1148 功能继承分开处理。参见[历史冲突材料](fayo-1149-conflict-resolution-20261220.md)，不自行解决合并或变基。
+* [Muse 交接](fayo-muse-handoff-20261215/) · [独立整改](fayo-independent-branchB-reuse-20261219.md) · [盯盘接口](fayo-workbench-market-handoff-20261219.md) · [复用清单](fayo-reuse-inventory-20261219.md) · [专项蒸馏](fayo-open-source-distill-20261219.md) · [重复项裁决](fayo-distill-overlap-adjudication-20261219.md)。已适配正式 nova 与行情链路，接入状态以逐号台账为准。旧候选单测、审查结论不能替代产品验收。
+* [原仓 50 文件](https://github.com/solviq87-cpu/v6-stock-system/tree/561e41218c28b1032d0705973b34793f8095f057/docs/validation/fayo-168-20261217/reuse-20261219) · [文件哈希、表格与基准](fayo-1149-reuse.json) · [126 路](fayo-1149-sources170.json)。原目录含 README、tsp-core、策略、新闻、Agent、通知、行情压测、审计及 remaining307 等，按清单取原件。14 表 Excel 为从原 CSV 重建、逐格核对的副本。另交 FAYO-1148-reuse-50.zip 和 FAYO-1148-reuse-14.xlsx。116 项审计和 307 历史余项不追加总数。MACD 原中位 36.693 → 17.608 ms，源码匹配。受控故障探测 8 → 1，128 股补全，20 并发 150 → 129 请求。历史 409 定向及四工作流须依原提交、运行记录引用，不能移作本次通过数。126 登记中原取样返回 14，失败或无返回 6，无匹配回执 100，部分 5，文档 1。非独立性、授权和时效分别核对。
+* 直接复用现有成果。明确缺口才读对应源码和调用链。数据治理可参考 daily_stock_analysis、tick-stock-panel、AlphaSift、QUANTAXIS，执行参考 NautilusTrader、Hikyuu、vn.py、LEAN、RQAlpha，研究计算参考 Qlib、vectorbt、TA-Lib、Polars、DuckDB，调度与恢复参考 APScheduler、Tenacity。不能只读 README。其他组件同样先查许可证、版权和费用，已核 pandas BSD-3-Clause、d3-array ISC，保留声明。不得违规引入受非商用限制的 Tivelo。禁止重新蒸馏、推倒重建、双系统、盲增框架、微服务或数据库迁移。
+
+## 总指令和十二层执行契约
+
+以下是持续执行的约束及入口，尚未达标部分继续归原编号。代码均相对 V6_BO。Node 的 server.js 组合已有模块。public/nova 经鉴权 API 获取后端计算结果，不复制核心算法。读写分别追踪版本、账户、批次与时间。沿同一证券和原始记录核实源 → 缓存 → 计算 → 策略 → 证据 → 接口 → 双端 → 操作持久化与回读。
+
+1. **行情**。em.js 与 src/server/market-snapshot-runtime.js 统一名册、主备探测、健康、限频、超时、熔断、退避、请求合并和恢复。腾讯、新浪、东方财富及其他有效源按权限、能力、可用、受限、暂故障、不可用区分。单源失败不拖垮整轮。限流先合法缓存、历史和同口径备用，不重复打源。
+2. **数据契约**。src/core/quote-observation-view.js、stock-measurements.js 统一证券、市场、交易日历及 enriched。保留 code、tradeDate、quoteSource、quoteAt、receivedAt、price、priceBasis、volume、volumeUnit、amount、原记录及字段凭据。来源时间不被接收时间刷新。原生、厂商、自算、历史分开。不同主力资金定义不拼接，量额、复权、币种和周期核对后再用。
+3. **缓存与持久化**。src/server/market-snapshot-commit.js 和 [缓存链](fayo-1149-cache-chain.json)。快照用 at、snapshotVersion、rows 与交易日名册哈希约束，版本、输入和失效键绑定。瘦存储、共享计算、增量更新、原档不可覆盖，防污染、重复读写和重启丢失。
+4. **扫描调度事件**。market-batch-evidence → src/server/opportunity-radar.js → /api/opportunity-radar 与 /receiver → nova。全市场每 10 分钟，重点、持仓、自选、异动每 5–10 秒。变化提高优先级，榜单和异常事件捕捉名单外机会。发现与确认分离，确认重新取单条 15 秒内新报价，基础扫描不能授权即时决策。去重、幂等、限并发、防积压、任务隔离及恢复。见 [队列](fayo-1149-queue194.json)、[事件](fayo-1149-radar202.json)。
+5. **指标**。analysis.js、src/strategy/historical-indicators.js、cached-kline-adapter.js 共享七档 K 线和全部原始指标。统一算法、单位、周期、版本、缓存，复用 MACD 优化，按需批量、向量化、增量。卡片、股票池、评分、复盘、回测相同输入同结果。
+6. **策略**。src/strategy/strategy-service.js、a-share-patterns.js、research36-observation.js、src/core/radar-rule-execution.js。22 池、六大形态、十四条件、36 规则、Radar 均须真实输入、执行、判断、输出、异常和证据。不可只注册或独立运行。多策略只跨不同类型计票，[同类归并](fayo-1149-family203.json) 已验，同类多标签不增加独立票数。
+7. **评分证据**。候选、独立综合评分、命中依据、样本量、成功率、窗口、时间和失效条件回链 src/core/signal-evidence-chain.js。突破压力先待确认，站稳上方或回踩守住再抬起才确认承接。历史收益从系统实际可确认并提示时起算。独立盘中快讯保留，禁止实发。
+8. **业务状态**。待核实、未判定、未命中、有效、已失效和外部阻断互斥。缺数据不能判未命中。历史、模拟和自然交易明确隔离。空户、无持仓、无个人记录显示正常空态，不塞占位值，不把没有证据记作通过。
+9. **账户风控**。src/server/risk-workbench-runtime.js、advanced-account-risk-job.js，参见[双账](fayo-1149-book-risk.json)、[风险](fayo-1149-risk-workflow.json)。账户归属、权限、持仓、自选、模拟盘、双账、T+1 和原风控规则统一。事务、版本冲突、幂等、审计、防重复记账、越权和重启丢失。只在隔离授权测试身份操作。
+10. **回测、复盘与学习**。src/server/close-scan-runtime.js、research-workspace-job.js、learning-runtime-job.js 和 src/strategy 下历史适配。实时与回放同语义，冻结当时名册、可见数据、策略版本和原发布。任务隔离、样本外验证，禁止未来函数、事后选样、污染、重复投票和未成熟样本学习。保留原始阈值和业务定义。
+11. **接口与产品**。完整冻结 UI、导航、40 卡、全部原始字段、指标、图表、证据及交互。public/nova/operations.js、research.js 等按原契约接线。逐卡核实真实结果、加载、错误、合法空态、操作与刷新恢复。防日期切换迟到响应和跨用户污染。
+12. **日志监控恢复**。关联数据源、任务、模块、调用链、版本、操作日志和失败原因。可体检、定位、恢复，禁止吞错或静默降级。见[缓存恢复](fayo-1149-cache-recovery.json)、[权限](fayo-1149-recovery-access.json)、[离线](fayo-1149-offline-recovery.json)。验证断网、进程重启、损坏、任务续跑和关键状态回读。
+
+主代理统一底层、数据契约、接口、架构与集成。用户允许按需 3–6 个子代理，最多 6 个，先锁原号与文件边界，禁止下级代理、重复领取、覆盖、额外审查层级和调研团队。普通工作用胜任的低成本模型，复杂算法、架构和安全由主代理把关，完成及时释放。一个底层问题一次解决，优先实际可用版本。所有能自主完成的持续推进，不把问题交给主工程。外部逐项尝试合法零额外费用方式，只在条件改变时重查，明确所需授权、数据或环境。
+
+## 运行、验证与回滚
+
+当前包 FAYO-1149-82eba211.zip，SHA256 `9aac0419b591684f580ef8c87134e6f56d96a57db8055f1f280bd43aa377c73f`。[包运行回执](fayo-1149-package206.json)与[原源码隔离回执](fayo-1149-scope205.json)。Linux Node v24.22.3，Chromium 156.0.8078.79。2376 个运行文件和 26 个控制文件。跨机没有附件时在仓库 V6_BO 下执行第一行重建并核新摘要。已有附件从第二行起，核验下载包摘要。仅绑定回环，空闲端口，独立目录。
+
+```sh
+python scripts/build-windows-host-bundle.py --sha 82eba211d1b5cdd8cdbbf8939c70af4a8204df03 --output /tmp/fayo-rebuilt.zip
+sha256sum -c FAYO-1149-82eba211.sha256
+unzip FAYO-1149-82eba211.zip -d fayo-82eba211
+cd fayo-82eba211/tian-shu-windows-host/payload
+TZ=Asia/Shanghai HOST=127.0.0.1 PORT=31149 V6_ISOLATED_BOOT_SMOKE=1 node server.js
+```
+
+打开 http://127.0.0.1:31149/nova/index.html 或根目录，按首次流程创建隔离身份。烟测模式不启动常驻采集。包不含市场原档、私有账户或口令。未签发，未做 Windows 安装或生产部署。回滚仅停止自己启动的隔离实例，保留配套数据副本，切回独立旧目录和对应数据。上一已核包 6c58159d58d5e7765fcc311975ba3b9be56bcd3a，代码上一版 f91c1088。禁止清库、覆盖在跑实例或重写历史。
+
+* 测试索引见[代码提交检查](https://github.com/solviq87-cpu/v6-stock-system/commit/82eba211d1b5cdd8cdbbf8939c70af4a8204df03/checks)、[历次提交](https://github.com/solviq87-cpu/v6-stock-system/pull/1149/commits)、[回执断言和原号映射](../../V6_BO/scripts/track-1149.py)。82eba211 适用的逐提交证据、逐 SHA、静态门禁、quiescence 工作流、select、smoke 检查通过，merge-history 跳过。CI 条件项按实际执行范围，不能推定全天运行。已有本地测试按根记录及导出包索引继承，未存原始日志的项目不补造。
+* [双端历史核验](fayo-1149-browser-review.md)、[行情覆盖](fayo-1149-rank197.json)、[竞价跟踪](fayo-1149-followup201.json)、[证据回读](fayo-1149-receiver196.json)。本次解包编辑端 1440 和查看端 390，936 条公开原档、34 股、翻页 24 → 34、21 日查档、18 日空、19 日拒绝、迟到响应隔离。早期 check-close-workbench.py 的 measure_wash 在临时 server.js 插桩，版本 37191154dc76。原包未插桩，按 productionSignalVersion 用源码清单及 tick、logSignal、fusedProb 函数独立复算 142c47519ce2，两端一致。除运行版本外回执逐项一致。留档版本不同仅供查阅。
+* 最后统一回归全市场读取、实际评估、正常排除、未判定，故障切源、乱序过期、并发和积压，CPU、内存、存储、网络、长稳、断网与重启、权限和资金安全。真实页面从首次安装、查股、行情、扫描、策略、异动、持仓自选、模拟盘和风控到研究、回测、学习，逐卡对齐指标、评分、证据及原号。最终交付运行包、架构与调用链、继承清单、逐项验收、性能稳定性证据、阻断解除条件、推送 SHA 和回滚记录。未满足前不宣称全绿。
+
+## 五类完整原号索引
+
+按 82eba211 的原始顺序分组。括号内为该组条数。后续变更从最新已提交台账导出，保持正式签收独立。
+
+### 1 · 已完成开发及验证（928）
+
+* 原签收保留（401） 01.a、01.b、01.c、01.d、01.e、01.f、01.g、01.h、01.i、01.j、01.k、01.l、01.m、01.n、01.o、01.p、02.a、02.b、02.c、02.d、02.e、02.f、02.g、02.h、03.a、03.b、03.c、03.d、03.e、03.f、03.g、03.h、03.i、03.j、03.k、03.l、03.m、04.c、05.a、05.b、05.c、05.d、05.e、05.f、05.g、05.h、05.i、05.j、05.k、06.a、06.b、06.c、06.d、06.e、06.f、06.g、06.h、06.i、06.j、06.k、06.l、07.a、07.b、07.c、07.d、07.e、08.a、08.b、08.c、08.d、08.e、08.f、08.g、09.b、09.c、09.d、09.e、09.f、09.g、09.h、09.i、09.j、09.k、09.l、09.m、09.n、09.q、09.s、10.a、10.b、12.b、12.c、13.b、14.a、18.b、19.a、22.a、23.b、23.c、24.a、24.b、24.c、24.d、24.e、24.f、24.g、24.h、24.i、24.j、24.k、24.l、25.b、26.a、26.b、27.b、28.b、29.a、29.b、30.a、30.b、30.c、30.e、30.h、31.c、31.d、31.e、32.a、32.b、32.c、32.d、32.e、32.f、32.g、32.h、32.i、33.a、33.b、33.c、33.d、34.a、34.b、34.c、34.d、35.a、35.b、35.c、35.d、35.e、35.f、35.g、36.a、36.b、36.c、36.d、36.e、36.f、36.g、36.h、36.i、37.a、37.b、37.c、37.d、37.e、37.f、38.a、38.b、38.c、38.d、38.e、39.a、39.b、39.c、39.d、39.e、39.f、40.b、41.a、41.b、41.e、41.f、41.g、42.a、43.a、43.b、43.c、43.d、43.e、43.f、43.g、44.b、44.c、44.d、44.e、44.f、44.g、46.a、46.b、46.c、46.d、46.e、47.a、47.b、47.c、47.d、47.e、47.f、47.g、47.h、48.a、48.b、48.d、48.f、49.a、49.c、49.f、49.h、49.i、50.a、50.b、50.c、50.d、50.e、50.f、51.e、51.f、51.g、51.h、51.i、51.j、51.k、52.a、52.b、52.c、52.d、52.e、52.f、53.a、53.b、53.c、53.d、54.a、54.b、55.a、55.b、55.c、55.d、55.e、55.f、55.g、56.a、56.b、56.c、56.d、56.e、56.f、57.a、57.b、57.c、57.d、57.e、57.f、57.g、58.a、58.b、59.a、59.b、59.c、59.d、59.e、59.f、60.a、60.b、60.c、61.a、61.b、61.c、61.d、61.e、61.f、62.a、62.b、62.c、62.d、62.e、62.f、62.g、63.a、63.b、63.c、63.d、63.e、63.f、63.g、64.a、64.b、64.c、64.d、64.e、64.f、64.g、65.a、65.b、65.c、65.d、65.e、66.a、66.b、66.c、66.d、66.e、66.f、66.g、67.a、67.b、67.c、67.d、67.e、67.f、67.g、68.a、68.b、68.c、68.d、68.e、68.f、68.g、69.a、69.b、69.c、69.d、69.e、69.f、69.g、69.h、69.i、70.a、70.b、70.c、71.a、71.b、71.c、71.d、71.e、72.a、72.b、72.c、72.d、72.e、72.f、73.a、73.b、74.a、74.b、74.c、74.d、74.e、75.a、75.b、75.c、75.d、75.e、75.f、76.a、76.b、76.c、76.d、76.e、76.f、76.g、76.h、76.i、76.j、77.a、77.b、77.c、77.d、78.a、78.b、78.c、78.d、78.e、78.f、78.g、78.h、79.a、79.b、80.a、80.b、80.c、80.d、80.e、80.f、80.g、80.h、80.j、80.k、80.l、80.m、80.n、80.o
+
+* 01 行情数据中心及多源治理（37） C01、C12、FN001、FD001、FD002、FD003、FD004、FD005、FD006、FD007、FD132、FD133、FD134、FD135、FD136、FD138、FD139、FD140、FD141、FD142、FD143、FD144、FD145、FD146、FD147、FD149、FD150、FD151、RT014、RT073、RT099、MD04、MD09、MD27、MD32、SYS01、SYS02
+
+* 06 市场雷达、板块分析及涨停复盘（52） C02、C17、C38、FN002、FN010、FN016、FD096、FD097、FD098、FD099、FD100、FD124、FD125、FD126、FD127、FD128、FD129、FD130、FD131、RT002、RT004、RT008、RT010、RT013、RT040、RT041、RT042、RT050、RT067、RT081、RT090、R01、R02、R03、R04、R05、R06、R07、R08、R09、R11、R12、R13、R14、R15、REVIEW02、REVIEW03、REVIEW05、REVIEW06、REVIEW07、MD28、MD31
+
+* 05 个股分析、K线、量价及判断证据（68） C05、C06、C40、FN012、FN013、FN014、FN015、FN078、FN079、FN080、FN084、FN085、FN087、FD018、FD019、FD020、FD021、FD022、FD023、FD024、FD025、FD026、FD027、FD028、FD029、FD030、FD031、FD032、FD033、FD034、FD035、FD036、FD037、FD038、FD039、FD040、FD041、FD042、FD043、FD044、FD045、FD046、FD047、FD090、FD091、FD092、FD093、FD094、FD095、RT001、RT022、RT023、RT072、RT076、RT077、RT084、RT085、RT086、RT093、RT096、MD19、MD20、MD22、MD33、EV07、EV13、FLOW04、FLOW05
+
+* 07 模拟盘、持仓管理及风险控制（58） C08、C09、C10、C27、C28、FN021、FN022、FN023、FN024、FN025、FN026、FN027、FN028、FN030、FN031、FN032、FN033、FN034、FN035、FN036、FN037、FN040、FN041、FN042、FN043、FN044、FN045、FN046、FN091、FN097、FD101、FD102、FD103、FD104、FD105、FD106、FD107、FD108、FD109、FD110、FD111、FD112、FD113、FD114、FD115、RT011、RT017、RT018、RT043、RT044、RT045、RT046、RT078、RT079、RT092、RT100、SYS29、FLOW06
+
+* 11 系统稳定性、安全权限、备份恢复及部署（99） C13、C14、C33、C34、C35、FN047、FN048、FN049、FN051、FN052、FN053、FN054、FN055、FN056、FN057、FN058、FN059、FN060、FN062、FN064、FN067、FN068、FN069、FN070、FN071、FN072、FN073、FN074、FN075、FD048、FD049、FD050、FD051、FD052、FD053、FD054、FD055、FD056、FD057、FD058、FD059、FD060、FD061、FD062、FD063、FD064、FD065、FD066、FD071、FD072、FD077、FD078、FD079、FD080、FD081、FD082、FD083、FD084、FD085、FD086、FD087、FD088、FD089、FD259、FD260、FD261、FD262、FD263、FD264、FD265、FD266、FD267、FD268、RT005、RT009、RT029、RT032、RT033、RT035、RT053、RT054、RT055、RT056、RT097、RT098、RT102、SYS07、SYS09、SYS15、SYS17、SYS18、SYS19、SYS20、SYS25、SYS26、SYS27、SYS33、SYS35、SYS36
+
+* 04 技术指标、六大形态、十四条件及36规则（15） C20、C29、FN011、FN018、FN088、FN089、FN090、RT087、RT088、RT101、SYS05、EV01、EV02、EV03、FLOW02
+
+* 09 自动复盘、策略研究及学习进化（43） C24、C30、C31、C32、C39、FN019、FN020、FN076、FN077、FN092、FN094、FN098、FN100、FN102、FN107、FD152、FD153、FD154、RT006、RT007、RT012、RT020、RT021、RT025、RT026、RT051、RT057、RT058、RT059、RT060、RT061、RT062、RT063、RT064、RT066、RT068、RT069、RT070、RT074、RT080、RT083、RT089、REVIEW01
+
+* 10 Muse新版UI及双端交互（20） C36、EV14、UI01、UI02、UI05、UI07、UI08、UI09、UI10、UI14、ACT01、ACT02、ACT04、ACT06、ACT07、ACT08、ACT09、ACT10、ACT12、ACT16
+
+* 03 全市场扫描、策略筛选及22个股票池（114） FN003、FN004、FN006、FN007、FN008、FN009、FD117、FD118、FD119、FD120、FD121、FD122、FD123、FD167、FD168、FD169、FD170、FD171、FD172、FD173、FD174、FD175、FD177、FD178、FD179、FD180、FD181、FD183、FD184、FD185、FD186、FD187、FD188、FD189、FD190、FD192、FD193、FD194、FD195、FD196、FD197、FD198、FD199、FD201、FD202、FD203、FD204、FD205、FD206、FD207、FD208、FD210、FD211、FD212、FD213、FD214、FD215、FD216、FD217、FD218、FD219、FD220、FD221、FD222、FD223、FD224、FD227、FD228、FD230、FD231、FD232、FD233、FD236、FD237、FD239、FD240、FD241、FD242、FD245、FD246、FD247、FD248、FD249、FD250、FD253、FD254、FD255、FD256、FD257、FD258、RT003、RT019、RT047、RT049、RT104、RT105、POOL02、POOL03、POOL05、POOL06、POOL07、POOL08、POOL09、POOL11、POOL12、POOL13、POOL14、POOL15、POOL16、POOL19、POOL21、MD29、SYS37、FLOW01
+
+* 08 通知、回执及持续跟踪（6） FN050、FD013、FD014、FD015、FD016、RT048
+
+* 02 实时异动及重点股票监控（10） FD159、FD160、FD161、FD162、FD163、FD164、FD165、FD166、RT015、RT016
+
+* 12 全系统真实业务验收与最终交付（5） OUT01、OUT02、OUT03、OUT04、OUT05
+
+### 2 · 已完成开发、等待集成（101）
+
+* 02 实时异动及重点股票监控（3） 15.a、18.a、EV11
+
+* 08 通知、回执及持续跟踪（8） C07、C11、C25、SYS14、SYS23、SYS24、FLOW07、FLOW08
+
+* 11 系统稳定性、安全权限、备份恢复及部署（12） C16、SYS10、SYS12、SYS16、SYS21、SYS22、SYS28、SYS30、SYS32、SYS34、SYS44、SYS49
+
+* 09 自动复盘、策略研究及学习进化（14） C21、C23、REVIEW10、SYS39、SYS40、STR02、STR07、STR08、STR10、STR11、STR13、EV06、FLOW09、FLOW10
+
+* 03 全市场扫描、策略筛选及22个股票池（14） FN005、POOL01、POOL04、POOL10、POOL17、POOL18、POOL20、POOL22、MD30、SYS08、SYS42、EV04、EV08、FLOW03
+
+* 06 市场雷达、板块分析及涨停复盘（10） FN017、FN081、R10、R16、R19、R23、REVIEW04、REVIEW08、MD25、EV15
+
+* 07 模拟盘、持仓管理及风险控制（6） FN038、FN039、SYS41、STR03、STR06、EV05
+
+* 01 行情数据中心及多源治理（19） FN112、FD148、MD01、MD02、MD03、MD05、MD06、MD07、MD08、MD10、MD11、MD12、MD13、MD14、MD18、MD26、SYS03、SYS13、SYS38
+
+* 12 全系统真实业务验收与最终交付（4） REPORT05、REPORT13、REPORT14、SYS50
+
+* 05 个股分析、K线、量价及判断证据（3） MD21、MD23、MD24
+
+* 04 技术指标、六大形态、十四条件及36规则（2） SYS06、STR01
+
+* 10 Muse新版UI及双端交互（6） UI03、UI04、UI11、UI12、UI13、ACT05
+
+### 3 · 已完成开发、等待交易时段验证（8）
+
+* 07 模拟盘、持仓管理及风险控制（1） FN029
+
+* 01 行情数据中心及多源治理（3） FD137、MD15、MD16
+
+* 03 全市场扫描、策略筛选及22个股票池（3） FD182、FD200、FD229
+
+* 02 实时异动及重点股票监控（1） MD36
+
+### 4 · 仍需实际开发（128）
+
+* 09 自动复盘、策略研究及学习进化（51） 09.a、09.o、09.p、09.r、41.c、41.d、42.b、44.a、45.a、45.b、48.c、48.e、49.b、49.e、49.g、51.a、51.b、51.c、51.d、53.e、C22、C37、FN093、FN095、FN096、FN099、FN101、FN103、FN104、FN105、FN106、FN108、FN109、FN111、FN113、FN114、FN116、FN117、FD155、FD156、FD157、FD158、RT024、RT065、RT075、REVIEW09、REVIEW11、REVIEW12、REVIEW13、STR04、STR09
+
+* 07 模拟盘、持仓管理及风险控制（10） 11.a、11.b、12.a、13.a、14.b、30.d、30.f、30.g、40.a、RT091
+
+* 06 市场雷达、板块分析及涨停复盘（13） 16.a、16.b、20.a、21.a、21.b、22.b、25.a、C04、FN082、FN083、RT082、R18、R20
+
+* 04 技术指标、六大形态、十四条件及36规则（9） 17.a、27.a、28.a、31.a、31.b、32.j、FN115、RT052、STR05
+
+* 12 全系统真实业务验收与最终交付（18） 80.i、REPORT01、REPORT02、REPORT03、REPORT04、REPORT07、REPORT09、REPORT11、REPORT12、STATE01、STATE02、STATE03、STATE04、STATE05、STATE06、STATE07、STATE08、SITE05
+
+* 03 全市场扫描、策略筛选及22个股票池（16） C03、FD116、FD176、FD191、FD209、FD225、FD226、FD234、FD235、FD238、FD243、FD244、FD251、FD252、EV09、EV10
+
+* 01 行情数据中心及多源治理（4） C26、FN110、RT071、MD17
+
+* 11 系统稳定性、安全权限、备份恢复及部署（2） FN061、SYS11
+
+* 05 个股分析、K线、量价及判断证据（1） FN086
+
+* 08 通知、回执及持续跟踪（2） FD017、RT103
+
+* 10 Muse新版UI及双端交互（2） ACT03、ACT13
+
+### 5 · 外部条件阻断（64）
+
+* 01 行情数据中心及多源治理（3） 04.a、04.b、SYS04
+
+* 02 实时异动及重点股票监控（3） 15.b、MD34、MD35
+
+* 06 市场雷达、板块分析及涨停复盘（7） 23.a、C18、C19、R17、R21、R22、R24
+
+* 09 自动复盘、策略研究及学习进化（2） 49.d、SYS46
+
+* 12 全系统真实业务验收与最终交付（9） 80.p、REPORT06、REPORT08、REPORT10、SITE01、SITE02、SITE03、SITE04、OUT06
+
+* 11 系统稳定性、安全权限、备份恢复及部署（23） C15、FN065、FN066、FD067、FD068、FD069、FD070、FD073、FD074、FD075、FD076、RT027、RT028、RT030、RT031、RT034、RT036、RT037、RT038、RT039、SYS31、SYS43、SYS45
+
+* 08 通知、回执及持续跟踪（9） FN063、FD008、FD009、FD010、FD011、FD012、RT094、SYS48、STR12
+
+* 03 全市场扫描、策略筛选及22个股票池（2） RT095、EV12
+
+* 10 Muse新版UI及双端交互（6） SYS47、UI06、ACT11、ACT14、ACT15、ACT17
