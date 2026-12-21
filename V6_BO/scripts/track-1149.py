@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-35.json': 'f9def3920e03e5f2a34e57c5ba24353c9181b78f1ea4d760ccacbbd16689a31c',
     'fayo-1149-signoff-34.json': '3d7d605f63c1d7ba8a9c372a9c494dd3b4392d9f75d3d9d0ab06107a741a05c6',
     'fayo-1149-signoff-33.json': 'ed294d904bdd18c412843142add1b81ce0e6f04fd22c51ae33e396dd67fe8bd1',
     'fayo-1149-signoff-32.json': 'c377ebb0021dd855bd51e4a9cfa3cedddbab006e38de9cca964dffed111a8fb4',
@@ -4775,6 +4776,36 @@ def build():
             item['marketScopeProof']=[market_scope_file,decision_file]
         if item['id'] in ('C26','RT082'):
             item['sectorScopeProof']=[sector_scope_file,file153]
+    readout_file,readout=receipt('pool-readout')
+    historical=d186['rows'][0]
+    first=historical['items']
+    require(len(first)==len({v['code'] for v in first})==50 and
+            all(v['price']>0 and v['quoteAt']>0 and v['hitIds'] and
+                [hit['id'] for hit in v['hit']]==v['hitIds'] for v in first),'量化首屏原件不完整')
+    require(readout['projection']==file186 and readout['live'] is False and not readout['pushCalls']
+            and readout['physicalDevice'] is False and
+            [(v['role'],v['width'],v['pool'],v['projectionReplay']) for v in readout['rows']]==
+            [(role,width,pool,False) for role,width in [('edit',1440)] for pool in ('quant','auction','intraday','wash')]
+            +[('edit',1440,'quant',True)]+[('view',390,pool,False) for pool in ('quant','auction','intraday')]
+            +[('view',390,'quant',True)],'股票池入口或回放来源不符')
+    for v in readout['rows']:
+        raw=v['raw']
+        if v['projectionReplay']:
+            require(all(historical['data'][k]==x for k,x in raw.items()) and
+                    v['lines']==historical['text'].split('\n\n'),'历史投影与原页面不符')
+        else:
+            require(raw.get('count') is None and raw['snapshotDay'] is None and raw['freezeUnavailable'] is True
+                    and raw['marketFrozen'] is True and raw['snapshotRetained'] is raw['boardFallback'] is False
+                    and v['lines']==['读取结果 · 全部市场 · 交易日待核验','接口报告数量 待核验 · 返回 0 行 · 范围回退 否',
+                    '收盘冻结 是 · 归档缺失 是 · 保留快照 否',raw['note']],'缺档被误读为已判定')
+    for v in d186['rows']:
+        if v['method']=='GET':
+            require(v['text']==historical['text'] and v['data']['snapshotDay']=='20261221'
+                    and all(v['data'][k] is False for k in ('marketFrozen','freezeUnavailable','snapshotRetained','boardFallback')),
+                    '量化原批 GET 日期或状态不符')
+    for item in result:
+        if item['id'] in ('C03','FD178','FD179','FD180','FD181','FD183','FD184','FD185','FD186'):
+            item['quantGetProof']=[file186,readout_file]
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

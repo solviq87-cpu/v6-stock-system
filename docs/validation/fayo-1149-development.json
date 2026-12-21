@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 638,
+  "signed": 645,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-35.json": "f9def3920e03e5f2a34e57c5ba24353c9181b78f1ea4d760ccacbbd16689a31c",
     "fayo-1149-signoff-34.json": "3d7d605f63c1d7ba8a9c372a9c494dd3b4392d9f75d3d9d0ab06107a741a05c6",
     "fayo-1149-signoff-33.json": "ed294d904bdd18c412843142add1b81ce0e6f04fd22c51ae33e396dd67fe8bd1",
     "fayo-1149-signoff-32.json": "c377ebb0021dd855bd51e4a9cfa3cedddbab006e38de9cca964dffed111a8fb4",
@@ -39,8 +40,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 638,
-    "候选完成": 313,
+    "正式签收": 645,
+    "候选完成": 306,
     "已完成开发、等待集成": 113,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 93,
@@ -633,7 +634,7 @@
       ]
     }
   },
-  "candidateVerified": 313,
+  "candidateVerified": 306,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3539,7 +3540,11 @@
       "partialScanProof": "fayo-1149-close-partial.json",
       "extendedScanProof": "fayo-1149-close-extended.json",
       "retainedRulesProof": "fayo-1149-retained-rules.json",
-      "poolReceiptProof": "fayo-1149-pool-receipts.json"
+      "poolReceiptProof": "fayo-1149-pool-receipts.json",
+      "quantGetProof": [
+        "fayo-1149-quant186.json",
+        "fayo-1149-pool-readout.json"
+      ]
     },
     {
       "id": "C04",
@@ -6915,13 +6920,18 @@
     },
     {
       "id": "FD178",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "quantGetProof": [
+        "fayo-1149-quant186.json",
+        "fayo-1149-pool-readout.json"
+      ],
+      "signoff": "fayo-1149-signoff-35.json"
     },
     {
       "id": "FD179",
@@ -6931,27 +6941,41 @@
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "quantGetProof": [
+        "fayo-1149-quant186.json",
+        "fayo-1149-pool-readout.json"
+      ]
     },
     {
       "id": "FD180",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "quantGetProof": [
+        "fayo-1149-quant186.json",
+        "fayo-1149-pool-readout.json"
+      ],
+      "signoff": "fayo-1149-signoff-35.json"
     },
     {
       "id": "FD181",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "quantGetProof": [
+        "fayo-1149-quant186.json",
+        "fayo-1149-pool-readout.json"
+      ],
+      "signoff": "fayo-1149-signoff-35.json"
     },
     {
       "id": "FD182",
@@ -6968,43 +6992,63 @@
     },
     {
       "id": "FD183",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "quantGetProof": [
+        "fayo-1149-quant186.json",
+        "fayo-1149-pool-readout.json"
+      ],
+      "signoff": "fayo-1149-signoff-35.json"
     },
     {
       "id": "FD184",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "quantGetProof": [
+        "fayo-1149-quant186.json",
+        "fayo-1149-pool-readout.json"
+      ],
+      "signoff": "fayo-1149-signoff-35.json"
     },
     {
       "id": "FD185",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "quantGetProof": [
+        "fayo-1149-quant186.json",
+        "fayo-1149-pool-readout.json"
+      ],
+      "signoff": "fayo-1149-signoff-35.json"
     },
     {
       "id": "FD186",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "quantGetProof": [
+        "fayo-1149-quant186.json",
+        "fayo-1149-pool-readout.json"
+      ],
+      "signoff": "fayo-1149-signoff-35.json"
     },
     {
       "id": "FD187",

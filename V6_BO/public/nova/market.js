@@ -1,5 +1,5 @@
-import {dailyEmptyReceipt,poolArchiveDate,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,emptyPoolOutcome} from './pool-receipt.mjs';
-export {closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,emptyPoolOutcome};
+import {dailyEmptyReceipt,poolArchiveDate,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome} from './pool-receipt.mjs';
+export {closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome};
 import {turnoverDetails} from './exchange-turnover.mjs';
 import {verifyPairedPools,checkedSupplement,rankedReview} from './review-pool-contract.mjs';
 import {indexReceiptRows} from './reference-index-read.mjs';
@@ -1707,18 +1707,12 @@ export function renderOpportunities(route,ctx) {
    else delete status.dataset.poolOutcome;
    const completeEmpty=outcome?.state==='zero-hit';
    if(executablePool){
-    const scope=['all','main','gem'].includes(data.board)?({all:'全部市场',main:'主板',gem:'创业板'})[data.board]:'未核实';
-    const flag=v=>v===true?'是':v===false?'否':'未知';
-    const reported=['intraday','wash'].includes(active[0])?poolReportedCount(data,active[0],archive):data.count;
-    const total=Number.isSafeInteger(reported)&&reported>=current.length&&(reported>0||completeEmpty)&&!data.freezeUnavailable
-     &&archiveState!=='date-conflict'?reported+' 只':'待核验';
+    const [heading,...lines]=poolReceiptLines(data,active[0],archive);
     summaryView.append(h('details',{class:'fy-details','data-pool-receipt':active[0]},
-     h('summary',{},(recalculate?'主动重算':'读取结果')+' · '+scope+' · '+(day||'交易日待核验')),
+     h('summary',{},(recalculate?'主动重算':'读取结果')+' · '+heading),
      data.auctionEvidence?.capturedAt&&h('p',{},'竞价观察 '+dateTime(data.auctionEvidence.capturedAt)+' · '+
        (data.auctionEvidence.restoredTiming?'原档保存 ':'结果发布 ')+dateTime(data.auctionEvidence.publishedAt)),
-     h('p',{},'接口报告数量 '+total+' · 返回 '+current.length+' 行 · 范围回退 '+flag(data.boardFallback)),
-     h('p',{},'收盘冻结 '+flag(data.marketFrozen)+' · 归档缺失 '+flag(data.freezeUnavailable)+' · 保留快照 '+flag(data.snapshotRetained)),
-     h('p',{},typeof data.note==='string'&&data.note.trim()?data.note:'未附策略说明')));
+     ...lines.map(line=>h('p',{},line))));
    }
    emptyReceipt=!current.length&&completeEmpty?[day?'原始交易日 '+day:'',active[1]+' · 当前范围已完成筛选，0只'].filter(Boolean).join(' · '):'';
    unarchived=outsideSession||!!outcome&&!completeEmpty;

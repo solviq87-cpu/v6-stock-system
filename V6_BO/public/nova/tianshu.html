@@ -2563,9 +2563,11 @@ window.TIANSHU_CLUES = [
     return Array.isArray(list)?list:null;
   }
   function poolOutcome(pool,receipt,state){
-    if(pool.idx.length)return;
     var day=nativeMarket.closeSessionDay(state||{})||state?.marketClock?.day;
     var archive=nativeMarket.closedPoolArchiveState(receipt,day);
+    if(["quant","auction","intraday","wash"].includes(pool.id))
+      pool.readout=nativeMarket.poolReceiptLines(receipt,pool.id,archive);
+    if(pool.idx.length)return;
     var outcome=nativeMarket.emptyPoolOutcome(receipt,pool.id,archive);
     if(outcome.state==="zero-hit"&&!day)outcome={state:"unjudged",label:"未判定 · 交易日待核对"};
     pool.outcome=outcome;
@@ -5279,6 +5281,16 @@ async function renderPools(append){
       observations.appendChild(line);
     });
     $("#poolList").appendChild(observations);
+  }
+  if(pool.readout){
+    const details=document.createElement("details");
+    details.className="hint";details.dataset.poolReceipt=pool.id;
+    pool.readout.forEach(function(text,index){
+      const line=document.createElement(index?"p":"summary");
+      line.textContent=index?text:"读取结果 · "+text;
+      details.appendChild(line);
+    });
+    $("#poolList").prepend(details);
   }
   if(pool.priorSummary){
     var caption=document.createElement("p");caption.className="hint";caption.dataset.presealSummary="";

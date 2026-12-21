@@ -105,3 +105,16 @@ export function emptyPoolOutcome(data,key,archive){
  if(data.status==='not-ready')return unknown('本批次尚未发布');
  return unknown(data.ran===true||data.totalScanned>0?'已运行，判定范围或输入不完整':'未取得完整扫描回执');
 }
+
+// Keep the server count distinct from the returned page and rendered cards.
+export function poolReceiptLines(data,key,archive){
+ const flag=v=>v===true?'是':v===false?'否':'未知';
+ const count=poolReportedCount(data,key,archive);
+ const scope=['all','main','gem'].includes(data.board)?({all:'全部市场',main:'主板',gem:'创业板'})[data.board]:'未核实';
+ return [
+  scope+' · '+(archive.state==='date-conflict'?'归档日期冲突':archive.day||'交易日待核验'),
+  '接口报告数量 '+(count==null?'待核验':count+' 只')+' · 返回 '+(Array.isArray(data.items)?data.items.length+' 行':'未知')+' · 范围回退 '+flag(data.boardFallback),
+  '收盘冻结 '+flag(data.marketFrozen)+' · 归档缺失 '+flag(data.freezeUnavailable)+' · 保留快照 '+flag(data.snapshotRetained),
+  typeof data.note==='string'&&data.note.trim()?data.note:'未附策略说明'
+ ];
+}

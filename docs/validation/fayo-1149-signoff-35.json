@@ -1,0 +1,107 @@
+{
+  "batch": "1149-35",
+  "reviewedCommit": "fd0e29a02c0bfbaa72de1afc80506aecd56f7a36",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-pool-readout.py": "d6a429d62a2c666b8babce313a20dd2ada84120f7da6c9f3abb48e0d09f6fc52",
+    "V6_BO/tests/pool-readout.test.mjs": "8de57a6d7ca3d52c03aeabff988fa114dd2e36f45621a76f51107c854ff691e4",
+    "V6_BO/public/nova/market.js": "b0da9d19182ee42c8640518eb8354bba1d6d60acbf5d7d0aac98d57f1b26c4f2",
+    "V6_BO/public/nova/pool-receipt.mjs": "d9661132d808f6988351e3807cc8163caec71f7b6b8559cb574141588453955c",
+    "V6_BO/public/nova/tianshu.html": "ad05fa161f94702ff7abf3c03110c64a0e5b2066a305808807a4875b4bd6e926"
+  },
+  "reviewedAt": "2026-12-22T03:46:29+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "仅签 GET 七个字段。未签数量真零、即时行情、自然盘中重算、整卡或实机。",
+  "impactReview": "verify_quant184.py 原产品 GET 逐股断言及 quant186 原档，原接口与首屏取数口径沿用。verify-pool-readout.py 在 / 和 /m 隔离服务实取缺档，另用原始留存字段投影回放核对共享文案，不充当新行情。未知、标志为真与冲突分支另用工程测试，不冒充实测。",
+  "evidenceSHA256": {
+    "fayo-1149-quant186.json": "9170c0404127f1bea1380d56aa8dbb6fae197995a8bc9a6453eb28a9042c435c",
+    "fayo-1149-pool-readout.json": "088191b3ce4d4cd87834a71d7d11e2e342f91c769517fbc7e1cd2879c18c046a",
+    "fayo-1149-pool-reconnect.json": "038c398870de4b7127e81ef513c059788a866f1fb39d5ef41e28287ec3bb86e6"
+  },
+  "items": [
+    {
+      "id": "FD178",
+      "subject": "C03 GET /api/quant-picks items[]",
+      "group": "C03 量化发现 GET",
+      "decision": "正式验收",
+      "finding": "items[] 在 5582 行原档、3007 只实际判定的样本中取首屏 50 只。原页面逐行核对代码、价格、时点与命中条件，前一收盘日线不推算当日换手。新入口缺档返回空数组仍为未判定。",
+      "evidence": [
+        "fayo-1149-quant186.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json"
+      ]
+    },
+    {
+      "id": "FD180",
+      "subject": "C03 GET /api/quant-picks boardFallback",
+      "group": "C03 量化发现 GET",
+      "decision": "正式验收",
+      "finding": "boardFallback 在原批全部市场读取及本次缺档时均明确为 false，页面显示范围回退否。没有将缺失标志当作否。未主张发生真实板块回退。",
+      "evidence": [
+        "fayo-1149-quant186.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json"
+      ]
+    },
+    {
+      "id": "FD181",
+      "subject": "C03 GET /api/quant-picks note",
+      "group": "C03 量化发现 GET",
+      "decision": "正式验收",
+      "finding": "note 原文在原页面和新入口保留，含剔除 134 条过期日线、部分条件未判定及仅供观察。缺档时原样显示本池尚无盘中归档。",
+      "evidence": [
+        "fayo-1149-quant186.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json"
+      ]
+    },
+    {
+      "id": "FD183",
+      "subject": "C03 GET /api/quant-picks marketFrozen",
+      "group": "C03 量化发现 GET",
+      "decision": "正式验收",
+      "finding": "marketFrozen 在原研究批为否，隔离服务收盘读取为是，编辑和只读均与 GET 同值，未将冻结状态用作实时确认。",
+      "evidence": [
+        "fayo-1149-quant186.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json"
+      ]
+    },
+    {
+      "id": "FD184",
+      "subject": "C03 GET /api/quant-picks freezeUnavailable",
+      "group": "C03 量化发现 GET",
+      "decision": "正式验收",
+      "finding": "freezeUnavailable 原研究批为否，新装缺档为是，断线重读仍未判定，未将缺档显示成零命中。",
+      "evidence": [
+        "fayo-1149-quant186.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json"
+      ]
+    },
+    {
+      "id": "FD185",
+      "subject": "C03 GET /api/quant-picks snapshotRetained",
+      "group": "C03 量化发现 GET",
+      "decision": "正式验收",
+      "finding": "snapshotRetained 在原批及无档 GET 均显式为否，页面如实显示，冻结不推定为已保留。未主张真实留档为是。",
+      "evidence": [
+        "fayo-1149-quant186.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json"
+      ]
+    },
+    {
+      "id": "FD186",
+      "subject": "C03 GET /api/quant-picks snapshotDay",
+      "group": "C03 量化发现 GET",
+      "decision": "正式验收",
+      "finding": "snapshotDay 原始 20261221 对应页面 2026-12-21，未用历史截止日 12-18 替换。缺档 null 显示交易日待核验，不填今天。",
+      "evidence": [
+        "fayo-1149-quant186.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json"
+      ]
+    }
+  ]
+}
