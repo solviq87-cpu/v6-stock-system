@@ -276,6 +276,44 @@ function nativeReplay(ctx){
   return h('div',{class:'fy-stack'},metric(Object.entries(names).map(([key,label])=>[label+' · 已评价 / 未知',val(coverage[key]?.evaluated)+' / '+val(coverage[key]?.unknown)])),table([{label:'代码',value:x=>x.symbol},{label:'交易日',value:x=>x.date},{label:'体系',value:x=>names[x.system]||x.system},{label:'结果',value:x=>x.verdict},{label:'原始归属',value:x=>x.provenance}],arr(result.signals).slice(0,500)),evidence('历史评测账本',result.replay),h('ul',{},arr(result.limitations).map(x=>h('li',{},x))),button('导出全部逐日证据',()=>exportResult(result,'fayo-native-daily-research.json')));
  },{needEdit:true,kind:'primary'});return p.root;
 }
+// Match every displayed sector to the same frozen selection and observation.
+// A missing capture can document a gap, but cannot establish a relationship.
+export function sectorRelationReadout(r,ids){
+ const report=r?.report,p=r?.provenance,c=p?.selectionCoverage;
+ const mismatch=()=>{throw Error('冻结板块回执与本次选择或采集时点不一致，请重新分析。');};
+ if(!report||report.mode!=='research-only'||report.canTrade!==false||report.canNotify!==false||
+    report.verifiedLive!==false||report.rankingModified!==false||report.weightsChanged!==false||report.autoPromotion!==false||
+    !['descriptive-unverified','unknown'].includes(r.status)||report.status!==r.status||
+    !Array.isArray(report.nodes)||!Array.isArray(report.edges)||!Array.isArray(report.tradeDates)||
+    !Array.isArray(p?.requestedSectorIds)||p.requestedSectorIds.length!==ids.length||
+    [...ids].sort().some((id,i)=>id!==p.requestedSectorIds[i])||c?.requested!==ids.length||
+    c.observed!==report.nodes.length||!Array.isArray(c.missing)||c.tradeDate!==report.tradeDates.at(-1)||
+    !/^\d{4}-\d{2}-\d{2}$/.test(c.tradeDate)||!Number.isSafeInteger(report.asOf))mismatch();
+ const byId=new Map(),remaining=new Set(ids);
+ const capture=p.dailyEvidence?.find(row=>row.tradeDate===c.tradeDate);
+ for(const node of report.nodes){
+  const key=node.category+'|'+node.code;
+  if(!remaining.delete(key)||node.tradeDate!==c.tradeDate||!capture?.selectedSectorIds?.includes(key)||
+     node.source!==capture.quoteProvider||node.classificationVersion!==capture.classificationVersion||
+     !Number.isSafeInteger(node.observedAt)||node.observedAt!==capture.observedAt||node.observedAt>report.asOf||
+     node.id!==JSON.stringify([node.source,node.classificationVersion,node.category,node.code]))mismatch();
+  byId.set(node.id,key);
+ }
+ if(remaining.size!==c.missing.length||c.missing.some(key=>!remaining.delete(key))||
+    c.status!==(c.observed?c.missing.length?'partial':'complete':'unknown')||
+    (r.status==='unknown')!==(c.observed===0))mismatch();
+ const pairs=report.edges.map(edge=>{
+  if(!byId.has(edge.from)||!byId.has(edge.to)||edge.from===edge.to||
+     edge.observedAt!==capture.observedAt||edge.source!==capture.quoteProvider||
+     edge.classificationVersion!==capture.classificationVersion)mismatch();
+  const overlap=edge.membershipOverlap,correlation=edge.sameDayCorrelation;
+  return {pair:byId.get(edge.from)+' / '+byId.get(edge.to),
+   shared:overlap?.status==='descriptive-unverified'&&Array.isArray(overlap.sharedMembers)?overlap.sharedMembers.length:null,
+   matched:correlation?.knownMatchedCount,
+   coefficient:correlation?.status==='descriptive-unverified'&&finite(correlation.coefficient)?correlation.coefficient:null};
+ });
+ return {coverage:c,pairs};
+}
 function sectorRelations(ctx){
  const category=h('select',{},h('option',{value:'industry'},'行业'),h('option',{value:'concept'},'概念')),code=h('input',{placeholder:'BK代码或已冻结目录ID',maxlength:30,'aria-label':'冻结板块代码'}),selection=h('div',{class:'fy-toolbar'});let ids=[];
  const p=pane(ctx,'冻结板块关系实验','只分析明确选择的冻结板块成员和行情。当前成员归属不回填历史，重叠与同日相关分别核对。');
@@ -284,16 +322,22 @@ function sectorRelations(ctx){
  p.root.insertBefore(h('div',{class:'fy-toolbar'},field('类别',category),field('冻结目录代码',code),add),p.actions);p.root.insertBefore(selection,p.actions);
  const controls=observationControls(ctx);
  controls.bind(p.action('分析所选冻结板块',()=>controls.run(()=>{if(!ids.length)throw Error('请先明确选择至少一个冻结板块。');return ctx.api('/api/research/sector-capture-relations',{method:'POST',body:{sectorIds:[...ids]},signal:ctx.signal,timeoutMs:60000});}),data=>{
-  const r=data.result,requested=r?.provenance?.requestedSectorIds;
+  const r=data.result;
   if(!r||r.researchOnly!==true||r.canTrade!==false||r.canNotify!==false||r.verifiedLive!==false)
     throw Error('冻结板块回执用途不符。');
-  const summary=facts([['所选冻结目录',ids.join('、')],['研究状态',r.status],['说明',r.reason||arr(r.limitations).join('；')||'只分析已冻结来源']]);
-  if(['unconfigured','unavailable'].includes(r.status))return summary;
-  if(!['descriptive-unverified','unknown'].includes(r.status)||!r.report||!Array.isArray(requested)||
-     requested.length!==ids.length||[...ids].sort().some((id,i)=>id!==requested[i]))
-    throw Error('冻结板块回执与本次选择不一致，请重新分析。');
-  return h('div',{class:'fy-stack'},summary,evidence('同日关系与成员重叠',r.report),
-    evidence('数据来源与覆盖',r.provenance),button('导出板块关系证据',()=>exportResult(r,'fayo-sector-relations.json')));
+  if(['unconfigured','unavailable'].includes(r.status))
+    return facts([['所选冻结目录',ids.join('、')],['说明',r.reason]]);
+  const {coverage:c,pairs}=sectorRelationReadout(r,ids);
+  const summary=facts([['所选冻结目录',ids.join('、')],['核对交易日',c.tradeDate],
+    ['当日覆盖',c.observed+' / '+c.requested],['缺少冻结记录',c.missing.join('、')||'无']]);
+  if(!c.observed)return h('div',{class:'fy-stack'},summary,
+    note('当日无可核对的成员与行情快照，未计算板块关系。'),evidence('数据来源与覆盖',r.provenance));
+  const pairTable=pairs.length?table([{label:'板块对',value:x=>x.pair},{label:'共同成员',value:x=>val(x.shared)},
+    {label:'同日可比天数',value:x=>val(x.matched)},{label:'同日相关系数',value:x=>finite(x.coefficient)?format(x.coefficient,4):'未判定'}],pairs):
+    note('未取得两个可比较的板块，不能判断相关性。');
+  return h('div',{class:'fy-stack'},summary,pairTable,note('仅描述已归档成员，不代表官方指数或资金转移。'),
+    evidence('同日关系与成员重叠',r.report),evidence('数据来源与覆盖',r.provenance),
+    button('导出板块关系证据',()=>exportResult(r,'fayo-sector-relations.json')));
  },{needEdit:true,kind:'primary'}));return p.root;
 }
 

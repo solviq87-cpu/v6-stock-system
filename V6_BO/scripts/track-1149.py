@@ -3692,6 +3692,12 @@ def build():
             status,reason=1,'双宽实际切股及独立导入，跨日拒绝，来源不齐不作完整对照。待同股同日完整十四条件、八字、GPT与Python独立输入及真机。'
         elif k=='FN111':
             status,reason=1,'观测市场环境原入口双宽核对真实收盘档与显式导入。时点变更与混传拒绝，过期判定为零合格。待自然盘同名册、独立评分、源时点和真机集成。'
+        elif k in ('FN113','FN114'):
+            status,reason=1,'双入口共用评分输入。无关文件本地拒绝，覆盖率越界拒绝，断线后重试主源仍不可用。历史宽度只读。待盘中真实快照与原候选、同日独立评分集成及真机。'
+        elif k=='RT065':
+            status,reason=1,'决策链匿名和观看锁定，原工作台错误输入、断线、重试与历史降级已核。待真实主源恢复后核对同批原候选与独立评分。'
+        elif k=='RT082':
+            status,reason=1,'双宽从 C26 进入板块关系实验，锁定、参数、断线和目录异常恢复已核，空档不导出关系。待真实同期冻结成员与行情档案集成。'
         elif k=='FN112':
             status,reason=1,'原台主源 HTTP 502 时可独立读取 5574 条历史收盘观测，不依赖扫描。待自然盘中真实主源、候选与独立评分同批核对。'
         elif k=='RT071':
@@ -4750,6 +4756,25 @@ def build():
         if item['id'] in ('C37','41.c','41.d','44.a','45.a','45.b'):
             item['controlReviewProof']=[control_file,sample_file]
             item['syntheticControlBoundaryProof']=example_file
+    market_scope_file,scope59=receipt('market-scope')
+    sector_scope_file,sector59=receipt('sector-scope')
+    require(scope59['notifications']==0 and scope59['physicalDevice'] is False
+            and scope59['views']==[dict(width=w,endpoint=ep,rejectedBeforeRequest=3,invalid=422,
+              interrupted=True,retry=http,ok=False,failure='eastmoney-market-snapshot',historicalOnly=True)
+              for w,ep,http in [(1440,'decision-pipeline',503),(390,'live-market',200)]],
+            '市场与候选导入、断线或重试结果不符')
+    selected59=['industry|BK0475','industry|BK0478']
+    def missing59(ids):
+        return dict(requested=len(ids),observed=0,missing=ids,status='unknown',tradeDate='2026-12-22')
+    require(sector59['scope']=='empty-private-directory' and sector59['marketObservations']==0
+            and sector59['evidence']==[dict(width=w,entry=route,initial=missing59(selected59),invalidDirectory='unavailable',
+              retry=missing59(selected59[1:]),exportOffered=False,calls=[selected59,selected59[1:],selected59[1:]])
+              for w,route in [(1440,'/'),(390,'/m')]], '板块空档、切换选择或异常恢复不符')
+    for item in result:
+        if item['id'] in ('C26','FN113','FN114','RT065'):
+            item['marketScopeProof']=[market_scope_file,decision_file]
+        if item['id'] in ('C26','RT082'):
+            item['sectorScopeProof']=[sector_scope_file,file153]
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

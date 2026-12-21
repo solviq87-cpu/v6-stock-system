@@ -1,0 +1,80 @@
+{
+  "scope": "empty-private-directory",
+  "marketObservations": 0,
+  "evidence": [
+    {
+      "width": 1440,
+      "entry": "/",
+      "initial": {
+        "requested": 2,
+        "observed": 0,
+        "missing": [
+          "industry|BK0475",
+          "industry|BK0478"
+        ],
+        "status": "unknown",
+        "tradeDate": "2026-12-22"
+      },
+      "invalidDirectory": "unavailable",
+      "retry": {
+        "requested": 1,
+        "observed": 0,
+        "missing": [
+          "industry|BK0478"
+        ],
+        "status": "unknown",
+        "tradeDate": "2026-12-22"
+      },
+      "exportOffered": false,
+      "calls": [
+        [
+          "industry|BK0475",
+          "industry|BK0478"
+        ],
+        [
+          "industry|BK0478"
+        ],
+        [
+          "industry|BK0478"
+        ]
+      ]
+    },
+    {
+      "width": 390,
+      "entry": "/m",
+      "initial": {
+        "requested": 2,
+        "observed": 0,
+        "missing": [
+          "industry|BK0475",
+          "industry|BK0478"
+        ],
+        "status": "unknown",
+        "tradeDate": "2026-12-22"
+      },
+      "invalidDirectory": "unavailable",
+      "retry": {
+        "requested": 1,
+        "observed": 0,
+        "missing": [
+          "industry|BK0478"
+        ],
+        "status": "unknown",
+        "tradeDate": "2026-12-22"
+      },
+      "exportOffered": false,
+      "calls": [
+        [
+          "industry|BK0475",
+          "industry|BK0478"
+        ],
+        [
+          "industry|BK0478"
+        ],
+        [
+          "industry|BK0478"
+        ]
+      ]
+    }
+  ]
+}

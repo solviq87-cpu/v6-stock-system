@@ -288,3 +288,31 @@ test('FN083 retains the exact preceding 30 minutes and excludes later seconds in
   if(!r.sectorHistory.length)assert.equal(r.provenance.rejectedEntries[0].reason,'unaligned-intraday-capture-window');
  }
 });
+test('C26 binds projected pairs to the frozen scope, including partial and absent captures',async()=>{
+ const {sectorRelationReadout}=await import('../public/nova/research-extensions.js');
+ const f=fixture(),ids=['industry|BS_GROUP_1','industry|BS_GROUP_0','concept|missing'];
+ function project(entries){
+  const input=build(entries,{...f,sectorIds:ids});
+  return {status:input.status,report:report(input),provenance:input.provenance};
+ }
+ const r=project(f.entries),view=sectorRelationReadout(r,ids);
+ assert.equal(view.coverage.status,'partial');
+ assert.deepEqual(view.coverage.missing,['concept|missing']);
+ assert.equal(view.pairs.length,1);
+ assert.equal(view.pairs[0].shared,0);
+ assert.equal(view.pairs[0].matched,24);
+ assert.ok(Number.isFinite(view.pairs[0].coefficient));
+ const empty=sectorRelationReadout(project([]),ids);
+ assert.equal(empty.coverage.observed,0);
+ assert.deepEqual(empty.pairs,[]);
+ assert.equal(sectorRelationReadout(project([f.entries.at(-1)]),ids).pairs[0].coefficient,null);
+ for(const change of [
+  x=>x.report.nodes[0].observedAt++,
+  x=>x.report.edges[0].to=x.report.edges[0].from,
+  x=>x.report.rankingModified=true,
+  x=>x.provenance.selectionCoverage.missing=['industry|BS_GROUP_0'],
+  x=>x.provenance.selectionCoverage.tradeDate=f.calendar.tradeDates[0]]){
+   const copy=clone(r);change(copy);
+   assert.throws(()=>sectorRelationReadout(copy,ids),/不一致/);
+ }
+});

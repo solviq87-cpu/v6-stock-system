@@ -553,11 +553,20 @@ function desk(ctx){
   root.append(flow);
   const coverage=input('number','',{min:'1',max:'100',step:'1',placeholder:'使用服务端默认值'}),scores=importEvidence('可选：独立市场评分证据',1024*1024);
   const w=workbench(ctx,'从市场到候选，一次串联','读取现有候选池，保留原排名；按行情、策略、风险与历史检验展开证据。',[field('最小覆盖率 %',coverage),detail('独立评分输入',scores.element)]);
-  async function decisionPayload(){let payload={};if(scores.file.files?.length||scores.text.value.trim()){const input=await scores.read();for(const key of ['scores','scoreSource','scoreDate','minCoverage'])if(Object.hasOwn(input,key))payload[key]=input[key];}if(coverage.value!=='')payload.minCoverage=Number(coverage.value)/100;return payload;}
+  async function decisionPayload(){
+    const payload=scores.chosen()?await scores.read():{};
+    // An unrelated file must not silently become an empty live-market request.
+    if(scores.chosen()&&(!Object.keys(payload).length||
+       Object.keys(payload).some(key=>!['scores','scoreSource','scoreDate','minCoverage'].includes(key))))
+      throw Error('评分资料仅接受 scores、scoreSource、scoreDate 和 minCoverage，未请求行情。');
+    if(coverage.value!=='')payload.minCoverage=Number(coverage.value)/100;
+    return payload;
+  }
   function marketRead(path,status,source){
-    return async({signal})=>{
+    return async({signal,current})=>{
       const initial=researchBreadthScope(ctx.state)?.key;
       const payload=path==='/api/research/eastmoney-breadth'?{}:await decisionPayload();
+      if(!current())throw Error('输入已变化，请重新运行。');
       try{return await request(ctx,path,payload,signal);}
       catch(error){
         const meta=researchBreadthScope(ctx.state);

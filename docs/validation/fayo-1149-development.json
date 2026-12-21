@@ -41,9 +41,9 @@
   "exclusiveCounts": {
     "正式签收": 638,
     "候选完成": 313,
-    "已完成开发、等待集成": 109,
+    "已完成开发、等待集成": 113,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 97,
+    "仍需实际开发": 93,
     "外部条件阻断": 64
   },
   "states": {
@@ -55,9 +55,9 @@
   },
   "counts": {
     "已完成开发及验证": 951,
-    "已完成开发、等待集成": 109,
+    "已完成开发、等待集成": 113,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 97,
+    "仍需实际开发": 93,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -72,7 +72,10 @@
         "FN106",
         "FN109",
         "FN111",
+        "FN113",
+        "FN114",
         "FN117",
+        "RT065",
         "REVIEW10",
         "SYS40",
         "STR02",
@@ -110,14 +113,11 @@
         "FN096",
         "FN099",
         "FN101",
-        "FN113",
-        "FN114",
         "FN116",
         "FD155",
         "FD156",
         "FD157",
         "FD158",
-        "RT065",
         "REVIEW09",
         "REVIEW11",
         "REVIEW12",
@@ -159,6 +159,7 @@
       "integration": [
         "C04",
         "FN017",
+        "RT082",
         "R16",
         "R19",
         "R23",
@@ -176,7 +177,6 @@
         "25.a",
         "FN082",
         "FN083",
-        "RT082",
         "R18",
         "R20"
       ]
@@ -3850,7 +3850,15 @@
         "fayo-1149-c26-links.json",
         "fayo-1149-native-workbook.json"
       ],
-      "queueRecoveryProof": "fayo-1149-workload-recovery.json"
+      "queueRecoveryProof": "fayo-1149-workload-recovery.json",
+      "marketScopeProof": [
+        "fayo-1149-market-scope.json",
+        "fayo-1149-decision-source.json"
+      ],
+      "sectorScopeProof": [
+        "fayo-1149-sector-scope.json",
+        "fayo-1149-sector153.json"
+      ]
     },
     {
       "id": "C27",
@@ -4951,18 +4959,26 @@
     {
       "id": "FN113",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号",
+      "state": 2,
+      "basis": "双入口共用评分输入。无关文件本地拒绝，覆盖率越界拒绝，断线后重试主源仍不可用。历史宽度只读。待盘中真实快照与原候选、同日独立评分集成及真机。",
       "marketFallbackProof": "fayo-1149-market-fallback.json",
-      "sharedMarketProof": "fayo-1149-shared-market.json"
+      "sharedMarketProof": "fayo-1149-shared-market.json",
+      "marketScopeProof": [
+        "fayo-1149-market-scope.json",
+        "fayo-1149-decision-source.json"
+      ]
     },
     {
       "id": "FN114",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号",
+      "state": 2,
+      "basis": "双入口共用评分输入。无关文件本地拒绝，覆盖率越界拒绝，断线后重试主源仍不可用。历史宽度只读。待盘中真实快照与原候选、同日独立评分集成及真机。",
       "marketFallbackProof": "fayo-1149-market-fallback.json",
-      "sharedMarketProof": "fayo-1149-shared-market.json"
+      "sharedMarketProof": "fayo-1149-shared-market.json",
+      "marketScopeProof": [
+        "fayo-1149-market-scope.json",
+        "fayo-1149-decision-source.json"
+      ]
     },
     {
       "id": "FN115",
@@ -8331,10 +8347,14 @@
       "id": "RT065",
       "signed": false,
       "reviewProof": "fayo-1149-decision-source.json",
-      "state": 4,
-      "basis": "307 原号",
+      "state": 2,
+      "basis": "决策链匿名和观看锁定，原工作台错误输入、断线、重试与历史降级已核。待真实主源恢复后核对同批原候选与独立评分。",
       "marketFallbackProof": "fayo-1149-market-fallback.json",
-      "sharedMarketProof": "fayo-1149-shared-market.json"
+      "sharedMarketProof": "fayo-1149-shared-market.json",
+      "marketScopeProof": [
+        "fayo-1149-market-scope.json",
+        "fayo-1149-decision-source.json"
+      ]
     },
     {
       "id": "RT066",
@@ -8480,8 +8500,12 @@
       "id": "RT082",
       "signed": false,
       "reviewProof": "fayo-1149-sector153.json",
-      "state": 4,
-      "basis": "307 原号"
+      "state": 2,
+      "basis": "双宽从 C26 进入板块关系实验，锁定、参数、断线和目录异常恢复已核，空档不导出关系。待真实同期冻结成员与行情档案集成。",
+      "sectorScopeProof": [
+        "fayo-1149-sector-scope.json",
+        "fayo-1149-sector153.json"
+      ]
     },
     {
       "id": "RT083",
