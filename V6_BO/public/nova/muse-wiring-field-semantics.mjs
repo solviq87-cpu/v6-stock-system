@@ -8,7 +8,7 @@ import { isSensitiveKey, maskSensitiveValue, redactText } from './muse-wiring-se
 // ARCH-H1 整改：终态判定接判定真源，不再豁免自判 success——
 // 信封拒绝/模拟载荷（ok:false、status:'error'、meta.ok:false、
 // locked 非布尔等）一律 success:false，见 payloadTerminalState。
-import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
+import { presealRateIssue, payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
 
 const REG = new Map(FIELD_BINDINGS.map(f => [`${f.method} ${f.path} ${f.field}`, f]));
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -23,8 +23,8 @@ const MEANING = {
   totalStocks: ['六条件页命中股票总数', '只', '仅此快照的命中股数，不代表名册总数'],
   totalSignals: ['本轮命中信号总数', '条', '六条件页逐股 hit 条数之和，分页只核本页下界'],
   sealedN: ['已封板家数', '只', '后端统计，前端不重算'],
-  preN: ['预封/曾封家数', '只', '后端统计，前端不重算'],
-  preRate: ['预封成功率', '%', 'sealedN/preN×100，前端可复核（分母为 0 时应为 null）'],
+  preN: ['封板前发现家数', '只', '后端统计，前端不重算'],
+  preRate: ['封板前发现占比', '%', 'preN/sealedN×100，前端可复核（分母为 0 时应为 null）'],
   upRatio: ['上涨家数占比', '%', '上涨家数/有效样本×100，前端只核值域 0–100'],
   price: ['最新价/收盘价', '元', '后端行情原值，前端不重算；缺价为 null 不填零'],
   pct: ['涨跌幅', '%', '(现价/前收-1)×100，前端只核值域'],
@@ -558,10 +558,8 @@ export function validateFieldSet(payload = {}, specs = [], ctx = {}) {
   } else if (fin(ts) && fin(tst) && ts > tst) issues.push({ rule: 'totalScanned<=totalStocks', detail: `${ts}>${tst}`, fields: ['totalScanned', 'totalStocks'] });
   if (fin(tsg) && rows && tsg < rows.length) issues.push({ rule: 'totalSignals>=items.length', detail: `${tsg}<${rows.length}`, fields: ['totalSignals', 'items'] });
   const sealed = get('sealedN'), pre = get('preN'), rate = get('preRate');
-  if (fin(sealed) && fin(pre) && pre > 0 && fin(rate) && Math.abs(rate - sealed / pre * 100) > 0.11)
-    issues.push({ rule: 'preRate=sealedN/preN*100', detail: `preRate=${rate} 复核=${(sealed / pre * 100).toFixed(2)}`, fields: ['preRate', 'sealedN', 'preN'] });
-  if (fin(pre) && pre === 0 && rate !== null && rate !== undefined)
-    issues.push({ rule: 'preRate-null-when-preN-0', detail: '分母为0时应为 null', fields: ['preRate', 'preN'] });
+  const rateIssue=presealRateIssue(sealed,pre,rate);
+  if(rateIssue)issues.push({rule:'preRate=preN/sealedN*100',detail:rateIssue,fields:['preRate','sealedN','preN']});
   const rz = get('external.items.margin.rzBalance'), rq = get('external.items.margin.rqBalance'),
     tot = get('external.items.margin.totalBalance');
   if (fin(rz) && fin(rq) && fin(tot) && Math.abs(tot - rz - rq) > 1)
@@ -584,8 +582,6 @@ export function validateFieldSet(payload = {}, specs = [], ctx = {}) {
     issues.push({ rule: 'freezeUnavailable-not-empty', detail: '冻结不可用不得判真实空池', fields: ['freezeUnavailable', 'items', 'count'] });
   if (get('locked') === true && rows && rows.length === 0 && ctx.claimEmpty === true)
     issues.push({ rule: 'locked-not-empty', detail: '锁页不得判真实空池/零命中', fields: ['locked', 'items', 'count'] });
-  if (pre == null && rate != null)
-    issues.push({ rule: 'preRate-null-when-preN-missing', detail: 'preN缺失时preRate应为null', fields: ['preRate', 'preN'] });
   const dayV=get('day'), snapV=get('snapshotDay');
   if (dayV != null && snapV != null && String(dayV).replace(/-/g,'').slice(0,8) !== String(snapV).replace(/-/g,'').slice(0,8))
     issues.push({ rule: 'day=snapshotDay', detail: `${dayV}≠${snapV}`, fields: ['day', 'snapshotDay'] });

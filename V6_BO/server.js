@@ -17237,12 +17237,36 @@ function presealAggregate() {
   if (String(S.ztDay || '').replace(/-/g,'') !== day)
     return {day,sealedN:null,preN:null,preRate:null,items:[],note:'当日涨停池尚未确认'};
   const zt = new Map(((S.ztPool || []).filter(z => z && z.code)).map(z => [z.code, z]));
-  const fmt = ts => { try { return new Date(ts).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
-  const seen = new Map();
-  // ① 竞价预判命中（auction_log 当日 ∩ 涨停池）
-  for (const r of (loadAuctionLog() || [])) {
-    if (String(r.date || '').replace(/-/g, '') !== day || !r.code || !zt.has(r.code)) continue;
-    seen.set(r.code, { code: r.code, name: r.name || (zt.get(r.code) || {}).name || '', via: '竞价', at: '09:25', auctionPct: r.auctionPct != null ? r.auctionPct : null, result: '封板', sealed: true });
+  const iso=day.slice(0,4)+'-'+day.slice(4,6)+'-'+day.slice(6);
+  const {auctionReviewScope}=require('./src/core/auction-review-read');
+  const {sealTime}=require('./src/core/shortline-structure');
+  const fmt=ts=>new Date(ts+28800000).toISOString().slice(11,19);
+  const seen=new Map(),firstSeal=new Map(),prior=new Map(),sources=new Set();
+  let asOf=null;
+  // Only original, same-day provider clocks establish the exchange seal.
+  // Derived rows do not have that clock. Keep the earliest retained sentinel.
+  for(const [code,r] of zt){
+    const fact=r.factEvidence,t=sealTime(r.firstSeal);
+    if(!fact||fact.kind!=='provider-limit-up-pool-record'||fact.tradeDate!==iso||
+      !Number.isSafeInteger(fact.observedAt)||fact.observedAt>now||
+      !retainedSentinelEvent({code,at:fact.observedAt},day,now))continue;
+    sources.add(fact.source);asOf=Math.max(asOf||0,fact.observedAt);
+    const at=t?Date.parse(iso+'T'+t+'+08:00'):NaN;
+    if(at<=fact.observedAt)firstSeal.set(code,at);
+  }
+  for(const e of S.ztSentLog||[])if(e?.type==='seal'&&retainedSentinelEvent(e,day,now))
+    firstSeal.set(e.code,Math.min(firstSeal.get(e.code)??Infinity,e.at));
+  function discovered(code,at,via){
+    if(zt.has(code)&&at<firstSeal.get(code)&&at<(prior.get(code)?.at??Infinity))prior.set(code,{at,via});
+  }
+  for(const r of loadAuctionLog()||[]){
+    if(String(r.date||'').replace(/-/g,'')!==day||!zt.has(r.code)||r.tier==='sub')continue;
+    const scope=auctionReviewScope(r,now);
+    if(scope==='unknown')continue;
+    const at=r.auctionSignalEvidence.recordedAt;
+    discovered(r.code,at,'竞价');
+    seen.set(r.code,{code:r.code,name:r.name||zt.get(r.code).name||'',via:'竞价',at:fmt(at),reviewScope:scope,
+      auctionPct:r.auctionPct??null,result:'封板',sealed:true});
   }
   // ② 哨兵事件（S.ztSentLog 内存流水）
   for (const e of (S.ztSentLog || [])) {
@@ -17261,15 +17285,13 @@ function presealAggregate() {
       seen.set(e.code, it);
     }
   }
-  const items = [...seen.values()];
-  // Only a retained event before a same-day seal can enter the current pool numerator.
-  const firstSeal=new Map(),beforeSeal=new Set();
-  for(const e of S.ztSentLog||[])if(e?.type==='seal'&&retainedSentinelEvent(e,day,now))
-    firstSeal.set(e.code,Math.min(firstSeal.get(e.code)??Infinity,e.at));
-  for(const e of S.ztSentLog||[])if(retainedSentinelEvent(e,day,now)&&
-    (e.type==='rush'||e.type==='surge')&&e.at<firstSeal.get(e.code))beforeSeal.add(e.code);
-  const pre=items.filter(x=>zt.has(x.code)&&(x.via.startsWith('竞价')||beforeSeal.has(x.code)));
-  return { day, sealedN: zt.size, preN: pre.length, preRate: zt.size ? +(pre.length / zt.size * 100).toFixed(1) : null, items };
+  for(const e of S.ztSentLog||[])if(retainedSentinelEvent(e,day,now)&&(e.type==='rush'||e.type==='surge'))
+    discovered(e.code,e.at,e.type==='rush'?'冲板':'起涨');
+  const items=[...seen.values()].map(row=>({...row,firstSealAt:firstSeal.get(row.code)??null,
+    priorAt:prior.get(row.code)?.at??null,priorVia:prior.get(row.code)?.via??null}));
+  const preN=prior.size;
+  return {day,snapshotDay:iso,asOf,sources:[...sources],sourceRecheckPending:S.ztDayProbed!==true,
+    sealedN:zt.size,preN,preRate:zt.size?+(preN/zt.size*100).toFixed(1):null,items};
 }
 
 // ── lz：漏网涨停特征学习（用户「这些条件难道不值得学习吗」——学习闭环补"错过的题"）──

@@ -805,6 +805,7 @@ function poolJudgement(r){
  if(!r?.fromPool||r.archive||r.radar||r.commandObservation)return '';
  const day=dateOf(r.poolDay);
  if(!day||!sameDayRows([r],day).length)return '<p>入池记录待核对。</p>';
+ if(r.poolSource==='/api/preseal')return '<p>'+esc(r.via)+' · '+esc(r.result)+' · '+(r.priorAt?'提前留档 '+stamp(r.priorAt):'未确认提前发现')+'</p>';
  if(r.poolSource==='state:myrules')return fourteenReadout(r,day);
  const reasons=Array.isArray(r.reasons)?r.reasons.filter(s=>typeof s==='string'&&s.trim()):[];
  const checks=Array.isArray(r.conditionEvidence)?r.conditionEvidence:[];
@@ -975,7 +976,7 @@ function poolReceipt(data,def,box){
  if(data.publishedOnly)items.push(['采集批次',stamp(data.stockSnapshotAt)],['批次版本',text(data.stockSnapshotVersion)],['分析时点',stamp(data.asOf)],['实时认证','否，仅供观察']);
  if(def[0]==='matches')items.push(['快照标识',text(data.snapshotId)],['已扫描',num(data.totalScanned)],['股票范围',num(data.totalStocks)],
   ['信号数',num(data.totalSignals)],['还有分页',flag(data.hasMore)],['当前范围完整',flag(data.completeForScope)],['实时认证',flag(data.liveCertified)]);
- if(def[0]==='preseal')items.push(['交易日',text(dateOf(data.day))],['封板数',num(data.sealedN)],['前哨数',num(data.preN)],['原始比例',num(data.preRate)]);
+ if(def[0]==='preseal')items.push(['交易日',text(dateOf(data.day))],['封板数',num(data.sealedN)],['封板前发现',num(data.preN)],['占在池比例',num(data.preRate,'%')]);
  if(def[0]==='shortline')items.push(['生成时间',stamp(data.generatedAt)],['择时',text(data.timing?.label||data.timing?.status)],['周期',text(data.cycle?.label||data.cycle?.stage)]);
  const detail=document.createElement('details');detail.id='poolReceipt';
  detail.innerHTML='<summary>查看来源、快照与扫描范围</summary>'+kv(items)+'<p>来源记录不等于逐股有效覆盖。缺档时不能判作零命中。</p>';

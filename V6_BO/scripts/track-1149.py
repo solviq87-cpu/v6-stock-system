@@ -1838,8 +1838,31 @@ def build():
                     and x['pending'] and x['selected'] in {r['code'] for r in rows181 if r['auctionSignalEvidence']['phase']==3}
                     for x,w in [(d181['roles']['edit'],1440),(d181['roles']['view'],390)]),'竞价原生信号分组或恢复不符')
     routes['RT004']='已读取'
+    file182,d182=receipt('preseal182')
+    pre182=d182['response']
+    primary182={r['code']:r['auctionSignalEvidence']['recordedAt'] for r in rows181 if r.get('tier')!='sub'}
+    prior182={c:primary182[c] for c,t in d182['seals'].items() if c in primary182 and primary182[c]<t}
+    require(d182['viewerLocked'] and d182['inputHashes']['auction_log.json']==d181['archiveHash']
+            and pre182['day']=='20261221' and pre182['snapshotDay']=='2026-12-21'
+            and pre182['sources']==['em'] and pre182['sourceRecheckPending']
+            and pre182['sealedN']==len(d182['seals'])==11 and pre182['preN']==len(prior182)==5
+            and pre182['preRate']==round(100*len(prior182)/len(d182['seals']),1)
+            and all(e['type']=='seal' for e in d182['sentinel']) and prior182==d182['prior']
+            and {r['code']:r['priorAt'] for r in pre182['items'] if r.get('priorAt')}==prior182
+            and all(r['result']=='封板' and r['via'] and r['firstSealAt']==d182['seals'][r['code']]<=pre182['asOf']
+                    for r in pre182['items'])
+            and [r['width'] for r in d182['roles']]==[1440,390]
+            and all(r['checkedCards']==len(pre182['items'])==len(r['items'])==8
+                    and all('在池 11 只 · 封板前发现 5 只 · 占比 45.5%' in r[k] and '保留记录，待复核' in r[k]
+                            for k in ('summary','frozen')) for r in d182['roles']),'封板前哨分母、原时点或冻结页核对失败')
+    fields182=['FD%03d'%n for n in [*range(214,221),224]]
+    for field182 in fields182:
+        require(fields[field182]=={'C03':'ok-null' if field182=='FD224' else 'missing'}
+                and '/api/preseal' in tasks[field182]['独立验收对象'],'封板字段范围变化')
+        fields[field182]={'C03':'ok'}
     batch={}
     for ids,file,reason in [
+        (['FN007',*fields182],file182,'同日真实原档恢复，双宽编辑端在冻结页与详情核对 8 条明细，按首封前可知时间核对 5/11，查看端拒绝。保留待复核标签，不作为实时核价。'),
         (['RT004','FN016'],file181,'双角色实读 25 条竞价留档，撮合前 7 条与开盘 18 条分列。逐股复盘拒绝匿名、重参和错方法，主备损坏后恢复无改档。未验次日。'),
         (['SYS33'],file174,'候选包自动复验双角色实际页面、权限及市场至个股评分流程，七组同批历史结果与原包一致。未代替全系统终验。'),
         (['OUT02'],file170,'126 路按登记身份交叉核对覆盖、证据范围、用途限制及处理方式，重点报价与收盘样本分列。仅计逐源清单交付，未认证持续可用或多源独立。'),
@@ -2370,6 +2393,7 @@ def build():
                 and cutoff['cutoffAt']<=r['quoteAt']<=r['receivedAt']<=after180['end']<cutoff['cutoffAt']+300000
                 and (r['quoteFreshness']!='stale' or (not r['canNotify'] and not r['canTrade'] and r['code'] not in after180['instant']))
                 for r in after180['rows']),'开盘价证据或即时权限未隔离')
+    partial['POOL21']=file182
     partial['SYS30'],soak162=receipt('soak162')
     for mode,n in [('session',120),('device',140)]:
         run=soak162[mode]

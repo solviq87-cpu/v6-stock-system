@@ -37,7 +37,7 @@ const PAYLOADS = {
     completeForScope: true, liveCertified: false },
   '/api/quant-picks': pool(), '/api/auction-resonance': pool(),
   '/api/intraday-strong': pool(), '/api/wash-trend': pool(),
-  '/api/preseal': { day: '20261219', sealedN: 30, preN: 40, preRate: 75,
+  '/api/preseal': { day: '20261219', sealedN: 40, preN: 30, preRate: 75,
     items: [{ code: '600000', via: 'x', result: 'y' }],
     marketFrozen: false, freezeUnavailable: false,
     snapshotRetained: false, snapshotDay: null },

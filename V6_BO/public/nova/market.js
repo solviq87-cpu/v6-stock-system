@@ -214,6 +214,18 @@ function trendEvidence(row){
   h('p',{},'流通市值 '+metric(row.capYi,' 亿')+' · 20 日平均振幅 '+metric(row.amp20,'%')+
    (row.trendProof==='trendScan'?' · 60 日回撤 '+metric(row.dd60,'%'):'')));
 }
+export function presealFacts(data){
+ const ready=Number.isSafeInteger(data.sealedN)&&Number.isSafeInteger(data.preN);
+ return {day:poolArchiveDate(data.day)||'日期待核',
+  summary:ready?'在池 '+data.sealedN+' 只 · 封板前发现 '+data.preN+' 只 · 占比 '+(Number.isFinite(data.preRate)?data.preRate+'%':'暂无分母'):'当日涨停池待确认',
+  source:'按全池去重统计，列表筛选不改变分母。'+(data.sources?.length?' 来源 '+data.sources.join('、'):'')+
+    (data.asOf?' · 最近回执 '+dateTime(data.asOf):'')+(data.sourceRecheckPending?' · 保留记录，待复核':'')};
+}
+export function presealEventText(row){
+ return (row.via||'途径待核')+' · '+(row.result||'结果待核')+
+   (row.priorAt?' · '+row.priorVia+'留档 '+dateTime(row.priorAt):' · 未确认提前发现')+
+   (row.firstSealAt?' · 首封记录 '+dateTime(row.firstSealAt):'');
+}
 export function stockCard(row,ctx,showBase=false) {
  const originalAt=quoteAt(row),archived=row.historicalStrategyArchive===true;
  const day=reviewDate(row.poolDay||row.sourceTradeDate||row.tradeDate)||(Number.isSafeInteger(originalAt)&&originalAt>0&&originalAt<=Date.now()?new Date(originalAt+28800000).toISOString().slice(0,10):null);
@@ -229,6 +241,7 @@ export function stockCard(row,ctx,showBase=false) {
   h('div',{class:'fy-stock-head'},h('div',{},h('strong',{},symbolName(row)),h('span',{class:'fy-muted'},row.code),roleBadge(roleInfo)),badge?h('span',{class:'fy-score-ring'},badge.value,h('small',{},badge.caption==='评分'?'评分（非上涨概率）':badge.caption)):null),
   stockPriceReadout(row,ctx,showBase),h('small',{class:'fy-muted'},row.sector||row.industry||'板块未知'),
   h('small',{class:'fy-muted fy-signal-card-kind','data-pick-readout':row.pickSource||'research'},researchLabel+' · 非执行计划'),
+  row.presealEvent&&h('small',{'data-preseal-event':row.code},presealEventText(row)),
   row.trendProof&&trendEvidence(row),
   row.closeTrendRank&&closeTrendEvidence(row),
   row.quoteSourceConflict&&Array.isArray(row.poolEvidence)&&h('p',{class:'fy-watch-reason','data-conflicting-quotes':''},'同一时点来源价格冲突 · '+row.poolEvidence.filter(proof=>quoteAt(proof.row)===quoteAt(row)&&Number.isFinite(proof.row.price)).map(proof=>proof.pool+' '+format(proof.row.price)).join(' / ')),
@@ -1550,7 +1563,7 @@ export function renderOpportunities(route,ctx) {
      if(append)data=aggregateNextPage(matchReceipt,data);
     }
     const sameSnapshot=matches&&!append&&sameScan(matchReceipt,data);
-    const incoming=unique(rowsFrom(data.items||data)).map(row=>data.forwardTracking&&!row.forwardTracking?{...row,forwardTracking:data.forwardTracking}:row);
+    const incoming=unique(rowsFrom(data.items||data)).map(row=>active[0]==='preseal'?{...row,presealEvent:true}:data.forwardTracking&&!row.forwardTracking?{...row,forwardTracking:data.forwardTracking}:row);
     // A refresh of the immutable first page must not discard a user's later pages.
     const retainPages=!append&&sameSnapshot&&current.length>incoming.length;
     if(matches&&!retainPages)matchReceipt=data.ok===true?data:null;
@@ -1570,6 +1583,11 @@ export function renderOpportunities(route,ctx) {
    archiveState=archive.state;archiveDay=day;
    const outsideSession=archiveState!=='live'&&archiveState!=='same-session';
    summaryView.replaceChildren(...(outsideSession?[]:['cycle','timing','feedback','sectorView']).filter(key=>data[key]).map(key=>h('details',{class:'fy-details'},h('summary',{},({cycle:'短线周期',timing:'时机反馈',feedback:'历史反馈',sectorView:'板块结构'})[key]),renderEvidence(data[key]))));
+   if(active[0]==='preseal'&&!outsideSession){
+    const facts=presealFacts(data);
+    summaryView.append(h('section',{class:'fy-panel fy-stack','data-preseal-day':data.day},
+     h('h2',{},'封板前哨 · '+facts.day),h('p',{},facts.summary),h('small',{},facts.source)));
+   }
    if(['scan','steady','ztpre'].includes(active[0])){
     const p=data.trendPublication;
     const prog=active[0]==='scan'?state.trendScanProg:active[0]==='ztpre'?state.ztPreProg:null;

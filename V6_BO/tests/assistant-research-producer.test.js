@@ -233,3 +233,22 @@ test('a pool stamped on a weekend cannot be a new missed-seal session',t=>{
   h.run('missed');
   assert.equal(h.jobs.length,0);assert.equal(fs.existsSync(h.file('missed')),false);
 });
+
+test('preseal requires a timed prior observation, excludes ties, and uses the earlier provider seal',t=>{
+ const {c}=harness(t),code='600000';
+ const at=stamp('09:25'),row={date,code,auctionSignalEvidence:{kind:'provider-opening-field-before-continuous',
+  phase:3,status:'observed-unverified',source:'tencent',quoteAt:at,receivedAt:at+500,observedAt:at+1000,recordedAt:at+2000,price:10}};
+ c.loadAuctionLog=()=>[row];
+ const z=c.S.ztPool[0];
+ Object.assign(z,{firstSeal:'092502',factEvidence:{kind:'provider-limit-up-pool-record',source:'em',tradeDate:'2026-11-12',observedAt:stamp('09:30')}});
+ c.S.ztSentLog=[{type:'seal',code,at:stamp('09:35')},{type:'rush',code,at:stamp('09:31')}];
+ assert.equal(c.presealAggregate().preN,0);
+ z.firstSeal='092503';
+ const found=c.presealAggregate();
+ assert.equal(found.preN,1);assert.equal(found.items[0].priorAt,at+2000);
+ assert.equal(found.items[0].firstSealAt,at+3000);
+ row.auctionSignalEvidence.withdrawn=true;
+ assert.equal(c.presealAggregate().preN,0);
+ delete row.auctionSignalEvidence.withdrawn;row.tier='sub';
+ assert.equal(c.presealAggregate().preN,0);
+});

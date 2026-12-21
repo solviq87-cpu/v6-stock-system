@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 864,
-    "已完成开发、等待集成": 125,
+    "已完成开发及验证": 873,
+    "已完成开发、等待集成": 123,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 168,
+    "仍需实际开发": 161,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -210,10 +210,8 @@
       "integration": [
         "FN004",
         "FN005",
-        "FN007",
         "FN008",
         "FD204",
-        "FD224",
         "FD233",
         "FD250",
         "POOL01",
@@ -260,13 +258,6 @@
         "FD211",
         "FD212",
         "FD213",
-        "FD214",
-        "FD215",
-        "FD216",
-        "FD217",
-        "FD218",
-        "FD219",
-        "FD220",
         "FD225",
         "FD226",
         "FD234",
@@ -387,13 +378,13 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 411,
+  "candidateVerified": 420,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
-    "exactFields": 253,
-    "outstandingFields": 44,
-    "distinctFieldGaps": 31
+    "exactFields": 261,
+    "outstandingFields": 36,
+    "distinctFieldGaps": 23
   },
   "tasks": [
     {
@@ -3712,8 +3703,9 @@
     {
       "id": "FN007",
       "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-preseal182.json",
+      "state": 1,
+      "basis": "同日真实原档恢复，双宽编辑端在冻结页与详情核对 8 条明细，按首封前可知时间核对 5/11，查看端拒绝。保留待复核标签，不作为实时核价。"
     },
     {
       "id": "FN008",
@@ -6597,93 +6589,72 @@
     {
       "id": "FD214",
       "signed": false,
-      "proof": "fayo-1149-close-audit.json",
+      "proof": "fayo-1149-preseal182.json",
       "fields": {
-        "C03": "missing"
+        "C03": "ok"
       },
-      "state": 4,
-      "basis": "集成复核缺口",
-      "checks": [
-        "C03 missing"
-      ]
+      "state": 1,
+      "basis": "同日真实原档恢复，双宽编辑端在冻结页与详情核对 8 条明细，按首封前可知时间核对 5/11，查看端拒绝。保留待复核标签，不作为实时核价。"
     },
     {
       "id": "FD215",
       "signed": false,
-      "proof": "fayo-1149-close-audit.json",
+      "proof": "fayo-1149-preseal182.json",
       "fields": {
-        "C03": "missing"
+        "C03": "ok"
       },
-      "state": 4,
-      "basis": "集成复核缺口",
-      "checks": [
-        "C03 missing"
-      ]
+      "state": 1,
+      "basis": "同日真实原档恢复，双宽编辑端在冻结页与详情核对 8 条明细，按首封前可知时间核对 5/11，查看端拒绝。保留待复核标签，不作为实时核价。"
     },
     {
       "id": "FD216",
       "signed": false,
-      "proof": "fayo-1149-close-audit.json",
+      "proof": "fayo-1149-preseal182.json",
       "fields": {
-        "C03": "missing"
+        "C03": "ok"
       },
-      "state": 4,
-      "basis": "集成复核缺口",
-      "checks": [
-        "C03 missing"
-      ]
+      "state": 1,
+      "basis": "同日真实原档恢复，双宽编辑端在冻结页与详情核对 8 条明细，按首封前可知时间核对 5/11，查看端拒绝。保留待复核标签，不作为实时核价。"
     },
     {
       "id": "FD217",
       "signed": false,
-      "proof": "fayo-1149-close-audit.json",
+      "proof": "fayo-1149-preseal182.json",
       "fields": {
-        "C03": "missing"
+        "C03": "ok"
       },
-      "state": 4,
-      "basis": "集成复核缺口",
-      "checks": [
-        "C03 missing"
-      ]
+      "state": 1,
+      "basis": "同日真实原档恢复，双宽编辑端在冻结页与详情核对 8 条明细，按首封前可知时间核对 5/11，查看端拒绝。保留待复核标签，不作为实时核价。"
     },
     {
       "id": "FD218",
       "signed": false,
-      "proof": "fayo-1149-close-audit.json",
+      "proof": "fayo-1149-preseal182.json",
       "fields": {
-        "C03": "missing"
+        "C03": "ok"
       },
-      "state": 4,
-      "basis": "集成复核缺口",
-      "checks": [
-        "C03 missing"
-      ]
+      "state": 1,
+      "basis": "同日真实原档恢复，双宽编辑端在冻结页与详情核对 8 条明细，按首封前可知时间核对 5/11，查看端拒绝。保留待复核标签，不作为实时核价。"
     },
     {
       "id": "FD219",
       "signed": false,
-      "proof": "fayo-1149-close-audit.json",
+      "proof": "fayo-1149-preseal182.json",
       "fields": {
-        "C03": "missing"
+        "C03": "ok"
       },
-      "state": 4,
-      "basis": "集成复核缺口",
-      "checks": [
-        "C03 missing"
-      ]
+      "state": 1,
+      "basis": "同日真实原档恢复，双宽编辑端在冻结页与详情核对 8 条明细，按首封前可知时间核对 5/11，查看端拒绝。保留待复核标签，不作为实时核价。"
     },
     {
       "id": "FD220",
       "signed": false,
-      "proof": "fayo-1149-close-audit.json",
+      "proof": "fayo-1149-preseal182.json",
       "fields": {
-        "C03": "missing"
+        "C03": "ok"
       },
-      "state": 4,
-      "basis": "集成复核缺口",
-      "checks": [
-        "C03 missing"
-      ]
+      "state": 1,
+      "basis": "同日真实原档恢复，双宽编辑端在冻结页与详情核对 8 条明细，按首封前可知时间核对 5/11，查看端拒绝。保留待复核标签，不作为实时核价。"
     },
     {
       "id": "FD221",
@@ -6718,15 +6689,12 @@
     {
       "id": "FD224",
       "signed": false,
-      "proof": "fayo-1149-close-audit.json",
+      "proof": "fayo-1149-preseal182.json",
       "fields": {
-        "C03": "ok-null"
+        "C03": "ok"
       },
-      "state": 2,
-      "basis": "原代码完整待集成",
-      "checks": [
-        "C03 ok-null"
-      ]
+      "state": 1,
+      "basis": "同日真实原档恢复，双宽编辑端在冻结页与详情核对 8 条明细，按首封前可知时间核对 5/11，查看端拒绝。保留待复核标签，不作为实时核价。"
     },
     {
       "id": "FD225",
@@ -8159,6 +8127,7 @@
       "references": [
         "复核池21"
       ],
+      "reviewProof": "fayo-1149-preseal182.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },

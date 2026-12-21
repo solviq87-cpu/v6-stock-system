@@ -52,7 +52,7 @@ test('中等数组行标量：逐值校验、空数组 missing、串股代码 in
 });
 
 test('中等跨字段：preRate/totalBalance/hasMore/count-shown/快照', () => {
-  const pre = consumeRoute({ day: '20261218', sealedN: 30, preN: 40, preRate: 10,
+  const pre = consumeRoute({ day: '20261218', sealedN: 40, preN: 30, preRate: 10,
     items: [], marketFrozen: false, freezeUnavailable: false,
     snapshotRetained: true }, '/api/preseal', { now: NOW });
   const p = Object.fromEntries(pre.map(r => [r.id, r]));

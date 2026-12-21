@@ -2899,8 +2899,15 @@ window.TIANSHU_CLUES = [
             pool.scope=base.scope;
             pool.snapshotDay=base.snapshotDay||base.tradeDate||base.day||null;
             pool.note=base.note||null;
+            if(id==="preseal"){
+              var facts=nativeMarket.presealFacts(base);
+              pool.preseal=[facts.day,facts.summary,facts.source].join(" · ");
+              pool.priorSummary=facts.summary;
+              if(base.sourceRecheckPending)pool.stale=true;
+            }
             var seen={};
             acc.forEach(function(raw){
+              if(id==="preseal")raw=Object.assign({},raw,{why:nativeMarket.presealEventText(raw)});
               var i=regStock(raw,pool.name+"池",pool.evidence);
               if(i>=0&&!seen[i]){seen[i]=1;pool.idx.push(i);}
             });
@@ -5078,6 +5085,11 @@ async function renderPools(append){
       quoteSource:quote.quoteSource,quoteConflict:quote.quoteConflict});
     return swipeCard(si,{row:row,poolName:pool.name+"池",extraTag:pool.stale?"<span class='tag red'>结果已过期</span>":""});
   }).join(""):"<div class='state-box'>"+esc(emptyReason)+"</div>";
+  if(pool.priorSummary){
+    var caption=document.createElement("p");caption.className="hint";caption.dataset.presealSummary="";
+    caption.textContent=pool.priorSummary+(pool.stale?" · 保留记录，待复核":"");
+    $("#poolList").prepend(caption);
+  }
   if(pool.nextCursor){
     var more=document.createElement("button");more.className="btn";more.textContent="继续加载 "+pool.idx.length+" / "+pool.count;
     more.onclick=function(){renderPools(true)};$("#poolList").appendChild(more);
@@ -5088,7 +5100,7 @@ async function renderPools(append){
   fitAllTracks();
   $("#poolSrc").textContent="数据入口 TianShuAPI.opportunities('"+pool.id+"') · 池："+pool.name+
     " · 角色 "+pool.role+" · 新鲜度 "+pool.fresh+" · 已显示 "+pool.idx.length+" · 扫描 "+(pool.scanned??"范围未提供")+" · 来源时点 "+(env.sourceAt||"未提供")+
-    (pool.stale?" · 过期结果仅供参考，不作实时依据":"")+" · 左右滑动看选中证据，点行情面看个股详情";
+    (pool.preseal?" · "+pool.preseal:"")+(pool.stale?" · 过期结果仅供参考，不作实时依据":"")+" · 左右滑动看选中证据，点行情面看个股详情";
 }
 $("#poolTabs").addEventListener("click",function(e){
   var b=e.target.closest("[data-pool]");if(!b)return;

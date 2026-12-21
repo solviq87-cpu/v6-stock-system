@@ -1003,3 +1003,14 @@ export function validTurnoverCheck(w,code,day,knownAt){
   [w.sinaTurnover,w.quoteTurnover,w.historyTurnover].every(v=>Number.isFinite(v)&&v>=0)&&
   w.turnover===(w.selectedSource==='ths'?w.historyTurnover:w.quoteTurnover);
 }
+
+// /api/preseal reports prior discoveries within the distinct limit-up pool.
+// Items also include unsealed events and do not supply either denominator.
+export function presealRateIssue(sealed,prior,rate){
+ if(rate==null)return null;
+ if(!Number.isSafeInteger(sealed)||sealed<=0||!Number.isSafeInteger(prior)||prior<0||prior>sealed)
+  return '封板前发现数需在去重在池数范围内，在池数缺失或为零时比例应为空';
+ if(!Number.isFinite(rate)||rate!==Number((prior/sealed*100).toFixed(1)))
+  return '封板前发现比例与 preN/sealedN 不符';
+ return null;
+}

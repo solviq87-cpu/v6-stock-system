@@ -1,5 +1,5 @@
 import {datedMatchesIssue,liveMatchPageIssue} from './close-scan-panel.mjs';
-import { isRejectedOk, observationSimulated } from './muse-wiring-state.mjs'; // 判定真源(信封层;嵌套字段是数据)
+import { presealRateIssue, isRejectedOk, observationSimulated } from './muse-wiring-state.mjs'; // 判定真源(信封层;嵌套字段是数据)
 // P2-A FD-GET 158 条分类与字段消费/提取补充（2026-12-19，#1149 独占文件）。
 // 真源：docs/validation/fayo-parallel-b-1229-partial-20261219.md 附录 P2-A 编号；
 // route/path 取 batch13/14/15/16 字段表与标题，type/permission 取 registry
@@ -379,9 +379,8 @@ function crossCheck(payload, rows) {
   if (count !== null && itemsLen !== null && count > itemsLen && !paged(payload)) flag('count', 'count 大于实际行数且无分页证据，计数不对账');
   if (count !== null && shown !== null && shown > count) flag('shown', 'shown 大于 count');
   const sealedN = num('sealedN'), preN = num('preN'), preRate = num('preRate');
-  if (preN !== null && preN > 0 && sealedN !== null && preRate !== null
-    && Math.abs(preRate - sealedN / preN * 100) > 0.11) flag('preRate', 'preRate 与 sealedN/preN 复算不符');
-  if (preN === 0 && byTail.get('preRate')?.state === 'ok') flag('preRate', 'preN=0 时 preRate 应为 null');
+  const issue=presealRateIssue(sealedN,preN,preRate);
+  if(issue)flag('preRate',issue);
   const rz = num('rzBalance'), rq = num('rqBalance'), tot = num('totalBalance');
   if (rz !== null && rq !== null && tot !== null && Math.abs(tot - rz - rq) > 1) {
     flag('totalBalance', 'totalBalance 与 rz+rq 复算不符');

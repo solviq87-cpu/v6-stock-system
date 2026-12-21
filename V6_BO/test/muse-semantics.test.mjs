@@ -209,8 +209,8 @@ test('字段时效与跨字段复核', () => {
   const rows = semanticFieldView({ count: 999, items: [{ code: '600000' }] }, specs, {}, getPath);
   assert.ok(rows[0].setIssues.length > 0);
   // preRate 复核 / totalBalance 复核 / positionPct 复核
-  assert.equal(validateFieldSet({ sealedN: 30, preN: 60, preRate: 99 }, []).ok, false);
-  assert.equal(validateFieldSet({ sealedN: 30, preN: 60, preRate: 50 }, []).ok, true);
+  assert.equal(validateFieldSet({ sealedN: 60, preN: 30, preRate: 99 }, []).ok, false);
+  assert.equal(validateFieldSet({ sealedN: 60, preN: 30, preRate: 50 }, []).ok, true);
   assert.equal(validateFieldSet({ external: { items: { margin: { rzBalance: 100, rqBalance: 20, totalBalance: 999 } } } }, []).ok, false);
   assert.equal(validateFieldSet({ summary: { capital: 1000, market: 900, positionPct: 10 } }, []).ok, false);
   assert.equal(validateFieldSet({ hasMore: false, nextCursor: 'x' }, []).ok, false);
@@ -268,4 +268,13 @@ test('逐原编号及验收对象对账并拒绝缺号、重号、错号与分�
   assert.throws(() => run([...unsignedRows, { ...signedRow, 独立验收对象: '' }]), /验收对象/);
   assert.throws(() => run(originalRows, { fourStateItems: [{ id: D24_ITEMS[0].id }] }), /重复/);
   assert.throws(() => run(originalRows, { signedCount: -1 }), /非负/);
+});
+test('原接口以去重在池数为分母，发现数为零可得到零占比',()=>{
+ const valid=(sealedN,preN,preRate)=>validateFieldSet({sealedN,preN,preRate},[]).ok;
+ assert.equal(valid(11,5,45.5),true);
+ assert.equal(valid(11,0,0),true);
+ assert.equal(valid(0,0,null),true);
+ assert.equal(valid(0,0,0),false);
+ assert.equal(valid(5,11,45.5),false);
+ assert.equal(valid(11,5,45.4),false);
 });
