@@ -1860,8 +1860,37 @@ def build():
         require(fields[field182]=={'C03':'ok-null' if field182=='FD224' else 'missing'}
                 and '/api/preseal' in tasks[field182]['独立验收对象'],'封板字段范围变化')
         fields[field182]={'C03':'ok'}
+    file183,d183=receipt('pool183')
+    checked183=d183['checked']
+    codes183=[r['code'] for r in checked183]
+    require(d183['originalLabel']=='09:30:47' and len(set(codes183))==len(codes183)==16
+            and [(r['role'],r['width'],r['method']) for r in d183['rows']]==[
+                ('edit',1440,'GET'),('edit',1440,'POST'),('edit',390,'GET'),('edit',390,'POST'),('view',390,'GET')]
+            and all(r['opening']['code']==r['code'] and r['score']>=0 and r['reasons']
+                    and r['opening']['price']>0 and r['opening']['amount']>0 and '非即时确认' in r['text']
+                    and 1797816300000<=r['opening']['quoteAt']<=r['opening']['receivedAt']<=1797816534830 for r in checked183)
+            and len({r['data']['stockSnapshotVersion'] for r in d183['rows']})==1,'竞价同批原始回执或双端不符')
+    for r in d183['rows']:
+        data=r['data']
+        basis183=data['auctionEvidence']
+        require(data['totalScanned']==4605 and data['count']==data['candidateCount']==16 and r['codes']==codes183
+                and data['snapshotDay']=='20261221' and r['instant']==0
+                and basis183['restoredTiming'] and basis183['verifiedLive'] is False
+                and basis183['capturedAt']==1797816534830 and basis183['publishedAt']==1797816648005
+                and basis183['publishedAt']<=data['stockSnapshotAt']<=data['asOf']<=r['at']
+                and all(0<=data['asOf']-x['quoteAt']<=600000 for x in checked183)
+                and all(data[k] is False for k in ('marketFrozen','boardFallback','freezeUnavailable','snapshotRetained'))
+                and all(text in r['text'] for text in (data['note'],'范围回退 否','接口报告数量 16 只','收盘冻结 否',
+                     '保留快照 否','归档缺失 否','2026-12-21','主动重算' if r['method']=='POST' else '读取结果')),
+                '竞价读取、主动重算时点或实际回显不符')
+    for k,old in [('FD196','ok-empty'),('FD197','missing'),('FD204','ok-null')]:
+        require(fields[k]=={'C03':old},'竞价读取字段基线变化')
+        fields[k]={'C03':'ok'}
+    post183=['FD%03d'%i for i in range(205,214) if i!=209]
+    require(all('POST /api/auction-resonance' in tasks[k]['独立验收对象'] for k in post183),'竞价写入字段编号不符')
     batch={}
     for ids,file,reason in [
+        (['FN004','FD196','FD197','FD204',*post183],file183,'原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。'),
         (['FN007',*fields182],file182,'同日真实原档恢复，双宽编辑端在冻结页与详情核对 8 条明细，按首封前可知时间核对 5/11，查看端拒绝。保留待复核标签，不作为实时核价。'),
         (['RT004','FN016'],file181,'双角色实读 25 条竞价留档，撮合前 7 条与开盘 18 条分列。逐股复盘拒绝匿名、重参和错方法，主备损坏后恢复无改档。未验次日。'),
         (['SYS33'],file174,'候选包自动复验双角色实际页面、权限及市场至个股评分流程，七组同批历史结果与原包一致。未代替全系统终验。'),
@@ -2459,6 +2488,7 @@ def build():
     partial.update(dict.fromkeys(['RT053','RT054','RT055','RT056'],reconnect_file))
     for first,last in [(187,195),(205,213),(234,242),(251,258)]:
         partial.update(dict.fromkeys(['FD%03d'%i for i in range(first,last+1)],action_file))
+    partial.update(dict.fromkeys(['FD209','POOL03'],file183))
     refs = reference_index(tasks)
     original_fields, original_routes, _ = evidence(tasks, report, dict(day=report['closeScan']['day'],routes={},fields=[]))
     result = []

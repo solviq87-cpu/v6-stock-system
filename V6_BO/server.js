@@ -4547,7 +4547,7 @@ function loadAuctionSnapshot() {
     if (!c || !c.auction || !Array.isArray(c.auction.strong) || !c.auction.strong.length) return false;
     // ⛔ 只在内存为空时恢复（实时数据永远优先；captureAuction 一旦成功重算会立刻覆盖）
     if (S.auction && Array.isArray(S.auction.strong) && S.auction.strong.length) return false;
-    S.auction = c.auction;
+    S.auction = require('./src/core/auction-resonance-basis').restoredAuctionClock(c);
     return true;
   } catch { return false; }
 }
@@ -6843,7 +6843,7 @@ async function captureAuction(force) {
     //    导致面板/文案/学习库的归属日漂移。
     date: (typeof quoteDayOf === 'function') ? quoteDayOf(Date.now())
       : ((typeof todayStr === 'function') ? todayStr() : ''),
-    time: new Date().toLocaleTimeString('zh-CN'), signalObservedAt:_nd.getTime(), strong, validCount: valid.length,coverageScope:_inAuction?'typed-indicative-observations':'same-session-provider-opening-fields',
+    time:new Date(_nd.getTime()+28800000).toISOString().slice(11,19), publishedAt:Date.now(), signalObservedAt:_nd.getTime(), strong, validCount: valid.length,coverageScope:_inAuction?'typed-indicative-observations':'same-session-provider-opening-fields',
     subStrong,   // lz：次强档（温和高开留档，不推送）
     sectors: S.sectors.slice(0, 15), live: _ph >= 1 && _ph <= 2,
     phase: _ph, pxSrc: _inAuction ? '虚拟匹配价' : '开盘价',

@@ -252,6 +252,9 @@ export function stockCard(row,ctx,showBase=false) {
   row.sectorLeadership&&row.sectorLeadership!=='pending'&&h('small',{class:'fy-muted','data-sector-leadership':row.sectorLeadership},
    '带动性 · '+sectorLeadershipLabel(row.sectorLeadership)),
   h('div',{class:'fy-reason-tags'},matched.slice(0,3).map(reason=>h('span',{class:'fy-tag'},reason))),
+  row.openingEvidence?.code===row.code&&row.openingEvidence&&h('small',{class:'fy-muted','data-opening-code':row.code},
+    '开盘观察 '+format(row.openingEvidence.price)+' 元 · '+row.openingEvidence.source+' · 原报价 '+dateTime(row.openingEvidence.quoteAt)+
+    ' · 接收 '+dateTime(row.openingEvidence.receivedAt)+' · 非即时确认'),
   row.auctionPct!=null&&h('small',{class:'fy-muted'},'竞价涨幅 '+percent(row.auctionPct)),
   row.at&&h('small',{class:'fy-muted'},'原信号 '+dateTime(row.at)),
   row.closeObservation&&h('small',{class:'fy-quote-time'},['独立收盘观察',row.poolDay,
@@ -1615,6 +1618,8 @@ export function renderOpportunities(route,ctx) {
      &&archiveState!=='date-conflict'?data.count+' 只':'待核验';
     summaryView.append(h('details',{class:'fy-details','data-pool-receipt':active[0]},
      h('summary',{},(recalculate?'主动重算':'读取结果')+' · '+scope+' · '+(day||'交易日待核验')),
+     data.auctionEvidence?.capturedAt&&h('p',{},'竞价观察 '+dateTime(data.auctionEvidence.capturedAt)+' · '+
+       (data.auctionEvidence.restoredTiming?'原档保存 ':'结果发布 ')+dateTime(data.auctionEvidence.publishedAt)),
      h('p',{},'接口报告数量 '+total+' · 返回 '+current.length+' 行 · 范围回退 '+flag(data.boardFallback)),
      h('p',{},'收盘冻结 '+flag(data.marketFrozen)+' · 归档缺失 '+flag(data.freezeUnavailable)+' · 保留快照 '+flag(data.snapshotRetained)),
      h('p',{},typeof data.note==='string'&&data.note.trim()?data.note:'未附策略说明')));

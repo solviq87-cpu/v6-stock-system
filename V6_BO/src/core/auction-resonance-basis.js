@@ -46,15 +46,22 @@ function auditAuctionResonanceBasis({auction,stockSnapshotAt,now,calendarDay,exp
   if(chinaDay(now)!==calendarDay||chinaDay(stockSnapshotAt)!==stockSnapshotDay)
     return {...common,status:'stale-auction-snapshot',reason:'竞价日期标签与实际北京时间不符；禁止跨日拼接'};
   const labelledAt=tm===null?null:Date.parse(isoDay(day)+'T00:00:00+08:00')+Math.round(tm*60000);
+  if(a.publishedAt!=null&&(!validTime(a.publishedAt)||!validTime(a.signalObservedAt)||
+      a.publishedAt>now||a.signalObservedAt>a.publishedAt||a.signalObservedAt>stockSnapshotAt||
+      Math.floor(a.signalObservedAt/1000)*1000!==labelledAt||chinaDay(a.publishedAt)!==day))
+    return {...common,status:'unverifiable-auction-phase',reason:'观察、发布和行情批次时点不一致'};
   if(!phaseMatches||labelledAt===null||labelledAt>stockSnapshotAt||labelledAt>now)
     return {...common,status:'unverifiable-auction-phase',
       reason:'竞价阶段与快照时刻不对应，或由盘中累计行情补算；不能作为竞价证据'};
   return {...common,status:'same-day-capture-unverified',stale:false,
+    ...(a.publishedAt!=null?{capturedAt:a.signalObservedAt,publishedAt:a.publishedAt,
+      ...(a.legacyTime?{restoredTiming:true}:{})}:{}),
     eligibleForAuctionEvidence:true,
-    reason:'日期与竞价窗口相符，但仅有系统快照归属日；逐票原始报价和9:25成交额仍未经认证'};
+    reason:a.publishedAt!=null?'系统观察时间和发布时点已分列，逐股开盘字段另查，非实时确认。':
+      '日期与竞价窗口相符，但仅有系统快照归属日；逐票原始报价和9:25成交额仍未经认证'};
 }
 function finalOpeningEvidence(row,day,now){
- if(!validDay(day)||!validTime(now)||row?.auctionEvidenceKind!=='provider-opening-field-before-continuous'||
+ if(!validDay(day)||!validTime(now)||typeof row?.code!=='string'||!/^\d{6}$/.test(row.code)||row?.auctionEvidenceKind!=='provider-opening-field-before-continuous'||
     !['eastmoney','tencent'].includes(row.quoteSource)||!validTime(row.quoteAt)||!validTime(row.receivedAt)||
     !Number.isFinite(row.price)||row.price<=0||!Number.isFinite(row.auctionAmount)||row.auctionAmount<=0||
     !Number.isFinite(row.auctionPct)||row.sourceConflict||row.quoteSourceConflict||row.conflict||
@@ -72,4 +79,19 @@ function finalOpeningEvidence(row,day,now){
     /mock|synthetic|fixture|simulat|histor|import/i.test(original.quoteMode||''))return null;
  return {code:row.code,price:row.price,quoteAt:row.quoteAt,receivedAt:row.receivedAt,source:row.quoteSource,amount:row.auctionAmount};
 }
-module.exports={auditAuctionResonanceBasis,finalOpeningEvidence};
+// Older writers labelled the pool when enrichment completed. Keep that
+// label for audit. Recover observation time only from the immutable original
+// opening receipts, never from the file mtime or today's clock.
+function restoredAuctionClock(archive,now=Date.now()){
+ const a=archive?.auction,observed=a?.signalObservedAt,saved=archive?.at;
+ if(!validTime(now)||!validTime(observed)||!validTime(saved)||observed>saved||saved>now||
+    a.publishedAt!=null||a.phase!==3||a.coverageScope!=='same-session-provider-opening-fields'||
+    !validDay(a.date)||chinaDay(saved)!==a.date||chinaDay(observed)!==a.date||
+    !Array.isArray(a.strong)||!a.strong.length||new Set(a.strong.map(r=>r?.code)).size!==a.strong.length)return a;
+ const cutoff=Date.parse(isoDay(a.date)+'T09:25:00+08:00'),label=MINUTE(a.time);
+ if(label===null||label<570||cutoff+Math.round((label-565)*60000)>saved||
+    observed<cutoff||observed>=cutoff+300000||
+    !a.strong.every(row=>finalOpeningEvidence(row,a.date,observed)))return a;
+ return {...a,time:new Date(observed+28800000).toISOString().slice(11,19),legacyTime:a.time,publishedAt:saved};
+}
+module.exports={auditAuctionResonanceBasis,finalOpeningEvidence,restoredAuctionClock};

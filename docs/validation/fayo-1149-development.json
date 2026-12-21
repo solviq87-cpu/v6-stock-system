@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 873,
-    "已完成开发、等待集成": 123,
+    "已完成开发及验证": 885,
+    "已完成开发、等待集成": 121,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 161,
+    "仍需实际开发": 151,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -208,10 +208,8 @@
     },
     "03 全市场扫描、策略筛选及22个股票池": {
       "integration": [
-        "FN004",
         "FN005",
         "FN008",
-        "FD204",
         "FD233",
         "FD250",
         "POOL01",
@@ -247,17 +245,7 @@
         "FD193",
         "FD194",
         "FD195",
-        "FD196",
-        "FD197",
-        "FD205",
-        "FD206",
-        "FD207",
-        "FD208",
         "FD209",
-        "FD210",
-        "FD211",
-        "FD212",
-        "FD213",
         "FD225",
         "FD226",
         "FD234",
@@ -378,13 +366,13 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 420,
+  "candidateVerified": 432,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
-    "exactFields": 261,
-    "outstandingFields": 36,
-    "distinctFieldGaps": 23
+    "exactFields": 264,
+    "outstandingFields": 33,
+    "distinctFieldGaps": 20
   },
   "tasks": [
     {
@@ -3684,8 +3672,9 @@
       "id": "FN004",
       "signed": false,
       "reviewProof": "fayo-1149-indicative179.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-pool183.json",
+      "state": 1,
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
     },
     {
       "id": "FN005",
@@ -6424,28 +6413,22 @@
     {
       "id": "FD196",
       "signed": false,
-      "proof": "fayo-1149-read-delta.json",
+      "proof": "fayo-1149-pool183.json",
       "fields": {
-        "C03": "ok-empty"
+        "C03": "ok"
       },
-      "state": 4,
-      "basis": "307 原号",
-      "checks": [
-        "C03 ok-empty"
-      ]
+      "state": 1,
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
     },
     {
       "id": "FD197",
       "signed": false,
-      "proof": "fayo-1149-read-delta.json",
+      "proof": "fayo-1149-pool183.json",
       "fields": {
-        "C03": "missing"
+        "C03": "ok"
       },
-      "state": 4,
-      "basis": "集成复核缺口",
-      "checks": [
-        "C03 missing"
-      ]
+      "state": 1,
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
     },
     {
       "id": "FD198",
@@ -6513,48 +6496,49 @@
     {
       "id": "FD204",
       "signed": false,
-      "proof": "fayo-1149-read-delta.json",
+      "proof": "fayo-1149-pool183.json",
       "fields": {
-        "C03": "ok-null"
+        "C03": "ok"
       },
-      "state": 2,
-      "basis": "原代码完整待集成",
-      "checks": [
-        "C03 ok-null"
-      ]
+      "state": 1,
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
     },
     {
       "id": "FD205",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-pool183.json",
+      "state": 1,
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
     },
     {
       "id": "FD206",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-pool183.json",
+      "state": 1,
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
     },
     {
       "id": "FD207",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-pool183.json",
+      "state": 1,
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
     },
     {
       "id": "FD208",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-pool183.json",
+      "state": 1,
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
     },
     {
       "id": "FD209",
       "signed": false,
-      "reviewProof": "fayo-1149-pool-actions.json",
+      "reviewProof": "fayo-1149-pool183.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -6562,29 +6546,33 @@
       "id": "FD210",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-pool183.json",
+      "state": 1,
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
     },
     {
       "id": "FD211",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-pool183.json",
+      "state": 1,
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
     },
     {
       "id": "FD212",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-pool183.json",
+      "state": 1,
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
     },
     {
       "id": "FD213",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-pool183.json",
+      "state": 1,
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
     },
     {
       "id": "FD214",
@@ -7951,7 +7939,7 @@
       "references": [
         "复核池03"
       ],
-      "reviewProof": "fayo-1149-opening180.json",
+      "reviewProof": "fayo-1149-pool183.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
