@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 555,
+  "signed": 561,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-17.json": "b228ea2af2567b6d94c2de9e671b9382ec5ab7c4f9fde5e1d80a81c6db2f49c3",
     "fayo-1149-signoff-16.json": "0c98acb2fc7b033068139fe890f14b7d5dbf2474a4c1f884be0ef4081f3bb667",
     "fayo-1149-signoff-15.json": "3ec42ea8365a2516dc2682efae1c49c82e2711aa717c92d5ddecfc6d76edba1b",
     "fayo-1149-signoff-14.json": "db22797033dfeded3c36c6f9e915c0bc42c8f9fda956de7dfab03d504dfef5bc",
@@ -21,8 +22,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 555,
-    "候选完成": 389,
+    "正式签收": 561,
+    "候选完成": 383,
     "已完成开发、等待集成": 99,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 114,
@@ -623,7 +624,7 @@
       ]
     }
   },
-  "candidateVerified": 389,
+  "candidateVerified": 383,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -4562,11 +4563,12 @@
     },
     {
       "id": "FN081",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-sector-reading.json",
       "proof": "fayo-1149-sector223.json",
       "state": 1,
-      "basis": "仅核已存板块档案读取。冻结卡与原数据采集页核对目录版本和双 503，收盘摘录另按原批次读出 67 只，双宽逐项核对。无采集，不计完整目录或成员关联。"
+      "basis": "仅核已存板块档案读取。冻结卡与原数据采集页核对目录版本和双 503，收盘摘录另按原批次读出 67 只，双宽逐项核对。无采集，不计完整目录或成员关联。",
+      "signoff": "fayo-1149-signoff-17.json"
     },
     {
       "id": "FN082",
@@ -4628,17 +4630,19 @@
     },
     {
       "id": "FN090",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-observe.json",
       "state": 1,
-      "basis": "战法实验台真实采集、保存、页面展示与权限拒绝，100个判据中44可判、56明确缺失"
+      "basis": "战法实验台真实采集、保存、页面展示与权限拒绝，100个判据中44可判、56明确缺失",
+      "signoff": "fayo-1149-signoff-17.json"
     },
     {
       "id": "FN091",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-risk-workflow.json",
       "state": 1,
-      "basis": "双宽原巡检取消、确认与零触发，三条历史报价不作实时判断，不证明通知送达"
+      "basis": "双宽原巡检取消、确认与零触发，三条历史报价不作实时判断，不证明通知送达",
+      "signoff": "fayo-1149-signoff-17.json"
     },
     {
       "id": "FN092",
@@ -4658,10 +4662,11 @@
     },
     {
       "id": "FN094",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-adaptive-report.json",
       "state": 1,
-      "basis": "双身份与双宽度实页回读一份腾讯原档生成的单股报告，未入选、缺四指数、成熟样本为零，拒绝坏档及断线重读"
+      "basis": "双身份与双宽度实页回读一份腾讯原档生成的单股报告，未入选、缺四指数、成熟样本为零，拒绝坏档及断线重读",
+      "signoff": "fayo-1149-signoff-17.json"
     },
     {
       "id": "FN095",
@@ -4817,9 +4822,10 @@
     {
       "id": "FN112",
       "signed": false,
+      "archiveBreadthProof": "fayo-1149-breadth-archive.json",
       "reviewProof": "fayo-1149-breadth156.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原台主源 HTTP 502 时可独立读取 5574 条历史收盘观测，不依赖扫描。待自然盘中真实主源、候选与独立评分同批核对。"
     },
     {
       "id": "FN113",
@@ -8129,6 +8135,7 @@
     {
       "id": "RT071",
       "signed": false,
+      "archiveBreadthProof": "fayo-1149-breadth-archive.json",
       "reviewProof": "fayo-1149-breadth-retry.json",
       "state": 2,
       "basis": "固定范围并发读合并、撤权隔离、断网清旧与重试已核。真实源未取得，待集成复验有效原始分页。"
@@ -8205,18 +8212,20 @@
     },
     {
       "id": "RT080",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-factors-scope.json",
       "state": 1,
-      "basis": "因子计算权限、异常参数、旧范围拒绝与断线重读；未证明调整版本的八格保持未知"
+      "basis": "因子计算权限、异常参数、旧范围拒绝与断线重读；未证明调整版本的八格保持未知",
+      "signoff": "fayo-1149-signoff-17.json"
     },
     {
       "id": "RT081",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-sector153.json",
       "read": "已读取",
       "state": 1,
-      "basis": "仅核板块 GET、POST 路由权限及异常边界。沿用收盘成功读回，匿名只读锁定，错误范围无副作用，编辑断线重试、归档及双宽回读真实 503。完整目录和成员采集仍由 FN081、FN082 单列。"
+      "basis": "仅核板块 GET、POST 路由权限及异常边界。沿用收盘成功读回，匿名只读锁定，错误范围无副作用，编辑断线重试、归档及双宽回读真实 503。完整目录和成员采集仍由 FN081、FN082 单列。",
+      "signoff": "fayo-1149-signoff-17.json"
     },
     {
       "id": "RT082",

@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-17.json': 'b228ea2af2567b6d94c2de9e671b9382ec5ab7c4f9fde5e1d80a81c6db2f49c3',
     'fayo-1149-signoff-16.json': '0c98acb2fc7b033068139fe890f14b7d5dbf2474a4c1f884be0ef4081f3bb667',
     'fayo-1149-signoff-15.json': '3ec42ea8365a2516dc2682efae1c49c82e2711aa717c92d5ddecfc6d76edba1b',
     'fayo-1149-signoff-14.json': 'db22797033dfeded3c36c6f9e915c0bc42c8f9fda956de7dfab03d504dfef5bc',
@@ -2801,6 +2802,16 @@ def build():
             '主源失败时收盘宽度批次或独立时钟不符')
     partial['R10']=file210
     partial['FN112']=breadth156
+    breadth_derived,standalone=receipt('breadth-archive')
+    fallback=standalone['breadth']
+    require(standalone['scan'] is None and standalone['viewerDenied'] and not standalone['notifications']
+            and standalone['primary']['sourceFailed']=='eastmoney-breadth'
+            and standalone['primary']['ok'] is False and standalone['primary']['verifiedLive'] is False
+            and standalone['views']==[dict(width=w,providerReplyReplayed=w==390,transportErrorClears=True) for w in (1440,390)]
+            and fallback['day']=='2026-12-21' and fallback['observed']==fallback['adv']+fallback['flat']+fallback['dec']==5574
+            and fallback['total']==5582 and fallback['quoteAt']<=fallback['knownAt']
+            and all(fallback[k] is False for k in ('canTrade','canNotify','fullMarketVerified')),
+            '无扫描批次时的独立收盘宽度或失败隔离不符')
     file136,d136=receipt('factor-display')
     require(d136['day']==factors['day'] and not d136['notifications']
             and [p['width'] for p in d136['pages']]==[390,1440] and d136['pages'][0]['lostPreflightCleared']
@@ -3333,6 +3344,9 @@ def build():
         if k in ('REVIEW02','REVIEW03','REVIEW04','REVIEW05'):
             entry['recoveredPoolProof']=recovered_file
             entry['recoveredSupplementProof']=continuation_live_file
+        if k in ('FN112','RT071'):
+            require(standalone['archiveSHA256']==continued['marketSHA256'],'收盘名册原件不符')
+            entry['archiveBreadthProof']=breadth_derived
         if k in partial:
             entry['reviewProof']=partial[k]
         if k in cache_business:
@@ -3445,6 +3459,8 @@ def build():
             status, reason = 0, '原 GET 编辑与观看实读，原批次在冻结入口及指定详情页回放。164 只缺涨速未判，过期隐藏，观看无重算入口。仅核读取动作，不认定动量入池或实际命中。'
         elif k=='FN110':
             status, reason = 0, '编辑刷新后同股扫描。腾讯新取与重试、同花顺长窗复用、杉杉股份末日对照独立新浪不复权原档，差异阻断发布。仅核本动作，无实时或全量持久化承诺。'
+        elif k=='FN112':
+            status,reason=1,'原台主源 HTTP 502 时可独立读取 5574 条历史收盘观测，不依赖扫描。待自然盘中真实主源、候选与独立评分同批核对。'
         elif k=='RT071':
             filename,attempt=receipt('breadth-retry')
             require(attempt['anonymousDenied'] and attempt['viewerDenied'] and attempt['notifications']==0

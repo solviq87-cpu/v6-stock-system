@@ -2,7 +2,7 @@ import {archiveMatches,emptyArchiveMatches} from './observation-archive.mjs';
 import {checkLedgerReceipt} from './ledger-receipt.js';
 import {createCommandSelection} from './command-selection.mjs';
 import {labelUrl,labelFacts} from './close-labels.mjs';
-import {checkSectorPage,sectorFacts,matchedCloseMarket} from './close-scan-panel.mjs';
+import {checkSectorPage,sectorFacts,researchBreadthScope} from './close-scan-panel.mjs';
 import {createResearchReplay,replayTime,createEvidenceGapPanel} from './evidence-workbench.mjs';
 import {renderStrategyComparison,evidenceCoverageMeter,researchDisplayPhase} from './strategy-comparison-view.mjs';
 import {projectSixPatternReadout} from './native-pattern-readout.mjs';
@@ -521,17 +521,16 @@ function desk(ctx){
   w.action('运行决策链',async()=>request(ctx,'/api/research/decision-pipeline',await decisionPayload()),{kind:'primary',archive:'decision',clearOnRead:true});
   w.action('只看公开市场交集',async()=>request(ctx,'/api/research/live-market',await decisionPayload()),{clearOnRead:true});
   w.action('读取市场宽度',async({signal})=>{
-    const initial=matchedCloseMarket(ctx.state)?.snapshotId;
+    const initial=researchBreadthScope(ctx.state)?.key;
     try{return await request(ctx,'/api/research/eastmoney-breadth',{},signal);}
     catch(error){
-      const meta=matchedCloseMarket(ctx.state);
+      const meta=researchBreadthScope(ctx.state);
       if(error?.body?.sourceFailed!=='eastmoney-breadth'||error.status!==200||
-         !initial||meta?.snapshotId!==initial)throw error;
-      return {issue:error.message,close:ctx.state.localCloseBreadth,snapshotId:initial};
+         !ctx.canEdit||!initial||meta?.key!==initial)throw error;
+      return {issue:error.message,close:meta.close,snapshotId:meta.snapshotId};
     }
   },{clearOnRead:true,scopeKey:()=>{
-    const meta=matchedCloseMarket(ctx.state);
-    return meta&&ctx.canEdit?JSON.stringify([meta.snapshotId,meta.market,ctx.state.sessionRole]):null;
+    return ctx.canEdit?researchBreadthScope(ctx.state)?.key:null;
   },resultIssue:r=>r.issue||null,render:r=>{
     if(!r.close)return renderReport(r,ctx);
     const b=r.close;
@@ -539,7 +538,7 @@ function desk(ctx){
       n('p','仅供历史核对，未取得本次东方财富快照，不参与盘中判断。','fy-note'),
       facts([['来源',b.source],['范围',b.scope],['名册',b.total],['有量样本',b.observed],
         ['上涨',b.adv],['平盘',b.flat],['下跌',b.dec],['行情时间',clock(b.quoteAt)],
-        ['证据可知时间',clock(b.knownAt)],['收盘批次',r.snapshotId]]));
+        ['证据可知时间',clock(b.knownAt)],['收盘批次',r.snapshotId??'尚无策略扫描批次']]));
   }});
   root.append(w.body);
   const observed=importEvidence('市场观测证据',1024*1024);

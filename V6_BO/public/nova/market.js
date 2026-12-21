@@ -9,7 +9,7 @@ import {computeOscillators} from './muse-oscillators.mjs';
 import {stockCloseBinding,closeStockUrl,checkCloseStock,checkStockMarks} from './stock-close-binding.mjs';
 import {createPoolEvidence,originalRules,ruleCard} from './pool-evidence.mjs';
 import {mountFourteen} from './close-fourteen.mjs';
-import {retainedReviewUrl,checkedPage,closeUrl,digestUrl,digestFacts,bindScan,quantResearchClock,matchScopeText,reconciledQuantStages,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,sectorFacts,scanFacts,scanOmissionFacts} from './close-scan-panel.mjs';
+import {verifiedArchiveBreadth,retainedReviewUrl,checkedPage,closeUrl,digestUrl,digestFacts,bindScan,quantResearchClock,matchScopeText,reconciledQuantStages,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,sectorFacts,scanFacts,scanOmissionFacts} from './close-scan-panel.mjs';
 import {writeWatch,validWatchList} from './account-write.mjs';
 import {SCAN_STAGE_LABELS as stages} from './producer-review-contract.mjs';
 import {historicalCandleChart as chart} from './historical-candle-chart.mjs';
@@ -413,13 +413,7 @@ function sessionDistribution(state,day,live=true){
   return currentDistribution(state.marketDistribution,today,now);
  const native=closeDistribution(state.marketRecovery,day,now);
  if(native||liveMarket(state))return native;
- const local=state.localCloseBreadth;
- return local?.kind==='local-close-breadth'&&local.day===day&&day===closeSessionDay(state)&&
-  local.canTrade===false&&local.canNotify===false&&local.fullMarketVerified===false&&
-  [local.adv,local.dec,local.flat,local.observed,local.total].every(n=>Number.isSafeInteger(n)&&n>=0)&&
-  local.adv+local.dec+local.flat===local.observed&&local.observed>0&&local.observed<=local.total&&
-  local.quoteAt>=Date.parse(day+'T15:00:00+08:00')&&local.quoteAt<Date.parse(day+'T15:00:00+08:00')+9*3600000&&
-  local.knownAt>=local.quoteAt&&local.knownAt<=now?local:null;
+ return day===closeSessionDay(state)?verifiedArchiveBreadth(state,day,now):null;
 }
 export function distributionPanel(state,requestedDay){
  const day=requestedDay||closeSessionDay(state)||state.marketRecovery?.referenceDay;

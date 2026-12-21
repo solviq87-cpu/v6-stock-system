@@ -10,6 +10,29 @@ export function retainedReviewUrl(day,view){
     !Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day)throw Error('复盘日期或视图不合法');
  return '/api/close-review-evidence?view='+view+'&retained=1&date='+day;
 }
+// Distribution and research share the archive checks. No strategy authority
+// is implied by a complete daily roster or by a partial set of observations.
+export function verifiedArchiveBreadth(state,day,now=Date.now()){
+ const local=state.localCloseBreadth;
+ return local?.kind==='local-close-breadth'&&local.day===day&&[local.quoteAt,local.knownAt].every(Number.isSafeInteger)&&
+  local.canTrade===false&&local.canNotify===false&&local.fullMarketVerified===false&&
+  [local.adv,local.dec,local.flat,local.observed,local.total].every(n=>Number.isSafeInteger(n)&&n>=0)&&
+  local.adv+local.dec+local.flat===local.observed&&local.observed>0&&local.observed<=local.total&&
+  local.quoteAt>=Date.parse(day+'T15:00:00+08:00')&&local.quoteAt<Date.parse(day+'T15:00:00+08:00')+9*3600000&&
+  local.knownAt>=local.quoteAt&&local.knownAt<=now?local:null;
+}
+export function researchBreadthScope(state){
+ const day=state?.closeSession?.day;
+ if(!closed(state)||state.trading===true||state.closeSession?.archiveOnlyRead!==true||
+    state.sessionRole!=='edit'||!/^\d{4}-\d{2}-\d{2}$/.test(day))return null;
+ const close=verifiedArchiveBreadth(state,day);
+ if(!close||!close.source||!close.scope)return null;
+ const scan=matchedCloseMarket(state);
+ if(state.closeScan&&!scan||state.closeInputGap&&!matchedMarket(state,close,state.closeInputGap))return null;
+ const snapshotId=scan?.snapshotId??null;
+ return {close,snapshotId,key:JSON.stringify([day,snapshotId,close.source,close.scope,
+  close.quoteAt,close.knownAt,close.total,close.observed,close.adv,close.dec,close.flat])};
+}
 export function matchedCloseMarket(state, market=state?.localCloseBreadth){
  return matchedMarket(state,market,state?.closeScan);
 }
