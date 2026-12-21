@@ -1025,7 +1025,8 @@ function observationSummary(input){
      c.sameDay+c.late+c.missing!==input.bars)return '待核验';
   return '当日收盘后 '+c.sameDay+' 根 · 后补 '+c.late+' 根 · 缺失 '+c.missing+' 根';
 }
-function checkScanReceipt(data,provenance,codes,stocks=null){
+function checkScanReceipt(data,provenance,codes,upload=null){
+  const stocks=upload?.stocks;
   const inputs=data?.cacheEvidence,items=data?.result?.items;
   const symbols=arr(inputs).map(row=>row?.symbol);
   const skipped=stocks?[]:data?.skipped;
@@ -1053,11 +1054,21 @@ function checkScanReceipt(data,provenance,codes,stocks=null){
     items.some(({strategy:s})=>s&&(s.configHash!==binding.configHash||s.version!==binding.version))))
     throw Error('扫描回执混用了不同策略版本或参数，请重新读取。');
   if(stocks&&stocks.some(stock=>{
-    const item=inputs.find(row=>row.symbol===(stock.symbol||stock.code));
-    return !item||item.provider!==stock.feed?.source||item.observedAt!==stock.feed?.timestamp||
+    const symbol=stock.symbol||stock.code,last=stock.bars.at(-1);
+    const item=inputs.find(row=>row.symbol===symbol),row=items.find(r=>r.symbol===symbol);
+    const basis=[...new Set([stock,upload,...stock.bars].flatMap(r=>
+      [r.priceBasis,r.adjust,r.adjustment,r.priceAdjustment?.mode]).filter(v=>typeof v==='string')
+      .map(v=>['qfq','hfq','unadjusted'].includes(v)?v:'未知'))].join(' / ')||null;
+    const proof=row?.patterns?.inputs;
+    return !item||!row||item.provider!==stock.feed?.source||item.observedAt!==stock.feed?.timestamp||
        item.bars!==stock.bars.length||item.from!==(stock.bars[0].date??'未知')||
-       item.to!==(stock.bars.at(-1).date??'未知');
-  }))throw Error('扫描回执的原始价格观察范围或接收时间不一致。');
+       item.to!==(last.date??'未知')||item.priceBasis!==basis||
+       !Number.isSafeInteger(data.result.asOf)||item.observedAt>data.result.asOf||
+       row.quality?.timestamp!==item.observedAt||row.quality.source!==item.provider||
+       (row.quality.barDate??null)!==(last.date??null)||(row.patternDate??null)!==(last.date??null)||
+       row.patterns!=null&&(row.patterns.symbol!==symbol||!proof||
+         (proof.end??null)!==(last.date??null)||proof.close!==last.close);
+  }))throw Error('导入扫描回执与原始日线不符，请核对来源、日期、接收时间、复权口径和收盘价。');
   return data;
 }
 
@@ -1095,7 +1106,7 @@ function backtestBench(ctx,experimentsOnly){
     if(!turn.current())return;
     const payload=i.history||i;
     const data=await request(ctx,'/api/research/scan',payload,turn.signal);
-    checkScanReceipt(data,'user-uploaded-unverified',payload.stocks.map(stock=>stock.symbol||stock.code),payload.stocks);
+    checkScanReceipt(data,'user-uploaded-unverified',payload.stocks.map(stock=>stock.symbol||stock.code),payload);
     if(archive){
       const row=data.result.items[0],proof=row?.patterns?.inputs;
       if(data.cacheEvidence[0]?.priceBasis!=='unadjusted'||!hasPatternBasis(row)||row.patternDate!==archive.tradeDate||

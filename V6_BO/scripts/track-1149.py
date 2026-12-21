@@ -2922,6 +2922,19 @@ def build():
                 and p['score']==0 and p['ledgerPostsWithoutHistory']==0 and '逐日ST' in p['strictRefusal']
                 and p['funnel']['total']==1 and p['funnel']['remaining']==0 for p in observation_run['pages']),
             '收盘观察复核与历史回测边界不符')
+    import_file,import_run=receipt('import-scan')
+    uploads=import_run['views']
+    require(import_run['source']=='sina' and import_run['sha256']=='f6cb1bf0216053e28d83d8d4135229d6688fd3bffcf80a42f0e7681f348794b8'
+            and import_run['denied']==['anonymous','view'] and import_run['verifiedLive'] is False
+            and import_run['notifications']==0 and [(v['width'],v['rejected']) for v in uploads]==[
+                (390,['barDate','close']),(1440,['timestamp','priceBasis'])]
+            and uploads[0]['measures']==uploads[1]['measures'] and all(v['recovered'] is True and
+                v['input']==dict(symbol='600884',provider='imported',observedAt=1797854507253,
+                    priceBasis='unadjusted',bars=120,**{'from':'2026-06-29','to':'2026-12-21'},
+                    firstObservations=dict(sameDay=0,late=0,missing=120))
+                and v['measures']['end']=='2026-12-21' and v['measures']['close']==9.84
+                and math.isclose(v['measures']['ma20'],9.4645) for v in uploads),
+            '导入扫描范围、价格、日期、接收时点、权限与重试恢复不符')
     partial.update(dict.fromkeys(['FN103','FN104'],observation_file))
     file213,d213=receipt('recess213')
     require(d213['live'] is False and d213['archive'] is None and d213['recovered']==c197['stockSnapshotVersion']
@@ -3571,6 +3584,9 @@ def build():
                     and attempt['isolatedTest']['upstreamCallsBeforeRetry']==1,'市场宽度断网、权限或并发回执不符')
             entry['reviewProof']=filename
             status, reason = 1, '固定范围并发读合并、撤权隔离、断网清旧与重试已核。真实源未取得，待集成复验有效原始分页。'
+        elif k=='FN103':
+            entry['importScanProof']=import_file
+            status, reason = 1, '历史实验导入扫描已核 600884 未复权 120 根、双宽度四类错配拦截和重试。待冻结入口集成、逐日首次可知及历史证券状态，不外推历史可成交。'
         elif k in ('REPORT03','REPORT04'):
             entry['reviewProof']=export_file
             status, reason = 1, '已接原始卡片与读写字段、单轮和累计差异、正式批次及原件提交索引。待最终产品回归后按受测版本集成核对。'
