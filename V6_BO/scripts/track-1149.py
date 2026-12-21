@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-30.json': '6de87d199b6ab5e59ccce195402228d01d06cafe231ac90dd280e1a3ad2f9ef8',
     'fayo-1149-signoff-29.json': '179f015ce633131eb3b6fd59fbf332ce2d44929e31de4bda6eb083de2c62b991',
     'fayo-1149-signoff-28.json': '51e7a3148aa511c629fa2935888b1d8935c8dcd3fed7890bd813b2dcfc7befcd',
     'fayo-1149-signoff-27.json': '986b8e86c407ba5f0645f48da3ec08aabd1401d5a08a14450f36cb0feef44507',
@@ -2573,7 +2574,28 @@ def build():
             and {(v['role'],v['width'],v['kind'],v['checked']) for v in upgrade['views']}==
                 {(role,width,kind,total) for role,width in [('edit',1440),('view',390)]
                   for kind,total in [('matches',13),('scores',25)]},'升级候选业务或权限回归不一致')
+    chain_file,chain=receipt('update-chain')
+    first,rollback,last=chain['steps']
+    require(chain['controllerSHA256']=='32b380aaa7b3178c4986cd10784b962f3090797dad0ef84a3e8e37a14f884690'
+            and not chain['windows'] and not chain['production'] and first['from']==chain['initial']
+            and first['attempt']==rollback['from']==last['from']==rollback['receipt']['installedSha']
+            and rollback['attempt']==last['attempt'] and rollback['phase']=='rolled-back'
+            and rollback['receipt']['code']=='exercise-failure' and rollback['receipt']['rollback']=='restored-previous-executable'
+            and len({x['privateHash'] for x in chain['steps']})==1
+            and all(x['healthy'] and x['served']==410 and x['historyCount']==27 for x in chain['steps'])
+            and {'config.json','paper.json','learn_history.json','stats.json'}<=set(chain['privateFiles']),
+            '连续更新失败恢复、资源或历史缓存不符')
+    for step in (first,last):
+        record=step['receipt']
+        _,replayed=receipt('upgrade-'+step['attempt'][:8])
+        a,b=replayed['packages']
+        require(step['phase']=='completed' and record['backupVerified'] and record['restoreRehearsed']
+                and record['previousSha']==step['from']==a['sha'] and record['installedSha']==step['attempt']==b['sha']
+                and record['packageHash']==b['sha256'] and a['replaySha256']==b['replaySha256']
+                and a['permissions']==b['permissions'] and replayed['baselineHash']==upgrade['baselineHash'],
+                '连续更新版本记录或行情回放不符')
     for ids,file,reason in [
+        (['SYS34'],chain_file,'隔离本机三版本连续更新，第二次切换验后注入失败回退并重试。原启动器、版本回执、双入口及 410 项资源、私有状态和 27 份真实日线逐次核对。非生产或 Windows 实机。'),
         (['SYS32'],upgrade_file,'相邻候选包逐文件验源后隔离启动，按同批原件核对界面、字段、六条件和评分接口。仅原历史样本，未作全套最终回归。'),
         (['SITE05'],site_file,'私有端口已核对非回环入口与来源拒绝。实际包双目录验证首次设置、重启登录、命中六项依据、K 线和返回。未使用云端用户身份，未签外部现场。'),
         (['R10'],file210,'同日原始行情与公开档案，隔离自选按昨收设置条件。双角色核对当前和查档，编辑端 35 只、查看端 34 只。同股双来源与仅私密股分离，四个私密原号均未向查看端输出。未发通知，非自然盘中实测。'),

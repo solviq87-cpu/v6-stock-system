@@ -279,8 +279,12 @@ async function installedAssets(root, candidate, deps = {}) {
   requireThat(status.code === 'running' && status.health && status.sourceSha === candidate.sha, 'candidate-post-start-unhealthy');
   const processFile = readJson(path.join(root, 'run/process.json'));
   const publicRoot = path.join(root, 'app/public');
-  const native = fs.existsSync(path.join(publicRoot, 'nova/index.html'));
-  const entries = native ? [['/', 'nova/index.html'], ['/m', 'nova/index.html']] : [['/', 'index.html'], ['/m', 'mobile.html']];
+  // The compatibility index remains on disk. Pin both routes to the
+  // actual packaged entry before looking at any HTTP response.
+  const manifest = readJson(path.join(root, 'source-manifest.json'));
+  const native = ['nova/tianshu.html', 'nova/index.html'].find(name =>
+    manifest.files.some(file => file.path === 'public/' + name));
+  const entries = native ? [['/', native], ['/m', native]] : [['/', 'index.html'], ['/m', 'mobile.html']];
   const documents = [];
   for (const [url, file] of entries) {
     const expected = bytes(path.join(publicRoot, file));
@@ -291,7 +295,6 @@ async function installedAssets(root, candidate, deps = {}) {
   const resources = [...documents.join('\n').matchAll(/(?:src|href)="(\/(?:assets|nova)\/[^"?#]+)(?:\?[^"#]*)?"/g)].map(match => match[1]);
   if (native) {
     // Include lazy modules and transitive imports, even before their view opens.
-    const manifest = readJson(path.join(root, 'source-manifest.json'));
     for (const file of manifest.files) if (/^public\/nova\/[a-z0-9.-]+$/.test(file.path)) resources.push('/' + file.path.slice('public/'.length));
     resources.push('/sw.js', '/manifest.json', '/assets/model-library-catalog.json');
   }

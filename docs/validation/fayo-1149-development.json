@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 624,
+  "signed": 625,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-30.json": "6de87d199b6ab5e59ccce195402228d01d06cafe231ac90dd280e1a3ad2f9ef8",
     "fayo-1149-signoff-29.json": "179f015ce633131eb3b6fd59fbf332ce2d44929e31de4bda6eb083de2c62b991",
     "fayo-1149-signoff-28.json": "51e7a3148aa511c629fa2935888b1d8935c8dcd3fed7890bd813b2dcfc7befcd",
     "fayo-1149-signoff-27.json": "986b8e86c407ba5f0645f48da3ec08aabd1401d5a08a14450f36cb0feef44507",
@@ -34,9 +35,9 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 624,
+    "正式签收": 625,
     "候选完成": 324,
-    "已完成开发、等待集成": 108,
+    "已完成开发、等待集成": 107,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 101,
     "外部条件阻断": 64
@@ -49,8 +50,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 948,
-    "已完成开发、等待集成": 108,
+    "已完成开发及验证": 949,
+    "已完成开发、等待集成": 107,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 101,
     "外部条件阻断": 64
@@ -315,7 +316,6 @@
         "SYS22",
         "SYS28",
         "SYS30",
-        "SYS34",
         "SYS44",
         "SYS49"
       ],
@@ -9866,10 +9866,12 @@
     },
     {
       "id": "SYS34",
-      "signed": false,
-      "state": 2,
-      "basis": "原代码完整待集成",
-      "cacheInheritanceProof": "fayo-1149-cache-inheritance.json"
+      "signed": true,
+      "proof": "fayo-1149-update-chain.json",
+      "state": 1,
+      "basis": "隔离本机三版本连续更新，第二次切换验后注入失败回退并重试。原启动器、版本回执、双入口及 410 项资源、私有状态和 27 份真实日线逐次核对。非生产或 Windows 实机。",
+      "cacheInheritanceProof": "fayo-1149-cache-inheritance.json",
+      "signoff": "fayo-1149-signoff-30.json"
     },
     {
       "id": "SYS35",
