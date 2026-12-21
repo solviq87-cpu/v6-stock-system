@@ -59,4 +59,12 @@ function review(scan,archive,now=Date.now()){
   themeComparison:themeComparison(today,prior),strongPositiveRate:rate,cycle:{stage:cycle.stage,tone:cycle.tone},timing,evidence,
   note:'仅按收盘原档复算情绪与择时，未恢复盘中精选或预选名单。'};
 }
-module.exports={review};
+function priorSealReceipt(archive,previous,day,now){
+ const state=archive?.state,receipt=archive?.readReceipt;
+ if(!tradeDay(day)||!tradeDay(previous)||nextDay(previous)!==day||!archive?.ok||state?.scope!=='live'||
+   !Array.isArray(state.market)||!validHash(receipt?.sha256)||state.revision!==receipt.revision)return null;
+ const pool=sealed(state,previous,now);
+ return pool?{codes:pool.sealed.map(r=>r.code),day:previous,knownAt:pool.knownAt,scope:pool.scope,
+   source:pool.source,sha256:receipt.sha256}:null;
+}
+module.exports={review,priorSealReceipt};

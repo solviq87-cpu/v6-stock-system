@@ -167,15 +167,16 @@ function emUrl(day,kind){
     dpt:'wz.ztzt',Pageindex:'0',pagesize:'1000',sort:kind==='down'?'fund:asc':'zs:desc',date:day.replaceAll('-','')});
 }
 async function requestText(url){return (await requestResearchBytes(url,{timeoutMs:4500})).raw.toString('utf8');}
+async function fetchVerifiedThsBook(day){
+  const first=JSON.parse(await requestText(thsUrl(day,1)));
+  const pages=[first],n=first?.data?.page?.count;
+  if(!count(n)||n>10||asDay(first.data.date)!==day)return;
+  for(let i=2;i<=n;i++)pages.push(JSON.parse(await requestText(thsUrl(day,i))));
+  return thsBook(pages,day);
+}
 function defaults(clock,archive){
   return {
-    async ths(day){
-      const first=JSON.parse(await requestText(thsUrl(day,1)));
-      const pages=[first],n=first?.data?.page?.count;
-      if(!count(n)||n>10||asDay(first.data.date)!==day)return;
-      for(let i=2;i<=n;i++)pages.push(JSON.parse(await requestText(thsUrl(day,i))));
-      return thsBook(pages,day);
-    },
+    ths:fetchVerifiedThsBook,
     async agu(day){return aguBook(await requestText('https://agu-app.com/daily/'+day),day,clock());},
     async ladder(day){const page=await require('./dabanke-requests').fetchDabankePage('https://www.dabanke.com/index-'+day.replaceAll('-','')+'.html');return ladderChanges(page.raw.toString('utf8'),day,page.receivedAt??clock());},
     async east(day,kind){
@@ -406,4 +407,4 @@ function createMarketBackfill({previousTradeDay,clock=Date.now,providers={},arch
     return {rows,evidence,missing,sources:[...sources,...failures.values()]};
   };
 }
-module.exports={tags,emUrl,createMarketBackfill,thsBook,aguBook,ladderChanges};
+module.exports={fetchVerifiedThsBook,tags,emUrl,createMarketBackfill,thsBook,aguBook,ladderChanges};

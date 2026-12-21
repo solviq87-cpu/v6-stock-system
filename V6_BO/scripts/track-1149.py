@@ -1984,8 +1984,24 @@ def build():
                 and sum(a188['screening'].values())+16==a188['totalScanned']==4605 and not a188['completeForScope']
                 and all('非即时确认' in v and '评分依据不完整' in v and '未计分' in v and '风险与观察' in v
                     and '板块「未知」未进入' not in v for v in r['text'].values()),'竞价双路径依据、排除和风险不符')
+    file189,d189=receipt('short189')
+    require(d189['viewerDenied'] and d189['archiveUnchanged'] and [r['width'] for r in d189['rows']]==[1440,390]
+            and d189['rows'][0]['data']['evidence']==d189['rows'][1]['data']['evidence'],'短线只读权限、原档或批次不符')
+    for r in d189['rows']:
+        result189=r['data']
+        e189=result189['evidence']
+        require(e189['priorDay']=='2026-12-18' and e189['day']=='2026-12-21'
+                and e189['source']=='同花顺涨停聚焦' and e189['scope']=='同花顺沪深主板、创业板和科创板池'
+                and e189['priorKnownAt']<=e189['receivedAt']<=result189['generatedAt']<=r['at']
+                and len(set(e189['continued']))==8 and e189['priorCount']==50 and e189['currentCount']==53
+                and result189['strongPositiveRate']==8/50 and result189['cycle']['stage']=='修复期'
+                and not result189['candidates'] and result189['screening']['unjudged'] is None
+                and result189['timing']['pass'] is None and result189['canTrade'] is result189['canNotify'] is False
+                and all(v in r['text'] for v in [*e189['continued'],'连续 8 只','16.00%','修复期','入选数量待核验',
+                    '未取得连续至今日的上证指数日线']),'短线读取不能以不同口径代替原档或以缺证作零值')
     batch={}
     for ids,file,reason in [
+        (['FN008'],file189,'短线速览双宽编辑实读并核对同花顺连续封板 8/50、当期 53、修复期、指数和名单缺证提示。查看端被拒。仅确认读操作，短线信号及名单另计。'),
         (['POOL03'],file188,'竞价双身份双路径同批 16 只逐只开盘证据、评分缺项和排除核对。727 只未判定，不计作已排除。'),
         (['POOL21'],file188,'封板前哨原批 36 只，首封前留档 6 只，21 条可见明细逐项核对风险，验证两个入口和查看端权限。结合原始首封时钟回执，仅确认留档展示。'),
         (['POOL11'],file187,'两身份从目录与聚合页进入同一真实快照，共九页逐只核对 429 只行情、430 条命中依据及风险提示。排除与未判定分列，未认证全条件或实时确认。'),
@@ -2592,6 +2608,7 @@ def build():
     partial.update(dict.fromkeys(['FD209','POOL03'],file183))
     partial.update(dict.fromkeys(['FD191','POOL02'],file186))
     partial.update(dict.fromkeys(['FD243','FD244','FD251','FD252','POOL20'],file185))
+    partial.update(dict.fromkeys(['POOL22','FD116'],file189))
     refs = reference_index(tasks)
     original_fields, original_routes, _ = evidence(tasks, report, dict(day=report['closeScan']['day'],routes={},fields=[]))
     result = []

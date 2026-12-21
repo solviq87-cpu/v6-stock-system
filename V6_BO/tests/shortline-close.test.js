@@ -62,3 +62,38 @@ test('rankings reject foreign symbols and withhold conflicting heights independe
  groups.themes[0].codes=['000001'];
  assert.equal(rankedReview(pair),null);
 });
+
+test('intraday feedback binds consecutive complete THS receipts and never substitutes a missing denominator',()=>{
+ const {shortlineResult}=require('../_shortline');
+ const {priorSealReceipt}=require('../src/server/shortline-close');
+ const [,archive]=input();
+ const at=Date.parse(day+'T10:10:00+08:00');
+ archive.state.market[0].structurePools[0].knownAt=at-86400000+6*3600000;
+ const prior=priorSealReceipt(archive,priorDay,day,at);
+ const seal={scope:prior.scope,source:prior.source,tradeDate:day,totalCount:1,complete:true,
+   records:[{symbol:'600000',lastSealTime:'10:00:00'}]};
+ const read=(extra={},time=at)=>shortlineResult({},day,prior,{pool:{receivedAt:time,value:{sealed:{...seal,...extra}}}},at);
+ assert.equal(read().strongPositiveRate,1);
+ assert.equal(read({records:[{symbol:'600001',lastSealTime:'10:00:00'}]}).strongPositiveRate,0);
+ for(const extra of [{scope:'other'},{source:'eastmoney'},{tradeDate:priorDay},{complete:false},{totalCount:2},
+   {totalCount:2,records:[...seal.records,...seal.records]},{records:[{symbol:'600000',lastSealTime:'10:11:00'}]}]){
+   assert.equal(read(extra).strongPositiveRate,null);assert.equal(read(extra).cycle.stage,null);
+ }
+ assert.equal(read({},at-600001).strongPositiveRate,null);
+ assert.equal(read().screening.excluded,null);
+ assert.equal(priorSealReceipt(archive,'2026-12-16',day,at),null);
+});
+test('shortline ties quotes and board heights to a published shortlist and rejects a broken index window',()=>{
+ const {shortlineResult}=require('../_shortline');
+ const [scan]=input(),at=Date.parse(day+'T10:10:00+08:00');
+ const quote={code:'600000',price:10,name:'sample',pct:3,quoteAt:at-1000,receivedAt:at-500,
+   tradeDate:day,quoteSource:'tencent',quoteMode:'public-live-unverified',canTrade:true};
+ const state={stocks:[quote],stocksAt:at-400,stocksVersion:'a'.repeat(64),candidatePool:[{code:quote.code,boards:1,score:70}],
+   candidateScanReceipt:{receivedAt:at-400,finishedAt:at-200,snapshotVersion:'a'.repeat(64)}};
+ const index={receivedAt:at,source:'sina-index',value:scan.benchmark.records.map(r=>({date:r.tradeDate,close:r.shanghaiClose}))};
+ const read=()=>shortlineResult(state,day,null,{index},at);
+ assert.equal(read().candidates[0].price,10);assert.equal(read().timing.pass,false);
+ index.value[2]=index.value[0];assert.equal(read().timing.pass,null);
+ state.candidatePool[0].boards=null;assert.equal(read().screening.unjudged,1);
+ state.stocksVersion='c'.repeat(64);assert.equal(read().screening.bound,false);
+});

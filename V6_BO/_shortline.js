@@ -8,45 +8,22 @@
 // 数据来源：复用现有 S.ztPool / S.klines + 同花顺直连渠道（实时，免 em 慢链）。
 // ============================================================
 
-const https = require('https');
-
-// 同花顺直连（实时渠道，带超时）：历史涨停池，用于强势股反馈率
-function httpGetJson(url, timeoutMs = 3000) {
-  return new Promise((resolve) => {
-    const req = https.get(url, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36',
-        'Referer': 'https://data.10jqka.com.cn/datacenterph/limitup/limtupInfo.html',
-      },
-      timeout: timeoutMs,
-    }, (res) => {
-      let data = '';
-      res.on('data', c => data += c);
-      res.on('end', () => {
-        try { resolve(JSON.parse(data)); } catch (e) { resolve(null); }
-      });
-    });
-    req.on('timeout', () => { req.destroy(); resolve(null); });
-    req.on('error', () => resolve(null));
-  });
+const {aShareCalendarDate}=require('./src/core/a-share-calendar');
+const {nextDay,tradeDay}=require('./src/core/learning-outcome-integrity');
+const {BASE_QUOTE_MAX_AGE_MS}=require('./src/core/quote-observation-view');
+async function fetchThsPool(date){
+  const day=String(date).replace(/^(\d{4})(\d\d)(\d\d)$/,'$1-$2-$3');
+  if(!tradeDay(day))return null;
+  const book=await require('./src/research/shortline-market-backfill').fetchVerifiedThsBook(day);
+  return book?.sealed.records.map(r=>({code:r.symbol,name:r.name}))??null;
 }
-
-// 同花顺涨停池（date=YYYYMMDD），返回 [{code, boards}]
-async function fetchThsPool(date) {
-  const F = '199112,10,9001,330323,330324,330325,133971,133970,1968584,3475914,9002,330329';
-  const url = `https://data.10jqka.com.cn/dataapi/limit_up/limit_up_pool?page=1&limit=200&field=${F}&date=${date}`;
-  const d = await httpGetJson(url, 3000);
-  if (!d || d.status_code !== 0 || !d.data) return null;
-  const info = d.data.info || [];
-  return info.map(it => ({ code: it.code, name: it.name }));
-}
-
-// 新浪日K（实时渠道，带超时）：用于趋势择时（指数20日线）
-async function fetchSinaKline(symbol, count = 30) {
-  const url = `https://quotes.sina.cn/cn/api/json_v2.php/CN_MarketDataService.getKLineData?symbol=${symbol}&scale=240&ma=no&datalen=${count}`;
-  const d = await httpGetJson(url, 3000);
-  if (!Array.isArray(d) || !d.length) return null;
-  return d.map(it => ({ close: parseFloat(it.close) }));
+async function fetchSinaKline(symbol,count=30){
+  if(symbol!=='sh000001'||!Number.isSafeInteger(count)||count<21||count>250)return null;
+  const url='https://quotes.sina.cn/cn/api/json_v2.php/CN_MarketDataService.getKLineData?symbol='+symbol+'&scale=240&ma=no&datalen='+count;
+  const {raw}=await require('./src/core/research-curl-bytes').requestResearchBytes(url,{timeoutMs:3500});
+  const rows=JSON.parse(raw.toString('utf8'));
+  if(!Array.isArray(rows)||rows.length<21)return null;
+  return rows.map(r=>({date:r?.day,close:/^\d+(?:\.\d+)?$/.test(String(r?.close))?Number(r.close):null}));
 }
 
 /**
@@ -102,91 +79,119 @@ function trendTiming(idxKlines) {
  * @param {Object} S 全局状态
  * @param {string} stage 情绪周期阶段
  */
-function shortlineCandidates(S, stage) {
-  // 优先精选池 candidatePool，其次当日预选 preselect.items
-  let pool = [];
-  if (Array.isArray(S.candidatePool) && S.candidatePool.length) {
-    pool = S.candidatePool;
-  } else if (S.preselect && Array.isArray(S.preselect.items)) {
-    pool = S.preselect.items;
-  } else if (Array.isArray(S.preselect)) {
-    pool = S.preselect;
+function shortlineCandidates(S,stage,day,now){
+  const receipt=S.candidateScanReceipt;
+  const primary=Array.isArray(S.candidatePool)&&S.candidatePool.length;
+  const pool=primary?S.candidatePool:S.preselect?.items;
+  const binding=primary?receipt:S.preselect;
+  const result={candidates:[],excluded:null,unjudged:null,source:null,bound:false};
+  if(!Array.isArray(pool)||!pool.length||!binding||!Number.isSafeInteger(binding.finishedAt)||
+    binding.finishedAt>now||binding.finishedAt<S.stocksAt||binding.receivedAt!==S.stocksAt||
+    !Number.isSafeInteger(S.stocksAt)||aShareCalendarDate(S.stocksAt)!==day||now-S.stocksAt>BASE_QUOTE_MAX_AGE_MS||
+    binding.snapshotVersion!==S.stocksVersion||!/^[a-f0-9]{64}$/.test(S.stocksVersion||'')||
+    !Array.isArray(S.stocks))return result;
+  const quotes=new Map();
+  for(const q of S.stocks)if(q?.code)quotes.set(q.code,quotes.has(q.code)?null:q);
+  const {baseQuoteEligibility}=require('./src/core/quote-observation-view');
+  const seen=new Set();
+  Object.assign(result,{bound:true,excluded:0,unjudged:0,source:primary?'candidatePool':'preselect'});
+  result.snapshotVersion=S.stocksVersion;
+  result.stockSnapshotAt=S.stocksAt;
+  for(const row of pool){
+    const q=quotes.get(row?.code);
+    if(!q||!/^\d{6}$/.test(q.code)||seen.has(q.code)||!baseQuoteEligibility(q,now).screeningEligible||
+       q.receivedAt>S.stocksAt||row.blocked===true||row.suspended===true||q.suspended===true){
+      result.unjudged++;continue;
+    }
+    seen.add(q.code);
+    const value=row.boards??row.lianban;
+    const boards=Number.isSafeInteger(value)&&value>=0?value:null;
+    if(stage==='亢奋期'||stage==null){
+      if(boards==null||stage==null&&boards>=3){result.unjudged++;continue;}
+      if(boards>=3){result.excluded++;continue;}
+    }
+    if(result.candidates.length<10)result.candidates.push({code:q.code,name:q.name,price:q.price,pct:q.pct,
+      quoteAt:q.quoteAt,receivedAt:q.receivedAt,quoteSource:q.quoteSource,tradeDate:day,boards,
+      score:Number.isFinite(row.score)?row.score:null,prob:Number.isFinite(row.prob)?row.prob:null,
+      sector:row.sector||row.industry||'',reason:row.reason||row.why||'',
+      canNotify:false,canTrade:false,selectionRisk:'短线研究观察，需独立核价和风险复核。'});
   }
-  // 字段适配（code/name/score/pct/prob 等）
-  let items = pool.map(s => ({
-    code: s.code,
-    name: s.name,
-    score: s.score != null ? s.score : (s.prob != null ? s.prob : null),
-    pct: s.pct,
-    sector: s.sector || s.industry || "",
-    reason: s.reason || s.why || "",
-    boards: s.boards || s.lianban || 0,
+  return result;
+}
+
+// A read can share public market inputs, never another request's shortlist.
+let latest;
+async function indexObservation(em,day){
+  const {fetchKlineTx}=em||{};
+  if(typeof fetchKlineTx==='function'){
+    try{
+      const snapshot=await fetchKlineTx('1.000001',30);
+      if(snapshot?.indexCode==='1.000001'&&snapshot.src==='tx'&&snapshot.adjust==='unadjusted'&&
+         snapshot.frequency==='1d'&&snapshot.rows?.at(-1)?.date===day&&snapshot.rows.length>=21)
+        return {value:snapshot.rows,receivedAt:snapshot.receivedAt,source:'tencent-index'};
+    }catch(error){
+      if(error.code==='MARKET_RESTRICTED')throw error;
+    }
+  }
+  const value=await fetchSinaKline('sh000001',30);
+  return {value,receivedAt:Date.now(),source:'sina-index'};
+}
+function observation(day,now,em){
+  if(latest?.day===day&&now>=latest.start&&now<latest.until)return latest.task;
+  const slot={day,start:now,until:now+60000};
+  latest=slot;
+  slot.task=Promise.allSettled([
+    require('./src/research/shortline-market-backfill').fetchVerifiedThsBook(day).then(value=>({value,receivedAt:Date.now()})),
+    indexObservation(em,day)
+  ]).then(([pool,index])=>({
+    pool:pool.value,index:index.value,errors:[pool,index].flatMap((r,i)=>r.status==='rejected'?
+      [{source:i?'sh000001':'ths',reason:String(r.reason?.code||'fetch-failed').slice(0,50)}]:[])
   }));
-  // 亢奋期：剔除高位股（近10日涨幅过大/连板≥3），不在情绪顶部接盘
-  if (stage === "亢奋期") {
-    items = items.filter(s => {
-      const lb = s.boards || s.lianban || 0;
-      return lb < 3; // 高连板在亢奋期回避
-    });
-  }
-  return items.slice(0, 10);
+  return slot.task;
 }
 
-/**
- * 主入口：生成短线速览数据。
- * @param {Object} S 全局状态
- * @param {Object} em 数据源模块
- */
-// 超时控制：云端数据源慢/挂时强制降级，保证接口秒回（实时接口要求）
-function withTimeout(promise, ms, fallback) {
-  return Promise.race([
-    promise,
-    new Promise(resolve => setTimeout(() => resolve(fallback), ms)),
-  ]);
+function shortlineResult(S,day,prior,packet,now){
+  const book=packet?.pool?.value,seal=book?.sealed;
+  const validClock=t=>Number.isSafeInteger(t)&&t<=now&&now-t<=BASE_QUOTE_MAX_AGE_MS&&aShareCalendarDate(t)===day;
+  const rows=seal?.records;
+  const aligned=validClock(packet?.pool?.receivedAt)&&seal?.complete===true&&seal.tradeDate===day&&
+    Array.isArray(rows)&&rows.length>0&&rows.length===seal.totalCount&&rows.every(x=>/^\d{6}$/.test(x.symbol)&&
+      /^\d{2}:\d{2}:\d{2}$/.test(x.lastSealTime)&&Date.parse(day+'T'+x.lastSealTime+'+08:00')<=packet.pool.receivedAt)&&
+    new Set(rows.map(x=>x.symbol)).size===rows.length;
+  const matched=aligned&&prior&&nextDay(prior.day)===day&&prior.source===seal.source&&prior.scope===seal.scope&&
+    prior.knownAt<=now&&prior.codes.length>0&&new Set(prior.codes).size===prior.codes.length;
+  const common=matched?prior.codes.filter(code=>rows.some(x=>x.symbol===code)):[];
+  const rate=matched?strongPositiveRate(rows.map(x=>({code:x.symbol})),prior.codes.map(code=>({code}))):null;
+  const down=aligned&&Number.isSafeInteger(book.down)&&book.down>=0?book.down:null;
+  const cycle=rate!=null||down>=20?sentimentCycle(rate,down):{stage:null,advice:'缺同口径封板池，周期待核验',tone:'warn'};
+  const bars=packet?.index?.value?.slice(-21);
+  const indexReady=['tencent-index','sina-index'].includes(packet?.index?.source)&&validClock(packet?.index?.receivedAt)&&bars?.length===21&&bars.at(-1).date===day&&
+    bars.every((r,i)=>Number.isFinite(r.close)&&r.close>0&&tradeDay(r.date)&&(!i||nextDay(bars[i-1].date)===r.date));
+  const timing=indexReady?{...trendTiming(bars),through:day,source:packet.index.source,receivedAt:packet.index.receivedAt,
+    observations:bars.map(({date,close})=>({date,close}))}:
+    {pass:null,note:'未取得连续至今日的上证指数日线'};
+  const {candidates,...screening}=shortlineCandidates(S,cycle.stage,day,now);
+  return {strongPositiveRate:rate,cycle,timing,candidates,screening,generatedAt:now,
+    snapshotDay:day.replaceAll('-',''),completeForScope:false,canNotify:false,canTrade:false,liveCertified:false,
+    evidence:matched?{source:seal.source,scope:seal.scope,day,priorDay:prior.day,priorCount:prior.codes.length,
+      currentCount:rows.length,continued:common,down,receivedAt:packet.pool.receivedAt,
+      priorKnownAt:prior.knownAt,archiveHash:prior.sha256}:null,sourceErrors:[...(packet?.errors||[]),
+      ...(!aligned?[{source:'ths',reason:!book?'current-pool-unavailable':'current-pool-invalid'}]:[]),
+      ...(!prior?[{source:'archive',reason:'previous-pool-unavailable'}]:aligned&&!matched?[{source:'archive',reason:'scope-mismatch'}]:[]),
+      ...(!indexReady?[{source:'sh000001',reason:'index-window-incomplete'}]:[])],
+    note:screening.bound?'来自同批研究候选，未认证交易信号。':'没有可核对的同批精选或预选记录，入选数量待核验。'};
 }
 
-async function analyzeShortline(S, em) {
-  // 1. 强势股反馈率：今日池 S.ztPool（内存）+ 昨日池同花顺直连（实时渠道，带超时）
-  let sp = null;
-  try {
-    const todayPool = S.ztPool || [];
-    const today = S.ztDay || new Date().toISOString().slice(0, 10).replace(/-/g, "");
-    const _fetchPrev = (async () => {
-      for (let d = 1; d <= 4; d++) {
-        const dt = new Date();
-        dt.setDate(dt.getDate() - d);
-        const ymd = dt.toISOString().slice(0, 10).replace(/-/g, "");
-        if (ymd === today) continue;
-        const pool = await fetchThsPool(ymd);
-        if (Array.isArray(pool) && pool.length) return pool;
-      }
-      return null;
-    })();
-    const yesterdayPool = await withTimeout(_fetchPrev, 3500, null);
-    sp = strongPositiveRate(todayPool, yesterdayPool);
-  } catch (e) { sp = null; }
-
-  // 2. 情绪周期
-  const limitDown = (S.mktStats && S.mktStats.limitDown) || 0;
-  const cycle = sentimentCycle(sp, limitDown);
-
-  // 3. 趋势择时：新浪日K直连（实时渠道，带超时），失败降级判不出
-  let timing = { pass: null, note: "判不出" };
-  try {
-    const rows = await withTimeout(fetchSinaKline("sh000001", 30), 3500, null);
-    if (rows && rows.length >= 21) timing = trendTiming(rows);
-  } catch (e) { /* 判不出 */ }
-
-  // 4. 短线候选股
-  const candidates = shortlineCandidates(S, cycle.stage);
-
-  return {
-    strongPositiveRate: sp,
-    cycle,
-    timing,
-    candidates,
-    generatedAt: Date.now(),
-  };
+async function analyzeShortline(S,em,options={}){
+  const now=Date.now(),day=aShareCalendarDate(now);
+  if(!tradeDay(day))return shortlineResult({},day,null,null,now);
+  const prior=options.readPrior?.(day);
+  let timeout;
+  const bounded=new Promise(resolve=>{
+    timeout=setTimeout(()=>resolve({errors:[{source:'overview',reason:'timeout'}]}),9000);
+  });
+  const [packet,archive]=await Promise.all([Promise.race([observation(day,now,em),bounded]),prior]).finally(()=>clearTimeout(timeout));
+  if(day!==aShareCalendarDate(Date.now()))return {status:'not-ready',candidates:[],completeForScope:false,note:'交易日切换，等待刷新'};
+  return shortlineResult(S,day,archive,packet,Date.now());
 }
-
-module.exports = { analyzeShortline, strongPositiveRate, sentimentCycle, trendTiming, fetchThsPool, fetchSinaKline };
+module.exports={analyzeShortline,strongPositiveRate,sentimentCycle,trendTiming,fetchThsPool,fetchSinaKline,shortlineResult};

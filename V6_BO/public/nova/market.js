@@ -1595,6 +1595,17 @@ export function renderOpportunities(route,ctx) {
    archiveState=archive.state;archiveDay=day;
    const outsideSession=archiveState!=='live'&&archiveState!=='same-session';
    summaryView.replaceChildren(...(outsideSession?[]:['cycle','timing','feedback','sectorView']).filter(key=>data[key]).map(key=>h('details',{class:'fy-details'},h('summary',{},({cycle:'短线周期',timing:'时机反馈',feedback:'历史反馈',sectorView:'板块结构'})[key]),renderEvidence(data[key]))));
+   if(!outsideSession&&active[0]==='shortline'&&data.screening){
+    const e=data.evidence;
+    summaryView.append(h('section',{class:'fy-panel fy-stack','data-shortline-batch':data.snapshotDay},
+      h('h2',{},'短线反馈 · '+(day||'交易日待核')),
+      e?h('p',{},e.source+' · '+e.scope+' · '+e.priorDay+' 封板 '+e.priorCount+' 只 · '+e.day+' 在池 '+e.currentCount+
+       ' 只 · 连续 '+e.continued.length+' 只 · 正反馈率 '+(data.strongPositiveRate*100).toFixed(2)+'%'+' · '+data.cycle.stage):
+       h('p',{},'缺少连续两日同口径封板池，正反馈率待核验。'),
+      e&&h('p',{},'上期档案 '+dateTime(e.priorKnownAt)+' · 本次取得 '+dateTime(e.receivedAt)+' · 连续封板 '+(e.continued.join('、')||'无')),
+      h('p',{},data.timing.note+(data.timing.through?' · '+data.timing.source+' '+data.timing.through+' 未收盘日线 · 取得 '+dateTime(data.timing.receivedAt):'')),
+      h('p',{},data.note+(data.screening.bound?' 排除 '+data.screening.excluded+' 只，未判定 '+data.screening.unjudged+' 只。':'')+'仅供研究。')));
+   }
    if(!outsideSession&&['quant','matches'].includes(active[0])&&data.scanCoverage){
     const c=data.scanCoverage;
     const reconciled=reconciledQuantStages(c)&&c.evaluated===data.totalScanned;

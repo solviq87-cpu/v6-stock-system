@@ -972,7 +972,9 @@ function computePreselect() {
       ].filter(Boolean).join(' · ')
     };
   }).sort((a, b) => b.prob - a.prob).slice(0, 12);
-  return { time: new Date().toLocaleTimeString('zh-CN'), mood, items };
+  const receipt=S.candidateScanReceipt;
+  return { time: new Date().toLocaleTimeString('zh-CN'), mood, items,
+    snapshotVersion:receipt?.snapshotVersion,receivedAt:receipt?.receivedAt,finishedAt:receipt?.finishedAt };
 }
 
 // ⛔ 预选盘买入前的独立分析（2026-10-08 用户纠正）：以前"新出现就买"是触发式，
@@ -15089,6 +15091,26 @@ function retainedFourteenBoards(scan){
   return require('./src/server/close-fourteen-page').retainedBoards(scan,readCloseReviewEvidence.retained(scan.day),context);
 }
 
+let pendingPriorPool;
+async function readShortlineOverview(){
+  return analyzeShortline(S,em,{readPrior:day=>{
+    if(pendingPriorPool?.day===day)return pendingPriorPool.task;
+    const task=readShortlinePrior(day).finally(()=>{
+      if(pendingPriorPool?.task===task)pendingPriorPool=null;
+    });
+    pendingPriorPool={day,task};
+    return task;
+  }});
+}
+async function readShortlinePrior(day){
+    const previous=previousResearchDay(day);
+    try{
+      const archive=await require('./src/server/research-workspace-job').runWorkspaceJob({
+        action:'shortline',root:shortlineResearchDir(),book:'main',replica:true,includeReadReceipt:true
+      });
+      return require('./src/server/shortline-close').priorSealReceipt(archive,previous,day,Date.now());
+    }catch(error){console.warn('[shortline] 上一交易日回执不可用',error.code||'read-failed');return null;}
+}
 function shortlineResearchDir(){return process.env.V6_SHORTLINE_DIR||path.join(__dirname,'data','shortline-research');}
 let _deepResearchReport=null,_deepResearchReportAuthority=null,_runtimeAcceptance=null;
 
@@ -25097,7 +25119,7 @@ const _httpBootstrap = createDashboardServer({
             quant:()=>quantPicksScan({max:50,board:'all',internal:true}),
             auction:()=>auctionResonanceScan({max:50,board:'all'}),
             intraday:()=>intradayStrongScan({max:50,board:'all',internal:true}),
-            shortline:()=>analyzeShortline(S,em)
+            shortline:readShortlineOverview
           },marketCardContext);
         }else {closingCardSnapshots.flush(true);runShortlineClose().catch(()=>console.error('[shortline] 收盘研究待下次重试'));}
       }catch{console.error('[display-snapshot] capture-failed');}},30000);
@@ -30075,9 +30097,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     }
     if(archiveOnly)return replyArchive('shortline');
     if(retainMarketCardResponse(res,'shortline'))return json(res,closedMarketCard('shortline','all'));
-    return analyzeShortline(S, em)
-      .then(result => json(res, result))
-      .catch(e => json(res, { error: String(e && e.message || e) }, 500));
+    if(!requireEditor(res,req.__tok,req))return;
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
+    return readShortlineOverview().then(result=>reply(200,result))
+      .catch(()=>reply(503,{ok:false,error:'短线研究回执暂不可核实'}));
   }
 
   // C03: Explicitly sourced market breadth -> regime research. No implicit
