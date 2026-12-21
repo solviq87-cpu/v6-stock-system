@@ -1,0 +1,1919 @@
+{
+  "paths": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "method": "GET",
+      "summary": "盘中动量 · 未判定\n\n原批次 2026/12/21 10:50:18 · 收到 5582 行 · 名册外 0 行 · 无效报价 0 行\n\n规则范围外 196 只 · 板块范围外 963 只 · 范围内 4423 只\n\n条件排除 4259 只 · 未判定 164 只，其中缺原生涨速 164 只。不能据此认定零命中。\n\n按首个不满足条件统计 · 涨跌幅 3194 只 · 原生涨速 0 只 · 换手率 786 只 · 成交额 270 只 · 流通市值 9 只\n\n初筛有效至 2026/12/21 10:59:06，即时确认须重新核价。\n\n",
+      "receipt": "读取结果 · 全部市场 · 2026-12-21\n\n接口报告数量 待核验 · 返回 0 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n行情、必需指标或名册覆盖不完整，未能确认命中数",
+      "data": {
+        "marketFrozen": false,
+        "freezeUnavailable": false,
+        "snapshotRetained": false,
+        "boardFallback": false,
+        "asOf": 1797821424585,
+        "board": "all",
+        "status": "unavailable",
+        "stockSnapshotAt": 1797821418005,
+        "stockSnapshotVersion": "46af1fe2011ea0be12246e97cbdddce2191a61202d6230367defa7d4f0dad462",
+        "count": null,
+        "total": null,
+        "items": [],
+        "note": "行情、必需指标或名册覆盖不完整，未能确认命中数",
+        "momentumScope": {
+          "day": "2026-12-21",
+          "rosterHash": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+          "expectedListed": 5582,
+          "listedWithoutSource": 0,
+          "outsideListing": 0,
+          "outsideRows": 0,
+          "receivedRows": 5582,
+          "invalidQuote": 0,
+          "eligibleQuotes": 5582,
+          "missingInputs": 4423,
+          "fullMarketCertified": false,
+          "zeroHitsVerified": false,
+          "excludedBy": {
+            "pct": 3194,
+            "speed": 0,
+            "turnover": 786,
+            "amount": 270,
+            "floatCap": 9
+          },
+          "validUntil": 1797821946000,
+          "policyExcluded": 196,
+          "outsideBoard": 963,
+          "inScope": 4423,
+          "ruleExcluded": 4259,
+          "undetermined": 164,
+          "missingSpeed": 164,
+          "qualified": 0
+        },
+        "completeForScope": false,
+        "invalidQuote": 0,
+        "snapshotDay": "20261221"
+      }
+    },
+    {
+      "role": "edit",
+      "width": 1440,
+      "method": "POST",
+      "summary": "盘中动量 · 未判定\n\n原批次 2026/12/21 10:50:18 · 收到 5582 行 · 名册外 0 行 · 无效报价 0 行\n\n规则范围外 196 只 · 板块范围外 963 只 · 范围内 4423 只\n\n条件排除 4259 只 · 未判定 164 只，其中缺原生涨速 164 只。不能据此认定零命中。\n\n按首个不满足条件统计 · 涨跌幅 3194 只 · 原生涨速 0 只 · 换手率 786 只 · 成交额 270 只 · 流通市值 9 只\n\n初筛有效至 2026/12/21 10:59:06，即时确认须重新核价。\n\n",
+      "receipt": "主动重算 · 全部市场 · 2026-12-21\n\n接口报告数量 待核验 · 返回 0 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n行情、必需指标或名册覆盖不完整，未能确认命中数",
+      "data": {
+        "marketFrozen": false,
+        "freezeUnavailable": false,
+        "snapshotRetained": false,
+        "boardFallback": false,
+        "asOf": 1797821425285,
+        "board": "all",
+        "status": "unavailable",
+        "stockSnapshotAt": 1797821418005,
+        "stockSnapshotVersion": "46af1fe2011ea0be12246e97cbdddce2191a61202d6230367defa7d4f0dad462",
+        "count": null,
+        "total": null,
+        "items": [],
+        "note": "行情、必需指标或名册覆盖不完整，未能确认命中数",
+        "momentumScope": {
+          "day": "2026-12-21",
+          "rosterHash": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+          "expectedListed": 5582,
+          "listedWithoutSource": 0,
+          "outsideListing": 0,
+          "outsideRows": 0,
+          "receivedRows": 5582,
+          "invalidQuote": 0,
+          "eligibleQuotes": 5582,
+          "missingInputs": 4423,
+          "fullMarketCertified": false,
+          "zeroHitsVerified": false,
+          "excludedBy": {
+            "pct": 3194,
+            "speed": 0,
+            "turnover": 786,
+            "amount": 270,
+            "floatCap": 9
+          },
+          "validUntil": 1797821946000,
+          "policyExcluded": 196,
+          "outsideBoard": 963,
+          "inScope": 4423,
+          "ruleExcluded": 4259,
+          "undetermined": 164,
+          "missingSpeed": 164,
+          "qualified": 0
+        },
+        "completeForScope": false,
+        "invalidQuote": 0,
+        "snapshotDay": "20261221"
+      }
+    },
+    {
+      "role": "edit",
+      "width": 390,
+      "method": "GET",
+      "summary": "盘中动量 · 未判定\n\n原批次 2026/12/21 10:50:18 · 收到 5582 行 · 名册外 0 行 · 无效报价 0 行\n\n规则范围外 196 只 · 板块范围外 963 只 · 范围内 4423 只\n\n条件排除 4259 只 · 未判定 164 只，其中缺原生涨速 164 只。不能据此认定零命中。\n\n按首个不满足条件统计 · 涨跌幅 3194 只 · 原生涨速 0 只 · 换手率 786 只 · 成交额 270 只 · 流通市值 9 只\n\n初筛有效至 2026/12/21 10:59:06，即时确认须重新核价。\n\n",
+      "receipt": "读取结果 · 全部市场 · 2026-12-21\n\n接口报告数量 待核验 · 返回 0 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n行情、必需指标或名册覆盖不完整，未能确认命中数",
+      "data": {
+        "marketFrozen": false,
+        "freezeUnavailable": false,
+        "snapshotRetained": false,
+        "boardFallback": false,
+        "asOf": 1797821427471,
+        "board": "all",
+        "status": "unavailable",
+        "stockSnapshotAt": 1797821418005,
+        "stockSnapshotVersion": "46af1fe2011ea0be12246e97cbdddce2191a61202d6230367defa7d4f0dad462",
+        "count": null,
+        "total": null,
+        "items": [],
+        "note": "行情、必需指标或名册覆盖不完整，未能确认命中数",
+        "momentumScope": {
+          "day": "2026-12-21",
+          "rosterHash": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+          "expectedListed": 5582,
+          "listedWithoutSource": 0,
+          "outsideListing": 0,
+          "outsideRows": 0,
+          "receivedRows": 5582,
+          "invalidQuote": 0,
+          "eligibleQuotes": 5582,
+          "missingInputs": 4423,
+          "fullMarketCertified": false,
+          "zeroHitsVerified": false,
+          "excludedBy": {
+            "pct": 3194,
+            "speed": 0,
+            "turnover": 786,
+            "amount": 270,
+            "floatCap": 9
+          },
+          "validUntil": 1797821946000,
+          "policyExcluded": 196,
+          "outsideBoard": 963,
+          "inScope": 4423,
+          "ruleExcluded": 4259,
+          "undetermined": 164,
+          "missingSpeed": 164,
+          "qualified": 0
+        },
+        "completeForScope": false,
+        "invalidQuote": 0,
+        "snapshotDay": "20261221"
+      }
+    },
+    {
+      "role": "edit",
+      "width": 390,
+      "method": "POST",
+      "summary": "盘中动量 · 未判定\n\n原批次 2026/12/21 10:50:18 · 收到 5582 行 · 名册外 0 行 · 无效报价 0 行\n\n规则范围外 196 只 · 板块范围外 963 只 · 范围内 4423 只\n\n条件排除 4259 只 · 未判定 164 只，其中缺原生涨速 164 只。不能据此认定零命中。\n\n按首个不满足条件统计 · 涨跌幅 3194 只 · 原生涨速 0 只 · 换手率 786 只 · 成交额 270 只 · 流通市值 9 只\n\n初筛有效至 2026/12/21 10:59:06，即时确认须重新核价。\n\n",
+      "receipt": "主动重算 · 全部市场 · 2026-12-21\n\n接口报告数量 待核验 · 返回 0 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n行情、必需指标或名册覆盖不完整，未能确认命中数",
+      "data": {
+        "marketFrozen": false,
+        "freezeUnavailable": false,
+        "snapshotRetained": false,
+        "boardFallback": false,
+        "asOf": 1797821427944,
+        "board": "all",
+        "status": "unavailable",
+        "stockSnapshotAt": 1797821418005,
+        "stockSnapshotVersion": "46af1fe2011ea0be12246e97cbdddce2191a61202d6230367defa7d4f0dad462",
+        "count": null,
+        "total": null,
+        "items": [],
+        "note": "行情、必需指标或名册覆盖不完整，未能确认命中数",
+        "momentumScope": {
+          "day": "2026-12-21",
+          "rosterHash": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+          "expectedListed": 5582,
+          "listedWithoutSource": 0,
+          "outsideListing": 0,
+          "outsideRows": 0,
+          "receivedRows": 5582,
+          "invalidQuote": 0,
+          "eligibleQuotes": 5582,
+          "missingInputs": 4423,
+          "fullMarketCertified": false,
+          "zeroHitsVerified": false,
+          "excludedBy": {
+            "pct": 3194,
+            "speed": 0,
+            "turnover": 786,
+            "amount": 270,
+            "floatCap": 9
+          },
+          "validUntil": 1797821946000,
+          "policyExcluded": 196,
+          "outsideBoard": 963,
+          "inScope": 4423,
+          "ruleExcluded": 4259,
+          "undetermined": 164,
+          "missingSpeed": 164,
+          "qualified": 0
+        },
+        "completeForScope": false,
+        "invalidQuote": 0,
+        "snapshotDay": "20261221"
+      }
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "method": "GET",
+      "summary": "盘中动量 · 未判定\n\n原批次 2026/12/21 10:50:18 · 收到 5582 行 · 名册外 0 行 · 无效报价 0 行\n\n规则范围外 196 只 · 板块范围外 963 只 · 范围内 4423 只\n\n条件排除 4259 只 · 未判定 164 只，其中缺原生涨速 164 只。不能据此认定零命中。\n\n按首个不满足条件统计 · 涨跌幅 3194 只 · 原生涨速 0 只 · 换手率 786 只 · 成交额 270 只 · 流通市值 9 只\n\n初筛有效至 2026/12/21 10:59:06，即时确认须重新核价。\n\n",
+      "receipt": "读取结果 · 全部市场 · 2026-12-21\n\n接口报告数量 待核验 · 返回 0 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n行情、必需指标或名册覆盖不完整，未能确认命中数",
+      "data": {
+        "marketFrozen": false,
+        "freezeUnavailable": false,
+        "snapshotRetained": false,
+        "boardFallback": false,
+        "asOf": 1797821429734,
+        "board": "all",
+        "status": "unavailable",
+        "stockSnapshotAt": 1797821418005,
+        "stockSnapshotVersion": "46af1fe2011ea0be12246e97cbdddce2191a61202d6230367defa7d4f0dad462",
+        "count": null,
+        "total": null,
+        "items": [],
+        "note": "行情、必需指标或名册覆盖不完整，未能确认命中数",
+        "momentumScope": {
+          "day": "2026-12-21",
+          "rosterHash": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+          "expectedListed": 5582,
+          "listedWithoutSource": 0,
+          "outsideListing": 0,
+          "outsideRows": 0,
+          "receivedRows": 5582,
+          "invalidQuote": 0,
+          "eligibleQuotes": 5582,
+          "missingInputs": 4423,
+          "fullMarketCertified": false,
+          "zeroHitsVerified": false,
+          "excludedBy": {
+            "pct": 3194,
+            "speed": 0,
+            "turnover": 786,
+            "amount": 270,
+            "floatCap": 9
+          },
+          "validUntil": 1797821946000,
+          "policyExcluded": 196,
+          "outsideBoard": 963,
+          "inScope": 4423,
+          "ruleExcluded": 4259,
+          "undetermined": 164,
+          "missingSpeed": 164,
+          "qualified": 0
+        },
+        "completeForScope": false,
+        "invalidQuote": 0,
+        "snapshotDay": "20261221"
+      }
+    }
+  ],
+  "pushCalls": 0,
+  "pendingInputs": [
+    {
+      "code": "300007",
+      "name": "汉威科技",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300017",
+      "name": "网宿科技",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300047",
+      "name": "天源迪科",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300056",
+      "name": "中创环保",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300058",
+      "name": "蓝色光标",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300077",
+      "name": "国民技术",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300085",
+      "name": "银之杰",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300113",
+      "name": "顺网科技",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300115",
+      "name": "长盈精密",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300133",
+      "name": "华策影视",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300136",
+      "name": "信维通信",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300166",
+      "name": "东方国信",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300182",
+      "name": "捷成股份",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300188",
+      "name": "国投智能",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300255",
+      "name": "常山药业",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300258",
+      "name": "精锻科技",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300278",
+      "name": "华昌达",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300296",
+      "name": "利亚德",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300302",
+      "name": "同有科技",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300324",
+      "name": "旋极信息",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300339",
+      "name": "润和软件",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300353",
+      "name": "东土科技",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300364",
+      "name": "中文在线",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300382",
+      "name": "斯莱克",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300413",
+      "name": "芒果超媒",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300438",
+      "name": "鹏辉能源",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300454",
+      "name": "深信服",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300458",
+      "name": "全志科技",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300468",
+      "name": "四方精创",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300488",
+      "name": "恒锋工具",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300503",
+      "name": "昊志机电",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300520",
+      "name": "科大国创",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300602",
+      "name": "飞荣达",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412927,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300607",
+      "name": "拓斯达",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412927,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300613",
+      "name": "富瀚微",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412927,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300634",
+      "name": "彩讯股份",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412927,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300638",
+      "name": "广和通",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412927,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300652",
+      "name": "雷迪克",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412927,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300687",
+      "name": "赛意信息",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412927,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300718",
+      "name": "长盛轴承",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412927,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300725",
+      "name": "药石科技",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412927,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300766",
+      "name": "每日互动",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412927,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300773",
+      "name": "拉卡拉",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412927,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300785",
+      "name": "值得买",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412927,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300825",
+      "name": "阿尔特",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412927,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300846",
+      "name": "首都在线",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412927,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300895",
+      "name": "铜牛信息",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412927,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300925",
+      "name": "法本信息",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412927,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300969",
+      "name": "恒帅股份",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412927,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "300984",
+      "name": "金沃股份",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412927,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "301171",
+      "name": "易点天下",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412927,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "301230",
+      "name": "泓博医药",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412927,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "301313",
+      "name": "凡拓数创",
+      "quoteAt": 1797821409000,
+      "receivedAt": 1797821414024,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "301368",
+      "name": "丰立智能",
+      "quoteAt": 1797821409000,
+      "receivedAt": 1797821414024,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "301396",
+      "name": "宏景科技",
+      "quoteAt": 1797821409000,
+      "receivedAt": 1797821414024,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "301421",
+      "name": "波长光电",
+      "quoteAt": 1797821409000,
+      "receivedAt": 1797821414024,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "301488",
+      "name": "豪恩汽电",
+      "quoteAt": 1797821409000,
+      "receivedAt": 1797821414024,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "301536",
+      "name": "星宸科技",
+      "quoteAt": 1797821409000,
+      "receivedAt": 1797821414024,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "600198",
+      "name": "大唐电信",
+      "quoteAt": 1797821410000,
+      "receivedAt": 1797821414024,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "600391",
+      "name": "航发科技",
+      "quoteAt": 1797821411000,
+      "receivedAt": 1797821414024,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "600588",
+      "name": "用友网络",
+      "quoteAt": 1797821412000,
+      "receivedAt": 1797821417384,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "600592",
+      "name": "龙溪股份",
+      "quoteAt": 1797821414000,
+      "receivedAt": 1797821417384,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "600619",
+      "name": "海立股份",
+      "quoteAt": 1797821412000,
+      "receivedAt": 1797821417384,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "600633",
+      "name": "浙数文化",
+      "quoteAt": 1797821413000,
+      "receivedAt": 1797821417384,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "600654",
+      "name": "中安科",
+      "quoteAt": 1797821413000,
+      "receivedAt": 1797821417384,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "600658",
+      "name": "电子城",
+      "quoteAt": 1797821414000,
+      "receivedAt": 1797821417384,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "600715",
+      "name": "文投控股",
+      "quoteAt": 1797821412000,
+      "receivedAt": 1797821417384,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "600821",
+      "name": "金开新能",
+      "quoteAt": 1797821413000,
+      "receivedAt": 1797821417384,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "600825",
+      "name": "新华传媒",
+      "quoteAt": 1797821414000,
+      "receivedAt": 1797821417384,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "600839",
+      "name": "四川长虹",
+      "quoteAt": 1797821414000,
+      "receivedAt": 1797821417384,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "600850",
+      "name": "电科数字",
+      "quoteAt": 1797821414000,
+      "receivedAt": 1797821417384,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "600986",
+      "name": "浙文互联",
+      "quoteAt": 1797821414000,
+      "receivedAt": 1797821417384,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "601579",
+      "name": "会稽山",
+      "quoteAt": 1797821412000,
+      "receivedAt": 1797821417384,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "601777",
+      "name": "千里科技",
+      "quoteAt": 1797821413000,
+      "receivedAt": 1797821417384,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "601975",
+      "name": "招商南油",
+      "quoteAt": 1797821412000,
+      "receivedAt": 1797821417883,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603000",
+      "name": "人民网",
+      "quoteAt": 1797821412000,
+      "receivedAt": 1797821417883,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603069",
+      "name": "海汽集团",
+      "quoteAt": 1797821413000,
+      "receivedAt": 1797821417883,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603109",
+      "name": "神驰机电",
+      "quoteAt": 1797821413000,
+      "receivedAt": 1797821417883,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603112",
+      "name": "华翔股份",
+      "quoteAt": 1797821413000,
+      "receivedAt": 1797821417883,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603118",
+      "name": "共进股份",
+      "quoteAt": 1797821413000,
+      "receivedAt": 1797821417883,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603127",
+      "name": "昭衍新药",
+      "quoteAt": 1797821413000,
+      "receivedAt": 1797821417883,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603166",
+      "name": "福达股份",
+      "quoteAt": 1797821413000,
+      "receivedAt": 1797821417883,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603179",
+      "name": "新泉股份",
+      "quoteAt": 1797821399000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603203",
+      "name": "快克智能",
+      "quoteAt": 1797821398000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603278",
+      "name": "大业股份",
+      "quoteAt": 1797821399000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603286",
+      "name": "日盈电子",
+      "quoteAt": 1797821399000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603341",
+      "name": "龙旗科技",
+      "quoteAt": 1797821399000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603357",
+      "name": "设计总院",
+      "quoteAt": 1797821398000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603366",
+      "name": "日出东方",
+      "quoteAt": 1797821399000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603466",
+      "name": "风语筑",
+      "quoteAt": 1797821397000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603516",
+      "name": "淳中科技",
+      "quoteAt": 1797821397000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603533",
+      "name": "掌阅科技",
+      "quoteAt": 1797821399000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603598",
+      "name": "引力传媒",
+      "quoteAt": 1797821397000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603608",
+      "name": "天创股份",
+      "quoteAt": 1797821397000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603626",
+      "name": "科森科技",
+      "quoteAt": 1797821397000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603629",
+      "name": "利通电子",
+      "quoteAt": 1797821397000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603636",
+      "name": "南威软件",
+      "quoteAt": 1797821397000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603662",
+      "name": "柯力传感",
+      "quoteAt": 1797821397000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603667",
+      "name": "五洲新春",
+      "quoteAt": 1797821397000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603683",
+      "name": "晶华新材",
+      "quoteAt": 1797821397000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603890",
+      "name": "春秋电子",
+      "quoteAt": 1797821398000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603893",
+      "name": "瑞芯微",
+      "quoteAt": 1797821398000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603915",
+      "name": "国茂股份",
+      "quoteAt": 1797821397000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603926",
+      "name": "铁流股份",
+      "quoteAt": 1797821398000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "603990",
+      "name": "麦迪科技",
+      "quoteAt": 1797821398000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "605188",
+      "name": "国光连锁",
+      "quoteAt": 1797821399000,
+      "receivedAt": 1797821401627,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "000026",
+      "name": "飞亚达",
+      "quoteAt": 1797821400000,
+      "receivedAt": 1797821403496,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "000032",
+      "name": "深桑达Ａ",
+      "quoteAt": 1797821400000,
+      "receivedAt": 1797821403496,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "000034",
+      "name": "神州数码",
+      "quoteAt": 1797821400000,
+      "receivedAt": 1797821403496,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "000045",
+      "name": "深纺织Ａ",
+      "quoteAt": 1797821400000,
+      "receivedAt": 1797821403496,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "000066",
+      "name": "中国长城",
+      "quoteAt": 1797821400000,
+      "receivedAt": 1797821403496,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "000521",
+      "name": "长虹美菱",
+      "quoteAt": 1797821400000,
+      "receivedAt": 1797821403496,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "000525",
+      "name": "红太阳",
+      "quoteAt": 1797821400000,
+      "receivedAt": 1797821403496,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "000547",
+      "name": "航天发展",
+      "quoteAt": 1797821400000,
+      "receivedAt": 1797821403496,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "000628",
+      "name": "高新发展",
+      "quoteAt": 1797821400000,
+      "receivedAt": 1797821403496,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "000676",
+      "name": "智度股份",
+      "quoteAt": 1797821400000,
+      "receivedAt": 1797821403496,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "000681",
+      "name": "视觉中国",
+      "quoteAt": 1797821400000,
+      "receivedAt": 1797821403496,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "000700",
+      "name": "模塑科技",
+      "quoteAt": 1797821400000,
+      "receivedAt": 1797821403496,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "000810",
+      "name": "创维数字",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "000837",
+      "name": "秦川机床",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "001232",
+      "name": "嘉立创",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "001246",
+      "name": "力勤资源",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "001317",
+      "name": "三羊马",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "001330",
+      "name": "博纳影业",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "001339",
+      "name": "智微智能",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002009",
+      "name": "天奇股份",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002015",
+      "name": "协鑫能科",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002017",
+      "name": "东信和平",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002026",
+      "name": "山东威达",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002048",
+      "name": "宁波华翔",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002065",
+      "name": "东华软件",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002104",
+      "name": "恒宝股份",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002122",
+      "name": "汇洲智能",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002131",
+      "name": "利欧股份",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002164",
+      "name": "宁波东力",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002222",
+      "name": "福晶科技",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002242",
+      "name": "九阳股份",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002261",
+      "name": "拓维信息",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002292",
+      "name": "奥飞娱乐",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002297",
+      "name": "博云新材",
+      "quoteAt": 1797821403000,
+      "receivedAt": 1797821406107,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002338",
+      "name": "奥普光电",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002354",
+      "name": "天娱数科",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002389",
+      "name": "航天彩虹",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002396",
+      "name": "星网锐捷",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002402",
+      "name": "和而泰",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002410",
+      "name": "广联达",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002432",
+      "name": "九安医疗",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002456",
+      "name": "欧菲光",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002472",
+      "name": "双环传动",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002519",
+      "name": "银河电子",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002520",
+      "name": "日发精机",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002655",
+      "name": "共达电声",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002681",
+      "name": "奋达科技",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002703",
+      "name": "浙江世宝",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002747",
+      "name": "埃斯顿",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002842",
+      "name": "翔鹭钨业",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002881",
+      "name": "美格智能",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002889",
+      "name": "东方嘉盛",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002896",
+      "name": "中大力德",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002929",
+      "name": "润建股份",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "002979",
+      "name": "雷赛智能",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821408738,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "003013",
+      "name": "地铁设计",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "003021",
+      "name": "兆威机电",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    },
+    {
+      "code": "003040",
+      "name": "楚天龙",
+      "quoteAt": 1797821406000,
+      "receivedAt": 1797821412304,
+      "quoteSource": "tencent",
+      "missing": [
+        "speed"
+      ]
+    }
+  ],
+  "live": false,
+  "replayAt": 1797821418005
+}

@@ -1123,6 +1123,19 @@ export function verifiedEmptyPool(data,key,archive){
 }
 // Only a completed, balanced diagnostic may explain an unavailable pool.
 // It cannot supply any candidate, certify a zero, or authorize a trade.
+const momentumFields={pct:'涨跌幅',speed:'原生涨速',turnover:'换手率',amount:'成交额',floatCap:'流通市值'};
+function momentumReasons(c){
+ const entries=Object.entries(momentumFields).map(([k,v])=>v+' '+c.excludedBy[k]+' 只');
+ const details=h('details',{},h('summary',{},'逐股缺项 · '+c.undetermined+' 只'));
+ details.addEventListener('toggle',()=>{
+  if(!details.open||details.childElementCount>1)return;
+  details.append(...c.pendingInputs.map(r=>h('p',{'data-momentum-missing':r.code},
+   r.code+' '+r.name+' · 缺'+r.missing.map(k=>momentumFields[k]).join('、')+' · '+r.quoteSource+
+   ' · 报价 '+dateTime(r.quoteAt)+' · 接收 '+dateTime(r.receivedAt))));
+ });
+ return h('div',{},h('p',{},'按首个不满足条件统计 · '+entries.join(' · ')),
+  h('p',{},'初筛有效至 '+dateTime(c.validUntil)+'，即时确认须重新核价。'),details);
+}
 export function momentumDiagnostic(data,board,now=Date.now()){
  const c=data?.momentumScope;
  if(!c||!['all','gem','main'].includes(board)||data.board!==board||data.status!=='unavailable'||data.count!==null||data.total!==null||
@@ -1141,6 +1154,18 @@ export function momentumDiagnostic(data,board,now=Date.now()){
     !c.undetermined||c.qualified||c.missingSpeed>c.undetermined||c.undetermined>c.missingInputs||c.missingInputs>c.inScope||
     c.receivedRows!==c.invalidQuote+c.outsideRows+c.eligibleQuotes||
     c.eligibleQuotes!==c.policyExcluded+c.outsideBoard+c.inScope||c.inScope!==c.ruleExcluded+c.undetermined)return null;
+ const gates=Object.keys(momentumFields);
+ if(!Number.isSafeInteger(now)||!Number.isSafeInteger(c.validUntil)||now>c.validUntil||c.validUntil>data.stockSnapshotAt+600000||
+    !gates.every(k=>Number.isSafeInteger(c.excludedBy?.[k])&&c.excludedBy[k]>=0)||
+    gates.reduce((n,k)=>n+c.excludedBy[k],0)!==c.ruleExcluded||
+    !Array.isArray(c.pendingInputs)||c.pendingInputs.length!==c.undetermined||
+    c.pendingInputs.some(r=>!r||typeof r.code!=='string'||!/^\d{6}$/.test(r.code)||typeof r.name!=='string'||
+     typeof r.quoteSource!=='string'||!r.quoteSource.trim()||!Number.isSafeInteger(r.quoteAt)||!Number.isSafeInteger(r.receivedAt)||
+     r.quoteAt>r.receivedAt||r.receivedAt>data.stockSnapshotAt||r.quoteAt+600000<c.validUntil||
+     !Array.isArray(r.missing)||!r.missing.length||r.missing.some(k=>!gates.includes(k)||k==='floatCap')||
+     new Set(r.missing).size!==r.missing.length)||
+    new Set(c.pendingInputs.map(r=>r.code)).size!==c.undetermined||
+    c.pendingInputs.filter(r=>r.missing.includes('speed')).length!==c.missingSpeed)return null;
  return c;
 }
 export function emptyPoolOutcome(data,key,archive){
@@ -1426,6 +1451,11 @@ export function renderOpportunities(route,ctx) {
   fastMoves,ctx.canEdit&&fastWatchPanel(ctx)):null;
  const view=h('div',{class:curated?'fy-stack fy-system-picks':'fy-stack'}),body=h('div'),summaryView=h('div',{class:'fy-pool-summary'}),status=h('p',{class:'fy-note',role:'status'}),selector=h('select',{'aria-label':'选择股票池'},POOLS.map(([key,label])=>h('option',{value:key,selected:key===active[0]},label)));
  const expiry=createExpiryRepaint({signal:ctx.signal,repaint:()=>paint(true)});
+ function expireMomentum(){
+  const panel=summaryView.querySelector('[data-momentum-scope]');
+  if(panel)panel.replaceWith(h('p',{class:'fy-note',role:'status'},'本批动量初筛已过期，请读取最新结果。'));
+ }
+ const momentumExpiry=active[0]==='intraday'?createExpiryRepaint({signal:ctx.signal,repaint:expireMomentum}):null;
  let researchBatch=null;
  const researchNote=h('p',{class:'fy-note','aria-live':'polite'});
  const researchExpiry=createExpiryRepaint({signal:ctx.signal,repaint:paintResearchClock});
@@ -1447,7 +1477,7 @@ export function renderOpportunities(route,ctx) {
  function clearPoolResult(){
   current=[];cursor='';emptyReceipt='';archiveState='live';archiveDay=null;
   matchReceipt=null;closeWatch=null;unarchived=true;loadMore.hidden=true;
-  setResearchBatch(null);summaryView.replaceChildren();body.replaceChildren();expiry.watch([]);
+  momentumExpiry?.watch([]);setResearchBatch(null);summaryView.replaceChildren();body.replaceChildren();expiry.watch([]);
  }
  boardSelect.addEventListener('change',()=>{board=boardSelect.value;clearPoolResult();load();});
  const sortSelect=h('select',{'aria-label':'股票池排序'},[['score','评分'],['pct','涨跌幅'],['original','原始顺序']].map(([value,label])=>h('option',{value},label)));
@@ -1645,7 +1675,9 @@ export function renderOpportunities(route,ctx) {
      h('h2',{},'盘中动量 · 未判定'),
      h('p',{},'原批次 '+dateTime(data.stockSnapshotAt)+' · 收到 '+c.receivedRows+' 行 · 名册外 '+c.outsideRows+' 行 · 无效报价 '+c.invalidQuote+' 行'),
      h('p',{},'规则范围外 '+c.policyExcluded+' 只 · 板块范围外 '+c.outsideBoard+' 只 · 范围内 '+c.inScope+' 只'),
-     h('p',{},'条件排除 '+c.ruleExcluded+' 只 · 未判定 '+c.undetermined+' 只，其中缺原生涨速 '+c.missingSpeed+' 只。不能据此认定零命中。')));
+     h('p',{},'条件排除 '+c.ruleExcluded+' 只 · 未判定 '+c.undetermined+' 只，其中缺原生涨速 '+c.missingSpeed+' 只。不能据此认定零命中。'),momentumReasons(c)));
+    momentumExpiry?.watch(c?[c.validUntil+1]:[]);
+    if(c&&Date.now()>c.validUntil)expireMomentum();
    }
    if(active[0]==='limits'&&!outsideSession){
     const receipt=data.limitMapReceipt;

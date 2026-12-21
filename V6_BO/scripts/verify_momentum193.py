@@ -11,7 +11,7 @@ def prepare(original):
         return original(root,*args,**kwargs)
     return launch
 
-def verify(browser,base,password,root):
+def verify(browser,base,password,root,*,replay_at=None,check_panel=None):
     edit,view,key,visitor,origin,headers=local_pair(browser,base,password)
     events=root/'wash-events'
     events.write_text('')
@@ -19,6 +19,7 @@ def verify(browser,base,password,root):
     results=[]
     narrow=browser.new_page(service_workers='block',viewport={'width':390,'height':900},has_touch=True,is_mobile=True)
     for page,role,token in [(edit,'edit',key),(narrow,'edit',key),(view,'view',visitor)]:
+        if replay_at is not None: page.clock.set_fixed_time(replay_at/1000)
         page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','"+role+"')")
         page.set_default_timeout(12000)
         page.goto(base+'/nova/index.html#/opportunities/all',wait_until='domcontentloaded')
@@ -55,6 +56,7 @@ def verify(browser,base,password,root):
                 }''',r)
             results.append(dict(role=role,width=page.viewport_size['width'],method=method,summary=panel.inner_text(),
                 receipt=receipt.inner_text(),data={k:v for k,v in r.items() if k not in ['sentinel','sectorView']}))
+            if check_panel: check_panel(page,panel,c,r)
     assert not events.read_text()
     return dict(paths=results,pushCalls=0)
 if __name__=='__main__':main(verify,prepare)

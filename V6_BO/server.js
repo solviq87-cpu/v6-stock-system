@@ -16751,6 +16751,7 @@ async function intradayStrongScan(opts = {}) {
 
     const candidateIdx = new Map((S.candidatePool || []).map(c => [c.code, c]));
     const candidates = [];
+    const pendingInputs=[],excludedBy={pct:0,speed:0,turnover:0,amount:0,floatCap:0};
     let missingInputs=0,inScope=0,ruleExcluded=0,undetermined=0,missingSpeed=0;
     for (const s of stocks) {
       const c = String(s.code || '');
@@ -16771,16 +16772,24 @@ async function intradayStrongScan(opts = {}) {
       // when another input is missing. Never infer speed from price change.
       const incomplete=[pct,speed,turnover,amount].some(value=>value===null);
       if(incomplete)missingInputs++;
-      if(pct!==null&&(pct<2||pct>=8)||speed!==null&&speed<0||
-         turnover!==null&&(turnover<2||turnover>15)||amount!==null&&amount<2e8||capYi&&capYi<35){
-        ruleExcluded++;continue;
+      // Disjoint counts follow the existing short-circuit gate order.
+      const failure=pct!==null&&(pct<2||pct>=8)?'pct':speed!==null&&speed<0?'speed':
+        turnover!==null&&(turnover<2||turnover>15)?'turnover':amount!==null&&amount<2e8?'amount':
+        capYi&&capYi<35?'floatCap':null;
+      if(failure){excludedBy[failure]++;ruleExcluded++;continue;}
+      if(incomplete){
+        undetermined++;
+        if(speed===null)missingSpeed++;
+        if(baseResearch)pendingInputs.push({code:c,name:s.name,quoteAt:s.quoteAt,receivedAt:s.receivedAt,
+          quoteSource:s.quoteSource,missing:Object.entries({pct,speed,turnover,amount}).filter(([,v])=>v===null).map(([k])=>k)});
+        continue;
       }
-      if(incomplete){undetermined++;if(speed===null)missingSpeed++;continue;}
 
       candidates.push({stock:s,speed});
     }
 
-    if(momentumScope)Object.assign(momentumScope,{missingInputs,
+    if(momentumScope)Object.assign(momentumScope,{missingInputs,excludedBy,
+      ...(baseResearch?{validUntil,pendingInputs}:{}),
       policyExcluded:inputs.length-stocks.length,outsideBoard:stocks.length-inScope,
       inScope,ruleExcluded,undetermined,missingSpeed,qualified:candidates.length});
     if(!batchCurrent())return waiting();

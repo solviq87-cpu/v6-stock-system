@@ -224,9 +224,11 @@ test('unknown sectors cannot form a mainline, even when a previous cached group 
 test('live momentum rejects old rows and rechecks the oldest contributing tick after awaiting K lines',async()=>{
  let tick=now;
  const marketDisplaySession=()=>({trading:true,day:'20261116'});
- const live={marketDisplaySession,Date:class extends Clock{static now(){return tick;}},require:require('node:module').createRequire(path.join(root,'server.js'))};
+ const live={marketDisplaySession,exchangeRoster:{forDay:()=>null},Date:class extends Clock{static now(){return tick;}},require:require('node:module').createRequire(path.join(root,'server.js'))};
  const recent=momentumRow('000002',{quoteAt:now-600000});
  const a=scanner([stock(),recent],live);
+ assert.equal((await a.scan()).count,null); // A missing publication clock cannot authorize even a fresh row.
+ a.c.S.stocksAt=now;
  const result=await a.scan();
  assert.equal(result.count,1);
  assert.equal(result.invalidQuote,1);
@@ -235,6 +237,7 @@ test('live momentum rejects old rows and rechecks the oldest contributing tick a
  assert.equal((await a.scan()).status,'unavailable');
  tick=now;
  const b=scanner([recent],{...live,klineRows:async()=>{tick++;return [];}});
+ b.c.S.stocksAt=now;
  const expired=await b.scan();
  assert.equal(expired.status,'computing');
  assert.equal(expired.count,null);

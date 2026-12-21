@@ -2217,6 +2217,19 @@ def build():
             and all(r['date']=='20261221' and r['auctionSignalEvidence']['recordedAt']<=d199['roles']['edit']['at']
                     for r in d199['rows']) and all(x['width']==w and x['unchanged'] and x['pending'] and x['counts']==counts199
                     for x,w in [(d199['roles']['edit'],1440),(d199['roles']['view'],390)]),'竞价分时原档与双端回读不符')
+    file200,d200=receipt('momentum200')
+    require(not d200['live'] and not d200['pushCalls'] and len(d200['paths'])==len(d193['paths'])
+            and len({r['code'] for r in d200['pendingInputs']})==len(d200['pendingInputs'])==164
+            and all(r['missing']==['speed'] and r['quoteAt']<=r['receivedAt']<=d200['replayAt']
+                    and r['quoteSource']=='tencent' for r in d200['pendingInputs']),'动量逐股原始缺项不符')
+    for old,new in zip(d193['paths'],d200['paths']):
+        c200=new['data']['momentumScope']
+        require(all(old[k]==new[k] for k in ('role','method','width')) and new['data']['count'] is None
+                and old['data']['stockSnapshotVersion']==new['data']['stockSnapshotVersion']
+                and new['data']['stockSnapshotAt']==d200['replayAt'] and c200['validUntil']==1797821946000
+                and all(c200[k]==v for k,v in old['data']['momentumScope'].items())
+                and c200['excludedBy']==dict(pct=3194,speed=0,turnover=786,amount=270,floatCap=9),
+                '动量原批次排除、未判或过期时点不符')
     batch={}
     for ids,file,reason in [
         (['POOL08'],file198,'双角色目录和聚合实操，核对原扫描 5582 行、61 只实评及 11 条历史异动依据与风险，2969 只缺日线未作排除。回放补基准不计实时信号。'),
@@ -2834,7 +2847,8 @@ def build():
     partial.update(dict.fromkeys(['FD209','POOL03'],file183))
     partial.update(dict.fromkeys(['FD191','POOL02'],file186))
     partial.update(dict.fromkeys(['FD243','FD244','FD251','FD252','POOL20'],file185))
-    partial.update(dict.fromkeys(['FN005','POOL04','FD225','FD226','FD234','FD235','EV08'],file193))
+    partial.update(dict.fromkeys(['FD225','FD226','FD234','FD235','EV08'],file193))
+    partial.update(dict.fromkeys(['FN005','POOL04'],file200))
     partial.update(dict.fromkeys(['REPORT05','MD13'],file194))
     partial['R09']=file191
     partial.update(dict.fromkeys(['POOL22','FD116'],file189))
