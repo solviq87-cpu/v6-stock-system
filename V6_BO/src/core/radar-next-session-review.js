@@ -43,7 +43,7 @@ function originalBinding(root,records,day,code){
  return {anchor:a,archiveId:e.signalId,rules};
 }
 const unavailableStatuses=new Set(['calendar-unknown','pending-close','missing-bar','awaiting-review','invalid-bar','conflict',
- 'suspended-or-no-volume','basis-unknown','volume-unknown','corporate-action-unknown','invalid-return']);
+ 'suspended-or-no-volume','basis-unknown','volume-unknown','corporate-action-present','corporate-action-unknown','invalid-return']);
 // Retain the very same validated, unadjusted target-session bar. The range
 // extrema are descriptive relative to the frozen discovery price; they do
 // not establish an intraday path, executable fill or portfolio drawdown.
@@ -73,7 +73,7 @@ function priceWindow(binding,due,events,until,reviewWindow){
   // The original window gate already checked this target bar's identity,
   // clocks and conflicting receipts. Missing attribution evidence must keep
   // performance unknown without hiding the prices actually in that archive.
-  if(['volume-unknown','corporate-action-unknown'].includes(w.status)&&w.changePct===null&&prices&&
+  if(['volume-unknown','corporate-action-present','corporate-action-unknown'].includes(w.status)&&w.changePct===null&&prices&&
    w.source===a.source&&time(w.receivedAt)&&w.receivedAt>=boundary(target)&&w.receivedAt<=until&&
    hash(w.archiveHash)&&hash(w.observationHash))result.priceObservation={
     scope:'original-target-session-ohlc',code:a.code,targetDay:target,source:w.source,priceBasis:'unadjusted',

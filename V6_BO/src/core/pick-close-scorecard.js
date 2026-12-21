@@ -9,7 +9,7 @@ const {dailyReview,reviewOriginalPriceWindow}=require('./daily-pick-review');
 const reasons={
  'calendar-unknown':'交易日未核实','pending-close':'尚未收盘','missing-bar':'缺少原日线',
  'invalid-bar':'原日线无效或已撤回',conflict:'资料冲突或撤回','suspended-or-no-volume':'停牌或无成交',
- 'basis-unknown':'价格口径未知','volume-unknown':'成交量未知','corporate-action-unknown':'公司行为待核',
+ 'basis-unknown':'价格口径未知','volume-unknown':'成交量未知','corporate-action-present':'原档声明发生公司行为，未计入表现','corporate-action-unknown':'公司行为待核',
  'invalid-return':'价格变动无效','source-unavailable':'原档案不可用'
 };
 const reason=status=>Object.hasOwn(reasons,status)?reasons[status]:'待核实';

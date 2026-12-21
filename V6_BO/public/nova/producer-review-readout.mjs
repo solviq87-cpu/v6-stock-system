@@ -1,5 +1,5 @@
 import {h,dateTime,format} from './ui.js';
-import {SCAN_STAGE_LABELS,PRODUCER_LABELS,PRODUCER_WINDOW_STATES as states} from './producer-review-contract.mjs';
+import {corporateActionDatesText,SCAN_STAGE_LABELS,PRODUCER_LABELS,PRODUCER_WINDOW_STATES as states} from './producer-review-contract.mjs';
 export {PRODUCER_LABELS} from './producer-review-contract.mjs';
 
 const count=n=>Number.isSafeInteger(n)&&n>=0;
@@ -96,10 +96,10 @@ export function createProducerReviewReadout(ctx){
    const tasks=Array.isArray(row.tasks)?row.tasks:[];
    for(const days of windows){
     const matches=tasks.filter(t=>t?.days===days),w=producerWindowReadout(row,matches.length===1?matches[0]:null);
-    details.append(h('p',{'data-producer-window':days},'T+'+days+' · '+(w.target||'日期未知')+' · '+w.label+
+    details.append(h('p',{'data-producer-window':days},'T+'+days+' · '+(w.target||'日期未知')+' · '+w.label+corporateActionDatesText(matches.length===1?matches[0]:null)+
      (w.changePct===null?' · 原价变动未知':' · 相对原记录价 '+format(w.changePct,2)+'%（未扣费）')+
      (w.prices?' · 开 '+format(w.prices.open)+' 高 '+format(w.prices.high)+' 低 '+format(w.prices.low)+' 收 '+format(w.prices.close):'')+
-     (w.outcome?' · 原回执 '+w.outcome:'')+(w.missing.length?' · 缺项 '+w.missing.join('、'):'')));
+     (w.outcome&&w.outcome!==matches[0]?.status?' · 原回执 '+(Object.hasOwn(states,w.outcome)?states[w.outcome]:'状态待核验'):'')+(w.missing.length?' · 缺项 '+w.missing.join('、'):'')));
    }
    details.append(h('p',{},'原来源 '+(row.source||'未提供')+' · 原价口径 '+(row.priceBasis==='unadjusted'?'未复权':row.priceBasis||'未知')),
     h('p',{},'原报价 '+dateTime(row.quoteAt)+' · 原来源接收 '+dateTime(row.sourceReceivedAt)),

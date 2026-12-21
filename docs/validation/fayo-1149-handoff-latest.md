@@ -2,6 +2,24 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。此文件是接续入口，正式签收权不转移。
 
+## 2026-12-21 · #1149 公司行为与复盘交接
+
+[原始日线核验](fayo-1149-actions233.json)。C37、STR07 和 Radar 共用窗口，区分已声明发生公司行为、缺少声明和已声明无事件。已发生的窗口不再触发重复补价，缺证与受影响窗口不计算表现和止盈止损。真实 26 股 3120 根日线没有公司行为声明，已发生分支只有定向测试。未改安装、认证、权限或部署入口。未部署。回退至独立目录 336aa4938a7d249540eca63da682c16c0fcf6f9e，并保留配套原始档案。
+
+### 接手时先核对这一节
+
+本节优先于下文历史快照。上批 336aa493 的适用检查 15 项通过，11 项跳过。当前完整 SHA 从 PR 头和 git rev-parse HEAD 取得。正式签收 453，保持不变。原始台账仅 docs/validation/fayo-168-20261217/items.csv，候选状态见 fayo-1149-development.json。已验证 933、待集成 100、待开发 124、待盘中 8、外部阻断 64，合计 1229。自主 224。本次无新增候选完成。
+
+1. 公共供数。保留原采集。交接检查时本机 PID 537057 存在，跨账号不可假定进程或目录仍在。腾讯日线批次自行暂停，原日志无法确定原因，不绕过限制。恢复前只运行下文 --inspect。已验证 239 份，符合评估范围还缺 2792 份。换手率条件 3、4 缺前五日口径，禁止估算或拼接。东财同口径资金缺证。
+2. 统一接线。按 remainingByModule 消化待集成和开发项，先查 RT024 /api/learn-fused、RT052 /api/reference-strategy-stats、RT075 /api/research/learning-runtime、RT091 /api/risk-workbench 的真实业务输入。64/68 条通过。卡片字段 270/297，27 个缺口如下。正常空账户不报故障，空值不冒充已取得指标。
+   - missing　C11/FD017、C23/FD155、C37/FD155、C23/FD156、C37/FD156、C23/FD157、C37/FD157、C23/FD158、C37/FD158、C03/FD182、C03/FD200、C03/FD226、C03/FD229、C03/FD244
+   - ok-null　C06/FD031、C01/FD148、C02/FD148、C17/FD148、C38/FD148
+   - ok-empty　C03/FD116、C03/FD225、C03/FD243
+   - stale　C01/FD137、C02/FD137、C17/FD137、C38/FD137
+   - invalid　C03/FD176
+3. 研究及复盘。V6_BO/scripts/verify_action233.cjs 经原读取器和 reviewStored 处理 24 只腾讯股票的五个窗口，120 个窗口均缺公司行为声明。另两只新浪仅按公开研究读取。不得用公告目录没有事件代替无公司行为证明。src/core/daily-pick-review.js 和 public/nova/producer-review-contract.mjs 等已接入三态。核对后续同源声明、交易日历及公告正文。原价核对和异步多卡共享详见下文。外部 AI 综合推理仍缺完整实证。
+4. 真实验收。FN029、FD137、FD182、FD200、FD229、MD15、MD16、MD36 等待自然盘中回执，先查既定安排，不重复排程。64 项外部条件见逐项台账，不重复探测。冻结 UI、40 卡、全部策略和长期稳定性未全量签收。只跑受影响验证，集中集成后再统一回归。沿用 #1148 已有整合历史，不重新合并。
+
 ## 2026-12-21 · #1149 独立发布同源原价
 
 [C37、STR07 三路策略原价回读](fayo-1149-close232.json)。239 份日线隔离执行，趋势 30、连续收涨 2、涨停前 20，共 47 只证券。首次冻结保留独立原价及同源前复权核对，未改策略阈值、历史档案或正式决策。安装、认证、发布入口不变。未部署。回退至独立目录 189c41039f546936013df7f8e714598ff488b28b，保留数据副本。
@@ -167,7 +185,7 @@ git worktree add --detach ../fayo-before-integration ef7083c8ab840a6adbae6449572
 
 ## 直接交给下一账号
 
-> 在 solviq87-cpu/v6-stock-system 的 feat/muse-frontend-wiring-20261218 继续 #1149。先读 AGENTS.md、docs/requirements/fayo-stock-deep-analysis.md、docs/requirements/fayo-online-ai-integration.md 和 docs/validation/fayo-1149-handoff-latest.md，核对远端 SHA 和工作树，用 V6_BO/scripts/track-1149.py 核验最新台账。承接下列全部约束。从 MD07、MD12 的剩余真实供数验证和共同研究、风控输入开始，可并行的先做。按原编号和文件划界，整批接入正式产品，真实数据走完双端页面并留证，再更新候选、交接记录和提交。遇到外部条件立即切换其他自主项，不停下来等逐项确认。不要重复启动采集、盘中任务、全套回归或蒸馏。不得合并、部署、交易、真实通知、增加费用、改变正式签收或泄露凭证。
+> 请接续绯曜 FAYO #1149。仓库 solviq87-cpu/v6-stock-system，唯一开发分支 feat/muse-frontend-wiring-20261218。先核对远端 PR 头、分支和未提交内容，保留所有现有成果。必读 AGENTS.md、V6_BO/AGENTS.md、docs/validation/fayo-1149-handoff-latest.md、docs/requirements/fayo-stock-deep-analysis.md 和 docs/requirements/fayo-online-ai-integration.md。运行 python V6_BO/scripts/track-1149.py 核对最新台账。按原始编号批量打通真实供数、执行、页面和证据。优先处理待集成和共同根因，兼顾实际开发。不要重做已通过的工作。不得伪造数据、改统计口径、改正式签收、改冻结 UI 或策略规则。不得合并、部署、操作真实证券账户、发送真实通知、增加费用或传递凭证。每批结束更新交接、台账和提交，直到自主任务清零，外部条件逐项登记。
 
 [草稿 PR](https://github.com/solviq87-cpu/v6-stock-system/pull/1149) · [代码与台账锚点 82eba211d1b5cdd8cdbbf8939c70af4a8204df03](https://github.com/solviq87-cpu/v6-stock-system/commit/82eba211d1b5cdd8cdbbf8939c70af4a8204df03) · [上批 f91c10887e05be32b93425b591891b435357466f](https://github.com/solviq87-cpu/v6-stock-system/commit/f91c10887e05be32b93425b591891b435357466f)。上次运行包锚点为 [5091de791c8adde79f4316ec35f054af505dd650](https://github.com/solviq87-cpu/v6-stock-system/commit/5091de791c8adde79f4316ec35f054af505dd650)。最新开发版以本分支第一父链和整合记录为准。完整分支头用下列命令读，避免自引用 SHA。82eba211 推送后工作区干净，之前未提交的行情源码、测试、核验器、回执和台账均已入库。无另存待打补丁。原机临时资料见后文。
 

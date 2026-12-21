@@ -228,3 +228,53 @@ test('mixed publication dates share the calendar but preserve separate registere
   assert.equal(tasks.flat().filter(task=>task.status==='observed').length,10);
  }
 });
+
+test('declared corporate action blocks attribution without demanding identical price data again',async t=>{
+ const cfg=setup(t);
+ const raw={code,price:10,quoteSource:'tencent',tradeDate:day,quoteAt:at-1000,receivedAt:at-999,priceBasis:'unadjusted',canTrade:false};
+ const pub=captureProducerPublication({producer:'candidate-pool',sourceDay:day,rows:[raw],strategyVersion:'fixture',ruleFingerprint:'a'.repeat(64),completePublishedList:true},{capturedAt:at});
+ freezeProducerPublication(cfg.root,pub,{now:at,authorize:cfg.authorize,calendarFile:cfg.calendarFile});
+ const bars=sessions.map(declaredBar);
+ bars[0].corporateAction=true;
+ bars[1]=rawBar(sessions[1]);
+ observe(cfg,bars);
+ const {reviewWindowText}=await import('../public/nova/daily-pick-review.mjs');
+ const {producerWindowReadout}=await import('../public/nova/producer-review-readout.mjs');
+ const saved=review(cfg);
+ for(const r of [saved,review(cfg,false,after+2000)]){
+  assert.equal(r.counts.observed,0);
+  assert.equal(r.counts.unknown,1);
+  assert.deepEqual(r.producerReview.needed,[]);
+  const row=r.rows[0],publication=r.producerReview.rows[0];
+  for(const w of [...row.windows,...publication.tasks]){
+   assert.equal(w.status,'corporate-action-present');
+   assert.equal(w.corporateActionEvidence,'declared-action');
+   assert.deepEqual(w.corporateActionDates,[sessions[0]]);
+   assert.deepEqual(w.corporateActionUnknownDates,w.days===1?undefined:[sessions[1]]);
+   assert.equal(w.changePct,null);assert.equal(w.netReturn,null);
+   assert.equal(w.order,null);assert.equal(w.touches,null);
+   assert.equal(w.ohlc.close,10.5);
+  }
+  assert.match(reviewWindowText(row,row.windows[0]),/原档声明发生公司行为/);
+  const text=reviewWindowText(row,row.windows[1]);
+  assert.ok(text.includes('公司行为日 '+sessions[0])&&text.includes('声明待核日 '+sessions[1]));
+  assert.match(producerWindowReadout(publication,publication.tasks[0]).label,/原档声明发生公司行为/);
+ }
+ const {authorize,...paths}=cfg;
+ const job=await require('../src/server/research-workspace-job').runWorkspaceJob({...paths,action:'daily-pick-update',
+  through:sessions.at(-1),now:after+3000,guardWorkspaceWrite:true},{authorize});
+ assert.equal(job.ok,true);
+ assert.equal(job.result.day,day);
+ assert.deepEqual(job.result.needed,[]);
+});
+
+test('future action declaration is unavailable, not a known event or a trading result',t=>{
+ const cfg=setup(t),bars=sessions.map(declaredBar);
+ Object.assign(bars[0],{corporateAction:true,corporateActionKnownAt:after+500});
+ observe(cfg,bars);
+ const w=review(cfg).rows[0].windows[0];
+ assert.equal(w.status,'corporate-action-unknown');
+ assert.deepEqual(w.corporateActionUnknownDates,[sessions[0]]);
+ assert.equal(w.corporateActionDates,undefined);
+ assert.equal(w.changePct,null);assert.equal(w.touches,null);
+});

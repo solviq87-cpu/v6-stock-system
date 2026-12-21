@@ -233,27 +233,36 @@ function stockWindow(pick,sessions,days,events,now,includePath=false){
   if(tradeBlocked(row))return {...meta,ohlc,status:'suspended-or-no-volume',windowIssueDate:date};
   if(!positive(row.volume))return {...meta,ohlc,status:'volume-unknown',windowIssueDate:date};
  }
- const corporateActionUnknownDates=[...chosen.values(),b].filter(row=>row.corporateAction!==false||
-  !clock(row.corporateActionKnownAt)||row.corporateActionKnownAt>e.data.asOf).map(row=>row.date);
- const actionUnresolved=corporateActionUnknownDates.length>0;
+ // A dated affirmative declaration cannot be repaired by re-fetching
+ // prices. Keep missing declarations separate even in a mixed window.
+ const corporateActionDates=[],corporateActionUnknownDates=[];
+ for(const date of windowDates){
+  const row=date===target?b:chosen.get(date);
+  if(typeof row.corporateAction!=='boolean'||!clock(row.corporateActionKnownAt)||row.corporateActionKnownAt>e.data.asOf)
+   corporateActionUnknownDates.push(date);
+  else if(row.corporateAction)corporateActionDates.push(date);
+ }
+ const affected=corporateActionDates.length>0;
+ const actionUnresolved=affected||corporateActionUnknownDates.length>0;
  // Raw OHLC is visible even when an intervening company action makes performance attribution unsafe.
  // rawChangePct is always the unadjusted price change; while corporate-action
  // evidence is unknown it must never be read as an attributed return, so the
  // basis and the exact unresolved sessions travel with the value.
  const changePct=positive(pick.price)?(b.close/pick.price-1)*100:NaN;
  const levels=pick.plan;
- const touches=positive(levels?.target)&&positive(levels?.stop)&&levels.target>pick.price&&levels.stop<pick.price?
+ const touches=!actionUnresolved&&positive(levels?.target)&&positive(levels?.stop)&&levels.target>pick.price&&levels.stop<pick.price?
   {target:b.high>=levels.target,stop:b.low<=levels.stop}:null;
  const path=includePath&&!actionUnresolved&&Number.isFinite(changePct)?reviewPath(pick,windowDates,chosen,b,meta):null;
  return {...meta,ohlc,...(path?{path}:{}),rawChangePct:Number.isFinite(changePct)?changePct:null,rawChangePctBasis:'unadjusted',
-  corporateActionEvidence:actionUnresolved?'unknown':'declared-no-action',
-  ...(actionUnresolved?{corporateActionUnknownDates}:{}),touches,order:touches?.target&&touches?.stop?'unknown-intraday-order':null,
-  status:actionUnresolved?'corporate-action-unknown':!Number.isFinite(changePct)?'invalid-return':'observed',
+  corporateActionEvidence:affected?'declared-action':actionUnresolved?'unknown':'declared-no-action',
+  ...(affected?{corporateActionDates}:{}),
+  ...(corporateActionUnknownDates.length?{corporateActionUnknownDates}:{}),touches,order:touches?.target&&touches?.stop?'unknown-intraday-order':null,
+  status:affected?'corporate-action-present':actionUnresolved?'corporate-action-unknown':!Number.isFinite(changePct)?'invalid-return':'observed',
   changePct:!actionUnresolved&&Number.isFinite(changePct)?changePct:null,
   ...(!actionUnresolved&&Number.isFinite(changePct)?{windowEvidenceVersion:WINDOW_EVIDENCE,windowEvidenceDates:windowDates}:{} )};
 }
 const receiptStatuses=new Set(['calendar-unknown','pending-close','missing-bar','awaiting-review','invalid-bar','conflict',
- 'suspended-or-no-volume','basis-unknown','volume-unknown','corporate-action-unknown','invalid-return','observed']);
+ 'suspended-or-no-volume','basis-unknown','volume-unknown','corporate-action-present','corporate-action-unknown','invalid-return','observed']);
 // Standalone validation of a saved observed receipt against its own recorded
 // target. Used when the calendar is unavailable (e.g. past the bundled
 // calendar's coverage year): absence of a calendar is not evidence against an

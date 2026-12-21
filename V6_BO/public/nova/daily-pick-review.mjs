@@ -1,3 +1,4 @@
+import {corporateActionDatesText} from './producer-review-contract.mjs';
 import {daySeriesChart} from './review-day-series.mjs';
 import {createFrozenOpportunities} from './frozen-opportunities.mjs';
 import {h,dateTime,format ,createLocalRenderQueue} from './ui.js';
@@ -6,7 +7,7 @@ import {createProducerStrategyEvaluation,completeDaySpread} from './producer-str
 
 const labels={'calendar-unknown':'日历缺失','pending-close':'待收盘','missing-bar':'缺少同口径收盘档案',
  'awaiting-review':'等待后台回验','invalid-bar':'原始日线证据无效',conflict:'多个原始版本冲突','suspended-or-no-volume':'停牌或无成交',
- 'invalid-return':'原价变动待核对','source-unavailable':'原档案不可用或超出复核范围','basis-unknown':'参考价口径未知','volume-unknown':'成交量未知','corporate-action-unknown':'公司行为待核验',observed:'已回验'};
+ 'invalid-return':'原价变动待核对','source-unavailable':'原档案不可用或超出复核范围','basis-unknown':'参考价口径未知','volume-unknown':'成交量未知','corporate-action-present':'原档声明发生公司行为，未计入表现','corporate-action-unknown':'公司行为待核验',observed:'已回验'};
 export function reviewPathText(path){
  const prefix='T+'+path.days+' · ';
  if(path.status!=='observed'){
@@ -79,7 +80,7 @@ export function reviewWindowText(row,saved){
  const w=visibleWindow(row,saved),o=w.ohlc;
  if(w!==saved)return 'T+'+w.days+' '+(w.target||'日期未知')+' · '+labels[w.status];
  return 'T+'+w.days+' '+(w.target||'日期未知')+' · '+(Object.hasOwn(labels,w.status)?labels[w.status]:'待核验')+
-     (o?' · 开 '+format(o.open,2)+' 高 '+format(o.high,2)+' 低 '+format(o.low,2)+' 收 '+format(o.close,2):'')+
+     corporateActionDatesText(w)+(o?' · 开 '+format(o.open,2)+' 高 '+format(o.high,2)+' 低 '+format(o.low,2)+' 收 '+format(o.close,2):'')+
      (Number.isFinite(w.rawChangePct)?' · 原价变动 '+format(w.rawChangePct,2)+'%（未扣费）':'')+(w.benchmark?.status==='observed'?' · 同起点指数变动 '+format(w.benchmark.changePct,2)+'%':' · 同起点指数待核对')+(w.order?' · 同日触及目标与止损，先后未知':'');
 }
 export function firstReviewWindowState(row){

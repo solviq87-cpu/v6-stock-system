@@ -307,7 +307,7 @@ export function radarSourceRules(source,selectedDay,asOf){
  }
  return [...rules.values()];
 }
-const statuses={'pending-close':'下一交易日待收盘','calendar-unknown':'交易日历未知','archive-incomplete':'原档案不完整','original-anchor-unknown':'首次原价口径待核验','awaiting-root-bound-outcome':'待原根绑定回执','outcome-archive-unavailable':'结果档案不可用','missing-bar':'原日线缺失','awaiting-review':'待复盘','invalid-bar':'原日线异常','conflict':'日线来源冲突','suspended-or-no-volume':'停牌或无成交量','basis-unknown':'复权口径未知','volume-unknown':'成交量未知','corporate-action-unknown':'公司行为证据未知','invalid-return':'价格变化不可计算','invalid-outcome':'结果身份待核验','observed-price-change':'已取得原价格变化'};
+const statuses={'pending-close':'下一交易日待收盘','calendar-unknown':'交易日历未知','archive-incomplete':'原档案不完整','original-anchor-unknown':'首次原价口径待核验','awaiting-root-bound-outcome':'待原根绑定回执','outcome-archive-unavailable':'结果档案不可用','missing-bar':'原日线缺失','awaiting-review':'待复盘','invalid-bar':'原日线异常','conflict':'日线来源冲突','suspended-or-no-volume':'停牌或无成交量','basis-unknown':'复权口径未知','volume-unknown':'成交量未知','corporate-action-present':'原档声明发生公司行为，未计入表现','corporate-action-unknown':'公司行为证据未知','invalid-return':'价格变化不可计算','invalid-outcome':'结果身份待核验','observed-price-change':'已取得原价格变化'};
 function sessionRangeLine(x,a){
  // A pre-upgrade server can provide a valid close but no OHLC evidence.
  if(x.ohlc===undefined&&x.sessionRange===undefined)return ' · 开高低及次日区间波动未提供';
@@ -324,7 +324,7 @@ function sessionRangeLine(x,a){
 function priceObservationLine(x,r,code,d){
  const p=x.priceObservation;if(p==null)return '';
  const a=x.anchor,b=p.binding,ohlc=p.ohlc;
- if(r.status!=='available'||!['volume-unknown','corporate-action-unknown'].includes(x.status)||
+ if(r.status!=='available'||!['volume-unknown','corporate-action-present','corporate-action-unknown'].includes(x.status)||
   a?.rootSignalId!==x.rootSignalId||a.code!==code||a.day!==d||a.priceBasis!=='unadjusted'||!positive(a.price)||
   p.scope!=='original-target-session-ohlc'||p.code!==code||p.targetDay!==x.targetDay||!day(p.targetDay)||
   !text(p.source)||p.source!==a.source||p.priceBasis!=='unadjusted'||!time(p.receivedAt)||

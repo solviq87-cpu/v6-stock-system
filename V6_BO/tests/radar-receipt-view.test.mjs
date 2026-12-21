@@ -167,10 +167,10 @@ function priceOnlySession(){
  Object.assign(r.attribution.strategies[0],{observed:0,unknown:1,flat:0,averagePriceChangePct:null,positiveRatePct:null});return r;
 }
 test('verified target OHLC remains visible alongside its missing attribution evidence',()=>{
- for(const status of ['corporate-action-unknown','volume-unknown']){
+ for(const status of ['corporate-action-present','corporate-action-unknown','volume-unknown']){
   const r=priceOnlySession();r.rows[0].status=status;const s=join(nextSessionReadout(r,{day:d,code}));
   a.ok(s.includes('原开/高/低/收 10.00/12.00/9.00/11.00 元'));a.ok(s.includes('原供应商 tencent'));
-  a.ok(s.includes(status==='corporate-action-unknown'?'公司行为证据未知':'成交量未知'));
+  a.ok(s.includes(status==='corporate-action-present'?'原档声明发生公司行为':status==='corporate-action-unknown'?'公司行为证据未知':'成交量未知'));
   a.ok(s.includes('仅展示原日线，不计入价格变化战绩'));a.ok(s.includes('已取得价格变化 0'));a.ok(s.includes('未知 1'));
   a.ok(!s.includes('0.00%'));a.ok(!s.includes('次日最大有利/不利幅度'));
  }

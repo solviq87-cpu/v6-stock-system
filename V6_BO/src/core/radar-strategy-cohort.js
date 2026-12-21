@@ -15,7 +15,7 @@ const count=v=>Number.isSafeInteger(v)&&v>=0;
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const epoch=d=>Date.parse(d+'T00:00:00Z');
 const date=t=>new Date(t).toISOString().slice(0,10);
-const statuses=new Set(['pending-close','calendar-unknown','archive-incomplete','original-anchor-unknown','awaiting-root-bound-outcome','outcome-archive-unavailable','missing-bar','awaiting-review','invalid-bar','conflict','suspended-or-no-volume','basis-unknown','volume-unknown','corporate-action-unknown','invalid-return','invalid-outcome','observed-price-change']);
+const statuses=new Set(['pending-close','calendar-unknown','archive-incomplete','original-anchor-unknown','awaiting-root-bound-outcome','outcome-archive-unavailable','missing-bar','awaiting-review','invalid-bar','conflict','suspended-or-no-volume','basis-unknown','volume-unknown','corporate-action-present','corporate-action-unknown','invalid-return','invalid-outcome','observed-price-change']);
 const policy=()=>({minObservedPerWindow:8,minObservedDaysPerWindow:3,minObservedCoverage:0.8,scope:'descriptive-review-heuristic-v1',calibrated:false});
 function validScope({fromDay,day,code=null,now}={}){
  return time(now)&&dayOK(fromDay)&&dayOK(day)&&fromDay<=day&&day<=dayOf(now)&&(epoch(day)-epoch(fromDay))/DAY<MAX_DAYS&&(code===null||codeOK(code));

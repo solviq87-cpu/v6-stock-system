@@ -29,7 +29,7 @@ test('missing or impossible original OHLC does not create prices or excursions',
 test('pending, corporate-action and missing archives never invent an OHLC range',()=>{for(const v of [run([rec()],{until:at+2000}),run([rec()],{reviewWindow:()=>({...valid,status:'corporate-action-unknown'})}),run([rec()],{reviewWindow:()=>({...valid,status:'missing-bar'})})]){a.equal(v.rows[0].ohlc,null);a.equal(v.rows[0].sessionRange,null);a.equal(v.observedCount,0);}});
 
 test('original target prices remain readable when attribution evidence is unknown without counting performance',()=>{
- for(const status of ['corporate-action-unknown','volume-unknown']){
+ for(const status of ['corporate-action-present','corporate-action-unknown','volume-unknown']){
   const r=run([rec()],{reviewWindow:()=>({...valid,status,changePct:null})}),x=r.rows[0],p=x.priceObservation;
   a.equal(x.status,status);a.equal(r.observedCount,0);a.deepEqual(p.ohlc,valid.ohlc);
   a.equal(p.scope,'original-target-session-ohlc');a.equal(p.code,code);a.equal(p.targetDay,target);a.equal(p.source,'tencent');a.equal(p.priceBasis,'unadjusted');
