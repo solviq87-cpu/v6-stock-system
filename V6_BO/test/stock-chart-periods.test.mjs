@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {historicalStockPeriod,stockMinutePeriod} from '../public/nova/stock-chart-periods.mjs';
+import {historicalStockPeriod,stockMinutePeriod,dailyPageReceipt,dailyPageLabel} from '../public/nova/stock-chart-periods.mjs';
 
 const day='2026-12-18';
 const code='000586';
@@ -38,4 +38,29 @@ test('week bucket rolls across December and January and preserves unknown volume
  assert.deepEqual(historicalStockPeriod(bars,'week').map(({date,open,close,volume})=>[date,open,close,volume]),[
   ['2024-12-27',12,13,10],['2025-01-02',11,14,null],['2025-01-06',12,13,40],
  ]);
+});
+
+test('daily provenance distinguishes negative, absent and conflicting learning evidence across pages',()=>{
+ const dataQuality={learningEligible:true,securityIdentity:'matched',dailyBarFinalityUsable:true,
+  quoteAt:null,receivedAt:now,priceBasis:'qfq',tradeDate:day,amountUnit:'CNY',amountMethod:'reported'};
+ const read=(extra,previous=null)=>dailyPageReceipt({dataQuality:{...dataQuality,...extra},hasMore:false,nextEnd:null},[{date:day}],previous,now);
+ const good=read({});
+ assert.equal(good.learning,true);
+ const bad=read({learningEligible:false},good);
+ assert.equal(bad.learning,false);
+ assert.equal(read({},bad).learning,false);
+ for(const extra of [{learningEligible:null},{learningEligible:'true'},{rebuiltTail:true},{quoteAt:now},
+   {receivedAt:now+1},{dailyBarFinalityUsable:false},{securityIdentity:'unverified'},{tradeDate:'2026-12-17'}])
+  assert.equal(read(extra,good).learning,null);
+ assert.match(dailyPageLabel(read({amountMethod:'close-times-volume-estimate'},good)),/口径待核验/);
+});
+
+test('a clickable older page requires a bound exclusive cursor and continuity proof',()=>{
+ const first={hasMore:true,nextEnd:'20261218',continuity:{preceding:'a'.repeat(64)}};
+ const read=patch=>dailyPageReceipt({...first,...patch},[{date:day}]);
+ assert.equal(read({}).cursor,'20261218');
+ assert.match(dailyPageLabel(read({})),/20261218（不含）/);
+ for(const patch of [{hasMore:false},{continuity:null},{nextEnd:null},{nextEnd:'20261217'}])
+  assert.throws(()=>read(patch),/游标/);
+ assert.match(dailyPageLabel(read({hasMore:undefined,nextEnd:null})),/分页状态待核验/);
 });

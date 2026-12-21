@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-33.json': 'ed294d904bdd18c412843142add1b81ce0e6f04fd22c51ae33e396dd67fe8bd1',
     'fayo-1149-signoff-32.json': 'c377ebb0021dd855bd51e4a9cfa3cedddbab006e38de9cca964dffed111a8fb4',
     'fayo-1149-signoff-31.json': '324e0ca2a01f45867e19aae4059b483449f11f27a36de08e0e525f269c447b40',
     'fayo-1149-signoff-30.json': '6de87d199b6ab5e59ccce195402228d01d06cafe231ac90dd280e1a3ad2f9ef8',
@@ -4608,6 +4609,27 @@ def build():
             item['nativeWorkbookProof']=[links12_file,book12_file]
         if item['id'] in ('C26','FN080','RT085'):
             item['queueRecoveryProof']=queue12_file
+    chart_file54,chart54=receipt('chart-learning')
+    require(chart54['notifications']==0 and chart54['physicalDevice'] is False and
+            [(r['role'],r['width'],r['code']) for r in chart54['views']]==
+            [(role,width,code) for role,width in [('edit',1440),('view',390)] for code in ('000586','600036')],
+            'C06 缺少两种学习资格的双角色回执')
+    for result54 in chart54['views']:
+        original=result54['code']=='000586'
+        q54=result54['quality']
+        require(result54['archiveHash']==(positive['historyFiles']['000586'] if original else repair['savedHash'])
+                and result54['rows']==(101 if original else 140)
+                and result54['hasMore'] is False and result54['nextEnd'] is None
+                and q54['learningEligible'] is original and q54.get('rebuiltTail',False) is not original
+                and q54['tradeDate']==repair['day'] and q54['securityIdentity']=='matched'
+                and q54['priceBasis']=='qfq' and q54['quoteAt'] is None and q54['dailyBarFinalityUsable']
+                and q54['amountMethod']==('close-times-volume-estimate' if original else 'reported')
+                and not any(q54[key] for key in ('canTrade','canNotify','verifiedLive'))
+                and ('日线学习资格 符合数据门槛' if original else '日线学习资格 不符合') in result54['label'],
+                'C06 学习资格与原始及恢复档不一致')
+    for item in result:
+        if item['id'] in ('C06','FD027','FD028','FD030','FD032'):
+            item['chartLearningProof']=chart_file54
     diagnostic_file,dual=receipt('diag-fields')
     page_file,positive=receipt('diag-financial-page')
     source_file,archive53=receipt('diag-financial-source')

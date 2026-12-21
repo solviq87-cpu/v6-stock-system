@@ -4,7 +4,7 @@ import {turnoverDetails} from './exchange-turnover.mjs';
 import {verifyPairedPools,checkedSupplement,rankedReview} from './review-pool-contract.mjs';
 import {indexReceiptRows} from './reference-index-read.mjs';
 import {issuerNote,stockResearchLines,newsRiskFacts} from './news-risk-receipt.mjs';
-import {stockChartPeriods,isMinuteChart,historicalStockPeriod,stockMinutePeriod,dailyCandleReceipt} from './stock-chart-periods.mjs';
+import {stockChartPeriods,isMinuteChart,historicalStockPeriod,stockMinutePeriod,dailyCandleReceipt,dailyPageReceipt,dailyPageLabel} from './stock-chart-periods.mjs';
 import {computeOscillators} from './muse-oscillators.mjs';
 import {stockCloseBinding,closeStockUrl,checkCloseStock,checkStockMarks} from './stock-close-binding.mjs';
 import {createPoolEvidence,originalRules,ruleCard} from './pool-evidence.mjs';
@@ -2738,7 +2738,7 @@ export function createStockDrawer(ctx) {
  const dailyReceipts=new Map();
  let rebuiltTail=false,precedingHistory=null,historyVolumeUnit='',historySource='',historyBasis='',historyReceivedAt=null,historyTimeIssue='',controller=null,code='',row=null,boundEvidence=false,displayedQuoteAt=null,displayedObservation=null,quotePrefix='',marketQuoteAtOpen=null,period='day',tab='chart',daily=[],generation=0,previousFocus=null,historyLoading=false,loadQueued=false;
  let leadershipKey='',verifyingLeadership=false,historyPending=false,minutesPending=false,minutesError='',offlineTheme='',archived=new Map(),livePoints=new Map(),themes=[],chartDay='';
- let study=null,studyRequest=null,minuteRows=[],historyError='',historyIdentity='',historyMore=false;
+ let study=null,studyRequest=null,minuteRows=[],historyError='',historyIdentity='',historyMore=false,historyPage=null;
  const minuteSlot=h('div',{class:'fy-minute-slot'});
  const overview=h('section',{class:'fy-drawer-summary','aria-label':'个股概况'});
  let dailyFacts=null,basisReview=null;
@@ -2931,6 +2931,7 @@ export function createStockDrawer(ctx) {
    const historyEvidence=h('p',{class:'fy-chart-provenance'},minute?
     intradaySeries.rows.length?intradaySeries.source+' · '+intradaySeries.step+' 分钟原始记录聚合 · 未复权 · 成交量（股） · 原取得 '+dateTime(intradaySeries.receivedAt):chartDay+' · 暂无可核实的完整分时 K 线':
     '历史记录 · '+(historySource||'待核验')+' · '+({unadjusted:'未复权',qfq:'前复权',hfq:'后复权',forward:'前复权',backward:'后复权'}[historyBasis]||'复权口径待核验')+' · '+(historyReceivedAt?'原取得 '+dateTime(historyReceivedAt):historyTimeIssue||'原取得时点未知'));
+   if(!minute&&historyPage)historyEvidence.append(' · '+dailyPageLabel(historyPage));
    if(!minute&&rebuiltTail)historyEvidence.append(' · 末根按收盘快照校正，不作原始学习样本');
    else if(!minute&&daily.at(-1)?.sourceKind==='ths-realhead-close')
     historyEvidence.append(' · 末根为同花顺盘后快照，腾讯收盘交叉核对，仅供历史研究');
@@ -3102,11 +3103,11 @@ export function createStockDrawer(ctx) {
   finally{if(turn===generation&&!request.signal.aborted&&day===chartDay){minutesPending=false;if(tab==='chart'){if(isMinuteChart(period))paint();else updateReadout(minuteSlot,intraday());}}}
  }
  async function loadHistory(older=false) {
-  const turn=generation,currentController=controller;if(!code)return;
+  const turn=generation,currentController=controller;if(!code||older&&daily.length&&!historyPage?.cursor)return;
   if(historyLoading){if(older)loadQueued=true;return;}historyLoading=true;historyError='';
   try {
    const cutoff=row?.historicalClose||row?.decisionPlan?row.poolDay:null;
-   let end=older&&daily.length?daily[0].date:cutoff?new Date(Date.parse(cutoff+'T00:00:00Z')+86400000).toISOString().slice(0,10):'';
+   let end=older&&daily.length?historyPage?.cursor:cutoff?new Date(Date.parse(cutoff+'T00:00:00Z')+86400000).toISOString().slice(0,10):'';
    let pages=0;
    do{
     const params=new URLSearchParams({code,n:'240',...(end?{end}:{})});
@@ -3129,26 +3130,27 @@ export function createStockDrawer(ctx) {
     if(daily.length&&(!precedingHistory||continuity?.through!==precedingHistory||
        !rows.length||rows.some(bar=>!bar?.date||bar.date>=daily[0].date)))
      throw Error('历史日线版本与当前图表不一致，请关闭后重新打开个股。');
-    historyMore=result.hasMore===true;
+    const page=dailyPageReceipt(result,rows,historyPage);
     if(!rows.length){if(!daily.length)throw Error('暂无可核对的原始日线');break;}
     const previous=daily.length;
     const amounts=new Map(),quality=result.dataQuality;
     if(quality?.securityIdentity==='conflict')throw Error('返回日线证券标识冲突');
     if(daily.length&&(historyBasis!==(quality?.priceBasis||'unverified')||historySource!==(quality?.source||result.source||historySource)))
      throw Error('更早记录的来源或复权口径与当前日线不一致');
-    historyIdentity=daily.length&&historyIdentity!==quality?.securityIdentity?'unverified':quality?.securityIdentity;
     if(quality?.amountUnit==='CNY'&&['reported','close-times-volume-estimate'].includes(quality.amountMethod))
      for(const bar of rows)if(Number.isFinite(bar.amount)&&bar.amount>=0)amounts.set(bar.date,{amount:bar.amount,amountMode:quality.amountMethod==='reported'?'供应商成交额':'收盘价乘量估算成交额'});
     const unit=rows[0]?.volumeUnit;
     const sameUnit=['shares','lots'].includes(unit)&&rows.every(r=>r.volumeUnit===unit);
     if(daily.length&&historyVolumeUnit!==(sameUnit?unit:''))throw Error('更早记录的成交量单位不一致');
-    historyVolumeUnit=sameUnit?unit:'';
     const originals=new Map();
     for(const bar of rows)if(bar?.date)originals.set(bar.date,originals.has(bar.date)?null:bar);
     const observed=aggregate(rows,'day').filter(b=>!cutoff||b.date<=cutoff).map(bar=>({...bar,...amounts.get(bar.date)}));
+    if(!observed.length)break;
+    historyPage=page;historyMore=page.more===true;
+    historyVolumeUnit=sameUnit?unit:'';
+    historyIdentity=daily.length&&historyIdentity!==quality?.securityIdentity?'unverified':quality?.securityIdentity;
     for(const bar of observed)if(!dailyReceipts.has(bar.date))
      dailyReceipts.set(bar.date,dailyCandleReceipt(originals.get(bar.date),quality,{code}));
-    if(!observed.length)break;
      const facts=stockDailyFacts({code,rows:observed,quality:quality||{},source:result.source,day:chartDay,now:Date.now()});
      if(facts&&(!dailyFacts||facts.date>=dailyFacts.date))dailyFacts=facts;
     historyBasis=result.dataQuality?.priceBasis||'unverified';
@@ -3186,7 +3188,7 @@ export function createStockDrawer(ctx) {
      }
     }
     if(daily.length===previous)break;
-    end=daily[0]?.date||'';pages++;
+    end=page.cursor;pages++;
     if(!older||period==='day'||!historyMore||rows.length<240)break;
    }while(pages<8&&daily.length<1920);
     historyPending=false;paintSummary({localOnly:true});if(tab==='chart'||tab==='evidence'||tab==='visual')paint();
@@ -3353,7 +3355,7 @@ export function createStockDrawer(ctx) {
   chartDay=reviewDate(row.poolDay||row.tradeDate||row.quoteDate)||closeSessionDay(state)||
    (Number.isSafeInteger(quoteDay)&&quoteDay>0&&quoteDay<=Date.now()?new Date(quoteDay+28800000).toISOString().slice(0,10):reviewDate(state.marketClock?.day))||'';
   paintResearchActions();expiry.watch([]);displayedQuoteAt=null;displayedObservation=null;quotePrefix='';
-  historyPending=true;historyError='';historyIdentity='';historyMore=false;minutesPending=false;minuteRows=[];minutesError='';offlineTheme='';themes=[];archived=new Map();livePoints=ctx.quoteTrail?.read(nextCode,chartDay)||new Map();paintSummary();
+  historyPending=true;historyError='';historyIdentity='';historyMore=false;historyPage=null;minutesPending=false;minuteRows=[];minutesError='';offlineTheme='';themes=[];archived=new Map();livePoints=ctx.quoteTrail?.read(nextCode,chartDay)||new Map();paintSummary();
   marketQuoteAtOpen=Number.isFinite(baseline?.price)&&baseline.price>0&&Number.isFinite(baselineAt)&&baselineAt>0&&baselineAt<=Date.now()?baselineAt:null;
   conflictProof.hidden=true;conflictProof.open=false;conflictProof.replaceChildren();
   title.textContent=symbolName(row)+' / '+nextCode;displayedQuoteAt=null;displayedObservation=null;quotePrefix='';quote.replaceChildren();meta.textContent='';quote.hidden=true;meta.hidden=true;displayQuote(row);

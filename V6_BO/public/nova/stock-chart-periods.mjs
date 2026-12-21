@@ -88,3 +88,29 @@ export function dailyCandleReceipt(row,quality,{code,now=Date.now()}={}){
   amplitude:comparable&&Number.isFinite(row.amp)?row.amp:null,
   shares,originalShares,originalLots:originalLots?row.volume:null,volumeStatus:row.volumeStatus};
 }
+
+// Only a confirmed exclusive cursor can extend this chart. The original
+// eligibility bit describes the returned daily history, never a training run.
+export function dailyPageReceipt(result,rows,previous=null,now=Date.now()){
+ const quality=result.dataQuality,first=rows[0]?.date?.replaceAll('-',''),last=rows.at(-1)?.date;
+ const more=result.hasMore;
+ const cursor=more===true?result.nextEnd:null;
+ if(more===true&&(!/^\d{8}$/.test(cursor)||cursor!==first||!/^[a-f0-9]{64}$/.test(result.continuity?.preceding))||
+    more!==true&&result.nextEnd!=null)throw Error('历史日线分页游标与当前记录不一致');
+ const value=quality?.learningEligible;
+ const verified=quality?.securityIdentity==='matched'&&quality.dailyBarFinalityUsable===true&&
+  quality.priceBasis==='qfq'&&quality.quoteAt===null&&quality.tradeDate===last&&quality.rebuiltTail!==true&&
+  Number.isSafeInteger(quality.receivedAt)&&quality.receivedAt>0&&quality.receivedAt<=now;
+ const eligible=value===false?false:value===true&&verified?true:null;
+ const learning=previous===null?eligible:previous.learning===false||eligible===false?false:
+  previous.learning===true&&eligible===true?true:null;
+ const amount=quality?.amountUnit==='CNY'?quality.amountMethod:null;
+ const method=previous&&previous.method!==amount?null:amount;
+ return {cursor,learning,method,more:typeof more==='boolean'?more:null};
+}
+
+export function dailyPageLabel({learning,method,more,cursor}){
+ return ['日线学习资格 '+(learning===true?'符合数据门槛（不代表已训练）':learning===false?'不符合':'待核验'),
+  method==='reported'?'成交额为来源实报':method==='close-times-volume-estimate'?'成交额按收盘价乘股数估算':'成交额口径待核验',
+  more===true?'更早记录截止 '+cursor+'（不含）':more===false?'已到当前档案起点':'分页状态待核验'].join(' · ');
+}
