@@ -39,6 +39,13 @@ def verify(browser, base, password, root):
         facts = next(r['issuer'] for r in reports if r.get('issuer',{}).get('phase')=='ready')
         detail = next(r for r in reports if r.get('stockResearch'))
         evidence = facts['supplement']
+        assert 'financial' in facts, (root/'period-reads').read_text()
+        financial=facts['financial']
+        assert financial['code']==facts['code'] and financial['verifiedExternal'] is False
+        measured=stock.locator('[data-issuer-financial]').all_text_contents()
+        assert len(measured)==3 and financial['reportDate'] in measured[0]
+        assert format(financial['values']['operatingCashPerShare'],'.4f') in measured[1]
+        assert format(financial['values']['excludedProfitCny']/1e8,'.3f') in measured[2]
         assert detail['stockResearch']['code']==evidence['code']==facts['code']=='600884'
         assert detail['stockResearch']['canTrade'] is facts['canTrade'] is facts['canNotify'] is False
         if role=='view':
@@ -49,7 +56,7 @@ def verify(browser, base, password, root):
         assert evidence['edition']==facts['items'][0]['url']
         page.remove_listener('response',collect)
         result.append(dict(role=role,width=page.viewport_size['width'],version=facts['version'],day=detail['asOf'],
-                           lines=lines,source=evidence['url'],edition=evidence['edition'],receivedAt=evidence['receivedAt'],
+                           financial=financial,measured=measured,lines=lines,source=evidence['url'],edition=evidence['edition'],receivedAt=evidence['receivedAt'],
                            sha256=evidence['sha256'],bodyVerified=facts['items'][0]['bodyVerified']))
     assert result[0]['version']==result[1]['version']
     reads=[]
@@ -65,10 +72,15 @@ def verify(browser, base, password, root):
         area.locator('summary').first.click()
         area.locator('[data-issuer-version] summary').click()
         expect(area.locator('[data-issuer-excerpt]')).to_be_visible()
+        panel=area.locator('[data-issuer-financial]')
+        expect(panel.first).to_be_visible()
+        assert panel.all_text_contents()==result[0]['measured']
+        assert panel.first.get_attribute('data-issuer-financial')==result[0]['financial']['sha256']
     assert len(reads)==1,len(reads)
     assert 'push' not in (root/'wash-events').read_text()
     assert (root/'issuer-reads').read_text().splitlines()==['600884']
-    return dict(bootPushEntries=boot_calls,studyPushEntries=0,supplierJobs=1,stock='600884',checks=result,shared=cards,initialReads=len(reads),live=False,modelInference=False)
+    assert (root/'period-reads').read_text().splitlines()==['600884']
+    return dict(periodReads=1,bootPushEntries=boot_calls,studyPushEntries=0,supplierJobs=1,stock='600884',checks=result,shared=cards,initialReads=len(reads),live=False,modelInference=False)
 
 
 if __name__=='__main__':

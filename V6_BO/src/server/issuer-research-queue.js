@@ -53,7 +53,7 @@ function project(code,result,start,end){
 
 // The public research transport already governs per-provider rate and network timeout.
 // This queue bounds interest *before* starting any I/O and never runs a market scan.
-function createIssuerResearchQueue({fetchIssuerFacts,clock=Date.now}={}){
+function createIssuerResearchQueue({fetchIssuerFacts,fetchIssuerPeriod,clock=Date.now}={}){
  if(typeof fetchIssuerFacts!=='function'||typeof clock!=='function')throw TypeError('个股公开资料适配器无效');
  const jobs=new Map(),cache=new Map();
  function readClock(){
@@ -85,6 +85,14 @@ function createIssuerResearchQueue({fetchIssuerFacts,clock=Date.now}={}){
      const data=await fetchIssuerFacts(code,{now:clock,signal:controller.signal});
      if(!controller.signal.aborted){
       receipt=project(code,data,start,clock());
+      if(receipt&&fetchIssuerPeriod&&!closed&&generation===job.generation){
+       try{
+        const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(5000)]);
+        const period=await fetchIssuerPeriod(code,{signal,now:clock});
+        const financial=require('../core/public-stock-financials').issuerPeriodSummary(period,code,receipt.queriedAt,clock());
+        if(financial&&!signal.aborted)receipt=Object.freeze({...receipt,financial});
+       }catch{/* Retain the independently verified directory when F10 is unavailable. */}
+      }
       if(data?.status==='unavailable'&&Array.isArray(data.attempts)){
        for(const attempt of data.attempts.slice(0,2))if(timestamp(attempt?.resumeAt))resumeAt=Math.max(resumeAt,attempt.resumeAt);
        if(resumeAt>start)reason='资料来源限流，等待恢复';
@@ -94,7 +102,7 @@ function createIssuerResearchQueue({fetchIssuerFacts,clock=Date.now}={}){
    }
    if(closed||generation!==job.generation)return;
    const end=readClock();
-   if(!timestamp(end)||!timestamp(start)||end<start||(receipt&&end<receipt.queriedAt))return;
+   if(!timestamp(end)||!timestamp(start)||end<start||(receipt&&end<(receipt.financial?.receivedAt??receipt.queriedAt)))return;
    if(controller.signal.aborted)reason='公开资料查询超时';
    const failures=receipt?0:Math.min(5,job.failures+1);
    const result=receipt||view(code,'unavailable',{reason,retryAt:Math.max(resumeAt,end+Math.min(300000,30000*2**(failures-1)))});
@@ -171,7 +179,7 @@ function jointReadout(receipt,scan,now){
  const comparison=quoteId?{snapshotId,day:scan.day,knownAt:scan.knownAt,quoteAt:saved.quoteAt,
   quoteSource:saved.quoteSource,quoteRecordId:quoteId,price:saved.price,priceBasis:saved.priceBasis,matched}:null;
  const {createHash}=require('node:crypto');
- const version=createHash('sha256').update(JSON.stringify(['issuer-observation-v1',code,comparison,facts.source,facts.queriedAt,items,...(facts.supplement?[facts.supplement]:[])])).digest('hex');
+ const version=createHash('sha256').update(JSON.stringify(['issuer-observation-v1',code,comparison,facts.source,facts.queriedAt,items,...(facts.supplement?[facts.supplement]:[]),...(facts.financial?[facts.financial]:[])])).digest('hex');
  const labels={'strength-clue':'经营或事件线索','risk-clue':'风险线索',conflicting:'需结合原文核对','neutral-review':'待查原文'};
  const links=items.map((item,index)=>({index,label:labels[item.classification],
   timeBasis:!comparison?'未配对收盘批次':item.publicationDate>comparison.day?'披露日晚于收盘日':

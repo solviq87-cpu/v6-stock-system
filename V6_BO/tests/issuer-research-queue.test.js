@@ -202,3 +202,27 @@ test('transcript binds to edition and time, changes shared version, cannot certi
   assert.equal(bad.items.length,1);
  }
 });
+
+test('one financial lookup per issuer revision, unavailable F10 never discards the directory',async t=>{
+ const {jointReadout}=require('../src/server/issuer-research-queue');
+ const {parseFinancials}=require('../src/core/public-stock-financials');
+ let calls=0;
+ const q=createIssuerResearchQueue({clock:()=>start,fetchIssuerFacts:()=>result(code),fetchIssuerPeriod:async()=>{
+  if(++calls===3)throw Error('unavailable');
+  return parseFinancials(JSON.stringify({success:true,result:{data:[{SECURITY_CODE:code,SECUCODE:code+'.SH',
+   ORG_TYPE:'通用',CURRENCY:'CNY',REPORT_DATE:'2026-09-30',NOTICE_DATE:'2026-10-30',UPDATE_DATE:'2026-10-31',
+   MGJYXJJE:calls}]}}),{symbol:code,receivedAt:start,kind:'period'});
+ }});
+ t.after(q.close);
+ const versions=new Set();
+ for(const revision of ['A','B','C']){
+  for(let i=0;i<3;i++)q.request(code,{revision});
+  await turn();
+  const x=jointReadout(q.read(code,{revision}),null,start);
+  assert.equal(x.items.length,1);
+  assert.equal(x.financial?.values.operatingCashPerShare,revision==='C'?undefined:calls);
+  versions.add(x.version);
+ }
+ assert.equal(calls,3);
+ assert.equal(versions.size,3);
+});

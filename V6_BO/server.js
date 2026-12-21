@@ -20291,6 +20291,7 @@ const NEWS_EVIDENCE_METADATA_INTERVAL_MS=1000,NEWS_EVIDENCE_MAX_FILES=10000;
 // Explicit stock research only. No market tick, execution or scheduler waits
 // for an issuer lookup. Only the six-digit symbol leaves the application.
 const issuerReads=require('./src/server/issuer-research-queue').createIssuerResearchQueue({
+  fetchIssuerPeriod:require('./src/core/public-stock-financials').fetchIssuerPeriod,
   fetchIssuerFacts:(code,options)=>require('./src/research/issuer-public-facts').fetchIssuerFacts(code,{...options,withTranscript:true})
 });
 function issuerProjection(code){

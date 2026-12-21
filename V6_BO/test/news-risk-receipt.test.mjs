@@ -35,3 +35,18 @@ test('dated research cannot pass a pre-cutoff bar, mismatched identity or tradin
  data.historyReceivedAt=data.stockResearch.position.receivedAt=receivedAt-1;
  assert.equal(historicalStudy(data,code),null);
 });
+
+import { issuerFinancialLines } from '../public/nova/news-risk-receipt.mjs';
+test('issuer financial display rejects wrong code, date, amount reconciliation and missing origin',()=>{
+ const queriedAt=Date.parse('2026-11-01T00:00:00Z');
+ const financial={code,source:'eastmoney-financials',verifiedExternal:false,receivedAt:queriedAt,
+  reportDate:'2026-09-30',publicationDate:'2026-10-24',updatedDate:'2026-10-25',sha256:'a'.repeat(64),
+  values:{grossMarginPct:0,grossMarginPctPriorYear:4,operatingCashPerShare:-1}};
+ const read=patch=>issuerFinancialLines({code,queriedAt,generatedAt:queriedAt,financial:{...financial,...patch}});
+ assert.match(read({})[1],/毛利率 0.00%.*每股经营现金流 -1.0000/);
+ assert.match(read({})[2],/-4.00 个百分点/);
+ for(const patch of [{code:'bad'},{source:'foreign'},{receivedAt:queriedAt-1},{receivedAt:queriedAt+1},
+  {updatedDate:'2026-11-31'},{publicationDate:'2026-09-01'},{sha256:null},{simulated:true},
+  {values:{parentNetProfitCny:100,adjustedParentNetProfitCny:90,excludedProfitCny:9}}])
+  assert.deepEqual(read(patch),[]);
+});

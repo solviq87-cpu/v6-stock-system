@@ -79,6 +79,39 @@ function usableDirectory(x,code,now){
    stamp(c.quoteAt).slice(0,10)===c.day&&c.quoteAt<=c.knownAt&&c.knownAt<=x.generatedAt&&
    c.priceBasis==='unadjusted'&&Number.isFinite(c.price)&&c.price>0;
 }
+// The F10 receipt describes the latest revision observed now, independent
+// of whether a historical close snapshot was paired with the directory.
+export function issuerFinancialLines(x){
+ const f=x?.financial,v=f?.values;
+ const day=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&new Date(d+'T00:00:00Z').toJSON()?.slice(0,10)===d;
+ if(!v||f.code!==x.code||f.source!=='eastmoney-financials'||f.verifiedExternal!==false||
+    !/^[a-f0-9]{64}$/.test(f.sha256)||!time(f.receivedAt)||!time(x.generatedAt)||!time(x.queriedAt)||
+    f.receivedAt<x.queriedAt||f.receivedAt>x.generatedAt||!day(f.reportDate)||!day(f.publicationDate)||
+    !day(f.updatedDate)||!/(03-31|06-30|09-30|12-31)$/.test(f.reportDate)||f.reportDate>f.publicationDate||
+    f.publicationDate>f.updatedDate||f.updatedDate>stamp(f.receivedAt).slice(0,10)||
+    !Object.values(v).every(Number.isFinite)||simulatedMarker(f))return [];
+ const facts=[],changes=[];
+ for(const [key,name,unit,precision] of [['roePct','加权净资产收益率','%',2],['debtAssetsPct','资产负债率','%',2],
+  ['grossMarginPct','毛利率','%',2],['operatingCashPerShare','每股经营现金流',' 元',4]]){
+  const n=v[key],prior=v[key+'PriorYear'];
+  if(!Number.isFinite(n))continue;
+  facts.push(name+' '+n.toFixed(precision)+unit);
+  if(Number.isFinite(prior)&&Number.isFinite(n-prior))
+   changes.push(name+'较上年同期变化 '+(n-prior).toFixed(precision)+(unit==='%'?' 个百分点':unit));
+ }
+ const {parentNetProfitCny:a,adjustedParentNetProfitCny:b,excludedProfitCny:c}=v;
+ if([a,b,c].some(n=>n!==undefined)){
+  if(![a,b,c].every(n=>Number.isSafeInteger(Math.round(n*100))&&Math.round(n*100)/100===n)||
+     Math.round(a*100)-Math.round(b*100)!==Math.round(c*100))return [];
+  const yi=n=>(n/1e8).toFixed(3)+' 亿元';
+  facts.push('归母净利润 '+yi(a),'扣非归母净利润 '+yi(b));
+  changes.push('归母与扣非差额 '+yi(c));
+ }
+ if(!facts.length)return [];
+ return ['东方财富 F10 · '+f.reportDate+' 累计报告期，披露于 '+f.publicationDate+'，修订日期 '+f.updatedDate+
+  '，取得于 '+stamp(f.receivedAt)+' 北京时间。未核验财报原件，不回填历史判断。',
+  '披露数据 · '+facts.join('，')+'。',...(changes.length?['系统计算 · '+changes.join('，')+'。']:[])];
+}
 function paintIssuer(el,x,binding){
  if(el.dataset.issuerVersion===x.version)return;
  const c=x.comparison;
@@ -91,6 +124,12 @@ function paintIssuer(el,x,binding){
  const analysis=document.createElement('p');
  analysis.textContent=aligned?x.conclusion:'当前目录与所选收盘批次未对齐，不关联历史判断。';
  details.append(analysis);
+ for(const line of issuerFinancialLines(x)){
+  const p=document.createElement('p');
+  p.dataset.issuerFinancial=x.financial.sha256;
+  p.textContent=line;
+  details.append(p);
+ }
  const t=x.supplement;
  if(t&&t.code===x.code&&t.edition===x.items[0]?.url&&t.publicationDate===x.items[0]?.publicationDate&&
     time(t.receivedAt)&&t.receivedAt>=x.queriedAt&&t.receivedAt<=x.generatedAt&&

@@ -3212,7 +3212,8 @@
       "reviewProof": "fayo-1149-stock-focus.json",
       "proof": "fayo-1149-stock-marks.json",
       "state": 1,
-      "basis": "双端按真实回包逆序核对搜索和前导零，同股两日标注与日线逐日同批，观看无私有成交，结合原图表及逐根量价核验。历史报价时点按契约保留空值。"
+      "basis": "双端按真实回包逆序核对搜索和前导零，同股两日标注与日线逐日同批，观看无私有成交，结合原图表及逐根量价核验。历史报价时点按契约保留空值。",
+      "issuerPeriodProof": "fayo-1149-issuer-period.json"
     },
     {
       "id": "C07",
@@ -3362,7 +3363,8 @@
       ],
       "reviewProof": "fayo-1149-news-receipts.json",
       "state": 5,
-      "basis": "E43"
+      "basis": "E43",
+      "issuerPeriodProof": "fayo-1149-issuer-period.json"
     },
     {
       "id": "C20",
@@ -3605,7 +3607,8 @@
       "reviewProof": "fayo-1149-research-workspaces.json",
       "proof": "fayo-1149-archive-identity.json",
       "state": 1,
-      "basis": "双宽封存研究同版14日与新闻7日回放。600519新闻指纹与首次可知时间对齐，深度读取注入超时后旧结果清除，重读恢复。只验证页面及归属，六模块无可判定样本，供应商摘要非原文。"
+      "basis": "双宽封存研究同版14日与新闻7日回放。600519新闻指纹与首次可知时间对齐，深度读取注入超时后旧结果清除，重读恢复。只验证页面及归属，六模块无可判定样本，供应商摘要非原文。",
+      "issuerPeriodProof": "fayo-1149-issuer-period.json"
     },
     {
       "id": "FN001",

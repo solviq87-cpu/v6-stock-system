@@ -35,3 +35,29 @@ test('collector preserves two raw receipts, isolates a bad dataset and stops on 
  const bad=await f.fetchPublicStockFinancials({symbol:'600000'},{requestJson:async()=>({status:200,raw:'{}'}),now:()=>receivedAt});assert.equal(bad.rawEvidence.length,2);assert.equal(Object.keys(bad.datasets).length,0);
  const restricted=await f.fetchPublicStockFinancials({symbol:'600000'},{requestJson:async()=>{calls++;throw Object.assign(Error('limited'),{code:'MARKET_RESTRICTED',status:429});},now:()=>receivedAt});assert.equal(calls,1);assert.equal(restricted.errors[0].code,'MARKET_RESTRICTED');
 });
+
+test('issuer report requests one period, preserves zero, rejects time travel and conflicting identities',async()=>{
+ const calls=[];
+ const period=await f.fetchIssuerPeriod('600000',{now:()=>receivedAt,requestJson:async url=>{
+  calls.push(url);
+  return {status:200,raw:bytes([{...row(),ORG_TYPE:'通用',MGJYXJJE:0,PARENTNETPROFIT:100,KCFJCXSYJLR:110}])};
+ }});
+ assert.deepEqual(calls,[f.targetFor('600000','period')]);
+ const read=p=>f.issuerPeriodSummary(p,'600000',receivedAt,receivedAt);
+ const result=read(period);
+ assert.equal(result.values.operatingCashPerShare,0);
+ assert.equal(result.values.excludedProfitCny,-10);
+ assert.equal(result.sha256,period.rawHash);
+ assert.ok(Object.isFrozen(result.values));
+ assert.equal(result.records,undefined);
+ for(const change of [{receivedAt:receivedAt-1},{receivedAt:receivedAt+1},{symbol:'600001'},
+   {revoked:true},{rawHash:'unknown'},{records:[{...period.records[0],organizationType:'银行'}]}])
+  assert.equal(read({...period,...change}),null);
+});
+
+test('an adverse supplier envelope or retracted row cannot be turned into financial facts',()=>{
+ const j=JSON.parse(bytes([row()]));
+ for(const data of [{...j,invalidated:true},{...j,result:{...j.result,expired:true}},
+   {success:true,result:{data:[{...row(),invalidatedAt:receivedAt}]}}])
+  assert.throws(()=>f.parseFinancials(JSON.stringify(data),{symbol:'600000',kind:'period',receivedAt}));
+});

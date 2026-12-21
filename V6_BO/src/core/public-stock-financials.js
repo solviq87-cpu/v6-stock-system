@@ -2,6 +2,7 @@
 // Fixed public F10 endpoints, with raw-byte receipts and conservative availability.
 const {createHash}=require('node:crypto');
 const {requestResearchBytes,createResearchRequest,restrictionFields}=require('./research-curl-bytes');
+const {marketEvidenceAdverse}=require('./market-evidence-quality');
 const MAX_BYTES=512*1024;
 const codeOK=s=>typeof s==='string'&&/^(?:60|68|00|30)\d{4}$/.test(s);
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
@@ -48,7 +49,7 @@ function usableFinancialSource(financials,code){
  return codeOK(code)&&financials?.symbol===code&&(financials.code==null||financials.code===code)&&financials.source==='eastmoney-financials'&&!excluded(financials);
 }
 function excluded(value){
- return !value||excludedFlags.some(k=>Object.hasOwn(value,k)&&value[k]!==false)||['retractedAt','withdrawnAt','revokedAt','supersededAt'].some(k=>value[k]!=null);
+ return !value||marketEvidenceAdverse(value)||excludedFlags.some(k=>Object.hasOwn(value,k)&&value[k]!==false)||['retractedAt','withdrawnAt','revokedAt','supersededAt'].some(k=>value[k]!=null);
 }
 function targetFor(symbol,kind){
  if(!codeOK(symbol)||!['period','quarter'].includes(kind))throw Error('财务请求身份无效');
@@ -69,7 +70,7 @@ function parseFinancials(raw,{symbol,kind,receivedAt,period}){
  const text=bytes.toString('utf8');
  if(!Buffer.from(text,'utf8').equals(bytes))throw Error('财务原始字节不是有效UTF-8');
  const j=JSON.parse(text),today=new Date(receivedAt+28800000).toISOString().slice(0,10);
- if(j.success!==true||!Array.isArray(j.result?.data)||j.result.data.length>12)throw Error('财务响应错误或行数超限');
+ if(excluded(j)||excluded(j.result)||j.success!==true||!Array.isArray(j.result?.data)||j.result.data.length>12)throw Error('财务响应错误或行数超限');
  const expected=symbol+(symbol.startsWith('6')?'.SH':'.SZ'),records=[],dates=new Set();
  for(const r of j.result.data){
   if(!r||excluded(r)||(r.symbol!=null&&r.symbol!==symbol)||(r.code!=null&&r.code!==symbol)||r.SECURITY_CODE!==symbol||r.SECUCODE!==expected||(kind==='period'&&r.CURRENCY!=='CNY')||(kind==='quarter'&&r.CURRENCY!=null&&r.CURRENCY!=='CNY'))throw Error('财务证券或币种不一致');
@@ -200,4 +201,29 @@ function periodOperatingReview(versions,{code,asOf}){
   reportedInterestCoverage:values(['INTEREST_COVERAGE_RATIO'])?.[0]??null,
   basicEps:values(['EPSJB'])?.[0]??null,adjustedBasicEps:values(['EPSKCJB'])?.[0]??null,...flags};
 }
-module.exports={targetFor,requestFinancialBytes,parseFinancials,fetchPublicStockFinancials,financialFeatures,latestCashRatioCheck,periodOperatingReview};
+// One cumulative report per issuer job. This is a current, read-only
+// observation. The scan and its historical features are never rewritten.
+async function fetchIssuerPeriod(symbol,{signal,now=Date.now,requestJson=requestFinancialBytes,requestGovernor}={}){
+ if(!codeOK(symbol))return null;
+ const request=createResearchRequest(requestJson,requestFinancialBytes,requestGovernor);
+ const {raw,status}=await request(targetFor(symbol,'period'),{signal,maxBytes:MAX_BYTES,timeoutMs:3500,processTimeoutMs:4000});
+ if(status!==200||signal?.aborted)return null;
+ return parseFinancials(raw,{symbol,kind:'period',receivedAt:now()});
+}
+function issuerPeriodSummary(period,code,start,end){
+ if(!validTime(start)||!codeOK(code)||!validFinancialDataset(period,code,'period',end)||period.receivedAt<start)return null;
+ const source=period.source,version={symbol:code,source,datasets:{period}};
+ const review=periodOperatingReview([version],{code,asOf:end});
+ if(review?.scope!=='general-enterprise')return null;
+ const {reportDate,publicationDate,updatedDate,receivedAt,recurring}=review;
+ const features=financialFeatures(version,{code,asOf:end});
+ const values={};
+ for(const key of ['roePct','debtAssetsPct','grossMarginPct','grossMarginPctPriorYear','operatingCashPerShare','operatingCashPerSharePriorYear']){
+  if(features[key]&&(!key.endsWith('PriorYear')||period.records.some(row=>
+    row.reportDate===features[key].reportDate&&row.organizationType==='通用')))values[key]=features[key].value;
+ }
+ if(!recurring&&!Object.keys(values).some(k=>!k.endsWith('PriorYear')))return null;
+ return Object.freeze({code,source,reportDate,publicationDate,updatedDate,receivedAt,sha256:period.rawHash,
+  verifiedExternal:false,values:Object.freeze({...values,...recurring})});
+}
+module.exports={fetchIssuerPeriod,issuerPeriodSummary,targetFor,requestFinancialBytes,parseFinancials,fetchPublicStockFinancials,financialFeatures,latestCashRatioCheck,periodOperatingReview};

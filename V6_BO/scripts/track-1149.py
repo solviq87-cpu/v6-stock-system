@@ -3234,10 +3234,10 @@ def build():
         elif k in fields and all(x == 'ok' for x in fields[k].values()):
             status, reason = 0, '全部关联卡片字段严格符合'
         elif k=='RT103':
-            receipt=json.loads((DOCS/'fayo-1149-cross-session.json').read_text(encoding='utf8'))['privateProbe']
-            require(set(receipt['denialMatrix'])=={'anonymous','viewer','expired','declined','override','unconfigured'}
-                    and all(row['denied'] is True for row in receipt['denialMatrix'].values())
-                    and receipt['pushCalls']==0 and receipt['historyUnchanged'] is True,'私密自检拒绝证据不完整')
+            probe_receipt=json.loads((DOCS/'fayo-1149-cross-session.json').read_text(encoding='utf8'))['privateProbe']
+            require(set(probe_receipt['denialMatrix'])=={'anonymous','viewer','expired','declined','override','unconfigured'}
+                    and all(row['denied'] is True for row in probe_receipt['denialMatrix'].values())
+                    and probe_receipt['pushCalls']==0 and probe_receipt['historyUnchanged'] is True,'私密自检拒绝证据不完整')
             entry['reviewProof']='fayo-1149-cross-session.json'
             status, reason = 1, '私密自检互斥与授权复查，隔离六类拒绝无发送，待集成核对原始回执及重试恢复'
         elif k in todo or (k in fields and any(x in ('missing', 'invalid', 'undetermined') for x in fields[k].values())) or (k in routes and issues):
@@ -3248,6 +3248,24 @@ def build():
         if issues:
             entry['checks'] = issues
         result.append(entry)
+    period_file,period=receipt('issuer-period')
+    checks=period['checks']
+    require(period['stock']=='600884' and period['periodReads']==period['supplierJobs']==period['initialReads']==1
+            and period['studyPushEntries']==0 and period['modelInference'] is period['live'] is False
+            and period['shared']==['C06','C19','C40'] and len(checks)==2
+            and {(c['role'],c['width']) for c in checks}=={('edit',1440),('view',390)}
+            and checks[0]['version']==checks[1]['version'] and checks[0]['financial']==checks[1]['financial']
+            and checks[0]['measured']==checks[1]['measured'] and len(checks[0]['measured'])==3,
+            '财报跨端版本、一次读取或展示凭据不一致')
+    f=checks[0]['financial']
+    require(f['code']==period['stock'] and f['source']=='eastmoney-financials' and f['verifiedExternal'] is False
+            and f['reportDate']=='2026-09-30' and f['publicationDate']==f['updatedDate']=='2026-10-29'
+            and f['sha256']=='12b623b9c4f18bbfd2088f8514f3cee0e17b3b3c650f323e384c2adbc4e61e99'
+            and f['values']['excludedProfitCny']==75675604.35 and all(c['bodyVerified'] is False for c in checks),
+            '原始财报版本或口径变更')
+    for item in result:
+        if item['id'] in period['shared']:
+            item['issuerPeriodProof']=period_file
     require(len(result) == 1229 and sum(x['signed'] for x in result) == 453, '禁止改变任务总数或签收数')
     for x in result:
         if x['state']==1 and not x['signed']:

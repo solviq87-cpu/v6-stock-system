@@ -89,6 +89,14 @@ def launch(directory, quotes, observations, breadth, port, financial=False, *, i
         marker='function marketDisplaySession(now=Date.now()) {'
         assert source.read_text().count(marker)==1
         source.write_text(source.read_text().replace(marker,marker+' now=1797768000000;'))
+    if current_issuer:
+        with (directory/'src/core/public-stock-financials.js').open('a') as stream:
+            stream.write("""
+module.exports.fetchIssuerPeriod=(code,opts)=>{
+ require('node:fs').appendFileSync('period-reads',code+'\\n');
+ return fetchIssuerPeriod(code,opts).catch(e=>{require("node:fs").appendFileSync("period-reads",String(e.code||e.name));throw e;});
+};
+""")
     if issuer_read or current_issuer:
         # Count real public adapter entries only. No quote, source or clock substitution.
         with (directory/'src/research/issuer-public-facts.js').open('a') as stream:
