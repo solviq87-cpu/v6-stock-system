@@ -57,6 +57,10 @@ test('C22 starts by editor POST only, shares active identity and keeps previous 
  };
  assert.equal((await f.request('/api/backtest','POST',{token:f.token},f.viewerToken)).body.locked,true);
  assert.equal((await f.request('/api/backtest','POST',{token:f.viewerToken})).status,400);
+ for(const [path,params] of [['/api/backtest',{action:'stop'}],['/api/backtest?action=stop',{}],['/api/backtest',{action:'cancel'}]]){
+   assert.equal((await f.request(path,'POST',params)).status,400);
+   assert.equal((await read()).pending,false);
+ }
  assert.equal((await f.request('/api/backtest','POST',[])).status,400);
  assert.equal((await read()).pending,false);
  const first=await start();assert.equal(first.reused,false);assert.match(first.runId,/^[0-9a-f-]{36}$/);

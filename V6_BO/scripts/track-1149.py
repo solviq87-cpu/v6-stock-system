@@ -3519,6 +3519,19 @@ def build():
     for item in result:
         if item['id'] in ('SYS10','SYS11'):
             item['detachedResearchProof']=detached_file
+    score_entry_file,se=receipt('score-entry')
+    require(se['code']=='600884' and se['day']=='2026-12-18' and se['observedAt']==1797840620114
+            and se['source']=='ths' and se['basis']=='qfq' and se['historyHash']=='873fa47941bde6fc019a9ac02f8b09d4fd62f5d378dc6a2889922c4ae879e3c9'
+            and se['stocks']==1 and se['unknown']==0 and se['samples']==sum(v['样本数'] for v in se['bands'].values())==39
+            and se['eventsChecked']==sum(v['事件数'] for v in se['bands'].values())==1 and se['detailsChecked']==30
+            and re.fullmatch('[0-9a-f]{64}',se['scoreVersion']) and se['legacyStopStatus']==400
+            and se['physicalDevice'] is False and se['pushCalls']==0 and se['runId']
+            and [(v['role'],v['width'],v['route'],v['posts'],v['waitStopped'],v['viewerPrivateReads'])
+                 for v in se['views'] if v['runId']==se['runId'] and v['samples']==se['samples'] and v['fits']]
+               ==[('edit',1440,'/',1,True,None),('view',390,'/m',0,False,0)],'C22 主入口历史日线、任务归属或等待取消不符')
+    for item in result:
+        if item['id']=='C22':
+            item['entryScoreProof']=score_entry_file
     transition_file,transition=receipt('session-transition')
     require(transition['isolated'] and
             {(v['route'],v['width']) for v in transition['views']

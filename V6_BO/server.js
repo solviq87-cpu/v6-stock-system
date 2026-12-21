@@ -31891,6 +31891,8 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     let params;
     try { params=JSON.parse(body||'{}'); } catch {}
     if(!params||typeof params!=='object'||Array.isArray(params)||
+       // This endpoint starts or joins a job. A legacy stop must never start one.
+       (Object.hasOwn(params,'action')&&params.action!=='start')||u.searchParams.has('action')||
        (params.token!=null&&params.token!==_btTok)||
        u.searchParams.getAll('token').some(t=>t!==_btTok)){
       res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
