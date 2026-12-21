@@ -32,6 +32,8 @@ def verify(browser,base,password,root):
     endpoint=base+'/api/opportunity-radar/receiver?day='+day
     rows=[]
     for actor,p,key in [('edit',page,token),('view',viewer,visitor)]:
+        width=1440 if actor=='edit' else 390
+        p.set_viewport_size(dict(width=width,height=900))
         p.add_init_script("localStorage.setItem('qd_device',"+json.dumps(key)+");localStorage.setItem('qd_role','"+actor+"')")
         p.goto(base+'/nova/index.html#/opportunities/intraday',wait_until='domcontentloaded')
         panel=p.locator('[data-opportunity-radar]').first
@@ -52,7 +54,24 @@ def verify(browser,base,password,root):
             expect(panel).not_to_contain_text(quotes[2]['name'])
         else:
             expect(panel).to_contain_text(quotes[2]['name'])
-        rows.append(dict(actor=actor,visible=len(items),conflict=quotes[1]['code'],currentPrices=0))
+        # The original dated server projection must stay silent when read
+        # after a current snapshot. Only an in-memory popup callback is bound.
+        audit=p.evaluate('''async stored=>{
+          const {createRadarNotifier}=await import('/nova/opportunity-radar.js');
+          const {checkedRadarResult}=await import('/nova/radar-card-check.mjs');
+          const current=(await (await fetch('/api/state',{headers:{Authorization:'Bearer '+localStorage.getItem('qd_device')}})).json()).opportunityRadar;
+          if(!checkedRadarResult({ok:true,result:current},current.day)||stored.day===current.day)
+            throw Error('current radar frame unavailable');
+          const alerts=[],notifier=createRadarNotifier(s=>alerts.push(s));
+          for(const frame of [current,stored,current]){
+            frame.receiver.preferences={popup:true,desktop:false,sound:false,minimumPriority:3};
+            notifier.update(frame);
+          }
+          notifier.stop();
+          return {alerts:alerts.length,day:current.day};
+        }''',result)
+        assert audit['alerts']==0
+        rows.append(dict(actor=actor,width=width,replay=audit,visible=len(items),conflict=quotes[1]['code'],currentPrices=0))
     assert not events.read_text()
     return dict(scope='controlled-archive-only',conditions='test-only',live=False,receipt=receipt,rows=rows,
                 quotes=[{k:q[k] for k in ['code','price','quoteAt','receivedAt','quoteSource']} for q in quotes],pushCalls=0)

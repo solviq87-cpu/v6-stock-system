@@ -8,30 +8,72 @@ import {h,button,dateTime,format,percent,createExpiryRepaint,updateReadout} from
 
 let radarAudio=null;
 export async function unlockRadarSound(){const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Audio)return false;radarAudio ||=new Audio();await radarAudio.resume();return radarAudio.state==='running';}
-function originalRadarNotifier(notify){let seeded=false;const versions=new Map();return {update(data){const prefs=data?.receiver?.preferences;if(!prefs||!Array.isArray(data.items)||![1,2,3].includes(prefs.minimumPriority)||['popup','sound','desktop'].some(k=>typeof prefs[k]!=='boolean'))return;let displayed=0;for(const row of data.items){if(!row||!/^[a-f0-9]{64}$/.test(row.rootSignalId||'')||typeof row.readVersion!=='string'||typeof row.unread!=='boolean')continue;const previous=versions.get(row.rootSignalId);versions.set(row.rootSignalId,row.readVersion);if(!seeded||previous===row.readVersion||!row.unread||(row.currentValid?2:3)>prefs.minimumPriority||!row.currentValid&&!(row.kind==='invalid'&&previous))continue;if(row.currentValid&&(!Number.isSafeInteger(row.currentQuoteAt)||row.currentQuoteAt>data.asOf||Math.max(Date.now(),data.asOf)-row.currentQuoteAt>15000))continue;if(displayed++>=3)continue;const title=(row.kind==='invalid'?'观察失效：':'新机会观察：')+row.name+' '+row.code;if(prefs.popup)notify(title,'info');if(prefs.sound&&radarAudio?.state==='running'){try{const o=radarAudio.createOscillator(),g=radarAudio.createGain();g.gain.value=.04;o.connect(g);g.connect(radarAudio.destination);o.frequency.value=660;o.start();o.stop(radarAudio.currentTime+.15);}catch{}}if(prefs.desktop&&globalThis.Notification?.permission==='granted'){try{new Notification('绯曜 FAYO · '+title,{body:'研究观察，非买卖指令；请核对原时点及风险。',tag:'fayo-radar-'+row.rootSignalId});}catch{}}}seeded=true;if(versions.size>1200){const keep=new Set(data.items.filter(Boolean).map(r=>r.rootSignalId));for(const id of versions.keys())if(!keep.has(id))versions.delete(id);}},stop(){versions.clear();seeded=false;if(radarAudio){void radarAudio.close();radarAudio=null;}}};}
+const marketDay=stamp=>new Date(stamp+28800000).toISOString().slice(0,10);
+function currentRadarTime(at,radar,now){
+ return Number.isSafeInteger(at)&&at>0&&at<=radar.asOf&&at<=now&&now-at<=15000&&marketDay(at)===radar.day;
+}
+function originalRadarNotifier(notify){
+ let seeded=false;
+ const versions=new Map();
+ return {update(data,now){
+  const prefs=data.receiver.preferences;
+  let displayed=0;
+  for(const row of data.items){
+   if(!/^[a-f0-9]{64}$/.test(row.rootSignalId)||typeof row.readVersion!=='string'||!row.readVersion)continue;
+   const previous=versions.get(row.rootSignalId);
+   versions.set(row.rootSignalId,row.readVersion);
+   if(!seeded||previous===row.readVersion||!row.unread)continue;
+   const withdrawn=row.kind==='invalid'&&row.currentValid===false&&previous;
+   if(withdrawn){
+    if(prefs.minimumPriority<3||!currentRadarTime(row.invalidAt??row.watchCondition?.expiresAt,data,now))continue;
+   }else if(row.kind!=='observed'||row.currentValid!==true||prefs.minimumPriority<2||
+     !currentRadarTime(row.currentQuoteAt,data,now))continue;
+   if(displayed++>=3)continue;
+   const title=(withdrawn?'观察失效：':'新机会观察：')+row.name+' '+row.code;
+   if(prefs.popup)notify(title,'info');if(prefs.sound&&radarAudio?.state==='running'){try{const o=radarAudio.createOscillator(),g=radarAudio.createGain();g.gain.value=.04;o.connect(g);g.connect(radarAudio.destination);o.frequency.value=660;o.start();o.stop(radarAudio.currentTime+.15);}catch{}}if(prefs.desktop&&globalThis.Notification?.permission==='granted'){try{new Notification('绯曜 FAYO · '+title,{body:'研究观察，非买卖指令；请核对原时点及风险。',tag:'fayo-radar-'+row.rootSignalId});}catch{}}
+  }
+  seeded=true;
+  if(versions.size>1200){
+   const keep=new Set(data.items.map(r=>r.rootSignalId));
+   for(const id of versions.keys())if(!keep.has(id))versions.delete(id);
+  }
+ },stop(){versions.clear();seeded=false;if(radarAudio){void radarAudio.close();radarAudio=null;}}};
+}
 
 // Coalesce private pool transitions into one ordinary receipt and one risk
 // receipt per update. The original notifier retains its delivery preferences.
 export function createRadarNotifier(notify){
- const original=originalRadarNotifier(notify),versions=new Map();let initialized=false;
+ const original=originalRadarNotifier(notify),versions=new Map();let initialized=false,lastAt=0,lastDay=null;
  return {update(data){
-  original.update(data);const settings=data?.studyPreferences,prefs=data?.receiver?.preferences;
+  const now=Date.now(),today=marketDay(now);
+  if(!data||data.asOf<lastAt||!currentRadarTime(data.asOf,data,now)||
+     !checkedRadarResult({ok:true,result:data},today)||data.error||data.status==='partial')return;
+  if(lastDay!==today){versions.clear();initialized=false;lastDay=today;}
+  lastAt=data.asOf;
+  original.update(data,now);
+  const settings=data.studyPreferences,prefs=data.receiver.preferences;
   if(!settings||!Array.isArray(settings.watches)||!prefs){versions.clear();initialized=false;return;}
-  const now=Date.now(),ordinary=[],risks=[];
+  const ordinary=[],risks=[];
   for(const w of settings.watches){
-   const previous=versions.get(w.id)||0,latest=new Map(w.log.map(e=>[e.code,e]));
+   if(!w||typeof w.id!=='string'||!Array.isArray(w.log)||!Number.isSafeInteger(w.sequence))continue;
+   const previous=versions.get(w.id)||0,latest=new Map();
+   for(const e of w.log){
+    if(!e||!/^\d{6}$/.test(e.code)||!Number.isSafeInteger(e.sequence)||e.sequence>w.sequence||
+       e.sequence<=(latest.get(e.code)?.sequence??0))continue;
+    latest.set(e.code,e);
+   }
    if(initialized&&prefs.popup)for(const e of latest.values()){
-    if(e.sequence<=previous||!Number.isFinite(e.at)||e.at>now||now-e.at>15000)continue;
+    if(e.sequence<=previous||!currentRadarTime(e.at,data,now))continue;
     if(e.kind==='blocked'){risks.push(w.name+' '+e.code);continue;}
     const quiet=settings.feedback?.[data.day+'/'+e.code]?.findLast(x=>x.kind==='quiet');
-    if(e.kind==='entered'&&now<w.end&&prefs.minimumPriority>=3&&(!quiet||now-quiet.at>=86400000))ordinary.push(w.name+' '+e.code);
+    if(e.kind==='entered'&&currentRadarTime(e.quoteAt,data,now)&&e.quoteAt<=e.at&&now<w.end&&prefs.minimumPriority>=3&&(!quiet||now-quiet.at>=86400000))ordinary.push(w.name+' '+e.code);
    }
    versions.set(w.id,Math.max(previous,w.sequence));
   }
-  for(const k of versions.keys())if(!settings.watches.some(w=>w.id===k))versions.delete(k);
+  for(const k of versions.keys())if(!settings.watches.some(w=>w?.id===k))versions.delete(k);
   for(const [items,label] of [[risks,'风险门禁失效'],[ordinary,'条件成立']])if(items.length)notify?.(label+' '+items.length+' 项 · '+items.slice(0,3).join('、'),'info');
   initialized=true;
- },stop(){original.stop();versions.clear();initialized=false;}};
+ },stop(){original.stop();versions.clear();initialized=false;lastAt=0;lastDay=null;}};
 }
 export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,expandEvidence=false}={}) {
  const body=h('div',{class:'fy-stack'}),status=h('p',{class:'fy-muted',role:'status'});
@@ -55,7 +97,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
  const host=h('section',{class:'fy-panel fy-section fy-opportunity-radar','aria-label':'盘中新机会','data-opportunity-radar':true},
   h('header',{},h('h2',{},'实时机会雷达'),button('查看全部盘中记录',()=>ctx.navigate('opportunities','intraday'),'quiet')),counts,disclosure||content);
  let saving=false,loadingHistory=false,historyRequest=0,preferenceDraft=false,draftRevision=null,historyData=null,syncArchiveDay;
- const marketDay=stamp=>new Date(stamp+28800000).toISOString().slice(0,10);
+
  const archiveView=()=>!!historyData||ctx.state?.opportunityRadar?.day!==marketDay(Date.now());
  const historyDate=h('input',{type:'date','aria-label':'雷达历史日期'});
  const receiverUrl=day=>'/api/opportunity-radar/receiver'+(day?'?day='+encodeURIComponent(day):'');
@@ -247,7 +289,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
   map?.paint();
   const all=Array.isArray(radar?.items)?radar.items:[];
   const liveDay=!archiveView()&&radar?.day===marketDay(now);
-  const validTime=at=>validClock&&liveDay&&Number.isSafeInteger(at)&&at<=radar.asOf&&at<=now&&now-at<=15000&&marketDay(at)===radar.day;
+  const validTime=at=>validClock&&liveDay&&currentRadarTime(at,radar,now);
   const active=all.filter(row=>row.currentValid&&validTime(row.currentQuoteAt)).length;
   const counted=Array.isArray(radar?.items)&&!radar.error&&
    (all.length>0?radar.status==='observed':radar.status==='valid-empty');

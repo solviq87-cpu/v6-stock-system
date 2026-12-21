@@ -2069,7 +2069,14 @@ def build():
                 ==[('edit',3,'688049',0),('view',2,'688049',0)]
             and len(conflict83['quotes'])==3 and all(q['quoteSource']=='tencent' and q['receivedAt']-q['quoteAt']>15000
                 for q in conflict83['quotes']),'雷达冲突隔离或过期报价控制不符')
-    partial['R05']=conflict_file
+    partial['R05'],radar169=receipt('radar169')
+    require(radar169['scope']==conflict83['scope'] and radar169['live'] is False and not radar169['pushCalls']
+            and radar169['conditions']=='test-only' and radar169['quotes']==conflict83['quotes']
+            and radar169['receipt']==conflict83['receipt']
+            and [(r['actor'],r['width'],r['visible']) for r in radar169['rows']]==[('edit',1440,3),('view',390,2)]
+            and all(r['replay']['alerts']==0 and r['replay']['day']=='2026-12-18'
+                    and r['currentPrices']==0 and r['conflict']=='688049' for r in radar169['rows']),
+            '雷达跨日历史回包触发提醒或受控行情隔离异常')
     receiver156,a156=receipt('receiver156')
     breadth156,b156=receipt('breadth156')
     require(a156['ambiguousWritesDenied']==4 and a156['stale']==409 and not a156['privateSignalVerified']
