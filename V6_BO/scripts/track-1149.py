@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-27.json': '986b8e86c407ba5f0645f48da3ec08aabd1401d5a08a14450f36cb0feef44507',
     'fayo-1149-signoff-26.json': 'bb3137019a6855a07d4632f706d879118708e59929a45b78d5da1bceaa802439',
     'fayo-1149-signoff-25.json': '95dd2bfdbb256a7cdc0f19c3ffe5bb513bb3ce39ae225fd5df4dd42ba7714f88',
     'fayo-1149-signoff-24.json': '20d6faa5f113e12d9c5bc91a7a1425e94741495c56537a7714f46a84326c9f40',
@@ -2948,6 +2949,17 @@ def build():
                 and p['score']==0 and p['ledgerPostsWithoutHistory']==0 and '逐日ST' in p['strictRefusal']
                 and p['funnel']['total']==1 and p['funnel']['remaining']==0 for p in observation_run['pages']),
             '收盘观察复核与历史回测边界不符')
+    scan_archive_file,scan_archive=receipt('archive-observations')
+    replay_file,replay=receipt('observation-replay')
+    require(scan_archive['archiveHash']==replay['sourceHash'] and scan_archive['observationHash']==replay['observationHash']
+            and replay['recordedAt']>replay['observedAt'] and replay['allBarsIdentical']==120 and replay['duplicateAdded']==0
+            and all(replay[k] for k in ['beforeWriteInvisible','atWriteMatches','overwriteRefused','sourceUnchanged'])
+            and scan_archive['pushCalls']==0 and not scan_archive['causalHistory']
+            and sorted(v['width'] for v in scan_archive['views'])==[390,1440]
+            and all(v['swappedCountsRejected'] and v['receipt']['symbol']==replay['symbol']=='600884'
+                    and v['receipt']['observedAt']==replay['observedAt']
+                    and v['receipt']['firstObservations']==dict(sameDay=1,late=119,missing=0)
+                    for v in scan_archive['views']), '历史档案首次观测与扫描回执不符')
     import_file,import_run=receipt('import-scan')
     uploads=import_run['views']
     require(import_run['source']=='sina' and import_run['sha256']=='f6cb1bf0216053e28d83d8d4135229d6688fd3bffcf80a42f0e7681f348794b8'
@@ -3622,8 +3634,9 @@ def build():
         elif k in ('FN103','FN104'):
             entry['frozenLedgerProof']=frozen_import_file
             if k=='FN103':
+                entry['archiveObservationProof']=scan_archive_file
                 entry['importScanProof']=import_file
-                status, reason = 1, 'C30 双宽导入 600884 未复权 120 根，扫描核价、四类错配拦截和重试。待逐日首次可知及历史证券状态，不外推历史可成交。'
+                status, reason = 1, 'C30 双宽导入 600884 未复权 120 根，扫描核价、四类错配拦截和重试。原档首次观测当日 1 根、后补 119 根，待连续当日证据及证券状态，不外推历史可成交。'
             else:
                 status, reason = 1, 'C30 双宽导入账本已接逐日净值、订单、持仓与统计核对。600884 缺历史证券状态拒绝且清空旧结果。待具备原始逐日状态和可知时间的真实回测正例。'
         elif k in ('FN106','FN109'):

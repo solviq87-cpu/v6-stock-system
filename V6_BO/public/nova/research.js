@@ -1081,8 +1081,10 @@ function observationScan(x){
      stock.bars.some(b=>b.priceBasis!=='unadjusted'||b.provider!==provider||
        [b.knownAt,b.priceKnownAt??b.knownAt].some(t=>!Number.isSafeInteger(t)||t>at||t<Date.parse(b.date+'T15:10:00+08:00'))))
     throw Error('收盘档案的日期、来源、未复权口径或接收时间不一致。');
-  const bars=stock.bars.map(({date,open,high,low,close,volume,priceBasis,knownAt})=>
-    ({date,open,high,low,close,volume,priceBasis,knownAt}));
+  // Preserve the archive's own per-bar clocks. A later download cannot
+  // supply the time at which an earlier price was first observed.
+  const bars=stock.bars.map(({date,open,high,low,close,volume,priceBasis,knownAt,priceKnownAt,firstObservedAt})=>
+    ({date,open,high,low,close,volume,priceBasis,knownAt,priceKnownAt,firstObservedAt}));
   return {stocks:[{symbol,name:stock.name,priceBasis:stock.priceBasis,feed:{source:'imported',timestamp:at},bars}]};
 }
 function backtestBench(ctx,experimentsOnly){
@@ -1108,6 +1110,14 @@ function backtestBench(ctx,experimentsOnly){
     const data=await request(ctx,'/api/research/scan',payload,turn.signal);
     checkScanReceipt(data,'user-uploaded-unverified',payload.stocks.map(stock=>stock.symbol||stock.code),payload);
     if(archive){
+      const counts=data.cacheEvidence[0]?.firstObservations;
+      let missing=0,sameDay=0;
+      for(const bar of archive.stock.bars){
+        if(bar.firstObservedAt==null)missing++;
+        else if(new Date(bar.firstObservedAt+28800000).toISOString().slice(0,10)===bar.date)sameDay++;
+      }
+      if(!counts||counts.sameDay!==sameDay||counts.missing!==missing||counts.late!==archive.stock.bars.length-sameDay-missing)
+        throw Error('首次观测统计与原始档案不符，未使用本次扫描结果。');
       const row=data.result.items[0],proof=row?.patterns?.inputs;
       if(data.cacheEvidence[0]?.priceBasis!=='unadjusted'||!hasPatternBasis(row)||row.patternDate!==archive.tradeDate||
          row.quality.timestamp!==archive.stock.observedAt||proof?.end!==archive.tradeDate||proof.close!==archive.stock.bars.at(-1).close)

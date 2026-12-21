@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 608,
+  "signed": 609,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-27.json": "986b8e86c407ba5f0645f48da3ec08aabd1401d5a08a14450f36cb0feef44507",
     "fayo-1149-signoff-26.json": "bb3137019a6855a07d4632f706d879118708e59929a45b78d5da1bceaa802439",
     "fayo-1149-signoff-25.json": "95dd2bfdbb256a7cdc0f19c3ffe5bb513bb3ce39ae225fd5df4dd42ba7714f88",
     "fayo-1149-signoff-24.json": "20d6faa5f113e12d9c5bc91a7a1425e94741495c56537a7714f46a84326c9f40",
@@ -31,8 +32,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 608,
-    "候选完成": 339,
+    "正式签收": 609,
+    "候选完成": 338,
     "已完成开发、等待集成": 109,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 101,
@@ -629,7 +630,7 @@
       ]
     }
   },
-  "candidateVerified": 339,
+  "candidateVerified": 338,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -4773,9 +4774,10 @@
       "signed": false,
       "reviewProof": "fayo-1149-history-observation.json",
       "frozenLedgerProof": "fayo-1149-frozen-import-ledger.json",
+      "archiveObservationProof": "fayo-1149-archive-observations.json",
       "importScanProof": "fayo-1149-import-scan.json",
       "state": 2,
-      "basis": "C30 双宽导入 600884 未复权 120 根，扫描核价、四类错配拦截和重试。待逐日首次可知及历史证券状态，不外推历史可成交。"
+      "basis": "C30 双宽导入 600884 未复权 120 根，扫描核价、四类错配拦截和重试。原档首次观测当日 1 根、后补 119 根，待连续当日证据及证券状态，不外推历史可成交。"
     },
     {
       "id": "FN104",
@@ -9575,13 +9577,14 @@
     },
     {
       "id": "SYS07",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构8"
       ],
       "proof": "fayo-1149-original-bars.json",
       "state": 1,
-      "basis": "研究档案按原写入截点和观察摘要复原。600519 腾讯未复权从120根扩为250根，原文件不变，页面逐根复核旧版，新增历史仅在第二次采集可知。同刻更正、后链损坏另有受控验证。"
+      "basis": "研究档案按原写入截点和观察摘要复原。600519 腾讯未复权从120根扩为250根，原文件不变，页面逐根复核旧版，新增历史仅在第二次采集可知。同刻更正、后链损坏另有受控验证。",
+      "signoff": "fayo-1149-signoff-27.json"
     },
     {
       "id": "SYS08",

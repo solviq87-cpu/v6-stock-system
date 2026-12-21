@@ -1,0 +1,18 @@
+{
+  "scope": "isolated immutable re-publication of retained stock, actual new write time",
+  "symbol": "600884",
+  "provider": "sina",
+  "priceBasis": "unadjusted",
+  "sourceHash": "a8f19c9aa5a5083a15bcd266b1a2bbcd71c65f6339fbd94ec3ddec3db56c2b4b",
+  "observationHash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+  "observedAt": 1797854507253,
+  "recordedAt": 1797876053300,
+  "replayHash": "73dfb345402bbe68e13e1334b7746ec007df0a83e132f5ea65ee1283f6b7ab0d",
+  "unchangedSha256": "05ba0b372089ff0363870314be64b1e6c011b5043f3dbb670539f310d4d99713",
+  "allBarsIdentical": 120,
+  "beforeWriteInvisible": true,
+  "atWriteMatches": true,
+  "duplicateAdded": 0,
+  "overwriteRefused": true,
+  "sourceUnchanged": true
+}
