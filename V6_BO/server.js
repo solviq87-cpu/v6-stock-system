@@ -31942,7 +31942,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
           // One verified batch only. Never mix the closed roster with the current watch cache.
           const dirs=process.env.V6_CLOSE_HISTORY_DIR.split(path.delimiter).filter(Boolean);
           const {reportedHistory}=require('./src/core/close-market-scan');
-          let inspected=0;
+          let inspected=0,sessionCloses=0;
           for(const code of scan.reportedBars.keys()){
             if(++inspected%8===0)await new Promise(resolve=>setImmediate(resolve));
             let evidence;
@@ -31950,11 +31950,12 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
             catch{throw Error('收盘日线已变化或不可读取，请重新核对批次');}
             const {history,quote}=evidence;
             if(quote.code!==code)throw Error('收盘证券标识不符');
-            admitBacktest(code,quote.name,history);
+            if(admitBacktest(code,quote.name,history)&&history.sessionClose?.kind==='ths-realhead-close')sessionCloses++;
           }
           if(!universe.length)throw Error('当前收盘批次没有可用的历史评分窗口');
           archive={day:scan.day,snapshotId:scan.snapshotId,roster:scan.counts.roster,
-            observed:scan.counts.observed,verifiedHistories:inspected,insufficient:inspected-universe.length};
+            observed:scan.counts.observed,verifiedHistories:inspected,insufficient:inspected-universe.length,
+            ...(sessionCloses?{sessionCloses}:{})};
         }else{
           if(closeScanRuntime&&!nameOf.size)
             throw Error('尚无可核对的市场名册，无法计算历史评分');

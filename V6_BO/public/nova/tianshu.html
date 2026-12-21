@@ -3077,7 +3077,7 @@ window.TIANSHU_CLUES = [
               message:"search() 已连通但无 items 数组，暂不渲染"});
             return envelope({hits:list.map(function(raw){
               var i=regStock(raw,"搜索");
-              return i>=0?{index:i,stock:LIVE_STOCKS[i]}:null}).filter(Boolean),
+              return i>=0?{index:i,stock:LIVE_STOCKS[i],member:raw.closeSnapshotId?raw:null}:null}).filter(Boolean),
               raw:d},list.length?"ok":"empty",null,sourceAtOf(d));
           });
       }
@@ -5249,7 +5249,7 @@ $("#formGrid").addEventListener("click",function(e){
 /* ---------- 个股：搜索 / 详情 / K线 ---------- */
 var FEATURES=[["修改密码","account","pwdCard"],["检测中心","detect",""],["自动推送偏好","push",""],
 ["设备授权","account",""],["机会池","opp",""],["持仓风控","assets",""],["全部功能卡","more",""],["接口对接","api",""]];
-var searchSeq=0;
+var searchSeq=0,searchMembers=new WeakMap();
 async function renderSearch(q){
   var seq=++searchSeq;
   q=(q||"").trim();
@@ -5270,6 +5270,10 @@ async function renderSearch(q){
     "><span class='dot warn'></span><div><b>功能："+f[0]+"</b></div></div>");
   });
   $("#searchResults").innerHTML=rows.length?rows.join(""):"<p class='small muted' style='padding:10px 2px'>无结果：换个代码、名称或功能关键词试试。</p>";
+  $("#searchResults").querySelectorAll("[data-stock]").forEach(function(row,index){
+    var member=env.data?.hits?.[index]?.member;
+    if(member)searchMembers.set(row,member);
+  });
 }
 $("#searchInput").addEventListener("input",function(){renderSearch(this.value)});
 renderSearch("");
@@ -5328,6 +5332,7 @@ async function drawKline(){
     " 低 "+last.l.toFixed(2)+" 收 "+last.c.toFixed(2)+" "+env.data.unit+"（"+pname+" · "+env.data.adjust+
     (TIANSHU_CONFIG.mode==="live"?"":" · 演示")+"）";
   $("#kMeta").textContent=pname+" · "+env.data.adjust+" · 单位："+env.data.unit+
+    (env.data.raw?.rows?.at(-1)?.sourceKind==="ths-realhead-close"?" · 末根为同花顺盘后快照，腾讯核对，仅供研究":"")+
     (TIANSHU_CONFIG.mode==="live"?"":" · 演示");
 }
 $("#kline").addEventListener("click",function(e){
@@ -5398,7 +5403,7 @@ if(mu){e.stopPropagation();toggleMute(+mu.getAttribute("data-mute"));return}
 var st=e.target.closest("[data-star]");
 if(st){e.stopPropagation();toggleStar(+st.getAttribute("data-star"));return}
 var row=e.target.closest("[data-stock]");
-if(row)openStock(+row.getAttribute("data-stock"));
+if(row)openStock(+row.getAttribute("data-stock"),searchMembers.get(row));
 });
 $("#muteThis").addEventListener("click",function(){toggleMute(STOCKS.indexOf(currentStock))});
 $("#starThis").addEventListener("click",function(){toggleStar(STOCKS.indexOf(currentStock))});

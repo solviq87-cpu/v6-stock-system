@@ -2907,6 +2907,8 @@ export function createStockDrawer(ctx) {
    const historyEvidence=h('p',{class:'fy-chart-provenance'},minute?
     intradaySeries.rows.length?intradaySeries.source+' · '+intradaySeries.step+' 分钟原始记录聚合 · 未复权 · 成交量（股） · 原取得 '+dateTime(intradaySeries.receivedAt):chartDay+' · 暂无可核实的完整分时 K 线':
     '历史记录 · '+(historySource||'待核验')+' · '+({unadjusted:'未复权',qfq:'前复权',hfq:'后复权',forward:'前复权',backward:'后复权'}[historyBasis]||'复权口径待核验')+' · '+(historyReceivedAt?'原取得 '+dateTime(historyReceivedAt):historyTimeIssue||'原取得时点未知'));
+   if(!minute&&daily.at(-1)?.sourceKind==='ths-realhead-close')
+    historyEvidence.append(' · 末根为同花顺盘后快照，腾讯收盘交叉核对，仅供历史研究');
    const status=minute?(minutesPending?'正在读取分时记录…':minutesError):historyPending?'正在读取日线记录…':historyError;
    const indicatorView=period==='day'&&bars.length?h('p',{class:'fy-muted','data-stock-oscillators':code}):null;
    function updateIndicators(date){

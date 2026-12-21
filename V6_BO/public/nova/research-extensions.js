@@ -197,6 +197,7 @@ export function legacyBacktest(ctx){
   if(archive)output.append(section('收盘日线覆盖',archive.day+' · '+archive.snapshotId,
     metric([['当日名册',archive.roster],['未取得行情',archive.roster-archive.observed],
       ['未核实实报日线',archive.observed-archive.verifiedHistories],['合格日线不足45根',archive.insufficient],['实际入样',r.股票数]]),
+    ...(archive.sessionCloses?[note(archive.sessionCloses+' 只末根为同花顺盘后快照，腾讯核对，仅供研究。')]:[]),
     note('按收盘日可核实名册回看，历史成分变化和退市样本未复原。')));
   for(const message of arr(r.limitations))output.append(note(message));
   const rows=arr(r.明细样本);

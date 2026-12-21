@@ -3856,7 +3856,11 @@
       "reviewProof": "fayo-1149-recess213.json",
       "state": 2,
       "basis": "历史回测已接入真实行情与已完成日线，双角色核对任务、取消等待、结果版本和重启读回。保留原收盘证据及 FN097 账户验证，待整卡实体设备集成核验。",
-      "entryScoreProof": "fayo-1149-score-entry.json"
+      "entryScoreProof": "fayo-1149-score-entry.json",
+      "partialCloseEvidence": [
+        "fayo-1149-ths-integrated.json",
+        "fayo-1149-ths-guards.json"
+      ]
     },
     {
       "id": "C23",
@@ -9083,6 +9087,10 @@
       ],
       "state": 2,
       "basis": "原代码完整待集成",
+      "partialCloseEvidence": [
+        "fayo-1149-ths-integrated.json",
+        "fayo-1149-ths-guards.json"
+      ],
       "cacheInheritanceProof": "fayo-1149-cache-inheritance.json"
     },
     {
@@ -9108,6 +9116,10 @@
       "signed": false,
       "state": 2,
       "basis": "原代码完整待集成",
+      "partialCloseEvidence": [
+        "fayo-1149-ths-integrated.json",
+        "fayo-1149-ths-guards.json"
+      ],
       "cacheInheritanceProof": "fayo-1149-cache-inheritance.json"
     },
     {
@@ -9139,7 +9151,11 @@
       "signed": false,
       "reviewProof": "fayo-1149-pool149.json",
       "state": 2,
-      "basis": "滚动转出待集成"
+      "basis": "滚动转出待集成",
+      "partialCloseEvidence": [
+        "fayo-1149-ths-integrated.json",
+        "fayo-1149-ths-guards.json"
+      ]
     },
     {
       "id": "MD19",
@@ -9603,7 +9619,11 @@
       "signed": false,
       "reviewProof": "fayo-1149-boundary178.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "partialCloseEvidence": [
+        "fayo-1149-ths-integrated.json",
+        "fayo-1149-ths-guards.json"
+      ]
     },
     {
       "id": "SYS39",

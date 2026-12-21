@@ -29,6 +29,7 @@ function validate(record,now){
       !require('../core/learning-outcome-integrity').tradeDay(a.day)||Date.parse(a.day+'T15:10:00+08:00')>q.asOf||
       typeof a.snapshotId!=='string'||!/^[0-9a-f]{24}$/.test(a.snapshotId)||
       ![a.roster,a.observed,a.verifiedHistories,a.insufficient].every(count)||
+      Object.hasOwn(a,'sessionCloses')&&(!count(a.sessionCloses)||a.sessionCloses>q.eligibleStocks)||
       a.roster<a.observed||a.observed<a.verifiedHistories||!q.eligibleStocks||
       a.verifiedHistories!==q.eligibleStocks+a.insufficient)throw Error('收盘批次或回测分母不符');
  }

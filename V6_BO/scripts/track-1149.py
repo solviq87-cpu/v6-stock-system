@@ -3532,6 +3532,25 @@ def build():
     for item in result:
         if item['id']=='C22':
             item['entryScoreProof']=score_entry_file
+    close_file,cl=receipt('ths-integrated')
+    guards_file,cg=receipt('ths-guards')
+    ca=cl['archive']
+    require(ca['day']==cg['day']=='2026-12-21' and ca['snapshotId']==cg['snapshot']=='d5826a23dff4fa679b4b03e6'
+            and ca['verifiedHistories']==cl['stocks']==len(cg['codes'])==9 and ca['sessionCloses']==6
+            and not ca['insufficient'] and sorted(cl['hashes'])==sorted(cg['codes'])
+            and all(re.fullmatch('[0-9a-f]{64}',v) for v in cl['hashes'].values())
+            and not cg['attempts'] and len(set(cg['rejected']))==23 and cg['counts']['evaluated']==34
+            and ca['observed']==cg['counts']['observed']==5574 and ca['roster']==5582
+            and cl['stock']=='600884' and cl['lastPrice']==9.84 and cl['scoreVersion']==se['scoreVersion']
+            and cl['samples']==sum(v['样本数'] for v in cl['bands'].values())==351 and not cl['unknown']
+            and cl['eventsChecked']==sum(v['事件数'] for v in cl['bands'].values())==26 and cl['detailsChecked']==30
+            and not cl['physicalDevice'] and not cl['pushCalls'] and cl['runId']
+            and [(v['width'],v['route'],v['posts']) for v in cl['views']
+                 if v['runId']==cl['runId'] and v['samples']==351 and v['fits']]==[(1440,'/',1),(390,'/m',0)],
+            '收盘日线归属、复用、个股或 C22 验证不符')
+    for item in result:
+        if item['id'] in ('C22','MD11','MD14','MD18','SYS38'):
+            item['partialCloseEvidence']=[close_file,guards_file]
     transition_file,transition=receipt('session-transition')
     require(transition['isolated'] and
             {(v['route'],v['width']) for v in transition['views']

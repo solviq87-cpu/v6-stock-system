@@ -113,7 +113,7 @@ function reportedHistory(scan,historyDirs,code){
  if(!/^\d{6}$/.test(code))return null;
  const saved=scan?.reportedBars?.get(code);
  if(!saved)return null;
- const history=readBars(historyDirs[saved.index],code);
+ const history=readBars(historyDirs[saved.index],code,saved.quote,scan.day);
  if(history.code!==code||history.rows?.at(-1)?.date!==scan.day||barsHash(history)!==saved.hash)
   throw Error('日线归档已变化，请等候下一批核验');
  // This check came from the same sealed scan as the quote and bar hash.
@@ -126,7 +126,7 @@ function reconciledRelayHistory(scan,dirs,q,resolve){
  if(!q||!/^\d{6}$/.test(q.code)||q.tradeDate!==scan.day||!(q.floatCap>0&&q.floatCap<40e8))return null;
  for(const dir of dirs){
   let k;
-  try{k=readBars(dir,q.code);}catch(e){if(e.code==='ENOENT')continue;throw e;}
+  try{k=readBars(dir,q.code,q,scan.day);}catch(e){if(e.code==='ENOENT')continue;throw e;}
   const bars=comparableHistory(q,k,scan.day,Date.now(),supported);
   if(!bars||bars.length<25||k.amountUnit!=='CNY'||k.amountMethod!=='reported'||
      !bars.every(b=>Number.isFinite(b.amount)&&b.amount>=0&&b.volume>0&&
@@ -138,8 +138,13 @@ function reconciledRelayHistory(scan,dirs,q,resolve){
  }
  return null;
 }
-function readBars(dir,code){
- return readBoundedJson(path.join(dir,code+'.json'),{maxBytes:2*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
+function readBars(dir,code,quote,day,now){
+ const file=readBoundedJson(path.join(dir,code+'.json'),{maxBytes:2*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
+ if(file?.kind!=='ths-close-input-v1')return file;
+ const k=require('./ths-close-history').withThsSessionClose(file.history,file.head,quote,day,now);
+ if(!k||file.day!==day||file.code!==code||require('./market-evidence-quality').marketEvidenceAdverse(file))
+  throw Error('同花顺盘后原始凭据与收盘批次不符');
+ return k;
 }
 // Run away from the HTTP thread. One pass visits every received security;
 // unavailable candles are not counted as non-hits or zero-score candidates.
@@ -206,7 +211,7 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
   let row,invalid=false;
   for(const dir of historyDirs){
    let k;
-   try{k=readBars(dir,q.code);}
+   try{k=readBars(dir,q.code,q,day,now);}
    catch(e){if(e.code==='ENOENT')continue;invalid=true;break;}
    const record=(bars,selected=q,check=null)=>{
     const mean=twoDayTurnover(selected,bars,day),previous=bars.at(-2);
