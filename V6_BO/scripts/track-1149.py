@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-37.json': '72c2a40a655aa560c775b827e74415ca44881c6018727fb4413fbc47d50a7ebb',
     'fayo-1149-signoff-36.json': '2730b4d0fa7f85123dbd3a08f63c8e76f8b20fa1eabd3c0dbcb20a985dd55551',
     'fayo-1149-signoff-35.json': 'f9def3920e03e5f2a34e57c5ba24353c9181b78f1ea4d760ccacbbd16689a31c',
     'fayo-1149-signoff-34.json': '3d7d605f63c1d7ba8a9c372a9c494dd3b4392d9f75d3d9d0ab06107a741a05c6',
@@ -4837,6 +4838,26 @@ def build():
     for item in result:
         if item['id'] in ('C03','FD196','FD197','FD198','FD199','FD203'):
             item['auctionReadoutProof']=[file183,auction_read_file]
+    expiry_file,expiry=receipt('pool-expiry')
+    require(expiry['replay'] is True and expiry['live'] is False and not expiry['pushCalls']
+            and expiry['physicalDevice'] is False and [(v['pool'],v['width'],v['role']) for v in expiry['views']]==[
+                ('wash',1440,'edit'),('intraday',1440,'edit'),('intraday',390,'view'),
+                ('wash',390,'edit'),('intraday',390,'edit')],'双池原件回放角色与宽度不符')
+    for v in expiry['views']:
+        wash_case=v['pool']=='wash'
+        raw=next(r for r in (d185['rows'] if wash_case else d200['paths']) if r['method']=='GET'
+                 and r['width']==v['width'] and r.get('role','edit')==v['role'])
+        data=raw['data']
+        until=data['baseResearchUntil'] if wash_case else data['momentumScope']['validUntil']
+        require(v['lines']==raw['text' if wash_case else 'receipt'].split('\n\n')
+                and data['snapshotDay']=='20261221' and data['note']==v['lines'][-1]
+                and all(data[k] is False for k in ('marketFrozen','boardFallback','freezeUnavailable','snapshotRetained'))
+                and v['expiredAt']==until+1 and v['reReadRejected'] and v['missing']==(0 if wash_case else 164),
+                '双池原始读取或到期清理不符')
+    for item in result:
+        if item['id'] in ('C03','POOL04','POOL20','FD227','FD228','FD230','FD231','FD232','FD233',
+                          'FD245','FD246','FD247','FD248','FD249','FD250'):
+            item['poolExpiryProof']=expiry_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

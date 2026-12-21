@@ -1124,7 +1124,7 @@ function formalPickSummary(ctx){
 // Only a completed, balanced diagnostic may explain an unavailable pool.
 // It cannot supply any candidate, certify a zero, or authorize a trade.
 const momentumFields={pct:'涨跌幅',speed:'原生涨速',turnover:'换手率',amount:'成交额',floatCap:'流通市值'};
-function momentumReasons(c){
+export function momentumReasons(c){
  const entries=Object.entries(momentumFields).map(([k,v])=>v+' '+c.excludedBy[k]+' 只');
  const details=h('details',{},h('summary',{},'逐股缺项 · '+c.undetermined+' 只'));
  details.addEventListener('toggle',()=>{
@@ -1135,6 +1135,17 @@ function momentumReasons(c){
  });
  return h('div',{},h('p',{},'按首个不满足条件统计 · '+entries.join(' · ')),
   h('p',{},'初筛有效至 '+dateTime(c.validUntil)+'，即时确认须重新核价。'),details);
+}
+// The producer may shorten the validity window for auxiliary inputs.
+// Expire the whole live result, including mixed hits, not just its explanation.
+export function poolExpiry(key,data,now=Date.now()){
+ if(data.marketFrozen===true||data.freezeUnavailable===true)return null;
+ const until=key==='intraday'?data.momentumScope?.validUntil:key==='wash'?data.baseResearchUntil:null;
+ if(until==null)return null;
+ if(!Number.isSafeInteger(until)||!Number.isSafeInteger(data.stockSnapshotAt)||data.stockSnapshotAt<=0||
+    !Number.isSafeInteger(data.asOf)||data.stockSnapshotAt>data.asOf||data.asOf>now||
+    until>data.stockSnapshotAt+600000||now>until)throw Error('本批初筛时效无法核验，请读取最新结果。');
+ return {deadline:until+1,message:'本批'+(key==='wash'?'洗盘':'动量')+'初筛已过期，请读取最新结果。'};
 }
 export function momentumDiagnostic(data,board,now=Date.now()){
  const c=data?.momentumScope;
@@ -1471,11 +1482,15 @@ export function renderOpportunities(route,ctx) {
   fastMoves,ctx.canEdit&&fastWatchPanel(ctx)):null;
  const view=h('div',{class:curated?'fy-stack fy-system-picks':'fy-stack'}),body=h('div'),summaryView=h('div',{class:'fy-pool-summary'}),status=h('p',{class:'fy-note',role:'status'}),selector=h('select',{'aria-label':'选择股票池'},POOLS.map(([key,label])=>h('option',{value:key,selected:key===active[0]},label)));
  const expiry=createExpiryRepaint({signal:ctx.signal,repaint:()=>paint(true)});
- function expireMomentum(){
-  const panel=summaryView.querySelector('[data-momentum-scope]');
-  if(panel)panel.replaceWith(h('p',{class:'fy-note',role:'status'},'本批动量初筛已过期，请读取最新结果。'));
+ let liveExpiry=null;
+ function expirePool(){
+  if(!liveExpiry)return;
+  const {message}=liveExpiry;
+  clearPoolResult();
+  delete status.dataset.poolOutcome;
+  status.textContent=message;
  }
- const momentumExpiry=active[0]==='intraday'?createExpiryRepaint({signal:ctx.signal,repaint:expireMomentum}):null;
+ const poolTimer=['intraday','wash'].includes(active[0])?createExpiryRepaint({signal:ctx.signal,repaint:expirePool}):null;
  let researchBatch=null;
  const researchNote=h('p',{class:'fy-note','aria-live':'polite'});
  const researchExpiry=createExpiryRepaint({signal:ctx.signal,repaint:paintResearchClock});
@@ -1497,7 +1512,7 @@ export function renderOpportunities(route,ctx) {
  function clearPoolResult(){
   current=[];cursor='';emptyReceipt='';archiveState='live';archiveDay=null;
   matchReceipt=null;closeWatch=null;unarchived=true;loadMore.hidden=true;
-  momentumExpiry?.watch([]);setResearchBatch(null);summaryView.replaceChildren();body.replaceChildren();expiry.watch([]);
+  liveExpiry=null;poolTimer?.watch([]);setResearchBatch(null);summaryView.replaceChildren();body.replaceChildren();expiry.watch([]);
  }
  boardSelect.addEventListener('change',()=>{board=boardSelect.value;clearPoolResult();load();});
  const sortSelect=h('select',{'aria-label':'股票池排序'},[['score','评分'],['pct','涨跌幅'],['original','原始顺序']].map(([value,label])=>h('option',{value},label)));
@@ -1693,8 +1708,7 @@ export function renderOpportunities(route,ctx) {
      h('p',{'data-momentum-roster':c.rosterHash},'同日名册 '+c.expectedListed+' 只 · 未收到报价 '+c.listedWithoutSource+' 只 · 有效初筛报价 '+c.eligibleQuotes+' 只。未收到报价的股票不计入条件排除。'),
      h('p',{},'规则范围外 '+c.policyExcluded+' 只 · 板块范围外 '+c.outsideBoard+' 只 · 范围内 '+c.inScope+' 只'),
      h('p',{},'条件排除 '+c.ruleExcluded+' 只 · 未判定 '+c.undetermined+' 只，其中缺原生涨速 '+c.missingSpeed+' 只。'+(c.qualified?'已筛出 '+c.qualified+' 只，当前展示 '+data.count+' 只。':'不能据此认定零命中。')),momentumReasons(c)));
-    momentumExpiry?.watch(c?[c.validUntil+1]:[]);
-    if(c&&Date.now()>c.validUntil)expireMomentum();
+
    }
    if(active[0]==='limits'&&!outsideSession){
     const receipt=data.limitMapReceipt;
@@ -1786,6 +1800,11 @@ export function renderOpportunities(route,ctx) {
     status.textContent+=' · 量化六条件共命中 '+matchReceipt.totalStocks+' 只，'+matchReceipt.totalSignals+' 条信号'+
       ' · '+matchScopeText(matchReceipt);
    if(data.note&&!unarchived)status.textContent+=' · '+data.note;
+   if(poolTimer){
+    liveExpiry=poolExpiry(active[0],data);
+    poolTimer.watch(liveExpiry?[liveExpiry.deadline]:[]);
+    if(liveExpiry&&Date.now()>=liveExpiry.deadline)return expirePool();
+   }
    paint(background);
   }catch(error){if(ctx.signal.aborted||turn!==loadGeneration)return;if(!append){delete status.dataset.poolOutcome;clearPoolResult();}if(append&&error.body?.status==='snapshot-changed'){
     // Restart once from page one. A failed initial read must not start a loop.

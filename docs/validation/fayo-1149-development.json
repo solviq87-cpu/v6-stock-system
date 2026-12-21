@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 649,
+  "signed": 661,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-37.json": "72c2a40a655aa560c775b827e74415ca44881c6018727fb4413fbc47d50a7ebb",
     "fayo-1149-signoff-36.json": "2730b4d0fa7f85123dbd3a08f63c8e76f8b20fa1eabd3c0dbcb20a985dd55551",
     "fayo-1149-signoff-35.json": "f9def3920e03e5f2a34e57c5ba24353c9181b78f1ea4d760ccacbbd16689a31c",
     "fayo-1149-signoff-34.json": "3d7d605f63c1d7ba8a9c372a9c494dd3b4392d9f75d3d9d0ab06107a741a05c6",
@@ -41,8 +42,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 649,
-    "候选完成": 302,
+    "正式签收": 661,
+    "候选完成": 290,
     "已完成开发、等待集成": 113,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 93,
@@ -635,7 +636,7 @@
       ]
     }
   },
-  "candidateVerified": 302,
+  "candidateVerified": 290,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3553,7 +3554,8 @@
       "auctionReadoutProof": [
         "fayo-1149-pool183.json",
         "fayo-1149-auction-readout.json"
-      ]
+      ],
+      "poolExpiryProof": "fayo-1149-pool-expiry.json"
     },
     {
       "id": "C04",
@@ -7474,23 +7476,27 @@
     },
     {
       "id": "FD227",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-delta.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "poolExpiryProof": "fayo-1149-pool-expiry.json",
+      "signoff": "fayo-1149-signoff-37.json"
     },
     {
       "id": "FD228",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-delta.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "poolExpiryProof": "fayo-1149-pool-expiry.json",
+      "signoff": "fayo-1149-signoff-37.json"
     },
     {
       "id": "FD229",
@@ -7507,43 +7513,51 @@
     },
     {
       "id": "FD230",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-delta.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "poolExpiryProof": "fayo-1149-pool-expiry.json",
+      "signoff": "fayo-1149-signoff-37.json"
     },
     {
       "id": "FD231",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-delta.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "poolExpiryProof": "fayo-1149-pool-expiry.json",
+      "signoff": "fayo-1149-signoff-37.json"
     },
     {
       "id": "FD232",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-delta.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "poolExpiryProof": "fayo-1149-pool-expiry.json",
+      "signoff": "fayo-1149-signoff-37.json"
     },
     {
       "id": "FD233",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-momentum193.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "盘中动量同批读取、主动重算核对日期、范围回退、说明及冻结状态。未判定 164 只，名单、命中数及当前报价未计完成。"
+      "basis": "盘中动量同批读取、主动重算核对日期、范围回退、说明及冻结状态。未判定 164 只，名单、命中数及当前报价未计完成。",
+      "poolExpiryProof": "fayo-1149-pool-expiry.json",
+      "signoff": "fayo-1149-signoff-37.json"
     },
     {
       "id": "FD234",
@@ -7646,63 +7660,75 @@
     },
     {
       "id": "FD245",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-delta.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "poolExpiryProof": "fayo-1149-pool-expiry.json",
+      "signoff": "fayo-1149-signoff-37.json"
     },
     {
       "id": "FD246",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-delta.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "poolExpiryProof": "fayo-1149-pool-expiry.json",
+      "signoff": "fayo-1149-signoff-37.json"
     },
     {
       "id": "FD247",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-delta.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "poolExpiryProof": "fayo-1149-pool-expiry.json",
+      "signoff": "fayo-1149-signoff-37.json"
     },
     {
       "id": "FD248",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-delta.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "poolExpiryProof": "fayo-1149-pool-expiry.json",
+      "signoff": "fayo-1149-signoff-37.json"
     },
     {
       "id": "FD249",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-delta.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "poolExpiryProof": "fayo-1149-pool-expiry.json",
+      "signoff": "fayo-1149-signoff-37.json"
     },
     {
       "id": "FD250",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-wash185.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "洗盘原市场批次双宽主动重算和重新打开，核对实际日期、范围、冻结、保留、缺档和未判定分项。仅核对相应元数据，命中条目及数量仍未核验。"
+      "basis": "洗盘原市场批次双宽主动重算和重新打开，核对实际日期、范围、冻结、保留、缺档和未判定分项。仅核对相应元数据，命中条目及数量仍未核验。",
+      "poolExpiryProof": "fayo-1149-pool-expiry.json",
+      "signoff": "fayo-1149-signoff-37.json"
     },
     {
       "id": "FD251",
@@ -8832,7 +8858,8 @@
       ],
       "reviewProof": "fayo-1149-scope221.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "poolExpiryProof": "fayo-1149-pool-expiry.json"
     },
     {
       "id": "POOL05",
@@ -8994,7 +9021,8 @@
       ],
       "reviewProof": "fayo-1149-wash185.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "poolExpiryProof": "fayo-1149-pool-expiry.json"
     },
     {
       "id": "POOL21",
