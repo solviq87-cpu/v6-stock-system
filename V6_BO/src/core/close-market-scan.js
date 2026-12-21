@@ -32,7 +32,7 @@ function evaluate(q,k,day,now,onHistory,onScorer,resolve,contexts){
  if(['open','high','low'].some(field=>!Number.isFinite(q[field])||last[field]!==q[field])||
    !Number.isFinite(q.turnover)||q.turnover<0||q.turnover>100||
    disputed&&!check)return null;
- if(check?.selectedSource==='tencent'){
+ if(check?.selectedSource==='tencent'&&row.turnoverRatio!=null){
   // Historical THS float denominators disagree. Do not form a ratio
   // across definitions. A failed price prerequisite is still decisive.
   row.turnoverRatio=null;
@@ -40,12 +40,6 @@ function evaluate(q,k,day,now,onHistory,onScorer,resolve,contexts){
    row.rules[i]={id:i+1,state:q.pct>min&&q.pct<=max?'unknown':'miss',reason:'换手率分母不一致，未计算倍数'};
  }
  q=selected;
- // Reject a partial denominator even if the live scan's available-day
- // mean would have produced a value from one or two records.
- if(!bars.slice(-6,-1).every(b=>Number.isFinite(b.turnover)&&b.turnover>0)){
-  for(const i of [2,3])row.rules[i]={id:i+1,state:'unknown',reason:'前五日换手率不完整'};
-  row.turnoverRatio=null;
- }
  const hit=row.rules.filter(x=>x.state==='hit').map(({id,reason})=>({id,text:reason}));
  const rawScore=hit.length?quantRawScore(hit.length,q.pct,row.scoreEvidence.adjustment):null;
  const validWindow=n=>bars.length>=n&&bars.slice(-n).every(b=>Number.isFinite(b.pct));

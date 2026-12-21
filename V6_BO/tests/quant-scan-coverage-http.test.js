@@ -722,3 +722,17 @@ test('same batch concurrent quant readers join one scan and respect individual l
  assert.equal(new Set(replies.map(r=>r.body.asOf)).size,1);
  assert.equal(fs.existsSync(path.join(f.tmp,'data','v6-matches-display-snapshot.json')),false);
 });
+
+test('live quant scan rejects a shortened turnover denominator and retains independent hits',async t=>{
+ const f=await fixture(t,`
+  const k=S.klines.get('600001');
+  S.klines.set('600001',{...k,rows:k.rows.map((r,i)=>i===k.rows.length-3?{...r,turnover:null}:r)});
+ `,3);
+ const reply=(await f.request('/api/quant-picks?board=all&max=50','POST',{})).body;
+ const pick=reply.items.find(x=>x.code==='600001');
+ assert.equal(pick.turnoverRatio,null);
+ assert.deepEqual(pick.hitIds,[2]);
+ assert.equal(reply.scanCoverage.missingTurnoverRatio,1);
+ assert.equal(reply.scanCoverage.completeForScope,false);
+ assert.ok(reply.items.find(x=>x.code==='600000').hitIds.includes(3));
+});

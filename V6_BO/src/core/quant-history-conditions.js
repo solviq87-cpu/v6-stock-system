@@ -9,17 +9,20 @@ function quantHistoryConditions(rows, pct, turnover) {
   const ma5=Number.isFinite(last.ma5)&&last.ma5>0?last.ma5:average(5);
   const ma10=average(10),ma20=average(20);
   const recent=rows.slice(-6,-1);
-  const rates=recent.filter(r=>r.turnover>0).map(r=>+r.turnover);
-  const turnoverRatio=rates.length&&turnover!=null?
-    +(turnover/(rates.reduce((a,b)=>a+b,0)/rates.length)).toFixed(2):null;
+  // Rules 3 and 4 use all five preceding sessions. Never silently
+  // shorten the denominator or coerce a missing field into a real zero.
+  const complete=recent.length===5&&recent.every(r=>Number.isFinite(r.turnover)&&r.turnover>0);
+  const mean=complete?recent.reduce((sum,r)=>sum+r.turnover,0)/5:null;
+  const ratio=Number.isFinite(mean)&&mean>0&&Number.isFinite(turnover)&&turnover>=0?turnover/mean:null;
+  const turnoverRatio=Number.isFinite(ratio)?+ratio.toFixed(2):null;
   const high20=rows.length>=21?Math.max(...rows.slice(-21,-1).map(r=>r.high)):null;
   const volumes=recent.filter(r=>r.volume>0);
   const volume5=volumes.length?volumes.reduce((a,r)=>a+r.volume,0)/volumes.length:null;
   const bull=ma5!=null&&ma10!=null&&ma20!=null&&ma5>ma10&&ma10>ma20;
   return {ma5,ma10,ma20,high20,volume5,turnoverRatio,
     shrink:pct>0&&!!prev&&last.volume<prev.volume&&ma5!=null&&last.close>=ma5*0.995,
-    moderate:pct>3.1&&pct<7&&turnoverRatio!=null&&turnoverRatio>=0.7&&turnoverRatio<=1.92&&turnover>4.5&&turnover<10,
-    expansion:turnoverRatio!=null&&turnoverRatio>1.4&&turnover>5&&turnover<=10&&pct>3&&pct<=5,
+    moderate:turnoverRatio==null||!Number.isFinite(pct)?null:pct>3.1&&pct<7&&turnoverRatio>=0.7&&turnoverRatio<=1.92&&turnover>4.5&&turnover<10,
+    expansion:turnoverRatio==null||!Number.isFinite(pct)?null:turnoverRatio>1.4&&turnover>5&&turnover<=10&&pct>3&&pct<=5,
     breakout:bull&&high20>0&&last.close>=high20&&volume5>0&&last.volume>volume5*1.3};
 }
 // Identical adjustment for the scheduled scan and the read-only reconstruction.

@@ -149,3 +149,18 @@ test('snapshot-bound 36-rule detail forbids cross-scope or ambiguous batch ids',
  const dup=new URLSearchParams(params);dup.append('snapshot',params.snapshot);
  assert.equal(closeQuery(dup),null);
 });
+
+test('a partial five-session turnover window stays unknown without suppressing independent breakouts',()=>{
+ for(const turnover of [null,undefined,0,-1,'4',NaN,Infinity]){
+  const bars=rows.map((b,i)=>i===rows.length-6?{...b,turnover}:b);
+  const x=quantHistoryConditions(bars,4,6);
+  assert.deepEqual([x.turnoverRatio,x.moderate,x.expansion,x.breakout],[null,null,null,true]);
+ }
+ const partial=rows.map((b,i)=>i===rows.length-2?{...b,turnover:null}:b);
+ const reviewed=reviewSecurity(q,{...k,rows:partial},day,at+200);
+ assert.equal(reviewed.turnoverRatio,null);
+ assert.deepEqual(reviewed.rules.slice(2,4).map(r=>r.state),['unknown','unknown']);
+ assert.deepEqual(reviewed.scoreEvidence.hitIds,[6]);
+ assert.equal(quantHistoryConditions(rows,4,0).turnoverRatio,0);
+ assert.equal(quantHistoryConditions(rows.slice(-5),4,6).turnoverRatio,null);
+});
