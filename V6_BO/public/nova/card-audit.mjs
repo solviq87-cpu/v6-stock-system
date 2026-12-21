@@ -12,6 +12,7 @@ import {cardReadIssue} from './card-read-integrity.mjs';
 import {labelUrl,labelFacts} from './close-labels.mjs';
 import {closeUrl,checkedPage,digestUrl,digestFacts,sectorFacts,checkSectorPage} from './close-scan-panel.mjs';
 import {radarCardCheck,radarItemFacts} from './radar-card-check.mjs';
+import {issuerNote,stockResearchLines} from './news-risk-receipt.mjs';
 import {h,button} from './ui.js';
 import {registry} from './muse-wiring-registry.mjs';
 import {planCardQuery} from './muse-wiring-cards.mjs';
@@ -243,6 +244,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
    if(check.fieldStates?.some(f=>f.route==='/api/state'&&f.field==='opportunityRadar.items[]'&&f.state==='ok'))
     radarFacts=radarItemFacts(table['/api/state']?.opportunityRadar,date);
    if(radarFacts)facts.push(...radarFacts);
+   if(cardId==='C06'&&raw['/api/analyze']?.asOf===date)facts.push(...stockResearchLines(raw['/api/analyze'],code));
    if(raw['/api/stock-news-risk'])facts.push(...newsRiskFacts(raw['/api/stock-news-risk'],code));
    if(role==='edit')facts.push(...declarationCardFacts(cardId,table['/api/holdings'],code));
    if(cardId==='C11'&&table['/api/push-log']){
@@ -365,6 +367,7 @@ export function cardAuditPanel(ctx){
      h('summary',{},card.cardId+' '+card.name+' · '+summary+(card.issues?' · 待核对 '+card.issues:'')),
      destination?h('a',{href:destination},'打开工作区'):null,
      card.facts.map(line=>h('p',{},line)),
+     ['C06','C19','C40'].includes(card.cardId)?issuerNote(ctx.api,report.code):null,
      card.routes.map(r=>h('p',{},r.path+' · '+r.reason)),
      card.fields.map(f=>h('p',{},f.route+' · '+f.field+' · '+f.state+(f.empty?' · 暂无个人记录，不计实值':''))),
      card.present?.length?h('p',{},'已见字段 '+card.present.join('、')):null,

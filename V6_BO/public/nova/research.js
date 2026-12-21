@@ -103,6 +103,7 @@ function stockRows(rows,ctx){return dataTable([
 ],rows);}
 // Bind the readout to the active receipt. Never derive verdicts from displayed
 // prices, sum related conditions, or treat an archived observation as live.
+import {issuerNote} from './news-risk-receipt.mjs';
 function synthesisPanel(r){
   const s=r.synthesis,a=s?.assessment,p=r.patternReadout;
   if(s?.scope!=='automatic-close-evidence'||s.symbol!==r.symbol||s.provider!==r.provider||
@@ -194,7 +195,10 @@ function renderReport(result,ctx,includeRules=true){
         ['原阈值',x=>x.threshold&&typeof x.threshold==='object'?evidenceTree(x.threshold):x.threshold??'未提供'],['依据',x=>x.reason]],fourteen.rules),
       detail('GPT 各策略规则',evidenceTree(gpt)),detail('原始四体系证据',evidenceTree(r.systems))));
   }
-  if(r.synthesis)append(el,synthesisPanel(r));
+  if(r.synthesis){
+    const panel=synthesisPanel(r);
+    if(panel){append(el,panel);if(ctx?.api&&r.symbol===r.synthesis.symbol)el.append(issuerNote(ctx.api,r.symbol));}
+  }
   if(Array.isArray(r.systems))for(const sys of r.systems){
     const support=arr(sys.support).map(v=>v?.label||v?.reason).filter(Boolean),opposition=arr(sys.opposition).map(v=>v?.label||v?.reason).filter(Boolean);
     const known=Number.isSafeInteger(sys.known)&&sys.known>=0?sys.known:'未知',total=Number.isSafeInteger(sys.total)&&sys.total>=0?sys.total:'未知';

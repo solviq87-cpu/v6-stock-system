@@ -19,7 +19,7 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def launch(directory, quotes, observations, breadth, port, financial=False, *, intraday=False, integrated=False, measure_wash=False, restored=False, radar_input=False, research_preflight=False):
+def launch(directory, quotes, observations, breadth, port, financial=False, *, intraday=False, integrated=False, measure_wash=False, restored=False, radar_input=False, research_preflight=False, issuer_read=False):
     for name in ['public', 'src', 'config', 'scripts', 'strategies', 'server']:
         shutil.copytree(ROOT / name, directory / name)
     for source in [*ROOT.glob('*.js'), ROOT / 'package.json', ROOT / 'package-lock.json']:
@@ -78,6 +78,22 @@ def launch(directory, quotes, observations, breadth, port, financial=False, *, i
             assert code.count(signature)==1
             code=code.replace(signature, signature+"require('node:fs').appendFileSync('wash-events', '"+event+";');")
         source.write_text(code)
+    if issuer_read:
+        assert measure_wash and env['V6_ISOLATED_BOOT_SMOKE']=='1' and directory.resolve()!=ROOT.resolve()
+        env['V6_PUBLIC_ISSUER_READ']='1'
+        # Replay only the display session. Directory HTTP and every evidence
+        # receipt use their actual clocks. No change to the running collector.
+        marker='function marketDisplaySession(now=Date.now()) {'
+        assert source.read_text().count(marker)==1
+        source.write_text(source.read_text().replace(marker,marker+' now=1797768000000;'))
+        # Count real public adapter entries only. No quote, source or clock substitution.
+        with (directory/'src/research/issuer-public-facts.js').open('a') as stream:
+            stream.write("""
+module.exports.fetchIssuerFacts=(code,opts)=>{
+ require('node:fs').appendFileSync('issuer-reads',code+'\\n');
+ return fetchIssuerFacts(code,opts);
+};
+""")
     if radar_input:
         # Only the temporary copy accepts this one original public receipt.
         # Do not recommit, ingest prices, reset receipt clocks or restart a collector.

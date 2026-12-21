@@ -140,3 +140,37 @@ function createIssuerResearchQueue({fetchIssuerFacts,clock=Date.now}={}){
  return Object.freeze({request:(code,options)=>lookup(code,options,true),read:(code,options)=>lookup(code,options),close});
 }
 module.exports={createIssuerResearchQueue};
+
+// Derive a public comparison, never send a private portfolio or strategy
+// input to the issuer directory. This projection has no write path into a scan.
+const projections=new WeakMap();
+function jointReadout(receipt,scan,now){
+ const {status,reason,...facts}=receipt;
+ if(status!=='ready'||facts.queriedAt>now||facts.expiresAt<=now)
+  return {code:facts.code,phase:status==='ready'?'expired':status,items:[]};
+ const {code,items}=facts;
+ const saved=scan?.reportedBars?.get(code)?.quote;
+ const quoteId=saved?.code===code&&saved.tradeDate===scan.day&&timestamp(scan.knownAt)&&scan.knownAt<=now&&
+  saved.receivedAt<=scan.knownAt&&/^[a-f0-9]{24}$/.test(scan.snapshotId)&&require('../core/quote-observation-view').quoteRecordId(saved);
+ const snapshotId=quoteId?scan.snapshotId:null;
+ const old=projections.get(receipt);
+ if(old&&old.snapshotId===snapshotId&&old.generatedAt<=now)return old;
+ const row=quoteId&&scan.explanations?.get(code);
+ const matched=row&&row.code===code&&row.quoteRecordId===quoteId?
+  row.reasons.filter(r=>r.state==='hit').map(r=>r.id):[];
+ const comparison=quoteId?{snapshotId,day:scan.day,knownAt:scan.knownAt,quoteAt:saved.quoteAt,
+  quoteSource:saved.quoteSource,quoteRecordId:quoteId,price:saved.price,priceBasis:saved.priceBasis,matched}:null;
+ const {createHash}=require('node:crypto');
+ const version=createHash('sha256').update(JSON.stringify(['issuer-observation-v1',code,comparison,facts.source,facts.queriedAt,items])).digest('hex');
+ const labels={'strength-clue':'经营或事件线索','risk-clue':'风险线索',conflicting:'需结合原文核对','neutral-review':'待查原文'};
+ const links=items.map((item,index)=>({index,label:labels[item.classification],
+  timeBasis:!comparison?'未配对收盘批次':item.publicationDate>comparison.day?'披露日晚于收盘日':
+   item.publicationDate===comparison.day?'同日披露，先后未知':'披露日较早，未证明当时已取得'}));
+ const conclusion=comparison?comparison.day+' 收盘 '+comparison.price+' 元（未复权，'+comparison.quoteSource+'）。'+
+  (matched.length?'同批六条件命中第 '+matched.join('、')+' 条。':'没有同批六条件命中凭证。')+
+  '公告目录仅作当前补充，不能据此解释当日涨跌或确认信号。':'未配对原收盘记录，公告对走势的影响未判定。';
+ const result=Object.freeze({...facts,phase:status,version,snapshotId,comparison,links,conclusion,generatedAt:now});
+ projections.set(receipt,result);
+ return result;
+}
+module.exports.jointReadout=jointReadout;

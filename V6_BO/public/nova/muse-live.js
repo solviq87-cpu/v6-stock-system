@@ -1,3 +1,4 @@
+import {issuerNote,stockResearchLines} from './news-risk-receipt.mjs';
 import {validWatchList} from './account-write.mjs';
 import {focusReceipt,comparisonReceipt} from './focus-receipt.mjs';
 // Isolated read-only entry. Frozen layout and chart renderer from #1146 fd1d898.
@@ -1423,7 +1424,8 @@ function analysisPanel(d){
  const reasons=Array.isArray(w?.reasons)?w.reasons.filter(r=>typeof r.text==='string'&&r.text.trim()):[];
  const verdict=({mixed:'方向不明确',wash:'偏洗盘',distribute:'偏出货',neutral:'中性'})[w?.verdict];
  return card('策略与量价证据',day+' · '+text(d.historySource)+' · 日线接收 '+stamp(d.historyReceivedAt)+' · 仅作历史观察',
-  privacy+'<p class="hint" data-ma-basis>均线按截至该交易日的日线收盘价做算术平均，含当日。'+
+  privacy+stockResearchLines(d,d.code).map(line=>'<p data-stock-research>'+text(line)+'</p>').join('')+
+  '<div id="issuerEvidence"></div><p class="hint" data-ma-basis>均线按截至该交易日的日线收盘价做算术平均，含当日。'+
    (d.historyPriceBasis==='qfq'?'前复权':'复权口径待核对')+' · 计算于 '+stamp(d.maCalculatedAt)+' · 样本不足时显示未知。</p>'+
   kv([...[5,10,20,60].map(n=>['日线 MA'+n,num(d.ma?.['ma'+n],' 元')]),['收盘高于 MA5',yes(brief.above5)],['收盘高于 MA10',yes(brief.above10)],['MA20 上行',yes(brief.ma20Up)],
    ['做 T 区（高低差 ÷ 收盘 ≥ 4%）',yes(brief.t)],['趋势锁仓标记',yes(brief.lock)],
@@ -1832,6 +1834,7 @@ async function detail(code,recovered=null){
   await detail(code,retryChart&&chartTurn===retryChart.turn?{retryChart:retryChart.chart}:null);
  };
  refreshQuoteLabels();
+ if($('#issuerEvidence'))$('#issuerEvidence').append(issuerNote(api,code));
  $('#full').onclick=()=>openKlineFull(d,q);
  const retained=recovered?.chart??(sameAnalysisHistory(code,d,recovered?.retryChart)?recovered.retryChart:null);
  const firstTurn=chartTurn+1;

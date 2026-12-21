@@ -278,6 +278,7 @@ import { deriveFocusRoster } from './muse-focus-roster.mjs';
 import { normalizeStockCode } from './muse-code-normalize.mjs';
 import { runRoutedCoreChain } from './muse-source-core-bridge.mjs'; // 多源并行桥真进候选核心链调用
 import { redactText, stripSensitive } from './muse-wiring-sensitive.mjs';
+import {issuerNote,stockResearchLines} from './news-risk-receipt.mjs';
 import { payloadRejection, observationSimulated, simulatedMarker } from './muse-wiring-state.mjs';
 import { deriveCoreInputs } from './muse-core-chain.mjs'; // 核心链经多源桥 runRoutedCoreChain 调用
 import { linkFourDomainCore } from './muse-radar-review-paper-risk-core.mjs';
@@ -1195,6 +1196,10 @@ async function selectStock(code, source) {
                .map(([k, v]) => `${k}=${fmt(v)}`).join(' · ') || '—' : av.ma]]
           .map(([k, v]) => `<div><span>${escapeHtml(k)}</span>${esc(v)}</div>`).join('') +
         '</div>';
+      for(const line of stockResearchLines(aRes.d,code)){
+        const p=document.createElement('p');p.textContent=line;p.dataset.stockResearch=code;$('outStock').append(p);
+      }
+      $('outStock').append(issuerNote(apiGet,code));
       if(aRes.d.reviewUnavailableReason) $('metaStock').textContent+=' · 十四条件不可用（'+aRes.d.reviewUnavailableReason+'），仅供回看';
       setStep(3, 'done', code + ' ' + fmt(av.name));
     }

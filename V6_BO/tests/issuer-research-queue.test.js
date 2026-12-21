@@ -155,3 +155,25 @@ test('a new event cannot bypass a provider cooldown',async t=>{
  at=resumeAt;
  assert.equal(queue.request(code,{revision:2}).status,'queued');
 });
+test('one public research version per issuer receipt and close batch, no future or expired evidence',async t=>{
+ const {jointReadout}=require('../src/server/issuer-research-queue');
+ const queue=createIssuerResearchQueue({clock:()=>start,fetchIssuerFacts:()=>result(code)});
+ t.after(()=>queue.close());
+ const queued=queue.request(code);
+ assert.equal(jointReadout(queued,null,start).phase,'queued');
+ await turn();
+ const r=queue.read(code);
+ const quoteAt=Date.parse('2026-12-18T15:00:00+08:00');
+ const quote={code,quoteAt,tradeDate:'2026-12-18',receivedAt:quoteAt+1,price:10,priceBasis:'unadjusted',quoteSource:'tencent'};
+ const quoteRecordId=require('../src/core/quote-observation-view').quoteRecordId(quote);
+ const scan={snapshotId:'d'.repeat(24),knownAt:start-1,day:quote.tradeDate,reportedBars:new Map([[code,{quote}]]),
+  explanations:new Map([[code,{code,quoteRecordId,reasons:[{id:2,state:'hit'},{id:3,state:'unknown'}]}]])};
+ const first=jointReadout(r,scan,start);
+ assert.deepEqual(first.comparison.matched,[2]);
+ assert.equal(first.links[0].timeBasis,'披露日晚于收盘日');
+ assert.equal(first,jointReadout(r,scan,start+1));
+ assert.notEqual(first.version,jointReadout(r,{...scan,snapshotId:'e'.repeat(24)},start+2).version);
+ assert.equal(jointReadout(r,{...scan,knownAt:start+100},start+3).comparison,null);
+ assert.equal(jointReadout(r,scan,r.expiresAt).phase,'expired');
+ assert.equal(jointReadout(r,scan,start-1).items.length,0);
+});

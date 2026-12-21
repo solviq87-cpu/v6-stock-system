@@ -433,3 +433,75 @@ function closedPosition(history,code,now,session){
   consecutive:bars.length,periods,box,volumes};
 }
 module.exports.closedPosition=closedPosition;
+
+// Read only outputs from the original sealed batch. Do not infer a selection
+// from a chart lookup, or compare independently scored rows with raw scores.
+function stockResearch(out,history,scan,now,session){
+ const {code,closeSnapshotId:snapshotId,historyThrough:day,currentQuote:q}=out;
+ const position=closedPosition(history,code,now,session);
+ if(!position||position.day!==day)return null;
+ const {periods,box,close,volumes}=position;
+ const lines=[];
+ const add=(kind,text)=>lines.push({kind,text});
+ const stamp=t=>new Date(t+28800000).toISOString().slice(0,19).replace('T',' ');
+ const paired=!!snapshotId&&scan?.snapshotId===snapshotId&&scan.day===day&&scan.knownAt<=now&&
+  q?.code===code&&q.tradeDate===day&&q.price===close&&q.quoteRecordId&&
+  quoteRecordId(scan.reportedBars?.get(code)?.quote)===q.quoteRecordId;
+ const match=paired&&scan.items.find(x=>x.code===code&&x.quoteRecordId===q.quoteRecordId);
+ const candidate=paired&&scan.candidates.find(x=>x.code===code&&x.quoteRecordId===q.quoteRecordId);
+ const reasons=paired&&scan.explanations?.get(code);
+ const ruleRows=reasons?.code===code&&reasons.quoteRecordId===q.quoteRecordId?reasons.reasons:[];
+ add('事实',code+' · '+day+' 前复权收盘 '+close+' 元，'+position.source+' 日线接收于 '+stamp(position.receivedAt)+' 北京时间。仅供回看。');
+ if(paired)add('批次',snapshotId+' · '+q.quoteSource+' 报价 '+stamp(q.quoteAt)+'，整批可知 '+stamp(scan.knownAt));
+ if(match&&ruleRows.length){
+  for(const [state,label] of [['hit','命中'],['miss','未满足'],['unknown','未判定']]){
+   const filtered=ruleRows.filter(r=>r.state===state);
+   if(filtered.length)add('六条件'+label,filtered.map(r=>'第'+r.id+'条 '+r.reason).join('；'));
+  }
+ }else add('入选依据',candidate?'进入同批独立评分，未据此认定六条件命中。':'没有可核对的同批入选依据，单独查看不代表推荐。');
+ if(candidate&&finite(candidate.score)){
+  const basis=JSON.stringify(candidate.basis);
+  const peers=scan.candidates.filter(x=>finite(x.score)&&basis&&JSON.stringify(x.basis)===basis);
+  const greater=peers.filter(x=>x.score>candidate.score).length,less=peers.filter(x=>x.score<candidate.score).length;
+  if(peers.length>1)add('同批比较','独立评分 '+candidate.score+' 分。同口径 '+peers.length+' 只中，'+greater+' 只更高，'+less+' 只更低。分数不代表成功率。');
+  else add('同批比较','独立评分 '+candidate.score+' 分。没有证据覆盖相同的其他候选，排名未判定。');
+ }
+ const f=out.fourteenReview;
+ if(f?.status==='available'&&f.code===code&&f.tradeDate===day&&f.historyReceivedAt===position.receivedAt&&
+   f.quoteRecordId===q?.quoteRecordId&&f.evaluatedAt<=now){
+  add('十四条件复算',stamp(f.evaluatedAt)+' · '+({pass:'通过',fail:'未通过',unknown:'未判定'})[f.verdict]+
+   '，命中 '+f.hits+'，门槛 '+f.minHits+'，未判定 '+f.unknown+'。与六条件不重复计票。');
+ }
+ add('位置计算',periods.map(x=>x.n+'日 '+(x.changePct===null?'未判定':x.changePct.toFixed(2)+'%（起点 '+x.from+' 收 '+x.base+'）')).join(' · ')+
+  '。按收盘价相对起点变动计算，连续日线 '+position.consecutive+' 根。');
+ if(box){
+  add('技术阶段',box.stage+'。此前20个交易日（'+box.from+' 至 '+box.to+'）最低 '+box.lower+'，最高 '+box.upper+' 元。仅作支撑压力参考。');
+  add('观察条件','观察后续完整交易日能否站稳 '+box.upper+' 元上方，或回踩守住后再抬升。若收回该位下方，突破假设失效。收盘跌破 '+box.lower+' 元则原区间下沿失守。');
+ }else add('技术阶段','连续收盘样本不足，区间、突破与承接未判定。');
+ add('成交量',volumes.map(v=>v.date+' '+(v.shares==null?'未判定':v.shares+' 股')).join(' · '));
+ if(volumes.length===6&&volumes.every(v=>positive(v.shares))){
+  const avg=volumes.slice(0,5).reduce((s,v)=>s+v.shares,0)/5;
+  add('量价计算','全日成交量为此前五个完整交易日均量 '+avg+' 股的 '+(volumes.at(-1).shares/avg).toFixed(3)+' 倍。不能据此判断盘中同期放量。');
+ }
+ const fields=paired?require('./public-stock-financials').financialFeatures(scan.contexts?.get(code)?.financials,{code,asOf:scan.knownAt}):{};
+ const financials=[];
+ for(const [k,label,unit] of [['revenueGrowthPct','单季营收同比','%'],['earningsGrowthPct','单季归母净利润同比','%'],['debtAssetsPct','资产负债率','%'],['operatingCashPerShare','每股经营现金流','元']]){
+  const v=fields[k];
+  if(!v||v.publicationDate>day||v.updatedDate>day)continue;
+  financials.push(v);
+  add('财报',label+' '+Number(v.value.toFixed(3))+unit+' · 报告期 '+v.reportDate+'，披露 '+v.publicationDate+'，东方财富接收 '+stamp(v.availableAt));
+ }
+ if(!financials.length)add('基本面','未取得同批可追溯财报，盈利与现金流支持度未判定。');
+ const trend=periods.filter(v=>v.changePct!==null);
+ if(trend.length>1){
+  const short=trend[0],long=trend.at(-1);
+  const alignment=short.changePct>0&&long.changePct<0?'短期回升，但尚未收复较长周期跌幅':
+   short.changePct<0&&long.changePct>0?'短期回落，较长周期仍有涨幅':
+   short.changePct>0&&long.changePct>0?'两个观察窗口均上涨':
+   short.changePct<0&&long.changePct<0?'两个观察窗口均下跌':'至少一个窗口收平';
+  add('走势对照',short.n+'日与'+long.n+'日比较，'+alignment+'。');
+ }
+ add('判断边界','盘中确认、催化影响和综合风险等级未判定。历史观察不授予交易资格。');
+ return {code,day,snapshotId:paired?snapshotId:null,generatedAt:now,position,financials,lines,researchOnly:true,canTrain:false,canTrade:false,canNotify:false};
+}
+module.exports.stockResearch=stockResearch;

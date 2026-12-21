@@ -1,6 +1,6 @@
 import {verifyPairedPools,checkedSupplement,rankedReview} from './review-pool-contract.mjs';
 import {indexReceiptRows} from './reference-index-read.mjs';
-import {newsRiskFacts} from './news-risk-receipt.mjs';
+import {issuerNote,stockResearchLines,newsRiskFacts} from './news-risk-receipt.mjs';
 import {stockChartPeriods,isMinuteChart,historicalStockPeriod,stockMinutePeriod,dailyCandleReceipt} from './stock-chart-periods.mjs';
 import {computeOscillators} from './muse-oscillators.mjs';
 import {stockCloseBinding,closeStockUrl,checkCloseStock,checkStockMarks} from './stock-close-binding.mjs';
@@ -3005,7 +3005,7 @@ export function createStockDrawer(ctx) {
     }catch(error){if(!signal.aborted&&output.isConnected)output.replaceChildren(note(error.message));}
     finally{news.disabled=false;}
    });
-   body.replaceChildren(quoteCrossCheckPanel(ctx,()=>requested,signal),section('新闻与推送避险','使用推送前的新闻规则检查该股票。',relatedNews,news,output));
+   body.replaceChildren(quoteCrossCheckPanel(ctx,()=>requested,signal),section('新闻与推送避险','使用推送前的新闻规则检查该股票。',relatedNews,news,output,issuerNote(ctx.api,requested)));
   }else if(tab==='tracking'){
    const report=row?.forwardTracking;
    const historical=row?.historicalClose;
@@ -3053,7 +3053,7 @@ export function createStockDrawer(ctx) {
      if(!current())return;
      if(r?.code!==requestedCode)throw Error('诊断证券与请求不符');
      body.replaceChildren(section('个股诊断',binding?binding.day+' · 收盘复算，仅供研究':'服务端已有计算',
-      ...(binding?[h('a',{href:'muse-live.html#'+new URLSearchParams({code:requestedCode,scan:binding.snapshot})},'查看同批策略与证据')]:[]),renderEvidence(r)));
+      ...(binding?[h('a',{href:'muse-live.html#'+new URLSearchParams({code:requestedCode,scan:binding.snapshot})},'查看同批策略与证据')]:[]),...stockResearchLines(r,requestedCode).map(line=>note(line)),issuerNote(ctx.api,requestedCode),renderEvidence(r)));
     }catch(error){if(current()&&error.name!=='AbortError')ctx.notify(error.message,'error');}
    },'primary');
    body.replaceChildren(section('个股诊断','主动读取现有分析，不产生交易',empty('尚未读取诊断结果','点击读取后显示已有分析和风险。'),analyze));

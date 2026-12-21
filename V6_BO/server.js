@@ -20267,6 +20267,22 @@ function newsPublicationMetadata(raw,now=Date.now()){
 let newsEvidenceCache={stamp:null,inventory:null,files:new Map(),latest:new Map(),issuerLatest:new Map(),issuerByCode:new Map(),assessments:new Map(),withdrawn:new Set(),unknown:false,chainVerifiedAt:null,metadataCheckedAt:null};
 let newsRecommendationCache={latest:null,sectorKey:null,rows:[]};
 const NEWS_EVIDENCE_METADATA_INTERVAL_MS=1000,NEWS_EVIDENCE_MAX_FILES=10000;
+// Explicit stock research only. No market tick, execution or scheduler waits
+// for an issuer lookup. Only the six-digit symbol leaves the application.
+const issuerReads=require('./src/server/issuer-research-queue').createIssuerResearchQueue({
+  fetchIssuerFacts:require('./src/research/issuer-public-facts').fetchIssuerFacts
+});
+function issuerProjection(code){
+  if(isReplica()||process.env.V6_ISOLATED_BOOT_SMOKE==='1'&&process.env.V6_PUBLIC_ISSUER_READ!=='1')
+    return {code,phase:'disabled',items:[]};
+  const revisions=new Set((newsEvidenceCache.issuerByCode?.get(code)||[]).map(r=>r.eventHash));
+  for(const r of newsEvidenceCache.latest.values())
+    if(r.evidence?.securities?.includes(code))revisions.add(r.eventHash);
+  const revision=require('node:crypto').createHash('sha256').update(JSON.stringify([newsEvidenceCache.unknown,[...revisions].sort()])).digest('hex');
+  const receipt=issuerReads.request(code,{revision});
+  const batch=receipt.status==='ready'?closeScanRuntime?.read():null;
+  return require('./src/server/issuer-research-queue').jointReadout(receipt,batch,Date.now());
+}
 function newsEvidenceFileStamp(file){
   const s=fs.lstatSync(file,{bigint:true});
   if(!s.isFile()||s.isSymbolicLink()||(s.mode&0o077n)!==0n||s.size<2n||s.size>131072n)throw Error('INVALID_PRIVATE_NEWS_FILE');
@@ -27678,6 +27694,13 @@ function handle(req, res, u, body) {
     }catch{
       out.fourteenReview={status:'unavailable',reason:'十四条件复算未完成',retrospective:true,canTrade:false,canNotify:false,canTrain:false};
     }
+    try{
+      const batch=archived?closeScanRuntime?.read():null;
+      out.stockResearch=require('./src/core/stock-measurements').stockResearch(out,history,batch,Date.now(),measureSession);
+    }catch(e){
+      console.warn('[stock-research] projection',code,e.name);
+      out.stockResearch=null;
+    }
     if (canPaper) out.paper = mk.paper;
     else out.paperHidden = '模拟盘成交层属私密数据，只读（观看）权限不可查看';
     return out;
@@ -27689,6 +27712,11 @@ function handle(req, res, u, body) {
     (async () => {
       try {
         const params=u.searchParams;
+        if(params.get('view')==='issuer'){
+          if(params.getAll('view').length!==1||[...params.keys()].some(k=>!['code','token','view'].includes(k)))
+            throw Error('公告仅接受单一证券代码');
+          return json(res,{ok:true,code,issuer:issuerProjection(code)},req);
+        }
         if(params.has('snapshot')&&(!closeScanRuntime||['snapshot','day'].some(k=>params.getAll(k).length!==1)))
           throw Error('请重新选择收盘批次');
         const archived=params.has('snapshot')?closeScanRuntime.chart(code,params.get('day'),params.get('snapshot')):null;
