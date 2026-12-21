@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 561,
+  "signed": 564,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-18.json": "0521569135d1052a6c96f47c1c6ab01005ea48b937eee089e3be5718d02fdc0e",
     "fayo-1149-signoff-17.json": "b228ea2af2567b6d94c2de9e671b9382ec5ab7c4f9fde5e1d80a81c6db2f49c3",
     "fayo-1149-signoff-16.json": "0c98acb2fc7b033068139fe890f14b7d5dbf2474a4c1f884be0ef4081f3bb667",
     "fayo-1149-signoff-15.json": "3ec42ea8365a2516dc2682efae1c49c82e2711aa717c92d5ddecfc6d76edba1b",
@@ -22,8 +23,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 561,
-    "候选完成": 383,
+    "正式签收": 564,
+    "候选完成": 380,
     "已完成开发、等待集成": 99,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 114,
@@ -624,7 +625,7 @@
       ]
     }
   },
-  "candidateVerified": 383,
+  "candidateVerified": 380,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -2282,26 +2283,30 @@
     {
       "id": "51.a",
       "signed": false,
+      "comparisonCoverageProof": "fayo-1149-public-comparisons.json",
       "state": 4,
-      "basis": "307 原号"
+      "basis": "原完整实验双宽逐项展示 54 个策略。600884 新浪未复权 120 日均为后取，缺共同可判窗口、历史状态、同基准及可成交依据，禁止用自报条件排名。"
     },
     {
       "id": "51.b",
       "signed": false,
+      "comparisonCoverageProof": "fayo-1149-public-comparisons.json",
       "state": 4,
-      "basis": "307 原号"
+      "basis": "原完整实验双宽逐项展示 54 个策略。600884 新浪未复权 120 日均为后取，缺共同可判窗口、历史状态、同基准及可成交依据，禁止用自报条件排名。"
     },
     {
       "id": "51.c",
       "signed": false,
+      "comparisonCoverageProof": "fayo-1149-public-comparisons.json",
       "state": 4,
-      "basis": "307 原号"
+      "basis": "原完整实验双宽逐项展示 54 个策略。600884 新浪未复权 120 日均为后取，缺共同可判窗口、历史状态、同基准及可成交依据，禁止用自报条件排名。"
     },
     {
       "id": "51.d",
       "signed": false,
+      "comparisonCoverageProof": "fayo-1149-public-comparisons.json",
       "state": 4,
-      "basis": "307 原号"
+      "basis": "原完整实验双宽逐项展示 54 个策略。600884 新浪未复权 120 日均为后取，缺共同可判窗口、历史状态、同基准及可成交依据，禁止用自报条件排名。"
     },
     {
       "id": "51.e",
@@ -4677,8 +4682,9 @@
     {
       "id": "FN096",
       "signed": false,
+      "comparisonCoverageProof": "fayo-1149-public-comparisons.json",
       "state": 4,
-      "basis": "307 原号"
+      "basis": "原完整实验双宽逐项展示 54 个策略。600884 新浪未复权 120 日均为后取，缺共同可判窗口、历史状态、同基准及可成交依据，禁止用自报条件排名。"
     },
     {
       "id": "FN097",
@@ -7957,10 +7963,11 @@
     },
     {
       "id": "RT051",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-research-retry.json",
       "state": 1,
-      "basis": "临时原服务匿名与观看拒绝，编辑异常输入、断线后从研究页面重试，腾讯历史原件导出一致，换档清除。仅路由边界，未判定不算策略通过。"
+      "basis": "临时原服务匿名与观看拒绝，编辑异常输入、断线后从研究页面重试，腾讯历史原件导出一致，换档清除。仅路由边界，未判定不算策略通过。",
+      "signoff": "fayo-1149-signoff-18.json"
     },
     {
       "id": "RT052",
@@ -8025,10 +8032,11 @@
     },
     {
       "id": "RT058",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-research-retry.json",
       "state": 1,
-      "basis": "临时原服务匿名与观看拒绝，编辑异常输入、断线后从研究页面重试，腾讯历史原件导出一致，换档清除。仅路由边界，未判定不算策略通过。"
+      "basis": "临时原服务匿名与观看拒绝，编辑异常输入、断线后从研究页面重试，腾讯历史原件导出一致，换档清除。仅路由边界，未判定不算策略通过。",
+      "signoff": "fayo-1149-signoff-18.json"
     },
     {
       "id": "RT059",
@@ -8077,10 +8085,12 @@
     },
     {
       "id": "RT064",
-      "signed": false,
+      "signed": true,
+      "comparisonCoverageProof": "fayo-1149-public-comparisons.json",
       "proof": "fayo-1149-research-retry.json",
       "state": 1,
-      "basis": "临时原服务匿名与观看拒绝，编辑异常输入、断线后从研究页面重试，腾讯历史原件导出一致，换档清除。仅路由边界，未判定不算策略通过。"
+      "basis": "临时原服务匿名与观看拒绝，编辑异常输入、断线后从研究页面重试，腾讯历史原件导出一致，换档清除。仅路由边界，未判定不算策略通过。",
+      "signoff": "fayo-1149-signoff-18.json"
     },
     {
       "id": "RT065",

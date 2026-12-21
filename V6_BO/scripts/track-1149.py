@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-18.json': '0521569135d1052a6c96f47c1c6ab01005ea48b937eee089e3be5718d02fdc0e',
     'fayo-1149-signoff-17.json': 'b228ea2af2567b6d94c2de9e671b9382ec5ab7c4f9fde5e1d80a81c6db2f49c3',
     'fayo-1149-signoff-16.json': '0c98acb2fc7b033068139fe890f14b7d5dbf2474a4c1f884be0ef4081f3bb667',
     'fayo-1149-signoff-15.json': '3ec42ea8365a2516dc2682efae1c49c82e2711aa717c92d5ddecfc6d76edba1b',
@@ -1141,6 +1142,15 @@ def build():
             and count67['observed']==count67['evaluated']+count67['excludedByPolicy']+count67['invalidHistory']==5577
             and len(k67['ruleCoverage'])==6 and all(x['hits']+x['misses']+x['unknown']==count67['evaluated'] for x in k67['ruleCoverage']),
             '历史指标与扫描分母不符')
+    comparison_file,comparison=receipt('comparison-coverage')
+    require(comparison['provider']=='sina' and comparison['priceBasis']=='unadjusted'
+            and comparison['code']=='600884' and comparison['dates']==120 and comparison['unknown']==54
+            and not comparison['common'] and not comparison['rankingAllowed'] and comparison['viewerDenied']
+            and not comparison['notifications'] and comparison['observedAt']==1797854507253
+            and [v['width'] for v in comparison['views']]==[1440,390]
+            and len({v['fingerprint'] for v in comparison['views']})==1
+            and all(v['rows']==54 and v['exportMatches'] and v['cleared'] for v in comparison['views']),
+            '同条件比较的原始数据、策略覆盖或双宽导出不符')
     research_file,research69=receipt('research-retry')
     require(set(research69)=={'RT051','RT058','RT064'}
             and research69['RT051']['fingerprint']==research69['RT064']['fingerprint']
@@ -3347,6 +3357,8 @@ def build():
         if k in ('FN112','RT071'):
             require(standalone['archiveSHA256']==continued['marketSHA256'],'收盘名册原件不符')
             entry['archiveBreadthProof']=breadth_derived
+        if k in ('51.a','51.b','51.c','51.d','FN096','RT064'):
+            entry['comparisonCoverageProof']=comparison_file
         if k in partial:
             entry['reviewProof']=partial[k]
         if k in cache_business:
@@ -3459,6 +3471,8 @@ def build():
             status, reason = 0, '原 GET 编辑与观看实读，原批次在冻结入口及指定详情页回放。164 只缺涨速未判，过期隐藏，观看无重算入口。仅核读取动作，不认定动量入池或实际命中。'
         elif k=='FN110':
             status, reason = 0, '编辑刷新后同股扫描。腾讯新取与重试、同花顺长窗复用、杉杉股份末日对照独立新浪不复权原档，差异阻断发布。仅核本动作，无实时或全量持久化承诺。'
+        elif k in ('51.a','51.b','51.c','51.d','FN096'):
+            status,reason=3,'原完整实验双宽逐项展示 54 个策略。600884 新浪未复权 120 日均为后取，缺共同可判窗口、历史状态、同基准及可成交依据，禁止用自报条件排名。'
         elif k=='FN112':
             status,reason=1,'原台主源 HTTP 502 时可独立读取 5574 条历史收盘观测，不依赖扫描。待自然盘中真实主源、候选与独立评分同批核对。'
         elif k=='RT071':

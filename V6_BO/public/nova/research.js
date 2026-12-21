@@ -132,6 +132,28 @@ function synthesisPanel(r){
       ['输入不足的规则',join(arr(s.insufficient).map(v=>v.name))]]),
       evidenceTree({代表策略:s.representatives,财报:s.disclosures,条件证据:s.evidence,行情摘要:s.observationHash,输入摘要:s.inputHash,配置摘要:s.configHash})));
 }
+function comparisonCoverage(report){
+  const evaluation=report.finalEvaluation80,history=evaluation?.historicalEvaluation80e;
+  const scope=history?.evidenceScope,rows=history?.leafEvaluations;
+  const fingerprint=evaluation?.dataFingerprint;
+  if(!scope||!Array.isArray(rows)||!rows.length||rows.length!==history.declaredLeafCount||
+     new Set(rows.map(row=>row?.declaredKey)).size!==rows.length||
+     !Array.isArray(scope.commonFullyEvaluatedDates)||!Array.isArray(scope.suppliedSessionDates)||
+     !/^[0-9a-f]{64}$/.test(fingerprint)||evaluation.canTrade!==false||evaluation.autoPromotion!==false||
+     rows.some(row=>!row?.declaredKey||![row.evaluated,row.unknown,row.pass,row.fail].every(x=>Number.isSafeInteger(x)&&x>=0)||
+       row.pass+row.fail!==row.evaluated||row.evaluated+row.unknown!==scope.evaluatedCells))
+    return box('策略可比性','评价原件不完整，无法核对共同样本。');
+  const common=scope.commonFullyEvaluatedDates,dates=scope.suppliedSessionDates;
+  const count=rows.filter(row=>row.evaluated>0).length;
+  return box('策略可比性','仅核对原评价器覆盖。缺少共同基准和可成交证据，不作收益排名。',
+    facts([['数据指纹',fingerprint],['历史窗口',scope.windowStart+' 至 '+scope.windowEnd],
+      ['可判策略',count+' / '+rows.length],['共同完整评价日',common.length+' / '+dates.length],
+      ['未采样记录',scope.skippedCells]]),
+    n('p','未判定不计为未通过。五日收盘变动不能替代可成交收益，导入的比较条件只供核对。','fy-note'),
+    detail('逐策略核对',dataTable([['原策略标识',row=>row.declaredKey],
+      ['可判',row=>row.evaluated],['通过',row=>row.evaluated?row.pass:'未判定'],
+      ['未通过',row=>row.evaluated?row.fail:'未判定'],['未知',row=>row.unknown]],rows)));
+}
 function renderReport(result,ctx,includeRules=true){
   let r=result?.result??result?.analysis??result?.research??result;
   // Only unwrap a rules-only envelope. A captured stock observation also
@@ -361,6 +383,7 @@ function renderReport(result,ctx,includeRules=true){
     facts([['判断条件',({gt:'大于',gte:'大于等于',lt:'小于',lte:'小于等于',eq:'等于',between:'闭区间'})[c.op]+' '+val(c.threshold)],['实际值',c.value],['单位',c.unit],['缺项原因',c.missing??'无'],['证券',c.evidence?.code],['来源',c.evidence?.source],['原始时间',clock(c.evidence?.observedAt)],['可得时间',clock(c.evidence?.availableAt)],['记录时间',clock(c.evidence?.recordedAt)],['证据编号',c.evidence?.evidenceId]]))),
     professionalDetail('原始分组',evidenceTree({support:row.support,opposition:row.opposition,missing:row.missing})))));
   if(r.patternPools)el.append(box('形态研究分池','同一只股票可命中多项研究条件。',...Object.entries(r.patternPools).map(([name,list])=>detail(name+' · '+arr(list).length+'只',stockRows(list,ctx)))));
+  if(r.mode==='integrated-research')el.append(comparisonCoverage(r));
   if(r.strategyComparison){
     el.append(renderStrategyComparison(r.strategyComparison));
     if(r.strategyComparison.scopeReview?.mode==='native-backtest-scope-review')

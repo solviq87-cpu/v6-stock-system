@@ -1,0 +1,31 @@
+{
+  "code": "600884",
+  "provider": "sina",
+  "priceBasis": "unadjusted",
+  "first": "2026-06-29",
+  "last": "2026-12-21",
+  "historySHA256": "269244ead36da0d349a5d8bb527e2c64ebfb652d4b83a3c1298f44c49310e04b",
+  "observedAt": 1797854507253,
+  "dates": 120,
+  "views": [
+    {
+      "width": 1440,
+      "rows": 54,
+      "fingerprint": "52056876dbc7594f24bbbde31ecb3f12275216246d17259fc2773807df4449cb",
+      "exportMatches": true,
+      "cleared": true
+    },
+    {
+      "width": 390,
+      "rows": 54,
+      "fingerprint": "52056876dbc7594f24bbbde31ecb3f12275216246d17259fc2773807df4449cb",
+      "exportMatches": true,
+      "cleared": true
+    }
+  ],
+  "common": [],
+  "unknown": 54,
+  "rankingAllowed": false,
+  "viewerDenied": true,
+  "notifications": 0
+}
