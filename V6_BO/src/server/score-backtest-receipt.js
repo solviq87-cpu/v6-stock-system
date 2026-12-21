@@ -33,13 +33,47 @@ function validate(record,now){
       a.roster<a.observed||a.observed<a.verifiedHistories||!q.eligibleStocks||
       a.verifiedHistories!==q.eligibleStocks+a.insufficient)throw Error('收盘批次或回测分母不符');
  }
+ // Verify the published top rows against the same denominators used by
+ // the cards. A digest alone cannot detect inconsistent producer output.
+ const seen=new Set(),details=r.明细样本;
+ const {isAShareCalendarDate:date}=require('../core/a-share-calendar');
+ for(const [i,x] of details.entries()){
+   if(typeof x?.code!=='string'||!/^\d{6}$/.test(x.code)||!date(x.date)||!date(x.nextDate)||
+      x.nextDate<=x.date||Date.parse(x.nextDate+'T00:00:00+08:00')>q.asOf||seen.has(x.code+x.date)||
+      !count(x.score)||x.score>100||i&&x.score>details[i-1].score||
+      !Number.isFinite(x.nextPct)||typeof x.hit!=='boolean'||x.nextPct>=5&&!x.hit)
+     throw Error('回测明细身份、时序或事件异常');
+   seen.add(x.code+x.date);
+ }
  let total=0;
  for(const band of bands){
    const row=r.分数段命中率[band];
    if(!count(row?.样本数)||!count(row.事件数)||row.事件数>row.样本数)throw Error('评分段统计异常');
+   const rate=row.样本数?+(row.事件数/row.样本数*100).toFixed(1):null;
+   const label=rate===null?'-':rate+'%';
+   if(row.frequencyPct!==rate||row.历史事件频率!==label||row.次日涨停或涨5pct概率!==label)
+     throw Error('评分段事件频率与分母不符');
+   const [low,high]=band.split('-').map(Number);
+   const shown=details.slice(total,total+row.样本数),hits=shown.filter(x=>x.hit).length;
+   if(shown.some(x=>x.score<low||x.score>high)||hits>row.事件数||shown.length-hits>row.样本数-row.事件数)
+     throw Error('评分段与明细不符');
    total+=row.样本数;
  }
  if(total!==r.总样本)throw Error('回测样本数不符');
+ // Only the top 30 are retained. The 70+ subset contains all of 80+
+ // and a bounded part of 60–79. Never infer missing outcomes from the page.
+ const high=details.filter(x=>x.score>=70),n=r.高分样本数;
+ const upper=r.分数段命中率['80-100'],middle=r.分数段命中率['60-79'];
+ const extra=n-upper.样本数,shownHits=high.filter(x=>x.hit).length;
+ if(extra<0||extra>middle.样本数||high.length!==Math.min(n,details.length)||r.高分胜率!==r.高分事件频率)
+   throw Error('高分样本与明细不符');
+ const least=Math.max(shownHits,upper.事件数+Math.max(0,extra-(middle.样本数-middle.事件数)));
+ const most=Math.min(n-high.length+shownHits,upper.事件数+Math.min(extra,middle.事件数));
+ const pct=Number(String(r.高分事件频率).slice(0,-1));
+ const hits=Math.min(most,Math.max(least,Math.round(pct*n/100)));
+ const expected=n?+(hits/n*100).toFixed(1)+'%':'-';
+ if(least>most||n&&!Number.isFinite(pct)||r.高分事件频率!==expected)
+   throw Error('高分事件频率或明细不符');
 }
 
 function restore(root,now=Date.now()){

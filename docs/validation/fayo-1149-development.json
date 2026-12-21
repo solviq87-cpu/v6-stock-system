@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 661,
+  "signed": 664,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-38.json": "3a7db0511cfd14dda505900f8a81f5631ac0168eed73894497fec2fdccceeb1b",
     "fayo-1149-signoff-37.json": "72c2a40a655aa560c775b827e74415ca44881c6018727fb4413fbc47d50a7ebb",
     "fayo-1149-signoff-36.json": "2730b4d0fa7f85123dbd3a08f63c8e76f8b20fa1eabd3c0dbcb20a985dd55551",
     "fayo-1149-signoff-35.json": "f9def3920e03e5f2a34e57c5ba24353c9181b78f1ea4d760ccacbbd16689a31c",
@@ -42,8 +43,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 661,
-    "候选完成": 290,
+    "正式签收": 664,
+    "候选完成": 287,
     "已完成开发、等待集成": 113,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 93,
@@ -636,7 +637,7 @@
       ]
     }
   },
-  "candidateVerified": 290,
+  "candidateVerified": 287,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3808,6 +3809,10 @@
       "partialCloseEvidence": [
         "fayo-1149-ths-integrated.json",
         "fayo-1149-ths-guards.json"
+      ],
+      "scoreIdentityProof": [
+        "fayo-1149-score-identity.json",
+        "fayo-1149-score-close-identity.json"
       ]
     },
     {
@@ -4210,10 +4215,15 @@
     },
     {
       "id": "FN019",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-score-run.json",
       "state": 1,
-      "basis": "编辑从正式回测页启动收盘样本评分，停止桌面等待后触摸端接续同一任务，观看端禁写及结果回读，独立进程恢复同编号"
+      "basis": "编辑从正式回测页启动收盘样本评分，停止桌面等待后触摸端接续同一任务，观看端禁写及结果回读，独立进程恢复同编号",
+      "scoreIdentityProof": [
+        "fayo-1149-score-identity.json",
+        "fayo-1149-score-close-identity.json"
+      ],
+      "signoff": "fayo-1149-signoff-38.json"
     },
     {
       "id": "FN020",
@@ -8577,10 +8587,11 @@
     },
     {
       "id": "RT079",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-paper-history.json",
       "state": 1,
-      "basis": "研究账本 GET、POST 编辑回读，匿名及观看锁定。冲突选择器、历史改写、复权错误、主账本损坏或缺失拒绝写入，备份原样保留。"
+      "basis": "研究账本 GET、POST 编辑回读，匿名及观看锁定。冲突选择器、历史改写、复权错误、主账本损坏或缺失拒绝写入，备份原样保留。",
+      "signoff": "fayo-1149-signoff-38.json"
     },
     {
       "id": "RT080",
@@ -10513,10 +10524,11 @@
     },
     {
       "id": "UI08",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-research-receipts.json",
       "state": 1,
-      "basis": "双宽度研究入口核对16份原发布及复核回执。临时工作线程计算前受控暂停，原页取消两类任务、退出后读回与重放拒绝。未认证研究效果。"
+      "basis": "双宽度研究入口核对16份原发布及复核回执。临时工作线程计算前受控暂停，原页取消两类任务、退出后读回与重放拒绝。未认证研究效果。",
+      "signoff": "fayo-1149-signoff-38.json"
     },
     {
       "id": "UI09",

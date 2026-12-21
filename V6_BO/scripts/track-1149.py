@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-38.json': '3a7db0511cfd14dda505900f8a81f5631ac0168eed73894497fec2fdccceeb1b',
     'fayo-1149-signoff-37.json': '72c2a40a655aa560c775b827e74415ca44881c6018727fb4413fbc47d50a7ebb',
     'fayo-1149-signoff-36.json': '2730b4d0fa7f85123dbd3a08f63c8e76f8b20fa1eabd3c0dbcb20a985dd55551',
     'fayo-1149-signoff-35.json': 'f9def3920e03e5f2a34e57c5ba24353c9181b78f1ea4d760ccacbbd16689a31c',
@@ -4869,6 +4870,19 @@ def build():
     for item in result:
         if item['id'] in ('MD07','MD12','MD21'):
             item['paperQuoteOrderProof']=order64_file
+    identity_files=[]
+    for name,prior in [('score-identity',se),('score-close-identity',cl)]:
+        identity_file,identity=receipt(name)
+        identity_files.append(identity_file)
+        expected=dict(prior,runId=identity['runId'],views=[dict(v,runId=identity['runId'],
+                      stoppedId=identity['runId'] if v['waitStopped'] else None) for v in prior['views']])
+        if 'archive' in expected:
+            expected['archive']=dict(prior['archive'],snapshotId='709970ba46658b12f6a65b7a')
+        require(identity==expected and identity['runId']!=prior['runId'] and
+                re.fullmatch('[a-f0-9-]{36}',identity['runId']),'停止等待任务编号、回读或评分分母变化')
+    for item in result:
+        if item['id'] in ('C22','FN019'):
+            item['scoreIdentityProof']=identity_files
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

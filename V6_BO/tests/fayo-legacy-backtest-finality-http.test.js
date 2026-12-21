@@ -125,6 +125,21 @@ test('C22 receipt rejects future, inflated or public research and rechecks autho
    mismatch.result.inputQuality.archive={...archive,...patch};
    assert.throws(()=>store.save(root,mismatch),/回测分母/);
  }
+ for(const mutate of [
+   r=>r.分数段命中率['80-100'].frequencyPct=101,
+   r=>r.分数段命中率['0-39'].历史事件频率='101%',
+   r=>r.高分事件频率='100.1%',
+   r=>r.明细样本[1]=r.明细样本[0],
+   r=>r.明细样本[0].nextDate=r.明细样本[0].date,
+   r=>r.明细样本[0].hit=null,
+   r=>r.明细样本[0].score=101,
+   r=>Object.assign(r.明细样本[0],{nextPct:8,hit:false}),
+   r=>r.明细样本[0].code='invalid'
+ ]){
+   const changed=structuredClone(original);mutate(changed.result);
+   assert.throws(()=>store.save(root,changed),/频率|明细|评分段/);
+ }
+ assert.deepEqual(store.restore(root,at('16:02')),original);
  const bad=structuredClone(original);bad.result.总样本++;
  assert.throws(()=>store.save(root,bad));
  assert.throws(()=>store.save(path.join(f.tmp,'public','scores'),original));

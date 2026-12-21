@@ -91,7 +91,7 @@ def exercise(browser,base,password,root,archive):
                 start.click()
             run=posted.value.json()['runId']
             cancel.click()
-            expect(card).to_contain_text('后台任务状态需另行查询')
+            expect(card).to_contain_text('后台任务状态需另行查询。 · 任务 '+run)
             for _ in range(60):
                 data=page.request.get(saved,headers=headers).json()
                 if not data['pending']:break
@@ -144,7 +144,7 @@ def exercise(browser,base,password,root,archive):
             assert (last['date'],last['close'],last['volumeShares'],last['amountYuan'])==(meta['day'],9.84,22578198,221017650)
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         views.append(dict(role=role,width=width,route=route,runId=run,samples=data['总样本'],posts=requests.count(api),
-                          viewerPrivateReads=0 if role=='view' else None,waitStopped=role=='edit',fits=True))
+                          viewerPrivateReads=0 if role=='view' else None,waitStopped=role=='edit',stoppedId=run if role=='edit' else None,fits=True))
     assert not events.read_text()
     inputs=dict(archive=source,hashes=hashes,stock='600884',lastPrice=9.84) if archive else dict(code=history['code'],day=history['rows'][-1]['date'],observedAt=history['receivedAt'],source=history['src'],basis=history['adjust'],historyHash=hashlib.sha256(raw).hexdigest())
     return dict(**inputs,eventsChecked=hits,detailsChecked=len(data['明细样本']),runId=run,scoreVersion=data['inputQuality']['scoreVersion'],
