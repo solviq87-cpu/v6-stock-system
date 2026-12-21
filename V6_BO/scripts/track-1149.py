@@ -2290,6 +2290,13 @@ def build():
             and all(len(profile166[k]['samples'])==5 and all(r['calls']==[['2026-12-18',257]]*n
                 and r['ms']>0 and r['sha256']==profile166['before']['samples'][0]['sha256']
                 for r in profile166[k]['samples']) for k,n in [('before',2),('after',1)]),'复盘读取重复或前后证据变化')
+    partial['SYS16'],p173=receipt('workspace173')
+    require(p173['ui']==ui166 and p173['now']==profile166['after']['now']
+            and p173['review']['sha256']==profile166['after']['samples'][0]['sha256']
+            and p173['readCost']==dict(attempts=1,completeBufferReads=257,completeBufferBytes=14100526)
+            and all(len(r['ms'])==7 and min(r['ms'])>0 and sorted(r['ms'])[3]==r['medianMs']
+                    for scope in ('history','review') for phase in ('before','after') for r in [p173[scope][phase]]),
+            '研究历史读取或复盘回包不一致')
     partial['SYS42']=matches_file
     scope_file,scope=receipt('match-scope')
     require(scope['totalStocks']==m71['matched'] and scope['totalSignals']==matches71['roles']['view']['totalSignals']
