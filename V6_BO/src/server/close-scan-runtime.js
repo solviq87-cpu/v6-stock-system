@@ -105,7 +105,37 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
   }
   return retained.id;
  }
- const generation=day=>[day,priorDayOf(day),source(day),...histories.map(stamp)].join('|');
+ // Directory metadata catches atomic replacement but not writes to an
+ // existing inode. Keep one unreferenced watcher per input directory, never
+ // stat thousands of bars in a request. Rebind after a directory swap.
+ const watches=new Map();
+ let historyRevision=0;
+ function invalidate(){
+  if(closed)return;
+  historyRevision++;
+  schedule();
+ }
+ function historyStamp(dir){
+  const key=stamp(dir),identity=key.split('/').slice(0,2).join('/');
+  const previous=watches.get(dir);
+  if(previous?.identity!==identity){
+   previous?.watcher?.close();
+   watches.delete(dir);
+   try{
+    const watcher=fs.watch(dir,{persistent:false},(event,name)=>{
+     if(name==null||/^\d{6}\.json$/.test(name))invalidate();
+    });
+    watches.set(dir,{identity,watcher});
+    watcher.on('error',()=>{
+     if(watches.get(dir)?.watcher!==watcher)return;
+     watches.set(dir,{identity});watcher.close();
+     warn('CLOSE_HISTORY_WATCH');invalidate();
+    });
+   }catch{watches.set(dir,{identity});warn('CLOSE_HISTORY_WATCH');}
+  }
+  return key;
+ }
+ const generation=day=>[day,priorDayOf(day),source(day),...histories.map(historyStamp),historyRevision].join('|');
  let failures=0,observedDay,epoch=0;
  // Losing a date invalidates its object identity even if the wall clock
  // returns to that same date before the pending worker finishes.
@@ -160,7 +190,13 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
    if(error.code==='CLOSE_BUSY'&&++failures<=3)schedule(1000*2**(failures-1));
   }
  }
- const timer=setInterval(refresh,300000);timer.unref();
+ const timer=setInterval(()=>{
+  // Retry a full read on the existing poll if file events are unavailable.
+  for(const dir of histories){
+   if(!watches.get(dir)?.watcher){watches.delete(dir);historyRevision++;}
+  }
+  refresh();
+ },300000);timer.unref();
  setImmediate(refresh);
  function chart(code,day,snapshotId){
   const scan=read();
@@ -169,7 +205,9 @@ function createCloseScanRuntime({directory,histories,dayOf,priorDayOf=()=>null,a
   if(!scan||scan.day!==day)return null;
   return require('../core/close-market-scan').reportedHistory(scan,histories,code);
  }
- return {read,refresh,chart,display:(state,breadth)=>display(state,breadth,current()),close:()=>{closed=true;active=null;pending?.cancel();clearInterval(timer);clearTimeout(retry);}};
+ return {read,refresh,chart,display:(state,breadth)=>display(state,breadth,current()),close:()=>{closed=true;active=null;
+  for(const {watcher} of watches.values())watcher?.close();
+  watches.clear();pending?.cancel();clearInterval(timer);clearTimeout(retry);}};
 }
 if(!isMainThread&&workerData?.kind==='close-market'){
  const {directory,histories,day}=workerData;

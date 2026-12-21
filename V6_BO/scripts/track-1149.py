@@ -4224,6 +4224,18 @@ def build():
     for item in result:
         if item['id'] in cache_routes.keys()|cache_business|{'C31'}:
             item['workerScopeProof']=worker_file
+    inplace_file,inplace=receipt('close-inplace')
+    require(inplace['day']=='2026-12-21' and inplace['code']=='600797'
+            and inplace['before']==inplace['recovered']!=inplace['invalidated']
+            and inplace['unchangedDirectoryClocks'] is True
+            and inplace['counts']['evaluated']==34 and inplace['counts']['missingHistory']==2997
+            and [(x['kind'],x['prior'],x['current']) for x in inplace['checks']]==[
+                ('scores',30,29),('matches',16,15),('quant',16,15)]
+            and all('快照' in x['rejected'] for x in inplace['checks']),
+            '日线原地撤回必须阻止旧批次翻页，复原后恢复原始快照')
+    for item in result:
+        if item['id'] in ('SYS13','SYS42','ACT05'):
+            item['partialCloseInvalidation']=inplace_file
     coverage_file,coverage=receipt('scan-observations')
     samples=coverage['sources']
     require(coverage['notifications']==0 and len(samples)==31

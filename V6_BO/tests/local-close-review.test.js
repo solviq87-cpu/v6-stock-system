@@ -206,6 +206,16 @@ test('a balanced empty daily directory produces diagnostics only and recovers on
  const scan=await wait(()=>runtime.read());
  assert.equal(scan.counts.evaluated,1);assert.equal(scan.counts.missingHistory,1);
  assert.equal(runtime.display(state,breadth).closeInputGap,undefined);
+ // An in-place withdrawal does not touch the parent directory. No manual
+ // refresh or timestamp substitution may be needed to retire the old scan.
+ const file=path.join(dir,q.code+'.json'),original=fs.readFileSync(file);
+ fs.truncateSync(file);
+ await wait(()=>!runtime.read());
+ const withdrawn=await wait(()=>runtime.display(state,breadth).closeInputGap);
+ assert.equal(withdrawn.counts.invalidHistory,1);
+ fs.writeFileSync(file,original);
+ const recovered=await wait(runtime.read);
+ assert.equal(recovered.snapshotId,scan.snapshotId);
  assert.deepEqual(warnings,[]);
 });
 
