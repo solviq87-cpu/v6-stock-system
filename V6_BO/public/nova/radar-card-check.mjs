@@ -67,6 +67,15 @@ function acceptedRadarRow(row,selectedDay){
 }
 // A history query may not replace the previous dated view with a rejected,
 // simulated or internally inconsistent snapshot, even on a successful HTTP read.
+// The receiver revision is shared across actions. A matching revision alone
+// does not prove that the exact signal versions on screen were marked read.
+export function confirmsRadarRead(result,marks){
+ return Array.isArray(result?.items)&&Array.isArray(marks)&&marks.length>0&&marks.every(mark=>{
+  if(!hash(mark?.id)||typeof mark.version!=='string'||!mark.version)return false;
+  const rows=result.items.filter(r=>r?.rootSignalId===mark.id);
+  return rows.length===1&&rows[0].readVersion===mark.version&&rows[0].unread===false;
+ });
+}
 export function checkedRadarResult(response,expectedDay){
  if(!record(response)||response.ok!==true)return null;
  const {result:r,...envelope}=response;

@@ -2139,8 +2139,19 @@ def build():
                 and '条件5未参与判定' in q195['text'] and q195['digest']==d195['quant'][0]['digest']
                 and len(set(q195['codes']))==sum(q195['pages'])==q195['count']==366 and q195['signals']==367,
                 '量化独立入口与同批证据不符')
+    file196,d196=receipt('receiver196')
+    require(d196['unchanged'] and not d196['pushCalls'] and d196['publicRecords']==d191[-1]['publicRecords']
+            and [(r['role'],r['width'],r['revision']) for r in d196['paths']]==[('view',390,1),('edit',1440,2)],
+            '原雷达接收后端或角色证据不符')
+    for idx196,r196 in enumerate(d196['paths']):
+        mark196=r196['mark']
+        require(r196['day']=='2026-12-21' and r196['total']==13 and r196['unread']==12 and r196['conflict']==409
+                and r196['readAfterReload'] and r196['separate']==[p['code'] for p in d196['paths'][:idx196]]
+                and r196['code'] not in r196['separate'] and re.fullmatch('[a-f0-9]{64}',mark196['id'])
+                and mark196['version']==mark196['id']+':'+str(2+idx196),'已读与角色、版本、重载证据不符')
     batch={}
     for ids,file,reason in [
+        (['R11'],file196,'245 条原雷达公开记录恢复，双端操作两只不同证券，按信号版本核对已读写入、回读、页面重载、角色隔离及旧版拒绝。未写原档，未验证私密信号。'),
         (['EV01','R13'],file195,'同批 5582 只雷达原队列及 13 只公开信号原档，双端独立核对六形态与量化六条件。143 只有日线，短窗分列。量化 366 只、367 条，条件5未判，不计即时信号。'),
         (['R03','R04','R12'],file194,'真实同日名册及含信号原档，保留时点重读 5582 行，原队列与双端公开统计核对。129 只至少检查一条，32 只有匹配，未计即时确认。'),
         (['FD233',*post193],file193,'盘中动量同批读取、主动重算核对日期、范围回退、说明及冻结状态。未判定 164 只，名单、命中数及当前报价未计完成。'),

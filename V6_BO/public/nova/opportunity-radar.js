@@ -1,4 +1,4 @@
-import {checkedRadarResult,validReceiver} from './radar-card-check.mjs';
+import {confirmsRadarRead,checkedRadarResult,validReceiver} from './radar-card-check.mjs';
 import {writeWatch,validWatchList} from './account-write.mjs';
 import {createDailyPickReview} from './daily-pick-review.mjs';
 import {createRadarReceiptPanel,strategyReadout,publicReadoutClocks,notificationReceiptLines,radarDisplayClock,radarConfirmationTime,radarSourceRules} from './radar-receipt-view.mjs';
@@ -135,7 +135,10 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
    if(!Number.isSafeInteger(revision)||revision<0)throw Error('接收版本待核对，请重新读取。');
    const reply=await ctx.api(receiverUrl(day),{method:'POST',body:{revision,...payload},signal:ctx.signal});
    if(!applies())return;
-   const saved=checkedRadarResult(reply,base.day)?.receiver;
+   const confirmed=result=>payload.action!=='read'||confirmsRadarRead(result,payload.items);
+   const result=checkedRadarResult(reply,base.day);
+   if(!confirmed(result))throw Error('已读回执与原信号版本不符，请重新读取。');
+   const saved=result?.receiver;
    if(!saved||saved.revision!==revision+1||
       Object.entries({...base.receiver.preferences,...payload.preferences}).some(([key,value])=>saved.preferences[key]!==value)||
       JSON.stringify(payload.focus??base.receiver.focus)!==JSON.stringify(saved.focus))
@@ -145,12 +148,12 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
    const checked=checkedRadarResult(fresh,base.day);
    const matches=r=>validReceiver(r)&&r.revision===saved.revision&&JSON.stringify(r.focus)===JSON.stringify(saved.focus)&&
       Object.keys(saved.preferences).every(key=>r.preferences[key]===saved.preferences[key]);
-   if(!matches(checked?.receiver))throw Error('接收设置已变化，请重新读取后核对。');
+   if(!confirmed(checked)||!matches(checked?.receiver))throw Error('接收设置已变化，请重新读取后核对。');
    if(day)historyData=checked;
    else{
     await ctx.refresh(false);
     if(!applies())return;
-    if(!matches(ctx.state?.opportunityRadar?.receiver))throw Error('页面尚未取得保存后的版本，请重新读取。');
+    if(!confirmed(ctx.state?.opportunityRadar)||!matches(ctx.state?.opportunityRadar?.receiver))throw Error('页面尚未取得保存后的版本，请重新读取。');
    }
    receipt.textContent='已保存并读取权威接收状态。';
    return true;

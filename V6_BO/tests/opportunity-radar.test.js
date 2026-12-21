@@ -576,3 +576,14 @@ test('version-only change starts its own first-seen time without creating anothe
  assert.deepEqual(row.conditions,[]);
  assert.equal(feed('v2'),false);
 });
+test('read acknowledgement binds every requested signal version independently of receiver revision',async()=>{
+ const {confirmsRadarRead}=await import('../public/nova/radar-card-check.mjs');
+ const id='a'.repeat(64),version=id+':3',mark={id,version};
+ const row={rootSignalId:id,readVersion:version,unread:false};
+ const check=(items,marks=[mark])=>confirmsRadarRead({items,receiver:{revision:1}},marks);
+ assert.ok(check([row]));
+ for(const items of [[],[row,row],[{...row,unread:true}],[{...row,unread:null}],
+  [{...row,readVersion:id+':4'}],[{...row,rootSignalId:'b'.repeat(64)}]])assert.equal(check(items),false);
+ assert.equal(check([row],[]),false);
+ assert.equal(check([row],[mark,{...mark,id:'b'.repeat(64)}]),false);
+});
