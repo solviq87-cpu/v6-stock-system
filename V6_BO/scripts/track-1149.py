@@ -5283,6 +5283,16 @@ def build():
     for item in result:
         if item['id'] in ('C07','C38','RT016',*(f'FD{i}' for i in range(159,167))):
             item['watchCapacityProof']=capacity_file
+    recovery_file,watch90=receipt('watch-recovery')
+    require(watch90['sourceHash']==hashlib.sha256((DOCS/capacity_file).read_bytes()).hexdigest()
+            and watch90['notifications']==0 and len({r['bytesHash'] for r in watch90['checks']})==3
+            and [(r['phase'],r['items']) for r in watch90['checks']]==[
+                ('cold-start-after-link',20),('reread-after-rename',19),('new-page-write',18)],
+            '自选写入中断恢复证据不完整')
+    for item in result:
+        if item['id']=='SYS22':
+            item['watchRecoveryProof']=recovery_file
+            item['basis']='自选暂存、备份、替换、目录同步四阶段进程中断及实际页面恢复已核。仍缺物理断电及其他存储路径的完整恢复实证。'
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

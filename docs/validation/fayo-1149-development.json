@@ -10278,11 +10278,12 @@
       ],
       "reviewProof": "fayo-1149-commit161.json",
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "自选暂存、备份、替换、目录同步四阶段进程中断及实际页面恢复已核。仍缺物理断电及其他存储路径的完整恢复实证。",
       "partialDailyRecovery": [
         "fayo-1149-settle-recovery.json",
         "fayo-1149-settle-drawer.json"
-      ]
+      ],
+      "watchRecoveryProof": "fayo-1149-watch-recovery.json"
     },
     {
       "id": "SYS23",
