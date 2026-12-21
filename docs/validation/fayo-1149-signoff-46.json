@@ -1,0 +1,72 @@
+{
+  "batch": "1149-46",
+  "reviewedCommit": "3a0f732c6fae1b47620e0c9d02ead8e9bff756f3",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-archive-entry.py": "4924d95720c6d562d00affb7e41f8f48107d3f6bcd07687d427d389fa874aec6",
+    "V6_BO/public/nova/tianshu.html": "219ed0bbc6c519bc8c2e04fbf18c08a2ce693080ca5fe940c7e3526161aae39f"
+  },
+  "reviewedAt": "2026-12-22T05:24:04+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权批量正式验收，另准仅缺手机实机的项目通过。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "仅研究档案四项。移动端使用触控视口，未验实机、预测成绩、消息实收或策略命中。",
+  "impactReview": "冻结入口改用既有单股原件校验。原档案柜、服务端、版本存储与导出未改。新入口以真实空档和偏好重载验证，非空回放已有凭据，异常注入只作负控。",
+  "evidenceSHA256": {
+    "fayo-1149-workspace.json": "5a94b49f4318cf18aeee48f7171fc9886dafc5d15af24ee61baae2af9426c39f",
+    "fayo-1149-archive-entry.json": "c7dceeea9f9dfd4f101a66b3a769c6d4e1ed7066cbf02313b1d2ceb23b2941ab",
+    "fayo-1149-research-workspaces.json": "05ddf38bd2a68329551e1b03ba349d17128465aa48fcd49059fc2cf901863919",
+    "fayo-1149-forward-seal.json": "6ccf126c2a6a47c90fba2a654d71ae934864c3959bbdfe454aa26a6b3e251c04",
+    "fayo-1149-archive-identity.json": "b235fee672f7cfac41bf82ebe9952e6d8d2d864c3327a514cfc2ff1af9221e68"
+  },
+  "items": [
+    {
+      "id": "FN076",
+      "subject": "workspaceRead · 研究档案分页/回放/导出 GET /api/research/workspace",
+      "group": "档案读取",
+      "decision": "正式验收",
+      "finding": "编辑工作台腾讯 002077、600519 各 120 根未复权日线。固定截点跨页，早期回放只见第一版。600519 导出原运行、时间线及凭据一致。冻结入口 600276 空档进入同股档案柜，查看不请求私有资料。",
+      "evidence": [
+        "fayo-1149-workspace.json",
+        "fayo-1149-archive-entry.json"
+      ]
+    },
+    {
+      "id": "RT089",
+      "subject": "/api/research/workspace 路由权限及异常边界 GET E、POST E",
+      "group": "研究权限",
+      "decision": "正式验收",
+      "finding": "匿名和查看拒绝读、写、导出。重复代码、混合导出、未来截点、请求号冲突均拒绝。同内容重放复用 600519 原版本，分页仍两版。双宽错股拒绝，恢复后空档不残留其他股票价格。",
+      "evidence": [
+        "fayo-1149-workspace.json",
+        "fayo-1149-archive-entry.json"
+      ]
+    },
+    {
+      "id": "FN077",
+      "subject": "workspaceWrite · 研究复核/偏好/模板/预测封存 POST /api/research/workspace",
+      "group": "工作台写入",
+      "decision": "正式验收",
+      "finding": "双宽模板版本 1，编辑页保存观察周期 20 日再 5 日，分别重载核对递增版本。原档案柜复核腾讯 600519 及原 120 根输入，LogDrift20 实际报告按截止时刻封存 1、5 日预测，重试未重复写。未验预测成绩。",
+      "evidence": [
+        "fayo-1149-research-workspaces.json",
+        "fayo-1149-workspace.json",
+        "fayo-1149-archive-entry.json",
+        "fayo-1149-forward-seal.json"
+      ]
+    },
+    {
+      "id": "C24",
+      "subject": "研究档案 · 指定工作台 mode 后再读，标明原件、来源与不可用原因",
+      "group": "研究档案",
+      "decision": "正式验收",
+      "finding": "复用原档案柜双端复核、模板、分页、回放、导出、预测封存及冲突证据。冻结入口指定单股 archive 与 evidence-gaps，600276 实际空档展示原因并进入同股原工作台。002077 原件通过共享投影回放比对来源、收盘、版本及摘要。拒绝异股与错版，查看身份无私有读取。",
+      "evidence": [
+        "fayo-1149-workspace.json",
+        "fayo-1149-research-workspaces.json",
+        "fayo-1149-archive-identity.json",
+        "fayo-1149-forward-seal.json",
+        "fayo-1149-archive-entry.json"
+      ]
+    }
+  ]
+}

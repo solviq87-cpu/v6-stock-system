@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 693,
+  "signed": 697,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-46.json": "f4208408c8d75d8500a532ab690985d798f19e5bcde4e6df374cfa469e6f2064",
     "fayo-1149-signoff-45.json": "ba88c16cc22805a2f0460735e8d048096a4825797ae7f0180929ac9cccf8ed8f",
     "fayo-1149-signoff-44.json": "c6e4426959614fb0d19301044563d6dbd0d6e41fcdd034be5717927220c81378",
     "fayo-1149-signoff-43.json": "c875f9e4553761337f62322158f9f40d40e57bac1e9268439491cdc2a032daec",
@@ -50,8 +51,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 693,
-    "候选完成": 262,
+    "正式签收": 697,
+    "候选完成": 258,
     "已完成开发、等待集成": 120,
     "已完成开发、等待交易时段验证": 10,
     "仍需实际开发": 80,
@@ -638,7 +639,7 @@
       ]
     }
   },
-  "candidateVerified": 262,
+  "candidateVerified": 258,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3839,7 +3840,7 @@
     },
     {
       "id": "C24",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C24",
         "补充03"
@@ -3847,7 +3848,9 @@
       "reviewProof": "fayo-1149-research-workspaces.json",
       "proof": "fayo-1149-archive-identity.json",
       "state": 1,
-      "basis": "双宽封存研究同版14日与新闻7日回放。600519新闻指纹与首次可知时间对齐，深度读取注入超时后旧结果清除，重读恢复。只验证页面及归属，六模块无可判定样本，供应商摘要非原文。"
+      "basis": "双宽封存研究同版14日与新闻7日回放。600519新闻指纹与首次可知时间对齐，深度读取注入超时后旧结果清除，重读恢复。只验证页面及归属，六模块无可判定样本，供应商摘要非原文。",
+      "archiveEntryProof": "fayo-1149-archive-entry.json",
+      "signoff": "fayo-1149-signoff-46.json"
     },
     {
       "id": "C25",
@@ -4678,17 +4681,21 @@
     },
     {
       "id": "FN076",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-workspace.json",
       "state": 1,
-      "basis": "C24 真实封存日线、分页、版本回放及导出一致，重复提交复用原件，消息未获准入"
+      "basis": "C24 真实封存日线、分页、版本回放及导出一致，重复提交复用原件，消息未获准入",
+      "archiveEntryProof": "fayo-1149-archive-entry.json",
+      "signoff": "fayo-1149-signoff-46.json"
     },
     {
       "id": "FN077",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-forward-seal.json",
       "state": 1,
-      "basis": "复用已验证的原模板与偏好，档案页复核腾讯 600519 实际 120 根，导出固定输入运行现有 20 日对数漂移基线，开盘前封存 1、5 日预测并回读、幂等重放。尚未到期，不计命中或收益。"
+      "basis": "复用已验证的原模板与偏好，档案页复核腾讯 600519 实际 120 根，导出固定输入运行现有 20 日对数漂移基线，开盘前封存 1、5 日预测并回读、幂等重放。尚未到期，不计命中或收益。",
+      "archiveEntryProof": "fayo-1149-archive-entry.json",
+      "signoff": "fayo-1149-signoff-46.json"
     },
     {
       "id": "FN078",
@@ -8758,11 +8765,13 @@
     },
     {
       "id": "RT089",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-workspace.json",
       "read": "已读取",
       "state": 1,
-      "basis": "C24 真实封存日线、分页、版本回放及导出一致，重复提交复用原件，消息未获准入"
+      "basis": "C24 真实封存日线、分页、版本回放及导出一致，重复提交复用原件，消息未获准入",
+      "archiveEntryProof": "fayo-1149-archive-entry.json",
+      "signoff": "fayo-1149-signoff-46.json"
     },
     {
       "id": "RT090",

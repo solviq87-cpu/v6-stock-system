@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-46.json': 'f4208408c8d75d8500a532ab690985d798f19e5bcde4e6df374cfa469e6f2064',
     'fayo-1149-signoff-45.json': 'ba88c16cc22805a2f0460735e8d048096a4825797ae7f0180929ac9cccf8ed8f',
     'fayo-1149-signoff-44.json': 'c6e4426959614fb0d19301044563d6dbd0d6e41fcdd034be5717927220c81378',
     'fayo-1149-signoff-43.json': 'c875f9e4553761337f62322158f9f40d40e57bac1e9268439491cdc2a032daec',
@@ -5003,6 +5004,19 @@ def build():
     for item in result:
         if item['id'] in ('C03','UI11','ACT05'):
             item['closeBoundaryProof']=expire_file
+    entry_file,entry_check=receipt('archive-entry')
+    entry_views=entry_check['views']
+    require(not entry_check['pushCalls'] and entry_check['snapshot']
+            and [(v['role'],v['width']) for v in entry_views]==[('edit',1440),('view',1440),('edit',390),('view',390)]
+            and all(v['privateReads']==0 for v in entry_views[1::2])
+            and all(v['originalReplay']==archive['card']['receipt']['runId'] and v['nativeEmpty']
+                    and v['wrongSymbolRejected'] and v['versionMismatchIsolated'] and v['cleared']
+                    and v['recordsSymbol']=='600276' and not v['cardWrites']
+                    and v['preferenceRevision']==revision and v['reloadedDays']==days
+                    for v,revision,days in zip(entry_views[::2],(1,2),(20,5))), '档案卡身份、权限或偏好恢复异常')
+    for item in result:
+        if item['id'] in ('C24','FN076','FN077','RT089'):
+            item['archiveEntryProof']=entry_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

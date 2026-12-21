@@ -3992,20 +3992,40 @@ window.TIANSHU_CLUES = [
             partialErrors:[]},r);
         });
       },
-      archive: function(){
+      archive: async function(){
         if(CFG.mode!=="live")return mockEnv({note:"演示"});
-        return researchContext({symbol:true}).then(function(ctx){
-          return Promise.all([
-            liveGet(CFG.endpoints.workspace,"researchWorkspace()"),
-            liveGet(CFG.endpoints.shortlineResearch,"shortlineResearch()"),
-            evidenceWorkbench(ctx)
-          ]);
-        }).then(function(r){
-          if(r.every(function(e){return e.status==="error"}))return r[0];
-          return partialEnvelope({workspace:r[0].status!=="error"?r[0].data:null,
-            shortline:r[1].status!=="error"?r[1].data:null,
-            evidence:r[2].status!=="error"?r[2].data:null},r);
-        });
+        const ctx=await researchContext({symbol:true});
+        if(ctx.status==="error")return ctx;
+        const code=ctx.data.symbol;
+        const [workspace,shortline,evidence,checks]=await Promise.all([
+          liveGet(CFG.endpoints.workspace+"?view=archive&symbol="+code,"researchWorkspace()"),
+          liveGet(CFG.endpoints.shortlineResearch,"shortlineResearch()"),
+          evidenceWorkbench(ctx),import("/nova/review-card-facts.mjs")
+        ]);
+        if(workspace.status==="error")return workspace;
+        const archive=workspace.data?.result;
+        const context=evidence.data?.result?.evidenceContext;
+        let facts;
+        try{
+          facts=checks.reviewCardFacts("C24",{"/api/research/workspace":workspace.data},{},{code});
+        }catch(err){return envelope(null,"error",{code:"IDENTITY",message:err.message})}
+        const rows=facts.map(line=>["研究档案",line]);
+        if(archive.runId)rows.push(["封存时点",new Date(archive.recordedAt).toISOString()]);
+        const parts=[workspace,shortline];
+        let verified=null;
+        if(evidence.status==="error")parts.push(evidence);
+        else if(!context||context.symbol!==code||context.runId!==(archive.runId??null)){
+          parts.push(envelope(null,"error",{code:"IDENTITY",message:"证据与档案版本不一致，请重新读取"}));
+        }else if(archive.runId){
+          verified=evidence.data;
+          parts.push(evidence);
+          rows.push(["证据版本",context.runId]);
+        }
+        if(shortline.status!=="error")
+          rows.push(...summarizeRaw({"短线研究（独立工作台）":shortline.data?.result||shortline.data},8));
+        const result=partialEnvelope({workspace:workspace.data,evidence:verified,
+          shortline:shortline.status==="error"?null:shortline.data,rows:rows},parts,archive.asOf);
+        return archive.status==="empty"&&result.status==="ok"?emptyRead(result,code+" 暂无封存研究记录"):result;
       },
       stockPanel: async function(signal){
         var module=await import("/nova/research.js");
@@ -4381,7 +4401,7 @@ window.TIANSHU_CLUES = [
         if(env.status!=="empty"&&!partialErrors.length&&env.error)
           partialErrors=[env.error.message||String(env.error)];
         var rows=[];
-        if(cardId==="C17"||cardId==="C20"||cardId==="C27"&&env.data?.card==="C27")return env;
+        if(cardId==="C24"||cardId==="C17"||cardId==="C20"||cardId==="C27"&&env.data?.card==="C27")return env;
         if((cardId==="C23"||cardId==="C37")&&env.data?.cases){
           const {cases,learn,days}=env.data;
           rows=cases.identity.map(line=>["原始复盘",line]);
@@ -4430,7 +4450,7 @@ window.TIANSHU_CLUES = [
           if(expected&&session&&session.role!==expected)
             return envelope(null,"error",{code:"IDENTITY",message:"会话身份发生变化，请刷新后核对"});
           rows=sessionFacts(session).rows.concat(summarizeRaw({readiness:env.data.readiness},28));
-        }else if(["C17","C22","C24","C26","C38","C40"].includes(cardId)){
+        }else if(["C17","C22","C26","C38","C40"].includes(cardId)){
           var keys=Object.keys(env.data).filter(function(k){return k!=="partialErrors"});
           keys.forEach(function(k){
             var value=env.data[k];
@@ -6360,7 +6380,7 @@ function renderCardRows(cardId,env){
   if(env.status==="error"){
     box.innerHTML="<div class='state-box'>"+esc(env.error.message)+"</div>";
     if(stamp){
-      var privateCard=["C26","C27","C28"].includes(cardId)&&!editorMenu();
+      var privateCard=["C24","C26","C27","C28"].includes(cardId)&&!editorMenu();
       stamp.textContent=privateCard?"需要编辑权限":"error · 未接通";stamp.className=privateCard?"stamp warn":"stamp error";
     }
     return;
@@ -6419,8 +6439,8 @@ function renderCardRows(cardId,env){
 document.addEventListener("click",async function(e){
   var b=e.target.closest("[data-card-load]");if(!b)return;
   var cardId=b.getAttribute("data-card-load");
-  if(isLive()&&["C26","C27","C28"].includes(cardId)&&!editorMenu()){
-    renderCardRows(cardId,{status:"error",error:{message:cardId==="C26"?"研究采集仅限编辑身份使用":"私人模拟账本仅限编辑身份读取"}});
+  if(isLive()&&["C24","C26","C27","C28"].includes(cardId)&&!editorMenu()){
+    renderCardRows(cardId,{status:"error",error:{message:cardId==="C24"?"研究档案仅限编辑身份读取":cardId==="C26"?"研究采集仅限编辑身份使用":"私人模拟账本仅限编辑身份读取"}});
     return;
   }
   if(isLive()&&cardId==="C22"){
@@ -6456,7 +6476,7 @@ document.addEventListener("click",async function(e){
       if(!signal.aborted)target.textContent="无法读取后台任务，请重新读取真实状态。";
     });
   }
-  if(["C17","C29","C20","C26"].includes(cardId))resetReads([cardId]);
+  if(["C17","C29","C20","C24","C26"].includes(cardId))resetReads([cardId]);
   b.disabled=true;var old=b.textContent;b.textContent="读取中…";
   var revision=cardRevisions[cardId],env;
   try{env=await TianShuAPI.card(cardId)}
@@ -6464,6 +6484,12 @@ document.addEventListener("click",async function(e){
   finally{b.disabled=false;b.textContent=old}
   if(!bootView.isConnected||revision!==cardRevisions[cardId])return;
   renderCardRows(cardId,env);
+  if(isLive()&&cardId==="C24"&&editorMenu()&&env.data?.workspace?.result){
+    const link=document.createElement("a"),target=$("#cardData-C24");
+    link.href="/nova/index.html?symbol="+env.data.workspace.result.symbol+"#/lab/records";
+    link.className="btn small";link.textContent="打开该股研究档案、复核与导出";
+    target.style.overflowWrap="anywhere";target.append(link);
+  }
   if(isLive()&&cardId==="C26"&&editorMenu()){
     captureScope=new AbortController();
     const signal=captureScope.signal,output=$("#cardData-C26");
