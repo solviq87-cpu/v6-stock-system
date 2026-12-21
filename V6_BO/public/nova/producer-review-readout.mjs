@@ -107,6 +107,14 @@ export function createProducerReviewReadout(ctx){
     h('p',{},'信号 '+row.signalId),h('p',{},'首次冻结 '+(digest(row.firstFreezeHash)?row.firstFreezeHash:'未知')),
     h('p',{},'原策略版本 '+(row.strategyVersion||'未提供')),
     h('p',{},'原规则指纹 '+(row.ruleFingerprintConflict?'版本冲突':digest(row.ruleFingerprint)?row.ruleFingerprint:'未知')));
+   const q=row.originalClose;
+   if(q?.status==='aligned'&&digest(q.quoteRecordId)&&q.code===row.code&&q.tradeDate===row.sourceDay&&
+      q.price===row.price&&q.price===q.adjustedClose&&q.source===row.source&&q.quoteAt===row.quoteAt&&
+      q.receivedAt===row.sourceReceivedAt&&row.priceBasis==='unadjusted'&&q.historyReceivedAt<=row.firstCapturedAt){
+    details.append(h('p',{'data-close-receipt':q.quoteRecordId},
+     '同源收盘核对 · 原报 '+format(q.price)+' 元 · 前复权日线收盘 '+format(q.adjustedClose)+' 元 · 日线接收 '+dateTime(q.historyReceivedAt)+
+     ' · 原报价凭据 '+q.quoteRecordId+'。仅供发布后观察，不代表可成交价。'));
+   }
    if(row.producer==='candidate-pool')details.append(h('p',{},'首次冻结扫描阶段 · '+
     (row.scanStageStatus==='valid'&&digest(row.scanStagesHash)&&digest(row.firstFreezeHash)&&Object.hasOwn(SCAN_STAGE_LABELS,row.scanStage)?
      SCAN_STAGE_LABELS[row.scanStage]+' · '+row.scanStagesHash:'待核对')));

@@ -457,3 +457,28 @@ test('repeat close scan does not register again, but new evidence, model and dis
    assert.notEqual(other.key,a.key);
  }
 });
+
+test('an independent close binds only on first registration and never retrofits a superseded receipt',t=>{
+ const cfg=setup(t),code='600000',quoteAt=Date.parse(day+'T15:00:01+08:00'),receivedAt=quoteAt+1000;
+ const raw={code,name:'测试证券',price:10,researchEvidence:{tradeDate:day,source:'tx',receivedAt:at-5000}};
+ const q={status:'aligned',code,tradeDate:day,source:'tencent',quoteAt,receivedAt,preClose:10,adjustedPrevious:10,
+  historyReceivedAt:at-5000,price:10,adjustedClose:10,label:null,reportedPct:0,changePct:0,canTrade:false,canNotify:false,canTrain:false,retrospective:true};
+ q.quoteRecordId=require('../src/core/quote-observation-view').quoteRecordId({...q,quoteSource:q.source,priceBasis:'unadjusted'});
+ function record(producer,stamp,proof){
+  const sourceContext={day,stale:false,publication:{model:'b'.repeat(64),codes:[code],scannedAt:stamp}};
+  if(proof)sourceContext.originalCloses={0:proof};
+  return write(cfg.root,publication(producer,[{...raw,trendScannedAt:stamp}],stamp,{sourceContext}));
+ }
+ record('trendScan',at,null);
+ record('trendScan',at+1,q);
+ record('steadyUp',at+2,q);
+ record('ztPre',at+3,{...q,quoteRecordId:'0'.repeat(64)});
+ const report=dailyReview({...cfg,day,now:at+4}).producerReview;
+ assert.equal(report.rows.length,3);
+ for(const r of report.rows){
+  if(r.producer==='steadyUp'){
+   assert.equal(r.source,'tencent');assert.equal(r.originalClose.quoteRecordId,q.quoteRecordId);
+   assert.equal(r.priceBasis,'unadjusted');assert.equal(r.tasks[0].status,'pending-close');
+  }else{assert.equal(r.source,'tx');assert.equal(r.priceBasis,null);assert.equal(r.originalClose,undefined);}
+ }
+});

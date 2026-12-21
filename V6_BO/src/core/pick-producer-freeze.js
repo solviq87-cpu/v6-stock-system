@@ -42,6 +42,38 @@ function scanInput(p,row,i){
  delete value.trendScannedAt;
  return value;
 }
+// The adjusted indicator series remains unchanged. Only a separately received
+// closing quote can supply the baseline for prospective raw-price observation.
+function closingReceipt(row,basis,index){
+ const day=basis?.day,p=basis?.publication,e=row?.researchEvidence,q=basis?.originalCloses?.[index];
+ if(!q||basis.stale!==false||!isAShareCalendarDate(day)||!Array.isArray(p?.codes)||p.codes[index]!==row.code||
+    !clock(p.scannedAt)||p.scannedAt!==row.trendScannedAt||aShareCalendarDate(p.scannedAt)!==day||
+    q.status!=='aligned'||q.code!==row.code||q.tradeDate!==day||e?.tradeDate!==day||
+    !['tx','em'].includes(e.source)||q.source!==(e.source==='tx'?'tencent':e.source==='em'?'eastmoney':'')||
+    !clock(q.quoteAt)||q.quoteAt<Date.parse(day+'T15:00:00+08:00')||!clock(q.receivedAt)||
+    q.receivedAt<q.quoteAt||q.receivedAt>p.scannedAt||!clock(q.historyReceivedAt)||
+    q.historyReceivedAt!==e.receivedAt||q.historyReceivedAt<close(day)||q.historyReceivedAt>p.scannedAt||
+    q.price!==row.price||q.price!==q.adjustedClose||q.preClose!==q.adjustedPrevious||!(q.preClose>0)||
+    q.retrospective!==true||q.label!==null||q.reportedPct!==q.changePct||!Number.isFinite(q.changePct)||
+    q.canTrade!==false||q.canNotify!==false||q.canTrain!==false||!hash(q.quoteRecordId)||
+    require('./quote-observation-view').quoteRecordId({...q,quoteSource:q.source,priceBasis:'unadjusted'})!==q.quoteRecordId)return null;
+ return q;
+}
+function withClosingReceipts(rows,basis,stocks,histories,session){
+ const at=basis?.publication?.scannedAt;
+ if(!clock(at)||basis.stale!==false||!Array.isArray(rows)||!rows.length||rows.length>200)return basis;
+ const {closingBasisReview}=require('./stock-measurements');
+ const quotes=new Map(),codes=new Set(rows.map(r=>r.code));
+ for(const q of stocks)if(codes.has(q?.code))quotes.set(q.code,quotes.has(q.code)?null:q);
+ const enriched={...basis,originalCloses:{}};
+ for(const [i,row] of rows.entries()){
+  const quote=quotes.get(row.code);
+  if(!quote||quote.baseAnalysisAllowed===false||quote.partial||quote.closed===false||quote.priceBasis!=='unadjusted')continue;
+  enriched.originalCloses[i]=closingBasisReview(quote,histories.get(row.code),at,session);
+  if(!closingReceipt(row,enriched,i))delete enriched.originalCloses[i];
+ }
+ return Object.keys(enriched.originalCloses).length?enriched:basis;
+}
 function originalRowDay(raw){
  const value=raw&&typeof raw==='object'&&Object.hasOwn(raw,'researchEvidence')?raw.researchEvidence?.tradeDate:
   raw?.tradeDate??raw?.sourceTradeDate??(clock(raw?.quoteAt)?aShareCalendarDate(raw.quoteAt):null);
@@ -243,12 +275,17 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
    let versions=byCode.get(row.code);
    if(!versions)byCode.set(row.code,versions=[]);
    for(const prior of versions)if(prior!==item&&prior.currentStatus!=='withdrawn')prior.currentStatus='superseded';
-   if(!item){item={producer:p.producer,sourceDay:row.sourceDay,code:row.code,strategyVersion:p.strategyVersion,
+   if(!item){
+    const receipt=input&&row.canObserve&&row.sourceDay===p.sourceDay&&row.raw.priceBasis==null&&row.raw.quoteAt==null
+     ?closingReceipt(row.raw,p.sourceContext,index):null;
+    item={producer:p.producer,sourceDay:row.sourceDay,code:row.code,strategyVersion:p.strategyVersion,
     firstFreezeHash:event.hash,firstCapturedAt:p.capturedAt,firstRecordedAt:event.recordedAt,
     ruleFingerprint:p.ruleFingerprint??null,ruleFingerprintConflict:false,
     signalId:row.signalId,price:row.raw.price??null,name:row.raw.name??null,
     source:row.researchEvidence?.source??null,sourceReceivedAt:row.researchEvidence?.receivedAt??null,
     quoteAt:row.raw.quoteAt??null,priceBasis:row.raw.priceBasis??null,
+    ...(receipt?{source:receipt.source,sourceReceivedAt:receipt.receivedAt,quoteAt:receipt.quoteAt,
+     priceBasis:'unadjusted',originalClose:receipt}:{}),
     canObserve:row.canObserve,tasks:row.tasks.map(task=>row.registration?{...row.registration,...task}:task),versions:[],status:row.status};cases.set(id,item);versions.push(item);}
    if(item.ruleFingerprint!==(p.ruleFingerprint??null))item.ruleFingerprintConflict=true;
    item.versions.push({freezeHash:event.hash,signalId:row.signalId,inputHash:row.inputHash,capturedAt:p.capturedAt,recordedAt:event.recordedAt,status:row.status});
@@ -464,4 +501,4 @@ function readFrozenScanStage({root,day,code,now=Date.now()}={}){
   capturedAt:latest.data.capturedAt??null,stagesHash:found.stagesHash,freezeHash:latest.hash,
   freezeCount:freezes.length};
 }
-module.exports={producerTaskStatus,captureProducerPublication,freezeProducerPublication,reviewProducerPublications,matchesRegisteredProducerTask,frozenScanStageArchives,readFrozenScanStage};
+module.exports={withClosingReceipts,producerTaskStatus,captureProducerPublication,freezeProducerPublication,reviewProducerPublications,matchesRegisteredProducerTask,frozenScanStageArchives,readFrozenScanStage};

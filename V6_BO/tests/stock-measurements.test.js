@@ -624,3 +624,25 @@ test('scan intake validates the whole archive before dispatch and reports bounde
  assert.equal(stale.failures['wrong-day'],stale.missing);
  assert.ok(stale.missing>=8&&stale.missing<=11&&stale.examples.length<=12);
 });
+
+test('closing scanners can archive only exact unadjusted original quotes known by publication',()=>{
+ const {withClosingReceipts}=require('../src/core/pick-producer-freeze');
+ const scannedAt=at('16:00:00'),receivedAt=at('15:12:00');
+ const q={...stock,quoteAt:at('15:00:01'),receivedAt:at('15:00:20'),pct:2};
+ const k={...series('2026-11-13'),src:'tx',receivedAt};
+ k.rows.at(-1).close=q.price;
+ const row={code:q.code,price:q.price,trendScannedAt:scannedAt,researchEvidence:{tradeDate:day,source:'tx',receivedAt}};
+ const basis={day,stale:false,publication:{scannedAt,codes:[q.code]}};
+ const read=(quotes=[q],history=k,raw=row)=>withClosingReceipts([raw],basis,quotes,new Map([[q.code,history]]),session);
+ const proof=read().originalCloses[0];
+ assert.equal(proof.price,q.price);assert.equal(proof.source,'tencent');
+ assert.equal(proof.canTrade,false);assert.equal(proof.canTrain,false);
+ assert.equal(basis.originalCloses,undefined);assert.equal(row.priceBasis,undefined);
+ for(const patch of [{code:'000001'},{name:'XD样本'},{priceBasis:'qfq'},{quoteSource:'eastmoney'},
+  {price:10.201},{partial:true},{receivedAt:scannedAt+1},{quoteAt:at('14:59:59')},{sourceConflict:true}]){
+  assert.equal(read([{...q,...patch}]),basis);
+ }
+ assert.equal(read([q,q]),basis);
+ assert.equal(read([q],{...k,receivedAt:scannedAt+1}),basis);
+ assert.equal(read([q],k,{...row,price:10.201}),basis);
+});

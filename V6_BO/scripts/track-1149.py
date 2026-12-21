@@ -2909,7 +2909,17 @@ def build():
             and [x['width'] for x in d231['matureChecks']]==[1440,390]
             and all(x['windowsDue']==335 and '原价变动未知' in x['shown'] and '未复权价' in x['shown'] for x in d231['matureChecks']),
             '独立发布期限缺证或未成熟，不得冒记为已回验或中央决策')
-    partial['C37']=file231
+    file232,d232=receipt('close232')
+    producers232=d232['producers']
+    require(d232['priorEvidence']==file231 and not d232['live'] and not d232['notifications'] and d232['viewerDenied']
+            and d232['verifiedOutcomes']==0 and d232['originals']==52 and d232['symbols']==47
+            and {k:v['rows'] for k,v in producers232.items()}=={'trendScan':30,'steadyUp':2,'ztPre':20}
+            and all(p['rows']==p['originals'] and not p['stale'] and p['code']==q['code'] and q['tradeDate']==p['day']==d232['day']
+                    and q['source']=='tencent' and q['price']==q['adjustedClose'] and q['preClose']==q['adjustedPrevious']
+                    and q['quoteAt']<=q['receivedAt']<=p['capturedAt'] and q['historyReceivedAt']<=p['capturedAt']
+                    and not any(q[k] for k in ('canTrade','canNotify','canTrain'))
+                    for p in producers232.values() for q in [p['close']]),'收盘发布原价核对缺证或被误计为已成熟')
+    partial['C37']=file232
     file154,d154=receipt('sample154')
     q154=d154['quality']
     group154,=q154['cohorts']

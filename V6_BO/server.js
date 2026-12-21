@@ -3180,6 +3180,24 @@ function scanDayReader() {
         !isTradeDay(new Date(last.date + 'T12:00:00+08:00'))) return null;
     return last.date;
   };
+  // Keep only candidate references until ranking. Never fetch another
+  // price, change a strategy row or attach later data to an earlier decision.
+  const histories=new Map();
+  read.remember=(code,k)=>{
+    if((k.src==='tx'||k.src==='em')&&k.adjust==='qfq'&&
+       require('./src/core/kline-source-continuity').dailyKlineMetadataValid(k,{expectedBasis:'qfq'}))
+      histories.set(code,{...k,rows:k.rows.slice(-2).map(bar=>({...bar}))});
+  };
+  read.archive=(rows,basis)=>{
+    if(!Array.isArray(stocks)||!rows.length||!read.current())return basis;
+    try{
+      return require('./src/core/pick-producer-freeze').withClosingReceipts(rows,basis,stocks,histories,
+        d=>isTradeDay(new Date(d+'T12:00:00+08:00')));
+    }catch{
+      console.warn('[daily-pick] 同批原价凭据无法核对，保留原始研究名单');
+      return basis;
+    }
+  };
   read.current=()=>{
     const at=Date.now();
     return at>=now&&day(at)===day(now)&&stocks===S.stocks&&stocksAt===S.stocksAt&&stocksVersion===S.stocksVersion;
@@ -3237,6 +3255,7 @@ async function scanZtPre(topN) {
       if (!pr||![pr.p,pr.base,pr.lift].every(Number.isFinite)||pr.p<0||pr.p>100||pr.base<=0||pr.base>100) { skip('ztNoPred'); continue; }
       const sec = sectorOfStock({ code, name });
       const secZT = ((S.ztBySector || {})[sec] || []).length;
+      readDay.remember(code,k);
       out.push({
         ...researchSnapshotFields(k, rows[i]),
         code, name, price: rows[i].close, pct: +lastPct.toFixed(2), lb, sector: sec, secZT,
@@ -3273,7 +3292,7 @@ async function scanZtPre(topN) {
     const fingerprint=require('node:crypto').createHash('sha256').update(JSON.stringify(db)).digest('hex');
     S.ztPre = publish(out.slice(0,topN||20),receipt,basis,db,fingerprint,20);
     S.ztPreBasis=basis;
-    freezePublishedPickRows('ztPre',S.ztPre,S.ztPreBasis?.day,{sourceContext:S.ztPreBasis});
+    freezePublishedPickRows('ztPre',S.ztPre,S.ztPreBasis?.day,{sourceContext:readDay.archive(S.ztPre,S.ztPreBasis)});
     publishIndependentScanObservations('ztPre',S.ztPre,S.ztPreBasis,scanObservationAuthority);
     zpProgSet({ ok: true, error: '', scanned: files.length, total: out.length, ms: Date.now() - t0, n: db.n, ver: db.ver??null });
     try{sseSend('strategy',{module:'ztpre'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
@@ -3738,6 +3757,7 @@ async function scanTrendUniverse(topN) {
       if (!hasZt && !hasUp) { skip('trNoPred'); continue; }
       const ztP = hasZt ? pz.p * 100 : null, upP = hasUp ? pu.p * 100 : null;
       const bz = hasZt ? pz.base * 100 : null;
+      readDay.remember(code,k);
       out.push({
         ...researchSnapshotFields(k, rows[i]),
         code, name, price: rows[i].close, pct: +lastPct.toFixed(2), lb,
@@ -3775,7 +3795,7 @@ async function scanTrendUniverse(topN) {
     const basis=basisOf(_bd,_bTot,_expDay);
     S.trendScan = publish(out.slice(0,topN||30),receipt,basis,db,LEARNALL.modelFingerprint?.(db)??null,30);
     S.trendScanBasis=basis;
-    freezePublishedPickRows('trendScan',S.trendScan,S.trendScanBasis?.day,{sourceContext:S.trendScanBasis});
+    freezePublishedPickRows('trendScan',S.trendScan,S.trendScanBasis?.day,{sourceContext:readDay.archive(S.trendScan,S.trendScanBasis)});
     publishIndependentScanObservations('trendScan',S.trendScan,S.trendScanBasis,scanObservationAuthority);
     tsProgSet({ ok: true, coverage:receipt, error: '', scanned: files.length, total: out.length, elapsedMs: Date.now() - t0, n: db.n, ver: db.ver??null });
     try{sseSend('strategy',{module:'trendScan'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
@@ -3868,6 +3888,7 @@ async function scanSteadyUp(topN) {
       const f = LEARNALL.extractFeatures(rows, i, { limitPct, code, name });
       if (f) { const pz = LEARNALL.predictML(f, model, 'zt'); if (Number.isFinite(pz?.p)&&pz.p>=0&&pz.p<=1) { ztP = +(pz.p * 100).toFixed(1); why = laWhy(pz, 2); } }
     } catch {}
+    readDay.remember(code,k);
     out.push({
       ...researchSnapshotFields(k, last),
       code, name, price: last.close, pct: +(last.pct || 0).toFixed(2),
@@ -3896,7 +3917,7 @@ async function scanSteadyUp(topN) {
   const basis=basisOf(_bd,_bTot,_expDay);
   S.steadyUp = publish(out.slice(0,topN||12),receipt,basis,model,LEARNALL.modelFingerprint?.(model)??null,12);
   S.steadyUpBasis=basis;
-  freezePublishedPickRows('steadyUp',S.steadyUp,S.steadyUpBasis?.day,{sourceContext:S.steadyUpBasis});
+  freezePublishedPickRows('steadyUp',S.steadyUp,S.steadyUpBasis?.day,{sourceContext:readDay.archive(S.steadyUp,S.steadyUpBasis)});
   publishIndependentScanObservations('steadyUp',S.steadyUp,S.steadyUpBasis,scanObservationAuthority);
   taskSet('steadyUp', { ok: true, error: '', n: outN('steadyUp', out.length), empty: outWhy(out.length) });
   try{sseSend('strategy',{module:'steadyUp'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
