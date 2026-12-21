@@ -1,4 +1,5 @@
 'use strict';
+const {isPublicDiscovery}=require('./intraday-discoveries');
 const { baseQuoteEligibility,baseProviderQuoteEvidence,quoteUseEligibility,nativeSpeedEvidence,quoteRecordId,QUOTE_NOTIFY_MAX_AGE_MS } = require('./quote-observation-view');
 const { aShareCalendarDate, MAX_MARKET_INSTANT } = require('./a-share-calendar');
 const { intradayDiscoveries } = require('./intraday-discoveries');
@@ -182,7 +183,7 @@ function publicFollowCodes(batch) {
   if (!Number.isSafeInteger(now) || now <= 0 || now > MAX_MARKET_INSTANT) return [];
   const day = aShareCalendarDate(now);
   const observations = batch.observations;
-  const withdrawn = row => row?.publicMarketDiscovery === true &&
+  const withdrawn = row => isPublicDiscovery(row) &&
     (row.retracted === true || row.status === 'withdrawn') && Number.isSafeInteger(row.ts) && row.ts <= now;
   const signals = intradayDiscoveries(batch.signals?.filter(row => !row?.watchCondition && !withdrawn(row)), day, now).items.filter(row => {
     const current = observations?.get(row.code);
@@ -190,7 +191,7 @@ function publicFollowCodes(batch) {
   });
   const tracking = [];
   for (const row of observations?.values() ?? []) {
-    if (row?.publicMarketDiscovery !== true || !isWatchCode(row.code) || withdrawn(row) || !row.matchedStrategies?.length ||
+    if (!isPublicDiscovery(row) || !isWatchCode(row.code) || withdrawn(row) || !row.matchedStrategies?.length ||
         !Number.isSafeInteger(row.ts) || row.ts > now || now - row.ts > NOMINATION_MAX_AGE_MS) continue;
     const proof = quoteUseEligibility(row, row.ts);
     if (proof.canNotify && proof.tradeDate === day) tracking.push(row);

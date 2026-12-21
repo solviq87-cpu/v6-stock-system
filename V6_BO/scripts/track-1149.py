@@ -2291,8 +2291,18 @@ def build():
                 all(re.fullmatch('[a-f0-9]{64}',r['root']) and r['revision']>0 for r in path205['rows'])
                 and all(path205[k]==d205['paths'][0][k] for k in ('active','original','rows')),
                 '雷达日期隔离、原版本及运行版本读回不符')
+    file210,d210=receipt('privacy210')
+    require(d210['snapshot']==c197['stockSnapshotVersion'] and d210['live'] is False
+            and d210['unchanged'] and not d210['pushCalls'] and d210['watchPolicy']=='isolated-previous-close'
+            and [(r['code'],r['mixed']) for r in d210['rows']]==[('603926',True),('603900',False)]
+            and all(0<=r['ts']-r['quoteAt']<=15000 and r['price']>r['previous']>0 for r in d210['rows'])
+            and len({r[k] for r in d210['rows'] for k in ('root','state') if re.fullmatch('[0-9a-f]{64}',r[k])})==4
+            and [(r['role'],r['width'],r['current'],r['history'],r['mixed'],r['privateOnly'],r['privateIds'])
+                 for r in d210['paths']]==[('edit',1440,35,35,['private','public'],True,4),
+                                          ('view',390,34,34,['public'],False,0)],'雷达公开与个人条件分离不符')
     batch={}
     for ids,file,reason in [
+        (['R10'],file210,'同日原始行情与公开档案，隔离自选按昨收设置条件。双角色核对当前和查档，编辑端 35 只、查看端 34 只。同股双来源与仅私密股分离，四个私密原号均未向查看端输出。未发通知，非自然盘中实测。'),
         (['R06','R09'],file205,'双身份读取原公开档案 936 条、34 只，分页核对留档和运行策略版本不同，旧版不作当前确认。交易日切换、周末拒绝、返回原页和迟到回包隔离实测。未计盘中八项。'),
         (['R14','R15'],file202,'承接原盘中队列与 13 只含信号档案，双端在同页通过原事件流观察处理中和清空，分列入口实算、规则核对和处理数量。历史批次重读，未计即时确认、盘中八项或通知送达。'),
         (['POOL08'],file198,'双角色目录和聚合实操，核对原扫描 5582 行、61 只实评及 11 条历史异动依据与风险，2969 只缺日线未作排除。回放补基准不计实时信号。'),
@@ -2596,7 +2606,7 @@ def build():
             and b156['snapshot']==pool['snapshotId'] and b156['close']['omissionReview']['reasons']=={'no-volume':5}
             and all(b156['close'][k]==m113[k] for k in ('day','quoteAt','adv','dec','flat','observed','total')),
             '主源失败时收盘宽度批次或独立时钟不符')
-    partial['R10']=receiver156
+    partial['R10']=file210
     partial['FN112']=breadth156
     file136,d136=receipt('factor-display')
     require(d136['day']==factors['day'] and not d136['notifications']

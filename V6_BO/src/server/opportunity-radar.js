@@ -7,7 +7,7 @@ const {discoveryRuleFacts}=require('../core/discovery-rule-facts');
 const journal = require('../core/production-signal-journal');
 const evidence = require('../core/signal-evidence-chain');
 const {quoteUseEligibility,baseQuoteEligibility,quoteSourceIsLiveObservation,fundsObservationView} = require('../core/quote-observation-view');
-const {publicSignals} = require('../core/intraday-discoveries');
+const {publicSignals,hasUserCondition,isPublicDiscovery} = require('../core/intraday-discoveries');
 const {projectRadarScan,createRadarRunLog}=require('../core/radar-scan-readout');
 const {projectPublicStrategyReview}=require('../core/radar-public-strategy-review');
 const {validateScanEvidence}=require('../core/candidate-scan-coverage');
@@ -173,6 +173,8 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false, activ
                  record.evidence.capturedAt>record.recordedAt||record.recordedAt>clock()||
                  saved.strategyVersion!=null&&saved.strategyVersion!==record.evidence.strategyVersion)
                 throw Error('雷达原记录日期或版本不符');
+              if(saved.publicMarketDiscovery===true&&!isPublicDiscovery(saved))
+                throw Error('公开雷达档案混入私密条件');
               const old=staged.get(entryKey(saved));
               if(!old||(saved.revision||0)>(old.revision||0))staged.set(entryKey(saved),{...saved,stateEvidenceId:record.evidence.signalId});
             }
@@ -206,12 +208,13 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false, activ
           (!validInstant(prior.quoteAt)||prior.quoteAt>now||quote.quoteAt>prior.quoteAt))byQuote.set(quote.code,quote);
     }
     const sources=new Map();
-    for(const row of candidates)if(/^\d{6}$/.test(row?.code)&&row.conditionEvidence?.length) sources.set('public:'+row.code,{...row,publicMarketDiscovery:true,waiting:true});
-    for(const observation of observations)if(observation.publicMarketDiscovery===true)sources.set('public:'+observation.code,observation);
+    for(const row of candidates)if(/^\d{6}$/.test(row?.code)&&row.conditionEvidence?.length&&row.publicMarketDiscovery!==false&&!hasUserCondition(row)) sources.set('public:'+row.code,{...row,publicMarketDiscovery:true,waiting:true});
+    for(const observation of observations)if(isPublicDiscovery(observation))sources.set('public:'+observation.code,observation);
     // Keep original archive identities separate from the winning market
     // observation. Only a strict same-quote match may combine rule evidence.
     const archived=new Map();
-    for(const signal of [...signals].reverse()){
+    for(const input of [...signals].reverse()){
+      const signal=input?.publicMarketDiscovery===true&&hasUserCondition(input)?{...input,publicMarketDiscovery:false}:input;
       if(!(publicSignals([signal]).length||signal?.watchCondition&&signal.evidenceArchiveStatus==='archived')||
         !validInstant(signal.ts)||signal.ts>now||dayOf(signal.ts)!==day)continue;
       if(publicOnly&&signal.publicMarketDiscovery!==true)continue;

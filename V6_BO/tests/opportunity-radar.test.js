@@ -603,3 +603,23 @@ test('R09 only the loaded complete strategy version can confirm a public rule',t
   assert.equal(row.publicStrategyReview.activeVersion,active);
  }
 });
+
+test('R10 user price conditions override an inconsistent public flag in streams, radar and recovery',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true}),q=quote(base);
+ const c={direction:'above',price:10.1,approachDistance:.2,expiresAt:base+60000};
+ const event=watchConditionAlert({code:q.code,condition:c},q,{now:base});
+ const s={...signal(base),...event,publicMarketDiscovery:true,signalId:'b'.repeat(64)};
+ const {publicSignals,signalStreamPayload,intradayDiscoveries}=require('../src/core/intraday-discoveries');
+ assert.equal(publicSignals([s]).length,0);
+ assert.equal(publicSignals([{...s,watchCondition:null,type:'趋势票'}]).length,0);
+ assert.equal(signalStreamPayload([s],'public',base)?.items?.length||0,0);
+ assert.equal(intradayDiscoveries([{...s,type:'趋势票'}],day,base).items.length,0);
+ r.observe({signals:[s],observations:[s],candidates:[s],quotes:[q]});
+ for(const reader of [r,createOpportunityRadar(f)]){
+  assert.equal(reader.view({day,actor:'view',publicOnly:false}).items.length,0);
+  const rows=reader.view({day,actor:'edit',publicOnly:false}).items;
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].watchCondition.price,c.price);
+  assert.equal(rows[0].publicMarketDiscovery,false);
+ }
+});

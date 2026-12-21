@@ -1,4 +1,5 @@
 'use strict';
+const {isPublicDiscovery}=require('./intraday-discoveries');
 // Public journal review only; not a new strategy evaluator, trade gate or ranker.
 const {originalRuleFamily}=require('./radar-rule-execution');
 // Compare only a single priced, same-version group. A family is a
@@ -19,7 +20,7 @@ const str=v=>typeof v==='string'&&v.trim()===v&&v.length>0&&v.length<=160;
 const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
 function projectPublicStrategyReview(row,{day,now,archiveAvailable=true,quoteConflict=false}={}){
- if(row?.publicMarketDiscovery!==true)return null;
+ if(!isPublicDiscovery(row))return null;
  const atDay=v=>instant(v)&&instant(now)&&v<=now&&dayOf(v)===day;
  const known=archiveAvailable===true&&dayValid(day)&&instant(now)&&typeof row.code==='string'&&/^\d{6}$/.test(row.code);
  const base={schemaVersion:1,scope:'original-public-journal-strategy-review',day:dayValid(day)?day:null,

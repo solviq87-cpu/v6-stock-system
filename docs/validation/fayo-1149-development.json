@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 928,
-    "已完成开发、等待集成": 101,
+    "已完成开发及验证": 929,
+    "已完成开发、等待集成": 100,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 128,
     "外部条件阻断": 64
@@ -123,7 +123,6 @@
       "integration": [
         "FN017",
         "FN081",
-        "R10",
         "R16",
         "R19",
         "R23",
@@ -323,7 +322,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 475,
+  "candidateVerified": 476,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -8177,9 +8176,10 @@
     {
       "id": "R10",
       "signed": false,
-      "reviewProof": "fayo-1149-receiver156.json",
-      "state": 2,
-      "basis": "滚动转出待集成"
+      "reviewProof": "fayo-1149-privacy210.json",
+      "proof": "fayo-1149-privacy210.json",
+      "state": 1,
+      "basis": "同日原始行情与公开档案，隔离自选按昨收设置条件。双角色核对当前和查档，编辑端 35 只、查看端 34 只。同股双来源与仅私密股分离，四个私密原号均未向查看端输出。未发通知，非自然盘中实测。"
     },
     {
       "id": "R11",
