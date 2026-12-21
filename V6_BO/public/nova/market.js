@@ -60,6 +60,26 @@ export const POOLS=[
  ['preseal','封板前哨','封板前预警','/api/preseal','edit'],
  ['shortline','短线信号','短线速览','/api/shortline','edit']
 ];
+export function quarantineDisplayQuote(stock,review){
+ const at=review?.quoteAt;
+ if(!stock||stock.binding||review?.status!=='conflict'||review.code!==stock.code||
+    !Number.isSafeInteger(at)||at<=0||at>Date.now()||stock.quoteAt>at)return false;
+ Object.assign(stock,{price:null,pct:null,quoteAt:at,quoteSource:null,quoteConflict:true,
+  quoteReview:review,canTrade:false,canNotify:false});
+ return true;
+}
+
+export function conflictLines(stamp,review){
+  const labels={price:'价格（元）',preClose:'前收（元）',volumeShares:'成交量（股）',amountYuan:'成交额（元）',pct:'涨跌幅（%）',
+   high:'最高价',low:'最低价',open:'开盘价',volumeRatio:'量比',speed:'涨速',fiveMinuteChangePct:'五分钟涨跌幅',
+   turnover:'换手率',floatCap:'流通市值',mktcap:'总市值',priceBasis:'复权口径'};
+  const fields=Object.keys(labels).filter(k=>Array.isArray(review?.conflictFields)&&review.conflictFields.includes(k));
+  const records=(Array.isArray(review?.observations)?review.observations:[]).slice(0,2).filter(r=>
+    r?.quoteAt===stamp&&Number.isSafeInteger(r.receivedAt)&&r.receivedAt>=stamp&&r.receivedAt<=Date.now()&&typeof r.quoteSource==='string');
+  return records.map(r=>[r.quoteSource,'接收 '+dateTime(r.receivedAt),
+    ...fields.map(k=>labels[k]+' '+(r[k]??'未知'))].join(' · '));
+}
+
 function openingLabel(e){
  return '开盘观察 '+format(e.price)+' 元 · '+e.source+' · 原报价 '+dateTime(e.quoteAt)+
   ' · 接收 '+dateTime(e.receivedAt)+' · 非即时确认';
@@ -3307,15 +3327,9 @@ export function createStockDrawer(ctx) {
   quote.hidden=false;meta.hidden=false;
   quote.replaceChildren(h('small',{},'同一报价时点冲突 · 当前不可用'));
   meta.textContent=dateTime(stamp)+' · 冲突报价不参与判断';
-  const labels={price:'价格（元）',preClose:'前收（元）',volumeShares:'成交量（股）',amountYuan:'成交额（元）',pct:'涨跌幅（%）',
-   high:'最高价',low:'最低价',open:'开盘价',volumeRatio:'量比',speed:'涨速',fiveMinuteChangePct:'五分钟涨跌幅',
-   turnover:'换手率',floatCap:'流通市值',mktcap:'总市值',priceBasis:'复权口径'};
-  const fields=Object.keys(labels).filter(k=>Array.isArray(review?.conflictFields)&&review.conflictFields.includes(k));
-  const records=(Array.isArray(review?.observations)?review.observations:[]).slice(0,2).filter(r=>
-    r?.quoteAt===stamp&&Number.isSafeInteger(r.receivedAt)&&r.receivedAt>=stamp&&r.receivedAt<=Date.now()&&typeof r.quoteSource==='string');
-  conflictProof.hidden=!records.length;
-  conflictProof.replaceChildren(h('summary',{},'核对冲突原值'),...records.map(r=>h('p',{},
-   [r.quoteSource,'接收 '+dateTime(r.receivedAt),...fields.map(k=>labels[k]+' '+(r[k]??'未知'))].join(' · '))));
+  const lines=conflictLines(stamp,review);
+  conflictProof.hidden=!lines.length;
+  conflictProof.replaceChildren(h('summary',{},'核对冲突原值'),...lines.map(line=>h('p',{},line)));
  }
  function displayQuote(observation) {
   const stamp=quoteAt(observation);

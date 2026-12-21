@@ -1071,6 +1071,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
         <span class="small muted">元 · 演示价</span>
       </div>
       <div class="ss-meta" id="stockMeta">行情时点 — · 证据时点 —（演示）</div>
+      <div id="stockQuoteConflict" class="ss-meta" hidden></div>
       <p class="ss-reason" id="stockReason"></p>
       <p class="ss-risk" id="stockRiskLine"></p>
     </article>
@@ -2430,7 +2431,7 @@ window.TIANSHU_CLUES = [
       observation.quoteAt<=Date.now()&&observation.quoteSource&&(!quoteAt||observation.quoteAt>=quoteAt)){
       price=num(observation.price);pct=num(observation.pct);quoteAt=epoch(observation.quoteAt);source=observation.quoteSource;
     }
-    if(quoteAt>Date.now()||raw.quoteStatus==="future"||raw.sourceConflict===true){price=null;pct=null;quoteAt=null}
+    if(quoteAt>Date.now()||raw.quoteStatus==="future"||raw.sourceConflict===true||raw.quoteSourceConflict===true||raw.quoteStatus==="conflict"){price=null;pct=null;quoteAt=null}
     var lv=(raw.levels&&typeof raw.levels==="object")?raw.levels:{};
     var opp=arr(raw.opposition).map(function(x){
       return typeof x==="string"?x:firstStr(x,["text","label","reason"])}).filter(Boolean);
@@ -2470,21 +2471,39 @@ window.TIANSHU_CLUES = [
       raw:raw};
     if(binding)return {...st,binding:binding,canTrade:false,canNotify:false};
     var i=LIVE_BY_CODE[code];
+    var dispute=raw.quoteReview;
+    if(dispute?.status!=="conflict"&&(raw.sourceConflict===true||raw.quoteSourceConflict===true||raw.quoteStatus==="conflict"))
+      dispute={status:"conflict",code:code,quoteAt:epoch(raw.quoteAt)};
+    if(dispute)nativeMarket.quarantineDisplayQuote(st,dispute);
     if(i===undefined){i=LIVE_STOCKS.length;LIVE_BY_CODE[code]=i;LIVE_STOCKS.push(Object.assign({},st))}
     else{
       var old=LIVE_STOCKS[i];
+      if(dispute)nativeMarket.quarantineDisplayQuote(old,dispute);
+      // A delayed tick must not replace evidence fields behind a newer quote.
+      if(st.quoteAt&&old.quoteAt>st.quoteAt){
+        if(evidence)evidence[i]=st;
+        return i;
+      }
       var canUpdate=st.price!=null&&(!old.quoteAt||st.quoteAt!=null&&st.quoteAt>=old.quoteAt);
       if(old.quoteAt&&old.quoteAt===st.quoteAt&&old.price!=null&&st.price!=null&&
           (old.price!==st.price||old.pct!=null&&st.pct!=null&&old.pct!==st.pct)){
-        old.price=null;old.pct=null;old.quoteConflict=true;canUpdate=false;
+        nativeMarket.quarantineDisplayQuote(old,{code:code,quoteAt:st.quoteAt,status:"conflict"});canUpdate=false;
       }
-      if(canUpdate&&(!old.quoteConflict||st.quoteAt>old.quoteAt)){
-        Object.assign(old,{price:st.price,pct:st.pct,quoteAt:st.quoteAt,quoteSource:st.quoteSource,quoteConflict:false});
+      if(old.quoteConflict&&canUpdate){
+        var receipt=observation.code===code&&epoch(observation.quoteAt)===st.quoteAt?observation:raw;
+        var received=epoch(receipt.receivedAt);
+        canUpdate=st.quoteAt>old.quoteAt&&!!st.quoteSource&&received>=st.quoteAt&&received<=Date.now()&&
+          (!receipt.tradeDate||String(receipt.tradeDate).replace(/-/g,"")===dayAt(st.quoteAt).replace(/-/g,""))&&
+          receipt.sourceConflict!==true&&receipt.quoteSourceConflict!==true&&receipt.quoteStatus!=="conflict";
+      }
+      if(canUpdate){
+        Object.assign(old,{price:st.price,pct:st.pct,quoteAt:st.quoteAt,quoteSource:st.quoteSource,quoteConflict:false,quoteReview:null});
       }
       if(old.pool==="复盘索引"||poolName==="机会池重点股")old.pool=poolName;
       if(st.name===code&&old.name!==code)st.name=old.name;
       Object.keys(st).forEach(function(k){
-        if(["raw","price","pct","quoteAt","quoteSource"].includes(k))return;
+        if(["raw","price","pct","quoteAt","quoteSource","quoteReview","quoteConflict"].includes(k))return;
+        if(old.quoteConflict&&(k==="canTrade"||k==="canNotify"))return;
         if(old.pool!==poolName&&!["name","sector"].includes(k))return;
         if(st[k]!=null&&st[k]!=="未知"&&st[k]!==""&&!(Array.isArray(st[k])&&!st[k].length))old[k]=st[k];
       });
@@ -2843,6 +2862,19 @@ window.TIANSHU_CLUES = [
       return matchedCloseMarket(state)?nativeMarket.dailyMarketDetails(state):null;
     },
     prepareMarket: prepareMarket,
+    renderQuoteConflict: function(st,review){
+      var box=document.getElementById("stockQuoteConflict");
+      if(review)nativeMarket.quarantineDisplayQuote(st,review);
+      box.hidden=!st?.quoteConflict;
+      box.replaceChildren();
+      if(box.hidden)return;
+      document.getElementById("stockPrice").textContent="—";
+      document.getElementById("stockPct").textContent="—";
+      box.textContent="同一报价时点冲突 · 当前不可用 · "+timeText(st.quoteAt);
+      for(const line of nativeMarket.conflictLines(st.quoteAt,st.quoteReview)){
+        var row=document.createElement("div");row.textContent=line;box.append(row);
+      }
+    },
     bindResearchSelection:function(read){readSelection=read},
     statusText: statusText,
     registry: liveStockArrays,
@@ -3065,7 +3097,7 @@ window.TIANSHU_CLUES = [
             rules:evidenceText(d),
             risk:riskParts.join("；")||undefined,
             support:d.levels&&d.levels.support,resist:d.levels&&d.levels.resistance,
-            quoteAt:d.quoteAt,quoteSource:d.quoteSource},binding?"收盘行业复盘":firstStr(d,["pool"])||"个股分析",null,binding);
+            quoteAt:d.quoteAt,quoteSource:d.quoteSource,quoteReview:d.quoteReview,currentQuote:d.currentQuote},binding?"收盘行业复盘":firstStr(d,["pool"])||"个股分析",null,binding);
           if(i<0)return envelope(null,"error",{code:"SHAPE_TODO",
             message:"stock() 返回无有效证券代码，暂不渲染"});
           var st=binding?i:LIVE_STOCKS[i];
@@ -3103,7 +3135,7 @@ window.TIANSHU_CLUES = [
           }catch(error){return envelope(null,"error",{code:"IDENTITY",message:error.message})}
           if(!d||!Array.isArray(d.rows)||!d.rows.length)
             return envelope({code:code,period:period||"day",candles:[],
-              adjust:(d&&d.dataQuality&&d.dataQuality.adjust)||"后端日K口径",unit:"元"},
+              adjust:(d&&d.dataQuality&&d.dataQuality.adjust)||"后端日K口径",unit:"元",raw:d},
               "empty",null,sourceAtOf(d));
           var marks={};
           var markList=r[1].status!=="error"?
@@ -5016,6 +5048,7 @@ function applyQuoteData(data){
     var sq=$("#stockPct");
     sq.textContent=fmtPct(currentStock.pct);
     sq.className="num "+pctCls(currentStock.pct);sq.style.fontSize="19px";sq.style.fontWeight="600";
+    if(isLive())TianShuAPI.renderQuoteConflict(currentStock);
   }
   if(isLive())return;
   var _qa=INDICES.map(function(x){return x.quoteAt}).filter(Boolean).sort()[0];$("#pulseTime").textContent=_qa?timeText(_qa):"未知（后端未提供报价时点）";
@@ -5560,6 +5593,7 @@ async function drawKline(){
   var env=await TianShuAPI.kline(code,period,currentStock.binding,currentStock.marks);
   if(seq!==kReqSeq||!currentStock||currentStock.code!==code)return; /* 晚响应不覆盖新选择 */
   var svg=$("#kline");
+  if(isLive()&&env.data?.raw?.quoteReview)TianShuAPI.renderQuoteConflict(currentStock,env.data.raw.quoteReview);
   if(env.status==="error"||!env.data||!env.data.candles||!env.data.candles.length){
     kCandles=[];svg.innerHTML="";
     $("#chartReadout").textContent=(env.error?env.error.message:"K线暂无数据（历史不足/缺K/停牌时明示，不补造蜡烛）");
@@ -5656,6 +5690,7 @@ async function openStock(i,member,signal,researchCode){
   $("#stockPrice").textContent=fmtPrice(currentStock.price);
   var sq=$("#stockPct");sq.textContent=fmtPct(currentStock.pct);
   sq.className="num "+pctCls(currentStock.pct);sq.style.fontSize="19px";sq.style.fontWeight="600";
+  if(isLive())TianShuAPI.renderQuoteConflict(currentStock);
   var da=$("#diagAnnouncement");
   if(da&&currentStock.newsRisk)da.textContent="公告/新闻风险："+JSON.stringify(currentStock.newsRisk).slice(0,220);
   else if(da&&isLive())da.textContent="公告/新闻风险接口未返回可用结论（不冒充无风险）。";
@@ -6952,6 +6987,7 @@ if(ci)$$("td",ci).forEach(function(td){
   $("#stockPrice").textContent=fmtPrice(st.price);
   var sp=$("#stockPct");sp.textContent=fmtPct(st.pct);sp.className="num "+pctCls(st.pct);
   sp.style.fontSize="19px";sp.style.fontWeight="600";
+  if(isLive())TianShuAPI.renderQuoteConflict(st);
   $("#stockSignal").textContent=(STOCK_STATUS[i]||"观察")+" · "+st.pool;
   $("#stockMeta").textContent="行情时点随重点行情更新 · 证据时点 "+(st.evTime||"未知")+
     (isLive()?"（真实接口，报价与证据时点分开）":"（演示，报价与证据时点分开）");

@@ -7,7 +7,8 @@ const {readPage,reviewedScope}=require('../src/server/close-fourteen-page');
 const {startCloseRead}=require('../src/server/close-read-worker');
 const budget=require('../src/server/worker-admission-budget');
 const stats=()=>budget.stats().jobs.find(j=>j.type==='close-review');
-const day='2026-12-18',histories=process.env.V6_CLOSE_HISTORY_DIR.split(path.delimiter);
+const dec21=process.argv[4]==='--dec21';
+const day=dec21?'2026-12-21':'2026-12-18',histories=process.env.V6_CLOSE_HISTORY_DIR.split(path.delimiter);
 const directory=path.join(process.env.FAYO_DATA_ROOT,'fayo-history');
 const dates=new Set(require('../src/core/research-calendar-source').readResearchCalendar({symbol:'600000',asOf:Date.now()}).tradeDates);
 async function waitFor(read){
@@ -20,9 +21,9 @@ async function waitFor(read){
 async function verify(){
  const warnings=[],begin=performance.now(),cpu=process.cpuUsage();
  let selected=day;
- const sectors=JSON.parse(fs.readFileSync(process.env.FAYO_SECTOR_FILE,'utf8'));
+ const sectors=dec21?null:JSON.parse(fs.readFileSync(process.env.FAYO_SECTOR_FILE,'utf8'));
  const product=JSON.parse(fs.readFileSync(process.argv[3],'utf8'));
- const options={directory,histories,sectorsOf:()=>sectors,dayOf:()=>selected,priorDayOf:()=>'2026-12-17',warn:w=>warnings.push(w)};
+ const options={directory,histories,sectorsOf:()=>sectors,dayOf:()=>selected,priorDayOf:()=>dec21?'2026-12-18':'2026-12-17',warn:w=>warnings.push(w)};
  const runtime=createCloseScanRuntime(options);
  try{
   for(let i=0;i<32;i++)runtime.refresh();
@@ -33,7 +34,8 @@ async function verify(){
   assert.equal(scan.snapshotId,product.snapshot);
   assert.deepEqual(scan.counts,product.counts);
   const sectorOnly=scan.items.filter(r=>r.hit.length===1&&r.hit[0].id===5).map(r=>({code:r.code,sector:r.sector,reason:r.hit[0].text}));
-  assert.equal(sectorOnly.length,1);
+  assert.equal(sectorOnly.length,dec21?0:1);
+  if(dec21)assert.equal(scan.candidates.length,26);
   console.log('published',scan.snapshotId,scan.counts.scored,perf);
   let lookups=0;
   const session=d=>dates.has(d),boards=()=>{lookups++;return null;};
@@ -53,28 +55,37 @@ async function verify(){
   await assert.rejects(abort,{name:'AbortError'});
   await waitFor(()=>stats().active===0);
   assert.equal(reviewedScope(scan,()=>null).reviewed,25);
-  const other=page(50);
+  const other=page(dec21?25:50);
   selected=null;
   await assert.rejects(other,/批次已更换/);
   assert.equal(runtime.read(),null);
   selected=day;
   assert.equal(reviewedScope(scan,()=>null).reviewed,25);
+  // A lost date retires the original object, even if the same date returns.
+  assert.equal(runtime.read(),null);
+  runtime.refresh();
+  const restored=await waitFor(runtime.read);
+  assert.notEqual(restored,scan);
+  assert.equal(restored.snapshotId,scan.snapshotId);
+  assert.deepEqual(restored.counts,scan.counts);
+  assert.equal(reviewedScope(restored,()=>null)?.reviewed??0,0);
+  assert.equal((await page(0)).offset,0);
   const retry=await page(25);
   assert.equal(retry.offset,25);
-  const count=reviewedScope(scan,()=>null).reviewed;
-  assert.equal(count,50);
+  const count=reviewedScope(restored,()=>null).reviewed;
+  assert.equal(count,dec21?26:50);
   // The same worker path and actual inputs, with a forced deadline in this process only.
   const timed=startCloseRead(require.resolve('../src/server/close-scan-runtime'),
     {kind:'close-market',day,directory,histories},1);
   await assert.rejects(timed.result,{code:'CLOSE_TIMEOUT'});
   assert.equal(stats().active,0);
-  assert.equal(runtime.read(),scan);
+  assert.equal(runtime.read(),restored);
   const stop=createCloseScanRuntime(options);
   stop.refresh();stop.close();
   await waitFor(()=>stats().active===0);
   assert.equal(stop.read(),null);
   assert.deepEqual(warnings,[]);
-  return {day,sectorOnly,sectorInput:sectors.members.length,boardLookupsPerFlight:2,snapshot:scan.snapshotId,counts:scan.counts,perf,refreshCalls:32,scanStarts:1,
+  return {day,reopenedWithNewIdentity:true,sectorOnly,sectorInput:sectors?.members.length??0,boardLookupsPerFlight:2,snapshot:scan.snapshotId,counts:scan.counts,perf,refreshCalls:32,scanStarts:1,
    subscribers:32,readStarts:1,aborted:16,completed:16,reviewed:count,allCancelledUnpublished:true,
    changedSessionRejected:true,forcedTimeoutIsolated:true,shutdownReleased:true,stats:stats(),historicalOnly:true};
  }finally{runtime.close();}

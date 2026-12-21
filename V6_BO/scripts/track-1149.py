@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-52.json': 'cc86930d9a3676a8425e7b53dcae5f43ebb09e34af3929561ba0a560398d5616',
     'fayo-1149-signoff-51.json': '9d5560786d269a84886edaa0dc6043ae9e806e27d11408c3a0bf7f02e1de2214',
     'fayo-1149-signoff-50.json': 'b0c26e1e65a6f24e48f9f8dbaf625be23da7ff69f581cd2b79c12709c7b905f6',
     'fayo-1149-signoff-49.json': '4967a2fb6b2f6eccfdd9494379f06e420f751750bae9dcfe6142d539b8934b7e',
@@ -3632,6 +3633,9 @@ def build():
         elif k=='SYS28':
             entry['proof']='fayo-1149-authority-isolation.json'
             status,reason=0,'真实历史报价隔离静默申报不影响双模拟账、通知或发布，双入口切换后只读拒绝四类私密读取。未连接券商。'
+        elif k=='MD12':
+            entry['proof']='fayo-1149-frozen-conflicts.json'
+            status,reason=0,'同批重复与冲突分开核验。双端个股冲突清价保留原值，旧包不恢复，复用真实重复回执及全批故障对照。'
         elif k=='MD11':
             entry['proof']='fayo-1149-bound-rules.json'
             status,reason=0,'同股跨端分析、日线及规则凭据与同批命中、评分和十四条件一致。验证收盘共享，未计盘中时效。'
@@ -5141,6 +5145,25 @@ def build():
             item['splitReviewProof']=split_file
         if item['id']=='STR11':
             item['basis']='原策略回放双端独立核对 10 股 90 日四体系共 3600 条，80 条跨界剔除。全部未判定，缺成熟命中、实际成本与亏损案例复算，未签。'
+    frozen_file,freeze81=receipt('frozen-conflicts')
+    quote81,worker81,retry81=[freeze81[k] for k in ('quotes','workers','retry')]
+    require(quote81['historicalOnly'] and not quote81['pushCalls'] and len(quote81['views'])==4
+            and {(v['role'],v['code']) for v in quote81['views']}=={(r,c) for r in ('edit','view') for c in ('000586','600036')}
+            and all((v['isolated'] and v['displayed']=='—' and
+                     [(t['deltaMs'],t['dated'],t['quarantined']) for t in v['timingControls']]==
+                     [(-1000,True,True),(0,True,True),(1000,False,True),(1000,True,False)])
+                    if v['code']=='000586' else not v['isolated'] and v['displayed']=='42.52' for v in quote81['views']),
+            '个股同刻隔离或恢复回执不符')
+    require(worker81['snapshot']==retry81['snapshot']==detail_chain['snapshot'] and worker81['counts']==detail_chain['counts']
+            and worker81['scanStarts']==worker81['readStarts']==1 and worker81['refreshCalls']==worker81['subscribers']==32
+            and worker81['aborted']==worker81['completed']==16 and worker81['reviewed']==26
+            and all(worker81[k] for k in ('reopenedWithNewIdentity','allCancelledUnpublished','changedSessionRejected','forcedTimeoutIsolated','shutdownReleased'))
+            and worker81['stats']['active']==retry81['active']==0 and retry81['unchangedCounts']
+            and retry81['admissions']==2 and retry81['additionalRefreshes']==100 and retry81['warnings']==['CLOSE_TIMEOUT']
+            and retry81['retryDelayMs']>=990,'收盘共享、失效及重试复验不符')
+    for item in result:
+        if item['id'] in ('MD12','MD07','SYS09'):
+            item['frozenConflictProof']=frozen_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,
