@@ -41,9 +41,9 @@
   "exclusiveCounts": {
     "正式签收": 638,
     "候选完成": 313,
-    "已完成开发、等待集成": 108,
+    "已完成开发、等待集成": 109,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 98,
+    "仍需实际开发": 97,
     "外部条件阻断": 64
   },
   "states": {
@@ -55,14 +55,15 @@
   },
   "counts": {
     "已完成开发及验证": 951,
-    "已完成开发、等待集成": 108,
+    "已完成开发、等待集成": 109,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 98,
+    "仍需实际开发": 97,
     "外部条件阻断": 64
   },
   "remainingByModule": {
     "09 自动复盘、策略研究及学习进化": {
       "integration": [
+        "45.a",
         "C22",
         "C23",
         "FN093",
@@ -93,7 +94,6 @@
         "41.d",
         "42.b",
         "44.a",
-        "45.a",
         "45.b",
         "48.c",
         "48.e",
@@ -1950,13 +1950,23 @@
         "复用-41.c"
       ],
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "controlReviewProof": [
+        "fayo-1149-control-review.json",
+        "fayo-1149-close-partial.json"
+      ],
+      "syntheticControlBoundaryProof": "fayo-1149-control-boundaries.json"
     },
     {
       "id": "41.d",
       "signed": false,
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "controlReviewProof": [
+        "fayo-1149-control-review.json",
+        "fayo-1149-close-partial.json"
+      ],
+      "syntheticControlBoundaryProof": "fayo-1149-control-boundaries.json"
     },
     {
       "id": "41.e",
@@ -2034,7 +2044,12 @@
       "id": "44.a",
       "signed": false,
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "controlReviewProof": [
+        "fayo-1149-control-review.json",
+        "fayo-1149-close-partial.json"
+      ],
+      "syntheticControlBoundaryProof": "fayo-1149-control-boundaries.json"
     },
     {
       "id": "44.b",
@@ -2075,14 +2090,24 @@
     {
       "id": "45.a",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "state": 2,
+      "basis": "C37 接通冻结门禁逐股后效。真实独立扫描未混入中央选股，隔离工程样本验证后效与冲突撤回。待真实事前冻结样本、成熟收盘和同起点基准集成，不认定过滤价值。",
+      "controlReviewProof": [
+        "fayo-1149-control-review.json",
+        "fayo-1149-close-partial.json"
+      ],
+      "syntheticControlBoundaryProof": "fayo-1149-control-boundaries.json"
     },
     {
       "id": "45.b",
       "signed": false,
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "controlReviewProof": [
+        "fayo-1149-control-review.json",
+        "fayo-1149-close-partial.json"
+      ],
+      "syntheticControlBoundaryProof": "fayo-1149-control-boundaries.json"
     },
     {
       "id": "46.a",
@@ -3971,7 +3996,12 @@
       "state": 4,
       "basis": "307 原号",
       "isolatedReviewEntryProof": "fayo-1149-review-entry.json",
-      "rawPriceWindowProof": "fayo-1149-review-price-windows.json"
+      "rawPriceWindowProof": "fayo-1149-review-price-windows.json",
+      "controlReviewProof": [
+        "fayo-1149-control-review.json",
+        "fayo-1149-close-partial.json"
+      ],
+      "syntheticControlBoundaryProof": "fayo-1149-control-boundaries.json"
     },
     {
       "id": "C38",

@@ -84,6 +84,12 @@ export function reviewWindowText(row,saved){
      corporateActionDatesText(w)+(o?' · 开 '+format(o.open,2)+' 高 '+format(o.high,2)+' 低 '+format(o.low,2)+' 收 '+format(o.close,2):'')+
      (Number.isFinite(w.rawChangePct)?' · 原价变动 '+format(w.rawChangePct,2)+'%（未扣费）':'')+(w.benchmark?.status==='observed'?' · 同起点指数变动 '+format(w.benchmark.changePct,2)+'%':' · 同起点指数待核对')+(w.order?' · 同日触及目标与止损，先后未知':'');
 }
+function verifiedChange(w,price,day){
+ return Number.isFinite(price)&&price>0&&Number.isFinite(w.changePct)&&Number.isFinite(w.ohlc?.close)&&w.ohlc.close>0&&
+  validFreeze(w.archiveHash)&&/^\d{4}-\d{2}-\d{2}$/.test(w.target)&&w.target>day&&
+  Number.isFinite(Date.parse(w.target))&&new Date(w.target).toISOString().slice(0,10)===w.target&&
+  Math.abs((w.ohlc.close/price-1)*100-w.changePct)<=1e-8;
+}
 // Project only the server's first selected row per symbol. Retain each
 // denominator even when its stored result is withdrawn or no longer provable.
 export function selectedCardRows(result,requested){
@@ -106,10 +112,7 @@ export function selectedCardRows(result,requested){
    if(status==='observed'){
     if(!Array.isArray(row.reviewPaths))status='source-unavailable';
     else if(row.priceBasis!=='unadjusted')status='basis-unknown';
-    else if(!price||!Number.isFinite(w.changePct)||!Number.isFinite(w.ohlc?.close)||w.ohlc.close<=0||
-         !validFreeze(w.archiveHash)||!/^\d{4}-\d{2}-\d{2}$/.test(w.target)||w.target<=day||
-         !Number.isFinite(Date.parse(w.target))||new Date(w.target).toISOString().slice(0,10)!==w.target||
-         Math.abs((w.ohlc.close/price-1)*100-w.changePct)>1e-8)status='invalid-return';
+    else if(!verifiedChange(w,price,day))status='invalid-return';
    }
    return {days,status,label:reviewWindowLabel({status}),value:status==='observed'?w.changePct:null};
   });
@@ -279,14 +282,39 @@ export function reviewCaseLines(data){
  const count=n=>Number.isSafeInteger(n)&&n>=0;
  const pct=n=>Number.isFinite(n)?format(n,2)+'%':'未知';
  const limit='共同上涨不能证明统计优势，排除后下跌也不能证明过滤有效。仅供复核，不自动调整规则。';
- if(data?.status==='no-freeze')return ['当日没有冻结名单。成功、漏选及正确拒绝数量未知，无法比较基准收益或判断过滤效果。',limit];
+ if(data?.status==='no-freeze'&&data.counts==null&&(!data.rows||!data.rows.length))return ['当日没有冻结名单。成功、漏选及正确拒绝数量未知，无法比较基准收益或判断过滤效果。',limit];
  const invalid=['案例身份、时点或样本分母未核齐，暂不展示分类结论。',limit];
- if(!frozenReviewCounts(data)||!Array.isArray(data.rows)||!/^\d{4}-\d{2}-\d{2}$/.test(data.day)||!Number.isSafeInteger(data.asOf)||data.asOf<=0||
+ if(!frozenReviewCounts(data)||!Array.isArray(data.rows)||!/^\d{4}-\d{2}-\d{2}$/.test(data.day)||!Number.isSafeInteger(data.asOf)||data.asOf<=0||data.asOf>=8e15||
     p?.kind!=='dtl-review-control-case-projection'||p.day!==data.day||p.asOf!==data.asOf||
     ![1,3,5,10,20].includes(p.horizonDays)||c?.kind!=='dtl-case-feature-evidence'||c.reconciled!==true||c.researchOnly!==true||c.canTrade!==false||c.canNotify!==false||
     ![c.denominator,c.verifiedCases,c.unverifiedExcluded,c.duplicateExcluded].every(count)||
     c.denominator!==c.verifiedCases+c.unverifiedExcluded+c.duplicateExcluded)return invalid;
  const lines=['T+'+p.horizonDays+' · 原始案例 '+c.denominator+'，核对 '+c.verifiedCases+'，未核实 '+c.unverifiedExcluded+'，重复排除 '+c.duplicateExcluded+'。同日多股可能相关。'];
+ const gates={'held-position':'已持有','sealed-limit':'封板','plan-incomplete':'计划不完整','risk-reward-discipline':'盈亏比','conclusion-not-watchable':'非关注结论','weather-position-cap':'仓位限制','quote-gate':'报价门禁','score-or-evidence-insufficient':'评分或依据不足'};
+ // Rechecked control windows are independent of the selected denominator.
+ // Do not infer a missed pick or filter effect from the sign of a return.
+ const roles={near:'接近入选',contrast:'策略对照',blocked:'排除'};
+ const controls=data.rows.filter(row=>Object.hasOwn(roles,row?.role));
+ if(!Array.isArray(p.cases)||p.cases.length!==controls.length||p.denominator?.controlRows!==controls.length||
+    c.denominator!==data.rows.length||data.rows.length-controls.length!==data.counts.selected)return invalid;
+ const seen=new Set();
+ for(const [i,row] of controls.entries()){
+  const x=p.cases[i],key=[row.freezeHash,row.code,row.role].join('/');
+  if(!x||!validFreeze(row.freezeHash)||row.versions?.[0]!==row.freezeHash||seen.has(key)||!/^\d{6}$/.test(row.code)||row.day!=null&&row.day!==data.day||
+     x.code!==row.code||x.role!==row.role||x.exclusionKindStatus==='known'&&x.exclusionKind!==(row.exclusionKind??row.exclusion?.kind)||x.freezeHash!==row.freezeHash||x.horizonDays!==p.horizonDays)return invalid;
+  seen.add(key);
+  const gate=x.exclusionKindStatus==='known'&&Object.hasOwn(gates,x.exclusionKind)?gates[x.exclusionKind]:'门禁待核对';
+  const label=x.role==='blocked'?'排除 · '+gate:roles[x.role];
+  const w=byDays(row,p.horizonDays);
+  const observed=x.priceBasis==='unadjusted'&&row.priceBasis===x.priceBasis&&verifiedChange(w,row.price,data.day)&&w.status==='observed'&&w.target===x.target&&
+    x.target<=new Date(data.asOf+28800000).toISOString().slice(0,10)&&
+    Number.isFinite(x.changePct)&&x.changePct===w.changePct;
+  const excess=observed&&Number.isFinite(x.benchmarkPct)&&Number.isFinite(x.excessPct)&&
+    Math.abs(x.changePct-x.benchmarkPct-x.excessPct)<1e-9?x.excessPct:null;
+  lines.push(x.code+' · '+label+' · 冻结 '+x.freezeHash.slice(0,12)+' · T+'+p.horizonDays+
+   (observed?' '+x.target+' 毛变动 '+pct(x.changePct)+' · 超额 '+pct(excess):' 后效待核对'));
+ }
+ if(controls.length)lines.push('对照仅限冻结留样，不计入入选分母。毛变动未扣费，不代表可成交收益。');
  if(p.thresholdsStatus!=='caller-declared'||!Number.isFinite(p.thresholds?.successPct)||!Number.isFinite(p.thresholds?.missedPct))
   return [...lines,'成功与漏选阈值未预先声明，分类及效果未知。',limit];
  lines.push('成功阈值 '+pct(p.thresholds.successPct)+' · 漏选阈值 '+pct(p.thresholds.missedPct));
@@ -309,7 +337,7 @@ export function reviewCaseLines(data){
   if(m.samples)lines.push('漏选原因记录 · '+label+' '+m.samples+' / '+m.denominator+'，仍须核对原始证据');
  }
  if(misses!==c.classes.missed.samples)return invalid;
- const gates={'held-position':'已持有','sealed-limit':'封板','plan-incomplete':'计划不完整','risk-reward-discipline':'盈亏比','conclusion-not-watchable':'非关注结论','weather-position-cap':'仓位限制','quote-gate':'报价门禁','score-or-evidence-insufficient':'评分或依据不足'};
+
  let blocked=0;
  for(const [gate,g] of Object.entries(c.exclusionStrataByKind||{})){
   if(![g?.samples,g?.correctRejection,g?.missed,g?.excessPctKnown].every(count)||

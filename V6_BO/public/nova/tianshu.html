@@ -1148,6 +1148,8 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
       <tbody id="reviewRows"></tbody></table>
       </div>
       <p class="small muted" style="margin-top:10px">口径：选中价为入选时点冻结价；T+N 为入选后第 N 个交易日收盘价的毛价格变化，未扣费用，不等于可成交收益，更不等于真实持仓收益。未到期标「尚未到期」，缺价、撤回、无效样本保留在分母内，不只展示成功案例。</p>
+      <details id="reviewControls" hidden><summary>成功、漏选与排除后效</summary>
+        <div class="small muted" style="overflow-wrap:anywhere"></div></details>
       <div id="reviewDetail" style="margin-top:14px"></div>
       <div class="card-src">依据：原 T+1/T+3/T+5/T+10/T+20 交易日历与成熟窗口 · 真实复盘接口</div>
     </article>
@@ -3277,7 +3279,12 @@ window.TIANSHU_CLUES = [
                 ["平均 T+1",avg!=null?fmtPct(avg,2):"未知","分母 "+t1.length+" 只成熟样本 · 未扣费用"]],
               rows:mapped};
           }):[];
-          return envelope({days:days,raw:d,
+          const counts=r[6].frozenReviewCounts(res);
+          const empty=res.status==="no-freeze"&&!res.rows.length&&res.counts==null?"当日没有冻结名单，入选数量未知":
+            !counts?"冻结分母待核对":res.status==="coverage-incomplete"?"覆盖不足，入选数量未知":
+            res.status==="risk-blocked"?"风险门禁阻断，入选 0 只":res.status==="screened-empty"?"筛选完成，入选 0 只":null;
+          const cases={day:res.day,empty,lines:[...r[6].coverageGapText(res),...r[6].reviewCaseLines(res)]};
+          return envelope({days:days,cases:cases,raw:d,
             decisionCenter:r[1].status!=="error"?r[1].data:null,
             accountSummary:r[2].status!=="error"?r[2].data:null,
             learn:{status:r[3].status!=="error"?r[3].data:null,
@@ -4450,7 +4457,7 @@ function homeIndices(){
 }
 var HOLDINGS = bootData(boot.holdings, {}).holdings || [];
 var _risk = bootData(boot.risk, {}), RISK = _risk.risk || null, SIM = _risk.sim || null;
-var REVIEW_DAYS = bootData(boot.review, {}).days || [];
+var REVIEW_DAYS = bootData(boot.review, {}).days || [], reviewCases=bootData(boot.review,{}).cases;
 var logs = bootData(boot.pushLog, {}).logs || [];
 var _pp = bootData(boot.pushPrefs, {});
 var pushPrefs = _pp.prefs || (TIANSHU_CONFIG.mode==="live"?{}:{ on: true, level: "只推重要", quiet: "夜间静默（22:00–08:00）", cap: 40, digest: "5 分钟内同类合并一条", channel: "私密通道（默认）" });
@@ -6590,13 +6597,14 @@ $("#readReview").addEventListener("click",function(){loadReviewDay($("#reviewDay
 async function loadReviewDay(selected){
   var seq=++reviewSeq,day=selected||(_mkt.closeSession||{}).day||_mkt.tradeDate;
   var output=$("#closeReport");
+  reviewCases=null;REVIEW_DAYS=[];curReview=0;renderReview();
   if(!day){output.textContent="尚无已核实的收盘日，请选择交易日期";return}
   $("#reviewDay").value=day;output.textContent="读取 "+day+" 收盘档案…";
-  REVIEW_DAYS=[];curReview=0;renderReview();
   try{
     var result=await Promise.all([TianShuAPI.closeReport(day,_mkt.raw||{}),TianShuAPI.review(day)]);
     if(seq!==reviewSeq)return;
     var picks=result[1];
+    if(picks.status!=="error")reviewCases=picks.data?.cases;
     REVIEW_DAYS=(picks.data&&picks.data.days||[]).filter(function(d){return d.date.replace(/-/g,"")===day.replace(/-/g,"")});
     renderReview();
     if(picks.error)$("#reviewStamp").textContent=picks.error.message;
@@ -6636,11 +6644,15 @@ function renderReview(){
     return "<button role='tab' data-review='"+i+"' class='"+(i===curReview?"active":"")+"'>"+esc(d.label)+
       "<span class='fresh'>"+esc(d.note)+"</span></button>";
   }).join("");
-  var d=REVIEW_DAYS[curReview];
+  var d=REVIEW_DAYS[curReview],controls=$("#reviewControls");
+  controls.hidden=!reviewCases;
+  controls.open=false;
+  $("div",controls).innerHTML=(reviewCases?.lines||[]).map(line=>"<p>"+esc(line)+"</p>").join("");
+  $("#reviewStamp").className="stamp "+(d?"ready":"warn");
   if(!d){
-    $("#reviewStamp").textContent="error · 复盘未接通";
+    $("#reviewStamp").textContent=reviewCases?reviewCases.day+" · "+reviewCases.empty:"尚未取得复盘记录";
     $("#reviewStats").innerHTML="";
-    $("#reviewRows").innerHTML="<tr><td colspan='8' class='muted'>复盘未接通：暂无入选记录，不以演示记录填充。</td></tr>";
+    $("#reviewRows").innerHTML="<tr><td colspan='8' class='muted'>"+esc(reviewCases?.empty||"尚未取得当日入选记录。")+"</td></tr>";
     $("#reviewDetail").innerHTML="";return;
   }
   $("#reviewStamp").textContent="入选日 "+d.date+(TIANSHU_CONFIG.mode==="live"?"":" · 演示记录");

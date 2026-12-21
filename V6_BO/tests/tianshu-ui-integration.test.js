@@ -93,7 +93,9 @@ test('live-data special: 40 cards / 105 routes registered and every endpoint con
       assert.ok(extensions.slice(extensions.indexOf('function sectorRelations(')).includes("ctx.api('"+route+"'"));
     }else{
       const desk=research.slice(research.indexOf('function desk(ctx)'),research.indexOf('function learning(ctx)'));
-      assert.ok(desk.includes("request(ctx,'"+route+"'"),key);
+      const action=key==='decisionPipeline'?'运行决策链':'读取市场宽度';
+      assert.ok(desk.includes("w.action('"+action+"',marketRead('"+route+"',"),key);
+      assert.match(desk,/function marketRead\(path,status,source\)\s*\{\s*return async\(\{signal\}\)=>\{[^]*?return await request\(ctx,path,payload,signal\)/);
     }
   }
 });

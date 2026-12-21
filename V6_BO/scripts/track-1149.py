@@ -3684,6 +3684,8 @@ def build():
             status, reason = 0, '编辑刷新后同股扫描。腾讯新取与重试、同花顺长窗复用、杉杉股份末日对照独立新浪不复权原档，差异阻断发布。仅核本动作，无实时或全量持久化承诺。'
         elif k in ('51.a','51.b','51.c','51.d','FN096'):
             status,reason=3,'原完整实验双宽逐项展示 54 个策略。600884 新浪未复权 120 日均为后取，缺共同可判窗口、历史状态、同基准及可成交依据，禁止用自报条件排名。'
+        elif k=='45.a':
+            status,reason=1,'C37 接通冻结门禁逐股后效。真实独立扫描未混入中央选股，隔离工程样本验证后效与冲突撤回。待真实事前冻结样本、成熟收盘和同起点基准集成，不认定过滤价值。'
         elif k=='FN093':
             status,reason=1,'战法台同股原档双宽实算，四项因子未证实调整版本，不能以估算替代实报成交额。待带时点的价格与量复权版本、实报成交额同日集成及真机。'
         elif k=='FN115':
@@ -4724,6 +4726,30 @@ def build():
     for item in result:
         if item['id'] in ('C13','C33','FD048','FD049','FD050','FD051','FD053'):
             item['sessionFactsProof']=session_facts_file
+    control_file,control=receipt('control-review')
+    example_file,example=receipt('control-boundaries')
+    sample_file,sample=receipt('close-partial')
+    scan=control['independentScan']
+    publication=scan['publication']
+    require(control['viewerDenied'] and not control['notifications'] and not control['physicalDevice']
+            and scan['day']==sample['day'] and control['source']=='close-partial'
+            and scan['freshN']==publication['excluded']==publication['scanned']==len(sample['historyFiles'])==27
+            and publication['screened']==publication['unjudged']==0
+            and publication['skipped']==dict(suRun=15,trSealed=4,suGentle=7,suMa=1)
+            and control['views']==[dict(width=w,day=d,status='no-freeze',counts=None,
+              stamp=d+' · 当日没有冻结名单，入选数量未知') for w in (1440,390)
+              for d in (scan['day'],'2026-12-18',scan['day'])], 'C37 独立扫描与中央冻结范围混用')
+    require(example['synthetic'] is True and example['viewerDenied'] and not example['externalNotifications']
+            and [(v['route'],v['width'],v['conflict']) for v in example['views']]
+             ==[(path,w,c) for c in (False,True) for path,w in [('/',1440),('/m',390)]]
+            and all(v['selected']==1 and v['freezeMatched'] and '600021 · 排除 · 报价门禁' in v['audit']
+              and '分类及效果未知' in v['audit'] and ('后效待核对' if v['conflict'] else '毛变动 -10.00% · 超额 未知') in v['audit']
+              and ('毛变动 -10.00%' in v['audit'])!=v['conflict'] for v in example['views']),
+            'C37 隔离排除对照与冲突重读异常')
+    for item in result:
+        if item['id'] in ('C37','41.c','41.d','44.a','45.a','45.b'):
+            item['controlReviewProof']=[control_file,sample_file]
+            item['syntheticControlBoundaryProof']=example_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

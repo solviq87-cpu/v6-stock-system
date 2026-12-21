@@ -11,15 +11,17 @@ const authorize=()=>true;
 function board(now=at){
  const decisionId='a'.repeat(64);
  return {authority:'fayo-decision-center',schemaVersion:1,day,calculatedAt:now,sessionOpen:true,ruleVersion:'native-test-rule',
-  scan:{status:'finished',validQuotes:1,examined:1},weather:{status:'green',canConsider:true},reasons:[],reviewControls:[],
+  scan:{status:'finished',validQuotes:2,examined:2},weather:{status:'green',canConsider:true},reasons:[],reviewControls:[
+   {code:'600021',role:'blocked',reason:'test only',exclusionKind:'quote-gate',price:10,
+    source:'tencent',priceBasis:'unadjusted',quoteAt:now-500,receivedAt:now-200}],
   cards:[{code:'600000',authority:'fayo-decision-center',day,decisionId,reason:'原量价',priceBasis:'unadjusted',
    plan:{decisionId,buyLow:9.8,buyHigh:10,target:12,stop:9},quoteBasis:{code:'600000',price:10,source:'tencent',quoteAt:now-500,receivedAt:now-200},
    resonanceStrategies:[{id:'volume',label:'量价'}],conclusion:{evidence:[]}}]};
 }
-function observe(root,bar,now=after){
+function observe(root,bar,now=after,symbol='600000'){
  const b={date:target,open:9,high:12,low:8,close:9.5,volume:9000,knownAt:after-3000,corporateAction:false,corporateActionKnownAt:after-4000,...bar};
- return appendEvent(root,'analysis',{asOf:now-2000,symbol:'600000',provider:'tencent',observationHash:'f'.repeat(64),priceBasis:'unadjusted',bars:[b]},
-  {requestId:'source_'+now,now});
+ return appendEvent(root,'analysis',{asOf:now-2000,symbol,provider:'tencent',observationHash:'f'.repeat(64),priceBasis:'unadjusted',bars:[b]},
+  {requestId:'source_'+symbol+'_'+now,now});
 }
 async function run(){
  const f=await createFixture({count:0});
@@ -29,6 +31,7 @@ async function run(){
  try{
   const freeze=freezeBoard(root,board(),{now:at,authorize});
   observe(workspaceRoot,{close:10});
+  observe(workspaceRoot,{close:9},after,'600021');
   dailyReview({...cfg,save:true,now:after+1000});
   const endpoint='/api/decision-center/pick-review?day='+day;
   assert.equal((await f.request(endpoint,'GET',null,f.viewerToken)).body.result,undefined);
@@ -47,7 +50,10 @@ async function run(){
    pages.push({page,route,width});
   }
   for(const conflict of [false,true]){
-   if(conflict)observe(workspaceRoot,{close:9.5},after+5000);
+   if(conflict){
+    observe(workspaceRoot,{close:9.5},after+5000);
+    observe(workspaceRoot,{close:9.5},after+5000,'600021');
+   }
    for(const {page,route,width} of pages){
     const [response]=await Promise.all([page.waitForResponse(r=>r.url().startsWith(origin+endpoint)),page.locator('#readReview').click()]);
     const result=(await response.json()).result;
@@ -60,6 +66,14 @@ async function run(){
     assert.match(await row.innerText(),/600000/);
     assert.match(await row.innerText(),/10\.00/);
     assert.match(await page.locator('#reviewStats').innerText(),conflict?/0 \/ 1/:/1 \/ 1/);
+    const controls=page.locator('#reviewControls');
+    await controls.locator('summary').click();
+    const audit=await controls.locator('div').innerText();
+    assert.match(audit,/600021 · 排除 · 报价门禁/);
+    assert.match(audit,conflict?/后效待核对/:/毛变动 -10.00% · 超额 未知/);
+    assert.match(audit,/分类及效果未知/);
+    assert.doesNotMatch(audit,/正确拒绝 [0-9]|漏选 [0-9]/);
+    assert.equal(result.counts.selected,1);
     await row.click();
     assert.ok((await page.locator('#reviewDetail').innerText()).includes(freeze.hash));
     assert.ok(await page.locator('#reviewDetail').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
@@ -67,7 +81,7 @@ async function run(){
     assert.match(detail,conflict?/T\+1 成熟 0\/1 .*待核验 1 · 上涨占比与分位数未知/:/T\+1 成熟 1\/1 .*上涨 0\/1（0.00%） · P25\/P50\/P75/);
     const horizons=Array.from(detail.matchAll(/T\+(\d+) 成熟/g),m=>Number(m[1]));
     assert.deepEqual(horizons,[1,3,5,10,20]);
-    views.push({route,width,conflict,horizons,detailFits:true,originalZeroPreserved:true,freezeMatched:true,mature:conflict?0:1,selected:1});
+    views.push({route,width,conflict,audit,horizons,detailFits:true,originalZeroPreserved:true,freezeMatched:true,mature:conflict?0:1,selected:1});
    }
   }
   assert.deepEqual(errors,[]);
