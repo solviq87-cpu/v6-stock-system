@@ -6367,7 +6367,7 @@
     {
       "id": "FD191",
       "signed": false,
-      "reviewProof": "fayo-1149-quant184.json",
+      "reviewProof": "fayo-1149-quant186.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -7926,7 +7926,7 @@
       "references": [
         "复核池02"
       ],
-      "reviewProof": "fayo-1149-quant184.json",
+      "reviewProof": "fayo-1149-quant186.json",
       "proof": "fayo-1149-scan-reasons.json",
       "state": 1,
       "basis": "双身份量化发现逐页核对六条件、排除与量价风险，错配凭证提示影响和复验操作，保留前页并原游标重试。仅收盘批次，未作实时认证。"

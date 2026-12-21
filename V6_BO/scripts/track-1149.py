@@ -1915,6 +1915,21 @@ def build():
                 '量化双端样本命中依据、历史口径、时效或回显不符')
     post184=['FD%03d'%i for i in range(187,196) if i!=191]
     require(all('POST /api/quant-picks' in tasks[k]['独立验收对象'] for k in post184),'量化重算字段编号不符')
+    file186,d186=receipt('quant186')
+    require(d186['inputHash']==d184['inputHash'] and
+            [(r['role'],r['width'],r['method']) for r in d186['rows']]==
+            [(r['role'],r['width'],r['method']) for r in views184],'过期尾线剔除前后非同源')
+    for r in d186['rows']:
+        data186=r['data']
+        c186=data186['scanCoverage']
+        require(data186['stockSnapshotVersion']==views184[0]['data']['stockSnapshotVersion']
+                and c186['receivedRows']==5582 and c186['excludedByPolicy']==2568
+                and c186['invalidHistory']==4 and c186['missingHistory']==3
+                and c186['evaluated']==data186['totalScanned']==3007 and data186['count']==403
+                and data186['expiredTailsRemoved']==134 and not data186['completeForScope']
+                and data186['stockSnapshotAt']<=data186['asOf']<=r['at']<=c186['baseResearchUntil']
+                and data186['note'] in r['text'] and '剔除过期当日线' in r['text'] and r['instant']==0,
+                '过期尾线剔除、行情口径或有效期不符')
     file185,d185=receipt('wash185')
     require([(r['width'],r['method']) for r in d185['rows']]==[(1440,'POST'),(1440,'GET'),(390,'POST'),(390,'GET')]
             and len({r['data']['stockSnapshotVersion'] for r in d185['rows']})==1,'洗盘双宽同批读写回执不符')
@@ -2537,7 +2552,7 @@ def build():
     for first,last in [(187,195),(205,213),(234,242),(251,258)]:
         partial.update(dict.fromkeys(['FD%03d'%i for i in range(first,last+1)],action_file))
     partial.update(dict.fromkeys(['FD209','POOL03'],file183))
-    partial.update(dict.fromkeys(['FD191','POOL02'],file184))
+    partial.update(dict.fromkeys(['FD191','POOL02'],file186))
     partial.update(dict.fromkeys(['FD243','FD244','FD251','FD252','POOL20'],file185))
     refs = reference_index(tasks)
     original_fields, original_routes, _ = evidence(tasks, report, dict(day=report['closeScan']['day'],routes={},fields=[]))

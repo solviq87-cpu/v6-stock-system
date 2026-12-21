@@ -333,7 +333,7 @@ test('mixed direct history group reads resident stocks before a stalled file, bu
  const src=fs.readFileSync(require.resolve('../server.js'),'utf8');
  const a=src.indexOf('async function* quantHistoryBatches('),end=src.indexOf('\nasync function quantPicksScan(',a);
  assert(a>0&&end>a);
- const day='2026-11-16',prev='2026-11-13',code='600001',snap={code,src:'tx',receivedAt:at-3600000,
+ const day='2026-11-16',prev='2026-11-13',code='600001',snap={code,src:'tx',volumeUnit:'lots',sharesPerLot:100,receivedAt:at-3600000,
   frequency:'1d',adjust:'qfq',rows:[{date:prev,open:9,high:10,low:9,close:10,volume:100}]};
  const S={klines:new Map([[code,snap]])},order=[];
  let now=at,reads=0;
@@ -363,7 +363,7 @@ test('mixed direct history group reads resident stocks before a stalled file, bu
  const market=[];
  for await(const group of groups(batch,day,prev,at,false))market.push(...group);
  assert.deepEqual(market.map(x=>x.s.code),batch.map(x=>x.code));
- assert.equal(market[0].invalid,true);assert.equal(market[1].storage,'memory');
+ assert.equal(market[0].invalid,true);assert.equal(market[1].storage,'memory');assert.equal(market[1].k,snap);
  assert.equal(reads,2);assert.equal(S.klines.size,1);
  // Closing after the first yield must drain the already started file read,
  // and must not touch the next slice.

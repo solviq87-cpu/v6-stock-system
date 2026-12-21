@@ -15632,25 +15632,24 @@ async function* quantHistoryBatches(stocks,day,priorSession,now,direct=false,exc
        !dailyKlineMetadataValid(k,{expectedBasis:'qfq'})||
        !dailyProviderRowsValid(rows,now))return invalid;
     // Apply the same prior-session contract regardless of storage tier.
-    const previousOnly=!direct&&last===priorSession;
-    if(archive&&!previousOnly)return invalid;
+    const expiredTail=last===day&&Number.isSafeInteger(k.receivedAt)&&now-k.receivedAt>=20*60000;
+    if(archive&&last!==priorSession)return invalid;
+    // Expiry revokes only today's forming bar. A complete, dated previous
+    // session may still support historical conditions after full validation.
+    if(expiredTail&&rows.at(-2)?.date!==priorSession)return invalid;
+    const previousOnly=!direct&&(last===priorSession||expiredTail);
+    const usable=expiredTail?rows.slice(0,-1):rows;
     if(previousOnly){
       if(!Number.isSafeInteger(s.quoteAt)||s.quoteAt>now||!Number.isSafeInteger(k.receivedAt)||
         k.tradeDate!=null&&k.tradeDate!==last||s.tradeDate!=null&&s.tradeDate!==day||
         k.receivedAt>s.quoteAt||k.observedAt>s.quoteAt||k.adjust!=='qfq'||k.frequency!=='1d'||
         !['ths','tx','em'].includes(k.src)||k.volumeUnit!=='lots'||k.sharesPerLot!==100||
-        !sameQuotedPrice(rows.at(-1).close,s.preClose)||settled(k).length!==rows.length)return invalid;
+        !sameQuotedPrice(usable.at(-1).close,s.preClose)||settled(k).length!==usable.length)return invalid;
     }
     // A recent filesystem write is not an original observation. Apply the
     // existing pool's 20-minute intraday bound to the actual disk receipt.
     if(k.receivedAt!=null&&new Date(k.receivedAt+28800000).toISOString().slice(0,10)<last)return invalid;
     if(!memory&&!k.receivedAt)return invalid;
-    if(!memory&&last===day&&now-k.receivedAt>=20*60000){
-      // Radar uses only settled bars before the quote day. Never grant
-      // a new TTL to the expired last bar, or change quant scan eligibility.
-      if(!direct||rows.at(-2)?.date!==priorSession)return invalid;
-      k={...k,rows:rows.slice(0,-1)};
-    }
     for(const r of [k,...rows]){
       if(previousOnly&&(r.tradeDate!=null&&r!==k&&r.tradeDate!==r.date||r.receivedAt>s.quoteAt||
          r.src!=null&&r.src!==k.src||r.volumeUnit!=null&&r.volumeUnit!=='lots'||
@@ -15660,7 +15659,9 @@ async function* quantHistoryBatches(stocks,day,priorSession,now,direct=false,exc
          r.simulated===true||r.mock===true||r.fixture===true||r.synthetic===true||
          r.sourceConflict===true||r.receivedAt!=null&&(!Number.isSafeInteger(r.receivedAt)||r.receivedAt<=0||r.receivedAt>now))return invalid;
     }
-    return {s,k,storage:memory?'memory':'disk',priorArchive:!!archive,previousOnly};
+    if(expiredTail)k={...k,rows:usable};
+    return {s,k,storage:memory?'memory':'disk',priorArchive:!!archive,previousOnly,expiredTail,
+      expiresAt:last===day&&!expiredTail&&k.receivedAt?k.receivedAt+20*60000-1:null};
   };
   for(let start=0;start<stocks.length;start+=12){
     if(start)await new Promise(resolve=>setImmediate(resolve));
@@ -15757,7 +15758,6 @@ async function quantPicksScan(opts = {}) {
     counts.rosterHash=listing?.sha256??null;
     counts.stockSnapshotAt=Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now?sourceAt:null;
     counts.stockSnapshotVersion=counts.stockSnapshotAt&&typeof sourceVersion==='string'&&/^[a-f0-9]{64}$/.test(sourceVersion)?sourceVersion:null;
-    if(baseResearch&&Number.isFinite(validUntil))counts.baseResearchUntil=validUntil;
 
     // Collect the original all-board ranking once, including disk-only histories.
     // Finalize condition 1 and smoothing only after all eligible ranks are known.
@@ -15777,7 +15777,7 @@ async function quantPicksScan(opts = {}) {
     const ztBySec = S.ztBySector || {};
 
     const pending = [];
-    let priorArchiveUsed=0;
+    let priorArchiveUsed=0,expiredTailsRemoved=0;
     const excluded=new Map();
     for(const s of stocks){
       if(board==='main'&&!/^(00|60)/.test(s.code)||board==='gem'&&!s.code.startsWith('30'))
@@ -15786,7 +15786,8 @@ async function quantPicksScan(opts = {}) {
     }
     for await (const group of quantHistoryBatches(stocks,day,priorSession,now,false,excluded)) {
      if(!batchCurrent())return awaitingBatch();
-     for (const {s,k,storage,invalid,priorArchive,previousOnly} of group) {
+     for (const {s,k,storage,invalid,priorArchive,previousOnly,expiredTail,expiresAt} of group) {
+      if(expiresAt!=null)validUntil=Math.min(validUntil,expiresAt);
       const code=s.code,rows=k?.rows;
       const t2d=rows?twoDayTurnover(s,rows,day):null;
       if(t2d!==null)t2List.push({code,t2d});
@@ -15795,6 +15796,7 @@ async function quantPicksScan(opts = {}) {
       if (!rows) {counts.missingHistory++;continue;}
       if(storage==='disk')counts.diskHistory++;
       if(priorArchive)priorArchiveUsed++;
+      if(expiredTail)expiredTailsRemoved++;
       const last=rows.at(-1);
       // Daily bars supply history only. A missing or zero live value is never yesterday's.
       const {price,pct,turnover}=s;
@@ -15931,6 +15933,7 @@ async function quantPicksScan(opts = {}) {
      }
     }
     if(!batchCurrent())return awaitingBatch();
+    if(baseResearch&&Number.isFinite(validUntil))counts.baseResearchUntil=validUntil;
     t2List.sort((a,b)=>b.t2d-a.t2d);
     const top100=new Set(t2List.slice(0,100).map(x=>x.code));
     const out=[];
@@ -15984,11 +15987,12 @@ async function quantPicksScan(opts = {}) {
       asOf: now,
       stockSnapshotAt:scanCoverage.stockSnapshotAt,stockSnapshotVersion:scanCoverage.stockSnapshotVersion,
       board,
-      totalScanned,scanCoverage,priorArchiveUsed,completeForScope:scanCoverage.completeForScope,
+      totalScanned,scanCoverage,priorArchiveUsed,expiredTailsRemoved,completeForScope:scanCoverage.completeForScope,
       sectorView,
       count: uniq.length,
       items: uniq.slice(0, max),
       note: `收到 ${counts.receivedRows} 行，实际判定 ${totalScanned} 只，样本内命中 ${uniq.length} 只。` +
+        (expiredTailsRemoved?' 其中 '+expiredTailsRemoved+' 只已剔除过期当日线，仅用此前已收盘日线。':'')+
         (priorArchiveUsed?' 其中 '+priorArchiveUsed+' 只从收盘档补读。仅有前一交易日日线时不推算当日换手率倍数。':'')+
         (baseResearch?' 行情按原始时点用于基础研究，仅供观察。':'')+
         (scanCoverage.completeForScope?'':' 存在未判定的股票或字段。')+
