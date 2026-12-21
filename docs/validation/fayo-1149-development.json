@@ -5166,7 +5166,8 @@
         "C15": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "devicePageProof": "fayo-1149-device-fields.json"
     },
     {
       "id": "FD081",
@@ -5176,7 +5177,8 @@
         "C15": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "devicePageProof": "fayo-1149-device-fields.json"
     },
     {
       "id": "FD082",
@@ -5186,7 +5188,8 @@
         "C15": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "devicePageProof": "fayo-1149-device-fields.json"
     },
     {
       "id": "FD083",
@@ -5196,7 +5199,8 @@
         "C15": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "devicePageProof": "fayo-1149-device-fields.json"
     },
     {
       "id": "FD084",
@@ -5206,7 +5210,8 @@
         "C15": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "devicePageProof": "fayo-1149-device-fields.json"
     },
     {
       "id": "FD085",

@@ -1,6 +1,7 @@
 """Reconcile development evidence with the immutable 1229 original task IDs."""
 import argparse
 import collections
+from datetime import datetime, timedelta, timezone
 import csv
 import hashlib
 import math
@@ -3436,6 +3437,25 @@ def build():
     for x in result:
         if x['state']==1 and not x['signed']:
             require(x.get('proof') and (DOCS/x['proof']).is_file(), '未签候选缺少可回查证据 '+x['id'])
+    device_page_file,page=receipt('device-fields')
+    require(page['route']=='/api/lock/devices' and page['entry']=='/nova/index.html#/settings/devices'
+            and page['isolatedAccounts'] is True and page['physicalDevice'] is page['observedExpiry'] is False
+            and page['anonymousDenied'] is page['viewerDenied'] is True and page['pushCalls']==0
+            and [v['width'] for v in page['views']]==[1440,390]
+            and page['isolatedResponseCases']==['missing','invalid','expiry','no-limit'],'授权页核对边界不符')
+    for v in page['views']:
+        require(v['viewIdleHours']==24 and sorted(r['role'] for r in v['rows'])==['edit','view'],
+                '授权页双身份或期限错误')
+        for row in v['rows']:
+            dt=datetime.fromtimestamp(row['ts']/1000,timezone(timedelta(hours=8)))
+            require(row['displayTime']==f'{dt.year}/{dt.month}/{dt.day} {dt:%H:%M:%S}'
+                    and row['idLength'] in (8,16) and row['matchedColumns']==[1,2,3,5,6]
+                    and 0<=v['idleAsOf']-row['ts']<3600000
+                    and row['idleLeftHours']==(24 if row['role']=='view' else None),
+                    '授权页设备时间、身份或剩余时间错误')
+    for item in result:
+        if item['id'] in ('FD080','FD081','FD082','FD083','FD084'):
+            item['devicePageProof']=device_page_file
     detached_file,detached=receipt('detached-research')
     require(detached['scope']=='isolated-full-server-selected-original-timer'
             and detached['timerIntervalMs']==60000 and detached['acceleratedIntervalMs'] is None

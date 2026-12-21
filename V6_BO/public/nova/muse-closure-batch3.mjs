@@ -9,6 +9,7 @@
 //    候选集成清单（路由/权限/参数/字段数），供主工程集成，不切生产入口。
 // 5) RT095 口径如实：期望 V 与现行 EDIT_ONLY 冲突，安全优先不放开，
 //    状态恒报 conflict-pending-main，待主工程裁决。
+import {deviceTiming} from './device-timing.mjs';
 import { CARD_REGISTRY, FIELD_BINDINGS } from './muse-wiring-registry.mjs';
 import { checkCandidateField } from './muse-p2a-complex52.mjs';
 import { observationSimulated } from './muse-wiring-state.mjs';
@@ -111,11 +112,8 @@ export function validateCardPayload(cardId, payloadByRoute = {}, ctx = {}, skipp
         const rows = Array.isArray(items) ? Array.from(items) : [];
         const views = rows.filter(r => r?.role === 'view');
         const missing = !views.length || !at || limit == null || views.some(r => r.idleLeftHours == null);
-        const ok = !missing && Number.isSafeInteger(at) && at > 0 && at <= (ctx.now ?? Date.now()) &&
-          Number.isFinite(limit) && limit > 0 && rows.every(r => r?.role === 'edit'
-            ? r.idleLeftHours == null
-            : r?.role === 'view' && Number.isSafeInteger(r.ts) && r.ts > 0 && r.ts <= at &&
-              r.idleLeftHours === Math.max(0, Math.ceil((limit * 3600000 - (at - r.ts)) / 3600000)));
+        const now = ctx.now ?? Date.now();
+        const ok = !missing && rows.every(r => deviceTiming(r,payload,now).valid);
         fields.push({...s, state: ok ? 'ok' : missing ? 'missing' : 'invalid', valid: ok,
           issues: ok ? [] : [missing ? '缺少只读授权或计时时点' : '设备身份、期限或剩余小时与活动时间不符']});
         continue;

@@ -1,3 +1,4 @@
+import {deviceTiming} from './device-timing.mjs';
 import {paperMaintenanceMatches} from './paper-maintenance.mjs';
 import {accountReadbackRoute,writeAccount} from './account-write.mjs';
 import {createStateRefreshQueue} from './client.js';
@@ -1375,13 +1376,25 @@ function devices(ctx) {
     return {authorized:results[0].value,online:results[1].value,errors:results.filter(r=>r.status==='rejected').map(r=>r.reason.message)};
   },(data,reload)=>{
     const all=arr(data.authorized?.items),online=arr(data.online?.items);
-    const idle=data.authorized?.viewIdleHours;
-    const limit=Number.isFinite(idle)&&idle>0?idle:null;
+    const sampledAt=Date.now();
+    const {limit}=deviceTiming(null,data.authorized,sampledAt);
+    const times=new Map(),frequencies=new Map();
+    for(const d of all){
+      times.set(d,deviceTiming(d,data.authorized,sampledAt));
+      frequencies.set(d.id,(frequencies.get(d.id)||0)+1);
+    }
+    const timing=d=>times.get(d);
+    const unique=d=>typeof d.id==='string'&&/^[a-f0-9]{8}(?:[a-f0-9]{8})?$/.test(d.id)&&frequencies.get(d.id)===1;
     const idleLabel=d=>{
+      const {valid,left}=timing(d);
+      if(!valid)return '待核对';
       if(d.role==='edit')return '不适用';
-      const hours=d.idleLeftHours;
-      if(d.role!=='view'||!limit||!Number.isSafeInteger(hours)||hours<0||hours>Math.ceil(limit))return '待核对';
-      return hours===0?'0 小时 · 已到期，撤权待核':'约 '+hours+' 小时';
+      return left===0?'0 小时 · 已到期，撤权待核':'约 '+left+' 小时';
+    };
+    const grantLabel=d=>{
+      if(d.revoked===true)return '已撤销';
+      const {valid,left}=timing(d);
+      return valid&&unique(d)&&left!==0?'已授权':'待核对';
     };
     const pending=el('div');
     const revoke=d=>review(ctx,host,'撤销设备访问',text(d.name||d.dev)+' · '+text(d.id)+' 将失去当前访问授权。',async()=>{
@@ -1404,9 +1417,9 @@ function devices(ctx) {
       panel('已授权设备','撤销后，该设备需要重新认证。',
         metric('只读空闲期限',limit===null?'待核对':limit+' 小时','含周末和休市日，剩余小时向上取整，以读取时为准。'),
         !Array.isArray(data.authorized?.items)?notice('未能核对授权设备'):table([
-          ['设备',d=>text(d.name||d.dev)],['设备标识',d=>text(d.id)],['身份',d=>d.role==='edit'?'编辑':d.role==='view'?'只读':'待核对'],
-          ['最近活跃',d=>date(d.ts||d.at)],['网络',d=>text(d.ip)],['空闲剩余',idleLabel],['状态',d=>d.revoked?'已撤销':d.role==='view'&&d.idleLeftHours===0?'待核对':'已授权'],
-          ['操作',d=>locked?'只读':!d.id||all.filter(x=>x.id===d.id).length!==1?'标识待核对':action('撤销',()=>revoke(d),'danger')]
+          ['设备',d=>text(d.name||d.dev)],['设备标识',d=>unique(d)?d.id:'标识待核对'],['身份',d=>d.role==='edit'?'编辑':d.role==='view'?'只读':'待核对'],
+          ['最近活跃',d=>date(timing(d).ts)],['网络',d=>text(d.ip)],['空闲剩余',idleLabel],['状态',grantLabel],
+          ['操作',d=>locked?'只读':!unique(d)?'标识待核对':action('撤销',()=>revoke(d),'danger')]
         ],all),
         el('div',{class:'fy-toolbar'},action('刷新设备',reload),locked?null:action('清理30天未活跃授权',prune))),
       panel('正在访问','来自当前服务端的在线设备台账。',!Array.isArray(data.online?.items)?notice('在线记录暂不可读'):
