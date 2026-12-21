@@ -1404,8 +1404,51 @@ function closeSectorArchive(ctx){
   return panel.body;
 }
 
+function checkSectorReceipt(r){
+  if(r?.provider!=='eastmoney-current-board-members'||r.researchOnly!==true||r.canTrade!==false||
+     r.canNotify!==false||!Array.isArray(r.catalogue?.records)||!Array.isArray(r.selection)||
+     !Number.isSafeInteger(r.archiveUsage?.observations)||r.archiveUsage.observations<0||
+     r.historyCoverage?.observedVersions!==r.archiveUsage.observations)
+    throw Error('板块档案来源或版本无法核对，请重新读取。');
+  if(r.canTrain!==false||r.verifiedLive!==false||r.weightsChanged!==false||r.rankingModified!==false)
+    throw Error('板块资料用途不符，请重新读取。');
+}
+
+function sectorFailureText(r){
+  const failures=arr(r.catalogueFailures);
+  const receipt=r.directoryObservation??r.current;
+  const names={industry:'行业',concept:'概念'};
+  const details=failures.map(f=>names[f.category]+'目录 · '+(Number.isInteger(f.httpStatus)?
+    'HTTP '+f.httpStatus:({timeout:'超时','rate-limited':'限流',restricted:'访问受限'}[f.reason]||'回执不完整')));
+  return '东方财富 · '+clock(receipt?.retrievedAt)+' · '+details.join(' ｜ ')+
+    '。未核实完整范围，稍后可手动重新获取目录。';
+}
+
+export function savedSectorSummary(r){
+  checkSectorReceipt(r);
+  const count=r.archiveUsage.observations;
+  if(count===0||r.status==='not-observed'){
+    if(r.status!=='not-observed'||count!==0||r.catalogue.records.length||r.current!==null||
+       r.directoryObservation!=null||r.selection.length)throw Error('板块空档与已存内容不一致，请重新读取。');
+    return {empty:true,rows:[['板块目录','本机尚未保存东方财富行业或概念目录。']]};
+  }
+  const receipt=r.directoryObservation??r.current;
+  const valid=e=>/^[a-f0-9]{64}$/.test(e?.snapshotHash||'')&&Number.isSafeInteger(e.retrievedAt)&&
+    e.retrievedAt>0&&Number.isSafeInteger(e.recordedAt)&&e.recordedAt>=e.retrievedAt&&e.recordedAt<=Date.now();
+  if(!valid(receipt)||r.current&&(!valid(r.current)||r.current.recordedAt>receipt.recordedAt)||
+     r.selection.length&&!r.current)throw Error('板块档案缺少有效时点或版本凭据。');
+  const failure=arr(r.catalogueFailures).length?sectorFailureText(r):
+    r.catalogue.complete===true?null:'板块目录完整性未核实';
+  return {failure,rows:[['板块目录','东方财富 · '+clock(receipt.retrievedAt)+' · 已存观察 '+count+' 版'],
+    ['目录记录',r.catalogue.records.length+' 条 · '+(failure?'范围未核实':'完整目录')],
+    ['目录版本',receipt.snapshotHash],['归档选择',r.selection.map(b=>b.code).join('、')||'暂无'],
+    ...(r.current&&r.directoryObservation?[['成员观察时点',clock(r.current.retrievedAt)],['成员版本',r.current.snapshotHash]]:[])]};
+}
+
 export function stockObservationPanel(ctx){
-  return sources(ctx,true);
+  const stock=sources(ctx,true);
+  return sectorFacts(ctx.state?.closeScan)?
+    append(n('div',undefined,'fy-stack'),stock,closeSectorArchive(ctx)):stock;
 }
 function sources(ctx,stockOnly=false){
   const root=n('div',undefined,'fy-stack'),code=symbolInput(ctx);
@@ -1522,23 +1565,9 @@ function sources(ctx,stockOnly=false){
     }
     const failures=arr(r.catalogueFailures);
     if(!failures.length)return evidenceTree(r);
-    const receipt=r.directoryObservation??r.current;
-    const names={industry:'行业',concept:'概念'};
-    const details=failures.map(f=>names[f.category]+'目录 · '+(Number.isInteger(f.httpStatus)?
-      'HTTP '+f.httpStatus:({timeout:'超时','rate-limited':'限流',restricted:'访问受限'}[f.reason]||'回执不完整')));
-    const notice=n('p','东方财富 · '+clock(receipt?.retrievedAt)+' · '+details.join(' ｜ ')+
-      '。未核实完整范围，稍后可手动重新获取目录。','fy-note');
+    const notice=n('p',sectorFailureText(r),'fy-note');
     notice.dataset.directoryFailure='true';
     return append(n('div',undefined,'fy-stack'),notice,evidenceTree(r));
-  }
-  function checkSectorReceipt(r){
-      if(r?.provider!=='eastmoney-current-board-members'||r.researchOnly!==true||r.canTrade!==false||
-         r.canNotify!==false||!Array.isArray(r.catalogue?.records)||!Array.isArray(r.selection)||
-         !Number.isSafeInteger(r.archiveUsage?.observations)||r.archiveUsage.observations<0||
-         r.historyCoverage?.observedVersions!==r.archiveUsage.observations)
-        throw Error('板块档案来源或版本无法核对，请重新读取。');
-    if(r.canTrain!==false||r.verifiedLive!==false||r.weightsChanged!==false||r.rankingModified!==false)
-      throw Error('板块资料用途不符，请重新读取。');
   }
   async function captureDirectory(turn,body){
     try{
@@ -1564,12 +1593,8 @@ function sources(ctx,stockOnly=false){
     reading.hidden=false;
     try{
       const data=await request(ctx,'/api/research/public-sectors'),r=data?.result;
-      checkSectorReceipt(r);
-      if(r.archiveUsage.observations===0||r.status==='not-observed'){
-        if(r.status!=='not-observed'||r.archiveUsage.observations!==0||r.catalogue.records.length||
-           r.current!==null||r.selection.length)throw Error('板块空档与已存内容不一致，请重新读取。');
-        return {result:{status:'empty'},emptyDirectory:true};
-      }
+      const summary=savedSectorSummary(r);
+      if(summary.empty)return {result:{status:'empty'},emptyDirectory:true};
       return data;
     }catch(error){
       if(turn.current())resetDirectory();

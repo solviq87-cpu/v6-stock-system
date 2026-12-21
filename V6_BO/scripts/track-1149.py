@@ -1804,6 +1804,12 @@ def build():
                     and p['readRetry'] and p['relationRetry'] and p['sameArchive']
                     and [(f['category'],f['httpStatus']) for f in p['failures']]==[('industry',503),('concept',503)]
                     for p in d153['pages']), '目录观察与冻结板块请求范围、拒绝、重试或失败原件不符')
+    file223,d223=receipt('sector223')
+    require(d223==dict(live=False,viewerDenied=True,pushCalls=0,archiveUnchanged=True,records=0,
+        version=d153['pages'][0]['directoryHash'],failures=[503,503],
+        paths=[dict(width=w,emptyFirst=w==1440,closeCount=67,snapshot='d16ddebc0da9cd5a4400d9cf',
+                    calls=[['public-sectors','GET',200],['stock-observation-status','GET',200]])
+               for w in (1440,390)]),'C26 目录失败原件、两端只读请求或独立收盘摘录不符')
     file158,d158=receipt('fields158')
     require(d158['fields']==268
             and d158['cards']==23 and d158['routes']==32 and d158['poolFields']==100
@@ -2377,6 +2383,7 @@ def build():
         (['OUT04'],file165,'原编号逐项导出实际核验、证据提交、依赖与下一复验窗口，核对1229项唯一性及外部和盘中分组。'),
         (['SYS29'],file159,'腾讯历史未复权收盘价驱动隔离模拟账。部分成交、限价、量参与率、T+1、撤单解冻、重复成交、跨日卖出及含费余额由原账验证。双宽页面和模拟盘摘要同指纹同分值。无实盘推断。'),
         (['MD27'],file158,'诊断页按原编号、字段、接口、口径及受影响卡片反查。268项契约与原台账逐项核对。实际读取600519五日均线与跨四卡快照版本，趋势板块异常独立排除。写入只查契约，未将反查覆盖计为字段实值。'),
+        (['FN081'],file223,'仅核已存板块档案读取。冻结卡与原数据采集页核对目录版本和双 503，收盘摘录另按原批次读出 67 只，双宽逐项核对。无采集，不计完整目录或成员关联。'),
         (['RT081'],file153,'仅核板块 GET、POST 路由权限及异常边界。沿用收盘成功读回，匿名只读锁定，错误范围无副作用，编辑断线重试、归档及双宽回读真实 503。完整目录和成员采集仍由 FN081、FN082 单列。'),
         (['RT073'],file152,'历史刷新拒绝匿名、只读、错误方法与六类错误参数。双端断线后重试，核对冷启动磁盘复用、再次内存复用与真实联网取数，内存形态扫描保持同一证券、原始时点及根数。'),
         (['MD19'],file150,'腾讯 600519 XD 样本，双宽双身份实际核对前收与前复权日线，独立读回未复权原档。仅历史价格口径，不据价差推断派息或产生信号。'),

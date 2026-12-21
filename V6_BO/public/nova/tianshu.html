@@ -3891,7 +3891,7 @@ window.TIANSHU_CLUES = [
         var module=await import("/nova/research.js");
         if(signal.aborted)return null;
         return module.stockObservationPanel({api:sessionRequest,role:"edit",canEdit:true,
-          stock:readSelection().symbol,signal:signal});
+          stock:readSelection().symbol,get state(){return readSelection().market?.raw},signal:signal});
       },
       collect: function(action,body){
         if(CFG.mode!=="live")return writeResult("research.collect()");
@@ -3901,11 +3901,18 @@ window.TIANSHU_CLUES = [
           return livePost(CFG.endpoints.importWorkbook,body||{},"research.importWorkbook()");
         return researchContext({symbol:true}).then(function(ctx){
           var symbol=ctx.status!=="error"?ctx.data.symbol:null;
+          if(!symbol)ctx=emptyRead(ctx,ctx.error.message);
           return Promise.all([
-            liveGet(CFG.endpoints.decisionPipeline,"decisionPipeline()"),
-            liveGet(CFG.endpoints.eastmoneyBreadth,"eastmoneyBreadth()"),
-            liveGet(CFG.endpoints.publicSectors,"publicSectors()"),
-            liveGet(CFG.endpoints.sectorCapture,"sectorCapture()"),
+            // Decision, breadth and relation jobs require explicit user actions in the workbench.
+            liveGet(CFG.endpoints.publicSectors,"publicSectors()").then(async function(r){
+              if(r.status==="error")return r;
+              try{
+                var module=await import("/nova/research.js");
+                var summary=module.savedSectorSummary(r.data.result);
+                if(summary.failure)summary.partialErrors=[summary.failure];
+                return envelope(summary,"ok",null,r.sourceAt);
+              }catch(err){return envelope(null,"error",{code:"INVALID",message:err.message})}
+            }),
             symbol?liveGet(CFG.endpoints.stockMemory+"?symbol="+encodeURIComponent(symbol),
               "stockMemory()").then(function(r){
                 if(r.status==="error")return r;
@@ -3926,7 +3933,7 @@ window.TIANSHU_CLUES = [
           ]);
         }).then(function(r){
           if(r.every(function(e){return e.status==="error"}))return r[0];
-          var keys=["pipeline","breadth","sectors","capture","memory","obsStatus","observations"];
+          var keys=["sectors","memory","obsStatus","observations"];
           var out={};
           keys.forEach(function(k,i){out[k]=r[i].status!=="error"?r[i].data:null});
           return partialEnvelope(out,r);
@@ -4268,6 +4275,7 @@ window.TIANSHU_CLUES = [
           var keys=Object.keys(env.data).filter(function(k){return k!=="partialErrors"});
           keys.forEach(function(k){
             var value=env.data[k];
+            if(cardId==="C26"&&k==="sectors"&&value?.rows){rows=rows.concat(value.rows);return}
             if(value&&value.result&&typeof value.result==="object")value=value.result;
             var summary=summarizeRaw({[k]:value},Math.floor(28/keys.length));
             rows=rows.concat(summary.length?summary:[[k,"无可展示字段"]]);
@@ -4749,7 +4757,7 @@ function applyQuoteData(data){
   if(!data)return;
   if(isLive()){
     if(data.raw?.sessionRole!=="edit"&&_mkt.raw?.sessionRole!==data.raw?.sessionRole){resetReads(["C26"]);SIM=null;renderPaperSummary(null)}
-    if(_mkt.raw?.closeScan?.snapshotId!==data.raw?.closeScan?.snapshotId||_mkt.raw?.sessionRole!==data.raw?.sessionRole)resetReads(["C17","C20","C29"]);
+    if(_mkt.raw?.closeScan?.snapshotId!==data.raw?.closeScan?.snapshotId||_mkt.raw?.sessionRole!==data.raw?.sessionRole)resetReads(["C17","C20","C26","C29"]);
     if(_mkt.tradeDate!==data.tradeDate)resetReads(["C17","C28","C38","C40"]);
     else if(_mkt.sectorDay!==data.sectorDay)resetReads(["C17"]);
     var poolChanged=poolGeneration(_mkt.raw)!==poolGeneration(data.raw);
@@ -6060,6 +6068,11 @@ document.addEventListener("click",async function(e){
         panel.style.overflowWrap="anywhere";
         panel.querySelectorAll("button").forEach(button=>button.classList.add("btn","small"));
         output.prepend(panel);
+        output.style.overflowWrap="anywhere";
+        [["板块目录与关联采集","sources"],["市场宽度与决策链","desk"]].forEach(function(link){
+          var a=document.createElement("a");a.className="btn small";
+          a.href="/nova/index.html#/lab/"+link[1];a.textContent=link[0];output.append(a);
+        });
       }
     }catch{if(!signal.aborted)toast("逐股证据包未载入，请重新读取。")}
   }
