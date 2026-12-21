@@ -5,8 +5,9 @@ export const TIANSHU_LIVE_ENTRY='/nova/tianshu.html?live=1';
 
 // Keep the original same-origin token, revocation and in-flight identity guards.
 export function createTianshuSession({onExpired, ...options}={}){
- let client;
+ let client,role,retired=false;
  const expire=()=>{
+  retired=true;
   client?.invalidate();
   saveSession('','');
   if(onExpired){onExpired();return;}
@@ -15,7 +16,34 @@ export function createTianshuSession({onExpired, ...options}={}){
   location.replace(TIANSHU_AUTH_ENTRY);
  };
  client=createClient({...options,onUnauthorized:expire});
- return {api:client.api,end:expire};
+ // Refreshes may return an authoritative role even when price evidence
+ // cannot be accepted. Retire the entire old view before any projection.
+ async function api(path,options){
+  if(retired)throw new DOMException('原会话已结束','AbortError');
+  const result=await client.api(path,options);
+  if(retired)throw new DOMException('原会话已结束','AbortError');
+  const route=new URL(path,location.origin).pathname;
+  const next=route==='/api/state'?result?.sessionRole:route==='/api/lock/status'?result?.role:null;
+  if(next==='edit'||next==='view'){
+   if(role&&role!==next){
+    retired=true;
+    client.invalidate();
+    // Preserve the new session. Require a fresh bootstrap, without replaying
+    // a pending write or looping reloads on conflicting authority snapshots.
+    if(typeof document!=='undefined'&&document.body){
+     document.body.textContent='当前权限已变化，请重新读取。';
+     const retry=document.createElement('button');
+     retry.type='button';retry.textContent='重新读取';
+     retry.onclick=()=>location.reload();
+     document.body.append(retry);
+    }
+    throw new DOMException('当前权限已变化','AbortError');
+   }
+   role=next;
+  }
+  return result;
+ }
+ return {api,end:expire};
 }
 
 // Only the original shell's accepted authority snapshot can complete this handoff.

@@ -3494,6 +3494,15 @@ def build():
     for item in result:
         if item['id'] in ('SYS10','SYS11'):
             item['detachedResearchProof']=detached_file
+    transition_file,transition=receipt('session-transition')
+    require(transition['isolated'] and
+            {(v['route'],v['width']) for v in transition['views']
+             if v['missingQuote'] and v['cleared'] and v['lateHistoryRejected']
+             and v['viewerRestored'] and v['writes']==0}=={('/',1440),('/m',390)},
+            '权限变更后旧页面或迟到的私有回执未隔离')
+    for item in result:
+        if item['id'] in ('C07','C08','C09','C11','RT048','RT099'):
+            item['isolatedSessionTransitionProof']=transition_file
     declared_file,declared=receipt('declared-entry')
     require(declared['synthetic'] and declared['externalNotifications']==0 and
             {(v['route'],v['width'],v['confirmed']) for v in declared['views']
