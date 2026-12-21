@@ -1199,7 +1199,7 @@ async function selectStock(code, source) {
       for(const line of stockResearchLines(aRes.d,code)){
         const p=document.createElement('p');p.textContent=line;p.dataset.stockResearch=code;$('outStock').append(p);
       }
-      $('outStock').append(issuerNote(apiGet,code));
+      $('outStock').append(issuerNote(apiGet,code,{day:analyzeDay,snapshot,quoteId:aRes.d.currentQuote?.quoteRecordId}));
       if(aRes.d.reviewUnavailableReason) $('metaStock').textContent+=' · 十四条件不可用（'+aRes.d.reviewUnavailableReason+'），仅供回看';
       setStep(3, 'done', code + ' ' + fmt(av.name));
     }

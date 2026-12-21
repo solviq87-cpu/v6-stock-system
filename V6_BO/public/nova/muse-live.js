@@ -1834,7 +1834,7 @@ async function detail(code,recovered=null){
   await detail(code,retryChart&&chartTurn===retryChart.turn?{retryChart:retryChart.chart}:null);
  };
  refreshQuoteLabels();
- if($('#issuerEvidence'))$('#issuerEvidence').append(issuerNote(api,code));
+ if($('#issuerEvidence'))$('#issuerEvidence').append(issuerNote(api,code,{day:d.asOf,snapshot:d.closeSnapshotId,quoteId:d.currentQuote?.quoteRecordId}));
  $('#full').onclick=()=>openKlineFull(d,q);
  const retained=recovered?.chart??(sameAnalysisHistory(code,d,recovered?.retryChart)?recovered.retryChart:null);
  const firstTurn=chartTurn+1;

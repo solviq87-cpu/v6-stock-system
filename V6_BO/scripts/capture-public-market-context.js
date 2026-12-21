@@ -8,7 +8,28 @@ function privatePath(root){
  let cursor=path.parse(full).root;for(const part of full.slice(cursor.length).split(path.sep).filter(Boolean)){cursor=path.join(cursor,part);try{if(fs.lstatSync(cursor).isSymbolicLink())throw Error('输出路径禁止符号链接');}catch(e){if(e.code!=='ENOENT')throw e;}}
  fs.mkdirSync(full,{recursive:true,mode:0o700});if((fs.statSync(full).mode&0o077)!==0)throw Error('输出目录必须为私有0700');return full;
 }
-async function capturePublicContext(outputDir,options={},dependencies={}){
+// Collapse only identical, simultaneous captures. There is no replay across
+// dates, storage roots, injected adapters or user-initiated refreshes.
+const physical=Object.freeze({});
+let flight;
+async function capturePublicContext(outputDir,options={},dependencies=physical){
+ const {date,symbol,sectorCode,historyDays=120}=options;
+ const fields=[date,symbol,sectorCode];
+ const valid=fields.every(x=>x===undefined||typeof x==='string')&&Number.isSafeInteger(historyDays);
+ const key=valid?JSON.stringify([outputDir,...fields,historyDays]):null;
+ if(key&&flight?.key===key&&flight.dependencies===dependencies){
+  const receipt=await flight.work;
+  return {...receipt,reused:true};
+ }
+ if(flight)throw Error('公共市场研究采集已在运行');
+ const job={key,dependencies};
+ flight=job;
+ try{
+  job.work=archiveContext(outputDir,{date,symbol,sectorCode,historyDays},dependencies);
+  return await job.work;
+ }finally{flight=null;}
+}
+async function archiveContext(outputDir,options,dependencies){
  const root=privatePath(outputDir),report=await fetchPublicContext(options,dependencies),raw=JSON.stringify(report)+'\n',hash=crypto.createHash('sha256').update(raw).digest('hex');
  if(Buffer.byteLength(raw)>8*1024*1024)throw Error('报告超过8MiB');
  const file=path.join(root,(report.tradeDate||report.requestedDate)+'-'+hash+'.json'),temp=file+'.'+process.pid+'.tmp';let fd;

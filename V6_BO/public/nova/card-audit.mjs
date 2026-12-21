@@ -367,7 +367,7 @@ export function cardAuditPanel(ctx){
      h('summary',{},card.cardId+' '+card.name+' · '+summary+(card.issues?' · 待核对 '+card.issues:'')),
      destination?h('a',{href:destination},'打开工作区'):null,
      card.facts.map(line=>h('p',{},line)),
-     ['C06','C19','C40'].includes(card.cardId)?issuerNote(ctx.api,report.code):null,
+     ['C06','C19','C40'].includes(card.cardId)?issuerNote(ctx.api,report.code,{day:report.date,snapshot:scanId}):null,
      card.routes.map(r=>h('p',{},r.path+' · '+r.reason)),
      card.fields.map(f=>h('p',{},f.route+' · '+f.field+' · '+f.state+(f.empty?' · 暂无个人记录，不计实值':''))),
      card.present?.length?h('p',{},'已见字段 '+card.present.join('、')):null,

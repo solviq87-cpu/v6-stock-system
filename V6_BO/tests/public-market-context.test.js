@@ -78,3 +78,22 @@ test('explicit target remains a query upper bound while stale responses expose a
  assert.equal(result.requestedDate,'2026-11-13');assert.equal(result.tradeDate,'2026-11-12');assert.equal(result.marketFlow.matchesRequestedDate,false);assert.equal(result.limitPools.sealed.dateMatched,false);assert.equal(result.limitPools.complete,false);
  const fallback=await fetchPublicContext({}, {now:()=>NOW,requestJson:async target=>{if(target.includes('daykline'))throw Error('503');return target.includes('ZTPool')?pool('600001',1,20261111):pool('600002',1,20261111);}});assert.equal(fallback.tradeDate,'2026-11-11');assert.equal(fallback.limitPools.complete,false);
 });
+test('same public request shares only its own in-flight archive and retries after release',async t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'public-coalesce-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const options={date:'2026-11-12',symbol:'600000',sectorCode:'BK1034'};
+ let calls=0;
+ const deps={now:()=>NOW,requestJson:async url=>{calls++;return source()(url);}};
+ const a=capturePublicContext(root,options,deps),b=capturePublicContext(root,{...options,historyDays:120},deps);
+ await assert.rejects(capturePublicContext(root,{...options,symbol:'600001'},deps),/已在运行/);
+ await assert.rejects(capturePublicContext(root,{...options,sectorCode:null},deps),/已在运行/);
+ await assert.rejects(capturePublicContext(root,options,{...deps}),/已在运行/);
+ const results=await Promise.all([a,b]);
+ assert.equal(results[0].hash,results[1].hash);
+ assert.deepEqual(results.map(r=>r.reused),[false,true]);
+ assert.equal(calls,5);
+ assert.equal(fs.readdirSync(root).length,1);
+ await assert.rejects(capturePublicContext(root,{...options,historyDays:-1},deps));
+ await capturePublicContext(root,options,deps);
+ assert.equal(calls,10);
+});

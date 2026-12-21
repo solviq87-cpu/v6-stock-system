@@ -2,7 +2,16 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。此文件是接续入口，正式签收权不转移。
 
-## 最新进展 · 联网目录、收盘证据与同版分发
+## 最新进展 · 同股同步、资金取证及收盘门槛
+
+上批 de5a2b7ee8cd30ea10f21de8ad735abfb4a7cade 已推送，15 项适用检查通过，11 项跳过。[本批证据](fayo-1149-refresh229.json)按原编号关联，不改正式签收。
+
+* C06、C19、C40、EV15。public/nova/news-risk-receipt.mjs 合并同一客户端与证券的读取。显示期每分钟向本地复核有效版本，重新可见时复核。已过期、错证券及失效版本不得沿用；原交易日、快照或报价编号不符时只展示目录。scripts/verify_issuer228.py 验证三卡首次和恢复可见各一次共用读取，保留展开状态。服务端对两股各一次目录读取。未验证自然事件发生与公告正文。
+* FN086、FN087、RT060。scripts/capture-public-market-context.js 只合并完全相同的在途采集，server.js 拒绝歧义参数。src/research/automatic-research.js 及前端失效处理防止新证据复用旧研究时点。scripts/verify_context229.py 实取600884双请求单归档，两路东财资金源失败。不得混用其他定义资金或更改原历史决策时点。
+* MD02、MD18、STR01。scripts/prepare-scan-history.js 复用原日线有效性检查，拒绝未完成、错时或异股档案。scripts/verify_market229.cjs 核对原始快照、三所证券分母和轻筛。核实日线前不得把轻筛计入策略完成。已有采集不重启，延用原来源及日期隔离目录。下一步按已核实收盘日线重放并登记实际评估、缺输入、排除及命中。
+* 候选验证933、待集成100、待盘中8、开发124、外部64。接口64/68、字段270/297。正式签收453。外部推理、当日同口径资金与自然盘中核验仍保留缺口。
+
+## 上批 · 联网目录、收盘证据与同版分发
 
 先读[个股深度分析](../requirements/fayo-stock-deep-analysis.md)和[联网联合分析与分发](../requirements/fayo-online-ai-integration.md)。上批 e4ff853a6dd535fd8135c23193d97039d7f2833b 已推送，15 项适用检查通过，11 项跳过。规范随 scripts/export-1149.py 导出的证据包保存。以下为[双端实测](fayo-1149-joint228.json)，未新增任务或改签收。
 
@@ -140,7 +149,7 @@ git worktree add --detach ../fayo-before-integration ef7083c8ab840a6adbae6449572
 
 ## 直接交给下一账号
 
-> 在 solviq87-cpu/v6-stock-system 的 feat/muse-frontend-wiring-20261218 继续 #1149。先读 AGENTS.md、docs/validation/fayo-1149-handoff-latest.md，核对远端 SHA 和工作树，用 V6_BO/scripts/track-1149.py 核验最新台账。承接下列全部约束。从 MD07、MD12 的剩余真实供数验证和共同研究、风控输入开始，可并行的先做。按原编号和文件划界，整批接入正式产品，真实数据走完双端页面并留证，再更新候选、交接记录和提交。遇到外部条件立即切换其他自主项，不停下来等逐项确认。不要重复启动采集、盘中任务、全套回归或蒸馏。不得合并、部署、交易、真实通知、增加费用、改变正式签收或泄露凭证。
+> 在 solviq87-cpu/v6-stock-system 的 feat/muse-frontend-wiring-20261218 继续 #1149。先读 AGENTS.md、docs/requirements/fayo-stock-deep-analysis.md、docs/requirements/fayo-online-ai-integration.md 和 docs/validation/fayo-1149-handoff-latest.md，核对远端 SHA 和工作树，用 V6_BO/scripts/track-1149.py 核验最新台账。承接下列全部约束。从 MD07、MD12 的剩余真实供数验证和共同研究、风控输入开始，可并行的先做。按原编号和文件划界，整批接入正式产品，真实数据走完双端页面并留证，再更新候选、交接记录和提交。遇到外部条件立即切换其他自主项，不停下来等逐项确认。不要重复启动采集、盘中任务、全套回归或蒸馏。不得合并、部署、交易、真实通知、增加费用、改变正式签收或泄露凭证。
 
 [草稿 PR](https://github.com/solviq87-cpu/v6-stock-system/pull/1149) · [代码与台账锚点 82eba211d1b5cdd8cdbbf8939c70af4a8204df03](https://github.com/solviq87-cpu/v6-stock-system/commit/82eba211d1b5cdd8cdbbf8939c70af4a8204df03) · [上批 f91c10887e05be32b93425b591891b435357466f](https://github.com/solviq87-cpu/v6-stock-system/commit/f91c10887e05be32b93425b591891b435357466f)。上次运行包锚点为 [5091de791c8adde79f4316ec35f054af505dd650](https://github.com/solviq87-cpu/v6-stock-system/commit/5091de791c8adde79f4316ec35f054af505dd650)。最新开发版以本分支第一父链和整合记录为准。完整分支头用下列命令读，避免自引用 SHA。82eba211 推送后工作区干净，之前未提交的行情源码、测试、核验器、回执和台账均已入库。无另存待打补丁。原机临时资料见后文。
 

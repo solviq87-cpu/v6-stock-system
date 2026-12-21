@@ -5,11 +5,19 @@
 const fs=require('node:fs'),path=require('node:path');
 const {randomUUID}=require('node:crypto');
 const {readBoundedJson}=require('../src/core/bounded-evidence-json');
-const {isAShareCalendarDate}=require('../src/core/a-share-calendar');
+const {isAShareCalendarDate,assessDailyBarFinality}=require('../src/core/a-share-calendar');
 const {prescreen}=require('../src/core/close-market-scan');
 const A=require('../analysis');
+const {dailyKlineResearchEvidenceValid,dailySecurityIdentity,dailyKlineMetadataValid,dailyProviderRowsValid}=require('../src/core/kline-source-continuity');
+function completedHistory(k,code,provider,day,now=Date.now()){
+ return !!(k?.code===code&&k.src===provider&&Array.isArray(k.rows)&&k.rows.at(-1)?.date===day&&
+  k.adjust==='qfq'&&dailySecurityIdentity(k,code)==='matched'&&dailyKlineMetadataValid(k,{expectedBasis:'qfq'})&&
+  dailyProviderRowsValid(k.rows,now)&&dailyKlineResearchEvidenceValid(k,{observedAt:k.receivedAt,now}));
+}
 async function prepare(directory,day,dest,provider='ths',scope='all',em=require('../em')){
  if(!['all','eligible'].includes(scope)||!isAShareCalendarDate(day)||!['ths','tx','em'].includes(provider))throw Error('日期或日线供应商无效');
+ const now=Date.now();
+ if(!assessDailyBarFinality(day,{observedAt:now,now}).usable)throw Error('不能提前采集尚未完成的交易日日线');
  const state={marketClock:{trading:false},closeSession:{day,archiveOnlyRead:true}};
  const breadth=require('../src/core/local-close-breadth').localReviewContext(state,directory);
  if(!breadth)throw Error('名册和当日快照未通过核验');
@@ -28,14 +36,16 @@ async function prepare(directory,day,dest,provider='ths',scope='all',em=require(
    const code=queue.shift(),file=path.join(dest,code+'.json');
    if(fs.existsSync(file)){
     const previous=readBoundedJson(file,{maxBytes:2*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
-    if(previous.code!==code||previous.src!==provider||previous.rows?.at(-1)?.date!==day)
-     throw Error('目录存在其他日期、来源或证券的日线，拒绝混用');
+    if(!completedHistory(previous,code,provider,day)){
+     result.paused=true;
+     throw Error(code+' 已有日线未通过身份、日期或收盘时点核对，请保留原件并换独立目录');
+    }
     result.retained++;continue;
    }
    let k;
    try{k=await get(code,100);}
    catch(e){if(e.code==='MARKET_RESTRICTED'||[401,403,429].includes(e.status))result.paused=true;}
-   if(k?.code===code&&k.src===provider&&k.rows?.at(-1)?.date===day){
+   if(completedHistory(k,code,provider,day)){
     const tmp=path.join(dest,'.'+randomUUID()+'.partial');
     fs.writeFileSync(tmp,JSON.stringify(k),{mode:0o600,flag:'wx',flush:true});
     try{fs.linkSync(tmp,file);}finally{fs.unlinkSync(tmp);}
@@ -47,7 +57,7 @@ async function prepare(directory,day,dest,provider='ths',scope='all',em=require(
  await Promise.all(Array.from({length:4},worker));
  return {...result,remaining:queue.length};
 }
-module.exports={prescreen,prepare};
+module.exports={prescreen,prepare,completedHistory};
 async function collectTurnover(directory,day,dest,...symbols){
  const state={marketClock:{trading:false},closeSession:{day,archiveOnlyRead:true}};
  const context=require('../src/core/local-close-breadth').localReviewContext(state,directory);

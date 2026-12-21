@@ -6,11 +6,19 @@ export function researchCode(ctx){
  const state=ctx.state||{};
  return selectResearchPicks(state).items[0]?.code||rowsFrom(state.dashboard?.rows||state.pool)[0]?.code||'';
 }
-export function readAutomatic(ctx,symbol=researchCode(ctx)){
+export function readAutomatic(ctx,symbol=researchCode(ctx),afterCapture=0){
  const scope=ctx.signal||ctx;
  const cache=requests.get(scope)||new Map();requests.set(scope,cache);
  const state=ctx.state||{},key=[closeSessionDay(state)||'live',symbol,state.closeScan?.snapshotId||'',state.marketRecovery?.closeWatch?.knownAt||'',state.dabanke?.revision||''].join('/'),prior=cache.get(key);
- if(prior&&prior.until>Date.now())return prior.job;
+ if(prior&&prior.until>Date.now()){
+  if(!afterCapture)return prior.job;
+  return prior.job.then(result=>{
+   if(result.asOf>=afterCapture)return result;
+   // Discard only this scope. Other views may be reviewing an older report.
+   if(cache.get(key)===prior)cache.delete(key);
+   return readAutomatic(ctx,symbol);
+  });
+ }
  const job=ctx.api('/api/research/automatic-evidence'+(symbol?'?symbol='+encodeURIComponent(symbol):''),{signal:ctx.signal,timeoutMs:55000})
   .then(data=>{
    const x=data?.result;

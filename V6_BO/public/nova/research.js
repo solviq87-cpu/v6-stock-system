@@ -197,7 +197,7 @@ function renderReport(result,ctx,includeRules=true){
   }
   if(r.synthesis){
     const panel=synthesisPanel(r);
-    if(panel){append(el,panel);if(ctx?.api&&r.symbol===r.synthesis.symbol)el.append(issuerNote(ctx.api,r.symbol));}
+    if(panel){append(el,panel);if(ctx?.api&&r.symbol===r.synthesis.symbol)el.append(issuerNote(ctx.api,r.symbol,{day:r.tradeDate}));}
   }
   if(Array.isArray(r.systems))for(const sys of r.systems){
     const support=arr(sys.support).map(v=>v?.label||v?.reason).filter(Boolean),opposition=arr(sys.opposition).map(v=>v?.label||v?.reason).filter(Boolean);
@@ -1697,7 +1697,7 @@ function memory(ctx){
   async function analyze(turn,observe){
     const selected=selection(),useFile=!observe&&imported.chosen();
     if(!useFile&&!selected.symbol)selected.symbol=researchCode(ctx);
-    const x=useFile?null:await readAutomatic(ctx,selected.symbol);
+    const x=useFile?null:await readAutomatic(ctx,selected.symbol,publicContext?.retrievedAt);
     const payload=x?{schemaVersion:1,asOf:x.asOf,tradeDates:x.tradeDates,stocks:[x.stock]}:await imported.read();
     if(!turn.current())throw Error('研究对象已变化，请重新读取。');
     if(payload.schemaVersion!==1||!Number.isSafeInteger(payload.asOf)||!Array.isArray(payload.tradeDates)||!Array.isArray(payload.stocks))throw Error('需要schemaVersion:1、asOf、tradeDates和stocks原始字段。');

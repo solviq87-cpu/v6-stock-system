@@ -56,6 +56,8 @@ def verify(browser,base,password,root):
         print([l['kind'] for l in result['lines']],flush=True)
         results.append(dict(code=code,role=role,width=page.viewport_size['width'],version=receipt['version'],comparison=receipt['comparison'],conclusion=receipt['conclusion'],generatedAt=receipt['generatedAt'],first=receipt['items'][0],count=links.count(),position=result['position'],lines=texts))
         page.remove_listener('response',collect)
+    issuerReads=[]
+    editor.on('request',lambda r:issuerReads.append(r.url.split('code=')[-1][:6]) if '/api/analyze?view=issuer' in r.url else None)
     editor.goto(base+'/nova/index.html#/settings/diagnostics',wait_until='domcontentloaded')
     editor.get_by_label('核验证券代码').fill('600884')
     editor.get_by_role('button',name='核验 40 张卡片').click()
@@ -66,10 +68,17 @@ def verify(browser,base,password,root):
         shared.locator('[data-issuer-version] summary').click()
         expect(shared.locator('[data-issuer-version] a').first).to_have_attribute('href',results[0]['first']['url'])
         print(card,'verified',flush=True)
+    assert issuerReads==['600884'],issuerReads
+    with editor.expect_response(lambda r:'/api/analyze?view=issuer' in r.url,timeout=8000) as refresh:
+        editor.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    assert refresh.value.json()['issuer']['version']==results[0]['version']
+    editor.wait_for_timeout(350)
+    assert issuerReads==['600884','600884'],issuerReads
+    assert editor.locator('[data-card-audit] [data-issuer-version] details[open]').count()==3
     calls=(root/'issuer-reads').read_text().splitlines()
     assert calls==['600884','688049'],calls
     assert 'push' not in events.read_text()
-    return dict(displaySessionReplay=1797768000000,liveVerification=False,day=day,snapshot=snapshot,results=results,calls=calls,shared=['C06','C19','C40'],pushCalls=0)
+    return dict(cardInitialReads=1,cardVisibilityReads=1,remainedOpen=3,displaySessionReplay=1797768000000,liveVerification=False,day=day,snapshot=snapshot,results=results,calls=calls,shared=['C06','C19','C40'],pushCalls=0)
 
 if __name__=='__main__':
     main(verify,setup)

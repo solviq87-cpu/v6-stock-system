@@ -580,3 +580,16 @@ test('closed position omits partial, future and nonconsecutive bars and excludes
  history.mock=true;
  assert.equal(get(),null);
 });
+test('scan intake never promotes an early receipt on a later read, or retains another identity',()=>{
+ const {completedHistory}=require('../scripts/prepare-scan-history');
+ const k=series(),later=at('15:30:00');
+ const check=()=>completedHistory(k,'600000','em',day,later);
+ k.receivedAt=at('15:09:59');
+ assert.equal(check(),false);
+ assert.equal(completedHistory(k,'600000','em',day,later+86400000),false);
+ k.receivedAt=at('15:10:00');
+ assert.equal(check(),true);
+ assert.equal(completedHistory(k,'000001','em',day,later),false);
+ k.rows.at(-1).sourceConflict=true;
+ assert.equal(check(),false);
+});

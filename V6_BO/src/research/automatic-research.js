@@ -347,6 +347,11 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeInputs,closeMe
   const flight=pending.get(key);
   if(flight){
    if(at<flight.startedAt)throw Error('研究时钟发生倒退');
+   if(flight.superseded){
+    // Drain a pre-capture load before re-reading its archived inputs.
+    await flight.work;
+    return automatic(symbol);
+   }
    reuse.inFlightJoins++;
    const result=await flight.work,observed=clock();
    if(!timeOK(observed)||observed<result.asOf)throw Error('研究时钟发生倒退');
@@ -355,16 +360,29 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeInputs,closeMe
   if(pending.size>=6)throw Error('已有研究数据正在同步，请稍候');
   reuse.loads++;
   // Publish a shared flight before the load starts, even if an injected reader throws.
+  const job={startedAt:at,symbol};
   const work=Promise.resolve().then(()=>load(symbol,day,options,at,snapshot)).then(({raw,revision})=>{
    const completedAt=clock();if(!timeOK(completedAt)||completedAt<raw.asOf)throw Error('研究时钟发生倒退');
    const value=immutableResult(raw);
    // Bind reuse to the exact snapshot consumed by the local computations.
-   cache.set(JSON.stringify([scope,revision]),{value,completedAt,until:completedAt+(value.tradeDate===day?300000:30000)});
+   if(!job.superseded)cache.set(JSON.stringify([scope,revision]),{value,completedAt,until:completedAt+(value.tradeDate===day?300000:30000)});
    if(cache.size>48)cache.delete(cache.keys().next().value);
    return value;
   }).catch(error=>{reuse.loadFailures++;throw error;}).finally(()=>pending.delete(key));
-  pending.set(key,{work,startedAt:at});return work;
+  job.work=work;pending.set(key,job);return work;
  }
+ // A newly archived supplier report may post-date a cached analysis. Never
+ // move the old decision clock forward or mutate a result being reviewed.
+ automatic.afterPublicCapture=report=>{
+  const at=report?.retrievedAt,symbol=report?.stockFlow?.symbol;
+  if(report?.source!=='eastmoney'||!dayOK(report.tradeDate)||!timeOK(at)||at>clock()||
+     report.researchOnly!==true||report.canTrade!==false||report.canNotify!==false||
+     symbol!=null&&!codeOK(symbol))return;
+  for(const [key,{value}] of cache)
+   if((!symbol||symbol===value.symbol)&&value.asOf<at)cache.delete(key);
+  for(const job of pending.values())
+   if((!symbol||symbol===job.symbol)&&job.startedAt<at)job.superseded=true;
+ };
  // Counts reflect this existing runtime's real calls, not estimated network traffic.
  Object.defineProperty(automatic,'reuseStats',{value:()=>Object.freeze({...reuse,activeLoads:pending.size,cachedResults:cache.size,scope:'automatic-evidence-process-local'}),enumerable:false});
  return automatic;

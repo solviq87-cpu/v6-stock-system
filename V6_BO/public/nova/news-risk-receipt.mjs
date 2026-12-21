@@ -53,69 +53,132 @@ export function newsRiskFacts(raw,code){
    ' · 本地可知 '+stamp(m.knownAt)+' · 凭证 '+m.eventHash.slice(0,12))];
 }
 
-// One in-flight read per security and authenticated page context. The server
-// owns expiry and issuer revisions. Never use this supplement to clear a veto.
-const pendingIssuer=new WeakMap();
-async function issuerRead(api,code){
- let jobs=pendingIssuer.get(api);
- if(!jobs)pendingIssuer.set(api,jobs=new Map());
- if(jobs.has(code))return jobs.get(code);
- const work=(async()=>{
-  for(const delay of [0,500,1000,2000,4000,8000,12000]){
-   if(delay)await new Promise(done=>setTimeout(done,delay));
-   const r=await api('/api/analyze?view=issuer&code='+code),x=r?.issuer;
-   if(r?.ok!==true||r.code!==code||x?.code!==code)return null;
-   if(!['queued','running'].includes(x.phase))return x;
-  }
-  return null;
- })().finally(()=>jobs.delete(code));
- jobs.set(code,work);
- return work;
-}
+// One refresh loop per authenticated client and security. Only the server may
+// renew supplier evidence. Other subscribers share reads and expiry together.
+const issuerGroups=new WeakMap();
 function issuerLink(x,code){
  if(x.code!==code||x.bodyVerified!==false||x.publishedAt!==null||x.publicationPrecision!=='date-only'||
    typeof x.title!=='string'||!x.title.trim()||!/^\d{4}-\d\d-\d\d$/.test(x.publicationDate)||
-   x.publicationDate>stamp(x.queriedAt).slice(0,10)||!/^[0-9a-f]{64}$/.test(x.rawHash))return false;
+   new Date(x.publicationDate+'T00:00:00Z').toJSON()?.slice(0,10)!==x.publicationDate||x.publicationDate>stamp(x.queriedAt).slice(0,10)||!/^[0-9a-f]{64}$/.test(x.rawHash))return false;
  const pdf=/^https:\/\/www\.sse\.com\.cn\/disclosure\/listedinfo\/announcement\/c\/new\/(\d{4}-\d\d-\d\d)\/(\d{6})_(\d{8})_[A-Za-z0-9]+\.pdf$/.exec(x.url);
  if(pdf)return x.source==='上海证券交易所'&&pdf[1]===x.publicationDate&&pdf[2]===code&&pdf[3]===pdf[1].replaceAll('-','');
  return x.source==='新浪财经公告目录'&&/^https:\/\/money\.finance\.sina\.com\.cn\/corp\/view\/vCB_AllBulletinDetail\.php\?stockid=(\d{6})&id=\d+$/.exec(x.url)?.[1]===code;
 }
-export function issuerNote(api,code){
+function usableDirectory(x,code,now){
+ const c=x?.comparison;
+ if(!x||x.phase!=='ready'||x.code!==code||x.canTrade!==false||x.canNotify!==false||x.canTrain!==false||
+    x.researchOnly!==true||!time(x.queriedAt)||!time(x.generatedAt)||x.queriedAt>x.generatedAt||x.generatedAt>now||
+    !time(x.expiresAt)||x.expiresAt<=now||x.expiresAt-x.queriedAt>600000||
+    !/^[a-f0-9]{64}$/.test(x.version)||!Array.isArray(x.items)||x.items.length>15||
+    !Array.isArray(x.links)||x.links.length!==x.items.length||x.links.some((v,i)=>v?.index!==i)||
+    !x.items.every(row=>row?.queriedAt===x.queriedAt&&row.source===x.source&&issuerLink(row,code))||
+    new Set(x.items.map(row=>row.url)).size!==x.items.length)return false;
+ if(!c)return c===null&&x.snapshotId===null;
+ return c.snapshotId===x.snapshotId&&/^[a-f0-9]{24}$/.test(x.snapshotId)&&
+   /^[a-f0-9]{64}$/.test(c.quoteRecordId)&&time(c.quoteAt)&&time(c.knownAt)&&
+   stamp(c.quoteAt).slice(0,10)===c.day&&c.quoteAt<=c.knownAt&&c.knownAt<=x.generatedAt&&
+   c.priceBasis==='unadjusted'&&Number.isFinite(c.price)&&c.price>0;
+}
+function paintIssuer(el,x,binding){
+ if(el.dataset.issuerVersion===x.version)return;
+ const c=x.comparison;
+ const aligned=!c||((!binding.day||binding.day===c.day)&&(!binding.snapshot||binding.snapshot===x.snapshotId)&&
+   (!binding.quoteId||binding.quoteId===c.quoteRecordId));
+ const details=document.createElement('details'),summary=document.createElement('summary');
+ details.open=el.querySelector('details')?.open===true;
+ summary.textContent=x.code+' · '+x.source+' · '+x.items.length+' 条公告目录记录，查询于 '+stamp(x.queriedAt)+' 北京时间。';
+ details.append(summary,'近90天首屏，仅作当前线索。披露时间精确到日，正文和影响未核实，不回填历史信号。未见记录不代表无风险。');
+ const analysis=document.createElement('p');
+ analysis.textContent=aligned?x.conclusion:'当前目录与所选收盘批次未对齐，不关联历史判断。';
+ details.append(analysis);
+ for(const [i,item] of x.items.entries()){
+  const a=document.createElement('a'),p=document.createElement('p');
+  a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=item.publicationDate+' · '+item.title;
+  p.append(a,' · '+x.links[i].label,aligned?' · '+x.links[i].timeBasis:'');details.append(p);
+ }
+ el.replaceChildren(details);
+ el.dataset.issuerVersion=x.version;
+}
+function issuerGroup(api,code,groups){
+ const views=new Map(),delays=[500,1000,2000,4000,8000,12000];
+ let timer,expiry,busy=false,attempt=0,current=null;
+ function active(){
+  for(const el of views.keys())if(!el.isConnected||el.dataset.issuer!==code)views.delete(el);
+  if(views.size)return true;
+  clearTimeout(timer);clearTimeout(expiry);
+  document.removeEventListener('visibilitychange',visible);
+  if(groups.get(code)===group)groups.delete(code);
+  return false;
+ }
+ function clear(message){
+  current=null;clearTimeout(expiry);
+  for(const el of views.keys()){
+   delete el.dataset.issuerVersion;
+   el.replaceChildren(message);
+  }
+ }
+ function schedule(delay){
+  clearTimeout(timer);timer=setTimeout(update,delay);
+ }
+ function visible(){
+  if(document.hidden||!active())return;
+  if(current?.expiresAt<=Date.now())clear('公告已过期，正在核对。');
+  if(!busy)schedule(0);
+ }
+ async function update(){
+  if(busy||!active()||document.hidden)return;
+  busy=true;
+  try{
+   const r=await api('/api/analyze?view=issuer&code='+code),x=r?.issuer;
+   if(!active())return;
+   if(r?.ok!==true||r.code!==code||x?.code!==code)throw Error();
+   if(x.phase==='disabled'){clear('本实例未开启外部公告读取。');return;}
+   if(['queued','running'].includes(x.phase)&&attempt<delays.length){
+    if(current)clear('原研究版本已失效，正在核对新资料。');
+    schedule(delays[attempt++]);return;
+   }
+   if(!usableDirectory(x,code,Date.now()))throw Error();
+   attempt=0;current=x;
+   for(const [el,binding] of views)paintIssuer(el,x,binding);
+   clearTimeout(expiry);
+   expiry=setTimeout(()=>{
+    if(!active())return;
+    clear('原目录已过期，正在重新核对。');
+    if(!busy)schedule(0);
+   },x.expiresAt-Date.now());
+   // Recheck local event revisions without forcing a supplier refresh.
+   if(x.expiresAt-Date.now()>60000)schedule(60000);
+  }catch{
+   if(active()){
+    clear('外部公告暂不可用，消息催化和公告风险未判定。');
+    attempt=0;
+    if(!document.hidden)schedule(60000);
+   }
+  }finally{busy=false;}
+ }
+ const group={add(el,binding){
+  // Do not replay stale contents when every previous card has been replaced.
+  if(current&&![...views.keys()].some(v=>v.isConnected)){
+   clearTimeout(expiry);current=null;
+  }
+  views.set(el,binding);
+  if(current&&current.expiresAt>Date.now())paintIssuer(el,current,binding);
+  else if(!busy)schedule(0);
+ }};
+ document.addEventListener('visibilitychange',visible);
+ return group;
+}
+export function issuerNote(api,code,binding={}){
  const el=document.createElement('div');
  el.dataset.issuer=code;
  el.textContent='正在核对近期公告目录，内部分析独立有效。';
- const update=async()=>{
-  if(!el.isConnected)return;
-  try{
-   const x=await issuerRead(api,code);
-   if(!el.isConnected)return;
-   if(!x||x.phase!=='ready'||!time(x.queriedAt)||x.queriedAt>Date.now()||!time(x.expiresAt)||x.expiresAt<=Date.now()||
-     x.expiresAt-x.queriedAt>600000||x.canTrade!==false||x.canNotify!==false||x.researchOnly!==true||
-     !/^[a-f0-9]{64}$/.test(x.version)||!Array.isArray(x.items)||x.items.length>15||
-     !x.items.every(row=>row.queriedAt===x.queriedAt&&row.source===x.source&&issuerLink(row,code)))throw Error();
-   if(!Array.isArray(x.links)||x.links.length!==x.items.length||!time(x.generatedAt)||x.generatedAt>Date.now()||
-     x.generatedAt<x.queriedAt||x.links.some((v,i)=>v.index!==i))throw Error();
-   el.dataset.issuerVersion=x.version;
-   const details=document.createElement('details'),summary=document.createElement('summary');
-   summary.textContent=code+' · '+x.source+' · '+x.items.length+' 条公告目录记录，查询于 '+stamp(x.queriedAt)+' 北京时间。';
-   details.append(summary,'近90天首屏，仅作当前线索。披露时间精确到日，正文和影响未核实，不回填历史信号。未见记录不代表无风险。');
-   const analysis=document.createElement('p');
-   analysis.textContent=x.conclusion;
-   details.append(analysis);
-   for(const [i,item] of x.items.entries()){
-    const a=document.createElement('a'),p=document.createElement('p');
-    a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=item.publicationDate+' · '+item.title;
-    p.append(a,' · '+x.links[i].label+' · '+x.links[i].timeBasis);details.append(p);
-   }
-   el.replaceChildren(details);
-   setTimeout(()=>{
-    if(!el.isConnected)return;
-    el.replaceChildren('原目录已过期，正在重新核对。');delete el.dataset.issuerVersion;
-    update();
-   },Math.max(0,x.expiresAt-Date.now()));
-  }catch{el.textContent='外部公告暂不可用，消息催化和公告风险未判定。';}
- };
- setTimeout(update,0);
+ if(!/^(?:60|68|00|30)\d{4}$/.test(code)){
+  el.textContent='该证券的公开目录暂不可用。';return el;
+ }
+ let groups=issuerGroups.get(api);
+ if(!groups)issuerGroups.set(api,groups=new Map());
+ if(!groups.has(code))groups.set(code,issuerGroup(api,code,groups));
+ groups.get(code).add(el,binding);
  return el;
 }
 export function stockResearchLines(data,code){

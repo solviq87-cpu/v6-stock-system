@@ -29512,10 +29512,9 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if(Buffer.byteLength(body||'','utf8')>2*1024*1024)return reply(413,{ok:false,error:'研究数据超过2MiB'});
     let input;try{input=JSON.parse(body||'{}');}catch{return reply(400,{ok:false,error:'JSON格式错误'});}
     if(!input||typeof input!=='object'||Array.isArray(input))return reply(400,{ok:false,error:'研究参数必须为对象'});
-    if(p==='/api/research/linked-intelligence'&&(
-       [...u.searchParams.keys()].some(k=>k!=='token')||u.searchParams.getAll('token').length>1||
+    if([...u.searchParams.keys()].some(k=>k!=='token')||u.searchParams.getAll('token').length>1||
        u.searchParams.has('token')&&u.searchParams.get('token')!==req.__tok||
-       Object.hasOwn(input,'token')&&input.token!==req.__tok))
+       Object.hasOwn(input,'token')&&input.token!==req.__tok)
       return reply(400,{ok:false,error:'请使用当前登录身份和请求正文中的研究范围'});
     if(p==='/api/research/linked-intelligence')return require('./src/server/linked-intelligence-job').runLinkedIntelligenceJob(input,{memoryRoot}).then(result=>reply(result.ok?200:422,result));
     // Explicit on-demand egress to a fixed upstream. No client URL or path is consumed.
@@ -29523,7 +29522,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     return require('./scripts/capture-public-market-context').capturePublicContext(
       process.env.V6_PUBLIC_CONTEXT_DIR||path.join(__dirname,'data','public-market-context'),
       {date:input.date,sectorCode:input.sectorCode,symbol:input.symbol,historyDays:input.historyDays})
-      .then(capture=>reply(200,{ok:true,result:capture.report,archive:{hash:capture.hash,reused:capture.reused}}))
+      .then(capture=>{
+        if(capture.report?.tradeDate)automaticResearch?.afterPublicCapture(capture.report);
+        return reply(200,{ok:true,result:capture.report,archive:{hash:capture.hash,reused:capture.reused}});
+      })
       .catch(()=>reply(422,{ok:false,error:'公开数据不可用、封存失败或请求参数无效'}));
   }
   if (p === '/api/signals/evidence') {
