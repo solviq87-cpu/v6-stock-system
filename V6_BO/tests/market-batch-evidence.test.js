@@ -647,3 +647,48 @@ test('MD13 only the base consumer can pair delayed same-tick provider fields',()
   {tradeDate:'2026-11-13'},{price:11},{quoteSource:'tencent'}])assert.equal(merge({...b,...patch}),a);
  assert.equal(merge(b,at+550001),a);
 });
+
+test('MD07 the primary receipt remains binding when no primary batch was staged',async()=>{
+ const roster={codes:new Set(['600000']),day:'2026-11-16',receivedAt:at};
+ const primary=quote('600000',{quoteSource:'eastmoney',quoteAt:at-2,receivedAt:at-1,pct:null});
+ for(const delta of [-1,0,1]){
+  const w=stage(),other=quote('600000',{quoteAt:primary.quoteAt+delta,price:11});
+  w.onPrimary([primary],roster,at,at,'returned');
+  await w.onBatch([other]);await w.finish();
+  const {prepared,result}=w.commit([other],version,at,roster);
+  assert.equal(result.rosterQuality.conflict,Number(delta<=0));
+  assert.equal(result.sourceComparison.backupRescued,Number(delta>0));
+  assert.equal(prepared.size,Number(delta>0));
+ }
+});
+test('MD12 price-equivalent deliveries cannot silently change f10/f11 or their receipts',async()=>{
+ const {supplementQuoteFields}=require('../src/core/quote-observation-view');
+ for(const field of ['volumeRatio','fiveMinuteChangePct']){
+  const a=quote('600000',{quoteSource:'eastmoney',[field]:0});
+  const w=stage();
+  await w.onBatch([a]);await w.onBatch([{...a,[field]:1}]);await w.finish();
+  assert.equal(w.commit([a],version,at).prepared.size,0);
+  const merged=supplementQuoteFields(quote(),a,at);
+  const second=stage();
+  const enqueued=second.onBatch([merged]);
+  merged.fieldEvidence[field].priceRecordId='0'.repeat(64);
+  await enqueued;await second.finish();
+  assert.equal(second.commit([merged],version,at).prepared.size,0);
+ }
+});
+
+test('MD12 same-tick f10/f11-only repair stays in its original time window',async()=>{
+ const {supplementQuoteFields}=require('../src/core/quote-observation-view');
+ for(const age of [0,50000]){
+  const first=quote('600000',{quoteAt:at-age});
+  const provider={...first,quoteSource:'eastmoney',volumeRatio:0,fiveMinuteChangePct:0.5};
+  const w=stage({sessionAt:()=>({day:'20261116',openDay:true})});
+  await w.onBatch([first]);await w.finish();
+  const q=supplementQuoteFields(first,provider,at,'base-analysis');
+  assert.equal(q.volumeRatio,0);
+  await w.onBatch([q]);await w.finish();
+  const r=w.commit([q],version,at,{day:'2026-11-16',codes:new Set([q.code]),receivedAt:at-5,sha256:'e'.repeat(64)});
+  assert.equal(r.basePrepared.size,Number(age>0));
+  assert.equal(r.prepared.size,Number(!age));
+ }
+});

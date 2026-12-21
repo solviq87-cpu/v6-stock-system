@@ -11,10 +11,30 @@ const {REFRESH_LAYERS}=require('./refresh-cadence');
 
 const identity=['code','quoteAt','receivedAt','quoteSource','priceBasis','price','pct','volume','volumeUnit',
  'sharesPerLot','volumeShares','amount','amountUnit','amountMethod','turnover','name','preClose','open','high','low','speed','floatCap','mktcap','tradable','suspended','halt'];
-function sameTick(a,b){return a&&b&&identity.every(k=>a[k]===b[k]);}
-// A transport replay of an identical tick cannot renew its receipt, nor
-// invalidate the original judgement. Commit still requires its exact ID.
-function repeatedDelivery(a,b){return a&&b&&identity.every(k=>k==='receivedAt'||a[k]===b[k]);}
+const {isDeepStrictEqual}=require('node:util');
+const linked=['fieldIssues','speedEvidence','fieldEvidence'];
+const providerKeys=['speed','volumeRatio','fiveMinuteChangePct'];
+function captureQuote(row){
+ const snapshot={...row};
+ // These receipts are the only nested inputs to provider-field admission.
+ // Capture them before the first yield, including the original price ID.
+ for(const key of linked)if(row?.[key]!=null)snapshot[key]=structuredClone(row[key]);
+ return snapshot;
+}
+function matchingFields(a,b){
+ return a.volumeRatio===b.volumeRatio&&a.fiveMinuteChangePct===b.fiveMinuteChangePct&&
+  a.speedStatus===b.speedStatus&&linked.every(key=>a[key]===b[key]||isDeepStrictEqual(a[key],b[key]));
+}
+function sameTick(a,b){return a&&b&&identity.every(k=>a[k]===b[k])&&matchingFields(a,b);}
+// Repeated transport cannot renew the original receipt.
+function repeatedDelivery(a,b){return a&&b&&identity.every(k=>k==='receivedAt'||a[k]===b[k])&&matchingFields(a,b);}
+function contradicts(previous,row,at){
+ if(!previous||!row||!Number.isSafeInteger(previous.quoteAt)||previous.quoteAt<=0||
+    !Number.isSafeInteger(previous.receivedAt)||previous.quoteAt>previous.receivedAt||
+    previous.receivedAt>at||!Number.isFinite(previous.price)||previous.price<=0)return false;
+ if(row.quoteAt!==previous.quoteAt)return row.quoteAt<previous.quoteAt;
+ return !!require('./stock-measurements').comparisonWitnesses(previous,at,BASE_QUOTE_MAX_AGE_MS)(row);
+}
 // A provider switch is only a possible repair of a missing percentage.
 // Never mix the two packets or reuse a decision from the incomplete one.
 function percentageRepair(a,b,now){
@@ -24,11 +44,21 @@ function percentageRepair(a,b,now){
     ['tradable','suspended','halt'].some(key=>a[key]!==b[key]))return false;
  return !require('./stock-measurements').comparisonWitnesses(a,now)(b);
 }
-function provenSpeedRepair(previous,row,now){
- if(!previous||previous.speed!=null||previous.fieldIssues?.f22||!Number.isFinite(row.speed)||
-    !identity.every(k=>k==='speed'||previous[k]===row[k]))return false;
- const proof=nativeSpeedEvidence(row,now);
- return proof?.supplemented===true&&proof.priceRecordId===quoteRecordId(previous);
+function provenFieldRepair(previous,row,now){
+ if(!previous||!identity.every(k=>k==='speed'||previous[k]===row[k])||
+    !isDeepStrictEqual(previous.fieldIssues,row.fieldIssues))return false;
+ let added=false;
+ for(const key of providerKeys){
+  const speed=key==='speed';
+  const receipt=r=>speed?r.speedEvidence:r.fieldEvidence?.[key];
+  if(previous[key]===row[key]&&isDeepStrictEqual(receipt(previous),receipt(row))&&
+     (!speed||previous.speedStatus===row.speedStatus))continue;
+  if(previous[key]!=null||receipt(previous)!=null||!Number.isFinite(row[key]))return false;
+  const proof=baseProviderQuoteEvidence(row,key,now);
+  if(!proof?.supplemented||proof.priceRecordId!==quoteRecordId(previous))return false;
+  added=true;
+ }
+ return added;
 }
 function summarizeChecks(checks){
  const rows=checks?.patternChecks;
@@ -170,7 +200,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   for(const row of rows){
    if(typeof row?.code!=='string'||!/^\d{6}$/.test(row.code))continue;
    if(!roster.codes.has(row.code)){outside.add(row.code);continue;}
-   seen.set(row.code,seen.has(row.code)?null:{...row});
+   seen.set(row.code,seen.has(row.code)?null:captureQuote(row));
   }
   attempt={seen,roster,start,sha256:roster.sha256,codes:new Set(roster.codes),receivedAt:roster.receivedAt,day:roster.day,end,summary:{outcome,durationMs:end-start,returned:seen.size,
    absent:roster.codes.size-seen.size,outside:outside.size}};
@@ -204,7 +234,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     if(staged.has(q.code)){
       const previous=staged.get(q.code);
       if(q.quoteAt<previous.quoteAt)continue;
-      if(q.quoteAt===previous.quoteAt&&!percentageRepair(previous.q,q,clock())&&!provenSpeedRepair(previous.q,q,clock())){
+      if(q.quoteAt===previous.quoteAt&&!percentageRepair(previous.q,q,clock())&&!provenFieldRepair(previous.q,q,clock())){
        // Retain the disputed source clock. Only a strictly newer tick
        // can start a fresh evaluation within this acquisition.
        if(!repeatedDelivery(q,previous.q))staged.set(q.code,{quoteAt:q.quoteAt,disputed:true});
@@ -262,7 +292,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
  async function onBatch(rows,meta={}){
   // Capture scalar observations before yielding. A reused caller buffer
   // must not silently rewrite the evidence of an earlier computation.
-  const snapshot=rows.map(row=>({...row}));
+  const snapshot=rows.map(captureQuote);
   const enqueuedAt=clock();
   const receipts=snapshot.map(q=>q.receivedAt).filter(t=>Number.isSafeInteger(t)&&t>0&&t<=enqueuedAt);
   const sources=snapshot.map(q=>q.quoteAt).filter(t=>Number.isSafeInteger(t)&&t>0&&t<=enqueuedAt);
@@ -370,7 +400,9 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    const first=primary?.seen.get(code),priorStage=staged.get(code);
    const newerThan=q=>Number.isSafeInteger(q?.quoteAt)&&q.quoteAt>0&&Number.isSafeInteger(row?.quoteAt)&&
     row.quoteAt>q.quoteAt&&row.receivedAt>=row.quoteAt&&row.receivedAt<=at&&baseQuoteEligibility(row,at).eligible;
-   const disputed=conflict(row)||(conflict(first)&&!newerThan(first))||
+   const bound=sameTick(priorStage?.q,row);
+   const disputed=conflict(row)||(first&&!sameTick(first,row)&&contradicts(first,row,at))||
+    (!bound&&contradicts(priorStage?.q,row,at))||(conflict(first)&&!newerThan(first))||
     (priorStage?.disputed&&!newerThan(priorStage));
    if(scoped&&disputed)disputedSpeeds.add(code);
    if(base&&scoped&&row&&!disputed){
@@ -452,7 +484,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    // denominator. Raw all-row counters above are retained for diagnosis.
    if(scoped)scoped[disputed?'conflict':quality]++;
    const saved=staged.get(code);
-   const usable=!disputed&&saved&&saved.at<=at&&sameTick(saved.q,row)&&retainableQuote(row);
+   const usable=!disputed&&saved&&saved.at<=at&&bound&&retainableQuote(row);
    if(movement?.candidate(row)){
     const m=result.movement;
     m.candidates++;

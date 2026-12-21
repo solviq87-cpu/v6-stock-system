@@ -2676,6 +2676,18 @@ def build():
                     and all(k in r['display'] for k in ('3347100','3347000')) for r in d160['checks']),
             '同一时点冲突拒绝或切股回执缺失')
     partial['MD12']=file160
+    file206,d206=receipt('batch206')
+    raw206,control206=d206['original'],d206['negativeControl']
+    require(d206['live'] is False and d206['day']==d205['day']
+            and raw206['version']==c197['stockSnapshotVersion']!=control206['version']
+            and raw206['roster']==control206['roster']==d194['reads'][-1]['publicationCoverage']['rosterSha256']
+            and raw206['assessed']==5582 and control206['assessed']==5580
+            and raw206['quality']['conflict']==raw206['duplicates']==0
+            and control206['quality']['conflict']==control206['quality']['duplicate']==control206['duplicates']==1
+            and len(d206['repeated'])==14 and len({r['code'] for r in d206['repeated']})==8
+            and all(len(set(r['receipts']))>=2 and min(r['receipts'])>=r['quoteAt'] and r['price']>0
+                    for r in d206['repeated']),'同刻重复回执与隔离对照不符')
+    partial.update(dict.fromkeys(['MD07','MD12'],file206))
     partial['MD10'],start176=receipt('start176')
     lock176,restart176=start176['previousLock'],start176['restart']
     require(lock176['legacyBytes']==0 and lock176['exclusiveWriteLease'] and lock176['preserved']
