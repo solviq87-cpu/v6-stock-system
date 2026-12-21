@@ -342,7 +342,7 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeInputs,closeMe
    closeIndex:paired&&!marketContext?.indices?retained.benchmark:null});
   if(statements)research36.pipeline.statements=statements;
   const synthesis=automaticSynthesis(decision,research36,input.stock.features,day);
-  return {revision:snapshot.revision,observationHash,raw:{synthesis,symbol,name:stock.name||symbol,source,provider:stock.provider,tradeDate:date,requestedDay:day,asOf,stock,
+  return {revision:snapshot.revision,observationHash,raw:{observationHash,synthesis,symbol,name:stock.name||symbol,source,provider:stock.provider,tradeDate:date,requestedDay:day,asOf,stock,
    observations:currentMeasures(stock),publicReview:publicReview?.(symbol,date,clock())||null,history,historyAudit,tradeDates,publicContext,systems:decision.systems,patternReadout:decision.patternReadout,research36,
    knowledgeContext:{...(workspace?.knowledge??workspaceKnowledge(null,{symbol,provider:stock.provider,date,asOf})),asOf:snapshot.capturedAt,scope:'original-index-known-at-original-decision-and-valid-at-snapshot-cutoff'},canTrade:false}};
  }

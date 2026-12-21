@@ -210,7 +210,8 @@ function renderReport(result,ctx,includeRules=true){
   if(r.mode==='independent-research'&&r.systems?.fourteen?.coverage){
     const {fourteen,bazi,python,gpt}=r.systems,c=fourteen.coverage;
     el.append(box('四套规则独立核对','不合并评分，不改变原排名。未知条件不按失败计。',
-      facts([['十四条件已知',val(c.known)+' / '+val(c.total)],['满足',c.passed],['未满足',c.failed],['未知',c.unknown],
+      facts([['导入证券',r.identity?.symbol??'未提供'],['交易日',r.identity?.date??'未提供'],
+        ['身份未齐的输入',r.identity?.unbound?.join('、')||'仍需核对独立来源'],['十四条件已知',val(c.known)+' / '+val(c.total)],['满足',c.passed],['未满足',c.failed],['未知',c.unknown],
         ['八字',bazi?.reason??bazi?.verdict],['Python',python?.reason??python?.verdict]]),
       dataTable([['原条件',x=>x.label],['状态',x=>({pass:'满足',fail:'未满足',unknown:'未知'})[x.status]??x.status],
         ['观测值',x=>x.observed&&typeof x.observed==='object'?evidenceTree(x.observed):x.observed??'未知'],
@@ -691,10 +692,32 @@ function validateRuleClose(data,symbol,date,scope='market-close'){
 }
 function strategies(ctx){
   const root=n('div',undefined,'fy-stack fy-strategy-workbenches'),imported=importEvidence('四套策略的独立输入',256*1024);
-  const four=workbench(ctx,'规则交叉检验','打开后显示最近封存的四套规则依据，可重新对照。',[imported.element]);
-  four.action('对照四套规则',async()=>{if(imported.chosen())return request(ctx,'/api/research/rule-comparison',await imported.read());const x=await readAutomatic(ctx);return {result:{...automaticSummary(x),systems:x.systems,asOf:x.asOf,synthesis:x.synthesis,inputHash:x.research36.inputHash,configHash:x.research36.configHash}};},{kind:'primary',archive:'systems'});
+  const code=symbolInput(ctx),readSelected=()=>readAutomatic(ctx,symbolValue(code,true)||undefined);
+  function selection(x){
+    const summary=automaticSummary(x);
+    if(x.stock.observedAt)summary.note+=' · 采集 '+clock(x.stock.observedAt);
+    if(x.stock.priceBasis==='unadjusted')summary.note+=' · 未复权';
+    if(x.observationHash)summary.note+=' · 观测 '+x.observationHash.slice(0,16);
+    return summary;
+  }
+  const four=workbench(ctx,'规则交叉检验','默认读取最近封存的依据。重新对照使用战法实验台的研究股票，导入时使用文件内标的。',[imported.element]);
+  four.action('对照四套规则',async({signal,current})=>{
+    if(imported.chosen()){
+      const payload=await imported.read();
+      if(!current())throw Error('输入已变化，请重新对照。');
+      const receipt=await request(ctx,'/api/research/rule-comparison',payload,signal);
+      const r=receipt.analysis;
+      if(receipt.verifiedLive!==false||r?.mode!=='independent-research'||r.rankingModified!==false||
+         !r.identity||[payload.symbol,payload.code].some(v=>v!=null&&v!==r.identity.symbol)||
+         [payload.date,payload.tradeDate].some(v=>v!=null&&v!==r.identity.date))
+        throw Error('对照回执与导入标的、交易日或独立研究范围不符。');
+      return receipt;
+    }
+    const x=await readSelected();
+    return {result:{...selection(x),systems:x.systems,asOf:x.asOf,synthesis:x.synthesis,inputHash:x.research36.inputHash,configHash:x.research36.configHash}};
+  },{kind:'primary',archive:'systems',query:true,clearOnRead:true});
   root.append(four.body);
-  const code=symbolInput(ctx),file=importEvidence('可选：36 项规则证据',256*1024),catalog=n('div',undefined,'fy-grid');let config={};
+  const file=importEvidence('可选：36 项规则证据',256*1024),catalog=n('div',undefined,'fy-grid');let config={};
   const closeDate=ctx.readOnlyPreview&&ctx.canEdit?input('date',String(ctx.state?.snapshotDay||'').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3')):null;
   const inputs=[field('研究股票',code)];
   if(closeDate)inputs.push(field('收盘复核日期',closeDate));
@@ -703,7 +726,7 @@ function strategies(ctx){
     '按原规则只读核对。需导入证据或自定义参数时，请在编辑工作区重新选择标的和资料。':
     '修改本次研究阈值与权重，保留生产参数。缺少证据的条件保持未知。',inputs);
   study.body.insertBefore(catalog,study.actions);
-  study.action('当前标的规则结果',async()=>{const x=await readAutomatic(ctx,symbolValue(code,true)||undefined);return {result:{...x.research36,symbol:x.symbol,provider:x.provider,tradeDate:x.tradeDate,patternReadout:x.patternReadout,synthesis:x.synthesis}};},{archive:'rules36'});
+  study.action('当前标的规则结果',async()=>{const x=await readSelected();return {result:{...x.research36,note:selection(x).note,symbol:x.symbol,provider:x.provider,tradeDate:x.tradeDate,patternReadout:x.patternReadout,synthesis:x.synthesis}};},{archive:'rules36'});
   if(closeDate)study.action('核对收盘规则',async()=>{
     const symbol=symbolValue(code),date=closeDate.value;
     if(!date)throw Error('请选择已收盘的交易日。');
@@ -786,14 +809,18 @@ function strategies(ctx){
   },{clearOnRead:true}));
   }
   root.append(study.body);
-  const factors=importEvidence('公开因子输入'),factor=workbench(ctx,'因子与研究代理','展示已有量价因子证据，可按需重新计算。',[factors.element]);
+  const factors=importEvidence('公开因子输入'),factor=workbench(ctx,'因子与研究代理','读取战法实验台的研究股票。导入计算时使用文件内标的。',[factors.element]);
   factor.action('读取代理状态',()=>request(ctx,'/api/research/agent-status'),agentStatusOptions(ctx));
   // Switching into this workspace only reads the existing server observation.
   // Explicit factor calculations, including imported evidence, remain available
   // on the original button and use the original bounded research endpoint.
-  factor.action('读取当前因子依据',async()=>{const x=await readAutomatic(ctx);return {result:{...automaticSummary(x),note:'已读取原始观察；点击计算公开因子执行一次研究计算'}};},{archive:'factors'});
+  for(const event of ['input','change'])code.addEventListener(event,()=>{
+    four.invalidate();
+    factor.invalidate();
+  });
+  factor.action('读取当前因子依据',async()=>({result:selection(await readSelected())}),{archive:'factors',clearOnRead:true});
   factor.action('计算公开因子',async({signal,current})=>{
-    const imported=factors.chosen(),x=imported?null:await readAutomatic(ctx);
+    const imported=factors.chosen(),x=imported?null:await readSelected();
     const payload=imported?await factors.read():{schemaVersion:1,asOf:x.tradeDate,observedAt:x.asOf,tradingDates:x.tradeDates,stocks:[x.stock]};
     const {schemaVersion,asOf,observedAt,tradingDates,stocks}=payload;
     const bytes=new TextEncoder().encode(JSON.stringify({schemaVersion,asOf,observedAt,tradingDates,stocks}));
@@ -813,7 +840,11 @@ function strategies(ctx){
          row.factors.some((f,j)=>f.id!==r.catalog[j].id||f.value!==row.values?.[f.id]||
            !(f.status==='available'?Number.isFinite(f.value):f.status==='unavailable'&&f.value===null&&f.reasons?.length))))
       throw Error('因子回执与本次证券、日期或输入不符，已停止展示。');
-    const original=x?automaticSummary(x):{};
+    const original=x?selection(x):{};
+    if(x&&r.observations.some(row=>row.status!=='available')){
+      if(x.stock.priceBasis==='unadjusted')original.note+='。需提供截至研究时点的复权价格、调整后成交量及其版本。';
+      if(x.stock.bars.slice(-20).every(bar=>bar.amount==null))original.note+='近20根日线缺少实报成交额，不用收盘价乘成交量估算。';
+    }
     // Bind the preflight to this explicit calculation. It is not proof of
     // inference or out-of-sample validation and cannot change factor values.
     let runtime=null;

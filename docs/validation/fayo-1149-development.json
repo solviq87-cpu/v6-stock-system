@@ -40,9 +40,9 @@
   "exclusiveCounts": {
     "正式签收": 633,
     "候选完成": 318,
-    "已完成开发、等待集成": 106,
+    "已完成开发、等待集成": 108,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 100,
+    "仍需实际开发": 98,
     "外部条件阻断": 64
   },
   "states": {
@@ -54,9 +54,9 @@
   },
   "counts": {
     "已完成开发及验证": 951,
-    "已完成开发、等待集成": 106,
+    "已完成开发、等待集成": 108,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 100,
+    "仍需实际开发": 98,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -64,6 +64,7 @@
       "integration": [
         "C22",
         "C23",
+        "FN093",
         "FN103",
         "FN104",
         "FN106",
@@ -104,7 +105,6 @@
         "51.d",
         "53.e",
         "C37",
-        "FN093",
         "FN095",
         "FN096",
         "FN099",
@@ -182,6 +182,7 @@
     },
     "04 技术指标、六大形态、十四条件及36规则": {
       "integration": [
+        "FN115",
         "SYS06",
         "STR01"
       ],
@@ -192,7 +193,6 @@
         "31.a",
         "31.b",
         "32.j",
-        "FN115",
         "STR05"
       ]
     },
@@ -3748,7 +3748,8 @@
       "proof": "fayo-1149-native-factors.json",
       "state": 1,
       "basis": "冻结双宽进入工作台，编辑显式计算两股，逐股列出八项缺失。模型未启用，无样本外报告。观看隐藏操作，真机另验。",
-      "agentAuthorityProof": "fayo-1149-agent-authority.json"
+      "agentAuthorityProof": "fayo-1149-agent-authority.json",
+      "sharedObservationProof": "fayo-1149-shared-observation.json"
     },
     {
       "id": "C22",
@@ -4724,8 +4725,9 @@
       "id": "FN093",
       "signed": false,
       "reviewProof": "fayo-1149-factors-scope.json",
-      "state": 4,
-      "basis": "307 原号"
+      "state": 2,
+      "basis": "战法台同股原档双宽实算，四项因子未证实调整版本，不能以估算替代实报成交额。待带时点的价格与量复权版本、实报成交额同日集成及真机。",
+      "sharedObservationProof": "fayo-1149-shared-observation.json"
     },
     {
       "id": "FN094",
@@ -4932,8 +4934,9 @@
     {
       "id": "FN115",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "state": 2,
+      "basis": "双宽实际切股及独立导入，跨日拒绝，来源不齐不作完整对照。待同股同日完整十四条件、八字、GPT与Python独立输入及真机。",
+      "sharedObservationProof": "fayo-1149-shared-observation.json"
     },
     {
       "id": "FN116",

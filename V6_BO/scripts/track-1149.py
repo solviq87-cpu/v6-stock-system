@@ -3683,6 +3683,10 @@ def build():
             status, reason = 0, '编辑刷新后同股扫描。腾讯新取与重试、同花顺长窗复用、杉杉股份末日对照独立新浪不复权原档，差异阻断发布。仅核本动作，无实时或全量持久化承诺。'
         elif k in ('51.a','51.b','51.c','51.d','FN096'):
             status,reason=3,'原完整实验双宽逐项展示 54 个策略。600884 新浪未复权 120 日均为后取，缺共同可判窗口、历史状态、同基准及可成交依据，禁止用自报条件排名。'
+        elif k=='FN093':
+            status,reason=1,'战法台同股原档双宽实算，四项因子未证实调整版本，不能以估算替代实报成交额。待带时点的价格与量复权版本、实报成交额同日集成及真机。'
+        elif k=='FN115':
+            status,reason=1,'双宽实际切股及独立导入，跨日拒绝，来源不齐不作完整对照。待同股同日完整十四条件、八字、GPT与Python独立输入及真机。'
         elif k=='FN111':
             status,reason=1,'观测市场环境原入口双宽核对真实收盘档与显式导入。时点变更与混传拒绝，过期判定为零合格。待自然盘同名册、独立评分、源时点和真机集成。'
         elif k=='FN112':
@@ -4686,6 +4690,22 @@ def build():
     for item in result:
         if item['id'] in ('C01','C12','FD001','FD002','FD003','FD004','FD005','FD006','FD007'):
             item['diagnosticFieldProof']=[diagnostic_file,page_file,source_file]
+    shared_file,shared=receipt('shared-observation')
+    require(shared['entry']=='C21' and shared['physicalDevice'] is False
+            and all(shared[k]==clock_view[k] for k in ('code','day','observedAt','rawHash','observationHash'))
+            and len({v['batchSha256'] for v in shared['views'] if len(v['batchSha256'])==64})==1 and shared['views'][0]['batchSha256']==shared['views'][-1]['batchSha256']
+            and [v['width'] for v in shared['views']]==[1440,390], 'C21、C30 原始观测不符')
+    for view in shared['views']:
+        require(view['reads']==view['posts']==1 and view['cleared']==3 and view['viewerLocked']
+                and view['crossDayRejected'] and view['imported']==dict(symbol=shared['code'],date=shared['day'],
+                    unbound=['gpt','python'],status='incomplete-identity',verifiedLive=False)
+                and [(r['id'],r['known'],r['total']) for r in view['systems'] if r['verdict']=='unknown']
+                    ==[('fourteen',5,14),('bazi',1,4),('gpt',0,15),('python',0,1)]
+                and view['missing']==dict.fromkeys(('qlib_cord20','qlib_vsumd20','qlib_wvma20','amihud_illiq20_rmb'),
+                    ['SOURCE_METADATA_REQUIRED']), 'C21 归档共享、切股、独立输入或因子缺证状态异常')
+    for item in result:
+        if item['id'] in ('C21','FN093','FN115'):
+            item['sharedObservationProof']=shared_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,
