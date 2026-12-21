@@ -24,6 +24,15 @@ def verify(browser,base,password,root):
             assert not receipt['hasMore'] and receipt['items']
             panel=page.locator('[data-close-scan="'+kind+'"]').first
             expect(panel).to_contain_text(meta['snapshotId'],timeout=16000)
+            for layer in (meta,receipt,receipt['scan']):
+                assert layer['completeForScope'] is False and layer['fullMarketVerified'] is False
+                assert layer['knownAt' if layer is not receipt else 'asOf']==meta['knownAt']
+            c=meta['counts']
+            assert c['missingHistory']>0 and c['roster']==c['observed']+c['unobserved']
+            facts=panel.locator('p').first
+            expect(facts).to_be_visible()
+            expect(facts).to_contain_text(f"行情 {c['observed']}/{c['roster']} · 日线通过 {c['evaluated']} · 缺失 {c['missingHistory']}")
+            expect(facts).to_contain_text('只读，未完成全市场认证')
             rows=panel.locator('[data-close-code]')
             expect(rows).to_have_count(receipt['count'])
             checked=[]
@@ -55,12 +64,12 @@ def verify(browser,base,password,root):
                 checked.append(dict(code=row['code'],price=row['price'],score=row['score'],historyHash=hashlib.sha256(bars).hexdigest(),
                                     hit=[int(x['id']) for x in row['hit']],unknown=row['unknown']))
             print(role,kind,len(checked),flush=True)
-            results.append(dict(role=role,width=page.viewport_size['width'],kind=kind,rows=checked))
+            results.append(dict(role=role,width=page.viewport_size['width'],kind=kind,rows=checked,scopeText=facts.inner_text(),completeForScope=receipt["completeForScope"],asOf=receipt["asOf"]))
     assert not events.read_text()
     files=sorted(Path(os.environ['V6_CLOSE_HISTORY_DIR']).glob('*.json'))
     originals={f.stem:hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
     return dict(day=day,historyFiles=originals,rawHash=hashlib.sha256(raw).hexdigest(),snapshot=meta['snapshotId'],counts=meta['counts'],
-                rules=meta['ruleCoverage'],views=results,historicalOnly=True,completeForScope=False,physicalDevice=False,pushCalls=0)
+                rules=meta['ruleCoverage'],views=results,historicalOnly=meta["historicalOnly"],completeForScope=meta["completeForScope"],physicalDevice=False,pushCalls=0)
 
 if __name__=='__main__':
     main(verify,prepare)

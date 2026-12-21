@@ -14,7 +14,8 @@ function completedHistory(k,code,provider,day,now=Date.now()){
   k.adjust==='qfq'&&dailySecurityIdentity(k,code)==='matched'&&dailyKlineMetadataValid(k,{expectedBasis:'qfq'})&&
   dailyProviderRowsValid(k.rows,now)&&dailyKlineResearchEvidenceValid(k,{observedAt:k.receivedAt,now}));
 }
-async function prepare(directory,day,dest,provider='ths',scope='all',em=require('../em'),inspect=false){
+async function prepare(directory,day,dest,provider='ths',scope='all',em=require('../em'),inspect=false,limit=null){
+ if(limit!==null&&(!Number.isSafeInteger(limit)||limit<1||limit>256))throw Error('单批上限须为 1 至 256 的整数');
  if(!['all','eligible'].includes(scope)||!isAShareCalendarDate(day)||!['ths','tx','em'].includes(provider))throw Error('日期或日线供应商无效');
  const now=Date.now();
  if(!assessDailyBarFinality(day,{observedAt:now,now}).usable)throw Error('不能提前采集尚未完成的交易日日线');
@@ -42,6 +43,10 @@ async function prepare(directory,day,dest,provider='ths',scope='all',em=require(
   result.retained++;
  }
  if(inspect)return {...result,inspect:true,remaining:queue.length};
+ // Count attempted symbols, including failed calls. Never discard the deferred tail.
+ const deferred=limit===null?0:Math.max(0,queue.length-limit);
+ queue.length-=deferred;
+ if(limit!==null)Object.assign(result,{limit,deferred});
  let streak=0;
  async function worker(){
   while(queue.length&&!result.paused){
@@ -69,15 +74,15 @@ async function prepare(directory,day,dest,provider='ths',scope='all',em=require(
     if(result.examples.length<12)result.examples.push({code,reason});
     if(++streak>=8){result.paused=true;result.pauseReason??='consecutive-failures';}
    }
-   await new Promise(resolve=>setTimeout(resolve,200));
+   await new Promise(resolve=>setTimeout(resolve,limit===null?200:500));
   }
  }
- const jobs=await Promise.allSettled(Array.from({length:4},async()=>{
+ const jobs=await Promise.allSettled(Array.from({length:limit===null?4:1},async()=>{
   try{await worker();}catch(error){result.paused=true;throw error;}
  }));
  const failure=jobs.find(job=>job.status==='rejected');
  if(failure)throw failure.reason;
- return {...result,remaining:queue.length};
+ return {...result,remaining:queue.length+deferred};
 }
 module.exports={prescreen,prepare,completedHistory};
 async function collectTurnover(directory,day,dest,...symbols){
@@ -86,7 +91,10 @@ async function collectTurnover(directory,day,dest,...symbols){
  if(!context||!symbols.length||symbols.length>50||new Set(symbols).size!==symbols.length)throw Error('请提供收盘名册和 1 至 50 个冲突代码');
  return require('../src/core/close-turnover-check').collect(dest,day,context.rosterCodes,symbols);
 }
-if(require.main===module)(process.argv[2]==='--inspect'?
+// --batch LIMIT DIRECTORY DAY DEST PROVIDER [SCOPE] is one resumable pass.
+if(require.main===module)(process.argv[2]==='--batch'?
+ prepare(process.argv[4],process.argv[5],process.argv[6],process.argv[7],process.argv[8],undefined,false,Number(process.argv[3])):
+ process.argv[2]==='--inspect'?
  prepare(process.argv[3],process.argv[4],process.argv[5],process.argv[6],process.argv[7],{},true):
  process.argv[2]==='--context'?
  require('../src/core/close-stock-context').collectContext(...process.argv.slice(3)):

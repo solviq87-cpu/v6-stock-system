@@ -3318,6 +3318,28 @@ def build():
     for item in result:
         if item['id'] in ('C03','FD176'):
             item['partialScanProof']=partial_file
+    extended_file,extended=receipt('close-extended')
+    ec=extended['counts']
+    require(extended['rawHash']==positive['rawHash'] and extended['day']==positive['day']
+            and extended['snapshot']!=positive['snapshot'] and extended['completeForScope'] is False
+            and extended['historicalOnly'] is True and extended['physicalDevice'] is False and extended['pushCalls']==0
+            and positive['historyFiles'].items()<=extended['historyFiles'].items() and len(extended['historyFiles'])==31
+            and ec['observed']==coverage['observed'] and ec['missingHistory']==3001 and ec['evaluated']==30
+            and ec['matched']==14 and ec['scored']==29 and len(extended['rules'])==6
+            and all(r['hits']+r['misses']+r['unknown']==30 for r in extended['rules'])
+            and len({v['asOf'] for v in extended['views']})==1,'批量补读改变原件或范围不符')
+    for kind,total in [('matches',14),('scores',29)]:
+        views=[v for v in extended['views'] if v['kind']==kind]
+        require(len(views)==2 and {(v['role'],v['width']) for v in views}=={('edit',1440),('view',390)}
+                and all(v['completeForScope'] is False and '日线通过 30 · 缺失 3001' in v['scopeText']
+                        and '只读，未完成全市场认证' in v['scopeText'] for v in views)
+                and views[0]['rows']==views[1]['rows'] and len(views[0]['rows'])==total
+                and len({r['code'] for r in views[0]['rows']})==total
+                and all(extended['historyFiles'][r['code']]==r['historyHash'] for r in views[0]['rows']),
+                '批量补读页面范围或原件不符')
+    for item in result:
+        if item['id'] in ('C03','FD176'):
+            item['extendedScanProof']=extended_file
     board_file,board_case=receipt('pool-receipts')
     require(board_case['roster']==capital_case['roster'] and board_case['sourceDay']==capital_case['day']
             and board_case['physicalDevice'] is False and board_case['pushCalls']==0

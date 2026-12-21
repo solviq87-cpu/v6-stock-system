@@ -147,8 +147,9 @@ export function checkedPage(path,meta,p,offset=0){
  const kind=routes.get(path),ranked=kind==='scores',c=meta.counts,total=ranked?c.scored:c.matched;
  const end=Math.min(offset+50,total),cursor=end<total?kind+'-'+meta.snapshotId+'-'+end:null;
  if(!kind||p?.kind!==kind||!safe(meta)||!safe(p)||!safe(p.scan)||p.ok!==true||p.source!=='dated-close-scan'||
-    p.scope!==(ranked?'prescreen-score-stock':'close-quant-six-rules')||p.completeForScope!==false||
-    p.fullMarketVerified!==false||p.snapshotId!==meta.snapshotId||p.scan.snapshotId!==meta.snapshotId||
+    p.scope!==(ranked?'prescreen-score-stock':'close-quant-six-rules')||
+    [meta,p,p.scan].some(v=>v.completeForScope!==false||v.fullMarketVerified!==false)||
+    p.scan.knownAt!==meta.knownAt||p.snapshotId!==meta.snapshotId||p.scan.snapshotId!==meta.snapshotId||
     (meta.market&&Object.keys(meta.market).some(key=>p.scan.market?.[key]!==meta.market[key]))||
     p.scan.day!==meta.day||p.snapshotDay!==(kind==='quant'?meta.day.replaceAll('-',''):meta.day)||
     p.asOf!==meta.knownAt||!Number.isSafeInteger(p.asOf)||p.asOf>Date.now()||

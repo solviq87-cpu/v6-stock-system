@@ -43,6 +43,12 @@ test('score and match cursors cannot cross scopes or generations',async()=>{
   evaluated:51,scored:51,prescreened:51,matched:51,outsideBoard:0,excludedByPolicy:0,invalidHistory:0,missingHistory:0,missingCapital:0}};
  const meta=summary(scan),path='/api/v6/matches',first=page(scan,'matches');
  assert.equal(checkedPage(path,meta,first).items[0].score,20);
+ for(const key of ['completeForScope','fullMarketVerified'])for(const value of [true,0,null,undefined,'false']){
+  assert.throws(()=>checkedPage(path,{...meta,[key]:value},first));
+  assert.throws(()=>checkedPage(path,meta,{...first,scan:{...first.scan,[key]:value}}));
+  assert.throws(()=>checkedPage(path,meta,{...first,[key]:value}));
+ }
+ assert.throws(()=>checkedPage(path,meta,{...first,scan:{...first.scan,knownAt:at-1}}));
  assert.equal(page(scan,'scores').items[0].score,50);
  assert.equal(page(scan,'scores',50,first.nextCursor).ok,false);
  assert.equal(page({...scan,snapshotId:'b'.repeat(24)},'matches',50,first.nextCursor).ok,false);

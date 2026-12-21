@@ -3182,6 +3182,7 @@
       ],
       "closeInputGapProof": "fayo-1149-close-input-gap.json",
       "partialScanProof": "fayo-1149-close-partial.json",
+      "extendedScanProof": "fayo-1149-close-extended.json",
       "poolReceiptProof": "fayo-1149-pool-receipts.json"
     },
     {
@@ -6210,6 +6211,7 @@
         "C03 invalid"
       ],
       "partialScanProof": "fayo-1149-close-partial.json",
+      "extendedScanProof": "fayo-1149-close-extended.json",
       "poolReceiptProof": "fayo-1149-pool-receipts.json"
     },
     {

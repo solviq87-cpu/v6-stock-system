@@ -610,6 +610,9 @@ test('scan intake validates the whole archive before dispatch and reports bounde
  save({...series(),code:'600019',receivedAt:at('15:11:00')});
  assert.equal((await run(true)).remaining,19);
  assert.equal(calls,0);
+ const batch=limit=>prepare(dir,day,dir,'em','all',em,false,limit);
+ for(const limit of [0,-1,1.5,257,NaN])await assert.rejects(batch(limit),/单批上限/);
+ assert.equal(calls,0);
  const r=await run(false);
  assert.equal(r.retained,1);
  assert.equal(r.pauseReason,'restricted');
@@ -622,6 +625,18 @@ test('scan intake validates the whole archive before dispatch and reports bounde
  const stale=await run(false);
  assert.equal(stale.pauseReason,'consecutive-failures');
  assert.equal(stale.failures['wrong-day'],stale.missing);
+ const seen=[];
+ em.fetchKlineEM=async code=>{
+  seen.push(code);
+  if(code==='600001')throw Object.assign(Error('private'),{status:429});
+  return {...series(),code,receivedAt:at('15:11:00')};
+ };
+ const first=await batch(1);
+ assert.deepEqual([first.retained,first.received,first.remaining,first.deferred],[1,1,18,18]);
+ const next=await batch(3);
+ assert.deepEqual(seen,['600000','600001']);
+ assert.deepEqual([next.retained,next.missing,next.remaining,next.deferred,next.pauseReason],[2,1,17,15,'restricted']);
+ assert.equal((await run(true)).remaining,18);
  assert.ok(stale.missing>=8&&stale.missing<=11&&stale.examples.length<=12);
 });
 
