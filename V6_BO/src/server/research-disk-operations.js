@@ -28,7 +28,7 @@ function snapshotInputs(codes,klines,receipts){
   }
   if(!dailyEvidenceAvailable(k,k.receivedAt??k.observedAt))return {code,invalid:true};
   const snapshot={};
-  for(const key of ['code','symbol','market','exchange','name','rows','adjust','adjustment','priceBasis','frequency','period','volumeUnit','sharesPerLot','volumeStatus','volumeUnitConflict',
+  for(const key of ['code','symbol','market','exchange','name','rows','adjust','adjustment','priceBasis','frequency','period','volumeUnit','sharesPerLot','volumeStatus','volumeUnitConflict','isST','suspended','tradable','provider',
    'complete','finalized','observedAt','receivedAt','source','src','origin'])if(k[key]!==undefined)snapshot[key]=k[key];
   if(k.priceAdjustment!==undefined)snapshot.priceAdjustment={mode:k.priceAdjustment?.mode};
   if(k.feed!==undefined)snapshot.feed=Object.fromEntries(['source','symbol','code','market','exchange'].filter(key=>k.feed?.[key]!==undefined).map(key=>[key,k.feed[key]]));

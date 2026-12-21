@@ -4809,6 +4809,7 @@
         "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
       ],
       "historyVolumeProof": "fayo-1149-history-volume.json",
+      "historyClockConflictProof": "fayo-1149-history-observation-conflict.json",
       "workerScopeProof": "fayo-1149-cache-workers.json",
       "frozenLedgerProof": "fayo-1149-frozen-cache-ledger.json",
       "scanClockProof": "fayo-1149-scan-clocks.json",
@@ -4850,6 +4851,7 @@
         "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
       ],
       "historyVolumeProof": "fayo-1149-history-volume.json",
+      "historyClockConflictProof": "fayo-1149-history-observation-conflict.json",
       "workerScopeProof": "fayo-1149-cache-workers.json",
       "frozenLedgerProof": "fayo-1149-frozen-cache-ledger.json",
       "scanClockProof": "fayo-1149-scan-clocks.json",
@@ -9366,7 +9368,8 @@
       "closingLookupEvidence": "fayo-1149-closing-reference.json",
       "historyWindowProof": "fayo-1149-history-window.json",
       "historyConflictProof": "fayo-1149-history-conflict.json",
-      "historyVolumeProof": "fayo-1149-history-volume.json"
+      "historyVolumeProof": "fayo-1149-history-volume.json",
+      "historyClockConflictProof": "fayo-1149-history-observation-conflict.json"
     },
     {
       "id": "MD15",
@@ -9445,7 +9448,8 @@
         "fayo-1149-linked-observation.json",
         "fayo-1149-volume-pass.json"
       ],
-      "historyVolumeProof": "fayo-1149-history-volume.json"
+      "historyVolumeProof": "fayo-1149-history-volume.json",
+      "historyClockConflictProof": "fayo-1149-history-observation-conflict.json"
     },
     {
       "id": "MD22",

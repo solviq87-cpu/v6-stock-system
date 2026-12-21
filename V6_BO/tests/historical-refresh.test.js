@@ -203,3 +203,23 @@ test('only a reported closing print can be checked against an independent raw ar
  assert.equal(compareOriginalClose(k,{...record,rows:[{...last,volume:10000}]}).matched,false);
  assert.equal(compareOriginalClose(k,{...record,rows:[{...last,close:10.01}]}).matched,false);
 });
+
+test('same receipt cannot change first observations or trading status on refresh or gap fill',async()=>{
+ const code='000001';
+ for(const end of [lastClosed,'2026-12-16']){
+  const original=snapshot(code,120,end);
+  let calls=0;
+  const run=async sources=>(await refreshHistorical({codes:[code],now,isOpen,adapt:adaptCachedKline,
+   readCached:()=>sources,fetchKline:async()=>{calls++;return null;}})).items[0];
+  for(const change of [{firstObservedAt:original.receivedAt},{tradable:false},{priceKnownAt:original.receivedAt}]){
+   const changed=snapshot(code,140,end);
+   Object.assign(changed.rows.at(-3),change);
+   for(const pair of [[original,changed],[changed,original]]){
+    const result=await run(pair);
+    assert.equal(result.cacheConflict,true);
+    assert.deepEqual(result.attempts,[]);
+   }
+  }
+  assert.equal(calls,0);
+ }
+});

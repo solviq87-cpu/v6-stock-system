@@ -19,6 +19,7 @@ def verify(browser,base,password,root):
         tmp.replace(file)
     install(json.dumps(dict(original,rows=original['rows'][-120:])).encode())
     observed=[]
+    faults=[]
     for width,size in [(1440,120),(390,140),(1440,140)]:
         if width==390:
             install(raw)
@@ -33,6 +34,27 @@ def verify(browser,base,password,root):
             with page.expect_response(base+'/api/research/'+path,timeout=25000) as receipt:
                 control.tap() if width==390 else control.click()
             return receipt.value.json()
+        if observed:
+            # Negative control only. No provider bytes or persistent files are altered.
+            fault=json.loads(raw)
+            fault['rows'][-3]['firstObservedAt']=original['receivedAt']
+            altered=json.dumps(fault).encode()
+            install(altered)
+            try:
+                failed=action('明确更新历史K线','history-refresh')
+                assert failed['ok'] and not failed['accepted'] and failed['success']==failed['reused']==0
+                rejected,=failed['rejected']
+                assert rejected['code']==code and '未覆盖原缓存' in rejected['reason']
+                expect(bench).to_contain_text(rejected['reason'])
+                memory=action('内存形态扫描','cache-scan')
+                retained=action('磁盘形态扫描','disk-scan')
+                assert memory['ok'] and retained['ok'] and memory['cacheEvidence']==retained['cacheEvidence']==[evidence]
+                assert memory['result']['screeningFunnel']==retained['result']['screeningFunnel']==result['result']['screeningFunnel']
+                assert file.read_bytes()==altered
+                faults.append(dict(width=width,reason=rejected['reason'],retained=evidence['bars'],
+                                   injected='firstObservedAt',unchangedFunnel=True,scope='temporary copy only'))
+            finally:
+                install(raw)
         res=action('明确更新历史K线','history-refresh')
         assert res['ok'] and res['success']==0 and res['reused']==1 and not res['rejected'],res.get('rejected')
         item,=res['accepted']
@@ -63,7 +85,7 @@ def verify(browser,base,password,root):
         page.close()
     assert file.read_bytes()==raw and not events.read_text()
     return dict(code=code,day=original['rows'][-1]['date'],provider=original['src'],basis=original['adjust'],
-                sha256=hashlib.sha256(raw).hexdigest(),views=observed,unchanged=True,live=False,pushCalls=0)
+                sha256=hashlib.sha256(raw).hexdigest(),views=observed,negativeControls=faults,unchanged=True,live=False,pushCalls=0)
 
 if __name__=='__main__':
     main(verify)

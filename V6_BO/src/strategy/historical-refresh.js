@@ -40,6 +40,16 @@ function hasShortWindowContract(k){
   [row.provider,row.source].every(value=>value==null||value===provider||value===k.src));
 }
 
+// An extension of one receipt may prepend sessions. Preserve all evidence
+// on the shared suffix, including first observations and trading flags.
+function sameReceiptWindow(a,b){
+ const size=Math.min(a.rows.length,b.rows.length);
+ const fields=['src','volumeUnit','sharesPerLot','amountUnit','amountMethod','adjustmentVersion',
+  'isST','suspended','tradable','provider','source',...RECEIPT_FIELDS];
+ return fields.every(key=>a[key]===b[key])&&
+  require('node:util').isDeepStrictEqual(a.rows.slice(-size),b.rows.slice(-size));
+}
+
 function inspectCachedHistory(code,snapshots,dates,adapt,now){
  let prefix=null,hit=null;
  for(const k of snapshots){
@@ -55,13 +65,7 @@ function inspectCachedHistory(code,snapshots,dates,adapt,now){
    if(prior){
     if(k.receivedAt<prior.receivedAt)continue;
     if(k.receivedAt===prior.receivedAt){
-     // A longer copy of one receipt must contain the same suffix. Never
-     // splice providers or hide a changed value behind a larger row count.
-     const size=Math.min(k.rows.length,prior.rows.length);
-     const fields=['date',...OVERLAP_FIELDS,'turnover','pct','rebuilt'];
-     if(['src','volumeUnit','sharesPerLot','amountUnit','amountMethod','adjustmentVersion'].some(key=>k[key]!==prior[key])||
-        !k.rows.slice(-size).every((r,i)=>fields.every(key=>r[key]===prior.rows.at(i-size)[key])))
-      return {conflict:true};
+     if(!sameReceiptWindow(k,prior))return {conflict:true};
      if(k.rows.length<=prior.rows.length)continue;
     }
    }
@@ -72,7 +76,11 @@ function inspectCachedHistory(code,snapshots,dates,adapt,now){
   // The prefix stays historical. Validate it at its original receipt and
   // preserve that receipt on its rows when adding newer evidence.
   if(!adapt(code,k,{cachedAt:k.receivedAt,now:k.receivedAt}).stock)continue;
-  if(!prefix||covered>prefix.covered||covered===prefix.covered&&k.rows.length>prefix.k.rows.length)prefix={k,covered};
+  if(prefix&&covered===prefix.covered&&k.receivedAt===prefix.k.receivedAt&&
+     !sameReceiptWindow(k,prefix.k))return {conflict:true};
+  if(!prefix||covered>prefix.covered||covered===prefix.covered&&
+     (k.receivedAt>prefix.k.receivedAt||k.receivedAt===prefix.k.receivedAt&&k.rows.length>prefix.k.rows.length))
+   prefix={k,covered};
  }
  return {prefix,hit};
 }

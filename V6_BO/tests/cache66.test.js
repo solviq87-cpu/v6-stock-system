@@ -198,3 +198,32 @@ test('same receipt can prepend older sessions only with unchanged source, metada
  assert.throws(()=>write(short),/冲突/);
  assert.equal(read().hash,extended.hash);
 });
+
+test('disk projection preserves latest safety flags and rejects contradictory provider or flag before save',t=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const {snapshotInputs,runDiskOperation}=require('../src/server/research-disk-operations');
+ const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'cache-flags-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ t.mock.method(Date,'now',()=>now);
+ const k={...sample(),adjust:'qfq',provider:'tencent',isST:true,tradable:false};
+ const codes=[k.code],execute=(operation,extra={})=>runDiskOperation({root,codes,operation,...extra},
+  {now,beforeCommit:()=>true,saveScreen:()=>null});
+ const save=()=>execute('save',{entries:snapshotInputs(codes,new Map([[k.code,k]]),new Map([[k.code,now]]))});
+ assert.equal(run(k,false).stock,null);
+ assert.equal(save().saved.length,0);
+ delete k.rows.at(-1).isST;
+ delete k.rows.at(-1).tradable;
+ k.provider='eastmoney';
+ assert.equal(run(k,false).stock,null);
+ assert.equal(save().saved.length,0);
+ k.provider='tencent';
+ k.isST=null;
+ assert.equal(save().saved.length,0);
+ k.isST=true;
+ assert.equal(save().saved.length,1);
+ const disk=execute('scan').result.items[0];
+ const memory=scanUniverse({stocks:[run(k,false).stock],now}).items[0];
+ assert.equal(memory.blockedBySafety,true);
+ assert.equal(disk.blockedBySafety,memory.blockedBySafety);
+ assert.equal(disk.tradable,false);
+});

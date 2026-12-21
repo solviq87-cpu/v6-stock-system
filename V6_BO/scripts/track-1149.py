@@ -4417,12 +4417,19 @@ def build():
                         firstObservations={'sameDay':0,'late':0,'missing':original['rows']})
                     for original,v in zip(history['views'],volume_window['views'])),
             '双端内存、磁盘历史成交量或首次观测证据不符')
+    clock_file,clock_window=receipt('history-observation-conflict')
+    require({k:v for k,v in clock_window.items() if k!='negativeControls'}==volume_window
+            and clock_window['negativeControls']==[
+                dict(width=w,retained=n,injected='firstObservedAt',scope='temporary copy only',
+                     unchangedFunnel=True,reason='同一接收时点的历史缓存不一致，未覆盖原缓存')
+                for w,n in ((390,120),(1440,140))], '历史缓存同刻观测冲突未隔离或恢复后原件不一致')
     for item in result:
         if item['id'] in ('RT073','FN110','MD14'):
             item['historyWindowProof']=history_file
             item['historyConflictProof']=conflict_file
         if item['id'] in ('FN105','FN108','MD14','MD21'):
             item['historyVolumeProof']=history_volume_file
+            item['historyClockConflictProof']=clock_file
     require(raw_close['source']['historyHash']==se['historyHash'] and all(
             v['check']['observationHash']==series['hash'] for v in raw_close['views']),
             '历史刷新不复权原档与同日三源核验不符')

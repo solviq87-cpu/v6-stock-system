@@ -18,11 +18,13 @@ function safeRoot(root) {
   return dir;
 }
 
-// Keep only the original fields used by the K-line adapter's period, basis and
-// observation gates. Other in-memory state does not belong in a disk receipt.
+// Keep only the original fields used by the K-line adapter's period, basis, risk
+// and observation gates. Other in-memory state does not belong in a disk receipt.
 function snapshotMetadata(snapshot){
   const metadata={};
-  for(const key of ['adjust','adjustment','priceBasis','frequency','period','volumeUnit','sharesPerLot','volumeStatus','volumeUnitConflict','complete','finalized','observedAt','receivedAt']){
+  for(const flag of ['isST','suspended','tradable'])
+    if(snapshot[flag]!==undefined&&typeof snapshot[flag]!=='boolean')throw Error('缓存证券状态无效');
+  for(const key of ['adjust','adjustment','priceBasis','frequency','period','volumeUnit','sharesPerLot','volumeStatus','volumeUnitConflict','isST','suspended','tradable','provider','complete','finalized','observedAt','receivedAt']){
     if(snapshot[key]!=null)metadata[key]=snapshot[key];
   }
   if(snapshot.priceAdjustment!=null)metadata.priceAdjustment={mode:snapshot.priceAdjustment?.mode};
