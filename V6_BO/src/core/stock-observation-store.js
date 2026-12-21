@@ -1,4 +1,5 @@
 'use strict';
+const {publishObservation,syncJournal}=require('./observation-publication');
 // Content observations are evidence of receipt, never proof of historical availability.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const MAX_REVISIONS=500,MAX_BARS=500,MAX_BYTES=512*1024,MAX_TOTAL_BYTES=128*1024*1024;
@@ -180,18 +181,17 @@ function retainStockObservation(root,{stock,observedAt,context={}}={},assertCurr
   // in the original chain; ordinary repeat receipts still deduplicate, and a
   // later formal claim cannot erase a known nonstandard classification.
   const newAdverseClass=[...adverseDates].some(date=>state.sampleClasses.get(date)!=='nonstandard');
-  if(last&&!newAdverseClass&&encode(content(next))===encode(content(last.stock)))return {stock:last.stock,changed:false,revision:last.revision,observationHash:last.observationHash,...flags};
+  if(last&&!newAdverseClass&&encode(content(next))===encode(content(last.stock))){
+   syncJournal(dir);
+   return {stock:last.stock,changed:false,revision:last.revision,observationHash:last.observationHash,...flags};
+  }
   if(state.count>=MAX_REVISIONS)throw Error('观察版本达到500上限');
   const recordedAt=Date.now();if(last&&recordedAt<last.recordedAt)throw Error('记录时钟倒退');
   const payload={schemaVersion:1,...flags,identity:id,revision:state.count+1,previousHash:last?.observationHash||null,observedAt,recordedAt,rawStock:raw,stock:next,context:safeContext};
   const observationHash=hash(payload),serialized=encode({...payload,observationHash});
   if(Buffer.byteLength(serialized)>MAX_BYTES||state.totalBytes+Buffer.byteLength(serialized)>MAX_TOTAL_BYTES)throw Error('观察档案超过大小上限');
-  const file=path.join(dir,String(payload.revision).padStart(6,'0')+'.json'),temp=file+'.'+crypto.randomBytes(8).toString('hex')+'.tmp';let fd,conflict=false;
-  try{fd=fs.openSync(temp,'wx',0o600);fs.writeFileSync(fd,serialized);fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;assertCurrent?.();fs.linkSync(temp,file);}
-  catch(e){if(e.code==='EEXIST')conflict=true;else throw e;}
-  finally{if(fd!==undefined)fs.closeSync(fd);try{fs.unlinkSync(temp);}catch(e){if(e.code!=='ENOENT')throw e;}}
-  if(conflict)continue;
-  const d=fs.openSync(dir,'r');try{fs.fsyncSync(d);}finally{fs.closeSync(d);}
+  const file=path.join(dir,String(payload.revision).padStart(6,'0')+'.json');
+  if(!publishObservation(file,serialized,assertCurrent))continue;
   return {stock:next,changed:true,revision:payload.revision,observationHash,...flags};
  }
  throw Error('观察并发发布冲突，请稍后重试');

@@ -2249,6 +2249,14 @@ def build():
                     and r['repeatResolved']==r['matured']==r['pushCalls']==0 for r in d161['rows']),
             '写入中断恢复、已保存结果或幂等重试不符')
     partial['SYS22']=file161
+    partial['SYS10'],queue168=receipt('queue168')
+    q168=queue168['results']
+    require(queue168['controlledReplay'] and queue168['live'] is False and not queue168['queueTriggerCertified']
+            and queue168['viewerDenied'] and queue168['widths']==[390,1440] and queue168['notifications']==0
+            and [(r['exit'],r['pending'],r['completed']) for r in queue168['checkpoints']]==[(71,1,0),(72,0,1),(0,0,1)]
+            and q168['symbol']=='600519' and q168['bars']==120 and q168['restartCaptures']==0
+            and q168['attempts']==q168['revision']==1 and q168['historyHash']=='9e7a68164d58c50a30e4fd3a97debb006c87237108234a1424c949968203d18e',
+            '采集队列中断、恢复或双宽页面证据不符')
     partial['SYS12'],pressure167=receipt('worker167')
     job167=pressure167['worker']
     require(job167['stocks']==100 and job167['bars']==10000 and job167['live'] is False

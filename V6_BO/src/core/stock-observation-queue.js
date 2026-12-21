@@ -1,4 +1,5 @@
 'use strict';
+const {publishObservation,syncJournal}=require('./observation-publication');
 // Durable research intake. Cross-process capture is at-least-once, never delivery proof.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
@@ -125,13 +126,9 @@ function readState(root,appendRefreshes=3){
  }
  if(bytes>MAX_TOTAL_BYTES)throw Error('queue size exceeded');return {base,intentDir,attemptRoot,entries,bytes};
 }
-function atomicPublish(dir,name,record,max){
+function atomicPublish(dir,name,record,max,beforeLink){
  const serialized=encode(record);if(Buffer.byteLength(serialized)>max)throw Error('record size exceeded');
- const file=path.join(dir,name),temp=file+'.'+crypto.randomBytes(8).toString('hex')+'.tmp';let fd;
- try{fd=fs.openSync(temp,'wx',0o600);fs.writeFileSync(fd,serialized);fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;fs.linkSync(temp,file);}
- catch(e){if(e.code==='EEXIST')return false;throw e;}
- finally{if(fd!==undefined)fs.closeSync(fd);try{fs.unlinkSync(temp);}catch(e){if(e.code!=='ENOENT')throw e;}}
- const d=fs.openSync(dir,'r');try{fs.fsyncSync(d);}finally{fs.closeSync(d);}return true;
+ return publishObservation(path.join(dir,name),serialized,beforeLink);
 }
 // Only stable IDs from the existing producers qualify for cross-push reuse.
 // Unclassified references remain visible as unknown, not guessed from message text.
@@ -191,7 +188,12 @@ function enqueueStockObservation(root,input){
   const intent=intakeIntent(input),queuedAt=Date.now();if(intent.decisionAt>queuedAt)throw Error('future decision');const id=hash(intent),triggerKey=stableTriggerKey(intent),blocked=reason=>({queued:false,reused:false,blocked:true,reason,id,...flags});
   const base=privateDir(root,true);privateDir(path.join(base,'intents'),true);privateDir(path.join(base,'attempts'),true);
   for(let retry=0;retry<5;retry++){
-   const state=readState(root),same=state.entries.find(e=>e.event.id===id)||(triggerKey!==null?state.entries.find(e=>stableTriggerKey(e.event.intent)===triggerKey):null);if(same)return {queued:true,id:same.event.id,reused:true,reuseBasis:same.event.id===id?'exact-intent':intent.trigger==='stock-pool-publication'?'security-source-day':'stable-producer-references',blocked:false,...flags};
+   const state=readState(root),same=state.entries.find(e=>e.event.id===id)||(triggerKey!==null?state.entries.find(e=>stableTriggerKey(e.event.intent)===triggerKey):null);
+   if(same){
+    // A previous process may have linked the record but failed its directory flush.
+    syncJournal(state.intentDir);
+    return {queued:true,id:same.event.id,reused:true,reuseBasis:same.event.id===id?'exact-intent':intent.trigger==='stock-pool-publication'?'security-source-day':'stable-producer-references',blocked:false,...flags};
+   }
    if(state.entries.length>=MAX_INTENTS)return blocked('QUEUE_CAPACITY');
    const payload={schemaVersion:1,...flags,id,queueRevision:state.entries.length+1,previousHash:state.entries.at(-1)?.event.recordHash||null,queuedAt,intent},event={...payload,recordHash:hash(payload)},size=Buffer.byteLength(encode(event));
    if(size>MAX_INTENT_BYTES)return blocked('INTENT_TOO_LARGE');if(state.bytes+size>MAX_TOTAL_BYTES)return blocked('QUEUE_BYTES_CAPACITY');
@@ -246,7 +248,12 @@ async function processStockObservationQueue(root,{capture,now=Date.now,maxJobs=1
    const dir=privateDir(path.join(current.attemptRoot,job.id),true);
    if(!allowed())return paused(results);
    if(readClock()===null)return pauseClock();
-   const published=atomicPublish(dir,String(attempt).padStart(6,'0')+'.json',{...payload,resultHash:hash(payload)},MAX_ATTEMPT_BYTES);
+   let revoked=false;
+   let published;
+   try{published=atomicPublish(dir,String(attempt).padStart(6,'0')+'.json',{...payload,resultHash:hash(payload)},MAX_ATTEMPT_BYTES,()=>{
+    if(!allowed()){revoked=true;throw Error('观察授权已撤销');}
+   });}catch(error){if(revoked)return paused(results);throw error;}
+   if(!published)syncJournal(dir);
    current=readState(root);
    const latest=current.entries.find(e=>e.event.id===job.id);results.push({...summaryEntry(latest),published,reused:!published});
   }

@@ -1497,9 +1497,9 @@ function sources(ctx,stockOnly=false){
         n('p',`截至 ${new Date(data.asOf).toLocaleString('zh-CN')} · 仅本实例归档，触发来源未认证，不保证仅执行一次。监控${data.monitorRunning?'运行中':'未运行'}`));
       return block;
     }});
-  // Wait for the first archive read to settle, including an empty or
-  // failed read. Later authority changes must still invalidate the result.
-  workloadButton.hidden=true;
+  // Only the stock-specific view waits for its initial archive read. The
+  // sources workbench has no initial selection and can read counts immediately.
+  workloadButton.hidden=stockOnly;
   capture.body.addEventListener('input',()=>{workloadButton.hidden=false;},{once:true});
   observe(capture,'读取采集和复访队列',()=>request(ctx,'/api/research/stock-observation-status'));root.append(capture.body);
   if(stockOnly)return capture.body;
