@@ -813,7 +813,7 @@ export function renderMarket(route,ctx) {
     if(!log&&(r.signal?.code!==symbol||poolArchiveDate(r.signal.date)!==day||
       [r.sigDay,r.outcome?.signalDay].some(bar=>bar!=null&&poolArchiveDate(bar.date)!==day)||
       r.outcome?.pending===false&&!(poolArchiveDate(r.outcome.date)>day)))throw Error('竞价证据与所选股票或交易日不符');
-    const {arAggregate,arOutcomeBadges,arMinutes}=await import('./auction-review-summary.mjs');
+    const {arAggregate,arOutcomeBadges,arMinutes,arFollowup}=await import('./auction-review-summary.mjs');
     if(!current())return;
     if(log&&(!Array.isArray(r.items)||r.items.length!==r.count||r.items.some(x=>!x?.outcome||!poolArchiveDate(x.date)||!/^\d{6}$/.test(x.code))))throw Error('竞价流水数量或身份待核对');
     if(log&&!r.items.length){
@@ -829,8 +829,8 @@ export function renderMarket(route,ctx) {
       scope==='opening'||scope==='indicative'?' · '+e.source+' · '+format(e.price)+' 元 · 报价 '+dateTime(e.quoteAt)+' · 留档 '+dateTime(e.recordedAt):'');
     };
     const details=log?h('div',{class:'fy-list'},r.items.map(row=>h('div',{class:'fy-item','data-auction-log':row.code},
-     facts(row,row.reviewScope),button('复盘 '+row.code,()=>{code.value=row.code;date.value=poolArchiveDate(row.date);readAuction(false)},'quiet')))):
-     h('div',{},facts(r.signal,r.reviewScope),arMinutes(h,r,dateTime));
+     facts(row,row.reviewScope),arFollowup(h,row,row.followup,dateTime),button('复盘 '+row.code,()=>{code.value=row.code;date.value=poolArchiveDate(row.date);readAuction(false)},'quiet')))):
+     h('div',{},facts(r.signal,r.reviewScope),arFollowup(h,r.signal,r.followup,dateTime,true),arMinutes(h,r,dateTime));
     output.replaceChildren(summary,details,renderEvidence(r));
    }catch(error){if(current())output.textContent=error.message}
   }

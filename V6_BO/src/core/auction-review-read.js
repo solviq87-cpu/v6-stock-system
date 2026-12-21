@@ -102,4 +102,68 @@ function auctionReviewProjection(row,now=Date.now()){
  return result('archived',{minutes,gaps,preClose:Number.isFinite(ticks.preClose)&&ticks.preClose>0?ticks.preClose:null});
 }
 
-module.exports={auctionReviewProjection,auctionReviewScope,auctionReviewQuery,readAuctionArchive,selectAuctionReview};
+function readMatchedPrints(directory,day,wanted,now){
+ const byCode=new Map();
+ if(!directory)return byCode;
+ let rows;
+ try{
+  rows=readBoundedJson(require('node:path').join(directory,day+'.json'),{maxBytes:256*1024,localOnly:true,rejectPublic:true});
+  if(!Array.isArray(rows))throw Error('invalid auction prints');
+ }catch(error){return error.code==='ENOENT'?byCode:null;}
+ const at=Date.parse(day+'T09:25:00+08:00');
+ for(const r of rows){
+  if(!wanted.has(r?.code))continue;
+  const knownAt=r.printKnownAt??r.knownAt;
+  if(byCode.has(r.code)||r.day!==day||r.source!=='腾讯逐笔成交与当日分时'||r.quoteAt!==at||
+     !Number.isSafeInteger(knownAt)||!Number.isSafeInteger(r.knownAt)||knownAt<at||knownAt>r.knownAt||r.knownAt>now||
+     aShareCalendarDate(knownAt)!==day||!Number.isFinite(r.price)||r.price<=0||!Number.isFinite(r.openPct)||
+     !Number.isSafeInteger(r.lots)||r.lots<=0||!Number.isSafeInteger(r.amountYuan)||r.amountYuan<=0||
+     Math.abs(r.amountYuan-r.lots*100*r.price)>100*r.price||!require('./quote-observation-view').retainableQuote(r)){
+    byCode.set(r.code,null);continue;
+  }
+  byCode.set(r.code,{source:r.source,quoteAt:at,knownAt,price:r.price,lots:r.lots,amountYuan:r.amountYuan,openPct:r.openPct});
+ }
+ return byCode;
+}
+
+// A single original full-market publication, never a path, a minute bar,
+// an execution price or an input to next-day performance.
+function auctionFollowups(signals,{stocks,stocksAt:at,stocksVersion:version},now=Date.now(),directory=null){
+ const {baseQuoteEligibility}=require('./quote-observation-view');
+ const wanted=new Set(signals.map(row=>row.code)),index=new Map();
+ const available=Array.isArray(stocks)&&Number.isSafeInteger(at)&&at>0&&at<=now&&
+   typeof version==='string'&&/^[a-f0-9]{64}$/.test(version);
+ if(available)for(const q of stocks){
+  if(wanted.has(q?.code))index.set(q.code,index.has(q.code)?null:q);
+ }
+ const prints=available&&signals.some(r=>r?.auctionSignalEvidence?.phase<3)?
+   readMatchedPrints(directory,aShareCalendarDate(at),wanted,now):new Map();
+ return signals.map(row=>{
+  const scope=auctionReviewScope(row,now);
+  const missing=reason=>({status:'unknown',reason});
+  if(scope==='unknown')return missing('opening-required');
+  const e=row.auctionSignalEvidence,day=auctionDay(row.date).iso;
+  if(!available||aShareCalendarDate(at)!==day)return missing('same-day-required');
+  const indicative=scope==='indicative';
+  const print=indicative?prints?.get(row.code):undefined;
+  if(indicative&&!print)return missing(!prints?'print-unreadable':print===null?'print-conflict':'opening-required');
+  const q=index.get(row.code);
+  if(q===null)return missing('duplicate');
+  if(!q||q.tradeDate!==day||q.quoteSource!==(indicative?'tencent':e.source)||q.priceBasis!=='unadjusted'||
+     q.listingSupplement||q.imported||q.fixture||!baseQuoteEligibility(q,at).screeningEligible)
+    return missing('quote-ineligible');
+  if(q.quoteAt<=e.recordedAt)return missing('before-record');
+  if(q.open!==(print?.price??e.price)||!Number.isFinite(q.preClose)||q.preClose<=0||
+     row.ticks?.preClose!=null&&row.ticks.preClose!==q.preClose)return missing('basis-conflict');
+  const gap=(q.open/q.preClose-1)*100,change=(q.price/q.open-1)*100;
+  if(print&&Math.round(gap*100)/100!==print.openPct)return missing('basis-conflict');
+  if(!Number.isFinite(gap)||!Number.isFinite(change))return missing('basis-conflict');
+  return {status:'historical-observation',code:q.code,day,source:q.quoteSource,priceBasis:q.priceBasis,
+   ...(print?{matchedPrint:print}:{}),availableAt:Math.max(at,print?.knownAt??0),
+   snapshotVersion:version,publishedAt:at,quoteAt:q.quoteAt,receivedAt:q.receivedAt,open:q.open,price:q.price,
+   preClose:q.preClose,openingGapPct:+gap.toFixed(6),fromOpenPct:+change.toFixed(6),
+   direction:q.price<q.open?'below':q.price>q.open?'above':'flat',
+   researchOnly:true,canTrade:false,canNotify:false};
+ });
+}
+module.exports={auctionReviewProjection,auctionReviewScope,auctionReviewQuery,readAuctionArchive,selectAuctionReview,auctionFollowups};

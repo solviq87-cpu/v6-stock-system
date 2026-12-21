@@ -148,3 +148,30 @@ export function arMinutes(h,{signal,reviewScope,minuteArchive:a},dateTime){
     h('tbody',{},rows.map(b=>tr('td',[b.t,b.price,b.high,b.low]))))));
   return box;
 }
+
+export function arFollowup(h,row,f,dateTime,detail=false){
+  if(!f||f.reason==='opening-required')return null;
+  const caption={'print-unreadable':'逐笔留档不可读','print-conflict':'逐笔成交待核对','duplicate':'同批证券重复','before-record':'报价未晚于竞价留档',
+   'basis-conflict':'开盘价或昨收口径冲突','same-day-required':'缺少同日行情批次'};
+  if(f.status!=='historical-observation')return h('p',{},'开盘后观察待核 · '+(caption[f.reason]||'缺同源同口径连续竞价报价'));
+  const e=row.auctionSignalEvidence,print=f.matchedPrint;
+  const opening=print?[1,2].includes(e?.phase)&&f.source==='tencent'&&print.source==='腾讯逐笔成交与当日分时'&&
+    f.open===print.price&&print.quoteAt===Date.parse(f.day+'T09:25:00+08:00')&&
+    Number.isSafeInteger(print.knownAt)&&print.knownAt>=print.quoteAt:
+    e?.phase===3&&f.open===e.price&&f.source===e.source;
+  if(f.code!==row.code||f.day?.replaceAll('-','')!==row.date.replaceAll('-','')||
+     !opening||f.availableAt!==Math.max(f.publishedAt,print?.knownAt??0)||f.availableAt>Date.now()||f.priceBasis!=='unadjusted'||
+     ![f.price,f.open,f.preClose].every(x=>Number.isFinite(x)&&x>0)||
+     ![f.openingGapPct,f.fromOpenPct].every(Number.isFinite)||
+     ![e.recordedAt,f.quoteAt,f.receivedAt,f.publishedAt].every(Number.isSafeInteger)||
+     !(e.recordedAt<f.quoteAt&&f.quoteAt<=f.receivedAt&&f.receivedAt<=f.publishedAt&&f.publishedAt<=Date.now())||
+     !/^[a-f0-9]{64}$/.test(f.snapshotVersion)||f.canNotify!==false||f.canTrade!==false||f.researchOnly!==true)
+    return h('p',{},'开盘后观察与竞价留档不符');
+  return h('div',{'data-auction-followup':f.code},
+    print&&h('p',{},'09:25 成交 '+print.price+' 元 · 逐笔取得 '+dateTime(print.knownAt)),
+    print&&detail&&h('p',{},print.source+' · '+print.lots+' 手 · '+print.amountYuan+' 元 · 合并可知 '+dateTime(f.availableAt)),
+    h('p',{},'历史观察 · '+dateTime(f.quoteAt)+' · '+f.price+' 元 · 较开盘 '+f.fromOpenPct.toFixed(2)+'%'),
+    detail&&h('p',{},'昨收 '+f.preClose+' 元 · 开盘 '+f.open+' 元 · 开盘涨跌幅 '+f.openingGapPct.toFixed(2)+'%'),
+    detail&&h('p',{},f.source+' 不复权 · 接收 '+dateTime(f.receivedAt)+' · 快照 '+dateTime(f.publishedAt)+' · '+f.snapshotVersion.slice(0,12)),
+    detail&&h('p',{},'仅比较单个观察点与开盘价，未判定信号失效或实际收益。'));
+}

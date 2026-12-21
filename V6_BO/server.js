@@ -14465,8 +14465,9 @@ const indexWindowResearch=createIndexWindowResearch({
 const sessionIndices=require('./src/core/session-index-feed').createSessionIndexFeed({
   primary:()=>em.fetchIdxRt(),onUpdate:indices=>{S.idxRt=indices;}
 });
+const auctionObservationDirectory=path.join(__dirname,'data','auction-observations');
 const readAuctionDisplay=require('./src/research/auction-display').createAuctionDisplay({
-  directory:path.join(__dirname,'data','auction-observations'),listingForDay:day=>exchangeRoster.forDay(day),canPersist:()=>!isReplica(),readIndicative:em.fetchAuctionTicks
+  directory:auctionObservationDirectory,listingForDay:day=>exchangeRoster.forDay(day),canPersist:()=>!isReplica(),readIndicative:em.fetchAuctionTicks
 });
 const closingCardSnapshots=require('./src/core/closing-card-snapshot').createClosingCardSnapshot({file:path.join(__dirname,'data','closing-card-snapshots.json'),onError:code=>console.error('[closing-cards] '+code)});
 function marketCardContext(){const session=marketDisplaySession();return {session,sourceDay:marketDisplayState().meta.snapshotDay};}
@@ -27253,10 +27254,11 @@ function handle(req, res, u, body) {
         const {records:log,conflicts,unavailableArchives}=require('./src/core/auction-review-read').readAuctionArchive([AUCTION_LOG_FILE,AUCTION_DURABLE_FILE]);
         const lim = Math.min(80, Math.max(10, Number(u.searchParams.get('n')) || 40));
         const base = log.slice(-lim).reverse();
+        const observations=require('./src/core/auction-review-read').auctionFollowups(base,S,Date.now(),auctionObservationDirectory);
         const items = [];
         for (const r of base) {
           const o = await auctionNextDayOutcome(r.code, r.name, r.date);
-          items.push({...r,reviewScope:require('./src/core/auction-review-read').auctionReviewScope(r),outcome:o});
+          items.push({...r,followup:observations[items.length],reviewScope:require('./src/core/auction-review-read').auctionReviewScope(r),outcome:o});
         }
         json(res, { ok: true, count: items.length, conflictCount:conflicts.size, unavailableArchives, items });
       } catch (e) { json(res, { ok: false, error: (e && e.message) || String(e) }); }
@@ -27264,7 +27266,7 @@ function handle(req, res, u, body) {
     return;
   }
   if (p === '/api/auction-review' && req.method === 'GET') {
-    const {auctionReviewQuery,readAuctionArchive,selectAuctionReview,auctionReviewProjection}=require('./src/core/auction-review-read');
+    const {auctionReviewQuery,readAuctionArchive,selectAuctionReview,auctionReviewProjection,auctionFollowups}=require('./src/core/auction-review-read');
     const query=auctionReviewQuery(u.searchParams,req.__tok,day=>isTradeDay(new Date(day+'T12:00:00+08:00')));
     if(!query)return json(res,{ok:false,error:'请指定唯一的六位代码和有效交易日期'});
     (async () => {
@@ -27277,7 +27279,7 @@ function handle(req, res, u, body) {
         // Both projections use the same checked K-line receipt; never refetch
         // a second snapshot or display an unfinished day as a completed bar.
         const sigDay = outcome.signalDay || null;
-        json(res, { ...selected, ...auctionReviewProjection(rec), outcome, sigDay });
+        json(res, { ...selected, ...auctionReviewProjection(rec), followup:auctionFollowups([rec],S,Date.now(),auctionObservationDirectory)[0], outcome, sigDay });
       } catch (e) { json(res, { ok: false, error: (e && e.message) || String(e) }); }
     })();
     return;

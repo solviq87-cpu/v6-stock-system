@@ -58,3 +58,20 @@ test('minute replay rejects conflicting buckets without changing the signal',()=
  }
  assert.equal(read([b],{tradeDate:'2026-12-18'}).minuteArchive.status,'invalid');
 });
+
+test('16.a original opening observations reject early, duplicated and conflicting follow-ups',()=>{
+ const t=Date.parse('2026-12-21T09:26:00+08:00'),at=t+300000;
+ const row={code:'600000',date:'20261221',auctionSignalEvidence:{
+  status:'observed-unverified',phase:3,kind:'provider-opening-field-before-continuous',
+  quoteAt:t,receivedAt:t+1000,observedAt:t+2000,recordedAt:t+3000,source:'tencent',price:10}};
+ const q={code:row.code,tradeDate:'2026-12-21',quoteSource:'tencent',priceBasis:'unadjusted',
+  quoteAt:at-5000,receivedAt:at-3000,price:9.8,open:10,preClose:9.9};
+ const run=(stocks,signal=row,now=at)=>projection.auctionFollowups([signal],{stocks,stocksAt:at,stocksVersion:'a'.repeat(64)},now)[0];
+ assert.equal(run([q]).fromOpenPct,-2);
+ assert.equal(run([q,q]).reason,'duplicate');
+ assert.equal(run([q],row,at-1).status,'unknown');
+ assert.equal(run([q],{...row,auctionSignalEvidence:{...row.auctionSignalEvidence,recordedAt:q.quoteAt}}).reason,'before-record');
+ for(const patch of [{mock:true},{quoteSource:'eastmoney'},{tradeDate:'2026-12-18'},{open:10.01},{priceBasis:'qfq'},
+   {quoteAt:at-1,receivedAt:at-2},{baseAnalysisAllowed:false},{suspended:true}])
+  assert.equal(run([{...q,...patch}]).status,'unknown',JSON.stringify(patch));
+});

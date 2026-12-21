@@ -2230,6 +2230,24 @@ def build():
                 and all(c200[k]==v for k,v in old['data']['momentumScope'].items())
                 and c200['excludedBy']==dict(pct=3194,speed=0,turnover=786,amount=270,floatCap=9),
                 '动量原批次排除、未判或过期时点不符')
+    file201,d201=receipt('followup201')
+    require(len(d201['batches'])==3 and not d201['completeMinutePath'] and
+            d201['scope']=='historical-snapshot-comparisons-only','竞价后续观察边界不符')
+    for window201,(below201,above201,flat201) in zip(d201['batches'],[(10,9,5),(16,22,4),(10,29,3)]):
+        pts201=window201['points']
+        require(not window201['live'] and not window201['verifiedOutcome'] and not window201['pushCalls']
+                and window201['hashes']['auction_log.json']==d199['archiveHash'] and len(pts201)==below201+above201+flat201
+                and [(x['role'],x['width']) for x in window201['roles']]==[('edit',1440),('view',390)]
+                and all(x['counts']['below']==below201 and x['counts']['above']==above201 and x['counts']['flat']==flat201
+                  and x['counts']['opening-required']==1 and sum(x['counts'].values())==43 for x in window201['roles'])
+                and sum('matchedPrint' in x for x in pts201.values())==6 and all(
+                  x['code']==k and x['source']=='tencent' and not x['canNotify'] and not x['canTrade'] and x['researchOnly']
+                  and x['quoteAt']<=x['receivedAt']<=x['publishedAt']==window201['at']
+                  and x['availableAt']==max(window201['at'],x.get('matchedPrint',{}).get('knownAt',0))
+                  and x['snapshotVersion']==window201['version'] and abs((x['price']-x['open'])*100/x['open']-x['fromOpenPct'])<0.00000051
+                  for k,x in pts201.items()),'竞价后续原始快照及逐股时点不符')
+    require(d201['batches'][0]['points']['000888']['availableAt']>d201['batches'][0]['at'],
+            '迟到的逐笔成交不能前移至开盘时点')
     batch={}
     for ids,file,reason in [
         (['POOL08'],file198,'双角色目录和聚合实操，核对原扫描 5582 行、61 只实评及 11 条历史异动依据与风险，2969 只缺日线未作排除。回放补基准不计实时信号。'),
@@ -2822,6 +2840,7 @@ def build():
             and dispatch['panel']==dict(archive=True,controlled=True,inconsistent=True,unrelated=True),
             '异动复核跨日回放或页面口径不符')
     partial['MD30']=file197
+    partial.update(dict.fromkeys(['16.a','16.b'],file201))
     partial.update(dict.fromkeys(['FN008','POOL22','FD116'],short_close_file))
     partial['C26']=file131
     failure_file,failure90=receipt('directory-failure')
