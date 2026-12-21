@@ -2484,8 +2484,23 @@ def build():
             and [(r['role'],r['width'],r['current'],r['history'],r['mixed'],r['privateOnly'],r['privateIds'])
                  for r in d210['paths']]==[('edit',1440,35,35,['private','public'],True,4),
                                           ('view',390,34,34,['public'],False,0)],'雷达公开与个人条件分离不符')
+    site_file,site=receipt('isolated-entry')
+    portal=site['portal']
+    require(site['revision']=='165e3820149877acedb0afb48b13a6391da6fbbd'
+            and site['packageHash']=='2a6ad1f2693610e1d3f5c94ec0b63fd0ae228bedd0edf301eb88a3683e06e429'
+            and site['productionTouched'] is False and portal['anonymousLocked'] and portal['nonLoopback']
+            and portal['allowedOrigin']==200 and portal['foreignOrigin']==403 and not portal['ownerSessionTested']
+            and portal['assets']['/']==portal['assets']['/m']==portal['assets']['/nova/tianshu.html']
+            and [(v['entry'],v['width'],v['firstRun']) for v in site['views']]==[('/',1440,True),('/m',390,False)]
+            and all(v['returned'] and v['code']=='600797' and v['day']=='2026-12-21' and v['price']==9.45
+                    and v['receipt']=='be4f3e324ad135374e84f0c41ce0cf1366fcef149f0149a5bbcc60903d485fcc'
+                    and v['snapshot']=='bec29fb45c21c39f33df5a02' and v['risk']
+                    and [r['state'] for r in v['reasons']]==['miss','hit','miss','miss','unknown','miss']
+                    and v['hits']==[dict(id='2',text=v['reasons'][1]['reason'])] for v in site['views']),
+            '隔离入口、换包登录或收盘命中链路不完整')
     batch={}
     for ids,file,reason in [
+        (['SITE05'],site_file,'私有端口已核对非回环入口与来源拒绝。实际包双目录验证首次设置、重启登录、命中六项依据、K 线和返回。未使用云端用户身份，未签外部现场。'),
         (['R10'],file210,'同日原始行情与公开档案，隔离自选按昨收设置条件。双角色核对当前和查档，编辑端 35 只、查看端 34 只。同股双来源与仅私密股分离，四个私密原号均未向查看端输出。未发通知，非自然盘中实测。'),
         (['R06','R09'],file205,'双身份读取原公开档案 936 条、34 只，分页核对留档和运行策略版本不同，旧版不作当前确认。交易日切换、周末拒绝、返回原页和迟到回包隔离实测。未计盘中八项。'),
         (['R14','R15'],file202,'承接原盘中队列与 13 只含信号档案，双端在同页通过原事件流观察处理中和清空，分列入口实算、规则核对和处理数量。历史批次重读，未计即时确认、盘中八项或通知送达。'),
