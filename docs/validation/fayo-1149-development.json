@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 907,
+    "已完成开发及验证": 908,
     "已完成开发、等待集成": 113,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 137,
+    "仍需实际开发": 136,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -310,7 +310,6 @@
       "development": [
         "C26",
         "FN110",
-        "FD141",
         "RT071",
         "MD17"
       ]
@@ -344,13 +343,13 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 454,
+  "candidateVerified": 455,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
-    "exactFields": 265,
-    "outstandingFields": 32,
-    "distinctFieldGaps": 19
+    "exactFields": 269,
+    "outstandingFields": 28,
+    "distinctFieldGaps": 18
   },
   "tasks": [
     {
@@ -5795,21 +5794,15 @@
     {
       "id": "FD141",
       "signed": false,
-      "proof": "fayo-1149-market-close.json",
+      "proof": "fayo-1149-radar192.json",
       "fields": {
-        "C01": "missing",
-        "C02": "missing",
-        "C17": "missing",
-        "C38": "missing"
+        "C01": "ok",
+        "C02": "ok",
+        "C17": "ok",
+        "C38": "ok"
       },
-      "state": 4,
-      "basis": "307 原号",
-      "checks": [
-        "C01 missing",
-        "C02 missing",
-        "C17 missing",
-        "C38 missing"
-      ]
+      "state": 1,
+      "basis": "全部关联卡片字段严格符合"
     },
     {
       "id": "FD142",

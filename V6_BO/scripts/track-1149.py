@@ -2038,6 +2038,27 @@ def build():
                     require(len(keys191)==2 and len(x191['groups'])==1 and x191['groups'][0]['ruleCount']==2
                             and len({(h['source'],h['quoteAt'],h['price']) for h in x191['rules']})==1,'同源同价未合并')
             require(not cut191 or {'688023','688489'}<={x['code'] for x in seen191},'缺少同时命中样本')
+    file192,d192=receipt('radar192')
+    require(fields['FD141']==dict.fromkeys(placements,'missing') and len(d192['result'])==4
+            and {x['card'] for x in d192['result']}==placements and d192['day']=='2026-12-21'
+            and d192['drops']==['missing','mixed','duplicate','mock','future','changed','day'] and not d192['pushCalls'],
+            '雷达证据校验或卡片位置变动')
+    require(d192['total']==len(d192['items'])==13 and '13 只' in d192['summary'] and
+            [(x['code'],x['revision']) for x in d192['items']]==[(x['code'],x['revision']) for x in d191[1]['paths'][0]['readings']],
+            '雷达核验与原档身份不一致')
+    def radarClock192(t):
+        sec=(t//1000+28800)%86400
+        return f'{sec//3600:02}:{sec//60%60:02}:{sec%60:02}'
+    for card192 in d192['result']:
+        require(card192['fields']==[dict(route='/api/state',field='opportunityRadar.items[]',state='ok')]
+                and len(card192['facts'])==14 and '13 只' in card192['facts'][0],'雷达原档未逐卡核对')
+        for r192,line192 in zip(d192['items'],card192['facts'][1:]):
+            require(r192['firstDiscoveredAt']<=r192['observedAt']<=d192['asOf'] and line192==r192['code']+
+                    ' · 首次发现 '+radarClock192(r192['firstDiscoveredAt'])+' · 记录 '+radarClock192(r192['observedAt'])+
+                    ' · 修订 '+str(r192['revision'])+' · '+{'invalid':'已失效','unknown':'待核验'}[r192['kind']],
+                    '雷达原始时点、状态或证据修订不一致')
+    fields['FD141']=dict.fromkeys(sorted(placements),'ok')
+    proofs['FD141']=file192
     batch={}
     for ids,file,reason in [
         (['R05','R08'],file191,'按两个真实原档截面恢复，编辑及查看核对过期与失效、策略明细去重。688023 和 688489 各两规则共用单条报价，未计独立验证。未发送通知。'),

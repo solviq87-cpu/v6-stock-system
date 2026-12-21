@@ -11,7 +11,7 @@ import {assistantAuditReadout,assistantAuditFacts} from './investment-assistant-
 import {cardReadIssue} from './card-read-integrity.mjs';
 import {labelUrl,labelFacts} from './close-labels.mjs';
 import {closeUrl,checkedPage,digestUrl,digestFacts,sectorFacts,checkSectorPage} from './close-scan-panel.mjs';
-import {radarCardCheck} from './radar-card-check.mjs';
+import {radarCardCheck,radarItemFacts} from './radar-card-check.mjs';
 import {h,button} from './ui.js';
 import {registry} from './muse-wiring-registry.mjs';
 import {planCardQuery} from './muse-wiring-cards.mjs';
@@ -201,6 +201,10 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
  await worker();
  const final=(await snapshot()).state;
  if(final.closeScan?.snapshotId!==state.closeScan?.snapshotId||final.marketClock.day!==day||(final.snapshotDay||null)!==(state.snapshotDay||null)||final.localCloseBreadth?.day!==state.localCloseBreadth?.day)throw new Error('市场日期已变更，请重新核验');
+ if(state.opportunityRadar&&JSON.stringify(state.opportunityRadar.items)!==JSON.stringify(final.opportunityRadar?.items)){
+  delete state.opportunityRadar;
+  excluded.push({key:'opportunityRadar',reason:'原档已变更，请重新核对'});
+ }
  // A reference read can populate the separate close receipt during this batch.
  if(state.dashboard?.historicalOnly&&final.dashboard?.historicalOnly&&
     state.dashboard.snapshotId===final.dashboard.snapshotId){
@@ -233,9 +237,12 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
    check.fieldStates=check.fieldStates.map(f=>f.route==='/api/state'&&f.field==='marketClock.day'
     ?clock.fieldStates.find(x=>x.route===f.route&&x.field===f.field)??f:f);
   }
-  let facts;
+  let facts,radarFacts;
   try{
    facts=reviewCardFacts(cardId,table,raw,{code,date,scan:state.closeScan});
+   if(check.fieldStates?.some(f=>f.route==='/api/state'&&f.field==='opportunityRadar.items[]'&&f.state==='ok'))
+    radarFacts=radarItemFacts(table['/api/state']?.opportunityRadar,date);
+   if(radarFacts)facts.push(...radarFacts);
    if(raw['/api/stock-news-risk'])facts.push(...newsRiskFacts(raw['/api/stock-news-risk'],code));
    if(role==='edit')facts.push(...declarationCardFacts(cardId,table['/api/holdings'],code));
    if(cardId==='C11'&&table['/api/push-log']){
@@ -252,6 +259,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
    if(cardId==='C36')facts.push(...preferencesCardCheck());
    if((cardId==='C10'||cardId==='C27')&&role==='edit')facts.push(...paperCardCheck(results));
   }catch{
+   radarFacts=null;
    facts=['本卡证据结构无法核对，未展示结论。'];
   }
   const fields=(check.fieldStates??[]).map(f=>{
@@ -262,7 +270,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     f.route==='/api/push-log'&&data.log?.length===0&&['log[]','result'].includes(f.field);
    return empty?{...f,empty:true}:f;
   });
-  return {cardId,name:check.name,routes,facts,fields,issues:check.issueCount??0,
+  return {cardId,name:check.name,routes,facts,fields,...(radarFacts?{radarFacts}:{}),issues:check.issueCount??0,
    absent:check.noteFieldsAbsent,present:check.noteFieldsPresent};
  });
  return {day,date,code,cards};
@@ -295,6 +303,10 @@ function dependencyPanel(ctx,code){
      const verdict=field?.empty?'暂无个人记录':field?.state==='ok'?'字段符合':field?.state||'未判定';
      return h('p',{},id+' · '+label+' · '+verdict);
     }));
+   if(row.field==='opportunityRadar.items[]'){
+    const [summary,...records]=report.cards.find(c=>c.cardId===row.cards[0])?.radarFacts||[];
+    if(summary)receipt.append(h('details',{'data-radar-audit':''},h('summary',{},summary),records.map(line=>h('p',{},line))));
+   }
    if(reasons.size)receipt.append(h('details',{},h('summary',{},'数据范围与排除原因'),...[...reasons].map(x=>h('p',{},x))));
   }catch{if(current===run)receipt.textContent='会话、行情或接口证据未能核对，请重新读取。';}
   finally{current.abort();if(current===run){run=null;read.disabled=false;}}

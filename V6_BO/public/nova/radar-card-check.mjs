@@ -169,3 +169,27 @@ export function radarCardCheck(cardId,table,{code,date}={}){
   return cardId==='C37'?review(result,code):receiver(result,code);
  }catch{return fail;}
 }
+
+// FD141 is an observation list. Queue health, notification preferences and
+// nested rule vetoes are separate contracts, never a market-wide verdict.
+export function radarItemReceipt(frame,date){
+ const r=checkedRadarResult({ok:true,result:frame},date);
+ if(!r||r.error||!['observed','valid-empty'].includes(r.status)||typeof r.revision!=='string')return null;
+ const items=[];
+ for(const x of r.items){
+  if(x.canTrade!==false||!hash(x.rootSignalId)||!hash(x.stateEvidenceId)||!stamp(x.firstDiscoveredAt)||
+     !stamp(x.observedAt)||x.observedAt>r.asOf||x.firstDiscoveredAt>x.observedAt||
+     chinaDay(x.firstDiscoveredAt)!==date||chinaDay(x.observedAt)!==date||
+     !['unknown','invalid','waiting','conflict','observed'].includes(x.kind))return null;
+  items.push({code:x.code,revision:x.revision,rootSignalId:x.rootSignalId,stateEvidenceId:x.stateEvidenceId,
+   firstDiscoveredAt:x.firstDiscoveredAt,observedAt:x.observedAt,kind:x.kind,canTrade:false});
+ }
+ return {day:date,asOf:r.asOf,total:r.total,items,canTrade:false};
+}
+export function radarItemFacts(r,date){
+ if(!r||r.day!==date||r.total!==r.items?.length||r.canTrade!==false)return [];
+ const at=t=>new Date(t).toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});
+ return ['雷达原档 '+date+' · 读取 '+at(r.asOf)+' · '+r.total+' 只 · 仅核对本批记录，不表示当前有效信号或全市场覆盖',
+  ...r.items.map(x=>x.code+' · 首次发现 '+at(x.firstDiscoveredAt)+' · 记录 '+at(x.observedAt)+' · 修订 '+x.revision+' · '+
+    ({unknown:'待核验',invalid:'已失效',waiting:'等待确认',conflict:'来源冲突',observed:'原条件确认'}[x.kind]||'待核验'))];
+}

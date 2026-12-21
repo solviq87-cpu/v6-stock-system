@@ -1,3 +1,4 @@
+import {radarItemReceipt} from './radar-card-check.mjs';
 import {assertAuthoritySnapshot} from './client.js';
 import {payloadRejection,simulatedMarker} from './muse-wiring-state.mjs';
 
@@ -9,6 +10,15 @@ export function projectStateRead(raw){
  if(raw?.snapshotSchemaVersion!==1)return {state:raw,excluded:[]};
  assertAuthoritySnapshot(raw);
  const state={...raw,dashboard:{...raw.dashboard}},excluded=[];
+ if(Object.hasOwn(raw,'opportunityRadar')){
+  const date=(raw.snapshotDay||raw.localCloseBreadth?.day||raw.marketClock?.day||'');
+  const radar=radarItemReceipt(raw.opportunityRadar,String(date).replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'));
+  if(radar)state.opportunityRadar=radar;
+  else{
+   delete state.opportunityRadar;
+   excluded.push({key:'opportunityRadar',reason:'原档、角色或日期待核'});
+  }
+ }
  delete state.singleExchangeMargin;
  // A dashboard-wide rejection still vetoes indices. Only the independently
  // produced mood block may be removed before validating the remaining data.
