@@ -2017,8 +2017,30 @@ def build():
                     and '首封 '+':'.join((seal190[:2],seal190[2:4],seal190[4:])) in text190
                     and all(t in text190 for t in ('东方财富涨停池','09:55:54','不能证明当前仍封板'))
                     and '收盘记录' not in text190,'封板时刻、来源或风险证据不符')
+    file191,d191=receipt('radar191')
+    require(len(d191)==2,'雷达需保留两个实际截面')
+    for frame191,(cut191,count191,size191,invalid191) in zip(d191,[(1797819946450,167,11,1),(None,245,13,2)]):
+        require(frame191['unchanged'] and not frame191['pushCalls'] and frame191['cutoff']==cut191
+                and frame191['publicRecords']==count191 and re.fullmatch('[0-9a-f]{64}',frame191['archiveSha256'])
+                and [(r['role'],r['width']) for r in frame191['paths']]==[('edit',1440),('view',390)],'雷达时点、原档或角色错误')
+        for path191 in frame191['paths']:
+            seen191=path191['readings']
+            require(len(seen191)==len(set(x['code'] for x in seen191))==size191 and path191['day']=='2026-12-21'
+                    and sum(x['status']=='已失效' for x in seen191)==invalid191,'雷达恢复数量不符')
+            for x191 in seen191:
+                require(x191['sourceAt']<=x191['confirmedAt']<=path191['asOf'] and path191['asOf']-x191['sourceAt']>15000
+                        and x191['status'] in ('已失效','原确认已过时') and x191['status'] in x191['visible']
+                        and '当前有效价格 待核验' in x191['visible'] and '确认所用报价' in x191['visible'],'旧报价被当作有效')
+                keys191={(h['id'],h['version']) for h in x191['rules']}
+                require(len(keys191)==len(x191['rendered']) and all(any(a in t and b in t for t in x191['rendered'])
+                        for a,b in keys191),'规则版本重复或漏显')
+                if cut191 and x191['code'] in ('688023','688489'):
+                    require(len(keys191)==2 and len(x191['groups'])==1 and x191['groups'][0]['ruleCount']==2
+                            and len({(h['source'],h['quoteAt'],h['price']) for h in x191['rules']})==1,'同源同价未合并')
+            require(not cut191 or {'688023','688489'}<={x['code'] for x in seen191},'缺少同时命中样本')
     batch={}
     for ids,file,reason in [
+        (['R05','R08'],file191,'按两个真实原档截面恢复，编辑及查看核对过期与失效、策略明细去重。688023 和 688489 各两规则共用单条报价，未计独立验证。未发送通知。'),
         (['POOL19'],file190,'涨停图谱目录及聚合入口两身份核对东财原批 36 只、排除 0、首封时刻与风险。仅核对接收时记录，未宣称当前仍封板。'),
         (['FN008'],file189,'短线速览双宽编辑实读并核对同花顺连续封板 8/50、当期 53、修复期、指数和名单缺证提示。查看端被拒。仅确认读操作，短线信号及名单另计。'),
         (['POOL03'],file188,'竞价双身份双路径同批 16 只逐只开盘证据、评分缺项和排除核对。727 只未判定，不计作已排除。'),
@@ -2627,6 +2649,7 @@ def build():
     partial.update(dict.fromkeys(['FD209','POOL03'],file183))
     partial.update(dict.fromkeys(['FD191','POOL02'],file186))
     partial.update(dict.fromkeys(['FD243','FD244','FD251','FD252','POOL20'],file185))
+    partial['R09']=file191
     partial.update(dict.fromkeys(['POOL22','FD116'],file189))
     refs = reference_index(tasks)
     original_fields, original_routes, _ = evidence(tasks, report, dict(day=report['closeScan']['day'],routes={},fields=[]))

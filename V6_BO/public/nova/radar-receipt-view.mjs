@@ -11,6 +11,12 @@ const text=v=>typeof v==='string'&&v.trim()===v&&v.length>0&&v.length<=160;
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const positive=v=>finite(v)&&v>0;
 const recent=(at,now)=>time(at)&&time(now)&&at<=now&&now-at<=15000;
+// A restored confirmation can explain expiry, never authorize a new signal.
+export function radarConfirmationTime(row,frame){
+ const at=row?.confirmedQuote?.quoteAt,checked=row?.lastConfirmedAt;
+ return time(at)&&time(checked)&&time(frame?.asOf)&&at<=checked&&checked<=frame.asOf&&
+  chinaDay(at)===frame.day&&chinaDay(checked)===frame.day?at:null;
+}
 export function radarDisplayClock(asOf,wallNow,elapsedMs){
  const valid=time(asOf)&&time(wallNow)&&asOf<=wallNow+15000&&finite(elapsedMs)&&elapsedMs>=0;
  return {valid,now:valid?Math.max(wallNow,asOf+Math.floor(elapsedMs)):wallNow};
@@ -248,10 +254,13 @@ export function publicReadoutClocks(radar,now){
 
 export function radarSourceRules(source,selectedDay,asOf){
  if(!day(selectedDay)||!time(asOf)||!Array.isArray(source?.strategyEvidence))return [];
+ // First seen belongs to the rule version. A later revision may carry a later quote.
+ const observed=source.observedAt;
+ if(observed!=null&&(!time(observed)||observed>asOf||chinaDay(observed)!==selectedDay))return [];
  const rules=new Map();
  for(const hit of source.strategyEvidence){
   if(!text(hit?.id)||!text(hit.version)||!text(hit.source)||!time(hit.firstSeenAt)||!time(hit.quoteAt)||
-     hit.quoteAt>hit.firstSeenAt||hit.firstSeenAt>asOf||chinaDay(hit.quoteAt)!==selectedDay||
+     hit.quoteAt>(observed??hit.firstSeenAt)||hit.firstSeenAt>(observed??asOf)||chinaDay(hit.quoteAt)!==selectedDay||
      chinaDay(hit.firstSeenAt)!==selectedDay)continue;
   const key=JSON.stringify([hit.id,hit.version]),old=rules.get(key);
   if(!old||hit.firstSeenAt<old.firstSeenAt)rules.set(key,hit);

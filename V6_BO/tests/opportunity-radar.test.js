@@ -556,3 +556,23 @@ test('R06 previous close on the dashboard never evicts an active confirmation or
  assert.equal(active.system.publicWork.pending,3);
  assert.equal(active.system.lastSuccessfulScanAt,base);
 });
+test('version-only change starts its own first-seen time without creating another root',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ const feed=version=>{
+  const q=quote(f.clock());
+  return r.observe({observations:[{...q,ts:f.clock(),type:'市场观察',observationSignature:'stable',
+   publicMarketDiscovery:true,strategyVersion:version,matchedStrategies:[{id:'market',label:'市场观察'}],
+   ...(version==='v1'?{invalidWhen:'old threshold',conditionEvidence:[{id:'one',value:2,threshold:1,operator:'>',updatedAt:base,source:'tencent'}]}:{})}],quotes:[q]});
+ };
+ feed('v1');
+ const first=r.view({day}).items[0];
+ f.advance(2000);
+ assert.equal(feed('v2'),true);
+ const row=r.view({day}).items[0];
+ assert.equal(row.rootSignalId,first.rootSignalId);
+ assert.equal(row.strategyEvidence[0].firstSeenAt,f.clock());
+ assert.equal(row.strategyEvidence[0].version,'v2');
+ assert.equal(row.invalidWhen,null);
+ assert.deepEqual(row.conditions,[]);
+ assert.equal(feed('v2'),false);
+});

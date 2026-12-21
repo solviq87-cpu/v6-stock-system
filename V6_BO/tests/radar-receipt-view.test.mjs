@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import a from 'node:assert/strict';
-import {radarDisplayClock,radarSourceRules,firstRadarOrigin,notificationReceiptLines,runtimeLogReadout,publicationProgress,scanReadout,strategyReadout,publicReadoutClocks,nextSessionReadout,createNextSessionReader} from '../public/nova/radar-receipt-view.mjs';
+import {radarConfirmationTime,radarDisplayClock,radarSourceRules,firstRadarOrigin,notificationReceiptLines,runtimeLogReadout,publicationProgress,scanReadout,strategyReadout,publicReadoutClocks,nextSessionReadout,createNextSessionReader} from '../public/nova/radar-receipt-view.mjs';
 const d='2026-12-04',now=Date.parse(d+'T10:30:00+08:00'),at=now-1000,code='600001',target='2026-12-07',end=Date.parse(target+'T16:00:00+08:00');
 const ids=['market-discovery','prior-high','small-up','flow-trend','limit-observation'].map(x=>'radar/'+x);
 const rule=id=>({id,matched:1,checkedNoHit:0,notChecked:0,reusedMatched:0,reusedCheckedNoHit:1,reusedNotChecked:0,reusedUnknown:0});
@@ -235,4 +235,19 @@ test('a repaint keeps original receipt timestamps comparable as integer millisec
  const elapsed=radarDisplayClock(now,now,16000.451);
  a.match(scanReadout(radar(),elapsed.now)[0],/时效待核验/);
  a.deepEqual(radarDisplayClock(now+15001,now,2.739),{valid:false,now});
+});
+
+test('restored confirmation uses supplier time, never processing time or another session',()=>{
+ const frame={asOf:now,day:d},row={confirmedQuote:{quoteAt:now-15001},lastConfirmedAt:now-3000};
+ a.equal(radarConfirmationTime(row,frame),now-15001);
+ for(const patch of [{confirmedQuote:null},{confirmedQuote:{quoteAt:now-2000}},{lastConfirmedAt:now+1},
+  {confirmedQuote:{quoteAt:now-86400000}},{lastConfirmedAt:null}]){
+  a.equal(radarConfirmationTime({...row,...patch},frame),null);
+ }
+});
+test('later revision quotes remain distinct from rule discovery and cannot postdate the revision',()=>{
+ const hit={id:'market',version:'v2',source:'tencent',firstSeenAt:at-60000,quoteAt:at};
+ const row={observedAt:at+100,strategyEvidence:[hit,hit]};
+ a.deepEqual(radarSourceRules(row,d,now),[hit]);
+ for(const observedAt of [undefined,at-1,now+1,at-86400000])a.deepEqual(radarSourceRules({...row,observedAt},d,now),[]);
 });

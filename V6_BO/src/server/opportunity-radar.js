@@ -238,7 +238,9 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
         quote=undefined;
       }else if(quote&&validInstant(quote.quoteAt)&&quote.quoteAt<=now&&quote.quoteAt>=lastAt)latestQuotes.set(code,quote);
       if(!duplicates.has(code)&&source.observationSignature&&!source.retracted&&!(old&&riskVeto)&&(!quote||quote.quoteAt!==source.quoteAt||quote.price!==source.price||quote.quoteSource!==source.quoteSource))continue;
-      const rawConditions=source.conditionEvidence||old?.rawConditions||[];
+      const versionChanged=!!old&&!source.restored&&!!source.strategyVersion&&old.strategyVersion!==source.strategyVersion;
+      const priorRule=versionChanged?null:old;
+      const rawConditions=source.conditionEvidence||priorRule?.rawConditions||[];
       const use=quoteUseEligibility(quote||{},now),conditions=rawConditions.map(c=>conditionView(c,now));
       const recentTrigger=validInstant(source.ts)&&source.ts<=now&&now-source.ts<=15000;
       if(source.watchCondition&&use.canNotify&&source.watchCondition.expiresAt>now){
@@ -270,23 +272,23 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       const signature=hash([kind,triggerId||null,conditions.map(c=>[c.id,c.satisfied]),review.status,source.observationSignature||null,(source.matchedStrategies||[]).map(x=>x.id)]);
       const confirmation=kind==='observed'?{quoteAt:use.quoteAt,price:quote.price,source:use.quoteSource}:null;
       if(!confirmation)confirmations.delete(key);
-      if(old?.signature===signature&&conflictAt===(blockedAt??null)&&!addedSignal&&!failures.has(code)){
+      if(!versionChanged&&old?.signature===signature&&conflictAt===(blockedAt??null)&&!addedSignal&&!failures.has(code)){
         if(confirmation)confirmations.set(key,confirmation);
         continue;
       }
       // Never let a pending or failed journal revision confirm an old opportunity.
       confirmations.delete(key);
-      if(old?.kind==='invalid'&&invalid&&!addedSignal&&!failures.has(code)&&(!source.signalId||old.signalIds.includes(source.signalId)))continue;
+      if(!versionChanged&&old?.kind==='invalid'&&invalid&&!addedSignal&&!failures.has(code)&&(!source.signalId||old.signalIds.includes(source.signalId)))continue;
       const current=use.canNotify&&!duplicates.has(code)?quote.price:null;
       const next={version:1,revision:(old?.revision||0)+1,lastAcceptedQuoteAt:use.canNotify&&!duplicates.has(code)?use.quoteAt:lastAt||null,code,name:source.name||old?.name||code,rootSignalId,signalIds,signature,publicMarketDiscovery:source.publicMarketDiscovery===true,watchCondition:source.watchCondition||old?.watchCondition||null,
-        observationSignature:source.observationSignature||null,confirmedQuote:kind==='observed'?{quoteAt:use.quoteAt,price:quote?.price,source:use.quoteSource}:old?.confirmedQuote||null,
+        observationSignature:source.observationSignature||null,confirmedQuote:kind==='observed'?{quoteAt:use.quoteAt,price:quote?.price,source:use.quoteSource}:priorRule?.confirmedQuote||null,
         firstDiscoveredAt:first,firstPrice:old?old.firstPrice??null:source.price,firstQuoteAt:old?old.firstQuoteAt??null:source.quoteAt??null,
         concepts:old?old.concepts||[]:((Array.isArray(quote?.concepts)?quote.concepts:[]).filter(x=>typeof x==='string').slice(0,12)),firstPct:old?old.firstPct??null:use.canNotify&&quote.quoteAt===source.quoteAt&&finite(quote.pct)?quote.pct:null,
-        firstSource:old?old.firstSource??null:source.quoteSource??null,observedAt:now,lastConfirmedAt:kind==='observed'?now:old?.lastConfirmedAt||null,
+        firstSource:old?old.firstSource??null:source.quoteSource??null,observedAt:now,lastConfirmedAt:kind==='observed'?now:priorRule?.lastConfirmedAt||null,
         invalidAt:invalid?(old?.invalidAt||now):null,kind,categories,stage:invalid?'失效':kind==='waiting'?'蓄势':'确认',
         strategies:source.matchedStrategies?.map(m=>m.label)||source.strategies||[source.type||'原候选研究'],riskLevel:invalid?'原风险触发':'待独立核验',strategyVersion:source.strategyVersion||old?.strategyVersion||null,sector:source.sector||old?.sector||null,
         support,opposition,unknown:['策略收益尚待实证','同上游或相关策略不按命中数量提高事实置信度',...(!use.canNotify?['当前行情不可用于确认']:[]),...(conditions.some(c=>c.satisfied===null)?['部分原条件缺少原值']:[])],
-        invalidWhen:source.invalidWhen||old?.invalidWhen||null,rawConditions:source.conditionEvidence||old?.rawConditions||[],conditions,
+        invalidWhen:source.invalidWhen||priorRule?.invalidWhen||null,rawConditions,conditions,
         history:[...(old?.history||[]),{at:now,kind,signalId:source.signalId||rootSignalId,quoteAt:conflictAt??use.quoteAt,price:current}].slice(-100)};
       // Parallel to the append-only IDs to avoid duplicating hash strings.
       // A legacy ID with no stored time remains unknown.
@@ -322,7 +324,8 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       next.history.at(-1).eventTypes=eventTypes;
       next.history.at(-1).revision=next.revision;
       if(!source.restored){
-        const priorStrategies=new Map((old?.strategyEvidence||[]).map(s=>[s.id,s]));
+        const priorStrategies=new Map((old?.strategyEvidence||[])
+          .filter(s=>s.version&&s.version===source.strategyVersion).map(s=>[s.id,s]));
         next.strategyEvidence=(source.matchedStrategies||[]).filter(s=>typeof s.id==='string'&&s.id).slice(0,24).map(s=>({
           id:s.id,label:s.label||s.id,firstSeenAt:priorStrategies.get(s.id)?.firstSeenAt||rawTime,
           quoteAt:validInstant(source.quoteAt)?source.quoteAt:null,source:source.quoteSource||null,
@@ -456,7 +459,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       const conditions=row.conditions.map(c=>watch&&fresh&&c.id==='user-price'?{...c,value:price,updatedAt:use.quoteAt,source:use.quoteSource,gap:Number((price-watch.price).toFixed(6)),satisfied:watch.direction==='above'?price>=watch.price:price<=watch.price}:c);
       const kind=row.kind==='invalid'||watch&&watch.expiresAt<=now?'invalid':conflict?'conflict':fresh?(row.kind==='observed'&&!currentConfirmed?'waiting':row.kind):'unknown';
       const sourceConclusions=[{rootSignalId:row.rootSignalId,stateEvidenceId:row.stateEvidenceId||null,kind,revision:row.revision,scope:row.publicMarketDiscovery?'public':'private',
-        firstDiscoveredAt:row.firstDiscoveredAt,firstQuoteAt:row.firstQuoteAt,firstSource:row.firstSource,
+        observedAt:row.observedAt,firstDiscoveredAt:row.firstDiscoveredAt,firstQuoteAt:row.firstQuoteAt,firstSource:row.firstSource,
         strategies:row.strategies||[],strategyVersion:row.strategyVersion||null,strategyEvidence:row.strategyEvidence||[]}];
       const {signalTriggerTimes,...visible}=row;
       return {...visible,kind,sourceConclusions,stage:kind==='invalid'?'失效':kind==='observed'?'原条件确认':kind==='waiting'?'等待确认':'待核验',conditions,currentQuoteRecordId:fresh?require('../core/quote-observation-view').quoteRecordId(q):null,currentQuoteSource:fresh?use.quoteSource:null,currentDayChangePct:fresh&&Number.isFinite(q.pct)?q.pct:null,currentPrice:price,currentPct:fresh&&finite(q.pct)?q.pct:null,currentQuoteAt:fresh?use.quoteAt:null,

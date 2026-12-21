@@ -59,7 +59,7 @@ export function updateReadout(parent,...children){
   else parent.append(...incoming);
   return;
  }
- const key=node=>node?.nodeType===1?(node.dataset?.code||node.id||node.getAttribute('data-fast-section')||''):'';
+ const key=node=>node?.nodeType===1?(node.dataset?.code||node.dataset?.radarCode||node.id||node.getAttribute('data-fast-section')||''):'';
  function sync(host,nodes){
   const keyed=new Map([...host.children].filter(node=>key(node)).map(node=>[key(node),node]));
   const incomingKeys=new Set(nodes.map(key).filter(Boolean));
