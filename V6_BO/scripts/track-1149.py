@@ -2106,8 +2106,42 @@ def build():
             and all('129/5582' in x['progress'] and '仅基础筛选' in x['example'] and
                 all(t in x['coverage'] for t in ('历史进度','至少一条匹配 32','均未检查 5453','待处理 0',
                     '入口筛选实算覆盖 5582/5582',d194['snapshot'][:12])) for x in d194['panels']),'雷达双端逐层统计证据不足')
+    file195,d195=receipt('patterns195')
+    start195,end195=[x['publicationCoverage'] for x in d195['reads']]
+    p195=end195['patternExecution']
+    require(not d195['live'] and not d195['pushCalls'] and d195['originalRoots']==13 and
+            d195['receivedAt']==1797822616553 and 15000<d195['startedAt']-d195['receivedAt']<600000 and
+            start195['counts']['pending']>0 and 'patternExecution' not in start195 and
+            all(x['snapshotVersion']==d195['snapshot'] and x['rosterSha256']==end195['rosterSha256']
+                for x in [start195,end195,d195['before']]) and not end195['counts']['pending']
+            and d195['before']['patternExecution']['adjustedHistory']['evaluated']==77
+            and end195['listed']==end195['evaluatedListed']==p195['evaluated']==5582 and not p195['reused']
+            and p195['scope']=='original-listed-publication-pattern-execution'
+            and not any(p195[k] for k in ('canNotify','canTrade','verifiedLive'))
+            and p195['adjustedHistory']==dict(priceBasis='qfq',evaluated=143,reused=0,earliestEnd='2026-12-18',latestEnd='2026-12-18'),
+            '六形态原批次、用途或日线窗口不符')
+    require([(r['id'],r['matched'],r['checkedNoHit']) for r in p195['patterns']]==[
+        ('research/n-reversal',0,143),('fourteen/volume-left-peak',2,137),('fourteen/ma-glue-break',26,113),
+        ('research/web-box-break-close',0,143),('research/old-duck-head',0,137),('analysis/strong-trend-shape',34,105)]
+        and all(r['matched']+r['checkedNoHit']+r['notChecked']==5582 and
+                r['notChecked']==sum(v['evaluated'] for v in r['missingReasons']) for r in p195['patterns']),
+        '六形态结果或缺项不守恒')
+    for pair195 in [d195['panels'],d195['quant']]:
+        require([(x['role'],x['width']) for x in pair195]==[('edit',1440),('view',390)],'缺双端证据')
+    for panel195,q195 in zip(d195['panels'],d195['quant']):
+        t195=panel195['coverage'].split('上次公开子批')[0]
+        require('与量化六条件分开统计' in t195 and '前复权日线 · 实算 143 只' in t195
+                and all(f"实算 命中 {r['matched']} / 未命中 {r['checkedNoHit']} / 未检查 {r['notChecked']}" in t195 for r in p195['patterns']),
+                '页面未分列本批形态识别结果')
+        c195=q195['coverage']
+        require(c195['stockSnapshotVersion']==d195['snapshot'] and c195['rosterHash']==end195['rosterSha256']
+                and c195['evaluated']==3026 and c195['rule5']=='not-evaluated' and not c195['fullMarketCertified']
+                and '条件5未参与判定' in q195['text'] and q195['digest']==d195['quant'][0]['digest']
+                and len(set(q195['codes']))==sum(q195['pages'])==q195['count']==366 and q195['signals']==367,
+                '量化独立入口与同批证据不符')
     batch={}
     for ids,file,reason in [
+        (['EV01','R13'],file195,'同批 5582 只雷达原队列及 13 只公开信号原档，双端独立核对六形态与量化六条件。143 只有日线，短窗分列。量化 366 只、367 条，条件5未判，不计即时信号。'),
         (['R03','R04','R12'],file194,'真实同日名册及含信号原档，保留时点重读 5582 行，原队列与双端公开统计核对。129 只至少检查一条，32 只有匹配，未计即时确认。'),
         (['FD233',*post193],file193,'盘中动量同批读取、主动重算核对日期、范围回退、说明及冻结状态。未判定 164 只，名单、命中数及当前报价未计完成。'),
         (['R05','R08'],file191,'按两个真实原档截面恢复，编辑及查看核对过期与失效、策略明细去重。688023 和 688489 各两规则共用单条报价，未计独立验证。未发送通知。'),
@@ -2720,7 +2754,7 @@ def build():
     partial.update(dict.fromkeys(['FD191','POOL02'],file186))
     partial.update(dict.fromkeys(['FD243','FD244','FD251','FD252','POOL20'],file185))
     partial.update(dict.fromkeys(['FN005','POOL04','FD225','FD226','FD234','FD235','EV08'],file193))
-    partial.update(dict.fromkeys(['REPORT05','MD13','R13'],file194))
+    partial.update(dict.fromkeys(['REPORT05','MD13'],file194))
     partial['R09']=file191
     partial.update(dict.fromkeys(['POOL22','FD116'],file189))
     refs = reference_index(tasks)

@@ -36,3 +36,26 @@ test('publication coverage separates producer work, branch evidence and unique m
   a.equal(projectPublicationCoverage({...o.receipt(),branches:{...branches,...patch}},{day,now:at}),null);
  }
 });
+test('settled listing patterns include only admitted verdicts and cannot substitute for sub-batch evidence',()=>{
+ const {o,g}=setup(),{createRuleChecks}=require('../src/core/radar-rule-execution');
+ const {capturePatternChecks,projectPatternBatch}=require('../src/core/radar-pattern-execution');
+ const checks=createRuleChecks();
+ capturePatternChecks(checks,{stock:{code:codes[0]},reason:'history-missing'});
+ for(const [i,mode] of ['evaluated','reused'].entries()){
+  a.ok(o.record(codes[i],g.get(codes[i]),mode,at,checks));
+  a.equal(o.record(codes[i],g.get(codes[i]),mode,at,checks),false);
+ }
+ a.equal(view(o).patternExecution,undefined);
+ o.abandon(at+1);
+ const v=view(o),p=v.patternExecution;
+ a.equal(p.patterns.length,6);
+ a.equal(projectPatternBatch(p,v.counts),null);
+ for(const row of p.patterns){
+  a.equal(row.notChecked,1);a.equal(row.reusedNotChecked,1);
+  a.equal(row.missingReasons[0].reason,'history-missing');
+ }
+ const bad=o.receipt();
+ bad.patternExecution.patterns[0].matched++;
+ a.equal(projectPublicationCoverage(bad,{day,now:at+2}).patternExecution,undefined);
+ a.deepEqual(view(o).patternExecution,p);
+});

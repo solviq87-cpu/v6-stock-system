@@ -7536,7 +7536,17 @@ function observePublicRadarQuotes(quotes,scope,publication=null,preparedBatch=nu
    if(pending.length&&typeof quantHistoryBatches==='function'){
     const day=new Date(started+28800000).toISOString().slice(0,10);
     const previous=prevTradeDay(day+'T12:00:00+08:00');
-    for await(const group of quantHistoryBatches(pending,day,previous,started,true)){
+    // A publication restored without prepared rows still uses the original
+    // entry gate before reading archives. Re-evaluate at the post-I/O clock.
+    let entry;
+    const baseResearch=new Set(pending.filter(q=>{
+     const group=selectedGroups.get(q.code);
+     if(!group?.baseScan)return false;
+     if(group.prepared?.eligible===true)return true;
+     entry??=require('./src/strategy/opportunity-observations').createOpportunityEvaluator({quotes:rows,now:started});
+     return entry.requiresHistory(q);
+    }));
+    for await(const group of quantHistoryBatches(pending,day,previous,started,true,null,baseResearch)){
      for(const {s,k} of group)if(k)cold.set(s.code,k);
     }
     if(isReplica()||!isContinuousTrading()){_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();break;}
@@ -15602,7 +15612,7 @@ function warmQuantPublication(session,now=Date.now()){
 }
 // Read only the existing daily cache. Work in small groups and release bars after
 // scoring each group. Never page the entire market back into the hot chart cache.
-async function* quantHistoryBatches(stocks,day,priorSession,now,direct=false,excluded=null) {
+async function* quantHistoryBatches(stocks,day,priorSession,now,direct=false,excluded=null,baseResearch=null) {
   const {dailySecurityIdentity,dailyKlineMetadataValid,dailyProviderRowsValid}=require('./src/core/kline-source-continuity');
   const diskNeeded=stocks.some(s=>!S.klines.has(s.code));
   const archives=new Map();
@@ -15625,11 +15635,26 @@ async function* quantHistoryBatches(stocks,day,priorSession,now,direct=false,exc
     }
   }
   const {sameQuotedPrice,createSettledDailyResearchFilter}=require('./src/core/kline-source-continuity');
-  const settled=direct?null:createSettledDailyResearchFilter(now);
+  // Only explicitly admitted base scans may fall back on a true disk miss.
+  // Probe exact names, memoizing directory checks within this bounded group.
+  const directories=new Map();
+  async function openPrevious(name,flags){
+    const roots=typeof process==='object'?process.env?.V6_CLOSE_HISTORY_DIR:null;
+    for(const dir of new Set((roots||'').split(path.delimiter).filter(Boolean))){
+      if(path.resolve(dir)===path.resolve(KLINE_CACHE))continue;
+      try{
+        if(!directories.has(dir))directories.set(dir,fs.promises.lstat(dir));
+        const st=await directories.get(dir);
+        if(!st.isDirectory()||st.isSymbolicLink())continue;
+        return await fs.promises.open(path.join(dir,name),flags);
+      }catch(e){if(e.code!=='ENOENT')throw e;}
+    }
+  }
+  let settled=direct?null:createSettledDailyResearchFilter(now);
   const read=async s=>{
     const code=s.code, memory=S.klines.has(code);
     let k=S.klines.get(code);
-    const archive=!memory&&archives.get(code+'.json');
+    let archive=!memory&&archives.get(code+'.json');
     // Yesterday-only archives cannot participate in today's turnover rank.
     // Read primary histories as usual, even when policy excludes the stock.
     if(archive&&excluded?.has(s))return {s};
@@ -15639,8 +15664,14 @@ async function* quantHistoryBatches(stocks,day,priorSession,now,direct=false,exc
       if(!direct&&!archive&&!files.has(code+'.json'))return {s};
       let file;
       try {
-        file=await fs.promises.open(path.join(archive||KLINE_CACHE,code+'.json'),
-          fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));
+        const flags=fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0);
+        try{file=await fs.promises.open(path.join(archive||KLINE_CACHE,code+'.json'),flags);}
+        catch(e){
+          if(!direct||e.code!=='ENOENT'||!baseResearch?.has(s))return invalid;
+          file=await openPrevious(code+'.json',flags);
+          if(!file)return {s};
+          archive=true;
+        }
         const st=await file.stat();
         if(!st.isFile()||st.size<=0||st.size>2*1024*1024)return invalid;
         const raw=Buffer.alloc(st.size+1);
@@ -15662,9 +15693,10 @@ async function* quantHistoryBatches(stocks,day,priorSession,now,direct=false,exc
     // Expiry revokes only today's forming bar. A complete, dated previous
     // session may still support historical conditions after full validation.
     if(expiredTail&&rows.at(-2)?.date!==priorSession)return invalid;
-    const previousOnly=!direct&&(last===priorSession||expiredTail);
+    const previousOnly=!!archive||!direct&&(last===priorSession||expiredTail);
     const usable=expiredTail?rows.slice(0,-1):rows;
     if(previousOnly){
+      settled??=createSettledDailyResearchFilter(now);
       if(!Number.isSafeInteger(s.quoteAt)||s.quoteAt>now||!Number.isSafeInteger(k.receivedAt)||
         k.tradeDate!=null&&k.tradeDate!==last||s.tradeDate!=null&&s.tradeDate!==day||
         k.receivedAt>s.quoteAt||k.observedAt>s.quoteAt||k.adjust!=='qfq'||k.frequency!=='1d'||

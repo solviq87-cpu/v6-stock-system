@@ -24,6 +24,17 @@ test('only verified previous session files fill primary misses in base quant res
  write(k);
  assert.equal((await read()).priorArchive,true);
  assert.equal((await read(stock,true)).invalid,true);
+ const base=async (s=stock,allowed=s)=>(await groups([s],day,prior,quoteAt+500,true,null,new Set([allowed])).next()).value[0];
+ assert.equal((await base()).previousOnly,true);
+ assert.equal((await base(stock,{...stock})).invalid,true);
+ assert.equal((await base({...stock,preClose:12})).invalid,true);
+ write({...k,receivedAt:quoteAt+1});
+ assert.equal((await base()).invalid,true);
+ write(k);
+ const badFile=path.join(primary,code+'.json');
+ fs.writeFileSync(badFile,'{');
+ assert.equal((await base()).invalid,true);
+ fs.unlinkSync(badFile);
  assert.equal((await read({...stock,preClose:12})).invalid,true);
  for(const bad of [{knownAt:quoteAt+1},{tradeDate:day},{adjust:'hfq'},{code:'000002'},
     {receivedAt:quoteAt+1},{simulated:true},{volumeUnit:'shares'},{sharesPerLot:1},

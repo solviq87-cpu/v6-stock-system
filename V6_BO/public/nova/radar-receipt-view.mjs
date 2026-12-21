@@ -42,13 +42,20 @@ const patternReasonLabels={
  'pattern-calculation-unavailable':'原形态计算未取得结果',
  'pattern-receipt-unavailable':'未取得形态执行回执'
 };
-function patternExecutionLines(r){
+function patternExecutionLines(r,publication=false){
  const p=r.patternExecution,m=r.modes,unknown=['六类形态本批识别回执待核验'];
  if(p==null)return ['六类形态本批识别回执未提供，不能从五个公开信号分支推断。'];
- if(p.schemaVersion!==1||p.scope!=='original-public-sub-batch-pattern-execution'||p.evaluated!==m.evaluated||p.reused!==m.reused||
+ if(p.schemaVersion!==1||p.scope!==(publication?'original-listed-publication-pattern-execution':'original-public-sub-batch-pattern-execution')||p.evaluated!==m.evaluated||p.reused!==m.reused||
     p.verifiedLive!==false||p.sourceAndFinalityCertified!==false||p.canTrade!==false||p.canNotify!==false||
     !Array.isArray(p.patterns)||p.patterns.length!==patternDefinitions.length)return unknown;
- const lines=['六类形态 · 本公开子批所供日线识别；实验定义与原条件分别列示。'];
+ const lines=[publication?'六类形态 · 本次名册批次，按证券计数，与量化六条件分开统计。':'六类形态 · 本公开子批所供日线识别；实验定义与原条件分别列示。'];
+ const h=p.adjustedHistory;
+ if(h!==undefined){
+  if(h?.priceBasis!=='qfq'||!count(h.evaluated)||!count(h.reused)||h.evaluated>m.evaluated||h.reused>m.reused||
+     !day(h.earliestEnd)||!day(h.latestEnd)||h.earliestEnd>h.latestEnd||!h.evaluated&&!h.reused)return unknown;
+  lines.push('前复权日线 · 实算 '+h.evaluated+' 只 · 缓存 '+h.reused+' 只 · 窗口末日 '+h.earliestEnd+
+    (h.latestEnd!==h.earliestEnd?' 至 '+h.latestEnd:'')+' · 不与未复权现价拼接');
+ }
  const fields=['matched','checkedNoHit','notChecked','reusedMatched','reusedCheckedNoHit','reusedNotChecked','reusedUnknown'];
  for(const [id,version,kind,label]of patternDefinitions){
   const rows=p.patterns.filter(x=>x?.id===id),x=rows[0];
@@ -109,7 +116,8 @@ function publicationCoverageLines(c,d,at,now){
   '实际经过原队列处理 '+processed+'/'+c.listed+' · '+format(c.processedPct,2)+'% · 待处理 '+m.pending+' 只',
   '重复 '+m.duplicate+' · 报价门禁 '+m['quote-blocked']+' · 旧报价 '+m['older-quote']+' · 被新报价替换 '+m.superseded+' · 中止 '+m.abandoned,
   (status==='pending'?'原发布批次仍有待处理证券':status==='settled-with-gaps'?'原批次处理结束，仍有未评价缺口':'原挂牌成员均有实算或缓存记录')+' · '+dateTime(c.checkedAt),
-  '名册证据 '+c.rosterSha256.slice(0,12)+' · '+dateTime(c.rosterReceivedAt)+' · 挂牌分母非可交易总数，不认证全部策略、行情真实性或交易许可。'];
+  '名册证据 '+c.rosterSha256.slice(0,12)+' · '+dateTime(c.rosterReceivedAt)+' · 挂牌分母非可交易总数，不认证全部策略、行情真实性或交易许可。',
+  ...(!m.pending&&c.patternExecution?patternExecutionLines({patternExecution:c.patternExecution,modes:m},true):[])];
 }
 export function scanReadout(radar,now){
  const p=radar?.scanProgress,d=radar?.day,at=radar?.asOf;

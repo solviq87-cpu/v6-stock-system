@@ -1,5 +1,6 @@
 """Original public queue coverage on a retained batch. No live signal, alert or clock substitution."""
-import json,sys,shutil,time,subprocess
+import json,sys,shutil,time,subprocess,os
+from unittest.mock import patch
 from pathlib import Path
 from verify_brief58 import local_pair,main,expect
 
@@ -14,7 +15,13 @@ def prepare(original):
                 dest=root/'data/signal-evidence'/source.parent.parent.name/source.parent.name/source.name
                 dest.parent.mkdir(parents=True,exist_ok=True)
                 shutil.copyfile(source,dest)
-        return original(root,*args,radar_input=True,**kw)
+        real=subprocess.Popen
+        def configure(*a,**opts):
+            if os.environ.get('V6_CLOSE_HISTORY_DIR'):
+                opts['env']['V6_CLOSE_HISTORY_DIR']=os.environ['V6_CLOSE_HISTORY_DIR']
+            return real(*a,**opts)
+        with patch.object(subprocess,'Popen',configure):
+            return original(root,*args,radar_input=True,**kw)
     return start
 
 def verify(browser,base,password,root):

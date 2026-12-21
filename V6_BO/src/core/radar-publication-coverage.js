@@ -3,6 +3,7 @@
 // A monitor replacement, later publication, duplicate, stale quote or failed
 // queue must never inflate that publication's dated listing denominator.
 const {aShareCalendarDate:dayOf,isAShareCalendarDate:dayOK,MAX_MARKET_INSTANT}=require('./a-share-calendar');
+const {createPatternBatch,projectPatternBatch}=require('./radar-pattern-execution');
 const {RULES}=require('./radar-rule-execution');
 const LIMIT=6500;
 const MODES=Object.freeze(['evaluated','reused','duplicate','quote-blocked','older-quote']);
@@ -28,7 +29,8 @@ function projectPublicationCoverage(r,{day,now}={}){
  const branches=r.branches;
  if(branches!==undefined&&(!['checked','notChecked','missing','withMatch'].every(k=>count(branches?.[k]))||
     branches.checked+branches.notChecked+branches.missing!==accounted||branches.withMatch>branches.checked))return null;
- return {schemaVersion:1,...(branches?{branches:{checked:branches.checked,notChecked:branches.notChecked,
+ const patterns=!counts.pending&&projectPatternBatch(r.patternExecution,counts,{publication:true});
+ return {schemaVersion:1,...(patterns?{patternExecution:patterns}:{}),...(branches?{branches:{checked:branches.checked,notChecked:branches.notChecked,
    missing:branches.missing,withMatch:branches.withMatch}}:{}),scope:r.scope,day,snapshotVersion:r.snapshotVersion,rosterSha256:r.rosterSha256,
   rosterReceivedAt:r.rosterReceivedAt,receivedAt:r.receivedAt,checkedAt:r.checkedAt,
   listed:r.listed,receivedListed:r.receivedListed,outsideRoster:r.outsideRoster,missingListed:r.listed-r.receivedListed,
@@ -60,12 +62,15 @@ function createRadarPublicationCoverage({receivedAt,snapshotVersion,roster,group
  }
  // A producer invocation may return before checking even one branch.
  // Count distinct listed symbols and never turn a missing receipt into a miss.
+ const patterns=createPatternBatch({publication:true});
+ let patternError=false;
  const branches={checked:0,notChecked:0,missing:0,withMatch:0};
  function record(code,group,mode,at,checks){
   if(invalid||!pending.has(code)||pending.get(code)!==group||!MODES.includes(mode)&&mode!=='superseded'||
      mode!=='superseded'&&group.length!==(mode==='duplicate'?2:1))return false;
   if(!advance(at))return false;
   if(mode==='evaluated'||mode==='reused'){
+   try{patterns.record(mode,checks?.patternChecks);}catch{patternError=true;}
    const results=RULES.map(id=>checks?.[id]);
    if(!results.every(x=>['matched','checked-no-hit','not-checked'].includes(x)))branches.missing++;
    else if(results.every(x=>x==='not-checked'))branches.notChecked++;
@@ -78,7 +83,8 @@ function createRadarPublicationCoverage({receivedAt,snapshotVersion,roster,group
   if(!advance(at))return false;
   counts.abandoned+=pending.size;counts.pending=0;pending.clear();return true;
  }
- function receipt(){return invalid?null:{...meta,checkedAt,counts:{...counts},branches:{...branches}};}
+ function receipt(){return invalid?null:{...meta,checkedAt,counts:{...counts},branches:{...branches},
+   ...(!patternError&&!counts.pending?{patternExecution:patterns.finish()}:{})};}
  return {record,abandon,receipt};
 }
 module.exports={createRadarPublicationCoverage,projectPublicationCoverage};
