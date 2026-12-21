@@ -1,5 +1,5 @@
 import { classifyState, STATE_LABELS } from './muse-wiring-batch1.mjs';
-import { payloadRejection, simulatedMarker, rowRejection, todayShanghai } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker, observationSimulated, rowRejection, todayShanghai } from './muse-wiring-state.mjs';
 import { extractRows } from './muse-wiring-cards.mjs';
 import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
 import { permissionFor } from './muse-wiring-permissions.mjs';
@@ -385,7 +385,7 @@ export function marketOverview(statePayload, digestPayload) {
 
 export function analyzeView(payload, expect = {}) {
   if (!expect || typeof expect !== 'object') expect = {}; // batch78: null 不抛错
-  const sim = simulatedMarker(payload);
+  const sim = observationSimulated('/api/analyze', payload);
   const bad = !!payloadRejection(payload);
   const envBad = payload != null &&
     (!isObject(payload) || Array.isArray(payload) ||

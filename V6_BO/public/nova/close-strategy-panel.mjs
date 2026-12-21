@@ -1,3 +1,4 @@
+import {sameSessionArchive} from './stock-close-binding.mjs';
 import {strategy36View} from './muse-wiring-batch10.mjs';
 import {validTurnoverCheck,payloadRejection,isStrictDateString} from './muse-wiring-state.mjs';
 import {h,button} from './ui.js';
@@ -28,6 +29,11 @@ export function verifiedCloseRules(data,code,date){
  const view=strategy36View(data,{code,date});
  if(view.state!=='ready'||view.evaluations.length!==36||view.catalogCount!==36)return null;
  const m=data.result?.evidence,w=m?.turnoverCheck;
+ if(m?.receiptBasis==='same-day-close-archive'&&(!sameSessionArchive(m,date)||
+    m.code!==code||m.tradeDate!==date||m.source!=='tencent'||m.scope!=='market-close'||
+    m.retrospective!==true||m.canNotify!==false||m.canTrade!==false||m.canTrain!==false||
+    !/^[a-f0-9]{24}$/.test(data.closeSnapshotId)||m.closeSnapshotId!==data.closeSnapshotId||
+    m.quoteRecordId!==data.result.quoteRecordId||m.checkedAt>data.result.asOf))return null;
  if(w!=null&&(!validTurnoverCheck(w,code,date,m.availableAt)||m.code!==code||m.tradeDate!==date||
     m.delayedReceipt!==true||m.availableAt!==Math.max(m.receivedAt,m.historyReceivedAt,w.receivedAt)||m.availableAt>data.result.asOf||
     m.turnover!==w.quoteTurnover||m.turnoverStatus!=='different'||m.turnoverPct!==null||

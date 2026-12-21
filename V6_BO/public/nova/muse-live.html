@@ -1208,10 +1208,10 @@ async function selectStock(code, source) {
       setStep(3, '', code + ' 身份不一致');
       fourteen = null; lastAnalyzePayload = null; lastAnalyzeCode = null;
     } else {
-      analyzeDay = day10(aRes.d?.asOf); analyzeFresh = freshness(analyzeDay);
+      analyzeDay = day10(aRes.d?.asOf); analyzeFresh = snapshot ? '收盘复盘' : freshness(analyzeDay);
       $('metaStock').textContent = `个股 ${code} · 状态=${av.state} · 时点=${fmt(av.asOf ?? analyzeDay)} · 交易日=${fmt(tradeDay)} · 新鲜度=${analyzeFresh}${analyzeFresh !== 'fresh' ? '（降级，不计当日依据）' : ''}`;
       $('outStock').innerHTML = '<div class="kv">' +
-        [['代码', av.code], ['名称', av.name], ['现价', av.price], ['涨幅', av.pct],
+        [['代码', av.code], ['名称', av.name], [snapshot?'收盘价':'现价', av.price], ['涨幅', av.pct],
          ['时点 asOf', av.asOf], ['均线 ma', av.ma && typeof av.ma === 'object'
            ? Object.entries(av.ma).filter(([, v]) => v == null || typeof v !== 'object')
                .map(([k, v]) => `${k}=${fmt(v)}`).join(' · ') || '—' : av.ma]]
@@ -1259,7 +1259,7 @@ async function selectStock(code, source) {
           && trustedTradeDay() && kRes.d.code === code && !observationSimulated('/api/kline', kRes.d))
         fetchedDayBars = kRes.d;
       klineLastDay = (kRes.d.rows || []).map((r) => day10(r?.date)).filter(Boolean).sort().at(-1) ?? null;
-      klineFresh = freshness(klineLastDay);
+      klineFresh = snapshot ? '收盘复盘' : freshness(klineLastDay);
       if(snapshot&&lastAnalyzeCode===code&&lastAnalyzePayload===aRes.d&&agg.rows.length&&!agg.skipped&&
          !observationSimulated('/api/kline',kRes.d)&&!observationSimulated('/api/analyze',aRes.d))
         closeChartPair={code,snapshot,day:archivedDay,identity:requestedIdentity,market:requestedMarket,
@@ -1274,6 +1274,8 @@ async function selectStock(code, source) {
       if(period==='day')mountChartFocus(code,kRes.d,snapshot,
         ()=>!stale()&&requestedIdentity===gen.identity&&requestedMarket===gen.market);
       const tailBar = fetchedDayBars?.rows?.at(-1), quality = fetchedDayBars?.dataQuality;
+      if(snapshot&&tailBar?.sourceKind==='ths-realhead-close')
+        $('metaKline').textContent+=' · 末根为同花顺盘后快照，腾讯核对，仅供研究';
       if (period === 'day' && tailBar?.date === klineLastDay && klineLastDay === (preferReported ? archivedDay : tradeDay) &&
           quality?.amountMethod === 'reported' && quality.amountUnit === 'CNY' &&
           Number.isFinite(tailBar?.amount) && tailBar.amount >= 0) {
@@ -1389,6 +1391,22 @@ async function doSearch() {
 }
 
 // ---- 导航 / hash / 事件 ----
+// Following a second deep link within this document does not repeat boot.
+// Clear old results synchronously via the normal selection generation.
+window.addEventListener?.('hashchange', () => {
+  const target=new URLSearchParams(location.hash.slice(1));
+  const codes=target.getAll('code'),scans=target.getAll('scan');
+  if(!codes.length&&!scans.length&&!selectedCloseScan)return;
+  const valid=codes.length===1&&/^\d{6}$/.test(codes[0])&&
+    (!scans.length||scans.length===1&&/^[a-f0-9]{24}$/.test(scans[0]));
+  selectedCloseScan=valid&&scans.length?scans[0]:null;
+  $('inCode').value=valid?codes[0]:'';
+  if(!valid||!sessionRole){
+    selectStock('', 'refresh');
+    return;
+  }
+  selectStock(codes[0], 'refresh');
+});
 function updateHash() {
   const parts = [];
   if (selectedPool) parts.push('pool=' + encodeURIComponent(selectedPool));

@@ -27663,9 +27663,9 @@ function handle(req, res, u, body) {
     // A retained chart owns its quote and bar hash. Neither a current
     // publication nor a later cached supplement belongs to that generation.
     if(archive){
-      const {quote,turnoverCheck,snapshotId}=archive;
-      const measured=quote?.code===code&&quote.tradeDate===day&&focusBar?.date===day
-        ?checks.delayedCloseMeasures(code,history,focusBar,[quote],now,measureSession,turnoverCheck):null;
+      const {snapshotId}=archive;
+      const measured=focusBar?.date===day&&(archive.history==null||archive.history===history)
+        ?checks.scanCloseMeasures(code,focusBar,{...archive,history},now,measureSession):null;
       return {levels:view.levels,levelReason:view.levelReason,focusBar,priceBasis:view.priceBasis,
         ...(measured?{closeMeasures:{...measured,closeSnapshotId:snapshotId}}:{}),
         historySource:history.src??history.source??null,historyReceivedAt:history.receivedAt??null};

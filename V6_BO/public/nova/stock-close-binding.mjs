@@ -43,6 +43,17 @@ export function checkCloseStock(value,binding){
  return value;
 }
 
+export function sameSessionArchive(m,date){
+ const start=Date.parse(date+'T15:00:00+08:00');
+ const end=Date.parse(date+'T23:59:59.999+08:00');
+ return m.receiptBasis==='same-day-close-archive'&&m.delayedReceipt===false&&
+  m.turnoverCheck==null&&m.publishedAt==null&&m.snapshotVersion==null&&
+  typeof m.quoteRecordId==='string'&&/^[a-f0-9]{64}$/.test(m.quoteRecordId)&&
+  [m.quoteAt,m.receivedAt,m.historyReceivedAt].every(t=>Number.isSafeInteger(t)&&t>=start&&t<=end)&&
+  m.receivedAt>=m.quoteAt&&m.historyReceivedAt>=start+600000&&
+  m.availableAt===Math.max(m.receivedAt,m.historyReceivedAt)&&
+  Number.isSafeInteger(m.checkedAt)&&m.checkedAt>=m.availableAt&&m.checkedAt<=Date.now();
+}
 // A mark can precede the snapshot cutoff. Its own bar must still match the requested day.
 export function checkStockMarks(value,code,date,binding,editor){
  if(!date||receiptOk(value)!==true||value.code!==code||value.asOf!==date||value.focusBar?.date!==date)
@@ -65,7 +76,8 @@ export function checkStockMarks(value,code,date,binding,editor){
       m.historySource==='ths'&&(m.volumeComparison!==(shares===m.volumeShares?'exact':'rounded-lots')||
         shares!==m.volumeShares&&(m.volumeShares%100!==0||Math.abs(shares-m.volumeShares)>50||
           shares===m.volumeShares+50&&(!(m.historyAmountYuan>0)||m.amountYuan!==Math.round(m.historyAmountYuan/10000)*10000)))||
-      m.delayedReceipt!==true||m.retrospective!==true||m.canTrade!==false||m.canNotify!==false||m.canTrain!==false))
+      (m.receiptBasis==='same-day-close-archive'?!sameSessionArchive(m,date):m.delayedReceipt!==true)||
+      m.retrospective!==true||m.canTrade!==false||m.canNotify!==false||m.canTrain!==false))
    throw Error('标记补充数据与所选收盘批次不一致');
  }
  if(!editor&&(value.canSeePaper!==false||Object.hasOwn(value,'paper')))

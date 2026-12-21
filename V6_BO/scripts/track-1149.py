@@ -3668,6 +3668,23 @@ def build():
     require({path for path,v in observed['routes'].items() if v!=prior_level['routes'][path]}=={'/api/analyze','/api/kline'}
             and all(r[0]=='C06' and r[1] in ('/api/analyze','/api/kline') for r in observed['fields'] if r not in prior_level['fields']),
             '层级修正影响了其他卡片')
+    level_file,level_pass=pass_file,observed
+    pass_file,observed=receipt('session-pass')
+    rules_file,session_rules=receipt('session-rules')
+    require(observed['baseVersion']=='db168dedf4d0172f9007a7ba7afe9923de0844c7'
+            and observed['changes']['src/core/live-fourteen-evidence.js']=='e3e970af4cb40b3cc79ff1b10c2ff208146ac8824b8dc0c9bc46d00c5f1ae634'
+            and all(observed[k]==level_pass[k] for k in ('scope','code','day','snapshot','cards','pushCalls','fields'))
+            and observed['routes']=={**level_pass['routes'],'/api/research/strategy36':'已读取'}
+            and session_rules['day']==observed['day'] and session_rules['snapshot']==observed['snapshot']
+            and not session_rules['physicalDevice'] and session_rules['pushCalls']==0
+            and [v['width'] for v in session_rules['views'] if v['code']=='600884' and v['earlyRejected']
+                 and v['role']=='edit' and v['quoteRecordId']=='a6952b10029213fd8531c50e930fbecdba3255e78c58cf147750208f40d12713'
+                 and v['availableAt']==1797852942308 and v['inputs']['turnoverPct']==1.23
+                 and v['states']==dict(insufficient_data=35,not_matched=1)]==[1440,390],
+            '当日收盘规则与原报价身份、时点、逐项口径或 40 卡归档不一致')
+    for item in result:
+        if item['id'] in ('C29','EV03','STR01','MD11'):
+            item['sameDayRuleEvidence']=rules_file
     whole=dict(read=sum(v=='已读取' for v in observed['routes'].values()),
                exactFields=sum(r[3]=='ok' for r in observed['fields']))
     require(whole==observed['totals'],'单次总计与页面不符')
@@ -3681,7 +3698,7 @@ def build():
             missing_now[path].append([card,fid,state])
     isolated_pass=dict(proof=pass_file,day=observed['day'],code=observed['code'],scope=observed['scope'],
                        totals=whole,pairedReadAfterFix=paired_file,snapshot=observed['snapshot'],
-                       priorPasses=[previous_file,input_file],
+                       priorPasses=[previous_file,input_file,level_file],
                        previouslyReadNowUnavailable=[path for path,value in observed['routes'].items()
                             if value!='已读取' and routes[route_ids[path]]=='已读取'],
                        previouslyExactNowUnavailable=dict(missing_now))

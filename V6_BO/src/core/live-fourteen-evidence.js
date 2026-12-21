@@ -306,15 +306,31 @@ function delayedCloseMeasures(code,history,bar,quotes,now,session,turnoverCheck)
  const {publishedAt,snapshotVersion,...facts}=measure;
  return {...facts,delayedReceipt:true,receiptBasis:'later-retrieval-only'};
 }
-function reconcileClose(code,history,bar,batch,now,session,delayed,turnoverCheck){
+// The scan has already re-read its immutable bar hash. A same-session
+// archive is neither the published live batch nor a later retrieval.
+function scanCloseMeasures(code,bar,archive,now,session){
+ const {history,quote,snapshotId,turnoverCheck}=archive||{};
+ const date=day(bar?.date);
+ if(!date||!quote||quote.code!==code||quote.tradeDate!==date||quote.canTrade!==false||
+    quote.canNotify!==false||typeof snapshotId!=='string'||!/^[a-f0-9]{24}$/.test(snapshotId))return null;
+ if(chinaDay(quote.receivedAt)!==date||chinaDay(history?.receivedAt)!==date)
+  return delayedCloseMeasures(code,history,bar,[quote],now,session,turnoverCheck);
+ if(quote.receivedAt<closeTime(date)||history.receivedAt<closeTime(date)+600000||
+    turnoverCheck||history.amountMethod!=='reported'||bar.amountStatus!=='reported')return null;
+ const checked=reconcileClose(code,history,bar,{rows:[quote],at:quote.receivedAt},now,session,true);
+ if(!checked)return null;
+ const {publishedAt,snapshotVersion,...facts}=checked;
+ return {...facts,delayedReceipt:false,receiptBasis:'same-day-close-archive'};
+}
+function reconcileClose(code,history,bar,batch,now,session,archiveRead,turnoverCheck){
  const date=bar?.date,publishedAt=batch?.at,historyReceivedAt=history?.receivedAt;
- if(!delayed&&(chinaDay(publishedAt)!==date||chinaDay(historyReceivedAt)!==date||
+ if(!archiveRead&&(chinaDay(publishedAt)!==date||chinaDay(historyReceivedAt)!==date||
     typeof batch?.snapshotVersion!=='string'||!/^[a-f0-9]{64}$/.test(batch.snapshotVersion)))return null;
  if(!bounds(date,now)||!stamp(publishedAt)||publishedAt>now||
     typeof session!=='function'||!session(date)||!Array.isArray(batch.rows)||rejected(batch)||
     bar.code!=null&&bar.code!==code||bar.symbol!=null&&bar.symbol!==code)return null;
  const {dailyEvidenceAvailable,dailyProviderRowsValid,dailyKlineMetadataValid}=require('./kline-source-continuity');
- const original=originalDailyBar(code,history,bar,now,delayed);
+ const original=originalDailyBar(code,history,bar,now,archiveRead);
  if(!original||!dailyProviderRowsValid(history.rows,now)||!dailyKlineMetadataValid(bar,{expectedBasis:'qfq'})||
     !['estimate','reported','missing'].includes(original.amountStatus)||bar.changeBasis!=='qfq-adjacent-session'||
     !finite(bar.adjustedPreviousClose)||!(bar.adjustedPreviousClose>0)||
@@ -342,7 +358,7 @@ function reconcileClose(code,history,bar,batch,now,session,delayed,turnoverCheck
  if(other){
   const witness=turnoverCheck;
   const resolve=()=>{
-   if(!delayed||witness?.source!=='sina-hs_a'||witness.tradeDate!==date||witness.code!==code||
+   if(!archiveRead||witness?.source!=='sina-hs_a'||witness.tradeDate!==date||witness.code!==code||
       !/^[a-f0-9]{64}$/.test(witness.rawHash)||!stamp(witness.receivedAt)||witness.receivedAt>now||
       witness.quoteTurnover!==row.turnover||witness.historyTurnover!==history.rows.at(-1).turnover||
       witness.volumeShares!==history.rows.at(-1).reportedVolumeShares||
@@ -354,7 +370,7 @@ function reconcileClose(code,history,bar,batch,now,session,delayed,turnoverCheck
   const exact=history.rows.at(-1).reportedVolumeShares;
   // The Beijing feed reports to hundred yuan, Shanghai/Shenzhen to ten thousand.
   const cnyStep=/^(43|83|87|88|92)/.test(code)?100:10000;
-  if(!delayed||history.sharesPerLot!==100||original.volumeShares!==exact||
+  if(!archiveRead||history.sharesPerLot!==100||original.volumeShares!==exact||
      history.amountMethod!=='reported'||original.amountStatus!=='reported'||
      !(original.amountYuan>0)||row.amountMethod!=='reported'||q.amountStatus!=='reported'||
      row.amountUnit!=='CNY'||row.amountConflict||row.amount%cnyStep!==0||Math.abs(row.amount-original.amountYuan)>cnyStep/2||
@@ -568,4 +584,4 @@ function usableBoardReceipt(value,cutoff){
    dailyEvidenceAvailable(x,cutoff)&&!rejected(x)&&
    (x.receivedAt==null||stamp(x.receivedAt)&&x.receivedAt<=cutoff));
 }
-module.exports={retainSectorBatch,retainedSectors,sharedScan,historyGap,retainedPoolRow,usableBoardReceipt,delayedCloseMeasures,marketCloseMeasures,archivedDailyMeasures,supplementalDailyReview,closeReview,seatEvidence,projectStock,projectSector,projectAuction,usableKline,projectTicks};
+module.exports={retainSectorBatch,retainedSectors,sharedScan,historyGap,retainedPoolRow,usableBoardReceipt,scanCloseMeasures,delayedCloseMeasures,marketCloseMeasures,archivedDailyMeasures,supplementalDailyReview,closeReview,seatEvidence,projectStock,projectSector,projectAuction,usableKline,projectTicks};

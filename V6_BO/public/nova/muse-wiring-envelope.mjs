@@ -56,12 +56,21 @@ function archivedIndexTime(row, at) {
   return row.date === day && row.tradeDay === day &&
     (row.tradeDate === undefined || row.tradeDate === day);
 }
-// /api/analyze has two field-specific wire formats. Validate the exact
+// /api/analyze has field-specific wire formats. Validate the exact
 // node, original market date and receipt before accepting either format.
 function analysisDate(payload,node,parentKey,key,value,seen) {
   const {code,asOf,brief,algo,fourteenReview:r}=payload;
   if(payload.ok!==true || typeof code!=='string' || !/^\d{6}$/.test(code) ||
      typeof asOf!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(asOf) || !isStrictDateString(asOf))return false;
+  if(key==='generatedAt'&&parentKey==='stockresearch'&&node===payload.stockResearch){
+    return node.code===code&&node.day===asOf&&payload.historyThrough===asOf&&
+      node.researchOnly===true&&node.canTrade===false&&node.canTrain===false&&node.canNotify===false&&
+      node.snapshotId===(payload.closeSnapshotId??null)&&Array.isArray(node.lines)&&
+      (node.snapshotId===null||typeof node.snapshotId==='string'&&/^[a-f0-9]{24}$/.test(node.snapshotId)&&
+       payload.historicalOnly===true&&payload.canTrade===false&&payload.canNotify===false)&&
+      Number.isSafeInteger(payload.historyReceivedAt)&&payload.historyReceivedAt>=Date.parse(asOf+'T15:00:00+08:00')&&
+      Number.isSafeInteger(value)&&value>=payload.historyReceivedAt&&value<=Date.now();
+  }
   if(key==='date' && typeof value==='string' && /^\d{8}$/.test(value)){
     const date=value.slice(0,4)+'-'+value.slice(4,6)+'-'+value.slice(6);
     if(!isStrictDateString(date))return false;
