@@ -2871,6 +2871,12 @@ window.TIANSHU_CLUES = [
             pool.snapshotDay=day;
             if(poolId!=="focused"&&poolId!=="ranked"&&d[sp[1]]==null)pool.note="后端未下发该池字段";
             var rows=result.items,seen={};
+            if(poolId==="ranked"){
+              var parts=nativeMarket.partitionResearchPicks(result);
+              rows=parts.selected;
+              pool.observations=parts.observed;
+              if(!rows.length)pool.note="系统精选数量待核验，收盘观察不计入策略入选";
+            }
             rows.forEach(function(raw){
               var i=regStock(raw,pool.name+"池",pool.evidence);
               if(i>=0&&!seen[i]){seen[i]=1;pool.idx.push(i);}
@@ -5172,7 +5178,15 @@ renderRadar();
 
 var curPool=0,poolReqSeq=0,lastPool=null,poolController=null;
 function poolGeneration(state){
-  return JSON.stringify([state?.sessionRole,state?.marketClock?.trading,state?.marketClock?.day,
+  var key=POOLS[curPool]?.id,inputs=null;
+  if(state&&(key==="ranked"||key==="focused")){
+    var rows=Array.isArray(state.dashboard?.rows)&&state.dashboard.rows.length?state.dashboard.rows:state.pool;
+    inputs=[state.snapshotFieldDays?.dashboard,state.snapshotFieldDays?.candidatePool,state.dashboard?.snapshotDay,
+      state.marketRecovery?.closeWatch?.knownAt,state.review?.date,state.ztReviewPoolMeta?.tradeDate,
+      Array.isArray(rows)&&rows.map(r=>[r?.code,r?.quoteAt,r?.price,r?.score,r?.focused,r?.blocked,
+        r?.quoteStatus,r?.missingReason,r?.sourceConflict,r?.signals,r?.explanation])];
+  }
+  return JSON.stringify([inputs,state?.sessionRole,state?.marketClock?.trading,state?.marketClock?.day,
     state?.closeScan?.day,state?.closeScan?.snapshotId,state?.closeInputGap]);
 }
 async function renderPools(append){
@@ -5223,6 +5237,23 @@ async function renderPools(append){
       quoteSource:quote.quoteSource,quoteConflict:quote.quoteConflict});
     return swipeCard(si,{row:row,poolName:pool.name+"池",extraTag:pool.stale?"<span class='tag red'>结果已过期</span>":""});
   }).join(""):"<div class='state-box'>"+esc(emptyReason)+"</div>";
+  if(pool.observations?.length){
+    var observations=document.createElement("section");
+    observations.setAttribute("aria-label","收盘研究候选");
+    observations.className="state-box";
+    observations.textContent="收盘观察 · "+pool.snapshotDay+" · 仅供研究，不计入系统精选";
+    pool.observations.forEach(function(item){
+      var line=document.createElement("p");
+      var open=document.createElement("button");
+      open.type="button";open.className="btn small";
+      open.textContent=item.code+" "+item.name;
+      open.onclick=function(){if(current())openStock(null,null,poolController.signal,item.code)};
+      line.append(open," · "+item.selectionWhy+" · "+item.selectionRisk);
+      if(item.observationReason)line.append(" · "+item.observationReason);
+      observations.appendChild(line);
+    });
+    $("#poolList").appendChild(observations);
+  }
   if(pool.priorSummary){
     var caption=document.createElement("p");caption.className="hint";caption.dataset.presealSummary="";
     caption.textContent=pool.priorSummary+(pool.stale?" · 保留记录，待复核":"");
@@ -5405,8 +5436,8 @@ drawKline();
 toast("已切换"+b.textContent+"：经 TianShuAPI.kline() 拉取，刻度、单位与复权口径同步更新"+(TIANSHU_CONFIG.mode==="live"?"":"（演示数据）"));
 });
 var returnCtx=null,stockReqSeq=0;
-async function openStock(i,member,signal){
-  var target=member||STOCKS[i];if(!target)return;
+async function openStock(i,member,signal,researchCode){
+  var target=member||(researchCode?{code:researchCode}:STOCKS[i]);if(!target)return;
   var seq=++stockReqSeq;
   var env=await TianShuAPI.stock(target.code,member,function(){return seq===stockReqSeq&&!signal?.aborted});
   if(seq!==stockReqSeq||signal?.aborted)return;

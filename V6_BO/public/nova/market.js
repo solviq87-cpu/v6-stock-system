@@ -25,7 +25,8 @@ import {decisionSectorReader,sectorDay,projectSectorFlows} from './decision-sect
 import {readDecisionBoard,stockConclusion} from './decision-model.mjs';
 import {decisionSelectionSummary,decisionReadingGuide} from './decision-brief.mjs';
 import {createDrawerRadar} from './intelligence-view.mjs';
-import {eligiblePick,pickReasons,topSystemPicks,systemPickDay,partitionResearchPicks,opportunityPoolGroups,filterOpportunityPoolGroups} from './system-picks.mjs';
+export {partitionResearchPicks};
+import {invalidPoolObservation,eligiblePick,pickReasons,topSystemPicks,systemPickDay,partitionResearchPicks,opportunityPoolGroups,filterOpportunityPoolGroups} from './system-picks.mjs';
 import {sectorRoles,roleBadge,observedBadge} from './stock-roles.js';
 import {renderSourceReviewPool} from './review-pool.js';
 import {renderParticipationLifecycle} from './participation-lifecycle.js';
@@ -1772,7 +1773,16 @@ function trendPublication(basis,items){
 
 export function poolStateResult(pool,state) {
  const key=pool[3].slice(6);
- let items=rowsFrom(key==='focused'?(state.dashboard?.rows||[]).filter(row=>row.focused):state[key]);
+ let items=rowsFrom(key==='focused'?state.dashboard?.rows:state[key]);
+ if(key==='focused'){
+  const target=closeSessionDay(state)||(state.trading===true?new Date(Date.now()+28800000).toISOString().slice(0,10):null);
+  const declared=state.snapshotFieldDays?.dashboard??state.dashboard?.snapshotDay??state.snapshotFieldDays?.candidatePool;
+  items=items.filter(row=>{
+   if(row?.focused!==true||invalidPoolObservation(row)||!/^\d{6}$/.test(row.code))return false;
+   const day=systemPickDay(row,declared);
+   return day&&(!target||day===target)&&(!declared||reviewDate(declared)===day);
+  });
+ }
  const isSnapshot=state.isSnapshot||state.dashboard?.isSnapshot;
  if(['trendScan','steadyUp','ztPre'].includes(key)){
   const basis=state[key+'Basis'],p=trendPublication(basis,items);
@@ -1820,13 +1830,13 @@ export function systemPicks(state={}) {
  const dashboardRows=rowsFrom(state.dashboard?.rows),useDashboard=dashboardRows.length>0;
  const dates=state.snapshotFieldDays||{};
  const declared=reviewDate(useDashboard?
-  (Object.hasOwn(dates,'dashboard')?dates.dashboard:Object.hasOwn(dates,'candidatePool')?dates.candidatePool:state.dashboard?.snapshotDay):
+  (dates.dashboard??state.dashboard?.snapshotDay??dates.candidatePool):
   (Object.hasOwn(dates,'pool')?dates.pool:Object.hasOwn(dates,'candidatePool')?dates.candidatePool:state.poolDay));
  const base=useDashboard?dashboardRows:rowsFrom(state.pool);
  const originals=new Set(base.map(r=>{
   const at=quoteAt(r);return Number.isSafeInteger(at)&&at>0&&at<=Date.now()?new Date(at+28800000).toISOString().slice(0,10):null;
  }));
- const day=originals.size===1&&[...originals][0]||declared;
+ const day=declared||(originals.size===1?[...originals][0]:null);
  const leadership=sectorLeadershipEvidence(state);
  const items=unique(base).map(row=>{
   const poolDay=row.poolDay||systemPickDay(row,day)||undefined;
@@ -1850,12 +1860,13 @@ export function selectResearchPicks(state={}, {level,board='all',query='',native
   if(Number.isInteger(row.breakCount)&&row.breakCount>0)list.push('当日开板 '+row.breakCount+' 次，关注再次开板后的承接');
   if(row.aboveMa5===false)list.push('收盘位于五日线下方');
   if(row.level>=3)list.push(row.level+' 连板后，关注次日分歧和高位回撤');
+  if(!list.length&&!row.firstSeal&&!row.level)return '尚缺同日风险依据，需核对后续行情和公告。';
   return list.length?list.join('；'):row.breakCount===0&&row.firstSeal?'当日 '+row.firstSeal+' 首封后未开板；下一交易日若再开板，核对能否回封。':'观察下一交易日是否继续封板及同题材助攻数。';
  };
  const qualified=[];
  for(const row of pool.items||[]){
   const own=systemPickDay(row,day,now);
-  if(!permitted(row)||!own||target&&own!==target||row.tradeDate&&reviewDate(row.tradeDate)!==own)continue;
+  if(!permitted(row)||!own||day&&own!==day||target&&own!==target||row.tradeDate&&reviewDate(row.tradeDate)!==own)continue;
   const observed=own===watch?.day?byCode.get(row.code):null;
   const why=pickReasons(row);
   if(!why.length&&native&&level)why.push('已列入 '+own+' 的'+(level===1?'一进二':'二进三')+'策略归档');
@@ -1873,12 +1884,12 @@ export function selectResearchPicks(state={}, {level,board='all',query='',native
  if(qualified.length)return {day:target||qualified[0].poolDay,label:'策略精选',items:topSystemPicks(qualified.filter(matches))};
  const sealed=[];
  for(const row of byCode.values()){
-  if(!permitted(row)||level&&row.level!==level||!(Number.isInteger(row.level)&&row.level>0)||!Number.isInteger(row.breakCount)||row.breakCount<0||!/^\d{2}:\d{2}:\d{2}$/.test(row.firstSeal||''))continue;
+  if(!permitted(row)||systemPickDay(row,watch.day,now)!==watch.day||row.reasonKnownAt>now||level&&row.level!==level||!(Number.isInteger(row.level)&&row.level>0)||!Number.isInteger(row.breakCount)||row.breakCount<0||!/^\d{2}:\d{2}:\d{2}$/.test(row.firstSeal||''))continue;
   const proof=limitReasonEvidence(row,row.reasonRaw||row.reason,watch.day)||datedFact(row)?.logic;
   if(!proof)continue;
   // Select on actual seal stability and timing. A one-board afternoon or repeatedly broken seal alone is insufficient.
   if(row.level===1&&(row.breakCount!==0||row.firstSeal>'10:30:00'))continue;
-  sealed.push({...row,poolDay:watch.day,pickSource:'收盘观察精选',selectionWhy:row.level+' 板，'+row.firstSeal+' 首封，'+(row.breakCount?'盘中开板 '+row.breakCount+' 次':'盘中未开板'),selectionRisk:risks(row)});
+  sealed.push({...row,observationReason:proof.reasonSource&&proof.reason?proof.reasonSource+' · '+proof.reason:null,poolDay:watch.day,pickSource:'收盘观察精选',selectionWhy:row.level+' 板，'+row.firstSeal+' 首封，'+(row.breakCount?'盘中开板 '+row.breakCount+' 次':'盘中未开板'),selectionRisk:risks(row)});
  }
  sealed.sort((a,b)=>b.level-a.level||a.breakCount-b.breakCount||a.firstSeal.localeCompare(b.firstSeal)||a.code.localeCompare(b.code));
  return {day:watch?.day||target,label:'收盘观察精选',items:sealed.filter(matches).slice(0,3)};

@@ -22,8 +22,17 @@ export function filterOpportunityPoolGroups(groups,query=''){
  return groups.map(([label,pools])=>[label,pools.filter(row=>!term||[label,...row.slice(0,3)].some(value=>String(value??'').toLowerCase().includes(term)))]).filter(([,pools])=>pools.length);
 }
 
+// A tracked security may carry risk warnings. Only contradictory or
+// withdrawn source evidence invalidates its identity as a pool observation.
+export function invalidPoolObservation(row){
+  return !row||row.currentSourceConfirmed===false||row.quoteStatus==='future'||
+    ['sourceConflict','quoteSourceConflict','quoteConflict','withdrawn','retracted','revoked','invalidated','superseded']
+      .some(k=>row[k]===true)||
+    ['conflicting-quote-evidence','observation-only-source','future-original-time','invalid-reception-time'].includes(row.missingReason);
+}
+
 export function eligiblePick(row) {
-  return !!row && typeof row.code === 'string' && /^\d{6}$/.test(row.code) && !/^(?:S\*?ST|\*+\s*ST|ST)|退市/i.test(String(row.name || '').trim()) &&
+  return !invalidPoolObservation(row) && typeof row.code === 'string' && /^\d{6}$/.test(row.code) && !/^(?:S\*?ST|\*+\s*ST|ST)|退市/i.test(String(row.name || '').trim()) &&
     !['suspended','halted'].includes(row.tradeStatus) &&
     !['excluded','blocked','bad','riskBlocked','riskWarning','isST','halt','suspended','synthetic','simulated','fixture','mock','blacklisted','buyHeld','heldRecord'].some(key => row[key] === true) &&
     !row.heldRecord && row.canOpen !== false && row.currentSourceConfirmed !== false &&

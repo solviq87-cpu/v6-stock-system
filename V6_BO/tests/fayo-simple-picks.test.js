@@ -317,3 +317,25 @@ test('single match pool keeps the original page and retries the same cursor afte
  assert.match(text(view),/分页证券51/);
  ctx.controller.abort();
 });
+
+test('ranked and focused pools keep conflicting receipts out without erasing valid risk watches',async()=>{
+ const {poolStateResult,selectResearchPicks,partitionResearchPicks}=await api;
+ const day='2026-11-16',quoteAt=Date.parse(day+'T14:00:00+08:00');
+ const good={code:'600001',name:'样本',focused:true,signals:['原始判据'],quoteAt,tradeDate:day};
+ const bad=[{sourceConflict:true},{quoteSourceConflict:true},{quoteConflict:true},{withdrawn:true},
+  {missingReason:'conflicting-quote-evidence'},{quoteStatus:'future'},{missingReason:'observation-only-source'},
+  {tradeDate:'2026-11-15'}].map((change,i)=>({...good,code:String(600010+i),...change}));
+ const state={closeSession:{day},dashboard:{rows:[good,...bad]}};
+ const focus=()=>poolStateResult(['focused','','','state:focused'],state).items.map(x=>x.code);
+ assert.deepEqual(focus(),[good.code]);
+ const picks=partitionResearchPicks(selectResearchPicks(state));
+ assert.deepEqual(picks.selected.map(x=>x.code),[good.code]);
+ assert.doesNotMatch(picks.selected[0].selectionRisk,/封板/);
+ state.dashboard.rows=[{...good,blocked:true},{...good,code:'600002',focused:'false',blocked:true}];
+ assert.deepEqual(focus(),[good.code]);
+ assert.equal(partitionResearchPicks(selectResearchPicks(state)).count,null);
+ state.dashboard.rows=[good];
+ state.snapshotFieldDays={dashboard:'20261115'};
+ assert.equal(partitionResearchPicks(selectResearchPicks(state)).count,null);
+ assert.deepEqual(focus(),[]);
+});

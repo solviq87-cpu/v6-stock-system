@@ -8477,6 +8477,7 @@
       "references": [
         "复核池01"
       ],
+      "partialObservationProof": "fayo-1149-ranked-observations.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -8574,6 +8575,7 @@
       "references": [
         "复核池10"
       ],
+      "partialObservationProof": "fayo-1149-ranked-observations.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },

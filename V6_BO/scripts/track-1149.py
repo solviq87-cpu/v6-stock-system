@@ -2484,6 +2484,15 @@ def build():
             and [(r['role'],r['width'],r['current'],r['history'],r['mixed'],r['privateOnly'],r['privateIds'])
                  for r in d210['paths']]==[('edit',1440,35,35,['private','public'],True,4),
                                           ('view',390,34,34,['public'],False,0)],'雷达公开与个人条件分离不符')
+    observed_file,observed_picks=receipt('ranked-observations')
+    require(observed_picks['day']=='2026-12-21' and observed_picks['total']==86
+            and observed_picks['reportSHA256']=='9558f18da44ef124f234e7932db2a3a16bd90973bc93f79edf70e24b87c4d33f'
+            and observed_picks['codes']==['002045','000573','002583'] and not observed_picks['notifications']
+            and [(v['width'],v['role'],v['entry']) for v in observed_picks['views']]==[(1440,'edit','/'),(390,'view','/m')]
+            and all(v['cleared'] and v['selected'] is None and v['focused'] is None
+                    and [line.split()[0] for line in v['lines']]==observed_picks['codes']
+                    and all('同花顺涨停聚焦' in line and '首封' in line and '回撤' in line for line in v['lines'])
+                    for v in observed_picks['views']),'系统精选与收盘观察必须分开，缺原批次不得显示零入选')
     site_file,site=receipt('isolated-entry')
     portal=site['portal']
     require(site['revision']=='165e3820149877acedb0afb48b13a6391da6fbbd'
@@ -3394,6 +3403,8 @@ def build():
             entry['reviewProof']=authority_file
         if k in ('C03','C06','C20'):
             entry['reviewProof'] = link_file
+        if k in ('POOL01','POOL10'):
+            entry['partialObservationProof']=observed_file
         if k in ('FN005','POOL04','EV08'):
             entry['momentumReadProof']=[file193,file200,native_momentum_file]
         if k in ('REVIEW02','REVIEW03','REVIEW04','REVIEW05'):
