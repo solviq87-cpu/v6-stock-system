@@ -1315,7 +1315,12 @@ function learningStatus(ctx){
     resultIssue:data=>projectLearningFusion(data).issue,
     render:data=>{
       const {report}=projectLearningFusion(data);
-      return box('历史事件统计','目标事件 · '+report.target,dataTable([
+      const a=report.audit;
+      return box('历史事件统计','目标事件 · '+(report.target==='up3Next'?'次日最高涨幅至少 3%':report.target),
+        a?facts([['统计读取',clock(report.asOf)],['登记记录',a.total],['进入融合统计',a.included],
+          ['历史回测',a.historical],['事后记录',a.posthoc],['其他目标或未归属',a.otherTarget],
+          ['待到期或待回验',a.pending],['无效证据',a.invalid],['作废',a.voided],['退役刻度',a.retired],
+          ['缺有效融合值',a.noFusion]]):null,dataTable([
         ['档位',r=>r.bucket],['原值记录',r=>r.rawN],['原值命中率',r=>r.rawRate==null?'未知':r.rawRate+'%'],
         ['融合记录',r=>r.fusedN],['融合命中率',r=>r.fusedRate==null?'未知':r.fusedRate+'%']
       ],report.rows));

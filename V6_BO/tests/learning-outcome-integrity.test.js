@@ -198,3 +198,47 @@ test('reviewed outcomes publish exactly once after save, retaining concurrent si
  assert.throws(run,/原始样本已变化/);
  assert.equal(events.length,5);
 });
+
+test('retained same-day and next-session labels wait for both finality and original receipt',()=>{
+ const date='2026-11-10',close=Date.parse(date+'T15:10:00+08:00');
+ const result={date,nextPct:0,maxGain:1,closeGain:0,openGap:null,hit:false,limitUp:false};
+ for(const same of [true,false]){
+  const outcome=structuredClone(result);
+  outcome.integrity={version:'calendar-final-ohlcv-v1',targetDate:date};
+  const row=same?{type:'auczt',date,resolved:outcome}:{type:'trendsig',date:'20261109',nd:outcome};
+  const check=(at,state)=>{
+   assert.equal(I.statusCategory(row,at),state);
+   assert.equal(I.hasOutcome(row,at),state==='matured');
+   assert.equal(I.outcomeWindow(row,same,at),state);
+  };
+  check(close-1,'pending');check(close,'matured');
+  outcome.integrity.receivedAt=close+20000;
+  check(close,'pending');check(close+20000,'matured');
+  outcome.knownAt=close+50000;
+  check(close+30000,'pending');check(close+50000,'matured');
+  outcome.integrity.receivedAt=close-1;
+  check(close+50000,'invalid');
+  outcome.integrity.receivedAt='bad';
+  check(close+50000,'invalid');
+ }
+});
+
+test('next-morning auction retry uses the original final bar and keeps its receipt time',()=>{
+ const src=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const body=src.slice(src.indexOf('function resolveWithKline('),src.indexOf('// ⚠️ 口径分离'));
+ const readAt=Date.parse('2026-11-10T09:45:00+08:00');
+ class Morning extends Date{static now(){return readAt}getHours(){return 9}getMinutes(){return 45}}
+ const resolve=vm.runInNewContext(body+'\nresolveWithKline',{Date:Morning,LearningIntegrity:I,
+  normDate:d=>String(d).replace(/-/g,''),A:{isLimitUp:()=>false},HIT_THR:3});
+ const s={date:'20261109',code:'600000',price:10,type:'auczt'};
+ const history=feed();
+ history.receivedAt=Date.parse('2026-11-09T16:00:00+08:00');
+ history.rows[1].high=20;
+ assert.equal(resolve(s,history),true);
+ assert.equal(s.resolved.date,'20261109');
+ assert.equal(s.resolved.maxGain,10);
+ assert.equal(s.resolved.integrity.receivedAt,history.receivedAt);
+ assert.equal(I.validSameDay(s,history.receivedAt-1),false);
+ assert.equal(I.validSameDay(s,readAt),true);
+ assert.equal(resolve(s,history),false);
+});

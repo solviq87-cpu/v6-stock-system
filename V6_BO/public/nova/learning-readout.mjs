@@ -101,5 +101,14 @@ export function projectLearningFusion(data){
     !rate(row.rawRate,row.rawN)||!rate(row.fusedRate,row.fusedN))||
    rows.reduce((sum,row)=>sum+row.fusedN,0)!==report.fusedN)
   throw Error('融合学习历史统计回执不完整');
+ const audit=report.audit;
+ if(audit!==undefined){
+  const keys=['invalid','voided','historical','posthoc','otherTarget','pending','retired','noFusion','included'];
+  if(!time(report.asOf)||report.asOf>Date.now()||report.target!=='up3Next'||!count(audit?.total)||
+     !keys.every(k=>count(audit[k]))||keys.reduce((sum,k)=>sum+audit[k],0)!==audit.total||
+     audit.included!==report.fusedN||report.ready!==(report.fusedN>=60)||
+     rows.reduce((sum,r)=>sum+r.rawN,0)>audit.included+audit.noFusion)
+   throw Error('融合学习样本分母或目标不一致');
+ }
  return {report,issue:report.ready?null:'历史样本不足，融合效果尚未验证'};
 }

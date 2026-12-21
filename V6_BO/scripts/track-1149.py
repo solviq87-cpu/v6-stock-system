@@ -2760,13 +2760,27 @@ def build():
             and all(r['recovered'] and r['invalidJournalRejected'] and r['digest']==state['eventFingerprint']
                     if r['role']=='edit' else not r['requests'] for r in shadow['browser']),'晚到行情与影子研究边界不符')
     partial['SYS40']=shadow_file
+    file217,d217=receipt('fusion217')
+    c217,r217=d217['counts'],d217['report']
+    a217=r217['audit']
+    require(not d217['live'] and not d217['pushCalls'] and d217['denied']==['anonymous','view']
+            and re.fullmatch('[0-9a-f]{64}',d217['inputSha256'])
+            and d217['byType']==dict(auczt=27,histzt=32,ztsent=42,zt=24)
+            and c217['total']==a217['total']==125 and c217['pending']==a217['otherTarget']==27
+            and c217['posthoc']==a217['posthoc']==66 and c217['backtest']==a217['historical']==32
+            and not c217['matured'] and not r217['ready'] and r217['target']=='up3Next'
+            and sum(v for k,v in a217.items() if k!='total')==a217['total']
+            and a217['included']==r217['fusedN']==0 and len(r217['rows'])==5
+            and all(x['fusedN']==0 and x['fusedRate'] is None and x['lift'] is None for x in r217['rows'])
+            and d217['rendered']==['登记记录','历史回测','事后记录','其他目标或未归属','进入融合统计'],
+            'RT024 原始记录、目标分离或成熟分母不一致')
     file155,d155=receipt('learning155')
     require(d155['unchanged'] and d155['model']['n']==837 and d155['model']['rules']=={'up3':49,'zt':50}
             and not d155['notifications'] and not d155['liveFused'] and d155['added']==62
             and d155['completed']==dict(pending=2,attempted=0,fetched=0,resolved=2)
             and d155['route']==dict(denied=['anonymous','view'],parameters=400,method=405)
             and all(len(v)==64 for v in d155['models'].values()),'历史回验影响正式模型、策略参数或权限')
-    partial.update(dict.fromkeys(['SYS39','RT024'],file155))
+    partial.update({'SYS39':file155,'RT024':file217})
     matches_file,matches71=receipt('match-pages')
     m71=matches71['counts']
     require(matches71['day']=='2026-12-18' and matches71['live'] is False and matches71['allStrategies'] is False
@@ -2994,7 +3008,7 @@ def build():
             entry['reviewProof']=risk_file
         elif k=='RT052':
             entry['reviewProof']=file215
-        elif k in ('FN011','FN099','FN101','C32','RT024','RT075'):
+        elif k in ('FN011','FN099','FN101','C32','RT075'):
             entry['reviewProof']=learning_file
         elif k in ('STR04','STR05','STR09'):
             entry['reviewProof']='fayo-1149-strategy-scope.json'

@@ -39,3 +39,13 @@ test('manual history completion waits for final target day including a weekend, 
  assert.equal(integrity.dueForDeepReview({...signal,type:'auczt'},Date.parse('2026-12-18T15:10:00+08:00')),true);
  assert.equal(integrity.dueForDeepReview({...signal,void:true},Date.parse('2026-12-21T15:10:00+08:00')),false);
 });
+
+test('fusion projection verifies the target, cohort denominator and the maturity threshold',()=>{
+ const audit={total:3,invalid:0,voided:0,historical:1,posthoc:0,otherTarget:0,pending:1,retired:0,noFusion:0,included:1};
+ const report={target:'up3Next',asOf:Date.now(),audit,kind:'historical-event-frequency',calibrationCertified:false,
+  independentHoldout:false,ready:false,fusedN:1,rows:[{bucket:'55-64',rawN:1,rawRate:0,fusedN:1,fusedRate:0}]};
+ const check=patch=>projectLearningFusion({ok:true,report:{...report,...patch}});
+ assert.equal(check({}).report.audit.included,1);
+ for(const patch of [{target:'ztToday'},{asOf:Date.now()+60000},{ready:true},{audit:{...audit,pending:2}},
+    {audit:{...audit,included:0,noFusion:1}},{audit:{...audit,otherTarget:null}}])assert.throws(()=>check(patch));
+});

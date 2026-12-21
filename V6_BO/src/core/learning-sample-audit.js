@@ -49,7 +49,7 @@ function summary(learn,now){
     const outcome=today?s.resolved:s.nd;
     const hit=seal?outcome?.limitUp:outcome?.hit;
     if(!/^\d{6}$/.test(s.code)||typeof hit!=='boolean'||
-       !(today?integrity.validSameDay(s):integrity.temporalNext(s))||
+       !(today?integrity.validSameDay(s,now):integrity.temporalNext(s,now))||
        !(Date.parse(day(outcome.date)+'T15:10:00+08:00')<=now)){missing++;continue;}
     const key=JSON.stringify([category,s.type]);
     if(!groups.has(key))groups.set(key,{category,event:label(target),type:s.type,days:new Set(),stocks:new Map(),rows:[],hits:0});

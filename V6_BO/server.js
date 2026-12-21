@@ -2090,17 +2090,23 @@ function resolveWithKline(sig, k) {
   const hhmm = new Date().getHours() * 60 + new Date().getMinutes();
   let bar = null, mode = '';
   const same = k.rows.find(r => normDate(r.date) === d0);
-  if (same && hhmm >= 15 * 60 + 5) { bar = same; mode = '当日'; }
+  // Auction outcomes are bound to their own finalized session even when
+  // the retry runs in the morning of a later trading day.
+  if (sig.type === 'auczt') {
+    bar = LearningIntegrity.usableSameDayBar(sig,k,Date.now());
+    if (!bar) return false;
+    mode = '当日';
+  } else if (same && hhmm >= 15 * 60 + 5) { bar = same; mode = '当日'; }
   if (!bar) {
     const next = k.rows.find(r => normDate(r.date) > d0);
     if (next) { bar = next; mode = '次一交易日'; }
   }
   if (!bar) return false;                 // 下一根还没走出来，留到下一轮
-  if (sig.type === 'auczt' && LearningIntegrity.usableSameDayBar(sig,k,Date.now())!==bar) return false;
   const bd = normDate(bar.date);
   if (sig.resolved && !sig.resolvedLegacy) sig.resolvedLegacy=sig.resolved;
   sig.resolved = {
     date: bd, mode, nextPct: bar.pct,
+    ...(sig.type==='auczt'?{integrity:{receivedAt:k.receivedAt}}:{}),
     maxGain: +(((bar.high - sig.price) / sig.price) * 100).toFixed(2),
     limitUp: A.isLimitUp(sig.code, sig.name, bar.pct),
     hit: ((bar.high - sig.price) / sig.price) * 100 >= HIT_THR
@@ -2143,7 +2149,7 @@ function resolveNextDay(sig, k) {
   const hasOpen = isFinite(nxOpen) && nxOpen > 0;
   const hasOHL = hasOpen && isFinite(Number(nx.low)) && Number(nx.low) > 0;   // high 入口已守
   sig.nd = {
-    date: nd, mode: '次日', nextPct: nx.pct, integrity:{version:'calendar-final-ohlcv-v1',targetDate:target},
+    date: nd, mode: '次日', nextPct: nx.pct, integrity:{version:'calendar-final-ohlcv-v1',targetDate:target,receivedAt:k.receivedAt},
     maxGain, closeGain, fallback,
     open: hasOpen ? nxOpen : null,
     openGap: hasOpen ? +(((nxOpen - entry) / entry) * 100).toFixed(2) : null,
@@ -2612,7 +2618,7 @@ function remedyState() {
 let _empCache = { t: 0, map: {}, done: false };
 function empTable() {
   const now = Date.now();
-  if (_empCache.done && now - _empCache.t < 5 * 60 * 1000) return _empCache.map;
+  if (_empCache.done && now >= _empCache.t && now - _empCache.t < 5 * 60 * 1000) return _empCache.map;
   const m = {};
   // ⛔ dv 轮：命中率的分母必须说清楚是谁。以前这两个 continue 静默跳过，
   //    面板上「55 档实测 60%（n=30）」的 n 是跳完之后剩下的，而样本库另外 1591 条去哪了没人知道。
@@ -2633,24 +2639,24 @@ function empTable() {
       }
     };
     if (s.type === 'auczt') {
-      const r = LearningIntegrity.validSameDay(s) ? s.resolved : null;
+      const r = LearningIntegrity.validSameDay(s,now) ? s.resolved : null;
       // Missing same-day outcomes must not become observed failures merely
       // because the same signal already has a next-day result.
       const limitUp = r && typeof r.limitUp === 'boolean' ? r.limitUp : null;
       const quality = limitUp === true ? 'strong' : r && typeof r.hit === 'boolean' ? (r.hit ? 'ok' : 'miss') : null;
       if (limitUp !== null) record(k, limitUp, limitUp, quality);
-      if (LearningIntegrity.temporalNext(s)) record('auczt-nd|' + empBucketOf(s.prob), s.nd.hit, s.nd.limitUp, s.nd.quality);
+      if (LearningIntegrity.temporalNext(s,now)) record('auczt-nd|' + empBucketOf(s.prob), s.nd.hit, s.nd.limitUp, s.nd.quality);
     } else if (s.nd) record(k, s.nd.hit, s.nd.limitUp, s.nd.quality);
   };
   for (const s of (S.learn.signals || [])) {
     sk.scanned++;
+    if(!s||typeof s!=='object'||Array.isArray(s)){bumpSkip('empNoNd');continue;}
     // ⚠️ 只认次日口径（sig.nd）："当日"回验混进来会污染预测力，详见 resolveNextDay 注释
     // ⛔ hx 轮例外：auczt 预测的是当日封板 → 用 resolved（当日）回验，其它类型仍用 nd。
     // ⛔ jy 轮：auczt 同时保留 nd（次日最高≥+3%）用于双口径展示，故 resolved 或 nd 有一个即可。
-    const hasOutcome = s.type === 'auczt' ? (LearningIntegrity.validSameDay(s) || LearningIntegrity.temporalNext(s)) : LearningIntegrity.temporalNext(s);
+    const hasOutcome = s.type === 'auczt' ? (LearningIntegrity.validSameDay(s,now) || LearningIntegrity.temporalNext(s,now)) : LearningIntegrity.temporalNext(s,now);
     if (!hasOutcome) { bumpSkip('empNoNd'); continue; }
     if (s.void) { bumpSkip('empVoid'); continue; }
-    if (s.type !== 'auczt' && !LearningIntegrity.temporalNext(s)) { bumpSkip('empNoNd'); continue; }
     if (!Number.isFinite(s.prob) || s.prob <= 1 || s.prob > 100) { bumpSkip('empNoProb'); continue; }
     // ⛔ 事后样本（历史回测倒推 / 已涨停后登记）不得进实测标定 —— 见 isLiveSample 注释。
     //    漏了这一句，未启动类 55~74 档会被虚高 31~44 个点，直接把推送闸门放宽。
@@ -3527,31 +3533,45 @@ function fuseLine(x) {
 //   分别按「原始概率」和「融合概率」分档统计实测命中率，谁更准一目了然。
 //   lift = 融合档命中率 − 原值档命中率（正=学习有用）。样本不足的档不给结论。
 function learnFusedReport(target = 'up3Next') {
-  const rows = [];
-  const stat = key => {
-    const m = {};
-    for (const s of (S.learn.signals || [])) {
-      // ⛔ 同样只认实盘：混进 600 条"已知涨停倒推"的回测样本，会得出
-      //    "融合后命中率 75%、学习带来 +39 点增量"这种自欺欺人的结论。
-      if (probabilityContract.targetFor(s.type) !== target || s.void || !isLiveSample(s) || (target === 'ztToday' ? !LearningIntegrity.validSameDay(s) : !LearningIntegrity.temporalNext(s))) continue;
-      const hit = target === 'ztToday' ? s.resolved && s.resolved.limitUp
-        : target === 'ztNext' ? s.nd && s.nd.limitUp : s.nd && s.nd.hit;
-      if (typeof hit !== 'boolean') continue;
-      const v = s[key];
-      if (!Number.isFinite(v) || v < 0 || v > 100 || isRetiredProbScale(s)) continue;
-      const b = empBucketOf(v);
-      const o = (m[b] = m[b] || { n: 0, hit: 0, lu: 0, luN: 0, _d: new Set() });
-      const limitUp = target === 'ztToday' ? s.resolved && s.resolved.limitUp : s.nd && s.nd.limitUp;
-      o.n++; if (hit) o.hit++;
-      if (typeof limitUp === 'boolean') { o.luN++; if (limitUp) o.lu++; }
-      o._d.add(String(s.date || '').replace(/-/g, ''));
-    }
-    for (const k of Object.keys(m)) {
-      const v = m[k]; v.rate = Math.round(v.hit / v.n * 100); v.luRate = v.luN ? Math.round(v.lu / v.luN * 100) : null; v.days = v._d.size; delete v._d;
-    }
-    return m;
+  const rows=[],asOf=Date.now(),sameDay=target==='ztToday';
+  const audit={total:0,invalid:0,voided:0,historical:0,posthoc:0,otherTarget:0,pending:0,retired:0,noFusion:0,included:0};
+  const raw=Object.create(null),fz=Object.create(null);
+  const add=(map,value,signal,hit,limitUp)=>{
+    if(!Number.isFinite(value)||value<0||value>100)return false;
+    const b=empBucketOf(value);
+    const row=map[b]??={n:0,hit:0,lu:0,luN:0,dates:new Set()};
+    row.n++;
+    if(hit)row.hit++;
+    if(typeof limitUp==='boolean'){row.luN++;if(limitUp)row.lu++;}
+    row.dates.add(String(signal.date).replace(/-/g,''));
+    return true;
   };
-  const raw = stat('prob'), fz = stat('fused');
+  for(const s of S.learn.signals||[]){
+    audit.total++;
+    if(!s||typeof s!=='object'||Array.isArray(s)){audit.invalid++;continue;}
+    if(s.void){audit.voided++;continue;}
+    if(s.hist===true||s.type==='histzt'||s.resolved?.mode==='历史回测'||s.nd?.mode==='历史回测'){audit.historical++;continue;}
+    if(!isLiveSample(s)){audit.posthoc++;continue;}
+    if(probabilityContract.targetFor(s.type)!==target){audit.otherTarget++;continue;}
+    if([s.eventTarget,s._fz?.target].some(t=>t!=null&&(typeof t!=='string'||probabilityContract.targetFor(s.type,t)!==target))){
+      audit.invalid++;continue;
+    }
+    const outcome=sameDay?s.resolved:s.nd;
+    const maturity=LearningIntegrity.outcomeWindow(s,sameDay,asOf);
+    if(maturity==='pending'){audit.pending++;continue;}
+    const hit=target==='up3Next'?outcome?.hit:outcome?.limitUp;
+    if(typeof hit!=='boolean'||maturity!=='matured'){
+      audit.invalid++;continue;
+    }
+    if(isRetiredProbScale(s)){audit.retired++;continue;}
+    add(raw,s.prob,s,hit,outcome.limitUp);
+    if(add(fz,s.fused,s,hit,outcome.limitUp))audit.included++;else audit.noFusion++;
+  }
+  for(const v of [...Object.values(raw),...Object.values(fz)]){
+    v.rate=Math.round(v.hit/v.n*100);
+    v.luRate=v.luN?Math.round(v.lu/v.luN*100):null;
+    v.days=v.dates.size;
+  }
   for (const b of EMP_BUCKETS) {
     const r = raw[b], f = fz[b];
     rows.push({
@@ -3563,7 +3583,7 @@ function learnFusedReport(target = 'up3Next') {
     });
   }
   const tn = rows.reduce((s, x) => s + x.fusedN, 0);
-  return { rows, fusedN: tn, ready: tn >= 60, target,
+  return { rows, fusedN: tn, ready: tn >= 60, target, asOf, audit,
     kind: 'historical-event-frequency', calibrationCertified: false, independentHoldout: false };
 }
 
