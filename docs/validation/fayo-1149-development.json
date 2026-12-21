@@ -1,16 +1,17 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 503,
+  "signed": 504,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-04.json": "584473761682bd7b4ff2ed1346f12d5505077a796a0e1675b8c728e42e778644",
     "fayo-1149-signoff-03.json": "bc5ad13e28294f06dc8e6ebeaed161b696bf7524f8db2532a1caca54602d7a63",
     "fayo-1149-signoff-02.json": "ba2f1476006c37daf5fd2e01b7e450a5067ad1ad812d292c3a8436630f072c52",
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 503,
-    "候选完成": 436,
+    "正式签收": 504,
+    "候选完成": 435,
     "已完成开发、等待集成": 101,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 117,
@@ -616,7 +617,7 @@
       ]
     }
   },
-  "candidateVerified": 436,
+  "candidateVerified": 435,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -4740,14 +4741,15 @@
     },
     {
       "id": "FN110",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-refresh152.json",
       "proof": "fayo-1149-history-original.json",
       "state": 1,
       "basis": "编辑刷新后同股扫描。腾讯新取与重试、同花顺长窗复用、杉杉股份末日对照独立新浪不复权原档，差异阻断发布。仅核本动作，无实时或全量持久化承诺。",
       "historyIsolationProof": "fayo-1149-history-isolation.json",
       "historyWindowProof": "fayo-1149-history-window.json",
-      "historyConflictProof": "fayo-1149-history-conflict.json"
+      "historyConflictProof": "fayo-1149-history-conflict.json",
+      "signoff": "fayo-1149-signoff-04.json"
     },
     {
       "id": "FN111",
