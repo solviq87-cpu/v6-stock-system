@@ -293,3 +293,19 @@ test('C03 all four manual scans recheck editor and instance authority through re
   assert.ok(Array.isArray(retry.body.items),name);
  }
 });
+
+test('R10 Radar preference write cannot disclose editor settings after session loss',async t=>{
+ const source=require('node:fs').readFileSync(require.resolve('../server.js'),'utf8');
+ const anchor='return json(res,{ok:true,result:study.settings()},req);';
+ assert.ok(source.includes(anchor));
+ const serverSource=source.replace(anchor,"if(req.method==='POST')_tokens.delete(req.__tok);"+anchor);
+ const f=await createOpenFixture({serverSource,count:0});
+ t.after(()=>f.close());
+ const url='http://127.0.0.1:'+f.port;
+ const result=await fetch(url+'/api/opportunity-radar',{method:'POST',headers:{Origin:url,Authorization:'Bearer '+f.token,
+  'Content-Type':'application/json'},body:JSON.stringify({action:'watch-save',revision:0,watch:{name:'private',scope:'stock',target:'600001',metric:'price',op:'>=',value:15,unit:'元',band:0,seconds:5,end:Date.now()+60000,rearm:false}})});
+ const reply=await result.json();
+ assert.equal(result.status,401,JSON.stringify(reply));
+ assert.equal(reply.locked,true);
+ assert.equal(reply.result,undefined);
+});

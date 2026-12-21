@@ -531,3 +531,28 @@ test('a blocked original strategy review does not reject the archive or allow a 
  result.items[0].status='blocked';
  assert.equal(check(),null);
 });
+
+test('R06 previous close on the dashboard never evicts an active confirmation or borrows current work',t=>{
+ const f=fixture(t);
+ const source=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const functions=source.slice(source.indexOf('let _opportunityRadar ='),source.indexOf('let _opportunityStudy,'));
+ const context={require:require('node:module').createRequire(require.resolve('../server.js')),process:{env:{V6_SIGNAL_EVIDENCE_DIR:f.root}},
+  isReplica:()=>false,PUSH_LOG:[],S:{loop:{monitor:{checkedAt:base}}},INTRADAY:{buf:new Map(),parts:[]},
+  participationQuotes:()=>({stock:quote(base)})};
+ require('node:vm').runInNewContext(functions,context);
+ const writer=createOpportunityRadar({...f,canWrite:()=>true});
+ writer.observe({signals:[signal(base)],quotes:[quote(base)]});
+ writer.setWork({pending:3,scope:'coalesced-original-public-input'});
+ require('node:vm').runInNewContext('_opportunityRadar=writer',Object.assign(context,{writer}));
+ const live=()=>context.dashboardRadar(day,day,true,{day});
+ assert.equal(live().items[0].currentValid,true);
+ for(const edit of [true,false]){
+  const closed=context.dashboardRadar('2026-12-01',day,edit,{day});
+  for(const k of ['queue','monitor','publicWork','lastSuccessfulScanAt','listing'])assert.equal(closed.system[k],null,k);
+  assert.equal(closed.scanReceipt,null);
+ }
+ const active=live();
+ assert.equal(active.items[0].currentValid,true);
+ assert.equal(active.system.publicWork.pending,3);
+ assert.equal(active.system.lastSuccessfulScanAt,base);
+});

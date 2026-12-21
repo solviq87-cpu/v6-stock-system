@@ -7409,11 +7409,25 @@ function publishFastStockMoves(plan, rows, now, timing) {
     S.marketFastStockMoves = marketMoves;
   }
 }
-let _opportunityRadar = null;
+let _opportunityRadar = null, _closingRadar = null;
+function createRadarReader(canWrite=()=>false) {
+  return require('./src/server/opportunity-radar').createOpportunityRadar({
+    root:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence'),canWrite});
+}
 function opportunityRadar() {
-  if (!_opportunityRadar) _opportunityRadar = require('./src/server/opportunity-radar').createOpportunityRadar({
-    root:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence'),canWrite:()=>!isReplica()});
-  return _opportunityRadar;
+  return _opportunityRadar??=createRadarReader(()=>!isReplica());
+}
+function dashboardRadar(day,today,edit,listing) {
+  const scope={day,publicOnly:!edit,listing:listing?.day===day?listing:null,pushes:edit?PUSH_LOG:[]};
+  // A previous close can still be on screen while today's producer is running.
+  // Keep the writer's quote cache, confirmations and failed writes untouched.
+  if(day!==today){
+    _closingRadar??=createRadarReader();
+    return _closingRadar.view(scope);
+  }
+  _closingRadar=null;
+  return opportunityRadar().view({...scope,quotes:Object.values(participationQuotes()),monitor:S.loop.monitor,
+    queue:edit?{scope:'original-p03-merge-buffer',pendingSignals:INTRADAY.buf.size,pendingSegments:INTRADAY.parts.length,lastSubmittedAt:INTRADAY.lastSent||null}:null});
 }
 let _opportunityStudy,_watchGroupCache;
 function originalRadarWatchGroups(now){
@@ -14928,15 +14942,13 @@ function sharedMarketRead(kind,edit) {
       providerRows:state.ztReviewPool,providerMeta:state.ztReviewPoolMeta,derive:deriveLimitUpMissed,minimumListingDays:NO_LIMIT_DAYS
     });
   }
-  state.opportunityRadar=opportunityRadar().view({day:day||require('./src/core/limit-reason-evidence').normalizeDay(session.day),
-    quotes:Object.values(participationQuotes()),publicOnly:!edit,monitor:S.loop.monitor,listing:state.exchangeListing,pushes:edit?PUSH_LOG:[],
-    queue:edit?{scope:'original-p03-merge-buffer',pendingSignals:INTRADAY.buf.size,pendingSegments:INTRADAY.parts.length,lastSubmittedAt:INTRADAY.lastSent||null}:null});
+  const today=require('./src/core/limit-reason-evidence').normalizeDay(session.day);
+  state.opportunityRadar=dashboardRadar(day||today,today,edit,state.exchangeListing);
   try{state.opportunityRadar.revision=opportunityStudy().frameAt()+'|'+state.opportunityRadar.items.map(r=>r.rootSignalId+'/'+r.revision).join(',');if(edit){const info=opportunityStudy().settings();state.opportunityRadar.studyPreferences=info;}}catch{state.opportunityRadar.studyUnavailable=true;}
   state.dabanke=sharedDabanke(session,day);
   state.auctionObservations=sessionAuctionDisplay(session,day,state.marketRecovery);
   state.intradayDiscoveries=require('./src/core/intraday-discoveries').intradayDiscoveries(S.signals,
     day||require('./src/core/limit-reason-evidence').normalizeDay(session.day),Date.now());
-  const today=require('./src/core/limit-reason-evidence').normalizeDay(session.day);
   // Reading existing research is independent of dispatching supplier requests.
   if(edit&&session.trading&&(!day||day===today))state.indexWindowResearch=indexWindowResearch.view(Date.now());
   if((!day||day===today)&&process.env.V6_ISOLATED_BOOT_SMOKE!=='1'){
@@ -30301,7 +30313,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
          params.has('_')&&!/^\d{13}$/.test(params.get('_'))||
          day!==null&&(!require('./src/core/a-share-calendar').isAShareCalendarDate(day)||day>today))
         throw Error('雷达接收范围无效');
-      const history=day&&day!==today?require('./src/server/opportunity-radar').createOpportunityRadar({root:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence')}):null;
+      const history=day&&day!==today?createRadarReader():null;
       const read=()=>{
         const result=history?history.view({day,publicOnly:!edit,actor}):sharedMarketRead('state',edit).opportunityRadar;
         // Before the open, the dashboard can legitimately show the previous
@@ -30334,7 +30346,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
       return res.end(JSON.stringify({ok:false,error:'雷达视图、查询参数或请求方法不符'}));
     }
-    if(req.method==='GET')bindReadRole(req.__tok);
+    bindReadRole(req.__tok);
     try{
       const study=opportunityStudy();
       if(req.method==='GET'&&u.searchParams.get('view')==='market-frame')

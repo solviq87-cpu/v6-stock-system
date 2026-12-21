@@ -62,13 +62,16 @@ def verify(browser,base,password,root):
           const current=(await (await fetch('/api/state',{headers:{Authorization:'Bearer '+localStorage.getItem('qd_device')}})).json()).opportunityRadar;
           if(!checkedRadarResult({ok:true,result:current},current.day)||stored.day===current.day)
             throw Error('current radar frame unavailable');
+          const previousClose=current.day<new Date(Date.now()+28800000).toISOString().slice(0,10);
+          if(previousClose&&['monitor','queue','publicWork','lastSuccessfulScanAt'].some(k=>current.system[k]!==null))
+            throw Error('historical dashboard carries live runtime state');
           const alerts=[],notifier=createRadarNotifier(s=>alerts.push(s));
           for(const frame of [current,stored,current]){
             frame.receiver.preferences={popup:true,desktop:false,sound:false,minimumPriority:3};
             notifier.update(frame);
           }
           notifier.stop();
-          return {alerts:alerts.length,day:current.day};
+          return {alerts:alerts.length,day:current.day,previousClose};
         }''',result)
         assert audit['alerts']==0
         rows.append(dict(actor=actor,width=width,replay=audit,visible=len(items),conflict=quotes[1]['code'],currentPrices=0))
