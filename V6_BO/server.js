@@ -29889,13 +29889,27 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       memoryKlineCount:S.klines.size,diskKlineCountAtMost100:diskCount,diskError,
       note:'数据来源未经供应商认证；研究结果不构成实时行情或实盘收益'});
   }
+  // Scope belongs to the JSON body. A misspelled selector must not expand
+  // to the default sample or silently select a different research universe.
+  function rejectResearchScope() {
+    return require('./src/server/research-read-reply').createResearchReadReply(res,()=>isEditorReq(req,req.__tok))(
+      400,{ok:false,error:'研究范围或会话参数无效，请核对所选证券'});
+  }
+  function validResearchScope(input,fields) {
+    return input && typeof input==='object' && !Array.isArray(input) &&
+      Object.keys(input).every(key=>fields.includes(key)) &&
+      [...u.searchParams.keys()].every(key=>key==='token') &&
+      u.searchParams.getAll('token').length<=1 &&
+      (!u.searchParams.has('token')||u.searchParams.get('token')===req.__tok);
+  }
   // Research disk cache is deliberately opt-in: never overwrite user data or claim live quotes.
   if (p === '/api/research/disk-save' || p === '/api/research/disk-scan' || p === '/api/research/disk-ledger') {
     if(req.method!=='POST')return json(res,{ok:false,error:'仅允许POST'});
     if(!requireEditor(res,req.__tok,req))return;
     let b;try{b=JSON.parse(body||'{}');}catch{return json(res,{ok:false,error:'JSON格式错误'});}
     const root=process.env.V6_RESEARCH_CACHE_DIR || require('node:path').join(__dirname,'data','research-kline-cache');
-    if(!b||typeof b!=='object'||Array.isArray(b))return json(res,{ok:false,error:'需要磁盘研究参数对象'});
+    if(!validResearchScope(b,['codes','commonWindow']))
+      return rejectResearchScope();
     const operation=p.endsWith('disk-save')?'save':p.endsWith('disk-scan')?'scan':'ledger';
     if(b.commonWindow!==undefined&&(operation!=='ledger'||typeof b.commonWindow!=='boolean'))
       return json(res,{ok:false,error:'共同区间参数无效'});
@@ -30036,8 +30050,9 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if (!requireEditor(res, req.__tok, req)) return;
     let args;try{args=JSON.parse(body||'{}');}catch{return json(res,{ok:false,error:'无效JSON'});}
     const {validCodes}=require('./src/server/research-disk-operations');
-    if(!args||typeof args!=='object'||Array.isArray(args)||
-       args.limit!==undefined&&(!Number.isSafeInteger(args.limit)||args.limit<1||args.limit>100)||
+    if(!validResearchScope(args,['codes','limit']))
+      return rejectResearchScope();
+    if(args.limit!==undefined&&(!Number.isSafeInteger(args.limit)||args.limit<1||args.limit>100)||
        args.codes!==undefined&&(!validCodes(args.codes)||!args.codes.length))
       return json(res,{ok:false,error:'研究范围无效，请核对证券代码及数量上限'});
     const selected=args.codes===undefined?[...S.klines.keys()].slice(0,args.limit??50):[...new Set(args.codes.map(String))];

@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 526,
+  "signed": 532,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-10.json": "1f8add360b2c5037d38a28071e0269fa42af697457321932bc756792fc27b6e7",
     "fayo-1149-signoff-09.json": "44f1bb8b574761291b9b58b3c0bde9c3af5e364db454fb0a70a202a698017a3c",
     "fayo-1149-signoff-08.json": "4590e06681eee27d42219410e7174372b1232a0ffe6d1efe3b959f1c115204b6",
     "fayo-1149-signoff-07.json": "c33d9453e6eadc47b06e00f3553cf27d4f2ec7050ee21f708adaabff7741c548",
@@ -15,8 +16,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 526,
-    "候选完成": 416,
+    "正式签收": 532,
+    "候选完成": 410,
     "已完成开发、等待集成": 98,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 117,
@@ -619,7 +620,7 @@
       ]
     }
   },
-  "candidateVerified": 416,
+  "candidateVerified": 410,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3840,7 +3841,8 @@
       ],
       "proof": "fayo-1149-disk-confirm.json",
       "state": 1,
-      "basis": "双端原菜单进入缓存实验，取消无写请求，空缺跳过。临时目录确认写入腾讯前复权100和250根，核对发布文件再扫描回读。发布无法确认时暂停，不自动重写。"
+      "basis": "双端原菜单进入缓存实验，取消无写请求，空缺跳过。临时目录确认写入腾讯前复权100和250根，核对发布文件再扫描回读。发布无法确认时暂停，不自动重写。",
+      "workerScopeProof": "fayo-1149-cache-workers.json"
     },
     {
       "id": "C32",
@@ -4715,7 +4717,8 @@
       "basis": "307 原号",
       "checks": [
         "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
-      ]
+      ],
+      "workerScopeProof": "fayo-1149-cache-workers.json"
     },
     {
       "id": "FN106",
@@ -4726,17 +4729,20 @@
       "basis": "307 原号",
       "checks": [
         "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
-      ]
+      ],
+      "workerScopeProof": "fayo-1149-cache-workers.json"
     },
     {
       "id": "FN107",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-cache-recovery.json",
       "state": 1,
       "basis": "临时双宽编辑入口保存两股原腾讯前复权历史，逐股摘要和接收时点与磁盘回读一致；不作逐日当时已知证明",
       "checks": [
         "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
-      ]
+      ],
+      "workerScopeProof": "fayo-1149-cache-workers.json",
+      "signoff": "fayo-1149-signoff-10.json"
     },
     {
       "id": "FN108",
@@ -4747,7 +4753,8 @@
       "basis": "307 原号",
       "checks": [
         "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
-      ]
+      ],
+      "workerScopeProof": "fayo-1149-cache-workers.json"
     },
     {
       "id": "FN109",
@@ -4758,7 +4765,8 @@
       "basis": "307 原号",
       "checks": [
         "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
-      ]
+      ],
+      "workerScopeProof": "fayo-1149-cache-workers.json"
     },
     {
       "id": "FN110",
@@ -8002,17 +8010,21 @@
     },
     {
       "id": "RT061",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-cache-chain.json",
       "state": 1,
-      "basis": "历史工作台真实双股回执、角色隔离、范围、错误方法与断线恢复"
+      "basis": "历史工作台真实双股回执、角色隔离、范围、错误方法与断线恢复",
+      "workerScopeProof": "fayo-1149-cache-workers.json",
+      "signoff": "fayo-1149-signoff-10.json"
     },
     {
       "id": "RT062",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-cache-chain.json",
       "state": 1,
-      "basis": "历史工作台真实双股回执、角色隔离、范围、错误方法与断线恢复"
+      "basis": "历史工作台真实双股回执、角色隔离、范围、错误方法与断线恢复",
+      "workerScopeProof": "fayo-1149-cache-workers.json",
+      "signoff": "fayo-1149-signoff-10.json"
     },
     {
       "id": "RT063",
@@ -8055,24 +8067,30 @@
     },
     {
       "id": "RT068",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-cache-chain.json",
       "state": 1,
-      "basis": "历史工作台真实双股回执、角色隔离、范围、错误方法与断线恢复"
+      "basis": "历史工作台真实双股回执、角色隔离、范围、错误方法与断线恢复",
+      "workerScopeProof": "fayo-1149-cache-workers.json",
+      "signoff": "fayo-1149-signoff-10.json"
     },
     {
       "id": "RT069",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-cache-chain.json",
       "state": 1,
-      "basis": "历史工作台真实双股回执、角色隔离、范围、错误方法与断线恢复"
+      "basis": "历史工作台真实双股回执、角色隔离、范围、错误方法与断线恢复",
+      "workerScopeProof": "fayo-1149-cache-workers.json",
+      "signoff": "fayo-1149-signoff-10.json"
     },
     {
       "id": "RT070",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-cache-chain.json",
       "state": 1,
-      "basis": "历史工作台真实双股回执、角色隔离、范围、错误方法与断线恢复"
+      "basis": "历史工作台真实双股回执、角色隔离、范围、错误方法与断线恢复",
+      "workerScopeProof": "fayo-1149-cache-workers.json",
+      "signoff": "fayo-1149-signoff-10.json"
     },
     {
       "id": "RT071",

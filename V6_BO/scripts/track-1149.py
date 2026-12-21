@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-10.json': '1f8add360b2c5037d38a28071e0269fa42af697457321932bc756792fc27b6e7',
     'fayo-1149-signoff-09.json': '44f1bb8b574761291b9b58b3c0bde9c3af5e364db454fb0a70a202a698017a3c',
     'fayo-1149-signoff-08.json': '4590e06681eee27d42219410e7174372b1232a0ffe6d1efe3b959f1c115204b6',
     'fayo-1149-signoff-07.json': 'c33d9453e6eadc47b06e00f3553cf27d4f2ec7050ee21f708adaabff7741c548',
@@ -4066,6 +4067,26 @@ def build():
     for key,source in {'C14':'settings-visibility','C33':'settings-visibility','C34':'settings-visibility',
                        'C01':'refresh-visibility','C32':'runtime-capacity','FN102':'research-capacity'}.items():
         require(proofs[key]=='fayo-1149-'+source+'.json','原任务主证据错配 '+key)
+    worker_file,worker_check=receipt('cache-workers')
+    pages10=worker_check['pages']
+    outcomes10=pages10[0]['results']
+    require(set(worker_check['inputs'])=={'000586','002045'} and worker_check['notifications']==0
+            and all(row['hash']==extended['historyFiles'][code] and row['last']==extended['day']
+                    and row['bars']==101 for code,row in worker_check['inputs'].items())
+            and [r['width'] for r in pages10]==[390,1440]
+            and set(pages10[0]['retried'])==set(cache_routes.values()) and not pages10[1]['retried']
+            and worker_check['boundaries']=={k:dict(denied=['anonymous','view'],method=405,
+                   invalidScopes=2,ambiguous=2) for k in cache_routes.values()}
+            and outcomes10==pages10[1]['results'] and outcomes10['cache-scan']==outcomes10['disk-scan']
+            and len(set(outcomes10['disk-save']))==2 and len(worker_check['runs'])==4
+            and all(r['observedAt']==worker_check['inputs'][r['symbol']]['receivedAt']
+                    and r['priceBasis']=='qfq' and r['bars']==101 for r in outcomes10['disk-scan']['inputs'])
+            and all(outcomes10[k]['cleared'] and [r['code'] for r in outcomes10[k]['denied']]==['000586','002045']
+                    and all('未复权价格' in r['reason'] for r in outcomes10[k]['denied'])
+                    for k in ['cache-ledger','disk-ledger']),'缓存后台工作进程回执与原始输入不一致')
+    for item in result:
+        if item['id'] in cache_routes.keys()|cache_business|{'C31'}:
+            item['workerScopeProof']=worker_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

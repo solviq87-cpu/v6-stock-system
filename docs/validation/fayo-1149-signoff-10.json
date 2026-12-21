@@ -1,0 +1,95 @@
+{
+  "batch": "1149-10",
+  "reviewedCommit": "b42b94639285648d40663a5addebe9a71d0e33fa",
+  "reviewedChangesSHA256": {
+    "V6_BO/server.js": "6e5933d23414923678fd01e7871fa0f8a68ac2f64036a197aefe930fc7409c4c",
+    "V6_BO/public/assets/research-workbench.js": "4820945befe7ee5883f8d7428be79f7b2dc03edfff8afc8f95925900e0de90b2",
+    "V6_BO/scripts/verify-cache-workers.py": "7831693f4d2b67bede0ad76eb4c6c60fc9654adce8b2a80b477777e5f5e1472c"
+  },
+  "reviewedAt": "2026-12-21T22:52:59+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "限五路权限与异常恢复以及保存动作。匿名及观看拒绝、错误方法、无效证券、歧义参数、断线与手动恢复均实测。390 为模拟。拒绝前复权只证明保护生效，未签 FN105、106、108、109、整卡或策略收益。",
+  "impactReview": "后台工作进程变更后使用双股收盘原档重验真实入口。分开记录每次运行时钟与原结果摘要，只对等于本次执行时间的四种执行字段作归一比较，不改来源时间或策略值。保留当前 SDK 所用请求正文，旧恢复页另验取消零请求和空范围显式默认。",
+  "evidenceSHA256": {
+    "fayo-1149-cache-recovery.json": "2abbda859febf30141d710296fc507ec3e909869e95fb06892c309a45b13aed7",
+    "fayo-1149-cache-startup.json": "6e2706691b3916493fbcb14a3791733906cafd81dd72be07ef77d0f27c833e54",
+    "fayo-1149-cache-workers.json": "9781cc6e8f1680a6f06cd157533ea5a9e370aba1f85b240d60aa308f5b12d75b",
+    "fayo-1149-close-extended.json": "958b29a98daa004ba43e734115679403176e992ea23f7c6385288b9d9b5ca2ad",
+    "fayo-1149-disk-confirm.json": "9d1856fa0fd31d41fb0b1a8cb18d4ce56c84ff45bfd0f8a86fe80f6f8dfb4be0"
+  },
+  "items": [
+    {
+      "id": "FN107",
+      "subject": "diskSave · 保存K线缓存 POST /api/research/disk-save",
+      "group": "C31",
+      "decision": "正式验收",
+      "finding": "编辑原工作台双宽显式确认，腾讯 000586、002045 各 101 根前复权日线写入隔离目录。保存回执、页面摘要与原文件重算一致，磁盘回读重现内存扫描。取消与发布未确认沿用原证。",
+      "evidence": [
+        "fayo-1149-cache-workers.json",
+        "fayo-1149-close-extended.json",
+        "fayo-1149-cache-recovery.json",
+        "fayo-1149-disk-confirm.json"
+      ]
+    },
+    {
+      "id": "RT061",
+      "subject": "/api/research/cache-ledger 路由权限及异常边界 POST E",
+      "group": "C31",
+      "decision": "正式验收",
+      "finding": "内存账本拒绝前复权模拟成交，逐股解释，断线重试后旧结果清空。",
+      "evidence": [
+        "fayo-1149-cache-workers.json",
+        "fayo-1149-close-extended.json",
+        "fayo-1149-cache-startup.json"
+      ]
+    },
+    {
+      "id": "RT062",
+      "subject": "/api/research/cache-scan 路由权限及异常边界 POST E",
+      "group": "C31",
+      "decision": "正式验收",
+      "finding": "内存扫描明确接收两股，断线恢复，逐股策略与磁盘原档一致。",
+      "evidence": [
+        "fayo-1149-cache-workers.json",
+        "fayo-1149-close-extended.json"
+      ]
+    },
+    {
+      "id": "RT068",
+      "subject": "/api/research/disk-ledger 路由权限及异常边界 POST E",
+      "group": "C31",
+      "decision": "正式验收",
+      "finding": "磁盘账本拒绝以两股前复权价格成交，断线重试后未显示旧结果。",
+      "evidence": [
+        "fayo-1149-cache-workers.json",
+        "fayo-1149-close-extended.json",
+        "fayo-1149-cache-startup.json"
+      ]
+    },
+    {
+      "id": "RT069",
+      "subject": "/api/research/disk-save 路由权限及异常边界 POST E",
+      "group": "C31",
+      "decision": "正式验收",
+      "finding": "保存前拒绝无权及歧义请求，磁盘无新增。断线手动重试并核对两个文件摘要，双宽保存一致。",
+      "evidence": [
+        "fayo-1149-cache-workers.json",
+        "fayo-1149-close-extended.json",
+        "fayo-1149-cache-recovery.json",
+        "fayo-1149-disk-confirm.json"
+      ]
+    },
+    {
+      "id": "RT070",
+      "subject": "/api/research/disk-scan 路由权限及异常边界 POST E",
+      "group": "C31",
+      "decision": "正式验收",
+      "finding": "磁盘扫描拒绝错误范围，断线恢复后逐股原始接收时点与内存输入相同，策略结果一致。",
+      "evidence": [
+        "fayo-1149-cache-workers.json",
+        "fayo-1149-close-extended.json"
+      ]
+    }
+  ]
+}
