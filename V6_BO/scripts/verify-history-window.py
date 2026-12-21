@@ -44,7 +44,21 @@ def verify(browser,base,password,root):
         evidence,=result['cacheEvidence']
         assert evidence['observedAt']==original['receivedAt'] and evidence['symbol']==code and evidence['bars']==size
         expect(bench.locator('.fy-signal-research-output').first).to_contain_text(code)
-        observed.append(dict(width=width,rows=size,scanRows=evidence['bars'],promoted=item['promotedFromDisk'],
+        exact=original['rows'][-1]['reportedVolumeShares']
+        assert exact!=original['rows'][-1]['volume']*100
+        output=bench.locator('.fy-signal-research-output').first
+        assert evidence['lastVolumeShares']==exact
+        expect(output).to_contain_text(str(exact))
+        page.once('dialog',lambda dialog:dialog.accept())
+        saved=action('保存指定历史到磁盘','disk-save')
+        assert saved['ok'] and len(saved['saved'])==1,saved.get('skipped')
+        disk=action('磁盘形态扫描','disk-scan')
+        assert disk['ok'] and disk['cacheEvidence']==result['cacheEvidence'],disk.get('skipped')
+        assert disk['result']['screeningFunnel']==result['result']['screeningFunnel']
+        expect(output).to_contain_text(str(exact))
+        expect(output).to_contain_text('磁盘')
+        observed.append(dict(lastVolumeShares=exact,chartLots=original['rows'][-1]['volume'],
+                             diskMatched=True,firstObservations=evidence['firstObservations'],width=width,rows=size,scanRows=evidence['bars'],promoted=item['promotedFromDisk'],
                              fetched=res['success'],reused=res['reused'],sourceAt=item['sourceReceivedAt']))
         page.close()
     assert file.read_bytes()==raw and not events.read_text()

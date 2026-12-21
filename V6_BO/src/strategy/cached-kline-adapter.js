@@ -67,11 +67,24 @@ function adaptMemoryResearch(code,k,{cachedAt=0,now=Date.now(),ledger=false}={})
  if([k,...rows].some(row=>row.src!=null&&row.src!==provider||
    row.provider!=null&&provider!=null&&providerCode(row.provider)!==provider))return reject('缓存K线存在不同来源，无法按单个供应商核验');
  if(['em','tx','ths'].includes(provider))stock.dataAudit.provider=provider;
+ // The chart stores lots rounded for display. Preserve the source row and
+ // use the original shares for research, in the strategy's existing lot scale.
+ const {dailyMeasureFields}=require('../core/quote-observation-view');
+ const hasUnits=k.volumeUnit!=null||rows.some(r=>r.volumeUnit!=null||r.reportedVolumeShares!=null||r.volumeShares!=null);
  const clocks=['knownAt','priceKnownAt','amountKnownAt','firstKnownAt','firstObservedAt','availableAt','retrievedAt','recordedAt','observedAt','receivedAt'];
  const evidence=[...clocks,'statusKnownAt','limitKnownAt','corporateActionKnownAt','corporateAction',
   'noLimit','noPriceLimit','ipoNoLimit','factors','factorsPublishedAt','securityType','provider','source','priceAdjustment','adjust','adjustment'];
  for(let i=0;i<rows.length;i++){
   const row=rows[i],bar=stock.bars[i];
+  if(k.volumeUnitConflict===true||row.volumeUnitConflict===true||row.volumeStatus==='conflict'||k.volumeStatus==='conflict')return reject('缓存日线成交量冲突');
+  if(hasUnits){
+   const m=dailyMeasureFields({...row,volume:bar.volume},k);
+   if(m.volumeStatus!=='reported'||!Number.isSafeInteger(m.volumeShares)||
+      row.volumeShares!=null&&row.volumeShares!==m.volumeShares)
+    return reject('缓存日线成交量单位或原始股数冲突');
+   bar.volumeShares=m.volumeShares;
+   bar.volume=m.volumeShares/100;
+  }
   if(row.suspended&&(bar.volume!==0||row.tradable))return reject('停牌状态与成交或可交易状态矛盾');
   if(['priceKnownAt','amountKnownAt','statusKnownAt','limitKnownAt','corporateActionKnownAt'].some(key=>
      row[key]!==undefined&&(!safeClock(row[key])||row[key]>stock.feed.timestamp)))

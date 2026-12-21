@@ -153,3 +153,48 @@ test('snapshot projection cannot launder withdrawals or future clocks into a pub
   assert.deepEqual(fs.readFileSync(file),bytes);
  }
 });
+
+test('scan retains exact share counts across memory and disk without re-rounding lots',()=>{
+ const {snapshotInputs,cacheInputs}=require('../src/server/research-disk-operations');
+ const k={...sample(),volumeUnit:'lots',sharesPerLot:100};
+ const last=k.rows.at(-1);
+ last.reportedVolumeShares=99997;
+ const original=structuredClone(k);
+ const stock=run(k,false).stock;
+ assert.equal(stock.bars.at(-1).volumeShares,99997);
+ assert.equal(stock.bars.at(-1).volume,999.97);
+ assert.equal(cacheInputs([stock])[0].lastVolumeShares,99997);
+ const [item]=snapshotInputs([k.code],new Map([[k.code,k]]),new Map([[k.code,now]]));
+ assert.equal(item.snapshot.volumeUnit,'lots');
+ assert.equal(item.snapshot.sharesPerLot,100);
+ assert.deepEqual(k,original);
+ for(const invalid of [{reportedVolumeShares:99900},{reportedVolumeShares:-1},{volumeUnit:'shares'},{volumeStatus:'conflict'}])
+  assert.equal(run({...k,rows:[...k.rows.slice(0,-1),{...last,...invalid}]},false).stock,null);
+ assert.equal(run({...k,volumeUnit:undefined},false).stock,null);
+ assert.equal(run({...k,sharesPerLot:10},false).stock,null);
+ last.volume=0;last.reportedVolumeShares=0;
+ assert.equal(cacheInputs([run(k,false).stock])[0].lastVolumeShares,0);
+});
+
+test('same receipt can prepend older sessions only with unchanged source, metadata and suffix',t=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'research-widen-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const cache=require('../src/strategy/persistent-research-cache').createPersistentResearchCache(adaptMemoryResearch);
+ const original={...sample(),receivedAt:Date.now()-5000,volumeUnit:'lots',sharesPerLot:100};
+ const short={...original,rows:original.rows.slice(-27)};
+ const write=snapshot=>cache.store(root,{code:original.code,snapshot,cachedAt:original.receivedAt+100});
+ const read=()=>JSON.parse(fs.readFileSync(path.join(root,original.code+'.json')));
+ const saved=write(short);
+ const changes=structuredClone(original);
+ changes.rows.at(-2).volume++;
+ for(const attempt of [changes,{...original,src:'ths'},{...original,name:'other'}]){
+  assert.throws(()=>write(attempt),/冲突/);
+  assert.equal(read().hash,saved.hash);
+ }
+ const extended=write(original);
+ assert.equal(extended.bars,original.rows.length);
+ assert.deepEqual(read().payload.rows,original.rows);
+ assert.throws(()=>write(short),/冲突/);
+ assert.equal(read().hash,extended.hash);
+});

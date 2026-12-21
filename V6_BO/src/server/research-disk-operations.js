@@ -28,7 +28,7 @@ function snapshotInputs(codes,klines,receipts){
   }
   if(!dailyEvidenceAvailable(k,k.receivedAt??k.observedAt))return {code,invalid:true};
   const snapshot={};
-  for(const key of ['code','symbol','market','exchange','name','rows','adjust','adjustment','priceBasis','frequency','period',
+  for(const key of ['code','symbol','market','exchange','name','rows','adjust','adjustment','priceBasis','frequency','period','volumeUnit','sharesPerLot','volumeStatus','volumeUnitConflict',
    'complete','finalized','observedAt','receivedAt','source','src','origin'])if(k[key]!==undefined)snapshot[key]=k[key];
   if(k.priceAdjustment!==undefined)snapshot.priceAdjustment={mode:k.priceAdjustment?.mode};
   if(k.feed!==undefined)snapshot.feed=Object.fromEntries(['source','symbol','code','market','exchange'].filter(key=>k.feed?.[key]!==undefined).map(key=>[key,k.feed[key]]));
@@ -144,6 +144,7 @@ function withObservationCounts(inputs,stocks){
 }
 function cacheInputs(stocks){
  return stocks.map(s=>({symbol:s.symbol,priceBasis:s.priceBasis??null,provider:s.dataAudit?.provider??null,observedAt:s.dataAudit?.observedAt??null,
+  ...(s.bars.at(-1).volumeShares!=null?{lastVolumeShares:s.bars.at(-1).volumeShares}:{}),
   from:s.bars[0].date,to:s.bars.at(-1).date,bars:s.bars.length}));
 }
 module.exports={runInputOperation,cacheInputs,validCodes,snapshotInputs,runDiskOperation};

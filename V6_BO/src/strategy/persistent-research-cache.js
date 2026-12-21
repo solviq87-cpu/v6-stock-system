@@ -22,7 +22,7 @@ function safeRoot(root) {
 // observation gates. Other in-memory state does not belong in a disk receipt.
 function snapshotMetadata(snapshot){
   const metadata={};
-  for(const key of ['adjust','adjustment','priceBasis','frequency','period','complete','finalized','observedAt','receivedAt']){
+  for(const key of ['adjust','adjustment','priceBasis','frequency','period','volumeUnit','sharesPerLot','volumeStatus','volumeUnitConflict','complete','finalized','observedAt','receivedAt']){
     if(snapshot[key]!=null)metadata[key]=snapshot[key];
   }
   if(snapshot.priceAdjustment!=null)metadata.priceAdjustment={mode:snapshot.priceAdjustment?.mode};
@@ -164,9 +164,13 @@ function createPersistentResearchCache(adapt) {
         if(currentAt===incomingAt){
           if(JSON.stringify({...payload,cachedAt:current.payload.cachedAt})===JSON.stringify(current.payload))
             return confirmExisting({...receipt,cachedAt:current.payload.cachedAt,hash:current.hash});
-          throw Error('同一时点缓存证据冲突，保留原文件');
-        }
-        if(current.payload.cachedAt===cachedAt)throw Error('同一时点缓存证据冲突，保留原文件');
+          // The same provider receipt may have been loaded as a shorter
+          // trailing window. Only prepend dates, never replace a single field.
+          const n=current.payload.rows.length;
+          if(!payload.receivedAt||!payload.src||rows.length<=n||
+             JSON.stringify({...payload,cachedAt:current.payload.cachedAt,rows:rows.slice(-n)})!==JSON.stringify(current.payload))
+            throw Error('同一时点缓存证据冲突，保留原文件');
+        }else if(current.payload.cachedAt===cachedAt)throw Error('同一时点缓存证据冲突，保留原文件');
         if(current.payload.rows.at(-1)?.date>rows.at(-1).date)throw Error('拒绝以较旧交易日覆盖较新缓存');
         permit();fs.renameSync(temp,file);published=true;syncDirectory();
         return receipt;

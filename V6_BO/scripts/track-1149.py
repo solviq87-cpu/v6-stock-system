@@ -4221,10 +4221,19 @@ def build():
             and conflict['unaffected']=='600410' and conflict['recovered']==['600036','600410']
             and not any(conflict[k] for k in ('republished','externalFetches','pushCalls')),
             '历史长窗复用、冲突隔离或恢复不符')
+    history_volume_file,volume_window=receipt('history-volume')
+    require({k:v for k,v in volume_window.items() if k!='views'}=={k:v for k,v in history.items() if k!='views'}
+            and len(volume_window['views'])==len(history['views'])
+            and all(v==dict(original,lastVolumeShares=74784297,chartLots=747843,diskMatched=True,
+                        firstObservations={'sameDay':0,'late':0,'missing':original['rows']})
+                    for original,v in zip(history['views'],volume_window['views'])),
+            '双端内存、磁盘历史成交量或首次观测证据不符')
     for item in result:
         if item['id'] in ('RT073','FN110','MD14'):
             item['historyWindowProof']=history_file
             item['historyConflictProof']=conflict_file
+        if item['id'] in ('FN105','FN108','MD14','MD21'):
+            item['historyVolumeProof']=history_volume_file
     require(raw_close['source']['historyHash']==se['historyHash'] and all(
             v['check']['observationHash']==series['hash'] for v in raw_close['views']),
             '历史刷新不复权原档与同日三源核验不符')
