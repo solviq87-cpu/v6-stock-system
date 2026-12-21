@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 711,
+  "signed": 713,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-51.json": "9d5560786d269a84886edaa0dc6043ae9e806e27d11408c3a0bf7f02e1de2214",
     "fayo-1149-signoff-50.json": "b0c26e1e65a6f24e48f9f8dbaf625be23da7ff69f581cd2b79c12709c7b905f6",
     "fayo-1149-signoff-49.json": "4967a2fb6b2f6eccfdd9494379f06e420f751750bae9dcfe6142d539b8934b7e",
     "fayo-1149-signoff-48.json": "dbb65303a42f67047ff4ba865e08d82c42a0e3f39d0b6612af369deb1494e968",
@@ -55,8 +56,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 711,
-    "候选完成": 246,
+    "正式签收": 713,
+    "候选完成": 244,
     "已完成开发、等待集成": 118,
     "已完成开发、等待交易时段验证": 10,
     "仍需实际开发": 80,
@@ -641,7 +642,7 @@
       ]
     }
   },
-  "candidateVerified": 246,
+  "candidateVerified": 244,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3805,7 +3806,7 @@
     },
     {
       "id": "C21",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C21",
         "补充03"
@@ -3815,7 +3816,9 @@
       "state": 1,
       "basis": "冻结双宽进入工作台，编辑显式计算两股，逐股列出八项缺失。模型未启用，无样本外报告。观看隐藏操作，真机另验。",
       "agentAuthorityProof": "fayo-1149-agent-authority.json",
-      "sharedObservationProof": "fayo-1149-shared-observation.json"
+      "sharedObservationProof": "fayo-1149-shared-observation.json",
+      "researchViewerProof": "fayo-1149-research-viewer.json",
+      "signoff": "fayo-1149-signoff-51.json"
     },
     {
       "id": "C22",
@@ -3957,7 +3960,7 @@
     },
     {
       "id": "C30",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C30",
         "补充03"
@@ -3966,7 +3969,10 @@
       "proof": "fayo-1149-experiment-tasks.json",
       "state": 1,
       "basis": "原菜单与实验页共用任务状态和取消入口。两类真实历史研究关闭发起页后，跨页核对同一任务从运行到结束，拒绝空输入并显示失败。临时启动等待仅用于观察，未作性能或归档结论。",
-      "historyClockProof": "fayo-1149-history-observation-conflict.json"
+      "historyClockProof": "fayo-1149-history-observation-conflict.json",
+      "researchViewerProof": "fayo-1149-research-viewer.json",
+      "splitReviewProof": "fayo-1149-split-review.json",
+      "signoff": "fayo-1149-signoff-51.json"
     },
     {
       "id": "C31",
@@ -10507,7 +10513,8 @@
       "id": "STR11",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原策略回放双端独立核对 10 股 90 日四体系共 3600 条，80 条跨界剔除。全部未判定，缺成熟命中、实际成本与亏损案例复算，未签。",
+      "splitReviewProof": "fayo-1149-split-review.json"
     },
     {
       "id": "STR12",

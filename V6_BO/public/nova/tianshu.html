@@ -4405,6 +4405,11 @@ window.TIANSHU_CLUES = [
       if(!fn)return Promise.resolve(envelope(null,"error",
         {code:"NOT_WIRED",message:cardId+" 无对应数据入口"}));
       if(CFG.mode!=="live")return mockEnv({note:"演示模式："+cardId+" 卡片数据为演示"});
+      if(cardId==="C21"||cardId==="C30"){
+        var selected=readSelection();
+        if(selected.market?.raw?.sessionRole==="view"||selected.identity?.role==="只读身份")
+          return Promise.resolve(envelope(null,"error",{code:"READ_ONLY",message:"研究记录需要编辑权限，当前只读会话仍有效"}));
+      }
       return fn().then(async function(env){
         if(env.status==="error")return env;
         var partialErrors=(env.data&&env.data.partialErrors)||[];
@@ -6402,7 +6407,7 @@ function renderCardRows(cardId,env){
   if(env.status==="error"){
     box.innerHTML="<div class='state-box'>"+esc(env.error.message)+"</div>";
     if(stamp){
-      var privateCard=["C24","C26","C27","C28"].includes(cardId)&&!editorMenu();
+      var privateCard=env.error.code==="READ_ONLY"||(["C24","C26","C27","C28"].includes(cardId)&&!editorMenu());
       stamp.textContent=privateCard?"需要编辑权限":"error · 未接通";stamp.className=privateCard?"stamp warn":"stamp error";
     }
     return;

@@ -90,3 +90,28 @@ test('STR05 requires a bound next-open window and a version for every evaluator'
  assert.equal(review().counts.conflictingExecution,2);
  assert.equal(review().status,'no-comparable-pairs');
 });
+
+test('native split isolates crossing evaluations and keeps costs with the worst loss',()=>{
+ const record=(i,pct)=>{
+  const row=signalGroup('600000',i,pct,['fourteen'])[0];
+  return {...row,observedThrough:row.signalDate};
+ };
+ const windows={inSample:{records:[record(0,2)]},unassigned:{records:[record(1,-9),record(2,-4)]},
+  outOfSample:{records:[record(3,-1),record(4,-3)]}};
+ const run=()=>reviewNativeBacktest(history,{}, {replay:{windows,splitDay:3,splitDate:days[3]}}).splitReview;
+ const split=run();
+ assert.equal(split.lastTrainingExit,days[2]);
+ assert.equal(split.firstValidationSignal,days[3]);
+ assert.equal(split.groups.unassigned.evaluations,2);
+ assert.equal(split.groups.outOfSample.losses,2);
+ assert.deepEqual(split.groups.outOfSample.worstLoss,{system:'fourteen',symbol:'600000',
+  signalDate:days[4],entryDate:days[5],exitDate:days[6],netReturnPct:-3,costAssumptions:costs});
+ windows.inSample.records.push(windows.unassigned.records.pop());
+ assert.throws(run,/越过分界/);
+ windows.inSample.records.pop();
+ windows.inSample.records[0].outcome.exitDate=days[3];
+ assert.throws(run,/持有窗口不符/);
+ windows.inSample.records[0]=record(0,-1);
+ delete windows.inSample.records[0].outcome.costAssumptions;
+ assert.throws(run,/缺少成本/);
+});

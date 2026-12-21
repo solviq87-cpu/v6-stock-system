@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-51.json': '9d5560786d269a84886edaa0dc6043ae9e806e27d11408c3a0bf7f02e1de2214',
     'fayo-1149-signoff-50.json': 'b0c26e1e65a6f24e48f9f8dbaf625be23da7ff69f581cd2b79c12709c7b905f6',
     'fayo-1149-signoff-49.json': '4967a2fb6b2f6eccfdd9494379f06e420f751750bae9dcfe6142d539b8934b7e',
     'fayo-1149-signoff-48.json': 'dbb65303a42f67047ff4ba865e08d82c42a0e3f39d0b6612af369deb1494e968',
@@ -5121,6 +5122,25 @@ def build():
     for item in result:
         if item['id'] in ('MD11','C29','EV03'):
             item['boundQuoteProof']=bound_file
+    split_file,split80=receipt('split-review')
+    viewer_file,viewer80=receipt('research-viewer')
+    require(split80['expected']=={'inSample':2320,'outOfSample':1200,'unassigned':80}
+            and split80['maturedTrades']==0 and split80['costs'] is None and not split80['pushCalls']
+            and [v['width'] for v in split80['views']]==[1440,390]
+            and all(v['uniqueEvaluations']==3600 and v['split']['lastTrainingExit']<v['split']['splitDate']==v['split']['firstValidationSignal']
+                    and all(v['split']['groups'][k]['unknown']==count for k,count in split80['expected'].items())
+                    for v in split80['views']),'样本分界核对不符')
+    require(viewer80['editorModelDisabled'] and viewer80['editorMonitors']==2 and viewer80['pushCalls']==0
+            and {(v['entry'],v['card']) for v in viewer80['views']
+                 if v['permissionLabel'] and v['privateReads']==v['editorActions']==v['writes']==0}
+            =={(e,k) for e in ('/','/m') for k in ('C21','C30')},'研究任务两身份入口核对不符')
+    for item in result:
+        if item['id'] in ('C21','C30'):
+            item['researchViewerProof']=viewer_file
+        if item['id'] in ('STR11','C30'):
+            item['splitReviewProof']=split_file
+        if item['id']=='STR11':
+            item['basis']='原策略回放双端独立核对 10 股 90 日四体系共 3600 条，80 条跨界剔除。全部未判定，缺成熟命中、实际成本与亏损案例复算，未签。'
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

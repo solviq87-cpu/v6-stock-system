@@ -161,6 +161,49 @@ function rosterReview(history,dataset,archive){
   note:'按原区间逐日核对名册、停牌和退市。收盘样本名册仅证明该批分母，无法补历时的证券主数据。'};
 }
 
+// Audit the native T+1 entry/T+2 exit protocol, not the configurable ledger.
+// Count evaluations independently of whether any of them passed the strategy.
+function reviewSplit(dates,replay){
+ if(replay.splitDay==null)return null;
+ const cut=replay.splitDate;
+ if(!cut||dates[replay.splitDay]!==cut)throw Error('原策略样本外分界与交易日不符');
+ const index=new Map(dates.map((date,i)=>[date,i]));
+ const summary={splitDate:cut,lastTrainingExit:null,firstValidationSignal:null,groups:{}};
+ for(const key of ['inSample','unassigned','outOfSample']){
+  const records=replay.windows[key].records;
+  const totals={evaluations:records.length,unknown:0,incompleteWindow:0,passed:0,estimated:0,losses:0};
+  for(const row of records){
+   const i=index.get(row.signalDate),exit=dates[i+2];
+   if(i===undefined||!row.observedThrough||row.observedThrough>row.signalDate||
+      (row.signalDate>=cut?'outOfSample':exit&&exit<cut?'inSample':'unassigned')!==key)
+     throw Error('原策略观察时点或持有窗口越过分界');
+   for(const leg of [row.opportunity,row.outcome]){
+    if(leg?.status==='paper-estimate'&&(!exit||leg.entryDate!==dates[i+1]||leg.exitDate!==exit))
+     throw Error('原策略估算与持有窗口不符');
+   }
+   if(key==='inSample'&&(!summary.lastTrainingExit||exit>summary.lastTrainingExit))summary.lastTrainingExit=exit;
+   if(key==='outOfSample'&&(!summary.firstValidationSignal||row.signalDate<summary.firstValidationSignal))
+    summary.firstValidationSignal=row.signalDate;
+   if(!exit)totals.incompleteWindow++;
+   if(row.verdict==='unknown')totals.unknown++;
+   if(row.verdict==='pass')totals.passed++;
+   if(row.outcome?.status==='paper-estimate'){
+    const {netReturnPct,costAssumptions,entryDate,exitDate}=row.outcome;
+    if(row.verdict!=='pass'||!finite(netReturnPct)||!costKeys.every(k=>finite(costAssumptions?.[k])&&costAssumptions[k]>=0))
+     throw Error('纸面估算缺少成本或策略依据');
+    totals.estimated++;
+    if(netReturnPct<0){
+     totals.losses++;
+     if(!totals.worstLoss||netReturnPct<totals.worstLoss.netReturnPct)
+      totals.worstLoss={system:row.system,symbol:row.symbol,signalDate:row.signalDate,entryDate,exitDate,netReturnPct,costAssumptions};
+    }
+   }
+  }
+  summary.groups[key]=totals;
+ }
+ return summary;
+}
+
 function reviewNativeBacktest(history,dataset,native,{index,roster}={}){
  const dates=history.stocks[0].bars.map(b=>b.date);
  const windows=Object.fromEntries(Object.entries(native.replay.windows).map(([key,value])=>
@@ -168,7 +211,7 @@ function reviewNativeBacktest(history,dataset,native,{index,roster}={}){
  return {schemaVersion:1,mode:'native-backtest-scope-review',datasetFingerprint:native.dataFingerprint,
   canTrade:false,canTrain:false,canNotify:false,verifiedLive:false,eligibleForPromotion:false,
   executionBasis:'next-open to following open, proportional fees and slippage from native strategy replay',
-  roster:rosterReview(history,dataset,roster),windows};
+  roster:rosterReview(history,dataset,roster),splitReview:reviewSplit(dates,native.replay),windows};
 }
 
 function readBacktestReviewArchive(day){

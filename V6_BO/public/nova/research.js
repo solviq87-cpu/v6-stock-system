@@ -1054,6 +1054,25 @@ function renderBacktestScopeReview(report){
   if(arr(roster.knownDates).length)result.append(detail('查看逐日名册',
     dataTable([['交易日',r=>r.date],['覆盖',r=>r.rosterCount],['停牌',r=>r.suspended],
       ['退市',r=>r.delistings],['缺主数据',r=>r.masterMissing],['晚到',r=>r.lateKnown]],roster.knownDates)));
+  const split=report.splitReview;
+  if(split){
+    result.append(n('h3','原策略样本外分界'),
+      n('p','信号日后第一个交易日开盘进入，第二个交易日开盘退出。跨界记录从两侧剔除。各体系按股日分别计数，缺后续交易日与结论未知可能重叠。'),
+      facts([['验证起日',split.splitDate],['样本内最晚退出日',split.lastTrainingExit||'无完整窗口'],
+        ['样本外最早评估日',split.firstValidationSignal||'无评估']]),
+      dataTable([['区间',r=>r.name],['评估数',r=>r.evaluations],['未知',r=>r.unknown],
+        ['缺后续交易日',r=>r.incompleteWindow],['通过',r=>r.passed],['纸面估算',r=>r.estimated],
+        ['扣费后亏损',r=>r.estimated?r.losses:'未计算']],
+        Object.entries(split.groups).map(([key,row])=>({...row,name:key==='unassigned'?'跨界剔除':labels[key]}))));
+    for(const key of ['inSample','outOfSample']){
+      const loss=split.groups[key].worstLoss;
+      if(!loss)continue;
+      const cost=loss.costAssumptions;
+      result.append(n('p',labels[key]+'最大亏损样本 · '+labels[loss.system]+' '+loss.symbol+' · 信号日 '+loss.signalDate+
+        ' · '+loss.entryDate+' 至 '+loss.exitDate+' · 纸面净收益 '+percent(loss.netReturnPct)+
+        ' · 费率 '+cost.feeBps+'、滑点 '+cost.slippageBps+'、卖出税 '+cost.sellTaxBps+'（基点）'));
+    }
+  }
   for(const [window,review] of Object.entries(report.windows)){
     const {market,resonance}=review, index=market.index;
     if(!market.environments.some(group=>group.signals)&&!resonance.counts.opportunities)continue;
