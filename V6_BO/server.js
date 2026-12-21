@@ -15665,7 +15665,7 @@ async function quantPicksScan(opts = {}) {
     return at>=now&&at<=validUntil&&next.day===session.day&&next.trading===session.trading&&
       (!baseResearch||chinaMarketWindowHint(at).window===marketWindow.window);
   };
-  const batchCurrent=()=>sameSession(Date.now())&&(exchangeRoster.forDay(rosterDay)?.sha256??null)===rosterVersion&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion&&
+  const batchCurrent=()=>(!opts.requestCurrent||opts.requestCurrent())&&sameSession(Date.now())&&(exchangeRoster.forDay(rosterDay)?.sha256??null)===rosterVersion&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion&&
     S.klines?.size===barCount&&S.mainline===mainline&&S.ztBySector===limits&&
     barsVersion===S.klineRevision&&(S.ztDayProbed===true?S.ztDay:null)===limitDay;
   const awaitingBatch=()=>({asOf:now,board,status:'computing',completeForScope:false,count:null,items:[],note:'全市场行情已更新，等待同批策略结果'});
@@ -15986,6 +15986,7 @@ async function auctionResonanceScan(opts = {}) {
   const baseResearch=!internal&&marketWindow.continuousTradingWindowHint&&isTradingTime();
   let validUntil=Infinity,archiveUntil=Infinity;
   const batchCurrent=()=>{
+    if(opts.requestCurrent && !opts.requestCurrent())return false;
     const at=Date.now();
     return at>=now&&at<=validUntil&&(!baseResearch||chinaMarketWindowHint(at).window===marketWindow.window)&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion&&
       S.ztPool===limitPool&&S.ztBySector===roles&&S.ztDay===roleDay&&S.auction===auction&&S.sectors===sectors&&auction?.date===auctionDay&&auction?.phase===phase&&auction?.strong===entries;
@@ -16576,6 +16577,7 @@ async function intradayStrongScan(opts = {}) {
       for(const row of inputs)validUntil=Math.min(validUntil,row.quoteAt+(baseResearch?BASE_QUOTE_MAX_AGE_MS:QUOTE_NOTIFY_MAX_AGE_MS));
     }
     const batchCurrent=()=>{
+      if(opts.requestCurrent && !opts.requestCurrent())return false;
       const at=Date.now(),end=marketDisplaySession(at);
       return at>=now&&at<=validUntil&&session.day===end.day&&session.trading===end.trading&&(!baseResearch||chinaMarketWindowHint(at).window===marketWindow.window)&&
         (rosterForBatch()?.sha256??null)===rosterVersion&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
@@ -17740,7 +17742,7 @@ async function washTrendScan(opts = {}) {
   const force=opts.force===true||(!interactive&&cache.awaitingProducer===true);
   const now = Date.now();
   const sourceBatch=S.stocks, sourceAt=S.stocksAt, sourceVersion=S.stocksVersion;
-  const batchCurrent=()=>S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
+  const batchCurrent=()=>(!opts.requestCurrent||opts.requestCurrent())&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
   const cacheMatches=cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion;
   const sourceIdentity={
     stockSnapshotAt:Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now?sourceAt:null,
@@ -26176,12 +26178,13 @@ function handle(req, res, u, body) {
   }
   // 数据源自检快照（只读，经 /api/diag 暴露；本机 & 已登录设备可见，未登录外网被门禁挡回）
   // Bind delayed or compressed evidence to the exact role admitted at entry.
-  function bindReadRole(credential){
-    if (!isLocalReq(req)) {
-      const admitted=roleOf(credential);
+  function bindReadRole(credential,current){
+    const local=isLocalReq(req);
+    if (!local||current) {
+      const admitted=local?'edit':roleOf(credential);
       res.stockReadDenied=()=>{
         if (res.destroyed || res.writableEnded) return true;
-        if (admitted && roleOf(credential)===admitted) return false;
+        if (admitted && (local||roleOf(credential)===admitted) && (!current||current())) return false;
         res.writeHead(401,{'Content-Type':'application/json; charset=utf-8'});
         res.end(JSON.stringify({ok:false,locked:true,needPassword:true,error:'会话已变更，请重新读取'}));
         return true;
@@ -30666,7 +30669,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     return json(res,!cursor&&Number.isSafeInteger(limit)&&limit>0&&limit<=100&&page.status==='not-ready' ? withLocalCloseReview(page) : page);
   }
   // Keep the GET observation path separate from an editor's explicit scan.
-  let poolLimit;
+  let poolLimit,requestCurrent;
   if (['/api/quant-picks','/api/auction-resonance','/api/intraday-strong','/api/wash-trend','/api/wash-trend/published'].includes(p)) {
     const wash = p.startsWith('/api/wash-trend');
     if ((req.method === 'POST' || wash) && !requireEditor(res, req.__tok, req)) return;
@@ -30685,7 +30688,15 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
       return res.end(JSON.stringify({ok:false,error:'股票池参数重复、会话不符或选择器无效'}));
     }
-    if(req.method==='GET'&&req.__tok)bindReadRole(req.__tok);
+    // A manual recalculation may finish after logout or a primary role
+    // transition. Check both before publishing, not just before replying.
+    if(req.method==='POST'||selectors.get('force')==='1'&&isEditorReq(req)){
+      const credential=req.__tok;
+      const {noticeAuthorityVersion}=require('./src/research/shortline-notice-scheduler');
+      const epoch=noticeAuthorityVersion();
+      requestCurrent=()=>!res.destroyed&&!res.writableEnded&&epoch===noticeAuthorityVersion()&&isEditorReq(req,credential);
+    }
+    if(req.__tok||requestCurrent)bindReadRole(req.__tok,requestCurrent);
     const boards=u.searchParams.getAll('board');
     if(boards.some(b=>!['all','main','gem'].includes(b))){
       res.writeHead(400,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
@@ -30710,7 +30721,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if(frozen)return json(res,frozen);
     (async () => {
       // lo：哨兵动态随量化选股卡一并下发（与竞价共振卡同款可见）
-      try { const d = await quantPicksScan({ force, max, board, archive:req.method==='POST'&&force&&!isReplica() }); if (d && !d.locked) d.sentinel = (S.ztSentLog || []).filter(x => isMainBoardCode(x.code)).slice(0, 12);  // 哨兵动态只留主板（60/000/001/002/003）
+      try { const d = await quantPicksScan({ force, max, board, requestCurrent, archive:req.method==='POST'&&force&&!isReplica() }); if (d && !d.locked) d.sentinel = (S.ztSentLog || []).filter(x => isMainBoardCode(x.code)).slice(0, 12);  // 哨兵动态只留主板（60/000/001/002/003）
         json(res, d); }
       catch (e) { json(res, {ok:false,status:'error',completeForScope:false,items:[],error:'量化计算失败，命中数未知'}); }
     })();
@@ -30732,7 +30743,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if(frozen)return json(res,{...frozen,auctionObservations});
     (async () => {
       // lm：哨兵动态（起涨/冲板/封板事件流水）随竞价卡下发，速览页可见
-      try { const d = await auctionResonanceScan({ force, max, board }); if (d && !d.locked) d.sentinel = (S.ztSentLog || []).filter(x => isMainBoardCode(x.code)).slice(0, 12);  // 哨兵动态只留主板（60/000/001/002/003）
+      try { const d = await auctionResonanceScan({ force, max, board, requestCurrent }); if (d && !d.locked) d.sentinel = (S.ztSentLog || []).filter(x => isMainBoardCode(x.code)).slice(0, 12);  // 哨兵动态只留主板（60/000/001/002/003）
         json(res, {...d,auctionObservations}); }
       catch { json(res, {ok:false,status:'error',completeForScope:false,items:[],auctionObservations,error:'股票池计算失败，命中数未知'}); }
     })();
@@ -30777,7 +30788,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if(archiveOnly)return replyArchive('intraday',board,u.searchParams.has('max')?max:50);
     if(retainMarketCardResponse(res,'intraday',board,max))return json(res,closedMarketCard('intraday',board,max));
     (async () => {
-      try { const d = await intradayStrongScan({ force, max, board }); if (d && !d.locked) d.sentinel = (S.ztSentLog || []).filter(x => isMainBoardCode(x.code)).slice(0, 12);  // 哨兵动态只留主板（60/000/001/002/003）
+      try { const d = await intradayStrongScan({ force, max, board, requestCurrent }); if (d && !d.locked) d.sentinel = (S.ztSentLog || []).filter(x => isMainBoardCode(x.code)).slice(0, 12);  // 哨兵动态只留主板（60/000/001/002/003）
         json(res, d); }
       catch { json(res, {ok:false,status:'error',completeForScope:false,items:[],error:'股票池计算失败，命中数未知'}); }
     })();
@@ -30817,10 +30828,11 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if(retainMarketCardResponse(res,'wash',board,max))return json(res,closedMarketCard('wash',board,max));
     (async () => {
       try {
-        let d = await washTrendScan({ force:true, max, board, interactive:true });
+        let d = await washTrendScan({ force:true, max, board, interactive:true, requestCurrent });
+        if(requestCurrent&&!requestCurrent())return json(res,{ok:false,locked:true,error:"本次重算授权已变化"});
         // lp：主板/创业板视图无票时自动回退全板块（弱势日板块闸+资金闸叠加常把单板块清空），note 明示
         if (d && !d.locked && d.ok!==false && d.completeForScope!==false && !['computing','error','unavailable'].includes(d.status) && Array.isArray(d.items) && !d.items.length && d.count===0 && board !== 'all') {
-          d = await washTrendScan({ force: false, max, board: 'all', interactive:true });
+          d = await washTrendScan({ force: false, max, board: 'all', interactive:true, requestCurrent });
           if (d && !d.locked && d.ok!==false && d.completeForScope!==false) d={...d,boardFallback:true,note:(d.note||'')+'（'+board+' 视图无命中，已回退全板块）'};
         }
         json(res, d);

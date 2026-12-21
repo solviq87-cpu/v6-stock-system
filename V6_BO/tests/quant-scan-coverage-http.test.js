@@ -6,9 +6,9 @@ const {createOpenFixture}=require('./helpers/v6-studio-fixture');
 const {createV6MatchesSnapshotStore}=require('../src/core/v6-matches-snapshot');
 const source=fs.readFileSync(path.resolve(__dirname,'../server.js'),'utf8');
 const anchor='let _quantPicksCache = { ts: 0, data: null, busy: false };';
-async function fixture(t,setup,count=10){
+async function fixture(t,setup,count=10,base=source){
  assert.ok(source.includes(anchor));
- const serverSource=source.replace(anchor,anchor+`
+ const serverSource=base.replace(anchor,anchor+`
   S.stocksAt=Date.now()-500;
   S.stocksVersion='a'.repeat(64);
   for(const row of S.stocks)Object.assign(row,{quoteAt:Date.now()-1000,receivedAt:S.stocksAt,quoteSource:'tencent'});
@@ -683,4 +683,25 @@ test('an unbound daily snapshot is a gap in both market scans even when its file
  assert.equal(moves.scanCoverage.missingByReason.invalidHistory,2);
  assert.equal(moves.scanCoverage.evaluated,1);
  assert.equal(moves.scanCoverage.fullMarketCertified,false);
+});
+test('C03 revocation at activation leaves no visible or durable matches and allows an authorized retry',async t=>{
+ const activate='const activate=()=>{';
+ assert.ok(source.includes(activate));
+ const base=source.replace(activate,activate+`
+   if(opts.requestCurrent&&!globalThis.revokedOnce){
+     globalThis.revokedOnce=true;
+     require('./src/research/shortline-notice-scheduler').revokeNoticeAuthority();
+   }
+ `);
+ const f=await fixture(t,'',3,base);
+ const scan=()=>f.request('/api/quant-picks?board=all&max=50','POST',{});
+ const file=path.join(f.tmp,'data','v6-matches-display-snapshot.json');
+ assert.equal((await scan()).status,401);
+ assert.equal(fs.existsSync(file),false);
+ assert.equal((await f.request('/api/v6/matches')).body.status,'not-ready');
+ const retry=await scan();
+ assert.equal(retry.status,200);
+ assert.equal(retry.body.totalScanned,3);
+ assert.equal((await f.request('/api/v6/matches')).body.totalScanned,3);
+ assert.equal(createV6MatchesSnapshotStore({file}).page({limit:50}).totalScanned,3);
 });

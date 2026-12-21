@@ -232,7 +232,7 @@ test('pure EMA preview leaves global trend map unchanged, internal observation s
  assert.notEqual(JSON.stringify([...hist.entries()]),old,'internal event updates EMA');
 });
 test('public browser route does not pass hidden internal flag; server scheduler is guarded',()=>{
- assert.match(server,/await auctionResonanceScan\(\{ force, max, board \}\)/);
+ assert.match(server,/await auctionResonanceScan\(\{ force, max, board, requestCurrent \}\)/);
  const route=server.slice(server.indexOf("if (p === '/api/auction-resonance')"),
   server.indexOf('// jz 轮',server.indexOf("if (p === '/api/auction-resonance')")));
  assert.doesNotMatch(route,/internal\s*:/);
