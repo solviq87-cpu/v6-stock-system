@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 600,
+  "signed": 602,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-25.json": "95dd2bfdbb256a7cdc0f19c3ffe5bb513bb3ce39ae225fd5df4dd42ba7714f88",
     "fayo-1149-signoff-24.json": "20d6faa5f113e12d9c5bc91a7a1425e94741495c56537a7714f46a84326c9f40",
     "fayo-1149-signoff-23.json": "1b3af83c1457d160b61c3215d01413777abacf35c93dcc33a84d19ba0455c299",
     "fayo-1149-signoff-22.json": "e3ca743d22de126b973838f5f9c2e777dc4e905afcdad32ef017e34a0dcf983c",
@@ -29,8 +30,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 600,
-    "候选完成": 346,
+    "正式签收": 602,
+    "候选完成": 344,
     "已完成开发、等待集成": 106,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 105,
@@ -628,7 +629,7 @@
       ]
     }
   },
-  "candidateVerified": 346,
+  "candidateVerified": 344,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -4459,10 +4460,12 @@
     },
     {
       "id": "FN062",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-preferences.json",
       "state": 1,
-      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功"
+      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功",
+      "configRoundtripProof": "fayo-1149-config-roundtrip.json",
+      "signoff": "fayo-1149-signoff-25.json"
     },
     {
       "id": "FN063",
@@ -7587,35 +7590,40 @@
       "signed": false,
       "proof": "fayo-1149-preferences.json",
       "state": 1,
-      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功"
+      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功",
+      "configRoundtripProof": "fayo-1149-config-roundtrip.json"
     },
     {
       "id": "FD265",
       "signed": false,
       "proof": "fayo-1149-preferences.json",
       "state": 1,
-      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功"
+      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功",
+      "configRoundtripProof": "fayo-1149-config-roundtrip.json"
     },
     {
       "id": "FD266",
       "signed": false,
       "proof": "fayo-1149-preferences.json",
       "state": 1,
-      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功"
+      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功",
+      "configRoundtripProof": "fayo-1149-config-roundtrip.json"
     },
     {
       "id": "FD267",
       "signed": false,
       "proof": "fayo-1149-preferences.json",
       "state": 1,
-      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功"
+      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功",
+      "configRoundtripProof": "fayo-1149-config-roundtrip.json"
     },
     {
       "id": "FD268",
       "signed": false,
       "proof": "fayo-1149-preferences.json",
       "state": 1,
-      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功"
+      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功",
+      "configRoundtripProof": "fayo-1149-config-roundtrip.json"
     },
     {
       "id": "RT001",
@@ -7688,11 +7696,13 @@
     },
     {
       "id": "RT009",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-preferences.json",
       "read": "已读取",
       "state": 1,
-      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功"
+      "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功",
+      "configRoundtripProof": "fayo-1149-config-roundtrip.json",
+      "signoff": "fayo-1149-signoff-25.json"
     },
     {
       "id": "RT010",

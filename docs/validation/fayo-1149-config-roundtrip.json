@@ -1,0 +1,78 @@
+{
+  "temporary": true,
+  "setupEvents": "push;push;",
+  "checks": [
+    {
+      "width": 390,
+      "area": "preferences",
+      "omitted": "cfgSet",
+      "revision": 1,
+      "readback": false,
+      "staleDenied": false
+    },
+    {
+      "width": 390,
+      "area": "preferences",
+      "omitted": null,
+      "revision": 2,
+      "readback": true,
+      "staleDenied": true
+    },
+    {
+      "width": 390,
+      "area": "channels",
+      "omitted": "mailReady",
+      "revision": 3,
+      "readback": false,
+      "staleDenied": false
+    },
+    {
+      "width": 390,
+      "area": "channels",
+      "omitted": null,
+      "revision": 4,
+      "readback": true,
+      "staleDenied": true
+    },
+    {
+      "width": 1440,
+      "area": "preferences",
+      "omitted": "cfgRange",
+      "revision": 5,
+      "readback": false,
+      "staleDenied": false
+    },
+    {
+      "width": 1440,
+      "area": "preferences",
+      "omitted": null,
+      "revision": 6,
+      "readback": true,
+      "staleDenied": true
+    },
+    {
+      "width": 1440,
+      "area": "channels",
+      "omitted": "mailReady",
+      "revision": 7,
+      "readback": false,
+      "staleDenied": false
+    },
+    {
+      "width": 1440,
+      "area": "channels",
+      "omitted": null,
+      "revision": 8,
+      "readback": true,
+      "staleDenied": true
+    }
+  ],
+  "denied": [
+    "anonymous",
+    "view",
+    "out-of-range"
+  ],
+  "unchanged": true,
+  "notifications": 0,
+  "deliveryVerified": false
+}

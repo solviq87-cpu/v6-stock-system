@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-25.json': '95dd2bfdbb256a7cdc0f19c3ffe5bb513bb3ce39ae225fd5df4dd42ba7714f88',
     'fayo-1149-signoff-24.json': '20d6faa5f113e12d9c5bc91a7a1425e94741495c56537a7714f46a84326c9f40',
     'fayo-1149-signoff-23.json': '1b3af83c1457d160b61c3215d01413777abacf35c93dcc33a84d19ba0455c299',
     'fayo-1149-signoff-22.json': 'e3ca743d22de126b973838f5f9c2e777dc4e905afcdad32ef017e34a0dcf983c',
@@ -3963,6 +3964,19 @@ def build():
     for item in result:
         if item['id'] in ('FD059','FD060','FD061','FD062','FD063','FD064','FD065'):
             item['pendingPageProof']=pending_file
+    config_roundtrip_file,roundtrip=receipt('config-roundtrip')
+    expected_checks=[]
+    for width,field in [(390,'cfgSet'),(1440,'cfgRange')]:
+        for area,omission in [('preferences',field),('channels','mailReady')]:
+            for missing in (omission,None):
+                expected_checks.append(dict(width=width,area=area,omitted=missing,revision=len(expected_checks)+1,
+                                            readback=missing is None,staleDenied=missing is None))
+    require(roundtrip['temporary'] and not roundtrip['deliveryVerified'] and roundtrip['notifications']==0
+            and roundtrip['denied']==['anonymous','view','out-of-range'] and roundtrip['unchanged']
+            and roundtrip['checks']==expected_checks,'偏好、邮件配置回执、版本冲突或权限不符')
+    for item in result:
+        if item['id'] in config_tasks:
+            item['configRoundtripProof']=config_roundtrip_file
     prune_file,prune=receipt('device-prune')
     permission_file,permissions=receipt('pending-permissions')
     require(prune['notifications']==0 and prune['unchanged'] and not prune['physicalDevice']

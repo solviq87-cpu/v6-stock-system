@@ -1060,6 +1060,24 @@ function configSnapshot(data) {
   if(data?.ok!==true||!Number.isSafeInteger(data.revision)||data.revision<0)throw Error('当前入口无法读取服务端配置。请连接已登录的完整后台。');
   return data;
 }
+function verifyConfigSave(previous,receipt,current,patch){
+  // Compare each submitted control to both the write and the subsequent read.
+  // A valid read alone cannot establish which revision the write acknowledged.
+  for(const snapshot of [receipt,current]){
+    if(snapshot.revision!==previous.revision+1||snapshot.writable!==true)
+      throw Error('保存回执待核对，请重新读取配置版本和编辑权限。');
+    if(!patch){
+      if(snapshot.mailReady!==true)throw Error('邮件路由保存回执待核对，请重新读取。');
+      continue;
+    }
+    for(const [key,value] of Object.entries(patch)){
+      const match=Object.hasOwn(previous.cfgSet||{},key)
+        ?snapshot.cfgSet?.[key]?.value===value
+        :snapshot.cfgRange?.[key]?.cur===value&&snapshot.cfgRange[key].using===value;
+      if(!match)throw Error('自动化偏好保存回执待核对，请重新读取并核对修改值。');
+    }
+  }
+}
 function investmentAssistant(ctx) {
   return renderInvestmentAssistant(ctx,{el,action,empty,panel,metric,notice,field,input,select,toggle,table,date,
     privateView,request,asyncRegion,settingForm});
@@ -1086,11 +1104,7 @@ function preferences(ctx) {
       if(!Object.keys(patch).length)return '没有修改。';
       const result=configSnapshot(await mutation(ctx,'/api/config',{...patch,expectedRevision:data.revision}));
       const current=configSnapshot(await request(ctx,'/api/config'));
-      if(result.revision!==current.revision)throw Error('配置版本已变化，请重新读取后核对。');
-      for(const [key,value] of Object.entries(patch)){
-        const actual=current.cfgSet?.[key]?.value??current.cfgRange?.[key]?.cur??current.cfgRange?.[key]?.using;
-        if(!Object.is(value,actual))throw Error('已有写入回执，但读取值与修改不一致。请重新读取。');
-      }
+      verifyConfigSave(data,result,current,patch);
       ctx.notify('自动化偏好已保存并读回。','success');await reload();return '已保存并读回。';
     }});
     return el('div',{class:'fy-stack'},action('投资助理推送管理',()=>ctx.navigate('inbox','assistant')),
@@ -1329,7 +1343,7 @@ function channels(ctx) {
         try{r=configSnapshot(await mutation(ctx,'/api/config',{expectedRevision:data.revision,qqMail,password:values.get('password'),...(grant?{otpToken:grant}:{})}));}
         catch(error){if(error.body?.code==='OTP_REQUIRED')otp.element.hidden=false;throw error;}
         const fresh=configSnapshot(await request(ctx,'/api/config'));
-        if(!fresh.mailReady||r.revision!==fresh.revision)throw Error('邮件路由读回状态有变化，请重新读取。');
+        verifyConfigSave(data,r,fresh,null);
         ctx.notify('邮件路由已保存并读回。','success');await reload();return '邮件路由已保存。';
       }}),action('放弃邮件草稿并重新读取',reload));
   },true);
