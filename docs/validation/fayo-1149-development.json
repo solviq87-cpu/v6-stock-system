@@ -1332,7 +1332,11 @@
       "id": "20.a",
       "signed": false,
       "state": 4,
-      "basis": "307 原号"
+      "basis": "同花顺同窗封板题材逐组新增、退出、延续已接复盘。旧档未列前日独有。待连续多日同源成员、真实资金迁移及策略滞后研究。",
+      "themeTurnoverProof": [
+        "fayo-1149-daily-themes.json",
+        "fayo-1149-theme-turnover.json"
+      ]
     },
     {
       "id": "21.a",

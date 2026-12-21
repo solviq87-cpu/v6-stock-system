@@ -161,3 +161,17 @@ test('implicit overnight and explicit shortline archives both require the editor
  assert.equal(editor.body.freezeUnavailable,true);
  assert.equal(editor.body.snapshotRetained,false);
 });
+test('theme exits include vanished groups, reject duplicate membership and preserve unknown legacy scope',async()=>{
+ const {themeTurnover}=await import('../public/nova/market.js');
+ const args=input();
+ args[1].state.market.forEach((frame,i)=>{
+  frame.structurePools[0].sealed[0].refs=['共同',i?'新题材':'旧题材'].map(name=>({name,kind:'theme',provider:'ths'}));
+ });
+ const c=review(...args).themeComparison;
+ assert.deepEqual(c.priorOnly,[{name:'旧题材',prior:1}]);
+ const counts=Object.fromEntries(themeTurnover(c).map(x=>[x.name,[x.added,x.removed]]));
+ assert.deepEqual(counts,{'共同':[1,1],'新题材':[1,0],'旧题材':[0,1]});
+ assert.equal(themeTurnover({...c,priorOnly:undefined}).length,2);
+ assert.throws(()=>themeTurnover({...c,priorOnly:[{name:'共同',prior:1}]}));
+ assert.throws(()=>themeTurnover({...c,prior:2,today:2,rows:[{name:'共同',prior:2,today:2,continued:['600000','600000']}]}));
+});

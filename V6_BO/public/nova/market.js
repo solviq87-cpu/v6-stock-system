@@ -1183,6 +1183,35 @@ export function dailyMarketDetails(state){
   h('p',{},sector||'同批行业分布待核'),
   note('报价 '+dateTime(b.quoteAt)+' · 资料可知 '+dateTime(scan.knownAt)+' · 批次 '+scan.snapshotId));
 }
+export function themeTurnover(c){
+ if(!Array.isArray(c.rows)||!c.rows.length||!Number.isSafeInteger(c.prior)||c.prior<=0||
+    !Number.isSafeInteger(c.today)||c.today<=0||c.priorOnly!==undefined&&!Array.isArray(c.priorOnly))throw Error();
+ const names=new Set();
+ const rows=c.rows.map(x=>{
+  if(typeof x.name!=='string'||!x.name.trim()||names.has(x.name)||!Number.isSafeInteger(x.prior)||x.prior<0||
+     x.prior>c.prior||!Number.isSafeInteger(x.today)||x.today<=0||x.today>c.today||
+     !Array.isArray(x.continued)||new Set(x.continued).size!==x.continued.length||
+     x.continued.some(code=>typeof code!=='string'||!/^\d{6}$/.test(code))||
+     x.continued.length>Math.min(x.prior,x.today))throw Error();
+  names.add(x.name);
+  return {...x,added:x.today-x.continued.length,removed:x.prior-x.continued.length};
+ });
+ for(const x of c.priorOnly||[]){
+  if(typeof x.name!=='string'||!x.name.trim()||names.has(x.name)||!Number.isSafeInteger(x.prior)||
+     x.prior<=0||x.prior>c.prior)throw Error();
+  names.add(x.name);
+  rows.push({name:x.name,prior:x.prior,today:0,continued:[],added:0,removed:x.prior});
+ }
+ return rows;
+}
+export function themeTurnoverView(c){
+ const rows=themeTurnover(c);
+ return h('div',{},note('当日新出现 '+rows.filter(x=>!x.prior).length+' 个题材 · 前日独有 '+
+  (c.priorOnly?c.priorOnly.length+' 个':'未提供')+' · 按同股同题材统计，允许一股多题材。新增和退出仅表示封板池成员变化，不代表资金迁移。'),
+  table([{label:'题材',value:x=>x.name},{label:'前日',value:x=>x.prior},{label:'当日',value:x=>x.today},
+   {label:'新增',value:x=>x.added},{label:'退出',value:x=>x.removed},
+   {label:'延续代码',value:x=>x.continued.join('、')||'无'}],rows));
+}
 function compareReviewThemes(ctx,day){
  if(ctx.role!=='edit')return note('跨日短线档案仅限编辑身份核对。');
  const result=h('div',{role:'status'});
@@ -1199,13 +1228,10 @@ function compareReviewThemes(ctx,day){
       r.scope!=='shortline-close-review'||r.historicalOnly!==true||r.canTrade!==false||r.canNotify!==false||
       c.source!=='同花顺涨停聚焦'||c.scope!==e.scope||c.day!==day||c.priorDay!==scan.priorDay||
       c.today!==e.today||c.prior!==e.prior||c.knownAt!==Math.max(e.todayAt,e.priorAt)||c.knownAt>r.knownAt||
-      !Array.isArray(c.rows)||!c.rows.length||c.rows.some(x=>!x.name||!Number.isInteger(x.prior)||x.prior<0||
-       x.prior>c.prior||!Number.isInteger(x.today)||x.today<=0||x.today>c.today||
-       x.continued.length>Math.min(x.today,x.prior)||x.continued.some(code=>!e.repeated.includes(code))))throw Error();
+      !Array.isArray(c.rows)||c.rows.some(x=>x.continued.some(code=>!e.repeated.includes(code))))throw Error();
    result.replaceChildren(note(c.scope+' · '+c.priorDay+' '+c.prior+' 只 → '+day+' '+c.today+' 只 · 单独统计，不替代东财原池'),
     note('同股同题材延续 · '+dateTime(c.knownAt)+' · 档案 '+e.archiveHash.slice(0,12)),
-    table([{label:'题材',value:x=>x.name},{label:'前日',value:x=>x.prior},{label:'当日',value:x=>x.today},
-     {label:'延续代码',value:x=>x.continued.join('、')||'无'}],c.rows));
+    themeTurnoverView(c));
   }catch{if(!ctx.signal.aborted)result.textContent='两日原档或所属批次未核实，持续性待判。';}
   finally{load.disabled=false;}
  },'quiet');

@@ -26,9 +26,10 @@ function themeComparison(today,prior){
    ?groupPool(p).filter(g=>g.kind==='theme'&&g.tagged===p.totalCount):[];
  const previous=groups(prior),current=groups(today);
  if(!previous.length||!current.length)return null;
- const byName=new Map(previous.map(g=>[g.name,g]));
+ const byName=new Map(previous.map(g=>[g.name,g])),names=new Set(current.map(g=>g.name));
  return {day:today.date,priorDay:prior.date,source:today.source,scope:today.scope,
   prior:prior.totalCount,today:today.totalCount,knownAt:Math.max(prior.knownAt,today.knownAt),
+  priorOnly:previous.filter(g=>!names.has(g.name)).map(g=>({name:g.name,prior:g.members.length})),
   rows:current.map(g=>{
    const old=byName.get(g.name),codes=new Set(old?.members.map(m=>m.code)||[]);
    return {name:g.name,prior:codes.size,today:g.members.length,continued:g.members.filter(m=>codes.has(m.code)).map(m=>m.code)};

@@ -1552,6 +1552,7 @@ def build():
             and all(x['limitDown'] and x['days']>0 and x['industry'] and x['pct']<0 for x in down112['items']),
             '晋级明细与原50只封板池不符或跌停缺字段')
     daily_file,daily113=receipt('daily-themes')
+    themes113_file=daily_file
     m113,g113,c113,i113=(daily113[k] for k in ('market','groups','comparison','index'))
     require(daily113['snapshot']==pool['snapshotId'] and pool['day']==m113['day']==g113['day']==c113['day']==i113['day']
             and m113['observed']==m113['adv']+m113['dec']+m113['flat']==5577 and m113['total']==5582
@@ -3685,6 +3686,8 @@ def build():
             status, reason = 0, '编辑刷新后同股扫描。腾讯新取与重试、同花顺长窗复用、杉杉股份末日对照独立新浪不复权原档，差异阻断发布。仅核本动作，无实时或全量持久化承诺。'
         elif k in ('51.a','51.b','51.c','51.d','FN096'):
             status,reason=3,'原完整实验双宽逐项展示 54 个策略。600884 新浪未复权 120 日均为后取，缺共同可判窗口、历史状态、同基准及可成交依据，禁止用自报条件排名。'
+        elif k=='20.a':
+            status,reason=3,'同花顺同窗封板题材逐组新增、退出、延续已接复盘。旧档未列前日独有。待连续多日同源成员、真实资金迁移及策略滞后研究。'
         elif k=='45.a':
             status,reason=1,'C37 接通冻结门禁逐股后效。真实独立扫描未混入中央选股，隔离工程样本验证后效与冲突撤回。待真实事前冻结样本、成熟收盘和同起点基准集成，不认定过滤价值。'
         elif k=='FN093':
@@ -4806,6 +4809,17 @@ def build():
     for item in result:
         if item['id'] in ('C03','FD178','FD179','FD180','FD181','FD183','FD184','FD185','FD186'):
             item['quantGetProof']=[file186,readout_file]
+    turnover_file,turnover=receipt('theme-turnover')
+    require(turnover['componentReplay'] is True and turnover['source']==themes113_file
+            and turnover['widths']==[1440,390] and turnover['priorOnly'] is None
+            and turnover['capitalFlowsVerified'] is False and '前日独有 未提供' in turnover['summary']
+            and turnover['day']==c113['day'] and turnover['priorDay']==c113['priorDay']
+            and turnover['rows']==[[r['name'],str(r['prior']),str(r['today']),str(r['today']-len(r['continued'])),
+                str(r['prior']-len(r['continued'])),'、'.join(r['continued']) or '无'] for r in c113['rows']],
+            '同窗封板题材逐行增减或历史缺项不符')
+    for item in result:
+        if item['id']=='20.a':
+            item['themeTurnoverProof']=[themes113_file,turnover_file]
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,
