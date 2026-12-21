@@ -3322,6 +3322,8 @@ def build():
             status, reason = 1, '原卡采集和只读回读已核，切换来源空档、混源拒绝、查看身份隔离通过。复用 FN078 及 FN117 导入预览证据，待整卡实体设备集成核验。'
         elif k=='C22':
             status, reason = 1, '历史回测已接入真实行情与已完成日线，双角色核对任务、取消等待、结果版本和重启读回。保留原收盘证据及 FN097 账户验证，待整卡实体设备集成核验。'
+        elif k in ('FN105','FN108'):
+            status,reason=1,'原工作台内存与磁盘双股扫描一致，逐股复算十项并核十七条判据。拒绝用缓存写入时间冒充采集。待集成逐日首次可知证据，不计历史当日可得。'
         elif k in ('FN038','FN039'):
             status, reason = 1, '已接原模拟盘，非空故障注入及重启核对完成，待集成实际异常历史副本复核，不以构造流水计完成'
         elif k in batch:
@@ -4087,6 +4089,25 @@ def build():
     for item in result:
         if item['id'] in cache_routes.keys()|cache_business|{'C31'}:
             item['workerScopeProof']=worker_file
+    scan_clock_file,scan_clocks=receipt('scan-clocks')
+    clock_inputs=scan_clocks['inputs']
+    screens=scan_clocks['views']
+    require(scan_clocks['notifications']==0 and set(clock_inputs)==set(worker_check['inputs'])
+            and all(sample['hash']==worker_check['inputs'][code]['hash']
+                    and sample['receivedAt']==worker_check['inputs'][code]['receivedAt']
+                    and sample['bars']==101 and sample['to']==extended['day'] and len(sample['values'])==10
+                    for code,sample in clock_inputs.items())
+            and [(v['width'],v['source'],v['negativeField']) for v in screens]==[(390,'cache','observedAt'),(1440,'disk','to')]
+            and all(v['cleared'] and v['recovered'] for v in screens)
+            and screens[0]['results']==screens[1]['results']
+            and [row['code'] for row in screens[0]['results']]==['000586','002045']
+            and all(row['count']==17 and row['observedAt']==clock_inputs[row['code']]['receivedAt']
+                    and row['config']==strategy['version'] and row['code']==strategy['symbol']
+                    for row,strategy in zip(screens[0]['results'],outcomes10['cache-scan']['strategies'],strict=True)),
+            '扫描时点、判据或策略版本未与双股原始回执对齐')
+    for item in result:
+        if item['id'] in ('FN105','FN108','C31','SYS38'):
+            item['scanClockProof']=scan_clock_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

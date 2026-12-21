@@ -57,7 +57,9 @@ function adaptMemoryResearch(code,k,{cachedAt=0,now=Date.now(),ledger=false}={})
  const rows=Array.isArray(k?.rows)?k.rows.slice(-500):[];
  const basis=dailyKlineMetadataValid(k,{expectedBasis:'qfq',rows})?'qfq':'unadjusted';
  const receivedAt=k?.receivedAt??k?.observedAt;
- const result=adaptResearchCache(code,k,{cachedAt:receivedAt??cachedAt,now},true,basis);
+ // Reloading a chart refreshes its memory TTL, not the supplier observation.
+ if(!safeClock(receivedAt))return reject('缺少原始日线采集时间，不能用缓存写入时间替代');
+ const result=adaptResearchCache(code,k,{cachedAt:receivedAt,now},true,basis);
  if(!result.stock)return result;
  const {stock}=result;
  stock.dataAudit.cachedAt=cachedAt;
@@ -85,7 +87,7 @@ function adaptMemoryResearch(code,k,{cachedAt=0,now=Date.now(),ledger=false}={})
   }
   return result;
  }
- if(!safeClock(receivedAt)||!stock.dataAudit.provider)return reject('内存账本缺少原始来源或采集时间');
+ if(!stock.dataAudit.provider)return reject('内存账本缺少原始来源或采集时间');
  // Do not use the cache write time or a current security flag to fill in
  // missing per-session declarations. Preserve original adjustment aliases.
  for(const key of ['provider','source','priceAdjustment','adjust','adjustment','securityType'])

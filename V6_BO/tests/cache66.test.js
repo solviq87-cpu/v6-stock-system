@@ -86,3 +86,25 @@ test('FN106/109 strict disk and memory ledger preserve identical daily evidence 
   assert.equal(denied.ok,false);assert.equal(denied.result,undefined);
  }
 });
+
+test('cache access time cannot manufacture a research observation or replace a dated source',t=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const {runDiskOperation,snapshotInputs}=require('../src/server/research-disk-operations');
+ const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'research-received-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ t.mock.method(Date,'now',()=>now);
+ const k=sample(),codes=[k.code],execute=(operation,entries)=>runDiskOperation(
+  {root,codes,operation,entries},{now,beforeCommit:()=>true,saveScreen:()=>null});
+ const save=at=>execute('save',snapshotInputs(codes,new Map([[k.code,k]]),new Map([[k.code,at]])));
+ const original=k.receivedAt;
+ assert.equal(save(original+1).saved.length,1);
+ const file=path.join(root,k.code+'.json'),bytes=fs.readFileSync(file);
+ delete k.receivedAt;
+ assert.equal(run(k,false).stock,null);
+ assert.equal(save(now).saved.length,0);
+ assert.deepEqual(fs.readFileSync(file),bytes);
+ assert.equal(execute('scan').cacheEvidence[0].observedAt,original);
+ k.observedAt=original;
+ assert.equal(run(k,false).stock.feed.timestamp,original);
+ assert.equal(run({...k,observedAt:now-86400001},false).stock,null);
+});

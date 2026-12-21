@@ -18,9 +18,9 @@
   "exclusiveCounts": {
     "正式签收": 532,
     "候选完成": 410,
-    "已完成开发、等待集成": 98,
+    "已完成开发、等待集成": 100,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 117,
+    "仍需实际开发": 115,
     "外部条件阻断": 64
   },
   "states": {
@@ -32,9 +32,9 @@
   },
   "counts": {
     "已完成开发及验证": 942,
-    "已完成开发、等待集成": 98,
+    "已完成开发、等待集成": 100,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 117,
+    "仍需实际开发": 115,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -42,6 +42,8 @@
       "integration": [
         "C22",
         "C23",
+        "FN105",
+        "FN108",
         "REVIEW10",
         "SYS39",
         "SYS40",
@@ -84,9 +86,7 @@
         "FN101",
         "FN103",
         "FN104",
-        "FN105",
         "FN106",
-        "FN108",
         "FN109",
         "FN111",
         "FN113",
@@ -3842,7 +3842,8 @@
       "proof": "fayo-1149-disk-confirm.json",
       "state": 1,
       "basis": "双端原菜单进入缓存实验，取消无写请求，空缺跳过。临时目录确认写入腾讯前复权100和250根，核对发布文件再扫描回读。发布无法确认时暂停，不自动重写。",
-      "workerScopeProof": "fayo-1149-cache-workers.json"
+      "workerScopeProof": "fayo-1149-cache-workers.json",
+      "scanClockProof": "fayo-1149-scan-clocks.json"
     },
     {
       "id": "C32",
@@ -4713,12 +4714,13 @@
       "signed": false,
       "reviewProof": "fayo-1149-backtest-access.json",
       "proof": "fayo-1149-cache-chain.json",
-      "state": 4,
-      "basis": "307 原号",
+      "state": 2,
+      "basis": "原工作台内存与磁盘双股扫描一致，逐股复算十项并核十七条判据。拒绝用缓存写入时间冒充采集。待集成逐日首次可知证据，不计历史当日可得。",
       "checks": [
         "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
       ],
-      "workerScopeProof": "fayo-1149-cache-workers.json"
+      "workerScopeProof": "fayo-1149-cache-workers.json",
+      "scanClockProof": "fayo-1149-scan-clocks.json"
     },
     {
       "id": "FN106",
@@ -4749,12 +4751,13 @@
       "signed": false,
       "reviewProof": "fayo-1149-backtest-access.json",
       "proof": "fayo-1149-cache-chain.json",
-      "state": 4,
-      "basis": "307 原号",
+      "state": 2,
+      "basis": "原工作台内存与磁盘双股扫描一致，逐股复算十项并核十七条判据。拒绝用缓存写入时间冒充采集。待集成逐日首次可知证据，不计历史当日可得。",
       "checks": [
         "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
       ],
-      "workerScopeProof": "fayo-1149-cache-workers.json"
+      "workerScopeProof": "fayo-1149-cache-workers.json",
+      "scanClockProof": "fayo-1149-scan-clocks.json"
     },
     {
       "id": "FN109",
@@ -9678,6 +9681,7 @@
       "closingLookupEvidence": "fayo-1149-closing-reference.json",
       "supplierWaitEvidence": "fayo-1149-close-supplier-budget.json",
       "movementRevisionProof": "fayo-1149-move-pages.json",
+      "scanClockProof": "fayo-1149-scan-clocks.json",
       "signoff": "fayo-1149-signoff-08.json"
     },
     {

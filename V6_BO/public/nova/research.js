@@ -1010,6 +1010,13 @@ function checkScanReceipt(data,provenance,codes,stocks=null){
      !stocks&&(data.accepted!==inputs.length||data.selected!==returned.length)||
      !sameSymbols(items.map(row=>row?.symbol),symbols)||data.result.screeningFunnel?.total!==symbols.length)
     throw Error('扫描回执与本次来源或股票范围不符，请重新核对。');
+  if(!stocks&&items.some(row=>{
+    const source=inputs.find(item=>item.symbol===row.symbol);
+    return !Number.isSafeInteger(source.observedAt)||source.observedAt<=0||
+      !Number.isSafeInteger(data.result.asOf)||source.observedAt>data.result.asOf||
+      row.quality?.timestamp!==source.observedAt||row.quality?.barDate!==source.to||
+      row.patternDate!=null&&row.patternDate!==source.to;
+  }))throw Error('扫描结果与原日线的接收时间或末日不符，请重新读取。');
   const binding=data.result.strategyBinding;
   if(binding&&(!Array.isArray(binding.parameters)||!/^[a-f0-9]{64}$/.test(binding.configHash)||
     items.some(({strategy:s})=>s&&(s.configHash!==binding.configHash||s.version!==binding.version))))
