@@ -1,3 +1,4 @@
+import {closedPoolArchiveState,emptyPoolOutcome,poolReportedCount} from './pool-receipt.mjs';
 import { registry } from "./muse-wiring-registry.mjs";
 import { payloadRejection, simulatedMarker, rowRejection, todayShanghai, isStrictDateString } from './muse-wiring-state.mjs';
 import {
@@ -349,6 +350,22 @@ function poolResult(def, state, label, rows, extra = {}) {
   return { id: def.id, pool: def.pool, source: def.source, state, label,
     rows: okRows, count: okRows ? okRows.length : null, ...extra };
 }
+// Match the native C03 reader. A returned page is not the publisher's total.
+const receiptPools = new Set(['quant','matches','auction','intraday','wash']);
+function receiptResult(def,data,rows,expectDay,tradeDate,meta={},close=false) {
+  const archive=closedPoolArchiveState(data,expectDay);
+  if (!rows.length) {
+    const outcome=emptyPoolOutcome(data,def.id,archive);
+    if(outcome.state!=='zero-hit')return poolResult(def,'missing',outcome.label,null,{tradeDate,meta});
+    return poolResult(def,'empty',outcome.label,[],{tradeDate,meta});
+  }
+  const result=poolResult(def,'ready',close?'正常（收盘档案）':
+    meta.boardFallback===true?'正常（板块兜底，非原生命中）':'正常',rows,{tradeDate,meta});
+  const reported=poolReportedCount(data,def.id,archive);
+  if(reported>0&&result.count===data.items.length&&result.rows.every((r,i)=>r.code===data.items[i].code))
+    meta.reportedCount=reported;
+  return result;
+}
 export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
   // batch79: null 入参此前抛错
   if (!payloadByRoute || typeof payloadByRoute !== 'object') payloadByRoute = {};
@@ -378,7 +395,7 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
       if (unavailable(close)) return poolResult(def, "missing", "收盘档案缺档/未就绪（不计0）", null);
       if (dayContradiction)
         return poolResult(def, "stale", "snapshotDay 与 marketClock 矛盾（不计0）", null, { tradeDate: snapDay });
-      const closeDay = close?.tradeDate ?? close?.date ?? close?.day ??
+      const closeDay = close?.snapshotDay ?? close?.tradeDate ?? close?.date ?? close?.day ??
         state?.closeSession?.tradeDate ?? null;
       if (expectDay && !closeDay)
         return poolResult(def, "missing", "收盘档案无日期，期望日已知不判 ready（不计0）", null);
@@ -389,6 +406,7 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
       // 并行线E：candidates 也是行载体，extractRows 不认该键时不得误报空池
       let rows = rowsFrom(close);
       if (!rows.length && Array.isArray(close?.candidates)) rows = close.candidates.filter(r => r && typeof r === 'object' && !Array.isArray(r));
+      if(receiptPools.has(def.id))return receiptResult(def,close,rows,expectDay,closeDay,{},true);
       return poolResult(def, rows.length ? "ready" : "empty",
         rows.length ? "正常（收盘档案）" : "真实空池（收盘档案）", rows,
         { tradeDate: close?.tradeDate ?? state?.closeSession?.tradeDate ?? null });
@@ -414,7 +432,8 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
           return poolResult(def, "error", "回包交易日在未来（不计0）", null);
       }
       if (payload?.locked === true) return poolResult(def, "locked", "已锁定（非空池）", null);
-      if (unavailable(payload)) return poolResult(def, "missing", "缺档/未就绪 freezeUnavailable（不计0）", null);
+      if (payload?.status==='not-ready') return poolResult(def,'missing','未判定 · 本批次尚未发布',null);
+      if (unavailable(payload)) return poolResult(def, "missing", payload?.freezeUnavailable?'未判定 · 尚无该日策略归档（不计0）':'缺档/未就绪（不计0）', null);
       // 并行线E：全部 route 池认 candidates（原仅 shortline 特判，
       // quant/matches 等仅 candidates 回包被误报真实空池）
       let rows = rowsFrom(payload);
@@ -437,6 +456,10 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
       // batch69 P2-A: 路由池元字段透传(标量), boardFallback明示兜底非原生命中
       const meta={}; for(const k of ['reportedCount','boardFallback','note','marketFrozen','freezeUnavailable','snapshotRetained','snapshotDay','generatedAt','sealedN','preN','preRate','totalScanned','totalStocks','totalSignals','hasMore','nextCursor','snapshotId','completeForScope','liveCertified'])
         if(payload?.[k]!=null && typeof payload[k]!=='object') meta[k]=payload[k];
+      if(receiptPools.has(def.id)){
+        delete meta.reportedCount;
+        return receiptResult(def,payload,rows,expectDay,tradeDate,meta);
+      }
       if(typeof payload?.count==='number') meta.reportedCount=payload.count;
       return poolResult(def, rows.length ? "ready" : "empty",
         rows.length ? (meta.boardFallback===true?"正常（板块兜底，非原生命中）":"正常") : "真实空池", rows, { tradeDate, meta });

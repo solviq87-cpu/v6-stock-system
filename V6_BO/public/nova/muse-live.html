@@ -939,7 +939,10 @@ async function loadPools() {
       // 失败如实：不写入 payload，poolBoard 显示「未取数/缺档」，不计 0
       if (route === '/api/v6/matches') {
         matchesPayload = null;
-        if(e.status===200&&e.body?.status==='not-ready')closeScan=e.body.closeReview;
+        if(e.status===200&&e.body?.status==='not-ready'){
+          closeScan=e.body.closeReview;
+          payload[route]={status:'not-ready'};
+        }
       }
     }
   }
@@ -955,6 +958,7 @@ async function loadPools() {
     const clickable = Array.isArray(p.rows) && p.rows.length > 0;
     return `<button type="button" class="pool${selectedPool === p.pool ? ' sel' : ''}" data-pool="${escapeHtml(p.pool)}" ${clickable ? '' : 'disabled'}>` +
       `<b>${escapeHtml(p.pool)}</b><span class="st">${escapeHtml(p.label)} · 行数 ${fmt(p.count)}` +
+      `${Number.isSafeInteger(p.meta?.reportedCount)&&p.meta.reportedCount>p.count ? ' · 发布列表 '+p.meta.reportedCount+' 行' : ''}` +
       `${p.tradeDate ? ' · ' + escapeHtml(fmt(p.tradeDate)) : ''}<br>来源 ${escapeHtml(p.source || '—')}</span></button>`;
   }).join('');
   if(closeScan&&statePayload?.marketClock?.trading===false){

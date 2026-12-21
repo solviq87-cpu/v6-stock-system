@@ -1,3 +1,4 @@
+import {receiptOk} from './muse-wiring-state.mjs';
 // Price origin follows one immutable review generation. Never silently
 // switch a selected close to the latest network quote after a refresh.
 export async function stockCloseBinding(state,code,read,selection=null){
@@ -13,7 +14,7 @@ export async function stockCloseBinding(state,code,read,selection=null){
  let row=selection;
  if(!row?.closeSnapshotId){
   const result=await read('/api/search?q='+code);
-  if(result?.ok!==true||!Array.isArray(result.items))invalid();
+  if(receiptOk(result)!==true||!Array.isArray(result.items))invalid();
   const matches=result.items.filter(x=>x.code===code);
   if(matches.length>1)invalid();
   row=matches[0];
@@ -44,7 +45,7 @@ export function checkCloseStock(value,binding){
 
 // A mark can precede the snapshot cutoff. Its own bar must still match the requested day.
 export function checkStockMarks(value,code,date,binding,editor){
- if(!date||value?.ok!==true||value.code!==code||value.asOf!==date||value.focusBar?.date!==date)
+ if(!date||receiptOk(value)!==true||value.code!==code||value.asOf!==date||value.focusBar?.date!==date)
   throw Error('标记证券或交易日与请求不符');
  if(binding&&(binding.code!==code||date>binding.day||value.closeSnapshotId!==binding.snapshot||
     value.historicalOnly!==true||value.canTrade!==false||value.canNotify!==false))

@@ -99,3 +99,21 @@ test('复盘闭环组装携带裁决材料', () => {
   assert.equal(r2.adjudication.verdict,
     'candidate-public-caliber');
 });
+
+test('拒绝的涨停供给不能独立进入候选或为梯队背书',()=>{
+  const result=adjudicateReview0205({tradeDay:DAY,publicSupplyById:{
+    ...PUB,REVIEW02:{...PUB.REVIEW02,ok:false}
+  }});
+  assert.ok(!result.candidates.includes('REVIEW02'));
+  assert.ok(!result.candidates.includes('REVIEW05'));
+});
+test('零行涨停池不支持非空梯队，畸形分档不影响其余池',()=>{
+  for(const changes of [
+    {REVIEW02:{...PUB.REVIEW02,items:[],count:0,total:0}},
+    {REVIEW05:{...PUB.REVIEW05,tiers:[null,{codes:7}]}}
+  ]){
+    const result=adjudicateReview0205({tradeDay:DAY,publicSupplyById:{...PUB,...changes}});
+    assert.ok(!result.candidates.includes('REVIEW05'));
+    assert.ok(result.candidates.includes('REVIEW03'));
+  }
+});

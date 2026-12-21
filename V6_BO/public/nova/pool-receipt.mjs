@@ -1,0 +1,82 @@
+import {isRejectedOk} from './muse-wiring-state.mjs';
+import {reconciledQuantStages,completeQuantInputs,liveMatchPageIssue} from './close-scan-panel.mjs';
+export function poolArchiveDate(value){
+ if(typeof value!=='string'||!/^(?:\d{8}|\d{4}-\d{2}-\d{2})$/.test(value))return null;
+ const day=value.replace(/^(\d{4})(\d{2})(\d{2})$/,"$1-$2-$3"),at=Date.parse(day+'T00:00:00Z');
+ return Number.isFinite(at)&&new Date(at).toISOString().slice(0,10)===day?day:null;
+}
+export function closedPoolArchiveState(data={},target) {
+ const day=poolArchiveDate(data.snapshotDay),closedDay=poolArchiveDate(target);
+ if(target!=null&&target!==''&&!closedDay||data.snapshotDay!=null&&data.snapshotDay!==''&&!day)return {state:'date-conflict',day};
+ if(!closedDay)return {state:data.isSnapshot||data.snapshotRetained?'undated':'live',day};
+ if(data.freezeUnavailable===true)return {state:'unavailable',day};
+ if(!day)return {state:'undated',day};
+ return {state:day===closedDay?'same-session':day<closedDay?'historical':'date-conflict',day};
+}
+// Retention proves that a response was stored, not that every candidate was evaluated.
+// Inspect the raw array before rowsFrom discards malformed securities.
+export function verifiedEmptyPool(data,key,archive){
+ const matches=key==='matches';
+ if(!data||['day','tradeDate'].some(k=>data[k]!=null&&poolArchiveDate(data[k])!==archive?.day))return false;
+ if(matches&&(liveMatchPageIssue(data)||data.totalStocks!==0||data.totalSignals!==0))return false;
+ if(!archive?.day||!['live','same-session'].includes(archive.state)||
+    poolArchiveDate(data?.snapshotDay)!==archive.day||data.completeForScope!==true||
+    data.freezeUnavailable||data.boardFallback||data.completeForBoard===false||
+    isRejectedOk(data)||data.error||data.status&&data.status!=='ok'||
+    ((!matches||data.count!=null)&&data.count!==0)||!Array.isArray(data.items)||data.items.length!==0||data.hasMore)return false;
+ const coverage=data.scanCoverage;
+ // Explicit negatives override a retained complete flag, including
+ // contradictory results supplied by a previous board or page.
+ for(const v of [data,coverage]){
+  if(v===undefined)continue;
+  if(!v||typeof v!=='object'||Array.isArray(v)||
+     ['ran','judged','completeForScope','zeroHitsVerified'].some(k=>k in v&&v[k]!==true)||
+     ['undecided','unjudged','withoutInputs','unresolved','missingInputs','reportedHits','totalStocks','totalSignals']
+       .some(k=>k in v&&v[k]!==0)||
+     v.retracted||v.revoked||v.sourceConflict||v.simulated||v.pending||v.stale||v.conflict||v.withdrawn||v.locked||v.partial||v.nextCursor||v.hasMore||
+     v.error||isRejectedOk(v)||v.status&&v.status!=='ok'||v.boardFallback||v.completeForBoard===false||
+     ['evaluated','scanned','totalScanned'].some(k=>k in v&&(!Number.isSafeInteger(v[k])||v[k]<=0))||
+     ['items','rows','candidates'].some(k=>k in v&&(!Array.isArray(v[k])||v[k].length)))return false;
+ }
+ if(key!=='quant'&&!matches)return data.ran===true&&data.judged===true;
+ return (matches||data.board==='all')&&coverage?.zeroHitsVerified===true&&coverage.completeForScope===true&&
+  reconciledQuantStages(coverage)&&completeQuantInputs(coverage)&&coverage.evaluated===data.totalScanned&&data.totalScanned>0&&
+  coverage.listedWithoutSource===0&&coverage.outsideListing===0&&coverage.outsideBoard===0&&
+  coverage.expectedListed===coverage.receivedRows&&coverage.excludedOutsideListing===0&&
+  /^[a-f0-9]{64}$/.test(coverage.rosterHash)&&
+  Number.isSafeInteger(coverage.stockSnapshotAt)&&coverage.stockSnapshotAt>0&&
+  coverage.stockSnapshotAt<=data.asOf&&Number.isSafeInteger(data.asOf)&&data.asOf<8e15&&
+  [coverage.stockSnapshotAt,data.asOf].every(at=>new Date(at+28800000).toISOString().slice(0,10)===archive.day);
+}
+// The publisher may retain a longer top list than the one sent to this
+// reader. Its count describes that list, never the entire screened universe.
+export function poolReportedCount(data,key,archive){
+ const {count,items}=data;
+ if(!archive?.day||archive.state==='date-conflict'||data.freezeUnavailable||isRejectedOk(data)||data.error||
+    data.locked||data.stale||data.conflict||data.withdrawn||!Number.isSafeInteger(count)||count<0||
+    !Array.isArray(items)||count<items.length||count>0&&!items.length)return null;
+ if(!count)return verifiedEmptyPool(data,key,archive)?0:null;
+ if(new Set(items.map(r=>r?.code)).size!==items.length||items.some(r=>typeof r?.code!=='string'||!/^\d{6}$/.test(r.code)||
+    r.conflict||r.quoteSourceConflict||r.sourceConflict||r.withdrawn||r.retracted||
+    [r.tradeDate,r.poolDay,r.sourceTradeDate].some(d=>d!=null&&poolArchiveDate(d)!==archive.day)))return null;
+ const matched=key==='wash'?data.washCoverage?.matched:data.momentumScope?.qualified;
+ if(matched!=null&&(!Number.isSafeInteger(matched)||matched<count))return null;
+ return count;
+}
+export function emptyPoolOutcome(data,key,archive){
+ if(verifiedEmptyPool(data,key,archive))return {state:'zero-hit',label:'本次已完成范围内零命中'};
+ const unknown=label=>({state:'unjudged',label:'未判定 · '+label});
+ if(archive?.state==='date-conflict')return unknown('归档日期冲突');
+ if(archive?.state==='historical')return unknown('仅有旧交易日归档');
+ if(data?.freezeUnavailable||archive?.state==='unavailable')return unknown('尚无该日策略归档');
+ if(!data||data.error||isRejectedOk(data)||data.locked||data.stale||data.conflict||data.withdrawn||
+    !Array.isArray(data.items)||data.items.length||data.rows?.length||data.count>0)return unknown('回执不完整或记录冲突');
+ if(data.status==='computing'||data.pending)return unknown('本批次仍在计算');
+ if((data.ran===false||data.status==='not-run')&&[undefined,'not-run','ok'].includes(data.status)&&
+    (data.ran===undefined||data.ran===false)&&(data.judged===undefined||data.judged===false)&&
+    !data.zeroHitsVerified&&!data.totalStocks&&!data.totalSignals&&!data.reportedHits&&
+    !data.totalScanned&&!data.scanned&&!data.evaluated&&!data.completeForScope&&!data.scanCoverage&&!data.hasMore&&!data.nextCursor)
+  return {state:'not-run',label:'本批次未运行'};
+ if(data.status==='not-ready')return unknown('本批次尚未发布');
+ return unknown(data.ran===true||data.totalScanned>0?'已运行，判定范围或输入不完整':'未取得完整扫描回执');
+}

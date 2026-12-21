@@ -1,3 +1,4 @@
+import {isRejectedOk} from './muse-wiring-state.mjs';
 // Same original publication contract for the pool, strategy API and research card.
 const n=x=>Number.isSafeInteger(x)&&x>=0;
 const stamp=x=>n(x)&&x>0&&x<8e15;
@@ -42,7 +43,7 @@ export function sectorArchiveText(receipt,date,at,format){
   ' · 归档 '+format(receipt.capturedAt)+' · 非实时板块行情';
 }
 export function originalRules(p,now=Date.now()){
- if(!safe(p)||p.error||p.pending||p.ok===false||p.retrospective||!dated(p.date)||!stamp(p.evaluatedAt)||p.evaluatedAt>now||day(p.evaluatedAt)!==p.date||
+ if(!safe(p)||p.error||p.pending||isRejectedOk(p)||p.retrospective||!dated(p.date)||!stamp(p.evaluatedAt)||p.evaluatedAt>now||day(p.evaluatedAt)!==p.date||
     p.canTrade!==false||p.canNotify!==false||!unique(p.all)||!unique(p.items)||p.all.length>120||
     !ruleCoverage(p)||p.scanned!==p.evaluated||p.all.length>p.evaluated)return null;
  const seen={pass:0,fail:0,unknown:0};

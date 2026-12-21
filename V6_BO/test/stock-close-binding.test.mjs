@@ -51,3 +51,14 @@ test('prior-day marks retain the selected close generation and reject private vi
   assert.throws(()=>checkStockMarks({...receipt,...change},code,date,binding,false));
  assert.throws(()=>checkStockMarks(receipt,code,date,{...binding,day:'2026-12-16'},true));
 });
+
+test('stale exchange quotes do not reject other authenticated market sections',()=>{
+ const raw={...state,exchangeListing:{quotes:{stale:true}}};
+ const result=projectStateRead(raw);
+ assert.equal(result.state.exchangeListing,undefined);
+ assert.ok(result.excluded.some(x=>x.key==='exchangeListing'&&x.reason==='stale'));
+ assert.ok(!payloadRejection(result.state));
+ assert.ok(payloadRejection(projectStateRead({...raw,ok:false}).state));
+ const fresh={day,quotes:{stale:false}};
+ assert.deepEqual(projectStateRead({...state,exchangeListing:fresh}).state.exchangeListing,fresh);
+});

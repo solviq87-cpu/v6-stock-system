@@ -3662,11 +3662,11 @@ const CHECKS={
   factorSum:(s,p)=>Array.isArray(p.factors)&&fin(p.totalScore)&&
     Math.abs(p.factors.reduce((a,f)=>a+(fin(f.score)?f.score:NaN),0)-p.totalScore)<=0.11?null:'因子分合计与总分不符',
   rankSorted:(s,p)=>Array.isArray(p.rows)&&p.rows.every((x,i,a)=>i===0||a[i-1].value>=x.value)?null:'排行未按指标降序',
-  limitUpOnly:(s,p)=>(rowsOf(p)||[]).every(x=>x.limitUp===true)?null:'涨停池含非涨停行',
-  brokenOnly:(s,p)=>(rowsOf(p)||[]).every(x=>x.broken===true)?null:'炸板池含非炸板行',
-  limitDownOnly:(s,p)=>(rowsOf(p)||[]).every(x=>x.limitDown===true)?null:'跌停分析含非跌停行',
-  auctionOnly:(s,p)=>(rowsOf(p)||[]).every(x=>x.auction===true)?null:'集合竞价复盘含非竞价行',
-  tiersSorted:(s,p)=>Array.isArray(p.tiers)&&p.tiers.every((x,i,a)=>i===0||a[i-1].boards>x.boards)?null:'连板梯队未按板数降序',
+  limitUpOnly:(s,p)=>(rowsOf(p)||[]).every(x=>x?.limitUp===true)?null:'涨停池含非涨停行',
+  brokenOnly:(s,p)=>(rowsOf(p)||[]).every(x=>x?.broken===true)?null:'炸板池含非炸板行',
+  limitDownOnly:(s,p)=>(rowsOf(p)||[]).every(x=>x?.limitDown===true)?null:'跌停分析含非跌停行',
+  auctionOnly:(s,p)=>(rowsOf(p)||[]).every(x=>x?.auction===true)?null:'集合竞价复盘含非竞价行',
+  tiersSorted:(s,p)=>Array.isArray(p.tiers)&&p.tiers.every((x,i,a)=>Number.isSafeInteger(x?.boards)&&x.boards>0&&(i===0||a[i-1].boards>x.boards))?null:'连板梯队未按板数降序',
   themesRanked:(s,p)=>Array.isArray(p.themes)&&p.themes.every((x,i,a)=>i===0||a[i-1].strength>=x.strength)?null:'题材主线未按强度降序',
   leadersRanked:(s,p)=>Array.isArray(p.leaders)&&p.leaders.every((x,i,a)=>i===0||a[i-1].score>=x.score)?null:'龙头榜未按评分降序',
   pctRecalc:(s,p)=>fin(p.capital)&&p.capital>0&&fin(p.positionValue)&&

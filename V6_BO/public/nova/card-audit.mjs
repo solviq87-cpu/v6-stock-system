@@ -17,7 +17,7 @@ import {h,button} from './ui.js';
 import {registry} from './muse-wiring-registry.mjs';
 import {planCardQuery} from './muse-wiring-cards.mjs';
 import {verifyCardWithTier} from './muse-card-tier-verify.mjs';
-import {payloadRejection,isStrictDateString} from './muse-wiring-state.mjs';
+import {payloadRejection,isStrictDateString,receiptOk} from './muse-wiring-state.mjs';
 
 import {preferencesCardCheck} from './preferences-card-check.mjs';
 import {paperCardCheck} from './paper-card-check.mjs';
@@ -181,7 +181,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
    }catch(error){
     active.throwIfAborted();
     if(error.status===401||error.name==='AbortError'){batch.abort();throw error;}
-    if(path==='/api/research/learning-runtime'&&[422,503].includes(error.status)&&error.body?.ok===false&&error.body.reason)diagnostics.set(path,error.body);
+    if(path==='/api/research/learning-runtime'&&[422,503].includes(error.status)&&receiptOk(error.body)===false&&error.body.reason)diagnostics.set(path,error.body);
     if(error.status===200&&['/api/strategy/dashboard','/api/v6/matches'].includes(path)&&
        error.body?.closeReview?.kind==='local-close-review')diagnostics.set(path,error.body);
     failures.set(path,error.status===200?'业务条件未满足':error.status?'HTTP '+Number(error.status):'请求失败或超时');

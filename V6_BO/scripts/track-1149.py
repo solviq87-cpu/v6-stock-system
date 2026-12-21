@@ -3276,6 +3276,30 @@ def build():
     for item in result:
         if item['id'] in ('MD23','C02'):
             item['capitalReviewProof']=capital_file
+    board_file,board_case=receipt('pool-receipts')
+    require(board_case['roster']==capital_case['roster'] and board_case['sourceDay']==capital_case['day']
+            and board_case['physicalDevice'] is False and board_case['pushCalls']==0
+            and {(v['role'],v['width']) for v in board_case['views']}=={('edit',1440),('view',390)},
+            'C03 归档来源或双角色证据不符')
+    for view in board_case['views']:
+        names={'盘中动量','洗盘观察','量化发现','竞价引力','全部命中'}
+        require(view['listed']==capital_case['listed'] and view['poolCount']==22
+                and view['excluded']=={'key':'exchangeListing','reason':'stale'}
+                and {p['name'] for p in view['pools']}==names and len(view['pools'])==5,
+                'C03 故障隔离或展示范围不符')
+        for pool_view in view['pools']:
+            locked=view['role']=='view' and pool_view['name']=='洗盘观察'
+            text_view=pool_view['text']
+            require('行数 —' in text_view and '真实空池' not in text_view
+                    and (pool_view['requested'] is False and '权限不足' in text_view if locked else
+                         pool_view['requested'] is True and pool_view['http']==200 and pool_view['count'] is None
+                         and (pool_view['status']=='not-ready' and '尚未发布' in text_view
+                              if pool_view['name']=='全部命中' else
+                              pool_view['frozenMissing'] is True and '尚无该日策略归档' in text_view)),
+                    'C03 缺档、未发布或角色隔离证据不符')
+    for item in result:
+        if item['id'] in ('C03','FD176','FD225','FD226','FD243','FD244'):
+            item['poolReceiptProof']=board_file
     history_file,history_case=receipt('history-isolation')
     replay=history_case['replay']
     original=(DOCS / 'fayo-strategy-comparison-20261128/source-receipt.json').read_bytes()

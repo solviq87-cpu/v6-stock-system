@@ -1,3 +1,4 @@
+import {receiptOk} from './muse-wiring-state.mjs';
 const count=value=>Number.isSafeInteger(value)&&value>=0;
 const time=value=>Number.isSafeInteger(value)&&value>0&&value<8e15;
 const states=new Map([
@@ -81,13 +82,13 @@ export function projectLearningRuntime(data,clock,probe=false){
 }
 export function learningRuntimeRefusal(data,clock){
  const label=refusals.get(data?.reason);
- return data?.ok===false&&label?[label,priorCheck(data.lastSuccessfulCheck,clock),...capacityFacts(data.capacity)]:null;
+ return receiptOk(data)===false&&label?[label,priorCheck(data.lastSuccessfulCheck,clock),...capacityFacts(data.capacity)]:null;
 }
 export function learningCardFacts(id,table,clock=value=>new Date(value).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})){
  if(id!=='C32')return [];
  const raw=table['/api/research/learning-runtime'];
- if(raw?.ok===false)return learningRuntimeRefusal(raw,clock)??[];
- if(!isRuntime(raw?.result))return [];
+ if(receiptOk(raw)===false)return learningRuntimeRefusal(raw,clock)??[];
+ if(receiptOk(raw)!==true||!isRuntime(raw?.result))return [];
  return projectLearningRuntime(raw,clock).evidence;
 }
 export function projectLearningProgress(data,expectRun=false){

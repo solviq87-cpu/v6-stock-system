@@ -1,3 +1,4 @@
+import {receiptOk} from './muse-wiring-state.mjs';
 // Coverage is a diagnostic result. It cannot establish readiness or a stock signal.
 const modules=['事件影响','业绩预期','关系网络','盘口深度','分时效果','题材拥挤'];
 const states=new Map([['normal','正常'],['failed','运行失败'],['unverified','未核实'],['missing-data','缺数据'],['historical-snapshot','仅历史'],['unconfigured','未配置']]);
@@ -5,7 +6,7 @@ const count=n=>Number.isSafeInteger(n)&&n>=0;
 function valid(ok){if(!ok)throw Error('诊断报告范围或时点不符');}
 export function coverageFacts(path,data,now=Date.now()){
  const r=data?.result;
- valid(data?.ok===true&&r?.schemaVersion===1&&r.readOnly===true&&r.writesAccount===false&&
+ valid(receiptOk(data)===true&&r?.schemaVersion===1&&r.readOnly===true&&r.writesAccount===false&&
   r.canTrade===false&&r.canNotify===false&&count(r.asOf)&&r.asOf>0&&r.asOf<=now);
  const time=new Date(r.asOf+28800000).toISOString().slice(0,19).replace('T',' ');
  if(path==='/api/research/deep'){

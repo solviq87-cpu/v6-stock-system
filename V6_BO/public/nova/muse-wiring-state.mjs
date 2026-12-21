@@ -48,6 +48,15 @@ export function isMeaningfulValue(v, seen = new WeakSet()) {
 }
 // ok 字段存在且非明确真值一律拒绝（0/-1/'fail'/'false'/null/{} 等）；
 // 数组/对象/bigint/function 冒充真值（ok:['true']）同样拒绝，只认标量真值。
+// Native JSON receipts require an own boolean. A missing or malformed flag
+// cannot authorize a write or stand in for an explicit negative diagnostic.
+export function receiptOk(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  try {
+    const flag = Object.getOwnPropertyDescriptor(value, 'ok')?.value;
+    return typeof flag === 'boolean' ? flag : null;
+  } catch { return null; }
+}
 export const isRejectedOk = (p) => {
   if (!p || typeof p !== 'object' || !('ok' in p)) return false;
   let ok; try { ok = unboxPolicyPrimitive(p.ok); } catch { return true; }

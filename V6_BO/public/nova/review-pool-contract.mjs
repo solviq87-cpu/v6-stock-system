@@ -76,14 +76,14 @@ function checkTiers(p, tradeDay, review02) {
     conflicts.push(`梯队合计=${sum}≠源池total=${total}`);
   // 与 REVIEW02 同源交叉：梯队代码集须等于涨停池代码集，
   // 行 limitUpDays 与所属档一致（有该字段时）。
-  if (review02?.codes?.length) {
+  if (Array.isArray(review02?.codes)) {
     const pool = new Set(review02.codes);
     if (codes.length !== pool.size
         || codes.some(c => !pool.has(c)))
       conflicts.push('梯队代码集≠REVIEW02涨停池代码集');
     const byCode = new Map((review02.items ?? [])
       .map(r => [r.code, r.limitUpDays]));
-    for (const t of tiers ?? []) for (const c of t.codes ?? []) {
+    for (const t of tiers ?? []) for (const c of Array.isArray(t?.codes) ? t.codes : []) {
       const lbc = byCode.get(c);
       if (Number.isSafeInteger(lbc) && lbc !== t.boards)
         conflicts.push(`${c} lbc=${lbc}≠所属档${t.boards}`);

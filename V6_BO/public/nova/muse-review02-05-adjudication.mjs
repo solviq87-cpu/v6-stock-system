@@ -21,6 +21,7 @@
 //   须标后端路由/账本），同门校验 + 与公开池代码集交叉
 //   核对一致后候选强度更高。ztReviewPool 是局部涨停图谱，
 //   不得改名冒充 REVIEW02 全市场涨停池，故不自动映射。
+import {isRejectedOk} from './muse-wiring-state.mjs';
 import {isObj,nonNegInt,checkPool,checkTiers} from './review-pool-contract.mjs';
 import { dispatchP1a } from './muse-p1a-closeout.mjs';
 
@@ -53,6 +54,8 @@ export function adjudicateReview0205({
       ...own.missing])];
     const conflicts = [...new Set([...(d?.conflicts ?? []),
       ...own.conflicts])];
+    if (id === 'REVIEW05' && (!ref02 || ref02.missing)) missing.push('REVIEW02');
+    if (id === 'REVIEW05' && ref02?.invalid) conflicts.push('涨停源池不可核验');
     if (d?.state !== 'partial' && !missing.length
         && !conflicts.length)
       conflicts.push(`规格判定 state=${d?.state} 非 partial`);
@@ -61,9 +64,15 @@ export function adjudicateReview0205({
   };
   const ref02Of = supplyById => {
     const r = supplyById.REVIEW02;
-    return isObj(r) ? { codes: checkPool('REVIEW02', r,
-      tradeDay).codes, items: r.items } : null;
+    if (r == null) return null;
+    if (!isObj(r) || isRejectedOk(r)) return {invalid:true};
+    const checked = checkPool('REVIEW02', r, tradeDay);
+    if (checked.missing.length) return {missing:true};
+    return checked.conflicts.length
+      ? {invalid:true} : {codes:checked.codes,items:r.items};
   };
+  const publicRef=ref02Of(publicSupplyById);
+  const backendRef=ref02Of(backendSupplyById) ?? publicRef;
   const rows = REVIEW0205_IDS.map(id => {
     const pub = isObj(publicSupplyById[id])
       ? publicSupplyById[id] : null;
@@ -74,9 +83,9 @@ export function adjudicateReview0205({
       unlock: REVIEW0205_ROOT_CAUSE.unlockA + '；或'
         + REVIEW0205_ROOT_CAUSE.unlockB };
     const evPub = pub ? evalOne(id, pub,
-      ref02Of(publicSupplyById)) : null;
+      publicRef) : null;
     const evBack = back ? evalOne(id, back,
-      ref02Of(backendSupplyById) ?? ref02Of(publicSupplyById))
+      backendRef)
       : null;
     // 双供交叉：代码集不一致不取其一（后端不完整时不掩盖
     // 公开候选，降为登记 backendIncomplete）。

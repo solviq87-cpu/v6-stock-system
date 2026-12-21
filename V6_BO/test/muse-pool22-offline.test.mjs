@@ -23,7 +23,12 @@ test('route池仅candidates回包不得误报真实空池', () => {
   assert.equal(byId(pb, 'quant').count, 1);
   assert.equal(byId(pb, 'matches').count, 2);
   assert.equal(byId(pb, 'auction').count, 1);
-  assert.equal(byId(pb, 'intraday').state, 'empty'); // candidates 空数组才是真空
+  assert.equal(byId(pb, 'intraday').state, 'missing'); // 缺少运行及判定回执
+  assert.equal(byId(pb, 'intraday').count, null);
+  const judged=poolBoard({'/api/intraday-strong':{snapshotDay:DAY,items:[],count:0,
+    ran:true,judged:true,completeForScope:true}},'edit',{expectDay:DAY});
+  assert.equal(byId(judged,'intraday').state,'empty');
+  assert.equal(byId(judged,'intraday').count,0);
   const bad = poolBoard({
     '/api/shortline': { snapshotDay: DAY, candidates: [{ code: '600000', revoked: true }] },
   }, 'edit', { expectDay: DAY });

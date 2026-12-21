@@ -2164,11 +2164,12 @@ window.TIANSHU_CLUES = [
       message: what + " 未接通：后端路径待与仓库核对（endpoints 未填），不回退演示数据" });
   }
   var sessionPromise=null,nativeMarket,marketEvidence,matchedCloseMarket,mountClosePool,mountFourteen;
-  var closeStock;
+  var closeStock,receiptOk;
   var paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,projectSectorFlows,turnoverDetails;
   async function prepareMarket(){
     if(CFG.mode!=="live")return;
     // Pure projections from the original Nova product. No legacy controller or secondary poller.
+    ({receiptOk}=await import("/nova/muse-wiring-state.mjs"));
     closeStock=await import("/nova/stock-close-binding.mjs");
     paperBalances=(await import("/nova/paper-card-check.mjs")).balances;
     marketEvidence=await import("/nova/market-evidence.js");
@@ -2218,7 +2219,7 @@ window.TIANSHU_CLUES = [
         // The session client throws on HTTP 200 with ok:false. Only readers
         // that explicitly requested a negative business receipt can inspect it.
         var body=err?.body;
-        if(allowOkFalse&&err?.status===200&&body?.ok===false&&!body.locked&&!body.hidden&&!body.readOnly&&!body.needPassword&&
+        if(allowOkFalse&&err?.status===200&&receiptOk?.(body)===false&&!body.locked&&!body.hidden&&!body.readOnly&&!body.needPassword&&
            ((path===CFG.endpoints.strategyDashboard&&body.code==="MARKET_INPUTS_INCOMPLETE")||
             (path===CFG.endpoints.diagnostics&&Number.isSafeInteger(body.at)&&body.backoff)))return body;
         throw err;

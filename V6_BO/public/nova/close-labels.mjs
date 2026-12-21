@@ -1,3 +1,4 @@
+import {receiptOk} from './muse-wiring-state.mjs';
 export function labelUrl(meta){
  if(meta?.historicalOnly===true&&meta.canTrade===false&&meta.canNotify===false&&/^\d{4}-\d{2}-\d{2}$/.test(meta.day))
   return '/api/learnall-status?scope=close&day='+meta.day;
@@ -5,7 +6,7 @@ export function labelUrl(meta){
 }
 export function labelFacts(r,meta){
  const valid=x=>Number.isSafeInteger(x?.n)&&x.n>0&&Number.isSafeInteger(x.hits)&&x.hits>=0&&x.hits<=x.n;
- if(!labelUrl(meta)||r?.source!=='dated-close-labels'||r.ok!==true||r.day!==meta.day||
+ if(!labelUrl(meta)||r?.source!=='dated-close-labels'||receiptOk(r)!==true||r.day!==meta.day||
    r.knownAt!==meta.knownAt||r.snapshotId!==meta.snapshotId||r.historicalOnly!==true||r.canTrade!==false||
    r.canNotify!==false||r.canTrain!==false||r.productionWeightsChanged!==false||r.independentHoldout!==false||
    r.unit!=='next-recorded-bar'||!valid(r)||!Array.isArray(r.buckets)||!r.buckets.every(valid)||

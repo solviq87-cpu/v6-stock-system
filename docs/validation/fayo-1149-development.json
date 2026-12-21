@@ -3179,7 +3179,8 @@
       "basis": "307 原号",
       "checks": [
         "科创板按原始股数核量后换手，保留批次游标与分母"
-      ]
+      ],
+      "poolReceiptProof": "fayo-1149-pool-receipts.json"
     },
     {
       "id": "C04",
@@ -6205,7 +6206,8 @@
       "basis": "集成复核缺口",
       "checks": [
         "C03 invalid"
-      ]
+      ],
+      "poolReceiptProof": "fayo-1149-pool-receipts.json"
     },
     {
       "id": "FD177",
@@ -6667,7 +6669,8 @@
       "basis": "307 原号",
       "checks": [
         "C03 ok-empty"
-      ]
+      ],
+      "poolReceiptProof": "fayo-1149-pool-receipts.json"
     },
     {
       "id": "FD226",
@@ -6681,7 +6684,8 @@
       "basis": "集成复核缺口",
       "checks": [
         "C03 missing"
-      ]
+      ],
+      "poolReceiptProof": "fayo-1149-pool-receipts.json"
     },
     {
       "id": "FD227",
@@ -6837,7 +6841,8 @@
       "basis": "307 原号",
       "checks": [
         "C03 ok-empty"
-      ]
+      ],
+      "poolReceiptProof": "fayo-1149-pool-receipts.json"
     },
     {
       "id": "FD244",
@@ -6851,7 +6856,8 @@
       "basis": "集成复核缺口",
       "checks": [
         "C03 missing"
-      ]
+      ],
+      "poolReceiptProof": "fayo-1149-pool-receipts.json"
     },
     {
       "id": "FD245",
