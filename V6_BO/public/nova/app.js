@@ -232,21 +232,30 @@ async function loadDecisionCenter(){
  try{return await pending;}finally{if(decisionPending===pending)decisionPending=null;poolReadGuard.finish('@decision',ticket);}
 }
 async function readPool(key,loader,{append=false,signal}={}) {
- const controller=sessionController;
+ const controller=sessionController,scope=poolScope(state);
+ const assertScope=()=>{
+  const clock=state?.marketClock,until=clock?.nextOpenAt;
+  if(poolScope(state)!==scope||clock?.trading===false&&until!=null&&(!Number.isSafeInteger(until)||Date.now()>=until))
+   throw new DOMException('交易时段或收盘批次已变化','AbortError');
+ };
  const assertActive=()=>{
   if(!role||controller!==sessionController||controller?.signal.aborted||signal?.aborted)throw new DOMException('读取已取消','AbortError');
  };
- assertActive();
+ assertActive();assertScope();
  const token=append?null:poolReadGuard.begin(key);
  try{
   const [kind,board]=key.split(':');
   const archived=board==='all'&&!append&&state?.closeSession?.cards?.[kind];
   const result=archived||await loader();
-  assertActive();
+  assertActive();assertScope();
   // A superseded response is obsolete for the caller as well as shared views.
   if(!append&&!poolReadGuard.current(key,token))throw new DOMException('读取已被较新结果取代','AbortError');
   return result;
  }finally{if(!append)poolReadGuard.finish(key,token);}
+}
+function poolScope(s){
+ return JSON.stringify([s?.marketClock?.day,s?.marketClock?.trading,s?.marketClock?.nextOpenAt,
+  s?.closeSession?.day,s?.closeScan?.snapshotId,s?.pushLogRevision?.boot]);
 }
 function context(signal,researchLink=null) {
  const channels=channelReader,viewRoute={...route},memoryKey=activeViewKey;
@@ -646,7 +655,13 @@ async function readState({manual,showSuccess,config=false,domains,invalidate=fal
   Array.isArray(oldReceipts)&&(!Array.isArray(newReceipts)||oldReceipts.some(row=>!row||typeof row.id!=='string'||['history-financial','feedback','model-evidence'].includes(row.id)&&!newReceipts.some(nextRow=>nextRow?.id===row.id)))||
   Array.isArray(newReceipts)&&newReceipts.some(row=>!row||typeof row.id!=='string'));
  if(researchReceiptChanged){invalidateDecision();invalidate=true;if(domains)domains=[...new Set([...domains,'research','evidence','model','risk'])];}
- if(oldState&&oldState.marketClock?.day!==next.marketClock?.day)invalidateDecision();
+ if(oldState&&poolScope(oldState)!==poolScope(next)){
+  poolReadGuard.reset();
+  invalidateDecision();
+  for(const key of Object.keys(decisionPools))delete decisionPools[key];
+  invalidate=true;
+  domains=undefined;
+ }
  state=next;lastRead=Date.now();lastReadMonotonic=performance.now();online=true;
  if(returnToTianshu({url:location.href,snapshot:incoming}))return true;
  // A missed event can be repaired by the next ordinary authority snapshot.

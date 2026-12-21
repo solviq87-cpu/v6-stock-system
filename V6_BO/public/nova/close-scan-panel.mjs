@@ -1,8 +1,12 @@
 const routes=new Map([['/api/v6/matches','matches'],['/api/quant-picks','quant'],['/api/strategy/dashboard','scores']]);
 const safe=v=>v?.historicalOnly===true&&v.canTrade===false&&v.canNotify===false&&v.liveCertified===false&&v.decisionUsable===false;
+const closed=state=>{
+ const clock=state?.marketClock,until=clock?.nextOpenAt;
+ return clock?.trading===false&&(until==null||Number.isSafeInteger(until)&&Date.now()<until);
+};
 export function matchedCloseMarket(state, market=state?.localCloseBreadth){
  const meta=state?.closeScan,m=meta?.market;
- return safe(meta)&&m&&market?.kind==='local-close-breadth'&&state.marketClock?.trading===false&&
+ return safe(meta)&&m&&market?.kind==='local-close-breadth'&&closed(state)&&
    market.canTrade===false&&market.canNotify===false&&m.day===meta.day&&
    ['day','source','quoteAt','knownAt','observed','total','adv','dec','flat'].every(key=>m[key]===market[key])&&
    [market.quoteAt,market.knownAt,meta.knownAt].every(Number.isSafeInteger)&&
@@ -13,7 +17,7 @@ export function matchedCloseMarket(state, market=state?.localCloseBreadth){
 }
 export function closeUrl(path,state,date,cursor=''){
  const meta=state?.closeScan;
- if(!routes.has(path)||!safe(meta)||meta.day!==date||state.marketClock?.trading!==false||
+ if(!routes.has(path)||!safe(meta)||meta.day!==date||!closed(state)||
     state.localCloseBreadth?.day!==date||meta.market&&!matchedCloseMarket(state)||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
  return path+'?scope=close&day='+date+'&limit=50'+(cursor?'&cursor='+encodeURIComponent(cursor):'');
 }
@@ -414,10 +418,14 @@ export function datedMatchesIssue(p){
 // State refreshes in the same generation preserve an expanded page.
 export function bindScan(root,ctx,path){
  const host=element('div','');
- let generation=null,controller=null;
- ctx.signal?.addEventListener('abort',()=>controller?.abort(),{once:true});
+ let generation=null,controller=null,expiry;
+ ctx.signal?.addEventListener('abort',()=>{clearTimeout(expiry);controller?.abort();},{once:true});
  function sync(){
+  clearTimeout(expiry);
   const state=ctx.state,meta=state?.closeScan;
+  const until=state?.marketClock?.nextOpenAt;
+  if(meta&&!ctx.signal?.aborted&&Number.isSafeInteger(until)&&until>Date.now())
+   expiry=setTimeout(sync,Math.min(2147483647,until-Date.now()));
   const key=closeUrl(path,state,meta?.day)&&meta.snapshotId&&[meta.day,meta.snapshotId,meta.knownAt].join('|');
   if(key===generation){
    const note=host.querySelector('[data-close-omissions]');

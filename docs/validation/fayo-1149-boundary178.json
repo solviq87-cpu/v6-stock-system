@@ -1,0 +1,86 @@
+{
+  "before": {
+    "prior": "2026-12-18",
+    "openAt": 1797815700000,
+    "observed": 1797815543.2244496,
+    "roles": [
+      {
+        "role": "edit",
+        "width": 1440,
+        "priorRows": 50,
+        "at": 1797815700965,
+        "clock": {
+          "day": "2026-12-21",
+          "trading": true,
+          "openDay": true,
+          "nextOpenAt": null
+        },
+        "expired": true,
+        "cursorRejected": true,
+        "stillVisible": true,
+        "afterReload": false
+      },
+      {
+        "role": "view",
+        "width": 390,
+        "priorRows": 50,
+        "at": 1797815704845,
+        "clock": {
+          "day": "2026-12-21",
+          "trading": true,
+          "openDay": true,
+          "nextOpenAt": null
+        },
+        "expired": true,
+        "cursorRejected": true,
+        "stillVisible": false,
+        "afterReload": false
+      }
+    ],
+    "snapshot": "db6e259d19bdcd0e42287638",
+    "notifications": 0,
+    "scope": "natural session boundary, isolated historical tenant, no live prices"
+  },
+  "after": {
+    "prior": "2026-12-18",
+    "openAt": 1797815700000,
+    "observed": 1797815632.544213,
+    "roles": [
+      {
+        "role": "edit",
+        "width": 1440,
+        "priorRows": 50,
+        "at": 1797815700985,
+        "clock": {
+          "day": "2026-12-21",
+          "trading": true,
+          "openDay": true,
+          "nextOpenAt": null
+        },
+        "expired": true,
+        "cursorRejected": true,
+        "stillVisible": false,
+        "afterReload": false
+      },
+      {
+        "role": "view",
+        "width": 390,
+        "priorRows": 50,
+        "at": 1797815704892,
+        "clock": {
+          "day": "2026-12-21",
+          "trading": true,
+          "openDay": true,
+          "nextOpenAt": null
+        },
+        "expired": true,
+        "cursorRejected": true,
+        "stillVisible": false,
+        "afterReload": false
+      }
+    ],
+    "snapshot": "db6e259d19bdcd0e42287638",
+    "notifications": 0,
+    "scope": "natural session boundary, isolated historical tenant, no live prices"
+  }
+}
