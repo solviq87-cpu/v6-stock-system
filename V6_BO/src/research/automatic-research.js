@@ -101,27 +101,37 @@ function workspaceKnowledge(workspace,{symbol,provider,date,asOf}){
 
 // A late first receipt may explain today's formation. It never becomes an
 // earlier trading signal. Keep an uninterrupted calendar segment for replay.
-function causalHistory(stock,tradeDates){
+function causalHistory(stock,tradeDates,audit={}){
+ Object.assign(audit,{total:stock.bars.length,onTime:0,late:0,unverified:0,replay:0});
  const dates=new Map(tradeDates.map((date,index)=>[date,index]));
  let segment=[],best=[];
  for(const bar of stock.bars){
-  const last=dayEnd(bar.date),known=bar.priceKnownAt??bar.knownAt;
-  if(!dates.has(bar.date)||!usableBar(bar)||!timeOK(known)||known>last||known<closeAt(bar.date)){
+  const last=dayEnd(bar.date),known=bar.priceKnownAt===undefined?bar.knownAt:bar.priceKnownAt;
+  // A later amount revision can leave an earlier, independently archived price intact.
+  const first=bar.firstObservedAt;
+  const validFirst=first===undefined||timeOK(first)&&first===bar.knownAt&&known<=first;
+  if(!dates.has(bar.date)||!usableBar(bar)||!validFirst||!timeOK(known)||known<closeAt(bar.date)){
+   audit.unverified++;segment=[];continue;
+  }
+  if(known>last){
+   audit.late++;
    segment=[];continue;
   }
+  audit.onTime++;
   if(segment.length&&dates.get(bar.date)!==dates.get(segment.at(-1).date)+1)segment=[];
   const visible={date:bar.date,knownAt:known,open:bar.open,high:bar.high,low:bar.low,close:bar.close,volume:bar.volume};
   for(const [time,fields] of [
    ['amountKnownAt',['amount']],['statusKnownAt',['suspended','tradable','isST','market','ipoNoLimit']],
    ['corporateActionKnownAt',['corporateAction']],['limitKnownAt',['limitUpPrice','limitReferencePrice','noPriceLimit','limitPct']]
   ]){
-   if(!Number.isSafeInteger(bar[time])||bar[time]>last)continue;
+   if(!timeOK(bar[time])||bar[time]>last)continue;
    for(const field of fields)if(bar[field]!==undefined)visible[field]=bar[field];
    visible[time]=bar[time];
   }
   segment.push(visible);
   if(segment.length>=32&&(!best.length||segment.at(-1).date>=best.at(-1).date))best=segment.slice();
  }
+ audit.replay=best.length;
  return best.length?{source:'imported',origin:'v6-observation',provider:stock.provider,asOf:best.at(-1).date,
    priceBasis:'unadjusted',tradingDates:best.map(b=>b.date),strictHistoricalStatus:true,
    stocks:[{symbol:stock.symbol,name:stock.name,provider:stock.provider,priceBasis:'unadjusted',feed:{source:'imported',timestamp:best.at(-1).knownAt},bars:best}]}:null;
@@ -275,7 +285,7 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeInputs,closeMe
   if(!bars.length)throw Error(symbol+' 的可核对收盘记录正在同步');
   stock={...stock,bars};const date=bars.at(-1).date;
   const tradeDates=snapshot.data.calendar.tradeDates;
-  const history=causalHistory(stock,tradeDates),member=snapshot.data.members.find(x=>x.date===date)?.value;
+  const historyAudit={},history=causalHistory(stock,tradeDates,historyAudit),member=snapshot.data.members.find(x=>x.date===date)?.value;
   if(snapshot.errors.has('bundle/'+stock.provider))throw snapshot.errors.get('bundle/'+stock.provider);
   const candidateBundle=snapshot.data.bundles.find(x=>x.provider===stock.provider)?.bundle;
   // The archive's visible decision clock and exact identity travel together.
@@ -327,7 +337,7 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeInputs,closeMe
   if(statements)research36.pipeline.statements=statements;
   const synthesis=automaticSynthesis(decision,research36,input.stock.features,day);
   return {revision:snapshot.revision,observationHash,raw:{synthesis,symbol,name:stock.name||symbol,source,provider:stock.provider,tradeDate:date,requestedDay:day,asOf,stock,
-   observations:currentMeasures(stock),publicReview:publicReview?.(symbol,date,clock())||null,history,tradeDates,publicContext,systems:decision.systems,patternReadout:decision.patternReadout,research36,
+   observations:currentMeasures(stock),publicReview:publicReview?.(symbol,date,clock())||null,history,historyAudit,tradeDates,publicContext,systems:decision.systems,patternReadout:decision.patternReadout,research36,
    knowledgeContext:{...(workspace?.knowledge??workspaceKnowledge(null,{symbol,provider:stock.provider,date,asOf})),asOf:snapshot.capturedAt,scope:'original-index-known-at-original-decision-and-valid-at-snapshot-cutoff'},canTrade:false}};
  }
  async function automatic(symbol){

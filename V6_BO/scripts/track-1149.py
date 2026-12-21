@@ -3014,6 +3014,14 @@ def build():
             '导入扫描范围、价格、日期、接收时点、权限与重试恢复不符')
     frozen_import_file,frozen_import=receipt('frozen-import-ledger')
     archive_scan_file,archive_scan=receipt('observation-cache')
+    clock_file,clock_view=receipt('history-clock')
+    require(all(clock_view[k]==archive_scan[k] for k in ('code','day','rawHash','observationHash'))
+            and clock_view['entry']=='C30' and clock_view['physicalDevice'] is False
+            and clock_view['audit']==dict(total=120,onTime=1,late=119,unverified=0,replay=0)
+            and [v['width'] for v in clock_view['views']]==[1440,390]
+            and all(v['researchPosts']==0 and v['status']=='未取得当时已知的连续历史，未运行。'
+                    and v['note']=='当日已知 1 根，事后取得 119 根，待核验 0 根，连续可回放 0 根'
+                    for v in clock_view['views']), 'C30 回放时点与原始日线证据不符')
     cache_views=archive_scan['views']
     sample=cache_views[0]['evidence']
     require(archive_scan['entry']=='C31' and archive_scan['rawRowsChecked']==sample['bars']==120
@@ -4566,6 +4574,8 @@ def build():
         if item['id'] in ('FN105','FN108','C31','SYS38'):
             item['scanClockProof']=scan_clock_file
             item['firstObservationProof']=coverage_file
+        if item['id'] in ('SYS40','STR08','C30'):
+            item['historyClockProof']=clock_file
     book12_file,book12=receipt('native-workbook')
     links12_file,links12=receipt('c26-links')
     queue12_file,queue12=receipt('workload-recovery')

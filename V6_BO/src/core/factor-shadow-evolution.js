@@ -72,6 +72,12 @@ function normalizeFactorObservation(ev,{feed,symbol,cutoff,observedAt=ev?.observ
   if(!Number.isSafeInteger(at)||at<=0||at>cutoff||field!=='revisedAt'&&at<observedAt)return null;
   normalized[field]=at;
  }
+ // Publication and first observation can legitimately precede a refreshed snapshot.
+ for(const field of ['firstObservedAt','priceKnownAt','amountKnownAt','publishedAt','retrievedAt','factorsPublishedAt']){
+  if(ev[field]===undefined)continue;
+  if(!Number.isSafeInteger(ev[field])||ev[field]<=0||ev[field]>cutoff)return null;
+  normalized[field]=ev[field];
+ }
  if(normalized.receivedAt!==undefined&&normalized.recordedAt<normalized.receivedAt)return null;
  return normalized;
 }
@@ -173,7 +179,7 @@ function verifyEpisode(frozen,now){
  for(const row of data.features){
   if(!row||!text(row.signalId)||ids.has(row.signalId)||
     !/^\d{6}$/.test(row.symbol)||row.signalDate!==data.signalDay||
-    !Number.isSafeInteger(row.signalAt)||row.signalAt>data.capturedAt||
+    !Number.isSafeInteger(row.signalAt)||row.signalAt<=0||row.signalAt>data.originalCohortFrozenAt||
     !finite(row.baselineClose)||row.baselineClose<=0)throw Error('因子冻结样本无效');
   ids.add(row.signalId);
   if(row.industry!==undefined){

@@ -3864,7 +3864,8 @@
       "reviewProof": "fayo-1149-card-destinations.json",
       "proof": "fayo-1149-experiment-tasks.json",
       "state": 1,
-      "basis": "原菜单与实验页共用任务状态和取消入口。两类真实历史研究关闭发起页后，跨页核对同一任务从运行到结束，拒绝空输入并显示失败。临时启动等待仅用于观察，未作性能或归档结论。"
+      "basis": "原菜单与实验页共用任务状态和取消入口。两类真实历史研究关闭发起页后，跨页核对同一任务从运行到结束，拒绝空输入并显示失败。临时启动等待仅用于观察，未作性能或归档结论。",
+      "historyClockProof": "fayo-1149-history-observation-conflict.json"
     },
     {
       "id": "C31",
@@ -9934,7 +9935,8 @@
       "signed": false,
       "reviewProof": "fayo-1149-shadow-scope.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "historyClockProof": "fayo-1149-history-observation-conflict.json"
     },
     {
       "id": "SYS41",
@@ -10054,7 +10056,8 @@
       "id": "STR08",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "historyClockProof": "fayo-1149-history-observation-conflict.json"
     },
     {
       "id": "STR09",

@@ -460,7 +460,7 @@ function workbench(ctx,title,description,inputs=[]){
           status.textContent='请核对来源、采集时点和下方缺项后重试。';return;
         }
         if(data?.notRun===true){
-          setScope('insufficient','仅有晚到的观察数据，未执行本次实验');
+          setScope('insufficient','连续可回放记录不足，未执行本次实验');
           status.textContent='未取得当时已知的连续历史，未运行。';return;
         }
         const emptyResult=result==null||result?.status==='empty'||Array.isArray(rows)&&!rows.length;
@@ -1092,9 +1092,14 @@ function backtestBench(ctx,experimentsOnly){
   const root=n('div',undefined,'fy-stack'),imported=importEvidence('导入历史研究数据'),codes=input('text','',{placeholder:'600519,000001'}),validate=input('checkbox'),linkedRules=input('checkbox'),quality=input('checkbox');
   const w=workbench(ctx,'历史实验','将选股、账本、收益、回撤和规则检验放在同一条证据链。回测不等于实际收益。',[imported.element,toolbar(field('验证公开规则',validate),field('加入联动规则',linkedRules),field('加入质量规则',quality))]);
   imported.element.append(field('档案证券代码（导入文件优先）',target));
-  async function historyInput(){if(imported.chosen())return imported.read();const x=await readTarget();return x.history?{history:x.history}:{observation:automaticSummary(x)};}
+  function historySummary(x){
+    const summary=automaticSummary(x),a=x.historyAudit;
+    if(a)summary.note+='；当日已知 '+a.onTime+' 根，事后取得 '+a.late+' 根，待核验 '+a.unverified+' 根，连续可回放 '+a.replay+' 根'+(a.replay?'':'（需连续至少 32 个交易日）');
+    return summary;
+  }
+  async function historyInput(){if(imported.chosen())return imported.read();const x=await readTarget();return x.history?{history:x.history}:{observation:historySummary(x)};}
   const preview=input=>({notRun:true,result:{...input.observation,note:input.observation.note+'；较晚取得的行情供查看，逐日回测使用当时已经归档的连续交易日。'}});
-  w.action('查看本期历史数据',async()=>{const x=await readTarget();return {result:{...automaticSummary(x),causalBars:x.history?.stocks[0].bars.length||0}};},{archive:'history'});
+  w.action('查看本期历史数据',async()=>{const x=await readTarget();return {result:{...historySummary(x),causalBars:x.history?.stocks[0].bars.length||0}};},{archive:'history'});
   w.action('运行完整实验',async()=>{
     const input=await historyInput();if(input.observation)return preview(input);const payload=input.history?{...input}:{history:input};
     if(validate.checked||linkedRules.checked||quality.checked)payload.validatePublicRules=true;

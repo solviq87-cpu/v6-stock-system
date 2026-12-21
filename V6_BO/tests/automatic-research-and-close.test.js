@@ -63,6 +63,18 @@ test('replay observes field-level receipt times, preserves true zero and rejects
  assert.equal(history.stocks[0].bars[0].tradable,undefined);assert.equal(validateUpload(history,{now:close(monday)}),null);
  assert.equal(causalHistory({...stock,bars:bars.filter((_,i)=>i!==20)},dates),null);
 });
+test('first receipt audit distinguishes price from later amount and rejects invalid status clocks',()=>{
+ const dates=calendar.slice(-40),bars=dates.map(d=>({...bar(d),statusKnownAt:-1,tradable:true}));
+ const audit={},stock={symbol,provider:'sina',bars},b=bars[2],price=b.knownAt;
+ Object.assign(b,{priceKnownAt:price,firstObservedAt:price+86400000,knownAt:price+86400000,amount:5,amountKnownAt:price+86400000});
+ const replay=causalHistory(stock,dates,audit).stocks[0].bars;
+ assert.equal(replay[2].amount,undefined);assert.equal(replay[2].tradable,undefined);
+ assert.deepEqual(audit,{total:40,onTime:40,late:0,unverified:0,replay:40});
+ delete b.priceKnownAt;
+ bars[3].firstObservedAt=0;
+ causalHistory(stock,dates,audit);
+ assert.deepEqual(audit,{total:40,onTime:38,late:1,unverified:1,replay:36});
+});
 test('public daily backup handles a failed primary and excludes the unfinished daily candle',async()=>{
  const at=Date.parse(monday+'T10:30:00+08:00'),bars=[friday,monday].map(day=>({day,open:'10',high:'11',low:'9',close:'10',volume:'30000'}));
  const response=await fetchResearchHistory({symbol,historyDays:30,provider:'auto'},{clock:()=>at,primary:async()=>{throw Error('offline');},
