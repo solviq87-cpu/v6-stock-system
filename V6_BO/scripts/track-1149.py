@@ -2321,6 +2321,14 @@ def build():
             and all(len(r['ms'])==7 and min(r['ms'])>0 and sorted(r['ms'])[3]==r['medianMs']
                     for scope in ('history','review') for phase in ('before','after') for r in [p173[scope][phase]]),
             '研究历史读取或复盘回包不一致')
+    partial['22.b'],review177=receipt('path177')
+    path177=review177['path']
+    require(review177['snapshot']==d174['historicalOnly']['snapshotId']
+            and [(r['actor'],r['width']) for r in review177['roles']]==[('edit',1440),('view',390)]
+            and path177['sessions']==119 and path177['baselineDate']=='2026-06-26' and path177['lastDate']=='2026-12-18'
+            and path177['classification']=='unknown' and path177['volumeRatio'] is None and not path177['canTrade']
+            and round(path177['quantityRatio'],2)==0.84 and round(path177['declineFromPeakPct'],2)==-11.98
+            and round(path177['reboundFromTroughPct'],2)==4.12,'原指数窗口、成交量口径或分类状态不一致')
     partial['SYS42']=matches_file
     partial['SYS32']=file174
     scope_file,scope=receipt('match-scope')

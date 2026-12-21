@@ -1,0 +1,51 @@
+{
+  "path": {
+    "schemaVersion": 1,
+    "kind": "dtl-rebound-decline-classification",
+    "originalConditions": [
+      "22.b"
+    ],
+    "canTrade": false,
+    "autoPromotion": false,
+    "acceptanceRegistered": false,
+    "status": "descriptive-only",
+    "sessions": 119,
+    "invalidRows": 0,
+    "duplicateDays": [],
+    "firstDate": "2026-06-29",
+    "lastDate": "2026-12-18",
+    "peakDate": "2026-07-01",
+    "troughDate": "2026-11-25",
+    "declineFromPeakPct": -11.98093593843087,
+    "reboundFromTroughPct": 4.121134369058255,
+    "volumeRatio": null,
+    "breadthRatio": null,
+    "confirmationSessions": 1,
+    "classification": "unknown",
+    "reason": "qs-falsifiable-definition-not-declared",
+    "limitations": [
+      "弱反弹/趋势修复/风险释放/真实反转定义与阈值待QS裁定，缺失时只报测量不分类"
+    ],
+    "baselineDate": "2026-06-26",
+    "quantityRatio": 0.8405433819182302,
+    "calendarHash": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+    "indexHash": "635b35ac3cca80df1b9256794e29d0acaaa176c810707d1b4b1ab4ce99ca699b",
+    "canTrain": false,
+    "canNotify": false,
+    "historicalOnly": true
+  },
+  "roles": [
+    {
+      "actor": "edit",
+      "width": 1440,
+      "text": "上证指数自 2026-06-26 起 119 个交易日变动 · 较 2026-07-01 高点 -11.98% · 较 2026-11-25 低点 +4.12% · 连续非下跌 1 日 · 当日成交量为此前窗口中位数的 0.84 倍 · 缺少同口径成交额序列与原分类阈值，反弹或反转未判定"
+    },
+    {
+      "actor": "view",
+      "width": 390,
+      "text": "上证指数自 2026-06-26 起 119 个交易日变动 · 较 2026-07-01 高点 -11.98% · 较 2026-11-25 低点 +4.12% · 连续非下跌 1 日 · 当日成交量为此前窗口中位数的 0.84 倍 · 缺少同口径成交额序列与原分类阈值，反弹或反转未判定"
+    }
+  ],
+  "snapshot": "db6e259d19bdcd0e42287638",
+  "notifications": 0
+}

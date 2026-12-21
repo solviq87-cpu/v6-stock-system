@@ -1107,11 +1107,20 @@ export function dailyMarketDetails(state){
  const ix=scan.shanghai,sector=sectorFacts(scan);
  const index=ix&&ix.day===scan.day&&ix.priorDay===scan.priorDay&&ix.symbol==='sh000001'&&ix.source==='tencent-index'&&
   ix.receivedAt<=scan.knownAt&&/^[a-f0-9]{64}$/.test(ix.hash)&&[ix.close,ix.prior].every(v=>Number.isFinite(v)&&v>0);
+ const path=scan.indexPath;
+ const movement=index&&path?.historicalOnly===true&&path.indexHash===ix.hash&&path.lastDate===scan.day&&
+  path.classification==='unknown'&&path.canTrade===false&&path.canTrain===false&&path.canNotify===false&&
+  [path.declineFromPeakPct,path.reboundFromTroughPct].every(Number.isFinite);
  return h('div',{class:'fy-stack','data-review-snapshot':scan.snapshotId},
   note(scan.day+' · '+b.source+' · 仅复盘'+(b.observed<b.total?'，未覆盖全部名册':'')),
   h('p',{},'上涨 '+b.adv+' · 下跌 '+b.dec+' · 平盘 '+b.flat+' · 已观察 '+b.observed+'/'+b.total+' · 未判定 '+(b.total-b.observed)),
   h('p',{},Number.isFinite(b.amountYuan)?'有量样本成交额 '+format(b.amountYuan/1e8,2)+' 亿元':'样本成交额待核'),
   h('p',{},index?'腾讯上证指数 '+ix.close+' · 前收 '+ix.prior+' · 取得 '+dateTime(ix.receivedAt):'同日指数待核'),
+  movement?h('p',{'data-index-path':scan.snapshotId},
+   '上证指数自 '+path.baselineDate+' 起 '+path.sessions+' 个交易日变动 · 较 '+path.peakDate+' 高点 '+format(path.declineFromPeakPct,2)+
+   '% · 较 '+path.troughDate+' 低点 +'+format(path.reboundFromTroughPct,2)+'% · 连续非下跌 '+path.confirmationSessions+' 日 · '+
+   (Number.isFinite(path.quantityRatio)?'当日成交量为此前窗口中位数的 '+format(path.quantityRatio,2)+' 倍':'同期成交量待核')+
+   ' · 缺少同口径成交额序列与原分类阈值，反弹或反转未判定'):null,
   h('p',{},sector||'同批行业分布待核'),
   note('报价 '+dateTime(b.quoteAt)+' · 资料可知 '+dateTime(scan.knownAt)+' · 批次 '+scan.snapshotId));
 }

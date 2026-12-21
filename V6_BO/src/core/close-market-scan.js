@@ -330,7 +330,10 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
  candidates.sort((a,b)=>b.score-a.score||b.basis.avail-a.basis.avail||a.code.localeCompare(b.code));
  const totalSignals=items.reduce((sum,x)=>sum+x.hit.length,0);
  const learning=labels.report();
- const benchmark=require('./close-shanghai-index').readIndex(historyDirs,day,now);
+ const indexSource=require('./close-shanghai-index');
+ const rawIndex=indexSource.readIndex(historyDirs,day,now,{withVolume:true});
+ const {volumes,...priceIndex}=rawIndex||{};
+ const benchmark=rawIndex?priceIndex:null;
  if(benchmark)knownAt=Math.max(knownAt,benchmark.retrievedAt);
  const receipts=[];
  for(const [code,context] of contexts.byCode){
@@ -348,6 +351,7 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
  const explanations=new Map();
  for(const row of new Set([...items,...candidates]))
   explanations.set(row.code,explainScanRow(row,contexts.ruleInputs.get(row.code)));
- return {trendBoards:trendBoards(set,ranked,trendRows),day,knownAt,market,snapshotId,priorDay,excluded,shortBars,counts,ruleCoverage,sources,totalSignals,items,candidates,learning,sectors,benchmark,contexts:contexts.byCode,reconciled,reportedBars,explanations};
+ const indexPath=indexSource.closeIndexPath(benchmark,volumes,market,priorDay,knownAt);
+ return {indexPath,trendBoards:trendBoards(set,ranked,trendRows),day,knownAt,market,snapshotId,priorDay,excluded,shortBars,counts,ruleCoverage,sources,totalSignals,items,candidates,learning,sectors,benchmark,contexts:contexts.byCode,reconciled,reportedBars,explanations};
 }
 module.exports={reconciledRelayHistory,prescreen,buildCloseScan,evaluate,reportedHistory};

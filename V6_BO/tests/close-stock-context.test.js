@@ -77,3 +77,22 @@ test('cashflow uses cumulative operating cash less reported capex in CNY, bound 
   {CONSTRUCT_LONG_ASSET:-1},{NOTICE_DATE:'2026-10-23 00:00:00'},{REPORT_DATE:'2026-06-30 00:00:00'}])
   assert.throws(()=>parse(patch));
 });
+
+test('22.b index path binds a continuous calendar and the baseline without substituting volume for amount',()=>{
+ const {closeIndexPath}=require('../src/core/close-shanghai-index');
+ const dates=require('../config/research-calendar-2026.json').sessions.filter(x=>x.open&&x.date<='2026-12-18').slice(-4).map(x=>x.date);
+ const at=Date.parse('2026-12-20T15:00:00+08:00');
+ const stock={symbol:'sh000001',source:'tencent-index',rawHash:'a'.repeat(64),retrievedAt:at,
+  records:dates.map((tradeDate,i)=>({tradeDate,shanghaiClose:[100,98,95,97][i]}))};
+ const read=(ix=stock,v=[4,7,5,10])=>closeIndexPath(ix,v,{day:dates[3]},dates[2],at);
+ const r=read();
+ assert.equal(r.peakDate,dates[0]);
+ assert.equal(r.troughDate,dates[2]);
+ assert.equal(r.quantityRatio,2);
+ assert.equal(r.volumeRatio,null);
+ assert.equal(r.classification,'unknown');
+ assert.equal(r.confirmationSessions,1);
+ assert.equal(read(stock,[4,7,0,10]).quantityRatio,null);
+ assert.equal(read({...stock,retrievedAt:at+1}),null);
+ assert.equal(read({...stock,records:stock.records.filter((_,i)=>i!==1)}),null);
+});

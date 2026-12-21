@@ -9,7 +9,7 @@ function indexPath(dir,day){
  if(!isAShareCalendarDate(day))throw Error('无效交易日');
  return path.join(dir,'sh000001-'+day+'.json');
 }
-function parseIndex(receipt,day,now){
+function parseIndex(receipt,day,now,{withVolume=false}={}){
  if(!isAShareCalendarDate(day)||!Number.isSafeInteger(now)||!Number.isSafeInteger(receipt?.retrievedAt)||
     receipt.retrievedAt>Date.now()||receipt.retrievedAt>now||receipt.retrievedAt<Date.parse(day+'T15:10:00+08:00')||
     receipt.url!==url||typeof receipt.data!=='string'||receipt.data.length>700000||
@@ -32,11 +32,13 @@ function parseIndex(receipt,day,now){
   prior=row[0];
   return {tradeDate:prior,shanghaiClose:close};
  });
- return {source:'tencent-index',symbol:'sh000001',retrievedAt:receipt.retrievedAt,rawHash:receipt.sha256,records};
+ return {source:'tencent-index',symbol:'sh000001',retrievedAt:receipt.retrievedAt,rawHash:receipt.sha256,records,
+  ...(withVolume?{volumes:Number(q[36])===Number(p.day.at(-1)[5])?p.day.map(r=>Number(r[5])):null}:{})};
+
 }
-function readIndex(dirs,day,now){
+function readIndex(dirs,day,now,options){
  for(const dir of dirs){
-  try{return parseIndex(readBoundedJson(indexPath(dir,day),{maxBytes:720000,localOnly:true,rejectPublic:true,requireMode600:true}),day,now);}
+  try{return parseIndex(readBoundedJson(indexPath(dir,day),{maxBytes:720000,localOnly:true,rejectPublic:true,requireMode600:true}),day,now,options);}
   catch(e){if(e.code!=='ENOENT')return null;}
  }
  return null;
@@ -60,4 +62,28 @@ async function collectIndex(dir,day){
  finally{fs.rmSync(tmp,{force:true});}
  return index;
 }
-module.exports={readIndex,parseIndex,collectIndex};
+// 22.b. Retrospective price path only. A volume series can support a
+// same-unit ratio, never the amount input to the original classification.
+function closeIndexPath(index,volumes,market,priorDay,asOf){
+ if(!index||index.symbol!=='sh000001'||index.source!=='tencent-index'||index.retrievedAt>asOf||
+    index.records.at(-1)?.tradeDate!==market.day||index.records.at(-2)?.tradeDate!==priorDay)return null;
+ const calendar=require('./research-calendar-source').readResearchCalendar({asOf});
+ if(calendar.status!=='available')return null;
+ const rows=index.records,baselineDate=rows[0].tradeDate;
+ const days=calendar.tradeDates.filter(d=>d>=baselineDate&&d<=market.day);
+ if(days.length!==rows.length||rows.some((r,i)=>r.tradeDate!==days[i]||!Number.isFinite(r.shanghaiClose)||r.shanghaiClose<=0))return null;
+ const sessions=rows.slice(1).map((r,i)=>({tradeDate:r.tradeDate,firstKnownAt:index.retrievedAt,
+   indexChangePct:100*(r.shanghaiClose/rows[i].shanghaiClose-1)}));
+ const result=require('./observed-market-regime').projectReboundDeclineClassification({sessions,baselineDate,asOf});
+ if(result.status!=='descriptive-only'||result.classification!=='unknown')return null;
+ let quantityRatio=null;
+ if(volumes?.length===rows.length&&volumes.every(v=>Number.isFinite(v)&&v>0)){
+  const prior=volumes.slice(0,-1).sort((a,b)=>a-b),mid=Math.floor(prior.length/2);
+  const median=prior.length%2?prior[mid]:(prior[mid-1]+prior[mid])/2;
+  const ratio=volumes.at(-1)/median;
+  if(Number.isFinite(ratio))quantityRatio=ratio;
+ }
+ return {...result,baselineDate,quantityRatio,calendarHash:calendar.metadata.sha256,indexHash:index.rawHash,
+  canTrain:false,canNotify:false,historicalOnly:true};
+}
+module.exports={readIndex,parseIndex,collectIndex,closeIndexPath};
