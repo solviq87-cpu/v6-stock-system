@@ -241,6 +241,8 @@ export function stockCard(row,ctx,showBase=false) {
   h('div',{class:'fy-stock-head'},h('div',{},h('strong',{},symbolName(row)),h('span',{class:'fy-muted'},row.code),roleBadge(roleInfo)),badge?h('span',{class:'fy-score-ring'},badge.value,h('small',{},badge.caption==='评分'?'评分（非上涨概率）':badge.caption)):null),
   stockPriceReadout(row,ctx,showBase),h('small',{class:'fy-muted'},row.sector||row.industry||'板块未知'),
   h('small',{class:'fy-muted fy-signal-card-kind','data-pick-readout':row.pickSource||'research'},researchLabel+' · 非执行计划'),
+  row.historyScope==='previous-settled-session'&&h('small',{class:'fy-muted','data-history-through':row.historyThrough},
+   '历史日线截至 '+row.historyThrough+' · '+row.historySource+' · 取得 '+dateTime(row.historyReceivedAt)+' · 当日换手率倍数待核'),
   row.presealEvent&&h('small',{'data-preseal-event':row.code},presealEventText(row)),
   row.trendProof&&trendEvidence(row),
   row.closeTrendRank&&closeTrendEvidence(row),

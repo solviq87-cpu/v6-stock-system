@@ -11,10 +11,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 885,
-    "已完成开发、等待集成": 121,
+    "已完成开发及验证": 900,
+    "已完成开发、等待集成": 120,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 151,
+    "仍需实际开发": 137,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -211,7 +211,6 @@
         "FN005",
         "FN008",
         "FD233",
-        "FD250",
         "POOL01",
         "POOL03",
         "POOL04",
@@ -236,15 +235,7 @@
         "C03",
         "FD116",
         "FD176",
-        "FD187",
-        "FD188",
-        "FD189",
-        "FD190",
         "FD191",
-        "FD192",
-        "FD193",
-        "FD194",
-        "FD195",
         "FD209",
         "FD225",
         "FD226",
@@ -261,12 +252,6 @@
         "FD244",
         "FD251",
         "FD252",
-        "FD253",
-        "FD254",
-        "FD255",
-        "FD256",
-        "FD257",
-        "FD258",
         "EV09",
         "EV10"
       ]
@@ -366,13 +351,13 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 432,
+  "candidateVerified": 447,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
-    "exactFields": 264,
-    "outstandingFields": 33,
-    "distinctFieldGaps": 20
+    "exactFields": 265,
+    "outstandingFields": 32,
+    "distinctFieldGaps": 19
   },
   "tasks": [
     {
@@ -6351,34 +6336,38 @@
       "id": "FD187",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-quant184.json",
+      "state": 1,
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。"
     },
     {
       "id": "FD188",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-quant184.json",
+      "state": 1,
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。"
     },
     {
       "id": "FD189",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-quant184.json",
+      "state": 1,
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。"
     },
     {
       "id": "FD190",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-quant184.json",
+      "state": 1,
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。"
     },
     {
       "id": "FD191",
       "signed": false,
-      "reviewProof": "fayo-1149-pool-actions.json",
+      "reviewProof": "fayo-1149-quant184.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -6386,29 +6375,33 @@
       "id": "FD192",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-quant184.json",
+      "state": 1,
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。"
     },
     {
       "id": "FD193",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-quant184.json",
+      "state": 1,
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。"
     },
     {
       "id": "FD194",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-quant184.json",
+      "state": 1,
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。"
     },
     {
       "id": "FD195",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-quant184.json",
+      "state": 1,
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。"
     },
     {
       "id": "FD196",
@@ -6852,6 +6845,7 @@
     {
       "id": "FD243",
       "signed": false,
+      "reviewProof": "fayo-1149-wash185.json",
       "proof": "fayo-1149-read-delta.json",
       "fields": {
         "C03": "ok-empty"
@@ -6865,6 +6859,7 @@
     {
       "id": "FD244",
       "signed": false,
+      "reviewProof": "fayo-1149-wash185.json",
       "proof": "fayo-1149-read-delta.json",
       "fields": {
         "C03": "missing"
@@ -6928,27 +6923,24 @@
     {
       "id": "FD250",
       "signed": false,
-      "proof": "fayo-1149-read-delta.json",
+      "proof": "fayo-1149-wash185.json",
       "fields": {
-        "C03": "ok-null"
+        "C03": "ok"
       },
-      "state": 2,
-      "basis": "原代码完整待集成",
-      "checks": [
-        "C03 ok-null"
-      ]
+      "state": 1,
+      "basis": "洗盘原市场批次双宽主动重算和重新打开，核对实际日期、范围、冻结、保留、缺档和未判定分项。仅核对相应元数据，命中条目及数量仍未核验。"
     },
     {
       "id": "FD251",
       "signed": false,
-      "reviewProof": "fayo-1149-pool-actions.json",
+      "reviewProof": "fayo-1149-wash185.json",
       "state": 4,
       "basis": "307 原号"
     },
     {
       "id": "FD252",
       "signed": false,
-      "reviewProof": "fayo-1149-pool-actions.json",
+      "reviewProof": "fayo-1149-wash185.json",
       "state": 4,
       "basis": "307 原号"
     },
@@ -6956,43 +6948,49 @@
       "id": "FD253",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-wash185.json",
+      "state": 1,
+      "basis": "洗盘原市场批次双宽主动重算和重新打开，核对实际日期、范围、冻结、保留、缺档和未判定分项。仅核对相应元数据，命中条目及数量仍未核验。"
     },
     {
       "id": "FD254",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-wash185.json",
+      "state": 1,
+      "basis": "洗盘原市场批次双宽主动重算和重新打开，核对实际日期、范围、冻结、保留、缺档和未判定分项。仅核对相应元数据，命中条目及数量仍未核验。"
     },
     {
       "id": "FD255",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-wash185.json",
+      "state": 1,
+      "basis": "洗盘原市场批次双宽主动重算和重新打开，核对实际日期、范围、冻结、保留、缺档和未判定分项。仅核对相应元数据，命中条目及数量仍未核验。"
     },
     {
       "id": "FD256",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-wash185.json",
+      "state": 1,
+      "basis": "洗盘原市场批次双宽主动重算和重新打开，核对实际日期、范围、冻结、保留、缺档和未判定分项。仅核对相应元数据，命中条目及数量仍未核验。"
     },
     {
       "id": "FD257",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-wash185.json",
+      "state": 1,
+      "basis": "洗盘原市场批次双宽主动重算和重新打开，核对实际日期、范围、冻结、保留、缺档和未判定分项。仅核对相应元数据，命中条目及数量仍未核验。"
     },
     {
       "id": "FD258",
       "signed": false,
       "reviewProof": "fayo-1149-pool-actions.json",
-      "state": 4,
-      "basis": "307 原号"
+      "proof": "fayo-1149-wash185.json",
+      "state": 1,
+      "basis": "洗盘原市场批次双宽主动重算和重新打开，核对实际日期、范围、冻结、保留、缺档和未判定分项。仅核对相应元数据，命中条目及数量仍未核验。"
     },
     {
       "id": "FD259",
@@ -7928,7 +7926,7 @@
       "references": [
         "复核池02"
       ],
-      "reviewProof": "fayo-1149-pool-workspaces.json",
+      "reviewProof": "fayo-1149-quant184.json",
       "proof": "fayo-1149-scan-reasons.json",
       "state": 1,
       "basis": "双身份量化发现逐页核对六条件、排除与量价风险，错配凭证提示影响和复验操作，保留前页并原游标重试。仅收盘批次，未作实时认证。"
@@ -8105,7 +8103,7 @@
       "references": [
         "复核池20"
       ],
-      "reviewProof": "fayo-1149-pool-actions.json",
+      "reviewProof": "fayo-1149-wash185.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },

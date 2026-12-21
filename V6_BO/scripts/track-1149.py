@@ -1888,8 +1888,56 @@ def build():
         fields[k]={'C03':'ok'}
     post183=['FD%03d'%i for i in range(205,214) if i!=209]
     require(all('POST /api/auction-resonance' in tasks[k]['独立验收对象'] for k in post183),'竞价写入字段编号不符')
+    file184,d184=receipt('quant184')
+    views184=d184['rows']
+    sample184=views184[0]['items']
+    require([(r['role'],r['width'],r['method']) for r in views184]==[
+            ('edit',1440,'GET'),('edit',1440,'POST'),('edit',390,'GET'),('edit',390,'POST'),('view',390,'GET')]
+            and len({r['data']['stockSnapshotVersion'] for r in views184})==1
+            and len(sample184)==len(set(x['code'] for x in sample184))==50
+            and any(x['historyScope']=='previous-settled-session' for x in sample184),'量化同批双端回执缺失')
+    for r in views184:
+        data=r['data']
+        scan184=data['scanCoverage']
+        require(scan184['receivedRows']==scan184['expectedListed']==5582 and data['priorArchiveUsed']>2000
+                and data['totalScanned']==scan184['evaluated']>=2500 and data['count']>=len(sample184)
+                and scan184['quoteUse']=='base-research-only' and data['completeForScope'] is False
+                and data['stockSnapshotAt']<=data['asOf']<=r['at']<=scan184['baseResearchUntil']
+                and data['snapshotDay']=='20261221' and data['board']=='all'
+                and all(data[k] is False for k in ('marketFrozen','boardFallback','freezeUnavailable','snapshotRetained'))
+                and all(v in r['text'] for v in [data['note'],'范围回退 否','接口报告数量 '+str(data['count'])+' 只',
+                    '收盘冻结 否','保留快照 否','归档缺失 否','2026-12-21','主动重算' if r['method']=='POST' else '读取结果'])
+                and all(x['price']>0 and x['quoteAt']<=data['stockSnapshotAt'] and x['hitIds']
+                    and [h['id'] for h in x['hit'] if h['text']]==x['hitIds'] and
+                    (x['historyScope']!='previous-settled-session' or
+                     x['historyReceivedAt']<=x['quoteAt'] and x['historyThrough']=='2026-12-18' and
+                     x['historySource'] in ('ths','tx','em') and not set(x['hitIds'])&{1,3,4}) for x in sample184),
+                '量化双端样本命中依据、历史口径、时效或回显不符')
+    post184=['FD%03d'%i for i in range(187,196) if i!=191]
+    require(all('POST /api/quant-picks' in tasks[k]['独立验收对象'] for k in post184),'量化重算字段编号不符')
+    file185,d185=receipt('wash185')
+    require([(r['width'],r['method']) for r in d185['rows']]==[(1440,'POST'),(1440,'GET'),(390,'POST'),(390,'GET')]
+            and len({r['data']['stockSnapshotVersion'] for r in d185['rows']})==1,'洗盘双宽同批读写回执不符')
+    for r in d185['rows']:
+        data=r['data']
+        coverage185=data['washCoverage']
+        require(data['status']=='partial' and data['count'] is None and not data['items'] and data['completeForScope'] is False
+                and coverage185['unjudged']==sum(coverage185['reasons'].values())>0
+                and data['stockSnapshotAt']<=data['asOf']<=r['at']<=data['baseResearchUntil']
+                and data['snapshotDay']=='20261221' and data['board']=='all'
+                and (r['method']=='POST' or data['publishedOnly'] is True)
+                and all(data[k] is False for k in ('marketFrozen','boardFallback','freezeUnavailable','snapshotRetained'))
+                and all(v in r['text'] for v in [data['note'],'范围回退 否','接口报告数量 待核验','未判定',
+                    '收盘冻结 否','保留快照 否','归档缺失 否','2026-12-21','主动重算' if r['method']=='POST' else '读取结果']),
+                '洗盘双端供数不足或状态回显不符')
+    require(fields['FD250']=={'C03':'ok-null'},'洗盘日期旧基线不符')
+    fields['FD250']={'C03':'ok'}
+    post185=['FD%03d'%i for i in range(253,259)]
+    require(all('POST /api/wash-trend' in tasks[k]['独立验收对象'] for k in post185),'洗盘重算字段编号不符')
     batch={}
     for ids,file,reason in [
+        (['FD250',*post185],file185,'洗盘原市场批次双宽主动重算和重新打开，核对实际日期、范围、冻结、保留、缺档和未判定分项。仅核对相应元数据，命中条目及数量仍未核验。'),
+        (post184,file184,'同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。'),
         (['FN004','FD196','FD197','FD204',*post183],file183,'原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。'),
         (['FN007',*fields182],file182,'同日真实原档恢复，双宽编辑端在冻结页与详情核对 8 条明细，按首封前可知时间核对 5/11，查看端拒绝。保留待复核标签，不作为实时核价。'),
         (['RT004','FN016'],file181,'双角色实读 25 条竞价留档，撮合前 7 条与开盘 18 条分列。逐股复盘拒绝匿名、重参和错方法，主备损坏后恢复无改档。未验次日。'),
@@ -2489,6 +2537,8 @@ def build():
     for first,last in [(187,195),(205,213),(234,242),(251,258)]:
         partial.update(dict.fromkeys(['FD%03d'%i for i in range(first,last+1)],action_file))
     partial.update(dict.fromkeys(['FD209','POOL03'],file183))
+    partial.update(dict.fromkeys(['FD191','POOL02'],file184))
+    partial.update(dict.fromkeys(['FD243','FD244','FD251','FD252','POOL20'],file185))
     refs = reference_index(tasks)
     original_fields, original_routes, _ = evidence(tasks, report, dict(day=report['closeScan']['day'],routes={},fields=[]))
     result = []

@@ -15577,23 +15577,44 @@ function warmQuantPublication(session,now=Date.now()){
 }
 // Read only the existing daily cache. Work in small groups and release bars after
 // scoring each group. Never page the entire market back into the hot chart cache.
-async function* quantHistoryBatches(stocks,day,priorSession,now,direct=false) {
+async function* quantHistoryBatches(stocks,day,priorSession,now,direct=false,excluded=null) {
   const {dailySecurityIdentity,dailyKlineMetadataValid,dailyProviderRowsValid}=require('./src/core/kline-source-continuity');
   const diskNeeded=stocks.some(s=>!S.klines.has(s.code));
+  const archives=new Map();
   let files;
   if(diskNeeded&&!direct){
-    try { files=new Set(await fs.promises.readdir(KLINE_CACHE)); } catch { files=null; }
+    try { files=new Set(await fs.promises.readdir(KLINE_CACHE)); }
+    catch(error){files=error.code==='ENOENT'?new Set():null;}
+    // Read the configured close histories only on a primary cache miss.
+    // Never overlay a damaged current record or merge bars across suppliers.
+    const roots=typeof process==='object'?process.env?.V6_CLOSE_HISTORY_DIR:null;
+    for(const dir of new Set((roots||'').split(path.delimiter).filter(Boolean))){
+      if(!files||path.resolve(dir)===path.resolve(KLINE_CACHE))continue;
+      try{
+        const st=await fs.promises.lstat(dir);
+        if(!st.isDirectory()||st.isSymbolicLink())continue;
+        for(const name of await fs.promises.readdir(dir)){
+          if(/^\d{6}\.json$/.test(name)&&!files.has(name)&&!archives.has(name))archives.set(name,dir);
+        }
+      }catch(error){if(error.code!=='ENOENT')console.warn('[量化] 收盘日线目录不可读',error.code);}
+    }
   }
+  const {sameQuotedPrice,createSettledDailyResearchFilter}=require('./src/core/kline-source-continuity');
+  const settled=direct?null:createSettledDailyResearchFilter(now);
   const read=async s=>{
     const code=s.code, memory=S.klines.has(code);
     let k=S.klines.get(code);
+    const archive=!memory&&archives.get(code+'.json');
+    // Yesterday-only archives cannot participate in today's turnover rank.
+    // Read primary histories as usual, even when policy excludes the stock.
+    if(archive&&excluded?.has(s))return {s};
     const invalid={s,invalid:true};
     if(!memory){
       if(!/^\d{6}$/.test(code)||!direct&&!files)return invalid;
-      if(!direct&&!files.has(code+'.json'))return {s};
+      if(!direct&&!archive&&!files.has(code+'.json'))return {s};
       let file;
       try {
-        file=await fs.promises.open(path.join(KLINE_CACHE,code+'.json'),
+        file=await fs.promises.open(path.join(archive||KLINE_CACHE,code+'.json'),
           fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));
         const st=await file.stat();
         if(!st.isFile()||st.size<=0||st.size>2*1024*1024)return invalid;
@@ -15610,6 +15631,16 @@ async function* quantHistoryBatches(stocks,day,priorSession,now,direct=false) {
        k.receivedAt!=null&&(!Number.isSafeInteger(k.receivedAt)||k.receivedAt<=0||k.receivedAt>now)||
        !dailyKlineMetadataValid(k,{expectedBasis:'qfq'})||
        !dailyProviderRowsValid(rows,now))return invalid;
+    // Apply the same prior-session contract regardless of storage tier.
+    const previousOnly=!direct&&last===priorSession;
+    if(archive&&!previousOnly)return invalid;
+    if(previousOnly){
+      if(!Number.isSafeInteger(s.quoteAt)||s.quoteAt>now||!Number.isSafeInteger(k.receivedAt)||
+        k.tradeDate!=null&&k.tradeDate!==last||s.tradeDate!=null&&s.tradeDate!==day||
+        k.receivedAt>s.quoteAt||k.observedAt>s.quoteAt||k.adjust!=='qfq'||k.frequency!=='1d'||
+        !['ths','tx','em'].includes(k.src)||k.volumeUnit!=='lots'||k.sharesPerLot!==100||
+        !sameQuotedPrice(rows.at(-1).close,s.preClose)||settled(k).length!==rows.length)return invalid;
+    }
     // A recent filesystem write is not an original observation. Apply the
     // existing pool's 20-minute intraday bound to the actual disk receipt.
     if(k.receivedAt!=null&&new Date(k.receivedAt+28800000).toISOString().slice(0,10)<last)return invalid;
@@ -15621,12 +15652,15 @@ async function* quantHistoryBatches(stocks,day,priorSession,now,direct=false) {
       k={...k,rows:rows.slice(0,-1)};
     }
     for(const r of [k,...rows]){
-      if(r.turnover!=null&&(!Number.isFinite(r.turnover)||r.turnover<0)||
+      if(previousOnly&&(r.tradeDate!=null&&r!==k&&r.tradeDate!==r.date||r.receivedAt>s.quoteAt||
+         r.src!=null&&r.src!==k.src||r.volumeUnit!=null&&r.volumeUnit!=='lots'||
+         r.sharesPerLot!=null&&r.sharesPerLot!==100||r.amountUnit!=null&&r.amountUnit!=='CNY')||
+         r.turnover!=null&&(!Number.isFinite(r.turnover)||r.turnover<0)||
          r.pct!=null&&!Number.isFinite(r.pct)||
          r.simulated===true||r.mock===true||r.fixture===true||r.synthetic===true||
          r.sourceConflict===true||r.receivedAt!=null&&(!Number.isSafeInteger(r.receivedAt)||r.receivedAt<=0||r.receivedAt>now))return invalid;
     }
-    return {s,k,storage:memory?'memory':'disk'};
+    return {s,k,storage:memory?'memory':'disk',priorArchive:!!archive,previousOnly};
   };
   for(let start=0;start<stocks.length;start+=12){
     if(start)await new Promise(resolve=>setImmediate(resolve));
@@ -15686,7 +15720,23 @@ async function quantPicksScan(opts = {}) {
     _quantPicksCache.mainline===mainline&&_quantPicksCache.limits===limits&&
     (_quantPicksCache.limitDay??null)===limitDay&&now>=_quantPicksCache.ts;
   if (!force && cacheMatches && (opts.internal!==true||_quantPicksCache.internal) && (!archive||_quantPicksCache.archived) && _quantPicksCache.data?.board===board && _quantPicksCache.max>=max && (now - _quantPicksCache.ts) < 60 * 1000) return {..._quantPicksCache.data,items:_quantPicksCache.data.items.slice(0,max)};
-  if (_quantPicksCache.busy) return awaitingBatch();
+  // Multiple panel mounts may start while a slow disk scan is still reading.
+  // Readers join its completion only. Recheck the full cache identity and TTL
+  // before replying, never inherit write authority or start a second scan.
+  if(opts.cacheOnly)return awaitingBatch();
+  if (_quantPicksCache.busy) {
+    const flight=_quantPicksCache.flight;
+    if(!flight||force||archive||flight.board!==board||flight.batch!==sourceBatch||
+       flight.version!==sourceVersion||flight.waiters>=64)return awaitingBatch();
+    flight.waiters++;
+    try {await flight.done;} finally {flight.waiters--;}
+    if(!batchCurrent()||!flight.success)return awaitingBatch();
+    return quantPicksScan({...opts,cacheOnly:true});
+  }
+  let finish;
+  const flight={board,batch:sourceBatch,version:sourceVersion,waiters:0,success:false,
+    done:new Promise(resolve=>{finish=resolve;})};
+  _quantPicksCache.flight=flight;
   _quantPicksCache.busy = true;
   try {
     const {aShareCalendarDate:quantDay,MAX_MARKET_INSTANT:quantMaxAt}=require('./src/core/a-share-calendar');
@@ -15727,19 +15777,24 @@ async function quantPicksScan(opts = {}) {
     const ztBySec = S.ztBySector || {};
 
     const pending = [];
-    for await (const group of quantHistoryBatches(stocks,day,priorSession,now)) {
+    let priorArchiveUsed=0;
+    const excluded=new Map();
+    for(const s of stocks){
+      if(board==='main'&&!/^(00|60)/.test(s.code)||board==='gem'&&!s.code.startsWith('30'))
+        excluded.set(s,'outsideBoard');
+      else if(A.isJunkName(s.name)||capTooSmall(s))excluded.set(s,'excludedByPolicy');
+    }
+    for await (const group of quantHistoryBatches(stocks,day,priorSession,now,false,excluded)) {
      if(!batchCurrent())return awaitingBatch();
-     for (const {s,k,storage,invalid} of group) {
+     for (const {s,k,storage,invalid,priorArchive,previousOnly} of group) {
       const code=s.code,rows=k?.rows;
       const t2d=rows?twoDayTurnover(s,rows,day):null;
       if(t2d!==null)t2List.push({code,t2d});
-      if ((board==='main'&&!/^(00|60)/.test(code))||(board==='gem'&&!code.startsWith('30'))) {
-        counts.outsideBoard++; continue;
-      }
-      if (A.isJunkName(s.name)||capTooSmall(s)) {counts.excludedByPolicy++;continue;}
+      if(excluded.has(s)){counts[excluded.get(s)]++;continue;}
       if (invalid) {counts.invalidHistory++;continue;}
       if (!rows) {counts.missingHistory++;continue;}
       if(storage==='disk')counts.diskHistory++;
+      if(priorArchive)priorArchiveUsed++;
       const last=rows.at(-1);
       // Daily bars supply history only. A missing or zero live value is never yesterday's.
       const {price,pct,turnover}=s;
@@ -15756,7 +15811,9 @@ async function quantPicksScan(opts = {}) {
       const listed = s.listedDate ? listedDaysAgo(s.listedDate) : null;
 
       // 保留原六条件的换手率倍数及采样规则，不能用作实时成交量比。
-      const conditions=require('./src/core/quant-history-conditions').quantHistoryConditions(rows,pct,turnover);
+      // A settled archive supplies price and volume history. It cannot
+      // certify the intraday provider's turnover denominator or today's bar.
+      const conditions=require('./src/core/quant-history-conditions').quantHistoryConditions(rows,pct,previousOnly?null:turnover);
       const {ma5,turnoverRatio}=conditions;
       const ma60 = Number.isFinite(last.ma60)&&last.ma60>0?last.ma60:(rows.length >= 60 ? rows.slice(-60).reduce((a, r) => a + r.close, 0) / 60 : null);
 
@@ -15860,6 +15917,7 @@ async function quantPicksScan(opts = {}) {
           ...reviewSnapshotFields(s,k),
           ...(baseResearch?{quoteUse:'base-research-only',canTrade:false,canNotify:false}:{}),
           historyStorage:storage,historyReceivedAt:k.receivedAt??null,
+          ...(previousOnly?{historySource:k.src,historyScope:'previous-settled-session'}:{}),
           code, name: s.name,
           price, pct, turnover, turnoverRatio, volRatio: qratio, historyThrough:last.date,
           chipVol: _chipVol,
@@ -15926,11 +15984,12 @@ async function quantPicksScan(opts = {}) {
       asOf: now,
       stockSnapshotAt:scanCoverage.stockSnapshotAt,stockSnapshotVersion:scanCoverage.stockSnapshotVersion,
       board,
-      totalScanned,scanCoverage,completeForScope:scanCoverage.completeForScope,
+      totalScanned,scanCoverage,priorArchiveUsed,completeForScope:scanCoverage.completeForScope,
       sectorView,
       count: uniq.length,
       items: uniq.slice(0, max),
       note: `收到 ${counts.receivedRows} 行，实际判定 ${totalScanned} 只，样本内命中 ${uniq.length} 只。` +
+        (priorArchiveUsed?' 其中 '+priorArchiveUsed+' 只从收盘档补读。仅有前一交易日日线时不推算当日换手率倍数。':'')+
         (baseResearch?' 行情按原始时点用于基础研究，仅供观察。':'')+
         (scanCoverage.completeForScope?'':' 存在未判定的股票或字段。')+
         (uniq.length?'':' 本轮不能证明全市场零命中。')+
@@ -15939,12 +15998,15 @@ async function quantPicksScan(opts = {}) {
     _quantPicksCache = {ts:now,internal:opts.internal===true,data:{...data,items:uniq.slice(0,50)},busy:false,max:50,
       rosterVersion,day:session.day,live:session.trading,baseResearch,window:marketWindow.window,validUntil,batch:sourceBatch,batchAt:sourceAt,batchVersion:sourceVersion,barsVersion,barCount,mainline,limits,limitDay,archived:persist};
     if(persist&&Date.now()<=archiveUntil)rememberMarketScan('quant',board,_quantPicksCache.data);
+    flight.success=true;
     return data;
   } catch (e) {
     console.error('[quantPicksScan]', e && e.message);
     return {asOf:now,board,ok:false,status:'error',completeForScope:false,items:[],error:'量化扫描未完成，不能判定命中数'};
   } finally {
     _quantPicksCache.busy = false;
+    delete _quantPicksCache.flight;
+    finish();
   }
 }
 
@@ -17776,8 +17838,9 @@ async function washTrendScan(opts = {}) {
   const force=opts.force===true||(!interactive&&cache.awaitingProducer===true);
   const now = Date.now();
   const sourceBatch=S.stocks, sourceAt=S.stocksAt, sourceVersion=S.stocksVersion;
-  const batchCurrent=()=>(!opts.requestCurrent||opts.requestCurrent())&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
-  const cacheMatches=cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion;
+  let validUntil=Infinity;
+  const batchCurrent=()=>Date.now()<=validUntil&&(!opts.requestCurrent||opts.requestCurrent())&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
+  const cacheMatches=(cache.data?.baseResearchUntil==null||now<=cache.data.baseResearchUntil)&&cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion;
   const sourceIdentity={
     stockSnapshotAt:Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now?sourceAt:null,
     stockSnapshotVersion:Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now&&typeof sourceVersion==='string'&&/^[a-f0-9]{64}$/.test(sourceVersion)?sourceVersion:null
@@ -17909,16 +17972,35 @@ async function washTrendScan(opts = {}) {
     //    必须实取 klineFlowOf（东财四级/同花顺兜底）后再闸——这正是卡片空池的根因。
     // kw：板块热度闸/证券排除前移到预筛层——周一实证 64 个深判位被闸掉 47 个只剩 16 判（深判位被冷门票白白占掉），
     // 前移到候选循环后，shortlist/accCands 每个名额都是热门票；恐慌日（全A≤-2%）放开让避险板块可进池。
-    const mktAvgPct = stocks.length ? +(stocks.reduce((a, s) => a + (+s.pct || 0), 0) / stocks.length).toFixed(2) : null;
-    const panicDay = isFinite(mktAvgPct) && mktAvgPct <= -2;      // kt：情绪极端（恐慌）日——板块闸放开让避险股可进池
+    // Keep unresolved observations disjoint from normal board/policy exclusions.
+    // A share can enter both screens, but can only be unjudged once.
+    const gaps=new Map(),coldCodes=new Set();
+    const missing=(s,reason)=>{if(!gaps.has(s.code))gaps.set(s.code,reason);};
+    const continuous=inTrade&&require('./src/core/market-snapshot-quote-time').chinaMarketWindowHint(now).continuousTradingWindowHint;
+    const {baseQuoteEligibility,BASE_QUOTE_MAX_AGE_MS}=require('./src/core/quote-observation-view');
+    const stale=new Set();
+    if(continuous)for(const s of stocks){
+      if(!baseQuoteEligibility(s,now).eligible||s.receivedAt>sourceAt)stale.add(s.code);
+      else validUntil=Math.min(validUntil,s.quoteAt+BASE_QUOTE_MAX_AGE_MS);
+    }
+    const screenReady=s=>{
+      if(!stale.has(s.code)&&[s.pct,s.turnover,s.amount].every(Number.isFinite)&&s.turnover>=0&&s.amount>=0)return true;
+      missing(s,'quote');return false;
+    };
+    const mktAvgPct = !stale.size&&stocks.every(s=>Number.isFinite(s.pct)) ?
+      +(stocks.reduce((a,s)=>a+s.pct,0)/stocks.length).toFixed(2) : null;
+    const panicDay = Number.isFinite(mktAvgPct) && mktAvgPct <= -2;      // kt：情绪极端（恐慌）日——板块闸放开让避险股可进池
     const items = [];
-    let judged = 0, keptFlow = 0, nCold = 0, nHeatTight = 0, nBroker = 0;
+    let judged = 0, keptFlow = 0, nHeatTight = 0, nBroker = 0;
     const _hotEnough = s => {
       const sec = sectorOfStock(s) || s.sector || '';
       if (/证券|券商|期货|多元金融/.test(sec)) return false;    // ks：证券类恒排除（恐慌日也不放行）
       if (panicDay) return true;                                  // kt：恐慌日板块闸放开（避险板块可进池）
       const h = sectorHeat(sec);
-      return !!(h && (h.hot || (h.rank != null && h.rank <= 50)));   // ko/kp：前50/有涨停
+      if(h?.hot||Number.isFinite(h?.rank)&&h.rank<=50)return true;
+      if(!h||h.unknown||!Number.isFinite(h.rank)||mktAvgPct==null)missing(s,'sector');
+      else coldCodes.add(s.code);
+      return false;   // ko/kp：前50/有涨停
     };
     const candidates = [];
     for (const s of stocks) {
@@ -17927,7 +18009,8 @@ async function washTrendScan(opts = {}) {
       if (board === 'main') { if (!(c.startsWith('00') || c.startsWith('60'))) continue; }
       else if (board === 'gem') { if (!c.startsWith('30')) continue; }
       else if (!(c.startsWith('00') || c.startsWith('60') || c.startsWith('30'))) continue;
-      const pct = +s.pct || 0;
+      if(!screenReady(s))continue;
+      const pct = s.pct;
       const turnover = +(s.turnover || 0);
       const amount = +(s.amount || 0);
       const capYi = s.floatCap > 0 ? +(s.floatCap / 1e8).toFixed(1) : 0;
@@ -17937,7 +18020,7 @@ async function washTrendScan(opts = {}) {
       if (capYi && capYi < 40) continue;                      // kt：地板 15→40 亿（用户：小市值不能小于40亿），流动性由成交额闸把关
       { const sec0 = sectorOfStock(s) || s.sector || '';
         if (/证券|券商|期货|多元金融/.test(sec0)) { nBroker++; continue; }   // ks：证券类单独计数
-        if (!_hotEnough(s)) { nCold++; continue; } }          // kw：板块闸前移，深判位不浪费在冷门票上
+        if (!_hotEnough(s)) continue; }          // kw：板块闸前移，深判位不浪费在冷门票上
       candidates.push(s);
     }
     candidates.sort((a, b) => (+b.amount || 0) - (+a.amount || 0));
@@ -17950,18 +18033,21 @@ async function washTrendScan(opts = {}) {
       if (board === 'main') { if (!(c.startsWith('00') || c.startsWith('60'))) continue; }
       else if (board === 'gem') { if (!c.startsWith('30')) continue; }
       else if (!(c.startsWith('00') || c.startsWith('60') || c.startsWith('30'))) continue;
-      const pct = +s.pct || 0, turnover = +(s.turnover || 0), amount = +(s.amount || 0);
+      if(!screenReady(s))continue;
+      const pct = s.pct, turnover = +(s.turnover || 0), amount = +(s.amount || 0);
       const capYi = s.floatCap > 0 ? +(s.floatCap / 1e8).toFixed(1) : 0;
       if (pct < -6 || pct > 2) continue;                  // 吸筹日不要求回调（横盘/微跌都是吸筹场景）
       if (amount < 1.5e8 || turnover < 1 || turnover > 15) continue;
       if (capYi && capYi < 40) continue;                  // kt：小市值地板同上（≥40亿）
-      if (!_hotEnough(s)) { nCold++; continue; }          // kw：同上
+      if (!_hotEnough(s)) continue;          // kw：同上
       if (shortlist.indexOf(s) >= 0) continue;
       accCands.push(s);
     }
     accCands.sort((a, b) => (+b.amount || 0) - (+a.amount || 0));
     const deepList = missingQuotes.length < 128 ? RepairRuntime.continueRepairCandidates(sourceBatch || [], shortlist.concat(accCands.slice(0, 30)),
       repairBefore.signals, {limit: 128 - missingQuotes.length}) : [];
+    const scheduled=new Set(deepList.map(s=>s.code));
+    for(const s of [...candidates,...accCands])if(!scheduled.has(s.code))missing(s,'deferred');
     const repairEvaluations = new Map(missingQuotes.map(signal => [signal.code, signal]));
     const repairHistoryEvidence = {};
 
@@ -17990,15 +18076,23 @@ async function washTrendScan(opts = {}) {
         if (preserveFrozen) return null;
         // Store the changed evidence even when the original risk gate rejects
         // the stock. Otherwise a bad day would leave yesterday's thesis active.
-        if (negativeNews || s.suspended || A.isJunkName(s.name) || rows.length < 15) return;
+        if (negativeNews || s.suspended || A.isJunkName(s.name)) return;
+        if(rows.length<15||repairSignal.state==='insufficient_evidence'){missing(s,'history');return;}
+        if(!screenReady(s))return;
         if (repairSignal.state === 'weakening' || repairSignal.state === 'insufficient_evidence' ||
             repairSignal.lifecycle !== 'active' || repairSignal.independentRisks.length || repairSignal.riskBucket !== 'ordinary-trend') return;
         const tail = rows.slice(-30);
         // 实取四级资金流（东财主源/同花顺兜底，取不到 data=null 不拿 0 冒充）
         const flowRec = await klineFlowOf(s.code);
         if(!batchCurrent())return null;
-        judged++;
         const fl = flowRec && !flowRec.observation && flowRec.data;
+        // klineFlowOf separates delayed and active-order estimates. They
+        // cannot satisfy, or disprove, the original main-funds OR condition.
+        if(!fl||(!Number.isFinite(fl.today)||!Number.isFinite(fl.mainPct))&&
+           !(Number.isFinite(fl.today)&&fl.today>2e6||Number.isFinite(fl.mainPct)&&fl.mainPct>0.8)){
+          missing(s,'funds');return;
+        }
+        judged++;
         if (!(fl && (fl.today > 2e6 || fl.mainPct > 0.8))) return;   // ⛔ 核心前提：主力净流入未撤（大单在）；kt：3e6/1%→2e6/0.8% 适度放宽治池小
         keptFlow++;
         // 双判定（kk 轮+kl 轮增强）：先洗盘（washVsDistribute 或用户「上升中继洗盘」relayWashOf 模型任一成立），
@@ -18047,6 +18141,7 @@ async function washTrendScan(opts = {}) {
         };
       } catch (e) {
         if(!batchCurrent())return null;
+        missing(s,'error');
         console.error('[wash-trend] ' + s.code, e && e.message);
         const previousSignal = priorRepairByCode.get(s.code) || null;
         repairEvaluations.set(s.code, RepairPatterns.evaluateRepairPattern({code: String(s.code), name: s.name || '',
@@ -18084,13 +18179,22 @@ async function washTrendScan(opts = {}) {
     const nAcc = items.length - nWash;
     const nBreak = items.filter(x => x.breakout && x.breakout.fired).length;
     const boardTag = board === 'main' ? '【主板】' : board === 'gem' ? '【创业板】' : '';
+    const nCold=coldCodes.size;
+    const reasons={quote:0,sector:0,history:0,funds:0,deferred:0,error:0};
+    for(const item of items)gaps.delete(item.code);
+    for(const key of gaps.values())reasons[key]++;
+    const washCoverage={unjudged:gaps.size,reasons,deep:deepList.length,judged,matched:items.length};
     let data = {
-      asOf: now, ...sourceIdentity, count: top.length, total: candidates.length, scanned: judged, keptFlow, nWash, nAcc, nBreak, nCold, nHeatTight, items: top, day, frozen: afterClose, board,
+      washCoverage,baseResearchUntil:Number.isFinite(validUntil)?validUntil:null,...(gaps.size?{completeForScope:false,status:'partial'}:{}),
+      asOf: now, ...sourceIdentity, count: top.length||(!gaps.size?0:null), total: candidates.length, scanned: judged, keptFlow, nWash, nAcc, nBreak, nCold, nHeatTight, items: top, day, frozen: afterClose, board,
       repairSignals: captured.signals, repairChanges: captured.changes, repairSampleCount: repairEvaluations.size,
       repairNotificationStatus: require('./src/server/assistant-repair-pattern-producer').NOTIFICATION_STATUS,
       repairStrategyVersion: RepairPatterns.VERSION, repairPersisted: captured.persisted === true,
       note: `${boardTag}预筛 ${candidates.length} 只（回调+活跃+厚度；另并低位横盘吸筹候选）${panicDay ? '【情绪极端·板块闸放开】' : ''}，板块闸拦冷门 ${nCold} 只（预闸资金前50）${nHeatTight ? `、洗盘再收紧 ${nHeatTight} 只（须前25/有涨停）` : ''}${nBroker ? `、证券类排除 ${nBroker} 只` : ''}，实取资金流深判 ${judged} 只、大单未撤 ${keptFlow} 只，命中 洗盘 ${nWash} · 吸筹 ${nAcc}${nBreak ? ` · ⏫预设修复信号 ${nBreak}` : ''}，展示 TOP ${top.length}；判定同口径 washVsDistribute / relayWashOf（上升中继模型） / accumulateOf。`
     };
+    if(gaps.size&&!top.length)data.note=boardTag+'当前无法确认命中数量。已预筛 '+candidates.length+' 只，取得可判定主力资金 '+judged+' 只。';
+    if(gaps.size)data.note+=' 有 '+gaps.size+' 只未判定（行情 '+reasons.quote+'、板块 '+reasons.sector+
+      '、历史证据 '+reasons.history+'、主力资金 '+reasons.funds+'、待深判 '+reasons.deferred+'、异常 '+reasons.error+'），不可据此判定全部未命中。';
     if (preserveFrozen) {
       data = {...preserveFrozen, repairSignals: captured.signals, repairChanges: captured.changes,
         repairNotificationStatus: require('./src/server/assistant-repair-pattern-producer').NOTIFICATION_STATUS,
@@ -30848,11 +30952,14 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       const cache=_washTrendCache[board],d=cache?.data,now=Date.now();
       if(!d||d.board!==board||d.day!==session.day||d.frozen||d.ok===false||d.status==='unavailable'||
         !Number.isSafeInteger(d.asOf)||d.asOf>now||now-d.asOf>=WASH_TREND_CACHE_MS||
+        d.baseResearchUntil!=null&&(!Number.isSafeInteger(d.baseResearchUntil)||now>d.baseResearchUntil)||
         !Number.isSafeInteger(d.stockSnapshotAt)||d.stockSnapshotAt<=0||d.stockSnapshotAt>d.asOf||
         typeof d.stockSnapshotVersion!=='string'||!/^[a-f0-9]{64}$/.test(d.stockSnapshotVersion)||
         d.stockSnapshotVersion!==S.stocksVersion||d.stockSnapshotAt!==S.stocksAt||
         !boardQuotePublicationCurrent({rows:cache.batch,at:cache.batchAt,version:cache.batchVersion})||
-        !Array.isArray(d.items)||d.items.length!==d.count||
+        !Array.isArray(d.items)||d.items.length!==d.count&&
+          !(d.status==='partial'&&d.completeForScope===false&&d.count===null&&!d.items.length&&
+            Number.isSafeInteger(d.washCoverage?.unjudged)&&d.washCoverage.unjudged>0)||
         require('./src/core/market-display-snapshot').originalQuoteDay({stocks:S.stocks},now)!==session.day)
         return json(res,{status:'not-ready',items:[],board,completeForScope:false,canTrade:false,canNotify:false,
           note:'尚无同批次洗盘观察结果，等待后台发布，未触发扫描或通知'});

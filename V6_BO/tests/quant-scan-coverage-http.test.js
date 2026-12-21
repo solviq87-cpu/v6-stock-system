@@ -705,3 +705,19 @@ test('C03 revocation at activation leaves no visible or durable matches and allo
  assert.equal((await f.request('/api/v6/matches')).body.totalScanned,3);
  assert.equal(createV6MatchesSnapshotStore({file}).page({limit:50}).totalScanned,3);
 });
+
+test('same batch concurrent quant readers join one scan and respect individual limits',async t=>{
+ const f=await fixture(t,`
+   const original=quantHistoryBatches;
+   let scans=0;
+   quantHistoryBatches=async function*(...args){
+     if(++scans!==1)throw Error('duplicate scan');
+     await new Promise(resolve=>setTimeout(resolve,250));
+     yield* original(...args);
+   };
+ `,4);
+ const replies=await Promise.all([1,50,2].map(max=>f.request('/api/quant-picks?max='+max)));
+ assert.deepEqual(replies.map(r=>r.body.items.length),[1,4,2]);
+ assert.equal(new Set(replies.map(r=>r.body.asOf)).size,1);
+ assert.equal(fs.existsSync(path.join(f.tmp,'data','v6-matches-display-snapshot.json')),false);
+});

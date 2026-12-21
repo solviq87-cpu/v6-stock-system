@@ -798,3 +798,31 @@ test('real candidate and plan projections preserve explicit quote identity and b
     }
   }
 });
+
+test('wash screens count missing sector and quote once, never as cold or zero-hit',async()=>{
+ const x=fixture({stocks:[stock(),stock({code:'600002',turnover:null})],
+  extra:{sectorHeat:()=>({unknown:true,hot:false,rank:null})}});
+ const d=await x.scan();
+ assert.equal(d.washCoverage.unjudged,2);
+ assert.equal(d.washCoverage.reasons.sector,1);
+ assert.equal(d.washCoverage.reasons.quote,1);
+ assert.equal(d.nCold,0);assert.equal(d.count,null);
+ assert.equal(d.completeForScope,false);assert.equal(x.calls.klines.length,0);
+});
+test('wash screens distinguish absent, observation-only and reported negative main funds',async()=>{
+ for(const data of [null,{today:0},{today:0,mainPct:0},{today:3e6,mainPct:2}]){
+  const observation=data?.today>0;
+  const x=fixture({extra:{klineFlowOf:async()=>({data,observation})}});
+  const d=await x.scan();
+  const known=data?.mainPct===0;
+  assert.equal(d.washCoverage.reasons.funds,known?0:1);
+  assert.equal(d.scanned,known?1:0);
+  assert.equal(d.count,known?0:null);assert.equal(d.items.length,0);
+ }
+});
+test('expired base quote never enters wash ranking or depresses the market average',async()=>{
+ const x=fixture({stocks:[stock({quoteAt:initialTime-600001,pct:-4})]});
+ const d=await x.scan();
+ assert.equal(d.washCoverage.reasons.quote,1);
+ assert.equal(d.count,null);assert.equal(x.calls.klines.length,0);
+});
