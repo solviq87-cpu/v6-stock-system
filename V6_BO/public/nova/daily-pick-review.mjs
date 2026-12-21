@@ -29,7 +29,7 @@ export function reviewPathText(path){
 // On a full read the same worker also rechecks the original unadjusted bars.
 // A withdrawal invalidates the current display, not the saved receipt. A missing
 // previous close affects the comparison only: never use nextSession as this gate.
-function visibleWindow(row,w){
+export function visibleWindow(row,w){
  if(row?.role!=='selected'||![1,3,5,10,20].includes(w?.days)||w.status!=='observed'||!Array.isArray(row.reviewPaths))return w;
  const matches=row.reviewPaths.filter(path=>path?.days===w.days);
  const path=matches.length===1?matches[0]:null;
@@ -76,10 +76,11 @@ export function frozenReviewCounts(result){
  return resultCounts;
 }
 
+export function reviewWindowLabel(w){return Object.hasOwn(labels,w.status)?labels[w.status]:'待核验';}
 export function reviewWindowText(row,saved){
  const w=visibleWindow(row,saved),o=w.ohlc;
  if(w!==saved)return 'T+'+w.days+' '+(w.target||'日期未知')+' · '+labels[w.status];
- return 'T+'+w.days+' '+(w.target||'日期未知')+' · '+(Object.hasOwn(labels,w.status)?labels[w.status]:'待核验')+
+ return 'T+'+w.days+' '+(w.target||'日期未知')+' · '+reviewWindowLabel(w)+
      corporateActionDatesText(w)+(o?' · 开 '+format(o.open,2)+' 高 '+format(o.high,2)+' 低 '+format(o.low,2)+' 收 '+format(o.close,2):'')+
      (Number.isFinite(w.rawChangePct)?' · 原价变动 '+format(w.rawChangePct,2)+'%（未扣费）':'')+(w.benchmark?.status==='observed'?' · 同起点指数变动 '+format(w.benchmark.changePct,2)+'%':' · 同起点指数待核对')+(w.order?' · 同日触及目标与止损，先后未知':'');
 }

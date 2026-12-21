@@ -55,14 +55,18 @@ function validateRow(x,d,c,now){
  }
  return {id:x.rootSignalId,day:d,code:c,rules:rules||[],provider:a?.source??null,status:x.status,changePct:x.changePct};
 }
-function newStats(){return {samples:0,observed:0,pending:0,unknown:0,positive:0,negative:0,flat:0,mean:0,observedDays:new Set()};}
+function newStats(){return {samples:0,observed:0,pending:0,unknown:0,positive:0,negative:0,flat:0,mean:0,observedDays:new Set(),unknownByReason:{}};}
 function add(s,row){
  s.samples++;
  if(row.status==='observed-price-change'){
   s.observed++;s.observedDays.add(row.day);
   s.mean+=(row.changePct-s.mean)/s.observed;
   s[row.changePct>0?'positive':row.changePct<0?'negative':'flat']++;
- }else if(row.status==='pending-close')s.pending++;else s.unknown++;
+ }else if(row.status==='pending-close')s.pending++;
+ else{
+  s.unknown++;
+  s.unknownByReason[row.status]=(s.unknownByReason[row.status]||0)+1;
+ }
 }
 function finish(s){
  const {mean,observedDays,...counts}=s;

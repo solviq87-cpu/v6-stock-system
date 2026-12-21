@@ -6,9 +6,9 @@ import {focusReceipt,comparisonReceipt} from './focus-receipt.mjs';
 import {firstRadarOrigin,scanReadout,publicationProgress} from './radar-receipt-view.mjs';
 import {createExpiryRepaint} from './ui.js';
 import {groupRoles} from './stock-roles.js';
-import {projectForwardTracking,requirePoolReady,firstSealTime,limitReasonEvidence,reviewSupplier} from './market-evidence.js';
+import {projectCardPrices,projectForwardTracking,requirePoolReady,firstSealTime,limitReasonEvidence,reviewSupplier} from './market-evidence.js';
 import {createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,assertAuthoritySnapshot,createClient,createWorkspaceReader} from './client.js';
-import {forwardObservationPanel,marketOverviewCards,nextPlanCards,closingWatch,closingWatchPanel,fastMovesPanel,renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,emptyPoolOutcome,systemPicks} from './market.js';
+import {poolReportedCount,poolMatchFirst,poolMatchAppend,poolMatchUrl,independentCardQuote,independentCardBaseQuote,forwardObservationPanel,marketOverviewCards,nextPlanCards,closingWatch,closingWatchPanel,fastMovesPanel,renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,emptyPoolOutcome,systemPicks} from './market.js';
 const {api}=createClient({onUnauthorized:()=>{retireNavigation();document.body.replaceChildren();location.replace('/nova/index.html')}});
 const main=$('#main'), num=(n,u='')=>Number.isFinite(n)?n.toLocaleString('zh-CN',{maximumFractionDigits:4})+u:'未知';
 const stamp=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15?new Date(t+28800000).toISOString().slice(0,19).replace('T',' '):'时点未知';
@@ -700,7 +700,7 @@ function poolCard(){
 // pinned even if a new scan is published while the comparison is in flight.
 function archiveCheck(detail,def){
  const [kind,,,path,role]=def,base=state.closeSession?.cards?.[kind];
- if(!base||state.closeSession.archiveOnlyRead!==true||role==='edit'&&state.sessionRole!=='edit')return;
+ if(!base||state.closeSession.archiveOnlyRead!==true||role==='edit'&&state.sessionRole!=='edit'||kind==='matches'&&base.ok!==true)return;
  const action=document.createElement('button'),out=document.createElement('p');
  action.id='verifyArchive';action.className='btn ghost';action.textContent='核对原接口首屏归档';
  out.setAttribute('role','status');out.id='archiveResult';
@@ -710,7 +710,7 @@ function archiveCheck(detail,def){
   action.disabled=true;out.textContent='正在查档…';
   const controller=poolFlight&&!poolFlight.signal.aborted?poolFlight:(poolFlight=new AbortController());
   try{
-   const fresh=await api(path+'?archiveOnly=1'+(kind==='matches'?'&limit=50':''),{signal:controller.signal});
+   const fresh=await api(path+(kind==='matches'?'?limit=50':'?archiveOnly=1'),{signal:controller.signal});
    if(!detail.isConnected||controller.signal.aborted)return;
    if(fresh.locked){out.textContent='当前身份无权核对。';return}
    if(fresh.freezeUnavailable||base.freezeUnavailable){
@@ -944,7 +944,8 @@ function poolReceipt(data,def,box){
  const flag=x=>x===true?'是':x===false?'否':'未知';
  const items=[['来源',text(def[3]+(data.publishedOnly?'/published':''))],['归档日',text(dateOf(data.snapshotDay))],['冻结',flag(data.marketFrozen)],
   ['保留快照',flag(data.snapshotRetained)],['未获得归档',flag(data.freezeUnavailable)],['板块回退',flag(data.boardFallback)],
-  ['来源声明数量',num(data.count)],['说明',text(data.note||data.error)]];
+  ['来源声明数量',num(['intraday','wash'].includes(def[0])?
+   poolReportedCount(data,def[0],closedPoolArchiveState(data,state.closeSession?.day)):data.count)],['说明',text(data.note||data.error)]];
  if(def[0]==='quant'){
   const c=data.scanCoverage;
   items.push(['原行情批次',stamp(data.stockSnapshotAt)],['分析时点',stamp(data.asOf)],
@@ -959,13 +960,20 @@ function poolReceipt(data,def,box){
    ['条件五板块依据',c?.rule5==='available'?'可用':c?.rule5==='not-evaluated'?'未判定':'未知'],
    ['全市场认证',flag(c?.fullMarketCertified)],['零命中已核实',flag(c?.zeroHitsVerified)]);
  }
+ if(def[0]==='wash'){
+  const c=data.washCoverage,r=c?.reasons;
+  items.push(['预筛',num(data.total)],['深判',num(c?.judged)],['未判定',num(c?.unjudged)],
+   ['行情不足',num(r?.quote)],['板块不足',num(r?.sector)],['缺历史',num(r?.history)],
+   ['缺资金',num(r?.funds)],['延后',num(r?.deferred)],['计算异常',num(r?.error)]);
+ }
  if(def[0]==='intraday'){
   const c=data.momentumScope;
   items.push(['原行情批次',stamp(data.stockSnapshotAt)],['统计交易日',text(c?.day)],
    ['同日名册摘要',text(c?.rosterHash)],['同日名册总数',num(c?.expectedListed)],
    ['名册内缺报',num(c?.listedWithoutSource)],['名册外股票',num(c?.outsideListing,' 只')],['名册外返回行数',num(c?.outsideRows,' 行')],
    ['全批收到的行情行数',num(c?.receivedRows)],['全批无效报价数',num(c?.invalidQuote)],
-   ['全批合格报价数',num(c?.eligibleQuotes)],['分板后缺必需指标股票数',num(c?.missingInputs)]);
+   ['全批合格报价数',num(c?.eligibleQuotes)],['分板后缺必需指标股票数',num(c?.missingInputs)],
+   ['规则排除',num(c?.ruleExcluded)],['未判定',num(c?.undetermined)],['其中缺原生涨速',num(c?.missingSpeed)]);
  }
  if(def[0]==='auction'){
   const a=data.auctionEvidence;
@@ -975,10 +983,16 @@ function poolReceipt(data,def,box){
    ['实时认证',flag(a?.verifiedLive)],['核验依据',text(a?.reason)]);
  }
  if(data.publishedOnly)items.push(['采集批次',stamp(data.stockSnapshotAt)],['批次版本',text(data.stockSnapshotVersion)],['分析时点',stamp(data.asOf)],['实时认证','否，仅供观察']);
- if(def[0]==='matches')items.push(['快照标识',text(data.snapshotId)],['已扫描',num(data.totalScanned)],['股票范围',num(data.totalStocks)],
+ if(def[0]==='matches')items.push(['快照标识',text(data.snapshotId)],['已扫描',num(data.totalScanned)],['已知命中股数',num(data.totalStocks)],
   ['信号数',num(data.totalSignals)],['还有分页',flag(data.hasMore)],['当前范围完整',flag(data.completeForScope)],['实时认证',flag(data.liveCertified)]);
+ if(def[0]==='matches'&&data.source==='dated-close-scan'){
+  items.push(['类型','仅收盘复算，非盘中原榜'],['当日名册',num(data.scan.counts.roster)],
+   ['取得行情',num(data.scan.counts.observed)],['缺历史',num(data.scan.counts.missingHistory)]);
+ }
  if(def[0]==='preseal')items.push(['交易日',text(dateOf(data.day))],['封板数',num(data.sealedN)],['封板前发现',num(data.preN)],['占在池比例',num(data.preRate,'%')]);
- if(def[0]==='shortline')items.push(['生成时间',stamp(data.generatedAt)],['择时',text(data.timing?.label||data.timing?.status)],['周期',text(data.cycle?.label||data.cycle?.stage)]);
+ if(def[0]==='shortline')items.push(['原批次',stamp(data.screening?.stockSnapshotAt)],
+  ['候选来源',text(data.screening?.source)],['同批绑定',flag(data.screening?.bound)],
+  ['规则排除',num(data.screening?.excluded)],['未判定',num(data.screening?.unjudged)],['生成时间',stamp(data.generatedAt)],['择时',text(data.timing?.label||data.timing?.status)],['周期',text(data.cycle?.label||data.cycle?.stage)]);
  const detail=document.createElement('details');detail.id='poolReceipt';
  detail.innerHTML='<summary>查看来源、快照与扫描范围</summary>'+kv(items)+'<p>来源记录不等于逐股有效覆盖。缺档时不能判作零命中。</p>';
  if(def[0]==='intraday')detail.innerHTML+='<p>'+(data.momentumScope?.rosterHash?
@@ -1114,6 +1128,19 @@ function trendDetails(r){
    '<br>源时点 '+stamp(d.sourceTimestamp)+' · 接收 '+stamp(d.retrievedAt)+'</p>').join(''):
    '<p>缺同股同报价的完整三日明细，不据此确认连续流入。</p>')+'</details>';
 }
+// Display-only quote, kept separate from the pool's immutable entry price.
+// Both the price and its time label expire with the original source clock.
+function poolQuoteEvidence(row){
+ if(!row.currentCardObservation||state.marketClock?.trading!==true||state.trading===false||state.closeSession||
+    state.isSnapshot||row.poolDay!==state.marketClock.day)return '';
+ const now=Date.now(),quote=independentCardQuote(state,row,now);
+ const {current,reason}=projectCardPrices(row,quote,now);
+ const proof=q=>num(q.price,' 元')+' · '+num(q.pct,'%')+' · '+text(q.quoteSource)+' · 源端 '+stamp(q.quoteAt)+' · 接收 '+stamp(q.receivedAt);
+ if(current)return '<p class="hint" data-observation-expiry="'+(current.quoteAt+15001)+'">独立报价 · '+proof(quote)+' · 未独立核验</p>';
+ const base=independentCardBaseQuote(state,row,now);
+ if(base)return '<p class="hint" data-base-origin="'+base.quote.receivedAt+'" data-base-expiry="'+base.expiresAt+'">10 分钟基础观察 · '+proof(base.quote)+' · 即时判断须定向复取</p>';
+ return '<p class="hint">'+text(reason)+'</p>';
+}
 function poolReadout(data,def,box){
  const archive=def[0]==='limits',day=dateOf(data.snapshotDay);
  const scope=closedPoolArchiveState(data,state.closeSession?.day);
@@ -1150,6 +1177,7 @@ function poolReadout(data,def,box){
   '<p class="hint" id="limitLadder">原池连板分布 · '+ladder.map(([k,n])=>levelLabel(k)+' '+n+' 只').join(' · ')+'。按来源连续板数分组，未把统计天数或池外补充当作板位。</p>'+sourceReviewDetails(items,day,known):'';
  box.innerHTML='<p class="hint">'+day+' · '+text(provider)+' · 可查看 '+items.length+' 只 · 排除 '+rejected+' 条'+
   (def[0]==='quant'&&data.scanCoverage?.fullMarketCertified!==true?' · 仅限本次样本，未证实全市场覆盖':'')+
+  (data.source==='dated-close-scan'?' · 收盘复算，非盘中原榜':'')+
   (data.publishedOnly?' · '+stamp(data.asOf)+' 观察记录，非实时价格':'')+(held?' · '+held+' 条为保留档案，启动后未复核':'')+(scope.state==='historical'?' · 历史交易日':'')+'</p>'+stats+
   '<div class="acts"><input id="poolFind" aria-label="池内搜索" placeholder="代码或名称"><select id="poolSector" aria-label="板块筛选"><option value="">全部板块</option></select>'+
   (archive?'<select id="poolLevel" aria-label="连板筛选"><option value="">全部板位</option></select>':'')+
@@ -1168,7 +1196,9 @@ function poolReadout(data,def,box){
   const value=r=>Number.isFinite(r[poolOrder])?r[poolOrder]:-Infinity;
   if(poolOrder!=='original')subset.sort((a,b)=>value(b)-value(a));
   $('#poolCount').textContent='筛选结果 '+subset.length+' / '+selection.length+' · 价格为入池记录，详情报价另列';
-  $('#poolRows').innerHTML=subset.map(r=>'<div class="kv">'+link(r,'pool')+'<span>'+(archive?levelLabel(archivedLevel(r))+' · ':'')+text(r.sector)+' · '+num(r.price,' 元')+' · '+num(r.pct,'%')+'</span></div>'+(def[0]==='trend'?trendDetails(r):'')).join('');
+  $('#poolRows').innerHTML=subset.map(r=>'<div class="kv">'+link(r,'pool')+'<span>'+(archive?levelLabel(archivedLevel(r))+' · ':'')+text(r.sector)+' · '+num(r.price,' 元')+' · '+num(r.pct,'%')+'</span></div>'+(def[0]==='trend'?trendDetails(r):'')+
+   (['quant','intraday','auction'].includes(def[0])&&!data.marketFrozen&&!data.isSnapshot&&!data.snapshotRetained?poolQuoteEvidence(r):'')).join('');
+  refreshQuoteLabels();
  }
  if(level)level.onchange=paint;
  find.oninput=group.onchange=order.onchange=paint;paint();
@@ -1191,12 +1221,9 @@ async function readPool(){
    data=await api(path+(id==='matches'?'?limit=50':id==='wash'?'/published?board=all&max=30':'?board=all&max=50'),{signal:poolFlight.signal,timeoutMs:60000});
    if(turn!==request)return;
   }
-  // Restore only the single last page set, and only after checking the
-  // first page of the same immutable scan. Never replay a cursor on a new ID.
   if(id==='matches'){
-   if(data.snapshotId&&data.snapshotId===matchPage?.snapshotId&&data.snapshotDay===matchPage.snapshotDay&&
-     data.totalStocks===matchPage.totalStocks&&data.asOf===matchPage.asOf&&data.ok===true)data=matchPage;
-   else matchPage=null;
+   try{data=poolMatchFirst(state,data,matchPage);matchPage=data;}
+   catch(error){matchPage=null;throw error;}
   }
   try{requirePoolReady(data);poolReadout(data,def,box)}
   catch(error){box.textContent='未取得可核验结果 · '+error.message;poolReceipt(data,def,box);return}
@@ -1207,14 +1234,9 @@ async function readPool(){
    more.onclick=async()=>{
     more.disabled=true;
     try{
-     const next=requirePoolReady(await api(path+'?limit=50&cursor='+encodeURIComponent(data.nextCursor),{signal:poolFlight.signal}));
+     const next=await api(poolMatchUrl(state,data),{signal:poolFlight.signal});
      if(turn!==request)return;
-     if(next.snapshotId!==data.snapshotId||dateOf(next.snapshotDay)!==dateOf(data.snapshotDay))throw Error('扫描快照已变化，请重新进入');
-     const old=rowsFrom(data),extra=rowsFrom(next),items=old.concat(extra);
-     if(next.offset!==old.length||next.asOf!==data.asOf||next.totalStocks!==data.totalStocks||!extra.length||
-        items.length>data.totalStocks||next.hasMore!==(items.length<data.totalStocks)||
-        new Set(items.map(x=>x.code)).size!==items.length)throw Error('分页数量、顺序或代码异常，已保留上一页');
-     data=matchPage={...next,items,offset:0};
+     data=matchPage=poolMatchAppend(state,data,next);
      poolReadout(data,def,box);poolReceipt(data,def,box);
      if(data.hasMore&&data.nextCursor)box.append(more);
     }catch(e){if(turn===request)toast(e.message)}finally{more.disabled=false}

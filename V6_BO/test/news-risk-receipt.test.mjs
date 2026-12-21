@@ -18,3 +18,20 @@ test('direct negative news remains a veto without sector or PDF coverage',()=>{
       {coverage:{...coverage,columnsComplete:false}}])
     assert.equal(newsRiskReceipt({...raw,...delta},code,now),null);
 });
+
+import { historicalStudy } from '../public/nova/news-risk-receipt.mjs';
+test('dated research cannot pass a pre-cutoff bar, mismatched identity or trading payload',()=>{
+ const day='2020-05-08',receivedAt=Date.parse(day+'T15:10:00+08:00'),source='tx';
+ const data={code,ok:true,currentQuote:null,mode:'historical-bars',quoteStatus:'unavailable',quoteAt:null,
+  priceSource:'daily-bar',priceBasis:'qfq',historyPriceBasis:'qfq',priceAsOf:day,asOf:day,price:10,
+  historyThrough:day,historyReceivedAt:receivedAt,historySource:source,dailyFinality:'after-close-time-gate-not-certified',
+  canTrade:false,canNotify:false,verifiedLive:false,fourteenReview:{status:'unavailable',reason:'缺报价',
+   retrospective:true,canTrain:false,canNotify:false,canTrade:false},
+  stockResearch:{code,day,snapshotId:null,canTrain:false,researchOnly:true,canTrade:false,canNotify:false,
+   generatedAt:receivedAt,position:{day,source,receivedAt,close:10},lines:[{kind:'计算',text:'历史'}]}};
+ assert.deepEqual(historicalStudy(data,code),{code,day,lines:['计算 · 历史'],provisional:true});
+ for(const patch of [{code:'invalid'},{canTrade:true},{simulated:true},{price:11},{dailyFinality:'prior-market-date'}])
+  assert.equal(historicalStudy({...data,...patch},code),null);
+ data.historyReceivedAt=data.stockResearch.position.receivedAt=receivedAt-1;
+ assert.equal(historicalStudy(data,code),null);
+});

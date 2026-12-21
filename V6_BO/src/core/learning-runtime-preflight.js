@@ -56,6 +56,18 @@ function probe(model){return new Promise(resolve=>{
   req.on('error',()=>finish('unavailable'));
  }catch{finish('unavailable');}
 });}
+// Missing local evidence can be diagnosed without disclosing a path, opening a
+// new dataset, or confusing the existence of a file with accepted evidence.
+function missingInputs(cycle){
+ const missing=[];
+ for(const [key,kind] of [['historyFile','history'],['picksFile','picks'],['factorsFile','factors']]){
+  const file=safeNew(cycle[key]);
+  const stat=fs.lstatSync(file,{throwIfNoEntry:false});
+  if(!stat)missing.push(kind);
+  else if(!stat.isFile())throw Error('invalid input type');
+ }
+ return missing;
+}
 async function inspectLearningRuntime({probeModel=false,now=Date.now(),env=process.env}={}){
  const time=Number.isSafeInteger(now)&&now>0?now:null;
  const model=modelConfig(env||{});
@@ -102,6 +114,7 @@ async function inspectLearningRuntime({probeModel=false,now=Date.now(),env=proce
    if(!ready){status='needs-data';nextAction='provide-current-day-authorized-source';}
   }
   report.current={status,nextAction,sourceDay:typeof preview.sourceDay==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(preview.sourceDay)?preview.sourceDay:null,captureDays:Number.isSafeInteger(preview.captureDays)&&preview.captureDays>=0?preview.captureDays:null};
+  if(status==='needs-data')report.current.missingInputs=missingInputs(config.cycle);
  }catch{report.current={status:'blocked',nextAction:'audit-private-research-artifacts-before-retry',sourceDay:null,captureDays:null};}
  if(report.current.status==='blocked'){report.overall='blocked';report.nextAction=report.current.nextAction;}
  else if(['invalid-config','unavailable','digest-mismatch'].includes(model.status)){report.overall='blocked';report.nextAction='check-local-model-configuration';}

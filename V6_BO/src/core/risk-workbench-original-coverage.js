@@ -21,6 +21,11 @@ function originalNewsFacts(news,now){
     summary.eligibleForResearchSupport>summary.currentEvents||!Array.isArray(rows)||rows.length>50)return [];
   const current=rows.filter(row=>row?.current===true&&row.kind!=='retracted'&&time(row.recordedAt)&&row.recordedAt<=now);
   const results=['新闻档案证据未知 '+summary.unknownEvents+' 项 · 可进入研究核验 '+summary.eligibleForResearchSupport+' 项'];
+  const window=news.holdingWindow;
+  if(count(window?.total)&&Array.isArray(window.rows)&&window.rows.length===Math.min(window.total,50)){
+    results.push('原持仓关联的当前版本 '+window.total+' 条，核对最近 '+window.rows.length+' 条（含撤回）；缺少发布时间的记录不作时序判断。');
+    if(window.total>window.rows.length)results.push('另有 '+(window.total-window.rows.length)+' 条未展开，不能据此排除风险。');
+  }
   if(current.length)results.push('最近可见原档案记录 '+chinaTime.format(Math.max(...current.map(row=>row.recordedAt)))+
     '；所示时点是归档时间，证据资格沿用原新闻核验。');
   return results;

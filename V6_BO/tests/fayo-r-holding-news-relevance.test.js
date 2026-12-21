@@ -16,9 +16,9 @@ function harness(t,{holdings=['600000','600001']}={}){
  const pre=createPaperApplicationService({file:path.join(f.root,'pre-authority.json'),clock:()=>f.now,calendar:{isOpen:()=>true}});pre.initialize(200000);
  let primary=true,reads=0,researchOverride=null;
  const quotes=()=>Object.fromEntries(holdings.map(code=>[code,f.quote(code)]));
- const research=()=>readResearchRiskCenter({now:f.now,newsRoot});
+ const research=(holdingSymbols=[])=>readResearchRiskCenter({now:f.now,newsRoot,holdingSymbols});
  const runtime=createRiskWorkbenchRuntime({root:riskRoot,clock:()=>f.now,isPrimary:()=>primary,
-  readBook:accountId=>{reads++;return accountId==='pool'?f.service.read():pre.read();},readQuotes:quotes,readResearch:()=>researchOverride||research(),
+  readBook:accountId=>{reads++;return accountId==='pool'?f.service.read():pre.read();},readQuotes:quotes,readResearch:(now,holdingSymbols)=>researchOverride||research(holdingSymbols),
   readPlans:async()=>({ok:true,state:{plans:[]}}),readObservations:()=>({day:aShareCalendarDate(f.now),records:[],alerts:[]}),
   readAutomaticPolicy:()=>null,readOriginalExitChecks:()=>({}),calendar:{isOpen:()=>true},
   session:()=>({continuous:true,day:aShareCalendarDate(f.now)}),privateReady:()=>true,planEnabled:()=>false,
@@ -118,4 +118,57 @@ test('read and ignored/muted state do not promote an unverified event into priva
  assert.equal(muted.alerts.groups.find(x=>x.rootCauseId===row.rootCauseId).muted,true);
  await h.runtime.tick();assert.equal(h.sent.length,0);
  await assert.rejects(()=>h.runtime.update({action:'view',accountId:'pool'},{actor:'fixture-editor',authorized:()=>false}),/授权/);
+});
+
+test('a busy general news page cannot evict the current held-issuer revision or alter global rows',async t=>{
+ const h=harness(t),initial=h.event(),first=h.append(initial);
+ h.f.setNow(h.f.now+1000);
+ const revision=h.append({...initial,kind:'revised',sourceRevisionId:'revision-2',supersedes:first.eventHash,
+  securities:['600001'],receivedAt:h.f.now,revisedAt:h.f.now});
+ appendBatch(h.newsRoot,Array.from({length:55},(_,i)=>h.event({eventId:'market-'+i,securities:['000001']})),{now:h.f.now});
+ const general=h.research().news,scoped=h.research(['600000','600001']).news;
+ assert.equal(general.rows.length,50);
+ assert.deepEqual(scoped.rows,general.rows);
+ assert.deepEqual(scoped.summary,general.summary);
+ assert.equal(general.holdingWindow,undefined);
+ assert.equal(scoped.holdingWindow.total,1);
+ const before=h.reads,report=await h.runtime.read({accountId:'pool',actor:'editor'}),rows=associated(report);
+ assert.equal(h.reads,before+1);
+ assert.equal(rows.length,1);
+ assert.deepEqual(rows[0].references.holdingSymbols,['600001']);
+ assert.equal(rows[0].references.eventHash,revision.eventHash);
+ assert.equal(rows[0].references.recordedAt,h.f.now);
+ assert.equal(rows[0].riskContract.firstKnowableAt,h.f.now);
+ assert.equal(rows[0].canNotify,false);
+ assert.equal(associated(filterRiskWorkbench(report,'600000')).length,0);
+ assert.equal(associated(await h.runtime.read({accountId:'pre'})).length,0);
+ assert.equal(h.sent.length,0);
+});
+
+test('holding scope caps at 50 with an explicit omission count and never passes positions to external readers',async t=>{
+ const h=harness(t);
+ appendBatch(h.newsRoot,Array.from({length:53},(_,i)=>h.event({eventId:'held-'+i})),{now:h.f.now});
+ const r=await h.runtime.read({accountId:'pool',actor:'editor'});
+ assert.equal(associated(r).length,50);
+ assert.match(r.risks.find(row=>row.rootCauseId==='stock/news-evidence').facts.join(' '),/53 条.*另有 3 条/);
+ let query;
+ readResearchRiskCenter({now:h.f.now,holdingSymbols:['600001'],readNews:(_,args)=>{query=args;throw Error('unavailable');}});
+ assert.deepEqual(query,{symbol:null,now:h.f.now,limit:50});
+ assert.equal(h.sent.length,0);
+});
+
+test('an archived PDF with a catalogue date remains a clue without inventing a publication instant',async t=>{
+ const h=harness(t);
+ h.append(h.event({source:'cninfo-operator-pdf',bodyScope:'pdf-text-layer',publishedAt:null,
+  attachment:{catalogueSha256:'c'.repeat(64),permissionRef:'test-only',pages:2,publicationDate:'2026-11-22'}}));
+ h.append(h.event({eventId:'undated',publishedAt:null}));
+ const rows=associated(await h.runtime.read({accountId:'pool'}));
+ assert.equal(rows.length,1);
+ assert.match(rows[0].facts.join(' '),/2026-11-22.*发布时间未核实/);
+ assert.equal(rows[0].references.publishedAt,null);
+ assert.equal(rows[0].references.publicationDate,'2026-11-22');
+ assert.equal(rows[0].references.recordedAt,h.f.now);
+ assert.equal(rows[0].status,'unknown');
+ assert.equal(rows[0].canNotify,false);
+ assert.equal(rows[0].canTrade,false);
 });

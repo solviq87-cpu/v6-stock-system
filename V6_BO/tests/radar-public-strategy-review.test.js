@@ -38,3 +38,8 @@ test('same-version same-quote family grouping separates labels without changing 
   second('radar/flow-trend',{price:9}),second('radar/flow-trend',{source:'eastmoney'}),
   second('radar/flow-trend',{quoteAt:at-1})])a.equal(other.familyReview,null);
 });
+
+test('R16 mismatched security IDs cannot reinforce a same-time quote',()=>{
+ const r=run(row([hit('radar/limit-observation',{price:10}),hit('radar/flow-trend',{price:10,code:'600009'})]));
+ a.equal(r.confluence.status,'blocked');a.equal(r.currentAlignedRuleCount,0);a.equal(r.familyReview,null);
+});

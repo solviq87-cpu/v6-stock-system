@@ -15321,7 +15321,7 @@ function riskWorkbenchRuntime(){
     readQuotes:()=>{
       return participationQuotes();
     },
-    readResearch:now=>require('./src/core/research-risk-center').readResearchRiskCenter({state:newsEvidenceVisibleState(),now,
+    readResearch:(now,holdingSymbols)=>require('./src/core/research-risk-center').readResearchRiskCenter({state:newsEvidenceVisibleState(),now,holdingSymbols,
       governance:require('./src/core/research-governance-cache').read(),deepResearch:currentDeepResearchReport(now),
       holdingWatchFile:process.env.V6_MANUAL_HOLDING_WATCH_FILE||process.env.V6_HOLDING_WATCH_FILE||null,
       agentDir:process.env.V6_FACTOR_AGENT_DIR||null,newsRoot:process.env.V6_NEWS_EVIDENCE_DIR||path.join(__dirname,'data','news-evidence')}),
@@ -20291,7 +20291,7 @@ const NEWS_EVIDENCE_METADATA_INTERVAL_MS=1000,NEWS_EVIDENCE_MAX_FILES=10000;
 // Explicit stock research only. No market tick, execution or scheduler waits
 // for an issuer lookup. Only the six-digit symbol leaves the application.
 const issuerReads=require('./src/server/issuer-research-queue').createIssuerResearchQueue({
-  fetchIssuerFacts:require('./src/research/issuer-public-facts').fetchIssuerFacts
+  fetchIssuerFacts:(code,options)=>require('./src/research/issuer-public-facts').fetchIssuerFacts(code,{...options,withTranscript:true})
 });
 function issuerProjection(code){
   if(isReplica()||process.env.V6_ISOLATED_BOOT_SMOKE==='1'&&process.env.V6_PUBLIC_ISSUER_READ!=='1')
@@ -26574,10 +26574,12 @@ function handle(req, res, u, body) {
     //    机器人被删 / 群解散 / 签名错 / 9499 限频 全都表现为"发送成功"，用户点了自检、
     //    手机上却什么都没有，还以为是自己手机坏了。
     //    → 现在直连推一次并同步等回包，好与不好都把飞书原话带回来。
-    let selTok = '';
-    try { selTok = (JSON.parse(body || '{}').token || ''); } catch {}
-    if (!selTok) selTok = (u.searchParams && u.searchParams.get('token')) || '';
+    res.setHeader('Cache-Control','private, no-store');
+    const selTok=req.__tok;
     if (!requireEditor(res, selTok, req)) return;
+    const {validPrivateProbe,acquirePrivateProbe}=require('./src/server/private-probe-request');
+    if(!validPrivateProbe(body,u.searchParams,selTok))
+      return json(res,{ok:false,code:'INVALID_PROBE',error:'私密自检请求不一致，未发送'});
     const t = new Date().toLocaleString('zh-CN');
     const _pid = feishuSecId();
     const _psec = feishuChannel('private').secret;
@@ -26587,7 +26589,9 @@ function handle(req, res, u, body) {
     const txt = `═══ 🔔 推送通道自检 ═══\n时间: ${t}\n体检通道: ${_ch}\n看到本条说明飞书通道正常；面板同时弹出实时通知并立即刷新，说明实时通道也正常。`;
     // 文案必须显式传进去：否则发出去的是 probe 的默认文案，而流水里记的是下面这段，
     // 两边对不上，回头翻流水排障会以为"发的是这条"。
-    feishuProbe(_pid, _psec, txt, undefined, ()=>isEditorReq(req,selTok)&&
+    const release=acquirePrivateProbe(feishuTransportScheduler);
+    if(!release)return json(res,{ok:false,code:'PROBE_IN_PROGRESS',error:'已有私密自检进行中，请先核对原回执，本次未重复发送'});
+    return feishuProbe(_pid, _psec, txt, undefined, ()=>isEditorReq(req,selTok)&&
       feishuSecId()===_pid&&feishuChannel('private').secret===_psec).then(r => {
       r = r || {};
       const gatewayStatus=r.status==='accepted'&&r.ok===true?'accepted':r.status==='rejected'&&r.ok===false?'rejected':'unknown';
@@ -26595,10 +26599,10 @@ function handle(req, res, u, body) {
       // a missing response is not a rejection or permission to repeat the test.
       pushLog(gatewayStatus==='accepted' ? '✅ 网关已受理(私密)' : gatewayStatus==='rejected' ? '❌ 发送失败·网关拒绝·未发送(私密)' : '⚠️ 送达结果未知(私密)', txt, { channel: _ch, detail:gatewayStatus });
       try { sseSendEdit('alert', { time:t, preview:'私密通道自检 · '+(gatewayStatus==='accepted'?'网关已受理 · 接收端未确认':gatewayStatus==='rejected'?'网关拒绝 · 未发送':'发送结果未知 · 请先核对飞书，勿重复发送') }); } catch (e) {}
+      if(!requireEditor(res,selTok,req))return;
       json(res, { ok:!!r.ok&&gatewayStatus==='accepted', time:t, detail:r.msg, gatewayStatus, mask:masked, channel:_ch,
         tip:gatewayStatus==='accepted'?'':gatewayStatus==='unknown'?'未取得有效回执，暂不自动重推。请先核对飞书消息和网络状态。':feishuErrTip(r.msg) });
-    });
-    return;
+    }).finally(release);
   }
   // 自定义文本推送到手机（发版通知 / 临时提醒用）。
   // ── 飞书通道体检（2026-10-03 新增，用户：把飞书通道改成可以更改）─────────────
@@ -30415,6 +30419,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       return json(res,{ok:false,error:'规则对照输入必须是对象'});
     try {
       const result=require('./src/strategy/rule-comparison').compareRuleSystems({
+        symbol:payload.symbol,code:payload.code,date:payload.date,tradeDate:payload.tradeDate,
         scores:payload.scores,myrulesInput:payload.myrulesInput,
         baziInput:payload.baziInput,pythonResult:payload.pythonResult
       });

@@ -1,5 +1,5 @@
 import {payloadRejection,simulatedMarker,isStrictDateString} from './muse-wiring-state.mjs';
-import {frozenReviewCounts,firstReviewWindowState} from './daily-pick-review.mjs';
+import {frozenReviewCounts,firstReviewWindowState,visibleWindow,reviewWindowLabel,coverageGapText} from './daily-pick-review.mjs';
 
 const paths={C37:'/api/decision-center/pick-review',C38:'/api/opportunity-radar/receiver'};
 const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&isStrictDateString(x);
@@ -118,7 +118,13 @@ function receiver(data,code){
 }
 
 const horizons=[1,3,5,10,20];
+// No attribution from the price of the freeze or the absence of a corporate-action record.
 function observed(row,w,asOf){
+ const dates=w.windowEvidenceDates;
+ if(w.corporateActionEvidence!=='declared-no-action'||w.corporateActionDates?.length||
+    w.corporateActionUnknownDates?.length||w.windowEvidenceVersion!=='complete-original-window-v1'||
+    !Array.isArray(dates)||dates.length!==w.days||dates.at(-1)!==w.target||
+    !dates.every((d,i)=>day(d)&&d>(i?dates[i-1]:chinaDay(row.at))))return false;
  const o=w.ohlc;
  return day(w.target)&&w.target>chinaDay(row.at)&&record(o)&&
   [o.open,o.high,o.low,o.close].every(x=>Number.isFinite(x)&&x>0)&&
@@ -126,6 +132,16 @@ function observed(row,w,asOf){
   row.priceBasis==='unadjusted'&&w.source===row.source&&stamp(w.receivedAt)&&w.receivedAt<=asOf&&
   w.receivedAt>=Date.parse(w.target+'T15:10:00+08:00')&&hash(w.archiveHash)&&hash(w.observationHash)&&
   !rejected(w)&&Number.isFinite(w.changePct)&&Math.abs(w.changePct-(o.close/row.price-1)*100)<=1e-8;
+}
+function windowLine(row,saved,asOf){
+ const w=visibleWindow(row,saved),label='T+'+saved.days+' ';
+ if(w.status==='calendar-unknown'&&!w.target)return label+reviewWindowLabel(w);
+ if(!day(w.target)||w.target<=chinaDay(row.at))return label+'目标日待核';
+ const due=Date.parse(w.target+'T15:10:00+08:00')<=asOf;
+ if(w.status==='observed')return label+w.target+' '+(observed(row,w,asOf)?
+   '相对冻结价 '+w.changePct.toFixed(2)+'%':'原始凭据待核');
+ if((w.status==='pending-close')===due||w.changePct!=null)return label+'时点或变动待核';
+ return label+w.target+' '+reviewWindowLabel(w);
 }
 function review(data,code){
  const invalid=['冻结名单与逐股身份、价格、回验窗口或汇总数量不一致，暂不采信。'];
@@ -162,11 +178,17 @@ function review(data,code){
   totals[state]++;
  }
  if(picked.size!==data.counts.selected||Object.keys(totals).some(k=>totals[k]!==counts[k]))return invalid;
- if(counts.selected===null)return ['当日扫描覆盖不全，冻结名单的入选总数未知。'];
+ if(counts.selected===null)return ['当日扫描覆盖不全，冻结名单的入选总数未知。',...coverageGapText(data).slice(0,1)];
  const lines=[data.day+' 原冻结入选 '+counts.selected+' 只，下一交易日已回验 '+counts.observed+
   ' 只，待收盘 '+counts.pending+' 只，未知 '+counts.unknown+' 只。'];
  if(counts.observed)lines.push('相对冻结参考价上涨 '+counts.up+' 只，下跌 '+counts.down+' 只，持平 '+counts.flat+' 只。');
  if(symbol(code))lines.push(picked.has(code)?'当前证券在原冻结入选名单内。':'当前证券不在原冻结入选名单内。');
+ const row=data.rows.find(r=>r.role==='selected'&&r.code===code);
+ if(row){
+  lines.push(row.code+' · 冻结记录 '+row.freezeHash+' · 原参考价 '+row.price.toFixed(2)+' 元');
+  lines.push(row.windows.map(w=>windowLine(row,w,data.asOf)).join(' · '));
+  lines.push('仅核对原冻结价格，未按首次提示计算收益或成功率。');
+ }
  return lines;
 }
 

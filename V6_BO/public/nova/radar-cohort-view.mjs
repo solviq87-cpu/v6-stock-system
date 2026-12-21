@@ -14,8 +14,26 @@ const names={'radar/market-discovery':'市场异动','radar/prior-high':'突破�
 export function validCohortScope({fromDay,day,code=null}={},through=day){
  return date(fromDay)&&date(day)&&date(through)&&fromDay<=day&&day<=through&&(epoch(day)-epoch(fromDay))/DAY<31&&(code===null||codeOk(code));
 }
+const unknownLabels={
+ 'calendar-unknown':'交易日历待核','archive-incomplete':'档案不完整','original-anchor-unknown':'首次确认原价缺证',
+ 'awaiting-root-bound-outcome':'原信号待关联','outcome-archive-unavailable':'结果档案不可用','missing-bar':'缺日线',
+ 'awaiting-review':'待核对','invalid-bar':'日线无效','conflict':'证据冲突','suspended-or-no-volume':'停牌或无量',
+ 'basis-unknown':'复权口径待核','volume-unknown':'成交量缺证','corporate-action-present':'窗口发生公司行为',
+ 'corporate-action-unknown':'公司行为缺证','invalid-return':'价格变化无效','invalid-outcome':'结果回执无效'
+};
+function reasonCounts(s){
+ if(!Object.hasOwn(s,'unknownByReason'))return true;
+ const reasons=s.unknownByReason;
+ return !!reasons&&typeof reasons==='object'&&!Array.isArray(reasons)&&
+  Object.entries(reasons).every(([key,n])=>Object.hasOwn(unknownLabels,key)&&count(n)&&n>0)&&
+  Object.values(reasons).reduce((a,n)=>a+n,0)===s.unknown;
+}
+function reasonLine(s){
+ const parts=Object.entries(s.unknownByReason||{}).map(([k,n])=>unknownLabels[k]+' '+n);
+ return parts.length?' · 未判定原因 '+parts.join('、'):'';
+}
 function stats(s){
- return s&&fields.every(k=>count(s[k]))&&count(s.observedDays)&&s.observedDays<=s.observed&&
+ return s&&reasonCounts(s)&&fields.every(k=>count(s[k]))&&count(s.observedDays)&&s.observedDays<=s.observed&&
   s.observed+s.pending+s.unknown===s.samples&&s.positive+s.negative+s.flat===s.observed&&
   (s.samples?equal(s.coverage,s.observed/s.samples):s.coverage===null)&&
   (s.observed?finite(s.averagePriceChangePct)&&s.observedDays>0&&equal(s.positiveRatePct,100*s.positive/s.observed):
@@ -23,6 +41,9 @@ function stats(s){
 }
 function conserve(total,parts){
  if(!parts.every(stats)||!fields.every(k=>parts.reduce((n,p)=>n+p[k],0)===total[k]))return false;
+ if(parts.some(p=>Object.hasOwn(p,'unknownByReason')!==Object.hasOwn(total,'unknownByReason')))return false;
+ if(total.unknownByReason&&Object.keys(unknownLabels).some(k=>
+  parts.reduce((n,p)=>n+(p.unknownByReason[k]||0),0)!==(total.unknownByReason[k]||0)))return false;
  if(parts.some(p=>p.observedDays>total.observedDays)||parts.reduce((n,p)=>n+p.observedDays,0)<total.observedDays)return false;
  if(!total.observed)return true;
  return equal(total.averagePriceChangePct,parts.reduce((n,p)=>n+(p.observed?p.averagePriceChangePct*(p.observed/total.observed):0),0));
@@ -108,7 +129,7 @@ function dailyReadout(r){
   const detail=d.day+' · 已读证券日单元 '+d.readCells+'/'+d.retainedCells+' · 不可用 '+d.unavailableCells+
     ' · 排除重复出现 '+d.discardedDuplicateOccurrences+' · 未归属规则根 '+d.unattributedRoots;
   if(!d.readCells){lines.push(detail+' · 当日战绩未知（档案不可用）');continue;}
-  lines.push(detail+((d.unavailableCells||d.discardedDuplicateOccurrences)?' · 仅可核验子集：':' · 留存范围：')+summary(d));
+  lines.push(detail+((d.unavailableCells||d.discardedDuplicateOccurrences)?' · 仅可核验子集：':' · 留存范围：')+summary(d)+reasonLine(d));
  }
  return lines;
 }
@@ -141,7 +162,7 @@ export function cohortReadout(r,request){
     !ps.every(x=>label(x.provider)&&comparison(x,complete))||!conserve(g.early,ps.map(x=>x.early))||!conserve(g.late,ps.map(x=>x.late)))return unknown;
   keys.add(key);
   if(lines.length<24){
-   const group=[(names[g.id]||g.id)+' · '+g.version,summary(g),assessmentLine(g.assessment)];
+   const group=[(names[g.id]||g.id)+' · '+g.version,summary(g)+reasonLine(g),assessmentLine(g.assessment)];
    for(const x of ps.slice(0,8))group.push('原供应商 '+x.provider+'：'+summary(x),
     '前期 '+summary(x.early),'后期 '+summary(x.late),assessmentLine(x.assessment));
    if(ps.length>8)group.push('仅展示前8个供应商分层；请缩小范围查看其余。');
@@ -151,7 +172,7 @@ export function cohortReadout(r,request){
  if(r.status==='no-public-records'&&r.strategies.length)return unknown;
  const daily=dailyReadout(r);if(!daily)return unknown;
  return [header,'留存证券日单元 '+r.readCells+'/'+r.retainedCells+' · 不可用 '+r.unavailableCells+(r.scopeComplete?'':' · 范围内证据有缺口'),
-  '原根描述统计：'+summary(c),'歧义根 '+c.ambiguousRoots+' · 排除重复出现 '+c.discardedDuplicateOccurrences+' · 未归属规则根 '+c.unattributedRoots,
+  '原根描述统计：'+summary(c)+reasonLine(c),'歧义根 '+c.ambiguousRoots+' · 排除重复出现 '+c.discardedDuplicateOccurrences+' · 未归属规则根 '+c.unattributedRoots,
   ...(r.status==='no-public-records'?['所请求留存范围没有公开记录；不代表全市场或完整历史零信号。']:[]),
   '前期截止 '+r.splitDay+'，后期为之后至 '+r.day+'；每期至少8个观察、3个发现日、80%覆盖，仅供研究比较。',
   ...daily,...historicalRanking(r.strategies,complete),...lines.flat(),...(r.strategies.length>24?['规则版本共 '+r.strategies.length+' 个，仅展示前24个，请缩小范围。']:[]),

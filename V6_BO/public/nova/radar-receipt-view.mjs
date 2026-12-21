@@ -279,6 +279,8 @@ export function strategyReadout(row,d,now){
   const scope=n===f.ruleCount?'本次确认':'历史归档';
   lines.push(scope+' · 同版同报价 '+f.ruleCount+' 条规则 · '+f.distinctFamilies+' 类策略 · 同类不重复计票');
   if(f.distinctFamilies===1)confluence='同一类策略，不构成多策略共振';
+ }else if(c?.status==='multiple-same-quote'&&n){
+  confluence+=' · 策略分类或同版证据不足，不计多策略共振';
  }
  return ['公开证据审查等级：'+grades[grade]+'（非收益评级）','原归档规则 '+r.archivedRuleCount+' · 时效内原确认对齐 '+n+' · 缺证据 '+r.missingEvidenceCount,
   ...lines,confluence,'同报价不构成独立验证；不输出上涨概率。',...(r.conflicts.length?['原证据冲突 '+r.conflicts.length+' 类']:[]),

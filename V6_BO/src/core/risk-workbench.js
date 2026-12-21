@@ -122,18 +122,25 @@ function holdingNewsRows(research,equity,now){
   if(!held.size)return [];
   const identity=v=>typeof v==='string'&&v.length>0&&v.length<=120&&!/[\x00-\x1f\x7f]/.test(v);
   const groups=new Map();
-  for(const row of research.news.rows){
+  const rows=research.news.holdingWindow?.rows??research.news.rows;
+  if(!Array.isArray(rows)||rows.length>50)return [];
+  for(const row of rows){
     if(row?.current!==true)continue;
+    // A catalogue day is useful context, never a fabricated intraday clock.
+    const dateOnly=row.publishedAt===null&&row.source==='cninfo-operator-pdf'&&
+      /^\d{4}-\d{2}-\d{2}$/.test(row.publicationDate)&&Number.isFinite(Date.parse(row.publicationDate))&&
+      new Date(row.publicationDate).toISOString().slice(0,10)===row.publicationDate&&
+      time(row.receivedAt)&&row.receivedAt<8e15&&row.publicationDate<=new Date(row.receivedAt+28800000).toISOString().slice(0,10);
     if(!identity(row.source)||!identity(row.eventId)||!identity(row.sourceRevisionId)||
         !/^[a-f0-9]{64}$/.test(row.eventHash||'')||!['original','revised','retracted'].includes(row.kind)||
         !['source-declared-unverified','unknown','retracted'].includes(row.supportStatus)||
         (row.kind==='retracted')!==(row.supportStatus==='retracted')||
         !time(row.recordedAt)||row.recordedAt>now||!time(row.receivedAt)||row.receivedAt>row.recordedAt||
-        !time(row.publishedAt)||row.publishedAt>row.receivedAt||!Array.isArray(row.securities)||
+        !dateOnly&&(!time(row.publishedAt)||row.publishedAt>row.receivedAt)||!Array.isArray(row.securities)||
         row.securities.length>100||row.securities.some(code=>typeof code!=='string'||!/^\d{6}$/.test(code))||
         new Set(row.securities).size!==row.securities.length)continue;
     const key=hash([row.source,row.eventId]),content=hash([row.eventHash,row.sourceRevisionId,row.kind,
-      row.supportStatus,row.recordedAt,row.receivedAt,row.publishedAt,row.title,[...row.securities].sort()]);
+      row.supportStatus,row.recordedAt,row.receivedAt,row.publishedAt,row.publicationDate,row.title,[...row.securities].sort()]);
     const prior=groups.get(key);
     if(prior&&prior.content!==content)prior.conflict=true;
     else if(!prior)groups.set(key,{row,content,conflict:false});
@@ -145,13 +152,16 @@ function holdingNewsRows(research,equity,now){
       object:{type:'security',id:'all',label:'本账户持仓关联消息'},severity:'unknown',evidenceStatus:'partial',status:'unknown',
       facts:['同一原消息关联本账户 '+symbols.length+' 个持仓：'+symbols.join('、'),
         row.kind==='retracted'?'原消息已撤回；影响及原判断须重新核对':row.kind==='revised'?'原消息已修订；仅使用当前版本的证券关联':'原消息存在直接证券关联；影响方向尚未核验',
-        '来源声明标题（未经独立核验）：'+text(row.title)],
-      source:'原新闻证据档案与同一权威模拟账户',sourceAt:row.recordedAt,
+        '来源声明标题（未经独立核验）：'+text(row.title),
+        row.publishedAt===null?'公告披露日期 '+row.publicationDate+'，发布时间未核实，不参与盘中先后判定。':null],
+      source:'原新闻证据档案与同一权威模拟账户',sourceAt:row.recordedAt,firstKnowableAt:row.recordedAt,
       impact:'消息与持仓相关不等于已经确认利好、利空或实际经营影响',
       restrictions:['仅供站内证据核对，不授予消息外发或交易权限','撤回、忽略或静音消息均不解除原独立风险门禁'],
       checks:['核对原来源、原文、发布时间和修订链','分别核对关联持仓及原计划，不从手工申报或其他账户补造关联'],
       releaseConditions:['取得同一原事件的新证据后重新研究；缺失消息不能证明风险已解除'],
       references:{sourceEventId:row.eventId,sourceRevisionId:row.sourceRevisionId,eventHash:row.eventHash,
+        publisher:row.source,publishedAt:row.publishedAt,...(row.publishedAt===null?{publicationDate:row.publicationDate}:{}),
+        receivedAt:row.receivedAt,recordedAt:row.recordedAt,
         holdingSymbols:symbols,accountEpoch:equity.accountEpoch},priceDependent:false},now),canNotify:false}];
   });
 }
@@ -204,6 +214,7 @@ function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityH
       severity:good?'info':'unknown',evidenceStatus:good?'available':p.evidenceStatus||'missing',
       facts:good?['持仓原始报价 '+p.price+' 元']:list(p.reasons).length?p.reasons.map(missingText):['该持仓没有当前可用报价'],
       source:p.quote?.quoteSource||p.quote?.source||p.quote?.provider,sourceAt:p.quote?.quoteAt,
+      firstKnowableAt:good?p.quote?.receivedAt:null,
       impact:'该持仓估值与依赖实时价格的风险判断受影响',restrictions:good?[]:['不得借用接收时刻、旧价或其他周期价格触发退出'],
       checks:['核对原始报价、来源及冲突回执'],releaseConditions:['同标的原始报价通过原门禁且冲突已核对'],
       status:good?'resolved':'unknown',priceDependent:true,references:{kind:'position-valuation'}});

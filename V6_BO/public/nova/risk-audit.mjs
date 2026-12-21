@@ -13,13 +13,17 @@ export function riskAuditReadout(raw,code){
   if(!body||payloadRejection(envelope)||observationSimulated('/api/risk-workbench',envelope))return [];
   let result;
   try{result=validateRiskRead(raw,'pool',code);}catch{return [];}
-  const {summary,generatedAt}=result;
+  const {summary,accountSummary,securitySummary,generatedAt}=result;
   if(result.readOnly!==true||result.canTrade!==false||result.writesAccount!==false||result.instance?.role!=='primary'||
-    !['incomplete-evidence','observed'].includes(summary.status)||!count(summary.unknown)||!count(summary.actionable)||
+    ![summary,accountSummary,...(securitySummary.counts?[securitySummary.counts]:[])].every(s=>
+      ['incomplete-evidence','observed'].includes(s.status)&&count(s.unknown)&&count(s.actionable))||
     generatedAt>Date.now()||!result.risks.every(row=>row&&typeof row.id==='string'))return [];
   const facts=['A·跟单盘 · '+code+' · 风险回执 '+formatTime(generatedAt),
-    '账户汇总 · 待处理 '+summary.actionable+' 项 · 证据未知 '+summary.unknown+' 项；标的范围返回 '+result.risks.length+' 条记录'];
-  if(summary.status==='incomplete-evidence'||summary.unknown>0)facts.push('风险证据不完整，当前风险待核验。');
+    '账户汇总 · 待处理 '+accountSummary.actionable+' 项 · 证据未知 '+accountSummary.unknown+' 项',
+    securitySummary.counts?'本股专属 · 待处理 '+securitySummary.counts.actionable+' 项 · 证据未知 '+securitySummary.counts.unknown+' 项':
+      '暂无本股专属风险记录，风险仍待核验',
+    '含共享约束的标的范围返回 '+result.risks.length+' 条记录'];
+  if([summary,accountSummary].some(s=>s.status==='incomplete-evidence'||s.unknown>0))facts.push('风险证据不完整，当前风险待核验。');
   else facts.push('仅核对原回执覆盖的风险条件。');
   if(result.runtime?.privateChannel==='unconfigured')facts.push('私密通知未就绪；送达另查投递回执。');
   return facts;

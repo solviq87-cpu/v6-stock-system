@@ -75,3 +75,31 @@ test('16.a original opening observations reject early, duplicated and conflictin
    {quoteAt:at-1,receivedAt:at-2},{baseAnalysisAllowed:false},{suspended:true}])
   assert.equal(run([{...q,...patch}]).status,'unknown',JSON.stringify(patch));
 });
+
+import {arFollowup} from '../public/nova/auction-review-summary.mjs';
+import {readFileSync} from 'node:fs';
+test('C04 compares real retained minute and print receipts by security, clock and price',t=>{
+ const load=name=>JSON.parse(readFileSync(new URL('../../docs/validation/fayo-1149-'+name+'.json',import.meta.url),'utf8'));
+ const archive=load('auction199'),{batches}=load('followup201');
+ t.mock.method(Date,'now',()=>Math.max(...batches.map(b=>b.at))+86400000);
+ const render=(row,point)=>arFollowup((tag,attrs,...children)=>({tag,attrs,text:children.filter(Boolean).map(x=>x.text??x).join(' ')}),row,point,String,true);
+ let observations=0,below=0;
+ for(const b of batches){
+  assert.equal(b.hashes['auction_log.json'],archive.archiveHash);
+  for(const row of archive.rows){
+   const point=b.points[row.code];if(!point)continue;
+   assert.equal(point.snapshotVersion,b.version);
+   const result=render(row,point);
+   assert.equal(result.attrs['data-auction-followup'],row.code);
+   assert.match(result.text,/距09:30已过/);
+   if(point.price<point.preClose&&point.open>point.preClose){
+    assert.match(result.text,/高开后低于昨收/);below++;
+   }
+   observations++;
+   for(const patch of [{code:'000000'},{direction:'wrong'},{fromOpenPct:null},{openingGapPct:99},{price:1},{receivedAt:point.quoteAt-1}]){
+    assert.match(render(row,{...point,...patch}).text,/不符/);
+   }
+  }
+ }
+ assert.equal(observations,29);assert.equal(below,4);
+});

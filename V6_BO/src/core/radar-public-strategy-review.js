@@ -41,6 +41,9 @@ function projectPublicStrategyReview(row,{day,now,archiveAvailable=true,quoteCon
  if(row.currentValid===true&&(row.kind!=='observed'||p.kind!=='observed'))conflicts.add('inconsistent-current-state');
  for(const hit of raw){
   if(!str(hit?.id)||!str(hit?.version)||!str(hit?.source)||!atDay(hit?.quoteAt)||!atDay(hit?.firstSeenAt)){missing++;continue;}
+  if(['code','symbol'].some(k=>Object.hasOwn(hit,k)&&hit[k]!==row.code)){
+   missing++;conflicts.add('original-rule-security-conflict');continue;
+  }
   const key=JSON.stringify([hit.id,hit.version]),identity=JSON.stringify([hit.source,hit.quoteAt]);
   if(!byId.has(hit.id))byId.set(hit.id,new Set());
   byId.get(hit.id).add(hit.version);

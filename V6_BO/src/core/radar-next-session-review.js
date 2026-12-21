@@ -37,7 +37,11 @@ function originalBinding(root,records,day,code){
  const raw=s.strategyEvidence,version=s.strategyVersion;
  let rules=null;
  if(text(version)&&Array.isArray(raw)&&raw.length<=24&&raw.every(h=>text(h?.id)&&h.version===version&&
-  h.source===a.source&&h.quoteAt===a.quoteAt&&h.firstSeenAt===a.discoveredAt)){
+  h.source===a.source&&h.quoteAt===a.quoteAt&&h.firstSeenAt===a.discoveredAt&&
+  // Legacy journals omit price. A declared rule price cannot contradict
+  // the first public confirmation or be repaired using the target close.
+  (!Object.hasOwn(h,'price')||h.price===a.price)&&
+  (!Object.hasOwn(h,'code')||h.code===code)&&(!Object.hasOwn(h,'symbol')||h.symbol===code))){
   rules=[...new Set(raw.map(h=>h.id))].sort().map(id=>({id,version}));
  }
  return {anchor:a,archiveId:e.signalId,rules};

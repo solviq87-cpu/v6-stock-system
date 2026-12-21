@@ -9,7 +9,7 @@ const count=v=>Number.isSafeInteger(v)&&v>=0?v:null;
 const timestamp=v=>Number.isSafeInteger(v)&&v>0&&v<=8e15?v:null;
 function safeUrl(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password?u.href:null;}catch{return null;}}
 function readResearchRiskCenter({state={},now=Date.now(),holdingWatchFile=null,agentDir=null,governance=null,deepResearch=null,
- newsRoot=path.resolve(__dirname,'../../data/news-evidence'),readNews}={}){
+ newsRoot=path.resolve(__dirname,'../../data/news-evidence'),readNews,holdingSymbols=[]}={}){
  if(!Number.isSafeInteger(now)||now<=0||now>8e15)throw Error('研究风险中心时钟无效');
  const supports=[],contra=[],missing=[];
  const add=(list,domain,code,message,reference=null)=>list.push({domain,code,message,reference});
@@ -48,12 +48,14 @@ function readResearchRiskCenter({state={},now=Date.now(),holdingWatchFile=null,a
  let news;
  try{
   const query=readNews||require('./news-evidence-journal').query;
-  const result=query(newsRoot,{symbol:null,limit:50,now});
+  // Never pass private positions to a pluggable reader. This selection is
+  // local to the validated journal and only used by the risk workbench.
+  const result=query(newsRoot,{symbol:null,limit:50,now,...(!readNews&&holdingSymbols.length?{holdingSymbols}:{})});
   const summary=result.summary,summaryKeys=['totalRevisions','currentEvents','retractedEvents','eligibleForResearchSupport','unknownEvents'];
   if(result.mode!=='news-evidence-readonly'||!Array.isArray(result.rows)||result.rows.length>50||
     result.canTrade!==false||result.canNotify!==false||!summary||
     !summaryKeys.every(k=>count(summary[k])!==null))throw Error('news-shape');
-  const rows=result.rows.map(row=>{
+  const project=(row,inspectBody)=>{
    const e=row.evidence;
    if(!e||!['original','revised','retracted'].includes(e.kind)||
      !['superseded','retracted','unknown','source-declared-unverified'].includes(row.supportStatus)||typeof row.current!=='boolean')throw Error('news-row');
@@ -61,7 +63,7 @@ function readResearchRiskCenter({state={},now=Date.now(),holdingWatchFile=null,a
    // it from the validated journal row rather than trusting caller-supplied
    // review flags; the existing reader keeps every occurrence unconfirmed.
    let issuerBodyReview;
-   if(e.source==='cninfo-operator-pdf'&&e.bodyScope==='pdf-text-layer'&&
+   if(inspectBody&&e.source==='cninfo-operator-pdf'&&e.bodyScope==='pdf-text-layer'&&
      timestamp(row.recordedAt)!==null&&row.recordedAt<=now){
     try{
      const review=require('../strategy/issuer-event-linkage').reviewArchivedIssuerBody(row);
@@ -74,9 +76,14 @@ function readResearchRiskCenter({state={},now=Date.now(),holdingWatchFile=null,a
     eligibleForResearchSupport:row.current&&e.kind!=='retracted'&&row.supportStatus==='source-declared-unverified'&&row.eligibleForResearchSupport===true,
     securities:Array.isArray(e.securities)?e.securities.filter(s=>typeof s==='string'&&/^\d{6}$/.test(s)):[],
     publishedAt:timestamp(e.publishedAt),receivedAt:timestamp(e.receivedAt),revisedAt:timestamp(e.revisedAt),url:safeUrl(e.url),
+    ...(e.source==='cninfo-operator-pdf'&&e.bodyScope==='pdf-text-layer'&&e.attachment?.publicationDate?
+      {publicationDate:e.attachment.publicationDate}:{}),
     ...(issuerBodyReview?{issuerBodyReview}:{})};
-  });
-  news={status:summary.totalRevisions?'observed-unverified':'empty',summary:Object.fromEntries(summaryKeys.map(k=>[k,summary[k]])),rows,
+  };
+  const rows=result.rows.map(row=>project(row,true));
+  const holdingWindow=!readNews&&result.holdingWindow?
+    {total:result.holdingWindow.total,rows:result.holdingWindow.rows.map(row=>project(row,false))}:null;
+  news={...(holdingWindow?{holdingWindow}:{}),status:summary.totalRevisions?'observed-unverified':'empty',summary:Object.fromEntries(summaryKeys.map(k=>[k,summary[k]])),rows,
    visibleRevisedEvents:rows.filter(r=>r.current&&r.kind==='revised').length,
    independentlyVerified:false,headlineSentimentUsed:false};
   if(!summary.currentEvents)add(missing,'news','NO_CURRENT_NEWS_EVIDENCE','没有已归档的当前新闻证据，不能据此判断没有消息风险');

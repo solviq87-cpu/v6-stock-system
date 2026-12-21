@@ -21,27 +21,31 @@
 // conflict 与无凭据 excluded 分列计数，互不并入分母；零变化是
 // observed 子标记。绩效只报样本数/均值/中位/胜率（change>0），
 // 样本为 0 时恒未判定不填零；不下健康/失效结论（归核心链健康门）。
-import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
+import { visibleWindow } from './daily-pick-review.mjs';
+import { isStrictDateString, payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
 
 export const REVIEW_HORIZONS = Object.freeze([1, 3, 5, 10, 20]);
 const BASIS_OK = new Set(['from-first-signal', 'first-signal', 'post-signal']);
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const fin = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const nonEmpty = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null);
-const dayOk = (s) => typeof s === 'string' &&
-  /^\d{4}-\d{2}-\d{2}$/.test(s) &&
-  new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
+const dayOk = (s) => typeof s === 'string' && s.length === 10 && isStrictDateString(s);
+function clock(value) {
+  if (Number.isSafeInteger(value) && value > 0 && value < 253402272000000)
+    return new Date(value).toISOString();
+  const stamp = nonEmpty(value);
+  return stamp && isStrictDateString(stamp) &&
+    (dayOk(stamp) || /(?:Z|[+-]\d\d:?\d\d)$/.test(stamp)) &&
+    Number.isFinite(Date.parse(stamp)) ? stamp : null;
+}
+const chinaDay = (stamp) => new Date(Date.parse(stamp) + 8*3600000).toISOString().slice(0,10);
 
 // 首次提示时点：只认显式字段，须可解析且带日期；纯日期亦可。
 function firstSignalAt(row) {
   for (const k of ['firstSignalAt', 'firstPromptAt', 'confirmedAt']) {
     const v = row[k];
     if (v == null) continue;
-    if (typeof v === 'number' && Number.isFinite(v) && v > 0)
-      return new Date(v).toISOString();
-    const s = nonEmpty(v);
-    if (s && Number.isFinite(Date.parse(s))) return s;
-    return null; // 字段在场但畸形：不退而求其次猜其它字段
+    return clock(v); // 字段在场但畸形：不猜其它字段
   }
   return null;
 }
@@ -55,13 +59,16 @@ function firstSignalPrice(row) {
   return null;
 }
 // 凭据判定：返回缺失项清单，空清单才可进绩效分母。
-export function firstSignalCredential(row, { asOfDay = null } = {}) {
+export function firstSignalCredential(row, { asOfDay = null, cutoff = null, originDay = null } = {}) {
   if (!isObj(row)) return { ok: false, missing: ['row'] };
   const missing = [];
   if (!nonEmpty(row.freezeHash)) missing.push('freezeHash');
   const at = firstSignalAt(row);
   if (!at) missing.push('firstSignalAt');
-  else if (dayOk(asOfDay) && at.slice(0, 10) > asOfDay)
+  else if (originDay && (dayOk(at) || chinaDay(at) !== originDay))
+    missing.push('firstSignalAt-origin');
+  else if ((dayOk(asOfDay) && chinaDay(at) > asOfDay) ||
+      (cutoff !== null && Date.parse(at) > cutoff))
     missing.push('firstSignalAt-after-asOf');
   if (firstSignalPrice(row) === null) missing.push('firstSignalPrice');
   return { ok: missing.length === 0, missing,
@@ -71,10 +78,10 @@ export function firstSignalCredential(row, { asOfDay = null } = {}) {
 
 function windowState(win) {
   if (!isObj(win)) return 'unvaluable';
-  if (win.status === 'notDue' || win.status === 'pending' ||
+  if (win.status === 'pending-close' || win.status === 'notDue' || win.status === 'pending' ||
       Object.is(win.due, false)) return 'pending';
   if (win.status === 'conflict') return 'conflict';
-  if (win.status === 'unvaluable' || Object.is(win.valuable, false) ||
+  if (win.status !== 'observed' || Object.is(win.valuable, false) ||
       fin(win.change) === null) return 'unvaluable';
   return 'observed';
 }
@@ -106,29 +113,31 @@ export function reviewHorizonPerformance(payload, opts = {}) {
     return { ...base, reason: 'payload-rejected-or-simulated' };
   const r = isObj(payload.result) ? payload.result : payload;
   const originDay = dayOk(r.day) ? r.day : null;
-  const asOf = nonEmpty(r.asOf);
-  const asOfDay = dayOk(opts.today) ? opts.today
-    : (asOf && dayOk(asOf.slice(0, 10)) ? asOf.slice(0, 10) : originDay);
+  const asOf = clock(r.asOf);
+  const asOfDay = dayOk(opts.today) ? opts.today : asOf && chinaDay(asOf);
   if (opts.day && originDay && opts.day !== originDay)
     return { ...base, originDay, asOf, reason: 'dayMismatch' };
   if (!originDay || !Array.isArray(r.rows))
     return { ...base, originDay, asOf,
       reason: !originDay ? 'originDay-missing' : 'rows-missing' };
 
-  const values = new Map(REVIEW_HORIZONS.map((d) => [d, []]));
+  if (!asOf || dayOk(asOf) || chinaDay(asOf) < originDay)
+    return { ...base, originDay, asOf, reason: 'asOf-invalid' };
+  const cutoff = Date.parse(asOf);
+  const values = new Map(REVIEW_HORIZONS.map((d) => [d, new Map()]));
   // 同 code|freezeHash 同期限异值：整键该期限冲突剔除；同值去重计数。
-  const seen = new Map();
   let credentialedRows = 0;
   for (const row of r.rows) {
     if (!isObj(row) || !/^\d{6}$/.test(String(row.code ?? ''))) continue;
+    if (row.role != null && row.role !== 'selected') continue;
     base.rows++;
-    const cred = firstSignalCredential(row, { asOfDay });
+    const cred = firstSignalCredential(row, { asOfDay, cutoff, originDay });
     if (cred.ok) credentialedRows++;
     const byDays = new Map();
     for (const win of Array.isArray(row.windows) ? row.windows : []) {
       const days = horizonDays(win);
       if (!REVIEW_HORIZONS.includes(days)) continue;
-      const entry = { state: windowState(win), change: fin(win?.change),
+      const entry = { state: windowState(visibleWindow(row, win)), change: fin(win?.change),
         basis: nonEmpty(win?.changeBasis) ?? nonEmpty(row.changeBasis) };
       const prev = byDays.get(days);
       if (!prev) { byDays.set(days, entry); continue; }
@@ -139,35 +148,30 @@ export function reviewHorizonPerformance(payload, opts = {}) {
     for (const h of horizons) {
       const win = byDays.get(h.days);
       if (!win) { h.counts.missing++; continue; }
-      if (win.state !== 'observed') { h.counts[win.state]++; continue; }
-      if (win.change < -100 || win.change > 10000) {
-        h.counts.unvaluable++; continue;
-      }
-      // 凭据门：无首次提示凭据或起点未申报自提示起算，
-      // change 可能含提示前涨幅，未判定剔除不进分母。
-      if (!cred.ok || !BASIS_OK.has(win.basis ?? '')) {
-        h.counts.noCredential++; continue;
-      }
-      const key = `${row.code}|${cred.freezeHash}|T+${h.days}`;
-      const prevChange = seen.get(key);
-      if (prevChange !== undefined) {
-        if (prevChange === null) { h.counts.conflict++; continue; }
-        if (prevChange === win.change) { h.counts.duplicate++; continue; }
-        // 异值冲突：先前已入样一并剔除，整键 conflict。
-        const arr = values.get(h.days);
-        const i = arr.indexOf(prevChange);
-        if (i >= 0) arr.splice(i, 1);
-        seen.set(key, null);
+      const group = values.get(h.days);
+      const key = cred.freezeHash && row.code + '|' + cred.freezeHash;
+      const prev = key && group.get(key);
+      // Same freeze with divergent prompts, prices, or withdrawn evidence:
+      // remove it entirely regardless of which receipt arrived first.
+      const issue = win.state !== 'observed' ? win.state
+        : win.change < -100 || win.change > 10000 ? 'unvaluable'
+        : !cred.ok || !BASIS_OK.has(win.basis ?? '') ? 'noCredential' : null;
+      if (issue) h.counts[issue]++;
+      if (!key) continue;
+      const entry = issue ? null : { change:win.change,
+        at:Date.parse(cred.firstSignalAt), price:cred.firstSignalPrice };
+      if (prev === undefined) group.set(key, entry);
+      else if (prev && entry && prev.change === entry.change &&
+          prev.at === entry.at && prev.price === entry.price) h.counts.duplicate++;
+      else if (prev || entry) {
+        group.set(key, null);
         h.counts.conflict++;
-        continue;
       }
-      seen.set(key, win.change);
-      values.get(h.days).push(win.change);
     }
   }
   base.credentialedRows = credentialedRows;
   for (const h of horizons) {
-    const arr = values.get(h.days);
+    const arr = [...values.get(h.days).values()].filter(Boolean).map(v => v.change);
     h.counts.observed = arr.length;
     h.samples = arr.length;
     h.zeroChange = arr.filter((v) => v === 0).length;

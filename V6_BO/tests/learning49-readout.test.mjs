@@ -49,3 +49,28 @@ test('fusion projection verifies the target, cohort denominator and the maturity
  for(const patch of [{target:'ztToday'},{asOf:Date.now()+60000},{ready:true},{audit:{...audit,pending:2}},
     {audit:{...audit,included:0,noFusion:1}},{audit:{...audit,otherTarget:null}}])assert.throws(()=>check(patch));
 });
+
+test('private preflight exposes only known missing input categories with consistent check times',()=>{
+ const checkedAt=Date.now()-100;
+ const result={schemaVersion:1,mode:'v6-learning-runtime-preflight',checkedAt,readOnly:true,researchOnly:true,
+  canTrade:false,productionWeightsChanged:false,productionReady:null,overall:'needs-data',
+  model:{status:'disabled',inferenceVerified:false},configuration:{status:'configured'}};
+ const check=(missingInputs,patch={})=>projectLearningRuntime({ok:true,result:{...result,
+  current:{status:'needs-data',missingInputs},...patch}},String);
+ assert.match(check(['picks','factors']).evidence.join(' '),/原始选股记录、信号时点因子/);
+ for(const missing of [['picks','picks'],['/private/file'],'history'])assert.throws(()=>check(missing),/回执/);
+ for(const patch of [{checkedAt:Date.now()+60000},{model:{...result.model,checkedAt:checkedAt-1}},
+  {lastRun:{checkTime:checkedAt+1}}])assert.throws(()=>check([],patch),/回执/);
+});
+
+test('C23 uses the learning audit denominator and never reports rejected counts',async()=>{
+ const {reviewCardFacts}=await import('../public/nova/review-card-facts.mjs');
+ const audit={total:3,invalid:0,voided:0,historical:1,posthoc:0,otherTarget:0,pending:1,retired:0,noFusion:0,included:1};
+ const report={target:'up3Next',asOf:Date.now(),audit,kind:'historical-event-frequency',calibrationCertified:false,
+  independentHoldout:false,ready:false,fusedN:1,rows:[{bucket:'55-64',rawN:1,rawRate:0,fusedN:1,fusedRate:0}]};
+ const facts=()=>reviewCardFacts('C23',{'/api/learn-fused':{ok:true,report}},{},{}).join(' ');
+ assert.match(facts(),/全部记录 3 条 · 融合入样 1 条/);
+ audit.included=99;
+ assert.match(facts(),/分母无法核对/);
+ assert.doesNotMatch(facts(),/99/);
+});

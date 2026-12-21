@@ -24,9 +24,18 @@ test('dated risk coverage preserves timestamps and refuses ineligible inputs',as
 
 test('card diagnostics keep incomplete risk and require the same account, symbol and permissions',async()=>{
   const {riskAuditReadout}=await import('../public/nova/risk-audit.mjs');
-  const raw={ok:true,result:{protocol:'fayo-risk-workbench-v1',account:{id:'pool'},generatedAt:now,selectedCode:'000001',
-    risks:[{id:'risk-1'}],summary:{status:'incomplete-evidence',unknown:1,actionable:0},readOnly:true,
-    canTrade:false,writesAccount:false,instance:{role:'primary'}}};
+  const {buildRiskWorkbench,filterRiskWorkbench}=require('../src/core/risk-workbench');
+  const full=buildRiskWorkbench({accountId:'pool',now,
+    market:{conflicts:[{code:'600000',status:'source-conflict',checkedAt:now}]}});
+  const raw={ok:true,result:filterRiskWorkbench(full,'000001')};
+  assert.equal(raw.result.summary.actionable,0);
+  assert.equal(raw.result.accountSummary.actionable,1);
+  assert.match(riskAuditReadout(raw,'000001').join(' '),/账户汇总 · 待处理 1 项.*暂无本股专属风险记录/);
+  const selected={ok:true,result:filterRiskWorkbench(full,'600000')};
+  assert.match(riskAuditReadout(selected,'600000').join(' '),/本股专属 · 待处理 1 项/);
+  for(const field of ['securitySummary','accountSummary']){
+    assert.deepEqual(riskAuditReadout({...raw,result:{...raw.result,[field]:null}},'000001'),[]);
+  }
   assert.ok(riskAuditReadout(raw,'000001').some(line=>line.includes('风险证据不完整')));
   assert.deepEqual(riskAuditReadout(raw,'000002'),[]);
   assert.deepEqual(riskAuditReadout({...raw,locked:true},'000001'),[]);

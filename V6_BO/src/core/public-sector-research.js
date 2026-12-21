@@ -82,7 +82,14 @@ function validateSnapshot(snapshot) {
         b.membershipFingerprint !== hash(b.members) || !time(b.membersObservedAt) || b.membersObservedAt < snapshot.startedAt || b.membersObservedAt > snapshot.retrievedAt)
         throw Error('完整成员身份或实际观测时间无效');
     } else if (b.members !== null) throw Error('不完整成员不能作为完整清单');
-    if (b.quoteAt !== null && (!time(b.quoteAt) || b.quoteAt > snapshot.retrievedAt || chinaDay(b.quoteAt) !== b.quoteDate)) throw Error('报价时点或实际日期无效');
+    // The quote must already exist at the catalogue receipt, even if the
+    // members/flow requests completed later in the same capture.
+    const observed = b.provenance?.quoteObservedAt;
+    if (b.quoteAt === null ? b.quoteDate !== null || b.changePct !== null :
+      !time(b.quoteAt) || b.quoteAt > snapshot.retrievedAt || chinaDay(b.quoteAt) !== b.quoteDate ||
+      observed != null && (!time(observed) || observed < snapshot.startedAt || observed > snapshot.retrievedAt || b.quoteAt > observed) ||
+      b.changePct !== null && (!Number.isFinite(b.changePct) || Math.abs(b.changePct) > 100))
+      throw Error('报价时点或实际日期无效');
     for (const row of b.flowHistory?.records || []) if (!time(row.knownAt) || row.knownAt < snapshot.startedAt || row.knownAt > snapshot.retrievedAt) throw Error('历史资金不能倒填可得时点');
   }
   const complete = snapshot.boards.length > 0 && snapshot.boards.every(b => b.membershipComplete && b.members?.length && b.name);

@@ -278,7 +278,7 @@ import { deriveFocusRoster } from './muse-focus-roster.mjs';
 import { normalizeStockCode } from './muse-code-normalize.mjs';
 import { runRoutedCoreChain } from './muse-source-core-bridge.mjs'; // 多源并行桥真进候选核心链调用
 import { redactText, stripSensitive } from './muse-wiring-sensitive.mjs';
-import {issuerNote,stockResearchLines} from './news-risk-receipt.mjs';
+import {issuerNote,stockResearchLines,historicalStudy} from './news-risk-receipt.mjs';
 import { payloadRejection, observationSimulated, simulatedMarker } from './muse-wiring-state.mjs';
 import { deriveCoreInputs } from './muse-core-chain.mjs'; // 核心链经多源桥 runRoutedCoreChain 调用
 import { linkFourDomainCore } from './muse-radar-review-paper-risk-core.mjs';
@@ -719,6 +719,7 @@ function errText(e) {
 
 // 统一只读请求：权限守卫（未知角色仅以 view 最小口径探 /api/state 等查看路由，
 // 编辑路由不发请求）+ 超时 + 401 清空 + 业务拒绝判定。服务端仍做真实身份校验。
+const historyOnly=Symbol('historyOnly');
 async function apiGet(route) {
   const requestIdentity = gen.identity;
   const probePath = route.split('?')[0];
@@ -760,6 +761,10 @@ async function apiGet(route) {
       if (parsed === null) throw new Error('接口未返回 JSON');
       data = parsed;
     } finally { clearTimeout(timer); }
+  }
+  if (probePath === '/api/analyze' && /^\/api\/analyze\?code=\d{6}$/.test(route)) {
+    const study=historicalStudy(data,route.slice(-6));
+    if(study)return {[historyOnly]:study};
   }
   if (probePath === '/api/state') data = historicalDisplay(projectStateRead(data).state);
   if (probePath === '/api/analyze' && data?.ok === true && !simulatedMarker(data)) {
@@ -1178,6 +1183,16 @@ async function selectStock(code, source) {
   if (!aRes.ok) {
     $('metaStock').innerHTML = '<span class="err">个股分析查询失败：' + escapeHtml(errText(aRes.e)) + '</span>';
     setStep(3, '', code + ' 查询失败');
+  } else if(aRes.d[historyOnly] && !snapshot && aRes.d[historyOnly].code===code) {
+    const study=aRes.d[historyOnly];
+    lastAnalyzePayload=null;lastAnalyzeCode=null;
+    $('metaStock').textContent=code+' · 历史研究截至 '+study.day+(study.provisional?'（盘后日线，来源未认证终值）':'')+'，无实时报价，十四条件未判定';
+    $('outStock').replaceChildren();
+    for(const line of study.lines){
+      const p=document.createElement('p');p.textContent=line;p.dataset.stockResearch=code;$('outStock').append(p);
+    }
+    $('outStock').append(issuerNote(apiGet,code,{day:study.day}));
+    setStep(3,'','历史回看');
   } else {
     const av = analyzeView(aRes.d, { code, date: day10(tradeDay) ?? undefined });
     fourteen = fourteenEvidenceView(aRes.d, { code });

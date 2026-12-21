@@ -1,3 +1,5 @@
+import {radarCardCheck} from './radar-card-check.mjs';
+import {projectLearningFusion} from './learning-readout.mjs';
 import {archiveMatches} from './observation-archive.mjs';
 import {checkedIndexClose} from './reference-index-read.mjs';
 import {labelFacts} from './close-labels.mjs';
@@ -167,6 +169,20 @@ export function reviewCardFacts(id,table,raw,{code,date,scan}){
   if(r?.empty===true&&r.pending===false&&!r.error)facts.push('没有已保存的回测报告，收益和胜率未知。');
  }
  if(id==='C23'){
+  // Same dated GET and selected cohort as C37. Never borrow strategy publications
+  // or raw learning rows to fill missing central freezes.
+  if(raw['/api/decision-center/pick-review'])facts.push(...radarCardCheck('C37',raw,{code,date}));
+  const fusion=table['/api/learn-fused'];
+  if(fusion?.report?.audit){
+   try{
+    const {report,issue}=projectLearningFusion(fusion);
+    const a=report.audit;
+    facts.push('次日最高涨幅至少 3% · 全部记录 '+a.total+' 条 · 融合入样 '+a.included+
+     ' 条 · 已回验但无融合值 '+a.noFusion+' 条 · 待回验 '+a.pending+' 条');
+    facts.push('历史 '+a.historical+' · 事后 '+a.posthoc+' · 其他目标 '+a.otherTarget+
+     ' · 作废、无效或旧量表 '+(a.voided+a.invalid+a.retired)+' · '+(issue||'历史频率，不代表独立样本外效果'));
+   }catch{facts.push('融合统计的目标、时点或样本分母无法核对。');}
+  }
   const labels=table['/api/learnall-status'];
   if(labels?.source==='dated-close-labels')facts.push(...labelFacts(labels,scan));
   const l=table['/api/learn-status'];

@@ -103,3 +103,32 @@ test('本页接线：secReview 五期限面+刷新按钮+留存/失效清理在�
   assert.match(html, /lastPickReview = null/); // 身份失效/派生失效清
   assert.doesNotMatch(html, /五期限绩效面与独立复盘页仍未接通/);
 });
+
+test('仅接纳本次截点内的精确提示时刻，非观察状态及对照样本不得计收益', () => {
+  const row = { code:'600000', role:'selected', ...cred(), windows:[win(1,2)] };
+  const end = Date.parse(row.firstSignalAt);
+  const read = (patch, asOf = end) => reviewHorizonPerformance(payload([{...row,...patch}],{asOf})).horizons[0];
+  assert.equal(read({firstSignalAt:end}).samples,1);
+  assert.equal(read({firstSignalAt:end+1}).samples,0);
+  for (const firstSignalAt of ['2026-12-17T15:59:59Z','2026-12-18','2026-12-18T09:00:00',1e27])
+    assert.equal(read({firstSignalAt}).samples,0);
+  for (const asOf of ['2026-13-40',null,1e27]) assert.equal(read({},asOf).samples,0);
+  assert.equal(read({role:'near'}).samples,0);
+  for (const status of ['withdrawn', 'unknown', undefined, 'pending-close']) {
+    const h=read({windows:[win(1,5,{status})]});
+    assert.equal(h.samples,0);
+    assert.equal(h.counts[status==='pending-close'?'pending':'unvaluable'],1);
+  }
+});
+
+test('同冻结记录提示价或撤回状态冲突时剔除整键，顺序无关',()=>{
+ const row={code:'600000',role:'selected',...cred(),windows:[win(1,5,{target:'2026-12-19'})]};
+ for(const patch of [{firstSignalPrice:12},{reviewPaths:[{days:1,target:'2026-12-19',status:'source-unavailable'}]}]){
+  const altered={...row,...patch};
+  for(const rows of [[row,altered],[altered,row]]){
+   const h=reviewHorizonPerformance(payload(rows)).horizons[0];
+   assert.equal(h.samples,0);
+   assert.equal(h.counts.conflict,1);
+  }
+ }
+});

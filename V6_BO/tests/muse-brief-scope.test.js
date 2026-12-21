@@ -825,9 +825,10 @@ test('candle readouts keep real zero, estimate, missing, conflict and exact lot 
  }
 });
 test('C07 and C38 share the authenticated watch readout, malformed lists are not empty subscriptions',async()=>{
+ const {validWatchList}=await import('../public/nova/account-write.mjs');
  const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
  const read=vm.runInNewContext(ui.slice(ui.indexOf('async function watchReadout('),ui.indexOf('async function mountPanel('))+';watchReadout',
-  {document:{createElement:()=>({})},valid:c=>/^\d{6}$/.test(c),num:String,kv:JSON.stringify,link:x=>x.code,stamp:String});
+  {validWatchList,document:{createElement:()=>({})},valid:c=>/^\d{6}$/.test(c),num:String,kv:JSON.stringify,link:x=>x.code,stamp:String});
  let calls=0,node;
  async function run(canEdit,packet,aborted=false){
   await read({append:n=>{node=n}},{canEdit,api:async()=>{calls++;return packet},signal:{aborted}});
@@ -1095,9 +1096,9 @@ test('a next-day display exposes only aligned historical rule inputs with no who
  assert.equal(show({},{currentQuote:{...q,receivedAt:later+1500}}),'缺收盘报价');
 });
 
-test('C06 shows the actual readonly receipt separately from flow status without echoing private or untrusted data',()=>{
+test('C06 shows the actual readonly receipt separately from flow status without echoing private or untrusted data',async()=>{
  const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
- const scope={card:(a,b,html)=>html,text:String,stamp:String,dateOf:v=>v,num:String,kv:()=>'',state:{sessionRole:'view'}};
+ const scope={stockResearchLines:(await import('../public/nova/news-risk-receipt.mjs')).stockResearchLines,card:(a,b,html)=>html,text:String,stamp:String,dateOf:v=>v,num:String,kv:()=>'',state:{sessionRole:'view'}};
  vm.runInNewContext(ui.slice(ui.indexOf('function analysisPanel('),ui.indexOf('let focusTurn=')),scope);
  const reason='模拟盘成交层属私密数据，只读（观看）权限不可查看',day='2026-12-17';
  const d={brief:{date:day},asOf:day,historyThrough:day,paperHidden:reason,flowWhy:'历史日线不混用当前资金流'};

@@ -8,6 +8,7 @@ class El {
  addEventListener(name,fn){this.listeners[name]=fn;}
  setAttribute(key,value){this[key]=value;}
  contains(){return false;}
+ querySelector(){return null;}
  querySelectorAll(){return [];}
  get firstElementChild(){return this.children.find(child=>child.tag!=="text");}
  insertBefore(node,before){this.children.splice(before==null?this.children.length:this.children.indexOf(before),0,node);}
@@ -90,7 +91,7 @@ test('viewer never requests private pools and cannot render private relay rows',
 });
 test('daily market review uses market state and original day, never private execution endpoint',async()=>{
  dom();const {renderDailyReview}=await api,ctx=context({review:{date:'20260102',items:[{code:'600001',name:'历史复盘票'}]}});const view=renderDailyReview(ctx);assert.match(text(view),/最近复盘 · 2026-01-02/);assert.match(text(view),/今天的报告尚未返回/);assert.match(text(view),/历史复盘票/);assert.equal(ctx.calls.length,0);
- ctx.state={};ctx.listeners[0]();assert.match(text(view),/今日复盘尚未生成/);assert.doesNotMatch(text(view),/历史复盘票/);ctx.controller.abort();
+ ctx.state={};for(const paint of ctx.listeners)paint();assert.match(text(view),/今日复盘尚未生成/);assert.doesNotMatch(text(view),/历史复盘票/);ctx.controller.abort();
 });
 test('more stocks and search do not require choosing strategy pools',async()=>{
  dom();const {renderAllOpportunities}=await api,ctx=context({pool:Array.from({length:30},(_,i)=>({code:String(600000+i),name:'测试候选'+i}))});const view=renderAllOpportunities(ctx);await tick();assert.doesNotMatch(text(view),/测试候选29/);

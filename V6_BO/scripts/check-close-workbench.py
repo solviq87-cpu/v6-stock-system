@@ -19,7 +19,7 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def launch(directory, quotes, observations, breadth, port, financial=False, *, intraday=False, integrated=False, measure_wash=False, restored=False, radar_input=False, research_preflight=False, issuer_read=False):
+def launch(directory, quotes, observations, breadth, port, financial=False, *, intraday=False, integrated=False, measure_wash=False, restored=False, radar_input=False, research_preflight=False, issuer_read=False, current_issuer=False):
     for name in ['public', 'src', 'config', 'scripts', 'strategies', 'server']:
         shutil.copytree(ROOT / name, directory / name)
     for source in [*ROOT.glob('*.js'), ROOT / 'package.json', ROOT / 'package-lock.json']:
@@ -78,6 +78,9 @@ def launch(directory, quotes, observations, breadth, port, financial=False, *, i
             assert code.count(signature)==1
             code=code.replace(signature, signature+"require('node:fs').appendFileSync('wash-events', '"+event+";');")
         source.write_text(code)
+    if current_issuer:
+        assert measure_wash and not issuer_read and env['V6_ISOLATED_BOOT_SMOKE']=='1'
+        env['V6_PUBLIC_ISSUER_READ']='1'
     if issuer_read:
         assert measure_wash and env['V6_ISOLATED_BOOT_SMOKE']=='1' and directory.resolve()!=ROOT.resolve()
         env['V6_PUBLIC_ISSUER_READ']='1'
@@ -86,6 +89,7 @@ def launch(directory, quotes, observations, breadth, port, financial=False, *, i
         marker='function marketDisplaySession(now=Date.now()) {'
         assert source.read_text().count(marker)==1
         source.write_text(source.read_text().replace(marker,marker+' now=1797768000000;'))
+    if issuer_read or current_issuer:
         # Count real public adapter entries only. No quote, source or clock substitution.
         with (directory/'src/research/issuer-public-facts.js').open('a') as stream:
             stream.write("""

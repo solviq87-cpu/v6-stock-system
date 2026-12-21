@@ -389,6 +389,22 @@ function reviewDay({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeri
  // A matching decision ID in an outcomes file cannot certify copied prices,
  // fees or a future/manual fill. Later corrections do not rewrite this prefix.
  const executionAsOf=save?now:clock(latest?.recordedAt)?latest.recordedAt:now;
+ // C23 and C37 read the isolated central view. It still has to revoke
+ // results whose original source was withdrawn after the saved outcome.
+ // Load at most one bounded history prefix, only for mature selections.
+ let centralEvents;
+ function checkCentral(row,sessions){
+  if(centralEvents===undefined){
+   try{
+    if(workspaceRoot)history??=store.readEvents(workspaceRoot,{asOf:now});
+    centralEvents=history?eventsBySource(history):null;
+   }catch{centralEvents=null;}
+  }
+  const events=centralEvents?.get(JSON.stringify([row.code,row.source]))||[];
+  const checked=researchWindows(row,day,sessions,events,now,indexSeries,
+   {bounded:centralEvents!==null,includePath:true});
+  return {...row,reviewPaths:checked.map(reviewPathStatus)};
+ }
  const fills=!centralOnly&&first.size&&(save||latest)?readExecutionSources({manualRoot,executionRoot,day,now:executionAsOf}):{};
  const rows=[...first.values()].map(row=>{
   let exchange;try{exchange=symbolExchange(row.code);}catch{exchange='unknown';}
@@ -434,7 +450,11 @@ function reviewDay({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeri
    return {...w,benchmark:benchmark.closingIndex(row.benchmarkAnchor,w.target,indexSeries,now,saved?.target===w.target?saved?.benchmark:undefined)};
 
   });
-  if(centralOnly)return {...row,windows};
+  if(centralOnly){
+   const original={...row,windows};
+   return !save&&row.role==='selected'&&windows.some(w=>w.status==='observed')?
+    checkCentral(original,sessions):original;
+  }
   const stored=latest?.data.scenarios?.find(item=>item.freezeHash===row.freezeHash&&item.code===row.code);
   if(save&&new Date(day).getUTCDay()===5&&sessions[1]&&!openingByDay.has(sessions[1]))
    openingByDay.set(sessions[1],openingArchive(auctionRoot,sessions[1]));
@@ -504,6 +524,18 @@ function researchWindows(row,day,sessions,events,now,indexSeries,{bounded,includ
  });
 }
 
+function eventsBySource(history){
+ const bySource=new Map();
+ for(const event of history){
+  const key=JSON.stringify([event.data?.symbol,event.data?.provider]),group=bySource.get(key)||[];
+  group.push(event);bySource.set(key,group);
+ }
+ return bySource;
+}
+function reviewPathStatus(w){
+ return w.path||{days:w.days,target:w.target,
+  status:w.status==='observed'?'invalid-return':w.status,issueDay:w.windowIssueDate||null};
+}
 // Read the original journals in this same private worker. No new scheduler,
 // outcome store or promotion path is created. A fixed calendar window includes
 // days with missing freezes, so successful days cannot define the denominator.
@@ -534,7 +566,7 @@ function readPickReviewResearch(options={}){
  const rowBudget=60*readWindowSessions;
  let history=[],sourceStatus='available',checkedRows=0;
  try{history=snapshot.history();}catch{sourceStatus='unavailable';}
- const bySource=new Map();for(const event of history){const key=JSON.stringify([event.data?.symbol,event.data?.provider]),group=bySource.get(key)||[];group.push(event);bySource.set(key,group);}
+ const bySource=eventsBySource(history);
  const calendars=new Map();
  for(const day of expectedDays){
   let review;try{review=day===result.day?result:reviewDay({...options,day,now,save:false,includeAccountReview:false},snapshot);}
@@ -559,8 +591,7 @@ function readPickReviewResearch(options={}){
    if(day===result.day){
     const first=savedWindow(windows,1);
     row.nextSession=require('./pick-close-scorecard').nextSessionComparison(row,day,first,events,now);
-    row.reviewPaths=windows.map(w=>w.path||{days:w.days,target:w.target,
-     status:w.status==='observed'?'invalid-return':w.status,issueDay:w.windowIssueDate||null});
+    row.reviewPaths=windows.map(reviewPathStatus);
    }
    current.rows.push({...row,windows});
   }

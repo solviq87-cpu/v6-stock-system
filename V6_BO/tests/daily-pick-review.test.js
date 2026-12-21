@@ -687,3 +687,31 @@ test('changed coverage evidence is frozen once through both scheduler and journa
  assert.deepEqual(coverageGapText({...review,asOf:at}),[]);
  assert.deepEqual(coverageGapText({...review,asOf:tickAt}).slice(1),b.reasons);
 });
+
+test('C23 and C37 share original central rows, hide subsequently withdrawn prices and never rewrite the receipt',async t=>{
+ const cfg=setup(t),code='600000',date=day,pick='/api/decision-center/pick-review';
+ const {runWorkspaceJob}=require('../src/server/research-workspace-job');
+ const {radarCardCheck}=await import('../public/nova/radar-card-check.mjs');
+ const {reviewCardFacts}=await import('../public/nova/review-card-facts.mjs');
+ const {hash}=freezeBoard(cfg.root,board(),{now:at,authorize});
+ observe(cfg.workspaceRoot,{close:10.5});
+ const saved=dailyReview({...cfg,now:after+100,save:true});
+ async function check(now){
+  const reply=await runWorkspaceJob({action:'daily-pick-read',day,now,root:cfg.root,workspaceRoot:cfg.workspaceRoot,centralOnly:true});
+  assert.equal(reply.ok,true,reply.error);
+  const raw={[pick]:reply},options={code,date};
+  const facts=radarCardCheck('C37',raw,options);
+  assert.deepEqual(reviewCardFacts('C23',raw,raw,options),facts);
+  assert.equal(reply.result.reviewHash,saved.reviewHash);
+  return facts.join(' ');
+ }
+ const before=await check(after+150);
+ assert.match(before,/600000.*原参考价 10\.00 元/);
+ assert.ok(before.includes(hash));
+ assert.match(before,/T\+1 2026-11-23 相对冻结价 5\.00%.*T\+3 .*T\+5 .*T\+10 .*T\+20 /);
+ observe(cfg.workspaceRoot,{close:10.5,withdrawn:true},after+200);
+ const withdrawn=await check(after+250);
+ assert.doesNotMatch(withdrawn,/5\.00%|已回验 1 只/);
+ assert.match(withdrawn,/已回验 0 只.*未知 1 只.*T\+1 2026-11-23 原始日线证据无效/);
+ assert.equal(await check(after+150),before);
+});

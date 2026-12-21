@@ -194,10 +194,10 @@ function summarizeReceiptTiming(rows){
   publicationToFirstLocalReceipt:stats(receipts),publicationToOriginalJournalRecord:stats(durable),
   policyClassificationCertified:false,externallyTimestampCertified:false,realTimeDetectionCertified:false};
 }
-function query(root=ROOT,{symbol=null,limit=50,now=Date.now()}={}){
+function query(root=ROOT,{symbol=null,limit=50,now=Date.now(),holdingSymbols=null}={}){
  if(symbol!==null&&(typeof symbol!=='string'||!/^\d{6}$/.test(symbol))||!Number.isSafeInteger(limit)||limit<1||limit>200)throw Error('INVALID_NEWS_QUERY');
  // Keep current and historical reads on the same verified event-chain projection.
- const {asOf,offset,limit:pageLimit,nextOffset,...result}=queryAt(root,{symbol,limit,asOf:now,now});
+ const {asOf,offset,limit:pageLimit,nextOffset,...result}=queryAt(root,{symbol,limit,asOf:now,now,holdingSymbols});
  return result;
 }
 // Eastmoney wall-clock strings have China timezone, never host-local timezone.
@@ -281,7 +281,7 @@ function captureProviderBatch(root=ROOT,raw,{now=Date.now()}={}){
 // Explicit history query: validate the full original chain at the actual read
 // clock, then select only events recorded at/before the requested cutoff.
 // A removed-security revision belongs to the same event, never today's state.
-function queryAt(root=ROOT,{symbol=null,limit=50,offset=0,asOf=Date.now(),now=Date.now()}={}){
+function queryAt(root=ROOT,{symbol=null,limit=50,offset=0,asOf=Date.now(),now=Date.now(),holdingSymbols=null}={}){
  if(symbol!==null&&(typeof symbol!=='string'||!/^\d{6}$/.test(symbol))||!Number.isSafeInteger(limit)||limit<1||limit>200||
     !Number.isSafeInteger(offset)||offset<0||offset>MAX_EVENTS||!timestamp(asOf)||!timestamp(now)||asOf>now)
   throw Error('INVALID_NEWS_HISTORY_QUERY');
@@ -312,6 +312,17 @@ function queryAt(root=ROOT,{symbol=null,limit=50,offset=0,asOf=Date.now(),now=Da
  const eligibleStatements=current.filter(e=>e.eligibleForResearchSupport).length;
  const contentCoverage={eligibleStatements,distinctExactTexts:groups.size,
   duplicateStatements:eligibleStatements-groups.size,independentSourcesVerified:false};
+ // The private risk reader needs a separate bounded view of held issuers.
+ // Resolve revisions first: an older association must not survive removal.
+ // Keep the ordinary page, summary, attention and pagination unchanged.
+ let holdingWindow;
+ if(holdingSymbols!==null){
+  if(symbol!==null||offset!==0||!Array.isArray(holdingSymbols)||holdingSymbols.length>MAX_EVENTS||
+    Array.from(holdingSymbols).some(code=>typeof code!=='string'||!/^\d{6}$/.test(code)))throw Error('INVALID_HOLDING_NEWS_SCOPE');
+  const held=new Set(holdingSymbols);
+  const matches=current.filter(row=>row.evidence.securities.some(code=>held.has(code)));
+  holdingWindow={total:matches.length,rows:matches.slice(-Math.min(limit,50)).reverse()};
+ }
  const selectedRows=rows.slice().reverse().slice(offset,offset+limit);
  for(const row of selectedRows){
   if(row.current&&row.associated&&row.evidence.kind==='original'&&
@@ -330,7 +341,7 @@ function queryAt(root=ROOT,{symbol=null,limit=50,offset=0,asOf=Date.now(),now=Da
   }
  }
  return {schemaVersion:1,mode:'news-evidence-readonly',asOf,total:rows.length,offset,limit,contentCoverage,
-   nextOffset:offset+limit<rows.length?offset+limit:null,rows:selectedRows,attention:projectNewsAttention(all,{asOf,symbol}),receiptTiming:summarizeReceiptTiming(rows),
+   nextOffset:offset+limit<rows.length?offset+limit:null,rows:selectedRows,...(holdingWindow?{holdingWindow}:{}),attention:projectNewsAttention(all,{asOf,symbol}),receiptTiming:summarizeReceiptTiming(rows),
    summary:{totalRevisions:rows.length,currentEvents:current.length,retractedEvents:current.filter(e=>e.supportStatus==='retracted').length,
    eligibleForResearchSupport:current.filter(e=>e.eligibleForResearchSupport).length,unknownEvents:current.filter(e=>e.supportStatus==='unknown').length},
    headHash:all.at(-1)?.eventHash||null,readonly:true,...FLAGS};

@@ -382,13 +382,31 @@ export function createPushHistoryReader({read,active=()=>true,onChange=()=>{}}){
 
 // The list and the plan review are separate original reads. A list row by
 // itself cannot establish either a trigger price or a current observation.
+export function planReceiptId(row){
+ const ref=row?.extra?.planNotice;
+ const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+ return ref&&[ref.deliveryId,ref.observationId,ref.alertId,ref.accountEpoch].every(hash)&&
+   typeof ref.code==='string'&&/^\d{6}$/.test(ref.code)&&['stop','entry','target'].includes(ref.kind)&&
+   Number.isSafeInteger(ref.quoteAt)&&ref.quoteAt>0&&Array.isArray(row.extra.signalRefs)&&
+   row.extra.signalRefs.some(s=>s?.code===ref.code&&s.ts===ref.quoteAt&&s.signalId===ref.alertId&&s.type==='plan-'+ref.kind)
+    ?ref.deliveryId:null;
+}
+
+// Retain every row returned by the server. Neither the status text nor a
+// successful HTTP response proves that a message reached the recipient.
+export function projectReceiptList(data){
+ if(!validHistoryResponse(data))return null;
+ return data.log.map(raw=>{
+  const view=projectPushLogReadout(raw);
+  const st=({accepted:'ok',failed:'fail',queued:'queue',blocked:'fail','not-sent':'fail'})[view.category]||'unknown';
+  return {raw,st,stText:view.label,recordedAt:view.recordedAt,noticeId:planReceiptId(raw)};
+ });
+}
+
 export function checkedNoticeReview(reply,row){
  const ref=row?.extra?.planNotice,r=reply?.result,old=r?.original;
  const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
- if(reply?.ok!==true||!ref||![ref.deliveryId,ref.observationId,ref.alertId,ref.accountEpoch].every(hash)||
-    reply.deliveryId!==ref.deliveryId||!/^\d{6}$/.test(ref.code)||!['stop','entry','target'].includes(ref.kind)||
-    !Number.isSafeInteger(ref.quoteAt)||ref.quoteAt<=0||!Array.isArray(row.extra.signalRefs)||
-    !row.extra.signalRefs.some(s=>s?.code===ref.code&&s.ts===ref.quoteAt&&s.signalId===ref.alertId&&s.type==='plan-'+ref.kind)||
+ if(reply?.ok!==true||!planReceiptId(row)||reply.deliveryId!==ref.deliveryId||
     !Number.isSafeInteger(r?.checkedAt)||r.checkedAt<ref.quoteAt||r.canTrade!==false||r.accountMutated!==false||
     typeof r.reason!=='string'||!r.reason.trim())throw Error('投递凭据或复核范围不符，未展示计划。');
  if(old==null){

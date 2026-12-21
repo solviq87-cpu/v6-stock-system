@@ -150,16 +150,27 @@ export function arMinutes(h,{signal,reviewScope,minuteArchive:a},dateTime){
 }
 
 export function arFollowup(h,row,f,dateTime,detail=false){
-  if(!f||f.reason==='opening-required')return null;
-  const caption={'print-unreadable':'逐笔留档不可读','print-conflict':'逐笔成交待核对','duplicate':'同批证券重复','before-record':'报价未晚于竞价留档',
+  if(!f)return null;
+  const caption={'opening-required':'缺可核对的开盘价或09:25成交留档','print-unreadable':'逐笔留档不可读','print-conflict':'逐笔成交待核对','duplicate':'同批证券重复','before-record':'报价未晚于竞价留档',
    'basis-conflict':'开盘价或昨收口径冲突','same-day-required':'缺少同日行情批次'};
   if(f.status!=='historical-observation')return h('p',{},'开盘后观察待核 · '+(caption[f.reason]||'缺同源同口径连续竞价报价'));
-  const e=row.auctionSignalEvidence,print=f.matchedPrint;
+  const e=row?.auctionSignalEvidence,print=f.matchedPrint;
+  const openAt=Date.parse(f.day+'T09:30:00+08:00');
+  const gap=(f.open/f.preClose-1)*100,change=(f.price/f.open-1)*100;
+  const session=stamp=>stamp>=openAt&&stamp<openAt+7200000?1:
+    stamp>=openAt+12600000&&stamp<openAt+19620000?2:0;
   const opening=print?[1,2].includes(e?.phase)&&f.source==='tencent'&&print.source==='腾讯逐笔成交与当日分时'&&
     f.open===print.price&&print.quoteAt===Date.parse(f.day+'T09:25:00+08:00')&&
-    Number.isSafeInteger(print.knownAt)&&print.knownAt>=print.quoteAt:
+    Number.isSafeInteger(print.knownAt)&&print.knownAt>=print.quoteAt&&print.knownAt<openAt+52200000&&
+    Number.isSafeInteger(print.lots)&&print.lots>0&&Number.isSafeInteger(print.amountYuan)&&print.amountYuan>0&&
+    Math.abs(print.amountYuan-print.lots*100*f.open)<=100*f.open&&Math.round(gap*100)/100===print.openPct:
     e?.phase===3&&f.open===e.price&&f.source===e.source;
-  if(f.code!==row.code||f.day?.replaceAll('-','')!==row.date.replaceAll('-','')||
+  if(!row||!/^\d{6}$/.test(row.code)||typeof row.date!=='string'||typeof f.day!=='string'||
+     f.code!==row.code||f.day.replaceAll('-','')!==row.date.replaceAll('-','')||
+     !Number.isFinite(openAt)||!session(f.quoteAt)||session(f.quoteAt)!==session(f.publishedAt)||
+     row.ticks?.preClose!=null&&row.ticks.preClose!==f.preClose||
+     +gap.toFixed(6)!==f.openingGapPct||+change.toFixed(6)!==f.fromOpenPct||
+     (f.price<f.open?'below':f.price>f.open?'above':'flat')!==f.direction||
      !opening||f.availableAt!==Math.max(f.publishedAt,print?.knownAt??0)||f.availableAt>Date.now()||f.priceBasis!=='unadjusted'||
      ![f.price,f.open,f.preClose].every(x=>Number.isFinite(x)&&x>0)||
      ![f.openingGapPct,f.fromOpenPct].every(Number.isFinite)||
@@ -167,10 +178,17 @@ export function arFollowup(h,row,f,dateTime,detail=false){
      !(e.recordedAt<f.quoteAt&&f.quoteAt<=f.receivedAt&&f.receivedAt<=f.publishedAt&&f.publishedAt<=Date.now())||
      !/^[a-f0-9]{64}$/.test(f.snapshotVersion)||f.canNotify!==false||f.canTrade!==false||f.researchOnly!==true)
     return h('p',{},'开盘后观察与竞价留档不符');
+  // Wall time from 09:30 is descriptive, never an execution or hit window.
+  const seconds=Math.floor((f.quoteAt-openAt)/1000);
+  const elapsed=Math.floor(seconds/60)+'分'+seconds%60+'秒';
+  const observation=f.open>f.preClose&&f.price<f.open?
+    f.price<f.preClose?'高开后低于昨收':f.price===f.preClose?'高开后回到昨收':'高开后回落，仍高于昨收':
+    f.price<f.open?'低于开盘价':f.price>f.open?'高于开盘价':'与开盘价持平';
   return h('div',{'data-auction-followup':f.code},
     print&&h('p',{},'09:25 成交 '+print.price+' 元 · 逐笔取得 '+dateTime(print.knownAt)),
     print&&detail&&h('p',{},print.source+' · '+print.lots+' 手 · '+print.amountYuan+' 元 · 合并可知 '+dateTime(f.availableAt)),
     h('p',{},'历史观察 · '+dateTime(f.quoteAt)+' · '+f.price+' 元 · 较开盘 '+f.fromOpenPct.toFixed(2)+'%'),
+    detail&&h('p',{},'距09:30已过'+elapsed+' · '+observation+' · 较昨收 '+((f.price/f.preClose-1)*100).toFixed(2)+'%'),
     detail&&h('p',{},'昨收 '+f.preClose+' 元 · 开盘 '+f.open+' 元 · 开盘涨跌幅 '+f.openingGapPct.toFixed(2)+'%'),
     detail&&h('p',{},f.source+' 不复权 · 接收 '+dateTime(f.receivedAt)+' · 快照 '+dateTime(f.publishedAt)+' · '+f.snapshotVersion.slice(0,12)),
     detail&&h('p',{},'仅比较单个观察点与开盘价，未判定信号失效或实际收益。'));

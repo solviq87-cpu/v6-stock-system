@@ -49,7 +49,7 @@ def verify(browser,base,password,root):
         assert result['position']['box']['upper']==max(r['high'] for r in raw[-21:-1])
         host.locator('[data-issuer-version] summary').click()
         expect(host).to_contain_text(receipt['conclusion'])
-        links=host.locator('[data-issuer-version] a')
+        links=host.locator('[data-issuer-version] p:not([data-issuer-excerpt]) a')
         assert links.count()==len(receipt['items'])>0
         for i,item in enumerate(receipt['items']):
             assert links.nth(i).get_attribute('href')==item['url'] and item['title'] in links.nth(i).inner_text()
@@ -66,7 +66,7 @@ def verify(browser,base,password,root):
         expect(shared.locator('[data-issuer-version]')).to_have_attribute('data-issuer-version',results[0]['version'],timeout=120000)
         shared.locator('summary').first.click()
         shared.locator('[data-issuer-version] summary').click()
-        expect(shared.locator('[data-issuer-version] a').first).to_have_attribute('href',results[0]['first']['url'])
+        expect(shared.locator('[data-issuer-version] p:not([data-issuer-excerpt]) a').first).to_have_attribute('href',results[0]['first']['url'])
         print(card,'verified',flush=True)
     assert issuerReads==['600884'],issuerReads
     with editor.expect_response(lambda r:'/api/analyze?view=issuer' in r.url,timeout=8000) as refresh:

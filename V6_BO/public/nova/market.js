@@ -6,7 +6,7 @@ import {computeOscillators} from './muse-oscillators.mjs';
 import {stockCloseBinding,closeStockUrl,checkCloseStock,checkStockMarks} from './stock-close-binding.mjs';
 import {createPoolEvidence,originalRules,ruleCard} from './pool-evidence.mjs';
 import {mountFourteen} from './close-fourteen.mjs';
-import {digestUrl,digestFacts,bindScan,quantResearchClock,matchScopeText,reconciledQuantStages,completeQuantInputs,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,sectorFacts,scanFacts,scanOmissionFacts} from './close-scan-panel.mjs';
+import {checkedPage,closeUrl,digestUrl,digestFacts,bindScan,quantResearchClock,matchScopeText,reconciledQuantStages,completeQuantInputs,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,sectorFacts,scanFacts,scanOmissionFacts} from './close-scan-panel.mjs';
 import {writeWatch,validWatchList} from './account-write.mjs';
 import {SCAN_STAGE_LABELS as stages} from './producer-review-contract.mjs';
 import {historicalCandleChart as chart} from './historical-candle-chart.mjs';
@@ -96,10 +96,10 @@ function independentQuote(state,code){
 }
 export function independentCardQuote(state,row,now=Date.now()){
  const shared=independentQuote(state,row?.code),batch=row?.currentCardObservation;
+ if(state?.marketClock?.trading===false||state?.trading===false||state?.closeSession||state?.isSnapshot||state?.dashboard?.isSnapshot)return null;
  if(!batch)return shared;
  const {publishedAt,quote,snapshotVersion}=batch,dashboard=state?.dashboard;
  if(!Number.isSafeInteger(publishedAt)||publishedAt<=0||publishedAt>now||!/^[a-f0-9]{64}$/.test(snapshotVersion||''))return shared;
- if(state?.marketClock?.trading===false||state?.closeSession)return null;
  // A newer shared generation invalidates cached overlays, even when the
  // symbol has disappeared from its selected rows or now has no eligible quote.
  const sharedAt=dashboard?.observedAt??shared?.publishedAt;
@@ -109,7 +109,8 @@ export function independentCardQuote(state,row,now=Date.now()){
  // A newer generation can revoke a price, never roll its timestamp back.
  if(usable&&shared&&Number.isSafeInteger(shared.quoteAt)&&Number.isSafeInteger(quote.quoteAt)&&
     shared.tradeDate===quote.tradeDate&&shared.priceBasis===quote.priceBasis){
-  if(shared.quoteAt===quote.quoteAt&&shared.quoteSource!==quote.quoteSource&&shared.price!==quote.price)
+  if(shared.quoteAt===quote.quoteAt&&(shared.price!==quote.price||
+      shared.pct!=null&&quote.pct!=null&&shared.pct!==quote.pct))
    return {code:row.code,quoteSourceConflict:true,observations:[shared,quote]};
   if(sharedAt>publishedAt&&shared.quoteAt<quote.quoteAt)return null;
   if(sharedAt<publishedAt&&shared.quoteAt>quote.quoteAt)return shared;
@@ -162,6 +163,10 @@ export function independentCardBaseQuote(state,row,now=Date.now()){
  const quote=useShared?shared:local,prior=useShared?local:shared,current=independentCardQuote(state,row,now);
  if(!quote||current?.quoteSourceConflict===true||prior&&(prior.quoteAt>quote.quoteAt||disagreement(prior,quote))||
     current&&(disagreement(current,quote)||current.publishedAt===quote.publishedAt&&!sameQuote(current,quote)))return null;
+ const at=quoteAt(row);
+ if(Number.isSafeInteger(at)&&(at>quote.quoteAt||at===quote.quoteAt&&
+    !['qfq','hfq'].includes(row.priceBasis)&&(Number.isFinite(row.price)&&row.price!==quote.price||
+     Number.isFinite(row.pct)&&Number.isFinite(quote.pct)&&row.pct!==quote.pct)))return null;
  return {quote,expiresAt:Math.min(quote.quoteAt+600001,close)};
 }
 export function stockPriceReadout(row,ctx,showBase=true){
@@ -1121,6 +1126,21 @@ export function verifiedEmptyPool(data,key,archive){
   coverage.stockSnapshotAt<=data.asOf&&Number.isSafeInteger(data.asOf)&&data.asOf<8e15&&
   [coverage.stockSnapshotAt,data.asOf].every(at=>new Date(at+28800000).toISOString().slice(0,10)===archive.day);
 }
+// The publisher may retain a longer top list than the one sent to this
+// reader. Its count describes that list, never the entire screened universe.
+export function poolReportedCount(data,key,archive){
+ const {count,items}=data;
+ if(!archive?.day||archive.state==='date-conflict'||data.freezeUnavailable||data.ok===false||data.error||
+    data.locked||data.stale||data.conflict||data.withdrawn||!Number.isSafeInteger(count)||count<0||
+    !Array.isArray(items)||count<items.length||count>0&&!items.length)return null;
+ if(!count)return verifiedEmptyPool(data,key,archive)?0:null;
+ if(new Set(items.map(r=>r?.code)).size!==items.length||items.some(r=>typeof r?.code!=='string'||!/^\d{6}$/.test(r.code)||
+    r.conflict||r.quoteSourceConflict||r.sourceConflict||r.withdrawn||r.retracted||
+    [r.tradeDate,r.poolDay,r.sourceTradeDate].some(d=>d!=null&&poolArchiveDate(d)!==archive.day)))return null;
+ const matched=key==='wash'?data.washCoverage?.matched:data.momentumScope?.qualified;
+ if(matched!=null&&(!Number.isSafeInteger(matched)||matched<count))return null;
+ return count;
+}
 // Only a completed, balanced diagnostic may explain an unavailable pool.
 // It cannot supply any candidate, certify a zero, or authorize a trade.
 const momentumFields={pct:'涨跌幅',speed:'原生涨速',turnover:'换手率',amount:'成交额',floatCap:'流通市值'};
@@ -1655,19 +1675,15 @@ export function renderOpportunities(route,ctx) {
      checkMatchPage(data,append?current.length:0);
      if(append)data=aggregateNextPage(matchReceipt,data);
     }
-    const sameSnapshot=matches&&!append&&sameScan(matchReceipt,data);
+    if(matches&&!append&&data.ok===true)data=retainMatchPages(data,matchReceipt);
     const incoming=unique(rowsFrom(data.items||data)).map(row=>active[0]==='preseal'?{
      ...row,presealEvent:true,selectionWhy:presealEventText(row),
      selectionRisk:(data.sourceRecheckPending?'保留记录待复核。':'')+
       (row.priorAt?'首次封板早于或等于留档时间的记录不计入提前发现。':'没有可确认的首封前记录，不计入提前发现。')+'不代表可成交。'
     }:data.forwardTracking&&!row.forwardTracking?{...row,forwardTracking:data.forwardTracking}:row);
-    // A refresh of the immutable first page must not discard a user's later pages.
-    const retainPages=!append&&sameSnapshot&&current.length>incoming.length;
-    if(matches&&!retainPages)matchReceipt=data.ok===true?data:null;
-    if(!retainPages){
-     current=append&&!matches?unique([...current,...incoming]):incoming;
-     cursor=data.nextCursor||'';loadMore.hidden=!data.hasMore;
-    }
+    if(matches)matchReceipt=data.ok===true?data:null;
+    current=append&&!matches?unique([...current,...incoming]):incoming;
+    cursor=data.nextCursor||'';loadMore.hidden=!data.hasMore;
    }
    if(ctx.signal.aborted||turn!==loadGeneration)return;
    strategyIssue='';status.className='fy-note';
@@ -1758,8 +1774,9 @@ export function renderOpportunities(route,ctx) {
    if(executablePool){
     const scope=['all','main','gem'].includes(data.board)?({all:'全部市场',main:'主板',gem:'创业板'})[data.board]:'未核实';
     const flag=v=>v===true?'是':v===false?'否':'未知';
-    const total=Number.isSafeInteger(data.count)&&data.count>=current.length&&(data.count>0||completeEmpty)&&!data.freezeUnavailable
-     &&archiveState!=='date-conflict'?data.count+' 只':'待核验';
+    const reported=['intraday','wash'].includes(active[0])?poolReportedCount(data,active[0],archive):data.count;
+    const total=Number.isSafeInteger(reported)&&reported>=current.length&&(reported>0||completeEmpty)&&!data.freezeUnavailable
+     &&archiveState!=='date-conflict'?reported+' 只':'待核验';
     summaryView.append(h('details',{class:'fy-details','data-pool-receipt':active[0]},
      h('summary',{},(recalculate?'主动重算':'读取结果')+' · '+scope+' · '+(day||'交易日待核验')),
      data.auctionEvidence?.capturedAt&&h('p',{},'竞价观察 '+dateTime(data.auctionEvidence.capturedAt)+' · '+
@@ -2110,6 +2127,7 @@ export function checkMatchPage(data,offset){
 function sameScan(previous,next){
  return !!previous?.snapshotId&&['source','scope','kind','snapshotId','snapshotDay','asOf','totalScanned','totalStocks',
   'totalSignals','matchListComplete','completeForScope','limit'].every(key=>previous[key]===next[key])&&
+  JSON.stringify(previous.coverage)===JSON.stringify(next.coverage)&&
   JSON.stringify(previous.scanCoverage)===JSON.stringify(next.scanCoverage)&&
   JSON.stringify(previous.scan?.ruleCoverage)===JSON.stringify(next.scan?.ruleCoverage);
 }
@@ -2122,6 +2140,52 @@ export function aggregateNextPage(previous,next){
   throw Error('分页数量或证券代码不符；保留上一页');
  checkRuleWindow(next,items);
  return {...next,items};
+}
+
+// The immutable live list and the independent close reconstruction use
+// different cursor formats. Only fall back when the original publisher said
+// not-ready, never on an error or when a retained list is available.
+export function poolMatchFirst(state,data,previous){
+ const review=state?.reviewSession;
+ if(state?.closeSession?.archiveOnlyRead===true&&data?.ok===false&&data.status==='not-ready'&&
+    data.scope==='quant-picks-six-rules'&&review?.matchesArchiveAvailable===false&&
+    review.historicalOnly===true&&review.canTrade===false&&review.canNotify===false&&
+    review.tradeDate===state.closeSession.day&&review.cards?.matches)data=review.cards.matches;
+ requirePoolReady(data);
+ if(data.source==='dated-close-scan'){
+  const meta=matchedCloseMarket(state);
+  if(!meta||meta.day!==state.closeSession?.day||!closeUrl('/api/v6/matches',state,meta.day))
+   throw Error('收盘复算与市场批次不符');
+  checkedPage('/api/v6/matches',meta,data,0);
+ }else checkMatchPage(data,0);
+ return retainMatchPages(data,previous);
+}
+function retainMatchPages(data,previous){
+ if(!sameScan(previous,data)||previous.items.length<=data.items.length)return data;
+ // Original input clocks, prices and the rule hits must agree before reusing
+ // a previous tail. Never replace today's volume-at-read with the old copy.
+ const identity=r=>[r.code,r.quoteAt,r.receivedAt,r.price,r.pct,r.quoteSource,r.hit];
+ if(data.items.some((r,i)=>JSON.stringify(identity(r))!==JSON.stringify(identity(previous.items[i]))))
+  throw Error('同批次首屏证券或原始证据冲突');
+ return {...previous,items:[...data.items,...previous.items.slice(data.items.length)]};
+}
+export function poolMatchUrl(state,previous){
+ const path='/api/v6/matches';
+ if(previous.source!=='dated-close-scan')return path+'?limit=50&cursor='+encodeURIComponent(previous.nextCursor);
+ const meta=matchedCloseMarket(state);
+ const url=meta?.snapshotId===previous.snapshotId&&closeUrl(path,state,previous.snapshotDay,previous.nextCursor);
+ if(!url)throw Error('原收盘批次已变化，请重新读取');
+ return url;
+}
+export function poolMatchAppend(state,previous,next){
+ requirePoolReady(next);
+ if(previous.source==='dated-close-scan'){
+  const meta=matchedCloseMarket(state);
+  if(!meta||meta.day!==state.closeSession?.day||meta.snapshotId!==previous.snapshotId)
+   throw Error('原收盘批次已变化，请重新读取');
+  checkedPage('/api/v6/matches',meta,next,previous.items.length);
+ }else checkMatchPage(next,previous.items.length);
+ return aggregateNextPage(previous,next);
 }
 
 export function renderAllOpportunities(ctx) {
@@ -2228,7 +2292,6 @@ export function renderAllOpportunities(ctx) {
  async function readAggregatePool(pool,{cursor='',previous=null,close=false}={}){
   if(close){
    const state=ctx.state||{},meta=matchedCloseMarket(state);
-   const {closeUrl,checkedPage}=await import('./close-scan-panel.mjs');
    const url=closeUrl(pool[3],state,meta?.day,cursor);
    if(!url||previous&&previous.snapshotId!==meta.snapshotId)throw Error('原收盘批次已变化，请重新读取');
    const data=await ctx.api(url,{signal:ctx.signal,timeoutMs:60000});
@@ -2284,7 +2347,7 @@ export function renderAllOpportunities(ctx) {
    }else if(unavailable)throw unavailable;
    const sameSnapshot=(close||pool[0]==='matches')&&old?.close===close&&sameScan(prior,data)&&
     Array.isArray(prior.items)&&Array.isArray(data.items)&&prior.items.length>data.items.length;
-   return {id:pool[0],label:pool[1],private:pool[4]==='edit',close,data:sameSnapshot?prior:data};
+   return {id:pool[0],label:pool[1],private:pool[4]==='edit',close,data:sameSnapshot?retainMatchPages(data,prior):data};
   }));
   if(ctx.signal?.aborted||turn!==generation)return;
   remote=results.map((result,i)=>result.status==='fulfilled'?result.value:{id:pools[i][0],label:pools[i][1],private:pools[i][4]==='edit',

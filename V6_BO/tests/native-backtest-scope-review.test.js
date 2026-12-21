@@ -64,3 +64,29 @@ test('STR09 keeps roster coverage unknown despite a separately observed market d
  assert.equal(r.roster.listedSample.rosterCount,5000);
  assert.deepEqual(r.roster.missingDates,days);
 });
+
+test('STR05 rejects mixed costs across stocks without order-dependent pairing',()=>{
+ const co=signalGroup('600010',0,8,['fourteen','python']);
+ const single=signalGroup('600011',0,2,['fourteen']);
+ for(const r of co)r.opportunity.costAssumptions={...costs,sellTaxBps:6};
+ for(const records of [[...co,...single],[...single,...co]]){
+  const v=scope(records).windows.outOfSample.resonance;
+  assert.deepEqual(v.conflictingCostDates,[days[0]]);
+  assert.equal(v.status,'no-comparable-pairs');
+  assert.ok(v.comparisons.every(c=>!c.pairedDates&&c.differencePctPoints===null));
+ }
+});
+
+test('STR05 requires a bound next-open window and a version for every evaluator',()=>{
+ const co=signalGroup('600010',0,8,['fourteen','python']);
+ const single=signalGroup('600011',0,2,['fourteen']);
+ const review=()=>scope([...co,...single]).windows.outOfSample.resonance;
+ assert.deepEqual(review().comparisons.find(r=>r.system==='fourteen').paired[0].costAssumptions,costs);
+ delete co[0].evaluatorVersion;
+ assert.equal(review().counts.missingVersion,1);
+ assert.equal(review().status,'no-comparable-pairs');
+ co[0].evaluatorVersion='v1';
+ for(const row of [...co,...single])row.opportunity.exitDate=days[3];
+ assert.equal(review().counts.conflictingExecution,2);
+ assert.equal(review().status,'no-comparable-pairs');
+});

@@ -3300,31 +3300,38 @@ window.TIANSHU_CLUES = [
           message:"风险提醒更新需要 action 与 rootCauseId，未执行"}));
       return livePost(CFG.endpoints.riskAlerts,clean,"riskAlertUpdate()");
     },
-    pushLog: function(){
-      if (CFG.mode === "live") {
-        return Promise.all([
-          liveGet(CFG.endpoints.pushLog+"?n=200","pushLog()"),
-          liveGet(CFG.endpoints.assistantHistory,"assistantHistory()")
-        ]).then(function(r){
-          if(r[0].status==="error")return r[0];
-          var d=r[0].data,list=arr(d.log||d.logs||d.items||d.rows);
-          var logs=list.slice(0,100).map(function(x){
-            var status=String(x.status||x.state||"");
-            var st=/sent|accepted|delivered|ok|success/i.test(status)?"ok":
-              /fail|reject|error/i.test(status)?"fail":
-              /queue|pending|retry/i.test(status)?"queue":"unknown";
-            return {t:x.ts?timeText(x.ts):(x.t||x.at||"未知"),
-              stock:firstStr(x,["stock","title","name"])||"推送",
-              msg:firstStr(x,["msg","message","note","text","title"])||"",
-              ch:firstStr(x,["channel","ch","route"])||"通道未知",st:st,
-              stText:"状态 "+(status||"未知")+"（受理≠送达）",raw:x};
-          });
-          return envelope({logs:logs,sentToday:num(d.sentToday),count:num(d.count),
-            gov:d.gov||null,history:r[1].status!=="error"?r[1].data:null,raw:d},
-            logs.length?"ok":"empty",null,sourceAtOf(d));
+    pushLog: async function(onlySent){
+      if(CFG.mode!=="live")return mockEnv({logs:MOCK.logs});
+      try{
+        const [reply,history,reader]=await Promise.all([
+          liveGet(CFG.endpoints.pushLog+"?n=200"+(onlySent===true?"&only=sent":""),"pushLog()"),
+          onlySent===true?null:liveGet(CFG.endpoints.assistantHistory,"assistantHistory()"),
+          import("/nova/push-log-readout.mjs")
+        ]);
+        if(reply.status==="error")return reply;
+        const d=reply.data,rows=reader.projectReceiptList(d);
+        if(!rows)return envelope(null,"error",{code:"BAD_RECEIPT",message:"推送流水或计数无法核验"});
+        const logs=rows.map(function(row){
+          const x=row.raw;
+          return {...row,t:row.recordedAt?timeText(row.recordedAt):"未知",
+            stock:firstStr(x,["stock","title","name"])||"推送",
+            msg:firstStr(x,["msg","message","note","text","title"])||"",
+            ch:firstStr(x,["channel","ch","route"])||"通道未知"};
         });
-      }
-      return mockEnv({ logs: MOCK.logs });
+        return envelope({logs,sentToday:d.sentToday??null,count:d.count??null,
+          gov:d.gov||null,history:history&&history.status!=="error"?history.data:null,raw:d},
+          logs.length?"ok":"empty",null,sourceAtOf(d));
+      }catch{return envelope(null,"error",{code:"UNAVAILABLE",message:"推送流水读取失败，未重发"});}
+    },
+    planReceipt: async function(row){
+      if(CFG.mode!=="live")return notWired("计划复核");
+      try{
+        const reader=await import("/nova/push-log-readout.mjs"),id=reader.planReceiptId(row);
+        if(!id)throw Error();
+        const reply=await liveGet(CFG.endpoints.pushLog+"?planNotice="+id,"计划复核");
+        if(reply.status==="error")return reply;
+        return envelope(reader.checkedNoticeReview(reply.data,row),"ok");
+      }catch{return envelope(null,"error",{code:"BAD_RECEIPT",message:"原始通知与复核凭据无法核对"});}
     },
     pushPrefs: function(){
       if (CFG.mode === "live") return Promise.all([
@@ -3641,7 +3648,7 @@ window.TIANSHU_CLUES = [
     },
     testPush: function(){
       if (CFG.mode === "live")
-        return livePost(CFG.endpoints.testPush,{},"testPush").then(function(r){
+        return livePost(CFG.endpoints.testPush,{confirm:true},"testPush").then(function(r){
           if(r.status==="error")return r;
           if(r.data.ok!==true||r.data.gatewayStatus!=="accepted")
             return envelope(r.data,"error",{code:"UNCONFIRMED",message:"测试推送结果未确认，请先回读日志，勿盲目重发"});
@@ -5482,27 +5489,54 @@ renderPrefState();
 syncPushButtons();
 
 
-function renderLogs(f){
+var logReadVersion=0;
+if(isLive()){
+ $("#logTabs [data-f='ok']").textContent="网关受理";
+ $("#logTabs [data-f='fail']").textContent="失败或未发";
+}
+function renderLogs(f,visible=logs,error){
 f=f||"all";
-var rows=logs.filter(function(l){return f==="all"||l.st===f}).map(function(l,i){
+var rows=visible.filter(function(l){return f==="all"||l.st===f}).map(function(l,i){
 var tag=l.st==="ok"?"green":l.st==="fail"?"red":"amber";
-var act=l.st==="fail"?"<button class='btn small' data-retry='"+logs.indexOf(l)+"'>明确失败 · 退避重试</button>":
+var act=isLive()?(l.noticeId?"<button class='btn small' data-plan-receipt='"+visible.indexOf(l)+"'>核对原计划</button>":""):l.st==="fail"?"<button class='btn small' data-retry='"+logs.indexOf(l)+"'>明确失败 · 退避重试</button>":
   l.st==="unknown"?"<button class='btn small' data-check='"+logs.indexOf(l)+"'>查状态（不重发）</button>":"";
 return "<tr><td class='num'>"+esc(l.t)+"</td><td><b>"+esc(l.stock)+"</b><div class='small muted'>"+esc(l.msg)+"</div></td>"+
 "<td>"+esc(l.ch)+"</td><td><span class='tag "+tag+"'>"+esc(l.stText)+"</span></td>"+
  "<td class='r'>"+act+"</td></tr>";
 }).join("");
-$("#logRows").innerHTML=rows||"<tr><td colspan='5' class='muted'>该状态下暂无记录。</td></tr>";
+$("#logRows").innerHTML=rows||"<tr><td colspan='5' class='muted'>"+esc(error||"该状态下暂无记录。")+"</td></tr>";
+$("#logRows").onclick=async function(e){
+ const button=e.target.closest("[data-plan-receipt]");
+ if(!button||!isLive()||button.disabled)return;
+ const item=visible[Number(button.dataset.planReceipt)];
+ if(!item?.noticeId)return;
+ button.disabled=true;
+ const reply=await TianShuAPI.planReceipt(item.raw);
+ if(!button.isConnected)return;
+ button.disabled=false;
+ if(reply.status==="error"){toast(reply.error.message);return;}
+ const result=reply.data,original=result.original;
+ openModal("原计划触发复核", (original?"<p>"+esc(original.code)+" · 原触发价 "+esc(original.price)+" 元 · "+esc(timeText(original.quoteAt))+"</p><p>观察凭据 "+esc(original.observationId.slice(0,12))+"</p>":"")+
+   "<p>"+esc(result.reason)+"</p><p>仅核对计划，不代表设备送达或成交。</p>","知道了",null);
+};
 var hr=$("#homeReceipts"); if(hr)hr.innerHTML=logs.slice(0,3).map(function(l){
 return "<div class='list-item'><span class='dot "+(l.st==="ok"?"ok":l.st==="fail"?"bad":"warn")+
 "'></span><div><b>"+esc(l.stock)+"</b><div class='small muted'>"+esc(l.msg)+" · "+esc(l.stText)+"</div></div></div>";
 }).join("")||"<div class='list-item'><span class='dot unk'></span><div><b>暂无推送记录</b><div class='small muted'>真实日志为空或未接通时不以演示回执填充。</div></div></div>";
 }
-renderLogs();
-$("#logTabs").addEventListener("click",function(e){
+renderLogs("all",logs,boot.pushLog?.error?.message);
+$("#logTabs").addEventListener("click",async function(e){
 var b=e.target.closest("[data-f]");if(!b)return;
 $$("#logTabs button").forEach(function(x){x.classList.toggle("active",x===b)});
-renderLogs(b.getAttribute("data-f"));
+const filter=b.getAttribute("data-f"),version=++logReadVersion;
+if(isLive()&&filter==="ok"){
+ if(!BOOT_AUTH.identity?.trusted){renderLogs(filter,[],"需要编辑身份");return;}
+ renderLogs(filter,[],"正在核对网关受理记录…");
+ const fresh=await TianShuAPI.pushLog(true);
+ if(version!==logReadVersion||!b.isConnected)return;
+ renderLogs(filter,fresh.data?.logs||[],fresh.error?.message);return;
+}
+renderLogs(filter,logs,boot.pushLog?.error?.message);
 });
 $("#logRows").addEventListener("click",function(e){
   if(TIANSHU_CONFIG.mode==="live"&&(e.target.closest("[data-retry]")||e.target.closest("[data-check]"))){
@@ -5581,7 +5615,11 @@ $("#testPush").addEventListener("click",function(){
     if(env.status==="error"){toast(env.error.message);return}
     if(live){
       var fresh=await TianShuAPI.pushLog();
-      if(fresh.status!=="error"){logs=fresh.data.logs;renderLogs()}
+      if(fresh.status!=="error"){
+        ++logReadVersion;BOOT_PUSHLOG=fresh.data;boot.pushLog=fresh;logs=fresh.data.logs;
+        $$("#logTabs button").forEach(function(b){b.classList.toggle("active",b.dataset.f==="all")});
+        renderLogs();renderPrefState();
+      }
       toast("测试推送已受理（受理≠送达），日志以后端为准");
     }else{
       var entry={t:clock(new Date()),stock:"通道自检",msg:"测试推送",ch:"私密",st:"ok",

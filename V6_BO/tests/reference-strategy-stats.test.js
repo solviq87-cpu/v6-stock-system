@@ -101,3 +101,16 @@ test('dated native rule evidence is independent of the pool and rejects inconsis
   exclusionPending:false,hits:1,known:14,unknown:0,pass:true,verdict:'pass',excluded:[]});
  assert.equal(await read({...p,undecided:0,count:1,all:[changed],items:[changed]}),null);
 });
+
+test('unchanged source hash cannot authenticate altered publication totals',()=>{
+ const rows=[{code:'600000',strategy:'rule14'}];
+ const frozen=buildReferenceStrategyStats(rows,99);
+ const scan={published:1,day:'2026-12-18',finishedAt:100,snapshotVersion:'b'.repeat(64)};
+ for(const patch of [{asOf:121},{source:'other'},{explicitUnique:2},{unresolvedRows:1},
+  {items:{...frozen.items,rule14:{...frozen.items.rule14,count:2}}}]){
+  const result=buildReferenceStrategyStats(rows,120,{sourceRows:1,scan:{...scan,strategyAttribution:{...frozen,...patch}}});
+  assert.equal(result.attributionBinding,'unverified');
+  assert.equal(result.items.rule14.count,null);
+  assert.equal(result.unresolvedRows,1);
+ }
+});

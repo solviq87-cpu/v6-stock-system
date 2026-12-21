@@ -91,6 +91,19 @@ function paintIssuer(el,x,binding){
  const analysis=document.createElement('p');
  analysis.textContent=aligned?x.conclusion:'当前目录与所选收盘批次未对齐，不关联历史判断。';
  details.append(analysis);
+ const t=x.supplement;
+ if(t&&t.code===x.code&&t.edition===x.items[0]?.url&&t.publicationDate===x.items[0]?.publicationDate&&
+    time(t.receivedAt)&&t.receivedAt>=x.queriedAt&&t.receivedAt<=x.generatedAt&&
+    /^[0-9a-f]{64}$/.test(t.sha256)&&typeof t.excerpt==='string'&&t.excerpt.length>=25&&t.excerpt.length<=200&&
+    !/[<>\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(t.excerpt)&&
+    /^https:\/\/money\.finance\.sina\.com\.cn\/corp\/view\/vCB_AllBulletinDetail\.php\?stockid=(\d{6})&id=\d{1,20}$/.exec(t.url)?.[1]===x.code){
+  const source=document.createElement('a'),p=document.createElement('p');
+  source.href=t.url;source.target='_blank';source.rel='noopener noreferrer';
+  source.textContent=t.publicationDate+' · 新浪财经转载段落';
+  p.dataset.issuerExcerpt=t.sha256;
+  p.append(source,' · 取得于 '+stamp(t.receivedAt)+' 北京时间。转载与目录标题、日期一致，尚未核对原件。','“'+t.excerpt+'”');
+  details.append(p);
+ }
  for(const [i,item] of x.items.entries()){
   const a=document.createElement('a'),p=document.createElement('p');
   a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=item.publicationDate+' · '+item.title;
@@ -187,4 +200,31 @@ export function stockResearchLines(data,code){
    r.researchOnly!==true||r.canTrade!==false||r.canNotify!==false||!time(r.generatedAt)||r.generatedAt>Date.now()||
    r.snapshotId!==(data.closeSnapshotId??null)||!Array.isArray(r.lines))return [];
  return r.lines.map(x=>x.kind+' · '+x.text);
+}
+
+// A closed daily bar may support a dated study without certifying a quote.
+// Project only the research text. Never return price, account, hit or order fields.
+export function historicalStudy(data,code,now=Date.now()){
+ if(!/^\d{6}$/.test(code)||data?.ok!==true||data.code!==code||data.currentQuote!==null||
+    data.mode!=='historical-bars'||data.quoteStatus!=='unavailable'||data.quoteAt!==null||
+    data.priceSource!=='daily-bar'||data.priceBasis!=='qfq'||data.historyPriceBasis!=='qfq'||
+    data.priceAsOf!==data.asOf||data.closeSnapshotId!=null||
+    data.canTrade!==false||data.canNotify!==false||data.verifiedLive!==false)return null;
+ const {mode,quoteStatus,fourteenReview:f,...rest}=data;
+ if(!exact(f,'status reason retrospective canTrain canNotify canTrade')||f.status!=='unavailable'||
+    f.retrospective!==true||f.canTrade!==false||f.canNotify!==false||f.canTrain!==false||
+    typeof f.reason!=='string'||!f.reason.trim()||payloadRejection(rest)||simulatedMarker(rest))return null;
+ const r=data.stockResearch,p=r?.position;
+ if(!p||r.canTrain!==false||r.snapshotId!==null||p.day!==data.asOf||p.source!==data.historySource||
+    !time(p.receivedAt)||p.receivedAt!==data.historyReceivedAt||p.receivedAt>r.generatedAt||r.generatedAt>now||
+    !/^\d{4}-\d\d-\d\d$/.test(p.day)||new Date(p.day+'T00:00:00Z').toJSON()?.slice(0,10)!==p.day||
+    !Number.isFinite(p.close)||p.close<=0||p.close!==data.price||
+    !Array.isArray(r.lines)||!r.lines.length||!r.lines.every(x=>typeof x?.kind==='string'&&typeof x.text==='string'))return null;
+ const observed=stamp(p.receivedAt);
+ const provisional=data.dailyFinality==='after-close-time-gate-not-certified';
+ if(p.day>observed.slice(0,10)||(p.day===observed.slice(0,10)&&observed.slice(11,16)<'15:10'))return null;
+ if(provisional ? p.day!==stamp(r.generatedAt).slice(0,10) :
+    data.dailyFinality!=='prior-market-date'||p.day>=stamp(r.generatedAt).slice(0,10))return null;
+ const lines=stockResearchLines(data,code);
+ return lines.length?{code,day:p.day,lines,provisional}:null;
 }

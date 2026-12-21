@@ -37,7 +37,17 @@ function project(code,result,start,end){
   const {title,url,source,publicationDate,publicationPrecision,publishedAt,queriedAt,rawHash,classification}=item;
   items.push(Object.freeze({code,title,url,source,publicationDate,publicationPrecision,publishedAt,queriedAt,rawHash,classification,bodyVerified:false}));
  }
- return view(code,'ready',{items:Object.freeze(items),source:result.source,queriedAt:result.queriedAt,
+ const t=result.supplement;
+ let supplement;
+ if(t&&items.length&&t.code===code&&t.publicationDate===items[0].publicationDate&&t.edition===items[0].url&&
+    validIssuerUrl(t.url,code,'新浪财经公告目录')&&timestamp(t.receivedAt)&&t.receivedAt>=result.queriedAt&&
+    t.receivedAt<=end&&typeof t.excerpt==='string'&&t.excerpt.length>=25&&t.excerpt.length<=200&&
+    !/[<>\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(t.excerpt)&&
+    typeof t.sha256==='string'&&/^[a-f0-9]{64}$/.test(t.sha256)&&!marketEvidenceAdverse(t)){
+  const {publicationDate,edition,url,receivedAt,excerpt,sha256}=t;
+  supplement=Object.freeze({code,publicationDate,edition,url,receivedAt,excerpt,sha256});
+ }
+ return view(code,'ready',{...(supplement?{supplement}:{}),items:Object.freeze(items),source:result.source,queriedAt:result.queriedAt,
   expiresAt:result.queriedAt+(items.length?600000:120000)});
 }
 
@@ -161,7 +171,7 @@ function jointReadout(receipt,scan,now){
  const comparison=quoteId?{snapshotId,day:scan.day,knownAt:scan.knownAt,quoteAt:saved.quoteAt,
   quoteSource:saved.quoteSource,quoteRecordId:quoteId,price:saved.price,priceBasis:saved.priceBasis,matched}:null;
  const {createHash}=require('node:crypto');
- const version=createHash('sha256').update(JSON.stringify(['issuer-observation-v1',code,comparison,facts.source,facts.queriedAt,items])).digest('hex');
+ const version=createHash('sha256').update(JSON.stringify(['issuer-observation-v1',code,comparison,facts.source,facts.queriedAt,items,...(facts.supplement?[facts.supplement]:[])])).digest('hex');
  const labels={'strength-clue':'经营或事件线索','risk-clue':'风险线索',conflicting:'需结合原文核对','neutral-review':'待查原文'};
  const links=items.map((item,index)=>({index,label:labels[item.classification],
   timeBasis:!comparison?'未配对收盘批次':item.publicationDate>comparison.day?'披露日晚于收盘日':

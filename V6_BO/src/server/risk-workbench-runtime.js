@@ -136,7 +136,9 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
           missing:[...new Set([...item.missing,plansError])]});
       }
     }catch{missing.push('原风险动作和执行限制证据不可核验');}
-    try{research=readResearch(now);}catch{missing.push('原研究风险证据不可用');}
+    const holdingSymbols=equity?.accountEpoch?list(equity.positions)
+      .filter(p=>Number.isSafeInteger(p.quantity)&&p.quantity>0).map(p=>p.symbol):[];
+    try{research=readResearch(now,holdingSymbols);}catch{missing.push('原研究风险证据不可用');}
     try{market=readMarket(now);}catch{missing.push('原市场及分类回执不可用');}
     const classification=classifications(market,equity);
     try{stress=buildPortfolioStressEvidence({equity,classifications:classification,now});}

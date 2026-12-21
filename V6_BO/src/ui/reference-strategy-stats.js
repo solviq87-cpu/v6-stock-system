@@ -33,6 +33,7 @@ function stockCode(identity) {
   return code && /^(?:60\d{4}|688\d{3}|00[0-3]\d{3}|30[01]\d{3}|(?:43|83|87|88|92)\d{4})$/.test(code) ? code : null;
 }
 
+const sourceKind='candidatePool-explicit-strategy-attribution';
 function buildReferenceStrategyStats(rows, asOf = Date.now(), {scan, sourceRows} = {}) {
   const source = Array.isArray(rows) ? rows : [];
   const items = {}, union=new Set();
@@ -44,13 +45,12 @@ function buildReferenceStrategyStats(rows, asOf = Date.now(), {scan, sourceRows}
     [row?.code,row?.symbol,row?.strategy,row?.strategyKey,row?.strategyName,row?.source]
       .map(v=>typeof v==='string'?v:v==null?null:false)))).digest('hex');
   const frozen=scan?.strategyAttribution;
-  const conflict=frozen!=null&&(frozen.inputHash!==inputHash||frozen.candidatePoolSize!==source.length||
-    scan.published!==source.length||sourceRows!==source.length);
+
   for (const key of Object.keys(DEFINITIONS)) {
     const codes = new Set();
     let attributedRows = 0;
     for (const [index, row] of source.entries()) {
-      if (conflict||declarations[index] !== key) continue;
+      if (declarations[index] !== key) continue;
       attributedRows++;
       const code=stockCode(row.code??row.symbol);
       if(!code||row.code!=null&&row.symbol!=null&&stockCode(row.symbol)!==code)continue;
@@ -63,13 +63,26 @@ function buildReferenceStrategyStats(rows, asOf = Date.now(), {scan, sourceRows}
     };
   }
   const readAt = Number.isFinite(Number(asOf)) ? Number(asOf) : Date.now();
+  // Identity hashes bind rows, not the summary derived from them. A changed
+  // per-strategy denominator must not earn a matched publication badge.
+  const conflict=frozen!=null&&(frozen.ok!==true||frozen.source!==sourceKind||
+    !Number.isSafeInteger(frozen.asOf)||frozen.asOf<=0||frozen.asOf>readAt||
+    frozen.inputHash!==inputHash||frozen.candidatePoolSize!==source.length||
+    scan.published!==source.length||sourceRows!==source.length||
+    frozen.unresolvedRows!==source.length-knownRows||frozen.explicitUnique!==(knownRows?union.size:null)||
+    Object.keys(DEFINITIONS).some(key=>['status','count','attributedRows'].some(
+      field=>frozen.items?.[key]?.[field]!==items[key][field])));
+  if(conflict){
+    knownRows=0;
+    for(const key of Object.keys(DEFINITIONS))items[key]={count:null,attributedRows:0,status:'unavailable'};
+  }
   const completeScan = !conflict && scan?.published === sourceRows && sourceRows === source.length &&
     isAShareCalendarDate(scan.day) &&
     Number.isSafeInteger(scan.finishedAt) && scan.finishedAt > 0 && scan.finishedAt <= readAt &&
     typeof scan.snapshotVersion === 'string' && /^[a-f0-9]{64}$/.test(scan.snapshotVersion);
   return {
     ok: true,
-    source: 'candidatePool-explicit-strategy-attribution',
+    source: sourceKind,
     asOf: readAt,
     inputHash,
     attributionBinding:conflict?'unverified':completeScan&&frozen?'matched':'unbound',

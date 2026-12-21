@@ -12,21 +12,25 @@ const round=x=>Number(x.toFixed(4));
 const mean=xs=>xs.length?round(xs.reduce((n,x)=>n+x/xs.length,0)):null;
 const costKeys=['feeBps','slippageBps','sellTaxBps'];
 
-function sameTrade(legs){
+function sameTrade(legs,sessions){
  const first=legs[0].opportunity;
- return legs.every(({opportunity:o})=>o.status==='paper-estimate'&&finite(o.netReturnPct)&&
+ const window=sessions.get(legs[0].signalDate);
+ if(!window||first.entryDate!==window.entryDate||first.exitDate!==window.exitDate)return false;
+ return legs.every(({opportunity:o})=>o.status==='paper-estimate'&&finite(o.netReturnPct)&&o.netReturnPct> -100&&
   o.entryDate===first.entryDate&&o.exitDate===first.exitDate&&o.netReturnPct===first.netReturnPct&&
-  costKeys.every(k=>finite(first.costAssumptions?.[k])&&o.costAssumptions?.[k]===first.costAssumptions[k]));
+  costKeys.every(k=>finite(first.costAssumptions?.[k])&&first.costAssumptions[k]>=0&&
+   first.costAssumptions[k]<=1000&&o.costAssumptions?.[k]===first.costAssumptions[k]));
 }
 
-function comparableOpportunities(records){
+function comparableOpportunities(records,dates){
+ const sessions=new Map(dates.slice(0,-2).map((d,i)=>[d,{entryDate:dates[i+1],exitDate:dates[i+2]}]));
  const groups=new Map();
  for(const row of records){
   const key=JSON.stringify([row.symbol,row.signalDate]),legs=groups.get(key)||[];
   legs.push(row);groups.set(key,legs);
  }
  const counts={opportunities:groups.size,unknownDecisions:0,receiptUnavailable:0,executionUnavailable:0,conflictingExecution:0,
-  comparable:0,coTriggered:0,singleTriggered:0,noPass:0};
+  missingVersion:0,comparable:0,coTriggered:0,singleTriggered:0,noPass:0};
  const rows=[];
  for(const legs of groups.values()){
   if(legs.length!==SYSTEMS.length||SYSTEMS.some(id=>legs.filter(r=>r.system===id).length!==1)||
@@ -39,22 +43,26 @@ function comparableOpportunities(records){
   if(legs.some(r=>r.opportunity?.status!=='paper-estimate')){
    counts.executionUnavailable++;continue;
   }
-  if(!sameTrade(legs)){
+  if(legs.some(r=>typeof r.evaluatorVersion!=='string'||!r.evaluatorVersion.trim())){
+   counts.missingVersion++;continue;
+  }
+  if(!sameTrade(legs,sessions)){
    counts.conflictingExecution++;continue;
   }
   const passed=legs.filter(r=>r.verdict==='pass').map(r=>r.system);
   const {symbol,signalDate,opportunity:{entryDate,exitDate,netReturnPct}}=legs[0];
-  rows.push({symbol,signalDate,entryDate,exitDate,netReturnPct,passed});
+  const costs=costKeys.map(k=>legs[0].opportunity.costAssumptions[k]);
+  rows.push({symbol,signalDate,entryDate,exitDate,netReturnPct,passed,costs});
   counts.comparable++;
   counts[passed.length>1?'coTriggered':passed.length===1?'singleTriggered':'noPass']++;
  }
  return {counts,rows};
 }
 
-function summarizeResonance(records){
- const {counts,rows}=comparableOpportunities(records);
+function summarizeResonance(records,dates){
+ const {counts,rows}=comparableOpportunities(records,dates);
  const byDate=new Map(),versionSets=new Map(SYSTEMS.map(k=>[k,new Set()]));
- for(const r of records)versionSets.get(r.system)?.add(r.evaluatorVersion);
+ for(const r of records)if(typeof r.evaluatorVersion==='string'&&r.evaluatorVersion.trim())versionSets.get(r.system)?.add(r.evaluatorVersion);
  // Freeze one comparison date at a time. Each single arm uses the same
  // date, execution window and costs. Aggregate within date before averaging.
  for(const row of rows){
@@ -62,6 +70,15 @@ function summarizeResonance(records){
   if(!byDate.has(key))byDate.set(key,[]);
   byDate.get(key).push(row);
  }
+ // A date is the equal-weight unit. Do not select the first cost regime
+ // or pair a cheap basket with an expensive control on that date.
+ const conflictingCostDates=[];
+ for(const [key,items] of byDate){
+  if(new Set(items.map(x=>JSON.stringify(x.costs))).size===1)continue;
+  conflictingCostDates.push(items[0].signalDate);
+  byDate.delete(key);
+ }
+ conflictingCostDates.sort();
  const mixesVersions=[...versionSets.values()].some(v=>v.size>1);
  const comparisons=SYSTEMS.map(system=>{
   let lastExit=null,coCount=0,singleCount=0,overlappingWindowsSkipped=0;
@@ -73,7 +90,7 @@ function summarizeResonance(records){
    const {signalDate,entryDate,exitDate}=items[0];
    if(lastExit&&entryDate<=lastExit){overlappingWindowsSkipped++;continue;}
    lastExit=exitDate;coCount+=co.length;singleCount+=single.length;
-   paired.push({signalDate,entryDate,exitDate,coCount:co.length,singleCount:single.length,
+   paired.push({signalDate,entryDate,exitDate,costAssumptions:Object.fromEntries(costKeys.map((k,i)=>[k,items[0].costs[i]])),coCount:co.length,singleCount:single.length,
     coReturnPct:mean(co.map(x=>x.netReturnPct)),singleReturnPct:mean(single.map(x=>x.netReturnPct))});
   }
   const coMean=mean(paired.map(x=>x.coReturnPct)),singleMean=mean(paired.map(x=>x.singleReturnPct));
@@ -81,7 +98,7 @@ function summarizeResonance(records){
    differencePctPoints:coMean===null||mixesVersions?null:round(coMean-singleMean),paired};
  });
  return {status:mixesVersions?'mixed-versions':comparisons.some(x=>x.pairedDates)?'descriptive-only':'no-comparable-pairs',
-  counts,comparisons,mixesVersions,versions:Object.fromEntries([...versionSets].map(([k,v])=>[k,[...v].sort()])),
+  counts,comparisons,conflictingCostDates,mixesVersions,versions:Object.fromEntries([...versionSets].map(([k,v])=>[k,[...v].sort()])),
   effectVerified:false,
   note:'每体系按同信号日、同开平仓日和成本比较共同触发与仅该策略触发。按日等权，剔除重叠交易窗口。样本可比仍不足以独立归因。'};
 }
@@ -147,7 +164,7 @@ function rosterReview(history,dataset,archive){
 function reviewNativeBacktest(history,dataset,native,{index,roster}={}){
  const dates=history.stocks[0].bars.map(b=>b.date);
  const windows=Object.fromEntries(Object.entries(native.replay.windows).map(([key,value])=>
-  [key,{market:marketStrata(value.records,index,dates),resonance:summarizeResonance(value.records)}]));
+  [key,{market:marketStrata(value.records,index,dates),resonance:summarizeResonance(value.records,dates)}]));
  return {schemaVersion:1,mode:'native-backtest-scope-review',datasetFingerprint:native.dataFingerprint,
   canTrade:false,canTrain:false,canNotify:false,verifiedLive:false,eligibleForPromotion:false,
   executionBasis:'next-open to following open, proportional fees and slippage from native strategy replay',

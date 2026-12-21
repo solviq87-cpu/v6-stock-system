@@ -3233,6 +3233,13 @@ def build():
             status, reason = 0, 'C15 原页面证据及临时实例真实双角色 POST、拒绝和回读'
         elif k in fields and all(x == 'ok' for x in fields[k].values()):
             status, reason = 0, '全部关联卡片字段严格符合'
+        elif k=='RT103':
+            receipt=json.loads((DOCS/'fayo-1149-cross-session.json').read_text(encoding='utf8'))['privateProbe']
+            require(set(receipt['denialMatrix'])=={'anonymous','viewer','expired','declined','override','unconfigured'}
+                    and all(row['denied'] is True for row in receipt['denialMatrix'].values())
+                    and receipt['pushCalls']==0 and receipt['historyUnchanged'] is True,'私密自检拒绝证据不完整')
+            entry['reviewProof']='fayo-1149-cross-session.json'
+            status, reason = 1, '私密自检互斥与授权复查，隔离六类拒绝无发送，待集成核对原始回执及重试恢复'
         elif k in todo or (k in fields and any(x in ('missing', 'invalid', 'undetermined') for x in fields[k].values())) or (k in routes and issues):
             status, reason = 3, '307 原号' if k in todo else '集成复核缺口'
         else:

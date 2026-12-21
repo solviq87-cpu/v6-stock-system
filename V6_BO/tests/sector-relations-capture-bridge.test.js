@@ -260,3 +260,31 @@ test('H04 old source projection file survives an identical replay without changi
   e.archive.data.study.sectors[0].score++;const corrupt=JSON.stringify(e.archive)+'\n';fs.writeFileSync(output,corrupt);
   assert.throws(()=>run(conf,{now:f.asOf}),/拒绝覆盖/);assert.equal(fs.readFileSync(output,'utf8'),corrupt);
 });
+
+test('RT082 reports partial selections and never supplies future membership to history',()=>{
+ const f=fixture(3),sectorIds=['industry|BS_GROUP_0','industry|UNLISTED'];
+ const r=build(f.entries,{...f,sectorIds});
+ assert.deepEqual(r.provenance.selectionCoverage,{tradeDate:f.calendar.tradeDates.at(-1),
+  requested:2,observed:1,missing:['industry|UNLISTED'],status:'partial'});
+ assert.equal(r.sectorCurrent.sectors.length,1);
+ f.entries.at(-1).membership.provenance.classificationDate='2026-12-01';
+ const missing=build(f.entries,{...f,sectorIds});
+ assert.equal(missing.sectorCurrent,null);
+ assert.equal(missing.provenance.selectionCoverage.status,'unknown');
+ assert.equal(missing.provenance.rejectedEntries.at(-1).reason,'invalid-or-future-classification-date');
+});
+test('FN083 retains the exact preceding 30 minutes and excludes later seconds in the same minute',()=>{
+ for(const offset of [-1800001,-1800000,-1000,0,1]){
+  const f=fixture(2),e=f.entries[0];
+  const end=e.archive.observedAt+offset;
+  e.snapshot.startedAt=new Date(end-60000).toISOString();e.snapshot.retrievedAt=new Date(end).toISOString();
+  for(const row of e.snapshot.stocks)row.vendorQuoteAt+=offset;
+  e.membership.observedAt+=offset;
+  e.archive.observedAt=end;
+  e.archive.memberIdentity=freezeSectorMemberIdentity(e.membership);
+  e.archive.data=bridgeExistingMarketSector(e.snapshot,e.membership,{asOf:end});
+  const r=build(f.entries,f);
+  assert.equal(r.sectorHistory.length,offset>=-1800000&&offset<=0?1:0);
+  if(!r.sectorHistory.length)assert.equal(r.provenance.rejectedEntries[0].reason,'unaligned-intraday-capture-window');
+ }
+});

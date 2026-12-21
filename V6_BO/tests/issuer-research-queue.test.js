@@ -177,3 +177,28 @@ test('one public research version per issuer receipt and close batch, no future 
  assert.equal(jointReadout(r,scan,r.expiresAt).phase,'expired');
  assert.equal(jointReadout(r,scan,start-1).items.length,0);
 });
+
+test('transcript binds to edition and time, changes shared version, cannot certify body',async t=>{
+ const {jointReadout}=require('../src/server/issuer-research-queue');
+ async function read(overrides){
+  const data=result(code);
+  data.supplement={code,publicationDate:data.items[0].publicationDate,edition:data.items[0].url,
+   url:'https://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=600884&id=123',
+   receivedAt:start,excerpt:'测试公告段落'.repeat(6),sha256:'a'.repeat(64),...overrides};
+  const q=createIssuerResearchQueue({clock:()=>start,fetchIssuerFacts:()=>data});
+  t.after(q.close);
+  q.request(code);
+  await turn();
+  return jointReadout(q.read(code),null,start);
+ }
+ const good=await read({});
+ assert.equal(good.supplement.code,code);
+ assert.equal(good.items[0].bodyVerified,false);
+ assert.notEqual((await read({sha256:'b'.repeat(64)})).version,good.version);
+ for(const patch of [{code:'000001'},{receivedAt:start+1},{edition:'other'},{url:'https://example.org'},
+                     {publicationDate:'2026-12-20'},{excerpt:'<b>bad</b>'.repeat(4)}]){
+  const bad=await read(patch);
+  assert.equal(bad.supplement,undefined);
+  assert.equal(bad.items.length,1);
+ }
+});

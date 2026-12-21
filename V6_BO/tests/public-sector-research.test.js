@@ -207,3 +207,17 @@ test('failed directory refresh retains selected evidence separately and exposes 
   assert.deepEqual(next.current,old.current);
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
+
+test('FN082 a later member response cannot legitimize a quote received before its source clock',async()=>{
+ const root=setup();
+ try{
+  const deps=provider(BASE),fetch=deps.fetchBoards;
+  deps.fetchBoards=async(...args)=>{
+   const snapshot=await fetch(...args);
+   snapshot.boards[0].provenance.quoteObservedAt=snapshot.boards[0].quoteAt-1;
+   return snapshot;
+  };
+  await assert.rejects(capture(root,{boards:BOARDS},deps),/报价时点/);
+  assert.equal(read(root,{now:BASE}).archiveUsage.observations,0);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});

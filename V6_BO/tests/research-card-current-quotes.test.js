@@ -103,7 +103,11 @@ test('card refuses superseded, contradictory or expired observations without ove
  assert.equal(read(state,{...card,quoteAt:now-100}).current,null);
  assert.equal(read(state,{...card,price:10,quoteAt:approved.quoteAt,priceBasis:'unadjusted'}).current,null);
  assert.equal(read({...state,dashboard:{...mode,rows:[{code:stock,currentQuote:{...byCode(overlay([approved])),price:14}}]}}).current,null);
- const newerAt=publishedAt+25,succeed=byCode(projectMarketCardQuotes('quant',payload,{...batch([{...approved,price:13}]),stocksAt:newerAt},now));
+ const newerAt=publishedAt+25;
+ const publish=value=>byCode(projectMarketCardQuotes('quant',payload,{...batch([value]),stocksAt:newerAt},now));
+ const contradictory=publish({...approved,price:13});
+ assert.equal(read({...state,dashboard:{...mode,observedAt:newerAt,rows:[{code:stock,currentQuote:contradictory}]}}).current,null);
+ const succeed=publish({...approved,price:13,quoteAt:approved.quoteAt+25,receivedAt:approved.receivedAt+25});
  assert.equal(read({...state,dashboard:{...mode,observedAt:newerAt,rows:[{code:stock,currentQuote:succeed}]}}).current.price,13);
 });
 

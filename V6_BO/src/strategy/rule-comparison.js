@@ -4,6 +4,7 @@ const {evaluateOne,DEFAULTS}=require('../../myrules');
 const {projectNativeTechnicalPatterns}=require('../core/native-technical-pattern-evidence');
 const bazi=require('../../bazi');
 const {loadPack}=require('./strategy-service');
+const {isAShareCalendarDate}=require('../core/a-share-calendar');
 const OWN=Object.prototype.hasOwnProperty;
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const score=v=>finite(v)&&v>=0&&v<=100;
@@ -102,10 +103,52 @@ function baziComparison(input){
   });
   return {available:true,coverage:coverage(dimensions),dimensions,raw:result};
 }
-function compareRuleSystems({scores={},pack,myrulesInput,baziInput,pythonResult,myrulesConfig}={}){
+// Bind each independent input to its own declared security and session.
+// A requested symbol/date can disprove a match, but cannot fill an absent
+// per-system identity. Older bars belong to the same symbol, not the same day.
+function comparisonScope(request,inputs){
+  const symbols=new Set(),dates=new Set(),unbound=[];
+  for(const [name,input] of Object.entries({request,...inputs})){
+    const codes=new Set(),days=new Set();
+    const accept=(row,withDay=true)=>{
+      if(!record(row))return;
+      for(const key of ['symbol','code'])if(row[key]!=null){
+        if(typeof row[key]!=='string'||!/^\d{6}$/.test(row[key]))throw Error('四体系证券代码无效');
+        codes.add(row[key]);
+      }
+      if(withDay)for(const key of ['date','tradeDate','observedThrough'])if(row[key]!=null){
+        if(!isAShareCalendarDate(row[key]))throw Error('四体系交易日无效');
+        days.add(row[key]);
+      }
+    };
+    accept(input);
+    if(name==='fourteen'||name==='bazi'){
+      accept(input?.stock);
+      const rows=Array.isArray(input?.rows)?input.rows:[];
+      let previous=null;
+      for(const [index,row] of rows.entries()){
+        accept(row,index===rows.length-1);
+        const date=row?.date??row?.tradeDate;
+        if(date==null)continue;
+        if(!isAShareCalendarDate(date)||row.tradeDate!=null&&date!==row.tradeDate||previous&&previous>=date)
+          throw Error('四体系历史交易日无效、重复或倒序');
+        previous=date;
+      }
+      if(previous&&[...days].some(day=>previous>day))throw Error('历史记录晚于四体系交易日');
+    }
+    if(name==='python'&&Array.isArray(input?.rules))for(const rule of input.rules)accept(rule);
+    if(name!=='request'&&(!codes.size||!days.size))unbound.push(name);
+    for(const code of codes)symbols.add(code);
+    for(const date of days)dates.add(date);
+  }
+  if(symbols.size>1||dates.size>1)throw Error('四体系证券或交易日不一致，拒绝跨股跨日对照');
+  return {symbol:[...symbols][0]??null,date:[...dates][0]??null,unbound,
+    status:unbound.length?'incomplete-identity':'declared-aligned',verifiedLive:false};
+}
+function compareRuleSystems(request={}){
+  const {scores={},pack,myrulesInput,baziInput,pythonResult,myrulesConfig}=request;
   // Python source is a separate program: do not fabricate a score from incomplete snapshots.
-  const day=pythonResult?.date,validDate=typeof day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(day)&&
-    Number.isFinite(Date.parse(day+'T00:00:00Z'))&&new Date(day+'T00:00:00Z').toISOString().slice(0,10)===day;
+  const validDate=isAShareCalendarDate(pythonResult?.date);
   const pythonRules=Array.isArray(pythonResult?.rules)?pythonResult.rules:[];
   const validPython=record(pythonResult)&&typeof pythonResult.provenance==='string'&&
     !!pythonResult.provenance.trim()&&validDate&&pythonRules.length===3&&
@@ -115,9 +158,11 @@ function compareRuleSystems({scores={},pack,myrulesInput,baziInput,pythonResult,
       score:score(pythonResult.score)?pythonResult.score:null,rules:pythonRules,coverage:coverage(pythonRules),
       evidenceStatus:'declared-three-round-research-only',verifiedLive:false}
     :{available:false,reason:'独立Python评分未提供有效日期、可追溯来源及按序三轮结果'};
+  const identity=comparisonScope(request,{fourteen:myrulesInput,bazi:baziInput,gpt:scores,
+    python:validPython?pythonResult:null});
   const systems={fourteen:myrulesComparison(myrulesInput,myrulesConfig),
     bazi:baziComparison(baziInput),gpt:packComparison(scores,pack),python};
-  return {mode:'independent-research',rankingModified:false,systems,
+  return {mode:'independent-research',rankingModified:false,identity,systems,
     interpretation:require('../core/research-decision-review').summarizeRuleDisagreement(systems)};
 }
 module.exports={coverage,packComparison,compareRuleSystems};

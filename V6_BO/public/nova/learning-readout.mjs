@@ -14,6 +14,7 @@ const actions=new Map([
  ['check-local-model-configuration','核对本地模型配置与摘要'],['probe-local-model','核对本地模型摘要'],
  ['provide-current-day-authorized-source','补齐当前交易日授权资料'],
  ['provide-causal-current-day-picks-and-factor-evidence','补齐当天原始选股及因子证据'],
+ ['await-signals-frozen-after-preregistration','等待预登记后的新冻结信号'],
  ['await-independent-matured-h5-days','等待独立的五交易日结果成熟'],
  ['await-preregistered-prefix-h5-maturity','等待预登记样本的五交易日结果成熟'],
  ['await-global-trial-budget','等待研究运行预算'],
@@ -39,8 +40,16 @@ function priorCheck(check,clock){
  return '本次服务进程内上次通过预检 · '+(time(check?.checkedAt)&&['model-digest','research-preflight'].includes(check.kind)
   ?clock(check.checkedAt)+(check.kind==='model-digest'?' · 模型摘要':' · 研究条件'):'无记录');
 }
+const inputs=new Map([['history','授权历史行情'],['picks','原始选股记录'],['factors','信号时点因子']]);
 function isRuntime(r){
- return r?.schemaVersion===1&&r.mode==='v6-learning-runtime-preflight'&&time(r.checkedAt)&&
+ const missing=r?.current?.missingInputs;
+ if(missing!==undefined&&(!Array.isArray(missing)||missing.length>inputs.size||
+   new Set(missing).size!==missing.length||missing.some(kind=>!inputs.has(kind))||
+   r.current.status!=='needs-data'||r.configuration?.status!=='configured'))return false;
+ return r?.schemaVersion===1&&r.mode==='v6-learning-runtime-preflight'&&time(r.checkedAt)&&r.checkedAt<=Date.now()&&
+  (r.model?.checkedAt==null||r.model.checkedAt===r.checkedAt)&&
+  (r.model?.status!=='verified'||r.model.checkedAt===r.checkedAt)&&
+  (r.lastRun?.checkTime==null||time(r.lastRun.checkTime)&&r.lastRun.checkTime<=r.checkedAt)&&
   r.readOnly===true&&r.researchOnly===true&&r.canTrade===false&&r.productionWeightsChanged===false&&
   states.has(r.overall)&&modelStates.has(r.model?.status)&&r.model.inferenceVerified===false&&
   (r.productionReady===null||r.productionReady===undefined);
@@ -61,6 +70,9 @@ export function projectLearningRuntime(data,clock,probe=false){
   const {sourceDay,captureDays,status}=r.current??{};
   evidence.push('来源交易日 · '+(typeof sourceDay==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(sourceDay)?sourceDay:'未核实'),
    '冻结信号天数 · '+(count(captureDays)?captureDays:'未核实'));
+  if(r.current?.missingInputs)evidence.push(r.current.missingInputs.length?
+   '本地未找到 · '+r.current.missingInputs.map(kind=>inputs.get(kind)).join('、'):
+   '输入文件存在，当前证据尚未通过研究预检。');
   if(status==='unchanged')evidence.push('计划未变化 · 未重复执行');
  }
  if(actions.has(r.nextAction))evidence.push('下一步 · '+actions.get(r.nextAction));
