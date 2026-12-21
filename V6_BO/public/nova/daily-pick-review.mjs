@@ -116,6 +116,26 @@ export function selectedCardRows(result,requested){
   return {row,price,windows};
  });
 }
+// Input is the complete selectedCardRows projection, before display filters.
+export function selectedDistributions(rows){
+ return reviewDays.map(days=>{
+  const values=[];
+  let pending=0;
+  for(const row of rows){
+   const w=row.windows.find(x=>x.days===days);
+   if(w?.status==='pending-close')pending++;
+   if(w?.status==='observed'&&Number.isFinite(w.value))values.push(w.value);
+  }
+  values.sort((a,b)=>a-b);
+  const n=values.length,up=values.filter(v=>v>0).length;
+  const quartiles=n?[.25,.5,.75].map(q=>{
+   const at=q*(n-1),lo=Math.floor(at);
+   return values[lo]+(at-lo)*(values[Math.ceil(at)]-values[lo]);
+  }):null;
+  return {days,total:rows.length,mature:n,pending,unknown:rows.length-n-pending,
+   up,upPct:n?100*up/n:null,quartiles};
+ });
+}
 function validFreeze(value){return typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);}
 export function matchingRevision(result,day,row,revision){
  return result?.status==='observed'&&result.day===day&&result.code===row.code&&result.role===row.role&&

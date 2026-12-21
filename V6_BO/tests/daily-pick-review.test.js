@@ -733,3 +733,14 @@ test('C23 and C37 share original central rows, hide subsequently withdrawn price
  assert.match(withdrawn,/已回验 0 只.*未知 1 只.*T\+1 2026-11-23 原始日线证据无效/);
  assert.equal(await check(after+150),before);
 });
+
+test('selected distributions retain flat prices and separate immature and disputed rows',async()=>{
+ const {selectedDistributions}=await import('../public/nova/daily-pick-review.mjs');
+ const rows=[-4,0,2,10,null,9,7].map((value,i)=>({windows:[{days:1,value,
+  status:i===6?'conflict':i===5?'pending-close':'observed'}]}));
+ const [one,three]=selectedDistributions(rows);
+ assert.deepEqual(one,{days:1,total:7,mature:4,up:2,upPct:50,pending:1,unknown:2,quartiles:[-1,1,4]});
+ assert.equal(three.unknown,7);
+ assert.equal(three.upPct,null);
+ assert.equal(three.quartiles,null);
+});

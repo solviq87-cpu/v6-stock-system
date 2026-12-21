@@ -4,6 +4,7 @@ const fs=require('node:fs');
 const store=require('./research-workspace-store');
 const {isAShareCalendarDate:validDay,aShareCalendarDate}=require('./a-share-calendar');
 const {readResearchCalendar,symbolExchange}=require('./research-calendar-source');
+const {dailyEvidenceAvailable,firstDailyObservation}=require('./kline-source-continuity');
 const {declaredObservationProblem}=require('./research-workspace-decision');
 const benchmark=require('./pick-review-benchmark');
 const {readExecutionSources,executionEvidence}=require('./pick-execution-evidence');
@@ -138,12 +139,17 @@ function barReceiptProblem(b,date){
  if(b.recordedAt!=null&&actual.some(k=>k!=='recordedAt'&&b[k]>b.recordedAt))return true;
  return b.firstKnownAt!=null&&b.knownAt!=null&&b.firstKnownAt>b.knownAt;
 }
-function originalBarProblem(b,e,date,identity){
+function parentProblem(e,identity){
  const parent=[e.data,e.data?.quality,e.data?.feed].filter(x=>x!=null);
+ if(parent.some(disputed))return 'conflict';
+ if(parent.some(x=>!dailyEvidenceAvailable(x,e.recordedAt)||declaredObservationProblem(x,identity,e.recordedAt)))return 'invalid-bar';
+ return null;
+}
+function originalBarProblem(b,e,date,identity){
  const child=[b,b?.quality,b?.feed].filter(x=>x!=null);
- if([...parent,...child].some(disputed))return 'conflict';
- if(parent.some(x=>declaredObservationProblem(x,identity,e.recordedAt))||
-  child.some(x=>declaredObservationProblem(x,identity,e.data.asOf))||
+ if(child.some(disputed))return 'conflict';
+ if(child.some(x=>!dailyEvidenceAvailable(x,e.data.asOf)||declaredObservationProblem(x,identity,e.data.asOf))||
+  firstDailyObservation(b,e.data.asOf)==='invalid'||
   !clock(b?.knownAt)||b.knownAt<close(date)||!validOHLC(b)||barReceiptProblem(b,date))return 'invalid-bar';
  return null;
 }
@@ -168,7 +174,8 @@ function reviewPath(pick,dates,chosen,last,meta){
 }
 function stockWindow(pick,sessions,days,events,now,includePath=false){
  const target=sessions[days-1],base=windowBase(days,target);
- if(!target)return base;
+ if(!target||!Number.isSafeInteger(days)||days<1)return base;
+ for(let i=0;i<days;i++)if(!validDay(sessions[i])||i>0&&sessions[i]<=sessions[i-1])return base;
  if(now<close(target))return {...base,status:'pending-close'};
  const identity=identityOf(pick),windowDates=sessions.slice(0,days);
  const dated=events.filter(e=>e.kind==='analysis'&&e.data?.symbol===pick.code&&e.data.priceBasis==='unadjusted'&&
@@ -176,12 +183,11 @@ function stockWindow(pick,sessions,days,events,now,includePath=false){
   e.recordedAt<=now&&e.data.asOf<=e.recordedAt&&e.data.asOf>=close(windowDates[0]));
  const matches=[];
  for(const e of dated){
+  // Scope is already restricted by symbol, provider, basis and the first
+  // session. A source withdrawal may precede the target and carry no bars.
+  const problemAtSource=parentProblem(e,identity);
+  if(problemAtSource)return {...base,status:problemAtSource};
   if(e.data.asOf<close(target))continue;
-  // A withdrawal can intentionally carry no replacement bars. Check the
-  // parent source before looking for a target row, or the old success survives.
-  const parents=[e.data,e.data.quality,e.data.feed].filter(x=>x!=null);
-  if(parents.some(disputed))return {...base,status:'conflict'};
-  if(parents.some(x=>declaredObservationProblem(x,identity,e.recordedAt)))return {...base,status:'invalid-bar'};
   if(!Array.isArray(e.data.bars))return {...base,status:'invalid-bar'};
   const targetBars=e.data.bars.filter(b=>b?.date===target);
   if(targetBars.length>1)return {...base,status:'conflict'};

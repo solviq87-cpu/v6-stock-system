@@ -3847,10 +3847,23 @@ def build():
     for item in result:
         if item['id'] in ('C08','C09','RT091'):
             item['isolatedDeclaredEntryProof']=declared_file
+    price_window_file,price_windows=receipt('review-price-windows')
+    histories=price_windows['samples']
+    require(hashlib.sha256(read(price_window_file).encode()).hexdigest()=='19589bf81025d47a82da20b54a53c241168249a9dd3b71f2c7de7ca102a7d8e4'
+            and len(histories)==len({v['symbol'] for v in histories})==10 and price_windows['attributedReturns']==0,
+            '真实价格窗口原件或归因范围变化')
+    for days,flat in ((1,35),(3,23),(5,18),(10,18),(20,10)):
+        windows=[h['samplesByDays'][str(days)] for h in histories]
+        require(sum(w['flat'] for w in windows)==flat and all(w['rows']==90-days for w in windows),
+                '真实价格分母或平盘样本不符')
+        for w in windows:
+            start,a,end,b,pct=w['last']
+            require('2026-01-12'<=start<end=='2026-05-29' and a>0 and b>0 and
+                    abs(100*(b-a)/a-pct)<1e-9 and re.fullmatch('[a-f0-9]{64}',w['digest']),'原价变动复算不符')
     review_entry_file,review_entry=receipt('review-entry')
     require(review_entry['synthetic'] and review_entry['viewerDenied'] and not review_entry['externalNotifications']
             and {(v['route'],v['width'],v['conflict'],v['mature']) for v in review_entry['views']
-                 if v['selected']==1 and v['originalZeroPreserved'] and v['freezeMatched'] and v['detailFits']}
+                 if v['horizons']==[1,3,5,10,20] and v['selected']==1 and v['originalZeroPreserved'] and v['freezeMatched'] and v['detailFits']}
                 =={(path,width,conflict,int(not conflict)) for path,width in (('/',1440),('/m',390))
                    for conflict in (False,True)},'主入口复盘原记录与冲突分母不符')
     c26_file,c26_entry=receipt('c26-entry')
@@ -3862,6 +3875,10 @@ def build():
     for item in result:
         if item['id'] in ('C23','C37','FD155','FD156','FD157','FD158'):
             item['isolatedReviewEntryProof']=review_entry_file
+        if item['id'] in ('C23','C37','STR02','R18','R20','REVIEW09','REVIEW11','FD158'):
+            item['rawPriceWindowProof']=price_window_file
+        if item['id']=='STR02':
+            item['isolatedDistributionProof']=review_entry_file
         if item['id']=='C26':
             item['isolatedNavigationProof']=c26_file
     cache_file,inheritance=receipt('cache-inheritance')

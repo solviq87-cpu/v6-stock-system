@@ -3253,7 +3253,7 @@ window.TIANSHU_CLUES = [
             }).filter(function(x){return x.si>=0});
             var t1=mapped.filter(function(x){return x.t1!=null});
             var avg=t1.length?t1.reduce(function(a,x){return a+x.t1},0)/t1.length:null;
-            return {date:day,label:day+" 入选",
+            return {date:day,label:day+" 入选",distribution:r[6].selectedDistributions(rows),
               note:"真实接口 /api/decision-center/pick-review · 状态 "+(res.status||"未知")+
                 " · 对照行 "+(res.rows.length-rows.length)+" 只不进分母",
               stats:[["入选总数",mapped.length+" 只","含缺价 / 未到期"],
@@ -6600,6 +6600,12 @@ $("#reviewRows").addEventListener("click",function(e){
    "<div class='small' style='margin-top:6px'>原始信号："+esc(r.sig)+"<br>选中价（冻结）"+fmtPrice(r.sel)+
    " 元 · "+(isLive()?"另列行情观察价":"当前演示价")+" "+fmtPrice(st.price)+" 元（不回写历史）<br>命中依据："+esc(isLive()?r.frozenWhy||"原始依据缺失":(st.rules||[]).join("；"))+
    "<br>失效条件 / 反证："+esc(isLive()?r.frozenInvalid||"档案未提供":st.invalid)+"<br>对应通知 / 证据："+esc(r.note||"以后端记录为准")+
+   (d.distribution?"<br><b>当日全部入选 · 原价变动分布（未扣费）</b><br>上涨占比按已成熟样本计算，含平盘。分位数采用线性插值，仅描述当日样本。"+
+     d.distribution.map(function(h){
+       return "<br>T+"+h.days+" 成熟 "+h.mature+"/"+h.total+" · 未到期 "+h.pending+" · 待核验 "+h.unknown+
+         (h.mature?" · 上涨 "+h.up+"/"+h.mature+"（"+h.upPct.toFixed(2)+"%） · P25/P50/P75 "+
+          h.quartiles.map(function(v){return fmtPct(v,2)}).join(" / "):" · 上涨占比与分位数未知");
+     }).join(""):"")+
    "<br><button class='btn small' data-stock='"+r.si+"' style='margin-top:8px'>看当前个股</button></div></div>";
 });
 renderReview();

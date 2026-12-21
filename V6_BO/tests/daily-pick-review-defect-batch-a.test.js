@@ -278,3 +278,27 @@ test('future action declaration is unavailable, not a known event or a trading r
  assert.equal(w.corporateActionDates,undefined);
  assert.equal(w.changePct,null);assert.equal(w.touches,null);
 });
+
+test('a dated withdrawal and a future price clock cannot mature into a longer reviewed window',()=>{
+ const {reviewOriginalPriceWindow:window}=require('../src/core/daily-pick-review');
+ const pick={code,source:'tencent',priceBasis:'unadjusted',price:10};
+ const event=(time,bars,extra={})=>({kind:'analysis',recordedAt:time,hash:'a'.repeat(64),
+  data:{provider:pick.source,symbol:code,priceBasis:pick.priceBasis,observationHash:'b'.repeat(64),asOf:time-1,bars,...extra}});
+ const data=sessions.map(declaredBar),valid=event(after,data);
+ const early=end(sessions[0]);
+ for(const days of [1,3,5,10,20]){
+  const read=(events,dates=sessions)=>window(pick,dates,days,events,after,true);
+  assert.equal(read([valid]).status,'observed');
+  const drop=event(early,[],{feed:{withdrawnAt:early-10}});
+  assert.equal(read([drop,valid]).status,'invalid-bar');
+  assert.equal(read([event(early,[],{quality:{sourceConflict:true}}),valid]).status,'conflict');
+  assert.equal(read([event(early,[],{symbol:'000001',revokedAt:early}),valid]).status,'observed');
+  for(const patch of [{priceKnownAt:after+1},{revokedAt:after-1},{firstObservedAt:after+1},{withdrawnAt:early}]){
+   const invalid=read([event(after,[{...data[0],...patch},...data.slice(1)])]);
+   assert.equal(invalid.status,'invalid-bar');
+   assert.equal(invalid.changePct,null);
+   assert.equal(invalid.path,undefined);
+  }
+  if(days>1)assert.equal(read([valid],[sessions[0],...sessions]).status,'calendar-unknown');
+ }
+});

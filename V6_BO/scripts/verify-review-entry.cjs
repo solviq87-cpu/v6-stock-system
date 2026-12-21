@@ -63,7 +63,11 @@ async function run(){
     await row.click();
     assert.ok((await page.locator('#reviewDetail').innerText()).includes(freeze.hash));
     assert.ok(await page.locator('#reviewDetail').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-    views.push({route,width,conflict,detailFits:true,originalZeroPreserved:true,freezeMatched:true,mature:conflict?0:1,selected:1});
+    const detail=await page.locator('#reviewDetail').innerText();
+    assert.match(detail,conflict?/T\+1 成熟 0\/1 .*待核验 1 · 上涨占比与分位数未知/:/T\+1 成熟 1\/1 .*上涨 0\/1（0.00%） · P25\/P50\/P75/);
+    const horizons=Array.from(detail.matchAll(/T\+(\d+) 成熟/g),m=>Number(m[1]));
+    assert.deepEqual(horizons,[1,3,5,10,20]);
+    views.push({route,width,conflict,horizons,detailFits:true,originalZeroPreserved:true,freezeMatched:true,mature:conflict?0:1,selected:1});
    }
   }
   assert.deepEqual(errors,[]);
