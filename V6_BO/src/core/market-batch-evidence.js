@@ -196,13 +196,19 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   if(!Array.isArray(rows)||!(roster?.codes instanceof Set)||!Number.isSafeInteger(start)||start<startedAt||
     !Number.isSafeInteger(end)||end<start||!['failed','returned','circuit-held','admission-held'].includes(outcome)||
     (outcome.endsWith('-held')&&rows.length))return;
-  const seen=new Map(),outside=new Set();
+  const seen=new Map(),outside=new Set(),duplicates=new Map();
   for(const row of rows){
    if(typeof row?.code!=='string'||!/^\d{6}$/.test(row.code))continue;
    if(!roster.codes.has(row.code)){outside.add(row.code);continue;}
-   seen.set(row.code,seen.has(row.code)?null:captureQuote(row));
+   const packet=captureQuote(row);
+   if(!seen.has(row.code)){seen.set(row.code,packet);continue;}
+   // Keep null for rescue accounting, but preserve every independent
+   // witness until publication, including fields missing in the backup.
+   if(!duplicates.has(row.code))duplicates.set(row.code,[seen.get(row.code)]);
+   duplicates.get(row.code).push(packet);
+   seen.set(row.code,null);
   }
-  attempt={seen,roster,start,sha256:roster.sha256,codes:new Set(roster.codes),receivedAt:roster.receivedAt,day:roster.day,end,summary:{outcome,durationMs:end-start,returned:seen.size,
+  attempt={seen,duplicates,roster,start,sha256:roster.sha256,codes:new Set(roster.codes),receivedAt:roster.receivedAt,day:roster.day,end,summary:{outcome,durationMs:end-start,returned:seen.size,
    absent:roster.codes.size-seen.size,outside:outside.size}};
  }
  async function inspect(batch,timing){
@@ -390,6 +396,16 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   const {completeDiscoveryFields}=require('./monitor-capacity');
   const conflict=q=>q&&(q.sourceConflict===true||q.quoteSourceConflict===true||q.conflict===true||
     q.quoteStatus==='conflict'||q.evidenceStatus==='conflict'||q.quoteMissingReason==='conflicting-quote-evidence');
+  function duplicateConflict(packets,row,newerThan){
+   if(!packets||!row)return false;
+   const compare=require('./stock-measurements').comparisonWitnesses(row,at,BASE_QUOTE_MAX_AGE_MS);
+   return packets.some(packet=>{
+    if(conflict(packet)&&!newerThan(packet))return true;
+    if(packet.quoteAt!==row.quoteAt)return contradicts(packet,row,at);
+    return Number.isSafeInteger(packet.receivedAt)&&packet.receivedAt>=packet.quoteAt&&
+     packet.receivedAt<=at&&!!compare(packet);
+   });
+  }
   for(const [code,row] of groups){
    const scoped=result.listings&&roster.codes.has(code)?result.rosterQuality:null;
    if(scoped&&Number.isSafeInteger(row?.quoteAt)&&row.quoteAt>0&&row.quoteAt<=at){
@@ -401,7 +417,8 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    const newerThan=q=>Number.isSafeInteger(q?.quoteAt)&&q.quoteAt>0&&Number.isSafeInteger(row?.quoteAt)&&
     row.quoteAt>q.quoteAt&&row.receivedAt>=row.quoteAt&&row.receivedAt<=at&&baseQuoteEligibility(row,at).eligible;
    const bound=sameTick(priorStage?.q,row);
-   const disputed=conflict(row)||(first&&!sameTick(first,row)&&contradicts(first,row,at))||
+   const disputed=conflict(row)||(first===null&&duplicateConflict(primary.duplicates.get(code),row,newerThan))||
+    (first&&!sameTick(first,row)&&contradicts(first,row,at))||
     (!bound&&contradicts(priorStage?.q,row,at))||(conflict(first)&&!newerThan(first))||
     (priorStage?.disputed&&!newerThan(priorStage));
    if(scoped&&disputed)disputedSpeeds.add(code);

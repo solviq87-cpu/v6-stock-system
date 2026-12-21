@@ -692,3 +692,27 @@ test('MD12 same-tick f10/f11-only repair stays in its original time window',asyn
   assert.equal(r.prepared.size,Number(!age));
  }
 });
+
+test('MD07 MD12 duplicate primary receipts retain the newest clock and all same-tick witnesses',async()=>{
+ const roster={day:'2026-11-16',receivedAt:at-1,sha256:'e'.repeat(64),codes:new Set(['600000'])};
+ const p=quote('600000',{quoteSource:'eastmoney',quoteAt:at-1,pct:null});
+ for(const [receipts,patch,blocked] of [
+  [[p,{...p,price:11}],{},true],
+  [[{...p,price:11},p],{},true],
+  [[p,{...p,sourceConflict:true}],{},true],
+  [[p,{...p,volume:101}],{volume:null},true],
+  [[p,p],{quoteAt:at-2},true],
+  [[p,p],{},false],
+  [[p,{...p,price:11}],{quoteAt:at},false]
+ ]){
+  const w=stage({sessionAt:()=>({day:'20261116',openDay:true})});
+  const q=quote('600000',{quoteAt:at-1,...patch});
+  w.onPrimary(receipts,roster,at,at,'returned');
+  await w.onBatch([q]);await w.finish();
+  const {result,prepared}=w.commit([q],version,at,roster);
+  assert.equal(result.sourceComparison.duplicatePrimary,1);
+  assert.equal(result.sourceComparison.backupRescued,0);
+  assert.equal(result.rosterQuality.conflict,Number(blocked));
+  assert.equal(prepared.has(q.code),!blocked);
+ }
+});
