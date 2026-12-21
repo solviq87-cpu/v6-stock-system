@@ -191,15 +191,18 @@ test('C26 drops pending and completed private reads if the authority changes bef
 });
 
 test('archive reads skip abandoned waiters but preserve shared demand, exports and guarded writes',async()=>{
- const x=harness(),{runWorkspaceJob:run}=x.load('research-workspace-job');
+ const x=harness(),{runWorkspaceJob:run,waitingReads}=x.load('research-workspace-job');
  const view={action:'view',root:'/unused-cancel'},gone={connected:()=>false};
  const first=run({action:'shortline',root:'/unused-running'});
  let open=true;
  const abandoned=run(view,{connected:()=>open});
+ assert.equal(waitingReads(),1);
+ assert.equal(run(view,{connected:()=>open}),abandoned);assert.equal(waitingReads(),1);
  await tick();assert.equal(x.workers.length,1);open=false;
  x.workers[0].emit('message',{ok:true});await first;await tick();
  if(x.workers[1])x.workers[1].emit('message',{ok:true});
  assert.equal((await abandoned).code,'WORKSPACE_READ_ABANDONED');
+ assert.equal(waitingReads(),0);
  assert.equal(x.workers.length,1);
  const shared=run(view,gone);
  assert.equal(run(view,{connected:()=>true}),shared);

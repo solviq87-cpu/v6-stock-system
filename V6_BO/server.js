@@ -4655,6 +4655,7 @@ function marketSnapshotRuntime() {
       const focus=[...(S.candidatePool||[]).slice(0,100).map(r=>r?.code),
         ...(S.sectors||[]).slice(0,20).map(r=>r?.leaderCode)].filter(c=>/^\d{6}$/.test(c));
       const work=require('./src/core/market-batch-evidence').createMarketBatchEvidence({
+        scanPressure:require('./src/server/worker-admission-budget').scanPressure,
         clock:()=>Date.now(),sessionAt:at=>marketDisplaySession(at),
         active:()=>typeof isContinuousTrading==='function'&&isContinuousTrading()&&typeof isReplica==='function'&&!isReplica(),
         movement:{
@@ -4717,7 +4718,7 @@ function marketSnapshotRuntime() {
         pending.delete(rows);
         try{staged=run?.work.commit(rows,version,Date.now(),run.roster,S.marketAcquisition);}
         catch{/* Failure of optional diagnostics cannot authorize or discard a committed quote. */}
-        S.marketAcquisition=staged?.result??null;
+        S.marketAcquisition=staged?.result?{...staged.result,stockSnapshotAt:at}:null;
       }
       if(changed&&typeof observePublicRadarQuotes==='function')observePublicRadarQuotes(rows,'all-market-publication',
         {receivedAt:at,snapshotVersion:version},staged?.prepared,staged?.basePrepared);

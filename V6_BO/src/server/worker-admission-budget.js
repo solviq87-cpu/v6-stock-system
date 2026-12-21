@@ -219,5 +219,15 @@ function stats(){
   localObservation:adaptive?adaptive.view():null,riskReservationChanged:false,hostCapacityCertified:false};
  return result;
 }
-module.exports={tryAcquire,stats,createAdaptiveAdmission,sampleHostResources,parseOptionalPause,
+// Do not load the archive or its dependencies just to observe an idle lane.
+function scanPressure(){
+ if(!isMainThread||!state)return null;
+ const workspace=require.cache[require.resolve('./research-workspace-job')];
+ const current=stats();
+ return {waitingReads:workspace?workspace.exports.waitingReads():0,
+  activeResearch:current.jobs.reduce((n,job)=>n+(optionalKinds.includes(job.type)?job.active:0),0),
+  backgroundActive:current.background.active,backgroundLimit:current.adaptiveAdmission.maxNewBackgroundWorkers,
+  riskActive:current.risk.active,riskLimit:current.risk.maxWorkers};
+}
+module.exports={scanPressure,tryAcquire,stats,createAdaptiveAdmission,sampleHostResources,parseOptionalPause,
  optionalKinds,setOptionalPausedKinds,optionalActive,waitOptionalIdle};

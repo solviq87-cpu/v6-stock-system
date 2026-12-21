@@ -187,7 +187,7 @@ function speedCoverage(groups,roster,at,disputed=new Set(),baseStart=null){
  result.missing=result.expected-result.usable;
  return result;
 }
-function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,candidates,prior,movement,sessionAt}){
+function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,candidates,prior,movement,sessionAt,scanPressure}){
  const staged=new Map(),startedAt=clock();
  let batches=0,errors=0,firstReceivedAt=null,lastReceivedAt=null;
  let attempt=null;
@@ -317,6 +317,10 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     repairs.set(q.code,{q,index:batchTimings.length});
     timing.newSymbols++;
    }
+  }
+  // An unavailable observation must never interrupt the market pipeline.
+  if(snapshot.length&&scanPressure){
+   try{timing.pressure=scanPressure();}catch{timing.pressure=null;}
   }
   batchTimings.push(timing);
   if(!snapshot.length){timing.enqueuedAt=null;return;}

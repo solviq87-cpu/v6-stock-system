@@ -1,0 +1,61 @@
+{
+  "views": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "batches": 56,
+      "receiptReplay": true,
+      "version": "3645abd6bdf6f63d28365181c756dce23c465de571234b1110fed23c03289663",
+      "snapshotAt": 1797894422821,
+      "publishedAt": 1797894423001
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "batches": 56,
+      "receiptReplay": true,
+      "version": "3645abd6bdf6f63d28365181c756dce23c465de571234b1110fed23c03289663",
+      "snapshotAt": 1797894422821,
+      "publishedAt": 1797894423001
+    }
+  ],
+  "inputHash": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+  "live": false,
+  "controlledPressure": true,
+  "scope": "historical expiry only, isolated empty account risk check",
+  "pending": {
+    "waitingReads": 1,
+    "activeResearch": 2,
+    "backgroundActive": 2,
+    "backgroundLimit": 2,
+    "riskActive": 1,
+    "riskLimit": 1
+  },
+  "completed": [
+    true,
+    true
+  ],
+  "admitted": 1,
+  "status": "observed",
+  "canTrade": false,
+  "writesAccount": false,
+  "waitingAfter": 0,
+  "rows": 5574,
+  "errors": 0,
+  "elapsedMs": 232,
+  "stale": 5574,
+  "assessed": 0,
+  "batches": 56,
+  "overlapping": 56,
+  "maxQueueMs": 65,
+  "maxProcessingMs": 67,
+  "http": {
+    "elapsedMs": 122,
+    "status": "observed",
+    "canTrade": false,
+    "writesAccount": false
+  },
+  "admissions": 2,
+  "extraResearchRejected": true,
+  "activeAfter": 0
+}

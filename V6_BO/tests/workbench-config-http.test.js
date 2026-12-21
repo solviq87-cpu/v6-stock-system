@@ -19,7 +19,7 @@ test('two original sync clients share editor CAS across a real isolated service 
  const service=await createFixtureService();t.after(()=>service.close());
  const {createWorkbenchSync}=await import('../public/nova/workbench-sync.mjs');
  const {defaultLayout,changeLayout}=await import('../public/nova/workbench-layout.mjs');
- const editor=await service.login(),viewer=await service.login('view'),url='/api/config';
+ const editor=await service.login(),viewer=await service.login('view',editor),url='/api/config';
  const read=async token=>(await service.request(url,{token})).value;
  const before=await read(editor);
  assert.equal(before.workbenchLayout,null);

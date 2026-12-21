@@ -1,5 +1,7 @@
 import {boardPoolHeld,dailyEmptyReceipt,poolArchiveDate,closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome} from './pool-receipt.mjs';
 export {closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLines,emptyPoolOutcome};
+import {batchPanel} from './market-batch-timing.mjs';
+export {batchPanel};
 import {turnoverDetails} from './exchange-turnover.mjs';
 import {verifyPairedPools,checkedSupplement,rankedReview} from './review-pool-contract.mjs';
 import {indexReceiptRows} from './reference-index-read.mjs';
@@ -2360,7 +2362,9 @@ export function renderAllOpportunities(ctx) {
   if(match?.error)status.textContent+=' · 全部命中：'+match.error;
   const countDetails=marketCountDetails(ctx.state?.exchangeListing,board);
   countDetails.open=diagnostics.firstElementChild?.open===true;
-  diagnostics.replaceChildren(countDetails,...remotePools.map(pool=>{
+  const batches=batchPanel(ctx.state);
+  if(batches)batches.open=diagnostics.querySelector('[data-batch-timing]')?.open===true;
+  diagnostics.replaceChildren(countDetails,...(batches?[batches]:[]),...remotePools.map(pool=>{
    const entry=pool[4]==='edit'&&ctx.role!=='edit'?{locked:true}:remote.find(row=>row.id===pool[0]);
    return h('p',{class:'fy-muted','data-aggregate-pool':pool[0]},pool[1]+' · '+aggregatePoolFacts(entry,target,ctx.state?.closeScan?.snapshotId,now));
   }),

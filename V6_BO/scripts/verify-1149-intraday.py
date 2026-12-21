@@ -21,7 +21,7 @@ ZONE=ZoneInfo('Asia/Shanghai')
 POOLS={'FD182':'quant-picks','FD200':'auction-resonance','FD229':'intraday-strong'}
 RECOMPUTE={'FD191':('quant','quant-picks'),'FD209':('auction','auction-resonance'),
            'FD238':('intraday','intraday-strong')}
-IDS=['FN029','FD137',*POOLS,'MD14','MD15','MD16','MD36']
+IDS=['FN029','FD137',*POOLS,'SYS08','SYS12','MD14','MD15','MD16','MD36']
 
 
 def session(at):
@@ -38,6 +38,35 @@ def clock():
 
 def counts(*values):
     return all(type(v) is int and v>=0 for v in values)
+
+
+def scan_pressure(a):
+    """Compare queue and compute time within one acquisition. No synthetic load."""
+    cadence=a.get('cadence') or {}
+    start,end=a['startedAt'],a['publishedAt']
+    if (cadence.get('instantMaxAgeMs')!=15000 or cadence.get('baseMs')!=600000 or
+            cadence.get('elapsedMs')!=end-start or a.get('errors')!=0): return
+    samples=[]
+    for t in a.get('batchTimings') or []:
+        if t.get('returned')==0:continue
+        p=t.get('pressure') or {}
+        fields=[p.get(k) for k in ('activeResearch','waitingReads','backgroundActive','backgroundLimit','riskActive','riskLimit')]
+        if not counts(*fields):return
+        research,waiting,background,limit,risk,slots=fields
+        if not (research<=background<=2 and limit in (1,2) and risk<=slots==1):return
+        queued,work,done=(t.get(k) for k in ('enqueuedAt','workStartedAt','completedAt'))
+        if (not counts(queued,work,done,t.get('returned')) or not start<=queued<=work<=done<=end or
+                t.get('failed') or t.get('screening') not in ('read','quote-blocked','pending')):return
+        read=t.get('strategyReadAt')
+        if t['screening']=='read' and not (counts(read) and work<=read<=done):return
+        samples.append(dict(waitMs=work-queued,workMs=done-work,backlog=bool(waiting and research),
+                            receipt=t))
+    if len(samples)!=a.get('batches') or not samples:return
+    busy=[r for r in samples if r['backlog']]
+    if not any(r['receipt']['screening']=='read' for r in busy):return
+    return dict(batches=len(samples),backlogged=len(busy),maxWaitMs=max(r['waitMs'] for r in samples),
+                maxBusyWaitMs=max(r['waitMs'] for r in busy),elapsedMs=end-start,
+                withinBudget=cadence.get('withinBudget'),samples=samples)
 
 
 def inspect_market(state,diag,now):
@@ -79,13 +108,20 @@ def inspect_market(state,diag,now):
             l['receivedAt']<=a['startedAt']<=a['publishedAt']<=now and session(a['startedAt'])==expected
             and now-a['publishedAt']<=600000 and l['expected']>0 and l['covered']+l['missing']==l['expected']): return found
     ref={k:a[k] for k in ['snapshotVersion','rosterSha256','publishedAt']}
-    if (state.get('dashboard') or {}).get('observedAt')==a['publishedAt']:
-        found['FD137']=dict(ref,observedAt=a['publishedAt'])
+    dash=state.get('dashboard') or {}
+    snapshot_at=a.get('stockSnapshotAt')
+    if (counts(snapshot_at) and a['startedAt']<=snapshot_at<=a['publishedAt'] and
+            dash.get('snapshotVersion')==a['snapshotVersion'] and dash.get('observedAt')==snapshot_at):
+        found['FD137']=dict(ref,observedAt=snapshot_at)
     b,q,s=a.get('base10m'),a.get('rosterQuality'),a.get('sourceComparison')
     n=l['expected']
     if not (b and q and b['expected']==n and b['checkedAt']==a['publishedAt'] and b['maxAgeMs']==600000 and
             counts(b['eligible'],b['expired'],b['unverified'],q['outside'],q['conflict'],q['absent'],q['duplicate']) and
             b['eligible']+b['expired']+b['unverified']==n and q['absent']+q['duplicate']==l['missing']): return found
+    pressure=scan_pressure(a)
+    if pressure and 'FD137' in found:
+        found['SYS08']=dict(ref,listings=l,cadence=a['cadence'],quality=q,base10m=b)
+        found['SYS12']=dict(ref,**pressure)
     found['MD16']=dict(ref,listings=l,base10m=b,quality=q,captureSession=c,cadence=a['cadence'])
     if (s and counts(s['absent'],s['returned'],b['primaryEligible'],b['backupRecovered']) and
         s['absent']+s['returned']==n and b['primaryEligible']+b['backupRecovered']<=b['eligible']):
@@ -120,7 +156,7 @@ def pool_sample(payload,stamp,now):
         q=proof.get('quote') or {}
         if not (q and q.get('code')==row.get('code') and q.get('tradeDate')==session(now)[0]
                 and q.get('quoteSource') and q.get('price')>0 and q.get('quoteStatus')=='recent-unverified'
-                and proof['snapshotVersion']==stamp['snapshotVersion'] and proof['publishedAt']==q['publishedAt']==stamp['publishedAt']
+                and proof['snapshotVersion']==stamp['snapshotVersion'] and proof['publishedAt']==q['publishedAt']==stamp.get('stockSnapshotAt',stamp['publishedAt'])<=stamp['publishedAt']
                 and q['quoteAt']<=q['receivedAt']<=q['publishedAt']<=now and now-q['quoteAt']<=15000
                 and session(q['quoteAt'])==session(now) and q['canTrade'] is q['canNotify'] is False): return
     return dict(version=stamp['snapshotVersion'],rows=len(rows),at=now,
@@ -234,6 +270,8 @@ def collect(page,root,base,password,live,seconds,*,recompute=False):
                 version=a['snapshotVersion']
                 # Capture whole receipts; never combine counts from two roster versions.
                 # Preserve the first successful repair with its own snapshot and roster.
+                if 'SYS12' in batch and 'SYS12' not in found:
+                    for key in ('SYS08','SYS12'):found[key]=batch[key]
                 if 'MD14' in batch and 'MD14' not in found:found['MD14']=batch['MD14']
                 if 'MD15' in batch or 'MD15' not in found:
                     for key in ['MD15','MD16','FD137']:

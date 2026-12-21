@@ -4,12 +4,26 @@ import {payloadRejection,simulatedMarker} from './muse-wiring-state.mjs';
 
 // Native state is a composite of independently refreshed feeds. A stale
 // feed must not hide the session clock or become evidence for another feed.
-const feeds=new Set(['dashboard','needRule','learn','mood','taskState','remedy','doneRule','staleState',
+const feeds=new Set(['marketAcquisition','dashboard','needRule','learn','mood','taskState','remedy','doneRule','staleState',
  'staleRule','ztPreProg','trendScanProg','badNews','goodNews','systemReadiness','closeSession','abMove','extLink','ztReviewVerification','ztReviewPoolMeta','closeTrendBoards','exchangeListing']);
 export function projectStateRead(raw){
  if(raw?.snapshotSchemaVersion!==1)return {state:raw,excluded:[]};
  assertAuthoritySnapshot(raw);
  const state={...raw,dashboard:{...raw.dashboard}},excluded=[];
+ // Expired quote counts are diagnostics, not a veto on unrelated feeds.
+ // Pass only timings to this reader. Leave the raw server receipt intact.
+ delete state.acquisitionBinding;
+ const receipt=raw.marketAcquisition;
+ if(receipt?.canTrade===false&&receipt.canNotify===false&&receipt.fullMarketCertified===false&&
+    !receipt.error&&!receipt.locked&&!receipt.stale&&!receipt.conflict&&receipt.ok!==false&&!simulatedMarker(receipt)){
+  const {startedAt,stockSnapshotAt,publishedAt,snapshotVersion,batchTimings}=receipt;
+  // Retain only the matching process identity if a separate business
+  // section later vetoes the dashboard. Never restore its quote rows.
+  if(snapshotVersion===raw.dashboard.snapshotVersion&&stockSnapshotAt===raw.dashboard.observedAt)
+   state.acquisitionBinding={snapshotVersion,observedAt:stockSnapshotAt};
+  state.marketAcquisition={startedAt,stockSnapshotAt,publishedAt,snapshotVersion,batchTimings,
+   canTrade:false,canNotify:false,fullMarketCertified:false};
+ }
  // The diagnostics envelope is screened separately. Carry its veto forward
  // without copying held candidates into the projected state.
  for(const key of ['pre','buzhang']){

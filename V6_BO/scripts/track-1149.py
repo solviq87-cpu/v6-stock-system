@@ -519,7 +519,7 @@ def build():
     proofs.update(dict.fromkeys(observe_tasks, observe_file))
     # IDs in the old 390 but in neither 307 nor E43 have already left the
     # development queue. Carry them as integration candidates until verified.
-    trading = {'MD14', 'MD15', 'MD16', 'MD36', 'FD137', 'FD182', 'FD200', 'FD229'}
+    trading = {'SYS08', 'SYS12', 'MD14', 'MD15', 'MD16', 'MD36', 'FD137', 'FD182', 'FD200', 'FD229'}
     require(trading <= (external | (tasks.keys() - signed - todo)), '交易时段候选缺乏开发记录')
     problems = {'RT033': ['GET 诊断与 POST 权限分开核验，见 access'],
                 'RT046': ['模拟账本只核对原双账只读回包，不作为实盘'],
@@ -3613,6 +3613,8 @@ def build():
             status,reason=1,'洗盘读取与重算已接同批板块校验、候选行及未判定数量。12/21 全批 5574 只回放，量价初选 574 只，按原值剔除市值不足 75 只，499 只缺板块归属。待同日热度和真实入选行、数量逐值集成。'
         elif k=='FD238':
             status,reason=1,'双宽编辑重算与分价已接，真实动量批缺原生涨速，无可核对的入选行。待接入有效涨速并实测同批独立报价。'
+        elif k in ('SYS08','SYS12'):
+            status,reason=2,'研究档案待读、工作线程和逐批时点已接入。历史过期门禁及隔离风险专位已验证，待同名册自然连续竞价有实际积压时复核扫描耗时、排队与饥饿。'
         elif k=='MD14':
             status,reason=2,'增量历史、缺页补采和去重已集成。5574 条原始历史回放仅补 3 页，重启后相同收盘快照。待自然盘中同一名册实测断档、补回和发布时效。'
         elif k in trading:
@@ -5209,6 +5211,18 @@ def build():
             and repair_page['snapshot']==shared_page['snapshot'] and repair_page['counts']==shared_page['counts'],
             '补页去重、重启回读与原双端扫描不一致')
     next(x for x in result if x['id']=='MD14')['pageRepairProof']=repair_page_file
+    pressure_file,load85=receipt('scan-pressure')
+    views=load85['views']
+    require(load85['inputHash']==lookup['inputHash'] and load85['live'] is False and load85['controlledPressure']
+            and load85['rows']==load85['stale']==5574 and load85['batches']==56 and load85['overlapping']>0
+            and load85['assessed']==load85['errors']==load85['activeAfter']==load85['waitingAfter']==0
+            and load85['admissions']>=2 and load85['extraResearchRejected']
+            and load85['http']['canTrade'] is load85['http']['writesAccount'] is False
+            and [(r['role'],r['width']) for r in views]==[('edit',1440),('view',390)]
+            and all(r['receiptReplay'] and r['batches']==56 and r['version']==views[0]['version']
+                    and r['snapshotAt']<=r['publishedAt'] for r in views),'扫描压力、过期隔离或双端分批回执不一致')
+    for item in result:
+        if item['id'] in ('SYS08','SYS12','FD137'):item['pressureProof']=pressure_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

@@ -883,6 +883,8 @@ async function loadMarket() {
       line.textContent=margin.note+' · 日频披露，非实时行情';
       $('outMarket').append(line);
     }
+    const batches=batchPanel(data);
+    if(batches)$('outMarket').append(batches);
     setStep(1, 'done', '已查询 · ' + fmt(tradeDay));
     return true;
   } catch (e) {
@@ -1063,6 +1065,7 @@ function drawKline(rows,canvas=$('chart')) {
   ctx.fillText(`${valid[0].date} ~ ${valid[valid.length - 1].date} · ${valid.length} 根 · 高 ${hi} 低 ${lo}`, 10, 16);
 }
 
+import {batchPanel} from './market-batch-timing.mjs';
 import {focusTurnoverText} from './exchange-turnover.mjs';
 import {stockCloseBinding} from './stock-close-binding.mjs';
 function clearChartFocus() {

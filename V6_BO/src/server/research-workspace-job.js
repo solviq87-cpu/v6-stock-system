@@ -10,7 +10,7 @@ const {archiveWorkerIssue}=require('../research/market-collection-issue');
 // identical reads. One private edit can wait behind a hydration read or
 // foreground notification poll; its revision is still checked in the worker.
 const reads=new Map();
-let tail=null,waitingEdit=false,epoch=0;
+let tail=null,waitingEdit=false,epoch=0,queuedReads=0;
 const busyResult=()=>({ok:false,httpStatus:503,code:'WORKSPACE_BUSY',error:'研究档案任务正在运行，请稍后重试'});
 const busy=()=>Promise.resolve(busyResult());
 // Diagnostics read private files and may receive native filesystem/JSON errors.
@@ -78,7 +78,12 @@ function runWorkspaceJob(payload,{authorize,connected}={}){
  if(edit){waitingEdit=true;epoch++;}
  const abandonable=archiveRead||readOnly&&!payload.export&&!payload.query?.export&&['home-account-read','evolution'].includes(payload.action);
  const entry={archiveRead,waiters:abandonable&&typeof connected==='function'?new Set([connected]):null};
+ // Count distinct accepted reads behind a predecessor. A second reader
+ // sharing an existing promise consumes no additional queue position.
+ const queued=readOnly&&tail!==null;
+ if(queued)queuedReads++;
  const task=(tail||Promise.resolve()).then(()=>{
+  if(queued)queuedReads--;
   if(!sameAuthority())return revoked();
   const pending=entry.waiters;
   entry.waiters=null;
@@ -442,4 +447,4 @@ async function runWorkbenchRequest({roots,query,input},authorize){
  if(!authorize())throw Object.assign(Error('读取模板期间授权已变化'),{httpStatus:403});
  return {...receipt,...projection};
 }
-module.exports={runWorkspaceJob,readWorkspaceReceipt,runWorkbenchRequest};
+module.exports={waitingReads:()=>queuedReads,runWorkspaceJob,readWorkspaceReceipt,runWorkbenchRequest};

@@ -732,3 +732,18 @@ test('page repair credit follows only the matching primary tick through same-ros
  assert.equal(timing(roster,at+600001).recoveredAtPublication,0);
  assert.equal(timing(roster).newCodes,undefined);
 });
+
+test('batch pressure belongs to enqueue, and a failed sampler never drops a quote',async()=>{
+ let reads=0;
+ const work=stage({scanPressure(){if(++reads===2)throw Error('unavailable');return {waitingReads:1};}});
+ const rows=[quote(),quote('600001')];
+ await work.onBatch([]);await work.onBatch([rows[0]]);await work.onBatch([rows[1]]);
+ await work.finish();
+ const r=work.commit(rows,version,at).result;
+ assert.equal(reads,2);
+ assert.equal(r.batchTimings[0].pressure,undefined);
+ assert.equal(r.batchTimings[1].pressure.waitingReads,1);
+ assert.equal(r.batchTimings[2].pressure,null);
+ assert.equal(r.assessedInBatches,2);
+ assert.equal(r.errors,0);
+});

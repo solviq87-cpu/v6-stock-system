@@ -2856,6 +2856,7 @@ window.TIANSHU_CLUES = [
   var API = {
     config: CFG,
     timeText: timeText,
+    batchFacts:function(state){return nativeMarket?.batchPanel(state)},
     turnoverFacts:function(state){return turnoverDetails?.(state)||""},
     marginFacts:function(state){return marginDisclosure(state,state?.closeSession?.day||state?.marketClock?.day)},
     closingFacts:function(state){
@@ -7162,6 +7163,15 @@ function renderMarginDisclosure(state){
 function renderCloseFacts(){
   if(!isLive())return;
   renderMarginDisclosure(_mkt.raw);
+  const batchAnchor=$("#refreshDrawer .refresh-actions");
+  const previous=batchAnchor.parentElement.querySelector("[data-batch-timing]");
+  const batches=chKey.fails?null:TianShuAPI.batchFacts(_mkt.raw);
+  if(!batches)previous?.remove();
+  else if(previous?.dataset.batchTiming!==batches.dataset.batchTiming){
+    batches.open=previous?.open===true;
+    previous?.remove();
+    batchAnchor.before(batches);
+  }
   var facts=TianShuAPI.closingFacts(_mkt.raw);
   var turnover=chKey.fails?"":TianShuAPI.turnoverFacts(_mkt.raw);
   ["#donutLegend","#sentJudge"].forEach(function(selector){

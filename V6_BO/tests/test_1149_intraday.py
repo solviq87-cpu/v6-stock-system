@@ -51,16 +51,31 @@ class SessionEvidence(unittest.TestCase):
         quote['verifiedLive']=True
         self.assertIsNone(check(payload,stamp,now,[card]))
 
+    def test_pressure_requires_a_real_queue_and_strategy_read_in_the_same_acquisition(self):
+        probe=m['scan_pressure']
+        p=dict(activeResearch=1,waitingReads=1,backgroundActive=1,backgroundLimit=2,riskActive=0,riskLimit=1)
+        t=dict(pressure=p,returned=9,enqueuedAt=200,workStartedAt=230,completedAt=700,
+               strategyReadAt=300,screening='read')
+        a=dict(cadence=dict(instantMaxAgeMs=15000,baseMs=600000,elapsedMs=900,withinBudget=True),
+               startedAt=100,publishedAt=1000,errors=0,batches=1,batchTimings=[t])
+        self.assertEqual(probe(a)['maxBusyWaitMs'],30)
+        for mistake in [dict(screening='quote-blocked',strategyReadAt=None),dict(completedAt=1001),
+                        dict(workStartedAt=100),dict(pressure=dict(p,waitingReads=0)),
+                        dict(pressure=dict(p,riskLimit=0)),dict(failed=True)]:
+            self.assertIsNone(probe(dict(a,batchTimings=[dict(t,**mistake)])))
+        self.assertIsNone(probe(dict(a,batches=2)))
+        self.assertIsNone(probe(dict(a,cadence=dict(a['cadence'],instantMaxAgeMs=600000))))
+
     def test_roster_and_timing(self):
         now=at('10:01')
         day,window=m['session'](now)
-        a=dict(startedAt=now-2000,publishedAt=now-1000,snapshotVersion='b'*64,rosterSha256='a'*64,
+        a=dict(startedAt=now-2000,stockSnapshotAt=now-1100,publishedAt=now-1000,snapshotVersion='b'*64,rosterSha256='a'*64,
             captureSession=dict(status='continuous',startWindow=window,endWindow=window),cadence={},
             listings=dict(receivedAt=now-3000,expected=5,covered=4,missing=1,day=day),
             base10m=dict(eligible=3,expired=1,unverified=1,primaryEligible=2,backupRecovered=1,
                          checkedAt=now-1000,maxAgeMs=600000,expected=5),
             rosterQuality=dict(absent=1,duplicate=0,outside=1,conflict=0),sourceComparison=dict(returned=3,absent=2))
-        state=dict(marketClock=dict(trading=True,openDay=True,day=day),marketAcquisition=a,dashboard=dict(observedAt=now-1000))
+        state=dict(marketClock=dict(trading=True,openDay=True,day=day),marketAcquisition=a,dashboard=dict(snapshotVersion='b'*64,observedAt=now-1100))
         timing=dict(eligible=2,unverified=0,outsideSession=0,withoutPrevious=1,reusedReceipt=0,abnormalOrder=0,
             received5To10=1,advancedReceived5To10=1,sourceRepeated=0,receivedGapMs=dict(count=1,min=5000,max=5000),
             sourceAdvanceMs=dict(count=1,min=3000,max=3000),receiveDelayMs=dict(count=1,min=1200,max=1200))
@@ -69,6 +84,9 @@ class SessionEvidence(unittest.TestCase):
         diag=dict(focusRuntime=dict(isolated=False,readAt=now),backoff=dict(focusQuotes=dict(tencent=dict(asOf=now,currentSession=period))))
         inspect=m['inspect_market']
         self.assertEqual(set(inspect(state,diag,now)),{'MD15','MD16','MD36','FD137'})
+        for bad in [dict(snapshotVersion='c'*64),dict(observedAt=now-1000)]:
+            changed=dict(state,dashboard=dict(state['dashboard'],**bad))
+            self.assertNotIn('FD137',inspect(changed,diag,now))
         initial=dict(provider='eastmoney',page=7,startedAt=now-1900,attemptEndedAt=now-1600,outcome='empty')
         repair=dict(initial,startedAt=now-1500,attemptEndedAt=now-1100,outcome='returned',
                     repairRound=1,returned=2,newSymbols=1,recoveredAtPublication=1)

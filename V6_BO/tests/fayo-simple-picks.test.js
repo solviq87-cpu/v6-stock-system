@@ -361,3 +361,25 @@ test('held board candidates are neither current picks nor a completed empty pool
   assert.equal(poolStateResult(definition,state).items.length,1);
  }
 });
+
+test('scan timing stays independent of rejected quote rows and cannot bind a different dashboard',async()=>{
+ const {projectStateRead}=await import('../public/nova/market-read-scope.mjs');
+ const {payloadRejection}=await import('../public/nova/muse-wiring-state.mjs');
+ const {batchPanel}=await api;
+ const now=Date.parse('2026-12-22T02:30:00Z'),snapshotVersion='a'.repeat(64);
+ const raw={snapshotSchemaVersion:1,sessionRole:'view',marketClock:{day:'2026-12-22',trading:true},
+  dashboard:{snapshotVersion,observedAt:now-10,simulated:true,rows:[{code:'600884'}]},
+  marketAcquisition:{snapshotVersion,stockSnapshotAt:now-10,startedAt:now-100,publishedAt:now,
+   canTrade:false,canNotify:false,fullMarketCertified:false,batchTimings:[{}],staleAtPublication:1}};
+ const {state}=projectStateRead(raw);
+ assert.equal(state.dashboard,undefined);
+ assert.deepEqual(state.acquisitionBinding,{snapshotVersion,observedAt:now-10});
+ assert.equal(raw.marketAcquisition.staleAtPublication,1);
+ assert.equal(payloadRejection(state),null);
+ const different=projectStateRead({...raw,acquisitionBinding:state.acquisitionBinding,
+  dashboard:{...raw.dashboard,observedAt:now-20}}).state;
+ assert.equal(batchPanel(different,now),null);
+ assert.equal(batchPanel(state,now-1),null);
+ const conflict=projectStateRead({...raw,marketAcquisition:{...raw.marketAcquisition,conflict:true}}).state;
+ assert.equal(batchPanel(conflict,now),null);
+});
