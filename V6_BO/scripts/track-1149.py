@@ -3893,6 +3893,14 @@ def build():
         if item['id']=='FN110':
             item['historyIsolationProof']=history_file
     isolation_file,isolation=receipt('context-isolation')
+    opening_file,opening=receipt('opening-receipts')
+    broken=isolation['pools']['broken']
+    require(opening['poolHash']==isolation['archiveSHA256'] and opening['quotesHash']==standalone['archiveSHA256']
+            and opening['rawHash']==broken['rawHash'] and opening['day']==broken['tradeDate']
+            and opening['limitKnownAt']==1797843897736 and opening['scope']=='post-close-evidence-only'
+            and len(set(opening['blockedBothSides']))==len(opening['blockedBothSides'])==broken['totalCount']==31
+            and opening['atUpper']==['002682','603069'] and set(opening['atUpper'])<=set(opening['blockedBothSides'])
+            and opening['ordersPlaced']==0,'回测开盘限价跨来源时点证据不一致')
     stock=isolation['stockFlow']
     require(stock['symbol']=='600276' and stock['status']=='unknown' and stock['records']==[]
             and {e['source'] for e in isolation['errors'] if '503' in e['message']}=={'stockFlow','marketFlow'}
@@ -4576,6 +4584,8 @@ def build():
             item['firstObservationProof']=coverage_file
         if item['id'] in ('SYS40','STR08','C30'):
             item['historyClockProof']=clock_file
+        if item['id'] in ('FN104','FN106','FN109','STR08'):
+            item['openingLimitProof']=opening_file
     book12_file,book12=receipt('native-workbook')
     links12_file,links12=receipt('c26-links')
     queue12_file,queue12=receipt('workload-recovery')

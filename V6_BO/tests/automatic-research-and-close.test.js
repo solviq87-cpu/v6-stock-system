@@ -75,6 +75,18 @@ test('first receipt audit distinguishes price from later amount and rejects inva
  causalHistory(stock,dates,audit);
  assert.deepEqual(audit,{total:40,onTime:38,late:1,unverified:1,replay:36});
 });
+test('replay withholds late limit details and keeps the opening evidence gap explicit',()=>{
+ const dates=calendar.slice(-40),bars=dates.map(d=>bar(d));
+ const open=Date.parse(dates[2]+'T09:30:00+08:00');
+ Object.assign(bars[2],{limitReferencePrice:10,limitUpPrice:11,limitKnownAt:open});
+ Object.assign(bars[3],{limitUpPrice:12,limitKnownAt:close(dates[4])});
+ const projected=causalHistory({symbol,provider:'sina',bars},dates).stocks[0].bars;
+ assert.equal(projected[2].limitKnownAt,open);
+ assert.equal(projected[2].limitReferencePrice,10);
+ assert.equal(projected[3].limitUpPrice,undefined);
+ assert.equal(projected[3].limitKnownAt,null);
+ assert.equal(projected[4].limitKnownAt,undefined);
+});
 test('public daily backup handles a failed primary and excludes the unfinished daily candle',async()=>{
  const at=Date.parse(monday+'T10:30:00+08:00'),bars=[friday,monday].map(day=>({day,open:'10',high:'11',low:'9',close:'10',volume:'30000'}));
  const response=await fetchResearchHistory({symbol,historyDays:30,provider:'auto'},{clock:()=>at,primary:async()=>{throw Error('offline');},

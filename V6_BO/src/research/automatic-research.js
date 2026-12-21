@@ -122,9 +122,15 @@ function causalHistory(stock,tradeDates,audit={}){
   const visible={date:bar.date,knownAt:known,open:bar.open,high:bar.high,low:bar.low,close:bar.close,volume:bar.volume};
   for(const [time,fields] of [
    ['amountKnownAt',['amount']],['statusKnownAt',['suspended','tradable','isST','market','ipoNoLimit']],
-   ['corporateActionKnownAt',['corporateAction']],['limitKnownAt',['limitUpPrice','limitReferencePrice','noPriceLimit','limitPct']]
+   ['corporateActionKnownAt',['corporateAction']],['limitKnownAt',['limitUpPrice','limitDownPrice','upperLimit','lowerLimit','limitReferencePrice','noPriceLimit','limitPct']]
   ]){
-   if(!timeOK(bar[time])||bar[time]>last)continue;
+   if(!timeOK(bar[time])||bar[time]>last){
+    // Withhold late values, but do not turn a known gap into permission
+    // to infer an ordinary session from yesterday's close.
+    if((time==='limitKnownAt'||time==='corporateActionKnownAt')&&fields.some(k=>bar[k]!==undefined))
+     visible[time]=null;
+    continue;
+   }
    for(const field of fields)if(bar[field]!==undefined)visible[field]=bar[field];
    visible[time]=bar[time];
   }

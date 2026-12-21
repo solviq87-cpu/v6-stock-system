@@ -77,11 +77,13 @@ test('FN106/109 strict disk and memory ledger preserve identical daily evidence 
  assert.deepEqual(disk.result.dataProvenance,memory.dataProvenance);
  assert.deepEqual(disk.result.equity,memory.equity);
  assert.equal(disk.result.dataProvenance.historicalEvidence.strictHistoricalStatus,true);
- for(const change of [()=>delete k.rows[0].statusKnownAt,()=>k.adjust='qfq']){
+ for(const change of [()=>delete k.rows[0].statusKnownAt,()=>k.adjust='qfq',()=>k.rows[2].limitUpPrice=11,
+  ()=>Object.assign(k.rows[2],{limitReferencePrice:10,limitKnownAt:k.rows[2].knownAt})]){
   fs.unlinkSync(path.join(root,k.code+'.json'));
   Object.assign(k,sample());change();
   assert.equal(save().saved.length,1);
   assert.equal(execute('scan').accepted,1);
+  assert.equal(run(k).stock,null);
   const denied=execute('ledger');
   assert.equal(denied.ok,false);assert.equal(denied.result,undefined);
  }

@@ -4796,7 +4796,8 @@
       "reviewProof": "fayo-1149-history-observation.json",
       "frozenLedgerProof": "fayo-1149-frozen-import-ledger.json",
       "state": 2,
-      "basis": "C30 双宽导入账本已接逐日净值、订单、持仓与统计核对。600884 缺历史证券状态拒绝且清空旧结果。待具备原始逐日状态和可知时间的真实回测正例。"
+      "basis": "C30 双宽导入账本已接逐日净值、订单、持仓与统计核对。600884 缺历史证券状态拒绝且清空旧结果。待具备原始逐日状态和可知时间的真实回测正例。",
+      "openingLimitProof": "fayo-1149-opening-receipts.json"
     },
     {
       "id": "FN105",
@@ -4825,7 +4826,8 @@
         "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
       ],
       "workerScopeProof": "fayo-1149-cache-workers.json",
-      "frozenLedgerProof": "fayo-1149-frozen-cache-ledger.json"
+      "frozenLedgerProof": "fayo-1149-frozen-cache-ledger.json",
+      "openingLimitProof": "fayo-1149-opening-receipts.json"
     },
     {
       "id": "FN107",
@@ -4866,7 +4868,8 @@
         "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
       ],
       "workerScopeProof": "fayo-1149-cache-workers.json",
-      "frozenLedgerProof": "fayo-1149-frozen-cache-ledger.json"
+      "frozenLedgerProof": "fayo-1149-frozen-cache-ledger.json",
+      "openingLimitProof": "fayo-1149-opening-receipts.json"
     },
     {
       "id": "FN110",
@@ -10057,7 +10060,8 @@
       "signed": false,
       "state": 2,
       "basis": "原代码完整待集成",
-      "historyClockProof": "fayo-1149-history-observation-conflict.json"
+      "historyClockProof": "fayo-1149-history-observation-conflict.json",
+      "openingLimitProof": "fayo-1149-opening-receipts.json"
     },
     {
       "id": "STR09",

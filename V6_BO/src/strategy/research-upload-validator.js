@@ -1,6 +1,6 @@
  'use strict';
 const {assertUnadjustedExecutionPriceBasis}=require('../core/historical-execution-price-basis');
-const {visibleCloseFactors,assertAligned}=require('./historical-session');
+const {visibleCloseFactors,assertAligned,openingLimitError}=require('./historical-session');
 const {barOwnersMatch}=require('./kline-bar-validation');
 const {assessDailyBarFinality,aShareCalendarDate}=require('../core/a-share-calendar');
 const {firstDailyObservation}=require('../core/kline-source-continuity');
@@ -79,8 +79,10 @@ function validateLedgerUpload(b,options={}){
    if(!byOpen(bar.statusKnownAt))return label+'缺少开盘时已知的逐日证券状态时点';
    if((bar.corporateAction!=null||bar.corporateActionKnownAt!==undefined)&&!byOpen(bar.corporateActionKnownAt))
     return label+'公司行为在开盘时不可知';
-   if(['upperLimit','lowerLimit','limitPct','noPriceLimit','noLimit','limitKnownAt'].some(k=>bar[k]!==undefined)&&!byOpen(bar.limitKnownAt))
+   if(['upperLimit','lowerLimit','limitUpPrice','limitDownPrice','limitReferencePrice','limitPct','noPriceLimit','noLimit','limitKnownAt'].some(k=>bar[k]!==undefined)&&!byOpen(bar.limitKnownAt))
     return label+'涨跌停制度在开盘时不可知';
+   const limitError=openingLimitError(bar);
+   if(limitError)return label+limitError;
    // A late bulk download cannot be backdated into the decision window.
    // Check every declared clock, including the aliases not read by the engine.
    const settled=t=>Number.isSafeInteger(t)&&t>0&&t<=feed&&aShareCalendarDate(t)===bar.date&&

@@ -76,6 +76,24 @@ function knownByOpen(value,open) {
   return Number.isSafeInteger(at) && at>0 && at<=open;
 }
 
+// Observation archives use exchange field names. Never discard a supplied
+// boundary or fall back to yesterday's close on a reference-price change.
+function openingLimitError(bar){
+  const pairs=[
+    [bar.limitUpPrice,bar.upperLimit],
+    [bar.limitDownPrice,bar.lowerLimit],
+    [bar.limitReferencePrice,bar.corporateAction?.referenceClose]
+  ];
+  for(const [value,other] of pairs){
+    if(value===undefined)continue;
+    if(!centAligned(value)||value<=0)return '涨跌停价格或参考价无效';
+    if(other!==undefined&&other!==value)return '涨跌停价格或参考价冲突';
+  }
+  if(bar.date!==undefined&&bar.limitKnownAt===undefined&&pairs.some(([value])=>value!==undefined))
+    return '涨跌停价格或参考价缺少开盘时点';
+  return null;
+}
+
 // A later intraday unlock is unavailable to a simulated opening order.
 function atLockedLimit(bar, prior, stock, side, dataset) {
   if (!['buy','sell'].includes(side)) return {blocked:true, reason:'委托方向无效'};
@@ -102,7 +120,11 @@ function atLockedLimit(bar, prior, stock, side, dataset) {
     return {blocked:true, reason:'历史涨跌停制度明确未知或无效，拒绝成交'};
   if (daily.noPriceLimit === true || daily.ipoNoLimit === true || daily.noLimit===true)
     return {blocked:true, reason:'该交易日无涨跌幅限制，当前限价撮合模型不适用'};
-  let boundary = side === 'buy' ? bar.upperLimit : bar.lowerLimit;
+  const error=openingLimitError(bar);
+  if(error)return {blocked:true,reason:error};
+  const upper=bar.limitUpPrice??bar.upperLimit,lower=bar.limitDownPrice??bar.lowerLimit;
+  const referencePrice=bar.limitReferencePrice??bar.corporateAction?.referenceClose;
+  let boundary = side === 'buy' ? upper : lower;
   const dated=bar.date!==undefined || prior?.date!==undefined;
   if (dated) {
     if (!validDay(bar.date) || (prior?.date!==undefined && (!validDay(prior.date) || prior.date>=bar.date)))
@@ -121,7 +143,7 @@ function atLockedLimit(bar, prior, stock, side, dataset) {
       return {blocked:true,reason:'历史限价或公司行为证据在开盘时不可知'};
     // Supplied exchange boundaries and ex-rights reference prices do not
     // consume yesterday's close. Otherwise bind the reference to this stock.
-    if (boundary===undefined && bar.corporateAction?.referenceClose==null) {
+    if (boundary===undefined && referencePrice==null) {
       if (!sameInstrument(stock,prior)) return {blocked:true,reason:'前收盘价证券身份不一致'};
       if (!knownByOpen(prior?.knownAt,open))
         return {blocked:true,reason:'前收盘价在开盘时不可知'};
@@ -129,7 +151,7 @@ function atLockedLimit(bar, prior, stock, side, dataset) {
   }
   if (boundary === undefined) {
     const limit = limitPct(daily,bar.date,bar);
-    const reference=bar.corporateAction?.referenceClose??prior?.close;
+    const reference=referencePrice??prior?.close;
     if (!limit || !Number.isFinite(reference) || reference <= 0) return {blocked:true, reason:'缺少涨跌停制度或前收盘价'};
     const rawCents=reference*100,cents=Math.round(rawCents),rawBp=limit*100,rateBp=Math.round(rawBp);
     if (!Number.isSafeInteger(cents) || cents < 1 ||
@@ -154,7 +176,7 @@ function atLockedLimit(bar, prior, stock, side, dataset) {
   // Validate explicitly supplied opposite bounds, even when the requested
   // side is known. The opposite boundary itself is not a queue restriction;
   // a price outside it or a contradictory pair is impossible evidence.
-  const opposite = side === 'buy' ? bar.lowerLimit : bar.upperLimit;
+  const opposite = side === 'buy' ? lower : upper;
   if (opposite !== undefined && (!Number.isFinite(opposite) || opposite <= 0 ||
       (side === 'buy' ? opposite >= boundary : opposite <= boundary)))
     return {blocked:true, reason:'涨跌停上下界无效或矛盾'};
@@ -223,4 +245,4 @@ function assertAligned(stocks, stop, tradingDates) {
     }
   }
 }
-module.exports = {historicalCloseClock,HISTORICAL_STATUS_POLICY,invalidHistoricalStatus,historicalSecurityState,researchMarket,limitPct, atLockedLimit, historicalStock, assertAligned, visibleCloseFactors,historicalLimitEvidence};
+module.exports = {openingLimitError,historicalCloseClock,HISTORICAL_STATUS_POLICY,invalidHistoricalStatus,historicalSecurityState,researchMarket,limitPct, atLockedLimit, historicalStock, assertAligned, visibleCloseFactors,historicalLimitEvidence};

@@ -77,7 +77,7 @@ function adaptMemoryResearch(code,k,{cachedAt=0,now=Date.now(),ledger=false}={})
  const {dailyMeasureFields}=require('../core/quote-observation-view');
  const hasUnits=k.volumeUnit!=null||rows.some(r=>r.volumeUnit!=null||r.reportedVolumeShares!=null||r.volumeShares!=null);
  const clocks=['knownAt','priceKnownAt','amountKnownAt','firstKnownAt','firstObservedAt','availableAt','retrievedAt','recordedAt','observedAt','receivedAt'];
- const evidence=[...clocks,'statusKnownAt','limitKnownAt','corporateActionKnownAt','corporateAction',
+ const evidence=[...clocks,'limitUpPrice','limitDownPrice','limitReferencePrice','statusKnownAt','limitKnownAt','corporateActionKnownAt','corporateAction',
   'noLimit','noPriceLimit','ipoNoLimit','factors','factorsPublishedAt','securityType','provider','source','priceAdjustment','adjust','adjustment'];
  for(let i=0;i<rows.length;i++){
   const row=rows[i],bar=stock.bars[i];
