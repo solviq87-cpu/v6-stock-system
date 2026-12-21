@@ -1,3 +1,4 @@
+import {paperDayEvidence} from './execution-evidence.mjs';
 import {paperView} from './muse-wiring-batch10.mjs';
 import {isStrictDateString,payloadRejection} from './muse-wiring-state.mjs';
 
@@ -34,6 +35,23 @@ export function balances(paper,ledger) {
       ' 元，冻结 '+row.reservedCash.toFixed(2)+' 元 · 账面参考权益 '+row.equity.toFixed(2)+' 元'+
       (Number.isFinite(a.totalPct)?' · '+a.totalPct.toFixed(2)+'%':'');
   });
+}
+
+// 'rejected' is the per-account rejection journal, not a response flag.
+// Only project it after binding both accounts to their original revisions.
+// Keep every record (including rejected orders) under an unambiguous key.
+export function executionScoreReceipt(raw,accountsRead,day){
+ if(!valid(accountsRead)||!date(day))throw Error('模拟账户版本未核实');
+ const evidence={...raw?.evidence};
+ for(const [key] of accounts){
+  const e=paperDayEvidence(raw,accountsRead.paper?.[key],key,day);
+  if(!e||e.rejectionError!==null||!e.rejected||Object.hasOwn(e,'rejectionJournal')||
+     Object.keys(e.rejected).sort().join(',')!=='count,head,rows,total,undated')
+    throw Error('拒单明细与账户版本未核平');
+  const {rejected,...rest}=e;
+  evidence[key]={...rest,rejectionJournal:rejected};
+ }
+ return {...raw,evidence};
 }
 
 function scores(data) {

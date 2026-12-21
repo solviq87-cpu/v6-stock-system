@@ -3713,6 +3713,22 @@ def build():
     for item in result:
         if item['id'] in ('C26','C29','MD11','MD12','MD21','STR01','EV03'):
             item['partialVolumeEvidence']=[three_file,linked_file,pass_file]
+    volume_file,volume_pass=pass_file,observed
+    pass_file,observed=receipt('paper-pass')
+    journal=observed['paper']
+    require(volume_pass['totals']==dict(read=56,exactFields=220)
+            and observed['baseVersion']=='acff9a62df0edbb036bdbe001cf403f4766b3685'
+            and observed['changes']['public/nova/paper-card-check.mjs']=='1b1e51ae7fedb5e2bf188fb9704fe870c4ab273a05562fe3224b3e6216382f10'
+            and all(observed[k]==volume_pass[k] for k in ('scope','code','day','snapshot','cards','pushCalls','fields'))
+            and observed['routes']=={**volume_pass['routes'],'/api/paper/execution-score':'已读取','/api/paper/execution-report':'已读取'}
+            and journal['requests']=={'/api/paper':1,'/api/paper/execution-score':1,'/api/paper/execution-report':1}
+            and journal['cards']==['C10','C27'] and journal['day']==observed['day'] and journal['version']==1
+            and journal['hash']=='f770cddadb6b8ece454f55cc83cef4e25acbe591fc1db9dd6e25980abef18f2b'
+            and journal['negativeControls']==5 and journal['accountMutated'] is False
+            and journal['status']=='无冻结计划' and journal['score'] is None,'模拟盘同轮日报、原账户证据或评分不符')
+    for item in result:
+        if item['id'] in ('C10','C27'):
+            item['paperArchivePass']=pass_file
     whole=dict(read=sum(v=='已读取' for v in observed['routes'].values()),
                exactFields=sum(r[3]=='ok' for r in observed['fields']))
     require(whole==observed['totals'],'单次总计与页面不符')
@@ -3726,7 +3742,7 @@ def build():
             missing_now[path].append([card,fid,state])
     isolated_pass=dict(proof=pass_file,day=observed['day'],code=observed['code'],scope=observed['scope'],
                        totals=whole,pairedReadAfterFix=paired_file,snapshot=observed['snapshot'],
-                       priorPasses=[previous_file,input_file,level_file,session_file],
+                       priorPasses=[previous_file,input_file,level_file,session_file,volume_file],
                        previouslyReadNowUnavailable=[path for path,value in observed['routes'].items()
                             if value!='已读取' and routes[route_ids[path]]=='已读取'],
                        previouslyExactNowUnavailable=dict(missing_now))

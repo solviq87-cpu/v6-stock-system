@@ -318,12 +318,12 @@
     "exactFields": 213
   },
   "latestArchivePass": {
-    "proof": "fayo-1149-volume-pass.json",
+    "proof": "fayo-1149-paper-pass.json",
     "day": "2026-12-21",
     "code": "600884",
     "scope": "isolated-original-browser-archive",
     "totals": {
-      "read": 56,
+      "read": 58,
       "exactFields": 220
     },
     "pairedReadAfterFix": "fayo-1149-paired-read.json",
@@ -332,13 +332,12 @@
       "fayo-1149-card-pass.json",
       "fayo-1149-ths-pass.json",
       "fayo-1149-ths-level-pass.json",
-      "fayo-1149-session-pass.json"
+      "fayo-1149-session-pass.json",
+      "fayo-1149-volume-pass.json"
     ],
     "previouslyReadNowUnavailable": [
       "/api/auction-review",
       "/api/stock-news-risk",
-      "/api/paper/execution-score",
-      "/api/paper/execution-report",
       "/api/research/deep/capital-policy",
       "/api/research/public-sectors",
       "/api/opportunity-radar/receiver",
@@ -3585,7 +3584,8 @@
       "reviewProof": "fayo-1149-paper-maintenance.json",
       "proof": "fayo-1149-paper-day.json",
       "state": 1,
-      "basis": "冻结入口与 Muse 实测模拟双盘切换，按原交易日和版本核对委托与成交均为零，B 盘受控拒绝一条，A 盘零条。错盘拦截并追溯审计。仅限模拟盘，未产生真实交易。"
+      "basis": "冻结入口与 Muse 实测模拟双盘切换，按原交易日和版本核对委托与成交均为零，B 盘受控拒绝一条，A 盘零条。错盘拦截并追溯审计。仅限模拟盘，未产生真实交易。",
+      "paperArchivePass": "fayo-1149-paper-pass.json"
     },
     {
       "id": "C11",
@@ -3793,7 +3793,8 @@
       "reviewProof": "fayo-1149-paper-maintenance.json",
       "proof": "fayo-1149-authority-menus.json",
       "state": 1,
-      "basis": "双端冻结菜单与 Muse 账本核对两模拟账户，按修订号、指纹与现金核对投影。申报持仓分列，观看身份不请求私有回执。未连接真实券商。"
+      "basis": "双端冻结菜单与 Muse 账本核对两模拟账户，按修订号、指纹与现金核对投影。申报持仓分列，观看身份不请求私有回执。未连接真实券商。",
+      "paperArchivePass": "fayo-1149-paper-pass.json"
     },
     {
       "id": "C28",

@@ -23,7 +23,7 @@ import {verifyCardWithTier} from './muse-card-tier-verify.mjs';
 import {payloadRejection,isStrictDateString,receiptOk} from './muse-wiring-state.mjs';
 
 import {preferencesCardCheck} from './preferences-card-check.mjs';
-import {paperCardCheck} from './paper-card-check.mjs';
+import {paperCardCheck,executionScoreReceipt} from './paper-card-check.mjs';
 import {closeCardCheck} from './close-card-check.mjs';
 import {reviewCardFacts,verifyArchiveReceipt} from './review-card-facts.mjs';
 import {stockCloseBinding,closeStockUrl,checkCloseStock} from './stock-close-binding.mjs';
@@ -160,7 +160,8 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     if(digest)digestFacts(state,raw);
     if(close)checkedPage(path,state.closeScan,raw);
     if(path==='/api/stock-news-risk'&&raw?.code!==code)throw Error('新闻证据与所选证券不一致');
-    let value=path==='/api/holdings'?declaredBookForReview(raw):
+    let value=path==='/api/paper/execution-score'?executionScoreReceipt(raw,results.get('/api/paper'),date):
+     path==='/api/holdings'?declaredBookForReview(raw):
      path==='/api/stock-news-risk'&&raw?.status!=='unknown'?newsRiskReceipt(raw,code):
      path==='/api/investment-assistant'?assistantAuditReadout(raw):
      path==='/api/lock/pending-list'?pendingCounts(raw):
@@ -214,7 +215,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
  if(bars?.code===code&&Array.isArray(bars.rows)&&bars.rows.at(-1)?.date===bars.asOf)
   date??=validDay(bars.asOf,day);
  // Research routes share a single backend worker. Do not compete for its lock.
- const shared=r=>/^\/api\/(research\/|investment-assistant|decision-center)/.test(r.path);
+ const shared=r=>r.path==='/api/paper/execution-score'||/^\/api\/(research\/|investment-assistant|decision-center)/.test(r.path);
  queue.push(...requests.filter(r=>r.path!=='/api/kline'&&!shared(r)));
  await Promise.all(Array.from({length:3},worker));
  const archiveRequest=r=>r.path==='/api/research/stock-observations';

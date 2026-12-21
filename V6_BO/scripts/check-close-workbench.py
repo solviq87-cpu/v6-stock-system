@@ -45,6 +45,8 @@ def launch(directory, quotes, observations, breadth, port, financial=False, *, i
     if quotes is not None:
         env.update(V6_REVIEW_QUOTES_FILE=str(quotes / 'quotes.json'), V6_LOCAL_BREADTH_DIR=str(breadth))
         shutil.copytree(observations, directory / 'observations')
+        if not integrated and os.environ.get('V6_LOCAL_PAPER_REPORT_ONCE')=='1':
+            env['V6_LOCAL_PAPER_REPORT_ONCE']='1'
     else:
         for k in ('V6_BACKGROUND_EVIDENCE_DIR','V6_CLOSE_HISTORY_DIR'):
             env.pop(k,None)

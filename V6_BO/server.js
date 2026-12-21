@@ -25228,6 +25228,13 @@ const _httpBootstrap = createDashboardServer({
     console.log(`量化看盘平台: http://127.0.0.1:${PORT}`);
     // Local recovery is part of every boot, including offline smoke; only collectors are skipped.
     loadSnapshotsOnBoot();
+    // Optional isolated candidate. Use the normal authority, calendar,
+    // persistent backoff and local report store. Never start collectors.
+    if(process.env.V6_ISOLATED_BOOT_SMOKE==='1'&&process.env.V6_LOCAL_PAPER_REPORT_ONCE==='1'){
+      Promise.resolve().then(()=>executionReportRuntime().tick()).catch(()=>{
+        console.warn('[paper] 本地执行日报未完成，保留原档案');
+      });
+    }
     // 仅隔离集成测试使用：跳过外部行情拉取、推送和定时任务，真实启动仍执行 init()。
     if (process.env.V6_ISOLATED_BOOT_SMOKE !== '1') {
       _scheduleTrace.expect([
