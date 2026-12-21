@@ -230,8 +230,9 @@ export function reviewCardFacts(id,table,raw,{code,date,scan}){
  if(id==='C26'){
   const r=result(raw,'/api/research/stock-observations');
   const bars=r?.stock?.bars;
-  if(archiveMatches(r,code,'tencent')&&r.history.tradeDate===date)
-   facts.push('腾讯未复权日线 · '+code+' · '+bars.length+' 根 · '+date+' 收盘 '+bars.at(-1).close+' 元 · 只读归档，不证明形态命中。');
+  const source=r?.history?.provider;
+  if(archiveMatches(r,code,source)&&r.history.tradeDate===date)
+   facts.push(({sina:'新浪',eastmoney:'东方财富',tencent:'腾讯'})[source]+'未复权日线 · '+code+' · '+bars.length+' 根 · '+date+' 收盘 '+bars.at(-1).close+' 元 · 只读归档，不证明形态命中。');
   const sectors=result(raw,'/api/research/public-sectors');
   if(sectors?.status==='not-observed'&&sectors.selectionRequired===true)facts.push('未选择板块，无对应观察记录。');
  }

@@ -234,7 +234,8 @@ async function observeStock(options,dependencies={}){
  return result;
 }
 function readStockObservationResearch({symbol,provider},dependencies={}){
- if(!symbolOK(symbol)||!['eastmoney','tencent'].includes(provider))throw Error('读取档案需要明确股票与来源');
+ const sina=provider==='sina'&&dependencies.barsOnly===true&&typeof dependencies.verifiedSinaBars==='function';
+ if(!symbolOK(symbol)||!sina&&!['eastmoney','tencent'].includes(provider))throw Error('读取档案需要明确股票与来源');
  const {observationRoot,memoryRoot,calendarFile,sectorCaptureRoot,sectorIds,now=Date.now,readCalendar=readResearchCalendar}=dependencies;
  const asOf=typeof now==='function'?now():now;
  if(dependencies.untilHash!==undefined&&dependencies.barsOnly!==true)throw Error('指定版本只允许读取原始日线');
@@ -246,7 +247,7 @@ function readStockObservationResearch({symbol,provider},dependencies={}){
  if(dependencies.barsOnly===true){
   // A single read of the immutable observation. No sector, model or workspace
   // result participates in this response or grants permission to train.
-  const stock=stored.stock;
+  const stock=sina?{...stored.stock,bars:dependencies.verifiedSinaBars(observationRoot,symbol,asOf,stored)}:stored.stock;
   return {schemaVersion:1,status:'captured',scope:'archive-bars-only',asOf,stock,
    observation:{revision:stored.revision,observationHash:latest.observationHash,observationCount:stored.observationCount,
     recordedAt:latest.recordedAt,observedAt:latest.observedAt},

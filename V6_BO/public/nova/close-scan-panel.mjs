@@ -362,6 +362,8 @@ export function mountScan(root,state,path,read,select,restore=null,signal=null){
       '% · 两日均值 '+x.turnoverEvidence.mean.toFixed(3)+'% · 全市场可能排名 '+x.marketRankRange.join(' 至 ')));
     row.append(element('p','五日均价 '+x.ma5.toFixed(2)+' · 十日 '+x.ma10.toFixed(2)+' · 二十日 '+x.ma20.toFixed(2)+
       ' · 前二十日最高 '+x.high20+' · 成交量 '+(x.reportedVolumeUnit==='shares'?x.reportedVolume+' 股':x.volumeLots+' 手')+' · 换手倍数 '+(x.turnoverRatio??'未知')));
+    if(x.volumeCheck)row.append(element('p','同花顺 '+x.volumeCheck.left+' 股 · 腾讯 '+x.reportedVolume+
+      (x.reportedVolumeUnit==='shares'?' 股':' 手')+' · 差 '+x.volumeCheck.delta+' 股 · 采用同花顺实报股数'));
     if(x.halfLot)row.append(element('p','同花顺原量 '+x.halfLot.shares+' 股 · 腾讯 '+x.reportedVolume+
       ' 手 · 半手取整差异，成交额按万元取整一致，计算沿用日线手数'));
     if(ranked)row.append(element('p',x.indicators.map(i=>i.label+' '+i.value).join(' · ')+' · 缺项 '+(x.basis.missing?.join('、')||'无')));

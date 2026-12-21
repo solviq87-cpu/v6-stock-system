@@ -1,3 +1,5 @@
+import {verifiedCloseRules} from './close-strategy-panel.mjs';
+import {archiveMatches} from './observation-archive.mjs';
 import {marginDisclosure} from './margin-disclosure.mjs';
 import {fieldDependencies} from './field-dependencies.mjs';
 import {declaredBookForReview,declarationCardFacts} from './account-readout.mjs';
@@ -132,7 +134,22 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
       await (binding??=stockCloseBinding(state,code,read)):null;
     const strategy=path==='/api/research/strategy36';
     if(reference)url=strategy?url+'&snapshot='+reference.snapshot:closeStockUrl(url,reference);
+    // When C29 actually used a retained series, inspect that revision once
+    // for C26. A missing or changed receipt cannot be replaced by a different stock feed.
+    const rules=path==='/api/research/stock-observations'&&results.get('/api/research/strategy36');
+    const history=rules?.result?.originalHistory;
+    if(history){
+     if(!rules.closeSnapshotId||rules.closeSnapshotId!==state.closeScan?.snapshotId||
+        rules.result.evidence?.closeSnapshotId!==rules.closeSnapshotId||
+        !verifiedCloseRules(rules,code,date)||!Number.isSafeInteger(rules.result.asOf))
+       throw Error('策略原档批次不符');
+     url=path+'?'+new URLSearchParams({symbol:code,provider:history.provider,asOf:rules.result.asOf,
+       observationHash:history.hash,view:'bars'});
+    }
     const raw=await read(url);
+    if(history&&(!archiveMatches(raw?.result,code,history.provider)||raw.result.history.tradeDate!==date||
+       raw.result.observation.observationHash!==history.hash||raw.result.observation.observedAt!==history.receivedAt||
+       raw.result.asOf!==rules.result.asOf))throw Error('原档版本或时点不符');
     if(reference){
      if(!strategy)checkCloseStock(raw,reference);
      else if(raw.closeSnapshotId!==reference.snapshot)throw Error('策略批次与日线不一致');
@@ -200,7 +217,8 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
  const shared=r=>/^\/api\/(research\/|investment-assistant|decision-center)/.test(r.path);
  queue.push(...requests.filter(r=>r.path!=='/api/kline'&&!shared(r)));
  await Promise.all(Array.from({length:3},worker));
- queue.push(...requests.filter(shared));
+ const archiveRequest=r=>r.path==='/api/research/stock-observations';
+ queue.push(...requests.filter(r=>shared(r)&&!archiveRequest(r)),...requests.filter(archiveRequest));
  await worker();
  const final=(await snapshot()).state;
  if(final.closeScan?.snapshotId!==state.closeScan?.snapshotId||final.marketClock.day!==day||(final.snapshotDay||null)!==(state.snapshotDay||null)||final.localCloseBreadth?.day!==state.localCloseBreadth?.day)throw new Error('市场日期已变更，请重新核验');

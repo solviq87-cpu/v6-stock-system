@@ -40,11 +40,55 @@ function halfLotReceipt(q,k,b){
    Number.isFinite(b.amount)&&b.amount>0&&q.amount>0&&q.amount===Math.round(b.amount/10000)*10000&&
    ['open','high','low'].every(field=>q[field]===b[field]);
 }
-function matchingVolume(q,k,last){
- return q.volumeUnit==='shares'?
-  Number.isSafeInteger(q.volume)&&last.reportedVolumeShares===q.volume&&last.volume===Math.round(q.volume/100):
-  last.volume===q.volume||halfLotReceipt(q,k,last);
+// Run the existing rules against both end points, including the volume
+// verdict and score adjustment. Never publish the alternate calculation.
+function stableVolumeDecision(q,k,shares){
+ const A=require('../../analysis'),before=k.rows.slice(0,-1),last=k.rows.at(-1);
+ if(before.length<20)return false;
+ const signature=rows=>{
+  const conditions=quantHistoryConditions(rows,q.pct,q.turnover);
+  const adjust=quantAdjustment(A,rows,q.price,k.adjust);
+  const sum=range=>range.reduce((v,r)=>v+r.volume,0);
+  const profitRatio=A.calcProfitRatio(rows);
+  return JSON.stringify([conditions.shrink,conditions.breakout,
+   sum(rows.slice(-3))>sum(rows.slice(-6,-3)),adjust.adjustment,adjust.chipUsable,adjust.volumeUsable,
+   A.volTenOf(rows)?.verdict,profitRatio==null?null:profitRatio>=.7,
+   A.scoreStock({rows,profitRatio,pct:q.pct}).score]);
+ };
+ const expected=signature(k.rows);
+ return [shares,last.reportedVolumeShares].every(n=>signature([...before,{...last,volume:n/100,reportedVolumeShares:n}])===expected);
 }
+function closeVolume(q,k,last){
+ const {shares,dailyVolume}=require('./volume-consistency');
+ const quote=shares(q.volume,q.volumeUnit,q.sharesPerLot);
+ if(quote==null||quote<=0||!Number.isSafeInteger(q.volume))return null;
+ const exact=last.reportedVolumeShares;
+ if(exact!=null&&(!Number.isSafeInteger(exact)||exact<=0||Math.round(exact/100)!==last.volume))return null;
+ if(q.volumeUnit==='shares'?exact===quote:last.volume===q.volume||halfLotReceipt(q,k,last))
+  return {selected:exact??quote,reason:exact==null||exact===quote?'exact':'rounded-lots'};
+ // Never use the tolerance for a same-provider revision, an unknown unit,
+ // or an unaligned price series. Prices and amount keep their original gates.
+ if(k.src!=='ths'||q.quoteSource!=='tencent'||k.code!==q.code||q.tradeDate!==last.date||
+    k.frequency!=='1d'||k.volumeUnit!=='lots'||k.sharesPerLot!==100||exact==null||
+    k.adjust!=='qfq'||q.priceBasis!=='unadjusted'||q.volumeUnit!==tencentVolumeUnit(q.code)||
+    q.price!==last.close||q.preClose!==k.rows.at(-2)?.close||
+    ['open','high','low'].some(key=>!Number.isFinite(q[key])||q[key]!==last[key])||
+    q.amountUnit!=='CNY'||k.amountUnit!=='CNY'||q.amountMethod!=='reported'||k.amountMethod!=='reported'||
+    [q,last].some(r=>r.amountStatus!=null&&r.amountStatus!=='reported'||r.amountMethod!=null&&r.amountMethod!=='reported'||
+      r.volumeStatus!=null&&r.volumeStatus!=='reported'||r.volumeUnitConflict||r.sourceConflict||r.quoteSourceConflict||r.halt)||
+    q.amountConflict||last.amountConflict||!(last.amount>0)||!Number.isFinite(last.amount)||
+    Math.round(last.amount/10000)*10000!==q.amount)return null;
+ const proof=dailyVolume(q.code,last.date,
+  {source:k.src,value:exact,unit:'shares',trusted:true,suspended:last.suspended},
+  {source:q.quoteSource,value:q.volume,unit:q.volumeUnit,trusted:true,suspended:q.suspended},
+  {sensitive:true,unchanged:()=>stableVolumeDecision(q,k,quote)});
+ return proof.accepted?{...proof,decisionStable:true}:null;
+}
+function calculationBars(rows,proof){
+ if(!proof?.delta)return rows;
+ return [...rows.slice(0,-1),{...rows.at(-1),volume:proof.selected/100}];
+}
+function matchingVolume(q,k,last){return !!closeVolume(q,k,last);}
 function reviewSecurity(q,k,day,now,providers=['tx'],validated=null) {
   if(!q||isJunkName(q.name)||!Number.isFinite(q.floatCap)||q.floatCap<40e8)return null;
   const bars=comparableHistory(q,k,day,now,providers);
@@ -53,13 +97,15 @@ function reviewSecurity(q,k,day,now,providers=['tx'],validated=null) {
   // The two-day turnover input uses today's quote and the preceding bar.
   // A discrepancy in today's volume still vetoes volume-based strategies.
   validated?.(bars);
-  if(!matchingVolume(q,k,last))return null;
+  const volumeCheck=closeVolume(q,k,last);
+  if(!volumeCheck)return null;
   const turnover=Number.isFinite(q.turnover)&&q.turnover>=0?q.turnover:null;
-  const c=quantHistoryConditions(bars,q.pct,turnover);
+  const calculation=calculationBars(bars,volumeCheck);
+  const c=quantHistoryConditions(calculation,q.pct,turnover);
   const rule=(id,match,reason)=>({id,state:match==null?'unknown':match?'hit':'miss',reason});
   const turnoverRule=(id,match,reason)=>c.turnoverRatio==null?
     rule(id,null,'缺当日或前五日换手率，无法计算换手率倍数'):rule(id,match,reason);
-  const row={code:q.code,name:q.name,price:q.price,pct:q.pct,turnover,turnoverRatio:c.turnoverRatio,
+  const row={volumeShares:volumeCheck.selected,...(volumeCheck.reason==='within-three-lots'?{volumeCheck}:{}),code:q.code,name:q.name,price:q.price,pct:q.pct,turnover,turnoverRatio:c.turnoverRatio,
     quoteAt:q.quoteAt,receivedAt:q.receivedAt,historyAt:k.receivedAt,historyThrough:last.date,
     historySource:k.src,historyBasis:'qfq',barCount:bars.length,
     ma5:c.ma5,ma10:c.ma10,ma20:c.ma20,high20:c.high20,volume:last.volume,
@@ -75,7 +121,7 @@ function reviewSecurity(q,k,day,now,providers=['tx'],validated=null) {
     ]};
   const hitIds=row.rules.filter(r=>r.state==='hit').map(r=>r.id);
   const unknownIds=row.rules.filter(r=>r.state==='unknown').map(r=>r.id);
-  const {adjustment,chipUsable,volumeUsable,description}=quantAdjustment(require('../../analysis'),bars,q.price,k.adjust);
+  const {adjustment,chipUsable,volumeUsable,description}=quantAdjustment(require('../../analysis'),calculation,q.price,k.adjust);
   row.scoreEvidence={hitIds,unknownIds,adjustment,chipUsable,volumeUsable,description,
     observedRaw:hitIds.length?quantRawScore(hitIds.length,q.pct,adjustment):null,
     finalScore:null,smoothed:false,canTrade:false,canNotify:false};
@@ -108,4 +154,4 @@ function localCloseReview(state,directory,quotes,cache) {
       misses:rows.filter(r=>r.rules[i].state==='miss').length,
       unknown:rows.filter(r=>r.rules[i].state==='unknown').length})),rows};
 }
-module.exports={matchingVolume,localCloseReview,reviewSecurity,comparableHistory};
+module.exports={calculationBars,matchingVolume,localCloseReview,reviewSecurity,comparableHistory};

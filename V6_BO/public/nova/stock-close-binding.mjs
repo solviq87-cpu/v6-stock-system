@@ -54,6 +54,22 @@ export function sameSessionArchive(m,date){
   m.availableAt===Math.max(m.receivedAt,m.historyReceivedAt)&&
   Number.isSafeInteger(m.checkedAt)&&m.checkedAt>=m.availableAt&&m.checkedAt<=Date.now();
 }
+// Validate the original server decision against both measurements. There
+// is no tolerance for a changed bar, archived amount or receipt identity.
+export function closeVolumeReceipt(m){
+ const shares=m.historyVolumeShares,quote=m.volumeShares,v=m.volumeCheck;
+ if(!Number.isSafeInteger(shares)||shares<=0||!Number.isSafeInteger(quote)||quote<=0)return false;
+ if(m.volumeComparison==='within-three-lots'){
+  return v?.decisionStable===true&&v.accepted===true&&v.reason===m.volumeComparison&&v.source==='ths'&&v.selected===shares&&
+    v.left===shares&&v.right===quote&&v.delta===Math.abs(shares-quote)&&v.delta>0&&
+    v.delta<=300&&v.delta*100<=Math.min(shares,quote)&&m.amountUnit==='CNY'&&
+    Number.isFinite(m.historyAmountYuan)&&m.historyAmountYuan>0&&m.amountYuan===Math.round(m.historyAmountYuan/10000)*10000;
+ }
+ if(v!=null)return false;
+ if(shares===quote)return m.volumeComparison==='exact';
+ return m.volumeComparison==='rounded-lots'&&quote%100===0&&Math.abs(shares-quote)<=50&&
+   (shares!==quote+50||m.historyAmountYuan>0&&m.amountYuan===Math.round(m.historyAmountYuan/10000)*10000);
+}
 // A mark can precede the snapshot cutoff. Its own bar must still match the requested day.
 export function checkStockMarks(value,code,date,binding,editor){
  if(!date||receiptOk(value)!==true||value.code!==code||value.asOf!==date||value.focusBar?.date!==date)
@@ -73,9 +89,7 @@ export function checkStockMarks(value,code,date,binding,editor){
       m.price!==value.focusBar.close||!Number.isSafeInteger(shares)||shares<=0||shares!==value.focusBar.volumeShares||
       m.source!=='tencent'||m.scope!=='market-close'||!Number.isSafeInteger(m.volumeShares)||m.volumeShares<=0||
       !['ths','tx'].includes(m.historySource)||
-      m.historySource==='ths'&&(m.volumeComparison!==(shares===m.volumeShares?'exact':'rounded-lots')||
-        shares!==m.volumeShares&&(m.volumeShares%100!==0||Math.abs(shares-m.volumeShares)>50||
-          shares===m.volumeShares+50&&(!(m.historyAmountYuan>0)||m.amountYuan!==Math.round(m.historyAmountYuan/10000)*10000)))||
+      m.historySource==='ths'&&!closeVolumeReceipt(m)||
       (m.receiptBasis==='same-day-close-archive'?!sameSessionArchive(m,date):m.delayedReceipt!==true)||
       m.retrospective!==true||m.canTrade!==false||m.canNotify!==false||m.canTrain!==false))
    throw Error('标记补充数据与所选收盘批次不一致');

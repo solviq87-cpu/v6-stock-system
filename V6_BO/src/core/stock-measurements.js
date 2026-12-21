@@ -103,19 +103,48 @@ const comparisonFields=[...providerFields,'price','pct','preClose','high','low',
 function comparableConflict(a,b){
  return comparisonFields.some(key=>a[key]!=null&&b[key]!=null&&a[key]!==b[key]);
 }
-// Retain one witness per observed field, never a synthesized quote. A later
-// sparse packet must not erase an earlier zero or conceal a contradiction.
+// Compare the original same-instant observations, never a merged tick.
+// A confirmed live action or an unclassified source keeps its strict gate.
+const knownSources=new Set(['sina','ths','tencent','eastmoney']);
+const {withinReportedPrecision}=require('./market-field-precision');
+function pairedVolume(a,b){
+ const day=rawDay(a.quoteAt);
+ const input=row=>({code:row.code,day:row.tradeDate??rawDay(row.quoteAt),at:row.quoteAt,
+  period:row.frequency??row.period??'tick',scope:row.volumeScope??'session-total',basis:row.priceBasis,
+  source:row.quoteSource,upstream:row.upstreamGroup??row.upstream,value:row.volume,unit:row.volumeUnit,
+  sharesPerLot:row.sharesPerLot,suspended:row.halt||row.suspended,
+  sensitive:row.canTrade!==false||row.canNotify!==false||row.volumeSensitive===true||row.signalSensitive===true||row.riskSensitive===true,
+  disputed:row.volumeUnitConflict||row.sourceConflict||row.quoteSourceConflict,
+  trusted:true});
+ if(!day||[a,b].some(row=>row.tradeDate!=null&&row.tradeDate!==day||
+    !rawDay(row.receivedAt)||row.receivedAt<row.quoteAt||!retainableQuote(row)||!positive(row.price)||
+    !knownSources.has(row.quoteSource)||quoteMeasureFields(row).volumeUnitConflict))return null;
+ const result=require('./volume-consistency').compareVolumes(input(a),input(b));
+ return result.accepted?result:null;
+}
+// Keep each independent witness. Tolerance is not transitive: a middle
+// quote cannot bridge two incompatible endpoints. No merged quote.
 function comparisonWitnesses(first,now,lag){
  const seen=new Map();
  function compare(row){
   const cutoff=typeof now==='function'?now():now;
   const values={...quoteNumbers(row),...providerWitness(row,cutoff,lag)};
-  for(const key of comparisonFields){
-   const value=key==='priceBasis'?row.priceBasis:values[key];
+  const source=knownSources.has(row.quoteSource)?row.quoteSource:null;
+  const keys=row.valuationBasis&&row.reportDate?[...comparisonFields,'peTtm','pb']:comparisonFields;
+  const checks=new Map();
+  for(const key of keys){
+   const value=key==='priceBasis'?row.priceBasis:
+    key==='peTtm'||key==='pb'?(finite(row[key])?row[key]:null):values[key];
    if(value==null)continue;
-   const prior=seen.get(key);
-   if(!prior)seen.set(key,{value,row});
-   else if(prior.value!==value)return [prior.row,row];
+   let witnesses=seen.get(key);
+   if(!witnesses)seen.set(key,witnesses=new Map());
+   for(const {row:prior,value:other} of witnesses.values()){
+    if(other===value)continue;
+    if(key!=='volumeShares'&&!withinReportedPrecision(key,other,value,prior,row))return [prior,row];
+    if(!checks.has(prior))checks.set(prior,pairedVolume(prior,row));
+    if(!checks.get(prior))return [prior,row];
+   }
+   if(!witnesses.has(source))witnesses.set(source,{value,row});
   }
   return null;
  }
@@ -131,7 +160,10 @@ function latestQuote(rows,code,now,review){
   compare??=comparisonWitnesses(chosen,now);
   pairEvidence??=compare(row);
   if(contaminated(row,code,now)||contaminated(chosen,code,now)||pairEvidence)conflict=true;
-  if(row.receivedAt>chosen.receivedAt)chosen=row;
+  const volume=!conflict&&pairedVolume(chosen,row);
+  if(volume&&volume.left!==volume.right&&chosen.volumeUnit!==row.volumeUnit){
+   if(volume.source===row.quoteSource)chosen=row;
+  }else if(row.receivedAt>chosen.receivedAt)chosen=row;
  }
  if(review&&chosen&&(conflict||chosen.sourceConflict===true||chosen.quoteSourceConflict===true)){
   review.status='conflict';review.code=code;review.quoteAt=chosen.quoteAt;

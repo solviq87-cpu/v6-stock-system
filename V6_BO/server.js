@@ -29493,7 +29493,8 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if(p==='/api/research/stock-observations'){
       if(req.method!=='GET')return reply(405,{ok:false,error:'仅允许GET'});
       const symbol=u.searchParams.get('symbol'),provider=u.searchParams.get('provider');
-      if(!/^\d{6}$/.test(symbol||'')||!['eastmoney','tencent'].includes(provider)||
+      if(!/^\d{6}$/.test(symbol||'')||!(['eastmoney','tencent'].includes(provider)||
+         provider==='sina'&&u.searchParams.get('view')==='bars')||
          u.searchParams.getAll('symbol').length!==1||u.searchParams.getAll('provider').length!==1||
          u.searchParams.has('code')&&u.searchParams.get('code')!==symbol||u.searchParams.getAll('code').length>1)
         return reply(400,{ok:false,error:'需要明确六位代码与档案来源'});

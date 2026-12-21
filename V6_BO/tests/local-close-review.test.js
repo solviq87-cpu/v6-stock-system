@@ -208,3 +208,15 @@ test('a balanced empty daily directory produces diagnostics only and recovers on
  assert.equal(runtime.display(state,breadth).closeInputGap,undefined);
  assert.deepEqual(warnings,[]);
 });
+
+test('daily scan uses THS precision at 3 lots, preserves both raw values, isolates 301 shares',()=>{
+ const {evaluate}=require('../src/core/close-market-scan');
+ const quote={...q,volume:303,open:104,high:104,low:104,amount:3120000,amountMethod:'reported'};
+ const read=shares=>evaluate(quote,{...k,src:'ths',frequency:'1d',sharesPerLot:100,
+  amountUnit:'CNY',amountMethod:'reported',rows:[...rows.slice(0,-1),
+   {...rows.at(-1),volume:300,reportedVolumeShares:shares,turnover:6,amount:3120000}]},day,at+1000);
+ const row=read(30000);
+ assert.equal(row.volumeCheck.delta,300);assert.equal(row.volumeCheck.decisionStable,true);
+ assert.equal(row.volumeShares,30000);assert.equal(row.reportedVolume,303);
+ assert.equal(read(29999),null);
+});

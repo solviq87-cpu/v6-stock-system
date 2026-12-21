@@ -2,7 +2,8 @@ import {isStrictDateString,simulatedMarker,payloadRejection} from './muse-wiring
 
 function readOnly(r,symbol,provider){
  const h=r?.history;
- return /^\d{6}$/.test(symbol)&&['tencent','eastmoney'].includes(provider)&&
+ return /^\d{6}$/.test(symbol)&&(['tencent','eastmoney'].includes(provider)||provider==='sina'&&
+    (r?.status==='empty'||r?.scope==='archive-bars-only'&&h?.source==='sina'&&r.stock?.source==='sina'))&&
   r?.researchOnly===true&&r.canNotify===false&&r.canTrade===false&&r.verifiedLive===false&&
   h?.archiveReadOnly===true&&h.provider===provider&&h.priceBasis==='unadjusted';
 }

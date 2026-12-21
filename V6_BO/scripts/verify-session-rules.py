@@ -45,6 +45,13 @@ def verify(browser,base,password,root):
         for c in checks:
             assert c['field'] in fields and abs(fields[c['field']]-c['value'])<1e-9
             assert c['evidence']['evidenceId']==m['quoteRecordId']
+        original=result.get('originalHistory')
+        if os.environ.get('FAYO_OBSERVATIONS'):
+            assert original['provider']=='sina' and original['priceBasis']=='unadjusted' and original['bars']==120
+            assert original['volumeProof']==dict(source='sina',confirmation='ths',quoteSource='tencent',shares=22578198,lots=225782,historyShares=22578198,historyDifferenceShares=0,quoteDifferenceShares=2,decisionStable=True)
+            expect(page.get_by_text('新浪 22578198 股 · 同花顺 22578198 股 · 腾讯 225782 手',exact=False)).to_be_visible()
+            assert len(result['evaluations'])==36
+            assert all(not e['productionEnabled'] and not e['canTrade'] for e in result['evaluations'])
         audit=page.evaluate("""async ({code,date,data,role})=>{
           const {readCardEvidence}=await import('/nova/card-audit.mjs');
           const {closeCardCheck}=await import('/nova/close-card-check.mjs');
@@ -53,13 +60,22 @@ def verify(browser,base,password,root):
           const check=await readCardEvidence({api,code,role,signal:new AbortController().signal,onlyPaths:[path]});
           const read=()=>closeCardCheck('C29',{[path]:data},{code,date})[0];
           const valid=read();
+          if(data.result.originalHistory){
+            const proof=data.result.originalHistory.volumeProof;
+            ++proof.shares;
+            if(!read().includes('未采信'))throw Error('原始成交量冲突未隔离');
+            --proof.shares;
+            ++proof.historyShares;
+            if(!read().includes('未采信'))throw Error('成交量冲突未隔离');
+            --proof.historyShares;
+          }
           data.result.evidence.historyReceivedAt=Date.parse(date+'T14:58:00+08:00');
           return [valid,read(),check.cards.find(c=>c.cardId==='C29').facts.includes(valid)];
         }""",dict(code=code,date=day,data=data,role=role))
         print(code,audit,errors,flush=True)
         assert '策略可判' in audit[0] and '未采信' in audit[1] and audit[2] and not errors
         views.append(dict(code=code,width=width,role=role,quoteRecordId=m['quoteRecordId'],availableAt=m['availableAt'],
-            states=Counter(e['status'] for e in result['evaluations']),card=audit[0],earlyRejected=True,inputs=fields))
+            states=Counter(e['status'] for e in result['evaluations']),card=audit[0],earlyRejected=True,inputs=fields,original=original))
         if width==1440:
             await_stale=base+'/nova/muse-live.html#code=600036&scan='+snapshot
             page.goto(await_stale)

@@ -354,7 +354,7 @@ function reconcileClose(code,history,bar,batch,now,session,archiveRead,turnoverC
  const other=history.src==='ths';
  // Only a server-side scan witness may resolve the screening conflict.
  // Never substitute the selected percentage into the original Tencent receipt.
- let checked;
+ let checked,volumeCheck;
  if(other){
   const witness=turnoverCheck;
   const resolve=()=>{
@@ -373,8 +373,10 @@ function reconcileClose(code,history,bar,batch,now,session,archiveRead,turnoverC
   if(!archiveRead||history.sharesPerLot!==100||original.volumeShares!==exact||
      history.amountMethod!=='reported'||original.amountStatus!=='reported'||
      !(original.amountYuan>0)||row.amountMethod!=='reported'||q.amountStatus!=='reported'||
-     row.amountUnit!=='CNY'||row.amountConflict||row.amount%cnyStep!==0||Math.abs(row.amount-original.amountYuan)>cnyStep/2||
-     !require('./close-market-scan').evaluate(row,history,date,now,null,null,resolve))return null;
+     row.amountUnit!=='CNY'||row.amountConflict||row.amount%cnyStep!==0||Math.abs(row.amount-original.amountYuan)>cnyStep/2)return null;
+  const scanRow=require('./close-market-scan').evaluate(row,history,date,now,null,null,resolve);
+  if(!scanRow)return null;
+  volumeCheck=scanRow.volumeCheck;
  }else if(q.volumeShares!==original.volumeShares)return null;
  // An explicitly reported zero with positive volume is a dispute, not
  // absence and never a verified amount. Keep it only in the review panel.
@@ -387,7 +389,9 @@ function reconcileClose(code,history,bar,batch,now,session,archiveRead,turnoverC
  const amountStatus=amountYuan==null?(row.amount==null?'missing':'unusable'):original.amountYuan!=null&&original.amountYuan!==amountYuan?'different':
     q.amountRangeStatus==='within'?'within':zero||q.amountRangeStatus==='review'?'review':'unknown';
  let floatCapYuan=!row.floatCapConflict&&q.floatCap>0&&(row.floatCapUnit==null||row.floatCapUnit==='CNY')?q.floatCap:null;
- const calculated=floatCapYuan==null?null:q.volumeShares*q.price/floatCapYuan*100;
+ const calculationVolumeShares=volumeCheck?.selected??q.volumeShares;
+ const calculated=floatCapYuan==null?null:calculationVolumeShares*q.price/floatCapYuan*100;
+ if(volumeCheck&&floatCapYuan!=null&&Math.round(calculated*100)!==Math.round(q.volumeShares*q.price/floatCapYuan*100*100))return null;
  const recomputedTurnover=finite(calculated)&&Number.isSafeInteger(Math.round(calculated*100))?calculated:null;
  if(recomputedTurnover==null)floatCapYuan=null;
  const differs=value=>Math.round(value*100)!==Math.round(turnover*100);
@@ -395,7 +399,8 @@ function reconcileClose(code,history,bar,batch,now,session,archiveRead,turnoverC
    recomputedTurnover==null?'unknown':differs(recomputedTurnover)?'different':'consistent';
  return {code,tradeDate:date,source:'tencent',scope:'market-close',historySource:history.src,
    ...(other?{historyVolumeShares:original.volumeShares,historyAmountYuan:original.amountYuan,
-     volumeComparison:q.volumeShares===original.volumeShares?'exact':'rounded-lots'}:{}),quoteAt:row.quoteAt,receivedAt:row.receivedAt,
+     ...(volumeCheck?{volumeCheck,calculationVolumeShares}:{}),
+     volumeComparison:volumeCheck?.reason??(q.volumeShares===original.volumeShares?'exact':'rounded-lots')} :{}),quoteAt:row.quoteAt,receivedAt:row.receivedAt,
    publishedAt,historyReceivedAt,...(checked?{turnoverCheck:checked}:{}),availableAt:Math.max(publishedAt,historyReceivedAt,checked?.receivedAt||0),checkedAt:now,
    quoteRecordId:id,snapshotVersion:batch.snapshotVersion,price:q.price,volumeShares:q.volumeShares,floatCapYuan,
    amountYuan,amountUnit:'CNY',amountStatus,turnover,turnoverUnit:'percent',turnoverStatus,recomputedTurnover,

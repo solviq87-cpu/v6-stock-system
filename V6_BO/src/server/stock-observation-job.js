@@ -84,7 +84,8 @@ if(!isMainThread&&workerData?.__v6StockObservationJob===true){
   :options.action==='sector'
   ?require('../core/stock-observation-research').sectorCaptureResearch({captureRoot:options.sectorCaptureRoot,calendarFile:options.calendarFile,asOf:Date.now(),sectorIds:payload.sectorIds})
   :options.action==='read'
-  ?require('../core/stock-observation-research').readStockObservationResearch(payload,options)
+  ?require('../core/stock-observation-research').readStockObservationResearch(payload,payload.provider==='sina'?
+     {...options,verifiedSinaBars:require('./repair-pattern-observation-reader').verifiedSinaBars}:options)
   :require('../core/stock-observation-research').observeStock(payload,{...options,assertCurrent,...(capture?{onResearchStage}:{})}))
  .then(result=>{
   assertCurrent?.();

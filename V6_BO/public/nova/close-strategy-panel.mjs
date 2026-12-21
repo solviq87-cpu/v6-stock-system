@@ -1,4 +1,4 @@
-import {sameSessionArchive} from './stock-close-binding.mjs';
+import {sameSessionArchive,closeVolumeReceipt} from './stock-close-binding.mjs';
 import {strategy36View} from './muse-wiring-batch10.mjs';
 import {validTurnoverCheck,payloadRejection,isStrictDateString} from './muse-wiring-state.mjs';
 import {h,button} from './ui.js';
@@ -17,7 +17,10 @@ export function historyReview(history){
  if(!history)return [];
  const w=history.reviewWindow;
  return ['未复权日线 · '+history.provider+' · '+history.bars+' 根 · 接收 '+time(history.receivedAt)+
-   (w?' · '+w.lastMissing+' 缺档，排除此前 '+w.excluded+' 根，仅用 '+w.start+' 至 '+w.end+' 连续日线':'')+' · '+history.hash];
+   (w?' · '+w.lastMissing+' 缺档，排除此前 '+w.excluded+' 根，仅用 '+w.start+' 至 '+w.end+' 连续日线':'')+' · '+history.hash,
+   ...(history.volumeProof?['收盘成交量 · '+({sina:'新浪',eastmoney:'东方财富',tencent:'腾讯'})[history.provider]+
+    ' '+history.volumeProof.shares+' 股 · 同花顺 '+history.volumeProof.historyShares+' 股 · 腾讯 '+
+    (history.volumeProof.lots!=null?history.volumeProof.lots+' 手（整手精度）':history.volumeProof.quoteShares+' 股')]:[])];
 }
 export function turnoverReview(m){
  const w=m?.turnoverCheck;
@@ -42,6 +45,18 @@ export function verifiedCloseRules(data,code,date){
  if(history!=null&&(!['tencent','sina','eastmoney'].includes(history.provider)||history.priceBasis!=='unadjusted'||
     !/^[a-f0-9]{64}$/.test(history.hash)||!Number.isSafeInteger(history.bars)||history.bars<1||history.bars>500||
     time(history.receivedAt)==='待核'||history.receivedAt>data.result.asOf))return null;
+ const proof=history?.volumeProof;
+ if(history&&['rounded-lots','within-three-lots'].includes(m?.volumeComparison)&&!proof)return null;
+ if(proof!=null&&(!m||proof.source!==history.provider||proof.confirmation!=='ths'||
+    proof.quoteSource!=='tencent'||m.source!=='tencent'||m.historySource!=='ths'||!closeVolumeReceipt(m)||
+    !/^[a-f0-9]{24}$/.test(data.closeSnapshotId)||data.closeSnapshotId!==m.closeSnapshotId||
+    !Number.isSafeInteger(proof.shares)||proof.shares<=0||proof.historyShares!==m.historyVolumeShares||
+    proof.decisionStable!==true||proof.historyDifferenceShares!==Math.abs(proof.shares-proof.historyShares)||
+    proof.quoteDifferenceShares!==Math.abs(proof.shares-m.volumeShares)||
+    (proof.lots==null?proof.quoteShares!==m.volumeShares:
+      !Number.isSafeInteger(proof.lots)||proof.lots<=0||proof.lots*100!==m.volumeShares)||
+    !Number.isFinite(m.historyAmountYuan)||m.historyAmountYuan<=0||m.amountUnit!=='CNY'||
+    Math.round(m.historyAmountYuan/10000)*10000!==m.amountYuan))return null;
  if(windowInfo!=null&&(!isStrictDateString(windowInfo.start)||!isStrictDateString(windowInfo.lastMissing)||
     windowInfo.end!==date||windowInfo.start>date||windowInfo.lastMissing>=windowInfo.start||
     !Number.isSafeInteger(windowInfo.excluded)||windowInfo.excluded<1||windowInfo.excluded+history.bars>500))return null;

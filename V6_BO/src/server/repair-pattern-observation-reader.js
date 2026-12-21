@@ -104,8 +104,8 @@ function sourceRows(raw, provider, code) {
   return byDate;
 }
 
-function readProvider(root, code, provider, asOf, openDates) {
-  const observed = readObservedStock(root, code, {provider, priceBasis: 'unadjusted', asOf});
+function readProvider(root, code, provider, asOf, openDates, saved) {
+  const observed = saved || readObservedStock(root, code, {provider, priceBasis: 'unadjusted', asOf});
   if (!observed.stock || !observed.observations.length) return null;
   const reference = observed.observations.at(-1);
   const file = path.join(root, code, digest([provider, 'unadjusted']), String(reference.revision).padStart(6, '0') + '.json');
@@ -216,4 +216,15 @@ function inspectRetainedDailyResponse({raw, provider, code, evidence, units} = {
   return [...sourceRows(raw, provider, code).values()].map(({signature, ...row}) => row);
 }
 
-module.exports = {createRepairObservationReader, inspectRetainedDailyResponse, MIN_BARS, MAX_BARS, CACHE_TTL_MS, MAX_CACHE_ENTRIES};
+// C26 may read the exact Sina revision consumed by C29. Do not select
+// another provider, silently stretch a short archive or expose the raw bytes.
+function verifiedSinaBars(root,code,asOf,stored) {
+  const calendar=readResearchCalendar({asOf,symbol:code});
+  if(calendar.status!=='available')throw Error('缺少交易日历');
+  const value=readProvider(privateRoot(root),code,'sina',asOf,new Set(calendar.tradeDates),stored);
+  if(!value||value.observationHash!==stored.observations.at(-1).observationHash)
+    throw Error('原日线观察版本不一致');
+  return value.rows;
+}
+
+module.exports = {verifiedSinaBars,createRepairObservationReader, inspectRetainedDailyResponse, MIN_BARS, MAX_BARS, CACHE_TTL_MS, MAX_CACHE_ENTRIES};

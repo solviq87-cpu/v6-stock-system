@@ -25,11 +25,16 @@ function sinaUrl(symbol,historyDays){
 function parseSina(symbol,historyDays,raw,at,original){
  const url=sinaUrl(symbol,historyDays);
  try{
-  const data=JSON.parse(raw.toString('utf8')).result;
+  const {marketEvidenceAdverse}=require('../core/market-evidence-quality');
+  const packet=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw)),data=packet.result;
+  const invalid=v=>marketEvidenceAdverse(v,{historical:true})||
+    ['symbol','code'].some(k=>v?.[k]!=null&&v[k]!==symbol&&v[k]!==((symbol.startsWith('6')?'sh':'sz')+symbol));
+  if([packet,data].some(invalid)||marketEvidenceAdverse(data?.status))return original;
   if(data?.status?.code!==0||!Array.isArray(data.data)||data.data.length>historyDays)return original;
   const bars=[];let prior='';
   const number=v=>typeof v==='number'?v:typeof v==='string'&&/^\d+(?:\.\d+)?$/.test(v)?Number(v):NaN;
   for(const r of data.data){
+   if(invalid(r))return original;
    if(!/^\d{4}-\d\d-\d\d$/.test(r.day)||r.day<=prior||new Date(r.day).toISOString().slice(0,10)!==r.day)return original;
    prior=r.day;if(Date.parse(r.day+'T15:10:00+08:00')>at)continue;
    const [open,high,low,close,volume]=['open','high','low','close','volume'].map(k=>number(r[k]));

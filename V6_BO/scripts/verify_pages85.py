@@ -8,7 +8,7 @@ from playwright.sync_api import expect
 def prepare(launch):
     assets=Path(os.environ['FAYO_DATA_ROOT'])
     def start(directory,_q,_o,_b,port,**kwargs):
-        return launch(directory,assets/'fayo-quotes',assets/'ob36/observations',assets/'fayo-history',port,**kwargs)
+        return launch(directory,assets/'fayo-quotes',Path(os.environ.get('FAYO_OBSERVATIONS',assets/'ob36/observations')),assets/'fayo-history',port,**kwargs)
     return start
 
 def verify(browser,base,password,root,native=False):

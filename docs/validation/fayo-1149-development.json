@@ -318,20 +318,21 @@
     "exactFields": 213
   },
   "latestArchivePass": {
-    "proof": "fayo-1149-session-pass.json",
+    "proof": "fayo-1149-volume-pass.json",
     "day": "2026-12-21",
     "code": "600884",
     "scope": "isolated-original-browser-archive",
     "totals": {
-      "read": 55,
+      "read": 56,
       "exactFields": 220
     },
     "pairedReadAfterFix": "fayo-1149-paired-read.json",
-    "snapshot": "d5826a23dff4fa679b4b03e6",
+    "snapshot": "bec29fb45c21c39f33df5a02",
     "priorPasses": [
       "fayo-1149-card-pass.json",
       "fayo-1149-ths-pass.json",
-      "fayo-1149-ths-level-pass.json"
+      "fayo-1149-ths-level-pass.json",
+      "fayo-1149-session-pass.json"
     ],
     "previouslyReadNowUnavailable": [
       "/api/auction-review",
@@ -339,7 +340,6 @@
       "/api/paper/execution-score",
       "/api/paper/execution-report",
       "/api/research/deep/capital-policy",
-      "/api/research/stock-observations",
       "/api/research/public-sectors",
       "/api/opportunity-radar/receiver",
       "/api/close-review-evidence"
@@ -3776,7 +3776,12 @@
       "reviewProof": "fayo-1149-archive214.json",
       "state": 2,
       "basis": "原卡采集和只读回读已核，切换来源空档、混源拒绝、查看身份隔离通过。复用 FN078 及 FN117 导入预览证据，待整卡实体设备集成核验。",
-      "isolatedNavigationProof": "fayo-1149-c26-entry.json"
+      "isolatedNavigationProof": "fayo-1149-c26-entry.json",
+      "partialVolumeEvidence": [
+        "fayo-1149-three-rules.json",
+        "fayo-1149-linked-observation.json",
+        "fayo-1149-volume-pass.json"
+      ]
     },
     {
       "id": "C27",
@@ -3813,7 +3818,12 @@
       "proof": "fayo-1149-rule-criteria.json",
       "state": 1,
       "basis": "原C29双宽编辑各展开36条，独立按目录复算200个判据，002077研究候选3、未命中12、证据不足21，600292候选0、未命中11、证据不足25。换股迟到清空，观看无私有读取。财报披露与本地收件分列，不认证实盘选股或真机。",
-      "sameDayRuleEvidence": "fayo-1149-session-rules.json"
+      "sameDayRuleEvidence": "fayo-1149-session-rules.json",
+      "partialVolumeEvidence": [
+        "fayo-1149-three-rules.json",
+        "fayo-1149-linked-observation.json",
+        "fayo-1149-volume-pass.json"
+      ]
     },
     {
       "id": "C30",
@@ -8962,7 +8972,12 @@
         "fayo-1149-ths-guards.json"
       ],
       "cacheInheritanceProof": "fayo-1149-cache-inheritance.json",
-      "sameDayRuleEvidence": "fayo-1149-session-rules.json"
+      "sameDayRuleEvidence": "fayo-1149-session-rules.json",
+      "partialVolumeEvidence": [
+        "fayo-1149-three-rules.json",
+        "fayo-1149-linked-observation.json",
+        "fayo-1149-volume-pass.json"
+      ]
     },
     {
       "id": "MD12",
@@ -8973,7 +8988,12 @@
       "reviewProof": "fayo-1149-batch206.json",
       "state": 2,
       "basis": "原代码完整待集成",
-      "flowConflictProof": "fayo-1149-close-flow-conflict.json"
+      "flowConflictProof": "fayo-1149-close-flow-conflict.json",
+      "partialVolumeEvidence": [
+        "fayo-1149-three-rules.json",
+        "fayo-1149-linked-observation.json",
+        "fayo-1149-volume-pass.json"
+      ]
     },
     {
       "id": "MD13",
@@ -9056,7 +9076,12 @@
       ],
       "reviewProof": "fayo-1149-volume-units.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "partialVolumeEvidence": [
+        "fayo-1149-three-rules.json",
+        "fayo-1149-linked-observation.json",
+        "fayo-1149-volume-pass.json"
+      ]
     },
     {
       "id": "MD22",
@@ -9572,7 +9597,12 @@
       "state": 2,
       "basis": "原代码完整待集成",
       "retainedRulesProof": "fayo-1149-retained-rules.json",
-      "sameDayRuleEvidence": "fayo-1149-session-rules.json"
+      "sameDayRuleEvidence": "fayo-1149-session-rules.json",
+      "partialVolumeEvidence": [
+        "fayo-1149-three-rules.json",
+        "fayo-1149-linked-observation.json",
+        "fayo-1149-volume-pass.json"
+      ]
     },
     {
       "id": "STR02",
@@ -9680,7 +9710,12 @@
       "proof": "fayo-1149-rule-criteria.json",
       "state": 1,
       "basis": "原C29双宽编辑各展开36条，独立按目录复算200个判据，002077研究候选3、未命中12、证据不足21，600292候选0、未命中11、证据不足25。换股迟到清空，观看无私有读取。财报披露与本地收件分列，不认证实盘选股或真机。",
-      "sameDayRuleEvidence": "fayo-1149-session-rules.json"
+      "sameDayRuleEvidence": "fayo-1149-session-rules.json",
+      "partialVolumeEvidence": [
+        "fayo-1149-three-rules.json",
+        "fayo-1149-linked-observation.json",
+        "fayo-1149-volume-pass.json"
+      ]
     },
     {
       "id": "EV04",

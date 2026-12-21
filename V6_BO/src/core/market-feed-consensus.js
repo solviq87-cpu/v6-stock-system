@@ -152,7 +152,17 @@ function compareMarketFeeds(primary,secondary,{priceToleranceBps=5,volumeToleran
    }
    const volume=Math.abs(x.volume-y.volume)/Math.max(x.volume,y.volume,1)*100;
    maximumVolumeDifferencePct=Math.max(maximumVolumeDifferencePct,volume);
-   if(volume>volumeTolerancePct||(x.volume===0)!==(y.volume===0))note(symbol,x.date,'volume',x.volume,y.volume,volume);
+   const check=volumeUnitVerified&&/^\d{6}$/.test(symbol)?
+    require('./volume-consistency').dailyVolume(symbol,x.date,
+     {source:primary.provider,value:x.volume,unit:'shares',suspended:x.suspended,
+      period:x.frequency??x.period??primary.frequency??primary.period??'1d',scope:x.volumeScope??primary.volumeScope??'session-total',
+      sensitive:x.volumeSensitive===true||primary.volumeSensitive===true},
+     {source:secondary.provider,value:y.volume,unit:'shares',suspended:y.suspended,
+      period:y.frequency??y.period??secondary.frequency??secondary.period??'1d',scope:y.volumeScope??secondary.volumeScope??'session-total',
+      sensitive:y.volumeSensitive===true||secondary.volumeSensitive===true}):null;
+   // A percentage cannot admit an unknown unit or an over-limit discrepancy.
+   if(check?!check.accepted:x.volume!==y.volume&&(!volumeUnitVerified||volume>volumeTolerancePct))
+    note(symbol,x.date,'volume',x.volume,y.volume,volume);
    if(amountRequested){
     // Never silently ignore missing monetary fields or compare yuan to thousands.
     if(x.amount===undefined||y.amount===undefined){

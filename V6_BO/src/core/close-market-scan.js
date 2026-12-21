@@ -3,7 +3,7 @@ const {compareTrend,smallYangBoard}=require('./trend-pool-order');
 const {quantRawScore}=require('./quant-history-conditions');
 const {isAShareCalendarDate}=require('./a-share-calendar');
 const {readBoundedJson}=require('./bounded-evidence-json');
-const {matchingVolume,reviewSecurity,comparableHistory}=require('./local-close-review');
+const {calculationBars,matchingVolume,reviewSecurity,comparableHistory}=require('./local-close-review');
 const {readContext}=require('./close-stock-context');
 const {localReviewContext}=require('./local-close-breadth');
 const {quoteRecordId}=require('./quote-observation-view');
@@ -28,7 +28,7 @@ function evaluate(q,k,day,now,onHistory,onScorer,resolve,contexts){
  const selected=check?{...q,turnover:check.turnover}:q;
  const row=reviewSecurity(selected,k,day,now,supported,bars=>onHistory?.(bars,selected,check));
  if(!row)return null;
- const bars=k.rows,last=bars.at(-1);
+ const bars=calculationBars(k.rows,row.volumeCheck),last=bars.at(-1);
  if(['open','high','low'].some(field=>!Number.isFinite(q[field])||last[field]!==q[field])||
    !Number.isFinite(q.turnover)||q.turnover<0||q.turnover>100||
    disputed&&!check)return null;
@@ -74,9 +74,10 @@ function evaluate(q,k,day,now,onHistory,onScorer,resolve,contexts){
    indicators:Object.entries(scored.detail).filter(([,value])=>value!=='未知').map(([label,value])=>({label,value}))};
  }
  onScorer?.(score);
- return {code:q.code,name:q.name,price:q.price,pct:q.pct,turnover:q.turnover,...(check?{turnoverCheck:check}:{}),volumeLots:last.volume,
+ return {code:q.code,name:q.name,price:q.price,pct:q.pct,turnover:q.turnover,...(check?{turnoverCheck:check}:{}),volumeLots:tail.volume,
   reportedVolume:q.volume,reportedVolumeUnit:q.volumeUnit,
-  ...(q.volumeUnit==='lots'&&last.volume!==q.volume?{halfLot:{shares:last.reportedVolumeShares,
+  volumeShares:row.volumeShares,...(row.volumeCheck?{volumeCheck:row.volumeCheck}:{}),
+  ...(!row.volumeCheck&&q.volumeUnit==='lots'&&last.volume!==q.volume?{halfLot:{shares:last.reportedVolumeShares,
    amount:last.amount,quoteAmount:q.amount,amountUnit:'CNY'}}:{}),
   ...(latest?{fundEvidence:{source:flow.source,method:flow.fundsMethod,day:latest.tradeDate,receivedAt:flow.retrievedAt,
    mainPct:latest.mainNetInflowPct,mainInflowYuan:latest.mainNetInflow,rawHash:flow.rawHash}}:{}),

@@ -3685,6 +3685,34 @@ def build():
     for item in result:
         if item['id'] in ('C29','EV03','STR01','MD11'):
             item['sameDayRuleEvidence']=rules_file
+    session_file,session_pass=pass_file,observed
+    pass_file,observed=receipt('volume-pass')
+    linked_file,linked=receipt('linked-observation')
+    three_file,three=receipt('three-rules')
+    require(session_pass['totals']==dict(read=55,exactFields=220)
+            and observed['snapshot']=='bec29fb45c21c39f33df5a02'
+            and observed['baseVersion']=='20c4c750b068fe5b7816f3166e2e5934997cd315'
+            and observed['changes']['src/core/volume-consistency.js']=='892648dd7c35c66715f9691673fb15d2f00c5431cfc9c83103ffbeca8cbfbaa6'
+            and all(observed[k]==session_pass[k] for k in ('scope','code','day','cards','pushCalls','fields'))
+            and observed['routes']=={**session_pass['routes'],'/api/research/stock-observations':'已读取'}
+            and all(v['snapshot']==observed['snapshot'] and v['day']==observed['day']
+                    and not v['physicalDevice'] and v['pushCalls']==0 for v in (linked,three))
+            and linked['readOnly'] and [(v['width'],v['route']) for v in linked['views']]==[(1440,'/'),(390,'/m')],
+            '原档联读须使用同轮 40 卡，不得跨批拼字段')
+    for view in linked['views']:
+        matches=[r for r in three['views'] if r['width']==view['width'] and r['code']==observed['code'] and r['earlyRejected']]
+        require(len(matches)==1 and view['code']==observed['code'] and view['boundReads']==1
+                and matches[0]['states']==dict(research_candidate=2,not_matched=9,insufficient_data=25),
+                'C26 与 C29 的当日规则判定不符')
+        series=matches[0]['original']
+        require(series['bars']==view['bars']==120 and series['hash']==view['observationHash']
+                and series['provider']=='sina' and series['priceBasis']=='unadjusted'
+                and series['volumeProof']==dict(shares=22578198,historyShares=22578198,lots=225782,
+                    source='sina',confirmation='ths',quoteSource='tencent',decisionStable=True,
+                    historyDifferenceShares=0,quoteDifferenceShares=2),'三源原值、精度或档案版本不符')
+    for item in result:
+        if item['id'] in ('C26','C29','MD11','MD12','MD21','STR01','EV03'):
+            item['partialVolumeEvidence']=[three_file,linked_file,pass_file]
     whole=dict(read=sum(v=='已读取' for v in observed['routes'].values()),
                exactFields=sum(r[3]=='ok' for r in observed['fields']))
     require(whole==observed['totals'],'单次总计与页面不符')
@@ -3698,7 +3726,7 @@ def build():
             missing_now[path].append([card,fid,state])
     isolated_pass=dict(proof=pass_file,day=observed['day'],code=observed['code'],scope=observed['scope'],
                        totals=whole,pairedReadAfterFix=paired_file,snapshot=observed['snapshot'],
-                       priorPasses=[previous_file,input_file,level_file],
+                       priorPasses=[previous_file,input_file,level_file,session_file],
                        previouslyReadNowUnavailable=[path for path,value in observed['routes'].items()
                             if value!='已读取' and routes[route_ids[path]]=='已读取'],
                        previouslyExactNowUnavailable=dict(missing_now))

@@ -1487,7 +1487,7 @@ export function stockObservationPanel(ctx){
 }
 function sources(ctx,stockOnly=false){
   const root=n('div',undefined,'fy-stack'),code=symbolInput(ctx);
-  const providers=[['eastmoney','东方财富'],['tencent','腾讯公开行情']];
+  const providers=[['eastmoney','东方财富'],['tencent','腾讯公开行情'],['sina','新浪（只读档案）']];
   const provider=select(stockOnly?providers:[['auto','自动选择'],...providers]),days=input('number','120',{min:'30',max:'500',step:'1'});
   if(!stockOnly){
     const quoteCode=symbolInput(ctx);
@@ -1509,7 +1509,7 @@ function sources(ctx,stockOnly=false){
     if(r?.stock&&record?.observationHash){
       report.prepend(box(data.rechecked?'采集后已核对原档':'只读观察档案',
         '历史行情按实际接收时间归档，不能证明当日盘中已知。',facts([
-          ['档案版本',record.revision],['档案摘要',record.observationHash],
+          ['来源',r.stock.provider],['日线根数',r.stock.bars.length],['档案版本',record.revision],['档案摘要',record.observationHash],
           ['收盘价（元）',last?.close],['成交量（股）',last?.volume],
           ['首次观察',clock(last?.firstObservedAt??last?.knownAt)],
           ...(data.rechecked?[['本次原始响应摘要',r.history.rawHash],['工作区封存',r.workspace?.status==='saved'?'已保存':'待核对']]:[])
@@ -1519,6 +1519,7 @@ function sources(ctx,stockOnly=false){
   }
   if(!ctx.readOnlyPreview)observe(capture,'采集并研究',async turn=>{
     const symbol=symbolValue(code),requested=provider.value,historyDays=Number(days.value);
+    if(requested==='sina')throw Error('新浪只读，请使用核对原始历史。');
     if(!Number.isInteger(historyDays)||historyDays<30||historyDays>500)throw Error('历史天数须为30至500之间的整数。');
     let data;
     if(stockOnly&&!window.confirm('确认从'+provider.selectedOptions[0].textContent+'采集 '+symbol+' 最近 '+historyDays+' 根未复权日线并保存研究记录？'))return {cancelled:true};
@@ -1551,8 +1552,8 @@ function sources(ctx,stockOnly=false){
     resultIssue:data=>data.cancelled?'已取消采集。':data.archiveFallback?'本次采集未取得行情。下方仅显示同一来源的历史档案。':
       data.rechecked&&data.result.workspace?.status!=='saved'?'已核对行情原档，工作区尚未确认封存。':null});
   async function readObservation(symbol,source){
-    if(source==='auto')throw Error('读取已存档案需要明确选择东方财富或腾讯。');
-    const data=await request(ctx,'/api/research/stock-observations?'+new URLSearchParams({symbol,provider:source}));
+    if(source==='auto')throw Error('读取已存档案需要明确选择来源。');
+    const data=await request(ctx,'/api/research/stock-observations?'+new URLSearchParams({symbol,provider:source,...(source==='sina'?{view:'bars'}:{})}));
     const r=data.result;
     if(emptyArchiveMatches(r,symbol,source))
       return {...data,archiveMissing:true,result:{...r,status:symbol+' · '+source+' 尚无已存档案'}};

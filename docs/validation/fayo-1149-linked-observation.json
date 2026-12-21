@@ -1,0 +1,27 @@
+{
+  "day": "2026-12-21",
+  "snapshot": "bec29fb45c21c39f33df5a02",
+  "views": [
+    {
+      "width": 1440,
+      "route": "/",
+      "code": "600884",
+      "observationHash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+      "rawHash": "53ceded9c8afecbc32254a93dad8e00da491bbb02e3671d995b13e1ba8a7eb61",
+      "bars": 120,
+      "boundReads": 1
+    },
+    {
+      "width": 390,
+      "route": "/m",
+      "code": "600884",
+      "observationHash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+      "rawHash": "53ceded9c8afecbc32254a93dad8e00da491bbb02e3671d995b13e1ba8a7eb61",
+      "bars": 120,
+      "boundReads": 1
+    }
+  ],
+  "readOnly": true,
+  "pushCalls": 0,
+  "physicalDevice": false
+}
