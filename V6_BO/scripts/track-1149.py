@@ -2901,7 +2901,15 @@ def build():
             and t139['uniqueSignalVersions']==d139['firstRegistrations']==t139['sourceRowCount']-t139['repeatedRows']
             and t139['currentSelected']==3 and t139['superseded']==168,
             '独立发布未按原始输入和模型去重，或混入决策中心冻结名单')
-    partial['C37']=file139
+    file231,d231=receipt('windows231')
+    t231=d231['counts']
+    require(d231['central']=='no-freeze' and d231['unchanged'] and d231['viewerDenied'] and not d231['notifications']
+            and d231['publications']==235 and t231['uniqueSignalVersions']==t231['sourceRowCount']-t231['repeatedRows']==221
+            and t231['windowCoverage']==dict(total=1105,verified=0,pendingClose=442,missingOriginal=221,unresolved=442)
+            and [x['width'] for x in d231['matureChecks']]==[1440,390]
+            and all(x['windowsDue']==335 and '原价变动未知' in x['shown'] and '未复权价' in x['shown'] for x in d231['matureChecks']),
+            '独立发布期限缺证或未成熟，不得冒记为已回验或中央决策')
+    partial['C37']=file231
     file154,d154=receipt('sample154')
     q154=d154['quality']
     group154,=q154['cohorts']

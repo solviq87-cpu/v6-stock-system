@@ -26,19 +26,38 @@ export function readProducerReview(value){
  return {status:value.status,freezeCount:value.freezeCount,taskCount:value.taskCount,producers,rows,
   omitted:value.rows.length-rows.length,sourceHashes:value.sourceHashes,reviewHash:digest(value.reviewHash)?value.reviewHash:null};
 }
+const originalGaps=new Map([
+ ['ORIGINAL_SELECTION_EVIDENCE_INCOMPLETE','原入选依据不完整'],
+ ['ORIGINAL_PRICE_BASIS_UNVERIFIED','原记录价未核实为未复权价'],
+ ['ORIGINAL_PROVIDER_UNSUPPORTED','原来源不支持同源原价回验'],
+ ['ORIGINAL_SELECTION_PRICE_UNAVAILABLE','原入选价格缺失或无效']
+]);
+function producerCoverage(c){
+ const w=c.windowCoverage;
+ if(!w)return '';
+ const parts=[w.verified,w.pendingClose,w.missingOriginal,w.unresolved];
+ if(!count(w.total)||!parts.every(count)||parts.reduce((a,b)=>a+b,0)!==w.total)return ' · 回验计数待核对';
+ return ' · 回验窗口 '+w.total+' 个，其中已核实 '+w.verified+'、待收盘 '+w.pendingClose+'、原发布缺证 '+w.missingOriginal+'、其他未判定 '+w.unresolved;
+}
 export function producerWindowReadout(row,task){
+ const missing=Array.isArray(task?.missingOriginal)?[...new Set(task.missingOriginal.map(v=>originalGaps.get(v)||'原始依据待核对'))]:[];
+ const o=task?.ohlc;
+ const validPrices=o&&['open','high','low','close'].every(k=>Number.isFinite(o[k])&&o[k]>0)&&
+  o.high>=Math.max(o.open,o.close,o.low)&&o.low<=Math.min(o.open,o.close,o.high);
+
  const valid=windows.has(task?.days),status=valid&&Object.hasOwn(states,task.status)?task.status:'unknown';
- const observed=status==='observed'&&task.originalWindowVerified===true&&digest(row?.signalId)&&
+ const observed=status==='observed'&&validPrices&&missing.length===0&&
+  (task.outcomeStatus==null||task.outcomeStatus==='observed')&&task.originalWindowVerified===true&&digest(row?.signalId)&&
   ['signalId','producer','sourceDay','code','source'].every(key=>row[key]===task[key])&&
   day(row.sourceDay)&&task.target>row.sourceDay&&task.performanceCertified===false&&task.netReturn===null&&
   row?.canObserve===true&&row.priceBasis==='unadjusted'&&['tencent','eastmoney'].includes(row.source)&&
   Number.isFinite(task.changePct)&&day(task.target);
- const o=observed?task.ohlc:null;
- const prices=o&&['open','high','low','close'].every(k=>Number.isFinite(o[k])&&o[k]>0)?o:null;
+ const prices=observed?o:null;
+ const blocked=status==='awaiting-original-evidence'&&missing.length>0;
  return {days:valid?task.days:null,target:day(task?.target)?task.target:null,
-  label:status==='observed'&&!observed?'原窗口依据待核验':states[status]||'原窗口状态待核验',changePct:observed?task.changePct:null,prices,
+  label:blocked?'原发布证据不足，暂不可回验':status==='observed'&&!observed?'原窗口依据待核验':states[status]||'原窗口状态待核验',changePct:observed?task.changePct:null,prices,
   outcome:(observed||task?.outcomeStatus!=='observed')&&typeof task?.outcomeStatus==='string'?task.outcomeStatus:null,
-  missing:Array.isArray(task?.missingOriginal)?task.missingOriginal.filter(v=>typeof v==='string'):[]};
+  missing};
 }
 
 export function frozenScanText(value,code,date,now=Date.now()){
@@ -117,7 +136,7 @@ export function createProducerReviewReadout(ctx){
   if(!data){summary.textContent='该版本未提供可核对的独立发布复盘合同；正式决策统计不代替本区。';filters.hidden=true;status.textContent='';rowsHost.replaceChildren();return;}
   filters.hidden=false;summary.textContent='原发布归档 '+data.freezeCount+' 份 · 五期限任务 '+data.taskCount+' 个；仅证明实际发布范围，不认证全市场扫描覆盖。';
   for(const p of data.producers){const c=p.counts;countsHost.append(h('div',{'data-producer-summary':p.id},h('strong',{},p.label),
-   h('span',{},!c?'原计数待核验':c.status==='unobserved'?'未取得发布档案':'发布 '+c.publications+' 次 · 原行 '+c.sourceRowCount+' · 信号版本 '+c.uniqueSignalVersions+(count(c.repeatedRows)&&c.repeatedRows>0?' · 重复发布 '+c.repeatedRows+' 行，保留首次登记':'')+' · 可观察 '+c.selected+' · 撤回 '+c.withdrawn+' · 后续未确认 '+c.missing+' · 缺依据 '+c.incomplete+' · 风险反对 '+c.contra)));}
+   h('span',{},!c?'原计数待核验':c.status==='unobserved'?'未取得发布档案':'发布 '+c.publications+' 次 · 原行 '+c.sourceRowCount+' · 信号版本 '+c.uniqueSignalVersions+(count(c.repeatedRows)&&c.repeatedRows>0?' · 重复发布 '+c.repeatedRows+' 行，保留首次登记':'')+' · 可观察 '+c.selected+' · 撤回 '+c.withdrawn+' · 后续未确认 '+c.missing+' · 缺依据 '+c.incomplete+' · 风险反对 '+c.contra+producerCoverage(c))));}
   receipt.append(h('p',{},'回验哈希 '+(data.reviewHash||'本切片未提供已保存的回验凭据')),
    ...data.sourceHashes.map(hash=>h('p',{},'原发布 '+hash)));
   if(data.omitted)receipt.append(h('p',{},data.omitted+' 条原行的证券或信号身份无法核对，未冒补展示。'));

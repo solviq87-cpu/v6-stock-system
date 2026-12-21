@@ -9,7 +9,9 @@ def verify(browser,base,password,root):
     directory=root/'data/daily-pick-research'/DAY
     original=Path(os.environ['FAYO_DATA_ROOT'])/'candidate/data/daily-pick-research'/DAY
     directory.mkdir(parents=True,exist_ok=True)
-    for i in range(1,258):
+    mature=os.environ.get('FAYO_VERIFY_MATURE')=='1'
+    checks=[]
+    for i in range(1,345 if mature else 258):
         shutil.copy2(original/f'{i:06}.json',directory)
     def load():
         return [json.loads(p.read_bytes()) for p in sorted(directory.glob('*.json'))]
@@ -60,9 +62,29 @@ def verify(browser,base,password,root):
             assert [v['freezeHash'] for v in row['versions']]==[v[0] for v in versions]
             assert [t['id'] for t in row['tasks']]==tasks
         expect(panel.locator('[data-producer-review]')).to_contain_text('重复发布 '+str(counts['repeatedRows'])+' 行，保留首次登记',timeout=10000)
+        if mature:
+            coverage=counts['windowCoverage']
+            saved=[t['status'] for row in records[-1]['data']['facts'] if row['producer']=='trendScan' for t in row['tasks']]
+            assert len(saved)==len(unique)*5 and saved.count('awaiting-original-evidence')==len(unique)
+            assert coverage==dict(total=len(saved),verified=0,pendingClose=saved.count('pending-close'),
+                missingOriginal=len(unique),unresolved=saved.count('calendar-unknown')),coverage
+            expect(panel.locator('[data-producer-summary="trendScan"]')).to_contain_text('原发布缺证 '+str(len(unique)))
+            first=report['rows'][0]
+            due=next(t for t in first['tasks'] if t['days']==1)
+            assert due['status']=='awaiting-original-evidence' and due['target']=='2026-12-21'
+            assert due['changePct'] is None and 'ORIGINAL_PRICE_BASIS_UNVERIFIED' in due['missingOriginal']
+            details=panel.locator('[data-producer-signal="'+first['signalId']+'"]').first
+            details.locator('summary').click()
+            readout=details.locator('[data-producer-window="1"]')
+            expect(readout).to_contain_text('原记录价未核实为未复权价')
+            expect(readout).to_contain_text('原来源不支持同源原价回验')
+            expect(readout).to_contain_text('原价变动未知')
+            expect(details.locator('[data-producer-window="3"]')).to_contain_text('等待对应交易日收盘')
+            checks.append(dict(width=width,code=first['code'],signal=first['signalId'],shown=readout.inner_text(),
+                windowsDue=sum(t['days']==1 and t['status']=='awaiting-original-evidence' for row in report['rows'] for t in row['tasks'])))
         widths.append(width)
         page.close()
     assert records==load() and not events.read_text()
-    return dict(widths=widths,day=DAY,lastHash=records[-1]['hash'],unchanged=True,viewerDenied=True,
+    return dict(**(dict(matureChecks=checks) if mature else {}),widths=widths,day=DAY,lastHash=records[-1]['hash'],unchanged=True,viewerDenied=True,
       publications=len(publications),counts=counts,firstRegistrations=len(unique),notifications=0,central='no-freeze')
 if __name__=='__main__':main(verify)

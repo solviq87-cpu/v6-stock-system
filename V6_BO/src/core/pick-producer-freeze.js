@@ -424,8 +424,18 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
  // Expose the original verification result only on full read projections.
  // Saved task bodies, source hashes and outcome identities stay immutable.
  if(!save&&!summaryOnly)for(const row of result.rows){
+  const coverage=producerCounts[row.producer].windowCoverage??={
+   total:0,verified:0,pendingClose:0,missingOriginal:0,unresolved:0};
   row.tasks=row.tasks.map(t=>t.status!=='observed'?t:{...t,originalWindowVerified:
    row.canObserve===true&&row.sourceDay===day&&producerTaskStatus(row,t,now,historyStatus)==='observed'});
+  // Count windows once per distinct signal, never once per publication.
+  for(const task of row.tasks){
+   coverage.total++;
+   if(task.status==='observed'&&task.originalWindowVerified===true)coverage.verified++;
+   else if(task.status==='pending-close'&&producerTaskStatus(row,task,now,historyStatus)==='pending-close')coverage.pendingClose++;
+   else if(task.status==='awaiting-original-evidence'&&task.missingOriginal?.length)coverage.missingOriginal++;
+   else coverage.unresolved++;
+  }
  }
  return result;
 }

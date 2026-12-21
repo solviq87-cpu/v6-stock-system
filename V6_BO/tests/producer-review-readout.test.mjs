@@ -38,3 +38,16 @@ test('dated frozen scan is bound to code, day, source and original receipt clock
  for(const patch of [{code:'002045'},{day:'2026-12-16'},{stage:'toString'},{stagesHash:null},{source:'current'},{capturedAt:now+1},{finishedAt:now+1000},{status:'conflict'}])
   assert.match(frozenScanText({...r,...patch},code,date,now),/待核对/);
 });
+
+test('mature producer windows distinguish original evidence gaps from a pending quote',()=>{
+ const row={code:'600000',signalId:'a'.repeat(64),producer:'trendScan',sourceDay:'2026-12-18',canObserve:true,priceBasis:'unadjusted',source:'tencent'};
+ const task={...row,originalWindowVerified:true,days:1,target:'2026-12-21',status:'observed',changePct:1,netReturn:null,performanceCertified:false,ohlc:{open:10,high:11,low:9,close:10.1}};
+ const missingOriginal=['ORIGINAL_PRICE_BASIS_UNVERIFIED','ORIGINAL_PROVIDER_UNSUPPORTED'];
+ const waiting=producerWindowReadout(row,{...task,status:'awaiting-original-evidence',missingOriginal});
+ assert.match(waiting.label,/暂不可回验/);
+ assert.deepEqual(waiting.missing,['原记录价未核实为未复权价','原来源不支持同源原价回验']);
+ for(const patch of [{missingOriginal},{outcomeStatus:'invalid-bar'},{ohlc:null},{ohlc:{...task.ohlc,high:9}}]){
+  const w=producerWindowReadout(row,{...task,...patch});
+  assert.equal(w.changePct,null);assert.equal(w.prices,null);assert.match(w.label,/待核验/);
+ }
+});
