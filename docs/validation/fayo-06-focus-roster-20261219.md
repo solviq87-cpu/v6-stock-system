@@ -26,7 +26,7 @@
   - 自选误传 payload 也不认（无契约校验口径，认了就是造名单）。
   - 代码带来源标签去重合并（entries[].sources）；label 逐来源
     报数：`重点名单=N只[申报持仓x只·模拟持仓y只·自选无真源
-    未判定·选中股z只](非重点全集)`；complete 恒 false。
+    未判定·选中股z只]`（非重点全集）；complete 恒 false。
 - `muse-live.html` 重点按钮：点击时 edit 角色新鲜取
   `/api/holdings`+`/api/paper`+`/api/paper/ledger`（查看/未知
   角色不发请求），派生名单喂 `coreScanBridge.startFocusRound(

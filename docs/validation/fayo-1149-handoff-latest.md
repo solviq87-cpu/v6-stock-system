@@ -4,6 +4,8 @@
 
 ## 开发分支统一 · 只在 #1149 继续
 
+整合提交 [6ceda93d0739f6c7fca5789bb3528a0d6af97ae9](https://github.com/solviq87-cpu/v6-stock-system/commit/6ceda93d0739f6c7fca5789bb3528a0d6af97ae9) 在 GitHub 已核对双父，#1148 独有未纳入提交为 0。PR 仍为草稿，已解除原分支冲突。
+
 本次授权仅为 #1148 → #1149 的开发历史及有效成果整合。#1149 是唯一后续候选。#1148 未写入，不另行开发，不关闭 PR，不向其提交，不在 GitHub 点击合并。dev、主分支、生产环境均未变更。无新增授权时禁止后续合并、部署、实发、实盘及新增费用。
 
 [整合逐文件清单、冲突与回归](fayo-1149-integration211.json) · [R10 原行情双端回执](fayo-1149-privacy210.json) · [原仓蒸馏原件](fayo-168-20261217/reuse-20261219/README.md)。两个远端回滚点分别为 #1148 `561e41218c28b1032d0705973b34793f8095f057`、#1149 `8613eb8303f30121cfb0405609116a24facc76c1`。R10 独立提交 `ef7083c8ab840a6adbae6449572902c3603798ba` 为整合第一父提交，#1148 为第二父提交，原提交可从 Git 直接取回。原机另留三条 rollback 本地分支和已验证增量 bundle，跨机无需它们。
@@ -123,20 +125,20 @@ python scripts/export-1149.py /tmp/fayo1149-export
 
 ## 运行、验证与回滚
 
-整合前独立回滚包 FAYO-1149-5091de79.zip，SHA256 `58ea7208736218259b79a718ac43de738633cf38c5fd0fbccbf763e4c0f93ae2`。[包运行回执](fayo-1149-package208.json)、[上一包](fayo-1149-package206.json)与[原源码隔离回执](fayo-1149-scope205.json)。Linux Node v24.22.3，Chromium 156.0.8078.79。2377 个运行文件和 26 个控制文件。跨机没有附件时在仓库 V6_BO 下执行第一行重建并核新摘要。已有附件从第二行起，核验下载包摘要。仅绑定回环，空闲端口，独立目录。
+整合后候选包 FAYO-1149-6ceda93d.zip，SHA256 `402b4c4a1ee6869a10b0640411953ab9140a05d8bf328b6c442bcd6cf1ee6bd7`。[整合运行回执](fayo-1149-package211.json)、[前包](fayo-1149-package208.json)与[原源码隔离回执](fayo-1149-scope205.json)。Linux Node v24.22.3，Chromium 156.0.8078.79。2379 个运行文件和 26 个控制文件。跨机没有附件时在仓库 V6_BO 下执行第一行重建并核新摘要。已有附件从第二行起，核验下载包摘要。仅绑定回环，空闲端口，独立目录。
 
 ```sh
-python scripts/build-windows-host-bundle.py --sha 5091de791c8adde79f4316ec35f054af505dd650 --output /tmp/fayo-rebuilt.zip
-sha256sum -c FAYO-1149-5091de79.sha256
-unzip FAYO-1149-5091de79.zip -d fayo-5091de79
-cd fayo-5091de79/tian-shu-windows-host/payload
+python scripts/build-windows-host-bundle.py --sha 6ceda93d0739f6c7fca5789bb3528a0d6af97ae9 --output /tmp/fayo-rebuilt.zip
+sha256sum -c FAYO-1149-6ceda93d.sha256
+unzip FAYO-1149-6ceda93d.zip -d fayo-6ceda93d
+cd fayo-6ceda93d/tian-shu-windows-host/payload
 TZ=Asia/Shanghai HOST=127.0.0.1 PORT=31149 V6_ISOLATED_BOOT_SMOKE=1 node server.js
 ```
 
-打开 http://127.0.0.1:31149/nova/index.html 或根目录，按首次流程创建隔离身份。烟测模式不启动常驻采集。包不含市场原档、私有账户或口令。未签发，未做 Windows 安装或生产部署。回滚仅停止自己启动的隔离实例，保留配套数据副本，切回独立旧目录和对应数据。上一已核包 82eba211d1b5cdd8cdbbf8939c70af4a8204df03。禁止清库、覆盖在跑实例或重写历史。
+打开 http://127.0.0.1:31149/nova/index.html 或根目录，按首次流程创建隔离身份。烟测模式不启动常驻采集。包不含市场原档、私有账户或口令。未签发，未做 Windows 安装或生产部署。回滚仅停止自己启动的隔离实例，保留配套数据副本，切回独立旧目录和对应数据。上一已核包 5091de791c8adde79f4316ec35f054af505dd650。禁止清库、覆盖在跑实例或重写历史。
 
-* 测试索引见[最新代码检查](https://github.com/solviq87-cpu/v6-stock-system/commit/5091de791c8adde79f4316ec35f054af505dd650/checks)、[代码提交检查](https://github.com/solviq87-cpu/v6-stock-system/commit/82eba211d1b5cdd8cdbbf8939c70af4a8204df03/checks)、[历次提交](https://github.com/solviq87-cpu/v6-stock-system/pull/1149/commits)、[回执断言和原号映射](../../V6_BO/scripts/track-1149.py)。5091de79、82eba211 适用的逐提交证据、逐 SHA、静态门禁、quiescence 工作流、select、smoke 检查通过，merge-history 跳过。CI 条件项按实际执行范围，不能推定全天运行。已有本地测试按根记录及导出包索引继承，未存原始日志的项目不补造。
-* [双端历史核验](fayo-1149-browser-review.md)、[行情覆盖](fayo-1149-rank197.json)、[竞价跟踪](fayo-1149-followup201.json)、[证据回读](fayo-1149-receiver196.json)。本次解包编辑端 1440 和查看端 390，936 条公开原档、34 股、翻页 24 → 34、21 日查档、18 日空、19 日拒绝、迟到响应隔离。早期 check-close-workbench.py 的 measure_wash 在临时 server.js 插桩，版本 37191154dc76。原包未插桩，按 productionSignalVersion 用源码清单及 tick、logSignal、fusedProb 函数独立复算 142c47519ce2，两端一致。除运行版本外回执逐项一致。留档版本不同仅供查阅。
+* 测试索引见[整合检查](https://github.com/solviq87-cpu/v6-stock-system/commit/6ceda93d0739f6c7fca5789bb3528a0d6af97ae9/checks)、[前版检查](https://github.com/solviq87-cpu/v6-stock-system/commit/5091de791c8adde79f4316ec35f054af505dd650/checks)、[代码提交检查](https://github.com/solviq87-cpu/v6-stock-system/commit/82eba211d1b5cdd8cdbbf8939c70af4a8204df03/checks)、[历次提交](https://github.com/solviq87-cpu/v6-stock-system/pull/1149/commits)、[回执断言和原号映射](../../V6_BO/scripts/track-1149.py)。5091de79、82eba211 适用的逐提交证据、逐 SHA、静态门禁、quiescence 工作流、select、smoke 检查通过，merge-history 跳过。CI 条件项按实际执行范围，不能推定全天运行。已有本地测试按根记录及导出包索引继承，未存原始日志的项目不补造。
+* [双端历史核验](fayo-1149-browser-review.md)、[行情覆盖](fayo-1149-rank197.json)、[竞价跟踪](fayo-1149-followup201.json)、[证据回读](fayo-1149-receiver196.json)。整合后解包再次核对 R10 双端权限、公开与个人档案隔离，见上方实证。此前 5091de79 解包编辑端 1440 和查看端 390，936 条公开原档、34 股、翻页 24 → 34、21 日查档、18 日空、19 日拒绝、迟到响应隔离。早期 check-close-workbench.py 的 measure_wash 在临时 server.js 插桩，版本 37191154dc76。原包未插桩，按 productionSignalVersion 用源码清单及 tick、logSignal、fusedProb 函数独立复算 142c47519ce2，两端一致。除运行版本外回执逐项一致。留档版本不同仅供查阅。
 * 最后统一回归全市场读取、实际评估、正常排除、未判定，故障切源、乱序过期、并发和积压，CPU、内存、存储、网络、长稳、断网与重启、权限和资金安全。真实页面从首次安装、查股、行情、扫描、策略、异动、持仓自选、模拟盘和风控到研究、回测、学习，逐卡对齐指标、评分、证据及原号。最终交付运行包、架构与调用链、继承清单、逐项验收、性能稳定性证据、阻断解除条件、推送 SHA 和回滚记录。未满足前不宣称全绿。
 
 ## 五类完整原号索引

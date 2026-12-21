@@ -20,15 +20,15 @@
 |---|---|---|---|
 | EV09 | poolId(13\|14), day, modelVersion, learningProfileDay<=day | recordLedger7 | 缺真实学习档案 |
 | EV10 | day, inputCodes/keptCodes/invalidatedCodes 全集对账 | recordLedger7 | 缺真实代码集 |
-| R14 | runId, startedAt, lines[](at单调/level/text)，通知日志不冒充 | recordLedger7 | 缺真实运行日志 |
+| R14 | runId, startedAt, `lines[]`（at单调/level/text），通知日志不冒充 | recordLedger7 | 缺真实运行日志 |
 | R15 | strategyId, params{}, scanning, lastScanAt, scannedCount<=denominator | recordLedger7 | 缺真实扫描状态+阈值定版 |
-| R18 | day, signals[](id/code/hit三态，空集须明示零信号日) | recordLedger7 | 缺真实信号账本 |
-| REVIEW09 | day, batchId, rows[](code/selected/hit仅selected) | recordReview09 | 缺真实选股复盘批次 |
-| REVIEW11 | day, strategyId, rows[](id, win\|returnPct符号一致) | recordReview11 | 缺真实胜率样本+样本门槛 |
-| REVIEW13 | day, archiveDay<=day, source, archiveId, rows[](id/code) | recordReview13 | 缺真实历史档案 |
-| R20 | rows[](id/strategyId/returnPct/day) | recordR20 | 缺真实策略样本+排行门槛 |
-| REVIEW12 | day<planDay, planSource, rows[](code/watch, watch行score必填), noWatch明示 | recordReview12 | 缺真实明日计划+score门槛 |
-| C26 | code, provider, rows[](id/day/close>0) | archiveC26 | 公开样本已ready，真实档案+授权待 |
+| R18 | day, `signals[]`（id/code/hit三态，空集须明示零信号日） | recordLedger7 | 缺真实信号账本 |
+| REVIEW09 | day, batchId, `rows[]`（code/selected/hit仅selected） | recordReview09 | 缺真实选股复盘批次 |
+| REVIEW11 | day, strategyId, `rows[]`（id, win\|returnPct符号一致） | recordReview11 | 缺真实胜率样本+样本门槛 |
+| REVIEW13 | day, archiveDay<=day, source, archiveId, `rows[]`（id/code） | recordReview13 | 缺真实历史档案 |
+| R20 | `rows[]`（id/strategyId/returnPct/day） | recordR20 | 缺真实策略样本+排行门槛 |
+| REVIEW12 | day<planDay, planSource, `rows[]`（code/watch, watch行score必填）, noWatch明示 | recordReview12 | 缺真实明日计划+score门槛 |
+| C26 | code, provider, `rows[]`（id/day/close>0） | archiveC26 | 公开样本已ready，真实档案+授权待 |
 
 通用要求：全集导出不静默缩分母；敏感键/模拟标记/信封拒绝
 整条不落账；缺字段逐项 missing、形状错 invalid，均不造数。
