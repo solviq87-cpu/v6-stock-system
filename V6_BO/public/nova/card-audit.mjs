@@ -11,7 +11,7 @@ import {riskAuditReadout} from './risk-audit.mjs';
 import {assistantAuditReadout,assistantAuditFacts} from './investment-assistant-view.mjs';
 import {cardReadIssue} from './card-read-integrity.mjs';
 import {labelUrl,labelFacts} from './close-labels.mjs';
-import {closeUrl,checkedPage,digestUrl,digestFacts,sectorFacts,checkSectorPage} from './close-scan-panel.mjs';
+import {retainedReviewUrl,closeUrl,checkedPage,digestUrl,digestFacts,sectorFacts,checkSectorPage} from './close-scan-panel.mjs';
 import {radarCardCheck,radarItemFacts} from './radar-card-check.mjs';
 import {issuerNote,stockResearchLines} from './news-risk-receipt.mjs';
 import {h,button} from './ui.js';
@@ -43,6 +43,7 @@ function routeUrl({path,url},code,date){
  if(path==='/api/decision-center/pick-review'&&date)return path+'?day='+date+'&view=central';
  if(date&&path==='/api/opportunity-radar/receiver')query.set('day',date);
  if(dated.has(path)&&date)query.set('date',date);
+ if(path==='/api/close-review-evidence')query.set('retained','1');
  if(['/api/research/strategy36','/api/research/news-evidence'].includes(path))query.set('symbol',code);
  if(path==='/api/research/stock-observations'){query.set('provider','tencent');query.set('view','bars');}
  return path+(query.size?'?'+query:'');
@@ -123,7 +124,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
    const close=closeUrl(path,state,date),digest=path==='/api/mobile-digest'&&digestUrl(state);
    const labels=path==='/api/learnall-status'&&state.closeScan?.day===date&&labelUrl(state.closeScan);
    const sectors=path==='/api/research/public-sectors'&&state.closeScan?.day===date&&sectorFacts(state.closeScan);
-   let url=close||digest||labels||(pair&&path+'?view=paired&date='+date)||(sectors&&path+'?scope=close&day='+date)||routeUrl(request,code,date);
+   let url=close||digest||labels||(pair&&retainedReviewUrl(date,'paired'))||(sectors&&path+'?scope=close&day='+date)||routeUrl(request,code,date);
    if(path==='/api/kline'&&date&&state.closeScan?.day===date&&state.marketClock.trading===false)
     url+='&prefer=reported&day='+date;
    try{

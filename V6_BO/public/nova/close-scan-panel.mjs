@@ -4,6 +4,12 @@ const closed=state=>{
  const clock=state?.marketClock,until=clock?.nextOpenAt;
  return clock?.trading===false&&(until==null||Number.isSafeInteger(until)&&Date.now()<until);
 };
+// Paired and relay views are archive-only, including field diagnostics.
+export function retainedReviewUrl(day,view){
+ if(!['paired','relay'].includes(view)||typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||
+    !Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day)throw Error('复盘日期或视图不合法');
+ return '/api/close-review-evidence?view='+view+'&retained=1&date='+day;
+}
 export function matchedCloseMarket(state, market=state?.localCloseBreadth){
  return matchedMarket(state,market,state?.closeScan);
 }

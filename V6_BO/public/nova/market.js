@@ -9,7 +9,7 @@ import {computeOscillators} from './muse-oscillators.mjs';
 import {stockCloseBinding,closeStockUrl,checkCloseStock,checkStockMarks} from './stock-close-binding.mjs';
 import {createPoolEvidence,originalRules,ruleCard} from './pool-evidence.mjs';
 import {mountFourteen} from './close-fourteen.mjs';
-import {checkedPage,closeUrl,digestUrl,digestFacts,bindScan,quantResearchClock,matchScopeText,reconciledQuantStages,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,sectorFacts,scanFacts,scanOmissionFacts} from './close-scan-panel.mjs';
+import {retainedReviewUrl,checkedPage,closeUrl,digestUrl,digestFacts,bindScan,quantResearchClock,matchScopeText,reconciledQuantStages,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,sectorFacts,scanFacts,scanOmissionFacts} from './close-scan-panel.mjs';
 import {writeWatch,validWatchList} from './account-write.mjs';
 import {SCAN_STAGE_LABELS as stages} from './producer-review-contract.mjs';
 import {historicalCandleChart as chart} from './historical-candle-chart.mjs';
@@ -1269,7 +1269,7 @@ function limitPoolCloseReceipt(ctx){
   details.replaceChildren();
   status.textContent='正在核对原封板池与收盘价…';
   try{
-   const data=await ctx.api('/api/close-review-evidence?view=paired&retained=1&date='+day,{signal:ctx.signal});
+   const data=await ctx.api(retainedReviewUrl(day,'paired'),{signal:ctx.signal});
    if(ctx.signal.aborted||day!==closeSessionDay(ctx.state))return;
    const r=data.result;
    const closeAt=Date.parse(day+'T15:00:00+08:00');
@@ -2354,7 +2354,7 @@ function relayClosePanel(ctx,key){
   result.replaceChildren();
   status.textContent='正在核对同日封板与板位…';
   try{
-   const data=await ctx.api('/api/close-review-evidence?view=relay&retained=1&date='+day,{signal:ctx.signal});
+   const data=await ctx.api(retainedReviewUrl(day,'relay'),{signal:ctx.signal});
    if(ctx.signal.aborted||closeSessionDay(ctx.state)!==day)return;
    const r=data.result,closeAt=Date.parse(day+'T15:00:00+08:00');
    const count=n=>Number.isSafeInteger(n)&&n>=0;

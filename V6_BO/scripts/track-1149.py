@@ -3618,6 +3618,36 @@ def build():
     matches = sum(s == 'ok' for f in fields.values() for s in f.values())
     totals = dict(read=passed, outstandingRoutes=68-passed, exactFields=matches, outstandingFields=297-matches,
                   distinctFieldGaps=sum(any(s != 'ok' for s in f.values()) for f in fields.values()))
+    # A different day and symbol cannot amend an earlier single pass.
+    pass_file,observed=receipt('card-pass')
+    paired_file,paired_read=receipt('paired-read')
+    require(observed['scope']=='isolated-original-browser-archive' and observed['cards']==40
+            and observed['version']=='42725066c610c01f6f844f81d9d1fc0c935db6e9' and not observed['pushCalls']
+            and observed['day']==extended['day']==paired_read['day']
+            and observed['snapshot']==extended['snapshot']==paired_read['snapshot']
+            and observed['code'] in extended['historyFiles'] and observed['routes'].keys()==fresh['routes'].keys()
+            and len(observed['fields'])==297 and {tuple(r[:3]) for r in observed['fields']}==
+                {tuple(r[:3]) for r in fresh['fields']},'单次核验缺少原卡、接口、字段位置或收盘批次')
+    require(observed['routes']['/api/close-review-evidence']=='HTTP 400' and paired_read['oldStatus']==400
+            and paired_read['calls']==[['/api/close-review-evidence?view=paired&retained=1&date='+observed['day'],503]]
+            and paired_read['rejected']==3 and paired_read['views']==[['C40','HTTP 503']]
+            and paired_read['notifications']==0,'复盘档案只读请求与无档案状态不符')
+    whole=dict(read=sum(v=='已读取' for v in observed['routes'].values()),
+               exactFields=sum(r[3]=='ok' for r in observed['fields']))
+    require(whole==observed['totals'],'单次总计与页面不符')
+    field_ids={t['独立验收对象'].split(' GET ')[1]:k for k,t in tasks.items()
+               if k in fields and ' GET ' in t['独立验收对象']}
+    route_ids={t['独立验收对象'].split()[0]:k for k,t in tasks.items() if k in routes}
+    missing_now=collections.defaultdict(list)
+    for card,path,key,state in observed['fields']:
+        fid=field_ids[path+' '+key]
+        if state!='ok' and fields[fid][card]=='ok':
+            missing_now[path].append([card,fid,state])
+    isolated_pass=dict(proof=pass_file,day=observed['day'],code=observed['code'],scope=observed['scope'],
+                       totals=whole,pairedReadAfterFix=paired_file,
+                       previouslyReadNowUnavailable=[path for path,value in observed['routes'].items()
+                            if value!='已读取' and routes[route_ids[path]]=='已读取'],
+                       previouslyExactNowUnavailable=dict(missing_now))
     pending={}
     for item in result:
         if item['state'] in (2,4):
@@ -3628,7 +3658,7 @@ def build():
             counts[STATES[1]]+counts[STATES[3]],'待办按原模块核算不平')
     return dict(source='fayo-168-20261217/items.csv', proof=proof, signed=453, total=1229,
                 states={i: s for i, s in enumerate(STATES, 1)}, counts=counts,
-                remainingByModule=pending, candidateRun=fresh_totals, candidateVerified=counts[STATES[0]]-453, totals=totals, tasks=result)
+                remainingByModule=pending, candidateRun=fresh_totals, latestArchivePass=isolated_pass, candidateVerified=counts[STATES[0]]-453, totals=totals, tasks=result)
 
 
 if __name__ == '__main__':
