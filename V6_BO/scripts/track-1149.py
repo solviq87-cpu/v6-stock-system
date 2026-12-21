@@ -2249,6 +2249,18 @@ def build():
                     and r['repeatResolved']==r['matured']==r['pushCalls']==0 for r in d161['rows']),
             '写入中断恢复、已保存结果或幂等重试不符')
     partial['SYS22']=file161
+    partial['SYS12'],pressure167=receipt('worker167')
+    job167=pressure167['worker']
+    require(job167['stocks']==100 and job167['bars']==10000 and job167['live'] is False
+            and job167['revoked']==403 and job167['revokedWrites']==0 and job167['busy']==8 and job167['published']==1
+            and job167['ticks']>0 and 0<job167['maxGapMs']<job167['elapsedMs']
+            and not pressure167['inputs']['pushCalls'] and not pressure167['cache']['notifications']
+            and {p['code'] for p in pressure167['inputs']['pages']}=={'600519','600000'}
+            and all(p['importMatches'] and p['cleared'] and p['strictRefusal'] and not p['verifiedLive']
+                    for p in pressure167['inputs']['pages'])
+            and {(p['width'],p['kind']) for p in pressure167['cache']['pages']}=={(w,k) for w in (390,1440) for k in ('disk','cache')}
+            and all(p['cleared'] and not p['invalidated'] and [x['code'] for x in p['denied']]==['000859','001258']
+                    for p in pressure167['cache']['pages']),'研究任务限流、原输入、重授权或回测拒绝缺证')
     partial['SYS16'],profile166=receipt('review166')
     ui166=profile166['ui']
     require(ui166['widths']==[1440,390] and ui166['unchanged'] and ui166['viewerDenied']

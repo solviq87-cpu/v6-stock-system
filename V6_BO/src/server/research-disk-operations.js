@@ -100,16 +100,33 @@ function runDiskOperation(p,{beforeCommit,storage=p.operation==='ledger'?ledgerC
    stocks,strictLedgerEvidence:true,strictHistoricalStatus:true},{now});
   if(error)return {ok:false,error,...(window?{window}:{})};
  }
- const result=p.operation==='scan'?require('../strategy/universe-scanner').scanUniverse({stocks,now:Date.now(),maxAgeMs:86400000}):
-  require('../strategy/position-ledger-backtest').ledgerBacktest({stocks,start:27,topN:3,strictHistoricalStatus:true});
- authorize(beforeCommit);
- if(p.operation==='scan')result.workspace=saveScreen(p.workspaceRoot,result,'persisted-unverified-cache',{beforeCommit});
+ const result=calculate(p.operation,p.operation==='scan'?{stocks}:{stocks,start:27,topN:3,strictHistoricalStatus:true},
+   p.workspaceRoot,'persisted-unverified-cache',beforeCommit,saveScreen);
  const cacheEvidence=cacheInputs(stocks);
  return {ok:true,verifiedLive:false,provenance:'persisted-unverified-cache',cacheEvidence,...(window?{window}:{}),selected:codes.length,
   accepted:stocks.length,skipped,warning:'磁盘缓存不是实时行情；没有验证真实供应商及成交可行性',result};
+}
+function calculate(operation,options,root,provenance,beforeCommit,saveScreen){
+ authorize(beforeCommit);
+ const result=operation==='scan'?require('../strategy/universe-scanner').scanUniverse({...options,now:Date.now(),maxAgeMs:86400000}):
+  require('../strategy/position-ledger-backtest').ledgerBacktest(options);
+ authorize(beforeCommit);
+ if(operation==='scan')result.workspace=saveScreen(root,result,provenance,{beforeCommit});
+ return result;
+}
+function runInputOperation({operation,options,workspaceRoot,metadata},{beforeCommit,saveScreen}){
+ if(!['scan','ledger'].includes(operation)||!['server-memory-cache-unverified','user-uploaded-unverified'].includes(metadata.provenance))
+  throw Error('研究范围无效');
+ try{
+  const result=calculate(operation,options,workspaceRoot,metadata.provenance,beforeCommit,saveScreen);
+  return {...metadata,ok:true,verifiedLive:false,result};
+ }catch(error){
+  if(error.code==='WORKSPACE_AUTHORIZATION')return {ok:false,httpStatus:403,error:'研究授权已变化'};
+  return {ok:false,error:String(error.message||error).slice(0,240)};
+ }
 }
 function cacheInputs(stocks){
  return stocks.map(s=>({symbol:s.symbol,priceBasis:s.priceBasis??null,provider:s.dataAudit?.provider??null,observedAt:s.dataAudit?.observedAt??null,
   from:s.bars[0].date,to:s.bars.at(-1).date,bars:s.bars.length}));
 }
-module.exports={cacheInputs,validCodes,snapshotInputs,runDiskOperation};
+module.exports={runInputOperation,cacheInputs,validCodes,snapshotInputs,runDiskOperation};

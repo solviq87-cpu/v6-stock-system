@@ -107,9 +107,6 @@ function repairHistoryInput(stock, rows, readMeta, now, previousSignal, riskFact
     observationEvidence: {observationHash: retained.observationHash, provider: retained.readMeta.snapshot.provider,
       receivedAt: retained.readMeta.snapshot.receivedAt}} : legacy;
 }
-function saveWorkspaceScan(result,provenance){
-  result.workspace=require('./src/core/research-workspace').saveScreen(stockObservationOptions().workspaceRoot,result,provenance);
-}
 function getStockObservationMonitor(){
   if(process.env.V6_AUTO_STOCK_OBSERVATIONS!=='1'||isReplica())return null;
   if(!_stockObservationMonitor&&!_stockObservationMonitorError){
@@ -487,11 +484,9 @@ function v6GetOfflineOrders() {
 const { buildReferenceStrategyStats: V6ReferenceStrategyStats } = require('./src/ui/reference-strategy-stats');
 const { classifyObservedMarket: V6ClassifyObservedMarket } = require('./src/core/observed-market-regime');
 const { fetchEastmoneyBreadth: V6FetchEastmoneyBreadth } = require('./src/core/eastmoney-market-snapshot');
-const { scanUniverse: V6ResearchScan } = require('./src/strategy/universe-scanner');
 const { validateUpload: V6ValidateResearchUpload, validateLedgerUpload: V6ValidateLedgerUpload } = require('./src/strategy/research-upload-validator');
 const { adaptCachedKline: V6AdaptCache, adaptMemoryResearch: V6MemoryResearch } = require('./src/strategy/cached-kline-adapter');
 const V6DiskCache = require('./src/strategy/persistent-research-cache');
-const { ledgerBacktest: V6ResearchLedger } = require('./src/strategy/position-ledger-backtest');
 const { refreshHistorical: V6HistoricalRefresh } = require('./src/strategy/historical-refresh');   // 短线速览分析（2026-11-02 合并自短线系统）
 const { buildSelfCheck } = require('./diag_snapshot');
 const extData = require('./external_data');   // 外部数据源接入（北向/商品/两融；外围/板块/龙虎榜由 em/lhbMapCached 已接）
@@ -29558,6 +29553,16 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     }catch{return reply(503,{ok:false,error:'历史刷新失败，请重新核对缓存'});}})();
   }
   // Cached OHLCV research: no outbound network and no live-price claims.
+  // All historical calculations share the disk workbench's bounded worker,
+  // commit gate and final response authorization. Only the server sets the envelope.
+  function runHistoricalInput(operation,options,metadata){
+    const authorize=()=>!res.destroyed&&isEditorReq(req,req.__tok);
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,authorize);
+    return require('./src/server/research-workspace-job').runWorkspaceJob({
+      action:'research-input',operation,options,metadata,workspaceRoot:stockObservationOptions().workspaceRoot
+    },{authorize}).then(result=>reply(result.httpStatus||200,result))
+      .catch(()=>reply(503,{ok:false,error:'研究计算未完成，原档案保留'}));
+  }
   if (p === '/api/research/cache-scan' || p === '/api/research/cache-ledger') {
     if (req.method !== 'POST') return json(res,{ok:false,error:'仅允许POST'});
     if (!requireEditor(res, req.__tok, req)) return;
@@ -29581,13 +29586,12 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if(p.endsWith('cache-ledger')&&skipped.length)return json(res,{ok:false,error:'回测需要完整样本：存在缺失或过期缓存，拒绝静默排除股票。'+skipped[0].code+' '+skipped[0].reason,selected:selected.length,accepted:stocks.length,skipped});
     if(!stocks.length)return json(res,{ok:false,error:'没有可分析的有效内存K线缓存',skipped});
     try{
-      const result=p.endsWith('cache-scan')?V6ResearchScan({stocks,now:Date.now(),maxAgeMs:86400000}):
-        V6ResearchLedger({stocks,start:27,topN:3,strictHistoricalStatus:true});
-      if(result.items)saveWorkspaceScan(result,'server-memory-cache-unverified');
-      return json(res,{ok:true,verifiedLive:false,provenance:'server-memory-cache-unverified',
+      const scan=p.endsWith('cache-scan');
+      return runHistoricalInput(scan?'scan':'ledger',scan?{stocks}:{stocks,start:27,topN:3,strictHistoricalStatus:true},
+        {verifiedLive:false,provenance:'server-memory-cache-unverified',
         cacheEvidence:require('./src/server/research-disk-operations').cacheInputs(stocks),
         warning:'现有缓存K线可能过期，且未验证数据源及复权；不代表实时行情或真实可成交收益',
-        selected:selected.length,accepted:stocks.length,skipped,result});
+        selected:selected.length,accepted:stocks.length,skipped});
     }catch(e){return json(res,{ok:false,error:String(e.message||e).slice(0,240)});}
   }
   // V6 research workbench: developer only, no automatic trading or quote fetching.
@@ -29602,9 +29606,8 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     // Never trust uploaded provenance: a caller may label arbitrary data "eastmoney".
     // These endpoints accept caller-supplied datasets ONLY; no verified live provider integration.
     try {
-      const result=p.endsWith('/scan')
-        ? V6ResearchScan({stocks:b.stocks,market:b.market||{},now:Date.now(),maxAgeMs:86400000})
-        : V6ResearchLedger({stocks:strictLedger?b.stocks.map(stock=>({...stock,
+      const options=p.endsWith('/scan')?{stocks:b.stocks,market:b.market||{}}:
+        {stocks:strictLedger?b.stocks.map(stock=>({...stock,
             bars:stock.bars.map(bar=>({...bar,priceBasis:'unadjusted'}))})):b.stocks,priceBasis:b.priceBasis,priceAdjustment:b.priceAdjustment,adjust:b.adjust,
             adjustment:b.adjustment,provider:b.provider,datasetSource:b.source,start:b.start===undefined?27:b.start,
             ...(b.end===undefined?{}:{end:b.end}),...(b.initialCash===undefined?{}:{initialCash:b.initialCash}),
@@ -29621,15 +29624,14 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
             ...(b.feeSchedules===undefined?{}:{feeSchedules:b.feeSchedules}),
             ...(b.riskPolicy===undefined?{}:{riskPolicy:b.riskPolicy}),
             ...(b.universeHistory===undefined?{}:{universeHistory:b.universeHistory}),
-            ...(b.settlements===undefined?{}:{settlements:b.settlements})});
-      if(result.items)saveWorkspaceScan(result,'user-uploaded-unverified');
-      return json(res,{ok:true,verifiedLive:false,provenance:'user-uploaded-unverified',
+            ...(b.settlements===undefined?{}:{settlements:b.settlements})};
+      return runHistoricalInput(p.endsWith('/scan')?'scan':'ledger',options,{verifiedLive:false,provenance:'user-uploaded-unverified',
         ...(p.endsWith('/ledger')?{strictLedgerEvidence:strictLedger}:{}),
         cacheEvidence:b.stocks.map(s=>({symbol:s.symbol||s.code,provider:s.feed.source,observedAt:s.feed.timestamp,
           priceBasis:[...new Set([s,b,...s.bars].flatMap(row=>[row.priceBasis,row.adjust,row.adjustment,row.priceAdjustment?.mode])
             .filter(value=>typeof value==='string').map(value=>['qfq','hfq','unadjusted'].includes(value)?value:'未知'))].join(' / ')||null,
           from:s.bars[0].date??'未知',to:s.bars.at(-1).date??'未知',bars:s.bars.length})),
-        warning:'上传行情未经过供应商真实性验证，不是实时选股或实盘收益',result});
+        warning:'上传行情未经过供应商真实性验证，不是实时选股或实盘收益'});
     } catch(e) { return json(res,{ok:false,error:String(e&&e.message||e).slice(0,300)}); }
   }
   // ---------------- 我的持仓（私密）----------------

@@ -42,7 +42,7 @@ function preferenceFailure(error){
 // A guarded request must never inherit another caller's authorization or result,
 // including when the caller supplies a plan but has not provided an input yet.
 function requiresCommitPermit(payload){
- return payload.guardWorkspaceWrite===true||['shortline-manual-ledger','shortline-public-market','fund-batch-archive','research-disk','daily-pick-producer-freeze','intelligence-feedback','intelligence-history-collect','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||
+ return payload.guardWorkspaceWrite===true||['shortline-manual-ledger','shortline-public-market','fund-batch-archive','research-disk','research-input','daily-pick-producer-freeze','intelligence-feedback','intelligence-history-collect','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||
     payload.action==='shortline'&&(Boolean(payload.input)||Boolean(payload.decisionPlan))||['manual-loop','evidence-workbench'].includes(payload.action)&&Boolean(payload.input);
 }
 function runWorkspaceJob(payload,{authorize,connected}={}){
@@ -139,6 +139,8 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
         error:denied?'原主实例授权已变化，未保存资金批次':conflict?'资金档案版本冲突，请重新核对原批次':'资金批次输入或私有档案未通过核验，原件保留'};
     }
   }
+  if(p.action==='research-input')return require('./research-disk-operations').runInputOperation(p,{
+    beforeCommit:authorizedCheckpoint,saveScreen:require('../core/research-workspace').saveScreen});
   if(p.action==='research-disk')return require('./research-disk-operations').runDiskOperation(p,{beforeCommit:authorizedCheckpoint,saveScreen:require('../core/research-workspace').saveScreen});
   if(p.action==='home-account-read'){
     let manual=null,pickReview=null;
