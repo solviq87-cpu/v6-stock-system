@@ -2059,8 +2059,31 @@ def build():
                     '雷达原始时点、状态或证据修订不一致')
     fields['FD141']=dict.fromkeys(sorted(placements),'ok')
     proofs['FD141']=file192
+    file193,d193=receipt('momentum193')
+    require(not d193['pushCalls'] and [(r['role'],r['width'],r['method']) for r in d193['paths']]==[
+        ('edit',1440,'GET'),('edit',1440,'POST'),('edit',390,'GET'),('edit',390,'POST'),('view',390,'GET')]
+        and len({r['data']['stockSnapshotVersion'] for r in d193['paths']})==1,'盘中动量双端凭据不足')
+    for path193 in d193['paths']:
+        x193=path193['data']
+        c193=x193['momentumScope']
+        require(x193['snapshotDay']=='20261221' and c193['day']=='2026-12-21' and
+                x193['stockSnapshotAt']==1797821418005 and 0<=x193['asOf']-x193['stockSnapshotAt']<=600000
+                and x193['status']=='unavailable' and x193['count'] is x193['total'] is None and not x193['items']
+                and not c193['zeroHitsVerified'] and c193['receivedRows']==c193['eligibleQuotes']==c193['expectedListed']==5582
+                and [c193[k] for k in ('outsideRows','invalidQuote','policyExcluded','outsideBoard','inScope','ruleExcluded',
+                     'undetermined','missingSpeed','qualified')]==[0,0,196,963,4423,4259,164,164,0]
+                and all(x193[k] is False for k in ('boardFallback','marketFrozen','freezeUnavailable','snapshotRetained'))
+                and all(t in path193['receipt'] for t in (x193['note'],'范围回退 否','接口报告数量 待核验','收盘冻结 否',
+                     '保留快照 否','归档缺失 否','2026-12-21','主动重算' if path193['method']=='POST' else '读取结果'))
+                and all(t in path193['summary'] for t in ('10:50:18','条件排除 4259','未判定 164','缺原生涨速 164')),
+                '盘中动量缺证不能认定零命中，日期、排除与范围必须逐值核对')
+    require(fields['FD233']=={'C03':'ok-null'},'盘中动量日期基线变化')
+    fields['FD233']={'C03':'ok'}
+    post193=['FD236','FD237','FD239','FD240','FD241','FD242']
+    require(all('POST /api/intraday-strong' in tasks[k]['独立验收对象'] for k in post193),'盘中动量重算原号不符')
     batch={}
     for ids,file,reason in [
+        (['FD233',*post193],file193,'盘中动量同批读取、主动重算核对日期、范围回退、说明及冻结状态。未判定 164 只，名单、命中数及当前报价未计完成。'),
         (['R05','R08'],file191,'按两个真实原档截面恢复，编辑及查看核对过期与失效、策略明细去重。688023 和 688489 各两规则共用单条报价，未计独立验证。未发送通知。'),
         (['POOL19'],file190,'涨停图谱目录及聚合入口两身份核对东财原批 36 只、排除 0、首封时刻与风险。仅核对接收时记录，未宣称当前仍封板。'),
         (['FN008'],file189,'短线速览双宽编辑实读并核对同花顺连续封板 8/50、当期 53、修复期、指数和名单缺证提示。查看端被拒。仅确认读操作，短线信号及名单另计。'),
@@ -2670,6 +2693,7 @@ def build():
     partial.update(dict.fromkeys(['FD209','POOL03'],file183))
     partial.update(dict.fromkeys(['FD191','POOL02'],file186))
     partial.update(dict.fromkeys(['FD243','FD244','FD251','FD252','POOL20'],file185))
+    partial.update(dict.fromkeys(['FN005','POOL04','FD225','FD226','FD234','FD235','EV08'],file193))
     partial['R09']=file191
     partial.update(dict.fromkeys(['POOL22','FD116'],file189))
     refs = reference_index(tasks)

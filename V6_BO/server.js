@@ -16701,13 +16701,14 @@ async function intradayStrongScan(opts = {}) {
 
     const candidateIdx = new Map((S.candidatePool || []).map(c => [c.code, c]));
     const candidates = [];
-    let missingInputs=0;
+    let missingInputs=0,inScope=0,ruleExcluded=0,undetermined=0,missingSpeed=0;
     for (const s of stocks) {
       const c = String(s.code || '');
       if (board === 'main' && !(c.startsWith('00') || c.startsWith('60'))) continue;
       if (board === 'gem' && !c.startsWith('30')) continue;
       // 只取主板/中小板/创业板（00/60/30），暂不纳入科创/北交（涨跌幅规则差异大、流动性特征不同）
       if (!(c.startsWith('00') || c.startsWith('60') || c.startsWith('30'))) continue;
+      inScope++;
       const pct = fundsNumber(s.pct);
       const speed = !session.trading ? require('./src/core/quote-observation-view').providerQuoteEvidence(s,'speed',now)?.value ?? null :
         (baseResearch ? baseProviderQuoteEvidence(s,'speed',now) : nativeSpeedEvidence(s,now))?.value ?? null;
@@ -16716,17 +16717,22 @@ async function intradayStrongScan(opts = {}) {
       const capYi = s.floatCap > 0 ? +(s.floatCap / 1e8).toFixed(1) : 0;
 
       // 基础过滤：已启动但还没板、分时未回落、换手温和、成交活跃、市值够
-      if ([pct,speed,turnover,amount].some(value=>value===null)){missingInputs++;continue;}
-      if (pct < 2 || pct >= 8) continue;
-      if (speed < 0) continue;
-      if (turnover < 2 || turnover > 15) continue;
-      if (amount < 2e8) continue;
-      if (capYi && capYi < 35) continue;
+      // A known failure of a mandatory gate excludes the security even
+      // when another input is missing. Never infer speed from price change.
+      const incomplete=[pct,speed,turnover,amount].some(value=>value===null);
+      if(incomplete)missingInputs++;
+      if(pct!==null&&(pct<2||pct>=8)||speed!==null&&speed<0||
+         turnover!==null&&(turnover<2||turnover>15)||amount!==null&&amount<2e8||capYi&&capYi<35){
+        ruleExcluded++;continue;
+      }
+      if(incomplete){undetermined++;if(speed===null)missingSpeed++;continue;}
 
       candidates.push({stock:s,speed});
     }
 
-    if(momentumScope)momentumScope.missingInputs=missingInputs;
+    if(momentumScope)Object.assign(momentumScope,{missingInputs,
+      policyExcluded:inputs.length-stocks.length,outsideBoard:stocks.length-inScope,
+      inScope,ruleExcluded,undetermined,missingSpeed,qualified:candidates.length});
     if(!batchCurrent())return waiting();
     // Only a dated timer scan may publish smoothing history. Readers and
     // superseded scans cannot leave speculative samples in another strategy.

@@ -1120,6 +1120,28 @@ export function verifiedEmptyPool(data,key,archive){
   coverage.stockSnapshotAt<=data.asOf&&Number.isSafeInteger(data.asOf)&&data.asOf<8e15&&
   [coverage.stockSnapshotAt,data.asOf].every(at=>new Date(at+28800000).toISOString().slice(0,10)===archive.day);
 }
+// Only a completed, balanced diagnostic may explain an unavailable pool.
+// It cannot supply any candidate, certify a zero, or authorize a trade.
+export function momentumDiagnostic(data,board,now=Date.now()){
+ const c=data?.momentumScope;
+ if(!c||!['all','gem','main'].includes(board)||data.board!==board||data.status!=='unavailable'||data.count!==null||data.total!==null||
+    data.completeForScope!==false||data.ok===false||data.error||data.locked||data.stale||data.simulated||
+    data.canTrade||data.canNotify||data.isSnapshot||data.conflict||data.withdrawn||data.mock||data.synthetic||
+    data.rows?.length||!Array.isArray(data.items)||data.items.length||typeof data.note!=='string'||!data.note.trim()||
+    !/^[a-f0-9]{64}$/.test(c.rosterHash)||c.invalidQuote!==data.invalidQuote||
+    ![data.marketFrozen,data.freezeUnavailable,data.snapshotRetained,data.boardFallback,c.fullMarketCertified,c.zeroHitsVerified].every(x=>x===false)||
+    !Number.isSafeInteger(data.stockSnapshotAt)||!Number.isSafeInteger(data.asOf)||data.stockSnapshotAt<=0||
+    data.stockSnapshotAt>data.asOf||data.asOf>now||now-data.stockSnapshotAt>600000||
+    !/^[a-f0-9]{64}$/.test(data.stockSnapshotVersion)||!reviewDate(c.day)||reviewDate(data.snapshotDay)!==c.day||
+    new Date(data.stockSnapshotAt+28800000).toISOString().slice(0,10)!==c.day||
+    new Date(now+28800000).toISOString().slice(0,10)!==c.day||
+    ![c.receivedRows,c.invalidQuote,c.outsideRows,c.eligibleQuotes,c.policyExcluded,c.outsideBoard,c.inScope,
+      c.ruleExcluded,c.undetermined,c.missingSpeed,c.qualified,c.missingInputs].every(n=>Number.isSafeInteger(n)&&n>=0)||
+    !c.undetermined||c.qualified||c.missingSpeed>c.undetermined||c.undetermined>c.missingInputs||c.missingInputs>c.inScope||
+    c.receivedRows!==c.invalidQuote+c.outsideRows+c.eligibleQuotes||
+    c.eligibleQuotes!==c.policyExcluded+c.outsideBoard+c.inScope||c.inScope!==c.ruleExcluded+c.undetermined)return null;
+ return c;
+}
 export function emptyPoolOutcome(data,key,archive){
  if(verifiedEmptyPool(data,key,archive))return {state:'zero-hit',label:'本次已完成范围内零命中'};
  const unknown=label=>({state:'unjudged',label:'未判定 · '+label});
@@ -1567,7 +1589,7 @@ export function renderOpportunities(route,ctx) {
       throw Error('重算结果与请求的市场范围不一致。');
     }
     if(auctionHost&&data?.auctionObservations){endpointAuction=data.auctionObservations;paintOpening();}
-    if(!(state.closeSession&&data.status==='pending')&&!(state.closeSession&&data.status==='unknown'))requirePoolReady(data);
+    if(!(active[0]==='intraday'&&!state.closeSession&&momentumDiagnostic(data,requestedBoard))&&!(state.closeSession&&data.status==='pending')&&!(state.closeSession&&data.status==='unknown'))requirePoolReady(data);
     const matches=active[0]==='matches';
     if(matches&&(append||data.ok===true||data.items?.length||data.hasMore)){
      checkMatchPage(data,append?current.length:0);
@@ -1598,6 +1620,14 @@ export function renderOpportunities(route,ctx) {
    archiveState=archive.state;archiveDay=day;
    const outsideSession=archiveState!=='live'&&archiveState!=='same-session';
    summaryView.replaceChildren(...(outsideSession?[]:['cycle','timing','feedback','sectorView']).filter(key=>data[key]).map(key=>h('details',{class:'fy-details'},h('summary',{},({cycle:'短线周期',timing:'时机反馈',feedback:'历史反馈',sectorView:'板块结构'})[key]),renderEvidence(data[key]))));
+   if(active[0]==='intraday'&&!outsideSession){
+    const c=momentumDiagnostic(data,requestedBoard);
+    if(c)summaryView.append(h('section',{class:'fy-panel fy-stack','data-momentum-scope':data.stockSnapshotVersion},
+     h('h2',{},'盘中动量 · 未判定'),
+     h('p',{},'原批次 '+dateTime(data.stockSnapshotAt)+' · 收到 '+c.receivedRows+' 行 · 名册外 '+c.outsideRows+' 行 · 无效报价 '+c.invalidQuote+' 行'),
+     h('p',{},'规则范围外 '+c.policyExcluded+' 只 · 板块范围外 '+c.outsideBoard+' 只 · 范围内 '+c.inScope+' 只'),
+     h('p',{},'条件排除 '+c.ruleExcluded+' 只 · 未判定 '+c.undetermined+' 只，其中缺原生涨速 '+c.missingSpeed+' 只。不能据此认定零命中。')));
+   }
    if(active[0]==='limits'&&!outsideSession){
     const receipt=data.limitMapReceipt;
     summaryView.append(receipt?h('section',{class:'fy-panel fy-stack','data-limit-map':receipt.tradeDate},

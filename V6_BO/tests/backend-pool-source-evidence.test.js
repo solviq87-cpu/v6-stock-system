@@ -467,3 +467,14 @@ test('off-session momentum cannot revive raw capital or use unsupported speed fi
  assert.equal(r.items[0].code,'000001');assert.equal(r.items[0].rawScore,32);
  assert.equal(r.items[0].mainInflow,null);assert.equal(r.items[0].mainPct,null);
 });
+test('momentum splits certain exclusions from unresolved missing speed, without certifying zero',async()=>{
+ const rows=[momentumRow('000001',{pct:1,speed:null}),momentumRow('000002',{speed:null}),
+  momentumRow('000003',{amount:1e8,speed:null}),momentumRow('688001',{speed:null})];
+ const a=momentumFixture(rows);
+ a.set(rows.map(r=>r.code));
+ const r=await a.scan(),c=r.momentumScope;
+ assert.deepEqual([c.eligibleQuotes,c.outsideBoard,c.inScope,c.missingInputs,c.ruleExcluded,c.undetermined,c.missingSpeed,c.qualified],[4,1,3,3,2,1,1,0]);
+ assert.equal(r.count,null);
+ assert.equal(c.zeroHitsVerified,false);
+ assert.deepEqual(a.reads,[]);
+});
