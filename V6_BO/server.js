@@ -29371,6 +29371,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
          u.searchParams.has('code')&&u.searchParams.get('code')!==symbol||u.searchParams.getAll('code').length>1)
         return reply(400,{ok:false,error:'需要明确六位代码与档案来源'});
       const barsOnly=u.searchParams.get('view')==='bars',cutoff=u.searchParams.get('asOf'),untilHash=u.searchParams.get('observationHash');
+      if([...u.searchParams.keys()].some(k=>!['symbol','provider','code','token','view','asOf','observationHash'].includes(k))||
+         u.searchParams.getAll('token').length>1||u.searchParams.has('token')&&u.searchParams.get('token')!==req.__tok||
+         u.searchParams.has('view')&&!barsOnly&&u.searchParams.get('view')!=='full')
+        return reply(400,{ok:false,error:'请核对档案视图、参数和当前身份'});
       if(u.searchParams.getAll('view').length>1||u.searchParams.getAll('asOf').length>1||
          u.searchParams.getAll('observationHash').length>1||
          cutoff!==null&&(!barsOnly||!/^[1-9]\d{0,15}$/.test(cutoff)||Number(cutoff)>Date.now())||

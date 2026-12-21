@@ -3,8 +3,8 @@ from verify_brief58 import local_pair,main
 from playwright.sync_api import expect
 import json
 
-def verify(browser,base,password,root):
-    page,viewer,token,visitor,origin,headers=local_pair(browser,base,password)
+def verify(browser,base,password,root,*,pair=None):
+    page,viewer,token,visitor,origin,headers=pair or local_pair(browser,base,password)
     events=root/'wash-events'
     events.write_text('')
     url=base+'/api/research/observe-stock'

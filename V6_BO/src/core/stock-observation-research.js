@@ -239,7 +239,8 @@ function readStockObservationResearch({symbol,provider},dependencies={}){
  const asOf=typeof now==='function'?now():now;
  if(dependencies.untilHash!==undefined&&dependencies.barsOnly!==true)throw Error('指定版本只允许读取原始日线');
  const stored=readObservedStock(observationRoot,symbol,{provider,priceBasis:'unadjusted',asOf,untilHash:dependencies.untilHash});
- if(!stored.stock)return {schemaVersion:1,status:'empty',asOf,stock:null,observation:{revision:0},calendar:{status:'unavailable'},analysis:null,
+ if(!stored.stock)return {schemaVersion:1,status:'empty',asOf,stock:null,
+  history:{status:'empty',symbol,provider,priceBasis:'unadjusted',archiveReadOnly:true,tradeDate:null},observation:{revision:0},calendar:{status:'unavailable'},analysis:null,
   currentFormation:null,memory:{status:'not-requested'},readiness:{blockers:['该来源尚无股票观察档案']},...flags};
  const latest=stored.observations.at(-1),roots=researchPaths(dependencies);
  if(dependencies.barsOnly===true){

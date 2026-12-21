@@ -1,3 +1,4 @@
+import {archiveMatches} from './observation-archive.mjs';
 import {checkedIndexClose} from './reference-index-read.mjs';
 import {labelFacts} from './close-labels.mjs';
 import {monthlyFacts} from './etf-monthly-facts.mjs';
@@ -213,11 +214,7 @@ export function reviewCardFacts(id,table,raw,{code,date,scan}){
  if(id==='C26'){
   const r=result(raw,'/api/research/stock-observations');
   const bars=r?.stock?.bars;
-  if(r?.status==='captured'&&r.researchOnly===true&&r.canTrade===false&&r.stock?.symbol===code&&
-     r.history?.tradeDate===date&&r.history.archiveReadOnly===true&&r.history.provider==='tencent'&&
-     Array.isArray(bars)&&bars.length&&bars.at(-1).date===date&&!payloadRejection(bars)&&!simulatedMarker(bars)&&
-     bars.every((b,i)=>b.provider==='tencent'&&b.priceBasis==='unadjusted'&&Number.isFinite(b.close)&&b.close>0&&
-       isStrictDateString(b.date)&&(!i||b.date>bars[i-1].date)&&count(b.knownAt)&&b.knownAt<=Date.now()))
+  if(archiveMatches(r,code,'tencent')&&r.history.tradeDate===date)
    facts.push('腾讯未复权日线 · '+code+' · '+bars.length+' 根 · '+date+' 收盘 '+bars.at(-1).close+' 元 · 只读归档，不证明形态命中。');
   const sectors=result(raw,'/api/research/public-sectors');
   if(sectors?.status==='not-observed'&&sectors.selectionRequired===true)facts.push('未选择板块，无对应观察记录。');

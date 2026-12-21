@@ -2921,7 +2921,13 @@ def build():
     partial['MD30']=file197
     partial.update(dict.fromkeys(['16.a','16.b'],file201))
     partial.update(dict.fromkeys(['FN008','POOL22','FD116'],short_close_file))
-    partial['C26']=file131
+    file214,d214=receipt('archive214')
+    require(all(d214[key]==d131[key] for key in d131 if key not in ('hash','rawHash'))
+            and d214['rawHash']==prior131['rawHash'] and re.fullmatch('[0-9a-f]{64}',d214['hash'])
+            and d214['live'] is False and d214['invalidQueries']==6 and d214['emptyProvider']=='eastmoney'
+            and all(d214[key] is True for key in ('mixedBarRejected','originalRestored','viewerReadDenied')),
+            'C26 逐股原档、来源或只读身份核验异常')
+    partial['C26']=file214
     failure_file,failure90=receipt('directory-failure')
     require(not failure90['complete'] and not failure90['pushCalls']
             and re.fullmatch('[a-f0-9]{64}',failure90['snapshotHash'])
@@ -3003,6 +3009,8 @@ def build():
             status, reason = 4, 'D24' if k in external else 'E43'
         elif k == 'FN029':
             status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
+        elif k=='C26':
+            status, reason = 1, '原卡采集和只读回读已核，切换来源空档、混源拒绝、查看身份隔离通过。复用 FN078 及 FN117 导入预览证据，待整卡实体设备集成核验。'
         elif k=='C22':
             status, reason = 1, '历史回测已接入真实行情与已完成日线，双角色核对任务、取消等待、结果版本和重启读回。保留原收盘证据及 FN097 账户验证，待整卡实体设备集成核验。'
         elif k in ('FN038','FN039'):

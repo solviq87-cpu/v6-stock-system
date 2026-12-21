@@ -1,3 +1,4 @@
+import {archiveMatches,emptyArchiveMatches} from './observation-archive.mjs';
 import {checkLedgerReceipt} from './ledger-receipt.js';
 import {createCommandSelection} from './command-selection.mjs';
 import {labelUrl,labelFacts} from './close-labels.mjs';
@@ -1460,11 +1461,7 @@ function sources(ctx,stockOnly=false){
     let saved;
     try{saved=(await request(ctx,'/api/research/stock-observations?'+new URLSearchParams({symbol,provider:src,view:'bars'}))).result;}
     catch{throw Error('已收到采集回执，原档回读失败。请核对原始历史，无需再次采集。');}
-    if(saved?.scope!=='archive-bars-only'||saved.history?.archiveReadOnly!==true||
-       saved.stock?.symbol!==symbol||saved.stock.provider!==src||saved.stock.priceBasis!==st.priceBasis||
-       saved.observation?.revision!==obs.revision||saved.observation.observationHash!==obs.observationHash||
-       saved.history.tradeDate!==h.tradeDate||saved.stock.bars?.length!==st.bars.length||
-       saved.stock.bars.at(-1)?.close!==st.bars.at(-1).close)
+    if(!archiveMatches(saved,symbol,src,r))
       throw Error('回读档案已变更，请重新核对原始历史。');
     return {...data,rechecked:true};
   },{kind:'primary',clearOnRead:true,render:receiptView,
@@ -1474,11 +1471,9 @@ function sources(ctx,stockOnly=false){
     if(source==='auto')throw Error('读取已存档案需要明确选择东方财富或腾讯。');
     const data=await request(ctx,'/api/research/stock-observations?'+new URLSearchParams({symbol,provider:source}));
     const r=data.result;
-    if(r?.status==='empty'&&r.stock===null&&r.observation?.revision===0)
+    if(emptyArchiveMatches(r,symbol,source))
       return {...data,archiveMissing:true,result:{...r,status:symbol+' · '+source+' 尚无已存档案'}};
-    if(r?.stock?.symbol!==symbol||r.stock.provider!==source||r.history?.provider!==source||
-      r.history.archiveReadOnly!==true||r.stock.priceBasis!=='unadjusted'||
-      !r.history.tradeDate||r.stock.bars?.at(-1)?.date!==r.history.tradeDate)
+    if(!archiveMatches(r,symbol,source))
       throw Error('原始档案的证券、来源、口径或日期与本次查询不一致。');
     return data;
   }

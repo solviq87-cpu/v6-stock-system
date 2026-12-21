@@ -99,8 +99,9 @@ test('archive facts keep empty samples distinct from a measured zero',()=>{
 test('research diagnostics do not accept wrong stock or denied envelope',()=>{
  const ctx={code:'000001',date:'2026-12-18'};
  const response={ok:true,result:{status:'captured',researchOnly:true,canTrade:false,
-  history:{tradeDate:ctx.date,archiveReadOnly:true,provider:'tencent'},
-  stock:{symbol:ctx.code,bars:[{date:ctx.date,provider:'tencent',priceBasis:'unadjusted',knownAt:Date.now(),close:10}]}}};
+  canNotify:false,verifiedLive:false,observation:{revision:1,observationHash:'a'.repeat(64)},
+  history:{status:'stored-observation',tradeDate:ctx.date,priceBasis:'unadjusted',archiveReadOnly:true,provider:'tencent'},
+  stock:{symbol:ctx.code,provider:'tencent',priceBasis:'unadjusted',bars:[{date:ctx.date,provider:'tencent',priceBasis:'unadjusted',knownAt:Date.now(),close:10}]}}};
  const verify=()=>reviewCardFacts('C26',{}, {'/api/research/stock-observations':response}, ctx);
  assert.match(verify()[0],/1 根/);
  response.result.stock.symbol='600000';
@@ -204,4 +205,24 @@ test('field lookup separates reads and writes and identifies the affected cards 
   const assignments=rows.filter(x=>x.method===method).flatMap(x=>x.cards);
   assert.equal(assignments.length,method==='GET'?297:118);
  }
+});
+
+test('C26 rejects an earlier bar mismatch despite identical receipt and final close',async()=>{
+ const {archiveMatches,emptyArchiveMatches}=await import('../public/nova/observation-archive.mjs');
+ const provider='tencent',symbol='600519',priceBasis='unadjusted';
+ const bars=['2026-12-17','2026-12-18'].map(date=>({date,close:10,volume:520,knownAt:Date.now(),provider,priceBasis}));
+ const r={status:'captured',researchOnly:true,verifiedLive:false,canNotify:false,canTrade:false,scope:'archive-bars-only',
+  history:{tradeDate:bars[1].date,archiveReadOnly:true,status:'stored-observation',provider,priceBasis},
+  observation:{revision:1,observationHash:'b'.repeat(64)},stock:{symbol,provider,priceBasis,bars}};
+ const capture=structuredClone(r);
+ assert.equal(archiveMatches(r,symbol,provider,capture),true);
+ for(const [field,value] of Object.entries({close:12,volume:521,provider:'eastmoney',knownAt:1,date:bars[1].date})){
+  const changed=structuredClone(r);
+  changed.stock.bars[0][field]=value;
+  assert.equal(archiveMatches(changed,symbol,provider,capture),false,field);
+ }
+ const empty={...r,status:'empty',stock:null,observation:{revision:0},history:{...r.history,symbol,status:'empty',tradeDate:null}};
+ assert.equal(emptyArchiveMatches(empty,symbol,provider),true);
+ assert.equal(emptyArchiveMatches(empty,symbol,'eastmoney'),false);
+ assert.equal(emptyArchiveMatches(empty,'600000',provider),false);
 });
