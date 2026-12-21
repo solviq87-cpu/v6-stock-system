@@ -139,8 +139,17 @@ const {marketEvidenceAdverse}=require('./market-evidence-quality');
 // to the entire source snapshot, including a page sliced before that tail.
 function dailyEvidenceAvailable(row,cutoff){
   if(!record(row)||!safeClock(cutoff)||marketEvidenceAdverse(row))return false;
-  return ['knownAt','firstKnownAt','availableAt','recordedAt','retrievedAt'].every(k=>
+  return ['knownAt','firstKnownAt','firstObservedAt','priceKnownAt','amountKnownAt','availableAt','recordedAt','retrievedAt'].every(k=>
     row[k]==null||safeClock(row[k])&&row[k]<=cutoff);
+}
+// A per-bar first observation is distinct from the time the whole series
+// arrived. Never promote a file timestamp or a batch receipt to bar evidence.
+function firstDailyObservation(bar,cutoff){
+  const at=bar?.firstObservedAt;
+  if(at==null)return 'missing';
+  if(!safeClock(at)||!safeClock(cutoff)||at>cutoff||
+     !assessDailyBarFinality(bar.date,{observedAt:at,now:cutoff}).usable)return 'invalid';
+  return aShareCalendarDate(at)===bar.date?'sameDay':'late';
 }
 // The pool may observe a forming tail. Never let an unbound disk file,
 // a withdrawn row or a future receipt enter ranking or displace valid data.
@@ -182,7 +191,8 @@ function dailyKlineResearchEvidenceValid(snapshot,{rows=snapshot?.rows,observedA
      !safeClock(observedAt)||!safeClock(now)||observedAt>now)return false;
   const entries=[[snapshot,rows.at(-1)?.date],...rows.map(row=>[row,row?.date])];
   for(const [row,date] of entries){
-    if(!dailyEvidenceAvailable(row,observedAt)||!validDate(date))return false;
+    if(!dailyEvidenceAvailable(row,observedAt)||!validDate(date)||
+       row!==snapshot&&firstDailyObservation(row,observedAt)==='invalid')return false;
     if(['complete','finalized'].some(k=>own(row,k)&&row[k]!=null&&row[k]!==true))return false;
     for(const key of ['observedAt','receivedAt']){
       if(!own(row,key)||row[key]==null)continue;
@@ -271,4 +281,4 @@ function dailyProviderChanges(rows){
    amp:usable?chartPercent(row.high,row.low,previous):null};
  });
 }
-module.exports = { sameQuotedPrice,poolDailySnapshot,dailySecurityIdentity,dailyEvidenceAvailable,dailyKlineCoversMore,chartPercent,dailyProviderChanges,auditKlineSourceContinuity, validCalendarDate: validDate,dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid,createSettledDailyResearchFilter };
+module.exports = { firstDailyObservation,sameQuotedPrice,poolDailySnapshot,dailySecurityIdentity,dailyEvidenceAvailable,dailyKlineCoversMore,chartPercent,dailyProviderChanges,auditKlineSourceContinuity, validCalendarDate: validDate,dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid,createSettledDailyResearchFilter };

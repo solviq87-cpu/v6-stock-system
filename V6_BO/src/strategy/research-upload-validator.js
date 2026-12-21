@@ -3,6 +3,7 @@ const {assertUnadjustedExecutionPriceBasis}=require('../core/historical-executio
 const {visibleCloseFactors,assertAligned}=require('./historical-session');
 const {barOwnersMatch}=require('./kline-bar-validation');
 const {assessDailyBarFinality,aShareCalendarDate}=require('../core/a-share-calendar');
+const {firstDailyObservation}=require('../core/kline-source-continuity');
 const codeOk=c=>typeof c==='string'&&/^\d{6}$/.test(c);
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 function validDate(d){if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;
@@ -26,6 +27,7 @@ function validateUpload(b,{maxStocks=100,maxBars=500,now=Date.now()}={}){
   for(const x of s.bars){
    if(!x||![x.open,x.high,x.low,x.close,x.volume].every(finite)||x.low<=0||x.open<=0||x.close<=0||x.high<=0||x.volume<0||
      x.low>Math.min(x.open,x.close)||x.high<Math.max(x.open,x.close)||x.high<x.low)return '上传数据包含无效OHLCV';
+   if(firstDailyObservation(x,s.feed.timestamp)==='invalid')return '逐日首次观测时间与日线收盘或原始接收时间冲突';
    const hasDate=x.date!==undefined&&x.date!==null;
    if(dated!==null&&dated!==hasDate)return 'K线日期字段必须全有或全无';dated=hasDate;
    if(hasDate){if(!validDate(x.date)||prevDate!==null&&x.date<=prevDate)return '历史K线日期无效、重复或倒序';prevDate=x.date;}

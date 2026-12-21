@@ -282,7 +282,7 @@ function renderReport(result,ctx,includeRules=true){
   if(result.cacheEvidence&&r.strategyBinding)el.append(strategyParameters(r.strategyBinding));
   if(result.archiveScan)el.append(box('收盘形态复核',result.archiveScan.provider+' · '+result.archiveScan.symbol+' · '+result.archiveScan.day+' · 原档接收 '+clock(result.archiveScan.observedAt)+'。仅按收到时可见的价格复核，不代表历史当日已知或可成交。'));
   if(Array.isArray(result.cacheEvidence))el.append(box(result.provenance==='user-uploaded-unverified'?'导入日线输入':'日线输入','来源、接收时间按原输入声明列示，未认证实时性和历史首次可知时间。前复权和后复权日线可研究形态，不能作为模拟成交价。',
-    dataTable([['证券',x=>x.symbol],['原来源',x=>x.provider],['复权口径',x=>x.priceBasis==='qfq'?'前复权 (qfq)':x.priceBasis??'未声明'],['接收时间',x=>clock(x.observedAt)],['起止日',x=>x.from+' 至 '+x.to],['根数',x=>x.bars]],result.cacheEvidence)));
+    dataTable([['证券',x=>x.symbol],['原来源',x=>x.provider],['复权口径',x=>x.priceBasis==='qfq'?'前复权 (qfq)':x.priceBasis??'未声明'],['接收时间',x=>clock(x.observedAt)],['起止日',x=>x.from+' 至 '+x.to],['根数',x=>x.bars],['逐日首次观测声明',observationSummary]],result.cacheEvidence)));
   if(result.cacheEvidence&&r.screeningFunnel)el.append(box('形态筛选','只统计本次进入扫描的历史样本',
     facts([['输入证券',r.screeningFunnel.total],['最终保留',r.screeningFunnel.remaining]]),
     dataTable([['环节',x=>x.label],['进入',x=>x.before],['保留',x=>x.after],['排除',x=>x.removed],['未知',x=>x.unknown]],r.screeningFunnel.steps)));
@@ -1019,6 +1019,12 @@ function renderBacktestScopeReview(report){
 function backtest(ctx,experimentsOnly=false){
   return monitoredStudy(ctx,'/api/research/complete-run','完整实验任务',scoped=>backtestBench(scoped,experimentsOnly));
 }
+function observationSummary(input){
+  const c=input?.firstObservations;
+  if(!c||![c.sameDay,c.late,c.missing].every(n=>Number.isSafeInteger(n)&&n>=0)||
+     c.sameDay+c.late+c.missing!==input.bars)return '待核验';
+  return '当日收盘后 '+c.sameDay+' 根 · 后补 '+c.late+' 根 · 缺失 '+c.missing+' 根';
+}
 function checkScanReceipt(data,provenance,codes,stocks=null){
   const inputs=data?.cacheEvidence,items=data?.result?.items;
   const symbols=arr(inputs).map(row=>row?.symbol);
@@ -1032,6 +1038,8 @@ function checkScanReceipt(data,provenance,codes,stocks=null){
      !stocks&&(data.accepted!==inputs.length||data.selected!==returned.length)||
      !sameSymbols(items.map(row=>row?.symbol),symbols)||data.result.screeningFunnel?.total!==symbols.length)
     throw Error('扫描回执与本次来源或股票范围不符，请重新核对。');
+  if(inputs.some(x=>x.firstObservations!==undefined&&observationSummary(x)==='待核验'))
+    throw Error('逐日首次观测统计与日线根数不符，请重新读取。');
   if(!stocks&&items.some(row=>{
     const source=inputs.find(item=>item.symbol===row.symbol);
     return !Number.isSafeInteger(source.observedAt)||source.observedAt<=0||

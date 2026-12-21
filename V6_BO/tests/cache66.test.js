@@ -108,3 +108,48 @@ test('cache access time cannot manufacture a research observation or replace a d
  assert.equal(run(k,false).stock.feed.timestamp,original);
  assert.equal(run({...k,observedAt:now-86400001},false).stock,null);
 });
+
+test('first observation is not inferred from batch time and late bars never qualify for the strict ledger',()=>{
+ const {runInputOperation,cacheInputs}=require('../src/server/research-disk-operations');
+ const {validateUpload}=require('../src/strategy/research-upload-validator');
+ const k=sample();
+ k.rows[0].firstObservedAt=k.rows[0].knownAt;
+ k.rows[1].firstObservedAt=k.receivedAt;
+ const stock=run(k,false).stock;
+ const options={stocks:[stock]};
+ assert.equal(run(k).stock,null);
+ const beforeCommit=()=>true;
+ let saves=0;
+ const read=()=>runInputOperation({operation:'scan',options,metadata:{
+    provenance:'server-memory-cache-unverified',cacheEvidence:cacheInputs(options.stocks)
+ }},{beforeCommit,saveScreen:()=>++saves});
+ const scan=read();
+ assert.ok(scan.ok,scan.error);
+ assert.deepEqual(scan.cacheEvidence[0].firstObservations,{sameDay:1,late:1,missing:k.rows.length-2});
+ for(const at of [k.receivedAt+1,k.rows[0].knownAt-3600000,0]){
+  k.rows[0].firstObservedAt=at;
+  assert.equal(run(k,false).stock,null);
+  stock.bars[0].firstObservedAt=at;
+  assert.match(validateUpload(options,{now}),/首次观测/);
+  assert.equal(read().ok,false);
+ }
+ assert.equal(saves,1);
+});
+test('snapshot projection cannot launder withdrawals or future clocks into a published cache',t=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const {snapshotInputs}=require('../src/server/research-disk-operations');
+ const {createPersistentResearchCache}=require('../src/strategy/persistent-research-cache');
+ const k=sample(),storage=createPersistentResearchCache(adaptMemoryResearch);
+ const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'clock-receipt-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ t.mock.method(Date,'now',()=>now);
+ const save=snapshot=>storage.store(root,{code:k.code,snapshot,cachedAt:now,origin:'imported'});
+ save(k);
+ const file=path.join(root,k.code+'.json'),bytes=fs.readFileSync(file);
+ for(const patch of [{retracted:true},{sourceConflict:true},{revokedAt:now-3000},{firstObservedAt:now-1},{knownAt:now+1}]){
+  const copy={...k,...patch};
+  assert.equal(snapshotInputs([k.code],new Map([[k.code,copy]]),new Map([[k.code,now]]))[0].invalid,true);
+  assert.throws(()=>save(copy),/原始缓存/);
+  assert.deepEqual(fs.readFileSync(file),bytes);
+ }
+});

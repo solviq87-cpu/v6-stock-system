@@ -3859,7 +3859,8 @@
       "state": 1,
       "basis": "双端原菜单进入缓存实验，取消无写请求，空缺跳过。临时目录确认写入腾讯前复权100和250根，核对发布文件再扫描回读。发布无法确认时暂停，不自动重写。",
       "workerScopeProof": "fayo-1149-cache-workers.json",
-      "scanClockProof": "fayo-1149-scan-clocks.json"
+      "scanClockProof": "fayo-1149-scan-clocks.json",
+      "firstObservationProof": "fayo-1149-scan-observations.json"
     },
     {
       "id": "C32",
@@ -4761,7 +4762,8 @@
         "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
       ],
       "workerScopeProof": "fayo-1149-cache-workers.json",
-      "scanClockProof": "fayo-1149-scan-clocks.json"
+      "scanClockProof": "fayo-1149-scan-clocks.json",
+      "firstObservationProof": "fayo-1149-scan-observations.json"
     },
     {
       "id": "FN106",
@@ -4798,7 +4800,8 @@
         "双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间"
       ],
       "workerScopeProof": "fayo-1149-cache-workers.json",
-      "scanClockProof": "fayo-1149-scan-clocks.json"
+      "scanClockProof": "fayo-1149-scan-clocks.json",
+      "firstObservationProof": "fayo-1149-scan-observations.json"
     },
     {
       "id": "FN109",
@@ -9775,6 +9778,7 @@
       "supplierWaitEvidence": "fayo-1149-close-supplier-budget.json",
       "movementRevisionProof": "fayo-1149-move-pages.json",
       "scanClockProof": "fayo-1149-scan-clocks.json",
+      "firstObservationProof": "fayo-1149-scan-observations.json",
       "signoff": "fayo-1149-signoff-08.json"
     },
     {

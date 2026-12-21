@@ -2,6 +2,7 @@
 // Run only inside the original admitted research worker. No market collection,
 // notification, account operation or provider certification belongs here.
 const cache=require('../strategy/persistent-research-cache');
+const {dailyEvidenceAvailable,firstDailyObservation}=require('../core/kline-source-continuity');
 // Never reuse the chart projection for accounting. It intentionally omits
 // session status and observation clocks. Both views verify the same bytes.
 const {adaptMemoryResearch,validateLedgerMetadata}=require('../strategy/cached-kline-adapter');
@@ -25,6 +26,7 @@ function snapshotInputs(codes,klines,receipts){
   if(require('../core/kline-source-continuity').dailyKlineMetadataValid(k,{expectedBasis:'unadjusted'})){
    try{validateLedgerMetadata(k);}catch{return {code,invalid:true};}
   }
+  if(!dailyEvidenceAvailable(k,k.receivedAt??k.observedAt))return {code,invalid:true};
   const snapshot={};
   for(const key of ['code','symbol','market','exchange','name','rows','adjust','adjustment','priceBasis','frequency','period',
    'complete','finalized','observedAt','receivedAt','source','src','origin'])if(k[key]!==undefined)snapshot[key]=k[key];
@@ -100,9 +102,9 @@ function runDiskOperation(p,{beforeCommit,storage=p.operation==='ledger'?ledgerC
    stocks,strictLedgerEvidence:true,strictHistoricalStatus:true},{now});
   if(error)return {ok:false,error,...(window?{window}:{})};
  }
+ const cacheEvidence=withObservationCounts(cacheInputs(stocks),stocks);
  const result=calculate(p.operation,p.operation==='scan'?{stocks}:{stocks,start:27,topN:3,strictHistoricalStatus:true},
    p.workspaceRoot,'persisted-unverified-cache',beforeCommit,saveScreen);
- const cacheEvidence=cacheInputs(stocks);
  return {ok:true,verifiedLive:false,provenance:'persisted-unverified-cache',cacheEvidence,...(window?{window}:{}),selected:codes.length,
   accepted:stocks.length,skipped,warning:'磁盘缓存不是实时行情；没有验证真实供应商及成交可行性',result};
 }
@@ -118,12 +120,27 @@ function runInputOperation({operation,options,workspaceRoot,metadata},{beforeCom
  if(!['scan','ledger'].includes(operation)||!['server-memory-cache-unverified','user-uploaded-unverified'].includes(metadata.provenance))
   throw Error('研究范围无效');
  try{
+  const cacheEvidence=metadata.cacheEvidence&&withObservationCounts(metadata.cacheEvidence,options.stocks);
   const result=calculate(operation,options,workspaceRoot,metadata.provenance,beforeCommit,saveScreen);
-  return {...metadata,ok:true,verifiedLive:false,result};
+  return {...metadata,...(cacheEvidence?{cacheEvidence}:{}),
+   ok:true,verifiedLive:false,result};
  }catch(error){
   if(error.code==='WORKSPACE_AUTHORIZATION')return {ok:false,httpStatus:403,error:'研究授权已变化'};
   return {ok:false,error:String(error.message||error).slice(0,240)};
  }
+}
+function withObservationCounts(inputs,stocks){
+ return inputs.map((entry,i)=>{
+  const stock=stocks[i];
+  if(entry.symbol!==(stock.symbol||stock.code)||entry.bars!==stock.bars.length)throw Error('日线范围与回执不一致');
+  const firstObservations={sameDay:0,late:0,missing:0};
+  for(const bar of stock.bars){
+   const status=firstDailyObservation(bar,entry.observedAt);
+   if(status==='invalid')throw Error('逐日首次观测时间与日线收盘或原始接收时间冲突');
+   firstObservations[status]++;
+  }
+  return {...entry,firstObservations};
+ });
 }
 function cacheInputs(stocks){
  return stocks.map(s=>({symbol:s.symbol,priceBasis:s.priceBasis??null,provider:s.dataAudit?.provider??null,observedAt:s.dataAudit?.observedAt??null,

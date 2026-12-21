@@ -4224,6 +4224,15 @@ def build():
     for item in result:
         if item['id'] in cache_routes.keys()|cache_business|{'C31'}:
             item['workerScopeProof']=worker_file
+    coverage_file,coverage=receipt('scan-observations')
+    samples=coverage['sources']
+    require(coverage['notifications']==0 and len(samples)==31
+            and all(len(s['sha256'])==64 and s['bars']==101 and s['to']=='2026-12-21'
+                    and s['receivedAt']>0 and len(s['inputs'])==10 for s in samples.values())
+            and [(v['width'],v['kind'],v['displayed']) for v in coverage['views']]==[(390,'cache',31),(1440,'disk',31)]
+            and all(v['firstObservations']=={code:{'sameDay':0,'late':0,'missing':101} for code in samples}
+                    for v in coverage['views']),
+            '逐日观测声明须与原始日线及两端研究回执一致')
     scan_clock_file,scan_clocks=receipt('scan-clocks')
     clock_inputs=scan_clocks['inputs']
     screens=scan_clocks['views']
@@ -4243,6 +4252,7 @@ def build():
     for item in result:
         if item['id'] in ('FN105','FN108','C31','SYS38'):
             item['scanClockProof']=scan_clock_file
+            item['firstObservationProof']=coverage_file
     book12_file,book12=receipt('native-workbook')
     links12_file,links12=receipt('c26-links')
     queue12_file,queue12=receipt('workload-recovery')
