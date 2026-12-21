@@ -1795,8 +1795,26 @@ def build():
                 ('98,803.41','1,175.00','97,628.41')) for r in d159['screens'])
             and d159['viewerDenied'] and d159['summarySameBook'] and d159['readsUnchanged']
             and d159['mismatchedClockWithheld'] and d159['accountPushHooks']==0,'主账资金守恒、限额或页面回读缺证')
+    file164,d164=receipt('bundle164')
+    file165,d165=receipt('windows165')
+    roles164=d164['historicalOnly']['roles']
+    require(d164['sha']==d164['build']['sourceSha']==d165['baseline']=='a26cdc29ca07ecbddc7c0deb7a93bbf9120868a7'
+            and d164['sha256']==d164['build']['bundleHash']=='1acca27902ad8a71c3ae52692343dd28020be9330e7c39ef65136b024779cb94'
+            and d164['controlsTree']=='9b18ba29b4f1455cb2f75ddb977e099abc2cdaa8' and d164['controls']==26
+            and d164['files']==d164['build']['payloadFiles']==2337 and d164['production'] is d164['signed'] is False
+            and d164['instructions'] and d164['rollback'] and set(roles164)=={'edit','view'}
+            and roles164['edit']['identity']==roles164['view']['identity']
+            and all(r['identity']['code']=='002432' and r['identity']['price']==63.5 and r['marketToScan']
+                    and r['sameStockIndependentScore'] and r['stockReceiptsMatched'] and r['scanToSixConditions']
+                    and r['wrongSnapshotRejected'] and r['crossScopeCursorRejected'] for r in roles164.values()),'候选运行包与双身份实证不符')
+    require(d165['rows']==sum(d165['counts'].values())==1229 and d165['signed']==453
+            and set(d165['sample'])=={'MD12','SYS22','SYS29'} and len(d165['sha256'])==64
+            and set(d165['windows'])=={'RT004','RT024','RT052','RT075','RT091'}
+            and all(len(w)==2 and all(w) for w in d165['windows'].values()),'复验窗口或批次溯源缺证')
     batch={}
     for ids,file,reason in [
+        (['OUT01'],file164,'候选包 a26cdc29 已按 Git 原件和摘要核验，解包后双身份历史页面实跑，附受测步骤与回退说明。未签发、未部署。'),
+        (['OUT04'],file165,'原编号逐项导出实际核验、证据提交、依赖与下一复验窗口，核对1229项唯一性及外部和盘中分组。'),
         (['SYS29'],file159,'腾讯历史未复权收盘价驱动隔离模拟账。部分成交、限价、量参与率、T+1、撤单解冻、重复成交、跨日卖出及含费余额由原账验证。双宽页面和模拟盘摘要同指纹同分值。无实盘推断。'),
         (['MD27'],file158,'诊断页按原编号、字段、接口、口径及受影响卡片反查。268项契约与原台账逐项核对。实际读取600519五日均线与跨四卡快照版本，趋势板块异常独立排除。写入只查契约，未将反查覆盖计为字段实值。'),
         (['RT081'],file153,'仅核板块 GET、POST 路由权限及异常边界。沿用收盘成功读回，匿名只读锁定，错误范围无副作用，编辑断线重试、归档及双宽回读真实 503。完整目录和成员采集仍由 FN081、FN082 单列。'),
