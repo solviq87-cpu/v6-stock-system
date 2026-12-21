@@ -3610,7 +3610,7 @@ def build():
         elif k in ('FD225','FD226','FD234','FD235'):
             status,reason=1,'原生涨速的原价、来源、独立时间与批次截止已接入扫描和两端读取、编辑重算。隔离样本只验名单和数量机制。真实 164 只缺 f22，待真实入选行及分母核对。'
         elif k in ('FD243','FD244','FD251','FD252'):
-            status,reason=1,'洗盘读取与重算已接同批板块校验、候选行及未判定数量。真实 128 只缺板块证据，待同日热度和真实入选行、数量逐值集成。'
+            status,reason=1,'洗盘读取与重算已接同批板块校验、候选行及未判定数量。12/21 全批 5574 只回放，量价初选 574 只，按原值剔除市值不足 75 只，499 只缺板块归属。待同日热度和真实入选行、数量逐值集成。'
         elif k=='FD238':
             status,reason=1,'双宽编辑重算与分价已接，真实动量批缺原生涨速，无可核对的入选行。待接入有效涨速并实测同批独立报价。'
         elif k in trading:
@@ -5178,6 +5178,24 @@ def build():
                 and all(len(v[k])==4-skip and v[k]==base[k][skip:] for k in ('home','card'))
                 and all('仅作历史参考' in text for text in v['card']),'四指数单项隔离不符')
     next(x for x in result if x['id']=='MD31')['disputeProof']=dispute_file
+    cap_file,cap=receipt('cap-boundaries')
+    history_cap=cap['history']
+    stats_cap=history_cap['coverage']
+    require(history_cap['hash']==lookup['inputHash'] and history_cap['stocks']==5574 and
+            history_cap['eligibleBeforeCap']==574 and history_cap['excluded']==stats_cap['belowCap']==75 and
+            stats_cap['unjudged']==stats_cap['sectorGaps']['membership']==499 and history_cap['count'] is None and
+            [(x['code'],x['floatCap']) for x in history_cap['boundary']]==[('300096',3999000000)],'历史市值边界不符')
+    for key,widths in [('washControl',[1440,390]),('momentumControl',[1440,390,390])]:
+        control=cap[key]
+        require(control['synthetic'] is True and control['liveCertified'] is False and
+                [v['width'] for v in control['views']]==widths and
+                all(v['belowCap']==v['missingCap']==1 and
+                    (v['postAndPublishedGet'] and v['atFloorAccepted'] and v['count'] is None if key=='washControl'
+                     else v['missingCapShown'] and v['missingSpeed']==2 and len(v['rows'])==2)
+                    for v in control['views']),'市值控制组不符')
+    for item in result:
+        if item['id'] in ('C03','POOL04','POOL20','FD225','FD226','FD234','FD235','FD238','FD243','FD244','FD251','FD252'):
+            item['capitalBoundaryProof']=cap_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

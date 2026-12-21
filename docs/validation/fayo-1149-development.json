@@ -3567,7 +3567,8 @@
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "momentumSpeedControl": "fayo-1149-momentum-speed.json",
       "washSectorControl": "fayo-1149-wash-sectors.json",
-      "closeBoundaryProof": "fayo-1149-close-page-expiry.json"
+      "closeBoundaryProof": "fayo-1149-close-page-expiry.json",
+      "capitalBoundaryProof": "fayo-1149-cap-boundaries.json"
     },
     {
       "id": "C04",
@@ -7570,7 +7571,8 @@
         "C03 ok-empty"
       ],
       "poolReceiptProof": "fayo-1149-pool-receipts.json",
-      "momentumSpeedControl": "fayo-1149-momentum-speed.json"
+      "momentumSpeedControl": "fayo-1149-momentum-speed.json",
+      "capitalBoundaryProof": "fayo-1149-cap-boundaries.json"
     },
     {
       "id": "FD226",
@@ -7586,7 +7588,8 @@
         "C03 missing"
       ],
       "poolReceiptProof": "fayo-1149-pool-receipts.json",
-      "momentumSpeedControl": "fayo-1149-momentum-speed.json"
+      "momentumSpeedControl": "fayo-1149-momentum-speed.json",
+      "capitalBoundaryProof": "fayo-1149-cap-boundaries.json"
     },
     {
       "id": "FD227",
@@ -7680,7 +7683,8 @@
       "reviewProof": "fayo-1149-momentum193.json",
       "state": 2,
       "basis": "原生涨速的原价、来源、独立时间与批次截止已接入扫描和两端读取、编辑重算。隔离样本只验名单和数量机制。真实 164 只缺 f22，待真实入选行及分母核对。",
-      "momentumSpeedControl": "fayo-1149-momentum-speed.json"
+      "momentumSpeedControl": "fayo-1149-momentum-speed.json",
+      "capitalBoundaryProof": "fayo-1149-cap-boundaries.json"
     },
     {
       "id": "FD235",
@@ -7688,7 +7692,8 @@
       "reviewProof": "fayo-1149-momentum193.json",
       "state": 2,
       "basis": "原生涨速的原价、来源、独立时间与批次截止已接入扫描和两端读取、编辑重算。隔离样本只验名单和数量机制。真实 164 只缺 f22，待真实入选行及分母核对。",
-      "momentumSpeedControl": "fayo-1149-momentum-speed.json"
+      "momentumSpeedControl": "fayo-1149-momentum-speed.json",
+      "capitalBoundaryProof": "fayo-1149-cap-boundaries.json"
     },
     {
       "id": "FD236",
@@ -7715,7 +7720,8 @@
       "state": 2,
       "basis": "双宽编辑重算与分价已接，真实动量批缺原生涨速，无可核对的入选行。待接入有效涨速并实测同批独立报价。",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
-      "momentumSpeedControl": "fayo-1149-momentum-speed.json"
+      "momentumSpeedControl": "fayo-1149-momentum-speed.json",
+      "capitalBoundaryProof": "fayo-1149-cap-boundaries.json"
     },
     {
       "id": "FD239",
@@ -7762,12 +7768,13 @@
         "C03": "ok-empty"
       },
       "state": 2,
-      "basis": "洗盘读取与重算已接同批板块校验、候选行及未判定数量。真实 128 只缺板块证据，待同日热度和真实入选行、数量逐值集成。",
+      "basis": "洗盘读取与重算已接同批板块校验、候选行及未判定数量。12/21 全批 5574 只回放，量价初选 574 只，按原值剔除市值不足 75 只，499 只缺板块归属。待同日热度和真实入选行、数量逐值集成。",
       "checks": [
         "C03 ok-empty"
       ],
       "poolReceiptProof": "fayo-1149-pool-receipts.json",
-      "washSectorControl": "fayo-1149-wash-sectors.json"
+      "washSectorControl": "fayo-1149-wash-sectors.json",
+      "capitalBoundaryProof": "fayo-1149-cap-boundaries.json"
     },
     {
       "id": "FD244",
@@ -7778,12 +7785,13 @@
         "C03": "missing"
       },
       "state": 2,
-      "basis": "洗盘读取与重算已接同批板块校验、候选行及未判定数量。真实 128 只缺板块证据，待同日热度和真实入选行、数量逐值集成。",
+      "basis": "洗盘读取与重算已接同批板块校验、候选行及未判定数量。12/21 全批 5574 只回放，量价初选 574 只，按原值剔除市值不足 75 只，499 只缺板块归属。待同日热度和真实入选行、数量逐值集成。",
       "checks": [
         "C03 missing"
       ],
       "poolReceiptProof": "fayo-1149-pool-receipts.json",
-      "washSectorControl": "fayo-1149-wash-sectors.json"
+      "washSectorControl": "fayo-1149-wash-sectors.json",
+      "capitalBoundaryProof": "fayo-1149-cap-boundaries.json"
     },
     {
       "id": "FD245",
@@ -7862,16 +7870,18 @@
       "signed": false,
       "reviewProof": "fayo-1149-wash185.json",
       "state": 2,
-      "basis": "洗盘读取与重算已接同批板块校验、候选行及未判定数量。真实 128 只缺板块证据，待同日热度和真实入选行、数量逐值集成。",
-      "washSectorControl": "fayo-1149-wash-sectors.json"
+      "basis": "洗盘读取与重算已接同批板块校验、候选行及未判定数量。12/21 全批 5574 只回放，量价初选 574 只，按原值剔除市值不足 75 只，499 只缺板块归属。待同日热度和真实入选行、数量逐值集成。",
+      "washSectorControl": "fayo-1149-wash-sectors.json",
+      "capitalBoundaryProof": "fayo-1149-cap-boundaries.json"
     },
     {
       "id": "FD252",
       "signed": false,
       "reviewProof": "fayo-1149-wash185.json",
       "state": 2,
-      "basis": "洗盘读取与重算已接同批板块校验、候选行及未判定数量。真实 128 只缺板块证据，待同日热度和真实入选行、数量逐值集成。",
-      "washSectorControl": "fayo-1149-wash-sectors.json"
+      "basis": "洗盘读取与重算已接同批板块校验、候选行及未判定数量。12/21 全批 5574 只回放，量价初选 574 只，按原值剔除市值不足 75 只，499 只缺板块归属。待同日热度和真实入选行、数量逐值集成。",
+      "washSectorControl": "fayo-1149-wash-sectors.json",
+      "capitalBoundaryProof": "fayo-1149-cap-boundaries.json"
     },
     {
       "id": "FD253",
@@ -9008,7 +9018,8 @@
       "state": 2,
       "basis": "原代码完整待集成",
       "poolExpiryProof": "fayo-1149-pool-expiry.json",
-      "momentumSpeedControl": "fayo-1149-momentum-speed.json"
+      "momentumSpeedControl": "fayo-1149-momentum-speed.json",
+      "capitalBoundaryProof": "fayo-1149-cap-boundaries.json"
     },
     {
       "id": "POOL05",
@@ -9176,7 +9187,8 @@
       "state": 2,
       "basis": "原代码完整待集成",
       "poolExpiryProof": "fayo-1149-pool-expiry.json",
-      "washSectorControl": "fayo-1149-wash-sectors.json"
+      "washSectorControl": "fayo-1149-wash-sectors.json",
+      "capitalBoundaryProof": "fayo-1149-cap-boundaries.json"
     },
     {
       "id": "POOL21",

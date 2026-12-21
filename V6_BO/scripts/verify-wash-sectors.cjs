@@ -12,11 +12,14 @@ const serverSource=source.replace(anchor,anchor+`
    priceBasis:'unadjusted',quoteSource:'tencent',amount:3e8,turnover:5});
  Object.assign(S,{sectorsDay:'20261116',sectors:[{leaderCode:S.stocks[0].code,name:'电子'}],ztPool:[],ztBySector:{}});
  for(const s of S.stocks)Object.assign(s,{pct:-1,floatCap:100e8});
+ S.stocks[3].floatCap=4000000000;
+ S.stocks[4].floatCap=3999000000;
+ S.stocks[5].floatCap=null;
 `).replace("if (p === '/api/wash-trend' ||",`
  if (p==='/api/wash-trend' && u.searchParams.get('force')==='1' && req.method==='GET')S.sectors=[];
  if (p === '/api/wash-trend' ||`);
 async function verify(){
- const f=await createOpenFixture({serverSource,count:4,barEndAtLatestSession:true});
+ const f=await createOpenFixture({serverSource,count:6,barEndAtLatestSession:true});
  let browser;
  try{
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
@@ -35,9 +38,11 @@ async function verify(){
     assert.equal(body.status,'partial',JSON.stringify(body).slice(0,550));
     assert.equal(body.count,null);
     assert.deepEqual(body.washCoverage.sectorGaps,{membership:3,heat:1,market:0});
-    assert.equal(body.washCoverage.unjudged,4);
+    assert.equal(body.washCoverage.unjudged,5);
+    assert.equal(body.washCoverage.reasons.quote,1);
+    assert.equal(body.washCoverage.belowCap,1);
     assert.ok(body.note.includes('板块 4'));
-    await p.locator('[data-pool-receipt="wash"]').filter({hasText:label}).first().waitFor();
+    await p.locator('[data-pool-receipt="wash"]').filter({hasText:label}).filter({hasText:'流通市值低于40亿 1 只'}).first().waitFor();
     return body.asOf;
    }
    await p.goto(base+'/nova/index.html#/opportunities/wash',{waitUntil:'domcontentloaded'});
@@ -46,7 +51,7 @@ async function verify(){
    await p.locator('[data-go=opp]:visible').first().click();
    assert.equal(await capture('GET',()=>p.locator('#poolTabs [data-pool="19"]').click()),at);
    assert.deepEqual(errors,[]);
-   views.push({width,role,postAndPublishedGet:true,label,count:null});
+   views.push({width,role,postAndPublishedGet:true,label,count:null,belowCap:1,missingCap:1,atFloorAccepted:true});
    await p.close();
   }
   const invalidated=(await f.request('/api/wash-trend?force=1')).body;

@@ -1218,7 +1218,7 @@ export function momentumDiagnostic(data,board,now=Date.now()){
     c.pendingInputs.some(r=>!r||typeof r.code!=='string'||!/^\d{6}$/.test(r.code)||typeof r.name!=='string'||
      typeof r.quoteSource!=='string'||!r.quoteSource.trim()||!Number.isSafeInteger(r.quoteAt)||!Number.isSafeInteger(r.receivedAt)||
      r.quoteAt>r.receivedAt||r.receivedAt>data.stockSnapshotAt||r.quoteAt+600000<c.validUntil||
-     !Array.isArray(r.missing)||!r.missing.length||r.missing.some(k=>!gates.includes(k)||k==='floatCap')||
+     !Array.isArray(r.missing)||!r.missing.length||r.missing.some(k=>!gates.includes(k))||
      new Set(r.missing).size!==r.missing.length)||
     new Set(c.pendingInputs.map(r=>r.code)).size!==c.undetermined||
     data.items.some(item=>c.pendingInputs.some(r=>r.code===item.code))||

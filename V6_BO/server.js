@@ -16868,23 +16868,23 @@ async function intradayStrongScan(opts = {}) {
       const speed = speedObservation?.value ?? null;
       const turnover = fundsNumber(s.turnover);
       const amount = fundsNumber(s.amount);
-      const capYi = s.floatCap > 0 ? +(s.floatCap / 1e8).toFixed(1) : 0;
+      const floatCap = Number.isFinite(s.floatCap)&&s.floatCap>0?s.floatCap:null;
 
       // 基础过滤：已启动但还没板、分时未回落、换手温和、成交活跃、市值够
       // A known failure of a mandatory gate excludes the security even
       // when another input is missing. Never infer speed from price change.
-      const incomplete=[pct,speed,turnover,amount].some(value=>value===null);
+      const incomplete=[pct,speed,turnover,amount,floatCap].some(value=>value===null);
       if(incomplete)missingInputs++;
       // Disjoint counts follow the existing short-circuit gate order.
       const failure=pct!==null&&(pct<2||pct>=8)?'pct':speed!==null&&speed<0?'speed':
         turnover!==null&&(turnover<2||turnover>15)?'turnover':amount!==null&&amount<2e8?'amount':
-        capYi&&capYi<35?'floatCap':null;
+        floatCap!==null&&floatCap<35e8?'floatCap':null;
       if(failure){excludedBy[failure]++;ruleExcluded++;continue;}
       if(incomplete){
         undetermined++;
         if(speed===null)missingSpeed++;
         if(baseResearch)pendingInputs.push({code:c,name:s.name,quoteAt:s.quoteAt,receivedAt:s.receivedAt,
-          quoteSource:s.quoteSource,missing:Object.entries({pct,speed,turnover,amount}).filter(([,v])=>v===null).map(([k])=>k)});
+          quoteSource:s.quoteSource,missing:Object.entries({pct,speed,turnover,amount,floatCap}).filter(([,v])=>v===null).map(([k])=>k)});
         continue;
       }
 
@@ -16971,7 +16971,7 @@ async function intradayStrongScan(opts = {}) {
       }
 
       // 8. 大盘股短线弹性惩罚
-      if (capYi > 500) score -= 4;
+      if (s.floatCap > 500e8) score -= 4;
 
       score = Math.max(0, Math.min(100, Math.round(score)));
       // ln：磁滞平滑+持续性趋势（与竞价共振同一把尺子）
@@ -18297,6 +18297,14 @@ async function washTrendScan(opts = {}) {
       else coldCodes.add(s.code);
       return false;   // ko/kp：前50/有涨停
     };
+    // Both screens and tracked re-evaluations share the raw yuan floor.
+    // Keep tracking old evidence even if the security cannot re-enter today.
+    const belowCap=new Set();
+    const meetsCap=s=>{
+      if(!Number.isFinite(s.floatCap)||s.floatCap<=0){missing(s,'quote');return false;}
+      if(capTooSmall(s)){belowCap.add(s.code);return false;}
+      return true;
+    };
     const candidates = [];
     for (const s of stocks) {
       const c = String(s.code || '');
@@ -18308,11 +18316,10 @@ async function washTrendScan(opts = {}) {
       const pct = s.pct;
       const turnover = +(s.turnover || 0);
       const amount = +(s.amount || 0);
-      const capYi = s.floatCap > 0 ? +(s.floatCap / 1e8).toFixed(1) : 0;
       if (pct > -0.5 || pct < -5.5) continue;                 // 当日须回调（洗盘发生在回踩日）
       if (amount < 1e8) continue;                             // 成交活跃才有参考性
       if (turnover < 1.5 || turnover > 18) continue;          // 换手率温和（放量砸盘更像出货）
-      if (capYi && capYi < 40) continue;                      // kt：地板 15→40 亿（用户：小市值不能小于40亿），流动性由成交额闸把关
+      if (!meetsCap(s)) continue;
       { const sec0 = sectorFor(s).sec;
         if (/证券|券商|期货|多元金融/.test(sec0)) { nBroker++; continue; }   // ks：证券类单独计数
         if (!_hotEnough(s)) continue; }          // kw：板块闸前移，深判位不浪费在冷门票上
@@ -18330,10 +18337,9 @@ async function washTrendScan(opts = {}) {
       else if (!(c.startsWith('00') || c.startsWith('60') || c.startsWith('30'))) continue;
       if(!screenReady(s))continue;
       const pct = s.pct, turnover = +(s.turnover || 0), amount = +(s.amount || 0);
-      const capYi = s.floatCap > 0 ? +(s.floatCap / 1e8).toFixed(1) : 0;
       if (pct < -6 || pct > 2) continue;                  // 吸筹日不要求回调（横盘/微跌都是吸筹场景）
       if (amount < 1.5e8 || turnover < 1 || turnover > 15) continue;
-      if (capYi && capYi < 40) continue;                  // kt：小市值地板同上（≥40亿）
+      if (!meetsCap(s)) continue;
       if (!_hotEnough(s)) continue;          // kw：同上
       if (shortlist.indexOf(s) >= 0) continue;
       accCands.push(s);
@@ -18371,6 +18377,7 @@ async function washTrendScan(opts = {}) {
         // Store the changed evidence even when the original risk gate rejects
         // the stock. Otherwise a bad day would leave yesterday's thesis active.
         if (negativeNews || s.suspended || A.isJunkName(s.name)) return;
+        if(!meetsCap(s))return;
         if(rows.length<15||repairSignal.state==='insufficient_evidence'){missing(s,'history');return;}
         if(!screenReady(s))return;
         if (repairSignal.state === 'weakening' || repairSignal.state === 'insufficient_evidence' ||
@@ -18392,7 +18399,7 @@ async function washTrendScan(opts = {}) {
         // 双判定（kk 轮+kl 轮增强）：先洗盘（washVsDistribute 或用户「上升中继洗盘」relayWashOf 模型任一成立），
         // 不中再吸筹（低位量缩+资金进场）；资金硬闸（大单未撤）在更外层，所有信号共用。
         const w = washVsDistribute(tail, flowRec, day);   // kj：归属日传给 freshness 校验（周末数据=最后交易日，不判陈旧）
-        const rw = relayWashOf(rows.slice(-120), day, { mktAvgPct, turnover: +s.turnover || 0, sectorHot: !!(_heat && _heat.hot), sectorZtN: _heat ? _heat.ztN : 0, capYi: s.floatCap > 0 ? +(s.floatCap / 1e8).toFixed(1) : null });
+        const rw = relayWashOf(rows.slice(-120), day, { mktAvgPct, turnover: +s.turnover || 0, sectorHot: !!(_heat && _heat.hot), sectorZtN: _heat ? _heat.ztN : 0, capYi: s.floatCap / 1e8 });
         let signal = '', wScore = 0, wReasons = null, wStruct = null, wBreak = null;
         if (w.verdict === 'wash' || rw.verdict === 'relay-wash' || rw.verdict === 'probable') {   // kt：probable 也准入治池小
           signal = '洗盘';
@@ -18405,7 +18412,7 @@ async function washTrendScan(opts = {}) {
         } else {
           const flowHist = await klineFlowHistOf(s.code);            // kq：近12日资金流（多日吸筹判定，惰性只在吸筹路径拉取）
           if(!batchCurrent())return null;
-          const acc = accumulateOf(tail, flowRec, day, { flowHist, capYi: s.floatCap > 0 ? +(s.floatCap / 1e8).toFixed(1) : null, turnover: +s.turnover || 0 });
+          const acc = accumulateOf(tail, flowRec, day, { flowHist, capYi: s.floatCap / 1e8, turnover: +s.turnover || 0 });
           if (acc.verdict === 'accumulate') {
             signal = '吸筹'; wScore = acc.score;
             wReasons = (acc.reasons || []).filter(r => r.side === 'accumulate').map(r => r.text);
@@ -18479,7 +18486,7 @@ async function washTrendScan(opts = {}) {
     for(const key of gaps.values())reasons[key]++;
     const sectorGaps={membership:0,heat:0,market:0};
     for(const [code,reason] of sectorReasons)if(gaps.get(code)==='sector')sectorGaps[reason]++;
-    const washCoverage={sectorGaps,unjudged:gaps.size,reasons,deep:deepList.length,judged,matched:items.length};
+    const washCoverage={belowCap:belowCap.size,sectorGaps,unjudged:gaps.size,reasons,deep:deepList.length,judged,matched:items.length};
     let data = {
       washCoverage,baseResearchUntil:Number.isFinite(validUntil)?validUntil:null,...(gaps.size?{completeForScope:false,status:'partial'}:{}),
       asOf: now, ...sourceIdentity, count: top.length||(!gaps.size?0:null), total: candidates.length, scanned: judged, keptFlow, nWash, nAcc, nBreak, nCold, nHeatTight, items: top, day, frozen: afterClose, board,
@@ -18491,6 +18498,7 @@ async function washTrendScan(opts = {}) {
     if(gaps.size&&!top.length)data.note=boardTag+'当前无法确认命中数量。已预筛 '+candidates.length+' 只，取得可判定主力资金 '+judged+' 只。';
     if(gaps.size)data.note+=' 有 '+gaps.size+' 只未判定（行情 '+reasons.quote+'、板块 '+reasons.sector+
       '、历史证据 '+reasons.history+'、主力资金 '+reasons.funds+'、待深判 '+reasons.deferred+'、异常 '+reasons.error+'），不可据此判定全部未命中。';
+    if(belowCap.size)data.note+=' 流通市值低于40亿 '+belowCap.size+' 只，未纳入本次选股。';
     if (preserveFrozen) {
       data = {...preserveFrozen, repairSignals: captured.signals, repairChanges: captured.changes,
         repairNotificationStatus: require('./src/server/assistant-repair-pattern-producer').NOTIFICATION_STATUS,

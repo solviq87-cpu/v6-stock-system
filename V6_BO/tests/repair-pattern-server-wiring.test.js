@@ -874,3 +874,21 @@ test('wash cannot pick a theme using yesterday’s limit group or reuse an expir
   assert.equal(expired.washCoverage.sectorGaps.heat,1);
   assert.equal(expired.nCold,0);
 });
+
+test('wash and accumulation enforce the raw capitalization floor before rounding and after tracking',async()=>{
+ for(const pct of [-1,1.75]){
+  const x=fixture({stocks:[stock({pct,floatCap:3999000000}),stock({pct,code:'600002',floatCap:4000000000}),
+   stock({pct,code:'600003',floatCap:null})]});
+  const result=await x.scan();
+  assert.deepEqual(x.calls.klines,['600002']);
+  assert.equal(result.washCoverage.belowCap,1);
+  assert.equal(result.washCoverage.reasons.quote,1);
+  assert.equal(result.washCoverage.unjudged,1);
+  assert.ok(result.note.includes('流通市值低于40亿 1 只'));
+ }
+ const x=fixture({stocks:[stock({floatCap:3999000000})],tracked:[priorSignal()]});
+ const result=await x.scan();
+ assert.equal(x.calls.klines.length,1);
+ assert.equal(result.items.length,0);
+ assert.equal(x.calls.captures.at(-1).signals.length,1);
+});
