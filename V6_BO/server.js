@@ -717,8 +717,10 @@ function scheduledTraceForTimers(trace){
       return grouped;
     },
     wrap(id,fn,ms){
-      const observed=trace.wrap(id,fn,ms);
-      if(!handlers.has(fn))return observed;
+      // Only the timer adapter may observe a guard's sanitized rejection.
+      const guarded=Object.hasOwn(fn,'tracedCall')&&typeof fn.tracedCall==='function';
+      const observed=trace.wrap(id,guarded?fn.tracedCall:fn,ms);
+      if(!guarded&&!handlers.has(fn))return observed;
       return async()=>{
         try{await observed();}
         catch{try{handlers.get(fn)?.();}catch{}}
@@ -730,7 +732,7 @@ const _scheduleTrace=scheduledTraceForTimers(require('./src/core/runtime-trace')
 function tracedInterval(name,fn,ms){return setInterval(_scheduleTrace.wrap(name,fn,ms),ms);}
 const panelRefreshPolicy=require('./src/core/panel-refresh-policy').createPanelRefreshPolicy();
 function guard(name, fn) {
-  return async (...a) => {
+  const invoke = async (observed, ...a) => {
     const at = _taskBusy.get(name);
     if (at !== undefined) {
       if (!at.warned && Date.now() - at.startedAt >= 15 * 60 * 1000) {
@@ -744,9 +746,14 @@ function guard(name, fn) {
     //    任务未在本地捕获异常就可能触发全局致命退出；必须保留任务级捕获。
     //    周期性任务的正确语义是"这轮失败、下轮再来"，不是把异常抛给空气。
     try { return await fn(...a); }
-    catch (e) { console.error(`[guard:${name}]`, "本轮任务异常，已隔离，等待下一轮"); }
+    catch (e) { console.error(`[guard:${name}]`, "本轮任务异常，已隔离，等待下一轮");
+      if (observed) throw Error('scheduled task failed');
+    }
     finally { _taskBusy.delete(name); }
   };
+  const guarded=(...args)=>invoke(false,...args);
+  Object.defineProperty(guarded,'tracedCall',{value:()=>invoke(true)});
+  return guarded;
 }
 // All formerly unguarded full-sector callers use the original sectorsZT lock.
 // Do not queue work across dates or claim a read-only evidence refresh is a full refresh.
@@ -23566,8 +23573,9 @@ async function init() {
   // Align the first dispatch with the exchange clock. Otherwise starting at
   // 12:59:59 defers the first afternoon round to 13:09:59. The warm-up above
   // and subsequent panel calls share the same slot and in-flight lock.
-  const collectBase=guard('allStocks', async () => { if (isTradingTime()) await refreshAllStocks(); });
-  const baseRound=()=>marketDisplaySession().minute===690?undefined:collectBase();
+  const baseRound=guard('allStocks', async () => {
+    if (marketDisplaySession().minute!==690 && isTradingTime()) await refreshAllStocks();
+  });
   setTimeout(()=>{
     tracedInterval('allstocks',baseRound,REFRESH_LAYERS.allMarket.producerMs);
     return baseRound();
@@ -23648,7 +23656,10 @@ async function init() {
   //    非交易日一律不盯盘：休市日持仓市值本来就该停在上一交易日收盘价。
   tracedInterval('holdings',guard('holdings', async () => {
     if (!isTradeDay(new Date())) return;
-    try { await HD.watch(); } catch (e) { console.error('[holdings]', e && e.message); }
+    const receipt=await HD.watch();
+    // An expired quote is a normal freshness veto, not a failed timer.
+    if (receipt?.ok===false && receipt.reason!=='holding-notice-basis-expired')
+      throw Error('holding watch failed');
   }), HOLD_WATCH_MS);
   setTimeout(() => { if (!isTradeDay(new Date())) return; HD.watch().catch(() => {}); }, 25000);
   // ② 洗盘/出货接决策（仅预警不干预）：持仓票出货/洗盘信号私密预警，每 15 分钟扫一次（当日去重）
@@ -23673,12 +23684,12 @@ async function init() {
   // 首屏立刻出一次结果（不等第一个2分钟周期）
   scanBigMoney(true).catch(() => {});
   scanAbnormalMove(true).then(d => { S.abMove = d; }).catch(() => {});
-  tracedInterval('pool',guard('pool', async () => { if (isDataWindow()) { try { await rebuildPool({follow:true}); } catch (e) { console.error('[pool]', e.message); } } }), POOL_REBUILD_MS);
+  tracedInterval('pool',guard('pool', async () => { if (isDataWindow()) await rebuildPool({follow:true}); }), POOL_REBUILD_MS);
   // ⛔ 2026-10-09 fq 修：用户的「十四条」选股体系以前只在面板点🔄「十四条」时跑（server.js:13791 的手动刷新），
   //    普通运行下 S.myrules 永远是初始空对象 {count:0,items:[]} → 面板卡片恒空（用户投诉「14条卡片一直没票」）。
   //    现在挂成定时任务，且与手动刷新共用 guard('myrules') 这把锁（互斥，不会并发打数据源）。
   //    只在数据窗口（9:15–15:40）内跑，K线较重故与精选池错峰到 6 分钟。
-  tracedInterval('myrules',guard('myrules', async () => { if (isDataWindow()) { try { await computeMyRules(120); } catch (e) { console.error('[myrules] 定时扫描失败:', e && e.message); } } }), MYRULES_SCAN_MS);
+  tracedInterval('myrules',guard('myrules', async () => { if (isDataWindow()) await computeMyRules(120); }), MYRULES_SCAN_MS);
   // 启动后补跑一次（⛔ 只挂定时器不挂启动链会丢首次结果；30s 延后等行情/涨停池先回来）
   setTimeout(() => { if (isDataWindow()) computeMyRules(120).catch(e => console.error('[myrules] 首次扫描失败:', e && e.message)); }, 30000);
   tracedInterval('global',guard('global', async () => { if (isDataWindow()) await refreshGlobal(); }), REFRESH_LAYERS.global.producerMs);

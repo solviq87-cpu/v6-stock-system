@@ -1,0 +1,23 @@
+{
+  "scope": "isolated-full-server-selected-original-timer",
+  "timerIntervalMs": 60000,
+  "acceleratedIntervalMs": null,
+  "detachedMs": 117338,
+  "browserWidths": [
+    1440,
+    390
+  ],
+  "fixtureMarketClock": true,
+  "originalWorkers": true,
+  "originalAuthorization": true,
+  "originalPersistence": true,
+  "fixtureSources": true,
+  "requestsBeforeFirstSave": 0,
+  "loginRequests": 0,
+  "continuedWithoutClients": true,
+  "restartedProcess": true,
+  "preservedRecords": 3,
+  "resumedRecords": 1,
+  "productionCertified": false,
+  "physicalComputerShutdownVerified": false
+}

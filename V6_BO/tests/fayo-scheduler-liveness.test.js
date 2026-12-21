@@ -125,3 +125,44 @@ test('news intake exception clears risk status before emitting a sanitized messa
  await run();assert.equal(news.riskSnapshot.columnsComplete,false);
  assert.match(logs[0],/^unknown \[news\]/);assert.doesNotMatch(logs[0],/private-test/);
 });
+
+test('clientless guarded timers record failed scans before containment and recover without leaking errors',async()=>{
+ const server=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const vm=require('node:vm');
+ const block=(from,to)=>{
+  const start=server.indexOf(from),end=server.indexOf(to,start);
+  assert.ok(start>=0&&end>start,from);
+  return server.slice(start,end);
+ };
+ const trace=createScheduledTrace(),tasks=['allstocks','holdings','pool','myrules'];
+ assert.ok(trace.expect(tasks.map(id=>({id,intervalMs:5000,maxRunMs:60000}))));
+ const timers=[],logs=[],busy=new Map();
+ let fail=true,minute=600,attempts=0,launch,holdingFailure='holding-notice-state-save-failed';
+ const work=async()=>{attempts++;if(fail)throw Error('secret-provider-message');};
+ const ctx=vm.createContext({trace,_taskBusy:busy,console:{error:(...a)=>logs.push(a.join(' '))},
+  setInterval:fn=>timers.push(fn),setTimeout:fn=>{launch=fn;},
+  require:()=>({nextBaseDelay:()=>1}),REFRESH_LAYERS:{allMarket:{producerMs:5000}},
+  HOLD_WATCH_MS:5000,POOL_REBUILD_MS:5000,MYRULES_SCAN_MS:5000,
+  marketDisplaySession:()=>({minute}),isTradingTime:()=>true,isTradeDay:()=>true,isDataWindow:()=>true,
+  refreshAllStocks:work,HD:{watch:async()=>{attempts++;return {ok:false,reason:holdingFailure};}},rebuildPool:work,computeMyRules:work});
+ vm.runInContext(block('function scheduledTraceForTimers(','const _scheduleTrace=')+
+  'const _scheduleTrace=scheduledTraceForTimers(trace);\n'+
+  block('function tracedInterval(','const panelRefreshPolicy=')+
+  block('function guard(name, fn)','// All formerly unguarded full-sector')+
+  block("  const baseRound=guard('allStocks'",'  // ⛔ if 轮')+
+  block("  tracedInterval('holdings',",'  setTimeout(')+
+  server.split('\n').filter(line=>/^  tracedInterval\('(pool|myrules)',/.test(line)).join('\n'),ctx);
+ minute=690;await launch();assert.equal(attempts,0);
+ assert.equal(timers.length,4);
+ minute=600;
+ await Promise.all(timers.map(run=>run()));
+ assert.equal(attempts,4);assert.equal(logs.length,4);assert.equal(busy.size,0);
+ const failed=trace.report();
+ assert.equal(failed.status,'fault');
+ assert.ok(failed.tasks.every(t=>t.status==='callback-rejected'&&t.active===0));
+ assert.doesNotMatch(JSON.stringify([failed,logs]),/secret-provider-message/);
+ fail=false;holdingFailure='holding-notice-basis-expired';
+ await Promise.all(timers.map(run=>run()));
+ assert.equal(attempts,8);assert.equal(busy.size,0);
+ assert.ok(trace.report().tasks.every(t=>t.status==='callback-returned'&&t.lastRejectedAt&&t.businessSuccessCertified===false));
+});

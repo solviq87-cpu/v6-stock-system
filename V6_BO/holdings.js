@@ -1398,7 +1398,11 @@ module.exports = function createHoldings(dep) {
       });
       if(!dispatch.fired)return dispatch;
       pushAll(dispatch.message, false, { private: true });
-    } catch (e) { console.error('[holdings]', e && e.message); }
+    } catch {
+      // Delivery may already have started. Never claim zero sends or retry here.
+      console.error('[holdings] 持仓巡检异常，本轮结果未核实');
+      return {ok:false,reason:'holding-watch-failed'};
+    }
     finally { busy = false; }
   }
 

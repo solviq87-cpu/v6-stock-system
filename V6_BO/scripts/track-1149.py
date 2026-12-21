@@ -3424,6 +3424,19 @@ def build():
     for x in result:
         if x['state']==1 and not x['signed']:
             require(x.get('proof') and (DOCS/x['proof']).is_file(), '未签候选缺少可回查证据 '+x['id'])
+    detached_file,detached=receipt('detached-research')
+    require(detached['scope']=='isolated-full-server-selected-original-timer'
+            and detached['timerIntervalMs']==60000 and detached['acceleratedIntervalMs'] is None
+            and detached['detachedMs']>=60000 and detached['browserWidths']==[1440,390]
+            and all(detached[k] is True for k in ('originalWorkers','originalAuthorization','originalPersistence',
+                    'fixtureSources','fixtureMarketClock','continuedWithoutClients','restartedProcess'))
+            and detached['requestsBeforeFirstSave']==detached['loginRequests']==0
+            and detached['preservedRecords']>=3 and detached['resumedRecords']>=1
+            and detached['productionCertified'] is False and detached['physicalComputerShutdownVerified'] is False,
+            '后台研究断开、重启或隔离范围证据不符')
+    for item in result:
+        if item['id'] in ('SYS10','SYS11'):
+            item['detachedResearchProof']=detached_file
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())

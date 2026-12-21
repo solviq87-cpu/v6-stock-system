@@ -138,12 +138,20 @@ console.log('\n【④ 每日新闻先发后标记】');
 }
 
 console.log('\n【⑤ 原子写 + 坏文件留档】');
-{
-  const atomic = S.match(/function atomicWrite\(file, text, onFailure\)[\s\S]*?\n}/)?.[0] || '';
-  ok('server.js 定义 atomicWrite 且保留失败回执', /fs\.writeFileSync\(tmp, text\)/.test(atomic) && /fs\.renameSync\(tmp, file\)/.test(atomic) && /onFailure\(e\)/.test(atomic) && /return false;/.test(atomic));
-}
+const writer = strip(SETTINGS_WRITE).match(/function writePrivateSettings\(file, text,[\s\S]*?\n}/)?.[0] || '';
+// Check the actual shared writer in execution order, not an unrelated rename elsewhere.
+const durableSteps = [
+  "io.openSync(temp, 'wx', 0o600)", "io.writeFileSync(fd, text)", "io.fsyncSync(fd)",
+  "io.readFileSync(temp).equals(expected)", "io.renameSync(temp, file)",
+  "io.fsyncSync(dirFd)", "io.readFileSync(file).equals(expected)"
+];
+const durable = durableSteps.every((step,i)=>writer.includes(step) &&
+  (!i || writer.indexOf(step)>writer.indexOf(durableSteps[i-1])));
+const atomic = S.match(/function atomicWrite\(file, text, onFailure\)[\s\S]*?\n}/)?.[0] || '';
+const usesWriter = atomic.includes("require('./src/server/settings-paths').writePrivateSettings(file,text,{io:fs,temporary:file+'.tmp'});");
+ok('server.js 定义 atomicWrite 且保留失败回执', usesWriter && durable && /onFailure\(e\)/.test(atomic) && /return false;/.test(atomic));
 ok('server.js 定义 readJsonSafe', /function readJsonSafe\(file, tag\)/.test(SRC));
-ok('atomicWrite 用 rename 原子替换', /fs\.renameSync\(tmp, file\)/.test(SRC));
+ok('atomicWrite 用 rename 原子替换', usesWriter && durable);
 ok('readJsonSafe 解析失败时留档 .corrupt-', /\.corrupt-/.test(SRC));
 ok('stats.json 走原子写', /const saveLearn = \(\) =>[\s\S]{0,80}atomicWrite\(STAT_FILE/.test(SRC));
 const pushFlush = S.match(/function pushLogFlush\(\) \{[\s\S]*?\n}/)?.[0] || '';
@@ -175,7 +183,9 @@ ok('holdings.js 原子写', /writePrivateSettings\(HOLD_FILE, next, \{io:fs, tem
   /io\.fsyncSync\(fd\)/.test(SETTINGS_WRITE) && /io\.renameSync\(temp, file\)/.test(SETTINGS_WRITE) &&
   /io\.fsyncSync\(dirFd\)/.test(SETTINGS_WRITE) && /io\.readFileSync\(file\)\.equals\(expected\)/.test(SETTINGS_WRITE));
 ok('holdings.js 坏文件留档（避免"持仓又没有了"）', /HOLD_FILE \+ '\.corrupt-'/.test(HLD));
-ok('holdings.js 审计流水原子写', /fs\.renameSync\(tmp, OPS_FILE\)/.test(HLD));
+const opsWriter=strip(HLD).match(/function writeOps\(list\)\s*\{[\s\S]*?\n  }/)?.[0] || '';
+ok('holdings.js 审计流水原子写', durable && opsWriter.includes("require('./src/server/settings-paths').writePrivateSettings(OPS_FILE, JSON.stringify(list.slice(-500)),") &&
+  opsWriter.includes("{io:fs, temporary:OPS_FILE + '.tmp'}"));
 
 console.log('\n【⑥ 节假日表过期告警】');
 ok('节假日表含 2027 年条目', /'2027-01-01'/.test(SRC));

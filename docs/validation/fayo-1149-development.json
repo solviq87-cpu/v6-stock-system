@@ -8889,13 +8889,15 @@
       ],
       "reviewProof": "fayo-1149-queue168.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "detachedResearchProof": "fayo-1149-detached-research.json"
     },
     {
       "id": "SYS11",
       "signed": false,
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "detachedResearchProof": "fayo-1149-detached-research.json"
     },
     {
       "id": "SYS12",
