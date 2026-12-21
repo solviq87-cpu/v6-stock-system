@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 581,
+  "signed": 588,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-22.json": "e3ca743d22de126b973838f5f9c2e777dc4e905afcdad32ef017e34a0dcf983c",
     "fayo-1149-signoff-21.json": "4ec8551166315e449a0c041100f29001fa01bd528599f99a19c39a8b916c4aa0",
     "fayo-1149-signoff-20.json": "bd0dc9cd41a02db4dbca68239640edac85098e8dba0f30ad6b04934a331b9fa2",
     "fayo-1149-signoff-19.json": "dde9188df148576b2266f15c4e7ac8876b5bda69046762816c57aa02af620b3e",
@@ -26,8 +27,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 581,
-    "候选完成": 364,
+    "正式签收": 588,
+    "候选完成": 357,
     "已完成开发、等待集成": 98,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 114,
@@ -627,7 +628,7 @@
       ]
     }
   },
-  "candidateVerified": 364,
+  "candidateVerified": 357,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -4521,17 +4522,19 @@
     },
     {
       "id": "FN074",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-recovery-ui.json",
       "state": 1,
-      "basis": "双宽登录门实际请求找回、核验和改密，临时实例原后台签发，本地截收且禁外连。核对票据、一次性凭证和重置凭证，拒绝错码及重复消费。换绑凭证无重置用途。未验证真实送达或号码归属。"
+      "basis": "双宽登录门实际请求找回、核验和改密，临时实例原后台签发，本地截收且禁外连。核对票据、一次性凭证和重置凭证，拒绝错码及重复消费。换绑凭证无重置用途。未验证真实送达或号码归属。",
+      "signoff": "fayo-1149-signoff-22.json"
     },
     {
       "id": "FN075",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-recovery-ui.json",
       "state": 1,
-      "basis": "双宽登录门实际请求找回、核验和改密，临时实例原后台签发，本地截收且禁外连。核对票据、一次性凭证和重置凭证，拒绝错码及重复消费。换绑凭证无重置用途。未验证真实送达或号码归属。"
+      "basis": "双宽登录门实际请求找回、核验和改密，临时实例原后台签发，本地截收且禁外连。核对票据、一次性凭证和重置凭证，拒绝错码及重复消费。换绑凭证无重置用途。未验证真实送达或号码归属。",
+      "signoff": "fayo-1149-signoff-22.json"
     },
     {
       "id": "FN076",
@@ -5390,14 +5393,15 @@
     },
     {
       "id": "FD052",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-masked-read.json",
       "fields": {
         "C13": "ok",
         "C33": "ok"
       },
       "state": 1,
-      "basis": "原卡片链接双宽实际读取临时账户，核对状态和绑定两个 GET 与页面脱敏值一致，未绑定为空，只读不请求私密标识。未验证真实号码归属或送达。"
+      "basis": "原卡片链接双宽实际读取临时账户，核对状态和绑定两个 GET 与页面脱敏值一致，未绑定为空，只读不请求私密标识。未验证真实号码归属或送达。",
+      "signoff": "fayo-1149-signoff-22.json"
     },
     {
       "id": "FD053",
@@ -5520,10 +5524,11 @@
     },
     {
       "id": "FD066",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-recovery-ui.json",
       "state": 1,
-      "basis": "双宽登录门实际请求找回、核验和改密，临时实例原后台签发，本地截收且禁外连。核对票据、一次性凭证和重置凭证，拒绝错码及重复消费。换绑凭证无重置用途。未验证真实送达或号码归属。"
+      "basis": "双宽登录门实际请求找回、核验和改密，临时实例原后台签发，本地截收且禁外连。核对票据、一次性凭证和重置凭证，拒绝错码及重复消费。换绑凭证无重置用途。未验证真实送达或号码归属。",
+      "signoff": "fayo-1149-signoff-22.json"
     },
     {
       "id": "FD067",
@@ -5551,17 +5556,19 @@
     },
     {
       "id": "FD071",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-recovery-ui.json",
       "state": 1,
-      "basis": "双宽登录门实际请求找回、核验和改密，临时实例原后台签发，本地截收且禁外连。核对票据、一次性凭证和重置凭证，拒绝错码及重复消费。换绑凭证无重置用途。未验证真实送达或号码归属。"
+      "basis": "双宽登录门实际请求找回、核验和改密，临时实例原后台签发，本地截收且禁外连。核对票据、一次性凭证和重置凭证，拒绝错码及重复消费。换绑凭证无重置用途。未验证真实送达或号码归属。",
+      "signoff": "fayo-1149-signoff-22.json"
     },
     {
       "id": "FD072",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-recovery-ui.json",
       "state": 1,
-      "basis": "双宽登录门实际请求找回、核验和改密，临时实例原后台签发，本地截收且禁外连。核对票据、一次性凭证和重置凭证，拒绝错码及重复消费。换绑凭证无重置用途。未验证真实送达或号码归属。"
+      "basis": "双宽登录门实际请求找回、核验和改密，临时实例原后台签发，本地截收且禁外连。核对票据、一次性凭证和重置凭证，拒绝错码及重复消费。换绑凭证无重置用途。未验证真实送达或号码归属。",
+      "signoff": "fayo-1149-signoff-22.json"
     },
     {
       "id": "FD073",
@@ -5599,13 +5606,14 @@
     },
     {
       "id": "FD078",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-masked-read.json",
       "fields": {
         "C16": "ok"
       },
       "state": 1,
-      "basis": "原卡片链接双宽实际读取临时账户，核对状态和绑定两个 GET 与页面脱敏值一致，未绑定为空，只读不请求私密标识。未验证真实号码归属或送达。"
+      "basis": "原卡片链接双宽实际读取临时账户，核对状态和绑定两个 GET 与页面脱敏值一致，未绑定为空，只读不请求私密标识。未验证真实号码归属或送达。",
+      "signoff": "fayo-1149-signoff-22.json"
     },
     {
       "id": "FD079",
