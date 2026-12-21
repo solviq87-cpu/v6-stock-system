@@ -22,7 +22,7 @@ function rosterReadout(state){
  const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
  const charts=fs.readFileSync(require.resolve('../public/nova/muse-charts.js'),'utf8');
  const market=fs.readFileSync(require.resolve('../public/nova/market.js'),'utf8');
- const scope={document:{querySelector:()=>null},state};
+ const scope={...require('../public/nova/exchange-turnover.mjs'),document:{querySelector:()=>null},state};
  vm.runInNewContext(charts.slice(0,charts.indexOf('function bar(')),scope);
  return vm.runInContext([
   ...ui.split('\n').filter(line=>['const main=','const stamp=','const text='].some(prefix=>line.startsWith(prefix))),
@@ -1311,8 +1311,8 @@ test('selected daily review rejects mismatched and incomplete candidate receipts
  assert.doesNotMatch(await show({}, {},'2026-12-15'),/data-supplement-review/);
 });
 
-function closeMeasuresFixture(barPatch={}){
- const code='000586',date='2026-12-16',otherDay='2026-12-15';
+function closeMeasuresFixture(barPatch={},code='000586'){
+ const date='2026-12-16',otherDay='2026-12-15';
  const closeAt=Date.parse(date+'T15:00:00+08:00');
  const receipt={source:'tx',receivedAt:closeAt+600000};
  const bar={date,close:10,low:9,open:9,high:10,volumeShares:1e7,volumeStatus:'reported',periodComplete:true,
@@ -1327,7 +1327,7 @@ function closeMeasuresFixture(barPatch={}){
   focusBar:{...bar},focus:{date,brief:'原日线简析'}};
  const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
  const select={replaceChildren(){},add(){}},body={},urls=[];
- const ctx={$:selector=>({'#focusDate':select,'#focusBody':body})[selector],Option:class{},request:1,
+ const ctx={...require('../public/nova/exchange-turnover.mjs'),$:selector=>({'#focusDate':select,'#focusBody':body})[selector],Option:class{},request:1,
   dateOf:v=>v,text:String,num:(v,unit='')=>v==null?'未知':v+unit,kv:JSON.stringify,stamp:String,
   Date:class extends Date{static now(){return measures.checkedAt}}};
  vm.runInNewContext(ui.slice(ui.indexOf('let focusTurn='),ui.indexOf('function wireTrackingArchive(')),ctx);
@@ -1470,4 +1470,53 @@ test('C05 search distinguishes receipt time, original time, missing stock, restr
  assert.match(read({code,currentQuote:{...q,quoteStatus:'unknown',missingReason:'observation-only-source'}}),/原始记录仅供观察/);
  for(const other of [null,{...q,code:'002045'}])assert.equal(read({code,price:12,currentQuote:other}),'暂无有效报价 · 缺同股记录');
  assert.doesNotMatch(read({code,price:10,currentQuote:q}),/12 元|0%/);
+});
+
+test('C02 BSE count keeps every contributing roster page separate and fails closed on mixed provenance',()=>{
+ const {turnoverDetails}=require('../public/nova/exchange-turnover.mjs');
+ const day='2026-12-21',at=Date.parse(day+'T16:00:00+08:00');
+ const pages=[{sourceHash:'a'.repeat(64),receivedAt:at-10},{sourceHash:'b'.repeat(64),receivedAt:at-2}];
+ const sample={source:'bse',scope:'bse-listed-company',tradeDate:day,sourceHash:null,pages,receivedAt:at-2,
+  availableAt:at,observed:4,consistent:2,different:1,zeroVolume:1,unavailable:0};
+ const listing={day,listed:4,identity:{verifiedMembership:true},receivedAt:at-1};
+ function read(patch={},options={}){
+  return turnoverDetails({marketClock:{day,trading:false},exchangeListing:{...listing,quotes:{
+   batchAt:at,evaluatedAt:at,measurements:[{provider:'tencent',dated:4,bseTurnover:{...sample,...patch}}]}},...options},at);
+ }
+ const html=read();
+ assert.match(html,/data-bse-summary/);
+ for(const page of pages)assert.ok(html.includes(page.sourceHash));
+ for(const patch of [{pages:[]},{pages:[pages[0],pages[0]]},{sourceHash:pages[0].sourceHash},
+  {scope:'szse-a-share-list'},{receivedAt:at},{pages:[pages[0],{...pages[1],sourceHash:'<tag>'}]},
+  {observed:5},{tradeDate:'2026-12-18'},{availableAt:at+1}])assert.equal(read(patch),'');
+ assert.equal(read({},{marketClock:{day,trading:true}}),'');
+});
+
+test('C06 BSE capital cannot be relabeled as Shenzhen, divided by lots or rounded to match a wrong result',async()=>{
+ const {code,date,closeAt,measures,show}=closeMeasuresFixture({},'920000');
+ const capital={code,tradeDate:date,source:'bse',scope:'bse-listed-company',sourceHash:'a'.repeat(64),
+  receivedAt:closeAt-1,availableAt:measures.availableAt,floatShares:1600000000,volumeShares:measures.volumeShares,
+  recomputedTurnover:0.63,comparison:'different',canTrade:false,canTrain:false,canNotify:false};
+ const render=patch=>show({exchangeTurnover:{...capital,...patch}});
+ const html=await render({});
+ assert.match(html,/data-bse-turnover/);
+ assert.match(html,/北交所名册 · 流通股本复算/);
+ assert.match(html,/与腾讯原报不同，待核对/);
+ for(const patch of [{source:'szse',scope:'szse-a-share-list'},{volumeShares:100000},{comparison:'consistent'},
+  {recomputedTurnover:0.625},{floatShares:0}])assert.doesNotMatch(await render(patch),/data-bse-turnover/);
+});
+
+test('C06 chart turnover is bound to the Tencent daily version, closing price, volume and page',()=>{
+ const {focusTurnoverText}=require('../public/nova/exchange-turnover.mjs');
+ const {code,date,measures:m,bar,closeAt}=closeMeasuresFixture({},'920000');
+ const quality={securityIdentity:'matched',source:'tx',receivedAt:m.historyReceivedAt};
+ m.exchangeTurnover={code,tradeDate:date,source:'bse',scope:'bse-listed-company',sourceHash:'a'.repeat(64),
+  receivedAt:closeAt-5,availableAt:m.availableAt,floatShares:1600000000,volumeShares:m.volumeShares,
+  recomputedTurnover:0.63,comparison:'different',canTrade:false,canTrain:false,canNotify:false};
+ const text=(patch={},q={})=>focusTurnoverText({...m,...patch},code,bar,{...quality,...q},m.checkedAt);
+ assert.match(text(),/北交所流通股本 1600000000 股，复算换手率 0.63%，与腾讯原报不同/);
+ for(const patch of [{code:'920001'},{price:11},{volumeShares:1},{snapshotVersion:null},{canTrain:true},
+   {receivedAt:closeAt-1},{checkedAt:m.checkedAt+1},{exchangeTurnover:null}])assert.equal(text(patch),'');
+ assert.equal(text({},{receivedAt:quality.receivedAt-1}),'');
+ assert.equal(text({},{securityIdentity:'unknown'}),'');
 });

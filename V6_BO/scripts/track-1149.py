@@ -3258,6 +3258,24 @@ def build():
         if issues:
             entry['checks'] = issues
         result.append(entry)
+    capital_file,capital_case=receipt('bse-turnover')
+    north=capital_case['bse']
+    proof_pages={page['sourceHash'] for page in north['pages']}
+    audit=capital_case['independent']
+    require(capital_case['listed']==sum(capital_case['boardCounts'].values())==5582
+            and north['source']=='bse' and north['scope']=='bse-listed-company'
+            and north['sourceHash'] is None and len(proof_pages)==len(north['pages'])==18
+            and north['tradeDate']==capital_case['day']=='2026-12-21'
+            and north['observed']==capital_case['boardCounts']['北交所']==360 and north['consistent']==350
+            and north['different']==len({r['code'] for r in audit['differences']})==10
+            and north['zeroVolume']==north['unavailable']==capital_case['pushCalls']==0
+            and audit['decisionUsable'] is audit['verifiedLive'] is False
+            and {(v['role'],v['width']) for v in capital_case['views']}=={('edit',1440),('view',390)}
+            and all(v['marketOverviewMatched'] and v['pageHashes']==18 and v['batchAt']==north['availableAt']
+                    for v in capital_case['views']), '北交所分页、双端复算或用途证据不完整')
+    for item in result:
+        if item['id'] in ('MD23','C02'):
+            item['capitalReviewProof']=capital_file
     flow_file,flow_case=receipt('close-flow-conflict')
     conflict,ctx=flow_case['conflict'],flow_case['context']
     require(ctx['request']['symbol']==conflict['code']==conflict['observed']['requestCode']=='600884'

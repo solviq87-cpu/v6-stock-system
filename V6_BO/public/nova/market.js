@@ -1,3 +1,4 @@
+import {turnoverDetails} from './exchange-turnover.mjs';
 import {verifyPairedPools,checkedSupplement,rankedReview} from './review-pool-contract.mjs';
 import {indexReceiptRows} from './reference-index-read.mjs';
 import {issuerNote,stockResearchLines,newsRiskFacts} from './news-risk-receipt.mjs';
@@ -684,6 +685,7 @@ export function renderPulse(route,ctx) {
  updateReadout(view,
   h('header',{class:'fy-view-heading'},h('h1',{},'实时行情'),h('p',{},marketDay?'原始快照 '+marketDay:'原始交易日待核验'),h('p',{class:'fy-muted'},state.trading===false||state.isSnapshot===true||dashboard.isSnapshot===true?'当前为休市或历史快照，不能当作实时信号。':'重点股实时判断逐股核对来源和原始报价的 15 秒时效。')),
   h('p',{class:'fy-muted'},listingLabel(state.exchangeListing)),
+  turnoverDisclosure(state),
   section('大盘总体情况','原指数观测及其来源',ticker(state,{verifiedOnly:true}),indices),
   section('市场情绪与风险','先看原判断、依据与风险，不以单个指数推断全市场。',h('div',{class:'fy-overview-six'},parts.sentiment,parts.environment,parts.risk)),
   h('nav',{class:'fy-inline','aria-label':'市场相关研究'},button('强弱板块与资金',()=>ctx.navigate('pulse','sectors'),'quiet'),button('国际市场与外部影响',()=>ctx.navigate('pulse','global'),'quiet'),button('政策与重要事件',()=>ctx.navigate('pulse','events'),'quiet')),
@@ -1984,6 +1986,14 @@ export function opportunityResearchLevel(row,board,now){
   return {label:'等待确认',basis:conclusion.reason};
  if(!stockReasons(row).length&&!row.focused)return unverified('尚缺可追溯的入池依据');
  return {label:'持续观察',basis:'已有同日来源记录，等待后台条件和风险复核'};
+}
+function turnoverDisclosure(state){
+ const content=turnoverDetails(state);
+ if(!content)return null;
+ const node=h('details',{'data-turnover-review':state.exchangeListing.day,style:'overflow-wrap:anywhere'},
+  h('summary',{},state.exchangeListing.day+' 流通股本与换手率复算'));
+ node.insertAdjacentHTML('beforeend',content);
+ return node;
 }
 export function listingLabel(listing){
  if(!listing)return '全 A 股挂牌数量待三所名册核验';

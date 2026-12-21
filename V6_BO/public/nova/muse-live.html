@@ -1053,6 +1053,7 @@ function drawKline(rows,canvas=$('chart')) {
   ctx.fillText(`${valid[0].date} ~ ${valid[valid.length - 1].date} · ${valid.length} 根 · 高 ${hi} 低 ${lo}`, 10, 16);
 }
 
+import {focusTurnoverText} from './exchange-turnover.mjs';
 import {stockCloseBinding} from './stock-close-binding.mjs';
 function clearChartFocus() {
   $('chartFocus').hidden = true;
@@ -1089,6 +1090,7 @@ function mountChartFocus(code, data, snapshot, active) {
         throw Error('日线与标记回执不一致');
       const flow=marks.flowObservation||marks.flow?'有同日资金流记录':(marks.flowWhy||'资金流未知');
       output.textContent=base+' · '+flow+(typeof marks.focus.brief==='string'?' · '+marks.focus.brief:'');
+      output.textContent+=focusTurnoverText(marks.closeMeasures,code,bar,quality);
     }catch{
       if(active()&&turn===request&&field.value===date)
         output.textContent=base+' · 同日标记待核对 · 资金流未知';

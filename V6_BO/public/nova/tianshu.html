@@ -2165,7 +2165,7 @@ window.TIANSHU_CLUES = [
   }
   var sessionPromise=null,nativeMarket,marketEvidence,matchedCloseMarket,mountClosePool,mountFourteen;
   var closeStock;
-  var paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,projectSectorFlows;
+  var paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,projectSectorFlows,turnoverDetails;
   async function prepareMarket(){
     if(CFG.mode!=="live")return;
     // Pure projections from the original Nova product. No legacy controller or secondary poller.
@@ -2173,6 +2173,7 @@ window.TIANSHU_CLUES = [
     paperBalances=(await import("/nova/paper-card-check.mjs")).balances;
     marketEvidence=await import("/nova/market-evidence.js");
     nativeMarket=await import("/nova/market.js");
+    ({turnoverDetails}=await import("/nova/exchange-turnover.mjs"));
     ({mountFourteen}=await import("/nova/close-fourteen.mjs"));
     ({matchedCloseMarket,sectorFacts,checkSectorPage,mountScan:mountClosePool}=await import("/nova/close-scan-panel.mjs"));
     ({indexReceiptRows}=await import("/nova/reference-index-read.mjs"));
@@ -2693,7 +2694,7 @@ window.TIANSHU_CLUES = [
     var dated=indices.filter(function(x){return !x.reason});
     var at=dated.length?Math.min.apply(null,dated.map(function(x){return x.quoteAt})):null;
     var retained=matchedCloseMarket(d);
-    if(!retained&&!indices.some(function(x){return x.val>0})&&!sectorsRaw.some(function(x){return x&&x.name&&num(x.pct)!=null})&&num(mood.upN)==null)return null;
+    if(!retained&&!turnoverDetails?.(d)&&!indices.some(function(x){return x.val>0})&&!sectorsRaw.some(function(x){return x&&x.name&&num(x.pct)!=null})&&num(mood.upN)==null)return null;
     sectorsRaw=sectorsRaw.filter(function(x){return x&&x.name});
     var tradeDate=nativeMarket.reviewDate(d.snapshotDay||dash.snapshotDay)||(at?dayAt(at):null);
     var closedDay=nativeMarket.closeSessionDay(d)||(trading===false?tradeDate:null);
@@ -2810,6 +2811,7 @@ window.TIANSHU_CLUES = [
   var API = {
     config: CFG,
     timeText: timeText,
+    turnoverFacts:function(state){return turnoverDetails?.(state)||""},
     closingFacts:function(state){
       return matchedCloseMarket(state)?nativeMarket.dailyMarketDetails(state):null;
     },
@@ -6675,18 +6677,26 @@ $("#apiCopyConfig").addEventListener("click",function(){
 function renderCloseFacts(){
   if(!isLive())return;
   var facts=TianShuAPI.closingFacts(_mkt.raw);
+  var turnover=chKey.fails?"":TianShuAPI.turnoverFacts(_mkt.raw);
   ["#donutLegend","#sentJudge"].forEach(function(selector){
     var anchor=$(selector),item=anchor.nextElementSibling;
     if(!item?.hasAttribute("data-close-facts"))item=null;
-    if(!facts){item?.remove();return}
+    if(!facts&&!turnover){item?.remove();return}
     if(!item){
       item=document.createElement("details");item.setAttribute("data-close-facts","");
       item.className="small muted";item.style.overflowWrap="anywhere";
       anchor.after(item);
     }
     var summary=document.createElement("summary");
-    summary.textContent=_mkt.raw.closeScan.day+" 收盘指数、样本范围与原始时点";
-    item.replaceChildren(summary,facts.cloneNode(true));
+    summary.textContent=facts?_mkt.raw.closeScan.day+" 收盘指数、样本范围与原始时点":_mkt.raw.exchangeListing.day+" 流通股本与换手率复算";
+    var expanded=item.querySelector("[data-bse-summary] details")?.open;
+    item.replaceChildren(summary);
+    if(facts)item.append(facts.cloneNode(true));
+    if(turnover){
+      item.insertAdjacentHTML("beforeend",turnover);
+      var pages=item.querySelector("[data-bse-summary] details");
+      if(pages&&expanded)pages.open=true;
+    }
   });
 }
 function renderSentiment(){
