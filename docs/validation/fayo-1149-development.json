@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 900,
-    "已完成开发、等待集成": 120,
+    "已完成开发及验证": 903,
+    "已完成开发、等待集成": 117,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 137,
     "外部条件阻断": 64
@@ -212,16 +212,13 @@
         "FN008",
         "FD233",
         "POOL01",
-        "POOL03",
         "POOL04",
         "POOL08",
         "POOL10",
-        "POOL11",
         "POOL17",
         "POOL18",
         "POOL19",
         "POOL20",
-        "POOL21",
         "POOL22",
         "MD29",
         "MD30",
@@ -351,7 +348,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 447,
+  "candidateVerified": 450,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -7938,8 +7935,9 @@
         "复核池03"
       ],
       "reviewProof": "fayo-1149-pool183.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-paths188.json",
+      "state": 1,
+      "basis": "竞价双身份双路径同批 16 只逐只开盘证据、评分缺项和排除核对。727 只未判定，不计作已排除。"
     },
     {
       "id": "POOL04",
@@ -8015,8 +8013,9 @@
         "复核池11"
       ],
       "reviewProof": "fayo-1149-scan-reasons.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-matches187.json",
+      "state": 1,
+      "basis": "两身份从目录与聚合页进入同一真实快照，共九页逐只核对 429 只行情、430 条命中依据及风险提示。排除与未判定分列，未认证全条件或实时确认。"
     },
     {
       "id": "POOL12",
@@ -8114,8 +8113,9 @@
         "复核池21"
       ],
       "reviewProof": "fayo-1149-preseal182.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-paths188.json",
+      "state": 1,
+      "basis": "封板前哨原批 36 只，首封前留档 6 只，21 条可见明细逐项核对风险，验证两个入口和查看端权限。结合原始首封时钟回执，仅确认留档展示。"
     },
     {
       "id": "POOL22",

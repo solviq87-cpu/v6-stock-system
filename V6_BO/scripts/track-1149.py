@@ -1949,8 +1949,46 @@ def build():
     fields['FD250']={'C03':'ok'}
     post185=['FD%03d'%i for i in range(253,259)]
     require(all('POST /api/wash-trend' in tasks[k]['独立验收对象'] for k in post185),'洗盘重算字段编号不符')
+    file187,d187=receipt('matches187')
+    v187=d187['paths']
+    require([(r['role'],r['width']) for r in v187]==[('edit',1440),('view',390)]
+            and all(v187[0][k]==v187[1][k] for k in ('snapshot','codes','digest','asOf','coverage'))
+            and all(x['source']=='ths' and x['quoteSource']=='tencent' and x['adjust']=='qfq'
+                    and x['historyReceivedAt']<=x['quoteAt']<=v187[0]['coverage']['stockSnapshotAt'] for x in d187['daily'])
+            and len(d187['daily'])==7 and {x['code'] for x in d187['daily'] if x['close']==x['preClose']
+                    and x['last']=='2026-12-18' and x['volume']>0}=={'600562','601619','603883'},'量化复权档或双身份快照不符')
+    for r in v187:
+        c187=r['coverage']
+        require(r['aggregate'] and r['directory'] and len(set(r['codes']))==r['count']==429
+                and r['pages']==[50]*8+[29] and r['signals']==430
+                and c187['stockSnapshotAt']<=r['asOf']<=r['at']<=c187['baseResearchUntil']
+                and c187['receivedRows']==5582 and c187['evaluated']==3011 and not c187['completeForScope']
+                and all(t in r['text'] for t in [r['snapshot'],c187['stockSnapshotVersion'],'已评估 3011 只',
+                    '规则排除 2567','日线校验未通过 4','条件5未参与判定','研究结果不代表即时交易信号'])
+                and all(t in r['example'] for t in ['风险与观察','未收盘日线价','条件2','条件6','非当前行情']),
+                '全部命中双路径、快照范围或风险说明缺失')
+    file188,d188=receipt('paths188')
+    editor188,seal188,viewer188,deny188=d188['paths']
+    require([(r['role'],r['route']) for r in d188['paths']]==[('edit','auction'),('edit','preseal'),
+            ('view','auction'),('view','preseal')] and deny188['denied'] and seal188['directory'] and seal188['aggregate']
+            and seal188['data']['sourceRecheckPending'] and seal188['data']['sealedN']==36 and seal188['data']['preN']==6
+            and seal188['data']['preRate']==16.7 and len(seal188['text'])==21
+            and all('首封记录' in v and '不代表可成交' in v and '原信号 日期未知' not in v for v in seal188['text'].values())
+            and sum('未确认提前发现' in v for v in seal188['text'].values())==15,'封板前哨原记录、提前发现排除或权限不符')
+    for r in (editor188,viewer188):
+        a188=r['data']
+        require(r['aggregate'] and r['directory'] and a188['stockSnapshotVersion']==v187[0]['coverage']['stockSnapshotVersion']
+                and set(r['text'])==set(editor188['text']) and len(r['text'])==a188['count']==a188['candidateCount']==16
+                and a188['auctionEvidence']['capturedAt']==1797816534830
+                and a188['screening']=={'policy':2004,'outside':1858,'unjudged':727}
+                and sum(a188['screening'].values())+16==a188['totalScanned']==4605 and not a188['completeForScope']
+                and all('非即时确认' in v and '评分依据不完整' in v and '未计分' in v and '风险与观察' in v
+                    and '板块「未知」未进入' not in v for v in r['text'].values()),'竞价双路径依据、排除和风险不符')
     batch={}
     for ids,file,reason in [
+        (['POOL03'],file188,'竞价双身份双路径同批 16 只逐只开盘证据、评分缺项和排除核对。727 只未判定，不计作已排除。'),
+        (['POOL21'],file188,'封板前哨原批 36 只，首封前留档 6 只，21 条可见明细逐项核对风险，验证两个入口和查看端权限。结合原始首封时钟回执，仅确认留档展示。'),
+        (['POOL11'],file187,'两身份从目录与聚合页进入同一真实快照，共九页逐只核对 429 只行情、430 条命中依据及风险提示。排除与未判定分列，未认证全条件或实时确认。'),
         (['FD250',*post185],file185,'洗盘原市场批次双宽主动重算和重新打开，核对实际日期、范围、冻结、保留、缺档和未判定分项。仅核对相应元数据，命中条目及数量仍未核验。'),
         (post184,file184,'同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。'),
         (['FN004','FD196','FD197','FD204',*post183],file183,'原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。'),

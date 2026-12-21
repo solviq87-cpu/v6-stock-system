@@ -66,7 +66,7 @@ function project(item) {
     profitRatio:profitKnown?item.profitRatio:null,profitRatioBasis:profitKnown?item.profitRatioBasis:null,
     receivedAt:finite(item.receivedAt),amountYuan:finite(item.amountYuan),volumeLots:finite(item.volumeLots),
     priceBasis:item.priceBasis==='unadjusted'?'unadjusted':null,
-    ...(item.historyScope==='previous-settled-session'&&['tx','em','ths'].includes(item.historySource)?
+    ...(['previous-settled-session','forming-session'].includes(item.historyScope)&&['tx','em','ths'].includes(item.historySource)?
       {historyScope:item.historyScope,historySource:item.historySource}:{}),
     historyStorage:['memory','disk'].includes(item.historyStorage)?item.historyStorage:null,
     historyReceivedAt:Number.isSafeInteger(item.historyReceivedAt)&&item.historyReceivedAt>0?item.historyReceivedAt:null,

@@ -235,12 +235,15 @@ export function stockCard(row,ctx,showBase=false) {
  const cause=row.sourceReviewOnly?null:limitReasonEvidence(row,row.reasonRaw||row.reason,day)||limitReasonEvidence(linked,linked?.reasonRaw,day)||
   (detail?.logic?{reason:detail.logic,reasonSource:'打板客同日梯队'}:null);
  const badge=observedBadge(row,detail),roleInfo=archived?null:sectorRoles(ctx.state,day).get(row.code);
- const matched=reasons(row),why=row.selectionWhy||matched.slice(0,3).join('；'),risk=row.selectionRisk;
+ const matched=reasons(row),why=row.selectionWhy||matched.slice(0,Array.isArray(row.hitIds)?6:3).join('；'),
+  risk=row.selectionRisk||(row.blocked===true?'已被风控拦截':row.riskLevel||null);
  const researchLabel=archived?'历史策略记录':row.pickSource==='V6 策略命中'?'策略研究精选':row.pickSource==='收盘观察精选'?'收盘研究候选':'研究记录（非正式决策）';
  const card=h('button',{type:'button',class:'fy-stock-card','data-code':row.code,'data-signal-card':'research','aria-label':'研究 '+symbolName(row),onClick:e=>ctx.selectStock(row.code,stockCardObservations.get(card),e.currentTarget)},
   h('div',{class:'fy-stock-head'},h('div',{},h('strong',{},symbolName(row)),h('span',{class:'fy-muted'},row.code),roleBadge(roleInfo)),badge?h('span',{class:'fy-score-ring'},badge.value,h('small',{},badge.caption==='评分'?'评分（非上涨概率）':badge.caption)):null),
   stockPriceReadout(row,ctx,showBase),h('small',{class:'fy-muted'},row.sector||row.industry||'板块未知'),
   h('small',{class:'fy-muted fy-signal-card-kind','data-pick-readout':row.pickSource||'research'},researchLabel+' · 非执行计划'),
+  row.historyScope==='forming-session'&&h('small',{class:'fy-muted','data-history-through':row.historyThrough},
+   '未收盘日线 '+row.historyThrough+' · '+row.historySource+' · 取得 '+dateTime(row.historyReceivedAt)),
   row.historyScope==='previous-settled-session'&&h('small',{class:'fy-muted','data-history-through':row.historyThrough},
    '历史日线截至 '+row.historyThrough+' · '+row.historySource+' · 取得 '+dateTime(row.historyReceivedAt)+' · 当日换手率倍数待核'),
   row.presealEvent&&h('small',{'data-preseal-event':row.code},presealEventText(row)),
@@ -258,7 +261,7 @@ export function stockCard(row,ctx,showBase=false) {
     '开盘观察 '+format(row.openingEvidence.price)+' 元 · '+row.openingEvidence.source+' · 原报价 '+dateTime(row.openingEvidence.quoteAt)+
     ' · 接收 '+dateTime(row.openingEvidence.receivedAt)+' · 非即时确认'),
   row.auctionPct!=null&&h('small',{class:'fy-muted'},'竞价涨幅 '+percent(row.auctionPct)),
-  row.at&&h('small',{class:'fy-muted'},'原信号 '+dateTime(row.at)),
+  !row.presealEvent&&row.at&&h('small',{class:'fy-muted'},'原信号 '+dateTime(row.at)),
   row.closeObservation&&h('small',{class:'fy-quote-time'},['独立收盘观察',row.poolDay,
    row.closeObservation.quoteSource||row.closeObservation.detailSource||'来源待核对',
    quoteAt(row.closeObservation)?dateTime(quoteAt(row.closeObservation)):'源时点未知',
@@ -1568,7 +1571,11 @@ export function renderOpportunities(route,ctx) {
      if(append)data=aggregateNextPage(matchReceipt,data);
     }
     const sameSnapshot=matches&&!append&&sameScan(matchReceipt,data);
-    const incoming=unique(rowsFrom(data.items||data)).map(row=>active[0]==='preseal'?{...row,presealEvent:true}:data.forwardTracking&&!row.forwardTracking?{...row,forwardTracking:data.forwardTracking}:row);
+    const incoming=unique(rowsFrom(data.items||data)).map(row=>active[0]==='preseal'?{
+     ...row,presealEvent:true,selectionWhy:presealEventText(row),
+     selectionRisk:(data.sourceRecheckPending?'保留记录待复核。':'')+
+      (row.priorAt?'首次封板早于或等于留档时间的记录不计入提前发现。':'没有可确认的首封前记录，不计入提前发现。')+'不代表可成交。'
+    }:data.forwardTracking&&!row.forwardTracking?{...row,forwardTracking:data.forwardTracking}:row);
     // A refresh of the immutable first page must not discard a user's later pages.
     const retainPages=!append&&sameSnapshot&&current.length>incoming.length;
     if(matches&&!retainPages)matchReceipt=data.ok===true?data:null;
@@ -1588,6 +1595,21 @@ export function renderOpportunities(route,ctx) {
    archiveState=archive.state;archiveDay=day;
    const outsideSession=archiveState!=='live'&&archiveState!=='same-session';
    summaryView.replaceChildren(...(outsideSession?[]:['cycle','timing','feedback','sectorView']).filter(key=>data[key]).map(key=>h('details',{class:'fy-details'},h('summary',{},({cycle:'短线周期',timing:'时机反馈',feedback:'历史反馈',sectorView:'板块结构'})[key]),renderEvidence(data[key]))));
+   if(!outsideSession&&['quant','matches'].includes(active[0])&&data.scanCoverage){
+    const c=data.scanCoverage;
+    const reconciled=reconciledQuantStages(c)&&c.evaluated===data.totalScanned;
+    const identity=typeof c.stockSnapshotVersion==='string'&&/^[a-f0-9]{64}$/.test(c.stockSnapshotVersion)?c.stockSnapshotVersion:null;
+    summaryView.append(h('details',{class:'fy-details','data-quant-coverage':active[0]},
+     h('summary',{},'六条件扫描依据与排除 · '+(reconciled?'已评估 '+c.evaluated+' 只':'分母待核对')),
+     h('p',{},'行情批次 '+(identity||'待核验')+' · 取得 '+dateTime(c.stockSnapshotAt)),
+     Number.isSafeInteger(c.baseResearchUntil)&&h('p',{},'本批基础研究有效至 '+dateTime(c.baseResearchUntil)+'，到期后仅供历史核对。'),
+     data.snapshotId&&h('p',{},'扫描快照 '+data.snapshotId+' · 计算 '+dateTime(data.asOf)),
+     reconciled&&h('p',{},'收到 '+c.receivedRows+' 行 · 规则排除 '+c.excludedByPolicy+' · 板块范围外 '+c.outsideBoard+
+      ' · 名册外 '+c.excludedOutsideListing+' · 缺日线 '+c.missingHistory+' · 日线校验未通过 '+c.invalidHistory),
+     reconciled&&h('p',{},'标识无效 '+c.invalidIdentifiers+' · 重复 '+c.duplicateRows+' · 代码冲突 '+c.ambiguousSymbols+' · 行情无效 '+c.invalidQuote),
+     h('p',{},matchScopeText(data)+'。研究结果不代表即时交易信号。'),
+     c.rule5==='not-evaluated'&&h('p',{},'板块热度证据不足，不能将条件5视为未命中。')));
+   }
    if(active[0]==='preseal'&&!outsideSession){
     const facts=presealFacts(data);
     summaryView.append(h('section',{class:'fy-panel fy-stack','data-preseal-day':data.day},

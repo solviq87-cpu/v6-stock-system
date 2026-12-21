@@ -15872,7 +15872,7 @@ async function quantPicksScan(opts = {}) {
 
       // 条件2：缩量上涨回调不破五日线
       if (conditions.shrink) {
-        hit.push({ id: 2, text: `条件2：缩量上涨·换手率倍数${turnoverRatio != null ? turnoverRatio : '-'}·收盘${last.close.toFixed(2)} 守五日线${ma5.toFixed(2)}` });
+        hit.push({ id: 2, text: `条件2：缩量上涨·换手率倍数${turnoverRatio != null ? turnoverRatio : '-'}·${previousOnly?'前一交易日收盘':session.trading?'未收盘日线价':'日线价'}${last.close.toFixed(2)} 守五日线${ma5.toFixed(2)}` });
       }
 
       // 条件3：涨幅3.1~7%+量比0.7~1.92+换手4.5~10%（jd 轮：去掉「七日内必须有涨停」，降低涨停票浓度）
@@ -15919,7 +15919,9 @@ async function quantPicksScan(opts = {}) {
           ...reviewSnapshotFields(s,k),
           ...(baseResearch?{quoteUse:'base-research-only',canTrade:false,canNotify:false}:{}),
           historyStorage:storage,historyReceivedAt:k.receivedAt??null,
-          ...(previousOnly?{historySource:k.src,historyScope:'previous-settled-session'}:{}),
+          ...(previousOnly?{historySource:k.src,historyScope:'previous-settled-session'}:
+            session.trading&&last.date===day&&['tx','em','ths'].includes(k.src)?
+              {historySource:k.src,historyScope:'forming-session'}:{}),
           code, name: s.name,
           price, pct, turnover, turnoverRatio, volRatio: qratio, historyThrough:last.date,
           chipVol: _chipVol,
@@ -16109,14 +16111,18 @@ async function auctionResonanceScan(opts = {}) {
     const roleOf = buildZTRoleMap();
 
     const candidates = [];
+    const screening={policy:0,unjudged:0,outside:0};
     for (const s of stocks) {
-      if (A.isJunkName(s.name)) continue;
-      if (capTooSmall(s)) continue;   // lj：全模块<40亿不选
+      if (A.isJunkName(s.name)||capTooSmall(s)){screening.policy++;continue;}
       const auc = aucMap.get(s.code);
-      const sector = sectorOfStock({ code: s.code, name: s.name }) || s.sector || '';
-      const inTopSector = topSectorNames.has(sector);
-      if (!auc && !inTopSector) continue;
-      if (!auc && Math.abs(+s.pct || 0) < 2) continue;
+      const resolved=sectorOfStock({code:s.code,name:s.name});
+      const sector=resolved&&resolved!=='未知'?resolved:s.sector||'';
+      if(!auc){
+        if(!Number.isFinite(s.pct)){screening.unjudged++;continue;}
+        if(Math.abs(s.pct)<2){screening.outside++;continue;}
+        if(!sector||sector==='未知'||!topSectorNames.size){screening.unjudged++;continue;}
+        if(!topSectorNames.has(sector)){screening.outside++;continue;}
+      }
       candidates.push({ stock: s, auc, sector });
     }
 
@@ -16134,7 +16140,7 @@ async function auctionResonanceScan(opts = {}) {
     if(!batchCurrent())return awaitingBatch();
     const scored = candidates.map(({ stock, auc, sector }) => {
       const code = stock.code, name = stock.name;
-      const sectorRow = (S.sectors || []).find(s => s.name === sector);
+      const sectorRow = sector&&sector!=='未知'&&(S.sectors || []).find(s => s.name === sector);
       const rank = sectorRow ? (sectorRank.get(sector) || 999) : 999;
 
       const secHist = day5.map(d => (hist[d] || []).find(h => h.name === sector) || null);
@@ -16159,7 +16165,7 @@ async function auctionResonanceScan(opts = {}) {
         else if (rank <= 10) { score += 6; reasons.push(`板块「${sector}」强度 TOP10`); }
         else { score += 2; reasons.push(`板块「${sector}」强度第 ${rank} 名`); }
       } else {
-        reasons.push(`板块「${sector}」未进入当前强度榜`);
+        reasons.push(!sector||sector==='未知'?'板块归属待核验':!sectorRank.size?'板块强度榜缺失':`板块「${sector}」未进入当前强度榜`);
       }
 
       if (inflow5d !== null) {
@@ -16227,7 +16233,10 @@ async function auctionResonanceScan(opts = {}) {
         trend: _sm.trend,
         trendText: _sm.trendText,
         reasons,
-        rank,
+        rank:sectorRow?rank:null,
+        ...(!sectorRow||inflow5d===null||drawdown3d===null?
+          {selectionRisk:'评分依据不完整，以下项目未计分：'+[!sectorRow&&'板块强度',inflow5d===null&&'近5日净流入',
+            drawdown3d===null&&'近3日回撤'].filter(Boolean).join('、')+'。仅供观察。'}:{}),
         inflow5d,
         drawdown3d: drawdown3d != null ? +(drawdown3d * 100).toFixed(1) : null,
         probToday,
@@ -16317,7 +16326,9 @@ async function auctionResonanceScan(opts = {}) {
       count: top.length,
       items: top,
       sectorView,
-      note: `【${boardLabel}】扫描 ${stocks.length} 只，候选 ${candidates.length} 只，展示 TOP ${top.length}；竞价分+板块强度+近5日净流入+近3日回撤综合评分。`+
+      screening,
+      ...(screening.unjudged?{completeForScope:false}:{}),
+      note: `【${boardLabel}】扫描 ${stocks.length} 只，候选 ${candidates.length} 只，展示 TOP ${top.length}；规则排除 ${screening.policy} 只，未达筛选条件 ${screening.outside} 只，缺少输入未判定 ${screening.unjudged} 只。评分仅计已取得的证据。`+
         (baseResearch?'板块视图按原始行情筛选未封板样本，仅供观察。':'板块视图（lf）：先看板块竞价强度，再取板块内未封板可买票。')
     };
     if(!batchCurrent())return awaitingBatch();
