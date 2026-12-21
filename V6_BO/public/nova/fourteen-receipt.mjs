@@ -9,11 +9,17 @@ const unique=rows=>Array.isArray(rows)&&rows.every(identity)&&new Set(rows.map(r
 const safe=x=>x&&![x.simulated,x.synthetic,x.mock,x.fixture,x.retracted,x.superseded].some(Boolean);
 const label={pass:'原判通过',fail:'原判排除',unknown:'未判定'};
 const state=i=>i.unknown?'缺数未判':i.ok?'命中':'未命中';
+// Native counts describe an independent research universe. Missing input
+// and undecided rows are disjoint and must never contribute to exclusions.
+export function ruleCoverage({candidates,evaluated,withoutInputs,undecided,count}){
+ if(![candidates,evaluated,withoutInputs,undecided,count].every(n)||
+    evaluated+withoutInputs!==candidates||undecided+count>evaluated)return null;
+ return {excluded:evaluated-undecided-count,pending:withoutInputs+undecided};
+}
 export function originalRules(p,now=Date.now()){
  if(!safe(p)||p.error||p.pending||p.ok===false||p.retrospective||!dated(p.date)||!stamp(p.evaluatedAt)||p.evaluatedAt>now||day(p.evaluatedAt)!==p.date||
     p.canTrade!==false||p.canNotify!==false||!unique(p.all)||!unique(p.items)||p.all.length>120||
-    ![p.evaluated,p.candidates,p.withoutInputs,p.undecided,p.count].every(n)||p.scanned!==p.evaluated||
-    p.evaluated+p.withoutInputs!==p.candidates||p.undecided+p.count>p.evaluated||p.all.length>p.evaluated)return null;
+    !ruleCoverage(p)||p.scanned!==p.evaluated||p.all.length>p.evaluated)return null;
  const seen={pass:0,fail:0,unknown:0};
  for(const r of p.all){
   if(!safe(r)||r.retrospective||r.canTrade===true||r.canNotify===true||r.evaluatorVersion!=='v6-fourteen-native-2'||r.tradeDate!==p.date||r.evaluatedAt!==p.evaluatedAt||

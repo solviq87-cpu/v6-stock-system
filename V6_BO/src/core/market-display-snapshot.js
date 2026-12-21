@@ -140,13 +140,19 @@ function populated(value) {
   }
   return value !== undefined && value !== null && value !== '' && value !== 0;
 }
-// computeMyRules keeps at most 30 evaluations, separately from the passing
-// stocks. A completed batch can have no passes, including undecided samples.
+// Original archives retain 30 evaluations. The current producer keeps 120.
+// Accept only a full retained window of either format, not arbitrary prefixes.
 function evaluatedRulesZero(r,day,now){
   if(!day||r?.count!==0||!Array.isArray(r.items)||r.items.length||adverseEnvelope(r)||
      r.error||r.pending||r.ok===false||r.retrospective||normalizedDay(r.date)!==day||
      dayOf(r.evaluatedAt)!==day||r.evaluatedAt>now||!Number.isSafeInteger(r.scanned)||
-     r.scanned<=0||r.evaluated!==r.scanned||!dense(r.all)||r.all.length!==Math.min(r.evaluated,30))return false;
+     r.scanned<=0||r.evaluated!==r.scanned||!dense(r.all)||![30,120].some(limit=>r.all.length===Math.min(r.evaluated,limit)))return false;
+  if(r.candidates!=null||r.withoutInputs!=null||r.undecided!=null){
+    const unknown=r.all.filter(x=>x?.verdict==='unknown').length;
+    if(![r.candidates,r.withoutInputs,r.undecided].every(v=>Number.isSafeInteger(v)&&v>=0)||
+       r.candidates!==r.evaluated+r.withoutInputs||r.undecided<unknown||
+       r.undecided>unknown+r.evaluated-r.all.length)return false;
+  }
   const codes=new Set();
   for(const row of r.all){
     if(!row||typeof row.code!=='string'||!/^\d{6}$/.test(row.code)||codes.has(row.code)||
@@ -267,9 +273,13 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
     const clearRules=newerRules&&evaluatedRulesZero(rules,sourceDay,now);
     // Neither an incomplete empty response nor an older positive result can
     // supersede a confirmed publication. Closed sessions remain frozen.
-    const replaceZero=priorZero&&newerRules&&Number.isSafeInteger(rules.count)&&rules.count>0&&
-      dense(rules.items)&&rules.items.length>0&&!adverseEnvelope(rules)&&!rules.error&&!rules.pending&&rules.ok!==false;
-    const keepRules=!clearRules&&(priorZero&&!replaceZero||rules?.count===0&&populated(priorRules));
+    const newerHits=newerRules&&Number.isSafeInteger(rules.count)&&rules.count>0&&
+      dense(rules.items)&&rules.items.length===Math.min(rules.count,12)&&
+      !adverseEnvelope(rules)&&!rules.error&&!rules.pending&&!rules.retrospective&&rules.ok!==false;
+    const replaceZero=priorZero&&newerHits;
+    const datedPrior=populated(priorRules)&&dayOf(priorRules.evaluatedAt)===sourceDay;
+    const keepRules=!clearRules&&(priorZero&&!replaceZero||datedPrior&&!newerHits||
+      rules?.count===0&&populated(priorRules));
     const fillClosed=saved?.day===sourceDay&&MARKET_FIELDS.some(key=>!(key==='candidatePool'&&saved.candidateProof?.published===0)&&
       !(key==='myrules'&&priorZero)&&!populated(saved.fields[key])&&populated(state[key]));
     // A newer validated provider session may recover after close or on a non-trading day.
@@ -296,7 +306,9 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
       }
       if(clearRules){
         fields.myrules=safe(rules);fieldDays.myrules=sourceDay;
-        if(!priorZero)cleared=true;
+        // A newer inconclusive zero can have different missing inputs even
+        // when the pass count is unchanged. Persist its original clock.
+        cleared=true;
       }else if(replaceZero)cleared=true;
       for(const key of MARKET_FIELDS) if((replaceCurrent || !populated(fields[key])) && (populated(state[key]) || !(key in fields))) {
         if(key==='myrules'&&(clearRules||keepRules))continue;

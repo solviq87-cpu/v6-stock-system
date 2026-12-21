@@ -8825,6 +8825,7 @@
       "references": [
         "架构8"
       ],
+      "reviewProof": "fayo-1149-rule224.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -9169,6 +9170,7 @@
     {
       "id": "STR01",
       "signed": false,
+      "reviewProof": "fayo-1149-rule224.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },

@@ -1,3 +1,4 @@
+import {ruleCoverage} from './fourteen-receipt.mjs';
 import {riskCloseCoverageFacts} from './risk-audit.mjs';
 import {bindScan,matchedCloseMarket} from './close-scan-panel.mjs';
 import {scanScoreLines} from './scan-score-readout.mjs';
@@ -71,24 +72,33 @@ export function referenceStats(ctx){
 }
 function publishedFourteen(r,readAt){
  if(r==null)return null;
+ const coverage=ruleCoverage({...r,count:r.reported});
+ const unresolved=r.unresolved;
  const count=x=>Number.isSafeInteger(x)&&x>=0;
  if(r.source!=='myrules'||r.strategy!=='rule14'||r.evaluatorVersion!=='v6-fourteen-native-2'||
     r.canTrade!==false||r.canNotify!==false||r.canTrain!==false||
     ![r.evaluatedAt,readAt,r.candidates,r.evaluated,r.withoutInputs,r.reported,r.retained,r.undecided,r.minHits].every(count)||
     r.minHits<1||r.minHits>14||r.evaluatedAt>readAt||readAt>Date.now()||r.evaluatedAt>=8e15||
     new Date(r.evaluatedAt+28800000).toISOString().slice(0,10)!==r.day||
-    r.candidates!==r.evaluated+r.withoutInputs||r.reported+r.undecided>r.evaluated||
+    !coverage||
     !r.retained||r.retained>Math.min(120,r.evaluated)||!Array.isArray(r.passed)||
     r.passed.length>Math.min(r.retained,r.reported)||r.reported-r.passed.length>r.evaluated-r.retained||
     r.passed.some(x=>typeof x?.code!=='string'||!/^\d{6}$/.test(x.code)||!count(x.hits)||!count(x.known)||
       x.hits<r.minHits||x.hits>x.known||x.known>14)||new Set(r.passed.map(x=>x.code)).size!==r.passed.length)
    return note('十四条件原批次无法核对，已隐藏该批统计。');
+ if(unresolved!=null&&(!Array.isArray(unresolved)||unresolved.length>r.undecided||
+    unresolved.length+r.passed.length>r.retained||r.retained-unresolved.length-r.passed.length>coverage.excluded||
+    unresolved.some(x=>typeof x?.code!=='string'||!/^\d{6}$/.test(x.code)||!Array.isArray(x.missing)||
+      !x.missing.length||x.missing.some((v,i)=>!count(v)||v<1||v>14||i>0&&v<=x.missing[i-1]))||
+    new Set([...unresolved,...r.passed].map(x=>x.code)).size!==unresolved.length+r.passed.length))
+   return note('十四条件未判定明细与原批次不一致，已隐藏该批统计。');
  return h('details',{class:'fy-details','data-rule-publication':r.day},
-  h('summary',{},'十四条件独立研究批次 · '+r.day+' · 逐股核对通过 '+r.passed.length+' 只'),
+  h('summary',{},'十四条件独立研究批次 · '+r.day+' · 逐股核对通过 '+r.passed.length+' 只 · 待核 '+coverage.pending+' 只'),
   facts([['原始计算',dateTime(r.evaluatedAt)],['原始候选',r.candidates],['缺输入',r.withoutInputs],
-   ['已评估',r.evaluated],['原判通过',r.reported],['未判定',r.undecided],['留存明细',r.retained],
+   ['已评估',r.evaluated],['原判通过',r.reported],['原判排除',coverage.excluded],['未判定',r.undecided],['留存明细',r.retained],
    ['未留存明细',r.evaluated-r.retained],['最低命中项数',r.minHits],['计算版本',r.evaluatorVersion]]),
-  note('此批独立于精选池。仅列原判通过且保留逐项证据的证券，不用于即时确认、收益或训练。'),
+  note('此批独立于精选池。缺输入和评估未判定均不计入排除。仅列保留明细，不用于即时确认、收益或训练。'),
+  ...(unresolved||[]).map(x=>h('p',{'data-rule-unresolved':x.code},x.code+' · 未判定 · 缺条件 '+x.missing.join('、'))),
   ...r.passed.map(x=>h('p',{'data-rule-pass':x.code},x.code+' · 命中 '+x.hits+' / 可判 '+x.known)),
   h('a',{href:'/nova/index.html#/opportunities/conditions'},'打开十四条件，按计算时间核对原始判据'));
 }

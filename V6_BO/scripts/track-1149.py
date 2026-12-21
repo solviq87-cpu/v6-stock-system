@@ -2265,6 +2265,15 @@ def build():
         require(item215['hits']==sum(' · 命中 · ' in line for line in lines215)
                 and item215['known']==sum(' · 缺数未判 · ' not in line for line in lines215),
                 'RT052 原判分子或可判分母与原明细不一致')
+    file224,d224=receipt('rule224')
+    require(d224['sha256']=='c7c3f5c860a68a37a290c6b61ef2973c1cbb3179137c34b3e59f9b89bd55047a'
+        and d224['live'] is False and d224['anonymousDenied'] and d224['pushCalls']==0 and d224['poolAttribution'] is None
+        and d224['paths']==[dict(role=r,width=w,verified=0,unresolved=1,pending=59,excluded=0,items=14)
+                            for r,w in [('edit',1440),('view',390)]]
+        and d224['publication']==dict(source='myrules',strategy='rule14',evaluatorVersion='v6-fourteen-native-2',
+            day='2026-12-21',evaluatedAt=1797832765956,minHits=6,candidates=59,withoutInputs=58,evaluated=1,
+            undecided=1,reported=0,retained=1,passed=[],unresolved=[dict(code='002583',missing=[6,7,8,12,14])],
+            canTrade=False,canNotify=False,canTrain=False),'十四条件缺数不得判为排除或归入精选池')
     file199,d199=receipt('auction199')
     counts199={r['code']:len((r['ticks'] or {}).get('bars',[])) for r in d199['rows']}
     require(d199['total']==43 and not d199['finalOutcomeVerified'] and sorted(counts199.values())==[0,9,9]+[11]*8
@@ -3028,6 +3037,7 @@ def build():
                     for r in failure90['rows']),'板块来源异常和归档读取未分列')
     partial['FN082']=failure_file
     partial['FN081']=directory_read_file
+    partial.update(dict.fromkeys(['SYS06','STR01'],file224))
     partial['RT082']=file153
     partial.update(dict.fromkeys(['C34','RT041','RT097','RT098'],recover_file))
     partial.update(dict.fromkeys(['RT003','RT019','RT049'],action_file))

@@ -1,7 +1,7 @@
 // Read only the original producer's dated observations. Never promote a
 // historical price, a missing quote clock or a partial list into a live row.
 import {h,dateTime} from './ui.js';
-import {originalRules,n,stamp,day,dated,text,unique,safe,label,state} from './fourteen-receipt.mjs';
+import {originalRules,ruleCoverage,n,stamp,day,dated,text,unique,safe,label,state} from './fourteen-receipt.mjs';
 export {originalRules};
 const pos=x=>Number.isFinite(x)&&x>0;
 const provider=s=>({tx:'腾讯',em:'东方财富',ths:'同花顺'})[s]||s;
@@ -33,10 +33,12 @@ export function originalMovement(p,now=Date.now()){
 function rulesDetail(p){
  const records=originalRules(p);
  if(!records)return h('p',{},'十四条件原始明细待核验，不能确认逐条判据。');
+ const coverage=ruleCoverage(p);
  const panel=h('details',{class:'fy-details','data-original-rules':p.date},
   h('summary',{},'十四条件原始判据 · 已评估 '+p.evaluated+' 只 · 留存明细 '+records.size+' 只'),
   h('p',{},p.date+' · 候选 '+p.candidates+' 只 · 缺输入 '+p.withoutInputs+' 只 · 原判通过 '+p.count+
     ' 只 · 未判定 '+p.undecided+' 只 · 入选卡片展示 '+p.items.length+' 只'),
+  h('p',{'data-rule-coverage':p.date},'原判排除 '+coverage.excluded+' 只 · 待核 '+coverage.pending+' 只（缺输入与评估未判定）'),
   h('p',{},'计算 '+dateTime(p.evaluatedAt)+' · 未留存明细 '+(p.evaluated-records.size)+' 只。原判仅供研究，缺数不计为未命中。'));
  for(const r of records.values()){
   panel.append(h('details',{class:'fy-details','data-rule-stock':r.code},
