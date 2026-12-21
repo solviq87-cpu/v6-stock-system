@@ -483,7 +483,7 @@ function v6GetOfflineOrders() {
 
 const { buildReferenceStrategyStats: V6ReferenceStrategyStats } = require('./src/ui/reference-strategy-stats');
 const { classifyObservedMarket: V6ClassifyObservedMarket } = require('./src/core/observed-market-regime');
-const { fetchEastmoneyBreadth: V6FetchEastmoneyBreadth } = require('./src/core/eastmoney-market-snapshot');
+const V6FetchEastmoneyBreadth = require('./src/core/eastmoney-market-snapshot').createDefaultBreadthReader();
 const { validateUpload: V6ValidateResearchUpload, validateLedgerUpload: V6ValidateLedgerUpload } = require('./src/strategy/research-upload-validator');
 const { adaptCachedKline: V6AdaptCache, adaptMemoryResearch: V6MemoryResearch } = require('./src/strategy/cached-kline-adapter');
 const V6DiskCache = require('./src/strategy/persistent-research-cache');

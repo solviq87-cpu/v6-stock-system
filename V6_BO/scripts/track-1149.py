@@ -3233,6 +3233,16 @@ def build():
             status, reason = 0, 'C15 原页面证据及临时实例真实双角色 POST、拒绝和回读'
         elif k in fields and all(x == 'ok' for x in fields[k].values()):
             status, reason = 0, '全部关联卡片字段严格符合'
+        elif k=='RT071':
+            filename,attempt=receipt('breadth-retry')
+            require(attempt['anonymousDenied'] and attempt['viewerDenied'] and attempt['notifications']==0
+                    and attempt['invalidScope']==attempt['invalidBody']==400 and attempt['method']==405
+                    and attempt['retryHttp']==200 and 'no-store' in attempt['cacheControl']
+                    and not attempt['providerAvailable'] and attempt['provider']['sourceFailed']=='eastmoney-breadth'
+                    and attempt['isolatedTest']['revokedHttp']==403
+                    and attempt['isolatedTest']['upstreamCallsBeforeRetry']==1,'市场宽度断网、权限或并发回执不符')
+            entry['reviewProof']=filename
+            status, reason = 1, '固定范围并发读合并、撤权隔离、断网清旧与重试已核。真实源未取得，待集成复验有效原始分页。'
         elif k=='RT103':
             probe_receipt=json.loads((DOCS/'fayo-1149-cross-session.json').read_text(encoding='utf8'))['privateProbe']
             require(set(probe_receipt['denialMatrix'])=={'anonymous','viewer','expired','declined','override','unconfigured'}

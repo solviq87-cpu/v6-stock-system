@@ -156,4 +156,13 @@ async function fetchEastmoneyBreadth(options={}){
   recentStructure:summarizeRecentStructure(snapshot,options.minCoverage??0.8),
   breadth:analyzeMarketBreadth(snapshot,{asOf:options.now??Date.now(),minCoverage:options.minCoverage??0.8})};
 }
-module.exports={parsePage,toStock,fetchEastmoneySnapshot,fetchEastmoneyBreadth};
+// Only POST /research/eastmoney-breadth has this fixed universe. Share the
+// in-flight public read, never an HTTP response, session or settled snapshot.
+function createDefaultBreadthReader(load=fetchEastmoneyBreadth){
+ let pending=null;
+ return function read(){
+  if(!pending)pending=Promise.resolve().then(()=>load()).finally(()=>{pending=null;});
+  return pending;
+ };
+}
+module.exports={createDefaultBreadthReader,parsePage,toStock,fetchEastmoneySnapshot,fetchEastmoneyBreadth};
