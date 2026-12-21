@@ -110,8 +110,40 @@ def export(out):
     meta = {r['编号']:r for r in originals}
     external = {r['id']:r for r in json.loads(read('fayo-1149-external-conditions.json'))['rows']}
     require(tasks.keys()==meta.keys() and len(meta)==len(originals)==len(ledger['tasks'])==1229, '原编号范围异常')
-    require(sum(t['signed'] for t in tasks.values())==453, '签收数异常')
+    decisions={}
+    for name,expected in ledger['signoffBatches'].items():
+        raw=read(name)
+        require(hashlib.sha256(raw).hexdigest()==expected,'签收批次摘要错误')
+        batch=json.loads(raw)
+        for key,digest in batch['evidenceSHA256'].items():
+            require(hashlib.sha256(read(key)).hexdigest()==digest,'签收证据变化 '+key)
+        for row in batch['items']:
+            k=row['id']
+            require(k not in decisions and tasks[k].get('signoff')==name and tasks[k]['signed']
+                    and tasks[k]['state']==1 and meta[k]['独立验收对象']==row['subject'],'签收记录不匹配 '+k)
+            decisions[k]=[k,batch['batch'],row['group'],row['subject'],row['decision'],row['finding'],
+                row.get('exception',''),batch['reviewedAt'],batch['reviewer'],batch['authorization'],
+                batch['reviewedCommit'],name,'、'.join(row['evidence'])]
+    require(sum(t['signed'] for t in tasks.values())==ledger['signed']==453+len(decisions), '签收数异常')
+    save('formal-signoffs.csv','原编号|批次|组别|验收对象|决定|依据|例外|签收时刻|执行者|授权|核对版本|批次文件|证据',decisions.values())
     require({k for k,t in tasks.items() if t['state']==5}==external.keys(), '外部阻断不一致')
+
+    # Keep the old review as a historical snapshot and filter it by current status.
+    prior={r['编号']:r for r in csv.DictReader(io.StringIO(read('fayo-1149-acceptance-01.csv').decode('utf-8-sig')))}
+    review=[]
+    for k,t in tasks.items():
+        if t['signed'] or t['state']!=1:
+            continue
+        old=prior.get(k,{})
+        gap=old.get('首要结论','待核对当前证据')
+        if gap=='已满足正式签收条件':
+            gap='待复核'
+        proof='、'.join(dict.fromkeys(v for field,v in t.items() if field.lower().endswith('proof') and isinstance(v,str)))
+        review.append([k,meta[k]['执行模块'],meta[k]['独立验收对象'],gap,
+                       old.get('评审依据或下一动作','按原验收对象逐项核实'),proof,t['basis']])
+    require(len(review)==ledger['candidateVerified'],'候选范围错误')
+    save('candidate-review.csv','原编号|模块|原验收对象|上次评审首要缺口|上次建议|当前证据|当前开发依据',
+         sorted(review,key=lambda r:(r[1],r[3],r[0])))
 
     def status(k):
         return ledger['states'][str(tasks[k]['state'])]
@@ -135,6 +167,8 @@ def export(out):
         elif line.startswith(DOCS):
             evidence_commits.setdefault(line[len(DOCS):],commit)
     def followup(k,t,source,ex):
+        if k in decisions:
+            return decisions[k][5],'关联功能变更或反馈问题后'
         if t['signed']:
             return '原正式签收保留','关联功能变更后'
         if t['state']==1:
@@ -164,7 +198,7 @@ def export(out):
     for k,t in tasks.items():
         source, ex = meta[k], external.get(k,{})
         obj, proof, other = source['独立验收对象'], t.get('proof',''), t.get('reviewProof','')
-        rows.append([k,source['执行模块'],obj,status(k),'是' if t['signed'] else '否',t['basis'],
+        rows.append([k,source['执行模块'],obj,('正式签收' if t['signed'] else '候选完成' if t['state']==1 else status(k)),'是' if t['signed'] else '否',t['basis'],
                      proof or source['代码或证据入口'],t.get('read',''),
                      json.dumps(t['fields'],ensure_ascii=False) if 'fields' in t else '',other,
                      ex.get('outstanding',''),ex.get('requiredAuthorization',''),sha,
@@ -185,7 +219,7 @@ def export(out):
     require(len(routes)==68 and sum(r[2]=='已读取' for r in routes)==ledger['totals']['read'], '接口分母或读取不符')
     require(len(fields)==sum(r[4] for r in cards)==297 and sum(r[3]=='ok' for r in fields)==ledger['totals']['exactFields'],
             '字段位置或结果不符')
-    save('FAYO-1149.csv','原编号|模块|原验收对象|候选状态|原正式签收|候选依据|本次或既有核对|接口读取|字段逐卡结果|补充核验|仍需外部条件|授权或资料|候选提交|原归并引用|原要求定位|复核缺口|证据入库提交与时间|依赖或已核依据|下一复验窗口',rows)
+    save('FAYO-1149.csv','原编号|模块|原验收对象|当前互斥状态|正式签收|候选依据|本次或既有核对|接口读取|字段逐卡结果|补充核验|仍需外部条件|授权或资料|候选提交|原归并引用|原要求定位|复核缺口|证据入库提交与时间|依赖或已核依据|下一复验窗口',rows)
     save('40-cards.csv','卡片|原要求|整卡候选状态|严格符合|关联字段位置|未符合编号与状态|补充证据|签收',cards)
     save('297-fields.csv','卡片|原编号|原契约|逐卡实测|符合|证据文件|补充证据',sorted(fields))
     save('68-routes.csv','原编号|原接口|累计读取|候选业务状态|证据文件|补充证据',routes)
@@ -211,7 +245,7 @@ def export(out):
         for path in git('ls-tree','--name-only',sha+':'+DOCS.rstrip('/')).decode().splitlines():
             if path.startswith('fayo-1149-') and path.endswith('.json'):
                 z.writestr('evidence/'+path,read(path))
-        z.writestr('README.txt',f'#1149 {sha}\n正式签收 453。候选数字跨批累计，未执行最终整体验收。\n'
+        z.writestr('README.txt',f'#1149 {sha}\n正式签收 {ledger["signed"]}，候选完成 {ledger["candidateVerified"]}。新增签收见 formal-signoffs.csv。候选数字跨批累计，未执行最终整体验收。\n'
                    '126-sources.csv 逐项保留原覆盖和缺口。历史样本、部分原件、失败与未知分列。未认证持续可用、授权或独立性。\n'
                    '证据入库提交与时间为仓库记录时间，数据首次可知时间以原始回执为准。复验窗口不增加预约或签收。\n'
                    '原表 452 项加 908 条当日输入，扣除 34 条复用和 97 条重复引用，净计 1229 项。'

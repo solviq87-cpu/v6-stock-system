@@ -1,8 +1,19 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 453,
+  "signed": 494,
   "total": 1229,
+  "signoffBatches": {
+    "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
+  },
+  "exclusiveCounts": {
+    "正式签收": 494,
+    "候选完成": 444,
+    "已完成开发、等待集成": 101,
+    "已完成开发、等待交易时段验证": 8,
+    "仍需实际开发": 118,
+    "外部条件阻断": 64
+  },
   "states": {
     "1": "已完成开发及验证",
     "2": "已完成开发、等待集成",
@@ -604,7 +615,7 @@
       ]
     }
   },
-  "candidateVerified": 485,
+  "candidateVerified": 444,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -4266,17 +4277,19 @@
     },
     {
       "id": "FN048",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-settings-readback.json",
       "state": 1,
-      "basis": "双宽编辑界面读取当前在线设备、未绑定标识和收件箱，空同步和损坏仅临时实例演练，未发布"
+      "basis": "双宽编辑界面读取当前在线设备、未绑定标识和收件箱，空同步和损坏仅临时实例演练，未发布",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FN049",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-settings-readback.json",
       "state": 1,
-      "basis": "双宽编辑界面读取当前在线设备、未绑定标识和收件箱，空同步和损坏仅临时实例演练，未发布"
+      "basis": "双宽编辑界面读取当前在线设备、未绑定标识和收件箱，空同步和损坏仅临时实例演练，未发布",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FN050",
@@ -4329,31 +4342,35 @@
     },
     {
       "id": "FN057",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access-workflow.json",
       "state": 1,
-      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递"
+      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FN058",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access-workflow.json",
       "state": 1,
-      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递"
+      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FN059",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access-workflow.json",
       "state": 1,
-      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递"
+      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FN060",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access-workflow.json",
       "state": 1,
-      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递"
+      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FN061",
@@ -4397,24 +4414,27 @@
     },
     {
       "id": "FN067",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access-workflow.json",
       "state": 1,
-      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递"
+      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FN068",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access-workflow.json",
       "state": 1,
-      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递"
+      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FN069",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access-workflow.json",
       "state": 1,
-      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递"
+      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FN070",
@@ -4425,10 +4445,11 @@
     },
     {
       "id": "FN071",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access-workflow.json",
       "state": 1,
-      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递"
+      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FN072",
@@ -5336,59 +5357,66 @@
     },
     {
       "id": "FD059",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-market-close.json",
       "state": 1,
       "basis": "C15 原页面证据及临时实例真实双角色 POST、拒绝和回读",
-      "pendingPageProof": "fayo-1149-pending-fields.json"
+      "pendingPageProof": "fayo-1149-pending-fields.json",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FD060",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-market-close.json",
       "state": 1,
       "basis": "C15 原页面证据及临时实例真实双角色 POST、拒绝和回读",
-      "pendingPageProof": "fayo-1149-pending-fields.json"
+      "pendingPageProof": "fayo-1149-pending-fields.json",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FD061",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-market-close.json",
       "state": 1,
       "basis": "C15 原页面证据及临时实例真实双角色 POST、拒绝和回读",
-      "pendingPageProof": "fayo-1149-pending-fields.json"
+      "pendingPageProof": "fayo-1149-pending-fields.json",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FD062",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-market-close.json",
       "state": 1,
       "basis": "C15 原页面证据及临时实例真实双角色 POST、拒绝和回读",
-      "pendingPageProof": "fayo-1149-pending-fields.json"
+      "pendingPageProof": "fayo-1149-pending-fields.json",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FD063",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-market-close.json",
       "state": 1,
       "basis": "C15 原页面证据及临时实例真实双角色 POST、拒绝和回读",
-      "pendingPageProof": "fayo-1149-pending-fields.json"
+      "pendingPageProof": "fayo-1149-pending-fields.json",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FD064",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-market-close.json",
       "state": 1,
       "basis": "C15 原页面证据及临时实例真实双角色 POST、拒绝和回读",
-      "pendingPageProof": "fayo-1149-pending-fields.json"
+      "pendingPageProof": "fayo-1149-pending-fields.json",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FD065",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-market-close.json",
       "state": 1,
       "basis": "C15 原页面证据及临时实例真实双角色 POST、拒绝和回读",
-      "pendingPageProof": "fayo-1149-pending-fields.json"
+      "pendingPageProof": "fayo-1149-pending-fields.json",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FD066",
@@ -5491,36 +5519,39 @@
     },
     {
       "id": "FD080",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-devices.json",
       "fields": {
         "C15": "ok"
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
-      "devicePageProof": "fayo-1149-device-fields.json"
+      "devicePageProof": "fayo-1149-device-fields.json",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FD081",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-devices.json",
       "fields": {
         "C15": "ok"
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
-      "devicePageProof": "fayo-1149-device-fields.json"
+      "devicePageProof": "fayo-1149-device-fields.json",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FD082",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-devices.json",
       "fields": {
         "C15": "ok"
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
-      "devicePageProof": "fayo-1149-device-fields.json"
+      "devicePageProof": "fayo-1149-device-fields.json",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FD083",
@@ -5535,14 +5566,15 @@
     },
     {
       "id": "FD084",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-devices.json",
       "fields": {
         "C15": "ok"
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
-      "devicePageProof": "fayo-1149-device-fields.json"
+      "devicePageProof": "fayo-1149-device-fields.json",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FD085",
@@ -6216,7 +6248,7 @@
     },
     {
       "id": "FD148",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-margin175.json",
       "proof": "fayo-1149-margin-entry.json",
       "fields": {
@@ -6232,7 +6264,8 @@
         "C02 ok-null",
         "C17 ok-null",
         "C38 ok-null"
-      ]
+      ],
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "FD149",
@@ -7453,10 +7486,11 @@
     },
     {
       "id": "RT005",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-recovery-access.json",
       "state": 1,
-      "basis": "临时账户匿名及只读拒绝、拒绝后签码、短标识保护、撤权重放及独立回读"
+      "basis": "临时账户匿名及只读拒绝、拒绝后签码、短标识保护、撤权重放及独立回读",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "RT006",
@@ -7604,7 +7638,7 @@
     },
     {
       "id": "RT024",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-fusion217.json",
       "proof": "fayo-1149-read-recovery.json",
       "read": "回包未通过",
@@ -7612,7 +7646,8 @@
       "basis": "仅路由权限及异常边界。原角色、拒绝、断网重试恢复及受监测存储不变已核，原卡业务缺口保留",
       "checks": [
         "回包未通过"
-      ]
+      ],
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "RT025",
@@ -7690,10 +7725,11 @@
     },
     {
       "id": "RT035",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-recovery-access.json",
       "state": 1,
-      "basis": "临时账户匿名及只读拒绝、拒绝后签码、短标识保护、撤权重放及独立回读"
+      "basis": "临时账户匿名及只读拒绝、拒绝后签码、短标识保护、撤权重放及独立回读",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "RT036",
@@ -7827,7 +7863,7 @@
     },
     {
       "id": "RT052",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-rule215.json",
       "proof": "fayo-1149-read-recovery.json",
       "read": "回包未通过",
@@ -7835,7 +7871,8 @@
       "basis": "仅路由权限及异常边界。原角色、拒绝、断网重试恢复及受监测存储不变已核，原卡业务缺口保留",
       "checks": [
         "回包未通过"
-      ]
+      ],
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "RT053",
@@ -7999,14 +8036,15 @@
     },
     {
       "id": "RT074",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-workbook-import.json",
       "state": 1,
-      "basis": "真实历史双工作表导入，双身份拒绝、方法、格式、大小、工作表异常及断线恢复核对"
+      "basis": "真实历史双工作表导入，双身份拒绝、方法、格式、大小、工作表异常及断线恢复核对",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "RT075",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-runtime218.json",
       "proof": "fayo-1149-read-recovery.json",
       "read": "回包未通过",
@@ -8014,7 +8052,8 @@
       "basis": "仅路由权限及异常边界。原角色、拒绝、断网重试恢复及受监测存储不变已核，原卡业务缺口保留",
       "checks": [
         "回包未通过"
-      ]
+      ],
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "RT076",
@@ -8132,7 +8171,7 @@
     },
     {
       "id": "RT091",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-reader219.json",
       "proof": "fayo-1149-read-recovery.json",
       "read": "回包未通过",
@@ -8141,7 +8180,8 @@
       "checks": [
         "回包未通过"
       ],
-      "isolatedDeclaredEntryProof": "fayo-1149-declared-entry.json"
+      "isolatedDeclaredEntryProof": "fayo-1149-declared-entry.json",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "RT092",
@@ -9223,13 +9263,14 @@
     },
     {
       "id": "SYS05",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构7"
       ],
       "proof": "fayo-1149-parameters.json",
       "state": 1,
-      "basis": "腾讯双股同输入独立提交，原五策略参数、版本及14条规则逐项核实。两次筛选结果相同，切换配置后在新进程按批次导出原参数。仅研究"
+      "basis": "腾讯双股同输入独立提交，原五策略参数、版本及14条规则逐项核实。两次筛选结果相同，切换配置后在新进程按批次导出原参数。仅研究",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "SYS06",
@@ -9322,10 +9363,11 @@
     },
     {
       "id": "SYS15",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-diagnostic-journal.json",
       "state": 1,
-      "basis": "主服务日志统一脱敏，前端诊断按容量和期限轮换，隔离页面实测写入失败、恢复与留存。保留故障位置，页面仅回读汇总。"
+      "basis": "主服务日志统一脱敏，前端诊断按容量和期限轮换，隔离页面实测写入失败、恢复与留存。保留故障位置，页面仅回读汇总。",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "SYS16",
@@ -9349,23 +9391,25 @@
     },
     {
       "id": "SYS18",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构12"
       ],
       "proof": "fayo-1149-restored-devices.json",
       "state": 1,
-      "basis": "临时配置、访问授权和通知档案三轮定时加密，逐份校验后留二，最新包空目录恢复，未开启线上任务"
+      "basis": "临时配置、访问授权和通知档案三轮定时加密，逐份校验后留二，最新包空目录恢复，未开启线上任务",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "SYS19",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构12"
       ],
       "proof": "fayo-1149-restored-devices.json",
       "state": 1,
-      "basis": "临时账户配置与两身份设备加密备份、空目录恢复、独立进程登录，旧短会话失效，私有接口观看端拒绝"
+      "basis": "临时账户配置与两身份设备加密备份、空目录恢复、独立进程登录，旧短会话失效，私有接口观看端拒绝",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "SYS20",
@@ -9415,27 +9459,30 @@
     },
     {
       "id": "SYS25",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构13"
       ],
       "proof": "fayo-1149-device-isolation.json",
       "state": 1,
-      "basis": "临时账户同出口三会话实操，两申请独立审批，非法身份、缺决策与短标识均拒绝，单台撤权后另两台仍有效"
+      "basis": "临时账户同出口三会话实操，两申请独立审批，非法身份、缺决策与短标识均拒绝，单台撤权后另两台仍有效",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "SYS26",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-device-isolation.json",
       "state": 1,
-      "basis": "临时账户同出口三会话实操，两申请独立审批，非法身份、缺决策与短标识均拒绝，单台撤权后另两台仍有效"
+      "basis": "临时账户同出口三会话实操，两申请独立审批，非法身份、缺决策与短标识均拒绝，单台撤权后另两台仍有效",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "SYS27",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-device-isolation.json",
       "state": 1,
-      "basis": "临时账户同出口三会话实操，两申请独立审批，非法身份、缺决策与短标识均拒绝，单台撤权后另两台仍有效"
+      "basis": "临时账户同出口三会话实操，两申请独立审批，非法身份、缺决策与短标识均拒绝，单台撤权后另两台仍有效",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "SYS28",
@@ -9495,10 +9542,11 @@
     },
     {
       "id": "SYS35",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-dtl-continuity.json",
       "state": 1,
-      "basis": "四份原件逐字节恢复历史校验链，候选另验摘要，原80项452条件离线核验。工作线程回读后复验权限，双宽实操删除后重放旧保存，未复活模板。原签收不变。"
+      "basis": "四份原件逐字节恢复历史校验链，候选另验摘要，原80项452条件离线核验。工作线程回读后复验权限，双宽实操删除后重放旧保存，未复活模板。原签收不变。",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "SYS36",
@@ -9509,10 +9557,11 @@
     },
     {
       "id": "SYS37",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-pool-actions.json",
       "state": 1,
-      "basis": "洗盘双身份查档、切板刷新、非法请求拒绝与恢复，实际读取未触发扫描或通知；盘中重算字段另核"
+      "basis": "洗盘双身份查档、切板刷新、非法请求拒绝与恢复，实际读取未触发扫描或通知；盘中重算字段另核",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "SYS38",
@@ -9855,10 +9904,11 @@
     },
     {
       "id": "UI07",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-paper-audit-pages.json",
       "state": 1,
-      "basis": "原账本双账户读取，临时模拟盘102次实际拒单，双宽度跨页核验、追加及断链拦截，双账指纹不变，观看身份403。无成交。"
+      "basis": "原账本双账户读取，临时模拟盘102次实际拒单，双宽度跨页核验、追加及断链拦截，双账指纹不变，观看身份403。无成交。",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "UI08",
@@ -9876,10 +9926,11 @@
     },
     {
       "id": "UI10",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-template-roundtrip.json",
       "state": 1,
-      "basis": "双宽原档案恢复版本 1 至 3，证据工作台拒绝旧版本删除，重放不新增版本"
+      "basis": "双宽原档案恢复版本 1 至 3，证据工作台拒绝旧版本删除，重放不新增版本",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "UI11",
@@ -9987,10 +10038,11 @@
     },
     {
       "id": "ACT12",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-appearance.json",
       "state": 1,
-      "basis": "双角色双宽切换普通和专业模式，外观刷新读回，无业务写入"
+      "basis": "双角色双宽切换普通和专业模式，外观刷新读回，无业务写入",
+      "signoff": "fayo-1149-signoff-01.json"
     },
     {
       "id": "ACT13",

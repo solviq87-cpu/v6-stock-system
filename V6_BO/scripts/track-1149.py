@@ -26,6 +26,40 @@ def read(name):
     return (DOCS / name).read_text(encoding='utf8')
 
 
+# Accepted batches are explicit decisions, never inferred from candidate counts.
+SIGNOFFS = {
+    'fayo-1149-signoff-01.json': 'ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc',
+}
+
+
+def apply_signoffs(result, tasks):
+    by_id = {item['id']:item for item in result}
+    require(len(result)==len(by_id)==1229 and by_id.keys()==tasks.keys(), '签收对象不完整')
+    additions = {}
+    for name, expected in SIGNOFFS.items():
+        raw = (DOCS/name).read_bytes()
+        require(hashlib.sha256(raw).hexdigest()==expected, '正式签收批次变动 '+name)
+        batch = json.loads(raw)
+        hashes = batch['evidenceSHA256']
+        for proof, digest in hashes.items():
+            require(hashlib.sha256((DOCS/proof).read_bytes()).hexdigest()==digest,
+                    '签收原件变化，需复核 '+proof)
+        for row in batch['items']:
+            key = row['id']
+            item = by_id.get(key)
+            require(item and not item['signed'] and key not in additions and item['state']==1 and
+                    row['subject']==tasks[key]['独立验收对象'] and row['decision']=='正式验收' and
+                    row['finding'] and row['evidence'] and set(row['evidence'])<=hashes.keys(),
+                    '非有效候选、重复签收或证据不完整 '+key)
+            additions[key] = name
+    for key, name in additions.items():
+        by_id[key].update(signed=True,signoff=name)
+    signed_count = sum(item['signed'] for item in result)
+    require(signed_count==453+len(additions) and
+            all(item['state']==1 for item in result if item['signed']), '正式签收与开发记录冲突')
+    return signed_count
+
+
 def baseline():
     require(hashlib.sha256(SOURCE.read_bytes()).hexdigest() ==
             'bd68728d1c8e5417399e399955f858cfad07fa5e4f37f2b07c5bd954fc130472', '原始验收对象发生变化')
@@ -3528,7 +3562,7 @@ def build():
     for item in result:
         if item['id'] in period['shared']:
             item['issuerPeriodProof']=period_file
-    require(len(result) == 1229 and sum(x['signed'] for x in result) == 453, '禁止改变任务总数或签收数')
+    require(len(result) == 1229 and sum(x['signed'] for x in result) == 453, '原始任务与历史签收基线不符')
     for x in result:
         if x['state']==1 and not x['signed']:
             require(x.get('proof') and (DOCS/x['proof']).is_file(), '未签候选缺少可回查证据 '+x['id'])
@@ -3894,9 +3928,15 @@ def build():
             group['integration' if item['state']==2 else 'development'].append(item['id'])
     require(sum(len(ids) for module in pending.values() for ids in module.values())==
             counts[STATES[1]]+counts[STATES[3]],'待办按原模块核算不平')
-    return dict(source='fayo-168-20261217/items.csv', proof=proof, signed=453, total=1229,
+    signed_count=apply_signoffs(result,tasks)
+    candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
+    exclusive={'正式签收':signed_count,'候选完成':candidate_count,
+               **{s:counts[s] for s in STATES[1:]}}
+    require(sum(exclusive.values())==1229 and signed_count+candidate_count==counts[STATES[0]],'状态未互斥')
+    return dict(source='fayo-168-20261217/items.csv', proof=proof, signed=signed_count, total=1229,
+                signoffBatches=SIGNOFFS, exclusiveCounts=exclusive,
                 states={i: s for i, s in enumerate(STATES, 1)}, counts=counts,
-                remainingByModule=pending, candidateRun=fresh_totals, latestArchivePass=isolated_pass, candidateVerified=counts[STATES[0]]-453, totals=totals, tasks=result)
+                remainingByModule=pending, candidateRun=fresh_totals, latestArchivePass=isolated_pass, candidateVerified=candidate_count, totals=totals, tasks=result)
 
 
 if __name__ == '__main__':
@@ -3907,4 +3947,4 @@ if __name__ == '__main__':
         TARGET.write_text(json.dumps(result, ensure_ascii=False, indent=2)+'\n', encoding='utf8')
     else:
         require(json.loads(TARGET.read_text(encoding='utf8')) == json.loads(json.dumps(result)), '台账不同步')
-    print(result['counts'], result['totals'])
+    print(result['exclusiveCounts'], result['totals'])
