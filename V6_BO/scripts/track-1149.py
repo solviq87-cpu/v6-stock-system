@@ -2266,6 +2266,18 @@ def build():
                 and any('仅基础筛选' in line for line in frames202[-1]['lines'])
                 and any(d194['snapshot'][:12] in line and '已处理 5582/5582' in line for line in frames202[-1]['lines']),
                 '未取得同页公开运行事件与处理前后读屏')
+    file203,d203=receipt('family203')
+    pairs203={x['digest']:x for x in d203['retained']}
+    require(len(pairs203)==17 and len(set(x['code'] for x in pairs203.values()))==9 and
+            not d203['live'] and not d203['pushCalls'] and all(len(x['rules'])==2 and
+              {r['id'] for r in x['rules']}=={'native/涨停','radar/limit-observation'} and
+              len({(r['price'],r['source'],r['quoteAt'],r['version']) for r in x['rules']})==1
+              for x in pairs203.values()),'雷达同股同价原规则不符')
+    require([(x['role'],x['width']) for x in d203['paths']]==[('edit',1440),('view',390)] and
+            all({x['code'] for x in p['evidence']}=={'601595','605289'} and all(
+              pairs203[x['digest']]['recordedAt']<=d203['cutoff'] and '1 类策略 · 同类不重复计票' in x['display']
+              and all(x[k]==pairs203[x['digest']][k] for k in ['rules','revision','code'])
+              for x in p['evidence']) for p in d203['paths']),'原雷达同类分组与双端复核不符')
     batch={}
     for ids,file,reason in [
         (['R14','R15'],file202,'承接原盘中队列与 13 只含信号档案，双端在同页通过原事件流观察处理中和清空，分列入口实算、规则核对和处理数量。历史批次重读，未计即时确认、盘中八项或通知送达。'),
@@ -2889,6 +2901,7 @@ def build():
     partial.update(dict.fromkeys(['FN005','POOL04'],file200))
     partial.update(dict.fromkeys(['REPORT05','MD13'],file194))
     partial['R09']=file191
+    partial['R16']=file203
     partial.update(dict.fromkeys(['POOL22','FD116'],file189))
     refs = reference_index(tasks)
     original_fields, original_routes, _ = evidence(tasks, report, dict(day=report['closeScan']['day'],routes={},fields=[]))

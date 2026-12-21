@@ -1,6 +1,13 @@
 'use strict';
 // Counts only original evaluator branches in one public queue subbatch.
-const RULES=Object.freeze(['radar/market-discovery','radar/prior-high','radar/small-up','radar/flow-trend','radar/limit-observation']);
+const signalFamily=(type,fallback='intraday')=>/竞价/.test(type)?'auction':/连板|涨停|反包/.test(type)?'relay':/龙头/.test(type)?'leader':/资金|大单|流入/.test(type)?'funds':/回踩|修复|弱转强/.test(type)?'repair':/趋势|突破/.test(type)?'trend':/板块|轮动/.test(type)?'sector':/公告|事件|业绩/.test(type)?'event':fallback;
+const families=Object.freeze({'radar/market-discovery':'intraday','radar/prior-high':'trend',
+ 'radar/small-up':'latent','radar/flow-trend':'funds','radar/limit-observation':'relay'});
+const RULES=Object.freeze(Object.keys(families));
+function originalRuleFamily(id){
+ if(Object.hasOwn(families,id))return families[id];
+ return typeof id==='string'&&id.startsWith('native/')?signalFamily(id.slice(7),null):null;
+}
 const STATES=Object.freeze(['matched','checked-no-hit','not-checked']);
 const MODES=Object.freeze(['evaluated','reused','duplicate','quote-blocked','older-quote']);
 const {createPatternBatch,projectPatternBatch}=require('./radar-pattern-execution');
@@ -44,4 +51,4 @@ function projectRuleBatch(value,receipt){
  return {scope:value.scope,...(baseOnly?{baseOnly}:{}),receivedRows:value.receivedRows,distinctSecurities:value.distinctSecurities,modes:Object.fromEntries(MODES.map(k=>[k,value.modes[k]])),rules:rows,
   patternExecution:projectPatternBatch(value.patternExecution,value.modes)};
 }
-module.exports={RULES,createRuleChecks,markRule,createRadarRuleBatch,projectRuleBatch};
+module.exports={RULES,signalFamily,originalRuleFamily,createRuleChecks,markRule,createRadarRuleBatch,projectRuleBatch};

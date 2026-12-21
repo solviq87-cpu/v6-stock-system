@@ -1,5 +1,17 @@
 'use strict';
 // Public journal review only; not a new strategy evaluator, trade gate or ranker.
+const {originalRuleFamily}=require('./radar-rule-execution');
+// Compare only a single priced, same-version group. A family is a
+// classification, never evidence of independent predictive performance.
+function familyReview(rules,blocked){
+ if(blocked||rules.length<2||rules.some(r=>!positive(r.price)||r.state==='conflict'||
+    r.version!==rules[0].version||r.source!==rules[0].source||r.price!==rules[0].price||
+    r.quoteAt!==rules[0].quoteAt||r.state!==rules[0].state))return null;
+ const families=rules.map(r=>originalRuleFamily(r.id));
+ if(families.some(f=>!f))return null;
+ return {ruleCount:rules.length,distinctFamilies:new Set(families).size,
+  scope:rules[0].state,rankingModified:false};
+}
 const instant=v=>Number.isSafeInteger(v)&&v>0&&v<=8e15;
 const dayOf=v=>instant(v)?new Date(v+28800000).toISOString().slice(0,10):null;
 const dayValid=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(Date.parse(v+'T00:00:00Z')).toISOString().slice(0,10)===v;
@@ -76,6 +88,6 @@ function projectPublicStrategyReview(row,{day,now,archiveAvailable=true,quoteCon
  return {...base,available:true,priority,reason,archivedRuleCount:rules.length,currentAlignedRuleCount:alignedCount,
   archivedOnlyRuleCount:rules.filter(r=>r.state==='archive-only').length,missingEvidenceCount:missing,
   quoteGroups:[...quoteGroups.values()].map(q=>({source:q.source,quoteAt:q.quoteAt,ruleCount:q.ruleKeys.size})).sort((a,b)=>a.quoteAt-b.quoteAt||a.source.localeCompare(b.source)),
-  rules,conflicts:[...conflicts].sort(),confluence};
+  rules,conflicts:[...conflicts].sort(),confluence,familyReview:familyReview(rules,invalid||conflicts.size||missing)};
 }
 module.exports={projectPublicStrategyReview};

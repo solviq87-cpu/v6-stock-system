@@ -256,8 +256,22 @@ export function strategyReadout(row,d,now){
    '同股同价共振：'+priced.length+' 条已核对规则，不构成多策略共振';
   if(c.missingPriceCount)confluence+=' · 缺原价 '+c.missingPriceCount+' 条';
  }
+ const f=r.familyReview;
+ const lines=[];
+ if(f!=null){
+  const first=r.rules[0];
+  if(f.rankingModified!==false||f.ruleCount!==r.rules.length||f.ruleCount<2||!count(f.distinctFamilies)||
+     f.distinctFamilies<1||f.distinctFamilies>f.ruleCount||r.conflicts.length||r.missingEvidenceCount||
+     !['current-source-time-aligned','archive-only'].includes(f.scope)||
+     r.rules.some(x=>x.state!==f.scope||!positive(x.price)||x.price!==first.price||!text(x.source)||
+       x.source!==first.source||!time(x.quoteAt)||chinaDay(x.quoteAt)!==d||x.quoteAt>now||
+       x.quoteAt!==first.quoteAt||x.version!==first.version))return unknown;
+  const scope=n===f.ruleCount?'本次确认':'历史归档';
+  lines.push(scope+' · 同版同报价 '+f.ruleCount+' 条规则 · '+f.distinctFamilies+' 类策略 · 同类不重复计票');
+  if(f.distinctFamilies===1)confluence='同一类策略，不构成多策略共振';
+ }
  return ['公开证据审查等级：'+grades[grade]+'（非收益评级）','原归档规则 '+r.archivedRuleCount+' · 时效内原确认对齐 '+n+' · 缺证据 '+r.missingEvidenceCount,
-  confluence,'同报价不构成独立验证；不输出上涨概率。',...(r.conflicts.length?['原证据冲突 '+r.conflicts.length+' 类']:[]),
+  ...lines,confluence,'同报价不构成独立验证；不输出上涨概率。',...(r.conflicts.length?['原证据冲突 '+r.conflicts.length+' 类']:[]),
   ...r.rules.map(x=>(names[x.id]||x.id)+' · '+x.version+' · '+(x.state==='conflict'?'证据冲突':x.state==='current-source-time-aligned'&&current(x)?'原确认时点对齐':'归档观察'))];
 }
 export function publicReadoutClocks(radar,now){

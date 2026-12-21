@@ -19,7 +19,7 @@ const validInstant=t=>Number.isSafeInteger(t)&&t>0&&t<=MAX_MARKET_INSTANT;
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const idOK=id=>typeof id==='string'&&/^[a-f0-9]{64}$/.test(id);
 const entryKey=row=>(row.publicMarketDiscovery===true?'public:':'private:')+row.code;
-const signalFamily=type=>/竞价/.test(type)?'auction':/连板|涨停|反包/.test(type)?'relay':/龙头/.test(type)?'leader':/资金|大单|流入/.test(type)?'funds':/回踩|修复|弱转强/.test(type)?'repair':/趋势|突破/.test(type)?'trend':/板块|轮动/.test(type)?'sector':/公告|事件|业绩/.test(type)?'event':'intraday';
+const {signalFamily}=require('../core/radar-rule-execution');
 const CATEGORIES = ['刚刚发现','即将触发','提前观察','重点机会','信号增强','盘中突破','连板接力','潜在龙头','趋势牛股','资金异动','基本面改善','原策略观察','板块轮动','弱转强','多策略共振','事件催化','机会减弱','已失效','风险警报'];
 
 // Merge provenance only when both original observations refer to the same
