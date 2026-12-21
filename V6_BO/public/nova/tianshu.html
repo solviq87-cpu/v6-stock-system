@@ -1179,12 +1179,12 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
     <div class="grid home-top">
       <article class="card">
         <div class="card-head"><span class="card-id p0">C07</span><span class="card-title">自动推送偏好</span>
-          <span class="stamp ready" id="prefStamp">自动推送开启</span></div>
+          <span class="stamp" id="prefStamp">设置未读取</span></div>
 
         <div class="switch-row">
           <div class="grow"><b>自动推送总开关</b>
-            <div class="small muted" id="prefStateText">开启中：系统盯盘，命中即发飞书，无需你操作。</div></div>
-          <label class="switch"><input type="checkbox" id="prefOn" checked aria-label="自动推送总开关"><i></i></label>
+            <div class="small muted" id="prefStateText">等待权限及设置核对。</div></div>
+          <label class="switch"><input type="checkbox" id="prefOn" disabled aria-label="自动推送总开关"><i></i></label>
         </div>
 
         <div class="auto-scope">
@@ -1207,7 +1207,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
           </div>
           <div class="form-row">
             <div class="field"><label for="prefCap">每日上限（条，风险触发不计）</label>
-              <input class="input num" id="prefCap" type="number" min="1" max="200" value="40"></div>
+              <input class="input num" id="prefCap" type="number" min="0" max="200" required></div>
             <div class="field"><label for="prefDigest">合并摘要</label>
               <select class="input" id="prefDigest">
                 <option>5 分钟内同类合并一条</option><option>逐条发送</option><option>整点合并摘要</option>
@@ -1224,7 +1224,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 
         <h4 style="font-family:var(--serif);margin:22px 0 12px">自动发送链路（实时演示）</h4>
         <div class="chain" id="sendChain">
-          <div class="chain-step done" data-step="1"><div class="step-no">1</div><div><h4>系统盯盘中</h4><p>默认自动推送开启，不需要你订阅任何股票；5 秒重点行情持续判断。</p></div></div>
+          <div class="chain-step done" data-step="1"><div class="step-no">1</div><div><h4>系统盯盘中</h4><p>自动推送依照实际偏好及通道配置运行，以下为流程说明。</p></div></div>
           <div class="chain-step" data-step="2"><div class="step-no">2</div><div><h4>自动触发</h4><p>持仓异动、机会新入选 / 证据分跃升、竞价异动、风险触发命中即触发。</p></div></div>
           <div class="chain-step" data-step="3"><div class="step-no">3</div><div><h4>去重 · 限流 · 合并</h4><p>质量闸门、同股冷却、每日上限与合并摘要先过一遍，静音的股票在此拦截（风险除外）。正式信号不设发送前预览确认。</p></div></div>
           <div class="chain-step" data-step="4"><div class="step-no">4</div><div><h4>入队发送</h4><p>串行队列、最小间隔 1.2 秒、队列上限 200；P0 风险通知可抢占普通回执。</p></div></div>
@@ -1243,7 +1243,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
             <dt>公共通道</dt><dd>已绑定 <span class="demo-inline">演示</span> · 仅明确 public 才进</dd>
             <dt>变更通道</dt><dd>需旧密码或验证码</dd>
             <dt>新机器人确认</dt><dd>先发 5 分钟确认码</dd>
-            <dt>今日已发 / 每日上限</dt><dd id="capUsage">演示 6 / 40</dd>
+            <dt>今日已发 / 每日上限</dt><dd id="capUsage">未知</dd>
           </dl>
           <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
             <button class="btn small danger" id="testPush">测试推送（真实系统为实发 · 原型模拟）</button>
@@ -1790,7 +1790,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
     <div class="side-id">
       <span class="avatar">李</span>
       <div style="flex:1;min-width:0">
-        <div style="font-weight:700" id="identityName">李保 · 编辑身份</div>
+        <div style="font-weight:700" id="identityName">身份核对中</div>
         <div class="small muted">本机受信设备</div>
       </div>
       <button class="drawer-close" id="sideClose" aria-label="关闭菜单">✕</button>
@@ -2263,6 +2263,8 @@ window.TIANSHU_CLUES = [
         if (json.locked === true || json.needPassword === true)
           return envelope(json, "error", { code: "LOCKED",
             message: what + " 已锁定：需先解锁，未保存" });
+        if (json.gatewayStatus==="unknown"||typeof json.ok!=="boolean"&&!json.code&&!json.error)
+          return envelope(null,"error",{code:"UNCONFIRMED",message:what+" 回执未确认，请先回读状态，勿盲目重试"});
         if (json.ok !== true || json.hidden === true || json.status === "error" || json.success === false)
           return envelope(json, "error", { code: json.code || "REJECTED",
             message: json.error || (what + " 被后端拒绝"), purpose: json.purpose || null });
@@ -3326,7 +3328,10 @@ window.TIANSHU_CLUES = [
       ]).then(function(r){
         if(r[0].status==="error")return r[0];
         var d=r[0].data;
-        if(!d||!d.investmentAssistant)return envelope(null,"error",{code:"SHAPE_TODO",
+        if(!Number.isSafeInteger(d?.revision)||d.revision<0||typeof d.investmentAssistant?.enabled!=="boolean"||
+           !Number.isSafeInteger(d.investmentAssistant.maxOrdinaryPerDay)||!Number.isSafeInteger(d.investmentAssistant.cooldownMinutes)||
+           typeof d.investmentAssistant.quietHours?.enabled!=="boolean"||!/^P[0-3]$/.test(d.investmentAssistant.minimumPriority))
+          return envelope(null,"error",{code:"SHAPE_TODO",
           message:"pushPrefs() 已连通但无 investmentAssistant 偏好，暂不渲染"});
         CFG._cfgRevision=d.revision;
         var a=d.investmentAssistant,q=a.quietHours||{};
@@ -3346,7 +3351,7 @@ window.TIANSHU_CLUES = [
             cap:a.maxOrdinaryPerDay!=null?a.maxOrdinaryPerDay:40,
             digest:a.cooldownMinutes===0?"逐条发送":a.cooldownMinutes===60?"整点合并摘要":
               "冷却 "+a.cooldownMinutes+" 分钟合并",
-            channel:"私密通道（默认）"},
+            channel:"按通道路由设置"},
           assistant:a,revision:d.revision,writable:d.writable===true,
           muted:muted,starred:starred,selfSubs:subs,
           feishu:feishu,assistantState:r[4].status!=="error"?r[4].data:null,
@@ -3359,17 +3364,20 @@ window.TIANSHU_CLUES = [
       });
       return mockEnv({ prefs: MOCK.pushPrefs, muted: MOCK.muted, starred: MOCK.starred, selfSubs: MOCK.selfSubs });
     },
-    diagnostics: function(){
+    diagnostics: function(identity){
       if (CFG.mode === "live") {
-        return Promise.all([
-          liveGet(CFG.endpoints.diagnostics,"diagnostics()",null,true),
+        var selection=readSelection(),role=selection.market?.raw?.sessionRole;
+        var editor=role?role==="edit":(identity||selection.identity)?.trusted===true;
+        var requests=[liveGet(CFG.endpoints.diagnostics,"diagnostics()",null,true)];
+        if(editor)requests.push(
           liveGet(CFG.endpoints.readiness,"readiness()"),
           liveGet(CFG.endpoints.capabilities,"capabilities()"),
           liveGet(CFG.endpoints.agentStatus,"agentStatus()"),
           liveGet(CFG.endpoints.learningRuntime,"learningRuntime()")
-        ]).then(function(r){
+        );
+        return Promise.all(requests).then(function(r){
           var d=r[0].status!=="error"?r[0].data:{};
-          var ready=r[1].status!=="error"?r[1].data:null;
+          var ready=editor&&r[1].status!=="error"?r[1].data:null;
           var detects=[];
           function add(name,obj,result,why,act){
             detects.push({name:name,obj:obj||"",result:result||"unk",
@@ -3440,7 +3448,7 @@ window.TIANSHU_CLUES = [
                 checkStatus(res)==="bad"?"bad":res.ready===false?"warn":res.ready===true?"ok":checkStatus(res),
                 summarizeRaw(res,5).map(function(x){return x[0]+"="+x[1]}).join("；"));
           }
-          ["系统就绪","研究能力","研究代理","学习运行时"].forEach(function(name,i){
+          if(editor)["系统就绪","研究能力","研究代理","学习运行时"].forEach(function(name,i){
             var e=r[i+1],scope=["readiness","capabilities","agentStatus","learningRuntime"][i];
             if(e.status==="error")add(name,CFG.endpoints[scope],"unk","本次未取得回执");
             else if(i>0)add(name,CFG.endpoints[scope],checkStatus(e.data.result||e.data),raw(e.data));
@@ -3513,9 +3521,19 @@ window.TIANSHU_CLUES = [
     },
     bootstrap: function(){
       var auth=API.auth.me();
-      return Promise.all([API.market(), API.opportunities(), API.holdings(), auth.then(function(r){return API.risk(r.data?.identity)}),
-        API.review(), API.pushLog(), API.pushPrefs(), API.diagnostics(), auth,
-        API.auctionReview(), API.research.capitalPolicy(), API.research.news()])
+      // The server remains authoritative. A missing or read-only identity must
+      // not start private work or turn expected denials into startup errors.
+      function editorRead(read){
+        return auth.then(function(r){
+          return CFG.mode!=="live"||r.data?.identity?.trusted===true?read(r.data?.identity):
+            envelope(null,"empty",{code:"READ_ONLY",message:"需要编辑身份"});
+        });
+      }
+      return Promise.all([API.market(), API.opportunities(), editorRead(()=>API.holdings()),
+        editorRead(identity=>API.risk(identity)), editorRead(()=>API.review()),
+        editorRead(()=>API.pushLog()), editorRead(()=>API.pushPrefs()),
+        auth.then(r=>API.diagnostics(r.data?.identity)),auth,
+        API.auctionReview(),editorRead(()=>API.research.capitalPolicy()),editorRead(()=>API.research.news())])
         .then(function(r){
           return { market: r[0], opportunities: r[1], holdings: r[2], risk: r[3],
             review: r[4], pushLog: r[5], pushPrefs: r[6], diagnostics: r[7], auth: r[8],
@@ -3523,32 +3541,41 @@ window.TIANSHU_CLUES = [
         });
     },
     /* ---- 写入口（mock 模拟；live 未核实前一律未接通，不假装成功） ---- */
-    savePushPrefs: function(prefs){
-      if (CFG.mode !== "live") { Object.assign(MOCK.pushPrefs, prefs); return writeResult("savePushPrefs()"); }
-      /* investmentAssistant 部分更新（/api/config，expectedRevision 乐观锁，edit 权限沿原机制）：
-         on->enabled，等级->minimumPriority，静默->quietHours，上限->maxOrdinaryPerDay，
-         合并->cooldownMinutes；categories/mode 未在表单出现时不改（保留后端现值）。 */
+    savePushPrefs: async function(prefs,revision){
+      if(CFG.mode!=="live"){Object.assign(MOCK.pushPrefs,prefs);return writeResult("savePushPrefs()");}
+      // Bind the write to the form the user actually saw. No retry or channel change.
+      var invalid=()=>envelope(null,"error",{code:"CONFIG_INVALID",message:"请核对设置和原配置版本。"});
+      if(!Number.isSafeInteger(revision)||revision<0)return invalid();
       var ia={};
-      if(prefs.on!=null)ia.enabled=!!prefs.on;
-      if(prefs.level!=null)ia.minimumPriority=/全部/.test(String(prefs.level))?"P3":"P1";
+      if(prefs.on!=null){
+        if(typeof prefs.on!=="boolean")return invalid();
+        ia.enabled=prefs.on;
+      }
+      if(prefs.level!=null){
+        if(!["全部信号","只推重要"].includes(prefs.level))return invalid();
+        ia.minimumPriority=prefs.level==="全部信号"?"P3":"P1";
+      }
       if(prefs.quiet!=null){
-        if(/不静默/.test(String(prefs.quiet)))ia.quietHours={enabled:false};
-        else{var m=/([0-9]{1,2}:[0-9]{2})[^0-9]+([0-9]{1,2}:[0-9]{2})/.exec(prefs.quiet);
-          if(m)ia.quietHours={enabled:true,start:m[1],end:m[2]};}}
-      if(prefs.cap!=null&&isFinite(Number(prefs.cap)))
-        ia.maxOrdinaryPerDay=Math.max(0,Math.min(200,Math.round(Number(prefs.cap))));
-      if(prefs.digest!=null)ia.cooldownMinutes=/逐条/.test(String(prefs.digest))?0:
-        /整点/.test(String(prefs.digest))?60:5;
-      if(prefs.categories)ia.categories=prefs.categories;
-      if(prefs.mode)ia.mode=prefs.mode;
-      return API.pushPrefs().then(function(env){
-        if(env.status==="error")return env;
-        return livePost(CFG.endpoints.config,
-          {investmentAssistant:ia,expectedRevision:env.data.revision},"savePushPrefs()")
-          .then(function(r){
-            if(r.status!=="error")r.data.note="已保存 investmentAssistant 偏好（部分更新）";
-            return r;});
-      });
+        if(!["不静默","夜间静默（22:00–08:00）"].includes(prefs.quiet))return invalid();
+        ia.quietHours=prefs.quiet==="不静默"?{enabled:false}:{enabled:true,start:"22:00",end:"08:00"};
+      }
+      if(prefs.cap!=null){
+        if(!Number.isInteger(prefs.cap)||prefs.cap<0||prefs.cap>200)return invalid();
+        ia.maxOrdinaryPerDay=prefs.cap;
+      }
+      if(prefs.digest!=null){
+        var durations={"逐条发送":0,"整点合并摘要":60,"5 分钟内同类合并一条":5};
+        if(!Object.hasOwn(durations,prefs.digest))return invalid();
+        ia.cooldownMinutes=durations[prefs.digest];
+      }
+      if(!Object.keys(ia).length)return invalid();
+      var saved=await livePost(CFG.endpoints.config,{investmentAssistant:ia,expectedRevision:revision},"savePushPrefs()");
+      if(saved.status==="error")return saved;
+      if(saved.data?.revision!==revision+1||!Object.entries(ia).every(function(pair){
+        var actual=saved.data.investmentAssistant?.[pair[0]],value=pair[1];
+        return pair[0]==="quietHours"?Object.keys(value).every(k=>actual?.[k]===value[k]):actual===value;
+      }))return envelope(null,"error",{code:"UNCONFIRMED",message:"保存回执不一致，请重新读取后核对。"});
+      return saved;
     },
     setException: function(index, kind, on){
       if (CFG.mode !== "live") {
@@ -4320,7 +4347,7 @@ var _risk = bootData(boot.risk, {}), RISK = _risk.risk || null, SIM = _risk.sim 
 var REVIEW_DAYS = bootData(boot.review, {}).days || [];
 var logs = bootData(boot.pushLog, {}).logs || [];
 var _pp = bootData(boot.pushPrefs, {});
-var pushPrefs = _pp.prefs || { on: true, level: "只推重要", quiet: "夜间静默（22:00–08:00）", cap: 40, digest: "5 分钟内同类合并一条", channel: "私密通道（默认）" };
+var pushPrefs = _pp.prefs || (TIANSHU_CONFIG.mode==="live"?{}:{ on: true, level: "只推重要", quiet: "夜间静默（22:00–08:00）", cap: 40, digest: "5 分钟内同类合并一条", channel: "私密通道（默认）" });
 var mutedStocks = _pp.muted || {}, starredStocks = _pp.starred || {};
 var DETECTS = bootData(boot.diagnostics, {}).detects || [];
 var devices = bootData(boot.auth, {}).devices || [];
@@ -4330,7 +4357,7 @@ var bootError = [boot.opportunities, boot.holdings, boot.risk, boot.review,
 
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
-if(TIANSHU_CONFIG.mode==="live"){
+{
   var liveIdentity=bootData(boot.auth,{}).identity;
   $("#identityName").textContent=liveIdentity?liveIdentity.name+" · "+liveIdentity.role:"身份未确认";
 }
@@ -5337,41 +5364,96 @@ $("#excStar").addEventListener("click",function(){
   var si=+$("#excStock").value;
   if(starredStocks[si])toast(STOCKS[si].name+" 已经是特别关注");else toggleStar(si);
 });
+var prefSaving=false;
+async function saveDisplayedPrefs(patch){
+  if(!isLive())return TianShuAPI.savePushPrefs(patch);
+  if(prefSaving)return {status:"error",error:{message:"正在核对上次保存。"}};
+  prefSaving=true;
+  try{
+    var result=await TianShuAPI.savePushPrefs(patch,_pp.revision);
+    if(result.status==="error"&&result.error?.code==="CONFIG_INVALID")return result;
+    // Refresh on conflict too. Never silently rebase or replay a change.
+    var read=await TianShuAPI.pushPrefs();
+    _pp=read.status==="ok"?read.data:{};
+    pushPrefs=_pp.prefs||{};
+    initPrefForm();renderPrefState();
+    if(result.status==="error")return result;
+    if(!_pp.prefs||_pp.revision!==result.data.revision||
+        JSON.stringify(_pp.assistant)!==JSON.stringify(result.data.investmentAssistant))
+      return {status:"error",error:{message:"保存后设置已变化或回读失败，请核对当前设置。"}};
+    return result;
+  }finally{prefSaving=false;}
+}
+function prefUnavailable(){
+  return isLive()&&(!editorMenu()||!_pp.prefs||_pp.writable!==true);
+}
 function renderPrefState(){
+  if(isLive()&&(!editorMenu()||!_pp.prefs)){
+    $("#prefStamp").textContent=editorMenu()?"设置未读取":"仅编辑可见";
+    $("#prefStamp").className="stamp";
+    $("#prefStateText").textContent=editorMenu()?"未取得推送偏好，请重新读取。":"当前身份不读取推送设置。";
+    $("#capUsage").textContent="未知";
+    return;
+  }
   $("#prefStamp").textContent=pushPrefs.on?"自动推送开启":"自动推送已关闭";
   $("#prefStamp").className="stamp "+(pushPrefs.on?"ready":"error");
   $("#prefStateText").textContent=pushPrefs.on?
-    "开启中：系统盯盘，命中即发飞书，无需你操作。":
-    "已关闭：系统仍盯盘记录，但不会发送任何飞书。";
+    "普通通知偏好已开启，实际发送取决于通道、静默和风控设置。":
+    "普通通知偏好已关闭，独立风险和安全通知按原规则执行。";
   $("#capUsage").textContent=(TIANSHU_CONFIG.mode==="live"?((BOOT_PUSHLOG.sentToday!=null?BOOT_PUSHLOG.sentToday:"未知")+" / "):"演示 6 / ")+pushPrefs.cap;
 }
 $("#prefOn").addEventListener("change",async function(){
+  if(prefUnavailable()){this.checked=!!pushPrefs.on;return;}
   var on=this.checked;
   if(TIANSHU_CONFIG.mode==="live"&&!window.confirm(on?"开启自动推送（investmentAssistant.enabled=true）？":"关闭自动推送（investmentAssistant.enabled=false）？风险通知口径以后端为准。")){this.checked=pushPrefs.on;return}
-  var env=await TianShuAPI.savePushPrefs({on:on});
+  var env=await saveDisplayedPrefs({on:on});
   if(env.status==="error"){this.checked=pushPrefs.on;toast(env.error.message);return}
-  pushPrefs.on=on;renderPrefState();
-  toast((pushPrefs.on?"自动推送已开启：系统盯盘，命中即发":"自动推送已关闭，不再发送飞书")+(TIANSHU_CONFIG.mode==="live"?"":"（模拟）"));
+  if(!isLive())pushPrefs.on=on;renderPrefState();
+  toast((pushPrefs.on?"普通通知偏好已开启":"普通通知偏好已关闭")+(TIANSHU_CONFIG.mode==="live"?"":"（模拟）"));
 });
 $("#prefForm").addEventListener("submit",async function(e){
   e.preventDefault();
+  if(prefUnavailable())return;
   var next={level:$("#prefLevel").value,quiet:$("#prefQuiet").value,
-    cap:Math.max(1,Math.min(200,+$("#prefCap").value||40)),
+    cap:$("#prefCap").valueAsNumber,
     digest:$("#prefDigest").value,channel:$("#prefChannel").value};
+  if(isLive()){
+    delete next.channel;
+    Object.keys(next).forEach(k=>{if(next[k]===pushPrefs[k])delete next[k]});
+    if(!Object.keys(next).length){toast("设置未变化");return}
+  }
   if(TIANSHU_CONFIG.mode==="live"&&!window.confirm("保存推送偏好到 investmentAssistant（等级/静默/上限/冷却）？"))return;
-  var env=await TianShuAPI.savePushPrefs(next);
+  var env=await saveDisplayedPrefs(next);
   if(env.status==="error"){toast(env.error.message);return}
-  Object.assign(pushPrefs,next);
+  if(!isLive())Object.assign(pushPrefs,next);
   renderPrefState();
   toast("推送偏好已保存"+(TIANSHU_CONFIG.mode==="live"?"（investmentAssistant）":"（模拟）")+"："+pushPrefs.level+" · "+pushPrefs.quiet+" · 每日上限 "+pushPrefs.cap+" 条");
 });
-(function initPrefForm(){
+function initPrefForm(){
   var lv=$("#prefLevel"),qt=$("#prefQuiet"),cp=$("#prefCap"),dg=$("#prefDigest"),ch=$("#prefChannel"),on=$("#prefOn");
-  function setSel(el,val){if(!el)return;for(var i=0;i<el.options.length;i++)if(el.options[i].value===val||el.options[i].text===val){el.selectedIndex=i;return}}
-  if(on)on.checked=!!pushPrefs.on;
+  function setSel(el,val){if(!el)return;for(var i=0;i<el.options.length;i++)if(el.options[i].value===val||el.options[i].text===val){el.selectedIndex=i;return}
+    if(isLive()&&val){var option=new Option(val,val,true,true);option.disabled=true;option.dataset.stored="1";el.add(option);el.selectedIndex=el.options.length-1;}
+  }
+  if(isLive()){
+    $("#prefForm").querySelectorAll("option[data-stored]").forEach(el=>el.remove());
+    ch.disabled=true;
+    for(var opt of qt.options)if(opt.value==="仅交易时段发送")opt.disabled=true;
+  }
+  if(prefUnavailable()){
+    $("#prefForm").querySelectorAll("input,select,button").forEach(function(el){el.disabled=true});
+    if(on)on.disabled=true;
+    if(!editorMenu()||!_pp.prefs){
+      if(on){on.checked=false;on.indeterminate=true}
+      [lv,qt,dg,ch].forEach(function(el){if(el)el.selectedIndex=-1});
+      if(cp)cp.value="";
+      return;
+    }
+  }
+  if(on){on.disabled=prefUnavailable();on.indeterminate=false;on.checked=!!pushPrefs.on;}
   setSel(lv,pushPrefs.level);setSel(qt,pushPrefs.quiet);setSel(dg,pushPrefs.digest);setSel(ch,pushPrefs.channel);
-  if(cp&&pushPrefs.cap)cp.value=pushPrefs.cap;
-})();
+  if(cp&&pushPrefs.cap!=null)cp.value=pushPrefs.cap;
+}
+initPrefForm();
 renderPrefState();
 syncPushButtons();
 
@@ -6650,7 +6732,7 @@ document.addEventListener("click",async function(e){
     ["原型边界：","live 边界："],
     ["本页未接真实飞书通道，下面是完整模拟链路，不会真的发到你的飞书。接入真实系统后默认自动实发；私密信息只进私密通道，绝不进公共群，私密失败也不转公共。",
      "正式信号默认自动实发；私密信息只进私密通道，绝不进公共群，私密失败也不转公共。通道未配置时不冒充已绑定/已发送。"],
-    ["自动发送链路（实时演示）","自动发送链路"],
+    ["自动发送链路（实时演示）","自动发送链路（流程说明）"],
     ["（原型示例 2 次，生产沿原规则）","（沿原规则）"],
     ["测试推送（真实系统为实发 · 原型模拟）","测试推送（实发 · 二次确认）"],
     ["测试推送在真实系统里是真发一条，必须二次确认；原型里只模拟并标注未发送。",
@@ -6737,6 +6819,7 @@ document.addEventListener("click",async function(e){
   var ident=BOOT_AUTH.identity;
   if(ident){
     var dn=$("#deskIdentity");
+    if(dn)dn.setAttribute("aria-label",ident.name+" · "+ident.role+"，打开账户与安全");
     if(dn)dn.innerHTML="<span class='avatar'>"+esc((ident.name||"当").slice(0,1))+"</span>"+
       esc(ident.name)+" · "+esc(ident.role)+"<span class='demo-seg'><i></i>live</span>";
   }
@@ -6800,7 +6883,7 @@ document.addEventListener("click",async function(e){
     }
   });
   /* 通道卡真实状态 */
-  var feishu=_pp.feishu,ready=BOOT_AUTH.feishuReady;
+  var feishu=_pp.feishu;
   var channelCard=$("#channelCard");
   if(channelCard){
     var dds=channelCard.querySelectorAll("dl.kv dd");
@@ -6814,9 +6897,13 @@ document.addEventListener("click",async function(e){
           (feishu.public&&feishu.public.masked));
     var privConfigured=!!(feishu&&feishu.private&&feishu.private.configured),
         pubConfigured=!!(feishu&&feishu.public&&feishu.public.configured);
-    if(dds[0])dds[0].innerHTML=(ready||privConfigured||privMask?"已配置":"未确认配置")+
+    if(dds[0])dds[0].innerHTML=(privConfigured||privMask?"已配置":"未确认配置")+
       (privMask?" · "+esc(privMask):"")+"（掩码，不回显）";
     if(dds[1])dds[1].innerHTML=((pubConfigured||pubMask)?"已配置"+(pubMask?" · "+esc(pubMask):""):"未确认配置")+" · 仅明确 public 才进";
+  }
+  if(channelCard&&!editorMenu()){
+    channelCard.querySelectorAll("button").forEach(el=>el.disabled=true);
+    channelCard.querySelectorAll("dl.kv dd").forEach(el=>{if(el.id!=="capUsage")el.textContent="仅编辑可见"});
   }
   /* 账户：手机 / 身份 / 设备 stamp */
   TianShuAPI.auth.phone().then(function(env){

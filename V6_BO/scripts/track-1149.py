@@ -2944,6 +2944,13 @@ def build():
             and all(d214[key] is True for key in ('mixedBarRejected','originalRestored','viewerReadDenied')),
             'C26 逐股原档、来源或只读身份核验异常')
     partial['C26']=file214
+    file216,d216=receipt('prefs216')
+    require([(x['role'],x['width'],x['privateRoutes'],x['configReads']) for x in d216['paths']]==
+            [('view',390,0,0),('edit',1440,20,1)] and d216['conflict']==409 and not d216['pushCalls']
+            and all(x['diagnostics'] and x['settingsMatched'] and not x['writes'] and not x['errors'] for x in d216['paths'])
+            and all(d216[k] is True for k in ('capZero','conflictingCapPreserved','unchangedQuietAndCooldown','viewerConfigDenied')),
+            'C07 C25 首开权限、版本冲突与设置回读异常')
+    partial.update(dict.fromkeys(['C07','C25'],file216))
     failure_file,failure90=receipt('directory-failure')
     require(not failure90['complete'] and not failure90['pushCalls']
             and re.fullmatch('[a-f0-9]{64}',failure90['snapshotHash'])
