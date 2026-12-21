@@ -153,4 +153,16 @@ function createPublicMarket({code,fetchImpl=globalThis.fetch,clock=Date.now,time
   }finally{busy=false;}
  }};
 }
-module.exports={readPublicQuote,tencentVolumeUnit,createPublicMarket,parse,address,timestamp,quoteTransportFailureKind,summarizePublicQuoteFailure,safeClock,quoteClock,boundedQuoteBody,decodeQuote,BodyLimitError};
+// Exchange-qualified symbols are authoritative. Tencent also sends a
+// six-digit inner code. Its label can be absent on compact responses.
+const indexNames={
+  sh000001:['上证指数','上证综指','上证'],sz399001:['深证成指','深成指','深成'],
+  sz399006:['创业板指','创业板指数','创业板'],sh000688:['科创50','科创50指数']
+};
+function matchesIndexLabel(symbol,name){
+  return Object.hasOwn(indexNames,symbol)&&indexNames[symbol].includes(String(name).replace(/\s/g,''));
+}
+function matchesTencentIndex(symbol,fields){
+  return fields[2]===symbol.slice(2)&&(!fields[1]||fields[1]==='0'||matchesIndexLabel(symbol,fields[1]));
+}
+module.exports={matchesIndexLabel,matchesTencentIndex,readPublicQuote,tencentVolumeUnit,createPublicMarket,parse,address,timestamp,quoteTransportFailureKind,summarizePublicQuoteFailure,safeClock,quoteClock,boundedQuoteBody,decodeQuote,BodyLimitError};

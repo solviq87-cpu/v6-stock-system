@@ -56,3 +56,10 @@ test('dashboard push projection does not silently truncate candidate rows',()=>{
  assert.equal(d.rows.length,95);
  assert.equal(d.pushes.items.length,95);
 });
+
+test('a repeated index cannot displace siblings or hide a conflicting fifth row',()=>{
+ const rows=['1.000001','0.399001','0.399006','1.000688'].map((code,i)=>({code,price:100+i}));
+ const ids=items=>dashboardView({idxRt:{items}}).indices.map(r=>r.code);
+ assert.deepEqual(ids([rows[0],...rows]),rows.map(r=>r.code));
+ assert.deepEqual(ids([...rows,{...rows[0],price:110},rows[0]]),rows.slice(1).map(r=>r.code));
+});

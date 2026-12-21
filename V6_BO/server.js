@@ -31223,7 +31223,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         // Continue observing valid duplicates even after an invalid line.
         // Otherwise a later disagreement can disappear behind that line.
         const reject=why=>{byCode.delete(code);rejected[item.key]??=why;};
-        if(fields[2]!==code.slice(2)){reject('code-mismatch');continue;}
+        if(!require('./src/core/public-market').matchesTencentIndex(code,fields)){reject('code-mismatch');continue;}
         const current = Number(fields[3]);
         const previous = Number(fields[4]);
         if (!Number.isFinite(current) || current <= 0 || !Number.isFinite(previous) || previous <= 0 ||

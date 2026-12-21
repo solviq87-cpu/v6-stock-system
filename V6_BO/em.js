@@ -3058,10 +3058,12 @@ async function fetchIdxRt() {
     const {bytes:buf,receivedAt}=await requestQuoteBytes(`https://qt.gtimg.cn/q=${Object.keys(symbols).join(',')}`,{withReceipt:true});
     const text = new TextDecoder('gbk').decode(buf);
     const re = /v_((?:sh|sz)\d{6})="([^"]*)"/g;
-    const out = [];
+    const out = [], rejected = new Set();
+    const {matchesTencentIndex}=require('./src/core/public-market');
     let m;
     while ((m = re.exec(text))) {
       const f = m[2].split('~');
+      if(!matchesTencentIndex(m[1],f)){rejected.add(symbols[m[1]]);continue;}
       const code = symbols[m[1]], price = /^[+]?(?:\d+\.?\d*|\.\d+)$/.test(f[3]) ? Number(f[3]) : null;
       if (f.length > 32 && Number.isFinite(price) && price > 0 && code) {
         let quoteAt=null;
@@ -3075,7 +3077,7 @@ async function fetchIdxRt() {
           tradeDate:quoteAt?new Date(quoteAt+28800000).toISOString().slice(0,10):null});
       }
     }
-    return out;
+    return out.filter(row=>!rejected.has(row.code));
   } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; return []; }
 }
 

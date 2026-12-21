@@ -41,10 +41,10 @@ test('index reads start before stock initialization, coalesce, reject future and
  assert.equal(feed.read({...session,day:'20261124',trading:false}).indices.length,0);
 });
 test('Sina fallback parses exchange dates and yuan prices without replacing malformed quotes',()=>{
- const fields=Array(33).fill('0');Object.assign(fields,{2:'100',3:'101.5',30:day,31:'09:42:59'});
- const rows=sinaIndices(Buffer.from('var hq_str_sh000001="'+fields.join(',')+'";'),readAt);
+ const fields=Array(33).fill('0');Object.assign(fields,{0:Buffer.from('c9cfd6a4d6b8cafd','hex').toString('latin1'),2:'100',3:'101.5',30:day,31:'09:42:59'});
+ const rows=sinaIndices(Buffer.from('var hq_str_sh000001="'+fields.join(',')+'";','latin1'),readAt);
  assert.equal(rows[0].quoteAt,at('09:42:59'));assert.equal(rows[0].price,101.5);assert.equal(rows[0].pct,1.5);
- fields[3]='-';assert.equal(sinaIndices(Buffer.from('var hq_str_sh000001="'+fields.join(',')+'";'),readAt).length,0);
+ fields[3]='-';assert.equal(sinaIndices(Buffer.from('var hq_str_sh000001="'+fields.join(',')+'";','latin1'),readAt).length,0);
 });
 test('post-open cold start reconstructs a separate shortlist, frozen records survive restart and cannot cross dates',async t=>{
  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'auction-display-test-'));t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
@@ -119,4 +119,15 @@ test('indicative batches separate absent, failed, inadmissible and sub-threshold
  n++;now+=5000;assert.equal((await observe()).channels.indicative.missing,2);
  n++;now+=5000;assert.equal((await observe()).channels.indicative.count,2);
  now=tick;assert.deepEqual(read({...input,session:{...session,minute:565}}).indicativeObserved,[]);
+});
+
+test('Sina label mismatch excludes only its own symbol even after a valid row',()=>{
+ const row=(code,gbk)=>{
+  const fields=Array(33).fill('0');
+  Object.assign(fields,{0:Buffer.from(gbk,'hex').toString('latin1'),2:'100',3:'101',30:day,31:'09:42:59'});
+  return 'var hq_str_'+code+'="'+fields.join(',')+'";';
+ };
+ const sh='c9cfd6a4d6b8cafd',sz='c9eed6a4b3c9d6b8'; // 上证指数、深证成指
+ const raw=Buffer.from(row('sh000001',sh)+row('sz399001',sz)+row('sh000001',sz),'latin1');
+ assert.deepEqual(sinaIndices(raw,readAt).map(x=>x.code),['0.399001']);
 });

@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-53.json': '962c3a0eec6e3c272bc1632d94d86cbe404f8cf817463655a046a604d41268fb',
     'fayo-1149-signoff-52.json': 'cc86930d9a3676a8425e7b53dcae5f43ebb09e34af3929561ba0a560398d5616',
     'fayo-1149-signoff-51.json': '9d5560786d269a84886edaa0dc6043ae9e806e27d11408c3a0bf7f02e1de2214',
     'fayo-1149-signoff-50.json': 'b0c26e1e65a6f24e48f9f8dbaf625be23da7ff69f581cd2b79c12709c7b905f6',
@@ -5164,6 +5165,19 @@ def build():
     for item in result:
         if item['id'] in ('MD12','MD07','SYS09'):
             item['frozenConflictProof']=frozen_file
+    dispute_file,dispute=receipt('index-disputes')
+    views=dispute['views']
+    require(dispute['live'] is False and dispute['pushCalls']==0 and len(views)==6 and
+            {(v['role'],v['case']) for v in views}=={(r,c) for r in ('edit','view') for c in ('original','wrongCode','wrongLabel')},
+            '指数身份回放缺项')
+    for v in views:
+        skip=int(v['case']!='original')
+        base=next(b for b in views if b['role']==v['role'] and b['case']=='original')
+        require(v['codes']==['1.000001','0.399001','0.399006','1.000688'][skip:]
+                and v['rejected']==({'sh':'code-mismatch'} if skip else {})
+                and all(len(v[k])==4-skip and v[k]==base[k][skip:] for k in ('home','card'))
+                and all('仅作历史参考' in text for text in v['card']),'四指数单项隔离不符')
+    next(x for x in result if x['id']=='MD31')['disputeProof']=dispute_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

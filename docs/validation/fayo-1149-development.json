@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 715,
+  "signed": 716,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-53.json": "962c3a0eec6e3c272bc1632d94d86cbe404f8cf817463655a046a604d41268fb",
     "fayo-1149-signoff-52.json": "cc86930d9a3676a8425e7b53dcae5f43ebb09e34af3929561ba0a560398d5616",
     "fayo-1149-signoff-51.json": "9d5560786d269a84886edaa0dc6043ae9e806e27d11408c3a0bf7f02e1de2214",
     "fayo-1149-signoff-50.json": "b0c26e1e65a6f24e48f9f8dbaf625be23da7ff69f581cd2b79c12709c7b905f6",
@@ -57,8 +58,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 715,
-    "候选完成": 243,
+    "正式签收": 716,
+    "候选完成": 242,
     "已完成开发、等待集成": 117,
     "已完成开发、等待交易时段验证": 10,
     "仍需实际开发": 80,
@@ -642,7 +643,7 @@
       ]
     }
   },
-  "candidateVerified": 243,
+  "candidateVerified": 242,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -9966,10 +9967,12 @@
     },
     {
       "id": "MD31",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-index-identity.json",
       "state": 1,
-      "basis": "原四指数回执编辑和查看双端核对腾讯点位与源时点。另以重复冲突及交易所错配反例验证单指数隔离，未计实时"
+      "basis": "原四指数回执编辑和查看双端核对腾讯点位与源时点。另以重复冲突及交易所错配反例验证单指数隔离，未计实时",
+      "disputeProof": "fayo-1149-index-disputes.json",
+      "signoff": "fayo-1149-signoff-53.json"
     },
     {
       "id": "MD32",
