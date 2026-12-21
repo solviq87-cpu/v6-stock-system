@@ -3500,6 +3500,10 @@
         "科创板按原始股数核量后换手，保留批次游标与分母"
       ],
       "closeInputGapProof": "fayo-1149-close-input-gap.json",
+      "sharedHistoryProof": [
+        "fayo-1149-shared-intake.json",
+        "fayo-1149-shared-history.json"
+      ],
       "partialScanProof": "fayo-1149-close-partial.json",
       "extendedScanProof": "fayo-1149-close-extended.json",
       "retainedRulesProof": "fayo-1149-retained-rules.json",
@@ -3715,7 +3719,11 @@
       "reviewProof": "fayo-1149-attribution-readback.json",
       "proof": "fayo-1149-strategy-comparison.json",
       "state": 1,
-      "basis": "双端C20显示同版收盘评分510只，首位002077为76分，报价与36规则一致。拒绝跨版本追加，恢复至100只。实时六项市场输入缺失，未排名或冒充胜率。"
+      "basis": "双端C20显示同版收盘评分510只，首位002077为76分，报价与36规则一致。拒绝跨版本追加，恢复至100只。实时六项市场输入缺失，未排名或冒充胜率。",
+      "sharedHistoryProof": [
+        "fayo-1149-shared-intake.json",
+        "fayo-1149-shared-history.json"
+      ]
     },
     {
       "id": "C21",
@@ -6759,6 +6767,10 @@
       "checks": [
         "C03 invalid"
       ],
+      "sharedHistoryProof": [
+        "fayo-1149-shared-intake.json",
+        "fayo-1149-shared-history.json"
+      ],
       "partialScanProof": "fayo-1149-close-partial.json",
       "extendedScanProof": "fayo-1149-close-extended.json",
       "poolReceiptProof": "fayo-1149-pool-receipts.json"
@@ -9338,6 +9350,10 @@
       "signed": false,
       "state": 2,
       "basis": "原代码完整待集成",
+      "sharedHistoryProof": [
+        "fayo-1149-shared-intake.json",
+        "fayo-1149-shared-history.json"
+      ],
       "partialCloseEvidence": [
         "fayo-1149-ths-integrated.json",
         "fayo-1149-ths-guards.json"
@@ -9382,6 +9398,10 @@
       "reviewProof": "fayo-1149-pool149.json",
       "state": 2,
       "basis": "滚动转出待集成",
+      "sharedHistoryProof": [
+        "fayo-1149-shared-intake.json",
+        "fayo-1149-shared-history.json"
+      ],
       "partialCloseEvidence": [
         "fayo-1149-ths-integrated.json",
         "fayo-1149-ths-guards.json"

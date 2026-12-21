@@ -57,15 +57,14 @@ def verify(browser,base,password,root):
         with p.expect_response(lambda r:is_close_response(r,SCORES,day),timeout=20000) as fresh:
             p.locator('[data-card-load=C20]').click()
         score=checked_receipt(fresh.value,meta)
-        assert score['items']==controls['scores']
+        pageCounts={}
         for kind,path in [('scores',SCORES),('matches',MATCHES)]:
             if kind=='matches':
                 p.locator('[data-go=opp]:visible').first.click()
                 with p.expect_response(lambda r:is_close_response(r,path,day),timeout=15000) as fresh:
                     p.locator('#poolTabs [data-pool="10"]').click()
                 match=checked_receipt(fresh.value,meta)
-                assert match['items']==controls[kind]
-                assert match['totalSignals']==sum(len(x['hit']) for x in match['items'])
+                assert match['totalSignals']==sum(len(x['hit']) for x in controls[kind])
             panel=p.locator('[data-close-scan="'+kind+'"]:visible').first
             expect(panel).to_contain_text(meta['snapshotId'])
             expect(panel).to_contain_text('未经实时认证')
@@ -85,7 +84,21 @@ def verify(browser,base,password,root):
                 }''',dict(match=match,meta=meta))
                 assert len(rejected)==10,rejected
             items=panel.locator('[data-close-code]')
-            expect(items).to_have_count(len(controls[kind]))
+            current=match if kind=='matches' else score
+            seen=0
+            pageCounts[kind]=0
+            while True:
+                assert current['offset']==seen and current['limit']==50 and current['items']
+                end=seen+len(current['items'])
+                assert current['items']==controls[kind][seen:end]
+                expect(items).to_have_count(end)
+                seen=end
+                pageCounts[kind]+=1
+                if not current['hasMore']:break
+                with p.expect_response(lambda r:is_close_response(r,path,day),timeout=15000) as fresh:
+                    panel.get_by_text('加载更多',exact=True).click()
+                current=checked_receipt(fresh.value,meta)
+            assert seen==len(controls[kind])
             for i,row in enumerate(controls[kind]):
                 loc=items.nth(i)
                 assert loc.get_attribute('data-close-code')==row['code']
@@ -103,7 +116,7 @@ def verify(browser,base,password,root):
         digest=hashlib.sha256(json.dumps(controls,sort_keys=True).encode()).hexdigest()
         results.append(dict(role=role,width=p.viewport_size['width'],scores=len(a),matches=len(b),common=common,
                             anonymousDenied=True,unsupported=405,invalidScopes=4,wrongCursors=2,retryStable=True,
-                            label=label,signals=match['totalSignals'],missingRejected=rejected,scoreVersion=score['evidence']['scoreVersion'],rowsHash=digest))
+                            pages=pageCounts,label=label,signals=match['totalSignals'],missingRejected=rejected,scoreVersion=score['evidence']['scoreVersion'],rowsHash=digest))
     assert results[0]['rowsHash']==results[1]['rowsHash'] and not events.read_text()
     return dict(views=results,day=day,snapshot=meta['snapshotId'],counts=meta['counts'],historicalOnly=True,physicalDevice=False,pushCalls=0)
 

@@ -361,4 +361,4 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
  const indexPath=indexSource.closeIndexPath(benchmark,volumes,market,priorDay,knownAt);
  return {indexPath,trendBoards:trendBoards(set,ranked,trendRows),day,knownAt,market,snapshotId,priorDay,excluded,shortBars,counts,ruleCoverage,sources,totalSignals,items,candidates,learning,sectors,benchmark,contexts:contexts.byCode,reconciled,reportedBars,explanations};
 }
-module.exports={reconciledRelayHistory,prescreen,buildCloseScan,evaluate,reportedHistory};
+module.exports={reconciledRelayHistory,prescreen,buildCloseScan,evaluate,reportedHistory,readBars};

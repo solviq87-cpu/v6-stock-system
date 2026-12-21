@@ -3712,6 +3712,24 @@ def build():
     for item in result:
         if item['id']=='C03':
             item['closeInputGapProof']=gap_file
+    shared_file,shared=receipt('shared-history')
+    intake_file,intake=receipt('shared-intake')
+    sc,inv=shared['counts'],intake['inventory']
+    require(shared['historicalOnly'] and not shared['physicalDevice'] and shared['pushCalls']==0
+            and shared['day']==inv['day']=='2026-12-21' and shared['snapshot']=='3632d9f52ce572454bd96791'
+            and intake['shadowQuarantined'] and inv['inspect'] and inv['bySource']=={'tx':74,'ths':9}
+            and inv['shared']==34 and inv['requested']==3031 and sc['observed']==5574
+            and sc['evaluated']==intake['evaluated']==inv['retained']==83
+            and sc['missingHistory']==intake['missingHistory']==inv['remaining']==2948
+            and sc['invalidHistory']==intake['invalidHistory']==inv['quarantined']==0
+            and len(shared['views'])==2 and len({v['rowsHash'] for v in shared['views']})==1
+            and {(v['role'],v['width']) for v in shared['views']}=={('edit',1440),('view',390)}
+            and all(v['matches']==sc['matched']==40 and v['scores']==sc['scored']==79
+                    and v['pages']=={'scores':2,'matches':1} and v['retryStable'] for v in shared['views']),
+            '共享日线清点和双端盘后分页不一致')
+    for item in result:
+        if item['id'] in ('MD14','MD18','FD176','C03','C20'):
+            item['sharedHistoryProof']=[intake_file,shared_file]
     partial_file,positive=receipt('close-partial')
     require(interruption['rawHash']==gap_case['rawHash'],'恢复证据行情原件不符')
     require(upgrade['counts']==positive['counts'] and upgrade['rules']==positive['rules'] and upgrade['day']==positive['day'],'升级归档分母或规则变化')

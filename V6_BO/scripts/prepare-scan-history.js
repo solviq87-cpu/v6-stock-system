@@ -6,7 +6,7 @@ const fs=require('node:fs'),path=require('node:path');
 const {randomUUID}=require('node:crypto');
 const {readBoundedJson}=require('../src/core/bounded-evidence-json');
 const {isAShareCalendarDate,assessDailyBarFinality}=require('../src/core/a-share-calendar');
-const {prescreen}=require('../src/core/close-market-scan');
+const {prescreen,readBars,evaluate}=require('../src/core/close-market-scan');
 const A=require('../analysis');
 const {dailyKlineResearchEvidenceValid,dailySecurityIdentity,dailyKlineMetadataValid,dailyProviderRowsValid}=require('../src/core/kline-source-continuity');
 function completedHistory(k,code,provider,day,now=Date.now()){
@@ -14,7 +14,7 @@ function completedHistory(k,code,provider,day,now=Date.now()){
   k.adjust==='qfq'&&dailySecurityIdentity(k,code)==='matched'&&dailyKlineMetadataValid(k,{expectedBasis:'qfq'})&&
   dailyProviderRowsValid(k.rows,now)&&dailyKlineResearchEvidenceValid(k,{observedAt:k.receivedAt,now}));
 }
-async function prepare(directory,day,dest,provider='ths',scope='all',em=require('../em'),inspect=false,limit=null){
+async function prepare(directory,day,dest,provider='ths',scope='all',em=require('../em'),inspect=false,limit=null,historyDirs=[]){
  if(limit!==null&&(!Number.isSafeInteger(limit)||limit<1||limit>256))throw Error('单批上限须为 1 至 256 的整数');
  if(!['all','eligible'].includes(scope)||!isAShareCalendarDate(day)||!['ths','tx','em'].includes(provider))throw Error('日期或日线供应商无效');
  const now=Date.now();
@@ -29,12 +29,46 @@ async function prepare(directory,day,dest,provider='ths',scope='all',em=require(
  if(path.resolve(dest).toLowerCase().split(path.sep).some(p=>['public','www','htdocs'].includes(p)))throw Error('禁止归档到公开目录');
  if(!inspect&&!fs.existsSync(dest))fs.mkdirSync(dest,{mode:0o700});
  if(!fs.lstatSync(dest).isDirectory()||(fs.statSync(dest).mode&0o077)!==0||fs.realpathSync(dest).toLowerCase().split(path.sep).some(p=>['public','www','htdocs'].includes(p)))throw Error('需要独立私有归档目录');
+ // For eligible-only gap filling, follow the same first-file precedence
+ // as buildCloseScan. A damaged original is not a missing file.
+ const dirs=[...new Set(historyDirs.map(d=>path.resolve(d)))];
+ const destination=path.resolve(dest);
+ if(dirs.length){
+  if(scope!=='eligible'||limit===null&&!inspect)throw Error('共享日线仅支持离线清点或限量补缺');
+  if(!dirs.includes(destination))dirs.push(destination);
+  if(dirs.length>3||dirs.some(dir=>!fs.lstatSync(dir).isDirectory()||(fs.statSync(dir).mode&0o077)!==0))
+   throw Error('日线目录须与收盘扫描一致，至多三个私有目录');
+ }
+ const quotes=new Map(snapshot.stocks.map(q=>[q.code,q]));
+ const resolve=dirs.length?require('../src/core/close-turnover-check').resolver(dirs,day,now,breadth.rosterCodes):null;
  const get={tx:em.fetchKlineTx,em:em.fetchKlineEM,ths:em.fetchKlineThs}[provider];
  const queue=[],result={day,provider,requested:codes.size,retained:0,received:0,missing:0,paused:false,
   pauseReason:null,failures:{},examples:[]};
+ if(dirs.length)Object.assign(result,{shared:0,quarantined:0,bySource:{}});
  // Validate the entire retained set before dispatch. A late bad receipt must
  // not leave earlier workers running after the caller has seen a rejection.
  for(const code of codes){
+  if(dirs.length){
+   const q=quotes.get(code);
+   let present=false;
+   for(const dir of dirs){
+    let stored;
+    try{stored=readBars(dir,code,q,day,now);}
+    catch(err){
+     if(err.code==='ENOENT')continue;
+     present=true;result.quarantined++;break;
+    }
+    present=true;
+    if(evaluate(q,stored,day,now,null,null,resolve)){
+     result.retained++;
+     if(dir!==destination)result.shared++;
+     result.bySource[stored.src]=(result.bySource[stored.src]||0)+1;
+    }else result.quarantined++;
+    break;
+   }
+   if(!present)queue.push(code);
+   continue;
+  }
   const file=path.join(dest,code+'.json');
   if(!fs.lstatSync(file,{throwIfNoEntry:false})){queue.push(code);continue;}
   const previous=readBoundedJson(file,{maxBytes:2*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
@@ -61,7 +95,12 @@ async function prepare(directory,day,dest,provider='ths',scope='all',em=require(
     }else reason=status>=500&&status<=599?'upstream-5xx':
      e?.message==='market timeout'||['ECONNRESET','ETIMEDOUT','ENOTFOUND','ECONNREFUSED'].includes(e?.code)?'network':'provider-error';
    }
-   if(completedHistory(k,code,provider,day)){
+   let completed=completedHistory(k,code,provider,day);
+   if(dirs.length&&completed&&
+      !evaluate(quotes.get(code),k,day,Date.now(),null,null,resolve)){
+    reason='close-conflict';completed=false;
+   }
+   if(completed){
     const tmp=path.join(dest,'.'+randomUUID()+'.partial');
     fs.writeFileSync(tmp,JSON.stringify(k),{mode:0o600,flag:'wx',flush:true});
     try{fs.linkSync(tmp,file);}finally{fs.unlinkSync(tmp);}
@@ -91,11 +130,12 @@ async function collectTurnover(directory,day,dest,...symbols){
  if(!context||!symbols.length||symbols.length>50||new Set(symbols).size!==symbols.length)throw Error('请提供收盘名册和 1 至 50 个冲突代码');
  return require('../src/core/close-turnover-check').collect(dest,day,context.rosterCodes,symbols);
 }
+const sharedDirs=scope=>scope==='eligible'?(process.env.V6_CLOSE_HISTORY_DIR||'').split(path.delimiter).filter(Boolean):[];
 // --batch LIMIT DIRECTORY DAY DEST PROVIDER [SCOPE] is one resumable pass.
 if(require.main===module)(process.argv[2]==='--batch'?
- prepare(process.argv[4],process.argv[5],process.argv[6],process.argv[7],process.argv[8],undefined,false,Number(process.argv[3])):
+ prepare(process.argv[4],process.argv[5],process.argv[6],process.argv[7],process.argv[8],undefined,false,Number(process.argv[3]),sharedDirs(process.argv[8])):
  process.argv[2]==='--inspect'?
- prepare(process.argv[3],process.argv[4],process.argv[5],process.argv[6],process.argv[7],{},true):
+ prepare(process.argv[3],process.argv[4],process.argv[5],process.argv[6],process.argv[7],{},true,null,sharedDirs(process.argv[7])):
  process.argv[2]==='--context'?
  require('../src/core/close-stock-context').collectContext(...process.argv.slice(3)):
  process.argv[2]==='--turnover'?collectTurnover(...process.argv.slice(3)):
