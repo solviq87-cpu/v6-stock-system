@@ -1811,8 +1811,14 @@ def build():
             and set(d165['sample'])=={'MD12','SYS22','SYS29'} and len(d165['sha256'])==64
             and set(d165['windows'])=={'RT004','RT024','RT052','RT075','RT091'}
             and all(len(w)==2 and all(w) for w in d165['windows'].values()),'复验窗口或批次溯源缺证')
+    file170,d170=receipt('sources170')
+    require(d170['registered']==d170['coverageRows']==d170['recoveryActions']==sum(d170['byAccess'].values())==126
+            and d170['scopes']=={'历史取样有返回':14,'原请求失败或无返回':6,'无匹配回执':100,'部分范围或关联原件':5,'仅文档':1}
+            and d170['live'] is d170['production'] is d170['independenceVerified'] is False
+            and d170['supplements']==['eastmoney','tencent','sina'],'逐源核对范围、证据或限制不一致')
     batch={}
     for ids,file,reason in [
+        (['OUT02'],file170,'126 路按登记身份交叉核对覆盖、证据范围、用途限制及处理方式，重点报价与收盘样本分列。仅计逐源清单交付，未认证持续可用或多源独立。'),
         (['OUT01'],file164,'候选包 a26cdc29 已按 Git 原件和摘要核验，解包后双身份历史页面实跑，附受测步骤与回退说明。未签发、未部署。'),
         (['OUT04'],file165,'原编号逐项导出实际核验、证据提交、依赖与下一复验窗口，核对1229项唯一性及外部和盘中分组。'),
         (['SYS29'],file159,'腾讯历史未复权收盘价驱动隔离模拟账。部分成交、限价、量参与率、T+1、撤单解冻、重复成交、跨日卖出及含费余额由原账验证。双宽页面和模拟盘摘要同指纹同分值。无实盘推断。'),

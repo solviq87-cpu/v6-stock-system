@@ -3,6 +3,7 @@ import argparse
 import collections
 import csv
 import io
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -21,6 +22,70 @@ def git(*args):
 def require(ok, reason):
     if not ok:
         raise ValueError(reason)
+
+
+def source_review(read, registry):
+    # Separate original evidence, same-upstream observations and later route-specific
+    # measurements. Do not infer independent coverage from SDK registration counts.
+    raw = read(ORIGINAL+'source-review.csv')
+    rows = list(csv.DictReader(io.StringIO(raw.decode('utf-8-sig'))))
+    sources = {s['id']:s for s in registry['sources']}
+    require(len(rows)==len({r['登记ID'] for r in rows})==len(registry['sources'])==len(sources)==126
+            and sources.keys()=={r['登记ID'] for r in rows}, '数据源清单不唯一或缺项')
+    require(all(registry[k] is False for k in ('productionEntitlementGranted','autoEnableNewProviders','defaultCanTrade')),
+            '源登记用途边界已变，需重新核对')
+    quality = json.loads(read('fayo-1149-focus-quality.json'))
+    sample = {}
+    for item in quality['rows']:
+        key = item['provider']
+        r = item['receipt']
+        require(r==sample.setdefault(key,r),'双宽读取的同批质量回执不一致')
+    require(quality['live'] is False and set(sample)=={'tencent','eastmoney'} and
+            len({r['asOf'] for r in sample.values()})==1 and all(r['batches']==1 and r['requested']==3
+            and r['inWindow']==0 for r in sample.values()) and sample['tencent']['staleAtReceipt']==3
+            and sample['eastmoney']['unavailable']==3,'重点报价成功、过期与不可用分母不符')
+    close = json.loads(read('fayo-1149-bundle164.json'))['historicalOnly']
+    c = close['counts']
+    require(c['observed']+c['unobserved']==c['roster']==5582 and c['observed']==5577 and
+            close['market']['source']=='腾讯收盘行情 · 新浪名册','收盘覆盖证据变化')
+    retry = {
+        'credentials-required':'仅在已有账户授权和零额外费用额度明确后按登记字段核对，未授权保持停用',
+        'client-required':'核对已授权客户端、市场权限和本地连接，未具备条件保持停用',
+        'permission-review':'按登记用途核对条款、展示和存储权限，优先核对已有原件，未明确前不扩大调用',
+        'guarded-research':'仅在原研究范围按原时点回查，补齐来源与独立复算后再评估',
+        'registered-only':'仅保留登记，按原适配范围核实接口、免费额度和授权，不自动启用',
+    }
+    failed = {'eastmoney-stock-flow','eastmoney','sina','baostock','mootdx','eastmoney-public-history'}
+    related = {'nbs','sse-disclosure','szse-disclosure','bse-disclosure','cninfo'}
+    evidence = set('eastmoney-financials tencent tencent-global efinance akshare-em-daily akshare-em-minute akshare-sina-minute easyquotation-sina bse-calendar worldbank ecb szse-fund efinance-fund us-treasury-yield-curve'.split())
+    require({r['登记ID'] for r in rows if r['实际结果']!='未验证'}==failed|related|evidence|{'tushare'},'原始来源证据变化')
+    for r in rows:
+        k = r['登记ID']
+        s = sources[k]
+        require(all(r[col]==s[field] for col,field in [('类型','dataClass'),('市场','market'),
+            ('访问登记','access'),('上游组（非独立认证）','upstreamGroup')]),'原始来源身份不符 '+k)
+        scope = ('历史取样有返回' if k in evidence else '原请求失败或无返回' if k in failed else
+                 '部分范围或关联原件' if k in related else '仅文档' if k=='tushare' else '无匹配回执')
+        action = retry[s['access']]
+        if k in failed:
+            action+='。保留原失败，服务或权限恢复后再以相同口径核对缺项'
+        elif k in related:
+            action+='。按登记端点逐项对照字段和时点，关联原件不替代原接口'
+        elif k in evidence:
+            action+='。对照原样本范围、缺失行和跨时段连续性，不外推长期可用'
+        extra,proof='',''
+        if k in sample:
+            q=sample[k]
+            extra=f"重点报价回执 {q['asOf']}，请求 {q['requested']}，有效窗口 {q['inWindow']}，到达已过期 {q['staleAtReceipt']}，不可用 {q['unavailable']}。非盘中认证。"
+            proof='fayo-1149-focus-quality.json'
+        if k in ('tencent','sina'):
+            extra+=f"另批 {close['day']} {close['snapshotId']}，新浪名册 {c['roster']}，腾讯观察 {c['observed']}，缺报价 {c['unobserved']}。新浪仅供名册。"
+            proof+=('、' if proof else '')+'fayo-1149-bundle164.json'
+        if k=='eastmoney-stock-flow':
+            action+='。只补同源同统计口径的原始资金时间与单位，不以报价时间替代'
+        yield [k,scope,r['市场'],r['类型'],r['上游组（非独立认证）'],r['适配阶段'],s['access'],
+               r['证据分类'],r['证据日期'],r['证实返回字段'],r['实测覆盖或样本'],r['实际结果'],r['回执局限'],
+               extra,proof,r['使用限制及鉴权'],r['收费及免费额度'],r['已查限制与替代'],action,r['原证据位置']]
 
 
 def export(out):
@@ -126,16 +191,25 @@ def export(out):
     save('68-routes.csv','原编号|原接口|累计读取|候选业务状态|证据文件|补充证据',routes)
     save('64-external.csv','原编号|任务|已核对|仍缺条件|具体授权或外部资料',
          ([k,r['originalTask'],'、'.join(r['zeroCostActions']),r['outstanding'],r['requiredAuthorization']] for k,r in external.items()))
+    registry=git('show',sha+':V6_BO/config/data-source-registry-2026.json')
+    save('126-sources.csv','登记ID|原证据范围|市场|类型|上游组（非独立认证）|适配阶段|访问登记|证据分类|证据日期|证实返回字段|实测覆盖或样本|实际结果|回执局限|补充观测（不同批次分列）|补充回执|使用限制及鉴权|收费及免费额度|已查限制与替代|缺口处理|原证据位置',
+         source_review(read,json.loads(registry)))
+    source_check=json.loads(read('fayo-1149-sources170.json'))
+    require(hashlib.sha256((out/'126-sources.csv').read_bytes()).hexdigest()==source_check['reportSha256']
+            and hashlib.sha256(read(ORIGINAL+'source-review.csv')).hexdigest()==source_check['sourceSha256'],
+            '来源证据已变化，应复核范围及对应回执')
     package = out/'FAYO-1149-evidence.zip'
     with zipfile.ZipFile(package,'w',compression=zipfile.ZIP_DEFLATED) as z:
         for path in sorted(out.glob('*.csv')):
             z.write(path,path.name)
-        for name in ['items.csv','scope.csv','overlaps.csv','counts.csv']:
+        z.writestr('original/data-source-registry-2026.json',registry)
+        for name in ['source-review.csv','items.csv','scope.csv','overlaps.csv','counts.csv']:
             z.writestr('original/'+name,read(ORIGINAL+name))
         for path in git('ls-tree','--name-only',sha+':'+DOCS.rstrip('/')).decode().splitlines():
             if path.startswith('fayo-1149-') and path.endswith('.json'):
                 z.writestr('evidence/'+path,read(path))
         z.writestr('README.txt',f'#1149 {sha}\n正式签收 453。候选数字跨批累计，未执行最终整体验收。\n'
+                   '126-sources.csv 逐项保留原覆盖和缺口。历史样本、部分原件、失败与未知分列。未认证持续可用、授权或独立性。\n'
                    '证据入库提交与时间为仓库记录时间，数据首次可知时间以原始回执为准。复验窗口不增加预约或签收。\n'
                    '原表 452 项加 908 条当日输入，扣除 34 条复用和 97 条重复引用，净计 1229 项。'
                    '168-references.csv 将 131 条引用展开为 211 条对应关系，均不增加验收项。\n'
