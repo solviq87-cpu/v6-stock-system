@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 588,
+  "signed": 594,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-23.json": "1b3af83c1457d160b61c3215d01413777abacf35c93dcc33a84d19ba0455c299",
     "fayo-1149-signoff-22.json": "e3ca743d22de126b973838f5f9c2e777dc4e905afcdad32ef017e34a0dcf983c",
     "fayo-1149-signoff-21.json": "4ec8551166315e449a0c041100f29001fa01bd528599f99a19c39a8b916c4aa0",
     "fayo-1149-signoff-20.json": "bd0dc9cd41a02db4dbca68239640edac85098e8dba0f30ad6b04934a331b9fa2",
@@ -27,8 +28,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 588,
-    "候选完成": 358,
+    "正式签收": 594,
+    "候选完成": 352,
     "已完成开发、等待集成": 99,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 112,
@@ -626,7 +627,7 @@
       ]
     }
   },
-  "candidateVerified": 358,
+  "candidateVerified": 352,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -6938,23 +6939,25 @@
     },
     {
       "id": "FD201",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-delta.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "signoff": "fayo-1149-signoff-23.json"
     },
     {
       "id": "FD202",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-delta.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "signoff": "fayo-1149-signoff-23.json"
     },
     {
       "id": "FD203",
@@ -6968,13 +6971,14 @@
     },
     {
       "id": "FD204",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-pool183.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
+      "signoff": "fayo-1149-signoff-23.json"
     },
     {
       "id": "FD205",
@@ -7017,19 +7021,21 @@
     },
     {
       "id": "FD210",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-pool183.json",
       "state": 1,
-      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
+      "signoff": "fayo-1149-signoff-23.json"
     },
     {
       "id": "FD211",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-pool183.json",
       "state": 1,
-      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
+      "signoff": "fayo-1149-signoff-23.json"
     },
     {
       "id": "FD212",
@@ -7041,11 +7047,12 @@
     },
     {
       "id": "FD213",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-pool183.json",
       "state": 1,
-      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
+      "signoff": "fayo-1149-signoff-23.json"
     },
     {
       "id": "FD214",
