@@ -318,13 +318,13 @@
     "exactFields": 213
   },
   "latestArchivePass": {
-    "proof": "fayo-1149-paper-pass.json",
+    "proof": "fayo-1149-radar-pass.json",
     "day": "2026-12-21",
     "code": "600884",
     "scope": "isolated-original-browser-archive",
     "totals": {
-      "read": 58,
-      "exactFields": 220
+      "read": 59,
+      "exactFields": 224
     },
     "pairedReadAfterFix": "fayo-1149-paired-read.json",
     "snapshot": "bec29fb45c21c39f33df5a02",
@@ -333,14 +333,14 @@
       "fayo-1149-ths-pass.json",
       "fayo-1149-ths-level-pass.json",
       "fayo-1149-session-pass.json",
-      "fayo-1149-volume-pass.json"
+      "fayo-1149-volume-pass.json",
+      "fayo-1149-paper-pass.json"
     ],
     "previouslyReadNowUnavailable": [
       "/api/auction-review",
       "/api/stock-news-risk",
       "/api/research/deep/capital-policy",
       "/api/research/public-sectors",
-      "/api/opportunity-radar/receiver",
       "/api/close-review-evidence"
     ],
     "previouslyExactNowUnavailable": {
@@ -603,28 +603,6 @@
         [
           "C40",
           "FD092",
-          "missing"
-        ]
-      ],
-      "/api/opportunity-radar/receiver": [
-        [
-          "C38",
-          "FD124",
-          "missing"
-        ],
-        [
-          "C38",
-          "FD125",
-          "missing"
-        ],
-        [
-          "C38",
-          "FD126",
-          "missing"
-        ],
-        [
-          "C38",
-          "FD127",
           "missing"
         ]
       ]
@@ -3930,7 +3908,11 @@
       ],
       "proof": "fayo-1149-watch-settings.json",
       "state": 1,
-      "basis": "双端原首页读取各自雷达设置，临时编辑账户为002077设置观察条件、刷新回读、异常清空与恢复，移除条件保留自选。观看读写403，雷达偏好不变。条件价为测试输入，无通知或盘中触发认证。"
+      "basis": "双端原首页读取各自雷达设置，临时编辑账户为002077设置观察条件、刷新回读、异常清空与恢复，移除条件保留自选。观看读写403，雷达偏好不变。条件价为测试输入，无通知或盘中触发认证。",
+      "receiverSettingsEvidence": [
+        "fayo-1149-radar-settings.json",
+        "fayo-1149-radar-pass.json"
+      ]
     },
     {
       "id": "C39",

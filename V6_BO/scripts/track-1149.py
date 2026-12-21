@@ -3729,6 +3729,30 @@ def build():
     for item in result:
         if item['id'] in ('C10','C27'):
             item['paperArchivePass']=pass_file
+    paper_file,paper_pass=pass_file,observed
+    pass_file,observed=receipt('radar-pass')
+    receiver_file,settings=receipt('radar-settings')
+    receiver_path='/api/opportunity-radar/receiver'
+    receiver_fields={'result.receiver.'+name for name in ['status','revision','focus','preferences.minimumPriority']}
+    require(paper_pass['totals']==dict(read=58,exactFields=220)
+            and observed['baseVersion']=='95e043c6ffd9293f5b6f91a9daf9a425753b2310'
+            and observed['changes']['public/nova/radar-card-check.mjs']=='807c9a7d1ef5cbef14ecd22473df3f02371b5b0d43a96e7501b3c041b8898230'
+            and all(observed[k]==paper_pass[k] for k in ('scope','code','day','snapshot','cards','pushCalls'))
+            and observed['routes']=={**paper_pass['routes'],receiver_path:'已读取'}
+            and observed['fields']==[[c,r,f,'ok' if c=='C38' and r==receiver_path and f in receiver_fields else v]
+                                      for c,r,f,v in paper_pass['fields']]
+            and observed['totals']==dict(read=59,exactFields=224)
+            and observed['paper']=={**journal,'hash':'bebf51c9f4754c57ee88b5cdba8c6a1edecdaf603a37c5a1195daf9e94b960b8'},
+            '单轮核验须只增加雷达接收设置，保留未扫描状态和模拟日报')
+    editor,viewer=settings['views']
+    require(settings['day']==observed['day'] and not settings['physicalDevice'] and settings['pushCalls']==0
+            and editor['role']=='edit' and editor['frame']=='0|' and editor['status']=='not-yet-observed'
+            and editor['settings']['revision']==0 and editor['settings']['focus']==[]
+            and dict(editor['states'])==dict.fromkeys(receiver_fields,'ok')
+            and viewer['role']=='view' and viewer['calls']==0,'接收版本与扫描批次或角色权限不符')
+    for item in result:
+        if item['id']=='C38':
+            item['receiverSettingsEvidence']=[receiver_file,pass_file]
     whole=dict(read=sum(v=='已读取' for v in observed['routes'].values()),
                exactFields=sum(r[3]=='ok' for r in observed['fields']))
     require(whole==observed['totals'],'单次总计与页面不符')
@@ -3742,7 +3766,7 @@ def build():
             missing_now[path].append([card,fid,state])
     isolated_pass=dict(proof=pass_file,day=observed['day'],code=observed['code'],scope=observed['scope'],
                        totals=whole,pairedReadAfterFix=paired_file,snapshot=observed['snapshot'],
-                       priorPasses=[previous_file,input_file,level_file,session_file,volume_file],
+                       priorPasses=[previous_file,input_file,level_file,session_file,volume_file,paper_file],
                        previouslyReadNowUnavailable=[path for path,value in observed['routes'].items()
                             if value!='已读取' and routes[route_ids[path]]=='已读取'],
                        previouslyExactNowUnavailable=dict(missing_now))

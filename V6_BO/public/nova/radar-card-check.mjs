@@ -96,6 +96,15 @@ export function checkedRadarResult(response,expectedDay){
     r.items.filter(x=>x.unread).length!==r.system?.unreadCount)return null;
  return r;
 }
+// Only the nested numeric revision is the receiver's write counter. Keep
+// the validated compound frame identity separate in the shared field reader.
+export function receiverAuditReceipt(response,expectedDay){
+ const r=checkedRadarResult(response,expectedDay);
+ if(!r||r.error||Object.hasOwn(r,'marketFrameKey'))throw Error('雷达接收证据未通过核验');
+ if(!Object.hasOwn(r,'revision'))return response;
+ const {revision,...rest}=r;
+ return {...response,result:{...rest,marketFrameKey:revision}};
+}
 function receiver(data,code){
  const r=data.receiver,p=r?.preferences;
  if(!validRadar(data)||!validReceiver(r))

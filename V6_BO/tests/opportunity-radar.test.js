@@ -444,7 +444,7 @@ test('an archived SSE quote cannot cross lunch, an auction boundary or the close
 });
 
 test('receiver readback validates the dated archive, nonempty and unknown rows and the complete preference contract',async t=>{
- const {checkedRadarResult,validReceiver}=await import('../public/nova/radar-card-check.mjs');
+ const {checkedRadarResult,validReceiver,receiverAuditReceipt}=await import('../public/nova/radar-card-check.mjs');
  const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
  const read=()=>r.view({day,actor:'edit',quotes:[quote(base)]});
  const check=(result,extra={})=>checkedRadarResult({ok:true,result,...extra},day);
@@ -459,6 +459,16 @@ test('receiver readback validates the dated archive, nonempty and unknown rows a
  assert.ok(check({...empty,revision:'0|'}));
  const frame=base+'|'+result.items.map(x=>x.rootSignalId+'/'+x.revision).join(',');
  assert.ok(check({...result,revision:frame}));
+ const input={ok:true,result:{...result,revision:frame}};
+ const projected=receiverAuditReceipt(input,day);
+ assert.equal(projected.result.marketFrameKey,frame);
+ assert.equal(projected.result.receiver,result.receiver);
+ assert.equal(input.result.revision,frame);
+ assert.ok(!Object.hasOwn(projected.result,'revision'));
+ assert.equal(receiverAuditReceipt({ok:true,result:empty},day).result,empty);
+ for(const patch of [{revision:'0|'},{marketFrameKey:'other'},{error:'bad'},{receiver:{...result.receiver,revision:'0|'}}])
+  assert.throws(()=>receiverAuditReceipt({ok:true,result:{...input.result,...patch}},day));
+ assert.throws(()=>receiverAuditReceipt({...input,locked:true},day));
  for(const revision of [base,'0|',frame+'0',frame+'|','0'+frame,frame.replace(String(base),String(base+1))])
    assert.equal(check({...result,revision}),null);
  for(const change of [{day:'2026-12-01'},{asOf:0},{total:2},{canTrade:true},{items:[]},{scope:'other'},

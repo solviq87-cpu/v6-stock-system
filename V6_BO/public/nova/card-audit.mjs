@@ -14,7 +14,7 @@ import {assistantAuditReadout,assistantAuditFacts} from './investment-assistant-
 import {cardReadIssue} from './card-read-integrity.mjs';
 import {labelUrl,labelFacts} from './close-labels.mjs';
 import {retainedReviewUrl,closeUrl,checkedPage,digestUrl,digestFacts,sectorFacts,checkSectorPage} from './close-scan-panel.mjs';
-import {radarCardCheck,radarItemFacts} from './radar-card-check.mjs';
+import {radarCardCheck,radarItemFacts,receiverAuditReceipt} from './radar-card-check.mjs';
 import {issuerNote,stockResearchLines} from './news-risk-receipt.mjs';
 import {h,button} from './ui.js';
 import {registry} from './muse-wiring-registry.mjs';
@@ -160,7 +160,8 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     if(digest)digestFacts(state,raw);
     if(close)checkedPage(path,state.closeScan,raw);
     if(path==='/api/stock-news-risk'&&raw?.code!==code)throw Error('新闻证据与所选证券不一致');
-    let value=path==='/api/paper/execution-score'?executionScoreReceipt(raw,results.get('/api/paper'),date):
+    let value=path==='/api/opportunity-radar/receiver'?receiverAuditReceipt(raw,date):
+     path==='/api/paper/execution-score'?executionScoreReceipt(raw,results.get('/api/paper'),date):
      path==='/api/holdings'?declaredBookForReview(raw):
      path==='/api/stock-news-risk'&&raw?.status!=='unknown'?newsRiskReceipt(raw,code):
      path==='/api/investment-assistant'?assistantAuditReadout(raw):
@@ -240,7 +241,9 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
    const value=results.get(path);
    if(diagnostics.has(path))raw[path]=diagnostics.get(path);
    if(value!=null)table[path]=value;
-   const empty=path==='/api/research/workspace'&&value?.result?.status==='empty'?'暂无该证券的封存研究':
+   const empty=path==='/api/opportunity-radar/receiver'&&value&&!['observed','valid-empty'].includes(value.result.status)?
+      '已核对接收设置，扫描结果尚未核实':
+    path==='/api/research/workspace'&&value?.result?.status==='empty'?'暂无该证券的封存研究':
     path==='/api/holdings'&&value?.valuationStatus==='empty'&&value.items?.length===0?'暂无手工申报持仓':
     path==='/api/fast-stock-moves/watch'&&value?.items?.length===0?'尚未设置异动关注':
     path==='/api/push-log'&&value?.log?.length===0?'暂无推送记录':
