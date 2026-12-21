@@ -10,10 +10,10 @@
   },
   "exclusiveCounts": {
     "正式签收": 503,
-    "候选完成": 435,
+    "候选完成": 436,
     "已完成开发、等待集成": 101,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 118,
+    "仍需实际开发": 117,
     "外部条件阻断": 64
   },
   "states": {
@@ -24,10 +24,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 938,
+    "已完成开发及验证": 939,
     "已完成开发、等待集成": 101,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 118,
+    "仍需实际开发": 117,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -276,7 +276,6 @@
         "SYS38"
       ],
       "development": [
-        "FN110",
         "MD17"
       ]
     },
@@ -617,7 +616,7 @@
       ]
     }
   },
-  "candidateVerified": 435,
+  "candidateVerified": 436,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -4743,8 +4742,9 @@
       "id": "FN110",
       "signed": false,
       "reviewProof": "fayo-1149-refresh152.json",
-      "state": 4,
-      "basis": "307 原号",
+      "proof": "fayo-1149-history-original.json",
+      "state": 1,
+      "basis": "编辑刷新后同股扫描。腾讯新取与重试、同花顺长窗复用、杉杉股份末日对照独立新浪不复权原档，差异阻断发布。仅核本动作，无实时或全量持久化承诺。",
       "historyIsolationProof": "fayo-1149-history-isolation.json",
       "historyWindowProof": "fayo-1149-history-window.json",
       "historyConflictProof": "fayo-1149-history-conflict.json"

@@ -190,4 +190,20 @@ async function refreshHistorical({codes,fetchKline,adapt,readCached,isOpen,now=D
   startedAt:now,retrievedAt:Date.now(),
   warning:'联网历史K线可能延迟或复权不一致；未验证供应商真实性，不是交易所认证实时行情'};
 }
-module.exports={refreshHistorical,boundedFetch};
+// Only the closing print appended from realhead is raw. Earlier qfq rows
+// cannot be checked against an unadjusted series on this basis.
+function compareOriginalClose(k,record){
+ const row=k?.rows?.at(-1),last=record?.rows?.at(-1),meta=record?.readMeta?.snapshot;
+ if(k?.src!=='ths'||row?.sourceKind!=='ths-realhead-close'||k.sessionClose?.kind!==row.sourceKind||
+    !record?.researchOnly||record.canTrade!==false||record.canNotify!==false||
+    !meta?.originalArchive||meta.priceBasis!=='unadjusted'||meta.volumeUnit!=='shares'||
+    !['eastmoney','sina'].includes(meta.provider)||meta.observationHash!==record.observationHash||
+    !last?.complete||last.date!==row.date||last.provider!==meta.provider)return null;
+ const volume=require('../core/volume-consistency').dailyVolume(k.code??k.symbol,row.date,
+  {source:'ths',unit:'shares',value:row.reportedVolumeShares},
+  {source:meta.provider,unit:'shares',value:last.volume},{sensitive:true});
+ const matched=volume.accepted&&['open','high','low','close'].every(key=>row[key]===last[key]);
+ return {matched,day:row.date,provider:meta.provider,receivedAt:meta.receivedAt,
+  observationHash:meta.observationHash,shares:last.volume,reportedShares:row.reportedVolumeShares};
+}
+module.exports={refreshHistorical,boundedFetch,compareOriginalClose};

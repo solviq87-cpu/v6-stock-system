@@ -3216,6 +3216,20 @@ def build():
             and r['offline']==dict(error='TypeError') and r['online']==dict(status=200,ok=True)
             for r in rows),'权限、拒绝与断网恢复不完整 '+key)
         proofs[key]=recovery_file
+    raw_file,raw_close=receipt('history-original')
+    require(tasks['FN110']['独立验收对象']=='historyRefresh · 刷新历史 POST /api/research/history-refresh'
+            and raw_close['source']['confirmation']=='tencent' and raw_close['source']['kind']=='ths-realhead-close'
+            and not raw_close['live'] and not raw_close['pushCalls']
+            and raw_close['negative']=='temporary open=9.65 rejected before promotion'
+            and [v['width'] for v in raw_close['views']]==[1440,390]
+            and all(v['check']['matched'] and v['check']['provider']=='sina'
+                    and v['check']['shares']==v['check']['reportedShares']==22578198
+                    and v['check']['day']==v['scan']['to']=='2026-12-21'
+                    and v['scan']['symbol']=='600884' and v['scan']['priceBasis']=='qfq'
+                    and v['scan']['bars']==141 and v['scan']['observedAt']==1797852942308
+                    and v['check']['receivedAt']==1797854507253 for v in raw_close['views']),
+            'FN110 历史刷新和原档核对不符')
+    proofs['FN110']=raw_file
     refs = reference_index(tasks)
     original_fields, original_routes, _ = evidence(tasks, report, dict(day=report['closeScan']['day'],routes={},fields=[]))
     result = []
@@ -3340,6 +3354,8 @@ def build():
             status, reason = 0, '原表 L151 要求 null。沪深同日原披露与双端四卡逐值核对，明确无源报价时点，不计实时或实值。'
         elif k in fields and all(x == 'ok' for x in fields[k].values()):
             status, reason = 0, '全部关联卡片字段严格符合'
+        elif k=='FN110':
+            status, reason = 0, '编辑刷新后同股扫描。腾讯新取与重试、同花顺长窗复用、杉杉股份末日对照独立新浪不复权原档，差异阻断发布。仅核本动作，无实时或全量持久化承诺。'
         elif k=='RT071':
             filename,attempt=receipt('breadth-retry')
             require(attempt['anonymousDenied'] and attempt['viewerDenied'] and attempt['notifications']==0
@@ -3961,6 +3977,9 @@ def build():
         if item['id'] in ('RT073','FN110','MD14'):
             item['historyWindowProof']=history_file
             item['historyConflictProof']=conflict_file
+    require(raw_close['source']['historyHash']==se['historyHash'] and all(
+            v['check']['observationHash']==series['hash'] for v in raw_close['views']),
+            '历史刷新不复权原档与同日三源核验不符')
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

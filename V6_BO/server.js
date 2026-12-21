@@ -29959,6 +29959,17 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         if(!checked.stock||x.kline.receivedAt!==sourceReceived){
           rejected.push({code:x.code,reason:checked.error||'原始采集时间无法核实'});continue;
         }
+        let originalClose=null;
+        if(x.kline.src==='ths'&&x.kline.sessionClose?.kind==='ths-realhead-close'){
+          const reader=require('./src/server/repair-pattern-observation-reader').createRepairObservationReader({
+            root:stockObservationOptions().observationRoot,closeReview:true
+          });
+          originalClose=require('./src/strategy/historical-refresh').compareOriginalClose(x.kline,
+            reader.read(x.code,{minimumDate:lastBarDate}));
+          if(originalClose&&!originalClose.matched){
+            rejected.push({code:x.code,reason:'末日收盘与不复权原档存在差异，暂不更新'});continue;
+          }
+        }
         const promote=x.cacheHit&&x.kline!==prior;
         if(!x.cacheHit||promote){
           const priorDay=prior?.rows?.at(-1)?.date;
@@ -29989,7 +30000,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
           if(retainLonger){rejected.push({code:x.code,reason:'新回执历史较短，已保留既有长窗缓存'});continue;}
           klineSet(x.code,x.kline);
         }
-        accepted.push({code:x.code,lastBarDate,memoryReady:true,promotedFromDisk:!!promote,startedAt:x.startedAt,receivedAt:x.receivedAt,reusedCache:x.cacheHit===true,incremental:x.incremental===true,
+        accepted.push({code:x.code,lastBarDate,originalClose,memoryReady:true,promotedFromDisk:!!promote,startedAt:x.startedAt,receivedAt:x.receivedAt,reusedCache:x.cacheHit===true,incremental:x.incremental===true,
           sourceReceivedAt:sourceReceived,provider:x.kline.src??null,priceBasis:x.stock.priceBasis??null,
           volumeUnit:x.kline.volumeUnit??null,amountMethod:x.kline.amountMethod??null,
           barAgeDays:x.stock.dataAudit.barAgeDays,rows:x.stock.bars.length});

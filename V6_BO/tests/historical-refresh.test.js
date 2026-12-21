@@ -187,3 +187,19 @@ test('complete memory does not hide a longer or later disk receipt, conflicts st
  assert.equal((await run(short,{...long,code:'000002'})).kline,short);
  assert.equal(reads,0);
 });
+
+test('only a reported closing print can be checked against an independent raw archive',()=>{
+ const {compareOriginalClose}=require('../src/strategy/historical-refresh');
+ const row={date:lastClosed,open:10,close:10,high:11,low:9,reportedVolumeShares:10001,sourceKind:'ths-realhead-close'};
+ const k={symbol:'000001',src:'ths',sessionClose:{kind:row.sourceKind},rows:[row]};
+ const meta={originalArchive:true,priceBasis:'unadjusted',volumeUnit:'shares',provider:'sina',observationHash:'a',receivedAt:now};
+ const last={...row,complete:true,provider:'sina',volume:10001};
+ const record={rows:[last],readMeta:{snapshot:meta},researchOnly:true,canTrade:false,canNotify:false,observationHash:'a'};
+ assert.equal(compareOriginalClose(k,record).matched,true);
+ assert.equal(compareOriginalClose(k,null),null);
+ assert.equal(compareOriginalClose({...k,sessionClose:null},record),null);
+ assert.equal(compareOriginalClose(k,{...record,observationHash:'b'}),null);
+ assert.equal(compareOriginalClose(k,{...record,rows:[{...last,date:'2026-12-16'}]}),null);
+ assert.equal(compareOriginalClose(k,{...record,rows:[{...last,volume:10000}]}).matched,false);
+ assert.equal(compareOriginalClose(k,{...record,rows:[{...last,close:10.01}]}).matched,false);
+});

@@ -1157,6 +1157,8 @@ function backtestBench(ctx,experimentsOnly){
     facts([['批次开始',clock(data.startedAt)],['批次完成',clock(data.retrievedAt)]]),
     ...data.accepted.map(r=>box(r.code+' · '+r.lastBarDate,r.memoryReady?(r.promotedFromDisk?'磁盘历史已载入内存':'内存历史可供扫描'):'仅核对本次历史输入',facts([
       ['实际来源',r.provider==='tx'?'腾讯（tx）':r.provider],['价格口径',r.priceBasis==='qfq'?'前复权（qfq）':r.priceBasis],['根数',r.rows],['成交量单位',r.volumeUnit==='lots'?'手（lots）':r.volumeUnit],['成交额口径',r.amountMethod==='close-times-volume-estimate'?'按收盘价和成交量估算，非实报':r.amountMethod],
+      ['末日不复权核对',r.originalClose?.matched===true&&r.originalClose.day===r.lastBarDate?
+        (r.originalClose.provider==='sina'?'新浪':'东方财富')+'原档开高低收及成交量一致 · '+r.originalClose.shares+' 股 · '+clock(r.originalClose.receivedAt):'未核实'],
       ['开始',clock(r.startedAt)],['接收',clock(r.receivedAt)],['原始采集',clock(r.sourceReceivedAt)]]))),
     ...data.rejected.map(r=>n('p',r.code+' · 未更新 · '+r.reason)),n('p',data.warning,'fy-note'))});
   cache.action('读取数据能力',()=>request(ctx,'/api/research/capabilities'),{
