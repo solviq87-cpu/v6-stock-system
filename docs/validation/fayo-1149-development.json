@@ -4205,7 +4205,8 @@
       "signed": false,
       "reviewProof": "fayo-1149-sectors-receipts.json",
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "flowConflictProof": "fayo-1149-close-flow-conflict.json"
     },
     {
       "id": "FN087",
@@ -8558,7 +8559,8 @@
         "补充01"
       ],
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "flowConflictProof": "fayo-1149-close-flow-conflict.json"
     },
     {
       "id": "MD09",
@@ -8597,7 +8599,8 @@
       ],
       "reviewProof": "fayo-1149-batch206.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "flowConflictProof": "fayo-1149-close-flow-conflict.json"
     },
     {
       "id": "MD13",

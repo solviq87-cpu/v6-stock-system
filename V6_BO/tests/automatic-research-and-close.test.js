@@ -158,3 +158,17 @@ test('closing measurements retain non-tradable candidate statuses separately fro
  evaluations[0].canTrade=true;
  assert.equal(read(),null);
 });
+
+test('a vendor flow cannot attach to a conflicting close or rely on the URL alone',async()=>{
+ const row={opendate:friday,r0_net:'22254416.5000',trade:'9.85'};
+ const read=(expectedClose,rows=[row])=>fetchCloseFlow(symbol,friday,{expectedClose,clock:()=>close(friday),
+  request:async url=>({status:200,raw:Buffer.from(JSON.stringify(url.includes('eastmoney')?
+   {rc:0,data:{code:symbol,market:1,klines:[[friday,99,...Array(9).fill(0),9.86,0,0,0].join(',')]}}:rows))})});
+ assert.equal(await read(9.84),null);
+ assert.equal(await read(9.85,[row,row]),null);
+ assert.equal(await read(9.85,[{...row,revoked:true}]),null);
+ assert.equal((await read(9.85)).flowClose,9.85);
+ assert.equal((await read(9.86)).mainInflow,99);
+ assert.equal(await fetchCloseFlow(symbol,friday,{clock:()=>close(friday),
+  request:async()=>({raw:Buffer.from(JSON.stringify([row]))})}),null);
+});

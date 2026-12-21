@@ -3258,6 +3258,17 @@ def build():
         if issues:
             entry['checks'] = issues
         result.append(entry)
+    flow_file,flow_case=receipt('close-flow-conflict')
+    conflict,ctx=flow_case['conflict'],flow_case['context']
+    require(ctx['request']['symbol']==conflict['code']==conflict['observed']['requestCode']=='600884'
+            and ctx['request']['date']==conflict['day']==conflict['observed']['day']=='2026-12-21'
+            and ctx['joined']==2 and ctx['archives']==1 and not ctx['evidence']['stockFlow']['exact']
+            and conflict['quote']['priceBasis']=='unadjusted' and conflict['quote']['price']!=conflict['observed']['price']
+            and conflict['joined'] is conflict['canTrade'] is conflict['canNotify'] is conflict['canTrain'] is False,
+            '复盘资金与异价报价不得合并')
+    for item in result:
+        if item['id'] in ('MD08','MD12','FN086'):
+            item['flowConflictProof']=flow_file
     period_file,period=receipt('issuer-period')
     checks=period['checks']
     require(period['stock']=='600884' and period['periodReads']==period['supplierJobs']==period['initialReads']==1
