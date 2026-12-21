@@ -60,8 +60,8 @@
   "exclusiveCounts": {
     "正式签收": 716,
     "候选完成": 242,
-    "已完成开发、等待集成": 113,
-    "已完成开发、等待交易时段验证": 14,
+    "已完成开发、等待集成": 112,
+    "已完成开发、等待交易时段验证": 15,
     "仍需实际开发": 80,
     "外部条件阻断": 64
   },
@@ -74,8 +74,8 @@
   },
   "counts": {
     "已完成开发及验证": 958,
-    "已完成开发、等待集成": 113,
-    "已完成开发、等待交易时段验证": 14,
+    "已完成开发、等待集成": 112,
+    "已完成开发、等待交易时段验证": 15,
     "仍需实际开发": 80,
     "外部条件阻断": 64
   },
@@ -314,8 +314,7 @@
     "05 个股分析、K线、量价及判断证据": {
       "integration": [
         "MD21",
-        "MD23",
-        "MD24"
+        "MD23"
       ],
       "development": [
         "FN086"
@@ -9871,7 +9870,7 @@
       ],
       "reviewProof": "fayo-1149-volume-units.json",
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "统一股数已接入冻结图表和个股摘要，三股双端核对原始股数与整手差。待带证券标识和单位的科创板逐笔原量。",
       "partialVolumeEvidence": [
         "fayo-1149-three-rules.json",
         "fayo-1149-linked-observation.json",
@@ -9883,7 +9882,8 @@
       "closeOrderProof": [
         "fayo-1149-close-order.json",
         "fayo-1149-close-order-pages.json"
-      ]
+      ],
+      "volumeReadoutProof": "fayo-1149-volume-readout.json"
     },
     {
       "id": "MD22",
@@ -9914,8 +9914,9 @@
       "references": [
         "架构2"
       ],
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 3,
+      "basis": "前五日均量、均换手率及两种倍数已分列，腾讯报价与同花顺日线双宽回放逐值复算，已接自然盘中原报价分钟采证。待连续竞价实测。",
+      "volumeReadoutProof": "fayo-1149-volume-readout.json"
     },
     {
       "id": "MD25",
@@ -10608,7 +10609,8 @@
       "chartProof": [
         "fayo-1149-chart-marks.json",
         "fayo-1149-chart-retry.json"
-      ]
+      ],
+      "volumeReadoutProof": "fayo-1149-volume-readout.json"
     },
     {
       "id": "EV07",

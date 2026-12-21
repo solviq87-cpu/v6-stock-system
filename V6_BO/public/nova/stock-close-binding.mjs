@@ -160,3 +160,35 @@ export function chartAlgorithmMarks(chart,marks,code){
  }
  return byDay;
 }
+
+// Keep the selected quote separate from adjusted daily bars. A later history
+// download may explain a close, but cannot supply an intraday ratio.
+export function stockVolumeText(stock,now=Date.now()){
+ const q=stock?.measurement;
+ if(!q||stock.quoteConflict||q.code!==stock.code||q.quoteAt!==stock.quoteAt||
+    q.price!==stock.price||q.quoteSource!==stock.quoteSource||!q.quoteSource||
+    q.quoteStatus==='conflict'||!Number.isSafeInteger(q.quoteAt)||q.quoteAt<=0||
+    !Number.isSafeInteger(q.receivedAt)||q.receivedAt<q.quoteAt||q.receivedAt>now||
+    !Number.isSafeInteger(q.volumeShares)||q.volumeShares<0)return '';
+ const review=q.closeReview;
+ const archive=review?.retrospective===true&&review.canTrade===false&&review.canNotify===false&&
+  review.code===q.code&&review.tradeDate===q.tradeDate&&q.quoteRecordId&&review.quoteRecordId===q.quoteRecordId&&
+  review.quoteAt===q.quoteAt&&review.volumeStats?.status==='close'&&
+  review.volumeStats.historyReceivedAt>q.quoteAt&&review.volumeStats.historyReceivedAt<=review.computedAt&&
+  review.computedAt<=now;
+ const v=archive?review.volumeStats:q.volumeStats;
+ const value=(x,unit)=>Number.isFinite(x)&&x>=0?x+unit:'未知';
+ const label=q.quoteSource+' 报价成交量 '+q.volumeShares+' 股 · 换手率 '+value(q.turnover,'%');
+ if(!v||v.unit!=='shares'||v.quoteAt!==q.quoteAt||v.tradeDate!==q.tradeDate||
+    !v.historySource||!v.historyThrough||v.historyThrough>=q.tradeDate||
+    !Number.isSafeInteger(v.historyReceivedAt)||!archive&&v.historyReceivedAt>q.quoteAt)
+  return label+' · 五日基准待核';
+ const close=v.status==='close'&&v.tradingMinutes===240;
+ const live=v.status==='intraday'&&v.tradingMinutes>0&&v.tradingMinutes<240&&
+  q.quoteStatus==='recent-unverified'&&!q.missingReason&&now-q.quoteAt<=15000;
+ if(!live&&!close)return label+' · 盘中量比待核';
+ return label+' · '+(archive?'盘后复算':close?'收盘':'盘中')+'量比 '+
+  value(close?v.dayVolumeMultiple:v.liveVolumeRatio,' 倍')+' · 累计交易 '+v.tradingMinutes+' 分钟'+
+  ' · 换手率倍数 '+value(v.turnoverMultiple,' 倍')+' · '+v.historySource+' 截至 '+v.historyThrough+
+  ' 前五日均量 '+value(v.avgVolume5,' 股')+' · 前五日均换手率 '+value(v.avgTurnover5,'%');
+}

@@ -295,6 +295,7 @@ function measureAt(row,history,now,session,withLevels,cutoff){
    (!row.priceBasis||row.priceBasis==='unadjusted')&&q.missingReason!=='conflicting-quote-evidence'&&session?.(day));
  const prior=valid?historyWindow(row,history,day,now,session,cutoff):[];
  const mean5=mean(prior,5,'volumeShares'),mean10=mean(prior,10,'volumeShares'),mean20=mean(prior,20,'volumeShares');
+ const avgTurnover5=mean(prior,5,'turnover');
  const cumulative=halted?null:data.volumeShares;
  const ratio=minutes>0?divide(cumulative,mean5*minutes/240):null;
  const close=minutes===240;
@@ -313,7 +314,7 @@ function measureAt(row,history,now,session,withLevels,cutoff){
   tradingMinutes:rounded(minutes),observedRatio:ratio,liveVolumeRatio:current&&!close?ratio:null,
   dayVolumeMultiple:close?divide(cumulative,mean5):null,averageVolume5To20:divide(mean5,mean20),
   amountMultiple:!halted&&data.amountRangeStatus!=='review'?divide(data.amountYuan,mean(prior,5,'amountYuan')):null,
-  turnoverMultiple:!halted?divide(data.turnover,mean(prior,5,'turnover')):null,
+  avgTurnover5:rounded(avgTurnover5),turnoverMultiple:!halted?divide(data.turnover,avgTurnover5):null,
   status:ratio==null?'unavailable':close?'close':current?'intraday':'stale',reason
  };
  const priceRecordId=quoteRecordId(row);

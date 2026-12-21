@@ -1071,6 +1071,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
         <span class="small muted">元 · 演示价</span>
       </div>
       <div class="ss-meta" id="stockMeta">行情时点 — · 证据时点 —（演示）</div>
+      <div id="stockVolume" class="ss-meta" hidden></div>
       <div id="stockQuoteConflict" class="ss-meta" hidden></div>
       <p class="ss-reason" id="stockReason"></p>
       <p class="ss-risk" id="stockRiskLine"></p>
@@ -2863,9 +2864,16 @@ window.TIANSHU_CLUES = [
       return matchedCloseMarket(state)?nativeMarket.dailyMarketDetails(state):null;
     },
     prepareMarket: prepareMarket,
+    renderVolume: function(st){
+      var node=document.getElementById("stockVolume");
+      var text=closeStock.stockVolumeText(st);
+      if(node.textContent!==text)node.textContent=text;
+      node.hidden=!text;
+    },
     renderQuoteConflict: function(st,review){
       var box=document.getElementById("stockQuoteConflict");
       if(review)nativeMarket.quarantineDisplayQuote(st,review);
+      API.renderVolume(st);
       box.hidden=!st?.quoteConflict;
       box.replaceChildren();
       if(box.hidden)return;
@@ -3103,6 +3111,8 @@ window.TIANSHU_CLUES = [
             message:"stock() 返回无有效证券代码，暂不渲染"});
           var st=binding?i:LIVE_STOCKS[i];
           if(binding)i=-1;
+          if(st.quoteAt===d.currentQuote?.quoteAt&&st.quoteSource===d.currentQuote?.quoteSource)
+            st.measurement=d.currentQuote;
           st.ma=ma;st.flowWhy=flow;st.asOf=d.asOf||null;
           st.marks=r[1].status!=="error"&&closeStock.stockReceiptMatches(r[1].data,code)?r[1].data:null;
           if(!binding&&st.marks)try{
@@ -3153,7 +3163,8 @@ window.TIANSHU_CLUES = [
             var o=num(f.open!=null?f.open:f.o),c=num(l.close!=null?l.close:l.c);
             var hs=g.map(function(x){return num(x.high!=null?x.high:x.h)}).filter(function(v){return v!=null});
             var ls=g.map(function(x){return num(x.low!=null?x.low:x.l)}).filter(function(v){return v!=null});
-            var vol=g.reduce(function(a,x){return a+(num(x.volume!=null?x.volume:x.v)||0)},0);
+            var vol=g.every(function(x){return Number.isSafeInteger(x.volumeShares)&&x.volumeShares>=0})?
+              g.reduce(function(a,x){return a+x.volumeShares},0):null;
             var points=g.map(function(x){return marks?.get(x.date)}).filter(Boolean);
             var mark=points.length<2?points[0]:{at:points[0].at+" 至 "+points.at(-1).at,
               label:points.map(function(m){return m.at+" "+m.label}).join("；")};
@@ -4966,6 +4977,7 @@ function chanRender(c){
     c.el.classList.toggle("stale",c.age>15&&(!isLive()||_mkt.trading===true));
     c.el.classList.toggle("failed",c.fails>0);
     var stockAt=currentStock&&currentStock.quoteAt;
+    if(isLive())TianShuAPI.renderVolume(currentStock);
     $("#stockStamp").textContent=isLive()?(stockAt?"报价 "+timeText(stockAt)+(Date.now()-stockAt>15000?" · 历史":""):"原始报价时点未知"):"报价 "+Math.floor(c.age)+" 秒前"+(c.age>15?" · 已过期":"");
     var ss=$("#semSource"),sc2=$("#semCollect");
     if(ss&&c.lastOk){ss.textContent=isLive()?timeText(_mkt.quoteAt):clock(c.lastOk)+"（演示原始时点）";sc2.textContent="成功 "+clock(c.lastOk)+(c.fails>0?(paused?" · 当前失败，重试已暂停":" · 当前失败重试中"):"")}
@@ -5650,7 +5662,8 @@ $("#kline").addEventListener("click",function(e){
   var markInfo=c.markInfo||{};
   $("#chartReadout").textContent=(isMark?"策略标记 → "+(markInfo.label||markInfo.type||markInfo.why||currentStock.pool)+" · 证据时点 "+(markInfo.at||currentStock.evTime)+" · ":"")+
     c.label+" · 开 "+c.o.toFixed(2)+" 高 "+c.h.toFixed(2)+" 低 "+c.l.toFixed(2)+" 收 "+c.c.toFixed(2)+" 元 · 当根 "+fmtPct(c.pct)+
-    (typeof c.volume==="number"&&c.volume?" · 量 "+c.volume.toLocaleString():"")+
+    (isLive()?(Number.isSafeInteger(c.volume)?" · 成交量 "+c.volume+" 股":" · 成交量未知"):
+      (typeof c.volume==="number"&&c.volume?" · 量 "+c.volume.toLocaleString():""))+
     "（后端日K口径"+(isLive()?"":" · 演示")+"）";
 });
 if(!isLive())drawKline();

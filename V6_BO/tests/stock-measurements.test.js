@@ -661,3 +661,20 @@ test('closing scanners can archive only exact unadjusted original quotes known b
  assert.equal(read([q],{...k,receivedAt:scannedAt+1}),basis);
  assert.equal(read([q],k,{...row,price:10.201}),basis);
 });
+
+test('selected stock keeps the five-session turnover denominator distinct and expires the live ratio',async()=>{
+ const {stockVolumeText}=await import('../public/nova/stock-close-binding.mjs');
+ const q={...stock,...observe(),quoteStatus:'recent-unverified'};
+ const selected={...stock,measurement:q};
+ assert.equal(q.volumeStats.avgTurnover5,1);
+ assert.match(stockVolumeText(selected,now+15000),/盘中量比 2 倍.*换手率倍数 1.3 倍.*前五日均换手率 1%/);
+ assert.doesNotMatch(stockVolumeText(selected,now+15001),/ 倍/);
+ assert.equal(stockVolumeText({...selected,quoteAt:now+1},now+1),'');
+ assert.equal(stockVolumeText({...selected,quoteConflict:true},now),'');
+ const partial=series();
+ partial.rows.at(-3).turnover=null;
+ const measured=observe({},partial);
+ assert.equal(measured.volumeStats.avgTurnover5,null);
+ assert.equal(measured.volumeStats.turnoverMultiple,null);
+ assert.equal(measured.volumeStats.liveVolumeRatio,2);
+});

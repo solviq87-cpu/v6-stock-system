@@ -3620,6 +3620,10 @@ def build():
         elif k=='ACT13':
             entry['frozenSwitchProof']=[native_switch_file,switch_guard_file]
             status,reason=2,'原抽屉三股双角色及冻结首页切换已核，回放两端逐点对照 82 个做T区间，拒绝迟到、错股并验证重试。按授权免手机实机，待自然盘中连续切换。'
+        elif k=='MD24':
+            status,reason=2,'前五日均量、均换手率及两种倍数已分列，腾讯报价与同花顺日线双宽回放逐值复算，已接自然盘中原报价分钟采证。待连续竞价实测。'
+        elif k=='MD21':
+            status,reason=1,'统一股数已接入冻结图表和个股摘要，三股双端核对原始股数与整手差。待带证券标识和单位的科创板逐笔原量。'
         elif k=='EV06':
             status,reason=1,'双端同批 3 股各 60 日 OHLC、82 个做T区间已逐值复核。未覆盖全部复盘结论与图表。'
         elif k in trading:
@@ -5237,6 +5241,18 @@ def build():
                 r['lateSearchIgnored'] and r['retry']=='600797' for r in retry86['results']),'冻结图表逐日标记或切换恢复不一致')
     for item in result:
         if item['id'] in ('ACT13','EV06'):item['chartProof']=[marks_file,retry_file]
+    volume_file,volume87=receipt('volume-readout')
+    volume_views=volume87['views']
+    require(volume87['inputHash']==lookup['inputHash'] and volume87['live'] is False
+            and volume87['snapshot']==marks86['snapshot'] and volume87['day']==marks86['day']
+            and [(v['width'],v['role']) for v in volume_views]==[(1440,'edit'),(390,'view')]
+            and volume_views[0]['cases']==volume_views[1]['cases']
+            and [v['sourceHash'] for v in volume_views[0]['cases']]==[r['sha256'] for r in screens[0]['cases']]
+            and all(r['quoteAt']<r['historyAt'] and len(r['baseline'])==5 and
+                    '盘后复算量比' in r['screen'] and '换手率倍数' in r['screen'] and '盘中量比' not in r['screen']
+                    for r in volume_views[0]['cases']),'五日成交量或换手基准与冻结图表不一致')
+    for item in result:
+        if item['id'] in ('MD21','MD24','EV06'):item['volumeReadoutProof']=volume_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

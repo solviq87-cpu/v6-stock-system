@@ -230,7 +230,33 @@ def switch_sample(code,analysis,chart,marks,screen,now):
                 historySource=quality['source'],historyAt=quality['receivedAt'],basis=quality['priceBasis'])
 
 
-def switch_view(page,base,token,width,window):
+check_volume=runpy.run_path(str(Path(__file__).with_name('verify-volume-readout.py')))['check_values']
+
+
+def intraday_volume(q,chart,text,now):
+    window=session(now)
+    stats=q.get('volumeStats') or {}
+    quality=chart.get('dataQuality') or {}
+    if (not window or q.get('code')!=chart.get('code') or q.get('tradeDate')!=window[0] or
+            q.get('quoteStatus')!='recent-unverified' or q.get('missingReason') or not q.get('quoteSource') or
+            not counts(q.get('quoteAt'),q.get('receivedAt'),q.get('volumeShares'),stats.get('historyReceivedAt')) or
+            not stats['historyReceivedAt']<=q['quoteAt']<=q['receivedAt']<=now or now-q['quoteAt']>15000 or
+            session(q['quoteAt'])!=window or q.get('volumeUnitConflict') or q.get('turnover') is None or
+            stats.get('status')!='intraday' or stats.get('dayVolumeMultiple') is not None or
+            quality.get('securityIdentity')!='matched' or quality.get('priceBasis')!='qfq' or
+            not stats.get('historySource') or quality.get('source')!=stats['historySource'] or
+            quality.get('receivedAt')!=stats['historyReceivedAt']):return
+    stamp=dt.datetime.fromtimestamp(q['quoteAt']/1000,ZONE)
+    elapsed=stamp.hour*3600+stamp.minute*60+stamp.second-(570 if stamp.hour<12 else 660)*60
+    if elapsed<=0:return
+    prior=[r for r in chart['rows'] if r['date']<window[0]][-5:]
+    proof=check_volume(q,stats,prior,elapsed/60,text,True)
+    if proof:
+        return dict(proof,checkedAt=now,elapsedSeconds=elapsed,source=q['quoteSource'],
+                    shares=q['volumeShares'],turnover=q['turnover'],quoteReceivedAt=q['receivedAt'])
+
+
+def switch_view(page,base,token,width,window,volumes):
     mobile=width==390
     view=page.context.browser.new_page(service_workers='block',viewport=dict(width=width,height=920),
                                        has_touch=mobile,is_mobile=mobile)
@@ -255,9 +281,16 @@ def switch_view(page,base,token,width,window):
             screen=view.evaluate("""()=>({code:document.querySelector('#stockCode').textContent,
                 price:document.querySelector('#stockPrice').textContent,bar:document.querySelector('#chartReadout').textContent,
                 pending:document.querySelector('#kMeta').textContent.includes('标记待核')})""")
-            row=switch_sample(code,a.value.json(),k.value.json(),m.value.json(),screen,clock())
+            analysis,chart=a.value.json(),k.value.json()
+            row=switch_sample(code,analysis,chart,m.value.json(),screen,clock())
             if not row or session(row['checkedAt'])!=window:return
             cases.append(row)
+            try:
+                proof=intraday_volume(analysis['currentQuote'],chart,view.locator('#stockVolume').inner_text(),clock())
+                if proof:volumes.append(dict(proof,width=width))
+            except (ValueError,TypeError,KeyError,ArithmeticError):
+                # Missing inputs must not invalidate the separate security switch.
+                continue
         return dict(width=width,role='edit',cases=cases)
     finally:
         view.close()
@@ -303,7 +336,7 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False)
     ids=IDS+list(RECOMPUTE) if recompute else IDS
     pending=[(key,width) for width in (1440,390) for key in RECOMPUTE] if recompute else []
     widths=[1440,390] if switch else []
-    if switch:ids=ids+["ACT13"]
+    if switch:ids=ids+["ACT13","MD24"]
     result=dict(start=start,live=live,session=session(start),evidence={},errors={},ids=ids)
     if recompute:result['recomputeScreens']={}
     found=result['evidence']
@@ -365,12 +398,18 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False)
             if widths and 'FD137' in batch and before.get('marketClock',{}).get('trading') and diag['focusRuntime']['isolated'] is False:
                 width=widths.pop(0)
                 try:
-                    view=switch_view(page,base,token,width,session(start))
+                    view=switch_view(page,base,token,width,session(start),result.setdefault('volumeViews',[]))
                     if view:
                         views=result.setdefault('switchViews',[])
                         views.append(view)
                         if len(views)==2:found['ACT13']=dict(widths=[1440,390],session=session(start))
                 except Exception as error:issue('ACT13-'+str(width),error)
+                samples=result.get('volumeViews',[])
+                for symbol in {v['code'] for v in samples}:
+                    pair=[v for v in samples if v['code']==symbol]
+                    if [v['width'] for v in pair]==[1440,390]:
+                        found['MD24']=pair
+                        break
             if not attempted and before.get('marketClock',{}).get('openDay') and before['marketClock'].get('trading') and diag['focusRuntime']['isolated'] is False:
                 attempted=True
                 try:

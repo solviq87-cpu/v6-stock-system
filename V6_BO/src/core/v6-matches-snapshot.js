@@ -35,7 +35,7 @@ function frozenVolume(item){
  const turnoverRatio=finite(item.turnoverRatio??(!measured?item.volRatio:null));
  if(!measured)return {turnoverRatio,volumeRatio:null,volRatio:null,volumeStats:null};
  const numbers=['avgVolume5','avgVolume10','avgVolume20','tradingMinutes','observedRatio',
-  'liveVolumeRatio','dayVolumeMultiple','averageVolume5To20','amountMultiple','turnoverMultiple','historyReceivedAt'];
+  'liveVolumeRatio','dayVolumeMultiple','averageVolume5To20','amountMultiple','avgTurnover5','turnoverMultiple','historyReceivedAt'];
  const ratio=finite(item.volRatio);
  const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)?x:null;
  return {turnoverRatio,volRatio:ratio,volumeRatio:ratio,volumeStats:Object.freeze({

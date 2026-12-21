@@ -31,6 +31,23 @@ class SessionEvidence(unittest.TestCase):
         quote['quoteAt']-=1
         self.assertIsNone(check())
 
+    def test_volume_recompute_excludes_lunch_and_rejects_a_turnover_substitution(self):
+        stamp=at('14:00')
+        q=dict(quoteAt=stamp,receivedAt=stamp,tradeDate=day,code='600276',quoteStatus='recent-unverified',
+               quoteSource='tencent',volumeShares=15000,turnover=1.3)
+        q['volumeStats']=dict(status='intraday',historyReceivedAt=stamp-1,historySource='ths',quoteAt=stamp,
+           historyThrough='2026-12-18',unit='shares',tradingMinutes=180,avgVolume5=10000,avgTurnover5=1,
+           liveVolumeRatio=2,turnoverMultiple=1.3)
+        chart=dict(code=q['code'],dataQuality=dict(securityIdentity='matched',source='ths',priceBasis='qfq',
+                   receivedAt=stamp-1),rows=[dict(date=f'2026-12-{d}',volumeShares=10000,turnover=1) for d in range(14,19)])
+        screen='成交量 15000 股 · 换手率 1.3% · 盘中量比 2 倍 · 累计交易 180 分钟 · 换手率倍数 1.3 倍 · 前五日均量 10000 股 · 前五日均换手率 1%'
+        read=m['intraday_volume']
+        self.assertEqual(read(q,chart,screen,stamp+15000)['elapsedSeconds'],10800)
+        self.assertIsNone(read(q,chart,screen,stamp+15001))
+        self.assertIsNone(read(q,chart,screen.replace('量比 2','量比 1.3'),stamp))
+        q['volumeStats']['liveVolumeRatio']=1.3
+        self.assertIsNone(read(q,chart,screen.replace('量比 2','量比 1.3'),stamp))
+
     def test_windows(self):
         for stamp in ['09:29','11:30','12:59','14:57','15:01']:
             self.assertIsNone(m['session'](at(stamp)))
