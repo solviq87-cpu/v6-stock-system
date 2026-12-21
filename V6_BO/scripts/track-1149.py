@@ -2402,6 +2402,22 @@ def build():
             and all(r['date']=='20261221' and r['auctionSignalEvidence']['recordedAt']<=d199['roles']['edit']['at']
                     for r in d199['rows']) and all(x['width']==w and x['unchanged'] and x['pending'] and x['counts']==counts199
                     for x,w in [(d199['roles']['edit'],1440),(d199['roles']['view'],390)]),'竞价分时原档与双端回读不符')
+    frozen_file,frozen_auction=receipt('frozen-auction')
+    switched_file,switched_auction=receipt('frozen-auction-switch')
+    next_bar_file,next_bar=receipt('auction-next-bar')
+    for auction_entry_record in (frozen_auction,switched_auction):
+        require(auction_entry_record['pendingOnly'] and auction_entry_record['sourceHash']==hashlib.sha256((DOCS/file199).read_bytes()).hexdigest()
+                and [(v['route'],v['width'],v['role']) for v in auction_entry_record['views']]==[('/',1440,'edit'),('/m',390,'view')],
+                '竞价冻结入口归属不符')
+    require(all(v['counts']=={k:n or None for k,n in counts199.items()} for v in frozen_auction['views'])
+            and all(v['delayed']=='603069' and v['selected']=='002617' and v['mismatchedSignalRejected']
+                    for v in switched_auction['views']),'竞价原档分钟数或迟到回执隔离不符')
+    require(next_bar['sourceHash']==receipt('history-window')[1]['sha256'] and next_bar['code']=='600036'
+            and not next_bar['auctionSignal'] and next_bar['signalDay']=='2026-12-18' and next_bar['signalClose']==42.78
+            and [r['role'] for r in next_bar['receipts']]==['edit','view']
+            and all(b['available'] and b['date']=='20261221' and [b[k] for k in ('open','high','low','close')]==[42.75,43.13,42.52,42.52]
+                    and abs(b['pct']-(42.52/42.78-1)*100)<1e-9 for b in (r['result'] for r in next_bar['receipts'])),
+            '次交易日原始日线或信号日收盘口径不符')
     file200,d200=receipt('momentum200')
     require(not d200['live'] and not d200['pushCalls'] and len(d200['paths'])==len(d193['paths'])
             and len({r['code'] for r in d200['pendingInputs']})==len(d200['pendingInputs'])==164
@@ -3418,6 +3434,8 @@ def build():
             entry['comparisonCoverageProof']=comparison_file
         if k in partial:
             entry['reviewProof']=partial[k]
+        if k in ('C04','FN017','REVIEW08','RT090'):
+            entry['auctionEntryEvidence']=[file199,frozen_file,switched_file,next_bar_file]
         if k in cache_business:
             issues.append('双股历史读写与账本已接通，回源接收时点不能证明逐日首次可知时间')
         if k == 'FD031':
@@ -3547,6 +3565,8 @@ def build():
                     and attempt['isolatedTest']['upstreamCallsBeforeRetry']==1,'市场宽度断网、权限或并发回执不符')
             entry['reviewProof']=filename
             status, reason = 1, '固定范围并发读合并、撤权隔离、断网清旧与重试已核。真实源未取得，待集成复验有效原始分页。'
+        elif k in ('C04','FN017','REVIEW08'):
+            status, reason = 1, '已接冻结入口。11 只原档、106 分钟点、缺档与迟到错股隔离已核。次交易日仅独立日线验证，待同股成熟信号与真机集成。'
         elif k=='RT103':
             probe_receipt=json.loads((DOCS/'fayo-1149-cross-session.json').read_text(encoding='utf8'))['privateProbe']
             require(set(probe_receipt['denialMatrix'])=={'anonymous','viewer','expired','declined','override','unconfigured'}

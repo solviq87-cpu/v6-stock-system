@@ -14279,9 +14279,9 @@ function computeNdOutcome(rows, dateStr, code, name, options) {
   return Object.assign({pending:false,date:nextDate,open,high,low,close,volume,openGap,highPct,lowPct,closePct,limitPct,
     nd_limit:highPct>=limitPct/100-1e-9,nd_p3:highPct>=0.03,closeUp:closePct>0},sameDay);
 }
-async function auctionNextDayOutcome(code, name, dateStr) {
+async function auctionNextDayOutcome(code, name, dateStr, cacheOnly=true) {
   try {
-    const receipt={},rows=await klineRows(code,1,{cacheOnly:true,retainDated:true,receipt}),now=Date.now(),raw=String(dateStr);
+    const receipt={},rows=await klineRows(code,1,{cacheOnly,retainDated:true,receipt}),now=Date.now(),raw=String(dateStr);
     const day=/^\d{8}$/.test(raw)?raw.slice(0,4)+'-'+raw.slice(4,6)+'-'+raw.slice(6,8):raw;
     const from=new Date(day+'T12:00:00+08:00');
     const {assessDailyBarFinality}=require('./src/core/a-share-calendar');
@@ -27593,12 +27593,14 @@ function handle(req, res, u, body) {
   // ①-4 复盘同屏：聚合某复盘票的「竞价分时(09:15-09:25) + 次日K线」，
   //    让用户在复盘里同一屏自证「竞价选出的票次日走没走出来」（公开只读，同 /api/kline 口径）。
   if (p === '/api/review-detail' && req.method === 'GET') {
-    const code = String(u.searchParams.get('code') || '').replace(/[^0-9A-Za-z]/g, '');
-    const date = String(u.searchParams.get('date') || '').replace(/[^0-9]/g, '');
-    if (!/^[0-9]{6}$/.test(code)) return json(res, { ok: false, error: '股票代码格式不正确（应为6位数字）' });
+    const query=require('./src/core/auction-review-read').auctionReviewQuery(u.searchParams,req.__tok,
+      day=>isTradeDay(new Date(day+'T12:00:00+08:00')));
+    if(!query)return json(res,{ok:false,error:'请指定唯一的六位代码和有效交易日期'});
+    const {code,date}=query;
     (async () => {
       try {
-        const d = await _reviewDetailOf(code, date, { klineRows, auctionTicksFor, stockNameOf, localDate: NP.localDate });
+        const d = await _reviewDetailOf(code, date, { auctionTicksFor, stockNameOf, localDate: NP.localDate,
+          readOutcome:(code,name,day)=>auctionNextDayOutcome(code,name,day,false) });
         json(res, { ok: true, ...d });
       } catch (e) { json(res, { ok: false, error: (e && e.message) || String(e), code }); }
     })();

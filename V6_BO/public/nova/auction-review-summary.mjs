@@ -193,3 +193,27 @@ export function arFollowup(h,row,f,dateTime,detail=false){
     detail&&h('p',{},f.source+' 不复权 · 接收 '+dateTime(f.receivedAt)+' · 快照 '+dateTime(f.publishedAt)+' · '+f.snapshotVersion.slice(0,12)),
     detail&&h('p',{},'仅比较单个观察点与开盘价，未判定信号失效或实际收益。'));
 }
+
+// The server measures the next close against the signal-day close. Auction
+// indications are separate observations and must never serve as that base.
+function compactDay(value){
+ if(typeof value!=='string'||!/^(?:\d{8}|\d{4}-\d{2}-\d{2})$/.test(value))return null;
+ const key=value.replaceAll('-',''),iso=key.slice(0,4)+'-'+key.slice(4,6)+'-'+key.slice(6);
+ const ms=Date.parse(iso);
+ return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===iso?key:null;
+}
+export function auctionCardRow(signal,scope=signal?.reviewScope,o=signal?.outcome){
+ const code=signal?.code,date=compactDay(signal?.date);
+ if(!date||typeof code!=='string'||!/^\d{6}$/.test(code))return null;
+ const e=signal.auctionSignalEvidence;
+ const known=['indicative','opening'].includes(scope)&&e?.status==='observed-unverified'&&
+   (e.code==null||e.code===code)&&Number.isFinite(e.price)&&e.price>0;
+ const next=compactDay(o?.date);
+ const mature=known&&o?.pending===false&&next&&next>date&&
+  Number.isFinite(o.sigClose)&&o.sigClose>0&&Number.isFinite(o.close)&&o.close>0&&
+  Number.isFinite(o.closePct)&&Math.abs(o.close/o.sigClose-1-o.closePct)<1e-9&&
+  (o.signalDay==null||compactDay(o.signalDay.date)===date&&o.signalDay.close===o.sigClose);
+ return {code,date,name:signal.name||code,aucPrice:known?e.price:null,
+  aucPct:known&&Number.isFinite(signal.auctionPct)?signal.auctionPct:null,
+  close:mature?o.close:null,nextPct:mature?o.closePct*100:null,nextDay:mature?next:null,raw:signal};
+}

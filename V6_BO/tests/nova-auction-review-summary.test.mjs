@@ -103,3 +103,19 @@ test('C04 compares real retained minute and print receipts by security, clock an
  }
  assert.equal(observations,29);assert.equal(below,4);
 });
+
+test('frozen C04 uses verified next-close fractions only and never substitutes legacy price aliases',async()=>{
+ const {auctionCardRow}=await import('../public/nova/auction-review-summary.mjs');
+ const s={code:'603069',date:'20261221',auctionPct:0,reviewScope:'indicative',
+  auctionSignalEvidence:{price:12.96,status:'observed-unverified'},price:6,close:8,nextPct:12};
+ const o={date:'20261222',pending:false,sigClose:10,close:10,closePct:0};
+ const row=auctionCardRow({...s,outcome:o});
+ assert.deepEqual([row.aucPrice,row.aucPct,row.close,row.nextPct],[12.96,0,10,0]);
+ assert.equal(auctionCardRow(s,'indicative',{...o,close:22,closePct:1.2}).nextPct,120);
+ for(const change of [{pending:true},{date:s.date},{closePct:2},{signalDay:{date:s.date,close:9}}]){
+  const result=auctionCardRow(s,'indicative',{...o,...change});
+  assert.equal(result.nextPct,null);assert.equal(result.close,null);
+ }
+ assert.equal(auctionCardRow(s,'unknown',o).aucPrice,null);
+ assert.equal(auctionCardRow({...s,date:'20260230'}),null);
+});

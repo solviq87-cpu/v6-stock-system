@@ -1,0 +1,22 @@
+{
+  "sourceHash": "917034c90f796d46f3f403df542ce59161df3331b8a3f0faf777ca20f8955042",
+  "pendingOnly": true,
+  "views": [
+    {
+      "route": "/",
+      "width": 1440,
+      "role": "edit",
+      "delayed": "603069",
+      "selected": "002617",
+      "mismatchedSignalRejected": true
+    },
+    {
+      "route": "/m",
+      "width": 390,
+      "role": "view",
+      "delayed": "603069",
+      "selected": "002617",
+      "mismatchedSignalRejected": true
+    }
+  ]
+}

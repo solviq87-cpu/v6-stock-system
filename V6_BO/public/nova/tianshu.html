@@ -3279,22 +3279,11 @@ window.TIANSHU_CLUES = [
     auctionReview: function(){
       if (CFG.mode === "live") {
         return liveGet(CFG.endpoints.auctionLog+"?n=40","auctionLog()")
-          .then(function(env){
+          .then(async function(env){
             if(env.status==="error")return env;
-            var d=env.data,list=arr(d.items||d.rows||d.log);
-            var rows=list.map(function(x){
-              var o=x.outcome||{};
-              return {name:firstStr(x,["name"])||x.code||"竞价标的",code:x.code||"",
-                date:x.date||x.day||null,
-                aucPct:firstNum(x,["aucPct","auctionPct","gapPct","pct"]),
-                aucPrice:firstNum(x,["aucPrice","auctionPrice","price"]),
-                close:firstNum(o,["close","closePrice","nextClose"])!=null?
-                  firstNum(o,["close","closePrice","nextClose"]):firstNum(x,["close"]),
-                nextPct:(function(){var v=firstNum(o,["closePct","nextPct","changePct"]);
-                  if(v!=null)return Math.abs(v)<=1?v*100:v;
-                  return firstNum(x,["nextPct"])})(),
-                raw:x};
-            });
+            var d=env.data,list=arr(d.items);
+            var {auctionCardRow}=await import("/nova/auction-review-summary.mjs");
+            var rows=list.map(x=>auctionCardRow(x)).filter(Boolean);
             return envelope({auction:rows,raw:d},rows.length?"ok":"empty",null,sourceAtOf(d));
           });
       }
@@ -3310,14 +3299,14 @@ window.TIANSHU_CLUES = [
         liveGet(CFG.endpoints.auctionReview+"?code="+code+"&date="+d,"auctionReview()"),
         liveGet(CFG.endpoints.reviewDetail+"?code="+code+"&date="+d,"reviewDetail()")
       ]).then(function(r){
-        if(r[0].status==="error"&&r[1].status==="error")return r[0];
-        return partialEnvelope({signal:r[0].status!=="error"?(r[0].data.signal||null):null,
-          outcome:r[0].status!=="error"?(r[0].data.outcome||null):null,
-          sigDay:r[0].status!=="error"?(r[0].data.sigDay||null):null,
-          detail:r[1].status!=="error"?r[1].data:null,
-          rows:summarizeRaw({signal:r[0].status!=="error"?r[0].data.signal:null,
-            outcome:r[0].status!=="error"?r[0].data.outcome:null,
-            detail:r[1].status!=="error"?r[1].data:null},24),
+        if(r[0].status==="error")return r[0];
+        var a=r[0].data,detail=r[1].status!=="error"?r[1].data:null;
+        if(a?.code!==code||a.date!==d||a.signal?.code!==code||String(a.signal.date).replaceAll("-","")!==d||
+           detail&&(detail.code!==code||detail.date!==d))
+          return envelope(null,"error",{code:"IDENTITY",message:"竞价复盘证券或交易日不符"});
+        return partialEnvelope({signal:a.signal,reviewScope:a.reviewScope,minuteArchive:a.minuteArchive,
+          followup:a.followup,outcome:a.outcome,sigDay:a.sigDay,detail:detail,
+          rows:summarizeRaw({signal:a.signal,outcome:a.outcome,detail:detail},24),
           partialErrors:[]},r);
       });
     },
@@ -6919,7 +6908,7 @@ renderSentiment();
 (function(){
   $("#auctionRows").innerHTML=AUCTION.length?AUCTION.map(function(a){
     function pc(v,hide){return "<td class='r num "+(hide?"hide-m ":"")+pctCls(v)+"'>"+fmtPct(v,1)+"</td>"}
-    return "<tr data-auction-code='"+esc(a.code||"")+"' data-auction-date='"+esc(String(a.date||"").replace(/[^0-9]/g,""))+"' style='cursor:pointer' title='查看竞价冻结信号与次日证据'><td>"+esc(a.name)+" <span class='muted num'>"+esc(a.code||"")+"</span></td>"+pc(a.aucPct,false)+
+    return "<tr data-auction-code='"+esc(a.code||"")+"' data-auction-date='"+esc(String(a.date||"").replace(/[^0-9]/g,""))+"' style='cursor:pointer' title='查看竞价冻结信号与次日证据'><td>"+esc(a.name)+" <span class='muted num'>"+esc(a.code||"")+"</span>"+(isLive()?"<div class=muted>"+esc(a.date)+"</div>":"")+"</td>"+pc(a.aucPct,false)+
       "<td class='r num hide-m'>"+fmtPrice(a.aucPrice)+"</td>"+
       "<td class='r num hide-m'>"+fmtPrice(a.close)+"</td>"+pc(a.nextPct,false)+"</tr>";
   }).join(""):"<tr><td colspan='5' class='muted'>竞价复盘为空或未接通，不以演示竞价表填充。</td></tr>";
@@ -6936,6 +6925,7 @@ renderSentiment();
   renderModeUI();
 })();
 
+var auctionDetailSeq=0;
 document.addEventListener("click",async function(e){
   var mute=e.target.closest("[data-risk-mute]");
   if(mute){
@@ -6950,15 +6940,33 @@ document.addEventListener("click",async function(e){
   var tr=e.target.closest("[data-auction-code]");if(!tr)return;
   var code=tr.getAttribute("data-auction-code"),date=tr.getAttribute("data-auction-date");
   if(!isLive()){toast("演示竞价详情（未接真实留档）");return}
-  var env=await TianShuAPI.auctionDetail(code,date);
-  if(env.status==="error"){toast(env.error.message);return}
-  var rows=(env.data.rows||[]).map(function(r){
-    return "<dt>"+esc(r[0])+"</dt><dd>"+esc(r[1])+"</dd>"}).join("");
-  openModal("竞价复盘详情 "+code+" · "+date,
-    "<p>冻结信号、次日结果与竞价分时证据（/api/auction-review + /api/review-detail）。缺档显未知，不以日聚合代替。</p>"+
-    (rows?"<dl class='kv' style='margin-top:10px'>"+rows+"</dl>"
-      :"<p style='margin-top:10px'>该日无冻结信号留档或证据为空。</p>"),
-    "知道了",function(){},false);
+  var seq=++auctionDetailSeq;
+  try{
+    var [env,ar,ui]=await Promise.all([TianShuAPI.auctionDetail(code,date),
+      import("/nova/auction-review-summary.mjs"),import("/nova/ui.js")]);
+    if(seq!==auctionDetailSeq||!tr.isConnected||!tr.getClientRects().length||$("#modalBack").classList.contains("open"))return;
+    if(env.status==="error"){toast(env.error.message);return}
+    var data=env.data,row=ar.auctionCardRow(data.signal,data.reviewScope,data.outcome);
+    if(!row||row.code!==code||row.date!==date){toast("竞价复盘归属待核对");return}
+    var next=data.detail?.nextDayK;
+    if(row.nextDay&&next?.available&&(next.date!==row.nextDay||
+       ["open","high","low","close"].some(key=>next[key]!==data.outcome[key]))){
+      toast("两份次日行情不一致，请刷新核对");return;
+    }
+    var clock=ts=>new Date(ts).toLocaleString("zh-CN",{timeZone:"Asia/Shanghai",hour12:false});
+    var result=row.nextDay?"信号日收盘 "+fmtPrice(data.outcome.sigClose)+" 元 → "+row.nextDay+
+      " 收盘 "+fmtPrice(row.close)+" 元 · "+fmtPct(row.nextPct,2)+"（未扣费）":
+      "次日表现待核验 · "+(data.outcome?.pending&&data.outcome.reason||"缺少有效同口径收盘证据");
+    var daily=(label,bar)=>bar&&ui.h("p",{},label+" "+bar.date+" · 开 "+fmtPrice(bar.open)+" 高 "+fmtPrice(bar.high)+
+      " 低 "+fmtPrice(bar.low)+" 收 "+fmtPrice(bar.close));
+    var panel=ui.h("div",{},ui.h("p",{},(data.reviewScope==="indicative"?"竞价参考价":"开盘观察价")+" "+fmtPrice(row.aucPrice)+" 元"),
+      ui.h("p",{},result),daily("信号日",data.sigDay),daily("次交易日",row.nextDay&&data.outcome),
+      data.detail?.missingReason&&ui.h("p",{},"复盘日线缺档 · "+data.detail.missingReason),ar.arMinutes(ui.h,data,clock),ar.arFollowup(ui.h,data.signal,data.followup,clock,true),
+      ui.h("details",{},ui.h("summary",{},"查看原始记录"),ui.h("dl",{class:"kv"},data.rows.map(r=>[ui.h("dt",{},r[0]),ui.h("dd",{},r[1])]))));
+    openModal("竞价复盘详情 "+code+" · "+date,"","知道了",function(){},false);
+    $("#modalBody").append(panel);
+  }catch(error){if(seq===auctionDetailSeq)toast("竞价留档读取失败，请重试")}
+
 });
 /* ---------- live 正式模式：清除静态演示文案并填真实状态 ---------- */
 (function liveCleanse(){
@@ -6974,7 +6982,7 @@ document.addEventListener("click",async function(e){
     ["竞价日 2026-12-11（周五）","竞价复盘 · 真实接口"],
     ["竞价标的（演示）","竞价标的"],["12-14 收盘","次日收盘"],
     ["口径：2026-12-11 竞价（9:25）入选价 → 次一交易日 2026-12-14 收盘价的毛价格变化，未扣费用、不代表可成交收益。竞价时段此卡显示距 9:25 倒计时，竞价快照约 12 秒一轮，与重点行情 5 秒分开标注。",
-     "口径：竞价入选价 → 次一交易日收盘价的毛价格变化，未扣费用、不代表可成交收益。日期与结果以后端 auction-log 为准。"],
+     "口径：信号日收盘价 → 次一交易日收盘价的毛价格变化，未扣费用、不代表可成交收益。日期与结果以后端 auction-log 为准。"],
     ["数据入口：TianShuAPI.review() · 后端路径待核 · 手动读取历史","数据入口：TianShuAPI.auctionReview() · /api/auction-log · 手动读取历史"],
     ["数据入口：TianShuAPI.market() · 后端路径待核（快照线索 /api/state 集成时核对）· 随板块通道 60 秒刷新",
      "数据入口：TianShuAPI.market() · /api/state · 随板块通道 60 秒刷新"],

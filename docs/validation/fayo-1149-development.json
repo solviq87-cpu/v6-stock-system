@@ -30,9 +30,9 @@
   "exclusiveCounts": {
     "正式签收": 594,
     "候选完成": 352,
-    "已完成开发、等待集成": 99,
+    "已完成开发、等待集成": 100,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 112,
+    "仍需实际开发": 111,
     "外部条件阻断": 64
   },
   "states": {
@@ -44,9 +44,9 @@
   },
   "counts": {
     "已完成开发及验证": 946,
-    "已完成开发、等待集成": 99,
+    "已完成开发、等待集成": 100,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 112,
+    "仍需实际开发": 111,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -148,6 +148,7 @@
     },
     "06 市场雷达、板块分析及涨停复盘": {
       "integration": [
+        "C04",
         "FN017",
         "R16",
         "R19",
@@ -164,7 +165,6 @@
         "21.b",
         "22.b",
         "25.a",
-        "C04",
         "FN082",
         "FN083",
         "RT082",
@@ -3508,8 +3508,14 @@
         "Muse-C04",
         "补充03"
       ],
-      "state": 4,
-      "basis": "307 原号"
+      "auctionEntryEvidence": [
+        "fayo-1149-auction199.json",
+        "fayo-1149-frozen-auction.json",
+        "fayo-1149-frozen-auction-switch.json",
+        "fayo-1149-auction-next-bar.json"
+      ],
+      "state": 2,
+      "basis": "已接冻结入口。11 只原档、106 分钟点、缺档与迟到错股隔离已核。次交易日仅独立日线验证，待同股成熟信号与真机集成。"
     },
     {
       "id": "C05",
@@ -4100,8 +4106,14 @@
       "id": "FN017",
       "signed": false,
       "reviewProof": "fayo-1149-auction199.json",
+      "auctionEntryEvidence": [
+        "fayo-1149-auction199.json",
+        "fayo-1149-frozen-auction.json",
+        "fayo-1149-frozen-auction-switch.json",
+        "fayo-1149-auction-next-bar.json"
+      ],
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "已接冻结入口。11 只原档、106 分钟点、缺档与迟到错股隔离已核。次交易日仅独立日线验证，待同股成熟信号与真机集成。"
     },
     {
       "id": "FN018",
@@ -8349,6 +8361,12 @@
     {
       "id": "RT090",
       "signed": false,
+      "auctionEntryEvidence": [
+        "fayo-1149-auction199.json",
+        "fayo-1149-frozen-auction.json",
+        "fayo-1149-frozen-auction-switch.json",
+        "fayo-1149-auction-next-bar.json"
+      ],
       "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
       "state": 1,
@@ -8953,8 +8971,14 @@
       "id": "REVIEW08",
       "signed": false,
       "reviewProof": "fayo-1149-auction199.json",
+      "auctionEntryEvidence": [
+        "fayo-1149-auction199.json",
+        "fayo-1149-frozen-auction.json",
+        "fayo-1149-frozen-auction-switch.json",
+        "fayo-1149-auction-next-bar.json"
+      ],
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "已接冻结入口。11 只原档、106 分钟点、缺档与迟到错股隔离已核。次交易日仅独立日线验证，待同股成熟信号与真机集成。"
     },
     {
       "id": "REVIEW09",
