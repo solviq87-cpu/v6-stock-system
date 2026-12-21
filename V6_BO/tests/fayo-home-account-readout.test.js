@@ -49,6 +49,7 @@ test('the native research card distinguishes an absent market from a genuine zer
  assert.equal(source.split(hook).length,2);
  const server=await createFixture({count:0,serverSource:source.replace(hook,hook+`
   if(u.searchParams.get('scenario')==='known-zero'){
+   u.searchParams.delete('scenario'); // fixture selector only, never part of the dashboard request
    S.candidatePool=[{code:'600000',name:'隔离样本',price:10,strategy:'rule14'}];
    S.marketBreadthScore=0;S.indexTrendScore='0';S.marketVolumeScore=60;S.sentimentScore=50;S.volatilityScore=50;S.marketRiskScore=35;
    S.backtest={总样本:0};S.backtestRecordedAt=1234567890;S.backtestPending=true;

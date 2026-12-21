@@ -30704,14 +30704,12 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   }
 
   // 多策略可视化数据：把原候选池接入新策略引擎，供前端展示评分、市场状态与命中原因。
-  if(p==='/api/v6/matches'){
-    res.setHeader('Cache-Control','private, no-store');
-    if(req.method!=='GET'){
-      res.writeHead(405,{'Content-Type':'application/json; charset=utf-8',Allow:'GET'});
-      return res.end(JSON.stringify({ok:false,error:'命中库仅允许读取'}));
-    }
+  if(p==='/api/v6/matches'||p==='/api/strategy/dashboard'){
+    // The live dashboard has no paging scope. Never fall back to it when
+    // a caller asked for a different day, snapshot or malformed scope.
     const query=u.searchParams;
-    const allowed=query.get('scope')==='close'?['scope','day','board','limit','max','cursor','token','_']:['limit','cursor','token','_'];
+    const allowed=query.get('scope')==='close'?['scope','day','board','limit','max','cursor','token','_']:
+      p==='/api/v6/matches'?['limit','cursor','token','_']:['token','_'];
     if([...query.keys()].some(k=>!allowed.includes(k)||query.getAll(k).length!==1)||
        query.has('token')&&query.get('token')!==req.__tok||query.has('_')&&!/^\d{13}$/.test(query.get('_'))){
       res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});

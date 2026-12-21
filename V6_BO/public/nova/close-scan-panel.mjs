@@ -401,7 +401,9 @@ export function mountScan(root,state,path,read,select,restore=null,signal=null){
    }
    list.append(...nodes);if(combined)loadedHits=combined;p.items.forEach(x=>seen.add(x.code));cursor=p.nextCursor;
    status.textContent=(p.totalStocks?'已读 '+seen.size+'/'+p.totalStocks:
-    ranked?'尚无可核实评分':'尚无已核实命中，缺少完整范围回执')+' · '+p.note;
+    ranked?'尚无可核实评分':'尚无已核实命中，缺少完整范围回执')+
+    (!ranked?' · 本批复算 '+p.totalScanned+' 只 · 已知命中 '+p.totalStocks+' 只 · 条件命中 '+p.totalSignals+' 次':'')+
+    ' · 未经实时认证 · '+p.note;
    more.hidden=!p.hasMore;more.textContent='加载更多';
    applyFilter();
    if(returning&&panel.isConnected){
