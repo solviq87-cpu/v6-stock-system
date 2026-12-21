@@ -222,7 +222,7 @@ function frozenScanStageArchives(events,day){
   note:'阶段只证明该股在原扫描中到达哪一步，不证明被哪条规则拒绝或已错失机会；历史无此字段保持unknown。'}};
 }
 
-function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Date.now(),events,save=false,authorize,summaryOnly=false}={}){
+function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Date.now(),events,save=false,authorize,summaryOnly=false}={},readHistory){
  const history=events||store.readEvents(directory(root,day),{asOf:now}),freezes=history.filter(e=>e.data.type===TYPE);
  const cases=new Map(),byDay=new Map();
  const bucket=(producer,date)=>JSON.stringify([producer,date]);
@@ -269,7 +269,7 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
  let historyStatus='not-needed',observations=[];
  if(needsHistory){
   if(typeof workspaceRoot!=='string')historyStatus='unavailable';
-  else try{observations=store.readEvents(workspaceRoot,{asOf:now});historyStatus='available';}
+  else try{observations=!save&&readHistory?readHistory():store.readEvents(workspaceRoot,{asOf:now});historyStatus='available';}
   catch{historyStatus='unavailable';}
  }
  const bySource=new Map();

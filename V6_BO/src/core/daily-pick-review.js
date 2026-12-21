@@ -296,7 +296,8 @@ function frozenRevision({root,day,code,revision,now=Date.now()}){
  return {status:'observed',day,code,revision,at:event.data.at,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,
   role:row.role,reason:row.reason,exclusionKind:row.exclusionKind??null,decisionStage:row.decisionStage??null,frozenWeather:row.frozenWeather??null,score:row.score??null,quoteAt:row.quoteAt,receivedAt:row.receivedAt??null,source:row.source,price:row.price,priceBasis:row.priceBasis??null,plan:row.plan||null,opposition:row.opposition||[]};
 }
-function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeries,manualRoot,executionRoot,auctionRoot,save=false,authorize,includeAccountReview=true,summaryOnly=false,centralOnly=false}){
+function dailyReview(options){return reviewDay(options);}
+function reviewDay({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeries,manualRoot,executionRoot,auctionRoot,save=false,authorize,includeAccountReview=true,summaryOnly=false,centralOnly=false},snapshot){
  const calendar=readResearchCalendar({asOf:now,calendarFile});
  const previous=calendar.tradeDates.filter(d=>d<aShareCalendarDate(now)).at(-1);
  day=day||previous;
@@ -305,7 +306,10 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  // original manual journal separately; never add it to the selected sample,
  // its outcome hash, or the five-window performance denominator.
  const account=includeAccountReview&&!summaryOnly?{accountReview:require('./daily-trade-review').dailyAccountReview({manualRoot,executionRoot,day,now})}:{};
- const events=store.readEvents(dayDir(root,day),{asOf:now}),producerReview=centralOnly?null:require('./pick-producer-freeze').reviewProducerPublications({root,workspaceRoot,calendarFile,day,now,events,save,authorize,summaryOnly}),frozen=events.filter(e=>e.data.type==='daily-pick-freeze').map(e=>
+ const events=store.readEvents(dayDir(root,day),{asOf:now});
+ // Keep just the selected day's outcome references, never the entire 40-day archive.
+ if(snapshot&&!snapshot.receipts)snapshot.receipts=events.filter(e=>e.data.type==='daily-pick-outcomes');
+ const producerReview=centralOnly?null:require('./pick-producer-freeze').reviewProducerPublications({root,workspaceRoot,calendarFile,day,now,events,save,authorize,summaryOnly},snapshot?.history),frozen=events.filter(e=>e.data.type==='daily-pick-freeze').map(e=>
   !e.data.selected.length&&!completedEmptyScan(e.data.scan,day,e.data.at,e.data.status)?
    {...e,data:{...e.data,status:'unavailable'}}:e);
  if(!frozen.length)return {status:'no-freeze',day,rows:[],counts:null,producerReview,...account};
@@ -382,7 +386,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
       saved.receivedAt<=latest.recordedAt && saved.target>day &&
       consistentPrefix(receiptKey,saved.windowEvidenceDates??[saved.target])){
     const dates=saved.windowEvidenceDates??[saved.target];
-    if(!history&&workspaceRoot)history=store.readEvents(workspaceRoot,{asOf:now});
+    if(!history&&workspaceRoot)history=snapshot?snapshot.history():store.readEvents(workspaceRoot,{asOf:now});
     const originals=history?.filter(event=>event.hash===saved.archiveHash)??[];
     const original=originals.length===1?stockWindow(row,dates,h,originals,latest.recordedAt):null;
     if(original?.status==='observed'&&original.observationHash===saved.observationHash&&
@@ -477,10 +481,19 @@ function researchWindows(row,day,sessions,events,now,indexSeries,{bounded,includ
 // outcome store or promotion path is created. A fixed calendar window includes
 // days with missing freezes, so successful days cannot define the denominator.
 function readPickReviewResearch(options={}){
- const now=options.now??Date.now(),result=dailyReview({...options,now,save:false});
+ // A single verified prefix per read request, including a failed read. Neither
+ // a later append nor a retry in another consumer can change this denominator.
+ const now=options.now??Date.now();
+ let observations,failed;
+ const snapshot={history(){
+  if(failed)throw failed;
+  try{return observations??=store.readEvents(options.workspaceRoot,{asOf:now});}
+  catch(error){failed=error;throw error;}
+ }};
+ const result=reviewDay({...options,now,save:false},snapshot);
  if(!result.day)return result;
  result.asOf=now;
- const historyReceipts=store.readEvents(dayDir(options.root,result.day),{asOf:now}).filter(e=>e.data.type==='daily-pick-outcomes');
+ const historyReceipts=snapshot.receipts;
  result.reviewHistory={total:historyReceipts.length,limit:50,earlierOmitted:Math.max(0,historyReceipts.length-50),
   rows:historyReceipts.slice(-50).reverse().map(e=>({reviewHash:e.hash,recordedAt:e.recordedAt,lastFreezeHash:e.data.lastFreezeHash}))};
  const calendar=readResearchCalendar({asOf:now,calendarFile:options.calendarFile});
@@ -493,11 +506,11 @@ function readPickReviewResearch(options={}){
  // doubled read window; the budget stays explicit and bounded.
  const rowBudget=60*readWindowSessions;
  let history=[],sourceStatus='available',checkedRows=0;
- try{history=store.readEvents(options.workspaceRoot,{asOf:now});}catch{sourceStatus='unavailable';}
+ try{history=snapshot.history();}catch{sourceStatus='unavailable';}
  const bySource=new Map();for(const event of history){const key=JSON.stringify([event.data?.symbol,event.data?.provider]),group=bySource.get(key)||[];group.push(event);bySource.set(key,group);}
  const calendars=new Map();
  for(const day of expectedDays){
-  let review;try{review=day===result.day?result:dailyReview({...options,day,now,save:false,includeAccountReview:false});}
+  let review;try{review=day===result.day?result:reviewDay({...options,day,now,save:false,includeAccountReview:false},snapshot);}
   catch{const missing={day,status:'unavailable',rows:[]};reviews.push(missing);caseReviews.push(missing);continue;}
   // Keep the original frozen control rows as well as selections for the
   // recent-case consumer. The health view below remains selected-only.

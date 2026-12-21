@@ -2249,6 +2249,14 @@ def build():
                     and r['repeatResolved']==r['matured']==r['pushCalls']==0 for r in d161['rows']),
             '写入中断恢复、已保存结果或幂等重试不符')
     partial['SYS22']=file161
+    partial['SYS16'],profile166=receipt('review166')
+    ui166=profile166['ui']
+    require(ui166['widths']==[1440,390] and ui166['unchanged'] and ui166['viewerDenied']
+            and ui166['publications']==183 and ui166['central']=='no-freeze' and not ui166['notifications']
+            and profile166['before']['now']==profile166['after']['now']
+            and all(len(profile166[k]['samples'])==5 and all(r['calls']==[['2026-12-18',257]]*n
+                and r['ms']>0 and r['sha256']==profile166['before']['samples'][0]['sha256']
+                for r in profile166[k]['samples']) for k,n in [('before',2),('after',1)]),'复盘读取重复或前后证据变化')
     partial['SYS42']=matches_file
     scope_file,scope=receipt('match-scope')
     require(scope['totalStocks']==m71['matched'] and scope['totalSignals']==matches71['roles']['view']['totalSignals']

@@ -59,7 +59,21 @@ test('every original producer horizon consumes compatible frozen history, retain
  assert.equal(row.firstFreezeHash,frozen.hash);assert.equal(row.price,10);
  for(const task of row.tasks){assert.equal(task.status,'observed');assert.ok(Math.abs(task.changePct+5)<1e-8);assert.equal(task.netReturn,null);}
  assert.equal(result.producerReview.performanceCertified,false);
- const research=readPickReviewResearch({...cfg,day:originDay,now:now+1000});
+ const originalRead=store.readEvents,reads=new Map();
+ let unavailable=true;
+ const probe=t.mock.method(store,'readEvents',(file,options)=>{
+  reads.set(file,(reads.get(file)||0)+1);
+  if(file===cfg.workspaceRoot&&unavailable)throw Error('workspace unavailable');
+  return originalRead(file,options);
+ });
+ const request=()=>readPickReviewResearch({...cfg,day:originDay,now:now+1000});
+ assert.equal(request().producerReview.historyStatus,'unavailable');
+ assert.equal(reads.get(cfg.workspaceRoot),1,'no second, inconsistent attempt inside a failed request');
+ unavailable=false;
+ const research=request();
+ assert.equal(reads.get(cfg.workspaceRoot),2,'new request reopens the verified observation chain once');
+ assert.equal(reads.get(path.join(cfg.root,originDay)),2,'one frozen journal pass per request');
+ probe.mock.restore();
  assert.deepEqual(research.producerReview.rows[0].tasks.map(t=>t.originalWindowVerified),[true,true,true,true,true]);
  assert.ok(row.tasks.every(t=>!Object.hasOwn(t,'originalWindowVerified')));
  assert.equal(research.strategyEvaluation.summary.selected,0,'independent selections do not acquire central admission');
