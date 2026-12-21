@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 689,
+  "signed": 693,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-45.json": "ba88c16cc22805a2f0460735e8d048096a4825797ae7f0180929ac9cccf8ed8f",
     "fayo-1149-signoff-44.json": "c6e4426959614fb0d19301044563d6dbd0d6e41fcdd034be5717927220c81378",
     "fayo-1149-signoff-43.json": "c875f9e4553761337f62322158f9f40d40e57bac1e9268439491cdc2a032daec",
     "fayo-1149-signoff-42.json": "6928421ee39046103d990f7ba360bfe2824ca670867fdb35a1805ce5a44f2226",
@@ -49,9 +50,9 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 689,
+    "正式签收": 693,
     "候选完成": 262,
-    "已完成开发、等待集成": 124,
+    "已完成开发、等待集成": 120,
     "已完成开发、等待交易时段验证": 10,
     "仍需实际开发": 80,
     "外部条件阻断": 64
@@ -64,8 +65,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 951,
-    "已完成开发、等待集成": 124,
+    "已完成开发及验证": 955,
+    "已完成开发、等待集成": 120,
     "已完成开发、等待交易时段验证": 10,
     "仍需实际开发": 80,
     "外部条件阻断": 64
@@ -74,7 +75,6 @@
     "09 自动复盘、策略研究及学习进化": {
       "integration": [
         "45.a",
-        "C22",
         "C23",
         "FN093",
         "FN099",
@@ -85,7 +85,6 @@
         "FN111",
         "FN113",
         "FN114",
-        "FN117",
         "RT065",
         "REVIEW10",
         "SYS40",
@@ -337,10 +336,8 @@
       "integration": [
         "UI03",
         "UI04",
-        "UI11",
         "UI12",
         "UI13",
-        "ACT05",
         "ACT13"
       ],
       "development": []
@@ -3564,7 +3561,8 @@
       "restoredMatchProof": "fayo-1149-restored-matches.json",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "momentumSpeedControl": "fayo-1149-momentum-speed.json",
-      "washSectorControl": "fayo-1149-wash-sectors.json"
+      "washSectorControl": "fayo-1149-wash-sectors.json",
+      "closeBoundaryProof": "fayo-1149-close-page-expiry.json"
     },
     {
       "id": "C04",
@@ -3805,14 +3803,15 @@
     },
     {
       "id": "C22",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C22",
         "补充03"
       ],
       "reviewProof": "fayo-1149-recess213.json",
-      "state": 2,
-      "basis": "历史回测已接入真实行情与已完成日线，双角色核对任务、取消等待、结果版本和重启读回。保留原收盘证据及 FN097 账户验证，待整卡实体设备集成核验。",
+      "proof": "fayo-1149-score-close-identity.json",
+      "state": 1,
+      "basis": "历史评分双角色核对启动、停止等待、任务身份、版本及重启恢复。未签历史可成交。 移动为触控浏览器，按授权免实机。",
       "entryScoreProof": "fayo-1149-score-entry.json",
       "partialCloseEvidence": [
         "fayo-1149-ths-integrated.json",
@@ -3821,7 +3820,8 @@
       "scoreIdentityProof": [
         "fayo-1149-score-identity.json",
         "fayo-1149-score-close-identity.json"
-      ]
+      ],
+      "signoff": "fayo-1149-signoff-45.json"
     },
     {
       "id": "C23",
@@ -5064,14 +5064,16 @@
     },
     {
       "id": "FN117",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-workbook-import.json",
-      "state": 2,
-      "basis": "冻结首页双宽直达清单预览，历史双股切表、旧回执拒绝、研究抽屉及观看隔离通过。原异常格式证据保留，真机未验。",
+      "proof": "fayo-1149-native-workbook.json",
+      "state": 1,
+      "basis": "冻结入口双宽切表、旧表拒绝、异常格式与断线重试、查看隔离。只验预览。 移动为触控浏览器，按授权免实机。",
       "nativeWorkbookProof": [
         "fayo-1149-c26-links.json",
         "fayo-1149-native-workbook.json"
-      ]
+      ],
+      "signoff": "fayo-1149-signoff-45.json"
     },
     {
       "id": "FD001",
@@ -10654,10 +10656,13 @@
     },
     {
       "id": "UI11",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-native-pool-pages.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-native-pool-pages.json",
+      "state": 1,
+      "basis": "原生收盘归档双角色翻页、错批重试、跳股返回、切池迟到和跨开盘撤回。 移动为触控浏览器，按授权免实机。",
+      "closeBoundaryProof": "fayo-1149-close-page-expiry.json",
+      "signoff": "fayo-1149-signoff-45.json"
     },
     {
       "id": "UI12",
@@ -10710,11 +10715,14 @@
     },
     {
       "id": "ACT05",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-native-pool-pages.json",
-      "state": 2,
-      "basis": "原代码完整待集成",
-      "partialCloseInvalidation": "fayo-1149-close-inplace.json"
+      "proof": "fayo-1149-native-pool-pages.json",
+      "state": 1,
+      "basis": "原日线、命中、量化及评分双角色分页和重试。原始分母分开核对。 移动为触控浏览器，按授权免实机。",
+      "partialCloseInvalidation": "fayo-1149-close-inplace.json",
+      "closeBoundaryProof": "fayo-1149-close-page-expiry.json",
+      "signoff": "fayo-1149-signoff-45.json"
     },
     {
       "id": "ACT06",

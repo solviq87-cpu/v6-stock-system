@@ -2,7 +2,7 @@ const routes=new Map([['/api/v6/matches','matches'],['/api/quant-picks','quant']
 const safe=v=>v?.historicalOnly===true&&v.canTrade===false&&v.canNotify===false&&v.liveCertified===false&&v.decisionUsable===false;
 const closed=state=>{
  const clock=state?.marketClock,until=clock?.nextOpenAt;
- return clock?.trading===false&&(until==null||Number.isSafeInteger(until)&&Date.now()<until);
+ return state?.trading!==true&&clock?.trading===false&&(until==null||Number.isSafeInteger(until)&&Date.now()<until);
 };
 // Paired and relay views are archive-only, including field diagnostics.
 export function retainedReviewUrl(day,view){
@@ -332,7 +332,13 @@ export function mountScan(root,state,path,read,select,restore=null,signal=null){
  filter.onchange=()=>{returning=null;applyFilter();};
  panel.insertBefore(filter,list);panel.insertBefore(count,list);
  let cursor='',loadedHits=[],pending=false,scoreVersion=null;
- const active=()=>!signal?.aborted&&panel.parentNode===root;
+ // Session state may not refresh while a response or a detail click is pending.
+ const active=()=>{
+  if(signal?.aborted||panel.parentNode!==root)return false;
+  if(state.closeScan?.snapshotId===meta.snapshotId&&closeUrl(path,state,meta.day))return true;
+  panel.remove();
+  return false;
+ };
  async function next(){
   if(!active()||pending||more.hidden)return;
   pending=true;
@@ -392,7 +398,7 @@ export function mountScan(root,state,path,read,select,restore=null,signal=null){
     if(x.halfLot)row.append(element('p','同花顺原量 '+x.halfLot.shares+' 股 · 腾讯 '+x.reportedVolume+
       ' 手 · 半手取整差异，成交额按万元取整一致，计算沿用日线手数'));
     if(ranked)row.append(element('p',x.indicators.map(i=>i.label+' '+i.value).join(' · ')+' · 缺项 '+(x.basis.missing?.join('、')||'无')));
-    if(select){const b=element('button','查看个股');b.type='button';b.onclick=()=>select(x.code,{snapshot:meta.snapshotId,path,code:x.code,filter:filter.value,loaded:seen.size});row.append(b);}
+    if(select){const b=element('button','查看个股');b.type='button';b.onclick=()=>active()&&select(x.code,{snapshot:meta.snapshotId,path,code:x.code,filter:filter.value,loaded:seen.size});row.append(b);}
     return row;
    });
    if(ranked&&!scoreVersion){
@@ -498,7 +504,7 @@ export function bindScan(root,ctx,path){
   const gap=closeGapFacts(state,path);
   if((meta||gap)&&!ctx.signal?.aborted&&Number.isSafeInteger(until)&&until>Date.now())
    expiry=setTimeout(sync,Math.min(2147483647,until-Date.now()));
-  const key=gap||closeUrl(path,state,meta?.day)&&meta.snapshotId&&[meta.day,meta.snapshotId,meta.knownAt].join('|');
+  const key=gap||closeUrl(path,state,meta?.day)&&meta.snapshotId&&[meta.day,meta.snapshotId,meta.knownAt,until].join('|');
   if(key===generation){
    const note=host.querySelector('[data-close-omissions]');
    if(note)note.textContent=scanOmissionFacts(state);

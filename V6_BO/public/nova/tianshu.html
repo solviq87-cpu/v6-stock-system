@@ -2874,6 +2874,21 @@ window.TIANSHU_CLUES = [
     },
     closePool: function(host,id,state,select,signal){
       if(CFG.mode!=="live"||(!matchedCloseMarket(state)&&!(state?.closeInputGap&&["quant","matches"].includes(id))))return;
+      // This frozen entry mounts directly, outside the Nova route's bindScan.
+      // Expire only its own archive, even if the next state poll is delayed.
+      var until=state.marketClock?.nextOpenAt;
+      if(Number.isSafeInteger(until)){
+        var timer;
+        function expire(){
+          if(signal.aborted)return;
+          var remaining=until-Date.now();
+          if(remaining<=0){host.replaceChildren();return;}
+          timer=setTimeout(expire,Math.min(2147483647,remaining));
+        }
+        if(until<=Date.now())return;
+        expire();
+        signal.addEventListener("abort",function(){clearTimeout(timer)},{once:true});
+      }
       if(id==="conditions"&&state.sessionRole==="edit"){
         mountFourteen(host,{state:state,role:state.sessionRole,api:sessionRequest,signal:signal,select:select});
       }else if(["quant","matches"].includes(id)){
@@ -5268,7 +5283,7 @@ function poolGeneration(state){
         r?.quoteStatus,r?.missingReason,r?.sourceConflict,r?.signals,r?.explanation])];
   }
   return JSON.stringify([inputs,state?.sessionRole,state?.marketClock?.trading,state?.marketClock?.day,
-    state?.closeScan?.day,state?.closeScan?.snapshotId,state?.closeInputGap]);
+    state?.marketClock?.nextOpenAt,state?.closeScan?.day,state?.closeScan?.snapshotId,state?.closeInputGap]);
 }
 async function renderPools(append){
   var seq=++poolReqSeq;

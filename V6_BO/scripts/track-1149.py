@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-45.json': 'ba88c16cc22805a2f0460735e8d048096a4825797ae7f0180929ac9cccf8ed8f',
     'fayo-1149-signoff-44.json': 'c6e4426959614fb0d19301044563d6dbd0d6e41fcdd034be5717927220c81378',
     'fayo-1149-signoff-43.json': 'c875f9e4553761337f62322158f9f40d40e57bac1e9268439491cdc2a032daec',
     'fayo-1149-signoff-42.json': '6928421ee39046103d990f7ba360bfe2824ca670867fdb35a1805ce5a44f2226',
@@ -3613,12 +3614,17 @@ def build():
         elif k=='ACT13':
             entry['frozenSwitchProof']=[native_switch_file,switch_guard_file]
             status,reason=1,'原抽屉医药、科技、半导体回执及冻结首页双角色双宽切换已核。切换立即撤旧图，拒绝迟到和错股回执，重试恢复。待真机和自然盘中持续切换。'
-        elif k=='FN117':
-            status,reason=1,'冻结首页双宽直达清单预览，历史双股切表、旧回执拒绝、研究抽屉及观看隔离通过。原异常格式证据保留，真机未验。'
+        elif k in ('FN117','ACT05','UI11','C22'):
+            entry['proof']={'C22':'fayo-1149-score-close-identity.json','FN117':'fayo-1149-native-workbook.json',
+                            'UI11':pages129_file,'ACT05':pages129_file}[k]
+            status,reason=0,{
+                'FN117':'冻结入口双宽切表、旧表拒绝、异常格式与断线重试、查看隔离。只验预览。',
+                'ACT05':'原日线、命中、量化及评分双角色分页和重试。原始分母分开核对。',
+                'UI11':'原生收盘归档双角色翻页、错批重试、跳股返回、切池迟到和跨开盘撤回。',
+                'C22':'历史评分双角色核对启动、停止等待、任务身份、版本及重启恢复。未签历史可成交。'
+            }[k]+' 移动为触控浏览器，按授权免实机。'
         elif k=='C26':
             status, reason = 1, '原卡采集和只读回读已核，切换来源空档、混源拒绝、查看身份隔离通过。复用 FN078 及 FN117 导入预览证据，待整卡实体设备集成核验。'
-        elif k=='C22':
-            status, reason = 1, '历史回测已接入真实行情与已完成日线，双角色核对任务、取消等待、结果版本和重启读回。保留原收盘证据及 FN097 账户验证，待整卡实体设备集成核验。'
         elif k in ('FN105','FN108'):
             entry['proof']=archive_scan_file
             entry['priorCacheProof']=chain_file
@@ -4988,6 +4994,15 @@ def build():
             item['amountCacheProof']=[amounts_file,raw_file]
         if item['id'] in ('MD20','MD33'):
             item['dailyReferenceProof']=daily_file
+    expire_file,expire_check=receipt('close-page-expiry')
+    expire_views=expire_check['views']
+    require(expire_check['browserClockOnly'] and expire_check['historicalOnly'] and expire_check['liveCertified'] is False
+            and not expire_check['pushCalls'] and [(v['role'],v['width']) for v in expire_views]==[('edit',1440),('view',390)]
+            and len(set(expire_views[0]['codes']))==13 and all(v['codes']==expire_views[0]['codes']
+            and v['lateRejected'] and v['visibleExpired'] for v in expire_views),'收盘页面迟到或开盘后未撤回')
+    for item in result:
+        if item['id'] in ('C03','UI11','ACT05'):
+            item['closeBoundaryProof']=expire_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,
