@@ -3829,6 +3829,26 @@ def build():
             item['historicalDecisionToPool']=[reasons_file,pool_file]
             item['engineeringPublication']=publication_file
             item['basis']='688049 收盘判断与两池同批同凭证。原发布编号、归档摘要及重启已做工程核验，仍需自然盘中冻结原件'
+    repair_file,repair=receipt('settle-recovery')
+    drawer_file,drawer=receipt('settle-drawer')
+    ref=repair['reference']
+    require(repair['code']==drawer['code']==ref['code']=='600036' and
+            repair['day']==drawer['date']==ref['tradeDate']=='2026-12-21' and
+            repair['source']=='ths' and ref['quoteSource']=='tencent' and
+            repair['knownAt']==ref['receivedAt'] and ref['price']==drawer['close']==42.52 and
+            ref['volumeUnit']=='lots' and ref['volume']*100-repair['reportedShares']==3 and
+            repair['preserved']==139 and not repair['failed']['ok'] and not repair['failed']['appended'] and
+            repair['recovered']['ok'] and repair['recovered']['appended']==1 and
+            repair['repeat']['ok'] and not any(repair['repeat'][k] for k in ('appended','fixed','dropped')) and
+            repair['savedHash']==drawer['savedHash'] and drawer['readOnly'] and
+            drawer['quality']['rebuiltTail'] and drawer['quality']['learningEligible'] is False and
+            drawer['quality']['canTrade'] is False and drawer['quality']['verifiedLive'] is False and
+            [p['width'] for p in drawer['panels']]==[1440,390] and
+            all('不作原始学习样本' in p['label'] for p in drawer['panels']),
+            '收盘校正、重试与隔离读取必须对应同一文件且不可冒充原始样本')
+    for item in result:
+        if item['id'] in ('MD14','MD18','SYS10','SYS22','SYS38'):
+            item['partialDailyRecovery']=[repair_file,drawer_file]
     whole=dict(read=sum(v=='已读取' for v in observed['routes'].values()),
                exactFields=sum(r[3]=='ok' for r in observed['fields']))
     require(whole==observed['totals'],'单次总计与页面不符')

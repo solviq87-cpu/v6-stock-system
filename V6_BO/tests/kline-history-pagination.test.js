@@ -15,6 +15,11 @@ test('historical K-line observations keep closed sessions readable without grant
  const snapshot={code,src:'em',adjust:'qfq',receivedAt};
  const quality=(days,session)=>klineObservation(snapshot,days.map(row),{expectedCode:code,now,session});
  assert.equal(quality(['2026-12-09','2026-12-11']).learningEligible,true);
+ const repaired={...row('2026-12-11'),rebuilt:true,knownAt:receivedAt};
+ const repairedTail=klineObservation(snapshot,[repaired],{expectedCode:code,now});
+ assert.equal(repairedTail.rebuiltTail,true);assert.equal(repairedTail.learningEligible,false);
+ const earlier=klineObservation(snapshot,[{...repaired,date:'2026-12-09'},row('2026-12-11')],{expectedCode:code,now});
+ assert.equal(earlier.rebuiltTail,undefined);assert.equal(earlier.learningEligible,false);
  for(const invalid of [quality(['2026-12-05','2026-12-11']),
   quality(['2026-12-09','2026-12-11'],day=>day!=='2026-12-09')]){
   assert.equal(invalid.tradeDate,'2026-12-11');assert.equal(invalid.mode,'historical-bars');

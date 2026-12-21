@@ -2714,7 +2714,7 @@ export function quoteCrossCheckPanel(ctx,readCode,signal=ctx.signal,codeInput=nu
 export function createStockDrawer(ctx) {
  let chartInspectionDate=null;
  const dailyReceipts=new Map();
- let precedingHistory=null,historyVolumeUnit='',historySource='',historyBasis='',historyReceivedAt=null,historyTimeIssue='',controller=null,code='',row=null,boundEvidence=false,displayedQuoteAt=null,displayedObservation=null,quotePrefix='',marketQuoteAtOpen=null,period='day',tab='chart',daily=[],generation=0,previousFocus=null,historyLoading=false,loadQueued=false;
+ let rebuiltTail=false,precedingHistory=null,historyVolumeUnit='',historySource='',historyBasis='',historyReceivedAt=null,historyTimeIssue='',controller=null,code='',row=null,boundEvidence=false,displayedQuoteAt=null,displayedObservation=null,quotePrefix='',marketQuoteAtOpen=null,period='day',tab='chart',daily=[],generation=0,previousFocus=null,historyLoading=false,loadQueued=false;
  let leadershipKey='',verifyingLeadership=false,historyPending=false,minutesPending=false,minutesError='',offlineTheme='',archived=new Map(),livePoints=new Map(),themes=[],chartDay='';
  let study=null,studyRequest=null,minuteRows=[],historyError='',historyIdentity='',historyMore=false;
  const minuteSlot=h('div',{class:'fy-minute-slot'});
@@ -2909,7 +2909,8 @@ export function createStockDrawer(ctx) {
    const historyEvidence=h('p',{class:'fy-chart-provenance'},minute?
     intradaySeries.rows.length?intradaySeries.source+' · '+intradaySeries.step+' 分钟原始记录聚合 · 未复权 · 成交量（股） · 原取得 '+dateTime(intradaySeries.receivedAt):chartDay+' · 暂无可核实的完整分时 K 线':
     '历史记录 · '+(historySource||'待核验')+' · '+({unadjusted:'未复权',qfq:'前复权',hfq:'后复权',forward:'前复权',backward:'后复权'}[historyBasis]||'复权口径待核验')+' · '+(historyReceivedAt?'原取得 '+dateTime(historyReceivedAt):historyTimeIssue||'原取得时点未知'));
-   if(!minute&&daily.at(-1)?.sourceKind==='ths-realhead-close')
+   if(!minute&&rebuiltTail)historyEvidence.append(' · 末根按收盘快照校正，不作原始学习样本');
+   else if(!minute&&daily.at(-1)?.sourceKind==='ths-realhead-close')
     historyEvidence.append(' · 末根为同花顺盘后快照，腾讯收盘交叉核对，仅供历史研究');
    const status=minute?(minutesPending?'正在读取分时记录…':minutesError):historyPending?'正在读取日线记录…':historyError;
    const indicatorView=period==='day'&&bars.length?h('p',{class:'fy-muted','data-stock-oscillators':code}):null;
@@ -3140,7 +3141,7 @@ export function createStockDrawer(ctx) {
       proof.quoteRecordId===q.quoteRecordId&&proof.retrospective===true&&proof.canTrade===false&&
       proof.canNotify===false&&proof.canTrain===false&&['aligned','conflict'].includes(proof.status)?proof:null;
     }
-    if(!previous){historyReceivedAt=receiptKnown?received:null;historyTimeIssue=received==null?'原取得时点未知':'原取得时点无效或位于未来';}
+    if(!previous){rebuiltTail=quality?.rebuiltTail===true&&quality.tradeDate===observed.at(-1)?.date;historyReceivedAt=receiptKnown?received:null;historyTimeIssue=received==null?'原取得时点未知':'原取得时点无效或位于未来';}
     const combined=[...daily,...observed],metadata=new Map([...combined].reverse().map(b=>[b.date,b.amountMode?{amount:b.amount,amountMode:b.amountMode}:{}]));
     daily=aggregate(combined,'day').map(b=>({...b,...metadata.get(b.date)}));
     if(row?.historicalClose&&cutoff&&daily.at(-1)?.date===cutoff){
@@ -3320,7 +3321,7 @@ export function createStockDrawer(ctx) {
  let readBinding=()=>null;
  async function open(nextCode,nextRow,trigger) {
   if(!/^\d{6}$/.test(nextCode))return;
-  precedingHistory=null;dailyFacts=null;basisReview=null;dailyReceipts.clear();previousFocus=trigger||document.activeElement;generation++;controller?.abort();controller=new AbortController();code=nextCode;boundEvidence=nextRow?.code===nextCode;row=(boundEvidence?nextRow:ctx.findStock(nextCode))||{code:nextCode};daily=[];historySource='';historyBasis='';historyReceivedAt=null;historyTimeIssue='';historyLoading=false;loadQueued=false;period='day';tab='chart';chartInspectionDate=null;
+  rebuiltTail=false;precedingHistory=null;dailyFacts=null;basisReview=null;dailyReceipts.clear();previousFocus=trigger||document.activeElement;generation++;controller?.abort();controller=new AbortController();code=nextCode;boundEvidence=nextRow?.code===nextCode;row=(boundEvidence?nextRow:ctx.findStock(nextCode))||{code:nextCode};daily=[];historySource='';historyBasis='';historyReceivedAt=null;historyTimeIssue='';historyLoading=false;loadQueued=false;period='day';tab='chart';chartInspectionDate=null;
   const baseline=row.historicalStrategyArchive?null:ctx.findStock(nextCode),baselineAt=quoteAt(baseline);
   const state=ctx.state||{},quoteDay=quoteAt(row)||baselineAt;
   const selection=row,signal=controller.signal;

@@ -1395,6 +1395,12 @@ function observedTurnover(value) {
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 ? +n.toFixed(2) : null;
 }
+// Preserve the source units and clocks separately from the converted bar.
+function dayRowReference(ref){
+  const fields=['code','tradeDate','quoteSource','quoteAt','receivedAt','priceBasis','quoteFreshness',
+    'open','high','low','price','preClose','volume','volumeUnit','amount','amountUnit','amountMethod','turnover','pct'];
+  return Object.fromEntries(fields.filter(key=>['string','number'].includes(typeof ref[key])).map(key=>[key,ref[key]]));
+}
 function changedDayCoverage(k) {
   // Also cover direct cache maintenance outside the provider selection loop.
   if (k.coverage) k.coverage = {...k.coverage, observed:k.rows.length,
@@ -1431,6 +1437,7 @@ function rebuildDayRow(rows, ref) {
       pct,
       chg: +(price - pre).toFixed(2),
       turnover: observedTurnover(ref.turnover) ?? observedTurnover(last.turnover),
+      ...(Number.isSafeInteger(ref.receivedAt)&&ref.receivedAt>0?{knownAt:ref.receivedAt}:{}),
       rebuilt: true                                   // 留痕：这一行不是数据源原文，是按快照重建的
     };
   } catch (e) { return null; }
@@ -1484,7 +1491,7 @@ function guardDayRow(code, k, now) {
       const fixed = rebuildDayRow(k.rows, ref);
       if (fixed) {
         k.rows[k.rows.length - 1] = fixed;
-        k.dayRowRebuilt = { date: fixed.date, close: c, ref: rc, devPct: +(devPct * 100).toFixed(2),
+        k.dayRowRebuilt = { original:last, reference:dayRowReference(ref), date: fixed.date, close: c, ref: rc, devPct: +(devPct * 100).toFixed(2),
                             amtDev: a2 > 0 ? +(((a1 - a2) / a2) * 100).toFixed(1) : null };
         _dayGuard.rebuilt++; _dayGuard.lastAt = Date.now();
         _dayGuard.lastRebuilt = [..._dayGuard.lastRebuilt.slice(-19), `${code} ${fixed.date} ${c}→${rc}`];
@@ -1493,7 +1500,7 @@ function guardDayRow(code, k, now) {
         // 口径不一致/快照不全 → 退回丢弃（宁可当日无行等下一轮重取，也绝不写错价）
         k.rows = k.rows.slice(0, -1);
         changedDayCoverage(k);
-        k.dayRowDropped = { date: last.date, close: c, ref: rc, devPct: +(devPct * 100).toFixed(2) };
+        k.dayRowDropped = { original:last, reference:dayRowReference(ref), date: last.date, close: c, ref: rc, devPct: +(devPct * 100).toFixed(2) };
         _dayGuard.dropped++; _dayGuard.lastAt = Date.now();
         _dayGuard.lastDropped = [..._dayGuard.lastDropped.slice(-19), `${code} ${last.date} ${c}→ref ${rc}`];
         console.warn('[em] 兜底源当日行失真无法重建，已丢弃，累计',_dayGuard.dropped);
@@ -1561,10 +1568,11 @@ function appendDayRow(code, k, now, refMap) {   // refMap 仅供守门注入（�
       amp: +(((high - low) / pre) * 100).toFixed(2),
       pct, chg: +(price - pre).toFixed(2),
       turnover: observedTurnover(ref.turnover),
+      ...(Number.isSafeInteger(ref.receivedAt)&&ref.receivedAt>0?{knownAt:ref.receivedAt}:{}),
       rebuilt: true                                  // 留痕：不是数据源原文，是按快照补的
     });
     changedDayCoverage(k);
-    k.dayRowAppended = { date: today, close: price, preClose: pre, from: String(last.date) };
+    k.dayRowAppended = { reference:dayRowReference(ref), date: today, close: price, preClose: pre, from: String(last.date) };
     _dayGuard.appended = (_dayGuard.appended || 0) + 1;
     _dayGuard.lastAt = Date.now();
     _dayGuard.lastAppended = [...(_dayGuard.lastAppended || []).slice(-19), `${code} +${today} ${price}`];

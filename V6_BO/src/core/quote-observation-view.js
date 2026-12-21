@@ -423,13 +423,14 @@ function klineObservation(snapshot,rows,{expectedCode,targetDate='',cacheLayer='
     const m=dailyMeasureFields(row,snapshot);
     return !['invalid','conflict'].includes(m.volumeStatus)&&!['invalid','conflict','unverified-zero'].includes(m.amountStatus);
    })&&dailyKlineResearchEvidenceValid(tailMetadata,{rows,observedAt:receivedAt,now})&&
-   [snapshot,...rows].every(r=>!['fixture','simulated','mock','synthetic','sourceConflict','quoteSourceConflict','withdrawn','invalidated','retracted'].some(k=>r[k]===true)));
+   [snapshot,...rows].every(r=>!['rebuilt','fixture','simulated','mock','synthetic','sourceConflict','quoteSourceConflict','withdrawn','invalidated','retracted'].some(k=>r[k]===true)));
  const missingReason=!last?'missing-bars':!source?'missing-source':!date?'missing-bar-date':future?'future-bar-date':receivedAt>now?'future-received-time':nonSession?'non-trading-session':targetDate&&date<targetDate?'source-behind-target':null;
  return {source,securityIdentity,quoteAt:null,receivedAt,tradeDate:date,mode:'historical-bars',frequency:'1d',
    priceBasis:snapshot?.adjust||snapshot?.adjustment||snapshot?.priceBasis||'unverified',cacheLayer,
    ...(metadataValid&&snapshot?.amountUnit==='CNY'&&['reported','close-times-volume-estimate'].includes(snapshot?.amountMethod)?
      {amountUnit:'CNY',amountMethod:snapshot.amountMethod}:{}),
    dailyFinality:date&&!future&&!tailTradingDate?'non-trading-session':finality?.status??'unknown',dailyBarFinalityUsable:settled,learningEligible,
+   ...(last?.rebuilt===true?{rebuiltTail:true}:{}),
    cacheAt:Number.isFinite(cacheAt)&&cacheAt>0?cacheAt:null,lastAttemptAt:Number.isFinite(lastAttemptAt)&&lastAttemptAt>0?lastAttemptAt:null,targetDate:targetDate||null,
    freshness:!last||!source||!date?'unknown':future||receivedAt>now?'future':targetDate&&date<targetDate?'source-lagging':'dated-bars',missingReason,
    canTrade:false,canNotify:false,verifiedLive:false};

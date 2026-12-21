@@ -8993,7 +8993,11 @@
         "fayo-1149-ths-integrated.json",
         "fayo-1149-ths-guards.json"
       ],
-      "cacheInheritanceProof": "fayo-1149-cache-inheritance.json"
+      "cacheInheritanceProof": "fayo-1149-cache-inheritance.json",
+      "partialDailyRecovery": [
+        "fayo-1149-settle-recovery.json",
+        "fayo-1149-settle-drawer.json"
+      ]
     },
     {
       "id": "MD15",
@@ -9028,6 +9032,10 @@
       "partialCloseEvidence": [
         "fayo-1149-ths-integrated.json",
         "fayo-1149-ths-guards.json"
+      ],
+      "partialDailyRecovery": [
+        "fayo-1149-settle-recovery.json",
+        "fayo-1149-settle-drawer.json"
       ]
     },
     {
@@ -9265,7 +9273,11 @@
       "reviewProof": "fayo-1149-queue168.json",
       "state": 2,
       "basis": "原代码完整待集成",
-      "detachedResearchProof": "fayo-1149-detached-research.json"
+      "detachedResearchProof": "fayo-1149-detached-research.json",
+      "partialDailyRecovery": [
+        "fayo-1149-settle-recovery.json",
+        "fayo-1149-settle-drawer.json"
+      ]
     },
     {
       "id": "SYS11",
@@ -9377,7 +9389,11 @@
       ],
       "reviewProof": "fayo-1149-commit161.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "partialDailyRecovery": [
+        "fayo-1149-settle-recovery.json",
+        "fayo-1149-settle-drawer.json"
+      ]
     },
     {
       "id": "SYS23",
@@ -9501,6 +9517,10 @@
       "partialCloseEvidence": [
         "fayo-1149-ths-integrated.json",
         "fayo-1149-ths-guards.json"
+      ],
+      "partialDailyRecovery": [
+        "fayo-1149-settle-recovery.json",
+        "fayo-1149-settle-drawer.json"
       ]
     },
     {

@@ -17676,13 +17676,19 @@ function kdcLockDecision(o) {
 async function settleKlineDayCache(force) {
   const d = new Date();
   const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  if (_kdc.attemptDay !== today || force) {
+    Object.assign(_kdc,{day:"",attemptDay:today,retry:0,pending:null,failures:0});
+  }
   if (!force) {
     if (d.getHours() * 60 + d.getMinutes() < 15 * 60 + 5) return { ok: false, error: '未收盘（15:05 后才有权威收盘价）' };
-    if (_kdc.day === today) return { ok: true, skipped: 'done' };
+    if (_kdc.day === today) return _kdc.failures
+      ? {ok:false,skipped:'retry-exhausted',failures:_kdc.failures,error:_kdc.err}
+      : {ok:true,skipped:'done'};
   }
   const t0 = Date.now();
+  const failed = [];
   let files = [];
-  try { files = fs.readdirSync(KLINE_CACHE).filter(f => /^\d{6}\.json$/.test(f)); } catch (e) {
+  try { files = _kdc.pending || fs.readdirSync(KLINE_CACHE).filter(f => /^\d{6}\.json$/.test(f)); } catch (e) {
     _kdc.err = '读缓存目录失败: ' + ((e && e.message) || e); console.error('[kdc]', _kdc.err);
     return { ok: false, error: _kdc.err };
   }
@@ -17695,33 +17701,44 @@ async function settleKlineDayCache(force) {
     //   ⛔ 别把 20 放大回 400：400 只一批实测每批 ~7s，接口仍然超时（peek 300ms 级的响应要求）。
     if ((++_i % 20) === 0) await new Promise(r => setImmediate(r));
     const code = fn.slice(0, 6);
-    let k = null;
-    try { k = JSON.parse(fs.readFileSync(path.join(KLINE_CACHE, fn), 'utf8')); } catch { continue; }
-    if (!k || !k.rows || !k.rows.length) continue;
-    const last = k.rows[k.rows.length - 1];
-    if (!last || !last.date) continue;
+    const file = path.join(KLINE_CACHE, fn);
+    let k, original;
+    try {
+      original = fs.readFileSync(file, 'utf8');
+      k = JSON.parse(original);
+      if (!Array.isArray(k?.rows) || !k.rows.at(-1)?.date ||
+          [k.code,k.symbol].some(id=>id!=null&&String(id)!==code)) throw Error('日线文件或证券标识异常');
+    } catch { failed.push(fn); continue; }
+    const last = k.rows.at(-1);
+    // Existing markers describe a previous repair. Only a new guard action
+    // in this pass may be persisted, counted or invalidate the memory cache.
+    const {dayRowAppended,dayRowRebuilt,dayRowDropped}=k;
+    function saveCorrection(){
+      const memory=S.klines.get(code);
+      if(memory&&memory!==k&&memory.receivedAt>(k.receivedAt??0))throw Error('已有更新日线，待核对');
+      writePrivateSettings(file,JSON.stringify(k),{beforeRename(){
+        if(fs.readFileSync(file,'utf8')!==original)throw Error('日线已更新，需重读');
+      }});
+      klineSet(code,k);
+    }
     if (String(last.date) !== today) {
       // ⛔ mq 轮（2026-10-28）：末行还停在昨天的票 —— 旧代码这里直接 continue，于是收盘后兜底源
       //   不给当日行时缓存永久冻在昨天（10-28 实测 66/74 只涨停池成员末行=10-27，复盘形态/连板
       //   判定全在陈旧行上算，用户「每个数字可信」）。这里补「缺行」而不是改「坏行」：
       //   em.appendDayRow 自带除权/停牌/隔太久/无快照四道闸，判不出一律不动（宁缺不造）。
-      try { em.appendDayRow(code, Object.assign(k, { src: k.src || 'cache' })); } catch { continue; }
-      if (k.dayRowAppended) {
-        appended++;
-        // ⛔ 2026-10-29 dt2 轮：写盘必须同时回灌 S.klines 内存副本，否则「磁盘有今日行、内存还是昨日」
-        //   → 巡检③（读 S.klines）永远报陈旧，且筹码峰/形态/连板等下游全在昨日 bar 上算。
-        //   10-29 实证：涨停池 39 只磁盘全有 10-29 行，巡检仍报「20 只抽样 6 只非今日」。
-        try { fs.writeFileSync(path.join(KLINE_CACHE, fn), JSON.stringify(k)); klineSet(code, k); } catch (e) { _klineWriteErr(code, e); }
-      }
+      try { em.appendDayRow(code, Object.assign(k, { src: k.src || 'cache' })); } catch { failed.push(fn); continue; }
+      if (k.dayRowAppended && k.dayRowAppended!==dayRowAppended) {
+        try { saveCorrection(); appended++; }
+        catch (e) { failed.push(fn); _klineWriteErr(code,e); }
+      } else if (_kdc.pending) failed.push(fn);
       continue;
     }
     scanned++;
-    try { em.guardDayRow(code, Object.assign(k, { src: k.src || 'cache' })); } catch { continue; }
-    if (k.dayRowRebuilt || k.dayRowDropped) {
-      if (k.dayRowRebuilt) fixed++; else dropped++;
-      // 统一走 _klineWriteErr（60 秒限频）：本处在全 A 循环内，磁盘满时逐票打印会刷爆日志
-      // 同 dt2 轮：重建/丢弃了当日行，内存副本必须一起换掉，否则下游读到的还是那只坏行
-      try { fs.writeFileSync(path.join(KLINE_CACHE, fn), JSON.stringify(k)); klineSet(code, k); } catch (e) { _klineWriteErr(code, e); }
+    try { em.guardDayRow(code, Object.assign(k, { src: k.src || 'cache' })); } catch { failed.push(fn); continue; }
+    const rebuilt=k.dayRowRebuilt && k.dayRowRebuilt!==dayRowRebuilt;
+    if (rebuilt || k.dayRowDropped && k.dayRowDropped!==dayRowDropped) {
+      try { saveCorrection(); if (rebuilt) fixed++; else dropped++; }
+      catch (e) { failed.push(fn); _klineWriteErr(code,e); }
     }
   }
   // ⛔ 锁日判据（mq 轮）：只有「本轮真改到了东西」或「确实没有缺口」才锁今天。若本轮出现
@@ -17731,14 +17748,22 @@ async function settleKlineDayCache(force) {
   const _gap = (_st0 && _st1)
     ? (Math.max(0, (_st1.noSnap || 0) - (_st0.noSnap || 0)) + Math.max(0, (_st1.unverified || 0) - (_st0.unverified || 0)))
     : 0;
-  const _dec = kdcLockDecision({ fixed, appended, dropped, gap: _gap, retry: _kdc.retry });
+  let _dec = kdcLockDecision({ fixed, appended, dropped, gap: _gap, retry: _kdc.retry });
+  // Keep the existing three-attempt bound. If the rest would lock,
+  // revisit only failed files, never recount or rewrite healthy peers.
+  const pending=failed.length&&_dec.lock ? failed : null;
+  if(failed.length)_dec=_kdc.retry>=2
+    ? {lock:true,retry:0,reason:'cache-retry-exhausted'}
+    : {lock:false,retry:_kdc.retry+1,reason:'cache-retry'};
+  const error=failed.length?'日线未完成校正 '+failed.length+' 只':'';
   Object.assign(_kdc, {
+    failures:failed.length, pending,
     day: _dec.lock ? today : '', retry: _dec.retry, gap: _gap, lockReason: _dec.reason,
-    scanned, fixed, dropped, appended, lastAt: Date.now(), ms: Date.now() - t0, err: '',
+    scanned, fixed, dropped, appended, lastAt: Date.now(), ms: Date.now() - t0, err:error,
   });
   console.log(`[kdc] 当日行校正 ${today}：当日行 ${scanned} 只 → 重建 ${fixed} / 丢弃 ${dropped} / 补缺行 ${appended}`
     + `（${_kdc.ms}ms，无尺子缺口 ${_gap}，${_dec.lock ? '锁日 ' + _dec.reason : '未锁→下一轮重试 ' + _dec.retry + '/3'}）`);
-  return { ok: true, day: _kdc.day, scanned, fixed, dropped, appended, gap: _gap, ms: _kdc.ms, locked: _dec.lock, reason: _dec.reason };
+  return { ok: !failed.length, failures:failed.length, error, day: _kdc.day, scanned, fixed, dropped, appended, gap: _gap, ms: _kdc.ms, locked: _dec.lock, reason: _dec.reason };
 }
 setInterval(guard('klineDaySettle', () => settleKlineDayCache(false)), 10 * 60 * 1000);
 // ⛔ 启动即跑必须与定时器同守门条件（否则冷启动那一刻快照还是昨天/盘中的 → 用错尺子改行）

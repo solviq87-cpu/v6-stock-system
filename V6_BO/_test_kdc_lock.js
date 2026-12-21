@@ -103,15 +103,14 @@ group('[4] 写盘必须同时回灌 S.klines 内存副本（否则下游读昨�
 {
   const fnSrc = extractFn(srvSrc, 'settleKlineDayCache');
   if (fnSrc) {
-    // 判据按「行」看：每一处 KLINE_CACHE 写盘那行，同一行里必须跟着 klineSet 回灌。
-    // 不钉具体行号/缩进（重构会动），只钉语义：写盘 ≠ 落内存，两者必须同帧发生。
-    const writeLines = fnSrc.split('\n').filter(l => /writeFileSync\(path\.join\(KLINE_CACHE/.test(l));
-    ok(writeLines.length >= 2, 'settle 里确有「补缺行」与「重建/丢弃」两处写盘（前置事实）');
-    ok(writeLines.every(l => /klineSet\(code, k\)/.test(l)),
-      '每处写盘同一行都调 klineSet(code, k) 回灌内存（10-29 实测磁盘 39/39 有今日行、内存仍报 6/20 陈旧）');
-    // 反证：把这行里的回灌去掉，判据必须转红 —— 证明它真的在查回灌而不是恰好匹配到注释
-    const noBackfill = writeLines.map(l => l.replace(/;\s*klineSet\(code, k\);/, ';'));
-    ok(!noBackfill.every(l => /klineSet\(code, k\)/.test(l)), '⛔ 反证：去掉回灌后判据确实转红');
+    // Both correction branches must publish through the same verified commit.
+    const guarded = s => /writePrivateSettings\(file,[\s\S]+?\n      klineSet\(code,k\);/.test(s) &&
+      /try \{ saveCorrection\(\); appended\+\+;/.test(s) &&
+      /try \{ saveCorrection\(\); if \(rebuilt\) fixed\+\+; else dropped\+\+;/.test(s) &&
+      !s.includes('fs.writeFileSync(');
+    ok(guarded(fnSrc), '补缺、重建及丢弃均先原子写盘并回灌内存，成功后计数');
+    for(const step of ['klineSet(code,k);','writePrivateSettings','saveCorrection(); appended','saveCorrection(); if'])
+      ok(!guarded(fnSrc.replace(step,'')), '反证：失去提交或回灌即拒绝 '+step);
     // 唯一入口：内存写只许走 klineSet（顺带维护 _klineAt 时间戳，绕过它会让 TTL 判断失真）
     ok(!/S\.klines\.set\(/.test(fnSrc), 'settle 内没有绕过 klineSet 直写 S.klines');
   }
