@@ -88,6 +88,54 @@ def source_review(read, registry):
                extra,proof,r['使用限制及鉴权'],r['收费及免费额度'],r['已查限制与替代'],action,r['原证据位置']]
 
 
+def evidence_names(value):
+    """Keep all ledger-linked receipts, including list and mapping values."""
+    if isinstance(value, dict):
+        for child in value.values():
+            yield from evidence_names(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from evidence_names(child)
+    elif isinstance(value, str) and value.startswith('fayo-1149-') and value.endswith('.json'):
+        yield value
+
+
+def card_checks(ledger, tasks, meta, latest):
+    reference = ledger['latestArchivePass']
+    require(all(latest[k]==reference[k] for k in ('code','day','snapshot','scope','totals'))
+            and latest['cards']==40, '单轮证据归属不符')
+    observed = {(card,path,key):state for card,path,key,state in latest['fields']}
+    require(len(observed)==len(latest['fields'])==297, '单轮字段缺失或重复')
+    reads, writes, routes = {}, {}, {}
+    for k,t in tasks.items():
+        title=meta[k]['独立验收对象']
+        if 'read' in t:
+            path=title.split()[0]
+            require(path not in routes and path in latest['routes'], '接口范围错误 '+k)
+            routes[path]=k
+        if not k.startswith('FD'):
+            continue
+        scope,method,path,key=title.split()
+        cards=scope.split('、')
+        require(method in ('GET','POST') and all(c in tasks for c in cards)
+                and set(t.get('fields',{}))==(set(cards) if method=='GET' else set()), '字段归属不符 '+k)
+        index=reads if method=='GET' else writes
+        for card in cards:
+            location=(card,path,key)
+            require(location not in index,'字段位置重复 '+k)
+            index[location]=k
+    require(reads.keys()==observed.keys() and routes.keys()==latest['routes'].keys()
+            and len(routes)==68 and len(set(writes.values()))==87 and len(writes)==118,'原卡片契约位置不完整')
+    require(sum(v=='ok' for v in observed.values())==latest['totals']['exactFields']
+            and sum(v=='已读取' for v in latest['routes'].values())==latest['totals']['read'],'单轮合计不符')
+    lost={(path,card,reads[card,path,key],value) for (card,path,key),value in observed.items()
+          if value!='ok' and tasks[reads[card,path,key]]['fields'][card]=='ok'}
+    require(lost=={(path,*v) for path,rows in reference['previouslyExactNowUnavailable'].items() for v in rows}
+            and {path for path,k in routes.items() if tasks[k]['read']=='已读取' and latest['routes'][path]!='已读取'}
+            ==set(reference['previouslyReadNowUnavailable']), '单轮与累计差异未对齐')
+    return {(k,card):observed[card,path,key] for (card,path,key),k in reads.items()},writes
+
+
 def export(out):
     sha = git('rev-parse', 'HEAD').decode().strip()
 
@@ -128,6 +176,27 @@ def export(out):
     save('formal-signoffs.csv','原编号|批次|组别|验收对象|决定|依据|例外|签收时刻|执行者|授权|核对版本|批次文件|证据',decisions.values())
     require({k for k,t in tasks.items() if t['state']==5}==external.keys(), '外部阻断不一致')
 
+    pass_file=ledger['latestArchivePass']['proof']
+    latest=json.loads(read(pass_file))
+    observed,writes=card_checks(ledger,tasks,meta,latest)
+    def status(k):
+        return ledger['states'][str(tasks[k]['state'])]
+
+    def exclusive(k):
+        t=tasks[k]
+        return '正式签收' if t['signed'] else '候选完成' if t['state']==1 else status(k)
+    proofs={}
+    for k,t in tasks.items():
+        names=list(evidence_names(t))
+        if k in external:
+            names.append('fayo-1149-external-conditions.json')
+        if k in decisions:
+            names.extend(decisions[k][-1].split('、'))
+        proofs[k]=list(dict.fromkeys(names))
+    def links(k):
+        return '、'.join(proofs[k])
+    require(collections.Counter(map(exclusive,tasks))==ledger['exclusiveCounts'],'互斥状态不符')
+
     # Keep the old review as a historical snapshot and filter it by current status.
     prior={r['编号']:r for r in csv.DictReader(io.StringIO(read('fayo-1149-acceptance-01.csv').decode('utf-8-sig')))}
     review=[]
@@ -138,15 +207,12 @@ def export(out):
         gap=old.get('首要结论','待核对当前证据')
         if gap=='已满足正式签收条件':
             gap='待复核'
-        proof='、'.join(dict.fromkeys(v for field,v in t.items() if field.lower().endswith('proof') and isinstance(v,str)))
+        proof=links(k)
         review.append([k,meta[k]['执行模块'],meta[k]['独立验收对象'],gap,
                        old.get('评审依据或下一动作','按原验收对象逐项核实'),proof,t['basis']])
     require(len(review)==ledger['candidateVerified'],'候选范围错误')
     save('candidate-review.csv','原编号|模块|原验收对象|上次评审首要缺口|上次建议|当前证据|当前开发依据',
          sorted(review,key=lambda r:(r[1],r[3],r[0])))
-
-    def status(k):
-        return ledger['states'][str(tasks[k]['state'])]
 
     require(collections.Counter(map(status,tasks))==ledger['counts'], '状态分布异常')
     mapping, reverse = [], collections.defaultdict(list)
@@ -161,7 +227,7 @@ def export(out):
     # Record evidence commits separately from the export SHA and the time
     # of observation. A revision to an archive is not a fresh market event.
     evidence_commits={}
-    for line in git('log',sha,'--format=@%H %cI','--name-only','--',DOCS+'fayo-1149-*.json').decode().splitlines():
+    for line in git('log','--first-parent',sha,'--format=@%H %cI','--name-only','--',DOCS+'fayo-1149-*.json').decode().splitlines():
         if line.startswith('@'):
             commit=line[1:]
         elif line.startswith(DOCS):
@@ -198,31 +264,39 @@ def export(out):
     for k,t in tasks.items():
         source, ex = meta[k], external.get(k,{})
         obj, proof, other = source['独立验收对象'], t.get('proof',''), t.get('reviewProof','')
-        rows.append([k,source['执行模块'],obj,('正式签收' if t['signed'] else '候选完成' if t['state']==1 else status(k)),'是' if t['signed'] else '否',t['basis'],
+        rows.append([k,source['执行模块'],obj,exclusive(k),'是' if t['signed'] else '否',t['basis'],
                      proof or source['代码或证据入口'],t.get('read',''),
                      json.dumps(t['fields'],ensure_ascii=False) if 'fields' in t else '',other,
                      ex.get('outstanding',''),ex.get('requiredAuthorization',''),sha,
                      '、'.join(t.get('references',[])),source['原要求定位'],'、'.join(t.get('checks',[])),
-                     '、'.join(dict.fromkeys(evidence_commits[f] for f in [proof,other,t.get('writeProof')] if f in evidence_commits)),
-                     *followup(k,t,source,ex)])
+                     '、'.join(dict.fromkeys(evidence_commits[f] for f in proofs[k] if f in evidence_commits)),
+                     *followup(k,t,source,ex),links(k)])
         if 'read' in t:
-            routes.append([k,obj,t['read'],status(k),proof,other])
+            routes.append([k,obj,t['read'],exclusive(k),proof,other,latest['routes'][obj.split()[0]],pass_file,links(k)])
         for card,value in t.get('fields',{}).items():
-            fields.append([card,k,obj,value,'是' if value=='ok' else '否',proof,other])
+            fields.append([card,k,obj,value,'是' if value=='ok' else '否',proof,other,observed[k,card],exclusive(k),pass_file,links(k)])
     for i in range(1,41):
         k = f'C{i:02d}'
         t = tasks[k]
         subset = [r for r in fields if r[0]==k]
         gaps = [r[1]+' '+r[3] for r in subset if r[3]!='ok']
-        cards.append([k,meta[k]['独立验收对象'],status(k),len(subset)-len(gaps) if subset else '未纳入',
-                      len(subset),'、'.join(gaps),t.get('reviewProof',t.get('proof','')),'是' if t['signed'] else '否'])
+        single_gaps=[r[1]+' '+r[7] for r in subset if r[7]!='ok']
+        post_ids=[fid for (card,_,_),fid in writes.items() if card==k]
+        cards.append([k,meta[k]['独立验收对象'],exclusive(k),len(subset)-len(gaps) if subset else '未纳入',
+                      len(subset),'、'.join(gaps),links(k),'是' if t['signed'] else '否',
+                      len(subset)-len(single_gaps) if subset else '未纳入','、'.join(single_gaps),
+                      len(post_ids),'、'.join(fid for fid in post_ids if not tasks[fid]['signed']),
+                      t['basis'],meta[k]['未完动作或边界']])
+    save('post-fields.csv','卡片|原编号|写入契约|当前互斥状态|核验依据|证据索引|原验收边界',
+         ([card,k,meta[k]['独立验收对象'],exclusive(k),tasks[k]['basis'],links(k),meta[k]['未完动作或边界']]
+          for (card,_,_),k in sorted(writes.items())))
     require(len(routes)==68 and sum(r[2]=='已读取' for r in routes)==ledger['totals']['read'], '接口分母或读取不符')
     require(len(fields)==sum(r[4] for r in cards)==297 and sum(r[3]=='ok' for r in fields)==ledger['totals']['exactFields'],
             '字段位置或结果不符')
-    save('FAYO-1149.csv','原编号|模块|原验收对象|当前互斥状态|正式签收|候选依据|本次或既有核对|接口读取|字段逐卡结果|补充核验|仍需外部条件|授权或资料|候选提交|原归并引用|原要求定位|复核缺口|证据入库提交与时间|依赖或已核依据|下一复验窗口',rows)
-    save('40-cards.csv','卡片|原要求|整卡候选状态|严格符合|关联字段位置|未符合编号与状态|补充证据|签收',cards)
-    save('297-fields.csv','卡片|原编号|原契约|逐卡实测|符合|证据文件|补充证据',sorted(fields))
-    save('68-routes.csv','原编号|原接口|累计读取|候选业务状态|证据文件|补充证据',routes)
+    save('FAYO-1149.csv','原编号|模块|原验收对象|当前互斥状态|正式签收|候选依据|本次或既有核对|接口读取|字段逐卡结果|补充核验|仍需外部条件|授权或资料|候选提交|原归并引用|原要求定位|复核缺口|证据入库提交与时间|依赖或已核依据|下一复验窗口|全部关联证据',rows)
+    save('40-cards.csv','卡片|原要求|整卡互斥状态|累计严格符合|读取字段位置|累计未符合编号与状态|整卡关联证据|签收|单轮严格符合|单轮未符合编号与状态|写入字段位置|未签收写入字段|当前依据|原验收边界',cards)
+    save('297-fields.csv','卡片|原编号|原契约|累计逐卡实测|累计符合|证据文件|补充证据|单轮实测|字段任务互斥状态|单轮原件|全部关联证据',sorted(fields))
+    save('68-routes.csv','原编号|原接口|累计读取|业务互斥状态|证据文件|补充证据|单轮读取|单轮原件|全部关联证据',routes)
     save('64-external.csv','原编号|任务|已核对|仍缺条件|具体授权或外部资料',
          ([k,r['originalTask'],'、'.join(r['zeroCostActions']),r['outstanding'],r['requiredAuthorization']] for k,r in external.items()))
     registry=git('show',sha+':V6_BO/config/data-source-registry-2026.json')
@@ -242,24 +316,34 @@ def export(out):
         z.writestr('original/data-source-registry-2026.json',registry)
         for name in ['source-review.csv','items.csv','scope.csv','overlaps.csv','counts.csv']:
             z.writestr('original/'+name,read(ORIGINAL+name))
+        manifest=[]
         for path in git('ls-tree','--name-only',sha+':'+DOCS.rstrip('/')).decode().splitlines():
             if path.startswith('fayo-1149-') and path.endswith('.json'):
-                z.writestr('evidence/'+path,read(path))
+                content=read(path)
+                z.writestr('evidence/'+path,content)
+                revision,stamp=evidence_commits[path].split()
+                manifest.append([path,hashlib.sha256(content).hexdigest(),revision,stamp])
+        save('evidence-index.csv','包内原件|SHA256|本分支可追溯提交（第一父链）|提交时刻',manifest)
+        z.write(out/'evidence-index.csv','evidence-index.csv')
         z.writestr('README.txt',f'#1149 {sha}\n正式签收 {ledger["signed"]}，候选完成 {ledger["candidateVerified"]}。新增签收见 formal-signoffs.csv。候选数字跨批累计，未执行最终整体验收。\n'
                    '126-sources.csv 逐项保留原覆盖和缺口。历史样本、部分原件、失败与未知分列。未认证持续可用、授权或独立性。\n'
+                   'evidence-index.csv 可按原件名查 SHA256 和第一父链最近可追溯提交，浅克隆边界不认定为首次入库。外阻原件按任务编号查阅，仅说明缺口。\n'
                    '证据入库提交与时间为仓库记录时间，数据首次可知时间以原始回执为准。复验窗口不增加预约或签收。\n'
                    '原表 452 项加 908 条当日输入，扣除 34 条复用和 97 条重复引用，净计 1229 项。'
                    '168-references.csv 将 131 条引用展开为 211 条对应关系，均不增加验收项。\n'
                    'original 保留较早版本的原始签收状态。当前签收集合由 track-1149.py 校验。\n'
+                   f"单轮原件 {pass_file}，{latest['day']}，证券 {latest['code']}，快照 {latest['snapshot']}，仅为该轮历史观察。\n"
+                   '297-fields 为 GET，post-fields 为 87 条 POST 在 118 个卡片位置的独立索引，不计入 GET 或新增任务。\n'
                    '字段仅 ok 严格符合，空集合或空值不计实值。未纳入分母的卡片仍须独立验收。\n'
                    'chart-workspaces 保留初次失败，stock-focus 和 chart-points 是后续修复验证。\n')
     with zipfile.ZipFile(package) as z:
         require(z.testzip() is None, '证据压缩包损坏')
         available = set(z.namelist())
-        for t in tasks.values():
-            for key in ('proof','reviewProof','writeProof'):
-                if key in t:
-                    require('evidence/'+t[key] in available, '未打包 '+t[key])
+        require(len(available)==len(z.namelist()),'证据文件重复')
+        for name,digest,_,_ in manifest:
+            require(hashlib.sha256(z.read('evidence/'+name)).hexdigest()==digest,'原件摘要错误 '+name)
+        for path in {name for names in proofs.values() for name in names}|{pass_file}:
+            require('evidence/'+path in available and path in evidence_commits, '未打包或缺提交 '+path)
     print(sha,len(rows),len(mapping),ledger['counts'])
 
 

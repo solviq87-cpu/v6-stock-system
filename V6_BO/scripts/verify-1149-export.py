@@ -1,0 +1,78 @@
+"""Reconcile a candidate ZIP with original field positions and the Git objects it cites."""
+import collections
+import csv
+import hashlib
+import io
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import zipfile
+
+
+def verify(package):
+    with zipfile.ZipFile(package) as z:
+        def table(name):
+            return list(csv.reader(io.StringIO(z.read(name+'.csv').decode('utf-8-sig'))))[1:]
+        def proof(name):
+            return json.loads(z.read('evidence/'+name))
+        tasks=table('FAYO-1149')
+        by_id={r[0]:r for r in tasks}
+        ledger=proof('fayo-1149-development.json')
+        assert len(tasks)==len(by_id)==1229 and collections.Counter(r[3] for r in tasks)==ledger['exclusiveCounts']
+        originals={r[0]:r[3] for r in table('original/items')}
+        assert originals.keys()==by_id.keys()
+        cards=table('40-cards')
+        reads=table('297-fields')
+        writes=table('post-fields')
+        routes=table('68-routes')
+        archive=proof(ledger['latestArchivePass']['proof'])
+        assert len(cards)==len({r[0] for r in cards})==40
+        assert len(routes)==len({r[0] for r in routes})==68
+        assert {r[1].split()[0]:r[6] for r in routes}==archive['routes']
+        assert len(reads)==297 and len(writes)==118
+        assert sorted([[r[0],*r[2].split()[2:],r[7]] for r in reads])==sorted(archive['fields'])
+        for method,rows in [('GET',reads),('POST',writes)]:
+            expected=[(card,k,title) for k,title in originals.items() if k.startswith('FD') and title.split()[1]==method
+                      for card in title.split()[0].split('、')]
+            assert sorted(expected)==sorted(tuple(r[:3]) for r in rows)
+        for row in cards:
+            k=row[0]
+            a=[r for r in reads if r[0]==k]
+            b=[r for r in writes if r[0]==k]
+            assert row[2]==by_id[k][3] and row[7]==by_id[k][4] and row[6]
+            assert len(a)==int(row[4]) and len(b)==int(row[10])
+            for source,total,gaps in [(3,3,5),(7,8,9)]:
+                failed=[r[1]+' '+r[source] for r in a if r[source]!='ok']
+                assert row[total]==(str(len(a)-len(failed)) if a else '未纳入')
+                assert sorted(filter(None,row[gaps].split('、')))==sorted(failed)
+            assert sorted(filter(None,row[11].split('、')))==sorted(r[1] for r in b if by_id[r[1]][4]=='否')
+        index=table('evidence-index')
+        names={r[0] for r in index}
+        assert len(names)==len(index) and names=={n[9:] for n in z.namelist() if n.startswith('evidence/')}
+        for rows,col in [(cards,6),(reads,10),(writes,5),(routes,8)]:
+            assert all(set(r[col].split('、'))<=names for r in rows)
+        for name,digest,commit,_ in index:
+            assert re.fullmatch(r'fayo-1149-[\w.-]+\.json',name) and re.fullmatch('[a-f0-9]{40}',commit)
+            assert hashlib.sha256(z.read('evidence/'+name)).hexdigest()==digest
+        refs=''.join(commit+':docs/validation/'+name+'\n' for name,_,commit,_ in index)
+        data=subprocess.check_output(['git','cat-file','--batch'],input=refs.encode(),cwd=Path(__file__).resolve().parents[2])
+        stream=io.BytesIO(data)
+        for name,digest,_,_ in index:
+            _,kind,size=stream.readline().split()
+            assert kind==b'blob' and hashlib.sha256(stream.read(int(size))).hexdigest()==digest,name
+            assert stream.read(1)==b'\n'
+        result=dict(commit=tasks[0][12],cards=len(cards),routes=len(routes),reads=len(reads),writes=len(writes),
+                    writeTasks=len({r[1] for r in writes}),indexed=len(index),
+                    cumulative=sum(r[3]=='ok' for r in reads),single=sum(r[7]=='ok' for r in reads),
+                    gaps=dict(collections.Counter(r[0] for r in reads if r[3]=='ok' and r[7]!='ok')),
+                    routeGaps=[r[0] for r in routes if r[2]=='已读取' and r[6]!='已读取'])
+        assert {r[12] for r in tasks}=={result['commit']}
+        return result
+
+
+if __name__=='__main__':
+    if not __debug__:
+        raise SystemExit('Run without -O')
+    print(json.dumps(verify(sys.argv[1]),ensure_ascii=False,indent=2))

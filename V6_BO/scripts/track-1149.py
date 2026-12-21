@@ -2396,6 +2396,12 @@ def build():
                 if r['code'] in by225 else (r['code'] in supported and 5 in unknown225[r['code']] and r['hits']==6
                     and r['known']==15-len(unknown225[r['code']])) for r in r226['passed']),
         '归档板块时点、原始证券、第五条独立计数或缺项变动不符')
+    export_file,export_check=receipt('export-reconciliation')
+    require(export_check['commit']=='777e174b5ebb20325fc571608c058d65216833ae'
+            and [export_check[k] for k in ('cards','routes','reads','writes','writeTasks','indexed')]==[40,68,297,118,87,373]
+            and export_check['cumulative']==270 and export_check['single']==224
+            and sum(export_check['gaps'].values())==46 and export_check['gaps']['C03']==18
+            and export_check['routeGaps']==['RT004','RT008','RT067','RT081','RT100'],'验收导出基线不符')
     file199,d199=receipt('auction199')
     counts199={r['code']:len((r['ticks'] or {}).get('bars',[])) for r in d199['rows']}
     require(d199['total']==43 and not d199['finalOutcomeVerified'] and sorted(counts199.values())==[0,9,9]+[11]*8
@@ -3565,6 +3571,9 @@ def build():
                     and attempt['isolatedTest']['upstreamCallsBeforeRetry']==1,'市场宽度断网、权限或并发回执不符')
             entry['reviewProof']=filename
             status, reason = 1, '固定范围并发读合并、撤权隔离、断网清旧与重试已核。真实源未取得，待集成复验有效原始分页。'
+        elif k in ('REPORT03','REPORT04'):
+            entry['reviewProof']=export_file
+            status, reason = 1, '已接原始卡片与读写字段、单轮和累计差异、正式批次及原件提交索引。待最终产品回归后按受测版本集成核对。'
         elif k in ('C04','FN017','REVIEW08'):
             status, reason = 1, '已接冻结入口。11 只原档、106 分钟点、缺档与迟到错股隔离已核。次交易日仅独立日线验证，待同股成熟信号与真机集成。'
         elif k=='RT103':
