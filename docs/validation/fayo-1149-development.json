@@ -3243,7 +3243,8 @@
       "reviewProof": "fayo-1149-declared-scope.json",
       "proof": "fayo-1149-declaration-version.json",
       "state": 1,
-      "basis": "临时双端以真实历史价申报，跨页更改资本后拒绝旧草稿，暂停与恢复按布尔回读。缺价不报安全，巡检零触发，两模拟账不变，无券商操作或实发。"
+      "basis": "临时双端以真实历史价申报，跨页更改资本后拒绝旧草稿，暂停与恢复按布尔回读。缺价不报安全，巡检零触发，两模拟账不变，无券商操作或实发。",
+      "isolatedDeclaredEntryProof": "fayo-1149-declared-entry.json"
     },
     {
       "id": "C09",
@@ -3255,7 +3256,8 @@
       "reviewProof": "fayo-1149-risk-archives.json",
       "proof": "fayo-1149-declaration-version.json",
       "state": 1,
-      "basis": "临时双端以真实历史价申报，跨页更改资本后拒绝旧草稿，暂停与恢复按布尔回读。缺价不报安全，巡检零触发，两模拟账不变，无券商操作或实发。"
+      "basis": "临时双端以真实历史价申报，跨页更改资本后拒绝旧草稿，暂停与恢复按布尔回读。缺价不报安全，巡检零触发，两模拟账不变，无券商操作或实发。",
+      "isolatedDeclaredEntryProof": "fayo-1149-declared-entry.json"
     },
     {
       "id": "C10",
@@ -7822,7 +7824,8 @@
       "basis": "307 原号",
       "checks": [
         "回包未通过"
-      ]
+      ],
+      "isolatedDeclaredEntryProof": "fayo-1149-declared-entry.json"
     },
     {
       "id": "RT092",

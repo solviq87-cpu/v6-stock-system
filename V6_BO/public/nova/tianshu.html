@@ -2502,7 +2502,7 @@ window.TIANSHU_CLUES = [
   }
   // Only the UI knows which frame and stock it has actually accepted. A secondary
   // market read, registry insertion or rejected refresh must never change that pair.
-  var readSelection=function(){return {}};
+  var readSelection=function(){return {}},riskMutationBusy=false;
   function normalizeResearchDay(v){
     var s=String(v||"").trim();
     if(/^\d{8}$/.test(s))s=s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6,8);
@@ -3098,16 +3098,18 @@ window.TIANSHU_CLUES = [
             message:"holdings() 已连通但返回形状不符，暂不渲染"});
           var list=arr(d.items||d.holdings||d.rows);
           var holdings=list.map(function(h){
-            var i=regStock(h,"持仓");
+            var i=regStock({code:h.code,name:h.name},"持仓");
+            var price=d.valuationStatus!=="pending"&&num(h.price)>0?num(h.price):null;
+            var pending=price===null||h.valuationOnly!==false||h.quoteQuality?.canNotify!==true;
             var acts=arr(h.acts);
             var urgent=acts.filter(function(a){return a&&(a.urgent||a.color==="danger"||a.color==="warn")});
-            return {s:i,code:h.code,cost:num(h.cost),sel:num(h.sel!=null?h.sel:h.cost),
-              price:num(h.price),pct:num(h.pct),shares:num(h.shares),
+            return {s:i,code:h.code,cost:num(h.cost),sel:num(h.sel)>0?num(h.sel):null,
+              price:price,pct:price?num(h.pct):null,shares:num(h.shares),
               market:num(h.market),weight:num(h.weight),profitAmt:num(h.profitAmt),
-              floatPct:num(h.floatPct),locked:!!h.locked,muted:!!(h.muted||h.mute),
-              state:h.locked?"已锁仓":(urgent.length?urgent[0].type:
+              floatPct:price?num(h.floatPct):null,locked:!!h.locked,muted:!!(h.muted||h.mute),
+              state:pending?(h.locked?"已锁仓 · ":"")+(price?"仅估值，风险待核对":"估值待核对"):h.locked?"已锁仓":(urgent.length?urgent[0].type:
                 (h.level==="danger"?"危险":h.level==="warn"?"警戒":"持有")),
-              tag:h.level==="danger"?"red":h.level==="warn"?"amber":"green",
+              tag:pending?"amber":h.level==="danger"?"red":h.level==="warn"?"amber":"green",
               acts:acts,level:h.level||null,raw:h};
           }).filter(function(h){return h.s>=0});
           return envelope({holdings:holdings,summary:d.summary||null,cfg:d.cfg||null,
@@ -3125,22 +3127,32 @@ window.TIANSHU_CLUES = [
           return (state?.sessionRole?state.sessionRole==="edit":(identity||selection.identity)?.trusted===true)?liveGet(path,label):Promise.resolve(envelope(null,"empty"));
         };
         return Promise.all([
-          liveGet(CFG.endpoints.holdings+"?view=declared","risk(holdings)"),
-          liveGet(CFG.endpoints.risk+"?account=pool","riskWorkbench()"),
+          privateRead(CFG.endpoints.holdings+"?view=declared","risk(holdings)"),
+          privateRead(CFG.endpoints.risk+"?account=pool","riskWorkbench()"),
           privateRead(CFG.endpoints.paper,"paper()"),
           privateRead(CFG.endpoints.paperLedger,"paperLedger()"),
           privateRead(CFG.endpoints.paperScore,"paperScore()"),
-          privateRead(CFG.endpoints.paperReport,"paperReport()")
+          privateRead(CFG.endpoints.paperReport,"paperReport()"),
+          import("/nova/risk-workbench-read-scope.mjs").catch(()=>null)
         ]).then(function(r){
           if(r[0].status==="error"&&r[2].status==="error")return r[0];
-          var d=r[0].status!=="error"?r[0].data:{};
+          var d=r[0].status==="ok"&&r[0].data||{};
           var sum=d.summary||{},cfg=d.cfg||{};
-          var wb=r[1].status!=="error"?(r[1].data.result||r[1].data):null;
-          var alerts=wb?arr((wb.alerts&&wb.alerts.groups)||wb.alerts||wb.items||wb.rows):[];
-          var warnings=arr(d.items).reduce(function(a,h){
-            return a+arr(h.acts).filter(function(x){
+          var wb=null;
+          try{
+            var report=r[6].validateRiskRead(r[1].data,"pool");
+            if(r[6].boundRiskAlerts(report))wb=report;
+          }catch{} // Independent of declared valuation and paper balances.
+          var alerts=wb?wb.alerts.groups:[];
+          var rows=arr(d.items),empty=d.valuationStatus==="empty"&&Array.isArray(d.items)&&!rows.length;
+          var valued=d.valuationStatus==="valued"&&rows.length===sum.count&&rows.length>0&&rows.every(h=>num(h?.price)>0);
+          var complete=empty||valued&&rows.every(h=>h.valuationOnly===false&&h.quoteQuality?.canNotify===true&&Array.isArray(h.acts));
+          var warnings=complete?rows.reduce(function(a,h){
+            return a+h.acts.filter(function(x){
               return x&&(x.urgent||x.color==="danger"||x.color==="warn")}).length;
-          },0);
+          },0):null;
+          var cap=num(cfg.maxPosPct);
+          if(cap<0||cap>100)cap=null;
           var paper=r[2].status!=="error"?(r[2].data?.paper||r[2].data):null;
           var balances=null;
           if(paper){
@@ -3148,12 +3160,11 @@ window.TIANSHU_CLUES = [
             catch{balances=["双账待核验","双账待核验"]}
           }
           return envelope({
-            risk:{capital:num(sum.capital)!=null&&sum.capital>0?
-                "¥ "+fmtNum(sum.capital,0):"未设总资金",
-              singleCap:num(cfg.maxPosPct)!=null?cfg.maxPosPct+"%（总仓位上限）":"未知",
-              totalCap:num(cfg.maxPosPct)!=null?cfg.maxPosPct+"%":"未知",
-              exposure:num(sum.positionPct)!=null?
-                sum.positionPct+"%"+(num(cfg.maxPosPct)!=null&&sum.positionPct>=cfg.maxPosPct*0.9?" · 接近边界":""):
+            risk:{capital:num(sum.capital)>0?"¥ "+fmtNum(sum.capital,0):num(sum.capital)===0?"未设总资金":"未知",
+              singleCap:"未知（申报簿未提供）",
+              totalCap:cap!=null?cap+"%":"未知",
+              exposure:(valued||empty)&&num(sum.capital)>0&&num(sum.positionPct)!=null?
+                sum.positionPct+"%"+(cap!=null&&sum.positionPct>=cap*0.9?" · 接近边界":""):
                 "估值不完整，仓位未知",
               stopPct:num(cfg.stopPct),reducePct:num(cfg.reducePct),takePct:num(cfg.takePct),
               warnings:warnings,alerts:alerts,level:d.level||null,
@@ -3165,7 +3176,7 @@ window.TIANSHU_CLUES = [
             executionScore:r[4].status!=="error"?r[4].data:null,
             executionReport:r[5].status!=="error"?r[5].data:null,
             workbench:wb,raw:d,
-            partialErrors:r.filter(function(e){return e.status==="error"})
+            partialErrors:r.slice(0,6).filter(function(e){return e.status==="error"})
               .map(function(e){return e.error&&e.error.message})
           },"ok",null,sourceAtOf(d));
         });
@@ -3282,17 +3293,34 @@ window.TIANSHU_CLUES = [
           partialErrors:[]},r);
       });
     },
-    riskAlertUpdate: function(body){
+    riskAlertUpdate: async function(report,rootCauseId){
       if(CFG.mode!=="live")return writeResult("riskAlertUpdate()");
-      var allowed=["action","accountId","accountEpoch","rootCauseId",
-        "classification","mutedUntil","expectedRevision"];
-      var clean={};
-      Object.keys(body||{}).forEach(function(k){
-        if(allowed.indexOf(k)>-1)clean[k]=body[k];});
-      if(!clean.action||!clean.rootCauseId)
-        return Promise.resolve(envelope(null,"error",{code:"BAD_PARAM",
-          message:"风险提醒更新需要 action 与 rootCauseId，未执行"}));
-      return livePost(CFG.endpoints.riskAlerts,clean,"riskAlertUpdate()");
+      var denied=()=>envelope(null,"error",{code:"STALE",message:"提醒不可用或已变化，请刷新后重新核对"});
+      var editable=()=>{var x=readSelection();return x.market?.raw?.sessionRole?x.market.raw.sessionRole==="edit":x.identity?.trusted===true};
+      if(riskMutationBusy||!editable()||!report)return denied();
+      riskMutationBusy=true;
+      var submitted=false;
+      try{
+        var scope=await import("/nova/risk-workbench-read-scope.mjs");
+        var read=async()=>scope.validateRiskRead(await sessionRequest(CFG.endpoints.risk+"?account=pool",{timeoutMs:10000}),"pool");
+        var original=scope.boundRiskAlerts(report),startedAt=performance.now(),current=await read();
+        var receipt=scope.createRiskViewReceipt({report:current,accountId:"pool",startedAt,receivedAt:performance.now()});
+        var body=scope.buildRiskAlertMutation(current,{action:"mute",rootCauseId,mutedUntil:Date.now()+86400000});
+        if(!body||!original||original.accountEpoch!==body.accountEpoch||original.revision!==body.expectedRevision||
+          !original.groups.some(g=>g.rootCauseId===rootCauseId&&g.muted===false)||
+          !current.alerts.groups.some(g=>g.rootCauseId===rootCauseId&&g.muted===false)||
+          !scope.riskViewMatches(receipt,{report:current,accountId:"pool",now:performance.now(),available:!document.hidden,editable:editable()}))return denied();
+        submitted=true;
+        var ack=await livePost(CFG.endpoints.riskAlerts,body,"riskAlertUpdate()");
+        if(ack.status==="error")return ack;
+        if(scope.matchesRiskUpdate(current,body,ack.data)){
+          var saved=await read();
+          if(editable()&&scope.boundRiskAlerts(saved)&&saved.alerts.groups.some(g=>g.rootCauseId===rootCauseId&&g.muted===true)&&
+            scope.matchesRiskUpdate(current,body,{ok:true,result:saved.alerts}))return ack;
+        }
+      }catch{if(!submitted)return denied()}
+      finally{riskMutationBusy=false}
+      return envelope(null,"error",{code:"UNCONFIRMED",message:"静音未核实，请刷新回读，勿重复提交"});
     },
     pushLog: async function(onlySent){
       if(CFG.mode!=="live")return mockEnv({logs:MOCK.logs});
@@ -4757,7 +4785,10 @@ function openPaperBook(maintenance){
 function applyQuoteData(data){
   if(!data)return;
   if(isLive()){
-    if(data.raw?.sessionRole!=="edit"&&_mkt.raw?.sessionRole!==data.raw?.sessionRole){resetReads(["C26"]);SIM=null;renderPaperSummary(null)}
+    if(data.raw?.sessionRole!=="edit"&&_mkt.raw?.sessionRole!==data.raw?.sessionRole){resetReads(["C26"]);SIM=null;renderPaperSummary(null);
+      RISK=null;_risk={};HOLDINGS=[];
+      for(const id of ["holdingRows","homeHoldings","riskAlerts","riskResult","riskCapital","riskSingleCap","riskTotalCap","riskExposure"])$("#"+id).textContent="";
+    }
     if(_mkt.raw?.closeScan?.snapshotId!==data.raw?.closeScan?.snapshotId||_mkt.raw?.sessionRole!==data.raw?.sessionRole)resetReads(["C17","C20","C26","C29"]);
     if(_mkt.tradeDate!==data.tradeDate)resetReads(["C17","C28","C38","C40"]);
     else if(_mkt.sectorDay!==data.sectorDay)resetReads(["C17"]);
@@ -5637,9 +5668,15 @@ openModal("飞书通道状态（真实接口）","<p>"+rows+"</p>"+
 
 /* ---------- 资产 ---------- */
 
-$("#holdingRows").innerHTML=HOLDINGS.length?HOLDINGS.map(function(h){
+function declaredStock(h){
   var s=STOCKS[h.s];
-  var pl=(typeof h.floatPct==="number")?h.floatPct:
+  if(!isLive())return s;
+  var q=h.raw.quoteQuality;
+  return {...s,price:h.price,pct:h.pct,quoteAt:h.price?q?.quoteAt:null,quoteSource:h.price?q?.quoteSource:null,quoteConflict:false,pool:"持仓"};
+}
+$("#holdingRows").innerHTML=HOLDINGS.length?HOLDINGS.map(function(h){
+  var s=declaredStock(h);
+  var pl=isLive()?h.floatPct:(typeof h.floatPct==="number")?h.floatPct:
     (typeof s.price==="number"&&typeof h.cost==="number"&&h.cost>0)?((s.price-h.cost)/h.cost*100):null;
   return "<tr><td><b>"+esc(s.name)+"</b> <span class='muted num'>"+s.code+"</span></td>"+
    "<td class='r num'>"+fmtPrice(h.cost)+"</td><td class='r num hide-m'>"+fmtPrice(h.sel)+"</td><td class='r num'>"+fmtPrice(s.price)+"</td>"+
@@ -5647,12 +5684,13 @@ $("#holdingRows").innerHTML=HOLDINGS.length?HOLDINGS.map(function(h){
    "<td><span class='tag "+h.tag+"'>"+esc(h.state)+"</span></td></tr>";
 }).join(""):"<tr><td colspan='6' class='muted'>持仓为空或未接通：暂无数据，不以演示持仓填充。</td></tr>";
 $("#homeHoldings").innerHTML=HOLDINGS.length?HOLDINGS.map(function(h){
-  var s=STOCKS[h.s];
-  var pl=(typeof h.floatPct==="number")?h.floatPct:
+  var s=declaredStock(h);
+  var pl=isLive()?h.floatPct:(typeof h.floatPct==="number")?h.floatPct:
     (typeof s.price==="number"&&typeof h.cost==="number"&&h.cost>0)?((s.price-h.cost)/h.cost*100):null;
   var plTxt=fmtPct(pl,1);
   return swipeCard(h.s,{
-    why:esc(h.state)+" · 浮动盈亏 <span class='"+pctCls(pl)+"'>"+plTxt+"</span>",
+    row:isLive()?s:undefined,
+    why:isLive()?h.state+" · 浮动盈亏 "+plTxt:esc(h.state)+" · 浮动盈亏 <span class='"+pctCls(pl)+"'>"+plTxt+"</span>",
     extraTag:"<span class='tag "+h.tag+"'>"+esc(h.state)+"</span>",
     riskExtra:"<div class='sf-grid two'><div class='sf-cell'><div class='lb'>持仓成本</div>"+
       "<div class='vl num'>"+fmtPrice(h.cost)+"</div></div>"+
@@ -6556,15 +6594,15 @@ function renderModeUI(){
   });
   var ds=$(".demo-seg");
   if(ds)ds.innerHTML="<i></i>"+(live?"live":"演示数据");
-  var ra=$("#riskAlerts"),alerts=(boot.risk.data&&boot.risk.data.alerts)||[];
+  var ra=$("#riskAlerts"),alerts=live&&editorMenu()&&Array.isArray(RISK?.alerts)?RISK.alerts:[];
   if(ra){
-    ra.innerHTML=alerts.length?"<div class='small muted' style='margin-bottom:6px'>风险提醒（/api/risk-workbench，静音走 alerts 更新）</div>"+
+    ra.innerHTML=alerts.length?"<div class='small muted' style='margin-bottom:6px'>A · 跟单模拟盘风险提醒（独立于申报持仓）</div>"+
       alerts.slice(0,8).map(function(al,i){
         var title=al.title||al.summary||al.rootCauseId||al.id||("提醒 "+(i+1));
-        var rc=al.rootCauseId||al.id||"";
+        var rc=al.rootCauseId,muted=al.muted;
         return "<div class='list-item'><span class='dot warn'></span><div style='flex:1'><b>"+esc(title)+"</b>"+
           "<div class='small muted'>"+esc(al.classification||al.level||al.status||"状态未知")+"</div></div>"+
-          (rc?"<button class='btn small ghost' data-risk-mute='"+esc(rc)+"'>静音 24h</button>":"")+"</div>";
+          (muted===true?"已静音":muted!==false?"静音状态未知":rc?"<button class='btn small ghost' data-risk-mute='"+esc(rc)+"'>静音 24h</button>":"")+"</div>";
       }).join("")
       :"<div class='small muted'>风险提醒：暂无或风险证据不可用（不报安全）。</div>";
   }
@@ -6742,12 +6780,11 @@ renderSentiment();
 document.addEventListener("click",async function(e){
   var mute=e.target.closest("[data-risk-mute]");
   if(mute){
-    var rc=mute.getAttribute("data-risk-mute");
+    var rc=mute.getAttribute("data-risk-mute"),report=_risk.workbench;
     confirmWrite("静音风险提醒 24 小时",
       "调用 /api/risk-workbench/alerts 更新提醒状态（rootCauseId "+esc(rc)+"）。只静音通知，不改变风险判断。",
       "确认静音",function(){
-        return TianShuAPI.riskAlertUpdate({action:"mute",accountId:"pool",
-          rootCauseId:rc,mutedUntil:new Date(Date.now()+86400000).toISOString()});
+        return TianShuAPI.riskAlertUpdate(report,rc);
       });
     return;
   }

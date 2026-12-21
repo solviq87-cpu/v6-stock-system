@@ -3494,6 +3494,16 @@ def build():
     for item in result:
         if item['id'] in ('SYS10','SYS11'):
             item['detachedResearchProof']=detached_file
+    declared_file,declared=receipt('declared-entry')
+    require(declared['synthetic'] and declared['externalNotifications']==0 and
+            {(v['route'],v['width'],v['confirmed']) for v in declared['views']
+             if v['valuation']=='pending' and v['warnings'] is None and v['unknownSelection']
+             and v['unknownMark'] and v['unknownSingleCap'] and v['totalCap']==90
+             and v['wrongEpochWrites']==0 and v['interceptedMutes']==1 and v['readBack']}
+            =={('/',1440,True),('/m',390,False)},'申报估值、跨期拒绝或静音回读不符')
+    for item in result:
+        if item['id'] in ('C08','C09','RT091'):
+            item['isolatedDeclaredEntryProof']=declared_file
     review_entry_file,review_entry=receipt('review-entry')
     require(review_entry['synthetic'] and review_entry['viewerDenied'] and not review_entry['externalNotifications']
             and {(v['route'],v['width'],v['conflict'],v['mature']) for v in review_entry['views']
