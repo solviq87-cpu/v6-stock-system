@@ -4858,6 +4858,17 @@ def build():
         if item['id'] in ('C03','POOL04','POOL20','FD227','FD228','FD230','FD231','FD232','FD233',
                           'FD245','FD246','FD247','FD248','FD249','FD250'):
             item['poolExpiryProof']=expiry_file
+    order64_file,order64=receipt('paper-quote-order')
+    require(order64['day']=='2026-12-21' and order64['provider']=='tencent'
+            and order64['sourceSHA256']=='754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06'
+            and order64['projectionSHA256']=='8a0353f0f78667ff0ae98b3038358436e9062ae5d0c43991a2472370ee4e2a07'
+            and order64['original']==dict(observed=5574,previous=5574,volume=5574,lots=4958,shares=616,blocked=5574)
+            and order64['controls']==dict(numericText=5574,contradictions=5574,heldOlder=5574,sparse=5574)
+            and order64['unchanged'] is True and order64['live'] is False and order64['orders']==order64['notifications']==0,
+            '历史昨收与股手单位、时序或权限隔离不符')
+    for item in result:
+        if item['id'] in ('MD07','MD12','MD21'):
+            item['paperQuoteOrderProof']=order64_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

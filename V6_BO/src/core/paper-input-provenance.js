@@ -24,6 +24,15 @@ function validOrigin(v,price=false){
   [v.quoteAt,v.receivedAt,v.rowQuoteAt,v.rowReceivedAt].every(t=>t===null||validTime(t))&&
   (price||v.quoteAt===null&&v.receivedAt===null);
 }
+// Accept provider decimal strings without coercing booleans, arrays or hex.
+// Preserve the raw input in the fill record; historical validation stays unchanged.
+function executionPreClose(raw){
+ if(typeof raw==='string'){
+  if(raw.length>120||!/^\d+(?:\.\d+)?$/.test(raw.trim()))return null;
+  raw=Number(raw);
+ }
+ return Number.isFinite(raw)&&raw>0?raw:null;
+}
 // Preserve v1 engine rows verbatim. Provider units must survive the wire cache
 // and the ledger. A conflicting declaration cannot supply execution capacity.
 function executionVolume(stock){
@@ -92,7 +101,8 @@ function createAutomaticInputProvenance({stock,observation,priceOrigin,stockOrig
   mode:clip(input.quoteMode||input.mode,80),modeTruncated:typeof (input.quoteMode||input.mode)==='string'&&(input.quoteMode||input.mode).length>80,
   quoteAt:timeScope==='price-observation'?at(input.quoteAt):null,receivedAt:timeScope==='price-observation'?at(input.receivedAt):null,
   rowQuoteAt:at(input.quoteAt),rowReceivedAt:at(input.receivedAt),timeScope});
- const origin=row(stock,stockOrigin,'row-metadata-only'),previous=Number(stock.preClose);
+ const origin=row(stock,stockOrigin,'row-metadata-only'),previous=executionPreClose(stock.preClose);
+ if(previous===null)throw Error('昨收价无法核对');
  const status=key=>{const raw=stock[key],rawType=raw===null?'null':Array.isArray(raw)?'array':typeof raw;return {...origin,
   value:key==='suspended'?raw===true:raw!==false,rawBoolean:typeof raw==='boolean'?raw:null,rawType,
   present:Object.hasOwn(stock,key),defaulted:typeof raw!=='boolean'};};
@@ -109,4 +119,4 @@ function createAutomaticInputProvenance({stock,observation,priceOrigin,stockOrig
  // Validate on the fill boundary; do not serialize every unused full-market quote.
  return value;
 }
-module.exports={executionVolume,createAutomaticInputProvenance,validateInputProvenance};
+module.exports={executionPreClose,executionVolume,createAutomaticInputProvenance,validateInputProvenance};

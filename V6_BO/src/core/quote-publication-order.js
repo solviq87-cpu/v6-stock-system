@@ -1,11 +1,11 @@
 'use strict';
-const {executionVolume}=require('./paper-input-provenance');
+const {executionVolume,executionPreClose}=require('./paper-input-provenance');
 
 // Bounded comparison witnesses only. Never complete an order input with
 // another packet's values, even when both prices and clocks agree.
 function executionFacts(row,prior){
  const volumeShares=row?.volume===0?0:executionVolume(row||{})?.value;
- return {preClose:Number.isFinite(row?.preClose)&&row.preClose>0?row.preClose:prior?.preClose,
+ return {preClose:executionPreClose(row?.preClose)??prior?.preClose,
    volumeShares:volumeShares??prior?.volumeShares};
 }
 function contradicts(facts,next){
@@ -21,8 +21,19 @@ function decision(prior,row){
  return 'same';
 }
 function complete(q){
- return Number.isFinite(Number(q.preClose))&&Number(q.preClose)>0&&
+ return executionPreClose(q.preClose)!==null&&
    executionVolume(q)!==null;
+}
+// A compatible sparse retry cannot improve a complete same-clock wire.
+// A newer packet always takes precedence, even if it cannot support a fill.
+function redundantRetry(prior,row){
+ if(row.preClose!=null&&row.volume!=null)return false;
+ if(row.volume==null&&row.volumeShares!=null)return false;
+ if(!prior||!complete(prior)||row.volumeUnitConflict||row.canNotify===false||
+    (row.name!=null&&row.name!==prior.name))return false;
+ if(row.preClose!=null&&executionPreClose(row.preClose)===null)return false;
+ if(row.volume!=null&&executionVolume(row)===null)return false;
+ return true;
 }
 function select(state,now,eligible,onlyCode){
  const rows=new Map();
@@ -90,4 +101,4 @@ function guardFocus(cache,rows,now,rejected,ticks){
   return false;
  });
 }
-module.exports={executionFacts,contradicts,cacheAction,quarantine,guardFocus,complete,select};
+module.exports={redundantRetry,executionFacts,contradicts,cacheAction,quarantine,guardFocus,complete,select};

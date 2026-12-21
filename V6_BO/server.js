@@ -19775,7 +19775,7 @@ S.ztCodes = new Set(); // 涨停票代码集（refreshSectorsZT 每30秒刷新�
 function ingestPx(rows) {
   if (!rows || !rows.length) return;
   const t = Date.now();
-  const {cacheAction,quarantine,executionFacts}=require('./src/core/quote-publication-order');
+  const {cacheAction,quarantine,executionFacts,redundantRetry}=require('./src/core/quote-publication-order');
   for (const s of rows) {
     // 全 A 列表只有接收时刻的行仍可展示，但不能进入模拟盘成交价缓存。
     if (!s || s.canTrade !== true || !/^\d{6}$/.test(s.code) || typeof s.price !== 'number' || !Number.isFinite(s.price) || s.price <= 0) continue;
@@ -19798,6 +19798,7 @@ function ingestPx(rows) {
       if(value===null||typeof value==='boolean'||typeof value==='number'&&Number.isFinite(value)||typeof value==='string'&&value.length<=240)wireQuote[key]=value;
       else {bounded=false;break;}
     }
+    if(bounded&&action==='same'&&redundantRetry(previous.wireQuote,s))continue;
     S.lastPx.set(s.code, { p: Number(s.price), t, quoteAt: s.quoteAt, quoteSource: s.quoteSource,
       executionFacts:executionFacts(s,action==='same'?previous.executionFacts:null),wireQuote:bounded?wireQuote:null,incompleteWire:!bounded,
       receivedAt:Number.isSafeInteger(s.receivedAt)&&s.receivedAt>0?s.receivedAt:null,

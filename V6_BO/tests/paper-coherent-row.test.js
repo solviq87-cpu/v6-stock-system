@@ -196,3 +196,54 @@ test('MD12 sparse cache cannot mask a same-clock contradiction against the full 
  assert.equal(x.c.paperPxFresh('600000'),0);
  assert.equal(x.c.paperAuthorityQuotes()['600000'],undefined);
 });
+test('MD12 numeric text cannot conceal a conflicting prior close from any price consumer',t=>{
+ for(const [a,b] of [[10,'10.01'],['10.01',10],['10.00','10.01']]){
+  for(const split of [true,false]){
+   const other=wire({preClose:b,quoteSource:'eastmoney'});
+   const x=harness(t,{stocks:split?[other]:[]});
+   x.c.ingestPx([wire({preClose:a})]);
+   if(!split)x.c.ingestPx([other]);
+   assert.equal(x.c.paperPxFresh('600000'),0);
+   assert.equal(x.c.paperPrices().has('600000'),false);
+   assert.equal(x.c.paperAuthorityQuotes()['600000'],undefined);
+   x.buy();assert.equal(x.app.read().account.events.length,0);
+   assert.equal(x.notices.length,0);
+  }
+ }
+});
+test('MD07 equal-clock sparse retries preserve one complete original without restamping or joining fields',t=>{
+ const x=harness(t,{stocks:[]});
+ const full=wire({preClose:'10.00',volume:100000,volumeUnit:'shares'});
+ const sparse=wire({quoteSource:'eastmoney',preClose:10,volume:undefined,receivedAt:now});
+ x.c.ingestPx([full,sparse]);
+ const q=x.c.paperAuthorityQuotes()['600000'];
+ assert.equal(q.receivedAt,full.receivedAt);
+ assert.equal(q.quoteSource,full.quoteSource);
+ assert.equal(q.inputProvenance.limits.preClose.rawValue,'10.00');
+ assert.equal(q.volume,100000);
+ x.c.ingestPx([{...sparse,quoteAt:now-1}]);
+ assert.equal(x.c.paperAuthorityQuotes()['600000'],undefined);
+ x.c.ingestPx([{...full,quoteAt:now-1,receivedAt:now,preClose:null}]);
+ assert.equal(x.c.paperAuthorityQuotes()['600000'],undefined);
+});
+test('MD12 malformed prior close is never coerced to a tradable number',t=>{
+ for(const preClose of [true,[10],'0xA','1e1']){
+  const x=harness(t,{stocks:[wire({preClose})]});
+  assert.equal(x.c.paperAuthorityQuotes()['600000'],undefined);
+ }
+});
+test('MD07 inadmissible packets stay isolated and a notification veto is never ignored',t=>{
+ const x=harness(t,{stocks:[]});
+ x.c.ingestPx([wire()]);
+ const prior=x.c.S.lastPx.get('600000');
+ for(const patch of [{volumeShares:1},{volumeUnitConflict:true}]){
+  const invalid=wire({volume:undefined,...patch});
+  assert.equal(serverRequire('./src/core/quote-observation-view').quoteUseEligibility(invalid,now).canTrade,false);
+  assert.equal(serverRequire('./src/core/quote-publication-order').redundantRetry(prior.wireQuote,invalid),false);
+  x.c.ingestPx([invalid]);
+  assert.equal(x.c.S.lastPx.get('600000'),prior);
+ }
+ x.c.ingestPx([wire({volume:undefined,canNotify:false})]);
+ assert.equal(x.c.S.lastPx.get('600000').canNotify,false);
+ assert.equal(x.c.paperAuthorityQuotes()['600000'],undefined);
+});
