@@ -13902,6 +13902,9 @@ async function runFourteenScan(limitN) {
   }
   // 竞价快照只在 9:15~9:25 有，其它时段天然没有 → ⑥⑧ 会标「缺数据」，这是对的
   const auctionSnapshot = S.auction;
+  const poolSnapshot=S.ztPool,poolDay=S.ztDay,liveGroups=S.ztBySector;
+  const recovered=!S.ztDayProbed&&!Object.keys(liveGroups||{}).length?
+    inputGate.retainedSectors(poolSnapshot,poolDay,targetDate,Date.now()):null;
   // ⑫ 龙虎榜（东财）+ 涨停原因（同花顺）。
   // ⚠️ 龙虎榜收盘后才公布 → 拉【最近一个已公布交易日】的榜；盘中拉当日会拿到空表，
   //    那就整片变"缺数据"，等于白接。缓存 30 分钟，别每分钟打一次东财。
@@ -13916,7 +13919,7 @@ async function runFourteenScan(limitN) {
     const gap=inputGate.historyGap(c.code,rows,meta,targetDate,Date.now(),measureSession);
     if(gap)return {gap};
     const secName = (c.sector && c.sector !== '未知') ? c.sector : sectorOfStock({ code: c.code, name: c.name });
-    const sector = inputGate.projectSector(secName, S.sectors, S.ztBySector, S.ztDay,
+    const sector = inputGate.projectSector(secName, S.sectors, recovered?.groups||liveGroups, poolDay,
       S.ztReviewPoolMeta, targetDate, Date.now(), MYRULES.DEFAULTS.secZtMin);
     let pr = null;
     try { pr = A.calcProfitRatio(rows); } catch {}
@@ -13957,7 +13960,8 @@ async function runFourteenScan(limitN) {
   }
   const evaluatedAt=Date.now(),inputs=new Map();
   // Never publish rows read across a closing auction or finality boundary.
-  if(phase(evaluatedAt)!==started||latestTradeDate()!==targetDate){
+  if(phase(evaluatedAt)!==started||latestTradeDate()!==targetDate||
+     S.ztPool!==poolSnapshot||S.ztDay!==poolDay||S.ztBySector!==liveGroups){
     staleMark('myrules','held');return S.myrules;
   }
   for(const input of list)inputs.set(input.stock.code,inputs.has(input.stock.code)?null:input.receipt);
@@ -13969,6 +13973,7 @@ async function runFourteenScan(limitN) {
   S.myrules = {
     evaluatedAt,evaluated:r.all.length,undecided:r.all.filter(x=>x.verdict==='unknown').length,
     candidates:cands.length,withoutInputs:inputGaps.length,inputGaps,
+    ...(recovered?{sectorArchive:recovered.receipt}:{}),
     date: targetDate, generatedDate: NP.localDate(), time: new Date().toLocaleTimeString('zh-CN'),
     observationMode: evaluatedAt < Date.parse(targetDate+'T15:10:00+08:00') ? 'intraday-research' : 'dated-research',
     canTrade: false, canNotify: false,
@@ -23394,6 +23399,7 @@ function loadSnapshotsOnBoot() {
           console.log('[boot] 快照内退市整理期股按新口径剔除 ' + _bd.length + ' 只（' + _bd.map(x => x.name).join('、') + '）');
         }
         S.ztPool = _bp; S.ztDay = z.day || '';
+        require('./src/core/live-fourteen-evidence').retainSectorBatch(_bp,z.at);
         // ⛔ ig 轮（#262）：快照的戳是上一进程写的，来历不可考 —— 标未探测，
         //    等本轮首次 refreshSectorsZT 探测完再转正；每日自检不拿它当"已验证的归属日"。
         S.ztDayProbed = false;
@@ -27167,8 +27173,8 @@ function handle(req, res, u, body) {
       if(res.destroyed||res.writableEnded||!requireEditor(res,mrTok,req))return;
       if(!record?.evaluatedAt||record!==S.myrules)
         return json(res,{ok:false,error:'未取得可核对的十四条件批次',count:null,scanned:null,items:[],all:[]},req);
-      const {date,time,count,scanned,items,all,evaluatedAt,evaluated,undecided,candidates,withoutInputs,inputGaps}=record;
-      return json(res,{ok:true,date,time,count,scanned,items,all,evaluatedAt,evaluated,undecided,candidates,withoutInputs,inputGaps,
+      const {date,time,count,scanned,items,all,evaluatedAt,evaluated,undecided,candidates,withoutInputs,inputGaps,sectorArchive}=record;
+      return json(res,{ok:true,date,time,count,scanned,items,all,evaluatedAt,evaluated,undecided,candidates,withoutInputs,inputGaps,sectorArchive,
         canTrade:false,canNotify:false},req);
     };
     if(req.method==='GET')return send(S.myrules);

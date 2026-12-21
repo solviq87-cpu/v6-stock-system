@@ -103,6 +103,9 @@ async function readRulePublication(display, now) {
   if (p.items.some((item,i)=>item.code!==passed[i]?.code)) return null;
   return {source:'myrules',strategy:'rule14',evaluatorVersion:'v6-fourteen-native-2',
     day:p.date,evaluatedAt:p.evaluatedAt,minHits,candidates:p.candidates,withoutInputs:p.withoutInputs,
+    ...(p.sectorArchive?{sectorArchive:{source:p.sectorArchive.source,scope:p.sectorArchive.scope,tradeDate:p.date,
+      receivedAt:p.sectorArchive.receivedAt,capturedAt:p.sectorArchive.capturedAt,records:p.sectorArchive.records,
+      canTrade:false,canNotify:false,canTrain:false}}:{}),
     ...(p.inputGaps?{inputGaps:p.inputGaps.map(({code,reason})=>({code,reason}))}:{}),
     evaluated:p.evaluated,undecided:p.undecided,reported:p.count,retained:records.size,passed,unresolved,
     canTrade:false,canNotify:false,canTrain:false};

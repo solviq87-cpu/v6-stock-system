@@ -625,3 +625,29 @@ test('fourteen-rule gaps preserve the daily evidence gate and cannot overlap eva
  assert.equal(ruleGapLines([{...gap,reason:'unverified'}],1,[]),null);
  assert.equal(ruleGapLines([],1,[]),null);
 });
+
+test('only the original same-day recovered limit pool can support the research sector threshold',async()=>{
+ const clock=at('15:21:00');
+ const pair=['600000','600001'].map(code=>raw({code,sector:'银行',poolEvidence:{
+  source:'em',scope:'eastmoney-limit-up-pool',tradeDate:date,requestedDay:date,
+  receivedAt:at('15:20:00'),reportedCount:2,returnedCount:2,uniqueCount:2}}));
+ const read=pool=>gate.retainedSectors(pool,date,date,now);
+ assert.equal(read(pair),null);
+ gate.retainSectorBatch(pair,clock);
+ const {receipt,groups}=read(pair);
+ const {sectorArchiveText}=await import('../public/nova/fourteen-receipt.mjs');
+ assert.match(sectorArchiveText(receipt,date,now,String),/非实时/);
+ assert.equal(sectorArchiveText({...receipt,canNotify:true},date,now,String),null);
+ assert.equal(gate.projectSector('银行',[],groups,date,null,date,now,2).ztCount,2);
+ assert.equal(read(pair.slice()),null);
+ assert.equal(gate.retainedSectors(pair,date,date,clock-1),null);
+ assert.equal(gate.retainedSectors(pair,'2026-11-25',date,now),null);
+ for(const patch of [{code:'600000'},{tradeDate:'2026-11-25'},{withdrawn:true},{mock:true},{sourceConflict:true},
+  {poolEvidence:{...pair[1].poolEvidence,uniqueCount:1}},{poolEvidence:{...pair[1].poolEvidence,receivedAt:clock}}]){
+  const changed=[pair[0],{...pair[1],...patch}];
+  gate.retainSectorBatch(changed,clock);
+  assert.equal(read(changed),null);
+ }
+ pair[0].sector='其他';
+ assert.equal(read(pair),null);
+});

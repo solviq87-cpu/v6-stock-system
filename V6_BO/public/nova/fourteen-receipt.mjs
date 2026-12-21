@@ -31,6 +31,16 @@ export function ruleGapLines(gaps,total,knownCodes){
  }
  return [...groups].map(([reason,codes])=>reasons[reason]+' · '+codes.length+' 只 · '+codes.join('、'));
 }
+export function sectorArchiveText(receipt,date,at,format){
+ if(receipt===undefined)return '';
+ if(!safe(receipt)||receipt.source!=='em'||receipt.scope!=='restored-limit-up-sectors'||
+    receipt.tradeDate!==date||day(receipt.receivedAt)!==date||day(receipt.capturedAt)!==date||
+    !stamp(at)||receipt.receivedAt>receipt.capturedAt||receipt.capturedAt>at||
+    !n(receipt.records)||!receipt.records||receipt.records>6000||
+    receipt.canTrade!==false||receipt.canNotify!==false||receipt.canTrain!==false)return null;
+ return '第 5 条 · 仅研究 · 东财涨停池归档 '+receipt.records+' 只 · 接收 '+format(receipt.receivedAt)+
+  ' · 归档 '+format(receipt.capturedAt)+' · 非实时板块行情';
+}
 export function originalRules(p,now=Date.now()){
  if(!safe(p)||p.error||p.pending||p.ok===false||p.retrospective||!dated(p.date)||!stamp(p.evaluatedAt)||p.evaluatedAt>now||day(p.evaluatedAt)!==p.date||
     p.canTrade!==false||p.canNotify!==false||!unique(p.all)||!unique(p.items)||p.all.length>120||
@@ -60,6 +70,7 @@ export function originalRules(p,now=Date.now()){
  }
  if(seen.pass>p.count||seen.unknown>p.undecided||seen.fail>p.evaluated-p.count-p.undecided)return null;
  const records=new Map(p.all.map(r=>[r.code,r]));
+ if(sectorArchiveText(p.sectorArchive,p.date,p.evaluatedAt,String)===null)return null;
  if(!ruleGapLines(p.inputGaps,p.withoutInputs,records.keys()))return null;
  if(p.items.some(x=>{
   const r=records.get(x.code);

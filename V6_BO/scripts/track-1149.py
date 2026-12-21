@@ -2291,6 +2291,27 @@ def build():
                 and re.fullmatch('[a-f0-9]{64}',r['hash']) for r in h225)
         and collections.Counter(r['reason'] for r in r225['inputGaps'])==d225['reasons']==dict(held=26,session=1,absent=1),
         '重叠请求、日线来源、十四条件分母或缺口不符')
+    file226,d226=receipt('groups226')
+    r226=d226['publication']
+    by225={r['code']:r for r in r225['passed']}
+    unknown225={r['code']:r['missing'] for r in r225['unresolved']}
+    supported=set(d226['supported'])
+    require(d226['historyFrom']==file225 and d226['rawHash']==d225['rawHash']
+        and d226['roles']==d225['roles'] and d226['live'] is False and not d226['pushCalls']
+        and d226['overlappingPosts']==4 and d226['scans']==1 and d226['itemsPerPage']==434
+        and len(supported)==len(d226['supported'])==24 and supported<={r['code'] for r in h225}
+        and r226['sectorArchive']==dict(source='em',scope='restored-limit-up-sectors',tradeDate='2026-12-21',
+            receivedAt=1797832346258,capturedAt=1797834200047,records=79,canTrade=False,canNotify=False,canTrain=False)
+        and all(r226[k]==r225[k] for k in r225 if k not in {'evaluatedAt','passed','reported','undecided','unresolved'})
+        and r226['evaluatedAt']==1797834215620 and len(r226['passed'])==r226['reported']==11
+        and len(r226['unresolved'])==r226['undecided']==20
+        and {r['code'] for r in r226['passed']+r226['unresolved']}=={r['code'] for r in h225}
+        and all(r['missing']==[n for n in unknown225[r['code']] if n!=5 or r['code'] not in supported] for r in r226['unresolved'])
+        and all((r['hits']==by225[r['code']]['hits']+int(r['code'] in supported)
+                 and r['known']==by225[r['code']]['known']+int(r['code'] in supported))
+                if r['code'] in by225 else (r['code'] in supported and 5 in unknown225[r['code']] and r['hits']==6
+                    and r['known']==15-len(unknown225[r['code']])) for r in r226['passed']),
+        '归档板块时点、原始证券、第五条独立计数或缺项变动不符')
     file199,d199=receipt('auction199')
     counts199={r['code']:len((r['ticks'] or {}).get('bars',[])) for r in d199['rows']}
     require(d199['total']==43 and not d199['finalOutcomeVerified'] and sorted(counts199.values())==[0,9,9]+[11]*8
@@ -3055,7 +3076,7 @@ def build():
     partial['FN082']=failure_file
     partial['FN081']=directory_read_file
     partial['SYS06']=file224
-    partial['STR01']=file225
+    partial['STR01']=file226
     partial['RT082']=file153
     partial.update(dict.fromkeys(['C34','RT041','RT097','RT098'],recover_file))
     partial.update(dict.fromkeys(['RT003','RT019','RT049'],action_file))

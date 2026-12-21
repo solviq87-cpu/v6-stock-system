@@ -1,7 +1,7 @@
 // Read only the original producer's dated observations. Never promote a
 // historical price, a missing quote clock or a partial list into a live row.
 import {h,dateTime} from './ui.js';
-import {originalRules,ruleCoverage,ruleGapLines,n,stamp,day,dated,text,unique,safe,label,state} from './fourteen-receipt.mjs';
+import {originalRules,ruleCoverage,ruleGapLines,sectorArchiveText,n,stamp,day,dated,text,unique,safe,label,state} from './fourteen-receipt.mjs';
 export {originalRules};
 const pos=x=>Number.isFinite(x)&&x>0;
 const provider=s=>({tx:'腾讯',em:'东方财富',ths:'同花顺'})[s]||s;
@@ -40,6 +40,8 @@ function rulesDetail(p){
     ' 只 · 未判定 '+p.undecided+' 只 · 入选卡片展示 '+p.items.length+' 只'),
   h('p',{'data-rule-coverage':p.date},'原判排除 '+coverage.excluded+' 只 · 待核 '+coverage.pending+' 只（缺输入与评估未判定）'),
   h('p',{},'计算 '+dateTime(p.evaluatedAt)+' · 未留存明细 '+(p.evaluated-records.size)+' 只。原判仅供研究，缺数不计为未命中。'));
+ const archive=sectorArchiveText(p.sectorArchive,p.date,p.evaluatedAt,dateTime);
+ if(archive)panel.append(h('p',{'data-rule-archive':'true'},archive));
  for(const line of ruleGapLines(p.inputGaps,p.withoutInputs,records.keys()))
   panel.append(h('p',{'data-rule-gap':'true'},line));
  for(const r of records.values()){

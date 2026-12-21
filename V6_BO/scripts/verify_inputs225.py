@@ -55,14 +55,26 @@ def verify(browser,base,password,root):
     pool=json.loads((src/'ztPool_snapshot.json').read_bytes())['pool']
     codes={x['code'] for x in pool if x['floatCap']>=4e9}
     assert codes=={x['code'] for x in r['all']+r['inputGaps']}
+    from collections import Counter
+    sectors={x['code']:x['sector'] for x in pool}
+    counts=Counter(sectors.values())
+    assert r['sectorArchive']['records']==len(pool)==len(sectors)
+    assert r['sectorArchive']['receivedAt']==pool[0]['receivedAt']
+    supported=[]
     history=[]
     for x in r['all']:
         k=json.loads((src/'.kline_cache'/(x['code']+'.json')).read_bytes())
         assert k['receivedAt']==x['historyReceivedAt'] and k['rows'][-1]['date']==x['historyThrough']==r['date']
         history.append(dict(code=x['code'],src=k['src'],at=k['receivedAt'],bars=len(k['rows']),
                         hash=hashlib.sha256((src/'.kline_cache'/(x['code']+'.json')).read_bytes()).hexdigest()))
+        fifth=x['items'][4]
+        observed=counts[sectors[x['code']]]
+        if observed>=2:
+            assert fifth['ok'] and not fifth.get('unknown') and f'涨停 {observed} 只' in fifth['note'],fifth
+            supported.append(x['code'])
+        else:
+            assert fifth['unknown'] and not fifth['ok']
         assert len(x['items'])==14 and x['canNotify'] is False and x['canTrade'] is False
-    from collections import Counter
     reasons=dict(Counter(x['reason'] for x in r['inputGaps']))
     print(reasons,flush=True)
     for p,role,token in [(e,'edit',key),(v,'view',visitor)]:
@@ -79,14 +91,18 @@ def verify(browser,base,password,root):
         with p.expect_response(base+'/api/reference-strategy-stats') as req:
             p.locator('[data-card-load=C20]').click()
         report=req.value.json()['rulePublication']
+        assert report['sectorArchive']==r['sectorArchive']
         assert report['inputGaps']==r['inputGaps'] and report['evaluatedAt']==r['evaluatedAt']
         panel=p.locator('#cardData-C20 [data-rule-publication]')
         panel.locator('summary').click()
+        notice=panel.locator('[data-rule-archive]').inner_text()
+        assert '非实时板块行情' in notice and '归档 79 只' in notice
         lines=panel.locator('[data-rule-gap]').all_inner_texts()
         assert len(lines)==len(reasons) and all(sum(x['code'] in t for t in lines)==1 for x in r['inputGaps'])
         panel.locator('a').click()
         board=p.locator('[data-original-rules]')
         board.locator('summary').first.click()
+        assert board.locator('[data-rule-archive]').inner_text()==notice
         assert lines==board.locator('[data-rule-gap]').all_inner_texts()
         expect(board.locator('[data-rule-stock]')).to_have_count(r['evaluated'])
         displayed=board.locator('[data-rule-stock]').evaluate_all('''rows=>Object.fromEntries(rows.map(el=>[
@@ -99,7 +115,7 @@ def verify(browser,base,password,root):
                 assert line==f"{item['i']} · {item['name']} · {status} · {item['note']}"
         assert report['passed']==[dict(code=x['code'],hits=x['hits'],known=x['known']) for x in r['all'] if x['pass']]
     assert not events.read_text()
-    return dict(live=False,pushCalls=0,overlappingPosts=4,scans=1,history=history,itemsPerPage=14*len(history),roles=['edit','view'],reasons=reasons,
+    return dict(live=False,pushCalls=0,overlappingPosts=4,scans=1,supported=sorted(supported),history=history,itemsPerPage=14*len(history),roles=['edit','view'],reasons=reasons,
                 publication=report,rawHash=hashlib.sha256((src/'ztPool_snapshot.json').read_bytes()).hexdigest())
 
 

@@ -58,6 +58,36 @@ function projectStock(candidate,date,now){
   preClose:bound&&finite(r.preClose)&&r.preClose>0?r.preClose:null,
   amountUnit:bound?r.amountUnit:undefined,currency:bound?r.currency:undefined};
 }
+// A recovered directory is scoped to the exact array installed by this
+// boot. Never promote it to live sector flow, notification or trading state.
+const restoredPools=new WeakMap();
+function retainSectorBatch(pool,capturedAt){
+ if(Array.isArray(pool)&&pool.length&&pool.length<=6000&&stamp(capturedAt)){
+  restoredPools.set(pool,{capturedAt,identities:pool.map(r=>[r?.code,r?.sector,r?.receivedAt])});
+ }
+}
+function retainedSectors(pool,poolDate,date,now){
+ const saved=restoredPools.get(pool),capturedAt=saved?.capturedAt;
+ if(!stamp(capturedAt)||capturedAt>now||day(poolDate)!==date||chinaDay(capturedAt)!==date||
+    pool.length!==saved.identities.length)return null;
+ const receivedAt=pool[0]?.receivedAt,seen=new Set(),groups=Object.create(null);
+ for(const [i,row] of pool.entries()){
+  const [id,sector,stampAt]=saved.identities[i];
+  if(row?.code!==id||row?.sector!==sector||row?.receivedAt!==stampAt)return null;
+  const e=row?.poolEvidence;
+  if(!originalPoolRow(row,date,now)||row.receivedAt!==receivedAt||receivedAt>capturedAt||
+     typeof row.code!=='string'||!/^\d{6}$/.test(row.code)||seen.has(row.code)||
+     row.symbol!=null&&row.symbol!==row.code||[row,e,row.factEvidence].some(x=>x&&(x.withdrawn||x.retracted||x.superseded||x.invalidated||x.expired))||
+     e?.scope!=='eastmoney-limit-up-pool'||e.source!=='em'||rejected(e)||day(e.tradeDate)!==date||
+     day(e.requestedDay)!==date||e.receivedAt!==receivedAt||
+     [e.reportedCount,e.returnedCount,e.uniqueCount].some(n=>n!==pool.length))return null;
+  seen.add(row.code);
+  if(typeof row.sector!=='string'||!row.sector.trim()||row.sector==='未知')continue;
+  (groups[row.sector]??=[]).push(row);
+ }
+ return {groups,receipt:{source:'em',scope:'restored-limit-up-sectors',tradeDate:date,
+   capturedAt,receivedAt,records:seen.size,canTrade:false,canNotify:false,canTrain:false}};
+}
 function projectSector(name,rows,groups,poolDate,meta,date,now,minCount){
  if(!name||name==='未知')return null;
  const same=(Array.isArray(rows)?rows:[]).filter(x=>x?.name===name&&!rejected(x)&&day(x.tradeDate)===date&&
@@ -538,4 +568,4 @@ function usableBoardReceipt(value,cutoff){
    dailyEvidenceAvailable(x,cutoff)&&!rejected(x)&&
    (x.receivedAt==null||stamp(x.receivedAt)&&x.receivedAt<=cutoff));
 }
-module.exports={sharedScan,historyGap,retainedPoolRow,usableBoardReceipt,delayedCloseMeasures,marketCloseMeasures,archivedDailyMeasures,supplementalDailyReview,closeReview,seatEvidence,projectStock,projectSector,projectAuction,usableKline,projectTicks};
+module.exports={retainSectorBatch,retainedSectors,sharedScan,historyGap,retainedPoolRow,usableBoardReceipt,delayedCloseMeasures,marketCloseMeasures,archivedDailyMeasures,supplementalDailyReview,closeReview,seatEvidence,projectStock,projectSector,projectAuction,usableKline,projectTicks};
