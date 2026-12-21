@@ -1935,6 +1935,12 @@ export function poolStateResult(pool,state) {
   key==='ztPool'?state.ztDay:dates.length>1?null:dates[0]||state.snapshotFieldDays?.[field];
  return {items,snapshotDay:reviewDate(day)||null,isSnapshot};
 }
+// A withdrawal, risk veto or changed source day can arrive without a new tick.
+export function pickRevision(row){
+ if(!row)return null;
+ return [invalidPoolObservation(row),eligiblePick(row),row.poolDay,row.tradeDate,row.sourceTradeDate,
+  row.vendorQuoteAt,row.quoteTimestamp,row.name,row.sector,row.paths,row.pathWhy,row.reasons,row.why,row.hit];
+}
 export function systemPicks(state={}) {
  const dashboardRows=rowsFrom(state.dashboard?.rows),useDashboard=dashboardRows.length>0;
  const dates=state.snapshotFieldDays||{};

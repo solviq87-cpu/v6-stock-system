@@ -5293,6 +5293,16 @@ def build():
         if item['id']=='SYS22':
             item['watchRecoveryProof']=recovery_file
             item['basis']='自选暂存、备份、替换、目录同步四阶段进程中断及实际页面恢复已核。仍缺物理断电及其他存储路径的完整恢复实证。'
+    withdrawal_file,withdrawal=receipt('pool-withdrawal')
+    require(withdrawal['day']==observed_picks['day'] and withdrawal['sample']==['002045','002724']
+            and withdrawal['serverFocused']==[2,1] and withdrawal['notifications']==0
+            and [(v['role'],v['width'],v['pool'],v['counts']) for v in withdrawal['checks']]==
+                [(role,width,pool,[2,1,2]) for role,width in [('edit',1440),('view',390)] for pool in (1,10)],
+            '两池撤回及恢复对照不完整')
+    for item in result:
+        if item['id'] in ('POOL01','POOL10'):
+            item['withdrawalProof']=withdrawal_file
+            item['basis']='真实收盘行受控入池、单股撤回与恢复双端核对。仍需自然盘中同批入池、排除与风险原证据。'
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

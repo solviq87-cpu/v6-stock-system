@@ -9023,7 +9023,8 @@
       ],
       "partialObservationProof": "fayo-1149-ranked-observations.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "真实收盘行受控入池、单股撤回与恢复双端核对。仍需自然盘中同批入池、排除与风险原证据。",
+      "withdrawalProof": "fayo-1149-pool-withdrawal.json"
     },
     {
       "id": "POOL02",
@@ -9126,7 +9127,8 @@
       ],
       "partialObservationProof": "fayo-1149-ranked-observations.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "真实收盘行受控入池、单股撤回与恢复双端核对。仍需自然盘中同批入池、排除与风险原证据。",
+      "withdrawalProof": "fayo-1149-pool-withdrawal.json"
     },
     {
       "id": "POOL11",

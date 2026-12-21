@@ -15,11 +15,11 @@ function conflictingQuoteIdentity(row){
 }
 // A conflict is not an eligible original observation, even if its timestamp is fresh.
 function explicitQuoteConflict(row){
- return invalidBooleanFlags(row,['sourceConflict','quoteSourceConflict','conflict','volumeUnitConflict'])||conflictingQuoteIdentity(row)||
+ return invalidBooleanFlags(row,['sourceConflict','quoteSourceConflict','quoteConflict','conflict','volumeUnitConflict'])||conflictingQuoteIdentity(row)||
    row?.volumeUnitConflict===true||((row?.sharesPerLot!=null||row?.volumeShares!=null)&&quoteMeasureFields(row).volumeUnitConflict===true)||
    row?.code!=null&&row?.symbol!=null&&row.code!==row.symbol||
    ['vendorQuoteAt','quoteTimestamp'].some(key=>row?.[key]!=null&&row[key]!==row.quoteAt)||
-   row?.sourceConflict===true||row?.quoteSourceConflict===true||row?.conflict===true||row?.evidenceStatus==='conflict'||row?.quoteStatus==='conflict'||
+   row?.sourceConflict===true||row?.quoteSourceConflict===true||row?.quoteConflict===true||row?.conflict===true||row?.evidenceStatus==='conflict'||row?.quoteStatus==='conflict'||
    row?.quoteMissingReason==='conflicting-quote-evidence';
 }
 // A delayed feed remains delayed even if its wrapper declares a recent clock.

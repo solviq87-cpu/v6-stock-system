@@ -25,8 +25,10 @@ export function filterOpportunityPoolGroups(groups,query=''){
 // A tracked security may carry risk warnings. Only contradictory or
 // withdrawn source evidence invalidates its identity as a pool observation.
 export function invalidPoolObservation(row){
-  return !row||row.currentSourceConfirmed===false||row.quoteStatus==='future'||
-    ['sourceConflict','quoteSourceConflict','quoteConflict','withdrawn','retracted','revoked','invalidated','superseded']
+  return !row||row.currentSourceConfirmed===false||['future','conflict'].includes(row.quoteStatus)||
+    row.evidenceStatus==='conflict'||row.quoteMissingReason==='conflicting-quote-evidence'||
+    row.symbol!=null&&row.symbol!==row.code||
+    ['sourceConflict','quoteSourceConflict','quoteConflict','withdrawn','retracted','revoked','invalidated','superseded','expired','conflict','volumeUnitConflict']
       .some(k=>row[k]===true)||
     ['conflicting-quote-evidence','observation-only-source','future-original-time','invalid-reception-time'].includes(row.missingReason);
 }
@@ -69,6 +71,7 @@ export function systemPickDay(row, fallback, now=Date.now()){
     return /^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(ms)&&new Date(ms).toISOString().startsWith(d)?d:null;
   };
   const stamp=row.vendorQuoteAt??row.quoteAt??row.quoteTimestamp;
+  if([row.quoteAt,row.quoteTimestamp].some(at=>at!=null&&at!==stamp))return null;
   if(stamp!=null&&(!Number.isSafeInteger(stamp)||stamp<=0||stamp>now))return null;
   const dates=[row.poolDay,row.sourceTradeDate,row.tradeDate].filter(value=>value!=null&&value!=='').map(normalize);
   if(stamp!=null)dates.push(new Date(stamp+28800000).toISOString().slice(0,10));

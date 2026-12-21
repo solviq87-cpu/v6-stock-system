@@ -1,6 +1,15 @@
 // Backend domain rules. No page, browser, DOM, network or storage dependency.
+export function invalidPoolObservation(row){
+  return !row||row.currentSourceConfirmed===false||['future','conflict'].includes(row.quoteStatus)||
+    row.evidenceStatus==='conflict'||row.quoteMissingReason==='conflicting-quote-evidence'||
+    row.symbol!=null&&row.symbol!==row.code||
+    ['sourceConflict','quoteSourceConflict','quoteConflict','withdrawn','retracted','revoked','invalidated','superseded','expired','conflict','volumeUnitConflict']
+      .some(k=>row[k]===true)||
+    ['conflicting-quote-evidence','observation-only-source','future-original-time','invalid-reception-time'].includes(row.missingReason);
+}
+
 export function eligiblePick(row) {
-  return !!row && typeof row.code === 'string' && /^\d{6}$/.test(row.code) && !/^(?:S\*?ST|\*+\s*ST|ST)|退市/i.test(String(row.name || '').trim()) &&
+  return !invalidPoolObservation(row) && typeof row.code === 'string' && /^\d{6}$/.test(row.code) && !/^(?:S\*?ST|\*+\s*ST|ST)|退市/i.test(String(row.name || '').trim()) &&
     !['suspended','halted'].includes(row.tradeStatus) &&
     !['excluded','blocked','bad','riskBlocked','riskWarning','isST','halt','suspended','synthetic','simulated','fixture','mock','blacklisted','buyHeld','heldRecord'].some(key => row[key] === true) &&
     !row.heldRecord && row.canOpen !== false && row.currentSourceConfirmed !== false &&
@@ -37,6 +46,7 @@ export function systemPickDay(row, fallback, now=Date.now()){
     return /^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(ms)&&new Date(ms).toISOString().startsWith(d)?d:null;
   };
   const stamp=row.vendorQuoteAt??row.quoteAt??row.quoteTimestamp;
+  if([row.quoteAt,row.quoteTimestamp].some(at=>at!=null&&at!==stamp))return null;
   if(stamp!=null&&(!Number.isSafeInteger(stamp)||stamp<=0||stamp>now))return null;
   const dates=[row.poolDay,row.sourceTradeDate,row.tradeDate].filter(value=>value!=null&&value!=='').map(normalize);
   if(stamp!=null)dates.push(new Date(stamp+28800000).toISOString().slice(0,10));

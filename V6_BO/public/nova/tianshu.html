@@ -2891,6 +2891,7 @@ window.TIANSHU_CLUES = [
   var API = {
     config: CFG,
     timeText: timeText,
+    pickRevision:function(row){return nativeMarket?.pickRevision(row)},
     batchFacts:function(state){return nativeMarket?.batchPanel(state)},
     turnoverFacts:function(state){return turnoverDetails?.(state)||""},
     marginFacts:function(state){return marginDisclosure(state,state?.closeSession?.day||state?.marketClock?.day)},
@@ -5396,10 +5397,10 @@ function poolGeneration(state){
   }
   if(state&&(key==="ranked"||key==="focused")){
     var rows=Array.isArray(state.dashboard?.rows)&&state.dashboard.rows.length?state.dashboard.rows:state.pool;
-    inputs=[state.snapshotFieldDays?.dashboard,state.snapshotFieldDays?.candidatePool,state.dashboard?.snapshotDay,
+    inputs=[state.closeSession?.day,state.trading,state.poolDay,state.snapshotFieldDays?.pool,state.snapshotFieldDays?.dashboard,state.snapshotFieldDays?.candidatePool,state.dashboard?.snapshotDay,
       state.marketRecovery?.closeWatch?.knownAt,state.review?.date,state.ztReviewPoolMeta?.tradeDate,
       Array.isArray(rows)&&rows.map(r=>[r?.code,r?.quoteAt,r?.price,r?.score,r?.focused,r?.blocked,
-        r?.quoteStatus,r?.missingReason,r?.sourceConflict,r?.signals,r?.explanation])];
+        r?.quoteStatus,r?.missingReason,r?.sourceConflict,r?.signals,r?.explanation,TianShuAPI.pickRevision(r)])];
   }
   return JSON.stringify([inputs,state?.sessionRole,state?.marketClock?.trading,state?.marketClock?.day,
     state?.marketClock?.nextOpenAt,state?.closeScan?.day,state?.closeScan?.snapshotId,state?.closeInputGap]);

@@ -63,3 +63,20 @@ test('a repeated index cannot displace siblings or hide a conflicting fifth row'
  assert.deepEqual(ids([rows[0],...rows]),rows.map(r=>r.code));
  assert.deepEqual(ids([...rows,{...rows[0],price:110},rows[0]]),rows.slice(1).map(r=>r.code));
 });
+
+test('withdrawn candidate facts cannot inflate the focused count or suppress a separate risk watch',()=>{
+ const now=Date.parse('2026-12-21T15:01:00+08:00');
+ const base={code:'600276',name:'恒瑞医药',price:45.17,quoteAt:now-60000,quoteSource:'tencent',focused:true};
+ const view=candidatePool=>dashboardView({stocksAt:now,candidatePool},null,now);
+ for(const patch of [{quoteConflict:true},{withdrawn:true},{currentSourceConfirmed:false},{vendorQuoteAt:now}]){
+  const bad={...base,...patch};
+  assert.equal(view([bad]).counts.focused,null);
+  const d=view([bad,{...base,code:'600884',riskBlocked:true}]);
+  assert.equal(d.rows[0].currentSourceConfirmed,false);
+  assert.equal(d.rows[0].focused,false);
+  assert.equal(d.counts.focused,1);
+  assert.equal(d.rows[1].blocked,true);
+  assert.equal(d.rows[1].focused,true);
+ }
+ assert.equal(view([{...base,focused:false}]).counts.focused,0);
+});
