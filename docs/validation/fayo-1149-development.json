@@ -11,8 +11,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 861,
-    "已完成开发、等待集成": 127,
+    "已完成开发及验证": 862,
+    "已完成开发、等待集成": 126,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 169,
     "外部条件阻断": 64
@@ -321,7 +321,6 @@
         "SYS28",
         "SYS30",
         "SYS32",
-        "SYS33",
         "SYS34",
         "SYS44",
         "SYS49"
@@ -390,7 +389,7 @@
     "read": 56,
     "exactFields": 213
   },
-  "candidateVerified": 408,
+  "candidateVerified": 409,
   "totals": {
     "read": 63,
     "outstandingRoutes": 5,
@@ -9095,6 +9094,7 @@
       "references": [
         "交付7"
       ],
+      "reviewProof": "fayo-1149-bundle174.json",
       "state": 2,
       "basis": "原代码完整待集成"
     },
@@ -9104,8 +9104,9 @@
       "references": [
         "交付7"
       ],
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "proof": "fayo-1149-bundle174.json",
+      "state": 1,
+      "basis": "候选包自动复验双角色实际页面、权限及市场至个股评分流程，七组同批历史结果与原包一致。未代替全系统终验。"
     },
     {
       "id": "SYS34",

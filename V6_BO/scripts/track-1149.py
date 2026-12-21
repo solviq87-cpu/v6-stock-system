@@ -1811,6 +1811,15 @@ def build():
             and set(d165['sample'])=={'MD12','SYS22','SYS29'} and len(d165['sha256'])==64
             and set(d165['windows'])=={'RT004','RT024','RT052','RT075','RT091'}
             and all(len(w)==2 and all(w) for w in d165['windows'].values()),'复验窗口或批次溯源缺证')
+    file174,d174=receipt('bundle174')
+    require(d174['sha']==d174['build']['sourceSha']=='5f33ae696aaa5405f1e77fc48ac158f81522c6b1'
+            and d174['sha256']==d174['build']['bundleHash'] and d174['controlsTree']==d164['controlsTree']
+            and d174['production'] is d174['signed'] is False and d174['files']==d174['build']['payloadFiles']==2342
+            and d174['regression']==dict(baseline=d164['sha'],matched=['day','snapshotId','market','marketSample','counts','roles','sampleSelection'])
+            and json.dumps(d174['historicalOnly'],sort_keys=True)==json.dumps(d164['historicalOnly'],sort_keys=True)
+            and d174['permissions']=={'edit':dict(privateSettingsVisible=True),'view':dict(privateSettingsVisible=False,
+                deniedRecomputations=['quant-picks','auction-resonance','intraday-strong','wash-trend'])},
+            '候选包升级前后页面、业务或权限不符')
     file170,d170=receipt('sources170')
     require(d170['registered']==d170['coverageRows']==d170['recoveryActions']==sum(d170['byAccess'].values())==126
             and d170['scopes']=={'历史取样有返回':14,'原请求失败或无返回':6,'无匹配回执':100,'部分范围或关联原件':5,'仅文档':1}
@@ -1818,6 +1827,7 @@ def build():
             and d170['supplements']==['eastmoney','tencent','sina'],'逐源核对范围、证据或限制不一致')
     batch={}
     for ids,file,reason in [
+        (['SYS33'],file174,'候选包自动复验双角色实际页面、权限及市场至个股评分流程，七组同批历史结果与原包一致。未代替全系统终验。'),
         (['OUT02'],file170,'126 路按登记身份交叉核对覆盖、证据范围、用途限制及处理方式，重点报价与收盘样本分列。仅计逐源清单交付，未认证持续可用或多源独立。'),
         (['OUT01'],file164,'候选包 a26cdc29 已按 Git 原件和摘要核验，解包后双身份历史页面实跑，附受测步骤与回退说明。未签发、未部署。'),
         (['OUT04'],file165,'原编号逐项导出实际核验、证据提交、依赖与下一复验窗口，核对1229项唯一性及外部和盘中分组。'),
@@ -2298,6 +2308,7 @@ def build():
                     for scope in ('history','review') for phase in ('before','after') for r in [p173[scope][phase]]),
             '研究历史读取或复盘回包不一致')
     partial['SYS42']=matches_file
+    partial['SYS32']=file174
     scope_file,scope=receipt('match-scope')
     require(scope['totalStocks']==m71['matched'] and scope['totalSignals']==matches71['roles']['view']['totalSignals']
             and scope['novaFirstPage']==50 and scope['sequenceHash']==matches71['roles']['view']['sha256'] and scope['matchListComplete'] is True

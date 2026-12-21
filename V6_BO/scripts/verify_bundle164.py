@@ -72,6 +72,38 @@ def extract(package, target):
                 node=subprocess.check_output(['node','-v'],text=True).strip(),production=False,signed=False)
 
 
+def check_role(page, base, role, auth):
+    # Only call from this script's disposable local installation.
+    state=page.request.get(base+'/api/state',headers=auth).json()
+    check(state['sessionRole']==role,'unexpected session role')
+    radar=page.request.get(base+'/api/opportunity-radar',headers=auth).json()
+    if role=='edit':
+        check(state['systemReadiness']['readOnly'] and radar['ok'] and
+              isinstance(radar['result']['watches'],list),'missing editor readout')
+        return {'privateSettingsVisible':True}
+    check(role=='view' and 'systemReadiness' not in state and not radar['ok']
+          and 'result' not in radar,'private editor data visible')
+    denied=[]
+    for pool in ('quant-picks','auction-resonance','intraday-strong','wash-trend'):
+        path='/api/'+pool+'?board=all&max=50'
+        reply=page.request.post(base+path,headers=auth,data={}).json()
+        check(reply.get('locked') is True and 'items' not in reply and 'scanCoverage' not in reply,
+              'viewer recomputation was not denied '+pool)
+        denied.append(pool)
+    return {'privateSettingsVisible':False,'deniedRecomputations':denied}
+
+
+def check_history(current):
+    # Compare the same pinned historical inputs only. Keep clock-dependent
+    # live results and operational metadata outside the comparison.
+    prior=json.loads((REPO/'docs/validation/fayo-1149-bundle164.json').read_text())
+    fields=('day','snapshotId','market','marketSample','counts','roles','sampleSelection')
+    for key in fields:
+        a,b=(json.dumps(r[key],sort_keys=True,allow_nan=False) for r in (current,prior['historicalOnly']))
+        check(a==b,'historical regression in '+key)
+    return {'baseline':prior['sha'],'matched':list(fields)}
+
+
 def smoke(directory, assets):
     salt,password=secrets.token_hex(16),secrets.token_hex(24)
     digest=hashlib.scrypt(password.encode(),salt=salt.encode(),n=16384,r=8,p=1,dklen=32)
@@ -93,9 +125,13 @@ def smoke(directory, assets):
         wait(child,base)
         with sync_playwright() as p:
             browser=p.chromium.launch(executable_path=shutil.which('chromium'))
-            result=verify(browser,base,password,breadth)
+            roles={}
+            def audit(page,base,role,auth):
+                roles[role]=check_role(page,base,role,auth)
+            result=verify(browser,base,password,breadth,role_check=audit)
+            check(set(roles)=={'edit','view'},'missing role coverage')
             browser.close()
-            return result
+            return result,roles
     finally:
         child.terminate()
         child.wait(timeout=15)
@@ -107,6 +143,7 @@ if __name__=='__main__':
     with tempfile.TemporaryDirectory() as temp:
         root=Path(temp)
         proof=extract(Path(sys.argv[1]),root)
-        proof['historicalOnly']=smoke(root,Path(os.environ['FAYO_DATA_ROOT']).resolve())
+        proof['historicalOnly'],proof['permissions']=smoke(root,Path(os.environ['FAYO_DATA_ROOT']).resolve())
+        proof['regression']=check_history(proof['historicalOnly'])
         with open(sys.argv[2],'x') as out:
             json.dump(proof,out,ensure_ascii=False,indent=2)

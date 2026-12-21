@@ -96,7 +96,7 @@ def recheck_stock(page, locator, code, meta, row):
             'quoteRecordId': proof['quoteRecordId'], 'reportedBarsVisible': True}
 
 
-def verify(browser, base, password, breadth_directory):
+def verify(browser, base, password, breadth_directory, *, role_check=None):
     prior = json.loads((EVIDENCE / 'fayo-1149-pool-workspaces.json').read_text())
     fourteen = json.loads((EVIDENCE / 'fayo-1149-fourteen-receipts.json').read_text())
     navigation = json.loads((EVIDENCE / 'fayo-1149-scan-navigation.json').read_text())
@@ -187,6 +187,8 @@ def verify(browser, base, password, breadth_directory):
         cross = page.request.get(base + SCORES + '?scope=close&day=' + day + '&cursor=' + match_page['nextCursor'],
                                  headers=auth).json()
         assert cross.get('ok') is False and 'items' not in cross
+        if role_check:
+            role_check(page, base, role, auth)
         page.wait_for_function('document.documentElement.scrollWidth <= innerWidth')
         assert not errors, errors
         roles[role] = {'width': page.viewport_size['width'], 'marketToScan': True, 'scanToSixConditions': True,
