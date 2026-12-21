@@ -31154,6 +31154,12 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
       return res.end(JSON.stringify({ok:false,error:'股票池参数重复、会话不符或选择器无效'}));
     }
+    // The live client sends board/max in the URL and no body or {}.
+    // Never silently recompute another scope when a caller used a body selector.
+    if(req.method==='POST'&&body&&!/^\s*\{\s*\}\s*$/.test(body)){
+      res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'股票池重算只接受网址参数，请勿在正文指定范围'}));
+    }
     // A manual recalculation may finish after logout or a primary role
     // transition. Check both before publishing, not just before replying.
     if(req.method==='POST'||selectors.get('force')==='1'&&isEditorReq(req)){

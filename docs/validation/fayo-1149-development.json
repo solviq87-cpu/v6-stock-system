@@ -1,17 +1,18 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 504,
+  "signed": 508,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-05.json": "5481a4e6b4971d44a7e17aa8d3f77b74353a26916880f42a851cffc42c384fdc",
     "fayo-1149-signoff-04.json": "584473761682bd7b4ff2ed1346f12d5505077a796a0e1675b8c728e42e778644",
     "fayo-1149-signoff-03.json": "bc5ad13e28294f06dc8e6ebeaed161b696bf7524f8db2532a1caca54602d7a63",
     "fayo-1149-signoff-02.json": "ba2f1476006c37daf5fd2e01b7e450a5067ad1ad812d292c3a8436630f072c52",
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 504,
-    "候选完成": 436,
+    "正式签收": 508,
+    "候选完成": 432,
     "已完成开发、等待集成": 100,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 117,
@@ -616,7 +617,7 @@
       ]
     }
   },
-  "candidateVerified": 436,
+  "candidateVerified": 432,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -7498,12 +7499,14 @@
     },
     {
       "id": "RT003",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-boundaries-access.json",
       "read": "已读取",
       "state": 1,
-      "basis": "休市双角色读取与编辑重算边界，非法方法及参数拒绝后恢复，无归档不报零；盘中命中另计"
+      "basis": "休市双角色读取与编辑重算边界，非法方法及参数拒绝后恢复，无归档不报零；盘中命中另计",
+      "reconnectProof": "fayo-1149-pool-reconnect.json",
+      "signoff": "fayo-1149-signoff-05.json"
     },
     {
       "id": "RT004",
@@ -7627,12 +7630,14 @@
     },
     {
       "id": "RT019",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-boundaries-access.json",
       "read": "已读取",
       "state": 1,
-      "basis": "休市双角色读取与编辑重算边界，非法方法及参数拒绝后恢复，无归档不报零；盘中命中另计"
+      "basis": "休市双角色读取与编辑重算边界，非法方法及参数拒绝后恢复，无归档不报零；盘中命中另计",
+      "reconnectProof": "fayo-1149-pool-reconnect.json",
+      "signoff": "fayo-1149-signoff-05.json"
     },
     {
       "id": "RT020",
@@ -7869,12 +7874,14 @@
     },
     {
       "id": "RT049",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-boundaries-access.json",
       "read": "已读取",
       "state": 1,
-      "basis": "休市双角色读取与编辑重算边界，非法方法及参数拒绝后恢复，无归档不报零；盘中命中另计"
+      "basis": "休市双角色读取与编辑重算边界，非法方法及参数拒绝后恢复，无归档不报零；盘中命中另计",
+      "reconnectProof": "fayo-1149-pool-reconnect.json",
+      "signoff": "fayo-1149-signoff-05.json"
     },
     {
       "id": "RT050",
@@ -8319,11 +8326,13 @@
     },
     {
       "id": "RT105",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-pool-actions.json",
       "read": "已读取",
       "state": 1,
-      "basis": "洗盘双身份查档、切板刷新、非法请求拒绝与恢复，实际读取未触发扫描或通知；盘中重算字段另核"
+      "basis": "洗盘双身份查档、切板刷新、非法请求拒绝与恢复，实际读取未触发扫描或通知；盘中重算字段另核",
+      "reconnectProof": "fayo-1149-wash-reconnect.json",
+      "signoff": "fayo-1149-signoff-05.json"
     },
     {
       "id": "POOL01",

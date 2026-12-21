@@ -1,0 +1,25 @@
+{
+  "rows": [
+    {
+      "role": "edit",
+      "name": "wash-trend",
+      "width": 1440,
+      "offline": true,
+      "sameQuery": true,
+      "noStore": true,
+      "state": "未判定",
+      "post": "rejected-5-and-recovered"
+    },
+    {
+      "role": "view",
+      "anonymousAndViewerDenied": [
+        "GET",
+        "POST"
+      ]
+    }
+  ],
+  "archivesUnchanged": true,
+  "pushCalls": 0,
+  "live": false,
+  "physicalDevice": false
+}

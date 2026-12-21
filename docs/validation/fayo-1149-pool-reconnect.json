@@ -1,0 +1,68 @@
+{
+  "rows": [
+    {
+      "role": "edit",
+      "name": "quant-picks",
+      "width": 1440,
+      "offline": true,
+      "sameQuery": true,
+      "noStore": true,
+      "state": "未判定",
+      "post": "rejected-5-and-recovered"
+    },
+    {
+      "role": "edit",
+      "name": "auction-resonance",
+      "width": 1440,
+      "offline": true,
+      "sameQuery": true,
+      "noStore": true,
+      "state": "未判定",
+      "post": "rejected-5-and-recovered"
+    },
+    {
+      "role": "edit",
+      "name": "intraday-strong",
+      "width": 1440,
+      "offline": true,
+      "sameQuery": true,
+      "noStore": true,
+      "state": "未判定",
+      "post": "rejected-5-and-recovered"
+    },
+    {
+      "role": "view",
+      "name": "quant-picks",
+      "width": 390,
+      "offline": true,
+      "sameQuery": true,
+      "noStore": true,
+      "state": "未判定",
+      "post": "locked"
+    },
+    {
+      "role": "view",
+      "name": "auction-resonance",
+      "width": 390,
+      "offline": true,
+      "sameQuery": true,
+      "noStore": true,
+      "state": "未判定",
+      "post": "locked"
+    },
+    {
+      "role": "view",
+      "name": "intraday-strong",
+      "width": 390,
+      "offline": true,
+      "sameQuery": true,
+      "noStore": true,
+      "state": "未判定",
+      "post": "locked"
+    }
+  ],
+  "archivesUnchanged": true,
+  "pushCalls": 0,
+  "live": false,
+  "physicalDevice": false
+}

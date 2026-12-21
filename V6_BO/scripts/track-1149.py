@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-05.json': '5481a4e6b4971d44a7e17aa8d3f77b74353a26916880f42a851cffc42c384fdc',
     'fayo-1149-signoff-04.json': '584473761682bd7b4ff2ed1346f12d5505077a796a0e1675b8c728e42e778644',
     'fayo-1149-signoff-03.json': 'bc5ad13e28294f06dc8e6ebeaed161b696bf7524f8db2532a1caca54602d7a63',
     'fayo-1149-signoff-02.json': 'ba2f1476006c37daf5fd2e01b7e450a5067ad1ad812d292c3a8436630f072c52',
@@ -3995,6 +3996,19 @@ def build():
     require(raw_close['source']['historyHash']==se['historyHash'] and all(
             v['check']['observationHash']==series['hash'] for v in raw_close['views']),
             '历史刷新不复权原档与同日三源核验不符')
+    recovery_file,pool_retry=receipt('pool-reconnect')
+    wash_retry_file,wash_retry=receipt('wash-reconnect')
+    require(all(v['archivesUnchanged'] and not v['pushCalls'] and not v['physicalDevice'] and not v['live']
+                for v in (pool_retry,wash_retry)) and
+            wash_retry['rows'][1:]==[dict(role='view',anonymousAndViewerDenied=['GET','POST'])] and
+            pool_retry['rows']+wash_retry['rows'][:1]==[
+                dict(role=role,name=name,width=1440 if role=='edit' else 390,offline=True,sameQuery=True,noStore=True,
+                     state='未判定',post='rejected-5-and-recovered' if role=='edit' else 'locked')
+                for role,name in ([(r,n) for r in ('edit','view') for n in ('quant-picks','auction-resonance','intraday-strong')]
+                                  +[('edit','wash-trend')])], '股票池断线重试或拒绝恢复不符')
+    for item in result:
+        if item['id'] in ('RT003','RT019','RT049','RT105'):
+            item['reconnectProof']=wash_retry_file if item['id']=='RT105' else recovery_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,
