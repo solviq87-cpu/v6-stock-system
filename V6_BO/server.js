@@ -8454,7 +8454,7 @@ async function scanBigMoneyInner(cache) {
     const state=s.candidateFlow.status;
     flowStatus[state]=(flowStatus[state]||0)+1;
     // Only native f22, including a same-record supplement, may enter the price proxy.
-    const speed=baseProviderQuoteEvidence(raw,'speed',asOf);
+    const speed=baseProviderQuoteEvidence(raw,'speed',asOf,publication.at);
     admitted.set(s.code,{...s,speed:speed?.value??null,speedEvidence:speed});
   }
   base=[...admitted.values()];
@@ -16863,8 +16863,9 @@ async function intradayStrongScan(opts = {}) {
       if (!(c.startsWith('00') || c.startsWith('60') || c.startsWith('30'))) continue;
       inScope++;
       const pct = fundsNumber(s.pct);
-      const speed = !session.trading ? require('./src/core/quote-observation-view').providerQuoteEvidence(s,'speed',now)?.value ?? null :
-        (baseResearch ? baseProviderQuoteEvidence(s,'speed',now) : nativeSpeedEvidence(s,now))?.value ?? null;
+      const speedObservation = !session.trading ? require('./src/core/quote-observation-view').providerQuoteEvidence(s,'speed',now) :
+        baseResearch ? baseProviderQuoteEvidence(s,'speed',now,sourceAt) : nativeSpeedEvidence(s,now,sourceAt);
+      const speed = speedObservation?.value ?? null;
       const turnover = fundsNumber(s.turnover);
       const amount = fundsNumber(s.amount);
       const capYi = s.floatCap > 0 ? +(s.floatCap / 1e8).toFixed(1) : 0;
@@ -16887,7 +16888,7 @@ async function intradayStrongScan(opts = {}) {
         continue;
       }
 
-      candidates.push({stock:s,speed});
+      candidates.push({stock:s,speedObservation});
     }
 
     if(momentumScope)Object.assign(momentumScope,{missingInputs,excludedBy,
@@ -16898,7 +16899,8 @@ async function intradayStrongScan(opts = {}) {
     // Only a dated timer scan may publish smoothing history. Readers and
     // superseded scans cannot leave speculative samples in another strategy.
     const staged=internal&&rosterVersion?new Map():null;
-    const scored = candidates.map(({stock:s,speed}) => {
+    const scored = candidates.map(({stock:s,speedObservation}) => {
+      const speed=speedObservation.value;
       const code = s.code, name = s.name;
       const pct = fundsNumber(s.pct);
       const turnover = fundsNumber(s.turnover);
@@ -16993,7 +16995,7 @@ async function intradayStrongScan(opts = {}) {
         code, name,
         price: +s.price || 0,
         pct: +pct.toFixed(2),
-        speed: +speed.toFixed(2),
+        speed: +speed.toFixed(2),speedObservation,
         turnover: +turnover.toFixed(1),
         amount,
         mainPct: fundsRounded(mainPct??displayPct, 1),

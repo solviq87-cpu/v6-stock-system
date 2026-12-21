@@ -363,3 +363,20 @@ test('an entirely out-of-scope primary cannot mask an empty or restricted backup
   assert.equal(attempts,1);assert.equal(lists,blocked?0:1);
  }
 });
+
+test('a rejected fund clock cannot suppress an independently dated native f22 supplement',async()=>{
+ const codes=Array.from({length:1000},(_,i)=>String(600000+i));
+ const primary=quote({code:codes[0],priceBasis:'unadjusted',pct:null,speed:0,speedStatus:'reported',
+  mainInflow:350000,fundsRetrievedAt:now+1});
+ const backup=quote({code:codes[0],priceBasis:'unadjusted',quoteSource:'tencent',pct:3});
+ const h=run(em,['duplicateEvidence','conflictPair','fetchAllStocksTx','batchQuoteAtPublication'],{
+  FULL_MIN_OK:1000,loadUniverse:()=>[],fetchBatchSnapshotTx:async()=>[backup]});
+ const [result]=await h.fetchAllStocksTx([primary],[],{},codes);
+ assert.equal(result.quoteSource,'tencent');
+ assert.equal(result.speed,0);
+ assert.equal(contract.nativeSpeedEvidence(result,now).recordId,contract.quoteRecordId(primary));
+ assert.equal(result.mainInflow,undefined);
+ assert.equal(result.fundsRetrievedAt,undefined);
+ const [different]=await h.fetchAllStocksTx([{...primary,quoteAt:primary.quoteAt-1}],[],{},codes);
+ assert.equal(different.speed,undefined);
+});

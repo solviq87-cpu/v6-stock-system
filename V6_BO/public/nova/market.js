@@ -279,6 +279,20 @@ export function presealEventText(row){
    (row.priorAt?' · '+row.priorVia+'留档 '+dateTime(row.priorAt):' · 未确认提前发现')+
    (row.firstSealAt?' · 首封记录 '+dateTime(row.firstSealAt):'');
 }
+export function momentumSpeedLine(row){
+ const p=row?.speedObservation;
+ if(!p)return null;
+ if(p.kind!=='native'||p.field!=='f22'||p.unit!=='percent'||p.source!=='eastmoney'||
+    p.code!==row.code||p.price!==row.price||p.priceBasis!=='unadjusted'||row.priceBasis!==p.priceBasis||
+    !Number.isFinite(p.value)||p.value<0||+p.value.toFixed(2)!==row.speed||
+    !Number.isSafeInteger(p.quoteAt)||p.quoteAt!==row.quoteAt||p.quoteAt<=0||
+    !Number.isSafeInteger(p.receivedAt)||p.receivedAt<p.quoteAt||p.receivedAt>Date.now()||
+    !/^[a-f0-9]{64}$/.test(p.recordId)||!/^[a-f0-9]{64}$/.test(p.priceRecordId)||
+    (!p.supplemented&&(row.quoteSource!==p.source||p.receivedAt!==row.receivedAt||p.recordId!==p.priceRecordId)))
+  return '原生涨速依据待核对';
+ return '东财 f22 原生涨速 '+p.value+'%'+(p.supplemented?'（同刻补齐）':'')+
+  ' · 原时点 '+dateTime(p.quoteAt)+' · 接收 '+dateTime(p.receivedAt)+' · 来源未标定统计窗口';
+}
 export function stockCard(row,ctx,showBase=false) {
  const originalAt=quoteAt(row),archived=row.historicalStrategyArchive===true;
  const day=reviewDate(row.poolDay||row.sourceTradeDate||row.tradeDate)||(Number.isSafeInteger(originalAt)&&originalAt>0&&originalAt<=Date.now()?new Date(originalAt+28800000).toISOString().slice(0,10):null);
@@ -293,6 +307,7 @@ export function stockCard(row,ctx,showBase=false) {
  const researchLabel=archived?'历史策略记录':row.pickSource==='V6 策略命中'?'策略研究精选':row.pickSource==='收盘观察精选'?'收盘研究候选':'研究记录（非正式决策）';
  const card=h('button',{type:'button',class:'fy-stock-card','data-code':row.code,'data-signal-card':'research','aria-label':'研究 '+symbolName(row),onClick:e=>ctx.selectStock(row.code,stockCardObservations.get(card),e.currentTarget)},
   h('div',{class:'fy-stock-head'},h('div',{},h('strong',{},symbolName(row)),h('span',{class:'fy-muted'},row.code),roleBadge(roleInfo)),badge?h('span',{class:'fy-score-ring'},badge.value,h('small',{},badge.caption==='评分'?'评分（非上涨概率）':badge.caption)):null),
+  row.speedObservation&&h('small',{class:'fy-muted','data-native-speed':row.code},momentumSpeedLine(row)),
   stockPriceReadout(row,ctx,showBase),h('small',{class:'fy-muted'},row.sector||row.industry||'板块未知'),
   h('small',{class:'fy-muted fy-signal-card-kind','data-pick-readout':row.pickSource||'research'},researchLabel+' · 非执行计划'),
   row.limitMapRecord&&h('small',{class:'fy-muted','data-limit-map-code':row.code},

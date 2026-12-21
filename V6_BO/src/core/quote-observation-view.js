@@ -195,8 +195,8 @@ function closePublicationWindow(row,publishedAt){
    instantAtPublication:baseOnly?'stale':'recent-unverified',retrospective:true,
    canTrade:false,canNotify:false,canTrain:false};
 }
-function baseProviderQuoteEvidence(row,key,now){
- return baseQuoteEligibility(row,now).eligible?providerQuoteEvidence(row,key,now,BASE_QUOTE_MAX_AGE_MS):null;
+function baseProviderQuoteEvidence(row,key,now,publishedAt=now){
+ return baseQuoteEligibility(row,now).eligible?providerQuoteEvidence(row,key,now,BASE_QUOTE_MAX_AGE_MS,publishedAt):null;
 }
 // Use gates consume this exact row. Display projections never grant permissions.
 function quoteUseEligibility(row,now=Date.now()){
@@ -492,9 +492,12 @@ const providerQuoteSpecs=Object.freeze({
 });
 // Validate archived receipts as archived. The live caller must recheck
 // quoteUseEligibility at consumption, never at the price receipt alone.
-function providerQuoteEvidence(row,key,now,maxReceiptLag=QUOTE_NOTIFY_MAX_AGE_MS){
+function providerQuoteEvidence(row,key,now,maxReceiptLag=QUOTE_NOTIFY_MAX_AGE_MS,publishedAt=now){
+ // The price and the supplementary field have independent receipt clocks.
+ // Both must have been known at publication, even if scoring runs later.
+ if(!validObservationTime(publishedAt)||publishedAt>now||row?.receivedAt>publishedAt)return null;
  if(!Object.hasOwn(providerQuoteSpecs,key)||!validObservationTime(now)||!Number.isFinite(row?.[key])||
-    (key==='volumeRatio'&&row[key]<0)||row.receivedAt>now)return null;
+    (key==='volumeRatio'&&row[key]<0))return null;
  const [field,unit]=providerQuoteSpecs[key];
  if(row.fieldIssues?.[field])return null;
  const priceRecordId=quoteRecordId(row);if(!priceRecordId)return null;
@@ -505,7 +508,7 @@ function providerQuoteEvidence(row,key,now,maxReceiptLag=QUOTE_NOTIFY_MAX_AGE_MS
   if(proof.priceRecordId!==priceRecordId||proof.priceBasis!==priceBasis||proof.supplemented!==true||
      !['eastmoney','tencent'].includes(row.quoteSource)||proof.kind!=='native'||proof.source!==source||
      proof.field!==field||proof.unit!==unit||proof.code!==code||proof.price!==price||
-     proof.quoteAt!==quoteAt||proof.value!==value||proof.receivedAt>now||
+     proof.quoteAt!==quoteAt||proof.value!==value||proof.receivedAt>publishedAt||
      proof.receivedAt<quoteAt||proof.receivedAt-quoteAt>maxReceiptLag||
      !Number.isSafeInteger(proof.receivedAt))return null;
   receivedAt=proof.receivedAt;
@@ -577,8 +580,8 @@ function tencentQuoteCheck(row,now,computedRatio=null){
    comparison:!comparable?'unknown':Math.round(computedRatio*100)===Math.round(x.ratio*100)?'same-at-2dp':'different',
    candidateOnly:true,canTrade:false,canNotify:false};
 }
-function nativeSpeedEvidence(row,now){
- return row&&quoteUseEligibility(row,now).canNotify?providerQuoteEvidence(row,'speed',now):null;
+function nativeSpeedEvidence(row,now,publishedAt=now){
+ return row&&quoteUseEligibility(row,now).canNotify?providerQuoteEvidence(row,'speed',now,QUOTE_NOTIFY_MAX_AGE_MS,publishedAt):null;
 }
 // Reuse only receipts from the already governed acquisition. No network
 // operation, new provider, inferred time, adjustment or eligibility grant.

@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 672,
+  "signed": 678,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-41.json": "ec32efd9898833ecb4eea1aa7de3bf698f18db96d59d8af29e628534fff1a232",
     "fayo-1149-signoff-40.json": "9f09e4e9252b69fc7f3ec82a19619f3154a7fba36e40dbd3efc3160dcef54f90",
     "fayo-1149-signoff-39.json": "5fbbfdec4c0667e19deb7e62eadc626e2a075052a4de8f0ed7ed4879e3625e62",
     "fayo-1149-signoff-38.json": "3a7db0511cfd14dda505900f8a81f5631ac0168eed73894497fec2fdccceeb1b",
@@ -45,11 +46,11 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 672,
-    "候选完成": 279,
-    "已完成开发、等待集成": 115,
+    "正式签收": 678,
+    "候选完成": 273,
+    "已完成开发、等待集成": 119,
     "已完成开发、等待交易时段验证": 10,
-    "仍需实际开发": 89,
+    "仍需实际开发": 85,
     "外部条件阻断": 64
   },
   "states": {
@@ -61,9 +62,9 @@
   },
   "counts": {
     "已完成开发及验证": 951,
-    "已完成开发、等待集成": 115,
+    "已完成开发、等待集成": 119,
     "已完成开发、等待交易时段验证": 10,
-    "仍需实际开发": 89,
+    "仍需实际开发": 85,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -232,6 +233,10 @@
     },
     "03 全市场扫描、策略筛选及22个股票池": {
       "integration": [
+        "FD225",
+        "FD226",
+        "FD234",
+        "FD235",
         "FD238",
         "POOL01",
         "POOL04",
@@ -250,10 +255,6 @@
         "C03",
         "FD116",
         "FD176",
-        "FD225",
-        "FD226",
-        "FD234",
-        "FD235",
         "FD243",
         "FD244",
         "FD251",
@@ -637,7 +638,7 @@
       ]
     }
   },
-  "candidateVerified": 279,
+  "candidateVerified": 273,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3558,7 +3559,8 @@
       ],
       "poolExpiryProof": "fayo-1149-pool-expiry.json",
       "restoredMatchProof": "fayo-1149-restored-matches.json",
-      "poolPriceSplitControl": "fayo-1149-pool-price-split.json"
+      "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
+      "momentumSpeedControl": "fayo-1149-momentum-speed.json"
     },
     {
       "id": "C04",
@@ -7481,12 +7483,13 @@
       "fields": {
         "C03": "ok-empty"
       },
-      "state": 4,
-      "basis": "307 原号",
+      "state": 2,
+      "basis": "原生涨速的原价、来源、独立时间与批次截止已接入扫描和两端读取、编辑重算。隔离样本只验名单和数量机制。真实 164 只缺 f22，待真实入选行及分母核对。",
       "checks": [
         "C03 ok-empty"
       ],
-      "poolReceiptProof": "fayo-1149-pool-receipts.json"
+      "poolReceiptProof": "fayo-1149-pool-receipts.json",
+      "momentumSpeedControl": "fayo-1149-momentum-speed.json"
     },
     {
       "id": "FD226",
@@ -7496,12 +7499,13 @@
       "fields": {
         "C03": "missing"
       },
-      "state": 4,
-      "basis": "集成复核缺口",
+      "state": 2,
+      "basis": "原生涨速的原价、来源、独立时间与批次截止已接入扫描和两端读取、编辑重算。隔离样本只验名单和数量机制。真实 164 只缺 f22，待真实入选行及分母核对。",
       "checks": [
         "C03 missing"
       ],
-      "poolReceiptProof": "fayo-1149-pool-receipts.json"
+      "poolReceiptProof": "fayo-1149-pool-receipts.json",
+      "momentumSpeedControl": "fayo-1149-momentum-speed.json"
     },
     {
       "id": "FD227",
@@ -7593,31 +7597,35 @@
       "id": "FD234",
       "signed": false,
       "reviewProof": "fayo-1149-momentum193.json",
-      "state": 4,
-      "basis": "307 原号"
+      "state": 2,
+      "basis": "原生涨速的原价、来源、独立时间与批次截止已接入扫描和两端读取、编辑重算。隔离样本只验名单和数量机制。真实 164 只缺 f22，待真实入选行及分母核对。",
+      "momentumSpeedControl": "fayo-1149-momentum-speed.json"
     },
     {
       "id": "FD235",
       "signed": false,
       "reviewProof": "fayo-1149-momentum193.json",
-      "state": 4,
-      "basis": "307 原号"
+      "state": 2,
+      "basis": "原生涨速的原价、来源、独立时间与批次截止已接入扫描和两端读取、编辑重算。隔离样本只验名单和数量机制。真实 164 只缺 f22，待真实入选行及分母核对。",
+      "momentumSpeedControl": "fayo-1149-momentum-speed.json"
     },
     {
       "id": "FD236",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-momentum193.json",
       "state": 1,
-      "basis": "盘中动量同批读取、主动重算核对日期、范围回退、说明及冻结状态。未判定 164 只，名单、命中数及当前报价未计完成。"
+      "basis": "盘中动量同批读取、主动重算核对日期、范围回退、说明及冻结状态。未判定 164 只，名单、命中数及当前报价未计完成。",
+      "signoff": "fayo-1149-signoff-41.json"
     },
     {
       "id": "FD237",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-momentum193.json",
       "state": 1,
-      "basis": "盘中动量同批读取、主动重算核对日期、范围回退、说明及冻结状态。未判定 164 只，名单、命中数及当前报价未计完成。"
+      "basis": "盘中动量同批读取、主动重算核对日期、范围回退、说明及冻结状态。未判定 164 只，名单、命中数及当前报价未计完成。",
+      "signoff": "fayo-1149-signoff-41.json"
     },
     {
       "id": "FD238",
@@ -7625,39 +7633,44 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "state": 2,
       "basis": "双宽编辑重算与分价已接，真实动量批缺原生涨速，无可核对的入选行。待接入有效涨速并实测同批独立报价。",
-      "poolPriceSplitControl": "fayo-1149-pool-price-split.json"
+      "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
+      "momentumSpeedControl": "fayo-1149-momentum-speed.json"
     },
     {
       "id": "FD239",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-momentum193.json",
       "state": 1,
-      "basis": "盘中动量同批读取、主动重算核对日期、范围回退、说明及冻结状态。未判定 164 只，名单、命中数及当前报价未计完成。"
+      "basis": "盘中动量同批读取、主动重算核对日期、范围回退、说明及冻结状态。未判定 164 只，名单、命中数及当前报价未计完成。",
+      "signoff": "fayo-1149-signoff-41.json"
     },
     {
       "id": "FD240",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-momentum193.json",
       "state": 1,
-      "basis": "盘中动量同批读取、主动重算核对日期、范围回退、说明及冻结状态。未判定 164 只，名单、命中数及当前报价未计完成。"
+      "basis": "盘中动量同批读取、主动重算核对日期、范围回退、说明及冻结状态。未判定 164 只，名单、命中数及当前报价未计完成。",
+      "signoff": "fayo-1149-signoff-41.json"
     },
     {
       "id": "FD241",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-momentum193.json",
       "state": 1,
-      "basis": "盘中动量同批读取、主动重算核对日期、范围回退、说明及冻结状态。未判定 164 只，名单、命中数及当前报价未计完成。"
+      "basis": "盘中动量同批读取、主动重算核对日期、范围回退、说明及冻结状态。未判定 164 只，名单、命中数及当前报价未计完成。",
+      "signoff": "fayo-1149-signoff-41.json"
     },
     {
       "id": "FD242",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-momentum193.json",
       "state": 1,
-      "basis": "盘中动量同批读取、主动重算核对日期、范围回退、说明及冻结状态。未判定 164 只，名单、命中数及当前报价未计完成。"
+      "basis": "盘中动量同批读取、主动重算核对日期、范围回退、说明及冻结状态。未判定 164 只，名单、命中数及当前报价未计完成。",
+      "signoff": "fayo-1149-signoff-41.json"
     },
     {
       "id": "FD243",
@@ -8897,7 +8910,8 @@
       "reviewProof": "fayo-1149-scope221.json",
       "state": 2,
       "basis": "原代码完整待集成",
-      "poolExpiryProof": "fayo-1149-pool-expiry.json"
+      "poolExpiryProof": "fayo-1149-pool-expiry.json",
+      "momentumSpeedControl": "fayo-1149-momentum-speed.json"
     },
     {
       "id": "POOL05",
@@ -9546,7 +9560,8 @@
       "state": 2,
       "basis": "原代码完整待集成",
       "closingLookupEvidence": "fayo-1149-closing-reference.json",
-      "paperQuoteOrderProof": "fayo-1149-paper-quote-order.json"
+      "paperQuoteOrderProof": "fayo-1149-paper-quote-order.json",
+      "momentumSpeedControl": "fayo-1149-momentum-speed.json"
     },
     {
       "id": "MD08",
@@ -9620,7 +9635,8 @@
         "fayo-1149-volume-pass.json"
       ],
       "closingLookupEvidence": "fayo-1149-closing-reference.json",
-      "paperQuoteOrderProof": "fayo-1149-paper-quote-order.json"
+      "paperQuoteOrderProof": "fayo-1149-paper-quote-order.json",
+      "momentumSpeedControl": "fayo-1149-momentum-speed.json"
     },
     {
       "id": "MD13",

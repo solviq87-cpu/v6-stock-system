@@ -643,8 +643,9 @@ async function fetchAllStocksTx(base, universeRows = base) {
     // Keep receipt-only fund observations on their own clock. A Tencent price never renews them.
     const e = emMap.get(r.code);
     if (!e || hasConflict(e)||hasConflict(quote)) return quote;
+    const supplemented=require('./src/core/quote-observation-view').supplementQuoteFields(quote,e,completedAt,'base-analysis');
     if (e.fundsRetrievedAt!=null&&(!Number.isSafeInteger(e.fundsRetrievedAt)||e.fundsRetrievedAt<=0||e.fundsRetrievedAt>completedAt||
-        new Date(e.fundsRetrievedAt+28800000).toISOString().slice(0,10)!==new Date(completedAt+28800000).toISOString().slice(0,10)))return quote;
+        new Date(e.fundsRetrievedAt+28800000).toISOString().slice(0,10)!==new Date(completedAt+28800000).toISOString().slice(0,10)))return supplemented;
     const toObservedNumber = v => {
       if (v === null || v === undefined) return null;
       if (typeof v === 'string' && v.trim() === '') return null;
@@ -652,7 +653,7 @@ async function fetchAllStocksTx(base, universeRows = base) {
       return Number.isFinite(n) ? n : null;
     };
     return {
-      ...require('./src/core/quote-observation-view').supplementQuoteFields(quote,e,completedAt,'base-analysis'),
+      ...supplemented,
       ...Object.fromEntries(['superNet','bigNet','midNet','smallNet','superPct','bigPct','midPct','smallPct']
         .map(key=>[key,toObservedNumber(e[key])])),
       mainInflow: toObservedNumber(e.mainInflow),

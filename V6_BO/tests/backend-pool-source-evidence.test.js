@@ -522,3 +522,37 @@ test('mixed momentum evidence identifies only unresolved symbols and keeps the k
  }
  assert.equal(r.completeForScope,false);
 });
+
+test('momentum cannot score native f22 received after the original publication',async()=>{
+ const {supplementQuoteFields}=require('../src/core/quote-observation-view');
+ for(const internal of [false,true]){
+  const receiver=momentumRow('000001',{quoteSource:'tencent',speed:null});
+  const donor=momentumRow('000001',{speed:0.345,receivedAt:now-499});
+  const row=supplementQuoteFields(receiver,donor,now);
+  assert.equal(row.speed,donor.speed);
+  const f=momentumFixture([row]);f.set([row.code]);
+  const result=await f.scan({internal});
+  assert.equal(result.items.length,0);
+  assert.equal(result.momentumScope.missingSpeed,1);
+  assert.equal(result.count,null);
+ }
+});
+
+test('momentum preserves exact native f22 at the publication boundary for review',async()=>{
+ const {supplementQuoteFields,quoteRecordId}=require('../src/core/quote-observation-view');
+ const {momentumSpeedLine}=await import('../public/nova/market.js');
+ for(const speed of [0,0.345]){
+  const price=momentumRow('000001',{quoteSource:'tencent',speed:null});
+  const donor=momentumRow('000001',{speed,receivedAt:now-500});
+  const merged=supplementQuoteFields(price,donor,now);
+  const f=momentumFixture([merged]);f.set([price.code]);
+  const item=(await f.scan()).items[0];
+  assert.equal(item.speedObservation.value,speed);
+  assert.equal(item.speedObservation.priceRecordId,quoteRecordId(price));
+  assert.equal(item.speedObservation.recordId,quoteRecordId(donor));
+  assert.ok(momentumSpeedLine(item).includes('原生涨速 '+speed+'%（同刻补齐）'));
+  for(const patch of [{code:'000002'},{price:item.price+1},{quoteAt:now}]){
+   assert.match(momentumSpeedLine({...item,...patch}),/待核对/);
+  }
+ }
+});

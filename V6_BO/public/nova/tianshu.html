@@ -2385,6 +2385,7 @@ window.TIANSHU_CLUES = [
   }
   function evidenceText(raw){
     var parts=[];
+    if(raw?.speedObservation&&nativeMarket)parts.push(nativeMarket.momentumSpeedLine(raw));
     ["why","reason","reasons","selectionWhy","note","verdict","summary","explanation","pathWhy","signals","hit","hits","rules","evidence","support","conditions"]
       .forEach(function(k){
         var v=raw&&raw[k];
