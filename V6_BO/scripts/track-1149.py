@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-24.json': '20d6faa5f113e12d9c5bc91a7a1425e94741495c56537a7714f46a84326c9f40',
     'fayo-1149-signoff-23.json': '1b3af83c1457d160b61c3215d01413777abacf35c93dcc33a84d19ba0455c299',
     'fayo-1149-signoff-22.json': 'e3ca743d22de126b973838f5f9c2e777dc4e905afcdad32ef017e34a0dcf983c',
     'fayo-1149-signoff-21.json': '4ec8551166315e449a0c041100f29001fa01bd528599f99a19c39a8b916c4aa0',
@@ -3961,6 +3962,25 @@ def build():
                 ==[(1440,'allowed',1),(390,'denied',0)],'C15 申请和审批回读证据错误')
     for item in result:
         if item['id'] in ('FD059','FD060','FD061','FD062','FD063','FD064','FD065'):
+            item['pendingPageProof']=pending_file
+    prune_file,prune=receipt('device-prune')
+    permission_file,permissions=receipt('pending-permissions')
+    require(prune['notifications']==0 and prune['unchanged'] and not prune['physicalDevice']
+            and prune['denied']==['anonymous','view','invalid-action']
+            and prune['views']==[dict(width=w,fault=f,cancelPosts=0,uncertainShown=True,
+                retryRemoved=0,retained=2,automaticRetries=0) for w,f in [(390,'get-disconnected'),(1440,'missing-removed')]],
+            '设备清理的回读、重试或角色隔离不符')
+    require(permissions['temporary'] and permissions['notifications']==0 and permissions['unchanged']
+            and permissions['denied']==[[role,action] for role in ['anonymous','view']
+                for action in ['pending-list','pending-approve']]
+            and permissions['invalid']==['missing-decision','stale','non-boolean']
+            and permissions['retry']==permissions['applicant']=='denied' and permissions['pending']==[1,0]
+            and permissions['reversalRejected'], '在途申请、审批回读或拒绝边界不符')
+    for item in result:
+        if item['id'] in ('RT029','FN047','FN054','FD085'):
+            item['pruneRecoveryProof']=prune_file
+        if item['id'] in ('RT032','RT033','FN055','FN056'):
+            item['pendingPermissionProof']=permission_file
             item['pendingPageProof']=pending_file
     maintenance_file,maintenance=receipt('maintenance-guard')
     require(maintenance['completed'] and not maintenance['actualDevice'] and not maintenance['productionVerified']

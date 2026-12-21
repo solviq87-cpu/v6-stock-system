@@ -1417,8 +1417,18 @@ function devices(ctx) {
       return {msg:confirmed?'已撤销 1 台并回读设备列表':'服务端报告撤销 1 台，列表回读待核对'};
     });
     const prune=()=>review(ctx,host,'清理历史授权','将按服务端规则合并重复设备，清理30天未活跃的授权。',async()=>{
-      const r=await mutation(ctx,'/api/lock/devices',{action:'prune',days:30},reload);
-      if(!Number.isSafeInteger(r?.removed)||r.removed<0)throw Error('未取得清理数量，请刷新核对');
+      const r=await mutation(ctx,'/api/lock/devices',{action:'prune',days:30});
+      if(ctx.signal?.aborted)return;
+      const fresh=(await reload())?.authorized;
+      const remaining=fresh?.items;
+      // Never repeat a write to resolve a missing receipt. A concurrent grant
+      // or changed short identifier also requires a fresh review.
+      if(r?.ok!==true||!Number.isSafeInteger(r.removed)||r.removed<0||
+         data.authorized?.ok!==true||!Array.isArray(data.authorized.items)||!all.every(unique)||
+         fresh?.ok!==true||!Array.isArray(remaining)||all.length-remaining.length!==r.removed||
+         new Set(remaining.map(d=>d.id)).size!==remaining.length||
+         !remaining.every(d=>all.some(prior=>prior.id===d.id&&prior.role===d.role)))
+        return {tone:'error',msg:'清理结果待核对，请刷新设备列表后再操作'};
       return {msg:'本次清理 '+r.removed+' 条设备授权'};
     });
     const wrap=el('div',{class:'fy-stack'},data.errors.length?notice(data.errors.join('；')):null,

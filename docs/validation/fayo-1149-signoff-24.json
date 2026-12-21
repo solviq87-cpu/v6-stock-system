@@ -1,0 +1,96 @@
+{
+  "batch": "1149-24",
+  "reviewedCommit": "161e10ccf57edea9042d005fc8b7253ceb30d828",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-device-prune.py": "be957e3c2a13090a509f9772aa7a4d5f7f555177056d8b0721ab2cc9f03433d6",
+    "V6_BO/scripts/verify-pending-permissions.py": "d8f1fe00d4653c96b53a949f3384b029710e1441a03c9d0574a7b9b6d55aa66f",
+    "V6_BO/public/nova/operations.js": "37a60c5effd0352997657876a447a09c6bae35f0bca88e1004536f6c785444ef"
+  },
+  "reviewedAt": "2026-12-22T01:31:01+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "仅签所列三个业务动作与三个路由矩阵。使用隔离临时账户和真实产品界面。断网及错报是浏览器负向控制。未签实体手机、自然过期、非零清理、整卡或真实外发。",
+  "impactReview": "比对 b50377c5 与 f3832349 以来的设备表、申请处理和服务端路径。后续仅研究代理请求及持仓、模拟维护改动，与原设备读取和审批隔离。本批改动仅清理确认分支，原页面重新验证读取、清理和异常恢复。另用临时服务同一在途申请补核审批权限与不可逆转。",
+  "evidenceSHA256": {
+    "fayo-1149-access.json": "9a062241b42a668bb62de3cde974542f0391cc98e63e2c517719a75afc944e4c",
+    "fayo-1149-device-fields.json": "5d0576b3591d8e49fd50afcda6f39ea44f92e6c095a04c398063264cd5fb65dd",
+    "fayo-1149-device-prune.json": "c085d189ccdc888df0762576cc34cfedf03f7cb2e4f7fa3ebd3fe0f19e4fbbd6",
+    "fayo-1149-devices.json": "492a9cb7a8cdcd3bbc52528c3ecb23be5936900941ba63df9a540fc48a79e35e",
+    "fayo-1149-pending-fields.json": "f58905c6bd9988b37d74022c8eeb1aaf7e75da10830888150a47d45fa39f0576",
+    "fayo-1149-pending-permissions.json": "ac3068a2a62de55b1c6e15d8d3f1489aaa56d0c89cf1c81874a3655c24671ba7"
+  },
+  "items": [
+    {
+      "id": "FN047",
+      "subject": "devices · 受信设备 GET /api/lock/devices",
+      "group": "C15 受信设备与申请审批",
+      "decision": "正式验收",
+      "finding": "编辑身份在原设备管理页读取受信设备，1440 与 390 两宽逐格核短标识、身份、活跃时点、只读剩余 24 小时及编辑不适用。匿名、只读不可取表。",
+      "evidence": [
+        "fayo-1149-devices.json",
+        "fayo-1149-device-fields.json",
+        "fayo-1149-device-prune.json"
+      ]
+    },
+    {
+      "id": "FN055",
+      "subject": "pendingList · 读取待批准设备 POST /api/lock/pending-list",
+      "group": "C15 受信设备与申请审批",
+      "decision": "正式验收",
+      "finding": "编辑主动读取待批列表，核对两个不同申请的设备名与北京时间，审批后待批 2→1→0、近期处理 0→1→2，页面不暴露取回授权的申请原值。",
+      "evidence": [
+        "fayo-1149-access.json",
+        "fayo-1149-pending-fields.json",
+        "fayo-1149-pending-permissions.json"
+      ]
+    },
+    {
+      "id": "FN056",
+      "subject": "pendingApprove · 批准/拒绝设备 POST /api/lock/pending-approve",
+      "group": "C15 受信设备与申请审批",
+      "decision": "正式验收",
+      "finding": "两宽分别批准和拒绝。核对确认框、提交申请、设备名与原时间、回执及重新读取的处理记录。申请更新拒绝旧确认，重新读取可处理，申请端结果相符。",
+      "evidence": [
+        "fayo-1149-access.json",
+        "fayo-1149-pending-fields.json",
+        "fayo-1149-pending-permissions.json"
+      ]
+    },
+    {
+      "id": "RT029",
+      "subject": "/api/lock/devices 路由权限及异常边界 GET E、POST E",
+      "group": "C15 受信设备与申请审批",
+      "decision": "正式验收",
+      "finding": "匿名、只读 GET 和 POST 均拒绝且未取到列表或清理数，编辑非法动作不改授权。原页面清理取消无请求，断网或缺失数量保留待核对，恢复后人工重试真零，两条授权保持不变。",
+      "evidence": [
+        "fayo-1149-devices.json",
+        "fayo-1149-device-fields.json",
+        "fayo-1149-device-prune.json"
+      ]
+    },
+    {
+      "id": "RT032",
+      "subject": "/api/lock/pending-approve 路由权限及异常边界 POST E",
+      "group": "C15 受信设备与申请审批",
+      "decision": "正式验收",
+      "finding": "同一在途申请核匿名与只读拒绝、缺决定、非布尔及过时确认拒绝，逐次读取仍未处理。编辑重试拒绝后申请端无授权，重复反向审批不能改判。双宽原页面另核批准与拒绝。",
+      "evidence": [
+        "fayo-1149-access.json",
+        "fayo-1149-pending-fields.json",
+        "fayo-1149-pending-permissions.json"
+      ]
+    },
+    {
+      "id": "RT033",
+      "subject": "/api/lock/pending-list 路由权限及异常边界 POST E",
+      "group": "C15 受信设备与申请审批",
+      "decision": "正式验收",
+      "finding": "匿名、只读 POST 均不返回申请、统计及历史，编辑再次读取同一申请状态不变。原页面对重复、缺失及冲突回执拒绝显示，恢复后逐次读取待批数至零。",
+      "evidence": [
+        "fayo-1149-access.json",
+        "fayo-1149-pending-fields.json",
+        "fayo-1149-pending-permissions.json"
+      ]
+    }
+  ]
+}

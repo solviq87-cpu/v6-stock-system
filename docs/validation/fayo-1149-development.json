@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 594,
+  "signed": 600,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-24.json": "20d6faa5f113e12d9c5bc91a7a1425e94741495c56537a7714f46a84326c9f40",
     "fayo-1149-signoff-23.json": "1b3af83c1457d160b61c3215d01413777abacf35c93dcc33a84d19ba0455c299",
     "fayo-1149-signoff-22.json": "e3ca743d22de126b973838f5f9c2e777dc4e905afcdad32ef017e34a0dcf983c",
     "fayo-1149-signoff-21.json": "4ec8551166315e449a0c041100f29001fa01bd528599f99a19c39a8b916c4aa0",
@@ -28,8 +29,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 594,
-    "候选完成": 352,
+    "正式签收": 600,
+    "候选完成": 346,
     "已完成开发、等待集成": 106,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 105,
@@ -627,7 +628,7 @@
       ]
     }
   },
-  "candidateVerified": 352,
+  "candidateVerified": 346,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -4334,10 +4335,12 @@
     },
     {
       "id": "FN047",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-devices.json",
       "state": 1,
-      "basis": "C15 双会话授权与期限核对，拒绝越权，页面清理两次均为零且保留活跃授权；过期、重复及回滚为专项用例"
+      "basis": "C15 双会话授权与期限核对，拒绝越权，页面清理两次均为零且保留活跃授权；过期、重复及回滚为专项用例",
+      "pruneRecoveryProof": "fayo-1149-device-prune.json",
+      "signoff": "fayo-1149-signoff-24.json"
     },
     {
       "id": "FN048",
@@ -4391,21 +4394,28 @@
       "signed": false,
       "proof": "fayo-1149-devices.json",
       "state": 1,
-      "basis": "C15 双会话授权与期限核对，拒绝越权，页面清理两次均为零且保留活跃授权；过期、重复及回滚为专项用例"
+      "basis": "C15 双会话授权与期限核对，拒绝越权，页面清理两次均为零且保留活跃授权；过期、重复及回滚为专项用例",
+      "pruneRecoveryProof": "fayo-1149-device-prune.json"
     },
     {
       "id": "FN055",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access.json",
       "state": 1,
-      "basis": "C15 编辑审批界面与申请端核对"
+      "basis": "C15 编辑审批界面与申请端核对",
+      "pendingPermissionProof": "fayo-1149-pending-permissions.json",
+      "pendingPageProof": "fayo-1149-pending-fields.json",
+      "signoff": "fayo-1149-signoff-24.json"
     },
     {
       "id": "FN056",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access.json",
       "state": 1,
-      "basis": "C15 编辑审批界面与申请端核对"
+      "basis": "C15 编辑审批界面与申请端核对",
+      "pendingPermissionProof": "fayo-1149-pending-permissions.json",
+      "pendingPageProof": "fayo-1149-pending-fields.json",
+      "signoff": "fayo-1149-signoff-24.json"
     },
     {
       "id": "FN057",
@@ -5712,7 +5722,8 @@
       "signed": false,
       "proof": "fayo-1149-devices.json",
       "state": 1,
-      "basis": "C15 双会话授权与期限核对，拒绝越权，页面清理两次均为零且保留活跃授权；过期、重复及回滚为专项用例"
+      "basis": "C15 双会话授权与期限核对，拒绝越权，页面清理两次均为零且保留活跃授权；过期、重复及回滚为专项用例",
+      "pruneRecoveryProof": "fayo-1149-device-prune.json"
     },
     {
       "id": "FD086",
@@ -7846,11 +7857,13 @@
     },
     {
       "id": "RT029",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-devices.json",
       "read": "已读取",
       "state": 1,
-      "basis": "C15 双会话授权与期限核对，拒绝越权，页面清理两次均为零且保留活跃授权；过期、重复及回滚为专项用例"
+      "basis": "C15 双会话授权与期限核对，拒绝越权，页面清理两次均为零且保留活跃授权；过期、重复及回滚为专项用例",
+      "pruneRecoveryProof": "fayo-1149-device-prune.json",
+      "signoff": "fayo-1149-signoff-24.json"
     },
     {
       "id": "RT030",
@@ -7866,21 +7879,27 @@
     },
     {
       "id": "RT032",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-market-close.json",
       "state": 1,
-      "basis": "C15 原页面证据及临时实例真实双角色 POST、拒绝和回读"
+      "basis": "C15 原页面证据及临时实例真实双角色 POST、拒绝和回读",
+      "pendingPermissionProof": "fayo-1149-pending-permissions.json",
+      "pendingPageProof": "fayo-1149-pending-fields.json",
+      "signoff": "fayo-1149-signoff-24.json"
     },
     {
       "id": "RT033",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-market-close.json",
       "read": "已读取",
       "state": 1,
       "basis": "C15 原页面证据及临时实例真实双角色 POST、拒绝和回读",
       "checks": [
         "GET 诊断与 POST 权限分开核验，见 access"
-      ]
+      ],
+      "pendingPermissionProof": "fayo-1149-pending-permissions.json",
+      "pendingPageProof": "fayo-1149-pending-fields.json",
+      "signoff": "fayo-1149-signoff-24.json"
     },
     {
       "id": "RT034",
