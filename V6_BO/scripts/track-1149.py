@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-69.json': '7a8f3cb5aa59683c02e4afdb03df136d00ca319aca407d5ace6e5eb4409db6d5',
     'fayo-1149-signoff-68.json': '6011454db4d79eff1e13cd609547bb5f957e2bf094b1b23f79fc9abf7bf47406',
     'fayo-1149-signoff-67.json': 'cbc4bde2d235eb1739beb2a6f8965ab5abd80a34406606811d33749b87ffd887',
     'fayo-1149-signoff-66.json': 'd5045ad1c0f38cc965254fb341446dae80b81bf2170b7972e874282fcd726790',
@@ -5628,6 +5629,23 @@ def build():
             if k=='MD13':item['basis']+=' 新轮18分钟仅见一次发布，5582 家均缺涨速，未验证连续达标。'
             if k=='MD15':item['basis']='东财首批失败，腾讯十批补回5582家，发布时15秒内2312家。待同名册连续核验及授权和独立性证据。'
             if k=='MD16':item['basis']='09:59:29 同名册5582家基础有效，接收已超时208，接收后超时3062，同时段有效2312。原始时点复算与双宽回放一致，待连续盘中重点及即时确认核验。'
+    capital116_file,capital116=receipt('capital-readout')
+    require([(v['width'],v['role'],v['requests']) for v in capital116['views']]==[
+        (1440,'edit',1),(1440,'view',0),(390,'edit',1),(390,'view',0)] and
+        capital116['negativeControl']=='canTrade=true rejected','资金研究权限或次数不符')
+    for v in capital116['views']:
+        if v['role']=='view':
+            require(v['restricted'] and 'fields' not in v,'观看身份取得资金研究')
+            continue
+        r=v['contract']
+        require(r['mode']==v['fields'][0]=='capital-policy-readout-v1' and r['researchOnly'] is True and
+                r['canNotify'] is False and r['canTrade'] is False and v['fields'][2:5]==['仅研究','禁止','禁止']
+                and [m['month'] for m in v['sources']]==['2025-03','2025-04']
+                and all(m['availableAt']<=r['asOf'] for m in v['sources'])
+                and '159915 · 2025-03 成交 5254497.96 万元 · 2025-04 成交 6684564.1 万元 · 环比 27.22%' in v['fields'],
+                '资金研究来源、权限与页面不一致')
+    for item in result:
+        if item['id'] in ('C18','FD096','FD097','FD098','FD099','FD100','RT067'):item['capitalReadoutProof']=capital116_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 781,
+  "signed": 787,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-69.json": "7a8f3cb5aa59683c02e4afdb03df136d00ca319aca407d5ace6e5eb4409db6d5",
     "fayo-1149-signoff-68.json": "6011454db4d79eff1e13cd609547bb5f957e2bf094b1b23f79fc9abf7bf47406",
     "fayo-1149-signoff-67.json": "cbc4bde2d235eb1739beb2a6f8965ab5abd80a34406606811d33749b87ffd887",
     "fayo-1149-signoff-66.json": "d5045ad1c0f38cc965254fb341446dae80b81bf2170b7972e874282fcd726790",
@@ -73,8 +74,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 781,
-    "候选完成": 179,
+    "正式签收": 787,
+    "候选完成": 173,
     "已完成开发、等待集成": 115,
     "已完成开发、等待交易时段验证": 14,
     "仍需实际开发": 76,
@@ -652,7 +653,7 @@
       ]
     }
   },
-  "candidateVerified": 179,
+  "candidateVerified": 173,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3829,7 +3830,8 @@
       "basis": "E43",
       "checks": [
         "同指数月报成交额已核，五分钟资金与净申赎不据此推算"
-      ]
+      ],
+      "capitalReadoutProof": "fayo-1149-capital-readout.json"
     },
     {
       "id": "C19",
@@ -6189,53 +6191,63 @@
     },
     {
       "id": "FD096",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C18": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "capitalReadoutProof": "fayo-1149-capital-readout.json",
+      "signoff": "fayo-1149-signoff-69.json"
     },
     {
       "id": "FD097",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C18": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "capitalReadoutProof": "fayo-1149-capital-readout.json",
+      "signoff": "fayo-1149-signoff-69.json"
     },
     {
       "id": "FD098",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C18": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "capitalReadoutProof": "fayo-1149-capital-readout.json",
+      "signoff": "fayo-1149-signoff-69.json"
     },
     {
       "id": "FD099",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C18": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "capitalReadoutProof": "fayo-1149-capital-readout.json",
+      "signoff": "fayo-1149-signoff-69.json"
     },
     {
       "id": "FD100",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C18": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "capitalReadoutProof": "fayo-1149-capital-readout.json",
+      "signoff": "fayo-1149-signoff-69.json"
     },
     {
       "id": "FD101",
@@ -8891,11 +8903,13 @@
     },
     {
       "id": "RT067",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
       "state": 1,
-      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
+      "capitalReadoutProof": "fayo-1149-capital-readout.json",
+      "signoff": "fayo-1149-signoff-69.json"
     },
     {
       "id": "RT068",

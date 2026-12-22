@@ -3760,11 +3760,11 @@ window.TIANSHU_CLUES = [
         editorRead(identity=>API.risk(identity)), editorRead(()=>API.review()),
         editorRead(()=>API.pushLog()), editorRead(()=>API.pushPrefs()),
         auth.then(r=>API.diagnostics(r.data?.identity)),auth,
-        API.auctionReview(),editorRead(()=>API.research.capitalPolicy()),editorRead(()=>API.research.news())])
+        API.auctionReview(),editorRead(()=>API.research.news())])
         .then(function(r){
           return { market: r[0], opportunities: r[1], holdings: r[2], risk: r[3],
             review: r[4], pushLog: r[5], pushPrefs: r[6], diagnostics: r[7], auth: r[8],
-            auction: r[9], capitalPolicy: r[10], news: r[11] };
+            auction: r[9], news: r[10] };
         });
     },
     /* ---- 写入口（mock 模拟；live 未核实前一律未接通，不假装成功） ---- */
@@ -4713,7 +4713,8 @@ var STOCKS = registry.stocks || [], STOCK_STATUS = registry.stockStatus || [], S
 var INDICES = _mkt.indices || [], SECTORS = _mkt.sectors || [], RADAR = _mkt.radar || [], FORMS = _mkt.forms || [];
 var DASH = _mkt.dashboard || { kpis: [], segs: [], funds: [], nav: [], bench: [], strats: [], statusRows: [] };
 var SENTIMENT = _mkt.sentiment || null, AUCTION = bootData(boot.auction, {}).auction || _mkt.auction || [];
-var BOOT_CAPITAL = bootData(boot.capitalPolicy, null), BOOT_NEWS = bootData(boot.news, null);
+var loadCapitalCard=null;
+var BOOT_NEWS = bootData(boot.news, null);
 var BOOT_PUSHLOG = bootData(boot.pushLog, {}), BOOT_AUTH = bootData(boot.auth, {});
 var POOLS = _opp.pools || (TIANSHU_CONFIG.mode==="live"?TianShuAPI.pools():[]);
 function homeIndices(){
@@ -4839,6 +4840,7 @@ function go(view,anchor,restoring){
   setSideDrawer(false);
   if(isLive()&&view==="account")readDevices();
   if(isLive()&&view==="review"&&!reviewSeq)loadReviewDay();
+  if(isLive()&&view==="opp")loadCapitalCard?.();
   if(isLive()&&view==="opp"&&curPool===0&&!restoring)renderPools();
   if(isLive()&&view==="stock"&&currentStock&&!$("#kTabs").dataset.loaded){$("#kTabs").dataset.loaded="1";drawKline()}
   var bb=$("#backBar");
@@ -7846,27 +7848,57 @@ document.addEventListener("click",async function(e){
       var st=card.querySelector(".stamp");
       if(st)st.textContent=AUCTION.length&&AUCTION[0].date?("竞价日 "+AUCTION[0].date):"竞价复盘 · 真实接口";
     }
-    if(cid==="C18"&&BOOT_CAPITAL){
-      var dl=card.querySelector("dl.kv");
-      if(dl){
-        var rows=[];
-        (function walk(o,prefix,depth){
-          if(rows.length>=8||depth>2||!o||typeof o!=="object")return;
-          Object.keys(o).forEach(function(k){
-            if(rows.length>=8||/token|secret|password|webhook/i.test(k))return;
-            var v=o[k],label=prefix?prefix+"."+k:k;
-            if(v==null)rows.push([label,"未知"]);
-            else if(typeof v!=="object")rows.push([label,String(v).slice(0,120)]);
-            else if(Array.isArray(v))rows.push([label,v.length+" 项"]);
-            else if(depth<2)walk(v,label,depth+1);
-          });
-        })(BOOT_CAPITAL,"",0);
-        if(rows.length)dl.innerHTML=rows.map(function(r){
-          return "<dt>"+esc(r[0])+"</dt><dd>"+esc(r[1])+"</dd>"}).join("")+
-          "<dt>交易 / 通知能力</dt><dd>researchOnly · 不发信号</dd>";
-      }
-      var stamp=card.querySelector(".stamp");
-      if(stamp)stamp.textContent="只读研究 · live";
+    if(cid==="C18"){
+      const dl=card.querySelector("dl.kv"),stamp=card.querySelector(".stamp"),note=card.querySelector("p.muted");
+      const editor=editorMenu();
+      dl?.replaceChildren();
+      if(stamp)stamp.textContent=editor?"待读取":"仅编辑可见";
+      if(note)note.textContent=editor?"进入机会池后核对资金研究。":"当前身份不能读取资金研究。";
+      if(!editor)return;
+      let busy=false,lastRead=0;
+      loadCapitalCard=async function(){
+        if(busy||!editorMenu()||!card.isConnected||Date.now()-lastRead<60000)return;
+        busy=true;
+        dl?.replaceChildren();
+        if(note)note.textContent="";
+        try{
+          if(stamp)stamp.textContent="读取中";
+          const [env,{monthlyFacts:etfFacts}]=await Promise.all([TianShuAPI.research.capitalPolicy(),import("/nova/etf-monthly-facts.mjs")]);
+          if(!card.isConnected||!editorMenu())return;
+          const reply=bootData(env,null),r=reply?.result;
+          const valid=reply?.ok===true&&r?.mode==="capital-policy-readout-v1"&&
+            r.researchOnly===true&&r.canNotify===false&&r.canTrade===false&&
+            Number.isSafeInteger(r.asOf)&&r.asOf>0&&r.asOf<=Date.now()&&Array.isArray(r.monthly)&&Array.isArray(r.windows);
+          const rows=[];
+          if(valid){
+            const time=t=>new Date(t+28800000).toISOString().slice(0,19).replace("T"," ")+" 北京时间";
+            rows.push(["研究模式",r.mode],["核对时间",time(r.asOf)],["用途","仅研究"],["通知","禁止"],["交易","禁止"]);
+            const latest=r.monthly.slice().sort((a,b)=>a.month.localeCompare(b.month)).slice(-2);
+            const changes=etfFacts({...r,monthly:latest});
+            if(changes.length){
+              for(const m of latest)rows.push(["深交所 "+m.month+" 入档",time(m.availableAt)]);
+              for(const line of changes)rows.push(["月度成交额",line]);
+            }else rows.push(["深交所月报","暂无可比的相邻月份"]);
+            rows.push(["五分钟成交窗口",r.windows.length?r.windows.length+" 条可查":"暂无可核实记录"]);
+          }
+          if(dl)dl.innerHTML=rows.map(([k,v])=>"<dt>"+esc(k)+"</dt><dd style='overflow-wrap:anywhere'>"+esc(v)+"</dd>").join("");
+          if(stamp)stamp.textContent=valid?"只读研究":"待核验";
+          if(note){
+            note.textContent=valid?"深交所月报仅反映二级市场成交额，原始发布时间未知，不能推断净申赎。":
+              "未取得有效的只读研究回执。";
+            if(valid){
+              const link=document.createElement("a");
+              link.href="/nova/index.html#/pulse/etf";link.textContent=" 查看来源与成交窗口";note.append(link);
+            }
+          }
+          if(valid)lastRead=Date.now();
+        }catch{
+          dl?.replaceChildren();
+          if(stamp)stamp.textContent="待核验";
+          if(note)note.textContent="资金研究读取失败，请重新进入机会池核对。";
+        }finally{busy=false}
+      };
+      if(card.closest(".view.active"))loadCapitalCard();
     }
     if(cid==="C19"&&BOOT_NEWS){
       var list=card.querySelector(".list");

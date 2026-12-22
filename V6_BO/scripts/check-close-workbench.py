@@ -19,7 +19,7 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def launch(directory, quotes, observations, breadth, port, financial=False, *, intraday=False, integrated=False, measure_wash=False, restored=False, radar_input=False, research_preflight=False, issuer_read=False, current_issuer=False):
+def launch(directory, quotes, observations, breadth, port, financial=False, *, intraday=False, integrated=False, measure_wash=False, restored=False, radar_input=False, research_preflight=False, issuer_read=False, current_issuer=False, background_archive=None):
     for name in ['public', 'src', 'config', 'scripts', 'strategies', 'server']:
         shutil.copytree(ROOT / name, directory / name)
     for source in [*ROOT.glob('*.js'), ROOT / 'package.json', ROOT / 'package-lock.json']:
@@ -52,6 +52,9 @@ def launch(directory, quotes, observations, breadth, port, financial=False, *, i
             env.pop(k,None)
         if intraday:
             env.pop('V6_ISOLATED_BOOT_SMOKE')
+    if background_archive is not None:
+        assert not intraday and not integrated and quotes is None
+        env['V6_BACKGROUND_EVIDENCE_DIR']=str(background_archive.resolve(strict=True))
     if integrated:
         env.pop('V6_ISOLATED_BOOT_SMOKE',None)
         (directory/'access.json').unlink()
