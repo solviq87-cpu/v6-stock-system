@@ -330,7 +330,7 @@ function dependencyPanel(ctx,code){
      const route=card?.routes.find(r=>r.path===row.route),field=card?.fields.find(f=>f.route===row.route&&f.field===row.field);
      const [label,...detail]=(route?.reason||'未读取').split(' · ');
      if(detail.length)reasons.add(detail.join(' · '));
-     const verdict=field?.empty?'暂无个人记录':field?.state==='ok'?'字段符合':field?.state||'未判定';
+     const verdict=field?.empty?'暂无个人记录':field?.state==='ok'?'字段符合':field?.state==='conflict'?'跨字段冲突，待核对':field?.state||'未判定';
      return h('p',{},id+' · '+label+' · '+verdict);
     }));
    if(row.field==='opportunityRadar.items[]'){
@@ -403,7 +403,7 @@ export function cardAuditPanel(ctx){
      card.facts.map(line=>h('p',{},line)),
      ['C06','C19','C40'].includes(card.cardId)?issuerNote(ctx.api,report.code,{day:report.date,snapshot:scanId}):null,
      card.routes.map(r=>h('p',{},r.path+' · '+r.reason)),
-     card.fields.map(f=>h('p',{},f.route+' · '+f.field+' · '+f.state+(f.empty?' · 暂无个人记录，不计实值':''))),
+     card.fields.map(f=>h('p',{},f.route+' · '+f.field+' · '+f.state+(f.state==='conflict'?' · 跨字段冲突，待核对':'')+(f.empty?' · 暂无个人记录，不计实值':''))),
      card.present?.length?h('p',{},'已见字段 '+card.present.join('、')):null,
      card.absent?.length?h('p',{},'未见字段 '+card.absent.join('、')):null));
    }

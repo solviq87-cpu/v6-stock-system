@@ -42,6 +42,7 @@ SIGNOFFS = {
     'fayo-1149-signoff-102.json': 'e6bf90ee37a0a8a159915c8fb4dbaa8ce5ea2c66be3c9d08141219ab78ec8672',
     'fayo-1149-signoff-103.json': 'dcbe4a2cc71d6b66eaa326f4cb963a5183ec98103110c559a2bf0cce8220b397',
     'fayo-1149-signoff-104.json': 'f5bb3aa045e00612c6c32dcfb1ef9f3b9da92b1e39e5e44c92ecf72d57233c4d',
+    'fayo-1149-signoff-105.json': '1ba6e529751c9203ce9068981d97f16f1c92d293c0738da2f98244cac549f37b',
     'fayo-1149-signoff-91.json': '001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17',
     'fayo-1149-signoff-87.json': 'a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245',
     'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
@@ -4901,6 +4902,22 @@ def build():
             entry['quarantineProof']=quarantine_file
         if entry['id']=='SYS13':
             entry.update(state=1,basis=batch100['items'][0]['finding'])
+    formula_file,formula=receipt('formula-conflict')
+    matrix_file,matrix171=receipt('formula-close')
+    _,previous171=receipt('close-increment')
+    _,batch105=receipt('signoff-105')
+    require(formula['date']=='2026-12-21' and formula['rz']+formula['rq']==formula['total']==2224161628372
+            and formula['controlledDeltaCNY']==100000000 and formula['notifications']==0
+            and [v['width'] for v in formula['views']]==[1440,390]
+            and all(c+' · 已读取 · 跨字段冲突' in v['blocked'] and '字段符合' not in v['blocked']
+                    and c+' · 已读取 · 字段符合' in v['recovered']
+                    for c in ['C01','C02','C17','C38'] for v in formula['views'])
+            and matrix171['pushCalls']==0 and matrix171['cards']==40
+            and all(matrix171[k]==previous171[k] for k in ('snapshot','breadthSha256','fields','routes','totals')),
+            '公式冲突隔离或单次收盘实值矩阵异常')
+    for entry in result:
+        if entry['id']=='MD26':
+            entry.update(state=1,basis=batch105['items'][0]['finding'],formulaProof=formula_file,formulaMatrix=matrix_file)
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())

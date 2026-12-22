@@ -147,12 +147,14 @@ test('原六条件生产者的扫描数、命中股数与信号数可不同，�
   const store = createV6MatchesSnapshotStore();
   const items = ['600000', '000001', '000002'].map(code => ({
     code, quoteSource: 'tencent', quoteAt: now - 2000, receivedAt: now - 1000,
-    hit: ['说明', { id: '2', text: '第二条' }]
+    hit: [{ id: '1', text: '第一条' }, { id: '2', text: '第二条' }]
   }));
-  assert.equal(store.publish({ board: 'all', asOf: now + 100, totalScanned: 4,
+  const scanInput={ board: 'all', asOf: now + 100, totalScanned: 4,
     items, evidence: { hotSectorsReady: true, scanCoverage: {
-      ...quantUniverse([], now).counts, receivedRows: 4, evaluated: 4, stockSnapshotAt: now }
-    } }).ok, true);
+      ...quantUniverse([], now).counts, receivedRows: 4, evaluated: 4, stockSnapshotAt: now, stockSnapshotVersion: 'e'.repeat(64) }
+    } };
+  assert.equal(store.publish({...scanInput,items:items.map(r=>({...r,hit:['说明',r.hit[1]]}))}).ok,false);
+  assert.equal(store.publish(scanInput).ok,true);
   const first = store.page({ limit: 2 }), last = store.page({ limit: 2, cursor: first.nextCursor });
   const full = store.page();
   const deep = p => consumeComplex52({ [route]: p }, ctx).rows.find(r => r.id === 'FD173');
@@ -166,7 +168,7 @@ test('原六条件生产者的扫描数、命中股数与信号数可不同，�
     assert.equal(validateFieldSet(p, [], ctx).ok, true);
     const fields = consumeRoute(p, route, ctx);
     assert.ok(!fields.some(r => r.state === 'invalid'));
-    assert.equal(fields.find(f => f.id === 'FD174').state, 'missing');
+    assert.equal(fields.find(f => f.id === 'FD174').state, 'ok');
     const card = verifyCardWithTier('C03', { [route]: p }, ctx);
     assert.equal(card.fieldStates.find(f => f.field === 'items[]' && f.route === route).state, 'ok');
     assert.equal(card.responseVerified, false);
@@ -174,7 +176,7 @@ test('原六条件生产者的扫描数、命中股数与信号数可不同，�
   for (const change of [{ totalSignals: 5 }, { totalStocks: 5 }, { offset: 1 },
     { scope: '' }, { liveCertified: true }, { hasMore: true }])
     assert.equal(deep({ ...full, ...change }).state, 'invalid', JSON.stringify(change));
-  assert.equal(deep({ ...full, snapshotDay: null }).state, 'undetermined');
+  assert.equal(deep({ ...full, snapshotDay: null }).state, 'invalid');
   assert.equal(deep({ ...first, totalSignals: 100000 }).state, 'invalid');
   assert.equal(deep({ ...first, nextCursor: 'stale' }).state, 'invalid');
   assert.notEqual(deep({ ...full, asOf: undefined }).state, 'consumed');
@@ -213,4 +215,20 @@ test('FD173 缺命中依据、空行计数矛盾与模拟包不作正向证据',
       assert.ok(r.fieldStates.filter(f => f.route === route).every(f => f.state === 'rejected'));
     }
   }
+});
+
+test('同包公式冲突不计符合，修正后恢复，保留原值与不相关字段',()=>{
+ for(const [cards,path,bad,good] of [
+  [['C07','C08','C09'],'holdings',{summary:{capital:100,market:50,positionPct:10,profit:0}},{summary:{capital:100,market:50,positionPct:50,profit:0}}],
+  [['C01','C02','C17','C38'],'state',{external:{items:{margin:{rzBalance:8,rqBalance:10,totalBalance:21}}}},{external:{items:{margin:{rzBalance:8,rqBalance:10,totalBalance:18}}}}],
+  [['C03'],'preseal',{preN:1,sealedN:3,preRate:50},{preN:1,sealedN:3,preRate:33.3}]
+ ])for(const id of cards){
+  const check=r=>verifyCardWithTier(id,{['/api/'+path]:{ok:true,...r}},{role:'edit'});
+  const original=structuredClone(bad),a=check(bad),b=check(good);
+  assert.deepEqual(bad,original);
+  assert.equal(a.fieldSummary.conflict,3,id);
+  assert.equal(a.fieldStates.filter(f=>f.state==='conflict').length,3);
+  assert.equal(a.fieldSummary.ok+3,b.fieldSummary.ok);
+  if(path==='holdings')assert.equal(a.fieldStates.find(f=>f.field==='summary.profit').state,'ok');
+ }
 });

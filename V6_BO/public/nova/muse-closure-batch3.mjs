@@ -63,6 +63,14 @@ export function fdCardCoverage() {
 
 /** 逐卡回包校验：payloadByRoute={route:payload}。缺回包=missing 不假成功，
  *  业务拒绝=rejected，字段异常=invalid，全部通过也只到 partial（真实性未验）。 */
+// Exact contract paths only. A mismatched formula does not tell us which
+// operand was wrong. Keep the raw response and isolate the related fields.
+const formulaFields = new Map([
+  ['positionPct=market/capital*100',['summary.positionPct','summary.market','summary.capital']],
+  ['totalBalance=rz+rq',['totalBalance','rzBalance','rqBalance'].map(k=>'external.items.margin.'+k)],
+  ['preRate=preN/sealedN*100',['preRate','sealedN','preN']]
+]);
+
 export function validateCardPayload(cardId, payloadByRoute = {}, ctx = {}, skippedRoutes = null) {
   const card = cardById.get(cardId);
   if (!card) return { cardId, state: 'unknown-card', fields: [], issues: ['卡片不存在'] };
@@ -95,6 +103,7 @@ export function validateCardPayload(cardId, payloadByRoute = {}, ctx = {}, skipp
       issues.push(`${route} 业务拒绝，不显正常`);
       continue;
     }
+    const first = fields.length;
     const setCheck = validateFieldSet(payload, routeSpecs, ctx);
     for (const i of setCheck.issues) issues.push(`${route} ${i.rule}: ${i.detail}`);
     for (const s of routeSpecs) {
@@ -132,11 +141,22 @@ export function validateCardPayload(cardId, payloadByRoute = {}, ctx = {}, skipp
       const v = validateFieldValue(s, getPath(payload, s.path), ctx);
       fields.push({ ...s, state: v.state, valid: v.valid, issues: v.issues });
     }
+    for (const issue of setCheck.issues) {
+      const affected = formulaFields.get(issue.rule);
+      if (!affected) continue;
+      for (const f of fields.slice(first)) {
+        if (f.state !== 'ok' || !affected.includes(f.path)) continue;
+        f.state = 'conflict';
+        f.valid = false;
+        f.issues = [issue.rule];
+      }
+    }
   }
   const count = st => fields.filter(f => f.state === st).length;
   const summary = { total: fields.length, ok: count('ok'), missing: count('missing'),
     invalid: count('invalid'), rejected: count('rejected'),
     stale: count('stale'), future: count('future') };
+  if (count('conflict')) summary.conflict = count('conflict');
   const state = summary.total === 0 ? 'no-field-bindings'
     : summary.rejected > 0 ? 'rejected'
     : summary.missing === summary.total ? 'missing'

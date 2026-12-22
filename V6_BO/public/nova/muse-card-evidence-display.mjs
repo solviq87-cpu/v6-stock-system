@@ -54,7 +54,7 @@ export function evidenceDisplay(cardId, payloadByRoute = {}, ctx = {}) {
     emptyFields: byState(counted, ['ok-empty']),
     undeterminedFields: byState(counted, ['undetermined']),
     invalidFields: byState(counted,
-      ['invalid', 'stale', 'future']),
+      ['invalid', 'stale', 'future', 'conflict']),
     rejectedFields: [
       ...byState(fields.filter(f => rejectedRoutes.has(f.route)),
         ['ok', 'ok-null', 'missing', 'invalid', 'rejected', 'stale', 'future']),
