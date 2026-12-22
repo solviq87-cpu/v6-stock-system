@@ -80,9 +80,9 @@
   "exclusiveCounts": {
     "正式签收": 799,
     "候选完成": 164,
-    "已完成开发、等待集成": 114,
+    "已完成开发、等待集成": 115,
     "已完成开发、等待交易时段验证": 12,
-    "仍需实际开发": 76,
+    "仍需实际开发": 75,
     "外部条件阻断": 64
   },
   "states": {
@@ -94,9 +94,9 @@
   },
   "counts": {
     "已完成开发及验证": 963,
-    "已完成开发、等待集成": 114,
+    "已完成开发、等待集成": 115,
     "已完成开发、等待交易时段验证": 12,
-    "仍需实际开发": 76,
+    "仍需实际开发": 75,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -113,6 +113,7 @@
         "FN111",
         "FN113",
         "FN114",
+        "FN116",
         "FD155",
         "FD156",
         "FD157",
@@ -154,7 +155,6 @@
         "FN095",
         "FN096",
         "FN101",
-        "FN116",
         "REVIEW09",
         "REVIEW11",
         "REVIEW12",
@@ -3868,6 +3868,7 @@
         "fayo-1149-shared-intake.json",
         "fayo-1149-shared-history.json"
       ],
+      "nativeEntryProof": "fayo-1149-native-entry.json",
       "turnoverRosterProof": "fayo-1149-turnover-roster.json",
       "historyPrecedenceProof": "fayo-1149-history-precedence.json"
     },
@@ -5188,8 +5189,9 @@
     {
       "id": "FN116",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "state": 2,
+      "basis": "C20 编辑双宽实入原生回放，900 根未复权日线核交易及 ST 状态，四体系 3600 条逐页查看与导出。均未判定，待首次可知时点、同日因子和 Python 原生证据正向集成。",
+      "nativeEntryProof": "fayo-1149-native-entry.json"
     },
     {
       "id": "FN117",
@@ -10781,6 +10783,7 @@
       "reviewProof": "fayo-1149-shadow-scope.json",
       "state": 2,
       "basis": "原代码完整待集成",
+      "nativeEntryProof": "fayo-1149-native-entry.json",
       "historyClockProof": "fayo-1149-history-observation-conflict.json"
     },
     {

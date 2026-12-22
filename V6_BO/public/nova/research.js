@@ -15,7 +15,7 @@ import {quoteCrossCheckPanel} from './market.js';
 import {renderManualLearning} from './operations.js';
 import {renderKlineLearning} from './kline-learning-view.js';
 import {researchCode,verifyLinkedStudy,readAutomatic,automaticSummary,onResearchRead,observationControls} from './automatic-research.js';
-import {appendResearchExtensions,referenceStrategyRoute} from './research-extensions.js';
+import {appendResearchExtensions,referenceStrategyRoute,nativeSignalPages} from './research-extensions.js';
 import {projectNewsEvents} from './event-research.mjs';
 import {renderEvolution} from './evolution-view.js';
 import {marketExpansionView} from './market-expansion-view.mjs';
@@ -167,7 +167,8 @@ function renderReport(result,ctx,includeRules=true){
     const systems={fourteen:'十四条件',bazi:'八字战法',gpt:'GPT策略',python:'Python策略'};
     el.append(box('原策略逐日覆盖','按证券和交易日计数。缺少当时可用的证据时保留未判定。',
       dataTable([['策略',s=>systems[s]],['已判定',s=>r.coverage?.[s]?.evaluated],['未判定',s=>r.coverage?.[s]?.unknown]],Object.keys(systems)),
-      facts([['历史输入指纹',r.dataFingerprint]])));
+      facts([['历史输入指纹',r.dataFingerprint]]),
+      ...arr(r.limitations).map(message=>n('p',message,'fy-note')),nativeSignalPages(r)));
   }
   if(r.mode==='adaptive-market-research'){
     const latest=r.latest;

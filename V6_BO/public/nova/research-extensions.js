@@ -265,6 +265,36 @@ export function legacyBacktest(ctx){
  queueMicrotask(()=>{if(!ctx.signal?.aborted&&generation===0)read.click();});return root;
 }
 export const referenceStrategyRoute='/api/reference-strategy-research';
+export function nativeSignalPages(result){
+ const signals=arr(result.signals),details=arr(result.details);
+ const names={fourteen:'十四条件',bazi:'八字战法',gpt:'GPT 策略',python:'Python 三轮'};
+ const rows=new Map(details.map(d=>[d.symbol+'/'+d.date,d.results]));
+ function reason(signal){
+  if(signal.verdict!=='unknown')return '—';
+  const r=rows.get(signal.symbol+'/'+signal.date)?.[signal.system];
+  if(r?.verdict!=='unknown')return '缺少对应明细';
+  if(r.reason)return r.reason;
+  const gaps=[...new Set([...arr(r.criticalMissing),...arr(r.insufficient),...arr(r.rejectedDataInputs)])];
+  if(gaps.length)return '缺少或拒用：'+gaps.join('、');
+  if(signal.system==='fourteen'&&Number.isInteger(r.known))
+   return '已知 '+r.known+' 项'+(r.exclusionPending?'，排除条件待核':'，证据未齐');
+  return r.nativeVerdict||'未提供原因';
+ }
+ const host=h('div',{class:'fy-stack','data-native-pages':''});
+ const size=100;
+ function show(start){
+  const end=Math.min(start+size,signals.length);
+  const prev=button('上一页',()=>show(start-size)),next=button('下一页',()=>show(end));
+  prev.disabled=start===0;next.disabled=end===signals.length;
+  host.replaceChildren(h('div',{class:'fy-toolbar'},prev,note(signals.length?
+   '第 '+(start+1)+'–'+end+' 条，共 '+signals.length+' 条':'无逐日记录'),next),
+   table([{label:'代码',value:x=>x.symbol},{label:'交易日',value:x=>x.date},{label:'体系',value:x=>names[x.system]||x.system},
+    {label:'结果',value:x=>({unknown:'未判定',pass:'命中',fail:'未命中'})[x.verdict]||'未判定'},
+    {label:'未判定依据',value:reason},{label:'原始归属',value:x=>x.provenance}],signals.slice(start,end)));
+ }
+ show(0);
+ return host;
+}
 function nativeReplay(ctx){
  const history=h('input',{type:'file',accept:'.json,application/json','aria-label':'原生逐日历史证据'}),snapshots=h('input',{type:'file',accept:'.json,application/json','aria-label':'同日因子与竞价快照'}),python=h('input',{type:'file',accept:'.json,application/json','aria-label':'Python原生执行证据'}),split=h('input',{type:'number',min:1,step:1,placeholder:'使用服务端默认划分','aria-label':'样本内外分割日序号'});
  const p=pane(ctx,'原生策略逐日回放','按股票与交易日自动读取 V6 历史，检查四套规则在当时可知的证据。');
@@ -274,7 +304,7 @@ function nativeReplay(ctx){
   if(data.automatic){const x=data.automatic;return section(x.name+' '+x.symbol,x.tradeDate+' · '+x.note,metric(x.observations.map(o=>[o.name,o.value+' '+o.unit])),note('正在积累具备当日接收凭据的历史序列。'));}
   const result=data.research;if(result?.mode!=='native-daily-research'||result.canTrade!==false)throw Error('原生逐日研究返回格式无效。');
   const coverage=result.coverage||{},names={fourteen:'十四条',bazi:'八字口诀',gpt:'GPT 五策略',python:'Python 三轮'};
-  return h('div',{class:'fy-stack'},metric(Object.entries(names).map(([key,label])=>[label+' · 已评价 / 未知',val(coverage[key]?.evaluated)+' / '+val(coverage[key]?.unknown)])),table([{label:'代码',value:x=>x.symbol},{label:'交易日',value:x=>x.date},{label:'体系',value:x=>names[x.system]||x.system},{label:'结果',value:x=>x.verdict},{label:'原始归属',value:x=>x.provenance}],arr(result.signals).slice(0,500)),evidence('历史评测账本',result.replay),h('ul',{},arr(result.limitations).map(x=>h('li',{},x))),button('导出全部逐日证据',()=>exportResult(result,'fayo-native-daily-research.json')));
+  return h('div',{class:'fy-stack'},metric(Object.entries(names).map(([key,label])=>[label+' · 已评价 / 未知',val(coverage[key]?.evaluated)+' / '+val(coverage[key]?.unknown)])),nativeSignalPages(result),evidence('历史评测账本',result.replay),h('ul',{},arr(result.limitations).map(x=>h('li',{},x))),button('导出全部逐日证据',()=>exportResult(result,'fayo-native-daily-research.json')));
  },{needEdit:true,kind:'primary'});return p.root;
 }
 // Match every displayed sector to the same frozen selection and observation.

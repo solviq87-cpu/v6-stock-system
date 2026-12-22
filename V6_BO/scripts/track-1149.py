@@ -4318,6 +4318,21 @@ def build():
     for item in result:
         if item['id'] in ('SYS08','SYS12'):
             item.update(state=1,basis='同名册5582股自然盘十批实测，积压下策略读取、排队、执行和风险专位已核。两宽原页面与本批同版。')
+    native_file,native127=receipt('native-entry')
+    require(native127['panelSHA256']=='da718a8444413b4cfbc37dd19d2ee13a0a35343c74b8e545e692c632bec6a6aa'
+            and len(set(native127['codes']))==10 and native127['notifications']==0 and native127['viewerEntry'] is False
+            and [v['width'] for v in native127['views']]==[1440,390]
+            and len({v['fingerprint'] for v in native127['views']})==1,'四体系原始日线或双宽身份不符')
+    for v in native127['views']:
+        require(v['barTiming']==dict(total=900,missingReceipt=900,visibleWithReceipt=0,unavailable=0)
+                and v['pages']==36 and v['exported']==3600 and '不能证明当时可执行' in v['warning']
+                and '排除条件待核' in v['first'] and '缺少原生Python三轮执行证据' in v['last']
+                and v['coverage']=={key:dict(evaluated=0,unknown=900) for key in ('fourteen','bazi','gpt','python')},
+                '历史时点、分母、未判定原因或完整导出不符')
+    for item in result:
+        if item['id'] in ('C20','FN116','SYS40'):item['nativeEntryProof']=native_file
+        if item['id']=='FN116':
+            item.update(state=2,basis='C20 编辑双宽实入原生回放，900 根未复权日线核交易及 ST 状态，四体系 3600 条逐页查看与导出。均未判定，待首次可知时点、同日因子和 Python 原生证据正向集成。')
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())

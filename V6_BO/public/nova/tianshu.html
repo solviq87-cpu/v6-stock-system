@@ -4041,7 +4041,7 @@ window.TIANSHU_CLUES = [
           liveGet(CFG.endpoints.refStrategyStats,"referenceStrategyStats()"),
           import("/nova/research-extensions.js"),import("/nova/close-scan-panel.mjs")
         ]).then(function(r){
-          var state=readSelection().market?.raw,ctx={state:state,role:state?.sessionRole};
+          var selection=readSelection(),state=selection.market?.raw,ctx={state:state,role:selection.stateRole};
           var panel=document.createElement("section"),parts=[];
           function section(title,draw){
             var h=document.createElement("h3");h.textContent=title;panel.append(h);
@@ -4809,7 +4809,7 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",appl
 var currentStock=STOCKS[homeIndices()[0]];
 function selectedResearch(){
   var input=$("#researchAccountId");
-  return {identity:BOOT_AUTH.identity,symbol:currentStock&&currentStock.code,closeBinding:currentStock?.binding,ruleCode:$("#ruleSymbol")?.value.trim(),market:_mkt,accountId:input?input.value.trim():"research"};
+  return {stateRole:currentReceipt?.authenticated===true?currentReceipt.sessionRole:null,identity:BOOT_AUTH.identity,symbol:currentStock&&currentStock.code,closeBinding:currentStock?.binding,ruleCode:$("#ruleSymbol")?.value.trim(),market:_mkt,accountId:input?input.value.trim():"research"};
 }
 TianShuAPI.bindResearchSelection(selectedResearch);
 // Invalidate displayed AND in-flight reads, including A → B → A while a request is pending.

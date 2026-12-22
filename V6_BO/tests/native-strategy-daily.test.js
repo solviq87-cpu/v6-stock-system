@@ -83,3 +83,15 @@ test('a malformed Python result is quarantined for its own security-day while th
  assert.match(v.python.reason,/Python评估器版本无效/);
  assert.equal(r.canTrade,false);
 });
+
+test('date-only replay separates declared post-close evidence and unavailable observations',()=>{
+ const input=structuredClone(history);
+ const bars=input.stocks[0].bars;
+ bars[0].firstKnownAt=dates[0]+'T15:01:00+08:00';
+ bars[1].receivedAt=dates[2]+'T15:01:00+08:00';
+ bars[2].knownAt=dates[2]+'T11:00:00+08:00';
+ const out=runNativeDaily(input,{splitDay:32});
+ assert.deepEqual(out.barTiming,{total:40,missingReceipt:37,visibleWithReceipt:1,unavailable:2});
+ assert.match(out.limitations.join(' '),/37 根日线缺少收盘后可知时点/);
+ assert.equal(out.canTrade,false);
+});
