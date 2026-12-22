@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-80.json': '248259788c3e3a5a18024a4966b37e9d73b6647239a3f3ef4246a10a21f7b3ad',
     'fayo-1149-signoff-79.json': 'f712831c3203e26889f03aca5f583f9e747d09d1744f2072f3d01b875cc7afdc',
     'fayo-1149-signoff-78.json': '6488eb66219cbd3ba40d519ef5c0b56fc904ff3cb54bbf5c902313cb3e4cbd85',
     'fayo-1149-signoff-77.json': '59d9894aea7e299ec6c62aa1bf058d920e9b36b87df4c873fa2985ab0d44c97d',
@@ -4490,6 +4491,39 @@ def build():
         if key in ('MD16','MD24','ACT13'):
             require(item['state']==3,'盘中原任务状态变化')
             item.update(state=1,proof=live_file,basis=live_review['findings'][key])
+    tail_file,closing=receipt('final-hour')
+    require(closing['live'] and closing['session']==['2026-12-22','afternoon-continuous-window']
+            and len(closing['rawSHA256'])==64 and closing['scans'] and
+            all(s['replay']['expiredGranted']==0 for s in closing['scans']),'尾盘原始发布凭证缺失')
+    radar_pair=closing['radarScreens'][0]
+    views=radar_pair['views']
+    require(radar_pair['matched'] and radar_pair['sameVersion'] and radar_pair['code']=='603712'
+            and [v['width'] for v in views]==[1440,390] and views[0]['lines']==views[1]['lines']
+            and views[0]['score']==views[1]['score'] and radar_pair['score'] is None
+            and '待核验' in views[0]['score'] and radar_pair['rules']
+            and all(v['visible'] and v['confirmed'] and v['code']==radar_pair['code']
+                    and closing['start']<=v['at']<=closing['end'] for v in views)
+            and all(any(rule['id'] in line and rule['source'] in line and rule['version'] in line
+                        for line in views[0]['lines']) for rule in radar_pair['rules'])
+            and any(r['code']==radar_pair['code'] and r['revision']==radar_pair['revision']
+                    and r['lastConfirmedAt']==radar_pair['lastConfirmedAt']
+                    and set(r['ruleIds'])=={rule['id'] for rule in radar_pair['rules']} for r in closing['publicRadar']),
+            '双宽雷达首见、版本、原始规则或缺分分态不一致')
+    versions={s['snapshotVersion'] for s in closing['scans']}
+    for group in closing['nominations']['byPublication']:
+        stats=group['counts']
+        require(group['version'] in versions and stats['nominated']==stats['admitted']+stats['withdrawn']+stats['pending']
+                and len(group['firstOnTimeReceipts'])<=group['unique'] and
+                all(x['baseAt']<=x['roundStarted']<=x['sent']<=x['received']<=x['checkedAt']
+                    and x['quoteAt']<=x['received'] and x['checkedAt']-x['quoteAt']<=15000
+                    for x in group['firstOnTimeReceipts']),'提名、实收、复核原钟不一致')
+    for item in result:
+        if item['id'] in ('R17','R22','MD14','MD15','MD16','MD30','MD36','FD182','FD200','FD229',
+                          'C18','C19','23.a','49.d','STR12','EV12'):
+            item['finalHourProof']=tail_file
+        if item['id']=='R22':
+            require(item['state']==2,'雷达双端原复核状态异常')
+            item.update(state=1,proof=tail_file,basis='603712 雷达双端真实打开依据和评分变化，公开信号版本、规则首见、报价时刻与来源相同。原分值缺失均显示待核验。')
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())
@@ -6165,6 +6199,9 @@ def build():
             item['basis']='14:33 触控真实 POST 50 行缺 50 条即时价。未用初筛价替代，待双端完整同批报价。'
         if item['id']=='FD209':
             item['basis']='桌面原重算超时，14:41 触控返回零行。不能据此验收即时字段，待双端实际入选股。'
+    for item in result:
+        if item['id'] in closing['remaining']:
+            item['basis']=closing['remaining'][item['id']]
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

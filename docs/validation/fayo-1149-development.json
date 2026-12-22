@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 820,
+  "signed": 821,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-80.json": "248259788c3e3a5a18024a4966b37e9d73b6647239a3f3ef4246a10a21f7b3ad",
     "fayo-1149-signoff-79.json": "f712831c3203e26889f03aca5f583f9e747d09d1744f2072f3d01b875cc7afdc",
     "fayo-1149-signoff-78.json": "6488eb66219cbd3ba40d519ef5c0b56fc904ff3cb54bbf5c902313cb3e4cbd85",
     "fayo-1149-signoff-77.json": "59d9894aea7e299ec6c62aa1bf058d920e9b36b87df4c873fa2985ab0d44c97d",
@@ -84,9 +85,9 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 820,
+    "正式签收": 821,
     "候选完成": 151,
-    "已完成开发、等待集成": 133,
+    "已完成开发、等待集成": 132,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 75,
     "外部条件阻断": 42
@@ -99,8 +100,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 971,
-    "已完成开发、等待集成": 133,
+    "已完成开发及验证": 972,
+    "已完成开发、等待集成": 132,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 75,
     "外部条件阻断": 42
@@ -206,7 +207,6 @@
         "RT082",
         "R16",
         "R19",
-        "R22",
         "R23",
         "REVIEW08",
         "MD25",
@@ -1428,7 +1428,8 @@
       "state": 5,
       "basis": "按公告原文及更正链核对首次可知时点，禁用抓取时点倒推。需公开原档、首次发布及撤回或更正样本。",
       "externalReviewProof": "fayo-1149-external-review.json",
-      "externalEvidence": []
+      "externalEvidence": [],
+      "finalHourProof": "fayo-1149-final-hour.json"
     },
     {
       "id": "23.b",
@@ -2313,7 +2314,8 @@
       "state": 5,
       "basis": "按真实首个合格信号或冻结日独立起算，缺价、停牌和未运行分列，日期仅为理论下限。需自然成熟的原信号、新闻对照或独立样本外档案，见计时表。",
       "externalReviewProof": "fayo-1149-external-review.json",
-      "externalEvidence": []
+      "externalEvidence": [],
+      "finalHourProof": "fayo-1149-final-hour.json"
     },
     {
       "id": "49.e",
@@ -3900,6 +3902,7 @@
       ],
       "externalReviewProof": "fayo-1149-external-review.json",
       "externalEvidence": [],
+      "finalHourProof": "fayo-1149-final-hour.json",
       "capitalReadoutProof": "fayo-1149-capital-readout.json"
     },
     {
@@ -3914,7 +3917,8 @@
       "basis": "按公告原文及更正链核对首次可知时点，禁用抓取时点倒推。需公开原档、首次发布及撤回或更正样本。",
       "issuerPeriodProof": "fayo-1149-issuer-period.json",
       "externalReviewProof": "fayo-1149-external-review.json",
-      "externalEvidence": []
+      "externalEvidence": [],
+      "finalHourProof": "fayo-1149-final-hour.json"
     },
     {
       "id": "C20",
@@ -7512,11 +7516,12 @@
         "C03": "missing"
       },
       "state": 3,
-      "basis": "10:40 桌面量化池六股 GET、整卡与快照同版核对。已验15秒边界，390整卡未取得有效报价证据。 11:00 触控六行中缺三条当前报价，未用原记录价替代。",
+      "basis": "触控读取 50 行，44 行缺即时价，桌面后续版范围不完整。保留此前 6 行有效凭证，不跨版凑满。",
       "checks": [
         "C03 missing"
       ],
       "closingWindowProof": "fayo-1149-closing-window.json",
+      "finalHourProof": "fayo-1149-final-hour.json",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
       "poolSessionProof": "fayo-1149-pool-session.json",
@@ -7725,11 +7730,12 @@
         "C03": "missing"
       },
       "state": 3,
-      "basis": "待自然盘中时效或同批报价",
+      "basis": "尾盘竞价池读取两宽均未获完整范围和实际入选行，保留未知。待有真实竞价候选及同批即时价。",
       "checks": [
         "C03 missing"
       ],
       "closingWindowProof": "fayo-1149-closing-window.json",
+      "finalHourProof": "fayo-1149-final-hour.json",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "liveContentionProof": "fayo-1149-live-pressure.json",
       "frozenBaseProof": "fayo-1149-frozen-base.json",
@@ -8045,11 +8051,12 @@
         "C03": "missing"
       },
       "state": 3,
-      "basis": "待自然盘中时效或同批报价",
+      "basis": "尾盘两宽均未获得盘中强势池完整范围和原生涨速入选行。不能据此判为零命中。",
       "checks": [
         "C03 missing"
       ],
       "closingWindowProof": "fayo-1149-closing-window.json",
+      "finalHourProof": "fayo-1149-final-hour.json",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "liveContentionProof": "fayo-1149-live-pressure.json",
       "frozenBaseProof": "fayo-1149-frozen-base.json",
@@ -9874,10 +9881,11 @@
       "id": "R17",
       "signed": false,
       "state": 3,
-      "basis": "在原状态回执中记录实际雷达信号及版本，出现正式候选后核因子分解。",
+      "basis": "真实两宽可追溯公开策略依据，但本轮公开版本均缺原模型评分。须实测提供逐因子原分的正式信号。",
       "externalReviewProof": "fayo-1149-external-review.json",
       "externalEvidence": [],
-      "closingWindowProof": "fayo-1149-closing-window.json"
+      "closingWindowProof": "fayo-1149-closing-window.json",
+      "finalHourProof": "fayo-1149-final-hour.json"
     },
     {
       "id": "R18",
@@ -9909,14 +9917,17 @@
     },
     {
       "id": "R22",
-      "signed": false,
-      "state": 2,
-      "basis": "复用两种权限页面和偏好回执，补同版本双端实际雷达操作。免实机。",
+      "signed": true,
+      "state": 1,
+      "basis": "603712 雷达双端真实打开依据和评分变化，公开信号版本、规则首见、报价时刻与来源相同。原分值缺失均显示待核验。",
       "externalReviewProof": "fayo-1149-external-review.json",
       "externalEvidence": [
         "fayo-1149-radar-settings.json",
         "fayo-1149-radar-access.json"
-      ]
+      ],
+      "finalHourProof": "fayo-1149-final-hour.json",
+      "proof": "fayo-1149-final-hour.json",
+      "signoff": "fayo-1149-signoff-80.json"
     },
     {
       "id": "R23",
@@ -10375,7 +10386,7 @@
       "id": "MD14",
       "signed": false,
       "state": 3,
-      "basis": "增量历史、缺页补采和去重已集成。5574 条原始历史回放仅补 3 页，重启后相同收盘快照。待自然盘中同一名册实测断档、补回和发布时效。",
+      "basis": "连续竞价未见同一东财分页在失败后修复且有新增入版股。全量备用救回不能充当同页增量修复。",
       "sharedHistoryProof": [
         "fayo-1149-shared-intake.json",
         "fayo-1149-shared-history.json"
@@ -10386,6 +10397,7 @@
       ],
       "cacheInheritanceProof": "fayo-1149-cache-inheritance.json",
       "closingWindowProof": "fayo-1149-closing-window.json",
+      "finalHourProof": "fayo-1149-final-hour.json",
       "partialDailyRecovery": [
         "fayo-1149-settle-recovery.json",
         "fayo-1149-settle-drawer.json"
@@ -10407,8 +10419,9 @@
         "补充02"
       ],
       "state": 3,
-      "basis": "10:40 主源失败、备源补回5582。10:50 主源熔断未派发，净救回未知。待独立性与授权核对。",
+      "basis": "14:20 东财真实派发失败，名册 5582 股由备用源补回。14:30 主源未发，净救回保留未知。待主备独立性和使用授权核对。",
       "closingWindowProof": "fayo-1149-closing-window.json",
+      "finalHourProof": "fayo-1149-final-hour.json",
       "openingRunProof": "fayo-1149-intraday-108.json",
       "publishedAgeProof": "fayo-1149-published-age.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
@@ -10425,6 +10438,7 @@
       "basis": "自然盘中同名册连续两轮各 5582 股，十分钟过期、名册外和冲突均为零。发布时 15 秒超时分别为 370+1486、410+2726，仅作诊断。双宽 C12 各核最近 68/68 股。新窗口公开雷达有规则的观察确认 39 条版本记录，逐条原报价年龄 2525–13623 毫秒。只签时效和归因，不签涨速、独立核源或交易准入。",
       "closingWindowProof": "fayo-1149-closing-window.json",
       "proof": "fayo-1149-closing-window.json",
+      "finalHourProof": "fayo-1149-final-hour.json",
       "openingRunProof": "fayo-1149-intraday-108.json",
       "publishedAgeProof": "fayo-1149-published-age.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
@@ -10606,6 +10620,7 @@
       "reviewProof": "fayo-1149-rank197.json",
       "state": 2,
       "basis": "沿用排名过期与跨段拒绝实证。自然盘中双宽 17 轮提名共1360股次定向复取，时点前进但缺原生涨速，全部待核。待即时信号准入正例。",
+      "finalHourProof": "fayo-1149-final-hour.json",
       "restoredMatchProof": "fayo-1149-restored-matches.json",
       "afternoonProof": "fayo-1149-afternoon-base.json",
       "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
@@ -11214,7 +11229,8 @@
       "state": 5,
       "basis": "按真实首个合格信号或冻结日独立起算，缺价、停牌和未运行分列，日期仅为理论下限。需自然成熟的原信号、新闻对照或独立样本外档案，见计时表。",
       "externalReviewProof": "fayo-1149-external-review.json",
-      "externalEvidence": []
+      "externalEvidence": [],
+      "finalHourProof": "fayo-1149-final-hour.json"
     },
     {
       "id": "STR13",
@@ -11330,7 +11346,8 @@
       "state": 5,
       "basis": "核免费交易所披露和已授权源，普通报价与本地提名不能充作逐事件原文。缺合法原始事件、封单和当日成分档，不购买服务。",
       "externalReviewProof": "fayo-1149-external-review.json",
-      "externalEvidence": []
+      "externalEvidence": [],
+      "finalHourProof": "fayo-1149-final-hour.json"
     },
     {
       "id": "EV13",
@@ -11888,9 +11905,10 @@
       "id": "MD36",
       "signed": false,
       "state": 1,
-      "basis": "14:02 起连续跨 14:10 扫描，双宽 C12 115/116 批无整轮双空。腾讯 6789 对最大 6958 毫秒，3843 对在 5–10 秒内且原钟推进，157 次重复、4 次乱序。保留此前缺轮，待事件到首个有效价及轮转逐票核对。",
+      "basis": "本次 2 个尾盘发布版实测公开提名轮转，逐股留首份合时收件。合时报价不等于来源事件，有快于 5 秒的实收对及重复原钟。待原始事件至首份有效报价完整对齐。",
       "proof": "fayo-1149-history-circuit.json",
       "closingWindowProof": "fayo-1149-closing-window.json",
+      "finalHourProof": "fayo-1149-final-hour.json",
       "openingRunProof": "fayo-1149-intraday-108.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
       "poolSessionProof": "fayo-1149-pool-session.json",
