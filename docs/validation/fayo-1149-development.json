@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 797,
+  "signed": 799,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-73.json": "f36e6bae7b6240bf4f6814bcfe7043bc470bc9cee2f74352baf1c0f29588c936",
     "fayo-1149-signoff-72.json": "a8804fc541a08fbb7c26508e2bd19d984fb734541f86ffb30dcb06db3974a1af",
     "fayo-1149-signoff-71.json": "6cf5b3c232dae0d80cbe6cdacc942d969f28766b3bdfee97c350f008d6b7b2d4",
     "fayo-1149-signoff-70.json": "62ca636168fa9aea4c04f205dbdd471c067b91ffbd3858d1b9ccfecdfd52352c",
@@ -77,10 +78,10 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 797,
+    "正式签收": 799,
     "候选完成": 164,
     "已完成开发、等待集成": 114,
-    "已完成开发、等待交易时段验证": 14,
+    "已完成开发、等待交易时段验证": 12,
     "仍需实际开发": 76,
     "外部条件阻断": 64
   },
@@ -92,9 +93,9 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 961,
+    "已完成开发及验证": 963,
     "已完成开发、等待集成": 114,
-    "已完成开发、等待交易时段验证": 14,
+    "已完成开发、等待交易时段验证": 12,
     "仍需实际开发": 76,
     "外部条件阻断": 64
   },
@@ -7356,13 +7357,14 @@
         "C03": "missing"
       },
       "state": 3,
-      "basis": "10:40 桌面量化池六股 GET、整卡与快照同版核对。已验15秒边界，390整卡未取得有效报价证据。",
+      "basis": "10:40 桌面量化池六股 GET、整卡与快照同版核对。已验15秒边界，390整卡未取得有效报价证据。 11:00 触控六行中缺三条当前报价，未用原记录价替代。",
       "checks": [
         "C03 missing"
       ],
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
-      "poolSessionProof": "fayo-1149-pool-session.json"
+      "poolSessionProof": "fayo-1149-pool-session.json",
+      "liveContentionProof": "fayo-1149-live-pressure.json"
     },
     {
       "id": "FD183",
@@ -7567,7 +7569,8 @@
       "checks": [
         "C03 missing"
       ],
-      "poolPriceSplitControl": "fayo-1149-pool-price-split.json"
+      "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
+      "liveContentionProof": "fayo-1149-live-pressure.json"
     },
     {
       "id": "FD201",
@@ -7881,7 +7884,8 @@
       "checks": [
         "C03 missing"
       ],
-      "poolPriceSplitControl": "fayo-1149-pool-price-split.json"
+      "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
+      "liveContentionProof": "fayo-1149-live-pressure.json"
     },
     {
       "id": "FD230",
@@ -10440,14 +10444,16 @@
     },
     {
       "id": "SYS08",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构9"
       ],
-      "state": 3,
-      "basis": "研究档案待读、工作线程和逐批时点已接入。历史过期门禁及隔离风险专位已验证，待同名册自然连续竞价有实际积压时复核扫描耗时、排队与饥饿。",
+      "state": 1,
+      "basis": "同名册5582股自然盘十批实测，积压下策略读取、排队、执行和风险专位已核。两宽原页面与本批同版。",
       "pressureProof": "fayo-1149-scan-pressure.json",
-      "openingRunProof": "fayo-1149-intraday-108.json"
+      "openingRunProof": "fayo-1149-intraday-108.json",
+      "liveContentionProof": "fayo-1149-live-pressure.json",
+      "signoff": "fayo-1149-signoff-73.json"
     },
     {
       "id": "SYS09",
@@ -10485,15 +10491,17 @@
     },
     {
       "id": "SYS12",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构9"
       ],
       "reviewProof": "fayo-1149-worker167.json",
-      "state": 3,
-      "basis": "研究档案待读、工作线程和逐批时点已接入。历史过期门禁及隔离风险专位已验证，待同名册自然连续竞价有实际积压时复核扫描耗时、排队与饥饿。",
+      "state": 1,
+      "basis": "同名册5582股自然盘十批实测，积压下策略读取、排队、执行和风险专位已核。两宽原页面与本批同版。",
       "pressureProof": "fayo-1149-scan-pressure.json",
-      "openingRunProof": "fayo-1149-intraday-108.json"
+      "openingRunProof": "fayo-1149-intraday-108.json",
+      "liveContentionProof": "fayo-1149-live-pressure.json",
+      "signoff": "fayo-1149-signoff-73.json"
     },
     {
       "id": "SYS13",
@@ -11563,10 +11571,11 @@
       "id": "MD36",
       "signed": false,
       "state": 3,
-      "basis": "调度调整后腾讯同股实收最长11061毫秒，仍超10秒，缺双源同名单空轮及轮转证据，不以相邻有效报价推断连续覆盖。",
+      "basis": "两源同名单66批窗口中有19轮均无有效报价，腾讯相邻最长12850毫秒。未达标。",
       "openingRunProof": "fayo-1149-intraday-108.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
-      "poolSessionProof": "fayo-1149-pool-session.json"
+      "poolSessionProof": "fayo-1149-pool-session.json",
+      "liveContentionProof": "fayo-1149-live-pressure.json"
     },
     {
       "id": "SYS50",

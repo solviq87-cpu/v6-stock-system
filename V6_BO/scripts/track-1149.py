@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-73.json': 'f36e6bae7b6240bf4f6814bcfe7043bc470bc9cee2f74352baf1c0f29588c936',
     'fayo-1149-signoff-72.json': 'a8804fc541a08fbb7c26508e2bd19d984fb734541f86ffb30dcb06db3974a1af',
     'fayo-1149-signoff-71.json': '6cf5b3c232dae0d80cbe6cdacc942d969f28766b3bdfee97c350f008d6b7b2d4',
     'fayo-1149-signoff-70.json': '62ca636168fa9aea4c04f205dbdd471c067b91ffbd3858d1b9ccfecdfd52352c',
@@ -4298,6 +4299,25 @@ def build():
         if item['id']=='REPORT05':
             item.update(state=1,scanReportProof=scan_sources,scanAuditProof=report_file,reportSHA256=report['reportSHA256'],
                         basis='四轮原名册与实际发布逐股复算，10:40 双宽产品回执一致。scan-coverage.csv 单列缺失、超时与策略覆盖未知。')
+    contention_file,live_pressure=receipt('live-pressure')
+    perf=live_pressure['pressure']
+    probe=live_pressure['version']['sample']
+    require(perf['withinBudget'] and perf['elapsedMs']==34084 and perf['maxWaitMs']==1
+            and perf['batches']==len(perf['samples'])==10 and perf['backlogged']==1
+            and probe['listings']['expected']==probe['listings']['covered']==5582
+            and live_pressure['gateReplay']==dict(rows=5582,blockedAtPublication=2514,blockedAtFirstStrategyRead=386)
+            and [p['width'] for p in live_pressure['pages']]==[1440,390]
+            and all(p['version']==probe['snapshotVersion'] for p in live_pressure['pages']),'盘中扫描压力证据不符')
+    busy,=[row for row in perf['samples'] if row['backlog']]
+    b=busy['receipt']
+    require(b['pressure']['waitingReads']==b['pressure']['activeResearch']==1
+            and b['strategyReadAt']-b['enqueuedAt']==8 and busy['waitMs']==0 and busy['workMs']==153
+            and sum(r['receipt']['returned'] for r in perf['samples'])==5582
+            and all(r['receipt']['pressure']['riskLimit']==1 and r['receipt']['screening']=='read'
+                    for r in perf['samples']),'缺积压、策略读取或风险专位')
+    for item in result:
+        if item['id'] in ('SYS08','SYS12'):
+            item.update(state=1,basis='同名册5582股自然盘十批实测，积压下策略读取、排队、执行和风险专位已核。两宽原页面与本批同版。')
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())
@@ -5759,6 +5779,12 @@ def build():
             if k=='FD182':item['basis']='10:40 桌面量化池六股 GET、整卡与快照同版核对。已验15秒边界，390整卡未取得有效报价证据。'
     require(rounds['overruns']['tencent']['maxMs']==11061>=rounds['peak']['timing']['receivedGapMs']['max']>10000,
             '重点股超时记录被覆盖')
+    for item in result:
+        if item['id'] in ('SYS08','SYS12','MD36','FD182','FD200','FD229'):
+            item['liveContentionProof']=contention_file
+        if item['id']=='MD36':
+            item['basis']=f"两源同名单{live_pressure['empty']['batches']}批窗口中有{live_pressure['empty']['count']}轮均无有效报价，腾讯相邻最长{live_pressure['overruns']['tencent']['maxMs']}毫秒。未达标。"
+        if item['id']=='FD182':item['basis']+=' 11:00 触控六行中缺三条当前报价，未用原记录价替代。'
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,
