@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-81.json': '75a3557565d9b360a720a5126fb734603c7a3e9ca9bb37d63fd12c8a6380df3e',
     'fayo-1149-signoff-80.json': '248259788c3e3a5a18024a4966b37e9d73b6647239a3f3ef4246a10a21f7b3ad',
     'fayo-1149-signoff-79.json': 'f712831c3203e26889f03aca5f583f9e747d09d1744f2072f3d01b875cc7afdc',
     'fayo-1149-signoff-78.json': '6488eb66219cbd3ba40d519ef5c0b56fc904ff3cb54bbf5c902313cb3e4cbd85',
@@ -4524,6 +4525,27 @@ def build():
         if item['id']=='R22':
             require(item['state']==2,'雷达双端原复核状态异常')
             item.update(state=1,proof=tail_file,basis='603712 雷达双端真实打开依据和评分变化，公开信号版本、规则首见、报价时刻与来源相同。原分值缺失均显示待核验。')
+    proxy_file,proxy=receipt('proxy-status')
+    require(proxy['disposable'] and not proxy['externalDelivery'] and proxy['interruption']==503
+            and proxy['readerReturnedToLogin'] and proxy['ownerRestored'] and proxy['rosterStable']
+            and proxy['screens']==[dict(width=1440,identity='编辑'),dict(width=390,identity='只读')],
+            '隔离网关双端登录、撤权或恢复不完整')
+    expected_reads=[dict(stage=stage,who=who,role=role,post=405,retry=200,masked=role=='edit',noStore=True)
+                    for stage in ('initial','revoked','restart')
+                    for who,role in [('anonymous',None),('reader','view' if stage=='initial' else None),('owner','edit')]]
+    require(proxy['observations']==expected_reads,'代理前后身份、脱敏或缓存策略不符')
+    change=proxy['change']
+    require(change['refused']==['anonymous','reader','revoked','noGrant','usedGrant']
+            and change['privateTransport']=='local-only' and change['settingsUI']=='只读口令已更新'
+            and change['newApproval']=='view' and all(change[k] for k in ('persistenceRollback',
+                'deviceSurvivedRestart','oldReaderInvalidated','oldPasswordDenied')),'改密回滚、页面重试或重新授权不符')
+    for item in result:
+        if item['id'] in ('RT036','RT028'):
+            require(item['state']==2,'设备路由原复核状态异常')
+            item.update(state=1,proof=proxy_file,basis=('隔离网关三身份撤权、拒绝与重启回读通过。' if item['id']=='RT036'
+                        else '写入失败回滚，实际设置页重新核验改密，旧设备失效，新口令重新审批通过。'))
+        if item['id'] in ('RT037','RT038','RT039'):
+            item['proxySupplement']=proxy_file
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())

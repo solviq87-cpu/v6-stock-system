@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 821,
+  "signed": 823,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-81.json": "75a3557565d9b360a720a5126fb734603c7a3e9ca9bb37d63fd12c8a6380df3e",
     "fayo-1149-signoff-80.json": "248259788c3e3a5a18024a4966b37e9d73b6647239a3f3ef4246a10a21f7b3ad",
     "fayo-1149-signoff-79.json": "f712831c3203e26889f03aca5f583f9e747d09d1744f2072f3d01b875cc7afdc",
     "fayo-1149-signoff-78.json": "6488eb66219cbd3ba40d519ef5c0b56fc904ff3cb54bbf5c902313cb3e4cbd85",
@@ -85,9 +86,9 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 821,
+    "正式签收": 823,
     "候选完成": 151,
-    "已完成开发、等待集成": 132,
+    "已完成开发、等待集成": 130,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 75,
     "外部条件阻断": 42
@@ -100,8 +101,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 972,
-    "已完成开发、等待集成": 132,
+    "已完成开发及验证": 974,
+    "已完成开发、等待集成": 130,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 75,
     "外部条件阻断": 42
@@ -353,10 +354,8 @@
     "11 系统稳定性、安全权限、备份恢复及部署": {
       "integration": [
         "RT027",
-        "RT028",
         "RT030",
         "RT031",
-        "RT036",
         "RT037",
         "RT038",
         "RT039",
@@ -8766,13 +8765,15 @@
     },
     {
       "id": "RT028",
-      "signed": false,
-      "state": 2,
-      "basis": "复用禁止外发的临时服务，按原接口逐项补跨会话、失效、异常与恢复。接口验收与实际送达分别处理。",
+      "signed": true,
+      "state": 1,
+      "basis": "写入失败回滚，实际设置页重新核验改密，旧设备失效，新口令重新审批通过。",
       "externalReviewProof": "fayo-1149-external-review.json",
       "externalEvidence": [
         "fayo-1149-recovery-access.json"
-      ]
+      ],
+      "proof": "fayo-1149-proxy-status.json",
+      "signoff": "fayo-1149-signoff-81.json"
     },
     {
       "id": "RT029",
@@ -8852,15 +8853,16 @@
     },
     {
       "id": "RT036",
-      "signed": false,
-      "proof": "fayo-1149-close-audit.json",
+      "signed": true,
+      "proof": "fayo-1149-proxy-status.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "已核两次启动、三身份和异常方法，继续补隔离代理转发下的权限回读。",
+      "state": 1,
+      "basis": "隔离网关三身份撤权、拒绝与重启回读通过。",
       "externalReviewProof": "fayo-1149-external-review.json",
       "externalEvidence": [
         "fayo-1149-lock-reads.json"
-      ]
+      ],
+      "signoff": "fayo-1149-signoff-81.json"
     },
     {
       "id": "RT037",
@@ -8870,7 +8872,8 @@
       "externalReviewProof": "fayo-1149-external-review.json",
       "externalEvidence": [
         "fayo-1149-recovery-access.json"
-      ]
+      ],
+      "proxySupplement": "fayo-1149-proxy-status.json"
     },
     {
       "id": "RT038",
@@ -8880,7 +8883,8 @@
       "externalReviewProof": "fayo-1149-external-review.json",
       "externalEvidence": [
         "fayo-1149-recovery-access.json"
-      ]
+      ],
+      "proxySupplement": "fayo-1149-proxy-status.json"
     },
     {
       "id": "RT039",
@@ -8890,7 +8894,8 @@
       "externalReviewProof": "fayo-1149-external-review.json",
       "externalEvidence": [
         "fayo-1149-recovery-access.json"
-      ]
+      ],
+      "proxySupplement": "fayo-1149-proxy-status.json"
     },
     {
       "id": "RT040",
