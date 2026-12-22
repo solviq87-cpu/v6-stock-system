@@ -400,6 +400,8 @@ def export(out, sha=None):
                     when='最早2026-12-23开市且出现合格触发，未触发则顺延'
                     if t['state']==3:
                         need=basis
+                if k not in external and t.get('reviewWindow'):
+                    when=t['reviewWindow']
                 yield [k,m['独立验收对象'],exclusive(k),group,m['复用分类'],basis,need,when,links(k) or m['代码或证据入口']]
         save('closure-remaining.csv','原编号|任务|状态|依赖或模块|原复用分类|已有进展与阻断|解除条件|最早复验（北京时间）|证据或入口',remaining_rows())
     def review_rows(keys):

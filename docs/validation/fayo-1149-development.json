@@ -1336,7 +1336,7 @@
       "id": "15.a",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "原台账留证（待集成复核） · 未逐条件验收 · 603960 两日共 288 根原生分钟记录。补同期同周期指数、板块和成员时效。五分钟记录不拆成一分钟。",
       "engineeringControls": "fayo-1149-path-controls.json"
     },
     {
@@ -1371,7 +1371,7 @@
       "id": "18.a",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "原台账留证（待集成复核） · 未逐条件验收 · 已有方向变化和两日池内开板次数。补同股触限、开板或解锁、反转和信号状态变更时序。",
       "engineeringControls": "fayo-1149-path-controls.json"
     },
     {
@@ -3825,7 +3825,8 @@
       "poolSessionProof": "fayo-1149-pool-session.json",
       "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
       "historyCircuitProof": "fayo-1149-history-circuit.json",
-      "sharedCircuitProof": "fayo-1149-shared-circuit.json"
+      "sharedCircuitProof": "fayo-1149-shared-circuit.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "C13",
@@ -6523,7 +6524,8 @@
       "valuationProof": [
         "fayo-1149-holding-valuation.json",
         "fayo-1149-holding-pending.json"
-      ]
+      ],
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD105",
@@ -6691,7 +6693,8 @@
       ],
       "poolsCoreProof": "fayo-1149-pools-core.json",
       "shortTimerProof": "fayo-1149-shortline-expiry.json",
-      "shortlineAccessProof": "fayo-1149-shortline-access.json"
+      "shortlineAccessProof": "fayo-1149-shortline-access.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD117",
@@ -7587,7 +7590,8 @@
       "quantGetProof": [
         "fayo-1149-quant186.json",
         "fayo-1149-pool-readout.json"
-      ]
+      ],
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD180",
@@ -7709,7 +7713,8 @@
       "proof": "fayo-1149-quant184.json",
       "state": 1,
       "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
-      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD188",
@@ -7718,7 +7723,8 @@
       "proof": "fayo-1149-quant184.json",
       "state": 1,
       "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
-      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD189",
@@ -7727,7 +7733,8 @@
       "proof": "fayo-1149-quant184.json",
       "state": 1,
       "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
-      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD190",
@@ -7736,7 +7743,8 @@
       "proof": "fayo-1149-quant184.json",
       "state": 1,
       "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
-      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD191",
@@ -7756,7 +7764,8 @@
       "proof": "fayo-1149-quant184.json",
       "state": 1,
       "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
-      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD193",
@@ -7765,7 +7774,8 @@
       "proof": "fayo-1149-quant184.json",
       "state": 1,
       "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
-      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD194",
@@ -7774,7 +7784,8 @@
       "proof": "fayo-1149-quant184.json",
       "state": 1,
       "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
-      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD195",
@@ -7783,7 +7794,8 @@
       "proof": "fayo-1149-quant184.json",
       "state": 1,
       "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
-      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD196",
@@ -7921,7 +7933,8 @@
       "proof": "fayo-1149-pool183.json",
       "state": 1,
       "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
-      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD206",
@@ -7930,7 +7943,8 @@
       "proof": "fayo-1149-pool183.json",
       "state": 1,
       "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
-      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD207",
@@ -7939,7 +7953,8 @@
       "proof": "fayo-1149-pool183.json",
       "state": 1,
       "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
-      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD208",
@@ -7948,7 +7963,8 @@
       "proof": "fayo-1149-pool183.json",
       "state": 1,
       "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
-      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD209",
@@ -7989,7 +8005,8 @@
       "proof": "fayo-1149-pool183.json",
       "state": 1,
       "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
-      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD213",
@@ -8804,7 +8821,8 @@
       "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
       "state": 1,
-      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "RT016",
@@ -9775,10 +9793,11 @@
       ],
       "reviewProof": "fayo-1149-scope221.json",
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "原台账留证（待集成复核） · 12月18日见 HANDOFF 十四条件批次。入池评分及原时点已接，缺真实动量批次待核。12月18日见 HANDOFF 竞价与动量延迟提交，撤换来源不写评分，缺档双宽观察，实盘待验。12月18日见 HANDOFF 动量名册撤换、补读中止和评分隔离，盘中待验。12月18日见 HANDOFF 板块空分修复与双宽度缺档复验，Muse冻结迁移 47 行 · 池已切换，只有涨停复盘返回可展示记录；22池实点 5 行",
       "poolExpiryProof": "fayo-1149-pool-expiry.json",
       "momentumSpeedControl": "fayo-1149-momentum-speed.json",
-      "capitalBoundaryProof": "fayo-1149-cap-boundaries.json"
+      "capitalBoundaryProof": "fayo-1149-cap-boundaries.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "POOL05",
@@ -9957,7 +9976,7 @@
       ],
       "reviewProof": "fayo-1149-wash185.json",
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "原台账留证（待集成复核） · Muse冻结迁移 63 行 · 池已切换，只有涨停复盘返回可展示记录；22池实点 21 行",
       "poolExpiryProof": "fayo-1149-pool-expiry.json",
       "washSectorControl": "fayo-1149-wash-sectors.json",
       "capitalBoundaryProof": "fayo-1149-cap-boundaries.json"
@@ -9984,7 +10003,8 @@
       "state": 2,
       "basis": "短线候选批次、原入选报价和有效期接入。双宽受控验证过期撤回。待真实盘中非空入选及同批逐股核对，未作实时认证。",
       "shortTimerProof": "fayo-1149-shortline-expiry.json",
-      "shortlineAccessProof": "fayo-1149-shortline-access.json"
+      "shortlineAccessProof": "fayo-1149-shortline-access.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "R01",
@@ -10305,7 +10325,8 @@
         "交付7"
       ],
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "remainingCondition": "汇总十二层调用入口、数据契约、复用分支与异常隔离结果，逐条定位未覆盖原编号。"
     },
     {
       "id": "REPORT02",
@@ -10419,8 +10440,9 @@
         "交付8"
       ],
       "state": 2,
-      "basis": "原代码完整待集成",
-      "exportIntegrityProof": "fayo-1149-export-integrity.json"
+      "basis": "原台账留证（待集成复核） · 阶段记录 各卡整改及复验列",
+      "exportIntegrityProof": "fayo-1149-export-integrity.json",
+      "remainingCondition": "对本提交导出的未签收编号、状态、阻断、复验路径和证据链接做独立核对，不合并跨版本结果。"
     },
     {
       "id": "REPORT14",
@@ -10439,7 +10461,8 @@
         "补充01"
       ],
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原台账留证（待集成复核） · 12/18 逐源核验。原 source-review 126 ID 合并权限、用途、实际回执及缺口。26 条有关联资料，其中 3 条另端点、1 条条款。无新增供应商授权。 实测数据来源；尚缺逐源许可凭据。复核iFinD实为独立四字段单票校验适配，非异动接口。126登记中静态具名适配26、仅通用1、候选96、手工3。未申请试用。 12/18 盘后 #1148 AShareAPI。仅按公开条款核免费匿名自用历史样本，不授生产和分发。",
+      "remainingCondition": "逐路对照 126-sources.csv 与供应商原条款，注明允许场景、额度、留存和再分发限制，未明不启用。"
     },
     {
       "id": "MD02",
@@ -10448,7 +10471,8 @@
         "补充01"
       ],
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原台账留证（待集成复核） · 12/18 同刻补齐批。东财批量和分页遇 f13 显式错市场拒收。北交所与深市仍依赖名册区分。 12/18 逐源核验。三所 22 份原档独立比对，5583 剔除科创存托凭证 1，A 股 5582。双向差集、重复和无效均 0。实际停牌和退市总量待独立核对。 12月18日见 HANDOFF 动量名册撤换、补读中止和评分隔离，盘中待验。red234b/g235 备用失败仍按原名册过滤，arch236log 5581留档全过期。2379e37，盘后名册 5581；red186 同花顺缺标误首板、断板误连续，修后 green186 38项。不改变原策略，备用源真实连续数据待验。 12/18 盘后 #1148 AShareAPI。沪深各一票三日六行，单票未带身份不采用。 12/18 #1148 深交所核对。原 22 份交易所档案复核 5582 个成员与收盘报价全等，原序列无重复或无效代码。并非盘中时效验收。",
+      "remainingCondition": "按交易所、证券类型抽取同日原报文，核实际字段、单位、证券身份和不支持的范围。"
     },
     {
       "id": "MD03",
@@ -10458,8 +10482,9 @@
       ],
       "reviewProof": "fayo-1149-transport-clocks.json",
       "state": 2,
-      "basis": "原代码完整待集成",
-      "historyCircuitProof": "fayo-1149-history-circuit.json"
+      "basis": "原台账留证（待集成复核） · 本批不增签，保留原判据。",
+      "historyCircuitProof": "fayo-1149-history-circuit.json",
+      "remainingCondition": "按源保留请求起止、退避、成功及连续失败计数，按同一采集窗口复算频率和成功率。"
     },
     {
       "id": "MD04",
@@ -10516,7 +10541,9 @@
       "frozenConflictProof": "fayo-1149-frozen-conflicts.json",
       "afternoonProof": "fayo-1149-afternoon-base.json",
       "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
-      "focusOrderProof": "fayo-1149-focus-order.json"
+      "focusOrderProof": "fayo-1149-focus-order.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延",
+      "remainingCondition": "取自然主源失败与备用返回的同股两次原报价，核切换、恢复时均未覆盖更新版本。"
     },
     {
       "id": "MD08",
@@ -10528,7 +10555,8 @@
       "focusProof": "fayo-1149-focus-comparison.json",
       "state": 2,
       "basis": "600519 腾讯和新浪同刻同价，东财 302 已拒。上游独立性未认证，不放行策略。",
-      "flowConflictProof": "fayo-1149-close-flow-conflict.json"
+      "flowConflictProof": "fayo-1149-close-flow-conflict.json",
+      "remainingCondition": "追溯主源与校验源的原始上游，排除同源转发，按同股同刻最小报价单位核价并保留冲突。"
     },
     {
       "id": "MD09",
@@ -10626,7 +10654,8 @@
       "afternoonProof": "fayo-1149-afternoon-base.json",
       "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
       "focusOrderProof": "fayo-1149-focus-order.json",
-      "historyCircuitProof": "fayo-1149-history-circuit.json"
+      "historyCircuitProof": "fayo-1149-history-circuit.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "MD14",
@@ -10698,7 +10727,8 @@
       "id": "MD17",
       "signed": false,
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "remainingCondition": "从原条款明确允许的免费渠道选缺失字段，按原采集限额留小样本，对照原接口验证单位和延迟。"
     },
     {
       "id": "MD18",
@@ -10722,7 +10752,8 @@
         "fayo-1149-close-order.json",
         "fayo-1149-close-order-pages.json"
       ],
-      "historyPrecedenceProof": "fayo-1149-history-precedence.json"
+      "historyPrecedenceProof": "fayo-1149-history-precedence.json",
+      "remainingCondition": "逐股比对交易日历与已有日线，先分离停牌和未上市日，仅在来源限制解除后补缺页，复扫比较实评分母。"
     },
     {
       "id": "MD19",
@@ -10796,7 +10827,8 @@
       "state": 2,
       "basis": "北交所 360 只独立复算，350 相符、10 差异保留。盘前双端与市场总览一致。沪市名册无流通股本，盘中分母变化待核。",
       "capitalReviewProof": "fayo-1149-bse-turnover.json",
-      "turnoverRolloverProof": "fayo-1149-turnover-rollover.json"
+      "turnoverRolloverProof": "fayo-1149-turnover-rollover.json",
+      "remainingCondition": "同股匹配行情日有效流通股本及当时已知时间，按成交股数复算换手率，核对策略边界两侧。"
     },
     {
       "id": "MD24",
@@ -10819,8 +10851,9 @@
       ],
       "reviewProof": "fayo-1149-sector-links.json",
       "state": 2,
-      "basis": "原代码完整待集成",
-      "washSectorControl": "fayo-1149-wash-sectors.json"
+      "basis": "原台账留证（待集成复核） · g229 主线个股资金缺失不作完整合计。b388409，四指数已过期",
+      "washSectorControl": "fayo-1149-wash-sectors.json",
+      "remainingCondition": "同一交易日保存行业成分、指数与涨停池原件，对照 C17、C38 和复盘页的代码、分母及时间。"
     },
     {
       "id": "MD26",
@@ -10877,7 +10910,9 @@
       "restoredMatchProof": "fayo-1149-restored-matches.json",
       "afternoonProof": "fayo-1149-afternoon-base.json",
       "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
-      "focusOrderProof": "fayo-1149-focus-order.json"
+      "focusOrderProof": "fayo-1149-focus-order.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延",
+      "remainingCondition": "跨过原报价 10 分钟和午休边界，核排名和初筛撤回，再核定向复取至发布不超过 15 秒。"
     },
     {
       "id": "MD31",
@@ -10911,7 +10946,8 @@
       ],
       "proof": "fayo-1149-calendar-boundaries.json",
       "state": 1,
-      "basis": "受控时钟重放交易日、午休、收盘、跨周末和国庆前后，覆盖外的五条历史记录保留。非实时"
+      "basis": "受控时钟重放交易日、午休、收盘、跨周末和国庆前后，覆盖外的五条历史记录保留。非实时",
+      "reviewWindow": "2026-12-23 零时、盘前及开盘取证，休市分支另需真实休市窗口"
     },
     {
       "id": "SYS02",
@@ -10921,7 +10957,8 @@
       ],
       "proof": "fayo-1149-candidate-window.json",
       "state": 1,
-      "basis": "启动、定时及手动重建统一限制交接时段，旧日回执、延迟探测及排队结果不能写回，休市按原批次读回。真实历史加受控边界，盘中另验。"
+      "basis": "启动、定时及手动重建统一限制交接时段，旧日回执、延迟探测及排队结果不能写回，休市按原批次读回。真实历史加受控边界，盘中另验。",
+      "reviewWindow": "2026-12-23 零时、盘前及开盘取证，休市分支另需真实休市窗口"
     },
     {
       "id": "SYS03",
@@ -10965,7 +11002,8 @@
       ],
       "reviewProof": "fayo-1149-rule224.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原台账留证（待集成复核） · 隔离工程证据 · sys81tap 29/32/34 冻结得分、迟到特征和修改标签，不代表全部风险或外发已追溯。",
+      "remainingCondition": "同一信号记录原报价、规则版本、命中与排除、风险判据及通知决策，核对只读复查可重现原判断。"
     },
     {
       "id": "SYS07",
@@ -11011,19 +11049,22 @@
       ],
       "reviewProof": "fayo-1149-queue168.json",
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "原台账留证（待集成复核） · 隔离工程证据 · sys81tap 50/55/115/162 重启保留退化警告与试验记录、拒绝重扣、恢复部分成交。全队列仍待验。",
       "detachedResearchProof": "fayo-1149-detached-research.json",
       "partialDailyRecovery": [
         "fayo-1149-settle-recovery.json",
         "fayo-1149-settle-drawer.json"
-      ]
+      ],
+      "remainingCondition": "在研究队列提交和落盘之间中断隔离进程，重启后核任务游标、未决记录和幂等键，查漏做与重做。"
     },
     {
       "id": "SYS11",
       "signed": false,
       "state": 4,
       "basis": "307 原号",
-      "detachedResearchProof": "fayo-1149-detached-research.json"
+      "detachedResearchProof": "fayo-1149-detached-research.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延",
+      "remainingCondition": "隔离实例关闭两个浏览器，按自然周期核后台扫描、跟踪与复盘落盘，再开双端核版本与时间。"
     },
     {
       "id": "SYS12",
@@ -11063,7 +11104,8 @@
         "架构10"
       ],
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原台账留证（待集成复核） · sys60red 原风险子任务拒绝被当作正常返回。9组定时回调改为等待全部结束，异常留痕，下轮恢复。guard63 保持15分钟超时告警且不提前解锁。剩通知失败、资源与长期阻塞实测。 bf2700c 全量发现原历史绑定不可变。已还原原始runtime-trace并移至调度调用处捕获，见sys73tap。",
+      "remainingCondition": "隔离注入通知失败、队列积压与资源不足，查本地告警、退避和恢复，禁止外发。"
     },
     {
       "id": "SYS15",
@@ -11081,7 +11123,7 @@
       ],
       "reviewProof": "fayo-1149-workspace173.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原台账留证（待集成复核） · sys94log 真实扫描投影2条7983B。研究链全量哈希校验2000条技术样本中位200.06ms，2001拒绝，损坏旧档被拒。"
     },
     {
       "id": "SYS17",
@@ -11151,20 +11193,23 @@
         "fayo-1149-settle-recovery.json",
         "fayo-1149-settle-drawer.json"
       ],
-      "watchRecoveryProof": "fayo-1149-watch-recovery.json"
+      "watchRecoveryProof": "fayo-1149-watch-recovery.json",
+      "remainingCondition": "在可安全断电的隔离设备分写入阶段验证，重启核各存储日志、原件摘要和业务回读，进程中断单列。"
     },
     {
       "id": "SYS23",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原台账留证（待集成复核） · 12/18 7423897 后续批。窗口关闭不占键，写盘跨时回滚，报价和账户归属未知不重置。未实发。 网关受理、未知及撤销重启无重发，缺真实收件及多端，见 real25、recover25b、function-integration-notification-recovery.test.js",
+      "remainingCondition": "由隔离实例恢复通知队列，核收件身份、幂等键、重启前后未决补偿和重复抑制，禁止真实发送。"
     },
     {
       "id": "SYS24",
       "signed": false,
       "state": 2,
       "basis": "冻结页双宽已接服务端先核受理再分页。隔离样本区分拒绝、失败、超时与受理。无真实单条计划通知或设备实收凭据，未签。",
-      "receiptWindowProof": "fayo-1149-accepted-window.json"
+      "receiptWindowProof": "fayo-1149-accepted-window.json",
+      "remainingCondition": "按同一流水号对账网关受理、失败、未知与接收端原始回执，缺实收只记未知。外发须另获授权。"
     },
     {
       "id": "SYS25",
@@ -11233,7 +11278,8 @@
       "externalEvidence": [
         "fayo-1149-state-soak.json"
       ],
-      "sharedCircuitProof": "fayo-1149-shared-circuit.json"
+      "sharedCircuitProof": "fayo-1149-shared-circuit.json",
+      "remainingCondition": "跨交易窗口记录网络、存储、缓存、队列和历史目录增量，对照故障前后延迟及恢复时间。"
     },
     {
       "id": "SYS32",
@@ -11327,25 +11373,27 @@
       "signed": false,
       "reviewProof": "fayo-1149-shadow-scope.json",
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "原台账留证（待集成复核） · 隔离工程证据 · red83/84 复现收盘后才公开的因子仍在嵌套日线，green83 43/44 服务与浏览器修复，green84 严格研究分支修复。sys81tap 58/65 预注册封存。",
       "nativeEntryProof": "fayo-1149-native-entry.json",
-      "historyClockProof": "fayo-1149-history-observation-conflict.json"
+      "historyClockProof": "fayo-1149-history-observation-conflict.json",
+      "remainingCondition": "逐笔比对冻结规则、样本原件、首次可知时间和注册时点，事后补入的样本不得用于事前验证。"
     },
     {
       "id": "SYS41",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原台账留证（待集成复核） · def154green 原模拟账本两类集中度情景与凭据校验，def155log 390/1440 C09 两账户空仓、组合未知。"
     },
     {
       "id": "SYS42",
       "signed": false,
       "reviewProof": "fayo-1149-match-pages.json",
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "原台账留证（待集成复核） · 隔离工程证据 · red82 迟到扫描和旧行情覆盖，match82tap 42项通过。仅量化六条件，未扩大为全策略。",
       "quarantineProof": "fayo-1149-scan-quarantine.json",
       "partialCloseInvalidation": "fayo-1149-close-inplace.json",
-      "restoredMatchProof": "fayo-1149-restored-matches.json"
+      "restoredMatchProof": "fayo-1149-restored-matches.json",
+      "remainingCondition": "跨日逐页核多策略原始命中、去重键与分母，旧游标跨快照必须拒绝，刷新从新批第一页开始。"
     },
     {
       "id": "SYS43",
@@ -11359,7 +11407,7 @@
       "id": "SYS44",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原台账留证（待集成复核） · bo149.csv 按BO原清单4354行对dev e59f7a0和13873c3。dev一致1361，同名差异309，缺2684，含历史2349、生成289、敏感14、根目录旧脚本32。"
     },
     {
       "id": "SYS45",
@@ -11383,7 +11431,8 @@
       "state": 2,
       "basis": "用户豁免手机实机。补双端实际操作汇总和私有 HTTPS 可达性与费用边界，明确未经实体 iOS 验证。",
       "externalReviewProof": "fayo-1149-external-review.json",
-      "externalEvidence": []
+      "externalEvidence": [],
+      "remainingCondition": "用私有 HTTPS 入口核移动窄屏登录、刷新、权限和重连，保存零新增费用依据，单列实机豁免范围。"
     },
     {
       "id": "SYS48",
@@ -11397,14 +11446,14 @@
       "id": "SYS49",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原台账留证（待集成复核） · full183 921be57 L01失败已修，full185 L17超时；L17197隔离重跑2/2，负载根因未闭合 本批不增签，保留原判据。"
     },
     {
       "id": "STR01",
       "signed": false,
       "reviewProof": "fayo-1149-groups226.json",
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "原台账留证（待集成复核） · 12/18 行业批次。000586 原 14 条收盘复算可判 8 条独算一致，未判 6 条，无历史命中推断。腾讯前复权 ind53log，独立Decimal复核次根收盘涨幅≥5%标签，156对中分歧0。尚未覆盖全部规则筛选。",
       "retainedRulesProof": "fayo-1149-retained-rules.json",
       "sameDayRuleEvidence": "fayo-1149-session-rules.json",
       "partialVolumeEvidence": [
@@ -11419,7 +11468,7 @@
       "id": "STR02",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "原台账留证（待集成复核） · 腾讯前复权 ind53log，4股各39对相邻日线，87上涨，中位数+0.223%。非入选后收益，持有期待验。",
       "rawPriceWindowProof": "fayo-1149-review-price-windows.json",
       "isolatedDistributionProof": "fayo-1149-review-entry.json",
       "pickJournalProof": "fayo-1149-pick-journal.json",
@@ -11429,7 +11478,7 @@
       "id": "STR03",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "原台账留证（待集成复核） · 隔离工程证据 · pit84 51/52 逐日分组回撤、green83 113 连续跌停与未平仓损失，未验真实收益。",
       "historicalScanCoverageOnly": "fayo-1149-holding-history.json"
     },
     {
@@ -11450,14 +11499,14 @@
       "id": "STR06",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原台账留证（待集成复核） · 隔离工程证据 · green83 112/113/117 成本冲击与不可成交约束、执行复权口径；sys81tap 111/170 T+1与费用。"
     },
     {
       "id": "STR07",
       "signed": false,
       "reviewProof": "fayo-1149-sample154.json",
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "原台账留证（待集成复核） · 腾讯前复权 ind53log，156对仅39个信号日，4次达标全属000586，不能假设独立或外推。待扩大样本及分组估计。",
       "pickJournalProof": "fayo-1149-pick-journal.json",
       "historicalScanCoverageOnly": "fayo-1149-holding-history.json"
     },
@@ -11465,7 +11514,7 @@
       "id": "STR08",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "原台账留证（待集成复核） · g230/g231/g232 计划资金截止原报价，拒绝错股、盘后回填及未完成当日。ui225 双屏实点一句话选股五日资金与评分筛选。12/17候选及趋势空档未判定。red221 错股与冲突，g221/g222/g223/g225 校验原字段和证据。red219 错股资金误命中。复用 verifiedRows 核日期、单位、来源和报价前可知性，g220 111 项工程回归。待自然盘中核验。r214 雷达撤回后窗口偏移等6项失败，g215 误拒未来尾行前有效历史。修复后 g216 雷达281项通过。st56red/obs58red/rt59red 已复现过期、转换丢失声明、市场路由未弃权。复用36规则证据检查，晚到、错股、撤回不可参与。st59green 含两臂弃权测试。未完成历史财报版本、其余策略及全量时间穿越核验。 red212 快照首次可知晚于报价1毫秒仍产量比2。复用 marketEvidenceAdverse，拦截晚到或撤回的整份快照与单行。g212、g213 及 green213 双屏归档复核，非盘中签收。",
       "historyClockProof": "fayo-1149-history-observation-conflict.json",
       "openingLimitProof": "fayo-1149-opening-receipts.json"
     },
@@ -11480,7 +11529,7 @@
       "id": "STR10",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原台账留证（待集成复核） · 隔离工程证据 · sys81tap 53/55/58/65 被拒试验消耗留出集，预注册后权重锁定，真实调参审计未签。"
     },
     {
       "id": "STR11",
@@ -11503,7 +11552,7 @@
       "id": "STR13",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原台账留证（待集成复核） · 隔离工程证据 · sys81tap 46–51 影子衰减、冷却与恢复，无正式自动晋级。"
     },
     {
       "id": "EV01",
@@ -11550,14 +11599,15 @@
       "id": "EV04",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "原台账留证（待集成复核） · 独立 Decimal 复算两股动量和均线，两股各1项命中、14项排除、2项证据不足，对照两宽度一致。ind91log 仅覆盖两股17项研究形态。",
       "turnoverRosterProof": "fayo-1149-turnover-roster.json"
     },
     {
       "id": "EV05",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原台账留证（待集成复核） · hold17b",
+      "remainingCondition": "风险提示逐笔反查原始报价、来源、计算时钟和策略版本，触发阈值两侧复算并核展示。"
     },
     {
       "id": "EV06",
@@ -11568,7 +11618,8 @@
         "fayo-1149-chart-marks.json",
         "fayo-1149-chart-retry.json"
       ],
-      "volumeReadoutProof": "fayo-1149-volume-readout.json"
+      "volumeReadoutProof": "fayo-1149-volume-readout.json",
+      "remainingCondition": "按复盘截点导出原行，逐值核对图表、结论与复权基准，撤回后到数据再比较差异。"
     },
     {
       "id": "EV07",
@@ -11608,7 +11659,7 @@
       "id": "EV11",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原台账留证（待集成复核） · ev114log C12缺入口，补接后ev115fixed 双宽度检索C12。12/17盘后同名册5581，原条件2993候选均接收时超时，发布合格0、命中未知。proof114log独立重算。"
     },
     {
       "id": "EV12",
@@ -11639,7 +11690,8 @@
       "id": "EV15",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原台账留证（待集成复核） · ui225 双屏实点一句话选股五日资金与评分筛选。12/17候选及趋势空档未判定。red221 错股与冲突，g221/g222/g223/g225 校验原字段和证据。red219 错股资金误命中。复用 verifiedRows 核日期、单位、来源和报价前可知性，g220 111 项工程回归。待自然盘中核验。016be44",
+      "remainingCondition": "同股关联公告、政策、新闻及资金原件，核首次可知时间与修订沿革，截点之后不得入选。"
     },
     {
       "id": "UI01",
@@ -11661,7 +11713,8 @@
       "id": "UI03",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原台账留证（待集成复核） · 3b3de5d 仅隔离预览",
+      "remainingCondition": "以冻结原型为基准，按原卡路径核两宽布局、交互、图表与返回状态，保存差异及影响。"
     },
     {
       "id": "UI04",
@@ -11670,8 +11723,9 @@
         "现场2"
       ],
       "state": 2,
-      "basis": "原代码完整待集成",
-      "refreshEntryProof": "fayo-1149-refresh-entry.json"
+      "basis": "原台账留证（待集成复核） · 9947703 双端读屏",
+      "refreshEntryProof": "fayo-1149-refresh-entry.json",
+      "remainingCondition": "在新私有目录逐模块核首次打开与缺数据页，排除演示、占位行情和未经授权写入。"
     },
     {
       "id": "UI05",
@@ -11750,7 +11804,8 @@
         "fayo-1149-push-policy.json",
         "fayo-1149-policy-start.json"
       ],
-      "channelEntryProof": "fayo-1149-channel-entry.json"
+      "channelEntryProof": "fayo-1149-channel-entry.json",
+      "remainingCondition": "从 C07 到 C11、C25 在隔离配置核保存、拒权、失败回滚与刷新回读，不调用真实发送。"
     },
     {
       "id": "UI13",
@@ -11759,7 +11814,8 @@
         "现场2"
       ],
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原台账留证（待集成复核） · 字段实测35未提交，52部分",
+      "remainingCondition": "按 post-fields.csv 分组验证编辑写入、查看拒绝、重复点击和重启回读，禁止真实外发与交易。"
     },
     {
       "id": "UI14",
@@ -11902,7 +11958,8 @@
       "state": 2,
       "basis": "按实际周六复验旧信号清除。最近自然窗口 2026-12-26，前置为保留真实周五信号。豁免实机。",
       "externalReviewProof": "fayo-1149-external-review.json",
-      "externalEvidence": []
+      "externalEvidence": [],
+      "reviewWindow": "最早 2026-12-26 周六，需前一交易日真实信号"
     },
     {
       "id": "ACT15",
@@ -11935,28 +11992,32 @@
       "id": "STATE01",
       "signed": false,
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "remainingCondition": "沿同一业务标识从真实输入核到卡片结果与证据时间。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
       "id": "STATE02",
       "signed": false,
       "state": 4,
       "basis": "307 原号",
-      "quarantineProof": "fayo-1149-scan-quarantine.json"
+      "quarantineProof": "fayo-1149-scan-quarantine.json",
+      "remainingCondition": "撤去单项必要输入，核下游未判定且其他股票继续处理。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
       "id": "STATE03",
       "signed": false,
       "state": 2,
       "basis": "四卡原始批次遇旧版、同时异版、未来时点、503撤回并恢复。待其他业务链实证。",
-      "batchOrderProof": "fayo-1149-batch-order.json"
+      "batchOrderProof": "fayo-1149-batch-order.json",
+      "remainingCondition": "跨报价时效和交易段，核下游撤回旧判断并保留历史标签。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
       "id": "STATE04",
       "signed": false,
       "state": 2,
       "basis": "四卡原始批次遇旧版、同时异版、未来时点、503撤回并恢复。待其他业务链实证。",
-      "batchOrderProof": "fayo-1149-batch-order.json"
+      "batchOrderProof": "fayo-1149-batch-order.json",
+      "remainingCondition": "保留两份矛盾原件，核异常隔离与同批无关证券继续处理。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
       "id": "STATE05",
@@ -11964,7 +12025,8 @@
       "reviewProof": "fayo-1149-offline-recovery.json",
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
-      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。"
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。",
+      "remainingCondition": "断网后核旧快照标记、写操作限制和重连后的权威回读。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
       "id": "STATE06",
@@ -11972,14 +12034,16 @@
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
       "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。",
-      "batchOrderProof": "fayo-1149-batch-order.json"
+      "batchOrderProof": "fayo-1149-batch-order.json",
+      "remainingCondition": "逐依赖注入超时、错误码和坏回包，核独立模块继续读取。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
       "id": "STATE07",
       "signed": false,
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
-      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。"
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。",
+      "remainingCondition": "撤销会话及降权后核私有数据清理、迟到响应丢弃和写入拒绝。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
       "id": "STATE08",
@@ -11988,7 +12052,8 @@
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
       "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。",
-      "batchOrderProof": "fayo-1149-batch-order.json"
+      "batchOrderProof": "fayo-1149-batch-order.json",
+      "remainingCondition": "从失败、断网和撤权状态恢复，核重新授权、同批回读与无重复写入。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
       "id": "FLOW01",
@@ -12054,26 +12119,27 @@
       "id": "FLOW07",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原台账留证（待集成复核） · 双端读屏，尚缺连续样本",
+      "remainingCondition": "按风险事件 ID 关联通知决策、收件身份及去重键；仅核已有回执，涉及实际外发须另获授权。"
     },
     {
       "id": "FLOW08",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原台账留证（待集成复核） · push162log C11 原只读流水检索12/17 000586，隔离实例返回空。tr158log C06 量化归档缺失。"
     },
     {
       "id": "FLOW09",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "原台账留证（待集成复核） · fwd156red/green 修复重复冲突、回看时钟。fault158log 分页和冲突故障注入，非真实业务。rev160log 12/16和17无原冻结记录。",
       "pickJournalProof": "fayo-1149-pick-journal.json"
     },
     {
       "id": "FLOW10",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "原台账留证（待集成复核） · rev159red 修复复盘错误借用其他信号结果。pick160 5期限共用原任务、原价和回执校验，reg161定向747项。",
       "pickJournalProof": "fayo-1149-pick-journal.json"
     },
     {
@@ -12215,7 +12281,8 @@
       "afternoonProof": "fayo-1149-afternoon-base.json",
       "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
       "focusOrderProof": "fayo-1149-focus-order.json",
-      "historyCircuitProof": "fayo-1149-history-circuit.json"
+      "historyCircuitProof": "fayo-1149-history-circuit.json",
+      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "SYS50",

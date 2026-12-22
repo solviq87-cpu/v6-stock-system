@@ -56,6 +56,16 @@ def verify(package, expected_commit=None):
             assert len(remaining)==len(tasks)-ledger['signed']
             assert {r[0] for r in remaining}=={t['id'] for t in ledger['tasks'] if not t['signed']}
             assert all(r[2]==by_id[r[0]][3] and r[6] and r[7] for r in remaining)
+            if any(t.get('reviewWindow') for t in ledger['tasks']):
+                open_rows={r[0]:r for r in remaining}
+                for t in ledger['tasks']:
+                    if t['signed']:continue
+                    r=open_rows[t['id']]
+                    assert r[5].strip() and r[8].strip() and r[5]!='原代码完整待集成'
+                    assert r[6]!='按该项原标准取得独立证据、实操并复查'
+                    if t.get('reviewWindow'):assert r[7]==t['reviewWindow']
+                    if t.get('remainingCondition') and t['state'] not in (3,5):
+                        assert r[6]==t['remainingCondition']
         if 'intradayReview' in ledger:
             original_window=table('intraday-11')
             pending_window=table('current-intraday')
