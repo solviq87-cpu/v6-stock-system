@@ -242,7 +242,7 @@ test('analyze cannot borrow a quote date for missing or unidentified daily histo
  const r=require('node:module').createRequire(path.join(root,'server.js'));
  const quote={code:'600000',tradeDate:'2026-12-18',price:10,pct:0};
  for(const rows of [[],[{date:'2026-12-17',close:10}]]){
-  const analyze=new Function('detailBars','detailQuote','stockNameOf','require','detailQuoteRows',method+';return analyzeStock;')(
+  const analyze=new Function('detailBars','detailQuote','stockNameOf','require','analysisQuoteRows',method+';return analyzeStock;')(
    async()=>({rows,history:{rows,src:'tx'}}),()=>quote,()=>'',r,()=>[]);
   const result=await analyze(quote.code,false);
   assert.equal(result.asOf,null);assert.equal(result.ma,null);assert.equal(result.flow,null);
@@ -251,7 +251,7 @@ test('analyze cannot borrow a quote date for missing or unidentified daily histo
   assert.equal(result.paper,undefined);assert.match(result.paperHidden,/只读/);
   assert.equal(result.fourteenReview.canTrain,false);
   if(rows.length){
-   const gap=new Function('detailBars','detailQuote','stockNameOf','require','detailQuoteRows',method+';return analyzeStock;')(
+   const gap=new Function('detailBars','detailQuote','stockNameOf','require','analysisQuoteRows',method+';return analyzeStock;')(
     async()=>({rows,history:{rows,src:'tx'}}),()=>null,()=>'',r,()=>[]);
    const missing=await gap(quote.code,false);
    assert.equal(missing.price,null);assert.equal(missing.pct,null);assert.equal(missing.priceAsOf,null);
@@ -330,4 +330,37 @@ test('daily bar does not invent original shares, cash or reporting method',async
  const zero=read({volume:0,volumeShares:0,reportedVolumeShares:0,amount:0,amountYuan:0});
  assert.equal(zero.shares,0);assert.equal(zero.amount.amount,0);
  assert.equal(dailyPageReceipt({dataQuality:quality},[{...row,amountMethod:'close-times-volume-estimate'}]).method,null);
+});
+
+test('live analysis refreshes only a stale exact security without mutating the scan or granting execution',async()=>{
+ const now=Date.parse('2026-12-22T14:25:00+08:00'),code='600276',day='2026-12-22';
+ const original=Object.freeze({code,price:43,quoteSource:'tencent',priceBasis:'unadjusted',
+   tradeDate:day,quoteAt:now-60000,receivedAt:now-58000});
+ const fresh={...original,price:44,quoteAt:now-2000,receivedAt:now};
+ const S={stocks:Object.freeze([original])},requests=[];
+ const action=server.slice(server.indexOf('async function analysisQuoteRows('),server.indexOf('function detailQuote(code,'));
+ let replica=false,live=true,answer=()=>[fresh];
+ const em={dedup:(key,fn)=>fn(),fetchBatchSnapshot:codes=>{requests.push(codes);return answer();}};
+ const requireLocal=require('node:module').createRequire(path.join(root,'server.js'));
+ const read=new Function('require','S','em','detailQuoteRows','detailWithin','isReplica','isContinuousTrading',
+  'aShareCalendarDate','Date',action+';return analysisQuoteRows;')(requireLocal,S,em,()=>S.stocks,x=>x,
+  ()=>replica,()=>live,()=>day,class extends Date{static now(){return now;}});
+ const result=await read(code);
+ assert.deepEqual(requests,[[code]]);
+ assert.equal(require('../src/core/stock-measurements').latestQuote(result,code,now).price,44);
+ const view=require('../src/core/quote-observation-view').quoteObservationView(result.at(-1),now);
+ assert.equal(view.canTrade,false);assert.equal(view.canNotify,false);
+ assert.deepEqual(S.stocks,[original]);
+ for(const other of [{code:'600000'},{receivedAt:now+1},{quoteAt:now-15001},{tradeDate:'2026-12-21'},
+                      {priceBasis:'qfq'},{quoteSource:'research'},{delayed:true}]){
+  answer=()=>[{...fresh,...other}];assert.equal(await read(code),S.stocks);
+ }
+ answer=()=>{throw Error('offline');};assert.equal(await read(code),S.stocks);
+ answer=()=>{S.stocks=[fresh];return [{...fresh,price:48}];};assert.equal(await read(code),S.stocks);
+ const n=requests.length;
+ await read(code);await read('600000');
+ S.stocks=[original,{...original,price:42}];await read(code);
+ S.stocks=[original];replica=true;await read(code);
+ replica=false;live=false;await read(code);
+ assert.equal(requests.length,n);
 });

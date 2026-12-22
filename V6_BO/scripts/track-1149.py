@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-79.json': 'f712831c3203e26889f03aca5f583f9e747d09d1744f2072f3d01b875cc7afdc',
     'fayo-1149-signoff-78.json': '6488eb66219cbd3ba40d519ef5c0b56fc904ff3cb54bbf5c902313cb3e4cbd85',
     'fayo-1149-signoff-77.json': '59d9894aea7e299ec6c62aa1bf058d920e9b36b87df4c873fa2985ab0d44c97d',
     'fayo-1149-signoff-76.json': '50085fb33054c6610c8e4dea04032d51a8fc005e41fd3b7c9b7a67ebac863d62',
@@ -4440,6 +4441,55 @@ def build():
         if item['id']=='MD36':
             require(item['state']==3,'重点刷新先前状态变化')
             item.update(state=1,proof=history_circuit_file)
+    live_file,live_review=receipt('closing-window')
+    first,second=live_review['baseline'],live_review['updated']
+    for observation in (first,second):
+        require(observation['live'] and observation['session']==['2026-12-22','afternoon-continuous-window']
+                and len(observation['rawSHA256'])==64 and observation['scans'] and
+                [screen['width'] for screen in observation['batchScreens']]==[1440,390] and
+                all(screen['version']==observation['scans'][0]['snapshotVersion'] for screen in observation['batchScreens']),
+                '自然盘中双宽发布版缺失')
+        for scan in observation['scans']:
+            b=scan['base10m']
+            q=scan['rosterQuality']
+            require(scan['listings']['expected']==b['expected']==5582 and b['maxAgeMs']==600000
+                    and b['eligible']+b['expired']+b['unverified']==5582
+                    and scan['cadence']['instantMaxAgeMs']==15000 and scan['replay']['expiredGranted']==0
+                    and scan['replay']['expired']==q['beforeReceipt']+q['afterReceipt']
+                    and q['usableTime']+scan['replay']['expired']==5582
+                    and q['outside']==q['conflict']==0 and len(scan['snapshotFileSHA256'])==64,
+                    '错把全市场时差当作即时信号准入')
+    require(len(first['scans'])==2 and [x['replay']['expired'] for x in first['scans']]==[1856,3136]
+            and first['scans'][0]['base10m']['backupRecovered']==5582
+            and first['scans'][1]['base10m']['backupRecovered'] is None
+            and [v['width'] for v in first['focusScreens']]==[1440,390]
+            and all(s['providers']['tencent']['latest']==dict(requested=68,auditable=68,eligible15s=68)
+                    for s in first['focusScreens']),'主备净救回或重点时效不符')
+    confirmed=[r for r in second['publicRadar'] if r['kind']=='observed' and r['ruleIds']]
+    require(confirmed and all(0<=r['lastConfirmedAt']-r['confirmedQuote']['quoteAt']<=15000 and
+                             len(r['sha256'])==64 for r in confirmed),'雷达实际观察确认报价缺失或超时')
+    require({'ACT13','MD24'}<=set(second['verifiedByCollector']) and
+            [v['width'] for v in second['switchViews']]==[1440,390] and
+            len(second['switchObservations'])==6 and all(
+            v['matched'] and v['returned']==[v['code']]*3 and len(set(v['barReceipts']))==1
+            and v['clocks'][2:]==['recent-unverified',None] for v in second['switchObservations']),
+            '双端自然切股未逐票核对')
+    for view in second['switchViews']:
+        require([c['code'] for c in view['cases']]==['600276','600410','600877'] and
+                all(c['quoteAt']<=c['receivedAt']<=c['checkedAt']<=c['quoteAt']+15000 and
+                    c['basis']=='qfq' and not c['pending'] for c in view['cases']),'切换报价时点、复权或标记错误')
+    require({(v['width'],v['code']) for v in second['volumeViews']}==
+            {(w,c) for w in (1440,390) for c in ('600276','600877')},'量比两端样本不完整')
+    import runpy
+    verify_volume=runpy.run_path(str(ROOT/'scripts/verify-1149-live-receipts.py'))['verify_volume']
+    for v in second['volumeViews']:verify_volume(v,second['session'][0])
+    for item in result:
+        key=item['id']
+        if key in ('FD182','FD191','FD200','FD209','FD229','MD14','MD15','MD16','MD24','MD36','ACT13','R17'):
+            item['closingWindowProof']=live_file
+        if key in ('MD16','MD24','ACT13'):
+            require(item['state']==3,'盘中原任务状态变化')
+            item.update(state=1,proof=live_file,basis=live_review['findings'][key])
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())
@@ -6108,6 +6158,13 @@ def build():
             item['basis']='14:02 起连续跨 14:10 扫描，双宽 C12 115/116 批无整轮双空。腾讯 6789 对最大 6958 毫秒，3843 对在 5–10 秒内且原钟推进，157 次重复、4 次乱序。保留此前缺轮，待事件到首个有效价及轮转逐票核对。'
         if item['id']=='MD09':
             item['basis']='自然盘中腾讯历史主机三次 501 后仅拦历史，普通和重点报价仍返回，后续历史半开试读 200，C12 双宽核对恢复计数。跨进程仍待核。'
+    for item in result:
+        if item['id'] in live_review['findings']:
+            item['basis']=live_review['findings'][item['id']]
+        if item['id']=='FD191':
+            item['basis']='14:33 触控真实 POST 50 行缺 50 条即时价。未用初筛价替代，待双端完整同批报价。'
+        if item['id']=='FD209':
+            item['basis']='桌面原重算超时，14:41 触控返回零行。不能据此验收即时字段，待双端实际入选股。'
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

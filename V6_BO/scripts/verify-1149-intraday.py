@@ -2,6 +2,7 @@
 No upstream account, snapshot import, alert destination or broker. Output is evidence, never sign-off.
 """
 import argparse
+import hashlib
 import datetime as dt
 import re
 import json
@@ -356,7 +357,12 @@ def pool_gap(payload,stamp,at):
     """Only classify failed observations. Never turn a partial read into a pass."""
     rows=payload.get('items')
     if not isinstance(rows,list) or not rows:
-        return dict(reason='empty-or-unavailable',rows=0)
+        gap=dict(reason='empty-or-unavailable',rows=0)
+        for key in ('ok','completeForScope','marketFrozen','snapshotRetained','locked','needAuth'):
+            if type(payload.get(key)) is bool:gap[key]=payload[key]
+        if isinstance(payload.get('status'),str) and re.fullmatch(r'[a-z-]{1,40}',payload['status']):
+            gap['status']=payload['status']
+        return gap
     counts=dict(missing=0,differentVersion=0,expired=0)
     for row in rows:
         proof=row.get('currentCardObservation') or {}
@@ -388,13 +394,22 @@ def recompute_screen(page,base,token,width,name,path,stamp,*,read_only=False,gap
                     gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,**pool_gap(data,stamp,now)))
                 return None
         else:
-            view.goto(entry,wait_until='domcontentloaded')
-        panel.filter(has_text='读取结果').wait_for()
+            with view.expect_response(lambda r:matching(r,'GET'),timeout=60000) as initial:
+                view.goto(entry,wait_until='domcontentloaded')
+            initial.value.json()
+        if read_only:
+            panel.filter(has_text='读取结果').wait_for()
         if session(clock())!=session(stamp['publishedAt']):return None
         if not read_only:
-            with view.expect_response(lambda r:matching(r,'POST')) as ack:
+            with view.expect_response(lambda r:matching(r,'POST'),timeout=60000) as ack:
                 view.get_by_role('button',name='盘中重算本池',exact=True).click()
             data=ack.value.json()
+            now=clock()
+            if not pool_sample(data,stamp,now):
+                if gaps is not None:
+                    gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,http=ack.value.status,
+                                     **pool_gap(data,stamp,now)))
+                return None
             panel.filter(has_text='主动重算').wait_for()
         cards=view.locator('.fy-stock-card[data-code]').evaluate_all("""els=>els.map(el=>{
             const price=role=>Number(el.querySelector('[data-price-role='+role+'] strong')?.textContent.replaceAll(',',''));
@@ -402,11 +417,70 @@ def recompute_screen(page,base,token,width,name,path,stamp,*,read_only=False,gap
         })""")
         now=clock()
         sample=matched_recompute(data,stamp,now,cards)
-        if read_only and not sample and gaps is not None:
+        if not sample and gaps is not None:
             gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,screenRows=len(cards),**pool_gap(data,stamp,now)))
         return dict(sample,width=width) if sample else None
     finally:
         view.close()
+
+
+def radar_screens(page,base,token,window):
+    """Read the two original radar panels without marking items read or changing preferences."""
+    views=[]
+    try:
+        for width in (1440,390):
+            mobile=width==390
+            view=page.context.browser.new_page(service_workers='block',viewport=dict(width=width,height=920),
+                                               has_touch=mobile,is_mobile=mobile)
+            views.append(view)
+            view.set_default_timeout(9000)
+            view.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
+            view.goto(base+'/nova/index.html#/opportunities/intraday',wait_until='domcontentloaded')
+            view.locator('[data-opportunity-radar] [data-radar-code]').first.wait_for()
+        endpoint=base+'/api/state'
+        def snapshot():
+            response=page.request.get(endpoint,headers={'Authorization':'Bearer '+token},timeout=10000)
+            state=response.json()
+            response.dispose()
+            assert state['marketClock']['trading'] and session(clock())==window
+            radar=state['opportunityRadar']
+            assert radar['day']==window[0] and not radar.get('error')
+            return {r['code']:r for r in radar['items']}
+        initial=snapshot()
+        codes=[v.locator('[data-opportunity-radar] [data-radar-code]').evaluate_all(
+            'nodes=>nodes.map(n=>n.dataset.radarCode)') for v in views]
+        eligible=[c for c in codes[0] if c in codes[1] and initial.get(c,{}).get('strategyEvidence')]
+        if not eligible:return dict(visible=codes,reason='no-shared-strategy')
+        code=eligible[0]
+        row=initial[code]
+        results=[]
+        for view in views:
+            card=view.locator('[data-opportunity-radar] [data-radar-code="'+code+'"]').first
+            def expand(label):
+                el=card.get_by_text(label,exact=True).first
+                if not el.evaluate('el=>el.closest("details").open'):
+                    if view.viewport_size['width']==390:el.tap()
+                    else:el.click()
+            expand('依据、条件与跟踪历史')
+            expand('各来源的首次发现与策略')
+            lines=card.locator('[data-radar-rule]').all_inner_texts()
+            expand('评分与依据变化')
+            text=card.inner_text()
+            score=next((line for line in text.splitlines() if '原策略分数' in line),None)
+            results.append(dict(width=view.viewport_size['width'],at=clock(),code=code,lines=lines,score=score,
+                                confirmed='确认所用报价' in text,visible=card.is_visible()))
+        current=snapshot().get(code)
+        same=bool(current and all(current.get(k)==row.get(k) for k in
+                    ('rootSignalId','revision','firstQuoteAt','lastConfirmedAt','strategyEvidence','scoreReview')))
+        rules=[{k:r.get(k) for k in ('id','version','source','quoteAt','firstSeenAt')} for r in row['strategyEvidence']]
+        matched=same and all(v['visible'] and v['confirmed'] and v['score'] and len(v['lines'])==len(rules)
+            and all(any(r['id'] in line and r['version'] in line and r['source'] in line
+                        for line in v['lines']) for r in rules) for v in results)
+        return dict(code=code,revision=row['revision'],sameVersion=same,matched=matched,rules=rules,views=results,
+                    score=(row.get('scoreReview') or {}).get('value'),firstQuoteAt=row.get('firstQuoteAt'),
+                    lastConfirmedAt=row.get('lastConfirmedAt'))
+    finally:
+        for view in views:view.close()
 
 
 def switch_sample(code,analysis,chart,marks,screen,now):
@@ -462,7 +536,7 @@ def intraday_volume(q,chart,text,now):
                     shares=q['volumeShares'],turnover=q['turnover'],quoteReceivedAt=q['receivedAt'])
 
 
-def switch_view(page,base,token,width,window,volumes):
+def switch_view(page,base,token,width,window,volumes,*,tech="601777",observations=None):
     mobile=width==390
     view=page.context.browser.new_page(service_workers='block',viewport=dict(width=width,height=920),
                                        has_touch=mobile,is_mobile=mobile)
@@ -475,7 +549,7 @@ def switch_view(page,base,token,width,window,volumes):
             node.tap() if mobile else node.click()
         click(view.locator('#searchBtn'))
         cases=[]
-        for code in ('600276','601777','600877'):
+        for code in ('600276',tech,'600877'):
             if session(clock())!=window:return
             view.locator('#searchInput').fill(code)
             def response(path):
@@ -488,8 +562,18 @@ def switch_view(page,base,token,width,window,volumes):
                 price:document.querySelector('#stockPrice').textContent,bar:document.querySelector('#chartReadout').textContent,
                 pending:document.querySelector('#kMeta').textContent.includes('标记待核')})""")
             analysis,chart=a.value.json(),k.value.json()
-            row=switch_sample(code,analysis,chart,m.value.json(),screen,clock())
-            if not row or session(row['checkedAt'])!=window:return
+            marks=m.value.json()
+            at=clock()
+            row=switch_sample(code,analysis,chart,marks,screen,at)
+            if observations is not None:
+                q=analysis.get('currentQuote') or {}
+                quality=chart.get('dataQuality') or {}
+                observations.append(dict(width=width,code=code,at=at,matched=bool(row),screen=screen,
+                    returned=[v.get('code') for v in (analysis,chart,marks)],
+                    clocks=[q.get(k) for k in ('quoteAt','receivedAt','quoteStatus','missingReason')],
+                    barSources=[quality.get('source'),marks.get('historySource')],
+                    barReceipts=[quality.get('receivedAt'),marks.get('historyReceivedAt')]))
+            if not row or session(row['checkedAt'])!=window:continue
             cases.append(row)
             try:
                 proof=intraday_volume(analysis['currentQuote'],chart,view.locator('#stockVolume').inner_text(),clock())
@@ -497,7 +581,7 @@ def switch_view(page,base,token,width,window,volumes):
             except (ValueError,TypeError,KeyError,ArithmeticError):
                 # Missing inputs must not invalidate the separate security switch.
                 continue
-        return dict(width=width,role='edit',cases=cases)
+        if len(cases)==3:return dict(width=width,role='edit',cases=cases)
     finally:
         view.close()
 
@@ -527,7 +611,7 @@ def lock_once(page,root,base,code):
         return dict(scope='temporary-manual-declaration',costObservation=obs,cost=row['cost'])
 
 
-def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,checkpoint=None,skip_lock=False,pool_get=False,mobile_first=False,focus_page=False,nominations=False):
+def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,checkpoint=None,skip_lock=False,pool_get=False,mobile_first=False,focus_page=False,nominations=False,tech="601777"):
     login=page.request.post(base+'/api/lock/unlock',data={'password':password,'role':'edit','fp':'local-market-verification'})
     token=login.json()['token']
     page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
@@ -540,7 +624,7 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
         return data
     start=clock()
     ids=IDS+list(RECOMPUTE) if recompute else list(IDS)
-    pending=[(key,width) for width in (1440,390) for key in RECOMPUTE] if recompute else []
+    pending=[(key,width) for width in ((390,1440) if mobile_first else (1440,390)) for key in RECOMPUTE] if recompute else []
     widths=[1440,390] if switch else []
     if switch:ids=ids+["ACT13","MD24"]
     result=dict(start=start,live=live,session=session(start),evidence={},errors={},ids=ids)
@@ -618,15 +702,25 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
             periods={k:v.get('currentSession') for k,v in ((diag.get('backoff') or {}).get('focusQuotes') or {}).items()}
             update_focus_evidence(result,periods,batch.get('MD36'))
             a=before.get('marketAcquisition') or {}
+            if nominations and 'FD137' in batch:
+                # Same local state receipt. Never copy identities, device data,
+                # trading accounts, watch lists or user preferences.
+                radar=before.get('opportunityRadar') or {}
+                items=radar.get('items')
+                rows=None if not isinstance(items,list) else [
+                    {key:r[key] for key in ('code','quoteAt','receivedAt','confirmedAt','score','status','revision')
+                     if type(r.get(key)) in (str,int,float) and len(str(r[key]))<=64}
+                    for r in items if isinstance(r,dict)]
+                radar_log=result.setdefault('radarWindows',[])
+                fingerprint=hashlib.sha256(json.dumps([a['snapshotVersion'],rows],sort_keys=True).encode()).hexdigest()
+                if radar_log and radar_log[-1]['sha256']==fingerprint:
+                    radar_log[-1]['lastReadAt']=read_state
+                    radar_log[-1]['reads']+=1
+                else:
+                    radar_log.append(dict(firstReadAt=read_state,lastReadAt=read_state,reads=1,
+                                          version=a['snapshotVersion'],rows=rows,sha256=fingerprint))
             if 'FD137' in batch and a['snapshotVersion']!=version:
                 version=a['snapshotVersion']
-                if nominations:
-                    for width in (1440,390):
-                        try:
-                            screen=nomination_screen(page,base,token,width,version)
-                            result.setdefault('nominationScreens',[]).append(screen)
-                        except Exception as error:
-                            issue('nomination-'+str(width),error)
                 # Capture whole receipts; never combine counts from two roster versions.
                 # Preserve the first successful repair with its own snapshot and roster.
                 if 'SYS12' in batch and 'SYS12' not in found:
@@ -643,8 +737,9 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                         if pool_get:
                             name=next(n for n,p in RECOMPUTE.values() if p==path)
                             reads=result.setdefault('poolScreens',{}).setdefault(key,[])
-                            width=((390,1440) if mobile_first else (1440,390))[len(reads)]
                             gaps=result.setdefault('poolGaps',{}).setdefault(key,[])
+                            order=(390,1440) if mobile_first else (1440,390)
+                            width=next(w for w in order if w!=reads[0]['width']) if reads else order[len(gaps)%2]
                             screen=recompute_screen(page,base,token,width,name,path,a,read_only=True,gaps=gaps)
                             if screen and (read('state').get('marketAcquisition') or {}).get('snapshotVersion')==version:
                                 reads.append(screen)
@@ -653,6 +748,13 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                         sample=pool_sample(read(path),a,clock())
                         if sample:cards[key]=sample
                     except Exception as error:issue(key,error)
+                if nominations:
+                    for width in (1440,390):
+                        try:
+                            screen=nomination_screen(page,base,token,width,version)
+                            result.setdefault('nominationScreens',[]).append(screen)
+                        except Exception as error:
+                            issue('nomination-'+str(width),error)
                 if 'MD16' in batch and not result.get('batchScreens'):
                     screens=[]
                     for width in (1440,390):
@@ -669,18 +771,25 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                     if pending and session(clock())==session(start) and clock()-start<seconds*1000:
                         key,width=pending.pop(0)
                         try:
-                            sample=recompute_screen(page,base,token,width,*RECOMPUTE[key],a)
+                            gaps=result.setdefault('recomputeGaps',{}).setdefault(key,[])
+                            sample=recompute_screen(page,base,token,width,*RECOMPUTE[key],a,gaps=gaps)
                             latest=read('state').get('marketAcquisition') or {}
                             if sample and latest.get('snapshotVersion')==version:
                                 screens=result['recomputeScreens'].setdefault(key,[])
                                 screens.append(sample)
-                                if [x['width'] for x in screens]==[1440,390]:
-                                    found[key]=dict(verifiedWidths=[1440,390],versions=[x['version'] for x in screens])
+                                if sorted(x['width'] for x in screens)==[390,1440]:
+                                    found[key]=dict(verifiedWidths=[x['width'] for x in screens],versions=[x['version'] for x in screens])
                         except Exception as error:issue(key+'-'+str(width),error)
+                if nominations and pool_get and any(isinstance(r,dict) and r.get('strategyEvidence')
+                                                     for r in (radar.get('items') or [])):
+                    try:
+                        result.setdefault('radarScreens',[]).append(radar_screens(page,base,token,session(start)))
+                    except Exception as error:issue('radarScreens',error)
             if widths and 'FD137' in batch and before.get('marketClock',{}).get('trading') and diag['focusRuntime']['isolated'] is False:
                 width=widths.pop(0)
                 try:
-                    view=switch_view(page,base,token,width,session(start),result.setdefault('volumeViews',[]))
+                    view=switch_view(page,base,token,width,session(start),result.setdefault('volumeViews',[]),
+                                     tech=tech,observations=result.setdefault('switchObservations',[]))
                     if view:
                         views=result.setdefault('switchViews',[])
                         views.append(view)
@@ -726,13 +835,14 @@ def main():
     parser.add_argument('--checkpoint',type=Path,help='独立保存未完成的盘中观测')
     parser.add_argument('--skip-lock',action='store_true',help='保留空簿，仅验行情及指定交互，跳过 FN029')
     parser.add_argument('--pool-get',action='store_true',help='每版每池只读页面一次，按宽度留存独立同批回执')
+    parser.add_argument('--tech',choices=['601777','600410'],default='601777',help='切股时的科技样本，医药和半导体保持原代码')
     parser.add_argument('--mobile-first',action='store_true',help='优先补核触控宽度，单版每池仍只读一次')
     parser.add_argument('--focus-page',action='store_true',help='观察结束后核对双宽 C12 实收间隔和发布时效')
     parser.add_argument('--nominations',action='store_true',help='双宽核对原异动轨迹公开提名与定向复取回执')
     args=parser.parse_args()
     if args.nominations and not (args.live and args.skip_lock):parser.error('--nominations 仅用于盘中只读验证')
     if args.focus_page and not args.live:parser.error('--focus-page 仅用于盘中实测')
-    if args.mobile_first and not args.pool_get:parser.error('--mobile-first 仅适用于 --pool-get')
+    if args.mobile_first and not (args.pool_get or args.pool_post):parser.error('--mobile-first 仅适用于股票池验证')
     if args.pool_get and (not args.live or args.pool_post or not args.skip_lock):parser.error('--pool-get 仅用于独立只读盘中验证，请同时指定 --live --skip-lock')
     if args.skip_lock and not args.live:parser.error('--skip-lock 仅可配合 --live')
     if (args.roster_root or args.checkpoint) and not args.live:parser.error('仅盘中采集可指定名册或中间记录')
@@ -760,7 +870,7 @@ def main():
             with sync_playwright() as pw:
                 browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
                 page=browser.new_page(service_workers='block')
-                report=collect(page,root,base,password,args.live,args.seconds,recompute=args.pool_post,switch=args.switch,checkpoint=args.checkpoint,skip_lock=args.skip_lock,pool_get=args.pool_get,mobile_first=args.mobile_first,focus_page=args.focus_page,nominations=args.nominations)
+                report=collect(page,root,base,password,args.live,args.seconds,recompute=args.pool_post,switch=args.switch,checkpoint=args.checkpoint,skip_lock=args.skip_lock,pool_get=args.pool_get,mobile_first=args.mobile_first,focus_page=args.focus_page,nominations=args.nominations,tech=args.tech)
                 browser.close()
             with os.fdopen(os.open(args.output,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600),'w') as file:
                 json.dump(report,file,indent=2,ensure_ascii=False)

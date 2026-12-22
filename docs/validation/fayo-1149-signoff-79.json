@@ -1,0 +1,52 @@
+{
+  "batch": "1149-79",
+  "reviewedCommit": "3d592f988c8b365da0cea692944bfd65677b53f7",
+  "reviewedAt": "2026-12-22T14:43:19+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "依原标准获授权验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "真实盘中时效归因、分时量比和双端切股。未签 C03 即时价、主备授权、信号准确率或真实成交。",
+  "impactReview": "第二窗口实测同批 server.js，文件摘要见证据。观察逻辑未改动行情、指标或原策略。",
+  "evidenceSHA256": {
+    "fayo-1149-closing-window.json": "3c7cfdb802fba21247fe7991a37014ec2f00f0536a80142bf87adb0b28fbe19a",
+    "fayo-1149-frozen-switch.json": "2f29e8023bf6111eda1f0097a67e83e321ee2d0739730478702607c65f1a697f",
+    "fayo-1149-frozen-switch-boundaries.json": "c3320dfdd6362e197e875f213311e3147fb3e0c8308f431da6cc57a826c5aa9f"
+  },
+  "items": [
+    {
+      "id": "MD16",
+      "subject": "自然盘中同名册分列基础报价超过10分钟、名册外与冲突。仅对重点与即时用途核15秒及过期归因",
+      "group": "连续竞价原钟与产品页面",
+      "decision": "正式验收",
+      "finding": "自然盘中同名册连续两轮各 5582 股，十分钟过期、名册外和冲突均为零。发布时 15 秒超时分别为 370+1486、410+2726，仅作诊断。双宽 C12 各核最近 68/68 股。新窗口公开雷达有规则的观察确认 39 条版本记录，逐条原报价年龄 2525–13623 毫秒。只签时效和归因，不签涨速、独立核源或交易准入。",
+      "evidence": [
+        "fayo-1149-closing-window.json"
+      ],
+      "exception": "用户豁免手机实机，使用 390 触控浏览器。"
+    },
+    {
+      "id": "ACT13",
+      "subject": "连切医药科技半导体不串股 · 双端真实操作与状态校验",
+      "group": "连续竞价原钟与产品页面",
+      "decision": "正式验收",
+      "finding": "自然盘中电脑与触控分别连续选择恒瑞医药、华胜天成、电科芯片。6 次分析、日线和标记身份、K 线来源及接收时点、末根 OHLC、现价均对应。科技股使用现有华胜天成缓存，保留原三股延迟与重试证据。旧窗口两宽超时未删除。",
+      "evidence": [
+        "fayo-1149-closing-window.json",
+        "fayo-1149-frozen-switch.json",
+        "fayo-1149-frozen-switch-boundaries.json"
+      ],
+      "exception": "用户豁免手机实机，使用 390 触控浏览器。"
+    },
+    {
+      "id": "MD24",
+      "subject": "分时量比复算并排除换手率倍数混用",
+      "group": "连续竞价原钟与产品页面",
+      "decision": "正式验收",
+      "finding": "恒瑞医药及电科芯片两宽共 4 次真实盘中读数。按原报价交易秒数、前五交易日原股数和换手率复算盘中量比和换手倍数。屏幕、接口与独立十进制复算匹配，未把换手倍数或全日倍数当盘中量比。",
+      "evidence": [
+        "fayo-1149-closing-window.json"
+      ],
+      "exception": "用户豁免手机实机，使用 390 触控浏览器。"
+    }
+  ]
+}

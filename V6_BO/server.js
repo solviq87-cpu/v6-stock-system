@@ -8740,6 +8740,31 @@ function withLocalCloseReview(result) {
   },process.env.V6_LOCAL_BREADTH_DIR,detailQuoteRows(null),KLINE_CACHE);
   return closeReview ? {...result,closeReview} : result;
 }
+// Only an explicit live analysis may refresh a stale published quote. Search,
+// chart pagination, archive reads and the strategy snapshot remain read-only.
+async function analysisQuoteRows(code) {
+  const original=detailQuoteRows(code);
+  if(isReplica()||!isContinuousTrading()||original!==S.stocks||!Array.isArray(original))return original;
+  const {latestQuote}=require('./src/core/stock-measurements');
+  const {quoteObservationView}=require('./src/core/quote-observation-view');
+  const at=Date.now(),prior=latestQuote(original,code,at);
+  if(!prior||prior.tradeDate!==aShareCalendarDate(at)||quoteObservationView(prior,at).quoteStatus!=='stale')return original;
+  try {
+    const rows=await detailWithin(em.dedup('analysis-quote:'+code,()=>em.fetchBatchSnapshot([code])),3500);
+    if(original!==S.stocks||isReplica()||!isContinuousTrading())return detailQuoteRows(code);
+    const now=Date.now();
+    const fresh=Array.isArray(rows)&&rows.length===1&&rows[0];
+    if(!fresh||fresh.code!==code||!['tencent','eastmoney'].includes(fresh.quoteSource)||
+       fresh.tradeDate!==prior.tradeDate||fresh.priceBasis!=='unadjusted'||
+       !Number.isSafeInteger(fresh.receivedAt)||fresh.receivedAt<at||
+       !isContinuousTrading(new Date(fresh.quoteAt)))return original;
+    const view=quoteObservationView(fresh,now);
+    if(view.quoteStatus!=='recent-unverified'||view.missingReason)return original;
+    // latestQuote still checks equal-clock conflicts and provenance. No writes
+    // to S.stocks, the scan version, or any execution or notification input.
+    return [...original.filter(r=>r?.code===code),fresh];
+  } catch {return detailQuoteRows(code);}
+}
 function detailQuote(code,history,now,review,quotes) {
   const {latestQuote,stockMeasurements,closingBasisReview}=require('./src/core/stock-measurements');
   const row=latestQuote(quotes||detailQuoteRows(code),code,now,review);
@@ -27871,7 +27896,7 @@ function handle(req, res, u, body) {
   }
   async function analyzeStock(code, canPaper, archived) {
     const {rows,history}=archived||await detailBars(code),review={};
-    const quotes=archived?[archived.quote]:detailQuoteRows(code),name=archived?.quote?.name||stockNameOf(code);
+    const quotes=archived?[archived.quote]:await analysisQuoteRows(code),name=archived?.quote?.name||stockNameOf(code);
     // A quotation has its own tradeDate. It cannot certify an absent or unbound daily bar.
     const identity=rows.length?require('./src/core/kline-source-continuity').dailySecurityIdentity(history,code):null;
     if(identity!=='matched'){

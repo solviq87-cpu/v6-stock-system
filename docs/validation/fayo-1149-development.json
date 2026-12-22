@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 817,
+  "signed": 820,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-79.json": "f712831c3203e26889f03aca5f583f9e747d09d1744f2072f3d01b875cc7afdc",
     "fayo-1149-signoff-78.json": "6488eb66219cbd3ba40d519ef5c0b56fc904ff3cb54bbf5c902313cb3e4cbd85",
     "fayo-1149-signoff-77.json": "59d9894aea7e299ec6c62aa1bf058d920e9b36b87df4c873fa2985ab0d44c97d",
     "fayo-1149-signoff-76.json": "50085fb33054c6610c8e4dea04032d51a8fc005e41fd3b7c9b7a67ebac863d62",
@@ -83,10 +84,10 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 817,
+    "正式签收": 820,
     "候选完成": 151,
     "已完成开发、等待集成": 133,
-    "已完成开发、等待交易时段验证": 11,
+    "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 75,
     "外部条件阻断": 42
   },
@@ -98,9 +99,9 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 968,
+    "已完成开发及验证": 971,
     "已完成开发、等待集成": 133,
-    "已完成开发、等待交易时段验证": 11,
+    "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 75,
     "外部条件阻断": 42
   },
@@ -7515,6 +7516,7 @@
       "checks": [
         "C03 missing"
       ],
+      "closingWindowProof": "fayo-1149-closing-window.json",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
       "poolSessionProof": "fayo-1149-pool-session.json",
@@ -7620,7 +7622,8 @@
       "signed": false,
       "reviewProof": "fayo-1149-quant186.json",
       "state": 3,
-      "basis": "双宽重算与逐值取证已接。旧真实重算有入选行但无有效即时价。隔离样本仅核原价分列及过期，待自然盘中同批报价与页面核对。",
+      "basis": "14:33 触控真实 POST 50 行缺 50 条即时价。未用初筛价替代，待双端完整同批报价。",
+      "closingWindowProof": "fayo-1149-closing-window.json",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json"
     },
     {
@@ -7726,6 +7729,7 @@
       "checks": [
         "C03 missing"
       ],
+      "closingWindowProof": "fayo-1149-closing-window.json",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "liveContentionProof": "fayo-1149-live-pressure.json",
       "frozenBaseProof": "fayo-1149-frozen-base.json",
@@ -7817,7 +7821,8 @@
       "signed": false,
       "reviewProof": "fayo-1149-pool183.json",
       "state": 3,
-      "basis": "双宽重算与逐值取证已接。旧真实重算有入选行但无有效即时价。隔离样本仅核原价分列及过期，待自然盘中同批报价与页面核对。",
+      "basis": "桌面原重算超时，14:41 触控返回零行。不能据此验收即时字段，待双端实际入选股。",
+      "closingWindowProof": "fayo-1149-closing-window.json",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "openingRunProof": "fayo-1149-intraday-108.json"
     },
@@ -8044,6 +8049,7 @@
       "checks": [
         "C03 missing"
       ],
+      "closingWindowProof": "fayo-1149-closing-window.json",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "liveContentionProof": "fayo-1149-live-pressure.json",
       "frozenBaseProof": "fayo-1149-frozen-base.json",
@@ -9870,7 +9876,8 @@
       "state": 3,
       "basis": "在原状态回执中记录实际雷达信号及版本，出现正式候选后核因子分解。",
       "externalReviewProof": "fayo-1149-external-review.json",
-      "externalEvidence": []
+      "externalEvidence": [],
+      "closingWindowProof": "fayo-1149-closing-window.json"
     },
     {
       "id": "R18",
@@ -10378,6 +10385,7 @@
         "fayo-1149-ths-guards.json"
       ],
       "cacheInheritanceProof": "fayo-1149-cache-inheritance.json",
+      "closingWindowProof": "fayo-1149-closing-window.json",
       "partialDailyRecovery": [
         "fayo-1149-settle-recovery.json",
         "fayo-1149-settle-drawer.json"
@@ -10400,6 +10408,7 @@
       ],
       "state": 3,
       "basis": "10:40 主源失败、备源补回5582。10:50 主源熔断未派发，净救回未知。待独立性与授权核对。",
+      "closingWindowProof": "fayo-1149-closing-window.json",
       "openingRunProof": "fayo-1149-intraday-108.json",
       "publishedAgeProof": "fayo-1149-published-age.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
@@ -10408,19 +10417,22 @@
     },
     {
       "id": "MD16",
-      "signed": false,
+      "signed": true,
       "references": [
         "补充02"
       ],
-      "state": 3,
-      "basis": "午后双宽首轮同版。两轮收到时已超时182/268，发布新增1722/2522。第二轮快照形成后新增过期105条均已拒绝。待连续重点与即时确认。",
+      "state": 1,
+      "basis": "自然盘中同名册连续两轮各 5582 股，十分钟过期、名册外和冲突均为零。发布时 15 秒超时分别为 370+1486、410+2726，仅作诊断。双宽 C12 各核最近 68/68 股。新窗口公开雷达有规则的观察确认 39 条版本记录，逐条原报价年龄 2525–13623 毫秒。只签时效和归因，不签涨速、独立核源或交易准入。",
+      "closingWindowProof": "fayo-1149-closing-window.json",
+      "proof": "fayo-1149-closing-window.json",
       "openingRunProof": "fayo-1149-intraday-108.json",
       "publishedAgeProof": "fayo-1149-published-age.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
       "poolSessionProof": "fayo-1149-pool-session.json",
       "afternoonProof": "fayo-1149-afternoon-base.json",
       "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
-      "focusOrderProof": "fayo-1149-focus-order.json"
+      "focusOrderProof": "fayo-1149-focus-order.json",
+      "signoff": "fayo-1149-signoff-79.json"
     },
     {
       "id": "MD17",
@@ -10527,13 +10539,16 @@
     },
     {
       "id": "MD24",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构2"
       ],
-      "state": 3,
-      "basis": "前五日均量、均换手率及两种倍数已分列，腾讯报价与同花顺日线双宽回放逐值复算，已接自然盘中原报价分钟采证。待连续竞价实测。",
-      "volumeReadoutProof": "fayo-1149-volume-readout.json"
+      "state": 1,
+      "basis": "恒瑞医药及电科芯片两宽共 4 次真实盘中读数。按原报价交易秒数、前五交易日原股数和换手率复算盘中量比和换手倍数。屏幕、接口与独立十进制复算匹配，未把换手倍数或全日倍数当盘中量比。",
+      "closingWindowProof": "fayo-1149-closing-window.json",
+      "proof": "fayo-1149-closing-window.json",
+      "volumeReadoutProof": "fayo-1149-volume-readout.json",
+      "signoff": "fayo-1149-signoff-79.json"
     },
     {
       "id": "MD25",
@@ -11570,18 +11585,21 @@
     },
     {
       "id": "ACT13",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-switch-receipts.json",
       "frozenSwitchProof": [
         "fayo-1149-frozen-switch.json",
         "fayo-1149-frozen-switch-boundaries.json"
       ],
-      "state": 3,
-      "basis": "原抽屉三股双角色及冻结首页切换已核，回放两端逐点对照 82 个做T区间，拒绝迟到、错股并验证重试。按授权免手机实机，待自然盘中连续切换。",
+      "state": 1,
+      "basis": "自然盘中电脑与触控分别连续选择恒瑞医药、华胜天成、电科芯片。6 次分析、日线和标记身份、K 线来源及接收时点、末根 OHLC、现价均对应。科技股使用现有华胜天成缓存，保留原三股延迟与重试证据。旧窗口两宽超时未删除。",
+      "closingWindowProof": "fayo-1149-closing-window.json",
+      "proof": "fayo-1149-closing-window.json",
       "chartProof": [
         "fayo-1149-chart-marks.json",
         "fayo-1149-chart-retry.json"
-      ]
+      ],
+      "signoff": "fayo-1149-signoff-79.json"
     },
     {
       "id": "ACT14",
@@ -11872,6 +11890,7 @@
       "state": 1,
       "basis": "14:02 起连续跨 14:10 扫描，双宽 C12 115/116 批无整轮双空。腾讯 6789 对最大 6958 毫秒，3843 对在 5–10 秒内且原钟推进，157 次重复、4 次乱序。保留此前缺轮，待事件到首个有效价及轮转逐票核对。",
       "proof": "fayo-1149-history-circuit.json",
+      "closingWindowProof": "fayo-1149-closing-window.json",
       "openingRunProof": "fayo-1149-intraday-108.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
       "poolSessionProof": "fayo-1149-pool-session.json",
