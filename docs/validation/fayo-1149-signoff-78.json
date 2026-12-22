@@ -1,0 +1,56 @@
+{
+  "batch": "1149-78",
+  "reviewedCommit": "e3f27a07f715dcde71b000d4c584929beb86617b",
+  "reviewedAt": "2026-12-22T14:30:08+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "依原验收标准自主验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "仅设备审批、撤权、绑定状态只读权限。现场所有者身份、验证码送达和归属未签。",
+  "impactReview": "核对当前 C15 确认、目标、计数及回读路径与既有签收原件。新增状态验证使用实际路由，隔离传输，停服后重启。个股报价修改不在这两条路径。",
+  "evidenceSHA256": {
+    "fayo-1149-access.json": "9a062241b42a668bb62de3cde974542f0391cc98e63e2c517719a75afc944e4c",
+    "fayo-1149-access-workflow.json": "3558e7cd3bee63ff69bed166d728a60477d1b6b28fd304cc586761b92d5f83f4",
+    "fayo-1149-pending-fields.json": "f58905c6bd9988b37d74022c8eeb1aaf7e75da10830888150a47d45fa39f0576",
+    "fayo-1149-pending-permissions.json": "ac3068a2a62de55b1c6e15d8d3f1489aaa56d0c89cf1c81874a3655c24671ba7",
+    "fayo-1149-device-fields.json": "5d0576b3591d8e49fd50afcda6f39ea44f92e6c095a04c398063264cd5fb65dd",
+    "fayo-1149-device-isolation.json": "cfcace6cdaa1a4c66339d7f49f32ed608091530e8560ad68c5e17447663f6969",
+    "fayo-1149-device-prune.json": "c085d189ccdc888df0762576cc34cfedf03f7cb2e4f7fa3ebd3fe0f19e4fbbd6",
+    "fayo-1149-access-field-denials.json": "ed4c9b12c8ea0272a308302db84f504c8ed9129bc63f8541bf3fd7a80f15ed67",
+    "fayo-1149-editor-grant.json": "449347bf11a9beb0c8895779fd86eda5b1ba64f1ec259c19eb10617e7368a2a6",
+    "fayo-1149-lock-reads.json": "34dd4d03f3c7dbd6be28e557bb3d4225555478be4e9a1705727e370a15017d2f",
+    "fayo-1149-phone220.json": "c85d5161ed79cf8a0dfbde396e7dbffcfe24f52da802283ca7310b2539fe21a7"
+  },
+  "items": [
+    {
+      "id": "C15",
+      "subject": "设备授权与管理 · 批准、拒绝及撤销按真实动作二次确认，核对目标唯一性、返回计数并回读",
+      "group": "设备授权与账号状态",
+      "decision": "正式验收",
+      "finding": "双宽真实临时服务，编辑和观看身份独立。允许、拒绝均经确认并核单一目标、名称、最近记录及待批 2→1→0。另核撤销 1 台后的列表、原设备未变、被撤会话失效和计数显示。受信设备撤权及异常值原件见第 1、2、24 批。",
+      "evidence": [
+        "fayo-1149-access.json",
+        "fayo-1149-access-workflow.json",
+        "fayo-1149-pending-fields.json",
+        "fayo-1149-pending-permissions.json",
+        "fayo-1149-device-fields.json",
+        "fayo-1149-device-isolation.json",
+        "fayo-1149-device-prune.json",
+        "fayo-1149-access-field-denials.json",
+        "fayo-1149-editor-grant.json"
+      ],
+      "exception": "按授权豁免实体手机，使用临时身份实操，不含真实收码及推送。"
+    },
+    {
+      "id": "RT034",
+      "subject": "/api/lock/phone 路由权限及异常边界 GET A",
+      "group": "设备授权与账号状态",
+      "decision": "正式验收",
+      "finding": "实际临时服务绑定测试号后，匿名及观看身份只能读绑定标记，编辑可读掩码。两轮三身份均拒绝异常方法和重复参数，正常重试 200、no-store，断开服务并重启后双宽页面只显示掩码，未声称验证归属。",
+      "evidence": [
+        "fayo-1149-lock-reads.json",
+        "fayo-1149-phone220.json"
+      ],
+      "exception": "按授权豁免实体手机，使用临时身份实操，不含真实收码及推送。"
+    }
+  ]
+}

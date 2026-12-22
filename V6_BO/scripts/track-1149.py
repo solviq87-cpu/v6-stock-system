@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-78.json': '6488eb66219cbd3ba40d519ef5c0b56fc904ff3cb54bbf5c902313cb3e4cbd85',
     'fayo-1149-signoff-77.json': '59d9894aea7e299ec6c62aa1bf058d920e9b36b87df4c873fa2985ab0d44c97d',
     'fayo-1149-signoff-76.json': '50085fb33054c6610c8e4dea04032d51a8fc005e41fd3b7c9b7a67ebac863d62',
     'fayo-1149-signoff-75.json': '85a0e1552a2cbd3ebba38a455b469a72a7f13ca133e294af8294327a9c6530d4',
@@ -4394,6 +4395,29 @@ def build():
             item.update(transitionProof=lunch_file,closeReceiptProof=closed_file)
         if item['id']=='FD137':
             item.update(state=1,basis='自然午休前后保留缺失。盘中原批次与双宽四入口盘中和收盘回放毫秒一致，保留原单轮字段记录。')
+    review_file,external_review=receipt('external-review')
+    reviewed={r['id']:r for r in external_review['rows']}
+    require(len(external_review['rows'])==len(reviewed)==64 and
+            set(reviewed)=={r['id'] for r in receipt('external-conditions')[1]['rows']}=={r['id'] for r in result if r['state']==5},
+            '原始外部条件复核遗漏或重复')
+    _,lock_reads=receipt('lock-reads')
+    checks=lock_reads['observations']
+    require(lock_reads['disposable'] and not lock_reads['externalDelivery'] and lock_reads['disconnected']
+            and [s['width'] for s in lock_reads['screens'] if s['editor'] and s['masked']]==[1440,390]
+            and len(checks)==12 and {(r['phase'],r['path'],r['role']) for r in checks}==
+            {(phase,path,role) for phase in ('initial','restart') for path in ('phone','status') for role in (None,'view','edit')}
+            and all(r['noStore'] and r['retry']==200 and r['post']==405 and
+                    (r['path']!='phone' or r['masked']==(r['role']=='edit') and r['bound'] and
+                     r['ownershipVerified'] is False) for r in checks),'绑定状态、权限或重启证据不完整')
+    for item in result:
+        if item['id'] not in reviewed:continue
+        row=reviewed[item['id']]
+        require(row['state'] in (1,2,3,5) and row['action'] and
+                (row['state']!=5 or row['need']) and (row['state']!=1 or row['proofs'])
+                and all((DOCS/f).is_file() for f in row['proofs']),'外部条件或复核依据不完整')
+        item.update(state=row['state'],externalReviewProof=review_file,externalEvidence=row['proofs'],
+                    basis=row['action']+row['need'])
+        if row['state']==1:item['proof']=row['proofs'][0]
     history_circuit_file,history_run=receipt('history-circuit')
     focus_live=history_run['after']
     require(not focus_live['errors'] and 'MD36' not in focus_live['unverified']

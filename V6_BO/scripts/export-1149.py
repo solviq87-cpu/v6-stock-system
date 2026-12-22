@@ -214,7 +214,11 @@ def export(out, sha=None):
     tasks = {t['id']:t for t in ledger['tasks']}
     originals = table('items.csv')
     meta = {r['编号']:r for r in originals}
-    external = {r['id']:r for r in json.loads(read('fayo-1149-external-conditions.json'))['rows']}
+    baseline = {r['id']:r for r in json.loads(read('fayo-1149-external-conditions.json'))['rows']}
+    reviewed = {r['id']:r for r in json.loads(read('fayo-1149-external-review.json'))['rows']}
+    require(len(baseline)==64 and baseline.keys()==reviewed.keys(),'外部复核原编号范围异常')
+    external = {k:dict(baseline[k],outstanding=v['previousGap'],requiredAuthorization=v['need'])
+                for k,v in reviewed.items() if v['state']==5}
     require(tasks.keys()==meta.keys() and len(meta)==len(originals)==len(ledger['tasks'])==1229, '原编号范围异常')
     decisions={}
     for name,expected in ledger['signoffBatches'].items():
@@ -355,8 +359,12 @@ def export(out, sha=None):
     save('40-cards.csv','卡片|原要求|整卡互斥状态|累计严格符合|读取字段位置|累计未符合编号与状态|整卡关联证据|签收|单轮严格符合|单轮未符合编号与状态|写入字段位置|未签收写入字段|当前依据|原验收边界',cards)
     save('297-fields.csv','卡片|原编号|原契约|累计逐卡实测|累计符合|证据文件|补充证据|单轮实测|字段任务互斥状态|单轮原件|全部关联证据',sorted(fields))
     save('68-routes.csv','原编号|原接口|累计读取|业务互斥状态|证据文件|补充证据|单轮读取|单轮原件|全部关联证据',routes)
-    save('64-external.csv','原编号|任务|已核对|仍缺条件|具体授权或外部资料',
-         ([k,r['originalTask'],'、'.join(r['zeroCostActions']),r['outstanding'],r['requiredAuthorization']] for k,r in external.items()))
+    def review_rows(keys):
+        return ([k,baseline[k]['originalTask'],exclusive(k),reviewed[k]['group'],reviewed[k]['previousGap'],
+                 reviewed[k]['action'],reviewed[k]['need'],links(k)] for k in keys)
+    review_columns='原编号|任务|当前互斥状态|共同条件|原阻断条件|本次处理|仍需授权或外部资料|证据'
+    save('64-external.csv',review_columns,review_rows(baseline))
+    save('current-external.csv',review_columns,review_rows(external))
     registry=git('show',sha+':V6_BO/config/data-source-registry-2026.json')
     save('126-sources.csv','登记ID|原证据范围|市场|类型|上游组（非独立认证）|适配阶段|访问登记|证据分类|证据日期|证实返回字段|实测覆盖或样本|实际结果|回执局限|补充观测（不同批次分列）|补充回执|使用限制及鉴权|收费及免费额度|已查限制与替代|缺口处理|原证据位置',
          source_review(read,json.loads(registry)))

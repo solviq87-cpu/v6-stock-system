@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 815,
+  "signed": 817,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-78.json": "6488eb66219cbd3ba40d519ef5c0b56fc904ff3cb54bbf5c902313cb3e4cbd85",
     "fayo-1149-signoff-77.json": "59d9894aea7e299ec6c62aa1bf058d920e9b36b87df4c873fa2985ab0d44c97d",
     "fayo-1149-signoff-76.json": "50085fb33054c6610c8e4dea04032d51a8fc005e41fd3b7c9b7a67ebac863d62",
     "fayo-1149-signoff-75.json": "85a0e1552a2cbd3ebba38a455b469a72a7f13ca133e294af8294327a9c6530d4",
@@ -82,12 +83,12 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 815,
+    "正式签收": 817,
     "候选完成": 151,
-    "已完成开发、等待集成": 114,
-    "已完成开发、等待交易时段验证": 10,
+    "已完成开发、等待集成": 133,
+    "已完成开发、等待交易时段验证": 11,
     "仍需实际开发": 75,
-    "外部条件阻断": 64
+    "外部条件阻断": 42
   },
   "states": {
     "1": "已完成开发及验证",
@@ -97,11 +98,11 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 966,
-    "已完成开发、等待集成": 114,
-    "已完成开发、等待交易时段验证": 10,
+    "已完成开发及验证": 968,
+    "已完成开发、等待集成": 133,
+    "已完成开发、等待交易时段验证": 11,
     "仍需实际开发": 75,
-    "外部条件阻断": 64
+    "外部条件阻断": 42
   },
   "remainingByModule": {
     "09 自动复盘、策略研究及学习进化": {
@@ -204,6 +205,7 @@
         "RT082",
         "R16",
         "R19",
+        "R22",
         "R23",
         "REVIEW08",
         "MD25",
@@ -242,12 +244,15 @@
       "integration": [
         "REPORT03",
         "REPORT04",
+        "REPORT08",
+        "REPORT10",
         "REPORT13",
         "REPORT14",
         "STATE05",
         "STATE06",
         "STATE07",
         "STATE08",
+        "SITE01",
         "SYS50"
       ],
       "development": [
@@ -275,6 +280,7 @@
         "FD244",
         "FD251",
         "FD252",
+        "RT095",
         "POOL01",
         "POOL04",
         "POOL10",
@@ -300,6 +306,7 @@
         "C07",
         "C11",
         "C25",
+        "RT094",
         "RT103",
         "SYS14",
         "SYS23",
@@ -344,9 +351,18 @@
     },
     "11 系统稳定性、安全权限、备份恢复及部署": {
       "integration": [
+        "RT027",
+        "RT028",
+        "RT030",
+        "RT031",
+        "RT036",
+        "RT037",
+        "RT038",
+        "RT039",
         "SYS10",
         "SYS16",
         "SYS22",
+        "SYS31",
         "SYS44",
         "SYS49"
       ],
@@ -356,10 +372,14 @@
     },
     "10 Muse新版UI及双端交互": {
       "integration": [
+        "SYS47",
         "UI03",
         "UI04",
         "UI12",
-        "UI13"
+        "UI13",
+        "ACT11",
+        "ACT14",
+        "ACT17"
       ],
       "development": []
     }
@@ -894,13 +914,17 @@
       "id": "04.a",
       "signed": false,
       "state": 5,
-      "basis": "E43"
+      "basis": "保留交易所逐日名册和当期实收，不能用今天的存续名单回填历史。缺过去各日名册、状态变更及当日行情的合法原档。优先交易所公告和已有自存档。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "04.b",
       "signed": false,
       "state": 5,
-      "basis": "E43"
+      "basis": "保留交易所逐日名册和当期实收，不能用今天的存续名单回填历史。缺过去各日名册、状态变更及当日行情的合法原档。优先交易所公告和已有自存档。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "04.c",
@@ -1319,7 +1343,9 @@
       "id": "15.b",
       "signed": false,
       "state": 5,
-      "basis": "E43"
+      "basis": "保留隔离测试。未发送，不能把网关接受算作设备送达。需另行批准指定私密测试通道、收件端及回执核对。跳水和雷达还需要自然触发。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "16.a",
@@ -1399,7 +1425,9 @@
       "id": "23.a",
       "signed": false,
       "state": 5,
-      "basis": "E43"
+      "basis": "按公告原文及更正链核对首次可知时点，禁用抓取时点倒推。需公开原档、首次发布及撤回或更正样本。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "23.b",
@@ -2282,7 +2310,9 @@
       "id": "49.d",
       "signed": false,
       "state": 5,
-      "basis": "E43"
+      "basis": "按真实首个合格信号或冻结日独立起算，缺价、停牌和未运行分列，日期仅为理论下限。需自然成熟的原信号、新闻对照或独立样本外档案，见计时表。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "49.e",
@@ -3525,7 +3555,9 @@
       "id": "80.p",
       "signed": false,
       "state": 5,
-      "basis": "E43"
+      "basis": "持续汇总原任务证据，不以单模块结果替代全量。依赖其余未收口项。合并记录只读，未授权合并。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "C01",
@@ -3808,13 +3840,27 @@
     },
     {
       "id": "C15",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C15",
         "补充03"
       ],
-      "state": 5,
-      "basis": "E43"
+      "state": 1,
+      "basis": "双角色实操申请、批准、拒绝、撤销，核对唯一目标、回执、计数、列表和撤销后会话。豁免手机实机，不认定真实账户归属。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": [
+        "fayo-1149-access.json",
+        "fayo-1149-access-workflow.json",
+        "fayo-1149-pending-fields.json",
+        "fayo-1149-pending-permissions.json",
+        "fayo-1149-device-fields.json",
+        "fayo-1149-device-isolation.json",
+        "fayo-1149-device-prune.json",
+        "fayo-1149-access-field-denials.json",
+        "fayo-1149-editor-grant.json"
+      ],
+      "proof": "fayo-1149-access.json",
+      "signoff": "fayo-1149-signoff-78.json"
     },
     {
       "id": "C16",
@@ -3847,10 +3893,12 @@
         "补充03"
       ],
       "state": 5,
-      "basis": "E43",
+      "basis": "核原始披露和统计时点，不用估算额替代。缺合法资金金额、比例与时点。优先基金公司及交易所原披露。",
       "checks": [
         "同指数月报成交额已核，五分钟资金与净申赎不据此推算"
       ],
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": [],
       "capitalReadoutProof": "fayo-1149-capital-readout.json"
     },
     {
@@ -3862,8 +3910,10 @@
       ],
       "reviewProof": "fayo-1149-news-receipts.json",
       "state": 5,
-      "basis": "E43",
-      "issuerPeriodProof": "fayo-1149-issuer-period.json"
+      "basis": "按公告原文及更正链核对首次可知时点，禁用抓取时点倒推。需公开原档、首次发布及撤回或更正样本。",
+      "issuerPeriodProof": "fayo-1149-issuer-period.json",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "C20",
@@ -4748,7 +4798,9 @@
       "id": "FN063",
       "signed": false,
       "state": 5,
-      "basis": "D24"
+      "basis": "保留隔离测试。未发送，不能把网关接受算作设备送达。需另行批准指定私密测试通道、收件端及回执核对。跳水和雷达还需要自然触发。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "FN064",
@@ -4763,13 +4815,17 @@
       "id": "FN065",
       "signed": false,
       "state": 5,
-      "basis": "D24"
+      "basis": "临时队列不能代替指定请求的授权和复核。待指定非生产试验请求及复核权限，不自动发布。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "FN066",
       "signed": false,
       "state": 5,
-      "basis": "D24"
+      "basis": "临时队列不能代替指定请求的授权和复核。待指定非生产试验请求及复核权限，不自动发布。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "FN067",
@@ -5372,31 +5428,41 @@
       "id": "FD008",
       "signed": false,
       "state": 5,
-      "basis": "D24"
+      "basis": "保留隔离测试。未发送，不能把网关接受算作设备送达。需另行批准指定私密测试通道、收件端及回执核对。跳水和雷达还需要自然触发。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "FD009",
       "signed": false,
       "state": 5,
-      "basis": "D24"
+      "basis": "保留隔离测试。未发送，不能把网关接受算作设备送达。需另行批准指定私密测试通道、收件端及回执核对。跳水和雷达还需要自然触发。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "FD010",
       "signed": false,
       "state": 5,
-      "basis": "D24"
+      "basis": "保留隔离测试。未发送，不能把网关接受算作设备送达。需另行批准指定私密测试通道、收件端及回执核对。跳水和雷达还需要自然触发。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "FD011",
       "signed": false,
       "state": 5,
-      "basis": "D24"
+      "basis": "保留隔离测试。未发送，不能把网关接受算作设备送达。需另行批准指定私密测试通道、收件端及回执核对。跳水和雷达还需要自然触发。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "FD012",
       "signed": false,
       "state": 5,
-      "basis": "D24"
+      "basis": "保留隔离测试。未发送，不能把网关接受算作设备送达。需另行批准指定私密测试通道、收件端及回执核对。跳水和雷达还需要自然触发。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "FD013",
@@ -5995,25 +6061,33 @@
       "id": "FD067",
       "signed": false,
       "state": 5,
-      "basis": "E43"
+      "basis": "复用本地拒绝、重试和掩码证据，不用临时身份冒充真实归属。需专用测试身份，由所有者自行完成私密收码和换绑授权。不要提交口令或验证码。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "FD068",
       "signed": false,
       "state": 5,
-      "basis": "E43"
+      "basis": "复用本地拒绝、重试和掩码证据，不用临时身份冒充真实归属。需专用测试身份，由所有者自行完成私密收码和换绑授权。不要提交口令或验证码。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "FD069",
       "signed": false,
       "state": 5,
-      "basis": "E43"
+      "basis": "复用本地拒绝、重试和掩码证据，不用临时身份冒充真实归属。需专用测试身份，由所有者自行完成私密收码和换绑授权。不要提交口令或验证码。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "FD070",
       "signed": false,
       "state": 5,
-      "basis": "E43"
+      "basis": "复用本地拒绝、重试和掩码证据，不用临时身份冒充真实归属。需专用测试身份，由所有者自行完成私密收码和换绑授权。不要提交口令或验证码。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "FD071",
@@ -6035,25 +6109,33 @@
       "id": "FD073",
       "signed": false,
       "state": 5,
-      "basis": "E43"
+      "basis": "复用本地拒绝、重试和掩码证据，不用临时身份冒充真实归属。需专用测试身份，由所有者自行完成私密收码和换绑授权。不要提交口令或验证码。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "FD074",
       "signed": false,
       "state": 5,
-      "basis": "E43"
+      "basis": "复用本地拒绝、重试和掩码证据，不用临时身份冒充真实归属。需专用测试身份，由所有者自行完成私密收码和换绑授权。不要提交口令或验证码。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "FD075",
       "signed": false,
       "state": 5,
-      "basis": "E43"
+      "basis": "复用本地拒绝、重试和掩码证据，不用临时身份冒充真实归属。需专用测试身份，由所有者自行完成私密收码和换绑授权。不要提交口令或验证码。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "FD076",
       "signed": false,
       "state": 5,
-      "basis": "E43"
+      "basis": "复用本地拒绝、重试和掩码证据，不用临时身份冒充真实归属。需专用测试身份，由所有者自行完成私密收码和换绑授权。不要提交口令或验证码。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "FD077",
@@ -8662,14 +8744,22 @@
     {
       "id": "RT027",
       "signed": false,
-      "state": 5,
-      "basis": "E43"
+      "state": 2,
+      "basis": "复用禁止外发的临时服务，按原接口逐项补跨会话、失效、异常与恢复。接口验收与实际送达分别处理。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": [
+        "fayo-1149-recovery-access.json"
+      ]
     },
     {
       "id": "RT028",
       "signed": false,
-      "state": 5,
-      "basis": "E43"
+      "state": 2,
+      "basis": "复用禁止外发的临时服务，按原接口逐项补跨会话、失效、异常与恢复。接口验收与实际送达分别处理。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": [
+        "fayo-1149-recovery-access.json"
+      ]
     },
     {
       "id": "RT029",
@@ -8684,14 +8774,22 @@
     {
       "id": "RT030",
       "signed": false,
-      "state": 5,
-      "basis": "E43"
+      "state": 2,
+      "basis": "复用禁止外发的临时服务，按原接口逐项补跨会话、失效、异常与恢复。接口验收与实际送达分别处理。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": [
+        "fayo-1149-recovery-access.json"
+      ]
     },
     {
       "id": "RT031",
       "signed": false,
-      "state": 5,
-      "basis": "E43"
+      "state": 2,
+      "basis": "复用禁止外发的临时服务，按原接口逐项补跨会话、失效、异常与恢复。接口验收与实际送达分别处理。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": [
+        "fayo-1149-recovery-access.json"
+      ]
     },
     {
       "id": "RT032",
@@ -8719,11 +8817,17 @@
     },
     {
       "id": "RT034",
-      "signed": false,
-      "proof": "fayo-1149-close-audit.json",
+      "signed": true,
+      "proof": "fayo-1149-lock-reads.json",
       "read": "已读取",
-      "state": 5,
-      "basis": "E43"
+      "state": 1,
+      "basis": "断线、重启、错误方法、重复参数、三身份重试、两宽页面掩码及不宣称归属已核实。未投递验证码。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": [
+        "fayo-1149-lock-reads.json",
+        "fayo-1149-phone220.json"
+      ],
+      "signoff": "fayo-1149-signoff-78.json"
     },
     {
       "id": "RT035",
@@ -8738,26 +8842,42 @@
       "signed": false,
       "proof": "fayo-1149-close-audit.json",
       "read": "已读取",
-      "state": 5,
-      "basis": "E43"
+      "state": 2,
+      "basis": "已核两次启动、三身份和异常方法，继续补隔离代理转发下的权限回读。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": [
+        "fayo-1149-lock-reads.json"
+      ]
     },
     {
       "id": "RT037",
       "signed": false,
-      "state": 5,
-      "basis": "E43"
+      "state": 2,
+      "basis": "复用禁止外发的临时服务，按原接口逐项补跨会话、失效、异常与恢复。接口验收与实际送达分别处理。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": [
+        "fayo-1149-recovery-access.json"
+      ]
     },
     {
       "id": "RT038",
       "signed": false,
-      "state": 5,
-      "basis": "E43"
+      "state": 2,
+      "basis": "复用禁止外发的临时服务，按原接口逐项补跨会话、失效、异常与恢复。接口验收与实际送达分别处理。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": [
+        "fayo-1149-recovery-access.json"
+      ]
     },
     {
       "id": "RT039",
       "signed": false,
-      "state": 5,
-      "basis": "E43"
+      "state": 2,
+      "basis": "复用禁止外发的临时服务，按原接口逐项补跨会话、失效、异常与恢复。接口验收与实际送达分别处理。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": [
+        "fayo-1149-recovery-access.json"
+      ]
     },
     {
       "id": "RT040",
@@ -9274,16 +9394,22 @@
     {
       "id": "RT094",
       "signed": false,
-      "state": 5,
-      "basis": "E43"
+      "state": 2,
+      "basis": "仅隔离实例复核合法配置修订、并发与失败回读，禁止真实投递。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "RT095",
       "signed": false,
       "proof": "fayo-1149-close-audit.json",
       "read": "已读取",
-      "state": 5,
-      "basis": "E43",
+      "state": 2,
+      "basis": "复用拒绝与归档回执，补实际短线结果及重获权限后回读。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": [
+        "fayo-1149-shortline-access.json"
+      ],
       "shortlineAccessProof": "fayo-1149-shortline-access.json"
     },
     {
@@ -9741,8 +9867,10 @@
     {
       "id": "R17",
       "signed": false,
-      "state": 5,
-      "basis": "E43"
+      "state": 3,
+      "basis": "在原状态回执中记录实际雷达信号及版本，出现正式候选后核因子分解。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "R18",
@@ -9768,13 +9896,20 @@
       "id": "R21",
       "signed": false,
       "state": 5,
-      "basis": "E43"
+      "basis": "保留隔离测试。未发送，不能把网关接受算作设备送达。需另行批准指定私密测试通道、收件端及回执核对。跳水和雷达还需要自然触发。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "R22",
       "signed": false,
-      "state": 5,
-      "basis": "E43"
+      "state": 2,
+      "basis": "复用两种权限页面和偏好回执，补同版本双端实际雷达操作。免实机。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": [
+        "fayo-1149-radar-settings.json",
+        "fayo-1149-radar-access.json"
+      ]
     },
     {
       "id": "R23",
@@ -9789,7 +9924,9 @@
         "现场5"
       ],
       "state": 5,
-      "basis": "D24"
+      "basis": "保持生产冻结，不以候选冒充生产。须另行生产授权或提供现成生产回执。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "REVIEW01",
@@ -9958,7 +10095,9 @@
       "id": "REPORT06",
       "signed": false,
       "state": 5,
-      "basis": "E43"
+      "basis": "按真实首个合格信号或冻结日独立起算，缺价、停牌和未运行分列，日期仅为理论下限。需自然成熟的原信号、新闻对照或独立样本外档案，见计时表。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "REPORT07",
@@ -9975,8 +10114,10 @@
       "references": [
         "交付5"
       ],
-      "state": 5,
-      "basis": "E43"
+      "state": 2,
+      "basis": "用户豁免手机实机。补双端实际操作汇总和私有 HTTPS 可达性与费用边界，明确未经实体 iOS 验证。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "REPORT09",
@@ -9987,8 +10128,12 @@
     {
       "id": "REPORT10",
       "signed": false,
-      "state": 5,
-      "basis": "E43"
+      "state": 2,
+      "basis": "复用两小时实测，补真实网络负载、队列、缓存和历史增长及异常恢复。无需生产或付费。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": [
+        "fayo-1149-state-soak.json"
+      ]
     },
     {
       "id": "REPORT11",
@@ -10512,7 +10657,9 @@
         "架构5"
       ],
       "state": 5,
-      "basis": "E43"
+      "basis": "保留交易所逐日名册和当期实收，不能用今天的存续名单回填历史。缺过去各日名册、状态变更及当日行情的合法原档。优先交易所公告和已有自存档。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "SYS05",
@@ -10789,8 +10936,12 @@
     {
       "id": "SYS31",
       "signed": false,
-      "state": 5,
-      "basis": "E43"
+      "state": 2,
+      "basis": "复用两小时实测，补真实网络负载、队列、缓存和历史增长及异常恢复。无需生产或付费。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": [
+        "fayo-1149-state-soak.json"
+      ]
     },
     {
       "id": "SYS32",
@@ -10906,7 +11057,9 @@
       "id": "SYS43",
       "signed": false,
       "state": 5,
-      "basis": "D24"
+      "basis": "仅在已有免费环境核实，不开通服务。需已有 Ubuntu/WSL、指定镜像或 WorkBuddy 现场接入授权。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "SYS44",
@@ -10918,25 +11071,33 @@
       "id": "SYS45",
       "signed": false,
       "state": 5,
-      "basis": "D24"
+      "basis": "仅在已有免费环境核实，不开通服务。需已有 Ubuntu/WSL、指定镜像或 WorkBuddy 现场接入授权。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "SYS46",
       "signed": false,
       "state": 5,
-      "basis": "D24"
+      "basis": "按真实首个合格信号或冻结日独立起算，缺价、停牌和未运行分列，日期仅为理论下限。需自然成熟的原信号、新闻对照或独立样本外档案，见计时表。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "SYS47",
       "signed": false,
-      "state": 5,
-      "basis": "D24"
+      "state": 2,
+      "basis": "用户豁免手机实机。补双端实际操作汇总和私有 HTTPS 可达性与费用边界，明确未经实体 iOS 验证。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "SYS48",
       "signed": false,
       "state": 5,
-      "basis": "D24"
+      "basis": "仅在已有免费环境核实，不开通服务。需已有 Ubuntu/WSL、指定镜像或 WorkBuddy 现场接入授权。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "SYS49",
@@ -11036,7 +11197,9 @@
       "id": "STR12",
       "signed": false,
       "state": 5,
-      "basis": "D24"
+      "basis": "按真实首个合格信号或冻结日独立起算，缺价、停牌和未运行分列，日期仅为理论下限。需自然成熟的原信号、新闻对照或独立样本外档案，见计时表。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "STR13",
@@ -11150,7 +11313,9 @@
       "id": "EV12",
       "signed": false,
       "state": 5,
-      "basis": "E43"
+      "basis": "核免费交易所披露和已授权源，普通报价与本地提名不能充作逐事件原文。缺合法原始事件、封单和当日成分档，不购买服务。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "EV13",
@@ -11218,7 +11383,9 @@
       "id": "UI06",
       "signed": false,
       "state": 5,
-      "basis": "E43"
+      "basis": "复用本地拒绝、重试和掩码证据，不用临时身份冒充真实归属。需专用测试身份，由所有者自行完成私密收码和换绑授权。不要提交口令或验证码。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "UI07",
@@ -11388,8 +11555,10 @@
     {
       "id": "ACT11",
       "signed": false,
-      "state": 5,
-      "basis": "E43"
+      "state": 2,
+      "basis": "复用原操作记录，补当前产品可追溯的双宽逐值证据。手机实机已豁免。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "ACT12",
@@ -11417,14 +11586,18 @@
     {
       "id": "ACT14",
       "signed": false,
-      "state": 5,
-      "basis": "E43"
+      "state": 2,
+      "basis": "按实际周六复验旧信号清除。最近自然窗口 2026-12-26，前置为保留真实周五信号。豁免实机。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "ACT15",
       "signed": false,
       "state": 5,
-      "basis": "E43"
+      "basis": "仅核已脱敏的原始委托与成交链，不操作证券账户。需合法脱敏的 A/B 委托、成交、撤单及拒绝回执。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "ACT16",
@@ -11438,8 +11611,10 @@
     {
       "id": "ACT17",
       "signed": false,
-      "state": 5,
-      "basis": "E43"
+      "state": 2,
+      "basis": "复用原操作记录，补当前产品可追溯的双宽逐值证据。手机实机已豁免。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "STATE01",
@@ -11583,8 +11758,10 @@
       "references": [
         "现场1"
       ],
-      "state": 5,
-      "basis": "D24"
+      "state": 2,
+      "basis": "用户豁免手机实机。补双端实际操作汇总和私有 HTTPS 可达性与费用边界，明确未经实体 iOS 验证。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "SITE02",
@@ -11593,7 +11770,9 @@
         "现场3"
       ],
       "state": 5,
-      "basis": "D24"
+      "basis": "隔离账户与临时设备不证明所有者身份。需所有者确认专用测试身份及权限边界。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "SITE03",
@@ -11602,13 +11781,17 @@
         "现场4"
       ],
       "state": 5,
-      "basis": "D24"
+      "basis": "保留隔离测试。未发送，不能把网关接受算作设备送达。需另行批准指定私密测试通道、收件端及回执核对。跳水和雷达还需要自然触发。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "SITE04",
       "signed": false,
       "state": 5,
-      "basis": "D24"
+      "basis": "保持生产冻结，不以候选冒充生产。须另行生产授权或提供现成生产回执。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "SITE05",
@@ -11663,19 +11846,25 @@
       "id": "OUT06",
       "signed": false,
       "state": 5,
-      "basis": "E43"
+      "basis": "持续汇总原任务证据，不以单模块结果替代全量。依赖其余未收口项。合并记录只读，未授权合并。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "MD34",
       "signed": false,
       "state": 5,
-      "basis": "D24"
+      "basis": "核免费交易所披露和已授权源，普通报价与本地提名不能充作逐事件原文。缺合法原始事件、封单和当日成分档，不购买服务。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "MD35",
       "signed": false,
       "state": 5,
-      "basis": "D24"
+      "basis": "核免费交易所披露和已授权源，普通报价与本地提名不能充作逐事件原文。缺合法原始事件、封单和当日成分档，不购买服务。",
+      "externalReviewProof": "fayo-1149-external-review.json",
+      "externalEvidence": []
     },
     {
       "id": "MD36",
