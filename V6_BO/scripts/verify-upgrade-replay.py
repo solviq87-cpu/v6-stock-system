@@ -39,7 +39,21 @@ def run(previous,current,output,revision):
                 check(all(view[k]==v for k,v in original.items()),'page regression '+view['role']+'/'+view['kind'])
             checks.append(dict(proof,permissions=roles,snapshot=result['snapshot'],
                                replaySha256=digest(json.dumps(result,sort_keys=True,allow_nan=False).encode())))
-        check(checks[0]['replaySha256']==checks[1]['replaySha256'],'upgrade changed replay')
+        if checks[0]['sha']=='d4f346c13eafd0fbc8d6289da5ce32b27cad6814':
+            # This release corrects only the label in the pinned sample (zero rank inputs).
+            # Require exact prior replay after reversing that single display change.
+            expected=json.loads(json.dumps(result))
+            c=expected['counts']
+            check(c['marketTurnoverInputs']==0 and c['roster']==5582 and c['observed']==5574,'wrong rank sample')
+            for view in expected['views']:
+                old='全市场两日换手输入 0/5574 ·'
+                new='全市场两日换手输入 0/5582 ·'
+                check(view['scopeText'].count(new)==1,'wrong turnover denominator')
+                view['scopeText']=view['scopeText'].replace(new,old)
+            check(checks[0]['replaySha256']==digest(json.dumps(expected,sort_keys=True,allow_nan=False).encode()),
+                  'upgrade changed more than the turnover denominator')
+        else:
+            check(checks[0]['replaySha256']==checks[1]['replaySha256'],'upgrade changed replay')
         check(checks[0]['permissions']==checks[1]['permissions'],'upgrade changed permissions')
         with output.open('x') as out:
             json.dump(dict(packages=checks,baseline=baseline.name,baselineHash=digest(baseline.read_bytes()),

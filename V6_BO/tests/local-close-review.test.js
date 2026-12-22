@@ -106,6 +106,14 @@ test('market pass records missing history, partial score inputs and true hits se
  assert.equal(final.counts.turnoverInputs,2);
  assert.equal(final.candidates[0].turnoverRank2d,1);
  assert.notEqual(scan.snapshotId,final.snapshotId);
+ // Unknown roster members can still precede any observed stock.
+ const excludedQuotes=[{...stocks.at(-1),price:null}];
+ fs.writeFileSync(path.join(dir,day+'.json'),JSON.stringify({...auditClose(roster,[...stocks.slice(0,-1),...excludedQuotes],day),roster,excludedQuotes}));
+ const partial=buildCloseScan(dir,[dir],day,at+1000);
+ assert.equal(partial.counts.marketTurnoverInputs,2);
+ assert.equal(partial.counts.unobserved,1);
+ assert.deepEqual(partial.candidates.map(r=>r.marketRankRange),final.candidates.map(r=>r.marketRankRange));
+ assert.equal(Math.max(...partial.candidates.map(r=>r.marketRankRange[1])),entries.length);
 });
 
 test('STAR turnover keeps exact odd shares and normalizes only the strategy input to lots',()=>{

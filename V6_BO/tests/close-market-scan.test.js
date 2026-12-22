@@ -192,10 +192,13 @@ test('six-rule reasons require the original security, batch, quote, verdict and 
  const scan={items:[item],candidates:[item],day:item.tradeDate,knownAt:Math.max(item.receivedAt,item.historyReceivedAt),
   explanations:new Map([[item.code,e]]),snapshotId:e.snapshotId,totalSignals:item.hit.length,
   ruleCoverage:e.reasons.map(({id,state})=>({id,hits:+(state==='hit'),misses:+(state==='miss'),unknown:+(state==='unknown')})),
-  counts:{observed:1,roster:1,unobserved:0,evaluated:1,scored:1,prescreened:1,matched:1,outsideBoard:0,
-   excludedByPolicy:0,invalidHistory:0,missingHistory:0,missingCapital:0}};
+  counts:{observed:265,roster:266,unobserved:1,marketTurnoverInputs:265,evaluated:1,scored:1,prescreened:1,matched:1,outsideBoard:0,
+   excludedByPolicy:264,invalidHistory:0,missingHistory:0,missingCapital:0}};
  const meta=summary(scan),path='/api/v6/matches',receipt=page(scan,'matches');
  assert.equal(checkedPage(path,meta,receipt).items[0].ruleEvidence.code,item.code);
+ const narrowed=structuredClone(receipt);
+ narrowed.items[0].marketRankRange[1]--;
+ assert.throws(()=>checkedPage(path,meta,narrowed),{code:'CLOSE_RULE_EVIDENCE'});
  const mixed=structuredClone(receipt);
  mixed.items[0].score++;
  assert.throws(()=>checkedPage(path,meta,mixed),{code:'CLOSE_RULE_EVIDENCE'});

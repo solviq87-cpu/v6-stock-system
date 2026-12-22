@@ -5422,6 +5422,18 @@ def build():
             item['exportIntegrityProof']=integrity_file
         if item['id']=='REPORT14':
             item['basis']='逐提交重建并比对全部包内文件，已拒绝错版、等总数换项、改签收依据、重复与缺件。待最终候选全回归、CI 和产品证据统一归档。'
+    rank_file,rank100=receipt('turnover-roster')
+    rc=rank100['counts']
+    require(rank100['historicalOnly'] and not rank100['pushCalls'] and rank100['day']=='2026-12-21'
+            and [rc[k] for k in ('roster','observed','marketTurnoverInputs','evaluated','matched','scored')]==[5582,5574,9,83,40,79]
+            and [(v['role'],v['width']) for v in rank100['views']]==[('edit',1440),('view',390)]
+            and len({v['rowsHash'] for v in rank100['views']})==1 and all(
+                v['rankRanges']=={code:[i,i+5573] for code,i in [('600797',1),('600410',2),('600376',3),
+                    ('600276',5),('601318',6),('600519',8),('600000',9)]} for v in rank100['views']),
+            '两日换手名册排名或双端证据不符')
+    for item in result:
+        if item['id'] in ('C03','C20','STR01','EV04','MD13','FD176','POOL10'):
+            item['turnoverRosterProof']=rank_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

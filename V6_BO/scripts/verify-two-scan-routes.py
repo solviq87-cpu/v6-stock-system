@@ -58,6 +58,7 @@ def verify(browser,base,password,root):
             p.locator('[data-card-load=C20]').click()
         score=checked_receipt(fresh.value,meta)
         pageCounts={}
+        ranks={}
         for kind,path in [('scores',SCORES),('matches',MATCHES)]:
             if kind=='matches':
                 p.locator('[data-go=opp]:visible').first.click()
@@ -67,6 +68,8 @@ def verify(browser,base,password,root):
                 assert match['totalSignals']==sum(len(x['hit']) for x in controls[kind])
             panel=p.locator('[data-close-scan="'+kind+'"]:visible').first
             expect(panel).to_contain_text(meta['snapshotId'])
+            counts=meta['counts']
+            expect(panel).to_contain_text(f"全市场两日换手输入 {counts['marketTurnoverInputs']}/{counts['roster']}")
             expect(panel).to_contain_text('未经实时认证')
             if kind=='matches':
                 label=f"本批复算 {match['totalScanned']} 只 · 已知命中 {match['totalStocks']} 只 · 条件命中 {match['totalSignals']} 次"
@@ -105,6 +108,11 @@ def verify(browser,base,password,root):
                 loc.locator('summary').click()
                 text=loc.inner_text()
                 assert row['quoteRecordId'] in text and all(r['reason'] in text for r in row['ruleEvidence']['reasons'])
+                if row.get('turnoverEvidence'):
+                    low,high=row['marketRankRange']
+                    assert high-low==counts['unobserved']+counts['observed']-counts['marketTurnoverInputs']
+                    assert f'全市场可能排名 {low} 至 {high}' in text
+                    assert ranks.setdefault(row['code'],[low,high])==[low,high]
                 for h in row['hit']:
                     assert h['id']+' 命中 · '+h['text'] in text
                 loc.locator('summary').click()
@@ -114,7 +122,7 @@ def verify(browser,base,password,root):
         common=sorted(a.keys()&b.keys())
         assert common and all(a[c]==b[c] for c in common)
         digest=hashlib.sha256(json.dumps(controls,sort_keys=True).encode()).hexdigest()
-        results.append(dict(role=role,width=p.viewport_size['width'],scores=len(a),matches=len(b),common=common,
+        results.append(dict(role=role,rankRanges=ranks,width=p.viewport_size['width'],scores=len(a),matches=len(b),common=common,
                             anonymousDenied=True,unsupported=405,invalidScopes=4,wrongCursors=2,retryStable=True,
                             pages=pageCounts,label=label,signals=match['totalSignals'],missingRejected=rejected,scoreVersion=score['evidence']['scoreVersion'],rowsHash=digest))
     assert results[0]['rowsHash']==results[1]['rowsHash'] and not events.read_text()

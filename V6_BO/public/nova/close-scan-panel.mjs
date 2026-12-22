@@ -160,6 +160,13 @@ export function liveMatchPageIssue(p){
 }
 function boundRules(x,meta,ranked){
  const e=x.ruleEvidence;
+ if(x.turnoverEvidence!=null||x.marketRankRange!=null){
+  const range=x.marketRankRange,n=meta.counts.marketTurnoverInputs;
+  if(x.turnoverEvidence?.code!==x.code||!Number.isFinite(x.turnoverEvidence.mean)||
+     !Number.isSafeInteger(n)||n>meta.counts.observed||!Array.isArray(range)||range.length!==2||
+     !Number.isSafeInteger(range[0])||range[0]<1||range[0]>n||
+     range[1]!==range[0]+meta.counts.roster-n)return false;
+ }
  if(meta.ruleEvidenceVersion==null)return e==null;
  // Ranked rows intentionally have a separate scoreStock result.
  if(!ranked&&x.score!==x.rawScore)return false;
@@ -231,7 +238,7 @@ export function scanFacts(meta){
  const c=meta.counts;
  return meta.day+' 收盘复算 · 行情 '+c.observed+'/'+c.roster+' · 日线通过 '+c.evaluated+' · 缺失 '+c.missingHistory+' · 不符 '+c.invalidHistory+
   ' · 按原规则排除 '+c.excludedByPolicy+' · 板块范围外 '+c.outsideBoard+' · 缺流通市值 '+c.missingCapital+
-  ' · 全市场两日换手输入 '+c.marketTurnoverInputs+'/'+c.observed+' · 预筛换手输入 '+c.turnoverInputs+'/'+c.prescreened+
+  ' · 全市场两日换手输入 '+c.marketTurnoverInputs+'/'+c.roster+' · 预筛换手输入 '+c.turnoverInputs+'/'+c.prescreened+
   ' · '+(c.matched?'已知命中 '+c.matched:'尚无已核实命中')+' · 预筛中已评分 '+c.scored+'/'+c.prescreened+' · 只读，未完成全市场认证';
 }
 function element(tag,text){

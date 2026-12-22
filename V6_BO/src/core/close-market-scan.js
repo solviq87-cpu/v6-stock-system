@@ -319,7 +319,9 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
  counts.marketTurnoverInputs=marketRanks.size;
  for(const row of allRows){
   const rank=marketRanks.get(row.code);
-  const worstRank=rank==null?null:rank+stocks.length-marketRanks.size;
+  // A roster member without a comparable close is still an unknown rank.
+  // Excluding it here can promote a borderline stock into the top 100.
+  const worstRank=rank==null?null:rank+counts.roster-marketRanks.size;
   row.turnoverEvidence=turnovers.get(row.code)||null;
   row.marketRankRange=rank?[rank,worstRank]:null;
   if(row.unknown.includes(1)&&rank!=null){

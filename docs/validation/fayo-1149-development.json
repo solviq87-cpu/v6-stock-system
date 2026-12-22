@@ -3570,7 +3570,8 @@
       "momentumSpeedControl": "fayo-1149-momentum-speed.json",
       "washSectorControl": "fayo-1149-wash-sectors.json",
       "closeBoundaryProof": "fayo-1149-close-page-expiry.json",
-      "capitalBoundaryProof": "fayo-1149-cap-boundaries.json"
+      "capitalBoundaryProof": "fayo-1149-cap-boundaries.json",
+      "turnoverRosterProof": "fayo-1149-turnover-roster.json"
     },
     {
       "id": "C04",
@@ -3845,7 +3846,8 @@
       "sharedHistoryProof": [
         "fayo-1149-shared-intake.json",
         "fayo-1149-shared-history.json"
-      ]
+      ],
+      "turnoverRosterProof": "fayo-1149-turnover-roster.json"
     },
     {
       "id": "C21",
@@ -7191,7 +7193,8 @@
       "partialScanProof": "fayo-1149-close-partial.json",
       "extendedScanProof": "fayo-1149-close-extended.json",
       "poolReceiptProof": "fayo-1149-pool-receipts.json",
-      "restoredMatchProof": "fayo-1149-restored-matches.json"
+      "restoredMatchProof": "fayo-1149-restored-matches.json",
+      "turnoverRosterProof": "fayo-1149-turnover-roster.json"
     },
     {
       "id": "FD177",
@@ -9305,7 +9308,8 @@
       "partialObservationProof": "fayo-1149-ranked-observations.json",
       "state": 2,
       "basis": "真实收盘行受控入池、单股撤回与恢复双端核对。仍需自然盘中同批入池、排除与风险原证据。",
-      "withdrawalProof": "fayo-1149-pool-withdrawal.json"
+      "withdrawalProof": "fayo-1149-pool-withdrawal.json",
+      "turnoverRosterProof": "fayo-1149-turnover-roster.json"
     },
     {
       "id": "POOL11",
@@ -9999,7 +10003,8 @@
       "signed": false,
       "reviewProof": "fayo-1149-queue194.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "turnoverRosterProof": "fayo-1149-turnover-roster.json"
     },
     {
       "id": "MD14",
@@ -10702,7 +10707,8 @@
         "fayo-1149-three-rules.json",
         "fayo-1149-linked-observation.json",
         "fayo-1149-volume-pass.json"
-      ]
+      ],
+      "turnoverRosterProof": "fayo-1149-turnover-roster.json"
     },
     {
       "id": "STR02",
@@ -10831,7 +10837,8 @@
       "id": "EV04",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "turnoverRosterProof": "fayo-1149-turnover-roster.json"
     },
     {
       "id": "EV05",
