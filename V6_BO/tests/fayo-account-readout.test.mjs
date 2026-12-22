@@ -162,3 +162,21 @@ test('manual book terms require the original negative authority flags, revision 
  assert.match(declarationTerms({...book,cfg:{maxPosPct:101,stopPct:8,reducePct:'0',takePct:-1}}),
   /总仓位上限 未知 · 止损 未知 · 减仓预警 未知 · 止盈 未知/);
 });
+
+test('declared marks distinguish pending, missing, zero and signed P&L without disclosing blocked books',async()=>{
+ const {declarationValuation:show}=await import('../public/nova/account-readout.mjs');
+ const flags={recordKind:'legacy-declared-estimate',brokerVerified:false,canTrade:false,userConfirmed:false,holdingPeriodKnown:false};
+ const item={...flags,code:'600276',cost:45.6,shares:100,locked:true,muted:true,price:45.17};
+ const book={...flags,ok:true,summary:{...flags,count:1,market:4517,profit:-43,positionPct:45.2},
+  valuationStatus:'valued',items:[item],declarationRevision:'1'.repeat(64)};
+ assert.match(show(book).summary,/市值 4517 元 · 浮盈亏 -43 元 · 仓位 45.2%/);
+ assert.match(show(book).rows[0],/来源待核 时点待核/);
+ for(const key of ['partial','hidden','locked','canTrade','brokerVerified']){
+  assert.equal(show({...book,[key]:true}),null);
+ }
+ const pending=show({...book,valuationStatus:'pending'});
+ assert.match(pending.summary,/估值中 1 只 · 市值 未知 · 浮盈亏 未知 · 仓位 未知/);
+ assert.match(pending.rows[0],/估价待核/);
+ assert.equal(show({...book,valuationStatus:'incomplete'}),null);
+ assert.match(show({...book,summary:{...book.summary,profit:0,positionPct:null}}).summary,/浮盈亏 0 元 · 仓位 未知/);
+});

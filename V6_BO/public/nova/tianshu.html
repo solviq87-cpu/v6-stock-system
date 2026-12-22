@@ -1185,6 +1185,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
         <div class="card-head"><span class="card-id p0">C07</span><span class="card-title">自动推送偏好</span>
           <span class="stamp" id="prefStamp">设置未读取</span></div>
         <p class="small muted" data-declaration-terms="07" hidden></p>
+        <details data-declared-marks="07" class="small muted" hidden></details>
         <p class="small muted" role="status" id="riskReceipt07" hidden></p>
 
         <div class="switch-row">
@@ -1320,6 +1321,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
         <div class="card-head"><span class="card-id p0">C08</span><span class="card-title">持仓资产簿</span>
           <span class="stamp warn">演示持仓</span></div>
         <p class="small muted" data-declaration-terms="08" hidden></p>
+        <details data-declared-marks="08" class="small muted" hidden></details>
         <p id="holdingMute08" class="small muted" hidden></p>
         <p class="small muted" role="status" id="riskReceipt08" hidden></p>
         <div style="overflow-x:auto">
@@ -1345,6 +1347,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
             <dt>当前总仓位</dt><dd class="warn" id="riskExposure">—</dd>
           </dl>
         <p class="small muted" data-declaration-terms="09" hidden></p>
+        <details data-declared-marks="09" class="small muted" hidden></details>
         <p id="holdingMute09" class="small muted" hidden></p>
           <button class="btn primary" id="riskCheck" style="margin-top:14px">立即巡检并提醒</button>
           <p class="small muted" style="margin-top:10px" id="riskResult" role="status">巡检结果与检测中心联动；触发风险走飞书 P0 优先通道。</p>
@@ -2174,13 +2177,13 @@ window.TIANSHU_CLUES = [
       message: what + " 未接通：后端路径待与仓库核对（endpoints 未填），不回退演示数据" });
   }
   var sessionPromise=null,marginDisclosure,nativeMarket,marketEvidence,matchedCloseMarket,closeGapFacts,mountClosePool,mountFourteen;
-  var closeStock,receiptOk,watchContract,declarationTerms,declaredBookForReview;
+  var closeStock,receiptOk,watchContract,declarationTerms,declarationValuation,declaredBookForReview;
   var paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,projectSectorFlows,turnoverDetails;
   async function prepareMarket(){
     if(CFG.mode!=="live")return;
     // Pure projections from the original Nova product. No legacy controller or secondary poller.
     ({receiptOk}=await import("/nova/muse-wiring-state.mjs"));
-    ({declarationTerms,declaredBookForReview}=await import("/nova/account-readout.mjs"));
+    ({declarationTerms,declarationValuation,declaredBookForReview}=await import("/nova/account-readout.mjs"));
     watchContract=await import("/nova/account-write.mjs");
     closeStock=await import("/nova/stock-close-binding.mjs");
     paperBalances=(await import("/nova/paper-card-check.mjs")).balances;
@@ -2900,6 +2903,7 @@ window.TIANSHU_CLUES = [
   var API = {
     config: CFG,
     timeText: timeText,
+    declarationValuation:function(book){return declarationValuation(book)},
     declarationTerms:function(book){return declarationTerms(book)},
     pickRevision:function(row){return nativeMarket?.pickRevision(row)},
     batchFacts:function(state){return nativeMarket?.batchPanel(state)},
@@ -6150,14 +6154,25 @@ function renderMutedHoldings(){
   }
 }
 if(isLive()&&editorMenu())renderMutedHoldings();
-function showDeclarationTerms(line){
+function showDeclarationTerms(line,marks){
+  document.querySelectorAll("[data-declared-marks]").forEach(function(node){
+    node.replaceChildren();node.hidden=!line;
+    if(!line)return;
+    var summary=document.createElement("summary");
+    summary.textContent=marks?.summary||"申报估值待核验";
+    node.append(summary);
+    for(const text of marks?.rows||[]){
+      var row=document.createElement("p");row.textContent=text;node.append(row);
+    }
+  });
   document.querySelectorAll("[data-declaration-terms]").forEach(function(node){
     node.textContent=line;node.hidden=!line;
   });
 }
 if(isLive()&&editorMenu()){
   const book=bootData(boot.holdings,{}).raw,other=_risk.raw;
-  showDeclarationTerms(TianShuAPI.declarationTerms(book?.declarationRevision===other?.declarationRevision?book:null));
+  const shared=book?.declarationRevision===other?.declarationRevision?book:null;
+  showDeclarationTerms(TianShuAPI.declarationTerms(shared),TianShuAPI.declarationValuation(shared));
 }
 function showHoldingCheck(line){
   for(const id of ["riskResult","riskReceipt07","riskReceipt08"]){

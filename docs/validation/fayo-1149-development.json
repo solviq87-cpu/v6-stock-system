@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 740,
+  "signed": 744,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-59.json": "5902acac9ea236d688dd4be3d00f9e5c480c5952aa7fda59e19de8cac251f27c",
     "fayo-1149-signoff-58.json": "cb7693581c459bb1bd3390e4f5c428b172681941a5e111226c2fd4c3e8d1bacb",
     "fayo-1149-signoff-57.json": "df034f4706400c522080dbb64a392537a4e1b4c0c6facffb931264308f10b364",
     "fayo-1149-signoff-56.json": "ee2a6f3cf5ffb779f368ef92eeed9594f77c7c474650b9c24010ad547e2f7aa4",
@@ -63,8 +64,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 740,
-    "候选完成": 218,
+    "正式签收": 744,
+    "候选完成": 214,
     "已完成开发、等待集成": 112,
     "已完成开发、等待交易时段验证": 15,
     "仍需实际开发": 80,
@@ -643,7 +644,7 @@
       ]
     }
   },
-  "candidateVerified": 218,
+  "candidateVerified": 214,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3644,7 +3645,11 @@
         "fayo-1149-detail-inspection.json"
       ],
       "declarationTermsProof": "fayo-1149-declaration-terms.json",
-      "holdingMuteProof": "fayo-1149-holding-mute.json"
+      "holdingMuteProof": "fayo-1149-holding-mute.json",
+      "valuationProof": [
+        "fayo-1149-holding-valuation.json",
+        "fayo-1149-holding-pending.json"
+      ]
     },
     {
       "id": "C08",
@@ -3664,7 +3669,11 @@
         "fayo-1149-detail-inspection.json"
       ],
       "declarationTermsProof": "fayo-1149-declaration-terms.json",
-      "holdingMuteProof": "fayo-1149-holding-mute.json"
+      "holdingMuteProof": "fayo-1149-holding-mute.json",
+      "valuationProof": [
+        "fayo-1149-holding-valuation.json",
+        "fayo-1149-holding-pending.json"
+      ]
     },
     {
       "id": "C09",
@@ -3684,7 +3693,11 @@
         "fayo-1149-detail-inspection.json"
       ],
       "declarationTermsProof": "fayo-1149-declaration-terms.json",
-      "holdingMuteProof": "fayo-1149-holding-mute.json"
+      "holdingMuteProof": "fayo-1149-holding-mute.json",
+      "valuationProof": [
+        "fayo-1149-holding-valuation.json",
+        "fayo-1149-holding-pending.json"
+      ]
     },
     {
       "id": "C10",
@@ -6186,7 +6199,7 @@
     },
     {
       "id": "FD101",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-declared-scope.json",
       "fields": {
         "C07": "ok",
@@ -6194,11 +6207,16 @@
         "C09": "ok"
       },
       "state": 1,
-      "basis": "仅核手工申报集合。临时空簿按真实收盘价申报后跨三页回读锁定和静音，未验证券商持仓；缺价市值、仓位比例、盈亏均为空"
+      "basis": "仅核手工申报集合。临时空簿按真实收盘价申报后跨三页回读锁定和静音，未验证券商持仓；缺价市值、仓位比例、盈亏均为空",
+      "valuationProof": [
+        "fayo-1149-holding-valuation.json",
+        "fayo-1149-holding-pending.json"
+      ],
+      "signoff": "fayo-1149-signoff-59.json"
     },
     {
       "id": "FD102",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-candidate-cards.json",
       "fields": {
         "C07": "ok",
@@ -6206,7 +6224,12 @@
         "C09": "ok"
       },
       "state": 1,
-      "basis": "三张卡空仓状态及申报簿加载、估值、缺价分支，不证明真实持仓或盈亏"
+      "basis": "三张卡空仓状态及申报簿加载、估值、缺价分支，不证明真实持仓或盈亏",
+      "valuationProof": [
+        "fayo-1149-holding-valuation.json",
+        "fayo-1149-holding-pending.json"
+      ],
+      "signoff": "fayo-1149-signoff-59.json"
     },
     {
       "id": "FD103",
@@ -6232,11 +6255,15 @@
         "C09": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "空仓真零、历史估值及部分缺价仓位未知已核。非零仓位仍需盘中原始报价 15 秒内实测。",
+      "valuationProof": [
+        "fayo-1149-holding-valuation.json",
+        "fayo-1149-holding-pending.json"
+      ]
     },
     {
       "id": "FD105",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C07": "ok",
@@ -6244,11 +6271,16 @@
         "C09": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "valuationProof": [
+        "fayo-1149-holding-valuation.json",
+        "fayo-1149-holding-pending.json"
+      ],
+      "signoff": "fayo-1149-signoff-59.json"
     },
     {
       "id": "FD106",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C07": "ok",
@@ -6256,7 +6288,12 @@
         "C09": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "valuationProof": [
+        "fayo-1149-holding-valuation.json",
+        "fayo-1149-holding-pending.json"
+      ],
+      "signoff": "fayo-1149-signoff-59.json"
     },
     {
       "id": "FD107",

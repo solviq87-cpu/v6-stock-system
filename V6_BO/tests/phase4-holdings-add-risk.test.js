@@ -11,7 +11,7 @@ function quote(id=code,patch={}){
   mainInflow:1000000,mainPct:2,fundsSource:'tencent',fundsMethod:'vendor-order-size-estimate',
   fundsUnit:'CNY',fundsSourceTimestamp:now,fundsRetrievedAt:now,...patch};
 }
-function fixture({capital=100000,cost=10,shares=1000,otherHolding=false,quotes,active,cached,stocks=[],newsStatus='available',bad=false}={}){
+function fixture({capital=100000,cost=10,shares=1000,otherHolding=false,quotes,active,cached,clock=()=>now,stocks=[],newsStatus='available',bad=false}={}){
  const items=[{code,name:code,cost,shares,tags:[]}];
  if(otherHolding)items.push({code:other,name:other,cost:10,shares:9000,tags:[]});
  const data={capital,items,stopPct:-8,reducePct:-4,takePct:15,maxPosPct:90};
@@ -19,7 +19,7 @@ function fixture({capital=100000,cost=10,shares=1000,otherHolding=false,quotes,a
  const io={readFileSync(file){return String(file).endsWith('holdings.json')?JSON.stringify(data):'{}';},writeFileSync(){writes++},renameSync(){writes++},existsSync:()=>false};
  const news={evidenceStatus:newsStatus,goodAll:[],badAll:[],goodCodes:new Set(),badCodes:new Set(bad?[code]:[])};
  const S={stocks,klines:new Map(items.map(x=>[x.code,{rows}]))};
- const api=createHoldings({fs:io,path,dir:'/synthetic-holding-only',S,nowDate:()=>new Date(now),
+ const api=createHoldings({fs:io,path,dir:'/synthetic-holding-only',S,nowDate:()=>new Date(clock()),
   newsContext:()=>news,em:{fetchBatchSnapshot:async()=>quotes||[quote()],readThsActiveObservation:cached,fetchThsActiveBatch:active|| (async()=>new Map())},
   sseSend(){},sseSendEdit(){},pushAll(){pushes++}});
  return {api,run:(posPct,patch={},bars=rows)=>api.verdict(code,quote(code,patch),bars,{positionPct:posPct}),
@@ -206,4 +206,53 @@ test('full-market fallback never strips a withdrawal, alias conflict or mock fla
   assert.ok(x.acts.some(a=>a.type==='止损'),flag);
   assert.ok(!x.acts.some(a=>a.type==='清仓'),flag);
  }
+});
+
+test('declared valuation retains a historical price but cannot renew a cached 15-second position or action',async()=>{
+ let at=now;
+ const {api}=fixture({clock:()=>at});
+ const first=await api.readForDisplay();
+ assert.equal(first.summary.positionPct,10.2);
+ assert.equal(first.items[0].quoteQuality.canNotify,true);
+ at=now+15000;
+ assert.equal((await api.readForDisplay()).summary.positionPct,10.2);
+ at++;
+ const late=await api.readForDisplay();
+ assert.equal(late.summary.positionPct,null);
+ assert.equal(late.valuationStatus,'valued');
+ assert.equal(late.summary.market,10200);
+ assert.equal(late.items[0].quoteQuality.canNotify,false);
+ assert.equal(late.items[0].quoteQuality.quoteAgeMs,15001);
+ assert.equal(late.items[0].valuationOnly,true);
+ assert.equal(late.items[0].acts.some(a=>a.urgent||a.canNotify),false);
+ assert.equal(first.items[0].quoteQuality.canNotify,true);
+});
+
+test('contradictory or withdrawn prices never count towards the displayed declared book',async()=>{
+ for(const patch of [{quoteConflict:true},{sourceConflict:true},{withdrawn:true},{revoked:true},
+  {quoteAt:now+1},{receivedAt:now-1},{price:'10.2invalid'},{price:10.2,symbol:other}]){
+  const {api}=fixture({quotes:[quote(code,patch),quote(other)],otherHolding:true});
+  const book=await api.readForDisplay();
+  assert.equal(book.valuationStatus,'incomplete',JSON.stringify(patch));
+  assert.equal(book.items[0].price,null);
+  assert.equal(book.items[1].price,10.2);
+  assert.equal(book.items[1].weight,null);
+  assert.equal(book.summary.market,null);
+  assert.equal(book.summary.profit,null);
+ }
+});
+
+test('expiry of another mark retracts only the dependent portfolio headroom from cached advice',async()=>{
+ let at=now;
+ const {api}=fixture({clock:()=>at,capital:200000,otherHolding:true,
+  quotes:[quote(),quote(other,{quoteAt:now-14000,receivedAt:now-14000})]});
+ const first=await api.readForDisplay();
+ assert.ok(add(first.items[0]));
+ at+=1001;
+ const next=await api.readForDisplay();
+ assert.equal(next.items[0].quoteQuality.canNotify,true);
+ assert.equal(next.items[1].quoteQuality.canNotify,false);
+ assert.equal(next.summary.positionPct,null);
+ assert.equal(add(next.items[0]),undefined);
+ assert.ok(add(first.items[0]));
 });

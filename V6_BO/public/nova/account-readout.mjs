@@ -277,6 +277,27 @@ export function declarationTerms(book){
   '未经券商核验','不可交易'].join(' · ');
 }
 
+// Use only the declared aggregate. A stale price can explain a historical
+// valuation, never a current risk percentage or permission to send.
+export function declarationValuation(book){
+ if(!book||book.hidden||book.partial||book.denied||book.locked||!(/^[a-f0-9]{64}$/).test(book.declarationRevision||''))return null;
+ try{declaredBookForReview(book)}catch{return null}
+ const {valuationStatus:status,summary,items}=book,rows=[];
+ const label={empty:'空仓',pending:'估值中',incomplete:'估值不完整',valued:'申报估值'}[status];
+ const known=status==='empty'||status==='valued';
+ const money=n=>known&&Number.isFinite(n)?n+' 元':'未知';
+ const position=known&&Number.isFinite(summary.positionPct)?summary.positionPct+'%':'未知';
+ const facts=[label+' '+items.length+' 只','市值 '+money(summary.market),'浮盈亏 '+money(summary.profit),'仓位 '+position];
+ for(const item of items){
+  const q=item.quoteQuality;
+  const priced=Number.isFinite(item.price)&&item.price>0&&status!=='pending';
+  const clock=priced&&visualTime(q?.quoteAt)?new Date(q.quoteAt+28800000).toISOString().slice(0,19).replace('T',' ')+' 北京时间':'';
+  const mark=priced?'估价 '+item.price+' 元（'+(q?.quoteSource||'来源待核')+' '+(clock||'时点待核')+'）':'估价待核';
+  rows.push(item.code+' '+item.shares+' 股，成本 '+item.cost+' 元，'+mark);
+ }
+ return {summary:facts.join(' · '),rows};
+}
+
 export function declarationCardFacts(card,book,code){
  if(!book||!['C07','C08','C09'].includes(card))return [];
  if(!book.items.length)return ['暂无手工申报持仓'];

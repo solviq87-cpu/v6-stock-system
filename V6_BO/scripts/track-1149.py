@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-59.json': '5902acac9ea236d688dd4be3d00f9e5c480c5952aa7fda59e19de8cac251f27c',
     'fayo-1149-signoff-58.json': 'cb7693581c459bb1bd3390e4f5c428b172681941a5e111226c2fd4c3e8d1bacb',
     'fayo-1149-signoff-57.json': 'df034f4706400c522080dbb64a392537a4e1b4c0c6facffb931264308f10b364',
     'fayo-1149-signoff-56.json': 'ee2a6f3cf5ffb779f368ef92eeed9594f77c7c474650b9c24010ad547e2f7aa4',
@@ -5349,6 +5350,22 @@ def build():
     for item in result:
         if item['id'] in ('C07','C08','C09','FD113','UI12'):
             item['holdingMuteProof']=mute_file
+    marks_file,marks95=receipt('holding-valuation')
+    pending_file,pending95=receipt('holding-pending')
+    for report,expected in [
+        (marks95,[(1440,'empty',0,0,0),(1440,'valued',4517,-43,None),
+                  (390,'valued',4517,0,None),(390,'incomplete',None,None,None)]),
+        (pending95,[(1440,'pending',None,None,None),(1440,'valued',4517,0,None)])]:
+        require(report['inputHash']==lookup['inputHash'] and report['notifications']==0
+                and report['quoteAt']==1797840544000 and report['omittedForControl']=='600884'
+                and [(v['width'],v['status'],v['market'],v['profit'],v['positionPct']) for v in report['views']]==expected,
+                '申报估值与原始报价或缺价对照不符')
+    require(all(v['revision']==marks95['views'][2]['revision'] for v in pending95['views']),'冷启动估值申报版本不符')
+    for item in result:
+        if item['id'] in ('C07','C08','C09','FD101','FD102','FD104','FD105','FD106'):
+            item['valuationProof']=[marks_file,pending_file]
+        if item['id']=='FD104':
+            item['basis']='空仓真零、历史估值及部分缺价仓位未知已核。非零仓位仍需盘中原始报价 15 秒内实测。'
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

@@ -1048,22 +1048,43 @@ module.exports = function createHoldings(dep) {
     const generation = _gen;
     let timer;
     try {
-      const result = waitForValuation ? await compute() : await Promise.race([
+      let result = waitForValuation ? await compute() : await Promise.race([
         compute(),
         new Promise(resolve => { timer = setTimeout(resolve, 750); })
       ]);
       if (!result || generation !== _gen) return pendingDeclaration();
       // The legacy calculation uses zero as a numeric accumulator. A missing
       // mark cannot value a private row or establish the portfolio denominator.
-      const priced = row => Number.isFinite(row.price) && row.price > 0;
       if (!result.items.length) return result;
+      // A calculation can be cached longer than its live quote. Recheck the
+      // original observations without mutating the calculation or fetching again.
+      const basis=noticeBasis.get(result),at=_nowDate().getTime();
+      if(!basis||basis.gen!==generation)return pendingDeclaration();
+      const items=result.items.map(row=>{
+        const snap=basis.quotes.get(row.code);
+        const quality=quoteUseEligibility(snap,at);
+        if(!row.quoteQuality.canNotify||quality.canNotify)return {...row,quoteQuality:{...row.quoteQuality,quoteAgeMs:quality.quoteAgeMs}};
+        return {...row,quoteQuality:quality,valuationOnly:true,level:'info',acts:[]};
+      });
+      const expired=items.some((row,i)=>row.valuationOnly&&!result.items[i].valuationOnly);
+      // Headroom depends on the entire book, including other securities.
+      if(expired)for(const item of items)item.acts=item.acts.filter(a=>a.type!=='加仓');
+      result={...result,items,...(expired?{level:'unknown',summary:{...result.summary,positionPct:null}}:{})};
+      const priced=row=>{
+        const snap=basis.quotes.get(row.code);
+        if(!Number.isFinite(snap?.price)||snap.price<=0||snap.price!==row.price)return false;
+        if(['withdrawn','revoked','retracted','superseded','invalidated'].some(k=>snap[k]===true))return false;
+        if(snap.quoteAt!=null&&(!Number.isSafeInteger(snap.quoteAt)||snap.quoteAt<=0||snap.quoteAt>at))return false;
+        if(snap.receivedAt!=null&&(!Number.isSafeInteger(snap.receivedAt)||snap.receivedAt<=0||snap.receivedAt>at||snap.receivedAt<snap.quoteAt))return false;
+        return !['conflicting-quote-evidence','future-original-time','invalid-reception-time'].includes(row.quoteQuality.missingReason);
+      };
       // Valued describes the declared book only. It cannot upgrade quote
       // eligibility, broker verification or the authority to trade.
       if (result.items.every(priced)) return {...result,valuationStatus:'valued'};
       return {
-        ...result, valuationStatus:'incomplete',
+        ...result, valuationStatus:'incomplete',level:'unknown',
         items:result.items.map(row => priced(row) ? {...row,weight:null} : {
-          ...row, price:null, pct:null, market:null, weight:null, floatPct:null,
+          ...row, price:null, pct:null, market:null, weight:null, floatPct:null,observedActs:[],
           profitAmt:null, dayPnl:null
         }),
         summary:{...result.summary,market:null,profit:null,floatPct:null,positionPct:null,dayPnl:null}
