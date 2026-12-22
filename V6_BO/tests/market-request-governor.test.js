@@ -857,3 +857,58 @@ test('a pending focus read shares the ordinary supplier restriction and never st
   for(const err of await Promise.all(work))assert.equal(err.code,'MARKET_RESTRICTED');
   assert.deepEqual(starts,['active']);
 });
+
+test('historical HTTP failures cannot shed queued quotes or be reset by a healthy quote',async()=>{
+ for(const [history,quote,status] of [[TX_HISTORY,TX,501],[EM_HISTORY,EM,503]]){
+  const clock=fakeClock(),g=create(clock);
+  const denied=e=>e.restrictionOrigin==='transport-circuit'&&e.rejectedBeforeStart;
+  const fail=r=>{r.start('curl');r.response(status);throw Error('history failed');};
+  const ok=r=>{r.start('node-https');r.response(200);return 'ok';};
+  const jobs=[g.run(history,fail),g.run(history,fail),g.run(quote,ok),g.run(history,fail),
+    g.run(history,ok),g.run(quote,ok)].map(x=>x.catch(e=>e));
+  await clock.advance(5000);
+  const results=await Promise.all(jobs);
+  assert.equal(results[2],'ok');
+  assert.equal(results[5],'ok');
+  assert.equal(denied(results[4]),true);
+  assert.equal(g.measure(quote).circuit.openings,0);
+  assert.equal(g.measure(quote).historyCircuit.lastFailureStatus,status);
+  await assert.rejects(g.run(history+'?code=another',ok),denied);
+  await clock.advance(30000);
+  assert.equal(await g.run(history,ok),'ok');
+  assert.equal(g.measure(quote).historyCircuit.recoveries,1);
+ }
+});
+
+test('a history probe is single-flight and never overrides a shared rate restriction',async()=>{
+ const clock=fakeClock(),g=create(clock,{minIntervalMs:0,maxActive:2});
+ const bad=r=>{r.start('curl');r.response(503);throw Error('history');};
+ for(let i=0;i<3;i++)await assert.rejects(g.run(TX_HISTORY,bad),/history/);
+ await clock.advance(30000);
+ const pause=deferred();
+ const probe=g.run(TX_HISTORY,async r=>{r.start('curl');await pause.promise;r.response(200);});
+ await assert.rejects(g.run(TX_HISTORY,()=>assert.fail()),isMarketRestrictionError);
+ await g.run(TX,r=>{r.start('node-https');r.response(200);});
+ pause.resolve();await probe;
+ assert.throws(()=>g.checkResponse(TX_HISTORY,429,{'Retry-After':'120'}),isMarketRestrictionError);
+ for(const target of [TX,TX_HISTORY])await assert.rejects(g.run(target,()=>assert.fail()),e=>e.status===429);
+});
+
+test('unattributed transport loss still opens the family circuit on a history request',async()=>{
+ const clock=fakeClock(),g=create(clock,{minIntervalMs:0});
+ for(let i=0;i<3;i++)await assert.rejects(g.run(EM_HISTORY,r=>{r.start('curl');throw Error('offline');}),/offline/);
+ await assert.rejects(g.run(EM,()=>assert.fail()),isMarketRestrictionError);
+});
+
+test('a healthy history receipt interrupts a network-loss streak, without clearing quote HTTP failures',async()=>{
+ const g=create(fakeClock(),{minIntervalMs:0});
+ const success=r=>{r.start('curl');r.response(200);};
+ for(const status of [null,502]){
+  const fail=r=>{r.start('curl');if(status)r.response(status);throw Error('failed');};
+  for(let i=0;i<2;i++)await assert.rejects(g.run(EM,fail),/failed/);
+  await g.run(EM_HISTORY,success);
+  await assert.rejects(g.run(EM,fail),/failed/);
+  assert.equal(g.measure(EM).circuit.openings,status?1:0);
+  if(!status)await g.run(EM,success);
+ }
+});

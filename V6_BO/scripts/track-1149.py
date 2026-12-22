@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-77.json': '59d9894aea7e299ec6c62aa1bf058d920e9b36b87df4c873fa2985ab0d44c97d',
     'fayo-1149-signoff-76.json': '50085fb33054c6610c8e4dea04032d51a8fc005e41fd3b7c9b7a67ebac863d62',
     'fayo-1149-signoff-75.json': '85a0e1552a2cbd3ebba38a455b469a72a7f13ca133e294af8294327a9c6530d4',
     'fayo-1149-signoff-74.json': 'e22720001d33057896d5b0c23e52ab73956c2fb1a8b5e251cf3e67aef1d8bf40',
@@ -4393,6 +4394,28 @@ def build():
             item.update(transitionProof=lunch_file,closeReceiptProof=closed_file)
         if item['id']=='FD137':
             item.update(state=1,basis='自然午休前后保留缺失。盘中原批次与双宽四入口盘中和收盘回放毫秒一致，保留原单轮字段记录。')
+    history_circuit_file,history_run=receipt('history-circuit')
+    focus_live=history_run['after']
+    require(not focus_live['errors'] and 'MD36' not in focus_live['unverified']
+            and not focus_live.get('emptyPairedWindow') and not focus_live.get('focusOverruns')
+            and focus_live['end']-focus_live['start']>=600000 and focus_live['windows']
+            and all(not w['providers']['tencent']['pairedEmpty'] and
+                    not w['providers']['tencent']['over10'] for w in focus_live['windows'])
+            and [a['width'] for a in focus_live['focusScreens']]==[1440,390],
+            '重点股持续盘中观测缺失或异常')
+    for screen in focus_live['focusScreens']:
+        sample=screen['providers']['tencent']
+        tm=sample['timing']
+        require(sample['batches']==sample['pairedBatches']>=115 and sample['pairedEmpty']==0
+                and tm['receivedGapMs']['max']==6958 and tm['receivedOver10']==0
+                and tm['receivedGapMs']['count']==tm['sourceRepeated']+tm['sourceAdvanceMs']['count']
+                and 0<tm['advancedReceived5To10']<=tm['received5To10'] and tm['receiveDelayMs']['max']<=15000
+                and sample['latest']['requested']==sample['latest']['eligible15s']>=67,
+                '重点股实收、延迟或同源时点不符')
+    for item in result:
+        if item['id']=='MD36':
+            require(item['state']==3,'重点刷新先前状态变化')
+            item.update(state=1,proof=history_circuit_file)
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())
@@ -6021,6 +6044,46 @@ def build():
             item['basis']='沿用排名过期与跨段拒绝实证。自然盘中双宽 17 轮提名共1360股次定向复取，时点前进但缺原生涨速，全部待核。待即时信号准入正例。'
         if item['id']=='MD07':
             item['basis']='补齐异动观察席位逆序保护，84 股逐股真实收件交换顺序后拒旧且恢复。未将回放当作自然主备切换正例。'
+    old,new=history_run['before'],focus_live
+    verify_afternoon(new)
+    for observed in (old,new):
+        require(observed['live'] and observed['session']==['2026-12-22','afternoon-continuous-window']
+                and observed['scans'] and len(observed['rawSHA256'])==64
+                and all(scan['replay']['expiredGranted']==0 for scan in observed['scans']),
+                '历史接口隔离实测缺少原始行情或错误放行')
+        for provider,status in [('eastmoney',503),('tencent',501)]:
+            triple=observed['transport'][provider]['firstHistoryHold']['lastThreeHTTP']
+            require(len(triple)==3 and all(r[1:4]==[provider,'history',status] for r in triple),
+                    '历史接口失败归因不符')
+    old_tx=old['transport']['tencent']
+    new_tx=new['transport']['tencent']
+    hold=new_tx['firstHistoryHold']
+    trip=hold['lastThreeHTTP'][-1][0]
+    require(old_tx['refused']['focus/transport-circuit']==25 and old_tx['firstHistoryHold']['localRefused30s']['focus']==6
+            and hold['localRefused30s']=={'history':25}
+            and all(any(trip<r[0]<trip+30000 and r[1:5]==['tencent',kind,200,True]
+                        for r in hold['following30s']) for kind in ('focus','quotes'))
+            and any(r[0]>=trip+30000 and r[1:6]==['tencent','history',200,True,True] for r in new_tx['probes']),
+            '历史接口本地退避、普通报价、重点报价或自然恢复缺证')
+    require([v['width'] for v in new['focusScreens']]==[1440,390] and all(
+            p['health']['historyCircuit']['recoveries']>=1 and p['health']['historyCircuit']['refused']>=25
+            and '供应商整体' in p['display'] and '历史行情接口' in p['display']
+            for p in (screen['providers']['tencent'] for screen in new['focusScreens'])),
+            'C12 双宽未核到历史接口退避及恢复')
+    for provider in ('eastmoney','tencent'):
+        starts=new['transport'][provider]['starts']
+        recent=new['readTimings'][-1]['recent'][provider]
+        require(starts['minGapMs']>=1000 and 0<starts['maxPer60s']<=60
+                and recent['count']==recent['transferSamples']>0 and recent['queueP95Ms']>0
+                and 0<recent['transferP95Ms']<=recent['transportP95Ms'],
+                '实际发起、排队和传输回调时钟不一致')
+    for item in result:
+        if item['id'] in ('MD03','MD04','MD09','MD10','MD13','MD36','SYS13','C12'):
+            item['historyCircuitProof']=history_circuit_file
+        if item['id']=='MD36':
+            item['basis']='14:02 起连续跨 14:10 扫描，双宽 C12 115/116 批无整轮双空。腾讯 6789 对最大 6958 毫秒，3843 对在 5–10 秒内且原钟推进，157 次重复、4 次乱序。保留此前缺轮，待事件到首个有效价及轮转逐票核对。'
+        if item['id']=='MD09':
+            item['basis']='自然盘中腾讯历史主机三次 501 后仅拦历史，普通和重点报价仍返回，后续历史半开试读 200，C12 双宽核对恢复计数。跨进程仍待核。'
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

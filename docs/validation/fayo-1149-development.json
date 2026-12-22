@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 814,
+  "signed": 815,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-77.json": "59d9894aea7e299ec6c62aa1bf058d920e9b36b87df4c873fa2985ab0d44c97d",
     "fayo-1149-signoff-76.json": "50085fb33054c6610c8e4dea04032d51a8fc005e41fd3b7c9b7a67ebac863d62",
     "fayo-1149-signoff-75.json": "85a0e1552a2cbd3ebba38a455b469a72a7f13ca133e294af8294327a9c6530d4",
     "fayo-1149-signoff-74.json": "e22720001d33057896d5b0c23e52ab73956c2fb1a8b5e251cf3e67aef1d8bf40",
@@ -81,10 +82,10 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 814,
+    "正式签收": 815,
     "候选完成": 151,
     "已完成开发、等待集成": 114,
-    "已完成开发、等待交易时段验证": 11,
+    "已完成开发、等待交易时段验证": 10,
     "仍需实际开发": 75,
     "外部条件阻断": 64
   },
@@ -96,9 +97,9 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 965,
+    "已完成开发及验证": 966,
     "已完成开发、等待集成": 114,
-    "已完成开发、等待交易时段验证": 11,
+    "已完成开发、等待交易时段验证": 10,
     "仍需实际开发": 75,
     "外部条件阻断": 64
   },
@@ -3775,7 +3776,8 @@
         "fayo-1149-diag-financial-source.json"
       ],
       "poolSessionProof": "fayo-1149-pool-session.json",
-      "focusAfternoonProof": "fayo-1149-focus-afternoon.json"
+      "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
+      "historyCircuitProof": "fayo-1149-history-circuit.json"
     },
     {
       "id": "C13",
@@ -10049,17 +10051,20 @@
       ],
       "reviewProof": "fayo-1149-transport-clocks.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "historyCircuitProof": "fayo-1149-history-circuit.json"
     },
     {
       "id": "MD04",
-      "signed": false,
+      "signed": true,
       "references": [
         "补充01"
       ],
       "proof": "fayo-1149-transport-clocks.json",
       "state": 1,
-      "basis": "腾讯实际请求分离排队、传输回调与任务结束，双宽度原检测中心逐项核对。仅核时钟，单笔不代表长期性能"
+      "basis": "腾讯实际请求分离排队、传输回调与任务结束，双宽度原检测中心逐项核对。仅核时钟，单笔不代表长期性能",
+      "historyCircuitProof": "fayo-1149-history-circuit.json",
+      "signoff": "fayo-1149-signoff-77.json"
     },
     {
       "id": "MD05",
@@ -10126,7 +10131,8 @@
       ],
       "proof": "fayo-1149-governor-resume.json",
       "state": 1,
-      "basis": "检测中心读取实际进程。受控三次503后拦截八次，等待真实30秒，回环核对半开与恢复，另一次通过正式指数接口单次取回腾讯四指数。非自然故障或盘中验证。"
+      "basis": "自然盘中腾讯历史主机三次 501 后仅拦历史，普通和重点报价仍返回，后续历史半开试读 200，C12 双宽核对恢复计数。跨进程仍待核。",
+      "historyCircuitProof": "fayo-1149-history-circuit.json"
     },
     {
       "id": "MD10",
@@ -10139,7 +10145,8 @@
       "basis": "共享预约拒发与到期恢复已核。真实两池回执在预约时间后收到，无法据接收时间倒推发起时间。待逐源许可与额度核实。",
       "sharedWaitProof": "fayo-1149-shared-wait.json",
       "postWaitProof": "fayo-1149-pool-recovered.json",
-      "supplierWaitEvidence": "fayo-1149-close-supplier-budget.json"
+      "supplierWaitEvidence": "fayo-1149-close-supplier-budget.json",
+      "historyCircuitProof": "fayo-1149-history-circuit.json"
     },
     {
       "id": "MD11",
@@ -10209,7 +10216,8 @@
       "poolSessionProof": "fayo-1149-pool-session.json",
       "afternoonProof": "fayo-1149-afternoon-base.json",
       "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
-      "focusOrderProof": "fayo-1149-focus-order.json"
+      "focusOrderProof": "fayo-1149-focus-order.json",
+      "historyCircuitProof": "fayo-1149-history-circuit.json"
     },
     {
       "id": "MD14",
@@ -10611,7 +10619,8 @@
       "washSectorControl": "fayo-1149-wash-sectors.json",
       "historyPrecedenceProof": "fayo-1149-history-precedence.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
-      "poolSessionProof": "fayo-1149-pool-session.json"
+      "poolSessionProof": "fayo-1149-pool-session.json",
+      "historyCircuitProof": "fayo-1149-history-circuit.json"
     },
     {
       "id": "SYS14",
@@ -11671,15 +11680,17 @@
     {
       "id": "MD36",
       "signed": false,
-      "state": 3,
-      "basis": "13:40 双宽 C12 实收 2932 对，最大 6243 毫秒。128 批中 19 轮两源均空，最新 6 股均不可核，持续刷新未达标。",
+      "state": 1,
+      "basis": "14:02 起连续跨 14:10 扫描，双宽 C12 115/116 批无整轮双空。腾讯 6789 对最大 6958 毫秒，3843 对在 5–10 秒内且原钟推进，157 次重复、4 次乱序。保留此前缺轮，待事件到首个有效价及轮转逐票核对。",
+      "proof": "fayo-1149-history-circuit.json",
       "openingRunProof": "fayo-1149-intraday-108.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
       "poolSessionProof": "fayo-1149-pool-session.json",
       "liveContentionProof": "fayo-1149-live-pressure.json",
       "afternoonProof": "fayo-1149-afternoon-base.json",
       "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
-      "focusOrderProof": "fayo-1149-focus-order.json"
+      "focusOrderProof": "fayo-1149-focus-order.json",
+      "historyCircuitProof": "fayo-1149-history-circuit.json"
     },
     {
       "id": "SYS50",

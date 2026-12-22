@@ -47,6 +47,8 @@ test('C12 keeps incomplete transport clocks and contradictory counts unknown',()
    transportP95Ms:210,transferP95Ms:187,transferSamples:1}};
  const row={provider:'tencent',measurement:m};
  const read=()=>Object.fromEntries(marketTransportMetrics(row));
+ m.circuit={openings:0};m.historyCircuit={openings:2};
+ assert.equal(read()['供应商整体熔断次数'],'0');
  const partial=read();
  assert.equal(partial['窗口内实际发起'],'未知');
  assert.equal(partial['发起至传输回调 P95'],'未知');

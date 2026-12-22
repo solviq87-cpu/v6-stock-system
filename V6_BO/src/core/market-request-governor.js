@@ -27,7 +27,10 @@ function requestIdentity(target) {
     if (absoluteName) host = host.slice(0, -1);
   } catch { throw new TypeError('Invalid market request URL'); }
   const provider = providerForHost(host);
-  return {provider, legacyOtherEligible: provider === 'zzshare' || absoluteName && provider !== 'other'};
+  // Fixed historical hosts only. All aliases still share one physical budget,
+  // cooldown state and provider-wide transport breaker.
+  const history=host==='push2his.eastmoney.com'||host==='web.ifzq.gtimg.cn';
+  return {provider, history, legacyOtherEligible: provider === 'zzshare' || absoluteName && provider !== 'other'};
 }
 function providerForHost(host) {
   // SDK aliases share this physical supplier. A restriction must not disable
@@ -301,14 +304,15 @@ function createMarketRequestGovernor({
   // Runtime-only upstream fault isolation. Persisted 403/429 and state
   // failures always take precedence. No timer issues a speculative request.
   const failureLimit=3,recoveryDelay=30000,maxRecoveryDelay=900000;
-  function circuitRefusal(bucket,at){
-    const c=bucket.circuit;
+  const newCircuit=()=>({lastFailureStatus:null,recoveryDelay,failures:0,resumeAt:null,probing:false,openings:0,recoveries:0,refused:0});
+  function circuitRefusal(bucket,at,history=false){
+    const family=bucket.circuit;
+    const c=history&&(!family.resumeAt||!family.probing&&at>=family.resumeAt)?bucket.historyCircuit:family;
     if(!c.resumeAt||(!c.probing&&at>=c.resumeAt))return null;
     c.refused++;
     return restrictionError(bucket.provider,null,c.resumeAt,'transport-circuit');
   }
-  function settleCircuit(bucket,generation,probe,status,published,started){
-    const c=bucket.circuit;
+  function settleCircuit(bucket,c,generation,probe,status,published,started){
     // A late completion from before the trip cannot close the breaker.
     if(generation!==c.openings||bucket.provider==='other')return;
     if(probe)c.probing=false;
@@ -332,12 +336,16 @@ function createMarketRequestGovernor({
     if(c.failures>failureLimit+1)c.recoveryDelay=Math.min(maxRecoveryDelay,2*c.recoveryDelay);
     c.resumeAt=at+c.recoveryDelay;c.openings++;
     cancelTimer(bucket);
-    for(const pending of bucket.queue.splice(0))pending.reject(circuitRefusal(bucket,at));
+    const historyOnly=c===bucket.historyCircuit;
+    for(let i=0;i<bucket.queue.length;){
+      if(historyOnly&&!bucket.queue[i].history){i++;continue;}
+      bucket.queue.splice(i,1)[0].reject(circuitRefusal(bucket,at,historyOnly));
+    }
   }
   function bucketFor(provider) {
     if (!buckets.has(provider)) buckets.set(provider, {
       provider, active: 0, queue: [],
-      circuit:{lastFailureStatus:null,recoveryDelay,failures:0,resumeAt:null,probing:false,openings:0,recoveries:0,refused:0},
+      circuit:newCircuit(),historyCircuit:newCircuit(),
       lastStartAt: null, recentStarts:[], recentAttempts:[], consecutiveFailures:0,
       measurement:{submitted:0,dispatched:0,queued:0,rejectedBeforeStart:0,rejectedAfterStart:0,cooldownRejected:0,stateRejected:0,queueRejected:0,
         transports:{'node-https':emptyTransport(),curl:emptyTransport()}},
@@ -510,10 +518,13 @@ function createMarketRequestGovernor({
       return;
     }
     if (at >= item.deadline) { item.reject(queueError('MARKET_QUEUE_TIMEOUT')); return; }
-    const held=circuitRefusal(bucket,at);
+    const held=circuitRefusal(bucket,at,item.history);
     if(held){item.reject(held);return;}
     const generation=bucket.circuit.openings,probe=bucket.circuit.resumeAt!==null;
+    const historyGeneration=bucket.historyCircuit.openings;
+    const historyProbe=item.history&&!probe&&bucket.historyCircuit.resumeAt!==null;
     if(probe)bucket.circuit.probing=true;
+    if(historyProbe)bucket.historyCircuit.probing=true;
     let wireStatus=null,fetchStarted=false;
     // Reservation and invocation are synchronous: concurrent callers cannot all
     // observe the same old lastStartAt and wake into a burst.
@@ -559,7 +570,15 @@ function createMarketRequestGovernor({
     });
     const complete=published=>{
       settled=true;
-      settleCircuit(bucket,generation,probe,wireStatus,published,transport!==null||fetchStarted);
+      // Attribute an observed HTTP result to the host that served it.
+      // Unattributed loss and family recovery probes retain the original scope.
+      const local=item.history&&!probe&&(historyProbe||wireStatus!==null);
+      // A successful response disproves uninterrupted network loss, but
+      // cannot clear another host's HTTP errors or an active family hold.
+      if(local&&published&&wireStatus>=200&&wireStatus<300&&bucket.circuit.lastFailureStatus===null&&
+         bucket.circuit.resumeAt===null&&bucket.circuit.openings===generation)bucket.circuit.failures=0;
+      settleCircuit(bucket,local?bucket.historyCircuit:bucket.circuit,local?historyGeneration:generation,
+        local?historyProbe:probe,wireStatus,published,transport!==null||fetchStarted);
       if(!transport)return;
       bucket.measurement.transports[transport][published?'completedTasks':'rejectedTasks']++;
       bucket.consecutiveFailures=published?0:bucket.consecutiveFailures+1;
@@ -638,9 +657,9 @@ function createMarketRequestGovernor({
     bucket.timer = setTimer(() => { bucket.timer = null; pump(bucket); }, Math.min(0x7fffffff, Math.max(0, wakeAt - at)));
   }
   function run(target, task, {signal,focus} = {}) {
-    let provider, legacyOtherEligible;
+    let provider, history, legacyOtherEligible;
     try {
-      ({provider, legacyOtherEligible} = requestIdentity(target));
+      ({provider, history, legacyOtherEligible} = requestIdentity(target));
       if (typeof task !== 'function') throw new TypeError('Market request task must be a function');
     } catch (error) { return Promise.reject(error); }
     const bucket = bucketFor(provider);
@@ -649,7 +668,7 @@ function createMarketRequestGovernor({
       // While queued, cancellation releases only this reservation. After
       // dispatch the transport owns the signal until its body is consumed.
       let listener;
-      const item={task,resolve,signal,focus:focus===true&&provider==='tencent',
+      const item={task,resolve,signal,history,focus:focus===true&&provider==='tencent',
         detach(){listener?.[Symbol.dispose]();listener=null;},
         cancel(){item.reject(Object.assign(Error('行情请求在发送前已取消'),
           {name:'AbortError',code:'MARKET_QUEUE_ABORTED'}));},
@@ -670,7 +689,7 @@ function createMarketRequestGovernor({
       if(bucket.startUnavailable||at===null||!refreshState()){item.reject(unavailableError(provider));return;}
       const restriction=effectiveRestriction(bucket,legacyOtherEligible);
       if(at<restriction.resumeAt){item.reject(requestRestrictionError(provider,restriction));return;}
-      const held=circuitRefusal(bucket,at);
+      const held=circuitRefusal(bucket,at,item.history);
       if(held){item.reject(held);return;}
       item.deadline=at+maxWaitMs;
       if (!bucket.queue.length && bucket.active < maxActive && at >= startsAt(bucket)) {
@@ -735,7 +754,8 @@ function createMarketRequestGovernor({
     const {provider}=requestIdentity(target),bucket=buckets.get(provider);
     const observedAttempts=['node-https','curl'].reduce((n,kind)=>n+(bucket?.measurement.transports[kind].attempts??0),0);
     return Object.freeze({scope:'this-governor-instance-since-start',observationId,provider,recent:timingWindow(bucket),starts:invocationWindow(bucket,observedSince),
-        circuit:Object.freeze({failureLimit,recoveryDelay,lastFailureStatus:null,failures:0,resumeAt:null,probing:false,openings:0,recoveries:0,refused:0,...bucket?.circuit}),
+        circuit:Object.freeze({failureLimit,...(bucket?.circuit??newCircuit())}),
+        historyCircuit:Object.freeze({failureLimit,...(bucket?.historyCircuit??newCircuit())}),
         meaning:'transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success',
         submitted:bucket?.measurement.submitted??0,dispatched:bucket?.measurement.dispatched??0,queued:bucket?.measurement.queued??0,
         rejectedBeforeStart:bucket?.measurement.rejectedBeforeStart??0,rejectedAfterStart:bucket?.measurement.rejectedAfterStart??0,

@@ -292,6 +292,15 @@ def focus_screen(page,base,token,width):
             panel.locator('p').first.wait_for()
             text=panel.inner_text().split('重点股 · 最近最多 128 批')[0]
             assert panel.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+            source,=[s for s in diag['backoff']['marketRequests'] if s['provider']==name]
+            metric=source['measurement']
+            health={}
+            for key,label in [('circuit','供应商整体'),('historyCircuit','历史行情接口')]:
+                breaker=metric[key]
+                health[key]={k:breaker[k] for k in ('openings','refused','recoveries','resumeAt','probing')}
+                state='试读中' if breaker['probing'] else ('未熔断' if breaker['resumeAt'] is None else
+                    '暂停' if breaker['resumeAt']>diag['at'] else '等待试读')
+                assert f"{label} {state}，累计熔断 {breaker['openings']:,} 次，拦截 {breaker['refused']:,} 次，恢复 {breaker['recoveries']:,} 次" in text
             current=diag['backoff']['focusQuotes'][name]['currentSession']
             assert (current['day'],current['window'])==session(diag['at'])
             t=current['timing']
@@ -304,7 +313,7 @@ def focus_screen(page,base,token,width):
             fields=set(text.replace('\n',' · ').split(' · '))
             assert all(k+' '+('未知' if v is None else format(v,',')) in fields for k,v in values.items()),name
             providers[name]=dict(asOf=current['asOf'],readAt=current['readAt'],batches=current['batches'],
-                                 latest=latest,timing=t,display=text,pairedEmpty=current['pairedEmpty'],
+                                 latest=latest,timing=t,display=text,health=health,pairedEmpty=current['pairedEmpty'],
                                  pairedBatches=current['pairedBatches'])
         return dict(width=width,at=diag['at'],providers=providers)
     finally:
@@ -589,9 +598,10 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                             'active','queued','cooldownLeftMs','responses403','responses429')})
                         timings[provider].update({k:metric.get(k) for k in (
                             'queueRejected','cooldownRejected','stateRejected')})
-                        circuit=metric.get('circuit') or {}
-                        timings[provider]['circuit']={k:circuit.get(k) for k in (
-                            'openings','recoveries','refused','failures','lastFailureStatus','resumeAt')}
+                        for scope in ('circuit','historyCircuit'):
+                            circuit=metric.get(scope) or {}
+                            timings[provider][scope]={k:circuit.get(k) for k in (
+                                'openings','recoveries','refused','failures','lastFailureStatus','resumeAt')}
                 result.setdefault('readTimings',[]).append(dict(at=began,stateMs=read_state-began,
                     diagMs=read_diag-read_state,readinessMs=clock()-read_diag,recent=timings))
                 window={}

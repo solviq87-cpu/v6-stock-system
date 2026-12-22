@@ -106,6 +106,6 @@ export function marketTransportMetrics(s){
   ['当前排队',show(count(s.queued))],['冷却剩余',show(s.stateUnavailable===false?count(s.cooldownLeftMs):null,' 毫秒')],
   ...(s.sharedStartWaitMs>0?[['共享限频等待剩余',show(count(s.sharedStartWaitMs),' 毫秒')]]:[]),
   ['共享限频锁等待超时',show(count(m.ownerTimeouts),' 次')],['中断后重新计时',show(count(m.rearmedStarts),' 次')],
-  ['来源受限拦截',show(count(m.cooldownRejected))],['熔断次数',show(count(m.circuit?.openings))]
+  ['来源受限拦截',show(count(m.cooldownRejected))],['供应商整体熔断次数',show(count(m.circuit?.openings))]
  ];
 }

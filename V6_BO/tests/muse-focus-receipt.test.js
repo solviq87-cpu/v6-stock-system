@@ -247,3 +247,18 @@ test('paired focus rounds distinguish missing quotes from unmatched source subse
  assert.equal(value(html,'其中两源均无时窗内报价'),'1');
  assert.match(await render({eastmoney:{...row,pairedEmpty:2}}),/分母不一致/);
 });
+
+test('C12 keeps historical service pauses separate from provider availability',async()=>{
+ const {focusReceipt}=await import('../public/nova/focus-receipt.mjs');
+ const circuit={probing:false,resumeAt:null,openings:0,refused:0,recoveries:0};
+ const historyCircuit={...circuit,resumeAt:at+1000,openings:1,refused:9};
+ const measurement={provider:'tencent',circuit,historyCircuit};
+ const rows=()=>focusReceipt({at,backoff:{marketRequests:[{provider:'tencent',measurement}]}},'tencent')
+   .find(x=>x.rows?.[0]?.[0]==='供应商整体')?.rows;
+ assert.match(rows()[0][1],/^未熔断/);
+ assert.match(rows()[1][1],/^暂停，累计熔断 1 次，拦截 9 次/);
+ historyCircuit.openings=null;
+ assert.equal(rows()[1][1],'待核');
+ measurement.provider='eastmoney';
+ assert.equal(rows(),undefined);
+});
