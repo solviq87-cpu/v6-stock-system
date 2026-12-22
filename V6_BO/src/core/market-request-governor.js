@@ -519,6 +519,7 @@ function createMarketRequestGovernor({
     // observe the same old lastStartAt and wake into a burst.
     bucket.active++;
     bucket.lastStartAt = at;
+    bucket.lastStartedFocus=item.focus;
     item.dispatched=true;bucket.measurement.dispatched++;
     let transport=null,responseSeen=false,settled=false,wireStart,wireEnd=null;
     const receipt=Object.freeze({
@@ -609,8 +610,12 @@ function createMarketRequestGovernor({
       else i++;
     }
     while (bucket.queue.length && bucket.active < maxActive && at >= startsAt(bucket)) {
-      const item = bucket.queue.shift();
-      if (!tryStart(bucket, item, at)) { bucket.queue.unshift(item); break; }
+      // A historical backlog can outlive an entire focus cycle. Advance one
+      // waiting monitor at the next permitted start, then serve the FIFO head.
+      // Keep deadline order intact even if another process reserved the slot.
+      const index=bucket.lastStartedFocus?0:Math.max(0,bucket.queue.findIndex(job=>job.focus));
+      const [item]=bucket.queue.splice(index,1);
+      if (!tryStart(bucket, item, at)) { bucket.queue.splice(index,0,item); break; }
       at = readClock();
       if (at === null || stateUnavailable) return;
       // A task can synchronously discover a restriction in checkResponse().
@@ -632,7 +637,7 @@ function createMarketRequestGovernor({
     // Node caps long timer durations. Waking early is safe because pump rechecks.
     bucket.timer = setTimer(() => { bucket.timer = null; pump(bucket); }, Math.min(0x7fffffff, Math.max(0, wakeAt - at)));
   }
-  function run(target, task, {signal} = {}) {
+  function run(target, task, {signal,focus} = {}) {
     let provider, legacyOtherEligible;
     try {
       ({provider, legacyOtherEligible} = requestIdentity(target));
@@ -644,7 +649,7 @@ function createMarketRequestGovernor({
       // While queued, cancellation releases only this reservation. After
       // dispatch the transport owns the signal until its body is consumed.
       let listener;
-      const item={task,resolve,signal,
+      const item={task,resolve,signal,focus:focus===true&&provider==='tencent',
         detach(){listener?.[Symbol.dispose]();listener=null;},
         cancel(){item.reject(Object.assign(Error('行情请求在发送前已取消'),
           {name:'AbortError',code:'MARKET_QUEUE_ABORTED'}));},

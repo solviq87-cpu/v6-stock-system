@@ -230,6 +230,53 @@ def storage_sample(read):
         'persistedVersion','consumerVersion','consumerKind','acceptedRows')}
 
 
+def focus_screen(page,base,token,width):
+    """Check C12 against the exact diagnostic response the page received."""
+    mobile=width==390
+    view=page.context.browser.new_page(service_workers='block',viewport=dict(width=width,height=920),
+                                       has_touch=mobile,is_mobile=mobile)
+    def click(control):
+        control.tap() if mobile else control.click()
+    try:
+        view.set_default_timeout(15000)
+        view.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
+        with view.expect_response(base+'/api/diag') as response:
+            view.goto(base+('/m' if mobile else '/'),wait_until='domcontentloaded')
+        diag=response.value.json()
+        assert diag['focusRuntime']['isolated'] is False and session(diag['at'])
+        view.locator('#identityName').filter(has_text='当前会话').wait_for()
+        if mobile:
+            click(view.locator('#bottomMore'))
+            click(view.locator('#sideDrawer .dgroup-head').filter(has_text='检测中心').first)
+        click(view.locator('#sideDrawer .dgroup.open button[data-go=detect]' if mobile else '#deskDash button[data-go=detect]').first)
+        box=view.locator('[data-diag-card=C12]')
+        click(box.locator(':scope > summary'))
+        providers={}
+        for name in ('eastmoney','tencent'):
+            panel=box.locator('[data-focus-source='+name+']')
+            click(panel.locator('summary'))
+            panel.locator('p').first.wait_for()
+            text=panel.inner_text().split('重点股 · 最近最多 128 批')[0]
+            assert panel.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+            current=diag['backoff']['focusQuotes'][name]['currentSession']
+            assert (current['day'],current['window'])==session(diag['at'])
+            t=current['timing']
+            latest=current['latest']
+            pairs=t['receivedGapMs']['count']
+            values={'最近一批请求':latest['requested'],'最近一批可核对':latest['auditable'],
+                    '读取时仍在 15 秒内':latest['eligible15s'] if latest['auditable'] else None,
+                    '实收间隔样本':pairs,'实收间隔超过 10 秒':t['receivedOver10'] if pairs else None,
+                    '5–10 秒内且源时间推进':t['advancedReceived5To10'] if pairs else None}
+            fields=set(text.replace('\n',' · ').split(' · '))
+            assert all(k+' '+('未知' if v is None else format(v,',')) in fields for k,v in values.items()),name
+            providers[name]=dict(asOf=current['asOf'],readAt=current['readAt'],batches=current['batches'],
+                                 latest=latest,timing=t,display=text,pairedEmpty=current['pairedEmpty'],
+                                 pairedBatches=current['pairedBatches'])
+        return dict(width=width,at=diag['at'],providers=providers)
+    finally:
+        view.close()
+
+
 def batch_screen(page,base,token,width,a,*,offline_replay=False):
     mobile=width==390
     view=page.context.browser.new_page(service_workers='block',viewport=dict(width=width,height=920),
@@ -437,7 +484,7 @@ def lock_once(page,root,base,code):
         return dict(scope='temporary-manual-declaration',costObservation=obs,cost=row['cost'])
 
 
-def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,checkpoint=None,skip_lock=False,pool_get=False,mobile_first=False):
+def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,checkpoint=None,skip_lock=False,pool_get=False,mobile_first=False,focus_page=False):
     login=page.request.post(base+'/api/lock/unlock',data={'password':password,'role':'edit','fp':'local-market-verification'})
     token=login.json()['token']
     page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
@@ -464,8 +511,11 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
     while True:
         if live and session(clock())!=session(start):break
         try:
+            began=clock()
             before=read('state')
+            read_state=clock()
             diag=read('diag')
+            read_diag=clock()
             if not live:
                 assert diag['focusRuntime']['isolated'] is True and before['sessionRole']=='edit'
                 assert not inspect_market(before,diag,clock())
@@ -494,12 +544,21 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                         history.append(dict(at=clock(),receipt=receipt))
                 except Exception as error:
                     issue('market-storage',error)
+                # Keep observed request latency separate from provider queue and wire samples.
+                timings={}
+                for item in (diag.get('backoff') or {}).get('marketRequests') or []:
+                    metric=item.get('measurement') or {}
+                    provider=metric.get('provider')
+                    if provider in ('eastmoney','tencent'):
+                        timings[provider]=metric.get('recent')
+                result.setdefault('readTimings',[]).append(dict(at=began,stateMs=read_state-began,
+                    diagMs=read_diag-read_state,readinessMs=clock()-read_diag,recent=timings))
                 window={}
                 for supplier,history in ((diag.get('backoff') or {}).get('focusQuotes') or {}).items():
                     if supplier not in ('eastmoney','tencent'):continue
                     stats=history.get('currentSession') or {}
                     if stats:
-                        window[supplier]={k:stats.get(k) for k in ('day','window','asOf','readAt','batches','requested','inWindow','timing','pairedBatches','pairedEmpty','consecutiveEmpty')}
+                        window[supplier]={k:stats.get(k) for k in ('day','window','asOf','readAt','batches','requested','inWindow','notDispatched','unavailable','noRow','staleAtReceipt','expiredWaiting','timing','pairedBatches','pairedEmpty','consecutiveEmpty')}
                 if window:result.setdefault('focusSamples',[]).append(dict(at=result['checkpointAt'],providers=window))
                 with tempfile.NamedTemporaryFile(mode='w',dir=checkpoint.parent,delete=False) as tmp:
                     json.dump(dict(result,partial=True,unverified=sorted(set(ids)-found.keys())),tmp,ensure_ascii=False)
@@ -586,6 +645,14 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
             issue('market',error)
         if len(found)==len(ids) or clock()-start>=seconds*1000 or session(clock())!=session(start):break
         time.sleep(5)
+    if focus_page and session(clock())==session(start):
+        for width in (1440,390):
+            try:
+                screen=focus_screen(page,base,token,width)
+                result.setdefault('focusScreens',[]).append(screen)
+                update_focus_evidence(result,screen['providers'],found.get('MD36'))
+            except Exception as error:
+                issue('C12-'+str(width),error)
     result.update(end=clock(),unverified=sorted(set(ids)-found.keys()))
     return result
 
@@ -602,7 +669,9 @@ def main():
     parser.add_argument('--skip-lock',action='store_true',help='保留空簿，仅验行情及指定交互，跳过 FN029')
     parser.add_argument('--pool-get',action='store_true',help='每版每池只读页面一次，按宽度留存独立同批回执')
     parser.add_argument('--mobile-first',action='store_true',help='优先补核触控宽度，单版每池仍只读一次')
+    parser.add_argument('--focus-page',action='store_true',help='观察结束后核对双宽 C12 实收间隔和发布时效')
     args=parser.parse_args()
+    if args.focus_page and not args.live:parser.error('--focus-page 仅用于盘中实测')
     if args.mobile_first and not args.pool_get:parser.error('--mobile-first 仅适用于 --pool-get')
     if args.pool_get and (not args.live or args.pool_post or not args.skip_lock):parser.error('--pool-get 仅用于独立只读盘中验证，请同时指定 --live --skip-lock')
     if args.skip_lock and not args.live:parser.error('--skip-lock 仅可配合 --live')
@@ -631,7 +700,7 @@ def main():
             with sync_playwright() as pw:
                 browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
                 page=browser.new_page(service_workers='block')
-                report=collect(page,root,base,password,args.live,args.seconds,recompute=args.pool_post,switch=args.switch,checkpoint=args.checkpoint,skip_lock=args.skip_lock,pool_get=args.pool_get,mobile_first=args.mobile_first)
+                report=collect(page,root,base,password,args.live,args.seconds,recompute=args.pool_post,switch=args.switch,checkpoint=args.checkpoint,skip_lock=args.skip_lock,pool_get=args.pool_get,mobile_first=args.mobile_first,focus_page=args.focus_page)
                 browser.close()
             with os.fdopen(os.open(args.output,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600),'w') as file:
                 json.dump(report,file,indent=2,ensure_ascii=False)

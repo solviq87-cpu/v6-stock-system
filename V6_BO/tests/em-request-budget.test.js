@@ -39,14 +39,18 @@ function fixture({respond = () => ({body: '{}'}), curlResponse, cleanupFails = f
     starts.push({transport: 'node', url, at: time.now() - epoch});
     const req = new EventEmitter(); req.destroy = error => { if (error) queueMicrotask(() => req.emit('error', error)); };
     queueMicrotask(() => {
-      const input = respond(url, starts.length);
+      const input = respond(url, starts.length, options);
       if (input.error) { req.emit('error', input.error); return; }
       const response = new EventEmitter(); response.statusCode = input.status || 200; response.headers = input.headers || {}; response.resume = () => {};
       callback(response); response.emit('data', Buffer.from(input.body || '{}')); response.emit('end');
     });
     return req;
   }};
-  const context = vm.createContext({module: {exports: {}}, Buffer, TextDecoder, URL, Date: Clock,
+  const context = vm.createContext({AbortSignal:{timeout(ms){
+    const controller=new AbortController();
+    time.setTimeout(()=>controller.abort(),ms);
+    return controller.signal;
+  }},module: {exports: {}}, Buffer, TextDecoder, URL, Date: Clock,
     Math: Object.assign(Object.create(Math), {random: () => 0}),
     __dirname: '/nonexistent/v6-offline-fixture', console: {log() {}, warn() {}, error() {}},
     setTimeout: time.setTimeout, clearTimeout: time.clearTimeout,
@@ -75,7 +79,7 @@ function fixture({respond = () => ({body: '{}'}), curlResponse, cleanupFails = f
       if (name === './src/core/kline-source-continuity') return require('../src/core/kline-source-continuity');
       throw Error('unexpected fixture require: ' + name);
     }});
-  vm.runInContext(source + '\nmodule.exports.fixture = {getPaged, curlGet, txGet, thsGet, markEmKlineFailure: _emKlineBad};', context);
+  vm.runInContext(source + '\nmodule.exports.fixture = {fetchBatchSnapshotEM,requestQuoteBytes,getPaged, curlGet, txGet, thsGet, markEmKlineFailure: _emKlineBad};', context);
   context.module.exports.setProviderCalendar(day=>day!=='2026-10-01');
   return {api: context.module.exports, governor, starts, temporary, ...time,
     inject(start){context.start=start;vm.runInContext("getPaged=start;fetchKline=start",context);},
@@ -1053,4 +1057,32 @@ test('a drifting repair window preserves displaced quotes and never reopens the 
    assert.deepEqual(Array.from(disputed.quoteConflictEvidence,r=>r.price),[10,12]);
   }
  }
+});
+
+test('a slow focus failure exhausts the primary budget without another transport',async()=>{
+  const f=fixture({respond:()=>{f.stall(2500);return {error:Error('ECONNRESET')};}});
+  const first=rejected(f.api.fixture.fetchBatchSnapshotEM(['600519'],{monitor:true}));
+  await f.advance(10000);
+  assert.match((await first).message,/主源时间已用完/);
+  assert.deepEqual(f.starts.map(r=>r.transport),['node']);
+});
+
+test('focus waits for provider budget only within its queue allowance',async()=>{
+  const f=fixture();
+  const get=i=>f.api.fixture.requestQuoteBytes('https://qt.gtimg.cn/q=sh60000'+i,{focusWire:true});
+  const reads=[get(1),get(2),get(3),rejected(get(4))];
+  await f.advance(3500);
+  const results=await Promise.all(reads);
+  assert.equal(results[3].code,'MARKET_QUEUE_ABORTED');
+  assert.equal(results[3].rejectedBeforeStart,true);
+  assert.deepEqual(f.starts.map(r=>r.at),[0,1000,2000]);
+});
+
+test('focus wire time includes queueing without shortening ordinary quote reads',async()=>{
+  const timeouts=[];
+  const f=fixture({respond:(_url,_n,options)=>{timeouts.push(options.timeout);return {};}});
+  const reads=[1,2,3].map(i=>f.api.fixture.requestQuoteBytes('https://qt.gtimg.cn/q=sh60000'+i,{focusWire:i!==3}));
+  await f.advance(3500);
+  await Promise.all(reads);
+  assert.deepEqual(timeouts,[4000,3000,8000]);
 });

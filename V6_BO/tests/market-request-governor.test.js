@@ -835,3 +835,25 @@ test('future shared start refuses impossible jobs immediately, keeps the marker 
  await clock.advance(1);assert.equal(await next,1);
  assert.equal(governor.state(EM).sharedStartWaitMs,undefined);
 });
+
+test('focus backup can use the next free start but cannot starve queued history',async()=>{
+  const clock=fakeClock(),g=create(clock),starts=[];
+  const request=(label,focus=false)=>g.run(focus?TX:TX_HISTORY,()=>{
+    starts.push([label,clock.elapsed()]);
+  },{focus});
+  const work=[request('active'),request('h1'),request('h2'),request('f1',true),request('f2',true)];
+  await clock.advance(5000);
+  await Promise.all(work);
+  assert.deepEqual(starts,[['active',0],['f1',1000],['h1',2000],['f2',3000],['h2',4000]]);
+});
+
+test('a pending focus read shares the ordinary supplier restriction and never starts after 429',async()=>{
+  const clock=fakeClock(),g=create(clock),starts=[];
+  await g.run(TX_HISTORY,()=>starts.push('active'));
+  const work=[errorOf(g.run(TX_HISTORY,()=>starts.push('history'))),
+    errorOf(g.run(TX,()=>starts.push('focus'),{focus:true}))];
+  assert.throws(()=>g.checkResponse(TX_HISTORY,429,{}),isMarketRestrictionError);
+  await clock.advance(5000);
+  for(const err of await Promise.all(work))assert.equal(err.code,'MARKET_RESTRICTED');
+  assert.deepEqual(starts,['active']);
+});

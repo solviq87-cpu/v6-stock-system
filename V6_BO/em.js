@@ -6,7 +6,7 @@ const { execFile } = require('child_process');
 const { marketRequests, isMarketRestrictionError } = require('./src/core/market-request-governor');
 
 // All physical attempts share the provider budget, including retries and curl.
-function get(url, timeout = 10000) { return rawGet(url, timeout); }
+function get(url, timeout = 10000, deadline = null) { return rawGet(url, timeout, deadline); }
 const delay = ms => new Promise(r => setTimeout(r, ms));
 let _emRateTriggers = 0, _emRateLastAt = 0;
 function checkMarketResponse(url, status, headers) {
@@ -30,16 +30,20 @@ function marketFailureClass(error){
   if(typeof error?.message==='string'&&/^market HTTP [1-5][0-9]{2}$/.test(error.message))return error.message;
   return classifyNetErr(typeof error?.message==='string'?error.message:'');
 }
-async function rawGet(url, timeout) {
+async function rawGet(url, timeout, deadline = null) {
   for (let attempt = 0; attempt < 3; attempt++) {
-    try { return await doGet(url, timeout); }
+    const remaining=deadline===null?timeout:Math.min(timeout,deadline-Date.now());
+    if(remaining<=0)throw Error('重点行情主源时间已用完');
+    try { return await doGet(url, remaining, deadline!==null); }
     catch (e) {
       // The governor describes the last attempt. Keep any earlier wire
       // failure in this logical read visible if a retry was refused locally.
       if(attempt>0&&e?.rejectedBeforeStart===true)Object.defineProperty(e,'earlierDispatch',{value:true});
       if (e && e.code === 'MARKET_RESTRICTED') throw e;
       if (isMarketRestrictionError(e) || classifyNetErr(String(e && e.message)) !== 'egress' || attempt === 2) throw e;
-      await delay(300 * (attempt + 1) + Math.floor(Math.random() * 300));
+      const wait=300 * (attempt + 1) + Math.floor(Math.random() * 300);
+      if(deadline!==null&&Date.now()+wait>=deadline)throw e;
+      await delay(wait);
     }
   }
 }
@@ -69,11 +73,25 @@ function markWire(value,mark){
   if(mark&&value&&typeof value==='object')wireMarks.set(value,mark);
   return value;
 }
-function nodeGetBytes(url, timeout = 10000, headers = {}) {
+// Queue time is part of a focus attempt's budget. Preserve the original
+// per-transport timeouts for all background and on-demand consumers.
+function focusAdmission(ms,queueMs=1500) {
+  return {deadline:Date.now()+ms,signal:AbortSignal.timeout(Math.min(ms,queueMs))};
+}
+function wireBudget(ms,admission) {
+  if(!admission)return ms;
+  const left=Math.min(ms,admission.deadline-Date.now());
+  if(left<=0)throw Error('重点行情请求时间已用完');
+  return left;
+}
+function nodeGetBytes(url, timeout = 10000, headers = {}, admission) {
+  // Cancel only a still-queued focus read. Once admitted, the transport
+  // completes under its own timeout and reports restrictions as usual.
   if (usesMarketProxy(typeof process === 'object' ? process.env : {})) {
-    return curlGet(url, timeout, headers.Referer || headers.referer, true);
+    return curlGet(url, timeout, headers.Referer || headers.referer, true, admission);
   }
   return marketRequests.run(url, attempt => new Promise((resolve, reject) => {
+    timeout=wireBudget(timeout,admission);
     let req,timer,settled=false;
     const finish=(error,bytes)=>{if(settled)return;attempt?.endWire?.();settled=true;clearTimeout(timer);error?reject(error):resolve(bytes);};
     const abort=error=>{finish(error);req?.destroy(error);};
@@ -105,13 +123,13 @@ function nodeGetBytes(url, timeout = 10000, headers = {}) {
     });}catch(error){finish(error);return;}
     req.on('timeout', () => abort(new Error('market timeout')));
     req.on('error', error=>finish(error));
-  }));
+  }),admission);
 }
-async function doGet(url, timeout = 10000) {
+async function doGet(url, timeout = 10000, focus = false) {
   const bytes = await nodeGetBytes(url, timeout, {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
     'Referer': 'https://quote.eastmoney.com/', 'Connection': 'close'
-  });
+  },focus?focusAdmission(timeout):undefined);
   const text = bytes.toString('utf8');
   const m = text.match(/^\w*\((.*)\);?\s*$/s);
   try { return markWire(JSON.parse(m ? m[1] : text),wireMarks.get(bytes)); }
@@ -2103,7 +2121,7 @@ async function fetchBatchSnapshot(codes) {
       }
     };
     try {
-      const rows = await fetchRows(wanted,trace?{monitor:true,noteEndpoint,trace}:undefined), now = Date.now();
+      const rows = await fetchRows(wanted,fastMonitor?{monitor:true,noteEndpoint,trace}:undefined), now = Date.now();
       reconcile(false);
       refresh(now);
       collect(rows, wanted, now, provider);
@@ -2388,6 +2406,9 @@ function batchQuoteWarn(provider, codes, reason) {
 }
 
 async function fetchBatchSnapshotEM(codes) {
+  // Leave time for the other provider within the five-second focus cycle.
+  // Keep the same in-flight key and governor, including shared restrictions.
+  const monitor=arguments[1]?.monitor===true;
   // Member order is a consumer presentation choice, not a different supplier
   // quote contract. Keep the outer caller's order while sharing one wire read.
   const requested = new Set(codes);
@@ -2397,12 +2418,16 @@ async function fetchBatchSnapshotEM(codes) {
   // 普通传输故障可试现有 curl；限制响应直接退出，不切换传输。
   const {data, receivedAt, wire} = await dedup('em-batch-quote|' + u, async () => {
     let j = null;
-    try { j = await get(u); } catch (e) {
+    const deadline=monitor?Date.now()+2500:null;
+    try { j = monitor ? await get(u,2500,deadline) : await get(u); } catch (e) {
       if (e?.code === 'MARKET_RESTRICTED'||e?.rejectedBeforeStart===true) throw e;
     }
     if (j && (invalidSpotPayload(j)||invalidSpotPayload(j.data))) throw new Error('Eastmoney quote rejected');
     if (!j || !j.data || !j.data.diff){
-      try { j = await curlGet(u, 8000); }
+      const remaining=monitor?Math.min(2500,deadline-Date.now()):8000;
+      if(remaining<=0)throw Error('重点行情主源时间已用完');
+      try { j = monitor?await curlGet(u,remaining,undefined,false,
+        focusAdmission(remaining)):await curlGet(u,8000); }
       catch(e){
         if(e?.rejectedBeforeStart===true)Object.defineProperty(e,'earlierDispatch',{value:true});
         throw e;
@@ -2459,7 +2484,7 @@ async function fetchFundFlowDays(code, days = 6) {
 
 // curl 子进程 GET：每次真实请求使用同一供应商预算，不轮换域名
 // referer 可覆盖；保留现有代理环境，限制响应不会切换域名或传输方式。
-function curlGet(u, timeoutMs = 8000, referer, asBytes = false) {
+function curlGet(u, timeoutMs = 8000, referer, asBytes = false, admission) {
   // Prepare files before reserving a start. The run callback reaches execFile
   // synchronously, so slow local preparation cannot consume the wire interval.
   const os = require('os');
@@ -2467,10 +2492,11 @@ function curlGet(u, timeoutMs = 8000, referer, asBytes = false) {
   const headerFile = path.join(dir, 'headers');
   const bodyFile = path.join(dir, 'body');
   return marketRequests.run(u, async attempt => {
+      timeoutMs=wireBudget(timeoutMs,admission);
       let wire;
       const transfer = await new Promise(resolve => {
         wire=startWire(attempt,'curl');
-        execFile('curl', ['--disable', '--silent', '--show-error', '--max-redirs', '0', '--max-time', String(Math.ceil(timeoutMs / 1000)),
+        execFile('curl', ['--disable', '--silent', '--show-error', '--max-redirs', '0', '--max-time', String(admission?timeoutMs/1000:Math.ceil(timeoutMs / 1000)),
           '--max-filesize', '8000000', '--proto', '=https', '--dump-header', headerFile,
           '--output', bodyFile, '--write-out', '%{http_code}',
           ...(String(u).startsWith('https://api.ashareapi.com/v1/kline?')?
@@ -2509,7 +2535,7 @@ function curlGet(u, timeoutMs = 8000, referer, asBytes = false) {
       if (fs.statSync(bodyFile).size > 8e6) throw new Error('market response too large');
       if (asBytes) return markWire(fs.readFileSync(bodyFile),wire);
       return markWire(JSON.parse(fs.readFileSync(bodyFile, 'utf8')),wire);
-  }).finally(() => {
+  },admission).finally(() => {
       try { fs.rmSync(dir, { recursive: true, force: true }); }
       catch { console.warn('[em] market temporary cleanup failed'); }
   });
@@ -2642,10 +2668,14 @@ function flowBalance(t = {}) {
 }
 
 // ---------- 备用数据源：腾讯/新浪（共享各供应商预算）----------
-function txGet(url, referer = 'https://gu.qq.com') {
-  return nodeGetBytes(url, 8000, { 'User-Agent': 'Mozilla/5.0', 'Referer': referer });
+function txGet(url, referer = 'https://gu.qq.com', monitor = false) {
+  // The spare shares provider starts with indices and the roster sweep. Allow
+  // two one-second slots ahead of it, still within a single focus period.
+  const timeout=monitor?4000:8000;
+  return nodeGetBytes(url,timeout,{ 'User-Agent': 'Mozilla/5.0', 'Referer': referer },
+    monitor?{...focusAdmission(timeout,2800),focus:true}:undefined);
 }
-function requestQuoteBytes(url, {withReceipt=false}={}) {
+function requestQuoteBytes(url, {withReceipt=false,focusWire=false}={}) {
   // The server's index consumers share this same transport and supplier budget.
   // Do not expose a general URL fetcher through their fixed quote request path.
   let target;
@@ -2654,7 +2684,7 @@ function requestQuoteBytes(url, {withReceipt=false}={}) {
       url.length > 8192 || !/^\/q=(?:s_)?(?:sh|sz|bj)\d{6}(?:,(?:s_)?(?:sh|sz|bj)\d{6})*$/.test(target.pathname))
     return Promise.reject(Error('仅允许固定腾讯报价端点'));
   const contract=target.origin+'/q='+[...new Set(target.pathname.slice(3).split(','))].sort().join(',');
-  return dedup('quote-bytes|' + contract, async()=>({bytes:await txGet(url),receivedAt:Date.now()}))
+  return dedup('quote-bytes|' + contract, async()=>({bytes:await txGet(url,undefined,focusWire===true),receivedAt:Date.now()}))
     .then(packet=>withReceipt?{bytes:Buffer.from(packet.bytes),receivedAt:packet.receivedAt,wire:typeof wireMarks!=='undefined'&&wireMarks.get(packet.bytes)}:Buffer.from(packet.bytes));
 }
 const txJSON = async url => JSON.parse((await txGet(url)).toString('utf8'));
@@ -2796,7 +2826,7 @@ async function collectTencentBlocks(requested,options){
     const startedAt=Date.now();
     let rows,failed=false,notDispatched=false;
     try{
-      rows=await fetchBatchSnapshotTx(codes,{wire:true,noteEndpoint:options.noteEndpoint});
+      rows=await fetchBatchSnapshotTx(codes,{wire:true,noteEndpoint:options.noteEndpoint,focusWire:options.monitor===true});
       if(trace){
         for(const code of codes)trace.states.set(code,'noRow');
         for(const r of rows)trace.states.set(r.code,'returned');
@@ -2864,7 +2894,7 @@ async function fetchBatchSnapshotTx(codes) {
     const batchCodes = wireCodes.slice(i, i + wireLimit);
     try {
       const batch = batchCodes.map(c => txMarket(c) + c).join(',');
-      const {bytes,receivedAt,wire}=await requestQuoteBytes(`https://qt.gtimg.cn/q=${batch}`,{withReceipt:true});
+      const {bytes,receivedAt,wire}=await requestQuoteBytes(`https://qt.gtimg.cn/q=${batch}`,{withReceipt:true,focusWire:options?.focusWire===true});
       const text = new TextDecoder('gbk').decode(bytes);
       const re = /v_(?:sh|sz|bj)(\d{6})="([^"]*)"/g;
       const wanted = new Set(batchCodes);

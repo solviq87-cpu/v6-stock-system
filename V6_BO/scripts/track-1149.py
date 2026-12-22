@@ -5930,6 +5930,30 @@ def build():
     for item in result:
         if item['id'] in ('C27','C28','FN040','FN041','FN042','FN044','FN045','FN046','RT078'):
             item.update(authorityEntryProof=books_file,authorityBoundaryProof=guard_file)
+    afternoon_file,afternoon=receipt('afternoon-base')
+    def verify_afternoon(run):
+        require(run['live'] and run['session']==['2026-12-22','afternoon-continuous-window']
+                and len(run['scans'])>=2 and run['windows'] and all(
+                s['rosterSha256']==afternoon['scans'][0]['rosterSha256'] and len(s['snapshotFileSHA256'])==64
+                and s['listings']['expected']==s['listings']['covered']==s['replay']['screened']==s['base10m']['eligible']==5582
+                and s['cadence']['instantMaxAgeMs']==15000 and s['cadence']['baseMs']==600000
+                and s['replay']['expiredGranted']==0 and s['replay']['expired']==s['rosterQuality']['beforeReceipt']+s['rosterQuality']['afterReceipt']
+                and s['replay']['expired']+s['rosterQuality']['usableTime']==5582
+                and any(e['receipt']['persistedVersion']==e['receipt']['consumerVersion']==s['snapshotVersion']
+                        for e in run['storageChanges']) for s in run['scans']),'午后原始收件与发布时效失配')
+    verify_afternoon(afternoon)
+    require(afternoon['focusOverruns']['tencent']['maxMs']==53293 and 'MD36' in afternoon['unverified']
+            and [a['replay']['revoked'] for a in afternoon['scans']]==[0,105]
+            and [a['width'] for a in afternoon['batchScreens']]==[1440,390]
+            and all(a['version']==afternoon['scans'][0]['snapshotVersion'] for a in afternoon['batchScreens']),
+            '午后双端首轮或过期门禁证据不符')
+    for item in result:
+        if item['id'] in ('MD07','MD13','MD14','MD15','MD16','MD30','MD36','FD182','FD200','FD229'):
+            item['afternoonProof']=afternoon_file
+        if item['id']=='MD16':
+            item['basis']='午后双宽首轮同版。两轮收到时已超时182/268，发布新增1722/2522。第二轮快照形成后新增过期105条均已拒绝。待连续重点与即时确认。'
+        if item['id']=='MD36':
+            item['basis']='13:00 至13:13 同股同源相邻实收最长53293毫秒。已限制重点行情重试与排队，待新版本实测。'
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

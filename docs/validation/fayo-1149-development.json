@@ -7434,7 +7434,8 @@
       "scanStorageProof": "fayo-1149-scan-storage.json",
       "poolSessionProof": "fayo-1149-pool-session.json",
       "liveContentionProof": "fayo-1149-live-pressure.json",
-      "frozenBaseProof": "fayo-1149-frozen-base.json"
+      "frozenBaseProof": "fayo-1149-frozen-base.json",
+      "afternoonProof": "fayo-1149-afternoon-base.json"
     },
     {
       "id": "FD183",
@@ -7641,7 +7642,8 @@
       ],
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "liveContentionProof": "fayo-1149-live-pressure.json",
-      "frozenBaseProof": "fayo-1149-frozen-base.json"
+      "frozenBaseProof": "fayo-1149-frozen-base.json",
+      "afternoonProof": "fayo-1149-afternoon-base.json"
     },
     {
       "id": "FD201",
@@ -7957,7 +7959,8 @@
       ],
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "liveContentionProof": "fayo-1149-live-pressure.json",
-      "frozenBaseProof": "fayo-1149-frozen-base.json"
+      "frozenBaseProof": "fayo-1149-frozen-base.json",
+      "afternoonProof": "fayo-1149-afternoon-base.json"
     },
     {
       "id": "FD230",
@@ -10094,7 +10097,8 @@
         "fayo-1149-cache-amounts.json",
         "fayo-1149-cache-raw-check.json"
       ],
-      "frozenConflictProof": "fayo-1149-frozen-conflicts.json"
+      "frozenConflictProof": "fayo-1149-frozen-conflicts.json",
+      "afternoonProof": "fayo-1149-afternoon-base.json"
     },
     {
       "id": "MD08",
@@ -10196,7 +10200,8 @@
       "priorityProof": "fayo-1149-market-priority.json",
       "publishedAgeProof": "fayo-1149-published-age.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
-      "poolSessionProof": "fayo-1149-pool-session.json"
+      "poolSessionProof": "fayo-1149-pool-session.json",
+      "afternoonProof": "fayo-1149-afternoon-base.json"
     },
     {
       "id": "MD14",
@@ -10223,7 +10228,8 @@
       "historyClockConflictProof": "fayo-1149-history-observation-conflict.json",
       "pageRepairProof": "fayo-1149-page-repair.json",
       "minuteReplayProof": "fayo-1149-frozen-minutes.json",
-      "minuteRestartProof": "fayo-1149-minute-restart.json"
+      "minuteRestartProof": "fayo-1149-minute-restart.json",
+      "afternoonProof": "fayo-1149-afternoon-base.json"
     },
     {
       "id": "MD15",
@@ -10236,7 +10242,8 @@
       "openingRunProof": "fayo-1149-intraday-108.json",
       "publishedAgeProof": "fayo-1149-published-age.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
-      "poolSessionProof": "fayo-1149-pool-session.json"
+      "poolSessionProof": "fayo-1149-pool-session.json",
+      "afternoonProof": "fayo-1149-afternoon-base.json"
     },
     {
       "id": "MD16",
@@ -10245,11 +10252,12 @@
         "补充02"
       ],
       "state": 3,
-      "basis": "10:40 双宽抽屉同批核验。两轮收到时已超时400/429，发布等待新增1312/2610。待连续重点与即时确认。",
+      "basis": "午后双宽首轮同版。两轮收到时已超时182/268，发布新增1722/2522。第二轮快照形成后新增过期105条均已拒绝。待连续重点与即时确认。",
       "openingRunProof": "fayo-1149-intraday-108.json",
       "publishedAgeProof": "fayo-1149-published-age.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
-      "poolSessionProof": "fayo-1149-pool-session.json"
+      "poolSessionProof": "fayo-1149-pool-session.json",
+      "afternoonProof": "fayo-1149-afternoon-base.json"
     },
     {
       "id": "MD17",
@@ -10420,7 +10428,8 @@
       "reviewProof": "fayo-1149-rank197.json",
       "state": 2,
       "basis": "原代码完整待集成",
-      "restoredMatchProof": "fayo-1149-restored-matches.json"
+      "restoredMatchProof": "fayo-1149-restored-matches.json",
+      "afternoonProof": "fayo-1149-afternoon-base.json"
     },
     {
       "id": "MD31",
@@ -11648,11 +11657,12 @@
       "id": "MD36",
       "signed": false,
       "state": 3,
-      "basis": "两源同名单66批窗口中有19轮均无有效报价，腾讯相邻最长12850毫秒。未达标。",
+      "basis": "13:00 至13:13 同股同源相邻实收最长53293毫秒。已限制重点行情重试与排队，待新版本实测。",
       "openingRunProof": "fayo-1149-intraday-108.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
       "poolSessionProof": "fayo-1149-pool-session.json",
-      "liveContentionProof": "fayo-1149-live-pressure.json"
+      "liveContentionProof": "fayo-1149-live-pressure.json",
+      "afternoonProof": "fayo-1149-afternoon-base.json"
     },
     {
       "id": "SYS50",

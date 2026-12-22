@@ -8,7 +8,11 @@ function fixture(primary,secondary=[quote('tencent',{price:12})],backup=[]){
  assert.ok(a>=0&&b>a);
  const calls=[];
  class Clock extends Date{static now(){return start;}}
- const c={Date:Clock,_srcWarn(){},fetchBatchSnapshotEM:async()=>{calls.push('primary');return primary;},fetchBatchSnapshotTx:async()=>{calls.push('secondary');return secondary;},require:()=>({photoQuoteFallback:()=>backup})};
+ const c={Date:Clock,_srcWarn(){},fetchBatchSnapshotEM:async()=>{calls.push('primary');return primary;},fetchBatchSnapshotTx:async()=>{calls.push('secondary');return secondary;},require:name=>{
+   if(name==='./src/core/six-photo-backups')return {photoQuoteFallback:()=>backup};
+   if(name==='./src/core/quote-observation-view')return require('../src/core/quote-observation-view');
+   throw Error('unexpected dependency '+name);
+ }};
  vm.createContext(c);vm.runInContext(source.slice(a,b),c);return {calls,read:()=>c.fetchBatchSnapshot(['600001'])};
 }
 test('D06 equal-time contradictory primary observations require independently sourced fallback',async()=>{
