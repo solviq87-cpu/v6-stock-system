@@ -32,8 +32,24 @@ def wait_until(at):
 JOURNALS=('signal-evidence','news-evidence','daily-pick-research','auction-observations','fund-batch-archive')
 
 
-def retain_journals(data,dest):
+def retain_journals(data,dest,*,isolated_run=False):
     manifest={'files':{},'absent':[],'failed':[]}
+
+    def retain_file(path,relative):
+        if path.is_symlink() or not path.is_file():
+            manifest['failed'].append(str(relative))
+            return
+        out=dest/relative
+        out.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
+        digest=hashlib.sha256(path.read_bytes()).hexdigest()
+        with out.open('xb') as stream:
+            with path.open('rb') as original:
+                shutil.copyfileobj(original,stream)
+        if hashlib.sha256(out.read_bytes()).hexdigest()!=digest:
+            manifest['failed'].append(str(relative))
+        else:
+            manifest['files'][str(relative)]=digest
+
     for name in JOURNALS:
         source=data/name
         if source.is_symlink():
@@ -45,22 +61,21 @@ def retain_journals(data,dest):
         try:
             (dest/name).mkdir(mode=0o700)
             for path in sorted(source.rglob('*.json')):
-                relative=path.relative_to(data)
-                if path.is_symlink() or not path.is_file():
-                    manifest['failed'].append(str(relative))
-                    continue
-                out=dest/relative
-                out.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
-                digest=hashlib.sha256(path.read_bytes()).hexdigest()
-                with out.open('xb') as stream:
-                    with path.open('rb') as original:
-                        shutil.copyfileobj(original,stream)
-                if hashlib.sha256(out.read_bytes()).hexdigest()!=digest:
-                    manifest['failed'].append(str(relative))
-                else:
-                    manifest['files'][str(relative)]=digest
+                retain_file(path,path.relative_to(data))
         except OSError:
             manifest['failed'].append(name)
+    # Only the isolated collector creates these local learning and auction
+    # journals. Never import them as seed data for another session.
+    if isolated_run:
+        for name in ('stats.json','auction_log.json'):
+            path=data.parent/name
+            try:
+                if path.exists() or path.is_symlink():
+                    retain_file(path,Path('research')/name)
+                else:
+                    manifest['absent'].append('research/'+name)
+            except OSError:
+                manifest['failed'].append('research/'+name)
     with (dest/'journal-index.json').open('x') as output:
         json.dump(manifest,output,sort_keys=True)
     if manifest['failed']:
@@ -113,7 +128,7 @@ def run(block,day,work,source,stop,sha):
             try:proc.wait(timeout=10)
             except subprocess.TimeoutExpired:proc.kill();proc.wait()
             try:
-                retain_journals(root/'data',dest)
+                retain_journals(root/'data',dest,isolated_run=True)
             finally:
                 for target,seed in caches.items():
                     if (root/target).is_dir():shutil.copytree(root/target,dest/seed)

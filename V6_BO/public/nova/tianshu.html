@@ -1110,7 +1110,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
           <div class="list">
             <div class="list-item"><span class="dot ok"></span><div><b id="diagHit">命中：盘中强势池</b><div class="small muted" id="diagHitSub">量比与板块共振同时满足（演示）。</div></div></div>
             <div class="list-item"><span class="dot warn"></span><div><b>反证与失效</b><div class="small muted" id="diagCounter">—</div></div></div>
-            <div class="list-item"><span class="dot warn"></span><div><b>公告：未取得原文（演示）</b><div class="small muted">原型未接公告源，不能据此判定「无重大事项」；接入后显示发布时间、关联证券与可打开的原文入口。</div></div></div>
+            <div class="list-item"><span class="dot warn"></span><div><b>公告：未取得原文（演示）</b><div class="small muted" id="diagAnnouncement">原型未接公告源，不能据此判定「无重大事项」；接入后显示发布时间、关联证券与可打开的原文入口。</div></div></div>
           </div>
         </article>
         <details class="fold">
@@ -2181,7 +2181,7 @@ window.TIANSHU_CLUES = [
   }
   var sessionPromise=null,focusReadout,marginDisclosure,nativeMarket,marketEvidence,matchedCloseMarket,closeGapFacts,mountClosePool,mountFourteen;
   var channelSummary,pushPolicySnapshot,chartPeriods,closeStock,receiptOk,watchContract,declarationTerms,declarationValuation,declaredBookForReview;
-  var paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,projectSectorFlows,turnoverDetails;
+  var stockNewsFacts,paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,projectSectorFlows,turnoverDetails;
   async function prepareMarket(){
     if(CFG.mode!=="live")return;
     // Pure projections from the original Nova product. No legacy controller or secondary poller.
@@ -2191,6 +2191,7 @@ window.TIANSHU_CLUES = [
     ({pushPolicySnapshot}=await import("/nova/investment-assistant-view.mjs"));
     watchContract=await import("/nova/account-write.mjs");
     chartPeriods=await import("/nova/stock-chart-periods.mjs");
+    ({newsRiskFacts:stockNewsFacts}=await import("/nova/news-risk-receipt.mjs"));
     closeStock=await import("/nova/stock-close-binding.mjs");
     paperBalances=(await import("/nova/paper-card-check.mjs")).balances;
     ({marginDisclosure}=await import("/nova/margin-disclosure.mjs"));
@@ -2947,6 +2948,9 @@ window.TIANSHU_CLUES = [
       return matchedCloseMarket(state)?nativeMarket.dailyMarketDetails(state):null;
     },
     prepareMarket: prepareMarket,
+    stockNewsFacts:function(news,code){
+      try{return stockNewsFacts(news,code)}catch{return []}
+    },
     renderVolume: function(st){
       var node=document.getElementById("stockVolume");
       var text=closeStock.stockVolumeText(st);
@@ -3181,12 +3185,6 @@ window.TIANSHU_CLUES = [
           }
           if(washText)riskParts.push("洗盘/出货："+(d.wash.verdict||"")+" "+washText);
           var news=r[2].status!=="error"&&closeStock.stockReceiptMatches(r[2].data,code)?r[2].data:null;
-          if(news){
-            var nt=news.reason||firstStr(news,["verdict","summary","risk","note"])||
-              evidenceText(news).join("；");
-            riskParts.push("公告/新闻风险：状态 "+(news.status||"未知")+
-              (news.canRecommend===false?" · 不可推荐":"")+(nt?" · "+nt:""));
-          }
           var i=regStock({code:d.code||code,name:d.name,price:d.price,pct:d.pct,
             why:why,score:d.score,volRatio:d.volRatio,sector:d.sector||d.industry,
             rules:evidenceText(d),
@@ -5980,6 +5978,29 @@ window.addEventListener("popstate",function(e){
     go("stock",null,true);
   }else returnCtx=null;
 });
+var stockNewsTimer;
+function showStockNews(st){
+  clearTimeout(stockNewsTimer);
+  if(!isLive())return;
+  const note=$("#diagAnnouncement"),news=st.newsRisk;
+  const facts=TianShuAPI.stockNewsFacts(news,st.code);
+  function render(lines,summary){
+    note.textContent=lines.join(" · ");
+    const risk=[st.risk,summary].filter(Boolean).join("；")||"风险字段后端未提供";
+    $("#stockRiskLine").innerHTML="<b>风险：</b>"+esc(risk)+" 失效："+esc(st.invalid||"以后端证据为准");
+    $("#diagCounter").textContent=risk+" 失效条件："+(st.invalid||"以后端证据为准");
+  }
+  if(!facts.length){
+    const why=st.binding?"收盘复盘不混用当前快讯":"快讯覆盖或证据不足，当前风险待核验";
+    render([st.code+" · "+why],why);
+    return;
+  }
+  render(facts,facts[1]);
+  stockNewsTimer=setTimeout(function(){
+    if(currentStock!==st||st.newsRisk!==news)return;
+    render([st.code+" · 快讯已过期，请重新读取。"],"快讯已过期，当前风险待核验");
+  },Math.max(0,news.coverage.validUntil-Date.now()));
+}
 async function openStock(i,member,signal,researchCode){
   var target=member||(researchCode?{code:researchCode}:STOCKS[i]);if(!target)return;
   var seq=++stockReqSeq,originY=window.scrollY;
@@ -6014,9 +6035,7 @@ async function openStock(i,member,signal,researchCode){
   var sq=$("#stockPct");sq.textContent=fmtPct(currentStock.pct);
   sq.className="num "+pctCls(currentStock.pct);sq.style.fontSize="19px";sq.style.fontWeight="600";
   if(isLive())TianShuAPI.renderQuoteConflict(currentStock);
-  var da=$("#diagAnnouncement");
-  if(da&&currentStock.newsRisk)da.textContent="公告/新闻风险："+JSON.stringify(currentStock.newsRisk).slice(0,220);
-  else if(da&&isLive())da.textContent="公告/新闻风险接口未返回可用结论（不冒充无风险）。";
+  showStockNews(currentStock);
   syncPushButtons();
   $("#kTabs").dataset.loaded="1";
   go("stock");

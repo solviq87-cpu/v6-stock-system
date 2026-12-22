@@ -50,3 +50,29 @@ class SessionArchives(unittest.TestCase):
             self.assertEqual(result['failed'],['news-evidence'])
             self.assertIn('fund-batch-archive/test.json',result['files'])
             self.assertFalse((output/'news-evidence').exists())
+
+    def test_isolated_learning_and_auction_files_only(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            data=root/'data'
+            data.mkdir()
+            for name in ('stats.json','auction_log.json','config.json','access.json','holdings.json','paper.json'):
+                (root/name).write_text(json.dumps({'name':name}))
+            for mode in ('import','am','pm'):
+                target=root/mode
+                target.mkdir()
+                if mode=='pm':
+                    (root/'stats.json').unlink()
+                    (root/'stats.json').symlink_to(root/'access.json')
+                    with self.assertRaises(OSError):
+                        retain(data,target,isolated_run=True)
+                    result=json.loads((target/'journal-index.json').read_text())
+                    self.assertEqual(result['failed'],['research/stats.json'])
+                else:
+                    result=retain(data,target,isolated_run=mode=='am')
+                paths={'research/auction_log.json','research/stats.json'} if mode=='am' else (
+                    {'research/auction_log.json'} if mode=='pm' else set())
+                self.assertEqual(set(result['files']),paths)
+                self.assertEqual({str(f.relative_to(target)) for f in target.rglob('*.json')},paths|{'journal-index.json'})
+                for path in paths:
+                    self.assertEqual((target/path).read_bytes(),(root/Path(path).name).read_bytes())

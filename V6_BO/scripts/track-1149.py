@@ -31,6 +31,7 @@ SIGNOFFS = {
     'fayo-1149-signoff-90.json': '69bb3036a176dbaa3ca11801696c8d6c6bfd004c3f39613f95a15004517d8e66',
     'fayo-1149-signoff-92.json': '04ff5df423eee1aaf9c9d14e6264de258ad01777d89cd80379e374bb16c7224e',
     'fayo-1149-signoff-93.json': '13259ceb35459f9ce24fc8b706a2a4723917c4290e90b684ee90a5dd1744ca63',
+    'fayo-1149-signoff-94.json': 'b39760f704e9e5c601c637d81745659919e4b945ab793806c5dae6c6922783b0',
     'fayo-1149-signoff-91.json': '001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17',
     'fayo-1149-signoff-87.json': 'a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245',
     'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
@@ -4783,6 +4784,19 @@ def build():
             item['readinessCardProof']=file93
         if item['id']=='RT102':
             item['basis']=batch93['items'][0]['finding']
+    file94,news94=receipt('stock-news')
+    require(news94['simulatedExpiryClock'] and not news94['notifications'] and not news94['physicalDevice']
+            and [(r['role'],r['width']) for r in news94['rows']]==[('edit',1440),('view',390)]
+            and all(r['code']=='603069' and r['offline']=='002617' and r['expired'] and r['recovered']
+                    and '不能据此判定安全' in r['text'] and r['source']['columnsComplete']
+                    and r['source']['validUntil']==r['source']['checkedAt']+300000 for r in news94['rows']),
+            '新闻覆盖和过期清旧异常')
+    _,batch94=receipt('signoff-94')
+    for item in result:
+        if item['id'] in ('RT100','C06','C19'):
+            item['stockNewsProof']=file94
+        if item['id']=='RT100':
+            item['basis']=batch94['items'][0]['finding']
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())

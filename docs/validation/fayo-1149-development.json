@@ -1,12 +1,13 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 926,
+  "signed": 927,
   "total": 1229,
   "signoffBatches": {
     "fayo-1149-signoff-90.json": "69bb3036a176dbaa3ca11801696c8d6c6bfd004c3f39613f95a15004517d8e66",
     "fayo-1149-signoff-92.json": "04ff5df423eee1aaf9c9d14e6264de258ad01777d89cd80379e374bb16c7224e",
     "fayo-1149-signoff-93.json": "13259ceb35459f9ce24fc8b706a2a4723917c4290e90b684ee90a5dd1744ca63",
+    "fayo-1149-signoff-94.json": "b39760f704e9e5c601c637d81745659919e4b945ab793806c5dae6c6922783b0",
     "fayo-1149-signoff-91.json": "001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17",
     "fayo-1149-signoff-87.json": "a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245",
     "fayo-1149-signoff-86.json": "8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b",
@@ -96,8 +97,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 926,
-    "候选完成": 62,
+    "正式签收": 927,
+    "候选完成": 61,
     "已完成开发、等待集成": 116,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 75,
@@ -689,7 +690,7 @@
       ]
     }
   },
-  "candidateVerified": 62,
+  "candidateVerified": 61,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3694,6 +3695,7 @@
       "basis": "双端按真实回包逆序核对搜索和前导零，同股两日标注与日线逐日同批，观看无私有成交，结合原图表及逐根量价核验。历史报价时点按契约保留空值。",
       "retainedRulesProof": "fayo-1149-retained-rules.json",
       "issuerPeriodProof": "fayo-1149-issuer-period.json",
+      "stockNewsProof": "fayo-1149-stock-news.json",
       "chartLearningProof": "fayo-1149-chart-learning.json",
       "closeOrderProof": [
         "fayo-1149-close-order.json",
@@ -3939,7 +3941,8 @@
       "issuerPeriodProof": "fayo-1149-issuer-period.json",
       "externalReviewProof": "fayo-1149-external-review.json",
       "externalEvidence": [],
-      "finalHourProof": "fayo-1149-final-hour.json"
+      "finalHourProof": "fayo-1149-final-hour.json",
+      "stockNewsProof": "fayo-1149-stock-news.json"
     },
     {
       "id": "C20",
@@ -9586,11 +9589,13 @@
     },
     {
       "id": "RT100",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-news-receipts.json",
       "read": "已读取",
       "state": 1,
-      "basis": "双身份双卡真实新闻否决、证据时钟与越权拒绝，未认证来源不用于放行"
+      "basis": "603069 两栏新闻来源与时间、不能判定安全提示已在桌面编辑和触控查看实点核对，切换002617时断网不残留旧结论，恢复重读后到期清旧。原600418真实利空按事件哈希、首次留存及发布时间核对。",
+      "stockNewsProof": "fayo-1149-stock-news.json",
+      "signoff": "fayo-1149-signoff-94.json"
     },
     {
       "id": "RT101",
