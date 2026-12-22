@@ -44,6 +44,7 @@ SIGNOFFS = {
     'fayo-1149-signoff-104.json': 'f5bb3aa045e00612c6c32dcfb1ef9f3b9da92b1e39e5e44c92ecf72d57233c4d',
     'fayo-1149-signoff-105.json': '1ba6e529751c9203ce9068981d97f16f1c92d293c0738da2f98244cac549f37b',
     'fayo-1149-signoff-106.json': '13b4d0858432d715f11c514128bd235a81d2dd0cd375a76975da6631fd1a6480',
+    'fayo-1149-signoff-107.json': '2e536ed2d42e070ac0fddbd5f1c6e3fc902db300996bc9d035efd0ae2dcc9de0',
     'fayo-1149-signoff-91.json': '001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17',
     'fayo-1149-signoff-87.json': 'a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245',
     'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
@@ -6788,6 +6789,21 @@ def build():
     for item in result:
         if item['id']=='MD27':
             item.update(basis=batch104['items'][0]['finding'],dependencyProof=field_file)
+    cap_file,cap174=receipt('archive-capacity')
+    _,batch107=receipt('signoff-107')
+    usage174=cap174['controlledStorage']
+    require(cap174['independentProcessRead'] and cap174['notifications']==0
+            and [v['width'] for v in cap174['views']]==[1440,390]
+            and all(v['usage']=='120 / 500 根 · 1 / 500 版' and
+                    v['hash']=='eeb912612163ca0e93076c9449bb29559ed16dc69351717f8cda45806936841f' for v in cap174['views'])
+            and usage174['symbol']=='600884' and usage174['provider']=='FREE_DATA_v0'
+            and usage174['count']==500 and usage174['revisions']==len(set(usage174['hashes']))==2
+            and usage174['unchanged'] and usage174['last']=='2026-09-23' and usage174['rejected']=='2026-09-24'
+            and usage174['inputSHA256']=='ae5f946140fd77ff2dcacbf25a8e1c91515271c407beadbe5000373120ca8172',
+            '原始研究观察档容量边界不符')
+    for entry in result:
+        if entry['id']=='SYS17':
+            entry.update(basis=batch107['items'][0]['finding'],capacityProof=cap_file)
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

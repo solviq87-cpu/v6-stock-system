@@ -206,4 +206,5 @@ function readObservedStock(root,symbol,{provider,priceBasis,asOf=Date.now(),unti
   sampleClassification:{schemaVersion:1,basis:'original-raw-stock-and-context-declarations',providerAuthenticated:false,
    rows:(latest?.stock?.bars||[]).map(bar=>({date:bar.date,status:state.sampleClasses.get(bar.date)||'unknown'}))},...flags};
 }
-module.exports={retainStockObservation,readObservedStock};
+const observationLimits=Object.freeze({bars:MAX_BARS,revisions:MAX_REVISIONS});
+module.exports={retainStockObservation,readObservedStock,observationLimits};

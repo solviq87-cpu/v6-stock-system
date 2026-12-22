@@ -1730,9 +1730,15 @@ function sources(ctx,stockOnly=false){
     if(data.archiveFallback)report.prepend(box('采集来源未返回有效日线',null,
       facts([['本次来源错误',arr(data.unavailable?.errors).map(e=>e.code).join('、')||'未知']])));
     if(r?.stock&&record?.observationHash){
+      const limits=r.observationLimits;
+      const usage=limits&&Number.isSafeInteger(limits.bars)&&limits.bars>=r.stock.bars.length&&
+        Number.isSafeInteger(limits.revisions)&&limits.revisions>=record.revision?
+        [['本证券同源同口径观察档',r.stock.bars.length+' / '+limits.bars+' 根 · '+record.revision+' / '+limits.revisions+' 版'],
+         ...(r.stock.bars.length===limits.bars||record.revision===limits.revisions?
+           [['容量提醒','已达数量上限，超限新增将被拒绝，已有版本保留。']]:[])]:[];
       report.prepend(box(data.rechecked?'采集后已核对原档':'只读观察档案',
         '历史行情按实际接收时间归档，不能证明当日盘中已知。',facts([
-          ['来源',r.stock.provider],['日线根数',r.stock.bars.length],['档案版本',record.revision],['档案摘要',record.observationHash],
+          ['来源',r.stock.provider],['日线根数',r.stock.bars.length],...usage,['档案版本',record.revision],['档案摘要',record.observationHash],
           ['收盘价（元）',last?.close],['成交量（股）',last?.volume],
           ['首次观察',clock(last?.firstObservedAt??last?.knownAt)],
           ...(data.rechecked?[['本次原始响应摘要',r.history.rawHash],['工作区封存',r.workspace?.status==='saved'?'已保存':'待核对']]:[])

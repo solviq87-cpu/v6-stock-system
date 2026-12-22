@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {fetchPublicStockHistory}=require('./public-stock-history');
 const {fetchPublicContext}=require('./public-market-context');
-const {retainStockObservation,readObservedStock}=require('./stock-observation-store');
+const {retainStockObservation,readObservedStock,observationLimits}=require('./stock-observation-store');
 const {analyzeStockHistory,appendSnapshot,readStockMemory}=require('./stock-intelligence-memory');
 const {studyPatternOutcomes}=require('../strategy/pattern-outcome-study');
 const {detectPatterns}=require('../strategy/a-share-patterns');
@@ -249,7 +249,7 @@ function readStockObservationResearch({symbol,provider},dependencies={}){
   // A single read of the immutable observation. No sector, model or workspace
   // result participates in this response or grants permission to train.
   const stock=sina?{...stored.stock,bars:dependencies.verifiedSinaBars(observationRoot,symbol,asOf,stored)}:stored.stock;
-  return {schemaVersion:1,status:'captured',scope:'archive-bars-only',asOf,stock,
+  return {schemaVersion:1,status:'captured',scope:'archive-bars-only',asOf,stock,observationLimits,
    observation:{revision:stored.revision,observationHash:latest.observationHash,observationCount:stored.observationCount,
     recordedAt:latest.recordedAt,observedAt:latest.observedAt},
    history:{status:'stored-observation',source:stock.source,provider,priceBasis:'unadjusted',
@@ -261,6 +261,7 @@ function readStockObservationResearch({symbol,provider},dependencies={}){
   marketContext:evidenceBundle?.marketContext,evidenceBundle,
   history:{status:'stored-observation',source:stored.stock.source,provider,priceBasis:'unadjusted',retrievedAt:stored.stock.observedAt,sourceTimestamp:null,errors:[],archiveReadOnly:true}},
   {memoryRoot,calendarFile,readCalendar,sectorCaptureRoot,sectorIds});
+ result.observationLimits=observationLimits;
  result.stockStatus=evidenceBundle?.stockStatus||null;result.publicSectors=evidenceBundle?.sectorContext||null;
  const research=readPriceEventResearch(roots.priceEventRoot,{symbol,provider,asOf});
  result.priceEventResearch=research.streams[0]||{status:'empty',...flags};

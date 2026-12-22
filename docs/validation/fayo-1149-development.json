@@ -1,7 +1,7 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 944,
+  "signed": 945,
   "total": 1229,
   "signoffBatches": {
     "fayo-1149-signoff-90.json": "69bb3036a176dbaa3ca11801696c8d6c6bfd004c3f39613f95a15004517d8e66",
@@ -20,6 +20,7 @@
     "fayo-1149-signoff-104.json": "f5bb3aa045e00612c6c32dcfb1ef9f3b9da92b1e39e5e44c92ecf72d57233c4d",
     "fayo-1149-signoff-105.json": "1ba6e529751c9203ce9068981d97f16f1c92d293c0738da2f98244cac549f37b",
     "fayo-1149-signoff-106.json": "13b4d0858432d715f11c514128bd235a81d2dd0cd375a76975da6631fd1a6480",
+    "fayo-1149-signoff-107.json": "2e536ed2d42e070ac0fddbd5f1c6e3fc902db300996bc9d035efd0ae2dcc9de0",
     "fayo-1149-signoff-91.json": "001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17",
     "fayo-1149-signoff-87.json": "a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245",
     "fayo-1149-signoff-86.json": "8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b",
@@ -109,8 +110,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 944,
-    "候选完成": 47,
+    "正式签收": 945,
+    "候选完成": 46,
     "已完成开发、等待集成": 120,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 68,
@@ -678,7 +679,7 @@
       ]
     }
   },
-  "candidateVerified": 47,
+  "candidateVerified": 46,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -11084,13 +11085,15 @@
     },
     {
       "id": "SYS17",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构11"
       ],
       "proof": "fayo-1149-shape-restart.json",
       "state": 1,
-      "basis": "承接SYS07多版原始日线。重启读取同花顺历史及形态库，5566只再次入库未重复新增，382604条及前20顺序保持。竞价主档最新1500条与完整镜像的等长修复、丢失、损坏和连续重启为受控验证，不代表盘中信号。"
+      "basis": "原页读回 600884 腾讯未复权 120 根与原档摘要。隔离使用同证券 FREE_DATA_v0 501 个有量日，499 根增补至 500，去重未增版，拒绝第 501 根，另一进程逐根核对两版及摘要。形态库重入 5566 只后 382604 条不变。",
+      "capacityProof": "fayo-1149-archive-capacity.json",
+      "signoff": "fayo-1149-signoff-107.json"
     },
     {
       "id": "SYS18",
