@@ -29501,7 +29501,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     }catch{return reply(422,{ok:false,error:'股票、来源、长度或研究配置无效'});}
     // One bounded existing worker owns capture, provider budgets and immutable archives.
     return require('./src/server/stock-observation-job').runStockObservationJob(input,stockObservationOptions(),
-      {authorize:()=>isEditorReq(req,req.__tok)})
+      {authorize:()=>!res.destroyed&&!res.writableEnded&&!isReplica()&&isEditorReq(req,req.__tok)})
       .then(result=>reply(result.ok?200:result.httpStatus||422,
         result.ok?{...result,requestedSymbol:input.symbol}:result));
   }
@@ -29795,7 +29795,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if(Object.hasOwn(b,'code')&&b.code!==b.symbol)return reply(400,{ok:false,error:'证券标识不一致'});
     const input={symbol:b.symbol,provider:b.provider??'auto',historyDays:b.historyDays??120,includeContext:b.includeContext??false,sectorCode:b.sectorCode};
     return require('./src/server/stock-observation-job').runStockObservationJob(input,options,
-      {authorize:()=>isEditorReq(req,req.__tok)}).then(result=>reply(result.ok?200:result.httpStatus||422,result));
+      {authorize:()=>!res.destroyed&&!res.writableEnded&&!isReplica()&&isEditorReq(req,req.__tok)}).then(result=>reply(result.ok?200:result.httpStatus||422,result));
   }
   if (['/api/research/linked-intelligence','/api/research/stock-memory','/api/research/public-context'].includes(p)) {
     if(!requireEditor(res,req.__tok,req))return;

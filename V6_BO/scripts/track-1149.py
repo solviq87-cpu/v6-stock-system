@@ -36,6 +36,7 @@ SIGNOFFS = {
     'fayo-1149-signoff-96.json': 'efb5ed041a28c3a2efb8536a9987f205802b4a957ce81dde776122498a2707e0',
     'fayo-1149-signoff-97.json': '38e1130416f7424424b6529441b5568690835cd208b7eae70810073e6ee6e362',
     'fayo-1149-signoff-98.json': '27d27a3b204c74f26dff2511db020ba4fa4acb8c4d66ee07d1456b4111d4517e',
+    'fayo-1149-signoff-99.json': 'c2b26e4fe68511993fd7126b96ad1e0a65a5d63fc3f9fe287e2e3f664c240ebe',
     'fayo-1149-signoff-91.json': '001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17',
     'fayo-1149-signoff-87.json': 'a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245',
     'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
@@ -5234,6 +5235,17 @@ def build():
                 '同一收盘批次四卡双角色按1080/5574显示19.38%，缺值保留未提供。尚无真实零上涨样本。')
         if entry['id'] in ('C26','FN082','FN086','RT013'):
             entry['directoryFailureProof']=directory98file
+    recovery_file,recovery99=receipt('capture-recovery')
+    _,batch99=receipt('signoff-99')
+    require(recovery99['scope']=='transport-aborted-before-dispatch' and recovery99['unchanged']
+            and recovery99['denied']==['locked','locked',405,400,422] and not recovery99['notifications']
+            and recovery99['snapshot']==linked['snapshot'] and
+            [(v['width'],v['hash'],v['bars'],v['failedPosts'],v['readOnly']) for v in recovery99['views']]
+            ==[(v['width'],v['observationHash'],120,1,True) for v in linked['views']],
+            '采集断线恢复与原始证据不一致')
+    for entry in result:
+        if entry['id']=='RT088':
+            entry.update(basis=batch99['items'][0]['finding'],captureRecovery=recovery_file)
     whole=dict(read=sum(v=='已读取' for v in observed['routes'].values()),
                exactFields=sum(r[3]=='ok' for r in observed['fields']))
     require(whole==observed['totals'],'单次总计与页面不符')

@@ -836,7 +836,13 @@ function strategies(ctx){
     const captureStock=study.action('采集并检验所选股票',async({current})=>{
     const symbol=symbolValue(code,true)||(await readAutomatic(ctx)).symbol;
     if(!current())throw Error('标的已变化，未采集。');
-    const response=await request(ctx,'/api/research/strategy36/observe',{symbol,config});
+    let response;
+    try{
+      response=await request(ctx,'/api/research/strategy36/observe',{symbol,config});
+    }catch(error){
+      if(!current()||error?.name==='AbortError'||error?.status>=400&&error.status<500)throw error;
+      throw Error(symbol+' 采集回执未确认。请先在数据采集页核对原始历史和采集时间，避免重复采集。');
+    }
     const result=response.result;
     if(response.requestedSymbol===symbol&&result?.status==='unavailable'&&result?.stock==null)
       throw Error(symbol+' 未取得可归档的日线，36 项规则未运行。');
