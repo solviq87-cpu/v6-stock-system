@@ -34,19 +34,83 @@ async function run(){
     signalDay:signal.date,signalClose:signal.close,receipts,auctionSignal:false},null,2));return;
   }
   fs.writeFileSync(path.join(f.tmp,'auction_log.json'),JSON.stringify(rows));
+  const mature=process.argv.includes('--mature'),daily=new Map();
+  if(mature){
+   const dir=path.join(f.tmp,'.kline_cache');fs.mkdirSync(dir,{recursive:true});
+   for(const {code,date} of rows){
+    const raw=fs.readFileSync(path.join(process.argv.at(-1),code+'.json')),k=JSON.parse(raw);
+    const [signal,next]=k.rows.slice(-2);
+    assert.equal(k.code,code);assert.equal(k.src,'tx');assert.equal(k.adjust,'qfq');
+    assert.equal(signal.date.replaceAll('-',''),date);assert.equal(next.date,'2026-12-22');
+    assert.ok(k.receivedAt>=Date.parse('2026-12-22T15:10:00+08:00')&&k.receivedAt<=Date.now());
+    fs.writeFileSync(path.join(dir,code+'.json'),raw);
+    const bar=r=>({date:r.date.replaceAll('-',''),open:r.open,high:r.high,low:r.low,close:r.close});
+    daily.set(code,{signal:bar(signal),next:bar(next),pct:100*(next.close/signal.close-1),
+     receivedAt:k.receivedAt,hash:require('node:crypto').createHash('sha256').update(raw).digest('hex')});
+   }
+  }
   const origin='http://127.0.0.1:'+f.port,views=[],errors=[];
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
-  for(const [route,width,role,token] of [['/',1440,'edit',f.token],['/m',390,'view',f.viewerToken]]){
+  const menu=process.argv.includes('--menu');
+  for(const [route,width,role,token] of menu?[['/',1440,'view',f.viewerToken],['/m',390,'edit',f.token]]:[['/',1440,'edit',f.token],['/m',390,'view',f.viewerToken]]){
    const page=await browser.newPage({serviceWorkers:'block',viewport:{width,height:900},hasTouch:width===390});
    page.setDefaultTimeout(10000);
    page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
    await page.addInitScript(({token,role})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role',role);},{token,role});
    await page.goto(origin+route,{waitUntil:'domcontentloaded'});
-   await page.locator('[data-go="opp"]:visible').first().click();
+   if(menu){
+    await page.locator('[data-go="review"]:visible').first().click();
+    const entry=page.locator('.track-card[data-anchor="card-C04"]');
+    if(width===390)await entry.tap();else await entry.click();
+    await page.waitForFunction(()=>{
+     const rect=document.querySelector('#card-C04')?.getBoundingClientRect();
+     return rect?.height>0&&rect.top<innerHeight&&rect.bottom>0;
+    });
+   }else await page.locator('[data-go="opp"]:visible').first().click();
    const counts={},modal=page.locator('#modalBody');
    await page.locator('#auctionRows [data-auction-code]').first().waitFor();
    assert.equal(await page.locator('#auctionRows [data-auction-code]').count(),rows.length);
+   if(mature){
+    const receipt=[],pct=(v,n)=>(v>=0?'+':'')+v.toFixed(n)+'%';
+    const open=async tr=>{
+     const [a,b]=await Promise.all(['auction-review','review-detail'].map(k=>page.waitForResponse(r=>r.url().startsWith(origin+'/api/'+k+'?'))).concat(width===390?tr.tap():tr.click()));
+     await modal.locator('[data-auction-minutes]').waitFor();
+     return [await a.json(),await b.json()];
+    };
+    for(const row of rows){
+     const tr=page.locator('#auctionRows [data-auction-code="'+row.code+'"]'),k=daily.get(row.code);
+     assert.equal(await tr.getAttribute('data-auction-date'),row.date);
+     assert.equal(await tr.locator('td').nth(2).textContent(),row.auctionSignalEvidence.price.toFixed(2));
+     assert.equal(await tr.locator('td').nth(3).textContent(),k.next.close.toFixed(2),row.code);
+     assert.equal(await tr.locator('td').last().textContent(),pct(k.pct,1));
+     if(!receipt.length){
+      await page.route('**/api/review-detail?*',r=>r.abort(),{times:1});
+      await tr.click();
+      await modal.getByText(/未完成交叉核对/).waitFor();
+      await page.locator('#modalOk').click();
+     }
+     const [a,b]=await open(tr);
+     for(const d of [a,b]){assert.equal(d.code,row.code);assert.equal(d.date,row.date);}
+     assert.equal(a.outcome.pending,false);assert.equal(b.nextDayK.available,true);
+     assert.equal(b.missingReason,null);assert.ok(Math.abs(b.nextDayK.pct-k.pct)<1e-9);
+     assert.ok(Math.abs(a.outcome.closePct*100-k.pct)<1e-9);
+     const text=await modal.innerText();
+     for(const [label,bar,data] of [['信号日',k.signal,a.sigDay],['次交易日',k.next,a.outcome]]){
+      for(const [key,value] of Object.entries(bar)){
+       assert.equal(data[key],value);
+       if(bar===k.next)assert.equal(b.nextDayK[key],value);
+      }
+      assert.ok(text.includes(label+' '+bar.date+' · 开 '+bar.open.toFixed(2)+' 高 '+bar.high.toFixed(2)+' 低 '+bar.low.toFixed(2)+' 收 '+bar.close.toFixed(2)),text.slice(0,210));
+     }
+     assert.ok(text.includes(pct(k.pct,2)+'（未扣费）'));
+     assert.doesNotMatch(text,/未完成交叉核对|复盘日线缺档|次日表现待核验/);
+     await page.locator('#modalOk').click();
+     receipt.push(row.code);
+    }
+    views.push({route,width,role,receipt,outageRecovered:true,menu});
+    await page.close();continue;
+   }
    if(process.argv.includes('--boundaries')){
     const [first,second]=rows.map(row=>row.code);
     const choose=code=>page.locator('#auctionRows [data-auction-code="'+code+'"]').click();
@@ -105,7 +169,7 @@ async function run(){
    views.push({route,width,role,counts});
   }
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({sourceHash:require('node:crypto').createHash('sha256').update(source).digest('hex'),pendingOnly:true,views},null,2));
+  console.log(JSON.stringify({sourceHash:require('node:crypto').createHash('sha256').update(source).digest('hex'),pendingOnly:!mature,views,...(mature?{source:"tx",adjust:"qfq",daily:Object.fromEntries(daily)}:{})},null,2));
  }finally{await browser?.close();await f.close();}
 }
 run().catch(e=>{console.error(e.stack);process.exitCode=1;});

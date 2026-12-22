@@ -1,10 +1,11 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 919,
+  "signed": 923,
   "total": 1229,
   "signoffBatches": {
     "fayo-1149-signoff-90.json": "69bb3036a176dbaa3ca11801696c8d6c6bfd004c3f39613f95a15004517d8e66",
+    "fayo-1149-signoff-91.json": "001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17",
     "fayo-1149-signoff-87.json": "a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245",
     "fayo-1149-signoff-86.json": "8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b",
     "fayo-1149-signoff-85.json": "3e42db31e32f1466dd19e00eb007c0d2f1ab0b6996424bf427b817e72ec1db80",
@@ -93,9 +94,9 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 919,
-    "候选完成": 66,
-    "已完成开发、等待集成": 119,
+    "正式签收": 923,
+    "候选完成": 65,
+    "已完成开发、等待集成": 116,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 75,
     "外部条件阻断": 42
@@ -122,8 +123,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 985,
-    "已完成开发、等待集成": 119,
+    "已完成开发及验证": 988,
+    "已完成开发、等待集成": 116,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 75,
     "外部条件阻断": 42
@@ -223,14 +224,11 @@
     },
     "06 市场雷达、板块分析及涨停复盘": {
       "integration": [
-        "C04",
-        "FN017",
         "FN083",
         "RT082",
         "R16",
         "R19",
         "R23",
-        "REVIEW08",
         "MD25",
         "EV15"
       ],
@@ -689,7 +687,7 @@
       ]
     }
   },
-  "candidateVerified": 66,
+  "candidateVerified": 65,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3648,7 +3646,7 @@
     },
     {
       "id": "C04",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C04",
         "补充03"
@@ -3659,8 +3657,10 @@
         "fayo-1149-frozen-auction-switch.json",
         "fayo-1149-auction-next-bar.json"
       ],
-      "state": 2,
-      "basis": "已接冻结入口。11 只原档、106 分钟点、缺档与迟到错股隔离已核。次交易日仅独立日线验证，待同股成熟信号与真机集成。"
+      "state": 1,
+      "basis": "12月21日11只真实竞价留档与各自22日收盘后前复权日线匹配。四种角色与视口组合逐股核冻结价格、两日日线开高低收、次日涨幅与费用提示。缺档、迟到、错股和断线清旧另核。",
+      "auctionMatureProof": "fayo-1149-auction-mature.json",
+      "signoff": "fayo-1149-signoff-91.json"
     },
     {
       "id": "C05",
@@ -4439,7 +4439,7 @@
     },
     {
       "id": "FN017",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-auction199.json",
       "auctionEntryEvidence": [
         "fayo-1149-auction199.json",
@@ -4447,8 +4447,10 @@
         "fayo-1149-frozen-auction-switch.json",
         "fayo-1149-auction-next-bar.json"
       ],
-      "state": 2,
-      "basis": "已接冻结入口。11 只原档、106 分钟点、缺档与迟到错股隔离已核。次交易日仅独立日线验证，待同股成熟信号与真机集成。"
+      "state": 1,
+      "basis": "从竞价冻结列表打开11只原始信号，复用双端106个分钟点和未留存样本，逐条核原信号、次日结果及同股日线。不得从分钟缺档推断零成交。",
+      "auctionMatureProof": "fayo-1149-auction-mature.json",
+      "signoff": "fayo-1149-signoff-91.json"
     },
     {
       "id": "FN018",
@@ -9463,7 +9465,7 @@
     },
     {
       "id": "RT090",
-      "signed": false,
+      "signed": true,
       "auctionEntryEvidence": [
         "fayo-1149-auction199.json",
         "fayo-1149-frozen-auction.json",
@@ -9473,7 +9475,9 @@
       "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
       "state": 1,
-      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
+      "basis": "匿名、角色、错误方法与重复参数沿用已有路由证据。有效身份11只同股同日详情逐项核次日开高低收及涨幅。两端断开复盘日线接口时保留独立竞价资料并标明未交叉核对，恢复后不残留告警。",
+      "auctionMatureProof": "fayo-1149-auction-mature.json",
+      "signoff": "fayo-1149-signoff-91.json"
     },
     {
       "id": "RT091",
@@ -10140,7 +10144,7 @@
     },
     {
       "id": "REVIEW08",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-auction199.json",
       "auctionEntryEvidence": [
         "fayo-1149-auction199.json",
@@ -10148,8 +10152,10 @@
         "fayo-1149-frozen-auction-switch.json",
         "fayo-1149-auction-next-bar.json"
       ],
-      "state": 2,
-      "basis": "已接冻结入口。11 只原档、106 分钟点、缺档与迟到错股隔离已核。次交易日仅独立日线验证，待同股成熟信号与真机集成。"
+      "state": 1,
+      "basis": "从复盘中心13项目录的竞价复盘直达C04，桌面观看、移动编辑均读到11只同批原档及同股次交易日日线。断线标明未完成交叉核对，重开恢复。",
+      "auctionMatureProof": "fayo-1149-auction-mature.json",
+      "signoff": "fayo-1149-signoff-91.json"
     },
     {
       "id": "REVIEW09",

@@ -29,6 +29,7 @@ def read(name):
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
     'fayo-1149-signoff-90.json': '69bb3036a176dbaa3ca11801696c8d6c6bfd004c3f39613f95a15004517d8e66',
+    'fayo-1149-signoff-91.json': '001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17',
     'fayo-1149-signoff-87.json': 'a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245',
     'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
     'fayo-1149-signoff-85.json': '3e42db31e32f1466dd19e00eb007c0d2f1ab0b6996424bf427b817e72ec1db80',
@@ -4728,6 +4729,25 @@ def build():
     for item in result:
         if item['id']=='RT096':
             item.update(basis=batch90['items'][0]['finding'],radarJournalProof=file90)
+    file91,mature91=receipt('auction-mature')
+    _,batch91=receipt('signoff-91')
+    findings91={r['id']:r['finding'] for r in batch91['items']}
+    codes91=[r['code'] for r in receipt('auction199')[1]['rows']]
+    require(len(codes91)==11 and set(mature91['daily'])==set(codes91)
+            and mature91['sourceHash']==hashlib.sha256((DOCS/file199).read_bytes()).hexdigest()
+            and not mature91['pendingOnly'] and mature91['adjust']=='qfq' and mature91['source']=='tx'
+            and all(v['signal']['date']=='20261221' and v['next']['date']=='20261222'
+                    and v['receivedAt']>=1797923400000 and len(v['hash'])==64
+                    and abs(v['pct']-(v['next']['close']/v['signal']['close']-1)*100)<1e-9
+                    for v in mature91['daily'].values())
+            and [(v['width'],v['role'],v['menu']) for v in mature91['views']]==[
+                (1440,'edit',False),(390,'view',False),(1440,'view',True),(390,'edit',True)]
+            and all(v['receipt']==codes91 and v['outageRecovered'] for v in mature91['views']),
+            '竞价日、次交易日或双端查档证据不符')
+    for item in result:
+        if item['id'] in findings91:
+            require(item['state']==(1 if item['id']=='RT090' else 2),'竞价状态变化')
+            item.update(state=1,basis=findings91[item['id']],auctionMatureProof=file91)
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())
