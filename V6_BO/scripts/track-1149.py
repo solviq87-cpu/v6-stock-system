@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-68.json': '6011454db4d79eff1e13cd609547bb5f957e2bf094b1b23f79fc9abf7bf47406',
     'fayo-1149-signoff-67.json': 'cbc4bde2d235eb1739beb2a6f8965ab5abd80a34406606811d33749b87ffd887',
     'fayo-1149-signoff-66.json': 'd5045ad1c0f38cc965254fb341446dae80b81bf2170b7972e874282fcd726790',
     'fayo-1149-signoff-65.json': '72ebece9b70c507991f7a01997a9c964f18a23ae6421449116d76f659705b6eb',
@@ -5602,6 +5603,12 @@ def build():
             item['basis']='连续竞价有同股同源推进样本，也有超过十秒实收间距，待验证轮转和漏轮。'
         if item['id']=='MD13':
             item.update(priorityProof=plan111,basis='同名册三轮实收 5582、2400、2400，后两轮重叠 1800。优先补缺仅离线验证，待新顺序自然盘中连续覆盖。')
+    access113,versions113=receipt('version-access')
+    require(versions113['sourceRequests']==0 and versions113['editorMenuMatched'] and not versions113['viewerLink']
+            and [(r['width'],r['role'],r['card']) for r in versions113['results']]==[
+                (w,role,card) for w in (1440,390) for role in ('edit','view') for card in ('C33','C34')], '版本与授权双端回执不全')
+    for item in result:
+        if item['id'] in ('C33','C34'):item['versionAccessProof']=access113
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 779,
+  "signed": 781,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-68.json": "6011454db4d79eff1e13cd609547bb5f957e2bf094b1b23f79fc9abf7bf47406",
     "fayo-1149-signoff-67.json": "cbc4bde2d235eb1739beb2a6f8965ab5abd80a34406606811d33749b87ffd887",
     "fayo-1149-signoff-66.json": "d5045ad1c0f38cc965254fb341446dae80b81bf2170b7972e874282fcd726790",
     "fayo-1149-signoff-65.json": "72ebece9b70c507991f7a01997a9c964f18a23ae6421449116d76f659705b6eb",
@@ -72,8 +73,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 779,
-    "候选完成": 181,
+    "正式签收": 781,
+    "候选完成": 179,
     "已完成开发、等待集成": 115,
     "已完成开发、等待交易时段验证": 14,
     "仍需实际开发": 76,
@@ -651,7 +652,7 @@
       ]
     }
   },
-  "candidateVerified": 181,
+  "candidateVerified": 179,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -4073,7 +4074,7 @@
     },
     {
       "id": "C33",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C33",
         "补充03"
@@ -4082,11 +4083,13 @@
       "proof": "fayo-1149-settings-visibility.json",
       "state": 1,
       "basis": "双宽诊断及本次标签核对。安装提交未知保持未知，不用版本标签替代部署证据。未绑定号码无实值。",
-      "sessionFactsProof": "fayo-1149-session-facts.json"
+      "sessionFactsProof": "fayo-1149-session-facts.json",
+      "versionAccessProof": "fayo-1149-version-access.json",
+      "signoff": "fayo-1149-signoff-68.json"
     },
     {
       "id": "C34",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C34",
         "补充03"
@@ -4094,7 +4097,9 @@
       "reviewProof": "fayo-1149-recovery-access.json",
       "proof": "fayo-1149-settings-visibility.json",
       "state": 1,
-      "basis": "服务端编辑授权清单与页面可选范围一致。观看无清单、无控件。按原范围只验授权与限制，不读文件内容。"
+      "basis": "服务端编辑授权清单与页面可选范围一致。观看无清单、无控件。按原范围只验授权与限制，不读文件内容。",
+      "versionAccessProof": "fayo-1149-version-access.json",
+      "signoff": "fayo-1149-signoff-68.json"
     },
     {
       "id": "C35",

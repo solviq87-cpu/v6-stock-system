@@ -4511,7 +4511,16 @@ window.TIANSHU_CLUES = [
         C31:function(){return API.system.cache()},
         C32:function(){return API.system.models()},
         C33:function(){return API.system.readiness()},
-        C34:function(){return API.system.source()},
+        C34:function(){
+          return liveGet(CFG.endpoints.auth,"lockStatus()").then(function(status){
+            if(status.status==="error")return status;
+            const d=status.data,files=d?.editableFiles,expected=readSelection().market?.raw?.sessionRole;
+            if(!["view","edit"].includes(d?.role)||expected&&expected!==d.role)
+              return envelope(null,"error",{code:"IDENTITY",message:"会话身份发生变化，请刷新后核对"});
+            const count=d.role==="edit"&&Array.isArray(files)&&files.every(f=>typeof f==="string"&&f.trim())&&new Set(files).size===files.length?files.length:null;
+            return envelope({role:d.role,count},status.status);
+          });
+        },
         C35:function(){return API.system.releases()},
         C36:function(){return mockEnv({note:"外观与本机偏好仅本机保存"})},
         C37:function(){return API.review(document.getElementById("reviewDay").value||undefined)},
@@ -4604,7 +4613,16 @@ window.TIANSHU_CLUES = [
           const session=env.data.session,expected=readSelection().market?.raw?.sessionRole;
           if(expected&&session&&session.role!==expected)
             return envelope(null,"error",{code:"IDENTITY",message:"会话身份发生变化，请刷新后核对"});
-          rows=sessionFacts(session).rows.concat(summarizeRaw({readiness:env.data.readiness},28));
+          const pageVersion=document.querySelector('meta[name="application-version"]')?.content?.trim();
+          const installed=session?.installedSource;
+          rows=sessionFacts(session).rows.concat([
+            ["页面版本",pageVersion||"未知"],
+            ["部署提交",session?.role==="view"?"仅编辑可见":
+              typeof installed==="string"&&/^(?!0{40}$)[a-f0-9]{40}$/.test(installed)?installed+"（启动清单声明）":"未知"]
+          ],summarizeRaw({readiness:env.data.readiness},28));
+        }else if(cardId==="C34"){
+          rows=[["源码权限",env.data.role==="view"?"只读身份受限":env.data.count===null?"授权范围待核对":"编辑可选 "+env.data.count+" 个文件"],
+                ["读取范围","仅核对授权，未读取文件内容"]];
         }else if(["C17","C22","C26","C38","C40"].includes(cardId)){
           var keys=Object.keys(env.data).filter(function(k){return k!=="partialErrors"});
           keys.forEach(function(k){
@@ -6700,7 +6718,7 @@ var ADVANCED=[
  ["C31","缓存磁盘实验","内存/磁盘扫描与账本、保存K线缓存、刷新历史。写磁盘进危险区。","高"],
  ["C32","模型运行与容量检测","运行条件、本地模型检查、研究容量。只读检测在检测中心，触发运行在此。","中"],
  ["C33","系统就绪与版本","readiness 诊断、版本与资源状态、服务健康。","中"],
- ["C34","受控源码","读取 / 完整源码、预览保存。保存进危险区二次确认。","高"],
+ ["C34","受控源码","核对源码权限。文件读取与预览保存需在授权工作区操作。","高"],
  ["C35","发布收件箱","发布请求列表、确认发布、复核阶段。不等于生产部署授权。","高"]
 ];
 function editorMenu(){
@@ -6711,6 +6729,8 @@ $("#advancedGrid").innerHTML=ADVANCED.map(function(r){
    "<span class='card-title'>"+r[1]+"</span><span class='stamp "+(r[3]==="高"?"error":"warn")+"' id='stamp-"+r[0]+"'>危险级别 "+r[3]+"</span></div>"+
    "<p class='small muted'>"+r[2]+"</p>"+
    "<div style='margin-top:12px;display:flex;gap:8px;flex-wrap:wrap'>"+
+   (isLive()&&r[0]==="C34"&&editorMenu()?
+    "<a class='btn small' href='/nova/index.html#/settings/source'>受控源文件工作区</a>":"")+
    (isLive()&&r[0]==="C27"&&editorMenu()?
     "<a class='btn small' href='/nova/index.html#/assets/ledger'>模拟双账与明细</a>"+
     "<a class='btn small' href='/nova/index.html#/assets/authority?focus=settlement-pool'>策略跟踪结算</a>"+
