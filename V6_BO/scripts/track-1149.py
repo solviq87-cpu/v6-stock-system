@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-66.json': 'd5045ad1c0f38cc965254fb341446dae80b81bf2170b7972e874282fcd726790',
     'fayo-1149-signoff-65.json': '72ebece9b70c507991f7a01997a9c964f18a23ae6421449116d76f659705b6eb',
     'fayo-1149-signoff-64.json': '52806243f1506a25a74f873387a10e1870b10c6086fa1ce279c010d8be59a2cb',
     'fayo-1149-signoff-63.json': 'f3767012b39c20b042780730dfe35d25cf5f76159f454d34d24ceb4c1e76f70e',
@@ -3617,6 +3618,29 @@ def build():
                 issues.append(routes[k])
         if k in signed:
             status, reason = 0, '#168 已签范围'
+        elif k=='MD05':
+            page_file,page=receipt('focus-page')
+            single_file,single=receipt('focus-single')
+            pair_file,pair=receipt('focus-comparison')
+            for report in (page,single,pair):
+                require([(v['width'],v['role']) for v in report['views']]==[(1440,'edit'),(390,'view')],'检测中心双端证据缺失')
+            for view in page['views']:
+                tx,em=(view['providers'][source] for source in ('tencent','eastmoney'))
+                require(tx['receipt']['requested']==tx['receipt']['inWindow']==em['receipt']['unavailable']==3
+                        and tx['display']['过期占比']=='0%' and em['display']['过期占比']=='未知'
+                        and tx['display']['争议拦下占比']=='0%' and em['display']['争议拦下占比']=='未知','来源分母错误')
+            require(all(v['summary']['compared']==0 and '核价冲突率 未知' in v['text'] for v in single['views'])
+                    and all(v['summary']['compared']==v['summary']['agreement']==1 and v['summary']['conflict']==0
+                            and '核价冲突率 0%' in v['text'] for v in pair['views'])
+                    and pair['code']=='600519' and not pair['canTrade'] and not pair['canNotify'] and not pair['certifiedLive']
+                    and [(r['provider'],r['observedPrice'],r['quoteAt']) for r in pair['sources'] if r['status']=='eligible-for-comparison']
+                    ==[(k,1500,1797903645000) for k in ('tencent','sina')],'多源比较范围不符')
+            entry.update(proof=page_file,comparisonEvidence=[single_file,pair_file])
+            status,reason=0,'冻结检测中心按来源请求股次核过期占比。核价按有效比较计冲突率，单源未知，同刻双源 0/1。'
+        elif k in ('MD06','MD08'):
+            entry['focusProof']='fayo-1149-focus-comparison.json'
+            status,reason=1,('调序依据和样本已接入冻结检测中心，实测未满三批，待连续同样本接管与回退。' if k=='MD06' else
+                             '600519 腾讯和新浪同刻同价，东财 302 已拒。上游独立性未认证，不放行策略。')
         elif k in ('FD191','FD209'):
             status,reason=2,'双宽重算与逐值取证已接。旧真实重算有入选行但无有效即时价。隔离样本仅核原价分列及过期，待自然盘中同批报价与页面核对。'
         elif k in ('FD225','FD226','FD234','FD235'):

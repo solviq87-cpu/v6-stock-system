@@ -3,6 +3,26 @@
 const num=(n,u='')=>Number.isFinite(n)?n.toLocaleString('zh-CN',{maximumFractionDigits:4})+u:'未知';
 const stamp=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15?new Date(t+28800000).toISOString().slice(0,19).replace('T',' '):'时点未知';
 const heading=title=>({title}),note=message=>({message}),kv=rows=>({rows});
+export function windowCounts(d,q){
+   const count=v=>Number.isSafeInteger(v)&&v>=0;
+   if(!q)return null;
+   const extensions=['notDispatched','withheld','blockedByDispute','consecutiveUnavailable'];
+   const legacy=extensions.every(key=>!Object.hasOwn(q,key));
+   const extension=key=>Object.hasOwn(q,key)?q[key]:0;
+   const notDispatched=extension('notDispatched'),withheld=extension('withheld');
+   const blockedByDispute=extension('blockedByDispute'),consecutiveUnavailable=extension('consecutiveUnavailable');
+   const reasons=[q.inWindow,q.conflict,q.staleAtReceipt,q.expiredWaiting,q.invalid,q.noRow,q.unavailable,notDispatched,withheld];
+   const auditable=q.requested-q.unavailable-notDispatched-withheld;
+   const coverage=auditable>0?Math.round(10000*q.inWindow/q.requested)/100:null;
+   if((!legacy&&extensions.some(key=>!Object.hasOwn(q,key)))||!count(q.batches)||q.batches<1||q.batches>128||!count(q.requested)||q.requested===0||
+      !count(q.asOf)||!q.asOf||q.asOf>8e15||!count(d.at)||q.asOf>d.at||
+      !count(q.consecutiveEmpty)||q.consecutiveEmpty>q.batches||
+      !count(blockedByDispute)||blockedByDispute>q.conflict||!count(consecutiveUnavailable)||consecutiveUnavailable>q.consecutiveEmpty||
+      !reasons.every(count)||reasons.reduce((sum,n)=>sum+n,0)!==q.requested||
+      (coverage!==q.coveragePct&&!(legacy&&coverage===null&&q.coveragePct===0)))
+    return null;
+   return {legacy,notDispatched,withheld,blockedByDispute,consecutiveUnavailable,auditable,coverage};
+   }
 export function focusReceipt(d,provider){
    if(!['tencent','eastmoney'].includes(provider))return [];
    const history=d.backoff?.focusQuotes?.[provider],count=v=>Number.isSafeInteger(v)&&v>=0;
@@ -56,26 +76,7 @@ export function focusReceipt(d,provider){
      note('最近一批按该来源请求股数计算，按原报价时间复核。重复报价不算源时间推进。即时信号另核权限和证据。'),
      renderWindow(period,heading('本时段收件 · 最多 128 批'))];
    };
-   function windowCounts(q){
-   if(!q)return null;
-   const extensions=['notDispatched','withheld','blockedByDispute','consecutiveUnavailable'];
-   const legacy=extensions.every(key=>!Object.hasOwn(q,key));
-   const extension=key=>Object.hasOwn(q,key)?q[key]:0;
-   const notDispatched=extension('notDispatched'),withheld=extension('withheld');
-   const blockedByDispute=extension('blockedByDispute'),consecutiveUnavailable=extension('consecutiveUnavailable');
-   const reasons=[q.inWindow,q.conflict,q.staleAtReceipt,q.expiredWaiting,q.invalid,q.noRow,q.unavailable,notDispatched,withheld];
-   const auditable=q.requested-q.unavailable-notDispatched-withheld;
-   const coverage=auditable>0?Math.round(10000*q.inWindow/q.requested)/100:null;
-   if((!legacy&&extensions.some(key=>!Object.hasOwn(q,key)))||!count(q.batches)||q.batches<1||q.batches>128||!count(q.requested)||q.requested===0||
-      !count(q.asOf)||!q.asOf||q.asOf>8e15||!count(d.at)||q.asOf>d.at||
-      !count(q.consecutiveEmpty)||q.consecutiveEmpty>q.batches||
-      !count(blockedByDispute)||blockedByDispute>q.conflict||!count(consecutiveUnavailable)||consecutiveUnavailable>q.consecutiveEmpty||
-      !reasons.every(count)||reasons.reduce((sum,n)=>sum+n,0)!==q.requested||
-      (coverage!==q.coveragePct&&!(legacy&&coverage===null&&q.coveragePct===0)))
-    return null;
-   return {legacy,notDispatched,withheld,blockedByDispute,consecutiveUnavailable,auditable,coverage};
-   }
-   const historyCounts=windowCounts(history),periodCounts=windowCounts(period);
+   const historyCounts=windowCounts(d,history),periodCounts=windowCounts(d,period);
    function renderWindow(q,label){
    if(!q||q.batches===0&&(q.requested===0||q.requested==null)&&q.asOf==null&&q.coveragePct==null)return [label,note('无可核实的重点股批次，覆盖率未知。')];
    const counts=q===history?historyCounts:periodCounts;

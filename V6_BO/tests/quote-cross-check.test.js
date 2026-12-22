@@ -12,6 +12,7 @@ function fixture(readIfind) {
   const check=createQuoteCrossCheck({clock:()=>now,isOpenDay:()=>openDay,governor,readIfind,fetchImpl:async(url,options)=>{
     assert.equal(options.redirect,'manual');
     const provider=governor.state(url).provider;
+    assert.deepEqual(options.headers,provider==='sina'?{Referer:'https://finance.sina.com.cn/'}:undefined);
     reads.push(provider);cacheModes.push(options.cache);
     if(limited&&provider==='eastmoney')return new Response(null,{status:429,headers:{'retry-after':'120'}});
     if(provider==='sina')return new Response(null,{status:403});
@@ -32,6 +33,11 @@ test('three sources share a per-process request budget, same-stock callers and o
   const [left,right]=await Promise.all([first,second]);
   assert.equal(left.status,'sources-agree-unverified');
   assert.deepEqual(left.supportingProviders,['eastmoney','tencent']);
+  const refused=left.sourceStatuses.find(s=>s.provider==='sina');
+  assert.equal(refused.failureKind,'access-denied');
+  assert.equal(refused.httpStatus,403);
+  assert.equal(refused.inConsensus,false);
+  assert.ok(left.sourceStatuses.filter(s=>s.inConsensus).every(s=>!Object.hasOwn(s,'failureKind')));
   assert.equal(left.quoteAt,time);assert.equal(left.referencePrice,10);assert.equal(left.comparisonStartedAt,time);
   assert.equal(left.canTrade,false);assert.equal(left.canNotify,false);
   assert.deepEqual(left,right);assert.deepEqual(f.reads.sort(),['eastmoney','sina','tencent']);
@@ -41,6 +47,9 @@ test('three sources share a per-process request budget, same-stock callers and o
   f.setTime(time+30000);f.prices.eastmoney=12;
   const conflict=await f.check('600001');
   assert.equal(conflict.status,'source-price-or-time-conflict');assert.equal(conflict.referencePrice,null);assert.equal(conflict.comparisonStartedAt,time+30000);
+  const held=conflict.sourceStatuses.find(s=>s.provider==='sina');
+  assert.equal(held.failureKind,'cooldown');
+  assert.equal(held.httpStatus,null);
   assert.equal(f.reads.filter(id=>id==='sina').length,1,'supplier cooldown prevents a second blocked request');
 });
 

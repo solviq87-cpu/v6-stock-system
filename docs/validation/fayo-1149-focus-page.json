@@ -1,0 +1,140 @@
+{
+  "request": {
+    "returned": 3
+  },
+  "scheduler": false,
+  "views": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "at": 1797903481545,
+      "providers": {
+        "eastmoney": {
+          "receipt": {
+            "asOf": 1797903480310,
+            "requested": 3,
+            "inWindow": 0,
+            "conflict": 0,
+            "expiredWaiting": 0,
+            "staleAtReceipt": 0,
+            "invalid": 0,
+            "noRow": 0,
+            "notDispatched": 0,
+            "unavailable": 3,
+            "withheld": 0,
+            "lastRoute": {
+              "selectedAt": 1797903478025,
+              "reason": "insufficient-history",
+              "first": "eastmoney",
+              "publishedAt": 1797903480310,
+              "samePublicSample": true
+            }
+          },
+          "display": {
+            "逻辑请求股次": 3,
+            "可核对股次": 0,
+            "过期占比": "未知",
+            "15 秒时窗覆盖": "未知",
+            "争议拦下占比": "未知"
+          }
+        },
+        "tencent": {
+          "receipt": {
+            "asOf": 1797903480310,
+            "requested": 3,
+            "inWindow": 3,
+            "conflict": 0,
+            "expiredWaiting": 0,
+            "staleAtReceipt": 0,
+            "invalid": 0,
+            "noRow": 0,
+            "notDispatched": 0,
+            "unavailable": 0,
+            "withheld": 0,
+            "lastRoute": {
+              "selectedAt": 1797903478025,
+              "reason": "insufficient-history",
+              "first": "eastmoney",
+              "publishedAt": 1797903480310,
+              "samePublicSample": true
+            }
+          },
+          "display": {
+            "逻辑请求股次": 3,
+            "可核对股次": 3,
+            "过期占比": "0%",
+            "15 秒时窗覆盖": "100%",
+            "争议拦下占比": "0%"
+          }
+        }
+      },
+      "comparison": "多源核价 · 有效比较与冲突\n多源核价 · 每只证券保留一次原判定\n\n留存证券 0 · 无法比较 0 · 有效比较 0 · 全部一致 0 · 部分一致 0 · 分组有歧义 0 · 价格或时间冲突 0 · 核价冲突率 未知\n\n没有可比较的核价样本。\n\n仅统计本进程留存的公共来源核价，可能跨交易日。冲突率以有效比较为分母，部分一致和分组歧义单列。来源独立性未认证。"
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "at": 1797903483852,
+      "providers": {
+        "eastmoney": {
+          "receipt": {
+            "asOf": 1797903480310,
+            "requested": 3,
+            "inWindow": 0,
+            "conflict": 0,
+            "expiredWaiting": 0,
+            "staleAtReceipt": 0,
+            "invalid": 0,
+            "noRow": 0,
+            "notDispatched": 0,
+            "unavailable": 3,
+            "withheld": 0,
+            "lastRoute": {
+              "selectedAt": 1797903478025,
+              "reason": "insufficient-history",
+              "first": "eastmoney",
+              "publishedAt": 1797903480310,
+              "samePublicSample": true
+            }
+          },
+          "display": {
+            "逻辑请求股次": 3,
+            "可核对股次": 0,
+            "过期占比": "未知",
+            "15 秒时窗覆盖": "未知",
+            "争议拦下占比": "未知"
+          }
+        },
+        "tencent": {
+          "receipt": {
+            "asOf": 1797903480310,
+            "requested": 3,
+            "inWindow": 3,
+            "conflict": 0,
+            "expiredWaiting": 0,
+            "staleAtReceipt": 0,
+            "invalid": 0,
+            "noRow": 0,
+            "notDispatched": 0,
+            "unavailable": 0,
+            "withheld": 0,
+            "lastRoute": {
+              "selectedAt": 1797903478025,
+              "reason": "insufficient-history",
+              "first": "eastmoney",
+              "publishedAt": 1797903480310,
+              "samePublicSample": true
+            }
+          },
+          "display": {
+            "逻辑请求股次": 3,
+            "可核对股次": 3,
+            "过期占比": "0%",
+            "15 秒时窗覆盖": "100%",
+            "争议拦下占比": "0%"
+          }
+        }
+      },
+      "comparison": "多源核价 · 有效比较与冲突\n多源核价 · 每只证券保留一次原判定\n\n留存证券 0 · 无法比较 0 · 有效比较 0 · 全部一致 0 · 部分一致 0 · 分组有歧义 0 · 价格或时间冲突 0 · 核价冲突率 未知\n\n没有可比较的核价样本。\n\n仅统计本进程留存的公共来源核价，可能跨交易日。冲突率以有效比较为分母，部分一致和分组歧义单列。来源独立性未认证。"
+    }
+  ]
+}

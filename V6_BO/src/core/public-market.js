@@ -111,7 +111,10 @@ function createPublicMarket({code,fetchImpl=globalThis.fetch,clock=Date.now,time
     function reject(kind,error=generic){failureKind=kind;legacyError=error;throw Error(error);}
     try{
      const requestUrl=address(id,code);
-     const work=readPublicQuote(requestUrl,{signal:c.signal,redirect:'manual'},fetchImpl,async r=>{
+     const options={signal:c.signal,redirect:'manual'};
+     // Match the documented Sina quote view used by the bounded research transport.
+     if(id==='sina')options.headers={Referer:'https://finance.sina.com.cn/'};
+     const work=readPublicQuote(requestUrl,options,fetchImpl,async r=>{
       stage='response';
       httpStatus=validHttpStatus(r?.status)?r.status:null;
       if(hasQuoteRedirect(r,requestUrl)){
