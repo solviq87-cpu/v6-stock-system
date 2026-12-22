@@ -1,7 +1,7 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 943,
+  "signed": 944,
   "total": 1229,
   "signoffBatches": {
     "fayo-1149-signoff-90.json": "69bb3036a176dbaa3ca11801696c8d6c6bfd004c3f39613f95a15004517d8e66",
@@ -19,6 +19,7 @@
     "fayo-1149-signoff-103.json": "dcbe4a2cc71d6b66eaa326f4cb963a5183ec98103110c559a2bf0cce8220b397",
     "fayo-1149-signoff-104.json": "f5bb3aa045e00612c6c32dcfb1ef9f3b9da92b1e39e5e44c92ecf72d57233c4d",
     "fayo-1149-signoff-105.json": "1ba6e529751c9203ce9068981d97f16f1c92d293c0738da2f98244cac549f37b",
+    "fayo-1149-signoff-106.json": "13b4d0858432d715f11c514128bd235a81d2dd0cd375a76975da6631fd1a6480",
     "fayo-1149-signoff-91.json": "001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17",
     "fayo-1149-signoff-87.json": "a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245",
     "fayo-1149-signoff-86.json": "8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b",
@@ -108,9 +109,9 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 943,
+    "正式签收": 944,
     "候选完成": 47,
-    "已完成开发、等待集成": 121,
+    "已完成开发、等待集成": 120,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 68,
     "外部条件阻断": 42
@@ -137,8 +138,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 990,
-    "已完成开发、等待集成": 121,
+    "已完成开发及验证": 991,
+    "已完成开发、等待集成": 120,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 68,
     "外部条件阻断": 42
@@ -363,8 +364,7 @@
         "MD08",
         "MD10",
         "MD13",
-        "MD18",
-        "SYS03"
+        "MD18"
       ],
       "development": [
         "MD17"
@@ -10924,13 +10924,15 @@
     },
     {
       "id": "SYS03",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构2",
         "架构5"
       ],
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "编辑 1440、390 触控从原卡导入沪深 2010-06-30 和 2014-03-31 两期数据，逐项对照交易所代码、同名及行业。东方明珠 600637、600832 不串股，百联股份主档名从两条到一条，深市 000002 独立。匿名及查看拒绝。重复、冲突别名、退市、跨日均有隔离测试。",
+      "identityProof": "fayo-1149-historical-identity.json",
+      "signoff": "fayo-1149-signoff-106.json"
     },
     {
       "id": "SYS04",

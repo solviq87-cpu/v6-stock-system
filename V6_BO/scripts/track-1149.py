@@ -43,6 +43,7 @@ SIGNOFFS = {
     'fayo-1149-signoff-103.json': 'dcbe4a2cc71d6b66eaa326f4cb963a5183ec98103110c559a2bf0cce8220b397',
     'fayo-1149-signoff-104.json': 'f5bb3aa045e00612c6c32dcfb1ef9f3b9da92b1e39e5e44c92ecf72d57233c4d',
     'fayo-1149-signoff-105.json': '1ba6e529751c9203ce9068981d97f16f1c92d293c0738da2f98244cac549f37b',
+    'fayo-1149-signoff-106.json': '13b4d0858432d715f11c514128bd235a81d2dd0cd375a76975da6631fd1a6480',
     'fayo-1149-signoff-91.json': '001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17',
     'fayo-1149-signoff-87.json': 'a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245',
     'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
@@ -4918,6 +4919,18 @@ def build():
     for entry in result:
         if entry['id']=='MD26':
             entry.update(state=1,basis=batch105['items'][0]['finding'],formulaProof=formula_file,formulaMatrix=matrix_file)
+    identity_file,identity173=receipt('historical-identity')
+    _,batch106=receipt('signoff-106')
+    require(identity173['databaseSHA256']=='95601e2f1f5b62595a80e735a52da3a64c7446ebe7f8c984e3394b96f90e4778'
+            and not identity173['live'] and identity173['retrospective'] and identity173['notifications']==0
+            and identity173['denied']==['anonymous','viewer']
+            and [(v['width'],v['date']) for v in identity173['views']]==[(w,d) for w in [1440,390] for d in ['2010-06-30','2014-03-31']]
+            and all(v['text'].count('同名，按代码区分')==2 and all(k in v['text'] for k in
+                    ['CN:SSE:600637','CN:SSE:600832']+(['日用电子器具','旅游业'] if v['date']=='2010-06-30' else ['I63','N78']))
+                    for v in identity173['views']),'历史归属或同名证券隔离异常')
+    for entry in result:
+        if entry['id']=='SYS03':
+            entry.update(state=1,basis=batch106['items'][0]['finding'],identityProof=identity_file)
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())

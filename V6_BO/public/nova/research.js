@@ -649,6 +649,22 @@ function desk(ctx){
           ' 家 · 收到 '+data.matched+' 家 · 缺失 '+data.missing+' 家 · 当时 15 秒内有效观测 '+b.observed+
           ' 家 · 决策合格 '+b.qualifiedObserved+' 家 · '+(data.providers.join('、')||'无有效来源')+' · 仅供研究','fy-note'));
       }
+      const history=data.analysis?.identities;
+      if(data.analysis?.historicalOnly===true&&history){
+        const query=input('search','',{'aria-label':'查找历史证券',placeholder:'证券代码、主档名或行业'});
+        const list=n('div',undefined,'fy-stack');
+        const boards={'sh-main':'沪市主板','sz-main':'深市主板',star:'科创板',chinext:'创业板',bse:'北交所'};
+        function filter(){
+          const key=query.value.trim();
+          const hits=history.rows.filter(r=>[r.securityId,r.masterName,r.industry].some(x=>x?.includes(key)));
+          list.replaceChildren(n('p','匹配 '+hits.length+' 条，最多显示 30 条 · 身份隔离 '+history.excluded+' 条'),
+            ...hits.slice(0,30).map(r=>n('p',r.securityId+' · '+r.masterName+(r.sameName?'（同名，按代码区分）':'')+
+              ' · '+boards[r.board]+' · '+(r.industry||'当日行业未核实'))));
+        }
+        query.addEventListener('input',filter);filter();
+        report.prepend(detail('历史证券与行业归属',n('p',history.date+' · '+history.source),
+          n('p','仅核对导入样本。主档名不代表当日简称。行业只取同日记录，不参与评分。','fy-note'),query,list));
+      }
       if(data.historicalOnly&&data.closeReceipt)report.prepend(n('p','腾讯收盘行情 · 新浪名册 · 行情时间 '+clock(data.closeReceipt.quoteAt)+' · 证据可知时间 '+clock(data.closeReceipt.knownAt),'fy-note'));
       return report;
     }
