@@ -48,7 +48,9 @@ def verify(browser,base,password,root):
             expect(box).to_be_visible(timeout=8000)
             box.locator('summary').click()
             values=box.locator('[data-state-field]').evaluate_all('els=>Object.fromEntries(els.map(e=>[e.dataset.stateField,e.innerText.split(" · ")[1]]))')
-            assert values==fields,(values,fields)
+            if state.get("closeSession") is None:
+                fields.update({"closeSession":"未提供","closeSession.cards":"未提供"})
+            assert {k:values[k] for k in fields}==fields,(values,fields)
             assert box.evaluate('el=>el.scrollWidth<=el.clientWidth+1')
             cards[card]=values
             if card=='C01':

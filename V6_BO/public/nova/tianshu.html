@@ -7628,6 +7628,29 @@ function renderStateReceipt(anchor,card,state){
     ["dashboard.observedAt","面板采集（非个股报价）",captured],
     ["snapshotDay","快照交易日",/^\d{8}$/.test(snapshot)?snapshot+(snapshot!==day?.replaceAll?.("-","")?"（与服务端日期不同）":""):null]
   ];
+  const archive=state.closeSession;
+  const closeDay=archive?.day;
+  const retained=clock?.trading===false&&archive?.archiveOnlyRead===true&&
+    /^\d{4}-\d\d-\d\d$/.test(closeDay)&&closeDay<=day;
+  lines.push(["closeSession","收盘会话",retained?closeDay+"（只读）":null]);
+  const pools=retained&&archive.cards;
+  const summaries=[];
+  if(pools&&typeof pools==="object"&&!Array.isArray(pools)){
+    const names={quant:"量化",auction:"竞价",intraday:"盘中",matches:"全部命中"};
+    if(edit)Object.assign(names,{wash:"洗盘",preseal:"封板",shortline:"短线"});
+    for(const [key,name] of Object.entries(names)){
+      const pool=pools[key];
+      if(!pool)continue;
+      const matches=key==="matches",at=matches?pool.asOf:pool.snapshotCapturedAt;
+      const valid=matches?pool.ok===true&&pool.matchListComplete===true:pool.snapshotRetained===true;
+      const stamp=Number.isSafeInteger(at)&&at>0&&at<=Date.now()?new Date(at+28800000).toISOString():null;
+      const sameDay=stamp?.slice(0,10)===closeDay&&String(pool.snapshotDay).replaceAll("-","")===closeDay.replaceAll("-","");
+      const available=valid&&sameDay&&Array.isArray(pool.items)&&!pool.freezeUnavailable;
+      summaries.push(name+(available?" "+stamp.slice(11,19)+" 本页 "+pool.items.length+" 条"+
+        (pool.completeForScope===true?"":"（覆盖未确认）"):" 未提供同日归档"));
+    }
+  }
+  lines.push(["closeSession.cards","收盘卡片（北京）",summaries.join("；")||null]);
   if(edit)lines.push(["configRevisionHint","配置版本提示",Number.isSafeInteger(revision)&&revision>=0?revision:null]);
   if(!box){
     box=document.createElement("details");

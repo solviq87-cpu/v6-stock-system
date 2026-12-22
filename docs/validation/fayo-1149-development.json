@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 799,
+  "signed": 806,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-74.json": "e22720001d33057896d5b0c23e52ab73956c2fb1a8b5e251cf3e67aef1d8bf40",
     "fayo-1149-signoff-73.json": "f36e6bae7b6240bf4f6814bcfe7043bc470bc9cee2f74352baf1c0f29588c936",
     "fayo-1149-signoff-72.json": "a8804fc541a08fbb7c26508e2bd19d984fb734541f86ffb30dcb06db3974a1af",
     "fayo-1149-signoff-71.json": "6cf5b3c232dae0d80cbe6cdacc942d969f28766b3bdfee97c350f008d6b7b2d4",
@@ -78,10 +79,10 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 799,
-    "候选完成": 164,
+    "正式签收": 806,
+    "候选完成": 158,
     "已完成开发、等待集成": 115,
-    "已完成开发、等待交易时段验证": 12,
+    "已完成开发、等待交易时段验证": 11,
     "仍需实际开发": 75,
     "外部条件阻断": 64
   },
@@ -93,9 +94,9 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 963,
+    "已完成开发及验证": 964,
     "已完成开发、等待集成": 115,
-    "已完成开发、等待交易时段验证": 12,
+    "已完成开发、等待交易时段验证": 11,
     "仍需实际开发": 75,
     "外部条件阻断": 64
   },
@@ -656,7 +657,7 @@
       ]
     }
   },
-  "candidateVerified": 164,
+  "candidateVerified": 158,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -6658,7 +6659,7 @@
     },
     {
       "id": "FD132",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
@@ -6668,11 +6669,14 @@
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
-      "stateEntryProof": "fayo-1149-state-entry.json"
+      "transitionProof": "fayo-1149-lunch-entry.json",
+      "closeReceiptProof": "fayo-1149-close-receipt.json",
+      "stateEntryProof": "fayo-1149-state-entry.json",
+      "signoff": "fayo-1149-signoff-74.json"
     },
     {
       "id": "FD133",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
@@ -6682,11 +6686,14 @@
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
-      "stateEntryProof": "fayo-1149-state-entry.json"
+      "transitionProof": "fayo-1149-lunch-entry.json",
+      "closeReceiptProof": "fayo-1149-close-receipt.json",
+      "stateEntryProof": "fayo-1149-state-entry.json",
+      "signoff": "fayo-1149-signoff-74.json"
     },
     {
       "id": "FD134",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
@@ -6696,11 +6703,14 @@
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
-      "stateEntryProof": "fayo-1149-state-entry.json"
+      "transitionProof": "fayo-1149-lunch-entry.json",
+      "closeReceiptProof": "fayo-1149-close-receipt.json",
+      "stateEntryProof": "fayo-1149-state-entry.json",
+      "signoff": "fayo-1149-signoff-74.json"
     },
     {
       "id": "FD135",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
@@ -6710,11 +6720,14 @@
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
-      "stateEntryProof": "fayo-1149-state-entry.json"
+      "transitionProof": "fayo-1149-lunch-entry.json",
+      "closeReceiptProof": "fayo-1149-close-receipt.json",
+      "stateEntryProof": "fayo-1149-state-entry.json",
+      "signoff": "fayo-1149-signoff-74.json"
     },
     {
       "id": "FD136",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
@@ -6724,11 +6737,14 @@
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
-      "stateEntryProof": "fayo-1149-state-entry.json"
+      "transitionProof": "fayo-1149-lunch-entry.json",
+      "closeReceiptProof": "fayo-1149-close-receipt.json",
+      "stateEntryProof": "fayo-1149-state-entry.json",
+      "signoff": "fayo-1149-signoff-74.json"
     },
     {
       "id": "FD137",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "stale",
@@ -6736,18 +6752,21 @@
         "C17": "stale",
         "C38": "stale"
       },
-      "state": 3,
-      "basis": "真实快照隔离回放双宽四入口毫秒一致。空值不填页面收件时刻，待自然时段切换核对。",
+      "state": 1,
+      "basis": "自然午休前后保留缺失。盘中原批次与双宽四入口盘中和收盘回放毫秒一致，保留原单轮字段记录。",
       "checks": [
         "C01 stale",
         "C02 stale",
         "C17 stale",
         "C38 stale"
       ],
+      "transitionProof": "fayo-1149-lunch-entry.json",
+      "closeReceiptProof": "fayo-1149-close-receipt.json",
       "pressureProof": "fayo-1149-scan-pressure.json",
       "openingRunProof": "fayo-1149-intraday-108.json",
       "frozenBaseProof": "fayo-1149-frozen-base.json",
-      "clockProof": "fayo-1149-clock-fields.json"
+      "clockProof": "fayo-1149-clock-fields.json",
+      "signoff": "fayo-1149-signoff-74.json"
     },
     {
       "id": "FD138",
@@ -6908,7 +6927,7 @@
     },
     {
       "id": "FD149",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
@@ -6920,7 +6939,10 @@
       "basis": "全部关联卡片字段严格符合",
       "checks": [
         "收盘会话与实时归档分开，交易日绑定收盘名册"
-      ]
+      ],
+      "transitionProof": "fayo-1149-lunch-entry.json",
+      "closeReceiptProof": "fayo-1149-close-receipt.json",
+      "signoff": "fayo-1149-signoff-74.json"
     },
     {
       "id": "FD150",
@@ -6936,7 +6958,9 @@
       "basis": "全部关联卡片字段严格符合",
       "checks": [
         "收盘卡片使用同批次结果，原快照不可用状态保留"
-      ]
+      ],
+      "transitionProof": "fayo-1149-lunch-entry.json",
+      "closeReceiptProof": "fayo-1149-close-receipt.json"
     },
     {
       "id": "FD151",

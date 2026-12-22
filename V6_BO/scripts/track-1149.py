@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-74.json': 'e22720001d33057896d5b0c23e52ab73956c2fb1a8b5e251cf3e67aef1d8bf40',
     'fayo-1149-signoff-73.json': 'f36e6bae7b6240bf4f6814bcfe7043bc470bc9cee2f74352baf1c0f29588c936',
     'fayo-1149-signoff-72.json': 'a8804fc541a08fbb7c26508e2bd19d984fb734541f86ffb30dcb06db3974a1af',
     'fayo-1149-signoff-71.json': '6cf5b3c232dae0d80cbe6cdacc942d969f28766b3bdfee97c350f008d6b7b2d4',
@@ -4333,6 +4334,41 @@ def build():
         if item['id'] in ('C20','FN116','SYS40'):item['nativeEntryProof']=native_file
         if item['id']=='FN116':
             item.update(state=2,basis='C20 编辑双宽实入原生回放，900 根未复权日线核交易及 ST 状态，四体系 3600 条逐页查看与导出。均未判定，待首次可知时点、同日因子和 Python 原生证据正向集成。')
+    lunch_file,lunch_read=receipt('lunch-entry')
+    closed_file,closed_read=receipt('close-receipt')
+    require(lunch_read['naturalClock'] and lunch_read['notifications']==0 and
+            closed_read['beforeCloseSession'] is None and closed_read['pageNotificationHooks']==0 and
+            len(closed_read['views'])==len(lunch_read['before'])==len(lunch_read['after'])==2,
+            '自然午休与隔离收盘证据不全')
+    for i,(width,role) in enumerate([(1440,'edit'),(390,'view')]):
+        for phase,trading in [('before',True),('after',False)]:
+            v=lunch_read[phase][i]
+            r=v['raw']
+            require(v['width']==width and r['sessionRole']==role and r['schema']==1 and
+                    r['openDay'] and r['trading'] is trading and (r['readAt']<lunch_read['boundary'])==trading
+                    and r['snapshotDay']=='' and r['observedAt'] is None and
+                    set(v['cards'])=={'C01','C02','C17','C38'} and all(
+                    c['marketClock.day']==r['day']=='2026-12-22' and c['marketClock.trading']==('是' if trading else '否')
+                    and c['snapshotSchemaVersion']=='1' and c['sessionRole']==('编辑' if i==0 else '只读')
+                    and c['snapshotDay']==c['dashboard.observedAt']==c['closeSession']==c['closeSession.cards']=='未提供'
+                    for c in v['cards'].values()),'自然午休原页响应与读数不一致')
+        v=closed_read['views'][i]
+        sample=live_pressure['nextVersion']['sample']
+        require(v['role']==role and v['width']==width and v['archiveOnlyRead'] and
+                closed_read['sourceAt']==sample['stockSnapshotAt']==1797908417315 and
+                closed_read['version']==sample['snapshotVersion'] and
+                v['day']==v['matches']['snapshotDay']=='2026-12-22' and
+                len(v['codes'])==v['matches']['totalStocks']==10 and not v['matches']['completeForScope']
+                and set(v['cards'])=={'C01','C02','C17','C38'} and all(
+                c['closeSession']=='2026-12-22（只读）' and c['snapshotDay']==v['snapshotDay']=='20261222'
+                and c['dashboard.observedAt']=='2026-12-22 11:00:17.315 北京时间'
+                and '本页 10 条（覆盖未确认）' in c['closeSession.cards'] and
+                ('洗盘' in c['closeSession.cards'])==(role=='edit') for c in v['cards'].values()),'收盘归档越权或错版')
+    for item in result:
+        if item['id'] in ('FD132','FD133','FD134','FD135','FD136','FD137','FD149','FD150'):
+            item.update(transitionProof=lunch_file,closeReceiptProof=closed_file)
+        if item['id']=='FD137':
+            item.update(state=1,basis='自然午休前后保留缺失。盘中原批次与双宽四入口盘中和收盘回放毫秒一致，保留原单轮字段记录。')
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())
@@ -5822,7 +5858,7 @@ def build():
     for item in result:
         if item['id'] in ('C03','FD182','FD200','FD229','FD137'):item['frozenBaseProof']=base_file
         if item['id']=='FD137':
-            item.update(clockProof=clock_file,basis='真实快照隔离回放双宽四入口毫秒一致。空值不填页面收件时刻，待自然时段切换核对。')
+            item.update(clockProof=clock_file)
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,
