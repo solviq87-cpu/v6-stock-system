@@ -32,6 +32,7 @@ SIGNOFFS = {
     'fayo-1149-signoff-92.json': '04ff5df423eee1aaf9c9d14e6264de258ad01777d89cd80379e374bb16c7224e',
     'fayo-1149-signoff-93.json': '13259ceb35459f9ce24fc8b706a2a4723917c4290e90b684ee90a5dd1744ca63',
     'fayo-1149-signoff-94.json': 'b39760f704e9e5c601c637d81745659919e4b945ab793806c5dae6c6922783b0',
+    'fayo-1149-signoff-95.json': '6f5fe8371dc03cade20019bc50832cc3e7ad71ec8299578f987652b38d224b2a',
     'fayo-1149-signoff-91.json': '001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17',
     'fayo-1149-signoff-87.json': 'a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245',
     'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
@@ -4797,6 +4798,29 @@ def build():
             item['stockNewsProof']=file94
         if item['id']=='RT100':
             item['basis']=batch94['items'][0]['finding']
+    order95,o95=receipt('batch-order')
+    zero95,z95=receipt('close-one-nonhit')
+    pkg95,p95=receipt('package-6ce293ae')
+    require(not o95['live'] and not o95['notifications'] and len(o95['views'])==2 and
+            all([s['injection'] for s in v['stages']]==['older','503','conflict','future','resume']
+                and [s['receiptNodes'] for s in v['stages']]==[0,0,0,0,6] for v in o95['views']), '四卡批次隔离异常')
+    require(len(z95['views'])==2 and not z95['pageNotificationHooks'] and
+            all(not v['codes'] and v['matches']['totalScanned']==1 and not v['matches']['completeForScope']
+                and set(v['cards'])=={'C01','C02','C17','C38'} and
+                all('本页 0 条（覆盖未确认）' in x['closeSession.cards'] and '未提供同日归档' in x['closeSession.cards']
+                    for x in v['cards'].values()) for v in z95['views']), '未核零命中与缺归档')
+    require(p95['packages'][1]['sha']=='6ce293ae95fafdef9a18ee27ab60ec9e4ff642d1'
+            and p95['packages'][1]['sha256']=='3e2a23e6d7bbe240e3d8bea50c9e1a584567651f9284b8121705200132f06c42'
+            and [v['checked'] for v in p95['views']]==[13,25,13,25] and not p95['completeForScope'],'交付件核对异常')
+    _,batch95=receipt('signoff-95')
+    for item in result:
+        if item['id'] in ('STATE03','STATE04','STATE06','STATE08','FD150'):
+            item['batchOrderProof']=order95
+        if item['id'] in ('STATE03','STATE04'):
+            item.update(state=2,basis='四卡原始批次遇旧版、同时异版、未来时点、503撤回并恢复。待其他业务链实证。')
+        for decision in batch95['items']:
+            if item['id']==decision['id']:
+                item.update(basis=decision['finding'],deliveryProof=decision['evidence'])
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())

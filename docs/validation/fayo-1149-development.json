@@ -1,13 +1,14 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 927,
+  "signed": 929,
   "total": 1229,
   "signoffBatches": {
     "fayo-1149-signoff-90.json": "69bb3036a176dbaa3ca11801696c8d6c6bfd004c3f39613f95a15004517d8e66",
     "fayo-1149-signoff-92.json": "04ff5df423eee1aaf9c9d14e6264de258ad01777d89cd80379e374bb16c7224e",
     "fayo-1149-signoff-93.json": "13259ceb35459f9ce24fc8b706a2a4723917c4290e90b684ee90a5dd1744ca63",
     "fayo-1149-signoff-94.json": "b39760f704e9e5c601c637d81745659919e4b945ab793806c5dae6c6922783b0",
+    "fayo-1149-signoff-95.json": "6f5fe8371dc03cade20019bc50832cc3e7ad71ec8299578f987652b38d224b2a",
     "fayo-1149-signoff-91.json": "001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17",
     "fayo-1149-signoff-87.json": "a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245",
     "fayo-1149-signoff-86.json": "8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b",
@@ -97,11 +98,11 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 927,
-    "候选完成": 61,
-    "已完成开发、等待集成": 116,
+    "正式签收": 929,
+    "候选完成": 59,
+    "已完成开发、等待集成": 118,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 75,
+    "仍需实际开发": 73,
     "外部条件阻断": 42
   },
   "candidateReview": "fayo-1149-candidate-review-84.json",
@@ -127,9 +128,9 @@
   },
   "counts": {
     "已完成开发及验证": 988,
-    "已完成开发、等待集成": 116,
+    "已完成开发、等待集成": 118,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 75,
+    "仍需实际开发": 73,
     "外部条件阻断": 42
   },
   "remainingByModule": {
@@ -272,6 +273,8 @@
         "REPORT10",
         "REPORT13",
         "REPORT14",
+        "STATE03",
+        "STATE04",
         "STATE05",
         "STATE06",
         "STATE07",
@@ -288,9 +291,7 @@
         "REPORT11",
         "REPORT12",
         "STATE01",
-        "STATE02",
-        "STATE03",
-        "STATE04"
+        "STATE02"
       ]
     },
     "03 全市场扫描、策略筛选及22个股票池": {
@@ -690,7 +691,7 @@
       ]
     }
   },
-  "candidateVerified": 61,
+  "candidateVerified": 59,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -7152,7 +7153,7 @@
     },
     {
       "id": "FD150",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
@@ -7161,12 +7162,20 @@
         "C38": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合",
+      "basis": "12月22日原档隔离回放，C01/C02/C17/C38 同批逐卡逐值比对，编辑7组、只读4组。26只实评10命中与仅000521实评0命中均标覆盖未确认，未取得同日归档的池不报零。",
       "checks": [
         "收盘卡片使用同批次结果，原快照不可用状态保留"
       ],
       "transitionProof": "fayo-1149-lunch-entry.json",
-      "closeReceiptProof": "fayo-1149-close-receipt.json"
+      "closeReceiptProof": "fayo-1149-close-receipt.json",
+      "batchOrderProof": "fayo-1149-batch-order.json",
+      "deliveryProof": [
+        "fayo-1149-close-receipt.json",
+        "fayo-1149-close-one-nonhit.json",
+        "fayo-1149-lunch-entry.json",
+        "fayo-1149-batch-order.json"
+      ],
+      "signoff": "fayo-1149-signoff-95.json"
     },
     {
       "id": "FD151",
@@ -11843,14 +11852,16 @@
     {
       "id": "STATE03",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "state": 2,
+      "basis": "四卡原始批次遇旧版、同时异版、未来时点、503撤回并恢复。待其他业务链实证。",
+      "batchOrderProof": "fayo-1149-batch-order.json"
     },
     {
       "id": "STATE04",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "state": 2,
+      "basis": "四卡原始批次遇旧版、同时异版、未来时点、503撤回并恢复。待其他业务链实证。",
+      "batchOrderProof": "fayo-1149-batch-order.json"
     },
     {
       "id": "STATE05",
@@ -11865,7 +11876,8 @@
       "signed": false,
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
-      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。"
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。",
+      "batchOrderProof": "fayo-1149-batch-order.json"
     },
     {
       "id": "STATE07",
@@ -11880,7 +11892,8 @@
       "reviewProof": "fayo-1149-offline-recovery.json",
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
-      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。"
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。",
+      "batchOrderProof": "fayo-1149-batch-order.json"
     },
     {
       "id": "FLOW01",
@@ -12020,10 +12033,16 @@
     },
     {
       "id": "OUT01",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-bundle164.json",
       "state": 1,
-      "basis": "候选包 a26cdc29 已按 Git 原件和摘要核验，解包后双身份历史页面实跑，附受测步骤与回退说明。未签发、未部署。"
+      "basis": "6ce293ae 本机候选运行包有完整提交号、归档摘要、清单、启动与回退说明。与58b8e08d独立解包，核文件和权限，以12月21日同一收盘原档核双身份13命中及25评分。",
+      "deliveryProof": [
+        "fayo-1149-package-6ce293ae.json",
+        "fayo-1149-close-partial.json",
+        "fayo-1149-bundle164.json"
+      ],
+      "signoff": "fayo-1149-signoff-95.json"
     },
     {
       "id": "OUT02",

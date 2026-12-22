@@ -4746,6 +4746,27 @@ var boot = await TianShuAPI.bootstrap();
 if(!bootView || !bootView.isConnected)return;
 function bootData(env, fallback){ return (env && env.status !== "error" && env.data) ? env.data : fallback; }
 var currentReceipt=boot.market?.stateReceipt||boot.market?.data?.raw;
+// The full-market publication clock is independent of index ticks and
+// permission changes. Keep only its identity across transient outages.
+function publishedBatch(state){
+  const d=state?.dashboard;
+  if(state?.authenticated!==true||!Number.isSafeInteger(d?.observedAt)||d.observedAt<=0||
+     !/^[a-f0-9]{64}$/.test(d.snapshotVersion))return null;
+  return {at:d.observedAt,version:d.snapshotVersion};
+}
+var latestBatch=publishedBatch(currentReceipt);
+if(latestBatch?.at>Date.now())latestBatch=null;
+function batchFailure(state){
+  const batch=publishedBatch(state);
+  if(!batch)return null;
+  if(batch.at>Date.now())return "行情批次时点超前";
+  if(latestBatch){
+    if(batch.at<latestBatch.at)return "返回了更早的行情批次";
+    if(batch.at===latestBatch.at&&batch.version!==latestBatch.version)return "同一时点行情批次冲突";
+  }
+  latestBatch=batch;
+  return null;
+}
 var _mkt = bootData(boot.market, {}), _opp = bootData(boot.opportunities, {});
 var registry=TIANSHU_CONFIG.mode==="live"?TianShuAPI.registry():_opp;
 var STOCKS = registry.stocks || [], STOCK_STATUS = registry.stockStatus || [], STOCK_FRESH = registry.stockFresh || [];
@@ -5280,11 +5301,14 @@ async function fetchChan(c,manual){
     if(!bootView.isConnected)return;
     // A day disclosure has its own clock. Reconcile it even if the index
     // tick cannot advance; do not keep an older value after withdrawal.
+    const receipt=env.status==="error"?env.stateReceipt:env.data?.raw;
+    const conflict=isLive()&&batchFailure(receipt);
     if(isLive()&&c===chKey){
-      currentReceipt=env.status==="error"?env.stateReceipt:env.data?.raw;
+      currentReceipt=conflict?undefined:receipt;
       renderStateDisclosures(currentReceipt);
       lastPool?.repaintQuotes?.();
     }
+    if(conflict)throw Error(conflict);
     if(env.status==="error")throw Error(env.error&&env.error.message||"接口读取失败");
     var data=env.data;
     if(isLive()&&c===chSector&&(!data.sectors.length||data.tradeDate!==_mkt.tradeDate)){
