@@ -120,7 +120,7 @@ function observeCloseRegime(state,directory,payload){
   if(keys.some(k=>payload.closeReceipt[k]!==b[k])||Object.keys(payload.closeReceipt).length!==keys.length||
      b.knownAt>now||b.quoteAt>b.knownAt)return null;
   const snapshot={date:b.day,source:'tencent',universeSize:b.total,stocks:Array.from(ctx.observations())};
-  const analysis=require('./observed-market-regime').classifyObservedMarket(snapshot,{asOf:now});
+  const analysis=require('./observed-market-regime').classifyObservedMarket(snapshot,{asOf:now,describeReturns:true});
   const r=analysis.breadth;
   if(!r||r.observed!==b.observed||r.up!==b.adv||r.down!==b.dec||r.flat!==b.flat)return null;
   // A historical observation is never a live decision, even at the closing bell.

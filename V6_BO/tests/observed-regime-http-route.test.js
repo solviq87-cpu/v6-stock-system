@@ -9,7 +9,11 @@ test('observed regime research endpoint requires POST and editor access',()=>{
 });
 test('observed regime endpoint bounds payload and uses source-bound classification',()=>{
  const p=server.indexOf("if (p === '/api/research/observed-regime')");
- const block=server.slice(p,p+1600);
+ const next=server.indexOf("if (p === '/api/reference-strategy-research')",p);
+ assert.ok(p>0&&next>p);
+ const block=server.slice(p,next);
+ assert.match(block,/observePublishedRegime/);
+ assert.match(block,/observeCloseRegime/);
  assert.match(block,/1024\*1024/);assert.match(block,/stocks\.length>6000/);
  assert.match(block,/V6ClassifyObservedMarket\(snap/);
  assert.match(block,/verifiedLive:false/);

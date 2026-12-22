@@ -1,6 +1,11 @@
 """FN111. Compare the retained close and an explicit, compact import of the same real observations."""
 from pathlib import Path
-import hashlib,json,os
+import hashlib,json,os,sys,math
+from verify_distribution import open_observation,reference,verify_distribution
+from datetime import datetime
+from verify_momentum200 import replay_at
+
+preopen=int(datetime.fromisoformat('2026-12-22T09:05:00+08:00').timestamp()*1000) if '--preopen' in sys.argv else None
 from verify_pages85 import prepare,local_pair,main,expect
 
 def verify(browser,base,password,root):
@@ -25,15 +30,11 @@ def verify(browser,base,password,root):
     compact=dict(snapshot={**snap,'stocks':[{k:x[k] for k in ['code','pctChange','quoteAt','receivedAt','quoteFreshness']} for x in stocks]})
     upload=json.dumps(compact,separators=(',',':')).encode()
     assert len(upload)<1024*1024
+    changes=[x['pct'] for x in stocks]
+    expected=reference(changes,len(codes))
     paths=[]
     for width in (1440,390):
-        page=browser.new_page(service_workers='block',viewport=dict(width=width,height=940),is_mobile=width==390,has_touch=width==390)
-        page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
-        page.goto(base+'/nova/index.html#/lab/desk',wait_until='domcontentloaded')
-        page.on('dialog',lambda d:d.accept())
-        button=page.get_by_role('button',name='验证市场观测',exact=True)
-        bench=page.locator('.fy-signal-research-bench').filter(has=button)
-        expect(button).to_be_enabled(timeout=15000)
+        page,bench,button=open_observation(browser,base,token,width,preopen)
         for mode in ('archive','upload'):
             if mode=='upload':
                 bench.get_by_label('市场观测证据',exact=True).set_input_files(dict(name='observed.json',mimeType='application/json',buffer=upload))
@@ -56,16 +57,20 @@ def verify(browser,base,password,root):
                 assert data['historicalOnly'] and not any(data[k] for k in ['canTrade','canNotify','canTrain'])
                 assert 'no-store' in resp.headers['cache-control']
                 assert max(x['quoteAt'] for x in stocks)+15000<data['asOf']
+                dist=b['distribution']
+                assert dist.keys()==expected.keys() and all(math.isclose(dist[k],v,abs_tol=1e-10) for k,v in expected.items())
+                labels=verify_distribution(bench,expected)
                 expect(bench).to_contain_text('不参与盘中判断')
                 expect(bench).to_contain_text('腾讯收盘行情 · 新浪名册')
             else:
-                assert resp.request.post_data_json==compact
+                assert resp.request.post_data_json==compact and 'distribution' not in b
+                expect(bench).not_to_contain_text('同批涨跌分布')
                 expect(bench).not_to_contain_text('腾讯收盘行情 · 新浪名册')
             expect(bench).to_contain_text('0 / '+str(len(codes)))
             expect(bench).to_contain_text(f'{up} / {down}')
             for label,value in [('名册未覆盖',len(codes-observed)),('无效记录',0),('平盘',flat)]:
                 expect(bench.locator('.fy-metric').filter(has_text=label).locator('strong')).to_have_text(str(value))
-            paths.append(dict(width=width,mode=mode,qualified=b['qualifiedObserved'],observed=b['observed'],
+            paths.append(dict(width=width,mode=mode,display=labels if mode=="archive" else None,qualified=b['qualifiedObserved'],observed=b['observed'],
                               missing=len(codes-observed),invalid=b['invalid'],decisionUsable=b['decisionUsable'],reason=a['reason']))
         page.close()
     denied=viewer.request.post(url,headers={**origin,'Authorization':'Bearer '+visitor},data=payload)
@@ -75,6 +80,6 @@ def verify(browser,base,password,root):
         r=editor.request.post(url,headers=headers,data=bad)
         assert r.status==409 and 'analysis' not in r.json()
     assert not events.read_text()
-    return dict(archiveHash=hashlib.sha256(raw).hexdigest(),receipt=payload['closeReceipt'],paths=paths,
+    return dict(clockReplay=preopen,distribution=expected,archiveHash=hashlib.sha256(raw).hexdigest(),receipt=payload['closeReceipt'],paths=paths,
                 viewerDenied=True,changedDenied=True,mixedDenied=True,physicalDevice=False,notifications=0)
-if __name__=='__main__':main(verify,prepare)
+if __name__=='__main__':main(verify,(lambda original:replay_at(original,preopen,prepare)) if preopen else prepare)

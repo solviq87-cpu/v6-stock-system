@@ -5859,6 +5859,34 @@ def build():
         if item['id'] in ('C03','FD182','FD200','FD229','FD137'):item['frozenBaseProof']=base_file
         if item['id']=='FD137':
             item.update(clockProof=clock_file)
+    decline_file,decline=receipt('decline-entry')
+    dist_file,dist=receipt('receipt-distribution')
+    require(decline['historicalOnly'] and not decline['notifications'] and len(decline['views'])==6 and
+            dist['notifications']==0 and dist['viewerDenied'] and dist['changedDenied'] and dist['mixedDenied']
+            and len(dist['paths'])==4 and dist['receipt']['observed']==5574 and dist['receipt']['dec']==776,
+            '历史分布来源或身份隔离不符')
+    for j,v in enumerate(decline['views']):
+        day,total,n,down=[('2025-04-03',5141,5128,3054),('2025-04-07',5141,5126,5033),
+                          ('2025-04-08',5142,5126,2045)][j%3]
+        q=v['distribution']
+        require(v['width']==(1440 if j<3 else 390) and v['day']==day and v['total']==total and
+                v['observed']==n and v['down']==down and v['qualified']==0 and
+                v['display']==decline['views'][j%3]['display'] and len(v['display'])==6 and
+                q['downShare']==down/n and q['minimumDownShare']==down/total and
+                q['maximumDownShare']==(down+total-n)/total and
+                v['excluded']==([dict(code='603257',pctChange=386.8421,tradeDate=day)] if j%3==2 else []),
+                '沪深涨跌分布分母或超界原值不符')
+    for v in dist['paths']:
+        require(v['qualified']==0 and v['observed']==5574 and v['missing']==8 and
+                (v['display']==dist['paths'][0]['display'] if v['mode']=='archive' else v['display'] is None),
+                '收盘分布泄漏至独立输入')
+    for item in result:
+        if item['id'] in ('11.a','FN111','C26'):
+            item.update(distributionProof=[decline_file,dist_file])
+        if item['id']=='11.a':
+            item['basis']='沪深三日回溯分布已进 C26，4 月 7 日 5126 只中 5033 只下跌。仍缺同日全市场名册、恐慌抛售与策略集体退化证据。'
+        if item['id']=='FN111':
+            item['basis']+=' C26 进入市场环境双宽导入实测，历史样本独立于后台刷新，拒绝参与决策。'
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

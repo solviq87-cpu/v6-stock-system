@@ -1249,7 +1249,11 @@
       "id": "11.a",
       "signed": false,
       "state": 4,
-      "basis": "307 原号"
+      "basis": "沪深三日回溯分布已进 C26，4 月 7 日 5126 只中 5033 只下跌。仍缺同日全市场名册、恐慌抛售与策略集体退化证据。",
+      "distributionProof": [
+        "fayo-1149-decline-entry.json",
+        "fayo-1149-receipt-distribution.json"
+      ]
     },
     {
       "id": "11.b",
@@ -3989,7 +3993,11 @@
         "fayo-1149-sector153.json"
       ],
       "sectorPickerControl": "fayo-1149-sector-picker.json",
-      "collectScopeProof": "fayo-1149-collect-scope.json"
+      "collectScopeProof": "fayo-1149-collect-scope.json",
+      "distributionProof": [
+        "fayo-1149-decline-entry.json",
+        "fayo-1149-receipt-distribution.json"
+      ]
     },
     {
       "id": "C27",
@@ -5142,9 +5150,13 @@
       "id": "FN111",
       "signed": false,
       "state": 2,
-      "basis": "双宽收盘档、显式导入与真实盘中批次隔离回放。名册5582，收到2400，15秒有效2316，覆盖不足不判定。待自然盘产品联验及同日独立评分。",
+      "basis": "双宽收盘档、显式导入与真实盘中批次隔离回放。名册5582，收到2400，15秒有效2316，覆盖不足不判定。待自然盘产品联验及同日独立评分。 C26 进入市场环境双宽导入实测，历史样本独立于后台刷新，拒绝参与决策。",
       "marketObservationProof": "fayo-1149-market-observation.json",
-      "marketPublicationProof": "fayo-1149-market-publication.json"
+      "marketPublicationProof": "fayo-1149-market-publication.json",
+      "distributionProof": [
+        "fayo-1149-decline-entry.json",
+        "fayo-1149-receipt-distribution.json"
+      ]
     },
     {
       "id": "FN112",

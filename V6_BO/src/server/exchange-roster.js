@@ -460,7 +460,7 @@ function observePublishedRegime(state,roster,session,payload,now=Date.now()){
  const providers=[...new Set(stocks.map(r=>r.quoteSource))].sort();
  const snapshot={source:providers.join('+')||'no-qualified-source',date:roster.day,
    startedAt:new Date(a.startedAt).toISOString(),retrievedAt:new Date(state.stocksAt).toISOString(),universeSize:l.expected,stocks};
- const analysis=require('../core/observed-market-regime').classifyObservedMarket(snapshot,{asOf:now});
+ const analysis=require('../core/observed-market-regime').classifyObservedMarket(snapshot,{asOf:now,describeReturns:true});
  if(!analysis.breadth||analysis.usable||analysis.regime!=null||analysis.weights!=null)return null;
  return {ok:true,verifiedLive:false,canTrade:false,canNotify:false,canTrain:false,
   marketReceipt:p,asOf:now,providers,matched:quality.uniqueSymbols,missing:l.expected-quality.uniqueSymbols,

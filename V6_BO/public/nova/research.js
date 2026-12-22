@@ -240,7 +240,22 @@ function renderReport(result,ctx,includeRules=true){
       facts([['判断合格数',val(b.qualifiedObserved)+' / '+val(b.universeSize)],['判断覆盖率',finite(b.decisionCoverage)?number(b.decisionCoverage*100)+'%':'未知'],
         ['剔除证券',b.rejectedDecisionSymbols],['宽度门禁',b.decisionUsable===true?'仅满足宽度条件':'未通过，暂停判断']])));
   }
-  if(breadth)el.append(metrics([['记录覆盖率',finite(breadth.coverage)?number(breadth.coverage*100)+'%':'未知'],['平盘',val(breadth.flat)],['名册未覆盖',Number.isSafeInteger(breadth.universeSize)&&Number.isSafeInteger(breadth.observed)&&breadth.observed<=breadth.universeSize?val(breadth.universeSize-breadth.observed):'未知'],['无效记录',val(breadth.invalid)],['上涨 / 下跌',val(breadth.up)+' / '+val(breadth.down)],['上涨占比',finite(breadth.breadthScore)?number(breadth.breadthScore)+'%':'未知'],['市场环境',typeof r.regime==='string'?r.regime:r.regime?.regime||r.market?.regime?.regime||'待证据']]));
+  if(breadth)el.append(metrics([['记录覆盖率',finite(breadth.coverage)?number(breadth.coverage*100)+'%':'未知'],['平盘',val(breadth.flat)],['名册未覆盖',Number.isSafeInteger(breadth.universeSize)&&Number.isSafeInteger(breadth.observed)&&breadth.observed<=breadth.universeSize?val(breadth.universeSize-breadth.observed):'未知'],[r.historicalOnly?'未纳入统计的记录':'无效记录',val(breadth.invalid)],['上涨 / 下跌',val(breadth.up)+' / '+val(breadth.down)],['上涨占比',finite(breadth.breadthScore)?number(breadth.breadthScore)+'%':'未知'],['市场环境',typeof r.regime==='string'?r.regime:r.regime?.regime||r.market?.regime?.regime||'待证据']]));
+  if(r.historicalOnly&&breadth?.outsideRange?.length){
+    el.append(n('p','超出统计区间（−100% 至 100%），保留原值，最多列出 10 条：'+
+      breadth.outsideRange.map(x=>x.code+' '+x.pctChange+'%').join('、'),'fy-note'));
+  }
+  const dist=breadth?.distribution;
+  if(dist&&breadth.usable&&breadth.observed>0){
+    const pct=x=>finite(x)?number(x)+'%':'未知';
+    el.append(box(r.historicalOnly?'导入历史样本涨跌分布':'同批涨跌分布','按实收 '+breadth.observed+' 只等权统计。名册下跌占比范围分别假定未覆盖证券全部不跌或全部下跌，仅供研究。',metrics([
+      ['实收下跌占比',pct(dist.downShare*100)],
+      ['名册下跌占比范围',pct(dist.minimumDownShare*100)+' 至 '+pct(dist.maximumDownShare*100)],
+      ['下跌股平均涨跌幅',breadth.down===0?'无下跌样本':pct(dist.declinerMeanPct)],
+      ['等权平均涨跌幅',pct(dist.meanPct)],['涨跌幅中位数',pct(dist.medianPct)],
+      ['涨跌幅四分位距',finite(dist.returnIqrPctPoints)?number(dist.returnIqrPctPoints)+' 个百分点':'样本不足']
+    ])));
+  }
   const structure=r.recentStructure||r.market?.recentStructure;
   if(structure){
     const sample=val(structure.observed)+' / '+val(structure.universeSize)+' 只 · '+val(structure.source)+' · 采样截至 '+clock(structure.asOf);
@@ -429,7 +444,7 @@ function workbench(ctx,title,description,inputs=[]){
         stopWaiting();
         if(options.freezeAuto||hasArchivePreview)edited=true;
         independentInput=options.isIndependentInput?.()===true;
-        manualScope=options.scopeKey?{read:options.scopeKey,key:options.scopeKey()}:null;
+        manualScope=!independentInput&&options.scopeKey?{read:options.scopeKey,key:options.scopeKey()}:null;
       }
       if(options.clearOnRead)output.replaceChildren();
       const turn=++revision,controller=explicit&&options.query?new AbortController():null;
