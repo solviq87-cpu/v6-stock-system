@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-67.json': 'cbc4bde2d235eb1739beb2a6f8965ab5abd80a34406606811d33749b87ffd887',
     'fayo-1149-signoff-66.json': 'd5045ad1c0f38cc965254fb341446dae80b81bf2170b7972e874282fcd726790',
     'fayo-1149-signoff-65.json': '72ebece9b70c507991f7a01997a9c964f18a23ae6421449116d76f659705b6eb',
     'fayo-1149-signoff-64.json': '52806243f1506a25a74f873387a10e1870b10c6086fa1ce279c010d8be59a2cb',
@@ -5559,6 +5560,35 @@ def build():
     for item in result:
         if item['id'] in ('ACT02','ACT04','ACT07'):
             item.update(frozenReturnProof=return_file,basis='双端同批扫描 40 筛至 24，600797 展开收起、前进返回、滚动恢复和换池隔离通过。')
+    receiver111,rd=receipt('receiver-fields')
+    require(rd['notifications']==0 and rd['recovered'] and rd['unavailable']['fields']==dict(status='unavailable',
+            revision=None,preferences=None,focus=None) and '不可用' in rd['unavailable']['screen']
+            and '待核对' in rd['unavailable']['codes'] and len(rd['views'])==2,'接收配置异常未撤下旧值')
+    for screen,role,width,rev,level,focus in zip(rd['views'],['view','edit'],[390,1440],[0,2],[3,2],[[],['002077']]):
+        require(screen['role']==role and screen['width']==width,'雷达身份或设备不符')
+        for step,key in enumerate(['initial','confirmed']):
+            v=screen[key]
+            require(v['fields']==dict(status='available',revision=rev+step,preferences=dict(popup=False,
+                    sound=False,desktop=False,minimumPriority=level-step),focus=focus)
+                    and '设置可用 · 版本 '+str(rev+step) in v['screen'] and '最低优先级 '+str(level-step) in v['screen']
+                    and v['codes']=='本身份雷达关注代码 · '+('、'.join(focus) or '暂无'),'雷达接收回读不符')
+    require(rd['peer']==dict(rd['views'][0]['confirmed']['fields'],revision=3),'观看设置被编辑覆盖')
+    live111,run111=receipt('intraday-108')
+    require(run111['end']-run111['start']>=1350000 and len({x['rosterSha256'] for x in run111['observations']})==1
+            and [x['listings']['covered'] for x in run111['observations']]==[5582,2400,2400]
+            and any((r[-1] or 0)>10000 for r in run111['tencentWindows']),'连续竞价缺口或超时记录缺失')
+    plan111,order111=receipt('market-priority')
+    require(order111['receipt']['rosterSha256']==order111['observedNext']['receipt']['rosterSha256']
+            and order111['observedNext']['overlap']==order111['original']['repeatedFirst']==1800
+            and order111['adjusted']==dict(missedFirst=2400,repeatedFirst=0,blocks=10),'同名册补缺对照不符')
+    for item in result:
+        if item['id'] in {'RT042','UI09',*(f'FD{i}' for i in range(124,132))}:item['receiverFieldsProof']=receiver111
+        if item['id'] in ('MD13','MD15','MD16','MD36','FD137','FD209','SYS08','SYS12'):
+            item['openingRunProof']=live111
+        if item['id']=='MD36':
+            item['basis']='连续竞价有同股同源推进样本，也有超过十秒实收间距，待验证轮转和漏轮。'
+        if item['id']=='MD13':
+            item.update(priorityProof=plan111,basis='同名册三轮实收 5582、2400、2400，后两轮重叠 1800。优先补缺仅离线验证，待新顺序自然盘中连续覆盖。')
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

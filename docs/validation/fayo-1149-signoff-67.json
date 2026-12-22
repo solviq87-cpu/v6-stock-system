@@ -1,0 +1,173 @@
+{
+  "batch": "1149-67",
+  "reviewedCommit": "c2c2fb237c1955449ab7fac9908954e9a5553fac",
+  "reviewedChangesSHA256": {
+    "V6_BO/public/nova/opportunity-radar.js": "7c6e8e3c40a4f21ffd1b6b4a8840352396dcc7f03fbfe9e5a67b6ed23da8d7a1",
+    "V6_BO/scripts/verify-receiver-fields.py": "cea9eb839be5305ca8c1b793fca80a3a646f24a51bcffab77f42850237c4dcb1"
+  },
+  "reviewedAt": "2026-12-22T09:51:30+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权按原标准签收，免手机实机。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "C38 接收设置与归档异常。禁止据此认定行情、投递或设备实收。",
+  "impactReview": "从冻结入口进入原雷达提醒方式，独立空簿两身份执行 GET、保存及 GET 回读。使用 12/18 归档入口，不注入机会。复用原断线与冲突测试。新增不可用分支另用隔离损坏档及原件恢复实测。通知保持关闭。",
+  "evidenceSHA256": {
+    "fayo-1149-receiver-fields.json": "63ec71a8ba6c223e04d13e2ac11fa2d156108fd0854f96789223719ec338f60c",
+    "fayo-1149-radar-receiver-recovery.json": "663b9e5d4f1ed69d7f41c710db77cc660a5107b5d8a0fa1bb3ce791412cdf007",
+    "fayo-1149-receiver.json": "8944033c140ac5cdc342a0b53fc805363c0948f368497c0ad777f6ad4b53f0be",
+    "fayo-1149-receiver156.json": "35624cd9920d04dc7eaae47defba7e94a8fe60c4291b25f21bfd7932c368b900",
+    "fayo-1149-radar-settings.json": "4bbd2fa073bf6b4707d0b4e6c49c7f54dc2d7ded085448e1eb47ac09d54446f6"
+  },
+  "items": [
+    {
+      "id": "FD124",
+      "subject": "C38 GET /api/opportunity-radar/receiver result.receiver.status",
+      "group": "C38 雷达接收设置",
+      "decision": "正式验收",
+      "finding": "观看与编辑均读到 available。临时配置损坏后返回 unavailable，页面显示不可用并禁止保存。",
+      "evidence": [
+        "fayo-1149-receiver-fields.json",
+        "fayo-1149-radar-receiver-recovery.json",
+        "fayo-1149-receiver.json",
+        "fayo-1149-receiver156.json",
+        "fayo-1149-radar-settings.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "FD125",
+      "subject": "C38 GET /api/opportunity-radar/receiver result.receiver.revision",
+      "group": "C38 雷达接收设置",
+      "decision": "正式验收",
+      "finding": "观看冷读版本 0，编辑读取版本 2。文件异常时版本为空，页面不展示旧版本。",
+      "evidence": [
+        "fayo-1149-receiver-fields.json",
+        "fayo-1149-radar-receiver-recovery.json",
+        "fayo-1149-receiver.json",
+        "fayo-1149-receiver156.json",
+        "fayo-1149-radar-settings.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "FD126",
+      "subject": "C38 GET /api/opportunity-radar/receiver result.receiver.focus",
+      "group": "C38 雷达接收设置",
+      "decision": "正式验收",
+      "finding": "观看读取空数组，编辑读取 002077。损坏档返回 null，显示待核对，区分无关注。",
+      "evidence": [
+        "fayo-1149-receiver-fields.json",
+        "fayo-1149-radar-receiver-recovery.json",
+        "fayo-1149-receiver.json",
+        "fayo-1149-receiver156.json",
+        "fayo-1149-radar-settings.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "FD127",
+      "subject": "C38 GET /api/opportunity-radar/receiver result.receiver.preferences.minimumPriority",
+      "group": "C38 雷达接收设置",
+      "decision": "正式验收",
+      "finding": "首次读取观看优先级 3、编辑 2。未提供偏好时显示不可用。",
+      "evidence": [
+        "fayo-1149-receiver-fields.json",
+        "fayo-1149-radar-receiver-recovery.json",
+        "fayo-1149-receiver.json",
+        "fayo-1149-receiver156.json",
+        "fayo-1149-radar-settings.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "FD128",
+      "subject": "C38 POST /api/opportunity-radar/receiver result.receiver.status",
+      "group": "C38 雷达接收设置",
+      "decision": "正式验收",
+      "finding": "两端保存成功后回执 available 与紧随的 GET 一致，畸形回执不能确认为成功。",
+      "evidence": [
+        "fayo-1149-receiver-fields.json",
+        "fayo-1149-radar-receiver-recovery.json",
+        "fayo-1149-receiver.json",
+        "fayo-1149-receiver156.json",
+        "fayo-1149-radar-settings.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "FD129",
+      "subject": "C38 POST /api/opportunity-radar/receiver result.receiver.revision",
+      "group": "C38 雷达接收设置",
+      "decision": "正式验收",
+      "finding": "观看 0 到 1，隔离准备编辑关注后版本 2，编辑 2 到 3。冲突版本被拒，回读核验共享修订号。",
+      "evidence": [
+        "fayo-1149-receiver-fields.json",
+        "fayo-1149-radar-receiver-recovery.json",
+        "fayo-1149-receiver.json",
+        "fayo-1149-receiver156.json",
+        "fayo-1149-radar-settings.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "FD130",
+      "subject": "C38 POST /api/opportunity-radar/receiver result.receiver.focus",
+      "group": "C38 雷达接收设置",
+      "decision": "正式验收",
+      "finding": "观看保存后仍无关注，编辑保留 002077。每次 POST 与回读一致。版本 3 观看仍为空。",
+      "evidence": [
+        "fayo-1149-receiver-fields.json",
+        "fayo-1149-radar-receiver-recovery.json",
+        "fayo-1149-receiver.json",
+        "fayo-1149-receiver156.json",
+        "fayo-1149-radar-settings.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "FD131",
+      "subject": "C38 POST /api/opportunity-radar/receiver result.receiver.preferences.minimumPriority",
+      "group": "C38 雷达接收设置",
+      "decision": "正式验收",
+      "finding": "观看保存优先级 2，编辑保存 1。页面与写入回执、后续读取均一致，提醒通道均关闭。",
+      "evidence": [
+        "fayo-1149-receiver-fields.json",
+        "fayo-1149-radar-receiver-recovery.json",
+        "fayo-1149-receiver.json",
+        "fayo-1149-receiver156.json",
+        "fayo-1149-radar-settings.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "RT042",
+      "subject": "/api/opportunity-radar/receiver 路由权限及异常边界 GET V、POST V",
+      "group": "C38 雷达接收设置",
+      "decision": "正式验收",
+      "finding": "GET 与 POST 均按各自身份处理。旧版本 409，未授权、参数歧义及错误归档日期拒绝。重读恢复且观看偏好未被编辑覆盖。",
+      "evidence": [
+        "fayo-1149-receiver-fields.json",
+        "fayo-1149-radar-receiver-recovery.json",
+        "fayo-1149-receiver.json",
+        "fayo-1149-receiver156.json",
+        "fayo-1149-radar-settings.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "UI09",
+      "subject": "C38雷达归档及接收配置拒绝异常",
+      "group": "C38 雷达接收设置",
+      "decision": "正式验收",
+      "finding": "雷达归档断线保留草稿，拒绝变形回执和过时版本，切日忽略迟到结果。配置文件损坏隐藏原关注代码，恢复原件重新读取成功。",
+      "evidence": [
+        "fayo-1149-receiver-fields.json",
+        "fayo-1149-radar-receiver-recovery.json",
+        "fayo-1149-receiver.json",
+        "fayo-1149-receiver156.json",
+        "fayo-1149-radar-settings.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    }
+  ]
+}

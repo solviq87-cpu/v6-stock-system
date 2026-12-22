@@ -17,9 +17,14 @@ export function batchCoverage(a,day){
     b.maxAgeMs!==600000||b.eligible+b.expired+b.unverified!==l.expected)return '';
  const paired=s&&[s.returned,s.absent,b.primaryEligible,b.backupRecovered].every(count)&&
     s.returned+s.absent===l.expected&&b.primaryEligible+b.backupRecovered<=b.eligible;
+ const inputs=a.baseInputs;
+ const fields=inputs&&[inputs.sameRound,inputs.missingSpeed,inputs.complete].every(count)&&
+  inputs.sameRound<=l.covered&&inputs.complete+inputs.missingSpeed<=inputs.sameRound?
+  ' · 同轮报价 '+inputs.sameRound+' · 缺涨速 '+inputs.missingSpeed+' · 异动初筛字段齐备 '+inputs.complete:'';
+ const skipped=a.primarySkipped==='transport-circuit'?'主源熔断':a.primarySkipped==='not-dispatched'?'主源未派发':'';
  return '发布时名册 '+l.expected+' · 覆盖 '+l.covered+' · 缺失 '+l.missing+' · 名册外 '+q.outside+' · 冲突 '+q.conflict+
   ' · 10分钟初筛有效 '+b.eligible+' · 过期 '+b.expired+' · 未核 '+b.unverified+
-  (paired?' · 主源缺报 '+s.absent+' · 主源有效 '+b.primaryEligible+' · 备源补回 '+b.backupRecovered:' · 主备对照未判定')+
+  (paired&&!skipped?' · 主源缺报 '+s.absent+' · 主源有效 '+b.primaryEligible+' · 备源补回 '+b.backupRecovered:(skipped?' · '+skipped:'')+' · 主备对照未判定')+fields+
   '。即时确认仍须核对15秒内报价。';
 }
 export function batchPanel(state,now=Date.now()){
@@ -43,7 +48,8 @@ export function batchPanel(state,now=Date.now()){
  for(const [i,t] of a.batchTimings.entries()){
   if(!t)continue;
   const source=({eastmoney:'东财',tencent:'腾讯'})[t.provider]||'来源待核';
-  line('p','第 '+(i+1)+' 批 · '+source+(t.page?' 第 '+number(t.page)+' 页':'')+' · 提交 '+number(t.returned)+' 条 · 计算排队耗时 '+elapsed(t.enqueuedAt,t.workStartedAt)+' · 处理 '+elapsed(t.workStartedAt,t.completedAt)+' · 入队至策略首读 '+elapsed(t.enqueuedAt,t.strategyReadAt));
+  const outcome=({restricted:'来源限制',failed:'请求失败',empty:'空回包','admission-held':'本地未派发'})[t.outcome];
+  line('p','第 '+(i+1)+' 批 · '+source+(outcome?' · '+outcome:'')+(t.page?' 第 '+number(t.page)+' 页':'')+' · 提交 '+number(t.returned)+' 条 · 计算排队耗时 '+elapsed(t.enqueuedAt,t.workStartedAt)+' · 处理 '+elapsed(t.workStartedAt,t.completedAt)+' · 入队至策略首读 '+elapsed(t.enqueuedAt,t.strategyReadAt));
   if(t.repairRound)line('p','补页轮次 '+number(t.repairRound)+' · 补页新增证券 '+number(t.newSymbols)+' · 同名册发布时初筛有效 '+number(t.recoveredAtPublication));
   const p=t.pressure;
   if(p)line('p','入队时研究档案待读 '+number(p.waitingReads)+' · 运行中研究任务 '+number(p.activeResearch)+' · 后台占用 / 新任务上限 '+number(p.backgroundActive)+' / '+number(p.backgroundLimit)+' · 风控占用 / 专用名额 '+number(p.riskActive)+' / '+number(p.riskLimit));

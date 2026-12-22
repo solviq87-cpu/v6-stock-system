@@ -968,3 +968,21 @@ test('route evidence is pinned before acquisition, stripped of private symbols a
  await h.api.fetchBatchSnapshot(ids,{monitor:true,privateOnly:ids});
  assert.equal(h.api.backoffStats().focusQuotes.tencent.batches,1);
 });
+
+test('a partial sweep gives missing roster members the next spare blocks without reusing a quote',async()=>{
+ const wanted=codes(5582),priorCovered=new Set(wanted.slice(600,3000));
+ const focus=[wanted[24],wanted[1111]];
+ const h=harness();
+ const output=await h.api.fetchBatchSnapshotTx(wanted,{incremental:true,offset:1200,focus,priorCovered});
+ assert.deepEqual(Array.from(output,q=>q.code),wanted);
+ const wire=h.wireCalls.flat();
+ assert.equal(new Set(wire).size,5582);
+ assert.equal(wire.length,5582);
+ assert.equal(h.wireCalls.length,10);
+ assert.ok(wire.slice(0,3181).every(c=>!priorCovered.has(c)));
+ assert.ok(focus.every(c=>h.wireCalls.at(-1).includes(c)));
+ const m=harness();
+ await m.api.fetchBatchSnapshotTx(wanted.slice(500,940),{monitor:true,priorCovered,offset:100});
+ assert.equal(m.wireCalls.length,2);
+ assert.deepEqual(m.wireCalls[0],wanted.slice(600,820));
+});

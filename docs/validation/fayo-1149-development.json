@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 769,
+  "signed": 779,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-67.json": "cbc4bde2d235eb1739beb2a6f8965ab5abd80a34406606811d33749b87ffd887",
     "fayo-1149-signoff-66.json": "d5045ad1c0f38cc965254fb341446dae80b81bf2170b7972e874282fcd726790",
     "fayo-1149-signoff-65.json": "72ebece9b70c507991f7a01997a9c964f18a23ae6421449116d76f659705b6eb",
     "fayo-1149-signoff-64.json": "52806243f1506a25a74f873387a10e1870b10c6086fa1ce279c010d8be59a2cb",
@@ -71,8 +72,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 769,
-    "候选完成": 191,
+    "正式签收": 779,
+    "候选完成": 181,
     "已完成开发、等待集成": 115,
     "已完成开发、等待交易时段验证": 14,
     "仍需实际开发": 76,
@@ -650,7 +651,7 @@
       ]
     }
   },
-  "candidateVerified": 191,
+  "candidateVerified": 181,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -6532,71 +6533,87 @@
     },
     {
       "id": "FD124",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C38": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "receiverFieldsProof": "fayo-1149-receiver-fields.json",
+      "signoff": "fayo-1149-signoff-67.json"
     },
     {
       "id": "FD125",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C38": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "receiverFieldsProof": "fayo-1149-receiver-fields.json",
+      "signoff": "fayo-1149-signoff-67.json"
     },
     {
       "id": "FD126",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C38": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "receiverFieldsProof": "fayo-1149-receiver-fields.json",
+      "signoff": "fayo-1149-signoff-67.json"
     },
     {
       "id": "FD127",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C38": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "receiverFieldsProof": "fayo-1149-receiver-fields.json",
+      "signoff": "fayo-1149-signoff-67.json"
     },
     {
       "id": "FD128",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-receiver.json",
       "state": 1,
-      "basis": "C38 双角色独立保存、版本校验及重载，未开启通知或发送"
+      "basis": "C38 双角色独立保存、版本校验及重载，未开启通知或发送",
+      "receiverFieldsProof": "fayo-1149-receiver-fields.json",
+      "signoff": "fayo-1149-signoff-67.json"
     },
     {
       "id": "FD129",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-receiver.json",
       "state": 1,
-      "basis": "C38 双角色独立保存、版本校验及重载，未开启通知或发送"
+      "basis": "C38 双角色独立保存、版本校验及重载，未开启通知或发送",
+      "receiverFieldsProof": "fayo-1149-receiver-fields.json",
+      "signoff": "fayo-1149-signoff-67.json"
     },
     {
       "id": "FD130",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-receiver.json",
       "state": 1,
-      "basis": "C38 双角色独立保存、版本校验及重载，未开启通知或发送"
+      "basis": "C38 双角色独立保存、版本校验及重载，未开启通知或发送",
+      "receiverFieldsProof": "fayo-1149-receiver-fields.json",
+      "signoff": "fayo-1149-signoff-67.json"
     },
     {
       "id": "FD131",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-receiver.json",
       "state": 1,
-      "basis": "C38 双角色独立保存、版本校验及重载，未开启通知或发送"
+      "basis": "C38 双角色独立保存、版本校验及重载，未开启通知或发送",
+      "receiverFieldsProof": "fayo-1149-receiver-fields.json",
+      "signoff": "fayo-1149-signoff-67.json"
     },
     {
       "id": "FD132",
@@ -6681,7 +6698,8 @@
         "C17 stale",
         "C38 stale"
       ],
-      "pressureProof": "fayo-1149-scan-pressure.json"
+      "pressureProof": "fayo-1149-scan-pressure.json",
+      "openingRunProof": "fayo-1149-intraday-108.json"
     },
     {
       "id": "FD138",
@@ -7591,7 +7609,8 @@
       "reviewProof": "fayo-1149-pool183.json",
       "state": 3,
       "basis": "双宽重算与逐值取证已接。旧真实重算有入选行但无有效即时价。隔离样本仅核原价分列及过期，待自然盘中同批报价与页面核对。",
-      "poolPriceSplitControl": "fayo-1149-pool-price-split.json"
+      "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
+      "openingRunProof": "fayo-1149-intraday-108.json"
     },
     {
       "id": "FD210",
@@ -8628,11 +8647,13 @@
     },
     {
       "id": "RT042",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-receiver.json",
       "read": "已读取",
       "state": 1,
-      "basis": "C38 双角色独立保存、版本校验及重载，未开启通知或发送"
+      "basis": "C38 双角色独立保存、版本校验及重载，未开启通知或发送",
+      "receiverFieldsProof": "fayo-1149-receiver-fields.json",
+      "signoff": "fayo-1149-signoff-67.json"
     },
     {
       "id": "RT043",
@@ -10032,9 +10053,11 @@
       "signed": false,
       "reviewProof": "fayo-1149-queue194.json",
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "同名册三轮实收 5582、2400、2400，后两轮重叠 1800。优先补缺仅离线验证，待新顺序自然盘中连续覆盖。",
       "turnoverRosterProof": "fayo-1149-turnover-roster.json",
-      "historyPrecedenceProof": "fayo-1149-history-precedence.json"
+      "historyPrecedenceProof": "fayo-1149-history-precedence.json",
+      "openingRunProof": "fayo-1149-intraday-108.json",
+      "priorityProof": "fayo-1149-market-priority.json"
     },
     {
       "id": "MD14",
@@ -10070,7 +10093,8 @@
         "补充02"
       ],
       "state": 3,
-      "basis": "待自然盘中时效或同批报价"
+      "basis": "待自然盘中时效或同批报价",
+      "openingRunProof": "fayo-1149-intraday-108.json"
     },
     {
       "id": "MD16",
@@ -10079,7 +10103,8 @@
         "补充02"
       ],
       "state": 3,
-      "basis": "待自然盘中时效或同批报价"
+      "basis": "待自然盘中时效或同批报价",
+      "openingRunProof": "fayo-1149-intraday-108.json"
     },
     {
       "id": "MD17",
@@ -10355,7 +10380,8 @@
       ],
       "state": 3,
       "basis": "研究档案待读、工作线程和逐批时点已接入。历史过期门禁及隔离风险专位已验证，待同名册自然连续竞价有实际积压时复核扫描耗时、排队与饥饿。",
-      "pressureProof": "fayo-1149-scan-pressure.json"
+      "pressureProof": "fayo-1149-scan-pressure.json",
+      "openingRunProof": "fayo-1149-intraday-108.json"
     },
     {
       "id": "SYS09",
@@ -10400,7 +10426,8 @@
       "reviewProof": "fayo-1149-worker167.json",
       "state": 3,
       "basis": "研究档案待读、工作线程和逐批时点已接入。历史过期门禁及隔离风险专位已验证，待同名册自然连续竞价有实际积压时复核扫描耗时、排队与饥饿。",
-      "pressureProof": "fayo-1149-scan-pressure.json"
+      "pressureProof": "fayo-1149-scan-pressure.json",
+      "openingRunProof": "fayo-1149-intraday-108.json"
     },
     {
       "id": "SYS13",
@@ -11024,10 +11051,12 @@
     },
     {
       "id": "UI09",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-radar-receiver-recovery.json",
       "state": 1,
-      "basis": "雷达双角色原页面归档、断线草稿、异常回执、409 冲突、切日迟到与独立偏好回读。无信号日不判零命中，未发送通知。"
+      "basis": "雷达双角色原页面归档、断线草稿、异常回执、409 冲突、切日迟到与独立偏好回读。无信号日不判零命中，未发送通知。",
+      "receiverFieldsProof": "fayo-1149-receiver-fields.json",
+      "signoff": "fayo-1149-signoff-67.json"
     },
     {
       "id": "UI10",
@@ -11465,7 +11494,8 @@
       "id": "MD36",
       "signed": false,
       "state": 3,
-      "basis": "待自然盘中时效或同批报价"
+      "basis": "连续竞价有同股同源推进样本，也有超过十秒实收间距，待验证轮转和漏轮。",
+      "openingRunProof": "fayo-1149-intraday-108.json"
     },
     {
       "id": "SYS50",

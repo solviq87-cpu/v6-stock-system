@@ -413,3 +413,13 @@ test('publication coverage separates roster, primary gap and backup recovery fro
   {base10m:{...a.base10m,checkedAt:publishedAt-1}},{base10m:{...a.base10m,maxAgeMs:15000}}])
   assert.equal(display(patch),'');
 });
+
+test('actual opening receipts keep quote coverage separate from missing strategy inputs',async()=>{
+ const {batchCoverage}=await import('../public/nova/market-batch-timing.mjs');
+ const day='2026-12-22';
+ const first=require('../../docs/validation/fayo-1149-opening-108.json').published;
+ const second=require('../../docs/validation/fayo-1149-market-priority.json').receipt;
+ assert.match(batchCoverage(first,day),/初筛有效 5582 .*主源熔断 .*主备对照未判定 .*缺涨速 5582 .*字段齐备 0/);
+ assert.match(batchCoverage(second,day),/覆盖 2400 .*缺失 3182 .*未核 3182 .*缺涨速 2400/);
+ assert.doesNotMatch(batchCoverage({...second,baseInputs:first.baseInputs},day),/缺涨速/);
+});

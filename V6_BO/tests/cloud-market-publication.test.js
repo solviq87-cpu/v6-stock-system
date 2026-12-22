@@ -180,3 +180,22 @@ test('panel and scheduled reads share one completed continuous market slot witho
  h.c.marketDisplaySession=()=>({openDay:true,minute:780});
  await h.c.refreshAllStocks();assert.equal(n,3);
 });
+
+test('sweep priority only inherits covered identities from the same committed exchange roster',async t=>{
+ const h=harness(t);
+ const roster={identity:{verifiedMembership:true},codes:new Set([...h.original.map(r=>r.code),'600101']),
+  receivedAt:now-5000000,sha256:'a'.repeat(64)};
+ h.c.exchangeRoster={forDay:()=>roster};
+ h.c.supplementMarketListings=async(_,r)=>r;
+ const prior={snapshotVersion:'b'.repeat(64),stockSnapshotAt:h.S.stocksAt,rosterSha256:roster.sha256,
+  listings:{day:'2026-11-30',receivedAt:roster.receivedAt,expected:101,covered:100,missing:1}};
+ let requested;
+ h.c.em.fetchAllStocks=async o=>{requested=o.priorCovered;return rows();};
+ for(const patch of [{},{rosterSha256:'x'},{stockSnapshotAt:now},{snapshotVersion:'x'},
+  {listings:{...prior.listings,day:'2026-11-29'}}]){
+  Object.assign(h.S,{marketAcquisition:{...prior,...patch},stocks:h.original,stocksAt:prior.stockSnapshotAt,stocksVersion:prior.snapshotVersion});
+  await h.c.refreshAllStocks();
+  if(Object.keys(patch).length)assert.equal(requested,undefined);
+  else assert.deepEqual([...requested],h.original.map(r=>r.code));
+ }
+});

@@ -2761,13 +2761,22 @@ async function fetchKlineThs(code, days = 95) {
 
 // Full-market and priority reads share the same governor and physical request
 // coalescing as the legacy 60-code route. No parallel supplier starts here.
-async function collectTencentBlocks(requested,options){
+function tencentBlockOrder(requested,options){
   const focus=new Set((options.focus||[]).slice(0,220));
   // Focus symbols finish close to publication. Rotate the rest on successive
   // sweeps so that an outage does not repeatedly starve the same suffix.
   const sorted=[...requested].sort(), regular=sorted.filter(c=>!focus.has(c));
   const offset=Number.isSafeInteger(options.offset)&&options.offset>=0?options.offset%Math.max(1,regular.length):0;
-  const todo=[...regular.slice(offset),...regular.slice(0,offset),...sorted.filter(c=>focus.has(c))];
+  let order=[...regular.slice(offset),...regular.slice(0,offset)];
+  // Same roster, one round only. A truncated sweep must not repeatedly
+  // serve the overlapping prefix. Never carry prices or change focus order.
+  const prior=options.priorCovered;
+  if(options.incremental&&!options.monitor&&prior?.size)
+    order=[...order.filter(c=>!prior.has(c)),...order.filter(c=>prior.has(c))];
+  return order.concat(sorted.filter(c=>focus.has(c)));
+}
+async function collectTencentBlocks(requested,options){
+  const todo=tencentBlockOrder(requested,options);
   const chosen=new Map();
   let limit=options.monitor?220:600,consecutive=0,completed=0,lastError;
   const sparse=[],trace=options.monitor?options.trace:null;
@@ -3372,7 +3381,7 @@ function readDailyReview(code,now) {
   return r;
 }
 
-module.exports = { get, delay, pool, fetchThsCloseHead, stageDailyReview, readDailyReview, classifyNetErr, fetchAllStocks, fetchAllStocksEM, fetchKlineEM, fetchKlineTx, fetchKlineThs, guardDayRow, rebuildDayRow, appendDayRow, dayGuardStats, thsKlineDown, fetchKlineBulk, emKlineDown, fetchSectorFlow, fetchZTPool, fetchZTPoolThs, fetchZTPoolLatestDay, fetchDTCount, thsHighDays, fetchKline, fetchBatchSnapshot, fetchFundFlowDays, fetchBatchFlowEM, flowBalance, fetchGlobal, fetchIdxRt, fetchBatchSnapshotTx, fetchExtQuotes, fetchSinaSectors, fetchSinaSectorStocks, fetchBoardStocks, fetchStockBoards, fetchThsActive, fetchThsActiveBatch, readThsActiveObservation, fetchLhb, judgeWhale, fetchZtReason, WHALE_KEYS, dedup, inflightSize, backoffStats, fetchAuctionTicks, parseTxAuctionMinute, fetchIndustryAll };
+module.exports = { get, delay, pool, tencentBlockOrder, fetchThsCloseHead, stageDailyReview, readDailyReview, classifyNetErr, fetchAllStocks, fetchAllStocksEM, fetchKlineEM, fetchKlineTx, fetchKlineThs, guardDayRow, rebuildDayRow, appendDayRow, dayGuardStats, thsKlineDown, fetchKlineBulk, emKlineDown, fetchSectorFlow, fetchZTPool, fetchZTPoolThs, fetchZTPoolLatestDay, fetchDTCount, thsHighDays, fetchKline, fetchBatchSnapshot, fetchFundFlowDays, fetchBatchFlowEM, flowBalance, fetchGlobal, fetchIdxRt, fetchBatchSnapshotTx, fetchExtQuotes, fetchSinaSectors, fetchSinaSectorStocks, fetchBoardStocks, fetchStockBoards, fetchThsActive, fetchThsActiveBatch, readThsActiveObservation, fetchLhb, judgeWhale, fetchZtReason, WHALE_KEYS, dedup, inflightSize, backoffStats, fetchAuctionTicks, parseTxAuctionMinute, fetchIndustryAll };
 
 module.exports.setProviderCalendar = setProviderCalendar;
 module.exports.requestQuoteBytes = requestQuoteBytes;

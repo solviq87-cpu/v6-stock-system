@@ -4681,6 +4681,14 @@ function marketSnapshotRuntime() {
           if(meta?.provider==='tencent'&&meta.outcome==='restricted')supplementBlocked=true;
           return work.onBatch(batch,meta);
         }};
+      const prior=S.marketAcquisition,listing=prior?.listings;
+      if(roster?.identity?.verifiedMembership===true&&listing?.missing>0&&listing.day===day&&
+         prior.rosterSha256===roster.sha256&&listing.receivedAt===roster.receivedAt&&
+         listing.expected===roster.codes.size&&listing.covered+listing.missing===listing.expected&&
+         prior.snapshotVersion===S.stocksVersion&&prior.stockSnapshotAt===S.stocksAt&&Array.isArray(S.stocks)){
+        const covered=new Set(S.stocks.map(r=>r.code).filter(c=>roster.codes.has(c)));
+        if(covered.size===listing.covered)options.priorCovered=covered;
+      }
       offset=(offset+600)%Math.max(1,roster?.codes?.size||6000);
       const rows=await em.fetchAllStocks(options);
       await work.finish();

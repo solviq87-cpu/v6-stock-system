@@ -415,6 +415,8 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                 sample={k:acquisition[k] for k in ('snapshotVersion','rosterSha256','startedAt','stockSnapshotAt',
                     'publishedAt','listings','captureSession','base10m','rosterQuality','sourceComparison','cadence',
                     'primarySkipped','baseInputs','previousContinuous') if k in acquisition}
+                sample['batches']=[{k:t.get(k) for k in ('provider','requested','returned','outcome',
+                    'startedAt','attemptEndedAt','strategyReadAt','completedAt')} for t in acquisition.get('batchTimings',[]) if isinstance(t,dict)]
                 samples.append(dict(sample,at=clock(),market={k:market.get(k) for k in ('day','openDay','trading')}))
             if checkpoint and (not result.get('checkpointAt') or clock()-result['checkpointAt']>=30000):
                 result['checkpointAt']=clock()

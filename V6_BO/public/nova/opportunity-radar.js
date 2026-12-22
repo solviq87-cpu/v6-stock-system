@@ -96,7 +96,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
  const disclosure=preview?h('details',{class:'fy-details fy-radar-preview',open:true},summary,content):null;let chosen=false,hadPlans=null;summary.addEventListener('click',()=>{chosen=true;});
  const host=h('section',{class:'fy-panel fy-section fy-opportunity-radar','aria-label':'盘中新机会','data-opportunity-radar':true},
   h('header',{},h('h2',{},'实时机会雷达'),button('查看全部盘中记录',()=>ctx.navigate('opportunities','intraday'),'quiet')),counts,disclosure||content);
- let saving=false,loadingHistory=false,historyRequest=0,preferenceDraft=false,draftRevision=null,historyData=null,syncArchiveDay;
+ let receiverUnavailable=false,saving=false,loadingHistory=false,historyRequest=0,preferenceDraft=false,draftRevision=null,historyData=null,syncArchiveDay;
 
  const archiveView=()=>!!historyData||ctx.state?.opportunityRadar?.day!==marketDay(Date.now());
  const historyDate=h('input',{type:'date','aria-label':'雷达历史日期'});
@@ -122,9 +122,10 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
   try{
    const reply=await ctx.api(receiverUrl(day),{signal:ctx.signal});
    if(ticket!==historyRequest||ctx.signal?.aborted)return;
+   if(reply?.result?.receiver?.status==='unavailable')receiverUnavailable=true;
    const result=checkedRadarResult(reply,day);
    if(!result)throw Error('归档日期、记录或接收设置无法核对。');
-   historyData=result;remember();receipt.textContent='';syncArchiveDay?.();return true;
+   receiverUnavailable=false;historyData=result;remember();receipt.textContent='';syncArchiveDay?.();return true;
   }catch(e){if(ticket===historyRequest&&!ctx.signal?.aborted){
     historyDate.value=historyData?.day||'';remember();
     receipt.textContent=day+' 查询失败，仍显示 '+(historyData?.day||ctx.state?.opportunityRadar?.day||'原快照')+' · '+e.message;
@@ -132,7 +133,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
   finally{if(ticket===historyRequest){loadingHistory=false;paint();}}
  }
  async function update(payload){
-  if(ctx.readOnlyPreview||saving||loadingHistory||ctx.signal?.aborted)return;
+  if(receiverUnavailable||ctx.readOnlyPreview||saving||loadingHistory||ctx.signal?.aborted)return;
   const day=historyData?.day,ticket=historyRequest;
   const base=historyData||ctx.state?.opportunityRadar;
   const applies=()=>ticket===historyRequest&&!ctx.signal?.aborted;
@@ -146,6 +147,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
    const confirmed=result=>payload.action!=='read'||confirmsRadarRead(result,payload.items);
    const result=checkedRadarResult(reply,base.day);
    if(!confirmed(result))throw Error('已读回执与原信号版本不符，请重新读取。');
+   if(reply?.result?.receiver?.status==='unavailable')receiverUnavailable=true;
    const saved=result?.receiver;
    if(!saved||saved.revision!==revision+1||
       Object.entries({...base.receiver.preferences,...payload.preferences}).some(([key,value])=>saved.preferences[key]!==value)||
@@ -153,6 +155,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
     throw Error('保存回执与提交内容不一致，请重新读取。');
    const fresh=await ctx.api(receiverUrl(day),{signal:ctx.signal,timeoutMs:15000});
    if(!applies())return;
+   if(fresh?.result?.receiver?.status==='unavailable')receiverUnavailable=true;
    const checked=checkedRadarResult(fresh,base.day);
    const matches=r=>validReceiver(r)&&r.revision===saved.revision&&JSON.stringify(r.focus)===JSON.stringify(saved.focus)&&
       Object.keys(saved.preferences).every(key=>r.preferences[key]===saved.preferences[key]);
@@ -199,11 +202,12 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
     if(ticket===historyRequest){loadingHistory=false;paint();}
    }
   }
-  preferenceDraft=false;draftRevision=null;receipt.textContent='已重新读取提醒设置。';paint();
+  receiverUnavailable=false;preferenceDraft=false;draftRevision=null;receipt.textContent='已重新读取提醒设置。';paint();
  },'quiet');
  const receiverState=h('p',{class:'fy-muted','data-radar-settings':''});
  content.append(receiverState);
- const preference=h('details',{class:'fy-details'},h('summary',{},'提醒方式'),
+ const receiverFocus=h('p',{class:'fy-muted','data-receiver-focus':''});
+ const preference=h('details',{class:'fy-details'},h('summary',{},'提醒方式'),receiverFocus,
   h('div',{class:'fy-inline'},h('label',{},popup,'页面提示'),h('label',{},sound,'声音'),h('label',{},desktop,'浏览器通知'),minimum),
   savePreference,reread,h('p',{class:'fy-muted'},'声音和系统通知须当前设备许可；网页关闭后的手机通知沿原飞书后台，受理不代表送达。'));
  for(const field of [popup,sound,desktop,minimum])field.addEventListener('input',()=>{if(!preferenceDraft)draftRevision=(historyData||ctx.state?.opportunityRadar)?.receiver?.revision;preferenceDraft=true;});
@@ -305,12 +309,14 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
   const counted=Array.isArray(radar?.items)&&!radar.error&&
    (all.length>0?radar.status==='observed':radar.status==='valid-empty');
   counts.textContent=(radar?.day?radar.day+' · ':'')+(liveDay?'当前有效观察 '+(counted?active:'待核验'):historyData?'历史查档，不作实时判断':'当日雷达待核验，仅显示原日期快照')+' · 已归档 '+(counted?all.length:'待核验')+' · 未读 '+(radar?.system?.unreadCount??'待核验');
-  const writable=validReceiver(radar?.receiver);
+  const unavailable=receiverUnavailable||radar?.receiver?.status==='unavailable';
+  const writable=!unavailable&&validReceiver(radar?.receiver);
   const identity=ctx.role==='edit'?'编辑':ctx.role==='view'?'观看':'身份待核';
   const channels=writable?['popup','sound','desktop'].map((k,i)=>['页面','声音','浏览器'][i]+(radar.receiver.preferences[k]?'开':'关')).join('、'):'';
   receiverState.textContent=identity+' · 雷达接收设置 · '+(writable?channels+' · 最低优先级 '+radar.receiver.preferences.minimumPriority+
-   ' · 版本 '+radar.receiver.revision+' · 雷达关注 '+radar.receiver.focus.length+' 只':'待核对')+
+   ' · 设置可用 · 版本 '+radar.receiver.revision+' · 雷达关注 '+radar.receiver.focus.length+' 只':unavailable?'不可用，请重新读取':'待核对')+
    '。雷达关注与自选价格条件分别保存。'+(ctx.role==='edit'?'':'自选条件仅编辑可读。');
+  receiverFocus.textContent=writable?'本身份雷达关注代码 · '+(radar.receiver.focus.join('、')||'暂无'):'本身份雷达关注代码待核对';
   for(const field of [popup,sound,desktop,minimum,savePreference])field.disabled=!writable||saving||loadingHistory||!!ctx.readOnlyPreview;
   reread.disabled=saving||loadingHistory||!!ctx.readOnlyPreview;
   if(!preferenceDraft&&writable){const p=radar.receiver.preferences;popup.checked=p.popup;sound.checked=p.sound;desktop.checked=p.desktop;minimum.value=String(p.minimumPriority);}
