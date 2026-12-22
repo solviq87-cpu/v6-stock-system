@@ -828,9 +828,22 @@ function showGate(message='') {
      const body=settingUp?{password:password.value,role:'edit',...(setupToken.value?{setupToken:setupToken.value}:{})}:
        {password:password.value,role:mode.value,fp,name:name.value||'绯曜设备',...(grant?{otpToken:grant}:{})};
      status.textContent='正在验证…';
-     const r=await api(path,{method:'POST',body,signal});
-     if(!active())return;
-     password.value=setupToken.value='';await loginResult(r);
+     try{
+       const r=await api(path,{method:'POST',body,signal});
+       if(!active())return;
+       password.value=setupToken.value='';await loginResult(r);
+     }catch(error){
+       if(!settingUp||!active())throw error;
+       // A lost setup response can follow a committed write. Never replay credentials.
+       password.value=setupToken.value='';
+       let latest;
+       try{latest=verifyAccess('/api/lock/status',{},await api('/api/lock/status',{signal}));}
+       catch{throw error;}
+       if(!active())return;
+       if(!latest.hasPassword)throw error;
+       authInfo=latest;
+       showGate('服务器已有访问口令，请重新登录以核验身份。');
+     }
    });
  }},field('访问口令',password),settingUp&&field('初始化凭证（按部署要求填写）',setupToken),field('这台设备的名称',name),field('身份',mode),submit,trust);
  const redeem=button('兑换并登录',()=>withGate(async()=>{

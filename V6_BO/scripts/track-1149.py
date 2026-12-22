@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-85.json': '3e42db31e32f1466dd19e00eb007c0d2f1ab0b6996424bf427b817e72ec1db80',
     'fayo-1149-signoff-84.json': '35a5442874717639c5f7bbc36d04421549187c036acfee3a7d0a3dab4a494d3d',
     'fayo-1149-signoff-83.json': '36430a117e27123780dd9041d99a1deb5ec0c6d0dd27095a08b236c603eaa4a5',
     'fayo-1149-signoff-82.json': 'd71ee54943948cc905277fe26cd7cd3b8b911722ebd109f26ce5a8c809c7e7ec',
@@ -4624,6 +4625,28 @@ def build():
             item.update(state=1,basis=signed84[key]['finding'],proof=channel_file if key=='RT094' else short_file)
         if key in ('FN008','FD117','FD118','FD119','FD120','FD121','FD122','FD123'):
             item['retainedShortlineProof']=short_file
+    gate_file,gate85=receipt('gate-recovery')
+    probe_file,probe85=receipt('probe-recovery')
+    require(gate85['localOnly'] and not gate85['realDelivery'] and
+            gate85['views']==[dict(setupWidth=w,setupWrites=1,relogin='edit',pendingWidth=v,withheldOnFault=True,
+                retryRole='view',consumedAfterRestart=True,notifications=0) for w,v in [(1440,390),(390,1440)]],
+            '初始设置丢包或设备批准恢复证据变化')
+    require(probe85['localOnly'] and not probe85['realDelivery'] and
+            [r['width'] for r in probe85['views']]==[1440,390] and
+            all(r['cancelledBeforeTransport'] and r['restartPreserved'] and r['localAttempts']==3 and
+                [(v['status'],v['logged'],v['shown']) for v in r['results']]==[
+                    ('rejected','rejected','网关已拒绝'),('accepted','accepted','设备接收待确认'),
+                    ('unknown','unknown','勿重复发送')] for r in probe85['views']),
+            '私密自检拒绝、回读及不确定状态不符')
+    _,batch85=receipt('signoff-85')
+    decisions85={r['id']:r['finding'] for r in batch85['items']}
+    for item in result:
+        key=item['id']
+        if key=='RT103':
+            require(item['state']==2,'原私密自检路由状态变化')
+            item.update(state=1,proof=probe_file,basis=decisions85[key])
+        elif key in ('FN070','FN072'):
+            item.update(gateRecoveryProof=gate_file,basis=decisions85[key])
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())

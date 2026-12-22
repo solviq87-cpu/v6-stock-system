@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 905,
+  "signed": 908,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-85.json": "3e42db31e32f1466dd19e00eb007c0d2f1ab0b6996424bf427b817e72ec1db80",
     "fayo-1149-signoff-84.json": "35a5442874717639c5f7bbc36d04421549187c036acfee3a7d0a3dab4a494d3d",
     "fayo-1149-signoff-83.json": "36430a117e27123780dd9041d99a1deb5ec0c6d0dd27095a08b236c603eaa4a5",
     "fayo-1149-signoff-82.json": "d71ee54943948cc905277fe26cd7cd3b8b911722ebd109f26ce5a8c809c7e7ec",
@@ -89,9 +90,9 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 905,
-    "候选完成": 77,
-    "已完成开发、等待集成": 122,
+    "正式签收": 908,
+    "候选完成": 75,
+    "已完成开发、等待集成": 121,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 75,
     "外部条件阻断": 42
@@ -118,8 +119,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 982,
-    "已完成开发、等待集成": 122,
+    "已完成开发及验证": 983,
+    "已完成开发、等待集成": 121,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 75,
     "外部条件阻断": 42
@@ -324,7 +325,6 @@
         "C07",
         "C11",
         "C25",
-        "RT103",
         "SYS14",
         "SYS23",
         "SYS24",
@@ -688,7 +688,7 @@
       ]
     }
   },
-  "candidateVerified": 77,
+  "candidateVerified": 75,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -4884,10 +4884,12 @@
     },
     {
       "id": "FN070",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access-workflow.json",
       "state": 1,
-      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递"
+      "basis": "两宽独立首次设置。原初始化凭证缺失被拒，合法配置成功但响应丢失，页面回查后清除输入，未保存登录态，无重复设置。重新登录核验编辑身份。",
+      "gateRecoveryProof": "fayo-1149-gate-recovery.json",
+      "signoff": "fayo-1149-signoff-85.json"
     },
     {
       "id": "FN071",
@@ -4899,10 +4901,12 @@
     },
     {
       "id": "FN072",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access-workflow.json",
       "state": 1,
-      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递"
+      "basis": "两宽申请端实测批准后落盘失败，原申请暂不发令牌，恢复后同一申请只取得查看权限。再次领取及重启后重放失效。结合拒绝、并发申请及撤权证据。",
+      "gateRecoveryProof": "fayo-1149-gate-recovery.json",
+      "signoff": "fayo-1149-signoff-85.json"
     },
     {
       "id": "FN073",
@@ -9567,10 +9571,12 @@
     },
     {
       "id": "RT103",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-cross-session.json",
-      "state": 2,
-      "basis": "私密自检互斥与授权复查，隔离六类拒绝无发送，待集成核对原始回执及重试恢复"
+      "state": 1,
+      "basis": "双宽通道设置原自检按钮取消零请求，确认后网关拒绝、人工重试受理和断连未知分别与原流水核对。未知不重推，重启回读相同。六类拒绝无副作用。",
+      "proof": "fayo-1149-probe-recovery.json",
+      "signoff": "fayo-1149-signoff-85.json"
     },
     {
       "id": "RT104",

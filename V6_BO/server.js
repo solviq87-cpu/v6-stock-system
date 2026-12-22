@@ -28819,7 +28819,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       //    （一个人拿到、另一个人照着同一个链接也能拿到）。内存与磁盘必须一起变，要不就都不变。
       if (!saveAccess()) {
         bag[id] = it;
-        return json(res, { ok: false, state: 'gone', error: '取走令牌没能写入 access.json（本次未生效，请重试一次）；若反复失败多为磁盘只读或空间不足。' });
+        return json(res, { ok: false, state: 'pending', code: 'APPROVAL_SAVE_RETRY', error: '设备授权暂未保存，正在重试。' });
       }
       return json(res, { ok: true, state: 'allowed', token: tok, role: 'view' });
     }
