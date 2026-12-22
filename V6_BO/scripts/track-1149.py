@@ -40,6 +40,7 @@ SIGNOFFS = {
     'fayo-1149-signoff-100.json': 'a2c541f12a8ea142d334f4525804b73a46e4b64da7abdd72b630b5c77a3989fa',
     'fayo-1149-signoff-101.json': '05d1a647153064ded02c2e1c8fd7e1473d4d2f25f2beab409b0a3bcd28c6162b',
     'fayo-1149-signoff-102.json': 'e6bf90ee37a0a8a159915c8fb4dbaa8ce5ea2c66be3c9d08141219ab78ec8672',
+    'fayo-1149-signoff-103.json': 'dcbe4a2cc71d6b66eaa326f4cb963a5183ec98103110c559a2bf0cce8220b397',
     'fayo-1149-signoff-91.json': '001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17',
     'fayo-1149-signoff-87.json': 'a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245',
     'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
@@ -6721,6 +6722,22 @@ def build():
     for item in result:
         if item['id']=='FLOW06':
             item.update(basis=batch102['items'][0]['finding'],holdingNewsProof=chain_file)
+    zero_file,zero=receipt('daily-zero')
+    _,batch103=receipt('signoff-103')
+    expected=['2023-06-16','2023-06-19','2023-06-20','2023-06-21']
+    require(zero['sourceKey']=='CN:SSE:688065' and zero['code']=='688065' and zero['amountMethod']=='reported'
+            and zero['sourceSHA256']=='95601e2f1f5b62595a80e735a52da3a64c7446ebe7f8c984e3394b96f90e4778'
+            and zero['amountUnit']=='CNY' and zero['notifications']==0 and zero['anchorFactor']==1.416401
+            and [r['date'] for r in zero['sample'] if r['tradeStatus']==r['amount']==r['reportedVolumeShares']==0]==expected
+            and [r['amount'] for r in zero['sample'] if r['amount']>0]==[19589785.99,510513312.35]
+            and [(v['width'],v['role']) for v in zero['views']]==[(1440,'edit'),(390,'view')]
+            and len({v['checked'] for v in zero['views']})==1
+            and all(v['points']==82 and [p[0] for p in v['zeroReadouts']]==expected and
+                    all(p[1]=='0 股（原报）' and p[2].endswith('供应商成交额 0 元') for p in v['zeroReadouts'])
+                    for v in zero['views']),'日线成交额原始零值或页面对应关系异常')
+    for item in result:
+        if item['id']=='FD025':
+            item.update(basis=batch103['items'][0]['finding'],zeroAmountProof=zero_file)
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

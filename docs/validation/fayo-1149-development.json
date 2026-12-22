@@ -1,7 +1,7 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 940,
+  "signed": 941,
   "total": 1229,
   "signoffBatches": {
     "fayo-1149-signoff-90.json": "69bb3036a176dbaa3ca11801696c8d6c6bfd004c3f39613f95a15004517d8e66",
@@ -16,6 +16,7 @@
     "fayo-1149-signoff-100.json": "a2c541f12a8ea142d334f4525804b73a46e4b64da7abdd72b630b5c77a3989fa",
     "fayo-1149-signoff-101.json": "05d1a647153064ded02c2e1c8fd7e1473d4d2f25f2beab409b0a3bcd28c6162b",
     "fayo-1149-signoff-102.json": "e6bf90ee37a0a8a159915c8fb4dbaa8ce5ea2c66be3c9d08141219ab78ec8672",
+    "fayo-1149-signoff-103.json": "dcbe4a2cc71d6b66eaa326f4cb963a5183ec98103110c559a2bf0cce8220b397",
     "fayo-1149-signoff-91.json": "001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17",
     "fayo-1149-signoff-87.json": "a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245",
     "fayo-1149-signoff-86.json": "8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b",
@@ -105,8 +106,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 940,
-    "候选完成": 49,
+    "正式签收": 941,
+    "候选完成": 48,
     "已完成开发、等待集成": 122,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 68,
@@ -676,7 +677,7 @@
       ]
     }
   },
-  "candidateVerified": 49,
+  "candidateVerified": 48,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -5653,13 +5654,13 @@
     },
     {
       "id": "FD025",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-delta.json",
       "fields": {
         "C06": "ok"
       },
       "state": 1,
-      "basis": "已核带身份原始同花顺 140 根实报额、腾讯估算分列。仍缺有证券标识的真实零成交额，故障对照不替代。",
+      "basis": "凯赛生物 CN:SSE:688065 的 82 根真实日线逐根核对，2023 年 6 月 16、19、20、21 日四条档案量额同为零且原状态 0，双宽原页均为原报 0 股、供应商成交额 0 元。对照 6 月 15、26 日非零实报和此前估算、缺值分支。",
       "closeOrderProof": [
         "fayo-1149-close-order.json",
         "fayo-1149-close-order-pages.json"
@@ -5667,7 +5668,9 @@
       "dailyPageProof": [
         "fayo-1149-daily-cursor.json",
         "fayo-1149-daily-rejections.json"
-      ]
+      ],
+      "zeroAmountProof": "fayo-1149-daily-zero.json",
+      "signoff": "fayo-1149-signoff-103.json"
     },
     {
       "id": "FD026",

@@ -106,6 +106,11 @@ def verify(browser,base,password,root):
                 assert date==bar['date'] and volume==str(bar['volumeShares'])+' 股（原报）'
                 assert ('收盘价乘量估算成交额' if code=='688008' else '供应商成交额') in amount
                 assert abs(float(amount.split()[-2])-bar['amount'])<.00001
+            zero=[point for point,bar in zip(points,rows,strict=True) if bar['amount']==0]
+            if zero:
+                assert all(bar['volumeShares']==0 and bar['amountYuan']==0 and bar['amountStatus']=='reported'
+                           for bar in rows if bar['amount']==0)
+                proof['zeroReadouts']=zero
             proof.update(last=label.inner_text(),points=len(points),firstBar=points[0],lastBar=points[-1],
                          checked=hashlib.sha256(json.dumps(points).encode()).hexdigest())
             views.append(proof)
