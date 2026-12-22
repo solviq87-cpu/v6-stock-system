@@ -561,3 +561,34 @@ function investmentAssistantHistory(ctx,ui){
       '已核验的近期记录为 0 条。可查询已保存区间。';
   }};
 }
+
+// Both push cards compare the same public projection. Never copy channel credentials.
+export function pushPolicySnapshot(data){
+  const {revision,writable,preferences:a}=config(data);
+  const settings={},ranges={},lines=[];
+  const flag=v=>v?'开':'关';
+  for(const key of ['auctionPreview','quietStart','quietEnd','viewIdleHours','digestSilent']){
+    const s=data.cfgSet?.[key],v=s?.value;
+    if(!s?.label||!(key==='viewIdleHours'?count(v):key.startsWith('quiet')?time(v):typeof v==='boolean'))
+      throw Error('服务端开关不完整');
+    settings[key]=v;
+    lines.push(s.label+' '+(typeof v==='boolean'?flag(v):v));
+  }
+  const labels={probThreshold:'概率推送线',pushMinProb:'推送概率下限',pushMinProbPre:'预推送概率下限',
+    simGate:'相似度',bigMoneyPct:'大单比例',activePctThreshold:'活跃比例',pushMaxPerDay:'每日推送上限',
+    pushDailyMsgs:'每日消息上限',pushMaxPerCode:'单股每日上限',pushCooldownMin:'推送冷却'};
+  for(const [key,label] of Object.entries(labels)){
+    const {cur,using,min,max,bad,hint}=data.cfgRange?.[key]||{};
+    if(![using,min,max].every(Number.isFinite)||using<min||using>max||typeof hint!=='string'||
+       !(bad===''?cur===using:bad==='unset'?cur===null:bad==='bad'&&(cur===null||Number.isFinite(cur))))
+      throw Error('服务端范围不完整');
+    ranges[key]={cur,using,min,max,bad,hint};
+    lines.push(label+' '+(bad==='unset'?'未设，':bad==='bad'?'原值异常，':'')+'生效 '+using+' ['+min+'–'+max+'] '+hint);
+  }
+  const q=a.quietHours;
+  const summary='版本 '+revision+' · '+(writable?'可写':'只读');
+  const details=['普通提醒 '+flag(a.enabled)+' · '+a.minimumPriority+' · 每日 '+a.maxOrdinaryPerDay+
+    ' 条（0 关闭普通提醒） · 冷却 '+a.cooldownMinutes+' 分钟',
+    '助理静默 '+flag(q.enabled)+' '+q.start+'–'+q.end,'服务端设置（保存偏好同步每日消息上限、推送冷却和静默时段）',...lines].join('\n');
+  return {revision,writable,preferences:a,settings,ranges,summary,details};
+}

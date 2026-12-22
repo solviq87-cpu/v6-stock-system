@@ -1201,6 +1201,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
           <div class="sf-cell"><div class="lb">自动推送 · 风险</div><div class="vl">风险触发（不受静默与上限限制）</div></div>
         </div>
 
+        <details data-policy="07" hidden><summary></summary><div class="small muted" style="white-space:pre-line;overflow-wrap:anywhere"></div></details>
         <form id="prefForm">
           <div class="form-row">
             <div class="field"><label for="prefLevel">推送等级</label>
@@ -1213,7 +1214,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
               </select></div>
           </div>
           <div class="form-row">
-            <div class="field"><label for="prefCap">每日上限（条，风险触发不计）</label>
+            <div class="field"><label for="prefCap">普通提醒每日上限（0 关闭，风险触发不计）</label>
               <input class="input num" id="prefCap" type="number" min="0" max="200" required></div>
             <div class="field"><label for="prefDigest">合并摘要</label>
               <select class="input" id="prefDigest">
@@ -1250,8 +1251,9 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
             <dt>公共通道</dt><dd>已绑定 <span class="demo-inline">演示</span> · 仅明确 public 才进</dd>
             <dt>变更通道</dt><dd>需旧密码或验证码</dd>
             <dt>新机器人确认</dt><dd>先发 5 分钟确认码</dd>
-            <dt>今日已发 / 每日上限</dt><dd id="capUsage">未知</dd>
+            <dt>今日外发与普通提醒上限</dt><dd id="capUsage">未知</dd>
           </dl>
+        <details data-policy="25" hidden><summary></summary><div class="small muted" style="white-space:pre-line;overflow-wrap:anywhere"></div></details>
           <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
             <button class="btn small danger" id="testPush">测试推送（真实系统为实发 · 原型模拟）</button>
             <button class="btn small" id="changeChannel">变更通道</button>
@@ -2177,13 +2179,14 @@ window.TIANSHU_CLUES = [
       message: what + " 未接通：后端路径待与仓库核对（endpoints 未填），不回退演示数据" });
   }
   var sessionPromise=null,marginDisclosure,nativeMarket,marketEvidence,matchedCloseMarket,closeGapFacts,mountClosePool,mountFourteen;
-  var closeStock,receiptOk,watchContract,declarationTerms,declarationValuation,declaredBookForReview;
+  var pushPolicySnapshot,closeStock,receiptOk,watchContract,declarationTerms,declarationValuation,declaredBookForReview;
   var paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,projectSectorFlows,turnoverDetails;
   async function prepareMarket(){
     if(CFG.mode!=="live")return;
     // Pure projections from the original Nova product. No legacy controller or secondary poller.
     ({receiptOk}=await import("/nova/muse-wiring-state.mjs"));
     ({declarationTerms,declarationValuation,declaredBookForReview}=await import("/nova/account-readout.mjs"));
+    ({pushPolicySnapshot}=await import("/nova/investment-assistant-view.mjs"));
     watchContract=await import("/nova/account-write.mjs");
     closeStock=await import("/nova/stock-close-binding.mjs");
     paperBalances=(await import("/nova/paper-card-check.mjs")).balances;
@@ -3533,13 +3536,11 @@ window.TIANSHU_CLUES = [
       ]).then(function(r){
         if(r[0].status==="error")return r[0];
         var d=r[0].data;
-        if(!Number.isSafeInteger(d?.revision)||d.revision<0||typeof d.investmentAssistant?.enabled!=="boolean"||
-           !Number.isSafeInteger(d.investmentAssistant.maxOrdinaryPerDay)||!Number.isSafeInteger(d.investmentAssistant.cooldownMinutes)||
-           typeof d.investmentAssistant.quietHours?.enabled!=="boolean"||!/^P[0-3]$/.test(d.investmentAssistant.minimumPriority))
-          return envelope(null,"error",{code:"SHAPE_TODO",
-          message:"pushPrefs() 已连通但无 investmentAssistant 偏好，暂不渲染"});
+        var policy;
+        try{policy=pushPolicySnapshot(d)}
+        catch{return envelope(null,"error",{code:"SHAPE_TODO",message:"偏好或服务端配置不完整，请重新读取。"})}
         CFG._cfgRevision=d.revision;
-        var a=d.investmentAssistant,q=a.quietHours||{};
+        var a=policy.preferences,q=a.quietHours;
         var muted={},watchView=r[2].status==="error"?null:projectWatches(r[2].data);
         if(r[1].status!=="error")arr(r[1].data.items||r[1].data.holdings).forEach(function(h){
           if(h?.muted===true){var i=regStock(h,"持仓");if(i>=0)muted[i]=true}});
@@ -3552,7 +3553,7 @@ window.TIANSHU_CLUES = [
             digest:a.cooldownMinutes===0?"逐条发送":a.cooldownMinutes===60?"整点合并摘要":
               "冷却 "+a.cooldownMinutes+" 分钟合并",
             channel:"按通道路由设置"},
-          assistant:a,revision:d.revision,writable:d.writable===true,
+          policy,assistant:a,revision:d.revision,writable:d.writable===true,
           muted:muted,starred:watchView?.starred,selfSubs:watchView?.selfSubs,watchLimit:watchView?.limit,
           feishu:feishu,assistantState:r[4].status!=="error"?r[4].data:null,
           note:"investmentAssistant 真实偏好"+
@@ -3765,11 +3766,17 @@ window.TIANSHU_CLUES = [
       if(!Object.keys(ia).length)return invalid();
       var saved=await livePost(CFG.endpoints.config,{investmentAssistant:ia,expectedRevision:revision},"savePushPrefs()");
       if(saved.status==="error")return saved;
-      if(saved.data?.revision!==revision+1||!Object.entries(ia).every(function(pair){
+      var receipt;
+      try{receipt=pushPolicySnapshot(saved.data)}catch{}
+      var a=receipt?.preferences,q=a?.quietHours;
+      if(!receipt?.writable||receipt.revision!==revision+1||
+        receipt.ranges.pushDailyMsgs.using!==a.maxOrdinaryPerDay||receipt.ranges.pushCooldownMin.using!==a.cooldownMinutes||
+        receipt.settings.quietStart!==q.start||receipt.settings.quietEnd!==(q.enabled?q.end:q.start)||
+        !Object.entries(ia).every(function(pair){
         var actual=saved.data.investmentAssistant?.[pair[0]],value=pair[1];
         return pair[0]==="quietHours"?Object.keys(value).every(k=>actual?.[k]===value[k]):actual===value;
       }))return envelope(null,"error",{code:"UNCONFIRMED",message:"保存回执不一致，请重新读取后核对。"});
-      return saved;
+      return {...saved,policy:receipt};
     },
     setException: function(index, kind, on, revision){
       if (CFG.mode !== "live") {
@@ -5876,7 +5883,7 @@ async function saveDisplayedPrefs(patch){
     initPrefForm();renderPrefState();
     if(result.status==="error")return result;
     if(!_pp.prefs||_pp.revision!==result.data.revision||
-        JSON.stringify(_pp.assistant)!==JSON.stringify(result.data.investmentAssistant))
+        JSON.stringify(_pp.policy)!==JSON.stringify(result.policy))
       return {status:"error",error:{message:"保存后设置已变化或回读失败，请核对当前设置。"}};
     return result;
   }finally{prefSaving=false;}
@@ -5885,6 +5892,12 @@ function prefUnavailable(){
   return isLive()&&(!editorMenu()||!_pp.prefs||_pp.writable!==true);
 }
 function renderPrefState(){
+  document.querySelectorAll("[data-policy]").forEach(function(node){
+    var policy=isLive()&&editorMenu()&&_pp.policy;
+    node.hidden=!policy;
+    node.querySelector("summary").textContent=policy?"设置明细 · "+policy.summary:"";
+    node.querySelector("div").textContent=policy?policy.details:"";
+  });
   if(isLive()&&(!editorMenu()||!_pp.prefs)){
     $("#prefStamp").textContent=editorMenu()?"设置未读取":"仅编辑可见";
     $("#prefStamp").className="stamp";
@@ -5897,7 +5910,9 @@ function renderPrefState(){
   $("#prefStateText").textContent=pushPrefs.on?
     "普通通知偏好已开启，实际发送取决于通道、静默和风控设置。":
     "普通通知偏好已关闭，独立风险和安全通知按原规则执行。";
-  $("#capUsage").textContent=(TIANSHU_CONFIG.mode==="live"?((BOOT_PUSHLOG.sentToday!=null?BOOT_PUSHLOG.sentToday:"未知")+" / "):"演示 6 / ")+pushPrefs.cap;
+  var sent=BOOT_PUSHLOG.sentToday;
+  $("#capUsage").textContent=isLive()?"今日外发 "+(Number.isSafeInteger(sent)&&sent>=0?sent:"未知")+
+    "（含结果未知） · 普通提醒 "+(pushPrefs.cap===0?"额度 0，已关闭":"上限 "+pushPrefs.cap+" 条/天"):"演示 6 / "+pushPrefs.cap;
 }
 $("#prefOn").addEventListener("change",async function(){
   if(prefUnavailable()){this.checked=!!pushPrefs.on;return;}
@@ -5919,7 +5934,7 @@ $("#prefForm").addEventListener("submit",async function(e){
     Object.keys(next).forEach(k=>{if(next[k]===pushPrefs[k])delete next[k]});
     if(!Object.keys(next).length){toast("设置未变化");return}
   }
-  if(TIANSHU_CONFIG.mode==="live"&&!window.confirm("保存推送偏好到 investmentAssistant（等级/静默/上限/冷却）？"))return;
+  if(TIANSHU_CONFIG.mode==="live"&&!window.confirm("保存推送偏好？同时同步服务端每日消息上限、推送冷却和静默时段。上限 0 会关闭助理普通提醒，其他模块的每日消息总额将不限，仍受各自规则约束。"))return;
   var env=await saveDisplayedPrefs(next);
   if(env.status==="error"){toast(env.error.message);return}
   if(!isLive())Object.assign(pushPrefs,next);

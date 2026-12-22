@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 744,
+  "signed": 754,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-60.json": "6392273a5c47612361dd61087e108079b1bd23bc57d3117b91b452c7e5277f1a",
     "fayo-1149-signoff-59.json": "5902acac9ea236d688dd4be3d00f9e5c480c5952aa7fda59e19de8cac251f27c",
     "fayo-1149-signoff-58.json": "cb7693581c459bb1bd3390e4f5c428b172681941a5e111226c2fd4c3e8d1bacb",
     "fayo-1149-signoff-57.json": "df034f4706400c522080dbb64a392537a4e1b4c0c6facffb931264308f10b364",
@@ -64,8 +65,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 744,
-    "候选完成": 214,
+    "正式签收": 754,
+    "候选完成": 204,
     "已完成开发、等待集成": 112,
     "已完成开发、等待交易时段验证": 15,
     "仍需实际开发": 80,
@@ -644,7 +645,7 @@
       ]
     }
   },
-  "candidateVerified": 214,
+  "candidateVerified": 204,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3649,6 +3650,10 @@
       "valuationProof": [
         "fayo-1149-holding-valuation.json",
         "fayo-1149-holding-pending.json"
+      ],
+      "policyProof": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json"
       ]
     },
     {
@@ -3917,7 +3922,11 @@
       ],
       "reviewProof": "fayo-1149-prefs216.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "policyProof": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json"
+      ]
     },
     {
       "id": "C26",
@@ -8072,98 +8081,148 @@
     },
     {
       "id": "FD259",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C07": "ok",
         "C25": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "policyProof": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json"
+      ],
+      "signoff": "fayo-1149-signoff-60.json"
     },
     {
       "id": "FD260",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C07": "ok",
         "C25": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "policyProof": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json"
+      ],
+      "signoff": "fayo-1149-signoff-60.json"
     },
     {
       "id": "FD261",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C07": "ok",
         "C25": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "policyProof": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json"
+      ],
+      "signoff": "fayo-1149-signoff-60.json"
     },
     {
       "id": "FD262",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C07": "ok",
         "C25": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "policyProof": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json"
+      ],
+      "signoff": "fayo-1149-signoff-60.json"
     },
     {
       "id": "FD263",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C07": "ok",
         "C25": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "policyProof": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json"
+      ],
+      "signoff": "fayo-1149-signoff-60.json"
     },
     {
       "id": "FD264",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-preferences.json",
       "state": 1,
       "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功",
-      "configRoundtripProof": "fayo-1149-config-roundtrip.json"
+      "configRoundtripProof": "fayo-1149-config-roundtrip.json",
+      "policyProof": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json"
+      ],
+      "signoff": "fayo-1149-signoff-60.json"
     },
     {
       "id": "FD265",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-preferences.json",
       "state": 1,
       "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功",
-      "configRoundtripProof": "fayo-1149-config-roundtrip.json"
+      "configRoundtripProof": "fayo-1149-config-roundtrip.json",
+      "policyProof": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json"
+      ],
+      "signoff": "fayo-1149-signoff-60.json"
     },
     {
       "id": "FD266",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-preferences.json",
       "state": 1,
       "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功",
-      "configRoundtripProof": "fayo-1149-config-roundtrip.json"
+      "configRoundtripProof": "fayo-1149-config-roundtrip.json",
+      "policyProof": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json"
+      ],
+      "signoff": "fayo-1149-signoff-60.json"
     },
     {
       "id": "FD267",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-preferences.json",
       "state": 1,
       "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功",
-      "configRoundtripProof": "fayo-1149-config-roundtrip.json"
+      "configRoundtripProof": "fayo-1149-config-roundtrip.json",
+      "policyProof": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json"
+      ],
+      "signoff": "fayo-1149-signoff-60.json"
     },
     {
       "id": "FD268",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-preferences.json",
       "state": 1,
       "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功",
-      "configRoundtripProof": "fayo-1149-config-roundtrip.json"
+      "configRoundtripProof": "fayo-1149-config-roundtrip.json",
+      "policyProof": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json"
+      ],
+      "signoff": "fayo-1149-signoff-60.json"
     },
     {
       "id": "RT001",
@@ -8242,6 +8301,10 @@
       "state": 1,
       "basis": "C07、C25、助理订阅实际设置写入及重载、越权和版本冲突拒绝，临时邮件配置不代表投递成功",
       "configRoundtripProof": "fayo-1149-config-roundtrip.json",
+      "policyProof": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json"
+      ],
       "signoff": "fayo-1149-signoff-25.json"
     },
     {
@@ -10921,7 +10984,11 @@
         "fayo-1149-detail-inspection.json"
       ],
       "declarationTermsProof": "fayo-1149-declaration-terms.json",
-      "holdingMuteProof": "fayo-1149-holding-mute.json"
+      "holdingMuteProof": "fayo-1149-holding-mute.json",
+      "policyProof": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json"
+      ]
     },
     {
       "id": "UI13",

@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-60.json': '6392273a5c47612361dd61087e108079b1bd23bc57d3117b91b452c7e5277f1a',
     'fayo-1149-signoff-59.json': '5902acac9ea236d688dd4be3d00f9e5c480c5952aa7fda59e19de8cac251f27c',
     'fayo-1149-signoff-58.json': 'cb7693581c459bb1bd3390e4f5c428b172681941a5e111226c2fd4c3e8d1bacb',
     'fayo-1149-signoff-57.json': 'df034f4706400c522080dbb64a392537a4e1b4c0c6facffb931264308f10b364',
@@ -5366,6 +5367,22 @@ def build():
             item['valuationProof']=[marks_file,pending_file]
         if item['id']=='FD104':
             item['basis']='空仓真零、历史估值及部分缺价仓位未知已核。非零仓位仍需盘中原始报价 15 秒内实测。'
+    policy_file,policy96=receipt('push-policy')
+    start_file,start96=receipt('policy-start')
+    checks96=policy96['checks']
+    require(policy96['notifications']==0 and policy96['isolated'] and not policy96['errors']
+            and start96['viewerConfigDenied'] and start96['conflict']==409 and start96['conflictingCapPreserved']
+            and not start96['pushCalls'] and start96['unchangedQuietAndCooldown']
+            and [v['phase'] for v in checks96]==['read','save','omit-cfgSet','omit-revision','omit-investmentAssistant',
+               'read','save','omit-cfgRange','omit-writable','omit-investmentAssistant']
+            and checks96[4]['readControl']=='missingRange' and checks96[9]['readControl']=='readonly'
+            and all(v['cards']==['C07','C25'] and v['width']==(1440 if i<5 else 390)
+                    and v['revision']==i and v['writable'] is True and v['settings']==5 and v['ranges']==10
+                    and v['digestSilent']==(i>=5) and v['daily']==v['serverDaily']==[15,0,7,0,7,0,7,0,7,0][i]
+                    for i,v in enumerate(checks96)), '双卡设置权限、联动额度或版本回读不符')
+    for item in result:
+        if item['id'] in ('C07','C25','UI12','RT009') or 'FD259'<=item['id']<='FD268':
+            item['policyProof']=[policy_file,start_file]
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,
