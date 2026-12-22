@@ -257,6 +257,12 @@ test('C12 keeps historical service pauses separate from provider availability',a
    .find(x=>x.rows?.[0]?.[0]==='供应商整体')?.rows;
  assert.match(rows()[0][1],/^未熔断/);
  assert.match(rows()[1][1],/^暂停，累计熔断 1 次，拦截 9 次/);
+ measurement.circuitScope='shared-provider-directory';
+ const status=()=>JSON.stringify(focusReceipt({at,backoff:{marketRequests:[{provider:'tencent',measurement}]}},'tencent'));
+ assert.match(status(),/共享，拦截仅计本进程/);
+ measurement.historyCircuit=null;
+ assert.match(status(),/共享熔断记录不可读，状态待核/);
+ measurement.historyCircuit=historyCircuit;
  historyCircuit.openings=null;
  assert.equal(rows()[1][1],'待核');
  measurement.provider='eastmoney';

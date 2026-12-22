@@ -55,6 +55,7 @@ def prepare(launch):
     def start(cmd,*args,**kwargs):
         if cmd==['node','server.js']:
             root=Path(kwargs['cwd'])
+            kwargs['env']['V6_MARKET_REQUEST_STATE_DIR']=str(root/'governor-private')
             quote=json.loads(Path(sys.argv[2]).read_text())[0]
             assert quote['quoteSource']=='tencent' and quote['canTrade'] is False
             (root/'original.json').write_text(json.dumps(quote))
@@ -103,10 +104,11 @@ def verify(browser,base,password,root):
         expect(tx).to_contain_text(label)
         assert c['openings']==1 and c['refused']==8 and c['recoveries']==int(label=='未熔断')
         expect(tx).to_contain_text(f"熔断 1 次 · 拦截 8 次 · 恢复 {c['recoveries']} 次")
+        expect(tx).to_contain_text('同目录共享熔断和恢复，拦截仅计本进程')
         if file=='held':expect(tx).to_contain_text('最早试读 UTC '+stamp(c['resumeAt']))
         assert limit['responses429']==1 and limit['restrictionStatus']==429
         expect(panel.filter(has_text='行情源退避 · sina')).to_contain_text('HTTP 429 限制至 UTC '+stamp(limit['cooldownUntil']))
-        rows.append(dict(phase=label,at=d['at'],circuit=c,until=limit['cooldownUntil'],http429=limit['responses429']))
+        rows.append(dict(scope=providers['tencent']['measurement']['circuitScope'],phase=label,at=d['at'],circuit=c,until=limit['cooldownUntil'],http429=limit['responses429']))
         if reference:
             m=providers['tencent']['measurement']
             rows[-1].update(submitted=m['submitted'],dispatched=m['dispatched'],transports=m['transports'])

@@ -3688,6 +3688,7 @@ window.TIANSHU_CLUES = [
                 "冷却 "+count(x.cooldownLeftMs)+" 毫秒 · 排队 "+count(x.queued)+" · "+
                 (c.probing?"试读中":c.resumeAt!=null?(c.resumeAt>d.at?"暂停":"等待试读"):c.probing===false?"未熔断":"熔断状态未知")+
                 " · 熔断 "+count(c.openings)+" 次 · 拦截 "+count(c.refused)+" 次 · 恢复 "+count(c.recoveries)+" 次"+
+                (m.circuitScope==="shared-provider-directory"?" · 同目录共享熔断和恢复，拦截仅计本进程":"")+
                 (c.resumeAt!=null&&!c.probing?" · 最早试读 UTC "+clockUtc(c.resumeAt):"")+
                 (x.sharedStartWaitMs>0?" · 共享限频等待至 UTC "+clockUtc(x.sharedStartDeferredUntil)+"（本地等待，非上游响应）":"")+
                 (x.restrictionStatus&&x.cooldownLeftMs>0?" · HTTP "+x.restrictionStatus+" 限制至 UTC "+clockUtc(x.cooldownUntil):"")+

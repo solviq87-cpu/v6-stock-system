@@ -1,0 +1,209 @@
+{
+  "ui": {
+    "control": "loopback HTTP 503 and 429, retained Tencent record only",
+    "live": false,
+    "quoteAt": 1797922203000,
+    "code": "300001",
+    "rows": [
+      {
+        "scope": "shared-provider-directory",
+        "phase": "暂停",
+        "at": 1797935964681,
+        "circuit": {
+          "failureLimit": 3,
+          "lastFailureStatus": 503,
+          "recoveryDelay": 30000,
+          "failures": 3,
+          "resumeAt": 1797935994562,
+          "probing": false,
+          "openings": 1,
+          "recoveries": 0,
+          "refused": 8
+        },
+        "until": 1797936054571,
+        "http429": 1
+      },
+      {
+        "scope": "shared-provider-directory",
+        "phase": "试读中",
+        "at": 1797935994764,
+        "circuit": {
+          "failureLimit": 3,
+          "lastFailureStatus": 503,
+          "recoveryDelay": 30000,
+          "failures": 3,
+          "resumeAt": 1797935994562,
+          "probing": true,
+          "openings": 1,
+          "recoveries": 0,
+          "refused": 8
+        },
+        "until": 1797936054571,
+        "http429": 1
+      },
+      {
+        "scope": "shared-provider-directory",
+        "phase": "未熔断",
+        "at": 1797935995189,
+        "circuit": {
+          "failureLimit": 3,
+          "lastFailureStatus": null,
+          "recoveryDelay": 30000,
+          "failures": 0,
+          "resumeAt": null,
+          "probing": false,
+          "openings": 1,
+          "recoveries": 1,
+          "refused": 8
+        },
+        "until": 1797936054571,
+        "http429": 1
+      }
+    ],
+    "errors": [
+      "market HTTP 503",
+      "market HTTP 503",
+      "market HTTP 503"
+    ],
+    "blocked": [
+      "transport-circuit",
+      "transport-circuit",
+      "transport-circuit",
+      "transport-circuit",
+      "transport-circuit",
+      "transport-circuit",
+      "transport-circuit",
+      "transport-circuit"
+    ],
+    "limits": [
+      "provider-response",
+      "provider-response"
+    ],
+    "marks": [
+      {
+        "path": "/history",
+        "at": 1797935962534
+      },
+      {
+        "path": "/history",
+        "at": 1797935963527
+      },
+      {
+        "path": "/history",
+        "at": 1797935964549
+      },
+      {
+        "path": "/limit",
+        "at": 1797935964571
+      },
+      {
+        "path": "/history",
+        "at": 1797935994629
+      }
+    ]
+  },
+  "processes": {
+    "mode": "loopback-only",
+    "calls": [
+      "/fail",
+      "/fail",
+      "/fail",
+      "/quote",
+      "/probe",
+      "/after"
+    ],
+    "rows": [
+      {
+        "at": 1797935884384,
+        "kind": "fail",
+        "sent": true,
+        "result": "503",
+        "failures": 1,
+        "openings": 0,
+        "recoveries": 0,
+        "resumeAt": null
+      },
+      {
+        "at": 1797935885421,
+        "kind": "fail",
+        "sent": true,
+        "result": "503",
+        "failures": 2,
+        "openings": 0,
+        "recoveries": 0,
+        "resumeAt": null
+      },
+      {
+        "at": 1797935886455,
+        "kind": "fail",
+        "sent": true,
+        "result": "503",
+        "failures": 3,
+        "openings": 1,
+        "recoveries": 0,
+        "resumeAt": 1797935916453
+      },
+      {
+        "at": 1797935886514,
+        "kind": "observe",
+        "sent": false,
+        "result": null,
+        "failures": 3,
+        "openings": 1,
+        "recoveries": 0,
+        "resumeAt": 1797935916453
+      },
+      {
+        "at": 1797935887439,
+        "kind": "early",
+        "sent": false,
+        "result": "transport-circuit",
+        "failures": 3,
+        "openings": 1,
+        "recoveries": 0,
+        "resumeAt": 1797935916453
+      },
+      {
+        "at": 1797935887692,
+        "kind": "quote",
+        "sent": true,
+        "result": 200,
+        "failures": 3,
+        "openings": 1,
+        "recoveries": 0,
+        "resumeAt": 1797935916453
+      },
+      {
+        "at": 1797935917590,
+        "kind": "second",
+        "sent": false,
+        "result": "transport-circuit",
+        "failures": 3,
+        "openings": 1,
+        "recoveries": 0,
+        "resumeAt": 1797935916453
+      },
+      {
+        "at": 1797935917612,
+        "kind": "probe",
+        "sent": true,
+        "result": 200,
+        "failures": 0,
+        "openings": 1,
+        "recoveries": 1,
+        "resumeAt": null
+      },
+      {
+        "at": 1797935917697,
+        "kind": "after",
+        "sent": true,
+        "result": 200,
+        "failures": 0,
+        "openings": 1,
+        "recoveries": 1,
+        "resumeAt": null
+      }
+    ]
+  },
+  "scope": "仅隔离回环，非实盘。每行一个独立进程，时间为返回时钟，未外发。C12 回读取自 12 月 22 日留档 300001，非即时报价。"
+}

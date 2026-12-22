@@ -38,6 +38,7 @@ SIGNOFFS = {
     'fayo-1149-signoff-98.json': '27d27a3b204c74f26dff2511db020ba4fa4acb8c4d66ee07d1456b4111d4517e',
     'fayo-1149-signoff-99.json': 'c2b26e4fe68511993fd7126b96ad1e0a65a5d63fc3f9fe287e2e3f664c240ebe',
     'fayo-1149-signoff-100.json': 'a2c541f12a8ea142d334f4525804b73a46e4b64da7abdd72b630b5c77a3989fa',
+    'fayo-1149-signoff-101.json': '05d1a647153064ded02c2e1c8fd7e1473d4d2f25f2beab409b0a3bcd28c6162b',
     'fayo-1149-signoff-91.json': '001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17',
     'fayo-1149-signoff-87.json': 'a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245',
     'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
@@ -6682,6 +6683,27 @@ def build():
     for item in result:
         if item['id'] in closing['remaining']:
             item['basis']=closing['remaining'][item['id']]
+    shared_file,shared=receipt('shared-circuit')
+    _,batch101=receipt('signoff-101')
+    multi=shared['processes']
+    steps=multi['rows']
+    require(multi['mode']=='loopback-only' and multi['calls']==['/fail']*3+['/quote','/probe','/after']
+            and [r['kind'] for r in steps]==['fail']*3+['observe','early','quote','second','probe','after']
+            and [r['failures'] for r in steps]==[1,2,3,3,3,3,3,0,0]
+            and steps[2]['resumeAt']==steps[3]['resumeAt']>steps[4]['at']
+            and steps[5]['result']==200 and steps[6]['at']>=steps[2]['resumeAt']
+            and all(not steps[i]['sent'] and steps[i]['result']=='transport-circuit' for i in (4,6))
+            and all(x['recoveries']==1 and x['resumeAt'] is None for x in steps[-2:]),'跨进程历史隔离不符')
+    dashboard=shared['ui']
+    require(dashboard['live'] is False and dashboard['blocked']==['transport-circuit']*8
+            and [r['phase'] for r in dashboard['rows']]==['暂停','试读中','未熔断']
+            and all(r['scope']=='shared-provider-directory' and r['http429']==1 for r in dashboard['rows'])
+            and dashboard['rows'][-1]['circuit']['recoveries']==1,'C12 故障恢复不符')
+    for item in result:
+        if item['id'] in ('MD09','C12','SYS31'):
+            item['sharedCircuitProof']=shared_file
+        if item['id']=='MD09':
+            item['basis']=batch101['items'][0]['finding']
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

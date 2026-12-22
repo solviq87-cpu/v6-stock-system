@@ -34,7 +34,7 @@ export function focusReceipt(d,provider){
     if(!Array.isArray(all))return null;
     const matches=all.filter(x=>x?.provider===provider);
     const m=matches.length===1?matches[0].measurement:null;
-    if(!m?.historyCircuit)return null;
+    if(!m?.historyCircuit)return m?.circuitScope==='shared-provider-directory'?note('共享熔断记录不可读，状态待核。'):null;
     if(m.provider!==provider)return note('来源与熔断记录不匹配，状态待核。');
     const describe=c=>{
      if(!c||typeof c.probing!=='boolean'||![c.openings,c.recoveries,c.refused].every(count)||
@@ -44,7 +44,8 @@ export function focusReceipt(d,provider){
      return state+'，累计熔断 '+num(c.openings)+' 次，拦截 '+num(c.refused)+' 次，恢复 '+num(c.recoveries)+' 次';
     };
     return [kv([['供应商整体',describe(m.circuit)],['历史行情接口',describe(m.historyCircuit)]]),
-      note('仅统计本进程的故障退避。历史接口单独暂停时，实时行情仍须遵守公共限频和冷却。')];
+      note((m.circuitScope==='shared-provider-directory'?'熔断、恢复按同目录进程共享，拦截仅计本进程。':'仅统计本进程的故障退避。')+
+        '历史接口单独暂停时，实时行情仍须遵守公共限频和冷却。')];
    };
    const route=()=>{
     const r=history?.lastRoute;

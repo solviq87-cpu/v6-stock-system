@@ -169,3 +169,33 @@ test('MD10 recovery preserves future start budgets, saved restrictions and malfo
  await assert.rejects(g.run(EM,never),{status:429});
  assert.deepEqual(saved,fs.readFileSync(file));
 });
+
+test('MD09 a dead half-open owner can be replaced and a broken journal isolates one family',async t=>{
+ const {file}=fixture(t);
+ const run=spawnSync(process.execPath,['-e',`
+  let at=Number(process.argv[3]);
+  const g=require(process.argv[1]).createMarketRequestGovernor({
+    stateFile:process.argv[2],sharedStarts:true,minIntervalMs:1,now:()=>at
+  });
+  (async()=>{
+    for(let i=0;i<3;i++){
+      await g.run(process.argv[4],r=>{r.fetchStart();r.fetchStatus(503);throw Error('offline');}).catch(()=>{});
+      at++;
+    }
+    at+=30000;
+    g.run(process.argv[4],r=>{r.fetchStart();setImmediate(()=>process.exit(17));return new Promise(()=>{});});
+  })();
+ `,modulePath,file,String(tick),TX],{timeout:3000});
+ assert.equal(run.status,17);
+ const journal=file+'.tencent.circuit';
+ assert.equal(JSON.parse(fs.readFileSync(journal)).circuit.probing,true);
+ let now=tick+32000;
+ const g=createMarketRequestGovernor({stateFile:file,sharedStarts:true,minIntervalMs:1,now:()=>now});
+ await g.run(TX,r=>{r.fetchStart();r.fetchStatus(200);});
+ assert.equal(g.measure(TX).circuit.recoveries,1);
+ now++;
+ fs.writeFileSync(journal,'{}');
+ await assert.rejects(g.run(TX,()=>assert.fail('corrupt state')),e=>e.stateUnavailable);
+ assert.ok(!fs.existsSync(file+'.tencent.start.lock'));
+ assert.equal(await g.run(EM,()=>42),42);
+});

@@ -66,7 +66,11 @@ function createResearchRequest(requestJson,defaultRequest,requestGovernor){
    const response=await requestJson(target,{...current,requestGovernor:governor});
    return checkResponse(governor,target,response);
   };
-  return physical?invoke():governor.run(target,invoke,{signal:options.signal});
+  try{return await (physical?invoke():governor.run(target,invoke,{signal:options.signal}));}
+  catch(error){
+   if(error?.code==='MARKET_QUEUE_ABORTED'&&options.signal?.aborted)throw problem('request-aborted','公共研究请求已取消');
+   throw error;
+  }
  };
 }
 function restrictionFields(error){return isMarketRestrictionError(error)?{status:error.status,resumeAt:error.resumeAt,...(error.stateUnavailable?{stateUnavailable:true}:{})}:{};}

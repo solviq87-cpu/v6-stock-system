@@ -301,10 +301,83 @@ function createMarketRequestGovernor({
     lastClockAt = at;
     return at;
   }
-  // Runtime-only upstream fault isolation. Persisted 403/429 and state
+  // Upstream fault isolation, shared with the physical start budget. Persisted 403/429 and state
   // failures always take precedence. No timer issues a speculative request.
   const failureLimit=3,recoveryDelay=30000,maxRecoveryDelay=900000;
   const newCircuit=()=>({lastFailureStatus:null,recoveryDelay,failures:0,resumeAt:null,probing:false,openings:0,recoveries:0,refused:0});
+  // One private journal per supplier, separate from durable HTTP restrictions.
+  // Serialize only mutations, never hold the guard over I/O to the supplier.
+  // Keep the generation after recovery so a late completion cannot reopen it.
+  const sharesCircuit=b=>sharedStarts&&minIntervalMs>0&&b.provider!=='other';
+  const scopes=['circuit','historyCircuit'];
+  function loadCircuits(b,file){
+    let row;
+    try{
+      const {raw,stat}=readBoundedEvidenceBytes(file,{maxBytes:2048,requireMode600:true});
+      checkOwner(stat);
+      if(stat.nlink!==1n)throw Error('Invalid circuit link');
+      row=JSON.parse(raw.toString('utf8'));
+    }catch(error){
+      if(error.code!=='ENOENT')throw error;
+      row={};
+      for(const name of scopes)row[name]={...newCircuit(),owner:null};
+    }
+    for(const name of scopes){
+      const c=row[name],natural=n=>Number.isSafeInteger(n)&&n>=0;
+      if(!c||![c.failures,c.openings,c.recoveries,c.recoveryDelay].every(natural)||
+         c.recoveryDelay<recoveryDelay||c.recoveryDelay>maxRecoveryDelay||
+         !(c.resumeAt===null||natural(c.resumeAt)&&c.resumeAt>0)||
+         (c.resumeAt!==null)!==(c.failures>=failureLimit)||
+         !(c.lastFailureStatus===null||natural(c.lastFailureStatus)&&c.lastFailureStatus<=599)||
+         typeof c.probing!=='boolean'||(c.probing?(!c.resumeAt||!natural(c.owner)||!c.owner):c.owner!==null))
+        throw Error('Invalid market circuit');
+      if(c.probing){
+        try{process.kill(c.owner,0);}
+        catch(error){if(error.code!=='ESRCH')throw error;c.probing=false;c.owner=null;}
+      }
+      // Refusals count this process's requests only. Never expose a PID.
+      for(const key of Object.keys(newCircuit()))if(key!=='refused')b[name][key]=c[key];
+      b[name+'Owner']=c.owner;
+    }
+  }
+  function journal(b,change){
+    const file=stateFile+'.'+b.provider+'.circuit';
+    const fd=require('./account-process-lock').acquireAccountGuard(file,undefined,{waitForReaders:true});
+    try{
+      loadCircuits(b,file);
+      const encode=()=>JSON.stringify(Object.fromEntries(scopes.map(name=>[name,{
+        ...b[name],refused:0,owner:b[name].probing?(b[name+'Owner']??process.pid):null
+      }])));
+      const before=encode(),result=change(),after=encode();
+      if(before!==after){
+        const tmp=file+'.'+randomBytes(12).toString('hex');
+        fs.writeFileSync(tmp,after,{flag:'wx',mode:0o600});
+        try{fs.renameSync(tmp,file);}catch(error){fs.unlinkSync(tmp);throw error;}
+      }
+      return result;
+    }finally{fs.closeSync(fd);}
+  }
+  function readCircuits(b){
+    try{loadCircuits(b,stateFile+'.'+b.provider+'.circuit');}
+    catch{
+      // A concurrent atomic replacement can invalidate the bounded reader's
+      // identity check. Retry under the same guard as a writer.
+      journal(b,()=>{});
+    }
+  }
+  function reserveCircuit(bucket,at,history){
+    const reserve=()=>{
+      const held=circuitRefusal(bucket,at,history);
+      if(held)return held;
+      if(bucket.circuit.resumeAt!==null)bucket.circuit.probing=true;
+      else if(history&&bucket.historyCircuit.resumeAt!==null)bucket.historyCircuit.probing=true;
+      return null;
+    };
+    if(!sharesCircuit(bucket))return reserve();
+    readCircuits(bucket);
+    if(bucket.circuit.resumeAt===null&&(!history||bucket.historyCircuit.resumeAt===null))return null;
+    return circuitRefusal(bucket,at,history)||journal(bucket,reserve);
+  }
   function circuitRefusal(bucket,at,history=false){
     const family=bucket.circuit;
     const c=history&&(!family.resumeAt||!family.probing&&at>=family.resumeAt)?bucket.historyCircuit:family;
@@ -518,13 +591,13 @@ function createMarketRequestGovernor({
       return;
     }
     if (at >= item.deadline) { item.reject(queueError('MARKET_QUEUE_TIMEOUT')); return; }
-    const held=circuitRefusal(bucket,at,item.history);
+    let held;
+    try{held=reserveCircuit(bucket,at,item.history);}
+    catch{item.reject(unavailableError(bucket.provider));return;}
     if(held){item.reject(held);return;}
     const generation=bucket.circuit.openings,probe=bucket.circuit.resumeAt!==null;
     const historyGeneration=bucket.historyCircuit.openings;
     const historyProbe=item.history&&!probe&&bucket.historyCircuit.resumeAt!==null;
-    if(probe)bucket.circuit.probing=true;
-    if(historyProbe)bucket.historyCircuit.probing=true;
     let wireStatus=null,fetchStarted=false;
     // Reservation and invocation are synchronous: concurrent callers cannot all
     // observe the same old lastStartAt and wake into a burst.
@@ -573,12 +646,22 @@ function createMarketRequestGovernor({
       // Attribute an observed HTTP result to the host that served it.
       // Unattributed loss and family recovery probes retain the original scope.
       const local=item.history&&!probe&&(historyProbe||wireStatus!==null);
-      // A successful response disproves uninterrupted network loss, but
-      // cannot clear another host's HTTP errors or an active family hold.
-      if(local&&published&&wireStatus>=200&&wireStatus<300&&bucket.circuit.lastFailureStatus===null&&
-         bucket.circuit.resumeAt===null&&bucket.circuit.openings===generation)bucket.circuit.failures=0;
-      settleCircuit(bucket,local?bucket.historyCircuit:bucket.circuit,local?historyGeneration:generation,
-        local?historyProbe:probe,wireStatus,published,transport!==null||fetchStarted);
+      const settle=()=>{
+        // A successful response disproves uninterrupted network loss, but
+        // cannot clear another host's HTTP errors or an active family hold.
+        if(local&&published&&wireStatus>=200&&wireStatus<300&&bucket.circuit.lastFailureStatus===null&&
+           bucket.circuit.resumeAt===null&&bucket.circuit.openings===generation)bucket.circuit.failures=0;
+        settleCircuit(bucket,local?bucket.historyCircuit:bucket.circuit,local?historyGeneration:generation,
+          local?historyProbe:probe,wireStatus,published,transport!==null||fetchStarted);
+      };
+      if(!sharesCircuit(bucket))settle();
+      else if(transport||fetchStarted||probe||historyProbe)try{
+        // Healthy traffic needs no subprocess or disk write.
+        if(published&&wireStatus>=200&&wireStatus<300&&!probe&&!historyProbe)
+          readCircuits(bucket);
+        if(!published||!(wireStatus>=200&&wireStatus<300)||bucket.circuit.failures||bucket.historyCircuit.failures)
+          journal(bucket,settle);
+      }catch{bucket.startUnavailable=true;}
       if(!transport)return;
       bucket.measurement.transports[transport][published?'completedTasks':'rejectedTasks']++;
       bucket.consecutiveFailures=published?0:bucket.consecutiveFailures+1;
@@ -595,7 +678,7 @@ function createMarketRequestGovernor({
         // Successful wire completion is not publishable if the common clock
         // or persisted restriction state failed while this request was active.
         if(bucket.startUnavailable||readClock()===null||!refreshState()){complete(false);item.reject(unavailableError(bucket.provider));}
-        else {complete(true);item.resolve(value);}
+        else {complete(true);if(bucket.startUnavailable)item.reject(unavailableError(bucket.provider));else item.resolve(value);}
         pump(bucket);
       },
       error => {
@@ -689,6 +772,9 @@ function createMarketRequestGovernor({
       if(bucket.startUnavailable||at===null||!refreshState()){item.reject(unavailableError(provider));return;}
       const restriction=effectiveRestriction(bucket,legacyOtherEligible);
       if(at<restriction.resumeAt){item.reject(requestRestrictionError(provider,restriction));return;}
+      if(sharesCircuit(bucket)&&(bucket.circuit.resumeAt||bucket.historyCircuit.resumeAt)){
+        try{readCircuits(bucket);}catch{item.reject(unavailableError(provider));return;}
+      }
       const held=circuitRefusal(bucket,at,item.history);
       if(held){item.reject(held);return;}
       item.deadline=at+maxWaitMs;
@@ -752,10 +838,19 @@ function createMarketRequestGovernor({
   }
   function measure(target){
     const {provider}=requestIdentity(target),bucket=buckets.get(provider);
+    const shared=sharesCircuit({provider});
+    let observed=bucket;
+    if(shared){
+      observed={provider,circuit:newCircuit(),historyCircuit:newCircuit()};
+      for(const k of scopes)observed[k].refused=bucket?.[k].refused??0;
+      try{if(checkStateDirectory(stateFile,false))readCircuits(observed);}
+      catch{observed=null;}
+    }
     const observedAttempts=['node-https','curl'].reduce((n,kind)=>n+(bucket?.measurement.transports[kind].attempts??0),0);
     return Object.freeze({scope:'this-governor-instance-since-start',observationId,provider,recent:timingWindow(bucket),starts:invocationWindow(bucket,observedSince),
-        circuit:Object.freeze({failureLimit,...(bucket?.circuit??newCircuit())}),
-        historyCircuit:Object.freeze({failureLimit,...(bucket?.historyCircuit??newCircuit())}),
+        circuitScope:shared?'shared-provider-directory':'process',
+        circuit:observed===null?null:Object.freeze({failureLimit,...(observed?.circuit??newCircuit())}),
+        historyCircuit:observed===null?null:Object.freeze({failureLimit,...(observed?.historyCircuit??newCircuit())}),
         meaning:'transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success',
         submitted:bucket?.measurement.submitted??0,dispatched:bucket?.measurement.dispatched??0,queued:bucket?.measurement.queued??0,
         rejectedBeforeStart:bucket?.measurement.rejectedBeforeStart??0,rejectedAfterStart:bucket?.measurement.rejectedAfterStart??0,
