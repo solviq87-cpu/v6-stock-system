@@ -371,7 +371,7 @@ def lock_once(page,root,base,code):
         return dict(scope='temporary-manual-declaration',costObservation=obs,cost=row['cost'])
 
 
-def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,checkpoint=None):
+def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,checkpoint=None,skip_lock=False):
     login=page.request.post(base+'/api/lock/unlock',data={'password':password,'role':'edit','fp':'local-market-verification'})
     token=login.json()['token']
     page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
@@ -383,7 +383,7 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
         if data.get('locked') or data.get('needPassword'):raise ValueError('未获编辑权限')
         return data
     start=clock()
-    ids=IDS+list(RECOMPUTE) if recompute else IDS
+    ids=IDS+list(RECOMPUTE) if recompute else list(IDS)
     pending=[(key,width) for width in (1440,390) for key in RECOMPUTE] if recompute else []
     widths=[1440,390] if switch else []
     if switch:ids=ids+["ACT13","MD24"]
@@ -391,7 +391,8 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
     if recompute:result['recomputeScreens']={}
     found=result['evidence']
     version=None
-    attempted=False
+    if skip_lock:ids.remove('FN029')
+    attempted=skip_lock
     def issue(key,err):
         result['errors'][key]=type(err).__name__
     while True:
@@ -514,7 +515,9 @@ def main():
     parser.add_argument('--switch',action='store_true',help='自然连续竞价双宽切股，各执行一次，不延迟原响应')
     parser.add_argument('--roster-root',type=Path,help='离线复核当日与上期交易所名册后启动')
     parser.add_argument('--checkpoint',type=Path,help='独立保存未完成的盘中观测')
+    parser.add_argument('--skip-lock',action='store_true',help='保留空簿，仅验行情及指定交互，跳过 FN029')
     args=parser.parse_args()
+    if args.skip_lock and not args.live:parser.error('--skip-lock 仅可配合 --live')
     if (args.roster_root or args.checkpoint) and not args.live:parser.error('仅盘中采集可指定名册或中间记录')
     if args.checkpoint and (args.checkpoint.exists() or args.checkpoint.resolve()==args.output.resolve()):
         parser.error('请指定独立的新文件')
@@ -540,7 +543,7 @@ def main():
             with sync_playwright() as pw:
                 browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
                 page=browser.new_page(service_workers='block')
-                report=collect(page,root,base,password,args.live,args.seconds,recompute=args.pool_post,switch=args.switch,checkpoint=args.checkpoint)
+                report=collect(page,root,base,password,args.live,args.seconds,recompute=args.pool_post,switch=args.switch,checkpoint=args.checkpoint,skip_lock=args.skip_lock)
                 browser.close()
             with os.fdopen(os.open(args.output,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600),'w') as file:
                 json.dump(report,file,indent=2,ensure_ascii=False)

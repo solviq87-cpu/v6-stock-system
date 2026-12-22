@@ -3800,7 +3800,7 @@ def build():
         elif k=='FN115':
             status,reason=1,'双宽实际切股及独立导入，跨日拒绝，来源不齐不作完整对照。待同股同日完整十四条件、八字、GPT与Python独立输入及真机。'
         elif k=='FN111':
-            status,reason=1,'观测市场环境原入口双宽核对真实收盘档与显式导入。时点变更与混传拒绝，过期判定为零合格。待自然盘同名册、独立评分、源时点和真机集成。'
+            status,reason=1,'双宽收盘档、显式导入与真实盘中批次隔离回放。名册5582，收到2400，15秒有效2316，覆盖不足不判定。待自然盘产品联验及同日独立评分。'
         elif k in ('FN113','FN114'):
             status,reason=1,'双入口共用评分输入。无关文件本地拒绝，覆盖率越界拒绝，断线后重试主源仍不可用。历史宽度只读。待盘中真实快照与原候选、同日独立评分集成及真机。'
         elif k=='RT065':
@@ -5578,6 +5578,19 @@ def build():
             and [x['listings']['covered'] for x in run111['observations']]==[5582,2400,2400]
             and any((r[-1] or 0)>10000 for r in run111['tencentWindows']),'连续竞价缺口或超时记录缺失')
     plan111,order111=receipt('market-priority')
+    file112,replay112=receipt('market-publication')
+    published112=replay112['response']
+    breadth112=published112['analysis']['breadth']
+    require(replay112['rawSha256']==order111['rawSha256'] and replay112['viewerReadOnly'] is True
+            and [s['width'] for s in replay112['screens']]==[1440,390]
+            and published112['marketReceipt']=={k:order111['receipt'][k] for k in ('snapshotVersion','rosterSha256','publishedAt')}
+            and published112['asOf']==order111['receipt']['publishedAt']
+            and breadth112['qualifiedObserved']==breadth112['observed']==2316
+            and breadth112['universeSize']==5582 and published112['matched']==2400 and published112['missing']==3182
+            and not breadth112['decisionUsable'] and not published112['analysis']['usable']
+            and all(published112[k] is False for k in ('canTrade','canNotify','canTrain','verifiedLive')),
+            'FN111 盘中回放绑定或权限证据有误')
+    next(item for item in result if item['id']=='FN111')['marketPublicationProof']=file112
     require(order111['receipt']['rosterSha256']==order111['observedNext']['receipt']['rosterSha256']
             and order111['observedNext']['overlap']==order111['original']['repeatedFirst']==1800
             and order111['adjusted']==dict(missedFirst=2400,repeatedFirst=0,blocks=10),'同名册补缺对照不符')

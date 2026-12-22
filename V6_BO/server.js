@@ -30725,6 +30725,13 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     let payload;
     try { payload=JSON.parse(body||'{}'); }
     catch { return json(res,{ok:false,error:'JSON格式错误'}); }
+    if(payload&&Object.hasOwn(payload,'marketReceipt')){
+      const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
+      const roster=exchangeRoster.forDay(aShareCalendarDate());
+      const now=Date.now();
+      const result=require('./src/server/exchange-roster').observePublishedRegime(S,roster,marketDisplaySession(now),payload,now);
+      return result?reply(200,result):reply(409,{ok:false,error:'盘中名册、批次或交易时段已变化，请刷新后核对'});
+    }
     if(payload&&Object.hasOwn(payload,'closeReceipt')){
       const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
       const result=require('./src/core/local-close-breadth').observeCloseRegime(

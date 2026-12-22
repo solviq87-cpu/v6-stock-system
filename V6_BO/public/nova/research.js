@@ -527,7 +527,27 @@ function symbolInput(ctx){return input('text',researchCode(ctx),{inputmode:'nume
 function symbolValue(el,optional=false){const value=el.value.trim();if(optional&&!value)return '';if(!/^\d{6}$/.test(value))throw Error('请输入六位证券代码。');return value;}
 function request(ctx,path,body,signal=ctx.signal){return ctx.api(path,body===undefined?{signal}:{method:'POST',body,signal});}
 
+function publishedScope(state){
+ const a=state?.marketAcquisition,d=state?.dashboard,l=a?.listings;
+ if(!state?.marketClock?.trading||state.closeSession||!l||a.captureSession?.status!=='continuous'||
+    !/^[a-f0-9]{64}$/.test(a.rosterSha256)||!a.snapshotVersion||!Number.isSafeInteger(a.publishedAt)||
+    d?.snapshotVersion!==a.snapshotVersion||d.observedAt!==a.stockSnapshotAt)return null;
+ const {snapshotVersion,rosterSha256,publishedAt}=a;
+ return {key:[snapshotVersion,rosterSha256,publishedAt].join('/'),marketReceipt:{snapshotVersion,rosterSha256,publishedAt},l};
+}
 async function automaticMarket(ctx,signal){
+ if(ctx.state?.marketClock?.trading){
+  const live=publishedScope(ctx.state);
+  if(!live)throw Error('等待本时段行情批次与名册对齐');
+  const {marketReceipt,l}=live;
+  const data=await request(ctx,'/api/research/observed-regime',{marketReceipt},signal);
+  const b=data.analysis?.breadth;
+  if(publishedScope(ctx.state)?.key!==live.key||Object.keys(marketReceipt).some(k=>marketReceipt[k]!==data.marketReceipt?.[k])||
+     [data.verifiedLive,data.canTrade,data.canNotify,data.canTrain,data.analysis?.usable].some(x=>x!==false)||
+     !b||b.universeSize!==l.expected||b.date!==l.day||data.matched+data.missing!==l.expected||
+     b.observed>data.matched||data.asOf<marketReceipt.publishedAt)throw Error('盘中观测已变化，请刷新后再核对');
+  return data;
+ }
  const scope=researchBreadthScope(ctx.state);
  if(scope){
   const closeReceipt=Object.fromEntries(['day','quoteAt','knownAt','total','observed','adv','dec','flat'].map(k=>[k,scope.close[k]]));
@@ -594,10 +614,16 @@ function desk(ctx){
   const o=workbench(ctx,'观测市场环境','自动读取盘面宽度，核对交易日、覆盖范围及来源。',[observed.element]);
   o.action('验证市场观测',async({signal})=>observed.chosen()?request(ctx,'/api/research/observed-regime',await observed.read(),signal):automaticMarket(ctx,signal),{
     archive:'market',clearOnRead:true,isIndependentInput:()=>observed.chosen(),
-    scopeKey:()=>observed.chosen()?null:researchBreadthScope(ctx.state)?.key,
+    scopeKey:()=>observed.chosen()?null:publishedScope(ctx.state)?.key??researchBreadthScope(ctx.state)?.key,
     resultIssue:data=>data.analysis?.usable===false?data.analysis.reason:null,
     render:data=>{
       const report=renderReport(data,ctx);
+      if(data.marketReceipt){
+        const b=data.analysis.breadth;
+        report.prepend(n('p',clock(data.asOf)+' · 盘中批次 '+clock(data.marketReceipt.publishedAt)+' · 名册 '+b.universeSize+
+          ' 家 · 收到 '+data.matched+' 家 · 缺失 '+data.missing+' 家 · 当时 15 秒内有效观测 '+b.observed+
+          ' 家 · 决策合格 '+b.qualifiedObserved+' 家 · '+(data.providers.join('、')||'无有效来源')+' · 仅供研究','fy-note'));
+      }
       if(data.historicalOnly&&data.closeReceipt)report.prepend(n('p','腾讯收盘行情 · 新浪名册 · 行情时间 '+clock(data.closeReceipt.quoteAt)+' · 证据可知时间 '+clock(data.closeReceipt.knownAt),'fy-note'));
       return report;
     }

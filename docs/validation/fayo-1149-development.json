@@ -5125,8 +5125,9 @@
       "id": "FN111",
       "signed": false,
       "state": 2,
-      "basis": "观测市场环境原入口双宽核对真实收盘档与显式导入。时点变更与混传拒绝，过期判定为零合格。待自然盘同名册、独立评分、源时点和真机集成。",
-      "marketObservationProof": "fayo-1149-market-observation.json"
+      "basis": "双宽收盘档、显式导入与真实盘中批次隔离回放。名册5582，收到2400，15秒有效2316，覆盖不足不判定。待自然盘产品联验及同日独立评分。",
+      "marketObservationProof": "fayo-1149-market-observation.json",
+      "marketPublicationProof": "fayo-1149-market-publication.json"
     },
     {
       "id": "FN112",
