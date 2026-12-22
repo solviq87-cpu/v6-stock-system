@@ -199,3 +199,41 @@ test('sweep priority only inherits covered identities from the same committed ex
   else assert.deepEqual([...requested],h.original.map(r=>r.code));
  }
 });
+
+test('sweep uses codes only from current public C03 caches and skips partial or cross-window batches',async t=>{
+ const {c,S}=harness(t),day='2026-11-30';
+ const roster={identity:{verifiedMembership:true},sha256:'b'.repeat(64),codes:new Set(S.stocks.map(r=>r.code))};
+ S.stocksVersion='a'.repeat(64);
+ S.stocksAt=now-600000;
+ const window=require('../src/core/market-snapshot-quote-time').chinaMarketWindowHint(now).window;
+ S.marketAcquisition={listings:{day,missing:0,covered:100},rosterSha256:roster.sha256,
+  captureSession:{status:'continuous',endWindow:window},snapshotVersion:S.stocksVersion,stockSnapshotAt:S.stocksAt};
+ S.candidatePool=[S.stocks[1]];
+ const cache=i=>({batch:S.stocks,batchAt:S.stocksAt,batchVersion:S.stocksVersion,
+  data:{stockSnapshotAt:S.stocksAt,stockSnapshotVersion:S.stocksVersion,board:'all',items:[S.stocks[i],S.stocks[1],{code:'999999'}]}});
+ c.isContinuousTrading=()=>true;c.isReplica=()=>false;
+ c._quantPicksCache=cache(2);
+ c._auctionResonanceCache=new Map([['all',cache(3)]]);
+ c._intradayStrongCache=new Map([['all:50',cache(4)]]);
+ const read=()=>Array.from(c.marketSweepFocus(day,roster,now).poolFocus);
+ const original=JSON.stringify(S.stocks);
+ assert.deepEqual(read(),['600002','600003','600004']);
+ S.marketAcquisition.captureSession.endWindow='other';
+ assert.deepEqual(read(),[]);
+ S.marketAcquisition.captureSession.endWindow=window;
+ S.marketAcquisition.listings.missing=1;
+ assert.deepEqual(read(),[]);
+ S.marketAcquisition.listings.missing=0;
+ c._quantPicksCache.batch=S.stocks.slice();
+ c._auctionResonanceCache.get('all').data.stockSnapshotVersion='f'.repeat(64);
+ c._intradayStrongCache.get('all:50').data.marketFrozen=true;
+ assert.deepEqual(read(),[]);
+ assert.equal(JSON.stringify(S.stocks),original);
+ c._quantPicksCache=cache(2);
+ c.exchangeRoster={forDay:()=>roster};
+ let sent;
+ c.em.fetchAllStocks=async opts=>{sent=opts;return rows();};
+ await c.refreshAllStocks();
+ assert.deepEqual(Array.from(sent.focus),['600001']);
+ assert.deepEqual(Array.from(sent.poolFocus),['600002']);
+});

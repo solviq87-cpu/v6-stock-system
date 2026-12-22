@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-83.json': '36430a117e27123780dd9041d99a1deb5ec0c6d0dd27095a08b236c603eaa4a5',
     'fayo-1149-signoff-82.json': 'd71ee54943948cc905277fe26cd7cd3b8b911722ebd109f26ce5a8c809c7e7ec',
     'fayo-1149-signoff-81.json': '75a3557565d9b360a720a5126fb734603c7a3e9ca9bb37d63fd12c8a6380df3e',
     'fayo-1149-signoff-80.json': '248259788c3e3a5a18024a4966b37e9d73b6647239a3f3ef4246a10a21f7b3ad',
@@ -4562,6 +4563,35 @@ def build():
             item.update(state=1,proof=bind_file,basis='三编辑设备独立访问原找回设置页，隔离投递失败与未知分开呈现，重发和撤权复核完成。')
         if item['id']=='RT030':
             item['bindRetryProof']=bind_file
+    window_file,device_window=receipt('device-window')
+    expiry_file,trust_expiry=receipt('trust-expiry')
+    pool_file,pool_order=receipt('pool-order')
+    require(device_window['localOnly'] and device_window['unchanged'] and device_window['messages']==3
+            and device_window['limited']==['forgot','unlock']
+            and 300<=device_window['expiredAfter']<600<=device_window['retryAfter']
+            and (datetime.fromisoformat(device_window['end'])-datetime.fromisoformat(device_window['start'])).total_seconds()>=600
+            and device_window['deliveries']==[dict(action=action,role='edit',settings=True,revoked=True,loginVisible=True)
+                                              for action in ('trust','unlock')],'设备授权限流恢复不完整')
+    require(all(trust_expiry[k] for k in ('differentOriginDenied','differentDeviceDenied','originalExpiredDenied',
+            'rosterPreserved','localOnly')) and 0<trust_expiry['ttl']<=300
+            and (datetime.fromisoformat(trust_expiry['end'])-datetime.fromisoformat(trust_expiry['start'])).total_seconds()>=trust_expiry['ttl'],
+            '原设备授权过期或跨设备未拒绝')
+    require(not pool_order['liveAcceptance'] and len(pool_order['scans'])==len(closing['scans'])==2,
+            '收盘顺序复核不作盘中验收')
+    for data,scan in zip(pool_order['scans'],closing['scans']):
+        require(data['snapshotVersion']==scan['snapshotVersion'] and data['originalPublication']==scan['publishedAt']
+                and sum(b['count'] for b in data['blocks'])==scan['listings']['expected']
+                and sum(b['inWindow'] for b in data['blocks'])==scan['captureSession']['sameSessionFresh']
+                and data['orderTest']==dict(unchangedSuffix=120,slots=100,firstBlock=9,lastBlock=10,requests=10),
+                '原始时钟、范围或三池顺序不符')
+    for item in result:
+        if item['id'] in ('RT030','RT037','RT038'):
+            require(item['state']==2,'原授权接口状态变化')
+            item.update(state=1,proof=window_file,basis='独立实例以原时钟确认限流、过期、新设备重新核验、进入设置、撤权后返回登录。')
+            if item['id']=='RT037':
+                item['trustExpiryProof']=expiry_file
+        if item['id'] in ('FD182','FD191','FD200','FD209','FD229'):
+            item['poolOrderProof']=pool_file
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())
@@ -6247,6 +6277,7 @@ def build():
     require(sum(exclusive.values())==1229 and signed_count+candidate_count==counts[STATES[0]],'状态未互斥')
     return dict(source='fayo-168-20261217/items.csv', proof=proof, signed=signed_count, total=1229,
                 signoffBatches=SIGNOFFS, exclusiveCounts=exclusive,
+                intradayReview=['MD14','MD15','MD16','MD24','MD36','ACT13','FD182','FD191','FD200','FD209','FD229'],
                 states={i: s for i, s in enumerate(STATES, 1)}, counts=counts,
                 remainingByModule=pending, candidateRun=fresh_totals, latestArchivePass=isolated_pass, candidateVerified=candidate_count, totals=totals, tasks=result)
 

@@ -2806,7 +2806,11 @@ function tencentBlockOrder(requested,options){
   const focus=new Set((options.focus||[]).slice(0,220));
   // Focus symbols finish close to publication. Rotate the rest on successive
   // sweeps so that an outage does not repeatedly starve the same suffix.
-  const sorted=[...requested].sort(), regular=sorted.filter(c=>!focus.has(c));
+  // Keep the original focus suffix in place. C03 can only use spare
+  // capacity on a complete sweep; never defer gaps or change a focus tick.
+  const pools=new Set(options.incremental&&!options.monitor&&!options.priorCovered?.size&&Array.isArray(options.poolFocus)?
+    options.poolFocus.slice(0,220-focus.size):[]);
+  const sorted=[...requested].sort(), regular=sorted.filter(c=>!focus.has(c)&&!pools.has(c));
   const offset=Number.isSafeInteger(options.offset)&&options.offset>=0?options.offset%Math.max(1,regular.length):0;
   let order=[...regular.slice(offset),...regular.slice(0,offset)];
   // Same roster, one round only. A truncated sweep must not repeatedly
@@ -2814,6 +2818,7 @@ function tencentBlockOrder(requested,options){
   const prior=options.priorCovered;
   if(options.incremental&&!options.monitor&&prior?.size)
     order=[...order.filter(c=>!prior.has(c)),...order.filter(c=>prior.has(c))];
+  if(pools.size)order.push(...sorted.filter(c=>pools.has(c)&&!focus.has(c)));
   return order.concat(sorted.filter(c=>focus.has(c)));
 }
 async function collectTencentBlocks(requested,options){

@@ -49,6 +49,24 @@ def verify(package, expected_commit=None):
         assert len(tasks)==len(by_id)==1229 and collections.Counter(r[3] for r in tasks)==ledger['exclusiveCounts']
         originals={r[0]:r[3] for r in table('original/items')}
         assert originals.keys()==by_id.keys()
+        if 'intradayReview' in ledger:
+            original_window=table('intraday-11')
+            pending_window=table('current-intraday')
+            expected_ids={'MD14','MD15','MD16','MD24','MD36','ACT13','FD182','FD191','FD200','FD209','FD229'}
+            assert len(original_window)==11 and {r[0] for r in original_window}==expected_ids
+            indexed={t['id']:t for t in ledger['tasks']}
+            pending={k for k,v in indexed.items() if v['state']==3}
+            assert len(pending_window)==len(pending) and {r[0] for r in pending_window}==pending
+            for k,title,_,state,basis,links,signoff in original_window+pending_window:
+                assert title==originals[k] and state==by_id[k][3] and basis and links
+                assert signoff==indexed[k].get('signoff','')
+            external_rows=table('64-external')
+            assert len(external_rows)==len({r[0] for r in external_rows})==64
+            for k,_,state,_,_,action,need,_ in external_rows:
+                assert state==by_id[k][3]
+                if indexed[k]['signed']:
+                    findings=proof(indexed[k]['signoff'])['items']
+                    assert not need and action==next(item['finding'] for item in findings if item['id']==k)
         cards=table('40-cards')
         reads=table('297-fields')
         writes=table('post-fields')

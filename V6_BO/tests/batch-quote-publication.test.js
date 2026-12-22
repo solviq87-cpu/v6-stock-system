@@ -992,3 +992,22 @@ test('a partial sweep gives missing roster members the next spare blocks without
  assert.equal(m.wireCalls.length,2);
  assert.deepEqual(m.wireCalls[0],wanted.slice(600,820));
 });
+
+test('C03 spare sweep positions preserve watch suffix, original roster and ten requests',async()=>{
+ const wanted=codes(5582),focus=wanted.slice(0,120),poolFocus=wanted.slice(120,270);
+ const h=harness();
+ const result=await h.api.fetchBatchSnapshotTx(wanted,{incremental:true,offset:1200,focus,poolFocus});
+ const wire=h.wireCalls.flat();
+ assert.equal(h.wireCalls.length,10);
+ assert.equal(wire.length,5582);
+ assert.ok(focus.every(code=>h.wireCalls.at(-1).includes(code)));
+ assert.ok(poolFocus.slice(0,100).every(code=>h.wireCalls.slice(-2).flat().includes(code)));
+ assert.equal(new Set(wire).size,wanted.length);
+ assert.deepEqual(Array.from(result,r=>r.code),wanted);
+ const m=harness();
+ await m.api.fetchBatchSnapshotTx(wanted.slice(0,440),{monitor:true,poolFocus});
+ assert.deepEqual(m.wireCalls.flat(),wanted.slice(0,440));
+ const repair=harness();
+ await repair.api.fetchBatchSnapshotTx(wanted,{incremental:true,priorCovered:new Set(wanted.slice(220)),poolFocus});
+ assert.deepEqual(repair.wireCalls.flat(),wanted);
+});

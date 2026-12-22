@@ -359,9 +359,21 @@ def export(out, sha=None):
     save('40-cards.csv','卡片|原要求|整卡互斥状态|累计严格符合|读取字段位置|累计未符合编号与状态|整卡关联证据|签收|单轮严格符合|单轮未符合编号与状态|写入字段位置|未签收写入字段|当前依据|原验收边界',cards)
     save('297-fields.csv','卡片|原编号|原契约|累计逐卡实测|累计符合|证据文件|补充证据|单轮实测|字段任务互斥状态|单轮原件|全部关联证据',sorted(fields))
     save('68-routes.csv','原编号|原接口|累计读取|业务互斥状态|证据文件|补充证据|单轮读取|单轮原件|全部关联证据',routes)
+    # Old commit exports must remain reproducible for independent review.
+    intraday=ledger.get('intradayReview')
+    if intraday is not None:
+        require(len(intraday)==len(set(intraday))==11 and set(intraday)<=tasks.keys(),'盘中交接编号异常')
+        def intraday_rows(keys):
+            for k in keys:
+                yield [k,meta[k]['独立验收对象'],meta[k]['未完动作或边界'],exclusive(k),
+                       decisions[k][5] if k in decisions else tasks[k]['basis'],links(k),tasks[k].get('signoff','')]
+        columns='原编号|验收对象|原动作或边界|当前状态|实测与待补条件|取证文件|签收文件'
+        save('intraday-11.csv',columns,intraday_rows(intraday))
+        save('current-intraday.csv',columns,intraday_rows(k for k,t in tasks.items() if t['state']==3))
     def review_rows(keys):
         return ([k,baseline[k]['originalTask'],exclusive(k),reviewed[k]['group'],reviewed[k]['previousGap'],
-                 reviewed[k]['action'],reviewed[k]['need'],links(k)] for k in keys)
+                 decisions[k][5] if intraday is not None and k in decisions else reviewed[k]['action'],
+                 reviewed[k]['need'] if intraday is None or k in external else '',links(k)] for k in keys)
     review_columns='原编号|任务|当前互斥状态|共同条件|原阻断条件|本次处理|仍需授权或外部资料|证据'
     save('64-external.csv',review_columns,review_rows(baseline))
     save('current-external.csv',review_columns,review_rows(external))

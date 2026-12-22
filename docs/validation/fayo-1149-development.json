@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 826,
+  "signed": 829,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-83.json": "36430a117e27123780dd9041d99a1deb5ec0c6d0dd27095a08b236c603eaa4a5",
     "fayo-1149-signoff-82.json": "d71ee54943948cc905277fe26cd7cd3b8b911722ebd109f26ce5a8c809c7e7ec",
     "fayo-1149-signoff-81.json": "75a3557565d9b360a720a5126fb734603c7a3e9ca9bb37d63fd12c8a6380df3e",
     "fayo-1149-signoff-80.json": "248259788c3e3a5a18024a4966b37e9d73b6647239a3f3ef4246a10a21f7b3ad",
@@ -87,13 +88,26 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 826,
+    "正式签收": 829,
     "候选完成": 151,
-    "已完成开发、等待集成": 127,
+    "已完成开发、等待集成": 124,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 75,
     "外部条件阻断": 42
   },
+  "intradayReview": [
+    "MD14",
+    "MD15",
+    "MD16",
+    "MD24",
+    "MD36",
+    "ACT13",
+    "FD182",
+    "FD191",
+    "FD200",
+    "FD209",
+    "FD229"
+  ],
   "states": {
     "1": "已完成开发及验证",
     "2": "已完成开发、等待集成",
@@ -102,8 +116,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 977,
-    "已完成开发、等待集成": 127,
+    "已完成开发及验证": 980,
+    "已完成开发、等待集成": 124,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 75,
     "外部条件阻断": 42
@@ -354,9 +368,6 @@
     },
     "11 系统稳定性、安全权限、备份恢复及部署": {
       "integration": [
-        "RT030",
-        "RT037",
-        "RT038",
         "SYS10",
         "SYS16",
         "SYS22",
@@ -7519,6 +7530,7 @@
       ],
       "closingWindowProof": "fayo-1149-closing-window.json",
       "finalHourProof": "fayo-1149-final-hour.json",
+      "poolOrderProof": "fayo-1149-pool-order.json",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
       "poolSessionProof": "fayo-1149-pool-session.json",
@@ -7626,6 +7638,7 @@
       "state": 3,
       "basis": "14:33 触控真实 POST 50 行缺 50 条即时价。未用初筛价替代，待双端完整同批报价。",
       "closingWindowProof": "fayo-1149-closing-window.json",
+      "poolOrderProof": "fayo-1149-pool-order.json",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json"
     },
     {
@@ -7733,6 +7746,7 @@
       ],
       "closingWindowProof": "fayo-1149-closing-window.json",
       "finalHourProof": "fayo-1149-final-hour.json",
+      "poolOrderProof": "fayo-1149-pool-order.json",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "liveContentionProof": "fayo-1149-live-pressure.json",
       "frozenBaseProof": "fayo-1149-frozen-base.json",
@@ -7826,6 +7840,7 @@
       "state": 3,
       "basis": "桌面原重算超时，14:41 触控返回零行。不能据此验收即时字段，待双端实际入选股。",
       "closingWindowProof": "fayo-1149-closing-window.json",
+      "poolOrderProof": "fayo-1149-pool-order.json",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "openingRunProof": "fayo-1149-intraday-108.json"
     },
@@ -8054,6 +8069,7 @@
       ],
       "closingWindowProof": "fayo-1149-closing-window.json",
       "finalHourProof": "fayo-1149-final-hour.json",
+      "poolOrderProof": "fayo-1149-pool-order.json",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "liveContentionProof": "fayo-1149-live-pressure.json",
       "frozenBaseProof": "fayo-1149-frozen-base.json",
@@ -8787,14 +8803,16 @@
     },
     {
       "id": "RT030",
-      "signed": false,
-      "state": 2,
-      "basis": "复用禁止外发的临时服务，按原接口逐项补跨会话、失效、异常与恢复。接口验收与实际送达分别处理。",
+      "signed": true,
+      "state": 1,
+      "basis": "独立实例以原时钟确认限流、过期、新设备重新核验、进入设置、撤权后返回登录。",
       "externalReviewProof": "fayo-1149-external-review.json",
       "externalEvidence": [
         "fayo-1149-recovery-access.json"
       ],
-      "bindRetryProof": "fayo-1149-bind-recovery.json"
+      "bindRetryProof": "fayo-1149-bind-recovery.json",
+      "proof": "fayo-1149-device-window.json",
+      "signoff": "fayo-1149-signoff-83.json"
     },
     {
       "id": "RT031",
@@ -8869,25 +8887,30 @@
     },
     {
       "id": "RT037",
-      "signed": false,
-      "state": 2,
-      "basis": "复用禁止外发的临时服务，按原接口逐项补跨会话、失效、异常与恢复。接口验收与实际送达分别处理。",
+      "signed": true,
+      "state": 1,
+      "basis": "独立实例以原时钟确认限流、过期、新设备重新核验、进入设置、撤权后返回登录。",
       "externalReviewProof": "fayo-1149-external-review.json",
       "externalEvidence": [
         "fayo-1149-recovery-access.json"
       ],
-      "proxySupplement": "fayo-1149-proxy-status.json"
+      "proxySupplement": "fayo-1149-proxy-status.json",
+      "proof": "fayo-1149-device-window.json",
+      "trustExpiryProof": "fayo-1149-trust-expiry.json",
+      "signoff": "fayo-1149-signoff-83.json"
     },
     {
       "id": "RT038",
-      "signed": false,
-      "state": 2,
-      "basis": "复用禁止外发的临时服务，按原接口逐项补跨会话、失效、异常与恢复。接口验收与实际送达分别处理。",
+      "signed": true,
+      "state": 1,
+      "basis": "独立实例以原时钟确认限流、过期、新设备重新核验、进入设置、撤权后返回登录。",
       "externalReviewProof": "fayo-1149-external-review.json",
       "externalEvidence": [
         "fayo-1149-recovery-access.json"
       ],
-      "proxySupplement": "fayo-1149-proxy-status.json"
+      "proxySupplement": "fayo-1149-proxy-status.json",
+      "proof": "fayo-1149-device-window.json",
+      "signoff": "fayo-1149-signoff-83.json"
     },
     {
       "id": "RT039",
@@ -11743,7 +11766,7 @@
       "basis": "688049 收盘判断与两池同批同凭证。原发布编号、归档摘要及重启已做工程核验，仍需自然盘中冻结原件",
       "historicalDecisionToPool": [
         "fayo-1149-scan-reasons.json",
-        "fayo-1149-pool-workspaces.json"
+        "fayo-1149-pool-order.json"
       ],
       "engineeringPublication": "fayo-1149-match-publication.json",
       "historicalChainProof": "fayo-1149-scan-detail-chain.json"

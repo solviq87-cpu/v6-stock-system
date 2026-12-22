@@ -4644,6 +4644,41 @@ let _stocksSnapshotRuntime = null;
 function setAllStocks(rows) {
   return marketSnapshotRuntime().save(rows);
 }
+// Only change dispatch order in the next full sweep. Never copy a pool's
+// observations into a publication or use them as confirmation prices.
+function marketSweepFocus(day,roster,now){
+  const focus=new Set([...(S.candidatePool||[]).slice(0,100).map(r=>r?.code),
+    ...(S.sectors||[]).slice(0,20).map(r=>r?.leaderCode)].filter(c=>/^\d{6}$/.test(c)));
+  const result={focus:[...focus],poolFocus:[]};
+  const prior=S.marketAcquisition;
+  if(roster?.identity?.verifiedMembership!==true||!roster.codes?.size||!prior?.listings||
+     prior.listings.day!==day||prior.rosterSha256!==roster.sha256||
+     prior.listings.missing!==0||prior.listings.covered!==roster.codes.size||
+     prior.captureSession?.status!=='continuous'||prior.snapshotVersion!==S.stocksVersion||
+     prior.stockSnapshotAt!==S.stocksAt||!Number.isSafeInteger(S.stocksAt)||S.stocksAt>now||
+     !/^[a-f0-9]{64}$/.test(S.stocksVersion||'')||
+     typeof isContinuousTrading!=='function'||!isContinuousTrading()||isReplica()||
+     prior.captureSession.endWindow!==require('./src/core/market-snapshot-quote-time').chinaMarketWindowHint(now).window)return result;
+  // Preserve the existing 220-symbol tail and all holding/watch capacity.
+  // Quant is prewarmed on each publication. Prefer the latest full-board
+  // results; never take a historical pool, per-account watch or private row.
+  const pools=[_quantPicksCache,_auctionResonanceCache.get('all'),_intradayStrongCache.get('all:50')];
+  for(const cache of pools){
+    const data=cache?.data;
+    if(cache?.batch!==S.stocks||cache?.batchAt!==S.stocksAt||cache?.batchVersion!==S.stocksVersion||
+       data?.stockSnapshotAt!==S.stocksAt||data?.stockSnapshotVersion!==S.stocksVersion||
+       data.board!=='all'||data.error||data.locked||data.isSnapshot||data.marketFrozen||data.snapshotRetained||
+       !Array.isArray(data.items))continue;
+    for(const row of data.items.slice(0,50)){
+      if(focus.size>=220)return result;
+      if(roster.codes.has(row?.code)&&!focus.has(row.code)){
+        focus.add(row.code);
+        result.poolFocus.push(row.code);
+      }
+    }
+  }
+  return result;
+}
 function marketSnapshotRuntime() {
   if(_stocksSnapshotRuntime)return _stocksSnapshotRuntime;
   const pending=new WeakMap();
@@ -4652,8 +4687,7 @@ function marketSnapshotRuntime() {
     file: STOCKS_SNAP_FILE, fetchRows: async () => {
       const now=Date.now(),day=new Date(now+28800000).toISOString().slice(0,10);
       const roster=exchangeRoster.forDay(day);
-      const focus=[...(S.candidatePool||[]).slice(0,100).map(r=>r?.code),
-        ...(S.sectors||[]).slice(0,20).map(r=>r?.leaderCode)].filter(c=>/^\d{6}$/.test(c));
+      const {focus,poolFocus}=marketSweepFocus(day,roster,now);
       const work=require('./src/core/market-batch-evidence').createMarketBatchEvidence({
         scanPressure:require('./src/server/worker-admission-budget').scanPressure,
         clock:()=>Date.now(),sessionAt:at=>marketDisplaySession(at),
@@ -4676,7 +4710,7 @@ function marketSnapshotRuntime() {
         }
       });
       let supplementBlocked=false;
-      const options={incremental:true,roster,focus,offset,onPrimary:work.onPrimary,
+      const options={incremental:true,roster,focus,poolFocus,offset,onPrimary:work.onPrimary,
         onBatch:(batch,meta)=>{
           if(meta?.provider==='tencent'&&meta.outcome==='restricted')supplementBlocked=true;
           return work.onBatch(batch,meta);
