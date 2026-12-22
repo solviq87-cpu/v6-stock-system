@@ -1,11 +1,12 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 925,
+  "signed": 926,
   "total": 1229,
   "signoffBatches": {
     "fayo-1149-signoff-90.json": "69bb3036a176dbaa3ca11801696c8d6c6bfd004c3f39613f95a15004517d8e66",
     "fayo-1149-signoff-92.json": "04ff5df423eee1aaf9c9d14e6264de258ad01777d89cd80379e374bb16c7224e",
+    "fayo-1149-signoff-93.json": "13259ceb35459f9ce24fc8b706a2a4723917c4290e90b684ee90a5dd1744ca63",
     "fayo-1149-signoff-91.json": "001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17",
     "fayo-1149-signoff-87.json": "a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245",
     "fayo-1149-signoff-86.json": "8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b",
@@ -95,8 +96,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 925,
-    "候选完成": 63,
+    "正式签收": 926,
+    "候选完成": 62,
     "已完成开发、等待集成": 116,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 75,
@@ -688,7 +689,7 @@
       ]
     }
   },
-  "candidateVerified": 63,
+  "candidateVerified": 62,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3822,6 +3823,7 @@
       "proof": "fayo-1149-diagnostics-batch.json",
       "state": 1,
       "basis": "双身份原检测中心每批5个接口各一次。逐源核对冷却、排队、近期传输与连续失败，同批收盘5577/5582及通知归档成功时点逐值核对。断开诊断后清除旧覆盖，原位恢复。归档不证明送达。",
+      "readinessCardProof": "fayo-1149-readiness-cards.json",
       "diagnosticFieldProof": [
         "fayo-1149-diag-fields.json",
         "fayo-1149-diag-financial-page.json",
@@ -4194,6 +4196,7 @@
       "proof": "fayo-1149-settings-visibility.json",
       "state": 1,
       "basis": "双宽诊断及本次标签核对。安装提交未知保持未知，不用版本标签替代部署证据。未绑定号码无实值。",
+      "readinessCardProof": "fayo-1149-readiness-cards.json",
       "sessionFactsProof": "fayo-1149-session-facts.json",
       "versionAccessProof": "fayo-1149-version-access.json",
       "signoff": "fayo-1149-signoff-68.json"
@@ -9600,11 +9603,13 @@
     },
     {
       "id": "RT102",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-report-coverage.json",
       "read": "已读取",
       "state": 1,
-      "basis": "编辑原报告与只读覆盖视图、错误输入及双身份拒绝核验，组件和研究完整性另计"
+      "basis": "原服务18项组件回执，正常1、未配置1、未核实16。编辑1440和390从C12及C33核对统计、断线清旧与恢复重读。匿名和观看拒绝，额外时钟、重复参数及错误方法拒绝。",
+      "readinessCardProof": "fayo-1149-readiness-cards.json",
+      "signoff": "fayo-1149-signoff-93.json"
     },
     {
       "id": "RT103",

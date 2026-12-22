@@ -30,6 +30,7 @@ def read(name):
 SIGNOFFS = {
     'fayo-1149-signoff-90.json': '69bb3036a176dbaa3ca11801696c8d6c6bfd004c3f39613f95a15004517d8e66',
     'fayo-1149-signoff-92.json': '04ff5df423eee1aaf9c9d14e6264de258ad01777d89cd80379e374bb16c7224e',
+    'fayo-1149-signoff-93.json': '13259ceb35459f9ce24fc8b706a2a4723917c4290e90b684ee90a5dd1744ca63',
     'fayo-1149-signoff-91.json': '001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17',
     'fayo-1149-signoff-87.json': 'a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245',
     'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
@@ -4770,6 +4771,18 @@ def build():
     for item in result:
         if item['id'] in findings92:
             item.update(basis=findings92[item['id']],displayProof=[flow92file] if item['id']=='FD046' else [state92file,empty92file])
+    file93,ready93=receipt('readiness-cards')
+    require(ready93['isolated'] and ready93['denied']==['anonymous','view'] and not ready93['notifications']
+            and [(r['card'],r['width']) for r in ready93['rows']]==[('C33',1440),('C12',1440),('C33',390),('C12',390)]
+            and all(r['cleared'] and r['recovered']['at']>=r['initial']['at'] and r[k]['total']==18 and
+                    r[k]['counts']==dict(normal=1,unconfigured=1,unverified=16)
+                    for r in ready93['rows'] for k in ('initial','recovered')),'就绪报告展示或清旧核验未通过')
+    _,batch93=receipt('signoff-93')
+    for item in result:
+        if item['id'] in ('C12','C33','RT102'):
+            item['readinessCardProof']=file93
+        if item['id']=='RT102':
+            item['basis']=batch93['items'][0]['finding']
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())

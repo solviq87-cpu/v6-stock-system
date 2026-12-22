@@ -2654,6 +2654,19 @@ window.TIANSHU_CLUES = [
         ["只读口令",set(d?.hasViewPassword)],["找回手机",hasBoundPhone===true?"已配置，归属未验证":hasBoundPhone===false?"未配置":"待核对"],
         ["服务端版本",appVer||"未知"]]};
   }
+  async function readinessText(report,expectedVersion){
+    try{
+      const {projectReadinessDiagnostics,summarizeReadinessDisplay}=await import("/nova/readiness-diagnostics.mjs");
+      const projection=projectReadinessDiagnostics(report,{expectedVersion});
+      const {total,counts}=summarizeReadinessDisplay(projection);
+      if(total>0){
+        const labels={normal:"正常","missing-data":"缺数据",unconfigured:"未配置",failed:"失败","historical-snapshot":"历史快照",unverified:"未核实"};
+        return "组件回执 "+total+" 项 · "+Object.entries(labels).map(([key,label])=>label+" "+counts[key]).join("、")+
+          " · "+new Date(projection.asOf).toISOString()+"（UTC，仅核对本次回执）";
+      }
+    }catch{}
+    return null;
+  }
   function summarizeRaw(d,maxRows){
     /* 研究/高级卡通用真实摘要：只呈现后端实际返回的标量与数组计数，不编造 */
     var rows=[];
@@ -3616,7 +3629,7 @@ window.TIANSHU_CLUES = [
           liveGet(CFG.endpoints.agentStatus,"agentStatus()"),
           liveGet(CFG.endpoints.learningRuntime,"learningRuntime()")
         );
-        return Promise.all(requests).then(function(r){
+        return Promise.all(requests).then(async function(r){
           var d=r[0].status!=="error"?r[0].data:{};
           var ready=editor&&r[1].status!=="error"?r[1].data:null;
           var detects=[];
@@ -3690,10 +3703,10 @@ window.TIANSHU_CLUES = [
                 checkStatus(x),
                 x.why||x.note||x.reason||x.status);
             });
-            if(!arr(res.checks||res.items||res.gates).length)
-              add("系统就绪与版本","/api/system/readiness",
-                checkStatus(res)==="bad"?"bad":res.ready===false?"warn":res.ready===true?"ok":checkStatus(res),
-                summarizeRaw(res,5).map(function(x){return x[0]+"="+x[1]}).join("；"));
+            if(!arr(res.checks||res.items||res.gates).length){
+              const text=await readinessText(res,(identity||selection.identity)?.appVer);
+              add("系统就绪与版本","/api/system/readiness","unk",text||"组件回执格式、时点或版本待核对");
+            }
           }
           if(editor)["系统就绪","研究能力","研究代理","学习运行时"].forEach(function(name,i){
             var e=r[i+1],scope=["readiness","capabilities","agentStatus","learningRuntime"][i];
@@ -4631,7 +4644,13 @@ window.TIANSHU_CLUES = [
             ["页面版本",pageVersion||"未知"],
             ["部署提交",session?.role==="view"?"仅编辑可见":
               typeof installed==="string"&&/^(?!0{40}$)[a-f0-9]{40}$/.test(installed)?installed+"（启动清单声明）":"未知"]
-          ],summarizeRaw({readiness:env.data.readiness},28));
+          ]);
+          if(env.data.readiness){
+            const summary=await readinessText(env.data.readiness.result,session?.appVer);
+            rows.push(["组件状态",summary||"组件回执格式、时点或版本待核对"]);
+            if(summary)rows=rows.concat(summarizeRaw({readiness:env.data.readiness},28));
+            else env.data.partialErrors.push("组件回执未通过核对");
+          }
         }else if(cardId==="C34"){
           rows=[["源码权限",env.data.role==="view"?"只读身份受限":env.data.count===null?"授权范围待核对":"编辑可选 "+env.data.count+" 个文件"],
                 ["读取范围","仅核对授权，未读取文件内容"]];
