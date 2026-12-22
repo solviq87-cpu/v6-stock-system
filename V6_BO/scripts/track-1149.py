@@ -6185,6 +6185,11 @@ def build():
         if item['id'] in ('C07','C08','C09','FD113','UI12'):
             item['holdingMuteProof']=mute_file
     marks_file,marks95=receipt('holding-valuation')
+    expiry_file,expiry177=receipt('declaration-expiry')
+    require([v['exposure'] for v in expiry177['views']]==['0%']+['估值不完整，仓位未知']*3
+            and dict(expiry177,views=[{k:x for k,x in v.items() if k!='exposure'}
+                                       for v in expiry177['views']])==marks95,
+            '原持仓估值与风控总仓位展示不一致')
     pending_file,pending95=receipt('holding-pending')
     for report,expected in [
         (marks95,[(1440,'empty',0,0,0),(1440,'valued',4517,-43,None),
@@ -6199,7 +6204,8 @@ def build():
         if item['id'] in ('C07','C08','C09','FD101','FD102','FD104','FD105','FD106'):
             item['valuationProof']=[marks_file,pending_file]
         if item['id']=='FD104':
-            item['basis']='空仓真零、历史估值及部分缺价仓位未知已核。非零仓位仍需盘中原始报价 15 秒内实测。'
+            item['expiryProof']=expiry_file
+            item['basis']='C07、C08、C09 及风控总仓位共享最早报价期限，双宽空仓真零及历史缺价未知已核；15 秒到期对照不代替盘中非零实测。'
     policy_file,policy96=receipt('push-policy')
     start_file,start96=receipt('policy-start')
     checks96=policy96['checks']

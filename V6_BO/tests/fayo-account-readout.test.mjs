@@ -167,10 +167,22 @@ test('declared marks distinguish pending, missing, zero and signed P&L without d
  const {declarationValuation:show}=await import('../public/nova/account-readout.mjs');
  const flags={recordKind:'legacy-declared-estimate',brokerVerified:false,canTrade:false,userConfirmed:false,holdingPeriodKnown:false};
  const item={...flags,code:'600276',cost:45.6,shares:100,locked:true,muted:true,price:45.17};
- const book={...flags,ok:true,summary:{...flags,count:1,market:4517,profit:-43,positionPct:45.2},
+ const book={...flags,ok:true,summary:{...flags,count:1,capital:10000,market:4517,profit:-43,positionPct:45.2},
   valuationStatus:'valued',items:[item],declarationRevision:'1'.repeat(64)};
- assert.match(show(book).summary,/市值 4517 元 · 浮盈亏 -43 元 · 仓位 45.2%/);
  assert.match(show(book).rows[0],/来源待核 时点待核/);
+ assert.match(show(book).summary,/仓位 未知/);
+ const now=Date.parse('2026-12-22T10:00:00+08:00');
+ item.valuationOnly=false;
+ item.quoteQuality={quoteAt:now-15000,receivedAt:now-12000,quoteSource:'tencent',canNotify:true,
+  quoteStatus:'recent-unverified',missingReason:null};
+ assert.match(show(book,now).summary,/市值 4517 元 · 浮盈亏 -43 元 · 仓位 45.2%/);
+ assert.equal(show(book,now).expiresAt,now+1);
+ assert.match(show(book,now+1).summary,/市值 4517 元 · 浮盈亏 -43 元 · 仓位 未知/);
+ for(const patch of [{canNotify:false},{receivedAt:now+1},{quoteStatus:'conflict'},{missingReason:'stale'}]){
+  const copy=structuredClone(book);
+  Object.assign(copy.items[0].quoteQuality,patch);
+  assert.match(show(copy,now).summary,/仓位 未知/);
+ }
  for(const key of ['partial','hidden','locked','canTrade','brokerVerified']){
   assert.equal(show({...book,[key]:true}),null);
  }
@@ -179,4 +191,22 @@ test('declared marks distinguish pending, missing, zero and signed P&L without d
  assert.match(pending.rows[0],/估价待核/);
  assert.equal(show({...book,valuationStatus:'incomplete'}),null);
  assert.match(show({...book,summary:{...book.summary,profit:0,positionPct:null}}).summary,/浮盈亏 0 元 · 仓位 未知/);
+});
+
+test('declared position expires in-place without another read or overwriting a replacement',async t=>{
+ const {bindDeclarationSummary}=await import('../public/nova/account-readout.mjs');
+ const now=Date.parse('2026-12-22T10:12:00+08:00');
+ t.mock.timers.enable({apis:['Date','setTimeout'],now});
+ const page=new EventTarget(),first={ownerDocument:page},next={ownerDocument:page};
+ const view={summary:'仓位 10.2%',expiresAt:now+15001,expiredSummary:'仓位 未知'};
+ bindDeclarationSummary(first,view);
+ t.mock.timers.tick(15000);
+ assert.equal(first.textContent,view.summary);
+ bindDeclarationSummary(next,{...view,summary:'仓位 6%',expiresAt:now+16001});
+ t.mock.timers.tick(1);
+ assert.equal(first.textContent,view.expiredSummary);
+ assert.equal(next.textContent,'仓位 6%');
+ t.mock.timers.setTime(now+17000);
+ page.dispatchEvent(new Event('visibilitychange'));
+ assert.equal(next.textContent,view.expiredSummary);
 });

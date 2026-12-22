@@ -2189,13 +2189,13 @@ window.TIANSHU_CLUES = [
       message: what + " 未接通：后端路径待与仓库核对（endpoints 未填），不回退演示数据" });
   }
   var sessionPromise=null,focusReadout,marginDisclosure,nativeMarket,marketEvidence,matchedCloseMarket,closeGapFacts,mountClosePool,mountFourteen;
-  var channelSummary,pushPolicySnapshot,chartPeriods,closeStock,receiptOk,watchContract,declarationTerms,declarationValuation,declaredBookForReview;
+  var channelSummary,pushPolicySnapshot,chartPeriods,closeStock,receiptOk,watchContract,declarationTerms,declarationValuation,bindDeclarationSummary,declaredBookForReview;
   var stockNewsFacts,paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,checkedIndexClose,historicalDisplay,projectSectorFlows,turnoverDetails;
   async function prepareMarket(){
     if(CFG.mode!=="live")return;
     // Pure projections from the original Nova product. No legacy controller or secondary poller.
     ({receiptOk}=await import("/nova/muse-wiring-state.mjs"));
-    ({declarationTerms,declarationValuation,declaredBookForReview}=await import("/nova/account-readout.mjs"));
+    ({declarationTerms,declarationValuation,bindDeclarationSummary,declaredBookForReview}=await import("/nova/account-readout.mjs"));
     ({channelSummary}=await import("/nova/push-log-readout.mjs"));
     ({pushPolicySnapshot}=await import("/nova/investment-assistant-view.mjs"));
     watchContract=await import("/nova/account-write.mjs");
@@ -2944,6 +2944,7 @@ window.TIANSHU_CLUES = [
   var API = {
     config: CFG,
     timeText: timeText,
+    bindDeclarationSummary:function(node,view){bindDeclarationSummary(node,view)},
     declarationValuation:function(book){return declarationValuation(book)},
     declarationTerms:function(book){return declarationTerms(book)},
     pickRevision:function(row){return nativeMarket?.pickRevision(row)},
@@ -3414,9 +3415,7 @@ window.TIANSHU_CLUES = [
             risk:{capital:Number.isFinite(sum.capital)&&sum.capital>0?"¥ "+fmtNum(sum.capital,Number.isInteger(sum.capital)?0:2):sum.capital===0?"未设总资金":"未知",
               singleCap:"未知（申报簿未提供）",
               totalCap:cap!=null?cap+"%":"未知",
-              exposure:(valued||empty)&&num(sum.capital)>0&&num(sum.positionPct)!=null?
-                sum.positionPct+"%"+(cap!=null&&sum.positionPct>=cap*0.9?" · 接近边界":""):
-                "估值不完整，仓位未知",
+              exposure:declarationValuation(d)?.exposure||"估值不完整，仓位未知",
               stopPct:num(cfg.stopPct),reducePct:num(cfg.reducePct),takePct:num(cfg.takePct),
               warnings:warnings,alerts:alerts,level:d.level||null,
               valuationStatus:d.valuationStatus||null},
@@ -6492,11 +6491,19 @@ function renderMutedHoldings(){
 }
 if(isLive()&&editorMenu())renderMutedHoldings();
 function showDeclarationTerms(line,marks){
+  const exposure=$("#riskExposure");
+  exposure.replaceChildren();
+  if(line&&RISK){
+    const value=document.createElement("span");
+    exposure.append(value);
+    TianShuAPI.bindDeclarationSummary(value,{summary:marks?.exposure||"估值不完整，仓位未知",
+      expiresAt:marks?.expiresAt,expiredSummary:"报价已过期，仓位未知"});
+  }
   document.querySelectorAll("[data-declared-marks]").forEach(function(node){
     node.replaceChildren();node.hidden=!line;
     if(!line)return;
     var summary=document.createElement("summary");
-    summary.textContent=marks?.summary||"申报估值待核验";
+    TianShuAPI.bindDeclarationSummary(summary,marks);
     node.append(summary);
     for(const text of marks?.rows||[]){
       var row=document.createElement("p");row.textContent=text;node.append(row);
@@ -7950,7 +7957,7 @@ renderSentiment();
     $("#riskCapital").textContent=RISK.capital;
     $("#riskSingleCap").textContent=RISK.singleCap;
     $("#riskTotalCap").textContent=RISK.totalCap;
-    $("#riskExposure").textContent=RISK.exposure;
+    if(!isLive())$("#riskExposure").textContent=RISK.exposure;
   }
   if(isLive())renderPaperSummary(editorMenu()?SIM:null);
   else if(SIM){$("#simA").textContent=SIM.a;$("#simB").textContent=SIM.b}

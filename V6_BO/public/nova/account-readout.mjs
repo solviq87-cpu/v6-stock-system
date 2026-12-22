@@ -310,14 +310,27 @@ export function declarationTerms(book){
 
 // Use only the declared aggregate. A stale price can explain a historical
 // valuation, never a current risk percentage or permission to send.
-export function declarationValuation(book){
+export function declarationValuation(book,now=Date.now()){
  if(!book||book.hidden||book.partial||book.denied||book.locked||!(/^[a-f0-9]{64}$/).test(book.declarationRevision||''))return null;
  try{declaredBookForReview(book)}catch{return null}
  const {valuationStatus:status,summary,items}=book,rows=[];
  const label={empty:'空仓',pending:'估值中',incomplete:'估值不完整',valued:'申报估值'}[status];
  const known=status==='empty'||status==='valued';
  const money=n=>known&&Number.isFinite(n)?n+' 元':'未知';
- const position=known&&Number.isFinite(summary.positionPct)?summary.positionPct+'%':'未知';
+ // A once-valid response may already be old by the time a second card renders.
+ let expiresAt=null;
+ const fresh=status==='valued'&&visualTime(now)&&summary.capital>0&&Number.isFinite(summary.capital)&&
+  Number.isFinite(summary.positionPct)&&summary.positionPct>=0&&items.every(item=>{
+   const q=item.quoteQuality;
+   if(item.valuationOnly!==false||!Number.isFinite(item.price)||item.price<=0||q?.canNotify!==true||
+      q.quoteStatus!=='recent-unverified'||q.missingReason!==null||!q.quoteSource||!visualTime(q.quoteAt)||
+      !visualTime(q.receivedAt)||q.quoteAt>q.receivedAt||q.receivedAt>now||now-q.quoteAt>15000)return false;
+   const midnight=(Math.floor((q.quoteAt+28800000)/86400000)+1)*86400000-28800000;
+   if(now>=midnight)return false;
+   expiresAt=Math.min(expiresAt??Infinity,q.quoteAt+15001,midnight);
+   return true;
+  });
+ const position=fresh||status==='empty'&&summary.positionPct===0?summary.positionPct+'%':'未知';
  const facts=[label+' '+items.length+' 只','市值 '+money(summary.market),'浮盈亏 '+money(summary.profit),'仓位 '+position];
  for(const item of items){
   const q=item.quoteQuality;
@@ -326,7 +339,38 @@ export function declarationValuation(book){
   const mark=priced?'估价 '+item.price+' 元（'+(q?.quoteSource||'来源待核')+' '+(clock||'时点待核')+'）':'估价待核';
   rows.push(item.code+' '+item.shares+' 股，成本 '+item.cost+' 元，'+mark);
  }
- return {summary:facts.join(' · '),rows};
+ const cap=book.cfg?.maxPosPct;
+ const near=Number.isFinite(cap)&&cap>=0&&cap<=100&&summary.positionPct>=cap*0.9;
+ const exposure=summary.capital>0&&position!=='未知'?position+(near?' · 接近边界':''):'估值不完整，仓位未知';
+ const result={summary:facts.join(' · '),rows,exposure};
+ if(fresh){
+  result.expiresAt=expiresAt;
+  result.expiredSummary=[...facts.slice(0,-1),'仓位 未知'].join(' · ');
+ }
+ return result;
+}
+
+// Both shells replace the summary element on refresh. Never update a later
+// receipt or retain an account/book in an expiry callback.
+export function bindDeclarationSummary(node,view){
+ node.textContent=view?.summary||'申报估值待核验';
+ if(!visualTime(view?.expiresAt))return;
+ const {expiresAt,expiredSummary}=view;
+ const page=node.ownerDocument;
+ let timer;
+ function check(){
+  clearTimeout(timer);
+  const delay=expiresAt-Date.now();
+  if(delay>0&&delay<=15001){
+   timer=setTimeout(check,delay);
+   timer?.unref?.();
+   return;
+  }
+  node.textContent=expiredSummary;
+  page?.removeEventListener('visibilitychange',check);
+ }
+ page?.addEventListener('visibilitychange',check);
+ check();
 }
 
 export function declarationCardFacts(card,book,code){

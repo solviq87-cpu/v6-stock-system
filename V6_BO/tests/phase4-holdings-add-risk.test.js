@@ -212,6 +212,15 @@ test('declared valuation retains a historical price but cannot renew a cached 15
  let at=now;
  const {api}=fixture({clock:()=>at});
  const first=await api.readForDisplay();
+ const {declarationValuation}=await import('../public/nova/account-readout.mjs');
+ const receipt={ok:true,...first,declarationRevision:api.declarationRevision()};
+ const displayed=declarationValuation(receipt,now+15000);
+ assert.match(displayed.summary,/仓位 10.2%/);
+ assert.equal(displayed.exposure,'10.2%');
+ assert.match(declarationValuation(receipt,now+15001).exposure,/仓位未知/);
+ assert.equal(displayed.expiresAt,now+15001);
+ assert.equal(declarationValuation(receipt,now+15001).summary,displayed.expiredSummary);
+ assert.match(displayed.expiredSummary,/仓位 未知/);
  assert.equal(first.summary.positionPct,10.2);
  assert.equal(first.items[0].quoteQuality.canNotify,true);
  at=now+15000;

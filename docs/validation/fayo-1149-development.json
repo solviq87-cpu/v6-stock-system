@@ -6521,11 +6521,12 @@
         "C09": "ok"
       },
       "state": 1,
-      "basis": "空仓真零、历史估值及部分缺价仓位未知已核。非零仓位仍需盘中原始报价 15 秒内实测。",
+      "basis": "C07、C08、C09 及风控总仓位共享最早报价期限，双宽空仓真零及历史缺价未知已核；15 秒到期对照不代替盘中非零实测。",
       "valuationProof": [
         "fayo-1149-holding-valuation.json",
         "fayo-1149-holding-pending.json"
       ],
+      "expiryProof": "fayo-1149-declaration-expiry.json",
       "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {

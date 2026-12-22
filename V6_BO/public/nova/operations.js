@@ -3,7 +3,7 @@ import {paperMaintenanceMatches} from './paper-maintenance.mjs';
 import {accountReadbackRoute,writeAccount,holdingCheckLine} from './account-write.mjs';
 import {createStateRefreshQueue} from './client.js';
 import {privateChallenge,createLocalRenderQueue} from './ui.js';
-import {paperAuthorityResult,checkedRiskCoverage,checkedSettlement,declarationValuation,declarationTerms,declaredBookForReview,accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout,accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel,paperTrackingConfirmed} from './account-readout.mjs';
+import {paperAuthorityResult,checkedRiskCoverage,checkedSettlement,bindDeclarationSummary,declarationValuation,declarationTerms,declaredBookForReview,accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout,accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel,paperTrackingConfirmed} from './account-readout.mjs';
 import {channelReceiptMatches,checkedNoticeReview,projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft,createPushHistoryReader,summarizePushDisplay,createPushHistoryFilter} from './push-log-readout.mjs';
 import {focusReceipt,comparisonReceipt} from './focus-receipt.mjs';
 import {projectReadinessDiagnostics,summarizeReadinessDisplay,marketTransportMetrics} from './readiness-diagnostics.mjs';
@@ -172,7 +172,9 @@ function manualCheckLine(ctx){
 function valuationLine(book){
   const view=declarationValuation(book);
   if(!view)return notice('申报估值待核验');
-  return el('details',{'data-declared-marks':true},el('summary',{},view.summary),
+  const summary=el('summary');
+  bindDeclarationSummary(summary,view);
+  return el('details',{'data-declared-marks':true},summary,
     ...view.rows.map(line=>el('p',{},line)));
 }
 function holdings(ctx,risk=false) {

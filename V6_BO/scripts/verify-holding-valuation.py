@@ -80,6 +80,8 @@ def verify(browser,base,password,root):
         assert data['declarationRevision']==book['declarationRevision'] and data['valuationStatus']==status
         click(p.locator('[data-go=assets]:visible').first)
         for card in ['08','09']:check(p.locator('[data-declared-marks="'+card+'"]'))
+        exposure='0%' if status=='empty' else '估值不完整，仓位未知'
+        expect(p.locator('#riskExposure')).to_have_text(exposure)
         if width==390:
             click(p.locator('#menuBtn'))
             menu=p.locator('#sideDrawer .dgroup').filter(has=p.locator('[data-go=push]'))
@@ -102,7 +104,7 @@ def verify(browser,base,password,root):
             parent=p.locator('[data-declared-notices]')
             click(parent.locator('summary').first)
             check(parent.locator('[data-declared-marks]'))
-        views.append(dict(width=width,status=status,market=market,profit=profit,positionPct=position,display=expected,
+        views.append(dict(width=width,status=status,market=market,profit=profit,positionPct=position,display=expected,exposure=exposure,
                           mark=mark if status!='empty' else None,revision=book['declarationRevision']))
     post('capital',capital=10000)
 
