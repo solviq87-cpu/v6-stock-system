@@ -55,6 +55,16 @@ class SessionEvidence(unittest.TestCase):
         for stamp in ['09:30','11:29','13:00','14:56']:
             self.assertEqual(m['session'](at(stamp))[0],day)
 
+    def test_pool_gap_is_not_success(self):
+        now=at('10:10')
+        ref=dict(snapshotVersion='b'*64,publishedAt=now-1000)
+        def row(age,version='b'*64):
+            return dict(currentCardObservation=dict(snapshotVersion=version,quote=dict(quoteAt=now-age)))
+        data=dict(items=[{},row(15000),row(15001),row(1000,'a'*64)])
+        self.assertEqual(m['pool_gap'](data,ref,now),dict(reason='unverified',rows=4,missing=1,differentVersion=1,expired=1))
+        self.assertEqual(m['pool_gap']({},ref,now)['reason'],'empty-or-unavailable')
+        self.assertIsNone(m['pool_sample'](data,ref,now))
+
     def test_no_cross_batch_or_stale_pool(self):
         now=at('10:10')
         ref=dict(snapshotVersion='b'*64,publishedAt=now-1000)
@@ -64,6 +74,10 @@ class SessionEvidence(unittest.TestCase):
         check=m['pool_sample']
         self.assertTrue(check(p,ref,now))
         self.assertFalse(check(p,ref,now+1))
+        for key in ('price','receivedAt','publishedAt','canTrade','canNotify'):
+            original=q.pop(key)
+            self.assertIsNone(check(p,ref,now))
+            q[key]=original
         self.assertFalse(check(p,dict(ref,snapshotVersion='a'*64),now))
         self.assertFalse(check(dict(p,snapshotRetained=True),ref,now))
         q['code']='002077'
@@ -102,6 +116,17 @@ class SessionEvidence(unittest.TestCase):
             self.assertIsNone(probe(dict(a,batchTimings=[dict(t,**mistake)])))
         self.assertIsNone(probe(dict(a,batches=2)))
         self.assertIsNone(probe(dict(a,cadence=dict(a['cadence'],instantMaxAgeMs=600000))))
+
+    def test_empty_pair_survives_recovery(self):
+        result=dict(evidence={})
+        good={'tencent':dict(pairedBatches=1,pairedEmpty=0)}
+        update=m['update_focus_evidence']
+        update(result,good,good)
+        self.assertIn('MD36',result['evidence'])
+        update(result,{'tencent':dict(pairedBatches=2,pairedEmpty=1)},None)
+        update(result,good,good)
+        self.assertNotIn('MD36',result['evidence'])
+        self.assertEqual(result['emptyPairedWindow']['count'],1)
 
     def test_late_receipt_survives_rolling_window(self):
         update=m['update_focus_evidence']

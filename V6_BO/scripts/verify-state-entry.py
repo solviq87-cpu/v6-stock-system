@@ -48,11 +48,18 @@ def verify(browser,base,password,root):
             assert values==fields,(values,fields)
             assert box.evaluate('el=>el.scrollWidth<=el.clientWidth+1')
             cards[card]=values
-            if card=='C01':page.locator('#drawerClose').click()
+            if card=='C01':
+                drawer=page.locator('#refreshDrawer')
+                expect(drawer.locator('#failSim')).to_be_hidden()
+                hint=drawer.locator('.sem-list + p').inner_text()
+                assert all(term in hint for term in ('页面读取','10 分钟','5 至 10 秒','15 秒'))
+                assert '演示' not in drawer.inner_text()
+                assert drawer.locator('#semCollect').evaluate('el=>el.previousElementSibling.innerText')=='页面上次成功收件'
+                page.locator('#drawerClose').click()
         assert not errors,errors
         raw={k:state[k] for k in ['sessionRole','snapshotDay','snapshotSchemaVersion','configRevisionHint'] if k in state}
         raw['marketClock']={k:state['marketClock'][k] for k in ['day','trading']}
-        results.append(dict(route=route,width=width,raw=raw,cards=cards))
+        results.append(dict(route=route,width=width,raw=raw,cards=cards,hint=hint))
     assert not events.read_text()
     return dict(views=results,notifications=0,physicalDevice=False)
 

@@ -83,7 +83,10 @@ def update_focus_evidence(result,periods,windows):
             gaps=result.setdefault('focusOverruns',{})
             if maximum>gaps.get(provider,{}).get('maxMs',0):
                 gaps[provider]=dict(maxMs=maximum,asOf=period.get('asOf'),pairs=gap.get('count'))
-    if result.get('focusOverruns') or not windows:
+        empty=period.get('pairedEmpty')
+        if counts(empty) and empty>result.get('emptyPairedWindow',{}).get('count',0):
+            result['emptyPairedWindow']=dict(count=empty,batches=period.get('pairedBatches'),asOf=period.get('asOf'))
+    if result.get('focusOverruns') or result.get('emptyPairedWindow') or not windows:
         found.pop('MD36',None)
     else:
         found['MD36']=windows
@@ -174,11 +177,14 @@ def pool_sample(payload,stamp,now):
     for row in rows:
         proof=row.get('currentCardObservation') or {}
         q=proof.get('quote') or {}
-        if not (q and q.get('code')==row.get('code') and q.get('tradeDate')==session(now)[0]
+        if not (isinstance(q,dict) and q and q.get('code')==row.get('code') and q.get('tradeDate')==session(now)[0]
+                and type(q.get('price')) in (float,int)
+                and counts(q.get('quoteAt'),q.get('receivedAt'),q.get('publishedAt'))
+                and proof.get('snapshotVersion') and proof.get('publishedAt')
                 and q.get('quoteSource') and q.get('price')>0 and q.get('quoteStatus')=='recent-unverified'
                 and proof['snapshotVersion']==stamp['snapshotVersion'] and proof['publishedAt']==q['publishedAt']==stamp.get('stockSnapshotAt',stamp['publishedAt'])<=stamp['publishedAt']
                 and q['quoteAt']<=q['receivedAt']<=q['publishedAt']<=now and now-q['quoteAt']<=15000
-                and session(q['quoteAt'])==session(now) and q['canTrade'] is q['canNotify'] is False): return
+                and session(q['quoteAt'])==session(now) and q.get('canTrade') is q.get('canNotify') is False): return
     return dict(version=stamp['snapshotVersion'],rows=len(rows),at=now,
         quotes=[r['currentCardObservation']['quote'] for r in rows])
 
@@ -256,26 +262,58 @@ def batch_screen(page,base,token,width,a,*,offline_replay=False):
     finally:view.close()
 
 
-def recompute_screen(page,base,token,width,name,path,stamp):
+def pool_gap(payload,stamp,at):
+    """Only classify failed observations. Never turn a partial read into a pass."""
+    rows=payload.get('items')
+    if not isinstance(rows,list) or not rows:
+        return dict(reason='empty-or-unavailable',rows=0)
+    counts=dict(missing=0,differentVersion=0,expired=0)
+    for row in rows:
+        proof=row.get('currentCardObservation') or {}
+        quote=proof.get('quote') or {}
+        if not quote:counts['missing']+=1
+        elif proof.get('snapshotVersion')!=stamp['snapshotVersion']:counts['differentVersion']+=1
+        elif isinstance(quote.get('quoteAt'),int) and at-quote['quoteAt']>15000:counts['expired']+=1
+    return dict(reason='unverified',rows=len(rows),**counts)
+
+
+def recompute_screen(page,base,token,width,name,path,stamp,*,read_only=False,gaps=None):
     mobile=width==390
     view=page.context.browser.new_page(service_workers='block',viewport=dict(width=width,height=900),
                                        has_touch=mobile,is_mobile=mobile)
     try:
         view.set_default_timeout(15000)
         view.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
-        view.goto(base+'/nova/index.html#/opportunities/'+name,wait_until='domcontentloaded')
+        def matching(response,method):
+            return response.request.method==method and response.url.split('?')[0]==base+'/api/'+path
+        entry=base+'/nova/index.html#/opportunities/'+name
         panel=view.locator('[data-pool-receipt="'+name+'"]')
+        if read_only:
+            with view.expect_response(lambda r:matching(r,'GET')) as initial:
+                view.goto(entry,wait_until='domcontentloaded')
+            data=initial.value.json()
+            now=clock()
+            if not pool_sample(data,stamp,now):
+                if gaps is not None:
+                    gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,**pool_gap(data,stamp,now)))
+                return None
+        else:
+            view.goto(entry,wait_until='domcontentloaded')
         panel.filter(has_text='读取结果').wait_for()
         if session(clock())!=session(stamp['publishedAt']):return None
-        with view.expect_response(lambda r:r.request.method=='POST' and r.url.split('?')[0]==base+'/api/'+path) as ack:
-            view.get_by_role('button',name='盘中重算本池',exact=True).click()
-        data=ack.value.json()
-        panel.filter(has_text='主动重算').wait_for()
+        if not read_only:
+            with view.expect_response(lambda r:matching(r,'POST')) as ack:
+                view.get_by_role('button',name='盘中重算本池',exact=True).click()
+            data=ack.value.json()
+            panel.filter(has_text='主动重算').wait_for()
         cards=view.locator('.fy-stock-card[data-code]').evaluate_all("""els=>els.map(el=>{
             const price=role=>Number(el.querySelector('[data-price-role='+role+'] strong')?.textContent.replaceAll(',',''));
             return {code:el.dataset.code,current:price('current'),record:price('record')};
         })""")
-        sample=matched_recompute(data,stamp,clock(),cards)
+        now=clock()
+        sample=matched_recompute(data,stamp,now,cards)
+        if read_only and not sample and gaps is not None:
+            gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,screenRows=len(cards),**pool_gap(data,stamp,now)))
         return dict(sample,width=width) if sample else None
     finally:
         view.close()
@@ -399,7 +437,7 @@ def lock_once(page,root,base,code):
         return dict(scope='temporary-manual-declaration',costObservation=obs,cost=row['cost'])
 
 
-def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,checkpoint=None,skip_lock=False):
+def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,checkpoint=None,skip_lock=False,pool_get=False):
     login=page.request.post(base+'/api/lock/unlock',data={'password':password,'role':'edit','fp':'local-market-verification'})
     token=login.json()['token']
     page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
@@ -461,7 +499,7 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                     if supplier not in ('eastmoney','tencent'):continue
                     stats=history.get('currentSession') or {}
                     if stats:
-                        window[supplier]={k:stats.get(k) for k in ('day','window','asOf','readAt','batches','requested','inWindow','timing')}
+                        window[supplier]={k:stats.get(k) for k in ('day','window','asOf','readAt','batches','requested','inWindow','timing','pairedBatches','pairedEmpty','consecutiveEmpty')}
                 if window:result.setdefault('focusSamples',[]).append(dict(at=result['checkpointAt'],providers=window))
                 with tempfile.NamedTemporaryFile(mode='w',dir=checkpoint.parent,delete=False) as tmp:
                     json.dump(dict(result,partial=True,unverified=sorted(set(ids)-found.keys())),tmp,ensure_ascii=False)
@@ -481,6 +519,23 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                     for key in ['MD15','MD16','FD137']:
                         if key in batch:found[key]=batch[key]
                         else:found.pop(key,None)
+                cards={}
+                for key,path in POOLS.items():
+                    if key in found:continue
+                    try:
+                        if pool_get:
+                            name=next(n for n,p in RECOMPUTE.values() if p==path)
+                            reads=result.setdefault('poolScreens',{}).setdefault(key,[])
+                            width=1440 if not reads else 390
+                            gaps=result.setdefault('poolGaps',{}).setdefault(key,[])
+                            screen=recompute_screen(page,base,token,width,name,path,a,read_only=True,gaps=gaps)
+                            if screen and (read('state').get('marketAcquisition') or {}).get('snapshotVersion')==version:
+                                reads.append(screen)
+                                if len(reads)==2:found[key]=dict(verifiedWidths=[1440,390],versions=[x['version'] for x in reads])
+                            continue
+                        sample=pool_sample(read(path),a,clock())
+                        if sample:cards[key]=sample
+                    except Exception as error:issue(key,error)
                 if 'MD16' in batch and not result.get('batchScreens'):
                     screens=[]
                     for width in (1440,390):
@@ -489,13 +544,6 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                             if screen:screens.append(screen)
                         except Exception as error:issue('coverage-'+str(width),error)
                     if len(screens)==2:result['batchScreens']=screens
-                cards={}
-                for key,path in POOLS.items():
-                    if key in found:continue
-                    try:
-                        sample=pool_sample(read(path),a,clock())
-                        if sample:cards[key]=sample
-                    except Exception as error:issue(key,error)
                 after=read('state')
                 if (after.get('marketAcquisition') or {}).get('snapshotVersion')==version:
                     found.update(cards)
@@ -552,7 +600,9 @@ def main():
     parser.add_argument('--roster-root',type=Path,help='离线复核当日与上期交易所名册后启动')
     parser.add_argument('--checkpoint',type=Path,help='独立保存未完成的盘中观测')
     parser.add_argument('--skip-lock',action='store_true',help='保留空簿，仅验行情及指定交互，跳过 FN029')
+    parser.add_argument('--pool-get',action='store_true',help='每版每池只读页面一次，按宽度留存独立同批回执')
     args=parser.parse_args()
+    if args.pool_get and (not args.live or args.pool_post or not args.skip_lock):parser.error('--pool-get 仅用于独立只读盘中验证，请同时指定 --live --skip-lock')
     if args.skip_lock and not args.live:parser.error('--skip-lock 仅可配合 --live')
     if (args.roster_root or args.checkpoint) and not args.live:parser.error('仅盘中采集可指定名册或中间记录')
     if args.checkpoint and (args.checkpoint.exists() or args.checkpoint.resolve()==args.output.resolve()):
@@ -579,7 +629,7 @@ def main():
             with sync_playwright() as pw:
                 browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
                 page=browser.new_page(service_workers='block')
-                report=collect(page,root,base,password,args.live,args.seconds,recompute=args.pool_post,switch=args.switch,checkpoint=args.checkpoint,skip_lock=args.skip_lock)
+                report=collect(page,root,base,password,args.live,args.seconds,recompute=args.pool_post,switch=args.switch,checkpoint=args.checkpoint,skip_lock=args.skip_lock,pool_get=args.pool_get)
                 browser.close()
             with os.fdopen(os.open(args.output,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600),'w') as file:
                 json.dump(report,file,indent=2,ensure_ascii=False)

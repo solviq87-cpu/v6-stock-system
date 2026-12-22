@@ -5150,7 +5150,11 @@ function chanRender(c){
     if(isLive())TianShuAPI.renderVolume(currentStock);
     $("#stockStamp").textContent=isLive()?(stockAt?"报价 "+timeText(stockAt)+(Date.now()-stockAt>15000?" · 历史":""):"原始报价时点未知"):"报价 "+Math.floor(c.age)+" 秒前"+(c.age>15?" · 已过期":"");
     var ss=$("#semSource"),sc2=$("#semCollect");
-    if(ss&&c.lastOk){ss.textContent=isLive()?timeText(_mkt.quoteAt):clock(c.lastOk)+"（演示原始时点）";sc2.textContent="成功 "+clock(c.lastOk)+(c.fails>0?(paused?" · 当前失败，重试已暂停":" · 当前失败重试中"):"")}
+    if(ss&&isLive()&&!c.lastOk){
+      ss.textContent=_mkt.quoteAt?timeText(_mkt.quoteAt):"未核实";
+      sc2.textContent="无成功记录";
+    }
+    if(ss&&c.lastOk){ss.textContent=isLive()?(_mkt.quoteAt?timeText(_mkt.quoteAt):"未核实"):clock(c.lastOk)+"（演示原始时点）";sc2.textContent="成功 "+clock(c.lastOk)+(c.fails>0?(paused?" · 当前失败，重试已暂停":" · 当前失败重试中"):"")}
     $("#stockStamp").className="stamp "+(isLive()&&(!stockAt||Date.now()-stockAt>15000)?"warn":"ready");
     $("#radarStamp").textContent=paused?"本地展示已暂停":!isLive()?"盯盘中 · "+c.period+" 秒":
       c.fails?"读取失败 · 等待重试":_mkt.trading!==true?"非实时 · 仅供回看":"页面读取间隔 "+c.period+" 秒";
@@ -5169,7 +5173,7 @@ function renderPulseStatus(){
   $("#pulsePeriod").textContent=chKey.period;
   $("#deskPulseStamp").textContent=stamp.textContent;
   $("#deskPulseStamp").className=stamp.className;
-  $("#deskPeriods").textContent="重点行情 "+chKey.period+" 秒 · 板块 "+chSector.period+" 秒 · 全市场 "+chMarket.period+" 秒";
+  $("#deskPeriods").textContent="页面读取 · 重点行情 "+chKey.period+" 秒 · 板块 "+chSector.period+" 秒 · 全市场 "+chMarket.period+" 秒";
 }
 function renderPaperSummary(sim){
   var choice=$("#paperChoice"),buttons=choice.parentNode.querySelectorAll("button");
@@ -5308,7 +5312,20 @@ var ticker=setInterval(function(){
     chanRender(c);
   });
 },250);
-if(isLive())$("#refreshNow").textContent="立即读取后台行情";
+if(isLive()){
+  $("#refreshNow").textContent="立即读取后台行情";
+  $("#failSim").hidden=true;
+  $("#failSim").style.display="none";
+  $("#chanMarket .chan-name").textContent="页面读取全市场快照 · "+chMarket.period+" 秒";
+  const info=$("#refreshDrawer .sem-list");
+  $("#semSource").textContent=_mkt.quoteAt?timeText(_mkt.quoteAt):"未核实";
+  $("#semCollect").previousElementSibling.textContent="页面上次成功收件";
+  const rows=info.querySelectorAll(".row");
+  rows[2].lastElementChild.textContent="以扫描与重评回执为准";
+  rows[3].lastElementChild.textContent="以各池发布时间为准";
+  rows[4].lastElementChild.textContent="以学习回验记录为准";
+  info.nextElementSibling.textContent="倒计时表示页面读取间隔。后台全市场基础扫描每 10 分钟一轮，重点股目标每 5 至 10 秒刷新。即时确认须重核 15 秒内报价。暂停展示不暂停后台采集。";
+}
 $("#refreshNow").addEventListener("click",function(){fetchChan(chKey,true)});
 $("#pauseBtn").addEventListener("click",function(){
   paused=!paused;this.textContent=paused?"恢复本地展示":"暂停本地展示";

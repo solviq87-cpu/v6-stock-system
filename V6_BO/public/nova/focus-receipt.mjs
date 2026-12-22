@@ -6,6 +6,8 @@ const heading=title=>({title}),note=message=>({message}),kv=rows=>({rows});
 export function windowCounts(d,q){
    const count=v=>Number.isSafeInteger(v)&&v>=0;
    if(!q)return null;
+   if((Object.hasOwn(q,'pairedBatches')||Object.hasOwn(q,'pairedEmpty'))&&
+      (!count(q.pairedBatches)||!count(q.pairedEmpty)||q.pairedEmpty>q.pairedBatches||q.pairedBatches>q.batches))return null;
    const extensions=['notDispatched','withheld','blockedByDispute','consecutiveUnavailable'];
    const legacy=extensions.every(key=>!Object.hasOwn(q,key));
    const extension=key=>Object.hasOwn(q,key)?q[key]:0;
@@ -125,6 +127,7 @@ export function focusReceipt(d,provider){
     ['汇总等待过期',num(q.expiredWaiting)],['过期占比',rate(q.expiredWaiting+q.staleAtReceipt)],['因争议拦下股次',num(q.conflict)],
     ['其中因另一路争议拦下',num(legacy?null:blockedByDispute)],['争议拦下占比',rate(q.conflict)],['其他无效',num(q.invalid)],
     ['缺行',num(q.noRow)],['请求不可用股次',num(q.unavailable)],['未派发股次',num(legacy?null:notDispatched)],['已返回但受限撤下股次',num(legacy?null:withheld)],
+    ['双源同名单批次',num(q.pairedBatches)],['其中两源均无时窗内报价',num(q.pairedEmpty)],
     ['连续无时窗内报价批次（含不可用）',num(q.consecutiveEmpty)],['连续不可核批次',num(legacy?null:consecutiveUnavailable)]]),
     (auditable===0?note('本窗口未取得可核对的来源回执，覆盖、过期和争议拦下占比均未知。'):null),
     note('比例以该来源全部逻辑请求股次为分母。腾讯仅补东财缺口时，两者的样本和批次窗各自独立。备用接管时按实际请求核对。比较来源表现须用同一批次和股票样本。时窗内仍需按具体用途核验。'),timing()];

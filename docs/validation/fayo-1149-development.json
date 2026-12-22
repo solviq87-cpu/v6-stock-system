@@ -3530,7 +3530,9 @@
         "fayo-1149-diag-fields.json",
         "fayo-1149-diag-financial-page.json",
         "fayo-1149-diag-financial-source.json"
-      ]
+      ],
+      "refreshEntryProof": "fayo-1149-refresh-entry.json",
+      "poolSessionProof": "fayo-1149-pool-session.json"
     },
     {
       "id": "C02",
@@ -3583,7 +3585,8 @@
       "closeBoundaryProof": "fayo-1149-close-page-expiry.json",
       "capitalBoundaryProof": "fayo-1149-cap-boundaries.json",
       "turnoverRosterProof": "fayo-1149-turnover-roster.json",
-      "historyPrecedenceProof": "fayo-1149-history-precedence.json"
+      "historyPrecedenceProof": "fayo-1149-history-precedence.json",
+      "poolSessionProof": "fayo-1149-pool-session.json"
     },
     {
       "id": "C04",
@@ -3759,7 +3762,8 @@
         "fayo-1149-diag-fields.json",
         "fayo-1149-diag-financial-page.json",
         "fayo-1149-diag-financial-source.json"
-      ]
+      ],
+      "poolSessionProof": "fayo-1149-pool-session.json"
     },
     {
       "id": "C13",
@@ -7352,12 +7356,13 @@
         "C03": "missing"
       },
       "state": 3,
-      "basis": "量化池 GET 000678 真实同版报价与原始快照一致，浏览器投影回放15秒有效、15001毫秒隐藏。待自然盘整卡双宽联验。",
+      "basis": "10:40 桌面量化池六股 GET、整卡与快照同版核对。已验15秒边界，390整卡未取得有效报价证据。",
       "checks": [
         "C03 missing"
       ],
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
-      "scanStorageProof": "fayo-1149-scan-storage.json"
+      "scanStorageProof": "fayo-1149-scan-storage.json",
+      "poolSessionProof": "fayo-1149-pool-session.json"
     },
     {
       "id": "FD183",
@@ -10098,13 +10103,14 @@
       "signed": false,
       "reviewProof": "fayo-1149-queue194.json",
       "state": 2,
-      "basis": "10:20、10:30 同名册派发相隔600秒，落盘消费一致。覆盖5582、3600，第二轮备源本地拒发。缺涨速，未验证连续完整初筛。",
+      "basis": "10:40、10:50 同名册两轮各5582股，十分钟基础报价有效，均缺涨速，初筛输入不完整。",
       "turnoverRosterProof": "fayo-1149-turnover-roster.json",
       "historyPrecedenceProof": "fayo-1149-history-precedence.json",
       "openingRunProof": "fayo-1149-intraday-108.json",
       "priorityProof": "fayo-1149-market-priority.json",
       "publishedAgeProof": "fayo-1149-published-age.json",
-      "scanStorageProof": "fayo-1149-scan-storage.json"
+      "scanStorageProof": "fayo-1149-scan-storage.json",
+      "poolSessionProof": "fayo-1149-pool-session.json"
     },
     {
       "id": "MD14",
@@ -10140,10 +10146,11 @@
         "补充02"
       ],
       "state": 3,
-      "basis": "东财首批失败，腾讯十批补回5582家，发布时15秒内2312家。待同名册连续核验及授权和独立性证据。",
+      "basis": "10:40 主源失败、备源补回5582。10:50 主源熔断未派发，净救回未知。待独立性与授权核对。",
       "openingRunProof": "fayo-1149-intraday-108.json",
       "publishedAgeProof": "fayo-1149-published-age.json",
-      "scanStorageProof": "fayo-1149-scan-storage.json"
+      "scanStorageProof": "fayo-1149-scan-storage.json",
+      "poolSessionProof": "fayo-1149-pool-session.json"
     },
     {
       "id": "MD16",
@@ -10152,10 +10159,11 @@
         "补充02"
       ],
       "state": 3,
-      "basis": "09:59:29 同名册5582家基础有效，接收已超时208，接收后超时3062，同时段有效2312。原始时点复算与双宽回放一致，待连续盘中重点及即时确认核验。",
+      "basis": "10:40 双宽抽屉同批核验。两轮收到时已超时400/429，发布等待新增1312/2610。待连续重点与即时确认。",
       "openingRunProof": "fayo-1149-intraday-108.json",
       "publishedAgeProof": "fayo-1149-published-age.json",
-      "scanStorageProof": "fayo-1149-scan-storage.json"
+      "scanStorageProof": "fayo-1149-scan-storage.json",
+      "poolSessionProof": "fayo-1149-pool-session.json"
     },
     {
       "id": "MD17",
@@ -10491,7 +10499,8 @@
       "partialCloseInvalidation": "fayo-1149-close-inplace.json",
       "washSectorControl": "fayo-1149-wash-sectors.json",
       "historyPrecedenceProof": "fayo-1149-history-precedence.json",
-      "scanStorageProof": "fayo-1149-scan-storage.json"
+      "scanStorageProof": "fayo-1149-scan-storage.json",
+      "poolSessionProof": "fayo-1149-pool-session.json"
     },
     {
       "id": "SYS14",
@@ -11067,7 +11076,8 @@
         "现场2"
       ],
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "refreshEntryProof": "fayo-1149-refresh-entry.json"
     },
     {
       "id": "UI05",
@@ -11546,9 +11556,10 @@
       "id": "MD36",
       "signed": false,
       "state": 3,
-      "basis": "调度修改前相邻实收最长16038毫秒，旧脚本曾保留合格片段。本轮保留超时，改为慢轮结束后接续，待新版本自然盘及轮转验证。",
+      "basis": "调度调整后腾讯同股实收最长11061毫秒，仍超10秒，缺双源同名单空轮及轮转证据，不以相邻有效报价推断连续覆盖。",
       "openingRunProof": "fayo-1149-intraday-108.json",
-      "scanStorageProof": "fayo-1149-scan-storage.json"
+      "scanStorageProof": "fayo-1149-scan-storage.json",
+      "poolSessionProof": "fayo-1149-pool-session.json"
     },
     {
       "id": "SYS50",

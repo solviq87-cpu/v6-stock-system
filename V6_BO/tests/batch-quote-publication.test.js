@@ -536,6 +536,8 @@ test('重点当前时段分别核对读取时效、实收间隔、源时点推�
  s=report().currentSession;
  assert.deepEqual(plain(s.latest),{requested:1,auditable:0,eligible15s:0});
  assert.equal(s.unavailable,1);
+ assert.equal(s.pairedEmpty,1);
+ assert.ok(s.pairedBatches>=1&&s.pairedBatches<=s.batches);
  assert.doesNotMatch(JSON.stringify(s),/000001|000002|expiries/);
 });
 

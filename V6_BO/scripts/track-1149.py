@@ -5699,6 +5699,50 @@ def build():
                         for card in v['cards'].values()),'状态页配置权限、版本或时点不符')
     for item in result:
         if item['id'] in ('FD132','FD133','FD134','FD135','FD136','FD151'):item['stateEntryProof']=entry121_file
+    drawer_file,drawer=receipt('refresh-entry')
+    require(len(drawer['views'])==4 and drawer['notifications']==0 and
+            all(v['cards']==original['cards'] and v['raw']==original['raw'] and
+                all(word in v['hint'] for word in ['页面读取','10 分钟','5 至 10 秒','15 秒'])
+                for v,original in zip(drawer['views'],entry121['views'])),'读取间隔与后台时效混淆')
+    rounds_file,rounds=receipt('pool-session')
+    snapshots=rounds['versions']
+    require(len(snapshots)==2 and not rounds['errors'] and rounds['pairedEmptyMeasured'] is False
+            and len(rounds['rawTraceSHA256'])==64 and rounds['end']>rounds['start']
+            and snapshots[0]['sample']['rosterSha256']==snapshots[1]['sample']['rosterSha256']
+            and snapshots[1]['storage']['lastAttemptAt']-snapshots[0]['storage']['lastAttemptAt']==600005,
+            '连续采集或名册证据缺失')
+    for v,(expected,early,waiting,valid,recovered) in zip(snapshots,[
+            ('failed',400,1312,3870,5582),('circuit-held',429,2610,2543,None)]):
+        a=v['sample']
+        quality=a['rosterQuality']
+        require(v['storage']['consumerVersion']==v['storage']['persistedVersion']==a['snapshotVersion']
+                and len(v['sha256'])==64 and a['listings']['covered']==a['base10m']['eligible']==5582
+                and a['baseInputs']['missingSpeed']==5582 and a['baseInputs']['complete']==0
+                and a['batches'][0]['outcome']==expected and a['base10m']['backupRecovered']==recovered
+                and (quality['beforeReceipt'],quality['afterReceipt'],quality['usableTime'])==(early,waiting,valid),
+                '分批报价、熔断或超时归因不符')
+    require([v['width'] for v in rounds['coverage']]==[1440,390] and
+            all(v['version']==snapshots[0]['sample']['snapshotVersion'] and '同时段有效 3870' in v['coverage']
+                for v in rounds['coverage']),'盘中双端覆盖读数不一致')
+    qpage,=rounds['poolScreens']['FD182']
+    require(qpage['version']==snapshots[0]['sample']['snapshotVersion'] and qpage['width']==1440
+            and len(qpage['quotes'])==len(qpage['cards'])==qpage['rows']==6 and
+            all(q['quoteAt']<=q['receivedAt']<=q['publishedAt']<=qpage['at']<=q['quoteAt']+15000
+                and q['canTrade'] is q['canNotify'] is q['verifiedLive'] is False
+                and any(c['code']==q['code'] and c['current']==q['price'] and c['record']>0 for c in qpage['cards'])
+                for q in qpage['quotes']),'量化池桌面整卡报价证据不符')
+    for item in result:
+        k=item['id']
+        if k in ('C01','UI04'):item['refreshEntryProof']=drawer_file
+        if k in ('C01','C03','C12','MD13','MD15','MD16','MD36','SYS13','FD182'):
+            item['poolSessionProof']=rounds_file
+            if k=='MD13':item['basis']='10:40、10:50 同名册两轮各5582股，十分钟基础报价有效，均缺涨速，初筛输入不完整。'
+            if k=='MD15':item['basis']='10:40 主源失败、备源补回5582。10:50 主源熔断未派发，净救回未知。待独立性与授权核对。'
+            if k=='MD16':item['basis']='10:40 双宽抽屉同批核验。两轮收到时已超时400/429，发布等待新增1312/2610。待连续重点与即时确认。'
+            if k=='MD36':item['basis']='调度调整后腾讯同股实收最长11061毫秒，仍超10秒，缺双源同名单空轮及轮转证据，不以相邻有效报价推断连续覆盖。'
+            if k=='FD182':item['basis']='10:40 桌面量化池六股 GET、整卡与快照同版核对。已验15秒边界，390整卡未取得有效报价证据。'
+    require(rounds['overruns']['tencent']['maxMs']==11061>=rounds['peak']['timing']['receivedGapMs']['max']>10000,
+            '重点股超时记录被覆盖')
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

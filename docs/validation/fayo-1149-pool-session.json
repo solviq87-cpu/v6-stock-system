@@ -1,0 +1,1420 @@
+{
+  "start": 1797907005370,
+  "end": 1797908086239,
+  "rawTraceSHA256": "bbe6f18390674c5e670b1d71619a86c7403bbf7376926b560cc6d939d2159933",
+  "versions": [
+    {
+      "sha256": "f55b6b3cea34da71b38c53201e03536f3c2710dde7a82422de38453f3f775fe7",
+      "sample": {
+        "snapshotVersion": "c9c15327bff3ab80d86a83663c313b80c85f8ec74d7d2f87db9ec149f088240d",
+        "rosterSha256": "a9ccdb71d4654842af85043c1dd46450156d09b865e4100d410c12eca2ccaf55",
+        "startedAt": 1797907200002,
+        "stockSnapshotAt": 1797907212704,
+        "publishedAt": 1797907212810,
+        "listings": {
+          "day": "2026-12-22",
+          "receivedAt": 1797902639118,
+          "expected": 5582,
+          "covered": 5582,
+          "missing": 0
+        },
+        "captureSession": {
+          "status": "continuous",
+          "startWindow": "morning-continuous-window",
+          "endWindow": "morning-continuous-window",
+          "sameSessionFresh": 3870,
+          "backupInSession": 3870
+        },
+        "base10m": {
+          "expected": 5582,
+          "checkedAt": 1797907212810,
+          "maxAgeMs": 600000,
+          "eligible": 5582,
+          "expired": 0,
+          "unverified": 0,
+          "missingPct": 0,
+          "priorReceipt": 0,
+          "primaryEligible": 0,
+          "backupRecovered": 5582
+        },
+        "rosterQuality": {
+          "outside": 0,
+          "duplicate": 0,
+          "absent": 0,
+          "conflict": 0,
+          "beforeReceipt": 400,
+          "afterReceipt": 1312,
+          "unclassified": 0,
+          "unknown": 0,
+          "incomplete": 0,
+          "usableTime": 3870
+        },
+        "sourceComparison": {
+          "outcome": "failed",
+          "durationMs": 477,
+          "returned": 0,
+          "absent": 5582,
+          "outside": 0,
+          "primaryFresh": 0,
+          "primaryUnusable": 0,
+          "backupRescued": 3870,
+          "duplicatePrimary": 0,
+          "conflicts": 0,
+          "outsidePublished": 0,
+          "backupPublished": 3870,
+          "primaryPublished": 0
+        },
+        "cadence": {
+          "baseMs": 600000,
+          "focusMs": 5000,
+          "focusMaxGapMs": 10000,
+          "instantMaxAgeMs": 15000,
+          "elapsedMs": 12808,
+          "publicationGapMs": null,
+          "withinBudget": true,
+          "rosterComplete": true,
+          "missing": 0
+        },
+        "baseInputs": {
+          "sameRound": 5582,
+          "complete": 0,
+          "missingSpeed": 5582
+        },
+        "batches": [
+          {
+            "provider": "eastmoney",
+            "requested": null,
+            "returned": 0,
+            "outcome": "failed",
+            "startedAt": 1797907200003,
+            "attemptEndedAt": 1797907200479,
+            "strategyReadAt": null,
+            "completedAt": null
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797907200482,
+            "attemptEndedAt": 1797907201904,
+            "strategyReadAt": 1797907201915,
+            "completedAt": 1797907201989
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797907201946,
+            "attemptEndedAt": 1797907202431,
+            "strategyReadAt": 1797907202440,
+            "completedAt": 1797907202496
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797907202455,
+            "attemptEndedAt": 1797907203443,
+            "strategyReadAt": 1797907203452,
+            "completedAt": 1797907203558
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797907203461,
+            "attemptEndedAt": 1797907205052,
+            "strategyReadAt": 1797907205067,
+            "completedAt": 1797907205180
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797907205096,
+            "attemptEndedAt": 1797907207075,
+            "strategyReadAt": 1797907207082,
+            "completedAt": 1797907207161
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797907207092,
+            "attemptEndedAt": 1797907207782,
+            "strategyReadAt": 1797907207791,
+            "completedAt": 1797907207844
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797907207806,
+            "attemptEndedAt": 1797907209162,
+            "strategyReadAt": 1797907209169,
+            "completedAt": 1797907209239
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797907209184,
+            "attemptEndedAt": 1797907211183,
+            "strategyReadAt": 1797907211191,
+            "completedAt": 1797907211270
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797907211199,
+            "attemptEndedAt": 1797907212227,
+            "strategyReadAt": 1797907212233,
+            "completedAt": 1797907212289
+          },
+          {
+            "provider": "tencent",
+            "requested": 182,
+            "returned": 182,
+            "outcome": "returned",
+            "startedAt": 1797907212243,
+            "attemptEndedAt": 1797907212604,
+            "strategyReadAt": 1797907212606,
+            "completedAt": 1797907212662
+          }
+        ],
+        "at": 1797907215919,
+        "market": {
+          "day": "2026-12-22",
+          "openDay": true,
+          "trading": true
+        }
+      },
+      "storage": {
+        "status": "normal",
+        "reasonCodes": [
+          "OBSERVED"
+        ],
+        "lastAttemptAt": 1797907200002,
+        "lastCollectionSuccessAt": 1797907212704,
+        "lastSaveAttemptAt": 1797907212704,
+        "lastSaveSuccessAt": 1797907212755,
+        "lastFailureAt": 1797907011529,
+        "pendingFetches": 0,
+        "consecutiveFailures": 0,
+        "persistedVersion": "c9c15327bff3ab80d86a83663c313b80c85f8ec74d7d2f87db9ec149f088240d",
+        "consumerVersion": "c9c15327bff3ab80d86a83663c313b80c85f8ec74d7d2f87db9ec149f088240d",
+        "consumerKind": "live-collection",
+        "acceptedRows": 5582
+      }
+    },
+    {
+      "sha256": "ede6d20a0cfcbb5f3d49a5fe91b2c00ea62a951e387207904f146e4fe4697e4e",
+      "sample": {
+        "snapshotVersion": "00c6b9a23e520990359b15b7729d023b52578c8d6cd08fb0372ef286ba1014f7",
+        "rosterSha256": "a9ccdb71d4654842af85043c1dd46450156d09b865e4100d410c12eca2ccaf55",
+        "startedAt": 1797907800008,
+        "stockSnapshotAt": 1797907817332,
+        "publishedAt": 1797907817493,
+        "listings": {
+          "day": "2026-12-22",
+          "receivedAt": 1797902639118,
+          "expected": 5582,
+          "covered": 5582,
+          "missing": 0
+        },
+        "captureSession": {
+          "status": "continuous",
+          "startWindow": "morning-continuous-window",
+          "endWindow": "morning-continuous-window",
+          "sameSessionFresh": 2543,
+          "backupInSession": null
+        },
+        "base10m": {
+          "expected": 5582,
+          "checkedAt": 1797907817493,
+          "maxAgeMs": 600000,
+          "eligible": 5582,
+          "expired": 0,
+          "unverified": 0,
+          "missingPct": 0,
+          "priorReceipt": 0,
+          "primaryEligible": null,
+          "backupRecovered": null
+        },
+        "rosterQuality": {
+          "outside": 0,
+          "duplicate": 0,
+          "absent": 0,
+          "conflict": 0,
+          "beforeReceipt": 429,
+          "afterReceipt": 2610,
+          "unclassified": 0,
+          "unknown": 0,
+          "incomplete": 0,
+          "usableTime": 2543
+        },
+        "cadence": {
+          "baseMs": 600000,
+          "focusMs": 5000,
+          "focusMaxGapMs": 10000,
+          "instantMaxAgeMs": 15000,
+          "elapsedMs": 17485,
+          "publicationGapMs": 604683,
+          "withinBudget": true,
+          "rosterComplete": true,
+          "missing": 0
+        },
+        "primarySkipped": "transport-circuit",
+        "baseInputs": {
+          "sameRound": 5582,
+          "complete": 0,
+          "missingSpeed": 5582
+        },
+        "batches": [
+          {
+            "provider": "eastmoney",
+            "requested": null,
+            "returned": 0,
+            "outcome": "circuit-held",
+            "startedAt": 1797907800011,
+            "attemptEndedAt": 1797907800013,
+            "strategyReadAt": null,
+            "completedAt": null
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797907800016,
+            "attemptEndedAt": 1797907801044,
+            "strategyReadAt": 1797907801050,
+            "completedAt": 1797907801137
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797907801069,
+            "attemptEndedAt": 1797907802165,
+            "strategyReadAt": 1797907802173,
+            "completedAt": 1797907802214
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797907802179,
+            "attemptEndedAt": 1797907804031,
+            "strategyReadAt": 1797907804040,
+            "completedAt": 1797907804091
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797907804051,
+            "attemptEndedAt": 1797907806295,
+            "strategyReadAt": 1797907806301,
+            "completedAt": 1797907806372
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797907806310,
+            "attemptEndedAt": 1797907806793,
+            "strategyReadAt": 1797907806799,
+            "completedAt": 1797907806844
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797907806815,
+            "attemptEndedAt": 1797907808549,
+            "strategyReadAt": 1797907808559,
+            "completedAt": 1797907808679
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797907808568,
+            "attemptEndedAt": 1797907811635,
+            "strategyReadAt": 1797907811646,
+            "completedAt": 1797907811709
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797907811658,
+            "attemptEndedAt": 1797907812233,
+            "strategyReadAt": 1797907812239,
+            "completedAt": 1797907812289
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797907812249,
+            "attemptEndedAt": 1797907815119,
+            "strategyReadAt": 1797907815125,
+            "completedAt": 1797907816417
+          },
+          {
+            "provider": "tencent",
+            "requested": 182,
+            "returned": 182,
+            "outcome": "returned",
+            "startedAt": 1797907815142,
+            "attemptEndedAt": 1797907817233,
+            "strategyReadAt": 1797907817236,
+            "completedAt": 1797907817307
+          }
+        ],
+        "at": 1797907819955,
+        "market": {
+          "day": "2026-12-22",
+          "openDay": true,
+          "trading": true
+        }
+      },
+      "storage": {
+        "status": "normal",
+        "reasonCodes": [
+          "OBSERVED"
+        ],
+        "lastAttemptAt": 1797907800007,
+        "lastCollectionSuccessAt": 1797907817332,
+        "lastSaveAttemptAt": 1797907817332,
+        "lastSaveSuccessAt": 1797907817427,
+        "lastFailureAt": 1797907011529,
+        "pendingFetches": 0,
+        "consecutiveFailures": 0,
+        "persistedVersion": "00c6b9a23e520990359b15b7729d023b52578c8d6cd08fb0372ef286ba1014f7",
+        "consumerVersion": "00c6b9a23e520990359b15b7729d023b52578c8d6cd08fb0372ef286ba1014f7",
+        "consumerKind": "live-collection",
+        "acceptedRows": 5582
+      }
+    }
+  ],
+  "coverage": [
+    {
+      "width": 1440,
+      "version": "c9c15327bff3ab80d86a83663c313b80c85f8ec74d7d2f87db9ec149f088240d",
+      "at": 1797907225227,
+      "timing": "快照 2026-12-22 10:40:12.704 · 发布 2026-12-22 10:40:12.810 北京时间 · 整轮 12808 毫秒。仅记录采集过程，个股时效按原报价核对。",
+      "coverage": "发布时名册 5582 · 覆盖 5582 · 缺失 0 · 名册外 0 · 冲突 0 · 10分钟初筛有效 5582 · 过期 0 · 未核 0 · 主源缺报 5582 · 主源有效 0 · 备源补回 5582 · 同轮报价 5582 · 缺涨速 5582 · 异动初筛字段齐备 0 · 发布时15秒诊断 · 同时段有效 3870 · 收到时已超时 400 · 收到后至发布超时 1312 · 超时原因未明 0。即时确认仍须核对15秒内报价。"
+    },
+    {
+      "width": 390,
+      "version": "c9c15327bff3ab80d86a83663c313b80c85f8ec74d7d2f87db9ec149f088240d",
+      "at": 1797907228721,
+      "timing": "快照 2026-12-22 10:40:12.704 · 发布 2026-12-22 10:40:12.810 北京时间 · 整轮 12808 毫秒。仅记录采集过程，个股时效按原报价核对。",
+      "coverage": "发布时名册 5582 · 覆盖 5582 · 缺失 0 · 名册外 0 · 冲突 0 · 10分钟初筛有效 5582 · 过期 0 · 未核 0 · 主源缺报 5582 · 主源有效 0 · 备源补回 5582 · 同轮报价 5582 · 缺涨速 5582 · 异动初筛字段齐备 0 · 发布时15秒诊断 · 同时段有效 3870 · 收到时已超时 400 · 收到后至发布超时 1312 · 超时原因未明 0。即时确认仍须核对15秒内报价。"
+    }
+  ],
+  "poolScreens": {
+    "FD182": [
+      {
+        "version": "c9c15327bff3ab80d86a83663c313b80c85f8ec74d7d2f87db9ec149f088240d",
+        "rows": 6,
+        "at": 1797907217629,
+        "quotes": [
+          {
+            "code": "002368",
+            "price": 17.33,
+            "pct": 10.03,
+            "quoteAt": 1797907206000,
+            "receivedAt": 1797907211168,
+            "tradeDate": "2026-12-22",
+            "quoteSource": "tencent",
+            "priceBasis": "unadjusted",
+            "publishedAt": 1797907212704,
+            "canTrade": false,
+            "canNotify": false,
+            "verifiedLive": false,
+            "quoteStatus": "recent-unverified",
+            "volume": 613118,
+            "volumeUnit": "lots",
+            "volumeShares": 61311800,
+            "amount": 1056750000,
+            "amountUnit": "CNY",
+            "amountMethod": "reported",
+            "volumeLots": 613118,
+            "amountStatus": "reported",
+            "amountYuan": 1056750000,
+            "amountRangeStatus": "within",
+            "preClose": 15.75,
+            "change": 1.58,
+            "amplitudePct": 3.492063,
+            "open": 17.33,
+            "high": 17.33,
+            "low": 16.78,
+            "turnover": 9.86,
+            "floatCap": 10772000000,
+            "mktcap": 10801000000,
+            "quoteRecordId": "ca1fa451516057d304e6d588472ac4a63656b9277ba3b244cbba51ac18daa58b",
+            "measuredAt": 1797907217411,
+            "sourceFields": {},
+            "volRatio": 7.569596,
+            "volumeRatio": 7.569596,
+            "volumeStats": {
+              "quoteAt": 1797907206000,
+              "tradeDate": "2026-12-22",
+              "historyThrough": "2026-12-21",
+              "historyReceivedAt": 1797907094865,
+              "historySource": "tx",
+              "volumeChange": "放量",
+              "priceChange": "上涨",
+              "unit": "shares",
+              "avgVolume5": 27730940,
+              "avgVolume10": 21334650,
+              "avgVolume20": 22305350,
+              "tradingMinutes": 70.1,
+              "observedRatio": 7.569596,
+              "liveVolumeRatio": 7.569596,
+              "dayVolumeMultiple": null,
+              "averageVolume5To20": 1.243242,
+              "amountMultiple": null,
+              "avgTurnover5": null,
+              "turnoverMultiple": null,
+              "status": "intraday",
+              "reason": null
+            },
+            "tencentFieldCheck": {
+              "source": "tencent",
+              "field": "[49]",
+              "quoteAt": 1797907206000,
+              "receivedAt": 1797907211168,
+              "limits": "within",
+              "reported": true,
+              "zero": false,
+              "comparison": "different",
+              "candidateOnly": true,
+              "canTrade": false,
+              "canNotify": false
+            },
+            "levels": {
+              "reference": 15.75,
+              "throughDay": "2026-12-21",
+              "supports": [
+                {
+                  "price": 13.77,
+                  "distancePct": -20.542,
+                  "status": "支撑上方",
+                  "reasons": [
+                    {
+                      "kind": "swing-high",
+                      "date": "2026-11-05",
+                      "confirmed": "2026-11-09",
+                      "volumeVsPrior5": 0.8733
+                    }
+                  ]
+                },
+                {
+                  "price": 13.4,
+                  "distancePct": -22.677,
+                  "status": "支撑上方",
+                  "reasons": [
+                    {
+                      "kind": "swing-high",
+                      "date": "2026-12-04",
+                      "confirmed": "2026-12-08",
+                      "volumeVsPrior5": 1.0796
+                    }
+                  ]
+                }
+              ],
+              "resistances": [
+                {
+                  "price": 16.14,
+                  "distancePct": -6.867,
+                  "status": "突破压力",
+                  "reasons": [
+                    {
+                      "kind": "swing-high",
+                      "date": "2026-10-22",
+                      "confirmed": "2026-10-26",
+                      "volumeVsPrior5": 2.967
+                    }
+                  ]
+                }
+              ],
+              "s1": 13.77,
+              "s2": 13.4,
+              "r1": 16.14,
+              "r2": null,
+              "reason": "已确认的独立价位不足两档",
+              "period": "day",
+              "priceBasis": "qfq",
+              "referenceDay": "2026-12-21"
+            },
+            "levelReason": "已确认的独立价位不足两档"
+          },
+          {
+            "code": "002482",
+            "price": 1.07,
+            "pct": 10.31,
+            "quoteAt": 1797907206000,
+            "receivedAt": 1797907211168,
+            "tradeDate": "2026-12-22",
+            "quoteSource": "tencent",
+            "priceBasis": "unadjusted",
+            "publishedAt": 1797907212704,
+            "canTrade": false,
+            "canNotify": false,
+            "verifiedLive": false,
+            "quoteStatus": "recent-unverified",
+            "volume": 654221,
+            "volumeUnit": "lots",
+            "volumeShares": 65422100,
+            "amount": 70000000,
+            "amountUnit": "CNY",
+            "amountMethod": "reported",
+            "volumeLots": 654221,
+            "amountStatus": "reported",
+            "amountYuan": 70000000,
+            "amountRangeStatus": "review",
+            "preClose": 0.97,
+            "change": 0.1,
+            "amplitudePct": 0,
+            "open": 1.07,
+            "high": 1.07,
+            "low": 1.07,
+            "turnover": 1.75,
+            "floatCap": 4005000000,
+            "mktcap": 4014000000,
+            "quoteRecordId": "afdcd7908f32cdcb53e1559c1bd73a9957d1d27109b804ea3a842672f977d03d",
+            "measuredAt": 1797907217411,
+            "sourceFields": {},
+            "volRatio": 0.98322,
+            "volumeRatio": 0.98322,
+            "volumeStats": {
+              "quoteAt": 1797907206000,
+              "tradeDate": "2026-12-22",
+              "historyThrough": "2026-12-21",
+              "historyReceivedAt": 1797907095893,
+              "historySource": "tx",
+              "volumeChange": "缩量",
+              "priceChange": "上涨",
+              "unit": "shares",
+              "avgVolume5": 227806980,
+              "avgVolume10": 168779070,
+              "avgVolume20": 136341310,
+              "tradingMinutes": 70.1,
+              "observedRatio": 0.98322,
+              "liveVolumeRatio": 0.98322,
+              "dayVolumeMultiple": null,
+              "averageVolume5To20": 1.670858,
+              "amountMultiple": null,
+              "avgTurnover5": null,
+              "turnoverMultiple": null,
+              "status": "intraday",
+              "reason": null
+            },
+            "tencentFieldCheck": {
+              "source": "tencent",
+              "field": "[49]",
+              "quoteAt": 1797907206000,
+              "receivedAt": 1797907211168,
+              "limits": "within",
+              "reported": true,
+              "zero": false,
+              "comparison": "different",
+              "candidateOnly": true,
+              "canTrade": false,
+              "canNotify": false
+            },
+            "levels": {
+              "reference": 0.97,
+              "throughDay": "2026-12-21",
+              "supports": [
+                {
+                  "price": 0.96,
+                  "distancePct": -10.28,
+                  "status": "支撑上方",
+                  "reasons": [
+                    {
+                      "kind": "platform-low",
+                      "date": "2026-11-24",
+                      "confirmed": "2026-12-03"
+                    },
+                    {
+                      "kind": "ma",
+                      "periods": 20,
+                      "throughDay": "2026-12-21"
+                    }
+                  ]
+                },
+                {
+                  "price": 0.95,
+                  "distancePct": -11.215,
+                  "status": "支撑上方",
+                  "reasons": [
+                    {
+                      "kind": "swing-low",
+                      "date": "2026-11-25",
+                      "confirmed": "2026-11-27",
+                      "volumeVsPrior5": 1.6205
+                    },
+                    {
+                      "kind": "platform-low",
+                      "date": "2026-11-25",
+                      "confirmed": "2026-12-04"
+                    }
+                  ]
+                }
+              ],
+              "resistances": [
+                {
+                  "price": 0.98,
+                  "distancePct": -8.411,
+                  "status": "突破压力",
+                  "reasons": [
+                    {
+                      "kind": "platform-high",
+                      "date": "2026-12-04",
+                      "confirmed": "2026-12-18"
+                    }
+                  ]
+                },
+                {
+                  "price": 1,
+                  "distancePct": -6.542,
+                  "status": "突破压力",
+                  "reasons": [
+                    {
+                      "kind": "swing-high",
+                      "date": "2026-12-17",
+                      "confirmed": "2026-12-21",
+                      "volumeVsPrior5": 1.6423
+                    },
+                    {
+                      "kind": "platform-high",
+                      "date": "2026-11-26",
+                      "confirmed": "2026-12-17"
+                    }
+                  ]
+                }
+              ],
+              "s1": 0.96,
+              "s2": 0.95,
+              "r1": 0.98,
+              "r2": 1,
+              "reason": null,
+              "period": "day",
+              "priceBasis": "qfq",
+              "referenceDay": "2026-12-21"
+            },
+            "levelReason": null
+          },
+          {
+            "code": "002101",
+            "price": 8.01,
+            "pct": 10.03,
+            "quoteAt": 1797907206000,
+            "receivedAt": 1797907211168,
+            "tradeDate": "2026-12-22",
+            "quoteSource": "tencent",
+            "priceBasis": "unadjusted",
+            "publishedAt": 1797907212704,
+            "canTrade": false,
+            "canNotify": false,
+            "verifiedLive": false,
+            "quoteStatus": "recent-unverified",
+            "volume": 56246,
+            "volumeUnit": "lots",
+            "volumeShares": 5624600,
+            "amount": 44120000,
+            "amountUnit": "CNY",
+            "amountMethod": "reported",
+            "volumeLots": 56246,
+            "amountStatus": "reported",
+            "amountYuan": 44120000,
+            "amountRangeStatus": "within",
+            "preClose": 7.28,
+            "change": 0.73,
+            "amplitudePct": 10.43956,
+            "open": 7.25,
+            "high": 8.01,
+            "low": 7.25,
+            "turnover": 0.85,
+            "floatCap": 5304000000,
+            "mktcap": 5309000000,
+            "quoteRecordId": "7d723040c6f1dc6dd00dacc588ba03ac1be29848bd05439c05f70c645970c2bf",
+            "measuredAt": 1797907217411,
+            "sourceFields": {},
+            "volRatio": 4.517266,
+            "volumeRatio": 4.517266,
+            "volumeStats": {
+              "quoteAt": 1797907206000,
+              "tradeDate": "2026-12-22",
+              "historyThrough": "2026-12-21",
+              "historyReceivedAt": 1797907111106,
+              "historySource": "tx",
+              "volumeChange": "放量",
+              "priceChange": "上涨",
+              "unit": "shares",
+              "avgVolume5": 4262940,
+              "avgVolume10": 5105450,
+              "avgVolume20": 5477800,
+              "tradingMinutes": 70.1,
+              "observedRatio": 4.517266,
+              "liveVolumeRatio": 4.517266,
+              "dayVolumeMultiple": null,
+              "averageVolume5To20": 0.778221,
+              "amountMultiple": null,
+              "avgTurnover5": null,
+              "turnoverMultiple": null,
+              "status": "intraday",
+              "reason": null
+            },
+            "tencentFieldCheck": {
+              "source": "tencent",
+              "field": "[49]",
+              "quoteAt": 1797907206000,
+              "receivedAt": 1797907211168,
+              "limits": "within",
+              "reported": true,
+              "zero": false,
+              "comparison": "different",
+              "candidateOnly": true,
+              "canTrade": false,
+              "canNotify": false
+            },
+            "levels": {
+              "reference": 7.28,
+              "throughDay": "2026-12-21",
+              "supports": [
+                {
+                  "price": 7.25,
+                  "distancePct": -9.488,
+                  "status": "支撑上方",
+                  "reasons": [
+                    {
+                      "kind": "ma",
+                      "periods": 5,
+                      "throughDay": "2026-12-21"
+                    }
+                  ]
+                },
+                {
+                  "price": 7.18,
+                  "distancePct": -10.362,
+                  "status": "支撑上方",
+                  "reasons": [
+                    {
+                      "kind": "ma",
+                      "periods": 10,
+                      "throughDay": "2026-12-21"
+                    }
+                  ]
+                }
+              ],
+              "resistances": [
+                {
+                  "price": 7.31,
+                  "distancePct": -8.739,
+                  "status": "突破压力",
+                  "reasons": [
+                    {
+                      "kind": "swing-high",
+                      "date": "2026-12-04",
+                      "confirmed": "2026-12-08",
+                      "volumeVsPrior5": 1.0621
+                    },
+                    {
+                      "kind": "platform-high",
+                      "date": "2026-12-04",
+                      "confirmed": "2026-12-17"
+                    }
+                  ]
+                },
+                {
+                  "price": 7.35,
+                  "distancePct": -8.24,
+                  "status": "突破压力",
+                  "reasons": [
+                    {
+                      "kind": "platform-high",
+                      "date": "2026-12-14",
+                      "confirmed": "2026-12-18"
+                    }
+                  ]
+                }
+              ],
+              "s1": 7.25,
+              "s2": 7.18,
+              "r1": 7.31,
+              "r2": 7.35,
+              "reason": null,
+              "period": "day",
+              "priceBasis": "qfq",
+              "referenceDay": "2026-12-21"
+            },
+            "levelReason": null
+          },
+          {
+            "code": "003026",
+            "price": 29.02,
+            "pct": 10.01,
+            "quoteAt": 1797907206000,
+            "receivedAt": 1797907212209,
+            "tradeDate": "2026-12-22",
+            "quoteSource": "tencent",
+            "priceBasis": "unadjusted",
+            "publishedAt": 1797907212704,
+            "canTrade": false,
+            "canNotify": false,
+            "verifiedLive": false,
+            "quoteStatus": "recent-unverified",
+            "volume": 164853,
+            "volumeUnit": "lots",
+            "volumeShares": 16485300,
+            "amount": 469390000,
+            "amountUnit": "CNY",
+            "amountMethod": "reported",
+            "volumeLots": 164853,
+            "amountStatus": "reported",
+            "amountYuan": 469390000,
+            "amountRangeStatus": "within",
+            "preClose": 26.38,
+            "change": 2.64,
+            "amplitudePct": 9.931766,
+            "open": 26.41,
+            "high": 29.02,
+            "low": 26.4,
+            "turnover": 11.44,
+            "floatCap": 4184000000,
+            "mktcap": 5502000000,
+            "quoteRecordId": "9413ca62b9447f1b4826edca0d0e303702367e146b92ee2969c569feba12c7eb",
+            "measuredAt": 1797907217411,
+            "sourceFields": {},
+            "volRatio": 7.065507,
+            "volumeRatio": 7.065507,
+            "volumeStats": {
+              "quoteAt": 1797907206000,
+              "tradeDate": "2026-12-22",
+              "historyThrough": "2026-12-21",
+              "historyReceivedAt": 1797907107154,
+              "historySource": "tx",
+              "volumeChange": "放量",
+              "priceChange": "上涨",
+              "unit": "shares",
+              "avgVolume5": 7988160,
+              "avgVolume10": 6595940,
+              "avgVolume20": 7114200,
+              "tradingMinutes": 70.1,
+              "observedRatio": 7.065507,
+              "liveVolumeRatio": 7.065507,
+              "dayVolumeMultiple": null,
+              "averageVolume5To20": 1.122847,
+              "amountMultiple": null,
+              "avgTurnover5": null,
+              "turnoverMultiple": null,
+              "status": "intraday",
+              "reason": null
+            },
+            "tencentFieldCheck": {
+              "source": "tencent",
+              "field": "[49]",
+              "quoteAt": 1797907206000,
+              "receivedAt": 1797907212209,
+              "limits": "within",
+              "reported": true,
+              "zero": false,
+              "comparison": "different",
+              "candidateOnly": true,
+              "canTrade": false,
+              "canNotify": false
+            },
+            "levels": {
+              "reference": 26.38,
+              "throughDay": "2026-12-21",
+              "supports": [
+                {
+                  "price": 26.14,
+                  "distancePct": -9.924,
+                  "status": "支撑上方",
+                  "reasons": [
+                    {
+                      "kind": "swing-low",
+                      "date": "2026-10-19",
+                      "confirmed": "2026-10-21",
+                      "volumeVsPrior5": 1.1026
+                    }
+                  ]
+                },
+                {
+                  "price": 25.8,
+                  "distancePct": -11.096,
+                  "status": "支撑上方",
+                  "reasons": [
+                    {
+                      "kind": "swing-high",
+                      "date": "2026-11-24",
+                      "confirmed": "2026-11-26",
+                      "volumeVsPrior5": 0.9914
+                    },
+                    {
+                      "kind": "platform-high",
+                      "date": "2026-11-24",
+                      "confirmed": "2026-12-15"
+                    }
+                  ]
+                }
+              ],
+              "resistances": [
+                {
+                  "price": 26.55,
+                  "distancePct": -8.511,
+                  "status": "突破压力",
+                  "reasons": [
+                    {
+                      "kind": "swing-high",
+                      "date": "2026-12-10",
+                      "confirmed": "2026-12-14",
+                      "volumeVsPrior5": 1.1666
+                    },
+                    {
+                      "kind": "platform-high",
+                      "date": "2026-12-01",
+                      "confirmed": "2026-12-10"
+                    }
+                  ]
+                },
+                {
+                  "price": 26.84,
+                  "distancePct": -7.512,
+                  "status": "突破压力",
+                  "reasons": [
+                    {
+                      "kind": "platform-high",
+                      "date": "2026-12-02",
+                      "confirmed": "2026-12-17"
+                    }
+                  ]
+                }
+              ],
+              "s1": 26.14,
+              "s2": 25.8,
+              "r1": 26.55,
+              "r2": 26.84,
+              "reason": null,
+              "period": "day",
+              "priceBasis": "qfq",
+              "referenceDay": "2026-12-21"
+            },
+            "levelReason": null
+          },
+          {
+            "code": "000796",
+            "price": 4.09,
+            "pct": 9.95,
+            "quoteAt": 1797907206000,
+            "receivedAt": 1797907209142,
+            "tradeDate": "2026-12-22",
+            "quoteSource": "tencent",
+            "priceBasis": "unadjusted",
+            "publishedAt": 1797907212704,
+            "canTrade": false,
+            "canNotify": false,
+            "verifiedLive": false,
+            "quoteStatus": "recent-unverified",
+            "volume": 1155996,
+            "volumeUnit": "lots",
+            "volumeShares": 115599600,
+            "amount": 470370000,
+            "amountUnit": "CNY",
+            "amountMethod": "reported",
+            "volumeLots": 1155996,
+            "amountStatus": "reported",
+            "amountYuan": 470370000,
+            "amountRangeStatus": "within",
+            "preClose": 3.72,
+            "change": 0.37,
+            "amplitudePct": 4.569892,
+            "open": 4.08,
+            "high": 4.09,
+            "low": 3.92,
+            "turnover": 8.69,
+            "floatCap": 5443000000,
+            "mktcap": 6559000000,
+            "quoteRecordId": "580832640d4429eb7d68ba80fc62b02c38212fcbd8a3b5b4e763cc88cb92dca6",
+            "measuredAt": 1797907217411,
+            "sourceFields": {},
+            "volRatio": 11.886674,
+            "volumeRatio": 11.886674,
+            "volumeStats": {
+              "quoteAt": 1797907206000,
+              "tradeDate": "2026-12-22",
+              "historyThrough": "2026-12-21",
+              "historyReceivedAt": 1797907099058,
+              "historySource": "tx",
+              "volumeChange": "放量",
+              "priceChange": "上涨",
+              "unit": "shares",
+              "avgVolume5": 33295780,
+              "avgVolume10": 52617310,
+              "avgVolume20": 42424575,
+              "tradingMinutes": 70.1,
+              "observedRatio": 11.886674,
+              "liveVolumeRatio": 11.886674,
+              "dayVolumeMultiple": null,
+              "averageVolume5To20": 0.784823,
+              "amountMultiple": null,
+              "avgTurnover5": null,
+              "turnoverMultiple": null,
+              "status": "intraday",
+              "reason": null
+            },
+            "tencentFieldCheck": {
+              "source": "tencent",
+              "field": "[49]",
+              "quoteAt": 1797907206000,
+              "receivedAt": 1797907209142,
+              "limits": "within",
+              "reported": true,
+              "zero": false,
+              "comparison": "different",
+              "candidateOnly": true,
+              "canTrade": false,
+              "canNotify": false
+            },
+            "levels": {
+              "reference": 3.72,
+              "throughDay": "2026-12-21",
+              "supports": [
+                {
+                  "price": 3.56,
+                  "distancePct": -12.958,
+                  "status": "支撑上方",
+                  "reasons": [
+                    {
+                      "kind": "swing-high",
+                      "date": "2026-10-14",
+                      "confirmed": "2026-10-16",
+                      "volumeVsPrior5": 0.8597
+                    }
+                  ]
+                },
+                {
+                  "price": 3.46,
+                  "distancePct": -15.403,
+                  "status": "支撑上方",
+                  "reasons": [
+                    {
+                      "kind": "swing-high",
+                      "date": "2026-11-12",
+                      "confirmed": "2026-11-16",
+                      "volumeVsPrior5": 1.9862
+                    }
+                  ]
+                }
+              ],
+              "resistances": [],
+              "s1": 3.56,
+              "s2": 3.46,
+              "r1": null,
+              "r2": null,
+              "reason": "已确认的独立价位不足两档",
+              "period": "day",
+              "priceBasis": "qfq",
+              "referenceDay": "2026-12-21"
+            },
+            "levelReason": "已确认的独立价位不足两档"
+          },
+          {
+            "code": "002662",
+            "price": 2.77,
+            "pct": 9.92,
+            "quoteAt": 1797907206000,
+            "receivedAt": 1797907212209,
+            "tradeDate": "2026-12-22",
+            "quoteSource": "tencent",
+            "priceBasis": "unadjusted",
+            "publishedAt": 1797907212704,
+            "canTrade": false,
+            "canNotify": false,
+            "verifiedLive": false,
+            "quoteStatus": "recent-unverified",
+            "volume": 246664,
+            "volumeUnit": "lots",
+            "volumeShares": 24666400,
+            "amount": 67100000,
+            "amountUnit": "CNY",
+            "amountMethod": "reported",
+            "volumeLots": 246664,
+            "amountStatus": "reported",
+            "amountYuan": 67100000,
+            "amountRangeStatus": "within",
+            "preClose": 2.52,
+            "change": 0.25,
+            "amplitudePct": 10.31746,
+            "open": 2.52,
+            "high": 2.77,
+            "low": 2.51,
+            "turnover": 1.64,
+            "floatCap": 4155000000,
+            "mktcap": 4155000000,
+            "quoteRecordId": "be66c6c1580509666462d8f6059dc6050ff700fc113dfe34fb63caeda5f50bcf",
+            "measuredAt": 1797907217411,
+            "sourceFields": {},
+            "volRatio": 6.554479,
+            "volumeRatio": 6.554479,
+            "volumeStats": {
+              "quoteAt": 1797907206000,
+              "tradeDate": "2026-12-22",
+              "historyThrough": "2026-12-21",
+              "historyReceivedAt": 1797907113054,
+              "historySource": "tx",
+              "volumeChange": "放量",
+              "priceChange": "上涨",
+              "unit": "shares",
+              "avgVolume5": 12884300,
+              "avgVolume10": 11331620,
+              "avgVolume20": 11356125,
+              "tradingMinutes": 70.1,
+              "observedRatio": 6.554479,
+              "liveVolumeRatio": 6.554479,
+              "dayVolumeMultiple": null,
+              "averageVolume5To20": 1.134568,
+              "amountMultiple": null,
+              "avgTurnover5": null,
+              "turnoverMultiple": null,
+              "status": "intraday",
+              "reason": null
+            },
+            "tencentFieldCheck": {
+              "source": "tencent",
+              "field": "[49]",
+              "quoteAt": 1797907206000,
+              "receivedAt": 1797907212209,
+              "limits": "within",
+              "reported": true,
+              "zero": false,
+              "comparison": "different",
+              "candidateOnly": true,
+              "canTrade": false,
+              "canNotify": false
+            },
+            "levels": {
+              "reference": 2.52,
+              "throughDay": "2026-12-21",
+              "supports": [
+                {
+                  "price": 2.48,
+                  "distancePct": -10.469,
+                  "status": "支撑上方",
+                  "reasons": [
+                    {
+                      "kind": "platform-low",
+                      "date": "2026-11-25",
+                      "confirmed": "2026-12-21"
+                    }
+                  ]
+                },
+                {
+                  "price": 2.45,
+                  "distancePct": -11.552,
+                  "status": "支撑上方",
+                  "reasons": [
+                    {
+                      "kind": "platform-low",
+                      "date": "2026-11-27",
+                      "confirmed": "2026-12-09"
+                    }
+                  ]
+                }
+              ],
+              "resistances": [
+                {
+                  "price": 2.53,
+                  "distancePct": -8.664,
+                  "status": "突破压力",
+                  "reasons": [
+                    {
+                      "kind": "platform-low",
+                      "date": "2026-11-24",
+                      "confirmed": "2026-12-14"
+                    },
+                    {
+                      "kind": "platform-high",
+                      "date": "2026-11-26",
+                      "confirmed": "2026-12-21"
+                    },
+                    {
+                      "kind": "ma",
+                      "periods": 10,
+                      "throughDay": "2026-12-21"
+                    }
+                  ]
+                },
+                {
+                  "price": 2.55,
+                  "distancePct": -7.942,
+                  "status": "突破压力",
+                  "reasons": [
+                    {
+                      "kind": "platform-low",
+                      "date": "2026-11-30",
+                      "confirmed": "2026-12-15"
+                    }
+                  ]
+                }
+              ],
+              "s1": 2.48,
+              "s2": 2.45,
+              "r1": 2.53,
+              "r2": 2.55,
+              "reason": null,
+              "period": "day",
+              "priceBasis": "qfq",
+              "referenceDay": "2026-12-21"
+            },
+            "levelReason": null
+          }
+        ],
+        "cards": [
+          {
+            "code": "002368",
+            "current": 17.33,
+            "record": 17.33
+          },
+          {
+            "code": "002482",
+            "current": 1.07,
+            "record": 1.07
+          },
+          {
+            "code": "002101",
+            "current": 8.01,
+            "record": 8.01
+          },
+          {
+            "code": "003026",
+            "current": 29.02,
+            "record": 29.02
+          },
+          {
+            "code": "000796",
+            "current": 4.09,
+            "record": 4.09
+          },
+          {
+            "code": "002662",
+            "current": 2.77,
+            "record": 2.77
+          }
+        ],
+        "width": 1440
+      }
+    ],
+    "FD200": [],
+    "FD229": []
+  },
+  "errors": {},
+  "checkpoints": 33,
+  "peak": {
+    "day": "2026-12-22",
+    "window": "morning-continuous-window",
+    "asOf": 1797907987350,
+    "readAt": 1797907993891,
+    "batches": 128,
+    "requested": 2255,
+    "inWindow": 1448,
+    "timing": {
+      "eligible": 1448,
+      "outsideSession": 0,
+      "unverified": 0,
+      "reusedReceipt": 0,
+      "abnormalOrder": 0,
+      "received5To10": 653,
+      "receivedOver10": 8,
+      "sourceRepeated": 26,
+      "advancedReceived5To10": 643,
+      "receivedGapMs": {
+        "count": 1264,
+        "min": 2225,
+        "max": 11061
+      },
+      "sourceAdvanceMs": {
+        "count": 1238,
+        "min": 3000,
+        "max": 18000
+      },
+      "receiveDelayMs": {
+        "count": 1238,
+        "min": 1216,
+        "max": 9824
+      },
+      "withoutPrevious": 184
+    }
+  },
+  "last": {
+    "day": "2026-12-22",
+    "window": "morning-continuous-window",
+    "asOf": 1797908056676,
+    "readAt": 1797908058631,
+    "batches": 128,
+    "requested": 2241,
+    "inWindow": 1496,
+    "timing": {
+      "eligible": 1496,
+      "outsideSession": 0,
+      "unverified": 0,
+      "reusedReceipt": 0,
+      "abnormalOrder": 0,
+      "received5To10": 680,
+      "receivedOver10": 8,
+      "sourceRepeated": 37,
+      "advancedReceived5To10": 669,
+      "receivedGapMs": {
+        "count": 1320,
+        "min": 1149,
+        "max": 11061
+      },
+      "sourceAdvanceMs": {
+        "count": 1283,
+        "min": 3000,
+        "max": 18000
+      },
+      "receiveDelayMs": {
+        "count": 1283,
+        "min": 1216,
+        "max": 9824
+      },
+      "withoutPrevious": 176
+    }
+  },
+  "overruns": {
+    "tencent": {
+      "maxMs": 11061,
+      "asOf": 1797907987350,
+      "pairs": 1264
+    }
+  },
+  "pairedEmptyMeasured": false,
+  "physicalDevice": false
+}

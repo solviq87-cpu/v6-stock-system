@@ -2291,6 +2291,12 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows,route
     latestFocusExpiry[provider]={batch,expiries};
     if(window.length>128)window.shift();
   }
+  // Adjacent quote timings skip empty rounds. Pair only identical public
+  // request sets from this completion, never unrelated fallback subsets.
+  if(pairToken){
+    const a=focusWindows.eastmoney.at(-1),b=focusWindows.tencent.at(-1);
+    a.pairedEmpty=b.pairedEmpty=a.counts.inWindow===0&&b.counts.inWindow===0;
+  }
   priorFocusBatch={asOf,session,rows:nextRows};
 }
 function preferFocusBackup(now,trace){
@@ -2352,9 +2358,13 @@ function focusQuoteSummary(){
   return result;
 }
 function summarizeFocusWindow(window){
-  const sums={batches:window.length,asOf:window.at(-1)?.asOf??null,consecutiveEmpty:0,consecutiveUnavailable:0,coveragePct:null};
+  const sums={pairedBatches:0,pairedEmpty:0,batches:window.length,asOf:window.at(-1)?.asOf??null,consecutiveEmpty:0,consecutiveUnavailable:0,coveragePct:null};
   const timing={eligible:0,outsideSession:0,unverified:0,...focusTimingCounts(),...focusTimingRanges()};
   for(const [index,batch] of window.entries()){
+    if(batch.pairToken){
+      sums.pairedBatches++;
+      if(batch.pairedEmpty)sums.pairedEmpty++;
+    }
     const {counts,timing:sample}=batch;
     for(const [key,count] of Object.entries(counts))sums[key]=(sums[key]??0)+count;
     sums.consecutiveEmpty=counts.inWindow?0:sums.consecutiveEmpty+1;

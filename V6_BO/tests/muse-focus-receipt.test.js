@@ -239,3 +239,11 @@ test('route order at selection is distinct from the later preference and malform
   assert.match(bad,/首选来源待核/);assert.doesNotMatch(bad,/最近一批首选/);
  }
 });
+
+test('paired focus rounds distinguish missing quotes from unmatched source subsets',async()=>{
+ const row={...observation,pairedBatches:1,pairedEmpty:1};
+ const html=source(await render({eastmoney:row}),'eastmoney');
+ assert.equal(value(html,'双源同名单批次'),'1');
+ assert.equal(value(html,'其中两源均无时窗内报价'),'1');
+ assert.match(await render({eastmoney:{...row,pairedEmpty:2}}),/分母不一致/);
+});
