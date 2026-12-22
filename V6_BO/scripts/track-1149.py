@@ -4691,6 +4691,22 @@ def build():
         if item['id'] in ('ACT11','ACT17'):
             require(item['state']==2,'原操作集成状态变化')
             item.update(state=1,basis=findings87[item['id']],proof=chart_file87)
+    file88,picks88=receipt('pick-journal')
+    require(picks88['day']=='2026-12-22' and picks88['centralFreezes']==5
+            and picks88['centralStatus']=='coverage-incomplete' and picks88['centralReasons']
+            and picks88['viewerDenied'] and picks88['unchanged'] and not picks88['live']
+            and not picks88['notifications'] and len(picks88['indexSha256'])==64
+            and sum(r['count'] for r in picks88['producers'].values())==27
+            and [(r['width'],r['versions'],r['windows']) for r in picks88['views']]==[(1440,27,135),(390,27,135)]
+            and [(r['days'],r['registeredStatus'],r['target'],r['dueAt'],r['signals']) for r in picks88['windows']]==[
+                (1,'registered','2026-12-23',1798009800000,27),(3,'registered','2026-12-25',1798182600000,27),
+                (5,'registered','2026-12-29',1798528200000,27),(10,'calendar-unknown',None,None,27),
+                (20,'calendar-unknown',None,None,27)],'冻结登记、日期或分母异常')
+    for item in result:
+        if item['id'] in ('C23','C37','FD155','FD156','FD157','FD158','STR12','REPORT06','STR07','STR02','FLOW09','FLOW10'):
+            item['pickJournalProof']=file88
+            if item['id'] in ('C23','C37'):
+                item['basis']='原档双端各核 27 个独立策略信号、135 个期限，五次决策中心冻结覆盖不完整，尚无可判定入选及到期结果。'
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())

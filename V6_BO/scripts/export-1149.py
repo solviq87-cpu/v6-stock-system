@@ -390,7 +390,10 @@ def export(out, sha=None):
                     group=reviewed[k]['group']
                     need=reviewed[k]['need'] or reviewed[k]['previousGap']
                     if k=='STR12':
-                        when='若12月22日首个合格信号，T+20暂估2027-01-20，实际起点待证'
+                        when=('12月22日27个独立策略信号 T+1/3/5 登记为12月23/25/29日15:10，T+10/20 缺跨年交易日历，最早完整验收日期未定'
+                              if t.get('pickJournalProof') else '若12月22日首个合格信号，T+20暂估2027-01-20，实际起点待证')
+                    elif k=='ACT14':
+                        when='最早2026-12-26周六，需前一交易日真实信号'
                     elif k=='SYS46':
                         when='若12月22日冻结，随后60个交易日暂估2027-03-25，实际起点待证'
                 elif t['state']==3 or k in ('C12','FD104','MD36'):

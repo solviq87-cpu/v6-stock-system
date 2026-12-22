@@ -4002,9 +4002,10 @@
       ],
       "reviewProof": "fayo-1149-scope221.json",
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "原档双端各核 27 个独立策略信号、135 个期限，五次决策中心冻结覆盖不完整，尚无可判定入选及到期结果。",
       "isolatedReviewEntryProof": "fayo-1149-review-entry.json",
       "rawPriceWindowProof": "fayo-1149-review-price-windows.json",
+      "pickJournalProof": "fayo-1149-pick-journal.json",
       "learningEntryProof": "fayo-1149-learning-entry.json",
       "reviewCohortProof": [
         "fayo-1149-review-cohort.json",
@@ -4244,9 +4245,10 @@
       ],
       "reviewProof": "fayo-1149-close232.json",
       "state": 4,
-      "basis": "307 原号",
+      "basis": "原档双端各核 27 个独立策略信号、135 个期限，五次决策中心冻结覆盖不完整，尚无可判定入选及到期结果。",
       "isolatedReviewEntryProof": "fayo-1149-review-entry.json",
       "rawPriceWindowProof": "fayo-1149-review-price-windows.json",
+      "pickJournalProof": "fayo-1149-pick-journal.json",
       "controlReviewProof": [
         "fayo-1149-control-review.json",
         "fayo-1149-close-partial.json"
@@ -7214,6 +7216,7 @@
         "C37 missing"
       ],
       "isolatedReviewEntryProof": "fayo-1149-review-entry.json",
+      "pickJournalProof": "fayo-1149-pick-journal.json",
       "reviewCohortProof": [
         "fayo-1149-review-cohort.json",
         "fayo-1149-review-empty.json"
@@ -7234,6 +7237,7 @@
         "C37 missing"
       ],
       "isolatedReviewEntryProof": "fayo-1149-review-entry.json",
+      "pickJournalProof": "fayo-1149-pick-journal.json",
       "reviewCohortProof": [
         "fayo-1149-review-cohort.json",
         "fayo-1149-review-empty.json"
@@ -7254,6 +7258,7 @@
         "C37 missing"
       ],
       "isolatedReviewEntryProof": "fayo-1149-review-entry.json",
+      "pickJournalProof": "fayo-1149-pick-journal.json",
       "reviewCohortProof": [
         "fayo-1149-review-cohort.json",
         "fayo-1149-review-empty.json"
@@ -7275,6 +7280,7 @@
       ],
       "isolatedReviewEntryProof": "fayo-1149-review-entry.json",
       "rawPriceWindowProof": "fayo-1149-review-price-windows.json",
+      "pickJournalProof": "fayo-1149-pick-journal.json",
       "reviewCohortProof": [
         "fayo-1149-review-cohort.json",
         "fayo-1149-review-empty.json"
@@ -10233,7 +10239,8 @@
       "state": 5,
       "basis": "按真实首个合格信号或冻结日独立起算，缺价、停牌和未运行分列，日期仅为理论下限。需自然成熟的原信号、新闻对照或独立样本外档案，见计时表。",
       "externalReviewProof": "fayo-1149-external-review.json",
-      "externalEvidence": []
+      "externalEvidence": [],
+      "pickJournalProof": "fayo-1149-pick-journal.json"
     },
     {
       "id": "REPORT07",
@@ -11281,6 +11288,7 @@
       "basis": "原代码完整待集成",
       "rawPriceWindowProof": "fayo-1149-review-price-windows.json",
       "isolatedDistributionProof": "fayo-1149-review-entry.json",
+      "pickJournalProof": "fayo-1149-pick-journal.json",
       "historicalScanCoverageOnly": "fayo-1149-holding-history.json"
     },
     {
@@ -11316,6 +11324,7 @@
       "reviewProof": "fayo-1149-sample154.json",
       "state": 2,
       "basis": "原代码完整待集成",
+      "pickJournalProof": "fayo-1149-pick-journal.json",
       "historicalScanCoverageOnly": "fayo-1149-holding-history.json"
     },
     {
@@ -11353,7 +11362,8 @@
       "basis": "按真实首个合格信号或冻结日独立起算，缺价、停牌和未运行分列，日期仅为理论下限。需自然成熟的原信号、新闻对照或独立样本外档案，见计时表。",
       "externalReviewProof": "fayo-1149-external-review.json",
       "externalEvidence": [],
-      "finalHourProof": "fayo-1149-final-hour.json"
+      "finalHourProof": "fayo-1149-final-hour.json",
+      "pickJournalProof": "fayo-1149-pick-journal.json"
     },
     {
       "id": "STR13",
@@ -11915,13 +11925,15 @@
       "id": "FLOW09",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "pickJournalProof": "fayo-1149-pick-journal.json"
     },
     {
       "id": "FLOW10",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "pickJournalProof": "fayo-1149-pick-journal.json"
     },
     {
       "id": "SITE01",

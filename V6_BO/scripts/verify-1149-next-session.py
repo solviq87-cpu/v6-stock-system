@@ -2,6 +2,7 @@
 import argparse
 import datetime as dt
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -24,6 +25,47 @@ BRANCH='feat/muse-frontend-wiring-20261218'
 def wait_until(at):
     while (left:=at.timestamp()-time.time())>0:
         time.sleep(min(left,120))
+
+
+# Capture only research journals from the disposable server. Never carry them
+# back into a later session or a production directory as live inputs.
+JOURNALS=('signal-evidence','news-evidence','daily-pick-research','auction-observations','fund-batch-archive')
+
+
+def retain_journals(data,dest):
+    manifest={'files':{},'absent':[],'failed':[]}
+    for name in JOURNALS:
+        source=data/name
+        if source.is_symlink():
+            manifest['failed'].append(name)
+            continue
+        if not source.is_dir():
+            manifest['absent'].append(name)
+            continue
+        try:
+            (dest/name).mkdir(mode=0o700)
+            for path in sorted(source.rglob('*.json')):
+                relative=path.relative_to(data)
+                if path.is_symlink() or not path.is_file():
+                    manifest['failed'].append(str(relative))
+                    continue
+                out=dest/relative
+                out.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
+                digest=hashlib.sha256(path.read_bytes()).hexdigest()
+                with out.open('xb') as stream:
+                    with path.open('rb') as original:
+                        shutil.copyfileobj(original,stream)
+                if hashlib.sha256(out.read_bytes()).hexdigest()!=digest:
+                    manifest['failed'].append(str(relative))
+                else:
+                    manifest['files'][str(relative)]=digest
+        except OSError:
+            manifest['failed'].append(name)
+    with (dest/'journal-index.json').open('x') as output:
+        json.dump(manifest,output,sort_keys=True)
+    if manifest['failed']:
+        raise OSError('盘中归档存在未通过项，见 journal-index.json')
+    return manifest
 
 
 def run(block,day,work,source,stop,sha):
@@ -70,11 +112,11 @@ def run(block,day,work,source,stop,sha):
             proc.terminate()
             try:proc.wait(timeout=10)
             except subprocess.TimeoutExpired:proc.kill();proc.wait()
-            for target,seed in caches.items():
-                if (root/target).is_dir():shutil.copytree(root/target,dest/seed)
-            for name in ('signal-evidence','news-evidence'):
-                path=root/'data'/name
-                if path.is_dir():shutil.copytree(path,dest/name)
+            try:
+                retain_journals(root/'data',dest)
+            finally:
+                for target,seed in caches.items():
+                    if (root/target).is_dir():shutil.copytree(root/target,dest/seed)
 
 
 def main():
