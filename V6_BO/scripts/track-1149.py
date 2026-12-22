@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-87.json': 'a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245',
     'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
     'fayo-1149-signoff-85.json': '3e42db31e32f1466dd19e00eb007c0d2f1ab0b6996424bf427b817e72ec1db80',
     'fayo-1149-signoff-84.json': '35a5442874717639c5f7bbc36d04421549187c036acfee3a7d0a3dab4a494d3d',
@@ -4672,6 +4673,24 @@ def build():
                 item['assistantSessionProof']=assistant_file86
             if key=='RT076':
                 item['newsLatestProof']=latest_file86
+    chart_file87,controls87=receipt('chart-controls')
+    require(controls87['code']=='600797' and controls87['day']=='2026-12-21' and
+            controls87['history']=='e139cdce44d7c2608ced91ba5cc3a4f38eb2c3afb1bb838c02becd4e2253f14a'
+            and not controls87['live'] and not controls87['physicalDevice']
+            and [v['width'] for v in controls87['views']]==[1440,320,568,375,845]
+            and all(v['closed'] and v['escape'] and v['readouts']==[
+                '2026-10-19 · 开 6.25 高 6.43 低 6.24 收 6.36','2026-11-27 · 开 5.39 高 5.9 低 5.39 收 5.9']
+                for v in controls87['views'])
+            and [(v['role'],v['native']['width']) for v in controls87['views'] if 'native' in v]==[('edit',1440),('view',390)]
+            and all(v['native']['beyondRejected'] and v['native']['dates']==[
+                '2026-12-21 · 收盘 9.45','2026-12-18 · 收盘 8.59'] for v in controls87['views'] if 'native' in v),
+            '横屏读数、越界或日期控件证据异常')
+    _,batch87=receipt('signoff-87')
+    findings87={r['id']:r['finding'] for r in batch87['items']}
+    for item in result:
+        if item['id'] in ('ACT11','ACT17'):
+            require(item['state']==2,'原操作集成状态变化')
+            item.update(state=1,basis=findings87[item['id']],proof=chart_file87)
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())

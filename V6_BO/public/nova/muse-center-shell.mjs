@@ -81,7 +81,7 @@ export function mountCenterShell({$,esc,apiGet,selectStock,drawKline}){
   $('searchInput').value='';$('searchResults').innerHTML='';
  }
  function closeSheet(){hide('mask');$('sheet').innerHTML='';}
- function closeFull(){if(document.fullscreenElement===$('kFull'))document.exitFullscreen?.().catch(()=>{});hide('kFull');$('kFull').innerHTML='';}
+ function closeFull(){cancelPress();redrawFull=null;rotated=false;$('kFull').classList.remove('rot');if(document.fullscreenElement===$('kFull'))document.exitFullscreen?.().catch(()=>{});hide('kFull');$('kFull').innerHTML='';}
  function showSheet(title,html,id='sheetClose'){
   closeSearch();$('mask').classList.add('show');
   $('sheet').innerHTML='<button id="'+id+'">关闭</button><h2>'+esc(title)+'</h2>'+html;
@@ -154,20 +154,63 @@ export function mountCenterShell({$,esc,apiGet,selectStock,drawKline}){
    }catch{if(t===turn)render('<p>股票查询失败</p>');}
   },240);
  }
+ let rotated=false,pressTimer,redrawFull=null;
+ function cancelPress(){clearTimeout(pressTimer);pressTimer=null;}
  function full(){
+  cancelPress();
   const el=$('kFull'),agg=aggregatePeriod(bars,period,stock);
+  const visible=agg.rows.slice(-zoom);
   el.classList.add('show');
-  el.innerHTML='<button id="kFullClose">关闭</button><h2>K线全屏 · '+esc(stock??'未选股')+'</h2>'+
+  el.innerHTML='<div class="k-controls"><button id="kFullClose">关闭</button><b>K线全屏 · '+esc(stock??'未选股')+'</b>'+
    [['day','日线'],['week','周线'],['month','月线'],['year','年线']].map(([id,name])=>button('kperiod',id,name)).join('')+
    button('kzoom','in','放大')+button('kzoom','out','缩小')+
-   '<button id="orient">横屏</button><p>聚合 '+agg.rows.length+' 根 · 跳过 '+agg.skipped+' 根</p>'+
-   '<canvas id="fullChart"></canvas>';
+   '<button id="orient">横屏</button></div><div>聚合 '+agg.rows.length+' 根 · 跳过 '+agg.skipped+' 根</div>'+
+   '<canvas id="fullChart"></canvas><output id="fullBar"></output>';
   $('kFullClose').onclick=closeFull;
-  $('orient').onclick=async()=>{try{await el.requestFullscreen();await screen.orientation.lock('landscape');}catch{toast('请旋转设备横屏查看');}};
+  const canvas=$('fullChart'),readout=$('fullBar'),orient=$('orient');
+  function draw(){
+   cancelPress();
+   const landscape=window.innerWidth>=window.innerHeight;
+   if(landscape)rotated=false;
+   el.classList.toggle('rot',rotated);
+   orient.disabled=landscape;
+   orient.textContent=landscape?'已横屏':rotated?'竖屏':'横屏';
+   readout.textContent=visible.length?'移动鼠标或长按查看当根行情':'无可核对的K线';
+   drawKline(visible,canvas);
+  }
+  function inspect(x,y){
+   const rect=canvas.getBoundingClientRect();
+   const position=rotated?(y-rect.top)/rect.height:(x-rect.left)/rect.width;
+   if(!(position>=0&&position<=1)||!visible.length)return;
+   const row=visible[Math.min(visible.length-1,Math.floor(position*visible.length))];
+   readout.textContent=row.date+' · 开 '+row.open+' 高 '+row.high+' 低 '+row.low+' 收 '+row.close;
+  }
+  canvas.onpointerdown=e=>{
+   cancelPress();
+   if(e.pointerType==='mouse')inspect(e.clientX,e.clientY);
+   else if(e.isPrimary)pressTimer=setTimeout(()=>inspect(e.clientX,e.clientY),320);
+  };
+  canvas.onpointermove=e=>{if(e.pointerType==='mouse')inspect(e.clientX,e.clientY);};
+  canvas.onpointerup=canvas.onpointercancel=canvas.onpointerleave=cancelPress;
+  orient.onclick=async()=>{
+   if(rotated){rotated=false;draw();return;}
+   try{
+    if(document.fullscreenElement!==el)await el.requestFullscreen();
+    if(redrawFull!==draw||document.fullscreenElement!==el)return;
+    await screen.orientation.lock('landscape');
+   }catch{
+    // Browsers without a native orientation lock still support in-panel rotation.
+    if(redrawFull!==draw)return;
+    rotated=true;
+   }
+   if(redrawFull===draw)draw();
+  };
   hook(el,'kperiod',next=>{period=next;full();});
   hook(el,'kzoom',mode=>{zoom=Math.min(400,Math.max(10,zoom+(mode==='in'?-10:10)));full();});
-  drawKline(agg.rows.slice(-zoom),$('fullChart'));
+  redrawFull=draw;
+  draw();
  }
+ window.addEventListener?.('resize',()=>redrawFull?.());
  function renderList(list,id,key){
   $(id).innerHTML=list.map(([code,name,target])=>'<p id="'+code+'">'+code+' · '+esc(name)+' · 未判定 '+
    button(key+'go',target,'查看来源')+(code==='R24'?'外部验收':button(key+'check',code,'带入校验'))+'</p>').join('');
