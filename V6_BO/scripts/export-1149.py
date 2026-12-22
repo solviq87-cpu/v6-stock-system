@@ -370,6 +370,35 @@ def export(out, sha=None):
         columns='原编号|验收对象|原动作或边界|当前状态|实测与待补条件|取证文件|签收文件'
         save('intraday-11.csv',columns,intraday_rows(intraday))
         save('current-intraday.csv',columns,intraday_rows(k for k,t in tasks.items() if t['state']==3))
+    if ledger.get('candidateReview'):
+        batch_review=json.loads(read(ledger['candidateReview']))['items']
+        gaps={r['id']:r['missing'] for r in batch_review if r['missing']}
+        save('candidate-review-84.csv','原编号|原验收对象|批次结论|当时证据|待补条件|证据原件',
+             ([r['id'],r['subject'],r['decision'],r['basis'],r['missing'],'、'.join(r['proofs'])] for r in batch_review))
+        def remaining_rows():
+            for k,t in tasks.items():
+                if t['signed']:
+                    continue
+                m=meta[k]
+                group=m['执行模块']
+                need=gaps.get(k) or m['未完动作或边界']
+                basis=t['basis']
+                if basis=='307 原号':
+                    basis=m['历史结论或独立补证'] or m['证据或现状']
+                when='条件满足并取得原页面实证后，日期未定'
+                if k in external:
+                    group=reviewed[k]['group']
+                    need=reviewed[k]['need'] or reviewed[k]['previousGap']
+                    if k=='STR12':
+                        when='若12月22日首个合格信号，T+20暂估2027-01-20，实际起点待证'
+                    elif k=='SYS46':
+                        when='若12月22日冻结，随后60个交易日暂估2027-03-25，实际起点待证'
+                elif t['state']==3 or k in ('C12','FD104','MD36'):
+                    when='最早2026-12-23开市且出现合格触发，未触发则顺延'
+                    if t['state']==3:
+                        need=basis
+                yield [k,m['独立验收对象'],exclusive(k),group,m['复用分类'],basis,need,when,links(k) or m['代码或证据入口']]
+        save('closure-remaining.csv','原编号|任务|状态|依赖或模块|原复用分类|已有进展与阻断|解除条件|最早复验（北京时间）|证据或入口',remaining_rows())
     def review_rows(keys):
         return ([k,baseline[k]['originalTask'],exclusive(k),reviewed[k]['group'],reviewed[k]['previousGap'],
                  decisions[k][5] if intraday is not None and k in decisions else reviewed[k]['action'],

@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-84.json': '35a5442874717639c5f7bbc36d04421549187c036acfee3a7d0a3dab4a494d3d',
     'fayo-1149-signoff-83.json': '36430a117e27123780dd9041d99a1deb5ec0c6d0dd27095a08b236c603eaa4a5',
     'fayo-1149-signoff-82.json': 'd71ee54943948cc905277fe26cd7cd3b8b911722ebd109f26ce5a8c809c7e7ec',
     'fayo-1149-signoff-81.json': '75a3557565d9b360a720a5126fb734603c7a3e9ca9bb37d63fd12c8a6380df3e',
@@ -4592,6 +4593,37 @@ def build():
                 item['trustExpiryProof']=expiry_file
         if item['id'] in ('FD182','FD191','FD200','FD209','FD229'):
             item['poolOrderProof']=pool_file
+    channel_file,channel84=receipt('channel-revision')
+    require(all(channel84[key] for key in ('localOnly','unchangedOnFailure','formCleared','redacted',
+            'saveReadback','noExtraProbes','privateUnchanged')) and channel84['concurrentDisable']==[200,409]
+            and channel84['versions']==[0,1,2] and channel84['restarts']==2 and
+            [channel84[k] for k in ('identityRejected','probeRejected','failedPersistence','staleWrite')]
+            ==[403,422,503,409],'通道权限、修订或恢复回执不完整')
+    short_file,short84=receipt('retained-shortline')
+    require(short84['source']=='fayo-1149-short189.json' and
+            hashlib.sha256((DOCS/short84['source']).read_bytes()).hexdigest()==short84['sha256']
+            and short84['historicalReconstruction'] and not short84['liveAcceptance']
+            and short84['missingShown'] and short84['unchanged'] and short84['fields']['snapshotDay']=='20261221'
+            and {r['width'] for r in short84['screens']}=={390,1440}
+            and all(r['methodRejected']==405 and r['readOnly'] and r['deniedAfterRevoke'] and r['cleared']
+                    and r['recovered'] and '历史短线反馈' in r['text'] for r in short84['screens']),
+            '短线历史隔离、页面恢复或原件不一致')
+    review84_file,review84=receipt('candidate-review-84')
+    _,batch84=receipt('signoff-84')
+    signed84={r['id']:r for r in batch84['items']}
+    require(len(review84['items'])==len({r['id'] for r in review84['items']})==151 and
+            all(r['subject']==tasks[r['id']]['独立验收对象'] and
+                (r['decision']=='正式验收' if r['id'] in signed84 else r['decision']=='待补证' and r['missing'])
+                for r in review84['items']) and
+            {r['id'] for r in review84['items'] if r['decision']=='正式验收'}==signed84.keys()-{'RT094','RT095'},
+            '候选复核与签收对象不符')
+    for item in result:
+        key=item['id']
+        if key in ('RT094','RT095'):
+            require(item['state']==2,'原通道或短线集成状态变化')
+            item.update(state=1,basis=signed84[key]['finding'],proof=channel_file if key=='RT094' else short_file)
+        if key in ('FN008','FD117','FD118','FD119','FD120','FD121','FD122','FD123'):
+            item['retainedShortlineProof']=short_file
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())
@@ -6277,6 +6309,7 @@ def build():
     require(sum(exclusive.values())==1229 and signed_count+candidate_count==counts[STATES[0]],'状态未互斥')
     return dict(source='fayo-168-20261217/items.csv', proof=proof, signed=signed_count, total=1229,
                 signoffBatches=SIGNOFFS, exclusiveCounts=exclusive,
+                candidateReview=review84_file,
                 intradayReview=['MD14','MD15','MD16','MD24','MD36','ACT13','FD182','FD191','FD200','FD209','FD229'],
                 states={i: s for i, s in enumerate(STATES, 1)}, counts=counts,
                 remainingByModule=pending, candidateRun=fresh_totals, latestArchivePass=isolated_pass, candidateVerified=candidate_count, totals=totals, tasks=result)

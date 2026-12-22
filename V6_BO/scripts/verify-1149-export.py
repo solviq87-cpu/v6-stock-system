@@ -49,6 +49,13 @@ def verify(package, expected_commit=None):
         assert len(tasks)==len(by_id)==1229 and collections.Counter(r[3] for r in tasks)==ledger['exclusiveCounts']
         originals={r[0]:r[3] for r in table('original/items')}
         assert originals.keys()==by_id.keys()
+        if ledger.get('candidateReview'):
+            reviewed=table('candidate-review-84')
+            remaining=table('closure-remaining')
+            assert len(reviewed)==len({r[0] for r in reviewed})==151
+            assert len(remaining)==len(tasks)-ledger['signed']
+            assert {r[0] for r in remaining}=={t['id'] for t in ledger['tasks'] if not t['signed']}
+            assert all(r[2]==by_id[r[0]][3] and r[6] and r[7] for r in remaining)
         if 'intradayReview' in ledger:
             original_window=table('intraday-11')
             pending_window=table('current-intraday')

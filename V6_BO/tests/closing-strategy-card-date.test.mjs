@@ -76,3 +76,18 @@ test('pool-specific unresolved counts override generic empty or idle summaries',
  }
  assert.equal(classify('wash',{...done,washCoverage:{unjudged:0,matched:0,judged:3}}),'zero-hit');
 });
+
+test('retained shortline feedback stays on the original day and fails closed on inconsistent metrics',async()=>{
+ const {retainedShortline}=await import('../public/nova/market.js');
+ const at=Date.parse('2026-12-11T10:30:00+08:00');
+ const original={marketFrozen:true,snapshotRetained:true,freezeUnavailable:false,canTrade:false,canNotify:false,
+  liveCertified:false,snapshotDay:friday,generatedAt:at,snapshotCapturedAt:at+300,
+  screening:{bound:false},cycle:{stage:'修复期'},timing:{note:'未知'},strongPositiveRate:0,
+  evidence:{source:'s',scope:'a',priorDay:'2026-12-10',day:'2026-12-11',receivedAt:at-5,priorKnownAt:at-20,
+   priorCount:3,currentCount:1,continued:[]}};
+ const valid=x=>retainedShortline(x,state(x,'20261214'),at+400);
+ assert.ok(valid(original));
+ for(const patch of [{snapshotDay:'20261212'},{generatedAt:at+301},{strongPositiveRate:null},{freezeUnavailable:true},
+    {canTrade:true},{evidence:{...original.evidence,priorCount:0}},{evidence:{...original.evidence,continued:['600000']}}])
+  assert.equal(valid({...original,...patch}),false);
+});

@@ -451,7 +451,7 @@ def radar_screens(page,base,token,window):
             'nodes=>nodes.map(n=>n.dataset.radarCode)') for v in views]
         eligible=[c for c in codes[0] if c in codes[1] and initial.get(c,{}).get('strategyEvidence')]
         if not eligible:return dict(visible=codes,reason='no-shared-strategy')
-        code=eligible[0]
+        code=next((c for c in eligible if type((initial[c].get('scoreReview') or {}).get('value')) in (float,int)),eligible[0])
         row=initial[code]
         results=[]
         for view in views:
@@ -611,7 +611,42 @@ def lock_once(page,root,base,code):
         return dict(scope='temporary-manual-declaration',costObservation=obs,cost=row['cost'])
 
 
-def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,checkpoint=None,skip_lock=False,pool_get=False,mobile_first=False,focus_page=False,nominations=False,tech="601777"):
+def matched_pair(samples,version):
+    current=[x for x in samples if x.get('version')==version]
+    if sorted(x['width'] for x in current)!=[390,1440]:return
+    def identity(sample):
+        return sorted((q['code'],q['quoteSource'],q['price'],q['quoteAt'],q['receivedAt']) for q in sample['quotes'])
+    if not current[0]['quotes'] or identity(current[0])!=identity(current[1]):return
+    return dict(version=version,verifiedWidths=[390,1440],screens=current)
+
+
+def paired_window(result,page,base,token,stamp,read,post_first):
+    """At most one manual operation per width and pool in this publication."""
+    version=stamp['snapshotVersion']
+    reads=[(key,next(n for n,p in RECOMPUTE.values() if p==path),path,True) for key,path in POOLS.items()]
+    posts=[(key,*RECOMPUTE[key],False) for key in ('FD191','FD209')]
+    for key,name,path,readonly in (posts+reads if post_first else reads+posts):
+        if key in result['evidence']:continue
+        group='pool' if readonly else 'recompute'
+        screens=result.setdefault(group+'Screens',{}).setdefault(key,[])
+        gaps=result.setdefault(group+'Gaps',{}).setdefault(key,[])
+        for width in ((390,1440) if post_first else (1440,390)):
+            if session(clock())!=session(stamp['publishedAt']):return
+            # The youngest possible published quote has expired. No clicks on stale batches.
+            if clock()-stamp['publishedAt']>15000:return
+            try:
+                item=recompute_screen(page,base,token,width,name,path,stamp,read_only=readonly,gaps=gaps)
+                if (read('state').get('marketAcquisition') or {}).get('snapshotVersion')!=version:return
+                if not item:break
+                screens.append(item)
+                pair=matched_pair(screens,version)
+                if pair:result['evidence'][key]=pair
+            except Exception as exc:
+                gaps.append(dict(version=version,width=width,at=clock(),error=type(exc).__name__))
+                break
+
+
+def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,checkpoint=None,skip_lock=False,pool_get=False,mobile_first=False,focus_page=False,nominations=False,tech="601777",paired=False):
     login=page.request.post(base+'/api/lock/unlock',data={'password':password,'role':'edit','fp':'local-market-verification'})
     token=login.json()['token']
     page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
@@ -631,6 +666,11 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
     if recompute:result['recomputeScreens']={}
     found=result['evidence']
     version=None
+    visited=set()
+    radar_seen=set()
+    if paired:
+        pending=[]
+        ids=[k for k in ids if k!='FD238']+['R17']
     if skip_lock:ids.remove('FN029')
     attempted=skip_lock
     def issue(key,err):
@@ -711,6 +751,14 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                     {key:r[key] for key in ('code','quoteAt','receivedAt','confirmedAt','score','status','revision')
                      if type(r.get(key)) in (str,int,float) and len(str(r[key]))<=64}
                     for r in items if isinstance(r,dict)]
+                if paired:
+                    scored={(r.get('code'),r.get('revision')) for r in (items or []) if isinstance(r,dict)
+                            and r.get('strategyEvidence') and isinstance(r.get('scoreReview'),dict)
+                            and type(r['scoreReview'].get('value')) in (int,float)}
+                    if scored-radar_seen:
+                        radar_seen.update(scored)
+                        try:result.setdefault('radarScreens',[]).append(radar_screens(page,base,token,session(start)))
+                        except Exception as error:issue('R17',error)
                 radar_log=result.setdefault('radarWindows',[])
                 fingerprint=hashlib.sha256(json.dumps([a['snapshotVersion'],rows],sort_keys=True).encode()).hexdigest()
                 if radar_log and radar_log[-1]['sha256']==fingerprint:
@@ -731,7 +779,10 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                         if key in batch:found[key]=batch[key]
                         else:found.pop(key,None)
                 cards={}
-                for key,path in POOLS.items():
+                if paired and version not in visited:
+                    visited.add(version)
+                    paired_window(result,page,base,token,a,read,(len(visited)%2==0)!=mobile_first)
+                for key,path in (() if paired else POOLS.items()):
                     if key in found:continue
                     try:
                         if pool_get:
@@ -748,6 +799,16 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                         sample=pool_sample(read(path),a,clock())
                         if sample:cards[key]=sample
                     except Exception as error:issue(key,error)
+                if paired and checkpoint:
+                    try:
+                        raw=(root/'stocks_snapshot.json').read_bytes()
+                        snapshot=json.loads(raw)
+                        if snapshot['snapshotVersion']==version and snapshot['at']==a['stockSnapshotAt']:
+                            destination=checkpoint.parent/('stocks-'+str(snapshot['at'])+'.json')
+                            with destination.open('xb') as out:out.write(raw)
+                            result.setdefault('publications',[]).append(dict(version=version,at=snapshot['at'],
+                                file=destination.name,sha256=hashlib.sha256(raw).hexdigest()))
+                    except (OSError,ValueError,KeyError) as error:issue('publication',error)
                 if nominations:
                     for width in (1440,390):
                         try:

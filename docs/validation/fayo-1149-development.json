@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 829,
+  "signed": 905,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-84.json": "35a5442874717639c5f7bbc36d04421549187c036acfee3a7d0a3dab4a494d3d",
     "fayo-1149-signoff-83.json": "36430a117e27123780dd9041d99a1deb5ec0c6d0dd27095a08b236c603eaa4a5",
     "fayo-1149-signoff-82.json": "d71ee54943948cc905277fe26cd7cd3b8b911722ebd109f26ce5a8c809c7e7ec",
     "fayo-1149-signoff-81.json": "75a3557565d9b360a720a5126fb734603c7a3e9ca9bb37d63fd12c8a6380df3e",
@@ -88,13 +89,14 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 829,
-    "候选完成": 151,
-    "已完成开发、等待集成": 124,
+    "正式签收": 905,
+    "候选完成": 77,
+    "已完成开发、等待集成": 122,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 75,
     "外部条件阻断": 42
   },
+  "candidateReview": "fayo-1149-candidate-review-84.json",
   "intradayReview": [
     "MD14",
     "MD15",
@@ -116,8 +118,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 980,
-    "已完成开发、等待集成": 124,
+    "已完成开发及验证": 982,
+    "已完成开发、等待集成": 122,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 75,
     "外部条件阻断": 42
@@ -297,7 +299,6 @@
         "FD244",
         "FD251",
         "FD252",
-        "RT095",
         "POOL01",
         "POOL04",
         "POOL10",
@@ -323,7 +324,6 @@
         "C07",
         "C11",
         "C25",
-        "RT094",
         "RT103",
         "SYS14",
         "SYS23",
@@ -688,7 +688,7 @@
       ]
     }
   },
-  "candidateVerified": 151,
+  "candidateVerified": 77,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3572,7 +3572,7 @@
     },
     {
       "id": "C01",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C01",
         "补充03"
@@ -3586,11 +3586,12 @@
         "fayo-1149-diag-financial-source.json"
       ],
       "refreshEntryProof": "fayo-1149-refresh-entry.json",
-      "poolSessionProof": "fayo-1149-pool-session.json"
+      "poolSessionProof": "fayo-1149-pool-session.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "C02",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C02",
         "补充03"
@@ -3599,7 +3600,8 @@
       "state": 1,
       "basis": "原首页双宽度双身份核对同批上证收盘、前收、涨跌平分布、成交额、报价与资料可知时点。5577/5582，另5只未判，限历史复盘。",
       "capitalReviewProof": "fayo-1149-bse-turnover.json",
-      "turnoverRolloverProof": "fayo-1149-turnover-rollover.json"
+      "turnoverRolloverProof": "fayo-1149-turnover-rollover.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "C03",
@@ -3678,7 +3680,7 @@
     },
     {
       "id": "C06",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C06",
         "补充03"
@@ -3700,7 +3702,8 @@
         "fayo-1149-daily-rejections.json"
       ],
       "minuteReplayProof": "fayo-1149-frozen-minutes.json",
-      "minuteRestartProof": "fayo-1149-minute-restart.json"
+      "minuteRestartProof": "fayo-1149-minute-restart.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "C07",
@@ -3731,7 +3734,7 @@
     },
     {
       "id": "C08",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C08",
         "补充03"
@@ -3751,11 +3754,12 @@
       "valuationProof": [
         "fayo-1149-holding-valuation.json",
         "fayo-1149-holding-pending.json"
-      ]
+      ],
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "C09",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C09",
         "补充03"
@@ -3775,11 +3779,12 @@
       "valuationProof": [
         "fayo-1149-holding-valuation.json",
         "fayo-1149-holding-pending.json"
-      ]
+      ],
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "C10",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C10",
         "补充03"
@@ -3788,7 +3793,8 @@
       "proof": "fayo-1149-paper-day.json",
       "state": 1,
       "basis": "冻结入口与 Muse 实测模拟双盘切换，按原交易日和版本核对委托与成交均为零，B 盘受控拒绝一条，A 盘零条。错盘拦截并追溯审计。仅限模拟盘，未产生真实交易。",
-      "paperArchivePass": "fayo-1149-paper-pass.json"
+      "paperArchivePass": "fayo-1149-paper-pass.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "C11",
@@ -3839,7 +3845,7 @@
     },
     {
       "id": "C14",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C14",
         "补充03"
@@ -3847,7 +3853,8 @@
       "reviewProof": "fayo-1149-access-workflow.json",
       "proof": "fayo-1149-settings-visibility.json",
       "state": 1,
-      "basis": "隔离原表单两种口令不一致阻断并取消清空，结合原双身份实际改密、编辑重新登录与观看口令回读。未验证外部验证码投递。"
+      "basis": "隔离原表单两种口令不一致阻断并取消清空，结合原双身份实际改密、编辑重新登录与观看口令回读。未验证外部验证码投递。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "C15",
@@ -3887,14 +3894,15 @@
     },
     {
       "id": "C17",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C17",
         "补充03"
       ],
       "proof": "fayo-1149-sector-links.json",
       "state": 1,
-      "basis": "按原要求核对交易日、成分有效范围、所选个股及指数日期。冻结页同批次行业摘录、300078 日线与四指数历史实证，拒错批次。缺同日板块净额列未知，不扩展为全板块或实时验证。"
+      "basis": "按原要求核对交易日、成分有效范围、所选个股及指数日期。冻结页同批次行业摘录、300078 日线与四指数历史实证，拒错批次。缺同日板块净额列未知，不扩展为全板块或实时验证。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "C18",
@@ -4072,7 +4080,7 @@
     },
     {
       "id": "C27",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C27",
         "补充03"
@@ -4083,11 +4091,12 @@
       "basis": "双端冻结菜单与 Muse 账本核对两模拟账户，按修订号、指纹与现金核对投影。申报持仓分列，观看身份不请求私有回执。未连接真实券商。",
       "paperArchivePass": "fayo-1149-paper-pass.json",
       "authorityEntryProof": "fayo-1149-authority-entry.json",
-      "authorityBoundaryProof": "fayo-1149-authority-boundary.json"
+      "authorityBoundaryProof": "fayo-1149-authority-boundary.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "C28",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C28",
         "补充03"
@@ -4097,7 +4106,8 @@
       "state": 1,
       "basis": "原菜单进入预检，导入东财封板行业50条留存分类并回读，重复预检禁用提交。结合既有双账错包、版本与拒绝实证，限临时模拟账户。",
       "authorityEntryProof": "fayo-1149-authority-entry.json",
-      "authorityBoundaryProof": "fayo-1149-authority-boundary.json"
+      "authorityBoundaryProof": "fayo-1149-authority-boundary.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "C29",
@@ -4137,7 +4147,7 @@
     },
     {
       "id": "C31",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C31",
         "补充03"
@@ -4152,7 +4162,8 @@
       "amountCacheProof": [
         "fayo-1149-cache-amounts.json",
         "fayo-1149-cache-raw-check.json"
-      ]
+      ],
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "C32",
@@ -4249,7 +4260,7 @@
     },
     {
       "id": "C38",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C38",
         "补充03"
@@ -4261,7 +4272,8 @@
         "fayo-1149-radar-settings.json",
         "fayo-1149-radar-pass.json"
       ],
-      "watchCapacityProof": "fayo-1149-watch-capacity.json"
+      "watchCapacityProof": "fayo-1149-watch-capacity.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "C39",
@@ -4276,7 +4288,7 @@
     },
     {
       "id": "C40",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C40",
         "补充03"
@@ -4285,7 +4297,8 @@
       "proof": "fayo-1149-archive-identity.json",
       "state": 1,
       "basis": "双宽封存研究同版14日与新闻7日回放。600519新闻指纹与首次可知时间对齐，深度读取注入超时后旧结果清除，重读恢复。只验证页面及归属，六模块无可判定样本，供应商摘要非原文。",
-      "issuerPeriodProof": "fayo-1149-issuer-period.json"
+      "issuerPeriodProof": "fayo-1149-issuer-period.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "FN001",
@@ -4310,11 +4323,12 @@
     },
     {
       "id": "FN004",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-indicative179.json",
       "proof": "fayo-1149-pool183.json",
       "state": 1,
-      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "FN005",
@@ -4349,11 +4363,13 @@
     },
     {
       "id": "FN008",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-shortline-close.json",
       "proof": "fayo-1149-short189.json",
       "state": 1,
-      "basis": "短线速览双宽编辑实读并核对同花顺连续封板 8/50、当期 53、修复期、指数和名单缺证提示。查看端被拒。仅确认读操作，短线信号及名单另计。"
+      "basis": "短线速览双宽编辑实读并核对同花顺连续封板 8/50、当期 53、修复期、指数和名单缺证提示。查看端被拒。仅确认读操作，短线信号及名单另计。",
+      "retainedShortlineProof": "fayo-1149-retained-shortline.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "FN009",
@@ -4365,10 +4381,11 @@
     },
     {
       "id": "FN010",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-indices.json",
       "state": 1,
-      "basis": "原指数雷达双角色四项回执、失败清空与重试恢复，限历史参考"
+      "basis": "原指数雷达双角色四项回执、失败清空与重试恢复，限历史参考",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "FN011",
@@ -4732,11 +4749,12 @@
     },
     {
       "id": "FN054",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-devices.json",
       "state": 1,
       "basis": "C15 双会话授权与期限核对，拒绝越权，页面清理两次均为零且保留活跃授权；过期、重复及回滚为专项用例",
-      "pruneRecoveryProof": "fayo-1149-device-prune.json"
+      "pruneRecoveryProof": "fayo-1149-device-prune.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "FN055",
@@ -5004,11 +5022,12 @@
     },
     {
       "id": "FN087",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-research-workspaces.json",
       "proof": "fayo-1149-linked-study.json",
       "state": 1,
-      "basis": "双宽编辑明确保存腾讯002077历史120根，跨端重复归档复用同一版本并读回，换股无记录。五条件一满足四待判。观看拒绝，错日不写，注入超时保留未知。仅研究，非真机或实时确认。"
+      "basis": "双宽编辑明确保存腾讯002077历史120根，跨端重复归档复用同一版本并读回，换股无记录。五条件一满足四待判。观看拒绝，错日不写，注入超时保留未知。仅研究，非真机或实时确认。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "FN088",
@@ -5078,10 +5097,11 @@
     },
     {
       "id": "FN097",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-paper-history.json",
       "state": 1,
-      "basis": "Muse C22 与冻结菜单进入原历史研究账户，浏览器双宽鼠标与触控。腾讯两股未复权各119→120根，版本1→2，现金账对平，重复追加仍为2。仅验离线账户操作，逐时点覆盖未知，未判定策略，未测实体手机。"
+      "basis": "Muse C22 与冻结菜单进入原历史研究账户，浏览器双宽鼠标与触控。腾讯两股未复权各119→120根，版本1→2，现金账对平，重复追加仍为2。仅验离线账户操作，逐时点覆盖未知，未判定策略，未测实体手机。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "FN098",
@@ -6152,13 +6172,14 @@
     },
     {
       "id": "FD077",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C16": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "FD078",
@@ -6173,13 +6194,14 @@
     },
     {
       "id": "FD079",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C16": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "FD080",
@@ -6219,14 +6241,15 @@
     },
     {
       "id": "FD083",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-devices.json",
       "fields": {
         "C15": "ok"
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
-      "devicePageProof": "fayo-1149-device-fields.json"
+      "devicePageProof": "fayo-1149-device-fields.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "FD084",
@@ -6242,11 +6265,12 @@
     },
     {
       "id": "FD085",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-devices.json",
       "state": 1,
       "basis": "C15 双会话授权与期限核对，拒绝越权，页面清理两次均为零且保留活跃授权；过期、重复及回滚为专项用例",
-      "pruneRecoveryProof": "fayo-1149-device-prune.json"
+      "pruneRecoveryProof": "fayo-1149-device-prune.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "FD086",
@@ -6260,10 +6284,11 @@
     },
     {
       "id": "FD087",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-device-grant.json",
       "state": 1,
-      "basis": "临时实例双宽浏览器逐值核对六位授权码，另一会话实际兑换为只读。切换身份、取消旧确认、手动隐藏与浏览器时钟过期均清除。未保存授权码。POST 不计入297项读取字段。"
+      "basis": "临时实例双宽浏览器逐值核对六位授权码，另一会话实际兑换为只读。切换身份、取消旧确认、手动隐藏与浏览器时钟过期均清除。未保存授权码。POST 不计入297项读取字段。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "FD088",
@@ -6643,73 +6668,87 @@
     },
     {
       "id": "FD117",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-shortline-close.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "C03 独立收盘复算，17/18 日同花顺连续封板及腾讯上证日线，生成时间属于本次复算，非盘中归档"
+      "basis": "C03 独立收盘复算，17/18 日同花顺连续封板及腾讯上证日线，生成时间属于本次复算，非盘中归档",
+      "retainedShortlineProof": "fayo-1149-retained-shortline.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "FD118",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-shortline-close.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "C03 独立收盘复算，17/18 日同花顺连续封板及腾讯上证日线，生成时间属于本次复算，非盘中归档"
+      "basis": "C03 独立收盘复算，17/18 日同花顺连续封板及腾讯上证日线，生成时间属于本次复算，非盘中归档",
+      "retainedShortlineProof": "fayo-1149-retained-shortline.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "FD119",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-shortline-close.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "C03 独立收盘复算，17/18 日同花顺连续封板及腾讯上证日线，生成时间属于本次复算，非盘中归档"
+      "basis": "C03 独立收盘复算，17/18 日同花顺连续封板及腾讯上证日线，生成时间属于本次复算，非盘中归档",
+      "retainedShortlineProof": "fayo-1149-retained-shortline.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "FD120",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "retainedShortlineProof": "fayo-1149-retained-shortline.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "FD121",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "retainedShortlineProof": "fayo-1149-retained-shortline.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "FD122",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "retainedShortlineProof": "fayo-1149-retained-shortline.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "FD123",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-shortline-close.json",
       "fields": {
         "C03": "ok"
       },
       "state": 1,
-      "basis": "C03 独立收盘复算，17/18 日同花顺连续封板及腾讯上证日线，生成时间属于本次复算，非盘中归档"
+      "basis": "C03 独立收盘复算，17/18 日同花顺连续封板及腾讯上证日线，生成时间属于本次复算，非盘中归档",
+      "retainedShortlineProof": "fayo-1149-retained-shortline.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "FD124",
@@ -7690,7 +7729,7 @@
     },
     {
       "id": "FD197",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-pool183.json",
       "fields": {
         "C03": "ok"
@@ -7700,7 +7739,8 @@
       "auctionReadoutProof": [
         "fayo-1149-pool183.json",
         "fayo-1149-auction-readout.json"
-      ]
+      ],
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "FD198",
@@ -8935,12 +8975,13 @@
     },
     {
       "id": "RT041",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-recovery-access.json",
       "proof": "fayo-1149-radar-access.json",
       "read": "已读取",
       "state": 1,
-      "basis": "原雷达双身份、错误视图拒绝、版本冲突、设置撤销和断线恢复；无实际通知"
+      "basis": "原雷达双身份、错误视图拒绝、版本冲突、设置撤销和断线恢复；无实际通知",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "RT042",
@@ -9334,11 +9375,12 @@
     },
     {
       "id": "RT083",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-short-scope.json",
       "read": "已读取",
       "state": 1,
-      "basis": "临时短线复盘两宽度原记录、丢回包重读、拒绝和持久化，未推送"
+      "basis": "临时短线复盘两宽度原记录、丢回包重读、拒绝和持久化，未推送",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "RT084",
@@ -9424,10 +9466,11 @@
     },
     {
       "id": "RT092",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-risk-preferences.json",
       "state": 1,
-      "basis": "双宽度临时账户一般信息静音、丢回包后自动回读、刷新和恢复，旧版本与跨账户拒绝，原规则未变且无通知"
+      "basis": "双宽度临时账户一般信息静音、丢回包后自动回读、刷新和恢复，旧版本与跨账户拒绝，原规则未变且无通知",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "RT093",
@@ -9439,24 +9482,27 @@
     },
     {
       "id": "RT094",
-      "signed": false,
-      "state": 2,
-      "basis": "仅隔离实例复核合法配置修订、并发与失败回读，禁止真实投递。",
+      "signed": true,
+      "state": 1,
+      "basis": "原表单保存、清空、脱敏回读，错误口令403、探测422及落盘503均不改变配置，过期写409，并发停用仅一次生效，两次重启，私密通道未变。网关本地替代。",
       "externalReviewProof": "fayo-1149-external-review.json",
-      "externalEvidence": []
+      "externalEvidence": [],
+      "proof": "fayo-1149-channel-revision.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "RT095",
-      "signed": false,
-      "proof": "fayo-1149-close-audit.json",
+      "signed": true,
+      "proof": "fayo-1149-retained-shortline.json",
       "read": "已读取",
-      "state": 2,
-      "basis": "复用拒绝与归档回执，补实际短线结果及重获权限后回读。",
+      "state": 1,
+      "basis": "双宽短线原页与状态快照对照，12月21日10:28:49留存，8/50、当期53、修复期。缺指数保持未知，冻结、可用性及保留标记分列。撤权清空，登录重读恢复，错误方法405。",
       "externalReviewProof": "fayo-1149-external-review.json",
       "externalEvidence": [
         "fayo-1149-shortline-access.json"
       ],
-      "shortlineAccessProof": "fayo-1149-shortline-access.json"
+      "shortlineAccessProof": "fayo-1149-shortline-access.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "RT096",
@@ -9571,14 +9617,15 @@
     },
     {
       "id": "POOL03",
-      "signed": false,
+      "signed": true,
       "references": [
         "复核池03"
       ],
       "reviewProof": "fayo-1149-pool183.json",
       "proof": "fayo-1149-paths188.json",
       "state": 1,
-      "basis": "竞价双身份双路径同批 16 只逐只开盘证据、评分缺项和排除核对。727 只未判定，不计作已排除。"
+      "basis": "竞价双身份双路径同批 16 只逐只开盘证据、评分缺项和排除核对。727 只未判定，不计作已排除。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "POOL04",
@@ -9600,54 +9647,59 @@
     },
     {
       "id": "POOL05",
-      "signed": false,
+      "signed": true,
       "references": [
         "复核池05"
       ],
       "proof": "fayo-1149-relay-ranking.json",
       "state": 1,
-      "basis": "原接力策略同批复算，核对板位、风险、排名或排除原因和个股详情。观看角色仅见原始封板档。无后续学习修正，不认证实时。"
+      "basis": "原接力策略同批复算，核对板位、风险、排名或排除原因和个股详情。观看角色仅见原始封板档。无后续学习修正，不认证实时。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "POOL06",
-      "signed": false,
+      "signed": true,
       "references": [
         "复核池06"
       ],
       "proof": "fayo-1149-relay-ranking.json",
       "state": 1,
-      "basis": "原接力策略同批复算，核对板位、风险、排名或排除原因和个股详情。观看角色仅见原始封板档。无后续学习修正，不认证实时。"
+      "basis": "原接力策略同批复算，核对板位、风险、排名或排除原因和个股详情。观看角色仅见原始封板档。无后续学习修正，不认证实时。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "POOL07",
-      "signed": false,
+      "signed": true,
       "references": [
         "复核池07"
       ],
       "proof": "fayo-1149-relay-ranking.json",
       "state": 1,
-      "basis": "原接力策略同批复算，核对板位、风险、排名或排除原因和个股详情。观看角色仅见原始封板档。无后续学习修正，不认证实时。"
+      "basis": "原接力策略同批复算，核对板位、风险、排名或排除原因和个股详情。观看角色仅见原始封板档。无后续学习修正，不认证实时。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "POOL08",
-      "signed": false,
+      "signed": true,
       "references": [
         "复核池08"
       ],
       "proof": "fayo-1149-pool198.json",
       "state": 1,
       "basis": "双角色目录和聚合实操，核对原扫描 5582 行、61 只实评及 11 条历史异动依据与风险，2969 只缺日线未作排除。回放补基准不计实时信号。",
-      "movementRevisionProof": "fayo-1149-move-pages.json"
+      "movementRevisionProof": "fayo-1149-move-pages.json",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "POOL09",
-      "signed": false,
+      "signed": true,
       "references": [
         "复核池09"
       ],
       "proof": "fayo-1149-pool-comparisons.json",
       "state": 1,
-      "basis": "两身份从目录及聚合页进入，编辑身份核对同批510只的原始阈值与连板排除风险，观看身份未取得私有回执。历史核对独立于实时。"
+      "basis": "两身份从目录及聚合页进入，编辑身份核对同批510只的原始阈值与连板排除风险，观看身份未取得私有回执。历史核对独立于实时。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "POOL10",
@@ -9676,54 +9728,59 @@
     },
     {
       "id": "POOL12",
-      "signed": false,
+      "signed": true,
       "references": [
         "复核池12"
       ],
       "proof": "fayo-1149-trend-boards.json",
       "state": 1,
-      "basis": "同批510只按原策略复算。两身份从目录和聚合页核对趋势轨道与小阳线排序、指标、风险及详情。量价代理仅供历史研究。"
+      "basis": "同批510只按原策略复算。两身份从目录和聚合页核对趋势轨道与小阳线排序、指标、风险及详情。量价代理仅供历史研究。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "POOL13",
-      "signed": false,
+      "signed": true,
       "references": [
         "复核池13"
       ],
       "proof": "fayo-1149-shape-pools.json",
       "state": 1,
-      "basis": "原形态与稳态扫描核验日线、模型、排除、风险、两条路径及两身份展示。历史观察，不认证实时或预测质量。"
+      "basis": "原形态与稳态扫描核验日线、模型、排除、风险、两条路径及两身份展示。历史观察，不认证实时或预测质量。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "POOL14",
-      "signed": false,
+      "signed": true,
       "references": [
         "复核池14"
       ],
       "reviewProof": "fayo-1149-pool-workspaces.json",
       "proof": "fayo-1149-trend-scan.json",
       "state": 1,
-      "basis": "原趋势扫描双入口双身份核验前30只，绑定模型、日线、排序依据、排除和风险。仅历史研究，不证明预测质量或实时表现。"
+      "basis": "原趋势扫描双入口双身份核验前30只，绑定模型、日线、排序依据、排除和风险。仅历史研究，不证明预测质量或实时表现。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "POOL15",
-      "signed": false,
+      "signed": true,
       "references": [
         "复核池15"
       ],
       "proof": "fayo-1149-shape-pools.json",
       "state": 1,
-      "basis": "原形态与稳态扫描核验日线、模型、排除、风险、两条路径及两身份展示。历史观察，不认证实时或预测质量。"
+      "basis": "原形态与稳态扫描核验日线、模型、排除、风险、两条路径及两身份展示。历史观察，不认证实时或预测质量。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "POOL16",
-      "signed": false,
+      "signed": true,
       "references": [
         "复核池16"
       ],
       "proof": "fayo-1149-trend-boards.json",
       "state": 1,
-      "basis": "同批510只按原策略复算。两身份从目录和聚合页核对趋势轨道与小阳线排序、指标、风险及详情。量价代理仅供历史研究。"
+      "basis": "同批510只按原策略复算。两身份从目录和聚合页核对趋势轨道与小阳线排序、指标、风险及详情。量价代理仅供历史研究。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "POOL17",
@@ -9747,14 +9804,15 @@
     },
     {
       "id": "POOL19",
-      "signed": false,
+      "signed": true,
       "references": [
         "复核池19"
       ],
       "reviewProof": "fayo-1149-pool-workspaces.json",
       "proof": "fayo-1149-limits190.json",
       "state": 1,
-      "basis": "涨停图谱目录及聚合入口两身份核对东财原批 36 只、排除 0、首封时刻与风险。仅核对接收时记录，未宣称当前仍封板。"
+      "basis": "涨停图谱目录及聚合入口两身份核对东财原批 36 只、排除 0、首封时刻与风险。仅核对接收时记录，未宣称当前仍封板。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "POOL20",
@@ -9822,11 +9880,12 @@
     },
     {
       "id": "R05",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-radar169.json",
       "proof": "fayo-1149-radar191.json",
       "state": 1,
-      "basis": "按两个真实原档截面恢复，编辑及查看核对过期与失效、策略明细去重。688023 和 688489 各两规则共用单条报价，未计独立验证。未发送通知。"
+      "basis": "按两个真实原档截面恢复，编辑及查看核对过期与失效、策略明细去重。688023 和 688489 各两规则共用单条报价，未计独立验证。未发送通知。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "R06",
@@ -9860,25 +9919,28 @@
     },
     {
       "id": "R10",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-privacy210.json",
       "proof": "fayo-1149-privacy210.json",
       "state": 1,
-      "basis": "同日原始行情与公开档案，隔离自选按昨收设置条件。双角色核对当前和查档，编辑端 35 只、查看端 34 只。同股双来源与仅私密股分离，四个私密原号均未向查看端输出。未发通知，非自然盘中实测。"
+      "basis": "同日原始行情与公开档案，隔离自选按昨收设置条件。双角色核对当前和查档，编辑端 35 只、查看端 34 只。同股双来源与仅私密股分离，四个私密原号均未向查看端输出。未发通知，非自然盘中实测。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "R11",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-receiver196.json",
       "state": 1,
-      "basis": "245 条原雷达公开记录恢复，双端操作两只不同证券，按信号版本核对已读写入、回读、页面重载、角色隔离及旧版拒绝。未写原档，未验证私密信号。"
+      "basis": "245 条原雷达公开记录恢复，双端操作两只不同证券，按信号版本核对已读写入、回读、页面重载、角色隔离及旧版拒绝。未写原档，未验证私密信号。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "R12",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-queue194.json",
       "state": 1,
-      "basis": "真实同日名册及含信号原档，保留时点重读 5582 行，原队列与双端公开统计核对。129 只至少检查一条，32 只有匹配，未计即时确认。"
+      "basis": "真实同日名册及含信号原档，保留时点重读 5582 行，原队列与双端公开统计核对。129 只至少检查一条，32 只有匹配，未计即时确认。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "R13",
@@ -9981,20 +10043,22 @@
     },
     {
       "id": "REVIEW01",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-daily-themes.json",
       "state": 1,
-      "basis": "双端复盘目录实测，腾讯收盘5577只有量样本独立复算涨跌平与成交额，名册另5只未判。上证收盘与前收、东财封板行业同日单列。"
+      "basis": "双端复盘目录实测，腾讯收盘5577只有量样本独立复算涨跌平与成交额，名册另5只未判。上证收盘与前收、东财封板行业同日单列。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "REVIEW02",
-      "signed": false,
+      "signed": true,
       "recoveredPoolProof": "fayo-1149-pool-recovered.json",
       "recoveredSupplementProof": "fayo-1149-continuation-recovered.json",
       "reviewProof": "fayo-1149-source-review.json",
       "proof": "fayo-1149-pool-review.json",
       "state": 1,
-      "basis": "原复盘中心双入口，东财封板50只、炸板17只均与腾讯同日收盘逐股核对。涨停原因单列同花顺，首末封与开板按厂商原报。限专题池及历史口径，不认证盘中时点或全市场覆盖。"
+      "basis": "原复盘中心双入口，东财封板50只、炸板17只均与腾讯同日收盘逐股核对。涨停原因单列同花顺，首末封与开板按厂商原报。限专题池及历史口径，不认证盘中时点或全市场覆盖。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "REVIEW03",
@@ -10019,28 +10083,31 @@
     },
     {
       "id": "REVIEW05",
-      "signed": false,
+      "signed": true,
       "recoveredPoolProof": "fayo-1149-pool-recovered.json",
       "recoveredSupplementProof": "fayo-1149-continuation-recovered.json",
       "reviewProof": "fayo-1149-pool-review.json",
       "proof": "fayo-1149-closing-continuation.json",
       "state": 1,
-      "basis": "原目录双端核对，东财昨日涨停表现池48只同日腾讯逐股收盘价一致。一进二8/40，二进三2/6，更高两档各0/1。晋级代码与原封板池10只连板一致。未借用同花顺不同口径。"
+      "basis": "原目录双端核对，东财昨日涨停表现池48只同日腾讯逐股收盘价一致。一进二8/40，二进三2/6，更高两档各0/1。晋级代码与原封板池10只连板一致。未借用同花顺不同口径。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "REVIEW06",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-source-review.json",
       "proof": "fayo-1149-daily-themes.json",
       "state": 1,
-      "basis": "东财50只封板逐股匹配同花顺原因，148个题材按去重成员数排名。编辑端另核对同花顺两日47及50只的成员交集。连板榜按东财高度，10只有组内角色依据，双端进入000573。非胜率或实时信号。"
+      "basis": "东财50只封板逐股匹配同花顺原因，148个题材按去重成员数排名。编辑端另核对同花顺两日47及50只的成员交集。连板榜按东财高度，10只有组内角色依据，双端进入000573。非胜率或实时信号。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "REVIEW07",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-daily-themes.json",
       "state": 1,
-      "basis": "东财50只封板逐股匹配同花顺原因，148个题材按去重成员数排名。编辑端另核对同花顺两日47及50只的成员交集。连板榜按东财高度，10只有组内角色依据，双端进入000573。非胜率或实时信号。"
+      "basis": "东财50只封板逐股匹配同花顺原因，148个题材按去重成员数排名。编辑端另核对同花顺两日47及50只的成员交集。连板榜按东财高度，10只有组内角色依据，双端进入000573。非胜率或实时信号。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "REVIEW08",
@@ -10513,13 +10580,14 @@
     },
     {
       "id": "MD19",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构2"
       ],
       "proof": "fayo-1149-basis150.json",
       "state": 1,
-      "basis": "腾讯 600519 XD 样本，双宽双身份实际核对前收与前复权日线，独立读回未复权原档。仅历史价格口径，不据价差推断派息或产生信号。"
+      "basis": "腾讯 600519 XD 样本，双宽双身份实际核对前收与前复权日线，独立读回未复权原档。仅历史价格口径，不据价差推断派息或产生信号。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "MD20",
@@ -10636,13 +10704,14 @@
     },
     {
       "id": "MD29",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构3"
       ],
       "proof": "fayo-1149-rank197.json",
       "state": 1,
-      "basis": "按接收时点和报价原时钟在读盘及排名前拦截。双端同日两批各 5582 行，旧批全过期显示未知，新批实评 3026 只、362 只命中，自然到期退出汇总。无时钟拒绝另见定向边界测试。"
+      "basis": "按接收时点和报价原时钟在读盘及排名前拦截。双端同日两批各 5582 行，旧批全过期显示未知，新批实评 3026 只、362 只命中，自然到期退出汇总。无时钟拒绝另见定向边界测试。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "MD30",
@@ -10893,13 +10962,14 @@
     },
     {
       "id": "SYS20",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构12"
       ],
       "proof": "fayo-1149-history-restore.json",
       "state": 1,
-      "basis": "五份原档加密后空目录恢复，002077 五个历史涨停样本原评分重算，腾讯同花顺次日行情交叉核对；实盘成熟为零"
+      "basis": "五份原档加密后空目录恢复，002077 五个历史涨停样本原评分重算，腾讯同花顺次日行情交叉核对；实盘成熟为零",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "SYS21",
@@ -10980,10 +11050,11 @@
     },
     {
       "id": "SYS29",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-cash159.json",
       "state": 1,
-      "basis": "腾讯历史未复权收盘价驱动隔离模拟账。部分成交、限价、量参与率、T+1、撤单解冻、重复成交、跨日卖出及含费余额由原账验证。双宽页面和模拟盘摘要同指纹同分值。无实盘推断。"
+      "basis": "腾讯历史未复权收盘价驱动隔离模拟账。部分成交、限价、量参与率、T+1、撤单解冻、重复成交、跨日卖出及含费余额由原账验证。双宽页面和模拟盘摘要同指纹同分值。无实盘推断。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "SYS30",
@@ -11047,10 +11118,11 @@
     },
     {
       "id": "SYS36",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-home-archive.json",
       "state": 1,
-      "basis": "两股腾讯原档并发重试、选中及回读，双宽首页受控延迟后重读恢复，原固定场景三张计划五秒内展示。仅验读取预算，不作实时信号证明"
+      "basis": "两股腾讯原档并发重试、选中及回读，双宽首页受控延迟后重读恢复，原固定场景三张计划五秒内展示。仅验读取预算，不作实时信号证明",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "SYS37",
@@ -11273,23 +11345,25 @@
     },
     {
       "id": "EV01",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构7"
       ],
       "proof": "fayo-1149-patterns195.json",
       "state": 1,
-      "basis": "同批 5582 只雷达原队列及 13 只公开信号原档，双端独立核对六形态与量化六条件。143 只有日线，短窗分列。量化 366 只、367 条，条件5未判，不计即时信号。"
+      "basis": "同批 5582 只雷达原队列及 13 只公开信号原档，双端独立核对六形态与量化六条件。143 只有日线，短窗分列。量化 366 只、367 条，条件5未判，不计即时信号。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "EV02",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构7"
       ],
       "proof": "fayo-1149-pool198.json",
       "state": 1,
-      "basis": "承接收盘逐条核验，双端另核同日盘中原档 30 只各 14 条，16 只通过、13 只待判、002045 四连板排除。原快照另有 27 只无明细，不倒填。"
+      "basis": "承接收盘逐条核验，双端另核同日盘中原档 30 只各 14 条，16 只通过、13 只待判、002045 四连板排除。原快照另有 27 只无明细，不倒填。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "EV03",
@@ -11336,10 +11410,11 @@
     },
     {
       "id": "EV07",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-research-workspaces.json",
       "state": 1,
-      "basis": "原研究双股日线、历史新闻、切股清空与同次回放，未验证外部推理"
+      "basis": "原研究双股日线、历史新闻、切股清空与同次回放，未验证外部推理",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "EV08",
@@ -11384,17 +11459,19 @@
     },
     {
       "id": "EV13",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-chart-points.json",
       "state": 1,
-      "basis": "两端逐根切换回看，100 根原日线及 48 根五分钟量价与各自原回包核对"
+      "basis": "两端逐根切换回看，100 根原日线及 48 根五分钟量价与各自原回包核对",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "EV14",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-scan-reasons.json",
       "state": 1,
-      "basis": "双身份量化发现逐页核对六条件、排除与量价风险，错配凭证提示影响和复验操作，保留前页并原游标重试。仅收盘批次，未作实时认证。"
+      "basis": "双身份量化发现逐页核对六条件、排除与量价风险，错配凭证提示影响和复验操作，保留前页并原游标重试。仅收盘批次，未作实时认证。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "EV15",
@@ -11436,13 +11513,14 @@
     },
     {
       "id": "UI05",
-      "signed": false,
+      "signed": true,
       "references": [
         "现场2"
       ],
       "proof": "fayo-1149-stock-navigation.json",
       "state": 1,
-      "basis": "市场概览进入同批扫描和命中池，双角色浏览器核对两股原始报价与日线，日周月年绘制及返回，错配拒绝和重读。仅历史接线，未计盘中或物理设备验收。"
+      "basis": "市场概览进入同批扫描和命中池，双角色浏览器核对两股原始报价与日线，日周月年绘制及返回，错配拒绝和重读。仅历史接线，未计盘中或物理设备验收。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "UI06",
@@ -11550,10 +11628,11 @@
     },
     {
       "id": "ACT03",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-refresh222.json",
       "state": 1,
-      "basis": "冻结双入口及详情页实操刷新，暂停中断网、单次恢复及重新开启自动读取。原收盘宽度时点不变，未核实指数不补值。浏览器双宽，无真机或盘中签收。"
+      "basis": "冻结双入口及详情页实操刷新，暂停中断网、单次恢复及重新开启自动读取。原收盘宽度时点不变，未核实指数不补值。浏览器双宽，无真机或盘中签收。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "ACT04",
@@ -11595,17 +11674,19 @@
     },
     {
       "id": "ACT08",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-chart-points.json",
       "state": 1,
-      "basis": "两端逐根切换回看，100 根原日线及 48 根五分钟量价与各自原回包核对"
+      "basis": "两端逐根切换回看，100 根原日线及 48 根五分钟量价与各自原回包核对",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "ACT09",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-chart-points.json",
       "state": 1,
-      "basis": "两端逐根切换回看，100 根原日线及 48 根五分钟量价与各自原回包核对"
+      "basis": "两端逐根切换回看，100 根原日线及 48 根五分钟量价与各自原回包核对",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "ACT10",
@@ -11863,13 +11944,14 @@
     },
     {
       "id": "SITE05",
-      "signed": false,
+      "signed": true,
       "references": [
         "交付1"
       ],
       "proof": "fayo-1149-isolated-entry.json",
       "state": 1,
-      "basis": "私有端口已核对非回环入口与来源拒绝。实际包双目录验证首次设置、重启登录、命中六项依据、K 线和返回。未使用云端用户身份，未签外部现场。"
+      "basis": "私有端口已核对非回环入口与来源拒绝。实际包双目录验证首次设置、重启登录、命中六项依据、K 线和返回。未使用云端用户身份，未签外部现场。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "OUT01",
@@ -11880,14 +11962,15 @@
     },
     {
       "id": "OUT02",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-sources170.json",
       "state": 1,
-      "basis": "126 路按登记身份交叉核对覆盖、证据范围、用途限制及处理方式，重点报价与收盘样本分列。仅计逐源清单交付，未认证持续可用或多源独立。"
+      "basis": "126 路按登记身份交叉核对覆盖、证据范围、用途限制及处理方式，重点报价与收盘样本分列。仅计逐源清单交付，未认证持续可用或多源独立。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "OUT03",
-      "signed": false,
+      "signed": true,
       "references": [
         "统计1",
         "统计2",
@@ -11895,14 +11978,16 @@
       ],
       "proof": "fayo-1149-crosswalk.json",
       "state": 1,
-      "basis": "按原归并表双向核对 131 条引用和 211 条对应，回读全量编号、状态、证据及签收集合。仅验交付映射。"
+      "basis": "按原归并表双向核对 131 条引用和 211 条对应，回读全量编号、状态、证据及签收集合。仅验交付映射。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "OUT04",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-windows165.json",
       "state": 1,
-      "basis": "原编号逐项导出实际核验、证据提交、依赖与下一复验窗口，核对1229项唯一性及外部和盘中分组。"
+      "basis": "原编号逐项导出实际核验、证据提交、依赖与下一复验窗口，核对1229项唯一性及外部和盘中分组。",
+      "signoff": "fayo-1149-signoff-84.json"
     },
     {
       "id": "OUT05",

@@ -114,6 +114,22 @@ export function auctionReceipt(data,archive,includeRows=false){
  }
  return lines;
 }
+export function retainedShortline(data,archive,now=Date.now()){
+ const e=data?.evidence,day=archive?.day;
+ if(!['same-session','historical'].includes(archive?.state)||!day||poolArchiveDate(data?.snapshotDay)!==day||
+    data.marketFrozen!==true||data.snapshotRetained!==true||data.freezeUnavailable!==false||
+    data.canTrade!==false||data.canNotify!==false||data.liveCertified!==false||
+    !data.screening||!data.timing?.note||!data.cycle?.stage||!e||e.day!==day||
+    !poolArchiveDate(e.priorDay)||poolArchiveDate(e.priorDay)>=day||
+    ![e.priorKnownAt,e.receivedAt,data.generatedAt,data.snapshotCapturedAt].every(at=>Number.isSafeInteger(at)&&at>0&&at<=now)||
+    e.priorKnownAt>data.generatedAt||e.receivedAt>data.generatedAt||data.generatedAt>data.snapshotCapturedAt||
+    ![e.receivedAt,data.generatedAt,data.snapshotCapturedAt].every(at=>new Date(at+28800000).toISOString().slice(0,10)===day))return false;
+ return !!e.source&&!!e.scope&&Number.isSafeInteger(e.priorCount)&&e.priorCount>0&&
+    Number.isSafeInteger(e.currentCount)&&e.currentCount>0&&Array.isArray(e.continued)&&
+    e.continued.length<=Math.min(e.priorCount,e.currentCount)&&new Set(e.continued).size===e.continued.length&&
+    e.continued.every(code=>typeof code==='string'&&/^\d{6}$/.test(code))&&
+    data.strongPositiveRate===e.continued.length/e.priorCount;
+}
 export function shortlineScope(data){
  const s=data?.screening;
  if(!s?.bound||!Array.isArray(data.candidates)||
@@ -1757,15 +1773,22 @@ export function renderOpportunities(route,ctx) {
        '。仅核对当批，不代表当前全市场。')):
       h('p',{class:'fy-note'},'原始涨停池的同批数量或日期无法核对，不能据此判断全市场封板数量。'));
    }
-   if(!outsideSession&&active[0]==='shortline'&&data.screening){
+   const retained=active[0]==='shortline'&&retainedShortline(data,archive);
+   if(active[0]==='shortline'&&data.marketFrozen===true&&!retained){
+    const absent=data.freezeUnavailable===true&&data.snapshotRetained===false;
+    summaryView.append(h('p',{class:'fy-note','data-shortline-archive':'pending'},
+      absent?'收盘冻结 · 未保留短线快照，入选数量待核验。':'收盘冻结 · 短线归档依据待核验。'));
+   }
+   if(active[0]==='shortline'&&data.screening&&(retained||!outsideSession&&!data.marketFrozen&&!data.snapshotRetained)){
     const e=data.evidence;
     summaryView.append(h('section',{class:'fy-panel fy-stack','data-shortline-batch':data.snapshotDay},
-      h('h2',{},'短线反馈 · '+(day||'交易日待核')),
+      h('h2',{},(retained?'历史短线反馈 · ':'短线反馈 · ')+(day||'交易日待核')),
+      retained&&h('p',{},'原始生成 '+dateTime(data.generatedAt)+' · 收盘冻结 · 已保留快照 · 仅供历史核对'),
       e?h('p',{},e.source+' · '+e.scope+' · '+e.priorDay+' 封板 '+e.priorCount+' 只 · '+e.day+' 在池 '+e.currentCount+
        ' 只 · 连续 '+e.continued.length+' 只 · 正反馈率 '+(data.strongPositiveRate*100).toFixed(2)+'%'+' · '+data.cycle.stage):
        h('p',{},'缺少连续两日同口径封板池，正反馈率待核验。'),
       e&&h('p',{},'上期档案 '+dateTime(e.priorKnownAt)+' · 本次取得 '+dateTime(e.receivedAt)+' · 连续封板 '+(e.continued.join('、')||'无')),
-      h('p',{},data.timing.note+(data.timing.through?' · '+data.timing.source+' '+data.timing.through+' 未收盘日线 · 取得 '+dateTime(data.timing.receivedAt):'')),
+      h('p',{},(retained?'原批次择时 · ':'')+data.timing.note+(data.timing.through?' · '+data.timing.source+' '+data.timing.through+' 未收盘日线 · 取得 '+dateTime(data.timing.receivedAt):'')),
       h('p',{},data.note+(data.screening.bound?' '+(shortlineScope(data)||'原池数量待核验')+'。':'')+'仅供研究。')));
    }
    if(['quant','matches'].includes(active[0]))setResearchBatch(outsideSession?null:data);

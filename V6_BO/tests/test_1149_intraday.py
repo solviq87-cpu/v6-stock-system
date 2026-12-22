@@ -180,4 +180,14 @@ class SessionEvidence(unittest.TestCase):
         self.assertFalse(inspect(state,diag,now))
 
 
+
+    def test_pair_requires_single_stock_publication(self):
+        quote=dict(code='600000',quoteSource='tencent',price=10,quoteAt=100,receivedAt=120)
+        left=dict(width=1440,version='v',quotes=[quote])
+        right=dict(left,width=390)
+        pair=m['matched_pair']
+        self.assertEqual(pair([left,right],'v')['verifiedWidths'],[390,1440])
+        for bad in (left,dict(right,version='old'),dict(right,quotes=[dict(quote,price=12)])):
+            self.assertIsNone(pair([left,bad],'v'))
+
 if __name__=='__main__':unittest.main()
