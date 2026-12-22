@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-65.json': '72ebece9b70c507991f7a01997a9c964f18a23ae6421449116d76f659705b6eb',
     'fayo-1149-signoff-64.json': '52806243f1506a25a74f873387a10e1870b10c6086fa1ce279c010d8be59a2cb',
     'fayo-1149-signoff-63.json': 'f3767012b39c20b042780730dfe35d25cf5f76159f454d34d24ceb4c1e76f70e',
     'fayo-1149-signoff-62.json': '833594bac97ed881b01880bed600986536a43084522e9438ea831b5c9436e66e',
@@ -3642,7 +3643,21 @@ def build():
         elif k in external or k in outside:
             status, reason = 4, 'D24' if k in external else 'E43'
         elif k == 'FN029':
-            status, reason = 2, '已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价'
+            quick_file,quick=receipt('quick-declaration')
+            first,last=quick['rows']
+            obs=first['observation']
+            require(quick['scope']=='temporary-manual-declaration' and quick['notifications']==0 and
+                    quick['window']==['2026-12-22','morning-continuous-window'] and quick['viewDenied']==200 and
+                    [(r['width'],r['shares']) for r in quick['rows']]==[(1440,100),(390,300)] and
+                    obs==last['observation'] and obs['code']=='600519' and obs['priceBasis']=='unadjusted' and
+                    obs['quoteSource']=='tencent' and obs['price']==1495.93 and
+                    1797903000000<=obs['quoteAt']<=obs['receivedAt']<=obs['observedAt']<=first['readAt']<last['readAt']<1797910200000
+                    and obs['observedAt']-obs['quoteAt']<=15000 and '新申报' in first['preview']
+                    and '成本 1495.93 保留' in last['preview'] and all('已锁仓' in r['screen']
+                    and all(v in r['screen'] for v in ('600519','1495.93',str(r['shares'])+' 股')) for r in quick['rows']),
+                    '快捷锁仓双端回读、时间、身份或成本不符')
+            entry['proof']=quick_file
+            status,reason=0,'冻结入口隔离申报簿，盘中腾讯未复权报价核价后 100 股锁仓，触控改为 300 股保留成本。双端重载、观看拒写，无交易。'
         elif k in ('FN117','ACT05','UI11','C22'):
             entry['proof']={'C22':'fayo-1149-score-close-identity.json','FN117':'fayo-1149-native-workbook.json',
                             'UI11':pages129_file,'ACT05':pages129_file}[k]

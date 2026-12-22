@@ -1,0 +1,43 @@
+{
+  "scope": "temporary-manual-declaration",
+  "window": [
+    "2026-12-22",
+    "morning-continuous-window"
+  ],
+  "rows": [
+    {
+      "width": 1440,
+      "shares": 100,
+      "preview": "600519 · 新申报，按服务端核验的未复权现价登记成本 · 锁仓后共 100 股。仅登记，不下单。",
+      "screen": "贵州茅台 600519 · 100 股\t1495.93\t未知\t未知\t未知\t已锁仓 · 估值待核对",
+      "observation": {
+        "code": "600519",
+        "price": 1495.93,
+        "quoteSource": "tencent",
+        "quoteAt": 1797903219000,
+        "receivedAt": 1797903223695,
+        "priceBasis": "unadjusted",
+        "observedAt": 1797903223697
+      },
+      "readAt": 1797903226967
+    },
+    {
+      "width": 390,
+      "shares": 300,
+      "preview": "600519 · 原 100 股，成本 1495.93 保留 · 锁仓后共 300 股。仅登记，不下单。",
+      "screen": "贵州茅台 600519 · 300 股\t1495.93\t1495.60\t-0.0%\t已锁仓",
+      "observation": {
+        "code": "600519",
+        "price": 1495.93,
+        "quoteSource": "tencent",
+        "quoteAt": 1797903219000,
+        "receivedAt": 1797903223695,
+        "priceBasis": "unadjusted",
+        "observedAt": 1797903223697
+      },
+      "readAt": 1797903230697
+    }
+  ],
+  "viewDenied": 200,
+  "notifications": 0
+}

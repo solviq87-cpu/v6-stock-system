@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 767,
+  "signed": 768,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-65.json": "72ebece9b70c507991f7a01997a9c964f18a23ae6421449116d76f659705b6eb",
     "fayo-1149-signoff-64.json": "52806243f1506a25a74f873387a10e1870b10c6086fa1ce279c010d8be59a2cb",
     "fayo-1149-signoff-63.json": "f3767012b39c20b042780730dfe35d25cf5f76159f454d34d24ceb4c1e76f70e",
     "fayo-1149-signoff-62.json": "833594bac97ed881b01880bed600986536a43084522e9438ea831b5c9436e66e",
@@ -69,10 +70,10 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 767,
+    "正式签收": 768,
     "候选完成": 191,
     "已完成开发、等待集成": 116,
-    "已完成开发、等待交易时段验证": 15,
+    "已完成开发、等待交易时段验证": 14,
     "仍需实际开发": 76,
     "外部条件阻断": 64
   },
@@ -84,9 +85,9 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 958,
+    "已完成开发及验证": 959,
     "已完成开发、等待集成": 116,
-    "已完成开发、等待交易时段验证": 15,
+    "已完成开发、等待交易时段验证": 14,
     "仍需实际开发": 76,
     "外部条件阻断": 64
   },
@@ -4416,10 +4417,11 @@
     },
     {
       "id": "FN029",
-      "signed": false,
-      "proof": "fayo-1149-book.json",
-      "state": 3,
-      "basis": "已有申报锁仓保留成本已核，新建锁仓待盘中同股未复权有效价"
+      "signed": true,
+      "proof": "fayo-1149-quick-declaration.json",
+      "state": 1,
+      "basis": "冻结入口隔离申报簿，盘中腾讯未复权报价核价后 100 股锁仓，触控改为 300 股保留成本。双端重载、观看拒写，无交易。",
+      "signoff": "fayo-1149-signoff-65.json"
     },
     {
       "id": "FN030",

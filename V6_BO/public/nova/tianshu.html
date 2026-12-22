@@ -4916,6 +4916,26 @@ function toast(msg){
   var t=$("#toast");t.textContent=msg;t.classList.add("show");
   clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3400);
 }
+function quickDeclaration(revision){
+  openModal("快捷锁仓",
+    "<p>只登记申报持仓，不下单。已有记录保留成本，股数改为填写的总数。新记录须在交易时段取得 15 秒内同股未复权报价。</p>"+
+    "<div class='field'><label for='quickCode'>股票代码</label><input class='input num' id='quickCode' maxlength='6' inputmode='numeric'></div>"+
+    "<div class='field'><label for='quickShares'>总股数</label><input class='input num' id='quickShares' inputmode='numeric'></div>",
+    "核对申报",function(){
+      const code=$("#quickCode").value.trim(),raw=$("#quickShares").value.trim(),shares=Number(raw);
+      if(!/^\d{6}$/.test(code)||!/^\d+$/.test(raw)||!Number.isSafeInteger(shares)||shares<1){
+        toast("请填 6 位代码及正整数股数，未写入");return;
+      }
+      const prior=HOLDINGS.find(h=>h.code===code);
+      const terms=prior?"原 "+prior.shares+" 股，成本 "+prior.cost+" 保留":"新申报，按服务端核验的未复权现价登记成本";
+      confirmWrite("确认快捷锁仓",code+" · "+terms+" · 锁仓后共 "+shares+" 股。仅登记，不下单。","确认锁仓",async function(){
+        if(!editorMenu()||muteRevision!==revision||muteBusy)
+          return {status:"error",error:{message:"资产簿或身份已变化，请刷新后再核对"}};
+        muteRevision=null;
+        return TianShuAPI.holdingsAction("lock",{item:{code,shares},expectedDeclaration:revision});
+      });
+    });
+}
 function reloadSoon(){setTimeout(function(){location.reload()},700)}
 function confirmWrite(title,body,okText,fn){
   openModal(title,"<p>"+body+"</p>",okText,async function(){
@@ -4947,20 +4967,25 @@ document.addEventListener("click",function(e){
       return;
     }
     if(label.indexOf("静默")===0){
-      if(!HOLDINGS.length){toast("当前无持仓可锁仓/静默（真实接口为空）");return}
+      if(!editorMenu()||!muteRevision||muteBusy){toast("请以编辑身份刷新申报资产簿");return}
+      const revision=muteRevision;
+      if(!HOLDINGS.length){quickDeclaration(revision);return}
       var opts=HOLDINGS.map(function(hh){var st=STOCKS[hh.s];
         return "<option value='"+st.code+"'>"+esc(st.name)+" "+st.code+(hh.locked?"（已锁仓）":"")+(hh.muted?"（已静音）":"")+"</option>"}).join("");
       openModal("静默 · 锁仓（真实接口）",
-        "<p>锁仓走 /api/holdings action=setlocked（切换当前状态）；静音请用推送页单只例外或滑动卡。</p>"+
+        "<button class='btn small' id='quickLock'>快捷锁仓</button><p>切换状态不改变股数。静音请用推送页单只例外或滑动卡。</p>"+
         "<div class='field' style='margin-top:10px'><label>选择持仓</label><select class='input' id='lockHoldCode'>"+opts+"</select></div>",
         "切换锁仓状态",async function(){
           var code=($("#lockHoldCode")||{}).value;
           var hh=HOLDINGS.filter(function(x){return STOCKS[x.s].code===code})[0];
           if(!hh){toast("未找到该持仓，未执行");return}
-          var env=await TianShuAPI.holdingsAction("setlocked",{code:code,locked:!hh.locked});
+          if(!editorMenu()||muteRevision!==revision||muteBusy){toast("资产簿或身份已变化，请刷新后再核对");return}
+          muteRevision=null;
+          var env=await TianShuAPI.holdingsAction("setlocked",{code:code,locked:!hh.locked,expectedDeclaration:revision});
           if(env.status==="error"){toast(env.error.message);return}
           toast((hh.locked?"已解锁 ":"已锁仓 ")+code+"，正在回读");reloadSoon();
         },true);
+      $("#quickLock").onclick=function(){quickDeclaration(revision)};
       return;
     }
     if(label.indexOf("暂停")===0){
@@ -6252,7 +6277,7 @@ $("#holdingRows").innerHTML=HOLDINGS.length?HOLDINGS.map(function(h){
   var s=declaredStock(h);
   var pl=isLive()?h.floatPct:(typeof h.floatPct==="number")?h.floatPct:
     (typeof s.price==="number"&&typeof h.cost==="number"&&h.cost>0)?((s.price-h.cost)/h.cost*100):null;
-  return "<tr><td><b>"+esc(s.name)+"</b> <span class='muted num'>"+s.code+"</span></td>"+
+  return "<tr><td><b>"+esc(s.name)+"</b> <span class='muted num'>"+s.code+"</span>"+(isLive()&&Number.isSafeInteger(h.shares)?" · "+h.shares+" 股":"")+"</td>"+
    "<td class='r num'>"+fmtPrice(h.cost)+"</td><td class='r num hide-m'>"+fmtPrice(h.sel)+"</td><td class='r num'>"+fmtPrice(s.price)+"</td>"+
    "<td class='r num "+pctCls(pl)+"'>"+fmtPct(pl,1)+"</td>"+
    "<td><span class='tag "+h.tag+"'>"+esc(h.state)+"</span></td></tr>";
