@@ -143,6 +143,13 @@ function reportedAmounts(k){
         k.rows.every(b=>Number.isFinite(b.amount)&&b.amount>=0&&b.volume>0&&
           (b.amountMethod==null||b.amountMethod==='reported')&&(b.amountStatus==null||b.amountStatus==='reported'));
 }
+// Apply the same independent receipt check before publication and on replay.
+function reportedCloseMatches(q,k,day,now){
+ const last=k.rows?.at(-1);
+ return !!(comparableHistory(q,k,day,now,['ths'])&&reportedAmounts(k)&&
+  q.amountMethod==='reported'&&q.amountUnit==='CNY'&&!q.amountConflict&&
+  last.amount>0&&sameTencentCloseAmount(q.code,q.amount,last.amount));
+}
 // Keep the configured order among equally trusted archives. A TX close ×
 // volume estimate must not hide an independently confirmed THS close.
 // Never skip a failed identity or conflict check to find a passing source.
@@ -155,10 +162,7 @@ function selectHistory(dirs,q,day,now){
   if(dirs.length>1&&k?.src==='ths'&&k.amountMethod==='reported'){
    // A short listing can still contribute turnover, but cannot replace a full series.
    if(k.rows?.length<21){if(estimate)continue;return {dir,k};}
-   const last=k.rows?.at(-1);
-   if(!comparableHistory(q,k,day,now,['ths'])||!reportedAmounts(k)||
-      q.amountMethod!=='reported'||q.amountUnit!=='CNY'||q.amountConflict||
-      !(last.amount>0)||!sameTencentCloseAmount(q.code,q.amount,last.amount))
+   if(!reportedCloseMatches(q,k,day,now))
     throw Error('实报日线与独立收盘凭据不一致');
    return {dir,k};
   }
@@ -396,4 +400,4 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
  const indexPath=indexSource.closeIndexPath(benchmark,volumes,market,priorDay,knownAt);
  return {downside,indexPath,trendBoards:trendBoards(set,ranked,trendRows),day,knownAt,market,snapshotId,priorDay,excluded,shortBars,counts,ruleCoverage,sources,totalSignals,items,candidates,learning,sectors,benchmark,contexts:contexts.byCode,reconciled,reportedBars,explanations};
 }
-module.exports={reconciledRelayHistory,prescreen,buildCloseScan,evaluate,reportedHistory,readBars,selectHistory};
+module.exports={reconciledRelayHistory,prescreen,buildCloseScan,evaluate,reportedHistory,readBars,selectHistory,reportedCloseMatches};

@@ -6958,6 +6958,21 @@ def build():
             entry['amountHistoryProof']=amount_file183
         if entry['id']=='MD18':
             entry.update(basis='12 月 22 日原名册 5582，实收 5574。复用 233，新增 768，收盘复算 1001，缺 1986。双宽逐股核 132 命中、初筛评分 454/503。北交所 9 只原档按百元核对，均未命中。')
+    batch185_file,h185=receipt('history-batch-185')
+    v185=h185['views']
+    c185=v185['counts']
+    require(v185['snapshot']==h185['frozen']['snapshotId']=='4fe1e4d3d6fc69f6e497b99a'
+            and v185['historicalOnly'] and not v185['physicalDevice'] and not v185['pushCalls']
+            and [v['width'] for v in v185['views']]==[1440,390]
+            and len({v['rowsHash'] for v in v185['views']})==1
+            and [c185[k] for k in ('evaluated','missingHistory','invalidHistory','prescreened','scored','matched')]==[1662,1324,1,503,502,232]
+            and h185['prior']['copied']==1155 and h185['intake']['failures']=={'close-conflict':1}
+            and h185['intake']['received']==h185['intake']['reused']==1,'收盘补缺、初筛评分或隔离回执不符')
+    for entry in result:
+        if entry['id'] in ('MD18','C03','C20','FD176','STR01'):
+            entry['batchHistoryProof']=batch185_file
+        if entry['id']=='MD18':
+            entry.update(basis='12 月 22 日复用 233，新增 1429，收盘复算 1662，缺 1324、隔离 1。双宽逐股核 232 命中、初筛评分 502/503。')
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {

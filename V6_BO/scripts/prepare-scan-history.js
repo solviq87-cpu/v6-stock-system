@@ -6,7 +6,7 @@ const fs=require('node:fs'),path=require('node:path');
 const {randomUUID}=require('node:crypto');
 const {readBoundedJson}=require('../src/core/bounded-evidence-json');
 const {aShareCalendarDate,isAShareCalendarDate,assessDailyBarFinality}=require('../src/core/a-share-calendar');
-const {prescreen,selectHistory,evaluate}=require('../src/core/close-market-scan');
+const {prescreen,selectHistory,reportedCloseMatches,evaluate}=require('../src/core/close-market-scan');
 const A=require('../analysis');
 const {dailyKlineResearchEvidenceValid,dailySecurityIdentity,dailyKlineMetadataValid,dailyProviderRowsValid}=require('../src/core/kline-source-continuity');
 function completedHistory(k,code,provider,day,now=Date.now()){
@@ -122,7 +122,9 @@ async function prepare(directory,day,dest,provider='ths',scope='all',em=require(
    }
    let completed=completedHistory(k,code,provider,day);
    if(dirs.length&&completed&&
-      !evaluate(quotes.get(code),k,day,Date.now(),null,null,resolve)){
+      ((dirs.length>1&&k.src==='ths'&&k.amountMethod==='reported'&&k.rows.length>=21&&
+        !reportedCloseMatches(quotes.get(code),k,day,Date.now()))||
+       !evaluate(quotes.get(code),k,day,Date.now(),null,null,resolve))){
     reason='close-conflict';completed=false;
    }
    if(completed){
