@@ -1,0 +1,35 @@
+{
+  "views": [
+    {
+      "width": 1440,
+      "shown": "2026/12/22 14:42:56 · original-candidate-observation · 未登记支持理由",
+      "badArchive": 422,
+      "recovered": true
+    },
+    {
+      "width": 390,
+      "shown": "2026/12/22 14:42:56 · original-candidate-observation · 未登记支持理由",
+      "badArchive": 422,
+      "recovered": true
+    }
+  ],
+  "day": "2026-12-22",
+  "code": "601360",
+  "signal": "5711815a0c4ec2eb63ec3d90254238fc46be30ff58702d0423ca97e322de94c8",
+  "versions": 64,
+  "notifications": 0,
+  "evidenceSha256": "bc81e9e3ca3f89577cac6640ce54dbb660bc92d5da684bf214ad2f1aa3649b14",
+  "triggerAt": 1797921776522,
+  "version": "original-candidate-observation",
+  "anonymousAndViewerDenied": true,
+  "negativeResponses": [
+    400,
+    405,
+    422,
+    422
+  ],
+  "limitedReturned": 1,
+  "fullReadUnchanged": true,
+  "physicalDevice": false,
+  "live": false
+}

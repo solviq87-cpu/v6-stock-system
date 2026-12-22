@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-90.json': '69bb3036a176dbaa3ca11801696c8d6c6bfd004c3f39613f95a15004517d8e66',
     'fayo-1149-signoff-87.json': 'a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245',
     'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
     'fayo-1149-signoff-85.json': '3e42db31e32f1466dd19e00eb007c0d2f1ab0b6996424bf427b817e72ec1db80',
@@ -4716,6 +4717,17 @@ def build():
             item['cooldownProof']=file89
             if item['id']=='C07':
                 item['basis']='双端取消不写，60/0/5 分钟冷却只变更原字段，C07/C25 与服务端逐版一致。实际外发未授权，未签收。'
+    file90,radar90=receipt('radar-journal')
+    require(radar90['code']=='601360' and radar90['versions']==64 and radar90['limitedReturned']==1
+            and radar90['anonymousAndViewerDenied'] and radar90['negativeResponses']==[400,405,422,422]
+            and radar90['fullReadUnchanged'] and not radar90['notifications'] and not radar90['live']
+            and [r['width'] for r in radar90['views']]==[1440,390]
+            and all(r['badArchive']==422 and r['recovered'] and radar90['version'] in r['shown']
+                    and '14:42:56' in r['shown'] for r in radar90['views']),'信号归档读屏不符')
+    _,batch90=receipt('signoff-90')
+    for item in result:
+        if item['id']=='RT096':
+            item.update(basis=batch90['items'][0]['finding'],radarJournalProof=file90)
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())

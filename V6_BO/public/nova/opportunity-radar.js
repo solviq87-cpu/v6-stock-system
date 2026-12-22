@@ -280,6 +280,9 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
  const linked=new URLSearchParams(globalThis.location?.search||'');
  const linkedCode=linked.get('symbol'),linkedSignal=linked.get('signal'),linkedDay=linked.get('day');
  let pinned=linked.has('signal')&&!preview;
+ // updateReadout can retain the visible node while rebinding a new listener.
+ // Keep the receipt on this pinned route, never on a detached render node.
+ let linkedReceipt=null;
  const viewMemory=preview?null:ctx.viewMemory,stored=!pinned?viewMemory?.opportunityRadar:null;
  const linkedRow=row=>row.code===linkedCode&&/^[a-f0-9]{64}$/.test(linkedSignal||'')&&
   (row.signalIds?.includes(linkedSignal)||row.rootSignalId===linkedSignal||row.stateEvidenceId===linkedSignal);
@@ -354,6 +357,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
    coverageText.hidden=!status.hidden;
   }
   expiry.watch([...all.flatMap(row=>[row.currentQuoteAt,radarConfirmationTime(row,radar),row.executionRestriction?.at]),...publicReadoutClocks(radar,now)].filter(Number.isSafeInteger).map(at=>Date.now()+Math.max(0,at+15001-now)));
+  if(!pinned||ctx.role!=='edit'||linkedReceipt?.day!==radar?.day||!all.some(linkedRow))linkedReceipt=null;
   const rows=filtered.slice(0,shown).map(row=>{
    const reversal=recordedInvalidation(row,radar.day,radar.asOf);
    const fresh=validTime(row.currentQuoteAt);
@@ -401,14 +405,22 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
    if(pinned&&linkedRow(row)){
     detail.append(h('p',{},'通知引用的归档 · '+radar.day+' · '+linkedSignal));
     if(ctx.role==='edit'){
-     const out=h('p',{role:'status'});
+     const out=h('p',{role:'status'},linkedReceipt?.text||'');
      detail.append(button('读取通知引用的冻结依据',async()=>{
+      if(linkedReceipt?.pending)return;
+      const request=linkedReceipt={day:radar.day,pending:true,text:'正在读取冻结依据'};
+      paint();
       const args=new URLSearchParams({code:row.code,date:radar.day,id:linkedSignal});
       try{
        const r=await ctx.api('/api/signals/evidence?'+args,{signal:ctx.signal});
-       const e=r?.records?.find(v=>v.evidence?.signalId===linkedSignal&&v.evidence?.code===row.code)?.evidence;
-       if(out.isConnected)out.textContent=e?dateTime(e.triggerAt)+' · '+(e.strategyVersion||'版本待核验')+' · '+(e.supportingReasons||[]).join('、'):'缺少该身份的冻结证据';
-      }catch(err){if(out.isConnected)out.textContent=err.message;}
+       const e=r?.records?.length===1&&r.records[0]?.evidence;
+       const match=e&&e.signalId===linkedSignal&&e.code===row.code&&Number.isSafeInteger(e.triggerAt)&&
+        marketDay(e.triggerAt)===request.day&&r.canTrade===false;
+       request.text=match?dateTime(e.triggerAt)+' · '+(e.strategyVersion||'版本待核验')+' · '+
+        (e.supportingReasons?.join('、')||'未登记支持理由'):'缺少该身份的冻结证据';
+      }catch(err){request.text=err.message||'冻结依据读取失败';}
+      request.pending=false;
+      if(linkedReceipt===request&&!ctx.signal?.aborted)paint();
      },'quiet'),out);
     }
    }
