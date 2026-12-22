@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-82.json': 'd71ee54943948cc905277fe26cd7cd3b8b911722ebd109f26ce5a8c809c7e7ec',
     'fayo-1149-signoff-81.json': '75a3557565d9b360a720a5126fb734603c7a3e9ca9bb37d63fd12c8a6380df3e',
     'fayo-1149-signoff-80.json': '248259788c3e3a5a18024a4966b37e9d73b6647239a3f3ef4246a10a21f7b3ad',
     'fayo-1149-signoff-79.json': 'f712831c3203e26889f03aca5f583f9e747d09d1744f2072f3d01b875cc7afdc',
@@ -4546,6 +4547,21 @@ def build():
                         else '写入失败回滚，实际设置页重新核验改密，旧设备失效，新口令重新审批通过。'))
         if item['id'] in ('RT037','RT038','RT039'):
             item['proxySupplement']=proxy_file
+    bind_file,binding=receipt('bind-recovery')
+    deliveries=binding['deliveries']
+    require([(x['mode'],x['status']) for x in deliveries]==[('reject','failed'),('disconnect','unknown'),
+            ('accept','accepted'),('accept','accepted')] and all(x['crossSessionDenied'] for x in deliveries)
+            and 0<deliveries[-1]['expires']<deliveries[0]['expires']<=300
+            and 0<binding['retrySeconds']<=60 and not binding['ownershipVerified']
+            and all(binding[k] for k in ('localOnly','revokedDenied','wrongSessionDenied','originalPreserved',
+                'failedCodeDenied','rotatedCodeDenied','sameTicket','confirmedOnce','restarted')),
+            '隔离换绑原票据、私密回执、撤权与重试证据不完整')
+    for item in result:
+        if item['id'] in ('RT027','RT031','RT039'):
+            require(item['state']==2,'原核验路由状态有变')
+            item.update(state=1,proof=bind_file,basis='三编辑设备独立访问原找回设置页，隔离投递失败与未知分开呈现，重发和撤权复核完成。')
+        if item['id']=='RT030':
+            item['bindRetryProof']=bind_file
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())
