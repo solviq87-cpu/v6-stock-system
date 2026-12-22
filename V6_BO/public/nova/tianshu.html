@@ -6703,6 +6703,8 @@ $("#researchGrid").innerHTML=RESEARCH.map(function(r){
    (isLive()&&r[0]==="C22"&&editorMenu()?
     "<a class='btn small' href='/nova/index.html#/lab/backtest?focus=paper'>历史研究账户追加与对账</a>":"")+
    (isLive()&&r[0]==="C22"&&editorMenu()?"<label class='small'>研究账户 ID <input class='input' id='researchAccountId' maxlength='40' value='research' autocomplete='off'></label>":"")+
+   (isLive()&&["C24","C40"].includes(r[0])&&editorMenu()?
+    "<a class='btn small' href='/nova/index.html#/lab/evidence?focus=templates'>共享选股条件模板</a>":"")+
    (isLive()&&["C24","C26","C40"].includes(r[0])?"<div class='small muted' style='width:100%' data-research-target='"+r[0]+"'></div>":"")+
    "<button class='btn small primary' data-card-load='"+r[0]+"'>"+(isLive()?"读取真实数据":"读取演示摘要")+"</button>"+
    (isLive()&&r[0]==="C23"&&editorMenu()?
@@ -6765,6 +6767,9 @@ if(isLive()){
     evidence.innerHTML="<span class='cid'>C28</span>风险证据导入<span class='arr'>›</span>";
     item.after(evidence);
   });
+  const archiveEntry=$('#sideDrawer [data-anchor="card-C24"]');
+  if(archiveEntry&&!$('.desk-groups [data-anchor="card-C24"]'))
+    $('.desk-groups [data-anchor="card-C39"]')?.before(archiveEntry.cloneNode(true));
   var nextAdvanced=$('.desk-groups [data-anchor="card-C34"]');
   ["C30","C31","C32"].forEach(function(id){
     var item='[data-anchor="card-'+id+'"]',entry=$("#sideDrawer "+item);

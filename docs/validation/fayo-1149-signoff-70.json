@@ -1,0 +1,121 @@
+{
+  "batch": "1149-70",
+  "reviewedCommit": "c5fc96a65a3e239eefd1344bb5d3a23921e4bf5c",
+  "reviewedChangesSHA256": {
+    "V6_BO/public/nova/tianshu.html": "1cf6ebaebdbe397c9c73d29aa570008af15dc392a2f7c6c20fdee47ac3f68b75",
+    "V6_BO/public/nova/research.js": "a4126ae7ffc6ea138d6a1e2931fdeb9b4b391446c6c7e07f6b849e151e1aad99",
+    "V6_BO/scripts/verify-template-entry.py": "650d876430b69b56d9460c6d915127e277b554e789ac1f794d5e78038c11fdd7"
+  },
+  "reviewedAt": "2026-12-22T10:29:40+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权按原标准签收，免手机实机。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "仅 C24/C40 模板字段与证据工作台路由，不代表模板命中、策略通过或整卡签收。临时档案内操作，未动真实用户记录。",
+  "impactReview": "原模板逻辑及后端路由复用，新增菜单链接及打开定位。复用旧版冲突、删除重放和拒绝留存记录。实测 1440 从 C24 保存到 C40 读回并删除，390 反向，再从原入口核删除记录，观看均无入口。",
+  "evidenceSHA256": {
+    "fayo-1149-template-entry.json": "2fee2aad6fba345409f832bdbe385fff1799fac0f94bc9da653b87a79d5d16fa",
+    "fayo-1149-template-roundtrip.json": "f99895a656a987fa97801e035204896b36e952a91a4d2da9aae4b505efea4f8b",
+    "fayo-1149-business.json": "ae89f28585f94d683f8577d04558fb5b96966685ef3cfcd5f2c591bf6a3aa55e",
+    "fayo-1149-access.json": "9a062241b42a668bb62de3cde974542f0391cc98e63e2c517719a75afc944e4c"
+  },
+  "items": [
+    {
+      "id": "FD090",
+      "subject": "C24、C40 GET /api/research/evidence-workbench ok",
+      "group": "C24/C40 共享模板",
+      "decision": "正式验收",
+      "finding": "两端从两个入口 GET 模板均返回 ok 布尔真，初始空数组与保存后列表可区分。",
+      "evidence": [
+        "fayo-1149-template-entry.json",
+        "fayo-1149-template-roundtrip.json",
+        "fayo-1149-business.json",
+        "fayo-1149-access.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "FD091",
+      "subject": "C24、C40 GET /api/research/evidence-workbench result",
+      "group": "C24/C40 共享模板",
+      "decision": "正式验收",
+      "finding": "GET templates 模式结果经页面核对。跨卡回读同一模板身份、条件及版本，删除后 removed 保留版本 2。",
+      "evidence": [
+        "fayo-1149-template-entry.json",
+        "fayo-1149-template-roundtrip.json",
+        "fayo-1149-business.json",
+        "fayo-1149-access.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "FD092",
+      "subject": "C24、C40 GET /api/research/evidence-workbench result.templates[]",
+      "group": "C24/C40 共享模板",
+      "decision": "正式验收",
+      "finding": "两端核对原始条件及身份，空列表到一条再到零条，删除后无残留控件。",
+      "evidence": [
+        "fayo-1149-template-entry.json",
+        "fayo-1149-template-roundtrip.json",
+        "fayo-1149-business.json",
+        "fayo-1149-access.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "FD093",
+      "subject": "C24、C40 POST /api/research/evidence-workbench ok",
+      "group": "C24/C40 共享模板",
+      "decision": "正式验收",
+      "finding": "保存与删除 POST 均返回 ok 真。持久化与删除提示分别在回读后显示，旧版本删除失败另有原证据。",
+      "evidence": [
+        "fayo-1149-template-entry.json",
+        "fayo-1149-template-roundtrip.json",
+        "fayo-1149-business.json",
+        "fayo-1149-access.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "FD094",
+      "subject": "C24、C40 POST /api/research/evidence-workbench result",
+      "group": "C24/C40 共享模板",
+      "decision": "正式验收",
+      "finding": "POST 回执保存版本 1、删除版本 2，身份相同且 canTrade 为假。旧版冲突和重放沿用原验收记录。",
+      "evidence": [
+        "fayo-1149-template-entry.json",
+        "fayo-1149-template-roundtrip.json",
+        "fayo-1149-business.json",
+        "fayo-1149-access.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "FD095",
+      "subject": "C24、C40 POST /api/research/evidence-workbench result.templates[]",
+      "group": "C24/C40 共享模板",
+      "decision": "正式验收",
+      "finding": "保存 POST templates[]、跨入口 GET 列表及页面条件一致，删除 POST 返回空数组，重开确认无有效模板。",
+      "evidence": [
+        "fayo-1149-template-entry.json",
+        "fayo-1149-template-roundtrip.json",
+        "fayo-1149-business.json",
+        "fayo-1149-access.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "RT072",
+      "subject": "/api/research/evidence-workbench 路由权限及异常边界 GET E、POST E",
+      "group": "C24/C40 共享模板",
+      "decision": "正式验收",
+      "finding": "匿名、观看 GET 与 POST 既有真实拒绝记录，错误写未修改原档案。编辑跨卡操作和重新打开核对，删除重放无重复写入。",
+      "evidence": [
+        "fayo-1149-template-entry.json",
+        "fayo-1149-template-roundtrip.json",
+        "fayo-1149-business.json",
+        "fayo-1149-access.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    }
+  ]
+}

@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 787,
+  "signed": 794,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-70.json": "62ca636168fa9aea4c04f205dbdd471c067b91ffbd3858d1b9ccfecdfd52352c",
     "fayo-1149-signoff-69.json": "7a8f3cb5aa59683c02e4afdb03df136d00ca319aca407d5ace6e5eb4409db6d5",
     "fayo-1149-signoff-68.json": "6011454db4d79eff1e13cd609547bb5f957e2bf094b1b23f79fc9abf7bf47406",
     "fayo-1149-signoff-67.json": "cbc4bde2d235eb1739beb2a6f8965ab5abd80a34406606811d33749b87ffd887",
@@ -74,8 +75,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 787,
-    "候选完成": 173,
+    "正式签收": 794,
+    "候选完成": 166,
     "已完成开发、等待集成": 115,
     "已完成开发、等待交易时段验证": 14,
     "仍需实际开发": 76,
@@ -653,7 +654,7 @@
       ]
     }
   },
-  "candidateVerified": 173,
+  "candidateVerified": 166,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -6137,57 +6138,69 @@
     },
     {
       "id": "FD090",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-business.json",
       "fields": {
         "C24": "ok",
         "C40": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "templateEntryProof": "fayo-1149-template-entry.json",
+      "signoff": "fayo-1149-signoff-70.json"
     },
     {
       "id": "FD091",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-business.json",
       "fields": {
         "C24": "ok",
         "C40": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "templateEntryProof": "fayo-1149-template-entry.json",
+      "signoff": "fayo-1149-signoff-70.json"
     },
     {
       "id": "FD092",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-business.json",
       "fields": {
         "C24": "ok",
         "C40": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "templateEntryProof": "fayo-1149-template-entry.json",
+      "signoff": "fayo-1149-signoff-70.json"
     },
     {
       "id": "FD093",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-business.json",
       "state": 1,
-      "basis": "模板及自选写入、重读、拒绝与保留验证"
+      "basis": "模板及自选写入、重读、拒绝与保留验证",
+      "templateEntryProof": "fayo-1149-template-entry.json",
+      "signoff": "fayo-1149-signoff-70.json"
     },
     {
       "id": "FD094",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-business.json",
       "state": 1,
-      "basis": "模板及自选写入、重读、拒绝与保留验证"
+      "basis": "模板及自选写入、重读、拒绝与保留验证",
+      "templateEntryProof": "fayo-1149-template-entry.json",
+      "signoff": "fayo-1149-signoff-70.json"
     },
     {
       "id": "FD095",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-business.json",
       "state": 1,
-      "basis": "模板及自选写入、重读、拒绝与保留验证"
+      "basis": "模板及自选写入、重读、拒绝与保留验证",
+      "templateEntryProof": "fayo-1149-template-entry.json",
+      "signoff": "fayo-1149-signoff-70.json"
     },
     {
       "id": "FD096",
@@ -8950,12 +8963,14 @@
     },
     {
       "id": "RT072",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-access.json",
       "read": "已读取",
       "writeProof": "fayo-1149-business.json",
       "state": 1,
-      "basis": "模板及自选写入、重读、拒绝与保留验证"
+      "basis": "模板及自选写入、重读、拒绝与保留验证",
+      "templateEntryProof": "fayo-1149-template-entry.json",
+      "signoff": "fayo-1149-signoff-70.json"
     },
     {
       "id": "RT073",

@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-70.json': '62ca636168fa9aea4c04f205dbdd471c067b91ffbd3858d1b9ccfecdfd52352c',
     'fayo-1149-signoff-69.json': '7a8f3cb5aa59683c02e4afdb03df136d00ca319aca407d5ace6e5eb4409db6d5',
     'fayo-1149-signoff-68.json': '6011454db4d79eff1e13cd609547bb5f957e2bf094b1b23f79fc9abf7bf47406',
     'fayo-1149-signoff-67.json': 'cbc4bde2d235eb1739beb2a6f8965ab5abd80a34406606811d33749b87ffd887',
@@ -5646,6 +5647,18 @@ def build():
                 '资金研究来源、权限与页面不一致')
     for item in result:
         if item['id'] in ('C18','FD096','FD097','FD098','FD099','FD100','RT067'):item['capitalReadoutProof']=capital116_file
+    entry118_file,entry118=receipt('template-entry')
+    require([(v['width'],v['role']) for v in entry118['results']]==[
+        (1440,'view'),(1440,'edit'),(390,'view'),(390,'edit')],'共享模板角色不全')
+    for v in entry118['results']:
+        cards=['C24','C40'] if v['width']==1440 else ['C40','C24']
+        if v['role']=='view':
+            require(v['hidden']==cards and 'template' not in v,'观看身份取得模板入口')
+        else:
+            require(v['cards']==cards and v['save']==v['read']==1 and v['delete']==2
+                    and v['activeAfter']==0 and len(v['template'])==64 and v['raw'],'共享模板跨入口读写不一致')
+    for item in result:
+        if item['id'] in ('FD090','FD091','FD092','FD093','FD094','FD095','RT072'):item['templateEntryProof']=entry118_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,
