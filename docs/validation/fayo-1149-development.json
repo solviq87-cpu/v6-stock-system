@@ -9744,7 +9744,8 @@
       ],
       "reviewProof": "fayo-1149-export-reconciliation.json",
       "state": 2,
-      "basis": "已接原始卡片与读写字段、单轮和累计差异、正式批次及原件提交索引。待最终产品回归后按受测版本集成核对。"
+      "basis": "已接原始卡片与读写字段、单轮和累计差异、正式批次及原件提交索引。待最终产品回归后按受测版本集成核对。",
+      "exportIntegrityProof": "fayo-1149-export-integrity.json"
     },
     {
       "id": "REPORT04",
@@ -9754,7 +9755,8 @@
       ],
       "reviewProof": "fayo-1149-export-reconciliation.json",
       "state": 2,
-      "basis": "已接原始卡片与读写字段、单轮和累计差异、正式批次及原件提交索引。待最终产品回归后按受测版本集成核对。"
+      "basis": "已接原始卡片与读写字段、单轮和累计差异、正式批次及原件提交索引。待最终产品回归后按受测版本集成核对。",
+      "exportIntegrityProof": "fayo-1149-export-integrity.json"
     },
     {
       "id": "REPORT05",
@@ -9821,7 +9823,8 @@
         "交付8"
       ],
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "原代码完整待集成",
+      "exportIntegrityProof": "fayo-1149-export-integrity.json"
     },
     {
       "id": "REPORT14",
@@ -9830,7 +9833,8 @@
         "交付9"
       ],
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "逐提交重建并比对全部包内文件，已拒绝错版、等总数换项、改签收依据、重复与缺件。待最终候选全回归、CI 和产品证据统一归档。",
+      "exportIntegrityProof": "fayo-1149-export-integrity.json"
     },
     {
       "id": "MD01",

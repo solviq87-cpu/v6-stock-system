@@ -8,16 +8,42 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import runpy
+import tempfile
 import zipfile
 
 
-def verify(package):
+def compare_snapshot(candidate, expected):
+    # ZIP timestamps and compression are irrelevant, member names and contents are not.
+    names = candidate.namelist()
+    if len(set(names))!=len(names) or set(names)!=set(expected.namelist()):
+        raise ValueError('证据包有重名、缺失或额外文件')
+    for member in expected.infolist():
+        name = member.filename
+        if candidate.getinfo(name).file_size!=member.file_size or candidate.read(name)!=expected.read(name):
+            raise ValueError('受测提交与包内文件不符 '+name)
+
+
+def verify(package, expected_commit=None):
+    if not __debug__:
+        raise ValueError('Run without -O')
     with zipfile.ZipFile(package) as z:
         def table(name):
             return list(csv.reader(io.StringIO(z.read(name+'.csv').decode('utf-8-sig'))))[1:]
         def proof(name):
             return json.loads(z.read('evidence/'+name))
         tasks=table('FAYO-1149')
+        sha=tasks[0][12]
+        if not re.fullmatch('[a-f0-9]{40}',sha) or expected_commit is not None and sha!=expected_commit:
+            raise ValueError('受测提交不匹配')
+        # Use only the local exporter. Never run code supplied by the archive.
+        exporter=runpy.run_path(str(Path(__file__).with_name('export-1149.py')))
+        if exporter['git']('rev-parse','--verify',sha+'^{commit}').decode().strip()!=sha:
+            raise ValueError('受测提交无效')
+        with tempfile.TemporaryDirectory() as staging:
+            exporter['export'](Path(staging),sha)
+            with zipfile.ZipFile(Path(staging)/'FAYO-1149-evidence.zip') as expected:
+                compare_snapshot(z,expected)
         by_id={r[0]:r for r in tasks}
         ledger=proof('fayo-1149-development.json')
         assert len(tasks)==len(by_id)==1229 and collections.Counter(r[3] for r in tasks)==ledger['exclusiveCounts']
@@ -75,4 +101,4 @@ def verify(package):
 if __name__=='__main__':
     if not __debug__:
         raise SystemExit('Run without -O')
-    print(json.dumps(verify(sys.argv[1]),ensure_ascii=False,indent=2))
+    print(json.dumps(verify(*sys.argv[1:]),ensure_ascii=False,indent=2))

@@ -136,10 +136,25 @@ def card_checks(ledger, tasks, meta, latest):
     return {(k,card):observed[card,path,key] for (card,path,key),k in reads.items()},writes
 
 
-def export(out):
-    sha = git('rev-parse', 'HEAD').decode().strip()
+def export(out, sha=None):
+    if sha is None:
+        sha = git('rev-parse', 'HEAD').decode().strip()
+    # Resolve the snapshot once. The same evidence is often used by many batches.
+    names = [name for name in git('ls-tree','--name-only',sha+':'+DOCS.rstrip('/')).decode().splitlines()
+             if name.startswith('fayo-1149-') and name.endswith('.json')]
+    refs = ''.join(sha+':'+DOCS+name+'\n' for name in names)
+    stream = io.BytesIO(subprocess.check_output(['git','cat-file','--batch'],cwd=ROOT,input=refs.encode()))
+    snapshots = {}
+    for name in names:
+        _,kind,size = stream.readline().split()
+        require(kind==b'blob','证据不是文件 '+name)
+        snapshots[name] = stream.read(int(size))
+        require(stream.read(1)==b'\n','读取证据不完整 '+name)
+    require(not stream.read(1),'提交原件集合不符')
 
     def read(name):
+        if name in snapshots:
+            return snapshots[name]
         return git('show', sha+':'+DOCS+name)
 
     def table(name):
@@ -317,12 +332,10 @@ def export(out):
         for name in ['source-review.csv','items.csv','scope.csv','overlaps.csv','counts.csv']:
             z.writestr('original/'+name,read(ORIGINAL+name))
         manifest=[]
-        for path in git('ls-tree','--name-only',sha+':'+DOCS.rstrip('/')).decode().splitlines():
-            if path.startswith('fayo-1149-') and path.endswith('.json'):
-                content=read(path)
-                z.writestr('evidence/'+path,content)
-                revision,stamp=evidence_commits[path].split()
-                manifest.append([path,hashlib.sha256(content).hexdigest(),revision,stamp])
+        for path,content in snapshots.items():
+            z.writestr('evidence/'+path,content)
+            revision,stamp=evidence_commits[path].split()
+            manifest.append([path,hashlib.sha256(content).hexdigest(),revision,stamp])
         save('evidence-index.csv','包内原件|SHA256|本分支可追溯提交（第一父链）|提交时刻',manifest)
         z.write(out/'evidence-index.csv','evidence-index.csv')
         z.writestr('README.txt',f'#1149 {sha}\n正式签收 {ledger["signed"]}，候选完成 {ledger["candidateVerified"]}。新增签收见 formal-signoffs.csv。候选数字跨批累计，未执行最终整体验收。\n'
@@ -344,7 +357,7 @@ def export(out):
             require(hashlib.sha256(z.read('evidence/'+name)).hexdigest()==digest,'原件摘要错误 '+name)
         for path in {name for names in proofs.values() for name in names}|{pass_file}:
             require('evidence/'+path in available and path in evidence_commits, '未打包或缺提交 '+path)
-    print(sha,len(rows),len(mapping),ledger['counts'])
+    return sha,len(rows),len(mapping),ledger['counts']
 
 
 if __name__ == '__main__':
@@ -354,6 +367,6 @@ if __name__ == '__main__':
     output.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output) as folder:
         staging = Path(folder)
-        export(staging)
+        print(*export(staging))
         for path in sorted(staging.iterdir(),key=lambda p:p.suffix=='.zip'):
             path.replace(output/path.name)

@@ -5411,6 +5411,17 @@ def build():
     for item in result:
         if item['id'] in ('FD155','FD156','FD157','FD158','C23','C37'):
             item['reviewCohortProof']=[cohort_file,empty_file]
+    integrity_file,integrity99=receipt('export-integrity')
+    require(integrity99['commit']=='9f0907b495cd9f92468bf33b2d06f9a8d8bf2e41'
+            and integrity99['packageSHA256']=='34b138c436dc99611b5c1b6be8fa5504da85ba80b572e20980b32e2eda4b05e0'
+            and [integrity99[k] for k in ('cards','routes','reads','writes','indexed','cumulative','single')]==[40,68,297,118,498,270,224]
+            and integrity99['rejected']==['wrongCommit','sameTotals','signoffFinding','duplicate','missing'],
+            '受测版本、签收依据或验收包完整性未复核')
+    for item in result:
+        if item['id'] in ('REPORT03','REPORT04','REPORT13','REPORT14'):
+            item['exportIntegrityProof']=integrity_file
+        if item['id']=='REPORT14':
+            item['basis']='逐提交重建并比对全部包内文件，已拒绝错版、等总数换项、改签收依据、重复与缺件。待最终候选全回归、CI 和产品证据统一归档。'
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,
