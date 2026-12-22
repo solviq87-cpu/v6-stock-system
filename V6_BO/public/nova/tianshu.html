@@ -2190,7 +2190,7 @@ window.TIANSHU_CLUES = [
   }
   var sessionPromise=null,focusReadout,marginDisclosure,nativeMarket,marketEvidence,matchedCloseMarket,closeGapFacts,mountClosePool,mountFourteen;
   var channelSummary,pushPolicySnapshot,chartPeriods,closeStock,receiptOk,watchContract,declarationTerms,declarationValuation,declaredBookForReview;
-  var stockNewsFacts,paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,projectSectorFlows,turnoverDetails;
+  var stockNewsFacts,paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,checkedIndexClose,historicalDisplay,projectSectorFlows,turnoverDetails;
   async function prepareMarket(){
     if(CFG.mode!=="live")return;
     // Pure projections from the original Nova product. No legacy controller or secondary poller.
@@ -2210,7 +2210,8 @@ window.TIANSHU_CLUES = [
     ({turnoverDetails}=await import("/nova/exchange-turnover.mjs"));
     ({mountFourteen}=await import("/nova/close-fourteen.mjs"));
     ({matchedCloseMarket,closeGapFacts,sectorFacts,checkSectorPage,mountScan:mountClosePool}=await import("/nova/close-scan-panel.mjs"));
-    ({indexReceiptRows}=await import("/nova/reference-index-read.mjs"));
+    ({indexReceiptRows,checkedIndexClose}=await import("/nova/reference-index-read.mjs"));
+    ({historicalDisplay}=await import("/nova/market-read-scope.mjs"));
     ({projectSectorFlows}=await import("/nova/decision-sector-context.mjs"));
   }
   function nativeSession(){
@@ -2952,6 +2953,19 @@ window.TIANSHU_CLUES = [
     },
     batchFacts:function(state){return nativeMarket?.batchPanel(state)},
     turnoverFacts:function(state){return turnoverDetails?.(state)||""},
+    closeReceipt:function(state){
+      if(!state?.reviewDashboard||!matchedCloseMarket||!historicalDisplay||!checkedIndexClose)return null;
+      const scan=matchedCloseMarket(state);
+      if(!scan)return null;
+      const projected=historicalDisplay(state),d=projected.dashboard;
+      if(projected===state||d!==state.reviewDashboard||!Array.isArray(d.rows)||
+         d.scored!==scan.counts.scored||d.rows.length!==Math.min(50,scan.counts.scored)||new Set(d.rows.map(r=>r?.code)).size!==d.rows.length||
+         !d.rows.every(r=>r?.tradeDate===scan.day&&/^\d{6}$/.test(r.code)&&r.canTrade===false&&r.canNotify===false&&
+           r.historicalOnly===true&&Number.isFinite(r.score)&&Number.isFinite(r.price)&&r.price>0&&
+           Number.isSafeInteger(r.quoteAt)&&Number.isSafeInteger(r.receivedAt)&&r.quoteAt>0&&r.quoteAt<=r.receivedAt&&r.receivedAt<=scan.knownAt))return null;
+      return {day:scan.day,id:scan.snapshotId,indices:checkedIndexClose(projected,scan.day),
+        rows:d.rows,mood:d.mood,observedAt:d.observedAt};
+    },
     marginFacts:function(state){return marginDisclosure(state,state?.closeSession?.day||state?.marketClock?.day)},
     closingFacts:function(state){
       return matchedCloseMarket(state)?nativeMarket.dailyMarketDetails(state):null;
@@ -7758,11 +7772,22 @@ function stateObservationLines(state){
     if(radar.status==="observed"&&radar.total>0)observations=radar.day+" · "+codes(radar.items);
     if(radar.status==="valid-empty"&&radar.total===0)observations=radar.day+" · 0 条";
   }
-  return [["dashboard.snapshotVersion","行情批次",version],
+  const lines=[["dashboard.snapshotVersion","行情批次",version],
     ["dashboard.indices","指数原始记录（北京时间）",indices||null],
     ["dashboard.mood.upRatio","样本上涨占比",breadth],
     ["dashboard.rows","面板留存候选",pool],
     ["opportunityRadar.items","雷达归档（非有效信号数）",observations]];
+  // Separate from live fields. An archive cannot supply missing live inputs.
+  const review=TianShuAPI.closeReceipt(state);
+  if(review){
+    const m=review.mood;
+    lines.push(["reviewDashboard.snapshotId","仅收盘复核",review.day+" · "+review.id+" · "+stamp(review.observedAt)],
+      ["reviewDashboard.indices","收盘指数（北京时间）",review.indices?.map(r=>
+        (r.name||r.code)+" "+r.price+" · "+r.quoteSource+" "+stamp(r.quoteAt)).join("；")||null],
+      ["reviewDashboard.mood.upRatio","收盘有量样本上涨占比",m.upRatio.toFixed(2)+"%（上涨 "+m.adv+" / 有效 "+m.observed+"）"],
+      ["reviewDashboard.rows","收盘评分候选（非实时）",review.rows.length?review.rows.length+" 条："+review.rows.map(r=>r.code).join("、"):"本批评分 0 条（不代表全市场无命中）"]);
+  }
+  return lines;
 }
 function renderStateReceipt(anchor,card,state,observations){
   let box=anchor.parentElement.querySelector('[data-state-card="'+card+'"]');

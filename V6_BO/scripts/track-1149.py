@@ -35,6 +35,7 @@ SIGNOFFS = {
     'fayo-1149-signoff-95.json': '6f5fe8371dc03cade20019bc50832cc3e7ad71ec8299578f987652b38d224b2a',
     'fayo-1149-signoff-96.json': 'efb5ed041a28c3a2efb8536a9987f205802b4a957ce81dde776122498a2707e0',
     'fayo-1149-signoff-97.json': '38e1130416f7424424b6529441b5568690835cd208b7eae70810073e6ee6e362',
+    'fayo-1149-signoff-98.json': '27d27a3b204c74f26dff2511db020ba4fa4acb8c4d66ee07d1456b4111d4517e',
     'fayo-1149-signoff-91.json': '001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17',
     'fayo-1149-signoff-87.json': 'a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245',
     'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
@@ -5197,6 +5198,42 @@ def build():
             entry.update(basis=batch97['items'][0]['finding'],automaticRecovery=auto_file)
         if entry['id'] in ('C26','C29'):
             entry['linkedTencentProof']=linked_file
+    full98file,full98=receipt('dashboard-close')
+    zero98file,zero98=receipt('dashboard-empty')
+    directory98file,directory98=receipt('directory-1222')
+    _,batch98=receipt('signoff-98')
+    require(full98['snapshot']==observed['snapshot']!=zero98['snapshot']
+            and zero98['counts']['evaluated']==zero98['counts']['matched']==1
+            and zero98['counts']['scored']==0 and expanded['counts']['scored']==225,
+            '评分空集和缺失不可混用')
+    for record98 in (full98,zero98):
+        positive98=record98 is full98
+        require(record98['sourceSha256']==observed['breadthSha256'] and not record98['live']
+                and not record98['notifications'] and record98['day']==observed['day']
+                and [(r['role'],r['width']) for r in record98['views']]==pairs92
+                and record98['views'][0]['fields']==record98['views'][1]['fields'],'收盘面板范围不符')
+        for view98 in record98['views']:
+            labels98=view98['fields']
+            require(set(view98['cards'])=={'C01','C02','C17','C38'} and view98['controls']==[True]*5
+                    and record98['snapshot'] in labels98['reviewDashboard.snapshotId']
+                    and all(labels98['dashboard.'+field]=='未提供' for field in ('indices','rows','mood.upRatio'))
+                    and labels98['reviewDashboard.mood.upRatio']=='19.38%（上涨 1080 / 有效 5574）'
+                    and len(set(view98['codes']))==len(view98['codes'])==(50 if positive98 else 0)
+                    and labels98['reviewDashboard.rows']==('50 条：'+'、'.join(view98['codes']) if positive98 else '本批评分 0 条（不代表全市场无命中）')
+                    and len(view98['indices'])==(4 if positive98 else 0)
+                    and all(r['price']>0 and str(r['price']) in labels98['reviewDashboard.indices']
+                            and r['tradeDate']==record98['day'] and not r['canTrade'] for r in view98['indices']),
+                    '四卡收盘候选或指数不一致')
+    require(all(not v['directoryComplete'] and not v['records'] and v['sameArchive']
+                and [r['httpStatus'] for r in v['failures']]==[503,503] for v in directory98['pages']),
+                '目录故障不得报告成功')
+    for entry in result:
+        if entry['id'] in ('FD138','FD139','FD140'):
+            entry['closeFieldsProof']=[full98file,zero98file]
+            entry['basis']=next((x['finding'] for x in batch98['items'] if x['id']==entry['id']),
+                '同一收盘批次四卡双角色按1080/5574显示19.38%，缺值保留未提供。尚无真实零上涨样本。')
+        if entry['id'] in ('C26','FN082','FN086','RT013'):
+            entry['directoryFailureProof']=directory98file
     whole=dict(read=sum(v=='已读取' for v in observed['routes'].values()),
                exactFields=sum(r[3]=='ok' for r in observed['fields']))
     require(whole==observed['totals'],'单次总计与页面不符')
