@@ -196,7 +196,17 @@ def seed_roster(source,root,day):
     if not (directory/day/'roster.json').is_file():raise ValueError('缺少当日名册')
 
 
-def batch_screen(page,base,token,width,a):
+def storage_sample(read):
+    # Observe failed collections even when no new version was published.
+    report=read('system/readiness')['result']
+    row=next((r for r in report['components'] if r['id']=='market-storage'),None)
+    if row is None:return {'status':'unobserved'}
+    return {k:row.get(k) for k in ('status','reasonCodes','lastAttemptAt','lastCollectionSuccessAt',
+        'lastSaveAttemptAt','lastSaveSuccessAt','lastFailureAt','pendingFetches','consecutiveFailures',
+        'persistedVersion','consumerVersion','consumerKind','acceptedRows')}
+
+
+def batch_screen(page,base,token,width,a,*,offline_replay=False):
     mobile=width==390
     view=page.context.browser.new_page(service_workers='block',viewport=dict(width=width,height=920),
                                        has_touch=mobile,is_mobile=mobile)
@@ -223,7 +233,7 @@ def batch_screen(page,base,token,width,a):
         text=coverage.inner_text()
         line=timing.inner_text()
         if ('快照 '+stamp in line and all(re.search(label+' '+str(n)+r'(?!\d)',text) for label,n in fields)
-                and session(clock())==session(a['publishedAt'])):
+                and (offline_replay or session(clock())==session(a['publishedAt']))):
             return dict(width=width,version=a['snapshotVersion'],at=clock(),timing=line,coverage=text)
     finally:view.close()
 
@@ -421,6 +431,13 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                 samples.append(dict(sample,at=clock(),market={k:market.get(k) for k in ('day','openDay','trading')}))
             if checkpoint and (not result.get('checkpointAt') or clock()-result['checkpointAt']>=30000):
                 result['checkpointAt']=clock()
+                try:
+                    receipt=storage_sample(read)
+                    history=result.setdefault('storageChanges',[])
+                    if not history or history[-1]['receipt']!=receipt:
+                        history.append(dict(at=clock(),receipt=receipt))
+                except Exception as error:
+                    issue('market-storage',error)
                 window={}
                 for supplier,history in ((diag.get('backoff') or {}).get('focusQuotes') or {}).items():
                     if supplier not in ('eastmoney','tencent'):continue

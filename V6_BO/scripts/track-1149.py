@@ -5609,6 +5609,25 @@ def build():
                 (w,role,card) for w in (1440,390) for role in ('edit','view') for card in ('C33','C34')], '版本与授权双端回执不全')
     for item in result:
         if item['id'] in ('C33','C34'):item['versionAccessProof']=access113
+    age114_file,age114=receipt('published-age')
+    capture114,=age114['observations']
+    require(age114['liveEnd']-age114['liveStart']>=1080000 and not age114['continuousCoverageCertified']
+            and capture114['rosterSha256']==order111['receipt']['rosterSha256']
+            and capture114['base10m']['backupRecovered']==capture114['listings']['expected']==5582
+            and capture114['baseInputs']['missingSpeed']==5582
+            and capture114['batches'][0]['outcome']=='failed'
+            and [s['width'] for s in age114['liveScreens']]==[1440,390]
+            and [s['width'] for s in age114['offlineReplay']]==[1440,390]
+            and all(s['version']==capture114['snapshotVersion'] for s in age114['liveScreens']+age114['offlineReplay'])
+            and all('同时段有效 2312 · 收到时已超时 208 · 收到后至发布超时 3062' in s['coverage']
+                    for s in age114['offlineReplay']), '基础行情与发布时点归因不一致')
+    for item in result:
+        k=item['id']
+        if k in ('MD13','MD15','MD16'):
+            item['publishedAgeProof']=age114_file
+            if k=='MD13':item['basis']+=' 新轮18分钟仅见一次发布，5582 家均缺涨速，未验证连续达标。'
+            if k=='MD15':item['basis']='东财首批失败，腾讯十批补回5582家，发布时15秒内2312家。待同名册连续核验及授权和独立性证据。'
+            if k=='MD16':item['basis']='09:59:29 同名册5582家基础有效，接收已超时208，接收后超时3062，同时段有效2312。原始时点复算与双宽回放一致，待连续盘中重点及即时确认核验。'
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

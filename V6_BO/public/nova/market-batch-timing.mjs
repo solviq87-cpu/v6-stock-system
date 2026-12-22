@@ -21,10 +21,15 @@ export function batchCoverage(a,day){
  const fields=inputs&&[inputs.sameRound,inputs.missingSpeed,inputs.complete].every(count)&&
   inputs.sameRound<=l.covered&&inputs.complete+inputs.missingSpeed<=inputs.sameRound?
   ' · 同轮报价 '+inputs.sameRound+' · 缺涨速 '+inputs.missingSpeed+' · 异动初筛字段齐备 '+inputs.complete:'';
+ const buckets=[q.beforeReceipt,q.afterReceipt,q.unclassified,q.unknown,q.incomplete,q.usableTime,q.conflict];
+ const timing=buckets.every(count)&&buckets.reduce((n,v)=>n+v,0)===l.covered&&
+   count(c.sameSessionFresh)&&c.sameSessionFresh<=q.usableTime?
+  ' · 发布时15秒诊断 · 同时段有效 '+c.sameSessionFresh+' · 收到时已超时 '+q.beforeReceipt+
+  ' · 收到后至发布超时 '+q.afterReceipt+' · 超时原因未明 '+q.unclassified:'';
  const skipped=a.primarySkipped==='transport-circuit'?'主源熔断':a.primarySkipped==='not-dispatched'?'主源未派发':'';
  return '发布时名册 '+l.expected+' · 覆盖 '+l.covered+' · 缺失 '+l.missing+' · 名册外 '+q.outside+' · 冲突 '+q.conflict+
   ' · 10分钟初筛有效 '+b.eligible+' · 过期 '+b.expired+' · 未核 '+b.unverified+
-  (paired&&!skipped?' · 主源缺报 '+s.absent+' · 主源有效 '+b.primaryEligible+' · 备源补回 '+b.backupRecovered:(skipped?' · '+skipped:'')+' · 主备对照未判定')+fields+
+  (paired&&!skipped?' · 主源缺报 '+s.absent+' · 主源有效 '+b.primaryEligible+' · 备源补回 '+b.backupRecovered:(skipped?' · '+skipped:'')+' · 主备对照未判定')+fields+timing+
   '。即时确认仍须核对15秒内报价。';
 }
 export function batchPanel(state,now=Date.now()){

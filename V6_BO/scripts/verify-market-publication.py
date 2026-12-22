@@ -11,14 +11,14 @@ source=Path(os.environ['FAYO_DATA_ROOT'])
 receipt={k:a[k] for k in ('snapshotVersion','rosterSha256','publishedAt')}
 seed=runpy.run_path(str(here.with_name('verify-1149-intraday.py')))['seed_roster']
 
-def prepare(launch):
+def prepare(launch,a=a,sha=proof['rawSha256'],file_name='opening108-second.json'):
     original=subprocess.Popen
     def start(cmd,*args,**kwargs):
         if cmd==['node','server.js']:
             root=Path(kwargs['cwd'])
             seed(source/'roster',root,a['listings']['day'])
-            raw=(source/'opening108-second.json').read_bytes()
-            assert hashlib.sha256(raw).hexdigest()==proof['rawSha256']
+            raw=(source/file_name).read_bytes()
+            assert hashlib.sha256(raw).hexdigest()==sha
             (root/'replay.json').write_bytes(raw)
             # The slim archive omitted the constant no-authority flags.
             (root/'publication.json').write_text(json.dumps(dict(a,fullMarketCertified=False,canNotify=False,canTrade=False)))

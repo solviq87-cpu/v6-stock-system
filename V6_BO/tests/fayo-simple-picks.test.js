@@ -423,3 +423,14 @@ test('actual opening receipts keep quote coverage separate from missing strategy
  assert.match(batchCoverage(second,day),/覆盖 2400 .*缺失 3182 .*未核 3182 .*缺涨速 2400/);
  assert.doesNotMatch(batchCoverage({...second,baseInputs:first.baseInputs},day),/缺涨速/);
 });
+
+test('15-second publication buckets are exclusive and cannot imply trade approval',async()=>{
+ const {batchCoverage}=await import('../public/nova/market-batch-timing.mjs');
+ const [a]=require('../../docs/validation/fayo-1149-published-age.json').observations;
+ const display=q=>batchCoverage({...a,rosterQuality:{...a.rosterQuality,...q}},a.listings.day);
+ assert.match(display({}),/同时段有效 2312 · 收到时已超时 208 · 收到后至发布超时 3062 .*即时确认仍须核对15秒内报价/);
+ for(const q of [{afterReceipt:3063},{beforeReceipt:null},{unclassified:-1}]){
+  assert.doesNotMatch(display(q),/同时段有效/);
+  assert.match(display(q),/初筛有效 5582/);
+ }
+});
