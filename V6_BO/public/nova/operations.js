@@ -1753,7 +1753,9 @@ function authority(ctx) {
         (cursor&&cursor.boundary!==(cursor.forward?rows[0]?.previousHash:rows.at(-1)?.fingerprint)))
         throw Error('审计记录未核实，请重新读取。');
       output.replaceChildren(notice('审计记录 '+total+' 条 · 本页 '+rows.length+' 条'),
-        table([['序号',r=>text(r.sequence)],['时间',r=>date(r.at)],['资产',r=>text(r.request?.symbol)],
+        table([['序号',r=>text(r.sequence)],['时间',r=>date(r.at)],
+        ['操作',r=>r.action==='settle'?'权益结算':r.action==='submit'?'提交委托':r.action==='fill'?'模拟成交':text(r.action)],
+        ['资产',r=>text(r.request?.symbol)],
         ['委托',r=>text(r.request?.orderId)],['原交易日',r=>text(r.request?.tradeDate)],['原因',r=>arr(r.reasonCodes).join(' · ')||'未知'],
         ['策略版本',r=>text(r.policyVersion)],['账户版本',r=>text(r.accountRevision)],['证据指纹',r=>el('code',{style:'overflow-wrap:anywhere'},text(r.fingerprint))]],rows));
       if(afterSequence>0)output.append(action('上一页审计',()=>audit(Math.max(0,afterSequence-100),{total,head,forward:false,boundary:rows[0].previousHash})));

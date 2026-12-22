@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 806,
+  "signed": 813,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-75.json": "85a0e1552a2cbd3ebba38a455b469a72a7f13ca133e294af8294327a9c6530d4",
     "fayo-1149-signoff-74.json": "e22720001d33057896d5b0c23e52ab73956c2fb1a8b5e251cf3e67aef1d8bf40",
     "fayo-1149-signoff-73.json": "f36e6bae7b6240bf4f6814bcfe7043bc470bc9cee2f74352baf1c0f29588c936",
     "fayo-1149-signoff-72.json": "a8804fc541a08fbb7c26508e2bd19d984fb734541f86ffb30dcb06db3974a1af",
@@ -79,8 +80,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 806,
-    "候选完成": 158,
+    "正式签收": 813,
+    "候选完成": 151,
     "已完成开发、等待集成": 115,
     "已完成开发、等待交易时段验证": 11,
     "仍需实际开发": 75,
@@ -657,7 +658,7 @@
       ]
     }
   },
-  "candidateVerified": 158,
+  "candidateVerified": 151,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -4014,7 +4015,9 @@
       "proof": "fayo-1149-authority-menus.json",
       "state": 1,
       "basis": "双端冻结菜单与 Muse 账本核对两模拟账户，按修订号、指纹与现金核对投影。申报持仓分列，观看身份不请求私有回执。未连接真实券商。",
-      "paperArchivePass": "fayo-1149-paper-pass.json"
+      "paperArchivePass": "fayo-1149-paper-pass.json",
+      "authorityEntryProof": "fayo-1149-authority-entry.json",
+      "authorityBoundaryProof": "fayo-1149-authority-boundary.json"
     },
     {
       "id": "C28",
@@ -4026,7 +4029,9 @@
       "reviewProof": "fayo-1149-risk-import-readback.json",
       "proof": "fayo-1149-authority-menus.json",
       "state": 1,
-      "basis": "原菜单进入预检，导入东财封板行业50条留存分类并回读，重复预检禁用提交。结合既有双账错包、版本与拒绝实证，限临时模拟账户。"
+      "basis": "原菜单进入预检，导入东财封板行业50条留存分类并回读，重复预检禁用提交。结合既有双账错包、版本与拒绝实证，限临时模拟账户。",
+      "authorityEntryProof": "fayo-1149-authority-entry.json",
+      "authorityBoundaryProof": "fayo-1149-authority-boundary.json"
     },
     {
       "id": "C29",
@@ -4535,24 +4540,33 @@
     },
     {
       "id": "FN040",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-authority.json",
       "state": 1,
-      "basis": "临时模拟账本审计、配置、预检、导入及状态回读，版本与拒绝路径核对，未连接券商"
+      "basis": "临时模拟账本审计、配置、预检、导入及状态回读，版本与拒绝路径核对，未连接券商",
+      "authorityEntryProof": "fayo-1149-authority-entry.json",
+      "authorityBoundaryProof": "fayo-1149-authority-boundary.json",
+      "signoff": "fayo-1149-signoff-75.json"
     },
     {
       "id": "FN041",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-authority.json",
       "state": 1,
-      "basis": "临时模拟账本审计、配置、预检、导入及状态回读，版本与拒绝路径核对，未连接券商"
+      "basis": "临时模拟账本审计、配置、预检、导入及状态回读，版本与拒绝路径核对，未连接券商",
+      "authorityEntryProof": "fayo-1149-authority-entry.json",
+      "authorityBoundaryProof": "fayo-1149-authority-boundary.json",
+      "signoff": "fayo-1149-signoff-75.json"
     },
     {
       "id": "FN042",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-authority.json",
       "state": 1,
-      "basis": "临时模拟账本审计、配置、预检、导入及状态回读，版本与拒绝路径核对，未连接券商"
+      "basis": "临时模拟账本审计、配置、预检、导入及状态回读，版本与拒绝路径核对，未连接券商",
+      "authorityEntryProof": "fayo-1149-authority-entry.json",
+      "authorityBoundaryProof": "fayo-1149-authority-boundary.json",
+      "signoff": "fayo-1149-signoff-75.json"
     },
     {
       "id": "FN043",
@@ -4564,24 +4578,33 @@
     },
     {
       "id": "FN044",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-authority.json",
       "state": 1,
-      "basis": "临时模拟账本审计、配置、预检、导入及状态回读，版本与拒绝路径核对，未连接券商"
+      "basis": "临时模拟账本审计、配置、预检、导入及状态回读，版本与拒绝路径核对，未连接券商",
+      "authorityEntryProof": "fayo-1149-authority-entry.json",
+      "authorityBoundaryProof": "fayo-1149-authority-boundary.json",
+      "signoff": "fayo-1149-signoff-75.json"
     },
     {
       "id": "FN045",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-authority.json",
       "state": 1,
-      "basis": "临时模拟账本审计、配置、预检、导入及状态回读，版本与拒绝路径核对，未连接券商"
+      "basis": "临时模拟账本审计、配置、预检、导入及状态回读，版本与拒绝路径核对，未连接券商",
+      "authorityEntryProof": "fayo-1149-authority-entry.json",
+      "authorityBoundaryProof": "fayo-1149-authority-boundary.json",
+      "signoff": "fayo-1149-signoff-75.json"
     },
     {
       "id": "FN046",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-authority.json",
       "state": 1,
-      "basis": "临时模拟账本审计、配置、预检、导入及状态回读，版本与拒绝路径核对，未连接券商"
+      "basis": "临时模拟账本审计、配置、预检、导入及状态回读，版本与拒绝路径核对，未连接券商",
+      "authorityEntryProof": "fayo-1149-authority-entry.json",
+      "authorityBoundaryProof": "fayo-1149-authority-boundary.json",
+      "signoff": "fayo-1149-signoff-75.json"
     },
     {
       "id": "FN047",
@@ -9089,10 +9112,13 @@
     },
     {
       "id": "RT078",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-authority.json",
       "state": 1,
-      "basis": "临时模拟账本审计、配置、预检、导入及状态回读，版本与拒绝路径核对，未连接券商"
+      "basis": "临时模拟账本审计、配置、预检、导入及状态回读，版本与拒绝路径核对，未连接券商",
+      "authorityEntryProof": "fayo-1149-authority-entry.json",
+      "authorityBoundaryProof": "fayo-1149-authority-boundary.json",
+      "signoff": "fayo-1149-signoff-75.json"
     },
     {
       "id": "RT079",

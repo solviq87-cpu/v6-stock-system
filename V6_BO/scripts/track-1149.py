@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-75.json': '85a0e1552a2cbd3ebba38a455b469a72a7f13ca133e294af8294327a9c6530d4',
     'fayo-1149-signoff-74.json': 'e22720001d33057896d5b0c23e52ab73956c2fb1a8b5e251cf3e67aef1d8bf40',
     'fayo-1149-signoff-73.json': 'f36e6bae7b6240bf4f6814bcfe7043bc470bc9cee2f74352baf1c0f29588c936',
     'fayo-1149-signoff-72.json': 'a8804fc541a08fbb7c26508e2bd19d984fb734541f86ffb30dcb06db3974a1af',
@@ -5903,6 +5904,32 @@ def build():
             item['limitFlagProof']=limit_file
         if item['id']=='SYS30':
             item.update(interruptedProof=interrupted_file,basis='独立状态页 57 点约 28 分钟，缺连续两小时与退出释放证据，未拼接。')
+    books_file,books=receipt('authority-entry')
+    guard_file,guard=receipt('authority-boundary')
+    views=books['views']
+    require(books['scope']=='isolated-paper' and books['privateRequests']==books['notifications']==0
+            and books['unchanged'] and books['members']==86 and books['sourceDay']<books['day']
+            and books['symbol']=='000573' and len(views)==4 and len(books['denied'])==7
+            and all(pair==[200,403] for pair in books['denied'].values()),'双账隔离与原授权不符')
+    for i,row in enumerate(views):
+        require(row['width']==(1440 if i<2 else 390) and row['account']==('pool' if i%2==0 else 'pre')
+                and row['cash']==(100000 if i%2==0 else 500000) and row['auditTotal']==0
+                and row['display'][1]==row['display'][5]==f"¥ {row['cash']:,.2f}"
+                and row['display'][7]==str(row['revision']),'双账读数不符')
+    require(views[1]['fingerprint']==views[3]['fingerprint'] and views[0]['finalHash']==views[2]['fingerprint']
+            and [(r['revision'],r['configured'],r['finalRevision'],r['cap'],r['readyBefore'],r['readyAfter'],r['duplicateDisabled'])
+                 for r in views[::2]]==[(1,2,3,25,False,True,True),(3,4,4,26,True,True,True)],'风控版本与行业凭据不符')
+    event=guard['audit']
+    require(guard['notifications']==0 and guard['brokerConnected'] is False and guard['accountFilesUnchanged']
+            and len(guard['denied'])==14 and all(pair==[dict(http=200,locked=True),dict(http=403,locked=True)]
+            for pair in guard['denied'].values()) and len(guard['rejected'])==guard['recovered']==6
+            and event['action']=='settle' and event['reasonCodes']==['BUSINESS_REJECTED']
+            and [v['width'] for v in guard['views']]==[1440,390]
+            and all('权益结算' in v['text'] and event['fingerprint'] in v['text'] and 'BUSINESS_REJECTED' in v['text']
+                    for v in guard['views']),'权限边界或拒单证据错误')
+    for item in result:
+        if item['id'] in ('C27','C28','FN040','FN041','FN042','FN044','FN045','FN046','RT078'):
+            item.update(authorityEntryProof=books_file,authorityBoundaryProof=guard_file)
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,
