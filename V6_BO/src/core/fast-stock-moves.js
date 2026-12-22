@@ -149,7 +149,12 @@ function createFastStockMoves(){
     rejected.set(row.code,'conflict');
     rejectNativeClock(row);
    }
-   else if(proof.canNotify&&proof.tradeDate===tradeDate&&phaseAt(proof.quoteAt)===phase)observations.set(row.code,row);
+   else if(proof.canNotify&&proof.tradeDate===tradeDate&&phaseAt(proof.quoteAt)===phase){
+    // Observation-only seats never populate the paper price cache. Use the
+    // existing source clock here too, before a delayed low can seed a rebound.
+    if(proof.quoteAt<nativeClocks.get(row.code)?.quoteAt)rejected.set(row.code,'invalid');
+    else observations.set(row.code,row);
+   }
    else if(proof.missingReason==='stale-original-time'&&proof.receivedAt!=null&&proof.quoteAt!=null)
     rejected.set(row.code,proof.receivedAt-proof.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS?'staleAtReceipt':'expiredWaiting');
   }

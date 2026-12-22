@@ -416,3 +416,19 @@ test('morning close accepts only the exact final source clock in its own second 
   if(pair)assert.equal(pair.canNotify||pair.canTrade,false);
  }
 });
+
+test('a late older low cannot seed a false rebound in observation-only focus seats',()=>{
+ for(const first of ['eastmoney','tencent']){
+  const observe=createFastStockMoves();
+  const run=(quoteAt,price,receivedAt,quoteSource='tencent')=>
+   observe(['600519'],[row(base+quoteAt,price,{quoteSource,receivedAt:base+receivedAt,priceBasis:'unadjusted'})],base+receivedAt+100);
+  assert.equal(run(5000,100,5500,first).observed,1);
+  const late=run(2000,95,8000);
+  const next=run(10000,100,10500);
+  assert.equal(next.count,0,'an earlier low must not replace the last observed time');
+  assert.equal(next.comparable,0);
+  assert.equal(late.observed,0);
+  assert.equal(late.cadence.invalid,1);
+  assert.equal(run(15000,103,15500).count,1,'fresh comparisons resume on the following pair');
+ }
+});

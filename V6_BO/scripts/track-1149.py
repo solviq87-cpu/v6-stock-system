@@ -5954,6 +5954,50 @@ def build():
             item['basis']='午后双宽首轮同版。两轮收到时已超时182/268，发布新增1722/2522。第二轮快照形成后新增过期105条均已拒绝。待连续重点与即时确认。'
         if item['id']=='MD36':
             item['basis']='13:00 至13:13 同股同源相邻实收最长53293毫秒。已限制重点行情重试与排队，待新版本实测。'
+    focus_file,focus_runs=receipt('focus-afternoon')
+    for run in [focus_runs['queueOnly'],focus_runs['fairStart']]:
+        verify_afternoon(run)
+        require('MD36' in run['unverified'] and run['emptyPairedWindow']['count']>0
+                and not run['errors'] and all(a['baseInputs']['missingSpeed']==5582 for a in run['scans']),
+                '缺报轮次或涨速缺口丢失')
+    screens=focus_runs['fairStart']['focusScreens']
+    require([s['width'] for s in screens]==[1440,390] and all(
+            q['batches']==128 and q['pairedEmpty']==19 and q['latest']==dict(requested=6,auditable=0,eligible15s=0)
+            and '读取时仍在 15 秒内 未知' in q['display'] and '最近一批时效覆盖 未知' in q['display']
+            and '实收间隔样本 2,932' in q['display'] and q['timing']['abnormalOrder']==3
+            and q['timing']['receivedGapMs']==dict(count=2932,min=3129,max=6243)
+            and q['timing']['advancedReceived5To10']==1882
+            for q in (s['providers']['tencent'] for s in screens)),'双宽 C12 时效与实收回执不符')
+    for item in result:
+        if item['id'] in ('MD07','MD13','MD16','MD30','MD36','C12','FD182','FD200','FD229'):
+            item['focusAfternoonProof']=focus_file
+        if item['id']=='MD36':
+            item['basis']='13:40 双宽 C12 实收 2932 对，最大 6243 毫秒。128 批中 19 轮两源均空，最新 6 股均不可核，持续刷新未达标。'
+    order_file,focus_order=receipt('focus-order')
+    run=focus_order['order']
+    trace=run['nomination']
+    pair=focus_order['timing']['timing']
+    require(len(trace)==17 and all(row['nominated']==row['pending']==row['laterFresh']==row['missingSpeed']==80
+            and row['admitted']==row['withdrawn']==row['missingDispatch']==0
+            and row['version']==focus_order['scans'][0]['snapshotVersion']
+            and row['publishedAt']<=row['startedAt']<=row['checkedAt'] for row in trace),'提名与复取链不符')
+    require([v['width'] for v in focus_order['nominationScreens']]==[1440,390] and all(
+            v['observedVersion']==row['version'] and v['servedAt']>=row['checkedAt']
+            and all(row[k]==n for k,n in v['confirmation'].items())
+            and '公开提名 80 只，复核准入 0，撤回 0，待核 80' in v['display']
+            for v,row in zip(focus_order['nominationScreens'],trace)),'实盘页面提名口径不符')
+    require(run['control']==dict(tested=84,invalid=84,afterGap=0,resumed=84)
+            and run['stats']['verified']==run['stats']['returned']==pair['eligible']==1589
+            and run['stats']['advances']==pair['sourceAdvanceMs']['count']==1471
+            and run['stats']['repeats']==pair['sourceRepeated']==33
+            and focus_order['scans'][0]['replay']['revoked']==981,'同源实收与乱序回放不符')
+    for item in result:
+        if item['id'] in ('MD07','MD13','MD16','MD30','MD36'):
+            item['focusOrderProof']=order_file
+        if item['id']=='MD30':
+            item['basis']='沿用排名过期与跨段拒绝实证。自然盘中双宽 17 轮提名共1360股次定向复取，时点前进但缺原生涨速，全部待核。待即时信号准入正例。'
+        if item['id']=='MD07':
+            item['basis']='补齐异动观察席位逆序保护，84 股逐股真实收件交换顺序后拒旧且恢复。未将回放当作自然主备切换正例。'
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

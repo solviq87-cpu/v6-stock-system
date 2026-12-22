@@ -3774,7 +3774,8 @@
         "fayo-1149-diag-financial-page.json",
         "fayo-1149-diag-financial-source.json"
       ],
-      "poolSessionProof": "fayo-1149-pool-session.json"
+      "poolSessionProof": "fayo-1149-pool-session.json",
+      "focusAfternoonProof": "fayo-1149-focus-afternoon.json"
     },
     {
       "id": "C13",
@@ -7435,7 +7436,8 @@
       "poolSessionProof": "fayo-1149-pool-session.json",
       "liveContentionProof": "fayo-1149-live-pressure.json",
       "frozenBaseProof": "fayo-1149-frozen-base.json",
-      "afternoonProof": "fayo-1149-afternoon-base.json"
+      "afternoonProof": "fayo-1149-afternoon-base.json",
+      "focusAfternoonProof": "fayo-1149-focus-afternoon.json"
     },
     {
       "id": "FD183",
@@ -7643,7 +7645,8 @@
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "liveContentionProof": "fayo-1149-live-pressure.json",
       "frozenBaseProof": "fayo-1149-frozen-base.json",
-      "afternoonProof": "fayo-1149-afternoon-base.json"
+      "afternoonProof": "fayo-1149-afternoon-base.json",
+      "focusAfternoonProof": "fayo-1149-focus-afternoon.json"
     },
     {
       "id": "FD201",
@@ -7960,7 +7963,8 @@
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "liveContentionProof": "fayo-1149-live-pressure.json",
       "frozenBaseProof": "fayo-1149-frozen-base.json",
-      "afternoonProof": "fayo-1149-afternoon-base.json"
+      "afternoonProof": "fayo-1149-afternoon-base.json",
+      "focusAfternoonProof": "fayo-1149-focus-afternoon.json"
     },
     {
       "id": "FD230",
@@ -10089,7 +10093,7 @@
       ],
       "reviewProof": "fayo-1149-batch206.json",
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "补齐异动观察席位逆序保护，84 股逐股真实收件交换顺序后拒旧且恢复。未将回放当作自然主备切换正例。",
       "closingLookupEvidence": "fayo-1149-closing-reference.json",
       "paperQuoteOrderProof": "fayo-1149-paper-quote-order.json",
       "momentumSpeedControl": "fayo-1149-momentum-speed.json",
@@ -10098,7 +10102,9 @@
         "fayo-1149-cache-raw-check.json"
       ],
       "frozenConflictProof": "fayo-1149-frozen-conflicts.json",
-      "afternoonProof": "fayo-1149-afternoon-base.json"
+      "afternoonProof": "fayo-1149-afternoon-base.json",
+      "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
+      "focusOrderProof": "fayo-1149-focus-order.json"
     },
     {
       "id": "MD08",
@@ -10201,7 +10207,9 @@
       "publishedAgeProof": "fayo-1149-published-age.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
       "poolSessionProof": "fayo-1149-pool-session.json",
-      "afternoonProof": "fayo-1149-afternoon-base.json"
+      "afternoonProof": "fayo-1149-afternoon-base.json",
+      "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
+      "focusOrderProof": "fayo-1149-focus-order.json"
     },
     {
       "id": "MD14",
@@ -10257,7 +10265,9 @@
       "publishedAgeProof": "fayo-1149-published-age.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
       "poolSessionProof": "fayo-1149-pool-session.json",
-      "afternoonProof": "fayo-1149-afternoon-base.json"
+      "afternoonProof": "fayo-1149-afternoon-base.json",
+      "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
+      "focusOrderProof": "fayo-1149-focus-order.json"
     },
     {
       "id": "MD17",
@@ -10427,9 +10437,11 @@
       ],
       "reviewProof": "fayo-1149-rank197.json",
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "沿用排名过期与跨段拒绝实证。自然盘中双宽 17 轮提名共1360股次定向复取，时点前进但缺原生涨速，全部待核。待即时信号准入正例。",
       "restoredMatchProof": "fayo-1149-restored-matches.json",
-      "afternoonProof": "fayo-1149-afternoon-base.json"
+      "afternoonProof": "fayo-1149-afternoon-base.json",
+      "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
+      "focusOrderProof": "fayo-1149-focus-order.json"
     },
     {
       "id": "MD31",
@@ -11657,12 +11669,14 @@
       "id": "MD36",
       "signed": false,
       "state": 3,
-      "basis": "13:00 至13:13 同股同源相邻实收最长53293毫秒。已限制重点行情重试与排队，待新版本实测。",
+      "basis": "13:40 双宽 C12 实收 2932 对，最大 6243 毫秒。128 批中 19 轮两源均空，最新 6 股均不可核，持续刷新未达标。",
       "openingRunProof": "fayo-1149-intraday-108.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
       "poolSessionProof": "fayo-1149-pool-session.json",
       "liveContentionProof": "fayo-1149-live-pressure.json",
-      "afternoonProof": "fayo-1149-afternoon-base.json"
+      "afternoonProof": "fayo-1149-afternoon-base.json",
+      "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
+      "focusOrderProof": "fayo-1149-focus-order.json"
     },
     {
       "id": "SYS50",

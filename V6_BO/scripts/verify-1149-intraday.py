@@ -230,6 +230,40 @@ def storage_sample(read):
         'persistedVersion','consumerVersion','consumerKind','acceptedRows')}
 
 
+def nomination_screen(page,base,token,width,version):
+    """Read the visible nomination decision and its original public refresh."""
+    mobile=width==390
+    view=page.context.browser.new_page(service_workers='block',viewport=dict(width=width,height=920),
+                                       has_touch=mobile,is_mobile=mobile)
+    try:
+        view.set_default_timeout(18000)
+        view.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
+        section=view.locator('[data-fast-stock-moves] [data-fast-section=cadence]')
+        with view.expect_response(base+'/api/fast-stock-moves') as response:
+            view.goto(base+'/nova/index.html#/opportunities/movement',wait_until='domcontentloaded')
+        raw=response.value.json()
+        assert raw['trading'] and not raw['isSnapshot']
+        moves=raw['fastStockMoves']
+        review=moves['confirmation']
+        assert review['checkedAt']==moves['checkedAt']<=raw['servedAt']
+        assert session(review['checkedAt'])==session(raw['servedAt']) and session(raw['servedAt'])
+        n,a,w,p,m=[review[k] for k in ('nominated','admitted','withdrawn','pending','missingDispatch')]
+        assert counts(n,a,w,p,m) and 0<n==a+w+p<=moves['requested'] and m<=p
+        summary=section.locator('summary')
+        summary.wait_for()
+        if not section.evaluate('e=>e.open'):
+            summary.tap() if mobile else summary.click()
+        expected=f'本轮公开提名 {n} 只，复核准入 {a}，撤回 {w}，待核 {p}。其中 {m} 只回包缺少本轮请求发起凭据。准入仅表示可进入策略判断。'
+        line=section.locator('p').first
+        line.wait_for()
+        displayed=line.inner_text()
+        assert displayed==expected
+        return dict(width=width,observedVersion=version,servedAt=raw['servedAt'],confirmation=review,
+                    requested=moves['requested'],observed=moves['observed'],cadence=moves['cadence'],display=displayed)
+    finally:
+        view.close()
+
+
 def focus_screen(page,base,token,width):
     """Check C12 against the exact diagnostic response the page received."""
     mobile=width==390
@@ -484,7 +518,7 @@ def lock_once(page,root,base,code):
         return dict(scope='temporary-manual-declaration',costObservation=obs,cost=row['cost'])
 
 
-def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,checkpoint=None,skip_lock=False,pool_get=False,mobile_first=False,focus_page=False):
+def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,checkpoint=None,skip_lock=False,pool_get=False,mobile_first=False,focus_page=False,nominations=False):
     login=page.request.post(base+'/api/lock/unlock',data={'password':password,'role':'edit','fp':'local-market-verification'})
     token=login.json()['token']
     page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
@@ -550,7 +584,14 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                     metric=item.get('measurement') or {}
                     provider=metric.get('provider')
                     if provider in ('eastmoney','tencent'):
-                        timings[provider]=metric.get('recent')
+                        timings[provider]=dict(metric.get('recent') or {})
+                        timings[provider].update({k:item.get(k) for k in (
+                            'active','queued','cooldownLeftMs','responses403','responses429')})
+                        timings[provider].update({k:metric.get(k) for k in (
+                            'queueRejected','cooldownRejected','stateRejected')})
+                        circuit=metric.get('circuit') or {}
+                        timings[provider]['circuit']={k:circuit.get(k) for k in (
+                            'openings','recoveries','refused','failures','lastFailureStatus','resumeAt')}
                 result.setdefault('readTimings',[]).append(dict(at=began,stateMs=read_state-began,
                     diagMs=read_diag-read_state,readinessMs=clock()-read_diag,recent=timings))
                 window={}
@@ -569,6 +610,13 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
             a=before.get('marketAcquisition') or {}
             if 'FD137' in batch and a['snapshotVersion']!=version:
                 version=a['snapshotVersion']
+                if nominations:
+                    for width in (1440,390):
+                        try:
+                            screen=nomination_screen(page,base,token,width,version)
+                            result.setdefault('nominationScreens',[]).append(screen)
+                        except Exception as error:
+                            issue('nomination-'+str(width),error)
                 # Capture whole receipts; never combine counts from two roster versions.
                 # Preserve the first successful repair with its own snapshot and roster.
                 if 'SYS12' in batch and 'SYS12' not in found:
@@ -670,7 +718,9 @@ def main():
     parser.add_argument('--pool-get',action='store_true',help='每版每池只读页面一次，按宽度留存独立同批回执')
     parser.add_argument('--mobile-first',action='store_true',help='优先补核触控宽度，单版每池仍只读一次')
     parser.add_argument('--focus-page',action='store_true',help='观察结束后核对双宽 C12 实收间隔和发布时效')
+    parser.add_argument('--nominations',action='store_true',help='双宽核对原异动轨迹公开提名与定向复取回执')
     args=parser.parse_args()
+    if args.nominations and not (args.live and args.skip_lock):parser.error('--nominations 仅用于盘中只读验证')
     if args.focus_page and not args.live:parser.error('--focus-page 仅用于盘中实测')
     if args.mobile_first and not args.pool_get:parser.error('--mobile-first 仅适用于 --pool-get')
     if args.pool_get and (not args.live or args.pool_post or not args.skip_lock):parser.error('--pool-get 仅用于独立只读盘中验证，请同时指定 --live --skip-lock')
@@ -700,7 +750,7 @@ def main():
             with sync_playwright() as pw:
                 browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
                 page=browser.new_page(service_workers='block')
-                report=collect(page,root,base,password,args.live,args.seconds,recompute=args.pool_post,switch=args.switch,checkpoint=args.checkpoint,skip_lock=args.skip_lock,pool_get=args.pool_get,mobile_first=args.mobile_first,focus_page=args.focus_page)
+                report=collect(page,root,base,password,args.live,args.seconds,recompute=args.pool_post,switch=args.switch,checkpoint=args.checkpoint,skip_lock=args.skip_lock,pool_get=args.pool_get,mobile_first=args.mobile_first,focus_page=args.focus_page,nominations=args.nominations)
                 browser.close()
             with os.fdopen(os.open(args.output,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600),'w') as file:
                 json.dump(report,file,indent=2,ensure_ascii=False)
