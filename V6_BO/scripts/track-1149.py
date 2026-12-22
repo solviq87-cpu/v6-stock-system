@@ -5482,6 +5482,15 @@ def build():
     for item in result:
         if item['id'] in ('C06','MD11','MD14','ACT10'):
             item['minuteReplayProof']=minute_file
+    restart_file,restart105=receipt('minute-restart')
+    files105=restart105['unchangedFiles']
+    require(restart105['first']==minute104 and restart105['offlineRestart']=={**minute104,'rawReads':0}
+            and set(files105)=={'stock-600276-5m.json.gz','links-600276.json.gz'}
+            and all(f['bytes']>0 and len(f['sha256'])==64 and f['mtime']>0 for f in files105.values()),
+            '分钟原档重启后重复取数或双端结果变化')
+    for item in result:
+        if item['id'] in ('C06','MD11','MD14','SYS34'):
+            item['minuteRestartProof']=restart_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

@@ -1,13 +1,27 @@
 'use strict';
 
-const {createShortlineQuoteFallback}=require('./shortline-quote-fallback');
+const fs=require('node:fs');
+const {createShortlineQuoteFallback,checkReference}=require('./shortline-quote-fallback');
 const {normalizeDay}=require('../core/limit-reason-evidence');
 const {assessDailyBarFinality}=require('../core/a-share-calendar');
-const {minuteEnd}=require('./shortline-minute-archive');
+const {minuteEnd,saveMinuteBars,readTurnoverSession}=require('./shortline-minute-archive');
+
+// Only complete, single-receipt sessions belong in the public chart cache.
+// Keep native bars: derived periods can be rebuilt without another download.
+function completePacket(rows,code,day,period,reference){
+ if(!['1m','5m'].includes(period)||rows.length!==(period==='1m'?240:48))return null;
+ const {source:src,knownAt:receivedAt,rawHash,secid}=rows[0];
+ if(!['V6/sina','V6/tencent','V6/eastmoney'].includes(src)||!/^[a-f0-9]{64}$/.test(rawHash)||
+    secid!==(code.startsWith('6')?'1.':'0.')+code||
+    rows.some(r=>r.source!==src||r.period!==period||r.knownAt!==receivedAt||r.rawHash!==rawHash||
+      r.secid!==secid||r.volumeUnit!=='shares'||r.priceBasis!=='unadjusted'))return null;
+ checkReference(reference,{code,secid},day,rows,receivedAt,src==='V6/sina');
+ return {bars:rows,period,receivedAt,src,secid};
+}
 
 // Read-only view of the same public minutes used by shortline research. Never
 // read a private workbook, start a research capture, or touch holdings on GET.
-function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.now,session,referenceOf}={}){
+function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.now,session,referenceOf,archiveRoot}={}){
  const cache=new Map();let active=0,epoch=0,lastClock=null;
  function sample(){
   let n;try{n=clock();}catch{n=null;}
@@ -36,7 +50,25 @@ function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.n
   if(active>=2)return empty('busy');
   for(const [k,value] of cache)if(!value.pending&&(value.until<=now||cache.size>=64))cache.delete(k);
   const slot={pending:true,until:0,epoch};active++;
-  slot.job=Promise.resolve().then(()=>reader.readIntraday({secid:(code.startsWith('6')?'1.':'0.')+code,day,...(reference?{reference}:{})}))
+  let restored=false,durable=false;
+  if(archiveRoot)try{
+    const dir=fs.lstatSync(archiveRoot);
+    durable=dir.isDirectory()&&!(dir.mode&0o077);
+  }catch{/* A missing mount is never created by a chart read. */}
+  slot.job=Promise.resolve().then(()=>{
+    if(durable){
+      for(const period of ['1m','5m']){
+        const saved=readTurnoverSession(archiveRoot,{code,day,period,observedAtMs:now});
+        if(saved.status==='missing-session')continue;
+        if(saved.status!=='available')throw Error('分钟档案待核实');
+        const packet=completePacket(saved.rows,code,day,period,reference);
+        if(!packet)throw Error('分钟来源不一致');
+        restored=true;
+        return packet;
+      }
+    }
+    return reader.readIntraday({secid:(code.startsWith('6')?'1.':'0.')+code,day,...(reference?{reference}:{})});
+  })
    .then(data=>{
     const finished=sample();
     if(finished===null||slot.epoch!==epoch||finished<now)return empty('unavailable');
@@ -79,7 +111,21 @@ function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.n
     // duplicates) cannot establish that the security had no observations.
     const status=minuteBars.length?'observed':
      !Array.isArray(data?.bars)||data.bars.length||data.attempts?.some(a=>a.status==='unavailable')?'unavailable':'empty';
-    return {code,day,status,minuteBars};
+    let archiveStatus;
+    if(archiveRoot&&minuteBars.length){
+      archiveStatus=restored?'restored':'memory-only';
+      if(durable&&!restored&&minuteBars.length===data.bars.length&&completePacket(minuteBars,code,day,data.period,reference)){
+        try{
+          // A removed external volume must never be silently recreated.
+          if(fs.lstatSync(archiveRoot).isDirectory()){
+            const saved=saveMinuteBars(archiveRoot,{day,code,observedAtMs:finished},minuteBars);
+            if(saved.conflicts){slot.until=finished+30000;return empty('disputed-session');}
+            archiveStatus='stored';
+          }
+        }catch{/* A failed cache write must not erase the verified response. */}
+      }
+    }
+    return {code,day,status,minuteBars,...(archiveStatus?{archiveStatus}:{})};
    }).catch(()=>{const finished=sample();if(finished!==null&&slot.epoch===epoch)slot.until=finished+30000;return empty('unavailable');})
    .finally(()=>{active--;slot.pending=false;});
   cache.set(key,slot);

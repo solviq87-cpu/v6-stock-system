@@ -3632,7 +3632,8 @@
         "fayo-1149-daily-cursor.json",
         "fayo-1149-daily-rejections.json"
       ],
-      "minuteReplayProof": "fayo-1149-frozen-minutes.json"
+      "minuteReplayProof": "fayo-1149-frozen-minutes.json",
+      "minuteRestartProof": "fayo-1149-minute-restart.json"
     },
     {
       "id": "C07",
@@ -9978,6 +9979,7 @@
       "sharedMarketProof": "fayo-1149-shared-market.json",
       "boundQuoteProof": "fayo-1149-bound-rules.json",
       "minuteReplayProof": "fayo-1149-frozen-minutes.json",
+      "minuteRestartProof": "fayo-1149-minute-restart.json",
       "signoff": "fayo-1149-signoff-50.json"
     },
     {
@@ -10039,7 +10041,8 @@
       "historyVolumeProof": "fayo-1149-history-volume.json",
       "historyClockConflictProof": "fayo-1149-history-observation-conflict.json",
       "pageRepairProof": "fayo-1149-page-repair.json",
-      "minuteReplayProof": "fayo-1149-frozen-minutes.json"
+      "minuteReplayProof": "fayo-1149-frozen-minutes.json",
+      "minuteRestartProof": "fayo-1149-minute-restart.json"
     },
     {
       "id": "MD15",
@@ -10585,6 +10588,7 @@
       "state": 1,
       "basis": "隔离本机三版本连续更新，第二次切换验后注入失败回退并重试。原启动器、版本回执、双入口及 410 项资源、私有状态和 27 份真实日线逐次核对。非生产或 Windows 实机。",
       "cacheInheritanceProof": "fayo-1149-cache-inheritance.json",
+      "minuteRestartProof": "fayo-1149-minute-restart.json",
       "signoff": "fayo-1149-signoff-30.json"
     },
     {

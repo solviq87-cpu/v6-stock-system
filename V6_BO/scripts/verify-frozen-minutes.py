@@ -1,5 +1,5 @@
 """Replay a retained Sina response at its original receipt time, only in the isolated server."""
-import hashlib,json,os,re,subprocess
+import hashlib,json,os,re,subprocess,sys,tempfile
 from pathlib import Path
 from unittest.mock import patch
 from verify_pages85 import main,prepare,local_pair,wait_for_scan,expect
@@ -7,16 +7,21 @@ from verify_pages85 import main,prepare,local_pair,wait_for_scan,expect
 digest='d56984bd580c17039b00261b249b11adeb67f391643cb255bab31a1abc4eda1b'
 received=1797901274182
 
+cache=None
+restore=False
+
 def isolated(launch):
     def start(*args,**kwargs):
-        raw=Path(os.environ['FAYO_MINUTE_RAW']).read_bytes()
-        assert hashlib.sha256(raw).hexdigest()==digest
+        if not restore:
+            raw=Path(os.environ['FAYO_MINUTE_RAW']).read_bytes()
+            assert hashlib.sha256(raw).hexdigest()==digest
         spawn=subprocess.Popen
         def hook(cmd,*a,**kw):
             if cmd==['node','server.js']:
                 root=Path(kw['cwd'])
                 assert root==args[0] and kw['env']['V6_ISOLATED_BOOT_SMOKE']=='1'
-                (root/'receipt.raw').write_bytes(raw)
+                if cache:kw['env']['V6_KLINE_CACHE_DIR']=str(cache)
+                if not restore:(root/'receipt.raw').write_bytes(raw)
                 (root/'replay.cjs').write_text("""
 const fs=require('node:fs');
 const api=require('./src/research/shortline-quote-fallback');
@@ -25,6 +30,14 @@ api.createShortlineQuoteFallback=()=>create({clock:()=>"""+str(received)+""",req
  if(url!=='https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20series=/CN_MarketDataService.getKLineData?symbol=sh600276&scale=5&ma=no&datalen=240')throw Error('offline');
  fs.appendFileSync('minute-reads','1');
  return {raw:fs.readFileSync('receipt.raw')};
+}});
+""")
+                if restore:
+                    (root/'replay.cjs').write_text("""
+const api=require('./src/research/shortline-quote-fallback');
+api.createShortlineQuoteFallback=()=>({readIntraday(){
+ require('node:fs').appendFileSync('minute-reads','1');
+ throw Error('offline restart');
 }});
 """)
                 cmd=['node','--require','./replay.cjs','server.js']
@@ -69,6 +82,7 @@ def verify(browser,base,password,root):
                 click(tab(str(step)+'m'))
             data=minute.value.json()
             assert data['status']=='observed' and len(data['minuteBars'])==48,(data.get('status'),data.get('error'))
+            if cache:assert data.get('archiveStatus')==('restored' if restore else 'stored'),data.get('archiveStatus')
             raw=data['minuteBars']
             assert all(r['rawHash']==digest and r['knownAt']==received for r in raw)
             expect(bars).to_have_count(240//step)
@@ -90,8 +104,31 @@ def verify(browser,base,password,root):
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         results.append(dict(role=role,width=p.viewport_size['width'],week=len(weeks),periods=counts,wrongDayRejected=True,dailyRestored=True))
         p.close()
-    assert (root/'minute-reads').read_text()=='1'
+    if restore:assert not (root/'minute-reads').exists()
+    else:assert (root/'minute-reads').read_text()=='1'
     return dict(day=meta['day'],snapshot=meta['snapshotId'],code='600276',rawHash=digest,receivedAt=received,
-                rawReads=1,results=results,scope='隔离回放新浪原响应，仅错日为负控。非自然盘中或全市场覆盖。')
+                rawReads=int(not restore),results=results,scope='隔离回放新浪原响应，仅错日为负控。非自然盘中或全市场覆盖。')
 
-if __name__=='__main__':main(verify,isolated)
+if __name__=='__main__':
+    if '--restart' not in sys.argv:
+        main(verify,isolated)
+    else:
+        output=Path(sys.argv[1])
+        with tempfile.TemporaryDirectory() as temp:
+            cache=Path(temp)/'history'
+            cache.mkdir(mode=0o700)
+            def inventory():
+                return {p.name:dict(bytes=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest(),
+                                    mtime=p.stat().st_mtime_ns) for p in cache.rglob('*.gz')}
+            for restore in (False,True):
+                sys.argv[1]=str(Path(temp)/('restart' if restore else 'first'))
+                main(verify,isolated)
+                result=json.loads(Path(sys.argv[1]).read_text())
+                if not restore:
+                    first=result
+                    files=inventory()
+                    assert set(files)=={'stock-600276-5m.json.gz','links-600276.json.gz'}
+                else:
+                    assert files==inventory() and result=={**first,'rawReads':0}
+            with output.open('x') as out:
+                json.dump(dict(first=first,offlineRestart=result,unchangedFiles=files),out,ensure_ascii=False,indent=2)
