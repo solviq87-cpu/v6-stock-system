@@ -6973,6 +6973,20 @@ def build():
             entry['batchHistoryProof']=batch185_file
         if entry['id']=='MD18':
             entry.update(basis='12 月 22 日复用 233，新增 1429，收盘复算 1662，缺 1324、隔离 1。双宽逐股核 232 命中、初筛评分 502/503。')
+    file187,h187=receipt('history-batch-187')
+    v187=h187['views']
+    require(v187['snapshot']==h187['frozen']['snapshotId']=='9af5dbd9a2af9dd95f25c9b8'
+            and v187['historicalOnly'] and not v187['physicalDevice'] and not v187['pushCalls']
+            and [v['width'] for v in v187['views']]==[1440,390]
+            and len({v['rowsHash'] for v in v187['views']})==1
+            and [v187['counts'][k] for k in ('evaluated','missingHistory','invalidHistory','prescreened','scored','matched')]==[2455,531,1,503,502,314]
+            and h187['prior']['copied']==h187['seed']['files']==1931 and not h187['seed']['liveQuote'],
+            '第二轮收盘复算或次日底稿不符')
+    for entry in result:
+        if entry['id'] in ('MD18','C03','C20','FD176','STR01'):
+            entry['batchHistoryProof']=file187
+        if entry['id']=='MD18':
+            entry.update(basis='12 月 22 日复用 233，新增 2222，收盘复算 2455，缺 531、隔离 1。双宽逐股核 314 命中、初筛评分 502/503。')
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {
