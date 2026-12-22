@@ -41,6 +41,7 @@ SIGNOFFS = {
     'fayo-1149-signoff-101.json': '05d1a647153064ded02c2e1c8fd7e1473d4d2f25f2beab409b0a3bcd28c6162b',
     'fayo-1149-signoff-102.json': 'e6bf90ee37a0a8a159915c8fb4dbaa8ce5ea2c66be3c9d08141219ab78ec8672',
     'fayo-1149-signoff-103.json': 'dcbe4a2cc71d6b66eaa326f4cb963a5183ec98103110c559a2bf0cce8220b397',
+    'fayo-1149-signoff-104.json': 'f5bb3aa045e00612c6c32dcfb1ef9f3b9da92b1e39e5e44c92ecf72d57233c4d',
     'fayo-1149-signoff-91.json': '001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17',
     'fayo-1149-signoff-87.json': 'a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245',
     'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
@@ -6738,6 +6739,19 @@ def build():
     for item in result:
         if item['id']=='FD025':
             item.update(basis=batch103['items'][0]['finding'],zeroAmountProof=zero_file)
+    field_file,fields170=receipt('fields170')
+    _,batch104=receipt('signoff-104')
+    require(fields170['day']=='2026-12-22' and fields170['cards']==23 and fields170['paths']==32
+            and fields170['notifications']==0 and fields170['assignments']=={'GET':297,'POST':118}
+            and fields170['references']['FD104']==['FD105','FD103']
+            and fields170['references']['FD145']==['FD143','FD144','FD146','FD147','FD148']
+            and [(v['width'],v['checked']) for v in fields170['views']]==[(1440,268),(390,268)]
+            and '未能核对' in fields170['interrupted']
+            and all(c+' · 已读取 · 字段符合' in v['receipt'] for v in fields170['views']
+                    for c in ['C01','C02','C17','C38']),'MD27 反查或四卡读取异常')
+    for item in result:
+        if item['id']=='MD27':
+            item.update(basis=batch104['items'][0]['finding'],dependencyProof=field_file)
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

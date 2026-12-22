@@ -1,7 +1,7 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 941,
+  "signed": 942,
   "total": 1229,
   "signoffBatches": {
     "fayo-1149-signoff-90.json": "69bb3036a176dbaa3ca11801696c8d6c6bfd004c3f39613f95a15004517d8e66",
@@ -17,6 +17,7 @@
     "fayo-1149-signoff-101.json": "05d1a647153064ded02c2e1c8fd7e1473d4d2f25f2beab409b0a3bcd28c6162b",
     "fayo-1149-signoff-102.json": "e6bf90ee37a0a8a159915c8fb4dbaa8ce5ea2c66be3c9d08141219ab78ec8672",
     "fayo-1149-signoff-103.json": "dcbe4a2cc71d6b66eaa326f4cb963a5183ec98103110c559a2bf0cce8220b397",
+    "fayo-1149-signoff-104.json": "f5bb3aa045e00612c6c32dcfb1ef9f3b9da92b1e39e5e44c92ecf72d57233c4d",
     "fayo-1149-signoff-91.json": "001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17",
     "fayo-1149-signoff-87.json": "a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245",
     "fayo-1149-signoff-86.json": "8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b",
@@ -106,8 +107,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 941,
-    "候选完成": 48,
+    "正式签收": 942,
+    "候选完成": 47,
     "已完成开发、等待集成": 122,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 68,
@@ -677,7 +678,7 @@
       ]
     }
   },
-  "candidateVerified": 48,
+  "candidateVerified": 47,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -10830,13 +10831,15 @@
     },
     {
       "id": "MD27",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构6"
       ],
       "proof": "fayo-1149-fields158.json",
       "state": 1,
-      "basis": "诊断页按原编号、字段、接口、口径及受影响卡片反查。268项契约与原台账逐项核对。实际读取600519五日均线与跨四卡快照版本，趋势板块异常独立排除。写入只查契约，未将反查覆盖计为字段实值。"
+      "basis": "原 268 项与台账逐项核对，1440 和 390 宽逐个选择核对接口、计算、时效、影响、父项及关联跳转信息。市值与仓位双向切换，融资反查两融总额。真实 12/22 快照版本四卡读取，受控中断后无旧结果，重读恢复。",
+      "dependencyProof": "fayo-1149-fields170.json",
+      "signoff": "fayo-1149-signoff-104.json"
     },
     {
       "id": "MD28",

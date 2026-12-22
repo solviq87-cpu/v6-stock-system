@@ -345,10 +345,15 @@ function dependencyPanel(ctx,code){
   const row=selected=all.find(r=>r.id===select.value);
   reset();description.replaceChildren();
   if(!row)return;
-  const parents=row.deps.slice(1).map(id=>id+' '+all.find(p=>p.id===id).field);
+  const links=(label,ids)=>ids.length?[h('p',{},label,...ids.map(id=>{
+   const target=all.find(p=>p.id===id);
+   return button(id+' '+target.field+' · '+target.impact,()=>{query.value=id;filter();});
+  }))]:[];
   description.append(h('p',{},row.interface+' · '+row.field+' · '+row.type+' · 权限 '+row.permission),
    h('p',{},row.meaning+' · '+row.unit+' · '+row.calc),
-   h('p',{},row.timing+(parents.length?' · 上级字段 '+parents.join('、'):'')),
+   h('p',{},row.timing),
+   ...links('上级字段 ',row.parents),...links('同口径核对依据（仅供复核） ',row.checks),
+   ...links('直接受影响字段 ',row.affected),
    h('p',{},'证据异常时需复核 '+row.impact+'，不可据此推断未命中。'),
    ...row.cards.map(id=>{
     const url=cardWorkspace(id,ctx.role),label=id+' '+registry.cards.find(c=>c.id===id).name;
@@ -358,7 +363,8 @@ function dependencyPanel(ctx,code){
  }
  function filter(){
   const key=query.value.trim().toLowerCase();
-  const rows=all.filter(r=>[r.id,r.interface,r.field,r.meaning,r.impact,r.calc,...r.deps].some(s=>s.toLowerCase().includes(key)));
+  const exact=all.find(r=>r.id.toLowerCase()===key);
+  const rows=exact?[exact]:all.filter(r=>[r.id,r.interface,r.field,r.meaning,r.impact,r.calc,...r.deps].some(s=>s.toLowerCase().includes(key)));
   select.replaceChildren(...rows.map(r=>h('option',{value:r.id},r.id+' · '+r.meaning+' · '+r.interface+' '+r.field)));
   status.textContent='匹配 '+rows.length+' / '+all.length+' 个字段。契约说明不代表实测通过。';
   show();

@@ -226,3 +226,17 @@ test('C26 rejects an earlier bar mismatch despite identical receipt and final cl
  assert.equal(emptyArchiveMatches(empty,symbol,'eastmoney'),false);
  assert.equal(emptyArchiveMatches(empty,'600000',provider),false);
 });
+
+test('MD27 核对依据反查到直接使用者，区分同口径历史与原接口',async()=>{
+ const {fieldDependencies}=await import('../public/nova/field-dependencies.mjs');
+ const rows=fieldDependencies(),byId=new Map(rows.map(r=>[r.id,r]));
+ assert.deepEqual(byId.get('FD105').affected,['FD104','FD106']);
+ assert.deepEqual(byId.get('FD104').checks,['FD105','FD103']);
+ assert.deepEqual(byId.get('FD021').affected,['FD025','FD043','FD044','FD045']);
+ assert.equal(byId.get('FD043').route,'/api/analyze');
+ assert.deepEqual(byId.get('FD217').checks,['FD214','FD215','FD216']);
+ for(const r of rows){
+  for(const id of r.affected)assert.ok(byId.get(id).deps.includes(r.id));
+  for(const id of r.deps.slice(1))assert.ok(byId.get(id).affected.includes(r.id));
+ }
+});
