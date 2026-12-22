@@ -17,7 +17,7 @@ function summary(scan){
     prior:prior.shanghaiClose,receivedAt:index.retrievedAt,hash:index.rawHash}:null;
  const indexPath=scan.indexPath;
  const pathEvidence=shanghai&&indexPath?.lastDate===day&&indexPath.indexHash===shanghai.hash?{indexPath}:{};
- return {...flags,...pathEvidence,...(shanghai?{shanghai}:{}),...(scan.explanations?{ruleEvidenceVersion:1}:{}),day,knownAt,snapshotId,counts,ruleCoverage,sources,market,chartable:scan.reportedBars?.size,priorDay:scan.priorDay,shortHistories:scan.shortBars?.slice(0,50),turnoverConflicts:scan.excluded?.slice(0,50),turnoverChecks:scan.reconciled?.slice(0,50),sectorLeaders:scan.sectors?.top||[]};
+ return {...flags,...(scan.downside?{downside:scan.downside}:{}),...pathEvidence,...(shanghai?{shanghai}:{}),...(scan.explanations?{ruleEvidenceVersion:1}:{}),day,knownAt,snapshotId,counts,ruleCoverage,sources,market,chartable:scan.reportedBars?.size,priorDay:scan.priorDay,shortHistories:scan.shortBars?.slice(0,50),turnoverConflicts:scan.excluded?.slice(0,50),turnoverChecks:scan.reconciled?.slice(0,50),sectorLeaders:scan.sectors?.top||[]};
 }
 // Only attach historical evidence to the HTTP copy, never to the live
 // strategy context. A retained session always takes precedence.

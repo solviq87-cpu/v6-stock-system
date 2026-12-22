@@ -224,6 +224,7 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
  const counts={roster:breadth.total,observed:stocks.length,unobserved:breadth.total-stocks.length,
   outsideBoard:0,excludedByPolicy:0,missingCapital:0,missingHistory:0,invalidHistory:0,evaluated:0,
   prescreened:set.size,scored:0,rankingCut:exclusions.rankingCut,matched:0};
+ const downside={declines:0,rules:Array.from({length:6},()=>({hits:0,misses:0,unknown:0}))};
  const ruleCoverage=Array.from({length:6},(_,i)=>({id:i+1,hits:0,misses:0,unknown:0}));
  const resolve=resolver(historyDirs,day,now,context.rosterCodes);
  const reconciled=[],contexts={dirs:historyDirs,byCode:new Map(),ruleInputs:new Map()};
@@ -339,7 +340,14 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
     row.rawScore=quantRawScore(row.hit.length,row.pct,row.adjustment);
    }
   }
-  for(const c of ruleCoverage)c[row.unknown.includes(c.id)?'unknown':row.hit.some(x=>x.id===c.id)?'hits':'misses']++;
+  // Count the original close, including unranked rows, once per rule.
+  // These are contemporary exposures, never forward labels or score inputs.
+  if(row.pct<0)downside.declines++;
+  for(const c of ruleCoverage){
+   const group=row.unknown.includes(c.id)?'unknown':row.hit.some(x=>x.id===c.id)?'hits':'misses';
+   c[group]++;
+   if(row.pct<0)downside.rules[c.id-1][group]++;
+  }
   if(row.hit.length)items.push(row);
  }
  // Same stable tie order as the original prescreen, independent of disk order.
@@ -385,6 +393,6 @@ function buildCloseScan(directory,historyDirs,day,now=Date.now(),sectors=null,pr
  for(const row of new Set([...items,...candidates]))
   explanations.set(row.code,explainScanRow(row,contexts.ruleInputs.get(row.code)));
  const indexPath=indexSource.closeIndexPath(benchmark,volumes,market,priorDay,knownAt);
- return {indexPath,trendBoards:trendBoards(set,ranked,trendRows),day,knownAt,market,snapshotId,priorDay,excluded,shortBars,counts,ruleCoverage,sources,totalSignals,items,candidates,learning,sectors,benchmark,contexts:contexts.byCode,reconciled,reportedBars,explanations};
+ return {downside,indexPath,trendBoards:trendBoards(set,ranked,trendRows),day,knownAt,market,snapshotId,priorDay,excluded,shortBars,counts,ruleCoverage,sources,totalSignals,items,candidates,learning,sectors,benchmark,contexts:contexts.byCode,reconciled,reportedBars,explanations};
 }
 module.exports={reconciledRelayHistory,prescreen,buildCloseScan,evaluate,reportedHistory,readBars,selectHistory};

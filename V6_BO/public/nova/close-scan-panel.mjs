@@ -263,6 +263,24 @@ function showGap(root,text){
  note.setAttribute('role','status');
  root.append(note);
 }
+// Only display a matched state/page pair. A missing breakdown must not hide valid hits.
+export function declineLines(meta,page){
+ const d=meta.downside,n=meta.counts.evaluated,m=meta.market;
+ const inRange=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
+ if(!d||!m||!inRange(n,m.observed)||!n||!inRange(m.dec,m.observed)||
+    !inRange(d.declines,n)||!inRange(m.dec-d.declines,m.observed-n)||
+    !Array.isArray(d.rules)||d.rules.length!==6||page.snapshotId!==meta.snapshotId||
+    JSON.stringify(page.scan?.downside)!==JSON.stringify(d))return null;
+ const ratio=(k,total)=>total?k+'/'+total+'（'+(100*k/total).toFixed(1)+'%）':'无样本';
+ const lines=['有效报价 '+ratio(m.dec,m.observed)+' · 参与复算 '+ratio(d.declines,n)];
+ for(const [i,r] of d.rules.entries()){
+  const c=meta.ruleCoverage[i];
+  if(!r||!c||c.id!==i+1||!['hits','misses','unknown'].every(k=>inRange(c[k],n)&&inRange(r[k],c[k]))||
+     c.hits+c.misses+c.unknown!==n||r.hits+r.misses+r.unknown!==d.declines)return null;
+  lines.push('条件 '+c.id+' · 命中 '+ratio(r.hits,c.hits)+' · 未命中 '+ratio(r.misses,c.misses)+' · 未判定 '+ratio(r.unknown,c.unknown));
+ }
+ return lines;
+}
 export function mountScan(root,state,path,read,select,restore=null,signal=null){
  const meta=state?.closeScan;
  const gap=closeGapFacts(state,path);
@@ -408,6 +426,15 @@ export function mountScan(root,state,path,read,select,restore=null,signal=null){
     if(select){const b=element('button','查看个股');b.type='button';b.onclick=()=>active()&&select(x.code,{snapshot:meta.snapshotId,path,code:x.code,filter:filter.value,loaded:seen.size});row.append(b);}
     return row;
    });
+   if(!ranked&&!seen.size&&meta.downside){
+    const lines=declineLines(meta,p);
+    const detail=element('details','');
+    detail.dataset.closeDeclines=meta.snapshotId;
+    detail.append(element('summary',meta.day+' · 各组当日下跌占比'));
+    for(const line of lines||['分组数据与收盘批次无法核对'])detail.append(element('p',line));
+    detail.append(element('small','按当日涨跌幅小于零统计。各条件样本可重叠，不代表后续亏损率或过滤效果。'));
+    panel.insertBefore(detail,filter);
+   }
    if(ranked&&!scoreVersion){
     scoreVersion=p.evidence.scoreVersion;
     panel.insertBefore(element('p','评分引擎版本 '+scoreVersion+' · 样本 '+p.totalStocks+' 只 · 仅比较综合分，不代表历史胜率。'),list);

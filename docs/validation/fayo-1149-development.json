@@ -1276,18 +1276,20 @@
       "id": "11.a",
       "signed": false,
       "state": 4,
-      "basis": "沪深三日回溯分布已进 C26，4 月 7 日 5126 只中 5033 只下跌。仍缺同日全市场名册、恐慌抛售与策略集体退化证据。",
+      "basis": "12 月 22 日实收有效报价 5574/5582，下跌 4404。双宽对照参与复算 233 只中下跌 151 只。未覆盖全市场，恐慌抛售及策略集体退化仍待证。",
       "distributionProof": [
         "fayo-1149-decline-entry.json",
         "fayo-1149-receipt-distribution.json"
       ],
-      "limitFlagProof": "fayo-1149-limit-flags.json"
+      "limitFlagProof": "fayo-1149-limit-flags.json",
+      "declineProof": "fayo-1149-close-declines.json"
     },
     {
       "id": "11.b",
       "signed": false,
       "state": 4,
-      "basis": "307 原号"
+      "basis": "六条件按命中、未命中、未判定分列当日下跌占比，双宽逐只核 33 只命中股。须另补事前入选、过滤对照与同期限结果，不能用当日占比判错选。",
+      "declineProof": "fayo-1149-close-declines.json"
     },
     {
       "id": "12.a",

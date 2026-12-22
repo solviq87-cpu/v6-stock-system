@@ -6878,6 +6878,20 @@ def build():
             entry.update(frozenStageProof=stage_file,basis=next(x['finding'] for x in batch109['items'] if x['id']==entry['id']))
         if entry['id']=='SYS41':
             entry.update(linkProof=risk_link_file,basis='C09 已接同账估值最大单股和原文时点，隔离模拟持仓 603228 双宽核对原文。缺盘中非零估值、避险权重来源及公告联动。')
+    decline180,exposure=receipt('close-declines')
+    require(exposure['historicalOnly'] and exposure['snapshot']=='a4e1d4d29bbbec6a01406d98'
+            and exposure['sourceSha256']=='5447f109c521261f8a639aaac04924a6e234be6dff59b7603f41a4a12366f362'
+            and [(r['width'],r['role'],r['matched']) for r in exposure['views']]==[(1440,'edit',33),(390,'view',33)]
+            and exposure['views'][0]['lines']==exposure['views'][1]['lines']
+            and '4404/5574' in exposure['views'][0]['lines'][0] and '151/233' in exposure['views'][0]['lines'][0]
+            and exposure['downside']['declines']==151 and len(exposure['coverage'])==len(exposure['downside']['rules'])==6
+            and all(sum(r.values())==151 and all(0<=r[k]<=c[k] for k in ('hits','misses','unknown'))
+                    for r,c in zip(exposure['downside']['rules'],exposure['coverage'])), '同批当日下跌分组回执不符')
+    for entry in result:
+        if entry['id']=='11.a':
+            entry.update(declineProof=decline180,basis='12 月 22 日实收有效报价 5574/5582，下跌 4404。双宽对照参与复算 233 只中下跌 151 只。未覆盖全市场，恐慌抛售及策略集体退化仍待证。')
+        if entry['id']=='11.b':
+            entry.update(declineProof=decline180,basis='六条件按命中、未命中、未判定分列当日下跌占比，双宽逐只核 33 只命中股。须另补事前入选、过滤对照与同期限结果，不能用当日占比判错选。')
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {

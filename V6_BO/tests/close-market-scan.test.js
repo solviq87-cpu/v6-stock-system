@@ -280,3 +280,19 @@ test('FD142–148 an exact-day disclosure completes a delayed pair once without 
  fs.writeFileSync(file,'{}');
  assert.equal(readPair(dir,day),null);
 });
+
+test('same-close declines retain unknown observations and isolate inconsistent breakdowns',async()=>{
+ const {declineLines}=await import('../public/nova/close-scan-panel.mjs');
+ const meta={snapshotId:'a'.repeat(24),counts:{evaluated:3},market:{observed:4,dec:2},
+  ruleCoverage:Array.from({length:6},(_,i)=>({id:i+1,hits:0,misses:2,unknown:1})),
+  downside:{declines:1,rules:Array.from({length:6},()=>({hits:0,misses:0,unknown:1}))}};
+ const page={snapshotId:meta.snapshotId,scan:structuredClone(meta)};
+ const lines=declineLines(meta,page);
+ assert.equal(lines.length,7);
+ assert.match(lines[1],/命中 无样本 · 未命中 0\/2（0.0%） · 未判定 1\/1（100.0%）/);
+ assert.equal(declineLines(meta,{...page,snapshotId:'b'.repeat(24)}),null);
+ assert.equal(declineLines({...meta,market:{observed:4,dec:3}},page),null);
+ meta.downside.rules[0].hits=1;
+ assert.equal(declineLines(meta,page),null);
+ assert.equal(declineLines(meta,{...page,scan:meta}),null);
+});
