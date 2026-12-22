@@ -33,6 +33,7 @@ SIGNOFFS = {
     'fayo-1149-signoff-93.json': '13259ceb35459f9ce24fc8b706a2a4723917c4290e90b684ee90a5dd1744ca63',
     'fayo-1149-signoff-94.json': 'b39760f704e9e5c601c637d81745659919e4b945ab793806c5dae6c6922783b0',
     'fayo-1149-signoff-95.json': '6f5fe8371dc03cade20019bc50832cc3e7ad71ec8299578f987652b38d224b2a',
+    'fayo-1149-signoff-96.json': 'efb5ed041a28c3a2efb8536a9987f205802b4a957ce81dde776122498a2707e0',
     'fayo-1149-signoff-91.json': '001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17',
     'fayo-1149-signoff-87.json': 'a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245',
     'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
@@ -4821,6 +4822,45 @@ def build():
         for decision in batch95['items']:
             if item['id']==decision['id']:
                 item.update(basis=decision['finding'],deliveryProof=decision['evidence'])
+    poolsFile96,pools96=receipt('pools-core')
+    reviewFile96,review96=receipt('review-core')
+    require(not pools96['live'] and not pools96['notifications'] and
+            [v['role'] for v in pools96['views']]==['edit','view'],'七池双角色缺失')
+    for view96 in pools96['views']:
+        p96=view96['checks']
+        m96=p96['matches']
+        require(len(p96)==7 and m96['pages']==[50,16] and not m96['completeForScope']
+                and len(set(m96['codes']))==m96['total']==66 and m96['scanned']==225
+                and p96['quant']['codes']==m96['codes'][:50],'分页或覆盖值不符')
+        if view96['role']=='view':
+            require(all(p96[k]['locked'] and not p96[k]['privateRequests'] for k in ('preseal','wash','shortline')),'只读请求编辑池')
+        else:
+            require('收盘冻结 未知 · 归档缺失 未知 · 保留快照 未知' in p96['preseal']['readout'],'未返回标志不得填否')
+    for empty96,name96 in enumerate(('preseal-retained','preseal-unavailable')):
+        _,a96=receipt(name96)
+        require(a96['locked'] and not a96['notifications'] and not a96['live']
+                and [v['width'] for v in a96['views']]==[1440,390]
+                and all(v['cleared503'] and v['recovered'] and v['receipt']['count']==(0 if empty96 else 8)
+                    and v['receipt']['flags']==dict(marketFrozen=True,freezeUnavailable=bool(empty96),snapshotRetained=not empty96)
+                    for v in a96['views']),'封板前哨双端回执不符')
+    require(review96['archivesUnchanged'] and not review96['notifications'] and not review96['viewerPrivateQueries']
+            and len(review96['centralUnavailable'])==5 and len(review96['views'])==2
+            and all(len(v['entries'])==5 and v['versions']==27 and v['dateReset'] and not v['extraMenuQueries']
+                    and v['cards']==['C23','C37'] for v in review96['views']),'复盘目录角色或切日不符')
+    _,batch96=receipt('signoff-96')
+    for item in result:
+        key96=item['id']
+        if key96 in ('C03','FD116','FD176'):
+            item['poolsCoreProof']=poolsFile96
+            if key96=='C03':
+                item.update(state=2,basis='七池双宽点击，66条同批分页去重，观看不发三条私池请求。部分覆盖，缺同批短线候选及完整零命中。')
+        if key96 in ('C23','C37','REVIEW09','REVIEW10','REVIEW11','REVIEW12','REVIEW13','FD155','FD156','FD157','FD158'):
+            item['reviewCoreProof']=reviewFile96
+            if key96 in ('C37','REVIEW09','REVIEW11','REVIEW13'):
+                item.update(state=2,basis='首页及复盘五入口已接原档，双宽独立发布27版，切日清旧。五份中心档不可用，未计正式入选，待完整冻结与到期证据。')
+        for decision in batch96['items']:
+            if key96==decision['id']:
+                item.update(basis=decision['finding'],presealCoreProof=decision['evidence'])
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())

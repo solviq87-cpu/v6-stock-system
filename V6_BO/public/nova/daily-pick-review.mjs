@@ -2,7 +2,7 @@ import {corporateActionDatesText} from './producer-review-contract.mjs';
 import {daySeriesChart} from './review-day-series.mjs';
 import {createFrozenOpportunities} from './frozen-opportunities.mjs';
 import {h,dateTime,format ,createLocalRenderQueue} from './ui.js';
-import {createProducerReviewReadout,frozenScanText} from './producer-review-readout.mjs';
+import {createProducerReviewReadout,frozenScanText,readProducerReview} from './producer-review-readout.mjs';
 import {createProducerStrategyEvaluation,completeDaySpread} from './producer-strategy-evaluation.mjs';
 
 const labels={'calendar-unknown':'日历缺失','pending-close':'待收盘','missing-bar':'缺少同口径收盘档案',
@@ -358,6 +358,46 @@ export function reviewCaseLines(data){
  return lines;
 }
 
+function appendOriginalEvaluation(ctx,data,body){
+  const evaluation=data.strategyEvaluation;
+  if(evaluation?.mode==='original-frozen-strategy-evidence-v1'){
+   const s=evaluation.summary,groups=Array.isArray(evaluation.groups)?evaluation.groups:[];
+   body.append(h('section',{'data-review-strategy-evaluation':true,style:'overflow-wrap:anywhere'},h('h3',{},'原策略的后续结果'),
+    h('p',{'data-review-strategy-cutoff':true},'按查阅截止 '+dateTime(data.asOf)+' 重核原行情档案；本区使用该时点可核对的原证据。'),
+    h('p',{},(evaluation.period?.from||'日期未知')+' 至 '+(evaluation.period?.through||'日期未知')+' · 冻结 '+s.selected+' 条 · '+s.noFreezeDays+' 天缺少冻结 · '+s.unavailableDays+' 天档案不可读'),
+    h('p',{},evaluation.status==='available'?'按原规则版本、来源、价格口径与期限分组。':'部分证据待核对，缺项保留在样本分母。'),
+    h('details',{},h('summary',{},'查看 '+groups.length+' / '+evaluation.totalGroups+' 组只读评估'),...groups.flatMap(g=>[h('p',{},g.strategy+' · T+'+g.horizon+' · 原规则 '+(g.ruleFingerprint?.slice(0,12)||'未知')+' · '+(g.source||'来源未知')+' / '+(g.priceBasis==='unadjusted'?'未复权':'价格口径未知')+
+     ' · '+(g.protocolPhase||'未预登记窗口')+' · 样本 '+g.expectedSamples+'，已回验 '+g.observed+'，收低 '+g.down+'，未知 '+g.unknown+'，待收盘 '+g.pending+
+     ' · 完整日 '+g.completeDays+'/'+g.selectedDays+' · 完整日平均原价变动 '+(Number.isFinite(g.meanCompleteDayGrossPct)?format(g.meanCompleteDayGrossPct,2)+'%':'未知')+
+     ' '+completeDaySpread(g,g.versionVerified===true&&evaluation.sourceStatus==='available'?g.meanCompleteDayGrossPct:null)),
+     evaluation.asOf===data.asOf?daySeriesChart(ctx,g,evaluation):null])),
+    h('p',{},'同日先取均值，完整日等权。不同期限可能重叠，分布只描述已有样本，不能推断独立效果。'),
+    evaluation.truncatedGroups?h('p',{},'另有 '+evaluation.truncatedGroups+' 组本次未展开，原档案与完整成员摘要保留。'):null,
+    h('p',{},'原价变化未扣费用；人工结算 '+s.manualSettled+' 条、未执行 '+s.manualNonexecution+' 条、执行未知 '+s.executionUnknown+' 条分别保留。正式权重保持不变，独立效果和策略净收益尚未认证。')));
+  }
+}
+
+// The frozen home and learning cards share the same dated response. Keep
+// independent publication versions outside the central selection denominator.
+export function independentReviewSummary(data){
+ const v=readProducerReview(data?.producerReview);
+ if(!v||v.omitted||v.rows.some(row=>row.sourceDay!==data.day))return '原发布待核验';
+ if(v.status==='no-producer-freeze')return '当日未取得独立发布档案';
+ return data.day+' · 信号版本 '+v.rows.length+' · 回验窗口 '+v.taskCount+' · 不计入中心入选';
+}
+
+export function showReviewSources(ctx,data,continuity,strategies){
+ if(ctx.role!=='edit'||ctx.signal?.aborted)return;
+ const publications=createProducerReviewReadout(ctx);
+ const evaluation=createProducerStrategyEvaluation(ctx);
+ const raw=data.producerReview;
+ publications.update(raw?.rows?.every?.(row=>row?.sourceDay===data.day)?raw:null);
+ evaluation.update(data.producerStrategyEvaluation,{asOf:data.asOf});
+ continuity.replaceChildren(h('h3',{},data.day+' · 持续性复盘'),publications.node);
+ strategies.replaceChildren(h('h3',{},data.day+' · 策略复盘'),evaluation.node);
+ appendOriginalEvaluation(ctx,data,strategies);
+}
+
 export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLink?.target==='assets/daily-review'?ctx.researchLink:null}={}){
  if(ctx.role!=='edit')linked=null;
  const title=h('h2',{},'上一交易日选股复盘'),summary=h('p',{class:'fy-pick-review-summary','aria-live':'polite'},ctx.role==='edit'?'正在读取冻结名单':'仅编辑可见');
@@ -434,22 +474,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
   }
   if(!data?.counts||!Array.isArray(data.rows)){filterStatus.textContent='冻结名单尚不可读取，记录数未知';return;}
   const diag=data.diagnostics;
-  const evaluation=data.strategyEvaluation;
-  if(evaluation?.mode==='original-frozen-strategy-evidence-v1'){
-   const s=evaluation.summary,groups=Array.isArray(evaluation.groups)?evaluation.groups:[];
-   body.append(h('section',{'data-review-strategy-evaluation':true,style:'overflow-wrap:anywhere'},h('h3',{},'原策略的后续结果'),
-    h('p',{'data-review-strategy-cutoff':true},'按查阅截止 '+dateTime(data.asOf)+' 重核原行情档案；本区使用该时点可核对的原证据。'),
-    h('p',{},(evaluation.period?.from||'日期未知')+' 至 '+(evaluation.period?.through||'日期未知')+' · 冻结 '+s.selected+' 条 · '+s.noFreezeDays+' 天缺少冻结 · '+s.unavailableDays+' 天档案不可读'),
-    h('p',{},evaluation.status==='available'?'按原规则版本、来源、价格口径与期限分组。':'部分证据待核对，缺项保留在样本分母。'),
-    h('details',{},h('summary',{},'查看 '+groups.length+' / '+evaluation.totalGroups+' 组只读评估'),...groups.flatMap(g=>[h('p',{},g.strategy+' · T+'+g.horizon+' · 原规则 '+(g.ruleFingerprint?.slice(0,12)||'未知')+' · '+(g.source||'来源未知')+' / '+(g.priceBasis==='unadjusted'?'未复权':'价格口径未知')+
-     ' · '+(g.protocolPhase||'未预登记窗口')+' · 样本 '+g.expectedSamples+'，已回验 '+g.observed+'，收低 '+g.down+'，未知 '+g.unknown+'，待收盘 '+g.pending+
-     ' · 完整日 '+g.completeDays+'/'+g.selectedDays+' · 完整日平均原价变动 '+(Number.isFinite(g.meanCompleteDayGrossPct)?format(g.meanCompleteDayGrossPct,2)+'%':'未知')+
-     ' '+completeDaySpread(g,g.versionVerified===true&&evaluation.sourceStatus==='available'?g.meanCompleteDayGrossPct:null)),
-     evaluation.asOf===data.asOf?daySeriesChart(ctx,g,evaluation):null])),
-    h('p',{},'同日先取均值，完整日等权。不同期限可能重叠，分布只描述已有样本，不能推断独立效果。'),
-    evaluation.truncatedGroups?h('p',{},'另有 '+evaluation.truncatedGroups+' 组本次未展开，原档案与完整成员摘要保留。'):null,
-    h('p',{},'原价变化未扣费用；人工结算 '+s.manualSettled+' 条、未执行 '+s.manualNonexecution+' 条、执行未知 '+s.executionUnknown+' 条分别保留。正式权重保持不变，独立效果和策略净收益尚未认证。')));
-  }
+  appendOriginalEvaluation(ctx,data,body);
   const cases=data.caseIndex;
   if(cases?.mode==='original-review-case-index-v1'){
    caseHistory.replaceChildren(h('option',{value:''},'最新已保存回验记录'),...(data.reviewHistory?.rows||[]).map(r=>h('option',{value:String(r.recordedAt)},dateTime(r.recordedAt)+' · '+r.reviewHash.slice(0,10))));caseHistory.value=reviewAsOf;

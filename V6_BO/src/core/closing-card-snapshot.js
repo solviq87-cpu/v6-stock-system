@@ -399,7 +399,7 @@ function createClosingCardSnapshot({
         marketFrozen: true,
         isSnapshot: true,
         snapshotRetained: true,
-        ...(key==='shortline:all'&&e.value.freezeUnavailable==null?{freezeUnavailable:false}:{}),
+        ...(['shortline:all','preseal:all'].includes(key)&&e.value.freezeUnavailable==null?{freezeUnavailable:false}:{}),
         snapshotDay: e.day,
         snapshotCapturedAt: e.capturedAt,
         canTrade: false,
