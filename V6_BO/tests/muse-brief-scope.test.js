@@ -1483,10 +1483,19 @@ test('C02 BSE count keeps every contributing roster page separate and fails clos
  const sample={source:'bse',scope:'bse-listed-company',tradeDate:day,sourceHash:null,pages,receivedAt:at-2,
   availableAt:at,observed:4,consistent:2,different:1,zeroVolume:1,unavailable:0};
  const listing={day,listed:4,identity:{verifiedMembership:true},receivedAt:at-1};
- function read(patch={},options={}){
+ function read(patch={},options={},now=at){
   return turnoverDetails({marketClock:{day,trading:false},exchangeListing:{...listing,quotes:{
-   batchAt:at,evaluatedAt:at,measurements:[{provider:'tencent',dated:4,bseTurnover:{...sample,...patch}}]}},...options},at);
+   batchAt:at,evaluatedAt:at,measurements:[{provider:'tencent',dated:4,bseTurnover:{...sample,...patch}}]}},...options},now);
  }
+ const nextOpenAt=Date.parse('2026-12-22T09:15:00+08:00');
+ const marketClock={trading:false,day:'2026-12-22',nextOpenAt};
+ const closeSession={archiveOnlyRead:true,day};
+ assert.match(read({},{marketClock,closeSession},nextOpenAt-1),/data-bse-summary/);
+ for(const invalid of [null,{day},{...closeSession,day:'2026-12-18'}])
+  assert.equal(read({},{marketClock,closeSession:invalid},nextOpenAt-1),'');
+ for(const until of [undefined,NaN,nextOpenAt])
+  assert.equal(read({},{marketClock:{...marketClock,nextOpenAt:until},closeSession},nextOpenAt),'');
+ assert.equal(read({},{marketClock:{...marketClock,trading:true},closeSession},nextOpenAt-1),'');
  const html=read();
  assert.match(html,/data-bse-summary/);
  for(const page of pages)assert.ok(html.includes(page.sourceHash));

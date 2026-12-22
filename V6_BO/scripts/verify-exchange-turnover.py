@@ -62,7 +62,7 @@ def verify(browser,base,password,root):
         page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(key)+");localStorage.setItem('qd_role',"+json.dumps(role)+")")
         page.set_default_timeout(12000)
         with page.expect_response(lambda r:'/api/state' in r.url and r.status==200,timeout=20000) as response:
-            page.goto(base+'/',wait_until='domcontentloaded')
+            page.goto(base+('/' if role=='edit' else '/m'),wait_until='domcontentloaded')
         state=response.value.json()
         listing=state['exchangeListing']
         assert listing['identity']['verifiedMembership'] and listing['day']==sys.argv[4]
@@ -91,7 +91,8 @@ def verify(browser,base,password,root):
         fold.locator('summary').click()
         assert fold.inner_text()==screen
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
-        results.append(dict(homeAnchor=anchor_name,marketOverviewMatched=True,role=role,width=page.viewport_size['width'],pageHashes=len(sample['pages']),batchAt=q['batchAt']))
+        results.append(dict(clockDay=state['marketClock']['day'],nextOpenAt=state['marketClock']['nextOpenAt'],
+                            archiveDay=state['closeSession']['day'],archiveOnly=state['closeSession']['archiveOnlyRead'],homeAnchor=anchor_name,marketOverviewMatched=True,role=role,width=page.viewport_size['width'],pageHashes=len(sample['pages']),batchAt=q['batchAt']))
     assert results[0]['batchAt']==results[1]['batchAt'] and 'push' not in events.read_text()
     return dict(independent=recalculate(root,listing['day'],sample),views=results,day=listing['day'],roster=listing['sha256'],listed=listing['listed'],
                 boardCounts=listing['byBoard'],bse=sample,scope='BSE sample only',pushCalls=0)

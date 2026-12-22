@@ -5491,6 +5491,19 @@ def build():
     for item in result:
         if item['id'] in ('C06','MD11','MD14','SYS34'):
             item['minuteRestartProof']=restart_file
+    roll_file,roll106=receipt('turnover-rollover')
+    require(roll106['day']==capital_case['day'] and roll106['roster']==capital_case['roster']
+            and roll106['batchSha256']==audit['batchSha256'] and not roll106['pushCalls']
+            and [(r['role'],r['width']) for r in roll106['views']]==[('edit',1440),('view',390)]
+            and all(v['clockDay']=='2026-12-22' and v['archiveOnly'] and v['archiveDay']==roll106['day']
+                    and v['batchAt']==north['availableAt'] and v['nextOpenAt']==1797902100000
+                    and v['marketOverviewMatched'] and v['pageHashes']==18 for v in roll106['views']),
+            '盘前历史换手率跨日复核缺失')
+    for item in result:
+        if item['id'] in ('C02','MD23'):
+            item['turnoverRolloverProof']=roll_file
+            if item['id']=='MD23':
+                item['basis']='北交所 360 只独立复算，350 相符、10 差异保留。盘前双端与市场总览一致。沪市名册无流通股本，盘中分母变化待核。'
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

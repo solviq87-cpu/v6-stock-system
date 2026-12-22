@@ -62,11 +62,17 @@ export function exchangeTurnoverPanel(m,dayEnd,{kv,num,stamp,text}){
 // into a scan snapshot or label their count as the market universe.
 export function turnoverDetails(state,now=Date.now()){
  const l=state?.exchangeListing,q=l?.quotes,day=l?.day;
+ const clock=state?.marketClock,archive=state?.closeSession,until=clock?.nextOpenAt;
+ // Before the next auction the display day is still the last closed session.
+ if(until!=null&&(!Number.isSafeInteger(until)||now>=until))return '';
+ if(archive&&(archive.archiveOnlyRead!==true||archive.day!==day))return '';
+ if(day!==clock?.day&&(!archive||!Number.isSafeInteger(until)||
+    !/^\d{4}-\d{2}-\d{2}$/.test(clock?.day)||day>=clock.day))return '';
  if(state?.marketClock?.trading!==false||state.trading===true||l?.identity?.verifiedMembership!==true||
     l.changes?.status==='differences-pending'||!Number.isSafeInteger(l.listed)||l.listed<=0||
     !Number.isSafeInteger(l.receivedAt)||!Number.isSafeInteger(q?.batchAt)||!Number.isSafeInteger(q.evaluatedAt)||
     l.receivedAt>q.batchAt||q.batchAt>q.evaluatedAt||q.evaluatedAt>now||!Array.isArray(q.measurements)||
-    typeof day!=='string'||day!==state.marketClock.day)return '';
+    typeof day!=='string')return '';
  const matches=q.measurements.filter(r=>r?.provider==='tencent');
  if(matches.length!==1||matches[0].dated>l.listed)return '';
  const row=matches[0];

@@ -1,0 +1,33 @@
+{
+  "views": [
+    {
+      "clockDay": "2026-12-22",
+      "nextOpenAt": 1797902100000,
+      "archiveDay": "2026-12-21",
+      "archiveOnly": true,
+      "homeAnchor": "donutLegend",
+      "marketOverviewMatched": true,
+      "role": "edit",
+      "width": 1440,
+      "pageHashes": 18,
+      "batchAt": 1797843057306
+    },
+    {
+      "clockDay": "2026-12-22",
+      "nextOpenAt": 1797902100000,
+      "archiveDay": "2026-12-21",
+      "archiveOnly": true,
+      "homeAnchor": "sentJudge",
+      "marketOverviewMatched": true,
+      "role": "view",
+      "width": 390,
+      "pageHashes": 18,
+      "batchAt": 1797843057306
+    }
+  ],
+  "day": "2026-12-21",
+  "roster": "25ec08fbe0624e00d9d1fef7afdf452cd0facc68ed49f008bff97a21b10e235a",
+  "batchSha256": "505b7241dcfe36b9f18ca5a846017d9d6494af5f6ce8ea209ac9f45cf643164c",
+  "pushCalls": 0,
+  "scope": "盘前双端实测，独立复算及 18 页来源与 fayo-1149-bse-turnover.json 一致。"
+}

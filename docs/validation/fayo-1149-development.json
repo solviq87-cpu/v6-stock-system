@@ -3534,7 +3534,8 @@
       "proof": "fayo-1149-pulse-close.json",
       "state": 1,
       "basis": "原首页双宽度双身份核对同批上证收盘、前收、涨跌平分布、成交额、报价与资料可知时点。5577/5582，另5只未判，限历史复盘。",
-      "capitalReviewProof": "fayo-1149-bse-turnover.json"
+      "capitalReviewProof": "fayo-1149-bse-turnover.json",
+      "turnoverRolloverProof": "fayo-1149-turnover-rollover.json"
     },
     {
       "id": "C03",
@@ -10161,8 +10162,9 @@
         "架构2"
       ],
       "state": 2,
-      "basis": "原代码完整待集成",
-      "capitalReviewProof": "fayo-1149-bse-turnover.json"
+      "basis": "北交所 360 只独立复算，350 相符、10 差异保留。盘前双端与市场总览一致。沪市名册无流通股本，盘中分母变化待核。",
+      "capitalReviewProof": "fayo-1149-bse-turnover.json",
+      "turnoverRolloverProof": "fayo-1149-turnover-rollover.json"
     },
     {
       "id": "MD24",
