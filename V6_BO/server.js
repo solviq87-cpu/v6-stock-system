@@ -26797,6 +26797,12 @@ function handle(req, res, u, body) {
     if(retained?.market) {
       const {day,observed,total,quoteAt,knownAt,source}=retained.market;
       diag.closeCoverage={day,observed,total,quoteAt,knownAt,source,snapshotId:retained.snapshotId,historicalOnly:true};
+      // Summarize the same immutable publication, never start another scan.
+      if(retained.snapshotId&&retained.counts){
+        const {evaluated,missingHistory,invalidHistory,excludedByPolicy,outsideBoard,missingCapital,scored,matched}=retained.counts;
+        diag.closeCoverage.scan={evaluated,missingHistory,invalidHistory,excludedByPolicy,outsideBoard,missingCapital,
+          scored,matched,knownAt:retained.knownAt};
+      }
     }
     const publicComparisons=publicComparisonSummary(decisionCrossChecks,diag.at);
     return json(res, {...diag,clientDiagnostics:clientJournal.status(),publicComparisons,focusRuntime:{

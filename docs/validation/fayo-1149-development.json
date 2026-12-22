@@ -1,7 +1,7 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 937,
+  "signed": 938,
   "total": 1229,
   "signoffBatches": {
     "fayo-1149-signoff-90.json": "69bb3036a176dbaa3ca11801696c8d6c6bfd004c3f39613f95a15004517d8e66",
@@ -13,6 +13,7 @@
     "fayo-1149-signoff-97.json": "38e1130416f7424424b6529441b5568690835cd208b7eae70810073e6ee6e362",
     "fayo-1149-signoff-98.json": "27d27a3b204c74f26dff2511db020ba4fa4acb8c4d66ee07d1456b4111d4517e",
     "fayo-1149-signoff-99.json": "c2b26e4fe68511993fd7126b96ad1e0a65a5d63fc3f9fe287e2e3f664c240ebe",
+    "fayo-1149-signoff-100.json": "a2c541f12a8ea142d334f4525804b73a46e4b64da7abdd72b630b5c77a3989fa",
     "fayo-1149-signoff-91.json": "001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17",
     "fayo-1149-signoff-87.json": "a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245",
     "fayo-1149-signoff-86.json": "8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b",
@@ -102,9 +103,9 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 937,
+    "正式签收": 938,
     "候选完成": 51,
-    "已完成开发、等待集成": 123,
+    "已完成开发、等待集成": 122,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 68,
     "外部条件阻断": 42
@@ -131,8 +132,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 988,
-    "已完成开发、等待集成": 123,
+    "已完成开发及验证": 989,
+    "已完成开发、等待集成": 122,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 68,
     "外部条件阻断": 42
@@ -359,8 +360,7 @@
         "MD13",
         "MD18",
         "MD26",
-        "SYS03",
-        "SYS13"
+        "SYS03"
       ],
       "development": [
         "MD17"
@@ -3811,6 +3811,7 @@
       "state": 1,
       "basis": "双身份原检测中心每批5个接口各一次。逐源核对冷却、排队、近期传输与连续失败，同批收盘5577/5582及通知归档成功时点逐值核对。断开诊断后清除旧覆盖，原位恢复。归档不证明送达。",
       "readinessCardProof": "fayo-1149-readiness-cards.json",
+      "quarantineProof": "fayo-1149-scan-quarantine.json",
       "diagnosticFieldProof": [
         "fayo-1149-diag-fields.json",
         "fayo-1149-diag-financial-page.json",
@@ -4994,7 +4995,7 @@
       "signed": false,
       "reviewProof": "fayo-1149-directory-failure.json",
       "state": 4,
-      "basis": "307 原号",
+      "basis": "12月22日编辑端获取行业、概念目录均503；原始失败记录已双宽回读，零条不代表空目录。",
       "directoryFailureProof": "fayo-1149-directory-1222.json"
     },
     {
@@ -6995,7 +6996,8 @@
       "closeFieldsProof": [
         "fayo-1149-dashboard-close.json",
         "fayo-1149-dashboard-empty.json"
-      ]
+      ],
+      "remainingCondition": "补真实有效分母下零上涨的原始行情。复用已核实的四卡逐值、缺值和版本对照。"
     },
     {
       "id": "FD140",
@@ -11020,18 +11022,20 @@
     },
     {
       "id": "SYS13",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构10"
       ],
-      "state": 2,
-      "basis": "原代码完整待集成",
+      "state": 1,
+      "basis": "隔离副本截断603728，实评233降至232，评分225降至224，受损项退出首屏，另49只评分、报价凭据及命中规则不变。双身份C20与C12同批显示隔离1，不沿用旧游标。诊断断线清除原批，重读和修复后恢复。",
+      "quarantineProof": "fayo-1149-scan-quarantine.json",
       "partialCloseInvalidation": "fayo-1149-close-inplace.json",
       "washSectorControl": "fayo-1149-wash-sectors.json",
       "historyPrecedenceProof": "fayo-1149-history-precedence.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
       "poolSessionProof": "fayo-1149-pool-session.json",
-      "historyCircuitProof": "fayo-1149-history-circuit.json"
+      "historyCircuitProof": "fayo-1149-history-circuit.json",
+      "signoff": "fayo-1149-signoff-100.json"
     },
     {
       "id": "SYS14",
@@ -11317,6 +11321,7 @@
       "reviewProof": "fayo-1149-match-pages.json",
       "state": 2,
       "basis": "原代码完整待集成",
+      "quarantineProof": "fayo-1149-scan-quarantine.json",
       "partialCloseInvalidation": "fayo-1149-close-inplace.json",
       "restoredMatchProof": "fayo-1149-restored-matches.json"
     },
@@ -11914,7 +11919,8 @@
       "id": "STATE02",
       "signed": false,
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "quarantineProof": "fayo-1149-scan-quarantine.json"
     },
     {
       "id": "STATE03",

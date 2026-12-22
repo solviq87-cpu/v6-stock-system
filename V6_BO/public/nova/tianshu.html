@@ -3712,7 +3712,17 @@ window.TIANSHU_CLUES = [
             if(cov&&cov.historicalOnly===true&&count(cov.observed)!=="未知"&&Number.isSafeInteger(cov.total)&&cov.total>=cov.observed&&cov.total>0)
               add("收盘行情覆盖","/api/diag · closeCoverage",cov.observed<cov.total?"warn":"unk",
                 cov.day+" · "+cov.source+" · 已观察 "+cov.observed+"/"+cov.total+" · 未判定 "+(cov.total-cov.observed)+
-                " · 报价 UTC "+at(cov.quoteAt)+" · 资料可知 UTC "+at(cov.knownAt)+" · 仅历史 "+cov.snapshotId);
+                " · 报价 UTC "+at(cov.quoteAt)+" · 资料可知 UTC "+at(cov.knownAt)+" · 仅历史 "+(cov.snapshotId||"未发布扫描批次"));
+            if(cov?.historicalOnly===true&&cov.scan){
+              const c=cov.scan,parts=[c.evaluated,c.missingHistory,c.invalidHistory,c.excludedByPolicy,c.outsideBoard,c.missingCapital];
+              const valid=/^[a-f0-9]{24}$/.test(cov.snapshotId)&&parts.concat([c.scored,c.matched]).every(x=>Number.isSafeInteger(x)&&x>=0)&&
+                parts.reduce((a,b)=>a+b,0)===cov.observed&&c.scored<=c.evaluated&&c.matched<=c.evaluated&&
+                c.knownAt>=cov.knownAt&&at(c.knownAt)!=="未记录";
+              add("收盘策略隔离","/api/diag · closeCoverage.scan",!valid?"unk":c.invalidHistory||c.missingHistory||cov.total!==cov.observed?"warn":"ok",
+                valid?"实评 "+c.evaluated+" · 日线缺失 "+c.missingHistory+" · 不符隔离 "+c.invalidHistory+
+                " · 评分 "+c.scored+" · 已知命中 "+c.matched+" · 批次 "+cov.snapshotId+" · 复算依据 UTC "+at(c.knownAt)+
+                " · 仅历史，缺失与不符均未判定":"扫描分母或时点不符，本批未判定");
+            }
             [["dayGuard","交易日守卫"],["financial","财务数据"],["market","行情"],["push","推送"],["paper","模拟账本"],["learning","学习"]].forEach(function(s){
               var v=d[s[0]];
               if(v!=null)add(s[1],"/api/diag · "+s[0],v.error?"bad":v.stale?"warn":checkStatus(v),raw(v));

@@ -381,7 +381,7 @@ def export(out, sha=None):
                     continue
                 m=meta[k]
                 group=m['执行模块']
-                need=gaps.get(k) or m['未完动作或边界']
+                need=t.get('remainingCondition') or gaps.get(k) or m['未完动作或边界']
                 basis=t['basis']
                 if basis=='307 原号':
                     basis=m['历史结论或独立补证'] or m['证据或现状']

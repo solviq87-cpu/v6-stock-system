@@ -37,6 +37,7 @@ SIGNOFFS = {
     'fayo-1149-signoff-97.json': '38e1130416f7424424b6529441b5568690835cd208b7eae70810073e6ee6e362',
     'fayo-1149-signoff-98.json': '27d27a3b204c74f26dff2511db020ba4fa4acb8c4d66ee07d1456b4111d4517e',
     'fayo-1149-signoff-99.json': 'c2b26e4fe68511993fd7126b96ad1e0a65a5d63fc3f9fe287e2e3f664c240ebe',
+    'fayo-1149-signoff-100.json': 'a2c541f12a8ea142d334f4525804b73a46e4b64da7abdd72b630b5c77a3989fa',
     'fayo-1149-signoff-91.json': '001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17',
     'fayo-1149-signoff-87.json': 'a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245',
     'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
@@ -4876,6 +4877,26 @@ def build():
     for item in result:
         if item['id'] in {'FD'+str(n) for n in (*range(187,196),*range(205,213))}:
             item['recomputeReadinessProof']=sampler_file
+    quarantine_file,quarantine=receipt('scan-quarantine')
+    _,batch100=receipt('signoff-100')
+    a100,b100,c100=quarantine['stages']
+    require(not quarantine['live'] and not quarantine['notifications'] and quarantine['code']=='603728'
+            and a100['snapshot']==c100['snapshot']=='a4e1d4d29bbbec6a01406d98'!=b100['snapshot']
+            and a100['screens']==c100['screens'] and a100['counts']==c100['counts']
+            and [(x['step'],x['counts']['evaluated'],x['counts']['scored'],x['counts']['invalidHistory'])
+                 for x in quarantine['stages']]==[('original',233,225,0),('truncated',232,224,1),('restored',233,225,0)]
+            and all([(v['role'],v['width']) for v in x['screens']]==pairs92
+                    and x['counts']['missingHistory']==2754 and x['counts']['matched']==33
+                    and x['screens'][0]['hash']==x['screens'][1]['hash']
+                    and all(v['rowCount']==50 and v['unaffected']==49 and x['snapshot'] in v['diagnostic']
+                            and v['visible']==(x is not b100) and v['transportRecovered']==(x is b100)
+                            and (v['rejectedCursor'] is not None)==(x is b100) for v in x['screens'])
+                    for x in quarantine['stages']),'单股异常隔离或同批恢复不符')
+    for entry in result:
+        if entry['id'] in ('SYS13','STATE02','C12','SYS42'):
+            entry['quarantineProof']=quarantine_file
+        if entry['id']=='SYS13':
+            entry.update(state=1,basis=batch100['items'][0]['finding'])
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())
@@ -5235,6 +5256,10 @@ def build():
                 '同一收盘批次四卡双角色按1080/5574显示19.38%，缺值保留未提供。尚无真实零上涨样本。')
         if entry['id'] in ('C26','FN082','FN086','RT013'):
             entry['directoryFailureProof']=directory98file
+            if entry['id']=='FN082':
+                entry['basis']='12月22日编辑端获取行业、概念目录均503；原始失败记录已双宽回读，零条不代表空目录。'
+        if entry['id']=='FD139':
+            entry['remainingCondition']='补真实有效分母下零上涨的原始行情。复用已核实的四卡逐值、缺值和版本对照。'
     recovery_file,recovery99=receipt('capture-recovery')
     _,batch99=receipt('signoff-99')
     require(recovery99['scope']=='transport-aborted-before-dispatch' and recovery99['unchanged']
