@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-76.json': '50085fb33054c6610c8e4dea04032d51a8fc005e41fd3b7c9b7a67ebac863d62',
     'fayo-1149-signoff-75.json': '85a0e1552a2cbd3ebba38a455b469a72a7f13ca133e294af8294327a9c6530d4',
     'fayo-1149-signoff-74.json': 'e22720001d33057896d5b0c23e52ab73956c2fb1a8b5e251cf3e67aef1d8bf40',
     'fayo-1149-signoff-73.json': 'f36e6bae7b6240bf4f6814bcfe7043bc470bc9cee2f74352baf1c0f29588c936',
@@ -3562,6 +3563,26 @@ def build():
             and [(c['run'],c['stamp'],c['route'],c['role']) for c in daily['checks']]==[
                 (run,label,route,role) for run,label in [('not-run','未运行'),('empty','零命中'),('unconfirmed','未判定')]
                 for route,role in [('/','edit'),('/m','view')]],'原池扫描三态或排除依据不符')
+    state_file,state_run=receipt('state-soak')
+    points=state_run['readings']
+    release=state_run['release']
+    original=''.join(json.dumps(row)+'\n' for row in points).encode()
+    require(hashlib.sha256(original).hexdigest()==state_run['logSHA256'] and state_run['samples']==len(points)==241
+            and state_run['elapsed']==points[-1]['elapsed']>=7200 and state_run['notifications']==0
+            and not state_run['errors'] and state_run['serviceStopped'] and release['listenerClosed']
+            and release['rootReleased'] and release['processReleased'] and release['started']<=points[0]['wall']
+            and release['observedStop']>=points[-1]['wall']+10,'两小时状态页连续性或退出释放凭据不符')
+    require(all(r['sequence']==i and r['role']==('view' if i%2 else 'edit') and r['sha']==state_run['commit']
+                and 0<r['pageMs']<30000 and min(r['rss'],r['threads'],r['fd'],r['diskBytes'])>0
+                and 0<=r['elapsed']-30*i<30 for i,r in enumerate(points))
+            and {r['trading'] for r in points}=={False,True}
+            and all(0<b['wall']-a['wall']<60 and abs((b['wall']-a['wall'])-(b['elapsed']-a['elapsed']))<1
+                    and all(b[k]>=a[k] for k in ('cpu','readBytes','writeBytes'))
+                    for a,b in zip(points,points[1:])),'角色、时间或进程资源原始点不符')
+    for key,summary in state_run['resources'].items():
+        values=[row[key] for row in points]
+        require(summary==[values[0],min(values),max(values),values[-1],state_run['postClose'][key]],'进程资源摘要不符')
+    proofs['SYS30']=state_file
     proofs['EV08']=daily_file
     refs = reference_index(tasks)
     original_fields, original_routes, _ = evidence(tasks, report, dict(day=report['closeScan']['day'],routes={},fields=[]))
@@ -3729,6 +3750,8 @@ def build():
             status, reason = 0, '双宽原巡检取消、确认与零触发，三条历史报价不作实时判断，不证明通知送达'
         elif k in learning_tasks:
             status, reason = 0, '原学习状态和运行条件双宽读取，空样本与未配置保留，不证明推理成功'
+        elif k=='SYS30':
+            status, reason = 0, '同一服务 C01 双角色单段两小时 241 点，CPU、内存、磁盘、线程、句柄及退出释放实证，未覆盖外部采集负载。'
         elif k in authority_tasks:
             status, reason = 0, '临时模拟账本审计、配置、预检、导入及状态回读，版本与拒绝路径核对，未连接券商'
         elif k in radar_tasks:
@@ -5903,7 +5926,7 @@ def build():
         if item['id'] in ('11.a','12.a','13.a','C26','FN111'):
             item['limitFlagProof']=limit_file
         if item['id']=='SYS30':
-            item.update(interruptedProof=interrupted_file,basis='独立状态页 57 点约 28 分钟，缺连续两小时与退出释放证据，未拼接。')
+            item.update(interruptedProof=interrupted_file,reviewProof=state_file,earlierTrial=partial['SYS30'])
     books_file,books=receipt('authority-entry')
     guard_file,guard=receipt('authority-boundary')
     views=books['views']

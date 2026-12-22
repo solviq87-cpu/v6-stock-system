@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 813,
+  "signed": 814,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-76.json": "50085fb33054c6610c8e4dea04032d51a8fc005e41fd3b7c9b7a67ebac863d62",
     "fayo-1149-signoff-75.json": "85a0e1552a2cbd3ebba38a455b469a72a7f13ca133e294af8294327a9c6530d4",
     "fayo-1149-signoff-74.json": "e22720001d33057896d5b0c23e52ab73956c2fb1a8b5e251cf3e67aef1d8bf40",
     "fayo-1149-signoff-73.json": "f36e6bae7b6240bf4f6814bcfe7043bc470bc9cee2f74352baf1c0f29588c936",
@@ -80,9 +81,9 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 813,
+    "正式签收": 814,
     "候选完成": 151,
-    "已完成开发、等待集成": 115,
+    "已完成开发、等待集成": 114,
     "已完成开发、等待交易时段验证": 11,
     "仍需实际开发": 75,
     "外部条件阻断": 64
@@ -95,8 +96,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 964,
-    "已完成开发、等待集成": 115,
+    "已完成开发及验证": 965,
+    "已完成开发、等待集成": 114,
     "已完成开发、等待交易时段验证": 11,
     "仍需实际开发": 75,
     "外部条件阻断": 64
@@ -345,7 +346,6 @@
         "SYS10",
         "SYS16",
         "SYS22",
-        "SYS30",
         "SYS44",
         "SYS49"
       ],
@@ -10768,11 +10768,14 @@
     },
     {
       "id": "SYS30",
-      "signed": false,
-      "reviewProof": "fayo-1149-soak162.json",
-      "state": 2,
-      "basis": "独立状态页 57 点约 28 分钟，缺连续两小时与退出释放证据，未拼接。",
-      "interruptedProof": "fayo-1149-state-interrupted.json"
+      "signed": true,
+      "reviewProof": "fayo-1149-state-soak.json",
+      "proof": "fayo-1149-state-soak.json",
+      "state": 1,
+      "basis": "同一服务 C01 双角色单段两小时 241 点，CPU、内存、磁盘、线程、句柄及退出释放实证，未覆盖外部采集负载。",
+      "interruptedProof": "fayo-1149-state-interrupted.json",
+      "earlierTrial": "fayo-1149-soak162.json",
+      "signoff": "fayo-1149-signoff-76.json"
     },
     {
       "id": "SYS31",
