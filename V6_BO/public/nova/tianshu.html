@@ -211,6 +211,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line-soft);vertical-align:middl
 tr:last-child td{border-bottom:0}
 td.r,th.r{text-align:right}
 .rowlink{cursor:pointer} .rowlink:hover td{background:var(--surface2)}
+[data-pool-observation]{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:999px;background:var(--chip);color:var(--muted);border:1px solid var(--line-soft)}
 .tag.red{color:var(--scarlet);border-color:color-mix(in srgb,var(--scarlet) 45%,var(--line))}
 .tag.green{color:var(--mint);border-color:color-mix(in srgb,var(--mint) 45%,var(--line))}
@@ -2751,7 +2752,9 @@ window.TIANSHU_CLUES = [
   function missingMarket(state,message){
     const result=envelope(null,"error",{code:"SHAPE_TODO",message},sourceAtOf(state));
     const {authenticated,snapshotSchemaVersion,sessionRole,snapshotDay,marketClock,configRevisionHint}=state;
-    result.stateReceipt={authenticated,snapshotSchemaVersion,sessionRole,snapshotDay,marketClock,configRevisionHint};
+    result.stateReceipt={authenticated,snapshotSchemaVersion,sessionRole,snapshotDay,marketClock,configRevisionHint,
+      trading:state.trading,isSnapshot:state.isSnapshot,closeSession:state.closeSession,dashboard:state.dashboard,
+      snapshotRetained:state.snapshotRetained,marketFrozen:state.marketFrozen};
     return result;
   }
   function mapMarket(d,strat,deferStocks){
@@ -4687,9 +4690,18 @@ window.TIANSHU_CLUES = [
     liveStocks:function(){return LIVE_STOCKS} };
   API.poolObservation=function(raw,state,historical,now){
     if(historical)return {text:"归档记录不叠加当前行情"};
+    if(state?.marketClock?.trading!==true||state.marketFrozen||state.snapshotRetained)
+      return {text:"未核实当前交易时段，暂不显示独立行情"};
     const observation=nativeMarket.independentCardQuote(state,raw,now);
     const {current:q,reason}=marketEvidence.projectCardPrices(raw,observation,now);
-    if(!q)return {text:reason||"独立报价待核对"};
+    if(!q){
+      const base=nativeMarket.independentCardBaseQuote(state,raw,now);
+      const status=reason||"独立报价待核对";
+      if(!base)return {text:status};
+      const b=base.quote;
+      return {text:status+" · 10 分钟基础价 "+b.price.toFixed(2)+" · "+b.quoteSource+" · "+timeText(b.quoteAt)+" · 仅供观察",
+        deadline:base.expiresAt};
+    }
     return {text:"独立观察 "+q.price.toFixed(2)+" · "+q.source+" · "+timeText(q.quoteAt)+" · 未完成多源核验",
       deadline:q.quoteAt+15001};
   };
@@ -5208,7 +5220,6 @@ function applyQuoteData(data){
     var poolChanged=poolGeneration(_mkt.raw)!==poolGeneration(data.raw);
     data.strategy=_mkt.strategy;_mkt=data;INDICES=data.indices;SENTIMENT=data.sentiment;DASH=data.dashboard;
     if(poolChanged&&poolController)renderPools();
-    else lastPool?.repaintQuotes?.();
     showResearchTarget();
     RADAR=data.radar;SECTORS=data.sectors;
     renderIndices();renderSentiment();renderSectors();renderDashboard();renderRadar();
@@ -5251,6 +5262,7 @@ async function fetchChan(c,manual){
     if(isLive()&&c===chKey){
       currentReceipt=env.status==="error"?env.stateReceipt:env.data?.raw;
       renderStateDisclosures(currentReceipt);
+      lastPool?.repaintQuotes?.();
     }
     if(env.status==="error")throw Error(env.error&&env.error.message||"接口读取失败");
     var data=env.data;
@@ -5710,7 +5722,7 @@ async function renderPools(append){
       let changed=false;
       targets.forEach(function(node,i){
         const raw=pool.evidence[pool.idx[i]].raw;
-        const reading=TianShuAPI.poolObservation(raw,_mkt.raw,pool.stale,now);
+        const reading=TianShuAPI.poolObservation(raw,currentReceipt,pool.stale,now);
         if(reading.deadline)deadlines.push(reading.deadline);
         if(node.textContent!==reading.text){node.textContent=reading.text;changed=true}
       });
@@ -7605,11 +7617,15 @@ function renderStateReceipt(anchor,card,state){
   }
   const clock=state.marketClock,day=clock?.day,edit=state.sessionRole==="edit";
   const snapshot=state.snapshotDay,revision=state.configRevisionHint;
+  const observed=state.dashboard?.observedAt;
+  const captured=Number.isSafeInteger(observed)&&observed>0&&observed<=Date.now()?
+    new Date(observed+28800000).toISOString().slice(0,23).replace("T"," ")+" 北京时间":null;
   const lines=[
     ["snapshotSchemaVersion","快照结构",state.snapshotSchemaVersion],
     ["sessionRole","当前权限",edit?"编辑":"只读"],
     ["marketClock.day","服务端日期（北京）",/^\d{4}-\d{2}-\d{2}$/.test(day)?day:null],
     ["marketClock.trading","交易时段",clock?.trading===true?"是":clock?.trading===false?"否":null],
+    ["dashboard.observedAt","面板采集（非个股报价）",captured],
     ["snapshotDay","快照交易日",/^\d{8}$/.test(snapshot)?snapshot+(snapshot!==day?.replaceAll?.("-","")?"（与服务端日期不同）":""):null]
   ];
   if(edit)lines.push(["configRevisionHint","配置版本提示",Number.isSafeInteger(revision)&&revision>=0?revision:null]);

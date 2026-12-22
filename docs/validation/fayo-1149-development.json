@@ -3587,7 +3587,8 @@
       "capitalBoundaryProof": "fayo-1149-cap-boundaries.json",
       "turnoverRosterProof": "fayo-1149-turnover-roster.json",
       "historyPrecedenceProof": "fayo-1149-history-precedence.json",
-      "poolSessionProof": "fayo-1149-pool-session.json"
+      "poolSessionProof": "fayo-1149-pool-session.json",
+      "frozenBaseProof": "fayo-1149-frozen-base.json"
     },
     {
       "id": "C04",
@@ -6734,7 +6735,7 @@
         "C38": "stale"
       },
       "state": 3,
-      "basis": "待自然盘中时效或同批报价",
+      "basis": "真实快照隔离回放双宽四入口毫秒一致。空值不填页面收件时刻，待自然时段切换核对。",
       "checks": [
         "C01 stale",
         "C02 stale",
@@ -6742,7 +6743,9 @@
         "C38 stale"
       ],
       "pressureProof": "fayo-1149-scan-pressure.json",
-      "openingRunProof": "fayo-1149-intraday-108.json"
+      "openingRunProof": "fayo-1149-intraday-108.json",
+      "frozenBaseProof": "fayo-1149-frozen-base.json",
+      "clockProof": "fayo-1149-clock-fields.json"
     },
     {
       "id": "FD138",
@@ -7364,7 +7367,8 @@
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
       "poolSessionProof": "fayo-1149-pool-session.json",
-      "liveContentionProof": "fayo-1149-live-pressure.json"
+      "liveContentionProof": "fayo-1149-live-pressure.json",
+      "frozenBaseProof": "fayo-1149-frozen-base.json"
     },
     {
       "id": "FD183",
@@ -7570,7 +7574,8 @@
         "C03 missing"
       ],
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
-      "liveContentionProof": "fayo-1149-live-pressure.json"
+      "liveContentionProof": "fayo-1149-live-pressure.json",
+      "frozenBaseProof": "fayo-1149-frozen-base.json"
     },
     {
       "id": "FD201",
@@ -7885,7 +7890,8 @@
         "C03 missing"
       ],
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
-      "liveContentionProof": "fayo-1149-live-pressure.json"
+      "liveContentionProof": "fayo-1149-live-pressure.json",
+      "frozenBaseProof": "fayo-1149-frozen-base.json"
     },
     {
       "id": "FD230",

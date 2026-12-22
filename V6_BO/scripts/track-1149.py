@@ -5785,6 +5785,29 @@ def build():
         if item['id']=='MD36':
             item['basis']=f"两源同名单{live_pressure['empty']['batches']}批窗口中有{live_pressure['empty']['count']}轮均无有效报价，腾讯相邻最长{live_pressure['overruns']['tencent']['maxMs']}毫秒。未达标。"
         if item['id']=='FD182':item['basis']+=' 11:00 触控六行中缺三条当前报价，未用原记录价替代。'
+    base_file,base125=receipt('frozen-base')
+    clock_file,clock125=receipt('clock-fields')
+    archive125=live_pressure['nextVersion']
+    require(base125['live'] is False and base125['archiveSHA256']==archive125['sha256']
+            and base125['snapshotVersion']==archive125['sample']['snapshotVersion']
+            and [(view['width'],view['role']) for view in base125['views']]==[(1440,'edit'),(390,'view')]
+            and base125['views'][0]['rows']==base125['views'][1]['rows'],'基础价原始批次或双宽不一致')
+    stamp=datetime.fromtimestamp(archive125['sample']['stockSnapshotAt']/1000,timezone.utc).astimezone(
+        timezone(timedelta(hours=8))).isoformat(' ',timespec='milliseconds')[:23]
+    for v in base125['views']:
+        require(v['evaluated']==26 and len(v['rows'])==len({r['code'] for r in v['rows']})==10
+                and all('仅供观察' in r['text'] and '10 分钟基础价 %.2f'%r['price'] in r['text']
+                        and '独立观察' not in r['text'] and len(r['recordId'])==64 for r in v['rows'])
+                and v['after']==['已过期','命中快照研究期限已到，请重新读取。',[]]
+                and set(v['clocks'])=={'C01','C02','C17','C38'} and all(stamp in line for line in v['clocks'].values()),
+                '基础报价、过期清除或面板时点不符')
+    require(len(clock125['views'])==4 and all(v['raw']['observedAt'] is None and len(v['cards'])==4
+            and all(c['dashboard.observedAt']=='未提供' for c in v['cards'].values())
+            for v in clock125['views']),'缺失时点不能由页面时钟代填')
+    for item in result:
+        if item['id'] in ('C03','FD182','FD200','FD229','FD137'):item['frozenBaseProof']=base_file
+        if item['id']=='FD137':
+            item.update(clockProof=clock_file,basis='真实快照隔离回放双宽四入口毫秒一致。空值不填页面收件时刻，待自然时段切换核对。')
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

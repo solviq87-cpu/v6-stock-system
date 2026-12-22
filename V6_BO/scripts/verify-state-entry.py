@@ -1,5 +1,6 @@
 """Check native snapshot metadata on both product layouts."""
 import json,re
+from datetime import datetime,timezone,timedelta
 from pathlib import Path
 from verify_pages85 import main,prepare,local_pair,expect
 
@@ -33,6 +34,8 @@ def verify(browser,base,password,root):
         fields={'snapshotSchemaVersion':'1','sessionRole':'编辑' if role=='edit' else '只读',
                 'marketClock.day':day,'marketClock.trading':'是' if state['marketClock']['trading'] else '否',
                 'snapshotDay':(snap+('（与服务端日期不同）' if snap!=day.replace('-','') else '')) if snap else '未提供'}
+        observed=state['dashboard']['observedAt']
+        fields['dashboard.observedAt']=datetime.fromtimestamp(observed/1000,timezone(timedelta(hours=8))).isoformat(' ',timespec='milliseconds')[:23]+' 北京时间' if observed else '未提供'
         if role=='edit':
             assert type(state['configRevisionHint']) is int and state['configRevisionHint']==rev
             fields['configRevisionHint']=str(state['configRevisionHint'])
@@ -58,6 +61,7 @@ def verify(browser,base,password,root):
                 page.locator('#drawerClose').click()
         assert not errors,errors
         raw={k:state[k] for k in ['sessionRole','snapshotDay','snapshotSchemaVersion','configRevisionHint'] if k in state}
+        raw['observedAt']=observed
         raw['marketClock']={k:state['marketClock'][k] for k in ['day','trading']}
         results.append(dict(route=route,width=width,raw=raw,cards=cards,hint=hint))
     assert not events.read_text()
