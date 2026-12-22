@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 755,
+  "signed": 758,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-62.json": "833594bac97ed881b01880bed600986536a43084522e9438ea831b5c9436e66e",
     "fayo-1149-signoff-61.json": "a4283b587b21446cb43a07b8cc9c08939bbfa855fc3a3cd02fb79d792faee3fa",
     "fayo-1149-signoff-60.json": "6392273a5c47612361dd61087e108079b1bd23bc57d3117b91b452c7e5277f1a",
     "fayo-1149-signoff-59.json": "5902acac9ea236d688dd4be3d00f9e5c480c5952aa7fda59e19de8cac251f27c",
@@ -66,8 +67,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 755,
-    "候选完成": 203,
+    "正式签收": 758,
+    "候选完成": 200,
     "已完成开发、等待集成": 116,
     "已完成开发、等待交易时段验证": 15,
     "仍需实际开发": 76,
@@ -646,7 +647,7 @@
       ]
     }
   },
-  "candidateVerified": 203,
+  "candidateVerified": 200,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -11097,10 +11098,12 @@
     },
     {
       "id": "ACT06",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-chart-workspaces.json",
       "state": 1,
-      "basis": "双宽浏览器真实搜索、原入口跳转、周期切换与失败恢复，不替代真机"
+      "basis": "双端首页跳转 600276，点选日月年 K 核实周期、样本范围及复权，月线中断清空后一次恢复。375 为触摸浏览器。",
+      "frozenPeriodsProof": "fayo-1149-frozen-periods.json",
+      "signoff": "fayo-1149-signoff-62.json"
     },
     {
       "id": "ACT07",
@@ -11125,10 +11128,12 @@
     },
     {
       "id": "ACT10",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-chart-workspaces.json",
       "state": 1,
-      "basis": "双宽浏览器真实搜索、原入口跳转、周期切换与失败恢复，不替代真机"
+      "basis": "双端首页跳转 600276，点选日月年 K 核实周期、样本范围及复权，月线中断清空后一次恢复。375 为触摸浏览器。",
+      "frozenPeriodsProof": "fayo-1149-frozen-periods.json",
+      "signoff": "fayo-1149-signoff-62.json"
     },
     {
       "id": "ACT11",
@@ -11173,10 +11178,12 @@
     },
     {
       "id": "ACT16",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-chart-workspaces.json",
       "state": 1,
-      "basis": "双宽浏览器真实搜索、原入口跳转、周期切换与失败恢复，不替代真机"
+      "basis": "双端首页跳转 600276，点选日月年 K 核实周期、样本范围及复权，月线中断清空后一次恢复。375 为触摸浏览器。",
+      "frozenPeriodsProof": "fayo-1149-frozen-periods.json",
+      "signoff": "fayo-1149-signoff-62.json"
     },
     {
       "id": "ACT17",

@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-62.json': '833594bac97ed881b01880bed600986536a43084522e9438ea831b5c9436e66e',
     'fayo-1149-signoff-61.json': 'a4283b587b21446cb43a07b8cc9c08939bbfa855fc3a3cd02fb79d792faee3fa',
     'fayo-1149-signoff-60.json': '6392273a5c47612361dd61087e108079b1bd23bc57d3117b91b452c7e5277f1a',
     'fayo-1149-signoff-59.json': '5902acac9ea236d688dd4be3d00f9e5c480c5952aa7fda59e19de8cac251f27c',
@@ -5456,6 +5457,17 @@ def build():
             item['historyPrecedenceProof']=precedence_file
     theme_item=next(item for item in result if item['id']=='C36')
     theme_item.update(frozenThemeProof='fayo-1149-frozen-theme.json',basis='冻结页 1440 鼠标及 390 触控，编辑和观看身份均从菜单进入 C36，浅色、跟随系统、深色逐个切换及重载，验证激活按钮、系统配色变化与无横向溢出。独立浏览器配置默认深色，未写入服务端偏好。')
+    periods_file,periods103=receipt('frozen-periods')
+    a,b=periods103['results']
+    require(periods103['snapshot']==rank100['snapshot'] and periods103['day']==rank100['day']
+            and [(r['role'],r['width']) for r in (a,b)]==[('edit',1440),('view',375)]
+            and a['checks']==b['checks'] and [(x['mode'],x['count']) for x in a['checks']]==[('month',8),('year',1),('day',60)]
+            and all(r['stack']==['view-home','view-stock'] and r['returned']==r['stack'][0] and r['symbol']=='600276'
+                    and r['clearedOnFailure'] and r['retryVisible'] and r['retried'] and r['retryCount']==1 for r in (a,b)),
+            '冻结图表双端跳转、切换或恢复证据不一致')
+    for item in result:
+        if item['id'] in ('ACT06','ACT10','ACT16'):
+            item.update(frozenPeriodsProof=periods_file,basis='双端首页跳转 600276，点选日月年 K 核实周期、样本范围及复权，月线中断清空后一次恢复。375 为触摸浏览器。')
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

@@ -3221,7 +3221,8 @@ window.TIANSHU_CLUES = [
             var points=g.map(function(x){return marks?.get(x.date)}).filter(Boolean);
             var mark=points.length<2?points[0]:{at:points[0].at+" 至 "+points.at(-1).at,
               label:points.map(function(m){return m.at+" "+m.label}).join("；")};
-            return {label:k,o:o,h:hs.length?Math.max.apply(null,hs):null,
+            return {label:k,coverage:period==="month"||period==="year"?
+              " · 样本 "+f.date+" 至 "+l.date+"（"+g.length+" 根日线）":"",o:o,h:hs.length?Math.max.apply(null,hs):null,
               l:ls.length?Math.min.apply(null,ls):null,c:c,volume:vol,v:vol,
               pct:(o&&c)?+((c-o)/o*100).toFixed(2):null,
               mark:!!mark,markInfo:mark};
@@ -5707,10 +5708,10 @@ async function renderSearch(q){
 $("#searchInput").addEventListener("input",function(){stockReqSeq++;renderSearch(this.value)});
 renderSearch("");
 
-var kPeriod="day",kCandles=[],kReqSeq=0;
+var kPeriod="day",kCandles=[],kReqSeq=0,kBasis="";
 async function drawKline(){
   var seq=++kReqSeq;
-  kCandles=[];
+  kCandles=[];kBasis="";
   $("#kline").replaceChildren();
   $("#kMeta").textContent="";
   if(!currentStock){$("#chartReadout").textContent="个股未接通：暂无K线数据。";return}
@@ -5763,10 +5764,11 @@ async function drawKline(){
   });
   svg.innerHTML=html;
   var last=kCandles[kCandles.length-1],pname=period==="day"?"日K":period==="month"?"月K":"年K";
+  kBasis=pname+" · "+env.data.adjust;
   $("#chartReadout").textContent="最新一根 "+last.label+" · 开 "+last.o.toFixed(2)+" 高 "+last.h.toFixed(2)+
-    " 低 "+last.l.toFixed(2)+" 收 "+last.c.toFixed(2)+" "+env.data.unit+"（"+pname+" · "+env.data.adjust+
+    " 低 "+last.l.toFixed(2)+" 收 "+last.c.toFixed(2)+" "+env.data.unit+"（"+kBasis+(last.coverage||"")+
     (TIANSHU_CONFIG.mode==="live"?"":" · 演示")+"）";
-  $("#kMeta").textContent=pname+" · "+env.data.adjust+" · 单位："+env.data.unit+
+  $("#kMeta").textContent=kBasis+" · 单位："+env.data.unit+
     (env.data.marks===null?" · 策略标记待核":"")+
     (env.data.raw?.rows?.at(-1)?.sourceKind==="ths-realhead-close"?" · 末根为同花顺盘后快照，腾讯核对，仅供研究":"")+
     (TIANSHU_CONFIG.mode==="live"?"":" · 演示");
@@ -5780,7 +5782,7 @@ $("#kline").addEventListener("click",function(e){
     c.label+" · 开 "+c.o.toFixed(2)+" 高 "+c.h.toFixed(2)+" 低 "+c.l.toFixed(2)+" 收 "+c.c.toFixed(2)+" 元 · 当根 "+fmtPct(c.pct)+
     (isLive()?(Number.isSafeInteger(c.volume)?" · 成交量 "+c.volume+" 股":" · 成交量未知"):
       (typeof c.volume==="number"&&c.volume?" · 量 "+c.volume.toLocaleString():""))+
-    "（后端日K口径"+(isLive()?"":" · 演示")+"）";
+    "（"+kBasis+(c.coverage||"")+(isLive()?"":" · 演示")+"）";
 });
 if(!isLive())drawKline();
 $("#kTabs").addEventListener("click",function(e){
