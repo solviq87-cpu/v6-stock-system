@@ -251,3 +251,20 @@ test('later revision quotes remain distinct from rule discovery and cannot postd
  a.deepEqual(radarSourceRules(row,d,now),[hit]);
  for(const observedAt of [undefined,at-1,now+1,at-86400000])a.deepEqual(radarSourceRules({...row,observedAt},d,now),[]);
 });
+
+test('pending radar review binds the original confirmation and refuses substituted quotes and elapsed targets',()=>{
+ const r=result(),x=r.rows[0];
+ Object.assign(r,{observedCount:0,asOf:now,attribution:null});
+ Object.assign(x,{status:'pending-close',changePct:null,close:null,receivedAt:null,binding:null});
+ Object.assign(x.anchor,{schemaVersion:1,scope:'public-first-confirmed-discovery',quoteAt:now-15000,receivedAt:now-1,
+  discoveredAt:now,source:'tencent'});
+ const read=()=>nextSessionReadout(r,{day:d,code}).join(' ');
+ a.match(read(),/未复权原价 10 元.*下一交易日待收盘/);
+ for(const change of [{quoteAt:now-15001},{receivedAt:now+1},{priceBasis:'qfq'},{code:'600002'},{rootSignalId:'e'.repeat(64)}]){
+  const candidate=structuredClone(r);
+  Object.assign(candidate.rows[0].anchor,change);
+  a.deepEqual(nextSessionReadout(candidate,{day:d,code}),['次日复盘结果待核验']);
+ }
+ r.asOf=end;
+ a.equal(read(),'次日复盘结果待核验');
+});

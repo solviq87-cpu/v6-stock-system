@@ -174,7 +174,8 @@ export function cohortReadout(r,request){
  return [header,'留存证券日单元 '+r.readCells+'/'+r.retainedCells+' · 不可用 '+r.unavailableCells+(r.scopeComplete?'':' · 范围内证据有缺口'),
   '原根描述统计：'+summary(c)+reasonLine(c),'歧义根 '+c.ambiguousRoots+' · 排除重复出现 '+c.discardedDuplicateOccurrences+' · 未归属规则根 '+c.unattributedRoots,
   ...(r.status==='no-public-records'?['所请求留存范围没有公开记录；不代表全市场或完整历史零信号。']:[]),
-  '前期截止 '+r.splitDay+'，后期为之后至 '+r.day+'；每期至少8个观察、3个发现日、80%覆盖，仅供研究比较。',
+  '观察起点只取首次公开确认时冻结的未复权原价，终点为下一交易日收盘。缺少原价不补算，不代表已送达或成交。',
+  r.fromDay===r.day?'单日只看当日信号，不作前后期比较。':'前期截止 '+r.splitDay+'，后期为之后至 '+r.day+'；每期至少8个观察、3个发现日、80%覆盖，仅供研究比较。',
   ...daily,...historicalRanking(r.strategies,complete),...lines.flat(),...(r.strategies.length>24?['规则版本共 '+r.strategies.length+' 个，仅展示前24个，请缩小范围。']:[]),
   '不同规则样本可能重叠；价格变化不是实际盈亏、交易胜率、正式衰减认证或上涨概率。'];
 }

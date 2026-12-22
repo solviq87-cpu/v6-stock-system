@@ -351,6 +351,16 @@ export function nextSessionReadout(r,{day:d,code}={}){
    const range=sessionRangeLine(x,a);if(range===null)return unknown;
    line+='首次 '+format(a.price)+' 元 → 收盘 '+format(x.close)+' 元 · '+percent(x.changePct)+' · '+dateTime(x.receivedAt)+range;
   }else{if(x.changePct!==null||x.close!==null||x.binding!==null||x.ohlc!=null||x.sessionRange!=null)return unknown;
+   if(x.status==='pending-close'){
+    const a=x.anchor;
+    if(a?.scope!=='public-first-confirmed-discovery'||a.schemaVersion!==1||a.code!==code||a.day!==d||
+       a.rootSignalId!==x.rootSignalId||!positive(a.price)||a.priceBasis!=='unadjusted'||!text(a.source)||
+       !time(a.receivedAt)||!recent(a.quoteAt,a.discoveredAt)||a.quoteAt>a.receivedAt||a.receivedAt>a.discoveredAt||
+       chinaDay(a.quoteAt)!==d||chinaDay(a.discoveredAt)!==d||a.discoveredAt>r.asOf||!day(x.targetDay)||
+       r.asOf>=Date.parse(x.targetDay+'T15:10:00+08:00')||!hash(x.calendarHash)||x.priceObservation!=null)return unknown;
+    line+='首次确认 '+dateTime(a.discoveredAt)+' · 未复权原价 '+a.price+' 元 · '+a.source+
+     ' 报价 '+dateTime(a.quoteAt)+' · 接收 '+dateTime(a.receivedAt)+' · 非成交或送达凭据 · ';
+   }
    const prices=priceObservationLine(x,r,code,d);if(prices===null)return unknown;line+=statuses[x.status]+prices;}
   rows.push(line);
  }

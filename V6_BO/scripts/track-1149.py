@@ -4952,6 +4952,40 @@ def build():
         if entry['id']=='FLOW03':
             require(entry['state']==2,'入池集成前状态不符')
             entry['state']=1
+    daily_file,daily178=receipt('radar-daily-roots')
+    require(daily178['sourceHash']=='1312f4778bcd6010de5ba460bd754616291ff945f7eb08faf918520b18d23dd5'
+            and daily178['day']=='2026-12-22' and daily178['records']==694 and daily178['publicRoots']==17
+            and daily178['anchors']==['000795','000796','603069','603712','603777','603955','605118']
+            and daily178['anonymousAndViewerDenied'] and daily178['notifications']==0
+            and [v['width'] for v in daily178['views']]==[1440,390]
+            and daily178['views'][0]['pending']==daily178['views'][1]['pending']
+            and all(v['targetDay']=='2026-12-23' and v['pending']['code']=='000795'
+                    and v['pending']['source']=='tencent' and v['pending']['priceBasis']=='unadjusted'
+                    and v['pending']['price']==9.17 and v['pending']['quoteAt']<=v['pending']['receivedAt']
+                    <=v['pending']['discoveredAt']<=v['pending']['quoteAt']+15000
+                    and v['cleared'] and v['recovered'] and v['counts']['samples']==17
+                    and v['counts']['unknownByReason']=={'original-anchor-unknown':10}
+                    and v['counts']['pending']==7 and v['counts']['observed']==0
+                    and v['counts']['averagePriceChangePct'] is v['counts']['positiveRatePct'] is None
+                    for v in daily178['views']),'每日雷达留存原根、缺证或待观察数量不符')
+    for entry in result:
+        if entry['id'] in ('R18','R20','FD116','FD176'):
+            require(entry['state']==4,'待集成前置开发状态不符 '+entry['id'])
+            entry['state']=2
+        if entry['id']=='R19':
+            entry.update(dailyRootProof=daily_file,
+                basis='双宽从 C38 原卡读取 000795 首次确认、原报价及接收时点，核对腾讯未复权 9.17 元与原根。次日尚未收盘，未产生收益。',
+                remainingCondition='核同一原根次日原价、来源和复盘结果，禁止用后取价格覆盖首次确认或推断送达。',
+                reviewWindow='最早 2026-12-23 15:10 后核次日原价')
+        if entry['id'] in ('R18','R20'):
+            entry.update(dailyRootProof=daily_file,
+                basis='C38 双宽回查 694 条原档、17 个公开根，7 待收盘、10 缺首次原价。无观察结果不填零，暂不排名。断线清旧和恢复已核。',
+                remainingCondition='需原交易日可核的次日价格与完整归属，另按原条件核验盘中通知回执。'+
+                    ('同源至少两个规则版本分列，每期各 8 个观察、3 个发现日和 80% 覆盖。' if entry['id']=='R20' else '按原发现日逐笔核对结果和未判定原因。'),
+                reviewWindow='首批七个原根最早 2026-12-23 15:10 后核对，非完整验收日期')
+        if entry['id']=='FD176':
+            entry.update(basis='两身份实读 C03 六条件快照，覆盖不全原值 false，旧档恢复仍为否。保留原 true 契约缺口。',
+                         remainingCondition='需原批实评非空、原时点同版、条件5可用且全部必需输入齐全，核对 completeForScope=true。')
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())

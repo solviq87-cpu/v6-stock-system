@@ -114,9 +114,9 @@
   "exclusiveCounts": {
     "正式签收": 948,
     "候选完成": 44,
-    "已完成开发、等待集成": 119,
+    "已完成开发、等待集成": 123,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 68,
+    "仍需实际开发": 64,
     "外部条件阻断": 42
   },
   "candidateReview": "fayo-1149-candidate-review-84.json",
@@ -142,9 +142,9 @@
   },
   "counts": {
     "已完成开发及验证": 992,
-    "已完成开发、等待集成": 119,
+    "已完成开发、等待集成": 123,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 68,
+    "仍需实际开发": 64,
     "外部条件阻断": 42
   },
   "remainingByModule": {
@@ -245,7 +245,9 @@
         "FN083",
         "RT082",
         "R16",
+        "R18",
         "R19",
+        "R20",
         "R23",
         "MD25",
         "EV15"
@@ -258,9 +260,7 @@
         "21.b",
         "22.b",
         "25.a",
-        "FN082",
-        "R18",
-        "R20"
+        "FN082"
       ]
     },
     "04 技术指标、六大形态、十四条件及36规则": {
@@ -311,6 +311,8 @@
     "03 全市场扫描、策略筛选及22个股票池": {
       "integration": [
         "C03",
+        "FD116",
+        "FD176",
         "FD225",
         "FD226",
         "FD234",
@@ -332,8 +334,6 @@
         "EV04"
       ],
       "development": [
-        "FD116",
-        "FD176",
         "EV09",
         "EV10"
       ]
@@ -6688,7 +6688,7 @@
       "fields": {
         "C03": "ok-empty"
       },
-      "state": 4,
+      "state": 2,
       "basis": "短线候选批次、原入选报价和有效期接入。双宽受控验证过期撤回。待真实盘中非空入选及同批逐股核对，未作实时认证。",
       "checks": [
         "C03 ok-empty"
@@ -7537,8 +7537,8 @@
       "fields": {
         "C03": "invalid"
       },
-      "state": 4,
-      "basis": "集成复核缺口",
+      "state": 2,
+      "basis": "两身份实读 C03 六条件快照，覆盖不全原值 false，旧档恢复仍为否。保留原 true 契约缺口。",
       "checks": [
         "C03 invalid"
       ],
@@ -7550,6 +7550,7 @@
       "extendedScanProof": "fayo-1149-close-extended.json",
       "poolReceiptProof": "fayo-1149-pool-receipts.json",
       "poolsCoreProof": "fayo-1149-pools-core.json",
+      "remainingCondition": "需原批实评非空、原时点同版、条件5可用且全部必需输入齐全，核对 completeForScope=true。",
       "restoredMatchProof": "fayo-1149-restored-matches.json",
       "turnoverRosterProof": "fayo-1149-turnover-roster.json"
     },
@@ -10145,22 +10146,31 @@
     {
       "id": "R18",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号",
-      "rawPriceWindowProof": "fayo-1149-review-price-windows.json"
+      "state": 2,
+      "basis": "C38 双宽回查 694 条原档、17 个公开根，7 待收盘、10 缺首次原价。无观察结果不填零，暂不排名。断线清旧和恢复已核。",
+      "rawPriceWindowProof": "fayo-1149-review-price-windows.json",
+      "dailyRootProof": "fayo-1149-radar-daily-roots.json",
+      "remainingCondition": "需原交易日可核的次日价格与完整归属，另按原条件核验盘中通知回执。按原发现日逐笔核对结果和未判定原因。",
+      "reviewWindow": "首批七个原根最早 2026-12-23 15:10 后核对，非完整验收日期"
     },
     {
       "id": "R19",
       "signed": false,
       "state": 2,
-      "basis": "滚动转出待集成"
+      "basis": "双宽从 C38 原卡读取 000795 首次确认、原报价及接收时点，核对腾讯未复权 9.17 元与原根。次日尚未收盘，未产生收益。",
+      "dailyRootProof": "fayo-1149-radar-daily-roots.json",
+      "remainingCondition": "核同一原根次日原价、来源和复盘结果，禁止用后取价格覆盖首次确认或推断送达。",
+      "reviewWindow": "最早 2026-12-23 15:10 后核次日原价"
     },
     {
       "id": "R20",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号",
-      "rawPriceWindowProof": "fayo-1149-review-price-windows.json"
+      "state": 2,
+      "basis": "C38 双宽回查 694 条原档、17 个公开根，7 待收盘、10 缺首次原价。无观察结果不填零，暂不排名。断线清旧和恢复已核。",
+      "rawPriceWindowProof": "fayo-1149-review-price-windows.json",
+      "dailyRootProof": "fayo-1149-radar-daily-roots.json",
+      "remainingCondition": "需原交易日可核的次日价格与完整归属，另按原条件核验盘中通知回执。同源至少两个规则版本分列，每期各 8 个观察、3 个发现日和 80% 覆盖。",
+      "reviewWindow": "首批七个原根最早 2026-12-23 15:10 后核对，非完整验收日期"
     },
     {
       "id": "R21",
