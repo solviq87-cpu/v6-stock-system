@@ -95,6 +95,8 @@ export async function writeAccount(ctx, path, input, request) {
   const body = structuredClone(input);
   const readPath = accountReadbackRoute(path, body.action);
   if (!readPath || (path === paper && !['pool','pre'].includes(body.account))) throw Error('不支持此账户操作');
+  const mute=path===holdings&&body.action==='mute';
+  if(mute&&typeof body.muted!=='boolean')throw Error('静音状态须为布尔值');
   const owner = ctx.signal || ctx;
   const busy = pending.get(owner) || new Set();
   if (busy.has(path)) throw Error('正在核对账户变更，请勿重复操作');
@@ -120,6 +122,7 @@ export async function writeAccount(ctx, path, input, request) {
     editable(ctx);
     if (receipt && rejected(receipt, path === paper && body.action === 'toggle')) throw Error(receipt.error || receipt.message || '账户变更未完成');
     if (receipt?.ok !== true) throw Error('变更回执缺失，请重新读取账户核对，勿重复提交');
+    if(mute&&receipt.muted!==body.muted)throw Error('静音回执不符，请重新读取账户核对，勿重复提交');
     let data;
     try { data = await request(ctx, readPath); }
     catch { throw Error('已收到变更回执，但回读失败，请重新读取账户核对，勿重复提交'); }

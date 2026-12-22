@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-58.json': 'cb7693581c459bb1bd3390e4f5c428b172681941a5e111226c2fd4c3e8d1bacb',
     'fayo-1149-signoff-57.json': 'df034f4706400c522080dbb64a392537a4e1b4c0c6facffb931264308f10b364',
     'fayo-1149-signoff-56.json': 'ee2a6f3cf5ffb779f368ef92eeed9594f77c7c474650b9c24010ad547e2f7aa4',
     'fayo-1149-signoff-55.json': 'ecbd961fd4e26a37ac7a5a2351b3a0e59090b68a471a32dd6aff579f837f50a3',
@@ -5337,6 +5338,17 @@ def build():
     for item in result:
         if item['id'] in ('C07','C08','C09','UI12','FD103',*(f'FD{n}' for n in range(107,113))):
             item['declarationTermsProof']=terms_file
+    mute_file,mute94=receipt('holding-mute')
+    require(mute94['inputHash']==lookup['inputHash'] and mute94['code']=='600276' and mute94['cost']==45.17
+            and not mute94['notifications'] and mute94['rejected']==['string','missing']
+            and [(v['entry'],v['width'],v['muted']) for v in mute94['checks']]==
+                [(entry,width,muted) for entry,width in [('/',1440),('/m',390)] for muted in [True,False]]
+            and all(type(v['muted']) is bool and v['staleRejected'] and v['cards']==['C07','C08','C09']
+                    for v in mute94['checks']) and len({v['revision'] for v in mute94['checks']})==2,
+            '静音布尔回执或版本拒绝未核对')
+    for item in result:
+        if item['id'] in ('C07','C08','C09','FD113','UI12'):
+            item['holdingMuteProof']=mute_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

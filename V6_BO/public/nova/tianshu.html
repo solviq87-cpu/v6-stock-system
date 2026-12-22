@@ -1115,7 +1115,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
         <details class="fold">
           <summary>自动推送与例外 <span class="stamp ready" style="margin-left:8px">默认自动推送</span></summary>
           <div class="fold-body">
-          <p class="small muted" style="margin-bottom:12px">无需订阅：这只股出现异动、新入选机会池、证据分跃升或风险触发时，系统自动发飞书。你只需管例外——不想被打扰就静音，想盯紧就特别关注。</p>
+          <p class="small muted" style="margin-bottom:12px">静音仅暂停该股申报持仓提醒，特别关注用于自选监控。实际通知取决于通道设置和触发条件。</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn" id="muteThis">静音这只</button>
             <button class="btn" id="starThis">特别关注</button>
@@ -1232,7 +1232,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
         <div class="chain" id="sendChain">
           <div class="chain-step done" data-step="1"><div class="step-no">1</div><div><h4>系统盯盘中</h4><p>自动推送依照实际偏好及通道配置运行，以下为流程说明。</p></div></div>
           <div class="chain-step" data-step="2"><div class="step-no">2</div><div><h4>自动触发</h4><p>持仓异动、机会新入选 / 证据分跃升、竞价异动、风险触发命中即触发。</p></div></div>
-          <div class="chain-step" data-step="3"><div class="step-no">3</div><div><h4>去重 · 限流 · 合并</h4><p>质量闸门、同股冷却、每日上限与合并摘要先过一遍，静音的股票在此拦截（风险除外）。正式信号不设发送前预览确认。</p></div></div>
+          <div class="chain-step" data-step="3"><div class="step-no">3</div><div><h4>去重 · 限流 · 合并</h4><p>质量闸门、同股冷却、每日上限与合并摘要先过一遍，申报持仓静音与其他账户的风险通知独立。正式信号不设发送前预览确认。</p></div></div>
           <div class="chain-step" data-step="4"><div class="step-no">4</div><div><h4>入队发送</h4><p>串行队列、最小间隔 1.2 秒、队列上限 200；P0 风险通知可抢占普通回执。</p></div></div>
           <div class="chain-step" data-step="5"><div class="step-no">5</div><div><h4>回执确认</h4><p>平台受理 ≠ 送达 ≠ 已读：能证明到哪一步就标到哪一步。超时 / 断网属结果未知，先查幂等与日志，不盲目重发防重复。</p></div></div>
           <div class="chain-step" data-step="6"><div class="step-no">6</div><div><h4>失败重试</h4><p>只有明确未发送的失败才退避补发（原型示例 2 次，生产沿原规则）；结果未知不提供不受保护的立即重发。</p></div></div>
@@ -1262,8 +1262,9 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
         <article class="card" id="exceptionCard">
           <div class="card-head"><span class="card-title" style="font-size:16px">单只例外管理</span>
             <span class="stamp ready" id="excCount">2 只例外</span></div>
-          <p class="small muted" style="margin-bottom:10px">默认全部自动推送，只有例外需要你管：<b>静音</b>的股票普通信号不推（风险仍推）；<b>特别关注</b>的股票证据分小幅变化也推。滑动卡第三面也能直接设置。</p>
+          <p class="small muted" style="margin-bottom:10px"><b>静音</b>暂停该股的申报持仓提醒，包括手工巡检提醒。其他账户和通知规则独立。<b>特别关注</b>只调整自选监控。</p>
           <div class="list" id="exceptionList"></div>
+          <p id="muteStatus" role="status" class="small muted"></p>
           <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
             <select class="input" id="excStock" style="flex:1;min-width:150px" aria-label="选择要设例外的股票"></select>
             <button class="btn small" id="excMute">静音这只</button>
@@ -1319,6 +1320,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
         <div class="card-head"><span class="card-id p0">C08</span><span class="card-title">持仓资产簿</span>
           <span class="stamp warn">演示持仓</span></div>
         <p class="small muted" data-declaration-terms="08" hidden></p>
+        <p id="holdingMute08" class="small muted" hidden></p>
         <p class="small muted" role="status" id="riskReceipt08" hidden></p>
         <div style="overflow-x:auto">
         <table><thead><tr><th>持仓（演示）</th><th class="r">成本价</th><th class="r hide-m">选中价</th><th class="r">现价</th><th class="r">浮动盈亏</th><th>状态</th></tr></thead>
@@ -1343,6 +1345,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
             <dt>当前总仓位</dt><dd class="warn" id="riskExposure">—</dd>
           </dl>
         <p class="small muted" data-declaration-terms="09" hidden></p>
+        <p id="holdingMute09" class="small muted" hidden></p>
           <button class="btn primary" id="riskCheck" style="margin-top:14px">立即巡检并提醒</button>
           <p class="small muted" style="margin-top:10px" id="riskResult" role="status">巡检结果与检测中心联动；触发风险走飞书 P0 优先通道。</p>
           <div id="riskAlerts" style="margin-top:10px"></div>
@@ -2171,13 +2174,13 @@ window.TIANSHU_CLUES = [
       message: what + " 未接通：后端路径待与仓库核对（endpoints 未填），不回退演示数据" });
   }
   var sessionPromise=null,marginDisclosure,nativeMarket,marketEvidence,matchedCloseMarket,closeGapFacts,mountClosePool,mountFourteen;
-  var closeStock,receiptOk,watchContract,declarationTerms;
+  var closeStock,receiptOk,watchContract,declarationTerms,declaredBookForReview;
   var paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,projectSectorFlows,turnoverDetails;
   async function prepareMarket(){
     if(CFG.mode!=="live")return;
     // Pure projections from the original Nova product. No legacy controller or secondary poller.
     ({receiptOk}=await import("/nova/muse-wiring-state.mjs"));
-    ({declarationTerms}=await import("/nova/account-readout.mjs"));
+    ({declarationTerms,declaredBookForReview}=await import("/nova/account-readout.mjs"));
     watchContract=await import("/nova/account-write.mjs");
     closeStock=await import("/nova/stock-close-binding.mjs");
     paperBalances=(await import("/nova/paper-card-check.mjs")).balances;
@@ -3271,7 +3274,7 @@ window.TIANSHU_CLUES = [
             return {s:i,code:h.code,cost:num(h.cost),sel:num(h.sel)>0?num(h.sel):null,
               price:price,pct:price?num(h.pct):null,shares:num(h.shares),
               market:num(h.market),weight:num(h.weight),profitAmt:num(h.profitAmt),
-              floatPct:price?num(h.floatPct):null,locked:!!h.locked,muted:!!(h.muted||h.mute),
+              floatPct:price?num(h.floatPct):null,locked:!!h.locked,muted:typeof h.muted==="boolean"?h.muted:null,
               state:pending?(h.locked?"已锁仓 · ":"")+(price?"仅估值，风险待核对":"估值待核对"):h.locked?"已锁仓":(urgent.length?urgent[0].type:
                 (h.level==="danger"?"危险":h.level==="warn"?"警戒":"持有")),
               tag:pending?"amber":h.level==="danger"?"red":h.level==="warn"?"amber":"green",
@@ -3535,7 +3538,7 @@ window.TIANSHU_CLUES = [
         var a=d.investmentAssistant,q=a.quietHours||{};
         var muted={},watchView=r[2].status==="error"?null:projectWatches(r[2].data);
         if(r[1].status!=="error")arr(r[1].data.items||r[1].data.holdings).forEach(function(h){
-          if(h&&(h.muted||h.mute)){var i=regStock(h,"持仓");if(i>=0)muted[i]=true}});
+          if(h?.muted===true){var i=regStock(h,"持仓");if(i>=0)muted[i]=true}});
         var feishu=r[3].status!=="error"?r[3].data:null;
         return envelope({
           prefs:{on:a.enabled===true,
@@ -3764,7 +3767,7 @@ window.TIANSHU_CLUES = [
       }))return envelope(null,"error",{code:"UNCONFIRMED",message:"保存回执不一致，请重新读取后核对。"});
       return saved;
     },
-    setException: function(index, kind, on){
+    setException: function(index, kind, on, revision){
       if (CFG.mode !== "live") {
         var bag = kind === "mute" ? MOCK.muted : MOCK.starred;
         var other = kind === "mute" ? MOCK.starred : MOCK.muted;
@@ -3774,9 +3777,20 @@ window.TIANSHU_CLUES = [
       var st=LIVE_STOCKS[index];
       if(!st)return Promise.resolve(envelope(null,"error",
         {code:"NOT_FOUND",message:"该股不在 live 注册表，无法设置例外"}));
-      if(kind==="mute") /* 单只静音：持仓静音语义（面板照看、手机不提醒；非持仓后端如实拒绝） */
-        return livePost(CFG.endpoints.holdings,{action:"mute",code:st.code,muted:!!on},
-          "setException(mute)");
+      if(kind==="mute"){
+        if(typeof on!=="boolean"||!revision)return Promise.resolve(envelope(null,"error",{code:"UNCONFIRMED",message:"静音设置待核验"}));
+        var ctx=Object.create(watchContext,{declarationRevision:{value:revision}}),book;
+        pendingReads.clear();
+        return watchContract.writeAccount(ctx,CFG.endpoints.holdings,{action:"mute",code:st.code,muted:!!on},
+          async function(_,path){
+            book=await sessionRequest(path,{method:"GET"});
+            declaredBookForReview(book);
+            if(!/^[a-f0-9]{64}$/.test(book.declarationRevision||""))throw Error("资产簿版本待核验");
+            return book;
+          }).then(function(receipt){
+            return envelope({muted:receipt.muted,revision:book.declarationRevision},"ok");
+          }).catch(function(){return envelope(null,"error",{code:"UNCONFIRMED",message:"静音状态待核验，请刷新页面重新读取，勿重复提交"})});
+      }
       /* 特别关注：自选监控语义（fast-stock-watch，上限 20 只，可带价格条件，edit 权限）；
          opportunity-radar receiver focus[] 仅雷达接收关注标记，不作推送关注用。 */
       return changeWatch({code:st.code,enabled:!!on});
@@ -4647,6 +4661,15 @@ var logs = bootData(boot.pushLog, {}).logs || [];
 var _pp = bootData(boot.pushPrefs, {});
 var pushPrefs = _pp.prefs || (TIANSHU_CONFIG.mode==="live"?{}:{ on: true, level: "只推重要", quiet: "夜间静默（22:00–08:00）", cap: 40, digest: "5 分钟内同类合并一条", channel: "私密通道（默认）" });
 var mutedStocks = _pp.muted || {}, starredStocks = _pp.starred || {};
+var muteRevision=null,muteBusy=false;
+if(isLive()){
+  var declaration=bootData(boot.holdings,{}).raw;
+  mutedStocks={};
+  if(/^[a-f0-9]{64}$/.test(declaration?.declarationRevision||"")&&HOLDINGS.every(h=>typeof h.muted==="boolean")){
+    muteRevision=declaration.declarationRevision;
+    HOLDINGS.forEach(function(h){if(h.muted)mutedStocks[h.s]=true});
+  }
+}
 var DETECTS = bootData(boot.diagnostics, {}).detects || [];
 var devices = bootData(boot.auth, {}).devices || [];
 var bootError = [boot.opportunities, boot.holdings, boot.risk, boot.review,
@@ -5061,7 +5084,8 @@ function applyQuoteData(data){
   if(isLive()){
     if(data.raw?.sessionRole!=="edit"){showHoldingCheck("");showDeclarationTerms("")}
     if(data.raw?.sessionRole!=="edit"&&_mkt.raw?.sessionRole!==data.raw?.sessionRole){resetReads(["C24","C26"]);SIM=null;renderPaperSummary(null);
-      RISK=null;_risk={};HOLDINGS=[];
+      RISK=null;_risk={};HOLDINGS=[];muteRevision=null;mutedStocks={};
+      $("#muteStatus").textContent="";$("#exceptionList").textContent="";renderMutedHoldings();
       for(const id of ["holdingRows","homeHoldings","riskAlerts","riskResult","riskCapital","riskSingleCap","riskTotalCap","riskExposure"])$("#"+id).textContent="";
     }
     if(_mkt.raw?.closeScan?.snapshotId!==data.raw?.closeScan?.snapshotId||_mkt.raw?.sessionRole!==data.raw?.sessionRole)resetReads(["C17","C20","C26","C29"]);
@@ -5195,7 +5219,7 @@ document.addEventListener("visibilitychange",function(){
 
    
  
-function muteLabel(si){return mutedStocks[si]?"已静音 · 取消":"静音这只"}
+function muteLabel(si){if(isLive()&&!muteRevision)return "静音待核";return mutedStocks[si]?"已静音 · 取消":"静音这只"}
 function starLabel(si){return starredStocks[si]?"★ 特别关注中":"特别关注"}
 function syncPushButtons(){
   $$("[data-mute]").forEach(function(b){
@@ -5218,12 +5242,37 @@ function syncPushButtons(){
   if(typeof renderExceptions==="function")renderExceptions();
 }
 async function toggleMute(si){
+  if(isLive()){
+    if(muteBusy)return;
+    if(!editorMenu()||!muteRevision){toast("请以编辑身份刷新申报资产簿");return}
+    var row=HOLDINGS.find(h=>h.code===STOCKS[si]?.code);
+    if(!row){toast("仅能调整已申报持仓的提醒");return}
+    muteBusy=true;
+    var status=$("#muteStatus");
+    status.textContent="正在核对申报持仓提醒…";
+    try{
+      var answer=await TianShuAPI.setException(si,"mute",!row.muted,muteRevision);
+      if(!editorMenu()){status.textContent="";return}
+      if(answer.status==="error"){
+        muteRevision=null;mutedStocks={};
+        HOLDINGS.forEach(h=>h.muted=null);
+        status.textContent=answer.error.message;
+      }else{
+        muteRevision=answer.data.revision;
+        row.muted=answer.data.muted;
+        if(row.muted)mutedStocks[si]=true;else delete mutedStocks[si];
+        status.textContent=row.code+(row.muted?" 已暂停申报持仓提醒":" 已取消静音，仍受通知规则限制");
+      }
+      syncPushButtons();renderMutedHoldings();toast(status.textContent);
+    }finally{muteBusy=false}
+    return;
+  }
   var on=!mutedStocks[si];
   var env=await TianShuAPI.setException(si,"mute",on);
   if(env.status==="error"){toast(env.error.message);return}
   if(on){mutedStocks[si]=true;if(!isLive())delete starredStocks[si];
-    toast(STOCKS[si].name+" 已静音：普通信号不再推送，风险触发仍会发"+(TIANSHU_CONFIG.mode==="live"?"":"（模拟）"))}
-  else{delete mutedStocks[si];toast(STOCKS[si].name+" 已取消静音，恢复自动推送"+(TIANSHU_CONFIG.mode==="live"?"":"（模拟）"))}
+    toast(STOCKS[si].name+" 已静音（模拟）")}
+  else{delete mutedStocks[si];toast(STOCKS[si].name+" 已取消静音（模拟）")}
   syncPushButtons();
 }
 async function toggleStar(si){
@@ -5772,7 +5821,7 @@ $("#starThis").addEventListener("click",function(){toggleStar(STOCKS.indexOf(cur
 
 /* ---------- 飞书：自动推送偏好 / 例外 / 记录 ---------- */
 $("#excStock").innerHTML=STOCKS.map(function(s,i){
-return "<option value='"+i+"'>"+s.name+" "+s.code+"</option>";
+return "<option value='"+i+"'>"+esc(s.name)+" "+s.code+"</option>";
 }).join("");
 function renderExceptions(){
   var rows=[];
@@ -5785,13 +5834,13 @@ function renderExceptions(){
   });
   Object.keys(mutedStocks).forEach(function(k){
     var st=STOCKS[k];if(!st)return;
-    rows.push("<div class='list-item'><span class='dot unk'></span><div style='flex:1'><b>"+st.name+
+    rows.push("<div class='list-item'><span class='dot unk'></span><div style='flex:1'><b>"+esc(st.name)+
       "</b> <span class='muted num'>"+st.code+"</span> <span class='tag red'>已静音</span>"+
-      "<div class='small muted'>普通信号不推，风险触发仍发</div></div>"+
+      "<div class='small muted'>申报持仓提醒已暂停，其他账户独立</div></div>"+
       "<button class='btn small' data-exc-remove='mute:"+k+"'>取消</button></div>");
   });
   $("#exceptionList").innerHTML=rows.join("")||
-    "<p class='small muted' style='padding:6px 2px'>暂无例外：全部股票按默认规则自动推送。</p>";
+    "<p class='small muted' style='padding:6px 2px'>暂无已核对的例外。</p>";
   $("#excCount").textContent=rows.length+" 只例外";
 }
 renderExceptions();
@@ -6093,6 +6142,14 @@ $("#homeHoldings").innerHTML=HOLDINGS.length?HOLDINGS.map(function(h){
   });
 }).join(""):"<div class='state-box'>持仓为空或未接通：暂无数据，不以演示持仓填充。</div>";
 fitAllTracks();
+function renderMutedHoldings(){
+  var text=HOLDINGS.map(h=>h.code+" "+(h.muted===true?"已暂停申报持仓提醒":h.muted===false?"未单独静音":"静音待核")).join(" · ");
+  for(const id of ["08","09"]){
+    var target=$("#holdingMute"+id);
+    target.textContent=text;target.hidden=!text;
+  }
+}
+if(isLive()&&editorMenu())renderMutedHoldings();
 function showDeclarationTerms(line){
   document.querySelectorAll("[data-declaration-terms]").forEach(function(node){
     node.textContent=line;node.hidden=!line;
