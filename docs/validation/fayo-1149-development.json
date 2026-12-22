@@ -1,7 +1,7 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 945,
+  "signed": 948,
   "total": 1229,
   "signoffBatches": {
     "fayo-1149-signoff-90.json": "69bb3036a176dbaa3ca11801696c8d6c6bfd004c3f39613f95a15004517d8e66",
@@ -21,6 +21,8 @@
     "fayo-1149-signoff-105.json": "1ba6e529751c9203ce9068981d97f16f1c92d293c0738da2f98244cac549f37b",
     "fayo-1149-signoff-106.json": "13b4d0858432d715f11c514128bd235a81d2dd0cd375a76975da6631fd1a6480",
     "fayo-1149-signoff-107.json": "2e536ed2d42e070ac0fddbd5f1c6e3fc902db300996bc9d035efd0ae2dcc9de0",
+    "fayo-1149-signoff-108.json": "96d9c652094358411470b90ab175811305d9dbe01a1e079c653cbcdcb2460bb9",
+    "fayo-1149-signoff-109.json": "6d78debb2846c247bb9f81de23b8d117950268bc5f1a1e2fa8b2127474256105",
     "fayo-1149-signoff-91.json": "001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17",
     "fayo-1149-signoff-87.json": "a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245",
     "fayo-1149-signoff-86.json": "8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b",
@@ -110,9 +112,9 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 945,
-    "候选完成": 46,
-    "已完成开发、等待集成": 120,
+    "正式签收": 948,
+    "候选完成": 44,
+    "已完成开发、等待集成": 119,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 68,
     "外部条件阻断": 42
@@ -139,8 +141,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 991,
-    "已完成开发、等待集成": 120,
+    "已完成开发及验证": 992,
+    "已完成开发、等待集成": 119,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 68,
     "外部条件阻断": 42
@@ -327,8 +329,7 @@
         "POOL22",
         "MD30",
         "SYS42",
-        "EV04",
-        "FLOW03"
+        "EV04"
       ],
       "development": [
         "FD116",
@@ -679,7 +680,7 @@
       ]
     }
   },
-  "candidateVerified": 46,
+  "candidateVerified": 44,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -8773,11 +8774,13 @@
     },
     {
       "id": "RT010",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
       "state": 1,
-      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
+      "basis": "原决策页路由按角色读取，历史查询拒绝匿名和查看。非法日期、缺代码、重复参数与错误方法隔离。1440、390 实点复盘页分别查 600884 未预筛及 000837 入池，两次断线均清除旧值，重试回到同一冻结凭据，原流水未变。",
+      "frozenStageProof": "fayo-1149-frozen-stage-route.json",
+      "signoff": "fayo-1149-signoff-109.json"
     },
     {
       "id": "RT011",
@@ -11172,13 +11175,14 @@
     },
     {
       "id": "SYS21",
-      "signed": false,
+      "signed": true,
       "references": [
         "架构12"
       ],
       "proof": "fayo-1149-notification-restore.json",
       "state": 1,
-      "basis": "隔离设备配对产生四条真实未外发流水。定时加密、空目录恢复并重启，双宽读回，四组原件摘要和发生序号一致，重复归档新增零。助理派发索引为空，不外推实际送达或非空派发键。"
+      "basis": "隔离设备配对产生四条真实未外发流水。轮换加密备份，空目录恢复、重启后 390 和 1440 原页各读回四条。逐条校验原件摘要及发生序号，四键不重复，恢复前、恢复后、重复采集后三组键完全一致，链头未变且新增零。",
+      "signoff": "fayo-1149-signoff-108.json"
     },
     {
       "id": "SYS22",
@@ -11382,7 +11386,8 @@
       "id": "SYS41",
       "signed": false,
       "state": 2,
-      "basis": "原台账留证（待集成复核） · def154green 原模拟账本两类集中度情景与凭据校验，def155log 390/1440 C09 两账户空仓、组合未知。"
+      "basis": "C09 已接同账估值最大单股和原文时点，隔离模拟持仓 603228 双宽核对原文。缺盘中非零估值、避险权重来源及公告联动。",
+      "linkProof": "fayo-1149-risk-links.json"
     },
     {
       "id": "SYS42",
@@ -12077,16 +12082,18 @@
     },
     {
       "id": "FLOW03",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-pool-workspaces.json",
-      "state": 2,
-      "basis": "688049 收盘判断与两池同批同凭证。原发布编号、归档摘要及重启已做工程核验，仍需自然盘中冻结原件",
+      "state": 1,
+      "basis": "14:40:11 原盘中候选池 5582 行。000837 首选分支 60 分、门槛 58，原规则允许缺多日资金，兜底未触发。复盘原入口双宽从同版扫描定位 published 名单、策略、规则、输入、信号及冻结哈希，和未入预筛的 600884 区分。",
       "historicalDecisionToPool": [
         "fayo-1149-scan-reasons.json",
         "fayo-1149-pool-order.json"
       ],
       "engineeringPublication": "fayo-1149-match-publication.json",
-      "historicalChainProof": "fayo-1149-scan-detail-chain.json"
+      "historicalChainProof": "fayo-1149-scan-detail-chain.json",
+      "frozenStageProof": "fayo-1149-frozen-stage-route.json",
+      "signoff": "fayo-1149-signoff-109.json"
     },
     {
       "id": "FLOW04",

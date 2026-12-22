@@ -1,6 +1,6 @@
 import {holdingNewsReceipt} from './news-risk-receipt.mjs';
 import {h,button,format,money,dateTime,updateReadout} from './ui.js';
-import {riskAssetComposition,riskAssessmentReadout,riskEquityChartRuns} from './account-readout.mjs';
+import {riskHoldingConcentration,riskAssetComposition,riskAssessmentReadout,riskEquityChartRuns} from './account-readout.mjs';
 import {channelStatusFor,channelFlag,watchChannelStatus} from './push-log-readout.mjs';
 import {validateRiskRead,createRiskReceiptTracker,remainingRiskViewMs,riskViewMatches,createRiskScope,boundRiskResearch,watchRiskVisibility,boundRiskAlerts,matchesRiskUpdate,buildRiskAlertMutation,createRiskMutationGate,projectRiskNotificationHistory,riskMissingFields,riskSummaryCount} from './risk-workbench-read-scope.mjs';
 const monotonicNow=()=>globalThis.performance.now();
@@ -202,11 +202,16 @@ export function createRiskSummary(ctx,{title='需要处理的风险',code=null,a
 
 function riskCompositionView(report){
  const r=riskAssetComposition(report);
+ const largest=riskHoldingConcentration(report);
  if(!r)return note('资产结构待核验：缺少同账户、同阶段的完整估值或现金对账；不按部分持仓估算占比。');
  return h('section',{class:'fy-risk-asset-composition','aria-label':'本账户已核验权益结构'},
   h('h3',{},'本账户权益结构'),h('p',{class:'fy-muted'},'权威现金与完整持仓市值；可用资金另列，冻结资金不是第三份资产。'),
   r.cashPct===null?note('原权益为零，无有效占比分母。'):h('div',{class:'fy-risk-composition-track','aria-hidden':'true'},h('i',{'data-asset-part':'cash',style:'width:'+r.cashPct.toFixed(4)+'%'}),h('i',{'data-asset-part':'market',style:'width:'+r.marketPct.toFixed(4)+'%'})),
   h('div',{class:'fy-grid two'},metric('权威现金',yuan(r.cash),r.cashPct===null?'占比不适用':percent(r.cashPct)),metric('已核验持仓市值',yuan(r.marketValue),r.marketPct===null?'占比不适用':percent(r.marketPct))),
+  largest?metric('最大单股占权益 · '+largest.code,percent(largest.pct),
+   '估值时点 '+dateTime(report.generatedAt)+' · '+(largest.links?
+    '关联原文 '+largest.links+' 条，最近归档 '+dateTime(largest.lastKnownAt)+'，仅供核对':'未取得关联原文，风险未判定')):
+   r.positions?note('单股集中度待核验。'):null,
   note('估值持仓 '+r.positions+' 个；不含手工申报或其他账户。'));
 }
 function riskAssessmentView(report){

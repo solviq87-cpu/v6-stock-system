@@ -45,6 +45,8 @@ SIGNOFFS = {
     'fayo-1149-signoff-105.json': '1ba6e529751c9203ce9068981d97f16f1c92d293c0738da2f98244cac549f37b',
     'fayo-1149-signoff-106.json': '13b4d0858432d715f11c514128bd235a81d2dd0cd375a76975da6631fd1a6480',
     'fayo-1149-signoff-107.json': '2e536ed2d42e070ac0fddbd5f1c6e3fc902db300996bc9d035efd0ae2dcc9de0',
+    'fayo-1149-signoff-108.json': '96d9c652094358411470b90ab175811305d9dbe01a1e079c653cbcdcb2460bb9',
+    'fayo-1149-signoff-109.json': '6d78debb2846c247bb9f81de23b8d117950268bc5f1a1e2fa8b2127474256105',
     'fayo-1149-signoff-91.json': '001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17',
     'fayo-1149-signoff-87.json': 'a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245',
     'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
@@ -4932,6 +4934,24 @@ def build():
     for entry in result:
         if entry['id']=='SYS03':
             entry.update(state=1,basis=batch106['items'][0]['finding'],identityProof=identity_file)
+    stage_file,stage176=receipt('frozen-stage-route')
+    _,batch109=receipt('signoff-109')
+    sel176=stage176['selection']
+    require(stage176['day']=='2026-12-22' and stage176['received']==5582 and stage176['notifications']==0
+            and stage176['anonymousAndViewerDenied'] and stage176['unchanged']
+            and stage176['method']==405 and stage176['selectors']==400
+            and sel176['signalId']=='965063c8efbf8d2bf280845260fb5905f7fc9ec7ab2e6075b6232dff1335f7de'
+            and sel176['quoteAt']<=sel176['receivedAt']<=sel176['evaluatedAt']<=stage176['finishedAt']<=stage176['capturedAt']<=stage176['recordedAt']
+            and sel176['score']==60 and sel176['threshold']==58 and sel176['missingMultiDayAllowed']
+            and sel176['fallback'] is sel176['canTrade'] is sel176['canNotify'] is False
+            and [v['width'] for v in stage176['views']]==[1440,390]
+            and all(v['disconnectCleared'] and v['recovered'] and [(r['code'],r['stage']) for r in v['rows']]==
+                     [('600884','not-prescreened'),('000837','published')] for v in stage176['views']),
+            '历史策略判断、入池阶段或断线恢复证据不一致')
+    for entry in result:
+        if entry['id']=='FLOW03':
+            require(entry['state']==2,'入池集成前状态不符')
+            entry['state']=1
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())
@@ -6804,6 +6824,20 @@ def build():
     for entry in result:
         if entry['id']=='SYS17':
             entry.update(basis=batch107['items'][0]['finding'],capacityProof=cap_file)
+    _,batch108=receipt('signoff-108')
+    for entry in result:
+        if entry['id']=='SYS21':
+            entry.update(basis=batch108['items'][0]['finding'])
+    risk_link_file,risk176=receipt('risk-links')
+    require(risk176['symbol']=='603228' and risk176['unchangedJournal'] and risk176['notifications']==0
+            and risk176['anonymousAndViewerDenied'] and risk176['separateAccountAndCode']
+            and [v['width'] for v in risk176['screens']]==[1440,390] and all(v['rows'] for v in risk176['screens']),
+            '持仓原文凭据或隔离失效')
+    for entry in result:
+        if entry['id'] in ('RT010','FLOW03'):
+            entry.update(frozenStageProof=stage_file,basis=next(x['finding'] for x in batch109['items'] if x['id']==entry['id']))
+        if entry['id']=='SYS41':
+            entry.update(linkProof=risk_link_file,basis='C09 已接同账估值最大单股和原文时点，隔离模拟持仓 603228 双宽核对原文。缺盘中非零估值、避险权重来源及公告联动。')
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {

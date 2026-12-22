@@ -476,6 +476,43 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
  }
  return result;
 }
+// Editor-only historical projection. Do not reconstruct the scoring rule using
+// today's thresholds, or infer a strategy hit from a published pool membership.
+function frozenSelection(event,code,day){
+ const d=event.data,context=d.sourceContext,archive=context.scanStages;
+ const rows=Array.isArray(d.rows)?d.rows.filter(r=>r?.code===code):[];
+ const row=rows[0],raw=row?.raw;
+ if(rows.length!==1||row.status!=='selected'||row.sourceDay!==day||d.sourceDay!==day||
+    raw?.code!==code||!hash(context.snapshotVersion)||context.snapshotVersion!==archive.snapshotVersion||
+    !clock(context.finishedAt)||context.finishedAt<archive.finishedAt||context.finishedAt>d.capturedAt||
+    context.receivedAt!==archive.receivedAt||
+    !clock(raw.quoteAt)||aShareCalendarDate(raw.quoteAt)!==day||!clock(raw.receivedAt)||
+    raw.quoteAt>raw.receivedAt||raw.receivedAt>context.receivedAt||!clock(d.capturedAt)||
+    d.capturedAt<archive.finishedAt||d.capturedAt>event.recordedAt||
+    typeof raw.quoteSource!=='string'||!raw.quoteSource||!Number.isFinite(raw.price)||raw.price<=0||
+    typeof d.strategyVersion!=='string'||!d.strategyVersion||!hash(d.ruleFingerprint)||
+    row.inputHash!==store.digest(semanticRow(raw))||
+    row.signalId!==store.digest([d.producer,day,code,d.strategyVersion,row.inputHash]))return null;
+ const unique=(rows,key,value)=>{
+  const matches=Array.isArray(rows)?rows.filter(r=>r?.[key]===value):[];
+  return matches.length===1?matches[0]:null;
+ };
+ const input=unique(raw.conditionInputs,'producer','rebuildPool.selection');
+ const score=unique(raw.conditionEvidence,'id','rebuildPool.selection:score');
+ const funding=unique(raw.conditionEvidence,'id','rebuildPool.selection:funding-branch');
+ if(!input?.values||!clock(input.evaluatedAt)||input.evaluatedAt<context.receivedAt||
+    input.evaluatedAt>archive.finishedAt||!Number.isFinite(score?.value)||score.value!==input.values.score||
+    !Number.isFinite(score.threshold)||score.operator!=='>='||funding?.operator!=='==='||
+    ![0,1].includes(funding.value)||funding.threshold!==1||
+    [score,funding].some(c=>c.source!=='server.js#rebuildPool.selection'||c.updatedAt!==input.evaluatedAt))return null;
+ return {signalId:row.signalId,inputHash:row.inputHash,snapshotVersion:context.snapshotVersion,
+  strategyVersion:d.strategyVersion,ruleFingerprint:d.ruleFingerprint,quoteAt:raw.quoteAt,quoteSource:raw.quoteSource,
+  receivedAt:raw.receivedAt,price:raw.price,evaluatedAt:input.evaluatedAt,score:score.value,threshold:score.threshold,
+  fundingGate:funding.value,missingMultiDayAllowed:input.values.missingMultiDayAllowed===true,
+  fallback:unique(raw.conditionInputs,'producer','rebuildPool.fallback-context')?.values?.fallbackTriggered??null,
+  canTrade:false,canNotify:false};
+}
+
 // Historical scanCode readback: the in-memory latest stages die with the
 // process, but each candidate-pool freeze already carries the full grouped
 // archive in its sourceContext. Read the LATEST candidate-pool freeze for
@@ -496,6 +533,7 @@ function readFrozenScanStage({root,day,code,now=Date.now()}={}){
  const latest=freezes.at(-1),archive=latest.data.sourceContext?.scanStages??null;
  const found=require('./candidate-scan-coverage').lookupScanStage(archive,code,{day});
  return {...base,stage:found.stage,status:found.status,reason:found.reason,
+  ...(found.status==='valid'&&found.stage==='published'?{selection:frozenSelection(latest,code,day)}:{}),
   finishedAt:typeof archive?.finishedAt==='number'?archive.finishedAt:
    typeof latest.data.sourceContext?.finishedAt==='number'?latest.data.sourceContext.finishedAt:null,
   capturedAt:latest.data.capturedAt??null,stagesHash:found.stagesHash,freezeHash:latest.hash,

@@ -60,6 +60,22 @@ export function producerWindowReadout(row,task){
   missing};
 }
 
+function selectionText(value){
+ if(value.stage!=='published')return '';
+ const s=value.selection;
+ if(!s||![s.signalId,s.inputHash,s.snapshotVersion,s.ruleFingerprint].every(digest)||
+    ![s.quoteAt,s.receivedAt,s.evaluatedAt].every(count)||!s.quoteAt||s.quoteAt>s.receivedAt||
+    s.receivedAt>s.evaluatedAt||s.evaluatedAt>value.finishedAt||s.canTrade!==false||s.canNotify!==false||
+    ![s.score,s.threshold,s.price].every(Number.isFinite)||s.price<=0||![0,1].includes(s.fundingGate)||
+    typeof s.quoteSource!=='string'||!s.quoteSource||typeof s.strategyVersion!=='string'||!s.strategyVersion)
+  return ' 入池条件凭证不足。';
+ return ' 历史入池核对，非即时确认。原报价 '+s.quoteSource+' '+s.price+' 元（'+dateTime(s.quoteAt)+'），接收 '+dateTime(s.receivedAt)+
+  ' · 首选分支 '+dateTime(s.evaluatedAt)+' 评分 '+s.score+'，门槛 ≥ '+s.threshold+
+  ' · 资金分支 '+(s.fundingGate?'通过':'未通过')+(s.missingMultiDayAllowed?'（原规则允许缺多日资金，不代表资金流入）':'')+
+  ' · 兜底分支'+(s.fallback===true?'触发':s.fallback===false?'未触发':'未知')+
+  ' · 扫描版本 '+s.snapshotVersion+' · 策略版本 '+s.strategyVersion+' · 规则指纹 '+s.ruleFingerprint+
+  ' · 入池信号 '+s.signalId+' · 输入摘要 '+s.inputHash+'。仅列原档可核条件，不代表全市场覆盖完整。';
+}
 export function frozenScanText(value,code,date,now=Date.now()){
  const unknown='原扫描阶段待核对，不能推断未命中。';
  if(!day(date)||!/^\d{6}$/.test(code)||value?.ok!==true||value.source!=='frozen-candidate-pool-archive'||
@@ -72,7 +88,7 @@ export function frozenScanText(value,code,date,now=Date.now()){
     !Number.isSafeInteger(value.capturedAt)||value.capturedAt<=0||value.capturedAt>now||
     !Number.isSafeInteger(value.finishedAt)||value.finishedAt<=0||value.finishedAt>value.capturedAt)return label+unknown;
  return label+SCAN_STAGE_LABELS[value.stage]+' · 扫描完成 '+dateTime(value.finishedAt)+' · 冻结 '+dateTime(value.capturedAt)+
-  ' · 阶段凭据 '+value.stagesHash+' · 冻结凭据 '+value.freezeHash+'。阶段不证明具体拒绝原因或通知送达。';
+  ' · 阶段凭据 '+value.stagesHash+' · 冻结凭据 '+value.freezeHash+'。阶段不证明具体拒绝原因或通知送达。'+selectionText(value);
 }
 
 export function createProducerReviewReadout(ctx){

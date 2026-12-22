@@ -1,5 +1,7 @@
 // Read-only presentation of existing account responses. No writes, no derived
 // trading authority, and no replacement of missing accounting data with zero.
+import {concentration} from './takeover-04.mjs';
+import {holdingNewsReceipt} from './news-risk-receipt.mjs';
 import {pushLogTimestamp} from './push-log-readout.mjs';
 const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 // Display the original reconciliation verdict, never infer execution permission
@@ -168,6 +170,35 @@ const visualNumber=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
 function riskVisualScope(report){
  return report?.protocol==='fayo-risk-workbench-v1'&&report.readOnly===true&&report.canTrade===false&&report.writesAccount===false&&
  ['pool','pre'].includes(report.account?.id)&&visualHash(report.accountEpoch)&&visualTime(report.generatedAt);
+}
+// Same snapshot and denominator as the cash/market breakdown. Never infer
+// a hedge allocation from uninvested cash or a news verdict from a mention.
+export function riskHoldingConcentration(report){
+ const r=riskAssetComposition(report),positions=report?.equity?.positions;
+ if(!r?.positions||!Array.isArray(positions)||positions.length!==r.positions)return null;
+ const seen=new Set(),rows=[];
+ let total=0;
+ for(const p of positions){
+  const q=p?.quote;
+  if(typeof p?.symbol!=='string'||seen.has(p.symbol)||p.evidenceStatus!=='available'||
+   !Number.isSafeInteger(p.quantity)||p.quantity<=0||!visualNumber(p.price)||!visualNumber(p.marketValue)||
+   Math.abs(p.price*p.quantity-p.marketValue)>.005001||q?.quoteStatus!=='recent-unverified'||
+   !q.quoteSource||q.observedPrice!==p.price||q.missingReason!==null||!visualTime(q.quoteAt)||
+   q.quoteAt>report.generatedAt||report.generatedAt-q.quoteAt>15000)return null;
+  seen.add(p.symbol);
+  rows.push({code:p.symbol,qty:p.quantity,price:p.price});
+  total+=p.marketValue;
+ }
+ const result=concentration(rows,r.equity);
+ if(Math.abs(total-r.marketValue)>.005001||result.kind!=='calculated')return null;
+ const {code,pct}=result.maxSingle;
+ const events=new Map();
+ for(const row of Array.isArray(report.risks)?report.risks:[]){
+  if(typeof row?.rootCauseId!=='string'||!holdingNewsReceipt(row,report))continue;
+  const ref=row.references;
+  if(ref.holdingSymbols.includes(code))events.set(ref.eventHash,ref.recordedAt);
+ }
+ return {code,pct,links:events.size,lastKnownAt:events.size?Math.max(...events.values()):null};
 }
 export function riskAssetComposition(report){
  const e=report?.equity,c=e?.coverage;

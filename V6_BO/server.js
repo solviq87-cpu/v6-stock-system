@@ -31188,6 +31188,14 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   }
   if (p === '/api/decision-center' && req.method === 'GET') {
     res.setHeader('Cache-Control','no-store');
+    // Never answer an incomplete historical lookup with the current board.
+    const selectors=u.searchParams;
+    if((selectors.has('scanDay')&&!selectors.has('scanCode'))||
+       [...selectors.keys()].some(k=>!['scanDay','scanCode','token','_'].includes(k))||
+       selectors.getAll('token').length>1||selectors.getAll('_').length>1){
+      res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'扫描查询参数不完整或不受支持'}));
+    }
     if(u.searchParams.has('scanCode')){
       if(!requireEditor(res,req.__tok,req))return;
       const code=u.searchParams.get('scanCode');
