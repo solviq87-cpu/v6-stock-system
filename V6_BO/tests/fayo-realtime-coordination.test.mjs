@@ -576,3 +576,17 @@ test('offline or slow stream does not prevent startup and a closed session canno
   assert.equal(c.timers.size,0);
  }
 });
+
+test('late fast replies cannot replace newer sampler rounds or full reads',async()=>{
+ for(const [servedAt,checkedAt] of [[999,999],[1003,998],[1003,1004],[1003,999.5]]){
+  const f=fastFixture();
+  const prior={servedAt:1001,fastStockMoves:{checkedAt:999}};
+  f.s.fastFrame=prior;f.s.state.now=1002;f.s.state.fastStockMoves={checkedAt:1000};
+  const pending=f.api.refreshAutomatically();
+  f.work.resolve({schemaVersion:1,servedAt,fastStockMoves:{checkedAt}});
+  await pending;
+  assert.equal(f.s.fastFrame,prior);
+  assert.equal(f.notified.length,0);
+  assert.deepEqual(f.reads,['full']);
+ }
+});

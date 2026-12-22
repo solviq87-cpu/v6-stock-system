@@ -701,7 +701,14 @@ async function refreshAutomatically() {
   if(!active())return;
   const frame=await api('/api/fast-stock-moves',{signal:request.controller.signal,timeoutMs:4000});
   if(!active())return;
-  if(frame.schemaVersion!==1||!Number.isFinite(frame.servedAt)){cancelFastRead();return refresh(false);}
+  // A newer HTTP response may still contain an older completed sampler round.
+  const checked=frame?.fastStockMoves?.checkedAt;
+  const previous=Math.max(state?.fastStockMoves?.checkedAt??0,fastFrame?.fastStockMoves?.checkedAt??0);
+  if(frame?.schemaVersion!==1||!Number.isSafeInteger(frame.servedAt)||frame.servedAt<=0||
+     frame.servedAt<Math.max(state?.now??0,fastFrame?.servedAt??0)||
+     (checked!=null&&(!Number.isSafeInteger(checked)||checked<=0||checked>frame.servedAt||checked<previous))){
+   cancelFastRead();return refresh(false);
+  }
   fastReadMonotonic=performance.now();
   fastFrame={...frame,readAt:Date.now(),readMs:fastReadMonotonic-started};
   publishReadListeners(fastMoveListeners,[],{active,report:reportReadFailure('fast moves')});

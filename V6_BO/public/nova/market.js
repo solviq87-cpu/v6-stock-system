@@ -1003,21 +1003,26 @@ export function renderEvidence(data,ctx,depth=0) {
 }
 const seconds=ms=>Number.isFinite(ms)?format(ms/1000,1)+' 秒':'待核验';
 const fastPhase=phase=>({'auction-revocable':'竞价初段','auction-fixed':'竞价后段',morning:'上午',afternoon:'下午'})[phase]||phase;
-function fastMoveDeadline(data){
- if(!Number.isSafeInteger(data?.checkedAt)||data.checkedAt<=0)return null;
- let at=data.checkedAt;
- for(const row of data.items||[]){
-  if(!Number.isSafeInteger(row?.quoteAt)||row.quoteAt<=0||row.quoteAt>data.checkedAt)return null;
-  at=Math.min(at,row.quoteAt);
+// A monitor round and its individual quotes do not expire together.
+// The timer is display-only. Never refresh the supplier's timestamp.
+export function fastObservationWindow(data,now){
+ const checked=data?.checkedAt;
+ if(!Number.isSafeInteger(checked)||checked<=0||checked>now||now-checked>15000)
+  return {current:false,deadlines:[],fresh:()=>false};
+ const valid=row=>Number.isSafeInteger(row?.quoteAt)&&row.quoteAt>0&&row.quoteAt<=checked;
+ const times=[checked];
+ for(const rows of [data.items,data.recentItems]){
+  if(Array.isArray(rows))for(const row of rows)if(valid(row))times.push(row.quoteAt);
  }
- return at+15001;
+ return {current:true,deadlines:times.map(t=>t+15001).filter(t=>t>now),
+  fresh:row=>valid(row)&&now-row.quoteAt<=15000};
 }
 export function fastMovesPanel(state,ctx,auctionOnly,expanded){
  const data=state.fastStockMoves;
  const auction=data?.phase?.startsWith('auction-');
  if(!data?.phase||auctionOnly&&!auction)return empty('当前没有可比较的重点股时点');
- const now=Date.now(),deadline=fastMoveDeadline(data);
- const cached=state.trading!==true||state.isSnapshot===true||deadline===null||now<data.checkedAt||now>=deadline;
+ const observation=fastObservationWindow(data,Date.now());
+ const cached=state.trading!==true||state.isSnapshot===true||!observation.current;
  const c=data.cadence;
  const counts=['noRow','duplicate','conflict','invalid','staleAtReceipt','expiredWaiting'];
  const pairs=['withinTarget','unchanged','longInterval','unpaired'];
@@ -1054,7 +1059,8 @@ export function fastMovesPanel(state,ctx,auctionOnly,expanded){
    h('strong',{class:'fy-positive'},'+'+format(row.risePct,2)+'% / '+Math.round(row.spanMs/1000)+' 秒')),
    h('small',{class:'fy-muted'},format(row.basePrice)+' → '+format(row.price)+' · '+quoteLabel(row)),
    retained?h('small',{class:'fy-muted'},'捕捉于 '+dateTime(row.detectedAt)):
-    !cached&&oldest>=0&&h('small',{class:'fy-muted'},'到页面约不超过 '+seconds(oldest)));
+    !observation.fresh(row)?h('small',{class:'fy-muted'},'仅历史观察 · 报价时效待核'):
+    !cached&&oldest>=0&&oldest<=15000&&h('small',{class:'fy-muted'},'到页面约不超过 '+seconds(oldest)));
  }));
  const sources=(data.sources||[]).map(row=>h('li',{},reviewSupplier(row.source)+' · '+row.observed+' 只 · 原始报价到服务端中位 '+seconds(row.medianAgeMs)+' · 95 分位 '+seconds(row.p95AgeMs)));
  const totals=(data.sessionTotals||[]).map(row=>h('li',{},fastPhase(row.phase)+' · '+row.rounds+' 轮 · 有效 '+row.observed+' / '+row.requested+' 次 · 可比较 '+row.comparable+' 次 · 采集失败 '+row.failedRounds+' 轮'+
@@ -1678,7 +1684,7 @@ export function renderOpportunities(route,ctx) {
   const focused=fastMoves.contains(document.activeElement)?document.activeElement.parentElement.dataset.fastSection:null;
   const frame=ctx.fastFrame,shared=ctx.state||{};
   const source=frame&&frame.servedAt>=(shared.now||0)?frame:shared;
-  fastExpiry.watch(source.trading===true&&!source.isSnapshot?[fastMoveDeadline(source.fastStockMoves)]:[]);
+  fastExpiry.watch(source.trading===true&&!source.isSnapshot?fastObservationWindow(source.fastStockMoves,Date.now()).deadlines:[]);
   fastMoves.replaceChildren(fastMovesPanel(source,ctx,active[0]==='auction',expanded));
   if(selected){
    const retained=[...fastMoves.querySelectorAll('[data-move-key]')].find(el=>el.dataset.moveKey===selected);

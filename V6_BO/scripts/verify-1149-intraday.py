@@ -232,7 +232,7 @@ def storage_sample(read):
         'persistedVersion','consumerVersion','consumerKind','acceptedRows')}
 
 
-def nomination_screen(page,base,token,width,version):
+def nomination_screen(page,base,token,width,version,*,interrupt=False):
     """Read the visible nomination decision and its original public refresh."""
     mobile=width==390
     view=page.context.browser.new_page(service_workers='block',viewport=dict(width=width,height=920),
@@ -241,9 +241,20 @@ def nomination_screen(page,base,token,width,version):
         view.set_default_timeout(18000)
         view.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
         section=view.locator('[data-fast-stock-moves] [data-fast-section=cadence]')
-        with view.expect_response(base+'/api/fast-stock-moves') as response:
+        endpoint=base+'/api/fast-stock-moves'
+        interrupted=[]
+        if interrupt:
+            def drop(route):
+                interrupted.append(clock())
+                route.abort('connectionreset')
+            view.route(endpoint,drop,times=1)
+        with view.expect_response(endpoint,timeout=28000 if interrupt else 18000) as response:
             view.goto(base+'/nova/index.html#/opportunities/movement',wait_until='domcontentloaded')
         raw=response.value.json()
+        assert response.value.request.method=='GET' and response.value.status==200 and raw['schemaVersion']==1
+        assert 'no-store' in response.value.headers['cache-control'] and 'providerLimits' in raw
+        if interrupt:assert len(interrupted)==1 and interrupted[0]<=raw['servedAt']
+
         assert raw['trading'] and not raw['isSnapshot']
         moves=raw['fastStockMoves']
         review=moves['confirmation']
@@ -260,7 +271,8 @@ def nomination_screen(page,base,token,width,version):
         line.wait_for()
         displayed=line.inner_text()
         assert displayed==expected
-        return dict(width=width,observedVersion=version,servedAt=raw['servedAt'],confirmation=review,
+        return dict(width=width,observedVersion=version,interruptedAt=interrupted[0] if interrupted else None,
+                    readHash=hashlib.sha256(response.value.body()).hexdigest(),noStore=True,servedAt=raw['servedAt'],confirmation=review,
                     requested=moves['requested'],observed=moves['observed'],cadence=moves['cadence'],display=displayed)
     finally:
         view.close()
@@ -940,7 +952,12 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                 if nominations:
                     for width in (1440,390):
                         try:
-                            screen=nomination_screen(page,base,token,width,version)
+                            # After one normal dual-width round, interrupt just one local
+                            # GET. Keep the original server and supplier loop running.
+                            history=result.get('nominationScreens',[])
+                            test_retry=paired and width==390 and {r['width'] for r in history}=={390,1440} and not result.get('retryRequested')
+                            if test_retry:result['retryRequested']=clock()
+                            screen=nomination_screen(page,base,token,width,version,interrupt=test_retry)
                             result.setdefault('nominationScreens',[]).append(screen)
                         except Exception as error:
                             issue('nomination-'+str(width),error)

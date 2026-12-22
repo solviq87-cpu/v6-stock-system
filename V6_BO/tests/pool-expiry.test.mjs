@@ -34,3 +34,16 @@ test('six-rule receipts distinguish a dated archive from a current research wind
  assert.match(partial.lines.join(' '),/扫描范围完整 待核验/);
  assert.equal(matchSnapshotFacts({...batch,asOf:until+1},until).expiry,null);
 });
+
+test('movement panel expires each original clock without withdrawing unrelated fresh observations',async()=>{
+ const {fastObservationWindow}=await import('../public/nova/market.js');
+ const items=[at-15001,at-15000,at-2000,at+1,null].map(quoteAt=>({quoteAt}));
+ const data={checkedAt:at,items,recentItems:[{quoteAt:at-10000}]};
+ const view=fastObservationWindow(data,at);
+ assert.ok(view.current);
+ assert.deepEqual(items.map(view.fresh),[false,true,true,false,false]);
+ assert.deepEqual(view.deadlines.sort(),[at+1,at+5001,at+13001,at+15001]);
+ assert.deepEqual(items.map(fastObservationWindow(data,at+1).fresh),[false,false,true,false,false]);
+ assert.equal(fastObservationWindow(data,at+15001).current,false);
+ assert.equal(fastObservationWindow(data,at-1).current,false);
+});
