@@ -1,0 +1,46 @@
+{
+  "views": [
+    {
+      "role": "edit",
+      "radarStatus": "not-yet-observed",
+      "cards": [
+        "C01",
+        "C02",
+        "C38",
+        "C17"
+      ],
+      "width": 1440,
+      "fields": {
+        "dashboard.snapshotVersion": "a08e4dae9fffa2297cc8395ffc09fccba6027b816f891e548d68c94d5176beb3",
+        "dashboard.indices": "未提供",
+        "dashboard.rows": "未提供",
+        "dashboard.mood.upRatio": "未提供",
+        "opportunityRadar.items": "未提供"
+      }
+    },
+    {
+      "role": "view",
+      "radarStatus": "not-yet-observed",
+      "cards": [
+        "C01",
+        "C02",
+        "C38",
+        "C17"
+      ],
+      "width": 390,
+      "fields": {
+        "dashboard.snapshotVersion": "a08e4dae9fffa2297cc8395ffc09fccba6027b816f891e548d68c94d5176beb3",
+        "dashboard.indices": "未提供",
+        "dashboard.rows": "未提供",
+        "dashboard.mood.upRatio": "未提供",
+        "opportunityRadar.items": "未提供"
+      }
+    }
+  ],
+  "sourceSha256": "6ed72fc84ef391a17f58fd777dd8ebabb5c6cb7e6a7f4999f98529195d186170",
+  "replayAt": 1797921820000,
+  "sourceAt": 1797921626966,
+  "live": false,
+  "physicalDevice": false,
+  "notifications": 0
+}

@@ -29,6 +29,7 @@ def read(name):
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
     'fayo-1149-signoff-90.json': '69bb3036a176dbaa3ca11801696c8d6c6bfd004c3f39613f95a15004517d8e66',
+    'fayo-1149-signoff-92.json': '04ff5df423eee1aaf9c9d14e6264de258ad01777d89cd80379e374bb16c7224e',
     'fayo-1149-signoff-91.json': '001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17',
     'fayo-1149-signoff-87.json': 'a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245',
     'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
@@ -4748,6 +4749,27 @@ def build():
         if item['id'] in findings91:
             require(item['state']==(1 if item['id']=='RT090' else 2),'竞价状态变化')
             item.update(state=1,basis=findings91[item['id']],auctionMatureProof=file91)
+    flow92file,flow92=receipt('flow-reason')
+    state92file,state92=receipt('state-observations')
+    empty92file,empty92=receipt('state-no-journal')
+    pairs92=[('edit',1440),('view',390)]
+    require(all([(v['role'],v['width']) for v in proof92['views']]==pairs92 and not proof92['live']
+                for proof92 in [flow92,state92,empty92]),'双端实际字段回执缺失')
+    require(flow92['history']==controls87['history'] and flow92['code']==controls87['code'] and
+            all(v['fields']['closeSnapshotId']==flow92['snapshot'] and v['fields']['flowWhy'] in v['label']
+                and v['fields']['historyThrough']==flow92['day']=='2026-12-21' and not v['fields']['canTrade']
+                for v in flow92['views']),'历史原价与资金流原因不符')
+    require(state92['sourceSha256']==empty92['sourceSha256'] and
+            len({v['fields']['dashboard.snapshotVersion'] for d92 in (state92,empty92) for v in d92['views']})==1 and
+            all(set(v['cards'])=={'C01','C02','C17','C38'} and
+                ('17 条' in v['fields']['opportunityRadar.items'] if d92 is state92 else
+                 v['fields']['opportunityRadar.items']=='未提供' and v['radarStatus']=='not-yet-observed')
+                for d92 in (state92,empty92) for v in d92['views']),'同批雷达记录和未观测状态不符')
+    _,batch92=receipt('signoff-92')
+    findings92={r['id']:r['finding'] for r in batch92['items']}
+    for item in result:
+        if item['id'] in findings92:
+            item.update(basis=findings92[item['id']],displayProof=[flow92file] if item['id']=='FD046' else [state92file,empty92file])
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())

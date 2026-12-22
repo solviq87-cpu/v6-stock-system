@@ -2754,6 +2754,7 @@ window.TIANSHU_CLUES = [
     const {authenticated,snapshotSchemaVersion,sessionRole,snapshotDay,marketClock,configRevisionHint}=state;
     result.stateReceipt={authenticated,snapshotSchemaVersion,sessionRole,snapshotDay,marketClock,configRevisionHint,
       trading:state.trading,isSnapshot:state.isSnapshot,closeSession:state.closeSession,dashboard:state.dashboard,
+      opportunityRadar:state.opportunityRadar,
       snapshotRetained:state.snapshotRetained,marketFrozen:state.marketFrozen};
     return result;
   }
@@ -3150,14 +3151,18 @@ window.TIANSHU_CLUES = [
             closeStock.checkStockMarks(r[1].data,code,binding.day,binding,state.sessionRole==="edit");
           }catch(error){return envelope(null,"error",{code:"IDENTITY",message:error.message})}
           if(current&&!current())return envelope(null,"empty");
-          var ma=d.ma||{},flow=d.flowWhy||d.flow||{};
+          var ma=d.ma||{},flow=d.flow,flowWhy=str(d.flowWhy);
           var briefText=(d.brief&&(d.brief.brief||d.brief.text))||null;
           var washText=d.wash?arr(d.wash.reasons).map(function(x){
             return typeof x==="string"?x:(x&&x.text)||""}).filter(Boolean).join("；"):null;
           var why=briefText||evidenceText(d).join("；")||
             firstStr(d,["verdict","conclusion","summary"])||"分析接口已返回，命中依据见证据区";
           var riskParts=[];
-          if(flow&&typeof flow==="object"){
+          if(flowWhy){
+            var through=normalizeResearchDay(d.historyThrough||d.asOf);
+            var basis=through&&str(d.historySource)?"（日线 "+d.historySource+" · "+through+"）":"";
+            riskParts.push("资金流"+basis+"："+flowWhy);
+          }else if(flow&&typeof flow==="object"){
             var ft=firstStr(flow,["verdict","text","summary","why"]);
             if(ft)riskParts.push("资金："+ft);
           }
@@ -3181,7 +3186,7 @@ window.TIANSHU_CLUES = [
           if(binding)i=-1;
           if(st.quoteAt===d.currentQuote?.quoteAt&&st.quoteSource===d.currentQuote?.quoteSource)
             st.measurement=d.currentQuote;
-          st.ma=ma;st.flowWhy=flow;st.asOf=d.asOf||null;
+          st.ma=ma;st.flowWhy=flowWhy;st.asOf=d.asOf||null;
           st.marks=r[1].status!=="error"&&closeStock.stockReceiptMatches(r[1].data,code)?r[1].data:null;
           if(!binding&&st.marks)try{
             closeStock.checkStockMarks(st.marks,code,st.marks.asOf,null,state?.sessionRole==="edit");
@@ -7612,7 +7617,38 @@ $("#apiCopyConfig").addEventListener("click",function(){
 })();
 /* 情绪 / 竞价 / 风控 / 模拟盘 / 复盘 teaser：全部来自 boot 信封 */
 // Display only. The server clock and the retained snapshot have different dates.
-function renderStateReceipt(anchor,card,state){
+function stateObservationLines(state){
+  const dash=state?.dashboard||{},mood=dash.mood||{},radar=state?.opportunityRadar;
+  const stamp=at=>Number.isSafeInteger(at)&&at>0&&at<=Date.now()?
+    new Date(at+28800000).toISOString().slice(0,19).replace("T"," "):null;
+  const version=/^[a-f0-9]{64}$/.test(dash.snapshotVersion)?dash.snapshotVersion:null;
+  const ratio=mood.upRatio,counts=[mood.upN,mood.downN,mood.flatN];
+  const n=counts.every(x=>Number.isSafeInteger(x)&&x>=0)?counts.reduce((a,b)=>a+b,0):0;
+  const breadth=n>0&&Number.isFinite(ratio)&&stamp(dash.observedAt)&&ratio===Math.round(mood.upN/n*100)?
+    ratio+"%（上涨 "+mood.upN+" / 有效 "+n+"）":null;
+  const indices=Array.isArray(dash.indices)?dash.indices.map(row=>{
+    const time=stamp(row?.quoteAt);
+    if(!time||!row.quoteSource||!row.code||!Number.isFinite(row.price)||row.price<=0)return "缺少原始依据";
+    return (row.name||row.code)+" "+row.price+" · "+row.quoteSource+" "+time;
+  }).join("；"):null;
+  function codes(rows){
+    return rows.length+" 条："+rows.slice(0,20).map(row=>/^\d{6}$/.test(row?.code)?row.code:"代码待核").join("、")+
+      (rows.length>20?"（仅列前 20 条）":"");
+  }
+  const pool=Array.isArray(dash.rows)&&dash.rows.length?codes(dash.rows):null;
+  let observations=null;
+  if(Array.isArray(radar?.items)&&radar.total===radar.items.length&&!radar.error&&
+     /^\d{4}-\d\d-\d\d$/.test(radar.day)&&stamp(radar.asOf)?.startsWith(radar.day)){
+    if(radar.status==="observed"&&radar.total>0)observations=radar.day+" · "+codes(radar.items);
+    if(radar.status==="valid-empty"&&radar.total===0)observations=radar.day+" · 0 条";
+  }
+  return [["dashboard.snapshotVersion","行情批次",version],
+    ["dashboard.indices","指数原始记录（北京时间）",indices||null],
+    ["dashboard.mood.upRatio","样本上涨占比",breadth],
+    ["dashboard.rows","面板留存候选",pool],
+    ["opportunityRadar.items","雷达归档（非有效信号数）",observations]];
+}
+function renderStateReceipt(anchor,card,state,observations){
   let box=anchor.parentElement.querySelector('[data-state-card="'+card+'"]');
   if(!state?.authenticated||state.snapshotSchemaVersion!==1||!["edit","view"].includes(state.sessionRole)){
     box?.remove();return;
@@ -7630,6 +7666,7 @@ function renderStateReceipt(anchor,card,state){
     ["dashboard.observedAt","面板采集（非个股报价）",captured],
     ["snapshotDay","快照交易日",/^\d{8}$/.test(snapshot)?snapshot+(snapshot!==day?.replaceAll?.("-","")?"（与服务端日期不同）":""):null]
   ];
+  lines.push(...observations);
   const archive=state.closeSession;
   const closeDay=archive?.day;
   const retained=clock?.trading===false&&archive?.archiveOnlyRead===true&&
@@ -7663,16 +7700,17 @@ function renderStateReceipt(anchor,card,state){
   summary.textContent="快照日期与权限";
   const rows=lines.map(([key,label,value])=>{
     const line=document.createElement("div");
-    line.dataset.stateField=key;line.textContent=label+" · "+(value??"未提供");
+    line.style.overflowWrap="anywhere";line.dataset.stateField=key;line.textContent=label+" · "+(value??"未提供");
     return line;
   });
   if(box.textContent!==summary.textContent+rows.map(x=>x.textContent).join(""))box.replaceChildren(summary,...rows);
 }
 function renderStateDisclosures(state){
+  const observations=stateObservationLines(state);
   var row=TianShuAPI.marginFacts(state);
   for(const [card,selector] of [["C01","#refreshDrawer .refresh-actions"],["C02","#sentScope"],["C02","#deskDash .donut-wrap"],["C38","#dashStatusRows"],["C17","#sectorList"],["C38","#radarList"]]){
     var anchor=$(selector);
-    renderStateReceipt(anchor,card,state);
+    renderStateReceipt(anchor,card,state,observations);
     var box=anchor.parentElement.querySelector('[data-margin-card="'+card+'"]');
     if(!row){box?.remove();continue}
     if(!box){
