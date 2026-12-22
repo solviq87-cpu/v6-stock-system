@@ -8,7 +8,7 @@ function classifyObservedMarket(snapshot, options={}){
  const cutoff=researchInstant(options.asOf===undefined?Date.now():options.asOf);
  if(cutoff===null)return {usable:false,reason:'研究决策时钟无效',breadth:null,regime:null,weights:null};
  const historical=snapshot?.historicalOnly===true;
- const breadth=analyzeMarketBreadth(snapshot,{...options,asOf:cutoff,describeReturns:historical||options.describeReturns===true});
+ const breadth=analyzeMarketBreadth(snapshot,{...options,asOf:cutoff,requireLimitCoverage:true,describeReturns:historical||options.describeReturns===true});
  if(historical)return {usable:false,historicalOnly:true,reason:'导入历史样本仅供描述，不参与判断或评分',
    breadth,regime:null,weights:null};
  if(!breadth.usable||breadth.decisionUsable!==true)return {usable:false,reason:breadth.reason||'合格市场证据覆盖不足，暂停市场环境判断',breadth,regime:null,weights:null};

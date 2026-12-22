@@ -56,6 +56,37 @@ function qualifyDecisionBreadth(snapshot,minCoverage,asOf){
   decisionUsable,decisionBreadthScore:decisionUsable?+(100*up/qualifiedObserved).toFixed(2):null,
   decisionMissingReason:decisionUsable?null:snapshot.historicalOnly===true?'historical-import-only':sourceOK?'qualified-market-coverage-insufficient':'unqualified-market-source'};
 }
+// Daily identity, limit coverage and breadth share the same eligible securities.
+function observedRows(snapshot,outsideRange=null){
+ const stocks=Array.isArray(snapshot?.stocks)?snapshot.stocks:[];
+ const seen=new Map(),rows=[];
+ let flagConflict=false;
+ // Duplicate rows with contradictory returns: the security enters no
+ // numerator (first-wins would let row order decide the breadth score).
+ const pctByCode=new Map(),contradictory=new Set();
+ for(const stock of stocks){
+  const code=String(stock?.code??stock?.symbol??'');
+  if(!CODE.test(code)||typeof stock?.pctChange!=='number')continue;
+  if(pctByCode.has(code)&&pctByCode.get(code)!==stock.pctChange)contradictory.add(code);
+  else pctByCode.set(code,stock.pctChange);
+ }
+ for(const stock of stocks){
+  const code=String(stock?.code??stock?.symbol??'');
+  const change=stock?.pctChange;
+  if(outsideRange&&outsideRange.length<10&&CODE.test(code)&&Number.isFinite(change)&&Math.abs(change)>100)
+   outsideRange.push({code,pctChange:change});
+  if(!CODE.test(code)||contradictory.has(code)||!comparableReturn(stock))continue;
+  const prior=seen.get(code);
+  if(prior){
+   if(prior.limitUp!==stock.limitUp||prior.limitDown!==stock.limitDown)flagConflict=true;
+   continue;
+  }
+  if(stock.limitUp===true&&stock.limitDown===true)flagConflict=true;
+  seen.set(code,stock);
+  rows.push({code,stock});
+ }
+ return {rows,flagConflict};
+}
 function analyzeMarketBreadth(snapshot, options={}){
  const minCoverage=options.minCoverage??0.8;
  if(!Number.isFinite(minCoverage)||minCoverage<=0||minCoverage>1)throw Error('minCoverage须为(0,1]之间的有限数字');
@@ -70,36 +101,33 @@ function analyzeMarketBreadth(snapshot, options={}){
    (!row?.tradeDate||row.tradeDate===date)&&(!row?.source||row.source===source)&&
    (row?.code==null||row.symbol==null||row.code===row.symbol))?[]:null;
  const outsideRange=[];
- const seen=new Set();let up=0,down=0,flat=0,limitUp=0,limitDown=0,amount=0,amountObserved=0,invalid=0;
- // Duplicate rows with contradictory returns: the security enters no
- // numerator (first-wins would let row order decide the breadth score).
- const pctByCode=new Map(),contradictory=new Set();
- for(const stock of stocks){
-  const code=String(stock?.code??stock?.symbol??'');
-  if(!CODE.test(code)||typeof stock?.pctChange!=='number')continue;
-  if(pctByCode.has(code)&&pctByCode.get(code)!==stock.pctChange)contradictory.add(code);
-  else pctByCode.set(code,stock.pctChange);
- }
- for(const stock of stocks){
-  const code=String(stock?.code??stock?.symbol??'');
-  const change=stock?.pctChange;
-  if(changes&&snapshot.historicalOnly===true&&outsideRange.length<10&&CODE.test(code)&&
-     Number.isFinite(change)&&Math.abs(change)>100)outsideRange.push({code,pctChange:change});
-  if(!CODE.test(code)||seen.has(code)||contradictory.has(code)||!comparableReturn(stock)){invalid++;continue;}
-  seen.add(code);
+ const {rows,flagConflict}=observedRows(snapshot,changes&&snapshot.historicalOnly?outsideRange:null);
+ let up=0,down=0,flat=0,limitUp=0,limitDown=0,amount=0,amountObserved=0;
+ let limitUpFlagObserved=0,limitDownFlagObserved=0;
+ for(const {stock} of rows){
+  const change=stock.pctChange;
+  if(typeof stock.limitUp==='boolean')limitUpFlagObserved++;
+  if(typeof stock.limitDown==='boolean')limitDownFlagObserved++;
   changes?.push(change);
   if(change>0)up++;else if(change<0)down++;else flat++;
   if(stock.limitUp===true)limitUp++;
   if(stock.limitDown===true)limitDown++;
   if(typeof stock.amount==='number'&&Number.isFinite(stock.amount)&&stock.amount>=0){amount+=stock.amount;amountObserved++;}
  }
- const observed=seen.size,coverage=observed/universeSize,qualified=qualifyDecisionBreadth(snapshot,minCoverage,options.asOf??Date.now());
+ const observed=rows.length,invalid=stocks.length-observed,coverage=observed/universeSize,qualified=qualifyDecisionBreadth(snapshot,minCoverage,options.asOf??Date.now());
  // Keep the original universe and report the actual qualified count even
  // when coverage blocks use. A failed gate is not missing coverage evidence.
  if(observed>universeSize)return {usable:false,reason:'有效股票数超过市场总数',date,source,observed,universeSize,...qualified,decisionUsable:false,decisionBreadthScore:null,decisionMissingReason:'observed-exceeds-universe'};
  if(coverage<minCoverage)return {usable:false,reason:'市场覆盖率不足',date,source,observed,universeSize,coverage:+coverage.toFixed(4),invalid,...qualified,decisionUsable:false,decisionBreadthScore:null,decisionMissingReason:'qualified-market-coverage-insufficient'};
  return {usable:true,date,source,observed,universeSize,coverage:+coverage.toFixed(4),invalid,up,down,flat,limitUp,limitDown,observedAmount:amountObserved&&Number.isFinite(amount)?amount:null,amountObserved,amountMissing:observed-amountObserved,
   ...qualified,
+  // Preserve legacy explicit-flag tallies for existing callers. Published
+  // research requires complete flags before calling a tally a market count.
+  ...(options.requireLimitCoverage?{
+   limitUp:!flagConflict&&limitUpFlagObserved===observed?limitUp:null,
+   limitDown:!flagConflict&&limitDownFlagObserved===observed?limitDown:null,
+   limitUpFlagObserved,limitDownFlagObserved,...(flagConflict?{limitFlagConflict:true}:{})
+  }:{}),
   ...(outsideRange.length?{outsideRange}:{}),
   ...(changes?{distribution:describeReturns(changes,down,universeSize)}:{}),
   breadthScore:+(100*up/observed).toFixed(2),advanceDeclineRatio:down===0?null:+(up/down).toFixed(4),
@@ -243,4 +271,4 @@ function turnoverSample(rows){
    amountCny:amountCount&&Number.isFinite(amountCny)?amountCny:null,
    volumeLots:volumeCount&&Number.isFinite(volumeLots)?volumeLots:null};
 }
-module.exports={turnoverSample,analyzeMarketBreadth,summarizeRecentStructure,currentMarketRows};
+module.exports={observedRows,turnoverSample,analyzeMarketBreadth,summarizeRecentStructure,currentMarketRows};

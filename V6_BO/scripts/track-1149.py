@@ -5887,6 +5887,22 @@ def build():
             item['basis']='沪深三日回溯分布已进 C26，4 月 7 日 5126 只中 5033 只下跌。仍缺同日全市场名册、恐慌抛售与策略集体退化证据。'
         if item['id']=='FN111':
             item['basis']+=' C26 进入市场环境双宽导入实测，历史样本独立于后台刷新，拒绝参与决策。'
+    limit_file,limit_views=receipt('limit-flags')
+    require(len(limit_views['views'])==6 and limit_views['notifications']==0 and all(
+            v['limits']==dict(limitUp=None,limitDown=None,limitUpFlagObserved=0,limitDownFlagObserved=0)
+            and {k:x for k,x in v.items() if k!='limits'}==old
+            for v,old in zip(limit_views['views'],decline['views'])), '涨跌停缺标记或原分布变更')
+    interrupted_file,interrupted=receipt('state-interrupted')
+    points=interrupted['samples']
+    require(interrupted['completed'] is False and len(points)==57 and 1680<points[-1]['elapsed']<1690
+            and all(x['sequence']==i and x['role']==('view' if i%2 else 'edit')
+                    and x['sha']==points[0]['sha'] for i,x in enumerate(points))
+            and all(0<b['wall']-a['wall']<33 for a,b in zip(points,points[1:])), '中断采样证据变化')
+    for item in result:
+        if item['id'] in ('11.a','12.a','13.a','C26','FN111'):
+            item['limitFlagProof']=limit_file
+        if item['id']=='SYS30':
+            item.update(interruptedProof=interrupted_file,basis='独立状态页 57 点约 28 分钟，缺连续两小时与退出释放证据，未拼接。')
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

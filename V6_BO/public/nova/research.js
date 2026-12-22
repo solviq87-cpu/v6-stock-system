@@ -241,6 +241,15 @@ function renderReport(result,ctx,includeRules=true){
         ['剔除证券',b.rejectedDecisionSymbols],['宽度门禁',b.decisionUsable===true?'仅满足宽度条件':'未通过，暂停判断']])));
   }
   if(breadth)el.append(metrics([['记录覆盖率',finite(breadth.coverage)?number(breadth.coverage*100)+'%':'未知'],['平盘',val(breadth.flat)],['名册未覆盖',Number.isSafeInteger(breadth.universeSize)&&Number.isSafeInteger(breadth.observed)&&breadth.observed<=breadth.universeSize?val(breadth.universeSize-breadth.observed):'未知'],[r.historicalOnly?'未纳入统计的记录':'无效记录',val(breadth.invalid)],['上涨 / 下跌',val(breadth.up)+' / '+val(breadth.down)],['上涨占比',finite(breadth.breadthScore)?number(breadth.breadthScore)+'%':'未知'],['市场环境',typeof r.regime==='string'?r.regime:r.regime?.regime||r.market?.regime?.regime||'待证据']]));
+  if(breadth?.usable&&Number.isSafeInteger(breadth.limitUpFlagObserved)){
+    const tally=(key)=>{
+      const flags=breadth[key+'FlagObserved'];
+      if(breadth.limitFlagConflict)return '标记冲突，未判定';
+      return flags===breadth.observed&&Number.isSafeInteger(breadth[key])?breadth[key]+' 只':
+        '未判定（标记 '+flags+' / '+breadth.observed+'）';
+    };
+    el.append(metrics([['样本涨停',tally('limitUp')],['样本跌停',tally('limitDown')]]));
+  }
   if(r.historicalOnly&&breadth?.outsideRange?.length){
     el.append(n('p','超出统计区间（−100% 至 100%），保留原值，最多列出 10 条：'+
       breadth.outsideRange.map(x=>x.code+' '+x.pctChange+'%').join('、'),'fy-note'));

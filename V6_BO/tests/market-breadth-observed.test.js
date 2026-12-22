@@ -132,3 +132,23 @@ test('历史观测即使带评分也只描述，日期或来源混用不展示�
  for(const mixed of [{source:'other'},{tradeDate:'2026-11-04'}])
   assert.equal(classifyObservedMarket({...rows,stocks:[{...rows.stocks[0],...mixed},...rows.stocks.slice(1)]},opts).breadth.distribution,undefined);
 });
+
+test('观测与日档按同一有效集合区分真实零、缺标记、冲突和重复',()=>{
+ const {classifyObservedMarket}=require('../src/core/observed-market-regime');
+ const {projectBreadthDay}=require('../src/core/market-breadth-daily');
+ const full=base.stocks.map(s=>({...s,limitUp:false,limitDown:false}));
+ function verify(stocks,expected){
+  const sample={...base,stocks};
+  const b=classifyObservedMarket(sample,opts).breadth;
+  const day=projectBreadthDay(sample,opts);
+  for(const row of [b,day]){
+   assert.deepEqual([row.observed,row.limitUpFlagObserved,row.limitDownFlagObserved,row.limitUp,row.limitDown],expected);
+  }
+ }
+ verify(full,[5,5,5,0,0]);
+ verify([...full,{...full[1]}],[5,5,5,0,0]);
+ verify([{...full[0],limitUp:true,limitDown:undefined},...full.slice(1)],[5,5,4,1,null]);
+ verify([...full,{...full[1],limitDown:true}],[5,5,5,null,null]);
+ verify([...full,{...full[1],pctChange:-3}],[4,4,4,0,0]);
+ verify([{...full[0],volume:0},...full.slice(1)],[4,4,4,0,0]);
+});

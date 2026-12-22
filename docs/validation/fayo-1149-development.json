@@ -1253,7 +1253,8 @@
       "distributionProof": [
         "fayo-1149-decline-entry.json",
         "fayo-1149-receipt-distribution.json"
-      ]
+      ],
+      "limitFlagProof": "fayo-1149-limit-flags.json"
     },
     {
       "id": "11.b",
@@ -1265,7 +1266,8 @@
       "id": "12.a",
       "signed": false,
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "limitFlagProof": "fayo-1149-limit-flags.json"
     },
     {
       "id": "12.b",
@@ -1283,7 +1285,8 @@
       "id": "13.a",
       "signed": false,
       "state": 4,
-      "basis": "307 原号"
+      "basis": "307 原号",
+      "limitFlagProof": "fayo-1149-limit-flags.json"
     },
     {
       "id": "13.b",
@@ -3997,7 +4000,8 @@
       "distributionProof": [
         "fayo-1149-decline-entry.json",
         "fayo-1149-receipt-distribution.json"
-      ]
+      ],
+      "limitFlagProof": "fayo-1149-limit-flags.json"
     },
     {
       "id": "C27",
@@ -5156,7 +5160,8 @@
       "distributionProof": [
         "fayo-1149-decline-entry.json",
         "fayo-1149-receipt-distribution.json"
-      ]
+      ],
+      "limitFlagProof": "fayo-1149-limit-flags.json"
     },
     {
       "id": "FN112",
@@ -10719,7 +10724,8 @@
       "signed": false,
       "reviewProof": "fayo-1149-soak162.json",
       "state": 2,
-      "basis": "原代码完整待集成"
+      "basis": "独立状态页 57 点约 28 分钟，缺连续两小时与退出释放证据，未拼接。",
+      "interruptedProof": "fayo-1149-state-interrupted.json"
     },
     {
       "id": "SYS31",

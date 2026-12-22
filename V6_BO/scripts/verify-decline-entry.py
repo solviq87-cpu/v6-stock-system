@@ -69,12 +69,16 @@ def verify(browser,base,password,root):
             expect(bench).to_contain_text(snap['source'])
             expect(bench).to_contain_text('不参与判断或评分')
             expect(bench).to_contain_text(f'{up} / {len(downs)}')
+            for key,label in [('limitUp','样本涨停'),('limitDown','样本跌停')]:
+                assert b[key] is None and b[key+'FlagObserved']==0
+                expect(bench.locator('.fy-metric').filter(has_text=label).locator('strong')).to_have_text(f'未判定（标记 0 / {n}）')
             labels=verify_distribution(bench,expected)
             if excluded:
                 expect(bench).to_contain_text('603257 386.8421%')
                 assert b['outsideRange']==[dict(code=x['code'],pctChange=x['pctChange']) for x in excluded]
             else:expect(bench).not_to_contain_text('超出统计区间')
             views.append(dict(width=width,day=snap['date'],total=total,observed=n,excluded=excluded,down=len(downs),up=up,
+                              limits={k:b[k] for k in ('limitUp','limitDown','limitUpFlagObserved','limitDownFlagObserved')},
                               inputSHA256=hashlib.sha256(raw).hexdigest(),display=labels,qualified=0,distribution=expected))
             print(width,snap['date'],n,len(downs),flush=True)
         page.close()
