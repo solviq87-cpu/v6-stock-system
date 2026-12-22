@@ -2,6 +2,7 @@
 No upstream account, snapshot import, alert destination or broker. Output is evidence, never sign-off.
 """
 import argparse
+import math
 import hashlib
 import datetime as dt
 import re
@@ -461,7 +462,26 @@ def recompute_screen(page,base,token,width,name,path,stamp,*,read_only=False,gap
         view.close()
 
 
-def radar_screens(page,base,token,window):
+def radar_score_matches(receipt,shown):
+    """A matched strategy label alone is not a score or a factor contribution."""
+    value=receipt.get('score')
+    return (receipt.get('matched') is True and receipt.get('sameVersion') is True
+            and type(value) in (float,int) and math.isfinite(value)
+            and [v['width'] for v in receipt.get('views',[])]==[1440,390]
+            and all(v['visible'] and (v.get('score') or '').split(' · ',1)[0]=='原策略分数 '+shown
+                    for v in receipt['views']))
+
+
+def pending_radar_scores(items,attempts):
+    return {(r['code'],r['revision']) for r in items if isinstance(r,dict)
+            and isinstance(r.get('code'),str) and re.fullmatch(r'\d{6}',r['code'])
+            and type(r.get('revision')) is int and r['revision']>0
+            and r.get('strategyEvidence') and isinstance(r.get('scoreReview'),dict)
+            and type(r['scoreReview'].get('value')) in (int,float) and math.isfinite(r['scoreReview']['value'])
+            and attempts.get((r['code'],r['revision']),0)<2}
+
+
+def radar_screens(page,base,token,window,targets=None):
     """Read the two original radar panels without marking items read or changing preferences."""
     views=[]
     try:
@@ -488,6 +508,9 @@ def radar_screens(page,base,token,window):
             'nodes=>nodes.map(n=>n.dataset.radarCode)') for v in views]
         eligible=[c for c in codes[0] if c in codes[1] and initial.get(c,{}).get('strategyEvidence')]
         if not eligible:return dict(visible=codes,reason='no-shared-strategy')
+        if targets:
+            eligible=[c for c in eligible if (c,initial[c].get('revision')) in targets]
+            if not eligible:return dict(reason='scored-revision-not-visible')
         code=next((c for c in eligible if type((initial[c].get('scoreReview') or {}).get('value')) in (float,int)),eligible[0])
         row=initial[code]
         results=[]
@@ -505,6 +528,7 @@ def radar_screens(page,base,token,window):
             text=card.inner_text()
             score=next((line for line in text.splitlines() if '原策略分数' in line),None)
             results.append(dict(width=view.viewport_size['width'],at=clock(),code=code,lines=lines,score=score,
+                                missingFactorArchive='逐因子分值贡献待原模型归档' in text,
                                 confirmed='确认所用报价' in text,visible=card.is_visible()))
         current=snapshot().get(code)
         same=bool(current and all(current.get(k)==row.get(k) for k in
@@ -513,9 +537,12 @@ def radar_screens(page,base,token,window):
         matched=same and all(v['visible'] and v['confirmed'] and v['score'] and len(v['lines'])==len(rules)
             and all(any(r['id'] in line and r['version'] in line and r['source'] in line
                         for line in v['lines']) for r in rules) for v in results)
-        return dict(code=code,revision=row['revision'],sameVersion=same,matched=matched,rules=rules,views=results,
+        receipt=dict(code=code,revision=row['revision'],sameVersion=same,matched=matched,rules=rules,views=results,
                     score=(row.get('scoreReview') or {}).get('value'),firstQuoteAt=row.get('firstQuoteAt'),
                     lastConfirmedAt=row.get('lastConfirmedAt'))
+        shown=page.evaluate('v=>Number.isFinite(v)?v.toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2}):null',receipt['score'])
+        receipt['scoreVerified']=bool(shown and radar_score_matches(receipt,shown))
+        return receipt
     finally:
         for view in views:view.close()
 
@@ -708,7 +735,8 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
     found=result['evidence']
     version=None
     visited=set()
-    radar_seen=set()
+    radar_attempts={}
+    next_radar_check=0
     if paired:
         pending=[]
         ids=[k for k in ids if k!='FD238']+['R17']
@@ -792,14 +820,21 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                     {key:r[key] for key in ('code','quoteAt','receivedAt','confirmedAt','score','status','revision')
                      if type(r.get(key)) in (str,int,float) and len(str(r[key]))<=64}
                     for r in items if isinstance(r,dict)]
-                if paired:
-                    scored={(r.get('code'),r.get('revision')) for r in (items or []) if isinstance(r,dict)
-                            and r.get('strategyEvidence') and isinstance(r.get('scoreReview'),dict)
-                            and type(r['scoreReview'].get('value')) in (int,float)}
-                    if scored-radar_seen:
-                        radar_seen.update(scored)
-                        try:result.setdefault('radarScreens',[]).append(radar_screens(page,base,token,session(start)))
+                # The first pass over each publication belongs to the 15-second
+                # pool checks. Never hold those behind two radar navigations.
+                if paired and a.get('snapshotVersion') in visited:
+                    pending_scores=pending_radar_scores(items or [],radar_attempts)
+                    if pending_scores and clock()>=next_radar_check:
+                        # Verify only the chosen revision. A failure may retry once;
+                        # the rest remain eligible even if several arrived together.
+                        target=min(pending_scores,key=lambda k:(radar_attempts.get(k,0),k))
+                        radar_attempts[target]=radar_attempts.get(target,0)+1
+                        try:
+                            evidence=radar_screens(page,base,token,session(start),{target})
+                            result.setdefault('radarScreens',[]).append(dict(evidence,target=target))
+                            if evidence.get('scoreVerified'):radar_attempts[target]=2
                         except Exception as error:issue('R17',error)
+                        next_radar_check=clock()+30000
                 radar_log=result.setdefault('radarWindows',[])
                 fingerprint=hashlib.sha256(json.dumps([a['snapshotVersion'],rows],sort_keys=True).encode()).hexdigest()
                 if radar_log and radar_log[-1]['sha256']==fingerprint:

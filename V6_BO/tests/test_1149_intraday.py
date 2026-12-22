@@ -209,4 +209,26 @@ class SessionEvidence(unittest.TestCase):
         for bad in (left,dict(right,version='old'),dict(right,quotes=[dict(quote,price=12)])):
             self.assertIsNone(pair([left,bad],'v'))
 
+
+class RadarScoreCapture(unittest.TestCase):
+    def test_pending_is_per_revision_and_bounded(self):
+        pending=m['pending_radar_scores']
+        row=dict(code='600884',revision=1,strategyEvidence=[{}],scoreReview=dict(value=0))
+        other=dict(row,code='600519')
+        key=('600884',1)
+        rows=[row,other,dict(row,revision=2,scoreReview=dict(value=True)),dict(row,revision=3,scoreReview=dict(value=None))]
+        self.assertEqual(pending(rows,{key:1}),{key,('600519',1)})
+        self.assertEqual(pending(rows,{key:2}),{('600519',1)})
+        self.assertEqual(pending([dict(row,revision=4)],{key:2}),{('600884',4)})
+
+    def test_placeholder_prior_and_mixed_revision_are_not_a_verified_score(self):
+        verify=m['radar_score_matches']
+        views=[dict(width=w,visible=True,score='原策略分数 0.00 · 上次同口径 待核验') for w in (1440,390)]
+        r=dict(matched=True,sameVersion=True,score=0,views=views)
+        self.assertTrue(verify(r,'0.00'))
+        self.assertFalse(verify(dict(r,score=None),'待核验'))
+        self.assertFalse(verify(dict(r,sameVersion=False),'0.00'))
+        views[-1]['score']='原策略分数 待核验 · 上次同口径 0.00'
+        self.assertFalse(verify(r,'0.00'))
+
 if __name__=='__main__':unittest.main()
