@@ -7,7 +7,7 @@ const {minuteEnd}=require('./shortline-minute-archive');
 
 // Read-only view of the same public minutes used by shortline research. Never
 // read a private workbook, start a research capture, or touch holdings on GET.
-function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.now,session}={}){
+function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.now,session,referenceOf}={}){
  const cache=new Map();let active=0,epoch=0,lastClock=null;
  function sample(){
   let n;try{n=clock();}catch{n=null;}
@@ -27,12 +27,16 @@ function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.n
    try{if(session(day)!==true)return empty('no-closed-session');}
    catch{return empty('no-closed-session');}
   }
-  const key=code+'/'+day,previous=cache.get(key);
+  // A corrected or withdrawn close cannot reuse an earlier corroboration.
+  let reference;
+  try{reference=referenceOf?.(code,day)??undefined;}
+  catch{return empty('unavailable');}
+  const key=code+'/'+day+'/'+(reference?JSON.stringify(reference):''),previous=cache.get(key);
   if(previous&&(previous.pending||previous.until>now))return previous.job.then(copy);
   if(active>=2)return empty('busy');
   for(const [k,value] of cache)if(!value.pending&&(value.until<=now||cache.size>=64))cache.delete(k);
   const slot={pending:true,until:0,epoch};active++;
-  slot.job=Promise.resolve().then(()=>reader.readIntraday({secid:(code.startsWith('6')?'1.':'0.')+code,day}))
+  slot.job=Promise.resolve().then(()=>reader.readIntraday({secid:(code.startsWith('6')?'1.':'0.')+code,day,...(reference?{reference}:{})}))
    .then(data=>{
     const finished=sample();
     if(finished===null||slot.epoch!==epoch||finished<now)return empty('unavailable');

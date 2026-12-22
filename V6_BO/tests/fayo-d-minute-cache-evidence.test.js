@@ -47,3 +47,21 @@ test('rejected and conflicting minutes do not masquerade as a confirmed empty se
  }
  assert.equal((await drawer({bars:[]})(code,day)).status,'empty');
 });
+test('minute receipts are shared only while their independent close reference is unchanged',async()=>{
+ let reference={code,date:day,close:10,knownAt:now},calls=0;
+ const read=createDrawerMinutes({clock:()=>now,referenceOf:()=>reference,reader:{
+  async readIntraday(input){
+   assert.deepEqual(input.reference,reference);
+   calls++;
+   return {bars:reference?[bar()]:[]};
+  }
+ }});
+ await Promise.all([read(code,day),read(code,day)]);
+ assert.equal(calls,1);
+ reference={...reference,knownAt:now-1};
+ await read(code,day);
+ assert.equal(calls,2);
+ reference=undefined;
+ assert.equal((await read(code,day)).minuteBars.length,0);
+ assert.equal(calls,3);
+});

@@ -43,7 +43,7 @@ test('week bucket rolls across December and January and preserves unknown volume
 test('daily provenance distinguishes negative, absent and conflicting learning evidence across pages',()=>{
  const dataQuality={learningEligible:true,securityIdentity:'matched',dailyBarFinalityUsable:true,
   quoteAt:null,receivedAt:now,priceBasis:'qfq',tradeDate:day,amountUnit:'CNY',amountMethod:'reported'};
- const read=(extra,previous=null)=>dailyPageReceipt({dataQuality:{...dataQuality,...extra},hasMore:false,nextEnd:null},[{date:day}],previous,now);
+ const read=(extra,previous=null)=>dailyPageReceipt({dataQuality:{...dataQuality,...extra},hasMore:false,nextEnd:null,continuity:{preceding:null}},[{date:day}],previous,now);
  const good=read({});
  assert.equal(good.learning,true);
  const bad=read({learningEligible:false},good);
@@ -62,5 +62,6 @@ test('a clickable older page requires a bound exclusive cursor and continuity pr
  assert.match(dailyPageLabel(read({})),/20261218（不含）/);
  for(const patch of [{hasMore:false},{continuity:null},{nextEnd:null},{nextEnd:'20261217'}])
   assert.throws(()=>read(patch),/游标/);
- assert.match(dailyPageLabel(read({hasMore:undefined,nextEnd:null})),/分页状态待核验/);
+ assert.throws(()=>read({hasMore:undefined,nextEnd:null}),/游标/);
+ assert.match(dailyPageLabel(read({hasMore:undefined,nextEnd:null,continuity:null})),/分页状态待核验/);
 });

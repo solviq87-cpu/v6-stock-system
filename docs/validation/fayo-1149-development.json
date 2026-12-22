@@ -3631,7 +3631,8 @@
       "dailyPageProof": [
         "fayo-1149-daily-cursor.json",
         "fayo-1149-daily-rejections.json"
-      ]
+      ],
+      "minuteReplayProof": "fayo-1149-frozen-minutes.json"
     },
     {
       "id": "C07",
@@ -9976,6 +9977,7 @@
       "closingLookupEvidence": "fayo-1149-closing-reference.json",
       "sharedMarketProof": "fayo-1149-shared-market.json",
       "boundQuoteProof": "fayo-1149-bound-rules.json",
+      "minuteReplayProof": "fayo-1149-frozen-minutes.json",
       "signoff": "fayo-1149-signoff-50.json"
     },
     {
@@ -10036,7 +10038,8 @@
       "historyConflictProof": "fayo-1149-history-conflict.json",
       "historyVolumeProof": "fayo-1149-history-volume.json",
       "historyClockConflictProof": "fayo-1149-history-observation-conflict.json",
-      "pageRepairProof": "fayo-1149-page-repair.json"
+      "pageRepairProof": "fayo-1149-page-repair.json",
+      "minuteReplayProof": "fayo-1149-frozen-minutes.json"
     },
     {
       "id": "MD15",
@@ -11133,6 +11136,7 @@
       "state": 1,
       "basis": "双端首页跳转 600276，点选日月年 K 核实周期、样本范围及复权，月线中断清空后一次恢复。375 为触摸浏览器。",
       "frozenPeriodsProof": "fayo-1149-frozen-periods.json",
+      "minuteReplayProof": "fayo-1149-frozen-minutes.json",
       "signoff": "fayo-1149-signoff-62.json"
     },
     {

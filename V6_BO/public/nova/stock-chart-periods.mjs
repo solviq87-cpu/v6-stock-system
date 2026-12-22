@@ -14,13 +14,19 @@ function roll(rows){
   low:Math.min(...rows.map(row=>row.low)),volume:Number.isFinite(sum)?sum:null};
 }
 
+export function weekStart(day){
+ const date=new Date(day+'T00:00:00Z');
+ if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==day)return null;
+ date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);
+ return date.toISOString().slice(0,10);
+}
+
 export function historicalStockPeriod(rows,period){
  if(period!=='week')return aggregateCandles(rows,period);
  const weeks=new Map();
  for(const row of normalizeCandles(rows)){
-  const date=new Date(row.date+'T00:00:00Z');
-  date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);
-  const monday=date.toISOString().slice(0,10);
+  const monday=weekStart(row.date);
+  if(!monday)continue;
   if(!weeks.has(monday))weeks.set(monday,[]);
   weeks.get(monday).push(row);
  }

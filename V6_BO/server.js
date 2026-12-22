@@ -15611,7 +15611,16 @@ function marketRecovery(){
   }
   return publicMarketRecovery;
 }
-const readDrawerMinutes=require('./src/research/drawer-minutes').createDrawerMinutes({session:measureSession});
+const readDrawerMinutes=require('./src/research/drawer-minutes').createDrawerMinutes({
+  session:measureSession,
+  referenceOf(code,day){
+    const dir=process.env.V6_LOCAL_BREADTH_DIR;
+    if(!dir)return null;
+    if(require('./src/core/closing-card-snapshot').closeDisplayDay(marketDisplaySession(),previousResearchDay)!==day)return null;
+    const state={marketClock:{trading:false},closeSession:{day,archiveOnlyRead:true}};
+    return require('./src/core/local-close-breadth').localReviewContext(state,dir)?.minuteReference(code);
+  }
+});
 function shortlineReader(){
   if(!shortlineSourceReader){
     const {createShortlineV6Reader}=require('./src/research/shortline-v6-data');

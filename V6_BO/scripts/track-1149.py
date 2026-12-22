@@ -5468,6 +5468,20 @@ def build():
     for item in result:
         if item['id'] in ('ACT06','ACT10','ACT16'):
             item.update(frozenPeriodsProof=periods_file,basis='双端首页跳转 600276，点选日月年 K 核实周期、样本范围及复权，月线中断清空后一次恢复。375 为触摸浏览器。')
+    minute_file,minute104=receipt('frozen-minutes')
+    desktop104,touch104=minute104['results']
+    require(minute104['snapshot']==periods103['snapshot'] and minute104['day']==periods103['day']
+            and minute104['code']=='600276' and minute104['rawReads']==1
+            and minute104['rawHash']=='d56984bd580c17039b00261b249b11adeb67f391643cb255bab31a1abc4eda1b'
+            and [(r['role'],r['width']) for r in minute104['results']]==[('edit',1440),('view',375)]
+            and desktop104['periods']==touch104['periods']
+            and all(r['week']==31 and r['wrongDayRejected'] and r['dailyRestored'] for r in minute104['results'])
+            and all(desktop104['periods'][str(step)]['bars']==240//step and
+                    '未复权 · V6/sina' in desktop104['periods'][str(step)]['last'] for step in (5,15,30,60)),
+            '冻结七档图表共享、口径或日期隔离证据不符')
+    for item in result:
+        if item['id'] in ('C06','MD11','MD14','ACT10'):
+            item['minuteReplayProof']=minute_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

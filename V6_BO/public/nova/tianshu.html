@@ -2179,7 +2179,7 @@ window.TIANSHU_CLUES = [
       message: what + " 未接通：后端路径待与仓库核对（endpoints 未填），不回退演示数据" });
   }
   var sessionPromise=null,marginDisclosure,nativeMarket,marketEvidence,matchedCloseMarket,closeGapFacts,mountClosePool,mountFourteen;
-  var channelSummary,pushPolicySnapshot,closeStock,receiptOk,watchContract,declarationTerms,declarationValuation,declaredBookForReview;
+  var channelSummary,pushPolicySnapshot,chartPeriods,closeStock,receiptOk,watchContract,declarationTerms,declarationValuation,declaredBookForReview;
   var paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,projectSectorFlows,turnoverDetails;
   async function prepareMarket(){
     if(CFG.mode!=="live")return;
@@ -2189,6 +2189,7 @@ window.TIANSHU_CLUES = [
     ({channelSummary}=await import("/nova/push-log-readout.mjs"));
     ({pushPolicySnapshot}=await import("/nova/investment-assistant-view.mjs"));
     watchContract=await import("/nova/account-write.mjs");
+    chartPeriods=await import("/nova/stock-chart-periods.mjs");
     closeStock=await import("/nova/stock-close-binding.mjs");
     paperBalances=(await import("/nova/paper-card-check.mjs")).balances;
     ({marginDisclosure}=await import("/nova/margin-disclosure.mjs"));
@@ -3184,7 +3185,26 @@ window.TIANSHU_CLUES = [
       if (i < 0) return Promise.resolve(envelope(null, "empty", { code: "NOT_FOUND", message: "未找到该证券（演示名册）" }));
       return mockEnv({ index: i, stock: MOCK.stocks[i], status: MOCK.stockStatus[i], fresh: MOCK.stockFresh[i] });
     },
-    kline: function(code, period,binding,selectedMarks){
+    kline: function(code, period,binding,selectedMarks,chartDay){
+      if(CFG.mode==="live"&&chartPeriods.isMinuteChart(period)){
+        var day=binding?.day||chartDay;
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return Promise.resolve(envelope(null,"error",{message:"缺少已确认的日线日期，请先读取日K"}));
+        return liveGet(CFG.endpoints.kline+"?code="+encodeURIComponent(code)+"&period=minute&day="+day,"分时K线").then(function(env){
+          if(env.status==="error")return env;
+          var d=env.data;
+          if(!closeStock.stockReceiptMatches(d,code)||d.day!==day)
+            return envelope(null,"error",{message:"分时证券或交易日不符，已隔离"});
+          var series=chartPeriods.stockMinutePeriod(d.minuteBars,{code:code,day:day,period:period});
+          if(d.status!=="observed"||!series.rows.length)
+            return envelope(null,"error",{message:day+" 缺少完整"+parseInt(period,10)+"分钟区间，请点周期重试"});
+          var vmax=Math.max(...series.rows.map(x=>x.volume||0))||1;
+          var candles=series.rows.map(x=>({label:x.date,o:x.open,h:x.high,l:x.low,c:x.close,
+            volume:x.volume,v:(x.volume||0)/vmax*1.3,pct:(x.close/x.open-1)*100}));
+          return envelope({code:code,period:period,unit:"元",candles:candles,
+            adjust:"未复权 · "+series.source+" · "+series.step+"分钟原档 · 完整区间 "+candles.length+"/"+(240/parseInt(period,10)),
+            marks:null},"ok",null,series.receivedAt);
+        });
+      }
       if (CFG.mode === "live") {
         return Promise.all([
           liveGet(closeStock.closeStockUrl(CFG.endpoints.kline+"?code="+encodeURIComponent(code)+"&n=600",binding),
@@ -3207,7 +3227,7 @@ window.TIANSHU_CLUES = [
           var marks=closeStock.chartAlgorithmMarks(d,r[1].data,code);
           var rows=d.rows.filter(function(x){return x&&(x.date||x.day)});
           var key=function(x){var dt=String(x.date||x.day);
-            return period==="year"?dt.slice(0,4):period==="month"?dt.slice(0,7):dt.slice(0,10)};
+            return period==="week"?chartPeriods.weekStart(dt):period==="year"?dt.slice(0,4):period==="month"?dt.slice(0,7):dt.slice(0,10)};
           var groups={},order=[];
           rows.forEach(function(x){var k=key(x);
             if(!groups[k]){groups[k]=[];order.push(k)}groups[k].push(x)});
@@ -3221,7 +3241,7 @@ window.TIANSHU_CLUES = [
             var points=g.map(function(x){return marks?.get(x.date)}).filter(Boolean);
             var mark=points.length<2?points[0]:{at:points[0].at+" 至 "+points.at(-1).at,
               label:points.map(function(m){return m.at+" "+m.label}).join("；")};
-            return {label:k,coverage:period==="month"||period==="year"?
+            return {label:k,coverage:period==="week"||period==="month"||period==="year"?
               " · 样本 "+f.date+" 至 "+l.date+"（"+g.length+" 根日线）":"",o:o,h:hs.length?Math.max.apply(null,hs):null,
               l:ls.length?Math.min.apply(null,ls):null,c:c,volume:vol,v:vol,
               pct:(o&&c)?+((c-o)/o*100).toFixed(2):null,
@@ -5708,6 +5728,16 @@ async function renderSearch(q){
 $("#searchInput").addEventListener("input",function(){stockReqSeq++;renderSearch(this.value)});
 renderSearch("");
 
+if(isLive()){
+  var monthTab=$("#kTabs [data-k=month]");
+  [["week","周K"],["5m","5分钟"],["15m","15分钟"],["30m","30分钟"],["60m","60分钟"]].forEach(function(pair){
+    var b=document.createElement("button");b.dataset.k=pair[0];b.textContent=pair[1];
+    $("#kTabs").insertBefore(b,pair[0]==="week"?monthTab:$("#kTabs span"));
+  });
+  $("#kTabs span").textContent="价格单位元 · 分钟线未复权，仅显示完整区间 · 日线聚合口径见图上方";
+  $("#kline").setAttribute("aria-label","个股K线图，带日期与价格刻度");
+}
+var kDay=null;
 var kPeriod="day",kCandles=[],kReqSeq=0,kBasis="";
 async function drawKline(){
   var seq=++kReqSeq;
@@ -5717,7 +5747,7 @@ async function drawKline(){
   if(!currentStock){$("#chartReadout").textContent="个股未接通：暂无K线数据。";return}
   var code=currentStock.code,period=kPeriod;
   $("#chartReadout").textContent="正在读取 "+code+" 的K线…";
-  var env=await TianShuAPI.kline(code,period,currentStock.binding,currentStock.marks);
+  var env=await TianShuAPI.kline(code,period,currentStock.binding,currentStock.marks,kDay);
   if(seq!==kReqSeq||!currentStock||currentStock.code!==code)return; /* 晚响应不覆盖新选择 */
   var svg=$("#kline");
   if(isLive()&&env.data?.raw?.quoteReview)TianShuAPI.renderQuoteConflict(currentStock,env.data.raw.quoteReview);
@@ -5727,6 +5757,7 @@ async function drawKline(){
     $("#kMeta").textContent="error · 未接通";
     return;
   }
+  if(env.data.raw?.rows?.length)kDay=env.data.raw.rows.at(-1).date;
   var raw=env.data.candles,n=raw.length,i;
   kCandles=raw;
   var lo=Math.min.apply(null,raw.map(function(r){return r.l})),
@@ -5758,12 +5789,12 @@ async function drawKline(){
   });
   html+="<polyline fill='none' stroke='var(--sky)' stroke-width='1.6' opacity='.7' points='"+pts.join(" ")+"' pointer-events='none'/>";
   html+="<text x='"+(X0-6)+"' y='"+(VY1+4)+"' font-size='11' fill='var(--faint)' text-anchor='end'>量</text>";
-  [0,Math.floor(n/2),n-1].forEach(function(i2){
+  Array.from(new Set([0,Math.floor(n/2),n-1])).forEach(function(i2){
     var cx=X0+step*i2+step/2;
-    html+="<text x='"+cx+"' y='242' font-size='11' fill='var(--faint)' text-anchor='middle' font-family='var(--mono)'>"+raw[i2].label+"</text>";
+    html+="<text x='"+cx+"' y='242' font-size='11' fill='var(--faint)' text-anchor='middle' font-family='var(--mono)'>"+esc(period.endsWith("m")?raw[i2].label.slice(-5):raw[i2].label)+"</text>";
   });
   svg.innerHTML=html;
-  var last=kCandles[kCandles.length-1],pname=period==="day"?"日K":period==="month"?"月K":"年K";
+  var last=kCandles[kCandles.length-1],pname=$("#kTabs [data-k='"+period+"']")?.textContent||period;
   kBasis=pname+" · "+env.data.adjust;
   $("#chartReadout").textContent="最新一根 "+last.label+" · 开 "+last.o.toFixed(2)+" 高 "+last.h.toFixed(2)+
     " 低 "+last.l.toFixed(2)+" 收 "+last.c.toFixed(2)+" "+env.data.unit+"（"+kBasis+(last.coverage||"")+
@@ -5802,6 +5833,11 @@ async function openStock(i,member,signal,researchCode){
   var cur=document.querySelector(".view.active");
   if(cur&&cur.id!=="view-stock")returnCtx={view:cur.id.replace("view-",""),y:window.scrollY};
   if(!currentStock||currentStock.code!==env.data.stock.code||currentStock.binding?.quote?.quoteRecordId!==env.data.stock.binding?.quote?.quoteRecordId)resetReads(["C17","C24","C26","C28","C29","C40"]);
+  kDay=null;
+  if(kPeriod.endsWith("m")){
+    kPeriod="day";
+    $$("#kTabs button").forEach(function(b){b.classList.toggle("active",b.dataset.k==="day")});
+  }
   currentStock=env.data.stock;i=env.data.index;
   showResearchTarget();
   $("#stockName").textContent=currentStock.name;
