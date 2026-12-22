@@ -425,3 +425,42 @@ export function checkedNoticeReview(reply,row){
   throw Error('本次计划复核缺少同批次有效报价');
  return r;
 }
+
+// The frozen card never needs a pending challenge ticket or an unmasked address.
+export function channelSummary(settings){
+ const rows=[];
+ let verified=true;
+ for(const [kind,label] of [['private','私密通道'],['public','公共通道']]){
+  const view=projectChannelOverview(settings,kind,null);
+  const row=settings?.[kind],configured=view.status==='configured';
+  const valid=view.status!=='unknown'&&typeof row.hasSecret==='boolean'&&
+   row.status===(configured?'configured':view.status==='missing'?'unconfigured':'invalid')&&
+   (configured?typeof row.masked==='string'&&/^(?:[\w-]{2}\*{4}|[\w-]{4}\*{4}[\w-]{4})$/.test(row.masked):row.masked==='');
+  if(!valid)verified=false;
+  rows.push([label,valid?view.label+(configured?' '+row.masked:'')+' · '+view.reason+
+    ' · 签名密钥'+(row.hasSecret?'已设置':'未设置'):'配置状态待核验']);
+ }
+ return {card:'C25',revision:verified?settings.revision:null,rows};
+}
+
+export function channelReceiptMatches(previous,kind,action,reply,fresh){
+ if(!['public','private'].includes(kind)||!['test','disable','save','confirm'].includes(action)||
+    !Number.isSafeInteger(previous?.revision)||previous.revision<0||reply?.ok!==true||
+    reply.testedChannel!==kind||reply.gatewayStatus!==(action==='disable'?'not_sent':'accepted')||
+    settingsRejected(reply))return false;
+ if(action==='test')return reply.stage==='tested'&&reply.revision===previous.revision;
+ const revision=previous.revision+1;
+ if(channelSummary(reply).revision!==revision||channelSummary(fresh).revision!==revision)return false;
+ for(const channel of ['private','public']){
+  if(['configured','status','masked','hasSecret'].some(k=>fresh[channel][k]!==reply[channel][k]))return false;
+ }
+ if(action==='save'&&kind==='private'){
+  const p=reply.pending;
+  return reply.stage==='awaiting_confirmation'&&typeof p?.ticket==='string'&&!!p.ticket&&
+    p.ticket===fresh.pending?.ticket&&p.masked===fresh.pending.masked&&!!p.masked&&
+    Number.isSafeInteger(p.expiresAt)&&p.expiresAt===fresh.pending.expiresAt;
+ }
+ if(action==='confirm'&&(kind!=='private'||previous.pending?.masked!==reply.private.masked))return false;
+ return reply.stage==='saved'&&reply.pending===null&&fresh.pending===null&&
+   fresh[kind].status===(action==='disable'?'unconfigured':'configured');
+}

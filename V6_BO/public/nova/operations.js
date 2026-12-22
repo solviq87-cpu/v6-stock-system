@@ -4,7 +4,7 @@ import {accountReadbackRoute,writeAccount,holdingCheckLine} from './account-writ
 import {createStateRefreshQueue} from './client.js';
 import {privateChallenge,createLocalRenderQueue} from './ui.js';
 import {paperAuthorityResult,checkedRiskCoverage,checkedSettlement,declarationValuation,declarationTerms,declaredBookForReview,accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout,accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel,paperTrackingConfirmed} from './account-readout.mjs';
-import {checkedNoticeReview,projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft,createPushHistoryReader,summarizePushDisplay,createPushHistoryFilter} from './push-log-readout.mjs';
+import {channelReceiptMatches,checkedNoticeReview,projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft,createPushHistoryReader,summarizePushDisplay,createPushHistoryFilter} from './push-log-readout.mjs';
 import {focusReceipt,comparisonReceipt} from './focus-receipt.mjs';
 import {projectReadinessDiagnostics,summarizeReadinessDisplay,marketTransportMetrics} from './readiness-diagnostics.mjs';
 import {createDisciplineWorkbench} from './evidence-workbench.mjs';
@@ -1221,7 +1221,7 @@ function channelCard(ctx,kind,initial,receipts,onReadback,areaActivity=()=>0) {
     const form=settingForm(ctx,{title:label+'配置',description:'地址从飞书机器人设置完整复制。签名与地址属于同一机器人；留空沿用已保存值。测试仅在明确操作后发送，停用将清除该路由凭据。',controls:fields,cancel:()=>{clearDraft();otp.clear();},confirmText:'请逐字符核对机器人地址与原始链接完全一致，再确认保存。',
       secondary:{label:'发送测试消息',run:async values=>{
         const r=await invoke('test',values);
-        if(!r?.ok||r.gatewayStatus!=='accepted')throw Error('测试消息未取得网关受理回执。');
+        if(!channelReceiptMatches(data,kind,'test',r))throw Error('测试消息未取得网关受理回执。');
         return '测试消息已获网关受理，终端接收待确认。';
       }},
       save:async values=>{
@@ -1231,13 +1231,12 @@ function channelCard(ctx,kind,initial,receipts,onReadback,areaActivity=()=>0) {
         // Even if the readback fails after a successful write, do not retain draft secrets.
         form.reset();otp.clear();clearDraft();
         const fresh=await request(ctx,'/api/settings/feishu');
+        if(!channelReceiptMatches(data,kind,action,r,fresh))
+          throw Error('已有写入回执，但当前配置版本或状态已变化。请重新读取。');
         if(r.stage==='awaiting_confirmation'){
-          if(!fresh.pending?.ticket||fresh.pending.ticket!==r.pending?.ticket)throw Error('未读回待确认通道，请重新读取。');
           readback(fresh,'候选通道已收到网关受理回执，请输入候选机器人中的确认码。');
           return '等待候选通道确认。';
         }
-        if(r.stage!=='saved'||fresh.revision!==r.revision||fresh[kind]?.configured!==(action!=='disable'))
-          throw Error('已有写入回执，但当前配置版本或状态已变化。请重新读取。');
         readback(fresh,'已保存并读回当前路由。');return '已保存并读回。';
       }});
     mode.addEventListener('change',()=>{hook.disabled=secret.disabled=reveal.disabled=mode.value==='disable';if(hook.disabled)clearDraft();});
@@ -1270,7 +1269,7 @@ function channelCard(ctx,kind,initial,receipts,onReadback,areaActivity=()=>0) {
           throw error;
         }
         const fresh=await request(ctx,'/api/settings/feishu');
-        if(r?.stage!=='saved'||r.revision!==fresh.revision||fresh.pending||!fresh.private?.configured)
+        if(!channelReceiptMatches(data,kind,'confirm',r,fresh))
           throw Error('未能读回新私密通道，请刷新状态核对。');
         readback(fresh,'已确认并读回新的私密通道。');
         return '已保存并读回。';

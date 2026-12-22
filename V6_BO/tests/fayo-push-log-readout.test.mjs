@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {projectPushLogReadout,projectPrivateChannel,projectChannelOverview,projectConfigurationHealth,pushLogDay,pushLogTimestamp,channelReadout,createChannelStatusReader,readPushHistorySlices} from '../public/nova/push-log-readout.mjs';
+import {channelSummary,projectPushLogReadout,projectPrivateChannel,projectChannelOverview,projectConfigurationHealth,pushLogDay,pushLogTimestamp,channelReadout,createChannelStatusReader,readPushHistorySlices} from '../public/nova/push-log-readout.mjs';
 
 test('authoritative gateway acceptance is distinct from device receipt and raw success text',()=>{
  const row={status:'✅ 已送达(私密)',deliveryStatus:'gateway-accepted',gatewayAccepted:true,receiverConfirmed:true};
@@ -247,4 +247,24 @@ test('scoped plan detail requires the original delivery, trigger and matching ob
  for(const patch of [{original:{...original,code:'600419'}},{status:'observed'},{canTrade:true},{accountMutated:true},
     {status:'observed',current:{price:9,quoteAt:15000,observationId:ref.observationId,validUntil:30000,gate:true}}])
    assert.throws(()=>check({...reply,result:{...reply.result,...patch}},row));
+});
+
+test('channel card limits its output to verified masks and keeps independent channel states',()=>{
+ const settings={ok:true,revision:0,pending:{ticket:'never-render-ticket'},
+   private:{configured:true,status:'configured',masked:'ABCD****0123',hasSecret:true},
+   public:{configured:false,status:'invalid',masked:'',hasSecret:false}};
+ const summary=channelSummary(settings);
+ assert.equal(summary.revision,0);
+ assert.match(summary.rows[0][1],/ABCD\*{4}0123/);
+ assert.match(summary.rows[1][1],/配置异常/);
+ assert.ok(!JSON.stringify(summary).includes(settings.pending.ticket));
+ for(const patch of [{configured:false},{masked:'never-render-address'},{masked:null},{hasSecret:1},{status:'invalid'}]){
+   const bad=channelSummary({...settings,private:{...settings.private,...patch}});
+   assert.equal(bad.revision,null);
+   assert.equal(bad.rows[0][1],'配置状态待核验');
+   assert.deepEqual(bad.rows[1],summary.rows[1]);
+ }
+ for(const invalid of [null,{}, {...settings,ok:false},{...settings,revision:-1}]){
+   assert.equal(channelSummary(invalid).revision,null);
+ }
 });

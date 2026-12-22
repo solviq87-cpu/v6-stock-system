@@ -3922,11 +3922,12 @@
       ],
       "reviewProof": "fayo-1149-prefs216.json",
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "冻结双端进入原双通道设置并重读版本，取消、503 清旧及观看 403 已验。写入回执仅隔离传输对照，待获授权的真实通道验证。",
       "policyProof": [
         "fayo-1149-push-policy.json",
         "fayo-1149-policy-start.json"
-      ]
+      ],
+      "channelEntryProof": "fayo-1149-channel-entry.json"
     },
     {
       "id": "C26",
@@ -10978,7 +10979,7 @@
       "id": "UI12",
       "signed": false,
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "冻结双端进入原双通道设置并重读版本，取消、503 清旧及观看 403 已验。写入回执仅隔离传输对照，待获授权的真实通道验证。",
       "manualInspectionProof": [
         "fayo-1149-frozen-inspection.json",
         "fayo-1149-detail-inspection.json"
@@ -10988,7 +10989,8 @@
       "policyProof": [
         "fayo-1149-push-policy.json",
         "fayo-1149-policy-start.json"
-      ]
+      ],
+      "channelEntryProof": "fayo-1149-channel-entry.json"
     },
     {
       "id": "UI13",

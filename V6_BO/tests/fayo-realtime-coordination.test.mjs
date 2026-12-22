@@ -190,7 +190,11 @@ test('actual app state reader preserves a successful transport read when compone
   listeners:new Set([async()=>{throw Error('async card');},()=>calls.push('healthy card')]),
   drawer:{update(){throw Error('drawer');}},notify:(...args)=>calls.push(args[0]),
   runReadConsumer,publishReadListeners,reportReadFailure:scope=>()=>errors.push(scope)};
- const read=runInNewContext(source.slice(start,end)+'\nreadState',sandbox);
+ const scopeStart=source.indexOf('function poolScope('),scopeEnd=source.indexOf('function context(',scopeStart);
+ assert.ok(scopeStart>=0&&scopeEnd>scopeStart);
+ sandbox.poolReadGuard={reset:()=>calls.push('reset pool')};
+ sandbox.decisionPools={};
+ const read=runInNewContext(source.slice(scopeStart,scopeEnd)+source.slice(start,end)+'\nreadState',sandbox);
  assert.equal(await read({manual:true,showSuccess:true,config:true},controller),true);
  await turn();
  assert.equal(sandbox.state,received);assert.equal(sandbox.online,true);assert.ok(sandbox.lastRead>0);
@@ -223,9 +227,11 @@ test('actual app state reader preserves a successful transport read when compone
  assert.equal(await read({manual:false,invalidate:true},controller),true);
  assert.equal(metadata.at(-1).domains,undefined,'unknown authority recovery must never narrow to the coincident push change');
  sandbox.state={dashboard:{rows:[]},pushLogRevision:{boot:1,revision:1}};
+ sandbox.decisionPools.previous={};
  sandbox.api=async()=>({dashboard:{rows:[]},pushLogRevision:{boot:2,revision:1}});
  assert.equal(await read({manual:false,invalidate:true,domains:['push']},controller),true);
  assert.equal(metadata.at(-1).domains,undefined,'a server restart requires full authority recovery even during a scoped push refresh');
+ assert.ok(calls.includes('reset pool'));assert.deepEqual(sandbox.decisionPools,{});
  sandbox.state={dashboard:{rows:[]},learningRevision:'before',pushLogRevision:{boot:1,revision:1}};
  sandbox.api=async()=>({dashboard:{rows:[]},learningRevision:'after',pushLogRevision:{boot:2,revision:1}});
  assert.equal(await read({manual:false},controller),true);assert.equal(metadata.at(-1).receiptOnlyResearchChange,undefined);

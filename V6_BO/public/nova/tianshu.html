@@ -2179,13 +2179,14 @@ window.TIANSHU_CLUES = [
       message: what + " 未接通：后端路径待与仓库核对（endpoints 未填），不回退演示数据" });
   }
   var sessionPromise=null,marginDisclosure,nativeMarket,marketEvidence,matchedCloseMarket,closeGapFacts,mountClosePool,mountFourteen;
-  var pushPolicySnapshot,closeStock,receiptOk,watchContract,declarationTerms,declarationValuation,declaredBookForReview;
+  var channelSummary,pushPolicySnapshot,closeStock,receiptOk,watchContract,declarationTerms,declarationValuation,declaredBookForReview;
   var paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,projectSectorFlows,turnoverDetails;
   async function prepareMarket(){
     if(CFG.mode!=="live")return;
     // Pure projections from the original Nova product. No legacy controller or secondary poller.
     ({receiptOk}=await import("/nova/muse-wiring-state.mjs"));
     ({declarationTerms,declarationValuation,declaredBookForReview}=await import("/nova/account-readout.mjs"));
+    ({channelSummary}=await import("/nova/push-log-readout.mjs"));
     ({pushPolicySnapshot}=await import("/nova/investment-assistant-view.mjs"));
     watchContract=await import("/nova/account-write.mjs");
     closeStock=await import("/nova/stock-close-binding.mjs");
@@ -3555,7 +3556,7 @@ window.TIANSHU_CLUES = [
             channel:"按通道路由设置"},
           policy,assistant:a,revision:d.revision,writable:d.writable===true,
           muted:muted,starred:watchView?.starred,selfSubs:watchView?.selfSubs,watchLimit:watchView?.limit,
-          feishu:feishu,assistantState:r[4].status!=="error"?r[4].data:null,
+          feishu:channelSummary(feishu),assistantState:r[4].status!=="error"?r[4].data:null,
           note:"investmentAssistant 真实偏好"+
             (r.slice(1).some(function(e){return e.status==="error"})?
               "；部分状态读取失败已标空，不冒充":""),
@@ -4449,7 +4450,10 @@ window.TIANSHU_CLUES = [
         C22:function(){return API.research.backtest()},
         C23:function(){return API.review()},
         C24:function(){return API.research.archive()},
-        C25:function(){return API.pushPrefs()},
+        C25:async function(){
+          var read=await liveGet(CFG.endpoints.feishuSettings,"feishuSettings()");
+          return read.status==="error"?read:envelope(channelSummary(read.data),"ok",null,read.sourceAt);
+        },
         C26:function(){return API.research.collect()},
         C27:function(){return API.ledger()},
         C28:function(){return API.ledger.riskEvidence()},
@@ -4520,7 +4524,7 @@ window.TIANSHU_CLUES = [
         if(env.status!=="empty"&&!partialErrors.length&&env.error)
           partialErrors=[env.error.message||String(env.error)];
         var rows=[];
-        if(cardId==="C24"||cardId==="C17"||cardId==="C20"||cardId==="C27"&&env.data?.card==="C27")return env;
+        if(cardId==="C25"||cardId==="C24"||cardId==="C17"||cardId==="C20"||cardId==="C27"&&env.data?.card==="C27")return env;
         if((cardId==="C23"||cardId==="C37")&&env.data?.cases){
           const {cases,learn,days}=env.data;
           rows=cases.identity.map(line=>["原始复盘",line]);
@@ -5880,7 +5884,7 @@ async function saveDisplayedPrefs(patch){
     var read=await TianShuAPI.pushPrefs();
     _pp=read.status==="ok"?read.data:{};
     pushPrefs=_pp.prefs||{};
-    initPrefForm();renderPrefState();
+    initPrefForm();renderPrefState();renderChannels(_pp.feishu);
     if(result.status==="error")return result;
     if(!_pp.prefs||_pp.revision!==result.data.revision||
         JSON.stringify(_pp.policy)!==JSON.stringify(result.policy))
@@ -6122,12 +6126,27 @@ if(!isLive()){
  openModal("变更飞书通道","<p>变更需旧密码或验证码证明；新私密机器人先发 5 分钟确认码，确认后才落盘。密钥不回显。</p>"+
  "<p style='margin-top:8px'>演示模式仅演示流程，不收集真实通道信息。</p>","知道了",null);return;
 }
-var env=await TianShuAPI.card("C25");
-var rows=env.status==="error"?esc(env.error.message):
- (env.data.rows||[]).slice(0,12).map(function(r){return esc(r[0])+"："+esc(r[1])}).join("<br>");
-openModal("飞书通道状态（真实接口）","<p>"+rows+"</p>"+
- "<p style='margin-top:8px'>通道变更沿后端原机制：需编辑口令/验证码证明，新私密机器人先确认后落盘；密钥不回显，本页不收集密钥。未配置时不冒充已绑定。</p>","知道了",null);
+if(!editorMenu()||this.disabled)return;
+this.disabled=true;
+try{
+  var env=await TianShuAPI.card("C25");
+  if(!editorMenu())return;
+  var status=env.status==="ok"?env.data:null;
+  _pp.feishu=status;
+  renderChannels(status);
+  if(status?.revision==null){toast("通道配置待核验，请重新读取。");return}
+  var rows=status.rows.map(([label,value])=>esc(label)+"："+esc(value)).join("<br>");
+  openModal("飞书通道 · 版本 "+status.revision,"<p>"+rows+"</p>"+
+    "<p>配置状态不代表送达。进入原设置页后重新读取，变更需单独验证和确认。</p>",
+    "进入通道设置",function(){if(editorMenu())location.assign("/nova/index.html#/settings/channels")});
+}finally{this.disabled=!editorMenu()}
 });
+
+function renderChannels(status){
+  var card=$("#channelCard"),dds=card.querySelectorAll("dl.kv dd");
+  for(var i=0;i<2;i++)dds[i].textContent=editorMenu()?(status?.rows[i][1]||"配置状态待核验"):"仅编辑可见";
+  card.querySelector(".stamp").textContent=editorMenu()&&status?.revision!=null?"配置版本 "+status.revision:"未核验";
+}
 
 /* ---------- 资产 ---------- */
 
@@ -7674,24 +7693,8 @@ document.addEventListener("click",async function(e){
     }
   });
   /* 通道卡真实状态 */
-  var feishu=_pp.feishu;
   var channelCard=$("#channelCard");
-  if(channelCard){
-    var dds=channelCard.querySelectorAll("dl.kv dd");
-    function maskOf(o){
-      if(!o||typeof o!=="object")return null;
-      return o.privateMask||o.feishuSecMask||o.secMask||o.masked||o.mask||
-        (o.private&&o.private.masked)||null;
-    }
-    var privMask=maskOf(feishu),
-        pubMask=feishu&&(feishu.publicMask||feishu.feishuMask||
-          (feishu.public&&feishu.public.masked));
-    var privConfigured=!!(feishu&&feishu.private&&feishu.private.configured),
-        pubConfigured=!!(feishu&&feishu.public&&feishu.public.configured);
-    if(dds[0])dds[0].innerHTML=(privConfigured||privMask?"已配置":"未确认配置")+
-      (privMask?" · "+esc(privMask):"")+"（掩码，不回显）";
-    if(dds[1])dds[1].innerHTML=((pubConfigured||pubMask)?"已配置"+(pubMask?" · "+esc(pubMask):""):"未确认配置")+" · 仅明确 public 才进";
-  }
+  renderChannels(_pp.feishu);
   if(channelCard&&!editorMenu()){
     channelCard.querySelectorAll("button").forEach(el=>el.disabled=true);
     channelCard.querySelectorAll("dl.kv dd").forEach(el=>{if(el.id!=="capUsage")el.textContent="仅编辑可见"});

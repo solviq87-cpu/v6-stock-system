@@ -5383,6 +5383,15 @@ def build():
     for item in result:
         if item['id'] in ('C07','C25','UI12','RT009') or 'FD259'<=item['id']<='FD268':
             item['policyProof']=[policy_file,start_file]
+    channel_file,channel97=receipt('channel-entry')
+    require(channel97['viewerDenied']==403 and channel97['notifications']==0 and channel97['writes']==[]
+            and not channel97['errors'] and channel97['checks']==[
+                dict(width=w,revision=0,private=False,public=False,http503Cleared=True,cancel=True,reread=True)
+                for w in [1440,390]],'C25 双端入口或权限、失败恢复证据不符')
+    for item in result:
+        if item['id'] in ('C25','UI12'):
+            item['channelEntryProof']=channel_file
+            item['basis']='冻结双端进入原双通道设置并重读版本，取消、503 清旧及观看 403 已验。写入回执仅隔离传输对照，待获授权的真实通道验证。'
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,
