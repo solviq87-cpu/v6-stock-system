@@ -5161,6 +5161,12 @@ def build():
                 ('eastmoney-breadth',1440,200,'eastmoney-breadth')]
             and all(x['ok'] is False and x.get('undetermined',x.get('historicalOnly')) is True for x in shared['views']),
             '三入口原工作台并发读与主源异常隔离不符')
+    short_timer_file,short_timer=receipt('shortline-expiry')
+    require(short_timer==dict(controlled=True,live=False,widths=[1440,390]),'短线过期边界回执不符')
+    for item in result:
+        if item['id'] in ('POOL22','FD116'):
+            item.update(shortTimerProof=short_timer_file,
+                        basis='短线候选批次、原入选报价和有效期接入。双宽受控验证过期撤回。待真实盘中非空入选及同批逐股核对，未作实时认证。')
     for item in result:
         if item['id'] in ('RT095','POOL22','FD116'):
             item['shortlineAccessProof']=short_access_file

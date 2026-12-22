@@ -5738,9 +5738,11 @@ async function renderPools(append){
     (pool.note&&!pool.verifiedEmpty?" · "+pool.note:""):pool.note||"暂无可核实结果，缺少完整扫描范围或完成回执";
   $("#poolList").innerHTML=pool.idx.length?pool.idx.map(function(si){
     var ev=pool.evidence&&pool.evidence[si],quote=STOCKS[si];
-    var row=(pool.match||pool.splitQuotes)?ev:ev&&Object.assign({},ev,{price:quote.price,pct:quote.pct,quoteAt:quote.quoteAt,
+    var originalShort=pool.id==="shortline"&&!pool.stale&&ev&&!quote.quoteConflict;
+    var row=(pool.match||pool.splitQuotes||originalShort)?ev:ev&&Object.assign({},ev,{price:quote.price,pct:quote.pct,quoteAt:quote.quoteAt,
       quoteSource:quote.quoteSource,quoteConflict:quote.quoteConflict});
-    return swipeCard(si,{row:row,poolName:pool.name+"池",splitQuotes:pool.splitQuotes,extraTag:pool.match?
+    return swipeCard(si,{row:row,poolName:pool.name+"池",splitQuotes:pool.splitQuotes,extraTag:originalShort?
+      "<span class='tag amber'>入选时行情 · 非即时确认</span>":pool.match?
       "<span class='tag amber'>"+(pool.match.historical?"历史命中":"研究命中")+" · 非即时确认</span>":pool.stale?"<span class='tag red'>结果已过期</span>":""});
   }).join(""):"<div class='state-box'>"+esc(emptyReason)+"</div>";
   if(pool.idx.length&&pool.reportedCount!=null){

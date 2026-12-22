@@ -9,7 +9,7 @@ import {createExpiryRepaint} from './ui.js';
 import {groupRoles} from './stock-roles.js';
 import {projectCardPrices,projectForwardTracking,requirePoolReady,firstSealTime,limitReasonEvidence,reviewSupplier} from './market-evidence.js';
 import {createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,assertAuthoritySnapshot,createClient,createWorkspaceReader} from './client.js';
-import {shortlineScope,poolReportedCount,poolMatchFirst,poolMatchAppend,poolMatchUrl,independentCardQuote,independentCardBaseQuote,forwardObservationPanel,marketOverviewCards,nextPlanCards,closingWatch,closingWatchPanel,fastMovesPanel,renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,emptyPoolOutcome,systemPicks} from './market.js';
+import {poolExpiry,shortlineScope,poolReportedCount,poolMatchFirst,poolMatchAppend,poolMatchUrl,independentCardQuote,independentCardBaseQuote,forwardObservationPanel,marketOverviewCards,nextPlanCards,closingWatch,closingWatchPanel,fastMovesPanel,renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,emptyPoolOutcome,systemPicks} from './market.js';
 const {api}=createClient({onUnauthorized:()=>{retireNavigation();document.body.replaceChildren();location.replace('/nova/index.html')}});
 const main=$('#main'), num=(n,u='')=>Number.isFinite(n)?n.toLocaleString('zh-CN',{maximumFractionDigits:4})+u:'未知';
 const stamp=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15?new Date(t+28800000).toISOString().slice(0,19).replace('T',' '):'时点未知';
@@ -1227,7 +1227,17 @@ async function readPool(){
    try{data=poolMatchFirst(state,data,matchPage);matchPage=data;}
    catch(error){matchPage=null;throw error;}
   }
-  try{requirePoolReady(data);poolReadout(data,def,box)}
+  try{
+   requirePoolReady(data);
+   const limit=id==='shortline'&&!state.closeSession?poolExpiry(id,data):null;
+   poolReadout(data,def,box);
+   if(limit){
+    const signal=poolFlight.signal;
+    const repaint=()=>{if(!signal.aborted&&turn===request&&box.isConnected)box.textContent=limit.message;};
+    if(Date.now()>=limit.deadline)return repaint();
+    createExpiryRepaint({signal,repaint}).watch([limit.deadline]);
+   }
+  }
   catch(error){box.textContent='未取得可核验结果 · '+error.message;poolReceipt(data,def,box);return}
   poolReceipt(data,def,box);
   if(data.hasMore&&data.nextCursor&&data.snapshotId&&id==='matches'&&dateOf(data.snapshotDay)){

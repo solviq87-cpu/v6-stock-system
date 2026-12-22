@@ -232,6 +232,51 @@ def storage_sample(read):
         'persistedVersion','consumerVersion','consumerKind','acceptedRows')}
 
 
+def shortline_screen(page,base,token,width,version):
+    """After priority samples, read the original private pool once. No write or re-scan."""
+    mobile=width==390
+    view=page.context.browser.new_page(service_workers='block',viewport=dict(width=width,height=910),
+                                       has_touch=mobile,is_mobile=mobile)
+    try:
+        view.set_default_timeout(5000)
+        view.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
+        view.goto(base+('/m' if mobile else '/'),wait_until='domcontentloaded')
+        view.locator('[data-go=opp]:visible').first.click()
+        tab=view.locator('#poolTabs [data-pool="21"]')
+        with view.expect_response(lambda r:r.url.split('?')[0]==base+'/api/shortline' and
+                                  r.request.method=='GET',timeout=12000) as pending:
+            tab.tap() if mobile else tab.click()
+        response=pending.value
+        assert response.ok and 'no-store' in response.headers.get('cache-control','')
+        data=response.json()
+        screening=data.get('screening') or {}
+        rows=data.get('candidates')
+        if not rows or screening.get('snapshotVersion')!=version:return None
+        assert not data.get('marketFrozen') and not data.get('snapshotRetained')
+        assert screening['bound'] is True and screening['source'] in ('candidatePool','preselect')
+        assert screening['qualified']==len(rows)+screening['truncated']
+        assert screening['submitted']==screening['qualified']+screening['unjudged']+screening['excluded']
+        assert len(rows)==len({r['code'] for r in rows})<=10
+        view.locator('#poolList .face-quote .cd').first.wait_for()
+        visible=view.locator('#poolList .face-quote').evaluate_all("""nodes=>nodes.map(n=>
+          ['.cd','.pr','.pc'].map(k=>n.querySelector(k).innerText.trim()).concat(n.innerText.includes('入选时行情')))""")
+        now=clock()
+        assert len(visible)==len(rows) and session(now) and session(now)==session(data['generatedAt'])
+        out=[]
+        for row,shown in zip(rows,visible):
+            assert row['canNotify'] is row['canTrade'] is False and re.fullmatch('[0-9]{6}',row['code'])
+            assert row['tradeDate']==session(now)[0] and session(row['quoteAt'])==session(now)
+            assert now-600000<=row['quoteAt']<=row['receivedAt']<=screening['stockSnapshotAt']<=row['evidenceAt']<=data['generatedAt']<=now
+            assert shown[0]==row['code'] and shown[3] and shown[2].endswith('%')
+            assert abs(float(shown[1])-row['price'])<=.00501 and abs(float(shown[2][:-1])-row['pct'])<=.00501
+            assert isinstance(row['quoteSource'],str) and re.fullmatch('[A-Za-z0-9_.+-]{1,60}',row['quoteSource'])
+            out.append(dict(shown=shown,**{k:row[k] for k in ('code','quoteAt','receivedAt','evidenceAt','quoteSource','price','pct')}))
+        return dict(width=width,readAt=now,version=version,rows=out,source=screening['source'],
+                    generatedAt=data['generatedAt'],submitted=screening['submitted'],qualified=screening['qualified'])
+    finally:
+        view.close()
+
+
 def nomination_screen(page,base,token,width,version,*,interrupt=False):
     """Read the visible nomination decision and its original public refresh."""
     mobile=width==390
@@ -799,6 +844,7 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
     found=result['evidence']
     version=None
     visited=set()
+    shortline_attempts=set()
     radar_attempts={}
     next_radar_check=0
     if paired:
@@ -1007,6 +1053,24 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                     if [v['width'] for v in pair]==[1440,390]:
                         found['MD24']=pair
                         break
+            # Spare time only, after the first pass over each publication.
+            if (live and paired and version in visited and 'FD137' in batch and
+                version==a.get('snapshotVersion') and version not in shortline_attempts and
+                (before.get('pool') or (isinstance(before.get('preselect'),dict) and before['preselect'].get('items'))) and
+                30000<=clock()-a['publishedAt']<=240000 and clock()+45000<start+seconds*1000 and
+                not result.get('shortlineScreens')):
+                shortline_attempts.add(version)
+                screens=[]
+                try:
+                    for width in ((390,1440) if mobile_first else (1440,390)):
+                        screen=shortline_screen(page,base,token,width,version)
+                        if not screen:break
+                        screens.append(screen)
+                    if screens and (read('state').get('marketAcquisition') or {}).get('snapshotVersion')==version:
+                        result.setdefault('shortlineAttempts',[]).extend(screens)
+                        if len(screens)==2 and screens[0]['rows']==screens[1]['rows']:
+                            result['shortlineScreens']=screens
+                except Exception as error:issue('FD116',error)
             if not attempted and before.get('marketClock',{}).get('openDay') and before['marketClock'].get('trading') and diag['focusRuntime']['isolated'] is False:
                 attempted=True
                 try:

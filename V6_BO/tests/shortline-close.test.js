@@ -175,3 +175,19 @@ test('theme exits include vanished groups, reject duplicate membership and prese
  assert.throws(()=>themeTurnover({...c,priorOnly:[{name:'共同',prior:1}]}));
  assert.throws(()=>themeTurnover({...c,prior:2,today:2,rows:[{name:'共同',prior:2,today:2,continued:['600000','600000']}]}));
 });
+
+test('短线研究按最旧原始报价到期，重读不续期，冻结档不改写',async()=>{
+ const {poolExpiry}=await import('../public/nova/market.js');
+ const {at,read}=originalBatch(2),data=read();
+ const check=(now,d=data)=>poolExpiry('shortline',d,now);
+ const cutoff=at+599000;
+ assert.equal(check(cutoff).deadline,cutoff+1);
+ assert.throws(()=>check(cutoff+1,{...data,generatedAt:cutoff+1}),/已过期/);
+ assert.equal(check(cutoff+1,{...data,marketFrozen:true}),null);
+ assert.throws(()=>check(at,{...data,candidates:[data.candidates[0],data.candidates[0]]}));
+ assert.throws(()=>check(at,{...data,screening:{...data.screening,qualified:1}}));
+ assert.throws(()=>check(at,{...data,canTrade:true}));
+ assert.throws(()=>check(at+3*3600000));
+ data.candidates[0].receivedAt=at;
+ assert.throws(()=>check(at));
+});

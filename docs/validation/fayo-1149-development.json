@@ -6684,11 +6684,12 @@
         "C03": "ok-empty"
       },
       "state": 4,
-      "basis": "307 原号",
+      "basis": "短线候选批次、原入选报价和有效期接入。双宽受控验证过期撤回。待真实盘中非空入选及同批逐股核对，未作实时认证。",
       "checks": [
         "C03 ok-empty"
       ],
       "poolsCoreProof": "fayo-1149-pools-core.json",
+      "shortTimerProof": "fayo-1149-shortline-expiry.json",
       "shortlineAccessProof": "fayo-1149-shortline-access.json"
     },
     {
@@ -9980,7 +9981,8 @@
       ],
       "reviewProof": "fayo-1149-short189.json",
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "短线候选批次、原入选报价和有效期接入。双宽受控验证过期撤回。待真实盘中非空入选及同批逐股核对，未作实时认证。",
+      "shortTimerProof": "fayo-1149-shortline-expiry.json",
       "shortlineAccessProof": "fayo-1149-shortline-access.json"
     },
     {

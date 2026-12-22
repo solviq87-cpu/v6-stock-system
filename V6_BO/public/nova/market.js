@@ -1199,6 +1199,30 @@ export function momentumReasons(c){
 // Expire the whole live result, including mixed hits, not just its explanation.
 export function poolExpiry(key,data,now=Date.now()){
  if(data.marketFrozen===true||data.freezeUnavailable===true)return null;
+ if(key==='shortline'&&(data.screening?.bound===true||data.candidates?.length)){
+  const at=data.screening?.stockSnapshotAt,close=baseWindowClose(now);
+  const day=close&&new Date(close+28800000).toISOString().slice(0,10);
+  if(!close||baseWindowClose(at)!==close||baseWindowClose(data.generatedAt)!==close||
+     data.generatedAt<at||data.generatedAt>now||data.snapshotDay!==day.replaceAll('-','')||
+     !shortlineScope(data)||!/^[a-f0-9]{64}$/.test(data.screening.snapshotVersion)||
+     data.canNotify!==false||data.canTrade!==false||data.liveCertified!==false)
+   throw Error('短线原池批次无法核验，入选数量待核。');
+  let deadline=Math.min(close,at+600001);
+  const seen=new Set();
+  for(const row of data.candidates){
+   if(!row||typeof row.code!=='string'||!/^\d{6}$/.test(row.code)||seen.has(row.code)||
+      row.tradeDate!==day||baseWindowClose(row.quoteAt)!==close||
+      !Number.isSafeInteger(row.receivedAt)||!Number.isSafeInteger(row.evidenceAt)||
+      row.quoteAt>row.receivedAt||row.receivedAt>at||at>row.evidenceAt||row.evidenceAt>data.generatedAt||
+      row.canTrade!==false||row.canNotify!==false)
+    throw Error('短线入选依据与批次不一致，请重新读取。');
+   seen.add(row.code);
+   deadline=Math.min(deadline,row.quoteAt+600001);
+  }
+  const message='本批短线初筛已过期，请读取最新结果。';
+  if(now>=deadline)throw Error(message);
+  return {deadline,message};
+ }
  const until=key==='intraday'?data.momentumScope?.validUntil:key==='wash'?data.baseResearchUntil:null;
  if(until==null)return null;
  if(!Number.isSafeInteger(until)||!Number.isSafeInteger(data.stockSnapshotAt)||data.stockSnapshotAt<=0||
@@ -1549,7 +1573,7 @@ export function renderOpportunities(route,ctx) {
   delete status.dataset.poolOutcome;
   status.textContent=message;
  }
- const poolTimer=['intraday','wash'].includes(active[0])?createExpiryRepaint({signal:ctx.signal,repaint:expirePool}):null;
+ const poolTimer=['intraday','wash','shortline'].includes(active[0])?createExpiryRepaint({signal:ctx.signal,repaint:expirePool}):null;
  let researchBatch=null;
  const researchNote=h('p',{class:'fy-note','aria-live':'polite'});
  const researchExpiry=createExpiryRepaint({signal:ctx.signal,repaint:paintResearchClock});
