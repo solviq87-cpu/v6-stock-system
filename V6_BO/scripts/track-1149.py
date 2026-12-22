@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-71.json': '6cf5b3c232dae0d80cbe6cdacc942d969f28766b3bdfee97c350f008d6b7b2d4',
     'fayo-1149-signoff-70.json': '62ca636168fa9aea4c04f205dbdd471c067b91ffbd3858d1b9ccfecdfd52352c',
     'fayo-1149-signoff-69.json': '7a8f3cb5aa59683c02e4afdb03df136d00ca319aca407d5ace6e5eb4409db6d5',
     'fayo-1149-signoff-68.json': '6011454db4d79eff1e13cd609547bb5f957e2bf094b1b23f79fc9abf7bf47406',
@@ -5685,6 +5686,19 @@ def build():
             if k=='MD13':item['basis']='10:20、10:30 同名册派发相隔600秒，落盘消费一致。覆盖5582、3600，第二轮备源本地拒发。缺涨速，未验证连续完整初筛。'
             if k=='MD36':item['basis']='调度修改前相邻实收最长16038毫秒，旧脚本曾保留合格片段。本轮保留超时，改为慢轮结束后接续，待新版本自然盘及轮转验证。'
             if k=='FD182':item['basis']='量化池 GET 000678 真实同版报价与原始快照一致，浏览器投影回放15秒有效、15001毫秒隐藏。待自然盘整卡双宽联验。'
+    entry121_file,entry121=receipt('state-entry')
+    require(len(entry121['views'])==4 and entry121['notifications']==0,'状态页证据不足')
+    for v,(width,role,rev) in zip(entry121['views'],[(1440,'edit',0),(390,'view',None),(390,'edit',1),(1440,'view',None)]):
+        raw=v['raw']
+        require(v['width']==width and raw['sessionRole']==role and raw['snapshotSchemaVersion']==1
+                and raw['marketClock']['trading'] is True and raw['snapshotDay']==''
+                and set(v['cards'])=={'C01','C02','C17','C38'},'状态原始响应不符')
+        require(('configRevisionHint' not in raw if rev is None else raw['configRevisionHint']==rev)
+                and all(('configRevisionHint' not in card if rev is None else card['configRevisionHint']==str(rev))
+                        and card['marketClock.day']==raw['marketClock']['day'] and card['snapshotDay']=='未提供'
+                        for card in v['cards'].values()),'状态页配置权限、版本或时点不符')
+    for item in result:
+        if item['id'] in ('FD132','FD133','FD134','FD135','FD136','FD151'):item['stateEntryProof']=entry121_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

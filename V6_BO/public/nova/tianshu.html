@@ -2747,6 +2747,13 @@ window.TIANSHU_CLUES = [
         " · 未检查 "+(notChecked==null?"未知":notChecked)+(note?" · "+note:"")];
     });
   }
+  // A missing quote must not cancel an authenticated clock/role receipt.
+  function missingMarket(state,message){
+    const result=envelope(null,"error",{code:"SHAPE_TODO",message},sourceAtOf(state));
+    const {authenticated,snapshotSchemaVersion,sessionRole,snapshotDay,marketClock,configRevisionHint}=state;
+    result.stateReceipt={authenticated,snapshotSchemaVersion,sessionRole,snapshotDay,marketClock,configRevisionHint};
+    return result;
+  }
   function mapMarket(d,strat,deferStocks){
     if(!d||typeof d!=="object")return null;
     var dash=d.dashboard||{};
@@ -2962,8 +2969,7 @@ window.TIANSHU_CLUES = [
           }
           if(!state)return r[0];
           var mapped=mapMarket(state,strat);
-          if(!mapped)return envelope(null,"error",{code:"SHAPE_TODO",
-            message:"market() 已连通但指数/板块/情绪均缺失，暂不渲染，避免错读"},sourceAtOf(state));
+          if(!mapped)return missingMarket(state,"market() 已连通但指数/板块/情绪均缺失，暂不渲染，避免错读");
           mapped.strategy=strat;
           mapped.mobileDigest=r[2]&&r[2].status!=="error"?r[2].data:null;
           return partialEnvelope(mapped,r,mapped.quoteAt);
@@ -3705,8 +3711,7 @@ window.TIANSHU_CLUES = [
         return liveGet(CFG.endpoints.state,label).then(function(env){
           if(env.status==="error")return env;
           var mapped=mapMarket(env.data,opts.strategy,true);
-          if(!mapped)return envelope(null,"error",{code:"SHAPE_TODO",
-            message:label+" 已连通但指数/板块/情绪均缺失，保留旧值标过期"},sourceAtOf(env.data));
+          if(!mapped)return missingMarket(env.data,label+" 已连通但指数/板块/情绪均缺失，保留旧值标过期");
           return envelope(mapped,"ok",null,mapped.quoteAt);
         });
       }
@@ -4707,6 +4712,7 @@ var boot = await TianShuAPI.bootstrap();
 // A locked/expired bootstrap can clear the view before navigation commits.
 if(!bootView || !bootView.isConnected)return;
 function bootData(env, fallback){ return (env && env.status !== "error" && env.data) ? env.data : fallback; }
+var currentReceipt=boot.market?.stateReceipt||boot.market?.data?.raw;
 var _mkt = bootData(boot.market, {}), _opp = bootData(boot.opportunities, {});
 var registry=TIANSHU_CONFIG.mode==="live"?TianShuAPI.registry():_opp;
 var STOCKS = registry.stocks || [], STOCK_STATUS = registry.stockStatus || [], STOCK_FRESH = registry.stockFresh || [];
@@ -5238,7 +5244,10 @@ async function fetchChan(c,manual){
     if(!bootView.isConnected)return;
     // A day disclosure has its own clock. Reconcile it even if the index
     // tick cannot advance; do not keep an older value after withdrawal.
-    if(isLive()&&c===chKey)renderMarginDisclosure(env.status==="error"?null:env.data?.raw);
+    if(isLive()&&c===chKey){
+      currentReceipt=env.status==="error"?env.stateReceipt:env.data?.raw;
+      renderStateDisclosures(currentReceipt);
+    }
     if(env.status==="error")throw Error(env.error&&env.error.message||"接口读取失败");
     var data=env.data;
     if(isLive()&&c===chSector&&(!data.sectors.length||data.tradeDate!==_mkt.tradeDate)){
@@ -7571,10 +7580,42 @@ $("#apiCopyConfig").addEventListener("click",function(){
   });
 })();
 /* 情绪 / 竞价 / 风控 / 模拟盘 / 复盘 teaser：全部来自 boot 信封 */
-function renderMarginDisclosure(state){
+// Display only. The server clock and the retained snapshot have different dates.
+function renderStateReceipt(anchor,card,state){
+  let box=anchor.parentElement.querySelector('[data-state-card="'+card+'"]');
+  if(!state?.authenticated||state.snapshotSchemaVersion!==1||!["edit","view"].includes(state.sessionRole)){
+    box?.remove();return;
+  }
+  const clock=state.marketClock,day=clock?.day,edit=state.sessionRole==="edit";
+  const snapshot=state.snapshotDay,revision=state.configRevisionHint;
+  const lines=[
+    ["snapshotSchemaVersion","快照结构",state.snapshotSchemaVersion],
+    ["sessionRole","当前权限",edit?"编辑":"只读"],
+    ["marketClock.day","服务端日期（北京）",/^\d{4}-\d{2}-\d{2}$/.test(day)?day:null],
+    ["marketClock.trading","交易时段",clock?.trading===true?"是":clock?.trading===false?"否":null],
+    ["snapshotDay","快照交易日",/^\d{8}$/.test(snapshot)?snapshot+(snapshot!==day?.replaceAll?.("-","")?"（与服务端日期不同）":""):null]
+  ];
+  if(edit)lines.push(["configRevisionHint","配置版本提示",Number.isSafeInteger(revision)&&revision>=0?revision:null]);
+  if(!box){
+    box=document.createElement("details");
+    box.className="small muted";box.dataset.stateCard=card;
+    anchor.insertAdjacentElement(card==="C01"?"beforebegin":"afterend",box);
+  }
+  const summary=document.createElement("summary");
+  summary.textContent="快照日期与权限";
+  const rows=lines.map(([key,label,value])=>{
+    const line=document.createElement("div");
+    line.dataset.stateField=key;line.textContent=label+" · "+(value??"未提供");
+    return line;
+  });
+  if(box.textContent!==summary.textContent+rows.map(x=>x.textContent).join(""))box.replaceChildren(summary,...rows);
+}
+function renderStateDisclosures(state){
   var row=TianShuAPI.marginFacts(state);
   for(const [card,selector] of [["C01","#refreshDrawer .refresh-actions"],["C02","#sentScope"],["C02","#deskDash .donut-wrap"],["C38","#dashStatusRows"],["C17","#sectorList"],["C38","#radarList"]]){
-    var anchor=$(selector),box=anchor.parentElement.querySelector('[data-margin-card="'+card+'"]');
+    var anchor=$(selector);
+    renderStateReceipt(anchor,card,state);
+    var box=anchor.parentElement.querySelector('[data-margin-card="'+card+'"]');
     if(!row){box?.remove();continue}
     if(!box){
       box=document.createElement("details");
@@ -7590,7 +7631,7 @@ function renderMarginDisclosure(state){
 }
 function renderCloseFacts(){
   if(!isLive())return;
-  renderMarginDisclosure(_mkt.raw);
+  renderStateDisclosures(currentReceipt);
   const batchAnchor=$("#refreshDrawer .refresh-actions");
   const previous=batchAnchor.parentElement.querySelector("[data-batch-timing]");
   const batches=chKey.fails?null:TianShuAPI.batchFacts(_mkt.raw);

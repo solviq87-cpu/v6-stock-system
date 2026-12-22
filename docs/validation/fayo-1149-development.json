@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 794,
+  "signed": 796,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-71.json": "6cf5b3c232dae0d80cbe6cdacc942d969f28766b3bdfee97c350f008d6b7b2d4",
     "fayo-1149-signoff-70.json": "62ca636168fa9aea4c04f205dbdd471c067b91ffbd3858d1b9ccfecdfd52352c",
     "fayo-1149-signoff-69.json": "7a8f3cb5aa59683c02e4afdb03df136d00ca319aca407d5ace6e5eb4409db6d5",
     "fayo-1149-signoff-68.json": "6011454db4d79eff1e13cd609547bb5f957e2bf094b1b23f79fc9abf7bf47406",
@@ -75,8 +76,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 794,
-    "候选完成": 166,
+    "正式签收": 796,
+    "候选完成": 164,
     "已完成开发、等待集成": 115,
     "已完成开发、等待交易时段验证": 14,
     "仍需实际开发": 76,
@@ -654,7 +655,7 @@
       ]
     }
   },
-  "candidateVerified": 166,
+  "candidateVerified": 164,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -5233,7 +5234,7 @@
     },
     {
       "id": "FD003",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-financial.json",
       "fields": {
         "C01": "ok",
@@ -5245,7 +5246,8 @@
         "fayo-1149-diag-fields.json",
         "fayo-1149-diag-financial-page.json",
         "fayo-1149-diag-financial-source.json"
-      ]
+      ],
+      "signoff": "fayo-1149-signoff-71.json"
     },
     {
       "id": "FD004",
@@ -6657,7 +6659,8 @@
         "C38": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "stateEntryProof": "fayo-1149-state-entry.json"
     },
     {
       "id": "FD133",
@@ -6670,7 +6673,8 @@
         "C38": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "stateEntryProof": "fayo-1149-state-entry.json"
     },
     {
       "id": "FD134",
@@ -6683,7 +6687,8 @@
         "C38": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "stateEntryProof": "fayo-1149-state-entry.json"
     },
     {
       "id": "FD135",
@@ -6696,7 +6701,8 @@
         "C38": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "stateEntryProof": "fayo-1149-state-entry.json"
     },
     {
       "id": "FD136",
@@ -6709,7 +6715,8 @@
         "C38": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "stateEntryProof": "fayo-1149-state-entry.json"
     },
     {
       "id": "FD137",
@@ -6923,7 +6930,7 @@
     },
     {
       "id": "FD151",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-market-close.json",
       "fields": {
         "C01": "ok",
@@ -6932,7 +6939,9 @@
         "C38": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合"
+      "basis": "全部关联卡片字段严格符合",
+      "stateEntryProof": "fayo-1149-state-entry.json",
+      "signoff": "fayo-1149-signoff-71.json"
     },
     {
       "id": "FD152",
