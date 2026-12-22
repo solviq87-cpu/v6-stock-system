@@ -3391,7 +3391,7 @@ window.TIANSHU_CLUES = [
               function wv(n){return win[n]??null}
               var mature=[1,3,5,10,20].filter(function(n){return wv(n)!=null});
               return {si:i,frozenWhy:evidenceText(x).join("；"),frozenInvalid:arr(x.opposition).map(function(o){return o.label}).join("；"),pool:firstStr(x,["pool","poolName","source"])||"复盘",
-                sel:entry.price,states:states,freezeHash:x.freezeHash,
+                sel:entry.price,states:states,freezeHash:x.freezeHash,windows:entry.windows,
                 t1:wv(1),t3:wv(3),t5:wv(5),t10:wv(10),t20:wv(20),
                 st:mature.length?"T+"+Math.max.apply(null,mature)+" 已成熟":
                   entry.windows.every(function(w){return w.status==="pending-close"})?"尚未到期":"待核对",
@@ -4448,7 +4448,7 @@ window.TIANSHU_CLUES = [
         C20:function(){return API.research.strategies()},
         C21:function(){return API.research.factors()},
         C22:function(){return API.research.backtest()},
-        C23:function(){return API.review()},
+        C23:function(){return API.review(document.getElementById("reviewDay").value||undefined)},
         C24:function(){return API.research.archive()},
         C25:async function(){
           var read=await liveGet(CFG.endpoints.feishuSettings,"feishuSettings()");
@@ -4483,7 +4483,7 @@ window.TIANSHU_CLUES = [
         C34:function(){return API.system.source()},
         C35:function(){return API.system.releases()},
         C36:function(){return mockEnv({note:"外观与本机偏好仅本机保存"})},
-        C37:function(){return API.review()},
+        C37:function(){return API.review(document.getElementById("reviewDay").value||undefined)},
         C38:function(){return researchContext({day:"trade"}).then(function(ctx){
           return Promise.all([
             ctx.status!=="error"?
@@ -4538,7 +4538,8 @@ window.TIANSHU_CLUES = [
                 ["事后样本",c.posthoc],["统计范围","成熟标签不代表实际收益或交易依据"]);
             }catch{partialErrors.push("学习进度待核对")}
           }
-          rows=rows.concat(summarizeRaw({days,decisionCenter:env.data.decisionCenter,
+          rows.push(["查阅范围","以下为当前状态，不计入冻结日表现"]);
+          rows=rows.concat(summarizeRaw({decisionCenter:env.data.decisionCenter,
             accountSummary:env.data.accountSummary,learnall:learn.learnall,fused:learn.fused},28));
           return envelope({card:cardId,rows,raw:env.data,partialErrors},partialErrors.length?"stale":"ok",null,env.sourceAt);
         }
@@ -4741,7 +4742,7 @@ function resetReads(ids){
     if(id==="C22"){scoreScope?.abort();scoreScope=null}
     cardRevisions[id]=(cardRevisions[id]||0)+1;
     var box=$("#cardData-"+id),stamp=$("#stamp-"+id);
-    if(box)box.replaceChildren();
+    if(box){box.replaceChildren();if(id==="C23")delete box.dataset.reviewDay;}
     if(stamp){stamp.textContent=id==="C28"?"危险级别 高":"待读取";stamp.className="stamp "+(id==="C28"?"error":"warn")}
   });
 }
@@ -6662,6 +6663,21 @@ function renderCardRows(cardId,env){
       }).join(" ")+"</dd>";
       return "<dt>"+esc(r[0])+"</dt><dd>"+esc(r[1])+"</dd>"}).join("")+"</dl>"
     :"<div class='state-box'>接口已连通但暂无可展示字段（空/未运行，不以演示填充）。</div>");
+  if(cardId==="C23"&&env.data?.raw?.days?.length){
+    var day=env.data.raw.days[0];
+    var list=document.createElement("details");
+    list.dataset.reviewCohort=day.date;
+    list.style.overflowWrap="anywhere";
+    var title=document.createElement("summary");
+    title.textContent=day.date+" 冻结入选 "+day.rows.length+" 只 · 五期限原价变动（未扣费）";
+    list.append(title);
+    for(const row of day.rows){
+      const line=document.createElement("p");
+      line.textContent=reviewEvidence(row);
+      list.append(line);
+    }
+    box.prepend(list);
+  }
   if(cardId==="C17"){
     box.style.overflowWrap="anywhere";
     box.querySelectorAll("[data-sector-stock]").forEach(function(button){
@@ -6683,8 +6699,8 @@ function renderCardRows(cardId,env){
 document.addEventListener("click",async function(e){
   var b=e.target.closest("[data-card-load]");if(!b)return;
   var cardId=b.getAttribute("data-card-load");
-  if(isLive()&&["C24","C26","C27","C28"].includes(cardId)&&!editorMenu()){
-    renderCardRows(cardId,{status:"error",error:{message:cardId==="C24"?"研究档案仅限编辑身份读取":cardId==="C26"?"研究采集仅限编辑身份使用":"私人模拟账本仅限编辑身份读取"}});
+  if(isLive()&&["C23","C24","C26","C27","C28"].includes(cardId)&&!editorMenu()){
+    renderCardRows(cardId,{status:"error",error:{message:cardId==="C23"?"复盘与学习仅限编辑身份读取":cardId==="C24"?"研究档案仅限编辑身份读取":cardId==="C26"?"研究采集仅限编辑身份使用":"私人模拟账本仅限编辑身份读取"}});
     return;
   }
   if(isLive()&&cardId==="C22"){
@@ -6720,7 +6736,7 @@ document.addEventListener("click",async function(e){
       if(!signal.aborted)target.textContent="无法读取后台任务，请重新读取真实状态。";
     });
   }
-  if(["C17","C29","C20","C24","C26"].includes(cardId))resetReads([cardId]);
+  if(["C17","C29","C20","C24","C26","C23"].includes(cardId))resetReads([cardId]);
   b.disabled=true;var old=b.textContent;b.textContent="读取中…";
   var revision=cardRevisions[cardId],env;
   try{env=await TianShuAPI.card(cardId)}
@@ -6986,12 +7002,19 @@ renderEvidenceRail();
 
 var curReview=0,reviewSeq=0;
 $("#reviewArchive").hidden=!isLive();
+if(isLive())$("#reviewDay").addEventListener("input",function(){
+  ++reviewSeq;
+  resetReads(["C23"]);
+  reviewCases=null;REVIEW_DAYS=[];curReview=0;renderReview();
+  $("#closeReport").textContent="日期已变更，请查询当日档案。";
+});
 $("#readReview").addEventListener("click",function(){loadReviewDay($("#reviewDay").value)});
 async function loadReviewDay(selected){
   var seq=++reviewSeq,day=selected||(_mkt.closeSession||{}).day||_mkt.tradeDate;
   var output=$("#closeReport");
   reviewCases=null;REVIEW_DAYS=[];curReview=0;renderReview();
   if(!day){output.textContent="尚无已核实的收盘日，请选择交易日期";return}
+  resetReads(["C23"]);
   $("#reviewDay").value=day;output.textContent="读取 "+day+" 收盘档案…";
   try{
     var result=await Promise.all([TianShuAPI.closeReport(day,_mkt.raw||{}),TianShuAPI.review(day)]);
@@ -7022,14 +7045,27 @@ function horizonState(r,v,days){
   if(st.indexOf("无效")>=0)return "无效 · 缺价";
   return isLive()?"未取得到期结果":"未到期";
 }
+function reviewChange(value,digits){
+  if(value!==0&&Math.abs(value)<0.5*10**(-digits))return (value>0?"上涨不足 ":"下跌不足 ")+(0.5*10**(-digits))+"%";
+  return fmtPct(value,digits);
+}
 function pctCell(r,v,hide,days){
   var cls="r num"+(hide?" hide-m":"");
   if(v===null||v===undefined)return "<td class='"+cls+" muted' style='font-size:12px'>"+horizonState(r,v,days)+"</td>";
-  return "<td class='"+cls+" "+(v>=0?"up":"down")+"'>"+(v>=0?"+":"")+v.toFixed(1)+"%</td>";
+  return "<td class='"+cls+" "+(v>=0?"up":"down")+"'>"+reviewChange(v,1)+"</td>";
+}
+function reviewEvidence(row){
+  var price=row.sel==null?"待核验":row.sel+" 元";
+  return row.raw.code+" · 冻结价 "+price+" · 冻结记录 "+row.freezeHash+" · "+
+    row.windows.map(function(w){
+      var change=w.value==null?w.label:w.value===0?"平盘 0%":
+        reviewChange(w.value,2);
+      return "T+"+w.days+" "+change;
+    }).join(" · ");
 }
 function horizonLine(r){
   return [["T+1",r.t1],["T+3",r.t3],["T+5",r.t5],["T+10",r.t10],["T+20",r.t20]].map(function(h){
-    return h[0]+" "+(h[1]!=null?fmtPct(h[1]):horizonState(r,h[1],Number(h[0].slice(2))));
+    return h[0]+" "+(h[1]!=null?reviewChange(h[1],2):horizonState(r,h[1],Number(h[0].slice(2))));
   }).join(" · ");
 }
 function renderReview(){
@@ -7071,7 +7107,7 @@ $("#reviewRows").addEventListener("click",function(e){
   var tr=e.target.closest("[data-review-row]");if(!tr)return;
   var d=REVIEW_DAYS[curReview],r=d.rows[+tr.getAttribute("data-review-row")],st=STOCKS[r.si];
   $("#reviewDetail").innerHTML="<div class='notice mint'><b>"+esc(st.name)+" · "+esc(d.date)+" 入选记录</b>"+
-   (r.freezeHash?"<br>冻结记录 <span style='overflow-wrap:anywhere'>"+esc(r.freezeHash)+"</span>":"")+
+   (r.freezeHash?"<br><span style='overflow-wrap:anywhere'>"+esc(reviewEvidence(r))+"</span>":"")+
    "<div class='small' style='margin-top:6px'>原始信号："+esc(r.sig)+"<br>选中价（冻结）"+fmtPrice(r.sel)+
    " 元 · "+(isLive()?"另列行情观察价":"当前演示价")+" "+fmtPrice(st.price)+" 元（不回写历史）<br>命中依据："+esc(isLive()?r.frozenWhy||"原始依据缺失":(st.rules||[]).join("；"))+
    "<br>失效条件 / 反证："+esc(isLive()?r.frozenInvalid||"档案未提供":st.invalid)+"<br>对应通知 / 证据："+esc(r.note||"以后端记录为准")+

@@ -3745,6 +3745,8 @@ def build():
             status,reason=3,'原完整实验双宽逐项展示 54 个策略。600884 新浪未复权 120 日均为后取，缺共同可判窗口、历史状态、同基准及可成交依据，禁止用自报条件排名。'
         elif k=='20.a':
             status,reason=3,'同花顺同窗封板题材逐组新增、退出、延续已接复盘。旧档未列前日独有。待连续多日同源成员、真实资金迁移及策略滞后研究。'
+        elif k in ('FD155','FD156','FD157','FD158'):
+            status,reason=1,'C23、C37 共用原冻结入选行及五期限。双端原服务隔离对照通过。待事前真实入选及目标日原档，未补记真实字段覆盖。'
         elif k=='FN099':
             status,reason=1,'冻结双端已接确认处理和回执。原历史副本仅核补齐机制，待事前真实信号和独立目标日证据，不以空库或历史回测代签。'
         elif k=='45.a':
@@ -5392,6 +5394,23 @@ def build():
         if item['id'] in ('C25','UI12'):
             item['channelEntryProof']=channel_file
             item['basis']='冻结双端进入原双通道设置并重读版本，取消、503 清旧及观看 403 已验。写入回执仅隔离传输对照，待获授权的真实通道验证。'
+    cohort_file,cohort98=receipt('review-cohort')
+    empty_file,empty98=receipt('review-empty')
+    require(cohort98['synthetic'] is True and cohort98['viewerDenied'] and not cohort98['externalNotifications']
+            and len(cohort98['views'])==4 and {(v['width'],v['conflict']) for v in cohort98['views']
+                if v['dayChangedCleared'] and v['detailFits'] and v['freezeMatched'] and v['originalZeroPreserved']
+                and v['missingPriceAndWindows']==v['conflict'] and v['mature']==int(not v['conflict'])
+                and re.search(r'600000 · 冻结价 10 元 · 冻结记录 [a-f0-9]{64} · ',v['sharedEvidence'])
+                and re.findall(r'T[+]([0-9]+) ',v['sharedEvidence'])==['1','3','5','10','20']
+                and ('T+1 多个原始版本冲突' if v['conflict'] else 'T+1 平盘 0%') in v['sharedEvidence']}
+                =={(w,c) for w in (390,1440) for c in (True,False)},'冻结入选两卡日期、平盘或冲突验证不符')
+    require(not empty98['viewerAction'] and {v['width'] for v in empty98['runs']
+            if v['C23']['status']==v['C37']['status']=='no-freeze' and v['C23']['day']==v['C37']['day']
+            and not v['cancelledPosts'] and v['confirmedPosts']==1 and not v['newOutcomes']}=={390,1440},
+            '缺少冻结入选时学习入口未复核')
+    for item in result:
+        if item['id'] in ('FD155','FD156','FD157','FD158','C23','C37'):
+            item['reviewCohortProof']=[cohort_file,empty_file]
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

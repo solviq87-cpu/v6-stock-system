@@ -198,3 +198,16 @@ test('batch2 interfaces: required params from backend context, partial errors do
   assert.match(page, /部分未接通/);
   assert.ok(!/return envelope\(out,"ok"\)/.test(page), 'aggregates never mask partial errors as ok');
 });
+
+test('review evidence keeps a missing mark, a flat price and sub-display changes distinct',()=>{
+  const start=page.indexOf('function reviewChange('),end=page.indexOf('function horizonLine(',start);
+  assert.ok(start>0&&end>start);
+  const {reviewEvidence,pctCell}=require('node:vm').runInNewContext(page.slice(start,end)+'\n({reviewEvidence,pctCell})',
+    {fmtPct:(n,d)=>n.toFixed(d)+'%'});
+  const text=reviewEvidence({raw:{code:'600000'},sel:null,freezeHash:'d'.repeat(64),windows:[
+    {days:1,value:0},{days:3,value:-0.001},{days:5,value:0.001},
+    {days:10,value:null,label:'缺少同口径收盘档案'},{days:20,value:null,label:'待收盘'}]});
+  for(const part of ['冻结价 待核验','T+1 平盘 0%','T+3 下跌不足 0.005%','T+5 上涨不足 0.005%',
+    'T+10 缺少同口径收盘档案','T+20 待收盘'])assert.ok(text.includes(part),part);
+  assert.match(pctCell({},-0.04,false,1),/下跌不足 0.05%/);
+});

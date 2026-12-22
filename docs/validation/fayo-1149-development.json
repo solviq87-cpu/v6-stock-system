@@ -67,9 +67,9 @@
   "exclusiveCounts": {
     "正式签收": 754,
     "候选完成": 204,
-    "已完成开发、等待集成": 112,
+    "已完成开发、等待集成": 116,
     "已完成开发、等待交易时段验证": 15,
-    "仍需实际开发": 80,
+    "仍需实际开发": 76,
     "外部条件阻断": 64
   },
   "states": {
@@ -81,9 +81,9 @@
   },
   "counts": {
     "已完成开发及验证": 958,
-    "已完成开发、等待集成": 112,
+    "已完成开发、等待集成": 116,
     "已完成开发、等待交易时段验证": 15,
-    "仍需实际开发": 80,
+    "仍需实际开发": 76,
     "外部条件阻断": 64
   },
   "remainingByModule": {
@@ -100,6 +100,10 @@
         "FN111",
         "FN113",
         "FN114",
+        "FD155",
+        "FD156",
+        "FD157",
+        "FD158",
         "RT065",
         "REVIEW10",
         "SYS40",
@@ -138,10 +142,6 @@
         "FN096",
         "FN101",
         "FN116",
-        "FD155",
-        "FD156",
-        "FD157",
-        "FD158",
         "REVIEW09",
         "REVIEW11",
         "REVIEW12",
@@ -3897,7 +3897,11 @@
       "basis": "原代码完整待集成",
       "isolatedReviewEntryProof": "fayo-1149-review-entry.json",
       "rawPriceWindowProof": "fayo-1149-review-price-windows.json",
-      "learningEntryProof": "fayo-1149-learning-entry.json"
+      "learningEntryProof": "fayo-1149-learning-entry.json",
+      "reviewCohortProof": [
+        "fayo-1149-review-cohort.json",
+        "fayo-1149-review-empty.json"
+      ]
     },
     {
       "id": "C24",
@@ -4122,7 +4126,11 @@
         "fayo-1149-close-partial.json"
       ],
       "syntheticControlBoundaryProof": "fayo-1149-control-boundaries.json",
-      "learningEntryProof": "fayo-1149-learning-entry.json"
+      "learningEntryProof": "fayo-1149-learning-entry.json",
+      "reviewCohortProof": [
+        "fayo-1149-review-cohort.json",
+        "fayo-1149-review-empty.json"
+      ]
     },
     {
       "id": "C38",
@@ -6903,13 +6911,17 @@
         "C23": "missing",
         "C37": "missing"
       },
-      "state": 4,
-      "basis": "集成复核缺口",
+      "state": 2,
+      "basis": "C23、C37 共用原冻结入选行及五期限。双端原服务隔离对照通过。待事前真实入选及目标日原档，未补记真实字段覆盖。",
       "checks": [
         "C23 missing",
         "C37 missing"
       ],
-      "isolatedReviewEntryProof": "fayo-1149-review-entry.json"
+      "isolatedReviewEntryProof": "fayo-1149-review-entry.json",
+      "reviewCohortProof": [
+        "fayo-1149-review-cohort.json",
+        "fayo-1149-review-empty.json"
+      ]
     },
     {
       "id": "FD156",
@@ -6919,13 +6931,17 @@
         "C23": "missing",
         "C37": "missing"
       },
-      "state": 4,
-      "basis": "集成复核缺口",
+      "state": 2,
+      "basis": "C23、C37 共用原冻结入选行及五期限。双端原服务隔离对照通过。待事前真实入选及目标日原档，未补记真实字段覆盖。",
       "checks": [
         "C23 missing",
         "C37 missing"
       ],
-      "isolatedReviewEntryProof": "fayo-1149-review-entry.json"
+      "isolatedReviewEntryProof": "fayo-1149-review-entry.json",
+      "reviewCohortProof": [
+        "fayo-1149-review-cohort.json",
+        "fayo-1149-review-empty.json"
+      ]
     },
     {
       "id": "FD157",
@@ -6935,13 +6951,17 @@
         "C23": "missing",
         "C37": "missing"
       },
-      "state": 4,
-      "basis": "307 原号",
+      "state": 2,
+      "basis": "C23、C37 共用原冻结入选行及五期限。双端原服务隔离对照通过。待事前真实入选及目标日原档，未补记真实字段覆盖。",
       "checks": [
         "C23 missing",
         "C37 missing"
       ],
-      "isolatedReviewEntryProof": "fayo-1149-review-entry.json"
+      "isolatedReviewEntryProof": "fayo-1149-review-entry.json",
+      "reviewCohortProof": [
+        "fayo-1149-review-cohort.json",
+        "fayo-1149-review-empty.json"
+      ]
     },
     {
       "id": "FD158",
@@ -6951,14 +6971,18 @@
         "C23": "missing",
         "C37": "missing"
       },
-      "state": 4,
-      "basis": "307 原号",
+      "state": 2,
+      "basis": "C23、C37 共用原冻结入选行及五期限。双端原服务隔离对照通过。待事前真实入选及目标日原档，未补记真实字段覆盖。",
       "checks": [
         "C23 missing",
         "C37 missing"
       ],
       "isolatedReviewEntryProof": "fayo-1149-review-entry.json",
-      "rawPriceWindowProof": "fayo-1149-review-price-windows.json"
+      "rawPriceWindowProof": "fayo-1149-review-price-windows.json",
+      "reviewCohortProof": [
+        "fayo-1149-review-cohort.json",
+        "fayo-1149-review-empty.json"
+      ]
     },
     {
       "id": "FD159",

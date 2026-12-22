@@ -81,7 +81,46 @@ async function run(){
     assert.match(detail,conflict?/T\+1 成熟 0\/1 .*待核验 1 · 上涨占比与分位数未知/:/T\+1 成熟 1\/1 .*上涨 0\/1（0.00%） · P25\/P50\/P75/);
     const horizons=Array.from(detail.matchAll(/T\+(\d+) 成熟/g),m=>Number(m[1]));
     assert.deepEqual(horizons,[1,3,5,10,20]);
-    views.push({route,width,conflict,audit,horizons,detailFits:true,originalZeroPreserved:true,freezeMatched:true,mature:conflict?0:1,selected:1});
+    const menu=page.locator(width===390?'#sideDrawer':'.desk-side').locator('.dgroup').filter({has:page.locator('[data-anchor="card-C23"]')});
+    if(width===390)await page.locator('#menuBtn').tap();
+    if(await menu.locator('.dgroup-head').getAttribute('aria-expanded')!=='true')await menu.locator('.dgroup-head').click();
+    await menu.locator('[data-anchor="card-C23"]').click();
+    const [cardReply]=await Promise.all([page.waitForResponse(r=>r.url()===origin+endpoint),
+      page.locator('[data-card-load="C23"]').click()]);
+    const selected=(await cardReply.json()).result.rows.find(r=>r.role==='selected');
+    assert.equal(selected.freezeHash,freeze.hash);
+    const cohort=page.locator('#cardData-C23 [data-review-cohort="'+day+'"]');
+    await cohort.locator('summary').click();
+    const evidence=await cohort.locator('p').innerText();
+    assert.ok(detail.includes(evidence),evidence);
+    assert.ok(evidence.includes(freeze.hash)&&evidence.includes('600000 · 冻结价 10 元'));
+    assert.ok(evidence.includes(conflict?'T+1 多个原始版本冲突':'T+1 平盘 0%'));
+    assert.deepEqual(Array.from(evidence.matchAll(/T\+(\d+) /g),m=>Number(m[1])),horizons);
+    assert.ok(await cohort.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await page.locator('[data-go="review"]:visible').first().click();
+    await page.locator('#reviewDay').fill(target);
+    assert.equal(await cohort.count(),0);
+    assert.equal(await page.locator('#reviewRows [data-review-row]').count(),0);
+    assert.equal(await page.locator('#reviewDetail').textContent(),'');
+    if(conflict){
+     // Only strip fields from the original read. A missing price must not become zero.
+     await page.route(origin+endpoint,async route=>{
+      const response=await route.fetch(),json=await response.json();
+      const item=json.result.rows.find(r=>r.role==='selected');
+      delete item.price;delete item.windows;
+      await route.fulfill({response,json});
+     },{times:1});
+     await page.locator('#reviewDay').fill(day);
+     await page.locator('#readReview').click();
+     const incomplete=page.locator('#reviewRows [data-review-row]').first();
+     await incomplete.click();
+     const text=await page.locator('#reviewDetail').innerText();
+     assert.ok(text.includes('冻结价 待核验'));
+     assert.equal((text.match(/原档案不可用或超出复核范围/g)||[]).length,5);
+     assert.ok(!text.includes('平盘 0%'));
+    }
+    await page.locator('#reviewDay').fill(day);
+    views.push({route,width,conflict,missingPriceAndWindows:conflict,sharedEvidence:evidence,dayChangedCleared:true,audit,horizons,detailFits:true,originalZeroPreserved:true,freezeMatched:true,mature:conflict?0:1,selected:1});
    }
   }
   assert.deepEqual(errors,[]);

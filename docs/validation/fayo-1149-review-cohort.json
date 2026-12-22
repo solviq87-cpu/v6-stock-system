@@ -1,0 +1,91 @@
+{
+  "synthetic": true,
+  "externalNotifications": 0,
+  "viewerDenied": true,
+  "views": [
+    {
+      "route": "/",
+      "width": 1440,
+      "conflict": false,
+      "missingPriceAndWindows": false,
+      "sharedEvidence": "600000 · 冻结价 10 元 · 冻结记录 dad3996d99d93d4c5809a32c1f92b05a2e4e55e88e171686c7d639d8fc41fe82 · T+1 平盘 0% · T+3 等待后台回验 · T+5 等待后台回验 · T+10 等待后台回验 · T+20 等待后台回验",
+      "dayChangedCleared": true,
+      "audit": "复盘日 2026-11-20\n\n冻结状态 selected\n\n查阅截至 2026/12/22 08:33:32（北京时间 · 1797899612239）\n\nT+1 · 原始案例 2，核对 0，未核实 2，重复排除 0。同日多股可能相关。\n\n600021 · 排除 · 报价门禁 · 冻结 dad3996d99d9 · T+1 2026-11-23 毛变动 -10.00% · 超额 未知\n\n对照仅限冻结留样，不计入入选分母。毛变动未扣费，不代表可成交收益。\n\n成功与漏选阈值未预先声明，分类及效果未知。\n\n共同上涨不能证明统计优势，排除后下跌也不能证明过滤有效。仅供复核，不自动调整规则。",
+      "horizons": [
+        1,
+        3,
+        5,
+        10,
+        20
+      ],
+      "detailFits": true,
+      "originalZeroPreserved": true,
+      "freezeMatched": true,
+      "mature": 1,
+      "selected": 1
+    },
+    {
+      "route": "/m",
+      "width": 390,
+      "conflict": false,
+      "missingPriceAndWindows": false,
+      "sharedEvidence": "600000 · 冻结价 10 元 · 冻结记录 dad3996d99d93d4c5809a32c1f92b05a2e4e55e88e171686c7d639d8fc41fe82 · T+1 平盘 0% · T+3 等待后台回验 · T+5 等待后台回验 · T+10 等待后台回验 · T+20 等待后台回验",
+      "dayChangedCleared": true,
+      "audit": "复盘日 2026-11-20\n\n冻结状态 selected\n\n查阅截至 2026/12/22 08:33:33（北京时间 · 1797899613926）\n\nT+1 · 原始案例 2，核对 0，未核实 2，重复排除 0。同日多股可能相关。\n\n600021 · 排除 · 报价门禁 · 冻结 dad3996d99d9 · T+1 2026-11-23 毛变动 -10.00% · 超额 未知\n\n对照仅限冻结留样，不计入入选分母。毛变动未扣费，不代表可成交收益。\n\n成功与漏选阈值未预先声明，分类及效果未知。\n\n共同上涨不能证明统计优势，排除后下跌也不能证明过滤有效。仅供复核，不自动调整规则。",
+      "horizons": [
+        1,
+        3,
+        5,
+        10,
+        20
+      ],
+      "detailFits": true,
+      "originalZeroPreserved": true,
+      "freezeMatched": true,
+      "mature": 1,
+      "selected": 1
+    },
+    {
+      "route": "/",
+      "width": 1440,
+      "conflict": true,
+      "missingPriceAndWindows": true,
+      "sharedEvidence": "600000 · 冻结价 10 元 · 冻结记录 dad3996d99d93d4c5809a32c1f92b05a2e4e55e88e171686c7d639d8fc41fe82 · T+1 多个原始版本冲突 · T+3 等待后台回验 · T+5 等待后台回验 · T+10 等待后台回验 · T+20 等待后台回验",
+      "dayChangedCleared": true,
+      "audit": "复盘日 2026-11-20\n\n冻结状态 selected\n\n查阅截至 2026/12/22 08:33:36（北京时间 · 1797899616451）\n\nT+1 · 原始案例 2，核对 0，未核实 2，重复排除 0。同日多股可能相关。\n\n600021 · 排除 · 报价门禁 · 冻结 dad3996d99d9 · T+1 后效待核对\n\n对照仅限冻结留样，不计入入选分母。毛变动未扣费，不代表可成交收益。\n\n成功与漏选阈值未预先声明，分类及效果未知。\n\n共同上涨不能证明统计优势，排除后下跌也不能证明过滤有效。仅供复核，不自动调整规则。",
+      "horizons": [
+        1,
+        3,
+        5,
+        10,
+        20
+      ],
+      "detailFits": true,
+      "originalZeroPreserved": true,
+      "freezeMatched": true,
+      "mature": 0,
+      "selected": 1
+    },
+    {
+      "route": "/m",
+      "width": 390,
+      "conflict": true,
+      "missingPriceAndWindows": true,
+      "sharedEvidence": "600000 · 冻结价 10 元 · 冻结记录 dad3996d99d93d4c5809a32c1f92b05a2e4e55e88e171686c7d639d8fc41fe82 · T+1 多个原始版本冲突 · T+3 等待后台回验 · T+5 等待后台回验 · T+10 等待后台回验 · T+20 等待后台回验",
+      "dayChangedCleared": true,
+      "audit": "复盘日 2026-11-20\n\n冻结状态 selected\n\n查阅截至 2026/12/22 08:33:39（北京时间 · 1797899619002）\n\nT+1 · 原始案例 2，核对 0，未核实 2，重复排除 0。同日多股可能相关。\n\n600021 · 排除 · 报价门禁 · 冻结 dad3996d99d9 · T+1 后效待核对\n\n对照仅限冻结留样，不计入入选分母。毛变动未扣费，不代表可成交收益。\n\n成功与漏选阈值未预先声明，分类及效果未知。\n\n共同上涨不能证明统计优势，排除后下跌也不能证明过滤有效。仅供复核，不自动调整规则。",
+      "horizons": [
+        1,
+        3,
+        5,
+        10,
+        20
+      ],
+      "detailFits": true,
+      "originalZeroPreserved": true,
+      "freezeMatched": true,
+      "mature": 0,
+      "selected": 1
+    }
+  ]
+}
