@@ -4799,7 +4799,8 @@ function leaveExperiments(){
 }
 window.addEventListener("pagehide",leaveExperiments);
 window.addEventListener("pagehide",function(){if(scoreScope)resetReads(["C22"])});
-function go(view,anchor){
+function go(view,anchor,restoring){
+  if(!restoring&&view!=="stock")returnCtx=null;
   if(view!=="stock"&&Number.isInteger(stockReqSeq))stockReqSeq++;
   if(view!=="advanced")leaveExperiments();
   if(view!=="research"&&scoreScope)resetReads(["C22"]);
@@ -4810,12 +4811,12 @@ function go(view,anchor){
   setSideDrawer(false);
   if(isLive()&&view==="account")readDevices();
   if(isLive()&&view==="review"&&!reviewSeq)loadReviewDay();
-  if(isLive()&&view==="opp"&&curPool===0)renderPools();
+  if(isLive()&&view==="opp"&&curPool===0&&!restoring)renderPools();
   if(isLive()&&view==="stock"&&currentStock&&!$("#kTabs").dataset.loaded){$("#kTabs").dataset.loaded="1";drawKline()}
   var bb=$("#backBar");
   if(DRAWER_VIEWS[view]){bb.classList.add("show");$("#backTitle").textContent=DRAWER_VIEWS[view]}
   else bb.classList.remove("show");
-  window.scrollTo({top:0,behavior:"smooth"});
+  if(!restoring||view==="stock")window.scrollTo({top:0,behavior:restoring||returnCtx?.id?"instant":"smooth"});
   requestAnimationFrame(function(){if(typeof fitAllTracks==="function")fitAllTracks()});
   if(anchor){setTimeout(function(){var el=document.getElementById(anchor);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})},80)}
 }
@@ -5824,14 +5825,53 @@ drawKline();
 toast("已切换"+b.textContent+"：经 TianShuAPI.kline() 拉取，刻度、单位与复权口径同步更新"+(TIANSHU_CONFIG.mode==="live"?"":"（演示数据）"));
 });
 var returnCtx=null,stockReqSeq=0;
+// Browser history holds only opaque navigation keys. The list, selection
+// and its authority stay in this document and expire with its scan.
+function rememberScanReturn(ctx,signal){
+  if(!isLive()||ctx.view!=="opp"||!signal||!currentStock.binding)return;
+  var id;
+  try{
+    id=crypto.getRandomValues(new Uint32Array(4)).join("-");
+    ctx.scrollMode=history.scrollRestoration;
+    history.scrollRestoration="manual";
+    history.replaceState({...history.state,scanReturn:id},"");
+    history.pushState({scanDetail:id},"");
+  }catch(error){return}
+  finally{if(ctx.scrollMode)history.scrollRestoration=ctx.scrollMode}
+  Object.assign(ctx,{id,signal,stock:currentStock,generation:poolGeneration(_mkt.raw)});
+}
+window.addEventListener("popstate",function(e){
+  var ctx=returnCtx;
+  if(!ctx?.id)return;
+  var active=$(".view.active")?.id;
+  var until=_mkt.raw?.marketClock?.nextOpenAt;
+  var valid=!chKey.fails&&!ctx.signal.aborted&&ctx.generation===poolGeneration(_mkt.raw)&&
+    ctx.stock===currentStock&&ctx.stock.binding.snapshot===_mkt.raw?.closeScan?.snapshotId&&
+    _mkt.raw?.marketClock?.trading===false&&(until==null||Number.isSafeInteger(until)&&Date.now()<until);
+  if(e.state?.scanReturn===ctx.id&&active==="view-stock"){
+    go(ctx.view,null,valid);
+    if(valid){
+      var list=$("#view-opp");
+      var restore=function(){
+        if(returnCtx===ctx&&list.classList.contains("active"))
+          window.scrollTo({top:ctx.y,behavior:"instant"});
+      };
+      restore();
+      // Wait for the view transform and scroll anchoring to settle.
+      Promise.allSettled((list.getAnimations?.()||[]).map(a=>a.finished)).then(restore);
+    }
+  }else if(valid&&e.state?.scanDetail===ctx.id&&active==="view-opp"){
+    go("stock",null,true);
+  }else returnCtx=null;
+});
 async function openStock(i,member,signal,researchCode){
   var target=member||(researchCode?{code:researchCode}:STOCKS[i]);if(!target)return;
-  var seq=++stockReqSeq;
+  var seq=++stockReqSeq,originY=window.scrollY;
   var env=await TianShuAPI.stock(target.code,member,function(){return seq===stockReqSeq&&!signal?.aborted});
   if(seq!==stockReqSeq||signal?.aborted)return;
   if(env.status==="error"){toast(env.error.message+"，保留当前页面");return}
   var cur=document.querySelector(".view.active");
-  if(cur&&cur.id!=="view-stock")returnCtx={view:cur.id.replace("view-",""),y:window.scrollY};
+  if(cur&&cur.id!=="view-stock")returnCtx={view:cur.id.replace("view-",""),y:originY};
   if(!currentStock||currentStock.code!==env.data.stock.code||currentStock.binding?.quote?.quoteRecordId!==env.data.stock.binding?.quote?.quoteRecordId)resetReads(["C17","C24","C26","C28","C29","C40"]);
   kDay=null;
   if(kPeriod.endsWith("m")){
@@ -5839,6 +5879,7 @@ async function openStock(i,member,signal,researchCode){
     $$("#kTabs button").forEach(function(b){b.classList.toggle("active",b.dataset.k==="day")});
   }
   currentStock=env.data.stock;i=env.data.index;
+  if(cur?.id==="view-opp")rememberScanReturn(returnCtx,signal);
   showResearchTarget();
   $("#stockName").textContent=currentStock.name;
   $("#stockCode").textContent=currentStock.code;
@@ -5867,6 +5908,7 @@ async function openStock(i,member,signal,researchCode){
   if(typeof renderEvidenceRail==="function")renderEvidenceRail();
 }
 $("#stockBack").addEventListener("click",function(){
+  if(returnCtx?.id&&history.state?.scanDetail===returnCtx.id){history.back();return}
   if(returnCtx){var rc=returnCtx;returnCtx=null;go(rc.view);setTimeout(function(){window.scrollTo(0,rc.y)},60)}
   else go("home");
 });

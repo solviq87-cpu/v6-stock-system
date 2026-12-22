@@ -105,7 +105,7 @@ def check_history(current):
     return {'baseline':prior['sha'],'matched':list(fields)}
 
 
-def smoke(directory, assets, *, replay=verify, histories=None):
+def smoke(directory, assets, *, replay=verify, histories=None, replay_at=None):
     salt,password=secrets.token_hex(16),secrets.token_hex(24)
     digest=hashlib.scrypt(password.encode(),salt=salt.encode(),n=16384,r=8,p=1,dklen=32)
     (directory/'access.json').write_text(json.dumps(dict(salt=salt,hash=digest.hex(),devices={})))
@@ -126,6 +126,16 @@ def smoke(directory, assets, *, replay=verify, histories=None):
         # Use a disposable external preload, leaving the package bytes intact.
         guard=directory.parent/'offline.cjs'
         guard.write_text("require('node:net').Socket.prototype.connect=function(){throw Error('offline regression')};")
+        if replay_at:
+            # Shift only the disposable process, never the archived receipts.
+            with guard.open('a') as stream:
+                stream.write('''
+const Native=Date,offset=Native.now()-Native.parse(%s);
+global.Date=class extends Native{
+  constructor(...args){super(...(args.length?args:[Native.now()-offset]))}
+  static now(){return Native.now()-offset}
+};
+'''%json.dumps(replay_at))
         env['NODE_OPTIONS']='--require="'+str(guard)+'"'
     child=subprocess.Popen(['node','server.js'],cwd=directory,env=env,stdout=subprocess.DEVNULL)
     try:
@@ -134,6 +144,7 @@ def smoke(directory, assets, *, replay=verify, histories=None):
             browser=p.chromium.launch(executable_path=shutil.which('chromium'))
             roles={}
             def audit(page,base,role,auth):
+                if replay_at:page.clock.install(time=replay_at)
                 roles[role]=check_role(page,base,role,auth)
             result=replay(browser,base,password,breadth,role_check=audit)
             check(set(roles)=={'edit','view'},'missing role coverage')

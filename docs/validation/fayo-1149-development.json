@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 758,
+  "signed": 761,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-63.json": "f3767012b39c20b042780730dfe35d25cf5f76159f454d34d24ceb4c1e76f70e",
     "fayo-1149-signoff-62.json": "833594bac97ed881b01880bed600986536a43084522e9438ea831b5c9436e66e",
     "fayo-1149-signoff-61.json": "a4283b587b21446cb43a07b8cc9c08939bbfa855fc3a3cd02fb79d792faee3fa",
     "fayo-1149-signoff-60.json": "6392273a5c47612361dd61087e108079b1bd23bc57d3117b91b452c7e5277f1a",
@@ -67,8 +68,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 758,
-    "候选完成": 200,
+    "正式签收": 761,
+    "候选完成": 197,
     "已完成开发、等待集成": 116,
     "已完成开发、等待交易时段验证": 15,
     "仍需实际开发": 76,
@@ -647,7 +648,7 @@
       ]
     }
   },
-  "candidateVerified": 200,
+  "candidateVerified": 197,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -11075,10 +11076,12 @@
     },
     {
       "id": "ACT02",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-scan-navigation.json",
       "state": 1,
-      "basis": "双宽双身份筛选、展开、个股跳转、浏览器返回前进及页内返回，按同批恢复"
+      "basis": "双端同批扫描 40 筛至 24，600797 展开收起、前进返回、滚动恢复和换池隔离通过。",
+      "frozenReturnProof": "fayo-1149-frozen-return.json",
+      "signoff": "fayo-1149-signoff-63.json"
     },
     {
       "id": "ACT03",
@@ -11089,10 +11092,12 @@
     },
     {
       "id": "ACT04",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-scan-navigation.json",
       "state": 1,
-      "basis": "双宽双身份筛选、展开、个股跳转、浏览器返回前进及页内返回，按同批恢复"
+      "basis": "双端同批扫描 40 筛至 24，600797 展开收起、前进返回、滚动恢复和换池隔离通过。",
+      "frozenReturnProof": "fayo-1149-frozen-return.json",
+      "signoff": "fayo-1149-signoff-63.json"
     },
     {
       "id": "ACT05",
@@ -11116,10 +11121,12 @@
     },
     {
       "id": "ACT07",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-scan-navigation.json",
       "state": 1,
-      "basis": "双宽双身份筛选、展开、个股跳转、浏览器返回前进及页内返回，按同批恢复"
+      "basis": "双端同批扫描 40 筛至 24，600797 展开收起、前进返回、滚动恢复和换池隔离通过。",
+      "frozenReturnProof": "fayo-1149-frozen-return.json",
+      "signoff": "fayo-1149-signoff-63.json"
     },
     {
       "id": "ACT08",

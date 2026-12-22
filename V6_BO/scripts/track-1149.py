@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-63.json': 'f3767012b39c20b042780730dfe35d25cf5f76159f454d34d24ceb4c1e76f70e',
     'fayo-1149-signoff-62.json': '833594bac97ed881b01880bed600986536a43084522e9438ea831b5c9436e66e',
     'fayo-1149-signoff-61.json': 'a4283b587b21446cb43a07b8cc9c08939bbfa855fc3a3cd02fb79d792faee3fa',
     'fayo-1149-signoff-60.json': '6392273a5c47612361dd61087e108079b1bd23bc57d3117b91b452c7e5277f1a',
@@ -5504,6 +5505,20 @@ def build():
             item['turnoverRolloverProof']=roll_file
             if item['id']=='MD23':
                 item['basis']='北交所 360 只独立复算，350 相符、10 差异保留。盘前双端与市场总览一致。沪市名册无流通股本，盘中分母变化待核。'
+    return_file,nav107=receipt('frozen-return')
+    require(nav107['snapshot']==rank100['snapshot'] and nav107['day']==rank100['day'] and not nav107['pushCalls']
+            and [(r['role'],r['width'],r['entry']) for r in nav107['views']]==[('edit',1440,'/'),('view',390,'/m')],
+            '扫描导航原批次或双端入口不一致')
+    for r in nav107['views']:
+        saved=r['saved']
+        require(r['beforeCount']==40 and r['afterCount']==len(set(saved['visible']))==len(saved['visible'])==24
+                and saved['filter']=='2' and saved['expanded']==[r['code']] and r['code']==r['forward']=='600797'
+                and r['code'] in saved['visible'] and r['expandedHeight']>r['collapsedHeight']>0
+                and r['contentVisible'] and r['collapseHidesContent'] and r['switchedPoolRejected']
+                and saved==r['back']==r['returned'] and saved['scroll']>0,'筛选、展开或返回恢复不完整')
+    for item in result:
+        if item['id'] in ('ACT02','ACT04','ACT07'):
+            item.update(frozenReturnProof=return_file,basis='双端同批扫描 40 筛至 24，600797 展开收起、前进返回、滚动恢复和换池隔离通过。')
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

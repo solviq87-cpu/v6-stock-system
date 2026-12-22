@@ -9,7 +9,7 @@ baseline=REPO/'docs/validation/fayo-1149-close-partial.json'
 def digest(raw):
     return hashlib.sha256(raw).hexdigest()
 
-def run(previous,current,output,revision):
+def run(previous,current,output,revision,replay_at=None):
     check(__debug__,'assertions required')
     assets=Path(os.environ['FAYO_DATA_ROOT']).resolve()
     prior=json.loads(baseline.read_bytes())
@@ -31,7 +31,7 @@ def run(previous,current,output,revision):
         for archive,ref in [(previous,revision+'^'),(current,revision)]:
             app=root/ref/'app'
             proof=extract(archive,app,revision=ref)
-            result,roles=smoke(app,assets,replay=replay,histories=histories)
+            result,roles=smoke(app,assets,replay=replay,histories=histories,replay_at=replay_at)
             for key in ('day','historyFiles','rawHash','counts','rules','historicalOnly','completeForScope'):
                 check(result[key]==prior[key],'historical mismatch in '+key)
             check(len(result['views'])==4,'missing view')
@@ -56,7 +56,7 @@ def run(previous,current,output,revision):
             check(checks[0]['replaySha256']==checks[1]['replaySha256'],'upgrade changed replay')
         check(checks[0]['permissions']==checks[1]['permissions'],'upgrade changed permissions')
         with output.open('x') as out:
-            json.dump(dict(packages=checks,baseline=baseline.name,baselineHash=digest(baseline.read_bytes()),
+            json.dump(dict(replayClock=replay_at,packages=checks,baseline=baseline.name,baselineHash=digest(baseline.read_bytes()),
                            day=day,counts=result['counts'],rules=result['rules'],views=[
                                dict(role=v['role'],width=v['width'],kind=v['kind'],checked=len(v['rows']),scope=v['scopeText'])
                                for v in result['views']],physicalDevice=False,completeForScope=False,
@@ -68,6 +68,8 @@ def main():
     parser.add_argument('previous',type=Path)
     parser.add_argument('current',type=Path)
     parser.add_argument('receipt',type=Path)
+    parser.add_argument('--preopen-replay',action='store_const',const='2026-12-22T09:05:00+08:00',
+                        help='Replay the 12/21 close under an isolated preopen clock, not a live run')
     parser.add_argument('--build',action='store_true',help='Build HEAD and expose the new file only after both replays pass')
     parser.add_argument('--commit',help='Replay an archived candidate by its full Git hash')
     args=parser.parse_args()
@@ -77,12 +79,12 @@ def main():
     check(len(sha)==40 and all(c in '0123456789abcdef' for c in sha),'invalid commit')
     check(args.current.resolve()!=args.receipt.resolve() and not args.receipt.exists(),'receipt must be new')
     if not args.build:
-        return run(args.previous,args.current,args.receipt,sha)
+        return run(args.previous,args.current,args.receipt,sha,args.preopen_replay)
     check(sha==head and not args.current.exists(),'build requires HEAD and a new output path')
     with tempfile.TemporaryDirectory(dir=args.current.parent) as tmp:
         staged=Path(tmp)/'candidate.zip'
         builder['build_bundle'](REPO,sha,REPO/'V6_BO/deploy/windows-host',str(staged))
-        run(args.previous,staged,args.receipt,sha)
+        run(args.previous,staged,args.receipt,sha,args.preopen_replay)
         check(git('rev-parse','HEAD').decode().strip()==sha,'HEAD advanced during verification')
         os.link(staged,args.current)
 
