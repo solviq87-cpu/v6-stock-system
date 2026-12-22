@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
     'fayo-1149-signoff-85.json': '3e42db31e32f1466dd19e00eb007c0d2f1ab0b6996424bf427b817e72ec1db80',
     'fayo-1149-signoff-84.json': '35a5442874717639c5f7bbc36d04421549187c036acfee3a7d0a3dab4a494d3d',
     'fayo-1149-signoff-83.json': '36430a117e27123780dd9041d99a1deb5ec0c6d0dd27095a08b236c603eaa4a5',
@@ -4647,6 +4648,30 @@ def build():
             item.update(state=1,proof=probe_file,basis=decisions85[key])
         elif key in ('FN070','FN072'):
             item.update(gateRecoveryProof=gate_file,basis=decisions85[key])
+    assistant_file86,assistant86=receipt('assistant-session')
+    latest_file86,latest86=receipt('news-latest')
+    require(assistant86['localOnly'] and not assistant86['actualDelivery'] and assistant86['widths']==[1440,390]
+            and assistant86['anonymousViewerDenied'] and assistant86['revisions']==[0,1,2]
+            and assistant86['limits']==[0,9] and assistant86['retry'] and assistant86['restored']
+            and [assistant86[k] for k in ('invalid','postRejected','stale','cursorConflict','changedStorage')]
+            ==[400,405,409,409,503] and assistant86['persistedRows']==0
+            and assistant86['coverage']['priorHistory']==assistant86['priorHistory']=='unknown',
+            '助理权限、版本冲突、分页或归档恢复缺证')
+    require(latest86['symbol']=='600418' and latest86['records']==575 and not latest86['live']
+            and latest86['viewerAnonymousLocked'] and not latest86['notifications'] and latest86['unchanged']
+            and len(set(latest86['events']))==6 and [v['width'] for v in latest86['views']]==[1440,390]
+            and all(v['latest']>latest86['historical'] and v['cleared'] and v['retrySameCutoff']
+                    for v in latest86['views']),'历史新闻转最新截点未核实')
+    _,batch86=receipt('signoff-86')
+    findings86={row['id']:row['finding'] for row in batch86['items']}
+    for item in result:
+        key=item['id']
+        if key in findings86:
+            item['basis']=findings86[key]
+            if key in ('C39','RT020','RT021'):
+                item['assistantSessionProof']=assistant_file86
+            if key=='RT076':
+                item['newsLatestProof']=latest_file86
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())

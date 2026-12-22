@@ -2141,7 +2141,7 @@ function evidence(ctx){
         ...event.versions.slice(0,-1).reverse().map(prior=>detail('前版 '+prior.sequence+' · '+clock(prior.recordedAt),n('p',prior.evidence.title),n('p',prior.evidence.body||'正文缺失'),facts([['发布',clock(prior.evidence.publishedAt)],['接收',clock(prior.evidence.receivedAt)],['修订',clock(prior.evidence.revisedAt)],['原文指纹',prior.evidence.bodyHash],['原始来源',prior.evidence.source]]),prior.evidence.url?linked('前版原始来源',prior.evidence.url):null))));root.append(card);
     }
     if(!projection.rows.length)root.append(empty('尚无该截点可展示的归档事件','没有新闻证据不代表没有风险。'));
-    root.append(toolbar(btn('刷新至最新',()=>{offset=0;anchor=null;read.click();}),...(offset>0?[btn('上一页',()=>{offset=Math.max(0,offset-50);read.click();})]:[]),
+    root.append(toolbar(btn('刷新至最新',()=>{cutoff.value='';clear();read.click();}),...(offset>0?[btn('上一页',()=>{offset=Math.max(0,offset-50);read.click();})]:[]),
       ...(Number.isSafeInteger(r.nextOffset)?[btn('更早版本',()=>{offset=r.nextOffset;read.click();})]:[]),n('p','截点 '+clock(asOf)+' · 版本 '+(r.total??'未知')+' 条','fy-muted')));
     if(/^\d{6}$/.test(code.value)){replayController=new AbortController();root.append(createResearchReplay(ctx,{symbol:code.value,asOf,memory:ctx.viewMemory,signal:replayController.signal}));}
     return root;

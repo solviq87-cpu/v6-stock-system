@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 908,
+  "signed": 916,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-86.json": "8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b",
     "fayo-1149-signoff-85.json": "3e42db31e32f1466dd19e00eb007c0d2f1ab0b6996424bf427b817e72ec1db80",
     "fayo-1149-signoff-84.json": "35a5442874717639c5f7bbc36d04421549187c036acfee3a7d0a3dab4a494d3d",
     "fayo-1149-signoff-83.json": "36430a117e27123780dd9041d99a1deb5ec0c6d0dd27095a08b236c603eaa4a5",
@@ -90,8 +91,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 908,
-    "候选完成": 75,
+    "正式签收": 916,
+    "候选完成": 67,
     "已完成开发、等待集成": 121,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 75,
@@ -688,7 +689,7 @@
       ]
     }
   },
-  "candidateVerified": 75,
+  "candidateVerified": 67,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -4277,14 +4278,16 @@
     },
     {
       "id": "C39",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C39",
         "补充03"
       ],
       "proof": "fayo-1149-assistant-boundary.json",
       "state": 1,
-      "basis": "助手预览及原设置回读，分页冲突、撤销和异常恢复已核，未验证真实发送"
+      "basis": "原投资助手页双端读取不写配置。桌面上限改为0，触控旧版保存409，保留草稿同步后改为9，版本0→1→2，两端重启读回。原始新安装区间为零，过往未知。错游标409、存储变化503及断网均不报空历史或送达。",
+      "assistantSessionProof": "fayo-1149-assistant-session.json",
+      "signoff": "fayo-1149-signoff-86.json"
     },
     {
       "id": "C40",
@@ -8749,27 +8752,32 @@
     },
     {
       "id": "RT020",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-supply.json",
       "read": "已读取",
       "state": 1,
-      "basis": "助手预览及原设置回读，分页冲突、撤销和异常恢复已核，未验证真实发送"
+      "basis": "原预览拒绝匿名与观看，额外参数400，POST 405。双宽断线重读恢复，预览偏好与保存版本相符，历史原件未变。",
+      "assistantSessionProof": "fayo-1149-assistant-session.json",
+      "signoff": "fayo-1149-signoff-86.json"
     },
     {
       "id": "RT021",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
       "state": 1,
-      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
+      "basis": "隔离服务原生初始归档，匿名与观看锁定，重复参数400、错误方法405、错游标409。双宽断线重查，外部改档503，原件恢复并重启后摘要一致，早期记录未知。",
+      "assistantSessionProof": "fayo-1149-assistant-session.json",
+      "signoff": "fayo-1149-signoff-86.json"
     },
     {
       "id": "RT022",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
       "state": 1,
-      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
+      "basis": "原角色与参数拒绝、重读和月线断网后原位重试。失败不留日线口径，日线100根与五分钟48根另有逐根量价核对，离线重启核验缓存原件。",
+      "signoff": "fayo-1149-signoff-86.json"
     },
     {
       "id": "RT023",
@@ -9067,11 +9075,12 @@
     },
     {
       "id": "RT050",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
       "state": 1,
-      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
+      "basis": "原指数回执在查看390、编辑1440各核四指数名、价、昨收和过期提示。断网清空四行，重新打开恢复，结合匿名、方法与重复参数拒绝。",
+      "signoff": "fayo-1149-signoff-86.json"
     },
     {
       "id": "RT051",
@@ -9136,11 +9145,12 @@
     },
     {
       "id": "RT057",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
       "state": 1,
-      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
+      "basis": "原自适应报告只读回查腾讯600519历史120根。双宽丢回包清空、错误清单422、恢复重读，未启动研究或改动原档。匿名和观看拒绝。",
+      "signoff": "fayo-1149-signoff-86.json"
     },
     {
       "id": "RT058",
@@ -9219,11 +9229,12 @@
     },
     {
       "id": "RT066",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-report-coverage.json",
       "read": "已读取",
       "state": 1,
-      "basis": "编辑原报告与只读覆盖视图、错误输入及双身份拒绝核验，组件和研究完整性另计"
+      "basis": "深度研究原读口拒绝匿名、观看、错误方法、未来截点及重复参数。600519实证新闻指纹与首次可知时间对照，503清空旧导出，手动读取恢复。仅限只读报告与权限。",
+      "signoff": "fayo-1149-signoff-86.json"
     },
     {
       "id": "RT067",
@@ -9316,11 +9327,13 @@
     },
     {
       "id": "RT076",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
       "state": 1,
-      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
+      "basis": "原文证据室双宽读取600418六条快讯，核对原始事件指纹及标题。显式刷新退出历史截点，断线重试沿用查询截点，换股清空。拒绝匿名、查看、重复参数与错误方法，575条原档摘要不变。",
+      "newsLatestProof": "fayo-1149-news-latest.json",
+      "signoff": "fayo-1149-signoff-86.json"
     },
     {
       "id": "RT077",
