@@ -1199,7 +1199,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
           <div class="sf-cell"><div class="lb">自动推送 · 持仓</div><div class="vl">持仓异动 / 接近仓位上限</div></div>
           <div class="sf-cell"><div class="lb">自动推送 · 机会</div><div class="vl">机会池新入选 / 证据分跃升</div></div>
           <div class="sf-cell"><div class="lb">自动推送 · 竞价</div><div class="vl">竞价异动 / 封板前哨</div></div>
-          <div class="sf-cell"><div class="lb">自动推送 · 风险</div><div class="vl">风险触发（不受静默与上限限制）</div></div>
+          <div class="sf-cell"><div class="lb">自动推送 · 风险</div><div class="vl">紧急风险不计普通提醒额度</div></div>
         </div>
 
         <details data-policy="07" hidden><summary></summary><div class="small muted" style="white-space:pre-line;overflow-wrap:anywhere"></div></details>
@@ -1215,11 +1215,11 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
               </select></div>
           </div>
           <div class="form-row">
-            <div class="field"><label for="prefCap">普通提醒每日上限（0 关闭，风险触发不计）</label>
+            <div class="field"><label for="prefCap">普通提醒每日上限（0 关闭，紧急风险不计）</label>
               <input class="input num" id="prefCap" type="number" min="0" max="200" required></div>
-            <div class="field"><label for="prefDigest">合并摘要</label>
+            <div class="field"><label for="prefDigest">普通提醒冷却</label>
               <select class="input" id="prefDigest">
-                <option>5 分钟内同类合并一条</option><option>逐条发送</option><option>整点合并摘要</option>
+                <option>冷却 5 分钟</option><option>冷却 0 分钟</option><option>冷却 60 分钟</option>
               </select></div>
           </div>
           <div class="field"><label for="prefChannel">发送通道</label>
@@ -1235,7 +1235,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
         <div class="chain" id="sendChain">
           <div class="chain-step done" data-step="1"><div class="step-no">1</div><div><h4>系统盯盘中</h4><p>自动推送依照实际偏好及通道配置运行，以下为流程说明。</p></div></div>
           <div class="chain-step" data-step="2"><div class="step-no">2</div><div><h4>自动触发</h4><p>持仓异动、机会新入选 / 证据分跃升、竞价异动、风险触发命中即触发。</p></div></div>
-          <div class="chain-step" data-step="3"><div class="step-no">3</div><div><h4>去重 · 限流 · 合并</h4><p>质量闸门、同股冷却、每日上限与合并摘要先过一遍，申报持仓静音与其他账户的风险通知独立。正式信号不设发送前预览确认。</p></div></div>
+          <div class="chain-step" data-step="3"><div class="step-no">3</div><div><h4>去重 · 限流 · 冷却</h4><p>普通提醒按规则核对质量、冷却和每日上限。冷却结束不会自动补发摘要。申报持仓静音与其他账户的风险通知独立。正式信号不设发送前预览确认。</p></div></div>
           <div class="chain-step" data-step="4"><div class="step-no">4</div><div><h4>入队发送</h4><p>串行队列、最小间隔 1.2 秒、队列上限 200；P0 风险通知可抢占普通回执。</p></div></div>
           <div class="chain-step" data-step="5"><div class="step-no">5</div><div><h4>回执确认</h4><p>平台受理 ≠ 送达 ≠ 已读：能证明到哪一步就标到哪一步。超时 / 断网属结果未知，先查幂等与日志，不盲目重发防重复。</p></div></div>
           <div class="chain-step" data-step="6"><div class="step-no">6</div><div><h4>失败重试</h4><p>只有明确未发送的失败才退避补发（原型示例 2 次，生产沿原规则）；结果未知不提供不受保护的立即重发。</p></div></div>
@@ -2054,7 +2054,7 @@ var TIANSHU_MOCK = {
       sig:(window.__TS_STATUS__||[])[i]+" · 证据 "+st.evTime+" 冻结（演示）",note:"到期后按交易日历成熟"};
   })}
 ],
-  pushPrefs: {on:true,level:"只推重要",quiet:"夜间静默（22:00–08:00）",cap:40,digest:"5 分钟内同类合并一条",channel:"私密通道（默认）"},
+  pushPrefs: {on:true,level:"只推重要",quiet:"夜间静默（22:00–08:00）",cap:40,digest:"冷却 5 分钟",channel:"私密通道（默认）"},
   muted: {5:true},
   starred: {1:true},
   dashboard: {
@@ -3586,8 +3586,7 @@ window.TIANSHU_CLUES = [
             level:a.minimumPriority==="P3"?"全部信号":"只推重要（"+(a.minimumPriority||"P3")+" 及以上）",
             quiet:q.enabled?("夜间静默（"+q.start+"–"+q.end+"）"):"不静默",
             cap:a.maxOrdinaryPerDay!=null?a.maxOrdinaryPerDay:40,
-            digest:a.cooldownMinutes===0?"逐条发送":a.cooldownMinutes===60?"整点合并摘要":
-              "冷却 "+a.cooldownMinutes+" 分钟合并",
+            digest:"冷却 "+a.cooldownMinutes+" 分钟",
             channel:"按通道路由设置"},
           policy,assistant:a,revision:d.revision,writable:d.writable===true,
           muted:muted,starred:watchView?.starred,selfSubs:watchView?.selfSubs,watchLimit:watchView?.limit,
@@ -3799,7 +3798,7 @@ window.TIANSHU_CLUES = [
         ia.maxOrdinaryPerDay=prefs.cap;
       }
       if(prefs.digest!=null){
-        var durations={"逐条发送":0,"整点合并摘要":60,"5 分钟内同类合并一条":5};
+        var durations={"冷却 0 分钟":0,"冷却 60 分钟":60,"冷却 5 分钟":5};
         if(!Object.hasOwn(durations,prefs.digest))return invalid();
         ia.cooldownMinutes=durations[prefs.digest];
       }
@@ -4743,7 +4742,7 @@ var _risk = bootData(boot.risk, {}), RISK = _risk.risk || null, SIM = _risk.sim 
 var REVIEW_DAYS = bootData(boot.review, {}).days || [], reviewCases=bootData(boot.review,{}).cases;
 var logs = bootData(boot.pushLog, {}).logs || [];
 var _pp = bootData(boot.pushPrefs, {});
-var pushPrefs = _pp.prefs || (TIANSHU_CONFIG.mode==="live"?{}:{ on: true, level: "只推重要", quiet: "夜间静默（22:00–08:00）", cap: 40, digest: "5 分钟内同类合并一条", channel: "私密通道（默认）" });
+var pushPrefs = _pp.prefs || (TIANSHU_CONFIG.mode==="live"?{}:{ on: true, level: "只推重要", quiet: "夜间静默（22:00–08:00）", cap: 40, digest: "冷却 5 分钟", channel: "私密通道（默认）" });
 var mutedStocks = _pp.muted || {}, starredStocks = _pp.starred || {};
 var muteRevision=null,muteBusy=false;
 if(isLive()){

@@ -3714,8 +3714,9 @@
       ],
       "reviewProof": "fayo-1149-prefs216.json",
       "state": 2,
-      "basis": "原代码完整待集成",
+      "basis": "双端取消不写，60/0/5 分钟冷却只变更原字段，C07/C25 与服务端逐版一致。实际外发未授权，未签收。",
       "isolatedSessionTransitionProof": "fayo-1149-session-transition.json",
+      "cooldownProof": "fayo-1149-preference-cooldown.json",
       "watchCapacityProof": "fayo-1149-watch-capacity.json",
       "manualInspectionProof": [
         "fayo-1149-frozen-inspection.json",
@@ -4036,6 +4037,7 @@
       "reviewProof": "fayo-1149-prefs216.json",
       "state": 2,
       "basis": "冻结双端进入原双通道设置并重读版本，取消、503 清旧及观看 403 已验。写入回执仅隔离传输对照，待获授权的真实通道验证。",
+      "cooldownProof": "fayo-1149-preference-cooldown.json",
       "policyProof": [
         "fayo-1149-push-policy.json",
         "fayo-1149-policy-start.json"

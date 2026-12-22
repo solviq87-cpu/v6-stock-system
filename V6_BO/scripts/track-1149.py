@@ -4707,6 +4707,15 @@ def build():
             item['pickJournalProof']=file88
             if item['id'] in ('C23','C37'):
                 item['basis']='原档双端各核 27 个独立策略信号、135 个期限，五次决策中心冻结覆盖不完整，尚无可判定入选及到期结果。'
+    file89,cool89=receipt('preference-cooldown')
+    require(cool89['isolated'] and cool89['unchangedOtherPreferences'] and cool89['cancelledWithoutWrite']
+            and cool89['notifications']==0 and [(r['width'],r['minutes'],r['revision']) for r in cool89['views']]==[
+                (1440,60,1),(1440,0,2),(1440,5,3),(390,60,4),(390,0,5),(390,5,6)],'普通提醒冷却回读异常')
+    for item in result:
+        if item['id'] in ('C07','C25'):
+            item['cooldownProof']=file89
+            if item['id']=='C07':
+                item['basis']='双端取消不写，60/0/5 分钟冷却只变更原字段，C07/C25 与服务端逐版一致。实际外发未授权，未签收。'
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())
