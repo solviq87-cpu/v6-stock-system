@@ -55,6 +55,25 @@ class SessionEvidence(unittest.TestCase):
         for stamp in ['09:30','11:29','13:00','14:56']:
             self.assertEqual(m['session'](at(stamp))[0],day)
 
+    def test_post_fields_are_not_quote_evidence(self):
+        now=at('10:30:00')
+        stamp=dict(snapshotVersion='abc',stockSnapshotAt=now-5000,publishedAt=now-4000)
+        rows=[dict(code='600000',price=10),dict(code='600001',price=11)]
+        raw=dict(stockSnapshotVersion='abc',stockSnapshotAt=now-5000,asOf=now-3000,
+                 items=rows,count=2,boardFallback=False,unknown='private')
+        def probe(data,cards):
+            return m['recompute_receipt'](data,stamp,now,'主动重算',cards)
+        receipt=probe(raw,rows[::-1])
+        self.assertTrue(receipt['sameBatch'] and receipt['sameCodes'])
+        self.assertNotIn('unknown',receipt['raw'])
+        self.assertIs(receipt['raw']['boardFallback'],False)
+        self.assertNotIn('marketFrozen',receipt['raw'])
+        self.assertFalse(probe(raw,rows[:1])['sameCodes'])
+        self.assertFalse(probe(raw,[rows[0]]*2)['sameCodes'])
+        for changes in [dict(stockSnapshotVersion='other'),dict(asOf=now+1),dict(stockSnapshotAt=None)]:
+            self.assertFalse(probe(dict(raw,**changes),rows)['sameBatch'])
+        self.assertIsNone(m['matched_recompute'](raw,stamp,now,rows))
+
     def test_pool_gap_is_not_success(self):
         now=at('10:10')
         ref=dict(snapshotVersion='b'*64,publishedAt=now-1000)

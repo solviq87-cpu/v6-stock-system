@@ -67,7 +67,7 @@ def retain_journals(data,dest,*,isolated_run=False):
     # Only the isolated collector creates these local learning and auction
     # journals. Never import them as seed data for another session.
     if isolated_run:
-        for name in ('stats.json','auction_log.json'):
+        for name in ('stats.json','auction_log.json','auction_snapshot.json'):
             path=data.parent/name
             try:
                 if path.exists() or path.is_symlink():
@@ -83,15 +83,21 @@ def retain_journals(data,dest,*,isolated_run=False):
     return manifest
 
 
-def run(block,day,work,source,stop,sha):
+def service_start(block,start):
+    # The original server takes its own 09:15–09:25 auction observations.
+    # Do not start the continuous-trading validator during that interval.
+    return start-dt.timedelta(minutes=17) if block=='am' else start
+
+
+def run(block,day,work,source,start,stop,sha):
     probe=runpy.run_path(str(HERE/'verify-1149-intraday.py'))
     clock=probe['clock']
     session=probe['session']
-    if not session(clock()) or session(clock())[0]!=day:return
+    if not service_start(block,start).timestamp()<=time.time()<stop.timestamp():return
     roster=work/'roster'
     dest=work/day/block
     dest.mkdir(mode=0o700)
-    (dest/'source.json').write_text(json.dumps(dict(commit=sha,day=day,window=block)))
+    (dest/'source.json').write_text(json.dumps(dict(commit=sha,day=day,window=block,serviceStart=clock(),validationStart=start.isoformat())))
     with tempfile.TemporaryDirectory() as folder:
         root=Path(folder)
         if (roster/day/'roster.json').is_file():
@@ -114,6 +120,9 @@ def run(block,day,work,source,stop,sha):
                     with urlopen(base+'/api/lock/status',timeout=1):break
                 except OSError:time.sleep(.2)
             else:raise TimeoutError('启动超时')
+            wait_until(start)
+            if proc.poll() is not None:raise RuntimeError('竞价观察进程意外退出')
+            if not session(clock()) or session(clock())[0]!=day:return
             with sync_playwright() as pw:
                 browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
                 page=browser.new_page(service_workers='block')
@@ -154,24 +163,25 @@ def main():
     windows=[('am',at(9,30),at(11,30)),('pm',at(13,0),at(14,57))]
     daydir=work/day
     seed=args.seed.resolve(strict=True)
-    print('plan',day,[(k,str(t),str(end)) for k,t,end in windows],flush=True)
+    print('plan',day,[(k,str(service_start(k,t)),str(t),str(end)) for k,t,end in windows],flush=True)
     if not args.arm:return
     daydir.mkdir(mode=0o700,exist_ok=True)
     with (daydir/'watch.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         for block,start,stop in windows:
             if time.time()>=stop.timestamp() or (daydir/block).exists():continue
-            wait_until(start-dt.timedelta(minutes=6))
+            boot=service_start(block,start)
+            wait_until(boot-dt.timedelta(minutes=6))
             if git('branch','--show-current')!=BRANCH:raise RuntimeError('分支已变动')
             if not (work/'roster'/day/'roster.json').exists():
                 try:
                     subprocess.run([sys.executable,'-I','-B',str(HERE/'exchange-roster.py'),str(work/'roster')],
                                    timeout=300,check=True)
                 except subprocess.SubprocessError:print('名册未就绪，保留服务端原渠道复取',flush=True)
-            wait_until(start)
+            wait_until(boot)
             if time.time()>=stop.timestamp() or git('branch','--show-current')!=BRANCH:continue
             if block=='pm' and (daydir/'am/market-requests').exists():seed=daydir/'am'
-            try:run(block,day,work,seed,stop,git('rev-parse','HEAD'))
+            try:run(block,day,work,seed,start,stop,git('rev-parse','HEAD'))
             except Exception as error:
                 print(block,type(error).__name__,flush=True)
                 (daydir/(block+'.failed')).write_text(type(error).__name__)

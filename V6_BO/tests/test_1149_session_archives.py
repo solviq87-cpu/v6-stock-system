@@ -56,7 +56,7 @@ class SessionArchives(unittest.TestCase):
             root=Path(temp)
             data=root/'data'
             data.mkdir()
-            for name in ('stats.json','auction_log.json','config.json','access.json','holdings.json','paper.json'):
+            for name in ('stats.json','auction_log.json','auction_snapshot.json','config.json','access.json','holdings.json','paper.json'):
                 (root/name).write_text(json.dumps({'name':name}))
             for mode in ('import','am','pm'):
                 target=root/mode
@@ -70,8 +70,8 @@ class SessionArchives(unittest.TestCase):
                     self.assertEqual(result['failed'],['research/stats.json'])
                 else:
                     result=retain(data,target,isolated_run=mode=='am')
-                paths={'research/auction_log.json','research/stats.json'} if mode=='am' else (
-                    {'research/auction_log.json'} if mode=='pm' else set())
+                paths={'research/auction_snapshot.json','research/auction_log.json','research/stats.json'} if mode=='am' else (
+                    {'research/auction_snapshot.json','research/auction_log.json'} if mode=='pm' else set())
                 self.assertEqual(set(result['files']),paths)
                 self.assertEqual({str(f.relative_to(target)) for f in target.rglob('*.json')},paths|{'journal-index.json'})
                 for path in paths:

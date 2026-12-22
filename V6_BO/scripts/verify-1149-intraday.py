@@ -373,6 +373,25 @@ def pool_gap(payload,stamp,at):
     return dict(reason='unverified',rows=len(rows),**counts)
 
 
+def recompute_receipt(data,stamp,now,panel,cards):
+    """Record the actual POST and visible rows, never infer a fresh quote from them."""
+    fields=('stockSnapshotAt','stockSnapshotVersion','asOf','board','boardFallback','count','total',
+            'note','marketFrozen','freezeUnavailable','snapshotRetained','snapshotDay','completeForScope')
+    raw={k:data[k] for k in fields if k in data and type(data[k]) in (int,str,bool,type(None))}
+    rows=data.get('items')
+    if not isinstance(rows,list) or len(rows)>50 or any(not isinstance(r,dict) for r in rows):return None
+    records=[{k:r[k] for k in ('code','price') if k in r and type(r[k]) in (str,int,float)} for r in rows]
+    codes=[r.get('code') for r in records]
+    batch=(raw.get('stockSnapshotVersion')==stamp['snapshotVersion'] and
+           counts(raw.get('stockSnapshotAt'),raw.get('asOf'),stamp.get('stockSnapshotAt')) and
+           raw['stockSnapshotAt']==stamp['stockSnapshotAt']<=raw['asOf']<=now and
+           session(now) is not None and session(now)==session(stamp['publishedAt'])==session(raw['stockSnapshotAt']))
+    return dict(raw=raw,records=records,rendered=cards,readout=panel,observedAt=now,sameBatch=batch,
+                sameCodes=bool(codes) and all(isinstance(c,str) and re.fullmatch(r'[0-9]{6}',c) for c in codes)
+                and len(set(codes))==len(codes)==len(cards) and set(codes)=={c.get('code') for c in cards},
+                bodySha256=hashlib.sha256(json.dumps(data,sort_keys=True,separators=(',',':')).encode()).hexdigest())
+
+
 def recompute_screen(page,base,token,width,name,path,stamp,*,read_only=False,gaps=None):
     mobile=width==390
     view=page.context.browser.new_page(service_workers='block',viewport=dict(width=width,height=900),
@@ -405,21 +424,39 @@ def recompute_screen(page,base,token,width,name,path,stamp,*,read_only=False,gap
                 view.get_by_role('button',name='盘中重算本池',exact=True).click()
             data=ack.value.json()
             now=clock()
-            if not pool_sample(data,stamp,now):
+            if ack.value.status!=200 or data.get("locked") or data.get("ok") is False:
                 if gaps is not None:
                     gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,http=ack.value.status,
                                      **pool_gap(data,stamp,now)))
                 return None
-            panel.filter(has_text='主动重算').wait_for()
+            panel=panel.filter(has_text='主动重算')
+            try:
+                panel.wait_for(timeout=2000)
+                panel.locator('summary').evaluate("el=>{if(!el.parentElement.open)el.click()}")
+                panel.locator('p').first.wait_for(timeout=1000)
+                readout=panel.inner_text()
+            except Exception:
+                if gaps is not None:
+                    issue=view.locator('.fy-note:visible').filter(has_text='竞价共振未判定 · 当日竞价证据不可用')
+                    reason=issue.first.inner_text()[:180] if name=='auction' and issue.count() else None
+                    gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,missingReceipt=True,
+                                     displayedReason=reason,
+                                     **pool_gap(data,stamp,now)))
+                return None
         cards=view.locator('.fy-stock-card[data-code]').evaluate_all("""els=>els.map(el=>{
-            const price=role=>Number(el.querySelector('[data-price-role='+role+'] strong')?.textContent.replaceAll(',',''));
+            const price=role=>{
+                const raw=el.querySelector('[data-price-role='+role+'] strong')?.textContent.trim().replaceAll(',','');
+                return raw&&Number.isFinite(Number(raw))?Number(raw):null;
+            };
             return {code:el.dataset.code,current:price('current'),record:price('record')};
         })""")
         now=clock()
         sample=matched_recompute(data,stamp,now,cards)
+        receipt={} if read_only else dict(postReceipt=recompute_receipt(data,stamp,now,readout,cards))
         if not sample and gaps is not None:
-            gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,screenRows=len(cards),**pool_gap(data,stamp,now)))
-        return dict(sample,width=width) if sample else None
+            gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,screenRows=len(cards),
+                             **receipt,**pool_gap(data,stamp,now)))
+        return dict(sample,width=width,**receipt) if sample else None
     finally:
         view.close()
 
@@ -637,7 +674,11 @@ def paired_window(result,page,base,token,stamp,read,post_first):
             try:
                 item=recompute_screen(page,base,token,width,name,path,stamp,read_only=readonly,gaps=gaps)
                 if (read('state').get('marketAcquisition') or {}).get('snapshotVersion')!=version:return
-                if not item:break
+                if not item:
+                    # A missing instant quote does not invalidate the independent
+                    # POST field observations. Keep both widths if time permits.
+                    if not readonly and gaps and (gaps[-1].get('postReceipt') or {}).get('sameBatch'):continue
+                    break
                 screens.append(item)
                 pair=matched_pair(screens,version)
                 if pair:result['evidence'][key]=pair

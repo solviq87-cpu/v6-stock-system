@@ -1661,7 +1661,7 @@ export function renderOpportunities(route,ctx) {
    rows.length?h('div',{class:'fy-stock-grid'},rows.map(row=>historicalPoolStockCard(row,ctx,archiveDay))):
     current.length?h('p',{class:'fy-muted'},'当前筛选没有匹配的历史股票。'):null):null;
   if(unarchived&&(!current.length||archiveState!=='live'&&archiveState!=='same-session')){
-   replaceList(observation||h('p',{class:'fy-note'},'当前范围尚未取得完整扫描回执；不能据此判断本交易日入选数量。'),...(oldArchive?[oldArchive]:[]));
+   replaceList(observation||h('p',{class:'fy-note'},auctionHost&&strategyIssue?'竞价共振未判定 · '+strategyIssue:'当前范围尚未取得完整扫描回执；不能据此判断本交易日入选数量。'),...(oldArchive?[oldArchive]:[]));
    return;
   }
   const signal=r=>Array.isArray(r.signals)&&r.signals.length||['triggered','sent','pending'].includes(r.stage);
@@ -1720,6 +1720,9 @@ export function renderOpportunities(route,ctx) {
      await ctx.readPool(active[0]+':'+requestedBoard,()=>ctx.api(url,{signal:ctx.signal,timeoutMs:60000}),{append});
     if(ctx.signal.aborted||turn!==loadGeneration)return;
     if(recalculate){
+     if(auctionHost&&canRecompute()&&!data?.marketFrozen&&!data?.snapshotRetained&&
+        data?.isSnapshot&&data.auctionEvidence?.stale===true)
+      throw Error('当日竞价证据不可用，'+(data.auctionEvidence.reason||'竞价时点待核实'));
      if(!canRecompute()||data?.marketFrozen||data?.isSnapshot||data?.snapshotRetained)
       throw Error('交易时段已变化，请读取最新归档。');
      if(data?.board&&data.board!==requestedBoard&&!(data.boardFallback===true&&data.board==='all'))

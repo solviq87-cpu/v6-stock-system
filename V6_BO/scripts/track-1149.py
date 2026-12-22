@@ -4861,6 +4861,18 @@ def build():
         for decision in batch96['items']:
             if key96==decision['id']:
                 item.update(basis=decision['finding'],presealCoreProof=decision['evidence'])
+    sampler_file,sampler=receipt('recompute-readiness')
+    require(not sampler['live'] and not sampler['notifications'] and
+            [x['width'] for x in sampler['observations']]==[1440,1440,390,390]
+            and all(x['postReceipt']['sameBatch'] and x['postReceipt']['sameCodes']
+                and x['screenRows']==50 and x['postReceipt']['raw']['count']==66
+                and all(r['current'] is None for r in x['postReceipt']['rendered'])
+                for x in sampler['observations'][::2])
+            and all(x['missingReceipt'] and '当日竞价证据不可用' in x['displayedReason']
+                    for x in sampler['observations'][1::2]),'盘中采集预检不符')
+    for item in result:
+        if item['id'] in {'FD'+str(n) for n in (*range(187,196),*range(205,213))}:
+            item['recomputeReadinessProof']=sampler_file
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())

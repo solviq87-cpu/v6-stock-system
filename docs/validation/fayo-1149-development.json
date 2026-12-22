@@ -7696,7 +7696,8 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-quant184.json",
       "state": 1,
-      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。"
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
     },
     {
       "id": "FD188",
@@ -7704,7 +7705,8 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-quant184.json",
       "state": 1,
-      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。"
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
     },
     {
       "id": "FD189",
@@ -7712,7 +7714,8 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-quant184.json",
       "state": 1,
-      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。"
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
     },
     {
       "id": "FD190",
@@ -7720,7 +7723,8 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-quant184.json",
       "state": 1,
-      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。"
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
     },
     {
       "id": "FD191",
@@ -7730,6 +7734,7 @@
       "basis": "14:33 触控真实 POST 50 行缺 50 条即时价。未用初筛价替代，待双端完整同批报价。",
       "closingWindowProof": "fayo-1149-closing-window.json",
       "poolOrderProof": "fayo-1149-pool-order.json",
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json"
     },
     {
@@ -7738,7 +7743,8 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-quant184.json",
       "state": 1,
-      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。"
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
     },
     {
       "id": "FD193",
@@ -7746,7 +7752,8 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-quant184.json",
       "state": 1,
-      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。"
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
     },
     {
       "id": "FD194",
@@ -7754,7 +7761,8 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-quant184.json",
       "state": 1,
-      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。"
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
     },
     {
       "id": "FD195",
@@ -7762,7 +7770,8 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-quant184.json",
       "state": 1,
-      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。"
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
     },
     {
       "id": "FD196",
@@ -7899,7 +7908,8 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-pool183.json",
       "state": 1,
-      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
     },
     {
       "id": "FD206",
@@ -7907,7 +7917,8 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-pool183.json",
       "state": 1,
-      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
     },
     {
       "id": "FD207",
@@ -7915,7 +7926,8 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-pool183.json",
       "state": 1,
-      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
     },
     {
       "id": "FD208",
@@ -7923,7 +7935,8 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-pool183.json",
       "state": 1,
-      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
     },
     {
       "id": "FD209",
@@ -7933,6 +7946,7 @@
       "basis": "桌面原重算超时，14:41 触控返回零行。不能据此验收即时字段，待双端实际入选股。",
       "closingWindowProof": "fayo-1149-closing-window.json",
       "poolOrderProof": "fayo-1149-pool-order.json",
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "openingRunProof": "fayo-1149-intraday-108.json"
     },
@@ -7943,6 +7957,7 @@
       "proof": "fayo-1149-pool183.json",
       "state": 1,
       "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
       "signoff": "fayo-1149-signoff-23.json"
     },
     {
@@ -7952,6 +7967,7 @@
       "proof": "fayo-1149-pool183.json",
       "state": 1,
       "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
       "signoff": "fayo-1149-signoff-23.json"
     },
     {
@@ -7960,7 +7976,8 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-pool183.json",
       "state": 1,
-      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。"
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
+      "recomputeReadinessProof": "fayo-1149-recompute-readiness.json"
     },
     {
       "id": "FD213",

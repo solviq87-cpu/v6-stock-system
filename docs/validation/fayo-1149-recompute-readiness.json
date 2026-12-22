@@ -1,0 +1,1001 @@
+{
+  "live": false,
+  "physicalDevice": false,
+  "notifications": 0,
+  "simulatedClock": 1797921880000,
+  "sourceSha256": "6ed72fc84ef391a17f58fd777dd8ebabb5c6cb7e6a7f4999f98529195d186170",
+  "observations": [
+    {
+      "version": "a08e4dae9fffa2297cc8395ffc09fccba6027b816f891e548d68c94d5176beb3",
+      "at": 1797921880000,
+      "width": 1440,
+      "screenRows": 50,
+      "postReceipt": {
+        "raw": {
+          "stockSnapshotAt": 1797921626966,
+          "stockSnapshotVersion": "a08e4dae9fffa2297cc8395ffc09fccba6027b816f891e548d68c94d5176beb3",
+          "asOf": 1797921825480,
+          "board": "all",
+          "boardFallback": false,
+          "count": 66,
+          "note": "收到 5582 行，实际判定 225 只，样本内命中 66 只。 其中 210 只已剔除过期当日线，仅用此前已收盘日线。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+          "marketFrozen": false,
+          "freezeUnavailable": false,
+          "snapshotRetained": false,
+          "snapshotDay": "20261222",
+          "completeForScope": false
+        },
+        "records": [
+          {
+            "code": "301268",
+            "price": 11.04
+          },
+          {
+            "code": "002482",
+            "price": 1.07
+          },
+          {
+            "code": "002366",
+            "price": 5.47
+          },
+          {
+            "code": "603069",
+            "price": 13.37
+          },
+          {
+            "code": "002642",
+            "price": 12.93
+          },
+          {
+            "code": "603712",
+            "price": 13.82
+          },
+          {
+            "code": "002101",
+            "price": 8.01
+          },
+          {
+            "code": "000908",
+            "price": 4.94
+          },
+          {
+            "code": "603777",
+            "price": 14.51
+          },
+          {
+            "code": "603080",
+            "price": 36.42
+          },
+          {
+            "code": "603719",
+            "price": 10.13
+          },
+          {
+            "code": "603955",
+            "price": 35.77
+          },
+          {
+            "code": "605118",
+            "price": 29.29
+          },
+          {
+            "code": "000796",
+            "price": 4.09
+          },
+          {
+            "code": "000560",
+            "price": 2.9
+          },
+          {
+            "code": "000678",
+            "price": 20.48
+          },
+          {
+            "code": "003026",
+            "price": 28.52
+          },
+          {
+            "code": "002931",
+            "price": 56.35
+          },
+          {
+            "code": "605179",
+            "price": 26.27
+          },
+          {
+            "code": "000700",
+            "price": 19.6
+          },
+          {
+            "code": "002368",
+            "price": 16.72
+          },
+          {
+            "code": "002559",
+            "price": 8.06
+          },
+          {
+            "code": "605133",
+            "price": 27.9
+          },
+          {
+            "code": "002163",
+            "price": 7.23
+          },
+          {
+            "code": "605188",
+            "price": 12.12
+          },
+          {
+            "code": "603786",
+            "price": 39.91
+          },
+          {
+            "code": "603906",
+            "price": 14.4
+          },
+          {
+            "code": "601360",
+            "price": 9.19
+          },
+          {
+            "code": "600111",
+            "price": 34.84
+          },
+          {
+            "code": "603926",
+            "price": 28.37
+          },
+          {
+            "code": "301225",
+            "price": 84.08
+          },
+          {
+            "code": "603051",
+            "price": 36.7
+          },
+          {
+            "code": "603809",
+            "price": 10.19
+          },
+          {
+            "code": "002724",
+            "price": 13.2
+          },
+          {
+            "code": "002530",
+            "price": 7.4
+          },
+          {
+            "code": "603169",
+            "price": 6.64
+          },
+          {
+            "code": "002896",
+            "price": 60.98
+          },
+          {
+            "code": "600468",
+            "price": 5.93
+          },
+          {
+            "code": "600571",
+            "price": 11.37
+          },
+          {
+            "code": "603068",
+            "price": 34.44
+          },
+          {
+            "code": "002165",
+            "price": 6.21
+          },
+          {
+            "code": "002077",
+            "price": 14.54
+          },
+          {
+            "code": "600519",
+            "price": 1524.91
+          },
+          {
+            "code": "000572",
+            "price": 3.6
+          },
+          {
+            "code": "600171",
+            "price": 25.21
+          },
+          {
+            "code": "003029",
+            "price": 23.86
+          },
+          {
+            "code": "603662",
+            "price": 64.15
+          },
+          {
+            "code": "002520",
+            "price": 7.6
+          },
+          {
+            "code": "603667",
+            "price": 64.75
+          },
+          {
+            "code": "603011",
+            "price": 20.18
+          }
+        ],
+        "rendered": [
+          {
+            "code": "301268",
+            "current": null,
+            "record": 11.04
+          },
+          {
+            "code": "002482",
+            "current": null,
+            "record": 1.07
+          },
+          {
+            "code": "002366",
+            "current": null,
+            "record": 5.47
+          },
+          {
+            "code": "603069",
+            "current": null,
+            "record": 13.37
+          },
+          {
+            "code": "002642",
+            "current": null,
+            "record": 12.93
+          },
+          {
+            "code": "603712",
+            "current": null,
+            "record": 13.82
+          },
+          {
+            "code": "002101",
+            "current": null,
+            "record": 8.01
+          },
+          {
+            "code": "603777",
+            "current": null,
+            "record": 14.51
+          },
+          {
+            "code": "603080",
+            "current": null,
+            "record": 36.42
+          },
+          {
+            "code": "603719",
+            "current": null,
+            "record": 10.13
+          },
+          {
+            "code": "603955",
+            "current": null,
+            "record": 35.77
+          },
+          {
+            "code": "000796",
+            "current": null,
+            "record": 4.09
+          },
+          {
+            "code": "000560",
+            "current": null,
+            "record": 2.9
+          },
+          {
+            "code": "000678",
+            "current": null,
+            "record": 20.48
+          },
+          {
+            "code": "003026",
+            "current": null,
+            "record": 28.52
+          },
+          {
+            "code": "002931",
+            "current": null,
+            "record": 56.35
+          },
+          {
+            "code": "605179",
+            "current": null,
+            "record": 26.27
+          },
+          {
+            "code": "000700",
+            "current": null,
+            "record": 19.6
+          },
+          {
+            "code": "000908",
+            "current": null,
+            "record": 4.94
+          },
+          {
+            "code": "605118",
+            "current": null,
+            "record": 29.29
+          },
+          {
+            "code": "002368",
+            "current": null,
+            "record": 16.72
+          },
+          {
+            "code": "002559",
+            "current": null,
+            "record": 8.06
+          },
+          {
+            "code": "605133",
+            "current": null,
+            "record": 27.9
+          },
+          {
+            "code": "002163",
+            "current": null,
+            "record": 7.23
+          },
+          {
+            "code": "605188",
+            "current": null,
+            "record": 12.12
+          },
+          {
+            "code": "603786",
+            "current": null,
+            "record": 39.91
+          },
+          {
+            "code": "603906",
+            "current": null,
+            "record": 14.4
+          },
+          {
+            "code": "601360",
+            "current": null,
+            "record": 9.19
+          },
+          {
+            "code": "603926",
+            "current": null,
+            "record": 28.37
+          },
+          {
+            "code": "301225",
+            "current": null,
+            "record": 84.08
+          },
+          {
+            "code": "603809",
+            "current": null,
+            "record": 10.19
+          },
+          {
+            "code": "002724",
+            "current": null,
+            "record": 13.2
+          },
+          {
+            "code": "002530",
+            "current": null,
+            "record": 7.4
+          },
+          {
+            "code": "600111",
+            "current": null,
+            "record": 34.84
+          },
+          {
+            "code": "603169",
+            "current": null,
+            "record": 6.64
+          },
+          {
+            "code": "600468",
+            "current": null,
+            "record": 5.93
+          },
+          {
+            "code": "002077",
+            "current": null,
+            "record": 14.54
+          },
+          {
+            "code": "600519",
+            "current": null,
+            "record": 1524.91
+          },
+          {
+            "code": "003029",
+            "current": null,
+            "record": 23.86
+          },
+          {
+            "code": "603662",
+            "current": null,
+            "record": 64.15
+          },
+          {
+            "code": "002520",
+            "current": null,
+            "record": 7.6
+          },
+          {
+            "code": "603051",
+            "current": null,
+            "record": 36.7
+          },
+          {
+            "code": "002165",
+            "current": null,
+            "record": 6.21
+          },
+          {
+            "code": "002896",
+            "current": null,
+            "record": 60.98
+          },
+          {
+            "code": "600571",
+            "current": null,
+            "record": 11.37
+          },
+          {
+            "code": "603068",
+            "current": null,
+            "record": 34.44
+          },
+          {
+            "code": "000572",
+            "current": null,
+            "record": 3.6
+          },
+          {
+            "code": "600171",
+            "current": null,
+            "record": 25.21
+          },
+          {
+            "code": "603667",
+            "current": null,
+            "record": 64.75
+          },
+          {
+            "code": "603011",
+            "current": null,
+            "record": 20.18
+          }
+        ],
+        "readout": "主动重算 · 全部市场 · 2026-12-22\n\n接口报告数量 66 只 · 返回 50 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n收到 5582 行，实际判定 225 只，样本内命中 66 只。 其中 210 只已剔除过期当日线，仅用此前已收盘日线。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+        "observedAt": 1797921880000,
+        "sameBatch": true,
+        "sameCodes": true,
+        "bodySha256": "efab1376ef9f2d96090cb445bd8b451e5a5914ba3929316614948b8a455e945c"
+      },
+      "reason": "unverified",
+      "rows": 50,
+      "missing": 50,
+      "differentVersion": 0,
+      "expired": 0
+    },
+    {
+      "version": "a08e4dae9fffa2297cc8395ffc09fccba6027b816f891e548d68c94d5176beb3",
+      "at": 1797921880000,
+      "width": 1440,
+      "missingReceipt": true,
+      "displayedReason": "竞价共振未判定 · 当日竞价证据不可用，没有带归属交易日的竞价快照",
+      "reason": "empty-or-unavailable",
+      "rows": 0,
+      "completeForScope": false
+    },
+    {
+      "version": "a08e4dae9fffa2297cc8395ffc09fccba6027b816f891e548d68c94d5176beb3",
+      "at": 1797921880000,
+      "width": 390,
+      "screenRows": 50,
+      "postReceipt": {
+        "raw": {
+          "stockSnapshotAt": 1797921626966,
+          "stockSnapshotVersion": "a08e4dae9fffa2297cc8395ffc09fccba6027b816f891e548d68c94d5176beb3",
+          "asOf": 1797921831313,
+          "board": "all",
+          "boardFallback": false,
+          "count": 66,
+          "note": "收到 5582 行，实际判定 225 只，样本内命中 66 只。 其中 210 只已剔除过期当日线，仅用此前已收盘日线。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+          "marketFrozen": false,
+          "freezeUnavailable": false,
+          "snapshotRetained": false,
+          "snapshotDay": "20261222",
+          "completeForScope": false
+        },
+        "records": [
+          {
+            "code": "301268",
+            "price": 11.04
+          },
+          {
+            "code": "002482",
+            "price": 1.07
+          },
+          {
+            "code": "002366",
+            "price": 5.47
+          },
+          {
+            "code": "603069",
+            "price": 13.37
+          },
+          {
+            "code": "002642",
+            "price": 12.93
+          },
+          {
+            "code": "603712",
+            "price": 13.82
+          },
+          {
+            "code": "002101",
+            "price": 8.01
+          },
+          {
+            "code": "000908",
+            "price": 4.94
+          },
+          {
+            "code": "603777",
+            "price": 14.51
+          },
+          {
+            "code": "603080",
+            "price": 36.42
+          },
+          {
+            "code": "603719",
+            "price": 10.13
+          },
+          {
+            "code": "603955",
+            "price": 35.77
+          },
+          {
+            "code": "605118",
+            "price": 29.29
+          },
+          {
+            "code": "000796",
+            "price": 4.09
+          },
+          {
+            "code": "000560",
+            "price": 2.9
+          },
+          {
+            "code": "000678",
+            "price": 20.48
+          },
+          {
+            "code": "003026",
+            "price": 28.52
+          },
+          {
+            "code": "002931",
+            "price": 56.35
+          },
+          {
+            "code": "605179",
+            "price": 26.27
+          },
+          {
+            "code": "000700",
+            "price": 19.6
+          },
+          {
+            "code": "002368",
+            "price": 16.72
+          },
+          {
+            "code": "002559",
+            "price": 8.06
+          },
+          {
+            "code": "605133",
+            "price": 27.9
+          },
+          {
+            "code": "002163",
+            "price": 7.23
+          },
+          {
+            "code": "605188",
+            "price": 12.12
+          },
+          {
+            "code": "603786",
+            "price": 39.91
+          },
+          {
+            "code": "603906",
+            "price": 14.4
+          },
+          {
+            "code": "601360",
+            "price": 9.19
+          },
+          {
+            "code": "600111",
+            "price": 34.84
+          },
+          {
+            "code": "603926",
+            "price": 28.37
+          },
+          {
+            "code": "301225",
+            "price": 84.08
+          },
+          {
+            "code": "603051",
+            "price": 36.7
+          },
+          {
+            "code": "603809",
+            "price": 10.19
+          },
+          {
+            "code": "002724",
+            "price": 13.2
+          },
+          {
+            "code": "002530",
+            "price": 7.4
+          },
+          {
+            "code": "603169",
+            "price": 6.64
+          },
+          {
+            "code": "002896",
+            "price": 60.98
+          },
+          {
+            "code": "600468",
+            "price": 5.93
+          },
+          {
+            "code": "600571",
+            "price": 11.37
+          },
+          {
+            "code": "603068",
+            "price": 34.44
+          },
+          {
+            "code": "002165",
+            "price": 6.21
+          },
+          {
+            "code": "002077",
+            "price": 14.54
+          },
+          {
+            "code": "600519",
+            "price": 1524.91
+          },
+          {
+            "code": "000572",
+            "price": 3.6
+          },
+          {
+            "code": "600171",
+            "price": 25.21
+          },
+          {
+            "code": "003029",
+            "price": 23.86
+          },
+          {
+            "code": "603662",
+            "price": 64.15
+          },
+          {
+            "code": "002520",
+            "price": 7.6
+          },
+          {
+            "code": "603667",
+            "price": 64.75
+          },
+          {
+            "code": "603011",
+            "price": 20.18
+          }
+        ],
+        "rendered": [
+          {
+            "code": "301268",
+            "current": null,
+            "record": 11.04
+          },
+          {
+            "code": "002482",
+            "current": null,
+            "record": 1.07
+          },
+          {
+            "code": "002366",
+            "current": null,
+            "record": 5.47
+          },
+          {
+            "code": "603069",
+            "current": null,
+            "record": 13.37
+          },
+          {
+            "code": "002642",
+            "current": null,
+            "record": 12.93
+          },
+          {
+            "code": "603712",
+            "current": null,
+            "record": 13.82
+          },
+          {
+            "code": "002101",
+            "current": null,
+            "record": 8.01
+          },
+          {
+            "code": "603777",
+            "current": null,
+            "record": 14.51
+          },
+          {
+            "code": "603080",
+            "current": null,
+            "record": 36.42
+          },
+          {
+            "code": "603719",
+            "current": null,
+            "record": 10.13
+          },
+          {
+            "code": "603955",
+            "current": null,
+            "record": 35.77
+          },
+          {
+            "code": "000796",
+            "current": null,
+            "record": 4.09
+          },
+          {
+            "code": "000560",
+            "current": null,
+            "record": 2.9
+          },
+          {
+            "code": "000678",
+            "current": null,
+            "record": 20.48
+          },
+          {
+            "code": "003026",
+            "current": null,
+            "record": 28.52
+          },
+          {
+            "code": "002931",
+            "current": null,
+            "record": 56.35
+          },
+          {
+            "code": "605179",
+            "current": null,
+            "record": 26.27
+          },
+          {
+            "code": "000700",
+            "current": null,
+            "record": 19.6
+          },
+          {
+            "code": "000908",
+            "current": null,
+            "record": 4.94
+          },
+          {
+            "code": "605118",
+            "current": null,
+            "record": 29.29
+          },
+          {
+            "code": "002368",
+            "current": null,
+            "record": 16.72
+          },
+          {
+            "code": "002559",
+            "current": null,
+            "record": 8.06
+          },
+          {
+            "code": "605133",
+            "current": null,
+            "record": 27.9
+          },
+          {
+            "code": "002163",
+            "current": null,
+            "record": 7.23
+          },
+          {
+            "code": "605188",
+            "current": null,
+            "record": 12.12
+          },
+          {
+            "code": "603786",
+            "current": null,
+            "record": 39.91
+          },
+          {
+            "code": "603906",
+            "current": null,
+            "record": 14.4
+          },
+          {
+            "code": "601360",
+            "current": null,
+            "record": 9.19
+          },
+          {
+            "code": "603926",
+            "current": null,
+            "record": 28.37
+          },
+          {
+            "code": "301225",
+            "current": null,
+            "record": 84.08
+          },
+          {
+            "code": "603809",
+            "current": null,
+            "record": 10.19
+          },
+          {
+            "code": "002724",
+            "current": null,
+            "record": 13.2
+          },
+          {
+            "code": "002530",
+            "current": null,
+            "record": 7.4
+          },
+          {
+            "code": "600111",
+            "current": null,
+            "record": 34.84
+          },
+          {
+            "code": "603169",
+            "current": null,
+            "record": 6.64
+          },
+          {
+            "code": "600468",
+            "current": null,
+            "record": 5.93
+          },
+          {
+            "code": "002077",
+            "current": null,
+            "record": 14.54
+          },
+          {
+            "code": "600519",
+            "current": null,
+            "record": 1524.91
+          },
+          {
+            "code": "003029",
+            "current": null,
+            "record": 23.86
+          },
+          {
+            "code": "603662",
+            "current": null,
+            "record": 64.15
+          },
+          {
+            "code": "002520",
+            "current": null,
+            "record": 7.6
+          },
+          {
+            "code": "603051",
+            "current": null,
+            "record": 36.7
+          },
+          {
+            "code": "002165",
+            "current": null,
+            "record": 6.21
+          },
+          {
+            "code": "002896",
+            "current": null,
+            "record": 60.98
+          },
+          {
+            "code": "600571",
+            "current": null,
+            "record": 11.37
+          },
+          {
+            "code": "603068",
+            "current": null,
+            "record": 34.44
+          },
+          {
+            "code": "000572",
+            "current": null,
+            "record": 3.6
+          },
+          {
+            "code": "600171",
+            "current": null,
+            "record": 25.21
+          },
+          {
+            "code": "603667",
+            "current": null,
+            "record": 64.75
+          },
+          {
+            "code": "603011",
+            "current": null,
+            "record": 20.18
+          }
+        ],
+        "readout": "主动重算 · 全部市场 · 2026-12-22\n\n接口报告数量 66 只 · 返回 50 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n收到 5582 行，实际判定 225 只，样本内命中 66 只。 其中 210 只已剔除过期当日线，仅用此前已收盘日线。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+        "observedAt": 1797921880000,
+        "sameBatch": true,
+        "sameCodes": true,
+        "bodySha256": "016ed12b46bef658630bda95b5b69e2bd98cc5806509070a74ea5388945a915c"
+      },
+      "reason": "unverified",
+      "rows": 50,
+      "missing": 50,
+      "differentVersion": 0,
+      "expired": 0
+    },
+    {
+      "version": "a08e4dae9fffa2297cc8395ffc09fccba6027b816f891e548d68c94d5176beb3",
+      "at": 1797921880000,
+      "width": 390,
+      "missingReceipt": true,
+      "displayedReason": "竞价共振未判定 · 当日竞价证据不可用，没有带归属交易日的竞价快照",
+      "reason": "empty-or-unavailable",
+      "rows": 0,
+      "completeForScope": false
+    }
+  ]
+}
