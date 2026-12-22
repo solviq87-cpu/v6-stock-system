@@ -1,3 +1,4 @@
+import {holdingNewsReceipt} from './news-risk-receipt.mjs';
 import {h,button,format,money,dateTime,updateReadout} from './ui.js';
 import {riskAssetComposition,riskAssessmentReadout,riskEquityChartRuns} from './account-readout.mjs';
 import {channelStatusFor,channelFlag,watchChannelStatus} from './push-log-readout.mjs';
@@ -74,6 +75,7 @@ async function read(ctx,{accountId='pool',code,signal}={}){
 function riskCard(risk,report,{ctx,compact=false,mutate,scope='workbench',canAct=()=>false}={}){
   const group=list(report.alerts?.groups).find(row=>row.rootCauseId===risk.rootCauseId);
   const previous=risk.lastValidRisk||group?.lastValidRisk;
+  const original=holdingNewsReceipt(risk,report);
   const currentLabel=levels[risk.riskLevel]||assessment[risk.assessmentState]||'无法评估';
   const card=h('article',{class:'fy-risk-item','data-risk-id':risk.id,'data-risk-root':risk.rootCauseId,
     'data-risk-severity':risk.severity,'data-risk-state':risk.status,'data-risk-level':risk.riskLevel??'',
@@ -86,6 +88,7 @@ function riskCard(risk,report,{ctx,compact=false,mutate,scope='workbench',canAct
       risk.executionStatus!=='not-applicable'?h('span',{},execution[risk.executionStatus]||'执行未知'):null,
       group?.muted?h('span',{},'通知静音 · 站内限制保留'):null),
     h('p',{},risk.facts?.[0]||'缺少具体事实'),
+    original?note(original):null,
     h('p',{class:'fy-muted'},'影响：'+(risk.impact||'原回执未明确影响范围')),
     list(risk.riskContract?.missing).length?h('p',{class:'fy-note'},'需要补齐：'+list(risk.riskContract.missing).map(value=>contractMissing[value]||value).join('；')):null,
     list(risk.checks).length?h('p',{},'建议检查：'+list(risk.checks).join('；')):null,

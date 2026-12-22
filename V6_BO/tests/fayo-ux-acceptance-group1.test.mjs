@@ -19,6 +19,13 @@ test('original endpoint references retain declared or explicit shared/dynamic pa
  const helper=read('V6_BO/public/nova/ui.js');
  for(const row of inventory.originalCapabilities){
   const source=read(row.nativeFile);if(source.includes(row.endpoint))continue;
+  if(row.id==='nativeDaily'){
+   const extensions=read('V6_BO/public/nova/research-extensions.js');
+   assert.ok(source.includes("referenceStrategyRoute,nativeSignalPages} from './research-extensions.js'"));
+   assert.ok(extensions.includes("export const referenceStrategyRoute='"+row.endpoint+"'"));
+   assert.ok(source.includes('request(ctx,referenceStrategyRoute')&&extensions.includes("ctx.api(referenceStrategyRoute,{method:'POST'"));
+   continue;
+  }
   if(shared.has(row.id)){assert.ok(source.includes('privateChallenge')&&helper.includes(row.endpoint),row.id);continue;}
   if(dynamic.has(row.id)){assert.ok(source.includes("'"+row.endpoint.split('/').at(-1)+"'")&&source.includes("'/api/research/'+path"),row.id);continue;}
   assert.ok(allowedLegacy.has(row.id)&&row.priorStatus==='consolidated',row.id);

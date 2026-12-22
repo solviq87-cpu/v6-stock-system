@@ -172,3 +172,17 @@ test('an archived PDF with a catalogue date remains a clue without inventing a p
  assert.equal(rows[0].canNotify,false);
  assert.equal(rows[0].canTrade,false);
 });
+
+test('holding receipt labels are scoped to the account, security and observation time',async()=>{
+ const {holdingNewsReceipt}=await import('../public/nova/news-risk-receipt.mjs');
+ const report={accountEpoch:'pool-v1',selectedCode:'603228',generatedAt:1700000000000};
+ const ref={eventHash:'a'.repeat(64),holdingSymbols:['603228'],accountEpoch:'pool-v1',
+  receivedAt:report.generatedAt-1000,recordedAt:report.generatedAt-500};
+ const row={rootCauseId:'news/holding/1',references:ref,sourceAt:ref.recordedAt,canNotify:false,canTrade:false};
+ assert.match(holdingNewsReceipt(row,report),/原文凭证 a{12} · 归档可知/);
+ for(const patch of [{accountEpoch:'old'},{eventHash:'a'.repeat(12)},{holdingSymbols:['600276']},
+  {receivedAt:report.generatedAt},{recordedAt:report.generatedAt+1}])
+  assert.equal(holdingNewsReceipt({...row,references:{...ref,...patch}},report),null);
+ for(const patch of [{canTrade:true},{canNotify:true},{rootCauseId:'other'}])
+  assert.equal(holdingNewsReceipt({...row,...patch},report),null);
+});

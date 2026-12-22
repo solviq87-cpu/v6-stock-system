@@ -39,21 +39,7 @@ def verify(browser, base, password, root):
         eventHash:current.eventHash,total:ordinary.total,generalWindow:ordinary.rows.length,rejected:imported.rejected}));
     """, symbol], input=raw, cwd=root))
 
-    def post(data):
-        reply = page.request.post(base + '/api/research/order-account', headers=headers,
-                                  data=dict(data, accountId='pool')).json()
-        assert reply.get('ok') is True, reply.get('error')
-        return reply['result']
-
-    # This is a synthetic execution only. Never label it an observed fill.
-    day = time.strftime('%Y-%m-%d', time.gmtime(time.time() + 28800))
-    post(dict(action='read'))
-    post(dict(action='submit', order=dict(orderId='isolatedRisk', symbol=symbol, quantity=100,
-                                         side='buy', limitPrice=10, tradeDate=day)))
-    fill = post(dict(action='fill', orderId='isolatedRisk', eventId='isolatedFill', quote=dict(
-        symbol=symbol, source='simulated', tradeDate=day, timestamp=int(time.time()*1000),
-        volumeUnit='shares', volume=100000, price=10, upperLimit=11, lowerLimit=9, suspended=False, tradable=True)))
-    assert fill['account']['positions'][symbol]['quantity'] == 100
+    simulated_lot(page,base,headers,symbol)
     path = '/api/risk-workbench?account='
     for h in [origin, dict(origin, Authorization='Bearer '+visitor)]:
         response = viewer.request.get(base+path+'pool', headers=h).json()
@@ -103,6 +89,26 @@ def verify(browser, base, password, root):
                 status=result['summary']['status'], unknown=result['summary']['unknown'], verifiedLive=False,
                 viewerAndAnonymousDenied=True, preIsolated=True, readDidNotChangeStores=True,
                 visibleWidths=[390,1440], pushCalls=0, canTrade=False)
+
+
+def simulated_lot(page,base,headers,symbol):
+    assert base.startswith('http://127.0.0.1:')
+    def post(data):
+        reply = page.request.post(base + '/api/research/order-account', headers=headers,
+                                  data=dict(data, accountId='pool')).json()
+        assert reply.get('ok') is True, reply.get('error')
+        return reply['result']
+
+    # This is a synthetic execution only. Never label it an observed fill.
+    day = time.strftime('%Y-%m-%d', time.gmtime(time.time() + 28800))
+    post(dict(action='read'))
+    post(dict(action='submit', order=dict(orderId='isolatedRisk', symbol=symbol, quantity=100,
+                                         side='buy', limitPrice=10, tradeDate=day)))
+    fill = post(dict(action='fill', orderId='isolatedRisk', eventId='isolatedFill', quote=dict(
+        symbol=symbol, source='simulated', tradeDate=day, timestamp=int(time.time()*1000),
+        volumeUnit='shares', volume=100000, price=10, upperLimit=11, lowerLimit=9, suspended=False, tradable=True)))
+    assert fill['account']['positions'][symbol]['quantity'] == 100
+    return fill
 
 
 if __name__ == '__main__':

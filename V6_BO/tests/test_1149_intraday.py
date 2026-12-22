@@ -55,6 +55,28 @@ class SessionEvidence(unittest.TestCase):
         for stamp in ['09:30','11:29','13:00','14:56']:
             self.assertEqual(m['session'](at(stamp))[0],day)
 
+    def test_independent_post_receipts_reuse_the_original_quant_and_auction_panels(self):
+        import json
+        base=Path(__file__).resolve().parents[2]/'docs/validation'
+        for name in ('quant184','pool183'):
+            archived=json.loads((base/f'fayo-1149-{name}.json').read_text())
+            records=archived['rows'][0].get('items') or archived['checked']
+            for row in archived['rows']:
+                if row['method']!='POST':continue
+                raw=row['data']
+                self.assertTrue(all(m['visible_post_fields'](raw,records,row['text']).values()))
+                self.assertFalse(m['visible_post_fields'](dict(raw,count=0),[],row['text'])['count'])
+                self.assertFalse(m['visible_post_fields'](dict(raw,marketFrozen=None),records,row['text'])['marketFrozen'])
+                self.assertFalse(m['visible_post_fields'](dict(raw,snapshotDay='20261222'),records,row['text'])['snapshotDay'])
+            projected=m['observed_post_rows'](records)
+            self.assertEqual([r['code'] for r in projected],[r['code'] for r in records])
+            if name=='quant184':self.assertEqual(projected[0]['hit'],records[0]['hit'])
+            else:
+                first=records[0]
+                observed=m['observed_post_rows']([dict(first,openingEvidence=dict(first['opening'],other='private'))])[0]
+                self.assertEqual(observed['openingEvidence'],first['opening'])
+                self.assertNotIn('text',observed)
+
     def test_post_fields_are_not_quote_evidence(self):
         now=at('10:30:00')
         stamp=dict(snapshotVersion='abc',stockSnapshotAt=now-5000,publishedAt=now-4000)

@@ -299,6 +299,10 @@ def focus_screen(page,base,token,width):
             health={}
             for key,label in [('circuit','供应商整体'),('historyCircuit','历史行情接口')]:
                 breaker=metric[key]
+                if breaker is None and metric.get('circuitScope')=='shared-provider-directory':
+                    assert '共享熔断记录不可读，状态待核' in text
+                    health[key]=None
+                    continue
                 health[key]={k:breaker[k] for k in ('openings','refused','recoveries','resumeAt','probing')}
                 state='试读中' if breaker['probing'] else ('未熔断' if breaker['resumeAt'] is None else
                     '暂停' if breaker['resumeAt']>diag['at'] else '等待试读')
@@ -374,6 +378,44 @@ def pool_gap(payload,stamp,at):
     return dict(reason='unverified',rows=len(rows),**counts)
 
 
+def observed_post_rows(rows):
+    """Public fields only. Preserve source clocks and the reasons for each POST row."""
+    def project(row,keys):
+        return {k:row[k] for k in keys.split() if k in row and type(row[k]) in (str,int,float,bool,type(None))}
+    result=[]
+    for row in rows:
+        record=project(row,'code price quoteAt quoteSource score canTrade canNotify quoteUse historyThrough historyScope historySource historyReceivedAt')
+        opening=row.get('openingEvidence')
+        if isinstance(opening,dict):
+            record['openingEvidence']=project(opening,'code price quoteAt receivedAt amount source')
+        for key,kind in [('hitIds',int),('reasons',str)]:
+            values=row.get(key)
+            if isinstance(values,list) and len(values)<=36 and all(type(x) is kind for x in values):
+                record[key]=values
+        hits=row.get('hit')
+        if isinstance(hits,list) and len(hits)<=36 and all(isinstance(h,dict) for h in hits):
+            record['hit']=[project(h,'id text') for h in hits]
+        result.append(record)
+    return result
+
+
+def visible_post_fields(data,rows,panel):
+    # Record disagreements and unknowns, never infer zero from an empty result.
+    checks={}
+    for key,label in [('boardFallback','范围回退'),('marketFrozen','收盘冻结'),
+                      ('freezeUnavailable','归档缺失'),('snapshotRetained','保留快照')]:
+        flag=data.get(key)
+        checks[key]=type(flag) is bool and label+(' 是' if flag else ' 否') in panel
+    n=data.get('count')
+    checks['count']=type(n) is int and n>=len(rows)>0 and f'接口报告数量 {n} 只 · 返回 {len(rows)} 行' in panel
+    note=data.get('note')
+    checks['note']=isinstance(note,str) and bool(note.strip()) and note.strip() in panel
+    day=data.get('snapshotDay')
+    day=day.replace('-','') if isinstance(day,str) else ''
+    checks['snapshotDay']=bool(re.fullmatch('[0-9]{8}',day)) and f'{day[:4]}-{day[4:6]}-{day[6:]}' in panel
+    return checks
+
+
 def recompute_receipt(data,stamp,now,panel,cards):
     """Record the actual POST and visible rows, never infer a fresh quote from them."""
     fields=('stockSnapshotAt','stockSnapshotVersion','asOf','board','boardFallback','count','total',
@@ -381,13 +423,18 @@ def recompute_receipt(data,stamp,now,panel,cards):
     raw={k:data[k] for k in fields if k in data and type(data[k]) in (int,str,bool,type(None))}
     rows=data.get('items')
     if not isinstance(rows,list) or len(rows)>50 or any(not isinstance(r,dict) for r in rows):return None
-    records=[{k:r[k] for k in ('code','price') if k in r and type(r[k]) in (str,int,float)} for r in rows]
+    records=observed_post_rows(rows)
+    observed=data.get('auctionEvidence')
+    if isinstance(observed,dict):
+        raw['auctionEvidence']={k:observed[k] for k in ('auctionDay','stockSnapshotDay','capturedAt','publishedAt','verifiedLive')
+                                if k in observed and type(observed[k]) in (str,int,bool,type(None))}
     codes=[r.get('code') for r in records]
     batch=(raw.get('stockSnapshotVersion')==stamp['snapshotVersion'] and
            counts(raw.get('stockSnapshotAt'),raw.get('asOf'),stamp.get('stockSnapshotAt')) and
            raw['stockSnapshotAt']==stamp['stockSnapshotAt']<=raw['asOf']<=now and
            session(now) is not None and session(now)==session(stamp['publishedAt'])==session(raw['stockSnapshotAt']))
     return dict(raw=raw,records=records,rendered=cards,readout=panel,observedAt=now,sameBatch=batch,
+                fieldComparisons=visible_post_fields(raw,rows,panel),
                 sameCodes=bool(codes) and all(isinstance(c,str) and re.fullmatch(r'[0-9]{6}',c) for c in codes)
                 and len(set(codes))==len(codes)==len(cards) and set(codes)=={c.get('code') for c in cards},
                 bodySha256=hashlib.sha256(json.dumps(data,sort_keys=True,separators=(',',':')).encode()).hexdigest())
@@ -449,7 +496,12 @@ def recompute_screen(page,base,token,width,name,path,stamp,*,read_only=False,gap
                 const raw=el.querySelector('[data-price-role='+role+'] strong')?.textContent.trim().replaceAll(',','');
                 return raw&&Number.isFinite(Number(raw))?Number(raw):null;
             };
-            return {code:el.dataset.code,current:price('current'),record:price('record')};
+            const opening=el.querySelector('[data-opening-code]');
+            return {code:el.dataset.code,current:price('current'),record:price('record'),
+                visible:el.getClientRects().length>0,
+                opening:opening?.dataset.openingCode===el.dataset.code?opening.innerText:null,
+                reasons:[...el.querySelectorAll('.fy-reason-tags .fy-tag')].map(t=>t.innerText)};
+
         })""")
         now=clock()
         sample=matched_recompute(data,stamp,now,cards)

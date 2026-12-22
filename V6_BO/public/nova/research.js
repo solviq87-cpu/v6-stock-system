@@ -1498,7 +1498,7 @@ function learningStatus(ctx){
   const render=(data,run=false)=>{
     const {status,counts:c,receipt,operation}=projectLearningProgress(data,run);
     return append(n('div',undefined,'fy-stack'),metrics([['总记录',c.total],['待回验',c.pending],['已成熟记录',c.matured],['无效证据',c.invalid]]),
-      n('p','成熟记录表示研究标签已齐。独立样本与样本外效果须核对原验证报告。','fy-note'),
+      n('p','无效证据不是预测错误。成熟记录数不等于独立成熟样本数。样本外效果须核对原验证报告。','fy-note'),
       status.quality&&append(n('div',undefined,'fy-stack'),
         n('h4','样本可靠性'),
         facts([['归档重复记录',status.quality.duplicates],['隔离冲突组',status.quality.conflicts],['目标或证据不足',status.quality.missing]]),
@@ -1983,7 +1983,7 @@ function evidence(ctx){
     if(projection.status==='unknown')return root;
     for(const event of projection.rows){
       const row=event.row;
-      const e=row.evidence||{},card=box(e.title||'无标题',val(e.source)+' · '+event.revisionStatus,facts([['正文范围',e.bodyScope==='provider-summary'?'摘要或节选':'导入原文，未独立核实'],['发布',clock(e.publishedAt)],['接收',clock(e.receivedAt)],['归档可知时间',clock(event.knownAt)],['修订/撤稿',clock(e.revisedAt)],['证券主体',event.subjects.join('、')],['正式披露',event.formalDisclosure],...(!event.indexAdjustment?[['生效日期（原文声明，非核验时点）',event.effectiveDate?event.effectiveDate+' · '+event.effectiveQuote:'未知']]:[]),...(!event.capitalActivity?[['原文金额字样（非核定金额）',event.amounts.join('、')||'未知']]:[]),['修订链',event.chainComplete?'返回范围内连续':'不完整']]));
+      const e=row.evidence||{},card=box(e.title||'无标题',val(e.source)+' · '+event.revisionStatus,facts([['正文范围',e.bodyScope==='provider-summary'?'摘要或节选':'导入原文，未独立核实'],['发布',clock(e.publishedAt)],['接收',clock(e.receivedAt)],['归档可知时间',clock(event.knownAt)],['原文凭证',typeof row.eventHash==='string'&&/^[0-9a-f]{64}$/.test(row.eventHash)?row.eventHash.slice(0,12):'待核验'],['修订/撤稿',clock(e.revisedAt)],['证券主体',event.subjects.join('、')],['正式披露',event.formalDisclosure],...(!event.indexAdjustment?[['生效日期（原文声明，非核验时点）',event.effectiveDate?event.effectiveDate+' · '+event.effectiveQuote:'未知']]:[]),...(!event.capitalActivity?[['原文金额字样（非核定金额）',event.amounts.join('、')||'未知']]:[]),['修订链',event.chainComplete?'返回范围内连续':'不完整']]));
       if(arr(event.missing).length)card.append(n('p','待核验事项：'+arr(event.missing).join('；')+'。影响：本条仍需原证据核对，不能据此确认买卖依据。','fy-note'));
       const financial=row.financialReview,flow=financial?.freeCashflow;
       if(flow&&financial.symbol===e.securities[0]&&flow.code===financial.symbol&&flow.recordedAt===event.knownAt&&flow.recordedAt<=asOf){

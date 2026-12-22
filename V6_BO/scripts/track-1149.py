@@ -39,6 +39,7 @@ SIGNOFFS = {
     'fayo-1149-signoff-99.json': 'c2b26e4fe68511993fd7126b96ad1e0a65a5d63fc3f9fe287e2e3f664c240ebe',
     'fayo-1149-signoff-100.json': 'a2c541f12a8ea142d334f4525804b73a46e4b64da7abdd72b630b5c77a3989fa',
     'fayo-1149-signoff-101.json': '05d1a647153064ded02c2e1c8fd7e1473d4d2f25f2beab409b0a3bcd28c6162b',
+    'fayo-1149-signoff-102.json': 'e6bf90ee37a0a8a159915c8fb4dbaa8ce5ea2c66be3c9d08141219ab78ec8672',
     'fayo-1149-signoff-91.json': '001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17',
     'fayo-1149-signoff-87.json': 'a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245',
     'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
@@ -6704,6 +6705,22 @@ def build():
             item['sharedCircuitProof']=shared_file
         if item['id']=='MD09':
             item['basis']=batch101['items'][0]['finding']
+    chain_file,chain=receipt('news-risk-chain')
+    _,batch102=receipt('signoff-102')
+    screens=chain['screens']
+    require(chain['account']=='pool' and chain['symbol']=='603228' and chain['revision']==3 and chain['events']==575
+            and chain['notifications']==0 and not chain['trade'] and chain['anonymousAndViewerDenied']
+            and chain['separateAccountAndCode'] and chain['unchangedJournal']
+            and [x['width'] for x in screens]==[1440,390] and screens[0]['rows']==screens[1]['rows']
+            and len(screens[0]['rows'])==len({r['root'] for r in screens[0]['rows']})==2
+            and {r['sourceId'] for r in screens[0]['rows']}=={'202612213960391362','202612213960556435'}
+            and all(r['status']=='unknown' and r['publisher']=='eastmoney-fast-news'
+                    and r['publishedAt']<=r['receivedAt']<=r['knownAt']<=v['journalAt']<=v['riskAt']
+                    and len(r['eventHash'])==len(r['revision'])==64 for v in screens for r in v['rows']),
+            '新闻持仓双宽关联凭证不符')
+    for item in result:
+        if item['id']=='FLOW06':
+            item.update(basis=batch102['items'][0]['finding'],holdingNewsProof=chain_file)
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

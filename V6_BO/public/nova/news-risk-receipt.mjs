@@ -267,3 +267,17 @@ export function historicalStudy(data,code,now=Date.now()){
  const lines=stockResearchLines(data,code);
  return lines.length?{code,day:p.day,lines,provisional}:null;
 }
+
+// The short label is for human comparison only. Bind on full identities.
+export function holdingNewsReceipt(row,report){
+ const ref=row?.references;
+ if(!row?.rootCauseId?.startsWith('news/holding/')||!ref||!report?.accountEpoch||
+    report.accountEpoch!==ref.accountEpoch||row.canTrade!==false||row.canNotify!==false||
+    !/^[a-f0-9]{64}$/.test(ref.eventHash)||typeof ref.eventHash!=='string'||
+    !time(ref.recordedAt)||!time(ref.receivedAt)||!time(report.generatedAt)||
+    ref.receivedAt>ref.recordedAt||ref.recordedAt!==row.sourceAt||ref.recordedAt>report.generatedAt||
+    !Array.isArray(ref.holdingSymbols)||!ref.holdingSymbols.length||
+    !ref.holdingSymbols.every(code=>typeof code==='string'&&/^\d{6}$/.test(code))||
+    (report.selectedCode!=null&&!ref.holdingSymbols.includes(report.selectedCode)))return null;
+ return '原文凭证 '+ref.eventHash.slice(0,12)+' · 归档可知 '+stamp(ref.recordedAt)+' · 仅供核对';
+}
