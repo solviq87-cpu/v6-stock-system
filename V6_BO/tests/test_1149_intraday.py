@@ -103,6 +103,18 @@ class SessionEvidence(unittest.TestCase):
         self.assertIsNone(probe(dict(a,batches=2)))
         self.assertIsNone(probe(dict(a,cadence=dict(a['cadence'],instantMaxAgeMs=600000))))
 
+    def test_late_receipt_survives_rolling_window(self):
+        update=m['update_focus_evidence']
+        result=dict(evidence={})
+        good={'tencent':{'timing':{'receivedGapMs':{'max':10000}}}}
+        update(result,good,good)
+        self.assertIn('MD36',result['evidence'])
+        for maximum in (10001,16038,11827):
+            update(result,{'tencent':{'timing':{'receivedGapMs':{'max':maximum}}}},None)
+        update(result,good,good)
+        self.assertNotIn('MD36',result['evidence'])
+        self.assertEqual(result['focusOverruns']['tencent']['maxMs'],16038)
+
     def test_roster_and_timing(self):
         now=at('10:01')
         day,window=m['session'](now)
@@ -121,6 +133,9 @@ class SessionEvidence(unittest.TestCase):
         diag=dict(focusRuntime=dict(isolated=False,readAt=now),backoff=dict(focusQuotes=dict(tencent=dict(asOf=now,currentSession=period))))
         inspect=m['inspect_market']
         self.assertEqual(set(inspect(state,diag,now)),{'MD15','MD16','MD36','FD137'})
+        timing['receivedGapMs']['max']=11827
+        self.assertNotIn('MD36',inspect(state,diag,now))
+        timing['receivedGapMs']['max']=5000
         for bad in [dict(snapshotVersion='c'*64),dict(observedAt=now-1000)]:
             changed=dict(state,dashboard=dict(state['dashboard'],**bad))
             self.assertNotIn('FD137',inspect(changed,diag,now))

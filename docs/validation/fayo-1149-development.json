@@ -7343,11 +7343,12 @@
         "C03": "missing"
       },
       "state": 3,
-      "basis": "待自然盘中时效或同批报价",
+      "basis": "量化池 GET 000678 真实同版报价与原始快照一致，浏览器投影回放15秒有效、15001毫秒隐藏。待自然盘整卡双宽联验。",
       "checks": [
         "C03 missing"
       ],
-      "poolPriceSplitControl": "fayo-1149-pool-price-split.json"
+      "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
+      "scanStorageProof": "fayo-1149-scan-storage.json"
     },
     {
       "id": "FD183",
@@ -10088,12 +10089,13 @@
       "signed": false,
       "reviewProof": "fayo-1149-queue194.json",
       "state": 2,
-      "basis": "同名册三轮实收 5582、2400、2400，后两轮重叠 1800。优先补缺仅离线验证，待新顺序自然盘中连续覆盖。 新轮18分钟仅见一次发布，5582 家均缺涨速，未验证连续达标。",
+      "basis": "10:20、10:30 同名册派发相隔600秒，落盘消费一致。覆盖5582、3600，第二轮备源本地拒发。缺涨速，未验证连续完整初筛。",
       "turnoverRosterProof": "fayo-1149-turnover-roster.json",
       "historyPrecedenceProof": "fayo-1149-history-precedence.json",
       "openingRunProof": "fayo-1149-intraday-108.json",
       "priorityProof": "fayo-1149-market-priority.json",
-      "publishedAgeProof": "fayo-1149-published-age.json"
+      "publishedAgeProof": "fayo-1149-published-age.json",
+      "scanStorageProof": "fayo-1149-scan-storage.json"
     },
     {
       "id": "MD14",
@@ -10131,7 +10133,8 @@
       "state": 3,
       "basis": "东财首批失败，腾讯十批补回5582家，发布时15秒内2312家。待同名册连续核验及授权和独立性证据。",
       "openingRunProof": "fayo-1149-intraday-108.json",
-      "publishedAgeProof": "fayo-1149-published-age.json"
+      "publishedAgeProof": "fayo-1149-published-age.json",
+      "scanStorageProof": "fayo-1149-scan-storage.json"
     },
     {
       "id": "MD16",
@@ -10142,7 +10145,8 @@
       "state": 3,
       "basis": "09:59:29 同名册5582家基础有效，接收已超时208，接收后超时3062，同时段有效2312。原始时点复算与双宽回放一致，待连续盘中重点及即时确认核验。",
       "openingRunProof": "fayo-1149-intraday-108.json",
-      "publishedAgeProof": "fayo-1149-published-age.json"
+      "publishedAgeProof": "fayo-1149-published-age.json",
+      "scanStorageProof": "fayo-1149-scan-storage.json"
     },
     {
       "id": "MD17",
@@ -10477,7 +10481,8 @@
       "basis": "原代码完整待集成",
       "partialCloseInvalidation": "fayo-1149-close-inplace.json",
       "washSectorControl": "fayo-1149-wash-sectors.json",
-      "historyPrecedenceProof": "fayo-1149-history-precedence.json"
+      "historyPrecedenceProof": "fayo-1149-history-precedence.json",
+      "scanStorageProof": "fayo-1149-scan-storage.json"
     },
     {
       "id": "SYS14",
@@ -11532,8 +11537,9 @@
       "id": "MD36",
       "signed": false,
       "state": 3,
-      "basis": "连续竞价有同股同源推进样本，也有超过十秒实收间距，待验证轮转和漏轮。",
-      "openingRunProof": "fayo-1149-intraday-108.json"
+      "basis": "调度修改前相邻实收最长16038毫秒，旧脚本曾保留合格片段。本轮保留超时，改为慢轮结束后接续，待新版本自然盘及轮转验证。",
+      "openingRunProof": "fayo-1149-intraday-108.json",
+      "scanStorageProof": "fayo-1149-scan-storage.json"
     },
     {
       "id": "SYS50",

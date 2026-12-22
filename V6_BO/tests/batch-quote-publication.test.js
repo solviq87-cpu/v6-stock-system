@@ -489,11 +489,15 @@ test('重点时效区分实收间隔、重复原时点、复用回执、时间�
  const receipt=h.api.backoffStats().focusQuotes;
  const t=receipt.eastmoney.timing;
  assert.deepEqual(plain(t),{
-  eligible:10,outsideSession:0,unverified:0,reusedReceipt:1,abnormalOrder:1,received5To10:4,sourceRepeated:1,
+  eligible:10,outsideSession:0,unverified:0,reusedReceipt:1,abnormalOrder:1,received5To10:4,receivedOver10:0,sourceRepeated:1,
   advancedReceived5To10:3,receivedGapMs:{count:6,min:1000,max:10000},sourceAdvanceMs:{count:5,min:1000,max:10000},
   receiveDelayMs:{count:5,min:0,max:1000},withoutPrevious:2
  });
  assert.equal(receipt.tencent.timing.receivedGapMs.count,0);
+ await monitor(27001,27001);
+ const latest=h.api.backoffStats().focusQuotes.eastmoney.timing;
+ assert.equal(latest.receivedOver10,1);
+ assert.equal(latest.receivedGapMs.max,10001);
  assert.doesNotMatch(JSON.stringify(receipt),/000001|000002|71\.23|private-stock/);
 });
 

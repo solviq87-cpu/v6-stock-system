@@ -71,6 +71,24 @@ def scan_pressure(a):
                 withinBudget=cadence.get('withinBudget'),samples=samples)
 
 
+def update_focus_evidence(result,periods,windows):
+    """A rolling sample may forget a late pair. Keep the run-wide maximum."""
+    found=result['evidence']
+    for provider in ('eastmoney','tencent'):
+        period=periods.get(provider) or {}
+        t=period.get('timing') or {}
+        gap=t.get('receivedGapMs') or {}
+        maximum=gap.get('max')
+        if counts(maximum) and maximum>10000:
+            gaps=result.setdefault('focusOverruns',{})
+            if maximum>gaps.get(provider,{}).get('maxMs',0):
+                gaps[provider]=dict(maxMs=maximum,asOf=period.get('asOf'),pairs=gap.get('count'))
+    if result.get('focusOverruns') or not windows:
+        found.pop('MD36',None)
+    else:
+        found['MD36']=windows
+
+
 def inspect_market(state,diag,now):
     """Preserve denominators and failed checks, never extrapolate from one provider."""
     found={}
@@ -98,7 +116,7 @@ def inspect_market(state,diag,now):
                 and t['withoutPrevious']+t['reusedReceipt']+t['abnormalOrder']+gap['count']==t['eligible']
                 and t['sourceRepeated']+advance['count']==gap['count'] and advance['count']==delay['count']
                 and 0<t['advancedReceived5To10']<=min(t['received5To10'],advance['count'])
-                and t['received5To10']<=gap['count'] and 0<gap['min']<=10000 and gap['max']>=5000
+                and t['received5To10']<=gap['count'] and 0<gap['min']<=gap['max']<=10000 and gap['max']>=5000
                 and 0<advance['min']<=advance['max'] and 0<=delay['min']<=delay['max']<=15000): continue
         windows[provider]=dict(timing=t,latest=latest,at=p['asOf'],requested=p['requested'],batches=p['batches'])
     if windows: found['MD36']=windows
@@ -449,7 +467,8 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                     json.dump(dict(result,partial=True,unverified=sorted(set(ids)-found.keys())),tmp,ensure_ascii=False)
                 os.replace(tmp.name,checkpoint)
             batch=inspect_market(before,diag,clock())
-            if 'MD36' in batch: found['MD36']=batch['MD36']
+            periods={k:v.get('currentSession') for k,v in ((diag.get('backoff') or {}).get('focusQuotes') or {}).items()}
+            update_focus_evidence(result,periods,batch.get('MD36'))
             a=before.get('marketAcquisition') or {}
             if 'FD137' in batch and a['snapshotVersion']!=version:
                 version=a['snapshotVersion']

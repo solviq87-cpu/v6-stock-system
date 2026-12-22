@@ -2191,7 +2191,7 @@ function batchQuoteAtPublication(row, now) {
 const focusWindows={eastmoney:[],tencent:[]};
 const latestFocusExpiry={};
 let priorFocusBatch={asOf:null,session:null,rows:{}};
-const focusTimingCounts=()=>({reusedReceipt:0,abnormalOrder:0,received5To10:0,sourceRepeated:0,advancedReceived5To10:0});
+const focusTimingCounts=()=>({reusedReceipt:0,abnormalOrder:0,received5To10:0,receivedOver10:0,sourceRepeated:0,advancedReceived5To10:0});
 const focusTimingRanges=()=>Object.fromEntries(['receivedGapMs','sourceAdvanceMs','receiveDelayMs']
   .map(key=>[key,{count:0,min:null,max:null}]));
 function mergeFocusRange(range,count,min,max){
@@ -2276,6 +2276,7 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows,route
       mergeFocusRange(timing.ranges.receivedGapMs,1,receivedGap,receivedGap);
       const inTarget=receivedGap>=5000&&receivedGap<=10000;
       if(inTarget)timing.counts.received5To10++;
+      else if(receivedGap>10000)timing.counts.receivedOver10++;
       if(sourceAdvance===0){
         timing.counts.sourceRepeated++;
         continue;

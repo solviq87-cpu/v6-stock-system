@@ -102,11 +102,19 @@ export function focusReceipt(d,provider){
        (gap.count>0&&gap.min>=5000&&gap.max<=10000&&t.received5To10!==gap.count)||
        (t.received5To10>0&&t.received5To10===gap.count&&(gap.min<5000||gap.max>10000)))
      return [label,note('收件时效样本不一致，读数待核。')];
+    // Legacy ranges alone cannot split a mixed early/late population.
+    const late=t.receivedOver10,early=gap.count-t.received5To10-late;
+    if(late!==undefined&&(!count(late)||!count(early)||gap.count&&(
+       (late>0)!==(gap.max>10000)||(early>0)!==(gap.min<5000)||
+       (late===gap.count)!==(gap.min>10000)||(early===gap.count)!==(gap.max<5000))))
+      return [label,note('收件时效样本不一致，读数待核。')];
+    const split=n=>gap.count&&late!==undefined?num(n):'未知';
     const show=r=>r.count===0?'未知':r.min===r.max?num(r.min,' 毫秒'):num(r.min)+'–'+num(r.max,' 毫秒');
     return [label,kv([['定向时段有效股次',num(t.eligible)],['时段未核或不符',num(t.outsideSession)],
      ['其他时效证据未核',num(t.unverified)],['缺前一批同股同源样本',num(t.withoutPrevious)],
      ['重用同一收件回执',num(t.reusedReceipt)],['时点逆序或矛盾',num(t.abnormalOrder)],
-     ['实收间隔样本',num(gap.count)],['实收间隔',show(gap)],['实收间隔 5–10 秒',gap.count?num(t.received5To10):'未知'],
+     ['实收间隔样本',num(gap.count)],['实收间隔',show(gap)],['实收间隔不足 5 秒',split(early)],
+     ['实收间隔 5–10 秒',gap.count?num(t.received5To10):'未知'],['实收间隔超过 10 秒',split(late)],
      ['源时间重复',gap.count?num(t.sourceRepeated):'未知'],['源时间推进',gap.count?num(advance.count):'未知'],
      ['源时间推进间隔',show(advance)],['5–10 秒内且源时间推进',gap.count?num(t.advancedReceived5To10):'未知'],
      ['推进样本接收延迟',show(delay)]]),

@@ -116,3 +116,32 @@ test('base scan starts at the upcoming exchange bucket even after a late pre-ope
   assert.equal(nextBaseDelay(Date.parse('2026-12-18T'+t+'+08:00')),delay);
  }
 });
+
+test('focus scheduler waits for settlement, skips backlog and preserves the minimum start gap',async()=>{
+ const {scheduleFocus}=require('../src/core/refresh-cadence');
+ const starts=[],timers=[];
+ let now=0,finish;
+ const fire=at=>{now=at;assert.equal(timers.length,1);return timers.shift().fn();};
+ scheduleFocus(()=>{
+  starts.push(now);
+  if(starts.length===2)throw Error('probe');
+  return new Promise(resolve=>{finish=resolve;});
+ },REFRESH_LAYERS.focus.producerMs,{now:()=>now,later:(fn,ms)=>timers.push({fn,ms})});
+ assert.equal(timers[0].ms,5000);
+ await fire(4999);assert.equal(timers[0].ms,1);
+ const first=fire(5000);
+ assert.equal(timers.length,0);
+ now=10260;finish();await first;
+ assert.equal(timers[0].ms,1);
+ await fire(10261);
+ assert.equal(timers[0].ms,5000);
+ const third=fire(15261);
+ now=32100;finish();await third;
+ assert.equal(timers.length,1);
+ assert.equal(timers[0].ms,1);
+ const fourth=fire(32101);
+ now=33301;finish();await fourth;
+ assert.equal(timers[0].ms,3800);
+ assert.deepEqual(starts,[5000,10261,15261,32101]);
+ assert.match(server,/tracedInterval\('market-tick'.+TICK_MS, require\('.\/src\/core\/refresh-cadence'\).scheduleFocus\)/);
+});

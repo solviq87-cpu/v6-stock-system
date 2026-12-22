@@ -102,6 +102,13 @@ test('focus timing displays per-source receipt intervals, source advance and rea
  const primary=source(html,'eastmoney'),backup=source(html,'tencent');
  assert.equal(value(primary,'实收间隔'),'5,000–10,000 毫秒');
  assert.equal(value(primary,'实收间隔 5–10 秒'),'2');
+ assert.equal(value(primary,'实收间隔超过 10 秒'),'未知');
+ const mixed={...timing,received5To10:0,advancedReceived5To10:0,receivedOver10:1,receivedGapMs:{count:2,min:4991,max:11827}};
+ const read=async t=>source(await render({eastmoney:{...observation,timing:t}}),'eastmoney');
+ const panel=await read(mixed);
+ assert.equal(value(panel,'实收间隔不足 5 秒'),'1');
+ assert.equal(value(panel,'实收间隔超过 10 秒'),'1');
+ assert.match(await read({...mixed,receivedOver10:0}),/收件时效样本不一致/);
  assert.equal(value(primary,'5–10 秒内且源时间推进'),'1');
  assert.equal(value(primary,'源时间重复'),'1');
  assert.equal(value(primary,'源时间推进间隔'),'5,000 毫秒');

@@ -5659,6 +5659,32 @@ def build():
                     and v['activeAfter']==0 and len(v['template'])==64 and v['raw'],'共享模板跨入口读写不一致')
     for item in result:
         if item['id'] in ('FD090','FD091','FD092','FD093','FD094','FD095','RT072'):item['templateEntryProof']=entry118_file
+    storage_file,record=receipt('scan-storage')
+    prior,last=record['versions']
+    require(last['storage']['lastAttemptAt']-prior['storage']['lastAttemptAt']==600000 and
+            last['sample']['rosterSha256']==prior['sample']['rosterSha256'] and
+            last['sample']['batches'][-1]['outcome']=='admission-held' and
+            record['focusOverruns']['tencent']['maxMs']==16038 and
+            {'MD36','FD182'}<=set(record['unverified']),'实收超时与未派发证据缺失')
+    for data,n in [(prior,5582),(last,3600)]:
+        a,r=data['sample'],data['storage']
+        require(a['snapshotVersion']==r['persistedVersion']==r['consumerVersion'] and
+                a['listings']['covered']==n==r['acceptedRows']==a['baseInputs']['missingSpeed'] and
+                a['listings']['missing']==5582-n and a['baseInputs']['complete']==0,'落盘消费版本与实收不符')
+    observation=record['FD182']
+    q,=observation['quotes']
+    require(observation['version']==last['sample']['snapshotVersion'] and q['code']=='000678' and
+            q['price']==19.81 and q['volumeShares']==80203300 and
+            q['quoteAt']<=q['receivedAt']<=q['publishedAt']<=observation['at']<=q['quoteAt']+15000 and
+            not record['fullPoolPageVerified'] and '超过15秒' in record['projectionReplay'][-1]['text'],
+            '量化池独立报价与原始时效不符')
+    for item in result:
+        k=item['id']
+        if k in ('MD13','MD15','MD16','MD36','FD182','SYS13'):
+            item['scanStorageProof']=storage_file
+            if k=='MD13':item['basis']='10:20、10:30 同名册派发相隔600秒，落盘消费一致。覆盖5582、3600，第二轮备源本地拒发。缺涨速，未验证连续完整初筛。'
+            if k=='MD36':item['basis']='调度修改前相邻实收最长16038毫秒，旧脚本曾保留合格片段。本轮保留超时，改为慢轮结束后接续，待新版本自然盘及轮转验证。'
+            if k=='FD182':item['basis']='量化池 GET 000678 真实同版报价与原始快照一致，浏览器投影回放15秒有效、15001毫秒隐藏。待自然盘整卡双宽联验。'
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

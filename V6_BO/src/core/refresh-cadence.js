@@ -73,4 +73,18 @@ function nextBaseDelay(at){
  const period=REFRESH_LAYERS.allMarket.producerMs;
  return period-at%period;
 }
-module.exports={nextBaseDelay,baseCollectionSlot,REFRESH_LAYERS,SOURCE_CADENCE_MS,PANEL_INTERVALS,PANEL_UNBUDGETED,countdownState};
+// A slow focus round must not skip an entire additional interval. Anchor
+// each deadline to the actual start, with no overlapping or queued catch-up.
+function scheduleFocus(run,period,{now=()=>performance.now(),later=setTimeout}={}){
+ let due=now()+period;
+ async function dispatch(){
+  const start=now();
+  if(start<due)return later(dispatch,Math.ceil(due-start));
+  due=start+period;
+  try{await run();}
+  catch{/* The enclosing scheduled trace records the failed callback. */}
+  finally{later(dispatch,Math.max(1,Math.ceil(due-now())));}
+ }
+ return later(dispatch,period);
+}
+module.exports={scheduleFocus,nextBaseDelay,baseCollectionSlot,REFRESH_LAYERS,SOURCE_CADENCE_MS,PANEL_INTERVALS,PANEL_UNBUDGETED,countdownState};

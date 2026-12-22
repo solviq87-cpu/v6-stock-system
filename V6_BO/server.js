@@ -737,7 +737,7 @@ function scheduledTraceForTimers(trace){
   };
 }
 const _scheduleTrace=scheduledTraceForTimers(require('./src/core/runtime-trace').createScheduledTrace());
-function tracedInterval(name,fn,ms){return setInterval(_scheduleTrace.wrap(name,fn,ms),ms);}
+function tracedInterval(name,fn,ms,schedule=setInterval){return schedule(_scheduleTrace.wrap(name,fn,ms),ms);}
 const panelRefreshPolicy=require('./src/core/panel-refresh-policy').createPanelRefreshPolicy();
 function guard(name, fn) {
   const invoke = async (observed, ...a) => {
@@ -23711,7 +23711,7 @@ async function init() {
   })();
 
   // 高频涨跌停记录与慢节奏板块资金分开。午休或休市保留快照。
-  tracedInterval('market-tick',() => { if (isDataWindow() && isTradingTime()) return tick(); }, TICK_MS);
+  tracedInterval('market-tick',() => { if (isDataWindow() && isTradingTime()) return tick(); }, TICK_MS, require('./src/core/refresh-cadence').scheduleFocus);
   tracedInterval('sectorszt',guard('sectorsZT', async () => {
     if (isTradingTime()) await refreshSectorsZT();
     else if(require('./src/core/limit-review-verification').limitReviewVerificationDue(S.ztReviewPoolMeta,S.ztReviewVerification,Date.now()))
