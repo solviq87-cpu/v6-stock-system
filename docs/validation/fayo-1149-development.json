@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 796,
+  "signed": 797,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-72.json": "a8804fc541a08fbb7c26508e2bd19d984fb734541f86ffb30dcb06db3974a1af",
     "fayo-1149-signoff-71.json": "6cf5b3c232dae0d80cbe6cdacc942d969f28766b3bdfee97c350f008d6b7b2d4",
     "fayo-1149-signoff-70.json": "62ca636168fa9aea4c04f205dbdd471c067b91ffbd3858d1b9ccfecdfd52352c",
     "fayo-1149-signoff-69.json": "7a8f3cb5aa59683c02e4afdb03df136d00ca319aca407d5ace6e5eb4409db6d5",
@@ -76,9 +77,9 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 796,
+    "正式签收": 797,
     "候选完成": 164,
-    "已完成开发、等待集成": 115,
+    "已完成开发、等待集成": 114,
     "已完成开发、等待交易时段验证": 14,
     "仍需实际开发": 76,
     "外部条件阻断": 64
@@ -91,8 +92,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 960,
-    "已完成开发、等待集成": 115,
+    "已完成开发及验证": 961,
+    "已完成开发、等待集成": 114,
     "已完成开发、等待交易时段验证": 14,
     "仍需实际开发": 76,
     "外部条件阻断": 64
@@ -236,7 +237,6 @@
       "integration": [
         "REPORT03",
         "REPORT04",
-        "REPORT05",
         "REPORT13",
         "REPORT14",
         "STATE05",
@@ -9854,10 +9854,17 @@
     },
     {
       "id": "REPORT05",
-      "signed": false,
+      "signed": true,
       "reviewProof": "fayo-1149-queue194.json",
-      "state": 2,
-      "basis": "原代码完整待集成"
+      "state": 1,
+      "basis": "四轮原名册与实际发布逐股复算，10:40 双宽产品回执一致。scan-coverage.csv 单列缺失、超时与策略覆盖未知。",
+      "scanReportProof": [
+        "fayo-1149-scan-storage.json",
+        "fayo-1149-pool-session.json"
+      ],
+      "scanAuditProof": "fayo-1149-scan-report.json",
+      "reportSHA256": "360cb5730d8a095130896b6205d9c06baec024c21085c2d5e8d2cbb9a1d6c178",
+      "signoff": "fayo-1149-signoff-72.json"
     },
     {
       "id": "REPORT06",

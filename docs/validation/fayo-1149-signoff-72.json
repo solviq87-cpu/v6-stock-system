@@ -1,0 +1,35 @@
+{
+  "batch": "1149-72",
+  "reviewedCommit": "2731ed16e0df177986c6ed7d63e619f25f010dad",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/export-1149.py": "2592769cf1b2ed85706e7b0eb059710d90bab58f3c621d409fa28cca1e8f1832",
+    "V6_BO/scripts/verify-scan-report.py": "01d5b147cf5d15843762dd5974698b22cd3f486e486e000b8c9927b1ba235379",
+    "V6_BO/scripts/scan_receipt.py": "d827af423ad98b8999b364378d7137b077b1614df3061582c531609b90200e11"
+  },
+  "reviewedAt": "2026-12-22T10:58:40+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按用户授权依据原标准自主签收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "只验收 REPORT05 全市场扫描覆盖率及真实时效报告。未签收策略全覆盖、连续服务、异动初筛、源授权或重点刷新达标。",
+  "impactReview": "原盘后缺口由同日同名册四次自然盘回执补充，原件和未达标记录仍保留。只读导出，不影响行情或策略。",
+  "evidenceSHA256": {
+    "fayo-1149-scan-storage.json": "38a53502e34ff14f410aa5138d0d0b6474574e762e8c89220ed780f28452424c",
+    "fayo-1149-pool-session.json": "e7db90d7ef2ccdff92f57a9faddb9db06e5bfd42f5b20c4da49f5ce95b025af1",
+    "fayo-1149-scan-report.json": "2c32e569441fd745b7615c8c1b80e399adcf6b55f380c9dda957c6fc2275ae8d"
+  },
+  "items": [
+    {
+      "id": "REPORT05",
+      "subject": "全市场扫描覆盖率及真实时效",
+      "group": "最终交付报告",
+      "decision": "正式验收",
+      "finding": "复算 10:20 至 10:50 四轮原名册及原报价。10 分钟覆盖 100%、64.49%、100%、100%，发布时 15 秒内 1300、537、3870、2543 股，按接收和等待分列超时。10:40 C01 实际双宽回执一致。缺涨速、拒发、熔断和策略覆盖未知独立披露，CSV 原件摘要由导出程序比对。",
+      "evidence": [
+        "fayo-1149-scan-storage.json",
+        "fayo-1149-pool-session.json",
+        "fayo-1149-scan-report.json"
+      ],
+      "exception": "390 触控浏览器，非手机实机。仅在本次四轮观测范围内报告。"
+    }
+  ]
+}

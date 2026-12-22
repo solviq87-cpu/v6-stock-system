@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-72.json': 'a8804fc541a08fbb7c26508e2bd19d984fb734541f86ffb30dcb06db3974a1af',
     'fayo-1149-signoff-71.json': '6cf5b3c232dae0d80cbe6cdacc942d969f28766b3bdfee97c350f008d6b7b2d4',
     'fayo-1149-signoff-70.json': '62ca636168fa9aea4c04f205dbdd471c067b91ffbd3858d1b9ccfecdfd52352c',
     'fayo-1149-signoff-69.json': '7a8f3cb5aa59683c02e4afdb03df136d00ca319aca407d5ace6e5eb4409db6d5',
@@ -4282,6 +4283,21 @@ def build():
     for item in result:
         if item['id'] in ('FN038','FN039'):
             item['maintenanceGuardProof']=maintenance_file
+    report_file,report=receipt('scan-report')
+    scan_sources=['fayo-1149-scan-storage.json','fayo-1149-pool-session.json']
+    captures=[v for source in scan_sources for v in json.loads(read(source))['versions']]
+    require(len(captures)==len(report['rows'])==4 and report['fullStrategyVerified'] is False
+            and len({v['sample']['rosterSha256'] for v in captures})==1,'全市报告名册或范围异常')
+    for v,row in zip(captures,report['rows']):
+        a=v['sample']
+        q=a['rosterQuality']
+        require(row==dict(version=a['snapshotVersion'],eligible=a['base10m']['eligible'],within15=q['usableTime'],
+                          receivedLate=q['beforeReceipt'],expiredWaiting=q['afterReceipt'],missing=a['listings']['missing']),
+                '原报价复算与覆盖率报告不符')
+    for item in result:
+        if item['id']=='REPORT05':
+            item.update(state=1,scanReportProof=scan_sources,scanAuditProof=report_file,reportSHA256=report['reportSHA256'],
+                        basis='四轮原名册与实际发布逐股复算，10:40 双宽产品回执一致。scan-coverage.csv 单列缺失、超时与策略覆盖未知。')
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())

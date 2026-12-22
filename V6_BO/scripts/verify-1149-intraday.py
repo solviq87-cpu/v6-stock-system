@@ -437,7 +437,7 @@ def lock_once(page,root,base,code):
         return dict(scope='temporary-manual-declaration',costObservation=obs,cost=row['cost'])
 
 
-def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,checkpoint=None,skip_lock=False,pool_get=False):
+def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,checkpoint=None,skip_lock=False,pool_get=False,mobile_first=False):
     login=page.request.post(base+'/api/lock/unlock',data={'password':password,'role':'edit','fp':'local-market-verification'})
     token=login.json()['token']
     page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
@@ -526,12 +526,12 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                         if pool_get:
                             name=next(n for n,p in RECOMPUTE.values() if p==path)
                             reads=result.setdefault('poolScreens',{}).setdefault(key,[])
-                            width=1440 if not reads else 390
+                            width=((390,1440) if mobile_first else (1440,390))[len(reads)]
                             gaps=result.setdefault('poolGaps',{}).setdefault(key,[])
                             screen=recompute_screen(page,base,token,width,name,path,a,read_only=True,gaps=gaps)
                             if screen and (read('state').get('marketAcquisition') or {}).get('snapshotVersion')==version:
                                 reads.append(screen)
-                                if len(reads)==2:found[key]=dict(verifiedWidths=[1440,390],versions=[x['version'] for x in reads])
+                                if len(reads)==2:found[key]=dict(verifiedWidths=[x['width'] for x in reads],versions=[x['version'] for x in reads])
                             continue
                         sample=pool_sample(read(path),a,clock())
                         if sample:cards[key]=sample
@@ -601,7 +601,9 @@ def main():
     parser.add_argument('--checkpoint',type=Path,help='独立保存未完成的盘中观测')
     parser.add_argument('--skip-lock',action='store_true',help='保留空簿，仅验行情及指定交互，跳过 FN029')
     parser.add_argument('--pool-get',action='store_true',help='每版每池只读页面一次，按宽度留存独立同批回执')
+    parser.add_argument('--mobile-first',action='store_true',help='优先补核触控宽度，单版每池仍只读一次')
     args=parser.parse_args()
+    if args.mobile_first and not args.pool_get:parser.error('--mobile-first 仅适用于 --pool-get')
     if args.pool_get and (not args.live or args.pool_post or not args.skip_lock):parser.error('--pool-get 仅用于独立只读盘中验证，请同时指定 --live --skip-lock')
     if args.skip_lock and not args.live:parser.error('--skip-lock 仅可配合 --live')
     if (args.roster_root or args.checkpoint) and not args.live:parser.error('仅盘中采集可指定名册或中间记录')
@@ -629,7 +631,7 @@ def main():
             with sync_playwright() as pw:
                 browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
                 page=browser.new_page(service_workers='block')
-                report=collect(page,root,base,password,args.live,args.seconds,recompute=args.pool_post,switch=args.switch,checkpoint=args.checkpoint,skip_lock=args.skip_lock,pool_get=args.pool_get)
+                report=collect(page,root,base,password,args.live,args.seconds,recompute=args.pool_post,switch=args.switch,checkpoint=args.checkpoint,skip_lock=args.skip_lock,pool_get=args.pool_get,mobile_first=args.mobile_first)
                 browser.close()
             with os.fdopen(os.open(args.output,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600),'w') as file:
                 json.dump(report,file,indent=2,ensure_ascii=False)

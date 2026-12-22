@@ -136,6 +136,49 @@ def card_checks(ledger, tasks, meta, latest):
     return {(k,card):observed[card,path,key] for (card,path,key),k in reads.items()},writes
 
 
+def scan_report(read, save, sources):
+    from datetime import datetime, timezone, timedelta
+    zone=timezone(timedelta(hours=8))
+    def clock(ms):
+        return datetime.fromtimestamp(ms/1000,zone).isoformat(timespec='milliseconds')
+    rows=[]
+    roster=None
+    versions=set()
+    for source in sources:
+        record=json.loads(read(source))
+        for version in record['versions']:
+            a=version['sample']
+            b,q,l,inputs=a['base10m'],a['rosterQuality'],a['listings'],a['baseInputs']
+            saved=version['storage']
+            expected=l['expected']
+            identity=(l['day'],a['rosterSha256'],expected)
+            if roster is None:roster=identity
+            require(identity==roster and expected>0 and l['covered']+l['missing']==expected
+                    and q['absent']+q['duplicate']==l['missing'] and not q['conflict'] and not q['outside']
+                    and b['eligible']+b['expired']+b['unverified']==expected and b['maxAgeMs']==600000
+                    and b['checkedAt']==a['publishedAt'] and a['cadence']['instantMaxAgeMs']==15000
+                    and q['usableTime']+q['beforeReceipt']+q['afterReceipt']+q['unclassified']==l['covered']
+                    and inputs['sameRound']==inputs['complete']+inputs['missingSpeed']==l['covered']
+                    and saved['persistedVersion']==saved['consumerVersion']==a['snapshotVersion']
+                    and saved['acceptedRows']==l['covered'] and a['snapshotVersion'] not in versions,
+                    '扫描范围、时效或原始批次不符')
+            versions.add(a['snapshotVersion'])
+            first=a['batches'][0]
+            require(first['provider']=='eastmoney' and
+                    ((first['outcome']=='circuit-held' and a.get('primarySkipped') and b['backupRecovered'] is None)
+                     or (first['outcome']=='failed' and b['backupRecovered']==b['eligible'])),
+                    '主源未派发不能认定为净救回')
+            rows.append([clock(a['startedAt']),clock(a['publishedAt']),a['cadence']['elapsedMs'],expected,
+                         l['covered'],l['missing'],q['outside'],q['conflict'],b['eligible'],f"{100*b['eligible']/expected:.2f}%",
+                         b['expired'],b['unverified'],q['usableTime'],q['beforeReceipt'],q['afterReceipt'],q['unclassified'],
+                         inputs['missingSpeed'],inputs['complete'],'未核实',first['outcome'],
+                         b['backupRecovered'] if b['backupRecovered'] is not None else '未派发，未知',
+                         '、'.join(sorted({t['outcome'] for t in a['batches'] if t['provider']=='tencent'})),
+                         a['rosterSha256'],a['snapshotVersion'],version['sha256'],source])
+    require(rows,'无自然盘原件')
+    save('scan-coverage.csv','开始（北京）|发布（北京）|耗时毫秒|原名册|收到|缺失|名册外|冲突|10分钟有效|10分钟有效占名册|10分钟过期|10分钟未核|发布时15秒内（诊断）|收到已超15秒|收到后至发布超15秒|超时未归因|缺涨速|异动初筛输入齐全|全策略完成覆盖|东财状态|备用净救回（10分钟）|腾讯状态|名册摘要|消费与落盘版本|原始快照摘要|证据原件',sorted(rows))
+
+
 def export(out, sha=None):
     if sha is None:
         sha = git('rev-parse', 'HEAD').decode().strip()
@@ -321,6 +364,11 @@ def export(out, sha=None):
     require(hashlib.sha256((out/'126-sources.csv').read_bytes()).hexdigest()==source_check['reportSha256']
             and hashlib.sha256(read(ORIGINAL+'source-review.csv')).hexdigest()==source_check['sourceSha256'],
             '来源证据已变化，应复核范围及对应回执')
+    scans=tasks['REPORT05'].get('scanReportProof')
+    if scans:
+        scan_report(read,save,scans)
+        require(hashlib.sha256((out/'scan-coverage.csv').read_bytes()).hexdigest()==tasks['REPORT05']['reportSHA256'],
+                '扫描报告与原件复算不符')
     package = out/'FAYO-1149-evidence.zip'
     with zipfile.ZipFile(package,'w',compression=zipfile.ZIP_DEFLATED) as z:
         for path in sorted(out.glob('*.csv')):
