@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-57.json': 'df034f4706400c522080dbb64a392537a4e1b4c0c6facffb931264308f10b364',
     'fayo-1149-signoff-56.json': 'ee2a6f3cf5ffb779f368ef92eeed9594f77c7c474650b9c24010ad547e2f7aa4',
     'fayo-1149-signoff-55.json': 'ecbd961fd4e26a37ac7a5a2351b3a0e59090b68a471a32dd6aff579f837f50a3',
     'fayo-1149-signoff-54.json': 'e33c1bf6ee4a75dc2c5dd06fa70a16aa32ad2ac36dadcbb40c0ff71f792696fd',
@@ -5321,6 +5322,21 @@ def build():
     for item in result:
         if item['id'] in ('C07','C08','C09','FN032','FD114','FD115','UI12'):
             item['manualInspectionProof']=[inspection_file,detail_file]
+    terms_file,terms=receipt('declaration-terms')
+    require(terms['inputHash']==lookup['inputHash'] and terms['declaredCode']=='600276'
+            and terms['declaredCost']==45.17 and terms['pagePosts']==['cfg','cfg'] and terms['viewerDenied']
+            and terms['brokerVerified'] is False and terms['canTrade'] is False and terms['notifications']==0
+            and [(v['width'],v['populated'],v['missingAuthority']) for v in terms['checks']]==
+                [(1440,False,'brokerVerified'),(390,True,'canTrade')]
+            and terms['checks'][0]['values']==dict(capital=9876.54,maxPosPct=67.5,stopPct=-7.5,reducePct=-3.5,takePct=16.5)
+            and terms['checks'][1]['values']==dict.fromkeys(terms['checks'][0]['values'],0)
+            and len({v['revision'] for v in terms['checks']})==2
+            and all(v['cards']==['C07','C08','C09'] and v['missingCleared'] and '未经券商核验 · 不可交易' in v['display']
+                    and all(str(n)+(' 元' if field=='capital' else '%') in v['display'] for field,n in v['values'].items())
+                    for v in terms['checks']), '申报资金、权限及风险参数展示不符')
+    for item in result:
+        if item['id'] in ('C07','C08','C09','UI12','FD103',*(f'FD{n}' for n in range(107,113))):
+            item['declarationTermsProof']=terms_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

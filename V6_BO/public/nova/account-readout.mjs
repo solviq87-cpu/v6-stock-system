@@ -259,6 +259,24 @@ export function declaredBookForReview(book){
  return {...book,items};
 }
 
+// The editable form takes magnitudes. Readouts retain the server's signed
+// thresholds and distinguish an unset declaration from an explicit zero.
+export function declarationTerms(book){
+ const unknown='申报资金、风控边界和交易权限待核验';
+ if(book?.hidden||book?.locked||book?.partial||book?.denied||!(/^[a-f0-9]{64}$/).test(book?.declarationRevision||''))return unknown;
+ try{declaredBookForReview(book)}catch{return unknown}
+ const {cfg,summary}=book;
+ const pct=(key,min,max)=>{
+  const n=cfg?.[key];
+  return Number.isFinite(n)&&n>=min&&n<=max?n+'%':'未知';
+ };
+ const capital=summary.capital;
+ return ['手工申报','总资金 '+(Number.isFinite(capital)&&capital>=0?capital+' 元'+(capital===0?'（未设）':''):'未知'),
+  '总仓位上限 '+pct('maxPosPct',0,100),'止损 '+pct('stopPct',-Infinity,0),
+  '减仓预警 '+pct('reducePct',-Infinity,0),'止盈 '+pct('takePct',0,Infinity),
+  '未经券商核验','不可交易'].join(' · ');
+}
+
 export function declarationCardFacts(card,book,code){
  if(!book||!['C07','C08','C09'].includes(card))return [];
  if(!book.items.length)return ['暂无手工申报持仓'];

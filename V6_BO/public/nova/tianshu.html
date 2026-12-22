@@ -1184,6 +1184,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
       <article class="card">
         <div class="card-head"><span class="card-id p0">C07</span><span class="card-title">自动推送偏好</span>
           <span class="stamp" id="prefStamp">设置未读取</span></div>
+        <p class="small muted" data-declaration-terms="07" hidden></p>
         <p class="small muted" role="status" id="riskReceipt07" hidden></p>
 
         <div class="switch-row">
@@ -1317,6 +1318,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
       <article class="card">
         <div class="card-head"><span class="card-id p0">C08</span><span class="card-title">持仓资产簿</span>
           <span class="stamp warn">演示持仓</span></div>
+        <p class="small muted" data-declaration-terms="08" hidden></p>
         <p class="small muted" role="status" id="riskReceipt08" hidden></p>
         <div style="overflow-x:auto">
         <table><thead><tr><th>持仓（演示）</th><th class="r">成本价</th><th class="r hide-m">选中价</th><th class="r">现价</th><th class="r">浮动盈亏</th><th>状态</th></tr></thead>
@@ -1340,6 +1342,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
             <dt>总仓位上限</dt><dd id="riskTotalCap">—</dd>
             <dt>当前总仓位</dt><dd class="warn" id="riskExposure">—</dd>
           </dl>
+        <p class="small muted" data-declaration-terms="09" hidden></p>
           <button class="btn primary" id="riskCheck" style="margin-top:14px">立即巡检并提醒</button>
           <p class="small muted" style="margin-top:10px" id="riskResult" role="status">巡检结果与检测中心联动；触发风险走飞书 P0 优先通道。</p>
           <div id="riskAlerts" style="margin-top:10px"></div>
@@ -2168,12 +2171,13 @@ window.TIANSHU_CLUES = [
       message: what + " 未接通：后端路径待与仓库核对（endpoints 未填），不回退演示数据" });
   }
   var sessionPromise=null,marginDisclosure,nativeMarket,marketEvidence,matchedCloseMarket,closeGapFacts,mountClosePool,mountFourteen;
-  var closeStock,receiptOk,watchContract;
+  var closeStock,receiptOk,watchContract,declarationTerms;
   var paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,projectSectorFlows,turnoverDetails;
   async function prepareMarket(){
     if(CFG.mode!=="live")return;
     // Pure projections from the original Nova product. No legacy controller or secondary poller.
     ({receiptOk}=await import("/nova/muse-wiring-state.mjs"));
+    ({declarationTerms}=await import("/nova/account-readout.mjs"));
     watchContract=await import("/nova/account-write.mjs");
     closeStock=await import("/nova/stock-close-binding.mjs");
     paperBalances=(await import("/nova/paper-card-check.mjs")).balances;
@@ -2893,6 +2897,7 @@ window.TIANSHU_CLUES = [
   var API = {
     config: CFG,
     timeText: timeText,
+    declarationTerms:function(book){return declarationTerms(book)},
     pickRevision:function(row){return nativeMarket?.pickRevision(row)},
     batchFacts:function(state){return nativeMarket?.batchPanel(state)},
     turnoverFacts:function(state){return turnoverDetails?.(state)||""},
@@ -3311,7 +3316,7 @@ window.TIANSHU_CLUES = [
             return a+h.acts.filter(function(x){
               return x&&(x.urgent||x.color==="danger"||x.color==="warn")}).length;
           },0):null;
-          var cap=num(cfg.maxPosPct);
+          var cap=Number.isFinite(cfg.maxPosPct)?cfg.maxPosPct:null;
           if(cap<0||cap>100)cap=null;
           var paper=r[2].status!=="error"?(r[2].data?.paper||r[2].data):null;
           var balances=null;
@@ -3320,7 +3325,7 @@ window.TIANSHU_CLUES = [
             catch{balances=["双账待核验","双账待核验"]}
           }
           return envelope({
-            risk:{capital:num(sum.capital)>0?"¥ "+fmtNum(sum.capital,0):num(sum.capital)===0?"未设总资金":"未知",
+            risk:{capital:Number.isFinite(sum.capital)&&sum.capital>0?"¥ "+fmtNum(sum.capital,Number.isInteger(sum.capital)?0:2):sum.capital===0?"未设总资金":"未知",
               singleCap:"未知（申报簿未提供）",
               totalCap:cap!=null?cap+"%":"未知",
               exposure:(valued||empty)&&num(sum.capital)>0&&num(sum.positionPct)!=null?
@@ -5054,7 +5059,7 @@ function openPaperBook(maintenance){
 function applyQuoteData(data){
   if(!data)return;
   if(isLive()){
-    if(data.raw?.sessionRole!=="edit")showHoldingCheck("");
+    if(data.raw?.sessionRole!=="edit"){showHoldingCheck("");showDeclarationTerms("")}
     if(data.raw?.sessionRole!=="edit"&&_mkt.raw?.sessionRole!==data.raw?.sessionRole){resetReads(["C24","C26"]);SIM=null;renderPaperSummary(null);
       RISK=null;_risk={};HOLDINGS=[];
       for(const id of ["holdingRows","homeHoldings","riskAlerts","riskResult","riskCapital","riskSingleCap","riskTotalCap","riskExposure"])$("#"+id).textContent="";
@@ -6088,6 +6093,15 @@ $("#homeHoldings").innerHTML=HOLDINGS.length?HOLDINGS.map(function(h){
   });
 }).join(""):"<div class='state-box'>持仓为空或未接通：暂无数据，不以演示持仓填充。</div>";
 fitAllTracks();
+function showDeclarationTerms(line){
+  document.querySelectorAll("[data-declaration-terms]").forEach(function(node){
+    node.textContent=line;node.hidden=!line;
+  });
+}
+if(isLive()&&editorMenu()){
+  const book=bootData(boot.holdings,{}).raw,other=_risk.raw;
+  showDeclarationTerms(TianShuAPI.declarationTerms(book?.declarationRevision===other?.declarationRevision?book:null));
+}
 function showHoldingCheck(line){
   for(const id of ["riskResult","riskReceipt07","riskReceipt08"]){
     var node=$("#"+id);

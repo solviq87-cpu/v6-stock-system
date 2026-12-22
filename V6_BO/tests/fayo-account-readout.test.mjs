@@ -141,3 +141,24 @@ test('declared book projection distinguishes position locks from rejected envelo
  for(const patch of [{canTrade:true},{items:[]},{items:[{...item,locked:1}]},{items:[{...item,cost:0}]},
    {items:[item,item],summary:{...flags,count:2}},{valuationStatus:'empty'}])assert.throws(()=>project({...book,...patch}));
 });
+
+test('manual book terms require the original negative authority flags, revision and signed units',async()=>{
+ const {declarationTerms}=await import('../public/nova/account-readout.mjs');
+ const scope={recordKind:'legacy-declared-estimate',brokerVerified:false,canTrade:false,userConfirmed:false,holdingPeriodKnown:false};
+ const book={...scope,ok:true,summary:{...scope,count:0,capital:0},items:[],valuationStatus:'empty',
+  declarationRevision:'a'.repeat(64),cfg:{stopPct:-8,reducePct:-4,takePct:15,maxPosPct:90}};
+ for(const key of ['brokerVerified','canTrade']){
+  for(const value of [true,undefined,'false']){
+   for(const bad of [{...book,[key]:value},{...book,summary:{...book.summary,[key]:value}}]){
+    assert.match(declarationTerms(bad),/待核验/);
+    assert.doesNotMatch(declarationTerms(bad),/不可交易|未经券商核验|90%/);
+   }
+  }
+ }
+ for(const patch of [{declarationRevision:''},{hidden:true},{locked:true},{denied:true},{partial:true}]){
+  assert.match(declarationTerms({...book,...patch}),/待核验/);
+ }
+ assert.match(declarationTerms(book),/总资金 0 元（未设） · 总仓位上限 90% · 止损 -8% · 减仓预警 -4% · 止盈 15%/);
+ assert.match(declarationTerms({...book,cfg:{maxPosPct:101,stopPct:8,reducePct:'0',takePct:-1}}),
+  /总仓位上限 未知 · 止损 未知 · 减仓预警 未知 · 止盈 未知/);
+});

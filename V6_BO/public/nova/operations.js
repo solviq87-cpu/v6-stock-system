@@ -3,7 +3,7 @@ import {paperMaintenanceMatches} from './paper-maintenance.mjs';
 import {accountReadbackRoute,writeAccount,holdingCheckLine} from './account-write.mjs';
 import {createStateRefreshQueue} from './client.js';
 import {privateChallenge,createLocalRenderQueue} from './ui.js';
-import {paperAuthorityResult,checkedRiskCoverage,checkedSettlement,declaredBookForReview,accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout,accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel,paperTrackingConfirmed} from './account-readout.mjs';
+import {paperAuthorityResult,checkedRiskCoverage,checkedSettlement,declarationTerms,declaredBookForReview,accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout,accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel,paperTrackingConfirmed} from './account-readout.mjs';
 import {checkedNoticeReview,projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft,createPushHistoryReader,summarizePushDisplay,createPushHistoryFilter} from './push-log-readout.mjs';
 import {focusReceipt,comparisonReceipt} from './focus-receipt.mjs';
 import {projectReadinessDiagnostics,summarizeReadinessDisplay,marketTransportMetrics} from './readiness-diagnostics.mjs';
@@ -182,6 +182,7 @@ function holdings(ctx,risk=false) {
     const maintenanceOpen=host.querySelector('details[data-holdings-maintenance]')?.open===true;
     const items=accountRows(data?.items),summary=data?.summary||{},cfg=data?.cfg||{},selected=new Set();
     const wrap=el('div',{class:'fy-stack fy-signal-declared-book','data-signal-account-scope':'declared'},notice('原手工申报资产簿：保留既有录入与偏好。以下估值和盈亏按申报计算，不计入上方逐笔确认成交持仓；行情近高也不是本次持仓高点。'),el('div',{class:'fy-metrics'},metric('申报资产估值',yuan(summary.market)),metric('申报估算盈亏',yuan(summary.profit),pct(summary.floatPct)),metric('申报仓位',pct(summary.positionPct)),metric('申报总资金',yuan(summary.capital))));
+    wrap.append(el('p',{'data-declaration-terms':true},declarationTerms(data)));
     wrap.append(el('p',{class:'fy-signal-account-scope'},'手工申报 · '+accountCollectionReadout(items).label+'；不计入确认成交或模拟账户。'));
     if(data.valuationStatus==='empty'&&items?.length===0)wrap.append(notice('暂无手工申报持仓。添加持仓后再核对估值和风险。'));
     if(data.valuationStatus==='pending')wrap.append(notice('已读回申报记录，行情估值与风险仍待核验。'));
@@ -1113,12 +1114,13 @@ function preferences(ctx) {
   const scope=settingsRead(ctx,async()=>{
     const raw=await request(ctx,'/api/holdings?view=declared');
     if(raw.hidden||raw.locked||raw.denied||raw.partial)throw Error('申报持仓提醒范围待核验');
-    return declaredBookForReview(raw).items;
-  },(rows,reload)=>{
+    return {rows:declaredBookForReview(raw).items,terms:declarationTerms(raw)};
+  },({rows,terms},reload)=>{
     const muted=rows.filter(x=>x.muted);
     return el('details',{class:'fy-details','data-declared-notices':true},
       el('summary',{},rows.length?'手工申报持仓提醒 · '+rows.length+' 只，暂停 '+muted.length+' 只':'暂无手工申报持仓'),
       manualCheckLine(ctx),
+      el('p',{'data-declaration-terms':true},terms),
       notice('未单独静音的股票仍受原通知通道和风控规则约束。'),
       ...rows.map(item=>el('p',{},item.code+(item.muted?' · 已暂停提醒':' · 未单独静音'))),
       el('div',{class:'fy-toolbar'},action('核对申报提醒范围',reload),action('管理持仓提醒',()=>ctx.navigate('assets','holdings'))));
