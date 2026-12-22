@@ -36,7 +36,12 @@ function observedVolume(code,b,m,last,meta){
  if(!dailyVolume(code,m.tradeDate,original,daily).accepted)return fail();
  const checked=dailyVolume(code,m.tradeDate,daily,quote);
  const rounded=unit==='lots'&&m.volumeComparison==='rounded-lots'&&Number.isSafeInteger(quote.value)&&
-    last.volume===daily.value&&Math.abs(daily.value-m.volumeShares)<=LOT/2;
+    Math.abs(daily.value-m.volumeShares)<=LOT/2&&(
+     last.volume===daily.value||
+     // Tencent's unadjusted series can carry the same whole-lot figure as
+     // its quote. This is one source, not another independent confirmation.
+     (meta.provider==='tencent'&&last.volume===m.volumeShares&&
+      Math.round(daily.value/LOT)===quote.value&&checked.accepted));
  if(!rounded&&m.volumeComparison!==(checked.delta===0?'exact':'within-three-lots'))return fail();
  if(!rounded&&(!checked.accepted||!dailyVolume(code,m.tradeDate,original,quote).accepted))return fail();
  if(m.volumeComparison==='within-three-lots'&&(!m.volumeCheck?.decisionStable||!m.volumeCheck.accepted||m.volumeCheck.source!==checked.source||m.volumeCheck.left!==daily.value||

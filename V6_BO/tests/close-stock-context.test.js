@@ -96,3 +96,16 @@ test('22.b index path binds a continuous calendar and the baseline without subst
  assert.equal(read({...stock,retrievedAt:at+1}),null);
  assert.equal(read({...stock,records:stock.records.filter((_,i)=>i!==1)}),null);
 });
+
+test('close flow rejects a THS composite without the independent close and never treats estimated amounts as reported',async t=>{
+ const {collectContext}=require('../src/core/close-stock-context');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'flow-input-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const file=path.join(dir,code+'.json');
+ fs.writeFileSync(file,JSON.stringify({kind:'ths-close-input-v1',code,day}),{mode:0o600});
+ await assert.rejects(collectContext(dir,day,code,'flow',null),/独立收盘行情/);
+ fs.writeFileSync(file,JSON.stringify({code,amountMethod:'close-times-volume-estimate',amountUnit:'CNY',
+  rows:[{date:day,amount:1,close:10}]}));
+ await assert.rejects(collectContext(dir,day,code,'flow'),/实报成交额/);
+ assert.deepEqual(fs.readdirSync(dir),[code+'.json']);
+});

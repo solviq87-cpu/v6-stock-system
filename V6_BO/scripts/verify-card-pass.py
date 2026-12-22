@@ -16,9 +16,9 @@ def build_identity():
     assert all((cwd/name).is_file() for name in paths)
     return dict(baseVersion=sha,changes={name:hashlib.sha256((cwd/name).read_bytes()).hexdigest() for name in sorted(paths)})
 
-def verify(browser,base,password,root):
+def verify(browser,base,password,root,*,pair=None):
     build=build_identity()
-    editor,viewer,token,visitor,*_=local_pair(browser,base,password)
+    editor,viewer,token,visitor,*_=pair or local_pair(browser,base,password)
     events=root/'wash-events'
     events.write_text('')
     meta=wait_for_scan(editor,base,token)['closeScan']

@@ -60,4 +60,11 @@ function withThsSessionClose(history,head,quote,day,now=Date.now()){
  if(bar.pct!==pct||!matchingVolume(quote,result,bar)||!comparableHistory(quote,result,day,now,['ths']))return null;
  return result;
 }
-module.exports={withThsSessionClose};
+function resolveCloseInput(file,code,quote,day,now){
+ if(file?.kind!=='ths-close-input-v1')return file;
+ const k=withThsSessionClose(file.history,file.head,quote,day,now);
+ if(!k||file.day!==day||file.code!==code||marketEvidenceAdverse(file))
+  throw Error('同花顺盘后原始凭据与收盘批次不符');
+ return k;
+}
+module.exports={withThsSessionClose,resolveCloseInput};

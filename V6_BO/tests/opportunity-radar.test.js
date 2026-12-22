@@ -463,6 +463,11 @@ test('receiver readback validates the dated archive, nonempty and unknown rows a
  const projected=receiverAuditReceipt(input,day);
  assert.equal(projected.result.marketFrameKey,frame);
  assert.equal(projected.result.receiver,result.receiver);
+ assert.ok(!Object.hasOwn(projected.result.items[0],'sourceConclusions'));
+ for(const invalid of [{denied:true},{simulated:true},{observedAt:base-86400000}]){
+  const bad={...result.items[0],sourceConclusions:[invalid]};
+  assert.throws(()=>receiverAuditReceipt({ok:true,result:{...result,items:[bad]}},day));
+ }
  assert.equal(input.result.revision,frame);
  assert.ok(!Object.hasOwn(projected.result,'revision'));
  assert.equal(receiverAuditReceipt({ok:true,result:empty},day).result,empty);

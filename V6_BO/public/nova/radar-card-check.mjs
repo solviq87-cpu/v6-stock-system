@@ -101,9 +101,15 @@ export function checkedRadarResult(response,expectedDay){
 export function receiverAuditReceipt(response,expectedDay){
  const r=checkedRadarResult(response,expectedDay);
  if(!r||r.error||Object.hasOwn(r,'marketFrameKey'))throw Error('雷达接收证据未通过核验');
- if(!Object.hasOwn(r,'revision'))return response;
+ // checkedRadarResult has already checked every source and review on
+ // its own clock. Do not interpret a blocked strategy as a blocked receiver,
+ // or traverse nested source evidence a second time inside a deeper envelope.
+ // Keep the original response intact for the strategy and evidence views.
+ const frame=Object.hasOwn(r,'revision');
+ if(!frame&&!r.items.length)return response;
  const {revision,...rest}=r;
- return {...response,result:{...rest,marketFrameKey:revision}};
+ const items=r.items.map(({sourceConclusions,publicStrategyReview,...row})=>row);
+ return {...response,result:{...rest,items,...(frame?{marketFrameKey:revision}:{})}};
 }
 function receiver(data,code){
  const r=data.receiver,p=r?.preferences;

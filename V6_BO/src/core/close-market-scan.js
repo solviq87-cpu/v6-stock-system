@@ -171,11 +171,7 @@ function selectHistory(dirs,q,day,now){
 }
 function readBars(dir,code,quote,day,now){
  const file=readBoundedJson(path.join(dir,code+'.json'),{maxBytes:2*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
- if(file?.kind!=='ths-close-input-v1')return file;
- const k=require('./ths-close-history').withThsSessionClose(file.history,file.head,quote,day,now);
- if(!k||file.day!==day||file.code!==code||require('./market-evidence-quality').marketEvidenceAdverse(file))
-  throw Error('同花顺盘后原始凭据与收盘批次不符');
- return k;
+ return require('./ths-close-history').resolveCloseInput(file,code,quote,day,now);
 }
 // Run away from the HTTP thread. One pass visits every received security;
 // unavailable candles are not counted as non-hits or zero-score candidates.

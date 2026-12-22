@@ -17,6 +17,12 @@ for(const k of ['V6_KLINE_CACHE_DIR','V6_STOCK_OBSERVATIONS_DIR','V6_LOCAL_BREAD
  for(const dir of value.split(path.delimiter))assert.ok(path.isAbsolute(dir)&&fs.statSync(dir).isDirectory());
  env[k]=value;
 }
+if(process.env.V6_SIGNAL_EVIDENCE_DIR){
+ const dir=process.env.V6_SIGNAL_EVIDENCE_DIR;
+ assert.ok(path.isAbsolute(dir)&&fs.realpathSync(dir)===dir&&dir.startsWith(root+path.sep));
+ assert.ok(fs.statSync(dir).isDirectory()&&!(fs.statSync(dir).mode&0o077));
+ env.V6_SIGNAL_EVIDENCE_DIR=dir;
+}
 process.umask(0o077);
 process.chdir(app);
 process.execve(process.execPath,[process.execPath,'server.js'],env);

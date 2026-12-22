@@ -3,8 +3,8 @@ import json,hashlib
 from verify_pages85 import prepare,wait_for_scan,main,local_pair,expect
 from verify_flow55 import MATCHES,SCORES,is_close_response,checked_receipt
 
-def verify(browser,base,password,root):
-    edit,view,token,visitor,origin,_=local_pair(browser,base,password)
+def verify(browser,base,password,root,*,pair=None):
+    edit,view,token,visitor,origin,_=pair or local_pair(browser,base,password)
     events=root/'wash-events'
     events.write_text('')
     meta=wait_for_scan(edit,base,token)['closeScan']

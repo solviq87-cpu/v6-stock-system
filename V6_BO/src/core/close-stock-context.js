@@ -113,7 +113,7 @@ function readContext(dirs,q,k,day,now){
  if(cash)context.cash=cash;
  return context;
 }
-async function collectContext(dir,day,code,kind){
+async function collectContext(dir,day,code,kind,breadthDir=process.env.V6_LOCAL_BREADTH_DIR){
  const file=path.join(dir,fileName(kind,day,code));
  if(!path.isAbsolute(dir)||!fs.lstatSync(dir).isDirectory()||fs.statSync(dir).mode&0o077||
     fs.realpathSync(dir)!==path.resolve(dir)||dir.split(path.sep).some(s=>/^(public|www|htdocs)$/i.test(s))||
@@ -133,8 +133,20 @@ async function collectContext(dir,day,code,kind){
   refs={source:'eastmoney',url,encoding:'base64',receivedAt:Date.now(),byteLength:raw.length,sha256:digest(raw),data:raw.toString('base64')};
   cashFeature(refs,code,day,Date.now(),context.financials);
  }else if(kind==='flow'){
-  const k=readBoundedJson(path.join(dir,code+'.json'),{maxBytes:2097152,localOnly:true,rejectPublic:true,requireMode600:true});
-  q.price=k.rows.at(-1).close;
+  const input=readBoundedJson(path.join(dir,code+'.json'),{maxBytes:2097152,localOnly:true,rejectPublic:true,requireMode600:true});
+  let quote;
+  if(input?.kind==='ths-close-input-v1'){
+   const state={marketClock:{trading:false},closeSession:{day,archiveOnlyRead:true}};
+   const batch=breadthDir&&require('./local-close-breadth').localReviewContext(state,breadthDir);
+   quote=batch&&Array.from(batch.observations()).find(row=>row.code===code);
+   if(!quote)throw Error('需要同日独立收盘行情目录核对同花顺日线');
+  }
+  const k=require('./ths-close-history').resolveCloseInput(input,code,quote,day,Date.now());
+  const last=k?.rows?.at(-1);
+  if(k?.code!==code||last?.date!==day||!Number.isFinite(last.close)||last.close<=0||
+     k.amountMethod!=='reported'||k.amountUnit!=='CNY'||!(last.amount>0)||!Number.isFinite(last.amount))
+   throw Error('需同股同日实报成交额和有效收盘价');
+  q.price=quote?.price??last.close;
   if(fs.existsSync(file)){
    if(!readContext([dir],q,k,day,Date.now()).funds)throw Error('原资金回执异常，已保留');
    return {code,kind,retained:true};

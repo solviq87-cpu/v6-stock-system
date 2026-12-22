@@ -5140,6 +5140,29 @@ def build():
     for item in result:
         if item['id'] in ('SYS38','POOL08'):
             item['movementRevisionProof']=move_file
+    radar_file,radar_observed=pass_file,observed
+    pass_file,observed=receipt('core-close')
+    scan=observed['productScan']
+    rr=observed['ruleReceipt']
+    volume=rr['originalHistory']['volumeProof']
+    require(observed['scope']==radar_observed['scope'] and observed['code']==rr['code']=='600884'
+            and observed['day']==scan['day']==rr['tradeDate']=='2026-12-22'
+            and scan['snapshot']==observed['snapshot']==rr['snapshot']
+            and observed['routes'].keys()==radar_observed['routes'].keys()
+            and len(observed['fields'])==len({tuple(r[:3]) for r in observed['fields']})==297
+            and {tuple(r[:3]) for r in observed['fields']}=={tuple(r[:3]) for r in radar_observed['fields']}
+            and scan['historicalOnly'] and not scan['pushCalls'] and not observed['pushCalls']
+            and scan['counts']['observed']==observed['breadth']['observed']==5574
+            and scan['counts']['evaluated']==113 and not observed['breadth']['fullMarketVerified']
+            and [(v['role'],v['width'],v['scores'],v['matches']) for v in scan['views']]
+                ==[('edit',1440,105,21),('view',390,105,21)]
+            and len(set(v['rowsHash'] for v in scan['views']))==1
+            and rr['retrospective'] and not any(rr[k] for k in ('canTrade','canNotify','canTrain'))
+            and rr['statuses']==dict(research_candidate=3,not_matched=12,insufficient_data=21)
+            and rr['originalHistory']['bars']==120 and volume['decisionStable']
+            and volume['historyShares']-volume['shares']==volume['historyDifferenceShares']==17
+            and volume['shares']==rr['measures']['volumeShares']==23931700,
+            '同批收盘扫描、策略原档或双端页面不一致')
     whole=dict(read=sum(v=='已读取' for v in observed['routes'].values()),
                exactFields=sum(r[3]=='ok' for r in observed['fields']))
     require(whole==observed['totals'],'单次总计与页面不符')
@@ -5153,7 +5176,7 @@ def build():
             missing_now[path].append([card,fid,state])
     isolated_pass=dict(proof=pass_file,day=observed['day'],code=observed['code'],scope=observed['scope'],
                        totals=whole,pairedReadAfterFix=paired_file,snapshot=observed['snapshot'],
-                       priorPasses=[previous_file,input_file,level_file,session_file,volume_file,paper_file],
+                       priorPasses=[previous_file,input_file,level_file,session_file,volume_file,paper_file,radar_file],
                        previouslyReadNowUnavailable=[path for path,value in observed['routes'].items()
                             if value!='已读取' and routes[route_ids[path]]=='已读取'],
                        previouslyExactNowUnavailable=dict(missing_now))

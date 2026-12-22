@@ -402,54 +402,32 @@
     "exactFields": 213
   },
   "latestArchivePass": {
-    "proof": "fayo-1149-radar-pass.json",
-    "day": "2026-12-21",
+    "proof": "fayo-1149-core-close.json",
+    "day": "2026-12-22",
     "code": "600884",
     "scope": "isolated-original-browser-archive",
     "totals": {
-      "read": 59,
-      "exactFields": 224
+      "read": 60,
+      "exactFields": 228
     },
     "pairedReadAfterFix": "fayo-1149-paired-read.json",
-    "snapshot": "bec29fb45c21c39f33df5a02",
+    "snapshot": "1266a19db1929e0241917811",
     "priorPasses": [
       "fayo-1149-card-pass.json",
       "fayo-1149-ths-pass.json",
       "fayo-1149-ths-level-pass.json",
       "fayo-1149-session-pass.json",
       "fayo-1149-volume-pass.json",
-      "fayo-1149-paper-pass.json"
+      "fayo-1149-paper-pass.json",
+      "fayo-1149-radar-pass.json"
     ],
     "previouslyReadNowUnavailable": [
       "/api/auction-review",
-      "/api/stock-news-risk",
       "/api/research/deep/capital-policy",
       "/api/research/public-sectors",
       "/api/close-review-evidence"
     ],
     "previouslyExactNowUnavailable": {
-      "/api/state": [
-        [
-          "C01",
-          "FD141",
-          "missing"
-        ],
-        [
-          "C02",
-          "FD141",
-          "missing"
-        ],
-        [
-          "C17",
-          "FD141",
-          "missing"
-        ],
-        [
-          "C38",
-          "FD141",
-          "missing"
-        ]
-      ],
       "/api/diag": [
         [
           "C01",
