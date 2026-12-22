@@ -5434,6 +5434,25 @@ def build():
     for item in result:
         if item['id'] in ('C03','C20','STR01','EV04','MD13','FD176','POOL10'):
             item['turnoverRosterProof']=rank_file
+    precedence_file,precedence101=receipt('history-precedence')
+    browser101=precedence101['browser']
+    for name,view in [('original',rank100),('reversed',browser101)]:
+        run=precedence101[name]
+        inv=run['inventory']
+        require(inv['bySource']==run['sources']=={'tx':74,'ths':9}
+                and run['snapshotId']==view['snapshot'] and inv['day']==view['day']=='2026-12-21'
+                and run['priorDay']=='2026-12-18' and inv['inspect'] and inv['requested']==3031
+                and inv['retained']==run['evaluated']==83 and inv['remaining']==run['missingHistory']==2948
+                and run['invalidHistory']==inv['quarantined']==inv['received']==0 and run['shadowQuarantined'],
+                '日线清点和收盘扫描选源不一致')
+    require(browser101['counts']==rc and browser101['historicalOnly'] and not browser101['pushCalls']
+            and len({v['rowsHash'] for v in browser101['views']})==1
+            and [{k:x for k,x in v.items() if k!='rowsHash'} for v in browser101['views']]==
+                    [{k:x for k,x in v.items() if k!='rowsHash'} for v in rank100['views']],
+            '切换日线目录顺序后两端扫描业务摘要不一致')
+    for item in result:
+        if item['id'] in ('C03','C20','STR01','MD13','MD18','SYS13'):
+            item['historyPrecedenceProof']=precedence_file
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

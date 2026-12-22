@@ -6,7 +6,7 @@ const fs=require('node:fs'),path=require('node:path');
 const {randomUUID}=require('node:crypto');
 const {readBoundedJson}=require('../src/core/bounded-evidence-json');
 const {isAShareCalendarDate,assessDailyBarFinality}=require('../src/core/a-share-calendar');
-const {prescreen,readBars,evaluate}=require('../src/core/close-market-scan');
+const {prescreen,selectHistory,evaluate}=require('../src/core/close-market-scan');
 const A=require('../analysis');
 const {dailyKlineResearchEvidenceValid,dailySecurityIdentity,dailyKlineMetadataValid,dailyProviderRowsValid}=require('../src/core/kline-source-continuity');
 function completedHistory(k,code,provider,day,now=Date.now()){
@@ -29,8 +29,8 @@ async function prepare(directory,day,dest,provider='ths',scope='all',em=require(
  if(path.resolve(dest).toLowerCase().split(path.sep).some(p=>['public','www','htdocs'].includes(p)))throw Error('禁止归档到公开目录');
  if(!inspect&&!fs.existsSync(dest))fs.mkdirSync(dest,{mode:0o700});
  if(!fs.lstatSync(dest).isDirectory()||(fs.statSync(dest).mode&0o077)!==0||fs.realpathSync(dest).toLowerCase().split(path.sep).some(p=>['public','www','htdocs'].includes(p)))throw Error('需要独立私有归档目录');
- // For eligible-only gap filling, follow the same first-file precedence
- // as buildCloseScan. A damaged original is not a missing file.
+ // The shared scan selects reported amounts over compatible estimates.
+ // A damaged original is not a missing file.
  const dirs=[...new Set(historyDirs.map(d=>path.resolve(d)))];
  const destination=path.resolve(dest);
  if(dirs.length){
@@ -45,37 +45,31 @@ async function prepare(directory,day,dest,provider='ths',scope='all',em=require(
  const queue=[],result={day,provider,requested:codes.size,retained:0,received:0,missing:0,paused:false,
   pauseReason:null,failures:{},examples:[]};
  if(dirs.length)Object.assign(result,{shared:0,quarantined:0,bySource:{}});
- // Validate the entire retained set before dispatch. A late bad receipt must
- // not leave earlier workers running after the caller has seen a rejection.
- for(const code of codes){
+ function retained(code,asOf){
   if(dirs.length){
    const q=quotes.get(code);
-   let present=false;
-   for(const dir of dirs){
-    let stored;
-    try{stored=readBars(dir,code,q,day,now);}
-    catch(err){
-     if(err.code==='ENOENT')continue;
-     present=true;result.quarantined++;break;
-    }
-    present=true;
-    if(evaluate(q,stored,day,now,null,null,resolve)){
-     result.retained++;
-     if(dir!==destination)result.shared++;
-     result.bySource[stored.src]=(result.bySource[stored.src]||0)+1;
-    }else result.quarantined++;
-    break;
-   }
-   if(!present)queue.push(code);
-   continue;
+   let selected;
+   try{selected=selectHistory(dirs,q,day,asOf);}
+   catch{result.quarantined++;return true;}
+   if(!selected)return false;
+   const {dir,k}=selected;
+   if(evaluate(q,k,day,asOf,null,null,resolve)){
+    result.retained++;
+    if(dir!==destination)result.shared++;
+    result.bySource[k.src]=(result.bySource[k.src]||0)+1;
+   }else result.quarantined++;
+   return true;
   }
   const file=path.join(dest,code+'.json');
-  if(!fs.lstatSync(file,{throwIfNoEntry:false})){queue.push(code);continue;}
+  if(!fs.lstatSync(file,{throwIfNoEntry:false}))return false;
   const previous=readBoundedJson(file,{maxBytes:2*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
-  if(!completedHistory(previous,code,provider,day,now))
+  if(!completedHistory(previous,code,provider,day,asOf))
    throw Error(code+' 已有日线未通过身份、日期或收盘时点核对，请保留原件并换独立目录');
   result.retained++;
+  return true;
  }
+ // Validate the entire retained set before dispatch.
+ for(const code of codes)if(!retained(code,now))queue.push(code);
  if(inspect)return {...result,inspect:true,remaining:queue.length};
  // Count attempted symbols, including failed calls. Never discard the deferred tail.
  const deferred=limit===null?0:Math.max(0,queue.length-limit);
@@ -85,6 +79,8 @@ async function prepare(directory,day,dest,provider='ths',scope='all',em=require(
  async function worker(){
   while(queue.length&&!result.paused){
    const code=queue.shift(),file=path.join(dest,code+'.json');
+   // Another module can publish during the batch's rate-limited wait.
+   if(retained(code,Date.now()))continue;
    let k,reason;
    try{k=await get(code,100);}
    catch(e){
@@ -103,8 +99,14 @@ async function prepare(directory,day,dest,provider='ths',scope='all',em=require(
    if(completed){
     const tmp=path.join(dest,'.'+randomUUID()+'.partial');
     fs.writeFileSync(tmp,JSON.stringify(k),{mode:0o600,flag:'wx',flush:true});
-    try{fs.linkSync(tmp,file);}finally{fs.unlinkSync(tmp);}
-    result.received++;streak=0;
+    try{
+     fs.linkSync(tmp,file);
+     result.received++;
+    }catch(error){
+     // Never replace the first writer. Only reuse a revalidated receipt.
+     if(error.code!=='EEXIST'||!retained(code,Date.now()))throw error;
+    }finally{fs.unlinkSync(tmp);}
+    streak=0;
    }else{
     reason??=!k?'no-series':k.code!==code||k.src!==provider?'identity':
      Array.isArray(k.rows)&&k.rows.at(-1)?.date!==day?'wrong-day':'invalid-evidence';

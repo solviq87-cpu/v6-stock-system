@@ -678,3 +678,48 @@ test('selected stock keeps the five-session turnover denominator distinct and ex
  assert.equal(measured.volumeStats.turnoverMultiple,null);
  assert.equal(measured.volumeStats.liveVolumeRatio,2);
 });
+
+test('scan intake reuses a receipt published while another symbol was loading',async t=>{
+ const {prepare}=require('../scripts/prepare-scan-history');
+ const fs=require('node:fs'),path=require('node:path');
+ const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'queued-history-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const stocks=['600000','600001'].map(code=>({...stock,name:'证券',code}));
+ t.mock.method(require('../src/core/local-close-breadth'),'localReviewContext',()=>({observations:()=>stocks}));
+ const calls=[];
+ const receipt=code=>({...series(),code,receivedAt:at('15:11:00')});
+ const em={fetchKlineEM:async code=>{
+  calls.push(code);
+  if(calls.length===1){
+   const next=stocks.find(x=>x.code!==code).code;
+   fs.writeFileSync(path.join(dir,next+'.json'),JSON.stringify(receipt(next)),{mode:0o600});
+  }
+  return receipt(code);
+ }};
+ const result=await prepare(dir,day,dir,'em','all',em,false,2);
+ assert.equal(calls.length,1);
+ assert.deepEqual([result.received,result.retained,result.remaining],[1,1,0]);
+});
+
+test('scan intake validates the first writer after an in-flight publication',async t=>{
+ const {prepare}=require('../scripts/prepare-scan-history');
+ const fs=require('node:fs'),path=require('node:path');
+ t.mock.method(require('../src/core/local-close-breadth'),'localReviewContext',()=>({observations:()=>[{...stock,name:'证券',code:'600000'}]}));
+ for(const code of ['600000','600999']){
+  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'concurrent-history-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const file=path.join(dir,'600000.json');
+  const raw=JSON.stringify({...series(),code,receivedAt:at('15:11:00')});
+  const em={fetchKlineEM:async requested=>{
+   fs.writeFileSync(file,raw,{mode:0o600});
+   return {...series(),code:requested,receivedAt:at('15:12:00')};
+  }};
+  const pending=prepare(dir,day,dir,'em','all',em,false,1);
+  if(code==='600000'){
+   const result=await pending;
+   assert.deepEqual([result.received,result.retained,result.remaining],[0,1,0]);
+  }else await assert.rejects(pending,/600000/);
+  assert.deepEqual(fs.readdirSync(dir),['600000.json']);
+  assert.equal(fs.readFileSync(file,'utf8'),raw);
+ }
+});
