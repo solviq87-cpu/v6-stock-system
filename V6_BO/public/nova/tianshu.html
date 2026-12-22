@@ -4714,12 +4714,23 @@ function fmtScore(v){return (typeof v==="number"&&isFinite(v))?String(Math.round
 function pctCls(v){return (typeof v==="number"&&v<0)?"down":"up"}
 
 /* ---------- 主题 ---------- */
-var themeMode="dark";
+var themeMode="dark", themeKey="fayo-ui-theme-v2";
+function loadLocalTheme(){
+  try{
+    var saved=localStorage.getItem(themeKey);
+    themeMode=saved==="system"?"auto":saved==="light"?"light":"dark";
+  }catch(e){/* Keep the current page usable with storage disabled. */}
+  applyTheme();
+}
 function applyTheme(){
+  $$("#themeTabs button").forEach(function(x){x.classList.toggle("active",x.getAttribute("data-theme-set")===themeMode)});
   var dark = themeMode==="dark" || (themeMode==="auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.setAttribute("data-theme", dark?"dark":"light");
 }
-applyTheme();
+loadLocalTheme();
+window.addEventListener("storage",function(event){
+  if(event.key===themeKey||event.key===null)loadLocalTheme();
+});
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme);
 
 /* ---------- 数据全部经 TianShuAPI 注入（见适配层），UI 不写死数据 ---------- */
@@ -6514,8 +6525,9 @@ $("#relogin").addEventListener("click",function(){
 });
 $("#themeTabs").addEventListener("click",function(e){
   var b=e.target.closest("[data-theme-set]");if(!b)return;
-  $$("#themeTabs button").forEach(function(x){x.classList.toggle("active",x===b)});
   themeMode=b.getAttribute("data-theme-set");applyTheme();
+  try{localStorage.setItem(themeKey,themeMode==="auto"?"system":themeMode)}
+  catch(error){toast("外观已切换，仅本页生效");return}
   toast("外观已切换："+b.textContent+"（仅本机）");
 });
 

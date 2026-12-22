@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 754,
+  "signed": 755,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-61.json": "a4283b587b21446cb43a07b8cc9c08939bbfa855fc3a3cd02fb79d792faee3fa",
     "fayo-1149-signoff-60.json": "6392273a5c47612361dd61087e108079b1bd23bc57d3117b91b452c7e5277f1a",
     "fayo-1149-signoff-59.json": "5902acac9ea236d688dd4be3d00f9e5c480c5952aa7fda59e19de8cac251f27c",
     "fayo-1149-signoff-58.json": "cb7693581c459bb1bd3390e4f5c428b172681941a5e111226c2fd4c3e8d1bacb",
@@ -65,8 +66,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 754,
-    "候选完成": 204,
+    "正式签收": 755,
+    "候选完成": 203,
     "已完成开发、等待集成": 116,
     "已完成开发、等待交易时段验证": 15,
     "仍需实际开发": 76,
@@ -645,7 +646,7 @@
       ]
     }
   },
-  "candidateVerified": 204,
+  "candidateVerified": 203,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -4103,7 +4104,7 @@
     },
     {
       "id": "C36",
-      "signed": false,
+      "signed": true,
       "references": [
         "Muse-C36",
         "补充03"
@@ -4111,7 +4112,9 @@
       "reviewProof": "fayo-1149-appearance.json",
       "proof": "fayo-1149-browser-session.json",
       "state": 1,
-      "basis": "两页本机亮暗双向同步，退出后保留，独立浏览器配置无此偏好。结合双宽双身份原普通与专业模式、跟随系统及重载实测。不声称云同步或真机。"
+      "basis": "冻结页 1440 鼠标及 390 触控，编辑和观看身份均从菜单进入 C36，浅色、跟随系统、深色逐个切换及重载，验证激活按钮、系统配色变化与无横向溢出。独立浏览器配置默认深色，未写入服务端偏好。",
+      "frozenThemeProof": "fayo-1149-frozen-theme.json",
+      "signoff": "fayo-1149-signoff-61.json"
     },
     {
       "id": "C37",

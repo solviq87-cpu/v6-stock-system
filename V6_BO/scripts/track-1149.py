@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-61.json': 'a4283b587b21446cb43a07b8cc9c08939bbfa855fc3a3cd02fb79d792faee3fa',
     'fayo-1149-signoff-60.json': '6392273a5c47612361dd61087e108079b1bd23bc57d3117b91b452c7e5277f1a',
     'fayo-1149-signoff-59.json': '5902acac9ea236d688dd4be3d00f9e5c480c5952aa7fda59e19de8cac251f27c',
     'fayo-1149-signoff-58.json': 'cb7693581c459bb1bd3390e4f5c428b172681941a5e111226c2fd4c3e8d1bacb',
@@ -5453,6 +5454,8 @@ def build():
     for item in result:
         if item['id'] in ('C03','C20','STR01','MD13','MD18','SYS13'):
             item['historyPrecedenceProof']=precedence_file
+    theme_item=next(item for item in result if item['id']=='C36')
+    theme_item.update(frozenThemeProof='fayo-1149-frozen-theme.json',basis='冻结页 1440 鼠标及 390 触控，编辑和观看身份均从菜单进入 C36，浅色、跟随系统、深色逐个切换及重载，验证激活按钮、系统配色变化与无横向溢出。独立浏览器配置默认深色，未写入服务端偏好。')
     signed_count=apply_signoffs(result,tasks)
     candidate_count=sum(not t['signed'] and t['state']==1 for t in result)
     exclusive={'正式签收':signed_count,'候选完成':candidate_count,

@@ -1,0 +1,62 @@
+{
+  "views": [
+    {
+      "width": 1440,
+      "entry": "/",
+      "role": "edit",
+      "reloaded": [
+        "light",
+        "auto",
+        "dark"
+      ],
+      "systemChanged": true,
+      "pendingListReads": 3,
+      "businessWrites": 0,
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "entry": "/",
+      "role": "view",
+      "reloaded": [
+        "light",
+        "auto",
+        "dark"
+      ],
+      "systemChanged": true,
+      "pendingListReads": 3,
+      "businessWrites": 0,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "entry": "/m",
+      "role": "edit",
+      "reloaded": [
+        "light",
+        "auto",
+        "dark"
+      ],
+      "systemChanged": true,
+      "pendingListReads": 3,
+      "businessWrites": 0,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "entry": "/m",
+      "role": "view",
+      "reloaded": [
+        "light",
+        "auto",
+        "dark"
+      ],
+      "systemChanged": true,
+      "pendingListReads": 3,
+      "businessWrites": 0,
+      "errors": []
+    }
+  ],
+  "physicalDevice": false,
+  "pushCalls": 0
+}
