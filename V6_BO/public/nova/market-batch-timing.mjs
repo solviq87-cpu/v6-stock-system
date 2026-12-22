@@ -4,6 +4,24 @@ const count=n=>Number.isSafeInteger(n)&&n>=0;
 const number=n=>count(n)?String(n):'未核';
 const clock=t=>new Date(t+28800000).toISOString().slice(0,23).replace('T',' ');
 const elapsed=(a,b)=>count(a)&&count(b)&&a>0&&b>=a?number(b-a)+' 毫秒':'未核';
+// The projected reader drops the raw quality block (including "expired",
+// which is a count here). Only carry text calculated locally, never wire text.
+export const coverageKey=Symbol('publicationCoverage');
+export function batchCoverage(a,day){
+ const {listings:l,base10m:b,rosterQuality:q,sourceComparison:s,captureSession:c}=a;
+ if(!l||!b||!q||!day||l.day!==day||c?.status!=='continuous'||!c.startWindow||c.startWindow!==c.endWindow||
+    !/^[a-f0-9]{64}$/.test(a.rosterSha256)||
+    ![l.receivedAt,l.expected,l.covered,l.missing,b.eligible,b.expired,b.unverified,q.absent,q.duplicate,q.conflict,q.outside].every(count)||
+    !l.receivedAt||l.receivedAt>a.startedAt||!l.expected||l.covered+l.missing!==l.expected||
+    q.absent+q.duplicate!==l.missing||b.expected!==l.expected||b.checkedAt!==a.publishedAt||
+    b.maxAgeMs!==600000||b.eligible+b.expired+b.unverified!==l.expected)return '';
+ const paired=s&&[s.returned,s.absent,b.primaryEligible,b.backupRecovered].every(count)&&
+    s.returned+s.absent===l.expected&&b.primaryEligible+b.backupRecovered<=b.eligible;
+ return '发布时名册 '+l.expected+' · 覆盖 '+l.covered+' · 缺失 '+l.missing+' · 名册外 '+q.outside+' · 冲突 '+q.conflict+
+  ' · 10分钟初筛有效 '+b.eligible+' · 过期 '+b.expired+' · 未核 '+b.unverified+
+  (paired?' · 主源缺报 '+s.absent+' · 主源有效 '+b.primaryEligible+' · 备源补回 '+b.backupRecovered:' · 主备对照未判定')+
+  '。即时确认仍须核对15秒内报价。';
+}
 export function batchPanel(state,now=Date.now()){
  const a=state?.marketAcquisition,d=state?.dashboard??state?.acquisitionBinding;
  if(!a||!d||a.canTrade!==false||a.canNotify!==false||a.fullMarketCertified!==false||
@@ -20,6 +38,8 @@ export function batchPanel(state,now=Date.now()){
  const line=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;box.append(node);};
  line('summary','全市场分批回执 · '+number(a.batchTimings.length)+' 批');
  line('p','快照 '+clock(d.observedAt)+' · 发布 '+clock(a.publishedAt)+' 北京时间 · 整轮 '+elapsed(a.startedAt,a.publishedAt)+'。仅记录采集过程，个股时效按原报价核对。');
+ const coverage=a[coverageKey]??batchCoverage(a,state.marketClock.day);
+ if(coverage)line('p',coverage);
  for(const [i,t] of a.batchTimings.entries()){
   if(!t)continue;
   const source=({eastmoney:'东财',tencent:'腾讯'})[t.provider]||'来源待核';

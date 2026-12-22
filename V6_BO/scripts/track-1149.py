@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-64.json': '52806243f1506a25a74f873387a10e1870b10c6086fa1ce279c010d8be59a2cb',
     'fayo-1149-signoff-63.json': 'f3767012b39c20b042780730dfe35d25cf5f76159f454d34d24ceb4c1e76f70e',
     'fayo-1149-signoff-62.json': '833594bac97ed881b01880bed600986536a43084522e9438ea831b5c9436e66e',
     'fayo-1149-signoff-61.json': 'a4283b587b21446cb43a07b8cc9c08939bbfa855fc3a3cd02fb79d792faee3fa',

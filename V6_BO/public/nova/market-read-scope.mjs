@@ -1,3 +1,4 @@
+import {batchCoverage,coverageKey} from './market-batch-timing.mjs';
 import {radarItemReceipt} from './radar-card-check.mjs';
 import {assertAuthoritySnapshot} from './client.js';
 import {payloadRejection,simulatedMarker} from './muse-wiring-state.mjs';
@@ -11,7 +12,7 @@ export function projectStateRead(raw){
  assertAuthoritySnapshot(raw);
  const state={...raw,dashboard:{...raw.dashboard}},excluded=[];
  // Expired quote counts are diagnostics, not a veto on unrelated feeds.
- // Pass only timings to this reader. Leave the raw server receipt intact.
+ // Keep timings and display-only aggregate text. Leave the raw server receipt intact.
  delete state.acquisitionBinding;
  const receipt=raw.marketAcquisition;
  if(receipt?.canTrade===false&&receipt.canNotify===false&&receipt.fullMarketCertified===false&&
@@ -23,6 +24,8 @@ export function projectStateRead(raw){
    state.acquisitionBinding={snapshotVersion,observedAt:stockSnapshotAt};
   state.marketAcquisition={startedAt,stockSnapshotAt,publishedAt,snapshotVersion,batchTimings,
    canTrade:false,canNotify:false,fullMarketCertified:false};
+  const coverage=batchCoverage(receipt,raw.marketClock?.day);
+  if(coverage)state.marketAcquisition[coverageKey]=coverage;
  }
  // The diagnostics envelope is screened separately. Carry its veto forward
  // without copying held candidates into the projected state.

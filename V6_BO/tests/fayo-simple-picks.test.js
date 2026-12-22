@@ -383,3 +383,33 @@ test('scan timing stays independent of rejected quote rows and cannot bind a dif
  const conflict=projectStateRead({...raw,marketAcquisition:{...raw.marketAcquisition,conflict:true}}).state;
  assert.equal(batchPanel(conflict,now),null);
 });
+
+test('publication coverage separates roster, primary gap and backup recovery from confirmation',async()=>{
+ const {batchCoverage,coverageKey}=await import('../public/nova/market-batch-timing.mjs');
+ const day='2026-12-22',publishedAt=Date.parse(day+'T02:30:00Z');
+ const a={startedAt:publishedAt-5000,publishedAt,rosterSha256:'b'.repeat(64),
+  captureSession:{status:'continuous',startWindow:'morning-continuous-window',endWindow:'morning-continuous-window'},
+  listings:{day,expected:12,receivedAt:publishedAt-10000,covered:10,missing:2},
+  rosterQuality:{absent:1,duplicate:1,outside:2,conflict:1},sourceComparison:{returned:8,absent:4},
+  base10m:{expected:12,maxAgeMs:600000,checkedAt:publishedAt,eligible:7,expired:2,unverified:3,
+   primaryEligible:5,backupRecovered:2}};
+ const display=patch=>batchCoverage({...a,...patch},day);
+ const {projectStateRead}=await import('../public/nova/market-read-scope.mjs');
+ const raw={snapshotSchemaVersion:1,sessionRole:'view',marketClock:{day,trading:true},dashboard:{},
+  marketAcquisition:{...a,canTrade:false,canNotify:false,fullMarketCertified:false}};
+ const projected=projectStateRead(raw).state.marketAcquisition;
+ assert.equal(projected[coverageKey],display());
+ assert.equal(projected.base10m,undefined);
+ assert.equal(raw.marketAcquisition.base10m.expired,2);
+ assert.match(display(),/名册 12 .*覆盖 10 .*缺失 2 .*名册外 2 .*冲突 1 .*10分钟初筛有效 7 .*过期 2 .*未核 3 .*主源缺报 4 .*主源有效 5 .*备源补回 2。即时确认仍须核对15秒/);
+ for(const patch of [{sourceComparison:null},{sourceComparison:{returned:8,absent:5}},
+   {base10m:{...a.base10m,primaryEligible:null}},{base10m:{...a.base10m,backupRecovered:3}}]){
+  assert.match(display(patch),/主备对照未判定/);
+  assert.doesNotMatch(display(patch),/备源补回/);
+ }
+ for(const patch of [{rosterSha256:null},{startedAt:a.listings.receivedAt-1},
+  {listings:{...a.listings,day:'2026-12-21'}},{captureSession:{...a.captureSession,endWindow:'afternoon-continuous-window'}},
+  {rosterQuality:{...a.rosterQuality,duplicate:0}},{base10m:{...a.base10m,unverified:2}},
+  {base10m:{...a.base10m,checkedAt:publishedAt-1}},{base10m:{...a.base10m,maxAgeMs:15000}}])
+  assert.equal(display(patch),'');
+});

@@ -10,6 +10,8 @@ from pathlib import Path
 import runpy
 import shutil
 import socket
+import subprocess
+import sys
 import tempfile
 import time
 from urllib.request import urlopen
@@ -178,6 +180,54 @@ def matched_recompute(data,stamp,now,cards):
     return dict(sample,cards=cards)
 
 
+def seed_roster(source,root,day):
+    """Copy public exchange archives only. Rebuild membership offline before boot."""
+    directory=root/'data'/'exchange-roster'
+    for date in sorted(source.glob('????-??-??'),reverse=True):
+        if date.name>day or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',date.name):continue
+        target=directory/date.name
+        target.mkdir(parents=True)
+        for path in [date/'roster.json',*date.glob('*.gz')]:
+            if path.is_symlink() or not path.is_file():raise ValueError('无效名册归档')
+            shutil.copyfile(path,target/path.name)
+        subprocess.run([sys.executable,'-I','-B',str(Path(__file__).with_name('exchange-roster.py')),
+                        str(directory),'--verify-day',date.name],check=True,timeout=45,stdout=subprocess.DEVNULL)
+        if date.name<day:break
+    if not (directory/day/'roster.json').is_file():raise ValueError('缺少当日名册')
+
+
+def batch_screen(page,base,token,width,a):
+    mobile=width==390
+    view=page.context.browser.new_page(service_workers='block',viewport=dict(width=width,height=920),
+                                       has_touch=mobile,is_mobile=mobile)
+    try:
+        view.set_default_timeout(15000)
+        view.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
+        view.goto(base+('/m' if mobile else '/'),wait_until='domcontentloaded')
+        view.locator('#identityName').filter(has_text='当前会话').wait_for()
+        cap=view.locator('#refreshCapsule')
+        cap.tap() if mobile else cap.click()
+        panel=view.locator('#refreshDrawer [data-batch-timing="'+a['snapshotVersion']+'"]')
+        summary=panel.locator('summary')
+        summary.tap() if mobile else summary.click()
+        timing=panel.locator('p').first
+        coverage=panel.locator('p').nth(1)
+        coverage.scroll_into_view_if_needed()
+        if not timing.is_visible() or not coverage.is_visible():return
+        stamp=dt.datetime.fromtimestamp(a['stockSnapshotAt']/1000,ZONE).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3]
+        l,b,q=a['listings'],a['base10m'],a['rosterQuality']
+        fields=[('发布时名册',l['expected']),('覆盖',l['covered']),('缺失',l['missing']),('名册外',q['outside']),('冲突',q['conflict']),
+                ('10分钟初筛有效',b['eligible']),('过期',b['expired']),('未核',b['unverified'])]
+        if a.get('sourceComparison'):
+            fields.extend([('主源缺报',a['sourceComparison']['absent']),('主源有效',b['primaryEligible']),('备源补回',b['backupRecovered'])])
+        text=coverage.inner_text()
+        line=timing.inner_text()
+        if ('快照 '+stamp in line and all(re.search(label+' '+str(n)+r'(?!\d)',text) for label,n in fields)
+                and session(clock())==session(a['publishedAt'])):
+            return dict(width=width,version=a['snapshotVersion'],at=clock(),timing=line,coverage=text)
+    finally:view.close()
+
+
 def recompute_screen(page,base,token,width,name,path,stamp):
     mobile=width==390
     view=page.context.browser.new_page(service_workers='block',viewport=dict(width=width,height=900),
@@ -321,7 +371,7 @@ def lock_once(page,root,base,code):
         return dict(scope='temporary-manual-declaration',costObservation=obs,cost=row['cost'])
 
 
-def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False):
+def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,checkpoint=None):
     login=page.request.post(base+'/api/lock/unlock',data={'password':password,'role':'edit','fp':'local-market-verification'})
     token=login.json()['token']
     page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
@@ -358,6 +408,26 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False)
                 result['prepared']=True
                 break
             if not session(start) or session(clock())!=session(start):break
+            acquisition=before.get('marketAcquisition') or {}
+            market=before.get('marketClock') or {}
+            samples=result.setdefault('observations',[])
+            if not samples or samples[-1].get('snapshotVersion')!=acquisition.get('snapshotVersion'):
+                sample={k:acquisition[k] for k in ('snapshotVersion','rosterSha256','startedAt','stockSnapshotAt',
+                    'publishedAt','listings','captureSession','base10m','rosterQuality','sourceComparison','cadence',
+                    'primarySkipped','baseInputs','previousContinuous') if k in acquisition}
+                samples.append(dict(sample,at=clock(),market={k:market.get(k) for k in ('day','openDay','trading')}))
+            if checkpoint and (not result.get('checkpointAt') or clock()-result['checkpointAt']>=30000):
+                result['checkpointAt']=clock()
+                window={}
+                for supplier,history in ((diag.get('backoff') or {}).get('focusQuotes') or {}).items():
+                    if supplier not in ('eastmoney','tencent'):continue
+                    stats=history.get('currentSession') or {}
+                    if stats:
+                        window[supplier]={k:stats.get(k) for k in ('day','window','asOf','readAt','batches','requested','inWindow','timing')}
+                if window:result.setdefault('focusSamples',[]).append(dict(at=result['checkpointAt'],providers=window))
+                with tempfile.NamedTemporaryFile(mode='w',dir=checkpoint.parent,delete=False) as tmp:
+                    json.dump(dict(result,partial=True,unverified=sorted(set(ids)-found.keys())),tmp,ensure_ascii=False)
+                os.replace(tmp.name,checkpoint)
             batch=inspect_market(before,diag,clock())
             if 'MD36' in batch: found['MD36']=batch['MD36']
             a=before.get('marketAcquisition') or {}
@@ -372,6 +442,14 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False)
                     for key in ['MD15','MD16','FD137']:
                         if key in batch:found[key]=batch[key]
                         else:found.pop(key,None)
+                if 'MD16' in batch and not result.get('batchScreens'):
+                    screens=[]
+                    for width in (1440,390):
+                        try:
+                            screen=batch_screen(page,base,token,width,a)
+                            if screen:screens.append(screen)
+                        except Exception as error:issue('coverage-'+str(width),error)
+                    if len(screens)==2:result['batchScreens']=screens
                 cards={}
                 for key,path in POOLS.items():
                     if key in found:continue
@@ -432,7 +510,12 @@ def main():
     parser.add_argument('--seconds',type=int,default=1350)
     parser.add_argument('--pool-post',action='store_true',help='连续竞价隔离实例额外核对三池双宽重算')
     parser.add_argument('--switch',action='store_true',help='自然连续竞价双宽切股，各执行一次，不延迟原响应')
+    parser.add_argument('--roster-root',type=Path,help='离线复核当日与上期交易所名册后启动')
+    parser.add_argument('--checkpoint',type=Path,help='独立保存未完成的盘中观测')
     args=parser.parse_args()
+    if (args.roster_root or args.checkpoint) and not args.live:parser.error('仅盘中采集可指定名册或中间记录')
+    if args.checkpoint and (args.checkpoint.exists() or args.checkpoint.resolve()==args.output.resolve()):
+        parser.error('请指定独立的新文件')
     if args.switch and not args.live:parser.error('--switch 仅可配合 --live')
     if args.pool_post and not args.live:parser.error('--pool-post 仅可配合 --live')
     if args.output.exists() or not 30<=args.seconds<=2400:parser.error('请使用新文件及 30 至 2400 秒窗口')
@@ -443,6 +526,7 @@ def main():
         base='http://127.0.0.1:'+str(sock.getsockname()[1])
         port=sock.getsockname()[1]
         sock.close()
+        if args.roster_root:seed_roster(args.roster_root,root,session(clock())[0])
         server,password=launch(root,None,None,None,port,intraday=args.live)
         try:
             for _ in range(300):
@@ -454,7 +538,7 @@ def main():
             with sync_playwright() as pw:
                 browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
                 page=browser.new_page(service_workers='block')
-                report=collect(page,root,base,password,args.live,args.seconds,recompute=args.pool_post,switch=args.switch)
+                report=collect(page,root,base,password,args.live,args.seconds,recompute=args.pool_post,switch=args.switch,checkpoint=args.checkpoint)
                 browser.close()
             with os.fdopen(os.open(args.output,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600),'w') as file:
                 json.dump(report,file,indent=2,ensure_ascii=False)
