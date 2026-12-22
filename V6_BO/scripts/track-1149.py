@@ -6920,6 +6920,25 @@ def build():
             entry.update(basis='12 月 22 日原名册 5582 只，实收 5574。复用 233，补入 252，复算 485，双宽核 355 评分和 63 命中。缺历史 2502。次日只读备选 468，另 9 只非直接日线、8 只不连续，均未导入。')
         if entry['id']=='SYS10':
             entry.update(queueRecoveryProof=queue_file181,basis='隔离副本中两个 600884 研究任务各 120 根原档，第二个尝试提交前强停。新实例保留待办，仅恢复 1 笔，再读未重复。双宽核对完成 2。待真实任务触发及跨队列恢复。')
+    intake182,h182=receipt('history-priority-182')
+    release=h182['views']
+    coverage182=release['counts']
+    require(release['day']==evidence181['day'] and release['snapshot']==h182['frozen']['snapshotId']=='51e4d8028e3a42479911cc4e'
+            and release['historicalOnly'] and not release['physicalDevice'] and not release['pushCalls']
+            and h182['prior']['inventory']==h182['frozen']['inventory']
+            and coverage182['evaluated']==233+h182['added']==594 and coverage182['missingHistory']==2393
+            and not coverage182['invalidHistory'] and coverage182['prescreened']==503
+            and coverage182['scored']==counts181['scored']+h182['firstScreenAdded']==454
+            and coverage182['matched']==81 and coverage182['marketTurnoverInputs']==242
+            and h182['priority']['missing']==49 and h182['priority']['received']==99
+            and h182['prior']['copied']==503 and h182['prior']['notDirect']==82 and h182['prior']['calendarGap']==9
+            and [(v['width'],v['role']) for v in release['views']]==[(1440,'edit'),(390,'view')]
+            and len({v['rowsHash'] for v in release['views']})==1,'初筛优先补缺及收盘业务复核不符')
+    for entry in result:
+        if entry['id'] in ('MD18','C03','C20','FD176','STR01'):
+            entry['priorityHistoryProof']=intake182
+        if entry['id']=='MD18':
+            entry.update(basis='12 月 22 日原名册 5582 只，实收 5574。复用 233，新增 361，复算 594，仍缺日线 2393。双宽逐股核 81 命中、初筛评分 454/503。原始日线连续 503 只与初筛范围并非同一组。')
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {
