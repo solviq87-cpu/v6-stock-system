@@ -34,6 +34,7 @@ SIGNOFFS = {
     'fayo-1149-signoff-94.json': 'b39760f704e9e5c601c637d81745659919e4b945ab793806c5dae6c6922783b0',
     'fayo-1149-signoff-95.json': '6f5fe8371dc03cade20019bc50832cc3e7ad71ec8299578f987652b38d224b2a',
     'fayo-1149-signoff-96.json': 'efb5ed041a28c3a2efb8536a9987f205802b4a957ce81dde776122498a2707e0',
+    'fayo-1149-signoff-97.json': '38e1130416f7424424b6529441b5568690835cd208b7eae70810073e6ee6e362',
     'fayo-1149-signoff-91.json': '001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17',
     'fayo-1149-signoff-87.json': 'a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245',
     'fayo-1149-signoff-86.json': '8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b',
@@ -5163,6 +5164,39 @@ def build():
             and volume['historyShares']-volume['shares']==volume['historyDifferenceShares']==17
             and volume['shares']==rr['measures']['volumeShares']==23931700,
             '同批收盘扫描、策略原档或双端页面不一致')
+    close_file,prior_close=pass_file,observed
+    pass_file,observed=receipt('close-increment')
+    linked_file,linked=receipt('linked-tencent')
+    auto_file,auto=receipt('automatic-recovery')
+    _,batch97=receipt('signoff-97')
+    expanded=observed['productScan']
+    require(observed['snapshot']==expanded['snapshot']==auto['snapshot']==linked['snapshot']
+            and observed['day']==expanded['day']==auto['day']==linked['day']==prior_close['day']
+            and observed['breadthSha256']==prior_close['breadthSha256']
+            and observed['routes'].keys()==prior_close['routes'].keys()
+            and sorted(r[:3] for r in observed['fields'])==sorted(r[:3] for r in prior_close['fields'])
+            and expanded['historicalOnly'] and not expanded['pushCalls'] and not observed['pushCalls']
+            and expanded['counts']['evaluated']==233 and expanded['counts']['missingHistory']==2754
+            and [(v['role'],v['width'],v['scores'],v['matches']) for v in expanded['views']]
+                ==[('edit',1440,225,33),('view',390,225,33)]
+            and len(set(v['rowsHash'] for v in expanded['views']))==1
+            and observed['ruleReceipt']['originalHistory']==rr['originalHistory']
+            and observed['ruleReceipt']['statuses']==rr['statuses'],'增量复算原档或分页结果不符')
+    require(auto['unchanged'] and not auto['pushCalls'] and not linked['pushCalls'] and linked['readOnly']
+            and all(auto['denied'][k]['locked'] for k in ('anonymous','view'))
+            and auto['denied']['POST']==405 and auto['denied']['&symbol=600036']==400
+            and auto['denied']['&view=measurements&date=2000-01-01']==400
+            and [v['width'] for v in auto['views']]==[v['width'] for v in linked['views']]==[1440,390]
+            and all(v['failed']==v['successful']==w['boundReads']==1 and v['noStore']
+                    and not v['canNotify'] and not v['canTrade'] and len(v['systems'])==4
+                    and v['hash']==w['observationHash']==rr['originalHistory']['hash']
+                    and w['rawHash']==auto['rawHash'] and v['barCount']==w['bars']==120
+                    for v,w in zip(auto['views'],linked['views'])),'自动研究读取恢复或原始日线绑定失败')
+    for entry in result:
+        if entry['id']=='RT060':
+            entry.update(basis=batch97['items'][0]['finding'],automaticRecovery=auto_file)
+        if entry['id'] in ('C26','C29'):
+            entry['linkedTencentProof']=linked_file
     whole=dict(read=sum(v=='已读取' for v in observed['routes'].values()),
                exactFields=sum(r[3]=='ok' for r in observed['fields']))
     require(whole==observed['totals'],'单次总计与页面不符')
@@ -5176,7 +5210,7 @@ def build():
             missing_now[path].append([card,fid,state])
     isolated_pass=dict(proof=pass_file,day=observed['day'],code=observed['code'],scope=observed['scope'],
                        totals=whole,pairedReadAfterFix=paired_file,snapshot=observed['snapshot'],
-                       priorPasses=[previous_file,input_file,level_file,session_file,volume_file,paper_file,radar_file],
+                       priorPasses=[previous_file,input_file,level_file,session_file,volume_file,paper_file,radar_file,close_file],
                        previouslyReadNowUnavailable=[path for path,value in observed['routes'].items()
                             if value!='已读取' and routes[route_ids[path]]=='已读取'],
                        previouslyExactNowUnavailable=dict(missing_now))

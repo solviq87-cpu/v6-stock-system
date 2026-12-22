@@ -1,7 +1,7 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 933,
+  "signed": 934,
   "total": 1229,
   "signoffBatches": {
     "fayo-1149-signoff-90.json": "69bb3036a176dbaa3ca11801696c8d6c6bfd004c3f39613f95a15004517d8e66",
@@ -10,6 +10,7 @@
     "fayo-1149-signoff-94.json": "b39760f704e9e5c601c637d81745659919e4b945ab793806c5dae6c6922783b0",
     "fayo-1149-signoff-95.json": "6f5fe8371dc03cade20019bc50832cc3e7ad71ec8299578f987652b38d224b2a",
     "fayo-1149-signoff-96.json": "efb5ed041a28c3a2efb8536a9987f205802b4a957ce81dde776122498a2707e0",
+    "fayo-1149-signoff-97.json": "38e1130416f7424424b6529441b5568690835cd208b7eae70810073e6ee6e362",
     "fayo-1149-signoff-91.json": "001f4810ee8715d30b856e8d7493cf64dc96704accff020b97e4c8ff39ff7f17",
     "fayo-1149-signoff-87.json": "a7de3c754639948bd782155046be028892940ea42b98b53e3898e2668ea76245",
     "fayo-1149-signoff-86.json": "8bdd91b096d8c32b3259d33e8263baeca439424d5b2389e5d29feb793022c15b",
@@ -99,8 +100,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 933,
-    "候选完成": 55,
+    "正式签收": 934,
+    "候选完成": 54,
     "已完成开发、等待集成": 123,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 68,
@@ -402,7 +403,7 @@
     "exactFields": 213
   },
   "latestArchivePass": {
-    "proof": "fayo-1149-core-close.json",
+    "proof": "fayo-1149-close-increment.json",
     "day": "2026-12-22",
     "code": "600884",
     "scope": "isolated-original-browser-archive",
@@ -411,7 +412,7 @@
       "exactFields": 228
     },
     "pairedReadAfterFix": "fayo-1149-paired-read.json",
-    "snapshot": "1266a19db1929e0241917811",
+    "snapshot": "a4e1d4d29bbbec6a01406d98",
     "priorPasses": [
       "fayo-1149-card-pass.json",
       "fayo-1149-ths-pass.json",
@@ -419,7 +420,8 @@
       "fayo-1149-session-pass.json",
       "fayo-1149-volume-pass.json",
       "fayo-1149-paper-pass.json",
-      "fayo-1149-radar-pass.json"
+      "fayo-1149-radar-pass.json",
+      "fayo-1149-core-close.json"
     ],
     "previouslyReadNowUnavailable": [
       "/api/auction-review",
@@ -670,7 +672,7 @@
       ]
     }
   },
-  "candidateVerified": 55,
+  "candidateVerified": 54,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -4049,6 +4051,7 @@
         "fayo-1149-linked-observation.json",
         "fayo-1149-volume-pass.json"
       ],
+      "linkedTencentProof": "fayo-1149-linked-tencent.json",
       "nativeWorkbookProof": [
         "fayo-1149-c26-links.json",
         "fayo-1149-native-workbook.json"
@@ -4118,6 +4121,7 @@
         "fayo-1149-linked-observation.json",
         "fayo-1149-volume-pass.json"
       ],
+      "linkedTencentProof": "fayo-1149-linked-tencent.json",
       "boundQuoteProof": "fayo-1149-bound-rules.json",
       "signoff": "fayo-1149-signoff-50.json"
     },
@@ -9241,11 +9245,13 @@
     },
     {
       "id": "RT060",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
       "state": 1,
-      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功"
+      "basis": "600884 同批 120 根未复权日线，1440 和 390 实际战法页面断线后重试成功，四体系原值与策略面板共享同一原档。匿名及观看锁定，重复标的、错日和错误方法被拒，观察目录哈希不变，无外发。",
+      "automaticRecovery": "fayo-1149-automatic-recovery.json",
+      "signoff": "fayo-1149-signoff-97.json"
     },
     {
       "id": "RT061",

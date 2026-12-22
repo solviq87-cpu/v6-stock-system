@@ -1,4 +1,4 @@
-"""C26 and C29. Verify a stored Sina series against the original response."""
+"""C26 and C29. Verify a stored Sina or Tencent series against the original response."""
 from decimal import Decimal
 from pathlib import Path
 from urllib.parse import urlsplit,parse_qs
@@ -12,9 +12,11 @@ def verify(browser,base,password,root):
     meta=wait_for_scan(editor,base,token)['closeScan']
     route='/api/research/stock-observations'
     code='600884'
-    endpoint=base+route+'?symbol='+code+'&provider=sina'
+    provider=os.getenv('FAYO_LINK_PROVIDER','sina')
+    assert provider in ('sina','tencent')
+    endpoint=base+route+'?symbol='+code+'&provider='+provider
     auth={'Origin':base,'Authorization':'Bearer '+token}
-    assert editor.request.get(endpoint,headers=auth).status==400
+    assert editor.request.get(base+route+'?symbol='+code+'&provider=sina',headers=auth).status==400
     assert editor.request.get(endpoint+'&view=bars&provider=tencent',headers=auth).status==400
     assert viewer.request.get(endpoint+'&view=bars',headers={**auth,'Authorization':'Bearer '+visitor}).json()['locked']
     views=[]
@@ -34,17 +36,19 @@ def verify(browser,base,password,root):
         editor.locator('[data-card-load="C26"]').click()
         card=editor.locator('#cardData-C26')
         card.locator('input[placeholder="六位证券代码"]').first.fill(code,timeout=12000)
-        card.locator('select').filter(has=editor.locator('option[value="sina"]')).first.select_option('sina',timeout=6000)
-        with editor.expect_response(lambda r:r.url==endpoint+'&view=bars',timeout=9000) as read:
+        card.locator('select').filter(has=editor.locator('option[value="sina"]')).first.select_option(provider,timeout=6000)
+        with editor.expect_response(lambda r:r.url==endpoint+('&view=bars' if provider=='sina' else ''),timeout=9000) as read:
             card.get_by_role('button',name='核对原始历史',exact=True).click()
         assert read.value.status==200,read.value.status
         r=read.value.json()['result']
-        assert r['scope']=='archive-bars-only' and r['history']['archiveReadOnly'] and r['stock']['provider']=='sina'
+        assert r['stock']['provider']==provider
+        if provider=='sina':assert r['scope']=='archive-bars-only' and r['history']['archiveReadOnly']
+        else:assert r['history']['archiveReadOnly'] and r['history']['status']=='stored-observation' and r['observation']['changed'] is False
         assert r['researchOnly'] and not r['canTrade'] and not r['canNotify'] and not r['productionWeightsChanged']
         obs=r['observation']
         digest=obs['observationHash']
         expect(card).to_contain_text(digest)
-        expect(card).to_contain_text('22578198')
+        expect(card).to_contain_text(str(r['stock']['bars'][-1]['volume']))
         original=root/'observations'
         filename=next(original.glob(code+'/*/'+str(obs['revision']).zfill(6)+'.json'))
         stored=json.loads(filename.read_bytes())
@@ -52,7 +56,12 @@ def verify(browser,base,password,root):
         rawHash=stored['context']['sourceEvidence']['rawHash']
         raw=(original/'source-responses'/(rawHash+'.json')).read_bytes()
         assert hashlib.sha256(raw).hexdigest()==rawHash
-        rows=json.loads(raw)['result']['data']
+        if provider=='tencent':
+            # Tencent day rows are [date, open, close, high, low, lots].
+            rows=[dict(day=d,open=o,close=c,high=h,low=l,volume=Decimal(v)*100)
+                  for d,o,c,h,l,v,*_ in json.loads(raw)['data']['sh'+code]['day']]
+        else:
+            rows=json.loads(raw)['result']['data']
         assert len(rows)==len(r['stock']['bars'])==120
         for a,b in zip(rows,r['stock']['bars']):
             assert a['day']==b['date'] and all(Decimal(a[k])==Decimal(str(b[k])) for k in ('open','high','low','close','volume'))
@@ -68,10 +77,11 @@ def verify(browser,base,password,root):
         print(width,str(facts)[:240],errors,flush=True)
         assert len(replies)==1 and replies[0].status==200
         query=parse_qs(urlsplit(replies[0].url).query)
-        assert query['provider']==['sina'] and query['observationHash']==[digest]
-        assert '新浪未复权日线' in str(facts) and digest in str(facts) and '策略可判 11/36' in str(facts)
+        assert query['provider']==[provider] and query['observationHash']==[digest]
+        label,expected={'sina':('新浪',11),'tencent':('腾讯',15)}[provider]
+        assert label+'未复权日线' in str(facts) and digest in str(facts) and f'策略可判 {expected}/36' in str(facts)
         assert not errors and card.evaluate('el=>el.scrollWidth<=el.clientWidth+1')
-        views.append(dict(width=width,route=entry,code=code,observationHash=digest,rawHash=rawHash,bars=len(rows),boundReads=len(replies)))
+        views.append(dict(width=width,route=entry,code=code,provider=provider,decidable=expected,observationHash=digest,rawHash=rawHash,bars=len(rows),boundReads=len(replies)))
     assert not events.read_text() and set(requests)=={'GET'}
     return dict(day=meta['day'],snapshot=meta['snapshotId'],views=views,readOnly=True,pushCalls=0,physicalDevice=False)
 
