@@ -3638,7 +3638,8 @@
       "turnoverRosterProof": "fayo-1149-turnover-roster.json",
       "historyPrecedenceProof": "fayo-1149-history-precedence.json",
       "poolSessionProof": "fayo-1149-pool-session.json",
-      "frozenBaseProof": "fayo-1149-frozen-base.json"
+      "frozenBaseProof": "fayo-1149-frozen-base.json",
+      "historyIntakeProof": "fayo-1149-history-intake-181.json"
     },
     {
       "id": "C04",
@@ -3957,7 +3958,8 @@
       ],
       "nativeEntryProof": "fayo-1149-native-entry.json",
       "turnoverRosterProof": "fayo-1149-turnover-roster.json",
-      "historyPrecedenceProof": "fayo-1149-history-precedence.json"
+      "historyPrecedenceProof": "fayo-1149-history-precedence.json",
+      "historyIntakeProof": "fayo-1149-history-intake-181.json"
     },
     {
       "id": "C21",
@@ -7554,7 +7556,8 @@
       "poolsCoreProof": "fayo-1149-pools-core.json",
       "remainingCondition": "需原批实评非空、原时点同版、条件5可用且全部必需输入齐全，核对 completeForScope=true。",
       "restoredMatchProof": "fayo-1149-restored-matches.json",
-      "turnoverRosterProof": "fayo-1149-turnover-roster.json"
+      "turnoverRosterProof": "fayo-1149-turnover-roster.json",
+      "historyIntakeProof": "fayo-1149-history-intake-181.json"
     },
     {
       "id": "FD177",
@@ -10751,7 +10754,7 @@
       "signed": false,
       "reviewProof": "fayo-1149-pool149.json",
       "state": 2,
-      "basis": "滚动转出待集成",
+      "basis": "12 月 22 日原名册 5582 只，实收 5574。复用 233，补入 252，复算 485，双宽核 355 评分和 63 命中。缺历史 2502。次日只读备选 468，另 9 只非直接日线、8 只不连续，均未导入。",
       "sharedHistoryProof": [
         "fayo-1149-shared-intake.json",
         "fayo-1149-shared-history.json"
@@ -10769,6 +10772,7 @@
         "fayo-1149-close-order-pages.json"
       ],
       "historyPrecedenceProof": "fayo-1149-history-precedence.json",
+      "historyIntakeProof": "fayo-1149-history-intake-181.json",
       "remainingCondition": "逐股比对交易日历与已有日线，先分离停牌和未上市日，仅在来源限制解除后补缺页，复扫比较实评分母。"
     },
     {
@@ -11065,12 +11069,13 @@
       ],
       "reviewProof": "fayo-1149-queue168.json",
       "state": 2,
-      "basis": "原台账留证（待集成复核） · 隔离工程证据 · sys81tap 50/55/115/162 重启保留退化警告与试验记录、拒绝重扣、恢复部分成交。全队列仍待验。",
+      "basis": "隔离副本中两个 600884 研究任务各 120 根原档，第二个尝试提交前强停。新实例保留待办，仅恢复 1 笔，再读未重复。双宽核对完成 2。待真实任务触发及跨队列恢复。",
       "detachedResearchProof": "fayo-1149-detached-research.json",
       "partialDailyRecovery": [
         "fayo-1149-settle-recovery.json",
         "fayo-1149-settle-drawer.json"
       ],
+      "queueRecoveryProof": "fayo-1149-queue-resume-181.json",
       "remainingCondition": "在研究队列提交和落盘之间中断隔离进程，重启后核任务游标、未决记录和幂等键，查漏做与重做。"
     },
     {
@@ -11480,7 +11485,8 @@
         "fayo-1149-volume-pass.json"
       ],
       "turnoverRosterProof": "fayo-1149-turnover-roster.json",
-      "historyPrecedenceProof": "fayo-1149-history-precedence.json"
+      "historyPrecedenceProof": "fayo-1149-history-precedence.json",
+      "historyIntakeProof": "fayo-1149-history-intake-181.json"
     },
     {
       "id": "STR02",

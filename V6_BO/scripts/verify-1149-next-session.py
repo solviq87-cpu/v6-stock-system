@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import runpy
 import shutil
 import socket
@@ -83,13 +84,37 @@ def retain_journals(data,dest,*,isolated_run=False):
     return manifest
 
 
+def record_prior_history(history,dest):
+    """Audit optional history separately. Never import an older market snapshot."""
+    if history is None:return None
+    try:
+        if (not history.is_absolute() or history.resolve(strict=True)!=history or
+                os.pathsep in str(history) or not history.is_dir() or history.stat().st_mode & 0o077 or
+                any(part.lower() in ('public','www','htdocs') for part in history.parts)):
+            raise ValueError('需要独立私有日线目录')
+        digest=hashlib.sha256()
+        files=sorted(history.iterdir())
+        if not files or len(files)>10000:raise ValueError('日线文件数无效')
+        for f in files:
+            if (not re.fullmatch(r'[0-9]{6}\.json',f.name) or f.is_symlink() or not f.is_file() or
+                    f.stat().st_mode & 0o077 or not 0<f.stat().st_size<=2*1024*1024):
+                raise ValueError('日线目录须仅包含独立证券原档')
+            digest.update(f.name.encode()+hashlib.sha256(f.read_bytes()).digest())
+        (dest/'prior-history.json').write_text(json.dumps(dict(files=len(files),sha256=digest.hexdigest(),
+                scope='prior-session-cache-only',liveQuote=False)))
+        return history
+    except (OSError,ValueError) as exc:
+        (dest/'prior-history.failed').write_text(type(exc).__name__)
+        return None
+
+
 def service_start(block,start):
     # The original server takes its own 09:15–09:25 auction observations.
     # Do not start the continuous-trading validator during that interval.
     return start-dt.timedelta(minutes=17) if block=='am' else start
 
 
-def run(block,day,work,source,start,stop,sha):
+def run(block,day,work,source,start,stop,sha,prior_history=None):
     probe=runpy.run_path(str(HERE/'verify-1149-intraday.py'))
     clock=probe['clock']
     session=probe['session']
@@ -112,7 +137,8 @@ def run(block,day,work,source,start,stop,sha):
             sock.bind(('127.0.0.1',0))
             port=sock.getsockname()[1]
         base='http://127.0.0.1:'+str(port)
-        proc,password=probe['launch'](root,None,None,None,port,intraday=True)
+        selected=record_prior_history(prior_history,dest)
+        proc,password=probe['launch'](root,None,None,None,port,intraday=True,prior_history=selected)
         try:
             for _ in range(300):
                 if proc.poll() is not None:raise RuntimeError('启动失败')
@@ -148,6 +174,7 @@ def main():
     parser.add_argument('date',type=dt.date.fromisoformat)
     parser.add_argument('work',type=Path)
     parser.add_argument('--seed',type=Path,required=True)
+    parser.add_argument('--prior-history',type=Path,help='只读上个交易日的独立日线目录，不带入行情快照')
     parser.add_argument('--arm',action='store_true')
     args=parser.parse_args()
     os.umask(0o077)
@@ -181,7 +208,7 @@ def main():
             wait_until(boot)
             if time.time()>=stop.timestamp() or git('branch','--show-current')!=BRANCH:continue
             if block=='pm' and (daydir/'am/market-requests').exists():seed=daydir/'am'
-            try:run(block,day,work,seed,start,stop,git('rev-parse','HEAD'))
+            try:run(block,day,work,seed,start,stop,git('rev-parse','HEAD'),args.prior_history)
             except Exception as error:
                 print(block,type(error).__name__,flush=True)
                 (daydir/(block+'.failed')).write_text(type(error).__name__)

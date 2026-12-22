@@ -723,3 +723,25 @@ test('scan intake validates the first writer after an in-flight publication',asy
   assert.equal(fs.readFileSync(file,'utf8'),raw);
  }
 });
+
+test('bounded daily backfill skips attempted gaps without counting them as retained',async t=>{
+ const {prepare}=require('../scripts/prepare-scan-history');
+ const fs=require('node:fs'),path=require('node:path');
+ const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'history-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const stocks=['600000','600001','600002'].map(code=>({...stock,name:'证券',code}));
+ t.mock.method(require('../src/core/local-close-breadth'),'localReviewContext',()=>({observations:()=>stocks}));
+ const pass=new Set(),calls=[],em={fetchKlineEM:async code=>{
+  calls.push(code);
+  return code==='600000'?null:{...series(),code,receivedAt:at('15:11:00')};
+ }};
+ const batch=()=>prepare(dir,day,dir,'em','all',em,false,2,[],pass);
+ const a=await batch(),b=await batch(),c=await batch();
+ assert.deepEqual(calls,stocks.map(x=>x.code));
+ assert.deepEqual([a.missing,a.received,a.remaining],[1,1,1]);
+ assert.deepEqual([b.held,b.received,b.retained,b.remaining],[1,1,1,1]);
+ assert.deepEqual([c.held,c.received,c.retained,c.remaining],[1,0,2,1]);
+ const inspect=await prepare(dir,day,dir,'em','all',{},'codes');
+ assert.deepEqual(inspect.missingCodes,['600000']);
+ assert.equal(inspect.remaining,1);
+});

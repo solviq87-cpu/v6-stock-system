@@ -6892,6 +6892,34 @@ def build():
             entry.update(declineProof=decline180,basis='12 月 22 日实收有效报价 5574/5582，下跌 4404。双宽对照参与复算 233 只中下跌 151 只。未覆盖全市场，恐慌抛售及策略集体退化仍待证。')
         if entry['id']=='11.b':
             entry.update(declineProof=decline180,basis='六条件按命中、未命中、未判定分列当日下跌占比，双宽逐只核 33 只命中股。须另补事前入选、过滤对照与同期限结果，不能用当日占比判错选。')
+    intake181,h181=receipt('history-intake-181')
+    evidence181=h181['views']
+    counts181=evidence181['counts']
+    require(h181['sourceSha256']==exposure['sourceSha256'] and h181['close']['snapshotId']==evidence181['snapshot']=='55b9afd5ca0d9dfc79cf6c94'
+            and h181['reused']==233 and counts181['evaluated']==h181['reused']+h181['added']==485
+            and counts181['missingHistory']==2502 and not counts181['invalidHistory']
+            and h181['close']['inventory']==h181['prior']['inventory']
+            and h181['prior']['copied']==h181['seed']['files']==468 and not h181['seed']['liveQuote']
+            and h181['prior']['calendarGap']==8 and h181['prior']['notDirect']==9
+            and counts181['scored']==355 and counts181['matched']==63 and evidence181['historicalOnly']
+            and not evidence181['pushCalls'] and not evidence181['physicalDevice']
+            and [(r['width'],r['role'],r['signals']) for r in evidence181['views']]==[(1440,'edit',63),(390,'view',63)]
+            and len({r['rowsHash'] for r in evidence181['views']})==1
+            and not h181['offline']['live'] and h181['offline']['repeatedCalls']==0,'日线续采、双宽收盘批次或前一日原档不符')
+    queue_file181,q181=receipt('queue-resume-181')
+    require(q181['controlledReplay'] and not q181['live'] and not q181['triggerCertified'] and q181['viewerDenied']
+            and q181['widths']==[390,1440] and q181['resumed']['calls']==1 and not q181['reopenCalls']
+            and [(r['pending'],r['done']) for r in q181['checkpoints']]==[(1,1),(1,1),(0,2),(0,2)]
+            and len({r['id'] for r in q181['resumed']['rows']})==2
+            and {r['history']['provider'] for r in q181['resumed']['rows'] if r['bars']==120
+                 and r['attempts']==r['observation']['revision']==1}=={'sina','tencent'},'断点续跑研究回读不符')
+    for entry in result:
+        if entry['id'] in ('MD18','C03','C20','FD176','STR01'):
+            entry['historyIntakeProof']=intake181
+        if entry['id']=='MD18':
+            entry.update(basis='12 月 22 日原名册 5582 只，实收 5574。复用 233，补入 252，复算 485，双宽核 355 评分和 63 命中。缺历史 2502。次日只读备选 468，另 9 只非直接日线、8 只不连续，均未导入。')
+        if entry['id']=='SYS10':
+            entry.update(queueRecoveryProof=queue_file181,basis='隔离副本中两个 600884 研究任务各 120 根原档，第二个尝试提交前强停。新实例保留待办，仅恢复 1 笔，再读未重复。双宽核对完成 2。待真实任务触发及跨队列恢复。')
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {

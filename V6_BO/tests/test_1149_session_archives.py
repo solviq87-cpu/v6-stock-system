@@ -76,3 +76,33 @@ class SessionArchives(unittest.TestCase):
                 self.assertEqual({str(f.relative_to(target)) for f in target.rglob('*.json')},paths|{'journal-index.json'})
                 for path in paths:
                     self.assertEqual((target/path).read_bytes(),(root/Path(path).name).read_bytes())
+
+    def test_optional_daily_history_is_explicit_and_separate_from_live_quotes(self):
+        from unittest.mock import patch
+        scripts=Path(__file__).resolve().parents[1]/'scripts'
+        record=runpy.run_path(str(scripts/'verify-1149-next-session.py'))['record_prior_history']
+        launch=runpy.run_path(str(scripts/'check-close-workbench.py'))['launch']
+        with tempfile.TemporaryDirectory() as temp:
+            work=Path(temp)
+            history=work/'daily'
+            history.mkdir(mode=0o700)
+            daily=history/'600884.json'
+            daily.write_bytes(b'{}')
+            daily.chmod(0o600)
+            selected=record(history,work)
+            self.assertEqual(selected,history)
+            self.assertFalse(json.loads((work/'prior-history.json').read_text())['liveQuote'])
+            with patch('subprocess.Popen') as node, patch('shutil.copytree'), patch('shutil.copy'), patch.dict(
+                    'os.environ',{'V6_CLOSE_HISTORY_DIR':'/wrong','V6_LOCAL_BREADTH_DIR':'/wrong'}):
+                for explicit in [None,selected]:
+                    launch(work,None,None,None,12345,intraday=True,prior_history=explicit)
+                    env=node.call_args.kwargs['env']
+                    self.assertEqual(env.get('V6_CLOSE_HISTORY_DIR'),str(history) if explicit else None)
+                    self.assertNotIn('V6_LOCAL_BREADTH_DIR',env)
+                    self.assertNotIn('V6_REVIEW_QUOTES_FILE',env)
+            (history/'access.json').write_bytes(b'{}')
+            self.assertIsNone(record(history,work))
+            self.assertTrue((work/'prior-history.failed').exists())
+            (history/'access.json').unlink()
+            (history/'600885.json').symlink_to(daily)
+            self.assertIsNone(record(history,work))
