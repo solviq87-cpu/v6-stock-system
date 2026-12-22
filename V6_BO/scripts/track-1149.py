@@ -6939,6 +6939,25 @@ def build():
             entry['priorityHistoryProof']=intake182
         if entry['id']=='MD18':
             entry.update(basis='12 月 22 日原名册 5582 只，实收 5574。复用 233，新增 361，复算 594，仍缺日线 2393。双宽逐股核 81 命中、初筛评分 454/503。原始日线连续 503 只与初筛范围并非同一组。')
+    amount_file183,h183=receipt('history-amount-183')
+    pairs183=h183['amt']['pairs']
+    close183=h183['views']
+    require(h183['amt']['counts']==dict(beijing=360,others=5214,belowTenThousandStep=356)
+            and h183['amt']['adjacentStepRejected'] and len({r['code'] for r in pairs183})==9
+            and all(r['code'].startswith('920') and (r['historyAmountYuan']+50)//100*100==r['amountYuan']
+                    and not r['hits'] for r in pairs183)
+            and close183['snapshot']==h183['frozen']['snapshotId']=='ff948c4e9c71065a852a9acf'
+            and close183['historicalOnly'] and not close183['pushCalls'] and not close183['physicalDevice']
+            and close183['counts']['evaluated']==1001 and close183['counts']['missingHistory']==1986
+            and not close183['counts']['invalidHistory'] and close183['counts']['scored']==454
+            and close183['counts']['matched']==132 and h183['prior']['copied']==578
+            and [r['width'] for r in close183['views']]==[1440,390]
+            and len({v['rowsHash'] for v in close183['views']})==1,'北交所成交额精度、盘后分母或双宽扫描回执不符')
+    for entry in result:
+        if entry['id'] in ('MD18','C03','C20','FD176','STR01'):
+            entry['amountHistoryProof']=amount_file183
+        if entry['id']=='MD18':
+            entry.update(basis='12 月 22 日原名册 5582，实收 5574。复用 233，新增 768，收盘复算 1001，缺 1986。双宽逐股核 132 命中、初筛评分 454/503。北交所 9 只原档按百元核对，均未命中。')
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {

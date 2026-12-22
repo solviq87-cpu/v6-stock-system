@@ -1,4 +1,4 @@
-import {sameSessionArchive,closeVolumeReceipt} from './stock-close-binding.mjs';
+import {sameSessionArchive,closeVolumeReceipt,closeAmountReceipt} from './stock-close-binding.mjs';
 import {strategy36View} from './muse-wiring-batch10.mjs';
 import {validTurnoverCheck,payloadRejection,isStrictDateString} from './muse-wiring-state.mjs';
 import {h,button} from './ui.js';
@@ -56,7 +56,7 @@ export function verifiedCloseRules(data,code,date){
     (proof.lots==null?proof.quoteShares!==m.volumeShares:
       !Number.isSafeInteger(proof.lots)||proof.lots<=0||proof.lots*100!==m.volumeShares)||
     !Number.isFinite(m.historyAmountYuan)||m.historyAmountYuan<=0||m.amountUnit!=='CNY'||
-    Math.round(m.historyAmountYuan/10000)*10000!==m.amountYuan))return null;
+    !closeAmountReceipt(m)))return null;
  if(windowInfo!=null&&(!isStrictDateString(windowInfo.start)||!isStrictDateString(windowInfo.lastMissing)||
     windowInfo.end!==date||windowInfo.start>date||windowInfo.lastMissing>=windowInfo.start||
     !Number.isSafeInteger(windowInfo.excluded)||windowInfo.excluded<1||windowInfo.excluded+history.bars>500))return null;

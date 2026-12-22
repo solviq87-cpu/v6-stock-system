@@ -1,4 +1,5 @@
 'use strict';
+const {sameTencentCloseAmount}=require('./public-market');
 // Sina hs_a has a time of day, not a vendor date. It is only a cross-check
 // of a dated Tencent close AND a dated THS bar, never a historical quote.
 const path=require('node:path'),fs=require('node:fs'),crypto=require('node:crypto');
@@ -39,7 +40,7 @@ function reconcile(q,k,r,receipt,page){
     !Number.isSafeInteger(r.volume)||r.volume<=0||r.volume!==b.reportedVolumeShares||
     k.amountMethod!=='reported'||k.amountUnit!=='CNY'||q.amountUnit!=='CNY'||q.amountMethod!=='reported'||
     !Number.isFinite(r.amount)||r.amount<=0||!Number.isFinite(b.amount)||b.amount<=0||
-    Math.round(r.amount/10000)*10000!==q.amount||Math.round(b.amount/10000)*10000!==q.amount||
+    !sameTencentCloseAmount(q.code,q.amount,r.amount)||!sameTencentCloseAmount(q.code,q.amount,b.amount)||
     Math.abs(r.amount-b.amount)>Math.max(1,b.amount*1e-7)||
     !Number.isFinite(r.nmc)||r.nmc<=0||!Number.isFinite(rate)||rate<=0||rate>100||
     Math.abs(r.volume*q.price/(r.nmc*100)-rate)>0.00000501)return null;

@@ -1,4 +1,5 @@
 'use strict';
+const {sameTencentCloseAmount}=require('./public-market');
 const {compareTrend,smallYangBoard}=require('./trend-pool-order');
 const {quantRawScore}=require('./quant-history-conditions');
 const {isAShareCalendarDate}=require('./a-share-calendar');
@@ -157,7 +158,7 @@ function selectHistory(dirs,q,day,now){
    const last=k.rows?.at(-1);
    if(!comparableHistory(q,k,day,now,['ths'])||!reportedAmounts(k)||
       q.amountMethod!=='reported'||q.amountUnit!=='CNY'||q.amountConflict||
-      !(last.amount>0)||Math.round(last.amount/10000)*10000!==q.amount)
+      !(last.amount>0)||!sameTencentCloseAmount(q.code,q.amount,last.amount))
     throw Error('实报日线与独立收盘凭据不一致');
    return {dir,k};
   }

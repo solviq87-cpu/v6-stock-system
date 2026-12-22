@@ -79,6 +79,12 @@ export function sameSessionArchive(m,date){
   m.availableAt===Math.max(m.receivedAt,m.historyReceivedAt)&&
   Number.isSafeInteger(m.checkedAt)&&m.checkedAt>=m.availableAt&&m.checkedAt<=Date.now();
 }
+// Verify the server's published amount at the original Tencent CNY step.
+export function closeAmountReceipt(m){
+ const step=/^920[0-9]{3}$/.test(m.code)?100:10000;
+ return Number.isSafeInteger(m.amountYuan)&&m.amountYuan>0&&Number.isFinite(m.historyAmountYuan)&&
+  m.historyAmountYuan>0&&m.amountYuan===Math.round(m.historyAmountYuan/step)*step;
+}
 // Validate the original server decision against both measurements. There
 // is no tolerance for a changed bar, archived amount or receipt identity.
 export function closeVolumeReceipt(m){
@@ -88,12 +94,12 @@ export function closeVolumeReceipt(m){
   return v?.decisionStable===true&&v.accepted===true&&v.reason===m.volumeComparison&&v.source==='ths'&&v.selected===shares&&
     v.left===shares&&v.right===quote&&v.delta===Math.abs(shares-quote)&&v.delta>0&&
     v.delta<=300&&v.delta*100<=Math.min(shares,quote)&&m.amountUnit==='CNY'&&
-    Number.isFinite(m.historyAmountYuan)&&m.historyAmountYuan>0&&m.amountYuan===Math.round(m.historyAmountYuan/10000)*10000;
+    closeAmountReceipt(m);
  }
  if(v!=null)return false;
  if(shares===quote)return m.volumeComparison==='exact';
  return m.volumeComparison==='rounded-lots'&&quote%100===0&&Math.abs(shares-quote)<=50&&
-   (shares!==quote+50||m.historyAmountYuan>0&&m.amountYuan===Math.round(m.historyAmountYuan/10000)*10000);
+   (shares!==quote+50||closeAmountReceipt(m));
 }
 // A mark can precede the snapshot cutoff. Its own bar must still match the requested day.
 export function checkStockMarks(value,code,date,binding,editor){

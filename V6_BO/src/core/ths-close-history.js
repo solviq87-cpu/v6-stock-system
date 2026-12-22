@@ -1,4 +1,5 @@
 'use strict';
+const {sameTencentCloseAmount}=require('./public-market');
 // Historical research only. THS supplies both the qfq history and the final
 // session totals. The independent close can veto a row, never fill a field.
 const {createHash}=require('node:crypto');
@@ -48,7 +49,7 @@ function withThsSessionClose(history,head,quote,day,now=Date.now()){
     ![open,high,low,close,pre].every(v=>v>0)||pre!==prior.close||pre!==quote.preClose||
     open!==quote.open||high!==quote.high||low!==quote.low||close!==quote.price||
     !Number.isFinite(pct)||pct!==quote.pct||turnover==null||turnover>100||Math.round(turnover*100)!==Math.round(quote.turnover*100)||
-    Math.round(amount/10000)*10000!==quote.amount)return null;
+    !sameTencentCloseAmount(code,quote.amount,amount))return null;
  const tail={date:day,open,high,low,close,reportedVolumeShares:shares,volume:Math.round(shares/100),amount,turnover,
   receivedAt:at,providerUpdatedAt:wire.providerUpdatedAt,providerTimePrecision:wire.providerTimePrecision,
   sourceKind:'ths-realhead-close',amountMethod:'reported'};

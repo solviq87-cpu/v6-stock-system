@@ -41,3 +41,15 @@ test('a matching scan cannot substitute another receipt for the selected stock',
  assert.throws(()=>checkCloseStock({...chart,currentQuote:null},binding));
  assert.equal(matchesCloseQuote(binding,quote),true);
 });
+
+test('browser checks the same Tencent precision at both sides of the half step',async()=>{
+ const {closeAmountReceipt}=await import('../public/nova/stock-close-binding.mjs');
+ const {sameTencentCloseAmount}=await import('../src/core/public-market.js');
+ for(const code of ['920045','000001','688001']){
+  for(const amountYuan of [612541200,612540000]){
+   for(const historyAmountYuan of [612541220,612541150,612541149.99,612541250,612545000,612544999.99]){
+    assert.equal(closeAmountReceipt({code,amountYuan,historyAmountYuan}),sameTencentCloseAmount(code,amountYuan,historyAmountYuan));
+   }
+  }
+ }
+});

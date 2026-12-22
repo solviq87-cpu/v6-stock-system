@@ -1,4 +1,5 @@
 'use strict';
+const {sameTencentCloseAmount}=require('../core/public-market');
 
 const {evaluateResearch36}=require('./research36');
 const {isAShareCalendarDate}=require('../core/a-share-calendar');
@@ -27,7 +28,7 @@ function observedVolume(code,b,m,last,meta){
     !['sina','eastmoney','tencent'].includes(meta.provider)||meta.source!==meta.provider||
     b.volumeShares!==m.historyVolumeShares||b.volumeStatus!=='reported'||b.amountStatus!=='reported'||
     b.amountYuan!==m.historyAmountYuan||!Number.isFinite(b.amountYuan)||b.amountYuan<=0||
-    m.amountUnit!=='CNY'||Math.round(b.amountYuan/10000)*10000!==m.amountYuan)return fail();
+    m.amountUnit!=='CNY'||!sameTencentCloseAmount(code,m.amountYuan,b.amountYuan))return fail();
  const {dailyVolume,LOT}=require('../core/volume-consistency');
  const unit=require('../core/public-market').tencentVolumeUnit(code);
  const original={source:meta.provider,unit:'shares',value:last.volume,trusted:true};

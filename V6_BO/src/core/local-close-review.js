@@ -4,7 +4,7 @@ const {readBoundedJson}=require('./bounded-evidence-json');
 const {dailySecurityIdentity,dailyKlineMetadataValid,dailyProviderRowsValid,
   dailyKlineResearchEvidenceValid}=require('./kline-source-continuity');
 const {quantHistoryConditions,quantAdjustment,quantRawScore}=require('./quant-history-conditions');
-const {tencentVolumeUnit}=require('./public-market');
+const {tencentVolumeUnit,sameTencentCloseAmount}=require('./public-market');
 const {latestQuote}=require('./stock-measurements');
 const {localReviewContext}=require('./local-close-breadth');
 const {isJunkName}=require('../../analysis');
@@ -37,7 +37,7 @@ function halfLotReceipt(q,k,b){
    q.amountMethod==='reported'&&k.amountMethod==='reported'&&q.amountUnit==='CNY'&&k.amountUnit==='CNY'&&
    (b.amountMethod==null||b.amountMethod==='reported')&&(b.amountStatus==null||b.amountStatus==='reported')&&
    !q.amountConflict&&(q.amountStatus==null||q.amountStatus==='reported')&&
-   Number.isFinite(b.amount)&&b.amount>0&&q.amount>0&&q.amount===Math.round(b.amount/10000)*10000&&
+   Number.isFinite(b.amount)&&b.amount>0&&q.amount>0&&sameTencentCloseAmount(q.code,q.amount,b.amount)&&
    ['open','high','low'].every(field=>q[field]===b[field]);
 }
 // Run the existing rules against both end points, including the volume
@@ -77,7 +77,7 @@ function closeVolume(q,k,last){
     [q,last].some(r=>r.amountStatus!=null&&r.amountStatus!=='reported'||r.amountMethod!=null&&r.amountMethod!=='reported'||
       r.volumeStatus!=null&&r.volumeStatus!=='reported'||r.volumeUnitConflict||r.sourceConflict||r.quoteSourceConflict||r.halt)||
     q.amountConflict||last.amountConflict||!(last.amount>0)||!Number.isFinite(last.amount)||
-    Math.round(last.amount/10000)*10000!==q.amount)return null;
+    !sameTencentCloseAmount(q.code,q.amount,last.amount))return null;
  const proof=dailyVolume(q.code,last.date,
   {source:k.src,value:exact,unit:'shares',trusted:true,suspended:last.suspended},
   {source:q.quoteSource,value:q.volume,unit:q.volumeUnit,trusted:true,suspended:q.suspended},

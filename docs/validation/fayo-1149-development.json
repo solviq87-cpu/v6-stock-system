@@ -3640,7 +3640,8 @@
       "poolSessionProof": "fayo-1149-pool-session.json",
       "frozenBaseProof": "fayo-1149-frozen-base.json",
       "historyIntakeProof": "fayo-1149-history-intake-181.json",
-      "priorityHistoryProof": "fayo-1149-history-priority-182.json"
+      "priorityHistoryProof": "fayo-1149-history-priority-182.json",
+      "amountHistoryProof": "fayo-1149-history-amount-183.json"
     },
     {
       "id": "C04",
@@ -3961,7 +3962,8 @@
       "turnoverRosterProof": "fayo-1149-turnover-roster.json",
       "historyPrecedenceProof": "fayo-1149-history-precedence.json",
       "historyIntakeProof": "fayo-1149-history-intake-181.json",
-      "priorityHistoryProof": "fayo-1149-history-priority-182.json"
+      "priorityHistoryProof": "fayo-1149-history-priority-182.json",
+      "amountHistoryProof": "fayo-1149-history-amount-183.json"
     },
     {
       "id": "C21",
@@ -7560,7 +7562,8 @@
       "restoredMatchProof": "fayo-1149-restored-matches.json",
       "turnoverRosterProof": "fayo-1149-turnover-roster.json",
       "historyIntakeProof": "fayo-1149-history-intake-181.json",
-      "priorityHistoryProof": "fayo-1149-history-priority-182.json"
+      "priorityHistoryProof": "fayo-1149-history-priority-182.json",
+      "amountHistoryProof": "fayo-1149-history-amount-183.json"
     },
     {
       "id": "FD177",
@@ -10757,7 +10760,7 @@
       "signed": false,
       "reviewProof": "fayo-1149-pool149.json",
       "state": 2,
-      "basis": "12 月 22 日原名册 5582 只，实收 5574。复用 233，新增 361，复算 594，仍缺日线 2393。双宽逐股核 81 命中、初筛评分 454/503。原始日线连续 503 只与初筛范围并非同一组。",
+      "basis": "12 月 22 日原名册 5582，实收 5574。复用 233，新增 768，收盘复算 1001，缺 1986。双宽逐股核 132 命中、初筛评分 454/503。北交所 9 只原档按百元核对，均未命中。",
       "sharedHistoryProof": [
         "fayo-1149-shared-intake.json",
         "fayo-1149-shared-history.json"
@@ -10777,6 +10780,7 @@
       "historyPrecedenceProof": "fayo-1149-history-precedence.json",
       "historyIntakeProof": "fayo-1149-history-intake-181.json",
       "priorityHistoryProof": "fayo-1149-history-priority-182.json",
+      "amountHistoryProof": "fayo-1149-history-amount-183.json",
       "remainingCondition": "逐股比对交易日历与已有日线，先分离停牌和未上市日，仅在来源限制解除后补缺页，复扫比较实评分母。"
     },
     {
@@ -11491,7 +11495,8 @@
       "turnoverRosterProof": "fayo-1149-turnover-roster.json",
       "historyPrecedenceProof": "fayo-1149-history-precedence.json",
       "historyIntakeProof": "fayo-1149-history-intake-181.json",
-      "priorityHistoryProof": "fayo-1149-history-priority-182.json"
+      "priorityHistoryProof": "fayo-1149-history-priority-182.json",
+      "amountHistoryProof": "fayo-1149-history-amount-183.json"
     },
     {
       "id": "STR02",
