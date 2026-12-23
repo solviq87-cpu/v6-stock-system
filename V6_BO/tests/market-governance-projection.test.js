@@ -58,11 +58,15 @@ test('WB04 refuses coverage accounting against a different or unverifiable roste
  assert.equal(g.scopedRows,0);assert.equal(g.complete,false);
 });
 
-test('WB04 retains duplicate and upstream/price conflicts instead of last-write-wins',()=>{
+test('WB04 allows same-price legal dual-source corroboration but retains price conflicts',()=>{
+ const agreeing=project([quote(),quote('600000',{quoteSource:'tencent'})],['600000']);
+ assert.equal(agreeing.duplicateRows,0);assert.equal(agreeing.coverage.conflictCount,0);
+ assert.equal(agreeing.coverage.crossSourceAgreements,1);assert.equal(agreeing.complete,true);
+ assert.equal(agreeing.verifiedIndependent,false);
  const rows=[quote(),quote('600000',{quoteSource:'tencent',price:11})];
  const g=project(rows,['600000']);
- assert.equal(g.duplicateRows,1);assert.equal(g.coverage.conflictCount,1);
- assert.equal(g.coverage.conflictReasons.UPSTREAM_CONFLICT,1);
+ assert.equal(g.duplicateRows,0);assert.equal(g.coverage.conflictCount,1);
+ assert.equal(g.coverage.conflictReasons.PRICE_CONFLICT,1);
  assert.equal(g.coverage.reason,'SOURCE_CONFLICT');assert.equal(g.complete,false);
  assert.equal(g.receivedRows,2);assert.equal(g.scopedRows,2);
 });
@@ -73,4 +77,25 @@ test('WB04 reports mixed adjustment identity and never repairs it into the canon
  assert.equal(g.consistency.inconsistentBatches,1);
  assert.deepEqual([...g.consistency.batches[0].conflicts],['ADJUST_MIX']);
  assert.equal(g.coverage.covered,1);assert.equal(g.complete,false);
+});
+
+test('WB05 rejects unknown sources, outside-roster rows, zero-CNY quotes and invalid batch members',()=>{
+ const unknown=project([quote('600000',{quoteSource:'unknown-feed'})]);
+ assert.equal(unknown.coverage.reason,'UNKNOWN_SOURCE');assert.equal(unknown.complete,false);
+ assert.equal(unknown.consistency.consistent,false);
+ const outside=project([quote(),quote('600001')],['600000']);
+ assert.equal(outside.outsideRows,1);assert.equal(outside.complete,false);
+ const zero=project([quote('600000',{price:0})]);
+ assert.equal(zero.normalized.invalid,1);assert.equal(zero.consistency.inconsistentBatches,1);
+ assert.equal(zero.consistency.consistent,false);assert.equal(zero.complete,false);
+ const invalid=project([quote(),quote('600001',{receivedAt:null})]);
+ assert.equal(invalid.normalized.invalid,1);assert.equal(invalid.consistency.batches[0].consistent,false);
+ assert.ok(invalid.consistency.batches[0].conflicts.includes('INVALID_RECORD'));
+ assert.equal(invalid.complete,false);
+});
+
+test('WB05 rejects repeated rows from one source without confusing them with legal dual sources',()=>{
+ const g=project([quote(),quote()],['600000']);
+ assert.equal(g.duplicateRows,1);assert.equal(g.coverage.reason,'DUPLICATE_SOURCE_ROW');
+ assert.equal(g.coverage.crossSourceAgreements,0);assert.equal(g.complete,false);
 });

@@ -30,6 +30,7 @@ test('a missing field stays null and is listed, never filled with zero',()=>{
 test('invalid numbers are rejected instead of repaired',()=>{
  assert.equal(normalizedQuoteView({...base,price:-1}),null);
  assert.equal(normalizedQuoteView({...base,price:NaN}),null);
+ assert.equal(normalizedQuoteView({...base,price:0}),null);
  assert.equal(normalizedQuoteView({...base,speed:'0.4'}),null);
  assert.equal(normalizedQuoteView({...base,volume:Infinity}),null);
 });
@@ -61,19 +62,27 @@ test('an auction indicative price is not an executed trade',()=>{
  assert.equal(v.finalVolumeCertified,false);
 });
 
-test('an observation gate never certifies the final session volume by itself',()=>{
+test('final volume requires original close evidence and a derived post-market phase, never a caller flag',()=>{
  assert.equal(normalizedQuoteView(base).finalVolumeCertified,false);
- // A caller flag cannot turn a morning tick into a final session volume.
  assert.equal(normalizedQuoteView({...base,finalVolumeCertified:true,volumeStatus:'reported'}).finalVolumeCertified,false);
  const closed={...base,originClock:'2026-12-23T15:00:00+08:00',receivedAt:'2026-12-23T15:10:00+08:00',
   firstKnownAt:'2026-12-23T15:10:00+08:00',finalVolumeCertified:true,volumeStatus:'reported'};
- const certified=normalizedQuoteView(closed);
+ // Even at 15:10 the bare caller flag is not evidence.
+ assert.equal(normalizedQuoteView(closed).finalVolumeCertified,false);
+ const closeEvidence={...closed,recordType:'original-daily-close',sessionPhase:'post-market'};
+ const certified=normalizedQuoteView({...closed,closeEvidence});
  assert.equal(certified.finalVolumeCertified,true);
- assert.equal(certified.finalVolumeBasis,'provider-declared-after-shared-observation-gate');
- assert.equal(normalizedQuoteView({...closed,volumeStatus:'estimated'}).finalVolumeCertified,false);
- assert.equal(normalizedQuoteView({...closed,receivedAt:'2026-12-23T15:09:59+08:00',firstKnownAt:'2026-12-23T15:09:59+08:00'}).finalVolumeCertified,false);
- assert.equal(normalizedQuoteView({...closed,firstKnownAt:'2026-12-23T15:09:59+08:00'}).finalVolumeCertified,false);
- const noVolume={...closed};delete noVolume.volume;
+ assert.equal(certified.finalVolumeBasis,'original-post-market-close-evidence');
+ assert.equal(certified.verifiedIndependent,false);
+ assert.equal(normalizedQuoteView({...closed,closeEvidence,volumeStatus:'estimated'}).finalVolumeCertified,false);
+ assert.equal(normalizedQuoteView({...closed,closeEvidence:{...closeEvidence,volume:1201}}).finalVolumeCertified,false);
+ assert.equal(normalizedQuoteView({...closed,closeEvidence:{...closeEvidence,batchId:'other-batch'}}).finalVolumeCertified,false);
+ assert.equal(normalizedQuoteView({...closed,closeEvidence:{...closeEvidence,sessionPhase:'closing-auction-window'}}).finalVolumeCertified,false);
+ const early={...closed,originClock:'2026-12-23T14:59:59+08:00'};
+ assert.equal(normalizedQuoteView({...early,closeEvidence:{...early,recordType:'original-daily-close',sessionPhase:'post-market'}}).finalVolumeCertified,false);
+ assert.equal(normalizedQuoteView({...closed,closeEvidence,receivedAt:'2026-12-23T15:09:59+08:00',firstKnownAt:'2026-12-23T15:09:59+08:00'}).finalVolumeCertified,false);
+ assert.equal(normalizedQuoteView({...closed,closeEvidence,firstKnownAt:'2026-12-23T15:09:59+08:00'}),null);
+ const noVolume={...closed,closeEvidence};delete noVolume.volume;
  assert.equal(normalizedQuoteView(noVolume).finalVolumeCertified,false);
 });
 
@@ -87,8 +96,10 @@ test('original clock, received clock and first-known clock are preserved, never 
 });
 
 test('same-batch unit, adjust and trading-day mixing are reported as conflicts',()=>{
+ const priorDay={...base,symbol:'000004',tradingDay:'2026-12-22',originClock:'2026-12-22T09:30:00+08:00',
+  receivedAt:'2026-12-22T09:30:01+08:00',firstKnownAt:'2026-12-22T09:30:01+08:00'};
  const r=batchConsistency([base,{...base,symbol:'000002',unit:'HKD'},
-  {...base,symbol:'000003',adjust:'forward'},{...base,symbol:'000004',tradingDay:'2026-12-22'}]);
+  {...base,symbol:'000003',adjust:'forward'},priorDay]);
  assert.equal(r.batches.length,1);
  assert.equal(r.batches[0].consistent,false);
  assert.deepEqual([...r.batches[0].conflicts].sort(),
@@ -99,9 +110,20 @@ test('same-batch unit, adjust and trading-day mixing are reported as conflicts',
 test('a consistent batch passes and invalid rows are counted, not silently dropped',()=>{
  const clean=batchConsistency([base,{...base,symbol:'000002'}]);
  assert.equal(clean.batches[0].consistent,true);
+ assert.equal(clean.consistent,true);
  assert.deepEqual(clean.batches[0].conflicts,[]);
  assert.equal(clean.invalid,0);
  const dirty=batchConsistency([base,{...base,unit:''}]);
  assert.equal(dirty.invalid,1);
- assert.equal(dirty.batches[0].consistent,true);
+ assert.equal(dirty.batches[0].rows,2);
+ assert.equal(dirty.batches[0].validRows,1);
+ assert.equal(dirty.batches[0].consistent,false);
+ assert.equal(dirty.consistent,false);
+ assert.ok(dirty.batches[0].conflicts.includes('INVALID_RECORD'));
+ const unknown=batchConsistency([base,{...base,symbol:'000002',sourceId:'unregistered'}]);
+ assert.equal(unknown.consistent,false);
+ assert.ok(unknown.batches[0].conflicts.includes('UNRESOLVED_UPSTREAM'));
+ const multiple=batchConsistency([base,{...base,symbol:'000002',batchId:'b2'}]);
+ assert.equal(multiple.batches.length,2);
+ assert.equal(multiple.consistent,false);
 });

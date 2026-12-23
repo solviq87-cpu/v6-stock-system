@@ -19,6 +19,9 @@ function boundRoster(roster,acquisition){
   HASH.test(roster.sha256)&&HASH.test(acquisition.rosterSha256)&&
   roster.sha256===acquisition.rosterSha256&&roster.day===listing.day&&
   roster.receivedAt===listing.receivedAt&&roster.codes.size===listing.expected&&
+  Number.isInteger(listing.expected)&&listing.expected>0&&
+  Number.isInteger(listing.covered)&&listing.covered>=0&&listing.covered<=listing.expected&&
+  Number.isInteger(listing.missing)&&listing.missing>=0&&
   listing.covered+listing.missing===listing.expected);
 }
 function primaryDispatch(acquisition){
@@ -38,11 +41,15 @@ function marketQuoteGovernance({rows,roster,acquisition}={}){
   const canonical=[],observationStates={},seen=new Set();
   let duplicateRows=0;
   for(const row of scoped){
-   if(seen.has(row.code))duplicateRows++;else seen.add(row.code);
+   const sourceKey=row.code+'|'+(typeof row.quoteSource==='string'?row.quoteSource:'');
+   if(seen.has(sourceKey))duplicateRows++;else seen.add(sourceKey);
    const observed=quoteObservationView(row,publishedAt);
-   const state=observed.quoteStatus==='recent-unverified'&&observed.missingReason===null?'observed':
+   const observedState=observed.quoteStatus==='recent-unverified'&&observed.missingReason===null?'observed':
     observed.quoteStatus==='stale'?'stale':'unknown';
-   observationStates[state]=(observationStates[state]||0)+1;
+   const invalidPrice=row.price!==undefined&&row.price!==null&&
+    (typeof row.price!=='number'||!Number.isFinite(row.price)||row.price<=0);
+   const state=invalidPrice?'observed':observedState;
+   observationStates[observedState]=(observationStates[observedState]||0)+1;
    const measured=quoteMeasureFields(row);
    const amount=amountReadout(row,measured.volumeShares,measured.amountUnit,measured.amountMethod);
    const normalized={symbol:row.code,sourceId:observed.quoteSource,
@@ -57,19 +64,21 @@ function marketQuoteGovernance({rows,roster,acquisition}={}){
     upRatio:Number.isFinite(row.pct)?row.pct/100:null,
     speed:Number.isFinite(row.speed)?row.speed:null,
     auctionIndicative:row.auctionIndicative===true,
-    finalVolumeCertified:row.finalVolumeCertified===true,
-    volumeStatus:measured.volumeShares!==null&&!measured.volumeUnitConflict?'reported':row.volumeStatus
+    closeEvidence:row.closeEvidence,
+    volumeStatus:['estimated','conflict','missing','unknown-unit','invalid'].includes(row.volumeStatus)?row.volumeStatus:
+     measured.volumeShares!==null&&!measured.volumeUnitConflict?'reported':'unknown'
    });
    canonical.push(normalized);
   }
   const consistency=batchConsistency(canonical),dispatch=primaryDispatch(acquisition);
-  const audited=auditQuoteCoverage({denominator:bound?roster.codes.size:undefined,rows:canonical,
+  const audited=auditQuoteCoverage({denominator:bound?roster.codes.size:undefined,
+   roster:bound?roster.codes:undefined,batchId:version,tradingDay:bound?roster.day:undefined,rows:canonical,
    primarySourceId:dispatch.known?'eastmoney':null,dispatchLog:dispatch.log});
   const {conflicts,...coverage}=audited,conflictReasons={};
   for(const conflict of conflicts)conflictReasons[conflict.reason]=(conflictReasons[conflict.reason]||0)+1;
   const inconsistentBatches=consistency.batches.filter(batch=>!batch.consistent).length;
-  const complete=bound&&dispatch.known&&audited.complete&&duplicateRows===0&&consistency.invalid===0&&
-   consistency.unresolvedUpstream===0&&inconsistentBatches===0;
+  const complete=bound&&dispatch.known&&audited.complete&&duplicateRows===0&&
+   list.length===scoped.length&&consistency.consistent&&inconsistentBatches===0;
   return {schemaVersion:1,status:'projected',snapshotVersion:version,
    rosterSha256:acquisition.rosterSha256??null,publishedAt,
    firstKnownBasis:'original-market-publication',rosterBound:bound,
@@ -78,7 +87,7 @@ function marketQuoteGovernance({rows,roster,acquisition}={}){
    coverage:{...coverage,conflictCount:conflicts.length,conflictReasons},
    normalized:{invalid:consistency.invalid,missingFields:consistency.missingFields,
     unresolvedUpstream:consistency.unresolvedUpstream},
-   consistency:{batches:consistency.batches,inconsistentBatches},complete,
+   consistency:{batches:consistency.batches,inconsistentBatches,consistent:consistency.consistent},complete,
    imputed:false,verifiedIndependent:false,canTrade:false,canNotify:false};
  }catch{return unavailable('PROJECTION_REJECTED');}
 }

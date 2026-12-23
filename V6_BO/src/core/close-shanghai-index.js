@@ -74,8 +74,11 @@ function closeIndexPath(index,volumes,market,priorDay,asOf){
  if(days.length!==rows.length||rows.some((r,i)=>r.tradeDate!==days[i]||!Number.isFinite(r.shanghaiClose)||r.shanghaiClose<=0))return null;
  const sessions=rows.slice(1).map((r,i)=>({tradeDate:r.tradeDate,firstKnownAt:index.retrievedAt,
    indexChangePct:100*(r.shanghaiClose/rows[i].shanghaiClose-1)}));
- const result=require('./observed-market-regime').projectReboundDeclineClassification({sessions,baselineDate,asOf});
- if(result.status!=='descriptive-only'||result.classification!=='unknown')return null;
+ const evaluation=require('./candidate-factor-registry').evaluateReboundDeclineCandidate({
+  index,sessions,baselineDate,asOf});
+ const candidateResult=evaluation.results[0],result=candidateResult?.projection;
+ if(evaluation.evaluated!==1||evaluation.errors!==0||evaluation.rejected.length!==0||!result||
+    result.status!=='descriptive-only'||result.classification!=='unknown')return null;
  let quantityRatio=null;
  if(volumes?.length===rows.length&&volumes.every(v=>Number.isFinite(v)&&v>0)){
   const prior=volumes.slice(0,-1).sort((a,b)=>a-b),mid=Math.floor(prior.length/2);
@@ -84,6 +87,11 @@ function closeIndexPath(index,volumes,market,priorDay,asOf){
   if(Number.isFinite(ratio))quantityRatio=ratio;
  }
  return {...result,baselineDate,quantityRatio,calendarHash:calendar.metadata.sha256,indexHash:index.rawHash,
+  candidateFactor:{id:evaluation.id,version:evaluation.version,
+   formulaRef:'observed-market-regime.projectReboundDeclineClassification',
+   consumer:'src/core/close-shanghai-index.js#closeIndexPath',status:'descriptive-unvalidated',
+   preregistered:false,holdoutInspected:false,trialBudgetConsumed:false,
+   shadowWorkerEligible:false,promotionEligible:false,validated:false},
   canTrain:false,canNotify:false,historicalOnly:true};
 }
 module.exports={readIndex,parseIndex,collectIndex,closeIndexPath};

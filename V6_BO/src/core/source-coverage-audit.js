@@ -7,6 +7,7 @@
  * (unknown / stale / legal-close / true-zero), never filled with zero.
  */
 const {resolveEvidenceUpstream,validateRegistry}=require('./data-source-lineage');
+const {aShareCalendarDate,isAShareCalendarDate}=require('./a-share-calendar');
 const ABSENCE_STATES=new Set(['unknown','stale','legal-close','true-zero']);
 const IDENTITY_FIELDS=['symbol','sourceId','originClock','receivedAt','firstKnownAt',
  'tradingDay','batchId','unit','adjust'];
@@ -15,10 +16,17 @@ function quoteIdentity(row){
  for(const k of IDENTITY_FIELDS){
   if(typeof row[k]!=='string'||!row[k].trim()||row[k]!==row[k].trim())return null;
  }
+ if(!/^\d{6}$/.test(row.symbol)||!isAShareCalendarDate(row.tradingDay))return null;
+ const originAt=Date.parse(row.originClock),receivedAt=Date.parse(row.receivedAt),firstKnownAt=Date.parse(row.firstKnownAt);
+ if(![originAt,receivedAt,firstKnownAt].every(Number.isFinite)||originAt>receivedAt||receivedAt>firstKnownAt)
+  return null;
+ try{if(aShareCalendarDate(originAt)!==row.tradingDay)return null;}catch{return null;}
  const state=row.state==='observed'?'observed':ABSENCE_STATES.has(row.state)?row.state:null;
  if(state===null)return null;
  const price=row.price;
- if(state==='observed'&&(typeof price!=='number'||!Number.isFinite(price)||price<0))return null;
+ // A zero-CNY quote is not an executed market price. A legal true-zero state
+ // remains explicit and must not smuggle a numeric zero into the observed set.
+ if(state==='observed'&&(typeof price!=='number'||!Number.isFinite(price)||price<=0))return null;
  if(state!=='observed'&&price!==undefined&&price!==null)return null;
  validateRegistry();
  const evidence=resolveEvidenceUpstream(row.sourceId);
@@ -31,43 +39,60 @@ function quoteIdentity(row){
 }
 function auditQuoteCoverage(input){
  const empty=Object.freeze({schemaVersion:1,denominatorKnown:false,denominator:null,
-  covered:0,missing:null,invalid:0,conflicts:Object.freeze([]),states:Object.freeze({}),
+  rosterBound:false,covered:0,missing:null,invalid:0,outsideRoster:0,unknownSources:0,
+  duplicates:0,crossSourceAgreements:0,conflicts:Object.freeze([]),states:Object.freeze({}),
   primaryFailure:false,undispatched:false,complete:false,
   reason:'UNKNOWN_DENOMINATOR',imputed:false,canTrade:false});
  if(!input||typeof input!=='object')return empty;
  const d=input.denominator;
  if(!Number.isInteger(d)||d<=0)return empty;
- const rows=Array.isArray(input.rows)?input.rows:[];
+ const supplied=input.roster instanceof Set?[...input.roster]:Array.isArray(input.roster)?input.roster:null;
+ const rosterValid=supplied!==null&&supplied.length===d&&new Set(supplied).size===d&&
+  supplied.every(symbol=>typeof symbol==='string'&&/^\d{6}$/.test(symbol));
+ if(supplied!==null&&!rosterValid)return Object.freeze({...empty,denominatorKnown:true,denominator:d,
+  missing:null,reason:'INVALID_ROSTER'});
+ const roster=rosterValid?new Set(supplied):null,rows=Array.isArray(input.rows)?input.rows:[];
  const identities=[],conflicts=[],states={};
- let invalid=0;
- const byKey=new Map();
+ let invalid=0,outsideRoster=0,unknownSources=0,duplicates=0,crossSourceAgreements=0,outOfScope=0;
+ const byKey=new Map(),batches=new Set(),days=new Set();
  for(const raw of rows){
   const id=quoteIdentity(raw);
   if(!id){invalid++;continue;}
-  identities.push(id);
+  if(roster&&!roster.has(id.symbol)){outsideRoster++;continue;}
+  if(input.batchId!==undefined&&id.batchId!==input.batchId||
+     input.tradingDay!==undefined&&id.tradingDay!==input.tradingDay){outOfScope++;continue;}
+  identities.push(id);batches.add(id.batchId);days.add(id.tradingDay);
+  if(!id.upstreamKnown)unknownSources++;
   states[id.state]=(states[id.state]||0)+1;
-  const key=id.symbol+'|'+id.batchId+'|'+id.tradingDay;
-  const prior=byKey.get(key);
-  if(prior){
-   const sameUpstream=prior.upstreamGroup===id.upstreamGroup;
+  const key=id.symbol+'|'+id.batchId+'|'+id.tradingDay,priors=byKey.get(key)||[];
+  for(const prior of priors){
    const samePrice=prior.price===id.price;
-   if(!sameUpstream||!samePrice)
-    conflicts.push({key,reason:!sameUpstream?'UPSTREAM_CONFLICT':'PRICE_CONFLICT'});
-  }else byKey.set(key,id);
+   const sameObservation=prior.originClock===id.originClock&&prior.unit===id.unit&&
+    prior.adjust===id.adjust&&prior.state===id.state;
+   if(!samePrice)conflicts.push({key,reason:'PRICE_CONFLICT'});
+   else if(!sameObservation)conflicts.push({key,reason:'OBSERVATION_IDENTITY_CONFLICT'});
+   else if(prior.sourceId===id.sourceId||prior.upstreamGroup===id.upstreamGroup)duplicates++;
+   else if(prior.upstreamKnown&&id.upstreamKnown)crossSourceAgreements++;
+  }
+  byKey.set(key,[...priors,id]);
  }
- const covered=new Set(identities.filter(x=>x.state==='observed').map(x=>x.symbol)).size;
+ const covered=new Set(identities.filter(x=>x.state==='observed'&&x.upstreamKnown).map(x=>x.symbol)).size;
  const dispatch=Array.isArray(input.dispatchLog)?input.dispatchLog:[];
  const primary=typeof input.primarySourceId==='string'?input.primarySourceId:null;
  const primaryRows=primary?dispatch.filter(x=>x&&x.sourceId===primary):[];
  const primaryFailure=primaryRows.some(x=>x.status==='failed');
  const undispatched=primary!==null&&primaryRows.length===0;
  const missing=Math.max(0,d-covered);
- const reason=invalid>0?'INVALID_IDENTITY':conflicts.length>0?'SOURCE_CONFLICT':
+ const reason=invalid>0?'INVALID_IDENTITY':outsideRoster>0?'OUTSIDE_ROSTER':outOfScope>0?'BATCH_OR_DAY_MISMATCH':
+  unknownSources>0?'UNKNOWN_SOURCE':covered>d?'COVERAGE_EXCEEDS_DENOMINATOR':
+  conflicts.length>0?'SOURCE_CONFLICT':duplicates>0?'DUPLICATE_SOURCE_ROW':
+  batches.size>1?'BATCH_MIX':days.size>1?'TRADING_DAY_MIX':
   primaryFailure?'PRIMARY_SOURCE_FAILURE':undispatched?'PRIMARY_NOT_DISPATCHED':
-  missing>0?'INCOMPLETE_COVERAGE':null;
- return Object.freeze({schemaVersion:1,denominatorKnown:true,denominator:d,
-  covered,missing,invalid,conflicts:Object.freeze(conflicts),states:Object.freeze(states),
-  primaryFailure,undispatched,complete:reason===null,reason,
+  !rosterValid?'ROSTER_REQUIRED':missing>0?'INCOMPLETE_COVERAGE':null;
+ return Object.freeze({schemaVersion:1,denominatorKnown:true,denominator:d,rosterBound:rosterValid,
+  covered,missing,invalid,outsideRoster,unknownSources,duplicates,crossSourceAgreements,
+  batchCount:batches.size,tradingDayCount:days.size,conflicts:Object.freeze(conflicts),states:Object.freeze(states),
+  primaryFailure,undispatched,complete:reason===null&&rosterValid&&covered===d&&batches.size===1&&days.size===1,reason,
   imputed:false,canTrade:false});
 }
 module.exports={quoteIdentity,auditQuoteCoverage};

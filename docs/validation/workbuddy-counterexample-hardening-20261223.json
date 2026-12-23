@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261223-05",
+  "date": "2026-12-23",
+  "base": "c82505631c3ec60f2d92276f44a3a3a026297738",
+  "parentCommit": "6b4e3a9a3cecb48eee5faa3f02f0cab7aef72c54",
+  "remoteAtStart": "7bd3ab6f329c655325172d7916f542bb424b9c76",
+  "branch": "workbuddy/fayo-lineage-coverage-20261223",
+  "scope": "修复前三批来源覆盖、规范行情、最终成交量、批次一致性和候选因子登记反例，并接回真实业务消费者",
+  "noNewTaskCount": true,
+  "noFormalSignoff": true,
+  "marketCorrections": [
+    "quoteIdentity 强制六位证券代码、合法交易日、已登记来源、原始/接收/首次可知时钟及 originClock <= receivedAt <= firstKnownAt；原始时钟对应北京时间日期必须等于 tradingDay",
+    "完整覆盖必须绑定唯一合法名册，名册大小等于分母；名册外记录、未知来源、覆盖超过分母、跨批和跨日均不能判完整",
+    "observed 价格必须严格大于零；0 元、负价、NaN 和 Infinity 不进入有效覆盖，true-zero 等合法缺席状态不与 0 元报价混淆",
+    "同证券、批次、交易日下，同价且原始时钟、单位、复权和状态一致的已登记双源计 crossSourceAgreements；同源或同上游重复仍为 duplicates，不同价或观察身份不一致仍为冲突",
+    "最终成交量忽略调用者 finalVolumeCertified 布尔值，必须具有 original-daily-close 收盘证据、post-market 声明及由 originClock 独立推导的盘后阶段，并绑定同源同证券同日同批同时钟同价量和实报量",
+    "batchConsistency 不再丢弃无效成员后假报一致；INVALID_RECORD 与 UNRESOLVED_UPSTREAM 均使对应批次及顶层 consistent=false",
+    "生产投影继续只读复用 market-batch-evidence.commit、/api/state、/api/diag 和 Muse，不新增行情存储、调度、缓存、通知或交易权限"
+  ],
+  "candidateCorrections": [
+    "撤销任意 compute 执行协议；compute 即使为 undefined 也拒绝登记，调用者函数不再被保存或执行",
+    "候选只接受真实原编号 22.b 及原始业务需要，旧 DTL-22.b 和虚构业务、模块、formulaRef、测试文件消费者均拒绝",
+    "固定绑定 src/core/observed-market-regime.js projectReboundDeclineClassification，并核对原投影自身 originalConditions 含 22.b；公式不在适配层复制",
+    "输入改为声明式类型：sessions=array<daily-session> 必填，qs=object|null 和 baselineDate=YYYY-MM-DD|null 可选；缺必填输入保持 unknown，错误类型拒绝且不强制转换",
+    "指数身份与同名股票严格分离，要求 symbol/exchange/instrumentType 完整且匹配 SSE:sh000001:index；合法但不属于本候选的股票也不能混入",
+    "首次可知时间晚于决策时点为 FUTURE_LEAK，非法时钟、无效身份、重复身份、原投影异常分别隔离；非 descriptive-only 投影不得把诊断 volumeRatio 暴露为有效 value",
+    "复用 currentResearchCodeFingerprint、90 个研究交易日窗口和最多 6 次全局试验常量；本描述性适配明确 preregistered=false、holdoutInspected=false、trialBudgetConsumed=false、shadowWorkerEligible=false、promotionEligible=false，不冒充原权重型 worker 候选"
+  ],
+  "businessConsumers": {
+    "candidateProducer": "V6_BO/src/core/candidate-factor-registry.js evaluateReboundDeclineCandidate(...)",
+    "candidateOriginalModule": "V6_BO/src/core/observed-market-regime.js projectReboundDeclineClassification(...)",
+    "candidateConsumer": "V6_BO/src/core/close-shanghai-index.js closeIndexPath(...)",
+    "candidateDownstream": "V6_BO/src/core/close-market-scan.js buildCloseScan(...) indexPath",
+    "marketProducer": "V6_BO/src/core/market-batch-evidence.js commit(...)",
+    "marketHttp": ["/api/state", "/api/diag"],
+    "marketUi": "V6_BO/public/nova/muse-live.js acquisitionPanel()/quoteGovernanceReadout()",
+    "productionWeightsChanged": false,
+    "canTrade": false,
+    "canNotify": false
+  },
+  "windowsLocalPathCorrection": {
+    "file": "V6_BO/src/core/bounded-evidence-json.js",
+    "change": "localOnly 将 C:/ 与 C:\\ 识别为本地盘符路径，不再误判为 URI scheme；https、file 和 data URI 仍拒绝",
+    "directAssertions": {
+      "localDriveReadPass": 1,
+      "uriRejectionPass": 3,
+      "fail": 0
+    },
+    "permissionGateRelaxed": false
+  },
+  "targetedRegression": {
+    "command": "node --test tests/source-coverage-audit.test.js tests/normalized-quote-view.test.js tests/candidate-factor-registry.test.js tests/market-governance-projection.test.js tests/market-batch-evidence.test.js tests/muse-brief-scope.test.js tests/diag-snapshot-health.test.js tests/market-governance-http.test.js tests/settings-paths-windows.test.js tests/data-source-lineage.test.js tests/data-source-lineage-invalid-catalog.test.js tests/multi-source-publisher-lineage.test.js tests/dtl-rebound-evidence-boundaries.test.js tests/dtl-nextbatch4-consumers.test.js",
+    "workspace": "WB-04 本地提交 6b4e3a9a3cecb48eee5faa3f02f0cab7aef72c54 加 WB-05 工作树",
+    "tests": 202,
+    "pass": 202,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 52202.678,
+    "includes": [
+      "真实 server.js 临时副本、禁止外网和 replica 只读角色的两组 HTTP 联调",
+      "/api/state、/api/diag、viewer 和实际 served Muse 的同源投影",
+      "跨 snapshotVersion 投影拒绝及重复读取 publishedAt 不变",
+      "候选真实 closeIndexPath 消费和原 22.b 业务回归"
+    ]
+  },
+  "windowsDiagnosticsNotCountedAsPass": {
+    "command": "node --test tests/candidate-factor-registry.test.js tests/bounded-evidence-json.test.js tests/close-stock-context.test.js",
+    "tests": 26,
+    "pass": 23,
+    "fail": 3,
+    "skipped": 0,
+    "failures": [
+      "bounded-evidence-json.test.js 创建 ancestor symlink 时 Windows 返回 EPERM",
+      "close-stock-context 两个用例要求私有目录/文件 POSIX 0600；实测本机新建目录和文件 mode 均为 0666，失败发生于权限前置门禁"
+    ],
+    "note": "未放宽断言、权限或跳过测试；这些用例不纳入 202 项通过分母，留原 Linux CI 完整复核"
+  },
+  "remainingBoundaries": [
+    "本批是针对性回归与隔离联调，不是 npm test 全量通过或生产验收",
+    "真实公开行情样本和 MD17 既有外部阻塞未在本批重试，未编造真实样本",
+    "Windows 无 flock、POSIX mode 和 symlink 限制继续由原 Linux CI 复核",
+    "WB-04 原 HTTPS 推送长时间无输出已终止；remoteAtStart 仍为 7bd3ab6，未把挂起当成功",
+    "dev、main、PR #1149 原分支、Issue #168 正式台账、生产账户、真实通知、交易和部署均未修改"
+  ],
+  "ci": "推送后按真实远端 SHA 核对 check runs；条件跳过不计通过，完整原门禁仍在 GitHub Linux CI",
+  "rollback": "仅回退独立候选分支的 WB-05/WB-04 提交，不触碰正式分支或验收状态",
+  "signoff": "不自行签收，交原负责人复核"
+}

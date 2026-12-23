@@ -60,12 +60,15 @@ test('unknown / stale / legal-close / true-zero stay explicit and are never fill
  assert.equal(r.states.unknown,1);
 });
 
-test('same stock and batch from a different upstream is a source conflict, not a silent override',()=>{
- const r=auditQuoteCoverage({denominator:1,rows:[base,{...base,sourceId:'sina'}],
+test('same-price legal dual sources corroborate instead of becoming a conflict',()=>{
+ const r=auditQuoteCoverage({denominator:1,roster:['000001'],rows:[base,{...base,sourceId:'sina'}],
   dispatchLog:dispatched,primarySourceId:'eastmoney'});
- assert.equal(r.complete,false);
- assert.equal(r.reason,'SOURCE_CONFLICT');
- assert.equal(r.conflicts[0].reason,'UPSTREAM_CONFLICT');
+ assert.equal(r.complete,true);
+ assert.equal(r.reason,null);
+ assert.equal(r.conflicts.length,0);
+ assert.equal(r.crossSourceAgreements,1);
+ assert.equal(r.duplicates,0);
+ assert.equal(r.verifiedIndependent,undefined);
 });
 
 test('same stock and batch with a different price is a price conflict',()=>{
@@ -96,17 +99,59 @@ test('invalid identity rows are counted, not dropped or repaired',()=>{
  assert.equal(r.imputed,false);
 });
 
-test('complete coverage requires a known denominator and clean evidence',()=>{
- const r=auditQuoteCoverage({denominator:1,rows:[base],
+test('complete coverage requires a bound roster, known denominator and clean evidence',()=>{
+ const withoutRoster=auditQuoteCoverage({denominator:1,rows:[base],
+  dispatchLog:dispatched,primarySourceId:'eastmoney'});
+ assert.equal(withoutRoster.complete,false);
+ assert.equal(withoutRoster.reason,'ROSTER_REQUIRED');
+ const r=auditQuoteCoverage({denominator:1,roster:['000001'],rows:[base],
   dispatchLog:dispatched,primarySourceId:'eastmoney'});
  assert.equal(r.complete,true);
  assert.equal(r.reason,null);
  assert.equal(r.covered,1);
  assert.equal(r.missing,0);
+ assert.equal(r.rosterBound,true);
  assert.equal(r.canTrade,false);
- const partial=auditQuoteCoverage({denominator:2,rows:[base],
+ const partial=auditQuoteCoverage({denominator:2,roster:['000001','000002'],rows:[base],
   dispatchLog:dispatched,primarySourceId:'eastmoney'});
  assert.equal(partial.complete,false);
  assert.equal(partial.reason,'INCOMPLETE_COVERAGE');
  assert.equal(partial.missing,1);
+});
+
+test('identity rejects invalid securities, zero prices, bad clocks and cross-day original quotes',()=>{
+ for(const row of [
+  {...base,symbol:'not-a-security'},
+  {...base,price:0},
+  {...base,originClock:'not-a-clock'},
+  {...base,receivedAt:'2026-12-23T09:29:59+08:00'},
+  {...base,firstKnownAt:'2026-12-23T09:29:58+08:00'},
+  {...base,tradingDay:'2026-12-22'}
+ ])assert.equal(quoteIdentity(row),null);
+});
+
+test('unknown sources, outside-roster rows and over-denominator coverage cannot claim completeness',()=>{
+ const unknown=auditQuoteCoverage({denominator:1,roster:['000001'],rows:[{...base,sourceId:'unknown-feed'}],
+  dispatchLog:dispatched,primarySourceId:'eastmoney'});
+ assert.equal(unknown.reason,'UNKNOWN_SOURCE');assert.equal(unknown.covered,0);assert.equal(unknown.complete,false);
+ const outside=auditQuoteCoverage({denominator:1,roster:['000002'],rows:[base],
+  dispatchLog:dispatched,primarySourceId:'eastmoney'});
+ assert.equal(outside.reason,'OUTSIDE_ROSTER');assert.equal(outside.outsideRoster,1);assert.equal(outside.complete,false);
+ const excess=auditQuoteCoverage({denominator:1,rows:[base,{...base,symbol:'000002'}],
+  dispatchLog:dispatched,primarySourceId:'eastmoney'});
+ assert.equal(excess.covered,2);assert.equal(excess.reason,'COVERAGE_EXCEEDS_DENOMINATOR');assert.equal(excess.complete,false);
+});
+
+test('expected batch/day and per-batch uniqueness reject cross-batch or cross-day aggregation',()=>{
+ const mixed=auditQuoteCoverage({denominator:1,roster:['000001'],batchId:'b1',tradingDay:'2026-12-23',
+  rows:[base,{...base,batchId:'b2'}],dispatchLog:dispatched,primarySourceId:'eastmoney'});
+ assert.equal(mixed.reason,'BATCH_OR_DAY_MISMATCH');assert.equal(mixed.complete,false);
+ const nextDay={...base,tradingDay:'2026-12-24',originClock:'2026-12-24T09:30:00+08:00',
+  receivedAt:'2026-12-24T09:30:01+08:00',firstKnownAt:'2026-12-24T09:30:01+08:00'};
+ const days=auditQuoteCoverage({denominator:1,roster:['000001'],rows:[base,nextDay],
+  dispatchLog:dispatched,primarySourceId:'eastmoney'});
+ assert.equal(days.reason,'TRADING_DAY_MIX');assert.equal(days.complete,false);
+ const duplicate=auditQuoteCoverage({denominator:1,roster:['000001'],rows:[base,base],
+  dispatchLog:dispatched,primarySourceId:'eastmoney'});
+ assert.equal(duplicate.reason,'DUPLICATE_SOURCE_ROW');assert.equal(duplicate.complete,false);
 });
