@@ -17,4 +17,14 @@ function connectivitySelfTest(a, b) {
   return a + b;
 }
 
-module.exports = { connectivitySelfTest };
+/**
+ * 修改测试：新增减法校验
+ * @param {number} a
+ * @param {number} b
+ * @returns {number} a - b
+ */
+function connectivitySubtract(a, b) {
+  return a - b;
+}
+
+module.exports = { connectivitySelfTest, connectivitySubtract };
