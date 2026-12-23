@@ -103,6 +103,19 @@ test('WB06 keeps distinct unresolved upstreams unknown instead of reporting a du
  assert.equal(g.complete,false);assert.equal(g.verifiedIndependent,false);
 });
 
+test('WB07 MD08 projection separates registered unresolved upstreams from unknown sources',()=>{
+ const g=project([quote(),quote('600000',{quoteSource:'ashare'})],['600000']);
+ assert.equal(g.coverage.unresolvedUpstreams,1);
+ assert.equal(g.coverage.unknownSources,0);
+ assert.equal(g.coverage.crossSourceAgreements,0);
+ assert.equal(g.coverage.duplicates,0);
+ assert.equal(g.coverage.reason,'UNRESOLVED_UPSTREAM');
+ assert.equal(g.consistency.consistent,false);
+ assert.equal(g.complete,false);
+ assert.equal(g.verifiedIndependent,false);
+ assert.equal(g.canTrade,false);
+});
+
 test('WB05 rejects repeated rows from one source without confusing them with legal dual sources',()=>{
  const g=project([quote(),quote()],['600000']);
  assert.equal(g.duplicateRows,1);assert.equal(g.coverage.reason,'DUPLICATE_SOURCE_ROW');

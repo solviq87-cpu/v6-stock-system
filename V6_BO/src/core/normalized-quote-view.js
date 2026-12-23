@@ -11,6 +11,23 @@
 const {quoteIdentity}=require('./source-coverage-audit');
 const {assessDailyBarFinality}=require('./a-share-calendar');
 const {chinaMarketWindowHint}=require('./market-snapshot-quote-time');
+const {createHash}=require('node:crypto');
+// WB07: phases where an observed price can be a real execution. The opening
+// call auction stays indicative; pre-market/lunch stamps never execute. The
+// closing call auction and the original daily close do produce executions.
+const EXECUTED_PHASES=new Set(['morning-continuous-window','afternoon-continuous-window',
+ 'closing-auction-window','post-market']);
+// Recomputed content binding for an original close record. An integrity
+// digest, not a publisher signature: copied metadata with altered content
+// can no longer certify the final session volume.
+const CLOSE_DIGEST_FIELDS=['recordType','symbol','sourceId','tradingDay','batchId','unit','adjust',
+ 'originClock','receivedAt','firstKnownAt','price','volume','volumeStatus'];
+function closeEvidenceDigest(close){
+ if(!close||typeof close!=='object')return null;
+ return createHash('sha256')
+  .update(JSON.stringify(CLOSE_DIGEST_FIELDS.map(k=>[k,close[k]===undefined?null:close[k]])))
+  .digest('hex');
+}
 const NUMERIC_FIELDS=['price','volume','turnover','upRatio','speed'];
 const NON_NEGATIVE=new Set(['volume','turnover']);
 const numericOK=(k,v)=>typeof v==='number'&&Number.isFinite(v)&&
@@ -31,13 +48,17 @@ function normalizedQuoteView(row){
    missing.push(k);
   }
  }
- const auctionIndicative=row.auctionIndicative===true;
- const executedPrice=id.state==='observed'&&values.price!==null&&!auctionIndicative;
+ const originAt=Date.parse(id.originClock),receivedAt=Date.parse(id.receivedAt),firstKnownAt=Date.parse(id.firstKnownAt);
+ // WB07: derive the session phase from the original quote clock. A missing
+ // auctionIndicative flag never defaults an opening-auction price to executed.
+ let sessionPhase='unknown';
+ try{sessionPhase=chinaMarketWindowHint(originAt).window;}catch{/* strict identity already rejected invalid clocks */}
+ const auctionIndicative=row.auctionIndicative===true||sessionPhase==='pre-open-or-auction-window';
+ const executedPrice=id.state==='observed'&&values.price!==null&&!auctionIndicative&&EXECUTED_PHASES.has(sessionPhase);
  // The shared 15:10 gate is necessary but never sufficient by itself. A
  // caller's finalVolumeCertified boolean is deliberately ignored. Final
  // volume requires the original close record, the same security/source/day/
  // batch/clocks and a post-market phase derived from its original clock.
- const originAt=Date.parse(id.originClock),receivedAt=Date.parse(id.receivedAt),firstKnownAt=Date.parse(id.firstKnownAt);
  const ordered=Number.isFinite(originAt)&&Number.isFinite(receivedAt)&&Number.isFinite(firstKnownAt)&&
   originAt<=receivedAt&&receivedAt<=firstKnownAt;
  const finality=ordered?assessDailyBarFinality(id.tradingDay,{observedAt:receivedAt,now:firstKnownAt}):{usable:false};
@@ -45,6 +66,11 @@ function normalizedQuoteView(row){
  let closePhase=false;
  try{closePhase=!!close&&chinaMarketWindowHint(Date.parse(close.originClock)).window==='post-market';}catch{/* invalid close stays uncertified */}
  const sameClose=!!closeId&&close.recordType==='original-daily-close'&&close.sessionPhase==='post-market'&&closePhase&&
+  // WB07: the close original must come from a legal, uniquely-resolved source
+  // and carry a recomputed content digest; self-declared flags and copied
+  // metadata alone never certify anything.
+  id.upstreamKnown&&closeId.upstreamKnown&&
+  typeof close.evidenceSha256==='string'&&close.evidenceSha256===closeEvidenceDigest(close)&&
   ['symbol','sourceId','tradingDay','batchId','unit','adjust','originClock','receivedAt','firstKnownAt']
    .every(key=>closeId[key]===id[key])&&closeId.price===values.price&&close.volume===values.volume;
  const finalVolumeCertified=id.state==='observed'&&sameClose&&row.volumeStatus==='reported'&&
@@ -52,7 +78,7 @@ function normalizedQuoteView(row){
  return Object.freeze({symbol:id.symbol,batchId:id.batchId,tradingDay:id.tradingDay,
   sourceId:id.sourceId,upstreamGroup:id.upstreamGroup,upstreamKnown:id.upstreamKnown,
   originClock:id.originClock,receivedAt:id.receivedAt,firstKnownAt:id.firstKnownAt,
-  unit:id.unit,adjust:id.adjust,state:id.state,values:Object.freeze(values),
+  unit:id.unit,adjust:id.adjust,state:id.state,sessionPhase,values:Object.freeze(values),
   missing:Object.freeze(missing),auctionIndicative,executedPrice,finalVolumeCertified,
   finalVolumeBasis:finalVolumeCertified?'original-post-market-close-evidence':null,
   imputed:false,verifiedIndependent:false,canTrade:false});
@@ -94,4 +120,4 @@ function batchConsistency(rows){
   missingFields:Object.freeze(missingFields),unresolvedUpstream,consistent,
   imputed:false,canTrade:false});
 }
-module.exports={normalizedQuoteView,batchConsistency,NUMERIC_FIELDS};
+module.exports={normalizedQuoteView,batchConsistency,closeEvidenceDigest,NUMERIC_FIELDS};

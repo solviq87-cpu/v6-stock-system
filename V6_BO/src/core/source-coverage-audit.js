@@ -6,10 +6,14 @@
  * so it is not a second market/scheduling/data base. Absence is explicit
  * (unknown / stale / legal-close / true-zero), never filled with zero.
  */
-const {resolveEvidenceUpstream,validateRegistry}=require('./data-source-lineage');
+const {resolveEvidenceUpstream,validateRegistry,sourceLineage}=require('./data-source-lineage');
 const {aShareCalendarDate,isAShareCalendarDate}=require('./a-share-calendar');
 const {researchInstant}=require('./observed-market-timing');
 const ABSENCE_STATES=new Set(['unknown','stale','legal-close','true-zero']);
+// WB07: identity vocabulary is closed. A caller cannot invent a unit or
+// adjustment label; mixed legal values still surface as batch MIX conflicts.
+const UNIT_VALUES=new Set(['CNY','HKD','CNY/share/ratio']);
+const ADJUST_VALUES=new Set(['none','unadjusted','qfq','hfq']);
 const IDENTITY_FIELDS=['symbol','sourceId','originClock','receivedAt','firstKnownAt',
  'tradingDay','batchId','unit','adjust'];
 function quoteIdentity(row){
@@ -18,6 +22,7 @@ function quoteIdentity(row){
   if(typeof row[k]!=='string'||!row[k].trim()||row[k]!==row[k].trim())return null;
  }
  if(!/^\d{6}$/.test(row.symbol)||!isAShareCalendarDate(row.tradingDay))return null;
+ if(!UNIT_VALUES.has(row.unit)||!ADJUST_VALUES.has(row.adjust))return null;
  const originAt=researchInstant(row.originClock),receivedAt=researchInstant(row.receivedAt),firstKnownAt=researchInstant(row.firstKnownAt);
  if(![originAt,receivedAt,firstKnownAt].every(Number.isFinite)||originAt>receivedAt||receivedAt>firstKnownAt)
   return null;
@@ -31,9 +36,12 @@ function quoteIdentity(row){
  if(state!=='observed'&&price!==undefined&&price!==null)return null;
  validateRegistry();
  const evidence=resolveEvidenceUpstream(row.sourceId);
+ // MD08: an unregistered route and a registered multi-upstream wrapper are
+ // different diagnoses. Both stay unresolved; only the registry decides which.
+ const sourceKnown=sourceLineage(row.sourceId)?.known===true;
  return Object.freeze({symbol:row.symbol,batchId:row.batchId,tradingDay:row.tradingDay,
   sourceId:row.sourceId,upstreamGroup:evidence.ok?evidence.group:null,
-  upstreamKnown:evidence.ok,originClock:row.originClock,receivedAt:row.receivedAt,
+  upstreamKnown:evidence.ok,sourceKnown,originClock:row.originClock,receivedAt:row.receivedAt,
   firstKnownAt:row.firstKnownAt,unit:row.unit,adjust:row.adjust,state,
   price:state==='observed'?price:null,imputed:false,
   verifiedIndependent:false,canTrade:false});
@@ -41,7 +49,7 @@ function quoteIdentity(row){
 function auditQuoteCoverage(input){
  const empty=Object.freeze({schemaVersion:1,denominatorKnown:false,denominator:null,
   rosterBound:false,covered:0,missing:null,invalid:0,outsideRoster:0,unknownSources:0,
-  duplicates:0,crossSourceAgreements:0,conflicts:Object.freeze([]),states:Object.freeze({}),
+  unresolvedUpstreams:0,duplicates:0,crossSourceAgreements:0,conflicts:Object.freeze([]),states:Object.freeze({}),
   primaryFailure:false,undispatched:false,complete:false,
   reason:'UNKNOWN_DENOMINATOR',imputed:false,canTrade:false});
  if(!input||typeof input!=='object')return empty;
@@ -54,7 +62,7 @@ function auditQuoteCoverage(input){
   missing:null,reason:'INVALID_ROSTER'});
  const roster=rosterValid?new Set(supplied):null,rows=Array.isArray(input.rows)?input.rows:[];
  const identities=[],conflicts=[],states={};
- let invalid=0,outsideRoster=0,unknownSources=0,duplicates=0,crossSourceAgreements=0,outOfScope=0;
+ let invalid=0,outsideRoster=0,unknownSources=0,unresolvedUpstreams=0,duplicates=0,crossSourceAgreements=0,outOfScope=0;
  const byKey=new Map(),batches=new Set(),days=new Set();
  for(const raw of rows){
   const id=quoteIdentity(raw);
@@ -63,7 +71,7 @@ function auditQuoteCoverage(input){
   if(input.batchId!==undefined&&id.batchId!==input.batchId||
      input.tradingDay!==undefined&&id.tradingDay!==input.tradingDay){outOfScope++;continue;}
   identities.push(id);batches.add(id.batchId);days.add(id.tradingDay);
-  if(!id.upstreamKnown)unknownSources++;
+  if(!id.upstreamKnown){if(id.sourceKnown)unresolvedUpstreams++;else unknownSources++;}
   states[id.state]=(states[id.state]||0)+1;
   const key=id.symbol+'|'+id.batchId+'|'+id.tradingDay,priors=byKey.get(key)||[];
   for(const prior of priors){
@@ -86,13 +94,13 @@ function auditQuoteCoverage(input){
  const undispatched=primary!==null&&primaryRows.length===0;
  const missing=Math.max(0,d-covered);
  const reason=invalid>0?'INVALID_IDENTITY':outsideRoster>0?'OUTSIDE_ROSTER':outOfScope>0?'BATCH_OR_DAY_MISMATCH':
-  unknownSources>0?'UNKNOWN_SOURCE':covered>d?'COVERAGE_EXCEEDS_DENOMINATOR':
+  unknownSources>0?'UNKNOWN_SOURCE':unresolvedUpstreams>0?'UNRESOLVED_UPSTREAM':covered>d?'COVERAGE_EXCEEDS_DENOMINATOR':
   conflicts.length>0?'SOURCE_CONFLICT':duplicates>0?'DUPLICATE_SOURCE_ROW':
   batches.size>1?'BATCH_MIX':days.size>1?'TRADING_DAY_MIX':
   primaryFailure?'PRIMARY_SOURCE_FAILURE':undispatched?'PRIMARY_NOT_DISPATCHED':
   !rosterValid?'ROSTER_REQUIRED':missing>0?'INCOMPLETE_COVERAGE':null;
  return Object.freeze({schemaVersion:1,denominatorKnown:true,denominator:d,rosterBound:rosterValid,
-  covered,missing,invalid,outsideRoster,unknownSources,duplicates,crossSourceAgreements,
+  covered,missing,invalid,outsideRoster,unknownSources,unresolvedUpstreams,duplicates,crossSourceAgreements,
   batchCount:batches.size,tradingDayCount:days.size,conflicts:Object.freeze(conflicts),states:Object.freeze(states),
   primaryFailure,undispatched,complete:reason===null&&rosterValid&&covered===d&&batches.size===1&&days.size===1,reason,
   imputed:false,canTrade:false});

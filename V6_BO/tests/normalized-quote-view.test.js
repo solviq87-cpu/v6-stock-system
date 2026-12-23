@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {normalizedQuoteView,batchConsistency}=require('../src/core/normalized-quote-view');
+const {normalizedQuoteView,batchConsistency,closeEvidenceDigest}=require('../src/core/normalized-quote-view');
 
 const base={symbol:'000001',sourceId:'eastmoney',
  originClock:'2026-12-23T09:30:00+08:00',receivedAt:'2026-12-23T09:30:01+08:00',
@@ -70,6 +70,7 @@ test('final volume requires original close evidence and a derived post-market ph
  // Even at 15:10 the bare caller flag is not evidence.
  assert.equal(normalizedQuoteView(closed).finalVolumeCertified,false);
  const closeEvidence={...closed,recordType:'original-daily-close',sessionPhase:'post-market'};
+ closeEvidence.evidenceSha256=closeEvidenceDigest(closeEvidence);
  const certified=normalizedQuoteView({...closed,closeEvidence});
  assert.equal(certified.finalVolumeCertified,true);
  assert.equal(certified.finalVolumeBasis,'original-post-market-close-evidence');
@@ -84,6 +85,36 @@ test('final volume requires original close evidence and a derived post-market ph
  assert.equal(normalizedQuoteView({...closed,closeEvidence,firstKnownAt:'2026-12-23T15:09:59+08:00'}),null);
  const noVolume={...closed,closeEvidence};delete noVolume.volume;
  assert.equal(normalizedQuoteView(noVolume).finalVolumeCertified,false);
+ // WB07: no digest, a forged digest, altered content and an unregistered
+ // source all fail even when every visible flag looks perfect.
+ const noDigest={...closeEvidence};delete noDigest.evidenceSha256;
+ assert.equal(normalizedQuoteView({...closed,closeEvidence:noDigest}).finalVolumeCertified,false);
+ assert.equal(normalizedQuoteView({...closed,closeEvidence:{...closeEvidence,evidenceSha256:'0'.repeat(64)}}).finalVolumeCertified,false);
+ assert.equal(normalizedQuoteView({...closed,closeEvidence:{...closeEvidence,price:10.6}}).finalVolumeCertified,false);
+ const unregistered={...closed,sourceId:'unregistered'};
+ const foreignClose={...unregistered,recordType:'original-daily-close',sessionPhase:'post-market'};
+ foreignClose.evidenceSha256=closeEvidenceDigest(foreignClose);
+ assert.equal(normalizedQuoteView({...unregistered,closeEvidence:foreignClose}).finalVolumeCertified,false);
+});
+
+test('WB07 session phase derives from the original clock; a missing auction flag never implies execution',()=>{
+ const atClock=time=>{const iso='2026-12-23T'+time+'+08:00';
+  return normalizedQuoteView({...base,originClock:iso,receivedAt:iso,firstKnownAt:iso});};
+ const opening=atClock('09:25:00');
+ assert.equal(opening.sessionPhase,'pre-open-or-auction-window');
+ assert.equal(opening.auctionIndicative,true);
+ assert.equal(opening.executedPrice,false);
+ assert.equal(opening.finalVolumeCertified,false);
+ assert.equal(atClock('09:00:00').sessionPhase,'pre-market');
+ assert.equal(atClock('09:00:00').executedPrice,false);
+ assert.equal(atClock('12:00:00').sessionPhase,'lunch-break');
+ assert.equal(atClock('12:00:00').executedPrice,false);
+ const closing=atClock('14:58:00');
+ assert.equal(closing.sessionPhase,'closing-auction-window');
+ assert.equal(closing.executedPrice,true); // closing call auction executes real prices
+ const morning=atClock('10:00:00');
+ assert.equal(morning.sessionPhase,'morning-continuous-window');
+ assert.equal(morning.executedPrice,true);
 });
 
 test('original clock, received clock and first-known clock are preserved, never rewritten',()=>{
@@ -109,7 +140,7 @@ test('same-batch unit, adjust and trading-day mixing are reported as conflicts',
  const priorDay={...base,symbol:'000004',tradingDay:'2026-12-22',originClock:'2026-12-22T09:30:00+08:00',
   receivedAt:'2026-12-22T09:30:01+08:00',firstKnownAt:'2026-12-22T09:30:01+08:00'};
  const r=batchConsistency([base,{...base,symbol:'000002',unit:'HKD'},
-  {...base,symbol:'000003',adjust:'forward'},priorDay]);
+  {...base,symbol:'000003',adjust:'qfq'},priorDay]);
  assert.equal(r.batches.length,1);
  assert.equal(r.batches[0].consistent,false);
  assert.deepEqual([...r.batches[0].conflicts].sort(),

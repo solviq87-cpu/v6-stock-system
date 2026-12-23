@@ -155,6 +155,55 @@ test('distinct unknown sources stay unknown instead of becoming a same-upstream 
  assert.equal(r.complete,false);
 });
 
+test('MD08 registered ambiguous-upstream routes are isolated as unresolved, never unknown or independent',()=>{
+ const id=quoteIdentity({...base,sourceId:'ashare'});
+ assert.equal(id.sourceKnown,true);
+ assert.equal(id.upstreamKnown,false);
+ assert.equal(id.upstreamGroup,null);
+ assert.equal(id.verifiedIndependent,false);
+ const r=auditQuoteCoverage({denominator:1,roster:['000001'],rows:[base,{...base,sourceId:'ashare'}],
+  dispatchLog:dispatched,primarySourceId:'eastmoney'});
+ assert.equal(r.unresolvedUpstreams,1);
+ assert.equal(r.unknownSources,0);
+ assert.equal(r.crossSourceAgreements,0);
+ assert.equal(r.duplicates,0);
+ assert.equal(r.covered,1);
+ assert.equal(r.complete,false);
+ assert.equal(r.reason,'UNRESOLVED_UPSTREAM');
+});
+
+test('MD08 two registered multi-upstream wrappers neither corroborate nor duplicate each other',()=>{
+ const r=auditQuoteCoverage({denominator:1,roster:['000001'],rows:[
+  {...base,sourceId:'ashare'},{...base,sourceId:'openbb'}
+ ],dispatchLog:dispatched,primarySourceId:'eastmoney'});
+ assert.equal(r.unresolvedUpstreams,2);
+ assert.equal(r.unknownSources,0);
+ assert.equal(r.crossSourceAgreements,0);
+ assert.equal(r.duplicates,0);
+ assert.equal(r.covered,0);
+ assert.equal(r.complete,false);
+ assert.equal(r.reason,'UNRESOLVED_UPSTREAM');
+});
+
+test('MD08 distinct registered routes on one upstream are duplicates, not independent agreement',()=>{
+ const r=auditQuoteCoverage({denominator:1,roster:['000001'],rows:[base,{...base,sourceId:'efinance'}],
+  dispatchLog:dispatched,primarySourceId:'eastmoney'});
+ assert.equal(r.duplicates,1);
+ assert.equal(r.crossSourceAgreements,0);
+ assert.equal(r.complete,false);
+ assert.equal(r.reason,'DUPLICATE_SOURCE_ROW');
+});
+
+test('WB07 unit and adjust are closed enums; invented labels become invalid evidence',()=>{
+ assert.equal(quoteIdentity({...base,unit:'banana'}),null);
+ assert.equal(quoteIdentity({...base,adjust:'forward'}),null);
+ for(const adjust of ['none','unadjusted','qfq','hfq'])assert.equal(quoteIdentity({...base,adjust}).adjust,adjust);
+ for(const unit of ['CNY','HKD','CNY/share/ratio'])assert.equal(quoteIdentity({...base,unit}).unit,unit);
+ const r=auditQuoteCoverage({denominator:1,roster:['000001'],rows:[{...base,unit:'banana'}],
+  dispatchLog:dispatched,primarySourceId:'eastmoney'});
+ assert.equal(r.invalid,1);assert.equal(r.complete,false);assert.equal(r.reason,'INVALID_IDENTITY');
+});
+
 test('expected batch/day and per-batch uniqueness reject cross-batch or cross-day aggregation',()=>{
  const mixed=auditQuoteCoverage({denominator:1,roster:['000001'],batchId:'b1',tradingDay:'2026-12-23',
   rows:[base,{...base,batchId:'b2'}],dispatchLog:dispatched,primarySourceId:'eastmoney'});
