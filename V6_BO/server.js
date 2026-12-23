@@ -848,8 +848,11 @@ function marketMood() {
   const usAvg=avg(['usIXIC','usINX','usDJI']),cnAvg=avg(['hkHSI','hkHSTECH']);
   const externalDecisionEligible=false,externalEvidenceStatus=globalRows.length?'unverified-session-display-only':'unknown';
   // ⛔ 真正的全市场温度：基于全A实时快照，不是精选池前60只的删减版
-  const stocks = S.stocks || [];
-  const {rows:valid,quality:breadthQuality}=require('./src/core/market-breadth').currentMarketRows(stocks,Date.now());
+  const stocks = S.stocks || [],marketPublication=S.marketAcquisition;
+  const marketRoster=marketPublication?.listings?.day&&typeof exchangeRoster!=='undefined'
+    ?exchangeRoster.forDay(marketPublication.listings.day):null;
+  const {rows:valid,quality:breadthQuality}=require('./src/core/market-breadth').currentMarketRows(stocks,Date.now(),{
+    roster:marketRoster,acquisition:marketPublication,snapshotVersion:S.stocksVersion,stockSnapshotAt:S.stocksAt});
   const upN = valid.filter(s => s.pct > 0).length;
   const downN = valid.filter(s => s.pct < 0).length;
   const flatN = valid.length - upN - downN;
@@ -892,7 +895,10 @@ function marketMood() {
   const fmtExternal=x=>x===null?'未知':(x>0?'+':'')+x.toFixed(2)+'%';
   evidence.push(`外围观察：美股${fmtExternal(usAvg)} · 港股${fmtExternal(cnAvg)}（原交易时段未核验，不参与当前温度评分）`);
   evidence.push(`有效报价样本：涨${upN} / 跌${downN} / 平${flatN}（涨跌比 ${Math.round(upRatio * 100)}%；采集${breadthQuality.uniqueSymbols}只，排除${breadthQuality.excludedSymbols}只；非全市场认证）`);
-  evidence.push(`涨跌停：涨停${ztN}家 · 跌停${dtN}家（${dtSrc}）`);
+  evidence.push(breadthQuality.universeSize===null
+    ? '名册覆盖：缺少同批已核验交易所名册，仅作样本观察；市值独立分母未知'
+    : `名册覆盖：${valid.length}/${breadthQuality.universeSize}（${Math.round(breadthQuality.coverage*100)}%），逐板块同门核验；市值独立分母未知`);
+  evidence.push(`样本涨跌停：涨停${ztN}家 · 跌停${dtN}家（${dtSrc}）`);
   // ── 涨停池封板质量（硬板/开板回封）—— 只作情绪展示，不进 envCold 降级判据（不放宽/收紧推送闸门）──
   const _bq = boardQualityOf(S.ztDay === todayStr() ? S.ztPool : []);
   if (_bq.hardRate != null) evidence.push(`涨停池封板：硬板${_bq.hard}只 · 开板回封${_bq.weak}只${_bq.missing ? `（${_bq.missing}只缺炸板数据）` : ''} · 硬板率${_bq.hardRate}%`);
@@ -915,8 +921,10 @@ function marketMood() {
   // ── 一句话结论（手机速览页第一屏大字用）：动作词 → 「今天能不能做」 + 一句话真实理由 ──
   // ⛔ 只做展示层翻译，不改 advice 判定逻辑（那是仓位/推送闸门口径，另案处理）。
   const _verdictMap = { '加仓': '今天能做', '减仓': '今天谨慎', '空仓': '今天别做', '观望': '今天观望' };
-  const verdict = _verdictMap[advice] || '今天观望';
-  const why = [mood, upN >= downN ? '涨多跌少' : '跌多涨少', mktFlow != null ? (mktFlow > 0 ? '资金净流入' : mktFlow < 0 ? '资金净流出' : '资金净额为零') : '', '涨停' + ztN + '家'].filter(Boolean).join('，');
+  const verdict = breadthQuality.decisionEligible ? (_verdictMap[advice] || '今天观望') : '市场资料待核验';
+  const why = breadthQuality.decisionEligible
+    ? [mood, `样本涨${upN}/跌${downN}/平${flatN}`, mktFlow != null ? (mktFlow > 0 ? '资金净流入' : mktFlow < 0 ? '资金净流出' : '资金净额为零') : '', '样本涨停' + ztN + '家'].filter(Boolean).join('，')
+    : `未判定，样本涨${upN}/跌${downN}/平${flatN}，${breadthQuality.decisionMissingReason||'覆盖证据不足'}`;
   return {
     usAvg:usAvg===null?null:+usAvg.toFixed(2),cnAvg:cnAvg===null?null:+cnAvg.toFixed(2),mood,
     externalDecisionEligible,externalEvidenceStatus,usAnalysisAvg:null,cnAnalysisAvg:null,temperatureBasis:'domestic-evidence-only',
@@ -1632,8 +1640,11 @@ function computeBreadth() {
   //    也不要用旧快照造一条假的今天。⛔ 判据走 quoteBasis()（与 reviewDataDay 同口径）。
   const _qb = quoteBasis(15 * 60 * 1000);
   if (!_qb.isToday) return null;
-  const {rows:arr,quality:breadthQuality}=require('./src/core/market-breadth').currentMarketRows(S.stocks,Date.now());
-  if (arr.length < 200) return null;
+  const marketPublication=S.marketAcquisition,marketRoster=marketPublication?.listings?.day
+    ?exchangeRoster.forDay(marketPublication.listings.day):null;
+  const {rows:arr,quality:breadthQuality}=require('./src/core/market-breadth').currentMarketRows(S.stocks,Date.now(),{
+    roster:marketRoster,acquisition:marketPublication,snapshotVersion:S.stocksVersion,stockSnapshotAt:S.stocksAt});
+  if (arr.length < 200 || !breadthQuality.decisionEligible) return null;
   const pcts = arr.map(s => +s.pct).sort((a, b) => a - b);
   const avg = +(pcts.reduce((a, c) => a + c, 0) / pcts.length).toFixed(2);
   const med = +pcts[Math.floor(pcts.length / 2)].toFixed(2);
@@ -1649,18 +1660,23 @@ function computeBreadth() {
   }
   const xl = _mean(bk.xl), lg = _mean(bk.l), md = _mean(bk.m), sm = _mean(bk.s), xs = _mean(bk.xs);
   const idx = S.marketBeta[normDate(todayStr())];      // 三个指数平均（旧口径，留作对照物）
+  // A partial set of vendor market-cap fields cannot establish a market-wide
+  // size effect. Keep descriptive group means, but require every roster member.
+  const weightPullEligible=breadthQuality.missingUniverseSymbols===0&&
+    breadthQuality.capitalObserved===breadthQuality.universeSize&&breadthQuality.capitalMissing===0;
   // 「护指数拉权重」：超大市值明显强于小微盘（差 ≥1.5 个百分点）
-  const weightPull = !!(xl != null && xs != null && (xl - xs) >= 1.5);
+  const weightPull = weightPullEligible?!!(xl != null && xs != null && (xl - xs) >= 1.5):null;
   // 「假红盘」：指数翻红，但个股平均是负的、或上涨家数不到一半
   const fakeGreen = !!(Number.isFinite(idx) && idx > 0 && (avg < 0 || upRatio < 45));
   const notes = [];
-  if (fakeGreen) notes.push(`指数${idx > 0 ? '+' : ''}${idx}%看似红盘，但全市场个股平均${avg}%、上涨家数仅${upRatio}% —— 指数是权重撑的，个股体验差`);
-  if (weightPull) notes.push(`超大市值(≥500亿)平均${xl > 0 ? '+' : ''}${xl}% vs 微盘(<20亿)${xs > 0 ? '+' : ''}${xs}%，资金在拉权重`);
+  if (fakeGreen) notes.push(`指数${idx > 0 ? '+' : ''}${idx}%看似红盘，但名册内合格样本平均${avg}%、上涨家数占比仅${upRatio}% —— 指数是权重撑的，个股体验差`);
+  if (weightPull===true) notes.push(`名册内超大市值(≥500亿)平均${xl > 0 ? '+' : ''}${xl}% vs 微盘(<20亿)${xs > 0 ? '+' : ''}${xs}%，资金在拉权重`);
   const b = {
     time: new Date().toLocaleTimeString('zh-CN'), day: _qb.day, at: breadthQuality.oldestQuoteAt, n: arr.length, breadthQuality, upRatioBasis:'up/(up+down); excludes flat',
     avg, med, upRatio, up, down: dn, idx: Number.isFinite(idx) ? idx : null,
-    xl, l: lg, m: md, s: sm, xs, fakeGreen, weightPull,
-    distort: fakeGreen || weightPull, note: notes.join('；')
+    xl, l: lg, m: md, s: sm, xs, fakeGreen, weightPull, weightPullEligible,
+    weightPullStatus:weightPullEligible?'observed-unverified':'unknown-incomplete-roster-capital-fields',
+    distort: fakeGreen || weightPull===true, note: notes.join('；')
   };
   S.breadth[normDate(todayStr())] = b;
   atomicWrite(BREADTH_FILE, JSON.stringify(S.breadth));

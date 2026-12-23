@@ -265,7 +265,9 @@ t=dict(schema=1,day=date,receivedAt=received,sources=sources,securities=members,
  const digest=execFileSync(py,['-I','-B',script,root,'--verify-day',day],{encoding:'utf8'}).trim();
  assert.match(digest,/^[a-f\d]{64}$/);
  const roster=readRoster(root,day);assert.equal(roster.codes.size,5);assert(roster.identity.verifiedMembership);
- assert(!JSON.stringify(roster).includes('floatShares'));
+ assert(roster.boards instanceof Map);assert.deepEqual([...roster.boards],[
+  ['000586','深市主板'],['300001','创业板'],['600000','沪市主板'],['688001','科创板'],['920001','北交所']]);
+ assert(!Object.keys(roster).includes('boards'));assert(!JSON.stringify(roster).includes('floatShares'));
  const {exchangeTurnover}=require('../src/server/exchange-roster');
  const end=Date.parse(day+'T15:15:00+08:00');
  const m={tradeDate:day,code:'000586',availableAt:end,checkedAt:end,scope:'market-close',source:'tencent',
