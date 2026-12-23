@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-18 完整回归 Windows 参数边界
+
+仅在独立候选工作树变更，父提交 `227fb28c72fc5bca05cabc023afaa31af94ea360`（WB-17，仅本地）。[验证证据](docs/validation/workbuddy-p0-full-regression-glob-20261224.json)记录原完整回归把1,829个目标文件展开为74,997字符，Windows在测试前以 `Argument list too long` 退出126。现TAP及其他reporter路径都把 `tests/*.test.js`、`tests/*.test.mjs` 作为字面glob交给Node 22.6+，不再由shell展开；编译器预检、Python桥、并发、单文件超时、日志写入和完整性检查保持原样。
+
+新增参数边界回归修前0/1、修后连同临时完整套件2/2，JS与MJS成功标记均实际回读。`npm run check` 通过；完整Windows Node 22.23.4原生回归真实执行27分钟，唯一结束计划及顶层结果17,782，Node汇总14,069通过、3,653失败、31取消、41跳过。完整性校验以失败摘要拒绝通过，原始TAP哈希和本地保留路径见证据；该结果不是Linux、发布兼容或生产验收。显式失败分类保留 `0700/0600`、`flock`、符号链接、`process.getuid` 等边界，1,272个其他失败尚不得统一归为环境问题。
+
+未改业务生产代码、认证、权限、锁、行情、策略、发布入口或磁盘schema；未合并、未部署、未实发、未交易、未新增费用，原1229项和签收不变。WB-18及其父链尚未推送、没有本批远端checks；回退本批提交恢复WB-17运行器，后续依赖须先逆序回退。继续第①阶段无外部依赖缺口。
+
 ## 2026-12-24 · #1150 WB-17 持久研究缓存目录同步与同字节恢复
 
 仅在独立候选工作树变更，父提交 `0d5ffede5163d41b74d2fc5c5837f77f4a310326`（WB-16，本批开始时仅本地）。[验证证据](docs/validation/workbuddy-p0-persistent-cache-durability-20261224.json)记录 `persistent-research-cache` 首次 `link` 后仍直接对目录 `fsync`，同字节重放及前次目录故障后的恢复又以只读文件句柄同步，Windows均在缓存已发布后返回 `CACHE_PUBLICATION_UNCONFIRMED`。目录步骤现复用 `settings-paths.js syncDirectory`；文件错误不能走该目录兼容边界。

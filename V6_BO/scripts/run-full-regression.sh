@@ -53,13 +53,14 @@ if [[ -z "${V6_MODEL_PYTHON:-}" && -x /opt/pyvenv/bin/python3 ]]; then
   export V6_MODEL_PYTHON=/opt/pyvenv/bin/python3
 fi
 printf 'Node: %s\nNative Python: %s\nML Python: %s\n' "$NODE_BIN" "$NATIVE_PYTHON" "${V6_MODEL_PYTHON:-python3 (may lack scikit-learn)}"
+# Node 22.6+ expands these globs itself. Shell expansion exceeds Windows argv limits.
 if [[ "${V6_TEST_REPORTER:-tap}" == "tap" ]]; then
   started=$(date +%s)
   set +e
-  "$NODE_BIN" "${MODULE_FLAGS[@]}" --test --test-reporter=tap --test-concurrency="${V6_TEST_CONCURRENCY:-6}" --test-timeout=300000 tests/*.test.js tests/*.test.mjs | tee "$TMP_BIN/full.tap"
+  "$NODE_BIN" "${MODULE_FLAGS[@]}" --test --test-reporter=tap --test-concurrency="${V6_TEST_CONCURRENCY:-6}" --test-timeout=300000 "tests/*.test.js" "tests/*.test.mjs" | tee "$TMP_BIN/full.tap"
   pipeline=("${PIPESTATUS[@]}")
   set -e
   "$NODE_BIN" scripts/verify-tap-completeness.js "$TMP_BIN/full.tap" "${pipeline[0]}" "${pipeline[1]}" "$started" "${V6_TEST_CONCURRENCY:-6}"
 else
-  "$NODE_BIN" "${MODULE_FLAGS[@]}" --test --test-reporter="${V6_TEST_REPORTER}" --test-concurrency="${V6_TEST_CONCURRENCY:-6}" --test-timeout=300000 tests/*.test.js tests/*.test.mjs
+  "$NODE_BIN" "${MODULE_FLAGS[@]}" --test --test-reporter="${V6_TEST_REPORTER}" --test-concurrency="${V6_TEST_CONCURRENCY:-6}" --test-timeout=300000 "tests/*.test.js" "tests/*.test.mjs"
 fi

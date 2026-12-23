@@ -1,3 +1,9 @@
+## 2026-12-24 · #1150 WB-18 完整回归 Windows 参数边界
+
+[验证证据](docs/validation/workbuddy-p0-full-regression-glob-20261224.json)。父提交 `227fb28c72fc5bca05cabc023afaa31af94ea360`（WB-17，仅本地），只改完整回归运行器及其测试。原1,829个目标测试文件（1,740 JS、89 MJS）由shell展开为74,997字符，超过Windows 32,767字符上限，修前退出126、空TAP且未执行测试。现两条reporter路径均把两组字面glob交给Node 22.6+自行展开，TypeScript锁定预检、Python入口、超时、tee、退出码和TAP校验不变；新增回归修前0/1、修后定向2/2，并实际证明临时JS及MJS均执行。
+
+完整Windows Node 22.23.4回归已实际结束：唯一结束计划和顶层结果均17,782；Node汇总 tests=17,794、14,069通过、3,653失败、31取消、41跳过，耗时1,620,618.0656ms，runner=1、writer=0。完整性校验因失败摘要明确拒绝通过，不是全绿、Linux或发布兼容证明。原始终端TAP SHA256为 `ccca2e1262c11c84f6f5dda3baad85270d8a65bf62066ddcf3abf38b62670899`，本地保留路径及分类见机器证据。3,684个not ok中2,412个有显式分类，其余1,272个不能未经复核归为环境问题；既有 `1149-state-card-lines` 两项缺 `TianShuAPI` 夹具依赖及TAP临时路径失败仍单列。静态检查通过（433个模块、配置failures=[]）。未推送、未合并、未部署、未签收，原1229项及五类数量不变；继续第①阶段，不提前扩展策略因子。
+
 ## 2026-12-24 · #1150 WB-17 持久研究缓存目录同步与同字节恢复
 
 [验证证据](docs/validation/workbuddy-p0-persistent-cache-durability-20261224.json)。父提交 `0d5ffede5163d41b74d2fc5c5837f77f4a310326`（WB-16，本批开始时仅本地），仅独立候选工作树。缓存首次发布、替换及同字节确认的父目录同步复用既有 `syncDirectory`；同字节恢复在非Windows保持只读，Windows只用可写描述符同步已核验inode，不写、不替换、不重新发布。新增反例证明零写入、零 `link/rename`、字节和inode不变，文件 `EPERM` 实际注入一次并仍公开 `CACHE_PUBLICATION_UNCONFIRMED`，未改生产脱敏。主脚本18项断言通过；工作器8/11、`cache66` 9/11，余下5项均保留为系统 `flock` 前置阻断；账本4/4、重复读取单跑1/1，无锁相邻十五文件151/151、0跳过。其他消费者的符号链接、锁持窗取消及完整HTTP末尾重放缺口均单列，未计通过。schema、哈希、输入边界、文件同步、发布协议、授权、原档保护及 `withAccountLock` 不变。WB-16/WB-17仍未宣称已推送或有CI，准确SHA待Linux完整适用回归；未改签收、部署、通知、交易或费用，继续第①阶段，不提前扩展策略因子。
