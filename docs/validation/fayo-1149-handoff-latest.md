@@ -2,6 +2,14 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-31 离线eager依赖图补齐
+
+- 独立候选PR #1150的WB-31父提交为 `5db83802b3b343a955c7c95d8a1bbfed7c2bd632`（WB-30，仅本地），[唯一新增证据](workbuddy-p0-offline-eager-graph-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 原PRECACHE有116个公开条目，但app.js真实静态相对import闭包有92个模块，其中九项已存在于public/nova却未进入安装缓存；离线单项修前0/1，首先在 `/nova/pool-receipt.mjs` 失败关闭，完整探针继续找齐其余八项而非只修首个报错。
+- 现只补入 `pool-receipt`、`market-batch-timing`、`exchange-turnover`、`reference-index-read`、`fourteen-receipt`、`muse-wiring-batch10`、`muse-wiring-batch12`、`muse-wiring-sensitive` 和 `takeover-04`，清单增至125项；APP_VER、运行时模块和测试断言不变，既有生成器续签CACHE_NAME为 `aaae21b1fac5`。
+- 修后完整依赖图 `missing=[]`，离线单项1/1，缓存与版本平价8/8，独立 `--check` 通过且不写文件；`npm run check`、433个前端模块语法和diff检查通过。完整产品合同为1/2，另一项仍在业务请求前因studio fixture fatal-runtime退出，未计本批通过。
+- 未执行Chromium九视口、真机或真实浏览器离线安装，未重跑完整npm test，不改写WB-18全量失败分母，不宣称Linux、产品入口HTTP或发布兼容通过。未改认证、权限、锁、行情供应商、策略、交易、发布或磁盘schema；未推送、未合并、未部署、未实发、未交易、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
 ## 2026-12-24 · WorkBuddy WB-30 Service Worker内容哈希续签
 
 - 独立候选PR #1150的WB-30父提交为 `2f471335ebca0a196e79811e0dce322316b6e6ba`（WB-29，仅本地），[唯一新增证据](workbuddy-p0-sw-cache-hash-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。

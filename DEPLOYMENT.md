@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-31 离线eager依赖图补齐
+
+仅在独立候选工作树变更，父提交 `5db83802b3b343a955c7c95d8a1bbfed7c2bd632`（WB-30，仅本地）。[验证证据](docs/validation/workbuddy-p0-offline-eager-graph-20261224.json)记录 `app.js` 真实静态相对import闭包共有92个模块，原PRECACHE虽含116个公开条目，仍缺 `pool-receipt`、`market-batch-timing`、`exchange-turnover`、`reference-index-read`、`fourteen-receipt`、三个muse-wiring模块及 `takeover-04` 共九项；离线安装单项修前0/1，首先在 `pool-receipt.mjs` 失败关闭。
+
+现只把九个磁盘真实存在的公共模块补入PRECACHE，条目增至125，运行时模块、APP_VER和测试断言均未改；按既有生成器将CACHE_NAME续签为 `aaae21b1fac5`，独立 `--check` 通过且不写文件。完整依赖图复验 `missing=[]`，离线单项修后1/1，缓存与版本平价联合8/8，`npm run check`、433个前端模块语法和diff检查通过。
+
+完整产品合同修后为1/2：离线项通过，另一项仍在业务请求前因studio fixture `fatal-runtime` 退出，修前已存在且未计入本批通过。未执行Chromium九视口、真机或真实浏览器离线安装，未重跑完整 `npm test`，不改写WB-18汇总，不构成Linux或发布兼容通过。未推送、未合并、未部署、未签收、未实发、未交易、未新增费用，原1229项及五类数量不变。回退本批提交恢复116项清单与旧哈希，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-30 Service Worker内容哈希续签
 
 仅在独立候选工作树变更，父提交 `2f471335ebca0a196e79811e0dce322316b6e6ba`（WB-29，仅本地）。[验证证据](docs/validation/workbuddy-p0-sw-cache-hash-20261224.json)记录 `public/sw.js` 仍嵌入 `47e36c6d505c`，当前APP_VER、worker逻辑、预缓存清单及全部资产按既有算法应为 `220d2191c27b`，修前5项3通过，源检查和CLI --check均失败。

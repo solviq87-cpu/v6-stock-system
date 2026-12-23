@@ -1,0 +1,205 @@
+{
+  "id": "WB-20261224-31",
+  "phase": "①基线与P0修复",
+  "scope": "补齐Service Worker安装清单中缺失的九个真实eager静态依赖，使新安装缓存能够覆盖app.js完整启动模块图；不改运行时代码、APP_VER或测试断言",
+  "baseline": {
+    "head": "5db83802b3b343a955c7c95d8a1bbfed7c2bd632",
+    "headId": "WB-20261224-30",
+    "parent": "2f471335ebca0a196e79811e0dce322316b6e6ba",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "runtime": "v22.23.4",
+    "platform": "win32"
+  },
+  "screening": {
+    "candidateScanZeroEvidence": {
+      "command": "node --test V6_BO/tests/candidate-scan-zero-evidence.test.js",
+      "tests": 6,
+      "pass": 4,
+      "fail": 2,
+      "durationMs": 180.1615,
+      "selectedSignalProbe": {
+        "publicSignals": 1,
+        "hasUserCondition": false,
+        "isPublicDiscovery": true,
+        "quoteCanNotify": true,
+        "appendEvidenceError": "信号证据根目录必须为0700",
+        "observe": false,
+        "viewStatus": "partial",
+        "viewError": "状态未保存，原记录保留",
+        "viewItems": 0
+      },
+      "decision": "未证实公开信号过滤生产缺陷；已选信号和零结果冻结分别被信号证据根目录及研究目录的Windows 0700边界阻断，不为此放宽权限门或修改测试期望"
+    },
+    "browserContractParity": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "decision": "当前提交树已由既有修复连带恢复，不重复形成批次"
+    },
+    "chosen": "fayo-product-contract的新Service Worker安装eager依赖图缺口属于本地确定性P0基线问题，无外部服务或POSIX权限依赖"
+  },
+  "before": {
+    "command": "node --test --test-name-pattern=\"a fresh worker install\" V6_BO/tests/fayo-product-contract.test.js",
+    "tests": 1,
+    "pass": 0,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 151.8784,
+    "firstFailure": "offline startup dependency must be in the installed shell: /nova/pool-receipt.mjs",
+    "fullFile": {
+      "tests": 2,
+      "pass": 0,
+      "fail": 2,
+      "durationMs": 15186.4662,
+      "independentFailure": "every existing product entry serves the independent FAYO application without importing the old frontend：studio fixture在业务请求前以fatal-runtime退出"
+    },
+    "graphProbe": {
+      "precacheEntries": 116,
+      "cachedPaths": 116,
+      "eagerGraph": 92,
+      "missing": [
+        "/nova/pool-receipt.mjs",
+        "/nova/market-batch-timing.mjs",
+        "/nova/exchange-turnover.mjs",
+        "/nova/reference-index-read.mjs",
+        "/nova/fourteen-receipt.mjs",
+        "/nova/muse-wiring-batch10.mjs",
+        "/nova/muse-wiring-batch12.mjs",
+        "/nova/muse-wiring-sensitive.mjs",
+        "/nova/takeover-04.mjs"
+      ]
+    }
+  },
+  "rootCause": {
+    "drift": "app.js的实际静态相对import闭包包含92个模块，其中九个已经存在于public/nova并被eager图引用，却没有进入PRECACHE；原测试在首个缺项pool-receipt.mjs处失败关闭",
+    "risk": "新Service Worker安装即使addAll完成，离线启动仍会在浏览器解析缺失模块时失败，不能可靠展示安全离线门",
+    "decision": "完整遍历同一静态import合同，九项全部补齐后再运行既有哈希生成器；不只修首个报错，不修改运行时模块或放宽测试"
+  },
+  "implementation": {
+    "file": "V6_BO/public/sw.js",
+    "blobBefore": "956d0427267310a828bca7ec34d8a38d71673f8e",
+    "blobAfter": "2ffee3adf796ed93e0bfeebc620ae8a78ba69ae5",
+    "precacheEntriesBefore": 116,
+    "precacheEntriesAfter": 125,
+    "added": [
+      "/nova/takeover-04.mjs",
+      "/nova/pool-receipt.mjs",
+      "/nova/market-batch-timing.mjs",
+      "/nova/exchange-turnover.mjs",
+      "/nova/reference-index-read.mjs",
+      "/nova/muse-wiring-batch10.mjs",
+      "/nova/muse-wiring-batch12.mjs",
+      "/nova/muse-wiring-sensitive.mjs",
+      "/nova/fourteen-receipt.mjs"
+    ],
+    "cacheHashBefore": "220d2191c27b",
+    "cacheHashAfter": "aaae21b1fac5",
+    "generator": "node scripts/sw-cache-version.js --write",
+    "appVerChanged": false,
+    "runtimeAssetsChanged": [],
+    "testChanged": false,
+    "assertionsRemovedOrRelaxed": 0
+  },
+  "verification": {
+    "graphAfter": {
+      "precacheEntries": 125,
+      "cachedPaths": 125,
+      "eagerGraph": 92,
+      "missing": []
+    },
+    "targetedAfter": {
+      "command": "node --test --test-name-pattern=\"a fresh worker install\" V6_BO/tests/fayo-product-contract.test.js",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 271.2796
+    },
+    "adjacentGates": {
+      "command": "node --test V6_BO/tests/sw-cache-version.test.js V6_BO/tests/research-cache-version-parity.test.js",
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 381.3939
+    },
+    "fullProductContractAfter": {
+      "command": "node --test V6_BO/tests/fayo-product-contract.test.js",
+      "tests": 2,
+      "pass": 1,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 14900.0855,
+      "passed": "a fresh worker install caches the complete eager module graph needed to show the offline gate",
+      "remaining": "every existing product entry serves the independent FAYO application without importing the old frontend：studio fixture在业务请求前以fatal-runtime退出；该失败修前已存在，未计入本批通过，也未借本批宣称完成产品入口HTTP验收"
+    },
+    "independentCheck": {
+      "command": "node scripts/sw-cache-version.js --check",
+      "status": "pass",
+      "output": "sw cache hash current: aaae21b1fac5",
+      "writes": false
+    },
+    "repositoryCheck": {
+      "command": "npm run check",
+      "status": "pass",
+      "frontendModules": 433,
+      "integrationGateFailures": []
+    },
+    "syntax": {
+      "swAndFrontendModules": "pass",
+      "gitDiffCheck": "pass"
+    },
+    "coveredBehavior": [
+      "真实install监听器以reload请求安装全部125个公开条目，app.js的92个静态依赖全部位于缓存路径集合",
+      "测试继续读取磁盘上的真实模块并递归检查相对import，不是硬编码白名单或只检查首个缺项",
+      "离线壳仍不包含任何/api/私有数据URL",
+      "缓存名由既有生成器按APP_VER、worker、预缓存清单和全部资产字节续签，独立--check通过且不写文件",
+      "缺资产失败关闭、内容变化改变哈希、官方版本平价及旧版恢复边界保持通过"
+    ],
+    "fullSuite": "未在WB-31后重跑完整npm test；定向及相邻结果不改写WB-18完整Windows失败汇总",
+    "browserGeometryAndRealDevices": "未执行Chromium九视口、真机或真实浏览器离线安装；本批证据为Node VM中的真实worker安装监听、真实磁盘模块图及生成器/CLI合同"
+  },
+  "unchanged": {
+    "generator": {
+      "file": "V6_BO/scripts/sw-cache-version.js",
+      "blobBeforeAndAfter": "75c9ce05301566be00bbb18ab3e1a07783d744b9"
+    },
+    "productContractTest": {
+      "file": "V6_BO/tests/fayo-product-contract.test.js",
+      "blobBeforeAndAfter": "6e4557d7c3a5e8d701f3f44faa07e0f53a3b1bc4"
+    },
+    "appVer": "20261217ao",
+    "runtimeApplicationModules": true,
+    "privateApiPrecacheExclusion": true,
+    "authenticationPermissionsLocksAndSchema": true,
+    "marketProviderStrategyAndTradingRules": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false,
+    "productEntryHttpAccepted": false
+  },
+  "rollback": "回退WB-31独立提交将PRECACHE恢复为116项并把缓存名恢复为220d2191c27b；先逆序回退后续依赖，保留修前0/1、修后1/1、相邻8/8、missing=[]及产品合同仍1/2的真实边界"
+}

@@ -1,3 +1,9 @@
+## 2026-12-24 · #1150 WB-31 离线eager依赖图补齐
+
+[验证证据](docs/validation/workbuddy-p0-offline-eager-graph-20261224.json)。父提交 `5db83802b3b343a955c7c95d8a1bbfed7c2bd632`（WB-30，仅本地）。原PRECACHE有116项，但app.js的92个真实静态依赖仍缺九项，离线安装修前0/1并首先在 `/nova/pool-receipt.mjs` 拒绝。现仅补齐九个真实公共模块至125项，APP_VER、运行时模块和测试未改，既有生成器续签哈希为 `aaae21b1fac5`。
+
+依赖图复验 `missing=[]`，离线单项修后1/1，缓存与版本联合8/8，独立 `--check`、`npm run check` 和433个前端模块语法通过。完整产品合同为1/2，剩余studio fixture启动fatal-runtime在修前已存在，未计本批通过。未执行真实浏览器离线安装、九视口或真机，未重跑完整套件，不改写WB-18全量失败，不宣称Linux或发布兼容。未推送、未合并、未部署、未签收，原1229项和五类数量不变；继续第①阶段下一项无外部阻断的基线/P0缺口。
+
 ## 2026-12-24 · #1150 WB-30 Service Worker内容哈希续签
 
 [验证证据](docs/validation/workbuddy-p0-sw-cache-hash-20261224.json)。父提交 `2f471335ebca0a196e79811e0dce322316b6e6ba`（WB-29，仅本地）。提交树缓存名 `47e36c6d505c` 与当前内容哈希 `220d2191c27b` 漂移，修前5项3通过。现只用既有生成器续签该后缀，APP_VER、预缓存清单、资产及生成器未改。
