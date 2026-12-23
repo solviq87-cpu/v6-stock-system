@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-28 历史会话镜像与总注册表回补
+
+仅在独立候选工作树变更，父提交 `2d55141a0cbffe43807498383d27311969e57164`（WB-27，仅本地）。[验证证据](docs/validation/workbuddy-p0-historical-session-mirror-20261224.json)记录浏览器 `historical-session` 缺少后端交易所边界别名、参考价、整数分/冲突和 `limitKnownAt` 开盘可知门；WB-25新增四组依赖镜像也未纳入总注册表。修前两文件28项25通过，三项失败分别覆盖历史会话漂移、完整同名扫描和phase4精确镜像。
+
+现浏览器与后端 `historical-session` Blob均为 `bbeafc6c…`，包括opposite-side别名归一；总注册表补入 `model-evidence-clock`、`research-context-evidence`、`observed-market-timing`、`a-share-calendar`，后端及四组实现未改。新增真实浏览器模块有效边界、缺时点、冲突、非整数分和收盘时钟反例。修后33/33、0取消、0跳过，`npm run check`、433个前端模块语法和diff检查通过。
+
+未执行Chromium九视口或真机，未重跑完整 `npm test`，不改写WB-18汇总，不构成Linux或发布兼容通过。未改后端策略、认证、权限、锁、行情供应商、交易或schema；未推送、未合并、未部署、未签收、未实发、未新增费用，原1229项及五类数量不变。回退本批提交恢复WB-27镜像与测试，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-27 日历标签显式成熟时钟回补
 
 仅在独立候选工作树变更，父提交 `defc241d6302407ca33da64b2470636f84275ffa`（WB-26，仅本地）。[验证证据](docs/validation/workbuddy-p0-calendar-explicit-clock-20261224.json)记录日历重载用例给 `usableBars` 传入2027-01-05的 `now`，却在 `validNext` 漏传并落回真实2026-12-24，目标2027-01-04尚未成熟；探针分别得到默认 `pending/false` 与显式 `matured/true`，联合修前35项34通过。
