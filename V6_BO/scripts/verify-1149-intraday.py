@@ -823,10 +823,26 @@ def paired_window(result,page,base,token,stamp,read,post_first):
                 break
 
 
-def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,checkpoint=None,skip_lock=False,pool_get=False,mobile_first=False,focus_page=False,nominations=False,tech="601777",paired=False):
-    login=page.request.post(base+'/api/lock/unlock',data={'password':password,'role':'edit','fp':'local-market-verification'})
-    token=login.json()['token']
+def local_edit_session(page,base,password):
+    # Only the disposable verifier knows this password. Never persist its token.
+    if not re.fullmatch(r'http://127[.]0[.]0[.]1:[0-9]+',base):
+        raise ValueError('仅允许隔离本机实例')
+    login=page.request.post(base+'/api/lock/unlock',data={'password':password,'role':'edit','fp':'local-market-verification'},max_redirects=0)
+    try:
+        token=login.json().get('token') if login.ok else None
+        if not isinstance(token,str) or not token:raise ValueError('隔离编辑登录失败')
+        return token
+    finally:
+        login.dispose()
+
+
+def prepare_local_page(page,token):
     page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
+
+
+def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,checkpoint=None,skip_lock=False,pool_get=False,mobile_first=False,focus_page=False,nominations=False,tech="601777",paired=False):
+    token=local_edit_session(page,base,password)
+    renew_at=time.monotonic()+55*60
     page.set_default_timeout(12000)
     def read(url):
         r=page.request.get(base+'/api/'+url,headers={'Authorization':'Bearer '+token},timeout=18000)
@@ -856,6 +872,16 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
         result['errors'][key]=type(err).__name__
     while True:
         if live and session(clock())!=session(start):break
+        # Editor sessions last one hour. Refresh between samples, never replay a POST.
+        if live and time.monotonic()>=renew_at:
+            try:
+                token=local_edit_session(page,base,password)
+            except Exception as exc:
+                issue('session-renewal',exc)
+                break
+            result.setdefault('sessionRenewals',[]).append(clock())
+            renew_at=time.monotonic()+55*60
+            if session(clock())!=session(start):break
         try:
             began=clock()
             before=read('state')
@@ -865,6 +891,7 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
             if not live:
                 assert diag['focusRuntime']['isolated'] is True and before['sessionRole']=='edit'
                 assert not inspect_market(before,diag,clock())
+                prepare_local_page(page,token)
                 page.goto(base+'/nova/index.html#/assets/holdings')
                 page.get_by_role('button',name='锁定一笔仓位',exact=True).first.click()
                 page.locator('form').filter(has_text='快速锁仓').locator('[name=shares]').wait_for()
@@ -1074,6 +1101,7 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
             if not attempted and before.get('marketClock',{}).get('openDay') and before['marketClock'].get('trading') and diag['focusRuntime']['isolated'] is False:
                 attempted=True
                 try:
+                    prepare_local_page(page,token)
                     row=lock_once(page,root,base,'600519')
                     if row:found['FN029']=row
                 except Exception as error:issue('FN029',error)
@@ -1082,7 +1110,7 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
             issue('market',error)
         if len(found)==len(ids) or clock()-start>=seconds*1000 or session(clock())!=session(start):break
         time.sleep(5)
-    if focus_page and session(clock())==session(start):
+    if focus_page and 'session-renewal' not in result['errors'] and session(clock())==session(start):
         for width in (1440,390):
             try:
                 screen=focus_screen(page,base,token,width)

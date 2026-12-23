@@ -7650,7 +7650,7 @@
         "C03": "missing"
       },
       "state": 3,
-      "basis": "触控读取 50 行，44 行缺即时价，桌面后续版范围不完整。保留此前 6 行有效凭证，不跨版凑满。",
+      "basis": "12 月 23 日下午桌面量化 GET 50 行，5 行缺报价、28 行超时。待同批完整双宽即时价。",
       "checks": [
         "C03 missing"
       ],
@@ -7663,7 +7663,8 @@
       "liveContentionProof": "fayo-1149-live-pressure.json",
       "frozenBaseProof": "fayo-1149-frozen-base.json",
       "afternoonProof": "fayo-1149-afternoon-base.json",
-      "focusAfternoonProof": "fayo-1149-focus-afternoon.json"
+      "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
+      "afternoon23Proof": "fayo-1149-pm-20261223.json"
     },
     {
       "id": "FD183",
@@ -7770,11 +7771,12 @@
       "signed": false,
       "reviewProof": "fayo-1149-quant186.json",
       "state": 3,
-      "basis": "14:33 触控真实 POST 50 行缺 50 条即时价。未用初筛价替代，待双端完整同批报价。",
+      "basis": "午后 390 宽三次量化 POST 各 50 行，代码与七项字段同批核对，均缺 50 条即时价。待双宽有效回执。",
       "closingWindowProof": "fayo-1149-closing-window.json",
       "poolOrderProof": "fayo-1149-pool-order.json",
       "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
-      "poolPriceSplitControl": "fayo-1149-pool-price-split.json"
+      "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
+      "afternoon23Proof": "fayo-1149-pm-20261223.json"
     },
     {
       "id": "FD192",
@@ -7884,7 +7886,7 @@
         "C03": "missing"
       },
       "state": 3,
-      "basis": "尾盘竞价池读取两宽均未获完整范围和实际入选行，保留未知。待有真实竞价候选及同批即时价。",
+      "basis": "早盘未留存原始取证。午后 18 条回溯记录不能证明当时竞价 GET 与候选即时价，待真实竞价双宽。",
       "checks": [
         "C03 missing"
       ],
@@ -7895,7 +7897,9 @@
       "liveContentionProof": "fayo-1149-live-pressure.json",
       "frozenBaseProof": "fayo-1149-frozen-base.json",
       "afternoonProof": "fayo-1149-afternoon-base.json",
-      "focusAfternoonProof": "fayo-1149-focus-afternoon.json"
+      "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
+      "afternoon23Proof": "fayo-1149-pm-20261223.json",
+      "reviewWindow": "下一实际交易日 09:15–09:25 采集，开盘后核入选及即时价"
     },
     {
       "id": "FD201",
@@ -7990,12 +7994,14 @@
       "signed": false,
       "reviewProof": "fayo-1149-pool183.json",
       "state": 3,
-      "basis": "桌面原重算超时，14:41 触控返回零行。不能据此验收即时字段，待双端实际入选股。",
+      "basis": "午后竞价 POST 零行或调用异常。待真实竞价窗口核实重算及入选股双宽即时价。",
       "closingWindowProof": "fayo-1149-closing-window.json",
       "poolOrderProof": "fayo-1149-pool-order.json",
       "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
-      "openingRunProof": "fayo-1149-intraday-108.json"
+      "openingRunProof": "fayo-1149-intraday-108.json",
+      "afternoon23Proof": "fayo-1149-pm-20261223.json",
+      "reviewWindow": "下一实际交易日 09:15–09:25 采集，开盘后核入选及即时价"
     },
     {
       "id": "FD210",
@@ -8241,7 +8247,7 @@
         "C03": "missing"
       },
       "state": 3,
-      "basis": "尾盘两宽均未获得盘中强势池完整范围和原生涨速入选行。不能据此判为零命中。",
+      "basis": "7 轮发布均缺全名册原生涨速，强势池未取得有效入选行，不能判零命中。",
       "checks": [
         "C03 missing"
       ],
@@ -8252,7 +8258,8 @@
       "liveContentionProof": "fayo-1149-live-pressure.json",
       "frozenBaseProof": "fayo-1149-frozen-base.json",
       "afternoonProof": "fayo-1149-afternoon-base.json",
-      "focusAfternoonProof": "fayo-1149-focus-afternoon.json"
+      "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
+      "afternoon23Proof": "fayo-1149-pm-20261223.json"
     },
     {
       "id": "FD230",
@@ -10153,11 +10160,12 @@
       "id": "R17",
       "signed": false,
       "state": 3,
-      "basis": "真实两宽可追溯公开策略依据，但本轮公开版本均缺原模型评分。须实测提供逐因子原分的正式信号。",
+      "basis": "下午 215 条公开雷达记录均无原模型评分，待真实带分事件逐因子核验。",
       "externalReviewProof": "fayo-1149-external-review.json",
       "externalEvidence": [],
       "closingWindowProof": "fayo-1149-closing-window.json",
-      "finalHourProof": "fayo-1149-final-hour.json"
+      "finalHourProof": "fayo-1149-final-hour.json",
+      "afternoon23Proof": "fayo-1149-pm-20261223.json"
     },
     {
       "id": "R18",
@@ -10673,7 +10681,7 @@
       "signed": false,
       "reviewProof": "fayo-1149-queue194.json",
       "state": 2,
-      "basis": "10:40、10:50 同名册两轮各5582股，十分钟基础报价有效，均缺涨速，初筛输入不完整。",
+      "basis": "下午 7 批发布各 5583 只满足基础时效，均缺原生涨速。另 2 批仅服务端快照，不代替发布。",
       "turnoverRosterProof": "fayo-1149-turnover-roster.json",
       "historyPrecedenceProof": "fayo-1149-history-precedence.json",
       "openingRunProof": "fayo-1149-intraday-108.json",
@@ -10685,13 +10693,14 @@
       "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
       "focusOrderProof": "fayo-1149-focus-order.json",
       "historyCircuitProof": "fayo-1149-history-circuit.json",
+      "afternoon23Proof": "fayo-1149-pm-20261223.json",
       "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "MD14",
       "signed": false,
       "state": 3,
-      "basis": "连续竞价未见同一东财分页在失败后修复且有新增入版股。全量备用救回不能充当同页增量修复。",
+      "basis": "下午未出现失败分页同页修复并新增入版股的可核证样本。主源 3 轮失败、4 轮熔断未派发。",
       "sharedHistoryProof": [
         "fayo-1149-shared-intake.json",
         "fayo-1149-shared-history.json"
@@ -10715,7 +10724,8 @@
       "pageRepairProof": "fayo-1149-page-repair.json",
       "minuteReplayProof": "fayo-1149-frozen-minutes.json",
       "minuteRestartProof": "fayo-1149-minute-restart.json",
-      "afternoonProof": "fayo-1149-afternoon-base.json"
+      "afternoonProof": "fayo-1149-afternoon-base.json",
+      "afternoon23Proof": "fayo-1149-pm-20261223.json"
     },
     {
       "id": "MD15",
@@ -10724,14 +10734,15 @@
         "补充02"
       ],
       "state": 3,
-      "basis": "14:20 东财真实派发失败，名册 5582 股由备用源补回。14:30 主源未发，净救回保留未知。待主备独立性和使用授权核对。",
+      "basis": "下午 3 轮主源实际失败，备用源各补 5583 只基础报价，4 轮未派发不计净救回。待主备独立性及使用授权核实。",
       "closingWindowProof": "fayo-1149-closing-window.json",
       "finalHourProof": "fayo-1149-final-hour.json",
       "openingRunProof": "fayo-1149-intraday-108.json",
       "publishedAgeProof": "fayo-1149-published-age.json",
       "scanStorageProof": "fayo-1149-scan-storage.json",
       "poolSessionProof": "fayo-1149-pool-session.json",
-      "afternoonProof": "fayo-1149-afternoon-base.json"
+      "afternoonProof": "fayo-1149-afternoon-base.json",
+      "afternoon23Proof": "fayo-1149-pm-20261223.json"
     },
     {
       "id": "MD16",
@@ -12313,7 +12324,7 @@
       "id": "MD36",
       "signed": false,
       "state": 1,
-      "basis": "本次 2 个尾盘发布版实测公开提名轮转，逐股留首份合时收件。合时报价不等于来源事件，有快于 5 秒的实收对及重复原钟。待原始事件至首份有效报价完整对齐。",
+      "basis": "104 个重叠窗口内腾讯最长相邻实收 9822 毫秒，存在重复源时钟，双宽检测页超时，待完整验证。",
       "proof": "fayo-1149-history-circuit.json",
       "closingWindowProof": "fayo-1149-closing-window.json",
       "finalHourProof": "fayo-1149-final-hour.json",
@@ -12325,6 +12336,7 @@
       "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
       "focusOrderProof": "fayo-1149-focus-order.json",
       "historyCircuitProof": "fayo-1149-history-circuit.json",
+      "afternoon23Proof": "fayo-1149-pm-20261223.json",
       "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
     },
     {

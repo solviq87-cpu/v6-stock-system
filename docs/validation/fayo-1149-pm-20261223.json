@@ -1,0 +1,654 @@
+{
+  "source": {
+    "commit": "6221c2e2f606580e30f9cd27d66939187ba5688a",
+    "day": "2026-12-23",
+    "window": "pm",
+    "serviceStart": 1798004102340,
+    "validationStart": "2026-12-23T13:00:00+08:00"
+  },
+  "session": [
+    "2026-12-23",
+    "afternoon-continuous-window"
+  ],
+  "live": true,
+  "physicalDevice": false,
+  "start": 1798004107647,
+  "end": 1798009018243,
+  "errors": {
+    "nomination-390": "TimeoutError",
+    "market": "ValueError",
+    "C12-1440": "TimeoutError",
+    "C12-390": "TimeoutError"
+  },
+  "reportSHA256": "0400090bc256cb314f0d55d34a2d15991aadc77ce254b2d2a19f7356b8d41744",
+  "rawIndexSHA256": "01868d1db45e8aecbe623fae511b2c9f67169c1d5eafa83000eaa386b60f70e6",
+  "journalFiles": 1057,
+  "rosterSHA256": "cf99574f919a2cd17dbc7e57e4ea6982a0436f98225f230891a586458b63754d",
+  "prior": {
+    "files": 2127,
+    "sha256": "bfb8ef1f186e5bf3df94e54c7633673f84c1f9ebe883cfcc8841ceb7c10dadeb",
+    "scope": "prior-session-cache-only",
+    "liveQuote": false
+  },
+  "scans": [
+    {
+      "startedAt": 1798004105883,
+      "publishedAt": 1798004145932,
+      "stockSnapshotAt": 1798004145712,
+      "snapshotVersion": "39d84b4fe953f9af3726e7d54f8708683b682fcf712923195fe00ba8bedcbfb4",
+      "rosterSha256": "cf99574f919a2cd17dbc7e57e4ea6982a0436f98225f230891a586458b63754d",
+      "snapshotFileSHA256": "44d3c85fc3392bff96949075d4601d8ff98dde22362eaa59eb583ff419e97d1e",
+      "rosterQuality": {
+        "outside": 0,
+        "duplicate": 0,
+        "absent": 0,
+        "conflict": 0,
+        "beforeReceipt": 346,
+        "afterReceipt": 3228,
+        "unclassified": 0,
+        "unknown": 0,
+        "incomplete": 0,
+        "usableTime": 2009
+      },
+      "baseInputs": {
+        "sameRound": 5583,
+        "complete": 0,
+        "missingSpeed": 5583
+      },
+      "base10m": {
+        "expected": 5583,
+        "checkedAt": 1798004145932,
+        "maxAgeMs": 600000,
+        "eligible": 5583,
+        "expired": 0,
+        "unverified": 0,
+        "missingPct": 0,
+        "priorReceipt": 0,
+        "primaryEligible": 0,
+        "backupRecovered": 5583
+      },
+      "sourceCounts": {
+        "tencent": 5583
+      },
+      "sourceComparison": {
+        "outcome": "failed",
+        "durationMs": 7260,
+        "returned": 0,
+        "absent": 5583,
+        "outside": 0,
+        "primaryFresh": 0,
+        "primaryUnusable": 0,
+        "backupRescued": 2009,
+        "duplicatePrimary": 0,
+        "conflicts": 0,
+        "outsidePublished": 0,
+        "backupPublished": 2009,
+        "primaryPublished": 0
+      },
+      "replay": {
+        "expired": 3574,
+        "screened": 5583,
+        "recent": 2009,
+        "revoked": 0,
+        "expiredGranted": 0
+      }
+    },
+    {
+      "startedAt": 1798004400004,
+      "publishedAt": 1798004440662,
+      "stockSnapshotAt": 1798004440545,
+      "snapshotVersion": "e6aa0c9426d15dd195bdbce5da92166a52e64eb4aa0fab8b0ed81322bbe7c4f7",
+      "rosterSha256": "cf99574f919a2cd17dbc7e57e4ea6982a0436f98225f230891a586458b63754d",
+      "snapshotFileSHA256": "2c67b060c416a4363c7c6cdf168ebffcf82f50488773f1761b08db52677c2766",
+      "rosterQuality": {
+        "outside": 0,
+        "duplicate": 0,
+        "absent": 0,
+        "conflict": 0,
+        "beforeReceipt": 341,
+        "afterReceipt": 4005,
+        "unclassified": 0,
+        "unknown": 0,
+        "incomplete": 0,
+        "usableTime": 1237
+      },
+      "baseInputs": {
+        "sameRound": 5583,
+        "complete": 0,
+        "missingSpeed": 5583
+      },
+      "base10m": {
+        "expected": 5583,
+        "checkedAt": 1798004440662,
+        "maxAgeMs": 600000,
+        "eligible": 5583,
+        "expired": 0,
+        "unverified": 0,
+        "missingPct": 0,
+        "priorReceipt": 0,
+        "primaryEligible": null,
+        "backupRecovered": null
+      },
+      "sourceCounts": {
+        "tencent": 5583
+      },
+      "primarySkipped": "transport-circuit",
+      "replay": {
+        "expired": 4346,
+        "screened": 5583,
+        "recent": 1237,
+        "revoked": 0,
+        "expiredGranted": 0
+      }
+    },
+    {
+      "startedAt": 1798005000048,
+      "publishedAt": 1798005031148,
+      "stockSnapshotAt": 1798005030870,
+      "snapshotVersion": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+      "rosterSha256": "cf99574f919a2cd17dbc7e57e4ea6982a0436f98225f230891a586458b63754d",
+      "snapshotFileSHA256": "52fedd2d81c68d52bdbcb5c6b0933b4824c4a9f1ec2954689dc7fe5820467964",
+      "rosterQuality": {
+        "outside": 0,
+        "duplicate": 0,
+        "absent": 0,
+        "conflict": 0,
+        "beforeReceipt": 469,
+        "afterReceipt": 3371,
+        "unclassified": 0,
+        "unknown": 0,
+        "incomplete": 0,
+        "usableTime": 1743
+      },
+      "baseInputs": {
+        "sameRound": 5583,
+        "complete": 0,
+        "missingSpeed": 5583
+      },
+      "base10m": {
+        "expected": 5583,
+        "checkedAt": 1798005031148,
+        "maxAgeMs": 600000,
+        "eligible": 5583,
+        "expired": 0,
+        "unverified": 0,
+        "missingPct": 0,
+        "priorReceipt": 0,
+        "primaryEligible": null,
+        "backupRecovered": null
+      },
+      "sourceCounts": {
+        "tencent": 5583
+      },
+      "primarySkipped": "transport-circuit",
+      "replay": {
+        "expired": 3840,
+        "screened": 5583,
+        "recent": 1743,
+        "revoked": 173,
+        "expiredGranted": 0
+      }
+    },
+    {
+      "startedAt": 1798005600065,
+      "publishedAt": 1798005623895,
+      "stockSnapshotAt": 1798005623819,
+      "snapshotVersion": "b6413fab4c2f48361c2e31d8bdc8c1eb29d158d8e9938a3708bf08b1fa03b66a",
+      "rosterSha256": "cf99574f919a2cd17dbc7e57e4ea6982a0436f98225f230891a586458b63754d",
+      "snapshotFileSHA256": "741853d91985e1226f3e685b020baaba6c60395804d9e15d8263c1662e358582",
+      "rosterQuality": {
+        "outside": 0,
+        "duplicate": 0,
+        "absent": 0,
+        "conflict": 0,
+        "beforeReceipt": 406,
+        "afterReceipt": 3536,
+        "unclassified": 0,
+        "unknown": 0,
+        "incomplete": 0,
+        "usableTime": 1641
+      },
+      "baseInputs": {
+        "sameRound": 5583,
+        "complete": 0,
+        "missingSpeed": 5583
+      },
+      "base10m": {
+        "expected": 5583,
+        "checkedAt": 1798005623895,
+        "maxAgeMs": 600000,
+        "eligible": 5583,
+        "expired": 0,
+        "unverified": 0,
+        "missingPct": 0,
+        "priorReceipt": 0,
+        "primaryEligible": null,
+        "backupRecovered": null
+      },
+      "sourceCounts": {
+        "tencent": 5583
+      },
+      "primarySkipped": "transport-circuit",
+      "replay": {
+        "expired": 3942,
+        "screened": 5583,
+        "recent": 1641,
+        "revoked": 0,
+        "expiredGranted": 0
+      }
+    },
+    {
+      "startedAt": 1798006200054,
+      "publishedAt": 1798006265616,
+      "stockSnapshotAt": 1798006265542,
+      "snapshotVersion": "89c4b524a4d21954551b08684969a90fd09064b6ed122bb6a392ef0ec3229fac",
+      "rosterSha256": "cf99574f919a2cd17dbc7e57e4ea6982a0436f98225f230891a586458b63754d",
+      "snapshotFileSHA256": "9417adad4cadf67d5e3ad9978bfad14e474aca942ce3f731270fc58e9323798f",
+      "rosterQuality": {
+        "outside": 0,
+        "duplicate": 0,
+        "absent": 0,
+        "conflict": 0,
+        "beforeReceipt": 290,
+        "afterReceipt": 4540,
+        "unclassified": 0,
+        "unknown": 0,
+        "incomplete": 0,
+        "usableTime": 753
+      },
+      "baseInputs": {
+        "sameRound": 5583,
+        "complete": 0,
+        "missingSpeed": 5583
+      },
+      "base10m": {
+        "expected": 5583,
+        "checkedAt": 1798006265616,
+        "maxAgeMs": 600000,
+        "eligible": 5583,
+        "expired": 0,
+        "unverified": 0,
+        "missingPct": 0,
+        "priorReceipt": 0,
+        "primaryEligible": 0,
+        "backupRecovered": 5583
+      },
+      "sourceCounts": {
+        "tencent": 5583
+      },
+      "sourceComparison": {
+        "outcome": "failed",
+        "durationMs": 1748,
+        "returned": 0,
+        "absent": 5583,
+        "outside": 0,
+        "primaryFresh": 0,
+        "primaryUnusable": 0,
+        "backupRescued": 753,
+        "duplicatePrimary": 0,
+        "conflicts": 0,
+        "outsidePublished": 0,
+        "backupPublished": 753,
+        "primaryPublished": 0
+      },
+      "replay": {
+        "expired": 4830,
+        "screened": 5583,
+        "recent": 753,
+        "revoked": 0,
+        "expiredGranted": 0
+      }
+    },
+    {
+      "startedAt": 1798006800053,
+      "publishedAt": 1798006831752,
+      "stockSnapshotAt": 1798006831580,
+      "snapshotVersion": "667cb113502f278f5b83b4aedf833aa2634a429d984c437f1d59c0a6fb06711c",
+      "rosterSha256": "cf99574f919a2cd17dbc7e57e4ea6982a0436f98225f230891a586458b63754d",
+      "snapshotFileSHA256": "8e51c8c17a5e59bc5449dd576cb5464a0865abcdc623b2f1852405d332c775fe",
+      "rosterQuality": {
+        "outside": 0,
+        "duplicate": 0,
+        "absent": 0,
+        "conflict": 0,
+        "beforeReceipt": 229,
+        "afterReceipt": 2901,
+        "unclassified": 0,
+        "unknown": 0,
+        "incomplete": 0,
+        "usableTime": 2453
+      },
+      "baseInputs": {
+        "sameRound": 5583,
+        "complete": 0,
+        "missingSpeed": 5583
+      },
+      "base10m": {
+        "expected": 5583,
+        "checkedAt": 1798006831752,
+        "maxAgeMs": 600000,
+        "eligible": 5583,
+        "expired": 0,
+        "unverified": 0,
+        "missingPct": 0,
+        "priorReceipt": 0,
+        "primaryEligible": 0,
+        "backupRecovered": 5583
+      },
+      "sourceCounts": {
+        "tencent": 5583
+      },
+      "sourceComparison": {
+        "outcome": "failed",
+        "durationMs": 4561,
+        "returned": 0,
+        "absent": 5583,
+        "outside": 0,
+        "primaryFresh": 0,
+        "primaryUnusable": 0,
+        "backupRescued": 2453,
+        "duplicatePrimary": 0,
+        "conflicts": 0,
+        "outsidePublished": 0,
+        "backupPublished": 2453,
+        "primaryPublished": 0
+      },
+      "replay": {
+        "expired": 3130,
+        "screened": 5583,
+        "recent": 2453,
+        "revoked": 0,
+        "expiredGranted": 0
+      }
+    },
+    {
+      "startedAt": 1798007400831,
+      "publishedAt": 1798007435290,
+      "stockSnapshotAt": 1798007435065,
+      "snapshotVersion": "8a5dde121c45077f97149f2445b23ee09962bf4f22ca105e4d5a6e9b023bab9f",
+      "rosterSha256": "cf99574f919a2cd17dbc7e57e4ea6982a0436f98225f230891a586458b63754d",
+      "snapshotFileSHA256": "77dc44c3b70a0c22a388f76302848e3ae5387b31fe429b7e51987cfed6fe455a",
+      "rosterQuality": {
+        "outside": 0,
+        "duplicate": 0,
+        "absent": 0,
+        "conflict": 0,
+        "beforeReceipt": 221,
+        "afterReceipt": 3221,
+        "unclassified": 0,
+        "unknown": 0,
+        "incomplete": 0,
+        "usableTime": 2141
+      },
+      "baseInputs": {
+        "sameRound": 5583,
+        "complete": 0,
+        "missingSpeed": 5583
+      },
+      "base10m": {
+        "expected": 5583,
+        "checkedAt": 1798007435290,
+        "maxAgeMs": 600000,
+        "eligible": 5583,
+        "expired": 0,
+        "unverified": 0,
+        "missingPct": 0,
+        "priorReceipt": 0,
+        "primaryEligible": null,
+        "backupRecovered": null
+      },
+      "sourceCounts": {
+        "tencent": 5583
+      },
+      "primarySkipped": "transport-circuit",
+      "replay": {
+        "expired": 3442,
+        "screened": 5583,
+        "recent": 2141,
+        "revoked": 0,
+        "expiredGranted": 0
+      }
+    }
+  ],
+  "screenWidths": [
+    1440,
+    390
+  ],
+  "screensHash": "222d12c7fab392ec0709c9593a3c23c313297154843df17bcddaf9fca837287e",
+  "poolGaps": {
+    "FD182": [
+      {
+        "width": 1440,
+        "at": 1798004445404,
+        "version": "e6aa0c9426d15dd195bdbce5da92166a52e64eb4aa0fab8b0ed81322bbe7c4f7",
+        "reason": "empty-or-unavailable",
+        "rows": 0,
+        "status": "computing",
+        "completeForScope": false
+      },
+      {
+        "width": 1440,
+        "at": 1798005636751,
+        "version": "b6413fab4c2f48361c2e31d8bdc8c1eb29d158d8e9938a3708bf08b1fa03b66a",
+        "reason": "empty-or-unavailable",
+        "rows": 0,
+        "status": "computing",
+        "completeForScope": false
+      },
+      {
+        "width": 1440,
+        "at": 1798006842529,
+        "version": "667cb113502f278f5b83b4aedf833aa2634a429d984c437f1d59c0a6fb06711c",
+        "reason": "unverified",
+        "missing": 5,
+        "rows": 50,
+        "expired": 28,
+        "differentVersion": 0
+      }
+    ],
+    "FD200": [
+      {
+        "width": 1440,
+        "at": 1798004448387,
+        "version": "e6aa0c9426d15dd195bdbce5da92166a52e64eb4aa0fab8b0ed81322bbe7c4f7",
+        "reason": "empty-or-unavailable",
+        "rows": 0,
+        "completeForScope": false
+      },
+      {
+        "width": 1440,
+        "at": 1798005640588,
+        "version": "b6413fab4c2f48361c2e31d8bdc8c1eb29d158d8e9938a3708bf08b1fa03b66a",
+        "reason": "empty-or-unavailable",
+        "rows": 0,
+        "completeForScope": false
+      },
+      {
+        "width": 1440,
+        "at": 1798006847159,
+        "version": "667cb113502f278f5b83b4aedf833aa2634a429d984c437f1d59c0a6fb06711c",
+        "reason": "empty-or-unavailable",
+        "rows": 0,
+        "completeForScope": false
+      }
+    ],
+    "FD229": [
+      {
+        "width": 1440,
+        "at": 1798004451137,
+        "version": "e6aa0c9426d15dd195bdbce5da92166a52e64eb4aa0fab8b0ed81322bbe7c4f7",
+        "reason": "empty-or-unavailable",
+        "rows": 0,
+        "status": "unavailable",
+        "completeForScope": false
+      }
+    ]
+  },
+  "postGaps": {
+    "FD191": [
+      {
+        "width": 390,
+        "at": 1798004154239,
+        "version": "39d84b4fe953f9af3726e7d54f8708683b682fcf712923195fe00ba8bedcbfb4",
+        "reason": "empty-or-unavailable",
+        "rows": 0,
+        "status": "computing",
+        "completeForScope": false
+      },
+      {
+        "width": 1440,
+        "at": 1798004453906,
+        "version": "e6aa0c9426d15dd195bdbce5da92166a52e64eb4aa0fab8b0ed81322bbe7c4f7",
+        "reason": "empty-or-unavailable",
+        "rows": 0,
+        "status": "computing",
+        "completeForScope": false
+      },
+      {
+        "width": 390,
+        "at": 1798005049402,
+        "version": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+        "screenRows": 50,
+        "reason": "unverified",
+        "missing": 50,
+        "rows": 50,
+        "expired": 0,
+        "differentVersion": 0,
+        "post": {
+          "sameBatch": true,
+          "sameCodes": true,
+          "fieldComparisons": {
+            "boardFallback": true,
+            "marketFrozen": true,
+            "freezeUnavailable": true,
+            "snapshotRetained": true,
+            "count": true,
+            "note": true,
+            "snapshotDay": true
+          },
+          "bodySha256": "21c7da3cafc1af94218f46512e98042f5ebc2876edafaf1e6dbe47affa15c271"
+        }
+      },
+      {
+        "width": 390,
+        "at": 1798006286350,
+        "version": "89c4b524a4d21954551b08684969a90fd09064b6ed122bb6a392ef0ec3229fac",
+        "screenRows": 50,
+        "reason": "unverified",
+        "missing": 50,
+        "rows": 50,
+        "expired": 0,
+        "differentVersion": 0,
+        "post": {
+          "sameBatch": true,
+          "sameCodes": true,
+          "fieldComparisons": {
+            "boardFallback": true,
+            "marketFrozen": true,
+            "freezeUnavailable": true,
+            "snapshotRetained": true,
+            "count": true,
+            "note": true,
+            "snapshotDay": true
+          },
+          "bodySha256": "5879db2d479f7c85868a6ad0ad73c6d682e59653668d2d0bbfb4cbd8ce288fcc"
+        }
+      },
+      {
+        "width": 390,
+        "at": 1798007450428,
+        "version": "8a5dde121c45077f97149f2445b23ee09962bf4f22ca105e4d5a6e9b023bab9f",
+        "screenRows": 50,
+        "reason": "unverified",
+        "missing": 50,
+        "rows": 50,
+        "expired": 0,
+        "differentVersion": 0,
+        "post": {
+          "sameBatch": true,
+          "sameCodes": true,
+          "fieldComparisons": {
+            "boardFallback": true,
+            "marketFrozen": true,
+            "freezeUnavailable": true,
+            "snapshotRetained": true,
+            "count": true,
+            "note": true,
+            "snapshotDay": true
+          },
+          "bodySha256": "936ec23f1d91caa87364a2721351bc16e28a261c6aefd1d082ca657dfac6a4bd"
+        }
+      }
+    ],
+    "FD209": [
+      {
+        "width": 390,
+        "at": 1798004160361,
+        "version": "39d84b4fe953f9af3726e7d54f8708683b682fcf712923195fe00ba8bedcbfb4",
+        "reason": "empty-or-unavailable",
+        "rows": 0,
+        "completeForScope": false
+      },
+      {
+        "width": 390,
+        "at": 1798004162986,
+        "version": "39d84b4fe953f9af3726e7d54f8708683b682fcf712923195fe00ba8bedcbfb4",
+        "error": "Error"
+      }
+    ]
+  },
+  "radar": {
+    "count": 215,
+    "scored": 0,
+    "digest": "d8c1cba32a8fb25282b9eefee9818a9a620bbdc345cb39ab82db5f3ae3c62e76"
+  },
+  "focus": {
+    "samples": 104,
+    "maxReceivedGapMs": 9822,
+    "maxRepeatedInSample": 121
+  },
+  "auction": {
+    "retrospective": 18,
+    "firstKnownAt": 1798004117466,
+    "amProof": false
+  },
+  "snapshotOnly": {
+    "scans": [
+      {
+        "at": 1798008032439,
+        "sha256": "46ffb2243fae140fb2c9cc01b435931ff2277f629bb1c899469479f40d4e8632",
+        "version": "64e1b364388538ff102e067b8c0ad96a468825bc5600e90b9a791eb4dce4bd27",
+        "rows": 5583,
+        "baseAtSnapshot": 5583,
+        "missingSpeed": 5583
+      },
+      {
+        "at": 1798008632045,
+        "sha256": "85baa4683e6fbb8515a7f74fa4a2c561bec9b8ce91162a50950059d2bd8bd9d4",
+        "version": "f948813878469d951b817141930f74f13dfc14ab5f6caaac53a4f66170d91aa3",
+        "rows": 5583,
+        "baseAtSnapshot": 5583,
+        "missingSpeed": 5583
+      }
+    ],
+    "phase": "snapshot-only",
+    "publicationVerified": false,
+    "pageVerified": false
+  },
+  "isolatedLoginCheck": {
+    "isolated": true,
+    "distinctLogins": 2,
+    "stateReads": 2,
+    "realSessionExpiryObserved": false
+  },
+  "unverified": [
+    "FD182",
+    "FD191",
+    "FD200",
+    "FD209",
+    "FD229",
+    "MD14",
+    "MD36",
+    "R17"
+  ]
+}

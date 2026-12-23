@@ -3,11 +3,42 @@ import datetime as dt
 import runpy
 from pathlib import Path
 import unittest
+from unittest.mock import Mock,patch
 
 m=runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/verify-1149-intraday.py'))
 day='2026-12-21'
 def at(hour):
     return int(dt.datetime.fromisoformat(day+'T'+hour+'+08:00').timestamp()*1000)
+
+
+class SessionRenewal(unittest.TestCase):
+    def test_new_session_on_long_observation_without_repeating_writes(self):
+        page=Mock()
+        login=page.request.post
+        login.side_effect=[Mock(ok=True,**{'json.return_value':{'token':t}}) for t in ('first','second')]
+        page.request.get.return_value.json.return_value={'locked':True}
+        with patch.object(m['time'],'monotonic',side_effect=[0,3300,3300]),patch.dict(m['collect'].__globals__,clock=lambda:at('10:13')):
+            r=m['collect'](page,None,'http://127.0.0.1:8123','local',True,0,skip_lock=True)
+        self.assertEqual(r['sessionRenewals'],[at('10:13')])
+        self.assertEqual(page.request.get.call_args.kwargs['headers']['Authorization'],'Bearer second')
+        self.assertEqual(login.call_count,2)
+        self.assertTrue(all(c.args[0].endswith('/api/lock/unlock') and c.kwargs['max_redirects']==0 for c in login.call_args_list))
+        self.assertNotIn('second',str(r))
+
+    def test_denied_renewal_stops_without_read_or_recompute(self):
+        page=Mock()
+        page.request.post.side_effect=[Mock(ok=True,**{'json.return_value':{'token':'first'}}),Mock(ok=False)]
+        with patch.object(m['time'],'monotonic',side_effect=[0,3300]),patch.dict(m['collect'].__globals__,clock=lambda:at('10:13')):
+            r=m['collect'](page,None,'http://127.0.0.1:8123','local',True,60,focus_page=True)
+        self.assertEqual(r['errors'],{'session-renewal':'ValueError'})
+        self.assertEqual(r['evidence'],{})
+        page.request.get.assert_not_called()
+
+    def test_remote_endpoint_never_receives_local_credentials(self):
+        page=Mock()
+        with self.assertRaises(ValueError):
+            m['local_edit_session'](page,'http://127.0.0.1:88@example.org','local')
+        page.request.post.assert_not_called()
 
 
 class SessionEvidence(unittest.TestCase):

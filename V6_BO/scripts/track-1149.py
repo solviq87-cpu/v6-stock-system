@@ -7006,6 +7006,31 @@ def build():
     for entry in result:
         if entry['id']=='FD104':
             entry.update(livePositionProof=position_file,basis=receipt('signoff-110')[1]['items'][0]['finding'])
+    pm_file,pm23=receipt('pm-20261223')
+    scans23=pm23['scans']
+    require(hashlib.sha256((DOCS/pm_file).read_bytes()).hexdigest()=='f758ac47d2782b252fa6d8ad30bb63485c72ece7772c0b2baa6f0ae6acdf8ddf'
+            and pm23['live'] and pm23['session']==['2026-12-23','afternoon-continuous-window']
+            and len(scans23)==7 and len({s['snapshotVersion'] for s in scans23})==7
+            and all(s['rosterSha256']==pm23['rosterSHA256'] and s['base10m']['eligible']==s['replay']['screened']==5583
+                    and s['baseInputs']['missingSpeed']==5583 and not s['replay']['expiredGranted'] for s in scans23)
+            and not pm23['snapshotOnly']['pageVerified'] and not pm23['auction']['amProof'],
+            '午后实测、服务端留档与竞价边界不符')
+    notes23={
+        'FD182':'12 月 23 日下午桌面量化 GET 50 行，5 行缺报价、28 行超时。待同批完整双宽即时价。',
+        'FD191':'午后 390 宽三次量化 POST 各 50 行，代码与七项字段同批核对，均缺 50 条即时价。待双宽有效回执。',
+        'FD200':'早盘未留存原始取证。午后 18 条回溯记录不能证明当时竞价 GET 与候选即时价，待真实竞价双宽。',
+        'FD209':'午后竞价 POST 零行或调用异常。待真实竞价窗口核实重算及入选股双宽即时价。',
+        'FD229':'7 轮发布均缺全名册原生涨速，强势池未取得有效入选行，不能判零命中。',
+        'R17':'下午 215 条公开雷达记录均无原模型评分，待真实带分事件逐因子核验。',
+        'MD14':'下午未出现失败分页同页修复并新增入版股的可核证样本。主源 3 轮失败、4 轮熔断未派发。',
+        'MD15':'下午 3 轮主源实际失败，备用源各补 5583 只基础报价，4 轮未派发不计净救回。待主备独立性及使用授权核实。',
+        'MD13':'下午 7 批发布各 5583 只满足基础时效，均缺原生涨速。另 2 批仅服务端快照，不代替发布。',
+        'MD36':'104 个重叠窗口内腾讯最长相邻实收 9822 毫秒，存在重复源时钟，双宽检测页超时，待完整验证。'}
+    for entry in result:
+        if entry['id'] in notes23:
+            entry.update(afternoon23Proof=pm_file,basis=notes23[entry['id']])
+            if entry['id'] in ('FD200','FD209'):
+                entry['reviewWindow']='下一实际交易日 09:15–09:25 采集，开盘后核入选及即时价'
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {
