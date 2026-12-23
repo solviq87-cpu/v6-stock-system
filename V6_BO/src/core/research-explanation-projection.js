@@ -12,6 +12,8 @@ const {evaluateSectorCohortRps}=require('../strategy/sector-cohort-rps');
 const {evaluateDailySectorStrength}=require('../strategy/daily-sector-strength');
 const {historicalSecurityState}=require('../strategy/historical-session');
 const {ohlcVolatilityResearch}=require('./ohlc-volatility-research');
+const {featureObservation}=require('../strategy/public-factor-features');
+const {readResearchCalendar}=require('./research-calendar-source');
 const {validateUniverseHistory,universeObservation}=require('./historical-universe');
 const {researchInstant}=require('./observed-market-timing');
 const {aShareCalendarDate}=require('./a-share-calendar');
@@ -29,6 +31,23 @@ function projectCloseSequenceResearch(sequence,upstreamReason){
  return {...projected,status,seriesProjection:'descriptive-close-path-only',
   positiveRunSemantics:'close-to-close-only-not-bullish-candles',forwardLabelsIncluded:false,
   researchOnly:true,canTrain:false,canTrade:false,canNotify:false};
+}
+function projectPublicFactorResearch(stock,symbol,date,timestamp){
+ const candidate=stock?.factorHistory;
+ const factorHistory=candidate&&typeof candidate==='object'&&!Array.isArray(candidate)?candidate:null;
+ // Do not infer sessions from either raw or adjusted bars. Only an explicit
+ // research calendar known at the shared cutoff can certify the 21 sessions.
+ const calendar=factorHistory?readResearchCalendar({symbol,asOf:timestamp}):
+  {status:'not-requested',reason:'未提供独立factorHistory',tradeDates:[],metadata:{}};
+ const observation=featureObservation({symbol,bars:factorHistory?.bars},{
+  asOf:date,observedAt:timestamp,tradingDates:calendar.status==='available'?calendar.tradeDates:[],
+  metadata:factorHistory?.metadataByDate?.[date]??factorHistory?.metadata,parentEvidence:factorHistory});
+ return {...observation,factorHistoryProvided:factorHistory!==null,
+  factorInput:'stock.factorHistory-only',executionPriceInput:'not-used',decisionEvidenceAsOf:timestamp,
+  researchCalendarStatus:calendar.status,researchCalendarReason:calendar.reason??null,
+  researchCalendarSha256:calendar.metadata?.sha256??null,
+  researchCalendarKnowledgeAvailableAt:calendar.metadata?.knowledgeAvailableAt??null,
+  researchOnly:true,canTrain:false,canTrade:false,canNotify:false,productionWeightsChanged:false,autoPromotion:false};
 }
 function historicalExplanations(history,{market={},announcements=[]}={}){
  if(!Array.isArray(announcements)||announcements.length>500)throw Error('上市公司公告研究输入数量无效');
@@ -134,6 +153,7 @@ function historicalExplanations(history,{market={},announcements=[]}={}){
    sectorRotationResearch:item.sectorRotationResearch??{status:'not-evaluated',canTrade:false,canNotify:false},
    volatilityResearch:{...volatility,seriesProjection:'estimates-and-path-risk-only'},
    sequenceResearch:projectCloseSequenceResearch(sequenceResearch,volatility.reason),
+   publicFactorResearch:projectPublicFactorResearch(sourceStock,item.symbol,date,timestamp),
    sectorCohortRps:cohortEvidence,
    ...(dailySector?{dailySectorStrength:dailySector.bySymbol?.[item.symbol]||[]}:{}),
    whyUp:{...baselineRationale.whyUp,possibleContributors:[

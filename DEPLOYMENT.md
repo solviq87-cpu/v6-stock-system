@@ -1,3 +1,13 @@
+## 2026-12-24 · #1150 WB-13 公开因子真实消费者与执行隔离
+
+仅在 `workbuddy/fayo-lineage-coverage-20261223` 独立候选分支变更，父提交 `4e4fd0df33142cdb2be4a1ef2376f1e3e70a4939`。[验证证据](docs/validation/workbuddy-public-factor-consumer-20261224.json)记录既有 `featureObservation` 的 CORD20、VSUMD20、WVMA20 和 Amihud 四因子进入 `historicalExplanations → complete-workbench`。只读独立 `stock.factorHistory` 和共享 `decisionAt` 下已知的显式研究日历；原 `stock.bars` 继续承担未复权评分与执行价，调整后因子价格不得进入执行账本。
+
+最终公开因子定向44/44、20文件联合173/173、研究回复权限46/46，均0失败、0跳过。新增 `factorHistory` 合法改变 paper/策略回放的数据集身份和派生信号ID；测试先复用原回放审计逐条验证哈希及引用，再归一化身份并深比较完整执行对象，没有删除产品指纹或忽略订单、成交、现金、持仓、权益和指标。扩展31项组合实测26通过、5失败，分别为既有studio启动、3项模型训练依赖和Windows `flock` 环境；另项模型文件6项中3通过、3项同样因训练依赖失败，均未计通过。
+
+只读独立终审复跑上述定向及联合回归，结论为无P0/P1阻断，可形成隔离候选；同时保留非阻断P2：当前workbench夹具有91个signals、0个orders，非空订单/成交路径尚未演练，须在第④阶段以非零成交隔离对照补验，不能宣称该路径已经覆盖。
+
+本批不改安装、认证、磁盘schema、发布入口、账户权限、正式策略阈值或权重；不证明IC/IR、样本外、成本、容量或因子有效性。未合并、未部署、未实发、未交易、未新增费用，正式签收及Issue #168不变。新准确SHA仍须Linux Node 22适用CI与发布兼容核验；回退本批提交恢复WB-12行为，后续依赖须先逆序回退。
+
 ## 2026-12-24 · #1150 WB-12 序列描述证据与统一历史决策时钟
 
 仅在 `workbuddy/fayo-lineage-coverage-20261223` 独立候选分支变更，父提交 `5d455b12a5fded94dae365363662fe4468056bce`。[验证证据](docs/validation/workbuddy-close-sequence-consumer-20261224.json)记录既有 `closeSequenceResearch` 以白名单描述字段进入 `historicalExplanations → complete-workbench`，后验 `responseReplay` 继续隔离。旧调用仍固定末柱当日15:00；显式 `history.decisionAt` 只允许同日15:00至23:59:59.999（北京时间）且不得位于未来，扫描、评分、RPS、OHLC和序列共用该时点。

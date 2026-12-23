@@ -193,6 +193,17 @@ function calendarReceiptedHistory(){
  return h;
 }
 
+function publicFactorHistory(){
+ const h=calendarReceiptedHistory(),s=h.stocks[0];
+ s.factorHistory={symbol:s.symbol,market:s.market,metadataByDate:{[h.asOf]:{
+  source:'isolated-public-factor-history',datasetVersion:'pit-factor-fixture-v1',
+  priceAdjustment:'split-dividend-adjusted',volumeAdjustment:'split-adjusted',volumeUnit:'shares',
+  adjustmentAsOf:h.asOf+'T15:00:00+08:00',amountUnit:'CNY',amountBasis:'actual-unadjusted-turnover'
+ }},bars:s.bars.map((b,i)=>({...b,open:b.open*3,high:b.high*3,low:b.low*3,close:b.close*3,
+  amount:1000000+i*1000,availableAt:Date.parse(b.date+'T15:01:00+08:00')}))};
+ return h;
+}
+
 function lowBaseHistory(){
  const h=receiptedHistory(),s=h.stocks[0];
  s.bars=s.bars.slice(-60).map((b,i)=>{
@@ -220,6 +231,41 @@ const originalContract=out=>({
  candidates:out.candidates.map(c=>[c.symbol,c.score,c.rationale.selection.watchEligible]),
  watch:out.researchWatchlist.map(x=>x.symbol)
 });
+function paperWithNormalizedDatasetIdentity(paper){
+ const {auditPaperReplayProvenance}=require('../src/core/paper-replay');
+ const audit=auditPaperReplayProvenance(paper);
+ assert.equal(audit.ok,true,audit.errors.join(';'));
+ assert.ok(audit.signals>0,'the isolation fixture must exercise signal identities');
+ const projected=structuredClone(paper),original=paper.fingerprint,normalized='0'.repeat(64);
+ const identityPaths=[],signalIds=new Map();
+ const sha256=value=>require('node:crypto').createHash('sha256').update(JSON.stringify(value)).digest('hex');
+ assert.match(original,/^[a-f0-9]{64}$/);
+ function mapFields(value,path,mapper){
+  if(Array.isArray(value)){value.forEach((item,i)=>mapFields(item,`${path}[${i}]`,mapper));return;}
+  if(!value||typeof value!=='object')return;
+  for(const [key,child] of Object.entries(value)){
+   const childPath=`${path}.${key}`;
+   if(mapper(value,key,child,childPath)!==true)mapFields(child,childPath,mapper);
+  }
+ }
+ mapFields(projected,'paper',(object,key,child,path)=>{
+  if(key!=='datasetFingerprint')return false;
+  assert.equal(child,original,path);identityPaths.push(path);object[key]=normalized;return true;
+ });
+ projected.fingerprint=normalized;
+ for(const signal of projected.signals){
+  const previous=signal.signalId,{signalId,canTrade,...payload}=signal;
+  assert.equal(canTrade,false);signalIds.set(previous,sha256(payload));
+ }
+ assert.equal(signalIds.size,projected.signals.length,'signal identities must be unique');
+ mapFields(projected,'paper',(object,key,child,path)=>{
+  if(key!=='signalId')return false;
+  assert.ok(signalIds.has(child),`unknown signal reference at ${path}`);
+  object[key]=signalIds.get(child);return true;
+ });
+ assert.ok(identityPaths.length>0,'paper must retain auditable nested dataset identities');
+ return {projected,identityPaths,signalCount:signalIds.size};
+}
 
 test('early low-base evidence cannot create original watch eligibility or review-lane priority',()=>{
  const h=lowBaseHistory();
@@ -337,6 +383,50 @@ test('explicit historical decisionAt is bounded to the last bar day while the le
  assert.throws(()=>historicalExplanations(future),/历史研究决策时点/);
 });
 
+test('public factor observations reach the original consumer without changing selection or using execution bars',()=>{
+ const h=publicFactorHistory(),before=structuredClone(h),out=historicalExplanations(h),c=out.candidates[0],r=c.rationale;
+ const baseline=historicalExplanations(calendarReceiptedHistory());
+ assert.equal(r.publicFactorResearch.status,'available');
+ assert.deepEqual(Object.keys(r.publicFactorResearch.values).sort(),
+  ['amihud_illiq20_rmb','qlib_cord20','qlib_vsumd20','qlib_wvma20']);
+ assert.ok(Object.values(r.publicFactorResearch.values).every(Number.isFinite));
+ assert.equal(r.publicFactorResearch.provenance.sessions,21);
+ assert.equal(r.publicFactorResearch.provenance.lastSession,h.asOf);
+ assert.equal(r.publicFactorResearch.provenance.verification,'declared-unverified');
+ assert.equal(r.publicFactorResearch.factorHistoryProvided,true);
+ assert.equal(r.publicFactorResearch.executionPriceInput,'not-used');
+ assert.equal(r.publicFactorResearch.researchOnly,true);
+ assert.equal(r.publicFactorResearch.canTrain,false);
+ assert.equal(r.publicFactorResearch.canTrade,false);
+ assert.equal(r.publicFactorResearch.canNotify,false);
+ assert.equal(r.publicFactorResearch.autoPromotion,false);
+ assert.deepEqual(originalContract(out),originalContract(baseline));
+ assert.deepEqual(r.selection,baseline.candidates[0].rationale.selection);
+ assert.deepEqual(h,before);
+});
+
+test('future or late adjusted factor evidence cannot alter the current observation or original selection',()=>{
+ const expected=historicalExplanations(publicFactorHistory());
+ const future=publicFactorHistory(),s=future.stocks[0];
+ const {readResearchCalendar}=require('../src/core/research-calendar-source');
+ const date=readResearchCalendar({symbol:s.symbol,asOf:Date.parse(future.decisionAt)})
+  .tradeDates.find(d=>d>future.asOf);
+ assert.ok(date);
+ s.factorHistory.bars.push({date,open:null,high:null,low:null,close:null,volume:0,complete:false,availableAt:'invalid'});
+ s.factorHistory.metadataByDate[date]={revisedAt:'invalid',close:999};
+ const futureOut=historicalExplanations(future);
+ assert.deepEqual(futureOut.candidates[0].rationale.publicFactorResearch,
+  expected.candidates[0].rationale.publicFactorResearch);
+ assert.deepEqual(originalContract(futureOut),originalContract(expected));
+ const late=publicFactorHistory();late.stocks[0].factorHistory.bars.at(-1).knownAt=Date.parse(late.decisionAt)+1;
+ const lateOut=historicalExplanations(late),f=lateOut.candidates[0].rationale.publicFactorResearch;
+ assert.equal(f.status,'unavailable');
+ assert.ok(f.reasons.includes('BAR_NOT_AVAILABLE_AT_CUTOFF'));
+ assert.ok(Object.values(f.values).every(v=>v===null));
+ assert.deepEqual(originalContract(lateOut),originalContract(expected));
+ assert.equal(f.canTrade,false);
+});
+
 test('existing opportunity, relative-strength and tail formulas reach the original selection consumer',()=>{
  const h=receiptedHistory(),before=structuredClone(h),out=historicalExplanations(h);
  const candidate=out.candidates[0],r=candidate.rationale;
@@ -431,6 +521,36 @@ test('complete workbench preserves its original stock-watch contract when early 
  assert.deepEqual(out.reconciliation,base.reconciliation);
  assert.deepEqual(out.strategies,base.strategies);
  assert.equal(out.canTrade,false);
+});
+
+test('complete workbench exposes public factors while adjusted factorHistory cannot alter execution ledgers or strategy evidence',()=>{
+ const {runCompleteWorkbench}=require('../src/core/complete-workbench');
+ const withFactors=runCompleteWorkbench({history:publicFactorHistory()});
+ const withoutFactors=runCompleteWorkbench({history:calendarReceiptedHistory()});
+ const r=withFactors.selectionEvidence.candidates[0].rationale;
+ assert.equal(r.publicFactorResearch.status,'available');
+ assert.equal(r.publicFactorResearch.factorHistoryProvided,true);
+ assert.equal(withoutFactors.selectionEvidence.candidates[0].rationale.publicFactorResearch.factorHistoryProvided,false);
+ const actualPaper=paperWithNormalizedDatasetIdentity(withFactors.paper);
+ const expectedPaper=paperWithNormalizedDatasetIdentity(withoutFactors.paper);
+ assert.notEqual(withFactors.paper.fingerprint,withoutFactors.paper.fingerprint,
+  'adding factorHistory must change, not erase, the auditable input fingerprint');
+ assert.deepEqual(actualPaper.identityPaths,expectedPaper.identityPaths);
+ assert.equal(actualPaper.signalCount,expectedPaper.signalCount);
+ // The original signal hashes and order references were audited above. Compare
+ // the complete normalized paper, including orders, fills, positions and cash.
+ assert.deepEqual(actualPaper.projected,expectedPaper.projected,'complete paper after verified dataset identity normalization');
+ for(const key of ['backtest','reconciliation'])
+  assert.deepEqual(withFactors[key],withoutFactors[key],key);
+ const actualStrategies=structuredClone(withFactors.strategies);
+ const expectedStrategies=structuredClone(withoutFactors.strategies);
+ assert.equal(actualStrategies.replay.datasetFingerprint,withFactors.paper.fingerprint);
+ assert.equal(expectedStrategies.replay.datasetFingerprint,withoutFactors.paper.fingerprint);
+ actualStrategies.replay.datasetFingerprint=expectedStrategies.replay.datasetFingerprint='0'.repeat(64);
+ assert.deepEqual(actualStrategies,expectedStrategies,'strategy coverage, details and replay excluding only its verified dataset identity');
+ assert.deepEqual(originalContract(withFactors.selectionEvidence),originalContract(withoutFactors.selectionEvidence));
+ assert.deepEqual(withFactors.eightPointFlow.dimensions.stock.watch,withoutFactors.eightPointFlow.dimensions.stock.watch);
+ assert.equal(withFactors.canTrade,false);
 });
 
 test('complete workbench returns the same receipted opportunity and tail evidence through its real consumer',()=>{
