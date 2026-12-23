@@ -1,3 +1,9 @@
+## 2026-12-24 · #1150 WB-22 宏观模块68缺档空值保护
+
+[验证证据](docs/validation/workbuddy-p0-macro-missing-module-20261224.json)。父提交 `122427bb1224814359b745483f83e961b55e22d2`（WB-21，仅本地）。WB-18完整TAP及当前基线均显示 `fayo-r-macro-temporal-context` 最后一项源接线断言失败：模块数据来自可选链，却在 `id===68` 时直接调用 `renderMacroCurrentContext(data.macroStudy)`。现仅改为 `data?.macroStudy`，使缺档进入原未知展示，未通过修改测试正则掩盖生产缺口；页面Git Blob由 `b434cbb09d425a860669ab063a12a44d7cd524ce` 变为 `73e76cd37f956112753737522430b58ee7a7fcad`。
+
+修前12项11通过、1失败，修后12/12；五个相关原生文件联合58/58、0跳过，`npm run check` 和433个前端模块语法检查通过。未执行浏览器九视口或真机，未重跑完整套件，不以局部结果改写WB-18全量失败。未推送、未合并、未部署、未签收，原1229项和五类数量不变；继续第①阶段下一项无外部阻断的基线/P0缺口。
+
 ## 2026-12-24 · #1150 WB-21 TAP保留证据主机路径回补
 
 [验证证据](docs/validation/workbuddy-p0-tap-host-path-20261224.json)。父提交 `11d021c4758495cd58cb0e217a68b8530d2550b7`（WB-20，仅本地）。WB-18完整TAP和WB-20基线定向均显示：运行器在MSYS内有效输出 `/tmp/...` 保留路径，测试却直接由Windows Node读取并落到不存在的 `C:\tmp\...`。现只在win32测试宿主通过已有 `cygpath -w` 转换该路径，新增转换成功与TAP实际可读断言；非Windows行为不变，`run-full-regression.sh` 和 `verify-tap-completeness.js` 的Git Blob分别保持 `6c91ea3a4c04eca3e6262ddf6fd1daefafe09f0d`、`0732a1eae0bc85f9ec466f69960c2681eaee8925`。

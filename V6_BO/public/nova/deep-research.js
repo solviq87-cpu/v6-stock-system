@@ -329,7 +329,7 @@ export function renderDeepResearch(ctx){
   const summary=(id===67?'原始事件关联 '+arr(data?.events).length+' 条 · 成熟结果 ': '可用观察 ')+count+' 条'+
    (data?.status==='unknown'?' · 证据不足，暂不能判定':'')+(data?.missing?.length?'。'+data.missing.join('。'):'');
   if(id===69)return section(titles[id],summary,renderRelationshipLogic(data,{asOf:report.research.asOf}),evidence(data));
-  if(id===68)return section(titles[id],summary,renderMacroCurrentContext(data.macroStudy),
+  if(id===68)return section(titles[id],summary,renderMacroCurrentContext(data?.macroStudy),
    h('details',{class:'fy-details'},h('summary',{},'历史宏观、事前预期与原始研究证据'),evidence(data)));
   return section(titles[id],summary,evidence(data));
  });}
