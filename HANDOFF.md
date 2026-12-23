@@ -1,3 +1,9 @@
+## 2026-12-24 · #1150 WB-25 浏览器行情质量镜像与证据时钟平价
+
+[验证证据](docs/validation/workbuddy-p0-browser-feed-mirror-20261224.json)。父提交 `6232ea8aecaafab0f235c2ee4db64e98b38a5ed0`（WB-24，仅本地）。浏览器旧 `feed-quality` 缺后端 `visiblePrefixResearchEligible` 等既有合同，修前6项4通过、2失败。现逐字节镜像行情质量及四项最小纯函数依赖，后端源码不改；源相等断言扩展至五组，新增迟到最后一根在新鲜feed下的可见前缀资格及不新鲜撤销反例。
+
+浏览器/后端联合12/12通过，0失败、0取消、0跳过。该结果是Node原生真实模块和纯函数平价，不是Chromium九视口、真机、完整套件或Linux验收。未推送、未合并、未部署、未签收，原1229项和五类数量不变；继续第①阶段下一项无外部阻断的基线/P0缺口。
+
 ## 2026-12-24 · #1150 WB-24 Windows npm与融合清单可移植基线
 
 [验证证据](docs/validation/workbuddy-p0-windows-npm-artifact-path-20261224.json)。父提交 `39e92c83dcdbdce94cfe81bba9b846f0e5c3374f`（WB-23，仅本地）。三个测试的 `npm` 调用在Windows为ENOENT，`npm.cmd` 又遇EINVAL；现由共享helper优先使用 `npm_execpath`，否则以当前Node执行随附 `npm-cli.js`，不启用shell。数据源双入口、根check和融合永久消费者均使用真实npm，新增spawn错误诊断，原业务断言不放宽。

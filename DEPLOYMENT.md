@@ -1,3 +1,9 @@
+## 2026-12-24 · #1150 WB-25 浏览器行情质量镜像与证据时钟平价
+
+仅在独立候选工作树变更，父提交 `6232ea8aecaafab0f235c2ee4db64e98b38a5ed0`（WB-24，仅本地）。[验证证据](docs/validation/workbuddy-p0-browser-feed-mirror-20261224.json)记录V6_WEB旧 `feed-quality` 缺少后端已有 `visiblePrefixResearchEligible`，6项平价测试仅4通过；差异还包括精确股数/手数、`barEvidenceAsOf` 和重复身份资格撤销。现逐字节镜像该文件及最小纯函数闭包 `model-evidence-clock`、`research-context-evidence`、`observed-market-timing`、`a-share-calendar`，后端五份源文件Blob均不变。
+
+原源相等断言扩展覆盖五组镜像，新增浏览器真实模块的迟到最后一根/新鲜feed可见前缀正例及feed不新鲜撤销反例，没有修改expected或忽略字段。浏览器与后端日期回归联合12/12通过、0取消、0跳过，六个JS文件语法和diff检查通过。未执行Chromium九视口或真机，未重跑完整 `npm test`，不改写WB-18汇总，不构成Linux或发布兼容通过。未改后端策略、认证、权限、锁、行情供应商、交易或schema；未推送、未合并、未部署、未签收、未实发、未新增费用，原1229项及五类数量不变。回退本批提交恢复WB-24对应镜像与测试，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-24 Windows npm与融合清单可移植基线
 
 仅在独立候选工作树变更，父提交 `39e92c83dcdbdce94cfe81bba9b846f0e5c3374f`（WB-23，仅本地）。[验证证据](docs/validation/workbuddy-p0-windows-npm-artifact-path-20261224.json)记录三个测试直接 `spawn/exec npm` 在Windows得到ENOENT，简单改 `npm.cmd` 又为EINVAL。本批新增无shell辅助函数，优先使用 `npm_execpath`，否则在Windows以当前Node执行随附 `npm-cli.js`；数据源双入口、根check和融合永久消费者均保留真实npm调用及原业务断言。

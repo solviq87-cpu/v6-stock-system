@@ -2,6 +2,14 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-25 浏览器行情质量镜像与证据时钟平价
+
+- 独立候选PR #1150的WB-25父提交为 `6232ea8aecaafab0f235c2ee4db64e98b38a5ed0`（WB-24，仅本地），[唯一新增证据](workbuddy-p0-browser-feed-mirror-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 修前纯函数平价6项仅4通过：V6_WEB旧 `feed-quality` 缺少后端 `visiblePrefixResearchEligible`，并未同步精确成交量、`barEvidenceAsOf` 和重复身份撤销逻辑。没有忽略字段或修改expected。
+- 现逐字节镜像行情质量及 `model-evidence-clock`、`research-context-evidence`、`observed-market-timing`、`a-share-calendar` 最小依赖闭包，五份后端源Blob不变；源相等断言覆盖五组镜像，并新增浏览器端可见前缀正例及不新鲜撤销反例。
+- 浏览器七项与后端日期五项联合12/12、0取消、0跳过。未执行Chromium九视口或真机，未重跑完整npm test，不改写WB-18全量失败分母，不将Node原生模块结果写成Linux或发布兼容通过。
+- 未改后端策略、认证、权限、锁、行情供应商、交易、发布或磁盘schema；未推送、未合并、未部署、未实发、未交易、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
 ## 2026-12-24 · WorkBuddy WB-24 Windows npm与融合清单可移植基线
 
 - 独立候选PR #1150的WB-24父提交为 `39e92c83dcdbdce94cfe81bba9b846f0e5c3374f`（WB-23，仅本地），[唯一新增证据](workbuddy-p0-windows-npm-artifact-path-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。

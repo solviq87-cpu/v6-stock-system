@@ -38,7 +38,24 @@ test('standalone browser feed quality mirrors the backend source and rejects fal
  for(const change of cases){const input=feed();change(input);const expected=backendFeed.validateFeed(input,{now,requireReal:true});assert.equal(expected.usable,false);assert.deepEqual(browserFeed.validateFeed(input,{now,requireReal:true}),expected);}
  for(const clock of [NaN,now+.5,now])assert.deepEqual(browserFeed.validateFeed(feed(),{now:clock,requireReal:true}),backendFeed.validateFeed(feed(),{now:clock,requireReal:true}));
  assert.equal(browserFeed.validateFeed(feed(),{now,requireReal:true}).usable,true);
- assert.equal(read(path.join(webRoot,'src/vendor/feed-quality.js')),read(path.join(appRoot,'src/strategy/feed-quality.js')));
+ for(const [source,mirror] of [
+  ['src/strategy/feed-quality.js','src/vendor/feed-quality.js'],
+  ['src/strategy/model-evidence-clock.js','src/vendor/model-evidence-clock.js'],
+  ['src/strategy/research-context-evidence.js','src/vendor/research-context-evidence.js'],
+  ['src/core/observed-market-timing.js','src/core/observed-market-timing.js'],
+  ['src/core/a-share-calendar.js','src/core/a-share-calendar.js']
+ ])assert.equal(read(path.join(webRoot,mirror)),read(path.join(appRoot,source)),source);
+});
+
+test('standalone browser preserves the late-final visible-prefix gate only for an otherwise fresh feed',()=>{
+ const cutoff=Date.parse(day+'T15:00:00+08:00'),input=feed();
+ Object.assign(input.bars.at(-1),{closed:true,knownAt:cutoff+1});input.feed.timestamp=cutoff;
+ const options={now:cutoff,maxAgeMs:0,requireReal:true,barEvidenceAsOf:cutoff};
+ const fresh=backendFeed.validateFeed(input,options);assert.equal(fresh.usable,false);assert.equal(fresh.visiblePrefixResearchEligible,true);
+ assert.deepEqual(browserFeed.validateFeed(input,options),fresh);
+ input.feed.timestamp=cutoff-1;
+ const stale=backendFeed.validateFeed(input,options);assert.equal(stale.visiblePrefixResearchEligible,false);
+ assert.deepEqual(browserFeed.validateFeed(input,options),stale);
 });
 
 test('stock-tagged history binds every declared code and exchange before indicators, on server and browser',()=>{
