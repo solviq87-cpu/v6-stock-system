@@ -166,3 +166,191 @@ test('L29 existing comprehensive historical research entry carries actual scanne
  assert.equal(scan.items.length,1);
  assert.equal(candidateRationale(scan.items[0],{stock:input,asOf:at}).strategyEvaluations.length,pack.strategies.length);
 });
+
+function receiptedHistory(){
+ const bars=Array.from({length:122},(_,i)=>{
+  const date=new Date(Date.parse('2026-11-27T00:00:00Z')-(121-i)*86400000).toISOString().slice(0,10);
+  const quiet=i>=117,close=quiet?10.22+(i-117)*.002:10+(i%3)*.03;
+  return {date,open:close-.01,close,high:quiet?close+.015:10.30,
+   low:quiet?close-.02:9.9,volume:quiet?600:1000,complete:true,closed:true,
+   corporateAction:false,knownAt:Date.parse(date+'T15:00:00+08:00')};
+ });
+ return {source:'imported',provider:'isolated-receipted-history',asOf:bars.at(-1).date,
+  priceBasis:'unadjusted',stocks:[{symbol:'600001',name:'隔离研究股票',market:'main',
+   priceBasis:'unadjusted',sampleSet:'test',limitPct:10,bars}]};
+}
+
+function lowBaseHistory(){
+ const h=receiptedHistory(),s=h.stocks[0];
+ s.bars=s.bars.slice(-60).map((b,i)=>{
+  const close=i<45?20-i*.2:i<59?10.95:11;
+  return {...b,open:close,high:close+.05,low:close-.05,close,volume:i>=55?500:1000};
+ });
+ h.asOf=s.bars.at(-1).date;
+ return h;
+}
+function volumeStallHistory(){
+ const h=receiptedHistory(),source=h.stocks[0];
+ const make=(symbol,lastVolume)=>{
+  const s=structuredClone(source);Object.assign(s,{symbol,name:symbol});
+  s.bars=s.bars.slice(-60).map((b,i)=>{
+   const close=10+i*.1;
+   return {...b,open:close,high:close+.05,low:close-.05,close,volume:i===59?lastVolume:1000};
+  });
+  return s;
+ };
+ h.stocks=[make('600001',3000),make('600002',1000)];
+ h.asOf=h.stocks[0].bars.at(-1).date;
+ return h;
+}
+const originalContract=out=>({
+ candidates:out.candidates.map(c=>[c.symbol,c.score,c.rationale.selection.watchEligible]),
+ watch:out.researchWatchlist.map(x=>x.symbol)
+});
+
+test('early low-base evidence cannot create original watch eligibility or review-lane priority',()=>{
+ const h=lowBaseHistory();
+ const base=historicalExplanations(h,{market:{opportunityResearch:false}});
+ const out=historicalExplanations(h),early=out.candidates[0].rationale.earlyOpportunityResearch;
+ assert.ok(early.signals.some(x=>x.id==='early_low_base'));
+ assert.equal(early.stage,'observe');
+ assert.equal(early.canTrade,false);assert.equal(early.canNotify,false);
+ assert.deepEqual(originalContract(base),{candidates:[['600001',0,false]],watch:[]});
+ assert.deepEqual(originalContract(out),originalContract(base));
+});
+
+test('early volume-stall risk cannot reorder the original research watchlist',()=>{
+ const h=volumeStallHistory();
+ const base=historicalExplanations(h,{market:{opportunityResearch:false}});
+ const out=historicalExplanations(h);
+ const stalled=out.candidates.find(c=>c.symbol==='600001').rationale.earlyOpportunityResearch;
+ const control=out.candidates.find(c=>c.symbol==='600002').rationale.earlyOpportunityResearch;
+ assert.equal(stalled.stage,'risk-review');
+ assert.deepEqual(stalled.riskSignals.map(x=>x.id),['early_volume_stall']);
+ assert.deepEqual(control.riskSignals,[]);
+ assert.deepEqual(originalContract(base),{
+  candidates:[['600001',0,true],['600002',0,true]],watch:['600001','600002']});
+ assert.deepEqual(originalContract(out),originalContract(base));
+});
+
+test('a late final bar fails closed before original scoring and cannot restore watch eligibility',()=>{
+ const h=universeSample();
+ h.stocks[0].bars.at(-1).knownAt=Date.parse(h.asOf+'T15:00:00.001+08:00');
+ const out=historicalExplanations(h),c=out.candidates[0];
+ assert.equal(c.quality.usable,false);
+ assert.equal(c.score,null);
+ assert.equal(c.historicalModelPassed,false);
+ assert.equal(c.rationale.selection.watchEligible,false);
+ assert.equal(out.modelPassedCount,0);
+ assert.deepEqual(out.researchWatchlist,[]);
+ assert.equal(out.canTrade,false);
+});
+
+test('existing opportunity, relative-strength and tail formulas reach the original selection consumer',()=>{
+ const h=receiptedHistory(),before=structuredClone(h),out=historicalExplanations(h);
+ const candidate=out.candidates[0],r=candidate.rationale;
+ assert.equal(r.earlyOpportunityResearch.status,'observed-unverified');
+ assert.equal(r.earlyOpportunityResearch.stage,'observe');
+ assert.ok(r.earlyOpportunityResearch.signals.some(x=>x.id==='early_pre_breakout'));
+ assert.deepEqual(r.relativeStrengthResearch.map(x=>x.horizon),[5,10,20,60,120]);
+ assert.ok(r.relativeStrengthResearch.every(x=>x.cohortCount===1&&x.canTrade===false));
+ assert.equal(r.volatilityResearch.status,'descriptive-only');
+ assert.equal(r.volatilityResearch.sample.returnObservations,121);
+ assert.ok(Math.abs(r.volatilityResearch.pathRisk.tailEquivalentObservations-6.05)<1e-12);
+ assert.ok(Number.isFinite(r.volatilityResearch.pathRisk.empiricalES5LossPct));
+ assert.equal(r.sectorRotationResearch.status,'unknown');
+ assert.equal(candidate.historicalOnly,true);
+ assert.equal(out.officialCandidates,0);
+ assert.equal(out.canTrade,false);
+ assert.equal(out.verifiedLive,false);
+ assert.deepEqual(h,before);
+});
+
+test('late receipts, missing price basis and corporate actions cannot manufacture integrated factor evidence',()=>{
+ const late=receiptedHistory();late.stocks[0].bars.at(-1).knownAt++;
+ const lateOut=historicalExplanations(late),lateCandidate=lateOut.candidates[0],lateR=lateCandidate.rationale;
+ assert.equal(lateCandidate.quality.usable,false);
+ assert.equal(lateCandidate.score,null);
+ assert.equal(lateCandidate.historicalModelPassed,false);
+ assert.equal(lateR.selection.watchEligible,false);
+ assert.deepEqual(lateOut.researchWatchlist,[]);
+ assert.ok(lateR.relativeStrengthResearch.length>0);
+ assert.ok(lateR.relativeStrengthResearch.every(x=>x.currentSession===false&&
+  x.observedThrough===late.stocks[0].bars.at(-2).date));
+ const revised=receiptedHistory(),revisedBar=revised.stocks[0].bars.at(-1);
+ Object.assign(revisedBar,{open:999,high:999.1,low:998.9,close:999,
+  revisedAt:Date.parse(revised.asOf+'T15:00:00.001+08:00')});
+ const revisedOut=historicalExplanations(revised),revisedR=revisedOut.candidates[0].rationale;
+ assert.equal(revisedOut.candidates[0].score,null);
+ assert.ok(revisedR.relativeStrengthResearch.length>0);
+ assert.ok(revisedR.relativeStrengthResearch.every(x=>x.currentSession===false&&
+  x.observedThrough===revised.stocks[0].bars.at(-2).date));
+ const earlierLate=receiptedHistory();earlierLate.stocks[0].bars[80].knownAt=Date.parse(earlierLate.asOf+'T15:00:00.001+08:00');
+ const earlierLateOut=historicalExplanations(earlierLate),earlierLateR=earlierLateOut.candidates[0].rationale;
+ assert.equal(earlierLateOut.candidates[0].score,null);
+ assert.deepEqual(earlierLateR.relativeStrengthResearch,[]);
+ assert.equal(earlierLateR.selection.watchEligible,false);
+ const inherited=receiptedHistory();delete inherited.stocks[0].priceBasis;
+ const inheritedR=historicalExplanations(inherited).candidates[0].rationale;
+ assert.deepEqual(inheritedR.relativeStrengthResearch,[]);
+ assert.equal(inheritedR.earlyOpportunityResearch.status,'unknown');
+ assert.equal(inheritedR.volatilityResearch.status,'descriptive-only');
+ assert.ok(inheritedR.volatilityResearch.estimates);
+ for(const [mutate,horizons] of [
+  [h=>{delete h.stocks[0].priceBasis;delete h.priceBasis;},[]],
+  [h=>h.stocks[0].bars[80].corporateAction=true,[5,10,20]],
+  [h=>h.stocks[0].bars.at(-1).priceBasis='qfq',[]],
+  [h=>h.stocks[0].bars.at(-1).adjustmentEvent=true,[]]
+ ]){
+  const h=receiptedHistory();mutate(h);
+  const r=historicalExplanations(h).candidates[0].rationale;
+  assert.deepEqual(r.relativeStrengthResearch.map(x=>x.horizon),horizons);
+  assert.ok(r.relativeStrengthResearch.every(x=>x.currentSession===true));
+  assert.equal(r.earlyOpportunityResearch.status,'unknown');
+  assert.equal(r.volatilityResearch.status,'not-evaluated');
+  assert.equal(r.volatilityResearch.estimates,null);
+  assert.equal(r.earlyOpportunityResearch.canTrade,false);
+  assert.equal(r.volatilityResearch.canTrade,false);
+ }
+ assert.equal(lateR.earlyOpportunityResearch.status,'unknown');
+ assert.equal(lateR.volatilityResearch.status,'not-evaluated');
+});
+
+test('original security risk remains dominant when the added research evidence is present',()=>{
+ const h=receiptedHistory();h.stocks[0].isST=true;
+ const out=historicalExplanations(h),candidate=out.candidates[0],r=candidate.rationale;
+ assert.equal(r.earlyOpportunityResearch.stage,'risk-review');
+ assert.equal(r.earlyOpportunityResearch.independentRisk,true);
+ assert.equal(r.selection.watchEligible,false);
+ assert.equal(out.researchWatchlist.length,0);
+ assert.equal(out.officialCandidates,0);
+ assert.equal(out.canTrade,false);
+});
+
+test('complete workbench preserves its original stock-watch contract when early evidence is enabled',()=>{
+ const {runCompleteWorkbench}=require('../src/core/complete-workbench');
+ const h=lowBaseHistory();
+ const base=runCompleteWorkbench({history:h,market:{opportunityResearch:false}});
+ const out=runCompleteWorkbench({history:h});
+ assert.deepEqual(base.eightPointFlow.dimensions.stock.watch,[]);
+ assert.deepEqual(out.eightPointFlow.dimensions.stock.watch,base.eightPointFlow.dimensions.stock.watch);
+ assert.deepEqual(originalContract(out.selectionEvidence),originalContract(base.selectionEvidence));
+ assert.deepEqual(out.backtest,base.backtest);
+ assert.deepEqual(out.paper,base.paper);
+ assert.deepEqual(out.reconciliation,base.reconciliation);
+ assert.deepEqual(out.strategies,base.strategies);
+ assert.equal(out.canTrade,false);
+});
+
+test('complete workbench returns the same receipted opportunity and tail evidence through its real consumer',()=>{
+ const {runCompleteWorkbench}=require('../src/core/complete-workbench');
+ const out=runCompleteWorkbench({history:receiptedHistory()});
+ assert.equal(out.mode,'integrated-research');
+ assert.equal(out.selectionEvidence.status,'evaluated');
+ const r=out.selectionEvidence.candidates[0].rationale;
+ assert.equal(r.earlyOpportunityResearch.status,'observed-unverified');
+ assert.equal(r.volatilityResearch.status,'descriptive-only');
+ assert.deepEqual(r.relativeStrengthResearch.map(x=>x.horizon),[5,10,20,60,120]);
+ assert.equal(out.canTrade,false);
+ assert.equal(out.verifiedLive,false);
+});

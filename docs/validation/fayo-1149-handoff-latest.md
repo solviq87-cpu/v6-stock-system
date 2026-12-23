@@ -2,6 +2,14 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-11 策略证据真实消费者与P0时钟门
+
+- 独立候选PR #1150的WB-11父提交为 `302ad9adc72baf33ac39e5350f1c3b496947a037`，[唯一新增证据](workbuddy-strategy-evidence-visibility-20261224.json)记录第4段首批真实消费者接线和独立反例终审。不得把本批写成#1149正式分支或Issue #168签收。
+- early、板块、RPS与OHLC波动复用原模块进入 `historicalExplanations → complete-workbench`；early/sector只作附加证据，不再创造原观察资格或改变观察顺序。真实workbench对照的backtest、paper、reconciliation和strategies保持相同。
+- `barEvidenceAsOf` 在原评分前拒绝迟到、修订未覆盖、非最终K线；RPS统一 `closedResearchBarClock + dailyModelClock`，逐柱拒绝混合复权和公司行为。只有唯一末柱迟到且其他质量及feed新鲜度全合法时才保留前一可见日前缀，且不恢复原评分或观察资格。
+- 19个策略、行情身份和真实消费者测试文件实测150/150、0跳过。独立终审原始未来修订999、quoteAt、final:false、stale feed及扩展探针均通过；更大116项Windows组合在最终修复前111通过、5失败，环境/夹具缺口继续保留，Linux Node 22完整门禁仍待新准确SHA。
+- 本批不证明IC/IR、样本外、成本、容量或因子有效性，不启用正式策略。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断不变；未合并、未部署、未实发、未交易、未新增费用。下一批继续closeSequence、publicFactorResearch、A08及固定开源源码证据。
+
 ## 2026-12-24 · WorkBuddy WB-10 Windows目录同步与下一批策略证据
 
 - 独立候选 PR #1150 的 WB-10 父提交为 `14b5f1b6b060f1f8445f94c3382cc4ea62c5b1ac`，[唯一新增证据](workbuddy-windows-directory-sync-20261224.json)记录统一目录同步边界。不得把本批写入 #1149 正式分支或 Issue #168 签收。

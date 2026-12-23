@@ -28,7 +28,8 @@ function evaluateEarlyOpportunity({stock={},quality={},blockedBySafety=false,pat
  if(last.date!==day||t<closeAt||quality.timestamp<closeAt||!(last.closed===true||last.isClosed===true)||
   visibleTime(last,t)===null||!sourceBasis(basis)||
   bars.some(b=>b.date>day||visibleTime(b,t)===null||
-   (b.priceBasis!=null&&b.priceBasis!==basis)||(b.corporateAction!=null&&b.corporateAction!==false)||b.exRights===true||
+   (b.priceBasis!=null&&b.priceBasis!==basis)||(b.corporateAction!=null&&b.corporateAction!==false)||
+   (b.adjustmentEvent!=null&&b.adjustmentEvent!==false)||b.exRights===true||
    !Number.isSafeInteger(b.volume)||b.volume<=0))
   return empty('bar-time-price-basis-or-volume-unconfirmed');
  const previous20=bars.slice(-21,-1),recent5=bars.slice(-5),previous15=bars.slice(-20,-5),priorVol=avg(previous20.map(b=>b.volume));

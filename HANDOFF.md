@@ -1,3 +1,7 @@
+## 2026-12-24 · #1150 WB-11 策略证据与PIT门禁
+
+[验证证据](docs/validation/workbuddy-strategy-evidence-visibility-20261224.json)。父提交 `302ad9adc72baf33ac39e5350f1c3b496947a037`，仅独立候选分支。early、板块、RPS和OHLC波动进入原历史解释及完整workbench；early/sector只附加证据，迟到K线在原评分前失败关闭，RPS仅保留严格限定的新鲜历史前缀并统一修订时钟、逐柱复权和公司行为门。19文件150/150、0跳过，独立原始攻击探针复验通过；更大Windows组合仍有5项环境/夹具失败，Linux完整门禁待新SHA。未改正式阈值、权重、签收、部署、通知或交易权限。下一批继续closeSequence、publicFactorResearch和A08评估，不以本批完成第4段。
+
 ## 2026-12-24 · #1150 WB-10 Windows目录同步与云快照恢复
 
 [验证证据](docs/validation/workbuddy-windows-directory-sync-20261224.json)。父提交 `14b5f1b6b060f1f8445f94c3382cc4ea62c5b1ac`，仅独立候选分支。云快照与板块归档复用 `settings-paths.js` 目录同步边界，文件同步、读回、回滚和恢复不确定门不变。云发布 15/15、恢复 5/5、Windows 边界 1/1、板块归档 7/7；WB-09 replay 断言补跑 16/16。本地发布兼容因 Windows 无 `process.getuid` 失败，Linux 门禁待新 SHA。未改磁盘 schema、认证、权限、发布入口或正式签收，未合并、未部署、未实发、未交易、未新增费用。回退本批提交并保留私有档案。

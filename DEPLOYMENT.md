@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-11 策略证据真实消费者与历史可见性门
+
+仅在 `workbuddy/fayo-lineage-coverage-20261223` 独立候选分支变更，父提交 `302ad9adc72baf33ac39e5350f1c3b496947a037`。[验证证据](docs/validation/workbuddy-strategy-evidence-visibility-20261224.json)记录 early、板块、RPS 和 OHLC 波动复用现有公式进入 `historicalExplanations → complete-workbench` 的附加证据链；early/sector 不再改变原观察资格与排序，声明K线的截止可见性在原评分前失败关闭，RPS统一修订、报价和最终性时钟并逐柱拒绝混合复权及公司行为。
+
+19个策略、行情身份和真实消费者测试文件实测150/150，0跳过；独立终审重跑未来修订999、迟到quoteAt、final:false、stale feed及扩展绕过探针均通过，不再阻断候选提交。更大116项Windows组合在最终时钟修复前为111通过、5失败，失败保留为时间夹具、目录fsync、studio启动及0700权限边界，不能宣称全量或Linux回归通过。
+
+本批不改安装、认证、磁盘schema、发布入口、账户权限、正式策略阈值或权重；只形成候选研究证据，不证明因子有效性或可交易性。未合并、未部署、未实发、未交易、未新增费用，正式签收及Issue #168不变。新准确SHA仍须Linux Node 22适用CI与发布兼容核验；回退本批提交恢复WB-10行为，后续依赖须先逆序回退。
+
 ## 2026-12-24 · #1150 WB-10 Windows目录同步与云快照恢复
 
 仅在 `workbuddy/fayo-lineage-coverage-20261223` 独立候选分支变更，父提交 `14b5f1b6b060f1f8445f94c3382cc4ea62c5b1ac`。[验证证据](docs/validation/workbuddy-windows-directory-sync-20261224.json)记录云快照和板块不可变归档统一复用 `settings-paths.js` 的目录同步边界；只处理 Windows 不支持的目录 `fsync` 错误，文件同步、替换读回、其他 I/O 故障、回滚及恢复不确定门不变。

@@ -41,3 +41,16 @@ test('fully undated legacy bars retain their existing compatibility', () => {
   for (const bar of stock.bars) delete bar.date;
   assert.equal(validateFeed(stock,{now}).usable, true);
 });
+
+test('late-final prefix exception requires an otherwise fresh feed and no other quality error',()=>{
+ const stock=fixture(),cutoff=Date.parse(stock.bars.at(-1).date+'T15:00:00+08:00');
+ Object.assign(stock.bars.at(-1),{closed:true,knownAt:cutoff+1});
+ stock.feed.timestamp=cutoff;
+ const fresh=validateFeed(stock,{now:cutoff,maxAgeMs:0,barEvidenceAsOf:cutoff});
+ assert.equal(fresh.usable,false);
+ assert.equal(fresh.visiblePrefixResearchEligible,true);
+ stock.feed.timestamp=cutoff-1;
+ const stale=validateFeed(stock,{now:cutoff,maxAgeMs:0,barEvidenceAsOf:cutoff});
+ assert.equal(stale.usable,false);
+ assert.equal(stale.visiblePrefixResearchEligible,false);
+});
