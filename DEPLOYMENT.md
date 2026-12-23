@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-16 统一研究运行包与持续研究持久化
+
+仅在 `workbuddy/fayo-lineage-coverage-20261223` 独立候选分支变更，父提交 `1990a9e2d89bd7b3b4d12d68e815a28dd36b3014`。[验证证据](docs/validation/workbuddy-p0-integrated-run-durability-20261224.json)记录 `integrated-run-bundle` 在写入五个归档文件后，以只读句柄执行文件 `fsync` 导致 Windows 25 项前置失败；现改为在同一独占可写 `wx`/0600 句柄上写入并强制同步，文件 `EPERM` 和其他错误仍失败关闭。仅最终目录重命名后的根目录同步复用 `settings-paths.js syncDirectory`。
+
+真实消费者 `continuous-research-ops` 随后暴露 `operations-status.json` 的目录同步仍为直接 `fsync`；本批只将该目录步骤接入同一边界，状态文件写入、文件同步、输入身份、程序指纹、重放、旧档案复用及篡改拒绝不变。修前运行包三文件54项27通过、27失败；生产修复后51通过、3项符号链接平台失败。最终运行包57/57、持续研究13/13、WB-10至本批十四文件147/147，均0失败、0跳过。
+
+Windows目录路径反例以真实junction继续执行；文件符号链接不可用的子断言明确留给适用环境，没有用目录反例冒充链接覆盖。源码变化反例已移除 `/proc` 依赖并实际验证重启门。WB-15远端准确SHA为11成功、11条件跳过、0失败，仍不冒充完整Linux验收。未改schema、行情、策略、认证、账户权限、发布或交易；未合并、未部署、未实发、未新增费用，原1229项及签收不变，第①阶段尚未全部完成。
+
 ## 2026-12-24 · #1150 WB-15 第①阶段历史回补预算目录同步
 
 仅在 `workbuddy/fayo-lineage-coverage-20261223` 独立候选分支变更，父提交 `5cdca48ad22afd9ae95df9ccb2e13ca3342edd14`。[验证证据](docs/validation/workbuddy-p0-history-budget-sync-20261224.json)记录 `history-backfill-budget` 在真实历史回补预算保存后仍直接对目录 `fsync`，导致 Windows 上预算初始化、轮换、退避和真实 `klineBackfill` 预留失败。本批复用同一 `settings-paths.js syncDirectory`，文件同步、固定路径、每日/单批上限、任务身份、失败关闭、磁盘 schema 和“先持久化、后供应商调用”不变。

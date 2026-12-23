@@ -1,3 +1,7 @@
+## 2026-12-24 · #1150 WB-16 统一研究运行包与持续研究持久化
+
+[验证证据](docs/validation/workbuddy-p0-integrated-run-durability-20261224.json)。父提交 `1990a9e2d89bd7b3b4d12d68e815a28dd36b3014`，仅独立候选分支。运行包五文件改为在独占可写句柄上写入并 `fsync`，不再以只读句柄同步；文件 `EPERM` 继续失败关闭。运行包根目录及持续研究 `operations-status.json` 的父目录同步复用既有 `syncDirectory`，其他I/O错误不吞。修前三文件54项27通过27失败；最终运行包57/57、持续研究13/13、十四文件147/147，均0跳过。Windows目录junction拒绝和源码变化重启门均实际执行；文件符号链接子断言保留给适用环境，明确未覆盖。manifest、输入身份、确定性重放、`canTrade=false`、`verifiedLive=false`、文件同步和状态篡改门不变。WB-15远端11成功、11条件跳过、0失败，不冒充Linux全量。云CAS的 `0700`、DTL agent前置锁/配置及既有 `flock` 仍未闭合。未改签收、部署、通知、交易或费用；继续第①阶段，不提前扩展策略因子。
+
 ## 2026-12-24 · #1150 WB-15 第①阶段历史回补预算目录同步
 
 [验证证据](docs/validation/workbuddy-p0-history-budget-sync-20261224.json)。父提交 `5cdca48ad22afd9ae95df9ccb2e13ca3342edd14`，仅独立候选分支。`history-backfill-budget` 复用既有 `syncDirectory`，不再直接对目录 `fsync`；修前16项2通过14失败，修后16/16，WB-10/WB-14及本批八文件74/74、WB-13二十文件173/173，均0跳过。文件同步、预算阈值、任务身份、schema和“先持久化后供应商调用”不变。Windows文件符号链接子断言保留给适用环境，临时路径目录冲突仍实际验证失败先于供应商；未把诊断当安全断言通过。相邻归档50项均被 `0700` 前置阻断；收盘卡片探针另发现 `0600` 回读门，一次性补丁已撤回。`complete-development` 的 `0700` 和studio的 `flock` 根因保留到第③阶段，不放宽门禁。draft preflight不冒充Linux全量，准确SHA仍待完整适用CI。未改签收、部署、通知、交易或费用；继续第①阶段下一个无阻断基线/P0缺口。

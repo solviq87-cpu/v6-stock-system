@@ -8,6 +8,7 @@ const http=require('node:http');
 const {makeBundle,verifyBundle}=require('./integrated-run-bundle');
 const {sourceObservation}=require('./native-strategy-experiment');
 const {readBoundedEvidenceBytes,readBoundedJson}=require('./bounded-evidence-json');
+const {syncDirectory}=require('../server/settings-paths');
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 const safe=(a,b)=>{const x=Buffer.from(String(a||'')),y=Buffer.from(String(b||''));return x.length===y.length&&crypto.timingSafeEqual(x,y);};
 function safeRegular(file){
@@ -28,7 +29,7 @@ function writeAtomic(file,payload){
  const dir=path.dirname(file);fs.mkdirSync(dir,{recursive:true});
  const tmp=path.join(dir,'.ops-'+crypto.randomBytes(10).toString('hex'));
  let fd;try{fd=fs.openSync(tmp,'wx',0o600);fs.writeFileSync(fd,JSON.stringify(payload,null,2)+'\n');fs.fsyncSync(fd);fs.closeSync(fd);fd=null;fs.renameSync(tmp,file);
-  const dd=fs.openSync(dir,'r');try{fs.fsyncSync(dd);}finally{fs.closeSync(dd);}
+  const dd=fs.openSync(dir,'r');try{syncDirectory(fs,dd);}finally{fs.closeSync(dd);}
  }finally{if(fd!==null&&fd!==undefined)fs.closeSync(fd);try{fs.unlinkSync(tmp);}catch{}}
 }
 function summarizeRun(report,{runId,reused,replayed}){
