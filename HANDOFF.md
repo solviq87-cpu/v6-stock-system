@@ -1,3 +1,9 @@
+## 2026-12-24 · #1150 WB-21 TAP保留证据主机路径回补
+
+[验证证据](docs/validation/workbuddy-p0-tap-host-path-20261224.json)。父提交 `11d021c4758495cd58cb0e217a68b8530d2550b7`（WB-20，仅本地）。WB-18完整TAP和WB-20基线定向均显示：运行器在MSYS内有效输出 `/tmp/...` 保留路径，测试却直接由Windows Node读取并落到不存在的 `C:\tmp\...`。现只在win32测试宿主通过已有 `cygpath -w` 转换该路径，新增转换成功与TAP实际可读断言；非Windows行为不变，`run-full-regression.sh` 和 `verify-tap-completeness.js` 的Git Blob分别保持 `6c91ea3a4c04eca3e6262ddf6fd1daefafe09f0d`、`0732a1eae0bc85f9ec466f69960c2681eaee8925`。
+
+修前15项14通过、1失败，修后15/15通过。原首次超时诊断、失败状态、writer、失败位置、shim清理、重试成功和首次TAP哈希不变断言均保留并执行。未重跑完整套件，不以15项定向结果改写WB-18全量失败。未推送、未合并、未部署、未签收，原1229项和五类数量不变；继续第①阶段下一项无外部阻断的基线/P0缺口。
+
 ## 2026-12-24 · #1150 WB-20 共享调度测试夹具签名回补
 
 [验证证据](docs/validation/workbuddy-p0-traced-scheduler-fixture-20261224.json)。父提交 `f348cc7bc8a2ce24fd80956735afc3672009079e`（WB-19，仅本地）。生产 `tracedInterval` 已有第四参数 `schedule=setInterval`，共享测试helper仍只匹配旧三参数声明，导致三个真实消费者在注册定时器前即失败。现helper只接受旧三参数配 `setInterval` 或当前四参数配注入 `schedule` 两种完整精确声明，继续抽取真实生产函数并验证 `_scheduleTrace.wrap` 注册；没有修改生产 `server.js`，其Git Blob仍为 `54fc6f2252e8cd02c29e36c611ce3de81e76963a`。

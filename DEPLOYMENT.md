@@ -1,3 +1,9 @@
+## 2026-12-24 · #1150 WB-21 TAP保留证据主机路径回补
+
+仅在独立候选工作树变更，父提交 `11d021c4758495cd58cb0e217a68b8530d2550b7`（WB-20，仅本地）。[验证证据](docs/validation/workbuddy-p0-tap-host-path-20261224.json)记录失败证据保留测试把MSYS回报的 `/tmp/...` 直接交给Windows Node，后者误读为当前盘符下的 `C:\tmp\...`，在诊断断言前以ENOENT失败。本批只在win32测试宿主用现有 `cygpath -w` 转换回执路径并断言转换及TAP读取成功；非Windows保持原路径，生产运行器和TAP校验器Blob不变。
+
+定向修前15项14通过、1失败，修后15/15通过、0取消、0跳过。首次超时、非零runner、writer=0、失败位置、重试成功及首次TAP SHA不被重试覆盖等原断言全部实际执行，未删除断言或改变超时与测试选择。未重跑完整 `npm test`，不改写WB-18完整失败汇总，也不构成Linux或发布兼容通过。未改生产、认证、权限、锁、行情、策略、发布入口或schema；未推送、未合并、未部署、未签收、未实发、未交易、未新增费用，原台账不变。回退本批提交恢复WB-20测试路径读取方式，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-20 共享调度测试夹具签名回补
 
 仅在独立候选工作树变更，父提交 `f348cc7bc8a2ce24fd80956735afc3672009079e`（WB-19，仅本地）。[验证证据](docs/validation/workbuddy-p0-traced-scheduler-fixture-20261224.json)记录共享helper仍只识别旧 `tracedInterval(name,fn,ms)`，而生产已改为可注入 `schedule=setInterval` 的四参数声明，三个真实消费者修前合计30项仅10通过、19失败、1条件跳过。本批只让测试抽取器接受旧三参数配 `setInterval`、当前四参数配注入 `schedule` 两种完整精确声明，原trace注册和业务断言均保留；生产 `server.js` Git Blob前后均为 `54fc6f2252e8cd02c29e36c611ce3de81e76963a`。

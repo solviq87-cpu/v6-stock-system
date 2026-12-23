@@ -84,7 +84,11 @@ test('a failed TAP retains the first timeout, preserves failure status, and does
   cwd:root,encoding:'utf8',timeout:20000,env:{TMPDIR:root,PATH:process.env.PATH,V6_NATIVE_PYTHON:process.execPath,V6_TEST_CONCURRENCY:'1'}});
  const result=run();
  assert.ok(result.status>0,result.stderr);
- const log=result.stderr.match(/Retained failed TAP: (.*)/)[1];
+ const logged=result.stderr.match(/Retained failed TAP: (.*)/)[1].trim();
+ const translated=process.platform==='win32'?require('node:child_process').spawnSync('cygpath',['-w',logged],{encoding:'utf8'}):null;
+ if(translated)assert.equal(translated.status,0,translated.stderr);
+ const log=translated?translated.stdout.trim():logged;
+ assert.equal(fs.existsSync(log),true,'retained TAP must be readable through the host path');
  const report=JSON.parse(fs.readFileSync(log+'.failure.json','utf8'));
  assert.equal(report.complete,false);
  assert.equal(report.runner,result.status);
