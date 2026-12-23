@@ -1,0 +1,130 @@
+{
+  "id": "WB-20261224-19",
+  "phase": "①基线与P0修复",
+  "scope": "修复1149状态卡抽取测试缺少既有TianShuAPI.closeReceipt依赖的夹具缺陷；不改生产页面、接口、权限或业务语义",
+  "baseline": {
+    "head": "256edddaf60150753d8d4f7167ccd624c5428efd",
+    "headId": "WB-20261224-18",
+    "parent": "227fb28c72fc5bca05cabc023afaa31af94ea360",
+    "branch": "workbuddy/fayo-wb04-local-20261223"
+  },
+  "rootCause": {
+    "priorReference": "docs/validation/workbuddy-source-coverage-audit-20261223.json falseVsRealFailure.fixtureMissingGlobal",
+    "productionBehavior": "public/nova/tianshu.html stateObservationLines无条件调用既有TianShuAPI.closeReceipt(state)，没有reviewDashboard时原适配器返回null",
+    "fixtureDefect": "原测试用Function只抽取stateObservationLines函数体，没有把TianShuAPI作为显式依赖注入，因此在进入雷达和广度断言前抛ReferenceError",
+    "classification": "测试抽取夹具缺陷，不是换行符或本次WB-10至WB-18生产修复引入的业务回归"
+  },
+  "before": {
+    "fullRegressionEvidence": {
+      "task": "MkGYCd",
+      "file": "tests/1149-state-card-lines.test.js",
+      "pass": 0,
+      "fail": 2,
+      "error": "TianShuAPI is not defined",
+      "sourceSha256": "ccca2e1262c11c84f6f5dda3baad85270d8a65bf62066ddcf3abf38b62670899"
+    },
+    "targetedOnWb18": {
+      "command": "node --test --test-reporter=tap tests/1149-state-card-lines.test.js",
+      "tests": 2,
+      "pass": 0,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 151.2369
+    }
+  },
+  "implementation": {
+    "file": "V6_BO/tests/1149-state-card-lines.test.js",
+    "changes": [
+      "新增loadLines(closeReceipt)，把TianShuAPI作为Function显式形参并只注入closeReceipt函数",
+      "原雷达和广度测试使用返回null的无收盘档案边界，继续执行原有全部断言",
+      "新增反例证明closeReceipt以原state实际调用一次，输出仍含合法空雷达行，且不产生任何reviewDashboard.*字段"
+    ],
+    "productionFilesChanged": [],
+    "productionTianshuBlobBeforeAndAfter": "5477c7a7aa353654a9c33c944d986e36bd5a5454",
+    "assertionsRemoved": 0
+  },
+  "verification": {
+    "targetedAfter": {
+      "command": "node --test --test-reporter=tap tests/1149-state-card-lines.test.js",
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 137.1724
+    },
+    "originalRegistrationAndStateCardJoint": {
+      "files": [
+        "tests/1149-state-card-lines.test.js",
+        "tests/source-coverage-audit.test.js",
+        "tests/data-source-lineage.test.js",
+        "tests/data-source-lineage-invalid-catalog.test.js",
+        "tests/multi-source-publisher-lineage.test.js"
+      ],
+      "tests": 56,
+      "pass": 56,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 915.0769
+    },
+    "directPageConsumers": {
+      "files": [
+        "tests/1149-state-card-lines.test.js",
+        "tests/fayo-product-contract.test.js",
+        "tests/optional-startup-isolation.test.js",
+        "tests/release-provenance.test.js",
+        "tests/tianshu-session-http.test.js",
+        "tests/tianshu-ui-integration.test.js"
+      ],
+      "task": "I188fb",
+      "tests": 44,
+      "pass": 30,
+      "fail": 13,
+      "cancelled": 0,
+      "skipped": 1,
+      "durationMs": 157938.6358,
+      "failures": {
+        "studioFixtureFatal": 10,
+        "offlinePoolReceiptDependencyMissing": 1,
+        "windowsSymlinkEperm": 2
+      },
+      "skip": "B35 kernel egress isolation requires Linux",
+      "interpretation": "三项状态卡测试通过；其余既有启动、依赖和平台失败没有被计入绿色，也没有通过删除断言或绕过权限消除"
+    },
+    "syntax": {
+      "nodeCheck": "pass",
+      "gitDiffCheck": "pass"
+    },
+    "fullSuite": "未在本夹具修复后重跑完整npm test；WB-18完整失败汇总保持不变，不以局部3/3或56/56改写全量分母"
+  },
+  "unchanged": {
+    "productionCode": true,
+    "pageBytes": true,
+    "closeReceiptValidation": true,
+    "authenticationAndPermissions": true,
+    "marketAndStrategyRules": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false
+  },
+  "rollback": "回退WB-19独立提交恢复WB-18测试夹具；先逆序回退后续依赖，保留原失败证据"
+}

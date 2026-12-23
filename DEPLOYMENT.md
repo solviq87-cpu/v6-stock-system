@@ -1,3 +1,9 @@
+## 2026-12-24 · #1150 WB-19 状态卡抽取夹具依赖回补
+
+仅在独立候选工作树变更，父提交 `256edddaf60150753d8d4f7167ccd624c5428efd`（WB-18，仅本地）。[验证证据](docs/validation/workbuddy-p0-state-card-fixture-20261224.json)记录 `1149-state-card-lines` 只截取生产 `stateObservationLines`，遗漏其既有 `TianShuAPI.closeReceipt` 依赖，修前两项均在业务断言前抛ReferenceError。本批只修测试抽取器，显式注入无收盘档案边界，并新增依赖实际调用及不伪造收盘字段的反例；生产页面字节和全部原断言不变。
+
+定向3/3、原登记及状态卡五文件56/56通过。六个页面直接消费者44项为30通过、13失败、1跳过，保留studio启动、离线依赖和Windows符号链接既有边界；局部绿色不是完整Windows/Linux或发布兼容通过。未改业务生产代码、认证、权限、锁、策略、发布入口或schema；未推送、未合并、未部署、未实发、未交易、未新增费用，原台账不变。回退本批提交恢复WB-18夹具，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-18 完整回归 Windows 参数边界
 
 仅在独立候选工作树变更，父提交 `227fb28c72fc5bca05cabc023afaa31af94ea360`（WB-17，仅本地）。[验证证据](docs/validation/workbuddy-p0-full-regression-glob-20261224.json)记录原完整回归把1,829个目标文件展开为74,997字符，Windows在测试前以 `Argument list too long` 退出126。现TAP及其他reporter路径都把 `tests/*.test.js`、`tests/*.test.mjs` 作为字面glob交给Node 22.6+，不再由shell展开；编译器预检、Python桥、并发、单文件超时、日志写入和完整性检查保持原样。

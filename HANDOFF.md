@@ -1,3 +1,9 @@
+## 2026-12-24 · #1150 WB-19 状态卡抽取夹具依赖回补
+
+[验证证据](docs/validation/workbuddy-p0-state-card-fixture-20261224.json)。父提交 `256edddaf60150753d8d4f7167ccd624c5428efd`（WB-18，仅本地）。既有 `stateObservationLines` 调用 `TianShuAPI.closeReceipt(state)`，原测试只抽取函数却未注入该依赖，WB-18全量和新基线定向均为0/2、先见 `TianShuAPI is not defined`；原WB-01审计已登记同一夹具缺口。本批只改测试，以显式形参注入无收盘档案的 `closeReceipt`，新增反例证明原state调用一次、合法空雷达仍保留且不生成 `reviewDashboard.*`，生产页面Git Blob前后均为 `5477c7a7aa353654a9c33c944d986e36bd5a5454`。
+
+修后定向3/3、原登记与状态卡五文件56/56，均0失败、0取消、0跳过。六个直接页面文件44项为30通过、13失败、1个Linux专用跳过：10项既有studio启动终止、1项离线 `pool-receipt.mjs` 依赖缺失、2项Windows符号链接EPERM，均未计绿色或改安全门。未在夹具修复后重跑完整套件，不以局部结果改写WB-18全量失败。未推送、未合并、未部署、未签收，原1229项和五类数量不变；继续第①阶段。
+
 ## 2026-12-24 · #1150 WB-18 完整回归 Windows 参数边界
 
 [验证证据](docs/validation/workbuddy-p0-full-regression-glob-20261224.json)。父提交 `227fb28c72fc5bca05cabc023afaa31af94ea360`（WB-17，仅本地），只改完整回归运行器及其测试。原1,829个目标测试文件（1,740 JS、89 MJS）由shell展开为74,997字符，超过Windows 32,767字符上限，修前退出126、空TAP且未执行测试。现两条reporter路径均把两组字面glob交给Node 22.6+自行展开，TypeScript锁定预检、Python入口、超时、tee、退出码和TAP校验不变；新增回归修前0/1、修后定向2/2，并实际证明临时JS及MJS均执行。
