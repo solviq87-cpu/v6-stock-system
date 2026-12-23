@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-15 第①阶段历史回补预算目录同步
+
+仅在 `workbuddy/fayo-lineage-coverage-20261223` 独立候选分支变更，父提交 `5cdca48ad22afd9ae95df9ccb2e13ca3342edd14`。[验证证据](docs/validation/workbuddy-p0-history-budget-sync-20261224.json)记录 `history-backfill-budget` 在真实历史回补预算保存后仍直接对目录 `fsync`，导致 Windows 上预算初始化、轮换、退避和真实 `klineBackfill` 预留失败。本批复用同一 `settings-paths.js syncDirectory`，文件同步、固定路径、每日/单批上限、任务身份、失败关闭、磁盘 schema 和“先持久化、后供应商调用”不变。
+
+修前16项2通过、14失败；生产修复后14通过、2失败，剩余两项均为 Windows 无文件符号链接权限。最终定向16/16、WB-10/WB-14及本批八文件74/74、WB-13二十文件173/173，均0失败、0跳过。支持符号链接的环境保留原安全断言；Windows 未覆盖的链接子断言不计通过，第二项另以真实临时路径目录冲突验证持久化失败仍先于供应商调用。相邻两个归档套件51项中50项均被既有研究目录 `0700` 拦截，未计业务通过；收盘卡片一次性探针还确认目录同步后仍有 `0600` 回读门，相关探索补丁未保留。
+
+未改认证、账户权限、发布入口、行情供应商、预算阈值、策略、通知或交易。`complete-development` 已重分类为 `0700` 首因，studio fatal 首因为系统 `flock` 缺失，均留第③阶段，不删除安全门。WB-14远端11项成功、11项条件跳过只属于 draft preflight 等实际范围，不冒充 Linux Node 22 完整验收；本批准确 SHA 仍须适用完整回归和发布兼容核验。未合并、未部署、未实发、未交易、未新增费用，原1229项及正式签收不变；第①阶段尚未全部完成。
+
 ## 2026-12-24 · #1150 WB-14 第①阶段观察日志目录同步回补
 
 仅在 `workbuddy/fayo-lineage-coverage-20261223` 独立候选分支变更，父提交 `619810e6eccad5f617ffb848a11776b0a4fb045b`。[验证证据](docs/validation/workbuddy-p0-watch-journal-sync-20261224.json)对应最新八阶段顺序的①基线与P0修复：WB-10只修了云快照和板块归档，`research-watch-journal` 仍直接对父目录 `fsync`，导致真实 `eight-point-closure → commitWatchJournal` 在Windows失败。本批复用同一 `settings-paths.js syncDirectory`，文件同步、锁、摘要CAS、其他I/O故障和磁盘schema不变。

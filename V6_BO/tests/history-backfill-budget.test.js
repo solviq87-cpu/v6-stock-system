@@ -105,8 +105,18 @@ test('corrupt state, unsafe files and failed persistence fail closed before any 
   const badRoot = path.join(x.root, 'not-a-directory'); fs.writeFileSync(badRoot, 'fixture');
   const blocked = createHistoryBackfillBudget({ file: path.join(badRoot, 'budget.json'), now: () => x.clock.at });
   assert.throws(() => blocked.reserve(['000001'], { targetDate: '2026-11-13' }));
-  const symlink = path.join(x.root, 'linked.json'); fs.symlinkSync(x.ledger, symlink);
-  assert.throws(() => createHistoryBackfillBudget({ file: symlink, now: () => x.clock.at }).reserve(['000001'], { targetDate: '2026-11-13' }), /无可信状态/);
+  const symlink = path.join(x.root, 'linked.json');
+  let fileLinkCreated = true;
+  try { fs.symlinkSync(x.ledger, symlink); }
+  catch (e) {
+    if (process.platform === 'win32' && ['EPERM', 'EACCES'].includes(e.code)) fileLinkCreated = false;
+    else throw e;
+  }
+  if (fileLinkCreated) {
+    assert.throws(() => createHistoryBackfillBudget({ file: symlink, now: () => x.clock.at }).reserve(['000001'], { targetDate: '2026-11-13' }), /无可信状态/);
+  } else {
+    t.diagnostic('Windows文件符号链接权限不可用；该子断言保留给适用环境，损坏档案和非目录父路径反例仍执行');
+  }
 });
 
 test('calendar targets last closed trading session across weekends, Monday midnight and holidays', () => {
@@ -258,7 +268,15 @@ test('explicit complete short history pauses for a week while unknown short data
 
 test('persisting a reservation must succeed before real backfill function starts even the first supplier call', async t => {
   const x = fixture(t); x.warm();
-  fs.symlinkSync(path.join(x.root, 'do-not-overwrite'), x.ledger + '.tmp');
+  try { fs.symlinkSync(path.join(x.root, 'do-not-overwrite'), x.ledger + '.tmp'); }
+  catch (e) {
+    if (process.platform === 'win32' && ['EPERM', 'EACCES'].includes(e.code)) {
+      // Exercise the same reserve-before-supplier invariant with a real open
+      // failure. The dangling-symlink subassertion remains for capable hosts.
+      fs.mkdirSync(x.ledger + '.tmp');
+      t.diagnostic('Windows文件符号链接权限不可用；改用临时路径目录冲突验证持久化失败仍先于供应商调用');
+    } else throw e;
+  }
   const y = wireFunction(x);
   const result = await y.fn(60, 60);
   assert.equal(result.ok, false); assert.match(result.error, /无法持久化/); assert.equal(y.calls.length, 0);

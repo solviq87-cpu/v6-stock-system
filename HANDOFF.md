@@ -1,3 +1,7 @@
+## 2026-12-24 · #1150 WB-15 第①阶段历史回补预算目录同步
+
+[验证证据](docs/validation/workbuddy-p0-history-budget-sync-20261224.json)。父提交 `5cdca48ad22afd9ae95df9ccb2e13ca3342edd14`，仅独立候选分支。`history-backfill-budget` 复用既有 `syncDirectory`，不再直接对目录 `fsync`；修前16项2通过14失败，修后16/16，WB-10/WB-14及本批八文件74/74、WB-13二十文件173/173，均0跳过。文件同步、预算阈值、任务身份、schema和“先持久化后供应商调用”不变。Windows文件符号链接子断言保留给适用环境，临时路径目录冲突仍实际验证失败先于供应商；未把诊断当安全断言通过。相邻归档50项均被 `0700` 前置阻断；收盘卡片探针另发现 `0600` 回读门，一次性补丁已撤回。`complete-development` 的 `0700` 和studio的 `flock` 根因保留到第③阶段，不放宽门禁。draft preflight不冒充Linux全量，准确SHA仍待完整适用CI。未改签收、部署、通知、交易或费用；继续第①阶段下一个无阻断基线/P0缺口。
+
 ## 2026-12-24 · #1150 WB-14 第①阶段观察日志目录同步回补
 
 [验证证据](docs/validation/workbuddy-p0-watch-journal-sync-20261224.json)。父提交 `619810e6eccad5f617ffb848a11776b0a4fb045b`，仅独立候选分支。按最新顺序回补WB-10遗留的 `research-watch-journal` 目录同步失败，复用既有 `syncDirectory`；修前14项9通过5失败，修后14/14、WB-10自包含44/44、既有联合173/173，均0跳过。Windows文件符号链接子断言和POSIX私有模式位仍待适用环境，目录junction拒绝已实测，未将这些限制写成通过。未改schema、锁、文件fsync、其他I/O失败关闭、认证、权限、策略、部署或签收。继续第①阶段下一个无阻断基线/P0缺口，不提前扩展策略因子；未合并、未部署、未新增费用。
