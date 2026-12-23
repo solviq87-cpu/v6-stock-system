@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-30 Service Worker内容哈希续签
+
+仅在独立候选工作树变更，父提交 `2f471335ebca0a196e79811e0dce322316b6e6ba`（WB-29，仅本地）。[验证证据](docs/validation/workbuddy-p0-sw-cache-hash-20261224.json)记录 `public/sw.js` 仍嵌入 `47e36c6d505c`，当前APP_VER、worker逻辑、预缓存清单及全部资产按既有算法应为 `220d2191c27b`，修前5项3通过，源检查和CLI --check均失败。
+
+现按源码指定运行既有 `sw-cache-version.js --write`，仅将CACHE_NAME后缀续签为 `220d2191c27b`，APP_VER、预缓存清单、资产和生成器Blob均不变。缓存与版本平价联合修后8/8、0取消、0跳过，独立 `--check` 确认当前且不写文件；`npm run check`、433个前端模块语法和diff检查通过。
+
+未执行Chromium九视口、真机或离线安装验证，未重跑完整 `npm test`，不改写WB-18汇总，不构成Linux或发布兼容通过。未推送、未合并、未部署、未签收、未实发、未交易、未新增费用，原1229项及五类数量不变。回退本批提交仅恢复旧哈希，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-29 策略规则加载竞态Windows路径回补
 
 仅在独立候选工作树变更，父提交 `ddb184e1f5e7e9ae9c145730857a5cb1e7780204`（WB-28，仅本地）。[验证证据](docs/validation/workbuddy-p0-policy-loader-windows-path-20261224.json)记录真实加载器本应在两次指纹之间文件变化时返回 `RULE_VERSION_CHANGED_RESTART_REQUIRED`，测试却报 `RULE_MODULE_MISSING`，修前13项12通过。
