@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261223-08",
+  "date": "2026-12-23",
+  "branch": "workbuddy/fayo-lineage-coverage-20261223",
+  "candidatePr": 1150,
+  "parent": "44e147a91ec7787e035ae94caa00d5d9d486afad",
+  "originalItems": [
+    "MD08",
+    "lineage-review-counterexamples-20261223"
+  ],
+  "noNewTaskCount": true,
+  "noFormalSignoff": true,
+  "scope": [
+    "收盘证据不再接受调用者自填元数据的对象摘要；parsePublicStockCloseEvidence 重新读取原始未复权日K响应，绑定固定请求、证券、交易日、来源、时点、原始base64、实际字节数、SHA-256及重新解析的收盘价和股数",
+    "base64解码前校验byteLength上限和规范声明长度，避免异常大字符串先触发解码内存分配；解码后仍保留规范base64重建、实际长度、SHA-256、UTF-8、JSON、证券身份和15:10同日观察门",
+    "收盘集合竞价14:57至15:00不再仅因时间窗口被认定为已成交；连续交易与盘后阶段的语义保留，最终成交量仍必须独立重解析原始盘后收盘证据",
+    "quoteIdentity接入原研究交易日历和证券范围：合法日期字符串不等于真实开市；沪深A股按真实tradeDates校验，上海B股拒绝，北交所因完整内置日历支持证据不足保持未知或无效",
+    "新增单操作、最多32项的日历缓存，键包含交易所和首次可知时点；不同操作和不同知识截止时点不能复用旧日历结果",
+    "规范汇总新增executedPrices和finalVolumeCertified，并经原market-governance-projection真实生产只读投影输出；未新增取数器、调度器、行情数据库或第二套底座",
+    "隔离HTTP辅助仅保留最后一次脱敏readiness错误，未延长原80次探测、5秒请求预算或放宽任何业务断言"
+  ],
+  "integrityBoundary": {
+    "hashBasis": "raw-response-bytes",
+    "sourceAuthenticated": false,
+    "supplierFinalityConfirmed": false,
+    "verifiedIndependent": false,
+    "canTrade": false,
+    "canNotify": false,
+    "note": "原始字节完整性不等于供应商真实性、独立交叉验证或交易权限"
+  },
+  "realConsumers": [
+    "src/core/market-batch-evidence.js commit回执",
+    "src/core/market-governance-projection.js 只读聚合",
+    "server.js /api/state /api/diag",
+    "public/nova/muse-live.js quoteGovernanceReadout"
+  ],
+  "counterexamples": [
+    "只有调用者自填收盘字段及其对象摘要，缺原始响应时不得认证",
+    "缺摘要、伪摘要、修改可见收盘价、修改原始字节、超大base64声明均拒绝",
+    "收盘集合竞价缺auctionIndicative标记也不默认成交",
+    "上海B股、缺完整日历支持的北交所、休市日及非A股名册均不得形成有效交易证据",
+    "不同firstKnownAt不共用日历缓存，缓存有界且不跨操作继承",
+    "快照版本不匹配、来源价格冲突和过期报价继续沿真实HTTP链路保持不完整或不可投影"
+  ],
+  "tests": {
+    "coreTargetedRegression": {
+      "status": "passed-before-final-http-diagnosis",
+      "rerunAfterHttpDiagnosis": false,
+      "files": [
+        "V6_BO/tests/public-stock-history.test.js",
+        "V6_BO/tests/source-coverage-audit.test.js",
+        "V6_BO/tests/normalized-quote-view.test.js",
+        "V6_BO/tests/market-governance-projection.test.js"
+      ],
+      "note": "核心反例和原public-stock-history回归已在最终HTTP故障定位前实际通过；续接阶段遵照不重复已通过核心回归的要求，未把同一本地结果重复计数。新SHA仍须接受Linux CI复核。"
+    },
+    "realIsolatedHttp": {
+      "command": "node --test --test-timeout=90000 V6_BO/tests/market-governance-http.test.js",
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 69581.053,
+      "mode": "真实server.js临时副本、合成账号、明确合成行情、禁止外网、原replica只读角色",
+      "checks": [
+        "/api/state、/api/diag、viewer和实际served Muse消费同一提交聚合",
+        "快照版本不匹配被拒绝",
+        "价格冲突不形成虚假complete聚合",
+        "过期报价不刷新原发布时钟"
+      ]
+    },
+    "syntaxAndDiff": {
+      "status": "passed",
+      "nodeCheckFiles": 4,
+      "gitDiffCheck": true
+    }
+  },
+  "httpStartupDiagnosis": {
+    "initialReadinessError": "connect ECONNREFUSED 127.0.0.1:<port>",
+    "primaryFixtureFailure": "Windows缺少util-linux flock时，primary旧账户收养在监听前按原安全策略失败关闭",
+    "resolution": "没有伪造flock成功、没有绕过账户互斥；WB04真实只读链原本即使用replica，最终按原测试时限和断言完成4项端到端验证",
+    "helperChange": "只增加最后readiness错误分类，避免把连接拒绝误判为已连接后未返回响应头"
+  },
+  "evidenceLimits": [
+    "所有协议与HTTP行情夹具均为明确标注的合成样本，不冒充真实公开行情",
+    "真实公开行情样本仍不可用，供应商真实性、独立最终性和生产验收未闭合",
+    "Windows无util-linux flock，primary账户收养仍由原Linux门禁复核",
+    "Windows POSIX mode和symlink既有环境用例不因本批计为通过",
+    "本批不构成MD08正式签收，123待集成、64待开发、43候选复核等原分母不变"
+  ],
+  "remoteBeforeCommit": {
+    "branchHead": "44e147a91ec7787e035ae94caa00d5d9d486afad",
+    "pullRequestHead": "44e147a91ec7787e035ae94caa00d5d9d486afad",
+    "state": "open",
+    "draft": true,
+    "merged": false,
+    "mergeableState": "clean"
+  },
+  "ci": "提交并推送后仅按新准确SHA核验真实检查；条件跳过不计通过，per-commit-smoke不冒充完整Linux回归",
+  "nonGoals": [
+    "不合并",
+    "不部署",
+    "不交易",
+    "不发送真实通知",
+    "不新增费用",
+    "不修改dev、main、PR #1149原分支或Issue #168正式台账",
+    "不自行签收或晋级"
+  ]
+}

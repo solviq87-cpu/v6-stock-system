@@ -3,7 +3,7 @@
 // lineage/normalization extensions. It never fetches, schedules, repairs or
 // stores quotes. The original publication clock is reused on every read.
 const {quoteObservationView,quoteMeasureFields,amountReadout}=require('./quote-observation-view');
-const {auditQuoteCoverage}=require('./source-coverage-audit');
+const {auditQuoteCoverage,createQuoteEvidenceContext}=require('./source-coverage-audit');
 const {batchConsistency}=require('./normalized-quote-view');
 const HASH=/^[a-f0-9]{64}$/;
 const validTime=value=>Number.isSafeInteger(value)&&value>0&&value<=8e15;
@@ -70,9 +70,9 @@ function marketQuoteGovernance({rows,roster,acquisition}={}){
    });
    canonical.push(normalized);
   }
-  const consistency=batchConsistency(canonical),dispatch=primaryDispatch(acquisition);
+  const context=createQuoteEvidenceContext(),consistency=batchConsistency(canonical,{context}),dispatch=primaryDispatch(acquisition);
   const audited=auditQuoteCoverage({denominator:bound?roster.codes.size:undefined,
-   roster:bound?roster.codes:undefined,batchId:version,tradingDay:bound?roster.day:undefined,rows:canonical,
+   roster:bound?roster.codes:undefined,batchId:version,tradingDay:bound?roster.day:undefined,rows:canonical,context,
    primarySourceId:dispatch.known?'eastmoney':null,dispatchLog:dispatch.log});
   const {conflicts,...coverage}=audited,conflictReasons={};
   for(const conflict of conflicts)conflictReasons[conflict.reason]=(conflictReasons[conflict.reason]||0)+1;
@@ -86,7 +86,8 @@ function marketQuoteGovernance({rows,roster,acquisition}={}){
    duplicateRows,observationStates,dispatchStatus:dispatch.status,
    coverage:{...coverage,conflictCount:conflicts.length,conflictReasons},
    normalized:{invalid:consistency.invalid,missingFields:consistency.missingFields,
-    unresolvedUpstream:consistency.unresolvedUpstream},
+    unresolvedUpstream:consistency.unresolvedUpstream,executedPrices:consistency.executedPrices,
+    finalVolumeCertified:consistency.finalVolumeCertified},
    consistency:{batches:consistency.batches,inconsistentBatches,consistent:consistency.consistent},complete,
    imputed:false,verifiedIndependent:false,canTrade:false,canNotify:false};
  }catch{return unavailable('PROJECTION_REJECTED');}

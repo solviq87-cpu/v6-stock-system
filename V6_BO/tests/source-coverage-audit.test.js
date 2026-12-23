@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {quoteIdentity,auditQuoteCoverage}=require('../src/core/source-coverage-audit');
+const {quoteIdentity,auditQuoteCoverage,createQuoteEvidenceContext}=require('../src/core/source-coverage-audit');
 const {validateRegistry}=require('../src/core/data-source-lineage');
 
 // Registered publisher routes only; no SDK alias is treated as independent.
@@ -216,4 +216,32 @@ test('expected batch/day and per-batch uniqueness reject cross-batch or cross-da
  const duplicate=auditQuoteCoverage({denominator:1,roster:['000001'],rows:[base,base],
   dispatchLog:dispatched,primarySourceId:'eastmoney'});
  assert.equal(duplicate.reason,'DUPLICATE_SOURCE_ROW');assert.equal(duplicate.complete,false);
+});
+
+test('WB08 non-A-share, unsupported-exchange and closed-session identities cannot claim valid trading evidence',()=>{
+ assert.equal(quoteIdentity({...base,symbol:'900001'}),null); // Shanghai B share, not an A-share stock
+ assert.equal(quoteIdentity({...base,symbol:'920001'}),null); // BSE calendar evidence is not bundled as complete
+ const holiday={...base,tradingDay:'2026-10-01',originClock:'2026-10-01T10:00:00+08:00',
+  receivedAt:'2026-12-23T10:00:00+08:00',firstKnownAt:'2026-12-23T10:00:00+08:00'};
+ assert.equal(quoteIdentity(holiday),null);
+ const roster=auditQuoteCoverage({denominator:1,roster:['900001'],rows:[{...base,symbol:'900001'}],
+  dispatchLog:dispatched,primarySourceId:'eastmoney'});
+ assert.equal(roster.reason,'INVALID_ROSTER');assert.equal(roster.complete,false);
+});
+
+test('WB08 calendar evidence is cached per operation and bounded without crossing request contexts',()=>{
+ const context=createQuoteEvidenceContext();
+ const first=quoteIdentity(base,context);
+ assert.equal(first.exchange,'SZSE');assert.match(first.calendarSha256,/^[a-f0-9]{64}$/);
+ assert.ok(quoteIdentity({...base,symbol:'000002'},context));
+ assert.equal(context.calendars.size,1,'same exchange and first-known clock share one calendar read');
+ assert.ok(quoteIdentity({...base,firstKnownAt:'2026-12-23T09:30:01.001+08:00'},context));
+ assert.equal(context.calendars.size,2,'a different knowledge cutoff cannot reuse the earlier calendar result');
+ for(let i=0;i<40;i++){
+  const firstKnownAt=`2026-12-23T09:30:01.${String(i).padStart(3,'0')}+08:00`;
+  assert.ok(quoteIdentity({...base,firstKnownAt},context));
+ }
+ assert.equal(context.calendars.size,32);
+ const nextOperation=createQuoteEvidenceContext();assert.equal(nextOperation.calendars.size,0);
+ assert.ok(quoteIdentity(base,nextOperation));assert.equal(nextOperation.calendars.size,1);
 });

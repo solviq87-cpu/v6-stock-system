@@ -9,6 +9,7 @@ const {mkdtemp,readFile,stat,rm}=require('node:fs/promises');
 const {tmpdir}=require('node:os');
 const {join}=require('node:path');
 const {marketRequests,createMarketRequestGovernor,isMarketRestrictionError}=require('./market-request-governor');
+const {researchInstant}=require('./observed-market-timing');
 const run=promisify(execFile),MAX_BYTES=2*1024*1024,MAX_HEADER_BYTES=64*1024;
 const ENDPOINTS={eastmoney:'https://push2his.eastmoney.com/api/qt/stock/kline/get',tencent:'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get'};
 const REFERENCES={
@@ -164,6 +165,48 @@ function normalize(rows,{provider,symbol,receivedAt,historyDays}){
  }
  return {bars:bars.slice(-historyDays),unclosedObservations,futureCount,duplicateCount,unitSupported:multiplier!==null,units:{price:'CNY',volume:multiplier===null?'unknown':'shares',sourceVolume:multiplier===null?'unverified-board-unit':'lots-of-100-shares',volumeMultiplier:multiplier,amount:provider==='eastmoney'?'CNY':null}};
 }
+// Re-read an original unadjusted daily response before using it as close evidence.
+// A digest over caller-authored metadata is not accepted here: the digest must
+// seal the exact response bytes, and the close price/volume must parse from them.
+function parsePublicStockCloseEvidence(close,{symbol=close?.symbol,sourceId=close?.sourceId,tradingDay=close?.tradingDay}={}){
+ const fail=()=>{throw failure('invalid-close-evidence','收盘原件、身份、时点或量价校验失败');};
+ try{
+  if(!close||typeof close!=='object'||!symbolOK(symbol)||!dateOK(tradingDay)||
+   !['eastmoney','tencent'].includes(sourceId)||close.symbol!==symbol||close.sourceId!==sourceId||
+   close.tradingDay!==tradingDay||close.recordType!=='original-daily-close'||close.sessionPhase!=='post-market'||
+   close.state!=='observed'||close.volumeStatus!=='reported'||!['CNY','CNY/share/ratio'].includes(close.unit)||
+   !['none','unadjusted'].includes(close.adjust))fail();
+  const originAt=researchInstant(close.originClock),receivedAt=researchInstant(close.receivedAt),firstKnownAt=researchInstant(close.firstKnownAt);
+  if(![originAt,receivedAt,firstKnownAt].every(Number.isFinite)||originAt>receivedAt||receivedAt>firstKnownAt||
+   new Date(originAt+8*3600000).toISOString().slice(0,10)!==tradingDay)fail();
+  const p=close.provenance,e=close.rawEvidence;
+  if(!p||p.source!==sourceId||p.provider!==sourceId||p.hashBasis!=='raw-response-bytes'||
+   p.sourceTimestamp!==null||p.supplierFinalityConfirmed!==false||p.retrievedAt!==receivedAt||
+   p.firstObservedAt!==firstKnownAt||p.endpoint!==ENDPOINTS[sourceId]||typeof p.requestUrl!=='string')fail();
+  const url=new URL(p.requestUrl),param=url.searchParams.get('param')||'';
+  const days=sourceId==='eastmoney'?Number(url.searchParams.get('lmt')):Number(/^(?:sh|sz|bj)\d{6},day,,,(\d+),$/.exec(param)?.[1]);
+  if(!Number.isSafeInteger(days)||days<1||days>500||p.requestUrl!==targetFor(sourceId,symbol,days))fail();
+  if(!e||e.encoding!=='base64'||typeof e.data!=='string'||!Number.isSafeInteger(e.byteLength)||
+   e.byteLength<1||e.byteLength>MAX_BYTES||e.data.length!==4*Math.ceil(e.byteLength/3))fail();
+  const raw=Buffer.from(e.data,'base64'),decoded=rawResponse({raw});
+  if(!raw.length||raw.toString('base64')!==e.data||raw.length!==e.byteLength||
+   decoded.rawHash!==e.sha256||decoded.rawHash!==close.rawHash||decoded.rawHash!==p.rawHash||
+   decoded.rawByteLength!==p.rawByteLength)fail();
+  const {rows}=rowsFor(decodeHistory({headers:close.responseHeaders},raw),sourceId,symbol);
+  const normalized=normalize(rows,{provider:sourceId,symbol,receivedAt,historyDays:days});
+  if(!normalized.unitSupported||normalized.futureCount!==0||
+   normalized.unclosedObservations.some(row=>row.date===tradingDay))fail();
+  const matches=normalized.bars.filter(row=>row.date===tradingDay);
+  if(matches.length!==1)fail();
+  const bar=matches[0];
+  if(close.price!==bar.close||close.volume!==bar.volume||
+   close.turnover!==undefined&&close.turnover!==null&&bar.amount!==undefined&&close.turnover!==bar.amount)fail();
+  return Object.freeze({symbol,sourceId,tradingDay,price:bar.close,volume:bar.volume,
+   amount:bar.amount??null,unit:'CNY',adjust:'unadjusted',receivedAt:close.receivedAt,firstKnownAt:close.firstKnownAt,
+   evidenceSha256:decoded.rawHash,rawByteLength:decoded.rawByteLength,hashBasis:'raw-response-bytes',
+   sourceAuthenticated:false,supplierFinalityConfirmed:false,verifiedIndependent:false,canTrade:false,canNotify:false});
+ }catch(error){if(error?.code==='invalid-close-evidence')throw error;fail();}
+}
 async function fetchPublicStockHistory({symbol,historyDays=120,provider='auto'}={}, {now=Date.now,requestJson=requestPublicStockJson,requestGovernor}={}){
  if(!symbolOK(symbol))throw Error('A股代码无效');
  if(!Number.isSafeInteger(historyDays)||historyDays<1||historyDays>500)throw Error('历史长度须为1至500');
@@ -209,4 +252,4 @@ async function fetchPublicStockHistory({symbol,historyDays=120,provider='auto'}=
  // No received raw bytes means no successful observation clock to publish.
  return {...base,retrievedAt:null};
 }
-module.exports={fetchPublicStockHistory,requestPublicStockJson};
+module.exports={fetchPublicStockHistory,requestPublicStockJson,parsePublicStockCloseEvidence,isPublicAshareSymbol:symbolOK};

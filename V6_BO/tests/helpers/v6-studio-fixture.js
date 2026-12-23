@@ -108,8 +108,8 @@ for (const stock of S.stocks) klineSet(stock.code,{code:stock.code,rows:studioFi
  let logs='';child.stdout.on('data',b=>logs+=b);child.stderr.on('data',b=>logs+=b);
  async function close(){child.kill('SIGTERM');if(child.exitCode===null&&child.signalCode===null)await Promise.race([new Promise(resolve=>child.once('exit',resolve)),wait(1200)]);if(child.exitCode===null&&child.signalCode===null)child.kill('SIGKILL');fs.rmSync(tmp,{recursive:true,force:true});}
  try{
-  let ready=false;for(let i=0;i<80;i++){if(child.exitCode!==null)throw Error('studio fixture exited '+logs.slice(-900));try{await request(port,'/api/lock/status');ready=true;break;}catch{}await wait(100);}
-  if(!ready)throw Error('studio fixture not ready '+logs.slice(-900));
+  let ready=false,lastReadyError=null;for(let i=0;i<80;i++){if(child.exitCode!==null)throw Error('studio fixture exited '+logs.slice(-900));try{await request(port,'/api/lock/status');ready=true;break;}catch(error){lastReadyError=error;}await wait(100);}
+  if(!ready)throw Error('studio fixture not ready '+JSON.stringify({lastReadyError:lastReadyError?.message||null})+' '+logs.slice(-900));
   if(bootstrap)return {port,tmp,root,password,setupToken,request:(url,method='GET',body=null,tok='')=>request(port,url,method,body,tok),close,logs:()=>logs};
   const login=await request(port,'/api/lock/unlock','POST',{role:'edit',password:loginPassword || password,fp:'studio-fixture-admin',name:'fixture-admin'},loginToken);
   if(!login.body?.ok||!login.body.token)throw Error('studio fixture login failed');

@@ -22,6 +22,7 @@ test('WB04 binds a real publication to per-stock lineage and canonical numeric u
  assert.equal(g.coverage.primaryFailure,false);assert.equal(g.coverage.undispatched,false);
  assert.deepEqual(g.normalized.missingFields,{price:0,volume:0,turnover:0,upRatio:0,speed:0});
  assert.equal(g.normalized.unresolvedUpstream,0);assert.equal(g.consistency.inconsistentBatches,0);
+ assert.equal(g.normalized.executedPrices,1);assert.equal(g.normalized.finalVolumeCertified,0);
  assert.equal(g.imputed,false);assert.equal(g.verifiedIndependent,false);
  assert.equal(g.canTrade,false);assert.equal(g.canNotify,false);
 });

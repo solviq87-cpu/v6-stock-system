@@ -9,6 +9,8 @@
 const {resolveEvidenceUpstream,validateRegistry,sourceLineage}=require('./data-source-lineage');
 const {aShareCalendarDate,isAShareCalendarDate}=require('./a-share-calendar');
 const {researchInstant}=require('./observed-market-timing');
+const {readResearchCalendar,symbolExchange}=require('./research-calendar-source');
+const {isPublicAshareSymbol}=require('./public-stock-history');
 const ABSENCE_STATES=new Set(['unknown','stale','legal-close','true-zero']);
 // WB07: identity vocabulary is closed. A caller cannot invent a unit or
 // adjustment label; mixed legal values still surface as batch MIX conflicts.
@@ -16,17 +18,35 @@ const UNIT_VALUES=new Set(['CNY','HKD','CNY/share/ratio']);
 const ADJUST_VALUES=new Set(['none','unadjusted','qfq','hfq']);
 const IDENTITY_FIELDS=['symbol','sourceId','originClock','receivedAt','firstKnownAt',
  'tradingDay','batchId','unit','adjust'];
-function quoteIdentity(row){
+// Per-operation calendar cache: no cross-request stale calendar and no per-row
+// repeated file reads. The query cutoff remains the row's actual firstKnownAt.
+function createQuoteEvidenceContext(){return {calendars:new Map()};}
+function calendarSession(row,context){
+ const exchange=symbolExchange(row.symbol);if(!exchange)return null;
+ const ctx=context&&context.calendars instanceof Map?context:createQuoteEvidenceContext();
+ const key=exchange+'|'+row.firstKnownAt;
+ if(!ctx.calendars.has(key)){
+  // Bound pathological batches without changing the fail-closed result.
+  if(ctx.calendars.size>=32)ctx.calendars.delete(ctx.calendars.keys().next().value);
+  ctx.calendars.set(key,readResearchCalendar({asOf:row.firstKnownAt,symbol:row.symbol}));
+ }
+ const calendar=ctx.calendars.get(key);
+ if(calendar.status!=='available'||calendar.calendar?.exchange!==exchange||
+  !calendar.tradeDates.includes(row.tradingDay))return null;
+ return {exchange,calendarSha256:calendar.metadata.sha256};
+}
+function quoteIdentity(row,context){
  if(!row||typeof row!=='object')return null;
  for(const k of IDENTITY_FIELDS){
   if(typeof row[k]!=='string'||!row[k].trim()||row[k]!==row[k].trim())return null;
  }
- if(!/^\d{6}$/.test(row.symbol)||!isAShareCalendarDate(row.tradingDay))return null;
+ if(!isPublicAshareSymbol(row.symbol)||!isAShareCalendarDate(row.tradingDay))return null;
  if(!UNIT_VALUES.has(row.unit)||!ADJUST_VALUES.has(row.adjust))return null;
  const originAt=researchInstant(row.originClock),receivedAt=researchInstant(row.receivedAt),firstKnownAt=researchInstant(row.firstKnownAt);
  if(![originAt,receivedAt,firstKnownAt].every(Number.isFinite)||originAt>receivedAt||receivedAt>firstKnownAt)
   return null;
  try{if(aShareCalendarDate(originAt)!==row.tradingDay)return null;}catch{return null;}
+ const session=calendarSession(row,context);if(!session)return null;
  const state=row.state==='observed'?'observed':ABSENCE_STATES.has(row.state)?row.state:null;
  if(state===null)return null;
  const price=row.price;
@@ -39,7 +59,8 @@ function quoteIdentity(row){
  // MD08: an unregistered route and a registered multi-upstream wrapper are
  // different diagnoses. Both stay unresolved; only the registry decides which.
  const sourceKnown=sourceLineage(row.sourceId)?.known===true;
- return Object.freeze({symbol:row.symbol,batchId:row.batchId,tradingDay:row.tradingDay,
+ return Object.freeze({symbol:row.symbol,exchange:session.exchange,calendarSha256:session.calendarSha256,
+  batchId:row.batchId,tradingDay:row.tradingDay,
   sourceId:row.sourceId,upstreamGroup:evidence.ok?evidence.group:null,
   upstreamKnown:evidence.ok,sourceKnown,originClock:row.originClock,receivedAt:row.receivedAt,
   firstKnownAt:row.firstKnownAt,unit:row.unit,adjust:row.adjust,state,
@@ -57,15 +78,16 @@ function auditQuoteCoverage(input){
  if(!Number.isInteger(d)||d<=0)return empty;
  const supplied=input.roster instanceof Set?[...input.roster]:Array.isArray(input.roster)?input.roster:null;
  const rosterValid=supplied!==null&&supplied.length===d&&new Set(supplied).size===d&&
-  supplied.every(symbol=>typeof symbol==='string'&&/^\d{6}$/.test(symbol));
+  supplied.every(isPublicAshareSymbol);
  if(supplied!==null&&!rosterValid)return Object.freeze({...empty,denominatorKnown:true,denominator:d,
   missing:null,reason:'INVALID_ROSTER'});
  const roster=rosterValid?new Set(supplied):null,rows=Array.isArray(input.rows)?input.rows:[];
+ const context=input.context&&input.context.calendars instanceof Map?input.context:createQuoteEvidenceContext();
  const identities=[],conflicts=[],states={};
  let invalid=0,outsideRoster=0,unknownSources=0,unresolvedUpstreams=0,duplicates=0,crossSourceAgreements=0,outOfScope=0;
  const byKey=new Map(),batches=new Set(),days=new Set();
  for(const raw of rows){
-  const id=quoteIdentity(raw);
+  const id=quoteIdentity(raw,context);
   if(!id){invalid++;continue;}
   if(roster&&!roster.has(id.symbol)){outsideRoster++;continue;}
   if(input.batchId!==undefined&&id.batchId!==input.batchId||
@@ -105,4 +127,4 @@ function auditQuoteCoverage(input){
   primaryFailure,undispatched,complete:reason===null&&rosterValid&&covered===d&&batches.size===1&&days.size===1,reason,
   imputed:false,canTrade:false});
 }
-module.exports={quoteIdentity,auditQuoteCoverage};
+module.exports={quoteIdentity,auditQuoteCoverage,createQuoteEvidenceContext};
