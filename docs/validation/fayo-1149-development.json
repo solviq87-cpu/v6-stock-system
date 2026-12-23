@@ -1,9 +1,10 @@
 {
   "source": "fayo-168-20261217/items.csv",
   "proof": "fayo-1149-close-audit.json",
-  "signed": 948,
+  "signed": 949,
   "total": 1229,
   "signoffBatches": {
+    "fayo-1149-signoff-110.json": "3142a564e36784110228a8f44982ccca1ac82d79e5b9e8a3f7711c786a38a583",
     "fayo-1149-signoff-90.json": "69bb3036a176dbaa3ca11801696c8d6c6bfd004c3f39613f95a15004517d8e66",
     "fayo-1149-signoff-92.json": "04ff5df423eee1aaf9c9d14e6264de258ad01777d89cd80379e374bb16c7224e",
     "fayo-1149-signoff-93.json": "13259ceb35459f9ce24fc8b706a2a4723917c4290e90b684ee90a5dd1744ca63",
@@ -112,8 +113,8 @@
     "fayo-1149-signoff-01.json": "ecc51f3a82a6e49ecfb4cfba0b2f87e9f5cca7f46e4f31c6cb318cb92bc18fcc"
   },
   "exclusiveCounts": {
-    "正式签收": 948,
-    "候选完成": 44,
+    "正式签收": 949,
+    "候选完成": 43,
     "已完成开发、等待集成": 123,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 64,
@@ -680,7 +681,7 @@
       ]
     }
   },
-  "candidateVerified": 44,
+  "candidateVerified": 43,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -6523,7 +6524,7 @@
     },
     {
       "id": "FD104",
-      "signed": false,
+      "signed": true,
       "proof": "fayo-1149-close-audit.json",
       "fields": {
         "C07": "ok",
@@ -6531,13 +6532,14 @@
         "C09": "ok"
       },
       "state": 1,
-      "basis": "C07、C08、C09 及风控总仓位共享最早报价期限，双宽空仓真零及历史缺价未知已核；15 秒到期对照不代替盘中非零实测。",
+      "basis": "12 月 23 日下午临时申报 600519 共 100 股、资金 100 万元。两次腾讯行情 1530.51、1532 元，市值 153051、153200 元。双宽 C07/C08/C09 和风控显示 15.3%，各自报价过 15 秒后仓位转未知。复用空仓真零及缺价未知回执。",
       "valuationProof": [
         "fayo-1149-holding-valuation.json",
         "fayo-1149-holding-pending.json"
       ],
       "expiryProof": "fayo-1149-declaration-expiry.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "livePositionProof": "fayo-1149-declared-position-pm.json",
+      "signoff": "fayo-1149-signoff-110.json"
     },
     {
       "id": "FD105",

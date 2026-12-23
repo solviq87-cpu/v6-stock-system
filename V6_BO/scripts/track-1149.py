@@ -28,6 +28,7 @@ def read(name):
 
 # Accepted batches are explicit decisions, never inferred from candidate counts.
 SIGNOFFS = {
+    'fayo-1149-signoff-110.json': '3142a564e36784110228a8f44982ccca1ac82d79e5b9e8a3f7711c786a38a583',
     'fayo-1149-signoff-90.json': '69bb3036a176dbaa3ca11801696c8d6c6bfd004c3f39613f95a15004517d8e66',
     'fayo-1149-signoff-92.json': '04ff5df423eee1aaf9c9d14e6264de258ad01777d89cd80379e374bb16c7224e',
     'fayo-1149-signoff-93.json': '13259ceb35459f9ce24fc8b706a2a4723917c4290e90b684ee90a5dd1744ca63',
@@ -6987,6 +6988,24 @@ def build():
             entry['batchHistoryProof']=file187
         if entry['id']=='MD18':
             entry.update(basis='12 月 22 日复用 233，新增 2222，收盘复算 2455，缺 531、隔离 1。双宽逐股核 314 命中、初筛评分 502/503。')
+    position_file,position=receipt('declared-position-pm')
+    pv=position['views']
+    require(position['window']==['2026-12-23','afternoon-continuous-window']
+            and position['scope']=='temporary manual declaration, no broker' and position['notifications']==0
+            and [v['width'] for v in pv]==[1440,390]
+            and pv[0]['original']['revision']==pv[1]['original']['revision']
+            and pv[0]['original']['quoteAt']<pv[1]['original']['quoteAt'],'申报仓位时段或版本不符')
+    for v in pv:
+        o,f,e=v['original'],v['fresh'],v['expired']
+        require(o['symbol']=='600519' and o['quoteSource']=='tencent' and o['shares']==100 and o['capital']==1000000
+                and o['market']==round(o['price']*o['shares'],2) and o['pct']==round(o['market']/o['capital']*100,1)==15.3
+                and o['quoteAt']<=o['receivedAt']<=f['at']<=o['quoteAt']+15000<e['at']
+                and f['exposure']=='15.3%' and e['exposure']=='报价已过期，仓位未知'
+                and all(f['cards'][c].endswith('仓位 15.3%') and e['cards'][c].endswith('仓位 未知')
+                        for c in ('07','08','09')),'申报估值与三卡或到期保护不符')
+    for entry in result:
+        if entry['id']=='FD104':
+            entry.update(livePositionProof=position_file,basis=receipt('signoff-110')[1]['items'][0]['finding'])
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {
