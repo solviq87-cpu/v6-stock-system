@@ -1,3 +1,9 @@
+## 2026-12-24 · #1150 WB-27 日历标签显式成熟时钟回补
+
+仅在独立候选工作树变更，父提交 `defc241d6302407ca33da64b2470636f84275ffa`（WB-26，仅本地）。[验证证据](docs/validation/workbuddy-p0-calendar-explicit-clock-20261224.json)记录日历重载用例给 `usableBars` 传入2027-01-05的 `now`，却在 `validNext` 漏传并落回真实2026-12-24，目标2027-01-04尚未成熟；探针分别得到默认 `pending/false` 与显式 `matured/true`，联合修前35项34通过。
+
+现只在有效标签和无效日历两处调用补齐同一显式时钟，并新增目标日15:09:59仍拒绝的反例，生产日历及标签规则Blob不变、未改系统时间。联合修后35/35、0取消、0跳过，`npm run check`、433个前端模块语法和diff检查通过。未重跑完整 `npm test`，不改写WB-18汇总，不宣称Linux或发布兼容。未推送、未合并、未部署、未签收、未实发、未交易、未新增费用，原1229项及五类数量不变。回退本批提交恢复WB-26测试，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-26 旧版控制器双版本精确迁移
 
 仅在独立候选工作树变更，父提交 `12c1100a8c8ef9b5c3f5262b117dea6e27f39159`（WB-25，仅本地）。[验证证据](docs/validation/workbuddy-p0-legacy-controller-migration-20261224.json)记录当前 `public/assets/app.js` 已是SHA256 `d2929d30…` 的集合竞价分母与披露修正版，迁移器却仍只接受修正前 `f7a0d9ce…` 或旧受保护输出 `4fd5d0ad…`，真实锁会话测试在服务当前页面时抛 `Unknown legacy controller`，联合修前9项仅8通过。
