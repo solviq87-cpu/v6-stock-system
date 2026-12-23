@@ -1,3 +1,9 @@
+## 2026-12-24 · #1150 WB-14 第①阶段观察日志目录同步回补
+
+仅在 `workbuddy/fayo-lineage-coverage-20261223` 独立候选分支变更，父提交 `619810e6eccad5f617ffb848a11776b0a4fb045b`。[验证证据](docs/validation/workbuddy-p0-watch-journal-sync-20261224.json)对应最新八阶段顺序的①基线与P0修复：WB-10只修了云快照和板块归档，`research-watch-journal` 仍直接对父目录 `fsync`，导致真实 `eight-point-closure → commitWatchJournal` 在Windows失败。本批复用同一 `settings-paths.js syncDirectory`，文件同步、锁、摘要CAS、其他I/O故障和磁盘schema不变。
+
+修前同组14项9通过、5失败，均为目录 `fsync EPERM`；修后14/14、WB-10自包含44/44、既有二十文件联合173/173，均0失败、0跳过。Windows无文件符号链接权限的对应子断言保留给适用环境，目录junction拒绝已实际执行；POSIX 0600模式位不冒充Windows ACL验证。未改认证、账户权限、发布入口、策略、通知或交易，准确SHA仍须Linux Node 22完整适用回归和发布兼容核验。未合并、未部署、未实发、未交易、未新增费用，原1229项及正式签收不变；第①阶段尚未全部完成。
+
 ## 2026-12-24 · #1150 WB-13 公开因子真实消费者与执行隔离
 
 仅在 `workbuddy/fayo-lineage-coverage-20261223` 独立候选分支变更，父提交 `4e4fd0df33142cdb2be4a1ef2376f1e3e70a4939`。[验证证据](docs/validation/workbuddy-public-factor-consumer-20261224.json)记录既有 `featureObservation` 的 CORD20、VSUMD20、WVMA20 和 Amihud 四因子进入 `historicalExplanations → complete-workbench`。只读独立 `stock.factorHistory` 和共享 `decisionAt` 下已知的显式研究日历；原 `stock.bars` 继续承担未复权评分与执行价，调整后因子价格不得进入执行账本。
