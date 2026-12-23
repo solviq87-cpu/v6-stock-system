@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-10 Windows目录同步与云快照恢复
+
+仅在 `workbuddy/fayo-lineage-coverage-20261223` 独立候选分支变更，父提交 `14b5f1b6b060f1f8445f94c3382cc4ea62c5b1ac`。[验证证据](docs/validation/workbuddy-windows-directory-sync-20261224.json)记录云快照和板块不可变归档统一复用 `settings-paths.js` 的目录同步边界；只处理 Windows 不支持的目录 `fsync` 错误，文件同步、替换读回、其他 I/O 故障、回滚及恢复不确定门不变。
+
+云快照发布 15/15、恢复不确定门 5/5、Windows 同步边界 1/1、板块归档 7/7，均 0 跳过。WB-09 已加入的 `product-market-scope.test.js` replay 板块映射断言补跑 16/16。以上均为隔离合成夹具，不是自然盘中、生产或交易验收。
+
+本地 `release-compatibility.cjs` 已执行，但隔离 R2 发布测试在 Windows 因 `process.getuid is not a function` 失败，不能计为发布兼容通过；新准确 SHA 的 Linux Node 22 门禁仍待核。磁盘 schema、认证、权限、发布入口、账户和正式签收不变。未合并、未部署、未实发、未交易、未新增费用。回退本批提交恢复 WB-09 行为，保留私有档案。
+
 ## 2026-12-23 · #1150 WB-09 名册绑定市场广度
 
 仅在 `workbuddy/fayo-lineage-coverage-20261223` 独立候选分支变更，父提交 `7938369a8350cbbe02cf025defdb0e6243f77f8c`。[验证证据](docs/validation/workbuddy-roster-bound-breadth-20261223.json)记录市场温度与广度必须绑定同日已回放交易所名册、同批发布版本、整体及逐板块覆盖；缺独立市值分母时不输出拉权重结论。合法完整同批样本保留原正常业务路径，但不形成交易所认证、生产准入或交易授权。

@@ -126,4 +126,4 @@ function writePrivateSettings(file, text, {beforeRename, io = fs, temporary} = {
   }
 }
 
-module.exports = {userSettingsFile, writePrivateSettings, markAccessSettingsInitialized, MAX_AUTHORITY_SETTINGS_BYTES};
+module.exports = {userSettingsFile, writePrivateSettings, markAccessSettingsInitialized, syncDirectory, MAX_AUTHORITY_SETTINGS_BYTES};

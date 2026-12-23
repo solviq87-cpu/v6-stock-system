@@ -1,3 +1,7 @@
+## 2026-12-24 · #1150 WB-10 Windows目录同步与云快照恢复
+
+[验证证据](docs/validation/workbuddy-windows-directory-sync-20261224.json)。父提交 `14b5f1b6b060f1f8445f94c3382cc4ea62c5b1ac`，仅独立候选分支。云快照与板块归档复用 `settings-paths.js` 目录同步边界，文件同步、读回、回滚和恢复不确定门不变。云发布 15/15、恢复 5/5、Windows 边界 1/1、板块归档 7/7；WB-09 replay 断言补跑 16/16。本地发布兼容因 Windows 无 `process.getuid` 失败，Linux 门禁待新 SHA。未改磁盘 schema、认证、权限、发布入口或正式签收，未合并、未部署、未实发、未交易、未新增费用。回退本批提交并保留私有档案。
+
 ## 2026-12-21 · #1149 换手率倍数统一
 
 [STR01 原始条件核对](docs/validation/fayo-1149-turnover234.json)。实时扫描与收盘复盘复用原 quantHistoryConditions。条件 3、4 缺前五日任一有效换手率时不缩短分母。保留当日真实零换手和独立条件，未改阈值。12 月 18 日 5571 份完整同花顺日线前后结果相同。12 月 21 日 239 份腾讯日线缺证，条件 3、4 全部未判定。未改安装、认证、发布链或数据格式，未部署。回退使用独立工作区 54c6269dd4babbcebc2b1c8f22a1dda0e9f2264a，保留原始数据。
