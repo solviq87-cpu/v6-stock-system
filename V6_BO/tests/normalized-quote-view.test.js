@@ -95,6 +95,16 @@ test('original clock, received clock and first-known clock are preserved, never 
  assert.equal(v.adjust,'none');
 });
 
+test('WB06 date-only and impossible clocks cannot enter the normalized production view',()=>{
+ const dateOnly={...base,symbol:'000002',originClock:'2026-12-23',receivedAt:'2026-12-23',firstKnownAt:'2026-12-23'};
+ const impossible={...base,symbol:'000003',receivedAt:'2026-02-30T10:00:00+08:00',firstKnownAt:'2026-02-30T10:00:01+08:00'};
+ assert.equal(normalizedQuoteView(dateOnly),null);assert.equal(normalizedQuoteView(impossible),null);
+ const r=batchConsistency([base,dateOnly,impossible]);
+ assert.equal(r.invalid,2);assert.equal(r.consistent,false);
+ assert.equal(r.batches[0].rows,3);assert.equal(r.batches[0].validRows,1);
+ assert.ok(r.batches[0].conflicts.includes('INVALID_RECORD'));
+});
+
 test('same-batch unit, adjust and trading-day mixing are reported as conflicts',()=>{
  const priorDay={...base,symbol:'000004',tradingDay:'2026-12-22',originClock:'2026-12-22T09:30:00+08:00',
   receivedAt:'2026-12-22T09:30:01+08:00',firstKnownAt:'2026-12-22T09:30:01+08:00'};

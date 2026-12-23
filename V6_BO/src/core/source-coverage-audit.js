@@ -8,6 +8,7 @@
  */
 const {resolveEvidenceUpstream,validateRegistry}=require('./data-source-lineage');
 const {aShareCalendarDate,isAShareCalendarDate}=require('./a-share-calendar');
+const {researchInstant}=require('./observed-market-timing');
 const ABSENCE_STATES=new Set(['unknown','stale','legal-close','true-zero']);
 const IDENTITY_FIELDS=['symbol','sourceId','originClock','receivedAt','firstKnownAt',
  'tradingDay','batchId','unit','adjust'];
@@ -17,7 +18,7 @@ function quoteIdentity(row){
   if(typeof row[k]!=='string'||!row[k].trim()||row[k]!==row[k].trim())return null;
  }
  if(!/^\d{6}$/.test(row.symbol)||!isAShareCalendarDate(row.tradingDay))return null;
- const originAt=Date.parse(row.originClock),receivedAt=Date.parse(row.receivedAt),firstKnownAt=Date.parse(row.firstKnownAt);
+ const originAt=researchInstant(row.originClock),receivedAt=researchInstant(row.receivedAt),firstKnownAt=researchInstant(row.firstKnownAt);
  if(![originAt,receivedAt,firstKnownAt].every(Number.isFinite)||originAt>receivedAt||receivedAt>firstKnownAt)
   return null;
  try{if(aShareCalendarDate(originAt)!==row.tradingDay)return null;}catch{return null;}
@@ -71,7 +72,8 @@ function auditQuoteCoverage(input){
     prior.adjust===id.adjust&&prior.state===id.state;
    if(!samePrice)conflicts.push({key,reason:'PRICE_CONFLICT'});
    else if(!sameObservation)conflicts.push({key,reason:'OBSERVATION_IDENTITY_CONFLICT'});
-   else if(prior.sourceId===id.sourceId||prior.upstreamGroup===id.upstreamGroup)duplicates++;
+   else if(prior.sourceId===id.sourceId||
+   (prior.upstreamGroup!==null&&prior.upstreamGroup===id.upstreamGroup))duplicates++;
    else if(prior.upstreamKnown&&id.upstreamKnown)crossSourceAgreements++;
   }
   byKey.set(key,[...priors,id]);

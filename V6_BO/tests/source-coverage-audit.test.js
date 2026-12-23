@@ -126,6 +126,8 @@ test('identity rejects invalid securities, zero prices, bad clocks and cross-day
   {...base,originClock:'not-a-clock'},
   {...base,receivedAt:'2026-12-23T09:29:59+08:00'},
   {...base,firstKnownAt:'2026-12-23T09:29:58+08:00'},
+  {...base,originClock:'2026-12-23',receivedAt:'2026-12-23',firstKnownAt:'2026-12-23'},
+  {...base,receivedAt:'2026-02-30T10:00:00+08:00',firstKnownAt:'2026-02-30T10:00:01+08:00'},
   {...base,tradingDay:'2026-12-22'}
  ])assert.equal(quoteIdentity(row),null);
 });
@@ -140,6 +142,17 @@ test('unknown sources, outside-roster rows and over-denominator coverage cannot 
  const excess=auditQuoteCoverage({denominator:1,rows:[base,{...base,symbol:'000002'}],
   dispatchLog:dispatched,primarySourceId:'eastmoney'});
  assert.equal(excess.covered,2);assert.equal(excess.reason,'COVERAGE_EXCEEDS_DENOMINATOR');assert.equal(excess.complete,false);
+});
+
+test('distinct unknown sources stay unknown instead of becoming a same-upstream duplicate',()=>{
+ const r=auditQuoteCoverage({denominator:1,roster:['000001'],rows:[
+  {...base,sourceId:'unknown-a'},{...base,sourceId:'unknown-b'}
+ ],dispatchLog:dispatched,primarySourceId:'eastmoney'});
+ assert.equal(r.reason,'UNKNOWN_SOURCE');
+ assert.equal(r.unknownSources,2);
+ assert.equal(r.duplicates,0);
+ assert.equal(r.crossSourceAgreements,0);
+ assert.equal(r.complete,false);
 });
 
 test('expected batch/day and per-batch uniqueness reject cross-batch or cross-day aggregation',()=>{

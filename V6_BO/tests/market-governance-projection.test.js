@@ -94,6 +94,15 @@ test('WB05 rejects unknown sources, outside-roster rows, zero-CNY quotes and inv
  assert.equal(invalid.complete,false);
 });
 
+test('WB06 keeps distinct unresolved upstreams unknown instead of reporting a duplicate',()=>{
+ const g=project([quote('600000',{quoteSource:'unknown-a'}),
+  quote('600000',{quoteSource:'unknown-b'})],['600000']);
+ assert.equal(g.duplicateRows,0);assert.equal(g.coverage.unknownSources,2);
+ assert.equal(g.coverage.duplicates,0);assert.equal(g.coverage.crossSourceAgreements,0);
+ assert.equal(g.coverage.reason,'UNKNOWN_SOURCE');assert.equal(g.consistency.consistent,false);
+ assert.equal(g.complete,false);assert.equal(g.verifiedIndependent,false);
+});
+
 test('WB05 rejects repeated rows from one source without confusing them with legal dual sources',()=>{
  const g=project([quote(),quote()],['600000']);
  assert.equal(g.duplicateRows,1);assert.equal(g.coverage.reason,'DUPLICATE_SOURCE_ROW');
