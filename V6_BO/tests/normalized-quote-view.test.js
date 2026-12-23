@@ -1,0 +1,99 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {normalizedQuoteView,batchConsistency}=require('../src/core/normalized-quote-view');
+
+const base={symbol:'000001',sourceId:'eastmoney',
+ originClock:'2026-12-23T09:30:00+08:00',receivedAt:'2026-12-23T09:30:01+08:00',
+ firstKnownAt:'2026-12-23T09:30:01+08:00',tradingDay:'2026-12-23',batchId:'b1',
+ unit:'CNY',adjust:'none',state:'observed',price:10.5,volume:1200,turnover:12600,
+ upRatio:0.02,speed:-0.4};
+
+test('a real observed quote keeps every numeric field and grants no trading right',()=>{
+ const v=normalizedQuoteView(base);
+ assert.deepEqual(v.values,{price:10.5,volume:1200,turnover:12600,upRatio:0.02,speed:-0.4});
+ assert.deepEqual(v.missing,[]);
+ assert.equal(v.executedPrice,true);
+ assert.equal(v.imputed,false);
+ assert.equal(v.canTrade,false);
+});
+
+test('a missing field stays null and is listed, never filled with zero',()=>{
+ const row={...base};delete row.volume;delete row.speed;
+ const v=normalizedQuoteView(row);
+ assert.equal(v.values.volume,null);
+ assert.equal(v.values.speed,null);
+ assert.deepEqual(v.missing,['volume','speed']);
+ assert.equal(v.values.price,10.5);
+ assert.equal(v.imputed,false);
+});
+
+test('invalid numbers are rejected instead of repaired',()=>{
+ assert.equal(normalizedQuoteView({...base,price:-1}),null);
+ assert.equal(normalizedQuoteView({...base,price:NaN}),null);
+ assert.equal(normalizedQuoteView({...base,speed:'0.4'}),null);
+ assert.equal(normalizedQuoteView({...base,volume:Infinity}),null);
+});
+
+test('negative speed and ratio are legal while price and volume stay non-negative',()=>{
+ const v=normalizedQuoteView({...base,upRatio:-0.03,speed:-1.2});
+ assert.equal(v.values.upRatio,-0.03);
+ assert.equal(v.values.speed,-1.2);
+});
+
+test('unknown / stale / legal-close / true-zero expose no fabricated quote values',()=>{
+ for(const state of ['unknown','stale','legal-close','true-zero']){
+  const row={...base,state};
+  for(const k of ['price','volume','turnover','upRatio','speed'])delete row[k];
+  const v=normalizedQuoteView(row);
+  assert.equal(v.state,state);
+  assert.deepEqual(v.missing,['price','volume','turnover','upRatio','speed']);
+  assert.equal(v.values.price,null);
+  assert.equal(v.executedPrice,false);
+  assert.equal(v.finalVolumeCertified,false);
+ }
+ assert.equal(normalizedQuoteView({...base,state:'unknown',volume:0}),null);
+});
+
+test('an auction indicative price is not an executed trade',()=>{
+ const v=normalizedQuoteView({...base,auctionIndicative:true,finalVolumeCertified:true});
+ assert.equal(v.auctionIndicative,true);
+ assert.equal(v.executedPrice,false);
+ assert.equal(v.finalVolumeCertified,false);
+});
+
+test('an observation gate never certifies the final session volume by itself',()=>{
+ assert.equal(normalizedQuoteView(base).finalVolumeCertified,false);
+ const certified=normalizedQuoteView({...base,finalVolumeCertified:true});
+ assert.equal(certified.finalVolumeCertified,true);
+ const noVolume={...base,finalVolumeCertified:true};delete noVolume.volume;
+ assert.equal(normalizedQuoteView(noVolume).finalVolumeCertified,false);
+});
+
+test('original clock, received clock and first-known clock are preserved, never rewritten',()=>{
+ const v=normalizedQuoteView(base);
+ assert.equal(v.originClock,base.originClock);
+ assert.equal(v.receivedAt,base.receivedAt);
+ assert.equal(v.firstKnownAt,base.firstKnownAt);
+ assert.equal(v.unit,'CNY');
+ assert.equal(v.adjust,'none');
+});
+
+test('same-batch unit, adjust and trading-day mixing are reported as conflicts',()=>{
+ const r=batchConsistency([base,{...base,symbol:'000002',unit:'HKD'},
+  {...base,symbol:'000003',adjust:'forward'},{...base,symbol:'000004',tradingDay:'2026-12-22'}]);
+ assert.equal(r.batches.length,1);
+ assert.equal(r.batches[0].consistent,false);
+ assert.deepEqual([...r.batches[0].conflicts].sort(),
+  ['ADJUST_MIX','TRADING_DAY_MIX','UNIT_MIX']);
+ assert.equal(r.imputed,false);
+});
+
+test('a consistent batch passes and invalid rows are counted, not silently dropped',()=>{
+ const clean=batchConsistency([base,{...base,symbol:'000002'}]);
+ assert.equal(clean.batches[0].consistent,true);
+ assert.deepEqual(clean.batches[0].conflicts,[]);
+ assert.equal(clean.invalid,0);
+ const dirty=batchConsistency([base,{...base,unit:''}]);
+ assert.equal(dirty.invalid,1);
+ assert.equal(dirty.batches[0].consistent,true);
+});
