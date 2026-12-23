@@ -747,3 +747,18 @@ test('batch pressure belongs to enqueue, and a failed sampler never drops a quot
  assert.equal(r.assessedInBatches,2);
  assert.equal(r.errors,0);
 });
+
+test('WB04 the original market commit now consumes lineage and normalized quote projections',()=>{
+ const row=quote('600000',{quoteSource:'eastmoney',amountUnit:'CNY',amountMethod:'reported'});
+ const roster={day:'2026-11-16',receivedAt:at-1,sha256:'a'.repeat(64),codes:new Set([row.code])};
+ const work=stage({sessionAt:()=>({day:'20261116',openDay:true})});
+ work.onPrimary([row],roster,at,at,'returned');
+ const result=work.commit([row],version,at,roster).result,g=result.quoteGovernance;
+ assert.equal(g.status,'projected');assert.equal(g.snapshotVersion,version);
+ assert.equal(g.coverage.denominator,1);assert.equal(g.coverage.covered,1);
+ assert.equal(g.complete,true);assert.equal(g.consistency.inconsistentBatches,0);
+ assert.equal(g.normalized.missingFields.volume,0);
+ assert.equal(g.canTrade,false);assert.equal(g.canNotify,false);
+ // The new read-only evidence cannot alter the existing prepared-decision API.
+ assert.equal(Object.hasOwn(result,'prepared'),false);
+});

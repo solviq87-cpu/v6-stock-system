@@ -5,6 +5,18 @@ const fs = require('node:fs');
 const path = require('node:path');
 const MAX_AUTHORITY_SETTINGS_BYTES = 16 * 1024 * 1024;
 
+// Windows can open a directory for inspection but rejects fsync on that handle.
+// Keep file fsync, replacement readback and every other I/O error mandatory;
+// only the unsupported directory-entry sync is unavailable on this platform.
+function syncDirectory(io, fd) {
+  try { io.fsyncSync(fd); }
+  catch (error) {
+    if (process.platform === 'win32' && ['EPERM','EINVAL','EISDIR'].includes(error?.code)) return false;
+    throw error;
+  }
+  return true;
+}
+
 function userSettingsFile(appDir, name, env = process.env) {
   if (!['config.json', 'access.json'].includes(name)) throw Error('未知设置文件');
   const root = env.V6_USER_SETTINGS_DIR;
@@ -47,7 +59,7 @@ function markAccessSettingsInitialized(file, exclusive = false, io = fs) {
     io.fsyncSync(fd);
   } finally { io.closeSync(fd); }
   const dirFd = io.openSync(path.dirname(file), 'r');
-  try { io.fsyncSync(dirFd); } finally { io.closeSync(dirFd); }
+  try { syncDirectory(io, dirFd); } finally { io.closeSync(dirFd); }
 }
 
 // Stage and verify beside the authority file. Keep the previous inode available until
@@ -91,14 +103,14 @@ function writePrivateSettings(file, text, {beforeRename, io = fs, temporary} = {
     io.renameSync(temp, file);
     staged = false;
     replaced = true;
-    io.fsyncSync(dirFd);
+    syncDirectory(io, dirFd);
     if (!io.readFileSync(file).equals(expected)) throw Error('配置持久化读回失败');
   } catch (error) {
     if (replaced) {
       try {
         if (linked) { io.renameSync(backup, file); linked = false; }
         else io.unlinkSync(file);
-        io.fsyncSync(dirFd);
+        syncDirectory(io, dirFd);
       } catch { keepBackup = true; throw Error('配置文件需要恢复，请核验私有备份'); }
     }
     throw error;

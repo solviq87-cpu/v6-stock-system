@@ -9,6 +9,7 @@
  * gate never certifies the final session volume.
  */
 const {quoteIdentity}=require('./source-coverage-audit');
+const {assessDailyBarFinality}=require('./a-share-calendar');
 const NUMERIC_FIELDS=['price','volume','turnover','upRatio','speed'];
 const NON_NEGATIVE=new Set(['price','volume','turnover']);
 const numericOK=(k,v)=>typeof v==='number'&&Number.isFinite(v)&&(!NON_NEGATIVE.has(k)||v>=0);
@@ -30,23 +31,32 @@ function normalizedQuoteView(row){
  }
  const auctionIndicative=row.auctionIndicative===true;
  const executedPrice=id.state==='observed'&&values.price!==null&&!auctionIndicative;
- // A 15:10 observation window is not a post-15:30 final-volume certification.
+ // The shared 15:10 gate is necessary but never sufficient by itself. Final
+ // volume also needs the source's explicit final declaration, a reported
+ // volume and ordered original/receipt/first-known clocks.
+ const originAt=Date.parse(id.originClock),receivedAt=Date.parse(id.receivedAt),firstKnownAt=Date.parse(id.firstKnownAt);
+ const ordered=Number.isFinite(originAt)&&Number.isFinite(receivedAt)&&Number.isFinite(firstKnownAt)&&
+  originAt<=receivedAt&&receivedAt<=firstKnownAt;
+ const finality=ordered?assessDailyBarFinality(id.tradingDay,{observedAt:receivedAt,now:firstKnownAt}):{usable:false};
  const finalVolumeCertified=id.state==='observed'&&row.finalVolumeCertified===true&&
-  values.volume!==null&&!auctionIndicative;
+  row.volumeStatus==='reported'&&values.volume!==null&&!auctionIndicative&&ordered&&finality.usable;
  return Object.freeze({symbol:id.symbol,batchId:id.batchId,tradingDay:id.tradingDay,
   sourceId:id.sourceId,upstreamGroup:id.upstreamGroup,upstreamKnown:id.upstreamKnown,
   originClock:id.originClock,receivedAt:id.receivedAt,firstKnownAt:id.firstKnownAt,
   unit:id.unit,adjust:id.adjust,state:id.state,values:Object.freeze(values),
   missing:Object.freeze(missing),auctionIndicative,executedPrice,finalVolumeCertified,
+  finalVolumeBasis:finalVolumeCertified?'provider-declared-after-shared-observation-gate':null,
   imputed:false,verifiedIndependent:false,canTrade:false});
 }
 function batchConsistency(rows){
  const list=Array.isArray(rows)?rows:[];
- const groups=new Map();
- let invalid=0;
+ const groups=new Map(),missingFields=Object.fromEntries(NUMERIC_FIELDS.map(k=>[k,0]));
+ let invalid=0,unresolvedUpstream=0;
  for(const raw of list){
   const view=normalizedQuoteView(raw);
   if(!view){invalid++;continue;}
+  if(!view.upstreamKnown)unresolvedUpstream++;
+  for(const key of view.missing)missingFields[key]++;
   if(!groups.has(view.batchId))groups.set(view.batchId,{unit:new Map(),adjust:new Map(),
    tradingDay:new Map(),rows:0});
   const g=groups.get(view.batchId);
@@ -63,6 +73,7 @@ function batchConsistency(rows){
    conflicts:Object.freeze(conflicts)}));
  }
  return Object.freeze({schemaVersion:1,batches:Object.freeze(batches),invalid,
+  missingFields:Object.freeze(missingFields),unresolvedUpstream,
   imputed:false,canTrade:false});
 }
 module.exports={normalizedQuoteView,batchConsistency,NUMERIC_FIELDS};

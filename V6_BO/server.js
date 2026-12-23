@@ -15125,6 +15125,9 @@ function sharedMarketRead(kind,edit) {
   if(acquisition&&acquisition.snapshotVersion===S.stocksVersion&&
     (!day||day.replaceAll('-','')===new Date(acquisition.publishedAt+28800000).toISOString().slice(0,10).replaceAll('-','')))
     state.marketAcquisition=acquisition;
+  if(kind==='state'&&acquisition?.snapshotVersion===S.stocksVersion&&
+    acquisition.stockSnapshotAt===S.stocksAt&&acquisition.quoteGovernance)
+    state.marketQuoteGovernance=acquisition.quoteGovernance;
   state.exchangeListing=exchangeRoster.display(day||require('./src/core/limit-reason-evidence').normalizeDay(session.day),S.stocks,S.stocksAt,Date.now());
   if(kind==='state'&&state.exchangeListing?.listed&&state.ztReviewPoolMeta){
     const date=state.exchangeListing.day;
@@ -26804,6 +26807,9 @@ function handle(req, res, u, body) {
           scored,matched,knownAt:retained.knownAt};
       }
     }
+    const acquisition=S.marketAcquisition;
+    if(acquisition?.snapshotVersion===S.stocksVersion&&acquisition.stockSnapshotAt===S.stocksAt&&acquisition.quoteGovernance)
+      diag.marketQuoteGovernance=acquisition.quoteGovernance;
     const publicComparisons=publicComparisonSummary(decisionCrossChecks,diag.at);
     return json(res, {...diag,clientDiagnostics:clientJournal.status(),publicComparisons,focusRuntime:{
       isolated:process.env.V6_ISOLATED_BOOT_SMOKE==='1',readAt:Date.now()

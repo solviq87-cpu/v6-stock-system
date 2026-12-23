@@ -63,9 +63,17 @@ test('an auction indicative price is not an executed trade',()=>{
 
 test('an observation gate never certifies the final session volume by itself',()=>{
  assert.equal(normalizedQuoteView(base).finalVolumeCertified,false);
- const certified=normalizedQuoteView({...base,finalVolumeCertified:true});
+ // A caller flag cannot turn a morning tick into a final session volume.
+ assert.equal(normalizedQuoteView({...base,finalVolumeCertified:true,volumeStatus:'reported'}).finalVolumeCertified,false);
+ const closed={...base,originClock:'2026-12-23T15:00:00+08:00',receivedAt:'2026-12-23T15:10:00+08:00',
+  firstKnownAt:'2026-12-23T15:10:00+08:00',finalVolumeCertified:true,volumeStatus:'reported'};
+ const certified=normalizedQuoteView(closed);
  assert.equal(certified.finalVolumeCertified,true);
- const noVolume={...base,finalVolumeCertified:true};delete noVolume.volume;
+ assert.equal(certified.finalVolumeBasis,'provider-declared-after-shared-observation-gate');
+ assert.equal(normalizedQuoteView({...closed,volumeStatus:'estimated'}).finalVolumeCertified,false);
+ assert.equal(normalizedQuoteView({...closed,receivedAt:'2026-12-23T15:09:59+08:00',firstKnownAt:'2026-12-23T15:09:59+08:00'}).finalVolumeCertified,false);
+ assert.equal(normalizedQuoteView({...closed,firstKnownAt:'2026-12-23T15:09:59+08:00'}).finalVolumeCertified,false);
+ const noVolume={...closed};delete noVolume.volume;
  assert.equal(normalizedQuoteView(noVolume).finalVolumeCertified,false);
 });
 
