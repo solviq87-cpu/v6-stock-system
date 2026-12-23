@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-26 旧版控制器双版本精确迁移
+
+仅在独立候选工作树变更，父提交 `12c1100a8c8ef9b5c3f5262b117dea6e27f39159`（WB-25，仅本地）。[验证证据](docs/validation/workbuddy-p0-legacy-controller-migration-20261224.json)记录当前 `public/assets/app.js` 已是SHA256 `d2929d30…` 的集合竞价分母与披露修正版，迁移器却仍只接受修正前 `f7a0d9ce…` 或旧受保护输出 `4fd5d0ad…`，真实锁会话测试在服务当前页面时抛 `Unknown legacy controller`，联合修前9项仅8通过。
+
+字节探针证明修正版迁移输出不能等同旧输出：保留批准修正后的SHA256为 `2a08917a…`，只反向移除两处批准修正才逐字节等于旧 `4fd5d0ad…`。现两个精确输入分别绑定两个受保护输出，旧版迁移和双输出幂等均保留，两版各追加换行仍被拒绝；页面与 `legacy-source-editor.js` Blob不变，未扩大为任意哈希白名单。联合修后9/9、0取消、0跳过，`npm run check`、433个前端模块语法及diff检查通过。
+
+多源故障切换另行穿透到真实 `研究目录须为0700`：Windows即使请求或chmod 0700仍报告0666，未删除权限门、未把该项计为修复或通过，也未取得Linux结果。本批未重跑完整 `npm test`，不改写WB-18汇总，不执行九视口或真机。未推送、未合并、未部署、未签收、未实发、未交易、未新增费用，原1229项及五类数量不变。回退本批提交恢复WB-25迁移器与测试，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-25 浏览器行情质量镜像与证据时钟平价
 
 仅在独立候选工作树变更，父提交 `6232ea8aecaafab0f235c2ee4db64e98b38a5ed0`（WB-24，仅本地）。[验证证据](docs/validation/workbuddy-p0-browser-feed-mirror-20261224.json)记录V6_WEB旧 `feed-quality` 缺少后端已有 `visiblePrefixResearchEligible`，6项平价测试仅4通过；差异还包括精确股数/手数、`barEvidenceAsOf` 和重复身份资格撤销。现逐字节镜像该文件及最小纯函数闭包 `model-evidence-clock`、`research-context-evidence`、`observed-market-timing`、`a-share-calendar`，后端五份源文件Blob均不变。

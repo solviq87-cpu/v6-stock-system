@@ -34,17 +34,22 @@ test('legacy recovery desktop and phone retain their historical version and exac
   assert.equal(blob,approved.homepages[name],name+' recovery evidence bytes remain frozen');
  }
  // 86f308f5 corrected only the legacy auction denominator and its disclosure.
- // Pin the corrected file AND verify the original hash outside those two edits.
- const controller=read('public/assets/app.js');
- assert.equal(crypto.createHash('sha256').update(controller).digest('hex'),
-  'd2929d30e20e6ed7d9efa9a1efe435887135917daba0e219dd7a022bb22bee1d');
- const frozen=controller.replace(`  const primary=(items||[]).filter(x=>x&&x.outcome&&x.tier!=='sub');
+ // Pin both exact inputs and prove their protected outputs differ only there.
+ const controller=read('public/assets/app.js'),correctedPrimary=`  const primary=(items||[]).filter(x=>x&&x.outcome&&x.tier!=='sub');
   const list=primary.filter(x=>x.reviewScope==='opening');
   const indicative=primary.filter(x=>x.reviewScope==='indicative').length;
-`,"  const list = (items || []).filter(x => x && x.outcome);\n")
-  .replace(`  if(primary.length>list.length)h+='<p>撮合前指示价 '+indicative+' 条，时点待核 '+(primary.length-indicative-list.length)+' 条，均不计入开盘样本。</p>';
-`,'');
+`,frozenPrimary="  const list = (items || []).filter(x => x && x.outcome);\n",correctedDisclosure=`  if(primary.length>list.length)h+='<p>撮合前指示价 '+indicative+' 条，时点待核 '+(primary.length-indicative-list.length)+' 条，均不计入开盘样本。</p>';
+`;
+ assert.equal(crypto.createHash('sha256').update(controller).digest('hex'),
+  'd2929d30e20e6ed7d9efa9a1efe435887135917daba0e219dd7a022bb22bee1d');
+ const frozen=controller.replace(correctedPrimary,frozenPrimary).replace(correctedDisclosure,'');
  assert.equal(crypto.createHash('sha256').update(frozen).digest('hex'),'f7a0d9ce37b9c61200b540a1a1020278189039f22416aac04f42ab8d9d14afd1','legacy controller bytes remain frozen (UI14 recovery version isolation, previous controller 69b8d0490c5220652ecdca2f2a81205809b8bfb42f87db438faf2711f023f7a9)');
+ const migrate=require('../src/server/legacy-controller'),correctedServed=migrate(Buffer.from(controller)),frozenServed=migrate(Buffer.from(frozen));
+ assert.equal(crypto.createHash('sha256').update(correctedServed).digest('hex'),'2a08917a3facc0c6a61e50f9cad8cd560670aa63afab3ca611da66a28dc1b9f4');
+ assert.equal(crypto.createHash('sha256').update(frozenServed).digest('hex'),'4fd5d0adc107f7a1da96489f6be3bf96cebebf10083c715e21dd2eb70285bc77');
+ assert.deepEqual(Buffer.from(correctedServed.toString('utf8').replace(correctedPrimary,frozenPrimary).replace(correctedDisclosure,'')),frozenServed);
+ for(const served of [correctedServed,frozenServed])assert.deepEqual(migrate(served),served);
+ for(const source of [controller,frozen])assert.throws(()=>migrate(Buffer.from(source+'\n')),/Unknown legacy controller/);
 });
 test('research UI script URL is bumped after explanation and episode changes',()=>{
  const html=read('public/research.html');
