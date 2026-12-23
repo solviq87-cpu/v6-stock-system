@@ -1,0 +1,115 @@
+{
+  "id": "WB-20261224-29",
+  "phase": "①基线与P0修复",
+  "scope": "修正投资策略规则加载竞态测试的Windows路径识别，使真实加载器在指纹与require之间文件变化时执行原重启型拒绝断言；不改生产规则、加载器或错误分类",
+  "baseline": {
+    "head": "ddb184e1f5e7e9ae9c145730857a5cb1e7780204",
+    "headId": "WB-20261224-28",
+    "parent": "2d55141a0cbffe43807498383d27311969e57164",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "runtime": "v22.23.4",
+    "platform": "win32"
+  },
+  "before": {
+    "command": "node --test V6_BO/tests/investment-assistant-policy.test.js",
+    "tests": 13,
+    "pass": 12,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 130.0697,
+    "failure": "source files changing between fingerprint and require are rejected by the real loader contract：实际RULE_MODULE_MISSING，期望RULE_VERSION_CHANGED_RESTART_REQUIRED",
+    "boundary": "失败发生在VM中的真实加载器合同，不涉及0700/0600、flock、符号链接、外部网络、通知或真实账户"
+  },
+  "rootCause": {
+    "productionBehavior": "loadRepositoryRules在首次指纹、require、第二次指纹不一致时抛出RULE_VERSION_CHANGED_RESTART_REQUIRED，status原样保留该错误码",
+    "fixtureDrift": "VM夹具的existsSync和localRequire都以斜杠字符串匹配push-admission-policy.js与push-content-safety.js；Windows path.join生成反斜杠路径，使旧两文件规则源选择及模块注入均失效",
+    "probes": {
+      "forwardSlashOnly": {
+        "reason": "RULE_MODULE_MISSING",
+        "reads": 5
+      },
+      "existsSyncOnlyPortable": {
+        "reason": "RULE_MODULE_MISSING",
+        "reads": 2,
+        "note": "仅修existsSync仍不足，localRequire的完整Windows路径也无法匹配斜杠后缀"
+      },
+      "allPathMatchesPortable": {
+        "available": false,
+        "reason": "RULE_VERSION_CHANGED_RESTART_REQUIRED",
+        "reads": 4
+      }
+    },
+    "decision": "只把夹具的两类文件选择及两处模块注入匹配改为同时接受POSIX和Windows分隔符；不把生产错误码改成测试表面值"
+  },
+  "implementation": {
+    "file": "V6_BO/tests/investment-assistant-policy.test.js",
+    "blobBefore": "c5f166b67c15757bd1a043c4ed57991387e7689e",
+    "blobAfter": "37bcf9e7dfc189fb38742949c54e25a500443e62",
+    "change": "existsSync及localRequire对两种规则文件均使用可移植路径结尾正则；原首次两次before、第二次两次after的读取序列和全部断言不变",
+    "productionFilesChanged": [],
+    "assertionsRemovedOrRelaxed": 0,
+    "assertionsAdded": 0
+  },
+  "verification": {
+    "after": {
+      "command": "node --test V6_BO/tests/investment-assistant-policy.test.js",
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 128.4425
+    },
+    "coveredBehavior": [
+      "真实加载器实际读取两个旧规则文件各两次，reads=4断言通过",
+      "before/after字节变化导致RULE_VERSION_CHANGED_RESTART_REQUIRED，而非缺模块或允许加载",
+      "规则字节或版本变化撤销既有pinned进程，新建bridge才可重新评审",
+      "缺失、不可读、无效、异步或歧义规则继续失败关闭",
+      "原事件有效期、来源标量、内容不可替换、回调不可变及通知未确认边界全部通过"
+    ],
+    "syntax": {
+      "changedTestNodeCheck": "pass",
+      "gitDiffCheck": "pass"
+    },
+    "repositoryCheck": {
+      "command": "npm run check",
+      "status": "pass",
+      "frontendModules": 433,
+      "integrationGateFailures": []
+    },
+    "fullSuite": "未在WB-29后重跑完整npm test；13项定向结果不改写WB-18完整Windows失败汇总",
+    "runtimeDelivery": "未实发通知，未执行真实手机、网关或外部规则供应商验收"
+  },
+  "unchanged": {
+    "productionLoader": {
+      "file": "V6_BO/src/server/investment-assistant-policy.js",
+      "blobBeforeAndAfter": "c428bf79384db3a708fb75bd9ba8b136db93cdaf"
+    },
+    "ruleCatalogAndAdmissionContentRules": true,
+    "authenticationPermissionsLocksAndSchema": true,
+    "marketProviderStrategyAndTradingRules": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false
+  },
+  "rollback": "回退WB-29独立提交恢复WB-28测试宿主；先逆序回退后续依赖，保留修前12/13、修后13/13及三组真实加载器路径探针"
+}
