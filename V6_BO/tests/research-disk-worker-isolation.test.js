@@ -42,6 +42,41 @@ test('cache receipt requires file and directory sync, with no publication on a f
  assert.equal(fs.existsSync(missing),false);
  assert.equal(fs.readdirSync(p.root).some(name=>name.endsWith('.tmp')),false);
 });
+test('same-byte replay fsyncs the verified inode without writes or republication',t=>{
+ const p=setup(t),entry={...p.entries[0],origin:'imported'},file=path.join(p.root,'600000.json');
+ const first=cache.store(p.root,entry),before=fs.readFileSync(file),inode=fs.statSync(file).ino;
+ const open=fs.openSync,close=fs.closeSync,sync=fs.fsyncSync,writeFile=fs.writeFileSync,write=fs.writeSync,link=fs.linkSync,rename=fs.renameSync;
+ const active=new Map();let syncedFlags=null,fileSyncs=0,directorySyncs=0,writes=0,publications=0;
+ fs.openSync=function(target,flags,...args){const fd=open.call(fs,target,flags,...args);if(typeof target==='string'&&path.resolve(target)===file)active.set(fd,flags);return fd;};
+ fs.closeSync=function(fd){active.delete(fd);return close.call(fs,fd);};
+ fs.fsyncSync=function(fd){
+  if(active.has(fd)){fileSyncs++;syncedFlags=active.get(fd);}
+  else if(fs.fstatSync(fd).isDirectory())directorySyncs++;
+  return sync.call(fs,fd);
+ };
+ fs.writeFileSync=function(target,...args){if(active.has(target))writes++;return writeFile.call(fs,target,...args);};
+ fs.writeSync=function(target,...args){if(active.has(target))writes++;return write.call(fs,target,...args);};
+ fs.linkSync=(...args)=>{publications++;return link(...args);};
+ fs.renameSync=(...args)=>{publications++;return rename(...args);};
+ try{
+  const replay=cache.store(p.root,entry);
+  assert.equal(replay.hash,first.hash);assert.equal(fileSyncs,1);assert.equal(directorySyncs,1);
+  assert.equal(writes,0);assert.equal(publications,0);
+  if(process.platform==='win32')assert.ok(syncedFlags&fs.constants.O_RDWR,'Windows replay needs a writable handle solely for mandatory fsync');
+  else assert.equal(syncedFlags&fs.constants.O_RDWR,0,'non-Windows retains the original read-only replay handle');
+  assert.deepEqual(fs.readFileSync(file),before);assert.equal(fs.statSync(file).ino,inode);
+ }finally{
+  fs.openSync=open;fs.closeSync=close;fs.fsyncSync=sync;fs.writeFileSync=writeFile;fs.writeSync=write;fs.linkSync=link;fs.renameSync=rename;
+ }
+ let replaySyncFaults=0;
+ fs.fsyncSync=function(fd){if(fs.fstatSync(fd).isFile()){replaySyncFaults++;throw Object.assign(Error('WB17_REPLAY_FILE_FSYNC'),{code:'EPERM'});}return sync.call(fs,fd);};
+ try{
+  assert.throws(()=>cache.store(p.root,entry),e=>e.code==='CACHE_PUBLICATION_UNCONFIRMED');
+  assert.equal(replaySyncFaults,1,'the injected file flush fault must be reached without exposing its private marker');
+ }finally{fs.fsyncSync=sync;}
+ assert.deepEqual(fs.readFileSync(file),before);assert.equal(fs.statSync(file).ino,inode);
+});
+
 test('100 slow saves stay in the existing worker while main-loop timer and busy rejection progress',async t=>{
  const p=setup(t),preload=path.join(p.root,'synthetic-slow-storage.cjs');
  // Inject only into the test child's worker. No production flag, real provider,

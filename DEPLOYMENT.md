@@ -1,3 +1,13 @@
+## 2026-12-24 · #1150 WB-17 持久研究缓存目录同步与同字节恢复
+
+仅在独立候选工作树变更，父提交 `0d5ffede5163d41b74d2fc5c5837f77f4a310326`（WB-16，本批开始时仅本地）。[验证证据](docs/validation/workbuddy-p0-persistent-cache-durability-20261224.json)记录 `persistent-research-cache` 首次 `link` 后仍直接对目录 `fsync`，同字节重放及前次目录故障后的恢复又以只读文件句柄同步，Windows均在缓存已发布后返回 `CACHE_PUBLICATION_UNCONFIRMED`。目录步骤现复用 `settings-paths.js syncDirectory`；文件错误不能走该目录兼容边界。
+
+同字节确认在非Windows继续使用只读句柄；Windows仅以 `O_RDWR|O_NOFOLLOW|O_NONBLOCK` 打开已核验的同一inode完成强制 `fsync`，不写字节、不替换、不重命名。新增故障注入证明：文件和目录各同步一次，零写入、零重新发布，重放前后字节及inode不变；文件 `EPERM` 恰好注入一次并只公开 `CACHE_PUBLICATION_UNCONFIRMED`，没有为测试暴露内部标记。
+
+主脚本18项断言通过；工作器11项8通过、3项既有 `flock` 前置阻断，`cache66` 11项9通过、2项同样阻断；账本回执4/4、重复读取单跑1/1。WB-10至WB-16十四文件加无锁账本消费者联合151/151，0失败、0取消、0跳过。其他直接消费者仍有Windows符号链接、`flock`、锁持窗取消及完整HTTP末尾重放未通过，均单列且未计入绿色分母；上述联合不是完整Windows/Linux全量。
+
+缓存schema、哈希、origin白名单、输入边界、首次文件写入和同步、发布协议、授权复核、原档/较新回执保护及内容替换所需系统锁均不变。未改行情、策略、认证、账户权限、发布或交易；未合并、未部署、未实发、未新增费用，原1229项及签收不变，第①阶段尚未全部完成。WB-16/WB-17准确SHA仍待推送后检查及Linux Node 22完整适用回归。
+
 ## 2026-12-24 · #1150 WB-16 统一研究运行包与持续研究持久化
 
 仅在 `workbuddy/fayo-lineage-coverage-20261223` 独立候选分支变更，父提交 `1990a9e2d89bd7b3b4d12d68e815a28dd36b3014`。[验证证据](docs/validation/workbuddy-p0-integrated-run-durability-20261224.json)记录 `integrated-run-bundle` 在写入五个归档文件后，以只读句柄执行文件 `fsync` 导致 Windows 25 项前置失败；现改为在同一独占可写 `wx`/0600 句柄上写入并强制同步，文件 `EPERM` 和其他错误仍失败关闭。仅最终目录重命名后的根目录同步复用 `settings-paths.js syncDirectory`。

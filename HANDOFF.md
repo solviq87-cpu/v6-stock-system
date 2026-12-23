@@ -1,3 +1,7 @@
+## 2026-12-24 · #1150 WB-17 持久研究缓存目录同步与同字节恢复
+
+[验证证据](docs/validation/workbuddy-p0-persistent-cache-durability-20261224.json)。父提交 `0d5ffede5163d41b74d2fc5c5837f77f4a310326`（WB-16，本批开始时仅本地），仅独立候选工作树。缓存首次发布、替换及同字节确认的父目录同步复用既有 `syncDirectory`；同字节恢复在非Windows保持只读，Windows只用可写描述符同步已核验inode，不写、不替换、不重新发布。新增反例证明零写入、零 `link/rename`、字节和inode不变，文件 `EPERM` 实际注入一次并仍公开 `CACHE_PUBLICATION_UNCONFIRMED`，未改生产脱敏。主脚本18项断言通过；工作器8/11、`cache66` 9/11，余下5项均保留为系统 `flock` 前置阻断；账本4/4、重复读取单跑1/1，无锁相邻十五文件151/151、0跳过。其他消费者的符号链接、锁持窗取消及完整HTTP末尾重放缺口均单列，未计通过。schema、哈希、输入边界、文件同步、发布协议、授权、原档保护及 `withAccountLock` 不变。WB-16/WB-17仍未宣称已推送或有CI，准确SHA待Linux完整适用回归；未改签收、部署、通知、交易或费用，继续第①阶段，不提前扩展策略因子。
+
 ## 2026-12-24 · #1150 WB-16 统一研究运行包与持续研究持久化
 
 [验证证据](docs/validation/workbuddy-p0-integrated-run-durability-20261224.json)。父提交 `1990a9e2d89bd7b3b4d12d68e815a28dd36b3014`，仅独立候选分支。运行包五文件改为在独占可写句柄上写入并 `fsync`，不再以只读句柄同步；文件 `EPERM` 继续失败关闭。运行包根目录及持续研究 `operations-status.json` 的父目录同步复用既有 `syncDirectory`，其他I/O错误不吞。修前三文件54项27通过27失败；最终运行包57/57、持续研究13/13、十四文件147/147，均0跳过。Windows目录junction拒绝和源码变化重启门均实际执行；文件符号链接子断言保留给适用环境，明确未覆盖。manifest、输入身份、确定性重放、`canTrade=false`、`verifiedLive=false`、文件同步和状态篡改门不变。WB-15远端11成功、11条件跳过、0失败，不冒充Linux全量。云CAS的 `0700`、DTL agent前置锁/配置及既有 `flock` 仍未闭合。未改签收、部署、通知、交易或费用；继续第①阶段，不提前扩展策略因子。
