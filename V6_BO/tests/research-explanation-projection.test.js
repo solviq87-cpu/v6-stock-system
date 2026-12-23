@@ -180,6 +180,19 @@ function receiptedHistory(){
    priceBasis:'unadjusted',sampleSet:'test',limitPct:10,bars}]};
 }
 
+function calendarReceiptedHistory(){
+ const h=receiptedHistory(),timestamp=Date.parse(h.asOf+'T15:00:00+08:00');
+ const {readResearchCalendar}=require('../src/core/research-calendar-source');
+ const days=readResearchCalendar({symbol:'600001',asOf:timestamp}).tradeDates.filter(d=>d<=h.asOf).slice(-122);
+ assert.equal(days.length,122);
+ h.stocks[0].bars.forEach((b,i)=>{b.date=days[i];b.knownAt=Date.parse(b.date+'T15:10:00+08:00');});
+ h.asOf=days.at(-1);
+ // A same-day close sequence is reachable only at/after the shared 15:10
+ // receipt cutoff. Legacy callers without decisionAt still evaluate at 15:00.
+ h.decisionAt=h.asOf+'T15:10:00+08:00';
+ return h;
+}
+
 function lowBaseHistory(){
  const h=receiptedHistory(),s=h.stocks[0];
  s.bars=s.bars.slice(-60).map((b,i)=>{
@@ -244,6 +257,84 @@ test('a late final bar fails closed before original scoring and cannot restore w
  assert.equal(out.modelPassedCount,0);
  assert.deepEqual(out.researchWatchlist,[]);
  assert.equal(out.canTrade,false);
+});
+
+test('close-sequence descriptive evidence reaches the original consumer without forward replay labels or selection changes',()=>{
+ const h=calendarReceiptedHistory(),before=structuredClone(h),out=historicalExplanations(h),c=out.candidates[0],r=c.rationale;
+ assert.equal(r.sequenceResearch.status,'descriptive-only');
+ assert.equal(r.sequenceResearch.observations,121);
+ // Two rises immediately precede the five-day quiet tail: close-to-close
+ // continuity is seven, not five and not a bullish-candle count.
+ assert.equal(r.sequenceResearch.longestPositive,7);
+ assert.equal(out.evidenceAsOf,Date.parse(h.decisionAt));
+ assert.ok(r.sequenceResearch.completedRecoveries>0);
+ assert.ok(Number.isFinite(r.sequenceResearch.logReturnExcludingLargestGain));
+ assert.equal(r.sequenceResearch.seriesProjection,'descriptive-close-path-only');
+ assert.equal(r.sequenceResearch.positiveRunSemantics,'close-to-close-only-not-bullish-candles');
+ assert.equal(r.sequenceResearch.forwardLabelsIncluded,false);
+ assert.equal(r.sequenceResearch.canTrain,false);
+ assert.equal(r.sequenceResearch.canTrade,false);
+ assert.equal(r.sequenceResearch.canNotify,false);
+ assert.equal(Object.hasOwn(r.sequenceResearch,'responseReplay'),false);
+ assert.equal(JSON.stringify(r.sequenceResearch).includes('positiveRun3'),false);
+ assert.equal(c.score,0);
+ assert.equal(r.selection.watchEligible,true);
+ assert.deepEqual(out.researchWatchlist.map(x=>x.symbol),['600001']);
+ assert.equal(r.volatilityResearch.status,'descriptive-only');
+ assert.deepEqual(h,before);
+});
+
+test('close-sequence fails closed on calendar gaps and late receipts without exposing replay labels',()=>{
+ for(const mutate of [
+  h=>h.stocks[0].bars.splice(60,1),
+  h=>h.stocks[0].bars.at(-1).knownAt++
+ ]){
+  const h=calendarReceiptedHistory();mutate(h);
+  const r=historicalExplanations(h).candidates[0].rationale;
+  assert.equal(r.sequenceResearch.status,'not-evaluated');
+  assert.equal(Object.hasOwn(r.sequenceResearch,'responseReplay'),false);
+  assert.equal(r.sequenceResearch.forwardLabelsIncluded,false);
+  assert.equal(r.sequenceResearch.canTrade,false);
+ }
+ const early=calendarReceiptedHistory();early.decisionAt=early.asOf+'T15:00:00+08:00';
+ early.stocks[0].bars.forEach(b=>{b.knownAt=Date.parse(b.date+'T15:00:00+08:00');});
+ const out=historicalExplanations(early),sequence=out.candidates[0].rationale.sequenceResearch;
+ assert.equal(out.evidenceAsOf,Date.parse(early.decisionAt));
+ assert.equal(sequence.status,'not-evaluated');
+ assert.equal(sequence.reason,'日收盘或可用时点无法核验');
+ assert.equal(Object.hasOwn(sequence,'responseReplay'),false);
+});
+
+test('explicit historical decisionAt is bounded to the last bar day while the legacy 15:00 default remains unchanged',t=>{
+ const legal=calendarReceiptedHistory();
+ assert.equal(historicalExplanations(legal).evidenceAsOf,Date.parse(legal.decisionAt));
+ for(const decisionAt of [
+  'not-a-time',legal.asOf+'T14:59:59.999+08:00',
+  new Date(Date.parse(legal.asOf+'T00:00:00Z')+86400000).toISOString().slice(0,10)+'T15:10:00+08:00'
+ ]){
+  const h=calendarReceiptedHistory();h.decisionAt=decisionAt;
+  assert.throws(()=>historicalExplanations(h),/历史研究决策时点/);
+ }
+ const end=calendarReceiptedHistory();end.decisionAt=end.asOf+'T23:59:59.999+08:00';
+ const endOut=historicalExplanations(end);
+ assert.equal(endOut.evidenceAsOf,Date.parse(end.decisionAt));
+ assert.equal(endOut.candidates[0].rationale.sequenceResearch.status,'descriptive-only');
+ const almost=calendarReceiptedHistory();almost.decisionAt=almost.asOf+'T15:09:59.999+08:00';
+ almost.stocks[0].bars.forEach(b=>{b.knownAt=Date.parse(b.date+'T15:09:59.999+08:00');});
+ const almostSequence=historicalExplanations(almost).candidates[0].rationale.sequenceResearch;
+ assert.equal(almostSequence.status,'not-evaluated');
+ assert.equal(almostSequence.reason,'日收盘或可用时点无法核验');
+ const legacy=calendarReceiptedHistory();delete legacy.decisionAt;
+ const out=historicalExplanations(legacy),r=out.candidates[0].rationale;
+ assert.equal(out.evidenceAsOf,Date.parse(legacy.asOf+'T15:00:00+08:00'));
+ assert.equal(r.sequenceResearch.status,'not-evaluated');
+ assert.equal(r.volatilityResearch.status,'not-evaluated');
+ assert.match(r.volatilityResearch.reason,/证据版本或时点不可用/);
+ assert.match(r.sequenceResearch.reason,/上游OHLC门禁未通过.*证据版本或时点不可用/);
+ assert.equal(Object.hasOwn(r.sequenceResearch,'responseReplay'),false);
+ const future=calendarReceiptedHistory(),now=Date.parse(future.decisionAt);future.decisionAt=now+1;
+ t.mock.method(Date,'now',()=>now);
+ assert.throws(()=>historicalExplanations(future),/历史研究决策时点/);
 });
 
 test('existing opportunity, relative-strength and tail formulas reach the original selection consumer',()=>{
@@ -344,12 +435,14 @@ test('complete workbench preserves its original stock-watch contract when early 
 
 test('complete workbench returns the same receipted opportunity and tail evidence through its real consumer',()=>{
  const {runCompleteWorkbench}=require('../src/core/complete-workbench');
- const out=runCompleteWorkbench({history:receiptedHistory()});
+ const out=runCompleteWorkbench({history:calendarReceiptedHistory()});
  assert.equal(out.mode,'integrated-research');
  assert.equal(out.selectionEvidence.status,'evaluated');
  const r=out.selectionEvidence.candidates[0].rationale;
  assert.equal(r.earlyOpportunityResearch.status,'observed-unverified');
  assert.equal(r.volatilityResearch.status,'descriptive-only');
+ assert.equal(r.sequenceResearch.status,'descriptive-only');
+ assert.equal(Object.hasOwn(r.sequenceResearch,'responseReplay'),false);
  assert.deepEqual(r.relativeStrengthResearch.map(x=>x.horizon),[5,10,20,60,120]);
  assert.equal(out.canTrade,false);
  assert.equal(out.verifiedLive,false);

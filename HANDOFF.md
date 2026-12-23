@@ -1,3 +1,7 @@
+## 2026-12-24 · #1150 WB-12 序列证据与统一历史决策时钟
+
+[验证证据](docs/validation/workbuddy-close-sequence-consumer-20261224.json)。父提交 `5d455b12a5fded94dae365363662fe4468056bce`，仅独立候选分支。既有序列研究以白名单描述字段进入主历史解释及完整workbench，`responseReplay`后验标签继续隔离。未提供 `decisionAt` 时保留原15:00合同；显式同日决策时钟使15:10合法收盘研究可达，所有评分与研究消费者共用同一截止。最终定向37/37、联合153/153、0跳过；独立终审无P0/P1阻断。Windows既有环境/夹具失败及Linux完整门禁仍需按准确SHA核验。未改正式阈值、权重、签收、部署、通知或交易权限。下一批继续publicFactorResearch、A08和固定开源证据，不以本批完成第4段。
+
 ## 2026-12-24 · #1150 WB-11 策略证据与PIT门禁
 
 [验证证据](docs/validation/workbuddy-strategy-evidence-visibility-20261224.json)。父提交 `302ad9adc72baf33ac39e5350f1c3b496947a037`，仅独立候选分支。early、板块、RPS和OHLC波动进入原历史解释及完整workbench；early/sector只附加证据，迟到K线在原评分前失败关闭，RPS仅保留严格限定的新鲜历史前缀并统一修订时钟、逐柱复权和公司行为门。19文件150/150、0跳过，独立原始攻击探针复验通过；更大Windows组合仍有5项环境/夹具失败，Linux完整门禁待新SHA。未改正式阈值、权重、签收、部署、通知或交易权限。下一批继续closeSequence、publicFactorResearch和A08评估，不以本批完成第4段。

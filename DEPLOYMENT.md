@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-12 序列描述证据与统一历史决策时钟
+
+仅在 `workbuddy/fayo-lineage-coverage-20261223` 独立候选分支变更，父提交 `5d455b12a5fded94dae365363662fe4468056bce`。[验证证据](docs/validation/workbuddy-close-sequence-consumer-20261224.json)记录既有 `closeSequenceResearch` 以白名单描述字段进入 `historicalExplanations → complete-workbench`，后验 `responseReplay` 继续隔离。旧调用仍固定末柱当日15:00；显式 `history.decisionAt` 只允许同日15:00至23:59:59.999（北京时间）且不得位于未来，扫描、评分、RPS、OHLC和序列共用该时点。
+
+最终定向37/37、WB-11原19文件联合153/153，均0失败、0跳过。独立终审对旧版做内存逐字段对照，未发现P0/P1阻断；后补上游诊断reason及15:09:59.999、23:59:59.999、未来+1ms边界后已重跑上述回归。Windows既有studio启动、时间夹具和目录同步限制仍未闭合，不能宣称全量或Linux通过。
+
+本批不改安装、认证、磁盘schema、发布入口、账户权限、正式策略阈值或权重；不证明IC/IR、样本外、成本、容量或因子有效性。未合并、未部署、未实发、未交易、未新增费用，正式签收及Issue #168不变。新准确SHA仍须Linux Node 22适用CI与发布兼容核验；回退本批提交恢复WB-11行为，后续依赖须先逆序回退。
+
 ## 2026-12-24 · #1150 WB-11 策略证据真实消费者与历史可见性门
 
 仅在 `workbuddy/fayo-lineage-coverage-20261223` 独立候选分支变更，父提交 `302ad9adc72baf33ac39e5350f1c3b496947a037`。[验证证据](docs/validation/workbuddy-strategy-evidence-visibility-20261224.json)记录 early、板块、RPS 和 OHLC 波动复用现有公式进入 `historicalExplanations → complete-workbench` 的附加证据链；early/sector 不再改变原观察资格与排序，声明K线的截止可见性在原评分前失败关闭，RPS统一修订、报价和最终性时钟并逐柱拒绝混合复权及公司行为。
