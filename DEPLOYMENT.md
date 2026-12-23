@@ -1,3 +1,9 @@
+## 2026-12-24 · #1150 WB-20 共享调度测试夹具签名回补
+
+仅在独立候选工作树变更，父提交 `f348cc7bc8a2ce24fd80956735afc3672009079e`（WB-19，仅本地）。[验证证据](docs/validation/workbuddy-p0-traced-scheduler-fixture-20261224.json)记录共享helper仍只识别旧 `tracedInterval(name,fn,ms)`，而生产已改为可注入 `schedule=setInterval` 的四参数声明，三个真实消费者修前合计30项仅10通过、19失败、1条件跳过。本批只让测试抽取器接受旧三参数配 `setInterval`、当前四参数配注入 `schedule` 两种完整精确声明，原trace注册和业务断言均保留；生产 `server.js` Git Blob前后均为 `54fc6f2252e8cd02c29e36c611ce3de81e76963a`。
+
+修后三个真实消费者29通过、0失败、0取消、1个Linux `/dev/full` 条件跳过；相邻调度活跃度13/13通过。第一版精确正则的右括号转义错误已保留在机器证据中，修正后重新执行语法和全部定向验证。未在本批后重跑完整 `npm test`，不以局部结果改写WB-18完整失败汇总，也不构成Linux或发布兼容通过。未改生产调度、通知、权限、锁、行情、策略、发布入口或schema；未推送、未合并、未部署、未签收、未实发、未交易、未新增费用，原台账不变。回退本批提交恢复WB-19共享测试helper，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-19 状态卡抽取夹具依赖回补
 
 仅在独立候选工作树变更，父提交 `256edddaf60150753d8d4f7167ccd624c5428efd`（WB-18，仅本地）。[验证证据](docs/validation/workbuddy-p0-state-card-fixture-20261224.json)记录 `1149-state-card-lines` 只截取生产 `stateObservationLines`，遗漏其既有 `TianShuAPI.closeReceipt` 依赖，修前两项均在业务断言前抛ReferenceError。本批只修测试抽取器，显式注入无收盘档案边界，并新增依赖实际调用及不伪造收盘字段的反例；生产页面字节和全部原断言不变。

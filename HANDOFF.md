@@ -1,3 +1,9 @@
+## 2026-12-24 · #1150 WB-20 共享调度测试夹具签名回补
+
+[验证证据](docs/validation/workbuddy-p0-traced-scheduler-fixture-20261224.json)。父提交 `f348cc7bc8a2ce24fd80956735afc3672009079e`（WB-19，仅本地）。生产 `tracedInterval` 已有第四参数 `schedule=setInterval`，共享测试helper仍只匹配旧三参数声明，导致三个真实消费者在注册定时器前即失败。现helper只接受旧三参数配 `setInterval` 或当前四参数配注入 `schedule` 两种完整精确声明，继续抽取真实生产函数并验证 `_scheduleTrace.wrap` 注册；没有修改生产 `server.js`，其Git Blob仍为 `54fc6f2252e8cd02c29e36c611ce3de81e76963a`。
+
+修前三文件30项为10通过、19失败、1跳过；修后为29通过、0失败、0取消、1个Linux `/dev/full` 条件跳过，相邻 `fayo-scheduler-liveness` 13/13通过。第一版正则的右括号转义错误未计通过，修正后已重新执行语法和全部定向测试。未重跑完整套件，不以29项或13项局部结果改写WB-18完整失败。未推送、未合并、未部署、未签收，原1229项和五类数量不变；继续第①阶段下一项无外部阻断的基线/P0缺口。
+
 ## 2026-12-24 · #1150 WB-19 状态卡抽取夹具依赖回补
 
 [验证证据](docs/validation/workbuddy-p0-state-card-fixture-20261224.json)。父提交 `256edddaf60150753d8d4f7167ccd624c5428efd`（WB-18，仅本地）。既有 `stateObservationLines` 调用 `TianShuAPI.closeReceipt(state)`，原测试只抽取函数却未注入该依赖，WB-18全量和新基线定向均为0/2、先见 `TianShuAPI is not defined`；原WB-01审计已登记同一夹具缺口。本批只改测试，以显式形参注入无收盘档案的 `closeReceipt`，新增反例证明原state调用一次、合法空雷达仍保留且不生成 `reviewDashboard.*`，生产页面Git Blob前后均为 `5477c7a7aa353654a9c33c944d986e36bd5a5454`。
