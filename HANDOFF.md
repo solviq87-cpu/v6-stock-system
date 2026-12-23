@@ -1,3 +1,9 @@
+## 2026-12-24 · #1150 WB-24 Windows npm与融合清单可移植基线
+
+[验证证据](docs/validation/workbuddy-p0-windows-npm-artifact-path-20261224.json)。父提交 `39e92c83dcdbdce94cfe81bba9b846f0e5c3374f`（WB-23，仅本地）。三个测试的 `npm` 调用在Windows为ENOENT，`npm.cmd` 又遇EINVAL；现由共享helper优先使用 `npm_execpath`，否则以当前Node执行随附 `npm-cli.js`，不启用shell。数据源双入口、根check和融合永久消费者均使用真实npm，新增spawn错误诊断，原业务断言不放宽。
+
+根check实测39.338秒成功，故测试上限从30秒改为有界120秒；融合清单误判源于Windows路径分隔符，验证器改用 `as_posix()`，并只续签 `verify.py` 自身真实大小/SHA。修前24/28，最终27/28；剩余唯一 `fs.symlinkSync EPERM` 继续保留，不计通过。未重跑完整套件，不改写WB-18全量失败，不宣称Linux或发布兼容。未推送、未合并、未部署、未签收，原1229项和五类数量不变；继续第①阶段下一项无外部阻断的基线/P0缺口。
+
 ## 2026-12-24 · #1150 WB-23 台账验证器Python UTF-8宿主契约
 
 [验证证据](docs/validation/workbuddy-p0-ledger-python-utf8-20261224.json)。父提交 `0f4d2f5af9fd621603751058ebb8ec51d112887f`（WB-22，仅本地）。当前基线复现12项仅2通过、10失败：Python隔离子进程实际使用GBK/cp936，Node却按UTF-8读写，canonical的 `catalogRecords['原60项来源']` 因出站乱码成为undefined，中文sheet补丁则因入站错译触发 `KeyError`；工作簿真实sheet名和60/78项目录均完整。现只在四类Python测试调用显式加入 `-X utf8`，不改生产验证器、原工作簿、断言或安全门，相关Blob不变边界见证据。

@@ -2,6 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {spawnSync}=require('node:child_process');
+const {npmInvocation}=require('./helpers/npm-invocation');
 const {auditRegisteredSourceReadiness:audit}=require('../src/core/data-source-readiness-audit');
 const registry=require('../config/data-source-registry-2026.json');
 // Preserve the original 120 routes from dev b9b4447 while allowing reviewed additions.
@@ -293,10 +294,10 @@ test('a no-fetch report cannot claim an HTTP response',()=>{
 });
 
 test('both npm entry points invoke the existing read-only readiness CLI',()=>{
- const root=path.resolve(__dirname,'../..');
+ const root=path.resolve(__dirname,'../..'),invocation=npmInvocation(['run','data:sources:readiness','--silent']);
  for(const cwd of [root,path.join(root,'V6_BO')]){
-  const result=spawnSync('npm',['run','data:sources:readiness','--silent'],{cwd,encoding:'utf8',timeout:20000});
-  assert.equal(result.status,0,result.stderr);
+  const result=spawnSync(invocation.command,invocation.args,{cwd,encoding:'utf8',timeout:20000});
+  assert.equal(result.error,undefined);assert.equal(result.status,0,result.stderr);
   const report=JSON.parse(result.stdout);
   assert.equal(report.mode,'read-only-registered-source-readiness-evidence');
   assert.equal(report.schemaVersion,2);

@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-24 Windows npm与融合清单可移植基线
+
+仅在独立候选工作树变更，父提交 `39e92c83dcdbdce94cfe81bba9b846f0e5c3374f`（WB-23，仅本地）。[验证证据](docs/validation/workbuddy-p0-windows-npm-artifact-path-20261224.json)记录三个测试直接 `spawn/exec npm` 在Windows得到ENOENT，简单改 `npm.cmd` 又为EINVAL。本批新增无shell辅助函数，优先使用 `npm_execpath`，否则在Windows以当前Node执行随附 `npm-cli.js`；数据源双入口、根check和融合永久消费者均保留真实npm调用及原业务断言。
+
+解除启动故障后继续分离首因：根 `check` 实际39.338秒成功，原30秒上限改为仍有界120秒；融合验证器把Windows实际文件路径转为反斜杠，与POSIX清单误判集合不一致，现仅以 `relative.as_posix()` 统一路径。清单自绑定随后按设计拒绝 `verify.py` 旧哈希，只续签该行的真实4758字节和SHA256，基线、其他附件及完整集合/防篡改门不变。
+
+三文件修前24/28，最终27/28、0取消、0跳过；三个npm入口、根check、融合清单和逃逸/篡改反例均通过。唯一失败仍为 `fs.symlinkSync` 的Windows EPERM，未删除、跳过或放宽，需适用环境验证。未重跑完整 `npm test`，不改写WB-18汇总，不构成Linux或发布兼容通过。未改生产服务器、认证、权限、锁、行情、策略、交易或schema；未推送、未合并、未部署、未签收、未实发、未新增费用，原1229项及五类数量不变。回退本批提交恢复WB-23对应文件，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-23 台账验证器Python UTF-8宿主契约
 
 仅在独立候选工作树变更，父提交 `0f4d2f5af9fd621603751058ebb8ec51d112887f`（WB-22，仅本地）。[验证证据](docs/validation/workbuddy-p0-ledger-python-utf8-20261224.json)记录Windows中文locale下Python 3.13的stdin/stdout/stderr均为GBK，而测试按UTF-8写入补丁并解码输出，导致canonical中文目录键损坏及变异工作表 `KeyError`。只读ZIP/XML探针确认工作簿sheet名和60/78项目录真实存在；本批仅在解释器发现、内存变异、验证器调用和Git版本绑定四处测试调用加入显式 `-X utf8`，继续保留 `-I` 隔离，不改生产验证器、工作簿或任何安全断言。

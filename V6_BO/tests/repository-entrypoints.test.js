@@ -1,5 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
+const {npmInvocation}=require('./helpers/npm-invocation');
 const repo=path.resolve(__dirname,'../..');
 test('repository root check reaches the real V6 application without root server.js',()=>{
  const workspace=path.join(repo,'package.json');
@@ -7,8 +8,9 @@ test('repository root check reaches the real V6 application without root server.
  if(!fs.existsSync(workspace))return;
  const p=JSON.parse(fs.readFileSync(workspace,'utf8'));
  if(p.name!=='v6-stock-workspace')return;
- const r=spawnSync('npm',['run','check'],{cwd:repo,encoding:'utf8',timeout:30000});
- assert.equal(r.status,0,r.stderr);assert.match(r.stdout,/--prefix V6_BO run check/);assert.match(r.stdout,/node --check server\.js/);
+ const invocation=npmInvocation(['run','check']);
+ const r=spawnSync(invocation.command,invocation.args,{cwd:repo,encoding:'utf8',timeout:120000});
+ assert.equal(r.error,undefined);assert.equal(r.status,0,r.stderr);assert.match(r.stdout,/--prefix V6_BO run check/);assert.match(r.stdout,/node --check server\.js/);
 });
 test('root start and test preserve the actual application working directory',()=>{
  const workspace=path.join(repo,'package.json');if(!fs.existsSync(workspace))return;
