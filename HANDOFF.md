@@ -1,3 +1,9 @@
+## 2026-12-24 · #1150 WB-23 台账验证器Python UTF-8宿主契约
+
+[验证证据](docs/validation/workbuddy-p0-ledger-python-utf8-20261224.json)。父提交 `0f4d2f5af9fd621603751058ebb8ec51d112887f`（WB-22，仅本地）。当前基线复现12项仅2通过、10失败：Python隔离子进程实际使用GBK/cp936，Node却按UTF-8读写，canonical的 `catalogRecords['原60项来源']` 因出站乱码成为undefined，中文sheet补丁则因入站错译触发 `KeyError`；工作簿真实sheet名和60/78项目录均完整。现只在四类Python测试调用显式加入 `-X utf8`，不改生产验证器、原工作簿、断言或安全门，相关Blob不变边界见证据。
+
+修后12/12通过、0失败、0取消、0跳过，所有结构、变异、安全和版本绑定用例真实执行；语法及diff检查通过。未重跑完整套件，不以局部结果改写WB-18全量失败，不外推为所有直接调用方编码或Linux/发布兼容通过。未推送、未合并、未部署、未签收，228项工作簿与1229项总台账及其五类数量均不变；继续第①阶段下一项无外部阻断的基线/P0缺口。
+
 ## 2026-12-24 · #1150 WB-22 宏观模块68缺档空值保护
 
 [验证证据](docs/validation/workbuddy-p0-macro-missing-module-20261224.json)。父提交 `122427bb1224814359b745483f83e961b55e22d2`（WB-21，仅本地）。WB-18完整TAP及当前基线均显示 `fayo-r-macro-temporal-context` 最后一项源接线断言失败：模块数据来自可选链，却在 `id===68` 时直接调用 `renderMacroCurrentContext(data.macroStudy)`。现仅改为 `data?.macroStudy`，使缺档进入原未知展示，未通过修改测试正则掩盖生产缺口；页面Git Blob由 `b434cbb09d425a860669ab063a12a44d7cd524ce` 变为 `73e76cd37f956112753737522430b58ee7a7fcad`。

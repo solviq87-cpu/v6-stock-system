@@ -1,3 +1,9 @@
+## 2026-12-24 · #1150 WB-23 台账验证器Python UTF-8宿主契约
+
+仅在独立候选工作树变更，父提交 `0f4d2f5af9fd621603751058ebb8ec51d112887f`（WB-22，仅本地）。[验证证据](docs/validation/workbuddy-p0-ledger-python-utf8-20261224.json)记录Windows中文locale下Python 3.13的stdin/stdout/stderr均为GBK，而测试按UTF-8写入补丁并解码输出，导致canonical中文目录键损坏及变异工作表 `KeyError`。只读ZIP/XML探针确认工作簿sheet名和60/78项目录真实存在；本批仅在解释器发现、内存变异、验证器调用和Git版本绑定四处测试调用加入显式 `-X utf8`，继续保留 `-I` 隔离，不改生产验证器、工作簿或任何安全断言。
+
+定向修前12项仅2通过、10失败，修后12/12通过、0取消、0跳过，覆盖结构计数、全部变异反例、外部数据/宏/XML实体拒绝、版本绑定、严格模式和无Git边界。测试Blob由 `1f24eae1ebe9e58c89782ad9f0ea30e964b79468` 变为 `f401315e9fbab59fbf7273196007efb66e5b6ea1`；验证器与工作簿Blob分别保持 `84e32ac6300ec6b0a05057dac3390cc0e3663837`、`7da3911afa8eea0ff4ce32744c9532e97eda6761`。未重跑完整 `npm test`，不改写WB-18完整失败汇总，不构成Linux或发布兼容通过；未把228项/50模块工作簿混作1229项总台账。未推送、未合并、未部署、未签收、未实发、未交易、未新增费用，949/43/123/64/8/42及1229分母不变。回退本批提交恢复WB-22测试宿主，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-22 宏观模块68缺档空值保护
 
 仅在独立候选工作树变更，父提交 `122427bb1224814359b745483f83e961b55e22d2`（WB-21，仅本地）。[验证证据](docs/validation/workbuddy-p0-macro-missing-module-20261224.json)记录 `renderDeepResearch` 已允许 `report?.research?.modules?.[68]` 不存在，却在接线处直接读取 `data.macroStudy`，缺档可在既有未知展示前抛TypeError。本批只改为 `data?.macroStudy`，正常模块数据、宏观时序政策、历史证据、页面布局和样式均不变，没有放宽既有源接线断言。
