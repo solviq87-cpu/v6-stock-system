@@ -115,12 +115,56 @@ export function covarianceReadout(result,asOf){
 function exportReport(report,name){const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
  const link=h('a',{href:url,download:name});link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
+// The four level conditions and the six lifecycle states are a read-only
+// projection of the original server contract: researchOnly, canTrade:false,
+// canNotify:false and lifecycle six keys all null. Any mismatch stays unknown
+// instead of turning an unconfirmed state into a delivery or fill claim.
+const RISK_LEVEL_TERMS=Object.freeze(['苗头','积累','触发','紧急防御']);
+const RISK_LIFECYCLE_TERMS=Object.freeze([['displayed','展示'],['queued','排队'],['delivered','送达'],
+ ['executionIntent','执行意图'],['orderSubmitted','委托提交'],['fillConfirmed','成交确认']]);
+const RISK_LIFECYCLE_BOUNDARY='研究观察本身不提交订单；预警/送达/成交分别由原后台门禁回执确认，六态未确认不等于未发生或已发生；不改变原风险阈值或交易权限';
+const riskText=x=>typeof x==='string'&&!!x.trim();
+function riskLifecycleReason(result,observations){
+ const levels=result?.riskLevels;
+ if(!Array.isArray(levels)||levels.length!==RISK_LEVEL_TERMS.length)return '风险级别清单缺失或不是原四项';
+ for(const [index,row] of levels.entries()){
+  if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).length!==2||
+   !riskText(row.level)||!riskText(row.condition)||row.level!==RISK_LEVEL_TERMS[index])return '风险级别标签或条件与原四级不一致';
+ }
+ for(const [index,row] of observations.entries()){
+  if(!row||typeof row!=='object'||Array.isArray(row))return '第'+(index+1)+'行风险观察格式不符';
+  if(!RISK_LEVEL_TERMS.includes(row.level))return '第'+(index+1)+'行程度不属于原四级';
+  if(row.status!=='observed'&&row.status!=='resolved')return '第'+(index+1)+'行状态不属于原两种研究状态';
+  if(!riskText(row.uncertainty))return '第'+(index+1)+'行不确定性说明缺失或非字符串';
+  if(row.researchOnly!==true||row.canTrade!==false||row.canNotify!==false)return '第'+(index+1)+'行只读与交易、通知权限合同不符';
+  const lifecycle=row.lifecycle,keys=lifecycle&&typeof lifecycle==='object'&&!Array.isArray(lifecycle)?Object.keys(lifecycle):null;
+  if(!keys||keys.length!==RISK_LIFECYCLE_TERMS.length||
+   !RISK_LIFECYCLE_TERMS.every(([key])=>Object.hasOwn(lifecycle,key))||
+   keys.some(key=>lifecycle[key]!==null))return '第'+(index+1)+'行生命周期六态未保持六键全未知';
+ }
+ return null;
+}
+function riskLifecycleReadout(result,observations){
+ const host=h('details',{class:'fy-details','data-risk-lifecycle-readout':true},
+  h('summary',{},'渐进风险级别条件与生命周期六态（只读）'));
+ const reason=riskLifecycleReason(result,observations);
+ if(reason){host.append(note('渐进风险级别条件与生命周期六态未知；'+reason+'。不产指标、不补零，也不把未知写成送达或成交。'),
+  riskText(result?.reason)?note('原回执原因：'+result.reason):null);return host;}
+ host.append(note(RISK_LIFECYCLE_BOUNDARY),
+  h('details',{class:'fy-details'},h('summary',{},'四级程度与条件'),
+   table([{label:'程度',value:r=>r.level},{label:'条件',value:r=>r.condition}],result.riskLevels)),
+  ...observations.map((row,index)=>h('details',{class:'fy-details'},h('summary',{},'观察 '+(index+1)+' · '+row.level),
+   facts([['状态',row.status],['不确定性',row.uncertainty],
+    ...RISK_LIFECYCLE_TERMS.map(([key,label])=>[label,row.lifecycle[key]])]))));
+ return host;
+}
 export function renderDeepRiskObservations(result){
  const observations=arr(result?.observations||result?.riskObservations);
- return section('渐进风险观察','预警、送达与成交分别核对。研究观察本身不提交订单。',
+ const host=section('渐进风险观察','预警、送达与成交分别核对。研究观察本身不提交订单。',
   observations.length?table([{label:'程度',value:r=>r.level},{label:'风险与对象',value:r=>(r.risk||'研究观察')+' · '+arr(r.affected).join('、')},
    {label:'依据与限制',value:r=>h('details',{class:'fy-details'},h('summary',{},r.stale?'证据已过时，请重新核对':'查看条件'),
     facts([['原始时点',dateTime(r.dataAt)],['触发',r.triggerCondition],['升级',r.escalationCondition],['解除',r.releaseCondition],['限制',arr(r.restrictions).join('；')]]),evidence(r.evidence))}],observations):empty('尚无新增风险证据，不能据此认定没有风险'));
+ host.append(riskLifecycleReadout(result,observations));return host;
 }
 
 // Runtime summaries are observation evidence, not full-market coverage. Keep
