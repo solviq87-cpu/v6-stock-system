@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "d1daa440919571a0fe337b4be88f316e14a4115b",
+  "through": "2dbaa0c98bd2c45339fe732f1ec0b5773deb5175",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -262,6 +262,24 @@
       ],
       "evidence": [
         "fayo-1149-threshold220.json"
+      ]
+    },
+    {
+      "commit": "2dbaa0c98bd2c45339fe732f1ec0b5773deb5175",
+      "ids": [
+        "UI13",
+        "STATE07"
+      ],
+      "issue": "同会话跨视图可并发重复提交，撤权后可能继续读回",
+      "cause": "在途集合绑定页面，编辑检查未核对会话中止",
+      "repair": "持仓、模拟盘与自选共享会话范围的分路径在途锁，回执与读回前后检查会话",
+      "result": "新增6例修复前失败，修复后相关68例通过。隔离双宽自选各一次提交读回，未验证跨设备互斥",
+      "files": [
+        "V6_BO/public/nova/account-write.mjs"
+      ],
+      "evidence": [
+        "fayo-1149-session225.json",
+        "fayo-1149-upgrade224.json"
       ]
     }
   ],

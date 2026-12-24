@@ -5030,7 +5030,7 @@ def build():
             and len(ci215['checks'])==25 and sum(v['conclusion']=='success' for v in ci215['checks'])==14
             and sum(v['conclusion']=='skipped' and bool(v['condition']) for v in ci215['checks'])==11,
             '候选运行包、CI及修复范围需要一致')
-    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==14
+    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==15
             and all(r['ids'] and set(r['ids'])<=set(tasks) and r['files'] and r['evidence']
                     and all(r[k].strip() for k in ('issue','cause','repair','result'))
                     and all(json.loads(read(name)) for name in r['evidence']) for r in fixes['rows']),
@@ -5038,7 +5038,7 @@ def build():
     for entry in result:
         if entry['id']=='REPORT12':
             require(entry['state']==4,'修复记录原始状态不符')
-            entry.update(state=1,repairProof=fixes_file,basis='本轮14条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
+            entry.update(state=1,repairProof=fixes_file,basis='本轮15条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry.update(upgrade215Proof=up215_file,ci215Proof=ci215_file)
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
@@ -7430,7 +7430,7 @@ def build():
             entry.update(thresholdProof=file220,remainingCondition='人工边界双宽已核，仍缺指数、板块、个股同步原生行情和系统实际排队时点。')
     transitions_file,shifts=receipt('transition221')
     up220file,up220=receipt('upgrade220')
-    require(fixes['through']==up220['packages'][-1]['sha']=='d1daa440919571a0fe337b4be88f316e14a4115b'
+    require(fixes['rows'][13]['commit']==up220['packages'][-1]['sha']=='d1daa440919571a0fe337b4be88f316e14a4115b'
             and up220['packages'][-1]['sha256']=='5e6809720dfec27b6b57a35d16d36154e17442ce46623334787aa2be54145822'
             and not up220['completeForScope'] and [v['checked'] for v in up220['views']]==[13,25,13,25],
             '升级记录未对齐修复清单范围')
@@ -7466,6 +7466,21 @@ def build():
         if entry['id']=='MD23':
             entry.update(turnoverReplayProof=turnover_file222)
             entry['basis']+=' 12月23日午后7批深北22841条可复算，1408条微差无绝对阈值跨界，另40条跨界待核。'
+    session_file225,s225=receipt('session225')
+    upgrade_file224,up224=receipt('upgrade224')
+    require(up224['packages'][-1]['sha']==s225['commit']==fixes['through']==fixes['rows'][-1]['commit']
+            and up224['packages'][-1]['sha256']=='baff6eafe9a10aab99f381937f963d3233d8fab9ba764a71c3e0e22329d6f192'
+            and [v['checked'] for v in up224['views']]==[13,25,13,25] and not up224['completeForScope']
+            and s225['isolated'] and s225['sessionAbortControl'] and not s225['externalDelivery']
+            and [(v['width'],v['code'],v['items']) for v in s225['views']]==[(1440,'600884',1),(390,'600276',2)]
+            and all(v['calls']==['POST','GET'] and v['saved'] and '请勿重复' in v['duplicate']
+                    and '会话已失效' in v['expired'] for v in s225['views']),'跨视图重复写入控制、过期会话或升级样本不符')
+    for entry in result:
+        if entry['id'] in ('UI13','STATE07','STATE08'):
+            entry.update(sessionWriteProof=session_file225)
+            entry['basis']+=' 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页刷新与雷达读回一致。'
+        if entry['id'] in ('REPORT14','SYS32','SYS49'):
+            entry.update(upgrade224Proof=upgrade_file224)
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')

@@ -10534,7 +10534,7 @@
       "id": "REPORT12",
       "signed": false,
       "state": 1,
-      "basis": "本轮14条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
+      "basis": "本轮15条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
       "repairProof": "fayo-1149-fixes216.json",
       "remainingCondition": "按 repairs.csv 复核本轮修复与原件，不据此签收关联业务。"
     },
@@ -10570,7 +10570,8 @@
       "upgrade201Proof": "fayo-1149-upgrade201.json",
       "upgrade212Proof": "fayo-1149-upgrade212.json",
       "ci212Proof": "fayo-1149-ci212.json",
-      "upgrade220Proof": "fayo-1149-upgrade220.json"
+      "upgrade220Proof": "fayo-1149-upgrade220.json",
+      "upgrade224Proof": "fayo-1149-upgrade224.json"
     },
     {
       "id": "MD01",
@@ -11435,7 +11436,8 @@
       "upgrade201Proof": "fayo-1149-upgrade201.json",
       "upgrade212Proof": "fayo-1149-upgrade212.json",
       "ci212Proof": "fayo-1149-ci212.json",
-      "upgrade220Proof": "fayo-1149-upgrade220.json"
+      "upgrade220Proof": "fayo-1149-upgrade220.json",
+      "upgrade224Proof": "fayo-1149-upgrade224.json"
     },
     {
       "id": "SYS33",
@@ -11604,7 +11606,8 @@
       "offline202Proof": "fayo-1149-offline202.json",
       "upgrade212Proof": "fayo-1149-upgrade212.json",
       "ci212Proof": "fayo-1149-ci212.json",
-      "upgrade220Proof": "fayo-1149-upgrade220.json"
+      "upgrade220Proof": "fayo-1149-upgrade220.json",
+      "upgrade224Proof": "fayo-1149-upgrade224.json"
     },
     {
       "id": "STR01",
@@ -11990,6 +11993,7 @@
       "state": 2,
       "basis": "模拟盘本金调整、重置、改本金并清空已核对连续版本、双账隔离、旧请求拒绝及390丢失回执回读。其余写入按原清单继续。",
       "offline202Proof": "fayo-1149-offline202.json",
+      "sessionWriteProof": "fayo-1149-session225.json",
       "paperRevisionProof": "fayo-1149-paper-revisions-193.json",
       "remainingCondition": "按 post-fields.csv 分组验证编辑写入、查看拒绝、重复点击和重启回读，禁止真实外发与交易。"
     },
@@ -12225,11 +12229,12 @@
       "signed": false,
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
-      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。",
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页刷新与雷达读回一致。",
       "sessionRecoveryProof": "fayo-1149-session214.json",
       "authorityIsolationProof": "fayo-1149-authority-isolation.json",
       "isolatedSessionTransitionProof": "fayo-1149-session-transition.json",
       "browserSessionProof": "fayo-1149-session-pass.json",
+      "sessionWriteProof": "fayo-1149-session225.json",
       "remainingCondition": "撤销会话及降权后核私有数据清理、迟到响应丢弃和写入拒绝。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
@@ -12238,7 +12243,7 @@
       "reviewProof": "fayo-1149-offline-recovery.json",
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
-      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。",
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页刷新与雷达读回一致。",
       "batchOrderProof": "fayo-1149-batch-order.json",
       "offline202Proof": "fayo-1149-offline202.json",
       "sessionRecoveryProof": "fayo-1149-session214.json",
@@ -12246,6 +12251,7 @@
       "isolatedSessionTransitionProof": "fayo-1149-session-transition.json",
       "browserSessionProof": "fayo-1149-session-pass.json",
       "channelInterruptionProof": "fayo-1149-channel217.json",
+      "sessionWriteProof": "fayo-1149-session225.json",
       "remainingCondition": "从失败、断网和撤权状态恢复，核重新授权、同批回读与无重复写入。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
