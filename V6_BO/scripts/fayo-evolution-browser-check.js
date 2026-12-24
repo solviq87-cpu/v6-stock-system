@@ -145,9 +145,9 @@ async function main(){
    await cross.screenshot({path:path.join(output,id+'-stage4-crossasset.png')});
    await root.getByText('研究校验、缺失与共同样本对照',{exact:true}).click();
    const validation=root.getByText('研究校验、缺失与共同样本对照',{exact:true}).locator('..');
-   for(const taskId of ['E04','E05','E06','E08','F01','F02','F04','F05','F08'])assert.equal(await validation.locator('summary').filter({hasText:new RegExp('^'+taskId+' · ')}).count(),1);
+   for(const taskId of ['E03','E04','E05','E06','E07','E08','F01','F02','F04','F05','F08'])assert.equal(await validation.locator('summary').filter({hasText:new RegExp('^'+taskId+' · ')}).count(),1);
    const validationReadback=(await fixture.request('/api/research/evolution?symbol=600001')).body.result.statistics.diagnostics.stage4Validation;
-   assert.equal(validationReadback.items.length,9);assert.ok(validationReadback.items.every(x=>x.canTrade===false&&x.canNotify===false&&x.canTrain===false));
+   assert.equal(validationReadback.items.length,11);assert.ok(validationReadback.items.every(x=>x.canTrade===false&&x.canNotify===false&&x.canTrain===false));
    await validation.screenshot({path:path.join(output,id+'-stage4-validation.png')});
 
    report.checks.push(id+': seven cross-asset/model/coverage entries preserve missing evidence and original private readback');

@@ -1,0 +1,60 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-70",
+ "workItem": "阶段4 E03 分组学习与层级收缩 / E07 样本权重三口径接进 /api/research/evolution → stage4Validation.items → 原演化页详情面板",
+ "capturedAt": "2026-12-24T18:39:48+08:00",
+ "baselineHead": "fcd69aa",
+ "scope": "V6_BO/src/core/research-stage4-validation-review.js 与 V6_BO/public/nova/evolution-view.js（独占改）、新增 tests/evolution-group-shrinkage-readout.test.js 与 tests/evolution-group-shrinkage-display.test.mjs、新增本证据；另同步 tests/stage4-validation-wiring-http.test.js 与 scripts/fayo-evolution-browser-check.js 两处原 9 项读回断言为 11 项（见 readbackAlignment）。纯只读研究复核增量，不改正式权重、试验预算、预注册、历史冻结档或正式签收状态。",
+ "rootCause": "V6_BO/src/core/research-group-learning.js:2-7 明写 E03/E07/E08 三合同；E08 fitOutOfDistributionBoundary 已由 research-stage4-validation-review.js:8,105 接线，但 E03 hierarchicalShrinkage(:12) 与 E07 weightedEstimate(:48) 全仓零生产消费者（仅 tests/research-stage4-group-e.test.js、tests/research-stage4-statistical-boundaries.test.js 使用）。research-stage4-validation-review.js:12 原 TASKS 只有 9 项（E04,E05,E06,E08,F01,F02,F04,F05,F08），public/nova/evolution-view.js:354 的 taskId 中文映射同样缺 E03/E07，属「原能力已实现但未接进既有真实消费链」。",
+ "modules": [
+  {
+   "id": "WB-70-A",
+   "workItem": "TASKS 增 E03/E07 并新增两个只读 item 生成函数",
+   "consumer": "GET /api/research/evolution?symbol=... → intelligence-evolution.js:262,364 → runEvolutionDiagnostics(evolution-research-statistics.js:1133) → buildStage4ValidationReview → result.diagnostics.stage4Validation.items → public/nova/evolution-view.js:353-357「研究校验、缺失与共同样本对照」面板；scripts/fayo-evolution-browser-check.js:148,150 为原回读断言。实测 runEvolutionDiagnostics 冒烟输出 items 11 项，含 E03/E07。",
+   "implementation": "research-stage4-validation-review.js:8 同时取 hierarchicalShrinkage/weightedEstimate；:12 TASKS 改为 ['E03','E04','E05','E06','E07','E08','F01','F02','F04','F05','F08']（原 9 项相对顺序不变）；:15 DECAY_HALF_LIFE_DAYS=20 / MAX=90 为 E07 时间衰减的固定训练假设且显式有上限；:72-79 两组 limits；:80-100 groupShrinkageReview 复用既有 cohortInput(:25-46) 严格校验 cohorts.asOf/horizon=5/组身份 hash/rows 的 signalDate,entryDate,exitDate,outcomeKnownAt<=asOf,netReturnPct,priceReturnPct,verdicts,evidence，把四体系 verdicts 的 pass/fail 按组总计成 {id,successes,trials} 调 hierarchicalShrinkage，仅 status==='ok' 输出 grandRate/tau2/groups 与 sourceFingerprint/inputKnownAt/evidenceIds/limits；:102-127 weightedEstimateReview 用 {day:signalDate,value:netReturnPct} 三口径 equal/decay/explicit 并列（explicit 只取回执 sampleWeight，缺则 unknown 不造权重，另加 duplicate-signal-day 门）；:222/:229/:231 builder 增可选 decayHalfLifeDays、grouped 并入 byId，使 items:TASKS.map(x=>byId.get(x)) 无 undefined；inputFingerprint 计算、既有 9 项输出、item()/unknown() 字段与 flags（researchOnly:true,canTrain/canTrade/canNotify/productionWeightsChanged/autoPromotion/independentEffectVerified 全 false）逐字未动。evolution-view.js:354 仅增 'E03':'分组层级收缩'、'E07':'样本权重三口径'。",
+   "before": "git show HEAD 覆盖两个生产文件后，新测试 11 项 2 通过 9 失败。",
+   "after": "恢复修复版 11 项 11 通过 0 失败。",
+   "test": "tests/evolution-group-shrinkage-readout.test.js（8 用例，合法 sha256 组身份/horizon5/四体系 verdicts/四条 64hex evidence/outcomeKnownAt<=asOf，含既有 9 项指纹 79f724cf…）断言 TASKS 含 E03/E07、items 长度一致且无 undefined、E03 的 lambda/rawRate/shrunkRate/grandRate/tau2 与直接调 hierarchicalShrinkage 一致、E07 三口径并列且 estimate 与直接调用一致、缺 cohorts/篡改组身份/重复 signalDate/未来 outcomeKnownAt 时两 item 均 unknown 且 reason 可核、既有 9 项逐字段不变、flags 全 false；tests/evolution-group-shrinkage-display.test.mjs（3 用例，DOM/Element harness 跑 renderEvolution 真面板）断言中文标签出现、未知不填零、既有面板其它段落文本 IDENTICAL。"
+  }
+ ],
+ "readbackAlignment": {
+  "issue": "接线后 TASKS 由 9 项变 11 项，两处原消费者读回断言仍硬编码 9 项/9 个 taskId，会在原 Linux CI 与浏览器回读检查中失败，属本批引入的真实回归。",
+  "fix": "tests/stage4-validation-wiring-http.test.js:9-10 的 items.length 与 deepEqual taskId 列表同步为 11 项同序数组；scripts/fayo-evolution-browser-check.js:148,150 的 taskId 循环与 validationReadback.items.length 同步为 11；其余断言（canTrain/canTrade/canNotify 全 false、diagnosticRecord 复用、fingerprint 64hex、跨证券失效、viewer token 拒绝、截图与导出检查）逐字不变。",
+  "environmentGates": "stage4-validation-wiring-http.test.js 在本机 Windows 上先被 createFixture 的 HTTP/私有夹具门挡住（实现代理 6 文件相邻组合中唯一 #23 失败同名），业务断言未执行、不计通过、不绕过；浏览器回读检查需 Playwright/真机，本机不跑，留原 Linux CI 复核。"
+ },
+ "verification": {
+  "mainAgentRecheck": "主代理复核 research-stage4-validation-review.js 的 TASKS/两个新函数/builder 接线与 evolution-view.js 映射 diff，独立确认 TASKS 11 项同序、既有 9 项顺序不变、flags 未动、inputFingerprint 未改；复核 readbackAlignment 两处最小 diff。",
+  "adjacent": "实现代理 6 文件 node --test：HEAD 基线 23/22/1，修复版 23/22/1，失败编号逐条一致（唯一 #23 'actual private diagnostic worker stores the nine reviews…' 为 Windows HTTP 夹具在 createFixture 即 fatal-runtime 退出，不计通过、未绕过）。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-05；C37/C03 定向与 HEAD 独立基线工作树失败编号逐条一致。",
+  "projectCheck": "npm run check exit=0 failures=[]、git diff --check=0、四个文件 node --check 通过。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "inClosure": true,
+  "detail": "research-stage4-validation-review.js 在 diagnosticImplementationManifest 的 455 文件闭包内（evolution-view.js 不在闭包）。指纹 c87cfa52…→541fb4a8…，review sha 578a4ca6…→fd314832…；对旧值调 assertDiagnosticImplementationFingerprint 得 DIAGNOSTIC_IMPLEMENTATION_UNAVAILABLE，即 intelligence-evolution.js:352 旧诊断复用按既有 fail-closed 失效、需重跑。",
+  "distinction": "这与 factor-candidate-prereg.js 的 policyFiles 预注册源码指纹失效是不同机制；本批未改 policyFiles 名单内任何文件、未改 intelligence-evolution.js 或任何 SEEDS 文件去「修复」它，也未改任何正式签收状态。"
+ },
+ "tradeoffs": [
+  "E03 采用按组总计单次 hierarchicalShrinkage，而非按四体系分别拟合，保持既有 cohortInput 身份合同与 SYSTEMS 顺序不变；shrunkRate 只作描述性层收缩率，不写成成功率或概率。",
+  "E07 时间衰减口径固定 DECAY_HALF_LIFE_DAYS=20 且上限 90，明确标注为训练假设、须固定参数后分时期评估；explicit 口径缺原始权重时 unknown，不造权重、不补零。",
+  "同步两处原 9 项读回断言为 11 项而非放宽为「>=9」，保留逐项同序与全部既有只读标志断言。",
+  "implementationFingerprint 变化按既有 fail-closed 机制如实登记，不绕过、不改写诊断复用判定。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP 夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖。",
+  "unchanged": [
+   "不新增第二套引擎/依赖/接口/请求/阈值/状态枚举，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+   "research-group-learning.js、evolution-research-statistics.js、intelligence-evolution.js、evolution-diagnostic-version.js、policyFiles 名单内文件、research-workspace.js、signal-rule-manifest.js 均未触碰"
+  ],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "rollback": "回退 research-stage4-validation-review.js 的 TASKS/两函数/builder 接线、evolution-view.js 两处映射、两处读回断言，删除两个新增测试与本文档即可恢复旧 9 项复核；implementationFingerprint 恢复后旧诊断复用判定随既有 fail-closed 规则自然恢复。不涉及历史档案、账户文件、通知或部署。"
+}
