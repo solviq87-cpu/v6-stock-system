@@ -2,6 +2,11 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+
+## 2026-12-25 · WorkBuddy WB-113 C4/C5 两项真实业务增量与自指基线门根因修复
+
+证据：V6_BO/docs/validation/workbuddy-risk-workbench-runtime-readout-20261225.json、V6_BO/docs/validation/workbuddy-tianshu-readiness-mapping-readout-20261225.json。C4 把 risk-workbench-runtime.js 的 runtime 14 键只读诊断逐项接进原风险工作台页；C5 把 requirementMapping/localWorkflowReceipts/gaps 严格门只读文本接进 tianshu.html 第三链。统一红 26/12/14 → 绿 26/26/0，C5 一次复核 18/18/0，项目检查与闭包指纹/四名单全通过。tianshu-readiness-trace-text.test.mjs 归一化 git show HEAD 自指基线，未放宽门。保留阻塞：Windows 0700/flock/symlink/网络 schannel 等环境门；零新增费用，不合并、不部署、不擅自签收。
+
 ## 2026-12-25 · WorkBuddy WB-112 C1/C2/C3 三项真实业务增量与阶段性统一复验
 
 - 证据：[C1 研究页 80 台账差集只读回执](workbuddy-research-ledger-diff-readout-20261225.json)、[C2 智能中心衰减原因逐项明细](workbuddy-intelligence-decay-reasons-20261225.json)、[C3 深研运行验收逐项只读明细](workbuddy-deep-research-acceptance-readout-20261225.json)（位于 `V6_BO/docs/validation/`），[统一复验 UNIFIED-16](../workbuddy-staged-uniform-recheck-20261225-15.json)（位于 `docs/validation/`）。
