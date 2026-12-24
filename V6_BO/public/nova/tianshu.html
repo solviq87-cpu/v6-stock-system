@@ -6186,10 +6186,17 @@ $("#excStar").addEventListener("click",function(){
   if(starredStocks[si])toast(STOCKS[si].name+" 已经是特别关注");else toggleStar(si);
 });
 var prefSaving=false;
+function syncPrefControls(){
+  if(!isLive())return;
+  // Readback replaces the displayed values. Do not accept a second draft in between.
+  var disabled=prefSaving||prefUnavailable();
+  document.querySelectorAll("#prefOn,#prefLevel,#prefQuiet,#prefCap,#prefDigest,#prefForm button[type=submit]")
+    .forEach(function(el){el.disabled=disabled});
+}
 async function saveDisplayedPrefs(patch){
   if(!isLive())return TianShuAPI.savePushPrefs(patch);
   if(prefSaving)return {status:"error",error:{message:"正在核对上次保存。"}};
-  prefSaving=true;
+  prefSaving=true;syncPrefControls();
   try{
     var result=await TianShuAPI.savePushPrefs(patch,_pp.revision);
     if(result.status==="error"&&result.error?.code==="CONFIG_INVALID")return result;
@@ -6203,7 +6210,7 @@ async function saveDisplayedPrefs(patch){
         JSON.stringify(_pp.policy)!==JSON.stringify(result.policy))
       return {status:"error",error:{message:"保存后设置已变化或回读失败，请核对当前设置。"}};
     return result;
-  }finally{prefSaving=false;}
+  }finally{prefSaving=false;syncPrefControls();}
 }
 function prefUnavailable(){
   return isLive()&&(!editorMenu()||!_pp.prefs||_pp.writable!==true);
@@ -6278,7 +6285,7 @@ function initPrefForm(){
       return;
     }
   }
-  if(on){on.disabled=prefUnavailable();on.indeterminate=false;on.checked=!!pushPrefs.on;}
+  if(on){on.disabled=prefSaving||prefUnavailable();on.indeterminate=false;on.checked=!!pushPrefs.on;}
   setSel(lv,pushPrefs.level);setSel(qt,pushPrefs.quiet);setSel(dg,pushPrefs.digest);setSel(ch,pushPrefs.channel);
   if(cp&&pushPrefs.cap!=null)cp.value=pushPrefs.cap;
 }

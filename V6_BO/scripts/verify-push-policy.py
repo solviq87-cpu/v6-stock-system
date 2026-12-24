@@ -1,6 +1,6 @@
 """Exercise only isolated config reads and writes, never the test-push route."""
 from verify_brief58 import main,local_pair,expect
-import json,hashlib
+import json,hashlib,sys
 
 def verify(browser,base,password,root):
     e,_,key,visitor,origin,headers=local_pair(browser,base,password)
@@ -59,6 +59,58 @@ def verify(browser,base,password,root):
                 hash=digest([a,d['cfgSet'],d['cfgRange']])))
             print(width,fault,cap,flush=True)
         check(pre,'read')
+        if sys.argv[2:]==['--interrupt']:
+            submit=p.locator('#prefForm button[type=submit]')
+            for fault in ['before-send','after-commit','readback']:
+                value=0 if pre['investmentAssistant']['maxOrdinaryPerDay'] else 7
+                p.locator('#prefCap').fill(str(value))
+                steps=[]
+                def interrupt(route):
+                    method=route.request.method
+                    locked=p.evaluate("""()=>['#prefCap','#prefLevel','#prefDigest','#prefQuiet',
+                        '#prefOn','#prefForm button[type=submit]'].every(s=>document.querySelector(s).disabled)""")
+                    steps.append([method,locked])
+                    if method=='POST':
+                        if fault=='before-send':return route.abort()
+                        if fault=='after-commit':
+                            assert route.fetch(max_retries=0).json()['ok']
+                            return route.abort()
+                    if method=='GET' and fault=='readback':return route.abort()
+                    route.continue_()
+                p.route(url,interrupt)
+                p.once('dialog',lambda d:d.accept())
+                with p.expect_request(lambda r:r.url==url and r.method=='GET'):
+                    click(submit)
+                if fault=='readback':
+                    expect(p.locator('#prefStamp')).to_have_text('设置未读取')
+                    expect(submit).to_be_disabled()
+                    expect(p.locator('#prefCap')).to_have_value('')
+                    expect(p.locator('[data-policy]:not([hidden])')).to_have_count(0)
+                else:
+                    expect(p.locator('#toast')).not_to_have_text('')
+                    expect(submit).to_be_enabled()
+                p.unroute(url,interrupt)
+                fresh=read()
+                assert fresh['revision']==pre['revision']+(fault!='before-send')
+                if fault=='before-send':assert fresh==pre
+                else:assert fresh['investmentAssistant']==dict(pre['investmentAssistant'],maxOrdinaryPerDay=value)
+                print(width,fault,steps,flush=True)
+                assert steps==[['POST',True],['GET',True]],steps
+                if fault=='readback':
+                    p.reload(wait_until='domcontentloaded')
+                    expect(p.locator('#identityName')).to_contain_text('当前会话',timeout=21000)
+                    if not p.locator('#view-push.active').count():
+                        if touch:
+                            click(p.locator('#menuBtn'))
+                            if menu.locator('.dgroup-head').get_attribute('aria-expanded')!='true':click(menu.locator('.dgroup-head'))
+                            click(menu.locator('[data-go=push]').first)
+                        else:click(p.locator('#deskDash button[data-go=push]').first)
+                expect(submit).to_be_enabled()
+                check(fresh,fault)
+                checks[-1]['requests']=steps
+                pre=fresh
+            p.close()
+            continue
         for fault in [None,'cfgRange' if touch else 'cfgSet','writable' if touch else 'revision','investmentAssistant']:
             def intercept(route):
                 if route.request.method!='POST':return route.continue_()
