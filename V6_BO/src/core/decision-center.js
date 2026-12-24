@@ -1,5 +1,6 @@
 'use strict';
-const crypto=require('node:crypto');
+const {decisionIdentity}=require('./decision-identity');
+const {validateDecisionLedger}=require('./decision-ledger');
 const {isDeepStrictEqual}=require('node:util');
 const {quoteSnapshotFields}=require('./quote-observation-view');
 const {usableFundingEvidence}=require('./decision-evidence');
@@ -232,9 +233,18 @@ async function buildDecisionCenter(state={}, {now=Date.now(),config}={}){
    reason:'原模拟盘单票预算超过天气仓位上限',exclusionKind:'weather-position-cap',
    decisionStage:'decision-center-weather-cap',score:finite(card.score)?card.score:null,frozenWeather:{...frozenWeather,missing:[...frozenWeather.missing]},
    price:card.price,priceBasis:card.priceBasis||null,quoteAt:card.quoteAt,receivedAt:card.receivedAt,source:card.quoteSource}))];
+  const blockedCodes=new Set(blocked.map(card=>card.code));
+  for(const entry of board.decisionEntries||[])if(blockedCodes.has(entry.code)){
+   entry.status='rejected';entry.exclusionKind='weather-position-cap';entry.decisionStage='decision-center-weather-cap';
+   entry.reason='原模拟盘单票预算超过天气仓位上限';
+  }
   board.reasons.push('当前天气单票仓位上限 '+cap+'%，原模拟盘等权预算更高；保留原分仓规则，本次不生成可执行卡。');
  }
- if(policy.enabled===false){board.cards=[];board.reasons.unshift(policy.configurationError||'决策中心已通过独立配置关闭。');}
+ if(policy.enabled===false){board.cards=[];board.reasons.unshift(policy.configurationError||'决策中心已通过独立配置关闭。');
+  for(const entry of board.decisionEntries||[])if(entry.status==='selected'){
+   entry.status='rejected';entry.decisionStage='decision-center-disabled';entry.reason=policy.configurationError||'决策中心已通过独立配置关闭。';
+  }
+ }
  if(!board.cards.length)for(const item of board.checklist)if(['plan','paper'].includes(item.id)){
   item.status='waiting';item.note=board.reasons.at(-1)||'暂无入选，等待信号';
  }
@@ -248,14 +258,24 @@ async function buildDecisionCenter(state={}, {now=Date.now(),config}={}){
  }
  board.cards=board.cards.map(card=>{
   const council=buildCouncil(card,board.weather,now),lineage=planLineage(card,account,ruleVersion);
-  const canonical={ruleVersion,day:card.day,code:card.code,strategyAt:card.strategyAt,source:card.quoteBasis.source,mode:card.quoteBasis.mode,
-   plan:[card.plan.buyLow,card.plan.buyHigh,card.plan.stop,card.plan.target,card.plan.positionPct],positionCapPct:cap};
-  if(card.factorRanking?.rankingApplied)canonical.approvedFactorRanking={modelFingerprint:card.factorRanking.modelFingerprint,
-    sourceCheckId:card.factorRanking.sourceCheckId,signalDay:card.factorRanking.signalDay,targetDay:card.factorRanking.targetDay};
-  const decisionId=crypto.createHash('sha256').update(JSON.stringify(canonical)).digest('hex');
+  const decisionId=decisionIdentity(card,{ruleVersion,positionCapPct:cap});
   const plan={...card.plan,authority:AUTHORITY,decisionId,asOf:now,derivedBy:ruleVersion,
    source:'现有策略、原始行情与原模拟账户',sourceAt:card.quoteAt,lineage};
   return {...card,authority:AUTHORITY,decisionId,calculatedAt:now,plan,authoritativePlan:plan,lineage,council,conclusion:conclusions[card.code]};
+ });
+ const selectedByCode=new Map(board.cards.map(card=>[card.code,card]));
+ for(const entry of board.decisionEntries||[]){
+  if(entry.status==='pending'){entry.decisionId=null;entry.identityStatus='insufficient-evidence';continue;}
+  const selected=selectedByCode.get(entry.code);
+  if(entry.qualified)entry.status=selected?'selected':'rejected';
+  const id=decisionIdentity(selected||entry,{ruleVersion,positionCapPct:cap});
+  if(selected&&id!==selected.decisionId)throw Error('入选与总账决策身份不一致');
+  entry.decisionId=id;entry.identityStatus='stable';
+ }
+ const entriesByCode=new Map((board.decisionEntries||[]).map(entry=>[entry.code,entry]));
+ board.reviewControls=(board.reviewControls||[]).map(row=>{
+  const entry=entriesByCode.get(row.code);
+  return entry?.identityStatus==='stable'?{...row,decisionId:entry.decisionId,identityStatus:'stable'}:row;
  });
  const evidenceByCode=Object.fromEntries(pool.map(row=>[row.code,{code:row.code,day:board.day,fundamental:row.fundamentalEvidence,
   financialHealth:row.financialHealth,financialReview:row.financialReview,factorScores:row.factorScores}]));
@@ -281,6 +301,7 @@ async function buildDecisionCenter(state={}, {now=Date.now(),config}={}){
  board.scan.outcome=board.cards.length?'selected':policy.enabled===false?'disabled':!board.sessionOpen?'session-closed':
   scanState!=='finished'||board.unassessed>0||board.weather.missing.length?'incomplete':
   board.weather.canConsider===false?'risk-blocked':'screened-empty';
+ board.decisionLedger=validateDecisionLedger(board);
  return {...board,authority:AUTHORITY,schemaVersion:SCHEMA,calculatedAt:now,ruleVersion,ruleFingerprint:state.decisionRuleFingerprint||null,resonanceByCode,conclusions,qualityByCode,evidenceByCode,
   approvedFactorRanking:state.decisionApprovedRanking?{...state.decisionApprovedRanking,rows:undefined}:null,
   authorityNote:'价格、仓位、天气与会商由服务端生成；模拟成交仍通过原 paperBuy，前端只展示与校验。'};

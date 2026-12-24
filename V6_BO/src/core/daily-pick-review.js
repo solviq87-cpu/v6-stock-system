@@ -8,6 +8,7 @@ const {dailyEvidenceAvailable,firstDailyObservation}=require('./kline-source-con
 const {declaredObservationProblem}=require('./research-workspace-decision');
 const benchmark=require('./pick-review-benchmark');
 const {readExecutionSources,executionEvidence}=require('./pick-execution-evidence');
+const {validateDecisionLedger}=require('./decision-ledger');
 const {expectationGapReplay,openingArchive,scenarioForCalendar}=require('./expectation-gap-replay');
 const {horizons,dueReviewDay,savedWindow,readWindowSessions,reviewExpectedDays,reviewReadWindowDisclosure}=require('./pick-review-horizons');
 const close=day=>Date.parse(day+'T15:10:00+08:00');
@@ -48,7 +49,7 @@ function completedEmptyScan(scan,day,at,status){
 // An original source tick, score or price level can change while the decision ID
 // remains stable. Receiving the same tick again does not change the research input.
 function controlInputs(row){
- return [row.code,row.role,row.reason,row.exclusionKind??null,row.decisionStage??null,row.frozenWeather??null,row.score??null,row.price??null,row.source??null,row.priceBasis??null,row.quoteAt??null];
+ return [row.code,row.role,row.reason,row.exclusionKind??null,row.decisionStage??null,row.frozenWeather??null,row.score??null,row.price??null,row.source??null,row.priceBasis??null,row.quoteAt??null,row.decisionId??null,row.identityStatus??null];
 }
 function selectedInputs(row){
  const q=row.quoteBasis||row,plan=row.plan||{};
@@ -63,6 +64,7 @@ function selectedInputs(row){
 // Exclude request and refresh clocks from both admission and persistence.
 function decisionEvidence(input){
  return {blockedCounts:input.blockedCounts||{},blockedKindCounts:input.blockedKindCounts||{},
+  ...(Array.isArray(input.decisionEntries)?{decisionEntries:input.decisionEntries,decisionLedger:validateDecisionLedger(input)}:{}),
   ...((input.cards??input.selected)?.length===0?{
    reasons:Array.isArray(input.reasons)?input.reasons:[],
    missing:input.market?.missing??input.weather?.missing??[]
@@ -79,6 +81,8 @@ function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
  const at=board?.calculatedAt,day=board?.day;
  if(board?.authority!=='fayo-decision-center'||board.schemaVersion!==1||!clock(at)||at>now||now-at>15000||
     day!==aShareCalendarDate(now)||!validDay(day)||board.sessionOpen!==true||!board.scan||!Array.isArray(board.cards))throw Error('只接受当次交易时段决策');
+ const hasDecisionLedger=board.decisionEntries!==undefined||board.decisionLedger!==undefined,decisionLedger=validateDecisionLedger(board);
+ if(hasDecisionLedger&&decisionLedger.status!=='ready')throw Error('完整决策总账未通过闭合校验');
  const calendar=readResearchCalendar({asOf:at,calendarFile});
  const clockInChina=new Date(at+8*3600000),minute=clockInChina.getUTCHours()*60+clockInChina.getUTCMinutes();
  if(!calendar.tradeDates.includes(day)||!(minute>=570&&minute<690||minute>=780&&minute<897))throw Error('缺少原日期有效交易时段');
@@ -99,11 +103,19 @@ function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
    evidence:card.conclusion?.evidence||[],lineage:card.lineage||null};
  });
  const controls=(board.reviewControls||[]).filter(row=>!selected.some(card=>card.code===row.code)).map(row=>({...row,frozenWeather:row.frozenWeather?{...row.frozenWeather,missing:[...(row.frozenWeather.missing||[])]}:row.frozenWeather??null}));
+ if(decisionLedger.status==='ready'){
+  const entries=new Map(board.decisionEntries.map(row=>[row.code,row]));
+  if(selected.some(card=>{const entry=entries.get(card.code);return entry?.status!=='selected'||entry.decisionId!==card.decisionId;}))throw Error('入选与冻结总账身份不一致');
+  for(const row of controls){const entry=entries.get(row.code);
+   if(entry?.identityStatus==='stable'&&(row.decisionId!==entry.decisionId||row.identityStatus!=='stable'))throw Error('对照与冻结总账身份不一致');
+  }
+ }
  const status=selected.length?'selected':completedEmptyScan(board.scan,day,at,board.scan.outcome)?board.scan.outcome:'unavailable';
  for(const row of [...selected,...controls])row.benchmarkAnchor=benchmark.forPick(board.reviewIndices||[],row.code,row.quoteAt);
  const protocol=board.reviewStudy?require('./pick-review-protocol').registration(day,at,board.ruleFingerprint,calendarFile):null;
  const value={at,inputKeyVersion:selected.length?2:3,status,protocol,study:board.reviewStudy||null,rule:board.ruleVersion,ruleFingerprint:board.ruleFingerprint||null,
-  market:{day:board.day,metrics:board.weather.metrics||{},basis:board.weather.basis||[],missing:board.weather.missing||[]},scan:board.scan,blockedCounts:board.blockedCounts||{},blockedKindCounts:board.blockedKindCounts||{},reasons:board.reasons,weather:board.weather.status,selected,controls};
+  market:{day:board.day,metrics:board.weather.metrics||{},basis:board.weather.basis||[],missing:board.weather.missing||[]},scan:board.scan,blockedCounts:board.blockedCounts||{},blockedKindCounts:board.blockedKindCounts||{},reasons:board.reasons,weather:board.weather.status,selected,controls,
+  ...(decisionLedger.status==='ready'?{decisionEntries:board.decisionEntries,decisionLedger}:{})};
  // Preserve the first quote and append changed plans, membership, evidence or controls. Read time alone cannot create a revision.
  return appendChanged(root,day,'daily-pick-freeze',freezeKey(value),value,authorize,now,freezeKey);
 }
@@ -530,7 +542,9 @@ function reviewDay({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeri
  const priorDay=calendar.tradeDates.filter(d=>d<day).at(-1);
  const prior=save&&priorDay?store.readEvents(dayDir(root,priorDay),{asOf:now}).filter(e=>e.data.type==='daily-pick-outcomes').at(-1)?.data.health:null;
  const diagnostics=require('./pick-review-diagnostics').dailyDiagnostics(frozen,rows,save?prior:latest?.data.priorHealth,now,revisionOutcomes);
- const result={day,status,counts,rows,diagnostics,freezeCount:frozen.length,lastFreezeHash:last.hash,fullSessionCertified:false,producerReview,...account};
+ const decisionLedger=validateDecisionLedger(last.data);
+ const result={day,status,counts,rows,diagnostics,freezeCount:frozen.length,lastFreezeHash:last.hash,fullSessionCertified:false,producerReview,
+  decisionLedger,decisionEntries:decisionLedger.status==='ready'?last.data.decisionEntries:null,...account};
  // Keep unavailable decisions separate from independent strategy publications.
  // Bind the explanation to the last incomplete event, even after a later empty scan.
  if(status==='coverage-incomplete'){

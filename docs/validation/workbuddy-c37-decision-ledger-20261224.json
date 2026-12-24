@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261224-44",
+  "item": "C37",
+  "parent": "29befab32f3673abb045db97b4bc2dbad4725ef5",
+  "scope": "complete decision entries, stable decision identity, denominator closure, freeze validation and read projection",
+  "implementation": {
+    "decisionEntries": "One compact entry per examined byCode symbol; independent of the five-row reviewControls sample.",
+    "pending": "quote-gate, score-or-evidence-insufficient and plan-incomplete retain decisionId=null and identityStatus=insufficient-evidence.",
+    "rejected": "held, sealed, risk-reward, conclusion, weather-cap and ranking overflow are explicit decision-time rejections without adding exclusion enum values.",
+    "selectedIdentity": "decision-identity.js is the single canonical algorithm used by selected cards and ledger entries; existing selected ID stability/change tests still pass.",
+    "validation": "decision-ledger.js cross-checks entries, duplicate codes, status counts, scan.examined/selected/unassessed/qualified/blockedBeforeRanking and blockedKindCounts. Conflict nulls all headline numbers; missing historical fields remain missing.",
+    "freeze": "New ready ledgers are validated and included in freeze input evidence. Selected cards and stable controls must match entries. Legacy fixtures without the fields retain the old format and no hash migration write.",
+    "read": "The daily review result exposes decisionEntries only when the saved ledger revalidates as ready; missing/conflict returns no usable full entries."
+  },
+  "tests": {
+    "preChange": {
+      "file": "V6_BO/tests/fayo-decision-model.test.js",
+      "tests": 31,
+      "pass": 26,
+      "fail": 5,
+      "detail": "Four initial C37 tests failed because decisionEntries/decision-ledger were absent; the other failure was the pre-existing research-directory-0700 gate. The fifth selected/ranking-overflow contract was added later and has no separately recorded pre-change run."
+    },
+    "postChange": {
+      "file": "V6_BO/tests/fayo-decision-model.test.js",
+      "tests": 32,
+      "pass": 31,
+      "fail": 1,
+      "c37TestsPass": 5,
+      "remainingFailure": "研究目录须为0700 before the completed-empty-scan freeze assertions"
+    },
+    "exclusionAndCallerAdjacent": {
+      "files": [
+        "V6_BO/tests/dtl-producer-exclusion-wiring.test.js",
+        "V6_BO/tests/dtl-review-caller-contracts.test.js"
+      ],
+      "tests": 24,
+      "pass": 8,
+      "fail": 16,
+      "detail": "All 16 failures stopped at the pre-existing research-directory-0700 gate; no new business assertion failure was counted as passing."
+    },
+    "backgroundAndPlanAdjacent": {
+      "files": [
+        "V6_BO/tests/decision-center-background.test.js",
+        "V6_BO/tests/decision-plan-research.test.js"
+      ],
+      "tests": 41,
+      "pass": 36,
+      "fail": 5,
+      "detail": "Five private-store/shortline worker fixture failures remain outside the green count; permissions and locks were not bypassed."
+    },
+    "projectCheck": "npm --prefix V6_BO run check passed; 433 independent native frontend modules verified; checked-in configuration audit reported no failures.",
+    "syntax": "All changed/new decision and freeze JavaScript files passed node --check.",
+    "fullSuiteRun": false,
+    "linuxOrPosixRun": false
+  },
+  "boundaries": {
+    "freezeFileIntegrationExecuted": false,
+    "freezeFileIntegrationReason": "The applicable Windows integration paths remain blocked by the existing 0700 private-directory gate before file business assertions.",
+    "pureFrozenShapeValidationExecuted": true,
+    "syntheticDataRole": "unit and rejection-path validation only; not real market coverage, real broker execution or formal signoff",
+    "environmentRegister": "docs/validation/workbuddy-environment-external-boundaries-20261224.json",
+    "fullRegression": "Deferred to the applicable consolidated stage; WB-18 totals are not rewritten."
+  },
+  "formalC37": {
+    "state": 2,
+    "signed": false,
+    "realBrokerReceipt": false,
+    "realTrading": false,
+    "merged": false,
+    "deployed": false,
+    "totalTaskCountChanged": false
+  }
+}

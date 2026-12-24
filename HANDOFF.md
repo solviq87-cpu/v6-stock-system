@@ -1,3 +1,9 @@
+## 2026-12-24 · C37 WB-20261224-44 完整决策总账与稳定身份
+
+[验证证据](docs/validation/workbuddy-c37-decision-ledger-20261224.json)。父提交 `29befab32f3673abb045db97b4bc2dbad4725ef5`。生产新增全量 `decisionEntries`，与5条 `reviewControls` 展示留样分离；决策中心统一入选和拒绝的canonical ID，pending不编ID，weather-cap及排名溢出均可追踪。总账校验分母、状态、qualified、blockedBeforeRanking及排除码，冲突时关键数字为null；冻结和复盘读取同源，历史缺档保持missing。
+
+修前26/31（4个新反例失败及既有0700），修后31/32，5个C37测试全通过且原入选ID稳定／计划变更合同不变；唯一失败仍是0700。相邻排除／调用8/24、后台／研究计划36/41，失败均保留在环境边界，不计绿色。项目检查及433个前端模块通过，未执行完整回归或Linux。未纳入在途 `daily-pick-review.mjs`、`strategy-health-monitor.js`、新到账分类测试和环境JSON补记。C37未签收，总任务1229项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · C37 WB-20261224-43 实际到账分母与环境边界
 
 父提交 `cc34d84a925c2a8a9ec456a1de76513b10f1ef26`。[到账口径证据](docs/validation/workbuddy-c37-arrival-selected-bound-20261224.json)：隔离producer原以 `arrived<=selected+rejected+pending` 误判 `selected=0、arrived=2` 为produced，现与正式extractor统一为 `arrived<=selected`。修前反例0/1，修后生产者定向1/1、extractor相邻2/2；完整受影响文件19/19、5/5及语法检查通过。正式extractor生产逻辑未改，隔离样本不计真实券商到账或正式签收。

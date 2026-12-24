@@ -1,3 +1,9 @@
+## 2026-12-24 · C37 WB-20261224-44 完整决策总账与稳定身份
+
+父提交 `29befab32f3673abb045db97b4bc2dbad4725ef5`。[本批证据](docs/validation/workbuddy-c37-decision-ledger-20261224.json)新增逐股 `decisionEntries`、共享 canonical `decisionIdentity` 和失败关闭的 `decisionLedger`：全量已审候选不再受5条展示留样限制；quote-gate、评分／证据及计划不完整保持pending且不编ID，明确拒绝及天气上限具有同源稳定ID。冻结键纳入新证据，入选卡／留样与总账交叉核验；历史缺字段保持missing，不回填历史哈希。
+
+修前31项26通过、5失败（4个新反例及既有0700）；修后32项31通过，5个C37合同全通过，唯一失败仍是 `研究目录须为0700`，冻结文件业务断言未执行。排除／调用相邻24项8通过、16项0700阻断；后台／研究计划41项36通过、5项宿主私有档案失败，均未写成整组绿色。`npm run check` 与433个前端模块检查通过，未跑完整套件或Linux。C37仍 `state=2、signed=false`，1229项五类不变；未合并、未部署、未实发、未交易、未新增费用。回退本批提交恢复父提交行为，后续依赖先逆序回退。
+
 ## 2026-12-24 · C37 WB-20261224-43 实际到账分母与环境边界
 
 父提交 `cc34d84a925c2a8a9ec456a1de76513b10f1ef26`。[到账口径证据](docs/validation/workbuddy-c37-arrival-selected-bound-20261224.json)仅修改C37隔离生产者：`arrived` 必须是不超过 `selected` 的非负整数，不再拿拒绝和待回验扩大到账上界；正式extractor逻辑不变，只补双端反例。修前新反例0/1，修后生产者定向1/1、extractor相邻2/2，两个完整受影响测试文件分别19/19、5/5，目标语法检查通过。隔离属性 `isolated=true、countsAsReal=false` 不变，不代表真实券商到账或C37签收。

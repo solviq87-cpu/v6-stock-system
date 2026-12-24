@@ -357,3 +357,83 @@ test('home and list report a zero only after the authoritative scan completed',a
  assert.equal(summary({...board,cards:[{code:'600000'}]}).count,1);
  assert.equal(summary({...board,calculatedAt:null}).count,null);
 });
+
+test('C37 complete decision entries keep all seven held rejections and stable identities',async()=>{
+ const {buildDecisionCenter}=require('../src/core/decision-center');
+ const rows=Array.from({length:7},(_,i)=>stock(String(600001+i),{score:90-i})),s=state(rows);
+ s.paper.pool.positions=rows.map(code=>({code:code.code,shares:100}));
+ const first=await buildDecisionCenter(s,{now}),second=await buildDecisionCenter(s,{now});
+ assert.equal(first.decisionEntries.length,7);assert.equal(first.reviewControls.length,5);
+ assert.ok(first.decisionEntries.every(row=>row.status==='rejected'&&row.exclusionKind==='held-position'));
+ assert.equal(first.decisionLedger.status,'ready');assert.equal(first.decisionLedger.denominator,7);
+ assert.equal(first.decisionLedger.selected,0);assert.equal(first.decisionLedger.pending,0);assert.equal(first.decisionLedger.rejected,7);
+ assert.deepEqual(first.decisionLedger.entryStatusCounts,{selected:0,rejected:7,pending:0});
+ assert.equal(first.decisionLedger.controlSampleCount,5);assert.equal(first.decisionLedger.identityCoverage.identified,7);
+ const ids=first.decisionEntries.map(row=>row.decisionId);assert.equal(new Set(ids).size,7);
+ for(const id of ids)assert.match(id,/^[a-f0-9]{64}$/);
+ assert.deepEqual(second.decisionEntries.map(row=>row.decisionId),ids);
+ assert.equal(Object.hasOwn(first.decisionLedger,'decisionId'),false);
+});
+
+test('C37 quote-gate decision entries stay pending without fabricated identities',async()=>{
+ const {buildDecisionCenter}=require('../src/core/decision-center');
+ const rows=Array.from({length:7},(_,i)=>stock(String(600001+i),{quoteAt:now-60000,receivedAt:now-59000}));
+ const result=await buildDecisionCenter(state(rows),{now});
+ assert.equal(result.decisionEntries.length,7);assert.equal(result.reviewControls.length,0);
+ assert.ok(result.decisionEntries.every(row=>row.status==='pending'&&row.exclusionKind==='quote-gate'));
+ assert.ok(result.decisionEntries.every(row=>row.decisionId===null&&row.identityStatus==='insufficient-evidence'));
+ assert.equal(result.scan.examined,7);assert.equal(result.scan.unassessed,7);
+ assert.equal(result.decisionLedger.status,'ready');assert.equal(result.decisionLedger.denominator,7);
+ assert.equal(result.decisionLedger.selected,0);assert.equal(result.decisionLedger.pending,7);assert.equal(result.decisionLedger.rejected,0);
+ assert.equal(result.decisionLedger.identityCoverage.identified,0);assert.equal(result.decisionLedger.identityCoverage.pendingWithoutIdentity,7);
+});
+
+test('C37 weather-cap rejection has a real stable identity and closes the ledger',async()=>{
+ const {buildDecisionCenter}=require('../src/core/decision-center');
+ const config={ruleVersion:'test',weather:{positionCaps:{green:10,yellow:10,red:0,unknown:0}}};
+ const first=await buildDecisionCenter(state(),{now,config}),second=await buildDecisionCenter(state(),{now,config});
+ assert.equal(first.cards.length,0);assert.equal(first.decisionEntries.length,1);
+ const entry=first.decisionEntries[0];assert.equal(entry.status,'rejected');assert.equal(entry.exclusionKind,'weather-position-cap');
+ assert.match(entry.decisionId,/^[a-f0-9]{64}$/);assert.equal(entry.identityStatus,'stable');
+ assert.equal(second.decisionEntries[0].decisionId,entry.decisionId);
+ assert.equal(first.decisionLedger.status,'ready');assert.equal(first.decisionLedger.denominator,1);
+ assert.equal(first.decisionLedger.qualified,1);assert.equal(first.decisionLedger.blockedBeforeRanking,0);
+ assert.equal(first.decisionLedger.selected,0);assert.equal(first.decisionLedger.rejected,1);assert.equal(first.decisionLedger.pending,0);
+ assert.deepEqual(first.decisionLedger.blockedKindCounts,{'weather-position-cap':1});
+});
+
+test('C37 decision ledger validation fails closed instead of repairing display rows',async()=>{
+ const {buildDecisionCenter}=require('../src/core/decision-center'),{validateDecisionLedger}=require('../src/core/decision-ledger');
+ const s=state([stock('600001'),stock('600002')]);s.paper.pool.positions=[{code:'600001',shares:100}];
+ const valid=await buildDecisionCenter(s,{now});assert.equal(validateDecisionLedger(valid).status,'ready');
+ for(const change of [
+  board=>{board.scan.examined=3;},
+  board=>{board.scan.selected=2;},
+  board=>{board.scan.unassessed=-1;},
+  board=>{delete board.scan.qualified;},
+  board=>{board.decisionEntries[1].code=board.decisionEntries[0].code;},
+  board=>{board.blockedKindCounts['held-position']=0;}
+ ]){
+  const altered=structuredClone(valid);change(altered);const ledger=validateDecisionLedger(altered);
+  assert.equal(ledger.status,'conflict');assert.equal(ledger.denominator,null);assert.equal(ledger.selected,null);
+  assert.equal(ledger.rejected,null);assert.equal(ledger.pending,null);assert.ok(ledger.conflicts.length);
+ }
+ const legacy=structuredClone(valid);delete legacy.decisionEntries;delete legacy.decisionLedger;
+ assert.equal(validateDecisionLedger(legacy).status,'missing');
+ const frozen={...valid,controls:valid.reviewControls};delete frozen.reviewControls;delete frozen.decisionLedger;
+ assert.equal(validateDecisionLedger(frozen).status,'ready');assert.equal(validateDecisionLedger(frozen).controlSampleCount,1);
+});
+
+test('C37 selected and ranking-overflow entries share canonical identities without changing admission',async()=>{
+ const {buildDecisionCenter}=require('../src/core/decision-center');
+ const rows=Array.from({length:4},(_,i)=>stock(String(600001+i),{score:90-i}));
+ const result=await buildDecisionCenter(state(rows),{now});
+ assert.equal(result.cards.length,3);assert.equal(result.decisionEntries.length,4);
+ assert.equal(result.decisionLedger.status,'ready');assert.equal(result.decisionLedger.denominator,4);
+ assert.equal(result.decisionLedger.selected,3);assert.equal(result.decisionLedger.rejected,1);assert.equal(result.decisionLedger.pending,0);
+ for(const card of result.cards)assert.equal(result.decisionEntries.find(row=>row.code===card.code).decisionId,card.decisionId);
+ const overflow=result.decisionEntries.find(row=>row.status==='rejected');
+ assert.equal(overflow.exclusionKind,null);assert.match(overflow.decisionId,/^[a-f0-9]{64}$/);
+ const control=result.reviewControls.find(row=>row.code===overflow.code);
+ assert.equal(control.decisionId,overflow.decisionId);assert.equal(control.identityStatus,'stable');
+});
