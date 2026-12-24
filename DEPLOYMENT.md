@@ -1,3 +1,13 @@
+## 2026-12-24 · WB-74～77 四项真实业务增量（治理回执与只读展示）
+
+父提交 `44658d5`。四批证据依次为 [74](docs/validation/workbuddy-risk-center-governance-readout-20261224.json)、[75](docs/validation/workbuddy-research-records-cost-stress-readout-20261224.json)、[76](docs/validation/workbuddy-complete-workbench-descriptive-research-20261224.json)、[77](docs/validation/workbuddy-attempt-coverage-governance-readout-20261224.json)。全部为「既有能力/回执接进原真实用户路径或原治理链」：风险中心修复过严状态门并接回策略衰减治理线索与深研渐进风险观察；研究档案页接回成本压力敏感性/同口径配对比较/检测信号摄入；完整工作台 stockDetail 接回三类描述性研究；factors.attemptCoverage 接进治理报告只读回执。未新增接口/请求/阈值/状态枚举/第二套引擎，未改正式权重、风险门、试验预算、预注册、历史冻结档或正式签收状态。
+
+必要取舍：WB-74 放宽的是前端过严状态门（三态均属后端合法状态），其余 shape 断言逐字保留，且新段自身为更严格 fail-closed；源码 REASONS 实为 5 个白名单码而非侦察文案所称 6 个，按源码逐字落实。WB-77 两个生产文件在 455 文件诊断闭包内，implementationFingerprint `541fb4a8…`→`5256ca6a…`，旧诊断复用按既有 fail-closed 需重跑（与 policyFiles 预注册失效不同），未改 intelligence-evolution.js 或任何 SEEDS。
+
+主代理统一复验：4 个新增测试 25/25、0 skipped；十五文件相邻组合与 HEAD `44658d5` 独立基线工作树同为 147/143/4（失败编号 131,142,143,144 逐条一致）；C37 86/62/24、C03 40/33/7 失败编号逐条一致；`npm run check` failures=[]、433 前端模块通过、`git diff --check=0`。既有 Windows 0700/0600、symlink、flock、目录 fsync、隔离 HTTP/私有夹具超时与间歇性网络 502 集中登记保留，条件跳过不计通过。
+
+未跑完整 Linux 回归/真实双角色/真机/发布兼容；盘中 8 项与 42 项外部阻断按原条件处理。C03/C37 未签收，五类数量不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WB-70～73 四项真实业务增量（研究能力接线与只读展示）
 
 父提交 `fcd69aa`。四批证据依次为 [70](docs/validation/workbuddy-evolution-group-shrinkage-readout-20261224.json)、[71](docs/validation/workbuddy-multi-window-workbench-consumer-20261224.json)、[72](docs/validation/workbuddy-governance-drift-readout-20261224.json)、[73](docs/validation/workbuddy-strategy-dashboard-rules-readout-20261224.json)。全部为「已实现能力接进既有真实用户路径 / 原研究入口」：E03 分组层级收缩与 E07 样本权重三口径接进 /api/research/evolution 与原演化页；离线多窗口样本外评估接进 /api/research/complete-run 与原交互工作台；配对漂移诊断接进智能中心 L2；逐策略判据接进天枢策略引擎分解页。未新增接口/请求/阈值/状态枚举/第二套引擎，未改正式权重、风险门、试验预算、预注册、历史冻结档或正式签收状态。

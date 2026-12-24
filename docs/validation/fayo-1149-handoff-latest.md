@@ -2,6 +2,14 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-74～77 四项真实业务增量（治理回执与只读展示）
+
+- 证据：[WB-74 风险中心治理只读回执](workbuddy-risk-center-governance-readout-20261224.json)、[WB-75 成本压力与同口径配对比较](workbuddy-research-records-cost-stress-readout-20261224.json)、[WB-76 三类描述性研究接进工作台](workbuddy-complete-workbench-descriptive-research-20261224.json)、[WB-77 attemptCoverage 治理回执](workbuddy-attempt-coverage-governance-readout-20261224.json)、[阶段性统一复验 UNIFIED-06](workbuddy-staged-uniform-recheck-20261224-05.json)。四项均把既有能力/回执接进原真实用户路径或原治理链，无独立函数/测试/文档式完成声明，未新增接口或第二套引擎。
+- 必要取舍：WB-74 放宽的是前端过严状态门（三态均属后端合法状态），其余 shape 断言逐字保留；源码 REASONS 实为 5 个白名单码而非侦察文案所称 6 个，按源码落实。WB-77 的 fayo-research-governance.js / intelligence-research.js 在 455 文件诊断闭包内，implementationFingerprint `541fb4a8…`→`5256ca6a…`，旧诊断复用按既有 fail-closed 需重跑（与 policyFiles 预注册失效不同），未改 intelligence-evolution.js 或任何 SEEDS。
+- 主代理统一复验：4 个新增测试 25/25、0 skipped；十五文件相邻组合与 HEAD `44658d5` 独立基线工作树同为 147/143/4（失败编号 131,142,143,144 逐条一致）；C37 86/62/24、C03 40/33/7 失败编号逐条一致；`npm run check` failures=[]、433 前端模块、`git diff --check=0`。条件跳过不计通过。
+- 下一批备料：recon-fusion-next2 候选2（public/assets/research-workbench.js 的 live-market 扁平回执 + research.html + market-judgment-summary.js）、候选3（public/nova/intelligence-view.mjs 的 industryHorizonReadout 前端回执）与 recon-risk-next2 候选C（public/nova/deep-research.js 深研风险生命周期），文件所有权互不重叠，尚未执行。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WorkBuddy WB-70～73 四项真实业务增量（研究能力接线与只读展示）
 
 - 证据：[WB-70 E03/E07 分组收缩与样本权重](workbuddy-evolution-group-shrinkage-readout-20261224.json)、[WB-71 多窗口样本外评估接进工作台](workbuddy-multi-window-workbench-consumer-20261224.json)、[WB-72 配对漂移接进智能中心 L2](workbuddy-governance-drift-readout-20261224.json)、[WB-73 逐策略判据接进天枢策略引擎分解页](workbuddy-strategy-dashboard-rules-readout-20261224.json)、[阶段性统一复验 UNIFIED-05](workbuddy-staged-uniform-recheck-20261224-04.json)。四项均把既有能力接进原真实用户路径或原研究入口，无独立函数/测试/文档式完成声明，未新增接口或第二套引擎。

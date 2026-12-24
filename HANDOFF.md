@@ -1,3 +1,23 @@
+## 2026-12-24 · WB-20261224-74 风险中心治理只读回执与深研渐进风险观察
+
+[验证证据](docs/validation/workbuddy-risk-center-governance-readout-20261224.json)。`public/assets/research-risk-center.js:19` 原形状门只放 `strategyDecay.status==='unknown'`，而 `research-governance-cache.js#strategyDecayFromProjection` 合法三态含 review-observed-unverified 与 stale-research；一旦治理投影有复核线索或过期，整页显示「读取失败：权限不足或证据不可用；风险未知。」且 content 长度 0，市场/持仓/新闻/研究代理/观察依据全部丢失。现放宽为三态白名单（其余 shape 断言逐字保留），并在「研究状态」后追加只读治理块：按源码 REASONS 5 个白名单码严格校验线索、estimate/verifiedDecay、证据时点、64hex 来源摘要、深研四级与 lifecycle 六态全未知，任一不符整块 unknown + 可核原因；stale 明示需重新读取。真实链路 /api/decision-center/research → cache.remember → research-risk-center → /api/research/risk-center → 原页面。红绿 6 项 2/4 → 6/0；相邻三文件 10/4 与 HEAD 一致；项目检查 failures=[]。C03、C37 与 1229 项五类均未改，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WB-20261224-75 成本压力敏感性与同口径配对比较接进研究档案页
+
+[验证证据](docs/validation/workbuddy-research-records-cost-stress-readout-20261224.json)。`workspaceView:252-255` 已返回 scorecard.stress（两组假设成本 sensitivity 重算）、pairedComparison 与 detectionSignalIntake，但 `research-records.js:444` 的 scorecard 分支只投影 groups/limitations。现新增 `costStressReadout` 在既有「策略前向成绩」之后只读展示，严格校验三个 bps、groups 形态、evaluationMode/specificationHash 64hex、时点不晚于 view.asOf、字段有限性；pairedComparison 的 unavailable 保留原「旧记录结构不完整，不能比较数值」，detectionSignalIntake 只做描述性列举。不重算成本口径、不与原 groups 共分母、不推断增益。红绿 9 项 2/7 → 9/0；相邻四文件 21/16/5 与 HEAD 失败编号逐条一致；项目检查 failures=[]。C03、C37 与 1229 项五类均未改，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WB-20261224-76 三类描述性研究接进完整工作台 stockDetail
+
+[验证证据](docs/validation/workbuddy-complete-workbench-descriptive-research-20261224.json)。`research-explanation-projection.js` 已把 volatilityResearch / sequenceResearch / publicFactorResearch 写进 candidates[].rationale，但 `public/assets/complete-workbench.js` 的 stockDetail 消费到 risks 即止。现在既有 risks 段之后追加三段只读投影，各自校验 status/seriesProjection/标志/字段类型/有限数值/时点（以 report.asOf 当日 23:59:59.999+08:00 为截点），任一不符整段「未知/未评估」+ 可核原因；不补零、不把估计值写成评分/训练/交易信号或前向标签，researchCalendarKnowledgeAvailableAt 只原文展示。未改 CLOSE_SEQUENCE_FIELDS 与 WB-71 渲染分支。红绿 5 项 1/4 → 5/0；5 文件组合 69/69、既有 4 文件与 HEAD 同为 64/64；项目检查 failures=[]。C03、C37 与 1229 项五类均未改，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WB-20261224-77 attemptCoverage 接进治理报告只读回执
+
+[验证证据](docs/validation/workbuddy-attempt-coverage-governance-readout-20261224.json)。`intelligence-research.js:1015` 已算出 report.factors.attemptCoverage，但 :1042 的 buildGovernance 不接收，治理回执与前端拿不到。现复用 WB-69 的 unknown 骨架新增 `factorAttemptCoverageReadout`，严格校验 mode/status/计数算术自洽/逐因子 coverage/唯一 factorId/三标志/未来 now，合法输出 descriptive-unverified 固定白名单；`intelligence-research.js:1042` 仅加一行透传，缓存投影合同与 hash(report) 结构不变。红绿 5 项 1/4 → 5/0；相邻 5 文件 HEAD 与修复版同为 54/54；项目检查 failures=[]。两生产文件在 455 文件诊断闭包内，implementationFingerprint `541fb4a8…`→`5256ca6a…`，旧诊断复用按既有 fail-closed 需重跑（与 policyFiles 预注册失效不同），未改 intelligence-evolution.js 或任何 SEEDS。C03、C37 与 1229 项五类均未改，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · 阶段性统一复验（WB-74～77 后，只读）
+
+[验证证据](docs/validation/workbuddy-staged-uniform-recheck-20261224-05.json)。4 个新增测试组合 25/25、0 skipped；十五文件相邻组合与 HEAD `44658d5` 独立基线同为 147/143/4（失败编号 131,142,143,144 逐条一致，均为既有 Windows 0700/0600/symlink/HTTP 夹具门）；C37 86/62/24 与 C03 40/33/7 失败编号逐条一致；`npm run check` failures=[]、433 前端模块、git diff --check=0。四个实现代理各自以 `git show HEAD` 覆盖做红→绿对照，无新增业务失败。完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍按总任务书留待适用阶段。C03、C37 与 1229 项五类均未改，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WB-20261224-70 E03 分组层级收缩与 E07 样本权重三口径接进原演化页
 
 [验证证据](docs/validation/workbuddy-evolution-group-shrinkage-readout-20261224.json)。`research-group-learning.js` 的 hierarchicalShrinkage / weightedEstimate 此前仅被测试调用；现于 `research-stage4-validation-review.js` 的 TASKS 增 E03/E07（原 9 项顺序不变）、复用既有 cohortInput 与 flags 合同新增两个只读 item，`evolution-view.js:354` 同步中文映射。E03 按组总计输出 grandRate/tau2/groups，E07 三口径并列且时间衰减为有上限的固定训练假设，缺档/身份不符/重复日/未来 knownAt 一律 unknown。真实链路 /api/research/evolution → runEvolutionDiagnostics → stage4Validation.items → 演化页「研究校验、缺失与共同样本对照」。另同步 `tests/stage4-validation-wiring-http.test.js` 与 `scripts/fayo-evolution-browser-check.js` 两处 9→11 项同序读回断言，消除本批引入的 Linux CI 回归。红绿 11 项 2/9 → 11/0；相邻 6 文件 23/22/1 与 HEAD 一致；项目检查 failures=[]。review 文件在 455 文件诊断闭包内，`implementationFingerprint` 变化使旧诊断复用按既有 fail-closed 需重跑（不同于 policyFiles 预注册失效），未改 intelligence-evolution.js 或任何 SEEDS。C03、C37 与 1229 项五类均未改，未合并、未部署、未实发、未交易、未新增费用。
