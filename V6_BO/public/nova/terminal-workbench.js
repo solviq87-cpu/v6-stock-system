@@ -546,6 +546,151 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
        h('p',{},'P50 '+publicationView.counts.p50Ms+' ms；P95 '+publicationView.counts.p95Ms+' ms')))]:[]),
      ...publicationNotes
     ];
+    // Strict read-only gate for the bounded original-trace timing populations
+    // and the same-stage diagnostic groups. Mirrors projectTimingBreakdown and
+    // projectRuntimeIssues: label alone is never a latency, delivery or root
+    // cause certificate; counts, arithmetic, stage reconciliation, percentiles
+    // and group classification are checked together before anything is shown.
+    const timingScope='bounded-original-trace-timing',
+     timingStatuses=['not-observed','invalid-evidence','observed'],
+     timingTop=['scope','status','hooks','endToEndCertified','receiverDeliveryCertified'],
+     timingRowKeys=['stage','elapsedSpan','sumOfActualCalls'],
+     timingValueKeys=['samples','timedSamples','p50Ms','p95Ms'],
+     timingOutcomes=['completed','failed','blocked','unknown','skipped'],
+     issueScope='bounded-original-trace-observations',
+     issueStatuses=['not-observed','invalid-evidence','observed','no-classified-issues-in-retained-window'],
+     issueTop=['scope','status','groups','grouping','rootCauseCertified','currentFaultCertified',
+      'recoveryAuthorized','deliveryCertified','canTrade','canNotify'],
+     issueFlags=['rootCauseCertified','currentFaultCertified','recoveryAuthorized','deliveryCertified','canTrade','canNotify'],
+     issueRowKeys=['stage','outcome','reasonCode','observations','firstObservedAt','lastObservedAt',
+      'unknownTimeCount','severity','affectedStage','nextAction','rootCauseStatus'],
+     issueRules={
+      SOURCE_UNAVAILABLE:{outcomes:['blocked','failed','unknown'],severity:'warning',nextAction:'核查原供应商和采集回执；原因未证实时保持未知'},
+      STAGE_FAILED:{outcomes:['failed','blocked'],severity:'error',nextAction:'核查原任务的授权诊断及失败回执'},
+      QUEUE_FULL:{outcomes:['blocked','failed','skipped'],severity:'warning',nextAction:'核查原队列容量与排队时间，不重复提交'},
+      ALREADY_RUNNING:{outcomes:['skipped'],severity:'info',nextAction:'原并发保护已触发；核对运行任务，不强制重启'},
+      AUTOMATIC_QUOTE_NOT_CURRENT:{outcomes:['blocked','skipped'],severity:'warning',nextAction:'等待通过原报价时点及来源门禁的证据'},
+      DELIVERY_UNKNOWN:{outcomes:['unknown'],severity:'warning',nextAction:'核对实际接收回执；不把受理当送达或改发公共通道'},
+      DELIVERY_FAILED:{outcomes:['failed'],severity:'error',nextAction:'核对原私密通知失败回执'},
+      DELIVERY_RETRY:{outcomes:['failed'],severity:'warning',nextAction:'核对原有界重试；不再发起第二套重试'},
+      UNCLASSIFIED_FAILURE:{outcomes:['failed'],severity:'error',nextAction:'原因待核实，核对原始失败回执'},
+      UNCLASSIFIED_OUTCOME:{outcomes:['unknown'],severity:'warning',nextAction:'结果待核实，核对原始回执'}
+     },
+     timingCount=v=>Number.isSafeInteger(v)&&v>=0&&v<=1024,
+     timingMs=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=8e15,
+     timingIssueTime=v=>Number.isSafeInteger(v)&&v>0&&v<=8e15,
+     exactKeys=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&
+      Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k)),
+     timingValue=value=>{
+      if(!exactKeys(value,timingValueKeys)||!timingCount(value.samples)||!timingCount(value.timedSamples)||
+         value.timedSamples>value.samples)return null;
+      if(value.timedSamples===0?value.p50Ms!==null||value.p95Ms!==null:
+         !timingMs(value.p50Ms)||!timingMs(value.p95Ms)||value.p50Ms>value.p95Ms)return null;
+      return {samples:value.samples,timedSamples:value.timedSamples,p50Ms:value.p50Ms,p95Ms:value.p95Ms};
+     };
+    const timingDetailGate=(raw,shownHooks,shownTrace)=>{
+     const reject=reason=>({reason});
+     if(!exactKeys(raw,timingTop)||raw.scope!==timingScope||!timingStatuses.includes(raw.status)||
+        !Array.isArray(raw.hooks)||raw.hooks.length>1024||
+        raw.endToEndCertified!==false||raw.receiverDeliveryCertified!==false)
+      return reject('范围、状态枚举、字段白名单或认证标志不符');
+     if(shownTrace?.scope!=='this-process-observed-stages'||!Array.isArray(shownTrace.hooks)||
+        shownTrace.hooks.length>1024||shownHooks.length!==shownTrace.hooks.length)
+      return reject('逐阶段链路长度不符');
+     const source=new Map();
+     for(const hook of shownTrace.hooks){
+      if(!hook||typeof hook!=='object'||Array.isArray(hook)||typeof hook.stage!=='string'||source.has(hook.stage)||
+         !timingCount(hook.samples)||!timingCount(hook.timedSamples)||hook.timedSamples>hook.samples||
+         timingOutcomes.some(k=>!timingCount(hook[k]))||
+         timingOutcomes.reduce((n,k)=>n+hook[k],0)!==hook.samples||
+         hook.status!==(hook.samples?'observed':'not-observed'))return reject('原链路阶段计数不符');
+      source.set(hook.stage,hook);
+     }
+     if(raw.status!=='observed'){
+      if(raw.hooks.length)return reject('不可用计时回执夹带逐阶段行');
+      return {status:raw.status,rows:[],samples:0,source};
+     }
+     const byStage=new Map(),rows=[];let samples=0;
+     for(const row of raw.hooks){
+      if(!exactKeys(row,timingRowKeys)||typeof row.stage!=='string'||byStage.has(row.stage)||!source.has(row.stage))
+       return reject('逐阶段字段或阶段不符');
+      const elapsedSpan=timingValue(row.elapsedSpan),sumOfActualCalls=timingValue(row.sumOfActualCalls);
+      if(!elapsedSpan||!sumOfActualCalls)return reject('计时样本或百分位不符');
+      byStage.set(row.stage,{elapsedSpan,sumOfActualCalls});
+     }
+     if(byStage.size!==shownHooks.length)return reject('逐阶段对账缺行');
+     for(const hook of shownHooks){
+      const original=source.get(hook.stage),row=byStage.get(hook.stage);
+      if(!original||!row||original.samples!==hook.samples||original.timedSamples!==hook.timedSamples||
+         timingOutcomes.some(k=>original[k]!==hook[k])||
+         row.elapsedSpan.samples+row.sumOfActualCalls.samples!==hook.samples||
+         row.elapsedSpan.timedSamples+row.sumOfActualCalls.timedSamples!==hook.timedSamples)
+       return reject('同源算术或逐阶段对账不符');
+      samples+=hook.samples;
+      rows.push({stage:hook.stage,elapsedSpan:row.elapsedSpan,sumOfActualCalls:row.sumOfActualCalls});
+     }
+     if(!timingCount(samples)||samples>1024||raw.status!==(samples?'observed':'not-observed')||
+        Object.hasOwn(shownTrace,'observedSpanCount')&&shownTrace.observedSpanCount!==samples)
+      return reject('保留观察跨度合计不符');
+     return {status:'observed',rows,samples,source};
+    };
+    const issueGroupsGate=(issues,source,samples,asOf)=>{
+     const reject=reason=>({reason});
+     if(!exactKeys(issues,issueTop)||issues.scope!==issueScope||
+        issues.grouping!=='same-stage-outcome-and-code-only'||!issueStatuses.includes(issues.status)||
+        !Array.isArray(issues.groups)||issues.groups.length>1024||
+        issueFlags.some(k=>issues[k]!==false)||!timingIssueTime(asOf)||
+        !samples&&issues.groups.length)
+      return reject('问题分组范围、字段白名单或认证标志不符');
+     const seen=new Set(),used=new Map(),groups=[];
+     for(const row of issues.groups){
+      const rule=Object.hasOwn(issueRules,row?.reasonCode)?issueRules[row.reasonCode]:null;
+      if(!exactKeys(row,issueRowKeys)||!rule||!source.has(row.stage)||
+         !rule.outcomes.includes(row.outcome)||!timingCount(row.observations)||row.observations<1||
+         !timingCount(row.unknownTimeCount)||row.unknownTimeCount>row.observations||
+         row.severity!==rule.severity||row.nextAction!==rule.nextAction||
+         row.affectedStage!==row.stage||row.rootCauseStatus!=='unverified')
+       return reject('问题分组逐项字段或分类规则不符');
+      const key=JSON.stringify([row.stage,row.outcome,row.reasonCode]),bucket=JSON.stringify([row.stage,row.outcome]);
+      const available=source.get(row.stage)[row.outcome],n=row.observations,unknown=row.unknownTimeCount;
+      if(seen.has(key)||(used.get(bucket)||0)+n>available)return reject('问题分组重复或观察数越界');
+      const first=row.firstObservedAt,last=row.lastObservedAt;
+      if(unknown===n?(first!==null||last!==null):(!timingIssueTime(first)||!timingIssueTime(last)||
+         first>last||last>asOf||n-unknown===1&&first!==last))return reject('问题分组时点不符');
+      seen.add(key);used.set(bucket,(used.get(bucket)||0)+n);
+      groups.push({stage:row.stage,outcome:row.outcome,reasonCode:row.reasonCode,observations:n,
+       firstObservedAt:first,lastObservedAt:last,unknownTimeCount:unknown,severity:row.severity,nextAction:row.nextAction});
+     }
+     for(const [stage,hook] of source)for(const outcome of ['failed','unknown'])
+      if((used.get(JSON.stringify([stage,outcome]))||0)!==hook[outcome])return reject('失败／未知结果未被完整分类');
+     const derived=groups.length?'observed':samples?'no-classified-issues-in-retained-window':'not-observed';
+     if(issues.status!==derived)return reject('问题分组汇总状态与逐项回执不符');
+     return {status:issues.status,groups};
+    };
+    const timingView=timingDetailGate(trace?.timingBreakdown,hooks,trace),
+     issueView=timingView.reason?timingView:issueGroupsGate(trace?.diagnosticIssues,timingView.source,timingView.samples,result?.asOf),
+     timingRows=timingView.rows||[],timingMsText=v=>Number.isFinite(v)?v+' ms':'未知';
+    const timingNotes=[h('p',{class:'fy-muted'},'仅本进程有界的原始链路计时人群：阶段跨度与同批实际调用耗时分列，不推断端到端耗时或接收端送达'),
+     h('p',{class:'fy-muted'},'问题分组只按同阶段、同结果、同原因码；根因与当前故障未认证，不授权恢复'),
+     h('p',{class:'fy-muted'},'不构成交易或通知依据')];
+    const timingDetailBlock=issueView.reason?[
+     h('h6',{},'原始链路计时拆分与问题分组'),h('p',{class:'fy-muted'},'未知 · 可核原因：'+issueView.reason),...timingNotes
+    ]:[
+     h('h6',{},'原始链路计时拆分 · '+timingView.status),
+     ...(timingRows.length?[h('ul',{class:'fy-evidence-list','data-system-timing-breakdown':true},
+      ...timingRows.filter(row=>row.elapsedSpan.samples||row.sumOfActualCalls.samples).map(row=>h('li',{},
+       h('strong',{},(hookLabels[row.stage]||row.stage)+' · 阶段跨度'),
+       h('small',{},'样本 '+row.elapsedSpan.samples+'；计时样本 '+row.elapsedSpan.timedSamples+
+        '；P50 '+timingMsText(row.elapsedSpan.p50Ms)+'；P95 '+timingMsText(row.elapsedSpan.p95Ms)),
+       h('p',{},'同批实际调用合计 样本 '+row.sumOfActualCalls.samples+'；计时样本 '+row.sumOfActualCalls.timedSamples+
+        '；P50 '+timingMsText(row.sumOfActualCalls.p50Ms)+'；P95 '+timingMsText(row.sumOfActualCalls.p95Ms)))))]:[]),
+     ...(issueView.groups.length?[h('ul',{class:'fy-evidence-list','data-system-diagnostic-issues':true},
+      ...issueView.groups.map(row=>h('li',{},
+       h('strong',{},(hookLabels[row.stage]||row.stage)+' · '+row.outcome+' · '+row.reasonCode),
+       h('small',{},'观察 '+row.observations+'；时点未知 '+row.unknownTimeCount+'；严重度 '+row.severity),
+       h('p',{},'首次 '+dateTime(row.firstObservedAt)+'；最后 '+dateTime(row.lastObservedAt)+'；'+row.nextAction))))]:[]),
+     ...timingNotes
+    ];
     updateReadout(readinessBody,...(rows.length?[
      h('p',{class:'fy-muted'},'本项运行回执不等于数据授权、策略有效或交易许可。'),
      ...(check?[h('h4',{},'八组运行回执自检 · '+(checkLabels[check.status]||'待核验')),
@@ -561,7 +706,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
       h('p',{class:'fy-muted'},'运行中 '+(trace.active??'未知')+'；容量丢弃 '+(trace.dropped??'未知')+'；旧记录淘汰 '+(trace.evicted??'未知')),
       h('ul',{class:'fy-evidence-list'},...hooks.map(row=>h('li',{},h('strong',{},hookLabels[row.stage]+' · '+(row.status==='observed'?'已观察':'待观察')),
        h('small',{},'样本 '+row.samples+'；完成 '+row.completed+'；失败 '+row.failed+'；拦截 '+row.blocked+'；未知 '+row.unknown+'；跳过 '+row.skipped),
-       h('p',{},'计时样本 '+row.timedSamples+'；P50 '+(Number.isFinite(row.p50Ms)?row.p50Ms+' ms':'未知')+'；P95 '+(Number.isFinite(row.p95Ms)?row.p95Ms+' ms':'未知')))))]:[]),...publicationBlock,...scheduleBlock);
+       h('p',{},'计时样本 '+row.timedSamples+'；P50 '+(Number.isFinite(row.p50Ms)?row.p50Ms+' ms':'未知')+'；P95 '+(Number.isFinite(row.p95Ms)?row.p95Ms+' ms':'未知')))))]:[]),...timingDetailBlock,...publicationBlock,...scheduleBlock);
    };
    ctx.onState?.(paintReadiness);ctx.signal?.addEventListener('abort',paintReadiness,{once:true});paintReadiness();
    const body=h('div',{'aria-live':'polite'}),research=section('分环境战法绩效','多头、震荡和空头下的成熟样本',body);
