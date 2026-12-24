@@ -23,7 +23,13 @@ const {exactLimitPrices,isLimitUp,isLimitDown,priceToTickCents}=require(path.joi
 const {diagnosticImplementationManifest,SEEDS}=require(path.join(ROOT,'src/core/evolution-diagnostic-version.js'));
 const {buildSignalRuleSourceManifest}=require(path.join(ROOT,'src/core/signal-rule-manifest.js'));
 const SOURCE=fs.readFileSync(path.join(ROOT,'src/core/history-session-inventory.js'),'utf8');
-const HEAD_SOURCE=execFileSync('git',['show','HEAD:V6_BO/src/core/history-session-inventory.js'],{cwd:REPO,encoding:'utf8'});
+// WB-115 C pre-batch baseline: a moving `git show HEAD` baseline already
+// contains this batch's three-line change once it is committed, which would
+// make the exact-diff and "differs from baseline" gates silently vacuous.
+// Pinning the immutable pre-batch SHA keeps both gates meaningful in every
+// HEAD state without relaxing any assertion.
+const PRE_BATCH_HEAD='47f7ef079682fb5494a70ee4e1a61821e15c4852';
+const HEAD_SOURCE=execFileSync('git',['show',PRE_BATCH_HEAD+':V6_BO/src/core/history-session-inventory.js'],{cwd:REPO,encoding:'utf8'});
 const FINGERPRINT='8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4';
 const KEYS=['up','down','broken','observedStreak','leftCensored','regime','status'];
 const REGIME='main-board-2026-10pct-including-risk-warning';
@@ -161,7 +167,7 @@ test('5·镜像与禁改门：V6_WEB/HEAD 逐字一致、涨跌停规则模块�
  for(const pair of [['V6_BO/src/strategy/historical-session.js','V6_WEB/src/vendor/historical-session.js'],
   ['V6_BO/src/core/historical-execution-price-basis.js','V6_WEB/src/core/historical-execution-price-basis.js']])
   assert.deepEqual(fs.readFileSync(path.join(REPO,pair[0])),fs.readFileSync(path.join(REPO,pair[1])),pair[0]);
- // Only one production file is allowed to differ from HEAD in this batch.
+ // Only one production file is allowed to differ from the pinned pre-batch baseline.
  assert.notEqual(hash(fs.readFileSync(path.join(ROOT,'src/core/history-session-inventory.js'))),hash(HEAD_SOURCE));
 });
 
