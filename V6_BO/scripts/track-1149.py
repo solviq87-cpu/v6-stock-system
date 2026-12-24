@@ -7397,6 +7397,27 @@ def build():
         if entry['id'] in ('UI12','C25','STATE06','STATE08'):
             entry.update(channelInterruptionProof=file217_channel)
             entry['basis']+=' 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。'
+    decline_file219,decline219=receipt('decline219')
+    down219=decline219['downside']
+    require(decline219['historicalOnly'] and not decline219['live'] and decline219['sourceSha256']==exposure['sourceSha256']
+            and decline219['snapshot']==dec210['snapshot'] and down219['declines']==1930
+            and [(v['width'],v['role'],v['pages'],v['matched']) for v in decline219['views']]==[(1440,'edit',7,330),(390,'view',7,330)]
+            and decline219['views'][0]['lines']==decline219['views'][1]['lines']
+            and '4404/5574' in decline219['views'][0]['lines'][0] and '1930/2652' in decline219['views'][0]['lines'][0]
+            and len(down219['rules'])==len(decline219['coverage'])==6
+            and all(c==dict(dec210['rules'][str(i)],id=i) and sum(v.values())==1930
+                    and all(0<=v[k]<=c[k] for k in ('hits','misses','unknown'))
+                    for i,(v,c) in enumerate(zip(down219['rules'],decline219['coverage']),1)),
+            '两宽七页下跌样本及三态分母与同一快照独立核算不一致')
+    for entry in result:
+        if entry['id'] in ('11.a','11.b'):
+            entry.update(declineExpandedProof=decline_file219,rank210Proof=rank_file210)
+        if entry['id']=='11.a':
+            entry.update(basis='12月22日下跌4404/5574，扩大历史复算下跌1930/2652。两宽原页面与六条件分母一致。',
+                         remainingCondition='原名册仍有8只缺有效报价。缺同范围盘中恐慌扩散、抛售时序及策略退化依据。')
+        if entry['id']=='11.b':
+            entry.update(basis='历史双宽各7页330只命中代码与涨跌逐一核对。六条件逐项区分无样本、真零与未判定。',
+                         remainingCondition='需事前真实入选和同股同期限过滤前后对照，不能用当日下跌比例判错选。')
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {

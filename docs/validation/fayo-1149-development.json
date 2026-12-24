@@ -1265,20 +1265,26 @@
       "id": "11.a",
       "signed": false,
       "state": 4,
-      "basis": "12 月 22 日实收有效报价 5574/5582，下跌 4404。双宽对照参与复算 233 只中下跌 151 只。未覆盖全市场，恐慌抛售及策略集体退化仍待证。",
+      "basis": "12月22日下跌4404/5574，扩大历史复算下跌1930/2652。两宽原页面与六条件分母一致。",
       "distributionProof": [
         "fayo-1149-decline-entry.json",
         "fayo-1149-receipt-distribution.json"
       ],
       "limitFlagProof": "fayo-1149-limit-flags.json",
-      "declineProof": "fayo-1149-close-declines.json"
+      "declineProof": "fayo-1149-close-declines.json",
+      "declineExpandedProof": "fayo-1149-decline219.json",
+      "rank210Proof": "fayo-1149-rank210.json",
+      "remainingCondition": "原名册仍有8只缺有效报价。缺同范围盘中恐慌扩散、抛售时序及策略退化依据。"
     },
     {
       "id": "11.b",
       "signed": false,
       "state": 4,
-      "basis": "六条件按命中、未命中、未判定分列当日下跌占比，双宽逐只核 33 只命中股。须另补事前入选、过滤对照与同期限结果，不能用当日占比判错选。",
-      "declineProof": "fayo-1149-close-declines.json"
+      "basis": "历史双宽各7页330只命中代码与涨跌逐一核对。六条件逐项区分无样本、真零与未判定。",
+      "declineProof": "fayo-1149-close-declines.json",
+      "declineExpandedProof": "fayo-1149-decline219.json",
+      "rank210Proof": "fayo-1149-rank210.json",
+      "remainingCondition": "需事前真实入选和同股同期限过滤前后对照，不能用当日下跌比例判错选。"
     },
     {
       "id": "12.a",
