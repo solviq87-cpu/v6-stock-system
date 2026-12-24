@@ -1,0 +1,143 @@
+{
+  "id": "WB-20261225-112",
+  "batch": "WB-112",
+  "title": "运行验收回执 distinctions 六项与 missingCostEvidence 四类逐项只读明细接入深度研究页「版本与运行」",
+  "head": "cd7751090e8a3344eba55b50e156fba23448cd6e",
+  "root": "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO",
+  "date": "2026-12-25",
+  "rootCause": {
+    "summary": "同一次 /api/research/deep/acceptance 回执中，observation 已含 distinctions 六项、maintenanceWorkload.missingCostEvidence 四项、journalStorage / responseObjective / maintenanceWorkload 三处 scope 与固定标志位、criteriaHash、excludedDayEvidence / isolatedOrUnverifiedDays / missingTradingDays，但这些键在 public/ 全树零字面消费者；版本与运行页只列 observedTradingDays、completeObservationDays、stages、days/versionSegments/criteria 与 renderTaskDeliveryStatus，缺严格形状门与逐项明细。",
+    "producer": [
+      "V6_BO/src/core/runtime-acceptance.js:555-558 journalStorage（scope/listedDays/verifiedDays/knownBytes/totalBytes/days/maxDayBytes/maxDays/atomicSnapshot/wholeDatabaseCertified/growthCertified）",
+      "V6_BO/src/core/runtime-acceptance.js:603-612 responseObjective（scope/status/comparableDays/configuredCollectionP95Ms/worstObservedDailyP95Ms/logicalCpus/expectedSymbols/minAvailableBytes/proposedReviewTargetMs/proposalMethod/四个固定 false 标志）",
+      "V6_BO/src/core/runtime-acceptance.js:617-623 maintenanceWorkload（timingCoverage 三枚举、costMinor/currency 为 null、monetaryCostEvidence:'unknown'、missingCostEvidence 四项、totalCpuTimeCertified/totalMaintenanceCostCertified 为 false）",
+      "V6_BO/src/core/runtime-acceptance.js:626-635 report() 挂 criteriaHash:profileHash、journalStorage/responseObjective/maintenanceWorkload、distinctions 六项与 limitations",
+      "V6_BO/src/core/runtime-acceptance.js:632-633 missingTradingDays / isolatedOrUnverifiedDays / excludedDayEvidence"
+    ],
+    "frontendGap": [
+      "V6_BO/public/nova/deep-research.js:479-489(HEAD) load() 读取 /api/research/deep/acceptance，:488 回复合同断言 release.status 与 observation.stages",
+      "V6_BO/public/nova/deep-research.js:404-414(HEAD) acceptance 分支仅 facts/table/renderRuntimeObservationCoverage/renderTaskDeliveryStatus/逐日缺口 details/导出按钮",
+      "V6_BO/public/nova/deep-research.js:172-215(HEAD) countValue / observationCounts 严格门风格仅用于逐日持仓覆盖",
+      "distinctions / missingCostEvidence / journalStorage / responseObjective / criteriaHash / excludedDayEvidence / isolatedOrUnverifiedDays / missingTradingDays 在 public/ 零字面消费者"
+    ]
+  },
+  "realConsumerChain": [
+    "V6_BO/src/core/runtime-acceptance.js:633 report() 产出 distinctions 与 maintenanceWorkload 等原形状",
+    "V6_BO/server.js:15363 runtimeAcceptance() 惰性创建；:29928-29929 readAcceptance -> {release, observation: runtimeAcceptance().report(), tasks}",
+    "V6_BO/src/server/deep-research-http.js:29-32 GET /api/research/deep/acceptance 原只读路由，零新增端点",
+    "V6_BO/public/nova/deep-research.js:477-505(修复后 :591-619) load() 原合同断言逐字未动；choose='acceptance' 时 acceptance=r",
+    "V6_BO/public/nova/deep-research.js:517-529(修复后) draw() 原六段渲染顺序未动，:528 纯追加 output.append(acceptanceReadoutBlock(observation))",
+    "V6_BO/public/nova/deep-research.js:217-330(修复后) acceptanceReadoutReason 严格门纯函数 + acceptanceReadoutBlock 只读 dl/dt/dd 与 table 明细"
+  ],
+  "changes": [
+    {
+      "path": "V6_BO/public/nova/deep-research.js",
+      "lines": "217-330, 528",
+      "change": "114 insertions / 0 deletions（纯追加）：新增 10 个冻结常量、acceptanceReadoutReason(observation) 严格门纯函数、acceptanceFacts/acceptanceReadoutBlock(observation) 只读明细块；:528 在既有导出按钮之后追加一次 output.append。:488 回复合同断言、既有调用与渲染顺序逐字未动。",
+      "insertions": 114,
+      "deletions": 0
+    },
+    {
+      "path": "V6_BO/tests/deep-research-acceptance-readout.test.mjs",
+      "lines": "1-332",
+      "change": "新增 332 行 / 8 个 test；显式 ROOT=path.resolve(fileURLToPath(new URL('../',import.meta.url)))；真实 createRuntimeAcceptance().report() 夹具（不存在的私有根，只读取不写入）；真实 renderDeepResearch acceptance 页渲染；61 个严格门负例；源码门、指纹/四名单冻结。",
+      "insertions": 332,
+      "deletions": 0
+    },
+    {
+      "path": "V6_BO/tests/runtime-acceptance-view.test.mjs",
+      "lines": "3, 137-144",
+      "change": "最小同步：:3 导入追加 acceptanceReadoutReason / acceptanceReadoutBlock 两个新导出；文件末尾追加 1 个精确断言 test（9 insertions / 1 deletion）。既有 :19、:25-45 等 17 个计数/顺序/文案断言逐字未动，无放宽门。",
+      "insertions": 9,
+      "deletions": 1
+    },
+    {
+      "path": "V6_BO/docs/validation/workbuddy-deep-research-acceptance-readout-20261225.json",
+      "change": "新增证据 JSON"
+    }
+  ],
+  "contractGate": {
+    "name": "acceptanceReadoutReason(observation) / acceptanceReadoutBlock(observation)",
+    "shapeReplication": "逐项复刻 src/core/runtime-acceptance.js:555-635 的准确键名与枚举：distinctions 六键六值（warning:'observation only'、queued:'not delivery'、delivered:'receipt required'、intent:'not an order'、submittedOrder:'not a fill'、confirmedFill:'original execution evidence only'）；missingCostEvidence 四项定序（electricity-meter-and-tariff、hosting-invoices、authorized-data-invoices、operator-time-and-rate）；三处 scope；timingCoverage 三枚举；responseObjective 三 status；proposalMethod 原文；14/11/14 键精确白名单；criteriaHash /^[a-f0-9]{64}$/。",
+    "strictChecks": [
+      "精确键集（多余键/缺键一律拒绝）与非负安全整数、有限非负数或 null 的类型门",
+      "journalStorage：verifiedDays<=listedDays、days.length===listedDays、逐行 {day,bytes} 与合法日期、knownBytes===Σbytes、verifiedDays===已核验行数、totalBytes 仅当全量核验且等于 knownBytes、三个 false 标志",
+      "maintenanceWorkload：missingTimingSamples===attemptSamples-timedSamples、timedSamples<=attemptSamples、verifiedJournalBytes===journalStorage.totalBytes、totalRecordedCollectionWallMs 与计时自洽、timingCoverage 三态与 attemptSamples/timedSamples/totalRecordedCollectionWallMs 一致、monetaryCostEvidence==='unknown'、costMinor/currency===null、两个 false 标志",
+      "responseObjective：pending/remediation-required/ready-for-target-review 与 comparableDays 0/5、worstObservedDailyP95Ms、configuredCollectionP95Ms、proposedReviewTargetMs 的 1.25 倍向上取整 100ms 上限算术一致；四个 false 标志",
+      "isolatedOrUnverifiedDays / missingTradingDays 合法日期数组；excludedDayEvidence 与 isolatedOrUnverifiedDays 等长且逐行 day 对应"
+    ],
+    "reasonCodes": ["acceptance-readout-missing", "acceptance-criteria-hash-invalid", "acceptance-distinctions-invalid", "acceptance-journal-storage-invalid", "acceptance-maintenance-workload-invalid", "acceptance-missing-cost-evidence-invalid", "acceptance-response-objective-invalid", "acceptance-isolated-days-invalid", "acceptance-excluded-day-evidence-invalid", "acceptance-missing-trading-days-invalid"],
+    "unknownBehavior": "任一不符整段显示「未知 · <可核原因>」，无 dl/dt/dd、无 table、无任何数字，不补零、不拼接其他样本、不伪造验收通过；固定边界说明仍展示。",
+    "forbidden": "monetaryCostEvidence:'unknown' 与 totalCpuTimeCertified:false 等只原样列示；禁止费用/CPU/验收通过/健康/送达结论，不写完成率或验收结论；不新增端点、请求、定时器、控件、写入、第二套引擎或新卡片。"
+  },
+  "existingAssertionSync": {
+    "conclusion": "逐行核对 tests/runtime-acceptance-view.test.mjs:3、:19、:25-45、:63-135 的计数/顺序/文案断言，均针对独立导出函数（renderRuntimeObservationCoverage / renderBackgroundArchive / renderTaskDeliveryStatus / summarizeTaskDelivery），不受新明细影响，无需放宽或改写；仅 :3 导入名新增两个导出与文件末尾追加 1 个精确断言（真实测试合同变更）。",
+    "syncedLines": ["V6_BO/tests/runtime-acceptance-view.test.mjs:3", "V6_BO/tests/runtime-acceptance-view.test.mjs:137-144"],
+    "unchangedFiles": [
+      "V6_BO/tests/deep-research-http.test.js",
+      "V6_BO/tests/runtime-acceptance.test.js",
+      "V6_BO/tests/runtime-acceptance-quality-boundaries.test.js"
+    ],
+    "unchangedReason": "三份既有测试断言后端 report()/HTTP 形状与边界，本批未改生产者与端点，故零同步。",
+    "loadReplyContract": "V6_BO/public/nova/deep-research.js:602(修复后) if(!r?.release?.status||!Array.isArray(r.observation?.stages))throw Error('运行记录与请求不一致'); 逐字保留"
+  },
+  "redGreen": {
+    "method": "git -C <repo> show HEAD:V6_BO/public/nova/deep-research.js > <绝对生产路径> 覆盖生产文件；修复版备份/恢复一律绝对路径 C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/wb112-deep-research-fixed.js；恢复后 cmp 逐字一致。",
+    "red": {
+      "production": "HEAD 原版（无 WB-112 明细与严格门）",
+      "newTestSingle": "tests/deep-research-acceptance-readout.test.mjs：8 tests / 1 pass / 7 fail（7 个失败均为 WB-112 需要提供独立可测的严格回执门纯函数、真实渲染顺序、源码门与形状复刻；WB112-08 指纹冻结在 HEAD 亦通过）",
+      "withSyncedExisting": "tests/deep-research-acceptance-readout.test.mjs + tests/runtime-acceptance-view.test.mjs：9 tests / 1 pass / 8 fail，且第二份文件报 does not provide an export named 'acceptanceReadoutBlock' 链接错误",
+      "ownedCombinationBaseline": "70 tests / 23 pass / 47 fail（与修复版同组合失败编号完全一致）"
+    },
+    "green": {
+      "production": "修复版（cmp 与备份逐字一致，git diff 114 insertions / 0 deletions）",
+      "newTestSingle": "8 tests / 8 pass / 0 fail",
+      "withSyncedExisting": "26 tests / 26 pass / 0 fail",
+      "ownedCombination": "71 tests / 24 pass / 47 fail（47 个失败为 Windows 既有登记环境失败，非本批引入）"
+    },
+    "numbers": "红 1 pass / 7 fail → 绿 8 pass / 0 fail（新测试单文件）；含同步既有测试 1/8 → 26/0；所有权组合 23/47 → 24/47，失败编号不变。"
+  },
+  "adjacentCombination": {
+    "A": {
+      "files": ["tests/runtime-acceptance-view.test.mjs", "tests/deep-research-risk-lifecycle-readout.test.mjs", "tests/deep-research-shrinkage-readout.test.mjs", "tests/fayo-r-macro-temporal-context.test.js", "tests/research-relationship-logic.test.mjs", "tests/deep-research-acceptance-readout.test.mjs"],
+      "result": "51 tests / 51 pass / 0 fail（含 VM 前缀源码消费者 fayo-r-macro-temporal-context.test.js，新增顶层常量/函数定义未影响其 prefix 求值）"
+    },
+    "B": {
+      "files": ["tests/deep-research-evidence-integrity.test.js", "tests/deep-research-evidence.test.js", "tests/deep-research-workspace.test.js"],
+      "result": "53 tests / 46 pass / 7 fail",
+      "failedNumbers": [22, 23, 41, 42, 43, 44, 50],
+      "baseline": "HEAD 生产文件下同一组合同为 53 / 46 / 7，属既有登记失败"
+    },
+    "ownedFailureNumbers": [1, 2, 3, 5, 8, 9, 10, 11, 12, 13, 14, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70],
+    "classification": "既有登记 Windows 环境边界：账户锁需要可用的系统 util-linux flock 工具（39 例）、研究目录须为0700（6 例）、acceptance-private-permissions-required（6 例）及同源断言；HEAD 基线失败数完全相同，非本批代码引入，未跑全量回归。"
+  },
+  "projectChecks": {
+    "npmRunCheck": "cd V6_BO && npm run check → ok:true, failures:[]，exit 0（node --check server.js / src/server/bootstrap.js / src/core/strategy-engine.js / public/assets/app.js、scripts/check-fayo.js、scripts/audit-fayo-integration-gates.js）",
+    "gitDiffCheck": "git diff --check → exit 0，无空白错误",
+    "syntax": "node --check public/nova/deep-research.js（CJS 语法检查）与 node --input-type=module --check 均通过；node --test 新测试文件与既有组合可正常 ESM 加载",
+    "noFullTests": "未跑 npm test / 全量回归，未安装依赖，未 git add/commit/push"
+  },
+  "fingerprintAndLists": {
+    "method": "独立 node 实测 diagnosticImplementationManifest({root:ROOT}) 与 buildSignalRuleSourceManifest(ROOT)，ROOT 为显式绝对路径 V6_BO 根，不使用 cwd 相对假设",
+    "diagnosticFiles": 456,
+    "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4",
+    "seeds": 26,
+    "policyFiles": 16,
+    "researchWorkspaceFiles": 24,
+    "signalRuleManifestFiles": 25,
+    "buildSignalRuleSourceManifest": {"status": "complete", "files": 25, "allKnown": true},
+    "touchesDeepResearch": false,
+    "conclusion": "零指纹/名单代价：诊断闭包 456 文件与四份名单、signal-rule-manifest 25 文件/complete 全部不变，public/nova/deep-research.js 不在闭包或名单内。"
+  },
+  "boundary": {
+    "readOnly": "仅同一份原回执的只读投影；未认证费用、CPU 总时长、健康或送达结论；不写完成率或验收结论；未知块不补零。",
+    "noNewInfrastructure": "零新增端点/请求/定时器/控件/第二套引擎/新卡片；real renderDeepResearch 仍只有 1 次 /api/research/deep/acceptance 读取；纯门与真实渲染链输出一致。",
+    "ownedFilesOnly": "只改 V6_BO/public/nova/deep-research.js、V6_BO/tests/runtime-acceptance-view.test.mjs，新增 V6_BO/tests/deep-research-acceptance-readout.test.mjs 与本证据 JSON；同批其它代理的 public/nova/research.js、public/nova/intelligence-view.mjs 及各自测试/证据未触碰。",
+    "gitState": "未 git add / commit / push；工作树含同批其它代理在途改动。"
+  },
+  "unfinished": [
+    "未提交（按任务要求不 git add/commit/push）。",
+    "47 个所有权组合失败与 7 个相邻组合 B 失败均为 Windows 既有登记环境失败（util-linux flock / 0700 权限模型 / private permissions），需在 Linux CI 复核；本批未做环境修复。",
+    "未跑全量回归（npm test），仅跑针对性测试与 npm run check。"
+  ]
+}
