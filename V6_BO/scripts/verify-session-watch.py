@@ -44,8 +44,6 @@ def verify(browser,base,password,root):
         assert trace['calls']==['POST','GET'] and trace['saved'] is True,trace
         assert '请勿重复' in trace['duplicate'] and '会话已失效' in trace['expired']
         # The original page was already mounted before the external module wrote.
-        page.reload(wait_until="domcontentloaded")
-        expect(page.locator("#identityName")).to_contain_text("当前会话",timeout=18000)
         if width==390:
             page.locator('#menuBtn').tap()
             menu=page.locator('#sideDrawer .dgroup').filter(has=page.locator('[data-go=push]'))
@@ -53,6 +51,10 @@ def verify(browser,base,password,root):
             menu.locator('[data-go=push]').first.tap()
         else:
             page.get_by_role('button',name='推送记录与偏好',exact=True).first.click()
+        refresh=page.get_by_role('button',name='重新读取自选',exact=True)
+        with page.expect_response(lambda r:r.url==base+endpoint and r.request.method=='GET') as read:
+            refresh.tap() if width==390 else refresh.click()
+        assert read.value.ok and any(r['code']==code for r in read.value.json()['items'])
         expect(page.locator('#selfSubList')).to_contain_text(code,timeout=15000)
         page.locator('#selfSubPreviewBox a').click()
         panel=page.locator('[data-opportunity-radar]').first
@@ -61,7 +63,7 @@ def verify(browser,base,password,root):
         disk=json.loads((root/'data/fast-stock-watch.json').read_bytes())['items']
         assert disk==edit.request.get(base+endpoint,headers=headers).json()['items']
         assert len(disk)==len(output)+1 and sum(x['code']==code for x in disk)==1
-        output.append(dict(width=width,code=code,items=len(disk),**trace))
+        output.append(dict(width=width,code=code,items=len(disk),manualReread=True,**trace))
     assert not events.read_text()
     return dict(views=output,isolated=True,sessionAbortControl=True,externalDelivery=False,
                 historicalSha256=hashlib.sha256(source['raw']).hexdigest())

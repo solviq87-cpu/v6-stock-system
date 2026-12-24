@@ -7467,6 +7467,10 @@ def build():
             entry.update(turnoverReplayProof=turnover_file222)
             entry['basis']+=' 12月23日午后7批深北22841条可复算，1408条微差无绝对阈值跨界，另40条跨界待核。'
     session_file225,s225=receipt('session225')
+    manual_file226,manual226=receipt('session226')
+    require(manual226['views']==[dict(v,manualReread=True) for v in s225['views']]
+            and manual226['historicalSha256']==s225['historicalSha256']
+            and manual226['isolated'] and not manual226['externalDelivery'],'自选手动读回与重载不一致')
     upgrade_file224,up224=receipt('upgrade224')
     require(up224['packages'][-1]['sha']==s225['commit']==fixes['through']==fixes['rows'][-1]['commit']
             and up224['packages'][-1]['sha256']=='baff6eafe9a10aab99f381937f963d3233d8fab9ba764a71c3e0e22329d6f192'
@@ -7477,8 +7481,8 @@ def build():
                     and '会话已失效' in v['expired'] for v in s225['views']),'跨视图重复写入控制、过期会话或升级样本不符')
     for entry in result:
         if entry['id'] in ('UI13','STATE07','STATE08'):
-            entry.update(sessionWriteProof=session_file225)
-            entry['basis']+=' 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页刷新与雷达读回一致。'
+            entry.update(sessionWriteProof=session_file225,manualWatchProof=manual_file226)
+            entry['basis']+=' 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页手动重新读取、刷新与雷达读回一致。'
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry.update(upgrade224Proof=upgrade_file224)
     signed_count=apply_signoffs(result,tasks)
