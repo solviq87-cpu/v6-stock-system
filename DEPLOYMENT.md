@@ -1,3 +1,11 @@
+## 2026-12-24 · WB-20261224-51 残差IC独立门禁接线与雷达归因时点合同
+
+父提交 `faee0c5`。[本批证据](docs/validation/workbuddy-factor-purification-visuals-20261224.json)。`factor-shadow-candidate-proposer.js` 新增残差IC／反事实独立门禁，把原生 `factorMarginalContribution` 记分卡的 `blocksPromotion`／有害调整／不可比证据接入既有 `proposeFromSealedResearch`，真实消费者为 `scripts/factor-shadow-worker.js#registerCandidateLocked` 与 `src/core/local-model-learning-proposer.js#proposeLocalModel`；`intelligence-visuals.js` 让 `fact.sourceTimes` 与 council 证据共用同一 attributed-clock 合同，阻断未来／空／无时点伪造来源进入原 `/api/decision-center/visuals` 九维雷达。
+
+修前 0/4、8/9，修后 4/4、9/9（主代理以 HEAD 原版生产文件覆盖独立做红→绿对照）。模块融合五文件 73/73；净化相邻十文件 130/116/14 对基线 114/100/14，14 个失败编号一致；prereg/预算 115/72/43、提议者消费者 114/102/12 与修前基线一致；主代理 15 文件组合 203/189/14 对基线 199/184/15，14 个失败编号一致，失败全为既有 Windows 0700/0600、symlink、flock、fsync 环境门。按 `factor-candidate-prereg.js` 原 policyFiles 规则，算法源码指纹由 `fd4df16c…` 变为 `9a6f65df…`，旧指纹历史预注册按既有 fail-closed 失效、须重新事前预注册；未改 prereg 文件。
+
+未改正式权重、风险门、6次/90日预算、预注册规则、schema 或历史冻结档；未跑完整 Linux 回归、真实双角色、真机与发布兼容，仍留待适用阶段。C03/C37 未签收，五类数量不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WB-20261224-50 风控证据门、传输退避接线与版本回显清洗
 
 父提交 `e4e3d1f`。[本批证据](docs/validation/workbuddy-risk-circuit-version-20261224.json)，另附 [C37 阶段性统一复验](docs/validation/workbuddy-c37-unified-recheck-20261224.json)。`risk-filter.js` 拒绝把未知/伪造成交额与风险分补成中性 0（真实消费者 `scripts/strategy-smoke.js`）；`market-data-center.js` 把物理 fetch 派发与 HTTP 状态上报既有 `market-request-governor` receipt，503/超时进入原退避门；`decision-center.js` 仅对合法 64hex 回显 `ruleFingerprint`，与身份层及 `daily-pick-review` 冻结链一致。

@@ -64,6 +64,19 @@ test('a different stock or decision day cannot supply the selected radar council
   }
 });
 
+test('factor-score source times cannot smuggle future, undated or unattributed clocks into an observed radar axis',()=>{
+ const fact={code,day,knownAt:now-3600000,source:'原财务回执',value:70,reason:'原始财报评分',
+  sourceTimes:[{source:'未来伪造来源',sourceAt:now+86400000},{source:'',sourceAt:now-3600000},
+   {source:'无时点来源',sourceAt:null},{source:'原财务回执',sourceAt:now-3600000,knownAt:now-3600000}]};
+ const result=build({candidatePool:[quote({factorScores:{fundamental:fact}})]}),fundamental=axis(result,'fundamental');
+ assert.equal(fundamental.value,70);
+ assert.equal(fundamental.knownAt,now-3600000);
+ assert.deepEqual(fundamental.sourceTimes,[{source:'原财务回执',sourceAt:now-3600000,knownAt:now-3600000}]);
+ const forgedFact={...fact,sourceTimes:[{source:'未来伪造来源',sourceAt:now+86400000}]};
+ const forged=build({candidatePool:[quote({factorScores:{fundamental:forgedFact}})]});
+ assert.deepEqual(axis(forged,'fundamental').sourceTimes,[{source:'原财务回执',sourceAt:now-3600000}]);
+});
+
 test('emotion stages and money flows only appear with actual attributed evidence; net sector amounts do not create links',()=>{
   const empty=build({sectors:[{name:'芯片',mainInflow:1000000}],marketRecovery:{}});
   assert.equal(empty.emotion.phase,null);assert.equal(empty.sankey.status,'missing-data');assert.deepEqual(empty.sankey.links,[]);

@@ -1,3 +1,15 @@
+## 2026-12-24 · WB-20261224-51 残差IC独立门禁接线与雷达归因时点合同
+
+[验证证据](docs/validation/workbuddy-factor-purification-visuals-20261224.json)。父提交 `faee0c5`。两处均为既有真实消费者上的门禁/合同闭合，不新增引擎、依赖或阈值。
+
+第五章内部自主学习与净化：原生影子报告在 `factor-shadow-evolution.js` 写入 `factorMarginalContribution`（revert-one-factor 配对／残差IC记分卡，含 `blocksPromotion`/`harmfulFactorIds`/`incomparableFactorIds`），但 `factor-shadow-candidate-proposer.js#proposeFromSealedResearch` 完全不读取，只用可靠性乘数与冗余抑制列表造新候选，有害调整与不可比证据可绕过独立门禁重新加仓。现新增 `reviewMarginalContribution`，声明时严格校验记分卡身份、布尔块门、三个 id 列表、status/evidenceBasis/授权标志，并强制 `blocksPromotion` 与有害／不可比列表及可选 `factors` 的 comparable/confirmedHarm 一致，`blocksPromotion` 为真即失败关闭；无声明保持原 legacy 行为，门禁状态挂到既有 `evidenceReview` 返回值。真实消费者为 `scripts/factor-shadow-worker.js#registerCandidateLocked` 与 `src/core/local-model-learning-proposer.js#proposeLocalModel`，反例中门禁失败前不发起本地模型网络请求。
+
+第六章最终模块融合及接口交接：`intelligence-visuals.js` 的 council 证据已逐项校验来源与时点，但 `fact.sourceTimes` 可零校验覆盖，未来时点、空 source、`sourceAt:null` 会经原 `/api/decision-center/visuals` 九维雷达直达网页。现抽出共用 `attributedTimes` 合同，全为伪造时回退原 `knownAt` 单项来源；只改展示层证据归因。
+
+修前残差IC门禁 0/4、雷达反例 8/9；修后 4/4、9/9，主代理以 HEAD 原版生产文件覆盖独立做红→绿对照。相邻组合：模块融合五文件 73/73、四文件 64/64；净化相邻十文件 130 项 116 通过 14 失败，HEAD 基线同集合 114/100/14，新增 16 用例全通过且 14 个失败编号逐条一致；prereg/预算 115/72/43 与提议者消费者 114/102/12 均与修前基线一致，失败全为既有 0700/0600、symlink、flock、fsync 环境门。主代理 15 文件组合 203 项 189 通过 14 失败，对应 HEAD 基线 199/184/15，14 个失败编号一致、无新增失败。`factor-shadow-candidate-proposer.js` 在 `factor-candidate-prereg.js` 的 `policyFiles` 内，本次改动按原规则改变 `currentResearchCodeFingerprint()`（`fd4df16c…` → `9a6f65df…`），旧算法指纹的历史预注册按既有 fail-closed 规则自然失效、须重新事前预注册；未绕过、未改 prereg 文件、未把指纹错配当环境门。
+
+C03、C37 与 1229 项五类均未改；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用。继续按依赖顺序推进后续可执行项。
+
 ## 2026-12-24 · WB-20261224-50 风控证据门、传输退避接线与版本回显清洗
 
 [验证证据](docs/validation/workbuddy-risk-circuit-version-20261224.json)及 [C37 阶段性统一复验](docs/validation/workbuddy-c37-unified-recheck-20261224.json)。父提交 `e4e3d1f`。三处均为既有真实消费者上的门禁/接线闭合，未新增引擎、依赖或阈值：`risk-filter.js` 不再把未知/伪造的成交额与风险分经 `Number()` 补成中性 0 通过，门槛无效或证据未知一律失败关闭，真实消费者为 `scripts/strategy-smoke.js`；`market-data-center.js` 的 `receive` 接收既有 governor receipt 并上报 `fetchStart`/`fetchStatus`，使 503 与传输超时计入原 `market-request-governor` 退避门，持续故障不再重复打原行情源；`decision-center.js` 只在完整小写 sha256 时回显 `ruleFingerprint`，与身份层和 `daily-pick-review` 冻结链的未知语义一致。

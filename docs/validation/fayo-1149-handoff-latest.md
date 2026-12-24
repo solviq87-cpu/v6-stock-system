@@ -2,6 +2,14 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-20261224-51 残差IC独立门禁接线与雷达归因时点合同
+
+- 父提交 `faee0c5`。[本批证据](workbuddy-factor-purification-visuals-20261224.json)。第五章净化：`factor-shadow-evolution.js` 原生产出 `factorMarginalContribution` 残差IC记分卡，但 `factor-shadow-candidate-proposer.js#proposeFromSealedResearch` 不读取；现新增 `reviewMarginalContribution`，声明时校验记分卡身份、布尔块门、有害／不可比 id 列表及可选 `factors` 的 comparable/confirmedHarm 一致性，`blocksPromotion` 为真即失败关闭，门禁状态挂到既有 `evidenceReview`。真实消费者 `scripts/factor-shadow-worker.js#registerCandidateLocked` 与 `src/core/local-model-learning-proposer.js#proposeLocalModel`，门禁失败前不发起本地模型请求。
+- 第六章模块融合／接口交接：`intelligence-visuals.js` 抽出共用 `attributedTimes` 合同，使 `fact.sourceTimes` 与 council 证据同样要求非空来源、合法且不过未来／当日之后的时点，全为伪造时回退原 `knownAt`；阻断未来／空／无时点来源进入原 `/api/decision-center/visuals` 九维雷达，只改展示层证据归因。
+- 修前 0/4 与 8/9，修后 4/4 与 9/9，主代理以 HEAD 原版生产文件覆盖独立做红→绿对照。模块融合五文件 73/73；净化相邻十文件 130/116/14 对基线 114/100/14（14 个失败编号一致）；prereg/预算 115/72/43、提议者消费者 114/102/12 与修前基线一致；主代理 15 文件组合 203/189/14 对基线 199/184/15，14 个失败编号一致，失败全为既有 Windows 0700/0600、symlink、flock、fsync 环境门，不计通过。
+- 按 `factor-candidate-prereg.js` 原 policyFiles 规则，算法源码指纹 `fd4df16c…` → `9a6f65df…`，旧指纹历史预注册按既有 fail-closed 自然失效、须重新事前预注册；未绕过、未改 prereg 文件、未把指纹错配当环境门。未改正式权重、风险门、6次/90日预算、预注册规则、schema 或历史冻结档；未跑完整 Linux 回归／真实双角色／真机。
+- C03、C37 未签收，1229 项五类不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
 ## 2026-12-24 · WorkBuddy WB-20261224-50 风控证据门、传输退避接线与版本回显清洗
 
 - 父提交 `e4e3d1f`。[本批证据](workbuddy-risk-circuit-version-20261224.json)与 [C37 阶段性统一复验](workbuddy-c37-unified-recheck-20261224.json)。`risk-filter.js` 不再把未知/伪造证据经 `Number()` 补成中性 0 通过（真实消费者 `scripts/strategy-smoke.js`）；`market-data-center.js` 的 `receive` 接收原 governor receipt 并上报 fetchStart/fetchStatus，503 与传输超时计入既有退避门；`decision-center.js` 仅合法 64hex 时回显 `ruleFingerprint`。

@@ -65,15 +65,19 @@ function buildIntelligenceVisuals(state,decision,{day,now=Date.now(),code=''}={}
    const view=card?.council?.views?.find(v=>v.id===id),fact=facts[id];
    let source=dated?'V6 原策略 '+label:null,at=dated?sourceAt:null,score=dated?value:null;
    let sourceTimes=dated?[{source:selected.quoteSource,sourceAt}]:[];
+   // Both the council evidence and the original factor-score receipts must
+   // satisfy the same attributed-clock contract before they reach the radar.
+   const attributedTimes=e=>typeof e.source==='string'&&e.source&&time(e.sourceAt)&&e.sourceAt<=now&&chinaDay(e.sourceAt)<=day;
    const originalTimes=(view?.evidence||[]).filter(e=>e.known).flatMap(e=>Array.isArray(e.sourceTimes)?e.sourceTimes:[{source:e.source,sourceAt:e.sourceAt??e.knownAt}])
-    .filter(e=>typeof e.source==='string'&&e.source&&time(e.sourceAt)&&e.sourceAt<=now&&chinaDay(e.sourceAt)<=day);
+    .filter(attributedTimes);
    if(dated&&view&&finite(view.score)&&!view.missing?.length&&originalTimes.length){
     score=view.score;source=[...new Set(originalTimes.map(e=>e.source))].join(' / ');at=Math.max(...originalTimes.map(e=>e.sourceAt));
     sourceTimes=originalTimes;reason=view.evidence.filter(x=>x.known).map(x=>x.text).join('；');
    }
    if(dated&&real(fact)&&fact.code===code&&dayOf(fact.day)===day&&time(fact.knownAt)&&fact.knownAt<=now&&chinaDay(fact.knownAt)<=day&&fact.source){
     score=fact.value;source=fact.source;at=fact.knownAt;reason=fact.reason;sourceTimes=[{source:fact.source,sourceAt:fact.knownAt}];
-    if(Array.isArray(fact.sourceTimes)&&fact.sourceTimes.length)sourceTimes=fact.sourceTimes;
+    const factTimes=Array.isArray(fact.sourceTimes)?fact.sourceTimes.filter(attributedTimes):[];
+    if(factTimes.length)sourceTimes=factTimes;
    }
    const known=finite(score)&&score>=0&&score<=100&&source&&time(at);
    return {id,label,value:known?score:null,source:known?source:null,knownAt:known?at:null,sourceTimes:known?sourceTimes:[],day,
